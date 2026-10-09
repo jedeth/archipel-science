@@ -239,3 +239,11 @@ test('les corrections écrivent « x », jamais « 1x », et parenthèsent les n
   const l2 = gabaritParId('N2_DOUBLE_DEV').correction(double);
   assert.ok(!l2[0].includes('1x'), l2[0]);
 });
+
+test('N1 : avec k = −1, le signe mangé est nommé SIGNE_MANGE, pas DIST_PARTIELLE', () => {
+  const item = construireItem('N1_SIGNE_DEV', { k: -1, a: 3, b: -5 }); // −(3x − 5)
+  const erreurs = gabaritParId('N1_SIGNE_DEV').erreursConnues(item);
+  // Les deux erreurs donnent la même réponse (−3x − 5) : la première listée gagne.
+  const premiere = erreurs.find((e) => egal(e.reponse, { x: -3, 1: -5 }));
+  assert.equal(premiere.code, 'SIGNE_MANGE');
+});

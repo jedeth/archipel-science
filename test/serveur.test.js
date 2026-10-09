@@ -118,3 +118,28 @@ test('comptes.json est relu à chaque connexion', async () => {
   fs.writeFileSync(chemin, JSON.stringify(comptes));
   assert.equal((await connexion('nouveau', 'nouveau12')).r.status, 200);
 });
+
+// ── Concurrence : un PUT porte la version qu'il a lue ───────────────────────
+// Le client envoie dans X-Progression-Base le `modifieLe` de la progression
+// qu'il a chargée. Si le fichier a changé depuis, le serveur refuse (409) et
+// renvoie sa version : un onglet ancien ne peut plus écraser une partie faite
+// ailleurs, et un chargement raté ne peut plus écraser le fichier réel.
+test('PUT refuse une base périmée et renvoie la version du serveur', async () => {
+  const { cookies } = await connexion('parent', 'papa1234');
+  const entetes = (base) => ({ cookie: cookies, 'Content-Type': 'application/json', 'X-Progression-Base': base });
+  // Première écriture : pas de fichier, n'importe quelle base passe.
+  let r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes(''), body: JSON.stringify({ version: 1, modifieLe: 'T1', serie: 1, competences: {}, historique: [], sessions: [] }) });
+  assert.equal(r.status, 200);
+  // Base juste : accepté.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('T1'), body: JSON.stringify({ version: 1, modifieLe: 'T2', serie: 2, competences: {}, historique: [], sessions: [] }) });
+  assert.equal(r.status, 200);
+  // Base périmée (T1 alors que le fichier est à T2) : refusé, et le corps est la version du serveur.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('T1'), body: JSON.stringify({ version: 1, modifieLe: 'T3', serie: 3, competences: {}, historique: [], sessions: [] }) });
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).serie, 2);
+  // Base absente alors qu'un fichier existe (chargement raté) : refusé aussi.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes(''), body: JSON.stringify({ version: 1, modifieLe: 'T4', serie: 4, competences: {}, historique: [], sessions: [] }) });
+  assert.equal(r.status, 409);
+  const relu = await (await fetch(`${base}/api/progression`, { headers: { cookie: cookies } })).json();
+  assert.equal(relu.serie, 2);
+});

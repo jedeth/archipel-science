@@ -1,7 +1,9 @@
 // test/stockage.test.js — localStorage d'abord, serveur ensuite, envoi en attente.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerStockage, CLE_LOCALE, CLE_ATTENTE } from '../client/js/stockage.js';
+import { creerStockage, CLE_ATTENTE, ConflitProgression, cleLocale } from '../client/js/stockage.js';
+
+const CLE_LOCALE = cleLocale('eleve');
 
 /** Un localStorage en mémoire. */
 function faireLocalStorage() {
@@ -19,6 +21,11 @@ function faireFetch(etat) {
       return { ok: true, json: async () => etat.serveur, text: async () => JSON.stringify(etat.serveur) };
     }
     if (url === '/api/progression' && options.method === 'PUT') {
+      const base = options.headers?.['X-Progression-Base'] ?? '';
+      const actuelle = etat.serveur?.modifieLe ?? '';
+      if (etat.serveur && etat.serveur.version === 1 && base !== actuelle) {
+        return { ok: false, status: 409, json: async () => etat.serveur };
+      }
       etat.serveur = JSON.parse(options.body);
       return { ok: true, json: async () => ({ ok: true }) };
     }
@@ -28,7 +35,7 @@ function faireFetch(etat) {
 
 test('charger : rien nulle part → progression neuve', async () => {
   const etat = { serveur: {} };
-  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage() });
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const p = await s.charger();
   assert.equal(p.version, 1);
   assert.deepEqual(p.historique, []);
@@ -36,17 +43,17 @@ test('charger : rien nulle part → progression neuve', async () => {
 
 test('charger : serveur corrompu ou vide → progression neuve, sans planter', async () => {
   const etat = { serveur: { n: 'importe quoi' } };
-  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage() });
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
   assert.equal((await s.charger()).version, 1);
   const etat2 = { serveur: null };
-  const s2 = creerStockage({ fetch: faireFetch(etat2), localStorage: faireLocalStorage() });
+  const s2 = creerStockage({ fetch: faireFetch(etat2), localStorage: faireLocalStorage(), identifiant: 'eleve' });
   assert.equal((await s2.charger()).version, 1);
 });
 
 test('enregistrer écrit le localStorage puis le serveur', async () => {
   const etat = { serveur: {} };
   const ls = faireLocalStorage();
-  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls });
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
   const p = await s.charger();
   p.serie = 4;
   assert.equal(await s.enregistrer(p), true);
@@ -59,7 +66,7 @@ test('enregistrer écrit le localStorage puis le serveur', async () => {
 test('hors ligne : enregistrer garde en attente, renvoyerSiAttente rattrape', async () => {
   const etat = { serveur: {}, panne: true };
   const ls = faireLocalStorage();
-  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls });
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
   const p = await s.charger();
   p.serie = 2;
   assert.equal(await s.enregistrer(p), false);
@@ -74,7 +81,7 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
   const ls = faireLocalStorage();
   ls.setItem(CLE_LOCALE, JSON.stringify({ version: 1, modifieLe: '2026-10-09T10:00:00.000Z', serie: 7, competences: {}, historique: [], sessions: [] }));
   const etat = { serveur: { version: 1, modifieLe: '2026-10-09T09:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [] } };
-  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls });
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
   const p = await s.charger();
   assert.equal(p.serie, 7);
   assert.equal(etat.serveur.serie, 7, 'le local plus récent a été poussé');
@@ -84,10 +91,69 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
 });
 
 test('exporter / importer', () => {
-  const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage() });
+  const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const p = { version: 1, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [] };
   const texte = s.exporter(p);
   assert.deepEqual(s.importer(texte), p);
   assert.throws(() => s.importer('{"version": 2}'));
   assert.throws(() => s.importer('pas du json'));
+});
+
+// ── Les trois cas de perte relevés en revue ──────────────────────────────────
+
+test('chaque compte a sa propre copie locale, et la déconnexion l’oublie', async () => {
+  const ls = faireLocalStorage();
+  const etatEleve = { serveur: {} };
+  const eleve = creerStockage({ fetch: faireFetch(etatEleve), localStorage: ls, identifiant: 'eleve' });
+  const p = await eleve.charger();
+  p.nomApp = 'Zog';
+  await eleve.enregistrer(p);
+  // Le parent se connecte sur le même navigateur : il ne doit pas voir « Zog ».
+  const etatParent = { serveur: {} };
+  const parent = creerStockage({ fetch: faireFetch(etatParent), localStorage: ls, identifiant: 'parent' });
+  const q = await parent.charger();
+  assert.equal(q.nomApp, null);
+  assert.equal(etatEleve.serveur.nomApp, 'Zog', 'le serveur de l’élève est intact');
+  eleve.oublierLocal();
+  assert.equal(ls.getItem(cleLocale('eleve')), null);
+  assert.equal(ls.getItem(CLE_ATTENTE), null);
+});
+
+test('serveur injoignable au chargement, sans local : la première sauvegarde ne l’écrase pas', async () => {
+  const etat = { serveur: { version: 1, modifieLe: '2026-10-09T09:00:00.000Z', serie: 5, competences: {}, historique: [], sessions: [] }, panne: true };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.serie, 0, 'progression neuve faute de mieux');
+  etat.panne = false;
+  p.serie = 1;
+  await assert.rejects(() => s.enregistrer(p), (e) => e instanceof ConflitProgression && e.progressionServeur.serie === 5);
+  assert.equal(etat.serveur.serie, 5, 'le serveur n’a pas été écrasé');
+});
+
+test('un onglet ancien ne peut pas écraser ce qui a été fait ailleurs', async () => {
+  const etat = { serveur: { version: 1, modifieLe: '2026-10-09T09:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [] } };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  // Pendant ce temps, l'ordinateur a joué :
+  etat.serveur = { ...etat.serveur, modifieLe: '2026-10-09T10:00:00.000Z', serie: 8 };
+  p.serie = 2;
+  await assert.rejects(() => s.enregistrer(p), (e) => e instanceof ConflitProgression && e.progressionServeur.serie === 8);
+  assert.equal(etat.serveur.serie, 8);
+  // Après avoir repris la version du serveur, on peut enregistrer à nouveau.
+  const q = await s.charger();
+  q.serie = 9;
+  assert.equal(await s.enregistrer(q), true);
+  assert.equal(etat.serveur.serie, 9);
+});
+
+test('deux enregistrements rapprochés partent dans l’ordre, chacun avec la bonne base', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  p.serie = 1;
+  const a = s.enregistrer(p);
+  p.serie = 2;
+  const b = s.enregistrer(p);
+  assert.deepEqual(await Promise.all([a, b]), [true, true]);
+  assert.equal(etat.serveur.serie, 2);
 });

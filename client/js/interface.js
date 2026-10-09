@@ -13,13 +13,13 @@ import { versHtml } from './moteur.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
-import { creerStockage } from './stockage.js';
+import { creerStockage, ConflitProgression } from './stockage.js';
 import { rendreDeveloppement, rendreFactorisation } from './trous.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
 const hasard = creerHasard();
-const stockage = creerStockage();
+let stockage = null; // créé au démarrage, une fois le compte connu
 const $ = (id) => document.getElementById(id);
 
 // L'état de la page : ce qu'on est en train de faire.
@@ -46,6 +46,25 @@ function rendreEntete() {
   document.title = $('nom-app').textContent;
   const serie = etat.progression.serie;
   $('serie').textContent = serie >= 2 ? `${serie} d’affilée` : '';
+}
+
+/**
+ * Enregistre la progression. Si le serveur en a une plus récente (autre
+ * appareil, onglet resté ouvert, chargement raté), on reprend la sienne et on
+ * repart sur un nouvel item : au pire une réponse est perdue, jamais le reste.
+ */
+async function sauvegarder() {
+  try {
+    await stockage.enregistrer(etat.progression);
+  } catch (e) {
+    if (!(e instanceof ConflitProgression)) throw e;
+    etat.progression = e.progressionServeur;
+    etat.session = [];
+    rendreEntete();
+    afficherRetour({ juste: false, message: 'Ta progression a avancé sur un autre appareil : on reprend à partir de là.' }, false);
+    $('valider').hidden = true;
+    $('suivant').hidden = false;
+  }
 }
 
 // ── Boucle de jeu ────────────────────────────────────────────────────────────
@@ -88,7 +107,7 @@ async function valider() {
     $('serie').classList.add('palier');
     setTimeout(() => $('serie').classList.remove('palier'), 800);
   }
-  await stockage.enregistrer(etat.progression);
+  await sauvegarder();
 }
 
 /** Affiche le verdict. `fige` vaut faux pour un simple rappel (trou vide) : on peut encore répondre. */
@@ -157,7 +176,7 @@ async function enregistrerNom(nom) {
   if (!propre) return;
   etat.progression.nomApp = propre;
   rendreEntete();
-  await stockage.enregistrer(etat.progression);
+  await sauvegarder();
 }
 
 /** Fait télécharger un texte comme fichier, par un lien créé à la volée. */
@@ -179,7 +198,7 @@ function brancherReglages() {
       const importee = stockage.importer(await fichier.text());
       if (!confirm('Remplacer la progression actuelle par celle du fichier ?')) return;
       etat.progression = importee;
-      await stockage.enregistrer(etat.progression);
+      await sauvegarder();
       rendreEntete();
       montrerEcran('jeu');
       nouvelItem();
@@ -188,6 +207,7 @@ function brancherReglages() {
     }
   });
   $('deconnexion').addEventListener('click', async () => {
+    stockage.oublierLocal(); // la copie locale ne doit pas rester pour le compte suivant
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
   });
@@ -196,10 +216,18 @@ function brancherReglages() {
 // ── Démarrage ────────────────────────────────────────────────────────────────
 
 async function demarrer() {
+  // Le compte connecté : il donne le nom provisoire et la clé locale. Hors
+  // ligne, on se rabat sur le dernier compte vu sur cet appareil.
+  let identifiant = null;
   try {
     const compte = await (await fetch('/api/compte')).json();
     etat.nomAppProvisoire = compte.nomAppProvisoire ?? etat.nomAppProvisoire;
-  } catch { /* hors ligne : le nom provisoire par défaut suffit */ }
+    identifiant = compte.identifiant;
+    try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
+  } catch {
+    try { identifiant = localStorage.getItem('algebre.dernierCompte'); } catch { /* tant pis */ }
+  }
+  stockage = creerStockage({ identifiant: identifiant ?? 'inconnu' });
   etat.progression = await stockage.charger();
   rendreEntete();
 

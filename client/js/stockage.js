@@ -6,15 +6,33 @@
 // échoue, on note qu'il est en attente et on réessaie plus tard (au prochain
 // enregistrement, ou quand le navigateur signale le retour du réseau).
 //
+// Trois précautions, nées de la relecture, pour que RIEN ne soit jamais perdu :
+//   · chaque compte a sa propre clé locale, et la déconnexion l'efface : un
+//     autre compte sur le même téléphone ne voit ni n'écrase la progression ;
+//   · chaque envoi dit au serveur quelle version il a lue (sa « base ») ; si le
+//     fichier a changé entre-temps, le serveur refuse (409) et rend sa version,
+//     et ce module lève ConflitProgression pour que la page la reprenne ;
+//   · les envois partent l'un après l'autre, jamais en même temps.
+//
 // `fetch` et `localStorage` sont injectables : les tests tournent en Node,
 // sans navigateur, avec des versions factices.
 
 import { creerProgression } from './adaptatif.js';
 
-/** La clé du localStorage où dort la progression. */
-export const CLE_LOCALE = 'algebre.progression';
+/** La clé du localStorage où dort la progression d'un compte. */
+export function cleLocale(identifiant) {
+  return `algebre.progression.${identifiant}`;
+}
 /** La clé posée quand un envoi au serveur a échoué et doit être retenté. */
 export const CLE_ATTENTE = 'algebre.envoiEnAttente';
+
+/** Levée quand le serveur a une version plus récente : elle la transporte. */
+export class ConflitProgression extends Error {
+  constructor(progressionServeur) {
+    super('Le serveur a une progression plus récente.');
+    this.progressionServeur = progressionServeur;
+  }
+}
 
 /** Vrai si l'objet ressemble à une progression qu'on sait lire. */
 function estProgression(p) {
@@ -22,11 +40,19 @@ function estProgression(p) {
 }
 
 /**
- * Crée le stockage.
- * Reçoit : { fetch, localStorage } (par défaut ceux du navigateur).
- * Renvoie : { charger, enregistrer, renvoyerSiAttente, exporter, importer }.
+ * Crée le stockage d'un compte.
+ * Reçoit : { fetch, localStorage, identifiant } (fetch et localStorage par
+ *          défaut ceux du navigateur ; identifiant = le compte connecté).
+ * Renvoie : { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer }.
  */
-export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage } = {}) {
+export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = 'inconnu' } = {}) {
+  const CLE_LOCALE = cleLocale(identifiant);
+  // La version du serveur telle qu'on l'a lue en dernier (son `modifieLe`),
+  // ou null si on ne sait pas. C'est ce qu'on annonce à chaque envoi.
+  let base = null;
+  // Les envois s'enchaînent sur cette promesse : jamais deux en vol.
+  let fileDAttente = Promise.resolve();
+
   // Chaque accès au localStorage est protégé : il peut lever une erreur en
   // navigation privée ou quand le quota est dépassé. On préfère continuer sans.
   function lireLocal() {
@@ -43,32 +69,58 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     try { localStorage.setItem(CLE_LOCALE, JSON.stringify(p)); } catch { /* tant pis */ }
   }
 
+  /** Renvoie la progression du serveur, null si vide ou illisible, et note sa version. */
   async function lireServeur() {
     try {
       const reponse = await fetch('/api/progression');
       if (!reponse.ok) return null;
       const p = await reponse.json();
-      return estProgression(p) ? p : null;
+      if (!estProgression(p)) {
+        base = ''; // le serveur a répondu : il n'a rien (ou rien de lisible)
+        return null;
+      }
+      base = p.modifieLe ?? '';
+      return p;
     } catch {
-      return null;
+      return null; // injoignable : base reste telle quelle (null si jamais lue)
     }
   }
 
-  /** Envoie au serveur ; renvoie vrai si accepté, sinon pose l'attente et renvoie faux. */
+  /**
+   * Envoie au serveur, avec la base. Renvoie vrai si accepté ; faux (et pose
+   * l'attente) si le réseau manque ; lève ConflitProgression sur un 409.
+   */
   async function envoyer(p) {
+    let reponse;
     try {
-      const reponse = await fetch('/api/progression', {
+      reponse = await fetch('/api/progression', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Progression-Base': base ?? '' },
         body: JSON.stringify(p),
       });
-      if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
-      try { localStorage.removeItem(CLE_ATTENTE); } catch { /* tant pis */ }
-      return true;
     } catch {
       try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
       return false;
     }
+    if (reponse.status === 409) {
+      const serveur = await reponse.json();
+      base = serveur.modifieLe ?? '';
+      throw new ConflitProgression(serveur);
+    }
+    if (!reponse.ok) {
+      try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
+      return false;
+    }
+    base = p.modifieLe ?? '';
+    try { localStorage.removeItem(CLE_ATTENTE); } catch { /* tant pis */ }
+    return true;
+  }
+
+  /** Met un envoi dans la file : il partira quand le précédent sera fini. */
+  function envoyerEnOrdre(p) {
+    const tour = fileDAttente.then(() => envoyer(p));
+    fileDAttente = tour.catch(() => {}); // une erreur ne bloque pas la file
+    return tour;
   }
 
   /**
@@ -83,7 +135,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     if (!serveur) return local;
     if (!local) return serveur;
     if ((local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
-      await envoyer(local);
+      try { await envoyerEnOrdre(local); } catch { return serveur; }
       return local;
     }
     return serveur;
@@ -93,7 +145,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   async function enregistrer(p) {
     p.modifieLe = new Date().toISOString();
     ecrireLocal(p);
-    return envoyer(p);
+    return envoyerEnOrdre(p);
   }
 
   /** À appeler au retour du réseau : renvoie le local si un envoi attend. */
@@ -102,18 +154,28 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     try { enAttente = localStorage.getItem(CLE_ATTENTE) === '1'; } catch { /* tant pis */ }
     const local = lireLocal();
     if (!enAttente || !local) return true;
-    return envoyer(local);
+    return envoyerEnOrdre(local);
   }
 
+  /** À la déconnexion : la copie locale de ce compte n'a plus rien à faire ici. */
+  function oublierLocal() {
+    try {
+      localStorage.removeItem(CLE_LOCALE);
+      localStorage.removeItem(CLE_ATTENTE);
+    } catch { /* tant pis */ }
+  }
+
+  /** Le texte JSON de la progression, lisible, pour le bouton d'export. */
   function exporter(p) {
     return JSON.stringify(p, null, 2);
   }
 
+  /** Relit un export ; lève une erreur si ce n'est pas une progression. */
   function importer(texte) {
     const p = JSON.parse(texte);
     if (!estProgression(p)) throw new Error('Ce fichier n’est pas une progression lisible.');
     return p;
   }
 
-  return { charger, enregistrer, renvoyerSiAttente, exporter, importer };
+  return { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer };
 }

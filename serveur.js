@@ -130,9 +130,19 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (!corps || typeof corps !== 'object' || Array.isArray(corps)) {
       return res.status(400).json({ erreur: 'Une progression est un objet JSON.' });
     }
-    // Le serveur ne regarde pas le contenu : il ne connaît pas la structure de
-    // la progression, et c'est voulu. Le client en est seul responsable.
-    ecrireAtomique(cheminProgression(req.session.identifiant), JSON.stringify(corps, null, 2));
+    // Garde-fou contre l'écrasement : le client dit, dans X-Progression-Base,
+    // quelle version (`modifieLe`) il a chargée. Si le fichier a changé depuis
+    // (autre appareil, onglet ancien, chargement raté), on refuse et on rend la
+    // version du serveur, que le client reprend. C'est le SEUL champ que le
+    // serveur regarde : il ne connaît pas le reste de la structure, et c'est voulu.
+    const chemin = cheminProgression(req.session.identifiant);
+    if (fs.existsSync(chemin)) {
+      let actuelle = '';
+      try { actuelle = JSON.parse(fs.readFileSync(chemin, 'utf8')).modifieLe ?? ''; } catch { /* fichier illisible : on laisse écrire */ }
+      const base = req.get('X-Progression-Base') ?? '';
+      if (actuelle !== base) return res.status(409).type('json').send(fs.readFileSync(chemin, 'utf8'));
+    }
+    ecrireAtomique(chemin, JSON.stringify(corps, null, 2));
     res.json({ ok: true });
   });
 

@@ -137,18 +137,21 @@ const distributivite = {
   },
   erreursConnues(item) {
     const { k, a, b } = item.coefficients;
+    // SIGNE_MANGE est listée en premier : quand k = −1, les deux erreurs
+    // donnent la même réponse, et c'est le signe mangé qu'on veut nommer
+    // (c'est l'erreur que le brief présente comme la plus fréquente).
     return [
-      {
-        // k n'a multiplié que le premier terme.
-        reponse: polynome({ x: k * a, 1: b }),
-        code: 'DIST_PARTIELLE',
-        message: `${nombreHtml(k)} multiplie les deux termes de la parenthèse, pas seulement ${termeX(a)}. Ici : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}.`,
-      },
       {
         // Le signe du second terme n'a pas été changé.
         reponse: polynome({ x: k * a, 1: -k * b }),
         code: 'SIGNE_MANGE',
         message: `Attention au signe du second terme : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}.`,
+      },
+      {
+        // k n'a multiplié que le premier terme.
+        reponse: polynome({ x: k * a, 1: b }),
+        code: 'DIST_PARTIELLE',
+        message: `${nombreHtml(k)} multiplie les deux termes de la parenthèse, pas seulement ${termeX(a)}. Ici : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}.`,
       },
     ];
   },
