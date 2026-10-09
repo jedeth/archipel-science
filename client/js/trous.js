@@ -71,6 +71,14 @@ function creerTrou(nom) {
   };
 }
 
+/** Un « + » ou « − » entre deux trous, avec de l'air autour (un texte nu serait collé). */
+function operateur(signe) {
+  const span = document.createElement('span');
+  span.className = 'operateur';
+  span.textContent = signe;
+  return span;
+}
+
 /** Entrée passe au trou suivant ; sur le dernier, elle valide. */
 function brancherEntree(trous, surValider) {
   trous.forEach((trou, i) => {
@@ -104,7 +112,7 @@ export function rendreDeveloppement(conteneur, structure, surValider) {
   zone.className = 'expression saisie';
   const trous = [];
   structure.forEach((monome, i) => {
-    if (i > 0) zone.append(' + ');
+    if (i > 0) zone.append(operateur('+'));
     const trou = creerTrou(monome);
     trous.push(trou);
     zone.append(trou.element);
@@ -133,19 +141,32 @@ function libelleHtml(libelle) {
 function rendreMotif(zone, motif, second, surValider) {
   zone.innerHTML = '';
   const trous = [];
+  // Ce qui est entre parenthèses va dans un groupe insécable : sur un
+  // téléphone, une parenthèse coupée en deux lignes ne se lit plus.
+  let cible = zone;
   for (const jeton of motif) {
-    if (jeton.startsWith('$')) {
+    if (jeton === '(') {
+      cible = document.createElement('span');
+      cible.className = 'groupe';
+      zone.append(cible);
+      cible.append('(');
+    } else if (jeton === ')') {
+      cible.append(')');
+      cible = zone;
+    } else if (jeton.startsWith('$')) {
       const trou = creerTrou(jeton.slice(1));
       trous.push(trou);
-      zone.append(trou.element);
+      cible.append(trou.element);
     } else if (jeton === 'S') {
       const s = document.createElement('span');
       s.innerHTML = monomeHtml(second);
-      zone.append(s);
+      cible.append(s);
     } else if (jeton === '²') {
-      zone.insertAdjacentHTML('beforeend', '<sup>2</sup>');
+      cible.insertAdjacentHTML('beforeend', '<sup>2</sup>');
+    } else if (jeton.trim() === '+' || jeton.trim() === '−') {
+      cible.append(operateur(jeton.trim().replace('−', MOINS)));
     } else {
-      zone.append(jeton.replaceAll('−', MOINS));
+      cible.append(jeton);
     }
   }
   brancherEntree(trous, surValider);

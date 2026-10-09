@@ -102,6 +102,13 @@ function entreParentheses(n) {
   return n < 0 ? `(${nombreHtml(n)})` : String(n);
 }
 
+/** « ax » lisible : « x » pour a = 1, « −x » pour a = −1, « 3x » sinon. */
+function termeX(a) {
+  if (a === 1) return 'x';
+  if (a === -1) return `${MOINS}x`;
+  return `${nombreHtml(a)}x`;
+}
+
 /** Le PGCD de deux entiers (valeur absolue), par l'algorithme d'Euclide. */
 function pgcd(a, b) {
   return b === 0 ? Math.abs(a) : pgcd(b, a % b);
@@ -135,7 +142,7 @@ const distributivite = {
         // k n'a multiplié que le premier terme.
         reponse: polynome({ x: k * a, 1: b }),
         code: 'DIST_PARTIELLE',
-        message: `${nombreHtml(k)} multiplie les deux termes de la parenthèse, pas seulement ${a}x. Ici : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}.`,
+        message: `${nombreHtml(k)} multiplie les deux termes de la parenthèse, pas seulement ${termeX(a)}. Ici : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}.`,
       },
       {
         // Le signe du second terme n'a pas été changé.
@@ -148,7 +155,7 @@ const distributivite = {
   correction(item) {
     const { k, a, b } = item.coefficients;
     return [
-      `${versHtml(item.enonce)} = ${nombreHtml(k)} × ${a}x + ${nombreHtml(k)} × ${entreParentheses(b)}`,
+      `${versHtml(item.enonce)} = ${nombreHtml(k)} × ${termeX(a)} + ${entreParentheses(k)} × ${entreParentheses(b)}`,
       `= ${versHtml(item.attendu)}`,
     ];
   },
@@ -215,10 +222,10 @@ const N2_DOUBLE_DEV = {
     const croises = `${nombreHtml(ad)}x et ${nombreHtml(bc)}x`;
     return [
       // Les extrêmes seulement : ac x² + bd.
-      { reponse: polynome({ x2: ac, 1: bd }), code: 'DOUBLE_PARTIELLE', message: `Il manque les termes croisés : ${a}x × ${entreParentheses(d)} et ${entreParentheses(b)} × ${c}x, soit ${croises}.` },
+      { reponse: polynome({ x2: ac, 1: bd }), code: 'DOUBLE_PARTIELLE', message: `Il manque les termes croisés : ${termeX(a)} × ${entreParentheses(d)} et ${entreParentheses(b)} × ${termeX(c)}, soit ${croises}.` },
       // Un terme croisé avec le mauvais signe (l'un ou l'autre).
-      { reponse: polynome({ x2: ac, x: ad - bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${entreParentheses(b)} × ${c}x = ${nombreHtml(bc)}x.` },
-      { reponse: polynome({ x2: ac, x: -ad + bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${a}x × ${entreParentheses(d)} = ${nombreHtml(ad)}x.` },
+      { reponse: polynome({ x2: ac, x: ad - bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${entreParentheses(b)} × ${termeX(c)} = ${nombreHtml(bc)}x.` },
+      { reponse: polynome({ x2: ac, x: -ad + bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${termeX(a)} × ${entreParentheses(d)} = ${nombreHtml(ad)}x.` },
       // Un seul des deux termes croisés gardé.
       { reponse: polynome({ x2: ac, x: ad, 1: bd }), code: 'CROISE_SOMME', message: `Les deux termes croisés s’ajoutent : ${croises} donnent ${nombreHtml(ad + bc)}x.` },
       { reponse: polynome({ x2: ac, x: bc, 1: bd }), code: 'CROISE_SOMME', message: `Les deux termes croisés s’ajoutent : ${croises} donnent ${nombreHtml(ad + bc)}x.` },
@@ -227,7 +234,7 @@ const N2_DOUBLE_DEV = {
   correction(item) {
     const { a, b, c, d } = item.coefficients;
     return [
-      `${versHtml(item.enonce)} = ${a}x × ${c}x + ${a}x × ${entreParentheses(d)} + ${entreParentheses(b)} × ${c}x + ${entreParentheses(b)} × ${entreParentheses(d)}`,
+      `${versHtml(item.enonce)} = ${termeX(a)} × ${termeX(c)} + ${termeX(a)} × ${entreParentheses(d)} + ${entreParentheses(b)} × ${termeX(c)} + ${entreParentheses(b)} × ${entreParentheses(d)}`,
       `= ${versHtml({ x2: a * c })} + ${versHtml({ x: a * d })} + ${versHtml({ x: b * c })} + ${versHtml({ 1: b * d })}`,
       `= ${versHtml(item.attendu)}`,
     ];
@@ -278,7 +285,7 @@ const N3_FACT_K = {
   },
   correction(item) {
     const { k, a, b } = item.coefficients;
-    return [`${versHtml(item.enonce)} = ${k} × ${a}x + ${k} × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = ${k} × ${termeX(a)} + ${k} × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 
@@ -302,7 +309,7 @@ const N3_FACT_X = {
   },
   correction(item) {
     const { a, b } = item.coefficients;
-    return [`${versHtml(item.enonce)} = x × ${a}x + x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = x × ${termeX(a)} + x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 
@@ -328,7 +335,7 @@ const N3_FACT_KX = {
   },
   correction(item) {
     const { k, a, b } = item.coefficients;
-    return [`${versHtml(item.enonce)} = ${k}x × ${a}x + ${k}x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = ${k}x × ${termeX(a)} + ${k}x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 
@@ -379,7 +386,7 @@ function correctionCarre(item, signe) {
   const s = second === 'y' ? 'y' : '';
   const op = signe > 0 ? '+' : MOINS;
   return [
-    `${versHtml(item.enonce)} = (${a}x)² ${op} 2 × ${a}x × ${b}${s} + (${b}${s})²`,
+    `${versHtml(item.enonce)} = (${termeX(a)})² ${op} 2 × ${termeX(a)} × ${b}${s} + (${b}${s})²`,
     `= ${versHtml(item.attendu)}`,
   ];
 }
@@ -456,7 +463,7 @@ const N4_DIFF_DEV = {
   correction(item) {
     const { a, b, second } = item.coefficients;
     const s = second === 'y' ? 'y' : '';
-    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu)}`];
+    return [`${versHtml(item.enonce)} = (${termeX(a)})² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu)}`];
   },
 };
 
@@ -496,7 +503,7 @@ const N4_CARRE_PLUS_FACT = {
   correction(item) {
     const { a, b, second } = item.coefficients;
     const s = second === 'y' ? 'y' : '';
-    return [`${versHtml(item.enonce)} = (${a}x)² + 2 × ${a}x × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = (${termeX(a)})² + 2 × ${termeX(a)} × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 
@@ -519,7 +526,7 @@ const N4_CARRE_MOINS_FACT = {
   correction(item) {
     const { a, b, second } = item.coefficients;
     const s = second === 'y' ? 'y' : '';
-    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} 2 × ${a}x × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = (${termeX(a)})² ${MOINS} 2 × ${termeX(a)} × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 
@@ -540,7 +547,7 @@ const N4_DIFF_FACT = {
   correction(item) {
     const { a, b, second } = item.coefficients;
     const s = second === 'y' ? 'y' : '';
-    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+    return [`${versHtml(item.enonce)} = (${termeX(a)})² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
   },
 };
 

@@ -228,3 +228,14 @@ test('N4 factorisations : énoncé, forme et erreurs', () => {
   const codesPlus = gabaritParId('N4_CARRE_PLUS_FACT').erreursConnues(plus).map((e) => e.code);
   assert.deepEqual(codesPlus, ['SIGNE_CARRE', 'CARRE_COEF']); // a = 1 : pas de CARRE_COEF sur a, mais b = 3 ≥ 2
 });
+
+// ── Lisibilité des corrections ──────────────────────────────────────────────
+test('les corrections écrivent « x », jamais « 1x », et parenthèsent les négatifs', () => {
+  const item = construireItem('N1_DIST_DEV', { k: -7, a: 1, b: -1 });
+  const lignes = gabaritParId('N1_DIST_DEV').correction(item);
+  assert.ok(!lignes[0].includes('1x'), lignes[0]);
+  assert.ok(lignes[0].includes('(−7) × (−1)'), lignes[0]);
+  const double = construireItem('N2_DOUBLE_DEV', { a: 1, b: 2, c: 1, d: -3 });
+  const l2 = gabaritParId('N2_DOUBLE_DEV').correction(double);
+  assert.ok(!l2[0].includes('1x'), l2[0]);
+});

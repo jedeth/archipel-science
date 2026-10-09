@@ -76,9 +76,11 @@ button, input { font: inherit; color: inherit; }
 .expression { font-size: 1.6rem; line-height: 1.8; overflow-wrap: anywhere; }
 .enonce { margin: 0 0 16px; font-weight: 600; }
 .saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.operateur { padding: 0 6px; }
 .trou { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
-.trou .signe { width: 36px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon) 0 0 var(--rayon); background: var(--fond-carte); font-size: 1.2rem; }
-.trou input { width: 64px; height: 44px; border: 1px solid var(--bord); border-left: 0; border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+.groupe { display: inline-flex; align-items: center; white-space: nowrap; }
+.trou .signe { width: 32px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon) 0 0 var(--rayon); background: var(--fond-carte); font-size: 1.2rem; }
+.trou input { width: 54px; height: 44px; border: 1px solid var(--bord); border-left: 0; border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
 .formes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .formes button { padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); font-size: 1rem; }
 .formes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
