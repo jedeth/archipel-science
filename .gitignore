@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/comptes.json
+data/progression/*.tmp
+sauvegardes/
+.superpowers/
