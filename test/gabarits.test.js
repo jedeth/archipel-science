@@ -165,3 +165,66 @@ test('N3_FACT_KX : erreurs dont la forme incomplète k(…)', () => {
   const erreurs = gabaritParId('N3_FACT_KX').erreursConnues(item);
   assert.ok(erreurs.some((e) => e.code === 'FACT_INCOMPLETE' && e.reponse.forme === 'k'));
 });
+
+// ── Niveau 4 ────────────────────────────────────────────────────────────────
+const IDS_N4 = ['N4_CARRE_PLUS_DEV', 'N4_CARRE_PLUS_FACT', 'N4_CARRE_MOINS_DEV', 'N4_CARRE_MOINS_FACT', 'N4_DIFF_DEV', 'N4_DIFF_FACT'];
+
+test('N4 : les paliers règlent a et la lettre', () => {
+  const h = creerHasard(5);
+  const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
+  for (const id of IDS_N4) {
+    for (const palier of [1, 2, 3]) {
+      for (let i = 0; i < 50; i++) {
+        const item = tirerItem(gabaritParId(id), h, { palier });
+        const { a, b, second } = item.coefficients;
+        assert.equal(pgcd(a, b), 1);
+        if (palier === 1) { assert.equal(a, 1); assert.equal(second, '1'); assert.ok(b >= 1 && b <= 9); }
+        if (palier === 2) { assert.ok([2, 3].includes(a)); assert.equal(second, '1'); }
+        if (palier === 3) { assert.ok([1, 2, 3].includes(a)); assert.equal(second, 'y'); assert.ok(b >= 1 && b <= 3); }
+      }
+    }
+    // sans option, palier 1
+    assert.equal(tirerItem(gabaritParId(id), h).coefficients.a, 1);
+  }
+});
+
+test('N4 développements : attendu et structure', () => {
+  const plus = construireItem('N4_CARRE_PLUS_DEV', { a: 2, b: 3, second: '1' });
+  assert.deepEqual(plus.attendu, { x2: 4, x: 12, 1: 9 });
+  assert.deepEqual(plus.structure, ['x2', 'x', '1']);
+  const moins = construireItem('N4_CARRE_MOINS_DEV', { a: 1, b: 2, second: 'y' });
+  assert.deepEqual(moins.attendu, { x2: 1, xy: -4, y2: 4 });
+  assert.deepEqual(moins.structure, ['x2', 'xy', 'y2']);
+  const diff = construireItem('N4_DIFF_DEV', { a: 3, b: 1, second: '1' });
+  assert.deepEqual(diff.attendu, { x2: 9, 1: -1 });
+  assert.equal(versHtml(diff.enonce), '(3x + 1)(3x − 1)');
+});
+
+test('N4_CARRE_MOINS_DEV : les erreurs connues', () => {
+  const item = construireItem('N4_CARRE_MOINS_DEV', { a: 2, b: 3, second: '1' }); // 4x² − 12x + 9
+  const parCode = {};
+  for (const e of gabaritParId('N4_CARRE_MOINS_DEV').erreursConnues(item)) parCode[e.code] = e.reponse;
+  assert.deepEqual(parCode.DP_OUBLIE, { x2: 4, 1: 9 });
+  assert.deepEqual(parCode.DP_MOITIE, { x2: 4, x: -6, 1: 9 });
+  assert.deepEqual(parCode.SIGNE_CARRE, { x2: 4, x: -12, 1: -9 });
+  assert.deepEqual(parCode.CARRE_COEF, { x2: 2, x: -12, 1: 9 });
+  const sansCoef = gabaritParId('N4_CARRE_MOINS_DEV').erreursConnues(construireItem('N4_CARRE_MOINS_DEV', { a: 1, b: 3, second: '1' }));
+  assert.ok(!sansCoef.some((e) => e.code === 'CARRE_COEF'), 'CARRE_COEF n’existe que si a ≥ 2');
+});
+
+test('N4 factorisations : énoncé, forme et erreurs', () => {
+  const plus = construireItem('N4_CARRE_PLUS_FACT', { a: 1, b: 3, second: '1' });
+  assert.deepEqual(plus.enonce, { x2: 1, x: 6, 1: 9 });
+  assert.equal(plus.forme, 'carre');
+  assert.deepEqual(plus.attendu.coefficients, { a: 1, b: 3 });
+  const moins = construireItem('N4_CARRE_MOINS_FACT', { a: 2, b: 3, second: 'y' });
+  assert.deepEqual(moins.attendu.coefficients, { a: 2, b: -3 });
+  const diff = construireItem('N4_DIFF_FACT', { a: 2, b: 3, second: '1' });
+  assert.deepEqual(diff.enonce, { x2: 4, 1: -9 });
+  assert.equal(diff.forme, 'diff');
+  assert.deepEqual(diff.attendu.coefficients, { a: 2, b: 3, c: 2, d: 3 });
+  const codes = gabaritParId('N4_DIFF_FACT').erreursConnues(diff).map((e) => e.code);
+  assert.deepEqual(codes, ['CARRE_COEF', 'CARRE_COEF']);
+  const codesPlus = gabaritParId('N4_CARRE_PLUS_FACT').erreursConnues(plus).map((e) => e.code);
+  assert.deepEqual(codesPlus, ['SIGNE_CARRE', 'CARRE_COEF']); // a = 1 : pas de CARRE_COEF sur a, mais b = 3 ≥ 2
+});

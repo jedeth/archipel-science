@@ -332,9 +332,228 @@ const N3_FACT_KX = {
   },
 };
 
+// ── Niveau 4 : identités remarquables ────────────────────────────────────────
+// Trois paliers, choisis par l'engin : a = x ; puis a = 2x ou 3x ; puis une
+// seconde lettre (b porte y). Dans ce qui suit, `a` désigne le coefficient
+// de x et `b` le second terme, toujours positif dans les coefficients : le
+// signe est porté par l'identité.
+
+function tirerIdentite(h, options = {}) {
+  const palier = options.palier ?? 1;
+  const second = palier === 3 ? 'y' : '1';
+  let a;
+  let b;
+  do {
+    a = palier === 1 ? 1 : palier === 2 ? h.entier(2, 3) : h.entier(1, 3);
+    b = second === 'y' ? h.entier(1, 3) : h.entier(1, 9);
+  } while (pgcd(a, b) !== 1); // sinon (2x + 2)² = 4(x + 1)² : l'attendu aurait un contenu
+  return { a, b, second };
+}
+
+/** Les monômes du développement : x·second et second². */
+function monomesIdentite(second) {
+  return second === 'y' ? { xs: 'xy', s2: 'y2' } : { xs: 'x', s2: '1' };
+}
+
+/** L'erreur CARRE_COEF en développement (2x au carré donne 2x²), seulement si a ≥ 2. */
+function erreurCarreCoef(a, b, second, signeDP, signeB2) {
+  if (a < 2) return [];
+  const { xs, s2 } = monomesIdentite(second);
+  return [{
+    reponse: polynome({ x2: a, [xs]: signeDP * 2 * a * b, [s2]: signeB2 * b * b }),
+    code: 'CARRE_COEF',
+    message: `(${a}x)² = ${a}x × ${a}x = ${a * a}x², pas ${a}x².`,
+  }];
+}
+
+/** Construit l'item d'un carré : (ax ± b)², selon le signe. */
+function construireCarre(signe) {
+  return ({ a, b, second }) => {
+    const base = { x: a, [second]: signe * b };
+    return { enonce: [facteur(base, 2)], attendu: carre(base), structure: structureDegre2(second), forme: null, second };
+  };
+}
+
+function correctionCarre(item, signe) {
+  const { a, b, second } = item.coefficients;
+  const s = second === 'y' ? 'y' : '';
+  const op = signe > 0 ? '+' : MOINS;
+  return [
+    `${versHtml(item.enonce)} = (${a}x)² ${op} 2 × ${a}x × ${b}${s} + (${b}${s})²`,
+    `= ${versHtml(item.attendu)}`,
+  ];
+}
+
+const N4_CARRE_PLUS_DEV = {
+  id: 'N4_CARRE_PLUS_DEV',
+  niveau: 4,
+  sens: 'developper',
+  competences: ['IR_CARRE_PLUS'],
+  tirer: tirerIdentite,
+  construire: construireCarre(1),
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    const { xs, s2 } = monomesIdentite(second);
+    const s = second === 'y' ? 'y' : '';
+    const m = xs === 'xy' ? 'xy' : 'x';
+    return [
+      { reponse: polynome({ x2: a * a, [s2]: b * b }), code: 'DP_OUBLIE', message: `Tu as écrit a² + b² : il manque le double produit 2ab. Ici : 2 × ${a}x × ${b}${s} = ${2 * a * b}${m}.` },
+      { reponse: polynome({ x2: a * a, [xs]: a * b, [s2]: b * b }), code: 'DP_MOITIE', message: `Le double produit est 2ab, pas ab : 2 × ${a}x × ${b}${s} = ${2 * a * b}${m}.` },
+      ...erreurCarreCoef(a, b, second, 1, 1),
+    ];
+  },
+  correction: (item) => correctionCarre(item, 1),
+};
+
+const N4_CARRE_MOINS_DEV = {
+  id: 'N4_CARRE_MOINS_DEV',
+  niveau: 4,
+  sens: 'developper',
+  competences: ['IR_CARRE_MOINS'],
+  tirer: tirerIdentite,
+  construire: construireCarre(-1),
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    const { xs, s2 } = monomesIdentite(second);
+    const s = second === 'y' ? 'y' : '';
+    const m = xs === 'xy' ? 'xy' : 'x';
+    return [
+      { reponse: polynome({ x2: a * a, [s2]: b * b }), code: 'DP_OUBLIE', message: `Tu as écrit a² + b² : il manque le double produit. Ici : ${MOINS}2 × ${a}x × ${b}${s} = ${nombreHtml(-2 * a * b)}${m}.` },
+      { reponse: polynome({ x2: a * a, [xs]: -a * b, [s2]: b * b }), code: 'DP_MOITIE', message: `Le double produit est 2ab, pas ab : 2 × ${a}x × ${b}${s} = ${2 * a * b}${m}.` },
+      { reponse: polynome({ x2: a * a, [xs]: -2 * a * b, [s2]: -b * b }), code: 'SIGNE_CARRE', message: `(${MOINS}${b}${s})² = +${b * b}${s ? 'y²' : ''} : un carré est toujours positif.` },
+      ...erreurCarreCoef(a, b, second, -1, 1),
+    ];
+  },
+  correction: (item) => correctionCarre(item, -1),
+};
+
+const N4_DIFF_DEV = {
+  id: 'N4_DIFF_DEV',
+  niveau: 4,
+  sens: 'developper',
+  competences: ['IR_DIFF'],
+  tirer: tirerIdentite,
+  /** L'énoncé est (ax + b)(ax − b), l'attendu a²x² − b². Le trou du milieu attend 0. */
+  construire({ a, b, second }) {
+    const { s2 } = monomesIdentite(second);
+    return {
+      enonce: [facteur({ x: a, [second]: b }), facteur({ x: a, [second]: -b })],
+      attendu: polynome({ x2: a * a, [s2]: -b * b }),
+      structure: structureDegre2(second),
+      forme: null,
+      second,
+    };
+  },
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    const { s2 } = monomesIdentite(second);
+    const s = second === 'y' ? 'y' : '';
+    return [
+      { reponse: polynome({ x2: a * a, [s2]: b * b }), code: 'DIFF_SIGNE', message: `(a + b)(a − b) = a² − b² : le carré de ${b}${s} se soustrait.` },
+      ...erreurCarreCoef(a, b, second, 0, -1),
+    ];
+  },
+  correction(item) {
+    const { a, b, second } = item.coefficients;
+    const s = second === 'y' ? 'y' : '';
+    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu)}`];
+  },
+};
+
+// Les factorisations : l'énoncé est le développement, l'attendu la forme.
+
+/** Les erreurs CARRE_COEF en factorisation : a² pris pour a, ou b² pris pour b. */
+function erreursCarreCoefFact(forme, a, b, signeB, second) {
+  const erreurs = [];
+  if (a >= 2) {
+    const coefficients = forme === 'diff' ? { a: a * a, b, c: a * a, d: b } : { a: a * a, b: signeB * b };
+    erreurs.push({ reponse: { forme, coefficients }, code: 'CARRE_COEF', message: `${a * a}x² est le carré de ${a}x, pas de ${a * a}x.` });
+  }
+  if (b >= 2) {
+    const s = second === 'y' ? 'y²' : '';
+    const coefficients = forme === 'diff' ? { a, b: b * b, c: a, d: b * b } : { a, b: signeB * b * b };
+    erreurs.push({ reponse: { forme, coefficients }, code: 'CARRE_COEF', message: `${b * b}${s} est le carré de ${b}${second === 'y' ? 'y' : ''}, pas de ${b * b}.` });
+  }
+  return erreurs;
+}
+
+const N4_CARRE_PLUS_FACT = {
+  id: 'N4_CARRE_PLUS_FACT',
+  niveau: 4,
+  sens: 'factoriser',
+  competences: ['IR_CARRE_PLUS'],
+  tirer: tirerIdentite,
+  construire({ a, b, second }) {
+    return { enonce: carre({ x: a, [second]: b }), attendu: attenduFactorise('carre', { a, b }, second), structure: null, forme: 'carre', second };
+  },
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    return [
+      { reponse: { forme: 'carre', coefficients: { a, b: -b } }, code: 'SIGNE_CARRE', message: `Le double produit est positif (+${2 * a * b}), donc c’est (a + b)², pas (a − b)².` },
+      ...erreursCarreCoefFact('carre', a, b, 1, second),
+    ];
+  },
+  correction(item) {
+    const { a, b, second } = item.coefficients;
+    const s = second === 'y' ? 'y' : '';
+    return [`${versHtml(item.enonce)} = (${a}x)² + 2 × ${a}x × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
+const N4_CARRE_MOINS_FACT = {
+  id: 'N4_CARRE_MOINS_FACT',
+  niveau: 4,
+  sens: 'factoriser',
+  competences: ['IR_CARRE_MOINS'],
+  tirer: tirerIdentite,
+  construire({ a, b, second }) {
+    return { enonce: carre({ x: a, [second]: -b }), attendu: attenduFactorise('carre', { a, b: -b }, second), structure: null, forme: 'carre', second };
+  },
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    return [
+      { reponse: { forme: 'carre', coefficients: { a, b } }, code: 'SIGNE_CARRE', message: `Le double produit est négatif (${MOINS}${2 * a * b}), donc c’est (a − b)², pas (a + b)².` },
+      ...erreursCarreCoefFact('carre', a, b, -1, second),
+    ];
+  },
+  correction(item) {
+    const { a, b, second } = item.coefficients;
+    const s = second === 'y' ? 'y' : '';
+    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} 2 × ${a}x × ${b}${s} + (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
+const N4_DIFF_FACT = {
+  id: 'N4_DIFF_FACT',
+  niveau: 4,
+  sens: 'factoriser',
+  competences: ['IR_DIFF'],
+  tirer: tirerIdentite,
+  construire({ a, b, second }) {
+    const { s2 } = monomesIdentite(second);
+    return { enonce: polynome({ x2: a * a, [s2]: -b * b }), attendu: attenduFactorise('diff', { a, b, c: a, d: b }, second), structure: null, forme: 'diff', second };
+  },
+  erreursConnues(item) {
+    const { a, b, second } = item.coefficients;
+    return erreursCarreCoefFact('diff', a, b, 1, second);
+  },
+  correction(item) {
+    const { a, b, second } = item.coefficients;
+    const s = second === 'y' ? 'y' : '';
+    return [`${versHtml(item.enonce)} = (${a}x)² ${MOINS} (${b}${s})²`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
-export const GABARITS = [N1_DIST_DEV, N1_SIGNE_DEV, N2_DOUBLE_DEV, N3_FACT_K, N3_FACT_X, N3_FACT_KX];
+export const GABARITS = [
+  N1_DIST_DEV, N1_SIGNE_DEV,
+  N2_DOUBLE_DEV,
+  N3_FACT_K, N3_FACT_X, N3_FACT_KX,
+  N4_CARRE_PLUS_DEV, N4_CARRE_PLUS_FACT,
+  N4_CARRE_MOINS_DEV, N4_CARRE_MOINS_FACT,
+  N4_DIFF_DEV, N4_DIFF_FACT,
+];
 
 export function gabaritParId(id) {
   const g = GABARITS.find((x) => x.id === id);
