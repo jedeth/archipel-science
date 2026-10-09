@@ -294,6 +294,16 @@ parent. Le `temps` est en millisecondes, mesuré en silence.
 Aucune détection de serveur : la page est toujours servie par lui, le mode
 hors ligne ne couvre que les coupures.
 
+**Règle de conflit entre appareils**, ajoutée le 09/10 après relecture de la
+tranche 1 : la copie locale est rangée sous une clé **par compte**, effacée à
+la déconnexion. Chaque `PUT` annonce dans l'en-tête `X-Progression-Base` le
+`modifieLe` de la version qu'il a lue ; si le fichier du serveur a changé
+entre-temps (autre appareil, onglet resté ouvert, chargement raté), le serveur
+répond **409** avec sa version, que la page reprend en repartant sur un
+nouvel item. Les envois sont sérialisés côté client. Au pire une réponse est
+perdue, jamais ce qui est sur le serveur. C'est le seul champ de la
+progression que le serveur regarde.
+
 ## 7. Engin adaptatif, première version
 
 `adaptatif.js` ouvre sur l'objet `CONFIG`, commenté ligne à ligne :
