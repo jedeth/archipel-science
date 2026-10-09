@@ -75,7 +75,8 @@ algebre/
     js/erreurs.js         diagnostic : comparer la réponse aux erreurs connues
     js/adaptatif.js       CONFIG, fenêtre glissante, maîtrise, déblocage, tirage
     js/stockage.js        progression : serveur si joignable, localStorage en cache
-    js/interface.js       la page : énoncé, trous, retour, carte de progression
+    js/trous.js           le composant de saisie : trous, signes, boutons de forme
+    js/interface.js       la page : écrans, boucle de jeu, carte, réglages
   test/                   un fichier de tests par module
   data/                   volume Docker : comptes.json (ignoré), progression/
   Dockerfile, docker-compose.yml, .env.example, .gitignore
@@ -83,7 +84,8 @@ algebre/
 ```
 
 **Dépendances entre modules**, du bas vers le haut : `hasard` ← `moteur` ←
-`gabarits` ← `erreurs` ← `adaptatif` ← `interface`, et `stockage` ← `interface`.
+`gabarits` ← `erreurs` ← `adaptatif` ← `interface`, `stockage` ← `interface`,
+et `trous` (qui ne lit que `moteur` et `gabarits`) ← `interface`.
 Un module n'importe que ceux d'en dessous. Rien dans `client/js` n'importe le
 serveur, et le serveur n'importe rien de `client/js`.
 
@@ -123,10 +125,15 @@ polynôme. Les formes connues de l'interface sont nommées par un identifiant :
 | Identifiant | Lecture             | Trous                          |
 |-------------|---------------------|--------------------------------|
 | `k`         | `k(ax + b)`         | k, a, b                        |
+| `x`         | `x(ax + b)`         | a, b                           |
 | `kx`        | `kx(ax + b)`        | k, a, b                        |
 | `carre`     | `(ax + b)²`         | a, b                           |
 | `produit`   | `(ax + b)(cx + d)`  | a, b, c, d                     |
-| `diff`      | `(ax + b)(ax − b)`  | a, b                           |
+| `diff`      | `(ax + b)(cx − d)`  | a, b, c, d                     |
+
+La forme `x(…)` s'ajoute aux cinq du brief pour que `ax² + bx` se saisisse
+sans trou `k` (un trou vide vaut 0, pas 1). La forme `diff` a quatre trous :
+l'élève écrit les deux parenthèses, seul le signe est imposé.
 
 Avec une seconde lettre, les trous de `b` et `d` portent `y` : la forme
 déclare, pour chaque trou, le monôme qu'il multiplie.
@@ -192,16 +199,19 @@ Les plages, exclusions, compétences et codes d'erreur sont ceux du brief, §3.
 **Le diagnostic** (`erreurs.js`) : `diagnostiquer(item, reponse)` reçoit la
 réponse sous la même nature que l'attendu (polynôme ou forme remplie). Il
 renvoie `{ juste: true }` ou `{ juste: false, code, message, correction }`.
-L'ordre des vérifications :
+L'ordre des vérifications, précisé le 09/10 en écrivant le plan :
 
-1. en factorisation, si la forme choisie n'est pas celle attendue : code
-   `RECO_FORME`, message qui nomme la bonne forme ;
-2. mise en forme canonique de la réponse (développement si c'est une forme) ;
-3. égalité avec l'attendu, et, pour une forme, `estFactorisee` ; si tout est
-   bon, juste ;
-4. comparaison à chaque `erreursConnues(item)` ; la première qui correspond
-   donne son code et son message ;
-5. sinon, code `CALCUL`, message générique bienveillant, et `correction(item)`.
+- **développement** : égal à l'attendu → juste ; sinon la première erreur
+  connue égale → son code ; sinon `CALCUL`.
+- **factorisation** : on assemble la forme et on la développe. Si elle redonne
+  l'énoncé **et** qu'elle est factorisée (`estFactorisee`) → juste, **quelle que
+  soit la forme choisie** (une factorisation juste est juste). Si elle redonne
+  l'énoncé sans être factorisée → `FACT_INCOMPLETE`. Sinon la première erreur
+  connue de même forme dont le développement est égal → son code. Sinon, si la
+  forme choisie n'est pas celle attendue → `RECO_FORME`, message qui nomme la
+  bonne forme. Sinon `CALCUL`.
+
+Dans tous les cas faux, `correction(item)` accompagne le message.
 
 Une erreur connue est enregistrée sous forme canonique du polynôme qu'elle
 produit, pour que la comparaison soit la même qu'en étape 3.
@@ -308,7 +318,9 @@ export const CONFIG = {
 - `niveauxDebloques(progression)` → liste des niveaux ouverts : le niveau 1
   toujours, le niveau n+1 quand toutes les compétences du niveau n sont
   maîtrisées. Un niveau débloqué ne se reverrouille jamais, même si une
-  compétence redescend : le brief interdit toute perte.
+  compétence redescend : le brief interdit toute perte. Pour cela, la liste
+  des niveaux ouverts est **mémorisée dans la progression** (`niveauxOuverts`)
+  et ne fait que grandir.
 - `choisirItem(progression, hasard)` → tire une compétence parmi les niveaux
   débloqués avec le poids `(1 − taux) + POIDS_PLANCHER`, ou `POIDS_RAPPEL` si
   maîtrisée ; puis un gabarit portant cette compétence, en écartant ceux des
@@ -342,8 +354,10 @@ progression.
 un champ `inputmode="numeric"` pour la valeur absolue. Le clavier numérique
 d'iPhone n'a pas de touche moins ; le bouton de signe règle le problème sur
 tous les téléphones. Un trou vide vaut zéro, mais la validation exige qu'au
-moins un trou soit rempli. Le focus passe au trou suivant quand une valeur est
-saisie, la touche Entrée valide.
+moins un trou soit rempli. Sur ordinateur, taper `-` dans le champ bascule
+aussi le signe. La touche Entrée passe au trou suivant, et valide sur le
+dernier : un passage automatique casserait la saisie des nombres à deux
+chiffres.
 
 **Développement** : la page lit `structure` du gabarit et affiche
 `[ ]x² + [ ]x + [ ]`, `[ ]x + [ ]`, ou `[ ]x² + [ ]xy + [ ]y²`.
