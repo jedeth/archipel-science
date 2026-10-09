@@ -106,3 +106,28 @@ test('N1_SIGNE_DEV : k négatif, b négatif dans l’énoncé', () => {
     assert.ok(versHtml(item.enonce).startsWith('−'));
   }
 });
+
+// ── Niveau 2 ────────────────────────────────────────────────────────────────
+test('N2_DOUBLE_DEV : plages, exclusions et réponse', () => {
+  const h = creerHasard(3);
+  for (let i = 0; i < 200; i++) {
+    const item = tirerItem(gabaritParId('N2_DOUBLE_DEV'), h);
+    const { a, b, c, d } = item.coefficients;
+    for (const v of [a, b, c, d]) assert.ok(v >= -6 && v <= 6 && v !== 0);
+    assert.notEqual(a * d + b * c, 0, 'termes croisés qui s’annulent : exclu');
+    assert.deepEqual(item.attendu, { x2: a * c, x: a * d + b * c, 1: b * d });
+    assert.deepEqual(item.structure, ['x2', 'x', '1']);
+  }
+});
+
+test('N2_DOUBLE_DEV : erreurs connues', () => {
+  const item = construireItem('N2_DOUBLE_DEV', { a: 2, b: 3, c: 1, d: -4 }); // 2x² − 5x − 12
+  const erreurs = gabaritParId('N2_DOUBLE_DEV').erreursConnues(item);
+  const codes = erreurs.map((e) => e.code);
+  assert.deepEqual(codes, ['DOUBLE_PARTIELLE', 'CROISE_SIGNE', 'CROISE_SIGNE', 'CROISE_SOMME', 'CROISE_SOMME']);
+  assert.deepEqual(erreurs[0].reponse, { x2: 2, 1: -12 });
+  assert.deepEqual(erreurs[1].reponse, { x2: 2, x: -11, 1: -12 }); // ad − bc = −8 − 3
+  assert.deepEqual(erreurs[2].reponse, { x2: 2, x: 11, 1: -12 });  // −ad + bc
+  assert.deepEqual(erreurs[3].reponse, { x2: 2, x: -8, 1: -12 });  // ad seul
+  assert.deepEqual(erreurs[4].reponse, { x2: 2, x: 3, 1: -12 });   // bc seul
+});

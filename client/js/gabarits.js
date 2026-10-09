@@ -179,9 +179,64 @@ const N1_SIGNE_DEV = {
   ...distributivite,
 };
 
+// ── Niveau 2 : double distributivité ─────────────────────────────────────────
+
+const N2_DOUBLE_DEV = {
+  id: 'N2_DOUBLE_DEV',
+  niveau: 2,
+  sens: 'developper',
+  competences: ['DOUBLE', 'SIGNE'],
+  // Coefficients dans [−6, 6] sans 0. On retire quand les termes croisés
+  // s'annulent (ad + bc = 0) : l'erreur DOUBLE_PARTIELLE coïnciderait alors
+  // avec la réponse juste, et le diagnostic ne pourrait plus la distinguer.
+  tirer(h) {
+    let c;
+    do {
+      c = { a: h.entierSauf(-6, 6, [0]), b: h.entierSauf(-6, 6, [0]), c: h.entierSauf(-6, 6, [0]), d: h.entierSauf(-6, 6, [0]) };
+    } while (c.a * c.d + c.b * c.c === 0);
+    return c;
+  },
+  /** Reçoit { a, b, c, d } ; l'énoncé est (ax + b)(cx + d). */
+  construire({ a, b, c, d }) {
+    return {
+      enonce: [facteur({ x: a, 1: b }), facteur({ x: c, 1: d })],
+      attendu: multiplier({ x: a, 1: b }, { x: c, 1: d }),
+      structure: ['x2', 'x', '1'],
+      forme: null,
+      second: '1',
+    };
+  },
+  erreursConnues(item) {
+    const { a, b, c, d } = item.coefficients;
+    const ac = a * c;
+    const bd = b * d;
+    const ad = a * d;
+    const bc = b * c;
+    const croises = `${nombreHtml(ad)}x et ${nombreHtml(bc)}x`;
+    return [
+      // Les extrêmes seulement : ac x² + bd.
+      { reponse: polynome({ x2: ac, 1: bd }), code: 'DOUBLE_PARTIELLE', message: `Il manque les termes croisés : ${a}x × ${entreParentheses(d)} et ${entreParentheses(b)} × ${c}x, soit ${croises}.` },
+      // Un terme croisé avec le mauvais signe (l'un ou l'autre).
+      { reponse: polynome({ x2: ac, x: ad - bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${entreParentheses(b)} × ${c}x = ${nombreHtml(bc)}x.` },
+      { reponse: polynome({ x2: ac, x: -ad + bc, 1: bd }), code: 'CROISE_SIGNE', message: `Erreur de signe sur un terme croisé : ${a}x × ${entreParentheses(d)} = ${nombreHtml(ad)}x.` },
+      // Un seul des deux termes croisés gardé.
+      { reponse: polynome({ x2: ac, x: ad, 1: bd }), code: 'CROISE_SOMME', message: `Les deux termes croisés s’ajoutent : ${croises} donnent ${nombreHtml(ad + bc)}x.` },
+      { reponse: polynome({ x2: ac, x: bc, 1: bd }), code: 'CROISE_SOMME', message: `Les deux termes croisés s’ajoutent : ${croises} donnent ${nombreHtml(ad + bc)}x.` },
+    ];
+  },
+  correction(item) {
+    const { a, b, c, d } = item.coefficients;
+    return [
+      `${versHtml(item.enonce)} = ${a}x × ${c}x + ${a}x × ${entreParentheses(d)} + ${entreParentheses(b)} × ${c}x + ${entreParentheses(b)} × ${entreParentheses(d)}`,
+      `= ${versHtml({ x2: a * c })} + ${versHtml({ x: a * d })} + ${versHtml({ x: b * c })} + ${versHtml({ 1: b * d })}`,
+      `= ${versHtml(item.attendu)}`,
+    ];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
-export const GABARITS = [N1_DIST_DEV, N1_SIGNE_DEV];
+export const GABARITS = [N1_DIST_DEV, N1_SIGNE_DEV, N2_DOUBLE_DEV];
 
 export function gabaritParId(id) {
   const g = GABARITS.find((x) => x.id === id);
