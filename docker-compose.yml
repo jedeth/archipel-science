@@ -1,0 +1,32 @@
+# docker-compose.yml — un conteneur derrière le Traefik déjà en place.
+# Domaine : algebre.etabl-ia.fr — l'enregistrement DNS doit exister avant le
+# premier démarrage, sinon Let's Encrypt ne délivre pas de certificat.
+services:
+  algebre:
+    build: .
+    container_name: algebre
+    restart: always
+    volumes:
+      - ./data:/app/data          # comptes.json et progression/
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.algebre.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre.entrypoints=websecure"
+      - "traefik.http.routers.algebre.tls.certresolver=letsencrypt"
+      - "traefik.http.services.algebre.loadbalancer.server.port=3000"
+      - "traefik.http.routers.algebre-http.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre-http.entrypoints=web"
+      - "traefik.http.routers.algebre-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true

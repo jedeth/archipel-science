@@ -16,3 +16,35 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 6. `client/js/stockage.js` — où va la progression
 7. `client/js/trous.js` puis `client/js/interface.js` — la page
 8. `serveur.js` — ce que fait le serveur (presque rien)
+
+## Arborescence
+
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/`
+- `serveur.js` — connexion, garde, lecture et écriture de la progression
+- `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
+- `data/` — `comptes.json` (hors git) et `progression/<compte>.json`
+- `test/` — un fichier par module, `npm test`
+- `docs/` — le brief, les conceptions, les plans
+
+## Installer sur le serveur
+
+1. Créer l'enregistrement DNS `algebre.etabl-ia.fr` vers le serveur.
+2. `cp .env.example .env`, puis remplir `SESSION_SECRET` (voir le commentaire du fichier).
+3. `docker compose up -d --build`
+4. Créer les comptes :
+   `docker compose exec algebre node outils/compte.js creer <identifiant> eleve`
+   `docker compose exec algebre node outils/compte.js creer <identifiant> parent`
+5. Ouvrir https://algebre.etabl-ia.fr et se connecter.
+
+Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
+
+## Sauvegarder
+
+`data/progression/` est suivi par git : un `git add data/progression && git commit` quand on veut.
+En plus, `outils/sauvegarde.sh` copie `data/` dans `sauvegardes/<date>/` ; ligne de cron proposée dans le script.
+
+## Lancer en local
+
+    SESSION_SECRET=dev node serveur.js
+
+puis http://localhost:3000/connexion, après avoir créé un compte avec `node outils/compte.js creer …`.
