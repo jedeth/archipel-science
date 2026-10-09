@@ -33,7 +33,8 @@ export function interpreterSaisie(texteBrut) {
 export function valeurDuTrou(signe, chiffres) {
   if (chiffres === '') return null;
   const absolu = parseInt(chiffres, 10);
-  return signe === MOINS ? -absolu : absolu;
+  // « −0 » doit valoir 0 tout court : en JavaScript, -0 existe et se compare mal.
+  return signe === MOINS && absolu !== 0 ? -absolu : absolu;
 }
 
 // ── Un trou ──────────────────────────────────────────────────────────────────
