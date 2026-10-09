@@ -1,1 +1,74 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Algèbre</title></head><body>Jeu</body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algèbre</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- La page de jeu. Trois écrans commutés par les onglets ; la logique est
+       dans js/interface.js, qui remplit les éléments repérés par leur id. -->
+  <header class="entete">
+    <h1 id="nom-app">Algèbre</h1>
+    <p id="serie" class="serie" aria-live="polite" title="Réponses justes d’affilée"></p>
+    <nav class="onglets" aria-label="Écrans">
+      <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
+      <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
+      <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="ecran-jeu" class="ecran">
+      <p id="consigne" class="consigne"></p>
+      <p id="enonce" class="expression enonce"></p>
+      <div id="saisie"></div>
+      <div id="retour" class="retour" aria-live="polite" hidden>
+        <p id="retour-message"></p>
+        <ol id="retour-correction" class="correction"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" id="valider" class="principal">Valider</button>
+        <button type="button" id="suivant" class="principal" hidden>Suivant</button>
+      </div>
+      <div id="bilan" class="bilan" hidden>
+        <p id="bilan-phrase"></p>
+        <p id="bilan-suggestion"></p>
+        <button type="button" id="encore" class="principal">Encore une série</button>
+      </div>
+    </section>
+
+    <section id="ecran-carte" class="ecran" hidden>
+      <h2>Carte de progression</h2>
+      <div id="carte"></div>
+    </section>
+
+    <section id="ecran-reglages" class="ecran" hidden>
+      <h2>Réglages</h2>
+      <label>Nom de l’application
+        <input id="reglage-nom" maxlength="24">
+      </label>
+      <button type="button" id="reglage-enregistrer-nom">Enregistrer le nom</button>
+      <hr>
+      <button type="button" id="exporter">Exporter ma progression</button>
+      <label class="bouton">Importer une progression
+        <input type="file" id="importer" accept="application/json" hidden>
+      </label>
+      <hr>
+      <button type="button" id="deconnexion">Se déconnecter</button>
+    </section>
+  </main>
+
+  <dialog id="dialogue-nom">
+    <form method="dialog">
+      <h2>Comment s’appelle ton application ?</h2>
+      <p>Tu pourras changer plus tard dans les réglages.</p>
+      <input id="dialogue-nom-champ" maxlength="24" required autofocus>
+      <button type="submit" class="principal">C’est parti</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/interface.js"></script>
+</body>
+</html>

@@ -1,1 +1,45 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Connexion</title></head><body>Connexion</body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-connexion">
+  <main class="carte">
+    <h1>Connexion</h1>
+    <form id="formulaire" autocomplete="on">
+      <label>Identifiant
+        <input name="identifiant" autocomplete="username" autocapitalize="none" required>
+      </label>
+      <label>Mot de passe
+        <input name="motDePasse" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="erreur" class="erreur" role="alert" hidden></p>
+      <button type="submit" class="principal">Entrer</button>
+    </form>
+  </main>
+  <script>
+    // Envoie identifiant et mot de passe au serveur ; en cas de succès, va au jeu.
+    const formulaire = document.getElementById('formulaire');
+    const erreur = document.getElementById('erreur');
+    formulaire.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+      erreur.hidden = true;
+      const donnees = Object.fromEntries(new FormData(formulaire));
+      const reponse = await fetch('/api/connexion', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(donnees),
+      });
+      if (reponse.ok) {
+        location.href = '/';
+      } else {
+        erreur.textContent = (await reponse.json()).erreur ?? 'Connexion impossible.';
+        erreur.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

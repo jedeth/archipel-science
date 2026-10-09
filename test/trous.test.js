@@ -1,0 +1,20 @@
+// test/trous.test.js — les fonctions pures du composant de saisie.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { interpreterSaisie, valeurDuTrou } from '../client/js/trous.js';
+
+test('interpreterSaisie garde les chiffres et repère le moins', () => {
+  assert.deepEqual(interpreterSaisie('12'), { chiffres: '12', basculer: false });
+  assert.deepEqual(interpreterSaisie('-3'), { chiffres: '3', basculer: true });
+  assert.deepEqual(interpreterSaisie('−3'), { chiffres: '3', basculer: true });
+  assert.deepEqual(interpreterSaisie('a1b'), { chiffres: '1', basculer: false });
+  assert.deepEqual(interpreterSaisie(''), { chiffres: '', basculer: false });
+  assert.deepEqual(interpreterSaisie('1234'), { chiffres: '123', basculer: false }, 'trois chiffres au plus');
+});
+
+test('valeurDuTrou', () => {
+  assert.equal(valeurDuTrou('+', '12'), 12);
+  assert.equal(valeurDuTrou('−', '12'), -12);
+  assert.equal(valeurDuTrou('+', ''), null);
+  assert.equal(valeurDuTrou('−', '0'), 0);
+});
