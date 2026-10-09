@@ -131,3 +131,37 @@ test('N2_DOUBLE_DEV : erreurs connues', () => {
   assert.deepEqual(erreurs[3].reponse, { x2: 2, x: -8, 1: -12 });  // ad seul
   assert.deepEqual(erreurs[4].reponse, { x2: 2, x: 3, 1: -12 });   // bc seul
 });
+
+// ── Niveau 3 ────────────────────────────────────────────────────────────────
+test('N3 : plages, pgcd 1, attendu cohérent', () => {
+  const h = creerHasard(4);
+  const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
+  for (const id of ['N3_FACT_K', 'N3_FACT_X', 'N3_FACT_KX']) {
+    for (let i = 0; i < 100; i++) {
+      const item = tirerItem(gabaritParId(id), h);
+      const { k, a, b } = item.coefficients;
+      assert.ok(a >= 1 && a <= 9);
+      assert.ok(b >= -9 && b <= 9 && b !== 0);
+      assert.equal(pgcd(a, Math.abs(b)), 1);
+      if (id !== 'N3_FACT_X') assert.ok(k >= 2 && k <= 9);
+      assert.equal(item.sens, 'factoriser');
+      assert.equal(item.forme, { N3_FACT_K: 'k', N3_FACT_X: 'x', N3_FACT_KX: 'kx' }[id]);
+      assert.ok(egal(developper(item.attendu.facteurs), item.enonce));
+    }
+  }
+});
+
+test('N3_FACT_K : énoncé et erreurs', () => {
+  const item = construireItem('N3_FACT_K', { k: 3, a: 2, b: -5 }); // 6x − 15
+  assert.deepEqual(item.enonce, { x: 6, 1: -15 });
+  assert.deepEqual(item.attendu.coefficients, { k: 3, a: 2, b: -5 });
+  const codes = gabaritParId('N3_FACT_K').erreursConnues(item).map((e) => e.code);
+  assert.deepEqual(codes, ['FACT_RESTE_FAUX', 'FACT_RESTE_FAUX']);
+});
+
+test('N3_FACT_KX : erreurs dont la forme incomplète k(…)', () => {
+  const item = construireItem('N3_FACT_KX', { k: 2, a: 3, b: 4 }); // 6x² + 8x
+  assert.deepEqual(item.enonce, { x2: 6, x: 8 });
+  const erreurs = gabaritParId('N3_FACT_KX').erreursConnues(item);
+  assert.ok(erreurs.some((e) => e.code === 'FACT_INCOMPLETE' && e.reponse.forme === 'k'));
+});

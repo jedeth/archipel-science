@@ -234,9 +234,107 @@ const N2_DOUBLE_DEV = {
   },
 };
 
+// ── Niveau 3 : facteur commun ────────────────────────────────────────────────
+// Dans les trois gabarits, a et b sont premiers entre eux : ainsi la
+// factorisation complète est unique, et toute autre forme égale à l'énoncé
+// est incomplète (le diagnostic la repère par son contenu restant).
+
+/** Tire a ∈ [1, 9] et b ∈ [−9, 9] \ {0} premiers entre eux. */
+function tirerPremiersEntreEux(h) {
+  let a;
+  let b;
+  do {
+    a = h.entier(1, 9);
+    b = h.entierSauf(-9, 9, [0]);
+  } while (pgcd(a, b) !== 1);
+  return { a, b };
+}
+
+/** L'attendu d'une factorisation : la forme, ses coefficients, et les facteurs assemblés. */
+function attenduFactorise(forme, coefficients, second = '1') {
+  return { forme, coefficients, facteurs: FORMES[forme].assembler(coefficients, second) };
+}
+
+const N3_FACT_K = {
+  id: 'N3_FACT_K',
+  niveau: 3,
+  sens: 'factoriser',
+  competences: ['FACT_COMMUN'],
+  tirer(h) {
+    return { k: h.entier(2, 9), ...tirerPremiersEntreEux(h) };
+  },
+  /** Reçoit { k, a, b } ; l'énoncé est kax + kb, l'attendu k(ax + b). */
+  construire({ k, a, b }) {
+    return { enonce: polynome({ x: k * a, 1: k * b }), attendu: attenduFactorise('k', { k, a, b }), structure: null, forme: 'k', second: '1' };
+  },
+  erreursConnues(item) {
+    const { k, a, b } = item.coefficients;
+    return [
+      // Le signe du second terme perdu dans la parenthèse.
+      { reponse: { forme: 'k', coefficients: { k, a, b: -b } }, code: 'FACT_RESTE_FAUX', message: `Le signe dans la parenthèse : ${nombreHtml(k)} × ${entreParentheses(b)} = ${nombreHtml(k * b)}, donc c’est ${entreParentheses(b)} qui reste.` },
+      // Le premier terme divisé par k, pas le second.
+      { reponse: { forme: 'k', coefficients: { k, a, b: k * b } }, code: 'FACT_RESTE_FAUX', message: `Tu as divisé le premier terme par ${k}, mais pas le second : ${nombreHtml(k * b)} ÷ ${k} = ${nombreHtml(b)}.` },
+    ];
+  },
+  correction(item) {
+    const { k, a, b } = item.coefficients;
+    return [`${versHtml(item.enonce)} = ${k} × ${a}x + ${k} × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
+const N3_FACT_X = {
+  id: 'N3_FACT_X',
+  niveau: 3,
+  sens: 'factoriser',
+  competences: ['FACT_COMMUN'],
+  tirer(h) {
+    return tirerPremiersEntreEux(h);
+  },
+  /** Reçoit { a, b } ; l'énoncé est ax² + bx, l'attendu x(ax + b). */
+  construire({ a, b }) {
+    return { enonce: polynome({ x2: a, x: b }), attendu: attenduFactorise('x', { a, b }), structure: null, forme: 'x', second: '1' };
+  },
+  erreursConnues(item) {
+    const { a, b } = item.coefficients;
+    return [
+      { reponse: { forme: 'x', coefficients: { a, b: -b } }, code: 'FACT_RESTE_FAUX', message: `Le signe : ${nombreHtml(b)}x = x × ${entreParentheses(b)}, donc ${entreParentheses(b)} reste dans la parenthèse.` },
+    ];
+  },
+  correction(item) {
+    const { a, b } = item.coefficients;
+    return [`${versHtml(item.enonce)} = x × ${a}x + x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
+const N3_FACT_KX = {
+  id: 'N3_FACT_KX',
+  niveau: 3,
+  sens: 'factoriser',
+  competences: ['FACT_COMMUN'],
+  tirer(h) {
+    return { k: h.entier(2, 9), ...tirerPremiersEntreEux(h) };
+  },
+  /** Reçoit { k, a, b } ; l'énoncé est kax² + kbx, l'attendu kx(ax + b). */
+  construire({ k, a, b }) {
+    return { enonce: polynome({ x2: k * a, x: k * b }), attendu: attenduFactorise('kx', { k, a, b }), structure: null, forme: 'kx', second: '1' };
+  },
+  erreursConnues(item) {
+    const { k, a, b } = item.coefficients;
+    return [
+      { reponse: { forme: 'kx', coefficients: { k, a, b: -b } }, code: 'FACT_RESTE_FAUX', message: `Le signe dans la parenthèse : ${nombreHtml(k * b)}x = ${k}x × ${entreParentheses(b)}.` },
+      // k sorti, mais pas x : la forme k(…) ne peut pas donner un x².
+      { reponse: { forme: 'k', coefficients: { k, a, b } }, code: 'FACT_INCOMPLETE', message: `${k} est bien en facteur, mais x aussi : les deux termes contiennent x. Le facteur commun est ${k}x.` },
+    ];
+  },
+  correction(item) {
+    const { k, a, b } = item.coefficients;
+    return [`${versHtml(item.enonce)} = ${k}x × ${a}x + ${k}x × ${entreParentheses(b)}`, `= ${versHtml(item.attendu.facteurs)}`];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
-export const GABARITS = [N1_DIST_DEV, N1_SIGNE_DEV, N2_DOUBLE_DEV];
+export const GABARITS = [N1_DIST_DEV, N1_SIGNE_DEV, N2_DOUBLE_DEV, N3_FACT_K, N3_FACT_X, N3_FACT_KX];
 
 export function gabaritParId(id) {
   const g = GABARITS.find((x) => x.id === id);
