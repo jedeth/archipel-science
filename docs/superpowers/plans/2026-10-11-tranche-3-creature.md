@@ -884,7 +884,7 @@ for (const theme of ['light', 'dark']) {
   await page.waitForSelector('#dialogue-evolution[open]', { timeout: 5000 });
   await capturer(page, `t3-evolution-${theme}`);
   await page.keyboard.press('Enter');
-  await page.waitForSelector('#dialogue-evolution:not([open])');
+  await page.waitForSelector('#dialogue-evolution', { state: 'hidden' }); // un dialogue fermé est invisible
   const actif = await page.evaluate(() => document.activeElement?.id);
   if (actif !== 'suivant') erreurs.push(`${theme} : après l'évolution, le focus est sur « ${actif} », pas sur Suivant`);
   await contexte.close();

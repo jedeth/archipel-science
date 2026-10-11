@@ -16,12 +16,13 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 6. `client/js/stockage.js` — où va la progression
 7. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
 8. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
-9. `client/js/interface.js` — la page
-10. `serveur.js` — ce que fait le serveur (presque rien)
+9. `client/js/creature.js` — le dragon : ses stades et son dessin
+10. `client/js/interface.js` — la page
+11. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, stockage, interface)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, stockage, interface)
 - `serveur.js` — connexion, garde, lecture et écriture de la progression
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git) et `progression/<compte>.json`
@@ -43,6 +44,8 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 
 Dans Réglages → Mode de saisie, on peut forcer un mode (trous, tuiles,
 chasse l'erreur) sur l'appareil ; « L'engin choisit » lui rend la main.
+Le dragon évolue avec les compétences maîtrisées et ne régresse jamais ;
+son nom se change dans les réglages.
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
 

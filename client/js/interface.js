@@ -211,7 +211,9 @@ function montrerEvolution(stade) {
   const nom = nomPropre(etat.progression.creature.nom);
   const dessin = rendreCreature($('evolution-dessin'), stade, { nom });
   dessin.classList.add('evolue');
-  $('evolution-texte').textContent = `${nom} devient ${NOMS_STADES[stade]} !`;
+  // « sort de l'œuf » à l'éclosion, « devient un … » ensuite : un nom de
+  // stade n'est pas une phrase.
+  $('evolution-texte').textContent = stade === 1 ? `${nom} sort de l’œuf !` : `${nom} devient un ${NOMS_STADES[stade]} !`;
   dialogue.addEventListener('close', () => {
     rendreEntete();
     ($('suivant').hidden ? $('encore') : $('suivant')).focus();
