@@ -8,6 +8,7 @@
 // Tous les réglages sont dans CONFIG, en tête : c'est là qu'on ajuste le jeu.
 
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
+import { preparerChasse } from './chasse.js';
 
 export const CONFIG = {
   TAILLE_FENETRE: 10,          // tentatives gardées par compétence (fenêtre glissante)
@@ -21,10 +22,23 @@ export const CONFIG = {
   TAILLE_HISTORIQUE: 200,      // items gardés dans l'historique
   PALIER_2_DES: 0.5,           // taux à partir duquel le niveau 4 propose a = 2x, 3x
   PALIER_3_DES: 0.8,           // taux à partir duquel il propose la seconde lettre
+  // ── Tranche 2 ──
+  TUILES_DISTRACTEURS_MAX: 4,     // distracteurs au plus dans un jeu de tuiles
+  CHASSE_MIN_ERREURS_NOMMEES: 2,  // erreurs nommées distinctes pour proposer la chasse
+  MODE_MIN_TENTATIVES: 3,         // en dessous, toujours les trous
+  MODE_TUILES_DES: 0.5,           // taux à partir duquel l'engin propose les tuiles
+  MODE_CHASSE_DES: 0.8,           // taux à partir duquel il propose la chasse l'erreur
+  RAPPEL_JOURS: 3,                // tranche de jours sans pratique
+  RAPPEL_PAR_PALIER: 0.1,         // poids ajouté par tranche à une compétence maîtrisée
+  RAPPEL_MAX: 0.5,                // plafond du poids de rappel
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
 const CODES_GENERIQUES = ['CALCUL', null, undefined];
+
+/** Les trois modes de saisie, dans l'ordre de l'échelle (du plus guidé au plus rapide). */
+export const MODES = ['trous', 'tuiles', 'chasse'];
+const JOUR_MS = 86400000;
 
 /** Une progression neuve : la structure décrite dans la conception, §6. */
 export function creerProgression() {
@@ -67,10 +81,31 @@ export function niveauxDebloques(progression) {
   return [...progression.niveauxOuverts].sort((a, b) => a - b);
 }
 
-/** Le poids d'une compétence dans le tirage : fort si fragile, léger si maîtrisée. */
-function poids(progression, code) {
+/**
+ * Le nombre de jours écoulés depuis la dernière tentative de la fenêtre.
+ * Reçoit : la progression, le code, l'instant courant (ms).
+ * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
+ * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
+ */
+function joursSansPratique(progression, code, maintenant) {
+  const dates = (progression.competences[code]?.tentatives ?? [])
+    .map((t) => Date.parse(t.date))
+    .filter(Number.isFinite);
+  if (dates.length === 0) return 0;
+  return Math.max(0, (maintenant - Math.max(...dates)) / JOUR_MS);
+}
+
+/**
+ * Le poids d'une compétence dans le tirage : fort si fragile ; léger si
+ * maîtrisée, mais croissant avec le temps sans pratique (rappel espacé,
+ * brief §7), plafonné. Reçoit : la progression, le code, l'instant courant.
+ * Renvoie : un nombre strictement positif.
+ */
+export function poidsCompetence(progression, code, maintenant = Date.now()) {
   const { taux, maitrisee } = etatCompetence(progression, code);
-  return maitrisee ? CONFIG.POIDS_RAPPEL : 1 - taux + CONFIG.POIDS_PLANCHER;
+  if (!maitrisee) return 1 - taux + CONFIG.POIDS_PLANCHER;
+  const paliers = Math.floor(joursSansPratique(progression, code, maintenant) / CONFIG.RAPPEL_JOURS);
+  return Math.min(CONFIG.RAPPEL_MAX, CONFIG.POIDS_RAPPEL + CONFIG.RAPPEL_PAR_PALIER * paliers);
 }
 
 /**
@@ -97,16 +132,55 @@ function palierPour(progression, code) {
 }
 
 /**
- * Choisit l'exercice suivant.
- * Reçoit : la progression et un générateur. Renvoie : un item.
- * 1. une compétence parmi les niveaux ouverts, au poids ;
- * 2. un gabarit qui l'entraîne, en évitant les derniers joués ;
- * 3. des coefficients absents des derniers items (on retire jusqu'à 30 fois).
+ * La chasse vaut-elle pour cet item ? Seulement si la table (et les formes
+ * voisines) fournissent assez d'erreurs nommées distinctes : sinon les
+ * propositions seraient des bouche-trous de calcul, et le mode perdrait son
+ * sens. Reçoit : l'item et un générateur. Renvoie : un booléen.
  */
-export function choisirItem(progression, hasard) {
+export function chasseEligible(item, hasard) {
+  return preparerChasse(item, hasard).nbNommees >= CONFIG.CHASSE_MIN_ERREURS_NOMMEES;
+}
+
+/**
+ * Choisit le mode de saisie d'un item (brief §7) : compétence faible → trous ;
+ * en progrès → tuiles ; proche de la maîtrise → chasse ; maîtrisée → au
+ * hasard. La compétence la plus faible de l'item décide. Un mode forcé
+ * court-circuite l'échelle, pas la garde de la chasse.
+ * Reçoit : la progression, l'item, un générateur, et le mode forcé
+ * ('trous' | 'tuiles' | 'chasse', autre chose = l'engin choisit).
+ * Renvoie : 'trous' | 'tuiles' | 'chasse'.
+ */
+export function choisirMode(progression, item, hasard, modeForce = null) {
+  let mode;
+  if (MODES.includes(modeForce)) {
+    mode = modeForce;
+  } else {
+    const etats = item.competences.map((c) => etatCompetence(progression, c));
+    const faible = etats.reduce((a, b) => (b.taux < a.taux ? b : a));
+    if (faible.maitrisee) mode = hasard.choisir(MODES);
+    else if (faible.nbTentatives < CONFIG.MODE_MIN_TENTATIVES || faible.taux < CONFIG.MODE_TUILES_DES) mode = 'trous';
+    else if (faible.taux < CONFIG.MODE_CHASSE_DES) mode = 'tuiles';
+    else mode = 'chasse';
+  }
+  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = 'tuiles';
+  return mode;
+}
+
+/**
+ * Choisit l'exercice suivant.
+ * Reçoit : la progression, un générateur, et des options
+ *   { modeForce: mode imposé ou null, maintenant: instant courant en ms }.
+ * Renvoie : un item, avec son mode de saisie (item.mode).
+ * 1. une compétence parmi les niveaux ouverts, au poids (rappel espacé compris) ;
+ * 2. un gabarit qui l'entraîne, en évitant les derniers joués ;
+ * 3. des coefficients absents des derniers items (on retire jusqu'à 30 fois) ;
+ * 4. le mode de saisie, par choisirMode.
+ */
+export function choisirItem(progression, hasard, options = {}) {
+  const { modeForce = null, maintenant = Date.now() } = options;
   const niveaux = niveauxDebloques(progression);
   const competences = [...new Set(NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences))];
-  const competence = tirerPondere(hasard, competences.map((c) => ({ valeur: c, poids: poids(progression, c) })));
+  const competence = tirerPondere(hasard, competences.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
   const recentsGabarits = progression.historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
   let candidats = GABARITS.filter((g) => niveaux.includes(g.niveau) && g.competences.includes(competence));
@@ -117,15 +191,16 @@ export function choisirItem(progression, hasard) {
   // Palier du niveau 4 : il monte avec le taux, et on laisse un peu de hasard
   // pour que les paliers bas restent visités.
   const palierMax = palierPour(progression, competence);
-  const options = { palier: hasard.entier(1, palierMax) };
+  const optionsTirage = { palier: hasard.entier(1, palierMax) };
+  const avecMode = (item) => { item.mode = choisirMode(progression, item, hasard, modeForce); return item; };
 
   const recents = progression.historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
   for (let essai = 0; essai < 30; essai++) {
-    const item = tirerItem(gabarit, hasard, options);
+    const item = tirerItem(gabarit, hasard, optionsTirage);
     const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
-    if (!deja) return item;
+    if (!deja) return avecMode(item);
   }
-  return tirerItem(gabarit, hasard, options);
+  return avecMode(tirerItem(gabarit, hasard, optionsTirage));
 }
 
 /**

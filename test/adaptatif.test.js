@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { construireItem, GABARITS } from '../client/js/gabarits.js';
 import {
-  CONFIG, creerProgression, etatCompetence, niveauxDebloques, choisirItem, enregistrerTentative, bilanSession,
+  CONFIG, MODES, creerProgression, etatCompetence, niveauxDebloques, choisirItem, enregistrerTentative, bilanSession,
+  poidsCompetence, choisirMode, chasseEligible,
 } from '../client/js/adaptatif.js';
 
 /** Enregistre n tentatives justes ou fausses sur un item du niveau 1. */
@@ -133,4 +134,129 @@ test('bilanSession : phrase et suggestion unique', () => {
   assert.ok(b.texteSuggestion.includes('la double distributivité'));
   const parfait = bilanSession([{ competences: ['DIST'], juste: true }]);
   assert.equal(parfait.suggestion, null);
+});
+
+// ── Tranche 2 : le mode de saisie ───────────────────────────────────────────
+
+const JOUR = 86400000;
+const itemN1 = construireItem('N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+
+/** Date toutes les tentatives de la progression au même instant. */
+function dater(progression, instant) {
+  const date = new Date(instant).toISOString();
+  for (const c of Object.values(progression.competences)) for (const t of c.tentatives) t.date = date;
+}
+
+test('choisirMode : trous tant que la compétence est neuve ou faible', () => {
+  const p = creerProgression();
+  const h = creerHasard(20);
+  assert.equal(choisirMode(p, itemN1, h), 'trous');
+  jouer(p, 2, true);
+  assert.equal(choisirMode(p, itemN1, h), 'trous', 'moins de MODE_MIN_TENTATIVES');
+  jouer(p, 4, false, 'SIGNE_MANGE'); // 2/6
+  assert.equal(choisirMode(p, itemN1, h), 'trous');
+});
+
+test('choisirMode : tuiles en progrès, chasse près de la maîtrise, mélange une fois maîtrisée', () => {
+  const p = creerProgression();
+  const h = creerHasard(21);
+  jouer(p, 5, true);
+  jouer(p, 5, false, 'CALCUL'); // 5/10
+  assert.equal(choisirMode(p, itemN1, h), 'tuiles');
+  const q = creerProgression();
+  jouer(q, 1, false, 'CALCUL');
+  jouer(q, 9, true); // 9/10, mais CALCUL n'empêche pas la maîtrise : on le place avant les 5 dernières
+  assert.ok(etatCompetence(q, 'DIST').maitrisee);
+  const vus = new Set();
+  for (let i = 0; i < 200; i++) vus.add(choisirMode(q, itemN1, h));
+  assert.deepEqual([...vus].sort(), [...MODES].sort());
+  const r = creerProgression();
+  jouer(r, 9, true);
+  jouer(r, 1, false, 'SIGNE_MANGE'); // 9/10, mais une erreur nommée récente : pas maîtrisée, taux 0,9
+  assert.ok(!etatCompetence(r, 'DIST').maitrisee);
+  assert.equal(choisirMode(r, itemN1, h), 'chasse');
+});
+
+test('choisirMode : la compétence la plus faible de l’item décide', () => {
+  const p = creerProgression();
+  jouer(p, 10, true); // DIST et SIGNE à 10/10
+  // DOUBLE neuve : l'item de niveau 2 porte DOUBLE et SIGNE → trous.
+  const item2 = construireItem('N2_DOUBLE_DEV', { a: 1, b: 2, c: 3, d: 4 });
+  assert.equal(choisirMode(p, item2, creerHasard(22)), 'trous');
+});
+
+test('mode forcé : respecté, sauf la garde de la chasse (Review Focus 4)', () => {
+  const p = creerProgression();
+  const h = creerHasard(23);
+  assert.equal(choisirMode(p, itemN1, h, 'tuiles'), 'tuiles');
+  assert.equal(choisirMode(p, itemN1, h, 'chasse'), 'chasse');
+  const itemX = construireItem('N3_FACT_X', { a: 3, b: 4 }); // une seule erreur nommée
+  assert.equal(chasseEligible(itemX, h), false);
+  assert.equal(choisirMode(p, itemX, h, 'chasse'), 'tuiles');
+  assert.equal(choisirMode(p, itemN1, h, 'engin'), 'trous', '« engin » vaut null');
+});
+
+test('choisirItem pose item.mode et accepte les options', () => {
+  const p = creerProgression();
+  const h = creerHasard(24);
+  for (let i = 0; i < 20; i++) assert.equal(choisirItem(p, h).mode, 'trous');
+  assert.equal(choisirItem(p, h, { modeForce: 'tuiles' }).mode, 'tuiles');
+});
+
+test('rappel espacé : le poids d’une compétence maîtrisée monte avec les jours, plafonné', () => {
+  const p = creerProgression();
+  jouer(p, 10, true);
+  const t0 = Date.parse('2026-10-11T10:00:00Z');
+  dater(p, t0);
+  assert.equal(poidsCompetence(p, 'DIST', t0), CONFIG.POIDS_RAPPEL);
+  assert.equal(poidsCompetence(p, 'DIST', t0 + 2 * JOUR), CONFIG.POIDS_RAPPEL);
+  assert.ok(Math.abs(poidsCompetence(p, 'DIST', t0 + 3 * JOUR) - (CONFIG.POIDS_RAPPEL + CONFIG.RAPPEL_PAR_PALIER)) < 1e-9);
+  assert.equal(poidsCompetence(p, 'DIST', t0 + 15 * JOUR), CONFIG.RAPPEL_MAX);
+  assert.equal(poidsCompetence(p, 'DIST', t0 + 300 * JOUR), CONFIG.RAPPEL_MAX);
+  // Une tentative du jour ramène le rappel au plancher.
+  jouer(p, 1, true);
+  dater(p, t0 + 300 * JOUR);
+  assert.equal(poidsCompetence(p, 'DIST', t0 + 300 * JOUR), CONFIG.POIDS_RAPPEL);
+  // Non maîtrisée : la formule de la tranche 1, sans rappel.
+  const q = creerProgression();
+  jouer(q, 5, true);
+  jouer(q, 5, false, 'SIGNE_MANGE');
+  assert.ok(Math.abs(poidsCompetence(q, 'DIST', t0 + 300 * JOUR) - (0.5 + CONFIG.POIDS_PLANCHER)) < 1e-9);
+});
+
+test('rappel espacé : une tentative sans date compte comme du jour (Review Focus 5)', () => {
+  const p = creerProgression();
+  jouer(p, 10, true);
+  for (const t of p.competences.DIST.tentatives) delete t.date;
+  const poids = poidsCompetence(p, 'DIST', Date.parse('2027-01-01T00:00:00Z'));
+  assert.ok(Number.isFinite(poids));
+  assert.equal(poids, CONFIG.POIDS_RAPPEL);
+});
+
+test('choisirItem : une compétence maîtrisée oubliée revient plus souvent', () => {
+  const p = creerProgression();
+  jouer(p, 10, true); // DIST, SIGNE maîtrisées → niveau 2 ouvert, DOUBLE neuve (poids 1,1)
+  const t0 = Date.parse('2026-10-11T10:00:00Z');
+  dater(p, t0);
+  const compter = (maintenant) => {
+    const h = creerHasard(25);
+    let n = 0;
+    for (let i = 0; i < 300; i++) if (choisirItem(p, h, { maintenant }).competences.includes('DIST')) n++;
+    return n;
+  };
+  const frais = compter(t0);
+  const oublie = compter(t0 + 30 * JOUR);
+  assert.ok(oublie > frais + 20, `${frais} → ${oublie}`);
+});
+
+test('une progression de tranche 1 joue sans erreur', () => {
+  const p = creerProgression();
+  jouer(p, 10, true);
+  for (const t of p.competences.DIST.tentatives) delete t.mode;
+  const h = creerHasard(26);
+  for (let i = 0; i < 30; i++) {
+    const item = choisirItem(p, h);
+    assert.ok(MODES.includes(item.mode));
+    enregistrerTentative(p, item, { juste: true }, 500);
+  }
 });
