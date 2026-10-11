@@ -3,7 +3,10 @@
 // Rôle : il ne sait rien de l'écran. Il reçoit la progression (un objet JSON,
 // voir creerProgression), en déduit l'état de chaque compétence, les niveaux
 // ouverts, et tire l'exercice suivant en favorisant ce qui est fragile. Il
-// enregistre aussi chaque tentative, et résume une session.
+// enregistre aussi chaque tentative, et résume une session. Depuis la
+// tranche 2, il choisit aussi le MODE de saisie de chaque item (trous, tuiles,
+// chasse l'erreur) et fait remonter les compétences maîtrisées qu'on n'a pas
+// revues depuis longtemps (rappel espacé).
 //
 // Tous les réglages sont dans CONFIG, en tête : c'est là qu'on ajuste le jeu.
 

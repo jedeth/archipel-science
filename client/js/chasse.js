@@ -101,3 +101,56 @@ export function preparerChasse(item, hasard) {
 
   return { propositions: melanger(propositions, hasard), nbNommees };
 }
+
+// ── Rendu ────────────────────────────────────────────────────────────────────
+
+/**
+ * Affiche les quatre propositions en boutons pleine largeur. Toucher
+ * sélectionne ; Valider (le bouton de la page) confirme : deux gestes, pour
+ * qu'un tapotement raté sur téléphone ne compte pas comme une réponse.
+ * Après le jugement, apresVerdict annote chaque proposition sur place.
+ * Reçoit : le conteneur et les propositions (de preparerChasse).
+ * Renvoie : { lire() → réponse | null, focus(), apresVerdict(diagnostic) }.
+ */
+export function rendreChasse(conteneur, propositions) {
+  conteneur.innerHTML = '';
+  const liste = document.createElement('div');
+  liste.className = 'propositions';
+  liste.setAttribute('role', 'group');
+  liste.setAttribute('aria-label', 'Propositions');
+
+  let choisie = null;
+  const blocs = new Map(); // proposition → { bloc, bouton, note }
+  for (const p of propositions) {
+    const bloc = document.createElement('div');
+    bloc.className = 'proposition';
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'expression';
+    bouton.innerHTML = p.html;
+    bouton.setAttribute('aria-pressed', 'false');
+    bouton.addEventListener('click', () => {
+      choisie = p;
+      for (const [q, b] of blocs) b.bouton.setAttribute('aria-pressed', String(q === p));
+    });
+    const note = document.createElement('p');
+    note.className = 'annotation';
+    note.hidden = true;
+    bloc.append(bouton, note);
+    blocs.set(p, { bloc, bouton, note });
+    liste.append(bloc);
+  }
+  conteneur.append(liste);
+  return {
+    lire: () => (choisie ? choisie.reponse : null),
+    focus: () => liste.querySelector('button').focus(),
+    /** Nomme chaque proposition : la juste en vert, chaque fausse avec son message. */
+    apresVerdict() {
+      for (const [p, { bloc, note }] of blocs) {
+        bloc.classList.add(p.juste ? 'juste' : 'faux');
+        note.hidden = false;
+        note.textContent = p.juste ? 'C’est celle-ci.' : `Celle-ci : ${p.message}`;
+      }
+    },
+  };
+}
