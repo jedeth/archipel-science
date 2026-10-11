@@ -157,3 +157,9 @@ test('deux enregistrements rapprochés partent dans l’ordre, chacun avec la bo
   assert.deepEqual(await Promise.all([a, b]), [true, true]);
   assert.equal(etat.serveur.serie, 2);
 });
+
+test('importer accepte une progression sans champ creature (tranches 1 et 2)', () => {
+  const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const ancienne = '{"version":1,"modifieLe":null,"nomApp":"Zog","serie":0,"competences":{},"historique":[],"sessions":[]}';
+  assert.equal(s.importer(ancienne).creature, undefined);
+});

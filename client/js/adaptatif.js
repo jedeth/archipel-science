@@ -34,6 +34,10 @@ export const CONFIG = {
   RAPPEL_JOURS: 3,                // tranche de jours sans pratique
   RAPPEL_PAR_PALIER: 0.1,         // poids ajouté par tranche à une compétence maîtrisée
   RAPPEL_MAX: 0.5,                // plafond du poids de rappel
+  // ── Tranche 3 ──
+  // La part des compétences du catalogue à maîtriser pour chaque stade de la
+  // créature (6 stades). Des parts plutôt que des nombres : le catalogue grandit.
+  STADES_CREATURE: [0, 0.15, 0.4, 0.65, 0.85, 1],
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
@@ -43,9 +47,13 @@ const CODES_GENERIQUES = ['CALCUL', null, undefined];
 export const MODES = ['trous', 'tuiles', 'chasse'];
 const JOUR_MS = 86400000;
 
-/** Une progression neuve : la structure décrite dans la conception, §6. */
+/**
+ * Une progression neuve : la structure décrite dans la conception, §6, plus
+ * `creature` (tranche 3) : le nom donné par l'élève et le stade atteint,
+ * qui ne redescend jamais.
+ */
 export function creerProgression() {
-  return { version: 1, modifieLe: null, nomApp: null, serie: 0, competences: {}, historique: [], sessions: [] };
+  return { version: 1, modifieLe: null, nomApp: null, serie: 0, competences: {}, historique: [], sessions: [], creature: { nom: null, stade: 0 } };
 }
 
 /**

@@ -23,6 +23,7 @@ test('une progression neuve', () => {
   assert.equal(p.serie, 0);
   assert.deepEqual(p.competences, {});
   assert.deepEqual(p.historique, []);
+  assert.deepEqual(p.creature, { nom: null, stade: 0 });
   assert.deepEqual(niveauxDebloques(p), [1]);
   assert.deepEqual(etatCompetence(p, 'DIST'), { taux: 0, maitrisee: false, nbTentatives: 0 });
 });
@@ -259,4 +260,12 @@ test('une progression de tranche 1 joue sans erreur', () => {
     assert.ok(MODES.includes(item.mode));
     enregistrerTentative(p, item, { juste: true }, 500);
   }
+});
+
+test('CONFIG : les seuils de la créature sont des parts croissantes de 0 à 1', () => {
+  const s = CONFIG.STADES_CREATURE;
+  assert.equal(s.length, 6);
+  assert.equal(s[0], 0);
+  assert.equal(s.at(-1), 1);
+  for (let i = 1; i < s.length; i++) assert.ok(s[i] > s[i - 1]);
 });
