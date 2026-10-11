@@ -23,9 +23,20 @@ export const TOTAL_CATALOGUE = Object.keys(LIBELLES_COMPETENCES).length;
 /** Le nom par défaut, tant que l'élève n'en a pas donné. */
 export const NOM_PAR_DEFAUT = 'ton dragon';
 
-/** Le champ creature de la progression, créé s'il manque (progressions anciennes). */
+/**
+ * Le champ creature de la progression, remis d'aplomb : créé s'il manque
+ * (progressions des tranches 1 et 2), et chaque partie vérifiée s'il est
+ * partiel ou retouché à la main. Un stade qui n'est pas un entier de 0 à 5
+ * redevient 0 (ou 5 au-delà) ; un nom qui n'est pas une chaîne redevient
+ * null. Sans cela, un stade `undefined` figerait le dragon pour toujours.
+ * Reçoit : la progression (mutée). Renvoie : { nom, stade } sain.
+ */
 function creatureDe(progression) {
-  progression.creature ??= { nom: null, stade: 0 };
+  const brut = (progression.creature && typeof progression.creature === 'object') ? progression.creature : {};
+  const stadeMax = NOMS_STADES.length - 1;
+  const stade = Number.isInteger(brut.stade) ? Math.max(0, Math.min(stadeMax, brut.stade)) : 0;
+  const nom = typeof brut.nom === 'string' ? brut.nom : null;
+  progression.creature = { nom, stade };
   return progression.creature;
 }
 
@@ -88,6 +99,11 @@ export function prochainSeuil(progression, total = TOTAL_CATALOGUE) {
 // une classe (corps, sombre, clair, feu…) et style.css lui donne sa couleur
 // selon le thème. Le dragon grandit avec le stade et se dresse à partir du
 // stade 4.
+//
+// Lire un chemin SVG (attribut d) : « M x y » pose le crayon, « L x y » trace
+// une ligne droite, « Q cx cy x y » une courbe qui s'arrondit vers le point
+// (cx, cy), « Z » referme la forme. Les y vont vers le BAS : y = 20 est en
+// haut de la case, y = 100 près du bas.
 
 /**
  * Nettoie un nom : espaces retirés, 24 caractères au plus, le défaut si vide.
@@ -129,7 +145,14 @@ function eclosion() {
  * dès 4, flamme, couronne et lueur à 5.
  */
 function dragon(stade) {
+  // Le dragon grandit avec le stade : 70 % de la case au stade 2, 100 % au
+  // stade 5. L'échelle s'applique autour du point (60, 72), au milieu du
+  // corps, grâce à l'astuce « translate, scale, translate inverse » : on
+  // ramène ce point à l'origine, on agrandit, on le remet en place.
   const echelle = 0.7 + 0.1 * (stade - 2);
+  // Assis aux stades 2 et 3 (corps large et bas), dressé ensuite (corps
+  // haut et étroit, tête plus haute). `tete` est la hauteur du centre de
+  // la tête ; les cornes, la couronne et la flamme s'y accrochent.
   const dresse = stade >= 4;
   const corps = dresse
     ? `<ellipse class="corps" cx="60" cy="74" rx="20" ry="24"/><ellipse class="clair" cx="60" cy="80" rx="12" ry="15"/>`

@@ -124,3 +124,23 @@ test('dessinerDragon : stade hors bornes ramené, nom vide remplacé (Review Foc
   assert.equal(nomPropre('a'.repeat(40)).length, 24);
   assert.ok(!dessinerDragon(2, { nom: '<b>x</b>' }).includes('<b>'), 'le nom est échappé');
 });
+
+test('un champ creature partiel ou retouché est remis d’aplomb (relecture)', () => {
+  // { nom } sans stade : le dragon doit pouvoir évoluer et prochainSeuil rester un nombre.
+  const p = creerProgression();
+  p.creature = { nom: 'Zog' };
+  assert.deepEqual(mettreAJourStade(p), { stade: 0, evolue: false });
+  assert.equal(p.creature.nom, 'Zog');
+  assert.equal(prochainSeuil(p, 7), 2);
+  maitriser(p, 'N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+  assert.deepEqual(mettreAJourStade(p), { stade: 1, evolue: true });
+  // Un stade qui n'est pas un entier de 0 à 5 est ramené dans les bornes.
+  const q = creerProgression();
+  q.creature = { nom: 'Zog', stade: 'x' };
+  assert.equal(mettreAJourStade(q).stade, 0);
+  const r = creerProgression();
+  r.creature = { nom: 42, stade: 9 };
+  assert.equal(mettreAJourStade(r).stade, 5);
+  assert.equal(prochainSeuil(r), null);
+  assert.equal(r.creature.nom, null, 'un nom qui n’est pas une chaîne redevient null');
+});

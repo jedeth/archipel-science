@@ -121,6 +121,9 @@ button, input, select { font: inherit; color: inherit; }
 .annotation { margin: 4px 0 0; font-size: 0.95rem; color: var(--texte-doux); }
 .proposition.juste .annotation { color: var(--juste); font-weight: 600; }
 /* La créature */
+/* overflow visible : la lueur et la flamme dépassent un peu du carré de 120 ;
+   transform-origin à 50 % 75 % : la respiration et l'évolution gonflent le
+   dragon autour de son ventre, pas autour du coin de la case. */
 .creature { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 75%; }
 .creature .corps { fill: var(--creature); }
 .creature .sombre { fill: var(--creature-sombre); }
