@@ -81,3 +81,103 @@ export function prochainSeuil(progression, total = TOTAL_CATALOGUE) {
   if (stade >= CONFIG.STADES_CREATURE.length - 1) return null;
   return Math.max(1, seuilEnCompetences(stade + 1, total) - nombreMaitrisees(progression));
 }
+
+// ── Le dessin ────────────────────────────────────────────────────────────────
+// Tout est dessiné dans un carré de 120 : des ellipses, des cercles, des
+// chemins courts. Les couleurs ne sont PAS dans le SVG : chaque forme porte
+// une classe (corps, sombre, clair, feu…) et style.css lui donne sa couleur
+// selon le thème. Le dragon grandit avec le stade et se dresse à partir du
+// stade 4.
+
+/**
+ * Nettoie un nom : espaces retirés, 24 caractères au plus, le défaut si vide.
+ * Reçoit : une chaîne ou null. Renvoie : une chaîne non vide.
+ */
+export function nomPropre(nom) {
+  const propre = String(nom ?? '').trim().slice(0, 24);
+  return propre || NOM_PAR_DEFAUT;
+}
+
+/** Échappe ce qui irait dans un attribut HTML. */
+function echapper(texte) {
+  return texte.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+/** Les deux yeux, avec leur reflet, centrés en (x, y), écartés de e. */
+function yeux(x, y, e, r = 3.5) {
+  const oeil = (cx) => `<circle class="oeil" cx="${cx}" cy="${y}" r="${r}"/><circle class="reflet" cx="${cx + 1}" cy="${y - 1}" r="${r / 3}"/>`;
+  return oeil(x - e) + oeil(x + e);
+}
+
+/** Stade 0 : l'œuf tacheté. */
+function oeuf() {
+  return `<ellipse class="clair coquille" cx="60" cy="68" rx="24" ry="30"/>`
+    + `<circle class="corps tache" cx="52" cy="58" r="4"/><circle class="corps tache" cx="68" cy="76" r="5"/><circle class="corps tache" cx="64" cy="52" r="2.5"/>`;
+}
+
+/** Stade 1 : la coquille fendue, la tête qui dépasse. */
+function eclosion() {
+  return `<path class="clair coquille" d="M36 72 Q36 40 60 38 Q84 40 84 72 Z"/>`
+    + `<path class="clair coquille" d="M36 72 L44 62 L50 72 L58 60 L66 72 L74 62 L84 72 Z"/>`
+    + `<circle class="corps" cx="60" cy="56" r="13"/>${yeux(60, 55, 5)}`
+    + `<path class="sombre" d="M52 44 L56 38 L58 45 Z M68 44 L64 38 L62 45 Z"/>`;
+}
+
+/**
+ * Stades 2 à 5 : le dragon, assis (2, 3) puis dressé (4, 5), de plus en
+ * plus grand, avec les attributs du stade : ailes dès 3, cornes et piques
+ * dès 4, flamme, couronne et lueur à 5.
+ */
+function dragon(stade) {
+  const echelle = 0.7 + 0.1 * (stade - 2);
+  const dresse = stade >= 4;
+  const corps = dresse
+    ? `<ellipse class="corps" cx="60" cy="74" rx="20" ry="24"/><ellipse class="clair" cx="60" cy="80" rx="12" ry="15"/>`
+    : `<ellipse class="corps" cx="60" cy="76" rx="22" ry="18"/><ellipse class="clair" cx="60" cy="80" rx="14" ry="11"/>`;
+  const tete = dresse ? 40 : 48;
+  const ailes = stade >= 3
+    ? `<path class="sombre aile" d="M46 62 Q22 40 26 72 Q36 66 46 70 Z"/><path class="sombre aile" d="M74 62 Q98 40 94 72 Q84 66 74 70 Z"/>`
+    : '';
+  const cornes = stade >= 4 ? `<path class="feu corne" d="M50 ${tete - 12} L46 ${tete - 24} L55 ${tete - 16} Z M70 ${tete - 12} L74 ${tete - 24} L65 ${tete - 16} Z"/>` : '';
+  const piques = stade >= 4 ? `<path class="sombre pique" d="M50 54 L54 46 L58 54 Z M60 52 L64 44 L68 52 Z M70 54 L74 46 L78 54 Z"/>` : '';
+  const flamme = stade >= 5
+    ? `<path class="feu flamme" d="M82 ${tete + 2} Q96 ${tete - 4} 104 ${tete + 6} Q96 ${tete + 4} 92 ${tete + 10} Q98 ${tete + 12} 100 ${tete + 18} Q90 ${tete + 14} 84 ${tete + 10} Z"/>`
+      + `<path class="feu-clair flamme" d="M86 ${tete + 4} Q94 ${tete + 2} 98 ${tete + 8} Q92 ${tete + 7} 88 ${tete + 10} Z"/>`
+    : '';
+  const couronne = stade >= 5 ? `<path class="feu-clair couronne" d="M50 ${tete - 18} L54 ${tete - 26} L60 ${tete - 18} L66 ${tete - 26} L70 ${tete - 18} Z"/>` : '';
+  const lueur = stade >= 5 ? `<ellipse class="lueur" cx="60" cy="70" rx="46" ry="40"/>` : '';
+  const pattes = dresse
+    ? `<rect class="sombre" x="48" y="92" width="9" height="12" rx="4"/><rect class="sombre" x="63" y="92" width="9" height="12" rx="4"/>`
+    : `<rect class="sombre" x="46" y="88" width="9" height="10" rx="4"/><rect class="sombre" x="65" y="88" width="9" height="10" rx="4"/>`;
+  return `${lueur}<g transform="translate(60 72) scale(${echelle}) translate(-60 -72)">`
+    + ailes
+    + `<path class="corps queue" d="M40 70 Q28 78 26 92 Q34 90 40 82"/>`
+    + corps + piques
+    + `<circle class="corps" cx="60" cy="${tete}" r="16"/>`
+    + cornes + couronne + yeux(60, tete - 2, 6)
+    + `<path class="bouche" d="M54 ${tete + 8} Q60 ${tete + 12} 66 ${tete + 8}"/>`
+    + pattes + flamme
+    + `</g>`;
+}
+
+/**
+ * Dessine le dragon à un stade.
+ * Reçoit : le stade (ramené dans 0 à 5) et { nom, respire }.
+ * Renvoie : une chaîne SVG, accessible (role="img", aria-label « nom, stade »).
+ */
+export function dessinerDragon(stade, { nom = NOM_PAR_DEFAUT, respire = false } = {}) {
+  const s = Math.max(0, Math.min(NOMS_STADES.length - 1, Math.trunc(Number(stade) || 0)));
+  const contenu = s === 0 ? oeuf() : s === 1 ? eclosion() : dragon(s);
+  const classe = respire ? 'creature respire' : 'creature';
+  return `<svg class="${classe}" viewBox="0 0 120 120" role="img" aria-label="${echapper(nomPropre(nom))}, ${NOMS_STADES[s]}">${contenu}</svg>`;
+}
+
+/**
+ * Pose le dragon dans un conteneur (la seule fonction DOM du module).
+ * Reçoit : l'élément, le stade, les options de dessinerDragon.
+ * Renvoie : l'élément SVG créé.
+ */
+export function rendreCreature(conteneur, stade, options = {}) {
+  conteneur.innerHTML = dessinerDragon(stade, options);
+  return conteneur.firstElementChild;
+}

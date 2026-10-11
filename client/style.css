@@ -13,6 +13,11 @@
   --faux: #c2410c;
   --bord: #d9d4ca;
   --focus: #f59e0b;
+  --creature: #3aa36b;
+  --creature-sombre: #2b7a50;
+  --creature-clair: #a8e6c1;
+  --feu: #f59e0b;
+  --feu-clair: #fde68a;
   --gouttiere: 16px;
   --rayon: 10px;
 }
@@ -28,6 +33,11 @@
     --faux: #fb923c;
     --bord: #343b44;
     --focus: #fbbf24;
+    --creature: #4cc07f;
+    --creature-sombre: #2e8a5a;
+    --creature-clair: #7fd9a6;
+    --feu: #fbbf24;
+    --feu-clair: #fef3c7;
   }
 }
 
@@ -102,6 +112,29 @@ button, input, select { font: inherit; color: inherit; }
 .proposition.faux.choisie button { box-shadow: inset 0 0 0 2px var(--faux); }
 .annotation { margin: 4px 0 0; font-size: 0.95rem; color: var(--texte-doux); }
 .proposition.juste .annotation { color: var(--juste); font-weight: 600; }
+/* La créature */
+.creature { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 75%; }
+.creature .corps { fill: var(--creature); }
+.creature .sombre { fill: var(--creature-sombre); }
+.creature .clair { fill: var(--creature-clair); stroke: var(--creature-sombre); stroke-width: 2; }
+.creature .tache { stroke: none; }
+.creature .feu { fill: var(--feu); }
+.creature .feu-clair { fill: var(--feu-clair); }
+.creature .oeil { fill: #1f2328; }
+.creature .reflet { fill: #ffffff; }
+.creature .bouche { fill: none; stroke: var(--creature-sombre); stroke-width: 2; stroke-linecap: round; }
+.creature .queue { stroke: var(--creature-sombre); stroke-width: 2; }
+.creature .lueur { fill: var(--feu-clair); opacity: 0.45; }
+.creature.respire { animation: respiration 3s ease-in-out infinite; }
+.creature.evolue { animation: evolution 2.2s ease-out; }
+@keyframes respiration { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes evolution {
+  0% { transform: scale(0.8); filter: brightness(1); }
+  25% { transform: scale(1.12) rotate(-3deg); filter: brightness(1.5) drop-shadow(0 0 14px var(--feu)); }
+  55% { transform: scale(0.96) rotate(2deg); filter: brightness(1.25) drop-shadow(0 0 10px var(--feu)); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) { .creature.respire, .creature.evolue { animation: none; } }
 .actions { margin: 20px 0; display: flex; gap: 12px; }
 .principal { padding: 12px 20px; border: 0; border-radius: var(--rayon); background: var(--accent); color: var(--accent-texte); font-weight: 600; min-width: 140px; }
 .retour { padding: 12px 16px; border-radius: var(--rayon); background: var(--fond-carte); border: 2px solid var(--bord); margin-top: 12px; }

@@ -5,6 +5,7 @@ import { construireItem, LIBELLES_COMPETENCES } from '../client/js/gabarits.js';
 import { CONFIG, creerProgression, enregistrerTentative } from '../client/js/adaptatif.js';
 import {
   NOMS_STADES, TOTAL_CATALOGUE, nombreMaitrisees, stadeCalcule, mettreAJourStade, prochainSeuil,
+  dessinerDragon, nomPropre, NOM_PAR_DEFAUT,
 } from '../client/js/creature.js';
 
 /** Maîtrise une compétence : dix réussites sur un gabarit qui la porte. */
@@ -82,4 +83,44 @@ test('prochainSeuil : ce qu’il manque pour le stade suivant, null au dernier',
   assert.equal(prochainSeuil(p, 7), 1); // stade 2 à 3 compétences
   p.creature.stade = 5;
   assert.equal(prochainSeuil(p, 7), null);
+});
+
+// ── Le dessin ───────────────────────────────────────────────────────────────
+
+const classes = (svg) => [...svg.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
+
+test('dessinerDragon : un SVG accessible, avec le nom et le stade', () => {
+  const svg = dessinerDragon(3, { nom: 'Zogzog' });
+  assert.ok(svg.startsWith('<svg'));
+  assert.ok(svg.includes('viewBox="0 0 120 120"'));
+  assert.ok(svg.includes('role="img"'));
+  assert.ok(svg.includes('aria-label="Zogzog, jeune dragon"'));
+  assert.ok(svg.includes('class="creature"'));
+  assert.ok(dessinerDragon(3, { nom: 'Zogzog', respire: true }).includes('class="creature respire"'));
+});
+
+test('dessinerDragon : chaque stade a ses éléments', () => {
+  const c0 = classes(dessinerDragon(0));
+  assert.ok(c0.includes('coquille') && !c0.includes('oeil'), 'œuf sans yeux');
+  const c1 = classes(dessinerDragon(1));
+  assert.ok(c1.includes('oeil') && c1.includes('coquille') && !c1.includes('aile'));
+  const c2 = classes(dessinerDragon(2));
+  assert.ok(c2.includes('oeil') && c2.includes('queue') && !c2.includes('aile') && !c2.includes('corne'));
+  const c3 = classes(dessinerDragon(3));
+  assert.ok(c3.includes('aile') && !c3.includes('corne'));
+  const c4 = classes(dessinerDragon(4));
+  assert.ok(c4.includes('corne') && c4.includes('pique') && !c4.includes('flamme'));
+  const c5 = classes(dessinerDragon(5));
+  assert.ok(c5.includes('flamme') && c5.includes('couronne') && c5.includes('lueur'));
+});
+
+test('dessinerDragon : stade hors bornes ramené, nom vide remplacé (Review Focus 4)', () => {
+  assert.ok(dessinerDragon(-1).includes('aria-label="ton dragon, œuf"'));
+  assert.ok(dessinerDragon(9).includes('aria-label="ton dragon, dragon accompli"'));
+  assert.ok(dessinerDragon(2, { nom: '   ' }).includes(`aria-label="${NOM_PAR_DEFAUT}, petit dragon"`));
+  assert.equal(nomPropre('  Zog  '), 'Zog');
+  assert.equal(nomPropre(''), NOM_PAR_DEFAUT);
+  assert.equal(nomPropre(null), NOM_PAR_DEFAUT);
+  assert.equal(nomPropre('a'.repeat(40)).length, 24);
+  assert.ok(!dessinerDragon(2, { nom: '<b>x</b>' }).includes('<b>'), 'le nom est échappé');
 });
