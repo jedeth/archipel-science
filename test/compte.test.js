@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
-import { ajouterCompte, changerMotDePasse } from '../outils/compte.js';
+import { PassThrough } from 'node:stream';
+import { ajouterCompte, changerMotDePasse, demanderSansEcho } from '../outils/compte.js';
 
 test('ajouterCompte hache le mot de passe et refuse les doublons et les identifiants invalides', () => {
   const comptes = ajouterCompte([], 'eleve', 'eleve', 'secret123');
@@ -21,4 +22,16 @@ test('changerMotDePasse', () => {
   comptes = changerMotDePasse(comptes, 'eleve', 'nouveau123');
   assert.ok(bcrypt.compareSync('nouveau123', comptes[0].hachage));
   assert.throws(() => changerMotDePasse(comptes, 'inconnu', 'nouveau123'), /inconnu/);
+});
+
+test('demanderSansEcho lit deux lignes arrivées par un tube en un seul paquet', async () => {
+  // Quand on fait « printf "abc\nabc\n" | node outils/compte.js creer … »,
+  // les deux lignes arrivent d'un seul bloc : chaque appel doit en prendre une.
+  const entree = new PassThrough();
+  const sortie = new PassThrough();
+  entree.end('abc\nabc\n');
+  const premiere = await demanderSansEcho('Mot de passe : ', entree, sortie);
+  const seconde = await demanderSansEcho('Encore : ', entree, sortie);
+  assert.equal(premiere, 'abc');
+  assert.equal(seconde, 'abc');
 });

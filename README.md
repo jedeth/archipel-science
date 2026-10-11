@@ -34,6 +34,9 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 4. Créer les comptes :
    `docker compose exec algebre node outils/compte.js creer <identifiant> eleve`
    `docker compose exec algebre node outils/compte.js creer <identifiant> parent`
+   Le mot de passe est demandé deux fois, sans écho. Sans terminal (script,
+   Claude Code), on peut le passer par un tube, une ligne par saisie :
+   `printf 'mdp\nmdp\n' | docker compose exec -T algebre node outils/compte.js creer <identifiant> eleve`
 5. Ouvrir https://algebre.etabl-ia.fr et se connecter.
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.

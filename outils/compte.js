@@ -44,34 +44,57 @@ export function changerMotDePasse(comptes, identifiant, motDePasse) {
 }
 
 /**
- * Lit une ligne au clavier sans l'afficher. En mode « brut », le terminal
- * nous envoie chaque touche sans l'écrire : on accumule, on gère Entrée,
- * Retour arrière et Ctrl+C nous-mêmes.
+ * Lit une ligne sans l'afficher, depuis `entree` (le clavier par défaut).
+ *
+ * Deux cas. Au clavier, le terminal est passé en mode « brut » : il nous
+ * envoie chaque touche sans l'écrire, on accumule et on gère Entrée, Retour
+ * arrière et Ctrl+C nous-mêmes. Par un tube (`printf "mdp\nmdp\n" | …`),
+ * tout arrive d'un seul bloc : on garde ce qui dépasse la première ligne
+ * dans `reste` pour que l'appel suivant (la confirmation) le retrouve.
  */
-function demanderSansEcho(invite) {
+let reste = '';
+export function demanderSansEcho(invite, entree = process.stdin, sortie = process.stdout) {
   return new Promise((resoudre) => {
-    process.stdout.write(invite);
-    const entree = process.stdin;
-    if (entree.isTTY) entree.setRawMode(true);
-    entree.resume();
-    entree.setEncoding('utf8');
-    let saisie = '';
-    const ecouter = (touche) => {
-      if (touche === '\r' || touche === '\n') {
-        if (entree.isTTY) entree.setRawMode(false);
-        entree.pause();
-        entree.off('data', ecouter);
-        process.stdout.write('\n');
-        resoudre(saisie);
-      } else if (touche === '\u0003') {
-        process.exit(1);
-      } else if (touche === '\u007f' || touche === '\b') {
-        saisie = saisie.slice(0, -1);
-      } else {
-        saisie += touche;
+    sortie.write(invite);
+    const terminer = (saisie) => {
+      if (entree.isTTY) entree.setRawMode(false);
+      entree.pause();
+      entree.off('data', ecouter);
+      sortie.write('\n');
+      resoudre(saisie);
+    };
+    // Une ligne complète attend déjà dans le reliquat du paquet précédent.
+    const ligneEnAttente = reste.indexOf('\n');
+    if (ligneEnAttente !== -1) {
+      const ligne = reste.slice(0, ligneEnAttente);
+      reste = reste.slice(ligneEnAttente + 1);
+      sortie.write('\n');
+      resoudre(ligne);
+      return;
+    }
+    let saisie = reste;
+    reste = '';
+    const ecouter = (paquet) => {
+      // Un paquet peut contenir une touche (clavier) ou plusieurs lignes (tube).
+      for (let i = 0; i < paquet.length; i++) {
+        const touche = paquet[i];
+        if (touche === '\r' || touche === '\n') {
+          reste = paquet.slice(i + 1);
+          terminer(saisie);
+          return;
+        } else if (touche === '\u0003') {
+          process.exit(1);
+        } else if (touche === '\u007f' || touche === '\b') {
+          saisie = saisie.slice(0, -1);
+        } else {
+          saisie += touche;
+        }
       }
     };
+    if (entree.isTTY) entree.setRawMode(true);
+    entree.setEncoding('utf8');
     entree.on('data', ecouter);
+    entree.resume();
   });
 }
 
