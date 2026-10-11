@@ -137,3 +137,79 @@ export function reponseDesTuiles(posees, sens) {
   if (sens === 'developper') return posees.reduce((somme, t) => ajouter(somme, t.valeur), polynome());
   return posees.map((t) => t.valeur);
 }
+
+// ── Rendu ────────────────────────────────────────────────────────────────────
+
+/** Le rang d'affichage d'un facteur : les nombres d'abord, puis x, puis les parenthèses. */
+function rangAffichage(f) {
+  if (Number.isInteger(f.base)) return 0;
+  return Object.keys(f.base).length === 1 ? 1 : 2;
+}
+
+/** Le HTML de la réponse en construction : « … » tant que rien n'est posé. */
+function htmlReponse(posees, sens) {
+  const r = reponseDesTuiles(posees, sens);
+  if (r === null) return '…';
+  // Un produit s'affiche dans un ordre lisible, quel que soit l'ordre de pose.
+  return versHtml(sens === 'developper' ? r : [...r].sort((a, b) => rangAffichage(a) - rangAffichage(b)));
+}
+
+/**
+ * Affiche la réponse en construction et les tuiles ; toucher pose, retoucher
+ * enlève. Développement : une tuile par monôme (poser −6x quand 6x est posée
+ * fait l'échange). Factorisation : une tuile qui ferait dépasser le degré 2
+ * est désactivée tant que c'est le cas.
+ * Reçoit : le conteneur, les tuiles (de preparerTuiles), l'item, la fonction
+ * de validation (non branchée ici). Renvoie : { lire() → réponse | null, focus() }.
+ */
+export function rendreTuiles(conteneur, tuiles, item, surValider) { // eslint-disable-line no-unused-vars
+  conteneur.innerHTML = '';
+  const reponse = document.createElement('p');
+  reponse.className = 'expression reponse-tuiles';
+  reponse.setAttribute('aria-live', 'polite');
+  const zone = document.createElement('div');
+  zone.className = 'tuiles';
+  zone.setAttribute('role', 'group');
+  zone.setAttribute('aria-label', 'Tuiles');
+
+  const posees = [];          // dans l'ordre de pose
+  const boutons = new Map();  // tuile → bouton
+
+  const rafraichir = () => {
+    reponse.innerHTML = htmlReponse(posees, item.sens);
+    for (const [t, b] of boutons) {
+      const posee = posees.includes(t);
+      b.setAttribute('aria-pressed', String(posee));
+      b.disabled = !posee && !peutPoser(posees, t, item.sens);
+    }
+  };
+
+  for (const t of tuiles) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tuile';
+    b.innerHTML = t.html;
+    b.addEventListener('click', () => {
+      const i = posees.indexOf(t);
+      if (i !== -1) {
+        posees.splice(i, 1);
+      } else {
+        if (item.sens === 'developper') {
+          // Une seule tuile par monôme : la nouvelle remplace l'ancienne.
+          const j = posees.findIndex((p) => p.monome === t.monome);
+          if (j !== -1) posees.splice(j, 1);
+        }
+        posees.push(t);
+      }
+      rafraichir();
+    });
+    boutons.set(t, b);
+    zone.append(b);
+  }
+  conteneur.append(reponse, zone);
+  rafraichir();
+  return {
+    lire: () => reponseDesTuiles(posees, item.sens),
+    focus: () => zone.firstChild.focus(),
+  };
+}
