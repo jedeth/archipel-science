@@ -37,8 +37,9 @@ function verdict(gabarit, item, erreur, codeParDefaut = 'CALCUL', messageParDefa
 
 /**
  * Juge la réponse de l'élève.
- * Reçoit : l'item, et la réponse (polynôme pour un développement,
- *          { forme, coefficients } pour une factorisation).
+ * Reçoit : l'item, et la réponse (polynôme pour un développement ;
+ *          { forme, coefficients } pour une factorisation aux trous ou à la
+ *          chasse, ou un tableau de facteurs pour une factorisation en tuiles).
  * Renvoie : { juste: true } ou { juste: false, code, message, correction }.
  *
  * Développement : égal à l'attendu → juste ; sinon la première erreur connue
@@ -47,8 +48,9 @@ function verdict(gabarit, item, erreur, codeParDefaut = 'CALCUL', messageParDefa
  * l'énoncé et que c'est vraiment factorisé → juste, QUELLE QUE SOIT la forme
  * choisie (une factorisation juste est juste). Si cela redonne l'énoncé sans
  * être factorisé → FACT_INCOMPLETE. Sinon la première erreur connue de même
- * forme dont le développement est égal ; sinon RECO_FORME si la forme n'est
- * pas celle attendue ; sinon CALCUL.
+ * forme dont le développement est égal (sans condition de forme pour un
+ * tableau de facteurs) ; sinon RECO_FORME si une forme a été choisie et que
+ * ce n'est pas celle attendue ; sinon CALCUL.
  */
 export function diagnostiquer(item, reponse) {
   const gabarit = gabaritParId(item.gabarit);
@@ -60,17 +62,24 @@ export function diagnostiquer(item, reponse) {
     return verdict(gabarit, item, erreur);
   }
 
-  const forme = assembler(item, reponse);
+  // Une liste de facteurs (les tuiles) ou un couple forme + coefficients
+  // (les trous, la chasse) : on ramène les deux à une forme développable.
+  const enTableau = Array.isArray(reponse);
+  const forme = enTableau ? reponse : assembler(item, reponse);
   const developpe = developper(forme);
   if (egal(developpe, item.enonce)) {
     if (estFactorisee(forme)) return { juste: true };
     return verdict(gabarit, item, null, 'FACT_INCOMPLETE', MESSAGE_INCOMPLETE);
   }
+  // Une erreur connue dont le développement coïncide. Avec une forme choisie
+  // on exige la même forme (deux formes différentes qui développent pareil
+  // ne sont pas la même erreur) ; avec des tuiles il n'y a pas de forme
+  // choisie, on compare seulement les développements.
   const erreur = gabarit.erreursConnues(item).find(
-    (e) => e.reponse.forme === reponse.forme && egal(developpe, developper(assembler(item, e.reponse))),
+    (e) => (enTableau || e.reponse.forme === reponse.forme) && egal(developpe, developper(assembler(item, e.reponse))),
   );
   if (erreur) return verdict(gabarit, item, erreur);
-  if (reponse.forme !== item.forme) {
+  if (!enTableau && reponse.forme !== item.forme) {
     return verdict(gabarit, item, null, 'RECO_FORME', `Ce n’est pas la bonne forme : ici, on attend ${FORMES[item.forme].libelle}.`);
   }
   return verdict(gabarit, item, null);

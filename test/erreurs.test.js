@@ -86,6 +86,39 @@ test('factorisation : forme inconnue → erreur franche', () => {
   assert.throws(() => diagnostiquer(itemFact, { forme: 'inconnue', coefficients: {} }));
 });
 
+// ── Une liste de facteurs (les tuiles) est jugée comme un couple forme + coefficients ──
+
+test('liste de facteurs juste, quelle que soit la forme', () => {
+  // 2(3x + 4) posé en tuiles : [2, (3x + 4)]
+  const facteurs = [{ base: 2, exposant: 1 }, { base: { x: 3, 1: 4 }, exposant: 1 }];
+  assert.deepEqual(diagnostiquer(itemFact, facteurs), { juste: true });
+  // (−2)(−3x − 4) aussi
+  assert.deepEqual(diagnostiquer(itemFact, [{ base: -2, exposant: 1 }, { base: { x: -3, 1: -4 }, exposant: 1 }]), { juste: true });
+});
+
+test('liste de facteurs égale mais incomplète → FACT_INCOMPLETE', () => {
+  const item18 = construireItem('TEST_FACT', { k: 6, a: 3, b: 4 }); // 18x + 24
+  const d = diagnostiquer(item18, [{ base: 2, exposant: 1 }, { base: { x: 9, 1: 12 }, exposant: 1 }]);
+  assert.equal(d.code, 'FACT_INCOMPLETE');
+  assert.ok(Array.isArray(d.correction));
+});
+
+test('liste de facteurs : erreur connue nommée, même sous une autre forme', () => {
+  // La table dit { forme: 'k', k: 2, a: 3, b: −4 } = 2(3x − 4). Posé autrement : (3x − 4) puis 2.
+  const d = diagnostiquer(itemFact, [{ base: { x: 3, 1: -4 }, exposant: 1 }, { base: 2, exposant: 1 }]);
+  assert.equal(d.code, 'FACT_RESTE_FAUX');
+});
+
+test('liste de facteurs inconnue → CALCUL, jamais RECO_FORME', () => {
+  const d = diagnostiquer(itemFact, [{ base: { x: 1, 1: 1 }, exposant: 2 }]);
+  assert.equal(d.code, 'CALCUL');
+  assert.equal(d.message, MESSAGE_CALCUL);
+});
+
+test('liste de facteurs vide → CALCUL (le produit vide vaut 1)', () => {
+  assert.equal(diagnostiquer(itemFact, []).code, 'CALCUL');
+});
+
 // ── Vérification générique : chaque erreur connue est reconnue ──────────────
 for (const g of GABARITS) {
   test(`${g.id} : chaque erreur connue est nommée sur cent tirages`, () => {
