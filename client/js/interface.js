@@ -4,11 +4,13 @@
 // l'affiche dans le mode de saisie que l'engin a choisi (trous, tuiles ou
 // chasse l'erreur, dispatché sur item.mode), lit la réponse dans le composant
 // de saisie, la fait juger par le diagnostic, enregistre le résultat et
-// sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Trois écrans : le jeu, la
+// sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Elle
+// montre aussi le dragon (en-tête, Carte), demande son nom au premier
+// lancement et ouvre le moment d'évolution quand un stade est gagné. Trois écrans : le jeu, la
 // carte de progression, les réglages. Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
-// À lire après trous.js, tuiles.js et chasse.js : ce fichier est le dernier de la couche cliente.
+// À lire après trous.js, tuiles.js, chasse.js et creature.js : ce fichier est le dernier de la couche cliente.
 
 import { creerHasard } from './hasard.js';
 import { versHtml } from './moteur.js';
@@ -19,6 +21,7 @@ import { creerStockage, ConflitProgression } from './stockage.js';
 import { rendreDeveloppement, rendreFactorisation } from './trous.js';
 import { preparerTuiles, rendreTuiles } from './tuiles.js';
 import { preparerChasse, rendreChasse } from './chasse.js';
+import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -60,6 +63,7 @@ function montrerEcran(nom) {
   if (nom === 'reglages') {
     $('reglage-nom').value = etat.progression.nomApp ?? '';
     $('reglage-mode').value = etat.modeForce ?? 'engin';
+    $('reglage-nom-creature').value = etat.progression.creature.nom ?? '';
   }
 }
 
@@ -68,6 +72,22 @@ function rendreEntete() {
   document.title = $('nom-app').textContent;
   const serie = etat.progression.serie;
   $('serie').textContent = serie >= 2 ? `${serie} d’affilée` : '';
+  // Le dragon de l'en-tête : petit, sans respiration, le nom en infobulle.
+  const { stade, nom } = etat.progression.creature ?? { stade: 0, nom: null };
+  rendreCreature($('creature-entete'), stade, { nom: nomPropre(nom) });
+  $('creature-entete').title = nomPropre(nom);
+}
+
+/** La carte de la créature, en haut de l'écran Carte : dragon qui respire, nom, stade, ce qu'il manque. */
+function rendreCarteCreature() {
+  const { stade, nom } = etat.progression.creature;
+  rendreCreature($('carte-creature-dessin'), stade, { nom: nomPropre(nom), respire: true });
+  $('carte-creature-nom').textContent = nomPropre(nom);
+  $('carte-creature-stade').textContent = NOMS_STADES[stade];
+  const manque = prochainSeuil(etat.progression);
+  $('carte-creature-suite').textContent = manque === null
+    ? 'Stade final atteint.'
+    : `Encore ${manque} compétence${manque > 1 ? 's' : ''} avant le stade suivant.`;
 }
 
 /**
@@ -81,6 +101,7 @@ async function sauvegarder() {
   } catch (e) {
     if (!(e instanceof ConflitProgression)) throw e;
     etat.progression = e.progressionServeur;
+    mettreAJourStade(etat.progression); // une version sans champ creature reste lisible
     etat.session = [];
     rendreEntete();
     afficherRetour({ juste: false, message: 'Ta progression a avancé sur un autre appareil : on reprend à partir de là.' }, false);
@@ -132,10 +153,12 @@ async function valider() {
   const diagnostic = diagnostiquer(etat.item, reponse);
   const serieAvant = etat.progression.serie;
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
+  const evolution = mettreAJourStade(etat.progression); // le stade est dans la progression avant la sauvegarde
   etat.session.push({ competences: etat.item.competences, juste: diagnostic.juste });
   etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
   rendreEntete();
+  if (evolution.evolue) montrerEvolution(evolution.stade);
   if (diagnostic.juste && PALIERS_SERIE.includes(etat.progression.serie) && etat.progression.serie > serieAvant) {
     $('serie').classList.add('palier');
     setTimeout(() => $('serie').classList.remove('palier'), 800);
@@ -177,9 +200,29 @@ function afficherBilan() {
   $('encore').focus();
 }
 
+/**
+ * Le moment d'évolution : le dragon en grand, l'animation, une phrase, un
+ * bouton. Pas de minuterie : il reste tant qu'on ne touche pas, pour le
+ * montrer. À la fermeture, l'en-tête est redessiné et le focus revient au
+ * bouton qui fait avancer (Suivant, ou Encore une série).
+ */
+function montrerEvolution(stade) {
+  const dialogue = $('dialogue-evolution');
+  const nom = nomPropre(etat.progression.creature.nom);
+  const dessin = rendreCreature($('evolution-dessin'), stade, { nom });
+  dessin.classList.add('evolue');
+  $('evolution-texte').textContent = `${nom} devient ${NOMS_STADES[stade]} !`;
+  dialogue.addEventListener('close', () => {
+    rendreEntete();
+    ($('suivant').hidden ? $('encore') : $('suivant')).focus();
+  }, { once: true });
+  dialogue.showModal();
+}
+
 // ── Carte de progression ─────────────────────────────────────────────────────
 
 function rendreCarte() {
+  rendreCarteCreature();
   const ouverts = niveauxDebloques(etat.progression);
   const carte = $('carte');
   carte.innerHTML = '';
@@ -212,6 +255,21 @@ async function enregistrerNom(nom) {
   await sauvegarder();
 }
 
+/** Enregistre le nom du dragon (nettoyé, jamais vide) et redessine. */
+async function enregistrerNomCreature(nom) {
+  etat.progression.creature.nom = nomPropre(nom);
+  rendreEntete();
+  await sauvegarder();
+}
+
+/** Demande le nom du dragon, une fois, avec le dragon dessiné au stade atteint. */
+function demanderNomCreature() {
+  const dialogue = $('dialogue-nom-creature');
+  rendreCreature($('dialogue-nom-creature-dessin'), etat.progression.creature.stade, { respire: true });
+  dialogue.addEventListener('close', () => enregistrerNomCreature($('dialogue-nom-creature-champ').value), { once: true });
+  dialogue.showModal();
+}
+
 /** Fait télécharger un texte comme fichier, par un lien créé à la volée. */
 function telecharger(nomFichier, texte) {
   const lien = document.createElement('a');
@@ -229,6 +287,7 @@ function brancherReglages() {
     // S'applique à l'item suivant, jamais à celui en cours.
   });
   $('reglage-enregistrer-nom').addEventListener('click', () => enregistrerNom($('reglage-nom').value));
+  $('reglage-enregistrer-nom-creature').addEventListener('click', () => enregistrerNomCreature($('reglage-nom-creature').value));
   $('exporter').addEventListener('click', () => telecharger('progression-algebre.json', stockage.exporter(etat.progression)));
   $('importer').addEventListener('change', async (evenement) => {
     const fichier = evenement.target.files[0];
@@ -237,6 +296,7 @@ function brancherReglages() {
       const importee = stockage.importer(await fichier.text());
       if (!confirm('Remplacer la progression actuelle par celle du fichier ?')) return;
       etat.progression = importee;
+      mettreAJourStade(etat.progression); // un export sans champ creature reste lisible
       await sauvegarder();
       rendreEntete();
       montrerEcran('jeu');
@@ -272,6 +332,7 @@ async function demarrer() {
     const memorise = localStorage.getItem(CLE_MODE);
     etat.modeForce = MODES.includes(memorise) ? memorise : null;
   } catch { /* pas de localStorage : l'engin choisit */ }
+  mettreAJourStade(etat.progression); // en silence : pas de cérémonie au chargement
   rendreEntete();
 
   for (const bouton of document.querySelectorAll('.onglets button')) {
@@ -283,10 +344,18 @@ async function demarrer() {
   brancherReglages();
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 
+  // Les dialogues du premier lancement, enchaînés : le nom de l'application,
+  // puis celui du dragon, chacun seulement s'il manque.
+  const sansNomCreature = !etat.progression.creature.nom;
   if (!etat.progression.nomApp) {
     const dialogue = $('dialogue-nom');
-    dialogue.addEventListener('close', () => enregistrerNom($('dialogue-nom-champ').value || etat.nomAppProvisoire), { once: true });
+    dialogue.addEventListener('close', async () => {
+      await enregistrerNom($('dialogue-nom-champ').value || etat.nomAppProvisoire);
+      if (sansNomCreature) demanderNomCreature();
+    }, { once: true });
     dialogue.showModal();
+  } else if (sansNomCreature) {
+    demanderNomCreature();
   }
   nouvelItem();
 }

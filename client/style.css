@@ -61,7 +61,7 @@ button, input, select { font: inherit; color: inherit; }
 /* En-tête */
 .entete {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 4px var(--gouttiere);
   padding: 12px var(--gouttiere) 8px;
@@ -72,6 +72,14 @@ button, input, select { font: inherit; color: inherit; }
 .serie.palier { color: var(--accent); font-weight: 600; animation: pulsation 600ms ease-out; }
 @keyframes pulsation { from { transform: scale(1.4); } to { transform: scale(1); } }
 .onglets { grid-column: 1 / -1; display: flex; gap: 8px; }
+.creature-entete { width: 44px; height: 44px; }
+.creature-grande { width: 200px; height: 200px; max-width: 100%; margin: 0 auto; }
+.carte-creature { text-align: center; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; margin-bottom: 16px; background: var(--fond-carte); }
+.carte-creature h3 { margin: 8px 0 0; font-size: 1.15rem; }
+.carte-creature .stade { margin: 0; color: var(--texte-doux); }
+.carte-creature p { margin: 4px 0 0; }
+.evolution { text-align: center; }
+.evolution h2 { text-wrap: balance; }
 .onglets button {
   flex: 1;
   padding: 8px;

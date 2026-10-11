@@ -10,6 +10,7 @@
   <!-- La page de jeu. Trois écrans commutés par les onglets ; la logique est
        dans js/interface.js, qui remplit les éléments repérés par leur id. -->
   <header class="entete">
+    <div id="creature-entete" class="creature-entete"></div>
     <h1 id="nom-app">Algèbre</h1>
     <p id="serie" class="serie" aria-live="polite" title="Réponses justes d’affilée"></p>
     <nav class="onglets" aria-label="Écrans">
@@ -41,6 +42,12 @@
 
     <section id="ecran-carte" class="ecran" hidden>
       <h2>Carte de progression</h2>
+      <section class="carte-creature" aria-labelledby="carte-creature-nom">
+        <div id="carte-creature-dessin" class="creature-grande"></div>
+        <h3 id="carte-creature-nom"></h3>
+        <p id="carte-creature-stade" class="stade"></p>
+        <p id="carte-creature-suite"></p>
+      </section>
       <div id="carte"></div>
     </section>
 
@@ -58,6 +65,10 @@
           <option value="chasse">Chasse l’erreur</option>
         </select>
       </label>
+      <label>Nom du dragon
+        <input id="reglage-nom-creature" maxlength="24">
+      </label>
+      <button type="button" id="reglage-enregistrer-nom-creature">Enregistrer le nom du dragon</button>
       <hr>
       <button type="button" id="exporter">Exporter ma progression</button>
       <label class="bouton">Importer une progression
@@ -74,6 +85,24 @@
       <p>Tu pourras changer plus tard dans les réglages.</p>
       <input id="dialogue-nom-champ" maxlength="24" required autofocus>
       <button type="submit" class="principal">C’est parti</button>
+    </form>
+  </dialog>
+
+  <dialog id="dialogue-nom-creature">
+    <form method="dialog">
+      <h2>Comment s’appelle ton dragon ?</h2>
+      <div id="dialogue-nom-creature-dessin" class="creature-grande"></div>
+      <p>Il grandit avec ce que tu maîtrises. Tu pourras le renommer dans les réglages.</p>
+      <input id="dialogue-nom-creature-champ" maxlength="24" required autofocus>
+      <button type="submit" class="principal">C’est lui</button>
+    </form>
+  </dialog>
+
+  <dialog id="dialogue-evolution" aria-labelledby="evolution-texte">
+    <form method="dialog" class="evolution">
+      <div id="evolution-dessin" class="creature-grande"></div>
+      <h2 id="evolution-texte"></h2>
+      <button type="submit" class="principal">Continuer</button>
     </form>
   </dialog>
 
