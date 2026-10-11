@@ -148,8 +148,10 @@ export function rendreChasse(conteneur, propositions) {
     apresVerdict() {
       for (const [p, { bloc, note }] of blocs) {
         bloc.classList.add(p.juste ? 'juste' : 'faux');
+        if (p === choisie) bloc.classList.add('choisie'); // la trace du choix de l'élève
         note.hidden = false;
-        note.textContent = p.juste ? 'C’est celle-ci.' : `Celle-ci : ${p.message}`;
+        const prefixe = p === choisie ? 'Ton choix : ' : 'Celle-ci : ';
+        note.textContent = p.juste ? 'C’est celle-ci.' : prefixe + p.message;
       }
     },
   };

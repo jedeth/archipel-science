@@ -35,7 +35,8 @@ pas de créature, pas de niveau 5, pas de mode défi, pas de page parent.
 
 ```
 client/js/tuiles.js    preparerTuiles(item, hasard), rendreTuiles(conteneur, tuiles, item, surValider)
-client/js/chasse.js    preparerChasse(item, hasard), rendreChasse(conteneur, propositions, surValider)
+client/js/distracteurs.js candidatsFaux(item), formesVoisines(item)
+client/js/chasse.js    preparerChasse(item, hasard), rendreChasse(conteneur, propositions)
 client/js/erreurs.js   diagnostiquer accepte une liste de facteurs
 client/js/adaptatif.js choisirMode, poids de rappel, CONFIG enrichi, item.mode posé par choisirItem
 client/js/interface.js dispatch sur item.mode, consignes, annotation de la chasse, réglage du mode
@@ -68,6 +69,11 @@ une tuile juste :
    `x² + 9` qui n'apporte rien) ;
 2. l'opposé de chaque tuile juste (`−6x`, `−9`).
 
+Les « réponses fausses » de la règle 1 sont les candidats faux du module
+`distracteurs.js` : la table du gabarit, et pour le développement d'une
+identité remarquable les deux autres identités développées (c'est ainsi
+que x² − 9 reçoit `6x` et `−6x`).
+
 Plafond `CONFIG.TUILES_DISTRACTEURS_MAX` (4), minimum deux distracteurs
 garantis par la règle 2 dès qu'il y a au moins deux termes ; pour un attendu
 à un seul terme (impossible dans les gabarits actuels) on ajoute l'opposé et
@@ -80,7 +86,13 @@ le même monôme au coefficient +1.
    `assembler(item, e.reponse)`, qui ne sont pas des tuiles justes ;
 2. pour chaque facteur linéaire juste, le même avec le second terme opposé
    (`(x − 3)` pour `(x + 3)`, `(x − 3)²` pour `(x + 3)²`) ; pour un entier
-   `k`, l'entier `k − 1` s'il vaut au moins 2, sinon `k + 1`.
+   `k`, l'entier `k − 1` s'il vaut au moins 3, sinon `k + 1` ;
+3. puis le premier terme opposé de chaque facteur linéaire (`(−x + 3)`),
+   pour qu'un gabarit à table courte (x(…)) ait toujours deux distracteurs.
+
+Les candidats de la règle 1 comprennent les formes voisines de
+`distracteurs.js` : les diviseurs de k, x sorti sans k, les deux autres
+identités.
 
 Égalité de deux facteurs : même exposant et bases égales au sens de `egal`.
 
@@ -130,7 +142,7 @@ Renvoie `{ propositions, nbNommees }`. `propositions` : quatre
 Le HTML d'une proposition est `versHtml(reponse)` pour un polynôme,
 `versHtml(assembler(item, reponse))` pour une factorisation.
 
-### Le rendu : `rendreChasse(conteneur, propositions, surValider)`
+### Le rendu : `rendreChasse(conteneur, propositions)`
 
 Quatre `button.proposition` empilés, pleine largeur, une expression chacun.
 Toucher sélectionne (`aria-pressed`), Valider confirme : deux gestes, pour
@@ -139,7 +151,8 @@ proposition sélectionnée, `null` sinon (« Choisis une proposition. »).
 
 `apresVerdict(diagnostic)` annote chaque proposition sur place, dans un
 `p.annotation` sous le bouton : la juste « C'est celle-ci. » en vert ;
-chaque fausse « Celle-ci : » suivi de son message. L'élève voit les quatre
+chaque fausse « Celle-ci : » suivi de son message, « Ton choix : » pour
+celle que l'élève avait choisie, dont le cadre garde la couleur du verdict. L'élève voit les quatre
 nommées, réussite ou non. Le bandeau de retour habituel s'affiche en plus.
 
 ### Le jugement
@@ -152,8 +165,9 @@ pour la compétence, comme si l'élève l'avait produite.
 
 La chasse n'est proposée que si `nbNommees >= CONFIG.CHASSE_MIN_ERREURS_NOMMEES`
 (2), donc au plus un bouche-trou. L'engin et le mode forcé retombent sur
-les tuiles sinon. Les tables actuelles donnent deux à quatre erreurs par
-gabarit ; la garde protège les gabarits à venir.
+les tuiles sinon. Avec les formes voisines, tous les gabarits sont
+éligibles sauf N3_FACT_X, N4_DIFF_DEV et les items de niveau 1 où k = −1
+(une seule erreur nommée) : pour eux, l'engin donne des tuiles.
 
 ## 4. Le juge : une liste de facteurs
 
@@ -221,7 +235,7 @@ reste 1.
   hasard, { modeForce })`, puis dispatche sur `item.mode` : trous (rendus
   existants), `rendreTuiles(conteneur, preparerTuiles(item, hasard).tuiles,
   item, valider)`, `rendreChasse(conteneur, preparerChasse(item,
-  hasard).propositions, valider)`.
+  hasard).propositions)`.
 - Consignes : trous « Développe et réduis : » / « Factorise : » ; tuiles
   « Développe et réduis, avec les tuiles : » / « Factorise, avec les
   tuiles : » ; chasse « Laquelle est juste ? » dans les deux sens, l'énoncé
@@ -252,8 +266,8 @@ Tests en Node (`npm test`), générateur à graine fixe partout.
   par développement ; chaque fausse a un code et un message ; bouche-trou
   seulement si la table manque (gabarit factice à une erreur) ; générique
   sur tous les gabarits × 100 tirages : la juste passe le juge, aucune
-  fausse n'est égale à la juste, `nbNommees ≥ 2` sur tous les gabarits
-  actuels.
+  fausse n'est égale à la juste ; éligibilité exacte : N2 et N3_FACT_K
+  oui, N3_FACT_X non.
 - `test/erreurs.test.js`, ajouts : une liste de facteurs juste est jugée
   juste quelle que soit la forme ; `[2, (2x + 4)]` pour 4x + 8 →
   `FACT_INCOMPLETE` ; liste fausse connue → code de la table ; liste
