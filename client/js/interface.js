@@ -1,23 +1,41 @@
 // client/js/interface.js — la page de jeu : elle assemble les autres modules.
 //
 // Rôle : elle ne calcule rien elle-même. Elle demande un item à l'engin,
-// l'affiche, lit la réponse dans le composant de saisie, la fait juger par le
-// diagnostic, enregistre le résultat et sauvegarde. Trois écrans : le jeu, la
+// l'affiche dans le mode de saisie que l'engin a choisi (trous, tuiles ou
+// chasse l'erreur, dispatché sur item.mode), lit la réponse dans le composant
+// de saisie, la fait juger par le diagnostic, enregistre le résultat et
+// sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Trois écrans : le jeu, la
 // carte de progression, les réglages. Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
-// À lire après trous.js : ce fichier est le dernier de la couche cliente.
+// À lire après trous.js, tuiles.js et chasse.js : ce fichier est le dernier de la couche cliente.
 
 import { creerHasard } from './hasard.js';
 import { versHtml } from './moteur.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
-import { CONFIG, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
+import { CONFIG, MODES, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
 import { rendreDeveloppement, rendreFactorisation } from './trous.js';
+import { preparerTuiles, rendreTuiles } from './tuiles.js';
+import { preparerChasse, rendreChasse } from './chasse.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
+/** La clé locale du mode forcé : une commodité d'appareil, pas une donnée pédagogique. */
+const CLE_MODE = 'algebre.modeForce';
+/** La consigne par mode, [développer, factoriser]. */
+const CONSIGNES = {
+  trous: ['Développe et réduis :', 'Factorise :'],
+  tuiles: ['Développe et réduis, avec les tuiles :', 'Factorise, avec les tuiles :'],
+  chasse: ['Développer : laquelle est juste ?', 'Factoriser : laquelle est juste ?'],
+};
+/** Le rappel quand on valide sans rien avoir saisi, par mode. */
+const MESSAGES_VIDE = {
+  trous: 'Remplis au moins un trou (et choisis la forme, pour une factorisation).',
+  tuiles: 'Pose au moins une tuile.',
+  chasse: 'Choisis une proposition.',
+};
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
 const $ = (id) => document.getElementById(id);
@@ -30,6 +48,7 @@ const etat = {
   debut: 0,            // horodatage de l'affichage de l'item
   session: [],         // tentatives de la session en cours, pour le bilan
   nomAppProvisoire: 'Algèbre',
+  modeForce: null,     // 'trous' | 'tuiles' | 'chasse' | null (l'engin choisit)
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -38,7 +57,10 @@ function montrerEcran(nom) {
   for (const section of document.querySelectorAll('.ecran')) section.hidden = section.id !== `ecran-${nom}`;
   for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === nom));
   if (nom === 'carte') rendreCarte();
-  if (nom === 'reglages') $('reglage-nom').value = etat.progression.nomApp ?? '';
+  if (nom === 'reglages') {
+    $('reglage-nom').value = etat.progression.nomApp ?? '';
+    $('reglage-mode').value = etat.modeForce ?? 'engin';
+  }
 }
 
 function rendreEntete() {
@@ -69,16 +91,26 @@ async function sauvegarder() {
 
 // ── Boucle de jeu ────────────────────────────────────────────────────────────
 
-/** Demande un item à l'engin et l'affiche ; démarre la mesure du temps. */
+/**
+ * Demande un item à l'engin et l'affiche dans le mode choisi ; démarre la
+ * mesure du temps. Les trois modes rendent le même contrat { lire, focus }.
+ */
 function nouvelItem() {
-  etat.item = choisirItem(etat.progression, hasard);
+  etat.item = choisirItem(etat.progression, hasard, { modeForce: etat.modeForce });
   const { item } = etat;
-  $('consigne').textContent = item.sens === 'developper' ? 'Développe et réduis :' : 'Factorise :';
+  $('consigne').textContent = CONSIGNES[item.mode][item.sens === 'developper' ? 0 : 1];
   $('enonce').innerHTML = versHtml(item.enonce);
   const conteneur = $('saisie');
-  etat.saisie = item.sens === 'developper'
-    ? rendreDeveloppement(conteneur, item.structure, valider)
-    : rendreFactorisation(conteneur, item.second, valider);
+  if (item.mode === 'tuiles') {
+    const { tuiles } = preparerTuiles(item, hasard, { maxDistracteurs: CONFIG.TUILES_DISTRACTEURS_MAX });
+    etat.saisie = rendreTuiles(conteneur, tuiles, item, valider);
+  } else if (item.mode === 'chasse') {
+    etat.saisie = rendreChasse(conteneur, preparerChasse(item, hasard).propositions);
+  } else {
+    etat.saisie = item.sens === 'developper'
+      ? rendreDeveloppement(conteneur, item.structure, valider)
+      : rendreFactorisation(conteneur, item.second, valider);
+  }
   $('retour').hidden = true;
   $('retour').className = 'retour';
   $('valider').hidden = false;
@@ -93,7 +125,7 @@ async function valider() {
   if ($('valider').hidden) return; // déjà validé
   const reponse = etat.saisie.lire();
   if (reponse === null) {
-    afficherRetour({ juste: false, message: 'Remplis au moins un trou (et choisis la forme, pour une factorisation).' }, false);
+    afficherRetour({ juste: false, message: MESSAGES_VIDE[etat.item.mode] }, false);
     return;
   }
   const temps = Date.now() - etat.debut;
@@ -101,6 +133,7 @@ async function valider() {
   const serieAvant = etat.progression.serie;
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
   etat.session.push({ competences: etat.item.competences, juste: diagnostic.juste });
+  etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
   rendreEntete();
   if (diagnostic.juste && PALIERS_SERIE.includes(etat.progression.serie) && etat.progression.serie > serieAvant) {
@@ -189,6 +222,12 @@ function telecharger(nomFichier, texte) {
 }
 
 function brancherReglages() {
+  $('reglage-mode').addEventListener('change', (evenement) => {
+    const valeur = evenement.target.value;
+    etat.modeForce = MODES.includes(valeur) ? valeur : null;
+    try { localStorage.setItem(CLE_MODE, valeur); } catch { /* tant pis */ }
+    // S'applique à l'item suivant, jamais à celui en cours.
+  });
   $('reglage-enregistrer-nom').addEventListener('click', () => enregistrerNom($('reglage-nom').value));
   $('exporter').addEventListener('click', () => telecharger('progression-algebre.json', stockage.exporter(etat.progression)));
   $('importer').addEventListener('change', async (evenement) => {
@@ -229,6 +268,10 @@ async function demarrer() {
   }
   stockage = creerStockage({ identifiant: identifiant ?? 'inconnu' });
   etat.progression = await stockage.charger();
+  try {
+    const memorise = localStorage.getItem(CLE_MODE);
+    etat.modeForce = MODES.includes(memorise) ? memorise : null;
+  } catch { /* pas de localStorage : l'engin choisit */ }
   rendreEntete();
 
   for (const bouton of document.querySelectorAll('.onglets button')) {
