@@ -166,8 +166,9 @@ pour la compétence, comme si l'élève l'avait produite.
 La chasse n'est proposée que si `nbNommees >= CONFIG.CHASSE_MIN_ERREURS_NOMMEES`
 (2), donc au plus un bouche-trou. L'engin et le mode forcé retombent sur
 les tuiles sinon. Avec les formes voisines, tous les gabarits sont
-éligibles sauf N3_FACT_X, N4_DIFF_DEV et les items de niveau 1 où k = −1
-(une seule erreur nommée) : pour eux, l'engin donne des tuiles.
+éligibles sauf N3_FACT_X, N4_DIFF_DEV quand a = 1 (dès que a ≥ 2, CARRE_COEF
+s'ajoute à DIFF_SIGNE) et les items de niveau 1 où k = −1 (une seule erreur
+nommée) : pour eux, l'engin donne des tuiles.
 
 ## 4. Le juge : une liste de facteurs
 

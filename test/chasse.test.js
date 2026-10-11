@@ -73,3 +73,21 @@ for (const g of GABARITS) {
     }
   });
 }
+
+test('un bouche-trou ne fait jamais disparaître un coefficient (pas de « 7(7x) »)', () => {
+  // N3_FACT_K avec k premier n'a que deux erreurs nommées : un bouche-trou
+  // complète. Décaler b = 1 de −1 donnerait 7(7x), une proposition absurde.
+  for (const b of [1, -1]) {
+    for (let graine = 1; graine <= 20; graine++) {
+      const item = construireItem('N3_FACT_K', { k: 7, a: 7, b });
+      const { propositions } = preparerChasse(item, creerHasard(graine));
+      for (const p of propositions) assert.notEqual(p.reponse.coefficients.b, 0, p.html);
+    }
+  }
+  // Même règle en développement : le coefficient décalé ne devient pas 0.
+  for (let graine = 1; graine <= 20; graine++) {
+    const item = construireItem('N1_SIGNE_DEV', { k: -1, a: 1, b: -9 }); // −(x − 9) = −x + 9
+    const { propositions } = preparerChasse(item, creerHasard(graine));
+    for (const p of propositions) assert.ok('x' in p.reponse, p.html);
+  }
+});

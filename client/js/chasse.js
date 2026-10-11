@@ -32,7 +32,8 @@ function htmlReponse(item, reponse) {
 }
 
 /**
- * Des bouche-trous : la juste avec UN coefficient décalé de ±1 puis ±2.
+ * Des bouche-trous : la juste avec UN coefficient décalé de ±1 puis ±2,
+ * jamais jusqu'à zéro (le terme disparaîtrait).
  * Développement : le coefficient du deuxième monôme de la structure (le
  * terme en x, ou en xy). Factorisation : le second terme du premier facteur
  * linéaire (le coefficient `b` de toutes les formes), sous la forme attendue.
@@ -44,10 +45,14 @@ function boucheTrous(item, signe) {
   if (item.sens === 'developper') {
     // Le monôme de degré 1 de la structure (x, ou xy avec la seconde lettre).
     const monome = item.structure.find((m) => m === 'x' || m === 'xy') ?? item.structure[0];
-    return decalages.map((d) => polynome({ ...item.attendu, [monome]: (item.attendu[monome] ?? 0) + d }));
+    const actuel = item.attendu[monome] ?? 0;
+    // Un décalage qui annule le coefficient ferait disparaître le terme
+    // (« 9 » pour −x + 9) : ce n'est plus une erreur de calcul plausible.
+    return decalages.filter((d) => actuel + d !== 0).map((d) => polynome({ ...item.attendu, [monome]: actuel + d }));
   }
   const { forme, coefficients } = item.attendu;
-  return decalages.map((d) => ({ forme, coefficients: { ...coefficients, b: coefficients.b + d } }));
+  // De même, b = 0 donnerait une parenthèse réduite à un monôme : « 7(7x) ».
+  return decalages.filter((d) => coefficients.b + d !== 0).map((d) => ({ forme, coefficients: { ...coefficients, b: coefficients.b + d } }));
 }
 
 /** Mélange en place (Fisher-Yates) avec le générateur à graine. */

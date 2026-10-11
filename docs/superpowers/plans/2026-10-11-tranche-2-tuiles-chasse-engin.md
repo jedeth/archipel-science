@@ -59,7 +59,7 @@ Erreurs nommées distinctes par gabarit, après ajout des formes voisines (tâch
 | N3_FACT_X | 1 | — | **non → tuiles** |
 | N3_FACT_KX | 2 | x(kax + kb) | oui |
 | N4_CARRE_*_DEV | 2 à 3 | — | oui |
-| N4_DIFF_DEV | 1 | — | **non → tuiles** |
+| N4_DIFF_DEV | 1 (2 si a ≥ 2) | — | **non si a = 1 → tuiles** |
 | N4_CARRE_*_FACT | 1 à 3 | les deux autres identités | oui |
 | N4_DIFF_FACT | 0 à 2 | les deux autres identités | oui |
 
