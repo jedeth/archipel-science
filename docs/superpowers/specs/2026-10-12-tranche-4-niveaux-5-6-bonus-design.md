@@ -132,9 +132,9 @@ Chaque item porte `enonceHtml` ; `enonce` est le polynôme développé.
 à 3 ; facteurs (a1·x − a1·r1)(a2·x − a2·r2). `enonce` : la forme (deux
 facteurs) ; `enonceHtml` : versHtml(enonce) + « = 0 » ; attendu
 `{ solutions: [r1, r2] }`. Table : `PRODUIT_NUL_SIGNE` pour `[−r1, r2]`,
-`[r1, −r2]`, `[−r1, −r2]` ; `PRODUIT_NUL_COEF` pour `[−a1·r1·(−1)…]` c'est-
-à-dire x = −b au lieu de −b/a, sur chaque facteur dont a ≠ 1, et sur les
-deux. Doublons éliminés par la chasse. Correction : « a1x − a1r1 = 0 donc
+`[r1, −r2]`, `[−r1, −r2]` ; `PRODUIT_NUL_COEF` pour x = −b au lieu de −b/a,
+c'est-à-dire `[a1·r1, r2]` si a1 ≠ 1, `[r1, a2·r2]` si a2 ≠ 1, et les deux
+à la fois. Doublons éliminés par la chasse. Correction : « a1x − a1r1 = 0 donc
 x = r1 ; … ». Deux solutions égales → `CALCUL` (message habituel).
 
 ## 5. Le bonus
