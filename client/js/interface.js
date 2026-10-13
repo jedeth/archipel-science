@@ -6,66 +6,25 @@
 // de saisie, la fait juger par le diagnostic, enregistre le résultat et
 // sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Elle
 // montre aussi le dragon (en-tête, Carte), demande son nom au premier
-// lancement et ouvre le moment d'évolution quand un stade est gagné. Trois écrans : le jeu, la
-// carte de progression, les réglages. Aucune horloge visible : le temps de
+// lancement et ouvre le moment d'évolution quand un stade est gagné. Quatre écrans : le jeu, la
+// carte de progression, les réglages, et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
-// À lire après trous.js, tuiles.js, chasse.js et creature.js : ce fichier est le dernier de la couche cliente.
+// À lire après saisie.js, creature.js et defi.js : ce fichier est le dernier de la couche cliente.
 
 import { creerHasard } from './hasard.js';
-import { versHtml } from './moteur.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
-import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique } from './trous.js';
-import { preparerTuiles, rendreTuiles } from './tuiles.js';
-import { preparerChasse, rendreChasse } from './chasse.js';
+import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
+import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
 /** La clé locale du mode forcé : une commodité d'appareil, pas une donnée pédagogique. */
 const CLE_MODE = 'algebre.modeForce';
-/** La consigne par mode puis par nature (la nature affichée : voir natureAffichee). */
-const CONSIGNES = {
-  trous: {
-    developper: 'Développe et réduis :',
-    factoriser: 'Factorise :',
-    reconnaitre: 'Quelle identité ? Factorise, ou choisis « aucune » :',
-    resoudre: 'Résous :',
-    canonique: 'Écris sous forme canonique :',
-  },
-  tuiles: {
-    developper: 'Développe et réduis, avec les tuiles :',
-    factoriser: 'Factorise, avec les tuiles :',
-  },
-  chasse: {
-    developper: 'Développer : laquelle est juste ?',
-    factoriser: 'Factoriser : laquelle est juste ?',
-    reconnaitre: 'Quelle identité ? Laquelle est juste ?',
-    resoudre: 'Résoudre : laquelle est juste ?',
-    canonique: 'Forme canonique : laquelle est juste ?',
-  },
-};
-/** Le rappel quand on valide sans rien avoir saisi, par mode puis par nature. */
-const MESSAGES_VIDE = {
-  trous: {
-    developper: 'Remplis au moins un trou.',
-    factoriser: 'Choisis la forme et remplis au moins un trou.',
-    reconnaitre: 'Choisis une forme et remplis-la, ou choisis « aucune ».',
-    resoudre: 'Remplis les deux solutions.',
-    canonique: 'Remplis au moins le premier trou.',
-  },
-  tuiles: 'Pose au moins une tuile.',
-  chasse: 'Choisis une proposition.',
-};
-
-/** La nature affichée : « reconnaitre » quand l'item offre « aucune », sinon son sens. */
-function natureAffichee(item) {
-  return item.formes?.includes('aucune') ? 'reconnaitre' : item.sens;
-}
-
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
 const $ = (id) => document.getElementById(id);
@@ -79,12 +38,17 @@ const etat = {
   session: [],         // tentatives de la session en cours, pour le bilan
   nomAppProvisoire: 'Algèbre',
   modeForce: null,     // 'trous' | 'tuiles' | 'chasse' | null (l'engin choisit)
+  defi: null,          // le contrôleur du défi en cours (lancerDefi), ou null
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
 
 function montrerEcran(nom) {
+  // Quitter l'écran défi suspend la partie (le monstre attend) ; y revenir la reprend.
+  const avant = document.querySelector('.ecran:not([hidden])')?.id;
+  if (avant === 'ecran-defi' && nom !== 'defi') etat.defi?.suspendre();
   for (const section of document.querySelectorAll('.ecran')) section.hidden = section.id !== `ecran-${nom}`;
+  if (nom === 'defi') etat.defi?.reprendre();
   for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === nom));
   if (nom === 'carte') rendreCarte();
   if (nom === 'reglages') {
@@ -146,25 +110,9 @@ async function sauvegarder() {
 function nouvelItem() {
   etat.item = choisirItem(etat.progression, hasard, { modeForce: etat.modeForce });
   const { item } = etat;
-  $('consigne').textContent = CONSIGNES[item.mode][natureAffichee(item)];
-  // Un énoncé que le moteur ne sait pas afficher (niveau 6) vient tout fait du gabarit.
-  $('enonce').innerHTML = item.enonceHtml ?? versHtml(item.enonce);
-  const conteneur = $('saisie');
-  // Le rendu dépend du mode, puis, pour les trous, de la nature de la réponse.
-  if (item.mode === 'tuiles') {
-    const { tuiles } = preparerTuiles(item, hasard, { maxDistracteurs: CONFIG.TUILES_DISTRACTEURS_MAX });
-    etat.saisie = rendreTuiles(conteneur, tuiles, item, valider);
-  } else if (item.mode === 'chasse') {
-    etat.saisie = rendreChasse(conteneur, preparerChasse(item, hasard).propositions);
-  } else if (item.sens === 'developper') {
-    etat.saisie = rendreDeveloppement(conteneur, item.structure, valider);
-  } else if (item.sens === 'factoriser') {
-    etat.saisie = rendreFactorisation(conteneur, item, valider);
-  } else if (item.sens === 'resoudre') {
-    etat.saisie = rendreSolutions(conteneur, valider);
-  } else {
-    etat.saisie = rendreCanonique(conteneur, valider);
-  }
+  $('consigne').textContent = consignePour(item);
+  $('enonce').innerHTML = enonceHtml(item);
+  etat.saisie = rendreSaisie($('saisie'), item, hasard, valider); // par le mode, puis par la nature
   $('retour').hidden = true;
   $('retour').className = 'retour';
   $('valider').hidden = false;
@@ -179,8 +127,7 @@ async function valider() {
   if ($('valider').hidden) return; // déjà validé
   const reponse = etat.saisie.lire();
   if (reponse === null) {
-    const vide = MESSAGES_VIDE[etat.item.mode];
-    afficherRetour({ juste: false, message: typeof vide === 'string' ? vide : vide[natureAffichee(etat.item)] }, false);
+    afficherRetour({ juste: false, message: messageVidePour(etat.item) }, false);
     return;
   }
   const temps = Date.now() - etat.debut;
@@ -202,20 +149,10 @@ async function valider() {
 
 /** Affiche le verdict. `fige` vaut faux pour un simple rappel (trou vide) : on peut encore répondre. */
 function afficherRetour(diagnostic, fige) {
-  const retour = $('retour');
-  retour.hidden = false;
-  retour.className = `retour ${diagnostic.juste ? 'juste' : 'faux'}`;
-  $('retour-message').textContent = diagnostic.juste ? 'Juste.' : diagnostic.message;
-  const correction = $('retour-correction');
-  correction.innerHTML = '';
-  for (const ligne of diagnostic.correction ?? []) {
-    const li = document.createElement('li');
-    li.innerHTML = ligne;
-    correction.append(li);
-  }
+  rendreRetour({ retour: $('retour'), message: $('retour-message'), correction: $('retour-correction') }, diagnostic);
   if (!fige) return;
   // L'exercice est figé : on désactive la saisie, on propose la suite.
-  for (const champ of $('saisie').querySelectorAll('input, button')) champ.disabled = true;
+  figerSaisie($('saisie'));
   $('valider').hidden = true;
   if (etat.session.length >= CONFIG.ITEMS_PAR_SESSION) afficherBilan();
   else {
@@ -267,7 +204,21 @@ function rendreCarte() {
     const bloc = document.createElement('section');
     bloc.className = `niveau ${ouvert ? '' : 'verrouille'}`;
     // Le bonus s'annonce comme tel, sans numéro.
-    bloc.innerHTML = `<h3>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}${ouvert ? '' : ' (verrouillé)'}</h3>`;
+    bloc.innerHTML = `<h3><span>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}${ouvert ? '' : ' (verrouillé)'}</span></h3>`;
+    // Le défi n'est proposé que sur un niveau dont toutes les compétences sont
+    // maîtrisées (brief §8) ; il suit la maîtrise, le record reste.
+    const maitrise = niveau.competences.every((c) => etatCompetence(etat.progression, c).maitrisee);
+    if (ouvert && maitrise) {
+      const record = defisDe(etat.progression).records[niveau.numero]?.justes;
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'defi';
+      // Une partie en cours sur ce niveau : on y retourne au lieu d'en relancer une.
+      const enCours = etat.defi && !etat.defi.fini && etat.defi.niveau === niveau.numero;
+      bouton.textContent = enCours ? 'Reprendre le défi' : record === undefined ? 'Défi' : `Défi · record ${record}`;
+      bouton.addEventListener('click', () => (enCours ? montrerEcran('defi') : demarrerDefi(niveau.numero)));
+      bloc.querySelector('h3').append(bouton);
+    }
     for (const code of niveau.competences) {
       const { taux, maitrisee, nbTentatives } = etatCompetence(etat.progression, code);
       const ligne = document.createElement('div');
@@ -280,6 +231,35 @@ function rendreCarte() {
     }
     carte.append(bloc);
   }
+}
+
+// ── Défi ─────────────────────────────────────────────────────────────────────
+
+/** Lance un défi sur un niveau et montre son écran. À la fin, la partie est enregistrée. */
+function demarrerDefi(niveau) {
+  etat.defi = lancerDefi({
+    niveau,
+    progression: etat.progression,
+    hasard,
+    section: $('ecran-defi'),
+    stade: etat.progression.creature.stade,
+    modeForce: etat.modeForce,
+    surFin: async (defi, duree) => {
+      enregistrerDefi(etat.progression, defi, duree);
+      await sauvegarder();
+    },
+  });
+  montrerEcran('defi');
+}
+
+function brancherDefi() {
+  $('defi-rejouer').addEventListener('click', () => demarrerDefi(etat.defi.niveau));
+  $('defi-carte').addEventListener('click', () => montrerEcran('carte'));
+  // L'onglet du navigateur caché : le monstre attend ; visible à nouveau sur l'écran défi : il repart.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') etat.defi?.suspendre();
+    else if (!$('ecran-defi').hidden) etat.defi?.reprendre();
+  });
 }
 
 // ── Réglages ─────────────────────────────────────────────────────────────────
@@ -403,6 +383,7 @@ async function demarrer() {
   $('suivant').addEventListener('click', nouvelItem);
   $('encore').addEventListener('click', nouvelItem);
   brancherReglages();
+  brancherDefi();
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 
   // Les dialogues du premier lancement, enchaînés : le nom de l'application,

@@ -215,3 +215,9 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .monstre.marche { animation: trottine 900ms ease-in-out infinite alternate; }
 @keyframes trottine { from { translate: 0 0; } to { translate: 0 -2px; } }
 @media (prefers-reduced-motion: reduce) { .monstre.marche { animation: none; } .monstre { transition: none; } }
+
+/* ── Défi : l'écran et le bouton de la Carte ── */
+.defi-compteur { margin: 4px 0 0; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+#defi-arreter, #defi-carte { padding: 10px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); }
+.niveau h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.niveau .defi { padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-size: 0.9rem; font-weight: 600; white-space: nowrap; }

@@ -11,8 +11,10 @@
 // entre jamais), la SCÈNE (le SVG du monstre et du dragon), le CYCLE
 // (l'écran : minuteur, items, saisie, juge). À lire après creature.js et saisie.js.
 
-import { CONFIG } from './adaptatif.js';
+import { CONFIG, choisirItem } from './adaptatif.js';
+import { diagnostiquer } from './erreurs.js';
 import { corpsDragon } from './creature.js';
+import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 
 // ── Règles ───────────────────────────────────────────────────────────────────
 
@@ -220,4 +222,154 @@ export function mettreAJourScene(svg, defi) {
   monstre.setAttribute('class', `monstre ${etatMonstre(defi)}`);
   monstre.style.transform = `translate(${xJalon(defi.position)}px, 30px)`;
   svg.setAttribute('aria-label', libelleScene(defi));
+}
+
+// ── Cycle ────────────────────────────────────────────────────────────────────
+// L'écran du défi : un minuteur fait avancer le monstre ; chaque réponse le
+// réarme ; une erreur l'arrête (gel) jusqu'à « Suivant » ; quitter l'écran ou
+// cacher l'onglet le suspend. Tout le temps réel est ici, et nulle part ailleurs.
+
+/**
+ * Lance un défi dans la section de l'écran.
+ * Reçoit : { niveau, progression, hasard, section (l'élément #ecran-defi),
+ *   stade (du dragon), modeForce, surFin(defi, duree) appelée une fois à la fin }.
+ * Renvoie : { niveau, fini, suspendre(), reprendre(), arreter() } pour l'interface.
+ */
+export function lancerDefi({ niveau, progression, hasard, section, stade, modeForce = null, surFin }) {
+  const $ = (id) => section.querySelector(`#${id}`);
+  const defi = creerDefi(niveau);
+  const record = defisDe(progression).records[niveau]?.justes ?? null;
+  let item = null;
+  let saisie = null;
+  let minuteur = null;       // l'identifiant du setTimeout en cours, ou null
+  let suspendu = false;      // écran caché ou onglet caché
+  let valide = false;        // la réponse de l'item courant a été jugée
+  let termine = false;       // finir() a déjà eu lieu
+  const debut = Date.now();
+  let gele = 0;              // temps total passé gelé, en ms, retiré de la durée
+  let geleDepuis = 0;
+  const svg = rendreScene($('defi-scene'), defi, stade);
+
+  /** « 7 bonnes réponses · record 12 ». */
+  const compteur = () => {
+    const bonnes = `${defi.justes} bonne${defi.justes > 1 ? 's' : ''} réponse${defi.justes > 1 ? 's' : ''}`;
+    $('defi-compteur').textContent = record === null ? bonnes : `${bonnes} · record ${record}`;
+  };
+
+  /** Arrête le minuteur s'il tourne. */
+  const desarmer = () => { if (minuteur !== null) { clearTimeout(minuteur); minuteur = null; } };
+
+  /** Réarme le minuteur pour le prochain pas, sauf gelé, fini ou suspendu. Un seul à la fois. */
+  const armer = () => {
+    desarmer();
+    if (defi.gele || defi.fini || suspendu) return;
+    minuteur = setTimeout(pas, secondesParPas(defi) * 1000);
+  };
+
+  /** Un pas du monstre ; s'il arrive, la fin ; sinon le pas suivant. */
+  function pas() {
+    minuteur = null;
+    avancer(defi);
+    mettreAJourScene(svg, defi);
+    if (defi.fini) finir(false);
+    else armer();
+  }
+
+  /** Affiche un nouvel item du niveau, et (re)lance le temps. */
+  function nouvelItem() {
+    item = choisirItem(progression, hasard, { modeForce, niveaux: [niveau], historique: defi.joues });
+    defi.joues.push({ gabarit: item.gabarit, coefficients: item.coefficients });
+    valide = false;
+    $('defi-consigne').textContent = consignePour(item);
+    $('defi-enonce').innerHTML = enonceHtml(item);
+    saisie = rendreSaisie($('defi-saisie'), item, hasard, valider);
+    $('defi-retour').hidden = true;
+    $('defi-valider').hidden = false;
+    $('defi-suivant').hidden = true;
+    compteur();
+    saisie.focus();
+    armer();
+  }
+
+  const elementsRetour = () => ({ retour: $('defi-retour'), message: $('defi-retour-message'), correction: $('defi-retour-correction') });
+
+  /** Juge la réponse : juste → recul et item suivant ; faux → gel et correction. */
+  function valider() {
+    if (valide || defi.fini) return; // double toucher : une seule réponse comptée
+    const reponse = saisie.lire();
+    if (reponse === null) {
+      rendreRetour(elementsRetour(), { juste: false, message: messageVidePour(item) });
+      return;
+    }
+    valide = true;
+    const diagnostic = diagnostiquer(item, reponse);
+    saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
+    rendreRetour(elementsRetour(), diagnostic);
+    figerSaisie($('defi-saisie'));
+    $('defi-valider').hidden = true;
+    if (diagnostic.juste) {
+      reussir(defi);
+      mettreAJourScene(svg, defi);
+      compteur();
+      armer(); // le temps repart de zéro pour l'item suivant
+      setTimeout(() => { if (!defi.fini && valide) nouvelItem(); }, 500); // « Juste. » le temps de le voir
+    } else {
+      rater(defi);
+      desarmer();
+      geleDepuis = Date.now();
+      mettreAJourScene(svg, defi);
+      $('defi-suivant').hidden = false;
+      $('defi-suivant').focus();
+    }
+  }
+
+  /** Après une erreur : le temps repart. */
+  function suivant() {
+    if (!defi.gele) return;
+    gele += Date.now() - geleDepuis;
+    reprendre(defi);
+    nouvelItem();
+  }
+
+  /**
+   * La fin, par l'arrivée du monstre ou par « Arrêter » : la scène, le
+   * panneau, surFin une fois. Reçoit : `arrete`, vrai si c'est l'élève qui arrête.
+   */
+  function finir(arrete = false) {
+    if (termine) return; // une seule fin
+    termine = true;
+    desarmer();
+    if (defi.gele) { gele += Date.now() - geleDepuis; reprendre(defi); }
+    arreter(defi);
+    mettreAJourScene(svg, defi);
+    figerSaisie($('defi-saisie'));
+    $('defi-item').hidden = true;
+    const duree = Date.now() - debut - gele;
+    const nouveau = estRecord(progression, defi);
+    const bonnes = `${defi.justes} bonne${defi.justes > 1 ? 's' : ''} réponse${defi.justes > 1 ? 's' : ''}`;
+    $('defi-fin-texte').textContent = arrete === true ? `Tu as arrêté après ${bonnes}.` : `Le monstre est arrivé après ${bonnes}.`;
+    $('defi-fin-record').textContent = nouveau ? 'Nouveau record !' : `Ton record reste ${record}.`;
+    $('defi-fin').hidden = false;
+    $('defi-rejouer').focus();
+    surFin(defi, duree);
+  }
+
+  $('defi-item').hidden = false;
+  $('defi-fin').hidden = true;
+  // On remplace les gestionnaires à chaque partie (Rejouer), au lieu d'en empiler.
+  $('defi-valider').onclick = valider;
+  $('defi-suivant').onclick = suivant;
+  $('defi-arreter').onclick = () => finir(true);
+  nouvelItem();
+
+  return {
+    niveau,
+    /** Vrai quand la partie est finie (la Carte s'en sert pour « Reprendre le défi »). */
+    get fini() { return defi.fini; },
+    /** L'écran ou l'onglet se cache : le monstre attend. */
+    suspendre() { suspendu = true; desarmer(); },
+    /** On revient : le temps repart, pour le même item. */
+    reprendre() { if (!suspendu) return; suspendu = false; armer(); },
+    arreter: () => finir(true),
+  };
 }

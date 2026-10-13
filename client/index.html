@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- La page de jeu. Trois écrans commutés par les onglets ; la logique est
+  <!-- La page de jeu. Trois écrans commutés par les onglets, plus le défi (ouvert depuis la Carte) ; la logique est
        dans js/interface.js, qui remplit les éléments repérés par leur id. -->
   <header class="entete">
     <div id="creature-entete" class="creature-entete"></div>
@@ -76,6 +76,32 @@
       <label class="bouton">Importer une progression
         <input type="file" id="importer" accept="application/json" hidden>
       </label>
+    </section>
+
+    <section id="ecran-defi" class="ecran" hidden>
+      <!-- Le défi : la scène en haut, puis un item comme en mode calme, et le panneau de fin. -->
+      <div id="defi-scene"></div>
+      <p id="defi-compteur" class="defi-compteur" aria-live="polite"></p>
+      <div id="defi-item">
+        <p id="defi-consigne" class="consigne"></p>
+        <p id="defi-enonce" class="expression enonce"></p>
+        <div id="defi-saisie"></div>
+        <div id="defi-retour" class="retour" aria-live="polite" hidden>
+          <p id="defi-retour-message"></p>
+          <ol id="defi-retour-correction" class="correction"></ol>
+        </div>
+        <div class="actions">
+          <button type="button" id="defi-valider" class="principal">Valider</button>
+          <button type="button" id="defi-suivant" class="principal" hidden>Suivant</button>
+          <button type="button" id="defi-arreter">Arrêter</button>
+        </div>
+      </div>
+      <div id="defi-fin" class="bilan" hidden>
+        <p id="defi-fin-texte"></p>
+        <p id="defi-fin-record"></p>
+        <button type="button" id="defi-rejouer" class="principal">Rejouer</button>
+        <button type="button" id="defi-carte">Retour à la Carte</button>
+      </div>
     </section>
   </main>
 
