@@ -289,12 +289,14 @@ export function rendreCanonique(conteneur, surValider) {
   zone.className = 'expression saisie';
   const p = creerTrou('p');
   const q = creerTrou('q');
-  // La parenthèse est un groupe insécable, comme dans rendreMotif.
+  // La parenthèse est un groupe insécable, comme dans rendreMotif ; l'exposant
+  // se pose APRÈS le groupe (dedans, le centrage du groupe l'écraserait à la ligne).
   const groupe = document.createElement('span');
   groupe.className = 'groupe';
   groupe.append('(x', operateur('+'), p.element, ')');
-  groupe.insertAdjacentHTML('beforeend', '<sup>2</sup>');
-  zone.append(groupe, operateur('+'), q.element);
+  zone.append(groupe);
+  zone.insertAdjacentHTML('beforeend', '<sup>2</sup>');
+  zone.append(operateur('+'), q.element);
   conteneur.append(zone);
   brancherEntree([p, q], surValider);
   return {

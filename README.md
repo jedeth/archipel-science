@@ -11,18 +11,19 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 1. `client/js/hasard.js` — le générateur aléatoire à graine
 2. `client/js/moteur.js` — les polynômes et leur affichage
 3. `client/js/gabarits.js` — les exercices et leurs erreurs connues
-4. `client/js/erreurs.js` — le diagnostic
-5. `client/js/adaptatif.js` — qui choisit l'exercice suivant
-6. `client/js/stockage.js` — où va la progression
-7. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
-8. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
-9. `client/js/creature.js` — le dragon : ses stades et son dessin
-10. `client/js/interface.js` — la page
-11. `serveur.js` — ce que fait le serveur (presque rien)
+4. `client/js/natures.js` — les natures de réponse (polynôme, forme, solutions, forme canonique)
+5. `client/js/erreurs.js` — le diagnostic
+6. `client/js/adaptatif.js` — qui choisit l'exercice suivant
+7. `client/js/stockage.js` — où va la progression
+8. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
+9. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
+10. `client/js/creature.js` — le dragon : ses stades et son dessin
+11. `client/js/interface.js` — la page
+12. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, stockage, interface)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, stockage, interface)
 - `serveur.js` — connexion, garde, lecture et écriture de la progression
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git) et `progression/<compte>.json`
@@ -42,8 +43,11 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
    `printf 'mdp\nmdp\n' | docker compose exec -T algebre node outils/compte.js creer <identifiant> eleve`
 5. Ouvrir https://algebre.etabl-ia.fr et se connecter.
 
-Dans Réglages → Mode de saisie, on peut forcer un mode (trous, tuiles,
-chasse l'erreur) sur l'appareil ; « L'engin choisit » lui rend la main.
+Sept niveaux, du niveau 1 au bonus (forme canonique), ce dernier ouvert par
+les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
+(trous, tuiles, chasse l'erreur) sur l'appareil ; un gabarit qui n'admet pas
+le mode forcé reçoit le mode admis le plus proche. « L'engin choisit » lui
+rend la main.
 Le dragon évolue avec les compétences maîtrisées et ne régresse jamais ;
 son nom se change dans les réglages.
 

@@ -719,6 +719,14 @@ function parenthese(p) {
   return `(${versHtml(p)})`;
 }
 
+/**
+ * La même parenthèse, insécable, pour un énoncé : sur un téléphone, un
+ * énoncé composé se coupe entre les facteurs, jamais au milieu d'un.
+ */
+function parentheseInsecable(p) {
+  return `<span class="insecable">${parenthese(p)}</span>`;
+}
+
 const N6_COMPOSE_DIFF = {
   id: 'N6_COMPOSE_DIFF',
   niveau: 6,
@@ -741,7 +749,7 @@ const N6_COMPOSE_DIFF = {
     const B = polynome({ x: c, 1: d });
     return {
       enonce: soustraire(carre(A), carre(B)),
-      enonceHtml: `${parenthese(A)}<sup>2</sup> ${MOINS} ${parenthese(B)}<sup>2</sup>`,
+      enonceHtml: `${parentheseInsecable(A)}<sup>2</sup> ${MOINS} ${parentheseInsecable(B)}<sup>2</sup>`,
       attendu: attenduFactorise('produit', { a: a + c, b: b + d, c: a - c, d: b - d }),
       structure: null,
       forme: 'produit',
@@ -794,7 +802,7 @@ const N6_COMPOSE_COMMUN = {
     const Q = polynome({ x: e, 1: f });
     return {
       enonce: ajouter(multiplier(C, P), multiplierParEntier(multiplier(C, Q), signe)),
-      enonceHtml: `${parenthese(C)}${parenthese(P)} ${signe > 0 ? '+' : MOINS} ${parenthese(C)}${parenthese(Q)}`,
+      enonceHtml: `${parentheseInsecable(C)}${parentheseInsecable(P)} ${signe > 0 ? '+' : MOINS} ${parentheseInsecable(C)}${parentheseInsecable(Q)}`,
       attendu: attenduFactorise('produit', { a, b, c: c + signe * e, d: d + signe * f }),
       structure: null,
       forme: 'produit',

@@ -94,9 +94,13 @@ button, input, select { font: inherit; color: inherit; }
 .expression { font-size: 1.6rem; line-height: 1.8; overflow-wrap: anywhere; }
 .enonce { margin: 0 0 16px; font-weight: 600; }
 .saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+/* Dans une zone flex, un exposant n'est plus « en haut » tout seul : on le remonte et on le réduit. */
+.saisie sup, .groupe sup { align-self: flex-start; font-size: 0.7em; line-height: 1; }
 .operateur { padding: 0 6px; }
 .trou { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
 .groupe { display: inline-flex; align-items: center; white-space: nowrap; }
+/* Un morceau d'énoncé qui ne se coupe pas (une parenthèse du niveau 6). */
+.insecable { white-space: nowrap; }
 .trou .signe { width: 32px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon) 0 0 var(--rayon); background: var(--fond-carte); font-size: 1.2rem; }
 .trou input { width: 54px; height: 44px; border: 1px solid var(--bord); border-left: 0; border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
 .formes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
