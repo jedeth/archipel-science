@@ -42,7 +42,7 @@ export const CONFIG = {
   DEFI_DISTANCE: 6,              // pas entre le monstre et le dragon au départ
   DEFI_SECONDES_PAR_PAS: 8,      // secondes sans réponse avant un pas, au début
   DEFI_ACCELERATION: 0.93,       // facteur appliqué au délai à chaque bonne réponse
-  DEFI_PLANCHER_SECONDES: 3,     // le délai ne descend jamais sous ce plancher
+  DEFI_PLANCHER_SECONDES: 1.5,   // le délai ne descend jamais sous ce plancher (sous tout temps de réponse humain : le monstre finit toujours par arriver)
   DEFI_PARTIES_MAX: 50,          // parties gardées dans progression.defis.parties
 };
 
