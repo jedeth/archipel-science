@@ -20,15 +20,18 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 10. `client/js/creature.js` — le dragon : ses stades et son dessin
 11. `client/js/saisie.js` — ce que les deux écrans de jeu partagent (consignes, saisie, retour)
 12. `client/js/defi.js` — le mode défi : règles, scène du monstre, cycle
-13. `client/js/interface.js` — la page
-14. `serveur.js` — ce que fait le serveur (presque rien)
+13. `client/js/suivi.js` — le calcul du suivi (page parent)
+14. `client/js/devoirs.js` — l'avancement d'un devoir
+15. `client/js/interface.js` — la page de jeu
+16. `client/js/parent.js` — la page parent
+17. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, saisie, defi, stockage, interface)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, saisie, defi, suivi, devoirs, stockage, interface, parent)
 - `serveur.js` — connexion, garde, lecture et écriture de la progression
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
-- `data/` — `comptes.json` (hors git) et `progression/<compte>.json`
+- `data/` — `comptes.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
 - `test/` — un fichier par module, `npm test`
 - `docs/` — le brief, les conceptions, les plans
 
@@ -37,9 +40,11 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 1. Créer l'enregistrement DNS `algebre.etabl-ia.fr` vers le serveur.
 2. `cp .env.example .env`, puis remplir `SESSION_SECRET` (voir le commentaire du fichier).
 3. `docker compose up -d --build`
-4. Créer les comptes :
-   `docker compose exec algebre node outils/compte.js creer <identifiant> eleve`
-   `docker compose exec algebre node outils/compte.js creer <identifiant> parent`
+4. Créer les comptes : un par enfant (rôle `eleve`) et un pour le parent :
+   `docker compose exec algebre node outils/compte.js creer come eleve`
+   `docker compose exec algebre node outils/compte.js creer saul eleve`
+   `docker compose exec algebre node outils/compte.js creer lelio eleve`
+   `docker compose exec algebre node outils/compte.js creer jerome parent`
    Le mot de passe est demandé deux fois, sans écho. Sans terminal (script,
    Claude Code), on peut le passer par un tube, une ligne par saisie :
    `printf 'mdp\nmdp\n' | docker compose exec -T algebre node outils/compte.js creer <identifiant> eleve`
@@ -47,6 +52,13 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
+
+Le compte parent arrive sur `/parent` : un onglet par enfant, le suivi
+(taux par compétence, erreurs par type, temps médian, courbe de maîtrise,
+sessions, records), les devoirs et la réinitialisation. Un devoir est un
+quota d'exercices dans un périmètre (niveaux, et au besoin compétences)
+avant une date ; l'enfant le voit en haut de l'écran Jouer et peut le
+travailler, son avancement se calcule depuis son historique.
 
 Sept niveaux, du niveau 1 au bonus (forme canonique), ce dernier ouvert par
 les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode

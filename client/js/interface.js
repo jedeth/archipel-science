@@ -287,7 +287,8 @@ function rendreDevoirs() {
     }
     bloc.append(article);
   }
-  // Le rappel du devoir en cours, avec son avancement.
+  // Le rappel du devoir en cours, avec son avancement ; caché s'il n'y en a pas.
+  $('devoir-actif').hidden = !etat.perimetre;
   if (etat.perimetre) {
     const d = etat.perimetre.devoir;
     const a = avancement(d, etat.progression);

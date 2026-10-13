@@ -48,6 +48,9 @@
 }
 
 * { box-sizing: border-box; }
+/* Une règle `display` de la feuille l'emporterait sur le `hidden` du
+   navigateur : on rend l'attribut plus fort que tout (cas de .devoir-actif). */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
