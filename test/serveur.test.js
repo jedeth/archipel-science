@@ -7,6 +7,9 @@ import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { creerApplication } from '../serveur.js';
 
+/** L'heure que voit le serveur pour prolonger la session : les tests la font avancer. */
+let maintenant = Date.now();
+
 let dossier;
 let serveur;
 let base;
@@ -32,7 +35,7 @@ before(async () => {
     { identifiant: 'eleve', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve' },
     { identifiant: 'parent', hachage: bcrypt.hashSync('papa1234', 4), role: 'parent' },
   ]));
-  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0 });
+  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant });
   await new Promise((ok) => { serveur = app.listen(0, ok); });
   base = `http://127.0.0.1:${serveur.address().port}`;
 });
@@ -142,4 +145,24 @@ test('PUT refuse une base périmée et renvoie la version du serveur', async () 
   assert.equal(r.status, 409);
   const relu = await (await fetch(`${base}/api/progression`, { headers: { cookie: cookies } })).json();
   assert.equal(relu.serie, 2);
+});
+
+test('la session dure une heure et glisse avec l’activité', async () => {
+  const { r, cookies } = await connexion('eleve', 'secret123');
+  const expiration = (reponse) => {
+    const session = reponse.headers.getSetCookie().find((c) => c.startsWith('session='));
+    const m = session?.match(/expires=([^;]+)/i);
+    return m ? Date.parse(m[1]) : null;
+  };
+  const uneHeure = 60 * 60 * 1000;
+  const e1 = expiration(r);
+  assert.ok(e1 !== null && Math.abs(e1 - (Date.now() + uneHeure)) < 2 * 60 * 1000, `expire dans une heure, pas ${e1}`);
+  // Dans la même minute : rien à prolonger, le cookie n'est pas renvoyé.
+  const r2 = await fetch(`${base}/api/compte`, { headers: { cookie: cookies } });
+  assert.equal(expiration(r2), null);
+  // Deux minutes plus tard : la session glisse, le cookie repart pour une heure.
+  maintenant += 2 * 60 * 1000;
+  const r3 = await fetch(`${base}/api/compte`, { headers: { cookie: cookies } });
+  const e3 = expiration(r3);
+  assert.ok(e3 !== null && Math.abs(e3 - (Date.now() + uneHeure)) < 2 * 60 * 1000, 'prolongée d’une heure');
 });

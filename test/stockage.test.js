@@ -17,6 +17,7 @@ function faireFetch(etat) {
   return async (url, options = {}) => {
     etat.appels.push({ url, methode: options.method ?? 'GET' });
     if (etat.panne) throw new TypeError('Failed to fetch');
+    if (etat.deconnecte) return { ok: false, status: 401, json: async () => ({ erreur: 'Non connecté.' }) };
     if (url === '/api/progression' && (options.method ?? 'GET') === 'GET') {
       return { ok: true, json: async () => etat.serveur, text: async () => JSON.stringify(etat.serveur) };
     }
@@ -162,4 +163,17 @@ test('importer accepte une progression sans champ creature (tranches 1 et 2)', (
   const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const ancienne = '{"version":1,"modifieLe":null,"nomApp":"Zog","serie":0,"competences":{},"historique":[],"sessions":[]}';
   assert.equal(s.importer(ancienne).creature, undefined);
+});
+
+test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en attente', async () => {
+  const etat = { serveur: {}, deconnecte: true };
+  let appels = 0;
+  const ls = faireLocalStorage();
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve', surDeconnexion: () => { appels++; } });
+  const p = await s.charger();
+  assert.equal(p.version, 1, 'on ne plante pas : une progression neuve en attendant');
+  assert.equal(appels, 1);
+  assert.equal(await s.enregistrer(p), false);
+  assert.equal(appels, 2);
+  assert.equal(ls.getItem(CLE_ATTENTE), null, 'un 401 n’est pas une panne réseau : rien à renvoyer plus tard');
 });

@@ -13,6 +13,8 @@
     <div id="creature-entete" class="creature-entete"></div>
     <h1 id="nom-app">Algèbre</h1>
     <p id="serie" class="serie" aria-live="polite" title="Réponses justes d’affilée"></p>
+    <!-- Le compte connecté et la sortie, visibles sur tous les écrans. -->
+    <p class="compte"><span id="compte-nom"></span><button type="button" id="deconnexion">Se déconnecter</button></p>
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
@@ -74,8 +76,6 @@
       <label class="bouton">Importer une progression
         <input type="file" id="importer" accept="application/json" hidden>
       </label>
-      <hr>
-      <button type="button" id="deconnexion">Se déconnecter</button>
     </section>
   </main>
 

@@ -41,11 +41,12 @@ function estProgression(p) {
 
 /**
  * Crée le stockage d'un compte.
- * Reçoit : { fetch, localStorage, identifiant } (fetch et localStorage par
- *          défaut ceux du navigateur ; identifiant = le compte connecté).
+ * Reçoit : { fetch, localStorage, identifiant, surDeconnexion } (fetch et localStorage par
+ *          défaut ceux du navigateur ; identifiant = le compte connecté ;
+ *          surDeconnexion = appelée quand le serveur répond 401, session expirée).
  * Renvoie : { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer }.
  */
-export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = 'inconnu' } = {}) {
+export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = 'inconnu', surDeconnexion = () => {} } = {}) {
   const CLE_LOCALE = cleLocale(identifiant);
   // La version du serveur telle qu'on l'a lue en dernier (son `modifieLe`),
   // ou null si on ne sait pas. C'est ce qu'on annonce à chaque envoi.
@@ -73,6 +74,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   async function lireServeur() {
     try {
       const reponse = await fetch('/api/progression');
+      if (reponse.status === 401) surDeconnexion(); // la session a expiré : la page doit renvoyer à la connexion
       if (!reponse.ok) return null;
       const p = await reponse.json();
       if (!estProgression(p)) {
@@ -106,6 +108,12 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       const serveur = await reponse.json();
       base = serveur.modifieLe ?? '';
       throw new ConflitProgression(serveur);
+    }
+    if (reponse.status === 401) {
+      // Session expirée : ce n'est pas une panne, rien à renvoyer plus tard
+      // (au retour, la copie locale plus récente sera poussée par charger).
+      surDeconnexion();
+      return false;
     }
     if (!reponse.ok) {
       try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }

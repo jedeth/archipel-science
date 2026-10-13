@@ -351,19 +351,43 @@ function brancherReglages() {
 
 // ── Démarrage ────────────────────────────────────────────────────────────────
 
+/** Renvoie à la page de connexion : la session (une heure sans activité) a expiré. */
+function allerConnexion() {
+  location.href = '/connexion';
+}
+
+/**
+ * Quand on revient sur l'onglet (téléphone déverrouillé, navigateur rouvert),
+ * on demande au serveur si la session tient encore ; sinon, page de
+ * connexion. Hors ligne, on ne sait pas : on reste.
+ */
+function surveillerSession() {
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible') return;
+    try {
+      const r = await fetch('/api/compte');
+      if (r.status === 401) allerConnexion();
+    } catch { /* hors ligne : on continue en local */ }
+  });
+}
+
 async function demarrer() {
   // Le compte connecté : il donne le nom provisoire et la clé locale. Hors
   // ligne, on se rabat sur le dernier compte vu sur cet appareil.
   let identifiant = null;
   try {
-    const compte = await (await fetch('/api/compte')).json();
+    const reponse = await fetch('/api/compte');
+    if (reponse.status === 401) return allerConnexion(); // page sortie du cache sans session
+    const compte = await reponse.json();
     etat.nomAppProvisoire = compte.nomAppProvisoire ?? etat.nomAppProvisoire;
     identifiant = compte.identifiant;
     try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
   } catch {
     try { identifiant = localStorage.getItem('algebre.dernierCompte'); } catch { /* tant pis */ }
   }
-  stockage = creerStockage({ identifiant: identifiant ?? 'inconnu' });
+  $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
+  stockage = creerStockage({ identifiant: identifiant ?? 'inconnu', surDeconnexion: allerConnexion });
+  surveillerSession();
   etat.progression = await stockage.charger();
   try {
     const memorise = localStorage.getItem(CLE_MODE);

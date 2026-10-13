@@ -43,6 +43,9 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
    `printf 'mdp\nmdp\n' | docker compose exec -T algebre node outils/compte.js creer <identifiant> eleve`
 5. Ouvrir https://algebre.etabl-ia.fr et se connecter.
 
+La session dure une heure sans activité, puis la page de connexion revient
+d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
+
 Sept niveaux, du niveau 1 au bonus (forme canonique), ce dernier ouvert par
 les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
 (trous, tuiles, chasse l'erreur) sur l'appareil ; un gabarit qui n'admet pas

@@ -20,7 +20,9 @@ import { fileURLToPath } from 'node:url';
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
-const JOUR = 24 * 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+/** La durée d'une session sans activité : une heure. */
+const DUREE_SESSION = 60 * MINUTE;
 
 /**
  * Un identifiant sert de nom de fichier (data/progression/<identifiant>.json) :
@@ -49,10 +51,11 @@ export function ecrireAtomique(chemin, contenu) {
 /**
  * Construit l'application Express, sans l'écouter : les tests la lancent
  * sur un port libre, le démarrage en bas de ce fichier sur le port voulu.
- * Reçoit : { dossierData, secret, nomAppProvisoire, enProduction, delaiEchecMs }.
+ * Reçoit : { dossierData, secret, nomAppProvisoire, enProduction, delaiEchecMs,
+ *           horloge } (horloge : l'heure courante en ms, injectable par les tests).
  * Renvoie : l'application.
  */
-export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500 }) {
+export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now }) {
   const cheminComptes = path.join(dossierData, 'comptes.json');
   const dossierProgression = path.join(dossierData, 'progression');
   fs.mkdirSync(dossierProgression, { recursive: true });
@@ -62,19 +65,23 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.set('trust proxy', 1); // derrière Traefik : adresse source et cookie Secure corrects
   app.use(express.json({ limit: '1mb' }));
   // La session est un cookie signé qui porte { identifiant, role } : aucun
-  // magasin côté serveur, les connexions survivent aux redémarrages.
+  // magasin côté serveur, les connexions survivent aux redémarrages. Elle
+  // dure UNE HEURE sans activité : une adresse restée dans le navigateur ne
+  // rouvre pas le jeu le lendemain sans mot de passe (demande de Jérôme).
   app.use(cookieSession({
     name: 'session',
     secret,
     httpOnly: true,
     secure: enProduction,
     sameSite: 'strict',
-    maxAge: 30 * JOUR,
+    maxAge: DUREE_SESSION,
   }));
-  // Prolonger la session à chaque visite : cookie-session ne renvoie le cookie
-  // que s'il change, d'où cette date du jour qui change… une fois par jour.
+  // Prolonger la session à chaque visite (elle « glisse ») : cookie-session
+  // ne renvoie le cookie que si la session change, d'où cette minute courante
+  // qui change… une fois par minute. Le cookie repart alors pour une heure.
+  const marquerVu = (req) => { req.session.vu = Math.floor(horloge() / MINUTE); };
   app.use((req, res, next) => {
-    if (req.session.identifiant) req.session.jour = new Date().toISOString().slice(0, 10);
+    if (req.session.identifiant) marquerVu(req);
     next();
   });
 
@@ -92,6 +99,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (compte && typeof motDePasse === 'string' && await bcrypt.compare(motDePasse, compte.hachage)) {
       req.session.identifiant = compte.identifiant;
       req.session.role = compte.role;
+      marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
       return res.json({ identifiant: compte.identifiant, role: compte.role });
     }
     // Un échec attend un peu et se note dans le journal : fail2ban peut s'en servir.

@@ -72,6 +72,10 @@ button, input, select { font: inherit; color: inherit; }
 .serie.palier { color: var(--accent); font-weight: 600; animation: pulsation 600ms ease-out; }
 @keyframes pulsation { from { transform: scale(1.4); } to { transform: scale(1); } }
 .onglets { grid-column: 1 / -1; display: flex; gap: 8px; }
+/* Le compte connecté à gauche, « Se déconnecter » à droite, discret mais toujours là. */
+.compte { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
+.compte button { background: none; border: 0; padding: 4px 0; color: var(--accent); font-size: 0.9rem; text-decoration: underline; }
+.page-connexion .note { color: var(--texte-doux); font-size: 0.9rem; }
 .creature-entete { width: 44px; height: 44px; }
 .creature-grande { width: 200px; height: 200px; max-width: 100%; margin: 0 auto; }
 .carte-creature { text-align: center; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; margin-bottom: 16px; background: var(--fond-carte); }
