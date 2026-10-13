@@ -328,3 +328,33 @@ test('choisirMode respecte les modes admis par le gabarit, forcé compris (Revie
   const itemX = { ...construireItem('N3_FACT_X', { a: 3, b: 4 }), modes: ['trous', 'chasse'] };
   assert.equal(choisirMode(p, itemX, h, 'chasse'), 'trous', 'chasse non éligible, tuiles non admises → trous');
 });
+
+// ── Tranche 5 : le défi ─────────────────────────────────────────────────────
+
+test('CONFIG : les réglages du défi sont là et cohérents', () => {
+  assert.equal(CONFIG.DEFI_DISTANCE, 6);
+  assert.ok(CONFIG.DEFI_SECONDES_PAR_PAS > CONFIG.DEFI_PLANCHER_SECONDES);
+  assert.ok(CONFIG.DEFI_ACCELERATION > 0 && CONFIG.DEFI_ACCELERATION < 1);
+  assert.ok(CONFIG.DEFI_PARTIES_MAX >= 10);
+});
+
+test('choisirItem : niveaux restreint le tirage, historique propre règle l’espacement', () => {
+  const p = creerProgression();
+  for (const code of ['DIST', 'SIGNE', 'DOUBLE', 'FACT_COMMUN']) maitriserCode(p, code);
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4]);
+  const h = creerHasard(50);
+  const joues = [];
+  for (let i = 0; i < 100; i++) {
+    const item = choisirItem(p, h, { niveaux: [3], historique: joues });
+    assert.equal(item.niveau, 3, `niveau ${item.niveau} tiré`);
+    // L'espacement des coefficients se lit dans l'historique fourni, pas dans
+    // celui de la progression (vide) : jamais le même item dans les 20 derniers.
+    const recents = joues.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
+    assert.ok(!recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients)), 'item répété trop tôt');
+    joues.push({ gabarit: item.gabarit, coefficients: item.coefficients });
+  }
+  assert.equal(p.historique.length, 0, 'la progression n’est pas touchée');
+  // Un niveau demandé mais fermé : on retombe sur les niveaux ouverts demandés… ou tous si aucun.
+  const item7 = choisirItem(p, h, { niveaux: [7] });
+  assert.ok([1, 2, 3, 4].includes(item7.niveau));
+});

@@ -38,6 +38,12 @@ export const CONFIG = {
   // La part des compétences du catalogue à maîtriser pour chaque stade de la
   // créature (6 stades). Des parts plutôt que des nombres : le catalogue grandit.
   STADES_CREATURE: [0, 0.15, 0.4, 0.65, 0.85, 1],
+  // ── Tranche 5 : le défi ──
+  DEFI_DISTANCE: 6,              // pas entre le monstre et le dragon au départ
+  DEFI_SECONDES_PAR_PAS: 8,      // secondes sans réponse avant un pas, au début
+  DEFI_ACCELERATION: 0.93,       // facteur appliqué au délai à chaque bonne réponse
+  DEFI_PLANCHER_SECONDES: 3,     // le délai ne descend jamais sous ce plancher
+  DEFI_PARTIES_MAX: 50,          // parties gardées dans progression.defis.parties
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
@@ -202,7 +208,10 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
 /**
  * Choisit l'exercice suivant.
  * Reçoit : la progression, un générateur, et des options
- *   { modeForce: mode imposé ou null, maintenant: instant courant en ms }.
+ *   { modeForce: mode imposé ou null, maintenant: instant courant en ms,
+ *     niveaux: numéros de niveaux où tirer (le défi), ou null pour tous les
+ *     niveaux ouverts, historique: liste de { gabarit, coefficients } pour
+ *     l'espacement, à la place de celui de la progression (le défi) }.
  * Renvoie : un item, avec son mode de saisie (item.mode).
  * 1. une compétence parmi les niveaux ouverts, au poids (rappel espacé compris) ;
  * 2. un gabarit qui l'entraîne, en évitant les derniers joués ;
@@ -210,17 +219,21 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
  * 4. le mode de saisie, par choisirMode.
  */
 export function choisirItem(progression, hasard, options = {}) {
-  const { modeForce = null, maintenant = Date.now() } = options;
-  const niveaux = niveauxDebloques(progression);
-  // Les compétences des niveaux ouverts qui ont au moins un gabarit à jouer :
+  const { modeForce = null, maintenant = Date.now(), niveaux = null, historique = progression.historique } = options;
+  const ouverts = niveauxDebloques(progression);
+  // Le défi restreint à un niveau : on ne garde que les niveaux ouverts demandés ;
+  // si aucun ne l'est, on retombe sur tous les niveaux ouverts plutôt que de planter.
+  const demandes = niveaux ? ouverts.filter((n) => niveaux.includes(n)) : ouverts;
+  const niveauxJoues = demandes.length > 0 ? demandes : ouverts;
+  // Les compétences des niveaux joués qui ont au moins un gabarit à jouer :
   // un niveau déclaré sans gabarit (en cours de construction) ne doit pas
   // faire tirer dans le vide.
-  const jouable = (c) => GABARITS.some((g) => niveaux.includes(g.niveau) && g.competences.includes(c));
-  const competences = [...new Set(NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences))].filter(jouable);
+  const jouable = (c) => GABARITS.some((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(c));
+  const competences = [...new Set(NIVEAUX.filter((n) => niveauxJoues.includes(n.numero)).flatMap((n) => n.competences))].filter(jouable);
   const competence = tirerPondere(hasard, competences.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
-  const recentsGabarits = progression.historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
-  let candidats = GABARITS.filter((g) => niveaux.includes(g.niveau) && g.competences.includes(competence));
+  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
+  let candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));
   const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
   if (espaces.length > 0) candidats = espaces; // sinon on accepte une répétition plutôt que rien
   const gabarit = hasard.choisir(candidats);
@@ -231,7 +244,7 @@ export function choisirItem(progression, hasard, options = {}) {
   const optionsTirage = { palier: hasard.entier(1, palierMax) };
   const avecMode = (item) => { item.mode = choisirMode(progression, item, hasard, modeForce); return item; };
 
-  const recents = progression.historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
+  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
   for (let essai = 0; essai < 30; essai++) {
     const item = tirerItem(gabarit, hasard, optionsTirage);
     const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
