@@ -20,11 +20,14 @@ import { creerStockage, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
+import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
 /** La clé locale du mode forcé : une commodité d'appareil, pas une donnée pédagogique. */
 const CLE_MODE = 'algebre.modeForce';
+/** La clé locale des devoirs : le dernier état lu, pour les afficher hors ligne. */
+const CLE_DEVOIRS = (identifiant) => `algebre.devoirs.${identifiant}`;
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
 const $ = (id) => document.getElementById(id);
@@ -39,6 +42,9 @@ const etat = {
   nomAppProvisoire: 'Algèbre',
   modeForce: null,     // 'trous' | 'tuiles' | 'chasse' | null (l'engin choisit)
   defi: null,          // le contrôleur du défi en cours (lancerDefi), ou null
+  identifiant: null,   // le compte connecté, pour les clés locales
+  devoirs: [],         // les devoirs donnés par le parent
+  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, ou null
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -50,6 +56,7 @@ function montrerEcran(nom) {
   for (const section of document.querySelectorAll('.ecran')) section.hidden = section.id !== `ecran-${nom}`;
   if (nom === 'defi') etat.defi?.reprendre();
   for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === nom));
+  if (nom === 'jeu') chargerDevoirs(); // le parent a pu en donner un entre-temps
   if (nom === 'carte') rendreCarte();
   if (nom === 'reglages') {
     $('reglage-nom').value = etat.progression.nomApp ?? '';
@@ -108,7 +115,12 @@ async function sauvegarder() {
  * mesure du temps. Les trois modes rendent le même contrat { lire, focus }.
  */
 function nouvelItem() {
-  etat.item = choisirItem(etat.progression, hasard, { modeForce: etat.modeForce });
+  etat.item = choisirItem(etat.progression, hasard, {
+    modeForce: etat.modeForce,
+    // Un devoir en cours restreint le tirage à son périmètre.
+    niveaux: etat.perimetre?.niveaux ?? null,
+    competences: etat.perimetre?.competences ?? null,
+  });
   const { item } = etat;
   $('consigne').textContent = consignePour(item);
   $('enonce').innerHTML = enonceHtml(item);
@@ -136,6 +148,7 @@ async function valider() {
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
   const evolution = mettreAJourStade(etat.progression); // le stade est dans la progression avant la sauvegarde
   etat.session.push({ competences: etat.item.competences, juste: diagnostic.juste });
+  rendreDevoirs(); // l'avancement d'un devoir vient de bouger
   etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
   rendreEntete();
@@ -232,6 +245,69 @@ function rendreCarte() {
     }
     carte.append(bloc);
   }
+}
+
+// ── Devoirs ──────────────────────────────────────────────────────────────────
+
+/** Lit les devoirs du serveur ; hors ligne, le dernier état gardé sur l'appareil. */
+async function chargerDevoirs() {
+  try {
+    const r = await fetch('/api/devoirs');
+    if (r.status === 401) return allerConnexion();
+    if (r.ok) {
+      etat.devoirs = await r.json();
+      try { localStorage.setItem(CLE_DEVOIRS(etat.identifiant), JSON.stringify(etat.devoirs)); } catch { /* tant pis */ }
+    }
+  } catch {
+    try { etat.devoirs = JSON.parse(localStorage.getItem(CLE_DEVOIRS(etat.identifiant)) ?? '[]'); } catch { etat.devoirs = []; }
+  }
+  rendreDevoirs();
+}
+
+/**
+ * Le bloc « Devoirs » en haut de l'écran Jouer : un par devoir non clos, avec
+ * son avancement recalculé depuis l'historique, et de quoi s'y mettre.
+ */
+function rendreDevoirs() {
+  const bloc = $('devoirs');
+  const ouverts = etat.devoirs.filter((d) => !d.clos);
+  bloc.hidden = ouverts.length === 0;
+  bloc.innerHTML = ouverts.length ? '<h2>Devoirs</h2>' : '';
+  for (const d of ouverts) {
+    const a = avancement(d, etat.progression);
+    const article = document.createElement('article');
+    article.className = `devoir ${a.etat.replace(' ', '-')}`;
+    article.innerHTML = `<p>${libelleDevoir(d)}</p><p><strong>${a.fait} / ${d.nombre}</strong>${a.etat === 'fait' ? ' · fait !' : ''}</p>`;
+    if (a.etat !== 'fait') {
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.textContent = 'Travailler ce devoir';
+      bouton.addEventListener('click', () => travaillerDevoir(d));
+      article.append(bouton);
+    }
+    bloc.append(article);
+  }
+  // Le rappel du devoir en cours, avec son avancement.
+  if (etat.perimetre) {
+    const d = etat.perimetre.devoir;
+    const a = avancement(d, etat.progression);
+    $('devoir-actif-texte').textContent = `Devoir : ${libellePerimetre(d)} · ${a.fait} / ${d.nombre}`;
+  }
+}
+
+/** Restreint l'engin au périmètre du devoir, à partir de l'item suivant. */
+function travaillerDevoir(devoir) {
+  etat.perimetre = { devoir, niveaux: devoir.niveaux, competences: devoir.competences };
+  $('devoir-actif').hidden = false;
+  rendreDevoirs();
+  nouvelItem();
+}
+
+/** Revient au tirage ordinaire de l'engin. */
+function quitterDevoir() {
+  etat.perimetre = null;
+  $('devoir-actif').hidden = true;
+  nouvelItem();
 }
 
 // ── Défi ─────────────────────────────────────────────────────────────────────
@@ -381,11 +457,13 @@ async function demarrer() {
     const compte = await reponse.json();
     etat.nomAppProvisoire = compte.nomAppProvisoire ?? etat.nomAppProvisoire;
     identifiant = compte.identifiant;
+    $('lien-parent').hidden = compte.role !== 'parent'; // le parent peut jouer aussi
     try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
   } catch {
     try { identifiant = localStorage.getItem('algebre.dernierCompte'); } catch { /* tant pis */ }
   }
   $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
+  etat.identifiant = identifiant ?? 'inconnu';
   stockage = creerStockage({ identifiant: identifiant ?? 'inconnu', surDeconnexion: allerConnexion });
   surveillerSession();
   etat.progression = await stockage.charger();
@@ -404,6 +482,8 @@ async function demarrer() {
   $('encore').addEventListener('click', nouvelItem);
   brancherReglages();
   brancherDefi();
+  $('quitter-devoir').addEventListener('click', quitterDevoir);
+  await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 
   // Les dialogues du premier lancement, enchaînés : le nom de l'application,

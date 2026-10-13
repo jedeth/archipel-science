@@ -14,7 +14,7 @@
     <h1 id="nom-app">Algèbre</h1>
     <p id="serie" class="serie" aria-live="polite" title="Réponses justes d’affilée"></p>
     <!-- Le compte connecté et la sortie, visibles sur tous les écrans. -->
-    <p class="compte"><span id="compte-nom"></span><button type="button" id="deconnexion">Se déconnecter</button></p>
+    <p class="compte"><span id="compte-nom"></span><span><a id="lien-parent" href="/parent" hidden>Page parent</a> <button type="button" id="deconnexion">Se déconnecter</button></span></p>
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
@@ -24,6 +24,9 @@
 
   <main>
     <section id="ecran-jeu" class="ecran">
+      <!-- Les devoirs donnés par le parent, et le rappel de celui qu'on travaille. -->
+      <div id="devoirs" class="devoirs" hidden></div>
+      <p id="devoir-actif" class="devoir-actif" hidden><span id="devoir-actif-texte"></span> <button type="button" id="quitter-devoir">Quitter le devoir</button></p>
       <p id="consigne" class="consigne"></p>
       <p id="enonce" class="expression enonce"></p>
       <div id="saisie"></div>

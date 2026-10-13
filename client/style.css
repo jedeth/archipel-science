@@ -248,3 +248,10 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .devoir p { margin: 4px 0; }
 .actions-devoir button, #reinit-competence, #reinit-tout, #actualiser { padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); margin-top: 6px; }
 #reinit-tout { border-color: var(--faux); color: var(--faux); }
+
+/* ── Devoirs, côté élève ──────────────────────────────────────────────────── */
+.devoirs { margin: 12px 0; }
+.devoirs h2 { font-size: 1rem; margin: 0 0 8px; }
+.devoirs .devoir button { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
+.devoir-actif { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px dashed var(--accent); font-size: 0.95rem; }
+.devoir-actif button { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 4px 0; white-space: nowrap; }
