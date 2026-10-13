@@ -1,0 +1,396 @@
+# La plateforme Algèbre — documentation et journal de bord
+
+> **À quoi sert ce document.** Il raconte la plateforme telle qu'elle est
+> aujourd'hui et tout ce qui a été fait depuis le début, dans l'ordre. Le
+> `README.md` dit *comment s'en servir* ; le brief
+> (`brief-exerciseur-algebre.md`) dit *ce qu'elle doit être* ; ce fichier-ci
+> dit *où on en est*. À relire avant de reprendre le travail après une
+> coupure, et à compléter à la fin de chaque tranche.
+>
+> Dernière mise à jour : **13 octobre 2026**, après la tranche 6.
+
+---
+
+## 1. En une page
+
+| | |
+|---|---|
+| **Adresse** | https://algebre.etabl-ia.fr |
+| **Pour qui** | Côme (2nde) d'abord ; Saül (4e) et Lélio (CM2) plus tard |
+| **Quoi** | Un exerciseur de calcul algébrique : développer, factoriser, résoudre — sur téléphone, en séries de 10 exercices |
+| **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
+| **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
+| **État** | 7 niveaux, 11 compétences, 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs |
+| **Taille** | ~5 600 lignes de code commentées, 2 700 lignes de tests, **289 tests** verts, 78 commits |
+| **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
+
+Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
+jamais rien**. Pas de points retirés, pas de niveau refermé, pas de dragon
+qui régresse, pas de chrono qui stresse. Une erreur est une information, pas
+une sanction : elle est *nommée* (« tu as oublié le double produit »), pas
+seulement comptée.
+
+---
+
+## 2. Les règles qui ne changent pas
+
+Elles viennent du brief et n'ont jamais été renégociées. Toute tranche
+future doit les respecter.
+
+**Pédagogie**
+- Rien ne se perd : niveaux jamais reverrouillés, dragon jamais en arrière,
+  un défi arrêté compte comme une partie jouée, une réinitialisation garde
+  le nom de l'appli, le dragon, les records et les niveaux ouverts.
+- Pas de chrono visible en mode calme. Le temps de réponse n'apparaît que
+  sur la page parent et, indirectement, dans le défi (la position du
+  monstre).
+- Pas de QCM simple. Les trois modes de saisie font tous écrire ou
+  construire quelque chose.
+- Chaque erreur typique a un code et un message en français.
+
+**Technique**
+- Aucune ressource externe : pas de CDN, pas de police distante, pas
+  d'analytique, pas de télémétrie.
+- Aucune IA à l'exécution : tout est calculé par le moteur symbolique.
+- Tout en nombres entiers (pas de virgule flottante dans les maths).
+- Le moins `−` typographique à l'affichage, jamais le trait d'union.
+- Mobile d'abord : vérifié à 390 px de large, marge de 16 px, aucun
+  défilement horizontal, thèmes clair et sombre, `inputmode="numeric"`.
+- Code commenté pour un débutant : en-tête de fichier, en-tête de fonction
+  (« Reçoit / Renvoie »), et un commentaire sur chaque ligne non évidente.
+- Tests : `npm test` (c'est `node --test`), graines de hasard fixées pour
+  que tout soit reproductible.
+- Commits en français ; `git commit -F` quand le message contient des
+  accents graves.
+
+---
+
+## 3. Le journal : ce qui a été livré, tranche par tranche
+
+Chaque tranche a suivi le même rituel : brainstorming avec Jérôme → deux ou
+trois approches → conception présentée section par section → conception
+courte écrite et commitée (`docs/superpowers/specs/`) → plan d'exécution
+(`docs/superpowers/plans/`) → exécution en TDD → relecture par un relecteur
+neuf → correctifs → registre d'exécution archivé → fusion dans `main` et
+reconstruction du conteneur.
+
+### Tranche 1 — le socle et le jeu à trous (9 octobre 2026)
+
+La première version jouable, de bout en bout.
+
+- `hasard.js` : générateur aléatoire à graine (même graine = même série,
+  donc des tests reproductibles).
+- `moteur.js` : les polynômes en forme canonique, les formes factorisées,
+  le développement, l'affichage HTML.
+- `gabarits.js` : les niveaux 1 à 4 (distributivité, double
+  distributivité, facteur commun, identités remarquables), dans les deux
+  sens, avec pour chacun ses erreurs connues.
+- `erreurs.js` : le juge — il compare la réponse à l'attendu et **nomme**
+  l'erreur.
+- `adaptatif.js` : l'engin. Fenêtre glissante de 10 tentatives par
+  compétence, seuil de maîtrise, déblocage des niveaux, tirage pondéré
+  (les compétences faibles sortent plus souvent, mais aucune ne tombe à
+  zéro), bilan de fin de série.
+- `trous.js` + `interface.js` : la saisie à trous, la carte de
+  progression, les réglages.
+- `stockage.js` : `localStorage` d'abord, serveur ensuite, envoi en
+  attente si le réseau manque.
+- `serveur.js` : connexion, garde de session, progression par compte.
+  `outils/compte.js` pour créer les comptes (mots de passe hachés bcrypt).
+- Déploiement Docker derrière Traefik, script de sauvegarde, README.
+
+**La règle qui est née là** : la fusion de deux progressions ne perd jamais
+rien, même avec deux comptes ou deux appareils (corrigée dès cette
+tranche après relecture).
+
+### Tranche 2 — tuiles, chasse l'erreur, et l'engin complet (11 octobre 2026)
+
+- `tuiles.js` : poser une expression en déplaçant des monômes, avec des
+  tuiles distractrices.
+- `chasse.js` : quatre propositions dont il faut dire ce qui cloche —
+  chacune nommée par le juge (ce n'est donc pas un QCM : l'élève doit
+  diagnostiquer).
+- `distracteurs.js` : fabrique les fausses réponses crédibles à partir de
+  la table d'erreurs et des formes voisines.
+- L'engin choisit le mode selon le taux de réussite (trous → tuiles →
+  chasse), et ajoute un **rappel espacé** : une compétence maîtrisée mais
+  pas pratiquée depuis quelques jours remonte doucement dans le tirage.
+- Réglage « Mode de saisie » pour forcer un mode sur l'appareil.
+
+### Tranche 3 — la créature (11 octobre 2026)
+
+- `creature.js` : un dragon dessiné en SVG, six stades, qui évolue avec la
+  part de compétences maîtrisées et **ne régresse jamais**.
+- Il apparaît dans l'en-tête et sur la carte ; l'élève le nomme ; le moment
+  d'évolution est mis en scène.
+
+### Tranche 4 — niveaux 5, 6 et le bonus (12–13 octobre 2026)
+
+- `natures.js` : un registre des natures de réponse (polynôme, forme
+  factorisée, solutions d'équation, forme canonique). Le juge devient
+  unique pour tous les sens d'exercice.
+- Niveau 5, *reconnaissance* : laquelle des trois identités reconnaît-on
+  ici — ou aucune ?
+- Niveau 6 : expressions composées (facteur commun caché) et **équation
+  produit nul**.
+- Niveau bonus 7 : la forme canonique, ouverte par les niveaux 4 et 5.
+- Onze compétences, sept niveaux, déblocage par prérequis.
+
+### La sécurité de la session (13 octobre 2026)
+
+Demandée en cours de route : avec le cache du navigateur, on arrivait
+directement dans l'application.
+
+- La session dure **une heure sans activité** (glissante), au lieu de 30
+  jours.
+- Le compte connecté et un bouton « Se déconnecter » sont dans l'en-tête.
+- Retour automatique à la page de connexion sur un 401 : au chargement, à
+  l'enregistrement, et quand un onglet caché redevient visible.
+
+### Tranche 5 — le mode défi (13 octobre 2026)
+
+- `defi.js` : un monstre avance vers le dragon toutes les N secondes sans
+  réponse, recule à chaque bonne réponse, s'endort sur une erreur. Son
+  arrivée fixe un **record personnel par niveau**.
+- Le défi se lance depuis la carte, sur un niveau dont toutes les
+  compétences sont maîtrisées. Il n'y a pas de chrono : la position du
+  monstre *est* l'horloge.
+- `saisie.js` : extrait d'`interface.js` ce que les deux écrans de jeu
+  partagent (consignes, saisie, retour).
+
+**Trois pièges trouvés par le relecteur et corrigés** : l'échéance du
+monstre est désormais **absolue** (un élève rapide ne pouvait plus jamais le
+faire arriver) ; lancer un défi sur un autre niveau ne perd plus la partie
+en cours ; un conflit de version en fin de partie ne l'efface plus.
+
+### Tranche 6 — la page parent et les devoirs (13 octobre 2026)
+
+Le tournant : la plateforme devient multi-enfants et gagne un côté « prof ».
+
+- `prive/parent.html` + `parent.js` : réservée au rôle `parent`, un onglet
+  par enfant. Le suivi du §10 du brief : taux par compétence, erreurs par
+  type, courbe de maîtrise, temps médian, sessions, records de défi.
+- `suivi.js` : tous les calculs du suivi, et la courbe en SVG.
+- `devoirs.js` + routes serveur : un **devoir** est un quota d'exercices
+  dans un périmètre (niveaux, au besoin compétences) avant une date. Chez
+  l'enfant il s'affiche en haut de l'écran Jouer ; son avancement est
+  **recalculé depuis l'historique**, jamais stocké — donc tout exercice du
+  périmètre compte, qu'il passe par le bouton ou non.
+- Réinitialisation d'une compétence ou de tout, avec une confirmation qui
+  nomme ce qui sera perdu.
+
+**Décision prise avec Jérôme** : les devoirs remplacent le « défi du prof
+hebdomadaire » du brief (§8). Il n'est donc pas à faire.
+
+**Trois pièges trouvés par le relecteur et corrigés** : la page parent était
+atteignable par un élève via un chemin encodé (`/parent%2Ehtml`) → la page
+est sortie du dossier servi, dans `prive/` ; les cases à cocher des devoirs
+étaient illisibles et détachées de leurs libellés ; la confirmation de
+réinitialisation taisait que les compétences voisines perdent leur
+historique.
+
+---
+
+## 4. Comment c'est construit
+
+### Les couches, dans l'ordre des dépendances
+
+```
+hasard → moteur → gabarits → natures → erreurs → distracteurs
+       → tuiles, chasse → adaptatif → creature → saisie → defi
+       → suivi, devoirs → interface, parent
+```
+
+`trous` et `stockage` alimentent aussi `interface`. Chaque module ne connaît
+que ceux d'avant : on peut lire le projet de gauche à droite. Le chemin de
+lecture conseillé, fichier par fichier, est dans le `README.md`.
+
+### Les fichiers, par taille (lignes)
+
+| Fichier | Lignes | Rôle |
+|---|---|---|
+| `client/js/gabarits.js` | 1037 | les exercices, niveau par niveau, et leurs erreurs connues |
+| `client/js/interface.js` | 506 | l'écran de jeu |
+| `client/js/defi.js` | 406 | règles, scène et cycle du défi |
+| `serveur.js` | 326 | connexion, gardes, progression, devoirs, réinitialisation |
+| `client/js/adaptatif.js` | 310 | l'engin et son `CONFIG` |
+| `client/js/trous.js` | 306 | la saisie à trous |
+| `client/style.css` | 264 | toute la mise en forme |
+| `client/js/moteur.js` | 259 | les polynômes |
+| `client/js/parent.js` | 253 | la page parent |
+| `client/js/tuiles.js` | 222 | les tuiles |
+| `client/js/creature.js` | 215 | le dragon |
+| `client/js/stockage.js` | 189 | local d'abord, serveur ensuite |
+| `client/js/suivi.js` | 145 | les calculs du suivi |
+| `client/js/natures.js` | 143 | le registre des natures de réponse |
+| `client/js/chasse.js` | 142 | chasse l'erreur |
+| `outils/compte.js` | 141 | créer un compte, changer un mot de passe |
+| `client/js/distracteurs.js` | 107 | les fausses réponses crédibles |
+| `client/js/saisie.js` | 106 | ce que les deux écrans de jeu partagent |
+| `client/js/erreurs.js` | 101 | le juge |
+| `client/js/devoirs.js` | 86 | l'avancement d'un devoir |
+| `client/js/hasard.js` | 70 | le hasard à graine |
+
+Un fichier de test par module, dans `test/`.
+
+### Les sept niveaux et les onze compétences
+
+| Niveau | Titre | Compétences |
+|---|---|---|
+| 1 | Distributivité simple | `DIST`, `SIGNE` |
+| 2 | Double distributivité | `DOUBLE`, `SIGNE` |
+| 3 | Facteur commun | `FACT_COMMUN` |
+| 4 | Identités remarquables | `IR_CARRE_PLUS`, `IR_CARRE_MOINS`, `IR_DIFF` |
+| 5 | Reconnaissance | `RECO` |
+| 6 | Expressions composées et produit nul | `COMPOSE`, `PRODUIT_NUL` |
+| 7 (bonus) | Forme canonique | `CANONIQUE` — ouvert par les niveaux 4 et 5 |
+
+### Les réglages de l'engin
+
+Tous les seuils sont réunis dans `CONFIG`, en haut de
+`client/js/adaptatif.js`, avec un commentaire par ligne. Les principaux :
+fenêtre de 10 tentatives, maîtrise à 8 réussites, 10 exercices par session,
+historique de 200 items, et pour le défi : 6 pas de distance, 8 secondes par
+pas au départ, délai multiplié par 0,93 à chaque bonne réponse, plancher à
+1,5 seconde (sous tout temps de réponse humain : le monstre finit toujours
+par arriver).
+
+### Les données
+
+- `data/comptes.json` — identifiant, hachage bcrypt, rôle. **Hors git.**
+- `data/progression/<compte>.json` — toute la progression de l'enfant
+  (historique borné à 200 items, créature, défis, niveaux ouverts).
+- `data/devoirs/<compte>.json` — les devoirs donnés par le parent.
+- Le champ `version` de la progression vaut `1` depuis le début : les
+  tranches ont ajouté des champs sans jamais casser l'ancien format.
+
+---
+
+## 5. Comptes, session, sécurité
+
+**Comptes.** Deux rôles : `eleve` et `parent`. Le parent arrive sur
+`/parent`, l'élève sur le jeu. Les mots de passe sont hachés avec bcrypt
+(coût 10), 8 caractères minimum ; `data/comptes.json` ne contient jamais un
+mot de passe en clair — et un mot de passe oublié ne se retrouve pas, il se
+remplace.
+
+```
+docker compose exec algebre node outils/compte.js creer <identifiant> <eleve|parent>
+docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>
+docker compose exec algebre node outils/compte.js lister
+```
+
+**Session.** Un cookie signé, `httpOnly`, `secure`, `sameSite=strict`, qui
+ne porte que l'identifiant et le rôle. Une heure sans activité et il
+expire ; la page de connexion revient d'elle-même.
+
+**Ce qu'il faut savoir.** La garde vérifie que le cookie porte un
+identifiant, mais **ne revérifie pas que le compte existe encore**
+(`serveur.js:166`). Supprimer un compte ne coupe donc pas une session déjà
+ouverte : il faut renouveler `SESSION_SECRET` dans `.env` et recréer le
+conteneur, ce qui invalide d'un coup tous les cookies émis.
+
+### Les deux incidents, et ce qu'ils ont appris
+
+**13 octobre, comptes de test écrits en production.** Pour vérifier la page
+parent, des comptes `saul`, `lelio` et un compte parent `papa` (mot de passe
+faible) ont été créés — `outils/compte.js` ignorait la variable `DATA` et
+écrivait toujours dans les vrais comptes. Retirés en quelques minutes, cause
+corrigée en TDD (`cheminComptes` honore `DATA`), et la copie de sauvegarde
+qui contenait les hachages a été supprimée. *Leçon : un outil qui écrit dans
+`data/` doit pouvoir viser un autre dossier, et c'est testé.*
+
+**13 octobre, compte `come` supprimé.** Testé avec un mot de passe faible
+sur un serveur exposé, il a été supprimé à la demande de Jérôme : il ne
+reste que `jerome` (parent), avec un mot de passe fort. `SESSION_SECRET` a
+été renouvelé dans le même geste pour invalider le cookie resté ouvert. Les
+fichiers `data/progression/come.json` et `data/devoirs/come.json` de cet
+essai subsistent (aucun identifiant dedans) et seraient repris si un compte
+`come` était recréé. *Leçon : tant qu'on est en développement sur un serveur
+public, un seul compte, avec un mot de passe fort.*
+
+---
+
+## 6. Exploiter la plateforme
+
+**Lancer les tests** (à la racine du dépôt) : `npm test` → 289 tests.
+
+**Déployer** une modification :
+
+```
+cd /opt/algebre && sudo docker compose up -d --build
+```
+
+Puis vérifier : `sudo docker compose ps` doit afficher `healthy`.
+
+**Sauvegarder.** `data/progression/` est suivi par git (un `git add` quand
+on veut), et `outils/sauvegarde.sh` copie tout `data/` dans
+`sauvegardes/<date>/` ; la ligne de cron est proposée dans le script.
+
+**Vérifier à l'écran** (le rituel de chaque tranche). Un serveur de test sur
+un autre port et un autre dossier de données, puis des captures lues une par
+une :
+
+```
+DATA=$PWD/algebre-data node lancer.mjs      # port 3456
+# script Playwright dans le bac à sable, captures à 390 px, thèmes clair et sombre
+fuser -k 3456/tcp                            # pour arrêter
+```
+
+Deux pièges déjà rencontrés : `sudo node` ne trouve pas Node (utiliser le
+chemin complet nvm `/home/molina/.nvm/versions/node/v20.20.2/bin/node`), et
+un nouveau sous-domaine `etabl-ia.fr` a besoin d'un enregistrement DNS
+explicite vers le serveur, sinon Let's Encrypt échoue.
+
+---
+
+## 7. Ce qui reste à faire
+
+**Contenu, par enfant** (chacun est une tranche à part entière) :
+
+1. **Les fractions, pour Saül (4e)** — nouveau domaine : calculs sur les
+   fractions, premières factorisations. Touche le moteur, les gabarits, la
+   table d'erreurs et la saisie. C'est la prochaine tranche prévue.
+2. **Le CM2, pour Lélio** — à cadrer plus tard.
+
+**Mise en service** : créer les comptes de Saül et Lélio avec des mots de
+passe forts, le jour où ils commencent.
+
+**Dette assumée** : environ cinquante points mineurs ont été relevés par les
+relecteurs et laissés tels quels, chacun écrit noir sur blanc dans le
+registre d'exécution de sa tranche (`docs/superpowers/plans/*-registre-execution.md`).
+Les thèmes qui reviennent :
+
+- *Accessibilité* : libellés manquants sur quelques dialogues, focus qui
+  retombe au mauvais endroit après une bonne réponse, zones `aria-live` à
+  poser.
+- *Messages* : quelques corrections d'exercice sautent une étape de calcul,
+  « 12 / 5 · fait » quand le quota est dépassé, un message de conflit
+  trompeur après une réinitialisation.
+- *Robustesse* : `parent.js` sans `try/catch` (une panne donne une page
+  muette), validation incomplète d'une date de devoir côté serveur,
+  l'horloge du téléphone de l'enfant qui date l'historique.
+- *Ménage* : en-têtes de fonction manquants ici et là, un commentaire périmé
+  dans `suivi.js`, `DATA` non honoré par le démarrage de `serveur.js`.
+
+Rien de tout cela ne gêne un enfant qui travaille ; ce sont des choses à
+reprendre un jour calme, ou quand on touche au fichier concerné.
+
+---
+
+## 8. Tenir ce document à jour
+
+À la fin de chaque tranche, après la fusion dans `main` :
+
+1. Ajouter une section dans le journal (§3) : la date, ce qui a été livré,
+   les décisions prises avec Jérôme, et les pièges trouvés par le relecteur.
+2. Mettre à jour les chiffres du §1 (tests, commits, lignes) et, si des
+   fichiers sont nés, le tableau du §4.
+3. Retirer du §7 ce qui est fait, y ajouter ce que la tranche a laissé de
+   côté.
+4. Corriger la date de dernière mise à jour, en haut.
+
+Les trois documents se répondent : le **brief** ne bouge pas (c'est le
+contrat pédagogique), le **README** dit comment se servir de l'application,
+ce **journal** dit où on en est. En cas de désaccord entre eux, le brief
+tranche.

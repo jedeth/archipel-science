@@ -34,7 +34,8 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
 - `test/` — un fichier par module, `npm test`
-- `docs/` — le brief, les conceptions, les plans
+- `docs/` — le brief, les conceptions, les plans, et
+  `documentation-plateforme.md` : où on en est, tranche par tranche
 
 ## Installer sur le serveur
 
