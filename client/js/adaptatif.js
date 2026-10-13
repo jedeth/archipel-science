@@ -209,9 +209,11 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
  * Choisit l'exercice suivant.
  * Reçoit : la progression, un générateur, et des options
  *   { modeForce: mode imposé ou null, maintenant: instant courant en ms,
- *     niveaux: numéros de niveaux où tirer (le défi), ou null pour tous les
- *     niveaux ouverts, historique: liste de { gabarit, coefficients } pour
- *     l'espacement, à la place de celui de la progression (le défi) }.
+ *     niveaux: numéros de niveaux où tirer (le défi, un devoir), ou null pour
+ *     tous les niveaux ouverts, competences: codes où se restreindre dans ces
+ *     niveaux (un devoir), ou null, historique: liste de { gabarit,
+ *     coefficients } pour l'espacement, à la place de celui de la
+ *     progression (le défi) }.
  * Renvoie : un item, avec son mode de saisie (item.mode).
  * 1. une compétence parmi les niveaux ouverts, au poids (rappel espacé compris) ;
  * 2. un gabarit qui l'entraîne, en évitant les derniers joués ;
@@ -219,7 +221,7 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
  * 4. le mode de saisie, par choisirMode.
  */
 export function choisirItem(progression, hasard, options = {}) {
-  const { modeForce = null, maintenant = Date.now(), niveaux = null, historique = progression.historique } = options;
+  const { modeForce = null, maintenant = Date.now(), niveaux = null, competences: competencesVoulues = null, historique = progression.historique } = options;
   const ouverts = niveauxDebloques(progression);
   // Le défi restreint à un niveau : on ne garde que les niveaux ouverts demandés ;
   // si aucun ne l'est, on retombe sur tous les niveaux ouverts plutôt que de planter.
@@ -230,7 +232,12 @@ export function choisirItem(progression, hasard, options = {}) {
   // faire tirer dans le vide.
   const jouable = (c) => GABARITS.some((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(c));
   const competences = [...new Set(NIVEAUX.filter((n) => niveauxJoues.includes(n.numero)).flatMap((n) => n.competences))].filter(jouable);
-  const competence = tirerPondere(hasard, competences.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
+  // Un devoir peut restreindre aux compétences cochées ; un périmètre qui ne
+  // laisse rien (compétence d'un autre niveau) retombe sur la liste entière
+  // plutôt que de planter.
+  const retenues = competencesVoulues ? competences.filter((c) => competencesVoulues.includes(c)) : competences;
+  const candidates = retenues.length > 0 ? retenues : competences;
+  const competence = tirerPondere(hasard, candidates.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
   const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
   let candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));

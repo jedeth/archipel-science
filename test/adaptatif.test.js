@@ -358,3 +358,17 @@ test('choisirItem : niveaux restreint le tirage, historique propre règle l’es
   const item7 = choisirItem(p, h, { niveaux: [7] });
   assert.ok([1, 2, 3, 4].includes(item7.niveau));
 });
+
+test('choisirItem : competences restreint dans les niveaux ; un périmètre vide retombe sur les niveaux ouverts (Review Focus 5)', () => {
+  const p = creerProgression();
+  for (const code of ['DIST', 'SIGNE', 'DOUBLE', 'FACT_COMMUN']) maitriserCode(p, code);
+  const h = creerHasard(60);
+  // DOUBLE n'est portée que par N2_DOUBLE_DEV : si le périmètre était ignoré,
+  // les gabarits du niveau 1 sortiraient aussi (ils portent tous SIGNE).
+  for (let i = 0; i < 100; i++) {
+    const item = choisirItem(p, h, { niveaux: [1, 2], competences: ['DOUBLE'] });
+    assert.equal(item.gabarit, 'N2_DOUBLE_DEV', `${item.gabarit} tiré hors périmètre`);
+  }
+  const item = choisirItem(p, h, { niveaux: [1], competences: ['FACT_COMMUN'] });
+  assert.ok([1, 2, 3, 4].includes(item.niveau), 'périmètre vide : on retombe sur tout');
+});
