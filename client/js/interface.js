@@ -208,13 +208,14 @@ function rendreCarte() {
     // Le défi n'est proposé que sur un niveau dont toutes les compétences sont
     // maîtrisées (brief §8) ; il suit la maîtrise, le record reste.
     const maitrise = niveau.competences.every((c) => etatCompetence(etat.progression, c).maitrisee);
-    if (ouvert && maitrise) {
+    // Une partie en cours sur ce niveau : on y retourne au lieu d'en relancer
+    // une, même si la maîtrise a baissé entre-temps (jamais de perte).
+    const enCours = etat.defi && !etat.defi.fini && etat.defi.niveau === niveau.numero;
+    if (ouvert && (maitrise || enCours)) {
       const record = defisDe(etat.progression).records[niveau.numero]?.justes;
       const bouton = document.createElement('button');
       bouton.type = 'button';
       bouton.className = 'defi';
-      // Une partie en cours sur ce niveau : on y retourne au lieu d'en relancer une.
-      const enCours = etat.defi && !etat.defi.fini && etat.defi.niveau === niveau.numero;
       bouton.textContent = enCours ? 'Reprendre le défi' : record === undefined ? 'Défi' : `Défi · record ${record}`;
       bouton.addEventListener('click', () => (enCours ? montrerEcran('defi') : demarrerDefi(niveau.numero)));
       bloc.querySelector('h3').append(bouton);
@@ -235,8 +236,30 @@ function rendreCarte() {
 
 // ── Défi ─────────────────────────────────────────────────────────────────────
 
-/** Lance un défi sur un niveau et montre son écran. À la fin, la partie est enregistrée. */
+/**
+ * Enregistre une partie finie, puis sauvegarde. Si le serveur a une progression
+ * plus récente (autre appareil), on la reprend et on y rejoue la partie : une
+ * partie s'ajoute, un record ne fait que monter, donc rien ne se perd. Le
+ * message de conflit n'a rien à faire sur l'écran calme : on n'y touche pas.
+ */
+async function enregistrerPartie(defi, duree) {
+  enregistrerDefi(etat.progression, defi, duree);
+  try {
+    await stockage.enregistrer(etat.progression);
+  } catch (e) {
+    if (!(e instanceof ConflitProgression)) throw e;
+    etat.progression = e.progressionServeur;
+    mettreAJourStade(etat.progression);
+    enregistrerDefi(etat.progression, defi, duree);
+    await stockage.enregistrer(etat.progression).catch(() => {}); // un second conflit : la version du serveur reste, l'envoi attendra
+    etat.session = [];
+    rendreEntete();
+  }
+}
+
+/** Lance un défi sur un niveau et montre son écran. Une partie en cours est d'abord arrêtée (et enregistrée). */
 function demarrerDefi(niveau) {
+  if (etat.defi && !etat.defi.fini) etat.defi.arreter();
   etat.defi = lancerDefi({
     niveau,
     progression: etat.progression,
@@ -244,10 +267,7 @@ function demarrerDefi(niveau) {
     section: $('ecran-defi'),
     stade: etat.progression.creature.stade,
     modeForce: etat.modeForce,
-    surFin: async (defi, duree) => {
-      enregistrerDefi(etat.progression, defi, duree);
-      await sauvegarder();
-    },
+    surFin: enregistrerPartie,
   });
   montrerEcran('defi');
 }

@@ -235,9 +235,12 @@ export function mettreAJourScene(svg, defi) {
 }
 
 // ── Cycle ────────────────────────────────────────────────────────────────────
-// L'écran du défi : un minuteur fait avancer le monstre ; chaque réponse le
-// réarme ; une erreur l'arrête (gel) jusqu'à « Suivant » ; quitter l'écran ou
-// cacher l'onglet le suspend. Tout le temps réel est ici, et nulle part ailleurs.
+// L'écran du défi : un minuteur fait avancer le monstre à une ÉCHÉANCE
+// absolue, que les réponses ne repoussent pas (sinon un élève plus rapide que
+// le délai le tiendrait à distance pour toujours) ; chaque pas fixe la
+// suivante ; une erreur l'arrête (gel) jusqu'à « Suivant », qui repart sur un
+// délai entier ; quitter l'écran ou cacher l'onglet le suspend, avec le temps
+// restant gardé. Tout le temps réel est ici, et nulle part ailleurs.
 
 /**
  * Lance un défi dans la section de l'écran.
@@ -252,6 +255,8 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
   let item = null;
   let saisie = null;
   let minuteur = null;       // l'identifiant du setTimeout en cours, ou null
+  let echeance = 0;          // l'instant (ms) du prochain pas, quand le minuteur tourne
+  let restant = null;        // le temps qu'il restait avant le pas, gardé pendant une suspension
   let suspendu = false;      // écran caché ou onglet caché
   let valide = false;        // la réponse de l'item courant a été jugée
   let termine = false;       // finir() a déjà eu lieu
@@ -269,11 +274,15 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
   /** Arrête le minuteur s'il tourne. */
   const desarmer = () => { if (minuteur !== null) { clearTimeout(minuteur); minuteur = null; } };
 
-  /** Réarme le minuteur pour le prochain pas, sauf gelé, fini ou suspendu. Un seul à la fois. */
-  const armer = () => {
+  /**
+   * Arme le minuteur pour le prochain pas dans `delai` ms (par défaut le délai
+   * courant), sauf gelé, fini ou suspendu. Un seul à la fois.
+   */
+  const armer = (delai = secondesParPas(defi) * 1000) => {
     desarmer();
     if (defi.gele || defi.fini || suspendu) return;
-    minuteur = setTimeout(pas, secondesParPas(defi) * 1000);
+    echeance = Date.now() + delai;
+    minuteur = setTimeout(pas, delai);
   };
 
   /** Un pas du monstre ; s'il arrive, la fin ; sinon le pas suivant. */
@@ -285,7 +294,7 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
     else armer();
   }
 
-  /** Affiche un nouvel item du niveau, et (re)lance le temps. */
+  /** Affiche un nouvel item du niveau ; lance le temps s'il ne court pas déjà. */
   function nouvelItem() {
     item = choisirItem(progression, hasard, { modeForce, niveaux: [niveau], historique: defi.joues });
     defi.joues.push({ gabarit: item.gabarit, coefficients: item.coefficients });
@@ -298,7 +307,10 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
     $('defi-suivant').hidden = true;
     compteur();
     saisie.focus();
-    armer();
+    // Le minuteur ne court pas (premier item, ou retour de gel) : on le lance.
+    // S'il court déjà (après une bonne réponse), l'échéance reste : une
+    // réponse ne repousse jamais le monstre dans le temps.
+    if (minuteur === null) armer();
   }
 
   const elementsRetour = () => ({ retour: $('defi-retour'), message: $('defi-retour-message'), correction: $('defi-retour-correction') });
@@ -321,7 +333,6 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
       reussir(defi);
       mettreAJourScene(svg, defi);
       compteur();
-      armer(); // le temps repart de zéro pour l'item suivant
       setTimeout(() => { if (!defi.fini && valide) nouvelItem(); }, 500); // « Juste. » le temps de le voir
     } else {
       rater(defi);
@@ -376,10 +387,20 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
     niveau,
     /** Vrai quand la partie est finie (la Carte s'en sert pour « Reprendre le défi »). */
     get fini() { return defi.fini; },
-    /** L'écran ou l'onglet se cache : le monstre attend. */
-    suspendre() { suspendu = true; desarmer(); },
-    /** On revient : le temps repart, pour le même item. */
-    reprendre() { if (!suspendu) return; suspendu = false; armer(); },
+    /** L'écran ou l'onglet se cache : le monstre attend, le temps restant est gardé. */
+    suspendre() {
+      if (suspendu) return;
+      suspendu = true;
+      restant = minuteur === null ? null : Math.max(0, echeance - Date.now());
+      desarmer();
+    },
+    /** On revient : le temps repart là où il en était, pour le même item. */
+    reprendre() {
+      if (!suspendu) return;
+      suspendu = false;
+      if (restant !== null) armer(restant);
+      restant = null;
+    },
     arreter: () => finir(true),
   };
 }

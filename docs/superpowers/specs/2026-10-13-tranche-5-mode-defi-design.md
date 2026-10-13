@@ -51,7 +51,7 @@ Couches : `… ← creature ← defi ← interface`. `defi.js` importe `creature
 
 `CONFIG` gagne : `DEFI_DISTANCE: 6` (pas entre le monstre et le dragon),
 `DEFI_SECONDES_PAR_PAS: 8`, `DEFI_ACCELERATION: 0.93` (facteur par bonne
-réponse), `DEFI_PLANCHER_SECONDES: 3`, `DEFI_PARTIES_MAX: 50`.
+réponse), `DEFI_PLANCHER_SECONDES: 1.5`, `DEFI_PARTIES_MAX: 50`.
 
 Un défi : `{ niveau, position: 0, justes: 0, items: 0, gele: false,
 fini: false, joues: [] }`.
@@ -61,9 +61,12 @@ fini: false, joues: [] }`.
 - `rater(defi)` : `items + 1`, `gele = true`. `reprendre(defi)` : `gele = false`.
 - `secondesParPas(defi) = max(PLANCHER, SECONDES_PAR_PAS × ACCELERATION^justes)`.
 - Le temps réel n'entre jamais dans la partie pure : l'écran appelle
-  `avancer` sur un minuteur réarmé à chaque pas et à chaque réponse, suspendu
-  quand le défi est gelé, quand l'écran défi n'est pas affiché, ou quand
-  l'onglet du navigateur est caché.
+  `avancer` sur un minuteur à échéance absolue, fixée à chaque pas (et au
+  départ, et au retour d'un gel) ; **une réponse ne la repousse pas**, sinon
+  un élève plus rapide que le délai tiendrait le monstre à distance pour
+  toujours. Le minuteur est suspendu, temps restant gardé, quand le défi est
+  gelé, quand l'écran défi n'est pas affiché, ou quand l'onglet est caché.
+  Plancher à 1,5 s.
 
 Les items : `choisirItem(progression, hasard, { modeForce, niveaux: [niveau],
 historique: defi.joues })` ; `niveaux` restreint les compétences et les
@@ -97,7 +100,10 @@ Aucune barre, aucun chiffre de temps : la position du monstre est le temps.
 
 - **Carte** : chaque niveau dont toutes les compétences sont maîtrisées
   (`etatCompetence(...).maitrisee` pour chacune) montre un bouton « Défi »
-  (« Défi · record 12 » s'il y a un record). Pas de bouton sinon.
+  (« Défi · record 12 » s'il y a un record). Pas de bouton sinon, sauf une
+  partie en cours sur ce niveau : « Reprendre le défi », même si la maîtrise a
+  baissé. Lancer un défi sur un autre niveau arrête (et enregistre) la partie
+  en cours.
 - **Écran `ecran-defi`** : bande, compteur, item, « Arrêter ». Les onglets
   restent ; quitter l'écran gèle le défi, y revenir le reprend.
 - **Déroulé** : le minuteur part à l'affichage du premier item. Bonne
@@ -121,7 +127,9 @@ justes, items, duree, date }] }`, `parties` bornée à `DEFI_PARTIES_MAX`
 ignorés, parties non objets écartées, record recalculé depuis les parties
 s'il manque). `enregistrerDefi(progression, defi, duree)` ajoute la partie et
 monte le record (jamais à la baisse) ; l'écran passe ensuite par
-`stockage.enregistrer` (409 : le serveur gagne, comme partout). Export et
+`stockage.enregistrer` ; sur un 409, la version du serveur gagne et la partie
+y est rejouée (une partie s'ajoute, un record ne fait que monter : rien ne se
+perd). Export et
 import emportent `defis`. Dragon, Carte et engin ne lisent pas ce champ.
 
 ## 6. Tests et vérification
