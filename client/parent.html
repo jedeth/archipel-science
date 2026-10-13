@@ -7,5 +7,60 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <!-- La page parent : un onglet par enfant, puis le suivi, les devoirs et la
+       réinitialisation de l'enfant choisi. La logique est dans js/parent.js,
+       qui remplit les éléments repérés par leur id. -->
+  <header class="entete">
+    <h1>Page parent</h1>
+    <p class="compte"><span id="compte-nom"></span><span><a href="/">Jouer</a> · <button type="button" id="deconnexion">Se déconnecter</button></span></p>
+    <nav id="onglets-eleves" class="onglets" aria-label="Enfants"></nav>
+  </header>
+
+  <main>
+    <p id="vide" hidden>Aucun compte élève pour l’instant : crée-les avec <code>outils/compte.js</code>.</p>
+
+    <section id="resume" class="carte-creature" hidden>
+      <div id="resume-dessin" class="creature-entete" style="margin: 0 auto"></div>
+      <h2 id="resume-titre"></h2>
+      <p id="resume-texte"></p>
+      <p id="resume-session"></p>
+      <p id="resume-records"></p>
+      <button type="button" id="actualiser">Actualiser</button>
+    </section>
+
+    <section id="suivi" hidden>
+      <h2>Suivi</h2>
+      <p class="note">Erreurs, temps et courbes portent sur les 200 derniers exercices.</p>
+      <div id="niveaux"></div>
+    </section>
+
+    <section id="sessions" hidden>
+      <h2>Dernières sessions</h2>
+      <ol id="liste-sessions" class="sessions"></ol>
+    </section>
+
+    <section id="devoirs" hidden>
+      <h2>Devoirs</h2>
+      <form id="formulaire-devoir" class="formulaire">
+        <fieldset><legend>Niveaux</legend><div id="choix-niveaux" class="choix"></div></fieldset>
+        <details><summary>Limiter à certaines compétences</summary><div id="choix-competences" class="choix"></div></details>
+        <label>Nombre d’exercices <input type="number" name="nombre" min="1" max="100" value="20" inputmode="numeric" required></label>
+        <label>À faire avant le <input type="date" name="echeance" required></label>
+        <p id="erreur-devoir" class="erreur" role="alert" hidden></p>
+        <button type="submit" class="principal">Donner ce devoir</button>
+      </form>
+      <div id="liste-devoirs"></div>
+    </section>
+
+    <section id="reinitialisation" hidden>
+      <h2>Réinitialiser</h2>
+      <p class="note">Efface les tentatives ; ne touche ni au nom, ni au dragon, ni aux records, ni aux niveaux ouverts.</p>
+      <label>Une compétence <select id="choix-reinit"></select></label>
+      <button type="button" id="reinit-competence">Réinitialiser cette compétence</button>
+      <button type="button" id="reinit-tout">Tout réinitialiser</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/parent.js"></script>
 </body>
 </html>
