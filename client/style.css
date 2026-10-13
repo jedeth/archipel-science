@@ -18,6 +18,9 @@
   --creature-clair: #a8e6c1;
   --feu: #f59e0b;
   --feu-clair: #fde68a;
+  --monstre: #8b5cf6;
+  --monstre-sombre: #5b3bb3;
+  --monstre-oeil: #ffffff;
   --gouttiere: 16px;
   --rayon: 10px;
 }
@@ -38,6 +41,9 @@
     --creature-clair: #7fd9a6;
     --feu: #fbbf24;
     --feu-clair: #fef3c7;
+    --monstre: #a78bfa;
+    --monstre-sombre: #6d4fd1;
+    --monstre-oeil: #f5f3ff;
   }
 }
 
@@ -184,3 +190,28 @@ hr { border: 0; border-top: 1px solid var(--bord); margin: 16px 0; }
 dialog { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); padding: 24px; max-width: calc(100vw - 2 * var(--gouttiere)); }
 dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond); }
+
+/* ── Défi : la scène ──────────────────────────────────────────────────────── */
+.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene .sol { stroke: var(--bord); stroke-width: 2; stroke-linecap: round; }
+.scene .jalon { fill: var(--bord); }
+/* Le dragon imbriqué garde ses couleurs par `.creature …` ; mais `.creature { width: 100% }`
+   l'étirerait à toute la scène : on fixe sa taille (px = unités SVG). */
+.scene .dragon-scene { width: 90px; height: 96px; overflow: visible; }
+.scene .flamme-defi { fill: var(--feu); display: none; }
+.scene:has(.monstre.arrive) .flamme-defi { display: block; }
+/* Le monstre : sa position est une transformation (qui glisse), son état une classe. */
+.monstre { transition: transform 400ms ease; }
+.monstre .corps { fill: var(--monstre); }
+.monstre .corne, .monstre .patte { fill: var(--monstre-sombre); }
+.monstre .oeil { fill: var(--monstre-oeil); }
+.monstre .pupille { fill: #1f2937; }
+.monstre .oeil-ferme { fill: none; stroke: var(--monstre-sombre); stroke-width: 2.5; stroke-linecap: round; }
+.monstre .zzz { font: 700 14px sans-serif; fill: var(--texte-doux); }
+.monstre.marche .oeil-ferme, .monstre.marche .zzz { display: none; }
+.monstre.endormi .oeil-ouvert { display: none; }
+.monstre.arrive .zzz { display: none; }
+/* En marche, il trottine sur place (la propriété `translate` s'ajoute à `transform`). */
+.monstre.marche { animation: trottine 900ms ease-in-out infinite alternate; }
+@keyframes trottine { from { translate: 0 0; } to { translate: 0 -2px; } }
+@media (prefers-reduced-motion: reduce) { .monstre.marche { animation: none; } .monstre { transition: none; } }

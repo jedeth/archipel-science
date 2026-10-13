@@ -6,6 +6,7 @@ import { CONFIG, creerProgression, enregistrerTentative } from '../client/js/ada
 import {
   NOMS_STADES, TOTAL_CATALOGUE, nombreMaitrisees, stadeCalcule, mettreAJourStade, prochainSeuil,
   dessinerDragon, nomPropre, NOM_PAR_DEFAUT,
+  corpsDragon,
 } from '../client/js/creature.js';
 
 /** Maîtrise une compétence : dix réussites sur un gabarit qui la porte. */
@@ -144,4 +145,12 @@ test('un champ creature partiel ou retouché est remis d’aplomb (relecture)', 
   assert.equal(mettreAJourStade(r).stade, 5);
   assert.equal(prochainSeuil(r), null);
   assert.equal(r.creature.nom, null, 'un nom qui n’est pas une chaîne redevient null');
+});
+
+test('corpsDragon : le contenu du dragon, sans l’enveloppe svg, réutilisable dans une scène', () => {
+  for (const stade of [0, 1, 2, 5]) {
+    const corps = corpsDragon(stade);
+    assert.ok(!corps.includes('<svg'), 'pas d’enveloppe');
+    assert.ok(dessinerDragon(stade).includes(corps), 'dessinerDragon l’enveloppe tel quel');
+  }
 });

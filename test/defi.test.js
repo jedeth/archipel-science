@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { CONFIG, creerProgression } from '../client/js/adaptatif.js';
 import {
   creerDefi, avancer, reussir, rater, reprendre, arreter, secondesParPas, defisDe, estRecord, enregistrerDefi,
+  dessinerMonstre, dessinerScene, libelleScene,
 } from '../client/js/defi.js';
 
 test('creerDefi : au départ, le monstre est à la distance, rien n’est compté', () => {
@@ -117,4 +118,42 @@ test('estRecord et enregistrerDefi : premier record, jamais à la baisse, égali
   assert.equal(p.defis.parties.length, CONFIG.DEFI_PARTIES_MAX);
   assert.equal(p.defis.parties.at(-1).date, `p${CONFIG.DEFI_PARTIES_MAX + 4}`, 'les plus récentes en fin');
   assert.equal(p.version, 1);
+});
+
+// ── La scène ────────────────────────────────────────────────────────────────
+
+test('dessinerMonstre : un groupe avec les deux yeux (ouvert, fermé) et le z, prêts à être montrés par classe', () => {
+  const m = dessinerMonstre();
+  assert.ok(m.startsWith('<g class="monstre'));
+  for (const classe of ['oeil-ouvert', 'oeil-ferme', 'zzz', 'corne', 'patte']) assert.ok(m.includes(classe), classe);
+});
+
+test('dessinerScene : un SVG accessible, le dragon au stade, le monstre au jalon de sa position (Review Focus 1)', () => {
+  const d = creerDefi(4);
+  const scene = dessinerScene(d, 3);
+  assert.ok(scene.startsWith('<svg class="scene"') && scene.endsWith('</svg>'));
+  assert.ok(scene.includes('role="img"'));
+  assert.ok(scene.includes(`aria-label="${libelleScene(d)}"`));
+  assert.equal((scene.match(/class="jalon"/g) ?? []).length, CONFIG.DEFI_DISTANCE, 'un jalon par pas');
+  assert.ok(scene.includes('class="monstre marche"'));
+  assert.ok(scene.includes('class="creature dragon-scene"'), 'le dragon est dedans');
+  avancer(d); avancer(d);
+  assert.ok(dessinerScene(d, 3).includes('class="monstre marche"'));
+  rater(d);
+  assert.ok(dessinerScene(d, 3).includes('class="monstre endormi"'));
+  reprendre(d);
+  for (let i = 0; i < 10; i++) avancer(d);
+  assert.ok(dessinerScene(d, 3).includes('class="monstre arrive"'));
+});
+
+test('libelleScene : la position en pas, le gel, l’arrivée', () => {
+  const d = creerDefi(4);
+  assert.equal(libelleScene(d), `Le monstre est à ${CONFIG.DEFI_DISTANCE} pas du dragon.`);
+  avancer(d);
+  assert.equal(libelleScene(d), `Le monstre est à ${CONFIG.DEFI_DISTANCE - 1} pas du dragon.`);
+  rater(d);
+  assert.equal(libelleScene(d), 'Le temps est arrêté.');
+  reprendre(d);
+  arreter(d);
+  assert.equal(libelleScene(d), 'Le monstre est arrivé.');
 });

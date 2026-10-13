@@ -184,15 +184,24 @@ function dragon(stade) {
 }
 
 /**
+ * Le contenu du dragon à un stade, sans l'enveloppe <svg> : ce que
+ * dessinerDragon enveloppe, et ce que la scène du défi pose dans la sienne.
+ * Reçoit : le stade (ramené dans 0 à 5). Renvoie : une chaîne SVG.
+ */
+export function corpsDragon(stade) {
+  const s = Math.max(0, Math.min(NOMS_STADES.length - 1, Math.trunc(Number(stade) || 0)));
+  return s === 0 ? oeuf() : s === 1 ? eclosion() : dragon(s);
+}
+
+/**
  * Dessine le dragon à un stade.
  * Reçoit : le stade (ramené dans 0 à 5) et { nom, respire }.
  * Renvoie : une chaîne SVG, accessible (role="img", aria-label « nom, stade »).
  */
 export function dessinerDragon(stade, { nom = NOM_PAR_DEFAUT, respire = false } = {}) {
   const s = Math.max(0, Math.min(NOMS_STADES.length - 1, Math.trunc(Number(stade) || 0)));
-  const contenu = s === 0 ? oeuf() : s === 1 ? eclosion() : dragon(s);
   const classe = respire ? 'creature respire' : 'creature';
-  return `<svg class="${classe}" viewBox="0 0 120 120" role="img" aria-label="${echapper(nomPropre(nom))}, ${NOMS_STADES[s]}">${contenu}</svg>`;
+  return `<svg class="${classe}" viewBox="0 0 120 120" role="img" aria-label="${echapper(nomPropre(nom))}, ${NOMS_STADES[s]}">${corpsDragon(s)}</svg>`;
 }
 
 /**

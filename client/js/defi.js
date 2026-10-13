@@ -12,6 +12,7 @@
 // (l'écran : minuteur, items, saisie, juge). À lire après creature.js et saisie.js.
 
 import { CONFIG } from './adaptatif.js';
+import { corpsDragon } from './creature.js';
 
 // ── Règles ───────────────────────────────────────────────────────────────────
 
@@ -129,4 +130,94 @@ export function enregistrerDefi(progression, defi, duree, date = new Date().toIS
   defis.parties.push({ niveau: defi.niveau, justes: defi.justes, items: defi.items, duree, date });
   if (defis.parties.length > CONFIG.DEFI_PARTIES_MAX) defis.parties.splice(0, defis.parties.length - CONFIG.DEFI_PARTIES_MAX);
   return defis;
+}
+
+// ── Scène ────────────────────────────────────────────────────────────────────
+// Une bande de 360 × 100 : le monstre à gauche, les jalons au sol, le dragon
+// à droite. Le monstre est dessiné UNE fois avec toutes ses variantes (œil
+// ouvert, œil fermé, « z ») ; son état est une classe (marche, endormi,
+// arrive) et c'est la feuille de style qui montre ou cache. Sa position est
+// une transformation CSS, pour que le pas glisse.
+
+/** Abscisse du départ et de l'arrivée du monstre (son coin gauche), en unités SVG. */
+const X_DEPART = 24;
+const X_ARRIVEE = 236;
+
+/** L'abscisse du monstre au jalon i (0 = départ, DEFI_DISTANCE = arrivée). */
+function xJalon(i) {
+  return X_DEPART + ((X_ARRIVEE - X_DEPART) * i) / CONFIG.DEFI_DISTANCE;
+}
+
+/** L'état du monstre : arrivé (défi fini), endormi (gelé), en marche sinon. */
+function etatMonstre(defi) {
+  if (defi.fini) return 'arrive';
+  if (defi.gele) return 'endormi';
+  return 'marche';
+}
+
+/** Le libellé accessible de la scène, par état. Reçoit : le défi. Renvoie : du texte. */
+export function libelleScene(defi) {
+  if (defi.fini) return 'Le monstre est arrivé.';
+  if (defi.gele) return 'Le temps est arrêté.';
+  const reste = CONFIG.DEFI_DISTANCE - defi.position;
+  return `Le monstre est à ${reste} pas du dragon.`;
+}
+
+/**
+ * Le monstre : un corps rond, deux cornes, un œil (deux variantes), quatre
+ * pattes, un « z ». Dessiné dans une case de 60 × 60, pieds à y = 60 ; la
+ * case est posée à y = 30 pour que les pieds touchent le sol (y = 92).
+ * Reçoit : l'état ('marche', 'endormi', 'arrive'). Renvoie : une chaîne `<g class="monstre …">`.
+ */
+export function dessinerMonstre(etat = 'marche') {
+  return `<g class="monstre ${etat}" style="transform: translate(${X_DEPART}px, 30px)">`
+    + `<path class="corne" d="M18 16 L12 2 L26 12 Z M42 16 L48 2 L34 12 Z"/>`
+    + `<circle class="corps" cx="30" cy="34" r="20"/>`
+    + `<circle class="oeil-ouvert oeil" cx="30" cy="30" r="7"/><circle class="oeil-ouvert pupille" cx="31" cy="31" r="3"/>`
+    + `<path class="oeil-ferme" d="M22 31 Q30 37 38 31"/>`
+    + `<rect class="patte" x="12" y="50" width="8" height="10" rx="3"/><rect class="patte" x="22" y="52" width="8" height="8" rx="3"/>`
+    + `<rect class="patte" x="32" y="52" width="8" height="8" rx="3"/><rect class="patte" x="42" y="50" width="8" height="10" rx="3"/>`
+    + `<text class="zzz" x="48" y="10">z</text>`
+    + `</g>`;
+}
+
+/**
+ * La scène complète. Reçoit : le défi, le stade du dragon. Renvoie : une
+ * chaîne `<svg class="scene" role="img" aria-label="…">`. Le dragon est un
+ * <svg> imbriqué (son propre viewBox), la flamme de l'arrivée est dessinée
+ * d'avance et montrée par la feuille de style quand le monstre est arrivé.
+ */
+export function dessinerScene(defi, stade) {
+  // Les jalons, un par pas, au centre de la case du monstre (x + 30).
+  const jalons = Array.from({ length: CONFIG.DEFI_DISTANCE }, (_, i) => `<circle class="jalon" cx="${xJalon(i + 1) + 30}" cy="92" r="3"/>`).join('');
+  return `<svg class="scene" viewBox="0 0 360 100" role="img" aria-label="${libelleScene(defi)}">`
+    + `<line class="sol" x1="8" y1="92" x2="352" y2="92"/>`
+    + jalons
+    + `<svg class="creature dragon-scene" x="270" y="2" width="90" height="96" viewBox="0 0 120 120">${corpsDragon(stade)}</svg>`
+    + `<path class="feu flamme-defi" d="M268 46 Q252 40 244 52 Q254 50 258 56 Q250 60 248 66 Q260 60 268 56 Z"/>`
+    + dessinerMonstre(etatMonstre(defi))
+    + `</svg>`;
+}
+
+/**
+ * Pose la scène dans un conteneur (DOM).
+ * Reçoit : l'élément, le défi, le stade du dragon. Renvoie : l'élément SVG.
+ */
+export function rendreScene(conteneur, defi, stade) {
+  conteneur.innerHTML = dessinerScene(defi, stade);
+  const svg = conteneur.firstElementChild;
+  mettreAJourScene(svg, defi);
+  return svg;
+}
+
+/**
+ * Met la scène à jour sans la redessiner : position du monstre (le pas
+ * glisse grâce à la transition CSS), état (classe), libellé accessible.
+ * Reçoit : l'élément SVG de rendreScene et le défi.
+ */
+export function mettreAJourScene(svg, defi) {
+  const monstre = svg.querySelector('.monstre');
+  monstre.setAttribute('class', `monstre ${etatMonstre(defi)}`);
+  monstre.style.transform = `translate(${xJalon(defi.position)}px, 30px)`;
+  svg.setAttribute('aria-label', libelleScene(defi));
 }
