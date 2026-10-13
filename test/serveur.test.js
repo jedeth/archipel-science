@@ -195,6 +195,19 @@ test('rôles : /parent et /api/parent/* sont réservés au parent (Review Focus 
   assert.equal((await fetch(`${base}/api/parent/eleves`)).status, 401);
 });
 
+test('la page parent n’est jamais servie à un élève, même par un chemin encodé (relecture)', async () => {
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  // express.static décode les chemins : une garde qui compare le chemin brut
+  // se contourne avec %2E ou une barre oblique en trop.
+  for (const chemin of ['/parent', '/parent.html', '/parent%2Ehtml', '//parent.html', '/./parent.html']) {
+    const r = await fetch(`${base}${chemin}`, { headers: { cookie: eleve }, redirect: 'manual' });
+    const corps = r.status === 200 ? await r.text() : '';
+    assert.ok(!corps.includes('Page parent'), `${chemin} sert la page parent à un élève (${r.status})`);
+  }
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  assert.ok((await (await fetch(`${base}/parent`, { headers: { cookie: parent } })).text()).includes('Page parent'));
+});
+
 test('la connexion dit le rôle, pour que la page de connexion envoie le parent sur /parent', async () => {
   const { r } = await connexion('parent', 'papa1234');
   assert.deepEqual(await r.json(), { identifiant: 'parent', role: 'parent' });

@@ -9,7 +9,7 @@
 
 import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
 import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
-import { bilanCompetence, courbeMaitrise, resumeEleve, dessinerCourbe } from './suivi.js';
+import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, dessinerCourbe } from './suivi.js';
 import { avancement, libelleDevoir } from './devoirs.js';
 
 const $ = (id) => document.getElementById(id);
@@ -104,7 +104,8 @@ function rendreSuivi() {
       const taux = b.nbTentatives === 0 ? 'pas encore' : `${Math.round(b.taux * b.nbTentatives)} / ${b.nbTentatives}${b.maitrisee ? ', maîtrisée' : ''}`;
       const temps = b.tempsMedian === null ? '' : ` · ${b.tempsMedian} s en médiane`;
       // Les erreurs les plus fréquentes d'abord : c'est ce qu'on travaille.
-      const erreurs = Object.entries(b.erreurs).sort((a, c) => c[1] - a[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? e} × ${n}`).join(', ');
+      // Un code inconnu vient du fichier de l'enfant : on l'échappe avant de l'écrire.
+      const erreurs = Object.entries(b.erreurs).sort((a, c) => c[1] - a[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
       ligne.innerHTML = `<div class="ligne"><span>${LIBELLES_COMPETENCES[code]}</span><span class="etat">${taux}${temps}</span></div>`
         + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
         + dessinerCourbe(courbeMaitrise(etat.progression, code));
@@ -121,6 +122,7 @@ function rendreSessions() {
   if (sessions.length === 0) liste.innerHTML = '<li>Pas encore de session.</li>';
   for (const s of sessions) {
     const li = document.createElement('li');
+    // textContent, pas innerHTML : la suggestion vient du fichier de l'enfant.
     li.textContent = `${dateCourte(s.date)} : ${s.nbJustes} justes sur ${s.nbItems}${s.suggestion ? ` · à travailler : ${LIBELLES_COMPETENCES[s.suggestion] ?? s.suggestion}` : ''}`;
     liste.append(li);
   }
@@ -186,7 +188,7 @@ function rendreDevoirs() {
     const a = avancement(d, etat.progression);
     const bloc = document.createElement('article');
     bloc.className = `devoir ${a.etat.replace(' ', '-')}`;
-    const erreurs = Object.entries(a.erreurs).sort((x, y) => y[1] - x[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? e} × ${n}`).join(', ');
+    const erreurs = Object.entries(a.erreurs).sort((x, y) => y[1] - x[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
     bloc.innerHTML = `<h3>${libelleDevoir(d)}</h3>`
       + `<p><strong>${a.fait} / ${d.nombre}</strong>, ${a.justes} juste${a.justes > 1 ? 's' : ''} · ${a.etat}</p>`
       + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
@@ -212,7 +214,13 @@ function rendreReinitialisation() {
   for (const [code, libelle] of Object.entries(LIBELLES_COMPETENCES)) {
     select.insertAdjacentHTML('beforeend', `<option value="${code}">${libelle}</option>`);
   }
-  $('reinit-competence').addEventListener('click', () => reinitialiser({ competence: select.value }, `Effacer les tentatives de « ${LIBELLES_COMPETENCES[select.value]} » pour ${etat.eleve} ?`));
+  $('reinit-competence').addEventListener('click', () => {
+    // Les exercices d'une compétence en entraînent souvent une autre : on le
+    // dit avant d'effacer, sinon le suivi de la voisine change sans prévenir.
+    const voisines = competencesVoisines(select.value).map((c) => LIBELLES_COMPETENCES[c] ?? c);
+    const avec = voisines.length ? ` Leurs exercices entraînent aussi : ${voisines.join(', ')} ; l’historique d’erreurs et de temps de ces compétences en sera réduit d’autant.` : '';
+    reinitialiser({ competence: select.value }, `Effacer les tentatives de « ${LIBELLES_COMPETENCES[select.value]} » pour ${etat.eleve} ?${avec}`);
+  });
   $('reinit-tout').addEventListener('click', () => reinitialiser({ tout: true }, `Effacer TOUTES les tentatives de ${etat.eleve} ? Le nom, le dragon, les records et les niveaux ouverts restent.`));
 }
 

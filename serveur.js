@@ -24,6 +24,10 @@ import { NIVEAUX, LIBELLES_COMPETENCES, GABARITS } from './client/js/gabarits.js
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
+// La page parent vit HORS du dossier servi statiquement : sinon un élève
+// l'obtiendrait par un chemin encodé (/parent%2Ehtml), qu'express.static
+// décode mais qu'une garde sur le chemin brut ne reconnaît pas.
+const PRIVE = path.join(RACINE, 'prive');
 const MINUTE = 60 * 1000;
 /** La durée d'une session sans activité : une heure. */
 const DUREE_SESSION = 60 * MINUTE;
@@ -168,10 +172,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   // ── La page parent et ses routes (rôle parent) ────────────────────────────
   const estParent = (req) => req.session.role === 'parent';
-  // La page : un élève qui tape l'adresse retourne au jeu. Les deux chemins,
-  // parce qu'express.static servirait /parent.html à tout le monde.
+  // La page : un élève qui tape l'adresse retourne au jeu. Le fichier n'étant
+  // pas dans client/, aucun autre chemin ne peut l'atteindre.
   for (const chemin of ['/parent', '/parent.html']) {
-    app.get(chemin, (req, res) => (estParent(req) ? res.sendFile(path.join(CLIENT, 'parent.html')) : res.redirect('/')));
+    app.get(chemin, (req, res) => (estParent(req) ? res.sendFile(path.join(PRIVE, 'parent.html')) : res.redirect('/')));
   }
   app.use('/api/parent', (req, res, next) => (estParent(req) ? next() : res.status(403).json({ erreur: 'Réservé au parent.' })));
   // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève.

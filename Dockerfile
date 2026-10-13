@@ -6,6 +6,7 @@ COPY package*.json ./
 RUN npm install --omit=dev
 COPY serveur.js ./
 COPY client/ ./client/
+COPY prive/ ./prive/
 COPY outils/ ./outils/
 RUN mkdir -p data/progression
 ENV NODE_ENV=production

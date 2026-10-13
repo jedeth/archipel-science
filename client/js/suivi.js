@@ -20,6 +20,33 @@ export function competencesDuGabarit(id) {
 }
 
 /**
+ * Les compétences qu'une réinitialisation emporte avec elle : celles que les
+ * mêmes gabarits entraînent. Effacer les exercices de « la distributivité »
+ * retire aussi des items à « le signe devant la parenthèse », puisque les
+ * gabarits du niveau 1 travaillent les deux. La page le dit avant d'agir.
+ * Reçoit : un code de compétence. Renvoie : les autres codes, sans doublon.
+ */
+export function competencesVoisines(code) {
+  const voisines = new Set();
+  for (const g of GABARITS) {
+    if (!g.competences.includes(code)) continue;
+    for (const c of g.competences) if (c !== code) voisines.add(c);
+  }
+  return [...voisines];
+}
+
+/**
+ * Échappe ce qui vient d'un fichier avant de le mettre dans du HTML : un
+ * code d'erreur ou une suggestion viennent de la progression de l'enfant,
+ * qui peut l'avoir importée ; rien de ce qu'il écrit ne doit devenir une
+ * balise dans la page du parent.
+ * Reçoit : n'importe quoi. Renvoie : du texte sûr (vide si c'est vide).
+ */
+export function echapperHtml(valeur) {
+  return String(valeur ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+/**
  * La médiane d'une liste de nombres : la valeur du milieu une fois triée (la
  * moyenne des deux du milieu si la liste est paire). Plus juste que la
  * moyenne pour un temps de réponse, qu'une seule longue hésitation fausse.

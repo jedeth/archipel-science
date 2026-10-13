@@ -29,7 +29,8 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 ## Arborescence
 
 - `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, saisie, defi, suivi, devoirs, stockage, interface, parent)
-- `serveur.js` — connexion, garde, lecture et écriture de la progression
+- `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
+- `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
 - `test/` — un fichier par module, `npm test`

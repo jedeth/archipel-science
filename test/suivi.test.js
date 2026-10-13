@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerProgression, enregistrerTentative, etatCompetence } from '../client/js/adaptatif.js';
 import { construireItem } from '../client/js/gabarits.js';
-import { competencesDuGabarit, mediane, bilanCompetence, courbeMaitrise, resumeEleve, dessinerCourbe } from '../client/js/suivi.js';
+import { competencesDuGabarit, competencesVoisines, echapperHtml, mediane, bilanCompetence, courbeMaitrise, resumeEleve, dessinerCourbe } from '../client/js/suivi.js';
 
 /** Joue n tentatives d'un item, justes ou fausses (le code d'erreur sinon). */
 function jouer(p, id, coefficients, resultats, temps = 4000) {
@@ -80,4 +80,20 @@ test('dessinerCourbe : un SVG accessible, autant de points que fournis, vide gra
   assert.ok(svg.includes('75 %'), 'le dernier taux est dans le libellé');
   const seul = dessinerCourbe([{ date: 'a', taux: 1 }]);
   assert.ok(seul.includes('<circle'), 'un seul point : un point, pas une ligne');
+});
+
+test('competencesVoisines : celles qu’une réinitialisation emporte avec elle (relecture)', () => {
+  // Les gabarits du niveau 1 entraînent DIST et SIGNE : effacer l'un touche l'autre.
+  assert.deepEqual(competencesVoisines('DIST'), ['SIGNE']);
+  assert.deepEqual(competencesVoisines('SIGNE').sort(), ['DIST', 'DOUBLE']);
+  assert.deepEqual(competencesVoisines('FACT_COMMUN'), [], 'seule sur ses gabarits');
+  assert.deepEqual(competencesVoisines('CANONIQUE'), []);
+  assert.deepEqual(competencesVoisines('INCONNUE'), []);
+});
+
+test('echapperHtml : ce qui vient des fichiers ne peut pas devenir une balise (relecture)', () => {
+  assert.equal(echapperHtml('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.equal(echapperHtml('a & "b"'), 'a &amp; &quot;b&quot;');
+  assert.equal(echapperHtml(null), '');
+  assert.equal(echapperHtml('la distributivité'), 'la distributivité');
 });
