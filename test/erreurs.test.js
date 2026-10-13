@@ -278,3 +278,12 @@ test('bonus réel : les trois erreurs du brief sont nommées et distinctes', () 
   assert.deepEqual([...codes].sort(), ['CANO_CARRE', 'CANO_MOITIE', 'CANO_SIGNE']);
   assert.deepEqual(diagnostiquer(item, { p: 2, q: -16 }).correction, ['x<sup>2</sup> + 6x − 7 = (x + 3)² − 9 − 7', '= (x + 3)² − 16']);
 });
+
+test('PRODUIT_NUL_COEF : le message désigne le facteur non divisé, ou les deux (relecture)', () => {
+  const nul = construireItem('N6_PRODUIT_NUL', { r1: 3, r2: -4, a1: 2, a2: 3 }); // (2x − 6)(3x + 12) = 0
+  const second = diagnostiquer(nul, { solutions: [3, -12] });
+  assert.equal(second.code, 'PRODUIT_NUL_COEF');
+  assert.ok(second.message.includes('3x = −12 donc x = −4') && !second.message.includes('2x = 6'));
+  const deux = diagnostiquer(nul, { solutions: [6, -12] });
+  assert.ok(deux.message.includes('2x = 6 donc x = 3') && deux.message.includes('3x = −12 donc x = −4'));
+});

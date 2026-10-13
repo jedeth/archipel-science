@@ -373,3 +373,15 @@ test('bonus : b pair non nul, c de −9 à 9, attendu entier', () => {
     assert.deepEqual(item.modes, ['trous', 'chasse']);
   }
 });
+
+test('aucun message de table ni d’attendu ne contient de HTML : ils s’affichent en texte (relecture)', () => {
+  for (const g of GABARITS) {
+    const h = creerHasard(900);
+    for (let i = 0; i < 100; i++) {
+      const item = tirerItem(g, h, { palier: 1 + (i % 3) });
+      const messages = g.erreursConnues(item).map((e) => e.message);
+      if (item.attendu.message) messages.push(item.attendu.message);
+      for (const m of messages) assert.ok(!m.includes('<'), `${g.id} : balise dans « ${m} »`);
+    }
+  }
+});

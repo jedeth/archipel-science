@@ -614,7 +614,7 @@ function erreurManquee(item) {
   return {
     reponse: { forme: 'aucune', coefficients: {} },
     code: 'RECO_MANQUEE',
-    message: `C’est bien une identité : ${versHtml(item.attendu.facteurs)}. Regarde le double produit et son signe.`,
+    message: `C’est bien une identité : ${versTexte(item.attendu.facteurs)}. Regarde le double produit et son signe.`,
   };
 }
 
@@ -677,7 +677,7 @@ const N5_RECO_AUCUNE = {
     const code = piege === 'somme' ? 'RECO_SOMME_CARRES' : 'RECO_FAUX_CARRE';
     const message = piege === 'somme'
       ? `x² + ${b * b} est une somme de deux carrés : aucune identité ne s’applique.`
-      : `Ce n’est pas un carré parfait : (x ${signe > 0 ? '+' : MOINS} ${b})² = ${versHtml(tentant)}, pas ${versHtml(enonce)}.`;
+      : `Ce n’est pas un carré parfait : (x ${signe > 0 ? '+' : MOINS} ${b})² = ${versTexte(tentant)}, pas ${versTexte(enonce)}.`;
     return { enonce, attendu: { forme: 'aucune', coefficients: {}, code, message }, structure: null, forme: 'aucune', second: '1' };
   },
   /** Les factorisations tentantes, toutes nommées du code du piège. */
@@ -713,6 +713,15 @@ const N5_RECO_AUCUNE = {
 // produits) : chaque item porte enonceHtml, et enonce reste le polynôme
 // développé que le juge compare. Puis une nature nouvelle : résoudre
 // (ax + b)(cx + d) = 0, les solutions toujours entières par construction.
+
+/**
+ * Une expression en texte brut pour un MESSAGE (affiché en textContent, pas
+ * en HTML) : l'exposant devient le caractère « ² ».
+ * Reçoit : un polynôme ou une forme. Renvoie : du texte sans balise.
+ */
+function versTexte(objet) {
+  return versHtml(objet).replaceAll('<sup>2</sup>', '²');
+}
 
 /** Le HTML d'un facteur linéaire entre parenthèses : « (2x + 1) ». */
 function parenthese(p) {
@@ -871,11 +880,18 @@ const N6_PRODUIT_NUL = {
         message: `Si ${versHtml([facteur({ x: a, 1: -a * r })])} = 0, alors x = ${nombreHtml(r)} : on change le signe en passant de l’autre côté.`,
       };
     };
-    const coef = (s1, s2) => ({
-      reponse: { solutions: [s1, s2] },
-      code: 'PRODUIT_NUL_COEF',
-      message: `Il reste à diviser par le coefficient de x : ${a1 > 1 ? `${a1}x = ${nombreHtml(a1 * r1)} donc x = ${nombreHtml(r1)}` : `${a2}x = ${nombreHtml(a2 * r2)} donc x = ${nombreHtml(r2)}`}.`,
-    });
+    // Le message désigne chaque facteur dont la solution n'a pas été divisée.
+    const division = (a, r) => `${a}x = ${nombreHtml(a * r)} donc x = ${nombreHtml(r)}`;
+    const coef = (s1, s2) => {
+      const etapes = [];
+      if (s1 !== r1) etapes.push(division(a1, r1));
+      if (s2 !== r2) etapes.push(division(a2, r2));
+      return {
+        reponse: { solutions: [s1, s2] },
+        code: 'PRODUIT_NUL_COEF',
+        message: `Il reste à diviser par le coefficient de x : ${etapes.join(' ; ')}.`,
+      };
+    };
     const candidates = [signe(-r1, r2), signe(r1, -r2), signe(-r1, -r2)];
     if (a1 > 1) candidates.push(coef(a1 * r1, r2));
     if (a2 > 1) candidates.push(coef(r1, a2 * r2));
