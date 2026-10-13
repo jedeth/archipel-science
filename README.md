@@ -18,12 +18,14 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 8. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
 9. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
 10. `client/js/creature.js` — le dragon : ses stades et son dessin
-11. `client/js/interface.js` — la page
-12. `serveur.js` — ce que fait le serveur (presque rien)
+11. `client/js/saisie.js` — ce que les deux écrans de jeu partagent (consignes, saisie, retour)
+12. `client/js/defi.js` — le mode défi : règles, scène du monstre, cycle
+13. `client/js/interface.js` — la page
+14. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, stockage, interface)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, saisie, defi, stockage, interface)
 - `serveur.js` — connexion, garde, lecture et écriture de la progression
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git) et `progression/<compte>.json`
@@ -52,7 +54,9 @@ les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
 le mode forcé reçoit le mode admis le plus proche. « L'engin choisit » lui
 rend la main.
 Le dragon évolue avec les compétences maîtrisées et ne régresse jamais ;
-son nom se change dans les réglages.
+son nom se change dans les réglages. Le défi (un monstre qui avance, un
+record par niveau) se lance depuis la Carte sur un niveau dont toutes les
+compétences sont maîtrisées ; ses réglages sont dans `CONFIG` (`DEFI_*`).
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
 

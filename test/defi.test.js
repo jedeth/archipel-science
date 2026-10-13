@@ -155,5 +155,15 @@ test('libelleScene : la position en pas, le gel, l’arrivée', () => {
   assert.equal(libelleScene(d), 'Le temps est arrêté.');
   reprendre(d);
   arreter(d);
-  assert.equal(libelleScene(d), 'Le monstre est arrivé.');
+  assert.equal(libelleScene(d), 'Partie arrêtée.', 'arrêté par l’élève : le monstre n’est pas arrivé');
+  const e = creerDefi(4);
+  for (let i = 0; i < CONFIG.DEFI_DISTANCE; i++) avancer(e);
+  assert.equal(libelleScene(e), 'Le monstre est arrivé.');
+});
+
+test('dessinerScene : une partie arrêtée montre le monstre endormi, pas arrivé', () => {
+  const d = creerDefi(4);
+  avancer(d);
+  arreter(d);
+  assert.ok(dessinerScene(d, 3).includes('class="monstre endormi"'));
 });

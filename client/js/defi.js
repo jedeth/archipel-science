@@ -141,25 +141,35 @@ export function enregistrerDefi(progression, defi, duree, date = new Date().toIS
 // arrive) et c'est la feuille de style qui montre ou cache. Sa position est
 // une transformation CSS, pour que le pas glisse.
 
-/** Abscisse du départ et de l'arrivée du monstre (son coin gauche), en unités SVG. */
+/** Abscisse du départ et de l'arrivée du monstre (son coin gauche), en unités SVG.
+ *  À l'arrivée, il s'assoit devant la flamme du dragon (x 250 à 268), sans la couvrir. */
 const X_DEPART = 24;
-const X_ARRIVEE = 236;
+const X_ARRIVEE = 186;
 
 /** L'abscisse du monstre au jalon i (0 = départ, DEFI_DISTANCE = arrivée). */
 function xJalon(i) {
   return X_DEPART + ((X_ARRIVEE - X_DEPART) * i) / CONFIG.DEFI_DISTANCE;
 }
 
-/** L'état du monstre : arrivé (défi fini), endormi (gelé), en marche sinon. */
+/** Vrai si le monstre est arrivé (et pas seulement si la partie est finie : l'élève peut avoir arrêté). */
+function estArrive(defi) {
+  return defi.position >= CONFIG.DEFI_DISTANCE;
+}
+
+/**
+ * L'état du monstre : arrivé ; endormi (temps gelé, ou partie arrêtée par
+ * l'élève : il n'a plus rien à faire) ; en marche sinon.
+ */
 function etatMonstre(defi) {
-  if (defi.fini) return 'arrive';
-  if (defi.gele) return 'endormi';
+  if (estArrive(defi)) return 'arrive';
+  if (defi.gele || defi.fini) return 'endormi';
   return 'marche';
 }
 
 /** Le libellé accessible de la scène, par état. Reçoit : le défi. Renvoie : du texte. */
 export function libelleScene(defi) {
-  if (defi.fini) return 'Le monstre est arrivé.';
+  if (estArrive(defi)) return 'Le monstre est arrivé.';
+  if (defi.fini) return 'Partie arrêtée.';
   if (defi.gele) return 'Le temps est arrêté.';
   const reste = CONFIG.DEFI_DISTANCE - defi.position;
   return `Le monstre est à ${reste} pas du dragon.`;
@@ -196,7 +206,7 @@ export function dessinerScene(defi, stade) {
     + `<line class="sol" x1="8" y1="92" x2="352" y2="92"/>`
     + jalons
     + `<svg class="creature dragon-scene" x="270" y="2" width="90" height="96" viewBox="0 0 120 120">${corpsDragon(stade)}</svg>`
-    + `<path class="feu flamme-defi" d="M268 46 Q252 40 244 52 Q254 50 258 56 Q250 60 248 66 Q260 60 268 56 Z"/>`
+    + `<path class="feu flamme-defi" d="M270 46 Q258 40 250 50 Q258 50 262 55 Q254 59 252 66 Q262 61 270 56 Z"/>`
     + dessinerMonstre(etatMonstre(defi))
     + `</svg>`;
 }
