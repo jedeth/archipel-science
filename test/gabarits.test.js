@@ -356,3 +356,20 @@ test('niveau 6, produit nul : solutions entières distinctes, une racine nulle s
   assert.ok(g.erreursConnues(item0).every((e) => e.reponse.solutions.every((s) => !Object.is(s, -0))), 'jamais −0');
   assert.ok(!g.erreursConnues(item0).some((e) => e.reponse.solutions.includes(0) && e.reponse.solutions.includes(3)), 'pas de variante égale à la juste');
 });
+
+// ── Tranche 4 : bonus ───────────────────────────────────────────────────────
+
+test('bonus : b pair non nul, c de −9 à 9, attendu entier', () => {
+  const g = gabaritParId('BONUS_CANONIQUE');
+  const h = creerHasard(700);
+  for (let i = 0; i < 500; i++) {
+    const item = tirerItem(g, h);
+    const { b, c } = item.coefficients;
+    assert.ok(b % 2 === 0 && b !== 0 && Math.abs(b) <= 8);
+    assert.ok(c >= -9 && c <= 9);
+    assert.ok(Number.isInteger(item.attendu.p) && Number.isInteger(item.attendu.q));
+    assert.equal(item.attendu.p, b / 2);
+    assert.equal(item.attendu.q, c - (b * b) / 4);
+    assert.deepEqual(item.modes, ['trous', 'chasse']);
+  }
+});

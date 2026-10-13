@@ -886,6 +886,56 @@ const N6_PRODUIT_NUL = {
   },
 };
 
+// ── Bonus : forme canonique ──────────────────────────────────────────────────
+// x² + bx + c = (x + b/2)² + (c − b²/4), avec b PAIR pour rester en entiers
+// (brief). Une nature nouvelle : la réponse est la paire { p, q }.
+
+/**
+ * « (x + 3)² − 16 », avec les signes typographiques, pour la correction.
+ * Reçoit : p et q entiers. Renvoie : du texte (sans « + 0 » quand q est nul).
+ */
+function canoniqueHtml(p, q) {
+  const dedans = p === 0 ? 'x' : `x ${p < 0 ? MOINS : '+'} ${Math.abs(p)}`;
+  const fin = q === 0 ? '' : ` ${q < 0 ? MOINS : '+'} ${Math.abs(q)}`;
+  return `(${dedans})²${fin}`;
+}
+
+const BONUS_CANONIQUE = {
+  id: 'BONUS_CANONIQUE',
+  niveau: 7,
+  sens: 'canonique',
+  competences: ['CANONIQUE'],
+  modes: ['trous', 'chasse'],
+  // b pair de −8 à 8 sans 0 (2 × un entier de −4 à 4 sans 0), c de −9 à 9.
+  tirer(h) {
+    return { b: 2 * h.entierSauf(-4, 4, [0]), c: h.entier(-9, 9) };
+  },
+  construire({ b, c }) {
+    return { enonce: polynome({ x2: 1, x: b, 1: c }), attendu: { p: b / 2, q: c - (b * b) / 4 }, structure: null, forme: null, second: '1' };
+  },
+  /** Les trois erreurs du brief : b au lieu de b/2 (deux variantes), p² non retranché, signe de p inversé. */
+  erreursConnues(item) {
+    const { b, c } = item.coefficients;
+    const p = b / 2;
+    const q = c - (b * b) / 4;
+    const moitie = `Le double produit vaut ${nombreHtml(b)}x, donc dans la parenthèse c’est la moitié : ${nombreHtml(p)}.`;
+    return [
+      { reponse: { p: b, q: c - b * b }, code: 'CANO_MOITIE', message: moitie },
+      { reponse: { p: b, q: c }, code: 'CANO_MOITIE', message: moitie },
+      { reponse: { p, q: c }, code: 'CANO_CARRE', message: `(x ${p < 0 ? MOINS : '+'} ${Math.abs(p)})² fait apparaître ${p * p} en trop : il faut le retrancher, ${nombreHtml(c)} − ${p * p} = ${nombreHtml(q)}.` },
+      { reponse: { p: -p, q }, code: 'CANO_SIGNE', message: `Le signe dans la parenthèse est celui de ${nombreHtml(b)}x : (x ${p < 0 ? MOINS : '+'} ${Math.abs(p)})².` },
+    ];
+  },
+  correction(item) {
+    const { b, c } = item.coefficients;
+    const p = b / 2;
+    return [
+      `${versHtml(item.enonce)} = (x ${p < 0 ? MOINS : '+'} ${Math.abs(p)})² ${MOINS} ${p * p} ${c < 0 ? MOINS : '+'} ${Math.abs(c)}`,
+      `= ${canoniqueHtml(p, c - p * p)}`,
+    ];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
 export const GABARITS = [
@@ -897,6 +947,7 @@ export const GABARITS = [
   N4_DIFF_DEV, N4_DIFF_FACT,
   N5_RECO_CARRE_PLUS, N5_RECO_CARRE_MOINS, N5_RECO_DIFF, N5_RECO_AUCUNE,
   N6_COMPOSE_DIFF, N6_COMPOSE_COMMUN, N6_PRODUIT_NUL,
+  BONUS_CANONIQUE,
 ];
 
 export function gabaritParId(id) {

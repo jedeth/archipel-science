@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { egal, developper } from '../client/js/moteur.js';
-import { GABARITS, construireItem, tirerItem } from '../client/js/gabarits.js';
+import { GABARITS, construireItem, tirerItem, gabaritParId } from '../client/js/gabarits.js';
 import { diagnostiquer, MESSAGE_CALCUL, MESSAGE_RECO_MANQUEE } from '../client/js/erreurs.js';
 
 test('développement juste', () => {
@@ -264,4 +264,17 @@ test('niveau 6 réel : COMPOSE_SIGNE nommée, PRODUIT_NUL_COEF nommée', () => {
   // Le message désigne le facteur dont le signe a été inversé.
   assert.ok(diagnostiquer(nul, { solutions: [3, 4] }).message.includes('x + 4) = 0, alors x = −4'));
   assert.ok(diagnostiquer(nul, { solutions: [-3, -4] }).message.includes('2x − 6) = 0, alors x = 3'));
+});
+
+test('bonus réel : les trois erreurs du brief sont nommées et distinctes', () => {
+  const item = construireItem('BONUS_CANONIQUE', { b: 6, c: -7 }); // x² + 6x − 7 = (x + 3)² − 16
+  assert.deepEqual(diagnostiquer(item, { p: 3, q: -16 }), { juste: true });
+  assert.equal(diagnostiquer(item, { p: 6, q: -43 }).code, 'CANO_MOITIE');
+  assert.equal(diagnostiquer(item, { p: 6, q: -7 }).code, 'CANO_MOITIE');
+  assert.equal(diagnostiquer(item, { p: 3, q: -7 }).code, 'CANO_CARRE');
+  assert.equal(diagnostiquer(item, { p: -3, q: -16 }).code, 'CANO_SIGNE');
+  assert.equal(diagnostiquer(item, { p: 2, q: -16 }).code, 'CALCUL');
+  const codes = new Set(gabaritParId('BONUS_CANONIQUE').erreursConnues(item).map((e) => e.code));
+  assert.deepEqual([...codes].sort(), ['CANO_CARRE', 'CANO_MOITIE', 'CANO_SIGNE']);
+  assert.deepEqual(diagnostiquer(item, { p: 2, q: -16 }).correction, ['x<sup>2</sup> + 6x − 7 = (x + 3)² − 9 − 7', '= (x + 3)² − 16']);
 });
