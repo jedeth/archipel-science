@@ -5,7 +5,7 @@ import { creerHasard } from '../client/js/hasard.js';
 import { egal, developper, versHtml, estFactorisee } from '../client/js/moteur.js';
 import { NATURES } from '../client/js/natures.js';
 import {
-  FORMES, NIVEAUX, LIBELLES_COMPETENCES, GABARITS, gabaritParId, tirerItem, construireItem, FORMES_HISTORIQUES, MODES_PAR_DEFAUT,
+  FORMES, NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS, GABARITS, gabaritParId, tirerItem, construireItem, FORMES_HISTORIQUES, MODES_PAR_DEFAUT,
 } from '../client/js/gabarits.js';
 
 test('chaque niveau ne cite que des compétences libellées', () => {
@@ -384,4 +384,17 @@ test('aucun message de table ni d’attendu ne contient de HTML : ils s’affich
       for (const m of messages) assert.ok(!m.includes('<'), `${g.id} : balise dans « ${m} »`);
     }
   }
+});
+
+test('chaque code d’erreur des tables, de l’attendu et du juge a un libellé court', () => {
+  const codes = new Set(['CALCUL', 'RECO_FORME', 'FACT_INCOMPLETE', 'RECO_MANQUEE']);
+  for (const g of GABARITS) {
+    const h = creerHasard(777);
+    for (let i = 0; i < 100; i++) {
+      const item = tirerItem(g, h, { palier: 1 + (i % 3) });
+      for (const e of g.erreursConnues(item)) codes.add(e.code);
+      if (item.attendu.code) codes.add(item.attendu.code);
+    }
+  }
+  for (const code of codes) assert.ok(typeof LIBELLES_ERREURS[code] === 'string' && LIBELLES_ERREURS[code].length > 3, `libellé manquant : ${code}`);
 });

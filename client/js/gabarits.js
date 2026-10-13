@@ -30,6 +30,36 @@ export const LIBELLES_COMPETENCES = {
 };
 
 /**
+ * Les erreurs nommées, écrites pour le parent : la page parent compte les
+ * erreurs par type, et un code (SIGNE_MANGE) ne se lit pas d'un coup d'œil.
+ */
+export const LIBELLES_ERREURS = {
+  CALCUL: 'erreur de calcul (sans nom)',
+  DIST_PARTIELLE: 'distributivité incomplète',
+  SIGNE_MANGE: 'signe devant la parenthèse oublié',
+  DOUBLE_PARTIELLE: 'double distributivité incomplète',
+  CROISE_SIGNE: 'signe d’un terme croisé',
+  CROISE_SOMME: 'termes croisés non additionnés',
+  FACT_RESTE_FAUX: 'reste de la factorisation faux',
+  FACT_INCOMPLETE: 'factorisation incomplète',
+  DP_OUBLIE: 'double produit oublié',
+  DP_MOITIE: 'double produit divisé par deux',
+  SIGNE_CARRE: 'signe du carré',
+  CARRE_COEF: 'carré d’un coefficient',
+  DIFF_SIGNE: 'signe de la différence de carrés',
+  RECO_FORME: 'mauvaise forme choisie',
+  RECO_MANQUEE: 'identité non reconnue',
+  RECO_FAUX_CARRE: 'faux carré pris pour une identité',
+  RECO_SOMME_CARRES: 'somme de carrés prise pour une identité',
+  COMPOSE_SIGNE: 'signe dans l’expression composée',
+  PRODUIT_NUL_SIGNE: 'signe d’une solution',
+  PRODUIT_NUL_COEF: 'division par le coefficient oubliée',
+  CANO_MOITIE: 'moitié de b oubliée',
+  CANO_CARRE: 'carré non retranché',
+  CANO_SIGNE: 'signe dans la parenthèse canonique',
+};
+
+/**
  * Les niveaux, dans l'ordre de la Carte. `prerequis` : les niveaux à
  * maîtriser pour ouvrir celui-ci (par défaut, le précédent). Le bonus
  * demande les niveaux 4 et 5, pas le 6 (brief, niveau BONUS), et porte
