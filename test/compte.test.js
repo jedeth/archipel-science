@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { PassThrough } from 'node:stream';
-import { ajouterCompte, changerMotDePasse, demanderSansEcho } from '../outils/compte.js';
+import { ajouterCompte, changerMotDePasse, demanderSansEcho, cheminComptes } from '../outils/compte.js';
 
 test('ajouterCompte hache le mot de passe et refuse les doublons et les identifiants invalides', () => {
   const comptes = ajouterCompte([], 'eleve', 'eleve', 'secret123');
@@ -34,4 +34,10 @@ test('demanderSansEcho lit deux lignes arrivées par un tube en un seul paquet',
   const seconde = await demanderSansEcho('Encore : ', entree, sortie);
   assert.equal(premiere, 'abc');
   assert.equal(seconde, 'abc');
+});
+
+test('cheminComptes : data/ du dépôt par défaut, le dossier de DATA sinon (pour ne pas toucher les vrais comptes)', () => {
+  assert.ok(cheminComptes({}).endsWith('/data/comptes.json'));
+  assert.equal(cheminComptes({ DATA: '/tmp/essai' }), '/tmp/essai/comptes.json');
+  assert.equal(cheminComptes({ DATA: '' }).endsWith('/data/comptes.json'), true, 'une variable vide ne compte pas');
 });

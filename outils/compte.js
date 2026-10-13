@@ -4,6 +4,7 @@
 //   node outils/compte.js creer <identifiant> <eleve|parent>
 //   node outils/compte.js mot-de-passe <identifiant>
 //   node outils/compte.js lister
+// Le fichier visé est data/comptes.json du dépôt ; DATA=<dossier> en vise un autre.
 //
 // Le mot de passe est demandé au clavier, sans écho, et haché avec bcrypt :
 // data/comptes.json ne contient jamais un mot de passe en clair. En production :
@@ -98,9 +99,20 @@ export function demanderSansEcho(invite, entree = process.stdin, sortie = proces
   });
 }
 
+/**
+ * Où vit le fichier des comptes : `data/comptes.json` du dépôt, ou le dossier
+ * que donne la variable d'environnement DATA (le serveur de test en utilise
+ * un autre ; sans cela, un essai écrirait dans les vrais comptes).
+ * Reçoit : l'environnement (process.env par défaut). Renvoie : un chemin.
+ */
+export function cheminComptes(env = process.env) {
+  const racine = env.DATA ? env.DATA : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+  return path.join(racine, 'comptes.json');
+}
+
 async function principal() {
   const [commande, identifiant, role] = process.argv.slice(2);
-  const chemin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'comptes.json');
+  const chemin = cheminComptes();
   const comptes = lireComptes(chemin);
   if (commande === 'lister') {
     for (const c of comptes) console.log(`${c.identifiant}\t${c.role}`);
