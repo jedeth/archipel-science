@@ -215,6 +215,19 @@ test('canonique : juste, erreur nommée, CALCUL', () => {
   assert.equal(diagnostiquer(itemCano, { p: 2, q: -16 }).code, 'CALCUL');
 });
 
+test('niveau 5 réel : x² − 6x + 8 → « aucune » juste, (x − 3)² nommée, et la correction ne nie pas la factorisation (Review Focus 1)', () => {
+  const item = construireItem('N5_RECO_AUCUNE', { piege: 'fauxCarre', b: 3, c: 8, signe: -1 });
+  assert.deepEqual(diagnostiquer(item, { forme: 'aucune', coefficients: {} }), { juste: true });
+  const d = diagnostiquer(item, { forme: 'carre', coefficients: { a: 1, b: -3 } });
+  assert.equal(d.code, 'RECO_FAUX_CARRE');
+  assert.ok(d.correction.join(' ').includes('Aucune identité'));
+  assert.ok(!d.correction.join(' ').toLowerCase().includes('ne se factorise pas'));
+  const somme = construireItem('N5_RECO_AUCUNE', { piege: 'somme', b: 3, c: 0, signe: 1 });
+  assert.equal(diagnostiquer(somme, { forme: 'diff', coefficients: { a: 1, b: 3, c: 1, d: 3 } }).code, 'RECO_SOMME_CARRES');
+  const ident = construireItem('N5_RECO_CARRE_PLUS', { a: 2, b: 3, second: '1' });
+  assert.equal(diagnostiquer(ident, { forme: 'aucune', coefficients: {} }).code, 'RECO_MANQUEE');
+});
+
 // ── Vérification générique : chaque erreur connue est reconnue ──────────────
 for (const g of GABARITS) {
   test(`${g.id} : chaque erreur connue est nommée sur cent tirages`, () => {

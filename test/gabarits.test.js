@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { egal, developper, versHtml } from '../client/js/moteur.js';
+import { NATURES } from '../client/js/natures.js';
 import {
   FORMES, NIVEAUX, LIBELLES_COMPETENCES, GABARITS, gabaritParId, tirerItem, construireItem, FORMES_HISTORIQUES, MODES_PAR_DEFAUT,
 } from '../client/js/gabarits.js';
@@ -60,12 +61,23 @@ for (const g of GABARITS) {
         for (const e of g.erreursConnues(item)) {
           assert.ok(!egal(e.reponse, item.attendu), `${g.id} ${e.code} coïncide avec la réponse juste`);
         }
-      } else {
+      } else if (item.sens === 'factoriser') {
         assert.ok(FORMES[item.forme], `${g.id} : forme ${item.forme}`);
-        assert.ok(egal(developper(item.attendu.facteurs), item.enonce), `${g.id} : l'attendu ne redonne pas l'énoncé`);
+        // Un piège « aucune identité » n'a pas de facteurs ; ses erreurs sont des formes.
+        if (item.attendu.forme !== 'aucune') {
+          assert.ok(egal(developper(item.attendu.facteurs), item.enonce), `${g.id} : l'attendu ne redonne pas l'énoncé`);
+        }
         for (const e of g.erreursConnues(item)) {
+          if (e.reponse.forme === 'aucune') continue;
           const developpe = developper(FORMES[e.reponse.forme].assembler(e.reponse.coefficients, item.second));
           assert.ok(!egal(developpe, item.enonce), `${g.id} ${e.code} coïncide avec la réponse juste`);
+        }
+      } else {
+        // Résoudre, canonique : la nature sait comparer ; la table ne coïncide jamais avec la juste.
+        const nature = NATURES[item.sens];
+        const juste = nature.versPolynome(item, item.attendu);
+        for (const e of g.erreursConnues(item)) {
+          assert.ok(!egal(nature.versPolynome(item, e.reponse), juste), `${g.id} ${e.code} coïncide avec la réponse juste`);
         }
       }
       assert.ok(g.correction(item).length >= 1);
@@ -255,4 +267,47 @@ test('construireItem pose formes, modes et enonceHtml', () => {
   assert.equal(item.enonceHtml, undefined);
   assert.ok(FORMES.aucune && FORMES.aucune.trous.length === 0 && FORMES.aucune.assembler({}, '1') === null);
   assert.ok(!FORMES_HISTORIQUES.includes('aucune'));
+});
+
+// ── Tranche 4 : niveau 5 ────────────────────────────────────────────────────
+
+test('niveau 5 : quatre gabarits RECO, formes et modes restreints', () => {
+  const ids = GABARITS.filter((g) => g.niveau === 5).map((g) => g.id).sort();
+  assert.deepEqual(ids, ['N5_RECO_AUCUNE', 'N5_RECO_CARRE_MOINS', 'N5_RECO_CARRE_PLUS', 'N5_RECO_DIFF']);
+  for (const g of GABARITS.filter((x) => x.niveau === 5)) {
+    assert.deepEqual(g.competences, ['RECO']);
+    assert.deepEqual(g.formes, ['carre', 'diff', 'aucune']);
+    assert.deepEqual(g.modes, ['trous', 'chasse']);
+  }
+});
+
+test('niveau 5 : les pièges ne sont jamais une identité, et l’attendu porte son code', () => {
+  const g = gabaritParId('N5_RECO_AUCUNE');
+  const h = creerHasard(500);
+  const pieges = new Set();
+  for (let i = 0; i < 300; i++) {
+    const item = tirerItem(g, h);
+    const { piege, b, c } = item.coefficients;
+    pieges.add(piege);
+    assert.equal(item.attendu.forme, 'aucune');
+    assert.ok(['RECO_SOMME_CARRES', 'RECO_FAUX_CARRE'].includes(item.attendu.code));
+    const e = item.enonce;
+    if (piege === 'somme') assert.ok(!('x' in e) && e['1'] === b * b && e['1'] > 0);
+    if (piege === 'fauxCarre') assert.ok(Math.abs(e.x) === 2 * b && e['1'] !== b * b && e['1'] >= 1);
+    if (piege === 'fauxDouble') assert.ok(Math.abs(e.x) !== 2 * b && e['1'] === b * b && Math.abs(e.x) === c);
+  }
+  assert.deepEqual([...pieges].sort(), ['fauxCarre', 'fauxDouble', 'somme']);
+});
+
+test('niveau 5 : une identité tirée sans seconde lettre, a de 1 à 3', () => {
+  const h = creerHasard(501);
+  for (const id of ['N5_RECO_CARRE_PLUS', 'N5_RECO_CARRE_MOINS', 'N5_RECO_DIFF']) {
+    for (let i = 0; i < 50; i++) {
+      const item = tirerItem(gabaritParId(id), h);
+      assert.equal(item.coefficients.second, '1');
+      assert.ok(item.coefficients.a >= 1 && item.coefficients.a <= 3);
+      assert.ok(egal(developper(item.attendu.facteurs), item.enonce));
+      assert.ok(gabaritParId(id).erreursConnues(item).some((e) => e.code === 'RECO_MANQUEE'));
+    }
+  }
 });

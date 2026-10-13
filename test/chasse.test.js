@@ -93,11 +93,17 @@ for (const g of GABARITS) {
     const h = creerHasard(400);
     for (let i = 0; i < 100; i++) {
       const item = tirerItem(g, h, { palier: 1 + (i % 3) });
-      const { propositions } = preparerChasse(item, h);
-      assert.equal(propositions.length, 4, `${g.id} : ${propositions.length} propositions`);
+      const { propositions, nbNommees } = preparerChasse(item, h);
+      // Un piège « aucune identité » n'a pas de bouche-trou (rien à décaler) :
+      // ses propositions sont sa table et la juste, parfois moins de quatre ;
+      // il n'est alors pas éligible à la chasse (moins de deux nommées).
+      const attenduAucune = item.attendu.forme === 'aucune';
+      if (attenduAucune && propositions.length < 4) assert.ok(nbNommees < 2, `${g.id} : ${propositions.length} propositions mais éligible`);
+      else assert.equal(propositions.length, 4, `${g.id} : ${propositions.length} propositions`);
+      const n = propositions.length;
       assert.equal(propositions.filter((p) => p.juste).length, 1);
-      assert.equal(new Set(propositions.map((p) => cle(item, p.reponse))).size, 4, `${g.id} : doublon`);
-      assert.equal(new Set(propositions.map((p) => p.html)).size, 4, `${g.id} : deux HTML identiques`);
+      assert.equal(new Set(propositions.map((p) => cle(item, p.reponse))).size, n, `${g.id} : doublon`);
+      assert.equal(new Set(propositions.map((p) => p.html)).size, n, `${g.id} : deux HTML identiques`);
       for (const p of propositions) {
         const d = diagnostiquer(item, p.reponse);
         assert.equal(d.juste, p.juste, `${g.id} : ${p.html}`);
@@ -123,4 +129,16 @@ test('un bouche-trou ne fait jamais disparaître un coefficient (pas de « 7(7x)
     const { propositions } = preparerChasse(item, creerHasard(graine));
     for (const p of propositions) assert.ok('x' in p.reponse, p.html);
   }
+});
+
+test('niveau 5 réel : « Aucune identité » est la juste d’un piège, et éligible pour la somme de carrés', () => {
+  const somme = construireItem('N5_RECO_AUCUNE', { piege: 'somme', b: 3, c: 0, signe: 1 });
+  const { propositions, nbNommees } = preparerChasse(somme, creerHasard(9));
+  assert.ok(propositions.find((p) => p.juste).html === 'Aucune identité');
+  assert.equal(propositions.length, 4);
+  assert.equal(nbNommees, 3);
+  const ident = construireItem('N5_RECO_DIFF', { a: 1, b: 3, second: '1' });
+  const r = preparerChasse(ident, creerHasard(10));
+  assert.ok(r.propositions.some((p) => p.html === 'Aucune identité' && p.code === 'RECO_MANQUEE'));
+  assert.ok(r.nbNommees >= 2);
 });

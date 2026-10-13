@@ -579,6 +579,134 @@ const N4_DIFF_FACT = {
   },
 };
 
+// ── Niveau 5 : reconnaissance ────────────────────────────────────────────────
+// « Quelle identité s'applique, ou aucune ? » Trois gabarits reprennent les
+// identités du niveau 4 (sans seconde lettre) et un quatrième pose les
+// pièges du brief. Tous offrent trois formes : (…)², (… + …)(… − …) et
+// « Aucune identité ». Pas de tuiles : elles donneraient la forme.
+
+/** Les formes offertes au niveau 5 : les deux identités, et « aucune ». */
+const FORMES_RECO = ['carre', 'diff', 'aucune'];
+/** Les modes admis au niveau 5 : pas de tuiles, elles trahiraient la forme. */
+const MODES_RECO = ['trous', 'chasse'];
+
+/**
+ * Tire a de 1 à 3, b de 1 à 9, premiers entre eux, jamais de seconde lettre :
+ * au niveau 5 on reconnaît, on ne jongle pas avec deux lettres.
+ * Reçoit : le générateur. Renvoie : { a, b, second: '1' }.
+ */
+function tirerReco(h) {
+  let a;
+  let b;
+  do {
+    a = h.entier(1, 3);
+    b = h.entier(1, 9);
+  } while (pgcd(a, b) !== 1);
+  return { a, b, second: '1' };
+}
+
+/**
+ * L'erreur « aucune identité » répondue à une vraie identité (RECO_MANQUEE,
+ * le miroir des deux erreurs nommées du brief).
+ * Reçoit : l'item. Renvoie : une entrée de table.
+ */
+function erreurManquee(item) {
+  return {
+    reponse: { forme: 'aucune', coefficients: {} },
+    code: 'RECO_MANQUEE',
+    message: `C’est bien une identité : ${versHtml(item.attendu.facteurs)}. Regarde le double produit et son signe.`,
+  };
+}
+
+/**
+ * Un gabarit de reconnaissance bâti sur un gabarit de factorisation du
+ * niveau 4 : même construction, mêmes erreurs, même correction, plus
+ * RECO_MANQUEE ; compétence RECO, formes et modes du niveau 5.
+ * Reçoit : l'identifiant du nouveau gabarit et le gabarit modèle.
+ * Renvoie : le gabarit du niveau 5.
+ */
+function gabaritReco(id, modele) {
+  return {
+    id,
+    niveau: 5,
+    sens: 'factoriser',
+    competences: ['RECO'],
+    formes: FORMES_RECO,
+    modes: MODES_RECO,
+    tirer: tirerReco,
+    construire: modele.construire,
+    erreursConnues: (item) => [...modele.erreursConnues(item), erreurManquee(item)],
+    correction: modele.correction,
+  };
+}
+
+const N5_RECO_CARRE_PLUS = gabaritReco('N5_RECO_CARRE_PLUS', N4_CARRE_PLUS_FACT);
+const N5_RECO_CARRE_MOINS = gabaritReco('N5_RECO_CARRE_MOINS', N4_CARRE_MOINS_FACT);
+const N5_RECO_DIFF = gabaritReco('N5_RECO_DIFF', N4_DIFF_FACT);
+
+/**
+ * Le gabarit des pièges : une expression qui RESSEMBLE à une identité sans
+ * en être une. La bonne réponse est « aucune identité » ; l'attendu porte
+ * le code et le message de l'erreur que fait l'élève qui factorise quand même.
+ */
+const N5_RECO_AUCUNE = {
+  id: 'N5_RECO_AUCUNE',
+  niveau: 5,
+  sens: 'factoriser',
+  competences: ['RECO'],
+  formes: FORMES_RECO,
+  modes: MODES_RECO,
+  // Trois pièges : somme de carrés x² + b² ; faux carré x² ± 2bx + c avec
+  // c ≠ b² ; faux double produit x² ± cx + b² avec c ≠ 2b.
+  tirer(h) {
+    const piege = h.choisir(['somme', 'fauxCarre', 'fauxDouble']);
+    if (piege === 'somme') return { piege, b: h.entier(1, 9), c: 0, signe: 1 };
+    const b = h.entier(1, 4);
+    const signe = h.choisir([1, -1]);
+    // Faux carré : c proche de b² (de b² − 3 à b² + 3), jamais b², jamais < 1.
+    if (piege === 'fauxCarre') return { piege, b, c: h.entierSauf(Math.max(1, b * b - 3), b * b + 3, [b * b]), signe };
+    // Faux double produit : le coefficient de x n'est pas 2b.
+    return { piege, b, c: h.entierSauf(1, 9, [2 * b]), signe };
+  },
+  construire({ piege, b, c, signe }) {
+    let enonce;
+    if (piege === 'somme') enonce = polynome({ x2: 1, 1: b * b });
+    else if (piege === 'fauxCarre') enonce = polynome({ x2: 1, x: 2 * b * signe, 1: c });
+    else enonce = polynome({ x2: 1, x: c * signe, 1: b * b });
+    const tentant = carre({ x: 1, 1: signe * b }); // le carré que l'élève pourrait croire voir
+    const code = piege === 'somme' ? 'RECO_SOMME_CARRES' : 'RECO_FAUX_CARRE';
+    const message = piege === 'somme'
+      ? `x² + ${b * b} est une somme de deux carrés : aucune identité ne s’applique.`
+      : `Ce n’est pas un carré parfait : (x ${signe > 0 ? '+' : MOINS} ${b})² = ${versHtml(tentant)}, pas ${versHtml(enonce)}.`;
+    return { enonce, attendu: { forme: 'aucune', coefficients: {}, code, message }, structure: null, forme: 'aucune', second: '1' };
+  },
+  /** Les factorisations tentantes, toutes nommées du code du piège. */
+  erreursConnues(item) {
+    const { piege, b, signe } = item.coefficients;
+    const { code, message } = item.attendu;
+    if (piege === 'somme') {
+      // x² + 9 : les deux carrés (x ± 3)² et la différence (x + 3)(x − 3)
+      // sont tentants ; avec « aucune », ce sont les quatre choix de la chasse.
+      return [
+        { reponse: { forme: 'carre', coefficients: { a: 1, b } }, code, message },
+        { reponse: { forme: 'carre', coefficients: { a: 1, b: -b } }, code, message },
+        { reponse: { forme: 'diff', coefficients: { a: 1, b, c: 1, d: b } }, code, message },
+      ];
+    }
+    return [{ reponse: { forme: 'carre', coefficients: { a: 1, b: signe * b } }, code, message }];
+  },
+  correction(item) {
+    const { piege, b, signe } = item.coefficients;
+    if (piege === 'somme') {
+      return [`${versHtml(item.enonce)} = x² + ${b}² : une somme de deux carrés.`, 'Aucune identité ne s’applique.'];
+    }
+    return [
+      `(x ${signe > 0 ? '+' : MOINS} ${b})² = ${versHtml(carre({ x: 1, 1: signe * b }))}, ce n’est pas ${versHtml(item.enonce)}.`,
+      'Aucune identité ne s’applique (l’expression peut avoir une autre factorisation, mais ce n’est pas une identité).',
+    ];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
 export const GABARITS = [
@@ -588,6 +716,7 @@ export const GABARITS = [
   N4_CARRE_PLUS_DEV, N4_CARRE_PLUS_FACT,
   N4_CARRE_MOINS_DEV, N4_CARRE_MOINS_FACT,
   N4_DIFF_DEV, N4_DIFF_FACT,
+  N5_RECO_CARRE_PLUS, N5_RECO_CARRE_MOINS, N5_RECO_DIFF, N5_RECO_AUCUNE,
 ];
 
 export function gabaritParId(id) {
