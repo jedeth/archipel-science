@@ -5,12 +5,14 @@
 // n'a pas toujours de touche moins. Sur ordinateur, taper « - » dans le champ
 // bascule aussi le signe. Un trou vide vaut zéro.
 //
-// Deux rendus : le développement (la structure est imposée, on remplit les
-// coefficients) et la factorisation (on choisit d'abord la forme par un
-// bouton, puis ses trous apparaissent).
+// Quatre rendus : le développement (la structure est imposée, on remplit les
+// coefficients), la factorisation (on choisit d'abord la forme parmi celles
+// que l'item offre, puis ses trous apparaissent ; « Aucune identité » n'a
+// pas de trou), les solutions d'une équation (« x = [ ] ou x = [ ] ») et la
+// forme canonique (« (x + [ ])² + [ ] »).
 //
-// Les deux fonctions pures du haut sont testées en Node ; le reste manipule
-// le DOM et se vérifie à l'écran.
+// Les fonctions pures du haut (interpréter, lire) sont testées en Node ; le
+// reste manipule le DOM et se vérifie à l'écran.
 
 import { monomeHtml, polynome, MOINS } from './moteur.js';
 import { FORMES } from './gabarits.js';
@@ -35,6 +37,25 @@ export function valeurDuTrou(signe, chiffres) {
   const absolu = parseInt(chiffres, 10);
   // « −0 » doit valoir 0 tout court : en JavaScript, -0 existe et se compare mal.
   return signe === MOINS && absolu !== 0 ? -absolu : absolu;
+}
+
+/**
+ * Deux solutions : les deux trous sont obligatoires ; null sinon. Deux
+ * solutions égales passent : c'est au juge de dire CALCUL.
+ * Reçoit : les deux valeurs lues (entier ou null). Renvoie : { solutions } ou null.
+ */
+export function solutionsDepuis(s1, s2) {
+  if (s1 === null || s2 === null) return null;
+  return { solutions: [s1, s2] };
+}
+
+/**
+ * La forme canonique : p est obligatoire, q vide vaut 0 ((x + 3)² tout court).
+ * Reçoit : les deux valeurs lues. Renvoie : { p, q } ou null.
+ */
+export function canoniqueDepuis(p, q) {
+  if (p === null) return null;
+  return { p, q: q ?? 0 };
 }
 
 // ── Un trou ──────────────────────────────────────────────────────────────────
@@ -174,12 +195,16 @@ function rendreMotif(zone, motif, second, surValider) {
 }
 
 /**
- * Affiche les boutons de forme, puis les trous de la forme choisie.
- * Reçoit : le conteneur, le monôme du second terme ('1' ou 'y'), la fonction de validation.
+ * Affiche les boutons de forme que l'item offre, puis les trous de la forme
+ * choisie. Une seule forme offerte : ses trous s'affichent d'emblée, sans
+ * bouton. « Aucune identité » est une forme sans trou.
+ * Reçoit : le conteneur, l'item (formes, second), la fonction de validation.
  * Renvoie : { lire() → { forme, coefficients } | null, focus() }.
  */
-export function rendreFactorisation(conteneur, second, surValider) {
+export function rendreFactorisation(conteneur, item, surValider) {
   conteneur.innerHTML = '';
+  // Un item ancien sans `formes` (progression rejouée) reçoit les formes historiques.
+  const formes = item.formes ?? Object.keys(FORMES).filter((f) => f !== 'aucune');
   const boutons = document.createElement('div');
   boutons.className = 'formes';
   boutons.setAttribute('role', 'group');
@@ -190,26 +215,90 @@ export function rendreFactorisation(conteneur, second, surValider) {
 
   let formeChoisie = null;
   let trous = [];
-  for (const [id, forme] of Object.entries(FORMES)) {
+  // Choisir une forme : on marque son bouton, on affiche ses trous (aucun
+  // pour « aucune identité », qui affiche une phrase à la place).
+  const choisir = (id, bouton) => {
+    formeChoisie = id;
+    for (const b of boutons.children) b.setAttribute('aria-pressed', String(b === bouton));
+    if (id === 'aucune') {
+      zone.innerHTML = '';
+      zone.textContent = 'Aucune identité ne s’applique.';
+      trous = [];
+      return;
+    }
+    trous = rendreMotif(zone, FORMES[id].motif, item.second, surValider);
+    trous[0].focus();
+  };
+  for (const id of formes) {
     const bouton = document.createElement('button');
     bouton.type = 'button';
-    bouton.innerHTML = libelleHtml(forme.libelle);
+    bouton.innerHTML = libelleHtml(FORMES[id].libelle);
     bouton.setAttribute('aria-pressed', 'false');
-    bouton.addEventListener('click', () => {
-      formeChoisie = id;
-      for (const b of boutons.children) b.setAttribute('aria-pressed', String(b === bouton));
-      trous = rendreMotif(zone, forme.motif, second, surValider);
-      trous[0].focus();
-    });
+    bouton.addEventListener('click', () => choisir(id, bouton));
     boutons.append(bouton);
   }
   conteneur.append(boutons, zone);
+  if (formes.length === 1) {
+    // Une seule forme : pas de choix à faire, on l'affiche tout de suite.
+    boutons.hidden = true;
+    choisir(formes[0], boutons.firstChild);
+  }
   return {
     lire() {
       if (!formeChoisie) return null;
+      if (formeChoisie === 'aucune') return { forme: 'aucune', coefficients: {} };
       const coefficients = lireTous(trous);
       return coefficients === null ? null : { forme: formeChoisie, coefficients };
     },
-    focus: () => boutons.firstChild.focus(),
+    focus: () => (formes.length === 1 && trous[0] ? trous[0].focus() : boutons.firstChild.focus()),
+  };
+}
+
+// ── Résoudre : « x = [ ] ou x = [ ] » ────────────────────────────────────────
+
+/**
+ * Deux trous pour les deux solutions d'une équation produit nul.
+ * Reçoit : le conteneur et la fonction de validation.
+ * Renvoie : { lire() → { solutions } | null, focus() }.
+ */
+export function rendreSolutions(conteneur, surValider) {
+  conteneur.innerHTML = '';
+  const zone = document.createElement('div');
+  zone.className = 'expression saisie';
+  const s1 = creerTrou('première solution');
+  const s2 = creerTrou('seconde solution');
+  zone.append('x = ', s1.element, operateur('ou'), 'x = ', s2.element);
+  conteneur.append(zone);
+  brancherEntree([s1, s2], surValider);
+  return {
+    lire: () => solutionsDepuis(s1.lire(), s2.lire()),
+    focus: () => s1.focus(),
+  };
+}
+
+// ── Forme canonique : « (x + [ ])² + [ ] » ───────────────────────────────────
+
+/**
+ * Deux trous pour p et q dans (x + p)² + q.
+ * Reçoit : le conteneur et la fonction de validation.
+ * Renvoie : { lire() → { p, q } | null, focus() }.
+ */
+export function rendreCanonique(conteneur, surValider) {
+  conteneur.innerHTML = '';
+  const zone = document.createElement('div');
+  zone.className = 'expression saisie';
+  const p = creerTrou('p');
+  const q = creerTrou('q');
+  // La parenthèse est un groupe insécable, comme dans rendreMotif.
+  const groupe = document.createElement('span');
+  groupe.className = 'groupe';
+  groupe.append('(x', operateur('+'), p.element, ')');
+  groupe.insertAdjacentHTML('beforeend', '<sup>2</sup>');
+  zone.append(groupe, operateur('+'), q.element);
+  conteneur.append(zone);
+  brancherEntree([p, q], surValider);
+  return {
+    lire: () => canoniqueDepuis(p.lire(), q.lire()),
+    focus: () => p.focus(),
   };
 }

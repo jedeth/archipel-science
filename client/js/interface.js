@@ -18,7 +18,7 @@ import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
-import { rendreDeveloppement, rendreFactorisation } from './trous.js';
+import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique } from './trous.js';
 import { preparerTuiles, rendreTuiles } from './tuiles.js';
 import { preparerChasse, rendreChasse } from './chasse.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
@@ -27,18 +27,45 @@ import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature
 const PALIERS_SERIE = [5, 10, 20];
 /** La clé locale du mode forcé : une commodité d'appareil, pas une donnée pédagogique. */
 const CLE_MODE = 'algebre.modeForce';
-/** La consigne par mode, [développer, factoriser]. */
+/** La consigne par mode puis par nature (la nature affichée : voir natureAffichee). */
 const CONSIGNES = {
-  trous: ['Développe et réduis :', 'Factorise :'],
-  tuiles: ['Développe et réduis, avec les tuiles :', 'Factorise, avec les tuiles :'],
-  chasse: ['Développer : laquelle est juste ?', 'Factoriser : laquelle est juste ?'],
+  trous: {
+    developper: 'Développe et réduis :',
+    factoriser: 'Factorise :',
+    reconnaitre: 'Quelle identité ? Factorise, ou choisis « aucune » :',
+    resoudre: 'Résous :',
+    canonique: 'Écris sous forme canonique :',
+  },
+  tuiles: {
+    developper: 'Développe et réduis, avec les tuiles :',
+    factoriser: 'Factorise, avec les tuiles :',
+  },
+  chasse: {
+    developper: 'Développer : laquelle est juste ?',
+    factoriser: 'Factoriser : laquelle est juste ?',
+    reconnaitre: 'Quelle identité ? Laquelle est juste ?',
+    resoudre: 'Résoudre : laquelle est juste ?',
+    canonique: 'Forme canonique : laquelle est juste ?',
+  },
 };
-/** Le rappel quand on valide sans rien avoir saisi, par mode. */
+/** Le rappel quand on valide sans rien avoir saisi, par mode puis par nature. */
 const MESSAGES_VIDE = {
-  trous: 'Remplis au moins un trou (et choisis la forme, pour une factorisation).',
+  trous: {
+    developper: 'Remplis au moins un trou.',
+    factoriser: 'Choisis la forme et remplis au moins un trou.',
+    reconnaitre: 'Choisis une forme et remplis-la, ou choisis « aucune ».',
+    resoudre: 'Remplis les deux solutions.',
+    canonique: 'Remplis au moins le premier trou.',
+  },
   tuiles: 'Pose au moins une tuile.',
   chasse: 'Choisis une proposition.',
 };
+
+/** La nature affichée : « reconnaitre » quand l'item offre « aucune », sinon son sens. */
+function natureAffichee(item) {
+  return item.formes?.includes('aucune') ? 'reconnaitre' : item.sens;
+}
+
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
 const $ = (id) => document.getElementById(id);
@@ -119,18 +146,24 @@ async function sauvegarder() {
 function nouvelItem() {
   etat.item = choisirItem(etat.progression, hasard, { modeForce: etat.modeForce });
   const { item } = etat;
-  $('consigne').textContent = CONSIGNES[item.mode][item.sens === 'developper' ? 0 : 1];
-  $('enonce').innerHTML = versHtml(item.enonce);
+  $('consigne').textContent = CONSIGNES[item.mode][natureAffichee(item)];
+  // Un énoncé que le moteur ne sait pas afficher (niveau 6) vient tout fait du gabarit.
+  $('enonce').innerHTML = item.enonceHtml ?? versHtml(item.enonce);
   const conteneur = $('saisie');
+  // Le rendu dépend du mode, puis, pour les trous, de la nature de la réponse.
   if (item.mode === 'tuiles') {
     const { tuiles } = preparerTuiles(item, hasard, { maxDistracteurs: CONFIG.TUILES_DISTRACTEURS_MAX });
     etat.saisie = rendreTuiles(conteneur, tuiles, item, valider);
   } else if (item.mode === 'chasse') {
     etat.saisie = rendreChasse(conteneur, preparerChasse(item, hasard).propositions);
+  } else if (item.sens === 'developper') {
+    etat.saisie = rendreDeveloppement(conteneur, item.structure, valider);
+  } else if (item.sens === 'factoriser') {
+    etat.saisie = rendreFactorisation(conteneur, item, valider);
+  } else if (item.sens === 'resoudre') {
+    etat.saisie = rendreSolutions(conteneur, valider);
   } else {
-    etat.saisie = item.sens === 'developper'
-      ? rendreDeveloppement(conteneur, item.structure, valider)
-      : rendreFactorisation(conteneur, item.second, valider);
+    etat.saisie = rendreCanonique(conteneur, valider);
   }
   $('retour').hidden = true;
   $('retour').className = 'retour';
@@ -146,7 +179,8 @@ async function valider() {
   if ($('valider').hidden) return; // déjà validé
   const reponse = etat.saisie.lire();
   if (reponse === null) {
-    afficherRetour({ juste: false, message: MESSAGES_VIDE[etat.item.mode] }, false);
+    const vide = MESSAGES_VIDE[etat.item.mode];
+    afficherRetour({ juste: false, message: typeof vide === 'string' ? vide : vide[natureAffichee(etat.item)] }, false);
     return;
   }
   const temps = Date.now() - etat.debut;
@@ -232,7 +266,8 @@ function rendreCarte() {
     const ouvert = ouverts.includes(niveau.numero);
     const bloc = document.createElement('section');
     bloc.className = `niveau ${ouvert ? '' : 'verrouille'}`;
-    bloc.innerHTML = `<h3>Niveau ${niveau.numero} — ${niveau.titre}${ouvert ? '' : ' (verrouillé)'}</h3>`;
+    // Le bonus s'annonce comme tel, sans numéro.
+    bloc.innerHTML = `<h3>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}${ouvert ? '' : ' (verrouillé)'}</h3>`;
     for (const code of niveau.competences) {
       const { taux, maitrisee, nbTentatives } = etatCompetence(etat.progression, code);
       const ligne = document.createElement('div');

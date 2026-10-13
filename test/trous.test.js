@@ -1,7 +1,7 @@
 // test/trous.test.js — les fonctions pures du composant de saisie.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interpreterSaisie, valeurDuTrou } from '../client/js/trous.js';
+import { interpreterSaisie, valeurDuTrou, solutionsDepuis, canoniqueDepuis } from '../client/js/trous.js';
 
 test('interpreterSaisie garde les chiffres et repère le moins', () => {
   assert.deepEqual(interpreterSaisie('12'), { chiffres: '12', basculer: false });
@@ -17,4 +17,17 @@ test('valeurDuTrou', () => {
   assert.equal(valeurDuTrou('−', '12'), -12);
   assert.equal(valeurDuTrou('+', ''), null);
   assert.equal(valeurDuTrou('−', '0'), 0);
+});
+
+test('solutionsDepuis : les deux trous obligatoires (Review Focus 2)', () => {
+  assert.deepEqual(solutionsDepuis(3, -4), { solutions: [3, -4] });
+  assert.equal(solutionsDepuis(null, -4), null);
+  assert.equal(solutionsDepuis(3, null), null);
+  assert.deepEqual(solutionsDepuis(3, 3), { solutions: [3, 3] }, 'deux solutions égales : au juge de dire CALCUL');
+});
+
+test('canoniqueDepuis : p obligatoire, q vide vaut 0', () => {
+  assert.deepEqual(canoniqueDepuis(3, -16), { p: 3, q: -16 });
+  assert.deepEqual(canoniqueDepuis(3, null), { p: 3, q: 0 });
+  assert.equal(canoniqueDepuis(null, 5), null);
 });
