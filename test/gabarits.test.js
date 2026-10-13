@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
-import { egal, developper, versHtml } from '../client/js/moteur.js';
+import { egal, developper, versHtml, estFactorisee } from '../client/js/moteur.js';
 import { NATURES } from '../client/js/natures.js';
 import {
   FORMES, NIVEAUX, LIBELLES_COMPETENCES, GABARITS, gabaritParId, tirerItem, construireItem, FORMES_HISTORIQUES, MODES_PAR_DEFAUT,
@@ -310,4 +310,49 @@ test('niveau 5 : une identité tirée sans seconde lettre, a de 1 à 3', () => {
       assert.ok(gabaritParId(id).erreursConnues(item).some((e) => e.code === 'RECO_MANQUEE'));
     }
   }
+});
+
+// ── Tranche 4 : niveau 6 ────────────────────────────────────────────────────
+
+test('niveau 6, composées : mille tirages sans facteur dégénéré ni contenu, enonceHtml présent', () => {
+  for (const id of ['N6_COMPOSE_DIFF', 'N6_COMPOSE_COMMUN']) {
+    const g = gabaritParId(id);
+    const h = creerHasard(600);
+    for (let i = 0; i < 1000; i++) {
+      const item = tirerItem(g, h);
+      assert.equal(item.forme, 'produit');
+      assert.deepEqual(item.formes, ['produit']);
+      assert.ok(typeof item.enonceHtml === 'string' && item.enonceHtml.includes(')'));
+      const { a, b, c, d } = item.attendu.coefficients;
+      assert.ok(a !== 0 && c !== 0 && b !== 0 && d !== 0, `${id} : facteur dégénéré ${JSON.stringify(item.attendu.coefficients)}`);
+      assert.ok(egal(developper(item.attendu.facteurs), item.enonce), `${id} : l'attendu ne redonne pas l'énoncé`);
+      // Pas de contenu : estFactorisee le vérifie, et le juge dirait FACT_INCOMPLETE sinon.
+      assert.ok(estFactorisee(item.attendu.facteurs), `${id} : contenu restant`);
+    }
+  }
+});
+
+test('niveau 6, produit nul : solutions entières distinctes, une racine nulle s’affiche (Review Focus 3)', () => {
+  const g = gabaritParId('N6_PRODUIT_NUL');
+  const h = creerHasard(601);
+  let zero = false;
+  for (let i = 0; i < 1000; i++) {
+    const item = tirerItem(g, h);
+    assert.equal(item.sens, 'resoudre');
+    assert.deepEqual(item.modes, ['trous', 'chasse']);
+    const [r1, r2] = item.attendu.solutions;
+    assert.ok(Number.isInteger(r1) && Number.isInteger(r2) && r1 !== r2);
+    assert.ok(item.enonceHtml.endsWith(' = 0'));
+    for (const e of g.erreursConnues(item)) {
+      const [s1, s2] = e.reponse.solutions;
+      assert.ok(s1 !== s2, `${e.code} : deux solutions égales`);
+      assert.ok(!(new Set([s1, s2]).size === 2 && [r1, r2].every((r) => [s1, s2].includes(r))), `${e.code} coïncide avec la juste`);
+    }
+    if (r1 === 0 || r2 === 0) zero = true;
+  }
+  assert.ok(zero, 'une racine nulle a été tirée');
+  const item0 = construireItem('N6_PRODUIT_NUL', { r1: 0, r2: 3, a1: 2, a2: 1 });
+  assert.equal(item0.enonceHtml, '(2x)(x − 3) = 0'); // le moteur n'ôte les parenthèses que pour « x » seul
+  assert.ok(g.erreursConnues(item0).every((e) => e.reponse.solutions.every((s) => !Object.is(s, -0))), 'jamais −0');
+  assert.ok(!g.erreursConnues(item0).some((e) => e.reponse.solutions.includes(0) && e.reponse.solutions.includes(3)), 'pas de variante égale à la juste');
 });

@@ -10,7 +10,7 @@
 // le niveau 1, qui est le plus simple, puis les autres niveaux, qui suivent le
 // même moule : tirer → construire → erreursConnues → correction.
 
-import { polynome, facteur, carre, multiplier, versHtml, MOINS } from './moteur.js';
+import { polynome, facteur, carre, multiplier, ajouter, soustraire, multiplierParEntier, versHtml, MOINS } from './moteur.js';
 
 // ── Libellés et niveaux ──────────────────────────────────────────────────────
 
@@ -707,6 +707,185 @@ const N5_RECO_AUCUNE = {
   },
 };
 
+// ── Niveau 6 : expressions composées et équation produit nul ─────────────────
+// Deux gabarits de factorisation dont l'énoncé est une expression que le
+// moteur ne sait pas afficher (une différence de carrés, une somme de
+// produits) : chaque item porte enonceHtml, et enonce reste le polynôme
+// développé que le juge compare. Puis une nature nouvelle : résoudre
+// (ax + b)(cx + d) = 0, les solutions toujours entières par construction.
+
+/** Le HTML d'un facteur linéaire entre parenthèses : « (2x + 1) ». */
+function parenthese(p) {
+  return `(${versHtml(p)})`;
+}
+
+const N6_COMPOSE_DIFF = {
+  id: 'N6_COMPOSE_DIFF',
+  niveau: 6,
+  sens: 'factoriser',
+  competences: ['COMPOSE'],
+  formes: ['produit'],
+  // A = ax + b, B = cx + d. On retire tant que (A + B) ou (A − B) serait un
+  // nombre, un multiple de x, ou aurait un contenu : la réponse attendue
+  // doit être une factorisation complète en deux facteurs du premier degré.
+  tirer(h) {
+    let a; let b; let c; let d;
+    do {
+      a = h.entier(1, 3); c = h.entier(1, 3);
+      b = h.entierSauf(-5, 5, [0]); d = h.entierSauf(-5, 5, [0]);
+    } while (a === c || b + d === 0 || b - d === 0 || pgcd(a + c, b + d) !== 1 || pgcd(a - c, b - d) !== 1);
+    return { a, b, c, d };
+  },
+  construire({ a, b, c, d }) {
+    const A = polynome({ x: a, 1: b });
+    const B = polynome({ x: c, 1: d });
+    return {
+      enonce: soustraire(carre(A), carre(B)),
+      enonceHtml: `${parenthese(A)}<sup>2</sup> ${MOINS} ${parenthese(B)}<sup>2</sup>`,
+      attendu: attenduFactorise('produit', { a: a + c, b: b + d, c: a - c, d: b - d }),
+      structure: null,
+      forme: 'produit',
+      second: '1',
+    };
+  },
+  erreursConnues(item) {
+    const { a, b, c, d } = item.coefficients;
+    const B = polynome({ x: c, 1: d });
+    return [{
+      // Dans A − B, le second terme de B n'a pas changé de signe.
+      reponse: { forme: 'produit', coefficients: { a: a + c, b: b + d, c: a - c, d: b + d } },
+      code: 'COMPOSE_SIGNE',
+      message: `Dans A − B, tout B change de signe : −${parenthese(B)} = ${versHtml(multiplierParEntier(B, -1))}.`,
+    }];
+  },
+  correction(item) {
+    const { a, b, c, d } = item.coefficients;
+    const A = polynome({ x: a, 1: b });
+    const B = polynome({ x: c, 1: d });
+    return [
+      `A = ${versHtml(A)} et B = ${versHtml(B)} : A² − B² = (A + B)(A − B)`,
+      `= ${parenthese(ajouter(A, B))}${parenthese(soustraire(A, B))}`,
+    ];
+  },
+};
+
+const N6_COMPOSE_COMMUN = {
+  id: 'N6_COMPOSE_COMMUN',
+  niveau: 6,
+  sens: 'factoriser',
+  competences: ['COMPOSE'],
+  formes: ['produit'],
+  // C = ax + b en facteur commun, P = cx + d, Q = ex + f, signe ± entre les
+  // deux produits. Le reste (P ± Q) ne doit être ni un nombre, ni kx, ni
+  // avoir un contenu.
+  tirer(h) {
+    let a; let b; let c; let d; let e; let f; let signe;
+    do {
+      a = h.entier(1, 3); b = h.entierSauf(-5, 5, [0]);
+      c = h.entier(1, 4); d = h.entierSauf(-6, 6, [0]);
+      e = h.entier(1, 4); f = h.entierSauf(-6, 6, [0]);
+      signe = h.choisir([1, -1]);
+    } while (pgcd(a, b) !== 1 || c + signe * e === 0 || d + signe * f === 0 || pgcd(c + signe * e, d + signe * f) !== 1);
+    return { a, b, c, d, e, f, signe };
+  },
+  construire({ a, b, c, d, e, f, signe }) {
+    const C = polynome({ x: a, 1: b });
+    const P = polynome({ x: c, 1: d });
+    const Q = polynome({ x: e, 1: f });
+    return {
+      enonce: ajouter(multiplier(C, P), multiplierParEntier(multiplier(C, Q), signe)),
+      enonceHtml: `${parenthese(C)}${parenthese(P)} ${signe > 0 ? '+' : MOINS} ${parenthese(C)}${parenthese(Q)}`,
+      attendu: attenduFactorise('produit', { a, b, c: c + signe * e, d: d + signe * f }),
+      structure: null,
+      forme: 'produit',
+      second: '1',
+    };
+  },
+  erreursConnues(item) {
+    const { a, b, c, d, e, f, signe } = item.coefficients;
+    const Q = polynome({ x: e, 1: f });
+    return [{
+      // Le signe devant le second produit n'a pas été distribué à f.
+      reponse: { forme: 'produit', coefficients: { a, b, c: c + signe * e, d: d - signe * f } },
+      code: 'COMPOSE_SIGNE',
+      message: signe < 0
+        ? `Le moins s’applique à tout ${parenthese(Q)} : −${parenthese(Q)} = ${versHtml(multiplierParEntier(Q, -1))}.`
+        : `On ajoute tout ${parenthese(Q)}, y compris ${nombreHtml(f)}.`,
+    }];
+  },
+  correction(item) {
+    const { a, b, c, d, e, f, signe } = item.coefficients;
+    const C = polynome({ x: a, 1: b });
+    const P = polynome({ x: c, 1: d });
+    const Q = polynome({ x: e, 1: f });
+    const reste = ajouter(P, multiplierParEntier(Q, signe));
+    return [
+      `Le facteur commun est ${parenthese(C)} : ${parenthese(C)}[${parenthese(P)} ${signe > 0 ? '+' : MOINS} ${parenthese(Q)}]`,
+      `= ${parenthese(C)}${parenthese(reste)}`,
+    ];
+  },
+};
+
+const N6_PRODUIT_NUL = {
+  id: 'N6_PRODUIT_NUL',
+  niveau: 6,
+  sens: 'resoudre',
+  competences: ['PRODUIT_NUL'],
+  modes: ['trous', 'chasse'],
+  // On tire les SOLUTIONS, puis les facteurs (a·x − a·r) : x = r est entier
+  // par construction, et a de 1 à 3 oblige parfois à diviser.
+  tirer(h) {
+    let r1; let r2;
+    do { r1 = h.entier(-9, 9); r2 = h.entier(-9, 9); } while (r1 === r2);
+    return { r1, r2, a1: h.entier(1, 3), a2: h.entier(1, 3) };
+  },
+  construire({ r1, r2, a1, a2 }) {
+    const f1 = facteur({ x: a1, 1: -a1 * r1 });
+    const f2 = facteur({ x: a2, 1: -a2 * r2 });
+    // enonce : la forme (deux facteurs), ce que le moteur sait afficher ;
+    // enonceHtml ajoute le « = 0 » de l'équation.
+    return { enonce: [f1, f2], enonceHtml: `${versHtml([f1, f2])} = 0`, attendu: { solutions: [r1, r2] }, structure: null, forme: null, second: '1' };
+  },
+  /**
+   * Les signes inversés (une solution ou les deux), et l'oubli de diviser
+   * par a (x = −b au lieu de −b/a). On écarte les variantes qui redonnent la
+   * juste (racine nulle : −0 = 0) ou deux solutions égales.
+   */
+  erreursConnues(item) {
+    const { r1, r2, a1, a2 } = item.coefficients;
+    // Le message désigne le facteur dont le signe a été inversé : le premier
+    // si s1 n'est plus r1, sinon le second.
+    const signe = (s1, s2) => {
+      const [a, r] = s1 !== r1 ? [a1, r1] : [a2, r2];
+      return {
+        reponse: { solutions: [s1, s2] },
+        code: 'PRODUIT_NUL_SIGNE',
+        message: `Si ${versHtml([facteur({ x: a, 1: -a * r })])} = 0, alors x = ${nombreHtml(r)} : on change le signe en passant de l’autre côté.`,
+      };
+    };
+    const coef = (s1, s2) => ({
+      reponse: { solutions: [s1, s2] },
+      code: 'PRODUIT_NUL_COEF',
+      message: `Il reste à diviser par le coefficient de x : ${a1 > 1 ? `${a1}x = ${nombreHtml(a1 * r1)} donc x = ${nombreHtml(r1)}` : `${a2}x = ${nombreHtml(a2 * r2)} donc x = ${nombreHtml(r2)}`}.`,
+    });
+    const candidates = [signe(-r1, r2), signe(r1, -r2), signe(-r1, -r2)];
+    if (a1 > 1) candidates.push(coef(a1 * r1, r2));
+    if (a2 > 1) candidates.push(coef(r1, a2 * r2));
+    if (a1 > 1 && a2 > 1) candidates.push(coef(a1 * r1, a2 * r2));
+    const memePaire = (s) => s.includes(r1) && s.includes(r2);
+    return candidates
+      .map((e) => ({ ...e, reponse: { solutions: e.reponse.solutions.map((s) => (s === 0 ? 0 : s)) } })) // jamais −0
+      .filter((e) => e.reponse.solutions[0] !== e.reponse.solutions[1] && !memePaire(e.reponse.solutions));
+  },
+  correction(item) {
+    const { r1, r2, a1, a2 } = item.coefficients;
+    return [
+      `${versHtml([facteur({ x: a1, 1: -a1 * r1 })])} = 0 donc x = ${nombreHtml(r1)}`,
+      `${versHtml([facteur({ x: a2, 1: -a2 * r2 })])} = 0 donc x = ${nombreHtml(r2)}`,
+    ];
+  },
+};
+
 // ── Liste et fonctions d'accès ───────────────────────────────────────────────
 
 export const GABARITS = [
@@ -717,6 +896,7 @@ export const GABARITS = [
   N4_CARRE_MOINS_DEV, N4_CARRE_MOINS_FACT,
   N4_DIFF_DEV, N4_DIFF_FACT,
   N5_RECO_CARRE_PLUS, N5_RECO_CARRE_MOINS, N5_RECO_DIFF, N5_RECO_AUCUNE,
+  N6_COMPOSE_DIFF, N6_COMPOSE_COMMUN, N6_PRODUIT_NUL,
 ];
 
 export function gabaritParId(id) {

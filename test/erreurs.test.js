@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
+import { egal, developper } from '../client/js/moteur.js';
 import { GABARITS, construireItem, tirerItem } from '../client/js/gabarits.js';
 import { diagnostiquer, MESSAGE_CALCUL, MESSAGE_RECO_MANQUEE } from '../client/js/erreurs.js';
 
@@ -246,3 +247,21 @@ for (const g of GABARITS) {
     }
   });
 }
+
+test('niveau 6 réel : COMPOSE_SIGNE nommée, PRODUIT_NUL_COEF nommée', () => {
+  const diff = construireItem('N6_COMPOSE_DIFF', { a: 2, b: 1, c: 1, d: -3 }); // (2x + 1)² − (x − 3)² = (3x − 2)(x + 4)
+  assert.deepEqual(diagnostiquer(diff, { forme: 'produit', coefficients: { a: 3, b: -2, c: 1, d: 4 } }), { juste: true });
+  assert.deepEqual(diagnostiquer(diff, { forme: 'produit', coefficients: { a: 1, b: 4, c: 3, d: -2 } }), { juste: true }, 'les facteurs dans l’autre ordre');
+  assert.equal(diagnostiquer(diff, { forme: 'produit', coefficients: { a: 3, b: -2, c: 1, d: -2 } }).code, 'COMPOSE_SIGNE');
+  const commun = construireItem('N6_COMPOSE_COMMUN', { a: 1, b: 2, c: 1, d: -5, e: 3, f: -1, signe: -1 }); // (x + 2)(x − 5) − (x + 2)(3x − 1) = (x + 2)(−2x − 4) ?
+  // Ici (−2x − 4) a un contenu : ce tirage est exclu par tirer(), mais construire() reste honnête.
+  assert.ok(egal(developper(commun.attendu.facteurs), commun.enonce));
+  const nul = construireItem('N6_PRODUIT_NUL', { r1: 3, r2: -4, a1: 2, a2: 1 }); // (2x − 6)(x + 4) = 0
+  assert.deepEqual(diagnostiquer(nul, { solutions: [-4, 3] }), { juste: true });
+  assert.equal(diagnostiquer(nul, { solutions: [6, -4] }).code, 'PRODUIT_NUL_COEF');
+  assert.equal(diagnostiquer(nul, { solutions: [-3, -4] }).code, 'PRODUIT_NUL_SIGNE');
+  assert.equal(diagnostiquer(nul, { solutions: [-3, 4] }).code, 'PRODUIT_NUL_SIGNE');
+  // Le message désigne le facteur dont le signe a été inversé.
+  assert.ok(diagnostiquer(nul, { solutions: [3, 4] }).message.includes('x + 4) = 0, alors x = −4'));
+  assert.ok(diagnostiquer(nul, { solutions: [-3, -4] }).message.includes('2x − 6) = 0, alors x = 3'));
+});
