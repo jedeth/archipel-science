@@ -10,20 +10,12 @@
 
 import { polynome, egal, developper, estFactorisee } from './moteur.js';
 import { FORMES, gabaritParId } from './gabarits.js';
+import { assembler } from './natures.js';
+
+export { assembler }; // les tests et la chasse l'importaient d'ici ; il vit désormais dans natures.js
 
 export const MESSAGE_CALCUL = 'Pas tout à fait. Regarde le calcul ligne à ligne, et on repart.';
 export const MESSAGE_INCOMPLETE = 'C’est égal, mais ce n’est pas fini : il reste un facteur à sortir de la parenthèse.';
-
-/**
- * Assemble la forme choisie par l'élève avec ses coefficients, dans le
- * contexte de l'item (qui dit si le second terme porte y).
- * Reçoit : l'item et { forme, coefficients }. Renvoie : un tableau de facteurs.
- */
-export function assembler(item, reponse) {
-  const forme = FORMES[reponse.forme];
-  if (!forme) throw new Error(`Forme inconnue : ${reponse.forme}`);
-  return forme.assembler(reponse.coefficients, item.second);
-}
 
 /** Construit le verdict « faux » à partir d'une erreur connue, ou d'un code générique. */
 function verdict(gabarit, item, erreur, codeParDefaut = 'CALCUL', messageParDefaut = MESSAGE_CALCUL) {
