@@ -34,10 +34,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(donnees),
       });
+      const corps = await reponse.json().catch(() => ({}));
       if (reponse.ok) {
-        location.href = '/';
+        // Le parent va sur sa page, l'élève sur le jeu.
+        location.href = corps.role === 'parent' ? '/parent' : '/';
       } else {
-        erreur.textContent = (await reponse.json()).erreur ?? 'Connexion impossible.';
+        erreur.textContent = corps.erreur ?? 'Connexion impossible.';
         erreur.hidden = false;
       }
     });

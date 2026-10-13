@@ -33,6 +33,7 @@ before(async () => {
   dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'algebre-'));
   fs.writeFileSync(path.join(dossier, 'comptes.json'), JSON.stringify([
     { identifiant: 'eleve', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve' },
+    { identifiant: 'eleve2', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve' },
     { identifiant: 'parent', hachage: bcrypt.hashSync('papa1234', 4), role: 'parent' },
   ]));
   const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant });
@@ -165,4 +166,121 @@ test('la session dure une heure et glisse avec l’activité', async () => {
   const r3 = await fetch(`${base}/api/compte`, { headers: { cookie: cookies } });
   const e3 = expiration(r3);
   assert.ok(e3 !== null && Math.abs(e3 - (Date.now() + uneHeure)) < 2 * 60 * 1000, 'prolongée d’une heure');
+});
+
+// ── Tranche 6 : la page parent, les devoirs, la réinitialisation ────────────
+
+/** Une progression minimale avec un historique sur les niveaux 1 et 3. */
+function progressionDemo() {
+  const t = (gabarit, juste, code, date) => ({ gabarit, coefficients: { k: 2, a: 3, b: 4 }, juste, code, temps: 4000, date });
+  return {
+    version: 1, modifieLe: '2026-10-10T10:00:00.000Z', nomApp: 'Demo', serie: 0,
+    competences: { DIST: { tentatives: [{ juste: true, code: null, temps: 4000, mode: 'trous', date: '2026-10-10T10:00:00.000Z' }] }, FACT_COMMUN: { tentatives: [{ juste: false, code: 'FACT_RESTE_FAUX', temps: 9000, mode: 'trous', date: '2026-10-10T10:00:00.000Z' }] } },
+    historique: [t('N1_DIST_DEV', true, null, '2026-10-10T10:00:00.000Z'), t('N3_FACT_K', false, 'FACT_RESTE_FAUX', '2026-10-10T10:01:00.000Z')],
+    sessions: [], niveauxOuverts: [1, 2, 3], creature: { nom: 'Zog', stade: 2 }, defis: { records: { 1: { justes: 5, date: 'd' } }, parties: [] },
+  };
+}
+
+test('rôles : /parent et /api/parent/* sont réservés au parent (Review Focus 1)', async () => {
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  for (const chemin of ['/parent', '/parent.html']) {
+    const r = await fetch(`${base}${chemin}`, { headers: { cookie: eleve }, redirect: 'manual' });
+    assert.equal(r.status, 302, chemin);
+    assert.equal(r.headers.get('location'), '/');
+  }
+  assert.equal((await fetch(`${base}/parent`, { headers: { cookie: parent } })).status, 200);
+  assert.equal((await fetch(`${base}/api/parent/eleves`, { headers: { cookie: eleve } })).status, 403);
+  assert.equal((await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: eleve } })).status, 403);
+  assert.equal((await fetch(`${base}/api/parent/eleves`)).status, 401);
+});
+
+test('la connexion dit le rôle, pour que la page de connexion envoie le parent sur /parent', async () => {
+  const { r } = await connexion('parent', 'papa1234');
+  assert.deepEqual(await r.json(), { identifiant: 'parent', role: 'parent' });
+});
+
+test('eleves : les comptes de rôle eleve, sans hachage', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const liste = await (await fetch(`${base}/api/parent/eleves`, { headers: { cookie: parent } })).json();
+  // D'autres tests ajoutent des comptes au fichier : on vérifie le contenu, pas la longueur.
+  const identifiants = liste.map((c) => c.identifiant);
+  assert.ok(identifiants.includes('eleve') && identifiants.includes('eleve2'));
+  assert.ok(!identifiants.includes('parent'), 'le parent n’est pas un élève');
+  for (const c of liste) assert.deepEqual(Object.keys(c), ['identifiant'], 'rien d’autre, surtout pas le hachage');
+});
+
+test('progression/:eleve : telle quelle, {} si absente, 404 si inconnu ou non élève, identifiant suspect refusé', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  // Sans fichier : un objet vide (un compte neuf n'a encore rien joué).
+  fs.rmSync(chemin, { force: true });
+  assert.deepEqual(await (await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: parent } })).json(), {});
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  const p = await (await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: parent } })).json();
+  assert.equal(p.nomApp, 'Demo');
+  assert.equal((await fetch(`${base}/api/parent/progression/inconnu`, { headers: { cookie: parent } })).status, 404);
+  assert.equal((await fetch(`${base}/api/parent/progression/parent`, { headers: { cookie: parent } })).status, 404);
+  assert.equal((await fetch(`${base}/api/parent/progression/..%2Fcomptes`, { headers: { cookie: parent } })).status, 404);
+});
+
+test('devoirs : créer avec validation, lister, modifier, clore, supprimer ; l’élève ne voit que les siens', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const poster = (corps) => fetch(`${base}/api/parent/devoirs/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  assert.equal((await poster({ niveaux: [], nombre: 20, echeance: '2026-10-17' })).status, 400, 'niveaux vide');
+  assert.equal((await poster({ niveaux: [9], nombre: 20, echeance: '2026-10-17' })).status, 400, 'niveau inconnu');
+  assert.equal((await poster({ niveaux: [3], nombre: 0, echeance: '2026-10-17' })).status, 400, 'nombre nul');
+  assert.equal((await poster({ niveaux: [3], nombre: 101, echeance: '2026-10-17' })).status, 400, 'nombre trop grand');
+  assert.equal((await poster({ niveaux: [3], nombre: 20, echeance: '17/10/2026' })).status, 400, 'date mal formée');
+  assert.equal((await poster({ niveaux: [3], nombre: 20, echeance: '2026-10-17', competences: ['DIST'] })).status, 400, 'compétence hors des niveaux (Review Focus 5)');
+  const r = await poster({ niveaux: [3], nombre: 20, echeance: '2026-10-17' });
+  assert.equal(r.status, 201);
+  const devoir = await r.json();
+  assert.ok(typeof devoir.id === 'string' && devoir.id.length >= 8);
+  assert.equal(devoir.clos, false);
+  assert.equal(devoir.competences, null);
+  assert.ok(Date.parse(devoir.creeLe) > 0);
+  const liste = await (await fetch(`${base}/api/parent/devoirs/eleve2`, { headers: { cookie: parent } })).json();
+  assert.deepEqual(liste, [devoir]);
+  const m = await fetch(`${base}/api/parent/devoirs/eleve2/${devoir.id}`, { method: 'PUT', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: 10, clos: true, niveaux: [1] }) });
+  assert.equal(m.status, 200);
+  const modifie = await m.json();
+  assert.deepEqual([modifie.nombre, modifie.clos, modifie.niveaux], [10, true, [3]]);
+  assert.equal((await fetch(`${base}/api/parent/devoirs/eleve2/inconnu`, { method: 'PUT', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: '{}' })).status, 404);
+  const eleve2 = (await connexion('eleve2', 'secret123')).cookies;
+  assert.deepEqual(await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve2 } })).json(), [modifie]);
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  assert.deepEqual(await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve } })).json(), []);
+  assert.equal((await fetch(`${base}/api/parent/devoirs/eleve2/${devoir.id}`, { method: 'DELETE', headers: { cookie: parent } })).status, 200);
+  assert.deepEqual(await (await fetch(`${base}/api/parent/devoirs/eleve2`, { headers: { cookie: parent } })).json(), []);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dossier, 'devoirs', 'eleve2.json'), 'utf8')), []);
+});
+
+test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout garde nom, dragon, défis, niveaux ; confirme exigé (Review Focus 3)', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  const poster = (corps) => fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  assert.equal((await poster({ competence: 'FACT_COMMUN' })).status, 400, 'sans confirme');
+  assert.equal((await poster({ competence: 'INCONNUE', confirme: true })).status, 400);
+  assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
+  let p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  assert.equal(p.competences.FACT_COMMUN, undefined);
+  assert.deepEqual(p.historique.map((t) => t.gabarit), ['N1_DIST_DEV'], 'les items de la compétence sont retirés');
+  assert.ok(p.competences.DIST, 'les autres restent');
+  assert.ok(p.modifieLe > '2026-10-10T10:00:00.000Z');
+  const avant = p.modifieLe;
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  assert.deepEqual(p.competences, {});
+  assert.deepEqual(p.historique, []);
+  assert.equal(p.nomApp, 'Demo');
+  assert.deepEqual(p.creature, { nom: 'Zog', stade: 2 });
+  assert.equal(p.defis.records[1].justes, 5);
+  assert.deepEqual(p.niveauxOuverts, [1, 2, 3]);
+  assert.equal(p.version, 1);
+  assert.ok(p.modifieLe > avant, 'strictement plus récent');
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  fs.rmSync(chemin);
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
 });

@@ -16,13 +16,54 @@ import cookieSession from 'cookie-session';
 import bcrypt from 'bcryptjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+// Les niveaux et les gabarits sont des données pures, sans DOM : le serveur
+// les lit pour valider un devoir et pour réinitialiser une compétence.
+import { NIVEAUX, LIBELLES_COMPETENCES, GABARITS } from './client/js/gabarits.js';
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
 const MINUTE = 60 * 1000;
 /** La durée d'une session sans activité : une heure. */
 const DUREE_SESSION = 60 * MINUTE;
+
+/** Lit un fichier de devoirs ; un tableau vide s'il n'existe pas ou n'est pas un tableau. */
+export function lireDevoirs(chemin) {
+  if (!fs.existsSync(chemin)) return [];
+  try {
+    const liste = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    return Array.isArray(liste) ? liste : [];
+  } catch {
+    return []; // fichier abîmé : on repart d'une liste vide plutôt que de planter
+  }
+}
+
+/** Les compétences des niveaux donnés (par leur numéro). */
+function competencesDesNiveaux(niveaux) {
+  return NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences);
+}
+
+/**
+ * Valide le corps d'un devoir à la création.
+ * Reçoit : le corps de la requête. Renvoie : une chaîne d'erreur, ou null si
+ * tout va bien. Les niveaux doivent exister, les compétences (optionnelles)
+ * appartenir à ces niveaux, le nombre aller de 1 à 100, la date être
+ * AAAA-MM-JJ et lisible.
+ */
+function erreurDevoir(corps) {
+  if (!corps || typeof corps !== 'object') return 'Un devoir est un objet JSON.';
+  const { niveaux, competences, nombre, echeance } = corps;
+  const numeros = NIVEAUX.map((n) => n.numero);
+  if (!Array.isArray(niveaux) || niveaux.length === 0 || !niveaux.every((n) => numeros.includes(n))) return 'Il faut au moins un niveau connu.';
+  if (competences !== undefined && competences !== null) {
+    const admises = competencesDesNiveaux(niveaux);
+    if (!Array.isArray(competences) || competences.length === 0 || !competences.every((c) => admises.includes(c))) return 'Les compétences doivent être celles des niveaux choisis.';
+  }
+  if (!Number.isInteger(nombre) || nombre < 1 || nombre > 100) return 'Le nombre d’exercices va de 1 à 100.';
+  if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance) || Number.isNaN(Date.parse(`${echeance}T12:00:00`))) return 'La date doit être AAAA-MM-JJ.';
+  return null;
+}
 
 /**
  * Un identifiant sert de nom de fichier (data/progression/<identifiant>.json) :
@@ -60,6 +101,9 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierProgression = path.join(dossierData, 'progression');
   fs.mkdirSync(dossierProgression, { recursive: true });
   const cheminProgression = (identifiant) => path.join(dossierProgression, `${identifiant}.json`);
+  const dossierDevoirs = path.join(dossierData, 'devoirs');
+  fs.mkdirSync(dossierDevoirs, { recursive: true });
+  const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
 
   const app = express();
   app.set('trust proxy', 1); // derrière Traefik : adresse source et cookie Secure corrects
@@ -121,6 +165,109 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   // ── Derrière la garde ─────────────────────────────────────────────────────
+
+  // ── La page parent et ses routes (rôle parent) ────────────────────────────
+  const estParent = (req) => req.session.role === 'parent';
+  // La page : un élève qui tape l'adresse retourne au jeu. Les deux chemins,
+  // parce qu'express.static servirait /parent.html à tout le monde.
+  for (const chemin of ['/parent', '/parent.html']) {
+    app.get(chemin, (req, res) => (estParent(req) ? res.sendFile(path.join(CLIENT, 'parent.html')) : res.redirect('/')));
+  }
+  app.use('/api/parent', (req, res, next) => (estParent(req) ? next() : res.status(403).json({ erreur: 'Réservé au parent.' })));
+  // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève.
+  // Vaut pour toute route qui porte :eleve, donc jamais pour /api/devoirs.
+  app.param('eleve', (req, res, next, eleve) => {
+    const compte = IDENTIFIANT_VALIDE.test(eleve) ? lireComptes(cheminComptes).find((c) => c.identifiant === eleve && c.role === 'eleve') : null;
+    if (!compte) return res.status(404).json({ erreur: 'Élève inconnu.' });
+    next();
+  });
+
+  app.get('/api/parent/eleves', (req, res) => {
+    res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant })));
+  });
+
+  app.get('/api/parent/progression/:eleve', (req, res) => {
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.json({});
+    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
+  });
+
+  app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.params.eleve))));
+
+  app.post('/api/parent/devoirs/:eleve', (req, res) => {
+    const erreur = erreurDevoir(req.body);
+    if (erreur) return res.status(400).json({ erreur });
+    const { niveaux, competences = null, nombre, echeance } = req.body;
+    const devoir = { id: randomUUID(), niveaux: [...niveaux].sort((a, b) => a - b), competences, nombre, creeLe: new Date().toISOString(), echeance, clos: false };
+    const chemin = cheminDevoirs(req.params.eleve);
+    ecrireAtomique(chemin, JSON.stringify([...lireDevoirs(chemin), devoir], null, 2));
+    res.status(201).json(devoir);
+  });
+
+  app.put('/api/parent/devoirs/:eleve/:id', (req, res) => {
+    const chemin = cheminDevoirs(req.params.eleve);
+    const liste = lireDevoirs(chemin);
+    const devoir = liste.find((d) => d.id === req.params.id);
+    if (!devoir) return res.status(404).json({ erreur: 'Devoir inconnu.' });
+    // Seuls le nombre, l'échéance et la clôture se modifient ; le périmètre est
+    // figé, sinon l'avancement déjà affiché changerait de sens.
+    const { nombre, echeance, clos } = req.body ?? {};
+    if (nombre !== undefined) {
+      if (!Number.isInteger(nombre) || nombre < 1 || nombre > 100) return res.status(400).json({ erreur: 'Le nombre d’exercices va de 1 à 100.' });
+      devoir.nombre = nombre;
+    }
+    if (echeance !== undefined) {
+      if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance)) return res.status(400).json({ erreur: 'La date doit être AAAA-MM-JJ.' });
+      devoir.echeance = echeance;
+    }
+    if (clos !== undefined) devoir.clos = clos === true;
+    ecrireAtomique(chemin, JSON.stringify(liste, null, 2));
+    res.json(devoir);
+  });
+
+  app.delete('/api/parent/devoirs/:eleve/:id', (req, res) => {
+    const chemin = cheminDevoirs(req.params.eleve);
+    const liste = lireDevoirs(chemin);
+    if (!liste.some((d) => d.id === req.params.id)) return res.status(404).json({ erreur: 'Devoir inconnu.' });
+    ecrireAtomique(chemin, JSON.stringify(liste.filter((d) => d.id !== req.params.id), null, 2));
+    res.json({ ok: true });
+  });
+
+  /**
+   * Réinitialise une compétence (sa fenêtre et ses items d'historique) ou tout
+   * (une progression neuve qui garde le nom, le dragon, les défis et les
+   * niveaux ouverts : jamais de perte de ce qui a été gagné). `modifieLe` est
+   * daté maintenant, et strictement après l'ancien, pour que l'appareil de
+   * l'enfant reprenne la version du serveur à son prochain enregistrement.
+   * `confirme: true` est exigé : la page confirme deux fois avant d'appeler.
+   */
+  app.post('/api/parent/reinitialiser/:eleve', (req, res) => {
+    const { competence, tout, confirme } = req.body ?? {};
+    if (confirme !== true) return res.status(400).json({ erreur: 'Confirmation requise.' });
+    if (tout !== true && !(typeof competence === 'string' && competence in LIBELLES_COMPETENCES)) return res.status(400).json({ erreur: 'Compétence inconnue.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.json({ ok: true }); // rien à réinitialiser
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : ''; // lu avant d'être remplacé
+    if (tout === true) {
+      p = { version: 1, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] } };
+    } else {
+      if (p.competences) delete p.competences[competence];
+      const dansCompetence = (gabarit) => GABARITS.find((g) => g.id === gabarit)?.competences.includes(competence);
+      p.historique = (p.historique ?? []).filter((t) => !dansCompetence(t.gabarit));
+    }
+    // Strictement après l'ancienne version, même si l'horloge n'a pas bougé.
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, modifieLe: date });
+  });
+
+  // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
+  app.get('/api/devoirs', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.session.identifiant))));
+
   app.use(express.static(CLIENT));
 
   app.get('/api/compte', (req, res) => {
