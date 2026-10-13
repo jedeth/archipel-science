@@ -75,21 +75,28 @@ export function etatCompetence(progression, code) {
 }
 
 /**
- * Les niveaux ouverts, triés. Un niveau s'ouvre quand toutes les compétences
- * du précédent sont maîtrisées, et il reste ouvert ensuite : on mémorise
- * l'ouverture dans la progression (niveauxOuverts) pour ne JAMAIS
- * reverrouiller, même si une compétence redescend. Le brief interdit toute perte.
+ * Les niveaux ouverts, triés. Un niveau s'ouvre quand tous ses prérequis
+ * (par défaut le précédent) sont ouverts et que toutes leurs compétences
+ * sont maîtrisées. L'ouverture est mémorisée dans la progression
+ * (niveauxOuverts) pour ne JAMAIS reverrouiller, même si une compétence
+ * redescend : le brief interdit toute perte. On parcourt les niveaux dans
+ * l'ordre, donc un niveau ouvert à ce tour peut en ouvrir un autre au même
+ * tour (le 5 ouvre le 6 et le bonus d'un coup).
+ * Reçoit : la progression (modifiée : niveauxOuverts). Renvoie : les numéros ouverts, triés.
  */
 export function niveauxDebloques(progression) {
   progression.niveauxOuverts ??= [1];
-  for (let i = 0; i < NIVEAUX.length - 1; i++) {
-    const courant = NIVEAUX[i];
-    const suivant = NIVEAUX[i + 1];
-    if (progression.niveauxOuverts.includes(suivant.numero)) continue;
-    const tout = courant.competences.every((c) => etatCompetence(progression, c).maitrisee);
-    if (tout && progression.niveauxOuverts.includes(courant.numero)) progression.niveauxOuverts.push(suivant.numero);
+  const ouverts = progression.niveauxOuverts;
+  // Retrouve un niveau par son numéro (les numéros suivent l'ordre du tableau, mais on ne s'y fie pas).
+  const niveau = (numero) => NIVEAUX.find((n) => n.numero === numero);
+  // Vrai si toutes les compétences du niveau sont maîtrisées aujourd'hui.
+  const maitrise = (numero) => niveau(numero).competences.every((c) => etatCompetence(progression, c).maitrisee);
+  for (const n of NIVEAUX) {
+    if (ouverts.includes(n.numero)) continue; // déjà ouvert : rien à vérifier, jamais refermé
+    const prerequis = n.prerequis ?? [n.numero - 1];
+    if (prerequis.every((p) => ouverts.includes(p) && maitrise(p))) ouverts.push(n.numero);
   }
-  return [...progression.niveauxOuverts].sort((a, b) => a - b);
+  return [...ouverts].sort((a, b) => a - b);
 }
 
 /**
@@ -190,7 +197,11 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
 export function choisirItem(progression, hasard, options = {}) {
   const { modeForce = null, maintenant = Date.now() } = options;
   const niveaux = niveauxDebloques(progression);
-  const competences = [...new Set(NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences))];
+  // Les compétences des niveaux ouverts qui ont au moins un gabarit à jouer :
+  // un niveau déclaré sans gabarit (en cours de construction) ne doit pas
+  // faire tirer dans le vide.
+  const jouable = (c) => GABARITS.some((g) => niveaux.includes(g.niveau) && g.competences.includes(c));
+  const competences = [...new Set(NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences))].filter(jouable);
   const competence = tirerPondere(hasard, competences.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
   const recentsGabarits = progression.historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);

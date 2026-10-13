@@ -23,14 +23,26 @@ export const LIBELLES_COMPETENCES = {
   IR_CARRE_PLUS: '(a + b)²',
   IR_CARRE_MOINS: '(a − b)²',
   IR_DIFF: '(a + b)(a − b)',
+  RECO: 'reconnaître une identité',
+  COMPOSE: 'factoriser une expression composée',
+  PRODUIT_NUL: 'l’équation produit nul',
+  CANONIQUE: 'la forme canonique',
 };
 
-/** Les niveaux et leurs compétences : un niveau s'ouvre quand le précédent est maîtrisé. */
+/**
+ * Les niveaux, dans l'ordre de la Carte. `prerequis` : les niveaux à
+ * maîtriser pour ouvrir celui-ci (par défaut, le précédent). Le bonus
+ * demande les niveaux 4 et 5, pas le 6 (brief, niveau BONUS), et porte
+ * `bonus: true` pour que la Carte le présente à part.
+ */
 export const NIVEAUX = [
   { numero: 1, titre: 'Distributivité simple', competences: ['DIST', 'SIGNE'] },
   { numero: 2, titre: 'Double distributivité', competences: ['DOUBLE', 'SIGNE'] },
   { numero: 3, titre: 'Facteur commun', competences: ['FACT_COMMUN'] },
   { numero: 4, titre: 'Identités remarquables', competences: ['IR_CARRE_PLUS', 'IR_CARRE_MOINS', 'IR_DIFF'] },
+  { numero: 5, titre: 'Reconnaissance', competences: ['RECO'] },
+  { numero: 6, titre: 'Expressions composées et produit nul', competences: ['COMPOSE', 'PRODUIT_NUL'] },
+  { numero: 7, titre: 'Forme canonique', competences: ['CANONIQUE'], prerequis: [4, 5], bonus: true },
 ];
 
 // ── Les formes de factorisation ──────────────────────────────────────────────

@@ -14,7 +14,8 @@ function maitriser(progression, idGabarit, coefficients) {
   for (let i = 0; i < 10; i++) enregistrerTentative(progression, item, { juste: true }, 500);
 }
 
-test('le catalogue compte sept compétences aujourd’hui', () => {
+test('le catalogue compte onze compétences', () => {
+  assert.equal(TOTAL_CATALOGUE, 11);
   assert.equal(TOTAL_CATALOGUE, Object.keys(LIBELLES_COMPETENCES).length);
   assert.equal(NOMS_STADES.length, CONFIG.STADES_CREATURE.length);
 });

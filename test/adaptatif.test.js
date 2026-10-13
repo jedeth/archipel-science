@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
-import { construireItem, GABARITS } from '../client/js/gabarits.js';
+import { construireItem, GABARITS, NIVEAUX, LIBELLES_COMPETENCES } from '../client/js/gabarits.js';
 import {
   CONFIG, MODES, creerProgression, etatCompetence, niveauxDebloques, choisirItem, enregistrerTentative, bilanSession,
   poidsCompetence, choisirMode, chasseEligible,
@@ -14,6 +14,12 @@ function jouer(progression, n, juste, code = null) {
   for (let i = 0; i < n; i++) {
     enregistrerTentative(progression, item, juste ? { juste: true } : { juste: false, code }, 1000);
   }
+}
+
+/** Maîtrise une compétence directement dans la fenêtre : dix réussites datées. */
+function maitriserCode(progression, code) {
+  const date = new Date().toISOString();
+  progression.competences[code] = { tentatives: Array.from({ length: 10 }, () => ({ juste: true, code: null, temps: 500, mode: 'trous', date })) };
 }
 
 test('une progression neuve', () => {
@@ -268,4 +274,44 @@ test('CONFIG : les seuils de la créature sont des parts croissantes de 0 à 1',
   assert.equal(s[0], 0);
   assert.equal(s.at(-1), 1);
   for (let i = 1; i < s.length; i++) assert.ok(s[i] > s[i - 1]);
+});
+
+// ── Tranche 4 : sept niveaux, déblocage par prérequis ───────────────────────
+
+test('NIVEAUX : sept niveaux, onze compétences, le bonus a ses prérequis', () => {
+  assert.equal(NIVEAUX.length, 7);
+  assert.deepEqual(NIVEAUX.map((n) => n.numero), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(NIVEAUX[6].prerequis, [4, 5]);
+  assert.equal(NIVEAUX[6].bonus, true);
+  assert.equal(Object.keys(LIBELLES_COMPETENCES).length, 11);
+  for (const n of NIVEAUX) for (const c of n.competences) assert.ok(LIBELLES_COMPETENCES[c], `libellé manquant : ${c}`);
+});
+
+test('déblocage : la chaîne 1 à 6 reste linéaire', () => {
+  const p = creerProgression();
+  for (const code of ['DIST', 'SIGNE', 'DOUBLE', 'FACT_COMMUN']) maitriserCode(p, code);
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4]);
+  for (const code of ['IR_CARRE_PLUS', 'IR_CARRE_MOINS', 'IR_DIFF']) maitriserCode(p, code);
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4, 5]);
+  maitriserCode(p, 'RECO');
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4, 5, 6, 7], 'le bonus s’ouvre avec 4 et 5, en même temps que le 6');
+});
+
+test('déblocage : le bonus demande 4 ET 5, pas le 6 ; le 6 demande le 5 (Review Focus 5)', () => {
+  const p = creerProgression();
+  for (const code of ['DIST', 'SIGNE', 'DOUBLE', 'FACT_COMMUN', 'IR_CARRE_PLUS', 'IR_CARRE_MOINS', 'IR_DIFF']) maitriserCode(p, code);
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4, 5], 'RECO pas maîtrisée : ni 6 ni bonus');
+  maitriserCode(p, 'RECO');
+  const ouverts = niveauxDebloques(p);
+  assert.deepEqual(ouverts, [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(new Set(p.niveauxOuverts).size, p.niveauxOuverts.length, 'sans doublon');
+  // Perdre RECO ne referme rien.
+  p.competences.RECO.tentatives = p.competences.RECO.tentatives.map(() => ({ juste: false, code: 'RECO_FAUX_CARRE', temps: 500, mode: 'trous', date: 'x' }));
+  assert.deepEqual(niveauxDebloques(p), [1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('déblocage : une progression de tranche 3 avec niveauxOuverts [1, 2] continue', () => {
+  const p = creerProgression();
+  p.niveauxOuverts = [1, 2];
+  assert.deepEqual(niveauxDebloques(p), [1, 2]);
 });
