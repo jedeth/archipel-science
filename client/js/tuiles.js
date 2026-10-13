@@ -10,7 +10,7 @@
 // À lire après distracteurs.js.
 
 import { polynome, ajouter, degre, versHtml, MONOMES } from './moteur.js';
-import { assembler } from './erreurs.js';
+import { assembler } from './natures.js';
 import { candidatsFaux } from './distracteurs.js';
 
 /**
@@ -79,6 +79,13 @@ function melanger(liste, hasard) {
  * et formes voisines) puis des opposés de signe, sans doublon.
  */
 export function preparerTuiles(item, hasard, { maxDistracteurs = 4 } = {}) {
+  // Les tuiles ne savent poser que des termes (développer) et des facteurs
+  // (factoriser) ; un piège « aucune identité » n'a pas de facteurs. Une
+  // erreur franche vaut mieux qu'un jeu vide : l'engin ne doit pas arriver ici
+  // (choisirMode respecte les modes admis par le gabarit).
+  if (!['developper', 'factoriser'].includes(item.sens) || item.attendu.forme === 'aucune') {
+    throw new Error(`Les tuiles ne savent pas poser cette nature : ${item.sens}`);
+  }
   const developpement = item.sens === 'developper';
   const valeursJustes = developpement ? termes(item.attendu) : item.attendu.facteurs;
   const justes = valeursJustes.map((v) => tuile(v, true));
@@ -88,7 +95,7 @@ export function preparerTuiles(item, hasard, { maxDistracteurs = 4 } = {}) {
   const candidats = [];
   for (const r of candidatsFaux(item)) {
     if (developpement) candidats.push(...termes(r));
-    else candidats.push(...assembler(item, r));
+    else if (r.forme !== 'aucune') candidats.push(...assembler(item, r)); // « aucune » n'a pas de facteurs à poser
   }
   // Les opposés : en développement l'opposé de chaque terme ; en
   // factorisation d'abord les seconds termes opposés de tous les facteurs,

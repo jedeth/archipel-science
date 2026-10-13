@@ -160,10 +160,24 @@ export function chasseEligible(item, hasard) {
 }
 
 /**
+ * Le mode le plus proche, vers le bas, parmi ceux que l'item admet : chasse
+ * → tuiles → trous. Un gabarit qui n'admet pas les tuiles (équation, forme
+ * canonique, reconnaissance) reçoit des trous à leur place.
+ * Reçoit : l'item et un mode souhaité. Renvoie : un mode admis.
+ */
+function modeAdmis(item, mode) {
+  const admis = item.modes ?? MODES;
+  let i = MODES.indexOf(mode);
+  while (i > 0 && !admis.includes(MODES[i])) i--; // on descend l'échelle jusqu'à un mode admis
+  return admis.includes(MODES[i]) ? MODES[i] : admis[0];
+}
+
+/**
  * Choisit le mode de saisie d'un item (brief §7) : compétence faible → trous ;
  * en progrès → tuiles ; proche de la maîtrise → chasse ; maîtrisée → au
  * hasard. La compétence la plus faible de l'item décide. Un mode forcé
- * court-circuite l'échelle, pas la garde de la chasse.
+ * court-circuite l'échelle, pas la garde de la chasse ni les modes admis
+ * par le gabarit (modeAdmis).
  * Reçoit : la progression, l'item, un générateur, et le mode forcé
  * ('trous' | 'tuiles' | 'chasse', autre chose = l'engin choisit).
  * Renvoie : 'trous' | 'tuiles' | 'chasse'.
@@ -180,7 +194,8 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
     else if (faible.taux < CONFIG.MODE_CHASSE_DES) mode = 'tuiles';
     else mode = 'chasse';
   }
-  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = 'tuiles';
+  mode = modeAdmis(item, mode);
+  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = modeAdmis(item, 'tuiles');
   return mode;
 }
 

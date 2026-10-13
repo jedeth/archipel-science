@@ -45,16 +45,12 @@ function identitesDeveloppees(item) {
 }
 
 /**
- * Les formes voisines d'un item : des réponses fausses qui ne viennent pas
- * de la table. En factorisation, le juge les nomme (FACT_INCOMPLETE,
- * RECO_FORME, SIGNE_CARRE…) ; en développement d'une identité, ce sont les
- * autres identités développées.
- * Reçoit : un item. Renvoie : un tableau de { forme, coefficients } ou de
- * polynômes ; vide pour la forme x(…) et les développements hors identité.
+ * Les formes voisines d'une factorisation, selon la forme attendue : des
+ * réponses fausses que la table ne contient pas mais que le juge sait nommer.
+ * Reçoit : l'item et les coefficients de l'attendu. Renvoie : un tableau de
+ * { forme, coefficients }, vide pour la forme x(…).
  */
-export function formesVoisines(item) {
-  if (item.sens === 'developper') return identitesDeveloppees(item);
-  const c = item.attendu.coefficients;
+function voisinesParForme(item, c) {
   switch (item.forme) {
     case 'k':
       // 18x + 24 = 6(3x + 4) : sortir 2 ou 3 seulement laisse un contenu.
@@ -77,6 +73,28 @@ export function formesVoisines(item) {
     default:
       return [];
   }
+}
+
+/**
+ * Les formes voisines d'un item : des réponses fausses qui ne viennent pas
+ * de la table. En factorisation, le juge les nomme (FACT_INCOMPLETE,
+ * RECO_FORME, SIGNE_CARRE…), et au niveau 5 « aucune identité » voisine
+ * toute identité (RECO_MANQUEE) ; en développement d'une identité, ce sont
+ * les autres identités développées. Les natures nouvelles (résoudre,
+ * canonique) n'en ont pas : leur table suffit, les bouche-trous complètent.
+ * Reçoit : un item. Renvoie : un tableau de { forme, coefficients } ou de
+ * polynômes ; vide pour la forme x(…), un piège « aucune », les
+ * développements hors identité et les natures nouvelles.
+ */
+export function formesVoisines(item) {
+  if (item.sens !== 'developper' && item.sens !== 'factoriser') return [];
+  if (item.sens === 'developper') return identitesDeveloppees(item);
+  const c = item.attendu.coefficients;
+  if (item.forme === 'aucune') return []; // un piège n'a pas de voisine : sa table dit les factorisations tentantes
+  const voisines = voisinesParForme(item, c);
+  // Au niveau 5, « aucune identité » est une voisine de toute identité.
+  if (item.formes?.includes('aucune')) voisines.push({ forme: 'aucune', coefficients: {} });
+  return voisines;
 }
 
 /**

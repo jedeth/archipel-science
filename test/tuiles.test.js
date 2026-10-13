@@ -75,7 +75,7 @@ test('le plafond de distracteurs est respecté', () => {
 });
 
 // ── Générique : cent tirages par gabarit ────────────────────────────────────
-for (const g of GABARITS) {
+for (const g of GABARITS.filter((x) => (x.modes ?? ['tuiles']).includes('tuiles'))) {
   test(`${g.id} : cent jeux de tuiles sains`, () => {
     const h = creerHasard(300);
     for (let i = 0; i < 100; i++) {
@@ -96,3 +96,16 @@ for (const g of GABARITS) {
     }
   });
 }
+
+test('les tuiles refusent franchement une nature qu’elles ne savent pas poser', () => {
+  const item = { sens: 'resoudre', attendu: { solutions: [1, 2] }, gabarit: 'X', competences: [] };
+  assert.throws(() => preparerTuiles(item, creerHasard(1)), /tuiles/);
+  const piege = { sens: 'factoriser', attendu: { forme: 'aucune', coefficients: {} }, gabarit: 'X', competences: [] };
+  assert.throws(() => preparerTuiles(piege, creerHasard(1)), /tuiles/);
+});
+
+test('une identité du niveau 5 (voisine « aucune ») reste posable en tuiles, sans tuile vide', () => {
+  const item = { ...construireItem('N4_CARRE_PLUS_FACT', { a: 1, b: 3, second: '1' }), formes: ['carre', 'diff', 'aucune'] };
+  const { tuiles } = preparerTuiles(item, creerHasard(3));
+  assert.ok(tuiles.every((t) => t.valeur && t.html.length > 0));
+});

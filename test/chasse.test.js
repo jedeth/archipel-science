@@ -3,15 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { GABARITS, construireItem, tirerItem } from '../client/js/gabarits.js';
-import { polynome, developper } from '../client/js/moteur.js';
-import { diagnostiquer, assembler } from '../client/js/erreurs.js';
+import { diagnostiquer } from '../client/js/erreurs.js';
+import { cleReponse } from '../client/js/natures.js';
 import { preparerChasse, MESSAGE_CHASSE_CALCUL } from '../client/js/chasse.js';
 
-/** La clé d'une proposition : son polynôme développé, en JSON canonique. */
-function cle(item, reponse) {
-  const p = item.sens === 'developper' ? polynome(reponse) : developper(assembler(item, reponse));
-  return JSON.stringify(Object.fromEntries(Object.entries(p).sort()));
-}
+/** La clé d'une proposition : son polynôme, en JSON canonique (celle du registre). */
+const cle = cleReponse;
 
 test('quatre propositions, une juste, trois nommées quand la table suffit', () => {
   const item = construireItem('N2_DOUBLE_DEV', { a: 2, b: 3, c: 4, d: 5 });
@@ -52,6 +49,42 @@ test('une factorisation : la juste porte la forme attendue, les voisines sont no
   assert.deepEqual(propositions.find((p) => p.juste).reponse, { forme: 'diff', coefficients: { a: 1, b: 1, c: 1, d: 1 } });
   assert.equal(nbNommees, 2); // (x + 1)² et (x − 1)² → RECO_FORME
   assert.ok(propositions.some((p) => p.code === 'RECO_FORME'));
+});
+
+// ── Tranche 4 : natures nouvelles, « aucune identité » ──────────────────────
+const TEST_RESOUDRE = {
+  id: 'TEST_RESOUDRE', niveau: 6, sens: 'resoudre', competences: ['PRODUIT_NUL'], modes: ['trous', 'chasse'],
+  tirer: () => ({ r1: 3, r2: -4 }),
+  construire: ({ r1, r2 }) => ({ enonce: [{ base: { x: 1, 1: -r1 }, exposant: 1 }, { base: { x: 1, 1: -r2 }, exposant: 1 }], enonceHtml: '(x − 3)(x + 4) = 0', attendu: { solutions: [r1, r2] }, structure: null, forme: null, second: '1' }),
+  erreursConnues: ({ coefficients: { r1, r2 } }) => [
+    { reponse: { solutions: [-r1, r2] }, code: 'PRODUIT_NUL_SIGNE', message: 's1' },
+    { reponse: { solutions: [r1, -r2] }, code: 'PRODUIT_NUL_SIGNE', message: 's2' },
+  ],
+  correction: () => ['…'],
+};
+const TEST_RECO_IDENT = {
+  id: 'TEST_RECO_IDENT', niveau: 5, sens: 'factoriser', competences: ['RECO'], formes: ['carre', 'diff', 'aucune'], modes: ['trous', 'chasse'],
+  tirer: () => ({ b: 3 }),
+  construire: ({ b }) => ({ enonce: { x2: 1, x: 2 * b, 1: b * b }, attendu: { forme: 'carre', coefficients: { a: 1, b }, facteurs: [{ base: { x: 1, 1: b }, exposant: 2 }] }, structure: null, forme: 'carre', second: '1' }),
+  erreursConnues: () => [{ reponse: { forme: 'aucune', coefficients: {} }, code: 'RECO_MANQUEE', message: 'si' }],
+  correction: () => ['…'],
+};
+GABARITS.push(TEST_RESOUDRE, TEST_RECO_IDENT);
+
+test('résoudre : quatre paires distinctes, les signes nommés, un bouche-trou au besoin', () => {
+  const item = construireItem('TEST_RESOUDRE', { r1: 3, r2: -4 });
+  const { propositions, nbNommees } = preparerChasse(item, creerHasard(7));
+  assert.equal(propositions.length, 4);
+  assert.equal(nbNommees, 2);
+  assert.ok(propositions.some((p) => p.html === 'x = 3 ou x = −4' && p.juste));
+  for (const p of propositions) assert.equal(diagnostiquer(item, p.reponse).juste, p.juste);
+});
+
+test('reconnaissance : « Aucune identité » est proposée et nommée RECO_MANQUEE', () => {
+  const item = construireItem('TEST_RECO_IDENT', { b: 3 });
+  const { propositions } = preparerChasse(item, creerHasard(8));
+  const aucune = propositions.find((p) => p.html === 'Aucune identité');
+  assert.ok(aucune && !aucune.juste && aucune.code === 'RECO_MANQUEE');
 });
 
 // ── Générique : cent tirages par gabarit ────────────────────────────────────

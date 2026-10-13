@@ -1,17 +1,20 @@
 // client/js/chasse.js — le mode de saisie « chasse l'erreur ».
 //
-// Rôle : quatre développements ou factorisations, une seule juste, les
-// trois autres fabriquées depuis la table d'erreurs du gabarit (et les
-// formes voisines). L'élève touche la bonne ; après la réponse, chaque
-// mauvaise proposition est nommée. Ce module ne juge pas : il DEMANDE au
-// juge le nom de chaque proposition fausse, pour que l'annotation dise
-// exactement ce que le diagnostic dirait.
+// Rôle : quatre réponses, une seule juste, les trois autres fabriquées depuis
+// la table d'erreurs du gabarit (et les formes voisines). L'élève touche la
+// bonne ; après la réponse, chaque mauvaise proposition est nommée. Ce module
+// ne juge pas : il DEMANDE au juge le nom de chaque proposition fausse, pour
+// que l'annotation dise exactement ce que le diagnostic dirait. Il ne connaît
+// pas non plus les natures de réponse par leur nom : l'affichage, la clé de
+// dédoublonnage et les bouche-trous passent par le registre (natures.js),
+// donc la chasse vaut pour un développement, une factorisation, une équation
+// ou une forme canonique sans rien savoir d'elles.
 //
 // La partie pure est testée en Node ; le rendu DOM, en bas, à l'écran.
 // À lire après tuiles.js.
 
-import { polynome, developper, versHtml } from './moteur.js';
-import { diagnostiquer, assembler } from './erreurs.js';
+import { diagnostiquer } from './erreurs.js';
+import { natureDe, cleReponse, reponseJuste } from './natures.js';
 import { candidatsFaux } from './distracteurs.js';
 
 /** Le message d'une proposition fausse sans erreur nommée (bouche-trou ou CALCUL). */
@@ -20,39 +23,16 @@ export const MESSAGE_CHASSE_CALCUL = 'une erreur de calcul, sans nom : vérifie 
 /** Nombre de propositions fausses. */
 const NB_FAUSSES = 3;
 
-/** Le polynôme développé d'une réponse, en JSON canonique (clés triées) : la clé de dédoublonnage. */
-function cleReponse(item, reponse) {
-  const p = item.sens === 'developper' ? polynome(reponse) : developper(assembler(item, reponse));
-  return JSON.stringify(Object.fromEntries(Object.entries(p).sort()));
-}
-
-/** Le HTML d'une réponse : le polynôme, ou la forme assemblée. */
-function htmlReponse(item, reponse) {
-  return item.sens === 'developper' ? versHtml(reponse) : versHtml(assembler(item, reponse));
-}
-
 /**
- * Des bouche-trous : la juste avec UN coefficient décalé de ±1 puis ±2,
- * jamais jusqu'à zéro (le terme disparaîtrait).
- * Développement : le coefficient du deuxième monôme de la structure (le
- * terme en x, ou en xy). Factorisation : le second terme du premier facteur
- * linéaire (le coefficient `b` de toutes les formes), sous la forme attendue.
- * Reçoit : l'item, et le signe du premier décalage (±1). Renvoie : une liste
- * de réponses, dans l'ordre d'essai.
+ * Des bouche-trous : la juste avec UN coefficient décalé de ±1 puis ±2, par
+ * la nature de l'item (qui sait quel coefficient, et refuse un décalage sans
+ * sens en rendant null : un terme annulé, « aucune », deux solutions égales).
+ * Reçoit : l'item, la réponse juste, et le signe du premier décalage (±1).
+ * Renvoie : une liste de réponses, dans l'ordre d'essai.
  */
-function boucheTrous(item, signe) {
-  const decalages = [signe, -signe, 2 * signe, -2 * signe];
-  if (item.sens === 'developper') {
-    // Le monôme de degré 1 de la structure (x, ou xy avec la seconde lettre).
-    const monome = item.structure.find((m) => m === 'x' || m === 'xy') ?? item.structure[0];
-    const actuel = item.attendu[monome] ?? 0;
-    // Un décalage qui annule le coefficient ferait disparaître le terme
-    // (« 9 » pour −x + 9) : ce n'est plus une erreur de calcul plausible.
-    return decalages.filter((d) => actuel + d !== 0).map((d) => polynome({ ...item.attendu, [monome]: actuel + d }));
-  }
-  const { forme, coefficients } = item.attendu;
-  // De même, b = 0 donnerait une parenthèse réduite à un monôme : « 7(7x) ».
-  return decalages.filter((d) => coefficients.b + d !== 0).map((d) => ({ forme, coefficients: { ...coefficients, b: coefficients.b + d } }));
+function boucheTrous(item, juste, signe) {
+  const nature = natureDe(item);
+  return [signe, -signe, 2 * signe, -2 * signe].map((d) => nature.decaler(item, juste, d)).filter((r) => r !== null);
 }
 
 /** Mélange en place (Fisher-Yates) avec le générateur à graine. */
@@ -73,11 +53,10 @@ function melanger(liste, hasard) {
  * bouche-trous de calcul si la table ne suffit pas.
  */
 export function preparerChasse(item, hasard) {
-  const juste = item.sens === 'developper'
-    ? item.attendu
-    : { forme: item.attendu.forme, coefficients: item.attendu.coefficients };
+  const nature = natureDe(item);
+  const juste = reponseJuste(item);
   const cles = new Set([cleReponse(item, juste)]);
-  const propositions = [{ id: 'juste', html: htmlReponse(item, juste), juste: true, reponse: juste, code: null, message: null }];
+  const propositions = [{ id: 'juste', html: nature.html(item, juste), juste: true, reponse: juste, code: null, message: null }];
 
   // Une proposition fausse, si elle est bien fausse et nouvelle.
   const ajouter = (reponse) => {
@@ -89,7 +68,7 @@ export function preparerChasse(item, hasard) {
     cles.add(cle);
     propositions.push({
       id: `faux${propositions.length}`,
-      html: htmlReponse(item, reponse),
+      html: nature.html(item, reponse),
       juste: false,
       reponse,
       code: d.code,
@@ -102,7 +81,7 @@ export function preparerChasse(item, hasard) {
   // Le signe du premier décalage est tiré AVANT de savoir s'il servira, pour
   // que la suite du tirage ne dépende pas de la taille de la table.
   const signe = hasard.entier(0, 1) === 0 ? 1 : -1;
-  for (const r of boucheTrous(item, signe)) ajouter(r);
+  for (const r of boucheTrous(item, juste, signe)) ajouter(r);
 
   return { propositions: melanger(propositions, hasard), nbNommees };
 }

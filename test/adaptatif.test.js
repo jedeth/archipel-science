@@ -315,3 +315,16 @@ test('déblocage : une progression de tranche 3 avec niveauxOuverts [1, 2] conti
   p.niveauxOuverts = [1, 2];
   assert.deepEqual(niveauxDebloques(p), [1, 2]);
 });
+
+test('choisirMode respecte les modes admis par le gabarit, forcé compris (Review Focus 4)', () => {
+  const p = creerProgression();
+  const h = creerHasard(30);
+  const item = { ...construireItem('N1_DIST_DEV', { k: 2, a: 3, b: 4 }), modes: ['trous', 'chasse'] };
+  assert.equal(choisirMode(p, item, h, 'tuiles'), 'trous', 'tuiles non admises → trous');
+  assert.equal(choisirMode(p, item, h, 'chasse'), 'chasse');
+  jouer(p, 5, true);
+  jouer(p, 5, false, 'CALCUL'); // taux 0,5 : l'échelle dirait tuiles
+  assert.equal(choisirMode(p, item, h), 'trous');
+  const itemX = { ...construireItem('N3_FACT_X', { a: 3, b: 4 }), modes: ['trous', 'chasse'] };
+  assert.equal(choisirMode(p, itemX, h, 'chasse'), 'trous', 'chasse non éligible, tuiles non admises → trous');
+});

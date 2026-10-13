@@ -51,3 +51,13 @@ test('x(…) : aucune forme voisine, la table seule', () => {
   assert.deepEqual(formesVoisines(item), []);
   assert.equal(candidatsFaux(item).length, 1);
 });
+
+test('reconnaissance : « aucune » voisine d’une identité, rien pour un piège ni les natures nouvelles', () => {
+  const ident = { sens: 'factoriser', forme: 'carre', formes: ['carre', 'diff', 'aucune'], attendu: { forme: 'carre', coefficients: { a: 1, b: 3 } } };
+  assert.deepEqual(formesVoisines(ident).at(-1), { forme: 'aucune', coefficients: {} });
+  const n4 = construireItem('N4_CARRE_PLUS_FACT', { a: 1, b: 3, second: '1' });
+  assert.ok(!formesVoisines(n4).some((f) => f.forme === 'aucune'), 'pas au niveau 4');
+  assert.deepEqual(formesVoisines({ sens: 'factoriser', forme: 'aucune', formes: ['carre', 'diff', 'aucune'], attendu: { forme: 'aucune', coefficients: {} } }), []);
+  assert.deepEqual(formesVoisines({ sens: 'resoudre', attendu: { solutions: [1, 2] } }), []);
+  assert.deepEqual(formesVoisines({ sens: 'canonique', attendu: { p: 1, q: 2 } }), []);
+});
