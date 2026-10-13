@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { GABARITS, construireItem, tirerItem } from '../client/js/gabarits.js';
-import { diagnostiquer, MESSAGE_CALCUL } from '../client/js/erreurs.js';
+import { diagnostiquer, MESSAGE_CALCUL, MESSAGE_RECO_MANQUEE } from '../client/js/erreurs.js';
 
 test('développement juste', () => {
   const item = construireItem('N1_DIST_DEV', { k: 3, a: 2, b: -5 });
@@ -117,6 +117,102 @@ test('liste de facteurs inconnue → CALCUL, jamais RECO_FORME', () => {
 
 test('liste de facteurs vide → CALCUL (le produit vide vaut 1)', () => {
   assert.equal(diagnostiquer(itemFact, []).code, 'CALCUL');
+});
+
+// ── Tranche 4 : natures nouvelles et « aucune identité », sur des gabarits factices ──
+
+const TEST_RECO_PIEGE = {
+  id: 'TEST_RECO_PIEGE', niveau: 5, sens: 'factoriser', competences: ['RECO'],
+  formes: ['carre', 'diff', 'aucune'], modes: ['trous', 'chasse'],
+  tirer: () => ({ b: 3, c: 8 }),
+  construire: ({ b, c }) => ({
+    enonce: { x2: 1, x: -2 * b, 1: c }, // x² − 6x + 8 : pas un carré parfait
+    attendu: { forme: 'aucune', coefficients: {}, code: 'RECO_FAUX_CARRE', message: 'pas un carré' },
+    structure: null, forme: 'aucune', second: '1',
+  }),
+  erreursConnues: () => [{ reponse: { forme: 'carre', coefficients: { a: 1, b: -3 } }, code: 'RECO_FAUX_CARRE', message: '(x − 3)² = x² − 6x + 9' }],
+  correction: () => ['aucune identité'],
+};
+const TEST_RECO_IDENT = {
+  id: 'TEST_RECO_IDENT', niveau: 5, sens: 'factoriser', competences: ['RECO'],
+  formes: ['carre', 'diff', 'aucune'], modes: ['trous', 'chasse'],
+  tirer: () => ({ b: 3 }),
+  construire: ({ b }) => ({
+    enonce: { x2: 1, x: 2 * b, 1: b * b },
+    attendu: { forme: 'carre', coefficients: { a: 1, b }, facteurs: [{ base: { x: 1, 1: b }, exposant: 2 }] },
+    structure: null, forme: 'carre', second: '1',
+  }),
+  erreursConnues: () => [{ reponse: { forme: 'aucune', coefficients: {} }, code: 'RECO_MANQUEE', message: 'c’est bien (x + 3)²' }],
+  correction: () => ['(x + 3)²'],
+};
+const TEST_RESOUDRE = {
+  id: 'TEST_RESOUDRE', niveau: 6, sens: 'resoudre', competences: ['PRODUIT_NUL'], modes: ['trous', 'chasse'],
+  tirer: () => ({ r1: 3, r2: -4 }),
+  construire: ({ r1, r2 }) => ({
+    enonce: [{ base: { x: 1, 1: -r1 }, exposant: 1 }, { base: { x: 1, 1: -r2 }, exposant: 1 }],
+    enonceHtml: '(x − 3)(x + 4) = 0',
+    attendu: { solutions: [r1, r2] }, structure: null, forme: null, second: '1',
+  }),
+  erreursConnues: ({ coefficients: { r1, r2 } }) => [{ reponse: { solutions: [-r1, -r2] }, code: 'PRODUIT_NUL_SIGNE', message: 'signes' }],
+  correction: () => ['x − 3 = 0 donc x = 3', 'x + 4 = 0 donc x = −4'],
+};
+const TEST_CANONIQUE = {
+  id: 'TEST_CANONIQUE', niveau: 7, sens: 'canonique', competences: ['CANONIQUE'], modes: ['trous', 'chasse'],
+  tirer: () => ({ b: 6, c: -7 }),
+  construire: ({ b, c }) => ({ enonce: { x2: 1, x: b, 1: c }, attendu: { p: b / 2, q: c - (b * b) / 4 }, structure: null, forme: null, second: '1' }),
+  erreursConnues: ({ coefficients: { b, c } }) => [{ reponse: { p: b / 2, q: c }, code: 'CANO_CARRE', message: 'retranche p²' }],
+  correction: () => ['(x + 3)² − 9 − 7', '= (x + 3)² − 16'],
+};
+GABARITS.push(TEST_RECO_PIEGE, TEST_RECO_IDENT, TEST_RESOUDRE, TEST_CANONIQUE);
+const itemPiege = construireItem('TEST_RECO_PIEGE', { b: 3, c: 8 });
+const itemIdent = construireItem('TEST_RECO_IDENT', { b: 3 });
+const itemRes = construireItem('TEST_RESOUDRE', { r1: 3, r2: -4 });
+const itemCano = construireItem('TEST_CANONIQUE', { b: 6, c: -7 });
+
+test('« aucune » répondu à un piège → juste, même si l’expression se factorise autrement (Review Focus 1)', () => {
+  assert.deepEqual(diagnostiquer(itemPiege, { forme: 'aucune', coefficients: {} }), { juste: true });
+});
+
+test('une forme répondue à un piège → l’erreur de la table, sinon le code porté par l’attendu', () => {
+  const d1 = diagnostiquer(itemPiege, { forme: 'carre', coefficients: { a: 1, b: -3 } });
+  assert.equal(d1.code, 'RECO_FAUX_CARRE');
+  assert.equal(d1.message, '(x − 3)² = x² − 6x + 9');
+  const d2 = diagnostiquer(itemPiege, { forme: 'diff', coefficients: { a: 1, b: 2, c: 1, d: 2 } });
+  assert.equal(d2.code, 'RECO_FAUX_CARRE');
+  assert.equal(d2.message, 'pas un carré');
+  assert.deepEqual(d2.correction, ['aucune identité']);
+  // (x − 2)(x − 4) redonne l'énoncé, mais la question est « quelle identité » : ce n'est pas la réponse attendue.
+  assert.equal(diagnostiquer(itemPiege, { forme: 'produit', coefficients: { a: 1, b: -2, c: 1, d: -4 } }).code, 'RECO_FAUX_CARRE');
+});
+
+test('« aucune » répondu à une identité → RECO_MANQUEE', () => {
+  const d = diagnostiquer(itemIdent, { forme: 'aucune', coefficients: {} });
+  assert.equal(d.code, 'RECO_MANQUEE');
+  assert.equal(d.message, 'c’est bien (x + 3)²');
+  assert.deepEqual(diagnostiquer(itemIdent, { forme: 'carre', coefficients: { a: 1, b: 3 } }), { juste: true });
+  assert.equal(diagnostiquer(itemIdent, { forme: 'diff', coefficients: { a: 1, b: 3, c: 1, d: 3 } }).code, 'RECO_FORME');
+});
+
+test('« aucune » sans entrée dans la table → RECO_MANQUEE avec le message générique', () => {
+  const itemK = construireItem('TEST_FACT', { k: 2, a: 3, b: 4 });
+  const d = diagnostiquer(itemK, { forme: 'aucune', coefficients: {} });
+  assert.equal(d.code, 'RECO_MANQUEE');
+  assert.equal(d.message, MESSAGE_RECO_MANQUEE);
+});
+
+test('résoudre : les deux solutions dans n’importe quel ordre, les signes nommés, le reste CALCUL (Review Focus 2)', () => {
+  assert.deepEqual(diagnostiquer(itemRes, { solutions: [3, -4] }), { juste: true });
+  assert.deepEqual(diagnostiquer(itemRes, { solutions: [-4, 3] }), { juste: true });
+  assert.equal(diagnostiquer(itemRes, { solutions: [-3, 4] }).code, 'PRODUIT_NUL_SIGNE');
+  assert.equal(diagnostiquer(itemRes, { solutions: [3, 3] }).code, 'CALCUL');
+  assert.equal(diagnostiquer(itemRes, { solutions: [3, 5] }).code, 'CALCUL');
+  assert.ok(Array.isArray(diagnostiquer(itemRes, { solutions: [3, 3] }).correction));
+});
+
+test('canonique : juste, erreur nommée, CALCUL', () => {
+  assert.deepEqual(diagnostiquer(itemCano, { p: 3, q: -16 }), { juste: true });
+  assert.equal(diagnostiquer(itemCano, { p: 3, q: -7 }).code, 'CANO_CARRE');
+  assert.equal(diagnostiquer(itemCano, { p: 2, q: -16 }).code, 'CALCUL');
 });
 
 // ── Vérification générique : chaque erreur connue est reconnue ──────────────

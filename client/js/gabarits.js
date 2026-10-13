@@ -100,7 +100,20 @@ export const FORMES = {
     motif: ['(', '$a', 'x', ' + ', '$b', 'S', ')', '(', '$c', 'x', ' − ', '$d', 'S', ')'],
     assembler: (c, s) => [lineaire(c.a, c.b, s), lineaire(c.c, -c.d, s)],
   },
+  aucune: {
+    // Le niveau 5 demande « quelle identité ? » : « aucune » est une réponse,
+    // sans trou, qui ne s'assemble en rien.
+    libelle: 'Aucune identité',
+    trous: [],
+    motif: [],
+    assembler: () => null,
+  },
 };
+
+/** Les six formes des niveaux 3 et 4 : ce qu'un item propose quand son gabarit ne dit rien. */
+export const FORMES_HISTORIQUES = ['k', 'x', 'kx', 'carre', 'produit', 'diff'];
+/** Les modes de saisie qu'un gabarit admet par défaut. */
+export const MODES_PAR_DEFAUT = ['trous', 'tuiles', 'chasse'];
 
 // ── Petits outils partagés par les gabarits ─────────────────────────────────
 
@@ -597,7 +610,9 @@ export function construireItem(idGabarit, coefficients) {
     sens: g.sens,
     competences: g.competences,
     coefficients,
-    ...construit,
+    formes: g.formes ?? FORMES_HISTORIQUES, // les boutons de forme offerts (factorisation)
+    modes: g.modes ?? MODES_PAR_DEFAUT,     // les modes de saisie admis
+    ...construit,                           // enonce, attendu, structure, forme, second, et enonceHtml s'il existe
     mode: 'trous',
   };
 }

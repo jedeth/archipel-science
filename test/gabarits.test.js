@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { egal, developper, versHtml } from '../client/js/moteur.js';
 import {
-  FORMES, NIVEAUX, LIBELLES_COMPETENCES, GABARITS, gabaritParId, tirerItem, construireItem,
+  FORMES, NIVEAUX, LIBELLES_COMPETENCES, GABARITS, gabaritParId, tirerItem, construireItem, FORMES_HISTORIQUES, MODES_PAR_DEFAUT,
 } from '../client/js/gabarits.js';
 
 test('chaque niveau ne cite que des compétences libellées', () => {
@@ -246,4 +246,13 @@ test('N1 : avec k = −1, le signe mangé est nommé SIGNE_MANGE, pas DIST_PARTI
   // Les deux erreurs donnent la même réponse (−3x − 5) : la première listée gagne.
   const premiere = erreurs.find((e) => egal(e.reponse, { x: -3, 1: -5 }));
   assert.equal(premiere.code, 'SIGNE_MANGE');
+});
+
+test('construireItem pose formes, modes et enonceHtml', () => {
+  const item = construireItem('N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+  assert.deepEqual(item.formes, FORMES_HISTORIQUES);
+  assert.deepEqual(item.modes, MODES_PAR_DEFAUT);
+  assert.equal(item.enonceHtml, undefined);
+  assert.ok(FORMES.aucune && FORMES.aucune.trous.length === 0 && FORMES.aucune.assembler({}, '1') === null);
+  assert.ok(!FORMES_HISTORIQUES.includes('aucune'));
 });
