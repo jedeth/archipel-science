@@ -108,8 +108,8 @@ page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
 **En cours** : rien ici. Aucune branche de travail ouverte, `main` à jour, conteneur sain.
-Le chantier du moment est dans **Dev-Aide** : le « Kanban confortable », conception et
-plan dans `/opt/dev-aide/docs/superpowers/` (spec et plan du 03/11/2026), exécution à venir.
+Côté **Dev-Aide**, le « Kanban confortable » est livré le 03/11/2026 (projets, fiche de
+carte, archivage, sauvegarde git quotidienne) : registre dans `/opt/dev-aide/docs/superpowers/plans/`.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -147,4 +147,4 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
   Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
-- **03/11/2026** — Rien ici. Dev-Aide : conception et plan du Kanban confortable commités.
+- **03/11/2026** — Rien ici. Dev-Aide : Kanban confortable conçu, exécuté, relu, déployé.
