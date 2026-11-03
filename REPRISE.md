@@ -30,7 +30,7 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 289 tests (node --test)
+    npm test                                      # 318 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -96,8 +96,9 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 - **Supprimer un compte ne coupe pas une session ouverte** : la garde vérifie que le
   cookie porte un identifiant, pas que le compte existe encore (`serveur.js:166`).
   Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
-- **`stockage.js:39` exige `version === 1`** : passer la progression en version 2 sans
-  toucher à `estProgression` la ferait lire comme vide. Piège majeur du futur module physique.
+- **La porte de `stockage.js` et la migration partagent UN prédicat de forme**
+  (`aLaFormeDUneProgression`, `versionLisible` dans `migration.js`) : une version
+  inconnue est refusée, tout ce qui entre ressort en version 2. Ne pas en faire deux.
 
 ## État actuel
 
@@ -107,10 +108,12 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : **module « chute libre », étape 0 livrée** le 03/11/2026 :
-`docs/etape0_inventaire.md` (inventaire, proposition de généralisation, neuf questions en
-§7). **En attente de la validation de Jérôme** avant l'étape 1. Aucun code modifié,
-`main` à jour, conteneur sain. Côté Dev-Aide, le Kanban confortable est livré (03/11).
+**En cours** : **module « chute libre », étape 1 (tranche 7) fusionnée dans `main`**
+le 03/11/2026 : registre des gestes, `graphe.js`, `migration.js`, progression en version 2,
+318 tests verts, relue. **Le conteneur n'est PAS reconstruit** : `sudo docker compose up -d
+--build` à lancer par Jérôme, puis vérifier une connexion et `jerome.json` en version 2
+(copie `jerome.json.avant-tranche-7` à côté). Étape 2 ensuite (gestes de physique dans
+l'atelier, `formules.js`, écran Gestes), qui finit par un arrêt : test sur téléphone par l'élève.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -130,9 +133,9 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». **Étape 0 livrée** (`docs/etape0_inventaire.md`) : lire ses
-   réponses aux questions du §7, puis étape 1 (registre des gestes, `graphe.js`,
-   `migration.js`, algèbre à l'identique) par conception → plan → TDD → relecture.
+   pas envie de bâcler ». Étape 0 validée (`docs/etape0_inventaire.md`), étape 1 livrée
+   (tranche 7). Suite : étape 2 du brief §13, même méthode, en commençant par la
+   conception ; relire `docs/superpowers/specs/2026-11-03-tranche-7-*` avant.
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : contenu nouveau dans
    l'architecture connue, une tranche chacun. L'ordre avec le point 2 n'est pas tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
@@ -146,5 +149,5 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
   Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
-- **03/11/2026** — Dev-Aide : Kanban confortable livré. Ici : étape 0 de la chute libre
-  (inventaire + proposition), en attente de validation.
+- **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 (graphe des
+  gestes, migration v2) fusionnée dans `main`, conteneur à reconstruire par Jérôme.
