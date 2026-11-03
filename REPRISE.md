@@ -107,9 +107,10 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : rien ici. Aucune branche de travail ouverte, `main` à jour, conteneur sain.
-Côté **Dev-Aide**, le « Kanban confortable » est livré le 03/11/2026 (projets, fiche de
-carte, archivage, sauvegarde git quotidienne) : registre dans `/opt/dev-aide/docs/superpowers/plans/`.
+**En cours** : **module « chute libre », étape 0 livrée** le 03/11/2026 :
+`docs/etape0_inventaire.md` (inventaire, proposition de généralisation, neuf questions en
+§7). **En attente de la validation de Jérôme** avant l'étape 1. Aucun code modifié,
+`main` à jour, conteneur sain. Côté Dev-Aide, le Kanban confortable est livré (03/11).
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -128,10 +129,10 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
    à lancer par lui dans son terminal : un mot de passe ne passe pas par une conversation.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
-   geste puis retour au même exercice. **Repris la semaine du 19 octobre 2026.** Jérôme :
-   « un sujet qui me tient à cœur, que j'ai pas envie de bâcler » — réflexion globale,
-   ne pas pousser à démarrer. Le brief impose une **étape 0** (inventaire + proposition
-   dans `docs/etape0_inventaire.md`) suivie d'un **arrêt pour validation**.
+   geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
+   pas envie de bâcler ». **Étape 0 livrée** (`docs/etape0_inventaire.md`) : lire ses
+   réponses aux questions du §7, puis étape 1 (registre des gestes, `graphe.js`,
+   `migration.js`, algèbre à l'identique) par conception → plan → TDD → relecture.
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : contenu nouveau dans
    l'architecture connue, une tranche chacun. L'ordre avec le point 2 n'est pas tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
@@ -147,4 +148,5 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
   Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
-- **03/11/2026** — Rien ici. Dev-Aide : Kanban confortable conçu, exécuté, relu, déployé.
+- **03/11/2026** — Dev-Aide : Kanban confortable livré. Ici : étape 0 de la chute libre
+  (inventaire + proposition), en attente de validation.
