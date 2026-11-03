@@ -143,11 +143,10 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 - **11/10/2026** — Tranche 2 : tuiles, chasse l'erreur, choix du mode, rappel espacé.
   Tranche 3 : le dragon, six stades, jamais en arrière. Mise en ligne (DNS puis certificat).
 - **12-13/10/2026** — Tranche 4 : registre des natures, niveaux 5 et 6, bonus forme canonique.
-- **13/10/2026** — Session ramenée à une heure d'inactivité, bouton « Se déconnecter ».
-- **13/10/2026** — Tranche 5 : mode défi (monstre, record par niveau), échéance absolue.
-- **13/10/2026** — Tranche 6 : page parent, suivi, devoirs, réinitialisation. Incident des
-  comptes de test en production, nettoyé et cause corrigée.
-- **13/10/2026** — Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
+- **13/10/2026** — Session d'une heure, bouton « Se déconnecter ». Tranche 5 : mode défi
+  (monstre, record par niveau), échéance absolue. Tranche 6 : page parent, suivi, devoirs,
+  réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
+  Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
 - **03/11/2026** — Rien sur l'exerciseur. Côté Dev-Aide : conception et plan du Kanban
   confortable commités, après brainstorming validé ; exécution en TDD à suivre là-bas.
