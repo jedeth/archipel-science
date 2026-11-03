@@ -18,9 +18,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-// Les niveaux et les gabarits sont des données pures, sans DOM : le serveur
-// les lit pour valider un devoir et pour réinitialiser une compétence.
-import { NIVEAUX, LIBELLES_COMPETENCES, GABARITS } from './client/js/gabarits.js';
+// Les niveaux sont des données pures, sans DOM : le serveur les lit pour
+// valider un devoir. Le registre des gestes (par graphe.js) lui dit quels
+// codes existent et quels gabarits entraînent un geste, pour réinitialiser.
+import { NIVEAUX } from './client/js/gabarits.js';
+import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
+import { VERSION_PROGRESSION } from './client/js/migration.js';
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
@@ -248,18 +251,25 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.post('/api/parent/reinitialiser/:eleve', (req, res) => {
     const { competence, tout, confirme } = req.body ?? {};
     if (confirme !== true) return res.status(400).json({ erreur: 'Confirmation requise.' });
-    if (tout !== true && !(typeof competence === 'string' && competence in LIBELLES_COMPETENCES)) return res.status(400).json({ erreur: 'Compétence inconnue.' });
+    if (tout !== true && !(typeof competence === 'string' && CODES_GESTES.includes(competence))) return res.status(400).json({ erreur: 'Compétence inconnue.' });
     const chemin = cheminProgression(req.params.eleve);
     if (!fs.existsSync(chemin)) return res.json({ ok: true }); // rien à réinitialiser
     let p;
     try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
     const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : ''; // lu avant d'être remplacé
     if (tout === true) {
-      p = { version: 1, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] } };
+      // Version 2 (tranche 7) : la physique repart de zéro elle aussi, et aucun
+      // détour vers l'atelier n'est en attente. Ce qui a été gagné reste.
+      p = {
+        version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
+        niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
+        physique: {}, routage_en_cours: null,
+      };
     } else {
       if (p.competences) delete p.competences[competence];
-      const dansCompetence = (gabarit) => GABARITS.find((g) => g.id === gabarit)?.competences.includes(competence);
-      p.historique = (p.historique ?? []).filter((t) => !dansCompetence(t.gabarit));
+      // Les items de l'historique joués sur un gabarit qui entraîne ce geste,
+      // toutes familles confondues (le graphe réunit algèbre et physique).
+      p.historique = (p.historique ?? []).filter((t) => !competencesDuGabarit(t.gabarit).includes(competence));
     }
     // Strictement après l'ancienne version, même si l'horloge n'a pas bougé.
     let date = new Date().toISOString();

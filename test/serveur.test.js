@@ -276,6 +276,9 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   const poster = (corps) => fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
   assert.equal((await poster({ competence: 'FACT_COMMUN' })).status, 400, 'sans confirme');
   assert.equal((await poster({ competence: 'INCONNUE', confirme: true })).status, 400);
+  // Un geste du registre sans gabarit (physique, étape 1) est un code valide : rien à retirer, rien ne casse.
+  assert.equal((await poster({ competence: 'G_ISOLER_CARRE', confirme: true })).status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).historique.length, progressionDemo().historique.length, 'aucun item retiré');
   assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
   let p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
   assert.equal(p.competences.FACT_COMMUN, undefined);
@@ -291,7 +294,10 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.deepEqual(p.creature, { nom: 'Zog', stade: 2 });
   assert.equal(p.defis.records[1].justes, 5);
   assert.deepEqual(p.niveauxOuverts, [1, 2, 3]);
-  assert.equal(p.version, 1);
+  // Tranche 7 : « tout » rend une version 2, la physique à zéro, aucun détour en attente.
+  assert.equal(p.version, 2);
+  assert.deepEqual(p.physique, {});
+  assert.equal(p.routage_en_cours, null);
   assert.ok(p.modifieLe > avant, 'strictement plus récent');
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
   fs.rmSync(chemin);
