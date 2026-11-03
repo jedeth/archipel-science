@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { construireItem, LIBELLES_COMPETENCES } from '../client/js/gabarits.js';
+import { CODES_GESTES } from '../client/js/graphe.js';
 import { CONFIG, creerProgression, enregistrerTentative } from '../client/js/adaptatif.js';
 import {
   NOMS_STADES, TOTAL_CATALOGUE, nombreMaitrisees, stadeCalcule, mettreAJourStade, prochainSeuil,
@@ -15,10 +16,16 @@ function maitriser(progression, idGabarit, coefficients) {
   for (let i = 0; i < 10; i++) enregistrerTentative(progression, item, { juste: true }, 500);
 }
 
-test('le catalogue compte onze compétences', () => {
-  assert.equal(TOTAL_CATALOGUE, 11);
-  assert.equal(TOTAL_CATALOGUE, Object.keys(LIBELLES_COMPETENCES).length);
+test('le catalogue compte seize gestes : les onze compétences d’algèbre et cinq de physique', () => {
+  assert.equal(TOTAL_CATALOGUE, 16);
+  assert.equal(TOTAL_CATALOGUE, CODES_GESTES.length);
+  assert.ok(Object.keys(LIBELLES_COMPETENCES).every((c) => CODES_GESTES.includes(c)));
   assert.equal(NOMS_STADES.length, CONFIG.STADES_CREATURE.length);
+});
+
+test('stadeCalcule : pour 16 gestes, les seuils tombent à 0, 3, 7, 11, 14, 16', () => {
+  const attendu = { 0: 0, 2: 0, 3: 1, 6: 1, 7: 2, 10: 2, 11: 3, 13: 3, 14: 4, 15: 4, 16: 5 };
+  for (const [nb, stade] of Object.entries(attendu)) assert.equal(stadeCalcule(Number(nb), 16), stade, `nb = ${nb}`);
 });
 
 test('stadeCalcule : pour 7 compétences, les seuils tombent à 0, 2, 3, 5, 6, 7', () => {
@@ -42,7 +49,9 @@ test('nombreMaitrisees compte les compétences maîtrisées du catalogue', () =>
 test('mettreAJourStade monte une fois, puis ne bouge plus', () => {
   const p = creerProgression();
   assert.deepEqual(mettreAJourStade(p), { stade: 0, evolue: false });
-  maitriser(p, 'N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+  maitriser(p, 'N1_DIST_DEV', { k: 2, a: 3, b: 4 }); // DIST et SIGNE : 2 sur 16, pas encore le stade 1
+  assert.deepEqual(mettreAJourStade(p), { stade: 0, evolue: false });
+  maitriser(p, 'N3_FACT_X', { a: 3, b: 4 });          // FACT_COMMUN : 3 sur 16, le stade 1
   assert.deepEqual(mettreAJourStade(p), { stade: 1, evolue: true });
   assert.deepEqual(mettreAJourStade(p), { stade: 1, evolue: false });
   assert.equal(p.creature.stade, 1);
@@ -51,10 +60,11 @@ test('mettreAJourStade monte une fois, puis ne bouge plus', () => {
 test('jamais en arrière : une compétence perdue ne fait pas redescendre (Review Focus 2)', () => {
   const p = creerProgression();
   maitriser(p, 'N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+  maitriser(p, 'N3_FACT_X', { a: 3, b: 4 });
   mettreAJourStade(p);
   const item = construireItem('N1_DIST_DEV', { k: 2, a: 3, b: 4 });
   for (let i = 0; i < 5; i++) enregistrerTentative(p, item, { juste: false, code: 'SIGNE_MANGE' }, 500);
-  assert.equal(nombreMaitrisees(p), 0);
+  assert.equal(nombreMaitrisees(p), 1); // FACT_COMMUN reste
   assert.deepEqual(mettreAJourStade(p), { stade: 1, evolue: false });
   assert.ok(prochainSeuil(p) >= 1);
 });
@@ -135,6 +145,7 @@ test('un champ creature partiel ou retouché est remis d’aplomb (relecture)', 
   assert.equal(p.creature.nom, 'Zog');
   assert.equal(prochainSeuil(p, 7), 2);
   maitriser(p, 'N1_DIST_DEV', { k: 2, a: 3, b: 4 });
+  maitriser(p, 'N3_FACT_X', { a: 3, b: 4 }); // 3 sur 16 : le stade 1
   assert.deepEqual(mettreAJourStade(p), { stade: 1, evolue: true });
   // Un stade qui n'est pas un entier de 0 à 5 est ramené dans les bornes.
   const q = creerProgression();

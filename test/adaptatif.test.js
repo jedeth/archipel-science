@@ -24,7 +24,9 @@ function maitriserCode(progression, code) {
 
 test('une progression neuve', () => {
   const p = creerProgression();
-  assert.equal(p.version, 1);
+  assert.equal(p.version, 2); // tranche 7 : la version 2, avec physique et routage_en_cours
+  assert.deepEqual(p.physique, {});
+  assert.equal(p.routage_en_cours, null);
   assert.equal(p.nomApp, null);
   assert.equal(p.serie, 0);
   assert.deepEqual(p.competences, {});
@@ -43,6 +45,10 @@ test('enregistrerTentative remplit la fenêtre, l’historique et la série', ()
   assert.equal(p.historique.length, 3);
   assert.equal(p.historique[0].gabarit, 'N1_DIST_DEV');
   assert.deepEqual(p.historique[0].coefficients, { k: 2, a: 3, b: 4 });
+  // Version 2 : chaque tentative dit sa forme ; l'algèbre est toujours nue.
+  assert.equal(p.competences.DIST.tentatives[0].forme, 'nue');
+  assert.equal(p.historique[0].forme, 'nue');
+  assert.equal('modele' in p.historique[0], false, 'pas de modèle hors physique');
   jouer(p, 1, false, 'SIGNE_MANGE');
   assert.equal(p.serie, 0);
   assert.equal(p.competences.DIST.tentatives.at(-1).code, 'SIGNE_MANGE');
@@ -371,4 +377,17 @@ test('choisirItem : competences restreint dans les niveaux ; un périmètre vide
   }
   const item = choisirItem(p, h, { niveaux: [1], competences: ['FACT_COMMUN'] });
   assert.ok([1, 2, 3, 4].includes(item.niveau), 'périmètre vide : on retombe sur tout');
+});
+
+test('enregistrerTentative : un item habillé, joué dans un exercice de physique, le dit (version 2)', () => {
+  const p = creerProgression();
+  // Un item de physique a la même forme qu'un item d'algèbre, plus `habille`, `modele`, `exercice`.
+  const item = { ...construireItem('N1_DIST_DEV', { k: 2, a: 3, b: 4 }), habille: true, modele: 'chute_libre', exercice: 'E1_TEMPS_DE_CHUTE' };
+  enregistrerTentative(p, item, { juste: true }, 800);
+  const t = p.competences.DIST.tentatives[0];
+  assert.equal(t.forme, 'habillee');
+  assert.equal(t.modele, 'chute_libre');
+  assert.equal(t.exercice, 'E1_TEMPS_DE_CHUTE');
+  assert.equal(p.historique[0].forme, 'habillee');
+  assert.equal(p.historique[0].exercice, 'E1_TEMPS_DE_CHUTE');
 });

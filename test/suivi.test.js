@@ -61,7 +61,7 @@ test('courbeMaitrise : un point par item de la compétence, taux glissant sur di
 test('resumeEleve : dragon, compétences maîtrisées, niveaux, dernière session, records ; neuf sans planter', () => {
   const p = creerProgression();
   const r = resumeEleve(p);
-  assert.deepEqual([r.stade, r.maitrisees, r.total, r.niveauxOuverts, r.derniereSession, r.records], [0, 0, 11, [1], null, {}]);
+  assert.deepEqual([r.stade, r.maitrisees, r.total, r.niveauxOuverts, r.derniereSession, r.records], [0, 0, 16, [1], null, {}]);
   p.sessions.push({ date: '2026-10-12T10:00:00.000Z', nbItems: 10, nbJustes: 8, suggestion: 'SIGNE' });
   p.creature = { nom: 'Zog', stade: 2 };
   p.defis = { records: { 1: { justes: 5, date: 'd' } }, parties: [] };

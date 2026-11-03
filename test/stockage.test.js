@@ -24,7 +24,7 @@ function faireFetch(etat) {
     if (url === '/api/progression' && options.method === 'PUT') {
       const base = options.headers?.['X-Progression-Base'] ?? '';
       const actuelle = etat.serveur?.modifieLe ?? '';
-      if (etat.serveur && etat.serveur.version === 1 && base !== actuelle) {
+      if (etat.serveur && etat.serveur.version && base !== actuelle) {
         return { ok: false, status: 409, json: async () => etat.serveur };
       }
       etat.serveur = JSON.parse(options.body);
@@ -38,17 +38,17 @@ test('charger : rien nulle part → progression neuve', async () => {
   const etat = { serveur: {} };
   const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const p = await s.charger();
-  assert.equal(p.version, 1);
+  assert.equal(p.version, 2);
   assert.deepEqual(p.historique, []);
 });
 
 test('charger : serveur corrompu ou vide → progression neuve, sans planter', async () => {
   const etat = { serveur: { n: 'importe quoi' } };
   const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
-  assert.equal((await s.charger()).version, 1);
+  assert.equal((await s.charger()).version, 2);
   const etat2 = { serveur: null };
   const s2 = creerStockage({ fetch: faireFetch(etat2), localStorage: faireLocalStorage(), identifiant: 'eleve' });
-  assert.equal((await s2.charger()).version, 1);
+  assert.equal((await s2.charger()).version, 2);
 });
 
 test('enregistrer écrit le localStorage puis le serveur', async () => {
@@ -93,9 +93,14 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
 
 test('exporter / importer', () => {
   const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
-  const p = { version: 1, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [] };
+  const p = { version: 2, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: null, stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null };
   const texte = s.exporter(p);
   assert.deepEqual(s.importer(texte), p);
+  // Un export de la version 1 est accepté et migré ; une version inconnue est refusée.
+  const v1 = s.importer('{"version": 1, "modifieLe": null, "nomApp": "Zog", "serie": 0, "competences": {}, "historique": [], "sessions": []}');
+  assert.equal(v1.version, 2);
+  assert.equal(v1.nomApp, 'Zog');
+  assert.throws(() => s.importer('{"version": 3, "competences": {}, "historique": []}'));
   assert.throws(() => s.importer('{"version": 2}'));
   assert.throws(() => s.importer('pas du json'));
 });
@@ -159,10 +164,13 @@ test('deux enregistrements rapprochés partent dans l’ordre, chacun avec la bo
   assert.equal(etat.serveur.serie, 2);
 });
 
-test('importer accepte une progression sans champ creature (tranches 1 et 2)', () => {
+test('importer accepte une progression sans champ creature (tranches 1 et 2), et la migre', () => {
   const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const ancienne = '{"version":1,"modifieLe":null,"nomApp":"Zog","serie":0,"competences":{},"historique":[],"sessions":[]}';
-  assert.equal(s.importer(ancienne).creature, undefined);
+  const importee = s.importer(ancienne);
+  assert.equal(importee.version, 2);
+  assert.deepEqual(importee.creature, { nom: null, stade: 0 }); // créé par la migration, comme creature.js le ferait
+  assert.equal(importee.nomApp, 'Zog');
 });
 
 test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en attente', async () => {
@@ -171,7 +179,7 @@ test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en 
   const ls = faireLocalStorage();
   const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve', surDeconnexion: () => { appels++; } });
   const p = await s.charger();
-  assert.equal(p.version, 1, 'on ne plante pas : une progression neuve en attendant');
+  assert.equal(p.version, 2, 'on ne plante pas : une progression neuve en attendant');
   assert.equal(appels, 1);
   assert.equal(await s.enregistrer(p), false);
   assert.equal(appels, 2);

@@ -18,6 +18,10 @@
 // sans navigateur, avec des versions factices.
 
 import { creerProgression } from './adaptatif.js';
+import { migrerProgression, VERSION_PROGRESSION } from './migration.js';
+
+/** Les versions qu'on sait lire : la 1 (tranches 1 à 6, migrée au passage) et la courante. */
+const VERSIONS_LISIBLES = [1, VERSION_PROGRESSION];
 
 /** La clé du localStorage où dort la progression d'un compte. */
 export function cleLocale(identifiant) {
@@ -34,9 +38,13 @@ export class ConflitProgression extends Error {
   }
 }
 
-/** Vrai si l'objet ressemble à une progression qu'on sait lire. */
+/**
+ * Vrai si l'objet ressemble à une progression qu'on sait lire. Une version
+ * inconnue (venue d'une application plus récente) est refusée : on ne devine
+ * pas ce qu'elle contient, et la copie du serveur reste intacte.
+ */
 function estProgression(p) {
-  return !!p && typeof p === 'object' && p.version === 1 && Array.isArray(p.historique) && typeof p.competences === 'object';
+  return !!p && typeof p === 'object' && VERSIONS_LISIBLES.includes(p.version) && Array.isArray(p.historique) && typeof p.competences === 'object';
 }
 
 /**
@@ -60,7 +68,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     try {
       const texte = localStorage.getItem(CLE_LOCALE);
       const p = texte ? JSON.parse(texte) : null;
-      return estProgression(p) ? p : null;
+      return estProgression(p) ? migrerProgression(p) : null; // une copie locale d'avant la tranche 7 passe en version 2
     } catch {
       return null;
     }
@@ -82,7 +90,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
         return null;
       }
       base = p.modifieLe ?? '';
-      return p;
+      return migrerProgression(p); // le serveur peut encore avoir une version 1 (jamais migré par lui)
     } catch {
       return null; // injoignable : base reste telle quelle (null si jamais lue)
     }
@@ -182,7 +190,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   function importer(texte) {
     const p = JSON.parse(texte);
     if (!estProgression(p)) throw new Error('Ce fichier n’est pas une progression lisible.');
-    return p;
+    return migrerProgression(p); // un export ancien s'importe, et arrive en version 2
   }
 
   return { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer };

@@ -12,6 +12,7 @@
 
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
+import { VERSION_PROGRESSION } from './migration.js';
 
 export const CONFIG = {
   TAILLE_FENETRE: 10,          // tentatives gardées par compétence (fenêtre glissante)
@@ -56,10 +57,26 @@ const JOUR_MS = 86400000;
 /**
  * Une progression neuve : la structure décrite dans la conception, §6, plus
  * `creature` (tranche 3) : le nom donné par l'élève et le stade atteint,
- * qui ne redescend jamais.
+ * qui ne redescend jamais ; plus, depuis la version 2 (tranche 7), `physique`
+ * (par exercice de physique) et `routage_en_cours` (un détour vers l'atelier
+ * en attente, ou null). Même forme que ce que migration.js produit à partir
+ * d'un profil ancien : les deux sont tenus d'accord par un test.
  */
 export function creerProgression() {
-  return { version: 1, modifieLe: null, nomApp: null, serie: 0, competences: {}, historique: [], sessions: [], creature: { nom: null, stade: 0 } };
+  return {
+    version: VERSION_PROGRESSION,
+    modifieLe: null,
+    nomApp: null,
+    serie: 0,
+    competences: {},
+    historique: [],
+    sessions: [],
+    niveauxOuverts: [1],
+    creature: { nom: null, stade: 0 },
+    defis: { records: {}, parties: [] },
+    physique: {},
+    routage_en_cours: null,
+  };
 }
 
 /**
@@ -267,14 +284,20 @@ export function choisirItem(progression, hasard, options = {}) {
  */
 export function enregistrerTentative(progression, item, diagnostic, tempsMs) {
   const date = new Date().toISOString();
-  const tentative = { juste: diagnostic.juste, code: diagnostic.juste ? null : diagnostic.code, temps: tempsMs, mode: item.mode, date };
+  // Depuis la version 2 : la FORME du geste, nue (lettres : x, k, a…) ou
+  // habillée (grandeurs physiques : z, g, t…), et, pour un item joué dans un
+  // exercice de physique, le modèle et l'exercice. L'algèbre est toujours nue.
+  const contexte = { forme: item.habille ? 'habillee' : 'nue' };
+  if (item.modele) contexte.modele = item.modele;
+  if (item.exercice) contexte.exercice = item.exercice;
+  const tentative = { juste: diagnostic.juste, code: diagnostic.juste ? null : diagnostic.code, temps: tempsMs, mode: item.mode, date, ...contexte };
   for (const code of item.competences) {
     progression.competences[code] ??= { tentatives: [] };
     const liste = progression.competences[code].tentatives;
     liste.push(tentative);
     if (liste.length > CONFIG.TAILLE_FENETRE) liste.splice(0, liste.length - CONFIG.TAILLE_FENETRE);
   }
-  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date });
+  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date, ...contexte });
   if (progression.historique.length > CONFIG.TAILLE_HISTORIQUE) {
     progression.historique.splice(0, progression.historique.length - CONFIG.TAILLE_HISTORIQUE);
   }

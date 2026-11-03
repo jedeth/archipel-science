@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "modifieLe": "2026-10-13T15:13:32.658Z",
+  "nomApp": "Appli",
+  "serie": 9,
+  "competences": {
+    "SIGNE": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 51193,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:20.170Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 6632,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:28.210Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5496,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:38.754Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 4983,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:44.898Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5470,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:51.697Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 4936,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:57.746Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5329,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:06.546Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 13455,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:20.897Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 10890,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:32.657Z"
+        }
+      ]
+    },
+    "DIST": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 51193,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:20.170Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 6632,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:28.210Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5496,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:38.754Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 4983,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:44.898Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5470,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:51.697Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 4936,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:12:57.746Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5329,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:06.546Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 13455,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:20.897Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 10890,
+          "mode": "tuiles",
+          "date": "2026-10-13T15:13:32.657Z"
+        }
+      ]
+    }
+  },
+  "historique": [
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -7,
+        "a": 7,
+        "b": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 51193,
+      "date": "2026-10-13T15:12:20.170Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 4,
+        "a": 9,
+        "b": -9
+      },
+      "juste": true,
+      "code": null,
+      "temps": 6632,
+      "date": "2026-10-13T15:12:28.210Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 9,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 5496,
+      "date": "2026-10-13T15:12:38.754Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 7,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 4983,
+      "date": "2026-10-13T15:12:44.898Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -3,
+        "a": 7,
+        "b": -6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 5470,
+      "date": "2026-10-13T15:12:51.697Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 4,
+        "b": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 4936,
+      "date": "2026-10-13T15:12:57.746Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 4,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 5329,
+      "date": "2026-10-13T15:13:06.546Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 3,
+        "a": 5,
+        "b": -9
+      },
+      "juste": true,
+      "code": null,
+      "temps": 13455,
+      "date": "2026-10-13T15:13:20.897Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 4,
+        "a": 2,
+        "b": -4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 10890,
+      "date": "2026-10-13T15:13:32.657Z"
+    }
+  ],
+  "sessions": [],
+  "creature": {
+    "nom": "Dragon",
+    "stade": 0
+  },
+  "niveauxOuverts": [
+    1
+  ]
+}

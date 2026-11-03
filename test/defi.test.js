@@ -117,7 +117,7 @@ test('estRecord et enregistrerDefi : premier record, jamais à la baisse, égali
   for (let i = 0; i < CONFIG.DEFI_PARTIES_MAX + 5; i++) enregistrerDefi(p, creerDefi(1), 1, `p${i}`);
   assert.equal(p.defis.parties.length, CONFIG.DEFI_PARTIES_MAX);
   assert.equal(p.defis.parties.at(-1).date, `p${CONFIG.DEFI_PARTIES_MAX + 4}`, 'les plus récentes en fin');
-  assert.equal(p.version, 1);
+  assert.equal(p.version, 2);
 });
 
 // ── La scène ────────────────────────────────────────────────────────────────

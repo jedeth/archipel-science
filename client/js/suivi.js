@@ -10,14 +10,14 @@
 // À lire après defi.js.
 
 import { GABARITS } from './gabarits.js';
+import { competencesDuGabarit } from './graphe.js';
 import { CONFIG, etatCompetence } from './adaptatif.js';
 import { nombreMaitrisees, TOTAL_CATALOGUE } from './creature.js';
 import { defisDe } from './defi.js';
 
-/** Les compétences qu'entraîne un gabarit, par son identifiant ; vide s'il est inconnu. */
-export function competencesDuGabarit(id) {
-  return GABARITS.find((g) => g.id === id)?.competences ?? [];
-}
+// Les compétences d'un gabarit, par son identifiant, viennent du graphe
+// (toutes familles réunies) ; on la réexporte pour les tests et parent.js.
+export { competencesDuGabarit };
 
 /**
  * Les compétences qu'une réinitialisation emporte avec elle : celles que les

@@ -7,18 +7,23 @@
 // testée en Node ; une seule fonction touche le DOM.
 //
 // Pourquoi des parts du catalogue plutôt que des nombres fixes : le catalogue
-// de compétences va grandir (7 aujourd'hui, 11 avec les niveaux 5, 6 et
-// bonus). Le stade mémorisé dans la progression ne redescend pas quand la
-// part baisse. À lire après adaptatif.js.
+// de gestes grandit (7 à la tranche 3, 11 avec les niveaux 5, 6 et bonus, 16
+// avec la chute libre). Le stade mémorisé dans la progression ne redescend
+// pas quand la part baisse. À lire après adaptatif.js et graphe.js.
 
 import { CONFIG, etatCompetence } from './adaptatif.js';
-import { LIBELLES_COMPETENCES } from './gabarits.js';
+import { CODES_GESTES } from './graphe.js';
 
 /** Les noms des six stades, pour l'écran et le texte alternatif. */
 export const NOMS_STADES = ['œuf', 'éclosion', 'petit dragon', 'jeune dragon', 'grand dragon', 'dragon accompli'];
 
-/** Le nombre de compétences du catalogue aujourd'hui. */
-export const TOTAL_CATALOGUE = Object.keys(LIBELLES_COMPETENCES).length;
+/**
+ * Le nombre de gestes du catalogue aujourd'hui : les onze compétences
+ * d'algèbre et, depuis la tranche 7, les cinq gestes de la chute libre. Le
+ * dragon les compte tous : un stade s'éloigne pour qui ne fait que de
+ * l'algèbre, et le stade déjà atteint ne redescend pas (mettreAJourStade).
+ */
+export const TOTAL_CATALOGUE = CODES_GESTES.length;
 
 /** Le nom par défaut, tant que l'élève n'en a pas donné. */
 export const NOM_PAR_DEFAUT = 'ton dragon';
@@ -45,7 +50,7 @@ function creatureDe(progression) {
  * Reçoit : la progression. Renvoie : un entier.
  */
 export function nombreMaitrisees(progression) {
-  return Object.keys(LIBELLES_COMPETENCES).filter((code) => etatCompetence(progression, code).maitrisee).length;
+  return CODES_GESTES.filter((code) => etatCompetence(progression, code).maitrisee).length;
 }
 
 /** Le nombre de compétences qu'exige le stade i, pour un catalogue de `total`. */
