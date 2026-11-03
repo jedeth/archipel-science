@@ -108,12 +108,10 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : **module « chute libre », étape 1 (tranche 7) fusionnée dans `main`**
-le 03/11/2026 : registre des gestes, `graphe.js`, `migration.js`, progression en version 2,
-318 tests verts, relue. **Le conteneur n'est PAS reconstruit** : `sudo docker compose up -d
---build` à lancer par Jérôme, puis vérifier une connexion et `jerome.json` en version 2
-(copie `jerome.json.avant-tranche-7` à côté). Étape 2 ensuite (gestes de physique dans
-l'atelier, `formules.js`, écran Gestes), qui finit par un arrêt : test sur téléphone par l'élève.
+**En cours** : **chute libre, étape 1 (tranche 7) fusionnée dans `main`** le 03/11/2026 :
+registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue. **Conteneur
+à reconstruire par Jérôme** (`sudo docker compose up -d --build`), puis vérifier une connexion
+et `jerome.json` en version 2 (copie `.avant-tranche-7` à côté). Étape 2 ensuite.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
