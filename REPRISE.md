@@ -96,9 +96,8 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 - **Supprimer un compte ne coupe pas une session ouverte** : la garde vérifie que le
   cookie porte un identifiant, pas que le compte existe encore (`serveur.js:166`).
   Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
-- **La porte de `stockage.js` et la migration partagent UN prédicat de forme**
-  (`aLaFormeDUneProgression`, `versionLisible` dans `migration.js`) : une version
-  inconnue est refusée, tout ce qui entre ressort en version 2. Ne pas en faire deux.
+- **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
+  `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
 
 ## État actuel
 
