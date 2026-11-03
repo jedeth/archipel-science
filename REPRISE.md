@@ -147,5 +147,4 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
   Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
-- **03/11/2026** — Rien sur l'exerciseur. Côté Dev-Aide : conception et plan du Kanban
-  confortable commités, après brainstorming validé ; exécution en TDD à suivre là-bas.
+- **03/11/2026** — Rien ici. Dev-Aide : conception et plan du Kanban confortable commités.
