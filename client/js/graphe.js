@@ -16,6 +16,9 @@ import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js'
 
 export { GESTES };
 
+/** Les deux familles de gestes. `famille` décide des vérifications d'algèbre : une faute de frappe est signalée. */
+export const FAMILLES = ['algebre', 'physique'];
+
 /** Les codes des gestes, dans l'ordre du registre (l'ordre d'affichage). */
 export const CODES_GESTES = Object.keys(GESTES);
 
@@ -134,12 +137,12 @@ export function verifierRegistre(registre = GESTES) {
     for (const champ of ['nom', 'famille', 'prerequis', 'modeles', 'gabarits_nus', 'gabarits_habilles', 'erreurs']) {
       if (geste[champ] === undefined) messages.push(`${code} : le champ ${champ} manque`);
     }
+    if (!FAMILLES.includes(geste.famille)) messages.push(`${code} : famille inconnue « ${geste.famille} »`);
     for (const p of geste.prerequis ?? []) {
       if (!registre[p]) messages.push(`${code} : prérequis inconnu ${p}`);
     }
-    // Un cycle : le geste figure dans ses propres prérequis transitifs.
-    // prerequisDe ne renvoie jamais le code lui-même ; on refait le parcours
-    // sans cette protection pour voir si on y revient.
+    // Un cycle : en suivant les prérequis, on retombe sur le geste lui-même
+    // (prerequisDe l'exclut silencieusement ; ici on le cherche exprès).
     if (contientCycle(code, registre)) messages.push(`${code} : cycle de prérequis`);
     for (const id of [...(geste.gabarits_nus ?? []), ...(geste.gabarits_habilles ?? [])]) {
       if (!ids.has(id)) messages.push(`${code} : gabarit inconnu ${id}`);
@@ -155,14 +158,12 @@ export function verifierRegistre(registre = GESTES) {
       }
     }
   }
-  // Un gabarit cité par le registre qui entraîne un code hors du registre :
-  // la fenêtre glissante de ce code existerait sans geste pour la lire.
-  for (const code of codes) {
-    for (const id of registre[code].gabarits_nus ?? []) {
-      if (!ids.has(id)) continue;
-      for (const c of gabaritParId(id).competences) {
-        if (!registre[c]) messages.push(`${id} (cité par ${code}) entraîne ${c}, qui n’est pas un geste du registre`);
-      }
+  // Tout gabarit de toutes les familles n'entraîne que des gestes du registre :
+  // sinon une fenêtre glissante existerait sans geste pour la lire. Cela
+  // attrape aussi un gabarit neuf que personne ne cite encore.
+  for (const g of TOUS_GABARITS) {
+    for (const c of g.competences) {
+      if (!registre[c]) messages.push(`${g.id} entraîne ${c}, qui n’est pas un geste du registre`);
     }
   }
   return messages;

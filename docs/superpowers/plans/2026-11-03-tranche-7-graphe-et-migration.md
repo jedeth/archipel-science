@@ -17,8 +17,10 @@ branchés dans `stockage.js`, `creature.js`, `suivi.js`, `adaptatif.js`,
 
 ## Global Constraints
 
-- **Aucun écran d'algèbre ne change.** Pas une consigne, pas un libellé, pas un
-  tirage. La vérification visuelle avant / après le prouve.
+- **Aucun écran d'algèbre ne change**, à une phrase près : « Encore N
+  compétences avant le stade suivant » grandit, parce que le dragon compte
+  seize gestes (option A validée). Pas une consigne, pas un libellé, pas un
+  tirage de plus. La vérification visuelle avant / après le prouve.
 - **Aucune clé de progression n'est renommée ni retirée.** La migration ajoute.
 - **Aucun test n'écrit dans `data/`.** Les fixtures sont des copies anonymisées
   dans `test/fixtures/`.
@@ -32,8 +34,9 @@ branchés dans `stockage.js`, `creature.js`, `suivi.js`, `adaptatif.js`,
 
 1. **Une tentative ancienne sans `date` ou sans `mode`** (fichier retouché) :
    la migration ajoute `forme` et ne touche à rien d'autre. → Tâche 2.
-2. **Le stade mémorisé après passage à 16 gestes** : jamais plus bas. Sur Côme
-   (stade 3, 7 maîtrisées), le calcul donne 2, le mémorisé reste 3. → Tâche 2 et 3.
+2. **Le stade mémorisé après passage à 16 gestes** : jamais plus bas. Sur le
+   profil du parent (stade 3, 7 fenêtres), le calcul donne 2, le mémorisé reste
+   3 ; sur celui de l'élève (stade 0, 2 fenêtres), rien ne bouge. → Tâche 2 et 3.
 3. **`estProgression` et un fichier `version: 3`** (venu d'une version future) :
    refusé comme aujourd'hui pour toute version inconnue. → Tâche 3.
 4. **Un conflit (409) qui rend une version 1** (le serveur vient de

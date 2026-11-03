@@ -15,7 +15,7 @@
 | 5. L'algèbre à l'identique | — | script Playwright hors dépôt, avant / après, captures lues |
 | 6. Documentation | ce commit | — |
 
-`npm test` : 289 → **312** tests, verts à chaque commit.
+`npm test` : 289 → **318** tests, verts à chaque commit.
 
 ## Les écarts avec le plan
 
@@ -71,4 +71,73 @@ l'option A validée à l'étape 0 (question 7), à dire à Côme.
 
 ## Relecture
 
-_À compléter après le rapport du relecteur neuf._
+Relecteur neuf, sur `main...tranche-7-graphe`, conception, plan, brief et
+inventaire lus, `npm test` lancé. Quatre « Important », tous fondés, chacun
+reproduit par un test avant correction ; sept écarts ; dix mineurs.
+`npm test` : 312 → **318**.
+
+### Les « Important », corrigés
+
+1. **Une progression sans numéro de version n'atteignait jamais la migration.**
+   Le brief (§4.5) demande de lire « version absente ou 1 » ; `migrerProgression`
+   le faisait, mais la porte de `stockage.js` exigeait 1 ou 2, et `parent.js`
+   remplaçait un tel fichier par un profil vide. Un fichier retouché à la main,
+   clé `version` retirée, donnait un enfant vierge au parent, et chez l'élève un
+   profil neuf sauvé par le seul détour du conflit — ou écrasé si `modifieLe`
+   était nul. → `versionLisible()` accepte l'absence, 1 et 2 ; `parent.js` ne
+   remplace que la réponse `{}` du serveur. Tests : chargement local, serveur et
+   import d'un fichier sans version → version 2, profil repris.
+2. **Deux prédicats de forme qui ne disaient pas la même chose** : la porte
+   acceptait `competences: null`, la migration le rendait intact, en version 1.
+   → Un seul prédicat, `aLaFormeDUneProgression()`, exporté par `migration.js`
+   et utilisé par la porte. Test : `competences: null` est refusé.
+3. **La migration après conflit dépendait de deux sites d'appel** dans
+   `interface.js`, qu'un troisième (l'atelier, étape 2) aurait dû imiter. →
+   `stockage.envoyer` migre la version du serveur avant de lever
+   `ConflitProgression` : une seule porte. Test : un conflit rend une version 2
+   avec `forme` sur l'historique.
+4. **Les tests promis pour `charger` n'étaient pas écrits.** → Trois tests :
+   une version 1 locale plus récente est rendue et poussée en version 2 ; une
+   version 2 complète du serveur est rendue intacte ; une version 3 donne un
+   profil neuf sans toucher au serveur (Review Focus 3, enfin testé là où il
+   compte).
+
+### Les écarts, tranchés
+
+- La conception et le plan disaient « rien ne change pour l'élève » alors que le
+  catalogue à seize gestes déplace la phrase du stade suivant et le seuil du
+  premier stade : **les deux documents le disent maintenant**, en renvoyant à
+  l'option A validée.
+- `famille` est porteur (il décide des vérifications d'algèbre) : dit dans
+  l'en-tête de `gestes.js`, et **vérifié** contre `['algebre', 'physique']` par
+  `verifierRegistre` (une faute de frappe est signalée ; test ajouté).
+- Review Focus 2 du plan parlait de Côme pour le profil de Jérôme : corrigé.
+- README et journal de bord ne s'accordaient pas sur la place de `migration.js`
+  dans le chemin de lecture : le code (l'engin l'importe) donne raison au
+  journal ; README corrigé.
+- L'inventaire et ce registre disaient les profils réels « dans le dépôt » : ils
+  sont sur le disque, non commités. Corrigé aux deux endroits.
+- `REPRISE.md` et les chiffres du journal de bord : mis à jour avec la fusion.
+- La page parent n'appelle jamais `mettreAJourStade` et affiche le stade
+  mémorisé : exact aujourd'hui, à garder en tête à l'étape 7 (consigné).
+
+### Les mineurs, corrigés ou consignés
+
+Corrigés : la dernière boucle de `verifierRegistre` parcourt tous les gabarits
+(un gabarit neuf cité par personne est attrapé) ; le commentaire du cycle ;
+pourquoi `gabarits_nus` est écrit et non dérivé ; `competencesVoisines` lit
+`TOUS_GABARITS` ; `parent.js` prend `creerProgression()` au lieu d'un littéral ;
+le test de réinitialisation d'un geste sans gabarit compare le fichier entier ;
+le titre du test « sans version » dit qu'il s'agit de l'appel direct ; la chaîne
+`"1"` est commentée dans la migration.
+
+Consignés : `gabaritParId` et `competencesDuGabarit` font un `find` (un `Map`
+par id à l'étape 2, quand les gabarits de physique arriveront).
+
+## Déploiement
+
+La reconstruction du conteneur (`sudo docker compose up -d --build`) est à
+lancer par Jérôme : l'outil n'a pas eu la permission de le faire. Après le
+déploiement, vérifier : connexion, un item joué, `data/progression/jerome.json`
+en version 2 avec tout ce qu'il avait (une copie `jerome.json.avant-tranche-7`
+est posée à côté).

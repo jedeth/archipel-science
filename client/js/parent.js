@@ -11,7 +11,8 @@ import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
 import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, dessinerCourbe } from './suivi.js';
 import { avancement, libelleDevoir } from './devoirs.js';
-import { migrerProgression } from './migration.js';
+import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
+import { creerProgression } from './adaptatif.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -64,13 +65,11 @@ async function recharger() {
     api(`/api/parent/progression/${etat.eleve}`),
     api(`/api/parent/devoirs/${etat.eleve}`),
   ]);
-  // Un compte neuf n'a pas encore de fichier : on part d'une progression vide
-  // plutôt que de laisser les calculs trébucher. Et le fichier d'un enfant n'a
-  // jamais été migré par le serveur : on le lit en version 2 ici.
-  if (!etat.progression.version) {
-    etat.progression = { version: 2, competences: {}, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: null, stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null };
-  }
-  etat.progression = migrerProgression(etat.progression);
+  // Un compte neuf n'a pas encore de fichier (le serveur répond `{}`) : on
+  // part d'une progression neuve plutôt que de laisser les calculs trébucher.
+  // Un fichier qui existe est migré ici, jamais remplacé : le serveur ne migre
+  // rien, et un fichier sans numéro de version est un fichier, pas un vide.
+  etat.progression = aLaFormeDUneProgression(etat.progression) ? migrerProgression(etat.progression) : creerProgression();
   for (const id of ['resume', 'suivi', 'sessions', 'devoirs', 'reinitialisation']) $(id).hidden = false;
   rendreResume();
   rendreSuivi();

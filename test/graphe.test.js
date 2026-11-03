@@ -76,6 +76,7 @@ test('un cycle de prérequis est signalé, pas parcouru sans fin', () => {
 test('verifierRegistre nomme chaque incohérence', () => {
   const sain = (sup) => ({ nom: 'x', famille: 'physique', prerequis: [], modeles: [], gabarits_nus: [], gabarits_habilles: [], erreurs: {}, ...sup });
   assert.ok(verifierRegistre({ A: sain({ prerequis: ['Z'] }) }).some((m) => /prérequis/.test(m) && /Z/.test(m)));
+  assert.ok(verifierRegistre({ A: sain({ famille: 'algébre' }) }).some((m) => /famille/.test(m)));
   assert.ok(verifierRegistre({ A: sain({ gabarits_nus: ['N0_FANTOME'] }) }).some((m) => /gabarit/.test(m) && /N0_FANTOME/.test(m)));
   assert.ok(verifierRegistre({ DIST: sain({ nom: 'pas le bon', famille: 'algebre', gabarits_nus: ['N1_DIST_DEV', 'N1_SIGNE_DEV'] }) }).some((m) => /libellé/.test(m)));
   // Un gabarit qui cite une compétence absente du registre : le registre d'essai ne contient pas SIGNE.

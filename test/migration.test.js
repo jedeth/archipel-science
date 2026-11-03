@@ -89,7 +89,7 @@ test('un profil vierge est déjà en version 2, et la migration n’y change rie
   assert.equal(JSON.stringify(migrerProgression(JSON.parse(JSON.stringify(neuf)))), JSON.stringify(neuf));
 });
 
-test('une progression des premières tranches, sans version, sans creature, sans defis, sans niveauxOuverts', () => {
+test('appel direct : une progression des premières tranches, sans version, sans creature, sans defis, sans niveauxOuverts (le chargement est testé dans stockage.test.js)', () => {
   const ancienne = { modifieLe: null, nomApp: 'Vieille', serie: 2, competences: { DIST: { tentatives: [{ juste: true, code: null, temps: 1000 }] } }, historique: [], sessions: [] };
   const migree = migrerProgression(ancienne);
   assert.equal(migree.version, VERSION_PROGRESSION);

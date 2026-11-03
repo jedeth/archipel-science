@@ -9,8 +9,7 @@
 // courbe portent sur ces derniers items, et la page le dit.
 // À lire après defi.js.
 
-import { GABARITS } from './gabarits.js';
-import { competencesDuGabarit } from './graphe.js';
+import { TOUS_GABARITS, competencesDuGabarit } from './graphe.js';
 import { CONFIG, etatCompetence } from './adaptatif.js';
 import { nombreMaitrisees, TOTAL_CATALOGUE } from './creature.js';
 import { defisDe } from './defi.js';
@@ -28,7 +27,7 @@ export { competencesDuGabarit };
  */
 export function competencesVoisines(code) {
   const voisines = new Set();
-  for (const g of GABARITS) {
+  for (const g of TOUS_GABARITS) {
     if (!g.competences.includes(code)) continue;
     for (const c of g.competences) if (c !== code) voisines.add(c);
   }

@@ -15,11 +15,15 @@
 // Chaque entrée :
 //   nom                : le libellé pour l'élève (algèbre : = LIBELLES_COMPETENCES, vérifié par test)
 //   tache              : ce que le geste fait, en une ligne
-//   famille            : 'algebre' | 'physique'
+//   famille            : 'algebre' | 'physique' — porteur : pour 'algebre', graphe.js
+//                        vérifie que nom et erreurs coïncident avec gabarits.js ; une
+//                        autre valeur est signalée par verifierRegistre
 //   annee_maths        : où il se rencontre dans les programmes
 //   prerequis          : les codes à maîtriser avant (directs ; graphe.js calcule la fermeture)
 //   modeles            : les modèles physiques qui le réclament (vide : aucun)
-//   gabarits_nus       : les identifiants des gabarits « lettres » (x, k, a…)
+//   gabarits_nus       : les identifiants des gabarits « lettres » (x, k, a…) — ÉCRITS
+//                        ici et non dérivés des gabarits, pour qu'un professeur les lise ;
+//                        un test vérifie qu'ils coïncident
 //   gabarits_habilles  : les identifiants des gabarits « grandeurs » (z, g, t…)
 //   erreurs            : { CODE: libellé } — algèbre : les libellés du parent
 //                        (les messages se calculent par item dans gabarits.js) ;

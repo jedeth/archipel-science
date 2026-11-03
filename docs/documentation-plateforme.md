@@ -21,7 +21,7 @@
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
 | **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 (5 de physique, sans exercice encore), 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
-| **Taille** | ~5 600 lignes de code commentées, 2 700 lignes de tests, **289 tests** verts, 78 commits |
+| **Taille** | ~6 100 lignes de code commentées, 3 000 lignes de tests, **318 tests** verts, une centaine de commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
 Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
@@ -359,7 +359,7 @@ public, un seul compte, avec un mot de passe fort.*
 
 ## 6. Exploiter la plateforme
 
-**Lancer les tests** (à la racine du dépôt) : `npm test` → 289 tests.
+**Lancer les tests** (à la racine du dépôt) : `npm test` → 318 tests.
 
 **Déployer** une modification :
 

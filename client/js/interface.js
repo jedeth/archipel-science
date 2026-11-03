@@ -17,7 +17,6 @@ import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
-import { migrerProgression } from './migration.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
@@ -99,8 +98,8 @@ async function sauvegarder() {
     await stockage.enregistrer(etat.progression);
   } catch (e) {
     if (!(e instanceof ConflitProgression)) throw e;
-    // La version du serveur peut venir d'une réinitialisation : on la migre avant de la reprendre.
-    etat.progression = migrerProgression(e.progressionServeur);
+    // Déjà migrée par stockage.js (une réinitialisation peut la laisser en version 1).
+    etat.progression = e.progressionServeur;
     mettreAJourStade(etat.progression); // une version sans champ creature reste lisible
     etat.session = [];
     rendreEntete();
@@ -327,7 +326,7 @@ async function enregistrerPartie(defi, duree) {
     await stockage.enregistrer(etat.progression);
   } catch (e) {
     if (!(e instanceof ConflitProgression)) throw e;
-    etat.progression = migrerProgression(e.progressionServeur);
+    etat.progression = e.progressionServeur; // déjà migrée par stockage.js
     mettreAJourStade(etat.progression);
     enregistrerDefi(etat.progression, defi, duree);
     await stockage.enregistrer(etat.progression).catch(() => {}); // un second conflit : la version du serveur reste, l'envoi attendra

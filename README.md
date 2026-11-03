@@ -15,9 +15,10 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
    `client/js/graphe.js` (sa lecture, et la réunion des gabarits de toutes les familles)
 4. `client/js/natures.js` — les natures de réponse (polynôme, forme, solutions, forme canonique)
 5. `client/js/erreurs.js` — le diagnostic
+   — puis `client/js/migration.js` (la progression d'hier lue par l'application
+   d'aujourd'hui : version 2), que l'engin et le stockage utilisent
 6. `client/js/adaptatif.js` — qui choisit l'exercice suivant
 7. `client/js/stockage.js` — où va la progression
-   — puis `client/js/migration.js` (la progression d'hier lue par l'application d'aujourd'hui : version 2)
 8. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
 9. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
 10. `client/js/creature.js` — le dragon : ses stades et son dessin

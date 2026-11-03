@@ -47,7 +47,7 @@ n'existe aujourd'hui : **tout le contenu est dans `gabarits.js`**, en code.
 | `prive/parent.html` | La page parent, hors du dossier servi : seul le rôle `parent` la reçoit. |
 | `serveur.js` (326 l.) | Express 5 + cookie-session + bcryptjs. Connexion, garde, progression, devoirs, réinitialisation, page parent. Importe `client/js/gabarits.js` (données pures) pour valider devoirs et réinitialisations. |
 | `outils/compte.js`, `outils/sauvegarde.sh` | Comptes (créer, mot de passe, lister) ; copie de `data/`. |
-| `data/comptes.json` (hors git), `data/progression/<id>.json`, `data/devoirs/<id>.json` | Comptes hachés ; une progression par compte ; les devoirs par élève. `data/progression/` **est suivi par git** (`come.json`, `jerome.json`). |
+| `data/comptes.json` (hors git), `data/progression/<id>.json`, `data/devoirs/<id>.json` | Comptes hachés ; une progression par compte ; les devoirs par élève. `data/progression/` est suivable par git (le README le propose) mais `come.json` et `jerome.json` sont **sur le disque, non commités**. |
 | `test/*.test.js` (18 fichiers) | `node --test`, un fichier par module. |
 | `docs/` | Brief, `documentation-plateforme.md` (journal), `superpowers/specs` et `plans` (une conception et un plan par tranche, plus un registre d'exécution). |
 | `Dockerfile`, `docker-compose.yml`, `.env` | `node:20-alpine`, volume `./data`, Traefik, `SESSION_SECRET`. |
@@ -369,8 +369,8 @@ des `modifieLe`), `stockage.importer`, et `parent.js` après
 `GET /api/parent/progression/:eleve` (le parent lit des fichiers que personne
 n'a migrés). Le serveur ne migre rien : il stocke ce qu'il reçoit.
 
-Les profils réels pour le test sont **déjà dans le dépôt** : `data/progression/come.json`
-(260 lignes, 13/10) et `jerome.json`. Ils seront copiés dans `test/fixtures/`
+Les profils réels pour le test sont **sur le disque du serveur** (non commités) :
+`data/progression/come.json` (13/10) et `jerome.json` (29/10). Ils seront copiés dans `test/fixtures/`
 avec `nomApp` et `creature.nom` remplacés. Un profil vierge
 (`creerProgression()`) est le second cas.
 

@@ -13,9 +13,13 @@ où une progression entre dans l'application. Les onze compétences d'algèbre
 deviennent des gestes du registre **sans changer de code**, et les cinq gestes
 de la chute libre y sont déclarés, sans gabarit encore (ils viennent à l'étape 2).
 
-**Pour l'élève, rien ne change** : mêmes écrans, même tirage, même dragon. Un
-profil enregistré avant la tranche se charge sans erreur et sans rien perdre.
-C'est la condition de sortie, vérifiée sur deux profils réels et un profil vierge.
+**Pour l'élève, rien ne change** : mêmes écrans, même tirage, même dragon au
+même stade. Un profil enregistré avant la tranche se charge sans erreur et sans
+rien perdre. C'est la condition de sortie, vérifiée sur deux profils réels et un
+profil vierge. **Une seule chose bouge, et c'est voulu** (option A de l'étape 0) :
+le dragon compte seize gestes, donc le prochain stade s'éloigne — « Encore N
+compétences avant le stade suivant » grandit, et le premier stade demande trois
+gestes au lieu de deux. Le stade déjà atteint ne redescend jamais.
 
 ## Les décisions
 

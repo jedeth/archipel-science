@@ -278,7 +278,12 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal((await poster({ competence: 'INCONNUE', confirme: true })).status, 400);
   // Un geste du registre sans gabarit (physique, étape 1) est un code valide : rien à retirer, rien ne casse.
   assert.equal((await poster({ competence: 'G_ISOLER_CARRE', confirme: true })).status, 200);
-  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).historique.length, progressionDemo().historique.length, 'aucun item retiré');
+  {
+    // Rien ne casse : le fichier entier est celui de départ, à la date près.
+    const { modifieLe, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    const { modifieLe: _, ...avant } = progressionDemo();
+    assert.deepEqual(apres, avant, 'aucun item retiré, rien d’autre touché');
+  }
   assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
   let p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
   assert.equal(p.competences.FACT_COMMUN, undefined);

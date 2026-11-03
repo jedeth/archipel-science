@@ -24,13 +24,28 @@
 export const VERSION_PROGRESSION = 2;
 
 /**
- * Vrai si l'objet a la forme minimale d'une progression (ce que stockage.js
- * exige aussi) : un objet avec `competences` et `historique`. On ne migre pas
- * autre chose, on le rend tel quel : c'est à `estProgression` de refuser.
+ * Vrai si l'objet a la forme minimale d'une progression : un objet avec un
+ * objet `competences` (pas null) et une liste `historique`. C'est LE prédicat
+ * de forme de l'application : stockage.js l'utilise pour sa porte d'entrée,
+ * et cette migration ne travaille que sur ce qui le passe (le reste est rendu
+ * tel quel). Un seul prédicat, pour qu'un fichier qui entre ressorte toujours
+ * en version 2.
+ * Reçoit : n'importe quoi. Renvoie : un booléen.
  */
-function aLaFormeDUneProgression(p) {
+export function aLaFormeDUneProgression(p) {
   return !!p && typeof p === 'object' && !Array.isArray(p)
     && typeof p.competences === 'object' && p.competences !== null && Array.isArray(p.historique);
+}
+
+/**
+ * Vrai si la version est une de celles qu'on sait lire : absente (les toutes
+ * premières tranches, ou un fichier retouché à la main : le brief §4.5 demande
+ * de la lire), 1, ou la courante. Une version inconnue (3, venue d'une
+ * application plus récente, ou la chaîne "1") est refusée : on ne devine pas.
+ * Reçoit : une progression. Renvoie : un booléen.
+ */
+export function versionLisible(p) {
+  return p.version === undefined || p.version === 1 || p.version === VERSION_PROGRESSION;
 }
 
 /**
@@ -56,6 +71,8 @@ function aLaFormeDUneProgression(p) {
 export function migrerProgression(p) {
   if (!aLaFormeDUneProgression(p)) return p;
 
+  // Absente ou 1 → 2. Une chaîne "1" n'est pas touchée : versionLisible l'a
+  // déjà refusée à la porte, on ne répare pas ce qu'on n'a pas laissé entrer.
   if (p.version === undefined || p.version === 1) p.version = VERSION_PROGRESSION;
 
   for (const competence of Object.values(p.competences)) {

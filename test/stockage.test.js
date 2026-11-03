@@ -185,3 +185,68 @@ test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en 
   assert.equal(appels, 2);
   assert.equal(ls.getItem(CLE_ATTENTE), null, 'un 401 n’est pas une panne réseau : rien à renvoyer plus tard');
 });
+
+// ── Tranche 7 : la migration à la lecture, depuis l'application (relecture) ──
+
+test('charger : une version 1 locale plus récente est rendue en version 2, et poussée au serveur en version 2', async () => {
+  const ls = faireLocalStorage();
+  ls.setItem(CLE_LOCALE, JSON.stringify({ version: 1, modifieLe: '2026-10-09T10:00:00.000Z', serie: 7, competences: { DIST: { tentatives: [{ juste: true, code: null, temps: 1, mode: 'trous', date: 'd' }] } }, historique: [{ gabarit: 'N1_DIST_DEV', coefficients: {}, juste: true, code: null, temps: 1, date: 'd' }], sessions: [] }));
+  const etat = { serveur: { version: 1, modifieLe: '2026-10-09T09:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [] } };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.version, 2);
+  assert.equal(p.competences.DIST.tentatives[0].forme, 'nue');
+  assert.equal(p.historique[0].forme, 'nue');
+  assert.equal(etat.serveur.version, 2, 'ce qui part au serveur est en version 2');
+  assert.equal(etat.serveur.serie, 7);
+});
+
+test('charger : une version 2 complète du serveur est rendue intacte', async () => {
+  const complete = { version: 2, modifieLe: '2026-11-03T10:00:00.000Z', nomApp: 'Zog', serie: 3, competences: { G_CARRE: { tentatives: [{ juste: true, code: null, temps: 1, mode: 'trous', date: 'd', forme: 'habillee', modele: 'chute_libre' }] } }, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: 'Zog', stade: 1 }, defis: { records: {}, parties: [] }, physique: { E1_TEMPS_DE_CHUTE: { tentatives: 1 } }, routage_en_cours: { modele: 'chute_libre', exercice: 'E1_TEMPS_DE_CHUTE' } };
+  const etat = { serveur: JSON.parse(JSON.stringify(complete)) };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  assert.equal(JSON.stringify(await s.charger()), JSON.stringify(complete));
+});
+
+test('charger : une version inconnue (3) du serveur donne un profil neuf, et le serveur n’est pas touché (Review Focus 3)', async () => {
+  const etat = { serveur: { version: 3, modifieLe: '2026-11-03T10:00:00.000Z', serie: 4, competences: {}, historique: [] } };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.version, 2);
+  assert.equal(p.serie, 0);
+  assert.equal(etat.serveur.version, 3, 'rien n’a été écrit');
+  assert.ok(!etat.appels.some((a) => a.methode === 'PUT'));
+});
+
+test('une progression SANS numéro de version (brief §4.5) se charge et arrive en version 2', async () => {
+  // Un fichier retouché à la main, clé `version` retirée, le reste intact.
+  const sansVersion = { modifieLe: '2026-10-09T09:00:00.000Z', nomApp: 'Zog', serie: 5, competences: { DIST: { tentatives: [] } }, historique: [], sessions: [] };
+  const etat = { serveur: JSON.parse(JSON.stringify(sansVersion)) };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.version, 2);
+  assert.equal(p.serie, 5, 'le profil est repris, pas remplacé par un neuf');
+  assert.equal(p.nomApp, 'Zog');
+  // La même chose en local, et à l'import.
+  const ls = faireLocalStorage();
+  ls.setItem(CLE_LOCALE, JSON.stringify(sansVersion));
+  const s2 = creerStockage({ fetch: faireFetch({ serveur: {} }), localStorage: ls, identifiant: 'eleve' });
+  assert.equal((await s2.charger()).serie, 5);
+  assert.equal(s2.importer(JSON.stringify(sansVersion)).version, 2);
+});
+
+test('ce qui passe la porte ressort en version 2 : competences null est refusé, jamais rendu en version 1', () => {
+  const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  assert.throws(() => s.importer('{"version":1,"competences":null,"historique":[]}'));
+  assert.throws(() => s.importer('{"version":1,"competences":{},"historique":"pas une liste"}'));
+});
+
+test('un conflit rend la version du serveur déjà migrée (Review Focus 4)', async () => {
+  // Le serveur vient de réinitialiser avec un vieux conteneur : sa version est la 1.
+  const etat = { serveur: { version: 1, modifieLe: '2026-10-09T09:00:00.000Z', serie: 1, competences: {}, historique: [{ gabarit: 'N1_DIST_DEV', coefficients: {}, juste: true, code: null, temps: 1, date: 'd' }], sessions: [] } };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  etat.serveur = { version: 1, modifieLe: '2026-10-09T10:00:00.000Z', serie: 8, competences: {}, historique: [{ gabarit: 'N1_DIST_DEV', coefficients: {}, juste: true, code: null, temps: 1, date: 'd' }], sessions: [] };
+  p.serie = 2;
+  await assert.rejects(() => s.enregistrer(p), (e) => e instanceof ConflitProgression && e.progressionServeur.version === 2 && e.progressionServeur.historique[0].forme === 'nue' && e.progressionServeur.serie === 8);
+});

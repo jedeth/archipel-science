@@ -18,10 +18,7 @@
 // sans navigateur, avec des versions factices.
 
 import { creerProgression } from './adaptatif.js';
-import { migrerProgression, VERSION_PROGRESSION } from './migration.js';
-
-/** Les versions qu'on sait lire : la 1 (tranches 1 à 6, migrée au passage) et la courante. */
-const VERSIONS_LISIBLES = [1, VERSION_PROGRESSION];
+import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
 
 /** La clé du localStorage où dort la progression d'un compte. */
 export function cleLocale(identifiant) {
@@ -39,12 +36,15 @@ export class ConflitProgression extends Error {
 }
 
 /**
- * Vrai si l'objet ressemble à une progression qu'on sait lire. Une version
- * inconnue (venue d'une application plus récente) est refusée : on ne devine
- * pas ce qu'elle contient, et la copie du serveur reste intacte.
+ * Vrai si l'objet ressemble à une progression qu'on sait lire : la forme
+ * (le prédicat de migration.js, le même que celui de la migration) et une
+ * version lisible (absente, 1 ou 2). Une version inconnue, venue d'une
+ * application plus récente, est refusée : on ne devine pas ce qu'elle
+ * contient, et la copie du serveur reste intacte. Tout ce qui passe cette
+ * porte ressort de ce module en version 2.
  */
 function estProgression(p) {
-  return !!p && typeof p === 'object' && VERSIONS_LISIBLES.includes(p.version) && Array.isArray(p.historique) && typeof p.competences === 'object';
+  return aLaFormeDUneProgression(p) && versionLisible(p);
 }
 
 /**
@@ -115,7 +115,12 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     if (reponse.status === 409) {
       const serveur = await reponse.json();
       base = serveur.modifieLe ?? '';
-      throw new ConflitProgression(serveur);
+      // La version du serveur peut dater d'une réinitialisation faite par un
+      // vieux conteneur (version 1) : on la migre ICI, une fois pour tous ceux
+      // qui reprennent une progression après un conflit (la page de jeu, le
+      // défi, l'atelier à venir). Si elle n'a même pas la forme d'une
+      // progression, on la rend telle quelle : la page saura dire « illisible ».
+      throw new ConflitProgression(estProgression(serveur) ? migrerProgression(serveur) : serveur);
     }
     if (reponse.status === 401) {
       // Session expirée : ce n'est pas une panne, rien à renvoyer plus tard
