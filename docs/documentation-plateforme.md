@@ -7,7 +7,7 @@
 > dit *où on en est*. À relire avant de reprendre le travail après une
 > coupure, et à compléter à la fin de chaque tranche.
 >
-> Dernière mise à jour : **13 octobre 2026**, après la tranche 6.
+> Dernière mise à jour : **3 novembre 2026**, après la tranche 7.
 
 ---
 
@@ -20,7 +20,7 @@
 | **Quoi** | Un exerciseur de calcul algébrique : développer, factoriser, résoudre — sur téléphone, en séries de 10 exercices |
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
-| **État** | 7 niveaux, 11 compétences, 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs |
+| **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 (5 de physique, sans exercice encore), 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
 | **Taille** | ~5 600 lignes de code commentées, 2 700 lignes de tests, **289 tests** verts, 78 commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
@@ -189,6 +189,48 @@ est sortie du dossier servi, dans `prive/` ; les cases à cocher des devoirs
 réinitialisation taisait que les compétences voisines perdent leur
 historique.
 
+### Étape 0 du module « chute libre » (3 novembre 2026)
+
+Le second brief (`/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`)
+relie des modèles physiques aux gestes mathématiques qu'ils exigent. Il
+impose d'abord un inventaire : `docs/etape0_inventaire.md`, validé par
+Jérôme « d'accord sur tout ». Les décisions qui en sortent : « geste » est le
+nom nouveau de « compétence », sans renommage ; les données pédagogiques
+deviennent des modules ES dans `client/donnees/` ; la progression passe en
+version 2 par une migration pure ; le serveur change peu ; la créature compte
+tous les gestes ; `g = 9,8` ; pas de tuiles pour les gestes de physique.
+
+### Tranche 7 — le graphe des gestes et la migration (3 novembre 2026)
+
+L'étape 1 du brief « chute libre » : les fondations, sans aucun écran nouveau.
+
+- `client/donnees/gestes.js` : le **registre des gestes**, seize entrées —
+  les onze compétences d'algèbre avec leur code d'origine (gabarits,
+  prérequis, codes d'erreur), et les cinq gestes de la chute libre
+  (`G_PROD_QUOT`, `G_CARRE`, `G_ISOLER_CARRE`, `G_AFFINE`, `G_UNITES`), sans
+  gabarit encore. `PRODUIT_NUL` sait déjà qu'il sert dans la chute libre.
+- `graphe.js` : la seule porte vers le registre — gestes d'un modèle, modèles
+  d'un geste, prérequis transitifs, gabarits d'un geste, réunion des gabarits
+  de toutes les familles, et `verifierRegistre()` qui fait rougir `npm test`
+  si le registre est faux (gabarit cité inexistant, cycle, libellé qui dérive).
+- `migration.js` : la progression passe en **version 2**. Chaque tentative dit
+  sa forme (nue ou habillée), `physique` et `routage_en_cours` apparaissent.
+  Pure, idempotente, elle n'ajoute que : testée sur deux profils réels
+  anonymisés (`test/fixtures/`), comparés clé par clé à l'original.
+- Branchée à la lecture locale, à la lecture du serveur, à l'import, après un
+  conflit et sur la page parent ; `creerProgression` produit la version 2 ; la
+  réinitialisation du serveur aussi, et elle valide les codes contre le registre.
+- La créature compte **seize gestes** : le premier stade demande trois gestes
+  au lieu de deux. Le stade déjà atteint ne redescend pas (vérifié sur le
+  profil de Jérôme : stade 3 conservé).
+
+**Vérifié à l'identique** : la même progression réelle jouée sur `main` avant
+la tranche et sur la branche, à 390 px — mêmes fenêtres, même historique,
+même dragon, mêmes défis, mêmes niveaux, aucune erreur de console, fichier
+réécrit en version 2. Une seule phrase change sur la Carte : « Encore 10
+compétences avant le stade suivant » au lieu de 6, parce que le catalogue a
+grandi (décision validée à l'étape 0).
+
 ---
 
 ## 4. Comment c'est construit
@@ -196,12 +238,13 @@ historique.
 ### Les couches, dans l'ordre des dépendances
 
 ```
-hasard → moteur → gabarits → natures → erreurs → distracteurs
-       → tuiles, chasse → adaptatif → creature → saisie → defi
+hasard → moteur → gabarits → graphe → natures → erreurs → distracteurs
+       → tuiles, chasse → migration → adaptatif → creature → saisie → defi
        → suivi, devoirs → interface, parent
 ```
 
-`trous` et `stockage` alimentent aussi `interface`. Chaque module ne connaît
+`trous` et `stockage` alimentent aussi `interface` ; `graphe` lit la donnée
+`client/donnees/gestes.js` et personne d'autre ne la lit. Chaque module ne connaît
 que ceux d'avant : on peut lire le projet de gauche à droite. Le chemin de
 lecture conseillé, fichier par fichier, est dans le `README.md`.
 
@@ -261,8 +304,11 @@ par arriver).
 - `data/progression/<compte>.json` — toute la progression de l'enfant
   (historique borné à 200 items, créature, défis, niveaux ouverts).
 - `data/devoirs/<compte>.json` — les devoirs donnés par le parent.
-- Le champ `version` de la progression vaut `1` depuis le début : les
-  tranches ont ajouté des champs sans jamais casser l'ancien format.
+- Le champ `version` de la progression vaut `2` depuis la tranche 7 ; une
+  version 1 (ou sans version) est migrée à la lecture par `migration.js`,
+  qui ajoute et ne retire jamais. Le serveur ne migre rien : il stocke.
+- `client/donnees/gestes.js` — le registre des gestes, une donnée modifiable
+  comme un JSON ; lu par `graphe.js` seulement.
 
 ---
 
@@ -346,11 +392,19 @@ explicite vers le serveur, sinon Let's Encrypt échoue.
 
 ## 7. Ce qui reste à faire
 
+**Le module « chute libre »** (brief dans `/opt/dev-aide/docs/`), étape par
+étape, chacune une tranche : 2. les cinq gestes de physique dans l'atelier,
+avec `formules.js` (racines, fractions) et l'écran Gestes — **arrêt : test sur
+téléphone par l'élève** ; 3. la fiche et les exercices E1 à E4 ; 4. le routage
+vers l'atelier et le retour ; 5. la porte mathématiques et E5 à E7 ; 6. l'engin
+étendu et la page parent complète ; 7. l'attribut de la créature ; 8. le bonus
+lancer vertical ; 9-10. documentation et déploiement.
+
 **Contenu, par enfant** (chacun est une tranche à part entière) :
 
 1. **Les fractions, pour Saül (4e)** — nouveau domaine : calculs sur les
    fractions, premières factorisations. Touche le moteur, les gabarits, la
-   table d'erreurs et la saisie. C'est la prochaine tranche prévue.
+   table d'erreurs et la saisie.
 2. **Le CM2, pour Lélio** — à cadrer plus tard.
 
 **Mise en service** : créer les comptes de Saül et Lélio avec des mots de

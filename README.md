@@ -11,10 +11,13 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 1. `client/js/hasard.js` — le générateur aléatoire à graine
 2. `client/js/moteur.js` — les polynômes et leur affichage
 3. `client/js/gabarits.js` — les exercices et leurs erreurs connues
+   — puis `client/donnees/gestes.js` (le registre des gestes : une donnée) et
+   `client/js/graphe.js` (sa lecture, et la réunion des gabarits de toutes les familles)
 4. `client/js/natures.js` — les natures de réponse (polynôme, forme, solutions, forme canonique)
 5. `client/js/erreurs.js` — le diagnostic
 6. `client/js/adaptatif.js` — qui choisit l'exercice suivant
 7. `client/js/stockage.js` — où va la progression
+   — puis `client/js/migration.js` (la progression d'hier lue par l'application d'aujourd'hui : version 2)
 8. `client/js/distracteurs.js` — les réponses fausses candidates (table d'erreurs et formes voisines)
 9. `client/js/trous.js`, `client/js/tuiles.js`, `client/js/chasse.js` — les trois modes de saisie
 10. `client/js/creature.js` — le dragon : ses stades et son dessin
@@ -28,12 +31,12 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, creature, saisie, defi, suivi, devoirs, stockage, interface, parent)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
-- `test/` — un fichier par module, `npm test`
+- `test/` — un fichier par module, `npm test` ; `test/fixtures/` : deux progressions réelles anonymisées, pour la migration
 - `docs/` — le brief, les conceptions, les plans, et
   `documentation-plateforme.md` : où on en est, tranche par tranche
 
