@@ -139,10 +139,8 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 
 ## Journal
 
-- **09/10/2026** — Tranche 1 : moteur, gabarits niveaux 1-4, diagnostic, engin, saisie à
-  trous, stockage, serveur, déploiement Docker derrière Traefik.
-- **11-13/10/2026** — Tranche 2 : tuiles, chasse l'erreur, choix du mode, rappel espacé.
-  Tranche 3 : le dragon, six stades. Mise en ligne. Tranche 4 : natures, niveaux 5-6, bonus.
+- **09-13/10/2026** — Tranches 1 à 4 : moteur, gabarits, diagnostic, engin, trous, stockage,
+  serveur, Docker ; tuiles, chasse, rappel espacé ; le dragon ; niveaux 5-6, bonus. Mise en ligne.
 - **13/10/2026** — Session d'une heure, bouton « Se déconnecter ». Tranche 5 : mode défi
   (monstre, record par niveau), échéance absolue. Tranche 6 : page parent, suivi, devoirs,
   réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
