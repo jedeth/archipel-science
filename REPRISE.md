@@ -17,9 +17,10 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 - `client/` — tout le jeu, servi tel quel. `index.html`, `connexion.html`, `style.css`,
   et `js/` : un module par couche, dans cet ordre de dépendances —
-  `hasard → moteur → gabarits → natures → erreurs → distracteurs → tuiles, chasse →
-  adaptatif → creature → saisie → defi → suivi, devoirs → interface, parent`
-  (`trous` et `stockage` alimentent aussi `interface`).
+  `hasard → moteur → gabarits → natures → formules → gabarits-physique → graphe → erreurs →
+  distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
+  suivi, devoirs → interface, parent` (`trous` et `stockage` alimentent aussi `interface`).
+  `client/donnees/gestes.js` : le registre des gestes, lu par `graphe.js` seul.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
   Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu.
@@ -30,7 +31,7 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 318 tests (node --test)
+    npm test                                      # 364 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -61,9 +62,8 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   Jérôme lit le code pour apprendre : c'est une exigence, pas une politesse.
 - **Le serveur traite la progression comme opaque** : il ne regarde que `modifieLe`
   pour détecter les conflits entre appareils. Ne pas lui faire valider la structure.
-- **Progression en `version: 1`** : les tranches ajoutent des champs, jamais de rupture.
-- **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8) : décidé
-  avec Jérôme en tranche 6, donc rien à faire de ce côté.
+- **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture.
+- **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8), décidé en tranche 6.
 - **Méthode de travail** : une tranche = brainstorming → 2-3 approches → conception
   section par section validée par Jérôme → conception courte commitée dans
   `docs/superpowers/specs/` → plan dans `docs/superpowers/plans/` → exécution en TDD →
@@ -74,50 +74,47 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 
 ## Pièges déjà rencontrés
 
-- **`sudo node` ne trouve pas Node** : utiliser le chemin nvm complet
-  `/home/molina/.nvm/versions/node/v20.20.2/bin/node`. `sudo -n docker` marche sans mot de passe.
-- **Un nouveau sous-domaine `etabl-ia.fr`** ne tombe pas sur ce serveur tout seul : le
-  joker pointe ailleurs, il faut un enregistrement A explicite, sinon Let's Encrypt échoue.
-- **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait la variable `DATA` et a
-  écrit des comptes de test en production (incident du 13/10, nettoyé en minutes).
-  Corrigé par `cheminComptes(env)`, testé. Vérifier ce point pour tout nouvel outil.
-- **Vérification visuelle obligatoire avant d'annoncer un rendu** : deux correctifs CSS
-  à l'aveugle ont coûté un aller-retour. Rituel : serveur de test sur un autre port et
-  un autre dossier (`DATA=$PWD/algebre-data node lancer.mjs`, port 3456), script
-  Playwright, captures à 390 px en thèmes clair et sombre, **chaque capture lue** ;
-  `fuser -k 3456/tcp` pour arrêter (jamais `pkill -f`).
-- **`[hidden]` battu par un `display: flex`** plus spécifique → règle globale
-  `[hidden] { display: none !important; }` dans `style.css`.
-- **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page
-  parent à un élève, car `express.static` décode. Résolu en sortant la page du dossier
-  servi (`prive/`), pas en rafistolant la comparaison.
-- **Échéance d'un minuteur rearmée à chaque bonne réponse** : dans le défi, un élève
-  rapide empêchait le monstre d'arriver. Résolu par une échéance **absolue**.
-- **Supprimer un compte ne coupe pas une session ouverte** : la garde vérifie que le
-  cookie porte un identifiant, pas que le compte existe encore (`serveur.js:166`).
-  Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
+- **`sudo node` ne trouve pas Node** : `/home/molina/.nvm/versions/node/v20.20.2/bin/node`.
+  `sudo -n docker` marche sans mot de passe.
+- **Un nouveau sous-domaine `etabl-ia.fr`** demande un enregistrement A explicite (le joker
+  pointe ailleurs), sinon Let's Encrypt échoue.
+- **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait `DATA` et a écrit des comptes
+  de test en production (13/10). Corrigé, testé. Vérifier ce point pour tout nouvel outil.
+- **Vérification visuelle obligatoire avant d'annoncer un rendu** (deux correctifs CSS à
+  l'aveugle ont coûté un aller-retour) : serveur de test par `creerApplication` sur le port
+  3456 avec un dossier de données jetable (compte d'essai écrit à la main, bcrypt coût 4),
+  script Playwright (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs dans
+  `/home/molina/.cache/ms-playwright`), captures à 390 px clair et sombre, **chaque capture
+  lue** ; `fuser -k 3456/tcp` pour arrêter (jamais `pkill -f`).
+- **`[hidden]` battu par un `display: flex`** → `[hidden] { display: none !important; }`.
+- **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
+  à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
+- **Échéance d'un minuteur rearmée à chaque bonne réponse** (défi) : échéance **absolue**.
+- **Supprimer un compte ne coupe pas une session ouverte** (la garde lit le cookie, pas le
+  compte) : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
 - **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
   `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
+- **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
+  cherche dans les listes vivantes, pas dans la copie `TOUS_GABARITS`. **Dans une zone flex, les
+  espaces d'un texte nu disparaissent** (« y =√ ») : un opérateur se rend en `span.operateur`.
+  **`natures.js` ne peut pas importer `adaptatif.js`** (cycle) : réglages de calcul dans `REGLAGES`.
 
 ## État actuel
 
-**Marche, en production** : six tranches livrées — sept niveaux (du niveau 1 au bonus
-forme canonique), onze compétences, trois modes de saisie, engin adaptatif avec rappel
-espacé, dragon à six stades, mode défi (un monstre qui avance, un record par niveau),
-page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
-Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
+**Marche, en production** : sept tranches — sept niveaux, onze compétences, trois modes de
+saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
+devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 1 (tranche 7) en production et vérifiée** le 05/11/2026 :
-registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue. `jerome.json`
-migré en version 2 sur le profil réel (`physique: {}`, `routage_en_cours: null`, `forme: "nue"`
-sur chaque tentative ; dragon, niveaux, records, historique intacts). Copie `.avant-tranche-7`
-à côté, à supprimer quand on sera sûr. **Suite : étape 2**, en commençant par la conception.
+**En cours** : **chute libre, étape 2, première moitié (tranche 8)** : l'atelier des gestes de
+physique — natures `isoler` et `calculer`, `formules.js`, dix-sept gabarits pour `G_PROD_QUOT`,
+`G_CARRE`, `G_ISOLER_CARRE`, `choisirItemGeste`, onglet Gestes et bandeau d'atelier. Conception
+et plan dans `docs/superpowers/` (`2026-11-05-tranche-8-*`). Captures lues en clair et sombre.
+Tranche 7 (registre, migration v2) en production depuis le 05/11, `jerome.json` migré, copie
+`.avant-tranche-7` à côté. **Arrêt du brief à faire** : Côme saisit `t = √(2z/g)` sur son téléphone.
 
-**Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
-dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
-(libellés de dialogues, focus), quelques messages de correction qui sautent une étape,
-`parent.js` sans `try/catch`, validation incomplète d'une date de devoir. Rien qui gêne
-un enfant qui travaille.
+**Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
+les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
+correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne un enfant.
 
 **Comptes** : `jerome` (parent) seul, mot de passe fort. `come` a été supprimé le 13/10
 (mot de passe faible sur un serveur exposé) ; ses `data/progression/come.json` et
@@ -131,9 +128,11 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». Étape 0 validée (`docs/etape0_inventaire.md`), étape 1 livrée
-   (tranche 7). Suite : étape 2 du brief §13, même méthode, en commençant par la
-   conception ; relire `docs/superpowers/specs/2026-11-03-tranche-7-*` avant.
+   pas envie de bâcler ». Étape 0 validée, étape 1 livrée (tranche 7), étape 2 à moitié
+   (tranche 8 : trois gestes). Suite : **tranche 9** = `G_AFFINE` (tableaux, graphes SVG, pente
+   et ordonnée dans deux trous) et `G_UNITES` (conversions, homogénéité, boutons d'unités),
+   même méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-8-*` avant. Puis étape 3
+   (fiche, exercices E1-E4, entrée Physique, accueil à portes).
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : contenu nouveau dans
    l'architecture connue, une tranche chacun. L'ordre avec le point 2 n'est pas tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
@@ -146,5 +145,6 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
   supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration v2 vérifiée sur le profil
-  réel de Jérôme (deux exercices, rien de perdu). Piège : le client n'écrit qu'après une réponse.
+- **05/11/2026** — Tranche 7 en production, migration v2 vérifiée sur le profil réel. Conception
+  de l'étape 2 validée (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ;
+  tranche 8 exécutée : natures isoler/calculer, formules, dix-sept gabarits, atelier, onglet Gestes.

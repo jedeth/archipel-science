@@ -9,7 +9,7 @@ calcul décimal, la chasse l'erreur sur les isolations, et un onglet Gestes. L'a
 à l'identique : les 318 tests ne changent pas.
 
 **Architecture :** `client/js/formules.js` (rendu pur des motifs), `natures.js`
-généralisé (`cle`, `juger`), `client/js/gabarits-physique.js` (seize gabarits, à part
+généralisé (`cle`, `juger`), `client/js/gabarits-physique.js` (dix-sept gabarits, à part
 de `GABARITS`), `graphe.js` qui réunit, `trous.js`/`saisie.js` qui rendent,
 `adaptatif.js` qui tire par geste, `interface.js` qui montre l'onglet et le bandeau.
 
@@ -58,7 +58,7 @@ installé pour les captures, aucune dépendance nouvelle.
 
 ```
 client/js/formules.js               motifs → HTML / DOM, nombres             (nouveau)
-client/js/gabarits-physique.js      seize gabarits, REGLAGES                   (nouveau)
+client/js/gabarits-physique.js      dix-sept gabarits, REGLAGES                   (nouveau)
 client/js/natures.js                cle / juger ; natures isoler, calculer
 client/js/erreurs.js                délègue à juger ; gabaritParId du graphe
 client/js/distracteurs.js           gabaritParId du graphe
@@ -103,7 +103,7 @@ README.md, REPRISE.md, docs/documentation-plateforme.md, registre d'exécution
   `distracteurs.js` : `gabaritParId` du graphe.
 - [ ] **Step 3 :** `npm test`, commit.
 
-### Task 3 : les seize gabarits et le registre
+### Task 3 : les dix-sept gabarits et le registre
 
 **Files:** Create `client/js/gabarits-physique.js`, `test/gabarits-physique.test.js` ; modify `client/js/graphe.js`, `client/donnees/gestes.js`, `test/graphe.test.js`
 

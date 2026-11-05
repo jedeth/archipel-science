@@ -176,12 +176,14 @@ export const GESTES = {
     annee_maths: '5e-4e',
     prerequis: [],
     modeles: ['chute_libre'],
-    gabarits_nus: [],
-    gabarits_habilles: [],
+    gabarits_nus: ['GN_PROD_K', 'GN_QUOT_K', 'GN_QUOT_A'],
+    gabarits_habilles: ['GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G'],
     erreurs: {
       QUOTIENT_INVERSE: 'Tu as inversé le quotient : pour isoler t dans v = g·t, c’est t = v/g, pas g/v.',
       PRODUIT_AU_LIEU_QUOTIENT: 'Pour défaire une multiplication, on divise : t = v/g, pas v·g.',
       QUOTIENT_AU_LIEU_PRODUIT: 'Pour défaire une division, on multiplie : d = v·t, pas v/t.',
+      // Isoler g dans z = ½·g·t² est un geste de produit-quotient (brief §5.3) ; le ½ à passer vient avec.
+      DEMI_MAL_PASSE: 'Passer ½ de l’autre côté revient à multiplier par 2 : g = 2z/t², pas z/t².',
     },
   },
   G_CARRE: {
@@ -191,8 +193,8 @@ export const GESTES = {
     annee_maths: '4e-2nde',
     prerequis: [],
     modeles: ['chute_libre'],
-    gabarits_nus: [],
-    gabarits_habilles: [],
+    gabarits_nus: ['GN_CARRE_EVAL', 'GN_DEMI_EVAL', 'GN_CARRE_FOIS'],
+    gabarits_habilles: ['GH_CHUTE_Z', 'GH_EC'],
     erreurs: {
       DEMI_OUBLIE: 'Le ½ compte : z = ½·g·t², pas g·t².',
       CARRE_OUBLIE: 'C’est t au carré : ½·g·t², pas ½·g·t.',
@@ -207,8 +209,8 @@ export const GESTES = {
     annee_maths: '2nde',
     prerequis: ['G_PROD_QUOT', 'G_CARRE'],
     modeles: ['chute_libre'],
-    gabarits_nus: [],
-    gabarits_habilles: [],
+    gabarits_nus: ['GN_ISOLER_K', 'GN_ISOLER_DEMI', 'GN_ISOLER_Y2'],
+    gabarits_habilles: ['GH_ISOLER_T', 'GH_ISOLER_V'],
     erreurs: {
       RACINE_OUBLIEE: 'Tu as isolé t², pas t : il reste à prendre la racine carrée.',
       FACTEUR_2_OUBLIE: 'Le ½ est passé de l’autre côté : il devient un facteur 2.',

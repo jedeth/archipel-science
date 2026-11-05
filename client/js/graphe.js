@@ -12,7 +12,8 @@
 // après gabarits.js. Le registre lui-même est une donnée (client/donnees/).
 
 import { GESTES } from '../donnees/gestes.js';
-import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
+import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS, construireItem } from './gabarits.js';
+import { GABARITS_PHYSIQUE, construireItemPhysique } from './gabarits-physique.js';
 
 export { GESTES };
 
@@ -23,11 +24,23 @@ export const FAMILLES = ['algebre', 'physique'];
 export const CODES_GESTES = Object.keys(GESTES);
 
 /**
- * Tous les gabarits, toutes familles réunies. À l'étape 2, les gabarits de
- * physique s'ajouteront ici (`[...GABARITS, ...GABARITS_PHYSIQUE]`) : c'est
- * le seul endroit à toucher.
+ * Tous les gabarits, toutes familles réunies : l'algèbre (gabarits.js) et,
+ * depuis la tranche 8, la physique (gabarits-physique.js). C'est le seul
+ * endroit qui connaisse les deux listes.
  */
-export const TOUS_GABARITS = [...GABARITS];
+export const TOUS_GABARITS = [...GABARITS, ...GABARITS_PHYSIQUE];
+
+/**
+ * Fabrique un item depuis n'importe quelle famille : un item d'algèbre par
+ * construireItem, un item de physique par construireItemPhysique. C'est ce
+ * qui rend l'historique rejouable sans savoir d'où vient un gabarit.
+ * Reçoit : l'identifiant du gabarit et ses coefficients. Renvoie : l'item ;
+ * lève si l'identifiant est inconnu des deux familles.
+ */
+export function construireItemDe(id, coefficients) {
+  if (GABARITS_PHYSIQUE.some((g) => g.id === id)) return construireItemPhysique(id, coefficients);
+  return construireItem(id, coefficients);
+}
 
 /**
  * Un geste par son code.
@@ -87,7 +100,9 @@ export function prerequisDe(code, registre = GESTES) {
  * Reçoit : l'identifiant. Renvoie : le gabarit. Lève s'il est inconnu.
  */
 export function gabaritParId(id) {
-  const g = TOUS_GABARITS.find((x) => x.id === id);
+  // On cherche dans les listes vivantes, pas dans la copie TOUS_GABARITS :
+  // les tests ajoutent des gabarits factices à GABARITS après l'import.
+  const g = GABARITS.find((x) => x.id === id) ?? TOUS_GABARITS.find((x) => x.id === id);
   if (!g) throw new Error(`Gabarit inconnu : ${id}`);
   return g;
 }
@@ -111,7 +126,7 @@ export function gabaritsDuGeste(code, registre = GESTES) {
  * le suivi : on ne devine pas, on ignore).
  */
 export function competencesDuGabarit(id) {
-  return TOUS_GABARITS.find((g) => g.id === id)?.competences ?? [];
+  return (GABARITS.find((g) => g.id === id) ?? TOUS_GABARITS.find((g) => g.id === id))?.competences ?? [];
 }
 
 /**
@@ -123,6 +138,8 @@ export function competencesDuGabarit(id) {
  * échouer `npm test`, pas planter l'élève. Les vérifications :
  *   · le libellé d'un geste d'algèbre est celui de LIBELLES_COMPETENCES ;
  *   · ses gabarits nus sont EXACTEMENT les gabarits qui citent son code ;
+ *   · pour un geste de physique, ses gabarits nus et habillés sont exactement
+ *     les gabarits de physique qui le citent, triés par leur forme ;
  *   · ses codes d'erreur sont ceux de LIBELLES_ERREURS, avec le même libellé ;
  *   · tout gabarit cité existe ; tout prérequis existe ; aucun cycle ;
  *   · toute compétence citée par un gabarit du registre est un geste du registre.
@@ -155,6 +172,18 @@ export function verifierRegistre(registre = GESTES) {
       }
       for (const [erreur, libelle] of Object.entries(geste.erreurs ?? {})) {
         if (LIBELLES_ERREURS[erreur] !== libelle) messages.push(`${code} : erreur ${erreur} absente de LIBELLES_ERREURS ou libellé différent`);
+      }
+    }
+    if (geste.famille === 'physique') {
+      // Ses gabarits nus et habillés sont EXACTEMENT les gabarits de physique
+      // qui citent son code, triés par `habille` (la donnée est écrite, pas
+      // dérivée, pour qu'un oubli se voie).
+      const citent = (habille) => GABARITS_PHYSIQUE.filter((g) => g.competences.includes(code) && g.habille === habille).map((g) => g.id);
+      if (JSON.stringify(citent(false)) !== JSON.stringify(geste.gabarits_nus ?? [])) {
+        messages.push(`${code} : gabarits_nus ${JSON.stringify(geste.gabarits_nus)} ≠ gabarits nus qui le citent ${JSON.stringify(citent(false))}`);
+      }
+      if (JSON.stringify(citent(true)) !== JSON.stringify(geste.gabarits_habilles ?? [])) {
+        messages.push(`${code} : gabarits_habilles ${JSON.stringify(geste.gabarits_habilles)} ≠ gabarits habillés qui le citent ${JSON.stringify(citent(true))}`);
       }
     }
   }

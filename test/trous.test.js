@@ -1,7 +1,7 @@
 // test/trous.test.js — les fonctions pures du composant de saisie.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interpreterSaisie, valeurDuTrou, solutionsDepuis, canoniqueDepuis } from '../client/js/trous.js';
+import { interpreterSaisie, valeurDuTrou, solutionsDepuis, canoniqueDepuis, isolationDepuis, calculDepuis } from '../client/js/trous.js';
 
 test('interpreterSaisie garde les chiffres et repère le moins', () => {
   assert.deepEqual(interpreterSaisie('12'), { chiffres: '12', basculer: false });
@@ -30,4 +30,29 @@ test('canoniqueDepuis : p obligatoire, q vide vaut 0', () => {
   assert.deepEqual(canoniqueDepuis(3, -16), { p: 3, q: -16 });
   assert.deepEqual(canoniqueDepuis(3, null), { p: 3, q: 0 });
   assert.equal(canoniqueDepuis(null, 5), null);
+});
+
+// ── Tranche 8 : isoler et calculer ──────────────────────────────────────────
+test('isolationDepuis : forme obligatoire, trous lus, valeur lue si demandée, sans trou → coefficients vides', () => {
+  assert.equal(isolationDepuis(null, { a: 2 }, null, false), null, 'pas de forme');
+  assert.equal(isolationDepuis('racine_tout', null, null, false), null, 'tous les trous vides');
+  assert.deepEqual(isolationDepuis('racine_tout', { a: 2, b: 8 }, null, false), { forme: 'racine_tout', coefficients: { a: 2, b: 8 } });
+  assert.deepEqual(isolationDepuis('quotient', undefined, null, false), { forme: 'quotient', coefficients: {} }, 'une forme sans trou');
+  assert.deepEqual(isolationDepuis('quotient', undefined, '3', true), { forme: 'quotient', coefficients: {}, valeur: 3 });
+  assert.deepEqual(isolationDepuis('racine_tout', { a: 2, b: 1 }, '3,05', true), { forme: 'racine_tout', coefficients: { a: 2, b: 1 }, valeur: 3.05 });
+  assert.equal(isolationDepuis('racine_tout', { a: 2, b: 1 }, '', true), null, 'la valeur manque');
+  assert.equal(isolationDepuis('racine_tout', { a: 2, b: 1 }, 'abc', true), null);
+});
+
+test('calculDepuis : un nombre ou rien', () => {
+  assert.deepEqual(calculDepuis('44,1'), { valeur: 44.1 });
+  assert.deepEqual(calculDepuis('48'), { valeur: 48 });
+  assert.equal(calculDepuis(''), null);
+  assert.equal(calculDepuis('x'), null);
+});
+
+test('Important 2 : un trou sans signe ignore le moins tapé (valeurDuTrou avec sansSigne)', () => {
+  assert.equal(valeurDuTrou('−', '3', true), 3, 'le signe caché ne compte pas');
+  assert.equal(valeurDuTrou('−', '3', false), -3);
+  assert.equal(valeurDuTrou('+', '3', true), 3);
 });

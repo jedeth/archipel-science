@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- La page de jeu. Trois écrans commutés par les onglets, plus le défi (ouvert depuis la Carte) ; la logique est
+  <!-- La page de jeu. Quatre écrans commutés par les onglets, plus le défi (ouvert depuis la Carte) ; la logique est
        dans js/interface.js, qui remplit les éléments repérés par leur id. -->
   <header class="entete">
     <div id="creature-entete" class="creature-entete"></div>
@@ -18,6 +18,7 @@
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
+      <button type="button" data-ecran="gestes" aria-pressed="false">Gestes</button>
       <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
     </nav>
   </header>
@@ -27,6 +28,8 @@
       <!-- Les devoirs donnés par le parent, et le rappel de celui qu'on travaille. -->
       <div id="devoirs" class="devoirs" hidden></div>
       <p id="devoir-actif" class="devoir-actif" hidden><span id="devoir-actif-texte"></span> <button type="button" id="quitter-devoir">Quitter le devoir</button></p>
+      <!-- L'atelier d'un geste (onglet Gestes → S'entraîner) : même bandeau, même sortie. -->
+      <p id="atelier-actif" class="devoir-actif" hidden><span id="atelier-actif-texte"></span> <button type="button" id="quitter-atelier">Quitter l’atelier</button></p>
       <p id="consigne" class="consigne"></p>
       <p id="enonce" class="expression enonce"></p>
       <div id="saisie"></div>
@@ -54,6 +57,12 @@
         <p id="carte-creature-suite"></p>
       </section>
       <div id="carte"></div>
+    </section>
+
+    <section id="ecran-gestes" class="ecran" hidden>
+      <h2>Les gestes</h2>
+      <p class="note">Un geste, c’est une manipulation : isoler, développer, prendre la racine… Les gestes de physique s’entraînent d’abord avec des lettres, puis avec des grandeurs.</p>
+      <div id="gestes"></div>
     </section>
 
     <section id="ecran-reglages" class="ecran" hidden>

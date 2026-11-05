@@ -6,8 +6,10 @@
 // de saisie, la fait juger par le diagnostic, enregistre le résultat et
 // sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Elle
 // montre aussi le dragon (en-tête, Carte), demande son nom au premier
-// lancement et ouvre le moment d'évolution quand un stade est gagné. Quatre écrans : le jeu, la
-// carte de progression, les réglages, et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
+// lancement et ouvre le moment d'évolution quand un stade est gagné. Cinq écrans : le jeu, la
+// carte de progression, les gestes (la liste des seize gestes, et l'atelier d'un geste, qui
+// rejoue l'écran de jeu restreint à ce geste, tranche 8), les réglages, et le défi (ouvert
+// depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
 // À lire après saisie.js, creature.js et defi.js : ce fichier est le dernier de la couche cliente.
@@ -15,7 +17,8 @@
 import { creerHasard } from './hasard.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
-import { CONFIG, MODES, choisirItem, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
+import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
+import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
@@ -44,7 +47,7 @@ const etat = {
   defi: null,          // le contrôleur du défi en cours (lancerDefi), ou null
   identifiant: null,   // le compte connecté, pour les clés locales
   devoirs: [],         // les devoirs donnés par le parent
-  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, ou null
+  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, ou null
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -58,6 +61,7 @@ function montrerEcran(nom) {
   for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === nom));
   if (nom === 'jeu') chargerDevoirs(); // le parent a pu en donner un entre-temps
   if (nom === 'carte') rendreCarte();
+  if (nom === 'gestes') rendreGestes();
   if (nom === 'reglages') {
     $('reglage-nom').value = etat.progression.nomApp ?? '';
     $('reglage-mode').value = etat.modeForce ?? 'engin';
@@ -116,12 +120,15 @@ async function sauvegarder() {
  * mesure du temps. Les trois modes rendent le même contrat { lire, focus }.
  */
 function nouvelItem() {
-  etat.item = choisirItem(etat.progression, hasard, {
-    modeForce: etat.modeForce,
-    // Un devoir en cours restreint le tirage à son périmètre.
-    niveaux: etat.perimetre?.niveaux ?? null,
-    competences: etat.perimetre?.competences ?? null,
-  });
+  // L'atelier d'un geste a son propre tirage ; un devoir en cours restreint
+  // le tirage ordinaire à son périmètre.
+  etat.item = etat.perimetre?.geste
+    ? choisirItemGeste(etat.progression, hasard, etat.perimetre.geste, { modeForce: etat.modeForce })
+    : choisirItem(etat.progression, hasard, {
+      modeForce: etat.modeForce,
+      niveaux: etat.perimetre?.niveaux ?? null,
+      competences: etat.perimetre?.competences ?? null,
+    });
   const { item } = etat;
   $('consigne').textContent = consignePour(item);
   $('enonce').innerHTML = enonceHtml(item);
@@ -288,9 +295,10 @@ function rendreDevoirs() {
     }
     bloc.append(article);
   }
-  // Le rappel du devoir en cours, avec son avancement ; caché s'il n'y en a pas.
-  $('devoir-actif').hidden = !etat.perimetre;
-  if (etat.perimetre) {
+  // Le rappel du devoir en cours, avec son avancement ; caché s'il n'y en a pas
+  // (l'atelier d'un geste a son propre bandeau).
+  $('devoir-actif').hidden = !etat.perimetre?.devoir;
+  if (etat.perimetre?.devoir) {
     const d = etat.perimetre.devoir;
     const a = avancement(d, etat.progression);
     $('devoir-actif-texte').textContent = `Devoir : ${libellePerimetre(d)} · ${a.fait} / ${d.nombre}`;
@@ -300,7 +308,7 @@ function rendreDevoirs() {
 /** Restreint l'engin au périmètre du devoir, à partir de l'item suivant. */
 function travaillerDevoir(devoir) {
   etat.perimetre = { devoir, niveaux: devoir.niveaux, competences: devoir.competences };
-  $('devoir-actif').hidden = false;
+  $('atelier-actif').hidden = true;
   rendreDevoirs();
   nouvelItem();
 }
@@ -309,6 +317,90 @@ function travaillerDevoir(devoir) {
 function quitterDevoir() {
   etat.perimetre = null;
   $('devoir-actif').hidden = true;
+  nouvelItem();
+}
+
+// ── Gestes et atelier (tranche 8) ────────────────────────────────────────────
+
+/** Le nom d'un geste, pour l'élève : le libellé d'algèbre s'il existe, sinon celui du registre. */
+function nomDuGeste(code) {
+  return LIBELLES_COMPETENCES[code] ?? GESTES[code].nom;
+}
+
+/** L'état d'un geste en une courte phrase, comme sur la Carte. */
+function etatDuGeste(code) {
+  const { taux, maitrisee, nbTentatives } = etatCompetence(etat.progression, code);
+  if (maitrisee) return 'maîtrisée';
+  if (nbTentatives > 0) return `${Math.round(taux * 100)} % sur ${nbTentatives}`;
+  return 'pas encore';
+}
+
+/**
+ * L'onglet Gestes : les seize gestes, famille par famille, avec leur état,
+ * les modèles où ils servent, les prérequis à voir avant (un conseil, jamais
+ * un verrou), et un bouton « S'entraîner ». Un geste d'algèbre d'un niveau
+ * fermé attend l'ouverture du niveau (le tirage reste dans les niveaux
+ * ouverts) ; un geste de physique sans gabarit encore est « bientôt ».
+ */
+function rendreGestes() {
+  const bloc = $('gestes');
+  bloc.innerHTML = '';
+  const ouverts = niveauxDebloques(etat.progression);
+  const niveauDe = (code) => NIVEAUX.find((n) => n.competences.includes(code));
+  for (const famille of [['algebre', 'Algèbre'], ['physique', 'Physique']]) {
+    const section = document.createElement('section');
+    section.className = 'niveau';
+    section.innerHTML = `<h3><span>${famille[1]}</span></h3>`;
+    for (const code of CODES_GESTES.filter((c) => GESTES[c].famille === famille[0])) {
+      const geste = GESTES[code];
+      const { maitrisee } = etatCompetence(etat.progression, code);
+      const ligne = document.createElement('div');
+      ligne.className = `geste ${maitrisee ? 'maitrisee' : ''}`;
+      const details = [];
+      const modeles = modelesDuGeste(code);
+      if (modeles.length) details.push(`sert dans : ${modeles.map((m) => m.replace('_', ' ')).join(', ')}`);
+      // Les prérequis DIRECTS non maîtrisés (les transitifs feraient une liste
+      // sans fin pour l'algèbre, dont les niveaux disent déjà l'ordre).
+      const prerequis = (geste.prerequis ?? []).filter((p) => !etatCompetence(etat.progression, p).maitrisee);
+      if (prerequis.length) details.push(`conseillé avant : ${prerequis.map(nomDuGeste).join(', ')}`);
+      ligne.innerHTML = `<div class="ligne"><span>${nomDuGeste(code)}</span><span class="etat">${etatDuGeste(code)}</span></div>`
+        + (details.length ? `<p class="details">${details.join(' · ')}</p>` : '');
+      const { nus, habilles } = gabaritsDuGeste(code);
+      const niveau = niveauDe(code);
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'entrainer';
+      if (geste.famille === 'algebre' && niveau && !ouverts.includes(niveau.numero)) {
+        bouton.textContent = `Niveau ${niveau.numero} à ouvrir d’abord`;
+        bouton.disabled = true;
+      } else if (nus.length + habilles.length === 0) {
+        bouton.textContent = 'Bientôt';
+        bouton.disabled = true;
+      } else {
+        bouton.textContent = 'S’entraîner';
+        bouton.addEventListener('click', () => travaillerGeste(code));
+      }
+      ligne.append(bouton);
+      section.append(ligne);
+    }
+    bloc.append(section);
+  }
+}
+
+/** Ouvre l'atelier d'un geste : l'écran Jouer, restreint à ce geste, avec son bandeau. */
+function travaillerGeste(code) {
+  etat.perimetre = { geste: code };
+  $('devoir-actif').hidden = true;
+  $('atelier-actif').hidden = false;
+  $('atelier-actif-texte').textContent = `Atelier : ${nomDuGeste(code)}`;
+  montrerEcran('jeu');
+  nouvelItem();
+}
+
+/** Quitte l'atelier : retour au tirage ordinaire. */
+function quitterAtelier() {
+  etat.perimetre = null;
+  $('atelier-actif').hidden = true;
   nouvelItem();
 }
 
@@ -485,6 +577,7 @@ async function demarrer() {
   brancherReglages();
   brancherDefi();
   $('quitter-devoir').addEventListener('click', quitterDevoir);
+  $('quitter-atelier').addEventListener('click', quitterAtelier);
   await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 

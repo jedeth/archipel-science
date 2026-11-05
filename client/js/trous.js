@@ -5,17 +5,21 @@
 // n'a pas toujours de touche moins. Sur ordinateur, taper « - » dans le champ
 // bascule aussi le signe. Un trou vide vaut zéro.
 //
-// Quatre rendus : le développement (la structure est imposée, on remplit les
+// Six rendus : le développement (la structure est imposée, on remplit les
 // coefficients), la factorisation (on choisit d'abord la forme parmi celles
 // que l'item offre, puis ses trous apparaissent ; « Aucune identité » n'a
-// pas de trou), les solutions d'une équation (« x = [ ] ou x = [ ] ») et la
-// forme canonique (« (x + [ ])² + [ ] »).
+// pas de trou), les solutions d'une équation (« x = [ ] ou x = [ ] »), la
+// forme canonique (« (x + [ ])² + [ ] »), et, depuis la tranche 8 (physique),
+// l'isolation d'une variable (on choisit la forme — avec racines et fractions
+// dessinées par formules.js — puis ses trous, et parfois une valeur à
+// calculer) et le calcul d'un nombre (un champ, décimal ou entier).
 //
 // Les fonctions pures du haut (interpréter, lire) sont testées en Node ; le
 // reste manipule le DOM et se vérifie à l'écran.
 
 import { monomeHtml, polynome, MOINS } from './moteur.js';
 import { FORMES } from './gabarits.js';
+import { rendreJeton, motifHtml, lireNombre } from './formules.js';
 
 const CHIFFRES_MAX = 3;
 
@@ -32,7 +36,8 @@ export function interpreterSaisie(texteBrut) {
 }
 
 /** La valeur d'un trou : null s'il est vide, sinon l'entier signé. */
-export function valeurDuTrou(signe, chiffres) {
+export function valeurDuTrou(signe, chiffres, sansSigne = false) {
+  if (sansSigne) signe = '+'; // un trou sans bouton de signe : un « − » tapé ne compte pas
   if (chiffres === '') return null;
   const absolu = parseInt(chiffres, 10);
   // « −0 » doit valoir 0 tout court : en JavaScript, -0 existe et se compare mal.
@@ -53,6 +58,37 @@ export function solutionsDepuis(s1, s2) {
  * La forme canonique : p est obligatoire, q vide vaut 0 ((x + 3)² tout court).
  * Reçoit : les deux valeurs lues. Renvoie : { p, q } ou null.
  */
+/**
+ * Une isolation : la forme est obligatoire ; des trous, s'il y en a, au moins
+ * un rempli (sinon null : « choisis et remplis ») ; une valeur, si l'item en
+ * demande une, doit être un nombre (sinon null : « calcule »). Une forme sans
+ * trou (t = v/g) se lit avec des coefficients vides.
+ * Reçoit : l'identifiant de forme (ou null), les coefficients lus (objet, ou
+ *          null si tous vides, ou undefined s'il n'y a pas de trou), le texte
+ *          du champ de calcul (ou null s'il n'y en a pas), et avecCalcul.
+ * Renvoie : { forme, coefficients, valeur? } ou null.
+ */
+export function isolationDepuis(forme, coefficients, texteValeur, avecCalcul) {
+  if (!forme) return null;
+  if (coefficients === null) return null;
+  const reponse = { forme, coefficients: coefficients ?? {} };
+  if (avecCalcul) {
+    const valeur = lireNombre(texteValeur ?? '');
+    if (valeur === null) return null;
+    reponse.valeur = valeur;
+  }
+  return reponse;
+}
+
+/**
+ * Un calcul : le texte doit être un nombre.
+ * Reçoit : le texte du champ. Renvoie : { valeur } ou null.
+ */
+export function calculDepuis(texte) {
+  const valeur = lireNombre(texte ?? '');
+  return valeur === null ? null : { valeur };
+}
+
 export function canoniqueDepuis(p, q) {
   if (p === null) return null;
   return { p, q: q ?? 0 };
@@ -60,9 +96,9 @@ export function canoniqueDepuis(p, q) {
 
 // ── Un trou ──────────────────────────────────────────────────────────────────
 
-function creerTrou(nom) {
+function creerTrou(nom, { sansSigne = false } = {}) {
   const element = document.createElement('span');
-  element.className = 'trou';
+  element.className = `trou${sansSigne ? ' sans-signe' : ''}`;
 
   const signe = document.createElement('button');
   signe.type = 'button';
@@ -78,18 +114,40 @@ function creerTrou(nom) {
   champ.setAttribute('aria-label', `coefficient ${nom}`);
   champ.addEventListener('input', () => {
     const { chiffres, basculer } = interpreterSaisie(champ.value);
-    if (basculer) signe.textContent = signe.textContent === '+' ? MOINS : '+';
+    // Sans bouton de signe, un « − » tapé ne bascule rien : il n'y aurait rien
+    // à l'écran pour le montrer, et le coefficient d'une forme est positif.
+    if (basculer && !sansSigne) signe.textContent = signe.textContent === '+' ? MOINS : '+';
     champ.value = chiffres;
   });
 
-  element.append(signe, champ);
+  // Un trou de physique (sansSigne) : les coefficients y sont positifs, le
+  // bouton de signe ne sert à rien et prendrait de la place dans une fraction.
+  if (sansSigne) element.append(champ);
+  else element.append(signe, champ);
   return {
     nom,
     element,
     champ,
-    lire: () => valeurDuTrou(signe.textContent, champ.value),
+    lire: () => valeurDuTrou(signe.textContent, champ.value, sansSigne),
     focus: () => champ.focus(),
   };
+}
+
+/**
+ * Un champ pour un nombre calculé : décimal (virgule ou point, clavier
+ * décimal) ou entier (clavier numérique). Même contrat qu'un trou (champ,
+ * lire, focus), pour que brancherEntree l'enchaîne après les trous.
+ * Reçoit : un nom (pour l'accessibilité) et { decimal }.
+ * Renvoie : { nom, element, champ, lire() → nombre | null, focus() }.
+ */
+function creerChampNombre(nom, { decimal = true } = {}) {
+  const champ = document.createElement('input');
+  champ.type = 'text';
+  champ.inputMode = decimal ? 'decimal' : 'numeric';
+  champ.autocomplete = 'off';
+  champ.className = 'nombre';
+  champ.setAttribute('aria-label', `valeur de ${nom}`);
+  return { nom, element: champ, champ, lire: () => lireNombre(champ.value), focus: () => champ.focus() };
 }
 
 /** Un « + » ou « − » entre deux trous, avec de l'air autour (un texte nu serait collé). */
@@ -158,15 +216,37 @@ function libelleHtml(libelle) {
   return libelle.replace('²', '<sup>2</sup>').replaceAll('−', MOINS);
 }
 
-/** Affiche le motif d'une forme, jeton par jeton (voir FORMES dans gabarits.js). */
-function rendreMotif(zone, motif, second, surValider) {
+/**
+ * Affiche le motif d'une forme, jeton par jeton (voir FORMES dans gabarits.js
+ * et les formes de gabarits-physique.js).
+ * Reçoit : la zone, le motif, le monôme du second terme (algèbre), la
+ *          fonction de validation, et { sansSigne } pour des trous sans bouton
+ *          de signe, { sansEntree } pour laisser l'appelant brancher Entrée.
+ * Renvoie : la liste des trous, dans l'ordre de lecture.
+ */
+function rendreMotif(zone, motif, second, surValider, { sansSigne = false, sansEntree = false } = {}) {
   zone.innerHTML = '';
   const trous = [];
+  rendreJetons(zone, motif, second, trous, sansSigne);
+  if (!sansEntree) brancherEntree(trous, surValider); // l'isolation branche elle-même, avec son champ de calcul
+  return trous;
+}
+
+/**
+ * Le cœur de rendreMotif, récursif : un jeton objet (racine, fraction) est
+ * dessiné par formules.js, qui nous rappelle pour son intérieur ; les trous
+ * créés s'ajoutent à la liste commune, dans l'ordre où on les rencontre.
+ * Reçoit : la cible, les jetons, le second terme, la liste des trous à
+ *          compléter, et sansSigne. Renvoie : rien.
+ */
+function rendreJetons(zone, jetons, second, trous, sansSigne) {
   // Ce qui est entre parenthèses va dans un groupe insécable : sur un
   // téléphone, une parenthèse coupée en deux lignes ne se lit plus.
   let cible = zone;
-  for (const jeton of motif) {
-    if (jeton === '(') {
+  for (const jeton of jetons) {
+    if (typeof jeton !== 'string') {
+      rendreJeton(cible, jeton, (element, interieur) => rendreJetons(element, interieur, second, trous, sansSigne));
+    } else if (jeton === '(') {
       cible = document.createElement('span');
       cible.className = 'groupe';
       zone.append(cible);
@@ -175,7 +255,7 @@ function rendreMotif(zone, motif, second, surValider) {
       cible.append(')');
       cible = zone;
     } else if (jeton.startsWith('$')) {
-      const trou = creerTrou(jeton.slice(1));
+      const trou = creerTrou(jeton.slice(1), { sansSigne });
       trous.push(trou);
       cible.append(trou.element);
     } else if (jeton === 'S') {
@@ -184,14 +264,13 @@ function rendreMotif(zone, motif, second, surValider) {
       cible.append(s);
     } else if (jeton === '²') {
       cible.insertAdjacentHTML('beforeend', '<sup>2</sup>');
-    } else if (jeton.trim() === '+' || jeton.trim() === '−') {
+    } else if (jeton.trim() === '+' || jeton.trim() === '−' || jeton.trim() === '=') {
+      // Un opérateur avec de l'air : dans une zone flex, les espaces d'un texte nu disparaissent.
       cible.append(operateur(jeton.trim().replace('−', MOINS)));
     } else {
       cible.append(jeton);
     }
   }
-  brancherEntree(trous, surValider);
-  return trous;
 }
 
 /**
@@ -202,11 +281,44 @@ function rendreMotif(zone, motif, second, surValider) {
  * Renvoie : { lire() → { forme, coefficients } | null, focus() }.
  */
 export function rendreFactorisation(conteneur, item, surValider) {
-  conteneur.innerHTML = '';
   // Un item ancien sans `formes` (progression rejouée) reçoit les formes historiques.
   const formes = item.formes ?? Object.keys(FORMES).filter((f) => f !== 'aucune');
+  const choix = rendreChoixDeForme(conteneur, {
+    ids: formes,
+    libelle: (id) => libelleHtml(FORMES[id].libelle),
+    // « Aucune identité » n'a pas de trou : une phrase à la place.
+    rendre: (zone, id) => {
+      if (id !== 'aucune') return rendreMotif(zone, FORMES[id].motif, item.second, surValider);
+      zone.innerHTML = '';
+      zone.textContent = 'Aucune identité ne s’applique.';
+      return [];
+    },
+  });
+  return {
+    lire() {
+      const { forme, trous } = choix.etat();
+      if (!forme) return null;
+      if (forme === 'aucune') return { forme: 'aucune', coefficients: {} };
+      const coefficients = lireTous(trous);
+      return coefficients === null ? null : { forme, coefficients };
+    },
+    focus: choix.focus,
+  };
+}
+
+/**
+ * Ce que factorisation et isolation partagent : les boutons de forme, la
+ * zone où la forme choisie se dessine, la mémoire du choix.
+ * Reçoit : le conteneur et { ids (les formes offertes, dans l'ordre
+ *          d'affichage), libelle(id) → HTML du bouton, rendre(zone, id) →
+ *          les trous de la forme, pleineLargeur (boutons en colonne) }.
+ * Renvoie : { etat() → { forme, trous }, focus(), zone } ; une seule forme
+ *           offerte s'affiche d'emblée, sans bouton.
+ */
+function rendreChoixDeForme(conteneur, { ids, libelle, rendre, pleineLargeur = false }) {
+  conteneur.innerHTML = '';
   const boutons = document.createElement('div');
-  boutons.className = 'formes';
+  boutons.className = `formes${pleineLargeur ? ' pleine-largeur' : ''}`;
   boutons.setAttribute('role', 'group');
   boutons.setAttribute('aria-label', 'Choisir la forme');
   const zone = document.createElement('div');
@@ -215,43 +327,116 @@ export function rendreFactorisation(conteneur, item, surValider) {
 
   let formeChoisie = null;
   let trous = [];
-  // Choisir une forme : on marque son bouton, on affiche ses trous (aucun
-  // pour « aucune identité », qui affiche une phrase à la place).
+  // Choisir une forme : on marque son bouton, on affiche ses trous, et le
+  // premier prend le clavier.
   const choisir = (id, bouton) => {
     formeChoisie = id;
     for (const b of boutons.children) b.setAttribute('aria-pressed', String(b === bouton));
-    if (id === 'aucune') {
-      zone.innerHTML = '';
-      zone.textContent = 'Aucune identité ne s’applique.';
-      trous = [];
-      return;
-    }
-    trous = rendreMotif(zone, FORMES[id].motif, item.second, surValider);
-    trous[0].focus();
+    trous = rendre(zone, id);
+    trous[0]?.focus();
   };
-  for (const id of formes) {
+  for (const id of ids) {
     const bouton = document.createElement('button');
     bouton.type = 'button';
-    bouton.innerHTML = libelleHtml(FORMES[id].libelle);
+    bouton.innerHTML = libelle(id);
     bouton.setAttribute('aria-pressed', 'false');
     bouton.addEventListener('click', () => choisir(id, bouton));
     boutons.append(bouton);
   }
   conteneur.append(boutons, zone);
-  if (formes.length === 1) {
+  if (ids.length === 1) {
     // Une seule forme : pas de choix à faire, on l'affiche tout de suite.
     boutons.hidden = true;
-    choisir(formes[0], boutons.firstChild);
+    choisir(ids[0], boutons.firstChild);
+  }
+  return {
+    etat: () => ({ forme: formeChoisie, trous }),
+    focus: () => (ids.length === 1 && trous[0] ? trous[0].focus() : boutons.firstChild.focus()),
+    zone,
+  };
+}
+
+// ── Isoler et calculer (physique) ────────────────────────────────────────────
+
+/**
+ * Isoler une variable : les formes de l'item (racines et fractions dessinées,
+ * les trous en cases □ sur les boutons), dans un ordre tiré au hasard pour que
+ * la bonne ne soit jamais à la même place ; puis les trous de la forme
+ * choisie, sans bouton de signe ; et, si l'item donne des valeurs, un champ
+ * pour la valeur calculée, avec son unité.
+ * Reçoit : le conteneur, l'item, le générateur, la fonction de validation.
+ * Renvoie : { lire() → { forme, coefficients, valeur? } | null, focus() }.
+ */
+export function rendreIsolation(conteneur, item, hasard, surValider) {
+  const ids = melanger([...item.formes], hasard);
+  // Le champ de calcul est créé AVANT les formes : Entrée sur le dernier trou
+  // d'une forme y conduit, et Entrée dans le champ valide. Chaque écouteur est
+  // posé une seule fois (les trous sont recréés à chaque choix de forme, pas le champ).
+  const champValeur = item.valeurs ? creerChampNombre(item.inconnue, { decimal: true }) : null;
+  const choix = rendreChoixDeForme(conteneur, {
+    ids,
+    pleineLargeur: true,
+    libelle: (id) => motifHtml(item.catalogueFormes[id].motif),
+    rendre: (zone, id) => {
+      const trous = rendreMotif(zone, item.catalogueFormes[id].motif, null, surValider, { sansSigne: true, sansEntree: true });
+      brancherEntree(trous, champValeur ? () => champValeur.focus() : surValider);
+      return trous;
+    },
+  });
+  if (champValeur) {
+    const ligne = document.createElement('div');
+    ligne.className = 'expression calcul';
+    const unite = item.unites?.[item.inconnue] ?? '';
+    ligne.append(`${item.inconnue} = `, champValeur.element, unite ? ` ${unite}` : '');
+    const precision = document.createElement('p');
+    precision.className = 'precision';
+    precision.textContent = 'Deux chiffres significatifs suffisent ; virgule ou point.';
+    conteneur.append(ligne, precision);
+    brancherEntree([champValeur], surValider);
   }
   return {
     lire() {
-      if (!formeChoisie) return null;
-      if (formeChoisie === 'aucune') return { forme: 'aucune', coefficients: {} };
-      const coefficients = lireTous(trous);
-      return coefficients === null ? null : { forme: formeChoisie, coefficients };
+      const { forme, trous } = choix.etat();
+      const coefficients = trous.length === 0 ? undefined : lireTous(trous);
+      return isolationDepuis(forme, coefficients, champValeur?.champ.value ?? null, Boolean(item.valeurs));
     },
-    focus: () => (formes.length === 1 && trous[0] ? trous[0].focus() : boutons.firstChild.focus()),
+    focus: choix.focus,
   };
+}
+
+/**
+ * Calculer un nombre : « y = [ ] » ou « z = [ ] m », décimal (clavier
+ * décimal, deux chiffres significatifs) ou entier selon l'item.
+ * Reçoit : le conteneur, l'item, la fonction de validation.
+ * Renvoie : { lire() → { valeur } | null, focus() }.
+ */
+export function rendreCalcul(conteneur, item, surValider) {
+  conteneur.innerHTML = '';
+  const champ = creerChampNombre(item.inconnue, { decimal: !item.entier });
+  const ligne = document.createElement('div');
+  ligne.className = 'expression saisie calcul';
+  ligne.append(`${item.inconnue} = `, champ.element, item.unite ? ` ${item.unite}` : '');
+  conteneur.append(ligne);
+  if (!item.entier) {
+    const precision = document.createElement('p');
+    precision.className = 'precision';
+    precision.textContent = 'Deux chiffres significatifs suffisent ; virgule ou point.';
+    conteneur.append(precision);
+  }
+  brancherEntree([champ], surValider);
+  return {
+    lire: () => calculDepuis(champ.champ.value),
+    focus: () => champ.focus(),
+  };
+}
+
+/** Mélange en place (Fisher-Yates) avec le générateur à graine. */
+function melanger(liste, hasard) {
+  for (let i = liste.length - 1; i > 0; i--) {
+    const j = hasard.entier(0, i);
+    [liste[i], liste[j]] = [liste[j], liste[i]];
+  }
+  return liste;
 }
 
 // ── Résoudre : « x = [ ] ou x = [ ] » ────────────────────────────────────────

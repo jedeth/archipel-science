@@ -12,7 +12,7 @@
 // consommateurs trient. À lire après erreurs.js.
 
 import { polynome, egal } from './moteur.js';
-import { gabaritParId } from './gabarits.js';
+import { gabaritParId } from './graphe.js'; // toutes les familles
 
 /**
  * Les diviseurs propres de n (ni 1 ni n), croissants.

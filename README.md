@@ -1,6 +1,7 @@
 # Algèbre — exerciseur de calcul algébrique
 
 Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur téléphone.
+Depuis la tranche 8, les gestes de la chute libre (isoler, manier un carré, prendre une racine) s'entraînent dans l'onglet Gestes.
 
 ## Lancer les tests
 
@@ -13,7 +14,11 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 3. `client/js/gabarits.js` — les exercices et leurs erreurs connues
    — puis `client/donnees/gestes.js` (le registre des gestes : une donnée) et
    `client/js/graphe.js` (sa lecture, et la réunion des gabarits de toutes les familles)
-4. `client/js/natures.js` — les natures de réponse (polynôme, forme, solutions, forme canonique)
+4. `client/js/natures.js` — les natures de réponse (polynôme, forme, solutions, forme canonique ;
+   et, pour la physique, une variable isolée ou un nombre, qui se jugent elles-mêmes)
+   — puis `client/js/formules.js` (racines et fractions dessinées en HTML/CSS, nombres à la
+   française) et `client/js/gabarits-physique.js` (les gabarits des gestes de physique,
+   nus et habillés, même moule que l'algèbre)
 5. `client/js/erreurs.js` — le diagnostic
    — puis `client/js/migration.js` (la progression d'hier lue par l'application
    d'aujourd'hui : version 2), que l'engin et le stockage utilisent
@@ -32,7 +37,7 @@ Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur t
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
