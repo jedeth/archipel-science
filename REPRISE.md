@@ -107,11 +107,11 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : **chute libre, étape 1 (tranche 7) en production** depuis le 05/11/2026 :
-registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue, conteneur
-reconstruit et « healthy ». **Reste à Jérôme** : une connexion puis un exercice, pour que
-`jerome.json` passe en version 2 (la migration est côté client, au chargement ; copie
-`.avant-tranche-7` à côté en cas de souci). Étape 2 ensuite.
+**En cours** : **chute libre, étape 1 (tranche 7) en production et vérifiée** le 05/11/2026 :
+registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue. `jerome.json`
+migré en version 2 sur le profil réel (`physique: {}`, `routage_en_cours: null`, `forme: "nue"`
+sur chaque tentative ; dragon, niveaux, records, historique intacts). Copie `.avant-tranche-7`
+à côté, à supprimer quand on sera sûr. **Suite : étape 2**, en commençant par la conception.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -146,5 +146,5 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
   supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration de `jerome.json` à
-  déclencher par une connexion de Jérôme.
+- **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration v2 vérifiée sur le profil
+  réel de Jérôme (deux exercices, rien de perdu). Piège : le client n'écrit qu'après une réponse.
