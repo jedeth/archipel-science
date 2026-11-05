@@ -381,6 +381,7 @@ export function bilanSession(tentatives) {
     const taux = justes / total;
     if (taux < pire) { pire = taux; suggestion = code; }
   }
-  const texteSuggestion = suggestion ? `La prochaine fois, on travaille ${LIBELLES_COMPETENCES[suggestion]}.` : 'Continue comme ça.';
+  // Le nom du geste : le libellé d'algèbre, ou celui du registre pour un geste de physique.
+  const texteSuggestion = suggestion ? `La prochaine fois, on travaille ${LIBELLES_COMPETENCES[suggestion] ?? gesteParCode(suggestion).nom}.` : 'Continue comme ça.';
   return { phrase, suggestion, texteSuggestion };
 }

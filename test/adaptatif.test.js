@@ -460,3 +460,9 @@ test('choisirItemGeste : un geste d’algèbre est choisirItem restreint à cett
   }
   assert.throws(() => choisirItemGeste(p, h, 'G_AFFINE'), /gabarit/);
 });
+
+test('bilanSession nomme un geste de physique par son nom du registre', () => {
+  const bilan = bilanSession([{ competences: ['G_ISOLER_CARRE'], juste: false }, { competences: ['DIST'], juste: true }]);
+  assert.equal(bilan.suggestion, 'G_ISOLER_CARRE');
+  assert.equal(bilan.texteSuggestion, 'La prochaine fois, on travaille isoler sous un carré.');
+});

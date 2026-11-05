@@ -292,3 +292,11 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .enonce .frac, .enonce .racine { font-size: 0.9em; }
 /* La remarque dans un retour « juste » peut contenir une racine dessinée. */
 .retour .racine, .retour .frac { font-size: 0.95em; }
+/* L'onglet Gestes : une ligne par geste, comme une compétence de la Carte, avec un bouton. */
+.geste { padding: 8px 0; border-top: 1px solid var(--bord); }
+.geste .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.geste .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.geste.maitrisee .etat { color: var(--juste); font-weight: 600; }
+.geste .details { margin: 2px 0 6px; font-size: 0.9rem; color: var(--texte-doux); }
+.geste .entrainer { margin-top: 4px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-size: 0.95rem; font-weight: 600; }
+.geste .entrainer:disabled { border-color: var(--bord); color: var(--texte-doux); font-weight: 400; }
