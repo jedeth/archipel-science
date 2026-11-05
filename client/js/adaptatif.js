@@ -13,6 +13,8 @@
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
 import { VERSION_PROGRESSION } from './migration.js';
+import { gesteParCode, gabaritsDuGeste } from './graphe.js';
+import { tirerItemPhysique } from './gabarits-physique.js';
 
 export const CONFIG = {
   TAILLE_FENETRE: 10,          // tentatives gardées par compétence (fenêtre glissante)
@@ -45,6 +47,9 @@ export const CONFIG = {
   DEFI_ACCELERATION: 0.93,       // facteur appliqué au délai à chaque bonne réponse
   DEFI_PLANCHER_SECONDES: 1.5,   // le délai ne descend jamais sous ce plancher (sous tout temps de réponse humain : le monstre finit toujours par arriver)
   DEFI_PARTIES_MAX: 50,          // parties gardées dans progression.defis.parties
+  // ── Tranche 8 : l'atelier d'un geste de physique ──
+  ATELIER_NU_MIN: 3,             // tentatives en forme nue avant de proposer la forme habillée
+  ATELIER_PART_HABILLEE: 0.5,    // ensuite, part des items tirés en forme habillée
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
@@ -275,6 +280,54 @@ export function choisirItem(progression, hasard, options = {}) {
     if (!deja) return avecMode(item);
   }
   return avecMode(tirerItem(gabarit, hasard, optionsTirage));
+}
+
+/**
+ * Choisit l'exercice suivant dans l'ATELIER d'un geste (tranche 8) : on
+ * s'entraîne sur un seul geste, choisi par l'élève dans l'onglet Gestes.
+ * Reçoit : la progression, un générateur, le code du geste, et des options
+ *   { modeForce, historique } comme choisirItem.
+ * Renvoie : un item, avec son mode de saisie.
+ * Un geste d'algèbre : c'est choisirItem restreint à cette compétence (comme
+ * un devoir ; le tirage reste dans les niveaux ouverts). Un geste de physique :
+ *   1. la forme : nue tant que le geste compte moins de ATELIER_NU_MIN
+ *      tentatives nues (on apprend le geste avec des lettres avant de le
+ *      transférer aux grandeurs), puis habillée avec la probabilité
+ *      ATELIER_PART_HABILLEE ; un geste sans gabarit de la forme voulue
+ *      retombe sur l'autre ;
+ *   2. un gabarit de cette forme, en évitant les derniers joués ;
+ *   3. des coefficients absents des derniers items (jusqu'à 30 essais) ;
+ *   4. le mode de saisie, par choisirMode (les modes admis par le gabarit :
+ *      jamais de tuiles, jamais de chasse sur une valeur calculée).
+ */
+export function choisirItemGeste(progression, hasard, code, options = {}) {
+  const { modeForce = null, historique = progression.historique } = options;
+  const geste = gesteParCode(code);
+  if (geste.famille === 'algebre') return choisirItem(progression, hasard, { modeForce, historique, competences: [code] });
+
+  const { nus, habilles } = gabaritsDuGeste(code);
+  const tentativesNues = (progression.competences[code]?.tentatives ?? []).filter((t) => t.forme !== 'habillee').length;
+  // Le tirage de la forme se fait AVANT de savoir s'il servira, pour que la
+  // suite du tirage ne dépende pas de l'état du geste.
+  const veutHabille = hasard.entier(1, 100) <= CONFIG.ATELIER_PART_HABILLEE * 100;
+  const habille = tentativesNues >= CONFIG.ATELIER_NU_MIN && veutHabille;
+  let candidats = habille ? habilles : nus;
+  if (candidats.length === 0) candidats = habille ? nus : habilles; // pas de gabarit de cette forme : l'autre
+  if (candidats.length === 0) throw new Error(`Le geste ${code} n’a pas encore de gabarit`);
+
+  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
+  const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
+  const gabarit = hasard.choisir(espaces.length > 0 ? espaces : candidats);
+
+  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
+  let item = tirerItemPhysique(gabarit, hasard);
+  for (let essai = 0; essai < 30; essai++) {
+    const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
+    if (!deja) break;
+    item = tirerItemPhysique(gabarit, hasard);
+  }
+  item.mode = choisirMode(progression, item, hasard, modeForce);
+  return item;
 }
 
 /**

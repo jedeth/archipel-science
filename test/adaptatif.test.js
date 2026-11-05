@@ -391,3 +391,72 @@ test('enregistrerTentative : un item habillé, joué dans un exercice de physiqu
   assert.equal(p.historique[0].forme, 'habillee');
   assert.equal(p.historique[0].exercice, 'E1_TEMPS_DE_CHUTE');
 });
+
+// ── Tranche 8 : l'atelier d'un geste ─────────────────────────────────────────
+test('CONFIG : les réglages de l’atelier sont là', () => {
+  assert.equal(CONFIG.ATELIER_NU_MIN, 3);
+  assert.ok(CONFIG.ATELIER_PART_HABILLEE > 0 && CONFIG.ATELIER_PART_HABILLEE < 1);
+});
+
+test('choisirItemGeste : forme nue tant que le geste a moins de trois tentatives nues (Review Focus 5)', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const { gabaritsDuGeste } = await import('../client/js/graphe.js');
+  const p = creerProgression();
+  const h = creerHasard(5);
+  const nus = gabaritsDuGeste('G_ISOLER_CARRE').nus.map((g) => g.id);
+  for (let i = 0; i < 40; i++) {
+    const item = choisirItemGeste(p, h, 'G_ISOLER_CARRE');
+    assert.equal(item.habille, false);
+    assert.ok(nus.includes(item.gabarit), item.gabarit);
+    assert.deepEqual(item.competences, ['G_ISOLER_CARRE']);
+    assert.ok(['trous', 'chasse'].includes(item.mode));
+  }
+  // Deux tentatives habillées venues d'ailleurs ne comptent pas : il faut des nues.
+  const habille = { ...choisirItemGeste(p, h, 'G_ISOLER_CARRE'), habille: true };
+  enregistrerTentative(p, habille, { juste: true }, 1000);
+  enregistrerTentative(p, habille, { juste: true }, 1000);
+  for (let i = 0; i < 20; i++) assert.equal(choisirItemGeste(p, h, 'G_ISOLER_CARRE').habille, false);
+});
+
+test('choisirItemGeste : après trois tentatives nues, la forme habillée arrive environ une fois sur deux', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  const h = creerHasard(11);
+  for (let i = 0; i < 3; i++) enregistrerTentative(p, choisirItemGeste(p, h, 'G_ISOLER_CARRE'), { juste: true }, 1000);
+  let habilles = 0;
+  for (let i = 0; i < 200; i++) {
+    const item = choisirItemGeste(p, h, 'G_ISOLER_CARRE');
+    if (item.habille) {
+      habilles++;
+      assert.deepEqual(item.modes, ['trous'], 'un item habillé avec calcul : trous seulement');
+      assert.equal(item.mode, 'trous');
+    }
+  }
+  assert.ok(habilles > 60 && habilles < 140, `${habilles} habillés sur 200`);
+});
+
+test('choisirItemGeste : espacement des gabarits, modes admis, mode forcé « tuiles » retombe sur trous', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  const h = creerHasard(3);
+  const historique = [];
+  for (let i = 0; i < 30; i++) {
+    const item = choisirItemGeste(p, h, 'G_PROD_QUOT', { historique, modeForce: 'tuiles' });
+    assert.equal(item.mode, 'trous', 'pas de tuiles en physique');
+    const recents = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
+    if (recents.length < 3) assert.ok(!recents.includes(item.gabarit), `${item.gabarit} vient d'être joué`);
+    historique.push({ gabarit: item.gabarit, coefficients: item.coefficients });
+  }
+});
+
+test('choisirItemGeste : un geste d’algèbre est choisirItem restreint à cette compétence ; un geste sans gabarit lève', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  const h = creerHasard(9);
+  for (let i = 0; i < 20; i++) {
+    const item = choisirItemGeste(p, h, 'DIST');
+    assert.ok(item.competences.includes('DIST'));
+    assert.equal(item.niveau, 1);
+  }
+  assert.throws(() => choisirItemGeste(p, h, 'G_AFFINE'), /gabarit/);
+});
