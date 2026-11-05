@@ -30,7 +30,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 364 tests (node --test)
+    npm test                                      # 391 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -117,11 +117,11 @@ correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne 
 
 **Comptes** : `jerome` (parent), `come` et `saul` (élèves, créés le 05/11 avec des mots de
 passe forts, dans `/root/algebre-comptes-enfants.txt`). `come` reprend son ancienne progression.
-**Sécurité (branche `securite-appareils`, en relecture)** : second facteur sur appareil inconnu
+**Sécurité** : second facteur sur appareil inconnu
 (code lu sur la page parent pour un enfant, TOTP pour le parent), appareils de confiance
-révocables. Mise en service dans cet ordre : fusion, `compte.js totp jerome` dans le conteneur
-actuel, reconstruction, puis un code par enfant. Proposition 2 (limite d'essais, journal,
-en-têtes) attend.
+révocables. Fusionnée dans `main` le 05/11. Mise en service : reconstruire, puis `compte.js totp
+jerome` dans le NOUVEAU conteneur (l'ancien n'a pas la commande), se reconnecter, puis un code
+par enfant depuis la page parent. Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 

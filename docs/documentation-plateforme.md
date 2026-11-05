@@ -21,7 +21,7 @@
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
 | **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; 3 gestes de physique entraînables dans l’onglet Gestes (17 gabarits, formes nues et habillées), 2 à venir ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
-| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **388 tests** verts, cent vingt commits |
+| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **391 tests** verts, cent vingt commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
 Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
@@ -296,8 +296,9 @@ inconnu ; pas de SMS, pas de dépendance.
 - `connexion.html` à deux étapes ; page parent : section Appareils ;
   `compte.js` : `totp`, `appareils`, `revoquer`, `code`.
 
-**Vérifié** : 388 tests, dont le flux complet du serveur (cookie d'un autre
-compte, signature fausse, rejeu, expiration, cinq essais) ; captures à 390 px
+**Vérifié** : 391 tests, dont le flux complet du serveur (cookie d'un autre
+compte, appareil partagé entre deux enfants, signature fausse, rejeu,
+expiration, blocage après cinq TOTP faux même en rejouant le cookie) ; captures à 390 px
 clair et sombre : seconde étape, erreurs, code en gros avec compte à rebours,
 appareil listé et retiré.
 
@@ -405,9 +406,9 @@ parent sur sa page (dix minutes, une fois, cinq essais) ; le parent tape le
 code de son application d'authentification (TOTP) ou un code de secours.
 L'appareil reçoit alors un cookie signé sans expiration, révocable depuis la
 page parent ou par `compte.js revoquer`. Activer le TOTP du parent :
-`compte.js totp jerome`, **avant** la reconstruction qui met la version en
-service ; tant que ce n'est pas fait, le parent entre avec le mot de passe
-seul, avec un rappel rouge. Le secret TOTP est en clair dans `comptes.json`
+`compte.js totp jerome` dans le conteneur reconstruit ; tant que ce n'est pas
+fait, le parent entre avec le mot de passe seul, avec un rappel rouge. Cinq
+TOTP faux bloquent le compte dix minutes (compteur dans le fichier). Le secret TOTP est en clair dans `comptes.json`
 (c'est la nature du TOTP) : fichier hors git, réservé à root.
 
 ```

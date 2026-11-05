@@ -213,7 +213,8 @@ async function principal() {
   if (commande === 'appareils') {
     const liste = fichierAppareils.appareils.filter((a) => !identifiant || a.compte === identifiant);
     if (liste.length === 0) { console.log('Aucun appareil de confiance.'); return; }
-    for (const a of liste) console.log(`${idCourt(a.id)}\t${a.compte}\t${a.nom}\tcréé ${a.creeLe.slice(0, 10)}\tvu ${a.dernierUsage.slice(0, 10)}`);
+    const jour = (iso) => String(iso ?? '?').slice(0, 10); // un fichier édité à la main peut manquer d'une date
+    for (const a of liste) console.log(`${idCourt(a.id)}\t${a.compte}\t${a.nom}\tcréé ${jour(a.creeLe)}\tvu ${jour(a.dernierUsage)}`);
     return;
   }
   if (commande === 'revoquer' && identifiant) {

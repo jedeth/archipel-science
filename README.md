@@ -95,8 +95,8 @@ expiration) et le mot de passe suffit.
   section « Appareils » (dix minutes, une seule fois, cinq essais).
 - **Le parent** tape le code de son application d'authentification (TOTP :
   Google Authenticator, Aegis, FreeOTP…) ou un code de secours. À activer
-  **avant** la reconstruction qui met cette version en service, puis à chaque
-  téléphone perdu (tout est remplacé) :
+  **après** la reconstruction qui met cette version en service (la commande
+  vit dans l'image), puis à chaque téléphone perdu (tout est remplacé) :
   `docker compose exec algebre node outils/compte.js totp jerome`
   La clé s'affiche en groupes de quatre, à taper dans l'application, avec huit
   codes de secours à ranger. Tant que ce n'est pas fait, le parent entre avec
