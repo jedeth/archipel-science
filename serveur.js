@@ -1,9 +1,11 @@
 // serveur.js — le serveur, et il fait exprès de faire peu.
 //
 // Rôle : trois responsabilités, pas une de plus. Reconnaître un compte
-// (identifiant + mot de passe), rendre le fichier de progression du compte
-// connecté, l'enregistrer. Il ne génère aucun exercice et ne corrige rien :
-// tout cela vit dans client/js, dans le navigateur.
+// (identifiant + mot de passe, et depuis la tranche sécurité un second
+// facteur la première fois sur un appareil inconnu : voir outils/securite.js),
+// rendre le fichier de progression du compte connecté, l'enregistrer. Il ne
+// génère aucun exercice et ne corrige rien : tout cela vit dans client/js,
+// dans le navigateur.
 //
 // L'ORDRE DES MONTAGES EST LA SÉCURITÉ : ce qui est monté avant la garde est
 // public, tout ce qui vient après exige une session. Ne pas déplacer.
@@ -24,6 +26,10 @@ import { fileURLToPath } from 'node:url';
 import { NIVEAUX } from './client/js/gabarits.js';
 import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
 import { VERSION_PROGRESSION } from './client/js/migration.js';
+import {
+  verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
+  genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
+} from './outils/securite.js';
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
@@ -34,6 +40,43 @@ const PRIVE = path.join(RACINE, 'prive');
 const MINUTE = 60 * 1000;
 /** La durée d'une session sans activité : une heure. */
 const DUREE_SESSION = 60 * MINUTE;
+// ── Le second facteur (tranche sécurité) ──
+/** Le cookie qui dit « cet appareil est connu » ; 400 jours, le plafond des navigateurs, reposé à chaque connexion. */
+const COOKIE_APPAREIL = 'appareil';
+const DUREE_COOKIE_APPAREIL = 400 * 24 * 60 * MINUTE;
+/** Entre le mot de passe juste et le second facteur, on attend au plus dix minutes. */
+const DUREE_PRE_SESSION = 10 * MINUTE;
+/** Un code d'autorisation d'appareil vit dix minutes, et meurt au cinquième mauvais essai. */
+const DUREE_CODE = 10 * MINUTE;
+const ESSAIS_MAX = 5;
+
+/**
+ * Lit data/appareils.json : { appareils: [...], codes: [...] }. Absent ou
+ * abîmé : vide (on ne plante pas : on redemandera un second facteur).
+ */
+export function lireAppareils(chemin) {
+  try {
+    const lu = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    return { appareils: Array.isArray(lu.appareils) ? lu.appareils : [], codes: Array.isArray(lu.codes) ? lu.codes : [] };
+  } catch {
+    return { appareils: [], codes: [] };
+  }
+}
+
+/** Écrit data/appareils.json, en purgeant les codes expirés. */
+export function ecrireAppareils(chemin, fichier, maintenant) {
+  const codes = fichier.codes.filter((c) => Date.parse(c.expireLe) > maintenant);
+  ecrireAtomique(chemin, JSON.stringify({ appareils: fichier.appareils, codes }, null, 2));
+}
+
+/** La valeur d'un cookie de la requête, par son nom ; undefined s'il n'y est pas (Express ne parse pas les cookies sans module). */
+function cookieDe(req, nom) {
+  for (const morceau of String(req.headers.cookie ?? '').split(';')) {
+    const [cle, ...reste] = morceau.trim().split('=');
+    if (cle === nom) return decodeURIComponent(reste.join('='));
+  }
+  return undefined;
+}
 
 /** Lit un fichier de devoirs ; un tableau vide s'il n'existe pas ou n'est pas un tableau. */
 export function lireDevoirs(chemin) {
@@ -111,6 +154,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierDevoirs = path.join(dossierData, 'devoirs');
   fs.mkdirSync(dossierDevoirs, { recursive: true });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
+  const cheminAppareils = path.join(dossierData, 'appareils.json');
 
   const app = express();
   app.set('trust proxy', 1); // derrière Traefik : adresse source et cookie Secure corrects
@@ -140,6 +184,26 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.get('/connexion', (req, res) => res.sendFile(path.join(CLIENT, 'connexion.html')));
   app.get('/style.css', (req, res) => res.sendFile(path.join(CLIENT, 'style.css')));
 
+  /** Ouvre la session d'un compte : c'est la seule porte. */
+  const ouvrirSession = (req, compte) => {
+    delete req.session.enAttente;
+    req.session.identifiant = compte.identifiant;
+    req.session.role = compte.role;
+    marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
+  };
+  /** Pose (ou repose) le cookie d'appareil : signé, quatre cents jours, aux mêmes drapeaux que la session. */
+  const poserCookieAppareil = (res, id) => {
+    res.cookie(COOKIE_APPAREIL, signerAppareil(id, secret), { httpOnly: true, secure: enProduction, sameSite: 'strict', maxAge: DUREE_COOKIE_APPAREIL, path: '/' });
+  };
+  /** Un échec attend un peu et se note dans le journal : fail2ban peut s'en servir. */
+  const echec = async (req, res, message, quoi, complement = {}) => {
+    console.warn(`${quoi} pour « ${String(req.body?.identifiant ?? req.session?.enAttente?.identifiant ?? '?').slice(0, 40)} » depuis ${req.ip}`);
+    await new Promise((r) => setTimeout(r, delaiEchecMs));
+    res.status(401).json({ erreur: message, ...complement });
+  };
+  /** Un parent a-t-il activé son code d'application ? */
+  const totpConfigure = (compte) => compte.role === 'parent' && typeof compte.totp?.secret === 'string';
+
   app.post('/api/connexion', async (req, res) => {
     const { identifiant, motDePasse } = req.body ?? {};
     // On ne relit les comptes que si l'identifiant a une forme acceptable, et
@@ -147,16 +211,101 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     const compte = typeof identifiant === 'string' && IDENTIFIANT_VALIDE.test(identifiant)
       ? lireComptes(cheminComptes).find((c) => c.identifiant === identifiant)
       : null;
-    if (compte && typeof motDePasse === 'string' && await bcrypt.compare(motDePasse, compte.hachage)) {
-      req.session.identifiant = compte.identifiant;
-      req.session.role = compte.role;
-      marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
+    if (!(compte && typeof motDePasse === 'string' && await bcrypt.compare(motDePasse, compte.hachage))) {
+      return echec(req, res, 'Identifiant ou mot de passe incorrect.', 'Connexion refusée');
+    }
+    // Le mot de passe est juste. SEULEMENT MAINTENANT on regarde le cookie
+    // d'appareil : il ne dit rien à qui n'a pas le mot de passe.
+    const maintenant = horloge();
+    const fichier = lireAppareils(cheminAppareils);
+    const idAppareil = lireCookieAppareil(cookieDe(req, COOKIE_APPAREIL), secret);
+    const appareil = idAppareil ? fichier.appareils.find((a) => a.id === idAppareil && a.compte === compte.identifiant) : null;
+    if (appareil) {
+      // Appareil connu pour CE compte : on entre, et le cookie repart pour quatre cents jours.
+      appareil.dernierUsage = new Date(maintenant).toISOString();
+      ecrireAppareils(cheminAppareils, fichier, maintenant);
+      poserCookieAppareil(res, appareil.id);
+      ouvrirSession(req, compte);
       return res.json({ identifiant: compte.identifiant, role: compte.role });
     }
-    // Un échec attend un peu et se note dans le journal : fail2ban peut s'en servir.
-    console.warn(`Connexion refusée pour « ${String(identifiant).slice(0, 40)} » depuis ${req.ip}`);
-    await new Promise((r) => setTimeout(r, delaiEchecMs));
-    res.status(401).json({ erreur: 'Identifiant ou mot de passe incorrect.' });
+    if (compte.role === 'parent' && !totpConfigure(compte)) {
+      // Un parent qui n'a pas encore activé son code d'application entre comme
+      // avant la tranche sécurité : la mise à jour n'enferme personne dehors.
+      // Sa page lui dira de l'activer (avertissement dans /api/compte).
+      ouvrirSession(req, compte);
+      return res.json({ identifiant: compte.identifiant, role: compte.role });
+    }
+    // Appareil inconnu : pas de session, une pré-session de dix minutes dans le
+    // cookie signé (la garde ne regarde que `identifiant` : rien ne s'ouvre),
+    // et on dit au client quel second facteur demander.
+    req.session.enAttente = { identifiant: compte.identifiant, role: compte.role, essais: 0, expire: maintenant + DUREE_PRE_SESSION };
+    res.json({ secondFacteur: compte.role === 'parent' ? 'totp' : 'code' });
+  });
+
+  /**
+   * La seconde étape : le code d'autorisation (élève) ou le TOTP / un code de
+   * secours (parent). Réussi : l'appareil est créé et devient de confiance,
+   * la session s'ouvre. Cinq échecs : on recommence depuis le mot de passe.
+   */
+  app.post('/api/connexion/second-facteur', async (req, res) => {
+    const maintenant = horloge();
+    const attente = req.session.enAttente;
+    if (!attente || attente.expire < maintenant) {
+      req.session = null;
+      return res.status(401).json({ erreur: 'Trop tard : recommence depuis le mot de passe.', recommencer: true });
+    }
+    const code = typeof req.body?.code === 'string' ? req.body.code.trim() : '';
+    const comptes = lireComptes(cheminComptes);
+    const compte = comptes.find((c) => c.identifiant === attente.identifiant);
+    let ok = false;
+    if (compte && attente.role === 'parent' && totpConfigure(compte)) {
+      // Le TOTP de l'instant (± trente secondes), jamais deux fois le même pas…
+      const v = verifierTotp(compte.totp.secret, code, { maintenant, dernierPas: compte.totp.dernierPas ?? 0 });
+      if (v.ok) {
+        compte.totp.dernierPas = v.pas; // écrit AVANT de répondre : le rejeu est refusé même si tout redémarre
+        ok = true;
+      } else {
+        // … ou un code de secours, consommé.
+        const i = (compte.codesSecours ?? []).findIndex((h) => bcrypt.compareSync(code, h));
+        if (i !== -1) {
+          compte.codesSecours.splice(i, 1);
+          ok = true;
+        }
+      }
+      if (ok) ecrireAtomique(cheminComptes, JSON.stringify(comptes, null, 2));
+    } else if (compte) {
+      // Le code d'autorisation vivant de cet élève, haché dans le fichier.
+      const fichier = lireAppareils(cheminAppareils);
+      const entree = fichier.codes.find((c) => c.compte === compte.identifiant && Date.parse(c.expireLe) > maintenant);
+      if (entree) {
+        if (codesEgaux(hacherCode(code, secret), entree.hachage)) {
+          ok = true;
+          fichier.codes = fichier.codes.filter((c) => c !== entree); // une seule utilisation
+        } else {
+          entree.essais = (entree.essais ?? 0) + 1;
+          if (entree.essais >= ESSAIS_MAX) fichier.codes = fichier.codes.filter((c) => c !== entree); // au cinquième, le code meurt
+        }
+        ecrireAppareils(cheminAppareils, fichier, maintenant); // le compteur d'essais survit à un redémarrage
+      }
+    }
+    if (!ok) {
+      attente.essais += 1;
+      if (attente.essais >= ESSAIS_MAX) {
+        req.session = null;
+        return echec(req, res, 'Trop d’essais : recommence depuis le mot de passe.', 'Second facteur refusé', { recommencer: true });
+      }
+      req.session.enAttente = attente; // cookie-session n'écrit que si l'objet change de référence : on le réaffecte
+      return echec(req, res, 'Code incorrect.', 'Second facteur refusé', { essaisRestants: ESSAIS_MAX - attente.essais });
+    }
+    // Réussi : l'appareil devient de confiance pour ce compte.
+    const fichier = lireAppareils(cheminAppareils);
+    const id = genererIdAppareil();
+    const date = new Date(maintenant).toISOString();
+    fichier.appareils.push({ id, compte: compte.identifiant, nom: nomAppareil(req.get('user-agent')), creeLe: date, dernierUsage: date });
+    ecrireAppareils(cheminAppareils, fichier, maintenant);
+    poserCookieAppareil(res, id);
+    ouvrirSession(req, compte);
+    res.json({ identifiant: compte.identifiant, role: compte.role });
   });
 
   app.post('/api/deconnexion', (req, res) => {
@@ -191,6 +340,35 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   app.get('/api/parent/eleves', (req, res) => {
     res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant })));
+  });
+
+  // ── Les appareils de confiance (tranche sécurité) ──
+  // Tous les appareils, de tous les comptes, pour la page parent ; jamais un
+  // code (le serveur n'en a que le hachage). `courant` : l'appareil d'où le
+  // parent regarde, pour qu'il sache lequel ne pas retirer par mégarde.
+  app.get('/api/parent/appareils', (req, res) => {
+    const fichier = lireAppareils(cheminAppareils);
+    const courant = lireCookieAppareil(cookieDe(req, COOKIE_APPAREIL), secret);
+    res.json({ appareils: fichier.appareils.map((a) => ({ ...a, courant: a.id === courant })) });
+  });
+  app.delete('/api/parent/appareils/:id', (req, res) => {
+    const fichier = lireAppareils(cheminAppareils);
+    const reste = fichier.appareils.filter((a) => a.id !== req.params.id);
+    if (reste.length === fichier.appareils.length) return res.status(404).json({ erreur: 'Appareil inconnu.' });
+    ecrireAppareils(cheminAppareils, { ...fichier, appareils: reste }, horloge());
+    res.json({ ok: true });
+  });
+  // Un code d'autorisation pour un élève : rendu UNE fois, en clair, ici ; le
+  // fichier n'en garde que le hachage. Un nouveau code remplace le précédent.
+  app.post('/api/parent/codes/:eleve', (req, res) => {
+    const maintenant = horloge();
+    const fichier = lireAppareils(cheminAppareils);
+    const code = genererCodeAutorisation();
+    const expireLe = new Date(maintenant + DUREE_CODE).toISOString();
+    fichier.codes = fichier.codes.filter((c) => c.compte !== req.params.eleve);
+    fichier.codes.push({ compte: req.params.eleve, hachage: hacherCode(code, secret), expireLe, essais: 0 });
+    ecrireAppareils(cheminAppareils, fichier, maintenant);
+    res.json({ code, expireLe });
   });
 
   app.get('/api/parent/progression/:eleve', (req, res) => {
@@ -285,7 +463,13 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.use(express.static(CLIENT));
 
   app.get('/api/compte', (req, res) => {
-    res.json({ identifiant: req.session.identifiant, role: req.session.role, nomAppProvisoire });
+    const reponse = { identifiant: req.session.identifiant, role: req.session.role, nomAppProvisoire };
+    // Un parent sans code d'application : sa page le lui rappelle en rouge.
+    if (req.session.role === 'parent') {
+      const compte = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant);
+      if (compte && !totpConfigure(compte)) reponse.avertissement = 'totp';
+    }
+    res.json(reponse);
   });
 
   app.get('/api/progression', (req, res) => {
