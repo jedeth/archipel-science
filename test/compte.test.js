@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { PassThrough } from 'node:stream';
+import path from 'node:path';
 import { ajouterCompte, changerMotDePasse, demanderSansEcho, cheminComptes } from '../outils/compte.js';
 
 test('ajouterCompte hache le mot de passe et refuse les doublons et les identifiants invalides', () => {
@@ -40,4 +41,63 @@ test('cheminComptes : data/ du dépôt par défaut, le dossier de DATA sinon (po
   assert.ok(cheminComptes({}).endsWith('/data/comptes.json'));
   assert.equal(cheminComptes({ DATA: '/tmp/essai' }), '/tmp/essai/comptes.json');
   assert.equal(cheminComptes({ DATA: '' }).endsWith('/data/comptes.json'), true, 'une variable vide ne compte pas');
+});
+
+// ── Tranche sécurité ────────────────────────────────────────────────────────
+import { activerTotp, revoquerAppareils, genererCodeEleve, cheminAppareils } from '../outils/compte.js';
+import { totp, hacherCode } from '../outils/securite.js';
+
+test('activerTotp : un secret base32, huit codes de secours hachés, réservé au parent ; réactiver remplace tout', () => {
+  let comptes = ajouterCompte(ajouterCompte([], 'papa', 'parent', 'papa1234'), 'enfant', 'eleve', 'enfant12');
+  const { comptes: nouveaux, secret, codesSecours } = activerTotp(comptes, 'papa', 1762300000000);
+  assert.match(secret, /^[A-Z2-7]{32}$/);
+  assert.equal(codesSecours.length, 8);
+  const papa = nouveaux.find((c) => c.identifiant === 'papa');
+  assert.equal(papa.totp.secret, secret);
+  assert.equal(papa.totp.dernierPas, 0);
+  assert.equal(papa.totp.creeLe, '2025-11-04T23:46:40.000Z');
+  assert.equal(papa.codesSecours.length, 8);
+  assert.ok(papa.codesSecours.every((h, i) => bcrypt.compareSync(codesSecours[i], h)), 'hachés, pas en clair');
+  assert.ok(!JSON.stringify(nouveaux).includes(codesSecours[0]));
+  assert.match(totp(secret), /^\d{6}$/, 'le secret sert au TOTP');
+  assert.equal(nouveaux.find((c) => c.identifiant === 'enfant').totp, undefined);
+  assert.equal(comptes.find((c) => c.identifiant === 'papa').totp, undefined, 'la liste d’origine n’a pas bougé');
+  const encore = activerTotp(nouveaux, 'papa');
+  assert.notEqual(encore.secret, secret, 'un téléphone perdu : tout change');
+  assert.throws(() => activerTotp(comptes, 'enfant'), /parent/);
+  assert.throws(() => activerTotp(comptes, 'inconnu'), /inconnu/);
+});
+
+test('revoquerAppareils : par id (ou son début), ou tous ceux d’un compte ; refuse l’ambigu et le vide', () => {
+  const fichier = { appareils: [
+    { id: 'aaaa1111', compte: 'come', nom: 'A' }, { id: 'aaaa2222', compte: 'come', nom: 'B' }, { id: 'bbbb3333', compte: 'saul', nom: 'C' },
+  ], codes: [{ compte: 'come' }] };
+  const un = revoquerAppareils(fichier, { id: 'aaaa1' });
+  assert.equal(un.retires, 1);
+  assert.deepEqual(un.fichier.appareils.map((a) => a.id), ['aaaa2222', 'bbbb3333']);
+  assert.deepEqual(un.fichier.codes, fichier.codes, 'les codes restent');
+  const tous = revoquerAppareils(fichier, { compte: 'come' });
+  assert.equal(tous.retires, 2);
+  assert.deepEqual(tous.fichier.appareils.map((a) => a.id), ['bbbb3333']);
+  assert.throws(() => revoquerAppareils(fichier, { id: 'aaaa' }), /2 appareils/);
+  assert.throws(() => revoquerAppareils(fichier, { id: 'zzzz' }), /Aucun/);
+  assert.throws(() => revoquerAppareils(fichier, { compte: 'lelio' }), /Aucun/);
+  assert.equal(fichier.appareils.length, 3, 'le fichier d’origine n’a pas bougé');
+});
+
+test('genererCodeEleve : six chiffres, dix minutes, haché avec le secret, remplace le code vivant', () => {
+  const fichier = { appareils: [], codes: [{ compte: 'come', hachage: 'vieux', expireLe: 'x', essais: 3 }, { compte: 'saul', hachage: 'autre', expireLe: 'y', essais: 0 }] };
+  const { fichier: nouveau, code, expireLe } = genererCodeEleve(fichier, 'come', 'secret', 1762300000000);
+  assert.match(code, /^\d{6}$/);
+  assert.equal(expireLe, '2025-11-04T23:56:40.000Z');
+  assert.equal(nouveau.codes.length, 2);
+  const entree = nouveau.codes.find((c) => c.compte === 'come');
+  assert.deepEqual(entree, { compte: 'come', hachage: hacherCode(code, 'secret'), expireLe, essais: 0 });
+  assert.ok(nouveau.codes.some((c) => c.compte === 'saul' && c.hachage === 'autre'), 'l’autre code reste');
+  assert.equal(fichier.codes[0].hachage, 'vieux', 'le fichier d’origine n’a pas bougé');
+});
+
+test('cheminAppareils suit cheminComptes, DATA compris', () => {
+  assert.equal(cheminAppareils({ DATA: '/tmp/x' }), '/tmp/x/appareils.json');
+  assert.ok(cheminAppareils({}).endsWith(path.join('data', 'appareils.json')));
 });

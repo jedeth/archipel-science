@@ -46,9 +46,9 @@ de commande sait tout réparer (révoquer, régénérer, lister).
   navigateurs), **reposé à chaque connexion réussie** : sans expiration en
   pratique. Un cookie dont la signature est fausse ou dont l'id n'est plus
   dans le fichier vaut « appareil inconnu ». Un id est 16 octets aléatoires.
-- **Un appareil appartient à un compte** : le cookie de Côme ne sert pas à
-  Saül sur le même téléphone (chacun aura le sien, le fichier en garde un par
-  compte et par navigateur). Le serveur relit le fichier à chaque usage,
+- **Un appareil appartient à un compte, et le cookie aussi** : `appareil_come`,
+  `appareil_saul` ; sur un téléphone partagé, chacun a le sien et reste connu
+  (corrigé après relecture : un seul cookie les faisait s'écraser). Le serveur relit le fichier à chaque usage,
   comme `comptes.json` : l'outil en ligne de commande agit sans redémarrage.
 - **Le TOTP du parent** dans `comptes.json`, sur son compte :
   `totp: { secret: "…base32…", creeLe, dernierPas: 0 }` et
@@ -74,9 +74,10 @@ de commande sait tout réparer (révoquer, régénérer, lister).
      temps constant), `essais` incrémenté dans le fichier ; au cinquième
      échec le code est supprimé ;
    - parent : un TOTP (fenêtre ± un pas de 30 s, pas déjà consommé) ou un
-     code de secours (bcrypt, consommé) ; cinq échecs par pré-session, puis
-     la pré-session est effacée (il faut redonner le mot de passe) ; le même
-     délai d'un demi-seconde par échec que le mot de passe ;
+     code de secours (bcrypt, consommé, tenté seulement si le code n'a pas
+     six chiffres) ; cinq échecs → le compte attend dix minutes, compteur
+     dans `comptes.json` (`totp.echecs`, `totp.bloqueJusqua`), pas dans le
+     cookie (corrigé après relecture) ; le même délai d'une demi-seconde par échec ;
    - succès : l'appareil est créé (`nom` = famille d'OS et navigateur lus dans
      le User-Agent, en clair pour l'humain, rien de plus), le cookie posé, la
      session ouverte, `enAttente` effacé. Réponse `{ identifiant, role }`.
@@ -155,13 +156,15 @@ peine) : la clé se tape dans l'application, une fois ; si c'est trop pénible
 
 ## 8. Mise en service, dans cet ordre
 
-1. Fusion dans `main`, **avant** de reconstruire : Jérôme lance dans son
-   terminal `sudo docker compose exec algebre node outils/compte.js totp jerome`
-   (le conteneur actuel ignore le champ, rien ne casse), tape la clé dans son
-   application, range les codes de secours.
-2. Reconstruction du conteneur. Premier mot de passe de Jérôme → TOTP → son
-   téléphone devient de confiance.
+1. Fusion dans `main`, reconstruction du conteneur. Jérôme entre avec son mot
+   de passe seul (pas encore de TOTP : rien ne l'enferme dehors), sa page le
+   lui rappelle en rouge.
+2. Dans le **nouveau** conteneur (l'image embarque `outils/`, l'ancien n'a
+   pas la commande) : `sudo docker compose exec algebre node outils/compte.js totp jerome`,
+   la clé dans l'application, les codes de secours rangés. Sa prochaine
+   connexion demande le TOTP → son téléphone devient de confiance.
 3. Pour chaque enfant : un code depuis la page parent, tapé une fois.
+(Corrigé après relecture : l'ordre initial, « totp avant la reconstruction », ne marchait pas.)
 
 ## Hors périmètre
 

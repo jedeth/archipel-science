@@ -19,14 +19,57 @@ function cookiesDe(reponse) {
   return reponse.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
 }
 
-async function connexion(identifiant, motDePasse) {
+/** Réunit des chaînes de cookies ; la dernière valeur d'un nom gagne. */
+function fusionnerCookies(...chaines) {
+  const parNom = new Map();
+  for (const chaine of chaines) {
+    for (const morceau of chaine.split('; ')) {
+      if (!morceau) continue;
+      parNom.set(morceau.split('=')[0], morceau);
+    }
+  }
+  return [...parNom.values()].join('; ');
+}
+
+/** La première étape seule : mot de passe, et les cookies qu'elle pose (session ouverte, ou pré-session). */
+async function motDePasse(identifiant, mdp, cookies = '') {
   const r = await fetch(`${base}/api/connexion`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ identifiant, motDePasse }),
+    headers: { 'Content-Type': 'application/json', cookie: cookies },
+    body: JSON.stringify({ identifiant, motDePasse: mdp }),
     redirect: 'manual',
   });
-  return { r, cookies: cookiesDe(r) };
+  return { r, cookies: fusionnerCookies(cookies, cookiesDe(r)) };
+}
+
+/** La seconde étape : le code, avec les cookies de la pré-session. */
+async function secondFacteur(code, cookies) {
+  const r = await fetch(`${base}/api/connexion/second-facteur`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', cookie: cookies, 'user-agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile Safari/537.36' },
+    body: JSON.stringify({ code }),
+  });
+  return { r, cookies: fusionnerCookies(cookies, cookiesDe(r)) };
+}
+
+/** Un code d'autorisation pour un élève, demandé par le parent (qui entre sans TOTP : il n'en a pas). */
+async function codePour(eleve) {
+  const { cookies } = await motDePasse('parent', 'papa1234');
+  const r = await fetch(`${base}/api/parent/codes/${eleve}`, { method: 'POST', headers: { cookie: cookies } });
+  return (await r.json()).code;
+}
+
+/**
+ * Une connexion complète, comme avant la tranche sécurité : mot de passe,
+ * puis, si le serveur demande un code (appareil inconnu), le code que le
+ * parent génère. Rend la réponse finale et tous les cookies (session + appareil).
+ */
+async function connexion(identifiant, mdp) {
+  const premiere = await motDePasse(identifiant, mdp);
+  if (!premiere.r.ok) return premiere;
+  const corps = await premiere.r.clone().json();
+  if (corps.secondFacteur !== 'code') return premiere;
+  return secondFacteur(await codePour(identifiant), premiere.cookies);
 }
 
 before(async () => {
@@ -307,4 +350,209 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
   fs.rmSync(chemin);
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+});
+
+// ── Tranche sécurité : appareils de confiance et second facteur ─────────────
+import { totp, hotp, decoderBase32, encoderBase32, signerAppareil } from '../outils/securite.js';
+
+const SECRET_TOTP = encoderBase32(Buffer.from('12345678901234567890', 'ascii'));
+
+/** Ajoute un parent avec TOTP et deux codes de secours au fichier des comptes. */
+function ajouterParentTotp() {
+  const chemin = path.join(dossier, 'comptes.json');
+  const comptes = JSON.parse(fs.readFileSync(chemin, 'utf8')).filter((c) => c.identifiant !== 'parent2');
+  comptes.push({
+    identifiant: 'parent2', hachage: bcrypt.hashSync('maman1234', 4), role: 'parent',
+    totp: { secret: SECRET_TOTP, creeLe: '2026-11-05T00:00:00.000Z', dernierPas: 0 },
+    codesSecours: [bcrypt.hashSync('aaaa-bbbb', 4), bcrypt.hashSync('cccc-dddd', 4)],
+  });
+  fs.writeFileSync(chemin, JSON.stringify(comptes));
+}
+
+const lireFichierAppareils = () => JSON.parse(fs.readFileSync(path.join(dossier, 'appareils.json'), 'utf8'));
+
+test('appareil inconnu : le mot de passe juste ne donne pas de session, il demande un code (Review Focus 3)', async () => {
+  const { r, cookies } = await motDePasse('eleve2', 'secret123');
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { secondFacteur: 'code' });
+  assert.ok(!cookiesDe(r).includes('appareil_'), 'pas de cookie d’appareil avant le second facteur');
+  assert.equal((await fetch(`${base}/api/progression`, { headers: { cookie: cookies } })).status, 401, 'la pré-session n’ouvre rien');
+  assert.equal((await fetch(`${base}/api/compte`, { headers: { cookie: cookies } })).status, 401);
+});
+
+test('code enfant : rendu une fois au parent, haché dans le fichier ; cinq erreurs le tuent, un bon code ensuite est refusé (Review Focus 4, 6)', async () => {
+  const code = await codePour('eleve2');
+  assert.match(code, /^\d{6}$/);
+  const fichier = lireFichierAppareils();
+  const entree = fichier.codes.find((c) => c.compte === 'eleve2');
+  assert.ok(entree && !JSON.stringify(fichier).includes(code), 'le fichier ne contient pas le code en clair');
+  let { cookies } = await motDePasse('eleve2', 'secret123');
+  const faux = code === '000000' ? '111111' : '000000';
+  for (let i = 1; i <= 4; i++) {
+    const essai = await secondFacteur(faux, cookies);
+    cookies = essai.cookies; // comme un navigateur : la pré-session mise à jour revient
+    assert.equal(essai.r.status, 401);
+    assert.equal((await essai.r.json()).essaisRestants, 5 - i);
+    assert.equal(lireFichierAppareils().codes.find((c) => c.compte === 'eleve2').essais, i, 'le compteur est dans le fichier');
+  }
+  const cinquieme = await secondFacteur(faux, cookies);
+  assert.equal(cinquieme.r.status, 401);
+  assert.equal((await cinquieme.r.json()).recommencer, true, 'retour au mot de passe');
+  assert.equal(lireFichierAppareils().codes.some((c) => c.compte === 'eleve2'), false, 'le code est mort');
+  // Même avec une pré-session neuve, le bon code ne vaut plus rien.
+  const neuve = await motDePasse('eleve2', 'secret123');
+  assert.equal((await secondFacteur(code, neuve.cookies)).r.status, 401);
+});
+
+test('bon code : appareil créé, cookie posé, session ouverte ; connexion suivante directe ; cookie d’un autre compte ou falsifié → code (Review Focus 2, 5)', async () => {
+  const avant = lireFichierAppareils().appareils.filter((a) => a.compte === 'eleve2').length;
+  const premiere = await motDePasse('eleve2', 'secret123');
+  const code = await codePour('eleve2');
+  const { r, cookies } = await secondFacteur(code, premiere.cookies);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { identifiant: 'eleve2', role: 'eleve' });
+  assert.ok(cookies.includes('appareil_eleve2='), 'le cookie d’appareil, au nom du compte');
+  assert.equal((await fetch(`${base}/api/compte`, { headers: { cookie: cookies } })).status, 200);
+  const appareil = lireFichierAppareils().appareils.filter((a) => a.compte === 'eleve2').at(-1);
+  assert.ok(appareil);
+  assert.equal(lireFichierAppareils().appareils.filter((a) => a.compte === 'eleve2').length, avant + 1);
+  assert.equal(appareil.nom, 'Android · Chrome');
+  assert.equal(lireFichierAppareils().codes.some((c) => c.compte === 'eleve2'), false, 'le code a servi une fois');
+  // Connexion suivante, avec le cookie d'appareil seul (sans session) : directe.
+  const cookieAppareil = cookies.split('; ').find((c) => c.startsWith('appareil_eleve2='));
+  const directe = await motDePasse('eleve2', 'secret123', cookieAppareil);
+  assert.deepEqual(await directe.r.json(), { identifiant: 'eleve2', role: 'eleve' });
+  assert.ok(cookiesDe(directe.r).includes('appareil_eleve2='), 'le cookie est reposé');
+  // Le même cookie présenté sous le nom d'un autre compte : second facteur (l'id est lié au compte).
+  const autre = await motDePasse('eleve', 'secret123', cookieAppareil.replace('appareil_eleve2=', 'appareil_eleve='));
+  assert.deepEqual(await autre.r.json(), { secondFacteur: 'code' });
+  assert.equal(lireFichierAppareils().appareils.filter((a) => a.compte === 'eleve2').length, avant + 1, 'l’appareil d’eleve2 n’a pas bougé');
+  // Signature fausse, autre secret, tronqué : second facteur.
+  const id = appareil.id;
+  for (const faux of [`appareil_eleve2=${id}.${'0'.repeat(64)}`, `appareil_eleve2=${signerAppareil(id, 'autre')}`, `appareil_eleve2=${cookieAppareil.slice('appareil_eleve2='.length, -1)}`]) {
+    assert.deepEqual(await (await motDePasse('eleve2', 'secret123', faux)).r.json(), { secondFacteur: 'code' }, faux.slice(0, 30));
+  }
+});
+
+test('la page parent liste les appareils (sans code), les retire ; un appareil retiré redemande un code', async () => {
+  const { cookies: eleveCookies } = await connexion('eleve', 'secret123');
+  const cookieAppareil = eleveCookies.split('; ').find((c) => c.startsWith('appareil_eleve='));
+  const parent = await motDePasse('parent', 'papa1234');
+  const liste = await (await fetch(`${base}/api/parent/appareils`, { headers: { cookie: parent.cookies } })).json();
+  // L'appareil de CE cookie (les tests précédents en ont créé d'autres pour « eleve »).
+  const idCookie = cookieAppareil.slice('appareil_eleve='.length).split('.')[0];
+  const mien = liste.appareils.find((a) => a.compte === 'eleve' && a.id === idCookie);
+  assert.ok(mien && mien.nom && mien.creeLe && mien.dernierUsage);
+  assert.equal(mien.courant, false);
+  assert.ok(!('code' in liste) && !('codes' in liste));
+  assert.equal((await fetch(`${base}/api/parent/appareils/inconnu`, { method: 'DELETE', headers: { cookie: parent.cookies } })).status, 404);
+  assert.equal((await fetch(`${base}/api/parent/appareils/${mien.id}`, { method: 'DELETE', headers: { cookie: parent.cookies } })).status, 200);
+  assert.deepEqual(await (await motDePasse('eleve', 'secret123', cookieAppareil)).r.json(), { secondFacteur: 'code' });
+  // Un élève n'a pas ces routes.
+  assert.equal((await fetch(`${base}/api/parent/appareils`, { headers: { cookie: eleveCookies } })).status, 403);
+});
+
+test('parent sans TOTP : entre comme avant, avec l’avertissement ; parent avec TOTP : code juste, rejeu refusé, code de secours consommé (Review Focus 1)', async () => {
+  const sans = await motDePasse('parent', 'papa1234');
+  assert.deepEqual(await sans.r.json(), { identifiant: 'parent', role: 'parent' });
+  const compte = await (await fetch(`${base}/api/compte`, { headers: { cookie: sans.cookies } })).json();
+  assert.equal(compte.avertissement, 'totp');
+
+  ajouterParentTotp();
+  const premiere = await motDePasse('parent2', 'maman1234');
+  assert.deepEqual(await premiere.r.json(), { secondFacteur: 'totp' });
+  const code = totp(SECRET_TOTP, maintenant);
+  const { r, cookies } = await secondFacteur(code, premiere.cookies);
+  assert.deepEqual(await r.json(), { identifiant: 'parent2', role: 'parent' });
+  const compte2 = await (await fetch(`${base}/api/compte`, { headers: { cookie: cookies } })).json();
+  assert.equal(compte2.avertissement, undefined);
+  // Le même code, rejoué sur une pré-session neuve : refusé (dernierPas écrit dans le fichier).
+  const rejeu = await motDePasse('parent2', 'maman1234');
+  assert.equal((await secondFacteur(code, rejeu.cookies)).r.status, 401);
+  const comptes = JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8'));
+  assert.equal(comptes.find((c) => c.identifiant === 'parent2').totp.dernierPas, Math.floor(maintenant / 1000 / 30));
+  // Un code de secours : accepté une fois.
+  const secours = await secondFacteur('aaaa-bbbb', rejeu.cookies);
+  assert.equal(secours.r.status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8')).find((c) => c.identifiant === 'parent2').codesSecours.length, 1);
+  const encore = await motDePasse('parent2', 'maman1234');
+  assert.equal((await secondFacteur('aaaa-bbbb', encore.cookies)).r.status, 401, 'consommé');
+  // Le pas suivant passe (la fenêtre avance avec l'horloge).
+  maintenant += 60 * 1000;
+  const suivant = await secondFacteur(hotp(decoderBase32(SECRET_TOTP), Math.floor(maintenant / 1000 / 30)), encore.cookies);
+  assert.equal(suivant.r.status, 200);
+  // Le parent voit son propre appareil comme « courant ».
+  const liste = await (await fetch(`${base}/api/parent/appareils`, { headers: { cookie: suivant.cookies } })).json();
+  assert.ok(liste.appareils.some((a) => a.compte === 'parent2' && a.courant));
+});
+
+test('pré-session expirée : 401 et on recommence ; cinq TOTP faux : on recommence', async () => {
+  ajouterParentTotp();
+  const premiere = await motDePasse('parent2', 'maman1234');
+  maintenant += 11 * 60 * 1000;
+  const tard = await secondFacteur(totp(SECRET_TOTP, maintenant), premiere.cookies);
+  assert.equal(tard.r.status, 401);
+  assert.equal((await tard.r.json()).recommencer, true);
+  let { cookies } = await motDePasse('parent2', 'maman1234');
+  for (let i = 1; i <= 4; i++) {
+    const essai = await secondFacteur('000000', cookies);
+    cookies = essai.cookies;
+    assert.equal(essai.r.status, 401);
+  }
+  const cinquieme = await secondFacteur('000000', cookies);
+  assert.equal((await cinquieme.r.json()).recommencer, true);
+  assert.equal((await secondFacteur(totp(SECRET_TOTP, maintenant), cinquieme.cookies)).r.status, 401, 'la pré-session est effacée');
+});
+
+// ── Relecture : les Important reproduits ────────────────────────────────────
+test('Important 1 : un appareil partagé entre deux enfants reste connu pour chacun (un cookie par compte)', async () => {
+  // Saül, puis Côme, puis Saül, dans le MÊME navigateur : la troisième connexion est directe.
+  let navigateur = '';
+  const saul = await connexion('eleve', 'secret123');
+  navigateur = fusionnerCookies(navigateur, saul.cookies);
+  const come1 = await motDePasse('eleve2', 'secret123', navigateur);
+  assert.deepEqual(await come1.r.json(), { secondFacteur: 'code' }, 'Côme est inconnu ici');
+  const come2 = await secondFacteur(await codePour('eleve2'), come1.cookies);
+  assert.equal(come2.r.status, 200);
+  navigateur = fusionnerCookies(navigateur, come2.cookies);
+  const retour = await motDePasse('eleve', 'secret123', navigateur);
+  assert.deepEqual(await retour.r.json(), { identifiant: 'eleve', role: 'eleve' }, 'Saül revient sans code');
+  const encore = await motDePasse('eleve2', 'secret123', navigateur);
+  assert.deepEqual(await encore.r.json(), { identifiant: 'eleve2', role: 'eleve' }, 'Côme aussi');
+});
+
+test('Important 2 : cinq TOTP faux bloquent le compte dix minutes, même en rejouant le cookie de pré-session ou en parallèle', async () => {
+  ajouterParentTotp();
+  const premiere = await motDePasse('parent2', 'maman1234');
+  // Douze essais avec le MÊME cookie (celui rendu par /api/connexion), sans jamais renvoyer le cookie mis à jour.
+  const essais = await Promise.all(Array.from({ length: 12 }, () => secondFacteur('000000', premiere.cookies)));
+  for (const e of essais) assert.equal(e.r.status, 401);
+  const compte = JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8')).find((c) => c.identifiant === 'parent2');
+  assert.ok(compte.totp.bloqueJusqua, 'le blocage est dans le fichier');
+  // Le bon code, sur une pré-session neuve : refusé tant que le blocage dure.
+  const neuve = await motDePasse('parent2', 'maman1234');
+  const bloque = await secondFacteur(totp(SECRET_TOTP, maintenant), neuve.cookies);
+  assert.equal(bloque.r.status, 401);
+  assert.match((await bloque.r.json()).erreur, /minutes/);
+  // Dix minutes plus tard : le bon code passe, et le compteur repart de zéro.
+  maintenant += 11 * 60 * 1000;
+  const apres = await motDePasse('parent2', 'maman1234');
+  const ok = await secondFacteur(totp(SECRET_TOTP, maintenant), apres.cookies);
+  assert.equal(ok.r.status, 200);
+  const relu = JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8')).find((c) => c.identifiant === 'parent2');
+  assert.equal(relu.totp.echecs, 0);
+});
+
+test('Minor : cookie abîmé → second facteur, pas 500 ; code avec espaces accepté ; second-facteur sans pré-session ne coupe pas la session', async () => {
+  const abime = await motDePasse('eleve', 'secret123', 'appareil_eleve=%E0%A4%A');
+  assert.equal(abime.r.status, 200);
+  assert.deepEqual(await abime.r.json(), { secondFacteur: 'code' });
+  const code = await codePour('eleve');
+  const avecEspaces = await secondFacteur(`${code.slice(0, 3)} ${code.slice(3)}`, abime.cookies);
+  assert.equal(avecEspaces.r.status, 200, 'le code tel qu’il s’affiche chez le parent');
+  // Une session ouverte, puis un onglet de connexion oublié qui envoie un code : la session reste.
+  const session = avecEspaces.cookies;
+  const perdu = await secondFacteur('123456', session);
+  assert.equal(perdu.r.status, 401);
+  assert.equal((await fetch(`${base}/api/compte`, { headers: { cookie: fusionnerCookies(session, perdu.cookies) } })).status, 200, 'toujours connecté');
 });

@@ -6,12 +6,11 @@
 
 ## Objectif
 
-Un exerciseur de calcul algébrique gamifié, écrit par Claude Code pour les fils de
-Jérôme (professeur, « vibe-coder » : il apprend le code en le lisant). Développer,
-factoriser, résoudre — sur téléphone, en séries de 10 exercices, avec un dragon qui
-évolue. En ligne sur https://algebre.etabl-ia.fr. Côme (2nde) l'utilise ; Saül (4e)
-et Lélio (CM2) viendront plus tard. Principe absolu : **l'élève ne perd jamais rien**,
-et chaque erreur est *nommée*, pas seulement comptée.
+Un exerciseur de calcul algébrique gamifié (et, depuis novembre, des gestes de physique), écrit
+par Claude Code pour les fils de Jérôme (professeur, « vibe-coder » : il apprend le code en le
+lisant). Sur téléphone, en séries de 10, avec un dragon qui évolue. https://algebre.etabl-ia.fr.
+Côme (2nde), Saül (4e) ; Lélio (CM2) plus tard. Principe absolu : **l'élève ne perd jamais
+rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 ## Architecture
 
@@ -31,25 +30,26 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 364 tests (node --test)
+    npm test                                      # 391 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
     sudo docker compose exec algebre node outils/compte.js creer <id> <eleve|parent>
     sudo docker compose exec algebre node outils/compte.js mot-de-passe <id>
     sudo docker compose exec algebre node outils/compte.js lister
+    sudo docker compose exec algebre node outils/compte.js totp jerome      # second facteur du parent
+    sudo docker compose exec algebre node outils/compte.js appareils        # revoquer <id|tout>, code <eleve>
 
-Secrets : `SESSION_SECRET` dans `/opt/algebre/.env` (mode 600, hors git) ; les mots de
-passe n'existent que sous forme de hachages bcrypt dans `data/comptes.json` (hors git).
-Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commit.
+Secrets : `SESSION_SECRET` dans `/opt/algebre/.env` (mode 600, hors git) ; hachages bcrypt
+des mots de passe et secret TOTP du parent dans `data/comptes.json`, appareils de confiance
+et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des enfants :
+`/root/algebre-comptes-enfants.txt` (root seul). Aucun secret dans un fichier suivi ni un commit.
 
 ## Décisions à ne pas remettre en cause
 
-- **Rien ne se perd** : niveaux jamais reverrouillés, dragon jamais en arrière, défi
-  arrêté = partie jouée, réinitialisation qui garde nom d'appli, dragon, records et
-  niveaux ouverts. C'est le cœur pédagogique, pas un détail d'implémentation.
-- **Pas de chrono visible** en mode calme. Le temps n'apparaît que sur la page parent
-  et, indirectement, par la position du monstre dans le défi.
+- **Rien ne se perd** : niveaux jamais reverrouillés, dragon jamais en arrière, défi arrêté =
+  partie jouée, réinitialisation qui garde nom, dragon, records, niveaux ouverts. Le cœur pédagogique.
+- **Pas de chrono visible** en mode calme : le temps n'apparaît que sur la page parent et par le monstre du défi.
 - **Pas de QCM simple** : trous, tuiles et chasse l'erreur font écrire ou construire ; la
   chasse fait *diagnostiquer*, et jamais de chasse sur une valeur calculée.
 - **Zéro dépendance côté navigateur** : pas de CDN, pas de police distante, pas d'analytique,
@@ -80,12 +80,10 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   pointe ailleurs), sinon Let's Encrypt échoue.
 - **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait `DATA` et a écrit des comptes
   de test en production (13/10). Corrigé, testé. Vérifier ce point pour tout nouvel outil.
-- **Vérification visuelle obligatoire avant d'annoncer un rendu** (deux correctifs CSS à
-  l'aveugle ont coûté un aller-retour) : serveur de test par `creerApplication` sur le port
-  3456 avec un dossier de données jetable (compte d'essai écrit à la main, bcrypt coût 4),
-  script Playwright (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs dans
-  `/home/molina/.cache/ms-playwright`), captures à 390 px clair et sombre, **chaque capture
-  lue** ; `fuser -k 3456/tcp` pour arrêter (jamais `pkill -f`).
+- **Vérification visuelle obligatoire avant d'annoncer un rendu** : serveur de test par
+  `creerApplication` (port 3456, données jetables, comptes d'essai bcrypt coût 4), Playwright
+  (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs `/home/molina/.cache/ms-playwright`),
+  captures à 390 px clair et sombre, **chaque capture lue** ; `fuser -k 3456/tcp` pour arrêter.
 - **`[hidden]` battu par un `display: flex`** → `[hidden] { display: none !important; }`.
 - **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
   à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
@@ -117,15 +115,18 @@ téléphone (atelier « isoler sous un carré », forme habillée après trois i
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
 correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne un enfant.
 
-**Comptes** : `jerome` (parent) seul, mot de passe fort. `come` a été supprimé le 13/10
-(mot de passe faible sur un serveur exposé) ; ses `data/progression/come.json` et
-`data/devoirs/come.json` subsistent et seraient repris si le compte était recréé. Tant
-qu'on développe sur un serveur public : un seul compte, mot de passe fort.
+**Comptes** : `jerome` (parent), `come` et `saul` (élèves, créés le 05/11 avec des mots de
+passe forts, dans `/root/algebre-comptes-enfants.txt`). `come` reprend son ancienne progression.
+**Sécurité** : second facteur sur appareil inconnu
+(code lu sur la page parent pour un enfant, TOTP pour le parent), appareils de confiance
+révocables. Fusionnée dans `main` le 05/11. Mise en service : reconstruire, puis `compte.js totp
+jerome` dans le NOUVEAU conteneur (l'ancien n'a pas la commande), se reconnecter, puis un code
+par enfant depuis la page parent. Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 
-1. **Recréer le compte de Côme** avec un mot de passe fort, quand Jérôme le décide —
-   à lancer par lui dans son terminal : un mot de passe ne passe pas par une conversation.
+1. **Mettre la sécurité en service** (voir « Comptes ») et reconstruire le conteneur (tranche 8
+   et correctifs attendent aussi) ; puis l'arrêt du brief : Côme saisit `t = √(2z/g)`.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
@@ -139,12 +140,11 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 
 ## Journal
 
-- **09-13/10/2026** — Tranches 1 à 4 : moteur, gabarits, diagnostic, engin, trous, stockage,
-  serveur, Docker ; tuiles, chasse, rappel espacé ; le dragon ; niveaux 5-6, bonus. Mise en ligne.
+- **09-13/10/2026** — Tranches 1 à 4 : moteur, gabarits, engin, trois modes, dragon, niveaux 5-6, bonus. En ligne.
 - **13-15/10/2026** — Session d'une heure. Tranche 5 : mode défi, échéance absolue. Tranche 6 :
   page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
   supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Tranche 7 en production, migration v2 vérifiée. Conception de l'étape 2 validée
-  (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ; tranche 8 exécutée, relue
-  et fusionnée (isoler/calculer, formules, dix-sept gabarits, atelier). Conteneur à reconstruire.
+- **05/11/2026** — Tranche 7 en production. Étape 2 conçue ; tranche 8 exécutée, relue, fusionnée
+  (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
+  et `saul`. Tranche sécurité (appareils de confiance, TOTP) conçue, validée, exécutée.

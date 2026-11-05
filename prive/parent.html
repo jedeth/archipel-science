@@ -17,6 +17,8 @@
   </header>
 
   <main>
+    <!-- Un parent sans code d'application : on le lui dit en rouge, tant que ce n'est pas fait. -->
+    <p id="avertissement-totp" class="bandeau-alerte" role="alert" hidden>Ton compte n’a pas encore de code d’application : depuis un appareil inconnu, le mot de passe seul suffit à entrer. Active-le dans le terminal : <code>sudo docker compose exec algebre node outils/compte.js totp <span id="avertissement-compte"></span></code></p>
     <p id="vide" hidden>Aucun compte élève pour l’instant : crée-les avec <code>outils/compte.js</code>.</p>
 
     <section id="resume" class="carte-creature" hidden>
@@ -58,6 +60,13 @@
       <label>Une compétence <select id="choix-reinit"></select></label>
       <button type="button" id="reinit-competence">Réinitialiser cette compétence</button>
       <button type="button" id="reinit-tout">Tout réinitialiser</button>
+    </section>
+
+    <!-- Les appareils de confiance (tranche sécurité) : tous les comptes, pas seulement l'enfant choisi. -->
+    <section id="appareils" hidden>
+      <h2>Appareils</h2>
+      <p class="note">La première fois sur un téléphone ou un ordinateur, un code est demandé après le mot de passe. L’appareil est ensuite connu : le mot de passe suffit. Retirer un appareil ne coupe pas une session déjà ouverte (une heure au plus).</p>
+      <div id="liste-appareils"></div>
     </section>
   </main>
 

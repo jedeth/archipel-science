@@ -33,15 +33,16 @@ Depuis la tranche 8, les gestes de la chute libre (isoler, manier un carré, pre
 14. `client/js/devoirs.js` — l'avancement d'un devoir
 15. `client/js/interface.js` — la page de jeu
 16. `client/js/parent.js` — la page parent
-17. `serveur.js` — ce que fait le serveur (presque rien)
+17. `outils/securite.js` — le second facteur : TOTP, codes, signature du cookie d'appareil
+18. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
 - `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
-- `outils/` — `compte.js` (comptes), `sauvegarde.sh` (copies de `data/`)
-- `data/` — `comptes.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
+- `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
+- `data/` — `comptes.json` et `appareils.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
 - `test/` — un fichier par module, `npm test` ; `test/fixtures/` : deux progressions réelles anonymisées, pour la migration
 - `docs/` — le brief, les conceptions, les plans, et
   `documentation-plateforme.md` : où on en est, tranche par tranche
@@ -82,6 +83,29 @@ record par niveau) se lance depuis la Carte sur un niveau dont toutes les
 compétences sont maîtrisées ; ses réglages sont dans `CONFIG` (`DEFI_*`).
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
+
+## Le second facteur : appareils de confiance
+
+Un mot de passe ne suffit pas depuis un appareil que le serveur ne connaît
+pas. La première fois sur un téléphone ou un ordinateur, un code est demandé
+après le mot de passe ; l'appareil est ensuite connu (cookie signé, sans
+expiration) et le mot de passe suffit.
+
+- **Un enfant** tape un code à six chiffres que le parent génère sur sa page,
+  section « Appareils » (dix minutes, une seule fois, cinq essais).
+- **Le parent** tape le code de son application d'authentification (TOTP :
+  Google Authenticator, Aegis, FreeOTP…) ou un code de secours. À activer
+  **après** la reconstruction qui met cette version en service (la commande
+  vit dans l'image), puis à chaque téléphone perdu (tout est remplacé) :
+  `docker compose exec algebre node outils/compte.js totp jerome`
+  La clé s'affiche en groupes de quatre, à taper dans l'application, avec huit
+  codes de secours à ranger. Tant que ce n'est pas fait, le parent entre avec
+  le mot de passe seul et sa page le lui rappelle en rouge.
+- La page parent liste les appareils de chaque compte et sait les retirer.
+  En ligne de commande : `compte.js appareils [identifiant]`,
+  `compte.js revoquer <id-court|tout> [identifiant]`, et `compte.js code <eleve>`
+  pour un code sans passer par la page. `data/appareils.json` (hors git) garde
+  les appareils et les hachages des codes vivants.
 
 ## Sauvegarder
 
