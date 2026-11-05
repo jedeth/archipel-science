@@ -264,10 +264,20 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .devoir-actif button { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 4px 0; white-space: nowrap; }
 
 /* ── Physique : racines, fractions, champ de calcul (tranche 8) ───────────── */
-/* Une racine : le signe √ devant, une barre au-dessus de ce qu'elle couvre. */
-.racine { display: inline-flex; align-items: center; }
-.racine::before { content: '√'; font-size: 1.15em; line-height: 1; margin-right: 1px; }
-.racine .radicande { display: inline-flex; align-items: center; border-top: 2px solid currentColor; padding: 2px 3px 0; }
+/* Une racine : le signe √ devant, une barre au-dessus de ce qu'elle couvre.
+   Le signe n'est pas un caractère de la police (petit, décroché de la barre
+   selon l'écran) : c'est un trait dessiné, un masque SVG étiré sur toute la
+   hauteur du contenu, coloré par currentColor. Son sommet rejoint la barre. */
+.racine { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.racine::before {
+  content: '';
+  flex: none;
+  width: 0.62em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.5 L3 10.5 L5 18.5 L9.5 0.8' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.5 L3 10.5 L5 18.5 L9.5 0.8' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+.racine .radicande { display: inline-flex; align-items: center; border-top: 2px solid currentColor; padding: 2px 4px 0 2px; }
 /* Une fraction : le numérateur empilé sur le dénominateur, une barre entre les deux. */
 .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
 .frac .num, .frac .den { display: inline-flex; align-items: center; padding: 0 3px; }
