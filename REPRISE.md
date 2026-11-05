@@ -61,8 +61,7 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 - **Mobile d'abord** : 390 px, marge 16 px, pas de défilement horizontal, clair et sombre.
 - **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier et de fonction
   (Reçoit / Renvoie), chaque ligne non évidente. Jérôme lit le code pour apprendre : une exigence.
-- **Le serveur traite la progression comme opaque** : il ne regarde que `modifieLe`
-  pour détecter les conflits entre appareils. Ne pas lui faire valider la structure.
+- **Le serveur traite la progression comme opaque** : il ne lit que `modifieLe` (conflits).
 - **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture.
 - **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8), décidé en tranche 6.
 - **Méthode de travail** : une tranche = brainstorming → 2-3 approches → conception
