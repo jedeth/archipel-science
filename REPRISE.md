@@ -62,9 +62,8 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   Jérôme lit le code pour apprendre : c'est une exigence, pas une politesse.
 - **Le serveur traite la progression comme opaque** : il ne regarde que `modifieLe`
   pour détecter les conflits entre appareils. Ne pas lui faire valider la structure.
-- **Progression en `version: 1`** : les tranches ajoutent des champs, jamais de rupture.
-- **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8) : décidé
-  avec Jérôme en tranche 6, donc rien à faire de ce côté.
+- **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture.
+- **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8), décidé en tranche 6.
 - **Méthode de travail** : une tranche = brainstorming → 2-3 approches → conception
   section par section validée par Jérôme → conception courte commitée dans
   `docs/superpowers/specs/` → plan dans `docs/superpowers/plans/` → exécution en TDD →
@@ -113,11 +112,9 @@ et plan dans `docs/superpowers/` (`2026-11-05-tranche-8-*`). Captures lues en cl
 Tranche 7 (registre, migration v2) en production depuis le 05/11, `jerome.json` migré, copie
 `.avant-tranche-7` à côté. **Arrêt du brief à faire** : Côme saisit `t = √(2z/g)` sur son téléphone.
 
-**Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
-dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
-(libellés de dialogues, focus), quelques messages de correction qui sautent une étape,
-`parent.js` sans `try/catch`, validation incomplète d'une date de devoir. Rien qui gêne
-un enfant qui travaille.
+**Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
+les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
+correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne un enfant.
 
 **Comptes** : `jerome` (parent) seul, mot de passe fort. `come` a été supprimé le 13/10
 (mot de passe faible sur un serveur exposé) ; ses `data/progression/come.json` et
