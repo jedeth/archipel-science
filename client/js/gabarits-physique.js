@@ -1018,7 +1018,7 @@ const GH_HOMOGENEITE = {
     return {
       cible, enonce: null, options,
       attendu: { choix: d.juste.id },
-      enonceHtml: enonce('z en m, g en m/s², t en s, v en m/s.', d.question),
+      enonceHtml: enonce(d.question, 'Avec z en m, g en m/s², t en s, v en m/s.'), // la question en titre, la légende en dessous
     };
   },
   erreursConnues: () => [],
