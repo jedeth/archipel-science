@@ -75,13 +75,12 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 
 ## Pièges déjà rencontrés
 
-- **`sudo node` ne trouve pas Node** : utiliser le chemin nvm complet
-  `/home/molina/.nvm/versions/node/v20.20.2/bin/node`. `sudo -n docker` marche sans mot de passe.
-- **Un nouveau sous-domaine `etabl-ia.fr`** ne tombe pas sur ce serveur tout seul : le
-  joker pointe ailleurs, il faut un enregistrement A explicite, sinon Let's Encrypt échoue.
-- **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait la variable `DATA` et a
-  écrit des comptes de test en production (incident du 13/10, nettoyé en minutes).
-  Corrigé par `cheminComptes(env)`, testé. Vérifier ce point pour tout nouvel outil.
+- **`sudo node` ne trouve pas Node** : `/home/molina/.nvm/versions/node/v20.20.2/bin/node`.
+  `sudo -n docker` marche sans mot de passe.
+- **Un nouveau sous-domaine `etabl-ia.fr`** demande un enregistrement A explicite (le joker
+  pointe ailleurs), sinon Let's Encrypt échoue.
+- **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait `DATA` et a écrit des comptes
+  de test en production (13/10). Corrigé, testé. Vérifier ce point pour tout nouvel outil.
 - **Vérification visuelle obligatoire avant d'annoncer un rendu** (deux correctifs CSS à
   l'aveugle ont coûté un aller-retour) : serveur de test par `creerApplication` sur le port
   3456 avec un dossier de données jetable (compte d'essai écrit à la main, bcrypt coût 4),
@@ -92,9 +91,8 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 - **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
   à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
 - **Échéance d'un minuteur rearmée à chaque bonne réponse** (défi) : échéance **absolue**.
-- **Supprimer un compte ne coupe pas une session ouverte** : la garde vérifie que le
-  cookie porte un identifiant, pas que le compte existe encore (`serveur.js:166`).
-  Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
+- **Supprimer un compte ne coupe pas une session ouverte** (la garde lit le cookie, pas le
+  compte) : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
 - **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
   `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
 - **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
