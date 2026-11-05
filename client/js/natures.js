@@ -202,7 +202,54 @@ export const NATURES = {
       return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
     },
   },
+
+  // ── Les natures de la tranche 9 ────────────────────────────────────────
+  // Une réponse « affine » : { a, b }, la pente et l'ordonnée à l'origine,
+  // écrites dans la loi elle-même (y = □·x + □). Entiers avec signe en nu,
+  // décimaux en habillé, à la tolérance de l'item (2 % sur un tableau, 5 %
+  // sur un graphe : on y lit, on n'y calcule pas) ou à l'arrondi demandé.
+  affine: {
+    cle: (item, r) => `${nombreCle(r.a)}/${nombreCle(r.b)}`,
+    html(item, r) {
+      const { x, y } = item.lettres;
+      const b = typeof r.b === 'number' && r.b < 0 ? `${MOINS} ${formaterNombre(-r.b)}` : `+ ${formaterNombre(r.b ?? 0)}`;
+      return `${y} = ${formaterNombre(r.a ?? 0)}·${x} ${b}`;
+    },
+    decaler: () => null, // pas de chasse l'erreur : quatre couples seraient un QCM de calcul
+    reponseJuste: (item) => ({ a: item.attendu.a, b: item.attendu.b }),
+    juger(item, r, { table = [] } = {}) {
+      if (typeof r.a !== 'number' || typeof r.b !== 'number') return { juste: false, code: 'CALCUL', message: null };
+      const memes = (u, v) => proche(u.a, v.a, item.tolerance, item.chiffres) && proche(u.b, v.b, item.tolerance, item.chiffres);
+      if (memes(r, item.attendu)) return { juste: true };
+      const erreur = table.find((e) => memes(r, e.reponse));
+      return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
+    },
+  },
+
+  // Une réponse « choisir » : { choix }, l'id d'une option de item.options
+  // ([{ id, html, code, message }], la bonne avec code null). C'est la nature
+  // des étapes de LECTURE du brief (quelle loi, quelle unité, affine ou pas) :
+  // on choisit un modèle, on ne reconnaît pas une valeur calculée. Chaque
+  // mauvaise option nomme l'erreur qu'elle révèle. Pas de chasse : les
+  // boutons sont déjà la question.
+  choisir: {
+    cle: (item, r) => `choix:${r.choix}`,
+    html: (item, r) => item.options.find((o) => o.id === r.choix)?.html ?? '?',
+    decaler: () => null,
+    reponseJuste: (item) => ({ choix: item.attendu.choix }),
+    juger(item, r) {
+      if (r.choix === item.attendu.choix) return { juste: true };
+      const option = item.options.find((o) => o.id === r.choix);
+      if (option && option.code) return { juste: false, code: option.code, message: option.message ?? null };
+      return { juste: false, code: 'CALCUL', message: null };
+    },
+  },
 };
+
+/** Un nombre pour une clé : trois chiffres significatifs, ou tel quel s'il n'en est pas un. */
+function nombreCle(n) {
+  return typeof n === 'number' ? String(arrondirSignificatif(n, 3)) : String(n);
+}
 
 /**
  * La fraction d'une forme pour des coefficients : [num, den], des entiers
