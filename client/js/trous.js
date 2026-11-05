@@ -415,7 +415,9 @@ export function rendreCalcul(conteneur, item, surValider) {
   const champ = creerChampNombre(item.inconnue, { decimal: !item.entier });
   const ligne = document.createElement('div');
   ligne.className = 'expression saisie calcul';
-  ligne.append(`${item.inconnue} = `, champ.element, item.unite ? ` ${item.unite}` : '');
+  // L'étiquette du champ : « y = » d'ordinaire ; un gabarit peut en donner une
+  // autre (« y est multiplié par » : la réponse est un facteur, pas y).
+  ligne.append(`${item.etiquette ?? `${item.inconnue} =`} `, champ.element, item.unite ? ` ${item.unite}` : '');
   conteneur.append(ligne);
   if (!item.entier) {
     const precision = document.createElement('p');

@@ -192,7 +192,7 @@ export const NATURES = {
   calculer: {
     // Un chiffre de plus que ce qu'on demande à l'élève : deux réponses qui ne diffèrent qu'au-delà sont la même.
     cle: (item, r) => (typeof r.valeur !== 'number' || item.entier ? String(r.valeur) : String(arrondirSignificatif(r.valeur, (item.chiffres ?? 2) + 1))),
-    html: (item, r) => `${item.inconnue} = ${formaterNombre(r.valeur)}${item.unite ? ` ${item.unite}` : ''}`,
+    html: (item, r) => `${item.etiquette ?? `${item.inconnue} =`} ${formaterNombre(r.valeur)}${item.unite ? ` ${item.unite}` : ''}`,
     decaler: () => null,
     reponseJuste: (item) => ({ valeur: item.attendu.valeur }),
     juger(item, r, { table = [] } = {}) {

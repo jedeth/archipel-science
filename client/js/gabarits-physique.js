@@ -368,7 +368,7 @@ const GH_ISOLER_G = {
 
 /**
  * Un gabarit « calculer » : un nombre attendu, une table d'erreurs numériques.
- * Reçoit : un descripteur { id, habille, inconnue, unite, entier, tirer,
+ * Reçoit : un descripteur { id, habille, inconnue, unite, entier, etiquette?, tirer,
  *          enonceHtml(c), attendu(c), faux(c) → [{ code, valeur, message }], correction(c, item) }.
  * Renvoie : le gabarit.
  */
@@ -379,6 +379,7 @@ function gabaritCalcul(d) {
     construire(c) {
       return {
         inconnue: d.inconnue, unite: d.unite, entier: d.entier, enonce: null,
+        etiquette: d.etiquette ?? null, // l'étiquette du champ, si « y = » ne convient pas
         attendu: { valeur: net(d.attendu(c)) },
         enonceHtml: d.enonceHtml(c),
       };
@@ -434,6 +435,7 @@ const GN_DEMI_EVAL = gabaritCalcul({
 
 const GN_CARRE_FOIS = gabaritCalcul({
   id: 'GN_CARRE_FOIS', habille: false, inconnue: 'y', unite: null, entier: true,
+  etiquette: 'y est multiplié par', // la réponse est un facteur, pas la valeur de y
   tirer: (h) => ({ k: h.entier(2, 9), m: h.choisir([2, 3, 4]) }),
   enonceHtml: ({ k, m }) => enonce(`y = ${k}·x²`, `Si x est multiplié par ${m}, y est multiplié par combien ?`),
   attendu: ({ m }) => m * m,

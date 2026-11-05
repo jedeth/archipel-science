@@ -243,3 +243,10 @@ test('Minor : CARRE_DU_DEMI ne coïncide jamais avec DEMI_OUBLIE (k = 4, m = 4 e
   const codes = GABARITS_PHYSIQUE.find((x) => x.id === 'GN_ISOLER_DEMI').erreursConnues(demi).map((e) => e.code);
   assert.deepEqual(codes.slice(0, 2), ['FACTEUR_2_OUBLIE', 'DEMI_MAL_PASSE'], 'la chasse prend la table dans l’ordre');
 });
+
+test('GN_CARRE_FOIS : le champ dit « y est multiplié par », pas « y = » (vu par Jérôme sur son téléphone)', () => {
+  const item = construireItemPhysique('GN_CARRE_FOIS', { k: 5, m: 2 });
+  assert.equal(item.etiquette, 'y est multiplié par');
+  assert.equal(NATURES.calculer.html(item, { valeur: 4 }), 'y est multiplié par 4');
+  assert.equal(construireItemPhysique('GN_CARRE_EVAL', { k: 3, n: 4 }).etiquette, null);
+});
