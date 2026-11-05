@@ -260,7 +260,8 @@ function rendreJetons(zone, jetons, second, trous, sansSigne) {
       cible.append(s);
     } else if (jeton === '²') {
       cible.insertAdjacentHTML('beforeend', '<sup>2</sup>');
-    } else if (jeton.trim() === '+' || jeton.trim() === '−') {
+    } else if (jeton.trim() === '+' || jeton.trim() === '−' || jeton.trim() === '=') {
+      // Un opérateur avec de l'air : dans une zone flex, les espaces d'un texte nu disparaissent.
       cible.append(operateur(jeton.trim().replace('−', MOINS)));
     } else {
       cible.append(jeton);

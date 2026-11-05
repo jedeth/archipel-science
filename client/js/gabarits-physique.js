@@ -168,17 +168,19 @@ function formesRacineQuotient(inc, y, k = null) {
  * Trois formes : racine sur tout (juste), sans racine, racine partielle (sur
  * le coefficient et le premier facteur seulement).
  * Reçoit : la lettre isolée, les jetons sous la racine avec le trou ('x' en
- *          nu ; 'g', '·', 'z' en habillé), et les jetons qui restent dehors
- *          dans la forme partielle (['x'] en nu ; ['z'] en habillé).
+ *          nu ; 'g', '·', 'z' en habillé), les jetons qui restent dehors
+ *          dans la forme partielle (['x'] en nu ; ['z'] en habillé), ceux qui
+ *          restent dedans avec le trou, et comment nommer cette partie dans
+ *          le message (« le nombre devant x », « 2·g »).
  * Renvoie : le catalogue { racine_tout, sans_racine, racine_num }.
  */
-function formesRacineProduit(inc, dedans, dehors, dedansPartiel) {
+function formesRacineProduit(inc, dedans, dehors, dedansPartiel, partielTexte) {
   const fraction = (c) => ({ num: c.a ?? 0, den: 1 });
   const m = messagesRacine({ inc, y: dedans.join(''), k: '' });
   return {
     racine_tout: { motif: [inc, ' = ', racine('$a', '·', ...dedans)], structure: 'racine_tout', fraction, code: null, message: null },
     sans_racine: { motif: [inc, ' = ', '$a', '·', ...dedans], structure: 'sans_racine', fraction, code: 'RACINE_OUBLIEE', message: m.RACINE_OUBLIEE },
-    racine_num: { motif: [inc, ' = ', racine('$a', ...dedansPartiel), '·', ...dehors], structure: 'racine_num', fraction, code: 'RACINE_PARTIELLE', message: `La racine porte sur tout le produit, pas seulement sur ${['a', ...dedansPartiel].join('')}.` },
+    racine_num: { motif: [inc, ' = ', racine('$a', ...dedansPartiel), '·', ...dehors], structure: 'racine_num', fraction, code: 'RACINE_PARTIELLE', message: `La racine porte sur tout le produit, pas seulement sur ${partielTexte}.` },
   };
 }
 
@@ -534,7 +536,7 @@ const GN_ISOLER_Y2 = {
   id: 'GN_ISOLER_Y2', competences: ['G_ISOLER_CARRE'], habille: false, sens: 'isoler', modes: ['trous', 'chasse'],
   tirer: (h) => ({ a: h.entier(2, 9) }),
   construire({ a }) {
-    const catalogue = formesRacineProduit('y', ['x'], ['x'], []);
+    const catalogue = formesRacineProduit('y', ['x'], ['x'], [], 'le nombre devant x');
     return {
       inconnue: 'y', formes: Object.keys(catalogue), catalogueFormes: catalogue,
       attendu: { forme: 'racine_tout', coefficients: { a } },
@@ -596,7 +598,7 @@ const GH_ISOLER_V = {
   // z choisi pour que 2·g·z soit un carré parfait : v = 7, 14, 21, 28, 35, 42 m/s.
   tirer: (h) => ({ z: h.choisir([2.5, 10, 22.5, 40, 62.5, 90]) }),
   construire({ z }) {
-    const catalogue = formesRacineProduit('v', ['g', '·', 'z'], ['z'], ['·', 'g']);
+    const catalogue = formesRacineProduit('v', ['g', '·', 'z'], ['z'], ['·', 'g'], '2·g');
     return {
       inconnue: 'v', formes: Object.keys(catalogue), catalogueFormes: catalogue,
       attendu: { forme: 'racine_tout', coefficients: { a: 2 }, valeur: net(Math.sqrt(2 * G * z)) },

@@ -18,7 +18,7 @@ import { creerHasard } from './hasard.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
-import { GESTES, CODES_GESTES, modelesDuGeste, prerequisDe, gabaritsDuGeste } from './graphe.js';
+import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
 import { creerStockage, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
@@ -359,7 +359,9 @@ function rendreGestes() {
       const details = [];
       const modeles = modelesDuGeste(code);
       if (modeles.length) details.push(`sert dans : ${modeles.map((m) => m.replace('_', ' ')).join(', ')}`);
-      const prerequis = prerequisDe(code).filter((p) => !etatCompetence(etat.progression, p).maitrisee);
+      // Les prérequis DIRECTS non maîtrisés (les transitifs feraient une liste
+      // sans fin pour l'algèbre, dont les niveaux disent déjà l'ordre).
+      const prerequis = (geste.prerequis ?? []).filter((p) => !etatCompetence(etat.progression, p).maitrisee);
       if (prerequis.length) details.push(`conseillé avant : ${prerequis.map(nomDuGeste).join(', ')}`);
       ligne.innerHTML = `<div class="ligne"><span>${nomDuGeste(code)}</span><span class="etat">${etatDuGeste(code)}</span></div>`
         + (details.length ? `<p class="details">${details.join(' · ')}</p>` : '');
