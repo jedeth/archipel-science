@@ -50,11 +50,14 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   niveaux ouverts. C'est le cœur pédagogique, pas un détail d'implémentation.
 - **Pas de chrono visible** en mode calme. Le temps n'apparaît que sur la page parent
   et, indirectement, par la position du monstre dans le défi.
-- **Pas de QCM simple** : les trois modes de saisie (trous, tuiles, chasse l'erreur)
-  font tous écrire ou construire. La chasse fait *diagnostiquer*, elle n'est pas un QCM.
-- **Zéro dépendance côté navigateur** : pas de CDN, pas de police distante, pas
-  d'analytique, pas de télémétrie. **Aucune IA à l'exécution.**
-- **Tout en entiers** dans les maths ; moins typographique `−` à l'affichage.
+- **Pas de QCM simple** : trous, tuiles et chasse l'erreur font écrire ou construire ; la
+  chasse fait *diagnostiquer*, et jamais de chasse sur une valeur calculée.
+- **Zéro dépendance côté navigateur** : pas de CDN, pas de police distante, pas d'analytique,
+  pas de télémétrie. **Aucune IA à l'exécution.** Les formules (exposant, fraction, racine) sont
+  dessinées en CSS à la main, avec les trous dedans : suffisant jusqu'à la 2nde (décidé le
+  05/11). Si l'appli va vers l'analyse (lycée), prévoir une vraie bibliothèque de formules
+  à zones remplissables, étape à part.
+- **Tout en entiers** dans les maths (la physique calcule en décimal, à part) ; `−` à l'affichage.
 - **Mobile d'abord** : vérifié à 390 px, marge 16 px, aucun défilement horizontal,
   thèmes clair et sombre, `inputmode="numeric"`.
 - **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier,
