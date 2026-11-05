@@ -142,12 +142,9 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 
 - **09-13/10/2026** — Tranches 1 à 4 : moteur, gabarits, diagnostic, engin, trous, stockage,
   serveur, Docker ; tuiles, chasse, rappel espacé ; le dragon ; niveaux 5-6, bonus. Mise en ligne.
-- **13/10/2026** — Session d'une heure, bouton « Se déconnecter ». Tranche 5 : mode défi
-  (monstre, record par niveau), échéance absolue. Tranche 6 : page parent, suivi, devoirs,
-  réinitialisation ; incident des comptes de test en production, nettoyé et cause corrigée.
-  Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
-- **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
-- **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 (graphe des
-  gestes, migration v2) fusionnée dans `main`.
+- **13-15/10/2026** — Session d'une heure. Tranche 5 : mode défi, échéance absolue. Tranche 6 :
+  page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
+  supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
+- **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
 - **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration de `jerome.json` à
   déclencher par une connexion de Jérôme.
