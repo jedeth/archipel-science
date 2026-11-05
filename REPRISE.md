@@ -16,8 +16,8 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 - `client/` — tout le jeu, servi tel quel. `index.html`, `connexion.html`, `style.css`,
   et `js/` : un module par couche, dans cet ordre de dépendances —
-  `hasard → moteur → gabarits → natures → formules → gabarits-physique → graphe → erreurs →
-  distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
+  `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
+  erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
   suivi, devoirs → interface, parent` (`trous` et `stockage` alimentent aussi `interface`).
   `client/donnees/gestes.js` : le registre des gestes, lu par `graphe.js` seul.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
@@ -30,7 +30,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 391 tests (node --test)
+    npm test                                      # 419 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -103,13 +103,11 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 2, première moitié (tranche 8) fusionnée dans `main`** le
-05/11/2026 : l'atelier des gestes de physique — natures `isoler` et `calculer`, `formules.js`,
-dix-sept gabarits pour `G_PROD_QUOT`, `G_CARRE`, `G_ISOLER_CARRE`, `choisirItemGeste`, onglet
-Gestes et bandeau d'atelier ; 370 tests, relue (cinq Important corrigés), captures lues.
-**Conteneur à reconstruire par Jérôme** (`sudo docker compose up -d --build`, puis vérifier
-« healthy » et l'onglet Gestes). Puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son
-téléphone (atelier « isoler sous un carré », forme habillée après trois items nus).
+**En cours** : **chute libre, étape 2 complète** — tranche 8 (en production) et **tranche 9**
+(branche `tranche-9-affine-unites`, en relecture) : les cinq gestes s'entraînent dans l'onglet
+Gestes ; natures `isoler`, `calculer`, `affine`, `choisir` ; `formules.js`, `graphes.js` ;
+trente et un gabarits ; captures lues. Après fusion : **conteneur à reconstruire par Jérôme**,
+puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -130,11 +128,10 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». Étape 0 validée, étape 1 livrée (tranche 7), étape 2 à moitié
-   (tranche 8 : trois gestes). Suite : **tranche 9** = `G_AFFINE` (tableaux, graphes SVG, pente
-   et ordonnée dans deux trous) et `G_UNITES` (conversions, homogénéité, boutons d'unités),
-   même méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-8-*` avant. Puis étape 3
-   (fiche, exercices E1-E4, entrée Physique, accueil à portes).
+   pas envie de bâcler ». Étapes 0, 1, 2 faites (tranches 7, 8, 9). Suite : **étape 3** =
+   fiche du modèle (`fiche.js`), exercices E1-E4 en étapes lecture/geste (`physique.js`,
+   nature `choisir` pour LOI, GRANDEUR, UNITE), entrée Physique et accueil à portes ; même
+   méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-9-*` avant.
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : une tranche chacun ; ordre avec le 2 non tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
@@ -147,4 +144,5 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
 - **05/11/2026** — Tranche 7 en production. Étape 2 conçue ; tranche 8 exécutée, relue, fusionnée
   (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
-  et `saul`. Tranche sécurité (appareils de confiance, TOTP) conçue, exécutée, relue, en production.
+  et `saul`. Sécurité (appareils de confiance, TOTP) en production. Tranche 9 (affine, unités,
+  graphes) conçue, exécutée.

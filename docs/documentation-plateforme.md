@@ -7,7 +7,7 @@
 > dit *où on en est*. À relire avant de reprendre le travail après une
 > coupure, et à compléter à la fin de chaque tranche.
 >
-> Dernière mise à jour : **5 novembre 2026**, après la tranche sécurité.
+> Dernière mise à jour : **5 novembre 2026**, après la tranche 9.
 
 ---
 
@@ -20,8 +20,8 @@
 | **Quoi** | Un exerciseur de calcul algébrique : développer, factoriser, résoudre — sur téléphone, en séries de 10 exercices |
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
-| **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; 3 gestes de physique entraînables dans l’onglet Gestes (17 gabarits, formes nues et habillées), 2 à venir ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
-| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **391 tests** verts, cent vingt commits |
+| **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; les 5 gestes de physique entraînables dans l’onglet Gestes (31 gabarits, formes nues et habillées, tableaux et graphes) ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs et appareils de confiance ; progression en version 2 |
+| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **419 tests** verts, cent vingt commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
 Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
@@ -302,6 +302,30 @@ expiration, blocage après cinq TOTP faux même en rejouant le cookie) ; capture
 clair et sombre : seconde étape, erreurs, code en gros avec compte à rebours,
 appareil listé et retiré.
 
+### Tranche 9 — la loi affine, les unités, et les graphes (5 novembre 2026)
+
+La seconde moitié de l'étape 2 : les cinq gestes de la chute libre s'entraînent.
+Décisions : lecture sur un graphe habillé tolérée à 5 % (10 pour 9,8), 2 % sur
+un tableau, exacte en nu ; l'atelier affine pose les trois questions (la loi à
+écrire, la nature de la relation, et le graphe comme le tableau) ; conversions à
+valeurs qui tombent juste.
+
+- `graphes.js` : un tableau de valeurs et un graphe SVG fabriqués à partir de
+  données, en pur (viewBox fixe, grille au pas donné, points gros, droite
+  prolongée jusqu'à l'axe des ordonnées pour y lire b, 0 toujours dans l'échelle).
+- Deux natures de réponse : **affine** (pente et ordonnée dans la loi elle-même,
+  `y = □·x + □`, trous entiers avec signe en nu, champs décimaux en habillé) et
+  **choisir** (des boutons qui portent chacun le code d'erreur qu'ils révèlent :
+  la nature des étapes de lecture des exercices à venir).
+- Quatorze gabarits : la loi depuis un tableau ou un graphe (x de 1 à 5, pour
+  que l'ordonnée se déduise), « proportionnelle, affine ou ni l'une ni l'autre »
+  avec `x²` ou `z = ½·g·t²` en embuscade, `v = g·t` (+ v₀ une fois sur deux),
+  conversions km/h, m/s, ms, cm, km, et l'homogénéité d'une formule avec les
+  formules dessinées. `AFFINE_MANQUEE` ajouté au registre.
+
+**Vérifié** : 419 tests ; captures à 390 px clair et sombre de chaque sorte
+d'item, et de l'onglet Gestes sans plus aucun « Bientôt ».
+
 ---
 
 ## 4. Comment c'est construit
@@ -309,8 +333,8 @@ appareil listé et retiré.
 ### Les couches, dans l'ordre des dépendances
 
 ```
-hasard → moteur → gabarits → natures → formules → gabarits-physique → graphe
-       → erreurs → distracteurs → tuiles, chasse → migration → adaptatif
+hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique
+       → graphe → erreurs → distracteurs → tuiles, chasse → migration → adaptatif
        → creature → saisie → defi → suivi, devoirs → interface, parent
 ```
 
@@ -324,14 +348,14 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | Fichier | Lignes | Rôle |
 |---|---|---|
 | `client/js/gabarits.js` | 1037 | les exercices d'algèbre, niveau par niveau, et leurs erreurs connues |
-| `client/js/gabarits-physique.js` | 675 | les dix-sept gabarits des gestes de physique, nus et habillés |
+| `client/js/gabarits-physique.js` | 1074 | les trente et un gabarits des cinq gestes de physique, nus et habillés |
 | `client/js/interface.js` | 600 | l'écran de jeu, l'onglet Gestes et l'atelier |
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |
 | `client/js/adaptatif.js` | 387 | l'engin et son `CONFIG` |
 | `serveur.js` | 470 | connexion à deux étapes, gardes, progression, devoirs, appareils |
 | `client/style.css` | 300 | toute la mise en forme |
-| `client/js/natures.js` | 277 | le registre des natures de réponse, isoler et calculer compris |
+| `client/js/natures.js` | 330 | le registre des natures de réponse : six natures |
 | `client/js/moteur.js` | 259 | les polynômes |
 | `client/js/parent.js` | 255 | la page parent |
 | `client/donnees/gestes.js` | 254 | le registre des gestes (une donnée) |
@@ -339,6 +363,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/creature.js` | 220 | le dragon |
 | `client/js/graphe.js` | 217 | la lecture du registre, la réunion des familles |
 | `client/js/stockage.js` | 202 | local d'abord, serveur ensuite |
+| `client/js/graphes.js` | 114 | tableaux de valeurs et graphes SVG |
 | `client/js/formules.js` | 167 | racines, fractions, nombres |
 | `client/js/suivi.js` | 144 | les calculs du suivi |
 | `client/js/chasse.js` | 142 | chasse l'erreur |
@@ -484,10 +509,9 @@ explicite vers le serveur, sinon Let's Encrypt échoue.
 ## 7. Ce qui reste à faire
 
 **Le module « chute libre »** (brief dans `/opt/dev-aide/docs/`), étape par
-étape, chacune une tranche : 2. **(tranche 8 faite pour trois gestes)** — reste
-l'**arrêt : test sur téléphone par l'élève** d'une isolation sous racine, puis
-la tranche 9 : la loi affine (tableaux, graphes SVG) et les unités (conversions,
-homogénéité) ; 3. la fiche et les exercices E1 à E4 ; 4. le routage
+étape, chacune une tranche : 2. **faite** (tranches 8 et 9) — reste l'**arrêt :
+test sur téléphone par l'élève** d'une isolation sous racine ; 3. la fiche et
+les exercices E1 à E4, l'entrée Physique, l'accueil à portes ; 4. le routage
 vers l'atelier et le retour ; 5. la porte mathématiques et E5 à E7 ; 6. l'engin
 étendu et la page parent complète ; 7. l'attribut de la créature ; 8. le bonus
 lancer vertical ; 9-10. documentation et déploiement.
