@@ -119,14 +119,14 @@ correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne 
 passe forts, dans `/root/algebre-comptes-enfants.txt`). `come` reprend son ancienne progression.
 **Sécurité** : second facteur sur appareil inconnu
 (code lu sur la page parent pour un enfant, TOTP pour le parent), appareils de confiance
-révocables. Fusionnée dans `main` le 05/11. Mise en service : reconstruire, puis `compte.js totp
-jerome` dans le NOUVEAU conteneur (l'ancien n'a pas la commande), se reconnecter, puis un code
-par enfant depuis la page parent. Proposition 2 (limite d'essais, journal, en-têtes) attend.
+révocables. **En production depuis le 05/11** : TOTP de `jerome` activé, son ordinateur de
+confiance ; reste un code par enfant depuis la page parent, à leur première connexion.
+Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 
-1. **Mettre la sécurité en service** (voir « Comptes ») et reconstruire le conteneur (tranche 8
-   et correctifs attendent aussi) ; puis l'arrêt du brief : Côme saisit `t = √(2z/g)`.
+1. **L'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone (atelier « isoler sous un
+   carré », forme habillée après trois items nus) ; son retour décide des retouches.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
@@ -147,4 +147,4 @@ par enfant depuis la page parent. Proposition 2 (limite d'essais, journal, en-t�
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
 - **05/11/2026** — Tranche 7 en production. Étape 2 conçue ; tranche 8 exécutée, relue, fusionnée
   (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
-  et `saul`. Tranche sécurité (appareils de confiance, TOTP) conçue, validée, exécutée.
+  et `saul`. Tranche sécurité (appareils de confiance, TOTP) conçue, exécutée, relue, en production.
