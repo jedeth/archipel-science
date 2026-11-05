@@ -310,3 +310,18 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .geste .details { margin: 2px 0 6px; font-size: 0.9rem; color: var(--texte-doux); }
 .geste .entrainer { margin-top: 4px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-size: 0.95rem; font-weight: 600; }
 .geste .entrainer:disabled { border-color: var(--bord); color: var(--texte-doux); font-weight: 400; }
+
+/* ── Sécurité : seconde étape de connexion, appareils de confiance ─────────── */
+.secondaire { margin-left: 8px; padding: 12px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#champ-code { font-size: 1.4rem; letter-spacing: 0.15em; text-align: center; }
+.bandeau-alerte { padding: 12px 16px; border: 2px solid var(--faux); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); font-size: 0.95rem; }
+.bandeau-alerte code { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.appareil { padding: 8px 0; border-top: 1px solid var(--bord); }
+.appareil .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.appareil .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.appareil .details { margin: 2px 0 6px; font-size: 0.9rem; color: var(--texte-doux); }
+.appareil .retirer { padding: 6px 12px; border: 1px solid var(--faux); border-radius: var(--rayon); background: var(--fond-carte); color: var(--faux); font-size: 0.95rem; }
+.zone-code { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bord); }
+.autoriser { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
+/* Le code à lire à l'enfant : gros, espacé, chiffres alignés. */
+.code-autorisation { margin: 10px 0 4px; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; color: var(--accent); }

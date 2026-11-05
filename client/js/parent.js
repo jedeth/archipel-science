@@ -2,7 +2,8 @@
 //
 // Rôle : lire les données par les routes /api/parent/* et les afficher ;
 // donner, clore et supprimer des devoirs ; réinitialiser une compétence ou
-// tout. Elle ne calcule rien elle-même : suivi.js et devoirs.js font les
+// tout ; voir et retirer les appareils de confiance, générer le code qui
+// autorise un nouvel appareil (tranche sécurité). Elle ne calcule rien elle-même : suivi.js et devoirs.js font les
 // calculs, testés en Node. Elle n'écrit jamais la progression d'un enfant :
 // seule la réinitialisation la touche, et c'est le serveur qui la fait.
 // Dernier fichier de la couche cliente, avec interface.js.
@@ -17,7 +18,7 @@ import { creerProgression } from './adaptatif.js';
 const $ = (id) => document.getElementById(id);
 
 // L'état de la page : l'enfant choisi et ce qu'on a lu pour lui.
-const etat = { eleves: [], eleve: null, progression: null, devoirs: [] };
+const etat = { eleves: [], eleve: null, progression: null, devoirs: [], compte: null };
 
 /**
  * Un appel à l'API. Renvoie le JSON ; lève avec le message du serveur en cas
@@ -234,11 +235,105 @@ async function reinitialiser(corps, question) {
   await recharger();
 }
 
+// ── Appareils de confiance ───────────────────────────────────────────────────
+
+/** « 13 oct. 14:05 » pour une liste serrée ; un tiret si la date est illisible. */
+function dateBreve(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return `${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+/** Les comptes à montrer : les enfants, puis le parent lui-même. */
+function comptesPourAppareils() {
+  return [...etat.eleves.map((e) => e.identifiant), etat.compte.identifiant];
+}
+
+/**
+ * La section Appareils : pour chaque compte, ses appareils (nom, dates, un
+ * bouton Retirer) et, pour un enfant, le bouton qui génère un code. Le code
+ * s'affiche en gros, avec un compte à rebours de dix minutes ; le serveur ne
+ * le rend qu'une fois, on ne le redemande jamais sans le dire.
+ */
+async function rendreAppareils() {
+  const { appareils } = await api('/api/parent/appareils');
+  const conteneur = $('liste-appareils');
+  conteneur.innerHTML = '';
+  for (const compte of comptesPourAppareils()) {
+    const bloc = document.createElement('section');
+    bloc.className = 'niveau';
+    const estMoi = compte === etat.compte.identifiant;
+    bloc.innerHTML = `<h3>${echapperHtml(compte)}${estMoi ? ' (toi)' : ''}</h3>`;
+    const miens = appareils.filter((a) => a.compte === compte);
+    if (miens.length === 0) bloc.insertAdjacentHTML('beforeend', '<p class="note">Aucun appareil connu.</p>');
+    for (const a of miens) {
+      const ligne = document.createElement('div');
+      ligne.className = 'appareil';
+      ligne.innerHTML = `<div class="ligne"><span>${echapperHtml(a.nom)}${a.courant ? ' <strong>· celui-ci</strong>' : ''}</span><span class="etat">vu ${dateBreve(a.dernierUsage)}</span></div><p class="details">connu depuis le ${dateBreve(a.creeLe)}</p>`;
+      const retirer = document.createElement('button');
+      retirer.type = 'button';
+      retirer.className = 'retirer';
+      retirer.textContent = 'Retirer';
+      retirer.addEventListener('click', async () => {
+        const question = a.courant ? 'Retirer CET appareil ? Ta prochaine connexion demandera ton code d’application.' : `Retirer cet appareil de ${compte} ? Sa prochaine connexion demandera un code.`;
+        if (!confirm(question)) return;
+        await api(`/api/parent/appareils/${a.id}`, { method: 'DELETE' });
+        await rendreAppareils();
+      });
+      ligne.append(retirer);
+      bloc.append(ligne);
+    }
+    if (!estMoi) {
+      const zone = document.createElement('div');
+      zone.className = 'zone-code';
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'autoriser';
+      bouton.textContent = 'Autoriser un nouvel appareil';
+      const affichage = document.createElement('p');
+      affichage.className = 'code-autorisation';
+      affichage.hidden = true;
+      const detail = document.createElement('p');
+      detail.className = 'note';
+      detail.hidden = true;
+      let minuterie = null;
+      bouton.addEventListener('click', async () => {
+        const { code, expireLe } = await api(`/api/parent/codes/${compte}`, { method: 'POST' });
+        affichage.textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
+        affichage.hidden = false;
+        detail.hidden = false;
+        bouton.textContent = 'Un autre code';
+        clearInterval(minuterie);
+        // Le compte à rebours : dix minutes, puis le code ne vaut plus rien.
+        const tic = () => {
+          const reste = Math.max(0, Math.round((Date.parse(expireLe) - Date.now()) / 1000));
+          detail.textContent = reste > 0
+            ? `${compte} le tape après son mot de passe. Une seule fois ; encore ${Math.floor(reste / 60)} min ${String(reste % 60).padStart(2, '0')} s.`
+            : 'Ce code a expiré : génère-en un autre.';
+          if (reste === 0) clearInterval(minuterie);
+        };
+        tic();
+        minuterie = setInterval(tic, 1000);
+      });
+      zone.append(bouton, affichage, detail);
+      bloc.append(zone);
+    }
+    conteneur.append(bloc);
+  }
+  $('appareils').hidden = false;
+}
+
 // ── Démarrage ────────────────────────────────────────────────────────────────
 
 async function demarrer() {
   const compte = await api('/api/compte');
+  etat.compte = compte;
   $('compte-nom').textContent = `Connecté : ${compte.identifiant}`;
+  // Un parent sans code d'application : le bandeau, avec la commande à lancer.
+  if (compte.avertissement === 'totp') {
+    $('avertissement-compte').textContent = compte.identifiant;
+    $('avertissement-totp').hidden = false;
+  }
   $('deconnexion').addEventListener('click', async () => {
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
@@ -248,6 +343,7 @@ async function demarrer() {
   rendreFormulaire();
   rendreReinitialisation();
   etat.eleves = await api('/api/parent/eleves');
+  await rendreAppareils(); // avant tout : même sans enfant, le parent voit ses appareils
   if (etat.eleves.length === 0) { $('vide').hidden = false; return; }
   await choisirEleve(etat.eleves[0].identifiant);
 }
