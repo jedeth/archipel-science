@@ -134,8 +134,7 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
    et ordonnée dans deux trous) et `G_UNITES` (conversions, homogénéité, boutons d'unités),
    même méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-8-*` avant. Puis étape 3
    (fiche, exercices E1-E4, entrée Physique, accueil à portes).
-3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : contenu nouveau dans
-   l'architecture connue, une tranche chacun. L'ordre avec le point 2 n'est pas tranché.
+3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : une tranche chacun ; ordre avec le 2 non tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
 ## Journal
@@ -146,7 +145,6 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
   supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Tranche 7 en production, migration v2 vérifiée sur le profil réel. Conception
-  de l'étape 2 validée (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ;
-  tranche 8 exécutée, relue et fusionnée : natures isoler/calculer, formules, dix-sept gabarits,
-  atelier, onglet Gestes. Conteneur à reconstruire par Jérôme.
+- **05/11/2026** — Tranche 7 en production, migration v2 vérifiée. Conception de l'étape 2 validée
+  (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ; tranche 8 exécutée, relue
+  et fusionnée (isoler/calculer, formules, dix-sept gabarits, atelier). Conteneur à reconstruire.
