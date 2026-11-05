@@ -1,7 +1,7 @@
 // test/trous.test.js — les fonctions pures du composant de saisie.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interpreterSaisie, valeurDuTrou, solutionsDepuis, canoniqueDepuis, isolationDepuis, calculDepuis } from '../client/js/trous.js';
+import { interpreterSaisie, valeurDuTrou, solutionsDepuis, canoniqueDepuis, isolationDepuis, calculDepuis, affineDepuis } from '../client/js/trous.js';
 
 test('interpreterSaisie garde les chiffres et repère le moins', () => {
   assert.deepEqual(interpreterSaisie('12'), { chiffres: '12', basculer: false });
@@ -55,4 +55,11 @@ test('Important 2 : un trou sans signe ignore le moins tapé (valeurDuTrou avec 
   assert.equal(valeurDuTrou('−', '3', true), 3, 'le signe caché ne compte pas');
   assert.equal(valeurDuTrou('−', '3', false), -3);
   assert.equal(valeurDuTrou('+', '3', true), 3);
+});
+
+test('affineDepuis : deux nombres, sinon null (un trou vide ne vaut pas zéro)', () => {
+  assert.deepEqual(affineDepuis(-3, 2), { a: -3, b: 2 });
+  assert.deepEqual(affineDepuis(9.8, 0), { a: 9.8, b: 0 });
+  assert.equal(affineDepuis(null, 2), null);
+  assert.equal(affineDepuis(3, null), null);
 });

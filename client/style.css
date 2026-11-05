@@ -325,3 +325,20 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .autoriser { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
 /* Le code à lire à l'enfant : gros, espacé, chiffres alignés. */
 .code-autorisation { margin: 10px 0 4px; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* ── Tranche 9 : tableaux de valeurs, graphes, loi affine, choix ──────────── */
+.valeurs { border-collapse: collapse; margin: 6px 0 4px; font-size: 1.05rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.valeurs th, .valeurs td { border: 1px solid var(--bord); padding: 4px 12px; text-align: center; }
+.valeurs th { background: var(--fond-carte); font-weight: 600; }
+/* Le graphe : pleine largeur, grille discrète, points et droite en accent. */
+.graphe { display: block; width: 100%; max-width: 360px; height: auto; margin: 6px 0 4px; font-weight: 400; }
+.graphe .grille-x, .graphe .grille-y { stroke: var(--bord); stroke-width: 1; }
+.graphe .axe-x, .graphe .axe-y { stroke: var(--texte); stroke-width: 1.5; }
+.graphe .graduation { font-size: 11px; fill: var(--texte-doux); }
+.graphe .nom-axe { font-size: 12px; font-weight: 600; fill: var(--texte); }
+.graphe .point { fill: var(--accent); stroke: var(--fond-carte); stroke-width: 1.5; }
+.graphe .droite { stroke: var(--accent); stroke-width: 2; opacity: 0.7; }
+/* Les champs décimaux d'une loi habillée : un peu plus étroits que le champ de calcul. */
+.saisie input.nombre.etroit { width: 86px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+/* Les boutons d'une étape de lecture : du texte ou une formule, pleine largeur. */
+.choix-lecture button { font-size: 1.05rem; }

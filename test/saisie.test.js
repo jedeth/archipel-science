@@ -37,3 +37,13 @@ test('consignePour et messageVidePour : isoler (avec ou sans calcul), calculer, 
   assert.equal(consignePour(calc), 'Calcule :');
   assert.equal(messageVidePour(calc), 'Écris la valeur.');
 });
+
+test('consignePour et messageVidePour : affine et choisir (tranche 9)', async () => {
+  const { construireItemPhysique } = await import('../client/js/gabarits-physique.js');
+  const affine = { ...construireItemPhysique('GN_AFFINE_TABLEAU', { a: 2, b: 1 }), mode: 'trous' };
+  assert.equal(consignePour(affine), 'Pente et ordonnée à l’origine :');
+  assert.equal(messageVidePour(affine), 'Remplis la pente et l’ordonnée à l’origine (0 se tape).');
+  const choix = { ...construireItemPhysique('GH_HOMOGENEITE', { cible: 's' }), mode: 'trous' };
+  assert.equal(consignePour(choix), 'Choisis :');
+  assert.equal(messageVidePour(choix), 'Choisis une réponse.');
+});

@@ -81,6 +81,15 @@ export function isolationDepuis(forme, coefficients, texteValeur, avecCalcul) {
 }
 
 /**
+ * Une loi affine : les deux valeurs doivent être des nombres (un trou vide
+ * vaut null, pas zéro : « b = 0 » se tape).
+ * Reçoit : la pente lue et l'ordonnée lue. Renvoie : { a, b } ou null.
+ */
+export function affineDepuis(a, b) {
+  return typeof a === 'number' && typeof b === 'number' ? { a, b } : null;
+}
+
+/**
  * Un calcul : le texte doit être un nombre.
  * Reçoit : le texte du champ. Renvoie : { valeur } ou null.
  */
@@ -429,6 +438,71 @@ export function rendreCalcul(conteneur, item, surValider) {
   return {
     lire: () => calculDepuis(champ.champ.value),
     focus: () => champ.focus(),
+  };
+}
+
+// ── Affine et choisir (tranche 9) ────────────────────────────────────────────
+
+/**
+ * Une loi affine à écrire : « y = [ ]·x + [ ] », la pente puis l'ordonnée à
+ * l'origine dans la loi elle-même. En nu, deux trous entiers avec bouton de
+ * signe (b peut être négatif) ; en habillé, deux champs décimaux (la pente
+ * vaut 9,8) et le signe se tape dans le champ.
+ * Reçoit : le conteneur, l'item (lettres, entier), la fonction de validation.
+ * Renvoie : { lire() → { a, b } | null, focus() }.
+ */
+export function rendreAffine(conteneur, item, surValider) {
+  conteneur.innerHTML = '';
+  const zone = document.createElement('div');
+  zone.className = 'expression saisie';
+  const { x, y } = item.lettres;
+  const a = item.entier ? creerTrou('pente') : creerChampNombre('pente', { decimal: true });
+  const b = item.entier ? creerTrou('ordonnée à l’origine') : creerChampNombre('ordonnée à l’origine', { decimal: true });
+  if (!item.entier) { a.element.classList.add('etroit'); b.element.classList.add('etroit'); }
+  zone.append(`${y}`, operateur('='), a.element, `·${x}`, operateur('+'), b.element);
+  conteneur.append(zone);
+  if (!item.entier) {
+    const precision = document.createElement('p');
+    precision.className = 'precision';
+    precision.textContent = 'Virgule ou point ; un signe moins se tape dans la case.';
+    conteneur.append(precision);
+  }
+  brancherEntree([a, b], surValider);
+  return {
+    lire: () => affineDepuis(a.lire(), b.lire()),
+    focus: () => a.focus(),
+  };
+}
+
+/**
+ * Un choix parmi des options (une étape de lecture) : des boutons pleine
+ * largeur, dans un ordre tiré au hasard pour que la bonne ne soit jamais à la
+ * même place. Toucher sélectionne ; Valider confirme.
+ * Reçoit : le conteneur, l'item (options), le générateur.
+ * Renvoie : { lire() → { choix } | null, focus() }.
+ */
+export function rendreChoix(conteneur, item, hasard) {
+  conteneur.innerHTML = '';
+  const boutons = document.createElement('div');
+  boutons.className = 'formes pleine-largeur choix-lecture';
+  boutons.setAttribute('role', 'group');
+  boutons.setAttribute('aria-label', 'Choisir une réponse');
+  let choisi = null;
+  for (const option of melanger([...item.options], hasard)) {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.innerHTML = option.html;
+    bouton.setAttribute('aria-pressed', 'false');
+    bouton.addEventListener('click', () => {
+      choisi = option.id;
+      for (const b of boutons.children) b.setAttribute('aria-pressed', String(b === bouton));
+    });
+    boutons.append(bouton);
+  }
+  conteneur.append(boutons);
+  return {
+    lire: () => (choisi === null ? null : { choix: choisi }),
+    focus: () => boutons.firstChild.focus(),
   };
 }
 

@@ -8,7 +8,7 @@
 
 import { versHtml } from './moteur.js';
 import { CONFIG } from './adaptatif.js';
-import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique, rendreIsolation, rendreCalcul } from './trous.js';
+import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique, rendreIsolation, rendreCalcul, rendreAffine, rendreChoix } from './trous.js';
 import { preparerTuiles, rendreTuiles } from './tuiles.js';
 import { preparerChasse, rendreChasse } from './chasse.js';
 
@@ -23,6 +23,8 @@ const CONSIGNES = {
     isoler: 'Choisis la forme, puis remplis :',
     isoler_calcul: 'Choisis la forme, remplis, puis calcule :',
     calculer: 'Calcule :',
+    affine: 'Pente et ordonnée à l’origine :',
+    choisir: 'Choisis :',
   },
   tuiles: {
     developper: 'Développe et réduis, avec les tuiles :',
@@ -48,6 +50,8 @@ const MESSAGES_VIDE = {
     isoler: 'Choisis la forme et remplis ses trous.',
     isoler_calcul: 'Choisis la forme, remplis ses trous et écris la valeur calculée.',
     calculer: 'Écris la valeur.',
+    affine: 'Remplis la pente et l’ordonnée à l’origine (0 se tape).',
+    choisir: 'Choisis une réponse.',
   },
   tuiles: 'Pose au moins une tuile.',
   chasse: 'Choisis une proposition.',
@@ -94,6 +98,8 @@ export function rendreSaisie(conteneur, item, hasard, surValider) {
   if (item.sens === 'factoriser') return rendreFactorisation(conteneur, item, surValider);
   if (item.sens === 'isoler') return rendreIsolation(conteneur, item, hasard, surValider);
   if (item.sens === 'calculer') return rendreCalcul(conteneur, item, surValider);
+  if (item.sens === 'affine') return rendreAffine(conteneur, item, surValider);
+  if (item.sens === 'choisir') return rendreChoix(conteneur, item, hasard);
   if (item.sens === 'resoudre') return rendreSolutions(conteneur, surValider);
   return rendreCanonique(conteneur, surValider);
 }
