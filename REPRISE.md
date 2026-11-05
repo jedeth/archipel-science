@@ -58,11 +58,9 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   05/11). Si l'appli va vers l'analyse (lycée), prévoir une vraie bibliothèque de formules
   à zones remplissables, étape à part.
 - **Tout en entiers** dans les maths (la physique calcule en décimal, à part) ; `−` à l'affichage.
-- **Mobile d'abord** : vérifié à 390 px, marge 16 px, aucun défilement horizontal,
-  thèmes clair et sombre, `inputmode="numeric"`.
-- **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier,
-  en-tête de fonction (Reçoit / Renvoie), commentaire sur chaque ligne non évidente.
-  Jérôme lit le code pour apprendre : c'est une exigence, pas une politesse.
+- **Mobile d'abord** : 390 px, marge 16 px, pas de défilement horizontal, clair et sombre.
+- **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier et de fonction
+  (Reçoit / Renvoie), chaque ligne non évidente. Jérôme lit le code pour apprendre : une exigence.
 - **Le serveur traite la progression comme opaque** : il ne regarde que `modifieLe`
   pour détecter les conflits entre appareils. Ne pas lui faire valider la structure.
 - **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture.
