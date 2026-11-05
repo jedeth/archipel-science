@@ -20,7 +20,7 @@
 | **Quoi** | Un exerciseur de calcul algébrique : développer, factoriser, résoudre — sur téléphone, en séries de 10 exercices |
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
-| **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; 3 gestes de physique entraînables dans l'onglet Gestes (16 gabarits, formes nues et habillées), 2 à venir ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
+| **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; 3 gestes de physique entraînables dans l’onglet Gestes (17 gabarits, formes nues et habillées), 2 à venir ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
 | **Taille** | ~6 900 lignes de code commentées, 3 500 lignes de tests, **364 tests** verts, un peu plus de cent commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
@@ -241,7 +241,7 @@ trous aient un contenu) ; l'entrée Gestes en **quatrième onglet** (l'accueil �
 portes attendra la porte Physique) ; dans l'atelier, **forme nue d'abord**
 (trois tentatives) puis mélange à parts égales ; `y² = a·x` ajouté en nu.
 
-- `gabarits-physique.js` : **seize gabarits**, même moule que l'algèbre, pour
+- `gabarits-physique.js` : **dix-sept gabarits**, même moule que l'algèbre, pour
   `G_PROD_QUOT` (7), `G_CARRE` (5) et `G_ISOLER_CARRE` (5). Un gabarit est nu
   (`GN_`) ou habillé (`GH_`, grandeurs physiques, g = 9,8) ; une forme nue et
   sa jumelle habillée partagent structures et codes d'erreur, c'est ce qui
@@ -294,7 +294,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | Fichier | Lignes | Rôle |
 |---|---|---|
 | `client/js/gabarits.js` | 1037 | les exercices d'algèbre, niveau par niveau, et leurs erreurs connues |
-| `client/js/gabarits-physique.js` | 675 | les seize gabarits des gestes de physique, nus et habillés |
+| `client/js/gabarits-physique.js` | 675 | les dix-sept gabarits des gestes de physique, nus et habillés |
 | `client/js/interface.js` | 600 | l'écran de jeu, l'onglet Gestes et l'atelier |
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |

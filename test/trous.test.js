@@ -50,3 +50,9 @@ test('calculDepuis : un nombre ou rien', () => {
   assert.equal(calculDepuis(''), null);
   assert.equal(calculDepuis('x'), null);
 });
+
+test('Important 2 : un trou sans signe ignore le moins tapé (valeurDuTrou avec sansSigne)', () => {
+  assert.equal(valeurDuTrou('−', '3', true), 3, 'le signe caché ne compte pas');
+  assert.equal(valeurDuTrou('−', '3', false), -3);
+  assert.equal(valeurDuTrou('+', '3', true), 3);
+});

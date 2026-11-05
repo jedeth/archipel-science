@@ -1,4 +1,4 @@
-// test/gabarits-physique.test.js — les seize gabarits des trois gestes algébriques de la chute libre.
+// test/gabarits-physique.test.js — les dix-sept gabarits des trois gestes algébriques de la chute libre.
 //
 // Ce que ce test protège : chaque gabarit fabrique une infinité d'items ; sur
 // cent tirages, chaque erreur de sa table doit être RECONNUE par le juge sous
@@ -20,7 +20,7 @@ const IDS = [
   'GN_ISOLER_K', 'GN_ISOLER_DEMI', 'GN_ISOLER_Y2', 'GH_ISOLER_T', 'GH_ISOLER_V',
 ];
 
-test('seize gabarits, chacun d’un seul geste de physique, avec les champs du moule', () => {
+test('dix-sept gabarits, chacun d’un seul geste de physique, avec les champs du moule', () => {
   assert.deepEqual(GABARITS_PHYSIQUE.map((g) => g.id), IDS);
   for (const g of GABARITS_PHYSIQUE) {
     assert.equal(g.competences.length, 1, g.id);
@@ -197,4 +197,49 @@ test('la forme nue et la forme habillée d’un même squelette partagent struct
     assert.equal(nue.catalogueFormes[id].code, habillee.catalogueFormes[id].code);
   }
   assert.equal(NATURES.isoler.html(habillee, { forme: 'racine_tout', coefficients: { a: 2, b: 1 } }).includes('g'), true, 'les lettres de physique');
+});
+
+// ── Relecture : les Important reproduits ────────────────────────────────────
+test('Important 1 : la réponse arrondie à deux chiffres significatifs est acceptée, pour la juste et pour une erreur nommée', () => {
+  const chute2 = construireItemPhysique('GH_CHUTE_Z', { n: 2 }); // 19,6 m
+  assert.deepEqual(diagnostiquer(chute2, { valeur: 20 }), { juste: true });
+  const chute6 = construireItemPhysique('GH_CHUTE_Z', { n: 6 }); // 176,4 m
+  assert.deepEqual(diagnostiquer(chute6, { valeur: 180 }), { juste: true });
+  const chute4 = construireItemPhysique('GH_CHUTE_Z', { n: 4 }); // 78,4 m ; DEMI_OUBLIE = 156,8
+  assert.equal(diagnostiquer(chute4, { valeur: 160 }).code, 'DEMI_OUBLIE');
+  const ec = construireItemPhysique('GH_EC', { m: 1, v: 5 }); // 12,5 J
+  assert.deepEqual(diagnostiquer(ec, { valeur: 13 }), { juste: true });
+  assert.equal(diagnostiquer(ec, { valeur: 14 }).code, 'CALCUL');
+});
+
+test('Important 3 et 4 : la chasse ne montre ni deux propositions identiques ni une case vide, sur tous les tirages', () => {
+  for (const g of GABARITS_PHYSIQUE.filter((x) => x.modes.includes('chasse'))) {
+    const h = creerHasard(42);
+    for (let i = 0; i < 100; i++) {
+      const item = tirerItemPhysique(g, h);
+      const { propositions } = preparerChasse(item, creerHasard(i));
+      const htmls = propositions.map((p) => p.html);
+      assert.equal(new Set(htmls).size, htmls.length, `${g.id} : propositions jumelles ${JSON.stringify(htmls)}`);
+      for (const html of htmls) assert.ok(!html.includes('□'), `${g.id} : une case vide dans ${html}`);
+    }
+  }
+});
+
+test('Important 3 : GN_ISOLER_DEMI ne tire plus k = 2 (√(2y/2) = √y effacerait la différence avec la racine partielle)', () => {
+  const h = creerHasard(5);
+  const g = GABARITS_PHYSIQUE.find((x) => x.id === 'GN_ISOLER_DEMI');
+  for (let i = 0; i < 200; i++) assert.notEqual(g.tirer(h).k, 2);
+});
+
+test('Minor : CARRE_DU_DEMI ne coïncide jamais avec DEMI_OUBLIE (k = 4, m = 4 exclus), et les erreurs de coefficients passent avant celles de forme', () => {
+  const h = creerHasard(8);
+  for (let i = 0; i < 200; i++) {
+    assert.notEqual(GABARITS_PHYSIQUE.find((x) => x.id === 'GN_DEMI_EVAL').tirer(h).k, 4);
+    assert.notEqual(GABARITS_PHYSIQUE.find((x) => x.id === 'GH_EC').tirer(h).m, 4);
+    assert.ok(GABARITS_PHYSIQUE.find((x) => x.id === 'GH_PROD_T').tirer(h).n >= 2);
+    assert.ok(GABARITS_PHYSIQUE.find((x) => x.id === 'GH_ISOLER_T').tirer(h).n >= 2);
+  }
+  const demi = construireItemPhysique('GN_ISOLER_DEMI', { k: 8 });
+  const codes = GABARITS_PHYSIQUE.find((x) => x.id === 'GN_ISOLER_DEMI').erreursConnues(demi).map((e) => e.code);
+  assert.deepEqual(codes.slice(0, 2), ['FACTEUR_2_OUBLIE', 'DEMI_MAL_PASSE'], 'la chasse prend la table dans l’ordre');
 });

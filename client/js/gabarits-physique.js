@@ -65,8 +65,8 @@ function erreursNumeriquesNettes(item, liste) {
   const gardees = [];
   for (const e of liste) {
     const valeur = net(e.valeur);
-    if (proche(valeur, item.attendu.valeur, item.tolerance)) continue;
-    if (gardees.some((g) => proche(valeur, g.reponse.valeur, item.tolerance))) continue;
+    if (proche(valeur, item.attendu.valeur, item.tolerance, item.chiffres)) continue;
+    if (gardees.some((g) => proche(valeur, g.reponse.valeur, item.tolerance, item.chiffres))) continue;
     gardees.push({ reponse: { valeur }, code: e.code, message: e.message });
   }
   return gardees;
@@ -195,7 +195,8 @@ function erreursDeForme(item) {
   const { forme: bonne, coefficients } = item.attendu;
   return item.formes.filter((id) => id !== bonne).map((id) => {
     const f = item.catalogueFormes[id];
-    const c = id === 'inverse' && coefficients.a !== undefined ? { a: coefficients.b, b: coefficients.a } : { ...coefficients };
+    // L'échange n'a de sens qu'avec deux trous : avec un seul (g = 2z/t²), on garde les coefficients.
+    const c = id === 'inverse' && coefficients.a !== undefined && coefficients.b !== undefined ? { a: coefficients.b, b: coefficients.a } : { ...coefficients };
     return { reponse: { forme: id, coefficients: c }, code: f.code, message: f.message };
   });
 }
@@ -309,7 +310,7 @@ function gabaritProduitQuotientHabille(d) {
 const GH_PROD_T = gabaritProduitQuotientHabille({
   id: 'GH_PROD_T', inc: 't', y: 'v', k: 'g', bonne: 'quotient', avecG: true,
   loiHtml: 'v = g·t', unites: { t: 's', v: 'm/s', g: 'm/s²' },
-  tirer: (h) => ({ n: h.entier(1, 6) }),           // v = 9,8·n : t tombe sur n secondes
+  tirer: (h) => ({ n: h.entier(2, 6) }),           // v = 9,8·n : t tombe sur n secondes ; n ≥ 2 pour que g/v ≠ v/g
   valeurs: ({ n }) => ({ v: net(G * n) }),
   attendu: ({ v }) => v / G,
   faux: ({ v }) => [{ forme: 'inverse', code: 'QUOTIENT_INVERSE', valeur: G / v }, { forme: 'produit', code: 'PRODUIT_AU_LIEU_QUOTIENT', valeur: v * G }],
@@ -415,7 +416,8 @@ const GN_CARRE_EVAL = gabaritCalcul({
 const GN_DEMI_EVAL = gabaritCalcul({
   id: 'GN_DEMI_EVAL', habille: false, inconnue: 'y', unite: null, entier: true,
   // k pair pour que ½·k·n² soit entier ; k ≠ 2, sinon (½·k)² = ½·k et CARRE_DU_DEMI coïncide avec la juste.
-  tirer: (h) => ({ k: h.choisir([4, 6, 8, 10]), n: h.entier(2, 9) }),
+  // k ≠ 4 non plus : (½·4)² = 4 = 4, CARRE_DU_DEMI coïnciderait avec DEMI_OUBLIE.
+  tirer: (h) => ({ k: h.choisir([6, 8, 10]), n: h.entier(2, 9) }),
   enonceHtml: ({ k, n }) => enonce(`y = ½·${k}·x²`, `Calcule y pour x = ${n}.`),
   attendu: ({ k, n }) => (k * n * n) / 2,
   faux: ({ k, n }) => {
@@ -460,8 +462,9 @@ const GH_CHUTE_Z = gabaritCalcul({
 
 const GH_EC = gabaritCalcul({
   id: 'GH_EC', habille: true, inconnue: 'Ec', unite: 'J', entier: false,
-  // m ≠ 2 kg : (½·m)² = ½·m pour m = 2 et CARRE_DU_DEMI coïnciderait avec la juste.
-  tirer: (h) => ({ m: h.entierSauf(1, 9, [2]), v: h.entier(2, 30) }),
+  // m ≠ 2 kg : (½·m)² = ½·m pour m = 2 et CARRE_DU_DEMI coïnciderait avec la juste ;
+  // m ≠ 4 : (½·4)² = 4 et CARRE_DU_DEMI coïnciderait avec DEMI_OUBLIE.
+  tirer: (h) => ({ m: h.entierSauf(1, 9, [2, 4]), v: h.entier(2, 30) }),
   enonceHtml: ({ m, v }) => enonce('Ec = ½·m·v²', `Une masse m = ${m} kg va à v = ${v} m/s. Calcule Ec.`),
   attendu: ({ m, v }) => 0.5 * m * v * v,
   faux: ({ m, v }) => {
@@ -503,8 +506,10 @@ const GN_ISOLER_K = {
 
 const GN_ISOLER_DEMI = {
   id: 'GN_ISOLER_DEMI', competences: ['G_ISOLER_CARRE'], habille: false, sens: 'isoler', modes: ['trous', 'chasse'],
-  // k pair : ½·k reste entier à l'écran et 2/k se réduit.
-  tirer: (h) => ({ k: h.choisir([2, 4, 6, 8, 10]) }),
+  // k pair : ½·k reste entier à l'écran et 2/k se réduit. k ≠ 2 : √(2y/2) = √y
+  // ne se distinguerait plus de la racine partielle √(y)/1, et la chasse
+  // montrerait deux propositions jumelles.
+  tirer: (h) => ({ k: h.choisir([4, 6, 8, 10]) }),
   construire({ k }) {
     const catalogue = formesRacineQuotient('x', 'y');
     const reduite = fractionReduite(2, k); // l'attendu est écrit réduit : √(2y/8) = √(y/4)
@@ -518,10 +523,12 @@ const GN_ISOLER_DEMI = {
   erreursConnues(item) {
     const { k } = item.coefficients;
     const m = messagesRacine({ inc: 'x', y: 'y', k: 'k' });
+    // Les erreurs propres à ce gabarit d'abord : la chasse prend la table dans
+    // l'ordre, et les trois erreurs de forme suffiraient à remplir ses places.
     return [
-      ...erreursDeForme(item),
       { reponse: { forme: 'racine_tout', coefficients: { a: 1, b: k } }, code: 'FACTEUR_2_OUBLIE', message: m.FACTEUR_2_OUBLIE },
       { reponse: { forme: 'racine_tout', coefficients: { a: 1, b: 2 * k } }, code: 'DEMI_MAL_PASSE', message: m.DEMI_MAL_PASSE },
+      ...erreursDeForme(item),
     ];
   },
   correction: (item) => [
@@ -554,7 +561,7 @@ const GN_ISOLER_Y2 = {
 
 const GH_ISOLER_T = {
   id: 'GH_ISOLER_T', competences: ['G_ISOLER_CARRE'], habille: true, sens: 'isoler', modes: ['trous'],
-  tirer: (h) => ({ n: h.entier(1, 6) }), // z = 4,9·n² : t tombe sur n secondes
+  tirer: (h) => ({ n: h.entier(2, 6) }), // z = 4,9·n² : t tombe sur n secondes ; n ≥ 2 pour que 2z/g ≠ t
   construire({ n }) {
     const catalogue = formesRacineQuotient('t', 'z', 'g');
     const z = net(0.5 * G * n * n);
@@ -568,9 +575,9 @@ const GH_ISOLER_T = {
   erreursConnues(item) {
     const m = messagesRacine({ inc: 't', y: 'z', k: 'g' });
     return [
-      ...erreursDeForme(item),
       { reponse: { forme: 'racine_tout', coefficients: { a: 1, b: 1 } }, code: 'FACTEUR_2_OUBLIE', message: m.FACTEUR_2_OUBLIE },
       { reponse: { forme: 'racine_tout', coefficients: { a: 1, b: 2 } }, code: 'DEMI_MAL_PASSE', message: m.DEMI_MAL_PASSE },
+      ...erreursDeForme(item),
     ];
   },
   erreursNumeriques(item) {
@@ -609,8 +616,8 @@ const GH_ISOLER_V = {
   erreursConnues(item) {
     const m = messagesRacine({ inc: 'v', y: 'g·z', k: '' });
     return [
-      ...erreursDeForme(item),
       { reponse: { forme: 'racine_tout', coefficients: { a: 1 } }, code: 'FACTEUR_2_OUBLIE', message: m.FACTEUR_2_OUBLIE },
+      ...erreursDeForme(item),
     ];
   },
   erreursNumeriques(item) {
@@ -651,7 +658,8 @@ export function gabaritPhysiqueParId(id) {
  * Reçoit : l'identifiant et les coefficients tirés.
  * Renvoie : l'item : gabarit, famille, competences, habille, sens, modes,
  *           coefficients, tolerance (0 en nu : entiers exacts ; 2 % en
- *           habillé), ce que construire a produit, et mode: 'trous'.
+ *           habillé), chiffres (significatifs demandés), ce que construire
+ *           a produit, et mode: 'trous'.
  */
 export function construireItemPhysique(id, coefficients) {
   const g = gabaritPhysiqueParId(id);
@@ -664,6 +672,7 @@ export function construireItemPhysique(id, coefficients) {
     modes: g.modes,
     coefficients,
     tolerance: g.habille ? REGLAGES.TOLERANCE : 0,
+    chiffres: REGLAGES.CHIFFRES_SIGNIFICATIFS, // la réponse arrondie à ce nombre de chiffres est acceptée
     ...g.construire(coefficients),
     mode: 'trous',
   };

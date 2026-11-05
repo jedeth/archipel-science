@@ -36,7 +36,8 @@ export function interpreterSaisie(texteBrut) {
 }
 
 /** La valeur d'un trou : null s'il est vide, sinon l'entier signé. */
-export function valeurDuTrou(signe, chiffres) {
+export function valeurDuTrou(signe, chiffres, sansSigne = false) {
+  if (sansSigne) signe = '+'; // un trou sans bouton de signe : un « − » tapé ne compte pas
   if (chiffres === '') return null;
   const absolu = parseInt(chiffres, 10);
   // « −0 » doit valoir 0 tout court : en JavaScript, -0 existe et se compare mal.
@@ -113,7 +114,9 @@ function creerTrou(nom, { sansSigne = false } = {}) {
   champ.setAttribute('aria-label', `coefficient ${nom}`);
   champ.addEventListener('input', () => {
     const { chiffres, basculer } = interpreterSaisie(champ.value);
-    if (basculer) signe.textContent = signe.textContent === '+' ? MOINS : '+';
+    // Sans bouton de signe, un « − » tapé ne bascule rien : il n'y aurait rien
+    // à l'écran pour le montrer, et le coefficient d'une forme est positif.
+    if (basculer && !sansSigne) signe.textContent = signe.textContent === '+' ? MOINS : '+';
     champ.value = chiffres;
   });
 
@@ -125,7 +128,7 @@ function creerTrou(nom, { sansSigne = false } = {}) {
     nom,
     element,
     champ,
-    lire: () => valeurDuTrou(signe.textContent, champ.value),
+    lire: () => valeurDuTrou(signe.textContent, champ.value, sansSigne),
     focus: () => champ.focus(),
   };
 }
@@ -217,14 +220,15 @@ function libelleHtml(libelle) {
  * Affiche le motif d'une forme, jeton par jeton (voir FORMES dans gabarits.js
  * et les formes de gabarits-physique.js).
  * Reçoit : la zone, le motif, le monôme du second terme (algèbre), la
- *          fonction de validation, et { sansSigne } pour des trous sans bouton de signe.
+ *          fonction de validation, et { sansSigne } pour des trous sans bouton
+ *          de signe, { sansEntree } pour laisser l'appelant brancher Entrée.
  * Renvoie : la liste des trous, dans l'ordre de lecture.
  */
-function rendreMotif(zone, motif, second, surValider, { sansSigne = false } = {}) {
+function rendreMotif(zone, motif, second, surValider, { sansSigne = false, sansEntree = false } = {}) {
   zone.innerHTML = '';
   const trous = [];
   rendreJetons(zone, motif, second, trous, sansSigne);
-  brancherEntree(trous, surValider);
+  if (!sansEntree) brancherEntree(trous, surValider); // l'isolation branche elle-même, avec son champ de calcul
   return trous;
 }
 
@@ -365,20 +369,21 @@ function rendreChoixDeForme(conteneur, { ids, libelle, rendre, pleineLargeur = f
  */
 export function rendreIsolation(conteneur, item, hasard, surValider) {
   const ids = melanger([...item.formes], hasard);
-  let champValeur = null;
+  // Le champ de calcul est créé AVANT les formes : Entrée sur le dernier trou
+  // d'une forme y conduit, et Entrée dans le champ valide. Chaque écouteur est
+  // posé une seule fois (les trous sont recréés à chaque choix de forme, pas le champ).
+  const champValeur = item.valeurs ? creerChampNombre(item.inconnue, { decimal: true }) : null;
   const choix = rendreChoixDeForme(conteneur, {
     ids,
     pleineLargeur: true,
     libelle: (id) => motifHtml(item.catalogueFormes[id].motif),
     rendre: (zone, id) => {
-      const trous = rendreMotif(zone, item.catalogueFormes[id].motif, null, surValider, { sansSigne: true });
-      // Entrée sur le dernier trou passe au champ de calcul, s'il existe.
-      if (champValeur) brancherEntree([...trous, champValeur], surValider);
+      const trous = rendreMotif(zone, item.catalogueFormes[id].motif, null, surValider, { sansSigne: true, sansEntree: true });
+      brancherEntree(trous, champValeur ? () => champValeur.focus() : surValider);
       return trous;
     },
   });
-  if (item.valeurs) {
-    champValeur = creerChampNombre(item.inconnue, { decimal: true });
+  if (champValeur) {
     const ligne = document.createElement('div');
     ligne.className = 'expression calcul';
     const unite = item.unites?.[item.inconnue] ?? '';

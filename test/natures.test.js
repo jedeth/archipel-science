@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { egal, polynome } from '../client/js/moteur.js';
 import { construireItem } from '../client/js/gabarits.js';
-import { NATURES, natureDe, cleReponse, reponseJuste, assembler } from '../client/js/natures.js';
+import { NATURES, natureDe, cleReponse, reponseJuste, assembler, proche } from '../client/js/natures.js';
 
 const itemDev = construireItem('N1_DIST_DEV', { k: 3, a: 2, b: -5 }); // 6x − 15
 const itemFact = construireItem('N3_FACT_K', { k: 2, a: 3, b: 4 });   // 6x + 8 = 2(3x + 4)
@@ -151,4 +151,14 @@ test('calculer : clé, html, pas de décalage, juge à la tolérance ou exact', 
   assert.equal(n.juger(entier, { valeur: 47 }, { table: [] }).code, 'CALCUL', 'un entier se juge exactement');
   assert.equal(n.html(entier, { valeur: 48 }), 'y = 48');
   assert.deepEqual(reponseJuste(entier), { valeur: 48 });
+});
+
+test('calculer : la clé tient sur une valeur absente ; proche accepte l’égalité des arrondis', () => {
+  const decimal = { sens: 'calculer', inconnue: 'z', unite: 'm', entier: false, tolerance: 0.02, chiffres: 2, attendu: { valeur: 19.6 } };
+  assert.equal(NATURES.calculer.cle(decimal, { valeur: null }), 'null');
+  assert.equal(proche(20, 19.6, 0.02, 2), true, '20 est 19,6 arrondi à deux chiffres');
+  assert.equal(proche(20, 19.6, 0.02), false, 'sans chiffres : la tolérance seule');
+  assert.equal(proche(21, 19.6, 0.02, 2), false);
+  assert.equal(proche(48, 48, 0, 2), true);
+  assert.equal(proche(47, 48, 0, 2), false, 'exact quand la tolérance est nulle, même arrondi');
 });

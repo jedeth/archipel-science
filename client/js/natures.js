@@ -170,8 +170,8 @@ export const NATURES = {
       }
       if (item.valeurs) {
         if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: 'Il manque la valeur calculée.' };
-        if (!proche(r.valeur, item.attendu.valeur, item.tolerance)) {
-          const erreur = tableNumerique.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance));
+        if (!proche(r.valeur, item.attendu.valeur, item.tolerance, item.chiffres)) {
+          const erreur = tableNumerique.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance, item.chiffres));
           return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
         }
       }
@@ -190,14 +190,15 @@ export const NATURES = {
   // item.tolerance en forme habillée. Pas de bouche-trou : la chasse
   // l'erreur sur une valeur calculée est un QCM de calcul, interdit (brief §15).
   calculer: {
-    cle: (item, r) => (item.entier ? String(r.valeur) : String(arrondirSignificatif(r.valeur, 3))),
+    // Un chiffre de plus que ce qu'on demande à l'élève : deux réponses qui ne diffèrent qu'au-delà sont la même.
+    cle: (item, r) => (typeof r.valeur !== 'number' || item.entier ? String(r.valeur) : String(arrondirSignificatif(r.valeur, (item.chiffres ?? 2) + 1))),
     html: (item, r) => `${item.inconnue} = ${formaterNombre(r.valeur)}${item.unite ? ` ${item.unite}` : ''}`,
     decaler: () => null,
     reponseJuste: (item) => ({ valeur: item.attendu.valeur }),
     juger(item, r, { table = [] } = {}) {
       if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: null };
-      if (proche(r.valeur, item.attendu.valeur, item.tolerance)) return { juste: true };
-      const erreur = table.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance));
+      if (proche(r.valeur, item.attendu.valeur, item.tolerance, item.chiffres)) return { juste: true };
+      const erreur = table.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance, item.chiffres));
       return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
     },
   },
@@ -230,12 +231,17 @@ function premierTrou(motif) {
 
 /**
  * Vrai si deux nombres sont égaux à la tolérance relative près (tolérance 0 :
- * égalité stricte, pour les entiers). La tolérance se mesure par rapport à la
- * valeur de référence (la seconde) : 2 % de 44,1, pas 2 % de la réponse.
+ * égalité stricte, pour les entiers), ou si le premier est le second arrondi
+ * à `chiffres` chiffres significatifs. La tolérance se mesure par rapport à
+ * la valeur de référence (la seconde) : 2 % de 44,1, pas 2 % de la réponse.
  */
-export function proche(valeur, reference, tolerance = 0) {
+export function proche(valeur, reference, tolerance = 0, chiffres = null) {
   if (tolerance === 0) return valeur === reference;
-  return Math.abs(valeur - reference) <= tolerance * Math.abs(reference);
+  if (Math.abs(valeur - reference) <= tolerance * Math.abs(reference)) return true;
+  // On demande à l'élève « deux chiffres significatifs » : sa réponse arrondie
+  // (20 pour 19,6) peut s'écarter de plus de 2 %. Si elle est l'arrondi de la
+  // référence, elle est juste.
+  return chiffres !== null && arrondirSignificatif(valeur, chiffres) === arrondirSignificatif(reference, chiffres);
 }
 
 /**
