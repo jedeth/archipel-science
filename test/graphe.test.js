@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from '../client/js/gabarits.js';
+import { GABARITS_PHYSIQUE } from '../client/js/gabarits-physique.js';
 import {
   GESTES, CODES_GESTES, gesteParCode, gestesDuModele, modelesDuGeste, prerequisDe,
   gabaritsDuGeste, TOUS_GABARITS, gabaritParId, competencesDuGabarit, verifierRegistre,
@@ -84,7 +85,7 @@ test('verifierRegistre nomme chaque incohérence', () => {
 });
 
 test('gabaritParId réunit les familles et lève sur un inconnu', () => {
-  assert.equal(TOUS_GABARITS.length, GABARITS.length); // à l'étape 1, seuls les gabarits d'algèbre existent
+  assert.equal(TOUS_GABARITS.length, GABARITS.length + GABARITS_PHYSIQUE.length); // depuis la tranche 8, les deux familles
   assert.equal(gabaritParId('N1_DIST_DEV').id, 'N1_DIST_DEV');
   assert.throws(() => gabaritParId('N0_FANTOME'), /inconnu/i);
   assert.deepEqual(competencesDuGabarit('N1_DIST_DEV'), ['DIST', 'SIGNE']);
