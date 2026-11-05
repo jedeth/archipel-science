@@ -82,40 +82,31 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 - **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait la variable `DATA` et a
   écrit des comptes de test en production (incident du 13/10, nettoyé en minutes).
   Corrigé par `cheminComptes(env)`, testé. Vérifier ce point pour tout nouvel outil.
-- **Vérification visuelle obligatoire avant d'annoncer un rendu** : deux correctifs CSS
-  à l'aveugle ont coûté un aller-retour. Rituel : serveur de test sur un autre port et
-  un autre dossier (`DATA=$PWD/algebre-data node lancer.mjs`, port 3456), script
-  Playwright, captures à 390 px en thèmes clair et sombre, **chaque capture lue** ;
-  `fuser -k 3456/tcp` pour arrêter (jamais `pkill -f`).
-- **`[hidden]` battu par un `display: flex`** plus spécifique → règle globale
-  `[hidden] { display: none !important; }` dans `style.css`.
-- **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page
-  parent à un élève, car `express.static` décode. Résolu en sortant la page du dossier
-  servi (`prive/`), pas en rafistolant la comparaison.
-- **Échéance d'un minuteur rearmée à chaque bonne réponse** : dans le défi, un élève
-  rapide empêchait le monstre d'arriver. Résolu par une échéance **absolue**.
+- **Vérification visuelle obligatoire avant d'annoncer un rendu** (deux correctifs CSS à
+  l'aveugle ont coûté un aller-retour) : serveur de test par `creerApplication` sur le port
+  3456 avec un dossier de données jetable (compte d'essai écrit à la main, bcrypt coût 4),
+  script Playwright (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs dans
+  `/home/molina/.cache/ms-playwright`), captures à 390 px clair et sombre, **chaque capture
+  lue** ; `fuser -k 3456/tcp` pour arrêter (jamais `pkill -f`).
+- **`[hidden]` battu par un `display: flex`** → `[hidden] { display: none !important; }`.
+- **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
+  à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
+- **Échéance d'un minuteur rearmée à chaque bonne réponse** (défi) : échéance **absolue**.
 - **Supprimer un compte ne coupe pas une session ouverte** : la garde vérifie que le
   cookie porte un identifiant, pas que le compte existe encore (`serveur.js:166`).
   Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
 - **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
   `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
 - **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
-  cherche dans les listes vivantes, pas dans la copie `TOUS_GABARITS`.
-- **Dans une zone `display: flex`, les espaces d'un texte nu disparaissent** (« y =√ ») :
-  un opérateur se rend dans un `span.operateur`, jamais en texte.
-- **`natures.js` ne peut pas importer `adaptatif.js`** (cycle par `chasse`) : les réglages de
-  calcul de la physique sont dans `REGLAGES` (`gabarits-physique.js`) et l'item porte sa tolérance.
-- **Captures Playwright** : `PLAYWRIGHT_DIR=/home/molina/.npm/_npx/705bc6b22212b352/node_modules`,
-  navigateurs dans `/home/molina/.cache/ms-playwright` ; compte d'essai écrit à la main dans un
-  `comptes.json` jetable (bcrypt coût 4), serveur par `creerApplication` sur le port 3456.
+  cherche dans les listes vivantes, pas dans la copie `TOUS_GABARITS`. **Dans une zone flex, les
+  espaces d'un texte nu disparaissent** (« y =√ ») : un opérateur se rend en `span.operateur`.
+  **`natures.js` ne peut pas importer `adaptatif.js`** (cycle) : réglages de calcul dans `REGLAGES`.
 
 ## État actuel
 
-**Marche, en production** : six tranches livrées — sept niveaux (du niveau 1 au bonus
-forme canonique), onze compétences, trois modes de saisie, engin adaptatif avec rappel
-espacé, dragon à six stades, mode défi (un monstre qui avance, un record par niveau),
-page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
-Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
+**Marche, en production** : sept tranches — sept niveaux, onze compétences, trois modes de
+saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
+devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
 **En cours** : **chute libre, étape 2, première moitié (tranche 8)** : l'atelier des gestes de
 physique — natures `isoler` et `calculer`, `formules.js`, seize gabarits pour `G_PROD_QUOT`,
