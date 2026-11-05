@@ -1,16 +1,19 @@
 // client/js/gabarits-physique.js — les gabarits des gestes de physique (chute libre).
 //
-// Rôle : les gestes de la chute libre (isoler dans un produit ou un quotient,
-// manier un carré, isoler sous un carré) s'entraînent avec des gabarits du
+// Rôle : les cinq gestes de la chute libre (isoler dans un produit ou un
+// quotient, manier un carré, isoler sous un carré ; et depuis la tranche 9 la
+// loi affine et les unités) s'entraînent avec des gabarits du
 // MÊME MOULE que l'algèbre (gabarits.js) : tirer → construire → erreursConnues
 // → correction. Deux différences :
 //   · un gabarit a deux FORMES possibles : nue (lettres x, y, k, des
 //     coefficients numériques) ou habillée (grandeurs physiques z, g, t, v, avec
 //     g = 9,8) ; `habille` le dit, et la fenêtre glissante du geste s'en souvient ;
-//   · la réponse n'est pas un polynôme : soit une variable ISOLÉE (sens
-//     'isoler' : une forme choisie parmi celles du gabarit, ses trous entiers,
-//     parfois une valeur à calculer en plus), soit un NOMBRE (sens 'calculer').
-//     Les natures isoler et calculer (natures.js) savent les juger.
+//   · la réponse n'est pas un polynôme : une variable ISOLÉE (sens 'isoler' :
+//     une forme choisie parmi celles du gabarit, ses trous entiers, parfois une
+//     valeur à calculer en plus), un NOMBRE ('calculer'), une LOI AFFINE
+//     ('affine' : pente et ordonnée dans y = □·x + □), ou un CHOIX parmi des
+//     boutons ('choisir' : les étapes de lecture). Les natures (natures.js)
+//     savent les juger.
 //
 // Une FORME est un objet { motif, structure, fraction, code, message } :
 //   motif     : les jetons à dessiner (formules.js) ; '$a' est un trou ;
@@ -29,6 +32,7 @@
 
 import { motifHtml, formaterNombre, fractionReduite } from './formules.js';
 import { proche } from './natures.js';
+import { tableauHtml, grapheSvg } from './graphes.js';
 
 /** Les réglages de calcul de la physique. */
 export const REGLAGES = {
@@ -639,12 +643,396 @@ const GH_ISOLER_V = {
   ],
 };
 
+// ── G_AFFINE : lire et écrire une loi affine (tranche 9) ─────────────────────
+// La réponse est la loi elle-même, y = □·x + □ (nature `affine`) ; ou la nature
+// de la relation, par boutons (nature `choisir`). Le tableau ou le graphe est
+// dans l'énoncé, dessiné par graphes.js. En nu, x va de 1 à 5 : l'ordonnée à
+// l'origine se déduit, elle ne se lit pas dans la première ligne.
+
+const X_NU = [1, 2, 3, 4, 5];
+const T_HABILLE = [1, 2, 3, 4];
+
+/**
+ * Les erreurs d'une loi affine, nettoyées de celles qui coïncideraient avec la
+ * juste (quand b = 0, « y/x au premier point » donne la bonne pente).
+ * Reçoit : l'item et une liste de { a, b, code, message }.
+ * Renvoie : une liste de { reponse: { a, b }, code, message }.
+ */
+function erreursAffineNettes(item, liste) {
+  const memes = (u, v) => proche(u.a, v.a, item.tolerance, item.chiffres) && proche(u.b, v.b, item.tolerance, item.chiffres);
+  const gardees = [];
+  for (const e of liste) {
+    const reponse = { a: net(e.a), b: net(e.b) };
+    if (memes(reponse, item.attendu)) continue;
+    if (gardees.some((g) => memes(reponse, g.reponse))) continue;
+    gardees.push({ reponse, code: e.code, message: e.message });
+  }
+  return gardees;
+}
+
+/** Les messages du geste affine, avec les lettres de l'item. */
+function messagesAffine({ x, y }) {
+  return {
+    PENTE_INVERSE: `La pente est Δ${y}/Δ${x} (l’accroissement de ${y} divisé par celui de ${x}), pas l’inverse.`,
+    PENTE_UN_POINT: `${y}/${x} en un seul point ne donne la pente que si la droite passe par l’origine (b = 0).`,
+    ORDONNEE_FAUSSE: `L’ordonnée à l’origine est la valeur de ${y} quand ${x} vaut 0 : elle ne se lit pas dans la première ligne, elle se calcule (${y}₁ − a·${x}₁).`,
+  };
+}
+
+/** Les lignes de correction d'une pente et d'une ordonnée, depuis deux points. */
+function correctionAffine({ x, y }, [x1, y1], [x2, y2], a, b) {
+  return [
+    `Pente : a = (${y}₂ − ${y}₁)/(${x}₂ − ${x}₁) = (${formaterNombre(y2)} − ${formaterNombre(y1)})/(${formaterNombre(x2)} − ${formaterNombre(x1)}) = ${formaterNombre(a)}`,
+    `Ordonnée à l’origine : b = ${y}₁ − a·${x}₁ = ${formaterNombre(y1)} − ${formaterNombre(a)} × ${formaterNombre(x1)} = ${formaterNombre(b)}`,
+    `${y} = ${formaterNombre(a)}·${x} ${b < 0 ? '−' : '+'} ${formaterNombre(Math.abs(b))}`,
+  ];
+}
+
+/** Les erreurs d'une loi affine nue (y = a·x + b, x de 1 à 5). */
+function erreursAffineNues(item) {
+  const { a, b } = item.attendu;
+  const m = messagesAffine(item.lettres);
+  return erreursAffineNettes(item, [
+    { a: a + b, b, code: 'PENTE_UN_POINT', message: m.PENTE_UN_POINT }, // y(1)/1
+    { a, b: a + b, code: 'ORDONNEE_FAUSSE', message: m.ORDONNEE_FAUSSE }, // la première valeur prise pour b
+  ]);
+}
+
+const tirerAffineNu = (h) => ({ a: h.entierSauf(-4, 4, [0]), b: h.entier(-6, 6) });
+
+const GN_AFFINE_TABLEAU = {
+  id: 'GN_AFFINE_TABLEAU', competences: ['G_AFFINE'], habille: false, sens: 'affine', modes: ['trous'],
+  tirer: tirerAffineNu,
+  construire({ a, b }) {
+    const lignes = X_NU.map((x) => [x, a * x + b]);
+    return {
+      lettres: { x: 'x', y: 'y' }, entier: true, enonce: null,
+      attendu: { a, b },
+      enonceHtml: enonce(tableauHtml({ colonnes: [{ nom: 'x' }, { nom: 'y' }], lignes }), 'Écris la loi qui relie y à x.'),
+    };
+  },
+  erreursConnues: erreursAffineNues,
+  correction: (item) => correctionAffine(item.lettres, [1, item.attendu.a + item.attendu.b], [2, 2 * item.attendu.a + item.attendu.b], item.attendu.a, item.attendu.b),
+};
+
+/**
+ * L'échelle des y d'un graphe nu : un pas de 1, 2 ou 5 selon l'étendue, des
+ * bornes sur la grille, et 0 toujours dedans (on y lit b).
+ */
+function echelleY(valeurs) {
+  const bas = Math.min(0, ...valeurs);
+  const haut = Math.max(0, ...valeurs);
+  const etendue = haut - bas;
+  const pas = etendue <= 10 ? 1 : etendue <= 24 ? 2 : 5;
+  return { min: Math.floor(bas / pas) * pas, max: Math.ceil(haut / pas) * pas || pas, pas };
+}
+
+const GN_AFFINE_GRAPHE = {
+  id: 'GN_AFFINE_GRAPHE', competences: ['G_AFFINE'], habille: false, sens: 'affine', modes: ['trous'],
+  tirer: tirerAffineNu,
+  construire({ a, b }) {
+    const points = [1, 2, 3, 4].map((x) => [x, a * x + b]);
+    const y = echelleY([b, ...points.map((p) => p[1])]);
+    return {
+      lettres: { x: 'x', y: 'y' }, entier: true, enonce: null,
+      attendu: { a, b },
+      enonceHtml: enonce(grapheSvg({ x: { nom: 'x', max: 5, pas: 1 }, y: { nom: 'y', ...y }, points, droite: { a, b } }), 'Écris la loi de cette droite.'),
+    };
+  },
+  erreursConnues: erreursAffineNues,
+  correction: (item) => correctionAffine(item.lettres, [1, item.attendu.a + item.attendu.b], [2, 2 * item.attendu.a + item.attendu.b], item.attendu.a, item.attendu.b),
+};
+
+/**
+ * Les trois options de « quelle relation ? », avec les codes que chacune révèle
+ * selon la vraie nature (prop, affine, ou ni l'une ni l'autre).
+ * Reçoit : la nature vraie et les lettres. Renvoie : la liste des options.
+ */
+function optionsNature(vraie, { x, y }) {
+  const code = (id) => {
+    if (id === vraie) return { code: null, message: null };
+    if (vraie === 'ni') return { code: 'AFFINE_A_TORT', message: `Les accroissements de ${y} ne sont pas constants quand ${x} augmente de 1 : ce n’est ni proportionnel ni affine.` };
+    if (id === 'ni') return { code: 'AFFINE_MANQUEE', message: `Les accroissements de ${y} sont constants : c’est bien une relation affine.` };
+    return vraie === 'prop'
+      ? { code: 'ORDONNEE_FAUSSE', message: `Ici b vaut 0 : ${y} = a·${x}, c’est une proportionnalité.` }
+      : { code: 'ORDONNEE_FAUSSE', message: `Ici b n’est pas nul : ${y} n’est pas proportionnel à ${x}, mais la relation est affine.` };
+  };
+  return [
+    { id: 'prop', html: 'proportionnelle', ...code('prop') },
+    { id: 'affine', html: 'affine, mais pas proportionnelle', ...code('affine') },
+    { id: 'ni', html: 'ni l’une ni l’autre', ...code('ni') },
+  ];
+}
+
+/** La correction de « quelle relation ? » : les accroissements, puis la conclusion. */
+function correctionNature(vraie, lignes, { x, y }) {
+  const accroissements = lignes.slice(1).map((l, i) => formaterNombre(net(l[1] - lignes[i][1])));
+  const premiere = [
+    `Quand ${x} augmente de ${formaterNombre(lignes[1][0] - lignes[0][0])}, ${y} augmente de : ${accroissements.join(', ')}.`,
+  ];
+  if (vraie === 'ni') return [...premiere, 'Les accroissements ne sont pas constants : la relation n’est pas affine (ici, y grandit comme le carré de x : c’est l’entrée vers la fonction carré).'];
+  const a = net((lignes[1][1] - lignes[0][1]) / (lignes[1][0] - lignes[0][0]));
+  const b = net(lignes[0][1] - a * lignes[0][0]);
+  return [...premiere, `Accroissements constants : la relation est affine, de pente ${formaterNombre(a)} et d’ordonnée à l’origine ${formaterNombre(b)}.`, vraie === 'prop' ? 'b = 0 : c’est même une proportionnalité.' : 'b ≠ 0 : affine, mais pas proportionnelle.'];
+}
+
+const GN_AFFINE_NATURE = {
+  id: 'GN_AFFINE_NATURE', competences: ['G_AFFINE'], habille: false, sens: 'choisir', modes: ['trous'],
+  // Une fois sur trois : proportionnelle (b = 0), affine (b ≠ 0), ou y = a·x².
+  tirer: (h) => ({ nature: h.choisir(['prop', 'affine', 'ni']), a: h.entier(1, 4), b: h.entierSauf(-6, 6, [0]) }),
+  construire({ nature, a, b }) {
+    const f = nature === 'prop' ? (x) => a * x : nature === 'affine' ? (x) => a * x + b : (x) => a * x * x;
+    const lignes = X_NU.map((x) => [x, f(x)]);
+    return {
+      lettres: { x: 'x', y: 'y' }, lignes, nature, enonce: null,
+      options: optionsNature(nature, { x: 'x', y: 'y' }),
+      attendu: { choix: nature },
+      enonceHtml: enonce(tableauHtml({ colonnes: [{ nom: 'x' }, { nom: 'y' }], lignes }), 'Cette relation est-elle proportionnelle, affine, ou ni l’une ni l’autre ?'),
+    };
+  },
+  erreursConnues: () => [], // les options portent leurs codes
+  correction: (item) => correctionNature(item.nature, item.lignes, item.lettres),
+};
+
+/** Les erreurs d'une loi affine habillée v = g·t + v₀. */
+function erreursAffineHabillees(item) {
+  const { a, b } = item.attendu;
+  const m = messagesAffine(item.lettres);
+  return erreursAffineNettes(item, [
+    { a: 1 / a, b, code: 'PENTE_INVERSE', message: m.PENTE_INVERSE },
+    { a: a + b, b, code: 'PENTE_UN_POINT', message: m.PENTE_UN_POINT }, // v(1)/1
+    { a, b: a + b, code: 'ORDONNEE_FAUSSE', message: m.ORDONNEE_FAUSSE },
+  ]);
+}
+
+/** v₀ : nulle une fois sur deux (lâché), sinon un lancer vers le bas. */
+const tirerV0 = (h) => ({ v0: h.entier(0, 1) === 0 ? 0 : h.choisir([2, 5, 10]) });
+
+const GH_AFFINE_TABLEAU_V = {
+  id: 'GH_AFFINE_TABLEAU_V', competences: ['G_AFFINE'], habille: true, sens: 'affine', modes: ['trous'],
+  tirer: tirerV0,
+  construire({ v0 }) {
+    const lignes = T_HABILLE.map((t) => [t, net(v0 + G * t)]);
+    const situation = v0 === 0 ? 'Une bille est lâchée' : `Une bille est lancée vers le bas à ${v0} m/s`;
+    return {
+      lettres: { x: 't', y: 'v' }, unites: { t: 's', v: 'm/s' }, entier: false, enonce: null,
+      attendu: { a: G, b: v0 },
+      enonceHtml: enonce(tableauHtml({ colonnes: [{ nom: 't', unite: 's' }, { nom: 'v', unite: 'm/s' }], lignes }), `${situation} ; on mesure sa vitesse chaque seconde. Écris la loi v = a·t + b.`),
+    };
+  },
+  erreursConnues: erreursAffineHabillees,
+  correction: (item) => correctionAffine(item.lettres, [1, net(item.attendu.b + G)], [2, net(item.attendu.b + 2 * G)], G, item.attendu.b),
+};
+
+const GH_AFFINE_GRAPHE_V = {
+  id: 'GH_AFFINE_GRAPHE_V', competences: ['G_AFFINE'], habille: true, sens: 'affine', modes: ['trous'],
+  tirer: tirerV0,
+  construire({ v0 }) {
+    const points = T_HABILLE.map((t) => [t, net(v0 + G * t)]);
+    const situation = v0 === 0 ? 'Une bille est lâchée' : `Une bille est lancée vers le bas à ${v0} m/s`;
+    return {
+      lettres: { x: 't', y: 'v' }, unites: { t: 's', v: 'm/s' }, entier: false, enonce: null,
+      tolerance: 0.05, // on LIT sur une grille de 10 en 10 : 10 pour 9,8 est une bonne lecture
+      attendu: { a: G, b: v0 },
+      enonceHtml: enonce(grapheSvg({ x: { nom: 't', unite: 's', max: 4, pas: 1 }, y: { nom: 'v', unite: 'm/s', max: 50, pas: 10 }, points, droite: { a: G, b: v0 } }), `${situation} ; voici sa vitesse au cours du temps. Lis la pente et l’ordonnée à l’origine, puis écris la loi.`),
+    };
+  },
+  erreursConnues: erreursAffineHabillees,
+  correction: (item) => correctionAffine(item.lettres, [1, net(item.attendu.b + G)], [2, net(item.attendu.b + 2 * G)], G, item.attendu.b),
+};
+
+const GH_AFFINE_NATURE = {
+  id: 'GH_AFFINE_NATURE', competences: ['G_AFFINE'], habille: true, sens: 'choisir', modes: ['trous'],
+  // (t, v) d'une bille lâchée : proportionnelle ; lancée : affine ; (t, z) : ni l'une ni l'autre.
+  tirer: (h) => ({ nature: h.choisir(['prop', 'affine', 'ni']), v0: h.choisir([2, 5, 10]) }),
+  construire({ nature, v0 }) {
+    const grandeur = nature === 'ni' ? 'z' : 'v';
+    const f = nature === 'prop' ? (t) => G * t : nature === 'affine' ? (t) => v0 + G * t : (t) => 0.5 * G * t * t;
+    const lignes = T_HABILLE.map((t) => [t, net(f(t))]);
+    const texte = nature === 'ni' ? 'Une bille est lâchée ; on mesure la hauteur z dont elle est tombée chaque seconde.' : nature === 'prop' ? 'Une bille est lâchée ; on mesure sa vitesse chaque seconde.' : `Une bille est lancée vers le bas à ${v0} m/s ; on mesure sa vitesse chaque seconde.`;
+    return {
+      lettres: { x: 't', y: grandeur }, lignes, nature, enonce: null,
+      options: optionsNature(nature, { x: 't', y: grandeur }),
+      attendu: { choix: nature },
+      enonceHtml: enonce(tableauHtml({ colonnes: [{ nom: 't', unite: 's' }, { nom: grandeur, unite: grandeur === 'z' ? 'm' : 'm/s' }], lignes }), `${texte} La relation entre t et ${grandeur} est-elle proportionnelle, affine, ou ni l’une ni l’autre ?`),
+    };
+  },
+  erreursConnues: () => [],
+  correction: (item) => correctionNature(item.nature, item.lignes, item.lettres),
+};
+
+// ── G_UNITES : convertir et vérifier les unités (tranche 9) ──────────────────
+// Des conversions à valeurs qui tombent juste (nature `calculer`), et
+// l'homogénéité d'une formule par boutons (nature `choisir`).
+
+/** Un gabarit de conversion : « grandeur = valeur unité. En autre unité ? » */
+function gabaritConversion(d) {
+  return {
+    id: d.id, competences: ['G_UNITES'], habille: d.habille, sens: 'calculer', modes: ['trous'],
+    tirer: (h) => ({ v: h.choisir(d.valeurs) }),
+    construire({ v }) {
+      return {
+        inconnue: d.lettre, unite: d.vers, entier: false, enonce: null,
+        attendu: { valeur: net(d.convertir(v)) },
+        enonceHtml: enonce(d.enonce(v), `En ${d.vers} ?`),
+      };
+    },
+    erreursConnues: (item) => erreursNumeriquesNettes(item, d.faux(item.coefficients.v)),
+    correction: (item) => d.correction(item.coefficients.v, item.attendu.valeur),
+  };
+}
+
+const MESSAGES_UNITES = {
+  KMH_MS_INVERSE: 'Pour passer de m/s en km/h, on multiplie par 3,6 ; de km/h en m/s, on divise.',
+  MS_S: 'Des millisecondes, pas des secondes : 1 s = 1 000 ms.',
+  PUISSANCE_DIX: 'Une puissance de dix s’est perdue en route : revois le facteur de conversion.',
+};
+
+const GN_KMH_MS = gabaritConversion({
+  id: 'GN_KMH_MS', habille: false, lettre: 'v', vers: 'm/s', valeurs: [36, 54, 72, 90, 108],
+  enonce: (v) => `v = ${v} km/h`,
+  convertir: (v) => v / 3.6,
+  faux: (v) => [
+    { code: 'KMH_MS_INVERSE', valeur: v * 3.6, message: MESSAGES_UNITES.KMH_MS_INVERSE },
+    { code: 'PUISSANCE_DIX', valeur: v / 36, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (v, r) => ['1 km/h = 1 000 m / 3 600 s = 1/3,6 m/s', `v = ${v} / 3,6 = ${formaterNombre(r)} m/s`],
+});
+
+const GN_MS_KMH = gabaritConversion({
+  id: 'GN_MS_KMH', habille: false, lettre: 'v', vers: 'km/h', valeurs: [10, 15, 20, 25, 30],
+  enonce: (v) => `v = ${v} m/s`,
+  convertir: (v) => v * 3.6,
+  faux: (v) => [
+    { code: 'KMH_MS_INVERSE', valeur: v / 3.6, message: MESSAGES_UNITES.KMH_MS_INVERSE },
+    { code: 'PUISSANCE_DIX', valeur: v * 36, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: v * 0.36, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (v, r) => ['1 m/s = 3 600 m/h = 3,6 km/h', `v = ${v} × 3,6 = ${formaterNombre(r)} km/h`],
+});
+
+const GN_MS_S = gabaritConversion({
+  id: 'GN_MS_S', habille: false, lettre: 't', vers: 's', valeurs: [50, 150, 250, 350, 450, 550, 650, 750, 850, 950],
+  enonce: (t) => `t = ${t} ms`,
+  convertir: (t) => t / 1000,
+  faux: (t) => [
+    { code: 'MS_S', valeur: t, message: MESSAGES_UNITES.MS_S },
+    { code: 'PUISSANCE_DIX', valeur: t / 100, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: t / 10000, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (t, r) => ['1 s = 1 000 ms, donc 1 ms = 0,001 s', `t = ${t} / 1 000 = ${formaterNombre(r)} s`],
+});
+
+const GN_CM_M = gabaritConversion({
+  id: 'GN_CM_M', habille: false, lettre: 'd', vers: 'm', valeurs: [25, 50, 150, 175, 250, 320],
+  enonce: (d) => `d = ${d} cm`,
+  convertir: (d) => d / 100,
+  faux: (d) => [
+    { code: 'PUISSANCE_DIX', valeur: d / 10, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: d / 1000, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (d, r) => ['1 m = 100 cm', `d = ${d} / 100 = ${formaterNombre(r)} m`],
+});
+
+const GN_KM_M = gabaritConversion({
+  id: 'GN_KM_M', habille: false, lettre: 'd', vers: 'm', valeurs: [0.5, 1.2, 2.5, 3, 4.8],
+  enonce: (d) => `d = ${formaterNombre(d)} km`,
+  convertir: (d) => d * 1000,
+  faux: (d) => [
+    { code: 'PUISSANCE_DIX', valeur: d * 100, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: d * 10000, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (d, r) => ['1 km = 1 000 m', `d = ${formaterNombre(d)} × 1 000 = ${formaterNombre(r)} m`],
+});
+
+const GH_IMPACT_KMH = gabaritConversion({
+  id: 'GH_IMPACT_KMH', habille: true, lettre: 'v', vers: 'km/h', valeurs: [10, 15, 20, 25, 30],
+  enonce: (v) => `Une pierre touche le sol à v = ${v} m/s.`,
+  convertir: (v) => v * 3.6,
+  faux: (v) => [
+    { code: 'KMH_MS_INVERSE', valeur: v / 3.6, message: MESSAGES_UNITES.KMH_MS_INVERSE },
+    { code: 'PUISSANCE_DIX', valeur: v * 36, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: v * 0.36, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (v, r) => ['1 m/s = 3,6 km/h', `v = ${v} × 3,6 = ${formaterNombre(r)} km/h`],
+});
+
+const GH_CHRONO_S = gabaritConversion({
+  id: 'GH_CHRONO_S', habille: true, lettre: 't', vers: 's', valeurs: [150, 250, 350, 450, 550, 650, 750, 850, 950],
+  enonce: (t) => `Le chronomètre affiche t = ${t} ms à l’impact.`,
+  convertir: (t) => t / 1000,
+  faux: (t) => [
+    { code: 'MS_S', valeur: t, message: MESSAGES_UNITES.MS_S },
+    { code: 'PUISSANCE_DIX', valeur: t / 100, message: MESSAGES_UNITES.PUISSANCE_DIX },
+    { code: 'PUISSANCE_DIX', valeur: t / 10000, message: MESSAGES_UNITES.PUISSANCE_DIX },
+  ],
+  correction: (t, r) => ['1 s = 1 000 ms', `t = ${t} / 1 000 = ${formaterNombre(r)} s`],
+});
+
+/**
+ * L'homogénéité : pour chaque unité cible, la formule juste et trois formules
+ * fausses avec l'unité qu'elles donnent vraiment (dite dans le message).
+ */
+const HOMOGENEITE = {
+  s: {
+    question: 'Laquelle de ces formules donne des secondes ?',
+    juste: { id: 'racine_quotient', motif: [racine(frac(['2', '·', 'z'], ['g']))] },
+    fausses: [
+      { id: 'quotient', motif: [frac(['2', '·', 'z'], ['g'])], unite: 'des s² (des mètres divisés par des m/s²)' },
+      { id: 'racine_produit', motif: [racine('2', '·', 'g', '·', 'z')], unite: 'des m/s (la racine de m²/s²)' },
+      { id: 'produit', motif: ['g', '·', 't'], unite: 'des m/s (des m/s² multipliés par des secondes)' },
+    ],
+    correction: ['z est en m, g en m/s² : z/g est en m ÷ (m/s²) = s².', 'La racine carrée de s² donne des s : √(2z/g) est bien un temps.'],
+  },
+  'm/s': {
+    question: 'Laquelle de ces formules donne des m/s ?',
+    juste: { id: 'racine_produit', motif: [racine('2', '·', 'g', '·', 'z')] },
+    fausses: [
+      { id: 'produit', motif: ['2', '·', 'g', '·', 'z'], unite: 'des m²/s² (sans la racine)' },
+      { id: 'racine_quotient', motif: [racine(frac(['2', '·', 'z'], ['g']))], unite: 'des secondes' },
+      { id: 'demi', motif: ['½', '·', 'g', '·', 't', '²'], unite: 'des mètres' },
+    ],
+    correction: ['g est en m/s², z en m : g·z est en m²/s².', 'La racine carrée de m²/s² donne des m/s : √(2·g·z) est bien une vitesse.'],
+  },
+  m: {
+    question: 'Laquelle de ces formules donne des mètres ?',
+    juste: { id: 'demi', motif: ['½', '·', 'g', '·', 't', '²'] },
+    fausses: [
+      { id: 'produit', motif: ['g', '·', 't'], unite: 'des m/s' },
+      { id: 'demi_sans_carre', motif: ['½', '·', 'g', '·', 't'], unite: 'des m/s' },
+      { id: 'racine_quotient', motif: [racine(frac(['2', '·', 'z'], ['g']))], unite: 'des secondes' },
+    ],
+    correction: ['g est en m/s², t² en s² : g·t² est en (m/s²)·s² = m.', '½·g·t² est bien une longueur.'],
+  },
+};
+
+const GH_HOMOGENEITE = {
+  id: 'GH_HOMOGENEITE', competences: ['G_UNITES'], habille: true, sens: 'choisir', modes: ['trous'],
+  tirer: (h) => ({ cible: h.choisir(['s', 'm/s', 'm']) }),
+  construire({ cible }) {
+    const d = HOMOGENEITE[cible];
+    const options = [
+      { id: d.juste.id, html: html(d.juste.motif), code: null, message: null },
+      ...d.fausses.map((f) => ({ id: f.id, html: html(f.motif), code: 'HOMOGENEITE_FAUSSE', message: `Cette formule donne ${f.unite}, pas ${cible === 's' ? 'des secondes' : cible === 'm' ? 'des mètres' : 'des m/s'} : vérifie les unités de chaque grandeur.` })),
+    ];
+    return {
+      cible, enonce: null, options,
+      attendu: { choix: d.juste.id },
+      enonceHtml: enonce('z en m, g en m/s², t en s, v en m/s.', d.question),
+    };
+  },
+  erreursConnues: () => [],
+  correction: (item) => HOMOGENEITE[item.cible].correction,
+};
+
 // ── La liste, et la fabrique d'items ─────────────────────────────────────────
 
 export const GABARITS_PHYSIQUE = [
   GN_PROD_K, GN_QUOT_K, GN_QUOT_A, GH_PROD_T, GH_PROD_G, GH_QUOT_D, GH_ISOLER_G,
   GN_CARRE_EVAL, GN_DEMI_EVAL, GN_CARRE_FOIS, GH_CHUTE_Z, GH_EC,
   GN_ISOLER_K, GN_ISOLER_DEMI, GN_ISOLER_Y2, GH_ISOLER_T, GH_ISOLER_V,
+  GN_AFFINE_TABLEAU, GN_AFFINE_GRAPHE, GN_AFFINE_NATURE, GH_AFFINE_TABLEAU_V, GH_AFFINE_GRAPHE_V, GH_AFFINE_NATURE,
+  GN_KMH_MS, GN_MS_KMH, GN_MS_S, GN_CM_M, GN_KM_M, GH_IMPACT_KMH, GH_CHRONO_S, GH_HOMOGENEITE,
 ];
 
 /** Un gabarit de physique par son identifiant ; lève s'il est inconnu. */
