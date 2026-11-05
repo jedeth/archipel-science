@@ -262,3 +262,33 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .devoirs .devoir button { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
 .devoir-actif { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px dashed var(--accent); font-size: 0.95rem; }
 .devoir-actif button { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 4px 0; white-space: nowrap; }
+
+/* ── Physique : racines, fractions, champ de calcul (tranche 8) ───────────── */
+/* Une racine : le signe √ devant, une barre au-dessus de ce qu'elle couvre. */
+.racine { display: inline-flex; align-items: center; }
+.racine::before { content: '√'; font-size: 1.15em; line-height: 1; margin-right: 1px; }
+.racine .radicande { display: inline-flex; align-items: center; border-top: 2px solid currentColor; padding: 2px 3px 0; }
+/* Une fraction : le numérateur empilé sur le dénominateur, une barre entre les deux. */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+.frac .num, .frac .den { display: inline-flex; align-items: center; padding: 0 3px; }
+.frac .num { border-bottom: 2px solid currentColor; }
+/* Un exposant dans une racine ou une fraction : en haut, petit, comme dans .saisie. */
+.racine sup, .frac sup { align-self: flex-start; font-size: 0.7em; line-height: 1; }
+/* La case □ d'un bouton de forme : un trou qu'on ne remplit pas encore. */
+.case { display: inline-block; min-width: 0.9em; text-align: center; color: var(--accent); }
+/* Les boutons de forme de la physique, en colonne et pleine largeur : quatre
+   formes avec racine et fraction ne tiennent pas côte à côte sur un téléphone. */
+.formes.pleine-largeur { flex-direction: column; align-items: stretch; }
+.formes.pleine-largeur button { width: 100%; min-height: 52px; text-align: left; font-size: 1.15rem; }
+.formes.pleine-largeur button[aria-pressed="true"] .case { color: inherit; }
+/* Un trou sans bouton de signe (coefficients positifs) : le champ seul, arrondi des deux côtés. */
+.trou.sans-signe input { border-left: 1px solid var(--bord); border-radius: var(--rayon); width: 48px; }
+/* Le champ d'une valeur calculée, et la précision demandée en dessous. */
+.calcul { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.calcul input.nombre { width: 120px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+.precision { margin: 4px 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+/* L'énoncé de physique : la loi en gros, la consigne en dessous, en texte ordinaire. */
+.consigne-physique { display: block; margin-top: 6px; font-size: 1rem; font-weight: 400; line-height: 1.45; }
+.enonce .frac, .enonce .racine { font-size: 0.9em; }
+/* La remarque dans un retour « juste » peut contenir une racine dessinée. */
+.retour .racine, .retour .frac { font-size: 0.95em; }

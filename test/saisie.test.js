@@ -21,3 +21,19 @@ test('messageVidePour : un texte par mode, et par nature pour les trous', () => 
   const cano = { ...construireItem('BONUS_CANONIQUE', { b: 2, c: 1 }), mode: 'trous' };
   assert.equal(messageVidePour(cano), 'Remplis au moins le premier trou.');
 });
+
+// ── Tranche 8 : les natures de la physique ──────────────────────────────────
+test('consignePour et messageVidePour : isoler (avec ou sans calcul), calculer, chasse sur isoler', async () => {
+  const { construireItemPhysique } = await import('../client/js/gabarits-physique.js');
+  const iso = { ...construireItemPhysique('GN_ISOLER_K', { k: 5 }), mode: 'trous' };
+  assert.equal(consignePour(iso), 'Choisis la forme, puis remplis :');
+  assert.equal(messageVidePour(iso), 'Choisis la forme et remplis ses trous.');
+  assert.equal(consignePour({ ...iso, mode: 'chasse' }), 'Isoler : laquelle est juste ?');
+  assert.equal(messageVidePour({ ...iso, mode: 'chasse' }), 'Choisis une proposition.');
+  const avecCalcul = { ...construireItemPhysique('GH_ISOLER_T', { n: 2 }), mode: 'trous' };
+  assert.equal(consignePour(avecCalcul), 'Choisis la forme, remplis, puis calcule :');
+  assert.equal(messageVidePour(avecCalcul), 'Choisis la forme, remplis ses trous et écris la valeur calculée.');
+  const calc = { ...construireItemPhysique('GH_CHUTE_Z', { n: 3 }), mode: 'trous' };
+  assert.equal(consignePour(calc), 'Calcule :');
+  assert.equal(messageVidePour(calc), 'Écris la valeur.');
+});

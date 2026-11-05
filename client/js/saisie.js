@@ -8,7 +8,7 @@
 
 import { versHtml } from './moteur.js';
 import { CONFIG } from './adaptatif.js';
-import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique } from './trous.js';
+import { rendreDeveloppement, rendreFactorisation, rendreSolutions, rendreCanonique, rendreIsolation, rendreCalcul } from './trous.js';
 import { preparerTuiles, rendreTuiles } from './tuiles.js';
 import { preparerChasse, rendreChasse } from './chasse.js';
 
@@ -20,6 +20,9 @@ const CONSIGNES = {
     reconnaitre: 'Quelle identité ? Factorise, ou choisis « aucune » :',
     resoudre: 'Résous :',
     canonique: 'Écris sous forme canonique :',
+    isoler: 'Choisis la forme, puis remplis :',
+    isoler_calcul: 'Choisis la forme, remplis, puis calcule :',
+    calculer: 'Calcule :',
   },
   tuiles: {
     developper: 'Développe et réduis, avec les tuiles :',
@@ -31,6 +34,7 @@ const CONSIGNES = {
     reconnaitre: 'Quelle identité ? Laquelle est juste ?',
     resoudre: 'Résoudre : laquelle est juste ?',
     canonique: 'Forme canonique : laquelle est juste ?',
+    isoler: 'Isoler : laquelle est juste ?',
   },
 };
 /** Le rappel quand on valide sans rien avoir saisi, par mode puis par nature. */
@@ -41,14 +45,22 @@ const MESSAGES_VIDE = {
     reconnaitre: 'Choisis une forme et remplis-la, ou choisis « aucune ».',
     resoudre: 'Remplis les deux solutions.',
     canonique: 'Remplis au moins le premier trou.',
+    isoler: 'Choisis la forme et remplis ses trous.',
+    isoler_calcul: 'Choisis la forme, remplis ses trous et écris la valeur calculée.',
+    calculer: 'Écris la valeur.',
   },
   tuiles: 'Pose au moins une tuile.',
   chasse: 'Choisis une proposition.',
 };
 
-/** La nature affichée : « reconnaitre » quand l'item offre « aucune », sinon son sens. */
+/**
+ * La nature affichée : « reconnaitre » quand l'item offre « aucune »,
+ * « isoler_calcul » quand une isolation demande aussi une valeur, sinon son sens.
+ */
 function natureAffichee(item) {
-  return item.formes?.includes('aucune') ? 'reconnaitre' : item.sens;
+  if (item.formes?.includes('aucune')) return 'reconnaitre';
+  if (item.sens === 'isoler' && item.valeurs && item.mode === 'trous') return 'isoler_calcul';
+  return item.sens;
 }
 
 /** La consigne d'un item (par son mode et sa nature). Reçoit : l'item. Renvoie : du texte. */
@@ -80,6 +92,8 @@ export function rendreSaisie(conteneur, item, hasard, surValider) {
   if (item.mode === 'chasse') return rendreChasse(conteneur, preparerChasse(item, hasard).propositions);
   if (item.sens === 'developper') return rendreDeveloppement(conteneur, item.structure, surValider);
   if (item.sens === 'factoriser') return rendreFactorisation(conteneur, item, surValider);
+  if (item.sens === 'isoler') return rendreIsolation(conteneur, item, hasard, surValider);
+  if (item.sens === 'calculer') return rendreCalcul(conteneur, item, surValider);
   if (item.sens === 'resoudre') return rendreSolutions(conteneur, surValider);
   return rendreCanonique(conteneur, surValider);
 }
@@ -91,7 +105,10 @@ export function rendreSaisie(conteneur, item, hasard, surValider) {
 export function rendreRetour({ retour, message, correction }, diagnostic) {
   retour.hidden = false;
   retour.className = `retour ${diagnostic.juste ? 'juste' : 'faux'}`;
-  message.textContent = diagnostic.juste ? 'Juste.' : diagnostic.message;
+  // Juste, parfois avec une remarque (une écriture qu'on peut simplifier) : la
+  // remarque vient des natures, en HTML (une racine dessinée).
+  if (diagnostic.juste) message.innerHTML = diagnostic.remarque ? `Juste. ${diagnostic.remarque}` : 'Juste.';
+  else message.textContent = diagnostic.message;
   correction.innerHTML = '';
   for (const ligne of diagnostic.correction ?? []) {
     const li = document.createElement('li');
