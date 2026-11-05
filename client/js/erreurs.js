@@ -9,7 +9,8 @@
 // L'ordre des vérifications est précis, il est écrit dans diagnostiquer().
 
 import { egal, developper, estFactorisee } from './moteur.js';
-import { FORMES, gabaritParId } from './gabarits.js';
+import { FORMES } from './gabarits.js';
+import { gabaritParId } from './graphe.js'; // toutes les familles : l'algèbre et la physique
 import { assembler, natureDe } from './natures.js';
 
 export { assembler }; // les tests et la chasse l'importaient d'ici ; il vit désormais dans natures.js
@@ -35,9 +36,11 @@ function verdict(gabarit, item, erreur, codeParDefaut = 'CALCUL', messageParDefa
  *          factorisation aux trous ou à la chasse, ou un tableau de facteurs
  *          pour une factorisation en tuiles ; { solutions } pour résoudre ;
  *          { p, q } pour la forme canonique.
- * Renvoie : { juste: true } ou { juste: false, code, message, correction }.
+ *          { forme, coefficients, valeur? } pour isoler ; { valeur } pour calculer.
+ * Renvoie : { juste: true, remarque? } ou { juste: false, code, message, correction }.
  *
- * La règle unique, pour toute nature : le polynôme de la réponse égal au
+ * Les natures de physique jugent elles-mêmes (natures.js, `juger`) : on leur
+ * délègue d'abord. Puis la règle unique, pour toute nature d'algèbre : le polynôme de la réponse égal au
  * polynôme de l'attendu → juste ; sinon la première erreur de la table dont
  * le polynôme coïncide → nommée ; sinon CALCUL.
  * La factorisation a ses règles propres AVANT cette règle :
@@ -56,6 +59,15 @@ export function diagnostiquer(item, reponse) {
   const gabarit = gabaritParId(item.gabarit);
   const nature = natureDe(item);
   const table = gabarit.erreursConnues(item);
+
+  // Une nature qui sait juger (la physique : isoler, calculer) le fait
+  // elle-même ; on lui passe les tables du gabarit, et on complète le verdict
+  // avec le message générique et la correction, comme pour l'algèbre.
+  if (nature.juger) {
+    const v = nature.juger(item, reponse, { table, tableNumerique: gabarit.erreursNumeriques?.(item) ?? [] });
+    if (v.juste) return v; // { juste: true, remarque? }
+    return { juste: false, code: v.code, message: v.message ?? MESSAGE_CALCUL, correction: gabarit.correction(item) };
+  }
 
   if (item.sens === 'factoriser') {
     const enTableau = Array.isArray(reponse);

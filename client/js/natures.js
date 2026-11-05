@@ -1,20 +1,29 @@
 // client/js/natures.js — le registre des natures de réponse.
 //
-// Rôle : l'élève répond de quatre façons selon l'exercice : un polynôme
+// Rôle : l'élève répond de six façons selon l'exercice : un polynôme
 // (développer), une forme factorisée (factoriser), deux solutions
-// (résoudre une équation produit nul), une forme canonique (x + p)² + q.
-// Ce registre dit, pour chaque nature, trois choses que le juge et la chasse
-// l'erreur ont besoin de savoir sans connaître la nature par son nom :
-//   - versPolynome : le polynôme que vaut la réponse (c'est ce qu'on compare) ;
+// (résoudre une équation produit nul), une forme canonique (x + p)² + q,
+// et, depuis la tranche 8 (physique), une variable isolée (isoler : une
+// forme choisie parmi celles de l'item, ses trous entiers, parfois une
+// valeur calculée) et un nombre (calculer).
+// Ce registre dit, pour chaque nature, ce que le juge et la chasse l'erreur
+// ont besoin de savoir sans connaître la nature par son nom :
+//   - versPolynome : le polynôme que vaut la réponse (les natures d'algèbre :
+//     c'est ce qu'on compare) ;
+//   - cle : la clé de dédoublonnage (les natures de physique, qui n'ont pas
+//     de polynôme ; pour l'algèbre elle se déduit de versPolynome) ;
 //   - html : comment l'afficher ;
 //   - decaler : la réponse avec UN coefficient décalé, pour fabriquer un
-//     bouche-trou de calcul ; null si le décalage n'a pas de sens.
+//     bouche-trou de calcul ; null si le décalage n'a pas de sens ;
+//   - juger (physique seulement) : le verdict, puisque la règle polynomiale
+//     du juge ne s'applique pas ; erreurs.js lui délègue.
 // Ainsi, ajouter une nature de réponse, c'est ajouter une entrée ici : le
 // juge, la chasse et les distracteurs n'ont pas à changer.
 // À lire après gabarits.js, avant erreurs.js.
 
 import { polynome, ajouter, developper, carre, facteur, versHtml, MOINS } from './moteur.js';
 import { FORMES, nombreHtml } from './gabarits.js';
+import { motifHtml, formaterNombre, fractionReduite, arrondirSignificatif } from './formules.js';
 
 /**
  * Assemble la forme choisie par l'élève avec ses coefficients, dans le
@@ -107,7 +116,127 @@ export const NATURES = {
     // On décale q, la constante : toujours une erreur plausible, même à zéro.
     decaler: (item, r, d) => ({ p: r.p, q: r.q + d }),
   },
+
+  // ── Les natures de la physique (tranche 8) ──────────────────────────────
+  // Une réponse « isoler » : { forme, coefficients, valeur? }. La forme est
+  // une clé de item.catalogueFormes (chaque forme : motif, structure,
+  // fraction(coefficients), code, message) ; les coefficients remplissent ses
+  // trous ; la valeur n'existe que si l'item demande aussi un calcul
+  // (item.valeurs). Pas de polynôme : la réponse vaut une STRUCTURE (racine
+  // sur tout, pas de racine, racine partielle, quotient inversé…) et une
+  // FRACTION (le rationnel que font les coefficients). Même structure, même
+  // fraction réduite : même réponse. C'est ce qui accepte √(2y/8) pour √(y/4).
+  isoler: {
+    cle(item, r) {
+      const forme = item.catalogueFormes?.[r.forme];
+      if (!forme) return `inconnue:${r.forme}`;
+      const f = fractionReduite(...fractionDe(forme, r.coefficients));
+      return `${forme.structure}:${f.num}/${f.den}`;
+    },
+    html(item, r) {
+      const forme = item.catalogueFormes?.[r.forme];
+      return forme ? motifHtml(forme.motif, { valeurs: r.coefficients ?? {} }) : '?';
+    },
+    // On décale le premier trou de la forme, jamais à zéro ni en dessous (un
+    // coefficient de physique est positif) ; une forme sans trou ne se décale pas.
+    decaler(item, r, d) {
+      const forme = item.catalogueFormes?.[r.forme];
+      const nom = forme ? premierTrou(forme.motif) : null;
+      if (nom === null) return null;
+      const actuel = r.coefficients?.[nom] ?? 0;
+      return actuel + d <= 0 ? null : { forme: r.forme, coefficients: { ...r.coefficients, [nom]: actuel + d } };
+    },
+    reponseJuste: (item) => ({ forme: item.attendu.forme, coefficients: item.attendu.coefficients }),
+    /**
+     * Le verdict d'une isolation.
+     * Reçoit : l'item, la réponse, et { table, tableNumerique } (les erreurs
+     *          connues du gabarit : de forme, puis de valeur).
+     * Renvoie : { juste: true, remarque? } ou { juste: false, code, message }
+     *           (message null : le juge général mettra le sien).
+     * L'ordre : la forme et ses coefficients d'abord (clé contre clé) ; une
+     * clé de la table → son erreur ; une forme autre que l'attendue → le code
+     * que cette forme révèle ; sinon CALCUL. Forme juste et calcul demandé :
+     * la valeur à la tolérance près, puis la table numérique, sinon CALCUL.
+     */
+    juger(item, r, { table = [], tableNumerique = [] } = {}) {
+      const cle = NATURES.isoler.cle(item, r);
+      const juste = NATURES.isoler.reponseJuste(item);
+      if (cle !== NATURES.isoler.cle(item, juste)) {
+        const erreur = table.find((e) => NATURES.isoler.cle(item, e.reponse) === cle);
+        if (erreur) return { juste: false, code: erreur.code, message: erreur.message };
+        const forme = item.catalogueFormes?.[r.forme];
+        if (forme && r.forme !== juste.forme && forme.code) return { juste: false, code: forme.code, message: forme.message ?? null };
+        return { juste: false, code: 'CALCUL', message: null };
+      }
+      if (item.valeurs) {
+        if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: 'Il manque la valeur calculée.' };
+        if (!proche(r.valeur, item.attendu.valeur, item.tolerance)) {
+          const erreur = tableNumerique.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance));
+          return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
+        }
+      }
+      // Juste. Même forme mais d'autres coefficients : l'écriture n'est pas
+      // réduite ; on le dit, sans rien retirer.
+      const memesCoefficients = JSON.stringify(r.coefficients ?? {}) === JSON.stringify(juste.coefficients ?? {});
+      if (r.forme === juste.forme && !memesCoefficients) {
+        return { juste: true, remarque: `On peut simplifier : ${NATURES.isoler.html(item, juste)}.` };
+      }
+      return { juste: true };
+    },
+  },
+
+  // Une réponse « calculer » : { valeur }. Un nombre, c'est tout : entier
+  // exact en forme nue (item.entier), décimal à la tolérance relative
+  // item.tolerance en forme habillée. Pas de bouche-trou : la chasse
+  // l'erreur sur une valeur calculée est un QCM de calcul, interdit (brief §15).
+  calculer: {
+    cle: (item, r) => (item.entier ? String(r.valeur) : String(arrondirSignificatif(r.valeur, 3))),
+    html: (item, r) => `${item.inconnue} = ${formaterNombre(r.valeur)}${item.unite ? ` ${item.unite}` : ''}`,
+    decaler: () => null,
+    reponseJuste: (item) => ({ valeur: item.attendu.valeur }),
+    juger(item, r, { table = [] } = {}) {
+      if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: null };
+      if (proche(r.valeur, item.attendu.valeur, item.tolerance)) return { juste: true };
+      const erreur = table.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance));
+      return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
+    },
+  },
 };
+
+/**
+ * La fraction d'une forme pour des coefficients : [num, den], des entiers
+ * (un trou vide vaut 0, par lireTous ; une fonction de forme absente vaut 1/1).
+ */
+function fractionDe(forme, coefficients) {
+  const f = forme.fraction ? forme.fraction(coefficients ?? {}) : { num: 1, den: 1 };
+  return [f.num ?? 0, f.den ?? 0];
+}
+
+/** Le nom du premier trou d'un motif (en descendant dans racines et fractions), ou null. */
+function premierTrou(motif) {
+  for (const jeton of motif) {
+    if (typeof jeton === 'string') {
+      if (jeton.startsWith('$')) return jeton.slice(1);
+    } else if (jeton.racine) {
+      const nom = premierTrou(jeton.racine);
+      if (nom !== null) return nom;
+    } else if (jeton.frac) {
+      const nom = premierTrou(jeton.frac.num) ?? premierTrou(jeton.frac.den);
+      if (nom !== null) return nom;
+    }
+  }
+  return null;
+}
+
+/**
+ * Vrai si deux nombres sont égaux à la tolérance relative près (tolérance 0 :
+ * égalité stricte, pour les entiers). La tolérance se mesure par rapport à la
+ * valeur de référence (la seconde) : 2 % de 44,1, pas 2 % de la réponse.
+ */
+export function proche(valeur, reference, tolerance = 0) {
+  if (tolerance === 0) return valeur === reference;
+  return Math.abs(valeur - reference) <= tolerance * Math.abs(reference);
+}
 
 /**
  * La nature d'un item, par son sens.
@@ -121,12 +250,15 @@ export function natureDe(item) {
 }
 
 /**
- * La clé de dédoublonnage d'une réponse : son polynôme en JSON canonique
- * (clés triées), ou 'aucune'. Deux réponses de même clé sont la même réponse
+ * La clé de dédoublonnage d'une réponse : celle de sa nature si elle en
+ * définit une (physique), sinon son polynôme en JSON canonique (clés
+ * triées), ou 'aucune'. Deux réponses de même clé sont la même réponse
  * (« x = 3 ou x = −4 » et « x = −4 ou x = 3 », par exemple).
  */
 export function cleReponse(item, reponse) {
-  const p = natureDe(item).versPolynome(item, reponse);
+  const nature = natureDe(item);
+  if (nature.cle) return nature.cle(item, reponse); // la physique : pas de polynôme
+  const p = nature.versPolynome(item, reponse);
   if (p === null) return 'aucune';
   return JSON.stringify(Object.fromEntries(Object.entries(polynome(p)).sort()));
 }
@@ -138,6 +270,8 @@ export function cleReponse(item, reponse) {
  * pour les autres natures, l'attendu lui-même.
  */
 export function reponseJuste(item) {
+  const nature = natureDe(item);
+  if (nature.reponseJuste) return nature.reponseJuste(item); // la physique : sans la valeur calculée
   if (item.sens !== 'factoriser') return item.attendu;
   return { forme: item.attendu.forme, coefficients: item.attendu.coefficients ?? {} };
 }

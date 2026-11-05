@@ -87,7 +87,9 @@ export function prerequisDe(code, registre = GESTES) {
  * Reçoit : l'identifiant. Renvoie : le gabarit. Lève s'il est inconnu.
  */
 export function gabaritParId(id) {
-  const g = TOUS_GABARITS.find((x) => x.id === id);
+  // On cherche dans les listes vivantes, pas dans la copie TOUS_GABARITS :
+  // les tests ajoutent des gabarits factices à GABARITS après l'import.
+  const g = GABARITS.find((x) => x.id === id) ?? TOUS_GABARITS.find((x) => x.id === id);
   if (!g) throw new Error(`Gabarit inconnu : ${id}`);
   return g;
 }
@@ -111,7 +113,7 @@ export function gabaritsDuGeste(code, registre = GESTES) {
  * le suivi : on ne devine pas, on ignore).
  */
 export function competencesDuGabarit(id) {
-  return TOUS_GABARITS.find((g) => g.id === id)?.competences ?? [];
+  return (GABARITS.find((g) => g.id === id) ?? TOUS_GABARITS.find((g) => g.id === id))?.competences ?? [];
 }
 
 /**
