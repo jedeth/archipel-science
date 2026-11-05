@@ -458,7 +458,8 @@ test('choisirItemGeste : un geste d’algèbre est choisirItem restreint à cett
     assert.ok(item.competences.includes('DIST'));
     assert.equal(item.niveau, 1);
   }
-  assert.throws(() => choisirItemGeste(p, h, 'G_AFFINE'), /gabarit/);
+  assert.throws(() => choisirItemGeste(p, h, 'G_INCONNU'), /inconnu/);
+  assert.equal(choisirItemGeste(p, h, 'G_AFFINE').competences[0], 'G_AFFINE', 'depuis la tranche 9, la loi affine a ses gabarits');
 });
 
 test('bilanSession nomme un geste de physique par son nom du registre', () => {

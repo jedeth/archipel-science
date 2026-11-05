@@ -18,15 +18,17 @@ const IDS = [
   'GN_PROD_K', 'GN_QUOT_K', 'GN_QUOT_A', 'GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G',
   'GN_CARRE_EVAL', 'GN_DEMI_EVAL', 'GN_CARRE_FOIS', 'GH_CHUTE_Z', 'GH_EC',
   'GN_ISOLER_K', 'GN_ISOLER_DEMI', 'GN_ISOLER_Y2', 'GH_ISOLER_T', 'GH_ISOLER_V',
+  'GN_AFFINE_TABLEAU', 'GN_AFFINE_GRAPHE', 'GN_AFFINE_NATURE', 'GH_AFFINE_TABLEAU_V', 'GH_AFFINE_GRAPHE_V', 'GH_AFFINE_NATURE',
+  'GN_KMH_MS', 'GN_MS_KMH', 'GN_MS_S', 'GN_CM_M', 'GN_KM_M', 'GH_IMPACT_KMH', 'GH_CHRONO_S', 'GH_HOMOGENEITE',
 ];
 
-test('dix-sept gabarits, chacun d’un seul geste de physique, avec les champs du moule', () => {
+test('trente et un gabarits, chacun d’un seul geste de physique, avec les champs du moule', () => {
   assert.deepEqual(GABARITS_PHYSIQUE.map((g) => g.id), IDS);
   for (const g of GABARITS_PHYSIQUE) {
     assert.equal(g.competences.length, 1, g.id);
     assert.ok(gesteParCode(g.competences[0]).famille === 'physique', g.id);
     assert.equal(typeof g.habille, 'boolean', g.id);
-    assert.ok(['isoler', 'calculer'].includes(g.sens), g.id);
+    assert.ok(['isoler', 'calculer', 'affine', 'choisir'].includes(g.sens), g.id);
     assert.ok(Array.isArray(g.modes) && g.modes.includes('trous'), g.id);
     for (const f of ['tirer', 'construire', 'erreursConnues', 'correction']) assert.equal(typeof g[f], 'function', `${g.id}.${f}`);
     assert.equal(g.id.startsWith('GH_'), g.habille, `${g.id} : le préfixe dit la forme`);
@@ -36,7 +38,7 @@ test('dix-sept gabarits, chacun d’un seul geste de physique, avec les champs d
 test('un gabarit avec une valeur à calculer ne propose jamais la chasse l’erreur (brief §15)', () => {
   for (const g of GABARITS_PHYSIQUE) {
     const item = tirerItemPhysique(g, creerHasard(1));
-    if (g.sens === 'calculer' || item.valeurs) assert.deepEqual(g.modes, ['trous'], g.id);
+    if (['calculer', 'affine', 'choisir'].includes(g.sens) || item.valeurs) assert.deepEqual(g.modes, ['trous'], g.id);
     else assert.deepEqual(g.modes, ['trous', 'chasse'], g.id);
   }
 });
@@ -50,9 +52,11 @@ for (const g of GABARITS_PHYSIQUE) {
       assert.equal(item.habille, g.habille);
       assert.ok(typeof item.enonceHtml === 'string' && item.enonceHtml.length > 0, 'un énoncé');
       assert.equal(item.enonce, null, 'pas de polynôme');
-      assert.equal(item.tolerance, g.habille ? REGLAGES.TOLERANCE : 0);
+      // 2 % en habillé, sauf une lecture sur graphe (5 %, par conception) ; exact en nu.
+      assert.equal(item.tolerance, g.habille ? (item.enonceHtml.includes('<svg') ? 0.05 : REGLAGES.TOLERANCE) : 0);
       const juste = reponseJuste(item);
       const cleJuste = cleReponse(item, juste);
+      const codesDuGeste = Object.keys(gesteParCode(g.competences[0]).erreurs);
       assert.deepEqual(diagnostiquer(item, { ...juste, valeur: item.attendu.valeur }), { juste: true }, `${g.id} : l'attendu est juste`);
       assert.ok(g.correction(item).length >= 1, 'une correction');
 
@@ -68,16 +72,31 @@ for (const g of GABARITS_PHYSIQUE) {
           assert.equal(typeof item.attendu.valeur, 'number');
           assert.ok(Math.abs(item.attendu.valeur * 100 - Math.round(item.attendu.valeur * 100)) < 1e-6, `${g.id} : une valeur qui tombe juste (${item.attendu.valeur})`);
         }
-      } else {
+      } else if (item.sens === 'calculer') {
         assert.equal(typeof item.attendu.valeur, 'number');
         if (item.entier) assert.ok(Number.isInteger(item.attendu.valeur), `${g.id} : entier`);
         assert.ok(item.attendu.valeur > 0);
+      } else if (item.sens === 'affine') {
+        assert.ok(typeof item.attendu.a === 'number' && typeof item.attendu.b === 'number');
+        assert.ok(item.lettres?.x && item.lettres?.y, 'les lettres');
+        if (item.entier) assert.ok(Number.isInteger(item.attendu.a) && Number.isInteger(item.attendu.b), `${g.id} : entiers`);
+        assert.ok(item.enonceHtml.includes('<table') || item.enonceHtml.includes('<svg'), 'un tableau ou un graphe');
+      } else {
+        // choisir : des options distinctes, une seule sans code, l'attendue parmi elles, chaque fausse reconnue.
+        assert.ok(item.options.length >= 3, `${g.id} : au moins trois options`);
+        assert.equal(new Set(item.options.map((o) => o.html)).size, item.options.length, `${g.id} : options distinctes`);
+        assert.equal(item.options.filter((o) => o.code === null).length, 1, `${g.id} : une seule juste`);
+        assert.equal(item.options.find((o) => o.id === item.attendu.choix)?.code, null, `${g.id} : l'attendue est la juste`);
+        for (const o of item.options.filter((x) => x.code)) {
+          assert.ok(codesDuGeste.includes(o.code), `${g.id} : ${o.code} n'est pas une erreur du geste`);
+          assert.equal(diagnostiquer(item, { choix: o.id }).code, o.code, `${g.id} : ${o.id} reconnue`);
+          assert.ok(o.message.length > 10);
+        }
       }
 
       // La table : des clés distinctes de la juste et entre elles, chaque code
       // reconnu par le juge, chaque code dans la table du geste.
       const erreurs = g.erreursConnues(item);
-      const codesDuGeste = Object.keys(gesteParCode(g.competences[0]).erreurs);
       const cles = new Set();
       for (const e of erreurs) {
         const cle = cleReponse(item, e.reponse);
@@ -88,6 +107,7 @@ for (const g of GABARITS_PHYSIQUE) {
         assert.ok(e.message.length > 10, `${g.id} ${e.code} : un message`);
         const reponse = item.valeurs ? { ...e.reponse, valeur: item.attendu.valeur } : e.reponse;
         assert.equal(diagnostiquer(item, reponse).code, e.code, `${g.id} : ${e.code} reconnue`);
+        assert.ok(!diagnostiquer(item, reponse).juste);
       }
       if (item.sens === 'isoler') {
         assert.ok(erreurs.length >= 2, `${g.id} : au moins deux erreurs de forme pour la chasse`);
@@ -97,7 +117,7 @@ for (const g of GABARITS_PHYSIQUE) {
           assert.ok(codesDuGeste.includes(e.code), `${g.id} : ${e.code} (numérique) n'est pas une erreur du geste`);
           assert.equal(diagnostiquer(item, { ...juste, valeur: e.reponse.valeur }).code, e.code, `${g.id} : ${e.code} numérique reconnue`);
         }
-      } else {
+      } else if (item.sens !== 'choisir') {
         assert.ok(erreurs.length >= 1, `${g.id} : au moins une erreur nommée`);
       }
     }
@@ -249,4 +269,134 @@ test('GN_CARRE_FOIS : le champ dit « y est multiplié par », pas « y = » (vu
   assert.equal(item.etiquette, 'y est multiplié par');
   assert.equal(NATURES.calculer.html(item, { valeur: 4 }), 'y est multiplié par 4');
   assert.equal(construireItemPhysique('GN_CARRE_EVAL', { k: 3, n: 4 }).etiquette, null);
+});
+
+// ── Tranche 9 : cas nominaux ────────────────────────────────────────────────
+test('GN_AFFINE_TABLEAU : la loi, ses erreurs nommées, et b = 0 sans « y/x en un point » (Review Focus 2)', () => {
+  const item = construireItemPhysique('GN_AFFINE_TABLEAU', { a: -3, b: 2 });
+  assert.deepEqual(item.attendu, { a: -3, b: 2 });
+  assert.ok(item.enonceHtml.includes('<td>1</td><td>−1</td>') && item.enonceHtml.includes('<td>5</td><td>−13</td>'));
+  assert.deepEqual(diagnostiquer(item, { a: -3, b: 2 }), { juste: true });
+  assert.equal(diagnostiquer(item, { a: -1, b: 2 }).code, 'PENTE_UN_POINT', 'y(1)/1 = −1');
+  assert.equal(diagnostiquer(item, { a: -3, b: -1 }).code, 'ORDONNEE_FAUSSE', 'la première valeur prise pour b');
+  assert.equal(diagnostiquer(item, { a: 3, b: 2 }).code, 'CALCUL');
+  const prop = construireItemPhysique('GN_AFFINE_TABLEAU', { a: 4, b: 0 });
+  assert.deepEqual(prop.gabarit && GABARITS_PHYSIQUE.find((g) => g.id === 'GN_AFFINE_TABLEAU').erreursConnues(prop).map((e) => e.code), ['ORDONNEE_FAUSSE'], 'y/x au premier point vaut la juste : retiré');
+});
+
+test('GN_AFFINE_GRAPHE : un graphe avec la droite, 0 dans l’échelle, points sur la grille', () => {
+  const item = construireItemPhysique('GN_AFFINE_GRAPHE', { a: 3, b: -5 });
+  assert.ok(item.enonceHtml.includes('class="droite"'));
+  assert.equal((item.enonceHtml.match(/<circle /g) ?? []).length, 4);
+  assert.ok(item.enonceHtml.includes('>0<'), 'la graduation 0');
+  assert.deepEqual(diagnostiquer(item, { a: 3, b: -5 }), { juste: true });
+});
+
+test('GN_AFFINE_NATURE : x² → les deux options affines portent AFFINE_A_TORT, et la correction montre les accroissements (Review Focus 5)', () => {
+  const carre = construireItemPhysique('GN_AFFINE_NATURE', { nature: 'ni', a: 1, b: 3 });
+  assert.equal(carre.attendu.choix, 'ni');
+  assert.equal(diagnostiquer(carre, { choix: 'prop' }).code, 'AFFINE_A_TORT');
+  assert.equal(diagnostiquer(carre, { choix: 'affine' }).code, 'AFFINE_A_TORT');
+  assert.ok(carre.enonceHtml.includes('<td>5</td><td>25</td>'));
+  assert.match(diagnostiquer(carre, { choix: 'prop' }).correction[0], /3, 5, 7, 9/);
+  const affine = construireItemPhysique('GN_AFFINE_NATURE', { nature: 'affine', a: 2, b: 3 });
+  assert.equal(diagnostiquer(affine, { choix: 'ni' }).code, 'AFFINE_MANQUEE');
+  assert.equal(diagnostiquer(affine, { choix: 'prop' }).code, 'ORDONNEE_FAUSSE');
+  assert.deepEqual(diagnostiquer(affine, { choix: 'affine' }), { juste: true });
+  const prop = construireItemPhysique('GN_AFFINE_NATURE', { nature: 'prop', a: 2, b: 3 });
+  assert.equal(diagnostiquer(prop, { choix: 'affine' }).code, 'ORDONNEE_FAUSSE');
+  assert.ok(!prop.enonceHtml.includes('<td>1</td><td>5</td>'), 'b est ignoré pour une proportionnalité');
+});
+
+test('GH_AFFINE_GRAPHE_V et GH_AFFINE_TABLEAU_V : 10 passe sur le graphe (5 %), pas sur le tableau (2 %) (Review Focus 3)', () => {
+  const graphe = construireItemPhysique('GH_AFFINE_GRAPHE_V', { v0: 5 });
+  assert.equal(graphe.tolerance, 0.05);
+  assert.deepEqual(graphe.attendu, { a: 9.8, b: 5 });
+  assert.deepEqual(diagnostiquer(graphe, { a: 10, b: 5 }), { juste: true });
+  assert.deepEqual(diagnostiquer(graphe, { a: 9.8, b: 5 }), { juste: true });
+  assert.equal(diagnostiquer(graphe, { a: 0.1, b: 5 }).code, 'PENTE_INVERSE');
+  assert.equal(diagnostiquer(graphe, { a: 14.8, b: 5 }).code, 'PENTE_UN_POINT');
+  assert.equal(diagnostiquer(graphe, { a: 9.8, b: 14.8 }).code, 'ORDONNEE_FAUSSE');
+  assert.ok(graphe.enonceHtml.includes('>50<') && graphe.enonceHtml.includes('class="droite"'));
+  const tableau = construireItemPhysique('GH_AFFINE_TABLEAU_V', { v0: 0 });
+  assert.equal(tableau.tolerance, 0.02);
+  assert.deepEqual(diagnostiquer(tableau, { a: 9.8, b: 0 }), { juste: true });
+  assert.equal(diagnostiquer(tableau, { a: 10, b: 0 }).code, 'CALCUL');
+  assert.deepEqual(GABARITS_PHYSIQUE.find((g) => g.id === 'GH_AFFINE_TABLEAU_V').erreursConnues(tableau).map((e) => e.code), ['PENTE_INVERSE', 'ORDONNEE_FAUSSE'], 'v₀ = 0 : pas de PENTE_UN_POINT');
+});
+
+test('conversions : valeurs justes, erreurs nommées (Review Focus 6)', () => {
+  const kmh = construireItemPhysique('GN_KMH_MS', { v: 90 });
+  assert.equal(kmh.attendu.valeur, 25);
+  assert.equal(kmh.unite, 'm/s');
+  assert.deepEqual(diagnostiquer(kmh, { valeur: 25 }), { juste: true });
+  assert.equal(diagnostiquer(kmh, { valeur: 324 }).code, 'KMH_MS_INVERSE');
+  assert.equal(diagnostiquer(kmh, { valeur: 2.5 }).code, 'PUISSANCE_DIX');
+  const ms = construireItemPhysique('GN_MS_S', { v: 250 });
+  assert.equal(ms.attendu.valeur, 0.25);
+  assert.deepEqual(diagnostiquer(ms, { valeur: 0.25 }), { juste: true });
+  assert.equal(diagnostiquer(ms, { valeur: 250 }).code, 'MS_S');
+  assert.equal(diagnostiquer(ms, { valeur: 2.5 }).code, 'PUISSANCE_DIX');
+  const km = construireItemPhysique('GN_KM_M', { v: 2.5 });
+  assert.equal(km.attendu.valeur, 2500);
+  assert.equal(diagnostiquer(km, { valeur: 250 }).code, 'PUISSANCE_DIX');
+  const impact = construireItemPhysique('GH_IMPACT_KMH', { v: 20 });
+  assert.equal(impact.habille, true);
+  assert.deepEqual(diagnostiquer(impact, { valeur: 72 }), { juste: true });
+});
+
+test('GH_HOMOGENEITE : la formule juste par unité cible, chaque fausse nomme l’unité qu’elle donne', () => {
+  for (const [cible, juste] of [['s', 'racine_quotient'], ['m/s', 'racine_produit'], ['m', 'demi']]) {
+    const item = construireItemPhysique('GH_HOMOGENEITE', { cible });
+    assert.equal(item.attendu.choix, juste, cible);
+    assert.equal(item.options.length, 4);
+    for (const o of item.options.filter((x) => x.code)) {
+      const d = diagnostiquer(item, { choix: o.id });
+      assert.equal(d.code, 'HOMOGENEITE_FAUSSE');
+      assert.match(d.message, /donne des/);
+    }
+    assert.ok(item.options[0].html.includes('class="racine"') || item.options[0].html.includes('½'), 'les formules sont dessinées');
+  }
+});
+
+// ── Relecture : les Important reproduits ────────────────────────────────────
+test('Important 1 : sur un graphe nu, b et tous les points tombent sur une ligne de la grille (tolérance 0 oblige)', () => {
+  for (let a = -4; a <= 4; a++) {
+    if (a === 0) continue;
+    for (let b = -6; b <= 6; b++) {
+      const item = construireItemPhysique('GN_AFFINE_GRAPHE', { a, b });
+      const { min, max, pas } = item.echelle;
+      assert.equal(pas, 1, `a = ${a}, b = ${b} : un pas de 1`);
+      assert.equal((item.enonceHtml.match(/class="grille-y"/g) ?? []).length, max - min + 1, 'une ligne par entier');
+      for (const v of [b, ...[1, 2, 3, 4].map((x) => a * x + b)]) {
+        assert.ok(Number.isInteger(v) && v >= min && v <= max, `a = ${a}, b = ${b} : ${v} hors de [${min}, ${max}]`);
+      }
+      assert.ok(min <= 0 && max >= 0, '0 dans l’échelle');
+    }
+  }
+});
+
+test('Important 2 : sur un graphe habillé, v₀ est lisible sur la grille et l’énoncé ne le donne pas', () => {
+  const h = creerHasard(21);
+  const g = GABARITS_PHYSIQUE.find((x) => x.id === 'GH_AFFINE_GRAPHE_V');
+  for (let i = 0; i < 100; i++) {
+    const { v0 } = g.tirer(h);
+    assert.ok([0, 10].includes(v0), `v₀ = ${v0} ne tombe pas sur une ligne de la grille de 10`);
+    const item = construireItemPhysique('GH_AFFINE_GRAPHE_V', { v0 });
+    assert.ok(!/\d+ m\/s/.test(item.enonceHtml.replace(/<svg[\s\S]*<\/svg>/, '')), 'l’énoncé ne cite pas v₀');
+  }
+  const tableau = construireItemPhysique('GH_AFFINE_TABLEAU_V', { v0: 5 });
+  assert.ok(!/5 m\/s/.test(tableau.enonceHtml), 'le tableau non plus : b se calcule, il ne se recopie pas');
+  const nature = construireItemPhysique('GH_AFFINE_NATURE', { nature: 'affine', v0: 5 });
+  assert.ok(!/lanc|lâch|5 m\/s/.test(nature.enonceHtml), 'la nature ne se devine pas dans la phrase');
+  const z = construireItemPhysique('GH_AFFINE_NATURE', { nature: 'ni', v0: 5 });
+  assert.match(diagnostiquer(z, { choix: 'prop' }).correction.at(-1), /z grandit comme le carré de t/, 'les lettres de l’item dans la correction');
+});
+
+test('Minor : corrections affines avec parenthèses autour des négatifs ; message d’ordonnée valable pour un graphe', () => {
+  const item = construireItemPhysique('GN_AFFINE_TABLEAU', { a: -3, b: -2 });
+  const lignes = diagnostiquer(item, { a: 1, b: 1 }).correction;
+  assert.match(lignes[0], /\(−8 − \(−5\)\)/);
+  assert.match(lignes[1], /−5 − \(−3\) × 1/);
+  assert.match(diagnostiquer(construireItemPhysique('GN_AFFINE_GRAPHE', { a: 2, b: 3 }), { a: 2, b: 5 }).message, /premier point/);
 });

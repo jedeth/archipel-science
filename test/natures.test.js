@@ -162,3 +162,51 @@ test('calculer : la clé tient sur une valeur absente ; proche accepte l’égal
   assert.equal(proche(48, 48, 0, 2), true);
   assert.equal(proche(47, 48, 0, 2), false, 'exact quand la tolérance est nulle, même arrondi');
 });
+
+// ── Tranche 9 : affine et choisir ───────────────────────────────────────────
+test('affine : clé, html, juge exact en nu (avec signe), à la tolérance ou à l’arrondi en habillé, table, CALCUL', () => {
+  const n = NATURES.affine;
+  const nu = { sens: 'affine', lettres: { x: 'x', y: 'y' }, entier: true, tolerance: 0, chiffres: 2, attendu: { a: -3, b: 2 } };
+  assert.equal(n.cle(nu, { a: -3, b: 2 }), '-3/2');
+  assert.equal(n.html(nu, { a: -3, b: 2 }), 'y = −3·x + 2');
+  assert.equal(n.html(nu, { a: 2, b: -5 }), 'y = 2·x − 5');
+  assert.equal(n.html(nu, { a: 1, b: 0 }), 'y = 1·x + 0', 'rien ne s’efface : c’est ce que l’élève a écrit');
+  assert.equal(n.decaler(nu, { a: 1, b: 0 }, 1), null, 'pas de chasse');
+  assert.deepEqual(reponseJuste(nu), { a: -3, b: 2 });
+  const table = [{ reponse: { a: -1, b: 2 }, code: 'PENTE_UN_POINT', message: 'y/x en un point.' }];
+  assert.deepEqual(n.juger(nu, { a: -3, b: 2 }, { table }), { juste: true });
+  assert.equal(n.juger(nu, { a: -1, b: 2 }, { table }).code, 'PENTE_UN_POINT');
+  assert.equal(n.juger(nu, { a: -3, b: 3 }, { table }).code, 'CALCUL');
+  assert.equal(n.juger(nu, { a: null, b: 2 }, { table }).code, 'CALCUL');
+  const graphe = { sens: 'affine', lettres: { x: 't', y: 'v' }, entier: false, tolerance: 0.05, chiffres: 2, attendu: { a: 9.8, b: 0 } };
+  assert.deepEqual(n.juger(graphe, { a: 10, b: 0 }, { table: [] }), { juste: true }, 'lu 10 pour 9,8 sur un graphe : 5 %');
+  assert.equal(n.juger(graphe, { a: 11, b: 0 }, { table: [] }).code, 'CALCUL');
+  const tableau = { ...graphe, tolerance: 0.02 };
+  assert.deepEqual(n.juger(tableau, { a: 9.8, b: 0 }, { table: [] }), { juste: true });
+  assert.equal(n.juger(tableau, { a: 10, b: 0 }, { table: [] }).code, 'CALCUL', 'sur un tableau, 10 n’est pas 9,8 (2 %, et 9,8 a déjà deux chiffres)');
+  assert.equal(n.juger(tableau, { a: 9.8, b: 0.5 }, { table: [] }).code, 'CALCUL', 'b = 0 attendu, 0,5 lu');
+  assert.equal(n.cle(graphe, { a: 9.8004, b: 0 }), '9.8/0', 'trois chiffres significatifs');
+});
+
+test('choisir : une option parmi d’autres, chacune avec son code ; inconnue → CALCUL', () => {
+  const n = NATURES.choisir;
+  const item = {
+    sens: 'choisir',
+    options: [
+      { id: 'prop', html: 'proportionnelle', code: 'ORDONNEE_FAUSSE', message: 'b n’est pas nul.' },
+      { id: 'affine', html: 'affine, pas proportionnelle', code: null, message: null },
+      { id: 'ni', html: 'ni l’une ni l’autre', code: 'AFFINE_MANQUEE', message: 'Les accroissements sont constants.' },
+    ],
+    attendu: { choix: 'affine' },
+  };
+  assert.equal(n.cle(item, { choix: 'prop' }), 'choix:prop');
+  assert.equal(n.html(item, { choix: 'ni' }), 'ni l’une ni l’autre');
+  assert.equal(n.html(item, { choix: 'zzz' }), '?');
+  assert.equal(n.decaler(item, { choix: 'prop' }, 1), null);
+  assert.deepEqual(reponseJuste(item), { choix: 'affine' });
+  assert.deepEqual(n.juger(item, { choix: 'affine' }, {}), { juste: true });
+  assert.deepEqual(n.juger(item, { choix: 'ni' }, {}), { juste: false, code: 'AFFINE_MANQUEE', message: 'Les accroissements sont constants.' });
+  assert.equal(n.juger(item, { choix: 'prop' }, {}).code, 'ORDONNEE_FAUSSE');
+  assert.equal(n.juger(item, { choix: 'zzz' }, {}).code, 'CALCUL');
+  assert.equal(n.juger(item, {}, {}).code, 'CALCUL');
+});

@@ -226,13 +226,14 @@ export const GESTES = {
     annee_maths: '3e-2nde',
     prerequis: ['G_PROD_QUOT'],
     modeles: ['chute_libre'],
-    gabarits_nus: [],
-    gabarits_habilles: [],
+    gabarits_nus: ['GN_AFFINE_TABLEAU', 'GN_AFFINE_GRAPHE', 'GN_AFFINE_NATURE'],
+    gabarits_habilles: ['GH_AFFINE_TABLEAU_V', 'GH_AFFINE_GRAPHE_V', 'GH_AFFINE_NATURE'],
     erreurs: {
       PENTE_INVERSE: 'La pente est Δy/Δx (l’accroissement de y divisé par celui de x), pas l’inverse.',
       PENTE_UN_POINT: 'y/x en un seul point ne donne la pente que si la droite passe par l’origine (b = 0).',
       ORDONNEE_FAUSSE: 'L’ordonnée à l’origine est la valeur de y quand x vaut 0.',
       AFFINE_A_TORT: 'Les accroissements de y ne sont pas constants : cette relation n’est pas affine.',
+      AFFINE_MANQUEE: 'Les accroissements de y sont constants : c’est bien une relation affine.',
     },
   },
   G_UNITES: {
@@ -242,8 +243,8 @@ export const GESTES = {
     annee_maths: '5e-2nde',
     prerequis: [],
     modeles: ['chute_libre'],
-    gabarits_nus: [],
-    gabarits_habilles: [],
+    gabarits_nus: ['GN_KMH_MS', 'GN_MS_KMH', 'GN_MS_S', 'GN_CM_M', 'GN_KM_M'],
+    gabarits_habilles: ['GH_IMPACT_KMH', 'GH_CHRONO_S', 'GH_HOMOGENEITE'],
     erreurs: {
       KMH_MS_INVERSE: 'Pour passer de m/s en km/h, on multiplie par 3,6 ; de km/h en m/s, on divise.',
       MS_S: 'Des millisecondes, pas des secondes : 1 s = 1 000 ms.',

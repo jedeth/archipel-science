@@ -74,3 +74,9 @@ test('arrondirSignificatif, pgcd, fractionReduite', () => {
   assert.deepEqual(fractionReduite(3, -6), { num: -1, den: 2 }, 'le signe passe au numérateur');
   assert.deepEqual(fractionReduite(3, 0), { num: 3, den: 0 }, 'un dénominateur nul reste tel quel, sans division');
 });
+
+test('lireNombre : les espaces (et insécables) des milliers sont ignorés', () => {
+  assert.equal(lireNombre('2 500'), 2500);
+  assert.equal(lireNombre('1 000'), 1000);
+  assert.equal(lireNombre('1 000,5'), 1000.5);
+});
