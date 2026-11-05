@@ -2,7 +2,7 @@
 
 > Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
 > Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
-> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 15/10/2026.
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 05/11/2026.
 
 ## Objectif
 
@@ -107,10 +107,11 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : **chute libre, étape 1 (tranche 7) fusionnée dans `main`** le 03/11/2026 :
-registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue. **Conteneur
-à reconstruire par Jérôme** (`sudo docker compose up -d --build`), puis vérifier une connexion
-et `jerome.json` en version 2 (copie `.avant-tranche-7` à côté). Étape 2 ensuite.
+**En cours** : **chute libre, étape 1 (tranche 7) en production** depuis le 05/11/2026 :
+registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue, conteneur
+reconstruit et « healthy ». **Reste à Jérôme** : une connexion puis un exercice, pour que
+`jerome.json` passe en version 2 (la migration est côté client, au chargement ; copie
+`.avant-tranche-7` à côté en cas de souci). Étape 2 ensuite.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -147,4 +148,6 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   Compte `come` supprimé, `SESSION_SECRET` renouvelé ; journal de bord écrit.
 - **15/10/2026** — Ce fichier de reprise, et `CLAUDE.md` qui le charge.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 (graphe des
-  gestes, migration v2) fusionnée dans `main`, conteneur à reconstruire par Jérôme.
+  gestes, migration v2) fusionnée dans `main`.
+- **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration de `jerome.json` à
+  déclencher par une connexion de Jérôme.
