@@ -105,12 +105,13 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 2, première moitié (tranche 8)** : l'atelier des gestes de
-physique — natures `isoler` et `calculer`, `formules.js`, dix-sept gabarits pour `G_PROD_QUOT`,
-`G_CARRE`, `G_ISOLER_CARRE`, `choisirItemGeste`, onglet Gestes et bandeau d'atelier. Conception
-et plan dans `docs/superpowers/` (`2026-11-05-tranche-8-*`). Captures lues en clair et sombre.
-Tranche 7 (registre, migration v2) en production depuis le 05/11, `jerome.json` migré, copie
-`.avant-tranche-7` à côté. **Arrêt du brief à faire** : Côme saisit `t = √(2z/g)` sur son téléphone.
+**En cours** : **chute libre, étape 2, première moitié (tranche 8) fusionnée dans `main`** le
+05/11/2026 : l'atelier des gestes de physique — natures `isoler` et `calculer`, `formules.js`,
+dix-sept gabarits pour `G_PROD_QUOT`, `G_CARRE`, `G_ISOLER_CARRE`, `choisirItemGeste`, onglet
+Gestes et bandeau d'atelier ; 370 tests, relue (cinq Important corrigés), captures lues.
+**Conteneur à reconstruire par Jérôme** (`sudo docker compose up -d --build`, puis vérifier
+« healthy » et l'onglet Gestes). Puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son
+téléphone (atelier « isoler sous un carré », forme habillée après trois items nus).
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -147,4 +148,5 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
 - **05/11/2026** — Tranche 7 en production, migration v2 vérifiée sur le profil réel. Conception
   de l'étape 2 validée (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ;
-  tranche 8 exécutée : natures isoler/calculer, formules, dix-sept gabarits, atelier, onglet Gestes.
+  tranche 8 exécutée, relue et fusionnée : natures isoler/calculer, formules, dix-sept gabarits,
+  atelier, onglet Gestes. Conteneur à reconstruire par Jérôme.

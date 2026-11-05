@@ -108,4 +108,4 @@ pas passé inaperçus).
 
 ## Déploiement
 
-Fusion dans `main` et reconstruction du conteneur le 05/11/2026 (voir REPRISE.md).
+Fusion dans `main` le 05/11/2026 (`9c4377e`). Reconstruction du conteneur par Jérôme (voir REPRISE.md), puis l'arrêt du brief : test sur téléphone.
