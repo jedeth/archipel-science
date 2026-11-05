@@ -7,7 +7,7 @@
 > dit *où on en est*. À relire avant de reprendre le travail après une
 > coupure, et à compléter à la fin de chaque tranche.
 >
-> Dernière mise à jour : **5 novembre 2026**, après la tranche 8.
+> Dernière mise à jour : **5 novembre 2026**, après la tranche sécurité.
 
 ---
 
@@ -21,7 +21,7 @@
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
 | **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; 3 gestes de physique entraînables dans l’onglet Gestes (17 gabarits, formes nues et habillées), 2 à venir ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs ; progression en version 2 |
-| **Taille** | ~6 900 lignes de code commentées, 3 500 lignes de tests, **364 tests** verts, un peu plus de cent commits |
+| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **388 tests** verts, cent vingt commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
 Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
@@ -272,6 +272,35 @@ item sans trou (`t = v/g`), chasse l'erreur sur une isolation.
 **Reste l'arrêt du brief** : la saisie d'une isolation sous racine testée sur
 le téléphone de l'élève, avant la tranche 9.
 
+### Tranche sécurité — appareils de confiance et code d'application (5 novembre 2026)
+
+Demandée par Jérôme, l'application étant sur Internet, parmi deux
+propositions ; la seconde (limite d'essais, journal, en-têtes) attend.
+Décisions : un nouvel appareil s'autorise par un code lu sur la page parent ;
+un appareil reste de confiance sans expiration, révocable ; le parent donne
+le code de son application d'authentification seulement depuis un appareil
+inconnu ; pas de SMS, pas de dépendance.
+
+- `outils/securite.js` : base32, HOTP/TOTP selon les RFC 4226 et 6238 (vérifié
+  sur les vecteurs de la RFC), codes de secours, code d'autorisation, hachage
+  poivré, comparaisons en temps constant, signature HMAC du cookie d'appareil,
+  nom lisible d'appareil depuis le User-Agent.
+- `serveur.js` : après un mot de passe juste, et seulement alors, le cookie
+  d'appareil est lu ; appareil connu pour ce compte → session ; inconnu →
+  pré-session de dix minutes et second facteur ; cinq échecs → retour au mot
+  de passe ; un code enfant meurt dans le fichier au cinquième mauvais essai ;
+  un TOTP accepté ne repasse pas (`dernierPas`) ; routes parent pour lister,
+  retirer, générer un code (rendu une fois, haché ensuite).
+- Un parent sans TOTP entre comme avant, avec un bandeau rouge et la commande
+  à lancer : la mise à jour n'enferme personne dehors.
+- `connexion.html` à deux étapes ; page parent : section Appareils ;
+  `compte.js` : `totp`, `appareils`, `revoquer`, `code`.
+
+**Vérifié** : 388 tests, dont le flux complet du serveur (cookie d'un autre
+compte, signature fausse, rejeu, expiration, cinq essais) ; captures à 390 px
+clair et sombre : seconde étape, erreurs, code en gros avec compte à rebours,
+appareil listé et retiré.
+
 ---
 
 ## 4. Comment c'est construit
@@ -299,7 +328,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |
 | `client/js/adaptatif.js` | 387 | l'engin et son `CONFIG` |
-| `serveur.js` | 336 | connexion, gardes, progression, devoirs, réinitialisation |
+| `serveur.js` | 470 | connexion à deux étapes, gardes, progression, devoirs, appareils |
 | `client/style.css` | 300 | toute la mise en forme |
 | `client/js/natures.js` | 277 | le registre des natures de réponse, isoler et calculer compris |
 | `client/js/moteur.js` | 259 | les polynômes |
@@ -318,6 +347,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/distracteurs.js` | 107 | les fausses réponses crédibles |
 | `client/js/migration.js` | 99 | la progression d'hier en version 2 |
 | `client/js/devoirs.js` | 86 | l'avancement d'un devoir |
+| `outils/securite.js` | 230 | TOTP, codes, signature du cookie d'appareil |
 | `client/js/hasard.js` | 70 | le hasard à graine |
 
 Un fichier de test par module, dans `test/`.
@@ -346,7 +376,10 @@ par arriver).
 
 ### Les données
 
-- `data/comptes.json` — identifiant, hachage bcrypt, rôle. **Hors git.**
+- `data/comptes.json` — identifiant, hachage bcrypt, rôle ; pour un parent,
+  le secret TOTP et les hachages des codes de secours. **Hors git.**
+- `data/appareils.json` — les appareils de confiance (id, compte, nom lisible,
+  dates) et les hachages des codes d'autorisation vivants. **Hors git.**
 - `data/progression/<compte>.json` — toute la progression de l'enfant
   (historique borné à 200 items, créature, défis, niveaux ouverts).
 - `data/devoirs/<compte>.json` — les devoirs donnés par le parent.
@@ -365,6 +398,17 @@ par arriver).
 (coût 10), 8 caractères minimum ; `data/comptes.json` ne contient jamais un
 mot de passe en clair — et un mot de passe oublié ne se retrouve pas, il se
 remplace.
+
+**Second facteur (tranche sécurité).** Depuis un appareil inconnu, le mot de
+passe ne suffit pas : un enfant tape un code à six chiffres généré par le
+parent sur sa page (dix minutes, une fois, cinq essais) ; le parent tape le
+code de son application d'authentification (TOTP) ou un code de secours.
+L'appareil reçoit alors un cookie signé sans expiration, révocable depuis la
+page parent ou par `compte.js revoquer`. Activer le TOTP du parent :
+`compte.js totp jerome`, **avant** la reconstruction qui met la version en
+service ; tant que ce n'est pas fait, le parent entre avec le mot de passe
+seul, avec un rappel rouge. Le secret TOTP est en clair dans `comptes.json`
+(c'est la nature du TOTP) : fichier hors git, réservé à root.
 
 ```
 docker compose exec algebre node outils/compte.js creer <identifiant> <eleve|parent>
