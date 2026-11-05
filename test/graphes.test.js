@@ -50,3 +50,13 @@ test('grapheSvg : une ordonnée négative avec y.min', () => {
   assert.ok(svg.includes('>−5<'));
   assert.ok(svg.includes('class="axe-x"'), 'l’axe des x se dessine à y = 0, pas en bas');
 });
+
+test('grapheSvg : un pas de 1 sur une grande étendue n’étiquette qu’une graduation sur deux ; une droite hors échelle ne se trace pas', () => {
+  const svg = grapheSvg({ x: { nom: 'x', max: 5, pas: 1 }, y: { nom: 'y', min: -10, max: 12, pas: 1 }, points: [[1, 2]] });
+  assert.equal((svg.match(/class="grille-y"/g) ?? []).length, 23, 'vingt-trois lignes');
+  const etiquettes = [...svg.matchAll(/text-anchor="end">([−\d]+)</g)].map((m) => m[1]);
+  assert.equal(etiquettes.length, 12, 'une sur deux : −10, −8, …, 12');
+  assert.ok(etiquettes.includes('0') && etiquettes.includes('−10') && etiquettes.includes('12'));
+  const horizontale = grapheSvg({ x: { nom: 'x', max: 5, pas: 1 }, y: { nom: 'y', max: 10, pas: 2 }, points: [[1, 2]], droite: { a: 0, b: 20 } });
+  assert.ok(!horizontale.includes('class="droite"') && !horizontale.includes('Infinity') && !horizontale.includes('NaN'));
+});

@@ -30,7 +30,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 419 tests (node --test)
+    npm test                                      # 424 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -104,10 +104,10 @@ saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, p
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
 **En cours** : **chute libre, étape 2 complète** — tranche 8 (en production) et **tranche 9**
-(branche `tranche-9-affine-unites`, en relecture) : les cinq gestes s'entraînent dans l'onglet
+(fusionnée) : les cinq gestes s'entraînent dans l'onglet
 Gestes ; natures `isoler`, `calculer`, `affine`, `choisir` ; `formules.js`, `graphes.js` ;
-trente et un gabarits ; captures lues. Après fusion : **conteneur à reconstruire par Jérôme**,
-puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone.
+trente et un gabarits ; relue, captures lues ; fusionnée le 05/11. **Conteneur à reconstruire
+par Jérôme**, puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -145,4 +145,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **05/11/2026** — Tranche 7 en production. Étape 2 conçue ; tranche 8 exécutée, relue, fusionnée
   (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
   et `saul`. Sécurité (appareils de confiance, TOTP) en production. Tranche 9 (affine, unités,
-  graphes) conçue, exécutée.
+  graphes) conçue, exécutée, relue, fusionnée.

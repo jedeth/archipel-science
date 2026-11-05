@@ -44,4 +44,42 @@ horizontal, aucune erreur de console.
 
 ## Relecture
 
-(à compléter)
+Par un relecteur neuf, avec six scripts de reproduction (force brute sur les
+104 couples (a, b) nus, les quatre v₀, les natures, les 46 conversions, les
+trois cibles d'homogénéité, 400 tirages par l'atelier). Ce qu'il a confirmé :
+toutes les réponses attendues jugées justes, chaque entrée de table reconnue
+et jamais juste, PENTE_UN_POINT retirée quand b = 0, 10 pour 9,8 accepté sur
+le graphe et refusé sur le tableau, conversions exactes en flottant, tables
+d'homogénéité exactes, options distinctes et ordre tiré au rendu, droite
+toujours dans le cadre, 0 dans l'échelle, cinq « S'entraîner ». Verdict :
+« fusionnable après correction de I1 et I2 ».
+
+### Les « Important », reproduits par un test puis corrigés (419 → 424 tests)
+
+1. **Graphe nu : un pas de grille de 2 dès que l'étendue dépasse 10**, donc un
+   b impair ou un point impair entre deux lignes, avec une lecture exacte
+   exigée (28 tirages sur 104 pour b, 42 pour un point). Correction : le pas
+   est toujours 1 ; `grapheSvg` n'étiquette qu'une graduation sur deux au-delà
+   de treize lignes (0 toujours étiqueté) ; l'item porte son `echelle` et le
+   test parcourt les 104 couples.
+2. **Graphe habillé : v₀ = 2 ou 5 sur une grille de 10**, illisible à 5 %, et
+   l'énoncé donnait la valeur (« lancée à 5 m/s ») : la lecture devenait un
+   recopiage. Correction : sur le graphe, v₀ ∈ {0, 10} ; aucun énoncé habillé
+   ne cite plus v₀ (« lancée vers le bas » suffit), tableau compris.
+
+### Les « Minor », corrigés dans le même commit
+
+- Corrections affines : les négatifs entre parenthèses après un opérateur
+  (« (−8 − (−5)) »). Correction de `z(t)` avec les lettres de l'item.
+- Les énoncés de « quelle relation ? » habillés ne disaient plus seulement
+  « lâchée »/« lancée » (qui trahissait la nature) : « une bille tombe ; on
+  mesure… ». *Décision prise seule, à confirmer par Jérôme* : l'énoncé garde
+  « on mesure la hauteur z » pour `z(t)`, puisqu'il faut bien dire ce qu'on mesure.
+- Message ORDONNEE_FAUSSE valable aussi pour un graphe (« ni au premier point »).
+- `grapheSvg` : une droite entièrement hors de l'échelle ne se trace pas
+  (plus de coordonnées `Infinity`).
+- `lireNombre` ignore les espaces des milliers (« 2 500 », insécables comprises).
+
+## Déploiement
+
+Fusion dans `main` le 05/11/2026. Reconstruction du conteneur par Jérôme.

@@ -675,15 +675,18 @@ function messagesAffine({ x, y }) {
   return {
     PENTE_INVERSE: `La pente est Δ${y}/Δ${x} (l’accroissement de ${y} divisé par celui de ${x}), pas l’inverse.`,
     PENTE_UN_POINT: `${y}/${x} en un seul point ne donne la pente que si la droite passe par l’origine (b = 0).`,
-    ORDONNEE_FAUSSE: `L’ordonnée à l’origine est la valeur de ${y} quand ${x} vaut 0 : elle ne se lit pas dans la première ligne, elle se calcule (${y}₁ − a·${x}₁).`,
+    ORDONNEE_FAUSSE: `L’ordonnée à l’origine est la valeur de ${y} quand ${x} vaut 0 : elle ne se lit pas dans la première ligne (ni au premier point), elle se calcule (${y}₁ − a·${x}₁).`,
   };
 }
+
+/** Un nombre après un opérateur : entre parenthèses s'il est négatif (« 8 − (−5) », lisible). */
+const apresOperateur = (n) => (n < 0 ? `(${formaterNombre(n)})` : formaterNombre(n));
 
 /** Les lignes de correction d'une pente et d'une ordonnée, depuis deux points. */
 function correctionAffine({ x, y }, [x1, y1], [x2, y2], a, b) {
   return [
-    `Pente : a = (${y}₂ − ${y}₁)/(${x}₂ − ${x}₁) = (${formaterNombre(y2)} − ${formaterNombre(y1)})/(${formaterNombre(x2)} − ${formaterNombre(x1)}) = ${formaterNombre(a)}`,
-    `Ordonnée à l’origine : b = ${y}₁ − a·${x}₁ = ${formaterNombre(y1)} − ${formaterNombre(a)} × ${formaterNombre(x1)} = ${formaterNombre(b)}`,
+    `Pente : a = (${y}₂ − ${y}₁)/(${x}₂ − ${x}₁) = (${formaterNombre(y2)} − ${apresOperateur(y1)})/(${formaterNombre(x2)} − ${apresOperateur(x1)}) = ${formaterNombre(a)}`,
+    `Ordonnée à l’origine : b = ${y}₁ − a·${x}₁ = ${formaterNombre(y1)} − ${apresOperateur(a)} × ${formaterNombre(x1)} = ${formaterNombre(b)}`,
     `${y} = ${formaterNombre(a)}·${x} ${b < 0 ? '−' : '+'} ${formaterNombre(Math.abs(b))}`,
   ];
 }
@@ -716,15 +719,15 @@ const GN_AFFINE_TABLEAU = {
 };
 
 /**
- * L'échelle des y d'un graphe nu : un pas de 1, 2 ou 5 selon l'étendue, des
- * bornes sur la grille, et 0 toujours dedans (on y lit b).
+ * L'échelle des y d'un graphe nu : un pas de 1 TOUJOURS (chaque valeur entière,
+ * b compris, tombe sur une ligne : en nu la lecture est exacte, la grille doit
+ * le permettre ; graphes.js n'étiquette qu'une ligne sur deux au-delà de
+ * douze), des bornes entières, et 0 toujours dedans (on y lit b).
  */
 function echelleY(valeurs) {
   const bas = Math.min(0, ...valeurs);
   const haut = Math.max(0, ...valeurs);
-  const etendue = haut - bas;
-  const pas = etendue <= 10 ? 1 : etendue <= 24 ? 2 : 5;
-  return { min: Math.floor(bas / pas) * pas, max: Math.ceil(haut / pas) * pas || pas, pas };
+  return { min: bas, max: haut === bas ? bas + 1 : haut, pas: 1 };
 }
 
 const GN_AFFINE_GRAPHE = {
@@ -735,6 +738,7 @@ const GN_AFFINE_GRAPHE = {
     const y = echelleY([b, ...points.map((p) => p[1])]);
     return {
       lettres: { x: 'x', y: 'y' }, entier: true, enonce: null,
+      echelle: y, // l'échelle des y, pour que les tests vérifient que tout tombe sur la grille
       attendu: { a, b },
       enonceHtml: enonce(grapheSvg({ x: { nom: 'x', max: 5, pas: 1 }, y: { nom: 'y', ...y }, points, droite: { a, b } }), 'Écris la loi de cette droite.'),
     };
@@ -770,7 +774,7 @@ function correctionNature(vraie, lignes, { x, y }) {
   const premiere = [
     `Quand ${x} augmente de ${formaterNombre(lignes[1][0] - lignes[0][0])}, ${y} augmente de : ${accroissements.join(', ')}.`,
   ];
-  if (vraie === 'ni') return [...premiere, 'Les accroissements ne sont pas constants : la relation n’est pas affine (ici, y grandit comme le carré de x : c’est l’entrée vers la fonction carré).'];
+  if (vraie === 'ni') return [...premiere, `Les accroissements ne sont pas constants : la relation n’est pas affine (ici, ${y} grandit comme le carré de ${x} : c’est l’entrée vers la fonction carré).`];
   const a = net((lignes[1][1] - lignes[0][1]) / (lignes[1][0] - lignes[0][0]));
   const b = net(lignes[0][1] - a * lignes[0][0]);
   return [...premiere, `Accroissements constants : la relation est affine, de pente ${formaterNombre(a)} et d’ordonnée à l’origine ${formaterNombre(b)}.`, vraie === 'prop' ? 'b = 0 : c’est même une proportionnalité.' : 'b ≠ 0 : affine, mais pas proportionnelle.'];
@@ -805,15 +809,18 @@ function erreursAffineHabillees(item) {
   ]);
 }
 
-/** v₀ : nulle une fois sur deux (lâché), sinon un lancer vers le bas. */
+/** v₀ : nulle une fois sur deux (lâché), sinon un lancer vers le bas. L'énoncé ne donne jamais sa valeur : b se calcule. */
 const tirerV0 = (h) => ({ v0: h.entier(0, 1) === 0 ? 0 : h.choisir([2, 5, 10]) });
+/** Sur un graphe à grille de 10, v₀ doit tomber sur une ligne : 0 ou 10. */
+const tirerV0Graphe = (h) => ({ v0: h.choisir([0, 10]) });
+const SITUATION_V = (v0) => (v0 === 0 ? 'Une bille est lâchée' : 'Une bille est lancée vers le bas');
 
 const GH_AFFINE_TABLEAU_V = {
   id: 'GH_AFFINE_TABLEAU_V', competences: ['G_AFFINE'], habille: true, sens: 'affine', modes: ['trous'],
   tirer: tirerV0,
   construire({ v0 }) {
     const lignes = T_HABILLE.map((t) => [t, net(v0 + G * t)]);
-    const situation = v0 === 0 ? 'Une bille est lâchée' : `Une bille est lancée vers le bas à ${v0} m/s`;
+    const situation = SITUATION_V(v0);
     return {
       lettres: { x: 't', y: 'v' }, unites: { t: 's', v: 'm/s' }, entier: false, enonce: null,
       attendu: { a: G, b: v0 },
@@ -826,10 +833,10 @@ const GH_AFFINE_TABLEAU_V = {
 
 const GH_AFFINE_GRAPHE_V = {
   id: 'GH_AFFINE_GRAPHE_V', competences: ['G_AFFINE'], habille: true, sens: 'affine', modes: ['trous'],
-  tirer: tirerV0,
+  tirer: tirerV0Graphe,
   construire({ v0 }) {
     const points = T_HABILLE.map((t) => [t, net(v0 + G * t)]);
-    const situation = v0 === 0 ? 'Une bille est lâchée' : `Une bille est lancée vers le bas à ${v0} m/s`;
+    const situation = SITUATION_V(v0);
     return {
       lettres: { x: 't', y: 'v' }, unites: { t: 's', v: 'm/s' }, entier: false, enonce: null,
       tolerance: 0.05, // on LIT sur une grille de 10 en 10 : 10 pour 9,8 est une bonne lecture
@@ -849,7 +856,8 @@ const GH_AFFINE_NATURE = {
     const grandeur = nature === 'ni' ? 'z' : 'v';
     const f = nature === 'prop' ? (t) => G * t : nature === 'affine' ? (t) => v0 + G * t : (t) => 0.5 * G * t * t;
     const lignes = T_HABILLE.map((t) => [t, net(f(t))]);
-    const texte = nature === 'ni' ? 'Une bille est lâchée ; on mesure la hauteur z dont elle est tombée chaque seconde.' : nature === 'prop' ? 'Une bille est lâchée ; on mesure sa vitesse chaque seconde.' : `Une bille est lancée vers le bas à ${v0} m/s ; on mesure sa vitesse chaque seconde.`;
+    // La phrase ne trahit pas la nature : ni « lâchée » ni « lancée », seulement ce qu'on mesure.
+    const texte = nature === 'ni' ? 'Une bille tombe ; on mesure la hauteur z dont elle est descendue chaque seconde.' : 'Une bille tombe ; on mesure sa vitesse chaque seconde.';
     return {
       lettres: { x: 't', y: grandeur }, lignes, nature, enonce: null,
       options: optionsNature(nature, { x: 't', y: grandeur }),

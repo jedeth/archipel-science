@@ -21,7 +21,7 @@
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
 | **État** | 7 niveaux, 11 compétences devenues gestes d'un registre de 16 ; les 5 gestes de physique entraînables dans l’onglet Gestes (31 gabarits, formes nues et habillées, tableaux et graphes) ; 3 modes de saisie, un dragon, un mode défi, une page parent avec devoirs et appareils de confiance ; progression en version 2 |
-| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **419 tests** verts, cent vingt commits |
+| **Taille** | ~7 300 lignes de code commentées, 3 800 lignes de tests, **424 tests** verts, cent vingt commits |
 | **Dépendances** | 3 au serveur (`express`, `cookie-session`, `bcryptjs`) ; **zéro** côté navigateur |
 
 Le principe pédagogique, qui commande tout le reste : **l'élève ne perd
@@ -323,7 +323,7 @@ valeurs qui tombent juste.
   conversions km/h, m/s, ms, cm, km, et l'homogénéité d'une formule avec les
   formules dessinées. `AFFINE_MANQUEE` ajouté au registre.
 
-**Vérifié** : 419 tests ; captures à 390 px clair et sombre de chaque sorte
+**Vérifié** : 424 tests ; captures à 390 px clair et sombre de chaque sorte
 d'item, et de l'onglet Gestes sans plus aucun « Bientôt ».
 
 ---

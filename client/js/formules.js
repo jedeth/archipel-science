@@ -135,10 +135,12 @@ export function formaterNombre(x, chiffres = null) {
  * Lit un nombre tapé par l'élève.
  * Reçoit : le texte brut du champ.
  * Renvoie : le nombre, ou null si ce n'est pas un nombre (vide, lettres, deux
- *           virgules…). Virgule ou point acceptés, moins typographique aussi.
+ *           virgules…). Virgule ou point acceptés, moins typographique aussi,
+ *           espaces des milliers ignorées.
  */
 export function lireNombre(texte) {
-  const propre = String(texte).trim().replace(MOINS, '-').replace(',', '.');
+  // Les espaces (dont les insécables des milliers, « 2 500 ») s'ignorent ; la virgule vaut point.
+  const propre = String(texte).replace(/[\s\u00a0\u202f]/g, '').replace(MOINS, '-').replace(',', '.');
   if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(propre)) return null;
   return Number(propre);
 }

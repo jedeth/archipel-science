@@ -358,3 +358,45 @@ test('GH_HOMOGENEITE : la formule juste par unité cible, chaque fausse nomme l�
     assert.ok(item.options[0].html.includes('class="racine"') || item.options[0].html.includes('½'), 'les formules sont dessinées');
   }
 });
+
+// ── Relecture : les Important reproduits ────────────────────────────────────
+test('Important 1 : sur un graphe nu, b et tous les points tombent sur une ligne de la grille (tolérance 0 oblige)', () => {
+  for (let a = -4; a <= 4; a++) {
+    if (a === 0) continue;
+    for (let b = -6; b <= 6; b++) {
+      const item = construireItemPhysique('GN_AFFINE_GRAPHE', { a, b });
+      const { min, max, pas } = item.echelle;
+      assert.equal(pas, 1, `a = ${a}, b = ${b} : un pas de 1`);
+      assert.equal((item.enonceHtml.match(/class="grille-y"/g) ?? []).length, max - min + 1, 'une ligne par entier');
+      for (const v of [b, ...[1, 2, 3, 4].map((x) => a * x + b)]) {
+        assert.ok(Number.isInteger(v) && v >= min && v <= max, `a = ${a}, b = ${b} : ${v} hors de [${min}, ${max}]`);
+      }
+      assert.ok(min <= 0 && max >= 0, '0 dans l’échelle');
+    }
+  }
+});
+
+test('Important 2 : sur un graphe habillé, v₀ est lisible sur la grille et l’énoncé ne le donne pas', () => {
+  const h = creerHasard(21);
+  const g = GABARITS_PHYSIQUE.find((x) => x.id === 'GH_AFFINE_GRAPHE_V');
+  for (let i = 0; i < 100; i++) {
+    const { v0 } = g.tirer(h);
+    assert.ok([0, 10].includes(v0), `v₀ = ${v0} ne tombe pas sur une ligne de la grille de 10`);
+    const item = construireItemPhysique('GH_AFFINE_GRAPHE_V', { v0 });
+    assert.ok(!/\d+ m\/s/.test(item.enonceHtml.replace(/<svg[\s\S]*<\/svg>/, '')), 'l’énoncé ne cite pas v₀');
+  }
+  const tableau = construireItemPhysique('GH_AFFINE_TABLEAU_V', { v0: 5 });
+  assert.ok(!/5 m\/s/.test(tableau.enonceHtml), 'le tableau non plus : b se calcule, il ne se recopie pas');
+  const nature = construireItemPhysique('GH_AFFINE_NATURE', { nature: 'affine', v0: 5 });
+  assert.ok(!/lanc|lâch|5 m\/s/.test(nature.enonceHtml), 'la nature ne se devine pas dans la phrase');
+  const z = construireItemPhysique('GH_AFFINE_NATURE', { nature: 'ni', v0: 5 });
+  assert.match(diagnostiquer(z, { choix: 'prop' }).correction.at(-1), /z grandit comme le carré de t/, 'les lettres de l’item dans la correction');
+});
+
+test('Minor : corrections affines avec parenthèses autour des négatifs ; message d’ordonnée valable pour un graphe', () => {
+  const item = construireItemPhysique('GN_AFFINE_TABLEAU', { a: -3, b: -2 });
+  const lignes = diagnostiquer(item, { a: 1, b: 1 }).correction;
+  assert.match(lignes[0], /\(−8 − \(−5\)\)/);
+  assert.match(lignes[1], /−5 − \(−3\) × 1/);
+  assert.match(diagnostiquer(construireItemPhysique('GN_AFFINE_GRAPHE', { a: 2, b: 3 }), { a: 2, b: 5 }).message, /premier point/);
+});

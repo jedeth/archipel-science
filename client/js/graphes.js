@@ -60,7 +60,8 @@ function graduations({ min = 0, max, pas }) {
  *           pas donné avec ses graduations, les axes (celui des x à y = 0, même
  *           si l'échelle descend sous zéro), les noms des grandeurs, un cercle
  *           par point, et, si `droite` est donnée, la droite y = a·x + b tracée
- *           de x = min à x = max et coupée au cadre : on lit b sur l'axe.
+ *           de x = min à x = max et coupée au cadre : on lit b sur l'axe (une
+ *           droite entièrement hors de l'échelle ne se trace pas).
  * Lève si un point sort de l'échelle : c'est une faute du gabarit, pas une
  * donnée d'élève, et un point hors cadre tromperait la lecture.
  */
@@ -81,10 +82,16 @@ export function grapheSvg({ x, y, points, droite = null }) {
     s += `<line class="grille-x" x1="${f(px(g))}" y1="${HAUT}" x2="${f(px(g))}" y2="${BAS}"/>`;
     s += `<text class="graduation" x="${f(px(g))}" y="${BAS + 14}" text-anchor="middle">${formaterNombre(g)}</text>`;
   }
-  for (const g of graduations({ min: yMin, max: y.max, pas: y.pas })) {
+  // Au-delà de douze lignes, on n'étiquette qu'une graduation sur deux (la
+  // grille reste fine pour que chaque valeur entière tombe sur une ligne, mais
+  // les nombres ne se chevauchent pas) ; 0 garde toujours son étiquette.
+  const gradY = graduations({ min: yMin, max: y.max, pas: y.pas });
+  const unSurDeux = gradY.length > 13;
+  gradY.forEach((g, i) => {
     s += `<line class="grille-y" x1="${GAUCHE}" y1="${f(py(g))}" x2="${DROITE}" y2="${f(py(g))}"/>`;
-    s += `<text class="graduation" x="${GAUCHE - 6}" y="${f(py(g) + 4)}" text-anchor="end">${formaterNombre(g)}</text>`;
-  }
+    const parite = unSurDeux ? Math.round((g - 0) / y.pas) % 2 !== 0 : false; // les étiquettes gardées sont celles de même parité que 0
+    if (!parite) s += `<text class="graduation" x="${GAUCHE - 6}" y="${f(py(g) + 4)}" text-anchor="end">${formaterNombre(g)}</text>`;
+  });
   // Les axes : celui des y au bord gauche, celui des x à y = 0 (ou en bas si 0 n'est pas dans l'échelle).
   const yZero = yMin <= 0 && y.max >= 0 ? py(0) : BAS;
   s += `<line class="axe-y" x1="${GAUCHE}" y1="${HAUT}" x2="${GAUCHE}" y2="${BAS}"/>`;
@@ -100,14 +107,17 @@ export function grapheSvg({ x, y, points, droite = null }) {
     let x1 = xMin;
     let x2 = x.max;
     const dansY = (v) => v >= yMin && v <= y.max;
+    let tracer = true;
     if (!dansY(yDe(x1)) || !dansY(yDe(x2))) {
       // Les x où la droite coupe y = yMin et y = y.max, s'ils existent.
       const bornes = a === 0 ? [] : [(yMin - b) / a, (y.max - b) / a];
-      const candidats = [x1, x2, ...bornes].filter((v) => v >= xMin && v <= x.max && dansY(yDe(v)) || Math.abs(yDe(v) - yMin) < 1e-9 || Math.abs(yDe(v) - y.max) < 1e-9).filter((v) => v >= xMin && v <= x.max);
-      x1 = Math.min(...candidats);
-      x2 = Math.max(...candidats);
+      const presque = (v) => dansY(yDe(v)) || Math.abs(yDe(v) - yMin) < 1e-9 || Math.abs(yDe(v) - y.max) < 1e-9;
+      const candidats = [x1, x2, ...bornes].filter((v) => v >= xMin && v <= x.max && presque(v));
+      // Aucun point de la droite dans le cadre (une horizontale hors échelle) : on ne trace rien.
+      if (candidats.length < 2) tracer = false;
+      else { x1 = Math.min(...candidats); x2 = Math.max(...candidats); }
     }
-    s += `<line class="droite" x1="${f(px(x1))}" y1="${f(py(yDe(x1)))}" x2="${f(px(x2))}" y2="${f(py(yDe(x2)))}"/>`;
+    if (tracer) s += `<line class="droite" x1="${f(px(x1))}" y1="${f(py(yDe(x1)))}" x2="${f(px(x2))}" y2="${f(py(yDe(x2)))}"/>`;
   }
   for (const [vx, vy] of points) s += `<circle class="point" cx="${f(px(vx))}" cy="${f(py(vy))}" r="${RAYON_POINT}"/>`;
   return `${s}</svg>`;
