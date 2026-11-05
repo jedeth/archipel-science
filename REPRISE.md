@@ -17,9 +17,10 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 - `client/` — tout le jeu, servi tel quel. `index.html`, `connexion.html`, `style.css`,
   et `js/` : un module par couche, dans cet ordre de dépendances —
-  `hasard → moteur → gabarits → natures → erreurs → distracteurs → tuiles, chasse →
-  adaptatif → creature → saisie → defi → suivi, devoirs → interface, parent`
-  (`trous` et `stockage` alimentent aussi `interface`).
+  `hasard → moteur → gabarits → natures → formules → gabarits-physique → graphe → erreurs →
+  distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
+  suivi, devoirs → interface, parent` (`trous` et `stockage` alimentent aussi `interface`).
+  `client/donnees/gestes.js` : le registre des gestes, lu par `graphe.js` seul.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
   Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu.
@@ -30,7 +31,7 @@ et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 318 tests (node --test)
+    npm test                                      # 364 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -98,6 +99,15 @@ Aucun secret n'est à écrire dans un fichier suivi, ni dans un message de commi
   Pour couper : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
 - **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
   `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
+- **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
+  cherche dans les listes vivantes, pas dans la copie `TOUS_GABARITS`.
+- **Dans une zone `display: flex`, les espaces d'un texte nu disparaissent** (« y =√ ») :
+  un opérateur se rend dans un `span.operateur`, jamais en texte.
+- **`natures.js` ne peut pas importer `adaptatif.js`** (cycle par `chasse`) : les réglages de
+  calcul de la physique sont dans `REGLAGES` (`gabarits-physique.js`) et l'item porte sa tolérance.
+- **Captures Playwright** : `PLAYWRIGHT_DIR=/home/molina/.npm/_npx/705bc6b22212b352/node_modules`,
+  navigateurs dans `/home/molina/.cache/ms-playwright` ; compte d'essai écrit à la main dans un
+  `comptes.json` jetable (bcrypt coût 4), serveur par `creerApplication` sur le port 3456.
 
 ## État actuel
 
@@ -107,11 +117,12 @@ espacé, dragon à six stades, mode défi (un monstre qui avance, un record par 
 page parent (suivi par enfant, devoirs, réinitialisation). 289 tests verts.
 Session d'une heure sans activité, glissante, avec retour automatique à la connexion.
 
-**En cours** : **chute libre, étape 1 (tranche 7) en production et vérifiée** le 05/11/2026 :
-registre des gestes, `graphe.js`, `migration.js`, progression v2, 318 tests, relue. `jerome.json`
-migré en version 2 sur le profil réel (`physique: {}`, `routage_en_cours: null`, `forme: "nue"`
-sur chaque tentative ; dragon, niveaux, records, historique intacts). Copie `.avant-tranche-7`
-à côté, à supprimer quand on sera sûr. **Suite : étape 2**, en commençant par la conception.
+**En cours** : **chute libre, étape 2, première moitié (tranche 8)** : l'atelier des gestes de
+physique — natures `isoler` et `calculer`, `formules.js`, seize gabarits pour `G_PROD_QUOT`,
+`G_CARRE`, `G_ISOLER_CARRE`, `choisirItemGeste`, onglet Gestes et bandeau d'atelier. Conception
+et plan dans `docs/superpowers/` (`2026-11-05-tranche-8-*`). Captures lues en clair et sombre.
+Tranche 7 (registre, migration v2) en production depuis le 05/11, `jerome.json` migré, copie
+`.avant-tranche-7` à côté. **Arrêt du brief à faire** : Côme saisit `t = √(2z/g)` sur son téléphone.
 
 **Cassé** : rien de connu. Environ cinquante points mineurs sont assumés et consignés
 dans les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité
@@ -131,9 +142,11 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». Étape 0 validée (`docs/etape0_inventaire.md`), étape 1 livrée
-   (tranche 7). Suite : étape 2 du brief §13, même méthode, en commençant par la
-   conception ; relire `docs/superpowers/specs/2026-11-03-tranche-7-*` avant.
+   pas envie de bâcler ». Étape 0 validée, étape 1 livrée (tranche 7), étape 2 à moitié
+   (tranche 8 : trois gestes). Suite : **tranche 9** = `G_AFFINE` (tableaux, graphes SVG, pente
+   et ordonnée dans deux trous) et `G_UNITES` (conversions, homogénéité, boutons d'unités),
+   même méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-8-*` avant. Puis étape 3
+   (fiche, exercices E1-E4, entrée Physique, accueil à portes).
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : contenu nouveau dans
    l'architecture connue, une tranche chacun. L'ordre avec le point 2 n'est pas tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
@@ -146,5 +159,6 @@ qu'on développe sur un serveur public : un seul compte, mot de passe fort.
   page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
   supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
 - **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Conteneur reconstruit avec la tranche 7 ; migration v2 vérifiée sur le profil
-  réel de Jérôme (deux exercices, rien de perdu). Piège : le client n'écrit qu'après une réponse.
+- **05/11/2026** — Tranche 7 en production, migration v2 vérifiée sur le profil réel. Conception
+  de l'étape 2 validée (deux tranches, formes nues numériques, onglet Gestes, nu d'abord) ;
+  tranche 8 exécutée : natures isoler/calculer, formules, seize gabarits, atelier, onglet Gestes.

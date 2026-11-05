@@ -164,8 +164,11 @@ positive ».
   `choisirItem` restreint à `competences: [code]` (comme un devoir), donc
   réservé aux gestes d'un niveau ouvert.
 - `enregistrerTentative` écrit déjà `forme: 'habillee'` quand l'item porte
-  `habille` : rien à changer. `CONFIG` gagne `G_TERRE`, `PHYSIQUE_TOLERANCE`,
-  `PHYSIQUE_CHIFFRES_SIGNIFICATIFS`, `ATELIER_NU_MIN`, `ATELIER_PART_HABILLEE`.
+  `habille` : rien à changer. `CONFIG` gagne `ATELIER_NU_MIN` et
+  `ATELIER_PART_HABILLEE` ; les réglages de calcul (`G_TERRE`, `TOLERANCE`,
+  `CHIFFRES_SIGNIFICATIFS`) vivent dans `REGLAGES`, avec les gabarits de
+  physique (ajusté à l'exécution : `natures.js` ne peut pas importer
+  `adaptatif.js` sans cycle ; l'item porte sa `tolerance`).
 
 ## 6. L'onglet Gestes et l'atelier à l'écran
 
