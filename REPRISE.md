@@ -2,7 +2,7 @@
 
 > Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
 > Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
-> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 05/11/2026.
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 08/11/2026.
 
 ## Objectif
 
@@ -106,8 +106,9 @@ devoirs, réinitialisation), registre de seize gestes et progression v2. Session
 **En cours** : **chute libre, étape 2 complète** — tranche 8 (en production) et **tranche 9**
 (fusionnée) : les cinq gestes s'entraînent dans l'onglet
 Gestes ; natures `isoler`, `calculer`, `affine`, `choisir` ; `formules.js`, `graphes.js` ;
-trente et un gabarits ; relue, captures lues ; fusionnée le 05/11. **Conteneur à reconstruire
-par Jérôme**, puis **l'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone.
+trente et un gabarits ; relue, captures lues ; fusionnée le 05/11, **en production depuis le
+08/11** (conteneur reconstruit par Jérôme). Reste **l'arrêt du brief** : Côme saisit
+`t = √(2z/g)` sur son téléphone.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -146,3 +147,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
   (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
   et `saul`. Sécurité (appareils de confiance, TOTP) en production. Tranche 9 (affine, unités,
   graphes) conçue, exécutée, relue, fusionnée.
+- **08/11/2026** — Conteneur reconstruit : tranche 9 en production (vérifié : `graphes.js` présent, `healthy`). Côme et Saül n'ont pas encore joué depuis le 05/11.
