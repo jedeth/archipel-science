@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerHasard } from '../client/js/hasard.js';
 import { CONFIG, creerProgression, choisirItemGeste } from '../client/js/adaptatif.js';
-import { construireExercice, creerDeroule, avancer, jugerEtape, reponseJusteEtape, enregistrerExercice } from '../client/js/physique.js';
+import { construireExercice, creerDeroule, avancer, jugerEtape, reponseJusteEtape, enregistrerExercice, inscrireDetour, inscrireResultatDetour } from '../client/js/physique.js';
 import { demarrerRoutage, noterItemDetour, reprendreExercice } from '../client/js/routage.js';
 
 const NON_MAITRISE = { gesteMaitrise: false };
@@ -96,7 +96,6 @@ test('8 items sans critère : partiel ; continuer reste possible, et le critère
   noterItemDetour(routage, item(true), { juste: true });
   noterItemDetour(routage, item(true), { juste: true });
   assert.equal(noterItemDetour(routage, item(true), { juste: true }), 'pret');
-  assert.equal(routage.partiel, true, 'le passage par « partiel » reste noté');
 });
 
 test('fermeture au milieu du détour, puis reprise : même exercice, mêmes valeurs, même étape, même journal, même session', () => {
@@ -138,9 +137,10 @@ test('retour partiel puis réussi : l’exercice garde la trace des deux', () =>
   const routage = demarrerRoutage({ deroule: d0, geste: 'G_ISOLER_CARRE', session: SESSION, date: '2026-11-09' });
   for (let i = 0; i < 8; i++) noterItemDetour(routage, item(true), { juste: false });
   const { deroule: d } = reprendreExercice(routage);
-  reussir(d);
-  while (!d.fini) reussir(d);
   const p = creerProgression();
+  inscrireDetour(p, d.exercice.id, d.detours.at(-1));
+  inscrireResultatDetour(p, d.exercice.id, reussir(d).retourDetour);
+  while (!d.fini) reussir(d);
   enregistrerExercice(p, d);
   assert.deepEqual(p.physique.exercices.E1_TEMPS_DE_CHUTE.detours, { declenches: 1, reussis: 1, echoues: 0, partiels: 1, items: 8 });
   assert.deepEqual(p.physique.detours_par_geste, { G_ISOLER_CARRE: 1 });
@@ -166,4 +166,57 @@ test('au retour, une valeur trop arrondie garde son second essai', () => {
   // L'étape suivante (calculer) n'est pas l'étape du détour : comportement ordinaire.
   const calcul = d.exercice.etapes[d.index];
   assert.equal(avancer(d, jugerEtape(calcul, { valeur: 3 }), NON_MAITRISE).action, 'reessayer');
+});
+
+// ── Les suites de la relecture (chaque « Important » reproduit avant d'être corrigé) ──
+
+test('relecture 1 : « pret » se recalcule — après une reprise, un échec n’affiche plus « pret »', () => {
+  const routage = demarrerRoutage({ deroule: e1AIsoler(), geste: 'G_ISOLER_CARRE', session: SESSION, date: '2026-11-09' });
+  noterItemDetour(routage, item(false), { juste: true });
+  noterItemDetour(routage, item(true), { juste: true });
+  assert.equal(noterItemDetour(routage, item(false), { juste: true }), 'pret');
+  const relu = JSON.parse(JSON.stringify(routage));
+  assert.equal(noterItemDetour(relu, item(true), { juste: false }), 'en_cours');
+});
+
+test('relecture 3 : le détour est inscrit dès le retour, son résultat dès l’étape jugée (une fermeture ensuite ne l’efface pas)', () => {
+  const p = creerProgression();
+  const d0 = e1AIsoler();
+  rater(d0); rater(d0);
+  const routage = demarrerRoutage({ deroule: d0, geste: 'G_ISOLER_CARRE', session: SESSION, date: '2026-11-09' });
+  for (let i = 0; i < 6; i++) noterItemDetour(routage, item(true), { juste: false });
+  const { deroule: d } = reprendreExercice(routage);
+  inscrireDetour(p, d.exercice.id, d.detours.at(-1));
+  assert.deepEqual(p.physique.exercices.E1_TEMPS_DE_CHUTE.detours, { declenches: 1, reussis: 0, echoues: 0, partiels: 0, items: 6 });
+  assert.deepEqual(p.physique.detours_par_geste, { G_ISOLER_CARRE: 1 });
+  const r = reussir(d);
+  assert.equal(r.retourDetour, 'reussi');
+  inscrireResultatDetour(p, d.exercice.id, r.retourDetour);
+  assert.equal(p.physique.exercices.E1_TEMPS_DE_CHUTE.detours.reussis, 1);
+  // La fin de l'exercice ne recompte pas le détour.
+  while (!d.fini) reussir(d);
+  enregistrerExercice(p, d);
+  assert.equal(p.physique.exercices.E1_TEMPS_DE_CHUTE.detours.declenches, 1);
+  assert.equal(p.physique.exercices.E1_TEMPS_DE_CHUTE.tentatives, 1);
+});
+
+test('relecture, mineur : un détour qui atteint le critère après « continuer » n’est pas compté partiel', () => {
+  const d0 = e1AIsoler();
+  rater(d0); rater(d0);
+  const routage = demarrerRoutage({ deroule: d0, geste: 'G_ISOLER_CARRE', session: SESSION, date: '2026-11-09' });
+  for (let i = 0; i < 8; i++) noterItemDetour(routage, item(true), { juste: false });
+  for (let i = 0; i < 3; i++) noterItemDetour(routage, item(true), { juste: true });
+  assert.equal(reprendreExercice(routage).deroule.detours.at(-1).partiel, false);
+});
+
+test('relecture, mineur : « Je retente » garde le second essai d’une valeur trop arrondie, et l’inverse', () => {
+  // Une étape « calculer » d'E1, h = 37 m : t = 2,75 s ; « 3 » est trop arrondi.
+  const versCalcul = () => { const d = e1AIsoler(); reussir(d); return d; };
+  const d = versCalcul();
+  const calcul = d.exercice.etapes[d.index];
+  assert.equal(avancer(d, jugerEtape(calcul, { valeur: 99 }), NON_MAITRISE).action, 'proposer');
+  assert.equal(avancer(d, jugerEtape(calcul, { valeur: 3 }), NON_MAITRISE).action, 'reessayer', 'retenter puis arrondir : encore un essai');
+  const d2 = versCalcul();
+  assert.equal(avancer(d2, jugerEtape(calcul, { valeur: 3 }), NON_MAITRISE).action, 'reessayer');
+  assert.equal(avancer(d2, jugerEtape(calcul, { valeur: 99 }), NON_MAITRISE).action, 'proposer', 'arrondir puis rater : le choix, pas le détour imposé');
 });

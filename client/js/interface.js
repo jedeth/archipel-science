@@ -228,7 +228,8 @@ function montrerEvolution(stade, cible = null) {
   $('evolution-texte').textContent = stade === 1 ? `${nom} sort de l’œuf !` : `${nom} devient un ${NOMS_STADES[stade]} !`;
   dialogue.addEventListener('close', () => {
     rendreEntete();
-    (cible ?? ($('suivant').hidden ? $('encore') : $('suivant'))).focus();
+    // Le premier bouton visible qui fait avancer (en détour, ce peut être « Revenir à l'exercice »).
+    (cible ?? ['suivant', 'retour-exercice', 'encore'].map($).find((b) => !b.hidden) ?? $('encore')).focus();
   }, { once: true });
   dialogue.showModal();
 }
@@ -447,6 +448,23 @@ function travaillerDetour() {
   $('detour-actif-texte').textContent = `Détour : ${nomDuGeste(routage.geste)} — retour vers ${titreDuDetour(routage)}`;
   montrerEcran('jeu');
   nouvelItem();
+  // Un détour repris alors qu'on pouvait déjà revenir (critère atteint, ou plafond
+  // d'items) : le bouton de retour tout de suite, à côté du nouvel item.
+  if (routage.statut !== 'en_cours') {
+    $('retour-exercice').textContent = routage.statut === 'pret' ? 'Revenir à l’exercice' : 'Revenir à l’exercice quand même';
+    $('retour-exercice').hidden = false;
+  }
+}
+
+/**
+ * Quitte le détour sans le finir : il attend, et le bandeau « Reprendre » de
+ * Jouer le propose. Jouer revient au tirage ordinaire (relecture du 09/11 :
+ * sans ce bouton, Jouer restait coincé dans le détour).
+ */
+function quitterDetour() {
+  etat.perimetre = null;
+  $('detour-actif').hidden = true;
+  nouvelItem();
 }
 
 /**
@@ -456,7 +474,10 @@ function travaillerDetour() {
  *               « Revenir à l'exercice quand même » ou continuer (Suivant).
  */
 function afficherSuiteDetour(statut) {
-  if (statut === 'en_cours' || !$('bilan').hidden) return;
+  if (statut === 'en_cours') {
+    $('retour-exercice').hidden = true; // un échec après « pret » : il faut retrouver le critère
+    return;
+  }
   const titre = titreDuDetour(etat.progression.routage_en_cours);
   if (statut === 'pret') {
     $('retour-message').append(` Tu tiens le geste : on retourne à ${titre}.`);
@@ -705,6 +726,7 @@ async function demarrer() {
   });
   $('retour-exercice').addEventListener('click', revenirALExercice);
   $('reprendre-detour').addEventListener('click', travaillerDetour);
+  $('quitter-detour').addEventListener('click', quitterDetour);
   await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 

@@ -34,8 +34,7 @@ import { construireExercice } from './physique.js';
  * Renvoie : le détour, un objet JSON :
  *   { modele, exercice, tirage, etape, geste, journal, detours, session,
  *     serie (les formes réussies d'affilée : 'nue' | 'habillee'), items,
- *     statut ('en_cours' | 'pret' | 'partiel'), partiel (vrai si on a atteint
- *     le plafond une fois), debut }.
+ *     statut ('en_cours' | 'pret' | 'partiel'), debut }.
  */
 export function demarrerRoutage({ deroule, geste, session, date }) {
   return {
@@ -50,7 +49,6 @@ export function demarrerRoutage({ deroule, geste, session, date }) {
     serie: [],
     items: 0,
     statut: 'en_cours',
-    partiel: false,
     debut: date,
   };
 }
@@ -72,11 +70,10 @@ export function noterItemDetour(routage, item, verdict) {
   // Les n dernières réussites d'affilée, dont au moins une avec des grandeurs
   // physiques : l'élève vient d'échouer en habillé, c'est là qu'il doit tenir.
   const critere = routage.serie.length >= n && routage.serie.slice(-n).includes('habillee');
+  // Recalculé à chaque item, jamais figé : un élève qui avait atteint le critère
+  // puis rate (après une reprise, par exemple) n'est plus « pret » (relecture du 09/11).
   if (critere) routage.statut = 'pret';
-  else if (routage.items >= CONFIG.ROUTAGE_MAX_ITEMS) {
-    routage.statut = 'partiel';
-    routage.partiel = true;
-  }
+  else routage.statut = routage.items >= CONFIG.ROUTAGE_MAX_ITEMS ? 'partiel' : 'en_cours';
   return routage.statut;
 }
 
@@ -99,7 +96,9 @@ export function reprendreExercice(routage) {
     essais: 0,
     fini: false,
     journal: routage.journal.map((l) => ({ ...l })),
-    detours: [...routage.detours.map((x) => ({ ...x })), { geste: routage.geste, items: routage.items, partiel: routage.partiel, resultat: null }],
+    // partiel : revenu « quand même », après le plafond d'items sans le critère
+    // (le statut au moment du retour ; atteindre le critère ensuite efface le partiel).
+    detours: [...routage.detours.map((x) => ({ ...x })), { geste: routage.geste, items: routage.items, partiel: routage.statut === 'partiel', resultat: null }],
     detourFait: routage.etape,
   };
   return { deroule, session: JSON.parse(JSON.stringify(routage.session)) };

@@ -328,7 +328,9 @@ export function jugerEtape(etape, reponse) {
 export function creerDeroule(exercice) {
   // detours : les détours faits pendant cet exercice (routage.js) ; detourFait :
   // l'étape où l'on revient d'un détour (on n'y en refait jamais un second).
-  return { exercice, index: 0, essais: 0, fini: false, journal: [], detours: [], detourFait: null };
+  // arrondi : un second essai pour valeur trop arrondie a déjà été donné sur cette
+  // étape ; un compteur à part d'essais, pour que « je retente » ne le consomme pas.
+  return { exercice, index: 0, essais: 0, arrondi: false, fini: false, journal: [], detours: [], detourFait: null };
 }
 
 /**
@@ -356,7 +358,7 @@ export function creerDeroule(exercice) {
 export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
   if (deroule.fini) throw new Error('L’exercice est déjà fini.');
   const etape = deroule.exercice.etapes[deroule.index];
-  const premier = deroule.essais === 0;
+  const premier = deroule.essais === 0 && !deroule.arrondi; // du premier coup : ni échec ni arrondi avant
 
   if (etape.type === 'lecture') {
     if (verdict.juste) return terminer(deroule, { cle: etape.cle, type: 'lecture', reussie: true, premier, code: null }, { action: 'suivant', verdict, enregistrer: false });
@@ -370,8 +372,8 @@ export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
   }
 
   if (verdict.code === 'ARRONDI') {
-    if (premier) {
-      deroule.essais++;
+    if (!deroule.arrondi) {
+      deroule.arrondi = true;
       return { action: 'reessayer', verdict, enregistrer: false };
     }
     // Trop arrondi deux fois : la correction, et on continue, sans rien
@@ -384,17 +386,20 @@ export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
   const retour = deroule.detourFait === deroule.index;
   if (!verdict.juste && !gesteMaitrise && !retour) {
     const sansCorrection = { ...verdict, correction: [] }; // retenter ne doit pas être recopier
-    if (premier) {
+    if (deroule.essais === 0) { // un arrondi avant ne compte pas : le choix reste offert
       deroule.essais++;
       return { action: 'proposer', verdict: sansCorrection, enregistrer: true, geste: etape.geste };
     }
     return { action: 'detour', verdict: sansCorrection, enregistrer: true, geste: etape.geste };
   }
-  if (retour) deroule.detours[deroule.detours.length - 1].resultat = verdict.juste ? 'reussi' : 'echoue';
+  const resultat = verdict.juste ? 'reussi' : 'echoue';
+  if (retour) deroule.detours[deroule.detours.length - 1].resultat = resultat;
   return terminer(
     deroule,
     { cle: etape.cle, type: 'geste', geste: etape.geste, reussie: verdict.juste, premier: premier && !retour, code: verdict.juste ? null : verdict.code },
-    { action: 'suivant', verdict, enregistrer: true },
+    // retourDetour : l'étape où l'on revenait d'un détour vient d'être jugée ;
+    // l'écran l'inscrit tout de suite (inscrireResultatDetour).
+    { action: 'suivant', verdict, enregistrer: true, ...(retour ? { retourDetour: resultat } : {}) },
   );
 }
 
@@ -403,6 +408,7 @@ function terminer(deroule, ligne, resultat) {
   deroule.journal.push(ligne);
   deroule.index++;
   deroule.essais = 0;
+  deroule.arrondi = false;
   deroule.fini = deroule.index >= deroule.exercice.etapes.length;
   return resultat;
 }
@@ -440,19 +446,44 @@ export function enregistrerExercice(progression, deroule) {
   fiche.tentatives++;
   if (sansFaute(deroule)) fiche.sans_faute++;
   for (const ligne of deroule.journal.filter((l) => !l.reussie)) fiche.echecs[ligne.cle] = (fiche.echecs[ligne.cle] ?? 0) + 1;
-  // Les détours (tranche 11), pour la page parent : combien, comment ils ont fini,
-  // combien d'items ils ont coûté ; et, tous exercices confondus, par geste.
-  for (const d of deroule.detours ?? []) {
-    fiche.detours ??= { declenches: 0, reussis: 0, echoues: 0, partiels: 0, items: 0 };
-    fiche.detours.declenches++;
-    fiche.detours.items += d.items;
-    if (d.partiel) fiche.detours.partiels++;
-    if (d.resultat === 'reussi') fiche.detours.reussis++;
-    if (d.resultat === 'echoue') fiche.detours.echoues++;
-    progression.physique.detours_par_geste ??= {};
-    progression.physique.detours_par_geste[d.geste] = (progression.physique.detours_par_geste[d.geste] ?? 0) + 1;
-  }
+  // Les détours ne sont PAS comptés ici : ils le sont dès le retour
+  // (inscrireDetour) et dès l'étape jugée (inscrireResultatDetour), pour qu'une
+  // fermeture avant la fin de l'exercice ne les efface pas (relecture du 09/11).
   return progression;
+}
+
+/** La fiche d'un exercice dans progression.physique, créée au besoin. */
+function ficheExercice(progression, idExercice) {
+  progression.physique ??= {};
+  progression.physique.exercices ??= {};
+  return (progression.physique.exercices[idExercice] ??= { tentatives: 0, sans_faute: 0, echecs: {} });
+}
+
+/** Les compteurs de détours d'un exercice, créés au besoin. */
+function compteursDetours(progression, idExercice) {
+  return (ficheExercice(progression, idExercice).detours ??= { declenches: 0, reussis: 0, echoues: 0, partiels: 0, items: 0 });
+}
+
+/**
+ * Inscrit un détour au moment du retour (tranche 11), pour la page parent :
+ * un détour de plus, ses items, partiel ou non ; et, tous exercices confondus,
+ * un détour de plus pour ce geste.
+ * Reçoit : la progression, l'exercice, et le détour ({ geste, items, partiel }).
+ */
+export function inscrireDetour(progression, idExercice, detour) {
+  const c = compteursDetours(progression, idExercice);
+  c.declenches++;
+  c.items += detour.items;
+  if (detour.partiel) c.partiels++;
+  progression.physique.detours_par_geste ??= {};
+  progression.physique.detours_par_geste[detour.geste] = (progression.physique.detours_par_geste[detour.geste] ?? 0) + 1;
+}
+
+/** Inscrit le résultat de l'étape où l'on revenait d'un détour : 'reussi' ou 'echoue'. */
+export function inscrireResultatDetour(progression, idExercice, resultat) {
+  const c = compteursDetours(progression, idExercice);
+  if (resultat === 'reussi') c.reussis++;
+  if (resultat === 'echoue') c.echoues++;
 }
 
 /**

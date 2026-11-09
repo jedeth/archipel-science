@@ -380,8 +380,10 @@ au plus, 60 % d'items habillés).
   bandeau, « Revenir à l'exercice », la reprise après fermeture ; la page parent
   résume exercices et détours en une ligne.
 
-**Vérifié** : tests du détour (retour réussi, échoué, partiel, fermeture puis
-reprise) ; sur le serveur de test, un élève fait deux détours dont un partiel,
+**Vérifié** : 487 tests, dont ceux du détour (retour réussi, échoué, partiel,
+fermeture puis reprise) ; relecture neuve (trois Important corrigés : un détour
+« prêt » figé après une reprise, Jouer sans sortie pendant un détour, des détours
+comptés trop tard) ; sur le serveur de test, un élève fait deux détours dont un partiel,
 ferme l'application au milieu du premier, le reprend ; captures lues, clair et
 sombre ; page parent contrôlée.
 

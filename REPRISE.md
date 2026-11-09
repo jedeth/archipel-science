@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 468 tests (node --test)
+    npm test                                      # 487 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -106,8 +106,8 @@ devoirs, réinitialisation), registre de seize gestes et progression v2. Session
 
 **En cours** : **chute libre, étape 4** — tranche 11 (branche `tranche-11-routage`) : le
 détour par l'atelier et le retour (`routage.js`, `routage_en_cours`, bandeau « Reprendre »,
-page parent minimale). Exécutée en TDD, captures lues ; relecture neuve en cours, puis fusion
-et **conteneur à reconstruire par Jérôme**. Étapes 2 et 3 (tranches 8 à 10) en production.
+page parent minimale). Exécutée en TDD, relue (trois Important corrigés), captures lues, fusionnée ;
+**conteneur à reconstruire par Jérôme**. Étapes 2 et 3 (tranches 8 à 10) en production.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -145,4 +145,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saül mis de côté.
-- **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée ; captures lues.
+- **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.

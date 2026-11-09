@@ -29,7 +29,7 @@
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 import { CONFIG } from './adaptatif.js';
 import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
-import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue } from './physique.js';
+import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue, inscrireDetour, inscrireResultatDetour } from './physique.js';
 import { demarrerRoutage, reprendreExercice } from './routage.js';
 import { ficheHtml, idAncre } from './fiche.js';
 
@@ -162,6 +162,9 @@ export function preparerPhysique(options) {
     etat.rang = session.rang;
     etat.finis = session.finis;
     progression().routage_en_cours = null;
+    // Le détour est inscrit dès maintenant, pas à la fin de l'exercice : une
+    // fermeture avant la fin ne l'efface pas de la page parent.
+    inscrireDetour(progression(), deroule.exercice.id, deroule.detours[deroule.detours.length - 1]);
     sauvegarder();
     const ex = deroule.exercice;
     $('physique-titre').textContent = ex.titre;
@@ -261,6 +264,7 @@ export function preparerPhysique(options) {
     $('physique-suivant').hidden = false;
     $('physique-suivant').focus();
     if (suite.enregistrer) surTentative(etape.item, verdict, temps, $('physique-suivant'));
+    if (suite.retourDetour) inscrireResultatDetour(progression(), etat.deroule.exercice.id, suite.retourDetour);
     if (etat.deroule.fini) finirExercice();
     if (suite.enregistrer || etat.deroule.fini) sauvegarder(); // un seul envoi
   }

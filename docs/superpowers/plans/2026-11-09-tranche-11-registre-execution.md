@@ -49,9 +49,37 @@ reprend : un galet… » sans majuscule, « Continuer à m'entraîner » au lieu
 
 ## La relecture
 
-À compléter après la relecture neuve.
+Relecteur neuf (modèle le plus capable), sur `git diff main...` hors docs, avec
+deux sondes Node sur la vraie machine à états. Trois « Important », chacun
+reproduit par un test (ou, pour l'écran, par une capture) avant correction :
+
+1. **« pret » ne revenait jamais en arrière** : après une reprise, le bouton de
+   retour manquait, et un échec affichait « Tu tiens le geste ». Le statut se
+   recalcule à chaque item ; un détour repris déjà « pret » ou « partiel » montre
+   tout de suite le bouton de retour ; un échec le retire. Vu aux captures.
+2. **Jouer n'avait plus de sortie pendant un détour** : bouton « Quitter le
+   détour » dans son bandeau ; le bandeau « Reprendre » prend le relais. Vu aux captures.
+3. **Les détours n'étaient comptés qu'à la fin de l'exercice** : une fermeture
+   après le retour les effaçait de la page parent. Ils sont inscrits au retour
+   (`inscrireDetour`), leur résultat dès l'étape jugée (`inscrireResultatDetour`) ;
+   `enregistrerExercice` ne les recompte plus.
+
+Mineurs corrigés : l'arrondi a son propre compteur (« je retente » ne mange plus
+son second essai, et un arrondi avant un échec laisse le choix du détour) ; un
+détour qui atteint le critère après « continuer » n'est plus compté partiel ;
+« 1 exercice faits » ; le focus après une évolution du dragon en détour.
+
+`npm test` : **487** tests après la relecture.
 
 ## Points mineurs consignés, non corrigés
+
+- Le second échec n'emmène pas de lui-même : il faut toucher « On y va ». Le
+  détour reste imposé (aucun autre bouton), mais l'élève voit d'abord son erreur.
+- **Conflit de sauvegarde au départ ou au retour d'un détour** : la version du
+  serveur, sans `routage_en_cours`, peut remplacer la locale ; le détour reste
+  ouvert à l'écran sans retour possible jusqu'au rechargement. Même famille que
+  le conflit consigné en tranche 10 (deux appareils en même temps, ou une
+  réinitialisation par le parent pendant que Côme joue).
 
 - La ligne physique de la page parent est dense ; la page parent complète est l'étape 6.
 - Le bilan de la session nomme le geste qui a coûté le plus d'échecs, pas « le

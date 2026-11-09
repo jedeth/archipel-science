@@ -108,7 +108,7 @@ function rendreResume() {
       return `${CHUTE_LIBRE.exercices[e.id]?.titre ?? e.id} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
     });
     const geste = ph.gesteDetours ? ` Le geste qui provoque le plus de détours : ${GESTES[ph.gesteDetours.code]?.nom ?? ph.gesteDetours.code} (${ph.gesteDetours.nombre}).` : ' Aucun détour.';
-    $('resume-physique').textContent = `Physique : ${faits} exercice${faits > 1 ? 's' : ''} faits.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
+    $('resume-physique').textContent = `Physique : ${faits} exercice${faits > 1 ? 's' : ''} fait${faits > 1 ? 's' : ''}.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
   }
 }
 
