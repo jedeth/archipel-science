@@ -387,3 +387,8 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .schema-chute .vecteur { stroke: var(--faux); }
 .schema-chute .vecteur-fleche { fill: var(--faux); }
 .schema-chute .etiquette { fill: var(--texte); font-size: 15px; font-style: italic; }
+
+/* ── L'aperçu du parent : un bandeau qu'on ne peut pas manquer ── */
+.bandeau-apercu { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--feu-clair); color: #1f2328; font-size: 0.9rem; }
+.bandeau-apercu a { color: inherit; font-weight: 600; }
+.bouton-lien { display: inline-block; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); text-decoration: none; }

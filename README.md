@@ -70,6 +70,11 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
 
+Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
+sa page ouvre `/?apercu=come`, la page de jeu avec la progression de l'enfant
+et un bandeau jaune. On peut tout essayer : rien n'est enregistré, ni sur le
+serveur ni dans le navigateur, et la progression de l'enfant ne bouge pas.
+
 Le compte parent arrive sur `/parent` : un onglet par enfant, le suivi
 (taux par compétence, erreurs par type, temps médian, courbe de maîtrise,
 sessions, records), les devoirs et la réinitialisation. Un devoir est un

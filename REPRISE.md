@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 465 tests (node --test)
+    npm test                                      # 468 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -134,7 +134,7 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
    et retour (`routage.js`, `routage_en_cours`, reprise après fermeture, accueil « reprendre »,
    page parent minimale) ; arrêt : Côme fait un cycle échec → atelier → retour. Relire
    `docs/superpowers/specs/2026-11-08-tranche-10-*` avant : les exercices sont déjà rejouables.
-3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : une tranche chacun ; ordre avec le 2 non tranché.
+3. **Saül mis de côté** (décision de Jérôme, 09/11) : tout le travail porte sur Côme. Fractions (4e) et CM2 pour Lélio attendent.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
 ## Journal
@@ -146,3 +146,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
+- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme. Saül mis de côté.

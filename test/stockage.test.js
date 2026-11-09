@@ -1,7 +1,7 @@
 // test/stockage.test.js — localStorage d'abord, serveur ensuite, envoi en attente.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerStockage, CLE_ATTENTE, ConflitProgression, cleLocale } from '../client/js/stockage.js';
+import { creerStockage, creerStockageApercu, CLE_ATTENTE, ConflitProgression, cleLocale } from '../client/js/stockage.js';
 
 const CLE_LOCALE = cleLocale('eleve');
 
@@ -249,4 +249,44 @@ test('un conflit rend la version du serveur déjà migrée (Review Focus 4)', as
   etat.serveur = { version: 1, modifieLe: '2026-10-09T10:00:00.000Z', serie: 8, competences: {}, historique: [{ gabarit: 'N1_DIST_DEV', coefficients: {}, juste: true, code: null, temps: 1, date: 'd' }], sessions: [] };
   p.serie = 2;
   await assert.rejects(() => s.enregistrer(p), (e) => e instanceof ConflitProgression && e.progressionServeur.version === 2 && e.progressionServeur.historique[0].forme === 'nue' && e.progressionServeur.serie === 8);
+});
+
+// ── L'aperçu du parent (« voir comme Côme ») : lire, ne jamais écrire ────────
+
+/** Un fetch qui note chaque appel et rend la progression d'un élève sur la route parent. */
+function fetchApercu(progressionEleve, appels) {
+  return async (url, options = {}) => {
+    appels.push({ url, methode: options.method ?? 'GET' });
+    if (url === '/api/parent/progression/come') return { ok: true, status: 200, json: async () => progressionEleve };
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+}
+
+test('aperçu : charge la progression de l’élève par la route parent, migrée en version 2', async () => {
+  const appels = [];
+  const s = creerStockageApercu({ fetch: fetchApercu({ competences: {}, historique: [], serie: 3, modifieLe: '2026-11-01' }, appels), eleve: 'come' });
+  const p = await s.charger();
+  assert.equal(p.version, 2);
+  assert.equal(p.serie, 3);
+  assert.deepEqual(appels, [{ url: '/api/parent/progression/come', methode: 'GET' }]);
+});
+
+test('aperçu : enregistrer n’envoie RIEN et n’écrit rien en local (sinon la progression de l’élève irait dans celle du parent)', async () => {
+  const appels = [];
+  const local = faireLocalStorage();
+  const s = creerStockageApercu({ fetch: fetchApercu({ competences: {}, historique: [] }, appels), eleve: 'come', localStorage: local });
+  const p = await s.charger();
+  p.serie = 99;
+  assert.equal(await s.enregistrer(p), true);
+  assert.equal(await s.renvoyerSiAttente(), true);
+  assert.deepEqual(appels.map((a) => a.methode), ['GET'], 'aucun PUT');
+  assert.equal(local.m.size, 0, 'rien en local');
+});
+
+test('aperçu : un élève sans progression donne une progression neuve ; une réponse illisible aussi', async () => {
+  const neuf = await creerStockageApercu({ fetch: fetchApercu({}, []), eleve: 'come' }).charger();
+  assert.equal(neuf.version, 2);
+  assert.deepEqual(neuf.historique, []);
+  const panne = await creerStockageApercu({ fetch: async () => { throw new Error('réseau'); }, eleve: 'come' }).charger();
+  assert.equal(panne.version, 2);
 });

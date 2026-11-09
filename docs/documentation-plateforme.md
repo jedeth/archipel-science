@@ -359,6 +359,22 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### L'aperçu du parent (9 novembre 2026)
+
+Jérôme voulait voir l'écran de Côme sans emprunter son téléphone. Choix validé :
+un **aperçu sans trace** plutôt qu'une vraie usurpation d'identité, pour que les
+statistiques et le dragon de Côme ne bougent pas. « Voir l'écran de come » sur la
+page parent ouvre `/?apercu=come` : la page de jeu charge la progression de
+l'enfant par la route réservée au parent, et `creerStockageApercu` (stockage.js)
+n'enregistre jamais rien. Sans lui, la session étant celle du parent, la
+progression de Côme aurait été écrite dans le fichier du parent. Le serveur ne
+change pas : la lecture était déjà réservée au parent.
+
+**Vérifié** : 468 tests (trois sur ce stockage : aucun envoi, rien en local) ; sur
+le serveur de test, un parent ouvre l'aperçu et joue : aucune requête d'écriture,
+fichier de l'élève identique à l'octet, aucun fichier créé pour le parent ;
+captures lues.
+
 ---
 
 ## 4. Comment c'est construit
