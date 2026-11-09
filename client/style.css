@@ -80,7 +80,7 @@ button, input, select { font: inherit; color: inherit; }
 .serie { margin: 0; color: var(--texte-doux); font-variant-numeric: tabular-nums; min-height: 1.4em; }
 .serie.palier { color: var(--accent); font-weight: 600; animation: pulsation 600ms ease-out; }
 @keyframes pulsation { from { transform: scale(1.4); } to { transform: scale(1); } }
-.onglets { grid-column: 1 / -1; display: flex; gap: 8px; }
+.onglets { grid-column: 1 / -1; display: flex; gap: 4px; }
 /* Le compte connecté à gauche, « Se déconnecter » à droite, discret mais toujours là. */
 .compte { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
 .compte button { background: none; border: 0; padding: 4px 0; color: var(--accent); font-size: 0.9rem; text-decoration: underline; }
@@ -95,7 +95,9 @@ button, input, select { font: inherit; color: inherit; }
 .evolution h2 { text-wrap: balance; }
 .onglets button {
   flex: 1;
-  padding: 8px;
+  min-width: 0;   /* cinq onglets depuis la tranche 10 : à 390 px, ils doivent pouvoir rétrécir */
+  padding: 8px 2px;
+  font-size: 0.9rem;
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
   background: var(--fond-carte);
@@ -342,3 +344,46 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .saisie input.nombre.etroit { width: 86px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
 /* Les boutons d'une étape de lecture : du texte ou une formule, pleine largeur. */
 .choix-lecture button { font-size: 1.05rem; }
+
+/* ── Physique (tranche 10) : l'exercice en étapes et la fiche ── */
+.physique-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+.physique-entete button, #physique-fiche-accueil, #physique-bilan-atelier, #fiche-revenir-haut {
+  padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte);
+}
+#physique-titre { margin: 8px 0 4px; font-size: 1.2rem; }
+/* La question d'une étape est une phrase, pas une expression : plus petite qu'à l'atelier. */
+#physique-enonce { font-size: 1.25rem; line-height: 1.5; }
+#physique-consigne:empty { display: none; }
+#physique-consigne:empty + #physique-enonce { margin-top: 16px; } /* une lecture : de l'air entre la situation et la question */
+.situation { margin: 0 0 4px; }
+.correction .verification { list-style: none; margin: 8px 0 0 -20px; color: var(--texte); font-style: italic; }
+#physique-bilan button { margin: 8px 8px 0 0; }
+#physique-bilan-atelier[hidden] { display: none; }
+.fiche h2 { margin: 12px 0 4px; }
+.fiche h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+.fiche section { border-radius: var(--rayon); padding: 4px 8px; margin: 0 -8px; }
+.fiche ul { margin: 0; padding-left: 20px; }
+.fiche-loi { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 8px 0; border-radius: 4px; }
+.fiche-loi .expression { margin: 0; font-size: 1.3rem; font-weight: 600; }
+.fiche-loi p { margin: 2px 0; }
+.fiche-origine { color: var(--texte-doux); }
+.fiche details { margin: 4px 0; }
+.fiche summary { color: var(--accent); cursor: pointer; padding: 4px 0; }
+.fiche-grandeurs { font-size: 0.95rem; width: 100%; }
+.fiche-grandeurs td:nth-child(2) { text-align: left; }
+.fiche-conseil { color: var(--texte-doux); margin: 6px 0 0; }
+.fiche-liste-gestes { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.fiche-geste { width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); }
+/* L'endroit où un échec de lecture ouvre la fiche : un fond discret, « c'est ici ». */
+.fiche .cible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#fiche-revenir { margin: 16px 0; }
+/* Le schéma : un objet qui tombe, l'axe z vers le bas, g. Couleurs du thème. */
+.schema-chute { display: block; width: 100%; max-width: 240px; height: auto; margin: 4px auto 0; }
+.schema-chute .axe, .schema-chute .trajet, .schema-chute .vecteur { stroke-width: 2; }
+.schema-chute .axe { stroke: var(--texte); }
+.schema-chute .axe-fleche { fill: var(--texte); }
+.schema-chute .trajet { stroke: var(--texte-doux); stroke-dasharray: 4 5; }
+.schema-chute .objet { fill: var(--accent); }
+.schema-chute .vecteur { stroke: var(--faux); }
+.schema-chute .vecteur-fleche { fill: var(--faux); }
+.schema-chute .etiquette { fill: var(--texte); font-size: 15px; font-style: italic; }

@@ -17,6 +17,7 @@
     <p class="compte"><span id="compte-nom"></span><span><a id="lien-parent" href="/parent" hidden>Page parent</a> <button type="button" id="deconnexion">Se déconnecter</button></span></p>
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
+      <button type="button" data-ecran="physique" aria-pressed="false">Physique</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
       <button type="button" data-ecran="gestes" aria-pressed="false">Gestes</button>
       <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
@@ -57,6 +58,48 @@
         <p id="carte-creature-suite"></p>
       </section>
       <div id="carte"></div>
+    </section>
+
+    <section id="ecran-physique" class="ecran" hidden>
+      <!-- La physique (tranche 10) : un accueil, un exercice en étapes, un bilan ; un seul à la fois. -->
+      <div id="physique-accueil">
+        <h2>Physique : la chute libre</h2>
+        <p class="note">Quatre exercices sur un objet qui tombe. Chacun se fait en étapes : lire le modèle (quelle loi, quelle grandeur, quelle unité), puis faire le geste (isoler, calculer).</p>
+        <div class="actions">
+          <button type="button" id="physique-commencer" class="principal">Commencer</button>
+          <button type="button" id="physique-fiche-accueil">Relire la fiche</button>
+        </div>
+      </div>
+      <div id="physique-exercice" hidden>
+        <p class="physique-entete"><span id="physique-progres"></span><button type="button" id="physique-fiche">Fiche</button></p>
+        <h2 id="physique-titre"></h2>
+        <p id="physique-situation" class="situation"></p>
+        <p id="physique-consigne" class="consigne"></p>
+        <p id="physique-enonce" class="expression enonce"></p>
+        <div id="physique-saisie"></div>
+        <div id="physique-retour" class="retour" aria-live="polite" hidden>
+          <p id="physique-retour-message"></p>
+          <ol id="physique-retour-correction" class="correction"></ol>
+        </div>
+        <div class="actions">
+          <button type="button" id="physique-valider" class="principal">Valider</button>
+          <button type="button" id="physique-voir-fiche" class="principal" hidden>Voir la fiche</button>
+          <button type="button" id="physique-suivant" class="principal" hidden>Étape suivante</button>
+        </div>
+      </div>
+      <div id="physique-bilan" class="bilan" hidden>
+        <p id="physique-bilan-phrase"></p>
+        <p id="physique-bilan-geste"></p>
+        <button type="button" id="physique-bilan-atelier">S’entraîner sur ce geste</button>
+        <button type="button" id="physique-encore" class="principal">Une autre session</button>
+      </div>
+    </section>
+
+    <section id="ecran-fiche" class="ecran" hidden>
+      <!-- La fiche du modèle (fiche.js) : on la relit, on revient. -->
+      <button type="button" id="fiche-revenir-haut">Revenir</button>
+      <div id="fiche"></div>
+      <button type="button" id="fiche-revenir" class="principal">Revenir</button>
     </section>
 
     <section id="ecran-gestes" class="ecran" hidden>

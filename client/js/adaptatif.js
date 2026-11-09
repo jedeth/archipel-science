@@ -50,6 +50,8 @@ export const CONFIG = {
   // ── Tranche 8 : l'atelier d'un geste de physique ──
   ATELIER_NU_MIN: 3,             // tentatives en forme nue avant de proposer la forme habillée
   ATELIER_PART_HABILLEE: 0.5,    // ensuite, part des items tirés en forme habillée
+  // ── Tranche 10 : les exercices de physique ──
+  EXERCICES_PHYSIQUE_PAR_SESSION: 4, // un exercice est plus long qu'un item : quatre font une session
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */

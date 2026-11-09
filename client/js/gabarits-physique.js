@@ -372,13 +372,15 @@ const GH_ISOLER_G = {
 
 /**
  * Un gabarit « calculer » : un nombre attendu, une table d'erreurs numériques.
- * Reçoit : un descripteur { id, habille, inconnue, unite, entier, etiquette?, tirer,
+ * Reçoit : un descripteur { id, competences?, habille, inconnue, unite, entier, etiquette?, tirer,
  *          enonceHtml(c), attendu(c), faux(c) → [{ code, valeur, message }], correction(c, item) }.
+ *          `competences` vaut ['G_CARRE'] par défaut : c'est le geste de presque tous
+ *          les calculs ; v = g·t (tranche 10) est un produit, rangé sous G_PROD_QUOT.
  * Renvoie : le gabarit.
  */
 function gabaritCalcul(d) {
   return {
-    id: d.id, competences: ['G_CARRE'], habille: d.habille, sens: 'calculer', modes: ['trous'],
+    id: d.id, competences: d.competences ?? ['G_CARRE'], habille: d.habille, sens: 'calculer', modes: ['trous'],
     tirer: d.tirer,
     construire(c) {
       return {
@@ -463,7 +465,28 @@ const GH_CHUTE_Z = gabaritCalcul({
       { code: 'CARRE_DU_DEMI', valeur: (0.5 * G) ** 2 * n * n, message: m.CARRE_DU_DEMI },
     ];
   },
-  correction: ({ n }, item) => [`t² = ${n}² = ${n * n}`, `½ × ${formaterNombre(G)} = ${formaterNombre(G / 2)}`, `z = ${formaterNombre(G / 2)} × ${n * n} = ${formaterNombre(item.attendu.valeur)} m`],
+  // n peut être décimal depuis la tranche 10 (E3 : t = 2,3 s) : on écrit les
+  // nombres à la française et on arrondit t², sinon 2,3² s'afficherait 5,289999….
+  correction: ({ n }, item) => [
+    `t² = ${formaterNombre(n)}² = ${formaterNombre(net(n * n))}`,
+    `½ × ${formaterNombre(G)} = ${formaterNombre(G / 2)}`,
+    `z = ${formaterNombre(G / 2)} × ${formaterNombre(net(n * n))} = ${formaterNombre(item.attendu.valeur)} m`,
+  ],
+});
+
+// v = g·t : un produit à évaluer. Rangé sous G_PROD_QUOT (le brief, §6.3, E4) :
+// les erreurs prévisibles sont celles du produit et du quotient (diviser au lieu
+// de multiplier). Créé pour l'exercice E4 (tranche 10), il s'entraîne aussi à l'atelier.
+const GH_VITESSE_T = gabaritCalcul({
+  id: 'GH_VITESSE_T', competences: ['G_PROD_QUOT'], habille: true, inconnue: 'v', unite: 'm/s', entier: false,
+  tirer: (h) => ({ n: h.entier(2, 6) }), // n ≥ 2 : pour t = 1 s, g/t = g·t
+  enonceHtml: ({ n }) => enonce('v = g·t', `Une pierre lâchée tombe depuis t = ${formaterNombre(n)} s, avec g = ${formaterNombre(G)} m/s². Calcule v.`),
+  attendu: ({ n }) => G * n,
+  faux: ({ n }) => [
+    { code: 'QUOTIENT_AU_LIEU_PRODUIT', valeur: G / n, message: 'v = g·t est un produit : on multiplie g par t, on ne divise pas.' },
+    { code: 'QUOTIENT_INVERSE', valeur: n / G, message: 'v = g·t est un produit : ni g/t ni t/g, on multiplie les deux.' },
+  ],
+  correction: ({ n }, item) => [`v = g·t = ${formaterNombre(G)} × ${formaterNombre(n)} = ${formaterNombre(item.attendu.valeur)} m/s`],
 });
 
 const GH_EC = gabaritCalcul({
@@ -601,7 +624,11 @@ const GH_ISOLER_T = {
     'z = ½·g·t² : on passe le ½ en multipliant par 2 : 2z = g·t²',
     `On divise par g : t² = ${html([frac(['2', '·', 'z'], ['g'])])}`,
     `On prend la racine carrée : ${html(item.catalogueFormes.racine_tout.motif, { a: 2, b: 1 })}`,
-    `t = √(2 × ${formaterNombre(item.valeurs.z)} / ${formaterNombre(G)}) = ${formaterNombre(item.attendu.valeur)} s`,
+    // La ligne du calcul n'existe que si l'item demande un calcul. Dans un
+    // exercice (tranche 10), l'étape « isoler » vient AVANT l'étape « calculer » :
+    // sa correction ne doit pas donner le nombre que l'étape suivante demande.
+    // net() : dans un exercice, t n'est pas un entier (√(2 × 65 / 9,8) = 3,642…).
+    ...(item.valeurs ? [`t = √(2 × ${formaterNombre(item.valeurs.z)} / ${formaterNombre(G)}) = ${formaterNombre(net(item.attendu.valeur))} s`] : []),
     LUCARNE('t'),
   ],
 };
@@ -638,7 +665,8 @@ const GH_ISOLER_V = {
   correction: (item) => [
     'v² = 2·g·z : v est déjà seul au carré.',
     `On prend la racine carrée de tout le produit : ${html(item.catalogueFormes.racine_tout.motif, { a: 2 })}`,
-    `v = √(2 × ${formaterNombre(G)} × ${formaterNombre(item.valeurs.z)}) = ${formaterNombre(item.attendu.valeur)} m/s`,
+    // Même règle que GH_ISOLER_T : sans valeurs (étape d'un exercice), pas de nombre.
+    ...(item.valeurs ? [`v = √(2 × ${formaterNombre(G)} × ${formaterNombre(item.valeurs.z)}) = ${formaterNombre(item.attendu.valeur)} m/s`] : []),
     LUCARNE('v'),
   ],
 };
@@ -1036,7 +1064,7 @@ const GH_HOMOGENEITE = {
 // ── La liste, et la fabrique d'items ─────────────────────────────────────────
 
 export const GABARITS_PHYSIQUE = [
-  GN_PROD_K, GN_QUOT_K, GN_QUOT_A, GH_PROD_T, GH_PROD_G, GH_QUOT_D, GH_ISOLER_G,
+  GN_PROD_K, GN_QUOT_K, GN_QUOT_A, GH_PROD_T, GH_PROD_G, GH_QUOT_D, GH_ISOLER_G, GH_VITESSE_T,
   GN_CARRE_EVAL, GN_DEMI_EVAL, GN_CARRE_FOIS, GH_CHUTE_Z, GH_EC,
   GN_ISOLER_K, GN_ISOLER_DEMI, GN_ISOLER_Y2, GH_ISOLER_T, GH_ISOLER_V,
   GN_AFFINE_TABLEAU, GN_AFFINE_GRAPHE, GN_AFFINE_NATURE, GH_AFFINE_TABLEAU_V, GH_AFFINE_GRAPHE_V, GH_AFFINE_NATURE,

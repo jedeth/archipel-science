@@ -177,7 +177,7 @@ export const GESTES = {
     prerequis: [],
     modeles: ['chute_libre'],
     gabarits_nus: ['GN_PROD_K', 'GN_QUOT_K', 'GN_QUOT_A'],
-    gabarits_habilles: ['GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G'],
+    gabarits_habilles: ['GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G', 'GH_VITESSE_T'], // GH_VITESSE_T : v = g·t, tranche 10
     erreurs: {
       QUOTIENT_INVERSE: 'Tu as inversé le quotient : pour isoler t dans v = g·t, c’est t = v/g, pas g/v.',
       PRODUIT_AU_LIEU_QUOTIENT: 'Pour défaire une multiplication, on divise : t = v/g, pas v·g.',

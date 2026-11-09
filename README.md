@@ -2,6 +2,7 @@
 
 Développer, factoriser, sans jamais rien perdre. Pour un élève de 2nde, sur téléphone.
 Depuis les tranches 8 et 9, les cinq gestes de la chute libre (isoler, manier un carré, prendre une racine, lire une loi affine, convertir des unités) s'entraînent dans l'onglet Gestes.
+Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en étapes (lire le modèle, puis faire le geste), avec la fiche du modèle.
 
 ## Lancer les tests
 
@@ -30,16 +31,19 @@ Depuis les tranches 8 et 9, les cinq gestes de la chute libre (isoler, manier un
 10. `client/js/creature.js` — le dragon : ses stades et son dessin
 11. `client/js/saisie.js` — ce que les deux écrans de jeu partagent (consignes, saisie, retour)
 12. `client/js/defi.js` — le mode défi : règles, scène du monstre, cycle
-13. `client/js/suivi.js` — le calcul du suivi (page parent)
-14. `client/js/devoirs.js` — l'avancement d'un devoir
-15. `client/js/interface.js` — la page de jeu
-16. `client/js/parent.js` — la page parent
-17. `outils/securite.js` — le second facteur : TOTP, codes, signature du cookie d'appareil
-18. `serveur.js` — ce que fait le serveur (presque rien)
+13. `client/js/physique.js` — un exercice de physique en étapes : tiré, rejouable, jugé, déroulé
+   — puis `client/donnees/chute_libre.js` (le modèle : fiche, situations, exercices, en données),
+   `client/js/fiche.js` (la fiche en HTML) et `client/js/ecran-physique.js` (l'onglet Physique à l'écran)
+14. `client/js/suivi.js` — le calcul du suivi (page parent)
+15. `client/js/devoirs.js` — l'avancement d'un devoir
+16. `client/js/interface.js` — la page de jeu
+17. `client/js/parent.js` — la page parent
+18. `outils/securite.js` — le second facteur : TOTP, codes, signature du cookie d'appareil
+19. `serveur.js` — ce que fait le serveur (presque rien)
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, physique, fiche, ecran-physique, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes ; `chute_libre.js`, le modèle de la chute libre)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
@@ -78,6 +82,15 @@ les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
 (trous, tuiles, chasse l'erreur) sur l'appareil ; un gabarit qui n'admet pas
 le mode forcé reçoit le mode admis le plus proche. « L'engin choisit » lui
 rend la main.
+L'onglet Physique propose une session de quatre exercices de chute libre
+(temps de chute, vitesse à l'arrivée, hauteur, vitesse après une durée puis
+en km/h), chacun en étapes : quelle loi, quelle grandeur, isoler, calculer,
+quelle unité. La fiche du modèle s'ouvre d'office la première fois, à
+l'endroit utile après une erreur de lecture, et à la demande. Les étapes de
+geste comptent dans la maîtrise des gestes, comme l'atelier. Les textes, les
+situations et les options vivent dans `client/donnees/chute_libre.js`, à
+modifier comme un JSON.
+
 Le dragon évolue avec les compétences maîtrisées et ne régresse jamais ;
 son nom se change dans les réglages. Le défi (un monstre qui avance, un
 record par niveau) se lance depuis la Carte sur un niveau dont toutes les
