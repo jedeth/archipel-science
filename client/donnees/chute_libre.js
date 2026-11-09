@@ -156,7 +156,7 @@ export const CHUTE_LIBRE = {
     E2_VITESSE_IMPACT: {
       titre: 'Vitesse à l’arrivée',
       donnee: 'h',
-      question: 'À quelle vitesse arrive-t-il en bas ?',
+      question: 'Quelle est sa vitesse en arrivant en bas ?',
       etapes: [
         {
           type: 'lecture', code: 'LOI', ancre: 'loi-v2',
@@ -202,7 +202,7 @@ export const CHUTE_LIBRE = {
     E3_HAUTEUR: {
       titre: 'Hauteur de chute',
       donnee: 't',
-      question: 'De quelle hauteur est-il tombé ?',
+      question: 'Quelle est la hauteur de la chute ?',
       etapes: [
         {
           type: 'lecture', code: 'LOI', ancre: 'loi-z',
@@ -235,7 +235,7 @@ export const CHUTE_LIBRE = {
     E4_VITESSE_APRES_T: {
       titre: 'Vitesse après une durée',
       donnee: 't',
-      question: 'À quelle vitesse arrive-t-il, en m/s puis en km/h ?',
+      question: 'Quelle est sa vitesse en arrivant, en m/s puis en km/h ?',
       etapes: [
         {
           type: 'lecture', code: 'LOI', ancre: 'loi-v',

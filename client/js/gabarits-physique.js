@@ -627,7 +627,8 @@ const GH_ISOLER_T = {
     // La ligne du calcul n'existe que si l'item demande un calcul. Dans un
     // exercice (tranche 10), l'étape « isoler » vient AVANT l'étape « calculer » :
     // sa correction ne doit pas donner le nombre que l'étape suivante demande.
-    ...(item.valeurs ? [`t = √(2 × ${formaterNombre(item.valeurs.z)} / ${formaterNombre(G)}) = ${formaterNombre(item.attendu.valeur)} s`] : []),
+    // net() : dans un exercice, t n'est pas un entier (√(2 × 65 / 9,8) = 3,642…).
+    ...(item.valeurs ? [`t = √(2 × ${formaterNombre(item.valeurs.z)} / ${formaterNombre(G)}) = ${formaterNombre(net(item.attendu.valeur))} s`] : []),
     LUCARNE('t'),
   ],
 };
