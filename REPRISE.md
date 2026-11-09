@@ -108,7 +108,7 @@ devoirs, réinitialisation), registre de seize gestes et progression v2. Session
 cinquième onglet « Physique », session de quatre exercices E1-E4 en étapes de lecture et de
 geste, fiche du modèle (`chute_libre.js`, `physique.js`, `fiche.js`, `ecran-physique.js`),
 `GH_VITESSE_T`. Exécutée en TDD, relue (quatre Important corrigés), captures lues, fusionnée ;
-**conteneur à reconstruire par Jérôme**. Étape 2 (tranches 8 et 9) en production depuis le
+**en production depuis le 09/11** (conteneur reconstruit par Jérôme). Étape 2 (tranches 8 et 9) en production depuis le
 08/11. L'arrêt de l'étape 2 (Côme saisit `t = √(2z/g)`) se fait en parallèle.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
@@ -125,7 +125,7 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 
-1. **Fusionner et déployer la tranche 10**, puis **Côme joue** : la saisie de `t = √(2z/g)`
+1. **Côme joue** : la saisie de `t = √(2z/g)`
    (arrêt de l'étape 2) et une session de physique ; son retour décide des retouches.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
@@ -145,4 +145,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
   Comptes `come` et `saul` ; radical dessiné en CSS.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
-  sous un carré »), exécutée : onglet Physique, E1-E4, fiche. 465 tests, captures lues.
+  sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
