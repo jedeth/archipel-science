@@ -2,7 +2,7 @@
 
 > Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
 > Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
-> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 08/11/2026.
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 09/11/2026.
 
 ## Objectif
 
@@ -18,8 +18,9 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
   et `js/` : un module par couche, dans cet ordre de dépendances —
   `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
   erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
-  suivi, devoirs → interface, parent` (`trous` et `stockage` alimentent aussi `interface`).
-  `client/donnees/gestes.js` : le registre des gestes, lu par `graphe.js` seul.
+  physique → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous` et `stockage`
+  alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
+  `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
   Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu.
@@ -30,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 424 tests (node --test)
+    npm test                                      # 459 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -103,12 +104,12 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 2 complète** — tranche 8 (en production) et **tranche 9**
-(fusionnée) : les cinq gestes s'entraînent dans l'onglet
-Gestes ; natures `isoler`, `calculer`, `affine`, `choisir` ; `formules.js`, `graphes.js` ;
-trente et un gabarits ; relue, captures lues ; fusionnée le 05/11, **en production depuis le
-08/11** (conteneur reconstruit par Jérôme). Reste **l'arrêt du brief** : Côme saisit
-`t = √(2z/g)` sur son téléphone.
+**En cours** : **chute libre, étape 3** — tranche 10 (branche `tranche-10-fiche-exercices`) :
+cinquième onglet « Physique », session de quatre exercices E1-E4 en étapes de lecture et de
+geste, fiche du modèle (`chute_libre.js`, `physique.js`, `fiche.js`, `ecran-physique.js`),
+`GH_VITESSE_T`. Exécutée en TDD, captures lues ; relecture neuve en cours, puis fusion et
+**conteneur à reconstruire par Jérôme**. Étape 2 (tranches 8 et 9) en production depuis le
+08/11. L'arrêt de l'étape 2 (Côme saisit `t = √(2z/g)`) se fait en parallèle.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -124,27 +125,24 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 
-1. **L'arrêt du brief** : Côme saisit `t = √(2z/g)` sur son téléphone (atelier « isoler sous un
-   carré », forme habillée après trois items nus) ; son retour décide des retouches.
+1. **Fusionner et déployer la tranche 10**, puis **Côme joue** : la saisie de `t = √(2z/g)`
+   (arrêt de l'étape 2) et une session de physique ; son retour décide des retouches.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
    Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
    geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». Étapes 0, 1, 2 faites (tranches 7, 8, 9). Suite : **étape 3** =
-   fiche du modèle (`fiche.js`), exercices E1-E4 en étapes lecture/geste (`physique.js`,
-   nature `choisir` pour LOI, GRANDEUR, UNITE), entrée Physique et accueil à portes ; même
-   méthode ; relire `docs/superpowers/specs/2026-11-05-tranche-9-*` avant.
+   pas envie de bâcler ». Étapes 0 à 3 faites (tranches 7 à 10). Suite : **étape 4** = routage
+   et retour (`routage.js`, `routage_en_cours`, reprise après fermeture, accueil « reprendre »,
+   page parent minimale) ; arrêt : Côme fait un cycle échec → atelier → retour. Relire
+   `docs/superpowers/specs/2026-11-08-tranche-10-*` avant : les exercices sont déjà rejouables.
 3. **Fractions pour Saül (4e)**, puis **CM2 pour Lélio** : une tranche chacun ; ordre avec le 2 non tranché.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
 ## Journal
 
-- **09-13/10/2026** — Tranches 1 à 4 : moteur, gabarits, engin, trois modes, dragon, niveaux 5-6, bonus. En ligne.
-- **13-15/10/2026** — Session d'une heure. Tranche 5 : mode défi, échéance absolue. Tranche 6 :
-  page parent, devoirs, réinitialisation ; incident des comptes de test corrigé ; compte `come`
-  supprimé, `SESSION_SECRET` renouvelé. Journal de bord, ce fichier de reprise et `CLAUDE.md`.
-- **03/11/2026** — Dev-Aide : Kanban livré. Ici : étape 0 validée, tranche 7 fusionnée dans `main`.
-- **05/11/2026** — Tranche 7 en production. Étape 2 conçue ; tranche 8 exécutée, relue, fusionnée
-  (isoler/calculer, formules, dix-sept gabarits, atelier) ; radical dessiné en CSS. Comptes `come`
-  et `saul`. Sécurité (appareils de confiance, TOTP) en production. Tranche 9 (affine, unités,
-  graphes) conçue, exécutée, relue, fusionnée.
-- **08/11/2026** — Conteneur reconstruit : tranche 9 en production (vérifié : `graphes.js` présent, `healthy`). Côme et Saül n'ont pas encore joué depuis le 05/11.
+- **09-15/10/2026** — Tranches 1 à 6 : moteur, engin, trois modes, dragon, défi, page parent,
+  devoirs ; session d'une heure ; incident des comptes de test corrigé, `SESSION_SECRET` renouvelé.
+- **03-05/11/2026** — Étape 0 validée ; tranches 7, 8, 9 et sécurité (TOTP, appareils) fusionnées.
+  Comptes `come` et `saul` ; radical dessiné en CSS.
+- **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
+- **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
+  sous un carré »), exécutée : onglet Physique, E1-E4, fiche. 459 tests, captures lues.

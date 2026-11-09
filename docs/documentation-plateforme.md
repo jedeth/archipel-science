@@ -326,6 +326,37 @@ valeurs qui tombent juste.
 **Vérifié** : 424 tests ; captures à 390 px clair et sombre de chaque sorte
 d'item, et de l'onglet Gestes sans plus aucun « Bientôt ».
 
+### Tranche 10 — la fiche du modèle et les exercices E1 à E4 (9 novembre 2026)
+
+L'étape 3 du brief « chute libre » : la physique devient un exercice, plus
+seulement un geste. Décisions de Jérôme : un cinquième onglet « Physique »
+plutôt que l'accueil à deux portes (Saül, qui ne fait que de l'algèbre,
+n'a pas d'écran de plus) ; le calcul de t et de v rangé sous « isoler sous un
+carré » (ses erreurs prévisibles sont celles de l'isolation), celui de la
+hauteur sous « manier un carré » ; le contenu des quatre exercices tel quel.
+
+- `client/donnees/chute_libre.js` : le modèle en données — la fiche, six
+  situations avec une plage de hauteurs réaliste (un balcon ne fait pas tomber
+  six secondes), les codes d'erreur de lecture, et les quatre exercices, chaque
+  étape de lecture avec ses options, leur code et leur message.
+- `physique.js` : un exercice tiré et **rejouable** depuis son tirage (le
+  détour de l'étape 4 reviendra « avec les mêmes valeurs ») ; chaque étape est
+  un item que les natures jugent avec les erreurs de son gabarit ; ARRONDI pour
+  une valeur juste mais trop arrondie (un second essai, rien dans la fenêtre du
+  geste) ; le déroulé : la fiche à l'endroit utile au premier échec de lecture,
+  la réponse donnée au second, la correction et la suite pour un geste raté.
+- `fiche.js` et `ecran-physique.js` : la fiche (hypothèses, trois lois dont la
+  troisième avec « voir le calcul », grandeurs et unités, ordres de grandeur,
+  lucarne de Galilée, les cinq gestes vers leur atelier, un schéma SVG) et
+  l'onglet, tenu comme le défi : accueil, étapes, bilan qui nomme le geste qui
+  a coûté le plus.
+- `GH_VITESSE_T` (`v = g·t`), un gabarit de plus, que l'atelier tire aussi ;
+  les isolations habillées savent se corriger sans donner le nombre.
+
+**Vérifié** : 459 tests ; une session entière jouée à 390 px, clair et sombre,
+par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
+chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
+
 ---
 
 ## 4. Comment c'est construit
@@ -335,7 +366,8 @@ d'item, et de l'onglet Gestes sans plus aucun « Bientôt ».
 ```
 hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique
        → graphe → erreurs → distracteurs → tuiles, chasse → migration → adaptatif
-       → creature → saisie → defi → suivi, devoirs → interface, parent
+       → creature → saisie → defi → physique → fiche → ecran-physique
+       → suivi, devoirs → interface, parent
 ```
 
 `trous` et `stockage` alimentent aussi `interface` ; `graphe` lit la donnée
@@ -348,13 +380,16 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | Fichier | Lignes | Rôle |
 |---|---|---|
 | `client/js/gabarits.js` | 1037 | les exercices d'algèbre, niveau par niveau, et leurs erreurs connues |
-| `client/js/gabarits-physique.js` | 1074 | les trente et un gabarits des cinq gestes de physique, nus et habillés |
-| `client/js/interface.js` | 600 | l'écran de jeu, l'onglet Gestes et l'atelier |
+| `client/js/gabarits-physique.js` | 1110 | les trente-deux gabarits des cinq gestes de physique, nus et habillés |
+| `client/js/interface.js` | 623 | l'écran de jeu, l'onglet Gestes et l'atelier |
+| `client/js/physique.js` | 399 | un exercice de physique en étapes : tiré, rejouable, jugé, déroulé |
+| `client/donnees/chute_libre.js` | 270 | le modèle de la chute libre (une donnée) |
+| `client/js/ecran-physique.js` | 239 | l'onglet Physique et la fiche à l'écran |
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |
 | `client/js/adaptatif.js` | 387 | l'engin et son `CONFIG` |
 | `serveur.js` | 470 | connexion à deux étapes, gardes, progression, devoirs, appareils |
-| `client/style.css` | 300 | toute la mise en forme |
+| `client/style.css` | 389 | toute la mise en forme |
 | `client/js/natures.js` | 330 | le registre des natures de réponse : six natures |
 | `client/js/moteur.js` | 259 | les polynômes |
 | `client/js/parent.js` | 255 | la page parent |
@@ -414,6 +449,11 @@ par arriver).
   qui ajoute et ne retire jamais. Le serveur ne migre rien : il stocke.
 - `client/donnees/gestes.js` — le registre des gestes, une donnée modifiable
   comme un JSON ; lu par `graphe.js` seulement.
+- `client/donnees/chute_libre.js` — le modèle de la chute libre (fiche,
+  situations, exercices), une donnée aussi ; lu par `physique.js` et `fiche.js`.
+- `progression.physique` — depuis la tranche 10 : `fiche_vue_le`, et par
+  exercice `{ tentatives, sans_faute, echecs: { LOI, ISOLER… } }`. Les essais
+  des étapes de geste, eux, vont dans la fenêtre du geste, avec `modele` et `exercice`.
 
 ---
 
