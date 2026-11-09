@@ -126,14 +126,18 @@ export function construireExercice(id, tirage) {
     valeurs,
     situation: remplir(exercice.donnee === 'h' ? situation.hauteur : situation.duree, valeurs),
     verification: exercice.verification,
-    etapes: exercice.etapes.map((definition) => construireEtape(id, definition, valeurs)),
+    // Une étape « quelle unité ? » plus loin : le calcul d'avant ne doit pas
+    // l'écrire à côté de son champ (« t = … s » donnerait la réponse).
+    etapes: exercice.etapes.map((definition, i) => construireEtape(id, definition, valeurs, {
+      uniteDemandeeEnsuite: exercice.etapes.slice(i + 1).some((e) => e.code === 'UNITE'),
+    })),
   };
 }
 
 /** Construit une étape (lecture ou geste). */
-function construireEtape(idExercice, definition, valeurs) {
+function construireEtape(idExercice, definition, valeurs, contexte) {
   if (definition.type === 'lecture') return etapeLecture(definition);
-  return etapeGeste(idExercice, definition, valeurs);
+  return etapeGeste(idExercice, definition, valeurs, contexte);
 }
 
 /**
@@ -171,8 +175,10 @@ function etapeLecture(definition) {
  * L'item garde l'identifiant du gabarit (l'historique reste lisible par le suivi
  * et la réinitialisation) et porte le modèle et l'exercice, que
  * enregistrerTentative écrit dans la tentative.
+ * Si une étape « quelle unité ? » vient après (contexte.uniteDemandeeEnsuite),
+ * le champ de calcul n'affiche pas l'unité ; la correction, elle, la garde.
  */
-function etapeGeste(idExercice, definition, valeurs) {
+function etapeGeste(idExercice, definition, valeurs, { uniteDemandeeEnsuite = false } = {}) {
   const gabarit = gabaritPhysiqueParId(definition.gabarit);
   const complet = construireItemPhysique(gabarit.id, COEFFICIENTS[gabarit.id](valeurs));
   const commun = { modele: CHUTE_LIBRE.id, exercice: idExercice, enonceHtml: remplir(definition.question, valeurs), mode: 'trous' };
@@ -193,11 +199,16 @@ function etapeGeste(idExercice, definition, valeurs) {
       sens: 'calculer', inconnue: complet.inconnue, unite: complet.unites[complet.inconnue], entier: false,
       attendu: { valeur: complet.attendu.valeur }, enonce: null, ...commun,
     };
-    return { ...etape, item, table: gabarit.erreursNumeriques(complet), correction: avecArrondi(gabarit.correction(complet), item) };
+    const correction = avecArrondi(gabarit.correction(complet), item);
+    if (uniteDemandeeEnsuite) item.unite = null;
+    return { ...etape, item, table: gabarit.erreursNumeriques(complet), correction };
   }
 
   const item = { ...complet, ...commun };
-  return { ...etape, item, table: gabarit.erreursConnues(item), correction: avecArrondi(gabarit.correction(item), item) };
+  const correction = avecArrondi(gabarit.correction(item), item); // avant d'ôter l'unité : elle y figure
+  const table = gabarit.erreursConnues(item);
+  if (uniteDemandeeEnsuite) item.unite = null;
+  return { ...etape, item, table, correction };
 }
 
 /**

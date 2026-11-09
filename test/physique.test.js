@@ -208,3 +208,15 @@ test('bilanPhysique : les exercices sans faute, et le geste qui a coûté le plu
   assert.ok(bilan.phrase.includes('1 exercice sur 2'), bilan.phrase);
   assert.equal(bilanPhysique([d2]).geste, null);
 });
+
+test('un calcul suivi d’une étape « quelle unité ? » n’affiche pas l’unité près de son champ (vu aux captures)', () => {
+  for (const id of ['E1_TEMPS_DE_CHUTE', 'E2_VITESSE_IMPACT', 'E3_HAUTEUR', 'E4_VITESSE_APRES_T']) {
+    const ex = tirerExercice(id, creerHasard(5));
+    const calcul = ex.etapes.find((e) => e.role === 'calculer');
+    assert.equal(calcul.item.unite, null, `${id} : l’unité est la réponse de l’étape suivante`);
+    assert.ok(/ (s|m|m\/s)\.$/.test(calcul.correction.find((l) => l.startsWith('À 2'))), `${id} : la correction la garde`);
+  }
+  // La conversion de E4 vient après l'unité : km/h reste affiché, c'est la consigne.
+  const conversion = tirerExercice('E4_VITESSE_APRES_T', creerHasard(5)).etapes.find((e) => e.role === 'convertir');
+  assert.equal(conversion.item.unite, 'km/h');
+});

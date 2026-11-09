@@ -6,10 +6,11 @@
 // de saisie, la fait juger par le diagnostic, enregistre le résultat et
 // sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Elle
 // montre aussi le dragon (en-tête, Carte), demande son nom au premier
-// lancement et ouvre le moment d'évolution quand un stade est gagné. Cinq écrans : le jeu, la
-// carte de progression, les gestes (la liste des seize gestes, et l'atelier d'un geste, qui
-// rejoue l'écran de jeu restreint à ce geste, tranche 8), les réglages, et le défi (ouvert
-// depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
+// lancement et ouvre le moment d'évolution quand un stade est gagné. Sept écrans : le jeu, la
+// physique (des exercices de chute libre en étapes, et la fiche du modèle : tranche 10, portés
+// par ecran-physique.js), la carte de progression, les gestes (la liste des gestes, et
+// l'atelier d'un geste, qui rejoue l'écran de jeu restreint à ce geste, tranche 8), les
+// réglages, et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
 // À lire après saisie.js, creature.js et defi.js : ce fichier est le dernier de la couche cliente.
@@ -24,6 +25,7 @@ import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, 
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
+import { preparerPhysique } from './ecran-physique.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -33,6 +35,7 @@ const CLE_MODE = 'algebre.modeForce';
 const CLE_DEVOIRS = (identifiant) => `algebre.devoirs.${identifiant}`;
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
+let physique = null; // l'onglet Physique (ecran-physique.js), préparé au démarrage
 const $ = (id) => document.getElementById(id);
 
 // L'état de la page : ce qu'on est en train de faire.
@@ -58,7 +61,9 @@ function montrerEcran(nom) {
   if (avant === 'ecran-defi' && nom !== 'defi') etat.defi?.suspendre();
   for (const section of document.querySelectorAll('.ecran')) section.hidden = section.id !== `ecran-${nom}`;
   if (nom === 'defi') etat.defi?.reprendre();
-  for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === nom));
+  // La fiche s'ouvre depuis la physique : c'est l'onglet Physique qui reste allumé.
+  const onglet = nom === 'fiche' ? 'physique' : nom;
+  for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === onglet));
   if (nom === 'jeu') chargerDevoirs(); // le parent a pu en donner un entre-temps
   if (nom === 'carte') rendreCarte();
   if (nom === 'gestes') rendreGestes();
@@ -67,6 +72,7 @@ function montrerEcran(nom) {
     $('reglage-mode').value = etat.modeForce ?? 'engin';
     $('reglage-nom-creature').value = etat.progression.creature.nom ?? '';
   }
+  if (nom === 'physique') physique.ouvrir(); // la toute première fois, il ouvre la fiche
 }
 
 function rendreEntete() {
@@ -196,9 +202,10 @@ function afficherBilan() {
  * Le moment d'évolution : le dragon en grand, l'animation, une phrase, un
  * bouton. Pas de minuterie : il reste tant qu'on ne touche pas, pour le
  * montrer. À la fermeture, l'en-tête est redessiné et le focus revient au
- * bouton qui fait avancer (Suivant, ou Encore une série).
+ * bouton qui fait avancer : `cible` s'il est donné (l'onglet Physique a le
+ * sien), sinon Suivant, ou Encore une série.
  */
-function montrerEvolution(stade) {
+function montrerEvolution(stade, cible = null) {
   const dialogue = $('dialogue-evolution');
   const nom = nomPropre(etat.progression.creature.nom);
   const dessin = rendreCreature($('evolution-dessin'), stade, { nom });
@@ -208,7 +215,7 @@ function montrerEvolution(stade) {
   $('evolution-texte').textContent = stade === 1 ? `${nom} sort de l’œuf !` : `${nom} devient un ${NOMS_STADES[stade]} !`;
   dialogue.addEventListener('close', () => {
     rendreEntete();
-    ($('suivant').hidden ? $('encore') : $('suivant')).focus();
+    (cible ?? ($('suivant').hidden ? $('encore') : $('suivant'))).focus();
   }, { once: true });
   dialogue.showModal();
 }
@@ -578,6 +585,22 @@ async function demarrer() {
   brancherDefi();
   $('quitter-devoir').addEventListener('click', quitterDevoir);
   $('quitter-atelier').addEventListener('click', quitterAtelier);
+  physique = preparerPhysique({
+    hasard,
+    progression: () => etat.progression, // une fonction : un conflit de sauvegarde la remplace
+    montrerEcran,
+    nomDuGeste,
+    // Une étape de geste s'inscrit comme un item de l'atelier : la fenêtre du
+    // geste (avec le modèle et l'exercice), le dragon, l'en-tête.
+    surTentative(item, verdict, temps, cible) {
+      enregistrerTentative(etat.progression, item, verdict, temps);
+      const evolution = mettreAJourStade(etat.progression);
+      rendreEntete();
+      if (evolution.evolue) montrerEvolution(evolution.stade, cible);
+    },
+    sauvegarder,
+    travaillerGeste,
+  });
   await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 
