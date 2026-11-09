@@ -146,4 +146,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
-- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme. Saül mis de côté.
+- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saül mis de côté.
