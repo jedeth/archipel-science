@@ -359,6 +359,32 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 11 — le détour par l'atelier et le retour (9 novembre 2026)
+
+L'étape 4 du brief « chute libre », son idée centrale : un geste raté dans un
+exercice envoie s'entraîner sur ce geste, puis ramène au même exercice. Décisions
+de Jérôme : un bandeau « Reprendre » sur Jouer plutôt qu'une application qui
+s'ouvre dans le détour ; « on s'entraîne et on revient » ou « je retente », comme
+le brief ; les réglages du brief (3 réussites d'affilée dont une habillée, 8 items
+au plus, 60 % d'items habillés).
+
+- `routage.js` : le détour comme une petite machine à états, en JSON
+  (`progression.routage_en_cours`) : démarrer (tout ce qu'il faut pour revenir :
+  exercice, tirage, étape, journal, session), noter chaque item de l'atelier
+  (« pret », « partiel »), reprendre l'exercice reconstruit. Jamais deux détours
+  sur la même étape.
+- `physique.js` : un geste raté non maîtrisé propose le détour sans montrer la
+  correction (retenter ne doit pas être recopier) ; les détours comptés par
+  exercice et par geste. Un geste maîtrisé ne route jamais.
+- À l'écran : la proposition dans l'onglet Physique, le détour sur Jouer avec son
+  bandeau, « Revenir à l'exercice », la reprise après fermeture ; la page parent
+  résume exercices et détours en une ligne.
+
+**Vérifié** : tests du détour (retour réussi, échoué, partiel, fermeture puis
+reprise) ; sur le serveur de test, un élève fait deux détours dont un partiel,
+ferme l'application au milieu du premier, le reprend ; captures lues, clair et
+sombre ; page parent contrôlée.
+
 ### L'aperçu du parent (9 novembre 2026)
 
 Jérôme voulait voir l'écran de Côme sans emprunter son téléphone. Choix validé :
@@ -384,7 +410,7 @@ captures lues.
 ```
 hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique
        → graphe → erreurs → distracteurs → tuiles, chasse → migration → adaptatif
-       → creature → saisie → defi → physique → fiche → ecran-physique
+       → creature → saisie → defi → physique → routage → fiche → ecran-physique
        → suivi, devoirs → interface, parent
 ```
 
@@ -399,10 +425,11 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 |---|---|---|
 | `client/js/gabarits.js` | 1037 | les exercices d'algèbre, niveau par niveau, et leurs erreurs connues |
 | `client/js/gabarits-physique.js` | 1110 | les trente-deux gabarits des cinq gestes de physique, nus et habillés |
-| `client/js/interface.js` | 623 | l'écran de jeu, l'onglet Gestes et l'atelier |
-| `client/js/physique.js` | 399 | un exercice de physique en étapes : tiré, rejouable, jugé, déroulé |
+| `client/js/interface.js` | 727 | l'écran de jeu, l'onglet Gestes, l'atelier et le détour |
+| `client/js/physique.js` | 487 | un exercice de physique en étapes : tiré, rejouable, jugé, déroulé |
 | `client/donnees/chute_libre.js` | 270 | le modèle de la chute libre (une donnée) |
-| `client/js/ecran-physique.js` | 239 | l'onglet Physique et la fiche à l'écran |
+| `client/js/ecran-physique.js` | 328 | l'onglet Physique et la fiche à l'écran |
+| `client/js/routage.js` | 106 | le détour par l'atelier et le retour |
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |
 | `client/js/adaptatif.js` | 387 | l'engin et son `CONFIG` |

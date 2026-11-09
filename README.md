@@ -33,7 +33,8 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 12. `client/js/defi.js` — le mode défi : règles, scène du monstre, cycle
 13. `client/js/physique.js` — un exercice de physique en étapes : tiré, rejouable, jugé, déroulé
    — puis `client/donnees/chute_libre.js` (le modèle : fiche, situations, exercices, en données),
-   `client/js/fiche.js` (la fiche en HTML) et `client/js/ecran-physique.js` (l'onglet Physique à l'écran)
+   `client/js/fiche.js` (la fiche en HTML), `client/js/routage.js` (le détour par l'atelier et le
+   retour, en machine à états) et `client/js/ecran-physique.js` (l'onglet Physique à l'écran)
 14. `client/js/suivi.js` — le calcul du suivi (page parent)
 15. `client/js/devoirs.js` — l'avancement d'un devoir
 16. `client/js/interface.js` — la page de jeu
@@ -43,7 +44,7 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, physique, fiche, ecran-physique, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes ; `chute_libre.js`, le modèle de la chute libre)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, physique, routage, fiche, ecran-physique, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes ; `chute_libre.js`, le modèle de la chute libre)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
@@ -92,7 +93,12 @@ L'onglet Physique propose une session de quatre exercices de chute libre
 en km/h), chacun en étapes : quelle loi, quelle grandeur, isoler, calculer,
 quelle unité. La fiche du modèle s'ouvre d'office la première fois, à
 l'endroit utile après une erreur de lecture, et à la demande. Les étapes de
-geste comptent dans la maîtrise des gestes, comme l'atelier. Les textes, les
+geste comptent dans la maîtrise des gestes, comme l'atelier. Une étape de geste
+ratée sur un geste pas encore maîtrisé propose un détour : quelques items à
+l'atelier de ce geste (retour après trois réussites d'affilée dont une avec des
+grandeurs physiques, ou après huit items quand même), puis la même étape, avec
+les mêmes valeurs. Un détour survit à la fermeture de l'application : un
+bandeau « Reprendre » l'attend sur Jouer. Les textes, les
 situations et les options vivent dans `client/donnees/chute_libre.js`, à
 modifier comme un JSON.
 
