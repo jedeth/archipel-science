@@ -214,9 +214,72 @@ test('un calcul suivi d’une étape « quelle unité ? » n’affiche pas l’u
     const ex = tirerExercice(id, creerHasard(5));
     const calcul = ex.etapes.find((e) => e.role === 'calculer');
     assert.equal(calcul.item.unite, null, `${id} : l’unité est la réponse de l’étape suivante`);
-    assert.ok(/ (s|m|m\/s)\.$/.test(calcul.correction.find((l) => l.startsWith('À 2'))), `${id} : la correction la garde`);
+    assert.ok(/ ≈ [\d,]+\.$/.test(calcul.correction.find((l) => l.startsWith('À 2'))), `${id} : la correction ne la dit pas non plus (relecture 2)`);
   }
   // La conversion de E4 vient après l'unité : km/h reste affiché, c'est la consigne.
   const conversion = tirerExercice('E4_VITESSE_APRES_T', creerHasard(5)).etapes.find((e) => e.role === 'convertir');
   assert.equal(conversion.item.unite, 'km/h');
+});
+
+// ── Les suites de la relecture (chaque « Important » reproduit avant d'être corrigé) ──
+
+test('relecture 1 : ni la situation ni la question n’écrivent l’unité que l’étape « quelle unité ? » demande', () => {
+  for (const id of IDS_EXERCICES) {
+    const ex = tirerExercice(id, creerHasard(9));
+    const unite = ex.etapes.find((e) => e.cle === 'UNITE');
+    if (!unite) continue;
+    const bonne = unite.item.options.find((o) => o.code === null).html;
+    assert.ok(!` ${ex.situation} ${ex.question} `.includes(` ${bonne} `), `${id} : « ${ex.question} » donne ${bonne}`);
+  }
+});
+
+test('relecture 2 : la correction d’un calcul raté ne donne pas l’unité que l’étape suivante demande', () => {
+  for (const id of IDS_EXERCICES) {
+    const ex = tirerExercice(id, creerHasard(9));
+    const calcul = ex.etapes.find((e) => e.role === 'calculer');
+    const unite = ex.etapes.find((e) => e.cle === 'UNITE').item.options.find((o) => o.code === null).html;
+    for (const ligne of calcul.correction) {
+      assert.ok(!new RegExp(` ${unite.replace('/', '\\/')}\\.?$`).test(ligne), `${id} : « ${ligne} » donne ${unite}`);
+    }
+  }
+});
+
+test('relecture 3 : une erreur connue est nommée même quand elle tombe sur la bonne valeur arrondie à un chiffre', () => {
+  // h = 10 m : t = 1,43 s ; sans le 2, √(10/9,8) = 1,01, tapé « 1 ».
+  const e1 = construireExercice('E1_TEMPS_DE_CHUTE', { situation: 'pont', h: 10 }).etapes.find((e) => e.role === 'calculer');
+  assert.equal(jugerEtape(e1, { valeur: 1 }).code, 'FACTEUR_2_OUBLIE');
+  // h = 11 m : v = 14,7 m/s ; sans le 2, 10,4, tapé « 10 ».
+  const e2 = construireExercice('E2_VITESSE_IMPACT', { situation: 'pont', h: 11 }).etapes.find((e) => e.role === 'calculer');
+  assert.equal(jugerEtape(e2, { valeur: 10 }).code, 'FACTEUR_2_OUBLIE');
+});
+
+test('relecture 4 : un résultat coupé au lieu d’arrondi est un ARRONDI (second essai), pas un échec du geste', () => {
+  // h = 8 m : t = 1,278 s ; « 1,2 » est la calculatrice coupée, « 1,3 » l'arrondi.
+  const ex = construireExercice('E1_TEMPS_DE_CHUTE', { situation: 'pont', h: 8 });
+  const etape = ex.etapes.find((e) => e.role === 'calculer');
+  const v = jugerEtape(etape, { valeur: 1.2 });
+  assert.equal(v.code, 'ARRONDI');
+  assert.ok(v.message.includes('arrondi'), v.message);
+  const d = creerDeroule(ex);
+  reussir(d); reussir(d); reussir(d);
+  assert.deepEqual([avancer(d, v).action, d.index], ['reessayer', 3]);
+});
+
+test('relecture, mineurs : les tirages où une erreur passerait pour juste sont écartés', () => {
+  const h = creerHasard(11);
+  for (let i = 0; i < 400; i++) {
+    assert.notEqual(tirerExercice('E1_TEMPS_DE_CHUTE', h).tirage.h, 5);
+    assert.notEqual(tirerExercice('E3_HAUTEUR', h).tirage.t, 1);
+    assert.notEqual(tirerExercice('E4_VITESSE_APRES_T', h).tirage.t, 1);
+  }
+});
+
+test('relecture, mineurs : un arrondi raté deux fois n’accuse pas le geste dans le bilan', () => {
+  const d = creerDeroule(construireExercice('E1_TEMPS_DE_CHUTE', { situation: 'puits', h: 37 }));
+  reussir(d); reussir(d); reussir(d);
+  const etape = d.exercice.etapes[d.index];
+  avancer(d, jugerEtape(etape, { valeur: 3 }));
+  avancer(d, jugerEtape(etape, { valeur: 3 }));
+  while (!d.fini) reussir(d);
+  assert.equal(bilanPhysique([d]).geste, null);
 });

@@ -15,7 +15,7 @@
 | 5. L'écran | `257ab54` | `physique.test.js` (+1, vu aux captures) ; captures lues |
 | 6. Documentation et relecture | ce commit et les suivants | — |
 
-`npm test` : 424 → **459** tests, verts à chaque commit.
+`npm test` : 424 → **465** tests, verts à chaque commit (459 avant la relecture).
 
 ## Les écarts avec le plan
 
@@ -59,15 +59,47 @@ des gestes avec `modele` et `exercice`.
 
 ## La relecture
 
-À compléter après la relecture neuve.
+Relecteur neuf (modèle le plus capable), sur `git diff main...` hors docs : 459
+tests verts, le juge sondé sur tous les tirages possibles, les onglets mesurés à
+390, 360 et 320 px. Quatre « Important », chacun reproduit par un test qui
+échouait, puis corrigé :
+
+1. **E4 donnait l'unité** : sa question (« en m/s puis en km/h ») restait à
+   l'écran pendant l'étape « quelle unité ? ». Question réécrite.
+2. **La correction d'un calcul raté donnait l'unité** que l'étape suivante
+   demande (« t ≈ 2,7 s »). Elle ne l'écrit plus quand une étape d'unité suit.
+   C'était consigné « accepté » dans ce registre : le relecteur a raison, l'étape
+   d'unité ne mesurait plus rien pour qui avait raté le calcul.
+3. **ARRONDI passait avant la table** et cachait un oubli du 2 (E1, h = 10 m :
+   « 1 » pour 1,43 s, quand √(z/g) = 1,01). La table d'abord ; seul un CALCUL
+   anonyme devient ARRONDI.
+4. **Un résultat coupé** (1,2 pour 1,278) comptait comme un échec du geste,
+   nommé CALCUL, dans un tirage sur trois environ. Il reçoit ARRONDI, avec son
+   message (« arrondir, pas couper »), et un second essai.
+
+Mineurs corrigés : les tirages où une erreur passe pour juste sont écartés (E1
+h = 5 m, E3 et E4 t = 1 s, comme l'atelier écarte n = 1) ; un arrondi raté deux
+fois n'accuse plus le geste dans le bilan ; « Calcule : » en doublon au-dessus de
+« Calcule t pour… » ôté ; le temps de réponse repart après un ARRONDI ;
+`unite_nom` (lu nulle part) retiré ; la conception corrigée sur deux points (les
+clés de `echecs`, et la réinitialisation, qui vide `physique`).
 
 ## Points mineurs consignés, non corrigés
 
-- Une correction de calcul ratée montre l'unité, que l'étape suivante demande :
-  l'élève qui a raté le calcul a l'unité sous les yeux. Accepté : la correction
-  doit rester complète.
 - Quitter l'onglet garde l'exercice en mémoire, pas une fermeture de
   l'application : c'est l'étape 4 (`routage_en_cours`).
 - La page parent ne montre pas encore `progression.physique` (étape 6 du brief).
 - Les messages des données gardent l'espace avant « ; » et « : » : sur un écran
   étroit, la ponctuation peut passer seule à la ligne (comme dans l'atelier).
+- **Conflit de sauvegarde pendant la physique** : la version du serveur remplace
+  tout, l'exercice qu'on vient d'inscrire et `fiche_vue_le` compris (le défi,
+  lui, rejoue sa partie) ; le message de conflit s'affiche sur l'écran Jouer.
+  Rare (deux appareils en même temps) ; à traiter avec le routage (étape 4).
+- « 10 » pour v = 9,8 m/s reçoit ARRONDI : un élève y voit deux chiffres, le
+  nombre lu n'en garde qu'un. Même racine pour « 80 » pour 82,8 km/h.
+- Sur quelques hauteurs, deux erreurs numériques tombent à 2 % l'une de l'autre
+  (h = 10 : DEMI_MAL_PASSE nommé QUOTIENT_INVERSE) : la première nommée gagne.
+- Une lecture ratée, puis le bouton « Fiche » de l'en-tête au lieu de « Voir la
+  fiche » : au retour, il faut encore toucher « Voir la fiche » pour retenter.
+- Les clés de `echecs` (CALCULER, CONVERTIR…) sont à figer avant que la page
+  parent les lise (étape 6).

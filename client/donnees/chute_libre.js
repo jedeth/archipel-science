@@ -50,10 +50,10 @@ export const CHUTE_LIBRE = {
     ],
     // Le tableau des grandeurs : ce qu'on ouvre quand une unité est mal choisie.
     grandeurs: [
-      { lettre: 't', nom: 'la durée de la chute', unite: 's', unite_nom: 'seconde' },
-      { lettre: 'z', nom: 'la hauteur de chute', unite: 'm', unite_nom: 'mètre' },
-      { lettre: 'v', nom: 'la vitesse', unite: 'm/s', unite_nom: 'mètre par seconde (× 3,6 pour des km/h)' },
-      { lettre: 'g', nom: 'l’intensité de la pesanteur', unite: 'm/s²', unite_nom: 'mètre par seconde carrée' },
+      { lettre: 't', nom: 'la durée de la chute', unite: 's' },
+      { lettre: 'z', nom: 'la hauteur de chute', unite: 'm' },
+      { lettre: 'v', nom: 'la vitesse (× 3,6 pour des km/h)', unite: 'm/s' },
+      { lettre: 'g', nom: 'l’intensité de la pesanteur', unite: 'm/s²' },
     ],
     ordres_de_grandeur: [
       'En 1 s, on tombe d’environ 5 m.',
@@ -235,7 +235,8 @@ export const CHUTE_LIBRE = {
     E4_VITESSE_APRES_T: {
       titre: 'Vitesse après une durée',
       donnee: 't',
-      question: 'Quelle est sa vitesse en arrivant, en m/s puis en km/h ?',
+      // Pas « en m/s » ici : l'étape « quelle unité ? » le demande plus loin (relecture du 09/11).
+      question: 'Quelle est sa vitesse en arrivant ? On la voudra aussi en km/h.',
       etapes: [
         {
           type: 'lecture', code: 'LOI', ancre: 'loi-v',

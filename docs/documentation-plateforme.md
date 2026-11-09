@@ -353,7 +353,9 @@ hauteur sous « manier un carré » ; le contenu des quatre exercices tel quel.
 - `GH_VITESSE_T` (`v = g·t`), un gabarit de plus, que l'atelier tire aussi ;
   les isolations habillées savent se corriger sans donner le nombre.
 
-**Vérifié** : 459 tests ; une session entière jouée à 390 px, clair et sombre,
+**Vérifié** : 465 tests, relecture neuve (quatre Important corrigés : une
+unité donnée d'avance deux fois, un arrondi qui cachait une erreur, un résultat
+coupé compté comme un échec du geste) ; une session entière jouée à 390 px, clair et sombre,
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 

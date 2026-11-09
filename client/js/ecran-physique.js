@@ -133,8 +133,10 @@ export function preparerPhysique(options) {
     const { exercice, index } = etat.deroule;
     const etape = exercice.etapes[index];
     $('physique-progres').textContent = `Exercice ${etat.rang + 1} sur ${etat.ordre.length} · étape ${index + 1} sur ${exercice.etapes.length}`;
-    // Une lecture pose sa question elle-même : « Choisis : » au-dessus ferait doublon.
-    $('physique-consigne').textContent = etape.type === 'lecture' ? '' : consignePour(etape.item);
+    // Une lecture ou un calcul posent leur question eux-mêmes (« Calcule t pour… ») :
+    // « Choisis : » ou « Calcule : » au-dessus feraient doublon. Seule l'isolation
+    // garde sa consigne, qui dit comment répondre (choisir la forme, remplir).
+    $('physique-consigne').textContent = etape.item.sens === 'isoler' ? consignePour(etape.item) : '';
     $('physique-enonce').innerHTML = etape.item.enonceHtml;
     etat.saisie = rendreSaisie($('physique-saisie'), etape.item, hasard, valider);
     $('physique-retour').hidden = true;
@@ -162,7 +164,10 @@ export function preparerPhysique(options) {
     const suite = avancer(etat.deroule, verdict);
     rendreRetour(blocRetour(), suite.verdict);
 
-    if (suite.action === 'reessayer') return; // la saisie reste ouverte, Valider aussi
+    if (suite.action === 'reessayer') {
+      etat.debut = Date.now(); // le temps du second essai se mesure à partir de maintenant
+      return; // la saisie reste ouverte, Valider aussi
+    }
     figerSaisie($('physique-saisie'));
     $('physique-valider').hidden = true;
     if (suite.action === 'fiche') {

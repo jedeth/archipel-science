@@ -38,6 +38,21 @@ export const IDS_EXERCICES = Object.keys(CHUTE_LIBRE.exercices);
 
 /** Le message d'une valeur juste mais trop arrondie (une seule fois par étape). */
 export const MESSAGE_ARRONDI = 'C’est le bon ordre de grandeur, mais trop arrondi : donne deux chiffres significatifs.';
+/** Le message d'une valeur coupée au lieu d'arrondie (1,2 pour 1,278) : même traitement que trop arrondie. */
+export const MESSAGE_TRONQUE = 'Presque : il faut arrondir le dernier chiffre, pas couper les chiffres en trop.';
+
+/**
+ * Les tirages écartés : ceux où une erreur prévisible tombe à 2 % de la bonne
+ * réponse, et serait donc jugée juste. Pour t ≈ 1 s, t et t² se confondent :
+ * E1 avec h = 5 m (2z/g = 1,02 contre t = 1,01), E3 et E4 avec t = 1 s (le
+ * carré oublié, g/t au lieu de g·t). L'atelier les écarte de la même façon
+ * (« n ≥ 2 »). Relecture du 09/11.
+ */
+const TIRAGES_ECARTES = {
+  E1_TEMPS_DE_CHUTE: ({ h }) => h === 5,
+  E3_HAUTEUR: ({ t }) => t === 1,
+  E4_VITESSE_APRES_T: ({ t }) => t === 1,
+};
 
 // ── Les valeurs d'un exercice ────────────────────────────────────────────────
 
@@ -94,15 +109,23 @@ const auDixieme = (x) => Math.round(x * 10) / 10;
 export function tirerExercice(id, hasard) {
   const exercice = CHUTE_LIBRE.exercices[id];
   if (!exercice) throw new Error(`Exercice inconnu : ${id}`);
-  const situation = hasard.choisir(CHUTE_LIBRE.situations);
-  if (exercice.donnee === 'h') {
-    return construireExercice(id, { situation: situation.id, h: hasard.entier(situation.hauteur_min, situation.hauteur_max) });
+  const ecarte = TIRAGES_ECARTES[id] ?? (() => false);
+  // On tire jusqu'à tomber sur un tirage permis : les tirages écartés sont rares
+  // (une valeur sur des dizaines), la boucle s'arrête vite.
+  for (;;) {
+    const tirage = tirerDonnee(exercice, hasard.choisir(CHUTE_LIBRE.situations), hasard);
+    if (!ecarte(tirage)) return construireExercice(id, tirage);
   }
+}
+
+/** La donnée d'un exercice dans une situation : { situation, h } ou { situation, t }. */
+function tirerDonnee(exercice, situation, hasard) {
+  if (exercice.donnee === 'h') return { situation: situation.id, h: hasard.entier(situation.hauteur_min, situation.hauteur_max) };
   // t = √(2h/g) pour chaque bout de la plage ; au moins 0,5 s (en dessous, la
   // chute est trop brève pour un exercice).
   const tMin = Math.max(5, Math.ceil(Math.sqrt((2 * situation.hauteur_min) / G) * 10));
   const tMax = Math.floor(Math.sqrt((2 * situation.hauteur_max) / G) * 10);
-  return construireExercice(id, { situation: situation.id, t: auDixieme(hasard.entier(tMin, tMax) / 10) });
+  return { situation: situation.id, t: auDixieme(hasard.entier(tMin, tMax) / 10) };
 }
 
 /**
@@ -176,7 +199,8 @@ function etapeLecture(definition) {
  * et la réinitialisation) et porte le modèle et l'exercice, que
  * enregistrerTentative écrit dans la tentative.
  * Si une étape « quelle unité ? » vient après (contexte.uniteDemandeeEnsuite),
- * le champ de calcul n'affiche pas l'unité ; la correction, elle, la garde.
+ * ni le champ de calcul ni la correction n'écrivent l'unité : ce serait donner
+ * la réponse de l'étape suivante (relecture du 09/11).
  */
 function etapeGeste(idExercice, definition, valeurs, { uniteDemandeeEnsuite = false } = {}) {
   const gabarit = gabaritPhysiqueParId(definition.gabarit);
@@ -199,16 +223,28 @@ function etapeGeste(idExercice, definition, valeurs, { uniteDemandeeEnsuite = fa
       sens: 'calculer', inconnue: complet.inconnue, unite: complet.unites[complet.inconnue], entier: false,
       attendu: { valeur: complet.attendu.valeur }, enonce: null, ...commun,
     };
-    const correction = avecArrondi(gabarit.correction(complet), item);
+    const correction = gabarit.correction(complet);
+    const unite = item.unite;
     if (uniteDemandeeEnsuite) item.unite = null;
-    return { ...etape, item, table: gabarit.erreursNumeriques(complet), correction };
+    return { ...etape, item, table: gabarit.erreursNumeriques(complet), correction: avecArrondi(sansUnite(correction, unite, uniteDemandeeEnsuite), item) };
   }
 
   const item = { ...complet, ...commun };
-  const correction = avecArrondi(gabarit.correction(item), item); // avant d'ôter l'unité : elle y figure
+  const correction = gabarit.correction(item);
   const table = gabarit.erreursConnues(item);
+  const unite = item.unite;
   if (uniteDemandeeEnsuite) item.unite = null;
-  return { ...etape, item, table, correction };
+  return { ...etape, item, table, correction: avecArrondi(sansUnite(correction, unite, uniteDemandeeEnsuite), item) };
+}
+
+/**
+ * Ôte l'unité à la fin des lignes d'une correction (« = 2,748 s » → « = 2,748 »),
+ * quand l'étape suivante la demande. Reçoit : les lignes, l'unité, et s'il faut
+ * l'ôter. Renvoie : les lignes.
+ */
+function sansUnite(lignes, unite, oter) {
+  if (!oter || !unite) return lignes;
+  return lignes.map((l) => (l.endsWith(` ${unite}`) ? l.slice(0, -unite.length - 1) : l));
 }
 
 /**
@@ -220,10 +256,10 @@ function avecArrondi(lignes, item) {
   return [...lignes.slice(0, fin), ligneArrondi(item), ...lignes.slice(fin)];
 }
 
-/** La dernière ligne d'une correction de calcul : le résultat à deux chiffres, ce qu'on attendait. */
+/** La dernière ligne d'une correction de calcul : le résultat à deux chiffres, avec son unité si on peut la dire. */
 function ligneArrondi(item) {
   const n = REGLAGES.CHIFFRES_SIGNIFICATIFS;
-  return `À ${n} chiffres significatifs : ${item.inconnue} ≈ ${formaterNombre(item.attendu.valeur, n)} ${item.unite}.`;
+  return `À ${n} chiffres significatifs : ${item.inconnue} ≈ ${formaterNombre(item.attendu.valeur, n)}${item.unite ? ` ${item.unite}` : ''}.`;
 }
 
 // ── Juger une étape ──────────────────────────────────────────────────────────
@@ -234,14 +270,30 @@ export function reponseJusteEtape(etape) {
 }
 
 /**
- * Vrai si une valeur est la bonne trop arrondie : égale à la valeur juste
- * arrondie à UN chiffre significatif (3 pour 2,75), sans être acceptée par la
- * tolérance ni par l'arrondi à deux chiffres.
+ * Coupe un nombre à n chiffres significatifs, sans arrondir : 1,278 → 1,2.
+ * C'est ce que fait l'élève qui recopie sa calculatrice en s'arrêtant.
  */
-function tropArrondie(item, valeur) {
-  if (item.entier) return false;
+function tronquerSignificatif(x, n) {
+  if (x === 0) return 0;
+  const pas = 10 ** (Math.floor(Math.log10(Math.abs(x))) - n + 1);
+  // + 1e-9 : 12,78 / 0,1 vaut parfois 127,79999… en flottant.
+  return Number((Math.trunc(x / pas + 1e-9) * pas).toPrecision(n));
+}
+
+/**
+ * Le message si une valeur est la bonne mal arrondie, sinon null :
+ *   · trop arrondie : la valeur juste arrondie à UN chiffre (3 pour 2,75) ;
+ *   · coupée : la valeur juste coupée à deux chiffres (1,2 pour 1,278).
+ * Une valeur que la tolérance ou l'arrondi à deux chiffres acceptent n'est
+ * jamais mal arrondie : elle est juste.
+ */
+function malArrondie(item, valeur) {
+  if (item.entier) return null;
   const ref = item.attendu.valeur;
-  return !proche(valeur, ref, item.tolerance, item.chiffres) && valeur === arrondirSignificatif(ref, 1);
+  if (proche(valeur, ref, item.tolerance, item.chiffres)) return null;
+  if (valeur === arrondirSignificatif(ref, 1)) return MESSAGE_ARRONDI;
+  if (valeur === tronquerSignificatif(ref, item.chiffres ?? REGLAGES.CHIFFRES_SIGNIFICATIFS)) return MESSAGE_TRONQUE;
+  return null;
 }
 
 /**
@@ -250,16 +302,19 @@ function tropArrondie(item, valeur) {
  * Renvoie : { juste: true, remarque? } ou { juste: false, code, message, correction }.
  *   · une lecture ratée n'a pas de correction ici : avancer() la donne au
  *     second échec seulement (au premier, on rouvre la fiche, pas la réponse) ;
- *   · une valeur trop arrondie rend ARRONDI, avant la table : un élève qui a
- *     juste trop arrondi ne doit pas lire qu'il a oublié la racine.
+ *   · une valeur mal arrondie (trop, ou coupée) rend ARRONDI, mais APRÈS la
+ *     table : si elle tombe aussi sur une erreur connue (« 1 » pour 1,43 s,
+ *     quand l'oubli du 2 donne 1,01), on nomme l'erreur, qui en dit plus
+ *     (relecture du 09/11). Seul un CALCUL anonyme devient ARRONDI.
  */
 export function jugerEtape(etape, reponse) {
   const { item } = etape;
-  if (item.sens === 'calculer' && typeof reponse.valeur === 'number' && tropArrondie(item, reponse.valeur)) {
-    return { juste: false, code: 'ARRONDI', message: MESSAGE_ARRONDI, correction: [] };
-  }
   const v = NATURES[item.sens].juger(item, reponse, { table: etape.table, tableNumerique: [] });
   if (v.juste) return v;
+  if (v.code === 'CALCUL' && item.sens === 'calculer' && typeof reponse.valeur === 'number') {
+    const message = malArrondie(item, reponse.valeur);
+    if (message) return { juste: false, code: 'ARRONDI', message, correction: [] };
+  }
   return { juste: false, code: v.code, message: v.message ?? MESSAGE_CALCUL, correction: etape.type === 'lecture' ? [] : etape.correction };
 }
 
@@ -383,14 +438,15 @@ export function marquerFicheVue(progression, date) {
 /**
  * Le bilan d'une session de physique.
  * Reçoit : les déroulés finis. Renvoie : { sansFaute, phrase, geste } — le geste
- * dont les étapes ont le plus échoué (ARRONDI compris : on le dit aussi), ou
+ * dont les étapes ont le plus échoué (sans compter ARRONDI), ou
  * null s'il n'y en a aucun ; à égalité, le premier rencontré.
  */
 export function bilanPhysique(deroules) {
   const nb = deroules.filter(sansFaute).length;
   const echecs = {};
   for (const d of deroules) {
-    for (const l of d.journal) if (l.type === 'geste' && !l.reussie) echecs[l.geste] = (echecs[l.geste] ?? 0) + 1;
+    // Un arrondi raté deux fois n'accuse pas le geste : il était su.
+    for (const l of d.journal) if (l.type === 'geste' && !l.reussie && l.code !== 'ARRONDI') echecs[l.geste] = (echecs[l.geste] ?? 0) + 1;
   }
   let geste = null;
   for (const [code, n] of Object.entries(echecs)) if (geste === null || n > echecs[geste]) geste = code;

@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 459 tests (node --test)
+    npm test                                      # 465 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -107,7 +107,7 @@ devoirs, réinitialisation), registre de seize gestes et progression v2. Session
 **En cours** : **chute libre, étape 3** — tranche 10 (branche `tranche-10-fiche-exercices`) :
 cinquième onglet « Physique », session de quatre exercices E1-E4 en étapes de lecture et de
 geste, fiche du modèle (`chute_libre.js`, `physique.js`, `fiche.js`, `ecran-physique.js`),
-`GH_VITESSE_T`. Exécutée en TDD, captures lues ; relecture neuve en cours, puis fusion et
+`GH_VITESSE_T`. Exécutée en TDD, relue (quatre Important corrigés), captures lues, fusionnée ;
 **conteneur à reconstruire par Jérôme**. Étape 2 (tranches 8 et 9) en production depuis le
 08/11. L'arrêt de l'étape 2 (Côme saisit `t = √(2z/g)`) se fait en parallèle.
 
@@ -145,4 +145,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
   Comptes `come` et `saul` ; radical dessiné en CSS.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
-  sous un carré »), exécutée : onglet Physique, E1-E4, fiche. 459 tests, captures lues.
+  sous un carré »), exécutée : onglet Physique, E1-E4, fiche. 465 tests, captures lues.

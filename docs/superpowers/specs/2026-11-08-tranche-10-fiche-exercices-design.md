@@ -139,11 +139,17 @@ pas dans le registre des gestes : une erreur de lecture est une erreur de modèl
 
     { fiche_vue_le: "2026-11-08",
       exercices: { E1_TEMPS_DE_CHUTE: { tentatives: 3, sans_faute: 1,
-                   echecs: { LOI: 1, ISOLER: 2, CALCUL: 0, UNITE: 0 } } } }
+                   echecs: { LOI: 1, ISOLER: 2 } } } }
+
+(Les clés sont celles des étapes : LOI, GRANDEUR, UNITE pour les lectures, ISOLER,
+CALCULER, CONVERTIR pour les gestes ; une clé n'apparaît qu'au premier échec. Corrigé
+après relecture : ce brouillon écrivait CALCUL et des zéros.)
 
 Les étapes de geste écrivent dans la fenêtre du geste comme l'atelier, avec en plus
 `modele: 'chute_libre'` et `exercice`. Le dragon en profite donc tout seul.
-`reinitialiser` (serveur) garde déjà `physique` : rien à changer.
+`reinitialiser` (serveur) remet `physique` à `{}` lors d'une réinitialisation complète
+(corrigé après relecture : ce brouillon disait qu'il la gardait) ; la fiche se
+remontre alors d'office. Rien à changer dans cette tranche.
 
 ## 8. Tests et vérification
 
