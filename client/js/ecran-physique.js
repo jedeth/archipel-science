@@ -15,15 +15,22 @@
 //   · « fiche » : le message, et un bouton qui ouvre la fiche à l'endroit utile ;
 //     au retour, la même étape, saisie neuve ;
 //   · « reessayer » : le message, la saisie reste ouverte.
-// Quitter l'onglet garde l'exercice en mémoire : on le retrouve en revenant
-// (pas après une fermeture de l'application : c'est l'étape 4 du brief).
+//   · « proposer » (tranche 11) : un geste raté, pas encore maîtrisé : l'erreur
+//     nommée, et « On s'entraîne et on revient » ou « Je retente » ;
+//   · « detour » : raté après « Je retente » : on part s'entraîner.
+// Le détour lui-même se joue sur l'écran Jouer (interface.js, routage.js) ; ce
+// module le DÉMARRE (il écrit progression.routage_en_cours) et le TERMINE
+// (revenir : l'exercice reconstruit, à l'étape ratée, mêmes valeurs).
+// Quitter l'onglet garde l'exercice en mémoire ; pendant un détour, tout est
+// dans la progression, et une fermeture de l'application ne perd rien.
 //
 // À lire après physique.js et fiche.js ; interface.js s'en sert.
 
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 import { CONFIG } from './adaptatif.js';
 import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
-import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue } from './physique.js';
+import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue, inscrireDetour, inscrireResultatDetour } from './physique.js';
+import { demarrerRoutage, reprendreExercice } from './routage.js';
 import { ficheHtml, idAncre } from './fiche.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,11 +49,14 @@ const $ = (id) => document.getElementById(id);
  *                               est le bouton à qui rendre le focus après une évolution ;
  *   sauvegarder(),              enregistre la progression. Une seule fois par validation :
  *                               deux envois simultanés se feraient conflit sur le serveur ;
- *   travaillerGeste(code),      ouvre l'atelier d'un geste (fiche, bilan) }.
- * Renvoie : { ouvrir } — à appeler quand l'onglet Physique s'affiche.
+ *   travaillerGeste(code),      ouvre l'atelier d'un geste (fiche, bilan) ;
+ *   gesteMaitrise(code),        vrai si le geste est maîtrisé (pas de détour alors) ;
+ *   partirEnDetour(),           ouvre le détour en cours (routage_en_cours) sur Jouer }.
+ * Renvoie : { ouvrir, revenir } — ouvrir : quand l'onglet Physique s'affiche ;
+ *   revenir : quand le détour est fini (ou abandonné en « partiel »).
  */
 export function preparerPhysique(options) {
-  const { hasard, progression, montrerEcran, nomDuGeste, surTentative, sauvegarder, travaillerGeste } = options;
+  const { hasard, progression, montrerEcran, nomDuGeste, surTentative, sauvegarder, travaillerGeste, gesteMaitrise, partirEnDetour } = options;
 
   // L'état de la session : ce qu'on est en train de faire.
   const etat = {
@@ -92,10 +102,11 @@ export function preparerPhysique(options) {
 
   // ── L'onglet ───────────────────────────────────────────────────────────────
 
-  /** Montre l'accueil, l'exercice en cours ou le bilan : seulement l'un des trois. */
+  /** Montre l'accueil, l'exercice, le détour en cours ou le bilan : un seul des quatre. */
   function montrerPartie(partie) {
     $('physique-accueil').hidden = partie !== 'accueil';
     $('physique-exercice').hidden = partie !== 'exercice';
+    $('physique-en-detour').hidden = partie !== 'detour';
     $('physique-bilan').hidden = partie !== 'bilan';
   }
 
@@ -104,10 +115,66 @@ export function preparerPhysique(options) {
    * guidée de trente secondes », décision de l'étape 0), puis l'accueil.
    */
   function ouvrir() {
+    // Un détour en cours passe avant tout : l'exercice attend qu'on revienne.
+    const routage = progression().routage_en_cours;
+    if (routage) {
+      $('physique-en-detour-texte').textContent = `Un détour est en cours : ${nomDuGeste(routage.geste)}, pour revenir à «\u00a0${CHUTE_LIBRE.exercices[routage.exercice]?.titre ?? routage.exercice}\u00a0».`;
+      montrerPartie('detour');
+    } else if (!$('physique-en-detour').hidden) {
+      montrerPartie(etat.deroule ? 'exercice' : 'accueil'); // le détour a été effacé ailleurs (réinitialisation)
+    }
     if (marquerFicheVue(progression(), new Date().toISOString().slice(0, 10))) {
       sauvegarder();
       ouvrirFiche(null, 'C’est parti', () => montrerEcran('physique'));
     }
+  }
+
+  /**
+   * Part en détour depuis l'étape en cours : on écrit dans la progression tout ce
+   * qu'il faudra pour revenir (routage.js), on sauvegarde, et interface.js ouvre
+   * l'atelier du geste.
+   */
+  function partir() {
+    const etape = etat.deroule.exercice.etapes[etat.deroule.index];
+    progression().routage_en_cours = demarrerRoutage({
+      deroule: etat.deroule,
+      geste: etape.geste,
+      // Les exercices déjà finis de la session : leur journal et leurs détours
+      // suffisent au bilan et à l'inscription.
+      session: { ordre: etat.ordre, rang: etat.rang, finis: etat.finis.map((d) => ({ journal: d.journal, detours: d.detours ?? [] })) },
+      date: new Date().toISOString().slice(0, 10),
+    });
+    sauvegarder();
+    partirEnDetour();
+  }
+
+  /**
+   * Le retour : l'exercice reconstruit depuis son tirage, arrêté sur l'étape
+   * ratée, la session telle qu'on l'avait laissée ; le détour est effacé de la
+   * progression. Une phrase de contexte rappelle où l'on en était.
+   */
+  function revenir() {
+    const routage = progression().routage_en_cours;
+    if (!routage) return montrerEcran('physique');
+    const { deroule, session } = reprendreExercice(routage);
+    etat.deroule = deroule;
+    etat.ordre = session.ordre;
+    etat.rang = session.rang;
+    etat.finis = session.finis;
+    progression().routage_en_cours = null;
+    // Le détour est inscrit dès maintenant, pas à la fin de l'exercice : une
+    // fermeture avant la fin ne l'efface pas de la page parent.
+    inscrireDetour(progression(), deroule.exercice.id, deroule.detours[deroule.detours.length - 1]);
+    sauvegarder();
+    const ex = deroule.exercice;
+    $('physique-titre').textContent = ex.titre;
+    // « On reprend : un galet… » : la situation continue la phrase, sans majuscule.
+    // L'étape où l'on en était s'affiche juste en dessous : on ne la répète pas.
+    const situation = ex.situation.charAt(0).toLowerCase() + ex.situation.slice(1);
+    $('physique-situation').textContent = `On reprend : ${situation} ${ex.question}`;
+    montrerPartie('exercice');
+    montrerEcran('physique');
+    afficherEtape();
   }
 
   /** Une nouvelle session : quatre exercices, dans un ordre tiré. */
@@ -142,6 +209,8 @@ export function preparerPhysique(options) {
     $('physique-retour').hidden = true;
     $('physique-valider').hidden = false;
     $('physique-voir-fiche').hidden = true;
+    $('physique-detour').hidden = true;
+    $('physique-retenter').hidden = true;
     $('physique-suivant').hidden = true;
     etat.debut = Date.now();
     etat.saisie.focus();
@@ -161,7 +230,8 @@ export function preparerPhysique(options) {
     }
     const temps = Date.now() - etat.debut;
     const verdict = jugerEtape(etape, reponse);
-    const suite = avancer(etat.deroule, verdict);
+    // Une étape de geste sait si son geste est maîtrisé : sinon, un échec propose le détour.
+    const suite = avancer(etat.deroule, verdict, { gesteMaitrise: etape.type === 'geste' ? gesteMaitrise(etape.geste) : true });
     rendreRetour(blocRetour(), suite.verdict);
 
     if (suite.action === 'reessayer') {
@@ -170,6 +240,20 @@ export function preparerPhysique(options) {
     }
     figerSaisie($('physique-saisie'));
     $('physique-valider').hidden = true;
+    if (suite.action === 'proposer' || suite.action === 'detour') {
+      // L'essai compte dans la fenêtre du geste, comme tout essai de geste.
+      surTentative(etape.item, verdict, temps, $('physique-detour'));
+      sauvegarder();
+      const nom = nomDuGeste(etape.geste);
+      $('physique-retour-message').textContent = suite.action === 'proposer'
+        ? `${suite.verdict.message} On s’entraîne sur «\u00a0${nom}\u00a0» et on revient ici, ou tu retentes ?`
+        : `${suite.verdict.message} On part s’entraîner sur «\u00a0${nom}\u00a0», puis on revient ici, avec les mêmes valeurs.`;
+      $('physique-detour').textContent = suite.action === 'proposer' ? 'On s’entraîne et on revient' : 'On y va';
+      $('physique-detour').hidden = false;
+      $('physique-retenter').hidden = suite.action !== 'proposer';
+      $('physique-detour').focus();
+      return;
+    }
     if (suite.action === 'fiche') {
       $('physique-retour-message').textContent = `${suite.verdict.message} On relit la fiche, puis tu retentes.`;
       $('physique-voir-fiche').hidden = false;
@@ -180,6 +264,7 @@ export function preparerPhysique(options) {
     $('physique-suivant').hidden = false;
     $('physique-suivant').focus();
     if (suite.enregistrer) surTentative(etape.item, verdict, temps, $('physique-suivant'));
+    if (suite.retourDetour) inscrireResultatDetour(progression(), etat.deroule.exercice.id, suite.retourDetour);
     if (etat.deroule.fini) finirExercice();
     if (suite.enregistrer || etat.deroule.fini) sauvegarder(); // un seul envoi
   }
@@ -225,6 +310,9 @@ export function preparerPhysique(options) {
   // ── Les boutons ────────────────────────────────────────────────────────────
 
   $('physique-commencer').addEventListener('click', commencer);
+  $('physique-detour').addEventListener('click', partir);
+  $('physique-retenter').addEventListener('click', afficherEtape); // même étape, saisie neuve ; un second échec impose le détour
+  $('physique-reprendre-detour').addEventListener('click', partirEnDetour);
   $('physique-encore').addEventListener('click', commencer);
   $('physique-valider').addEventListener('click', valider);
   $('physique-suivant').addEventListener('click', suivant);
@@ -240,5 +328,5 @@ export function preparerPhysique(options) {
   }
 
   montrerPartie('accueil');
-  return { ouvrir };
+  return { ouvrir, revenir };
 }

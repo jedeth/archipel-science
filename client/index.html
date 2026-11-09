@@ -33,6 +33,9 @@
       <p id="devoir-actif" class="devoir-actif" hidden><span id="devoir-actif-texte"></span> <button type="button" id="quitter-devoir">Quitter le devoir</button></p>
       <!-- L'atelier d'un geste (onglet Gestes → S'entraîner) : même bandeau, même sortie. -->
       <p id="atelier-actif" class="devoir-actif" hidden><span id="atelier-actif-texte"></span> <button type="button" id="quitter-atelier">Quitter l’atelier</button></p>
+      <!-- Le détour d'un exercice de physique (tranche 11) : on s'entraîne sur un geste, puis on revient. -->
+      <p id="detour-actif" class="devoir-actif" hidden><span id="detour-actif-texte"></span> <button type="button" id="quitter-detour">Quitter le détour</button></p>
+      <p id="reprise-detour" class="devoir-actif" hidden><span id="reprise-detour-texte"></span> <button type="button" id="reprendre-detour">Reprendre</button></p>
       <p id="consigne" class="consigne"></p>
       <p id="enonce" class="expression enonce"></p>
       <div id="saisie"></div>
@@ -42,6 +45,7 @@
       </div>
       <div class="actions">
         <button type="button" id="valider" class="principal">Valider</button>
+        <button type="button" id="retour-exercice" class="principal" hidden>Revenir à l’exercice</button>
         <button type="button" id="suivant" class="principal" hidden>Suivant</button>
       </div>
       <div id="bilan" class="bilan" hidden>
@@ -86,8 +90,14 @@
         <div class="actions">
           <button type="button" id="physique-valider" class="principal">Valider</button>
           <button type="button" id="physique-voir-fiche" class="principal" hidden>Voir la fiche</button>
+          <button type="button" id="physique-detour" class="principal" hidden>On s’entraîne et on revient</button>
+          <button type="button" id="physique-retenter" hidden>Je retente</button>
           <button type="button" id="physique-suivant" class="principal" hidden>Étape suivante</button>
         </div>
+      </div>
+      <div id="physique-en-detour" class="bilan" hidden>
+        <p id="physique-en-detour-texte"></p>
+        <button type="button" id="physique-reprendre-detour" class="principal">Reprendre le détour</button>
       </div>
       <div id="physique-bilan" class="bilan" hidden>
         <p id="physique-bilan-phrase"></p>

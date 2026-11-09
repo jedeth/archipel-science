@@ -18,7 +18,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
   et `js/` : un module par couche, dans cet ordre de dépendances —
   `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
   erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
-  physique → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous` et `stockage`
+  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous` et `stockage`
   alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
   `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 468 tests (node --test)
+    npm test                                      # 487 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -104,12 +104,10 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 3** — tranche 10 (branche `tranche-10-fiche-exercices`) :
-cinquième onglet « Physique », session de quatre exercices E1-E4 en étapes de lecture et de
-geste, fiche du modèle (`chute_libre.js`, `physique.js`, `fiche.js`, `ecran-physique.js`),
-`GH_VITESSE_T`. Exécutée en TDD, relue (quatre Important corrigés), captures lues, fusionnée ;
-**en production depuis le 09/11** (conteneur reconstruit par Jérôme). Étape 2 (tranches 8 et 9) en production depuis le
-08/11. L'arrêt de l'étape 2 (Côme saisit `t = √(2z/g)`) se fait en parallèle.
+**En cours** : **chute libre, étape 4** — tranche 11 (branche `tranche-11-routage`) : le
+détour par l'atelier et le retour (`routage.js`, `routage_en_cours`, bandeau « Reprendre »,
+page parent minimale). Exécutée en TDD, relue (trois Important corrigés), captures lues, fusionnée ;
+**conteneur à reconstruire par Jérôme**. Étapes 2 et 3 (tranches 8 à 10) en production.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -125,15 +123,15 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Prochaines étapes, par priorité
 
-1. **Côme joue** : la saisie de `t = √(2z/g)`
-   (arrêt de l'étape 2) et une session de physique ; son retour décide des retouches.
+1. **Côme joue** : la saisie de `t = √(2z/g)` (arrêt de l'étape 2), une session de physique,
+   et un cycle complet échec → atelier → retour (arrêt de l'étape 4). Jérôme suit par
+   l'aperçu (page parent). Son retour décide des retouches.
 2. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
-   Relier modèles physiques et gestes mathématiques, avec routage vers l'atelier d'un
-   geste puis retour au même exercice. Jérôme : « un sujet qui me tient à cœur, que j'ai
-   pas envie de bâcler ». Étapes 0 à 3 faites (tranches 7 à 10). Suite : **étape 4** = routage
-   et retour (`routage.js`, `routage_en_cours`, reprise après fermeture, accueil « reprendre »,
-   page parent minimale) ; arrêt : Côme fait un cycle échec → atelier → retour. Relire
-   `docs/superpowers/specs/2026-11-08-tranche-10-*` avant : les exercices sont déjà rejouables.
+   Jérôme : « un sujet qui me tient à cœur, que j'ai pas envie de bâcler ».
+   Étapes 0 à 4 faites (tranches 7 à 11). Suite : **étape 5** = la porte mathématiques (depuis
+   l'atelier d'un geste, un exercice qui s'en sert) et E5-E7 (planètes, tableau de mesures,
+   z(t) pas affine) ; puis 6 (engin étendu, page parent nu/habillé), 7 (dragon), 8 (lancer
+   vertical, produit nul), 10 (un seul HTML). Relire les conceptions des tranches 10 et 11 avant.
 3. **Saül mis de côté** (décision de Jérôme, 09/11) : tout le travail porte sur Côme. Fractions (4e) et CM2 pour Lélio attendent.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
@@ -147,3 +145,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saül mis de côté.
+- **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerProgression, enregistrerTentative, etatCompetence } from '../client/js/adaptatif.js';
 import { construireItem } from '../client/js/gabarits.js';
-import { competencesDuGabarit, competencesVoisines, echapperHtml, mediane, bilanCompetence, courbeMaitrise, resumeEleve, dessinerCourbe } from '../client/js/suivi.js';
+import { competencesDuGabarit, competencesVoisines, echapperHtml, mediane, bilanCompetence, courbeMaitrise, resumeEleve, resumePhysique, dessinerCourbe } from '../client/js/suivi.js';
 
 /** Joue n tentatives d'un item, justes ou fausses (le code d'erreur sinon). */
 function jouer(p, id, coefficients, resultats, temps = 4000) {
@@ -96,4 +96,20 @@ test('echapperHtml : ce qui vient des fichiers ne peut pas devenir une balise (r
   assert.equal(echapperHtml('a & "b"'), 'a &amp; &quot;b&quot;');
   assert.equal(echapperHtml(null), '');
   assert.equal(echapperHtml('la distributivité'), 'la distributivité');
+});
+
+test('resumePhysique : les exercices, les détours, et le geste qui en provoque le plus (tranche 11)', () => {
+  assert.deepEqual(resumePhysique(creerProgression()), { exercices: [], detours: 0, gesteDetours: null });
+  const p = creerProgression();
+  p.physique = {
+    exercices: {
+      E1_TEMPS_DE_CHUTE: { tentatives: 3, sans_faute: 1, echecs: {}, detours: { declenches: 2, reussis: 1, echoues: 1, partiels: 0, items: 9 } },
+      E3_HAUTEUR: { tentatives: 1, sans_faute: 1, echecs: {} },
+    },
+    detours_par_geste: { G_ISOLER_CARRE: 2, G_CARRE: 1 },
+  };
+  const r = resumePhysique(p);
+  assert.equal(r.detours, 3);
+  assert.deepEqual(r.gesteDetours, { code: 'G_ISOLER_CARRE', nombre: 2 });
+  assert.deepEqual(r.exercices[1], { id: 'E3_HAUTEUR', tentatives: 1, sansFaute: 1, detours: null });
 });

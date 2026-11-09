@@ -52,6 +52,10 @@ export const CONFIG = {
   ATELIER_PART_HABILLEE: 0.5,    // ensuite, part des items tirés en forme habillée
   // ── Tranche 10 : les exercices de physique ──
   EXERCICES_PHYSIQUE_PAR_SESSION: 4, // un exercice est plus long qu'un item : quatre font une session
+  // ── Tranche 11 : le détour par l'atelier (valeurs du brief, validées le 09/11) ──
+  ROUTAGE_PART_HABILLEE: 0.6,        // dans le détour, part des items en forme habillée, dès le premier
+  ROUTAGE_REUSSITES_POUR_RETOUR: 3,  // réussites d'affilée (dont une habillée) pour revenir à l'exercice
+  ROUTAGE_MAX_ITEMS: 8,              // au-delà, on propose de revenir quand même (retour « partiel »)
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
@@ -288,7 +292,9 @@ export function choisirItem(progression, hasard, options = {}) {
  * Choisit l'exercice suivant dans l'ATELIER d'un geste (tranche 8) : on
  * s'entraîne sur un seul geste, choisi par l'élève dans l'onglet Gestes.
  * Reçoit : la progression, un générateur, le code du geste, et des options
- *   { modeForce, historique } comme choisirItem.
+ *   { modeForce, historique } comme choisirItem, plus partHabillee : la part
+ *   d'items habillés à tirer dès le premier (le détour de la tranche 11) ; null
+ *   par défaut, et l'atelier ordinaire suit la règle ci-dessous.
  * Renvoie : un item, avec son mode de saisie.
  * Un geste d'algèbre : c'est choisirItem restreint à cette compétence (comme
  * un devoir ; le tirage reste dans les niveaux ouverts). Un geste de physique :
@@ -303,7 +309,7 @@ export function choisirItem(progression, hasard, options = {}) {
  *      jamais de tuiles, jamais de chasse sur une valeur calculée).
  */
 export function choisirItemGeste(progression, hasard, code, options = {}) {
-  const { modeForce = null, historique = progression.historique } = options;
+  const { modeForce = null, historique = progression.historique, partHabillee = null } = options;
   const geste = gesteParCode(code);
   if (geste.famille === 'algebre') return choisirItem(progression, hasard, { modeForce, historique, competences: [code] });
 
@@ -311,8 +317,10 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
   const tentativesNues = (progression.competences[code]?.tentatives ?? []).filter((t) => t.forme !== 'habillee').length;
   // Le tirage de la forme se fait AVANT de savoir s'il servira, pour que la
   // suite du tirage ne dépende pas de l'état du geste.
-  const veutHabille = hasard.entier(1, 100) <= CONFIG.ATELIER_PART_HABILLEE * 100;
-  const habille = tentativesNues >= CONFIG.ATELIER_NU_MIN && veutHabille;
+  // Un seul tirage dans les deux cas : l'atelier ordinaire tire exactement comme avant.
+  const veutHabille = hasard.entier(1, 100) <= (partHabillee ?? CONFIG.ATELIER_PART_HABILLEE) * 100;
+  // Le détour n'attend pas trois items nus : l'élève vient d'échouer en habillé.
+  const habille = partHabillee !== null ? veutHabille : tentativesNues >= CONFIG.ATELIER_NU_MIN && veutHabille;
   let candidats = habille ? habilles : nus;
   if (candidats.length === 0) candidats = habille ? nus : habilles; // pas de gabarit de cette forme : l'autre
   if (candidats.length === 0) throw new Error(`Le geste ${code} n’a pas encore de gabarit`);

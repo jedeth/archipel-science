@@ -26,6 +26,8 @@ import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
 import { preparerPhysique } from './ecran-physique.js';
+import { noterItemDetour } from './routage.js';
+import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -50,7 +52,7 @@ const etat = {
   defi: null,          // le contrôleur du défi en cours (lancerDefi), ou null
   identifiant: null,   // le compte connecté, pour les clés locales
   devoirs: [],         // les devoirs donnés par le parent
-  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, ou null
+  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, { geste, detour: true } du détour d'un exercice (tranche 11), ou null
   apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
 };
 
@@ -65,7 +67,7 @@ function montrerEcran(nom) {
   // La fiche s'ouvre depuis la physique : c'est l'onglet Physique qui reste allumé.
   const onglet = nom === 'fiche' ? 'physique' : nom;
   for (const bouton of document.querySelectorAll('.onglets button')) bouton.setAttribute('aria-pressed', String(bouton.dataset.ecran === onglet));
-  if (nom === 'jeu') chargerDevoirs(); // le parent a pu en donner un entre-temps
+  if (nom === 'jeu') { chargerDevoirs(); rendreReprise(); } // le parent a pu donner un devoir entre-temps
   if (nom === 'carte') rendreCarte();
   if (nom === 'gestes') rendreGestes();
   if (nom === 'reglages') {
@@ -129,8 +131,10 @@ async function sauvegarder() {
 function nouvelItem() {
   // L'atelier d'un geste a son propre tirage ; un devoir en cours restreint
   // le tirage ordinaire à son périmètre.
+  // Le détour (tranche 11) tire comme l'atelier, mais en habillé 6 fois sur 10 dès le premier item.
+  const partHabillee = etat.perimetre?.detour ? CONFIG.ROUTAGE_PART_HABILLEE : null;
   etat.item = etat.perimetre?.geste
-    ? choisirItemGeste(etat.progression, hasard, etat.perimetre.geste, { modeForce: etat.modeForce })
+    ? choisirItemGeste(etat.progression, hasard, etat.perimetre.geste, { modeForce: etat.modeForce, partHabillee })
     : choisirItem(etat.progression, hasard, {
       modeForce: etat.modeForce,
       niveaux: etat.perimetre?.niveaux ?? null,
@@ -144,7 +148,10 @@ function nouvelItem() {
   $('retour').className = 'retour';
   $('valider').hidden = false;
   $('suivant').hidden = true;
+  $('suivant').textContent = 'Suivant'; // un détour partiel l'avait renommé
+  $('retour-exercice').hidden = true;
   $('bilan').hidden = true;
+  rendreReprise();
   etat.debut = Date.now();
   etat.saisie.focus();
 }
@@ -162,10 +169,15 @@ async function valider() {
   const serieAvant = etat.progression.serie;
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
   const evolution = mettreAJourStade(etat.progression); // le stade est dans la progression avant la sauvegarde
-  etat.session.push({ competences: etat.item.competences, juste: diagnostic.juste });
+  // En détour, l'item fait avancer le détour (avant la sauvegarde : il voyage avec
+  // la progression) ; il n'entre pas dans une série de 10 : le détour n'a pas de bilan.
+  const detour = etat.perimetre?.detour && etat.progression.routage_en_cours;
+  const statutDetour = detour ? noterItemDetour(etat.progression.routage_en_cours, etat.item, diagnostic) : null;
+  if (!detour) etat.session.push({ competences: etat.item.competences, juste: diagnostic.juste });
   rendreDevoirs(); // l'avancement d'un devoir vient de bouger
   etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
+  if (statutDetour) afficherSuiteDetour(statutDetour);
   rendreEntete();
   if (evolution.evolue) montrerEvolution(evolution.stade);
   if (diagnostic.juste && PALIERS_SERIE.includes(etat.progression.serie) && etat.progression.serie > serieAvant) {
@@ -216,7 +228,8 @@ function montrerEvolution(stade, cible = null) {
   $('evolution-texte').textContent = stade === 1 ? `${nom} sort de l’œuf !` : `${nom} devient un ${NOMS_STADES[stade]} !`;
   dialogue.addEventListener('close', () => {
     rendreEntete();
-    (cible ?? ($('suivant').hidden ? $('encore') : $('suivant'))).focus();
+    // Le premier bouton visible qui fait avancer (en détour, ce peut être « Revenir à l'exercice »).
+    (cible ?? ['suivant', 'retour-exercice', 'encore'].map($).find((b) => !b.hidden) ?? $('encore')).focus();
   }, { once: true });
   dialogue.showModal();
 }
@@ -411,6 +424,91 @@ function travaillerGeste(code) {
   $('atelier-actif-texte').textContent = `Atelier : ${nomDuGeste(code)}`;
   montrerEcran('jeu');
   nouvelItem();
+}
+
+// ── Le détour d'un exercice de physique (tranche 11) ─────────────────────────
+
+/** Le titre de l'exercice d'où vient le détour en cours, entre guillemets (espaces insécables : ils ne se séparent pas du titre). */
+function titreDuDetour(routage) {
+  return `«\u00a0${CHUTE_LIBRE.exercices[routage.exercice]?.titre ?? routage.exercice}\u00a0»`;
+}
+
+/**
+ * Ouvre le détour en cours (progression.routage_en_cours) : l'écran Jouer,
+ * restreint au geste, avec son bandeau. Appelé par l'onglet Physique (départ,
+ * ou « Reprendre le détour ») et par le bandeau de reprise de Jouer.
+ */
+function travaillerDetour() {
+  const routage = etat.progression.routage_en_cours;
+  if (!routage) return;
+  etat.perimetre = { geste: routage.geste, detour: true };
+  $('devoir-actif').hidden = true;
+  $('atelier-actif').hidden = true;
+  $('detour-actif').hidden = false;
+  $('detour-actif-texte').textContent = `Détour : ${nomDuGeste(routage.geste)} — retour vers ${titreDuDetour(routage)}`;
+  montrerEcran('jeu');
+  nouvelItem();
+  // Un détour repris alors qu'on pouvait déjà revenir (critère atteint, ou plafond
+  // d'items) : le bouton de retour tout de suite, à côté du nouvel item.
+  if (routage.statut !== 'en_cours') {
+    $('retour-exercice').textContent = routage.statut === 'pret' ? 'Revenir à l’exercice' : 'Revenir à l’exercice quand même';
+    $('retour-exercice').hidden = false;
+  }
+}
+
+/**
+ * Quitte le détour sans le finir : il attend, et le bandeau « Reprendre » de
+ * Jouer le propose. Jouer revient au tirage ordinaire (relecture du 09/11 :
+ * sans ce bouton, Jouer restait coincé dans le détour).
+ */
+function quitterDetour() {
+  etat.perimetre = null;
+  $('detour-actif').hidden = true;
+  nouvelItem();
+}
+
+/**
+ * Après un item du détour : selon le statut, le bouton de retour.
+ *   'pret'    : le critère est atteint : on revient (Suivant disparaît) ;
+ *   'partiel' : 8 items sans le critère : la correction est déjà affichée ;
+ *               « Revenir à l'exercice quand même » ou continuer (Suivant).
+ */
+function afficherSuiteDetour(statut) {
+  if (statut === 'en_cours') {
+    $('retour-exercice').hidden = true; // un échec après « pret » : il faut retrouver le critère
+    return;
+  }
+  const titre = titreDuDetour(etat.progression.routage_en_cours);
+  if (statut === 'pret') {
+    $('retour-message').append(` Tu tiens le geste : on retourne à ${titre}.`);
+    $('suivant').hidden = true;
+    $('retour-exercice').textContent = 'Revenir à l’exercice';
+  } else {
+    $('retour-message').append(' Tu peux revenir à l’exercice quand même, ou continuer à t’entraîner.');
+    $('retour-exercice').textContent = 'Revenir à l’exercice quand même';
+    $('suivant').textContent = 'Continuer à m’entraîner';
+  }
+  $('retour-exercice').hidden = false;
+  $('retour-exercice').focus();
+}
+
+/** Revient à l'exercice : l'onglet Physique le reconstruit (ecran-physique.revenir). */
+function revenirALExercice() {
+  etat.perimetre = null;
+  $('detour-actif').hidden = true;
+  physique.revenir();
+}
+
+/**
+ * Le bandeau de reprise en haut de Jouer : un détour attend (fermeture de
+ * l'application, autre onglet, autre atelier), et on n'est pas dedans.
+ */
+function rendreReprise() {
+  const routage = etat.progression?.routage_en_cours;
+  const visible = Boolean(routage) && !etat.perimetre?.detour;
+  $('reprise-detour').hidden = !visible;
+  if (visible) $('reprise-detour-texte').textContent = `Un détour est en cours : ${nomDuGeste(routage.geste)}, pour revenir à ${titreDuDetour(routage)}.`;
+  if (!etat.perimetre?.detour) $('detour-actif').hidden = true;
 }
 
 /** Quitte l'atelier : retour au tirage ordinaire. */
@@ -623,7 +721,12 @@ async function demarrer() {
     },
     sauvegarder,
     travaillerGeste,
+    gesteMaitrise: (code) => etatCompetence(etat.progression, code).maitrisee,
+    partirEnDetour: travaillerDetour,
   });
+  $('retour-exercice').addEventListener('click', revenirALExercice);
+  $('reprendre-detour').addEventListener('click', travaillerDetour);
+  $('quitter-detour').addEventListener('click', quitterDetour);
   await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 
