@@ -118,6 +118,27 @@ export function resumeEleve(progression) {
 }
 
 /**
+ * Le résumé de la physique, pour la page parent (tranche 11, version minimale :
+ * la page complète est l'étape 6 du brief).
+ * Reçoit : la progression. Renvoie : { exercices: [{ id, tentatives, sansFaute,
+ *   detours (ou null) }], detours: le total, gesteDetours: { code, nombre } du geste
+ *   qui provoque le plus de détours, ou null }. Une progression sans physique
+ *   donne des listes vides.
+ */
+export function resumePhysique(progression) {
+  const exercices = Object.entries(progression.physique?.exercices ?? {}).map(([id, e]) => ({
+    id, tentatives: e.tentatives ?? 0, sansFaute: e.sans_faute ?? 0, detours: e.detours ?? null,
+  }));
+  const parGeste = progression.physique?.detours_par_geste ?? {};
+  let gesteDetours = null;
+  for (const [code, nombre] of Object.entries(parGeste)) {
+    if (gesteDetours === null || nombre > gesteDetours.nombre) gesteDetours = { code, nombre };
+  }
+  const detours = Object.values(parGeste).reduce((a, b) => a + b, 0);
+  return { exercices, detours, gesteDetours };
+}
+
+/**
  * La courbe en SVG, sans bibliothèque : une ligne brisée, le dernier point
  * marqué, un repère en pointillés au seuil de maîtrise (8 sur 10), et un
  * libellé accessible. Un seul point : pas de ligne, juste le point. Aucun
