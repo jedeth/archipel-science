@@ -326,25 +326,34 @@ export function jugerEtape(etape, reponse) {
  *            sur cette étape), fini, journal (une entrée par étape terminée) }.
  */
 export function creerDeroule(exercice) {
-  return { exercice, index: 0, essais: 0, fini: false, journal: [] };
+  // detours : les détours faits pendant cet exercice (routage.js) ; detourFait :
+  // l'étape où l'on revient d'un détour (on n'y en refait jamais un second).
+  return { exercice, index: 0, essais: 0, fini: false, journal: [], detours: [], detourFait: null };
 }
 
 /**
  * Fait avancer l'exercice d'après le verdict de l'étape en cours. Modifie le
  * déroulé et dit à l'écran quoi faire.
- * Reçoit : le déroulé et le verdict de jugerEtape.
- * Renvoie : { action, verdict, enregistrer, ancre? } :
+ * Reçoit : le déroulé, le verdict de jugerEtape, et { gesteMaitrise } : vrai si le
+ *          geste de l'étape est maîtrisé (fenêtre glissante). Par défaut vrai :
+ *          sans détour, c'est le comportement de la tranche 10.
+ * Renvoie : { action, verdict, enregistrer, ancre?, geste? } :
  *   action 'suivant'   : l'étape est finie (juste, ou geste raté avec sa correction) ;
  *   action 'fiche'     : lecture ratée une première fois : ouvrir la fiche à
  *                        `ancre`, puis retenter la même étape ;
  *   action 'donnee'    : lecture ratée une seconde fois : la réponse est donnée
  *                        (verdict.correction), l'étape compte échouée, on continue ;
  *   action 'reessayer' : valeur trop arrondie, une première fois : même étape ;
+ *   action 'proposer'  : geste raté, non maîtrisé, première fois : l'erreur nommée
+ *                        SANS la correction, et le choix « on s'entraîne et on
+ *                        revient » ou « je retente » (même étape) ;
+ *   action 'detour'    : geste raté après « je retente » : le détour s'impose
+ *                        (`geste` dit lequel ; routage.js prend la suite) ;
  *   enregistrer        : vrai si l'essai entre dans la fenêtre du geste (une
  *                        étape de geste jugée sur le fond ; jamais une lecture,
  *                        jamais un simple arrondi).
  */
-export function avancer(deroule, verdict) {
+export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
   if (deroule.fini) throw new Error('L’exercice est déjà fini.');
   const etape = deroule.exercice.etapes[deroule.index];
   const premier = deroule.essais === 0;
@@ -371,9 +380,20 @@ export function avancer(deroule, verdict) {
     return terminer(deroule, { cle: etape.cle, type: 'geste', geste: etape.geste, reussie: false, premier: false, code: 'ARRONDI' }, { action: 'suivant', verdict: corrige, enregistrer: false });
   }
 
+  // On revient d'un détour sur cette étape : quoi qu'il arrive, on n'en refait pas.
+  const retour = deroule.detourFait === deroule.index;
+  if (!verdict.juste && !gesteMaitrise && !retour) {
+    const sansCorrection = { ...verdict, correction: [] }; // retenter ne doit pas être recopier
+    if (premier) {
+      deroule.essais++;
+      return { action: 'proposer', verdict: sansCorrection, enregistrer: true, geste: etape.geste };
+    }
+    return { action: 'detour', verdict: sansCorrection, enregistrer: true, geste: etape.geste };
+  }
+  if (retour) deroule.detours[deroule.detours.length - 1].resultat = verdict.juste ? 'reussi' : 'echoue';
   return terminer(
     deroule,
-    { cle: etape.cle, type: 'geste', geste: etape.geste, reussie: verdict.juste, premier, code: verdict.juste ? null : verdict.code },
+    { cle: etape.cle, type: 'geste', geste: etape.geste, reussie: verdict.juste, premier: premier && !retour, code: verdict.juste ? null : verdict.code },
     { action: 'suivant', verdict, enregistrer: true },
   );
 }
@@ -420,6 +440,18 @@ export function enregistrerExercice(progression, deroule) {
   fiche.tentatives++;
   if (sansFaute(deroule)) fiche.sans_faute++;
   for (const ligne of deroule.journal.filter((l) => !l.reussie)) fiche.echecs[ligne.cle] = (fiche.echecs[ligne.cle] ?? 0) + 1;
+  // Les détours (tranche 11), pour la page parent : combien, comment ils ont fini,
+  // combien d'items ils ont coûté ; et, tous exercices confondus, par geste.
+  for (const d of deroule.detours ?? []) {
+    fiche.detours ??= { declenches: 0, reussis: 0, echoues: 0, partiels: 0, items: 0 };
+    fiche.detours.declenches++;
+    fiche.detours.items += d.items;
+    if (d.partiel) fiche.detours.partiels++;
+    if (d.resultat === 'reussi') fiche.detours.reussis++;
+    if (d.resultat === 'echoue') fiche.detours.echoues++;
+    progression.physique.detours_par_geste ??= {};
+    progression.physique.detours_par_geste[d.geste] = (progression.physique.detours_par_geste[d.geste] ?? 0) + 1;
+  }
   return progression;
 }
 
