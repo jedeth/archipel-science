@@ -1,4 +1,4 @@
-// test/gabarits-physique.test.js — les dix-sept gabarits des trois gestes algébriques de la chute libre.
+// test/gabarits-physique.test.js — les gabarits des cinq gestes de la chute libre.
 //
 // Ce que ce test protège : chaque gabarit fabrique une infinité d'items ; sur
 // cent tirages, chaque erreur de sa table doit être RECONNUE par le juge sous
@@ -15,14 +15,14 @@ import { preparerChasse } from '../client/js/chasse.js';
 import { gesteParCode } from '../client/js/graphe.js';
 
 const IDS = [
-  'GN_PROD_K', 'GN_QUOT_K', 'GN_QUOT_A', 'GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G',
+  'GN_PROD_K', 'GN_QUOT_K', 'GN_QUOT_A', 'GH_PROD_T', 'GH_PROD_G', 'GH_QUOT_D', 'GH_ISOLER_G', 'GH_VITESSE_T',
   'GN_CARRE_EVAL', 'GN_DEMI_EVAL', 'GN_CARRE_FOIS', 'GH_CHUTE_Z', 'GH_EC',
   'GN_ISOLER_K', 'GN_ISOLER_DEMI', 'GN_ISOLER_Y2', 'GH_ISOLER_T', 'GH_ISOLER_V',
   'GN_AFFINE_TABLEAU', 'GN_AFFINE_GRAPHE', 'GN_AFFINE_NATURE', 'GH_AFFINE_TABLEAU_V', 'GH_AFFINE_GRAPHE_V', 'GH_AFFINE_NATURE',
   'GN_KMH_MS', 'GN_MS_KMH', 'GN_MS_S', 'GN_CM_M', 'GN_KM_M', 'GH_IMPACT_KMH', 'GH_CHRONO_S', 'GH_HOMOGENEITE',
 ];
 
-test('trente et un gabarits, chacun d’un seul geste de physique, avec les champs du moule', () => {
+test('trente-deux gabarits (GH_VITESSE_T depuis la tranche 10), chacun d’un seul geste de physique, avec les champs du moule', () => {
   assert.deepEqual(GABARITS_PHYSIQUE.map((g) => g.id), IDS);
   for (const g of GABARITS_PHYSIQUE) {
     assert.equal(g.competences.length, 1, g.id);
@@ -399,4 +399,34 @@ test('Minor : corrections affines avec parenthèses autour des négatifs ; messa
   assert.match(lignes[0], /\(−8 − \(−5\)\)/);
   assert.match(lignes[1], /−5 − \(−3\) × 1/);
   assert.match(diagnostiquer(construireItemPhysique('GN_AFFINE_GRAPHE', { a: 2, b: 3 }), { a: 2, b: 5 }).message, /premier point/);
+});
+
+// ── Tranche 10 : ce que les exercices de physique demandent aux gabarits ─────
+
+test('GH_VITESSE_T : v = g·t, un produit à calculer, rangé sous G_PROD_QUOT', () => {
+  const item = construireItemPhysique('GH_VITESSE_T', { n: 3 });
+  assert.deepEqual(item.competences, ['G_PROD_QUOT']);
+  assert.equal(item.attendu.valeur, 29.4);
+  assert.equal(diagnostiquer(item, { valeur: 9.8 / 3 }).code, 'QUOTIENT_AU_LIEU_PRODUIT');
+  assert.equal(diagnostiquer(item, { valeur: 3 / 9.8 }).code, 'QUOTIENT_INVERSE');
+  assert.deepEqual(diagnostiquer(item, { valeur: 29 }), { juste: true }, 'deux chiffres significatifs suffisent');
+});
+
+test('GH_CHUTE_Z avec un temps décimal : une correction à la française, sans flottant qui traîne', () => {
+  const item = construireItemPhysique('GH_CHUTE_Z', { n: 2.3 });
+  const texte = item.attendu.valeur + ' ' + GABARITS_PHYSIQUE.find((g) => g.id === 'GH_CHUTE_Z').correction(item).join(' ');
+  assert.ok(texte.includes('2,3²'), texte);
+  assert.ok(texte.includes('5,29'), texte);
+  assert.ok(!/\d{6}/.test(texte), `pas de 5,289999… : ${texte}`);
+});
+
+test('une isolation sans valeurs (étape d’un exercice) : la correction s’arrête à la forme, elle ne donne pas le nombre', () => {
+  for (const [id, c, unite] of [['GH_ISOLER_T', { n: 2.7 }, ' s'], ['GH_ISOLER_V', { z: 37 }, ' m/s']]) {
+    const g = GABARITS_PHYSIQUE.find((x) => x.id === id);
+    const complet = construireItemPhysique(id, c);
+    const { valeurs, ...sansValeurs } = complet;
+    assert.ok(g.correction(complet).some((l) => l.endsWith(unite)), `${id} : l’atelier garde la ligne du calcul`);
+    assert.ok(!g.correction(sansValeurs).some((l) => l.endsWith(unite)), `${id} : l’étape « isoler » ne la montre pas`);
+    assert.equal(g.correction(sansValeurs).length, g.correction(complet).length - 1, id);
+  }
 });
