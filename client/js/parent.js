@@ -10,7 +10,9 @@
 
 import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
 import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
-import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, dessinerCourbe } from './suivi.js';
+import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, resumePhysique, dessinerCourbe } from './suivi.js';
+import { GESTES } from './graphe.js';
+import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
@@ -93,6 +95,21 @@ function rendreResume() {
     : 'Pas encore de session.';
   const records = Object.entries(r.records).map(([n, rec]) => `niveau ${n} : ${rec.justes}`);
   $('resume-records').textContent = records.length ? `Records de défi : ${records.join(' · ')}.` : 'Pas encore de défi.';
+  // La physique (tranche 11, version minimale) : les exercices faits, les
+  // détours par l'atelier et comment ils ont fini, le geste qui en coûte le plus.
+  const ph = resumePhysique(etat.progression);
+  if (ph.exercices.length === 0) {
+    $('resume-physique').textContent = 'Pas encore d’exercice de physique.';
+  } else {
+    const faits = ph.exercices.reduce((n, e) => n + e.tentatives, 0);
+    const lignes = ph.exercices.filter((e) => e.detours).map((e) => {
+      const d = e.detours;
+      const moyenne = Math.round((d.items / d.declenches) * 10) / 10;
+      return `${CHUTE_LIBRE.exercices[e.id]?.titre ?? e.id} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
+    });
+    const geste = ph.gesteDetours ? ` Le geste qui provoque le plus de détours : ${GESTES[ph.gesteDetours.code]?.nom ?? ph.gesteDetours.code} (${ph.gesteDetours.nombre}).` : ' Aucun détour.';
+    $('resume-physique').textContent = `Physique : ${faits} exercice${faits > 1 ? 's' : ''} faits.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
+  }
 }
 
 function rendreSuivi() {

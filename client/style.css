@@ -392,3 +392,8 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .bandeau-apercu { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--feu-clair); color: #1f2328; font-size: 0.9rem; }
 .bandeau-apercu a { color: inherit; font-weight: 600; }
 .bouton-lien { display: inline-block; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); text-decoration: none; }
+
+/* ── Le détour (tranche 11) : des boutons longs, qui passent à la ligne sur téléphone ── */
+#physique-exercice .actions, #ecran-jeu .actions { flex-wrap: wrap; }
+#physique-retenter { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#physique-en-detour p { margin: 0 0 12px; }
