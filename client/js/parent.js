@@ -84,6 +84,9 @@ function rendreResume() {
   const r = resumeEleve(etat.progression);
   rendreCreature($('resume-dessin'), r.stade, { nom: nomPropre(r.nom) });
   $('resume-titre').textContent = `${etat.eleve} · ${nomPropre(r.nom)}, ${NOMS_STADES[r.stade]}`;
+  // L'aperçu : la page de jeu, avec la progression de cet enfant, sans rien enregistrer (stockage.js).
+  $('voir-ecran').href = `/?apercu=${encodeURIComponent(etat.eleve)}`;
+  $('voir-ecran').textContent = `Voir l’écran de ${etat.eleve}`;
   $('resume-texte').textContent = `${r.maitrisees} compétence${r.maitrisees > 1 ? 's' : ''} maîtrisée${r.maitrisees > 1 ? 's' : ''} sur ${r.total} · niveaux ouverts : ${r.niveauxOuverts.join(', ')}`;
   $('resume-session').textContent = r.derniereSession
     ? `Dernière session : ${dateCourte(r.derniereSession.date)}, ${r.derniereSession.nbJustes} justes sur ${r.derniereSession.nbItems}.`

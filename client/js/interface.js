@@ -20,7 +20,7 @@ import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
 import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
-import { creerStockage, ConflitProgression } from './stockage.js';
+import { creerStockage, creerStockageApercu, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
@@ -51,6 +51,7 @@ const etat = {
   identifiant: null,   // le compte connecté, pour les clés locales
   devoirs: [],         // les devoirs donnés par le parent
   perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, ou null
+  apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -266,6 +267,14 @@ function rendreCarte() {
 
 /** Lit les devoirs du serveur ; hors ligne, le dernier état gardé sur l'appareil. */
 async function chargerDevoirs() {
+  // En aperçu : les devoirs de l'enfant, par la route parent, sans copie locale.
+  if (etat.apercu) {
+    try {
+      const r = await fetch(`/api/parent/devoirs/${encodeURIComponent(etat.apercu)}`);
+      etat.devoirs = r.ok ? await r.json() : [];
+    } catch { etat.devoirs = []; }
+    return rendreDevoirs();
+  }
   try {
     const r = await fetch('/api/devoirs');
     if (r.status === 401) return allerConnexion();
@@ -552,12 +561,14 @@ async function demarrer() {
   // Le compte connecté : il donne le nom provisoire et la clé locale. Hors
   // ligne, on se rabat sur le dernier compte vu sur cet appareil.
   let identifiant = null;
+  let role = null; // hors ligne, inconnu : pas d'aperçu possible
   try {
     const reponse = await fetch('/api/compte');
     if (reponse.status === 401) return allerConnexion(); // page sortie du cache sans session
     const compte = await reponse.json();
     etat.nomAppProvisoire = compte.nomAppProvisoire ?? etat.nomAppProvisoire;
     identifiant = compte.identifiant;
+    role = compte.role;
     $('lien-parent').hidden = compte.role !== 'parent'; // le parent peut jouer aussi
     try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
   } catch {
@@ -566,6 +577,18 @@ async function demarrer() {
   $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
   etat.identifiant = identifiant ?? 'inconnu';
   stockage = creerStockage({ identifiant: identifiant ?? 'inconnu', surDeconnexion: allerConnexion });
+  // L'aperçu (« /?apercu=come », depuis la page parent) : le parent voit l'écran
+  // de l'enfant avec SA progression, et rien ne s'enregistre nulle part. Le
+  // serveur ne sert la progression d'un élève qu'au parent : pour un élève, ce
+  // paramètre est ignoré ici, et le serveur refuserait de toute façon.
+  const eleveApercu = new URLSearchParams(location.search).get('apercu');
+  if (eleveApercu && role === 'parent') {
+    etat.apercu = eleveApercu;
+    stockage = creerStockageApercu({ eleve: eleveApercu, oublierLocal: stockage.oublierLocal });
+    $('apercu-eleve').textContent = eleveApercu;
+    $('apercu').hidden = false;
+    $('compte-nom').textContent = `Connecté : ${identifiant} · aperçu de ${eleveApercu}`;
+  }
   surveillerSession();
   etat.progression = await stockage.charger();
   try {

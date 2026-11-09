@@ -14,6 +14,9 @@
 //     et ce module lève ConflitProgression pour que la page la reprenne ;
 //   · les envois partent l'un après l'autre, jamais en même temps.
 //
+// Depuis le 09/11, un second stockage, creerStockageApercu : le parent voit
+// l'écran d'un enfant avec sa progression, sans jamais rien enregistrer.
+//
 // `fetch` et `localStorage` sont injectables : les tests tournent en Node,
 // sans navigateur, avec des versions factices.
 
@@ -199,4 +202,42 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   }
 
   return { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer };
+}
+
+/**
+ * Le stockage de l'APERÇU : le parent voit l'écran d'un élève (« voir comme
+ * Côme », depuis la page parent) sans rien changer à sa progression.
+ * Il lit la progression de l'élève par la route réservée au parent, et ne
+ * l'enregistre JAMAIS : ni sur le serveur (un PUT /api/progression écrirait
+ * dans le fichier du PARENT, puisque la session est la sienne), ni dans le
+ * localStorage. Tout ce que le parent fait en aperçu vit en mémoire et
+ * disparaît quand il quitte la page.
+ * Reçoit : { fetch, eleve, oublierLocal } — eleve : l'identifiant de l'élève ;
+ *          oublierLocal : ce que fait la déconnexion (celle du compte parent).
+ * Renvoie : le même contrat que creerStockage, plus apercu: l'identifiant.
+ */
+export function creerStockageApercu({ fetch = globalThis.fetch, eleve, oublierLocal = () => {} } = {}) {
+  async function charger() {
+    try {
+      const reponse = await fetch(`/api/parent/progression/${encodeURIComponent(eleve)}`);
+      if (reponse.ok) {
+        const p = await reponse.json();
+        if (estProgression(p)) return migrerProgression(p);
+      }
+    } catch { /* hors ligne : une progression neuve, l'aperçu reste possible */ }
+    return creerProgression(); // un élève qui n'a jamais joué : l'écran d'un premier lancement
+  }
+  return {
+    charger,
+    enregistrer: async () => true,        // rien ne part : c'est tout l'intérêt
+    renvoyerSiAttente: async () => true,
+    oublierLocal,
+    exporter: (p) => JSON.stringify(p, null, 2),
+    importer(texte) {
+      const p = JSON.parse(texte);
+      if (!estProgression(p)) throw new Error('Ce fichier n’est pas une progression lisible.');
+      return migrerProgression(p);
+    },
+    apercu: eleve,
+  };
 }
