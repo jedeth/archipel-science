@@ -48,6 +48,12 @@
         <button type="button" id="retour-exercice" class="principal" hidden>Revenir à l’exercice</button>
         <button type="button" id="suivant" class="principal" hidden>Suivant</button>
       </div>
+      <!-- La partie bonus (tranche 13) : proposée à 15 justes d'affilée, jamais imposée. -->
+      <div id="bonus-proposition" class="bonus-proposition" hidden>
+        <p><strong>15 justes d’affilée !</strong> Une partie bonus : attrape les bons morceaux dans la pluie d’astéroïdes.</p>
+        <button type="button" id="bonus-jouer" class="principal">Jouer</button>
+        <button type="button" id="bonus-plus-tard">Plus tard</button>
+      </div>
       <div id="bilan" class="bilan" hidden>
         <p id="bilan-phrase"></p>
         <p id="bilan-suggestion"></p>
@@ -143,6 +149,21 @@
       <label class="bouton">Importer une progression
         <input type="file" id="importer" accept="application/json" hidden>
       </label>
+    </section>
+
+    <section id="ecran-asteroides" class="ecran" hidden>
+      <!-- La partie bonus des astéroïdes (asteroides.js) : le tableau, la question, le ciel, la fin. -->
+      <p class="ast-tableau"><span id="ast-score"></span><span id="ast-vies" class="ast-vies"></span><span id="ast-record"></span></p>
+      <p id="ast-enonce" class="expression ast-enonce"></p>
+      <p id="ast-reponse" class="expression ast-reponse"></p>
+      <div id="ast-ciel" class="ast-ciel"></div>
+      <p id="ast-message" class="ast-message" aria-live="polite"></p>
+      <div id="ast-fin" class="bilan" hidden>
+        <p id="ast-fin-texte"></p>
+        <p id="ast-fin-record"></p>
+        <button type="button" id="ast-rejouer" class="principal">Rejouer</button>
+        <button type="button" id="ast-retour">Retour au jeu</button>
+      </div>
     </section>
 
     <section id="ecran-defi" class="ecran" hidden>

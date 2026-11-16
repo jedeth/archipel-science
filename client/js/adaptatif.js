@@ -56,6 +56,13 @@ export const CONFIG = {
   ROUTAGE_PART_HABILLEE: 0.6,        // dans le détour, part des items en forme habillée, dès le premier
   ROUTAGE_REUSSITES_POUR_RETOUR: 3,  // réussites d'affilée (dont une habillée) pour revenir à l'exercice
   ROUTAGE_MAX_ITEMS: 8,              // au-delà, on propose de revenir quand même (retour « partiel »)
+  // ── Tranche 13 : la partie bonus des astéroïdes (décisions du 16/11) ──
+  BONUS_SERIE: 15,                // justes d'affilée pour qu'on propose la partie (et 30, 45…)
+  ASTEROIDES_VIES: 3,             // pièges touchés avant la fin de la partie
+  ASTEROIDES_PAR_TROU: 4,         // astéroïdes par trou : le bon morceau et trois pièges au plus
+  ASTEROIDES_VITESSE: 45,         // vitesse de chute au départ, en pixels par seconde
+  ASTEROIDES_ACCELERATION: 0.15,  // +15 % de vitesse par niveau (un niveau toutes les deux questions)
+  ASTEROIDES_PARTIES_MAX: 20,     // parties gardées dans progression.bonus.parties
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
