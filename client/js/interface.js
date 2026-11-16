@@ -773,6 +773,7 @@ async function demarrer() {
   $('reprendre-detour').addEventListener('click', travaillerDetour);
   $('quitter-detour').addEventListener('click', quitterDetour);
   $('bonus-jouer').addEventListener('click', jouerAsteroides);
+  $('reglage-bonus').addEventListener('click', jouerAsteroides); // la partie à la demande, depuis les Réglages
   $('bonus-plus-tard').addEventListener('click', () => { $('bonus-proposition').hidden = true; $('suivant').focus(); });
   $('ast-rejouer').addEventListener('click', jouerAsteroides);
   $('ast-retour').addEventListener('click', () => { montrerEcran('jeu'); nouvelItem(); });
