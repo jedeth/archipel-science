@@ -146,6 +146,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté.
 - **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
-- **16/11/2026** — Saul de retour : progression de 4e écrite (maths et physique), questions à Jérôme.
-- **16/11/2026** — Tranche 12, 1re livraison : géométrie (carrés, hypoténuse), classe de l'élève, Physique masquée en 4e. Fusionnée pour test par Saul ; relecture avec la 2e livraison.
-- **16/11/2026** — Tranche 13 : partie bonus des astéroïdes (morceaux, arcade, proposée à 15 d'affilée). Relectures 12 et 13 à faire ensemble.
+- **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranche 13 : partie bonus des astéroïdes. Relectures 12 et 13 à faire ensemble.
