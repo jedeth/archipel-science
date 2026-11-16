@@ -132,7 +132,7 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
    l'atelier d'un geste, un exercice qui s'en sert) et E5-E7 (planètes, tableau de mesures,
    z(t) pas affine) ; puis 6 (engin étendu, page parent nu/habillé), 7 (dragon), 8 (lancer
    vertical, produit nul), 10 (un seul HTML). Relire les conceptions des tranches 10 et 11 avant.
-3. **Saül mis de côté** (décision de Jérôme, 09/11) : tout le travail porte sur Côme. Fractions (4e) et CM2 pour Lélio attendent.
+3. **Saül revient (16/11)** : il est en 4e. Progression écrite dans `docs/progression-4e-saul.md` (programme 2015/2020 + repères 2019 ; le nouveau programme n'entre en 4e qu'en 2027). Il peut jouer dès maintenant aux niveaux 1-2 ; à construire : Pythagore, fractions, puissances de 10, modèle « puissance et énergie électriques ». Trois questions ouvertes en fin de document. CM2 pour Lélio attend.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
 ## Journal
@@ -146,3 +146,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saül mis de côté.
 - **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
+- **16/11/2026** — Saül de retour : progression de 4e écrite (maths et physique), questions à Jérôme.
