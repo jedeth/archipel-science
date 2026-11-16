@@ -4,8 +4,8 @@
 // réglée par `compte.js classe saul 4e`). Un modèle physique déclare la classe à
 // partir de laquelle il a du sens (`classe_min` : la chute libre suppose les
 // racines et les carrés de la 2nde). Ce module dit si un modèle est accessible à
-// une classe ; l'onglet Physique disparaît quand aucun ne l'est (décision du
-// 16/11 : la chute libre est masquée pour Saul tant qu'aucun modèle de 4e n'existe).
+// une classe ; l'onglet Problèmes (ex-Physique) disparaît quand aucun ne l'est ;
+// depuis la tranche 15, Saul (4e) y voit Pythagore, et pas la chute libre (2nde).
 // Un compte sans classe voit tout : c'était le comportement d'avant.
 //
 // Pur, sans dépendance : le serveur et l'outil des comptes l'importent aussi.

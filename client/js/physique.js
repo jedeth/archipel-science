@@ -1,4 +1,5 @@
-// client/js/physique.js — le déroulé d'un exercice de physique, en étapes.
+// client/js/physique.js — le déroulé d'un problème en étapes (la chute libre, et
+// depuis la tranche 15 Pythagore : un moteur commun, un registre de modèles).
 //
 // Rôle : un exercice de physique (client/donnees/chute_libre.js) est une suite
 // d'ÉTAPES. Une étape de LECTURE (quelle loi ? quelle grandeur ? quelle unité ?)
@@ -28,7 +29,7 @@
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 import { PYTHAGORE } from '../donnees/pythagore.js';
 import { fabriquerItem, REGLAGES } from './gabarits-physique.js';
-import { gabaritParId } from './graphe.js';
+import { gabaritParId, gesteParCode } from './graphe.js';
 import { tirerPythagore, valeursPythagore, figurePythagore } from './problemes-pythagore.js';
 import { modeleAccessible } from './classes.js';
 import { NATURES, proche } from './natures.js';
@@ -277,7 +278,9 @@ function etapeGeste(idExercice, idModele, definition, valeurs, { uniteDemandeeEn
   const gabarit = gabaritParId(definition.gabarit);
   const complet = fabriquerItem(gabarit, MODELES[idModele].coefficients(definition, valeurs));
   const commun = { modele: idModele, exercice: idExercice, enonceHtml: remplir(definition.question, valeurs), mode: 'trous' };
-  const etape = { cle: definition.role.toUpperCase(), type: 'geste', role: definition.role, geste: definition.geste };
+  // La clé de l'étape (pour les échecs de la page parent) : son rôle, ou la sienne
+  // propre quand un exercice a deux calculs du même rôle (P4 : AC puis AD).
+  const etape = { cle: definition.cle ?? definition.role.toUpperCase(), type: 'geste', role: definition.role, geste: definition.geste };
 
   if (definition.role === 'isoler') {
     const { valeurs: _sansValeurs, ...item } = complet; // pas de calcul dans cette étape
@@ -459,7 +462,10 @@ export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
   // On revient d'un détour sur cette étape : quoi qu'il arrive, on n'en refait pas.
   const retour = deroule.detourFait === deroule.index;
   if (!verdict.juste && !gesteMaitrise && !retour) {
-    const sansCorrection = { ...verdict, correction: [] }; // retenter ne doit pas être recopier
+    // Retenter ne doit pas être recopier : ni la correction, ni un message qui
+    // donnerait la réponse (relecture du 16/11 : « …c'est en C », « 9 + 16 »). On
+    // nomme seulement l'erreur, avec le libellé général du registre des gestes.
+    const sansCorrection = { ...verdict, correction: [], message: messageSansReponse(etape, verdict) };
     if (deroule.essais === 0) { // un arrondi avant ne compte pas : le choix reste offert
       deroule.essais++;
       return { action: 'proposer', verdict: sansCorrection, enregistrer: true, geste: etape.geste };
@@ -475,6 +481,18 @@ export function avancer(deroule, verdict, { gesteMaitrise = true } = {}) {
     // l'écran l'inscrit tout de suite (inscrireResultatDetour).
     { action: 'suivant', verdict, enregistrer: true, ...(retour ? { retourDetour: resultat } : {}) },
   );
+}
+
+/**
+ * Le message d'une étape de geste ratée quand on propose le détour : il nomme
+ * l'erreur sans donner la réponse. Pour un choix, juste « ce n'est pas la bonne
+ * réponse » (toute explication désignerait la bonne option) ; pour un calcul, le
+ * libellé général de l'erreur dans le registre des gestes, sans les valeurs de l'exercice.
+ */
+function messageSansReponse(etape, verdict) {
+  if (etape.item.sens === 'choisir') return 'Ce n’est pas la bonne réponse.';
+  const libelle = gesteParCode(etape.geste).erreurs?.[verdict.code];
+  return libelle ?? 'Ce n’est pas le bon résultat.';
 }
 
 /** Clôt l'étape en cours : une ligne au journal, l'étape suivante, fini s'il n'y en a plus. */

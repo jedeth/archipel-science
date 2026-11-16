@@ -116,3 +116,41 @@ test('la fiche vue se retient par modèle ; celle de la chute libre garde son ch
   assert.deepEqual(p.physique.fiches_vues, { pythagore: '2026-11-16' });
   assert.equal(p.physique.fiche_vue_le, '2026-11-16');
 });
+
+// ── Les suites de la relecture de la tranche 15 (chaque « Important » reproduit) ──
+
+test('relecture 2 : le message d’une lecture ratée ne donne pas la bonne option (la fiche d’abord, la réponse au second échec)', () => {
+  const h = creerHasard(31);
+  for (const id of IDS) {
+    for (let i = 0; i < 40; i++) {
+      for (const e of tirerExercice(id, h).etapes.filter((x) => x.type === 'lecture')) {
+        const bonne = e.item.options.find((o) => o.code === null).html;
+        for (const o of e.item.options.filter((x) => x.code)) {
+          assert.ok(!jugerEtape(e, { choix: o.id }).message.includes(bonne), `${id} ${e.cle} : « ${o.message} » donne « ${bonne} »`);
+        }
+      }
+    }
+  }
+});
+
+test('relecture 3 : quand le détour est proposé, le message ne donne pas la réponse (retenter ne doit pas être recopier)', () => {
+  const h = creerHasard(32);
+  for (const id of [...IDS, 'E1_TEMPS_DE_CHUTE', 'E2_VITESSE_IMPACT', 'E3_HAUTEUR', 'E4_VITESSE_APRES_T']) {
+    for (let i = 0; i < 20; i++) {
+      const ex = tirerExercice(id, h);
+      ex.etapes.forEach((e, k) => {
+        if (e.type !== 'geste') return;
+        for (const err of e.table) {
+          const d = creerDeroule(ex);
+          d.index = k;
+          const r = avancer(d, jugerEtape(e, err.reponse), { gesteMaitrise: false });
+          if (r.action !== 'proposer') continue;
+          const juste = e.item.sens === 'choisir'
+            ? [e.item.options.find((o) => o.code === null).html.replace(/^Oui, /, '')]
+            : e.item.sens === 'calculer' ? [String(e.item.attendu.valeur).replace('.', ',')] : [];
+          for (const j of juste) assert.ok(!r.verdict.message.includes(j), `${id} ${e.cle} ${err.code} : « ${r.verdict.message} » donne « ${j} »`);
+        }
+      });
+    }
+  }
+});

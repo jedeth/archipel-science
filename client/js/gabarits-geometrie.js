@@ -574,7 +574,7 @@ const GN_SOMME_CARRES = {
   ...gabaritCalcul({
     id: 'GN_SOMME_CARRES', competences: ['G_CARRES'], habille: false, inconnue: 'somme', unite: null, entier: true,
     etiquette: 'Résultat :',
-    tirer: (h) => ({ a: h.entier(2, 12), b: h.entier(2, 12) }),
+    tirer: (h) => ({ a: h.entier(3, 12), b: h.entier(3, 12) }), // à partir de 3 : 2² + 2² = 2×2 + 2×2, le double et le carré se confondraient
     enonceHtml: ({ a, b }) => `${a}² + ${b}²`,
     attendu: ({ a, b }) => a * a + b * b,
     faux: ({ a, b }) => [

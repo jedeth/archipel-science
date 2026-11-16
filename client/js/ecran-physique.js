@@ -1,31 +1,16 @@
-// client/js/ecran-physique.js — l'onglet Physique et la fiche, à l'écran.
+// client/js/ecran-physique.js — l'onglet Problèmes et la fiche, à l'écran.
 //
-// Rôle : montrer une session de physique (quatre exercices de chute libre) et
-// la fiche du modèle. Comme defi.js pour le défi, ce module tient son écran ;
-// tout ce qui se calcule vient de physique.js (le déroulé) et fiche.js (le
-// HTML de la fiche), tout ce qui s'enregistre passe par des rappels que
-// interface.js lui donne (la fenêtre du geste, le dragon, la sauvegarde).
+// Rôle : montrer une session de problèmes (quatre exercices d'un modèle : la
+// chute libre, ou Pythagore depuis la tranche 15) et la fiche du modèle. Comme
+// defi.js pour le défi, ce module tient son écran ; tout ce qui se calcule vient
+// de physique.js (le déroulé, commun à tous les modèles) et fiche.js (le HTML de
+// la fiche), tout ce qui s'enregistre passe par des rappels que interface.js lui
+// donne (la fenêtre du geste, le dragon, la sauvegarde).
 //
-// Le parcours d'une session :
-//   accueil → (la fiche, d'office, la toute première fois) → exercice 1, étape
-//   par étape → … → exercice 4 → bilan, avec le geste qui a coûté le plus.
-// Une étape : la situation et la question, la saisie (celle de l'atelier : les
-// mêmes composants, saisie.js), Valider, puis selon physique.avancer :
-//   · « suivant » ou « donnee » : le verdict, la correction, Suivant ;
-//   · « fiche » : le message, et un bouton qui ouvre la fiche à l'endroit utile ;
-//     au retour, la même étape, saisie neuve ;
-//   · « reessayer » : le message, la saisie reste ouverte.
-//   · « proposer » (tranche 11) : un geste raté, pas encore maîtrisé : l'erreur
-//     nommée, et « On s'entraîne et on revient » ou « Je retente » ;
-//   · « detour » : raté après « Je retente » : on part s'entraîner.
-// Le détour lui-même se joue sur l'écran Jouer (interface.js, routage.js) ; ce
-// module le DÉMARRE (il écrit progression.routage_en_cours) et le TERMINE
-// (revenir : l'exercice reconstruit, à l'étape ratée, mêmes valeurs).
-// Quitter l'onglet garde l'exercice en mémoire ; pendant un détour, tout est
-// dans la progression, et une fermeture de l'application ne perd rien.
-//
-// À lire après physique.js et fiche.js ; interface.js s'en sert.
-
+// Le parcours : l'accueil liste les modèles de la classe de l'élève → « Commencer »
+// (la fiche d'office, la toute première fois pour ce modèle) → les exercices, étape
+// par étape, la figure au-dessus → le bilan, avec le geste qui a coûté le plus, et
+// « Choisir un autre problème » pour revenir à l'accueil.
 
 import { CONFIG } from './adaptatif.js';
 import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
@@ -36,7 +21,7 @@ import { ficheHtml, idAncre } from './fiche.js';
 const $ = (id) => document.getElementById(id);
 
 /**
- * Prépare l'onglet Physique et l'écran de la fiche.
+ * Prépare l'onglet Problèmes et l'écran de la fiche.
  * Reçoit : {
  *   hasard,                     le générateur ;
  *   progression(),              la progression courante (une fonction : interface.js
@@ -51,8 +36,9 @@ const $ = (id) => document.getElementById(id);
  *                               deux envois simultanés se feraient conflit sur le serveur ;
  *   travaillerGeste(code),      ouvre l'atelier d'un geste (fiche, bilan) ;
  *   gesteMaitrise(code),        vrai si le geste est maîtrisé (pas de détour alors) ;
- *   partirEnDetour(),           ouvre le détour en cours (routage_en_cours) sur Jouer }.
- * Renvoie : { ouvrir, revenir } — ouvrir : quand l'onglet Physique s'affiche ;
+ *   partirEnDetour(),           ouvre le détour en cours (routage_en_cours) sur Jouer ;
+ *   modeles(),                  les modèles que l'élève voit, selon sa classe }.
+ * Renvoie : { ouvrir, revenir } — ouvrir : quand l'onglet Problèmes s'affiche ;
  *   revenir : quand le détour est fini (ou abandonné en « partiel »).
  */
 export function preparerPhysique(options) {
@@ -153,6 +139,10 @@ export function preparerPhysique(options) {
       montrerPartie('detour');
     } else if (!$('physique-en-detour').hidden) {
       montrerPartie(etat.deroule ? 'exercice' : 'accueil'); // le détour a été effacé ailleurs (réinitialisation)
+    } else if (!$('physique-bilan').hidden) {
+      // Une session finie : on revient à l'accueil, pour pouvoir changer de modèle
+      // (relecture du 16/11 : on restait sur le bilan jusqu'au rechargement).
+      montrerPartie('accueil');
     }
   }
 
@@ -358,6 +348,7 @@ export function preparerPhysique(options) {
   $('physique-retenter').addEventListener('click', afficherEtape); // même étape, saisie neuve ; un second échec impose le détour
   $('physique-reprendre-detour').addEventListener('click', partirEnDetour);
   $('physique-encore').addEventListener('click', () => commencer());
+  $('physique-vers-accueil').addEventListener('click', () => { rendreAccueil(); montrerPartie('accueil'); });
   $('physique-valider').addEventListener('click', valider);
   $('physique-suivant').addEventListener('click', suivant);
   $('physique-bilan-atelier').addEventListener('click', () => travaillerGeste($('physique-bilan-atelier').dataset.geste));

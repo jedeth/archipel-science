@@ -260,13 +260,13 @@ export const GESTES = {
     famille: 'geometrie',
     annee_maths: '4e',
     prerequis: [],
-    modeles: [],
+    modeles: ['pythagore'],
     gabarits_nus: ['GN_CARRE_DE', 'GN_RACINE_DE', 'GN_SOMME_CARRES'],
     gabarits_habilles: ['GH_COTE_DU_CARRE'],
     erreurs: {
-      DOUBLE_AU_LIEU_CARRE: 'Le carré, c’est le nombre multiplié par lui-même : 7² = 7 × 7 = 49, pas 7 × 2.',
+      DOUBLE_AU_LIEU_CARRE: 'Le carré, c’est le nombre multiplié par lui-même, pas multiplié par 2.',
       CARRE_DE_LA_SOMME: 'a² + b² n’est pas (a + b)² : on calcule chaque carré, puis on additionne.',
-      MOITIE_AU_LIEU_RACINE: 'La racine carrée n’est pas la moitié : √64 = 8, car 8 × 8 = 64.',
+      MOITIE_AU_LIEU_RACINE: 'La racine carrée n’est pas la moitié : c’est le nombre qui, multiplié par lui-même, redonne le nombre de départ.',
       AIRE_DIVISEE_PAR_4: 'Diviser par 4 donne le côté à partir du périmètre ; à partir de l’aire, on prend la racine carrée.',
     },
   },
@@ -276,7 +276,7 @@ export const GESTES = {
     famille: 'geometrie',
     annee_maths: '4e',
     prerequis: ['G_CARRES'],
-    modeles: [],
+    modeles: ['pythagore'],
     gabarits_nus: ['GN_PYTHA_EGALITE', 'GN_PYTHA_CARRE_HYPO', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI'],
     gabarits_habilles: ['GH_PYTHA_HYPO'],
     erreurs: {
@@ -295,7 +295,7 @@ export const GESTES = {
     famille: 'geometrie',
     annee_maths: '4e',
     prerequis: ['G_PYTHA_HYPOTENUSE'],
-    modeles: [],
+    modeles: ['pythagore'],
     gabarits_nus: ['GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_CARRE_COTE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI'],
     gabarits_habilles: ['GH_PYTHA_COTE'],
     erreurs: {
@@ -314,7 +314,7 @@ export const GESTES = {
     famille: 'geometrie',
     annee_maths: '4e',
     prerequis: ['G_CARRES'],
-    modeles: [],
+    modeles: ['pythagore'],
     gabarits_nus: ['GN_PYTHA_RECIPROQUE'],
     gabarits_habilles: ['GH_PYTHA_RECIPROQUE'],
     erreurs: {

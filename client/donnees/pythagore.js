@@ -80,8 +80,8 @@ export const PYTHAGORE = {
           question: 'D’après le codage, le triangle {nom} est rectangle en quel sommet ?',
           options: [
             { id: 'droit', html: 'en {droit}', code: null },
-            { id: 'x1', html: 'en {x1}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde le petit carré : il marque l’angle droit, en {droit}.' },
-            { id: 'x2', html: 'en {x2}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde le petit carré : il marque l’angle droit, en {droit}.' },
+            { id: 'x1', html: 'en {x1}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde bien la figure : un petit carré marque l’angle droit.' },
+            { id: 'x2', html: 'en {x2}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde bien la figure : un petit carré marque l’angle droit.' },
           ],
           explication: 'Le petit carré marque l’angle droit : le triangle {nom} est rectangle en {droit}.',
         },
@@ -123,8 +123,8 @@ export const PYTHAGORE = {
           question: 'D’après le codage, le triangle {nom} est rectangle en quel sommet ?',
           options: [
             { id: 'droit', html: 'en {droit}', code: null },
-            { id: 'x1', html: 'en {x1}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde le petit carré : il marque l’angle droit, en {droit}.' },
-            { id: 'x2', html: 'en {x2}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde le petit carré : il marque l’angle droit, en {droit}.' },
+            { id: 'x1', html: 'en {x1}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde bien la figure : un petit carré marque l’angle droit.' },
+            { id: 'x2', html: 'en {x2}', code: 'ANGLE_DROIT_MAL_LU', message: 'Regarde bien la figure : un petit carré marque l’angle droit.' },
           ],
           explication: 'Le petit carré marque l’angle droit : le triangle {nom} est rectangle en {droit}.',
         },
@@ -166,8 +166,8 @@ export const PYTHAGORE = {
           question: 'Quel est son plus grand côté ?',
           options: [
             { id: 'grand', html: '[{grand}]', code: null },
-            { id: 'n1', html: '[{n1}]', code: 'PLUS_GRAND_MAL_CHOISI', message: '[{n1}] mesure {l1} cm ; [{grand}] mesure {g} cm.' },
-            { id: 'n2', html: '[{n2}]', code: 'PLUS_GRAND_MAL_CHOISI', message: '[{n2}] mesure {l2} cm ; [{grand}] mesure {g} cm.' },
+            { id: 'n1', html: '[{n1}]', code: 'PLUS_GRAND_MAL_CHOISI', message: '[{n1}] mesure {l1}\u00a0cm : un autre côté est plus long. Compare les trois longueurs.' },
+            { id: 'n2', html: '[{n2}]', code: 'PLUS_GRAND_MAL_CHOISI', message: '[{n2}] mesure {l2}\u00a0cm : un autre côté est plus long. Compare les trois longueurs.' },
           ],
           explication: 'Le plus grand côté est [{grand}], qui mesure {g} cm.',
         },
@@ -193,9 +193,9 @@ export const PYTHAGORE = {
           ],
           explication: 'Dans ABC, rectangle en B, on connaît AB et BC : on peut y calculer AC.',
         },
-        { type: 'geste', role: 'calculer', geste: 'G_PYTHA_HYPOTENUSE', gabarit: 'GN_PYTHA_HYPO', ref: 'abc', question: 'Dans ABC rectangle en B : AC² = AB² + BC². Calcule AC.' },
+        { type: 'geste', role: 'calculer', geste: 'G_PYTHA_HYPOTENUSE', gabarit: 'GN_PYTHA_HYPO', ref: 'abc', cle: 'CALCULER_AC', question: 'Dans ABC rectangle en B : AC² = AB² + BC². Calcule AC.' },
         {
-          type: 'lecture', code: 'TRIANGLE', ancre: 'theoreme',
+          type: 'lecture', code: 'TRIANGLE_2', ancre: 'theoreme',
           question: 'Pour calculer AD, dans quel triangle se placer ?',
           options: [
             { id: 'acd', html: 'ACD, rectangle en C', code: null },
@@ -204,7 +204,7 @@ export const PYTHAGORE = {
           ],
           explication: 'AD est l’hypoténuse du triangle ACD, rectangle en C, dont on connaît maintenant AC et CD.',
         },
-        { type: 'geste', role: 'calculer', geste: 'G_PYTHA_HYPOTENUSE', gabarit: 'GN_PYTHA_HYPO', ref: 'acd', question: 'Dans ACD rectangle en C : AD² = AC² + CD², avec AC = {ac} cm. Calcule AD.' },
+        { type: 'geste', role: 'calculer', geste: 'G_PYTHA_HYPOTENUSE', gabarit: 'GN_PYTHA_HYPO', ref: 'acd', cle: 'CALCULER_AD', question: 'Dans ACD rectangle en C : AD² = AC² + CD², avec AC = {ac}\u00a0cm. Calcule AD.' },
         {
           type: 'lecture', code: 'CONCLUSION', ancre: 'redaction',
           question: 'Quelle phrase conclut ?',

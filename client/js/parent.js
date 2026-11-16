@@ -99,7 +99,7 @@ function rendreResume() {
   // détours par l'atelier et comment ils ont fini, le geste qui en coûte le plus.
   const ph = resumePhysique(etat.progression);
   if (ph.exercices.length === 0) {
-    $('resume-physique').textContent = 'Pas encore d’exercice de physique.';
+    $('resume-physique').textContent = 'Pas encore de problème (chute libre, Pythagore…).';
   } else {
     const faits = ph.exercices.reduce((n, e) => n + e.tentatives, 0);
     const lignes = ph.exercices.filter((e) => e.detours).map((e) => {
@@ -110,7 +110,7 @@ function rendreResume() {
       return `${titre} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
     });
     const geste = ph.gesteDetours ? ` Le geste qui provoque le plus de détours : ${GESTES[ph.gesteDetours.code]?.nom ?? ph.gesteDetours.code} (${ph.gesteDetours.nombre}).` : ' Aucun détour.';
-    $('resume-physique').textContent = `Physique : ${faits} exercice${faits > 1 ? 's' : ''} fait${faits > 1 ? 's' : ''}.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
+    $('resume-physique').textContent = `Problèmes : ${faits} exercice${faits > 1 ? 's' : ''} fait${faits > 1 ? 's' : ''}.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
   }
 }
 

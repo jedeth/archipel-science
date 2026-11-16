@@ -80,7 +80,7 @@ function montrerEcran(nom) {
     $('reglage-mode').value = etat.modeForce ?? 'engin';
     $('reglage-nom-creature').value = etat.progression.creature.nom ?? '';
   }
-  if (nom === 'physique') physique.ouvrir(); // la toute première fois, il ouvre la fiche
+  if (nom === 'physique') physique.ouvrir(); // l'onglet Problèmes : l'accueil à jour, ou le détour en cours
 }
 
 function rendreEntete() {
@@ -396,7 +396,8 @@ function rendreGestes() {
       ligne.className = `geste ${maitrisee ? 'maitrisee' : ''}`;
       const details = [];
       const modeles = modelesDuGeste(code);
-      if (modeles.length) details.push(`sert dans : ${modeles.map((m) => m.replace('_', ' ')).join(', ')}`);
+      // Le nom du modèle (« Chute libre », « Pythagore »), pas son identifiant.
+      if (modeles.length) details.push(`sert dans : ${modeles.map((m) => (modelesAccessibles(null).find((x) => x.id === m)?.nom ?? m).toLowerCase()).join(', ')}`);
       // Les prérequis DIRECTS non maîtrisés (les transitifs feraient une liste
       // sans fin pour l'algèbre, dont les niveaux disent déjà l'ordre).
       const prerequis = (geste.prerequis ?? []).filter((p) => !etatCompetence(etat.progression, p).maitrisee);
