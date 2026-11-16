@@ -325,7 +325,11 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
   const geste = gesteParCode(code);
   if (geste.famille === 'algebre') return choisirItem(progression, hasard, { modeForce, historique, competences: [code] });
 
-  const { nus, habilles } = gabaritsDuGeste(code);
+  const { nus: tousNus, habilles } = gabaritsDuGeste(code);
+  // Un gabarit peut attendre que le geste soit déjà su : `apres` réussites dans la
+  // fenêtre (Pythagore, tranche 12 : les longueurs à arrondir après les entiers).
+  const reussites = (progression.competences[code]?.tentatives ?? []).filter((t) => t.juste).length;
+  const nus = tousNus.filter((g) => (g.apres ?? 0) <= reussites);
   const tentativesNues = (progression.competences[code]?.tentatives ?? []).filter((t) => t.forme !== 'habillee').length;
   // Le tirage de la forme se fait AVANT de savoir s'il servira, pour que la
   // suite du tirage ne dépende pas de l'état du geste.

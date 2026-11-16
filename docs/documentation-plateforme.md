@@ -359,6 +359,24 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 12, seconde livraison — le côté, la réciproque, les arrondis (16 novembre 2026)
+
+- `G_PYTHA_COTE` : « quelle égalité donne le côté ? » (la somme au lieu de la
+  différence, la soustraction à l'envers), le calcul sur une figure, l'échelle contre
+  un mur, le cerf-volant, la rampe.
+- `G_PYTHA_RECIPROQUE` : trois longueurs, « rectangle en … ou pas rectangle » (le
+  sommet mal choisi, rectangle à tort, réciproque manquée), et le maçon ou le menuisier
+  qui vérifie un angle droit. Des triangles « presque rectangles » (6-8-11, 5-12-14…).
+- **Arrondir au dixième** : la nature `calculer` apprend `decimales` (juste à moins
+  d'un demi-dixième) ; l'erreur TRONCATURE (couper au lieu d'arrondir). Ces gabarits
+  ne sont tirés qu'après quatre réussites sur le geste (`apres`, lu par l'atelier) :
+  la décision « entiers d'abord, arrondis ensuite ».
+- Le catalogue passe à vingt gestes (inventaires mis à jour).
+
+**Vérifié** : 523 tests ; captures lues (égalité du côté, calcul, rampe, arrondi qui
+n'arrive qu'après les réussites, réciproque et menuisier, sombre). Vu aux captures :
+le message de la réciproque répétait la correction ; « 5 » et « cm » se séparaient.
+
 ### Tranche 14 — le vaisseau, second palier de la partie bonus (16 novembre 2026)
 
 Demandé par Jérôme : un « space shooter ». Décisions : le vaisseau arrive **dans la

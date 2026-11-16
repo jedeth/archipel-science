@@ -17,8 +17,8 @@ import { gesteParCode, verifierRegistre } from '../client/js/graphe.js';
 import { triangleRectangle } from '../client/js/figures.js';
 import { creerProgression, choisirItemGeste } from '../client/js/adaptatif.js';
 
-test('six gabarits, famille géométrie, chacun d’un seul geste du registre ; le registre est sain', () => {
-  assert.deepEqual(GABARITS_GEOMETRIE.map((g) => g.id), ['GN_CARRE_DE', 'GN_RACINE_DE', 'GH_COTE_DU_CARRE', 'GN_PYTHA_EGALITE', 'GN_PYTHA_HYPO', 'GH_PYTHA_HYPO']);
+test('treize gabarits, famille géométrie, chacun d’un seul geste du registre ; le registre est sain', () => {
+  assert.deepEqual(GABARITS_GEOMETRIE.map((g) => g.id), ['GN_CARRE_DE', 'GN_RACINE_DE', 'GH_COTE_DU_CARRE', 'GN_PYTHA_EGALITE', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI', 'GH_PYTHA_HYPO', 'GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI', 'GH_PYTHA_COTE', 'GN_PYTHA_RECIPROQUE', 'GH_PYTHA_RECIPROQUE']);
   for (const g of GABARITS_GEOMETRIE) {
     assert.equal(g.famille, 'geometrie', g.id);
     assert.equal(g.competences.length, 1, g.id);
@@ -40,7 +40,9 @@ for (const g of GABARITS_GEOMETRIE) {
       // Rejouable : le même tirage redonne le même item.
       assert.equal(JSON.stringify(construireItemGeometrie(g.id, item.coefficients)), JSON.stringify(item));
       assert.deepEqual(diagnostiquer(item, reponseJuste(item)), { juste: true }, `${g.id} : l’attendu est juste`);
-      if (item.sens === 'calculer') assert.ok(Number.isInteger(item.attendu.valeur) && item.attendu.valeur > 0, `${g.id} : un entier (${item.attendu.valeur})`);
+      // Des entiers, sauf les gabarits « arrondi au dixième » (seconde livraison), qui le disent.
+      if (item.sens === 'calculer' && item.decimales === undefined) assert.ok(Number.isInteger(item.attendu.valeur) && item.attendu.valeur > 0, `${g.id} : un entier (${item.attendu.valeur})`);
+      if (item.decimales !== undefined) assert.ok(item.decimales === 1 && !Number.isInteger(item.attendu.valeur) && g.apres > 0, `${g.id} : à arrondir, et seulement après quelques réussites`);
       assert.ok(g.correction(item).length >= 1);
       for (const e of g.erreursConnues(item)) {
         assert.ok(codesDuGeste.includes(e.code), `${g.id} : ${e.code} absent du registre`);
@@ -98,4 +100,57 @@ test('la figure : un triangle, l’angle droit marqué, les trois lettres, les l
       assert.ok(Number(x) >= 0 && Number(x) <= 320 && Number(y) >= 0 && Number(y) <= 230, `${x},${y}`);
     }
   }
+});
+
+// ── Seconde livraison : le côté de l'angle droit, la réciproque, les arrondis ──
+
+test('arrondi au dixième : l’arrondi juste, la valeur précise acceptés ; couper, c’est TRONCATURE', () => {
+  // 5 et 7 : l'hypoténuse vaut √74 = 8,602… → 8,6.
+  const item = construireItemGeometrie('GN_PYTHA_HYPO_ARRONDI', { jeu: 0, droit: 0, swap: 0, miroir: 0, a: 5, b: 7 });
+  assert.equal(diagnostiquer(item, { valeur: 8.6 }).juste, true);
+  assert.equal(diagnostiquer(item, { valeur: 8.602 }).juste, true);
+  assert.equal(diagnostiquer(item, { valeur: 74 }).code, 'RACINE_OUBLIEE');
+  assert.equal(diagnostiquer(item, { valeur: 12 }).code, 'SOMME_DES_COTES');
+  assert.equal(diagnostiquer(item, { valeur: 9 }).code, 'CALCUL');
+  // 3 et 8 : √73 = 8,544 → 8,5 ; et 4 et 7 : √65 = 8,062 → 8,1 ; couper donne 8,0 : TRONCATURE.
+  const t = construireItemGeometrie('GN_PYTHA_HYPO_ARRONDI', { jeu: 0, droit: 0, swap: 0, miroir: 0, a: 4, b: 7 });
+  assert.equal(diagnostiquer(t, { valeur: 8 }).code, 'TRONCATURE');
+});
+
+test('le côté de l’angle droit : la différence des carrés ; la somme est nommée', () => {
+  // 5-12-13 : on connaît 13 et 5, on cherche 12.
+  const item = construireItemGeometrie('GN_PYTHA_COTE', { jeu: 0, droit: 0, swap: 0, miroir: 0, triplet: 2, sensTriplet: 1 });
+  assert.equal(item.attendu.valeur, 12);
+  assert.equal(diagnostiquer(item, { valeur: 12 }).juste, true);
+  assert.equal(diagnostiquer(item, { valeur: 144 }).code, 'RACINE_OUBLIEE');
+  assert.equal(diagnostiquer(item, { valeur: 8 }).code, 'DIFFERENCE_DES_COTES');
+});
+
+test('la réciproque : rectangle en face du plus grand côté, ou pas rectangle ; chaque mauvais choix nommé', () => {
+  const h = creerHasard(21);
+  let rect = 0;
+  let pas = 0;
+  for (let i = 0; i < 200; i++) {
+    const item = tirerItemPhysique(GABARITS_GEOMETRIE.find((g) => g.id === 'GN_PYTHA_RECIPROQUE'), h);
+    assert.equal(item.options.filter((o) => o.code === null).length, 1);
+    if (item.attendu.choix === 'non') pas++;
+    else {
+      rect++;
+      // Le sommet de l'angle droit n'est sur aucune des deux lettres du plus grand côté.
+      const sommet = item.attendu.choix.slice(3);
+      const longueurs = [...item.enonceHtml.matchAll(/(\w\w) = (\d+)\u00a0cm/g)].map((m) => [m[1], Number(m[2])]);
+      const grand = longueurs.sort((x, y) => y[1] - x[1])[0][0];
+      assert.ok(!grand.includes(sommet), `${item.enonceHtml} → ${sommet}`);
+    }
+  }
+  assert.ok(rect > 60 && pas > 60, `${rect} rectangles, ${pas} non`);
+});
+
+test('l’atelier ne tire les longueurs à arrondir qu’après quelques réussites sur le geste', () => {
+  const p = creerProgression();
+  const h = creerHasard(8);
+  for (let i = 0; i < 60; i++) assert.notEqual(choisirItemGeste(p, h, 'G_PYTHA_COTE').gabarit, 'GN_PYTHA_COTE_ARRONDI');
+  p.competences.G_PYTHA_COTE = { tentatives: Array.from({ length: 5 }, () => ({ juste: true, forme: 'nue', date: '2026-11-16' })) };
+  const vus = new Set(Array.from({ length: 80 }, () => choisirItemGeste(p, h, 'G_PYTHA_COTE').gabarit));
+  assert.ok(vus.has('GN_PYTHA_COTE_ARRONDI'), [...vus].join(','));
 });

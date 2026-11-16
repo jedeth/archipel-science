@@ -219,8 +219,300 @@ const GH_PYTHA_HYPO = complete(gabaritCalcul({
     },
 }), (c) => ({ unite: SITUATIONS_HYPOTENUSE[c.situation].unite })); // des mètres ou des centimètres, selon la situation
 
+// ── Seconde livraison (16/11, après les premiers essais de Saul) ─────────────
+// Le côté de l'angle droit, la réciproque, et des longueurs à arrondir au dixième.
+
+/** Réussites (dans la fenêtre du geste) avant qu'un gabarit à arrondir soit tiré :
+ *  décision du 16/11, d'abord la méthode avec des entiers, ensuite la calculatrice. */
+const APRES_ARRONDIS = 4;
+
+/** Garde les erreurs numériques qui ne tombent pas à un demi-dixième de la bonne
+ *  réponse (sinon le juge, qui accepte l'arrondi, ne pourrait pas les nommer). */
+const loinDe = (ref) => (e) => Math.abs(e.valeur - ref) > 0.05 + 1e-9;
+
+/** La troncature : la valeur coupée au dixième, si elle diffère de l'arrondi. */
+function troncature(ref) {
+  const coupe = Math.trunc(ref * 10 + 1e-9) / 10;
+  return Math.round(ref * 10) / 10 === coupe ? [] : [{ code: 'TRONCATURE', valeur: coupe, message: `Arrondir, ce n’est pas couper : ${String(Math.round(ref * 1000) / 1000).replace('.', ',')} s’arrondit à ${String(Math.round(ref * 10) / 10).replace('.', ',')}, pas à ${String(coupe).replace('.', ',')}.` }];
+}
+
+/** Un nombre à la française (virgule), sans traîne flottante. */
+const fr = (x) => String(Math.round(x * 1000) / 1000).replace('.', ',');
+
+/** Deux entiers dont la somme des carrés n'est pas un carré parfait (l'arrondi a du sens). */
+function tirerCotesNonEntiers(h) {
+  for (;;) {
+    const a = h.entier(3, 15);
+    const b = h.entier(3, 15);
+    if (!Number.isInteger(Math.sqrt(a * a + b * b))) return { a, b };
+  }
+}
+
+/** L'hypoténuse à arrondir au dixième, sur une figure. */
+const GN_PYTHA_HYPO_ARRONDI = complete(gabaritCalcul({
+  id: 'GN_PYTHA_HYPO_ARRONDI', competences: ['G_PYTHA_HYPOTENUSE'], habille: false, inconnue: 'hypoténuse', unite: 'cm', entier: false,
+  tirer: (h) => ({ ...tirerTriangle(h), ...tirerCotesNonEntiers(h) }),
+  enonceHtml(c) {
+    const t = triangle(c);
+    const figure = triangleRectangle({ droit: t.droit, autres: t.autres, proportions: [c.a, c.b], miroir: Boolean(c.miroir), etiquettes: { [t.c1]: `${c.a} cm`, [t.c2]: `${c.b} cm`, [t.hyp]: '?' } });
+    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule ${t.hyp}, arrondie au dixième.</span>`;
+  },
+  attendu: ({ a, b }) => Math.sqrt(a * a + b * b),
+  faux(c) {
+    const ref = Math.sqrt(c.a * c.a + c.b * c.b);
+    return [...fauxHypotenuse(c.a, c.b, triangle(c).hyp), ...troncature(ref)].filter(loinDe(ref));
+  },
+  correction(c) {
+    const t = triangle(c);
+    const s2 = c.a * c.a + c.b * c.b;
+    return [
+      `D’après le théorème de Pythagore : ${t.hyp}² = ${t.c1}² + ${t.c2}²`,
+      `${t.hyp}² = ${c.a}² + ${c.b}² = ${c.a * c.a} + ${c.b * c.b} = ${s2}`,
+      `${t.hyp} = √${s2} ≈ ${fr(Math.sqrt(s2))} cm, soit ${fr(Math.round(Math.sqrt(s2) * 10) / 10)} cm au dixième.`,
+    ];
+  },
+}), (c) => ({ etiquette: `${triangle(c).hyp} =`, decimales: 1 }));
+GN_PYTHA_HYPO_ARRONDI.apres = APRES_ARRONDIS;
+
+// ── G_PYTHA_COTE : calculer un côté de l'angle droit ──
+
+/** Les erreurs prévisibles quand on cherche un côté de l'angle droit (c : l'hypoténuse, b : l'autre côté). */
+function fauxCote(c, b, inconnu) {
+  return [
+    { code: 'SOMME_AU_LIEU_DIFFERENCE', valeur: Math.sqrt(c * c + b * b), message: `Ici on cherche un côté de l’angle droit : on retire, on n’ajoute pas. ${inconnu}² = ${c}² − ${b}².` },
+    { code: 'RACINE_OUBLIEE', valeur: c * c - b * b, message: `${c * c - b * b}, c’est ${inconnu}², pas ${inconnu} : il reste à prendre la racine carrée.` },
+    { code: 'DIFFERENCE_DES_COTES', valeur: c - b, message: `On ne soustrait pas les longueurs : ce sont leurs carrés. ${inconnu}² = ${c}² − ${b}².` },
+    { code: 'SOMME_DES_COTES', valeur: c + b, message: `On n’additionne pas les longueurs, et ici on cherche un côté de l’angle droit : ${inconnu}² = ${c}² − ${b}².` },
+  ];
+}
+
+/** « Quelle égalité donne le côté cherché ? » : l'hypoténuse moins l'autre côté. */
+const GN_PYTHA_COTE_EGALITE = {
+  id: 'GN_PYTHA_COTE_EGALITE', famille: 'geometrie', competences: ['G_PYTHA_COTE'], habille: false, sens: 'choisir', modes: ['trous'],
+  tirer: tirerTriangle,
+  construire(c) {
+    const t = triangle(c);
+    const options = [
+      { id: 'juste', html: `${t.c1}² = ${t.hyp}² − ${t.c2}²`, code: null, message: null },
+      { id: 'somme', html: `${t.c1}² = ${t.hyp}² + ${t.c2}²`, code: 'SOMME_AU_LIEU_DIFFERENCE', message: `[${t.c1}] est un côté de l’angle droit : son carré est le carré de l’hypoténuse MOINS celui de l’autre côté.` },
+      { id: 'envers', html: `${t.c1}² = ${t.c2}² − ${t.hyp}²`, code: 'SOUSTRACTION_A_L_ENVERS', message: `C’est l’hypoténuse [${t.hyp}], la plus longue, dont on retire l’autre carré : sinon le résultat serait négatif.` },
+      { id: 'sans_carres', html: `${t.c1} = ${t.hyp} − ${t.c2}`, code: 'CARRES_OUBLIES', message: 'Le théorème de Pythagore parle des carrés des longueurs, pas des longueurs.' },
+    ];
+    const figure = triangleRectangle({ droit: t.droit, autres: t.autres, miroir: Boolean(c.miroir), etiquettes: { [t.c1]: '?' } });
+    return {
+      enonce: null, options, attendu: { choix: 'juste' },
+      enonceHtml: `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. On connaît ${t.hyp} et ${t.c2}. Quelle égalité donne ${t.c1} ?</span>`,
+    };
+  },
+  erreursConnues: (item) => item.options.filter((o) => o.code).map((o) => ({ reponse: { choix: o.id }, code: o.code, message: o.message })),
+  correction(item) {
+    const t = triangle(item.coefficients);
+    return [`L’hypoténuse est [${t.hyp}] (en face de l’angle droit) : ${t.hyp}² = ${t.c1}² + ${t.c2}².`, `Donc ${t.c1}² = ${t.hyp}² − ${t.c2}².`];
+  },
+};
+
+/** Le côté de l'angle droit, sur une figure, avec un triplet (un entier). */
+const GN_PYTHA_COTE = complete(gabaritCalcul({
+  id: 'GN_PYTHA_COTE', competences: ['G_PYTHA_COTE'], habille: false, inconnue: 'côté', unite: 'cm', entier: true,
+  tirer: (h) => ({ ...tirerTriangle(h), triplet: h.entier(0, TRIPLETS.length - 1), sensTriplet: h.entier(0, 1) }),
+  enonceHtml(c) {
+    const t = triangle(c);
+    const [a, b] = cotesDuTriplet(c);
+    const hyp = TRIPLETS[c.triplet][2];
+    const figure = triangleRectangle({ droit: t.droit, autres: t.autres, proportions: [a, b], miroir: Boolean(c.miroir), etiquettes: { [t.c1]: '?', [t.c2]: `${b} cm`, [t.hyp]: `${hyp} cm` } });
+    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule la longueur ${t.c1}.</span>`;
+  },
+  attendu: (c) => cotesDuTriplet(c)[0],
+  faux(c) {
+    const [, b] = cotesDuTriplet(c);
+    return fauxCote(TRIPLETS[c.triplet][2], b, triangle(c).c1);
+  },
+  correction(c) {
+    const t = triangle(c);
+    const [a, b] = cotesDuTriplet(c);
+    const hyp = TRIPLETS[c.triplet][2];
+    return [
+      `Le triangle ${t.nom} est rectangle en ${t.droit} : ${t.hyp}² = ${t.c1}² + ${t.c2}², donc ${t.c1}² = ${t.hyp}² − ${t.c2}².`,
+      `${t.c1}² = ${hyp}² − ${b}² = ${hyp * hyp} − ${b * b} = ${a * a}`,
+      `${t.c1} = √${a * a} = ${a} cm`,
+    ];
+  },
+}), (c) => ({ etiquette: `${triangle(c).c1} =` }));
+
+/** Le côté de l'angle droit à arrondir au dixième. */
+const GN_PYTHA_COTE_ARRONDI = complete(gabaritCalcul({
+  id: 'GN_PYTHA_COTE_ARRONDI', competences: ['G_PYTHA_COTE'], habille: false, inconnue: 'côté', unite: 'cm', entier: false,
+  tirer(h) {
+    for (;;) {
+      const hyp = h.entier(6, 20);
+      const b = h.entier(2, hyp - 1);
+      if (!Number.isInteger(Math.sqrt(hyp * hyp - b * b))) return { ...tirerTriangle(h), hyp, b };
+    }
+  },
+  enonceHtml(c) {
+    const t = triangle(c);
+    const a = Math.sqrt(c.hyp * c.hyp - c.b * c.b);
+    const figure = triangleRectangle({ droit: t.droit, autres: t.autres, proportions: [a, c.b], miroir: Boolean(c.miroir), etiquettes: { [t.c1]: '?', [t.c2]: `${c.b} cm`, [t.hyp]: `${c.hyp} cm` } });
+    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule ${t.c1}, arrondie au dixième.</span>`;
+  },
+  attendu: (c) => Math.sqrt(c.hyp * c.hyp - c.b * c.b),
+  faux(c) {
+    const ref = Math.sqrt(c.hyp * c.hyp - c.b * c.b);
+    return [...fauxCote(c.hyp, c.b, triangle(c).c1), ...troncature(ref)].filter(loinDe(ref));
+  },
+  correction(c) {
+    const t = triangle(c);
+    const d = c.hyp * c.hyp - c.b * c.b;
+    return [
+      `${t.c1}² = ${t.hyp}² − ${t.c2}² = ${c.hyp}² − ${c.b}² = ${c.hyp * c.hyp} − ${c.b * c.b} = ${d}`,
+      `${t.c1} = √${d} ≈ ${fr(Math.sqrt(d))} cm, soit ${fr(Math.round(Math.sqrt(d) * 10) / 10)} cm au dixième.`,
+    ];
+  },
+}), (c) => ({ etiquette: `${triangle(c).c1} =`, decimales: 1 }));
+GN_PYTHA_COTE_ARRONDI.apres = APRES_ARRONDIS;
+
+/** Des situations où l'on cherche un côté de l'angle droit (hyp : la longueur donnée, b : l'autre côté donné). */
+const SITUATIONS_COTE = [
+  { texte: (hyp, b) => `Une échelle de ${hyp} m est appuyée contre un mur vertical ; son pied est à ${b} m du mur.`, question: 'À quelle hauteur touche-t-elle le mur ?', unite: 'm', facteur: 1, triplets: [0, 1], modele: 'Le mur est vertical et le sol horizontal : l’échelle est l’hypoténuse, la hauteur est un côté de l’angle droit.' },
+  { texte: (hyp, b) => `Le fil tendu d’un cerf-volant mesure ${hyp} m ; Lucie se tient à ${b} m du point du sol situé juste sous le cerf-volant.`, question: 'À quelle hauteur vole-t-il (on néglige la taille de Lucie) ?', unite: 'm', facteur: 10, triplets: [0, 2, 4], modele: 'La hauteur est verticale, la distance au sol horizontale : le fil est l’hypoténuse.' },
+  { texte: (hyp, b) => `Une rampe d’accès mesure ${hyp} m de long et monte de ${b} m.`, question: 'Quelle distance horizontale couvre-t-elle ?', unite: 'm', facteur: 1, triplets: [2, 6], modele: 'La montée est verticale, la distance horizontale : la rampe est l’hypoténuse.' },
+];
+
+/** Un côté de l'angle droit dans une situation concrète. */
+const GH_PYTHA_COTE = complete(gabaritCalcul({
+  id: 'GH_PYTHA_COTE', competences: ['G_PYTHA_COTE'], habille: true, inconnue: 'longueur', unite: null, entier: true,
+  tirer(h) {
+    const situation = h.entier(0, SITUATIONS_COTE.length - 1);
+    return { situation, triplet: h.choisir(SITUATIONS_COTE[situation].triplets) };
+  },
+  enonceHtml(c) {
+    const s = SITUATIONS_COTE[c.situation];
+    const [a, b, hyp] = TRIPLETS[c.triplet].map((x) => x * s.facteur);
+    return situation(s.texte(hyp, a < b ? a : b), s.question);
+  },
+  // On donne le plus petit côté de l'angle droit, on cherche le plus grand.
+  attendu(c) {
+    const [a, b] = TRIPLETS[c.triplet];
+    return Math.max(a, b) * SITUATIONS_COTE[c.situation].facteur;
+  },
+  faux(c) {
+    const s = SITUATIONS_COTE[c.situation];
+    const [a, b, hyp] = TRIPLETS[c.triplet].map((x) => x * s.facteur);
+    return fauxCote(hyp, Math.min(a, b), 'la longueur cherchée');
+  },
+  correction(c) {
+    const s = SITUATIONS_COTE[c.situation];
+    const [a, b, hyp] = TRIPLETS[c.triplet].map((x) => x * s.facteur);
+    const petit = Math.min(a, b);
+    const grand = Math.max(a, b);
+    return [s.modele, `longueur² = ${hyp}² − ${petit}² = ${hyp * hyp} − ${petit * petit} = ${grand * grand}`, `longueur = √${grand * grand} = ${grand} ${s.unite}`];
+  },
+}), (c) => ({ unite: SITUATIONS_COTE[c.situation].unite }));
+
+// ── G_PYTHA_RECIPROQUE : le triangle est-il rectangle ? ──
+
+/** Des triangles qui ne sont pas rectangles, proches de triangles qui le sont. */
+const PRESQUE = [[6, 8, 11], [5, 12, 14], [7, 9, 12], [4, 6, 7], [8, 10, 13], [9, 12, 16], [5, 11, 13]];
+
+/**
+ * Le triangle de la réciproque : trois longueurs placées sur ses trois côtés.
+ * Reçoit : { jeu, rectangle, indice, ordre }. Renvoie : { lettres, cotes : [[nom, longueur]…]
+ *   dans l'ordre d'affichage, grand (le nom du plus grand côté), oppose (le sommet en face),
+ *   autres (les deux autres côtés), rectangle (booléen) }.
+ */
+function triangleReciproque({ jeu, rectangle, indice, ordre }) {
+  const lettres = JEUX_DE_LETTRES[jeu];
+  const longueurs = rectangle ? TRIPLETS[indice % TRIPLETS.length] : PRESQUE[indice % PRESQUE.length];
+  const noms = [cote(lettres[0], lettres[1]), cote(lettres[1], lettres[2]), cote(lettres[0], lettres[2])];
+  // Le plus grand côté va sur le segment n° ordre ; les deux autres ensuite.
+  const places = [ordre % 3, (ordre + 1) % 3, (ordre + 2) % 3];
+  const cotes = [[noms[places[0]], longueurs[2]], [noms[places[1]], longueurs[0]], [noms[places[2]], longueurs[1]]];
+  const grand = cotes[0][0];
+  const oppose = lettres.find((l) => !grand.includes(l));
+  // L'affichage dans l'ordre alphabétique des côtés : le plus grand n'est pas toujours le dernier écrit.
+  const affichage = [...cotes].sort((x, y) => x[0].localeCompare(y[0]));
+  return { lettres, cotes: affichage, grand, oppose, autres: cotes.slice(1), rectangle: Boolean(rectangle), longueurs };
+}
+
+/** Le calcul de la réciproque, en deux lignes : le carré du plus grand, la somme des deux autres. */
+function calculReciproque(t) {
+  const [[n1, l1], [n2, l2]] = t.autres;
+  const g = t.longueurs[2];
+  return [
+    `Le plus grand côté est [${t.grand}] : ${t.grand}² = ${g}² = ${g * g}.`,
+    `${n1}² + ${n2}² = ${l1}² + ${l2}² = ${l1 * l1} + ${l2 * l2} = ${l1 * l1 + l2 * l2}.`,
+  ];
+}
+
+const GN_PYTHA_RECIPROQUE = {
+  id: 'GN_PYTHA_RECIPROQUE', famille: 'geometrie', competences: ['G_PYTHA_RECIPROQUE'], habille: false, sens: 'choisir', modes: ['trous'],
+  tirer: (h) => ({ jeu: h.entier(0, JEUX_DE_LETTRES.length - 1), rectangle: h.entier(0, 1), indice: h.entier(0, 20), ordre: h.entier(0, 2) }),
+  construire(c) {
+    const t = triangleReciproque(c);
+    const nom = t.lettres.join('');
+    const options = t.lettres.map((l) => {
+      const juste = t.rectangle && l === t.oppose;
+      let code = null;
+      let message = null;
+      if (!juste) {
+        // Le message dit la conclusion ; le calcul est dans la correction, juste dessous (vu aux captures : il se répétait).
+        if (!t.rectangle) { code = 'RECTANGLE_A_TORT'; message = `Le carré du plus grand côté [${t.grand}] n’est pas la somme des carrés des deux autres : le triangle n’est pas rectangle.`; }
+        else { code = 'SOMMET_MAL_CHOISI'; message = `L’angle droit est en face du plus grand côté [${t.grand}] : c’est en ${t.oppose}.`; }
+      }
+      return { id: `en_${l}`, html: `Oui, rectangle en ${l}`, code, message };
+    });
+    options.push({
+      id: 'non', html: 'Non, il n’est pas rectangle',
+      code: t.rectangle ? 'RECIPROQUE_MANQUEE' : null,
+      message: t.rectangle ? `Le carré du plus grand côté [${t.grand}] est bien la somme des carrés des deux autres : d’après la réciproque du théorème de Pythagore, il est rectangle en ${t.oppose}.` : null,
+    });
+    const donnees = t.cotes.map(([n, l]) => `${n} = ${l}\u00a0cm`).join(', '); // espace insécable : « 5 » et « cm » restent ensemble
+    return {
+      enonce: null, options,
+      attendu: { choix: t.rectangle ? `en_${t.oppose}` : 'non' },
+      enonceHtml: `<span class="consigne-physique">Dans le triangle ${nom} : ${donnees}. Ce triangle est-il rectangle ?</span>`,
+    };
+  },
+  erreursConnues: (item) => item.options.filter((o) => o.code).map((o) => ({ reponse: { choix: o.id }, code: o.code, message: o.message })),
+  correction(item) {
+    const t = triangleReciproque(item.coefficients);
+    const conclusion = t.rectangle
+      ? `Égalité : d’après la réciproque du théorème de Pythagore, le triangle est rectangle en ${t.oppose}.`
+      : 'Pas d’égalité : le triangle n’est pas rectangle (sinon, le théorème de Pythagore donnerait l’égalité).';
+    return [...calculReciproque(t), conclusion];
+  },
+};
+
+/** La réciproque dans une situation : vérifier un angle droit sur un chantier. */
+const SITUATIONS_RECIPROQUE = [
+  { texte: (a, b, c) => `Pour vérifier qu’un coin de terrasse est à angle droit, un maçon mesure ${a}\u00a0cm sur un bord, ${b}\u00a0cm sur l’autre, et ${c}\u00a0cm entre les deux marques.`, question: 'Le coin est-il à angle droit ?' },
+  { texte: (a, b, c) => `Un menuisier assemble un cadre. Il mesure ${a}\u00a0cm et ${b}\u00a0cm sur deux côtés qui se touchent, et ${c}\u00a0cm pour la diagonale.`, question: 'L’angle du cadre est-il droit ?' },
+];
+
+const GH_PYTHA_RECIPROQUE = {
+  id: 'GH_PYTHA_RECIPROQUE', famille: 'geometrie', competences: ['G_PYTHA_RECIPROQUE'], habille: true, sens: 'choisir', modes: ['trous'],
+  tirer: (h) => ({ situation: h.entier(0, SITUATIONS_RECIPROQUE.length - 1), rectangle: h.entier(0, 1), indice: h.entier(0, 20), facteur: h.choisir([10, 20]) }),
+  construire(c) {
+    const s = SITUATIONS_RECIPROQUE[c.situation];
+    const [a, b, d] = (c.rectangle ? TRIPLETS[c.indice % 4] : PRESQUE[c.indice % PRESQUE.length]).map((x) => x * c.facteur);
+    const calcul = `${d}² = ${d * d} ; ${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}.`;
+    const options = [
+      { id: 'oui', html: 'Oui, l’angle est droit', code: c.rectangle ? null : 'RECTANGLE_A_TORT', message: c.rectangle ? null : 'Le carré de la diagonale n’est pas la somme des carrés des deux côtés : l’angle n’est pas droit.' },
+      { id: 'non', html: 'Non, l’angle n’est pas droit', code: c.rectangle ? 'RECIPROQUE_MANQUEE' : null, message: c.rectangle ? 'Le carré de la diagonale est bien la somme des carrés des deux côtés : d’après la réciproque du théorème de Pythagore, l’angle est droit.' : null },
+    ];
+    return { enonce: null, options, attendu: { choix: c.rectangle ? 'oui' : 'non' }, enonceHtml: situation(s.texte(a, b, d), s.question), calcul };
+  },
+  erreursConnues: (item) => item.options.filter((o) => o.code).map((o) => ({ reponse: { choix: o.id }, code: o.code, message: o.message })),
+  correction: (item) => ['La plus grande longueur est la diagonale : on compare son carré à la somme des carrés des deux autres.', item.calcul, item.attendu.choix === 'oui' ? 'Égalité : l’angle est droit (réciproque du théorème de Pythagore).' : 'Pas d’égalité : l’angle n’est pas droit.'],
+};
+
 /** Les gabarits de géométrie, dans l'ordre du registre (gestes.js le vérifie). */
-export const GABARITS_GEOMETRIE = [GN_CARRE_DE, GN_RACINE_DE, GH_COTE_DU_CARRE, GN_PYTHA_EGALITE, GN_PYTHA_HYPO, GH_PYTHA_HYPO];
+export const GABARITS_GEOMETRIE = [
+  GN_CARRE_DE, GN_RACINE_DE, GH_COTE_DU_CARRE,
+  GN_PYTHA_EGALITE, GN_PYTHA_HYPO, GN_PYTHA_HYPO_ARRONDI, GH_PYTHA_HYPO,
+  GN_PYTHA_COTE_EGALITE, GN_PYTHA_COTE, GN_PYTHA_COTE_ARRONDI, GH_PYTHA_COTE,
+  GN_PYTHA_RECIPROQUE, GH_PYTHA_RECIPROQUE,
+];
 
 /** Un gabarit de géométrie par son identifiant ; lève s'il est inconnu. */
 export function gabaritGeometrieParId(id) {

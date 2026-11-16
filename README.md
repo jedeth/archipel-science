@@ -120,8 +120,9 @@ un **vaisseau** arrive (tranche 14) : on le fait glisser en bas du ciel (ou avec
 flèches) et on tire (bouton « Feu », toucher le ciel, barre d'espace) sur le bon morceau.
 
 Depuis la tranche 12, une troisième famille de gestes, la **géométrie** (pour la 4e) :
-les carrés et racines carrées, et le calcul de l'hypoténuse avec le théorème de
-Pythagore, sur une figure codée dessinée en SVG (`client/js/figures.js`,
+les carrés et racines carrées ; avec le théorème de Pythagore, l'hypoténuse, un côté
+de l'angle droit (des entiers d'abord, des longueurs à arrondir au dixième après
+quatre réussites) et la réciproque ; sur une figure codée dessinée en SVG (`client/js/figures.js`,
 `client/js/gabarits-geometrie.js`). Elle s'entraîne dans l'onglet Gestes.
 
 Chaque élève peut avoir une **classe** : elle décide des modèles physiques montrés
