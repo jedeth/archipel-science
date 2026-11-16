@@ -252,4 +252,37 @@ export const GESTES = {
       HOMOGENEITE_FAUSSE: 'Cette formule ne donne pas l’unité attendue : vérifie les unités de chaque grandeur.',
     },
   },
+
+  // ── Géométrie (tranche 12, pour Saul en 4e) : le théorème de Pythagore ─────
+  G_CARRES: {
+    nom: 'carrés et racines carrées',
+    tache: 'Connaître les carrés parfaits de 1 à 144 et leurs racines carrées',
+    famille: 'geometrie',
+    annee_maths: '4e',
+    prerequis: [],
+    modeles: [],
+    gabarits_nus: ['GN_CARRE_DE', 'GN_RACINE_DE'],
+    gabarits_habilles: ['GH_COTE_DU_CARRE'],
+    erreurs: {
+      DOUBLE_AU_LIEU_CARRE: 'Le carré, c’est le nombre multiplié par lui-même : 7² = 7 × 7 = 49, pas 7 × 2.',
+      MOITIE_AU_LIEU_RACINE: 'La racine carrée n’est pas la moitié : √64 = 8, car 8 × 8 = 64.',
+      AIRE_DIVISEE_PAR_4: 'Diviser par 4 donne le côté à partir du périmètre ; à partir de l’aire, on prend la racine carrée.',
+    },
+  },
+  G_PYTHA_HYPOTENUSE: {
+    nom: 'calculer l’hypoténuse (Pythagore)',
+    tache: 'Dans un triangle rectangle, repérer l’hypoténuse et la calculer avec le théorème de Pythagore',
+    famille: 'geometrie',
+    annee_maths: '4e',
+    prerequis: ['G_CARRES'],
+    modeles: [],
+    gabarits_nus: ['GN_PYTHA_EGALITE', 'GN_PYTHA_HYPO'],
+    gabarits_habilles: ['GH_PYTHA_HYPO'],
+    erreurs: {
+      HYPOTENUSE_MAL_CHOISIE: 'L’hypoténuse est le côté en face de l’angle droit, le plus long.',
+      CARRES_OUBLIES: 'Le théorème porte sur les carrés des longueurs, pas sur les longueurs.',
+      SOMME_DES_COTES: 'On n’additionne pas les longueurs : ce sont leurs carrés qui s’additionnent.',
+      RACINE_OUBLIEE: 'Tu as trouvé le carré de l’hypoténuse : il reste à prendre la racine carrée.',
+    },
+  },
 };

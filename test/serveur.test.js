@@ -556,3 +556,19 @@ test('Minor : cookie abîmé → second facteur, pas 500 ; code avec espaces acc
   assert.equal(perdu.r.status, 401);
   assert.equal((await fetch(`${base}/api/compte`, { headers: { cookie: fusionnerCookies(session, perdu.cookies) } })).status, 200, 'toujours connecté');
 });
+
+test('la classe d’un élève (tranche 12) : dans /api/compte et dans /api/parent/eleves', async () => {
+  const chemin = path.join(dossier, 'comptes.json');
+  const comptes = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  fs.writeFileSync(chemin, JSON.stringify(comptes.map((c) => (c.identifiant === 'eleve' ? { ...c, classe: '4e' } : c))));
+  try {
+    const { cookies } = await connexion('eleve', 'secret123');
+    const compte = await (await fetch(`${base}/api/compte`, { headers: { cookie: cookies } })).json();
+    assert.equal(compte.classe, '4e');
+    const parent = await connexion('parent', 'papa1234');
+    const eleves = await (await fetch(`${base}/api/parent/eleves`, { headers: { cookie: parent.cookies } })).json();
+    assert.equal(eleves.find((e) => e.identifiant === 'eleve').classe, '4e');
+  } finally {
+    fs.writeFileSync(chemin, JSON.stringify(comptes)); // les autres tests attendent un élève sans classe
+  }
+});

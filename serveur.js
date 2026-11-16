@@ -385,7 +385,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   app.get('/api/parent/eleves', (req, res) => {
-    res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant })));
+    // La classe aussi : l'aperçu montre au parent l'écran de l'enfant, onglets compris.
+    res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant, ...(c.classe ? { classe: c.classe } : {}) })));
   });
 
   // ── Les appareils de confiance (tranche sécurité) ──
@@ -510,6 +511,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   app.get('/api/compte', (req, res) => {
     const reponse = { identifiant: req.session.identifiant, role: req.session.role, nomAppProvisoire };
+    // La classe d'un élève (« 4e ») : elle décide des modèles physiques montrés.
+    if (req.session.role === 'eleve') {
+      const classe = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant)?.classe;
+      if (classe) reponse.classe = classe;
+    }
     // Un parent sans code d'application : sa page le lui rappelle en rouge.
     if (req.session.role === 'parent') {
       const compte = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant);

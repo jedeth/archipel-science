@@ -107,6 +107,15 @@ son nom se change dans les réglages. Le défi (un monstre qui avance, un
 record par niveau) se lance depuis la Carte sur un niveau dont toutes les
 compétences sont maîtrisées ; ses réglages sont dans `CONFIG` (`DEFI_*`).
 
+Depuis la tranche 12, une troisième famille de gestes, la **géométrie** (pour la 4e) :
+les carrés et racines carrées, et le calcul de l'hypoténuse avec le théorème de
+Pythagore, sur une figure codée dessinée en SVG (`client/js/figures.js`,
+`client/js/gabarits-geometrie.js`). Elle s'entraîne dans l'onglet Gestes.
+
+Chaque élève peut avoir une **classe** : elle décide des modèles physiques montrés
+(la chute libre est de 2nde ; l'onglet Physique disparaît pour un élève de 4e) :
+`docker compose exec algebre node outils/compte.js classe saul 4e` (« aucune » l'enlève).
+
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
 
 ## Le second facteur : appareils de confiance

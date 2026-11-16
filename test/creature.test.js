@@ -16,8 +16,8 @@ function maitriser(progression, idGabarit, coefficients) {
   for (let i = 0; i < 10; i++) enregistrerTentative(progression, item, { juste: true }, 500);
 }
 
-test('le catalogue compte seize gestes : les onze compétences d’algèbre et cinq de physique', () => {
-  assert.equal(TOTAL_CATALOGUE, 16);
+test('le catalogue compte dix-huit gestes : onze d’algèbre, cinq de physique, deux de géométrie (tranche 12)', () => {
+  assert.equal(TOTAL_CATALOGUE, 18);
   assert.equal(TOTAL_CATALOGUE, CODES_GESTES.length);
   assert.ok(Object.keys(LIBELLES_COMPETENCES).every((c) => CODES_GESTES.includes(c)));
   assert.equal(NOMS_STADES.length, CONFIG.STADES_CREATURE.length);

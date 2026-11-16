@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import { PassThrough } from 'node:stream';
 import path from 'node:path';
-import { ajouterCompte, changerMotDePasse, demanderSansEcho, cheminComptes } from '../outils/compte.js';
+import { ajouterCompte, changerMotDePasse, changerClasse, demanderSansEcho, cheminComptes } from '../outils/compte.js';
+import { modeleAccessible } from '../client/js/classes.js';
+import { CHUTE_LIBRE } from '../client/donnees/chute_libre.js';
 
 test('ajouterCompte hache le mot de passe et refuse les doublons et les identifiants invalides', () => {
   const comptes = ajouterCompte([], 'eleve', 'eleve', 'secret123');
@@ -100,4 +102,22 @@ test('genererCodeEleve : six chiffres, dix minutes, haché avec le secret, rempl
 test('cheminAppareils suit cheminComptes, DATA compris', () => {
   assert.equal(cheminAppareils({ DATA: '/tmp/x' }), '/tmp/x/appareils.json');
   assert.ok(cheminAppareils({}).endsWith(path.join('data', 'appareils.json')));
+});
+
+test('changerClasse : un élève reçoit une classe connue, la perd avec « aucune » ; jamais un parent', () => {
+  let comptes = [{ identifiant: 'saul', role: 'eleve', hachage: 'x' }, { identifiant: 'papa', role: 'parent', hachage: 'y' }];
+  comptes = changerClasse(comptes, 'saul', '4e');
+  assert.equal(comptes[0].classe, '4e');
+  assert.throws(() => changerClasse(comptes, 'saul', '4eme'), /Classe inconnue/);
+  assert.throws(() => changerClasse(comptes, 'papa', '4e'), /Seul un élève/);
+  assert.throws(() => changerClasse(comptes, 'fantome', '4e'), /inconnu/);
+  assert.equal('classe' in changerClasse(comptes, 'saul', 'aucune')[0], false);
+});
+
+test('modeleAccessible : la chute libre est de 2nde ; sans classe, tout est visible', () => {
+  assert.equal(modeleAccessible(CHUTE_LIBRE, '4e'), false);
+  assert.equal(modeleAccessible(CHUTE_LIBRE, '2nde'), true);
+  assert.equal(modeleAccessible(CHUTE_LIBRE, 'Tle'), true);
+  assert.equal(modeleAccessible(CHUTE_LIBRE, null), true);
+  assert.equal(modeleAccessible({}, '4e'), true);
 });

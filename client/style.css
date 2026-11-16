@@ -397,3 +397,11 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 #physique-exercice .actions, #ecran-jeu .actions { flex-wrap: wrap; }
 #physique-retenter { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
 #physique-en-detour p { margin: 0 0 12px; }
+
+/* ── La géométrie (tranche 12) : la figure codée d'un triangle rectangle ── */
+.figure { display: block; width: 100%; max-width: 340px; height: auto; margin: 4px 0 8px; font-weight: 400; }
+.figure .cote { fill: none; stroke: var(--texte); stroke-width: 2; stroke-linejoin: round; }
+.figure .angle-droit { fill: none; stroke: var(--texte); stroke-width: 1.5; }
+.figure .sommet { fill: var(--texte); font-size: 17px; font-weight: 600; }
+.figure .longueur { fill: var(--texte-doux); font-size: 15px; }
+.figure .longueur.inconnue { fill: var(--accent); font-size: 18px; font-weight: 700; }

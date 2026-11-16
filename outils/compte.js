@@ -22,6 +22,7 @@
 // Les fonctions exportées sont pures (elles reçoivent et rendent une liste de
 // comptes, ou un fichier d'appareils) : ce sont elles que les tests vérifient.
 
+import { CLASSES } from '../client/js/classes.js';
 import bcrypt from 'bcryptjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +46,19 @@ export function ajouterCompte(comptes, identifiant, role, motDePasse) {
   if (comptes.some((c) => c.identifiant === identifiant)) throw new Error(`Le compte ${identifiant} existe déjà.`);
   verifierMotDePasse(motDePasse);
   return [...comptes, { identifiant, hachage: bcrypt.hashSync(motDePasse, COUT_BCRYPT), role }];
+}
+
+/**
+ * Renvoie une nouvelle liste où l'élève a une classe (« 4e »), ou n'en a plus
+ * (classe « aucune »). La classe décide des modèles physiques montrés (classes.js).
+ */
+export function changerClasse(comptes, identifiant, classe) {
+  const compte = comptes.find((c) => c.identifiant === identifiant);
+  if (!compte) throw new Error(`Compte inconnu : ${identifiant}.`);
+  if (compte.role !== 'eleve') throw new Error('Seul un élève a une classe.');
+  if (classe === 'aucune') return comptes.map((c) => (c.identifiant === identifiant ? (({ classe: _ancienne, ...reste }) => reste)(c) : c));
+  if (!CLASSES.includes(classe)) throw new Error(`Classe inconnue : ${classe} (attendu : ${CLASSES.join(', ')} ou aucune).`);
+  return comptes.map((c) => (c.identifiant === identifiant ? { ...c, classe } : c));
 }
 
 /** Renvoie une nouvelle liste où le compte a un nouveau hachage. */
@@ -182,7 +196,13 @@ async function principal() {
   const chemin = cheminComptes();
   const comptes = lireComptes(chemin);
   if (commande === 'lister') {
-    for (const c of comptes) console.log(`${c.identifiant}\t${c.role}`);
+    for (const c of comptes) console.log(`${c.identifiant}\t${c.role}${c.classe ? `\t${c.classe}` : ''}`);
+    return;
+  }
+  if (commande === 'classe' && identifiant && role) {
+    // `classe <eleve> <classe>` : le troisième mot est la classe (« 4e », ou « aucune »).
+    ecrireAtomique(chemin, JSON.stringify(changerClasse(comptes, identifiant, role), null, 2));
+    console.log(role === 'aucune' ? `${identifiant} n’a plus de classe.` : `${identifiant} est en ${role}.`);
     return;
   }
   if (commande === 'creer' && identifiant && role) {
@@ -233,7 +253,7 @@ async function principal() {
     console.log(`Code pour ${identifiant} : ${code} (valable dix minutes, jusqu’à ${expireLe.slice(11, 16)} UTC, une seule fois).`);
     return;
   }
-  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>');
+  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>');
   process.exit(2);
 }
 

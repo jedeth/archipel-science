@@ -359,6 +359,28 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 12 — Pythagore pour Saul, première livraison (16 novembre 2026)
+
+Saul (4e) rejoint le projet : progression écrite dans `docs/progression-4e-saul.md`
+(le programme de 2015/2020 et ses repères de 2019 ; le nouveau programme n'entre en 4e
+qu'en 2027). Décisions de Jérôme : Pythagore d'abord, des gestes à l'atelier avant les
+exercices rédigés, des longueurs entières avant les arrondis, l'onglet Physique masqué
+pour la 4e. Saul teste au fur et à mesure : livraison en deux fois.
+
+- Une troisième famille de gestes, **géométrie**, au même moule que la physique :
+  `G_CARRES` (carrés parfaits de 1 à 144 et leurs racines) et `G_PYTHA_HYPOTENUSE`
+  (« quelle égalité ? » sur une figure codée, le calcul, des situations concrètes).
+  Les lettres et l'angle droit changent : l'hypoténuse n'est jamais toujours [BC].
+- `figures.js` : le triangle rectangle en SVG, en pur (angle droit marqué, lettres,
+  longueurs perpendiculaires aux côtés, « ? » sur l'inconnue).
+- La **classe** d'un élève dans son compte (`compte.js classe`), `classes.js`, et
+  `classe_min` sur un modèle : l'onglet Physique n'apparaît que si un modèle convient.
+
+**Vérifié** : 501 tests (le catalogue passe à dix-huit gestes : inventaires mis à jour) ;
+captures lues à 390 px, clair et sombre, en élève de 4e et en élève sans classe. La
+relecture neuve se fera avec la seconde livraison (côté de l'angle droit, réciproque,
+arrondis), pour que Saul teste sans attendre.
+
 ### Tranche 11 — le détour par l'atelier et le retour (9 novembre 2026)
 
 L'étape 4 du brief « chute libre », son idée centrale : un geste raté dans un

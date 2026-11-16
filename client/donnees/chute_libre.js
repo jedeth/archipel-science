@@ -23,6 +23,9 @@ export const CHUTE_LIBRE = {
   id: 'chute_libre',
   nom: 'Chute libre',
   niveau_physique: 'Terminale (abordable dès la 2nde)',
+  // La classe à partir de laquelle le modèle a du sens (client/js/classes.js) :
+  // l'onglet Physique ne le montre pas à un élève plus jeune (Saul, en 4e).
+  classe_min: '2nde',
   // Les gestes que le modèle réclame, dans l'ordre où la fiche les liste.
   gestes: ['G_PROD_QUOT', 'G_CARRE', 'G_ISOLER_CARRE', 'G_AFFINE', 'G_UNITES'],
 

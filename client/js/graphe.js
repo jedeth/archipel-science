@@ -14,11 +14,15 @@
 import { GESTES } from '../donnees/gestes.js';
 import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS, construireItem } from './gabarits.js';
 import { GABARITS_PHYSIQUE, construireItemPhysique } from './gabarits-physique.js';
+import { GABARITS_GEOMETRIE, construireItemGeometrie } from './gabarits-geometrie.js';
 
 export { GESTES };
 
-/** Les deux familles de gestes. `famille` décide des vérifications d'algèbre : une faute de frappe est signalée. */
-export const FAMILLES = ['algebre', 'physique'];
+/** Les familles de gestes (la géométrie depuis la tranche 12). `famille` décide des vérifications : une faute de frappe est signalée. */
+export const FAMILLES = ['algebre', 'physique', 'geometrie'];
+
+/** Les gabarits de chaque famille qui n'est pas l'algèbre (même moule : nu, habillé, table d'erreurs). */
+const GABARITS_PAR_FAMILLE = { physique: GABARITS_PHYSIQUE, geometrie: GABARITS_GEOMETRIE };
 
 /** Les codes des gestes, dans l'ordre du registre (l'ordre d'affichage). */
 export const CODES_GESTES = Object.keys(GESTES);
@@ -28,7 +32,7 @@ export const CODES_GESTES = Object.keys(GESTES);
  * depuis la tranche 8, la physique (gabarits-physique.js). C'est le seul
  * endroit qui connaisse les deux listes.
  */
-export const TOUS_GABARITS = [...GABARITS, ...GABARITS_PHYSIQUE];
+export const TOUS_GABARITS = [...GABARITS, ...GABARITS_PHYSIQUE, ...GABARITS_GEOMETRIE];
 
 /**
  * Fabrique un item depuis n'importe quelle famille : un item d'algèbre par
@@ -39,6 +43,7 @@ export const TOUS_GABARITS = [...GABARITS, ...GABARITS_PHYSIQUE];
  */
 export function construireItemDe(id, coefficients) {
   if (GABARITS_PHYSIQUE.some((g) => g.id === id)) return construireItemPhysique(id, coefficients);
+  if (GABARITS_GEOMETRIE.some((g) => g.id === id)) return construireItemGeometrie(id, coefficients);
   return construireItem(id, coefficients);
 }
 
@@ -174,11 +179,11 @@ export function verifierRegistre(registre = GESTES) {
         if (LIBELLES_ERREURS[erreur] !== libelle) messages.push(`${code} : erreur ${erreur} absente de LIBELLES_ERREURS ou libellé différent`);
       }
     }
-    if (geste.famille === 'physique') {
+    if (GABARITS_PAR_FAMILLE[geste.famille]) {
       // Ses gabarits nus et habillés sont EXACTEMENT les gabarits de physique
       // qui citent son code, triés par `habille` (la donnée est écrite, pas
       // dérivée, pour qu'un oubli se voie).
-      const citent = (habille) => GABARITS_PHYSIQUE.filter((g) => g.competences.includes(code) && g.habille === habille).map((g) => g.id);
+      const citent = (habille) => GABARITS_PAR_FAMILLE[geste.famille].filter((g) => g.competences.includes(code) && g.habille === habille).map((g) => g.id);
       if (JSON.stringify(citent(false)) !== JSON.stringify(geste.gabarits_nus ?? [])) {
         messages.push(`${code} : gabarits_nus ${JSON.stringify(geste.gabarits_nus)} ≠ gabarits nus qui le citent ${JSON.stringify(citent(false))}`);
       }
