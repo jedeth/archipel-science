@@ -191,14 +191,24 @@ export const NATURES = {
   // l'erreur sur une valeur calculée est un QCM de calcul, interdit (brief §15).
   calculer: {
     // Un chiffre de plus que ce qu'on demande à l'élève : deux réponses qui ne diffèrent qu'au-delà sont la même.
-    cle: (item, r) => (typeof r.valeur !== 'number' || item.entier ? String(r.valeur) : String(arrondirSignificatif(r.valeur, (item.chiffres ?? 2) + 1))),
+    // Un item « arrondi au dixième » (item.decimales, tranche 12) : une décimale de plus.
+    cle(item, r) {
+      if (typeof r.valeur !== 'number' || item.entier) return String(r.valeur);
+      if (typeof item.decimales === 'number') return String(Math.round(r.valeur * 10 ** (item.decimales + 1)) / 10 ** (item.decimales + 1));
+      return String(arrondirSignificatif(r.valeur, (item.chiffres ?? 2) + 1));
+    },
     html: (item, r) => `${item.etiquette ?? `${item.inconnue} =`} ${formaterNombre(r.valeur)}${item.unite ? ` ${item.unite}` : ''}`,
     decaler: () => null,
     reponseJuste: (item) => ({ valeur: item.attendu.valeur }),
     juger(item, r, { table = [] } = {}) {
       if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: null };
-      if (proche(r.valeur, item.attendu.valeur, item.tolerance, item.chiffres)) return { juste: true };
-      const erreur = table.find((e) => proche(r.valeur, e.reponse.valeur, item.tolerance, item.chiffres));
+      // « Arrondi au dixième » : juste à moins d'un demi-dixième (l'arrondi correct,
+      // ou plus précis) ; sinon la tolérance relative et les chiffres significatifs.
+      const pres = typeof item.decimales === 'number'
+        ? (v, ref) => Math.abs(v - ref) <= 0.5 * 10 ** -item.decimales + 1e-9
+        : (v, ref) => proche(v, ref, item.tolerance, item.chiffres);
+      if (pres(r.valeur, item.attendu.valeur)) return { juste: true };
+      const erreur = table.find((e) => pres(r.valeur, e.reponse.valeur));
       return erreur ? { juste: false, code: erreur.code, message: erreur.message } : { juste: false, code: 'CALCUL', message: null };
     },
   },

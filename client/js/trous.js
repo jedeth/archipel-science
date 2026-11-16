@@ -431,7 +431,10 @@ export function rendreCalcul(conteneur, item, surValider) {
   if (!item.entier) {
     const precision = document.createElement('p');
     precision.className = 'precision';
-    precision.textContent = 'Deux chiffres significatifs suffisent ; virgule ou point.';
+    // Un item « arrondi au dixième » (Pythagore, tranche 12) le dit ; sinon, les chiffres significatifs.
+    precision.textContent = item.decimales === 1
+      ? 'Donne la valeur arrondie au dixième ; virgule ou point.'
+      : 'Deux chiffres significatifs suffisent ; virgule ou point.';
     conteneur.append(precision);
   }
   brancherEntree([champ], surValider);
