@@ -53,9 +53,9 @@ const html = (motif, valeurs = {}) => motifHtml(motif, { valeurs });
 /** « t = 3 s » : une grandeur avec sa valeur et son unité. */
 const grandeur = (lettre, valeur, unite) => `${lettre} = ${formaterNombre(valeur)}${unite ? ` ${unite}` : ''}`;
 /** Arrondit à 3 décimales : les produits par 9,8 traînent des 0,0000001 flottants. */
-const net = (x) => Math.round(x * 1000) / 1000;
-/** Le texte d'un énoncé, en deux lignes HTML : la loi, puis la consigne. */
-const enonce = (loi, consigne) => `${loi}<br><span class="consigne-physique">${consigne}</span>`;
+export const net = (x) => Math.round(x * 1000) / 1000;
+/** Le texte d'un énoncé, en deux lignes HTML : la loi, puis la consigne. Exporté : la géométrie s'en sert. */
+export const enonce = (loi, consigne) => `${loi}<br><span class="consigne-physique">${consigne}</span>`;
 
 /**
  * Les erreurs numériques d'un item, nettoyées : on retire celles qui tombent à
@@ -65,7 +65,7 @@ const enonce = (loi, consigne) => `${loi}<br><span class="consigne-physique">${c
  * Reçoit : l'item et une liste de { valeur, code, message }.
  * Renvoie : une liste de { reponse: { valeur }, code, message }.
  */
-function erreursNumeriquesNettes(item, liste) {
+export function erreursNumeriquesNettes(item, liste) {
   const gardees = [];
   for (const e of liste) {
     const valeur = net(e.valeur);
@@ -378,7 +378,7 @@ const GH_ISOLER_G = {
  *          les calculs ; v = g·t (tranche 10) est un produit, rangé sous G_PROD_QUOT.
  * Renvoie : le gabarit.
  */
-function gabaritCalcul(d) {
+export function gabaritCalcul(d) {
   return {
     id: d.id, competences: d.competences ?? ['G_CARRE'], habille: d.habille, sens: 'calculer', modes: ['trous'],
     tirer: d.tirer,
@@ -1088,10 +1088,19 @@ export function gabaritPhysiqueParId(id) {
  *           a produit, et mode: 'trous'.
  */
 export function construireItemPhysique(id, coefficients) {
-  const g = gabaritPhysiqueParId(id);
+  return fabriquerItem(gabaritPhysiqueParId(id), coefficients);
+}
+
+/**
+ * Fabrique l'item d'un gabarit donné (pas seulement de physique) : la géométrie
+ * (tranche 12) a le même moule et passe par ici. La famille vient du gabarit
+ * (`famille`), 'physique' s'il n'en dit rien.
+ * Reçoit : le gabarit et ses coefficients. Renvoie : l'item (voir construireItemPhysique).
+ */
+export function fabriquerItem(g, coefficients) {
   return {
     gabarit: g.id,
-    famille: 'physique',
+    famille: g.famille ?? 'physique',
     competences: g.competences,
     habille: g.habille,
     sens: g.sens,
@@ -1106,5 +1115,6 @@ export function construireItemPhysique(id, coefficients) {
 
 /** Tire des coefficients puis construit l'item. */
 export function tirerItemPhysique(gabarit, hasard) {
-  return construireItemPhysique(gabarit.id, gabarit.tirer(hasard));
+  // fabriquerItem et pas construireItemPhysique : l'atelier tire aussi les gabarits de géométrie.
+  return fabriquerItem(gabarit, gabarit.tirer(hasard));
 }

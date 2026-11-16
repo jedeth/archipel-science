@@ -50,10 +50,10 @@ for (const nom of ['progression-v1-eleve.json', 'progression-v1-parent.json']) {
     assert.deepEqual(sansLesAjouts(migree, original), originalSansVersion);
   });
 
-  test(`${nom} : le stade du dragon ne descend pas avec seize gestes`, () => {
+  test(`${nom} : le stade du dragon ne descend pas quand le catalogue grandit (dix-huit gestes depuis la tranche 12)`, () => {
     const migree = migrerProgression(fixture(nom));
     const avant = migree.creature.stade;
-    assert.equal(TOTAL_CATALOGUE, 16);
+    assert.equal(TOTAL_CATALOGUE, 18);
     const { stade, evolue } = mettreAJourStade(migree);
     assert.ok(stade >= avant, `${stade} < ${avant}`);
     assert.equal(evolue, false); // la migration ne fait pas évoluer : rien de nouveau n'a été maîtrisé

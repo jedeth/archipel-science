@@ -27,6 +27,7 @@ import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
 import { preparerPhysique } from './ecran-physique.js';
 import { noterItemDetour } from './routage.js';
+import { modeleAccessible } from './classes.js';
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 
 /** Les paliers de série salués par un petit effet. */
@@ -54,6 +55,7 @@ const etat = {
   devoirs: [],         // les devoirs donnés par le parent
   perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, { geste, detour: true } du détour d'un exercice (tranche 11), ou null
   apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
+  classe: null,        // la classe de l'élève (« 4e »), ou null : elle décide des modèles physiques montrés
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -376,7 +378,7 @@ function rendreGestes() {
   bloc.innerHTML = '';
   const ouverts = niveauxDebloques(etat.progression);
   const niveauDe = (code) => NIVEAUX.find((n) => n.competences.includes(code));
-  for (const famille of [['algebre', 'Algèbre'], ['physique', 'Physique']]) {
+  for (const famille of [['algebre', 'Algèbre'], ['geometrie', 'Géométrie'], ['physique', 'Physique']]) {
     const section = document.createElement('section');
     section.className = 'niveau';
     section.innerHTML = `<h3><span>${famille[1]}</span></h3>`;
@@ -667,6 +669,7 @@ async function demarrer() {
     etat.nomAppProvisoire = compte.nomAppProvisoire ?? etat.nomAppProvisoire;
     identifiant = compte.identifiant;
     role = compte.role;
+    etat.classe = compte.classe ?? null;
     $('lien-parent').hidden = compte.role !== 'parent'; // le parent peut jouer aussi
     try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
   } catch {
@@ -686,7 +689,15 @@ async function demarrer() {
     $('apercu-eleve').textContent = eleveApercu;
     $('apercu').hidden = false;
     $('compte-nom').textContent = `Connecté : ${identifiant} · aperçu de ${eleveApercu}`;
+    // L'écran de l'enfant, onglets compris : sa classe, pas celle du parent.
+    try {
+      const eleves = await (await fetch('/api/parent/eleves')).json();
+      etat.classe = eleves.find((e) => e.identifiant === eleveApercu)?.classe ?? null;
+    } catch { /* hors ligne : tout reste visible */ }
   }
+  // L'onglet Physique n'apparaît que si un modèle convient à la classe de l'élève
+  // (décision du 16/11 : pas de chute libre en 4e). Sans classe, rien ne change.
+  document.querySelector('.onglets button[data-ecran="physique"]').hidden = !modeleAccessible(CHUTE_LIBRE, etat.classe);
   surveillerSession();
   etat.progression = await stockage.charger();
   try {

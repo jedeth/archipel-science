@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GABARITS, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from '../client/js/gabarits.js';
 import { GABARITS_PHYSIQUE } from '../client/js/gabarits-physique.js';
+import { GABARITS_GEOMETRIE } from '../client/js/gabarits-geometrie.js';
 import {
   GESTES, CODES_GESTES, gesteParCode, gestesDuModele, modelesDuGeste, prerequisDe,
   gabaritsDuGeste, TOUS_GABARITS, gabaritParId, competencesDuGabarit, verifierRegistre,
@@ -25,8 +26,9 @@ test('les onze compétences d’algèbre sont des gestes, avec le même code et 
   }
 });
 
-test('le catalogue compte seize gestes : onze d’algèbre, cinq de physique', () => {
-  assert.equal(CODES_GESTES.length, 16);
+test('le catalogue compte dix-huit gestes : onze d’algèbre, cinq de physique, deux de géométrie', () => {
+  assert.equal(CODES_GESTES.length, 18);
+  assert.deepEqual(CODES_GESTES.filter((c) => GESTES[c].famille === 'geometrie'), ['G_CARRES', 'G_PYTHA_HYPOTENUSE']);
   assert.deepEqual(CODES_GESTES.filter((c) => GESTES[c].famille === 'physique'), ['G_PROD_QUOT', 'G_CARRE', 'G_ISOLER_CARRE', 'G_AFFINE', 'G_UNITES']);
   // L'ordre du fichier est celui de l'affichage : l'algèbre d'abord, dans l'ordre des niveaux.
   assert.deepEqual(CODES_GESTES.slice(0, 11), Object.keys(LIBELLES_COMPETENCES));
@@ -85,7 +87,7 @@ test('verifierRegistre nomme chaque incohérence', () => {
 });
 
 test('gabaritParId réunit les familles et lève sur un inconnu', () => {
-  assert.equal(TOUS_GABARITS.length, GABARITS.length + GABARITS_PHYSIQUE.length); // depuis la tranche 8, les deux familles
+  assert.equal(TOUS_GABARITS.length, GABARITS.length + GABARITS_PHYSIQUE.length + GABARITS_GEOMETRIE.length); // depuis la tranche 12, trois familles
   assert.equal(gabaritParId('N1_DIST_DEV').id, 'N1_DIST_DEV');
   assert.throws(() => gabaritParId('N0_FANTOME'), /inconnu/i);
   assert.deepEqual(competencesDuGabarit('N1_DIST_DEV'), ['DIST', 'SIGNE']);
