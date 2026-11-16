@@ -63,6 +63,11 @@ export const CONFIG = {
   ASTEROIDES_VITESSE: 45,         // vitesse de chute au départ, en pixels par seconde
   ASTEROIDES_ACCELERATION: 0.15,  // +15 % de vitesse par niveau (un niveau toutes les deux questions)
   ASTEROIDES_PARTIES_MAX: 20,     // parties gardées dans progression.bonus.parties
+  // ── Tranche 14 : le vaisseau (décisions du 16/11) ──
+  ASTEROIDES_VAISSEAU_APRES: 2,   // exercices résolus dans la partie avant que le vaisseau arrive
+  VAISSEAU_TIRS_MAX: 3,           // tirs à l'écran en même temps, au plus
+  VAISSEAU_CADENCE_MS: 250,       // temps minimal entre deux tirs
+  VAISSEAU_VITESSE_TIR: 420,      // vitesse d'un tir, en pixels par seconde
 };
 
 /** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */

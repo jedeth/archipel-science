@@ -359,6 +359,19 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 14 — le vaisseau, second palier de la partie bonus (16 novembre 2026)
+
+Demandé par Jérôme : un « space shooter ». Décisions : le vaisseau arrive **dans la
+partie**, après deux exercices résolus en touchant les bulles ; on le **fait glisser**
+du doigt dans la bande du bas et on tire avec le bouton « Feu » (ou en touchant le
+ciel ; flèches et barre d'espace sur ordinateur). Un tir qui touche un astéroïde le
+prend avec les mêmes règles qu'un toucher. `modeDeJeu`, `tirTouche`, `bornerVaisseau`
+sont pures et testées ; la cadence et le nombre de tirs sont dans `CONFIG`.
+
+**Vérifié** : 512 tests ; sur le serveur de test, deux exercices au doigt, l'arrivée du
+vaisseau, des tirs qui résolvent le troisième, un tir sur un piège (une vie de moins),
+la flèche gauche ; captures lues en clair et en sombre.
+
 ### Tranche 13 — la partie bonus des astéroïdes (16 novembre 2026)
 
 Demandé par Jérôme : un petit jeu en récompense. Décisions : les astéroïdes portent

@@ -13,7 +13,7 @@ import { creerHasard } from '../client/js/hasard.js';
 import { CONFIG, creerProgression } from '../client/js/adaptatif.js';
 import { construireItem } from '../client/js/gabarits.js';
 import { polynome } from '../client/js/moteur.js';
-import { bonusPropose, preparerManche, creerPartie, attraper, vitesse, enregistrerPartieBonus, tirerItemBonus } from '../client/js/asteroides.js';
+import { bonusPropose, preparerManche, creerPartie, attraper, vitesse, enregistrerPartieBonus, tirerItemBonus, modeDeJeu, tirTouche, bornerVaisseau } from '../client/js/asteroides.js';
 
 test('les réglages du jeu sont dans CONFIG', () => {
   assert.equal(CONFIG.BONUS_SERIE, 15);
@@ -119,4 +119,30 @@ test('tirerItemBonus : un développement des niveaux ouverts de l’élève', ()
     assert.ok(prog.niveauxOuverts.includes(item.niveau ?? 1));
     assert.ok(polynome(item.attendu));
   }
+});
+
+// ── Tranche 14 : le vaisseau ─────────────────────────────────────────────────
+
+test('modeDeJeu : on touche les bulles, puis le vaisseau arrive après deux exercices résolus dans la partie', () => {
+  const p = creerPartie();
+  assert.equal(modeDeJeu(p), 'bulles');
+  p.questions = 1;
+  assert.equal(modeDeJeu(p), 'bulles');
+  p.questions = CONFIG.ASTEROIDES_VAISSEAU_APRES;
+  assert.equal(modeDeJeu(p), 'vaisseau');
+  assert.equal(CONFIG.ASTEROIDES_VAISSEAU_APRES, 2);
+});
+
+test('tirTouche : un tir touche l’astéroïde quand sa pointe entre dans son disque', () => {
+  const a = { x: 100, y: 50 }; // centre vers (100, 76)
+  assert.equal(tirTouche({ x: 100, y: 76 }, a), true);
+  assert.equal(tirTouche({ x: 130, y: 76 }, a), true);
+  assert.equal(tirTouche({ x: 140, y: 76 }, a), false);
+  assert.equal(tirTouche({ x: 100, y: 130 }, a), false, 'encore trop bas : il n’y est pas arrivé');
+});
+
+test('bornerVaisseau : le vaisseau ne sort pas du ciel', () => {
+  assert.equal(bornerVaisseau(-50, 340), 24);
+  assert.equal(bornerVaisseau(400, 340), 316);
+  assert.equal(bornerVaisseau(170, 340), 170);
 });

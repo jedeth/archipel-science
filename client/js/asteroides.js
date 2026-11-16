@@ -20,6 +20,12 @@
 // Première version : les exercices de développement (niveaux 1, 2 et 4), ceux
 // que Saul travaille en 4e. Les factorisations viendront si le jeu plaît.
 //
+// Depuis la tranche 14, un SECOND PALIER dans la même partie : après deux
+// exercices résolus, un vaisseau arrive en bas du ciel. On le fait glisser du
+// doigt (ou avec les flèches) et on tire (bouton « Feu », toucher le ciel, ou la
+// barre d'espace) : un tir qui touche un astéroïde le « prend », avec les mêmes
+// règles qu'un toucher (bon morceau, ou piège nommé et une vie de moins).
+//
 // Ce module a deux parties, comme defi.js : les RÈGLES, pures et testées en Node
 // (préparer une manche, attraper, la vitesse, le record), puis la SCÈNE
 // (lancerAsteroides) qui anime des boutons dans le DOM.
@@ -93,13 +99,45 @@ export function preparerManche(item, hasard) {
       choix.push({ valeur, code, message });
     };
     for (const e of table) ajouter(e.reponse[monome] ?? 0, e.code, e.message);
-    for (const v of [-juste, juste + 1, juste - 1, juste + 2]) ajouter(v, 'CALCUL', 'Ce n’est pas ce terme-là : refais le calcul de ce morceau.');
+    // Le bon terme avec le signe inversé : on le dit (vu aux captures : « refais le
+    // calcul » ne disait pas que seul le signe était faux).
+    ajouter(-juste, 'CALCUL', 'Attention au signe : c’est le bon nombre, mais pas le bon signe.');
+    for (const v of [juste + 1, juste - 1, juste + 2]) ajouter(v, 'CALCUL', 'Ce n’est pas ce terme-là : refais le calcul de ce morceau.');
     return {
       monome, juste, html: morceauHtml(juste, monome),
       choix: melanger(choix.map((c) => ({ ...c, html: morceauHtml(c.valeur, monome) })), hasard),
     };
   });
   return { enonceHtml: `${versHtml(item.enonce)} =`, trous };
+}
+
+/**
+ * Le palier de la partie : on touche les bulles du doigt (« bulles »), puis, après
+ * ASTEROIDES_VAISSEAU_APRES exercices résolus, le vaisseau arrive et on tire
+ * (« vaisseau ») — décision du 16/11 : un second palier dans la même partie.
+ * Reçoit : la partie. Renvoie : 'bulles' | 'vaisseau'.
+ */
+export function modeDeJeu(partie) {
+  return partie.questions >= CONFIG.ASTEROIDES_VAISSEAU_APRES ? 'vaisseau' : 'bulles';
+}
+
+/** Le rayon de prise d'un astéroïde, en pixels : un tir qui passe à cette distance de son centre le touche. */
+export const RAYON_ASTEROIDE = 34;
+/** Un astéroïde est un bouton dont le haut est à y : son centre est à peu près 26 px plus bas. */
+const DEMI_HAUTEUR = 26;
+
+/**
+ * Un tir touche-t-il un astéroïde ?
+ * Reçoit : le tir { x, y } (sa pointe) et l'astéroïde { x, y } (x : son milieu, y : son haut).
+ * Renvoie : vrai si la pointe du tir est dans le disque de l'astéroïde.
+ */
+export function tirTouche(tir, asteroide) {
+  return Math.hypot(tir.x - asteroide.x, tir.y - (asteroide.y + DEMI_HAUTEUR)) <= RAYON_ASTEROIDE;
+}
+
+/** Garde le vaisseau dans le ciel : son milieu reste à 24 px au moins des bords. */
+export function bornerVaisseau(x, largeur) {
+  return Math.min(largeur - 24, Math.max(24, x));
 }
 
 /** Une partie neuve : trois vies, aucun point, niveau de vitesse 1. */
@@ -163,6 +201,10 @@ export function enregistrerPartieBonus(progression, partie, date) {
 
 /** La hauteur du ciel, en pixels : un écran de téléphone, moins l'en-tête et l'énoncé. */
 const HAUTEUR_CIEL = 380;
+/** La hauteur de la bande du bas où l'on fait glisser le vaisseau. */
+const BANDE_VAISSEAU = 90;
+/** Le dessin du vaisseau : une flèche vers le haut, deux ailes, un hublot (couleurs par le CSS). */
+const VAISSEAU_SVG = '<svg viewBox="0 0 48 44" aria-hidden="true"><path class="coque" d="M24 2 L36 30 L46 40 L30 36 L24 42 L18 36 L2 40 L12 30 Z"/><circle class="hublot" cx="24" cy="22" r="5"/></svg>';
 
 /**
  * Lance une partie à l'écran.
@@ -183,6 +225,10 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
   let anime = null;       // l'identifiant de l'animation en cours
   let suspendu = false;
   let termine = false;
+  let vaisseau = null;    // { element, x } quand le vaisseau est arrivé (second palier), sinon null
+  let tirs = [];          // { element, x, y } : les tirs en vol
+  let dernierTir = 0;     // l'instant du dernier tir (cadence)
+  let glisse = false;     // le doigt fait glisser le vaisseau
 
   const ciel = $('ast-ciel');
   const largeur = () => ciel.clientWidth || 340;
@@ -214,7 +260,8 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
       bouton.type = 'button';
       bouton.className = 'asteroide';
       bouton.innerHTML = c.html;
-      bouton.addEventListener('click', () => toucher(a));
+      // Au second palier, on ne touche plus du doigt : on tire (le clic est ignoré).
+      bouton.addEventListener('click', () => { if (!vaisseau) toucher(a); });
       ciel.append(bouton);
       // Un couloir par astéroïde, pour qu'ils ne se chevauchent pas ; une hauteur
       // de départ tirée, pour qu'ils n'arrivent pas en rang. Tous visibles dès le
@@ -229,6 +276,41 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
   /** Place chaque astéroïde à sa position (transform : fluide, sans recalcul de mise en page). */
   const placer = () => {
     for (const a of asteroides) a.element.style.transform = `translate(${Math.round(a.x)}px, ${Math.round(a.y)}px) translate(-50%, 0)`;
+    for (const t of tirs) t.element.style.transform = `translate(${Math.round(t.x)}px, ${Math.round(t.y)}px) translate(-50%, 0)`;
+    if (vaisseau) vaisseau.element.style.transform = `translate(${Math.round(vaisseau.x)}px, ${HAUTEUR_CIEL - 50}px) translate(-50%, 0)`;
+  };
+
+  /** Le second palier : le vaisseau arrive, au milieu du bas du ciel, avec le bouton Feu. */
+  const arriverVaisseau = () => {
+    const element = document.createElement('div');
+    element.className = 'vaisseau';
+    element.innerHTML = VAISSEAU_SVG;
+    ciel.append(element);
+    vaisseau = { element, x: largeur() / 2 };
+    ciel.classList.add('mode-vaisseau');
+    $('ast-feu').hidden = false;
+    dire('Le vaisseau arrive ! Glisse-le en bas du ciel et tire sur le bon morceau.', true);
+    placer();
+  };
+
+  /** Un tir part du nez du vaisseau, si la cadence le permet et s'il n'y en a pas trop en vol. */
+  const tirer = () => {
+    if (!vaisseau || termine || suspendu) return;
+    const maintenant = performance.now();
+    if (maintenant - dernierTir < CONFIG.VAISSEAU_CADENCE_MS || tirs.length >= CONFIG.VAISSEAU_TIRS_MAX) return;
+    dernierTir = maintenant;
+    const element = document.createElement('div');
+    element.className = 'tir';
+    ciel.append(element);
+    tirs.push({ element, x: vaisseau.x, y: HAUTEUR_CIEL - 56 });
+    placer();
+  };
+
+  /** Amène le vaisseau sous l'abscisse x (en pixels dans le ciel), sans le laisser sortir. */
+  const deplacer = (x) => {
+    if (!vaisseau) return;
+    vaisseau.x = bornerVaisseau(x, largeur());
+    placer();
   };
 
   /** Une nouvelle question : un exercice, ses trous, ses astéroïdes. */
@@ -255,6 +337,7 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
         dire(`Bravo ! Niveau ${partie.niveau}.`, true);
         tableau();
         nouvelleQuestion();
+        if (!vaisseau && modeDeJeu(partie) === 'vaisseau') arriverVaisseau();
         return;
       }
       trou++;
@@ -280,6 +363,20 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
       a.y += v * dt;
       if (a.y > HAUTEUR_CIEL) a.y = -50 - hasard.entier(0, 80); // manqué : il repasse, sans pénalité
     }
+    // Les tirs montent ; le premier astéroïde encore en jeu qu'un tir rencontre est
+    // pris, comme s'il avait été touché du doigt. Un tir sorti du ciel disparaît.
+    for (const t of [...tirs]) {
+      t.y -= CONFIG.VAISSEAU_VITESSE_TIR * dt;
+      const cible = asteroides.find((a) => !a.element.disabled && !a.element.classList.contains('attrape') && tirTouche(t, a));
+      if (cible || t.y < -20) {
+        t.element.remove();
+        tirs = tirs.filter((x) => x !== t);
+      }
+      if (cible) {
+        toucher(cible);
+        if (termine) return;
+      }
+    }
     placer();
     anime = requestAnimationFrame(image);
   }
@@ -290,11 +387,45 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
     termine = true;
     if (anime !== null) cancelAnimationFrame(anime);
     for (const a of asteroides) a.element.disabled = true;
+    document.removeEventListener('keydown', clavier);
+    $('ast-feu').hidden = true;
     surFin(partie);
   }
 
+  // ── Les commandes du vaisseau ──
+  // Le doigt (ou la souris) dans la bande du bas fait glisser le vaisseau ; ailleurs
+  // dans le ciel, il tire. Le bouton Feu tire aussi.
+  const xDans = (e) => e.clientX - ciel.getBoundingClientRect().left;
+  const yDans = (e) => e.clientY - ciel.getBoundingClientRect().top;
+  ciel.onpointerdown = (e) => {
+    if (!vaisseau) return;
+    if (yDans(e) > HAUTEUR_CIEL - BANDE_VAISSEAU) {
+      glisse = true;
+      ciel.setPointerCapture?.(e.pointerId);
+      deplacer(xDans(e));
+    } else {
+      tirer();
+    }
+  };
+  ciel.onpointermove = (e) => { if (glisse) deplacer(xDans(e)); };
+  ciel.onpointerup = () => { glisse = false; };
+  ciel.onpointercancel = () => { glisse = false; };
+  $('ast-feu').onclick = tirer;
+  // Sur ordinateur : les flèches déplacent, la barre d'espace (ou la flèche du haut) tire.
+  function clavier(e) {
+    if (!vaisseau || section.hidden) return;
+    if (e.key === 'ArrowLeft') deplacer(vaisseau.x - 24);
+    else if (e.key === 'ArrowRight') deplacer(vaisseau.x + 24);
+    else if (e.key === ' ' || e.key === 'ArrowUp') tirer();
+    else return;
+    e.preventDefault(); // la page ne défile pas
+  }
+  document.addEventListener('keydown', clavier);
+
   // Le départ.
   ciel.innerHTML = '';
+  ciel.classList.remove('mode-vaisseau');
+  $('ast-feu').hidden = true;
   $('ast-message').textContent = 'Touche le bon morceau pour chaque trou, dans l’ordre.';
   $('ast-message').className = 'ast-message';
   tableau();
@@ -305,6 +436,8 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
     get partie() { return partie; },
     get manche() { return manche; },  // la question en cours (lecture seule : les tests de l'écran s'en servent)
     get trou() { return trou; },
+    get positions() { return asteroides.map((a) => ({ valeur: a.valeur, x: a.x, y: a.y })); }, // pour les tests de l'écran
+    get vaisseau() { return vaisseau ? { x: vaisseau.x } : null; },
     suspendre() {
       if (termine || suspendu) return;
       suspendu = true;
