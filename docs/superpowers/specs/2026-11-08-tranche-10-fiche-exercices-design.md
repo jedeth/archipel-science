@@ -35,7 +35,7 @@ L'application n'a pas d'accueil : elle s'ouvre sur Jouer (étape 0, §2). Deux f
   L'accueil à portes du brief vient à l'étape 4, quand il aura une vraie raison
   d'exister (« reprendre : temps de chute »).
 - **B. L'accueil du brief dès maintenant** : deux portes, Algèbre et Physique, et
-  Gestes plus discret. Fidèle au brief, mais Saül, qui ne fait que de l'algèbre,
+  Gestes plus discret. Fidèle au brief, mais Saul, qui ne fait que de l'algèbre,
   gagne un écran à chaque ouverture.
 
 **Recommandation : A.**

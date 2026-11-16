@@ -1,27 +1,31 @@
-# Progression de 4e pour Saül — mathématiques et physique
+# Progression de 4e pour Saul — mathématiques et physique
 
-> Écrite le 16/11/2026 avec Jérôme et Saül. Saül est en 4e. En classe : le théorème de
+> Écrite le 16/11/2026 avec Jérôme et Saul. Saul est en 4e. En classe : le théorème de
 > Pythagore, la distributivité simple et double ; il fait aussi des fractions, et il a vu
-> la puissance électrique et mécanique en physique.
+> la puissance électrique et mécanique en physique, sans la formule P = U × I encore.
+>
+> **Décisions du 16/11** : on commence par **Pythagore** (bloc B). Pour la physique, on part du
+> programme de physique-chimie de 4e en entier, chimie comprise, pour tisser les liens avec les
+> maths, sans attendre que Saul ait vu les formules. Saul teste chaque morceau au fur et à mesure.
 
-## 1. Quel programme s'applique à Saül
+## 1. Quel programme s'applique à Saul
 
 Le nouveau programme de mathématiques du cycle 4 a été publié au Bulletin officiel n° 10 du
-5 mars 2026, mais il n'entre en 4e qu'à la **rentrée 2027**. Cette année, Saül suit donc :
+5 mars 2026, mais il n'entre en 4e qu'à la **rentrée 2027**. Cette année, Saul suit donc :
 
 - en mathématiques, le programme du cycle 4 de 2015 (version du BO n° 31 du 30 juillet 2020)
   et ses **repères annuels de progression** (BO n° 22 du 29 mai 2019), qui disent ce qui
   relève de la 5e, de la 4e et de la 3e ;
 - en physique-chimie, le programme du cycle 4 du même BO de 2020.
 
-## 2. Ce que disent les textes pour les notions de Saül
+## 2. Ce que disent les textes pour les notions de Saul
 
 | Notion | Ce que les repères placent en 4e | Remarque |
 |---|---|---|
 | **Fractions** | Un rationnel est le quotient de deux entiers. Le quotient de deux décimaux n'est pas toujours décimal. La notion d'**inverse** est introduite, les opérations sont étendues à la **multiplication** et à la **division**. Comparer des rationnels, passer d'une écriture à l'autre. Décomposer en facteurs premiers (nombres premiers jusqu'à 100) pour **simplifier** et produire des fractions égales. | En 5e : additionner et soustraire avec des dénominateurs égaux ou multiples l'un de l'autre. La fraction irréductible est en 3e. |
 | **Nombres relatifs** | Le **produit** et le **quotient** de relatifs. | Les règles de signes nourrissent les fractions et le calcul littéral. |
 | **Distributivité** | La structure d'une expression (somme ou produit). La distributivité **simple** est formalisée : développer un produit, **factoriser une somme**, réduire. La notion d'**identité**. | — |
-| **Double distributivité** | Placée en **3e** par les repères : « La double distributivité est abordée. Le lien est fait avec la simple distributivité. » | Le professeur de Saül l'anticipe en 4e, ce que les repères permettent. Aucune virtuosité de calcul n'est attendue. |
+| **Double distributivité** | Placée en **3e** par les repères : « La double distributivité est abordée. Le lien est fait avec la simple distributivité. » | Le professeur de Saul l'anticipe en 4e, ce que les repères permettent. Aucune virtuosité de calcul n'est attendue. |
 | **Pythagore** | Le théorème de Pythagore et **sa réciproque**, énoncés et utilisés. La **racine carrée** est introduite avec Pythagore, en s'appuyant sur les carrés parfaits de 1 à 144 et la calculatrice. | Aucune propriété algébrique des racines n'est attendue. |
 | **Puissances** | Les puissances de 10 d'exposant positif puis négatif, les **préfixes de nano à giga**, la **notation scientifique**, pour comparer des nombres et trouver des ordres de grandeur « en lien avec d'autres disciplines ». Les puissances de base quelconque d'exposant positif. | Le pont naturel vers les watts, kilowatts et mégawatts. |
 | **Grandeurs** | Des **grandeurs produits** (l'énergie est citée) et des **grandeurs quotients** (vitesse, débit) dans des problèmes, avec les conversions d'unités. | E = P × t est exactement une grandeur produit. |
@@ -33,13 +37,13 @@ En **physique-chimie** (thème « L'énergie, ses transferts et ses conversions 
   durée, pour calculer la consommation d'un appareil de la vie courante ;
 - les repères précisent que la pleine maîtrise de la relation entre puissance et énergie est un
   objectif de **fin de cycle**, et que les aspects énergétiques peuvent être réservés à la 3e. Le
-  professeur de Saül les a déjà commencés.
+  professeur de Saul les a déjà commencés.
 
 La **puissance mécanique** n'a pas de formule au programme du collège : on y parle de puissance
 au sens général, l'énergie transférée par seconde (un cycliste fournit environ 100 à 200 W). La
 formule P = F × v vient au lycée. On s'en tiendra donc à P = E / t.
 
-## 3. Ce que l'application sait déjà faire pour Saül
+## 3. Ce que l'application sait déjà faire pour Saul
 
 - **Niveau 1, distributivité simple** (DIST, SIGNE) : exactement la 4e.
 - **Niveau 2, double distributivité** (DOUBLE, SIGNE) : ce qu'il fait en classe en ce moment.
@@ -47,11 +51,11 @@ formule P = F × v vient au lycée. On s'en tiendra donc à P = E / t.
 - Les niveaux 4 à 7 (identités remarquables, forme canonique) relèvent de la 3e et du lycée. Ils
   restent verrouillés tant que les précédents ne sont pas maîtrisés : rien à changer.
 - À l'atelier, **isoler dans un produit ou un quotient** (y = k·x → x = y/k) est le geste
-  d'équation dont Saül aura besoin pour P = U × I.
+  d'équation dont Saul aura besoin pour P = U × I.
 - L'onglet Physique ne propose que la **chute libre**, un modèle de Terminale qui suppose les
-  racines et les carrés. C'est trop tôt pour Saül : voir la question 2 en fin de document.
+  racines et les carrés. C'est trop tôt pour Saul : voir la question 2 en fin de document.
 
-**Saül peut donc commencer aujourd'hui**, sur les niveaux 1 et 2. Il n'a encore jamais joué et
+**Saul peut donc commencer aujourd'hui**, sur les niveaux 1 et 2. Il n'a encore jamais joué et
 n'a aucun appareil de confiance : il faudra lui générer un code à sa première connexion.
 
 ## 4. La progression proposée
@@ -108,7 +112,7 @@ mantisse hors de [1 ; 10[**, **le préfixe mal converti** (1 kW = 100 W).
 C'est le pont avec la physique : une LED fait quelques watts, une bouilloire 2 kW, une éolienne
 2 MW, un réacteur nucléaire environ 1 GW.
 
-### Bloc E — Le modèle « puissance et énergie électriques » (la physique de Saül)
+### Bloc E — Le modèle « puissance et énergie électriques » (la physique de Saul)
 
 Un second modèle physique, construit comme la chute libre : fiche, gestes, exercices en étapes
 de lecture et de geste, détour par l'atelier en cas d'échec. Il est à la portée de la 4e : des
@@ -142,10 +146,10 @@ produits, des quotients et des conversions, sans racine.
 
 1. **Par quoi commencer à construire** : Pythagore, parce que c'est en classe maintenant ; ou
    les fractions, qui servent partout ?
-2. **L'onglet Physique de Saül** : la chute libre est de niveau Terminale. Faut-il la masquer
+2. **L'onglet Physique de Saul** : la chute libre est de niveau Terminale. Faut-il la masquer
    pour lui jusqu'à ce que le modèle électrique existe, ou la laisser comme curiosité ?
 3. **Le dragon** compte tous les gestes de tous les niveaux : chaque nouveau bloc éloigne son
-   prochain stade. Faut-il un catalogue par élève (la 4e pour Saül), ou garder un dragon commun ?
+   prochain stade. Faut-il un catalogue par élève (la 4e pour Saul), ou garder un dragon commun ?
 
 ## Sources
 

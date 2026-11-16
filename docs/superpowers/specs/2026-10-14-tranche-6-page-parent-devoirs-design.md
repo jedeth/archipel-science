@@ -8,14 +8,14 @@
 ## Ce qu'on construit
 
 Une **page parent** réservée au compte de rôle `parent`, avec un onglet par
-enfant (Côme, Saül, Lélio : comptes `come`, `saul`, `lelio`), qui montre pour
+enfant (Côme, Saul, Lélio : comptes `come`, `saul`, `lelio`), qui montre pour
 chacun ce que le brief réserve au parent (taux par compétence sur la fenêtre,
 répartition des erreurs par type, courbe de maîtrise, temps médian,
 historique des sessions, records de défi) ; des **devoirs** (un quota
 d'exercices dans un périmètre, avant une date) que le parent donne et dont il
 récupère l'avancement, calculé depuis l'historique ; la **réinitialisation**
 d'une compétence ou de tout. Rien d'autre : pas de fractions (tranche
-suivante, pour Saül), pas de notification, pas de texte libre.
+suivante, pour Saul), pas de notification, pas de texte libre.
 
 ## Décisions de cadrage
 
@@ -155,6 +155,6 @@ jours) ; liste des devoirs avec état, « 7 / 20, 5 justes », erreurs par type,
 
 ## Hors de cette tranche
 
-Les fractions (Saül), un contenu CM2 (Lélio), les notifications, un devoir
+Les fractions (Saul), un contenu CM2 (Lélio), les notifications, un devoir
 en série figée, le défi du prof hebdomadaire (abandonné), le script de
 concaténation.

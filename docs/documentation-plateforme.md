@@ -16,7 +16,7 @@
 | | |
 |---|---|
 | **Adresse** | https://algebre.etabl-ia.fr |
-| **Pour qui** | Côme (2nde) d'abord ; Saül (4e) et Lélio (CM2) plus tard |
+| **Pour qui** | Côme (2nde) d'abord ; Saul (4e) et Lélio (CM2) plus tard |
 | **Quoi** | Un exerciseur de calcul algébrique : développer, factoriser, résoudre — sur téléphone, en séries de 10 exercices |
 | **Où** | `/opt/algebre` sur le serveur, dépôt git, branche `main` |
 | **Comment c'est servi** | Un conteneur Docker (`node:20-alpine`) derrière le Traefik déjà en place, certificat Let's Encrypt |
@@ -330,7 +330,7 @@ d'item, et de l'onglet Gestes sans plus aucun « Bientôt ».
 
 L'étape 3 du brief « chute libre » : la physique devient un exercice, plus
 seulement un geste. Décisions de Jérôme : un cinquième onglet « Physique »
-plutôt que l'accueil à deux portes (Saül, qui ne fait que de l'algèbre,
+plutôt que l'accueil à deux portes (Saul, qui ne fait que de l'algèbre,
 n'a pas d'écran de plus) ; le calcul de t et de v rangé sous « isoler sous un
 carré » (ses erreurs prévisibles sont celles de l'isolation), celui de la
 hauteur sous « manier un carré » ; le contenu des quatre exercices tel quel.
@@ -605,12 +605,12 @@ lancer vertical ; 9-10. documentation et déploiement.
 
 **Contenu, par enfant** (chacun est une tranche à part entière) :
 
-1. **Les fractions, pour Saül (4e)** — nouveau domaine : calculs sur les
+1. **Les fractions, pour Saul (4e)** — nouveau domaine : calculs sur les
    fractions, premières factorisations. Touche le moteur, les gabarits, la
    table d'erreurs et la saisie.
 2. **Le CM2, pour Lélio** — à cadrer plus tard.
 
-**Mise en service** : créer les comptes de Saül et Lélio avec des mots de
+**Mise en service** : créer les comptes de Saul et Lélio avec des mots de
 passe forts, le jour où ils commencent.
 
 **Dette assumée** : environ cinquante points mineurs ont été relevés par les

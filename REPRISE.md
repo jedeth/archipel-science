@@ -9,7 +9,7 @@
 Un exerciseur de calcul algébrique gamifié (et, depuis novembre, des gestes de physique), écrit
 par Claude Code pour les fils de Jérôme (professeur, « vibe-coder » : il apprend le code en le
 lisant). Sur téléphone, en séries de 10, avec un dragon qui évolue. https://algebre.etabl-ia.fr.
-Côme (2nde), Saül (4e) ; Lélio (CM2) plus tard. Principe absolu : **l'élève ne perd jamais
+Côme (2nde), Saul (4e, son prénom s'écrit sans tréma) ; Lélio (CM2) plus tard. Principe absolu : **l'élève ne perd jamais
 rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 ## Architecture
@@ -132,7 +132,7 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
    l'atelier d'un geste, un exercice qui s'en sert) et E5-E7 (planètes, tableau de mesures,
    z(t) pas affine) ; puis 6 (engin étendu, page parent nu/habillé), 7 (dragon), 8 (lancer
    vertical, produit nul), 10 (un seul HTML). Relire les conceptions des tranches 10 et 11 avant.
-3. **Saül revient (16/11)** : il est en 4e. Progression écrite dans `docs/progression-4e-saul.md` (programme 2015/2020 + repères 2019 ; le nouveau programme n'entre en 4e qu'en 2027). Il peut jouer dès maintenant aux niveaux 1-2 ; à construire : Pythagore, fractions, puissances de 10, modèle « puissance et énergie électriques ». Trois questions ouvertes en fin de document. CM2 pour Lélio attend.
+3. **Saul revient (16/11)** : il est en 4e. Progression écrite dans `docs/progression-4e-saul.md` (programme 2015/2020 + repères 2019 ; le nouveau programme n'entre en 4e qu'en 2027). Il peut jouer dès maintenant aux niveaux 1-2 ; à construire : Pythagore, fractions, puissances de 10, modèle « puissance et énergie électriques ». Trois questions ouvertes en fin de document. CM2 pour Lélio attend.
 4. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
 
 ## Journal
@@ -144,6 +144,6 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
-- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saül mis de côté.
+- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté.
 - **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
-- **16/11/2026** — Saül de retour : progression de 4e écrite (maths et physique), questions à Jérôme.
+- **16/11/2026** — Saul de retour : progression de 4e écrite (maths et physique), questions à Jérôme.

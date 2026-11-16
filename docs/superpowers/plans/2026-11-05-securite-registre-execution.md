@@ -57,7 +57,7 @@ Important ».
 
 ### Les « Important », reproduits par un test puis corrigés (388 → 391 tests)
 
-1. **Un seul cookie `appareil` par navigateur** : Saül puis Côme puis Saül sur
+1. **Un seul cookie `appareil` par navigateur** : Saul puis Côme puis Saul sur
    le même téléphone → le code redemandé à chaque changement, et des entrées
    orphelines dans le fichier, contrairement à la conception. Correction : un
    cookie par compte (`appareil_<identifiant>`), lu sous le nom du compte dont

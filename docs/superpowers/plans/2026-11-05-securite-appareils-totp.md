@@ -35,8 +35,8 @@ deux étapes, routes parent), `outils/compte.js` (quatre commandes),
 
 1. **Rejeu d'un TOTP** : le même code dans la fenêtre ± 1 est refusé la seconde
    fois (`dernierPas` écrit dans `comptes.json` avant de répondre). → Tâche 1, 2.
-2. **Cookie d'un autre compte** : Côme connecté sur le téléphone de Saül →
-   second facteur, et le cookie de Saül n'est pas écrasé avant succès. → Tâche 2.
+2. **Cookie d'un autre compte** : Côme connecté sur le téléphone de Saul →
+   second facteur, et le cookie de Saul n'est pas écrasé avant succès. → Tâche 2.
 3. **Pré-session** : expirée après dix minutes ; un `/api/*` du jeu avec une
    pré-session seule reste 401 (la garde ne regarde que `identifiant`). → Tâche 2.
 4. **Cinquième échec** : le code enfant meurt dans le fichier, pas seulement

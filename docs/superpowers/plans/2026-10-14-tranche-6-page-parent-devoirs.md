@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Une page parent réservée au rôle `parent`, un onglet par enfant (Côme, Saül, Lélio), avec le suivi du brief §10 (taux, erreurs par type, courbe, temps médian, sessions, records), des devoirs (un quota d'exercices dans un périmètre, avant une date) dont l'avancement se calcule depuis l'historique, et la réinitialisation d'une compétence ou de tout.
+**Goal:** Une page parent réservée au rôle `parent`, un onglet par enfant (Côme, Saul, Lélio), avec le suivi du brief §10 (taux, erreurs par type, courbe, temps médian, sessions, records), des devoirs (un quota d'exercices dans un périmètre, avant une date) dont l'avancement se calcule depuis l'historique, et la réinitialisation d'une compétence ou de tout.
 
 **Architecture:** Le serveur gagne une garde de rôle, des routes `/api/parent/*`, un fichier de devoirs par élève (`data/devoirs/<eleve>.json`) qu'il est seul à écrire, et la réinitialisation. Deux modules purs côté client, `suivi.js` (le calcul du suivi) et `devoirs.js` (l'avancement d'un devoir), servent à la page parent (`parent.html` + `parent.js`) et à la page de l'enfant (le bloc « Devoirs » et « Travailler ce devoir », qui restreint l'engin par `niveaux` et `competences`). L'avancement n'est jamais stocké : aucun conflit d'écriture entre parent et enfant.
 
