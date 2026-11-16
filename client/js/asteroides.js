@@ -90,7 +90,10 @@ function melanger(liste, hasard) {
  */
 export function preparerManche(item, hasard) {
   const table = gabaritParId(item.gabarit).erreursConnues(item);
-  const trous = item.structure.map((monome) => {
+  // Pas de trou pour un terme nul (la différence de deux carrés n'a pas de terme en
+  // x : relecture du 16/11, on attrapait un « +0 »), sauf si tout est nul.
+  const termes = item.structure.filter((m) => (item.attendu[m] ?? 0) !== 0);
+  const trous = (termes.length > 0 ? termes : item.structure).map((monome) => {
     const juste = item.attendu[monome] ?? 0;
     const choix = [{ valeur: juste, code: null, message: null }];
     const ajouter = (valeur, code, message) => {
@@ -133,6 +136,16 @@ const DEMI_HAUTEUR = 26;
  */
 export function tirTouche(tir, asteroide) {
   return Math.hypot(tir.x - asteroide.x, tir.y - (asteroide.y + DEMI_HAUTEUR)) <= RAYON_ASTEROIDE;
+}
+
+/**
+ * Un astéroïde peut-il être touché par un tir ? Seulement s'il est visible : pas
+ * entièrement au-dessus du ciel (il vient de repartir d'en haut), et pas derrière
+ * le nez du vaisseau. Relecture du 16/11 : des tirs prenaient des pièges invisibles.
+ * Reçoit : l'astéroïde { y } (y : son haut). Renvoie : un booléen.
+ */
+export function atteignable(asteroide) {
+  return asteroide.y + 2 * DEMI_HAUTEUR >= 0 && asteroide.y + DEMI_HAUTEUR <= HAUTEUR_CIEL - 56;
 }
 
 /** Garde le vaisseau dans le ciel : son milieu reste à 24 px au moins des bords. */
@@ -253,6 +266,10 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
   /** Lâche les astéroïdes du trou en cours, en haut du ciel, à des hauteurs décalées. */
   const lacher = () => {
     for (const a of asteroides) a.element.remove();
+    // Les tirs encore en vol visaient l'ancienne vague : ils disparaissent avec elle
+    // (relecture du 16/11 : un second tir prenait un astéroïde de la vague suivante).
+    for (const t of tirs) t.element.remove();
+    tirs = [];
     const choix = manche.trous[trou].choix;
     const couloir = largeur() / choix.length;
     asteroides = choix.map((c, i) => {
@@ -366,8 +383,10 @@ export function lancerAsteroides({ section, progression, hasard, surFin }) {
     // Les tirs montent ; le premier astéroïde encore en jeu qu'un tir rencontre est
     // pris, comme s'il avait été touché du doigt. Un tir sorti du ciel disparaît.
     for (const t of [...tirs]) {
+      // Un tir retiré pendant cette image (une nouvelle vague l'a effacé) ne compte plus.
+      if (!tirs.includes(t)) continue;
       t.y -= CONFIG.VAISSEAU_VITESSE_TIR * dt;
-      const cible = asteroides.find((a) => !a.element.disabled && !a.element.classList.contains('attrape') && tirTouche(t, a));
+      const cible = asteroides.find((a) => !a.element.disabled && !a.element.classList.contains('attrape') && atteignable(a) && tirTouche(t, a));
       if (cible || t.y < -20) {
         t.element.remove();
         tirs = tirs.filter((x) => x !== t);

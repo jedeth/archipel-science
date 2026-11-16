@@ -146,3 +146,49 @@ test('bornerVaisseau : le vaisseau ne sort pas du ciel', () => {
   assert.equal(bornerVaisseau(400, 340), 316);
   assert.equal(bornerVaisseau(170, 340), 170);
 });
+
+// ── Les suites de la relecture des tranches 12 à 14 (chaque « Important » reproduit) ──
+
+import { installerDom } from './fixtures/dom-minimal.js';
+import { lancerAsteroides, atteignable } from '../client/js/asteroides.js';
+import { creerHasard as hasardScene } from '../client/js/hasard.js';
+
+/** Une partie à l'écran (faux DOM), jouée jusqu'à l'arrivée du vaisseau. */
+function partieAuVaisseau(graine) {
+  const dom = installerDom();
+  const jeu = lancerAsteroides({ section: dom.section, progression: () => creerProgression(), hasard: hasardScene(graine), surFin: () => {} });
+  const bon = () => dom.els['ast-ciel'].children.filter((e) => e.tag === 'button')[jeu.manche.trous[jeu.trou].choix.findIndex((c) => c.valeur === jeu.manche.trous[jeu.trou].juste)];
+  while (!jeu.vaisseau) { bon().click(); dom.avancer(16); }
+  return { dom, jeu };
+}
+
+test('relecture 1 : un second tir en vol ne prend pas un astéroïde de la vague suivante', () => {
+  let viesPerdues = 0;
+  for (let graine = 1; graine <= 60; graine++) {
+    const { dom, jeu } = partieAuVaisseau(graine);
+    const cible = jeu.positions.find((p) => p.valeur === jeu.manche.trous[jeu.trou].juste);
+    dom.els['ast-ciel'].onpointerdown({ clientX: cible.x, clientY: 370, pointerId: 1 }); // glisser sous le bon morceau
+    dom.els['ast-ciel'].onpointerup();
+    const vies = jeu.partie.vies;
+    dom.els['ast-feu'].onclick();
+    dom.avancer(260);
+    dom.els['ast-feu'].onclick();
+    for (let i = 0; i < 80; i++) dom.avancer(16);
+    viesPerdues += vies - jeu.partie.vies;
+    jeu.arreter();
+  }
+  assert.equal(viesPerdues, 0);
+});
+
+test('relecture 2 : un tir ne touche qu’un astéroïde visible, ni au-dessus du ciel ni derrière le vaisseau', () => {
+  assert.equal(atteignable({ x: 0, y: -70 }), false, 'entièrement au-dessus du ciel');
+  assert.equal(atteignable({ x: 0, y: 330 }), false, 'derrière le nez du vaisseau');
+  assert.equal(atteignable({ x: 0, y: 100 }), true);
+  assert.equal(atteignable({ x: 0, y: -20 }), true, 'encore à moitié visible');
+});
+
+test('relecture, mineur : pas de trou « +0 » (la différence de deux carrés n’a pas de terme en x)', () => {
+  const item = construireItem('N4_DIFF_DEV', { a: 1, b: 7, second: '1', palier: 1 });
+  const manche = preparerManche(item, creerHasard(1));
+  assert.ok(manche.trous.every((t) => t.juste !== 0), manche.trous.map((t) => t.juste).join(','));
+});

@@ -545,6 +545,11 @@ function jouerAsteroides() {
 
 /** La fin d'une partie : le score inscrit (le record ne fait que monter), sauvegardé, montré. */
 async function finirAsteroides(partie) {
+  // Une partie quittée sans avoir rien attrapé n'encombre pas l'historique (relecture du 16/11).
+  if (partie.pieces === 0 && partie.questions === 0 && partie.vies === CONFIG.ASTEROIDES_VIES) {
+    $('ast-fin').hidden = true;
+    return;
+  }
   const { record, nouveauRecord } = enregistrerPartieBonus(etat.progression, partie, new Date().toISOString());
   const q = partie.questions;
   $('ast-fin-texte').textContent = `Partie finie : ${partie.score} points, ${q} question${q > 1 ? 's' : ''} réussie${q > 1 ? 's' : ''}.`;

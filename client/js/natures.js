@@ -204,8 +204,12 @@ export const NATURES = {
       if (typeof r.valeur !== 'number') return { juste: false, code: 'CALCUL', message: null };
       // « Arrondi au dixième » : juste à moins d'un demi-dixième (l'arrondi correct,
       // ou plus précis) ; sinon la tolérance relative et les chiffres significatifs.
+      // Juste si la réponse, arrondie au dixième, est la bonne valeur arrondie au
+      // dixième (relecture du 16/11 : « à un demi-dixième près » acceptait 7,6 pour
+      // 7,5498 et 14,82 pour 14,866). Les erreurs connues se comparent de même.
+      const arrondi = (x) => Math.round(x * 10 ** item.decimales + 1e-9) / 10 ** item.decimales;
       const pres = typeof item.decimales === 'number'
-        ? (v, ref) => Math.abs(v - ref) <= 0.5 * 10 ** -item.decimales + 1e-9
+        ? (v, ref) => arrondi(v) === arrondi(ref)
         : (v, ref) => proche(v, ref, item.tolerance, item.chiffres);
       if (pres(r.valeur, item.attendu.valeur)) return { juste: true };
       const erreur = table.find((e) => pres(r.valeur, e.reponse.valeur));

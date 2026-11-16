@@ -154,3 +154,29 @@ test('l’atelier ne tire les longueurs à arrondir qu’après quelques réussi
   const vus = new Set(Array.from({ length: 80 }, () => choisirItemGeste(p, h, 'G_PYTHA_COTE').gabarit));
   assert.ok(vus.has('GN_PYTHA_COTE_ARRONDI'), [...vus].join(','));
 });
+
+// ── Les suites de la relecture des tranches 12 à 14 ──
+
+test('relecture 3 : une situation concrète n’accepte pas un entier voisin de la bonne longueur', () => {
+  const item = construireItemGeometrie('GH_PYTHA_HYPO', { situation: 0, triplet: 2, sensTriplet: 0 }); // 50 m sur 120 m : 130 m
+  assert.equal(item.attendu.valeur, 130);
+  for (const faux of [126, 128, 129, 131]) assert.equal(diagnostiquer(item, { valeur: faux }).juste, false, String(faux));
+  assert.equal(diagnostiquer(item, { valeur: 130 }).juste, true);
+});
+
+test('relecture 4 : l’arrondi au dixième se juge sur la valeur exacte ; la correction ne se contredit pas', () => {
+  // √57 = 7,5498… → 7,5 ; 7,6 est faux ; la correction n'écrit pas 7,55.
+  const item = construireItemGeometrie('GN_PYTHA_COTE_ARRONDI', { jeu: 0, droit: 0, swap: 0, miroir: 0, hyp: 11, b: 8 });
+  assert.equal(diagnostiquer(item, { valeur: 7.5 }).juste, true);
+  assert.equal(diagnostiquer(item, { valeur: 7.6 }).juste, false);
+  const texte = GABARITS_GEOMETRIE.find((g) => g.id === 'GN_PYTHA_COTE_ARRONDI').correction(item).join(' ');
+  assert.ok(!texte.includes('7,55'), texte);
+  assert.ok(texte.includes('7,5 cm au dixième'), texte);
+  // Un arrondi rond s'écrit avec sa décimale : 13,0.
+  const rond = construireItemGeometrie('GN_PYTHA_HYPO_ARRONDI', { jeu: 0, droit: 0, swap: 0, miroir: 0, a: 7, b: 11 }); // √170 = 13,038
+  assert.ok(GABARITS_GEOMETRIE.find((g) => g.id === 'GN_PYTHA_HYPO_ARRONDI').correction(rond).join(' ').includes('13,0 cm au dixième'));
+  // Une réponse plus précise, mais qui s'arrondit autrement, n'est pas juste : √221 = 14,866 → 14,9 ; 14,82 → 14,8.
+  const precis = construireItemGeometrie('GN_PYTHA_HYPO_ARRONDI', { jeu: 0, droit: 0, swap: 0, miroir: 0, a: 10, b: 11 });
+  assert.equal(diagnostiquer(precis, { valeur: 14.87 }).juste, true);
+  assert.equal(diagnostiquer(precis, { valeur: 14.82 }).juste, false);
+});

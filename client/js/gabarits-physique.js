@@ -1098,6 +1098,7 @@ export function construireItemPhysique(id, coefficients) {
  * Reçoit : le gabarit et ses coefficients. Renvoie : l'item (voir construireItemPhysique).
  */
 export function fabriquerItem(g, coefficients) {
+  const construit = g.construire(coefficients);
   return {
     gabarit: g.id,
     famille: g.famille ?? 'physique',
@@ -1106,9 +1107,11 @@ export function fabriquerItem(g, coefficients) {
     sens: g.sens,
     modes: g.modes,
     coefficients,
-    tolerance: g.habille ? REGLAGES.TOLERANCE : 0,
+    // Une tolérance de 2 % pour les décimaux habillés ; jamais pour un entier attendu
+    // (relecture du 16/11 : 128 passait pour 130 dans un terrain de Pythagore).
+    tolerance: g.habille && !construit.entier ? REGLAGES.TOLERANCE : 0,
     chiffres: REGLAGES.CHIFFRES_SIGNIFICATIFS, // la réponse arrondie à ce nombre de chiffres est acceptée
-    ...g.construire(coefficients),
+    ...construit,
     mode: 'trous',
   };
 }

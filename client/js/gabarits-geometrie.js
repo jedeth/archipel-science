@@ -226,18 +226,24 @@ const GH_PYTHA_HYPO = complete(gabaritCalcul({
  *  décision du 16/11, d'abord la méthode avec des entiers, ensuite la calculatrice. */
 const APRES_ARRONDIS = 4;
 
-/** Garde les erreurs numériques qui ne tombent pas à un demi-dixième de la bonne
- *  réponse (sinon le juge, qui accepte l'arrondi, ne pourrait pas les nommer). */
-const loinDe = (ref) => (e) => Math.abs(e.valeur - ref) > 0.05 + 1e-9;
+/** La valeur arrondie au dixième (comme le juge : natures.js, decimales). */
+const auDixieme = (x) => Math.round(x * 10 + 1e-9) / 10;
+
+/** Garde les erreurs numériques qui ne s'arrondissent pas comme la bonne réponse
+ *  (sinon le juge, qui accepte l'arrondi, ne pourrait pas les nommer). */
+const loinDe = (ref) => (e) => auDixieme(e.valeur) !== auDixieme(ref);
+
+/** L'affichage d'une valeur approchée : trois décimales COUPÉES, pour ne jamais
+ *  écrire « ≈ 7,55 » puis « soit 7,5 au dixième » (relecture du 16/11 : √57 = 7,5498…). */
+const approche = (x) => String(Math.floor(x * 1000) / 1000).replace('.', ',');
+/** L'affichage d'un arrondi au dixième, toujours avec sa décimale : « 13,0 », pas « 13 ». */
+const dixieme = (x) => auDixieme(x).toFixed(1).replace('.', ',');
 
 /** La troncature : la valeur coupée au dixième, si elle diffère de l'arrondi. */
 function troncature(ref) {
   const coupe = Math.trunc(ref * 10 + 1e-9) / 10;
-  return Math.round(ref * 10) / 10 === coupe ? [] : [{ code: 'TRONCATURE', valeur: coupe, message: `Arrondir, ce n’est pas couper : ${String(Math.round(ref * 1000) / 1000).replace('.', ',')} s’arrondit à ${String(Math.round(ref * 10) / 10).replace('.', ',')}, pas à ${String(coupe).replace('.', ',')}.` }];
+  return auDixieme(ref) === coupe ? [] : [{ code: 'TRONCATURE', valeur: coupe, message: `Arrondir, ce n’est pas couper : ${approche(ref)}… s’arrondit à ${dixieme(ref)}, pas à ${coupe.toFixed(1).replace('.', ',')}.` }];
 }
-
-/** Un nombre à la française (virgule), sans traîne flottante. */
-const fr = (x) => String(Math.round(x * 1000) / 1000).replace('.', ',');
 
 /** Deux entiers dont la somme des carrés n'est pas un carré parfait (l'arrondi a du sens). */
 function tirerCotesNonEntiers(h) {
@@ -255,7 +261,7 @@ const GN_PYTHA_HYPO_ARRONDI = complete(gabaritCalcul({
   enonceHtml(c) {
     const t = triangle(c);
     const figure = triangleRectangle({ droit: t.droit, autres: t.autres, proportions: [c.a, c.b], miroir: Boolean(c.miroir), etiquettes: { [t.c1]: `${c.a} cm`, [t.c2]: `${c.b} cm`, [t.hyp]: '?' } });
-    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule ${t.hyp}, arrondie au dixième.</span>`;
+    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule la longueur ${t.hyp}, arrondie au dixième.</span>`;
   },
   attendu: ({ a, b }) => Math.sqrt(a * a + b * b),
   faux(c) {
@@ -268,10 +274,10 @@ const GN_PYTHA_HYPO_ARRONDI = complete(gabaritCalcul({
     return [
       `D’après le théorème de Pythagore : ${t.hyp}² = ${t.c1}² + ${t.c2}²`,
       `${t.hyp}² = ${c.a}² + ${c.b}² = ${c.a * c.a} + ${c.b * c.b} = ${s2}`,
-      `${t.hyp} = √${s2} ≈ ${fr(Math.sqrt(s2))} cm, soit ${fr(Math.round(Math.sqrt(s2) * 10) / 10)} cm au dixième.`,
+      `${t.hyp} = √${s2} ≈ ${approche(Math.sqrt(s2))} cm, soit ${dixieme(Math.sqrt(s2))} cm au dixième.`,
     ];
   },
-}), (c) => ({ etiquette: `${triangle(c).hyp} =`, decimales: 1 }));
+}), (c) => ({ etiquette: `${triangle(c).hyp} =`, decimales: 1, attendu: { valeur: Math.sqrt(c.a * c.a + c.b * c.b) } })); // la valeur exacte : le juge l'arrondit lui-même
 GN_PYTHA_HYPO_ARRONDI.apres = APRES_ARRONDIS;
 
 // ── G_PYTHA_COTE : calculer un côté de l'angle droit ──
@@ -353,7 +359,7 @@ const GN_PYTHA_COTE_ARRONDI = complete(gabaritCalcul({
     const t = triangle(c);
     const a = Math.sqrt(c.hyp * c.hyp - c.b * c.b);
     const figure = triangleRectangle({ droit: t.droit, autres: t.autres, proportions: [a, c.b], miroir: Boolean(c.miroir), etiquettes: { [t.c1]: '?', [t.c2]: `${c.b} cm`, [t.hyp]: `${c.hyp} cm` } });
-    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule ${t.c1}, arrondie au dixième.</span>`;
+    return `${figure}<span class="consigne-physique">Le triangle ${t.nom} est rectangle en ${t.droit}. Calcule la longueur ${t.c1}, arrondie au dixième.</span>`;
   },
   attendu: (c) => Math.sqrt(c.hyp * c.hyp - c.b * c.b),
   faux(c) {
@@ -365,10 +371,10 @@ const GN_PYTHA_COTE_ARRONDI = complete(gabaritCalcul({
     const d = c.hyp * c.hyp - c.b * c.b;
     return [
       `${t.c1}² = ${t.hyp}² − ${t.c2}² = ${c.hyp}² − ${c.b}² = ${c.hyp * c.hyp} − ${c.b * c.b} = ${d}`,
-      `${t.c1} = √${d} ≈ ${fr(Math.sqrt(d))} cm, soit ${fr(Math.round(Math.sqrt(d) * 10) / 10)} cm au dixième.`,
+      `${t.c1} = √${d} ≈ ${approche(Math.sqrt(d))} cm, soit ${dixieme(Math.sqrt(d))} cm au dixième.`,
     ];
   },
-}), (c) => ({ etiquette: `${triangle(c).c1} =`, decimales: 1 }));
+}), (c) => ({ etiquette: `${triangle(c).c1} =`, decimales: 1, attendu: { valeur: Math.sqrt(c.hyp * c.hyp - c.b * c.b) } }));
 GN_PYTHA_COTE_ARRONDI.apres = APRES_ARRONDIS;
 
 /** Des situations où l'on cherche un côté de l'angle droit (hyp : la longueur donnée, b : l'autre côté donné). */
@@ -497,13 +503,14 @@ const GH_PYTHA_RECIPROQUE = {
     const [a, b, d] = (c.rectangle ? TRIPLETS[c.indice % 4] : PRESQUE[c.indice % PRESQUE.length]).map((x) => x * c.facteur);
     const calcul = `${d}² = ${d * d} ; ${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}.`;
     const options = [
-      { id: 'oui', html: 'Oui, l’angle est droit', code: c.rectangle ? null : 'RECTANGLE_A_TORT', message: c.rectangle ? null : 'Le carré de la diagonale n’est pas la somme des carrés des deux côtés : l’angle n’est pas droit.' },
-      { id: 'non', html: 'Non, l’angle n’est pas droit', code: c.rectangle ? 'RECIPROQUE_MANQUEE' : null, message: c.rectangle ? 'Le carré de la diagonale est bien la somme des carrés des deux côtés : d’après la réciproque du théorème de Pythagore, l’angle est droit.' : null },
+      // « la plus grande longueur » : chez le maçon, ce n'est pas une diagonale (relecture du 16/11).
+      { id: 'oui', html: 'Oui, l’angle est droit', code: c.rectangle ? null : 'RECTANGLE_A_TORT', message: c.rectangle ? null : 'Le carré de la plus grande longueur n’est pas la somme des carrés des deux autres : l’angle n’est pas droit.' },
+      { id: 'non', html: 'Non, l’angle n’est pas droit', code: c.rectangle ? 'RECIPROQUE_MANQUEE' : null, message: c.rectangle ? 'Le carré de la plus grande longueur est bien la somme des carrés des deux autres : d’après la réciproque du théorème de Pythagore, l’angle est droit.' : null },
     ];
     return { enonce: null, options, attendu: { choix: c.rectangle ? 'oui' : 'non' }, enonceHtml: situation(s.texte(a, b, d), s.question), calcul };
   },
   erreursConnues: (item) => item.options.filter((o) => o.code).map((o) => ({ reponse: { choix: o.id }, code: o.code, message: o.message })),
-  correction: (item) => ['La plus grande longueur est la diagonale : on compare son carré à la somme des carrés des deux autres.', item.calcul, item.attendu.choix === 'oui' ? 'Égalité : l’angle est droit (réciproque du théorème de Pythagore).' : 'Pas d’égalité : l’angle n’est pas droit.'],
+  correction: (item) => ['On compare le carré de la plus grande longueur à la somme des carrés des deux autres.', item.calcul, item.attendu.choix === 'oui' ? 'Égalité : l’angle est droit (réciproque du théorème de Pythagore).' : 'Pas d’égalité : l’angle n’est pas droit.'],
 };
 
 /** Les gabarits de géométrie, dans l'ordre du registre (gestes.js le vérifie). */
