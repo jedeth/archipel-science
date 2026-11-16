@@ -19,7 +19,7 @@
     <p id="apercu" class="bandeau-apercu" role="status" hidden>Aperçu de l’écran de <strong id="apercu-eleve"></strong> : tu peux tout essayer, rien n’est enregistré. <a href="/parent">Revenir à la page parent</a></p>
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
-      <button type="button" data-ecran="physique" aria-pressed="false">Physique</button>
+      <button type="button" data-ecran="physique" aria-pressed="false">Problèmes</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
       <button type="button" data-ecran="gestes" aria-pressed="false">Gestes</button>
       <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
@@ -75,16 +75,15 @@
     <section id="ecran-physique" class="ecran" hidden>
       <!-- La physique (tranche 10) : un accueil, un exercice en étapes, un bilan ; un seul à la fois. -->
       <div id="physique-accueil">
-        <h2>Physique : la chute libre</h2>
-        <p class="note">Quatre exercices sur un objet qui tombe. Chacun se fait en étapes : lire le modèle (quelle loi, quelle grandeur, quelle unité), puis faire le geste (isoler, calculer).</p>
-        <div class="actions">
-          <button type="button" id="physique-commencer" class="principal">Commencer</button>
-          <button type="button" id="physique-fiche-accueil">Relire la fiche</button>
-        </div>
+        <h2>Problèmes</h2>
+        <p class="note">Des exercices en étapes, comme sur une copie : lire la situation ou la figure, puis faire les gestes de calcul.</p>
+        <!-- Un bloc par modèle (chute libre, Pythagore…), selon la classe : ecran-physique.js. -->
+        <div id="physique-modeles"></div>
       </div>
       <div id="physique-exercice" hidden>
         <p class="physique-entete"><span id="physique-progres"></span><button type="button" id="physique-fiche">Fiche</button></p>
         <h2 id="physique-titre"></h2>
+        <div id="physique-figure"></div>
         <p id="physique-situation" class="situation"></p>
         <p id="physique-consigne" class="consigne"></p>
         <p id="physique-enonce" class="expression enonce"></p>

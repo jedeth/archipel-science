@@ -89,7 +89,11 @@ les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
 (trous, tuiles, chasse l'erreur) sur l'appareil ; un gabarit qui n'admet pas
 le mode forcé reçoit le mode admis le plus proche. « L'engin choisit » lui
 rend la main.
-L'onglet Physique propose une session de quatre exercices de chute libre
+L'onglet **Problèmes** (l'ancien onglet Physique, tranche 15) liste les modèles de la
+classe de l'élève : la chute libre (2nde) et **Pythagore** (4e : l'hypoténuse, un côté
+de l'angle droit, la réciproque, un problème à deux triangles, rédigés en étapes comme
+une copie, `client/donnees/pythagore.js`, `client/js/problemes-pythagore.js`).
+La chute libre propose une session de quatre exercices
 (temps de chute, vitesse à l'arrivée, hauteur, vitesse après une durée puis
 en km/h), chacun en étapes : quelle loi, quelle grandeur, isoler, calculer,
 quelle unité. La fiche du modèle s'ouvre d'office la première fois, à

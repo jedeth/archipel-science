@@ -97,7 +97,7 @@ button, input, select { font: inherit; color: inherit; }
   flex: 1;
   min-width: 0;   /* cinq onglets depuis la tranche 10 : à 390 px, ils doivent pouvoir rétrécir */
   padding: 8px 2px;
-  font-size: 0.9rem;
+  font-size: 0.82rem; /* « Problèmes » (tranche 15) doit tenir en entier à 390 px */
   border: 1px solid var(--bord);
   border-radius: var(--rayon);
   background: var(--fond-carte);
@@ -452,3 +452,10 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 /* Un bandeau discret en bas du ciel : c'est là qu'on fait glisser le vaisseau. */
 .ast-ciel.mode-vaisseau::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(158, 197, 255, 0.12)); pointer-events: none; }
 .ast-feu { display: block; width: 100%; margin-top: 8px; font-size: 1.1rem; }
+
+/* ── L'onglet Problèmes (tranche 15) : un bloc par modèle ── */
+#physique-modeles .modele { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); padding: 12px 16px; margin: 12px 0; }
+#physique-modeles .modele h3 { margin: 0 0 4px; }
+#physique-modeles .actions { margin: 8px 0 0; flex-wrap: wrap; }
+#physique-modeles .relire { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#physique-figure .figure { margin: 4px 0 0; }

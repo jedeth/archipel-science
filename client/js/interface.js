@@ -27,9 +27,8 @@ import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
 import { preparerPhysique } from './ecran-physique.js';
 import { noterItemDetour } from './routage.js';
-import { modeleAccessible } from './classes.js';
 import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './asteroides.js';
-import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
+import { exerciceParId, modelesAccessibles } from './physique.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -440,7 +439,9 @@ function travaillerGeste(code) {
 
 /** Le titre de l'exercice d'où vient le détour en cours, entre guillemets (espaces insécables : ils ne se séparent pas du titre). */
 function titreDuDetour(routage) {
-  return `«\u00a0${CHUTE_LIBRE.exercices[routage.exercice]?.titre ?? routage.exercice}\u00a0»`;
+  let titre = routage.exercice;
+  try { titre = exerciceParId(routage.exercice).exercice.titre; } catch { /* un exercice disparu : l'identifiant */ }
+  return `«\u00a0${titre}\u00a0»`;
 }
 
 /**
@@ -736,7 +737,8 @@ async function demarrer() {
   }
   // L'onglet Physique n'apparaît que si un modèle convient à la classe de l'élève
   // (décision du 16/11 : pas de chute libre en 4e). Sans classe, rien ne change.
-  document.querySelector('.onglets button[data-ecran="physique"]').hidden = !modeleAccessible(CHUTE_LIBRE, etat.classe);
+  // L'onglet Problèmes (tranche 15) : visible dès qu'un modèle convient à la classe.
+  document.querySelector('.onglets button[data-ecran="physique"]').hidden = modelesAccessibles(etat.classe).length === 0;
   surveillerSession();
   etat.progression = await stockage.charger();
   try {
@@ -773,6 +775,7 @@ async function demarrer() {
     travaillerGeste,
     gesteMaitrise: (code) => etatCompetence(etat.progression, code).maitrisee,
     partirEnDetour: travaillerDetour,
+    modeles: () => modelesAccessibles(etat.classe), // les modèles de la classe de l'élève
   });
   $('retour-exercice').addEventListener('click', revenirALExercice);
   $('reprendre-detour').addEventListener('click', travaillerDetour);

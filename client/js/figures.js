@@ -110,3 +110,64 @@ export function triangleRectangle({ droit, autres, proportions = [4, 3], etiquet
     + lettres + textes
     + '</svg>';
 }
+
+/**
+ * Une figure libre : des points, des segments, des angles droits codés, des
+ * longueurs. Pour les figures à plusieurs triangles (tranche 15 : deux triangles
+ * rectangles qui partagent un côté). Les coordonnées sont celles des maths (y vers
+ * le haut) ; la figure est mise à l'échelle pour remplir le cadre, sans déformer.
+ * Reçoit : {
+ *   points : { A: [x, y], … } ;
+ *   segments : [['A', 'B'], …] ;
+ *   anglesDroits : [[sommet, voisin1, voisin2], …] : un petit carré au sommet ;
+ *   etiquettes : { AB: '3 cm', AD: '?' } (côté nommé dans n'importe quel ordre).
+ * }
+ * Renvoie : une chaîne SVG.
+ */
+export function figureLibre({ points, segments, anglesDroits = [], etiquettes = {} }) {
+  // Des marges larges sur les côtés : une longueur écrite à gauche d'un côté
+  // vertical doit tenir dans le cadre (vu aux captures : « 12 cm » sortait).
+  const margeX = 60;
+  const margeY = 36;
+  const xs = Object.values(points).map(([x]) => x);
+  const ys = Object.values(points).map(([, y]) => y);
+  const [xmin, xmax, ymin, ymax] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const echelle = Math.min((LARGEUR - 2 * margeX) / (xmax - xmin || 1), (HAUTEUR - 2 * margeY) / (ymax - ymin || 1));
+  // Les points à l'écran : y retourné (l'écran descend), figure centrée.
+  const dx = (LARGEUR - (xmax - xmin) * echelle) / 2;
+  const dy = (HAUTEUR - (ymax - ymin) * echelle) / 2;
+  const ecran = Object.fromEntries(Object.entries(points).map(([nom, [x, y]]) => [nom, [dx + (x - xmin) * echelle, HAUTEUR - dy - (y - ymin) * echelle]]));
+  const centre = [Object.values(ecran).reduce((s, p) => s + p[0], 0) / xs.length, Object.values(ecran).reduce((s, p) => s + p[1], 0) / ys.length];
+
+  const traits = segments.map(([p, q]) => `<line class="cote" x1="${px(ecran[p][0])}" y1="${px(ecran[p][1])}" x2="${px(ecran[q][0])}" y2="${px(ecran[q][1])}" />`).join('');
+  // Le carré d'un angle droit : deux petits pas le long des deux côtés.
+  const carres = anglesDroits.map(([s, v1, v2]) => {
+    const [sx, sy] = ecran[s];
+    const pas = (v) => { const [vx, vy] = ecran[v]; const n = Math.hypot(vx - sx, vy - sy) || 1; return [((vx - sx) / n) * 13, ((vy - sy) / n) * 13]; };
+    const [ux, uy] = pas(v1);
+    const [wx, wy] = pas(v2);
+    return `<path class="angle-droit" d="M ${px(sx + ux)} ${px(sy + uy)} L ${px(sx + ux + wx)} ${px(sy + uy + wy)} L ${px(sx + wx)} ${px(sy + wy)}" />`;
+  }).join('');
+  const lettres = Object.entries(ecran).map(([nom, p]) => {
+    const [x, y] = versLExterieur(p, centre, 16);
+    return `<text class="sommet" x="${px(x)}" y="${px(y + 5)}" text-anchor="middle">${texte(nom)}</text>`;
+  }).join('');
+  // Les longueurs : au milieu du côté, poussées perpendiculairement, du côté opposé au centre de la figure.
+  const textes = segments.map(([p, q]) => {
+    const valeur = etiquettes[`${p}${q}`] ?? etiquettes[`${q}${p}`];
+    if (valeur === undefined) return '';
+    const [x1, y1] = ecran[p];
+    const [x2, y2] = ecran[q];
+    const milieu = [(x1 + x2) / 2, (y1 + y2) / 2];
+    let [nx, ny] = [-(y2 - y1), x2 - x1];
+    const n = Math.hypot(nx, ny) || 1;
+    [nx, ny] = [nx / n, ny / n];
+    if (nx * (milieu[0] - centre[0]) + ny * (milieu[1] - centre[1]) < 0) [nx, ny] = [-nx, -ny];
+    const ancre = nx > 0.5 ? 'start' : nx < -0.5 ? 'end' : 'middle';
+    const y = milieu[1] + ny * 10 + (ny > 0.5 ? 12 : ny < -0.5 ? -2 : 5);
+    const classe = valeur === '?' ? 'longueur inconnue' : 'longueur';
+    return `<text class="${classe}" x="${px(milieu[0] + nx * 10)}" y="${px(y)}" text-anchor="${ancre}">${texte(valeur)}</text>`;
+  }).join('');
+  const description = `Figure : ${Object.keys(points).join(', ')} ; angles droits en ${anglesDroits.map(([s]) => s).join(' et ')}.`;
+  return `<svg class="figure" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" role="img" aria-label="${texte(description)}">${traits}${carres}${lettres}${textes}</svg>`;
+}

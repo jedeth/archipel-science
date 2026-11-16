@@ -17,8 +17,8 @@ import { gesteParCode, verifierRegistre } from '../client/js/graphe.js';
 import { triangleRectangle } from '../client/js/figures.js';
 import { creerProgression, choisirItemGeste } from '../client/js/adaptatif.js';
 
-test('treize gabarits, famille géométrie, chacun d’un seul geste du registre ; le registre est sain', () => {
-  assert.deepEqual(GABARITS_GEOMETRIE.map((g) => g.id), ['GN_CARRE_DE', 'GN_RACINE_DE', 'GH_COTE_DU_CARRE', 'GN_PYTHA_EGALITE', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI', 'GH_PYTHA_HYPO', 'GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI', 'GH_PYTHA_COTE', 'GN_PYTHA_RECIPROQUE', 'GH_PYTHA_RECIPROQUE']);
+test('seize gabarits (trois de plus en tranche 15), famille géométrie, chacun d’un seul geste du registre ; le registre est sain', () => {
+  assert.deepEqual(GABARITS_GEOMETRIE.map((g) => g.id), ['GN_CARRE_DE', 'GN_RACINE_DE', 'GN_SOMME_CARRES', 'GH_COTE_DU_CARRE', 'GN_PYTHA_EGALITE', 'GN_PYTHA_CARRE_HYPO', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI', 'GH_PYTHA_HYPO', 'GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_CARRE_COTE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI', 'GH_PYTHA_COTE', 'GN_PYTHA_RECIPROQUE', 'GH_PYTHA_RECIPROQUE']);
   for (const g of GABARITS_GEOMETRIE) {
     assert.equal(g.famille, 'geometrie', g.id);
     assert.equal(g.competences.length, 1, g.id);
@@ -58,7 +58,7 @@ test('l’hypoténuse est en face de l’angle droit, et ni les lettres ni le c�
   const h = creerHasard(3);
   const egalites = new Set();
   for (let i = 0; i < 200; i++) {
-    const item = tirerItemPhysique(GABARITS_GEOMETRIE[3], h); // GN_PYTHA_EGALITE
+    const item = tirerItemPhysique(GABARITS_GEOMETRIE.find((g) => g.id === 'GN_PYTHA_EGALITE'), h);
     const juste = item.options.find((o) => o.code === null).html;
     const droit = item.enonceHtml.match(/rectangle en (\w)/)[1];
     const hyp = juste.split('²')[0];

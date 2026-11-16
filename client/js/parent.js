@@ -12,7 +12,7 @@ import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
 import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, resumePhysique, dessinerCourbe } from './suivi.js';
 import { GESTES } from './graphe.js';
-import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
+import { exerciceParId } from './physique.js';
 import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
@@ -105,7 +105,9 @@ function rendreResume() {
     const lignes = ph.exercices.filter((e) => e.detours).map((e) => {
       const d = e.detours;
       const moyenne = Math.round((d.items / d.declenches) * 10) / 10;
-      return `${CHUTE_LIBRE.exercices[e.id]?.titre ?? e.id} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
+      let titre = e.id;
+      try { titre = exerciceParId(e.id).exercice.titre; } catch { /* un exercice disparu : l'identifiant */ }
+      return `${titre} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
     });
     const geste = ph.gesteDetours ? ` Le geste qui provoque le plus de détours : ${GESTES[ph.gesteDetours.code]?.nom ?? ph.gesteDetours.code} (${ph.gesteDetours.nombre}).` : ' Aucun détour.';
     $('resume-physique').textContent = `Physique : ${faits} exercice${faits > 1 ? 's' : ''} fait${faits > 1 ? 's' : ''}.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;

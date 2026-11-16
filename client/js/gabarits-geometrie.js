@@ -21,10 +21,11 @@ import { gabaritCalcul, fabriquerItem } from './gabarits-physique.js';
 import { triangleRectangle } from './figures.js';
 
 /** Des jeux de trois lettres pour nommer les triangles (sans O, qu'on confond avec 0). */
-const JEUX_DE_LETTRES = [['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['D', 'E', 'F'], ['I', 'J', 'K'], ['M', 'N', 'P'], ['U', 'V', 'W']];
+// Le dernier, A-C-D, sert au second triangle du problème à deux triangles (tranche 15).
+export const JEUX_DE_LETTRES = [['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['K', 'L', 'M'], ['D', 'E', 'F'], ['I', 'J', 'K'], ['M', 'N', 'P'], ['U', 'V', 'W'], ['A', 'C', 'D']];
 
 /** Des triangles rectangles aux côtés entiers : [côté, côté, hypoténuse]. */
-const TRIPLETS = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [20, 21, 29]];
+export const TRIPLETS = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25], [15, 20, 25], [20, 21, 29]];
 
 /**
  * L'énoncé d'une situation concrète : du texte courant, pas une formule en gros
@@ -40,14 +41,14 @@ const cote = (p, q) => [p, q].sort().join('');
  * les trois, l'ordre des deux autres, et l'angle droit à gauche ou à droite.
  * Reçoit : le générateur. Renvoie : { jeu, droit, swap, miroir } (des entiers et un booléen : rejouable).
  */
-const tirerTriangle = (h) => ({ jeu: h.entier(0, JEUX_DE_LETTRES.length - 1), droit: h.entier(0, 2), swap: h.entier(0, 1), miroir: h.entier(0, 1) });
+export const tirerTriangle = (h) => ({ jeu: h.entier(0, JEUX_DE_LETTRES.length - 1), droit: h.entier(0, 2), swap: h.entier(0, 1), miroir: h.entier(0, 1) });
 
 /**
  * Le triangle d'un tirage : ses lettres et ses côtés nommés.
  * Reçoit : { jeu, droit, swap }. Renvoie : { nom (« EFG »), droit (« F »),
  *   autres ([horizontal, vertical]), hyp (« EG »), c1 (le côté horizontal), c2 (le vertical) }.
  */
-function triangle({ jeu, droit, swap }) {
+export function triangle({ jeu, droit, swap }) {
   const lettres = JEUX_DE_LETTRES[jeu];
   const d = lettres[droit];
   const reste = lettres.filter((l) => l !== d);
@@ -185,7 +186,7 @@ const GN_PYTHA_HYPO = complete(gabaritCalcul({
 }), (c) => ({ etiquette: `${triangle(c).hyp} =` })); // le champ dit quelle longueur on écrit : « EG = »
 
 /** Les deux côtés de l'angle droit d'un tirage, [horizontal, vertical], dans l'ordre tiré. */
-function cotesDuTriplet({ triplet, sensTriplet }) {
+export function cotesDuTriplet({ triplet, sensTriplet }) {
   const [a, b] = TRIPLETS[triplet];
   return sensTriplet ? [b, a] : [a, b];
 }
@@ -418,7 +419,7 @@ const GH_PYTHA_COTE = complete(gabaritCalcul({
 // ── G_PYTHA_RECIPROQUE : le triangle est-il rectangle ? ──
 
 /** Des triangles qui ne sont pas rectangles, proches de triangles qui le sont. */
-const PRESQUE = [[6, 8, 11], [5, 12, 14], [7, 9, 12], [4, 6, 7], [8, 10, 13], [9, 12, 16], [5, 11, 13]];
+export const PRESQUE = [[6, 8, 11], [5, 12, 14], [7, 9, 12], [4, 6, 7], [8, 10, 13], [9, 12, 16], [5, 11, 13]];
 
 /**
  * Le triangle de la réciproque : trois longueurs placées sur ses trois côtés.
@@ -426,7 +427,7 @@ const PRESQUE = [[6, 8, 11], [5, 12, 14], [7, 9, 12], [4, 6, 7], [8, 10, 13], [9
  *   dans l'ordre d'affichage, grand (le nom du plus grand côté), oppose (le sommet en face),
  *   autres (les deux autres côtés), rectangle (booléen) }.
  */
-function triangleReciproque({ jeu, rectangle, indice, ordre }) {
+export function triangleReciproque({ jeu, rectangle, indice, ordre }) {
   const lettres = JEUX_DE_LETTRES[jeu];
   const longueurs = rectangle ? TRIPLETS[indice % TRIPLETS.length] : PRESQUE[indice % PRESQUE.length];
   const noms = [cote(lettres[0], lettres[1]), cote(lettres[1], lettres[2]), cote(lettres[0], lettres[2])];
@@ -513,11 +514,83 @@ const GH_PYTHA_RECIPROQUE = {
   correction: (item) => ['On compare le carré de la plus grande longueur à la somme des carrés des deux autres.', item.calcul, item.attendu.choix === 'oui' ? 'Égalité : l’angle est droit (réciproque du théorème de Pythagore).' : 'Pas d’égalité : l’angle n’est pas droit.'],
 };
 
+// ── Tranche 15 : les carrés qu'on calcule en rédigeant (« BC² = 3² + 4² = ? ») ──
+
+/** BC² = AB² + AC² = ? : remplacer par les longueurs et calculer le carré de l'hypoténuse. */
+const GN_PYTHA_CARRE_HYPO = complete(gabaritCalcul({
+  id: 'GN_PYTHA_CARRE_HYPO', competences: ['G_PYTHA_HYPOTENUSE'], habille: false, inconnue: 'carré', unite: null, entier: true,
+  tirer: (h) => ({ ...tirerTriangle(h), triplet: h.entier(0, TRIPLETS.length - 1), sensTriplet: h.entier(0, 1) }),
+  enonceHtml(c) {
+    const t = triangle(c);
+    const [a, b] = cotesDuTriplet(c);
+    return situation(`Le triangle ${t.nom} est rectangle en ${t.droit}, avec ${t.c1} = ${a}\u00a0cm et ${t.c2} = ${b}\u00a0cm.`, `Calcule ${t.hyp}².`);
+  },
+  attendu: (c) => { const [a, b] = cotesDuTriplet(c); return a * a + b * b; },
+  faux(c) {
+    const [a, b] = cotesDuTriplet(c);
+    return [
+      { code: 'CARRES_OUBLIES', valeur: a + b, message: `Ce sont les carrés qu’on additionne : ${a}² + ${b}² = ${a * a} + ${b * b}.` },
+      { code: 'DOUBLE_AU_LIEU_CARRE', valeur: 2 * a + 2 * b, message: `${a}² = ${a} × ${a}, pas ${a} × 2.` },
+      { code: 'CARRE_DE_LA_SOMME', valeur: (a + b) * (a + b), message: `On additionne les carrés, on ne met pas la somme au carré : ${a}² + ${b}² n’est pas (${a} + ${b})².` },
+    ];
+  },
+  correction(c) {
+    const t = triangle(c);
+    const [a, b] = cotesDuTriplet(c);
+    return [`${t.hyp}² = ${t.c1}² + ${t.c2}² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}`];
+  },
+}), (c) => ({ etiquette: `${triangle(c).hyp}² =` }));
+
+/** AB² = BC² − AC² = ? : le carré d'un côté de l'angle droit. */
+const GN_PYTHA_CARRE_COTE = complete(gabaritCalcul({
+  id: 'GN_PYTHA_CARRE_COTE', competences: ['G_PYTHA_COTE'], habille: false, inconnue: 'carré', unite: null, entier: true,
+  tirer: (h) => ({ ...tirerTriangle(h), triplet: h.entier(0, TRIPLETS.length - 1), sensTriplet: h.entier(0, 1) }),
+  enonceHtml(c) {
+    const t = triangle(c);
+    const [, b] = cotesDuTriplet(c);
+    const hyp = TRIPLETS[c.triplet][2];
+    return situation(`Le triangle ${t.nom} est rectangle en ${t.droit}, avec ${t.hyp} = ${hyp}\u00a0cm et ${t.c2} = ${b}\u00a0cm.`, `Calcule ${t.c1}².`);
+  },
+  attendu: (c) => { const [a] = cotesDuTriplet(c); return a * a; },
+  faux(c) {
+    const [, b] = cotesDuTriplet(c);
+    const hyp = TRIPLETS[c.triplet][2];
+    return [
+      { code: 'SOMME_AU_LIEU_DIFFERENCE', valeur: hyp * hyp + b * b, message: `Pour un côté de l’angle droit, on retire : ${hyp}² − ${b}².` },
+      { code: 'SOUSTRACTION_A_L_ENVERS', valeur: b * b - hyp * hyp, message: `C’est du carré de l’hypoténuse qu’on retire l’autre : ${hyp}² − ${b}², pas ${b}² − ${hyp}².` },
+      { code: 'CARRES_OUBLIES', valeur: hyp - b, message: `Ce sont les carrés qu’on soustrait : ${hyp}² − ${b}² = ${hyp * hyp} − ${b * b}.` },
+    ];
+  },
+  correction(c) {
+    const t = triangle(c);
+    const [a, b] = cotesDuTriplet(c);
+    const hyp = TRIPLETS[c.triplet][2];
+    return [`${t.c1}² = ${t.hyp}² − ${t.c2}² = ${hyp}² − ${b}² = ${hyp * hyp} − ${b * b} = ${a * a}`];
+  },
+}), (c) => ({ etiquette: `${triangle(c).c1}² =` }));
+
+/** a² + b² = ? : la somme de deux carrés (la réciproque en a besoin). */
+const GN_SOMME_CARRES = {
+  ...gabaritCalcul({
+    id: 'GN_SOMME_CARRES', competences: ['G_CARRES'], habille: false, inconnue: 'somme', unite: null, entier: true,
+    etiquette: 'Résultat :',
+    tirer: (h) => ({ a: h.entier(2, 12), b: h.entier(2, 12) }),
+    enonceHtml: ({ a, b }) => `${a}² + ${b}²`,
+    attendu: ({ a, b }) => a * a + b * b,
+    faux: ({ a, b }) => [
+      { code: 'DOUBLE_AU_LIEU_CARRE', valeur: 2 * a + 2 * b, message: `${a}² = ${a} × ${a}, pas ${a} × 2.` },
+      { code: 'CARRE_DE_LA_SOMME', valeur: (a + b) * (a + b), message: `${a}² + ${b}², ce n’est pas (${a} + ${b})² : on calcule chaque carré, puis on additionne.` },
+    ],
+    correction: ({ a, b }) => [`${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b}`],
+  }),
+  famille: 'geometrie',
+};
+
 /** Les gabarits de géométrie, dans l'ordre du registre (gestes.js le vérifie). */
 export const GABARITS_GEOMETRIE = [
-  GN_CARRE_DE, GN_RACINE_DE, GH_COTE_DU_CARRE,
-  GN_PYTHA_EGALITE, GN_PYTHA_HYPO, GN_PYTHA_HYPO_ARRONDI, GH_PYTHA_HYPO,
-  GN_PYTHA_COTE_EGALITE, GN_PYTHA_COTE, GN_PYTHA_COTE_ARRONDI, GH_PYTHA_COTE,
+  GN_CARRE_DE, GN_RACINE_DE, GN_SOMME_CARRES, GH_COTE_DU_CARRE,
+  GN_PYTHA_EGALITE, GN_PYTHA_CARRE_HYPO, GN_PYTHA_HYPO, GN_PYTHA_HYPO_ARRONDI, GH_PYTHA_HYPO,
+  GN_PYTHA_COTE_EGALITE, GN_PYTHA_CARRE_COTE, GN_PYTHA_COTE, GN_PYTHA_COTE_ARRONDI, GH_PYTHA_COTE,
   GN_PYTHA_RECIPROQUE, GH_PYTHA_RECIPROQUE,
 ];
 
