@@ -114,7 +114,8 @@ réponse à trous ; chaque astéroïde porte un morceau (« 6x », « −15 ») 
 bon pour chaque trou, dans l'ordre. Les pièges sont tirés des erreurs connues et
 nommés quand on les touche. Arcade : la vitesse monte, trois pièges finissent la
 partie, seul un record monte (`client/js/asteroides.js`, réglages `BONUS_SERIE` et
-`ASTEROIDES_*` dans `CONFIG`). Elle ne compte pas dans la maîtrise.
+`ASTEROIDES_*` dans `CONFIG`). Elle ne compte pas dans la maîtrise. On peut aussi la
+lancer à la demande, dans les Réglages.
 
 Depuis la tranche 12, une troisième famille de gestes, la **géométrie** (pour la 4e) :
 les carrés et racines carrées, et le calcul de l'hypoténuse avec le théorème de
