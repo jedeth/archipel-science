@@ -441,3 +441,14 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .ast-message { min-height: 2.6em; margin: 8px 0; }
 .ast-message.juste { color: var(--juste); }
 .ast-message.faux { color: var(--faux); }
+
+/* ── Le vaisseau (tranche 14) ── */
+.ast-ciel.mode-vaisseau .asteroide { cursor: default; }
+.vaisseau { position: absolute; top: 0; left: 0; width: 48px; height: 44px; pointer-events: none; }
+.vaisseau svg { width: 100%; height: 100%; }
+.vaisseau .coque { fill: #9ec5ff; stroke: #e8f1ff; stroke-width: 1.5; }
+.vaisseau .hublot { fill: #ffd166; }
+.tir { position: absolute; top: 0; left: 0; width: 4px; height: 14px; border-radius: 2px; background: #ffd166; box-shadow: 0 0 6px #ffd166; pointer-events: none; }
+/* Un bandeau discret en bas du ciel : c'est là qu'on fait glisser le vaisseau. */
+.ast-ciel.mode-vaisseau::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(158, 197, 255, 0.12)); pointer-events: none; }
+.ast-feu { display: block; width: 100%; margin-top: 8px; font-size: 1.1rem; }
