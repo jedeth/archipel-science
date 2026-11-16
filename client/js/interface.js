@@ -28,6 +28,7 @@ import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
 import { preparerPhysique } from './ecran-physique.js';
 import { noterItemDetour } from './routage.js';
 import { modeleAccessible } from './classes.js';
+import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './asteroides.js';
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
 
 /** Les paliers de série salués par un petit effet. */
@@ -56,6 +57,7 @@ const etat = {
   perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, { geste, detour: true } du détour d'un exercice (tranche 11), ou null
   apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
   classe: null,        // la classe de l'élève (« 4e »), ou null : elle décide des modèles physiques montrés
+  asteroides: null,    // la partie bonus en cours (asteroides.js), ou null
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -64,6 +66,8 @@ function montrerEcran(nom) {
   // Quitter l'écran défi suspend la partie (le monstre attend) ; y revenir la reprend.
   const avant = document.querySelector('.ecran:not([hidden])')?.id;
   if (avant === 'ecran-defi' && nom !== 'defi') etat.defi?.suspendre();
+  // Quitter la partie bonus la termine (elle est courte, et elle n'a pas d'onglet où revenir).
+  if (avant === 'ecran-asteroides' && nom !== 'asteroides') etat.asteroides?.arreter();
   for (const section of document.querySelectorAll('.ecran')) section.hidden = section.id !== `ecran-${nom}`;
   if (nom === 'defi') etat.defi?.reprendre();
   // La fiche s'ouvre depuis la physique : c'est l'onglet Physique qui reste allumé.
@@ -152,6 +156,7 @@ function nouvelItem() {
   $('suivant').hidden = true;
   $('suivant').textContent = 'Suivant'; // un détour partiel l'avait renommé
   $('retour-exercice').hidden = true;
+  $('bonus-proposition').hidden = true;
   $('bilan').hidden = true;
   rendreReprise();
   etat.debut = Date.now();
@@ -180,6 +185,9 @@ async function valider() {
   etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
   if (statutDetour) afficherSuiteDetour(statutDetour);
+  // 15 justes d'affilée (et 30, 45…) : on PROPOSE la partie bonus. Pas pendant un
+  // détour : on est là pour revenir à un exercice. Pas en aperçu : rien n'y compte.
+  if (!detour && !etat.apercu && bonusPropose(serieAvant, etat.progression.serie)) $('bonus-proposition').hidden = false;
   rendreEntete();
   if (evolution.evolue) montrerEvolution(evolution.stade);
   if (diagnostic.juste && PALIERS_SERIE.includes(etat.progression.serie) && etat.progression.serie > serieAvant) {
@@ -520,6 +528,32 @@ function quitterAtelier() {
   nouvelItem();
 }
 
+// ── La partie bonus des astéroïdes (tranche 13) ──────────────────────────────
+
+/** Lance une partie : l'écran des astéroïdes, et la fin qui inscrit le score. */
+function jouerAsteroides() {
+  $('bonus-proposition').hidden = true;
+  $('ast-fin').hidden = true;
+  montrerEcran('asteroides');
+  etat.asteroides = lancerAsteroides({
+    section: $('ecran-asteroides'),
+    progression: () => etat.progression,
+    hasard,
+    surFin: finirAsteroides,
+  });
+}
+
+/** La fin d'une partie : le score inscrit (le record ne fait que monter), sauvegardé, montré. */
+async function finirAsteroides(partie) {
+  const { record, nouveauRecord } = enregistrerPartieBonus(etat.progression, partie, new Date().toISOString());
+  const q = partie.questions;
+  $('ast-fin-texte').textContent = `Partie finie : ${partie.score} points, ${q} question${q > 1 ? 's' : ''} réussie${q > 1 ? 's' : ''}.`;
+  $('ast-fin-record').textContent = nouveauRecord ? 'Nouveau record !' : `Ton record : ${record}.`;
+  $('ast-fin').hidden = false;
+  $('ast-rejouer').focus();
+  await sauvegarder();
+}
+
 // ── Défi ─────────────────────────────────────────────────────────────────────
 
 /**
@@ -738,6 +772,15 @@ async function demarrer() {
   $('retour-exercice').addEventListener('click', revenirALExercice);
   $('reprendre-detour').addEventListener('click', travaillerDetour);
   $('quitter-detour').addEventListener('click', quitterDetour);
+  $('bonus-jouer').addEventListener('click', jouerAsteroides);
+  $('bonus-plus-tard').addEventListener('click', () => { $('bonus-proposition').hidden = true; $('suivant').focus(); });
+  $('ast-rejouer').addEventListener('click', jouerAsteroides);
+  $('ast-retour').addEventListener('click', () => { montrerEcran('jeu'); nouvelItem(); });
+  // L'onglet du navigateur caché : les astéroïdes attendent ; visible à nouveau, ils repartent.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') etat.asteroides?.suspendre();
+    else if (!$('ecran-asteroides').hidden) etat.asteroides?.reprendre();
+  });
   await chargerDevoirs(); // après stockage.charger : l'avancement lit l'historique
   window.addEventListener('online', () => stockage.renvoyerSiAttente());
 

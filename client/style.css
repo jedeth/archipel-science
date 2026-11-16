@@ -405,3 +405,39 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .figure .sommet { fill: var(--texte); font-size: 17px; font-weight: 600; }
 .figure .longueur { fill: var(--texte-doux); font-size: 15px; }
 .figure .longueur.inconnue { fill: var(--accent); font-size: 18px; font-weight: 700; }
+
+/* ── La partie bonus des astéroïdes (tranche 13) ── */
+.bonus-proposition { margin-top: 12px; padding: 12px 16px; border-radius: var(--rayon); border: 2px dashed var(--accent); background: var(--fond-carte); }
+.bonus-proposition p { margin: 0 0 10px; }
+.bonus-proposition button { margin: 0 8px 4px 0; }
+#bonus-plus-tard, #ast-retour { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+.ast-tableau { display: flex; justify-content: space-between; margin: 8px 0 4px; font-weight: 600; }
+.ast-vies { color: var(--faux); letter-spacing: 2px; }
+.ast-enonce { margin: 4px 0 0; font-weight: 600; }
+.ast-reponse { margin: 0 0 8px; min-height: 1.8em; }
+.ast-trou { color: var(--texte-doux); padding: 0 4px; }
+.ast-trou-actif { color: var(--accent); border-bottom: 3px solid var(--accent); }
+.ast-rempli { color: var(--juste); font-weight: 600; }
+/* Le ciel : un fond de nuit, quel que soit le thème (des étoiles en dégradés, sans image). */
+.ast-ciel {
+  position: relative; height: 380px; overflow: hidden; border-radius: var(--rayon);
+  /* Des étoiles : de petits points blancs répétés en motif (vu aux captures : cinq points seuls ne se voyaient pas). */
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 1px, transparent 1.5px) 0 0 / 47px 53px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 1px, transparent 1.5px) 23px 31px / 71px 67px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.5px, transparent 2px) 11px 7px / 113px 97px,
+    linear-gradient(#0b1026, #1d1b3a);
+  touch-action: manipulation;
+}
+.asteroide {
+  position: absolute; top: 0; left: 0; min-width: 64px; min-height: 52px; padding: 8px 12px;
+  border: 2px solid #6b5a4a; border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, #a08a74, #5d4b3b); color: #fff;
+  font-size: 1.2rem; font-weight: 700; text-shadow: 0 1px 2px #000; cursor: pointer;
+}
+.asteroide:focus-visible { outline: 3px solid var(--focus); }
+.asteroide.piege { background: radial-gradient(circle at 35% 30%, #e07a5f, #8f2d1a); opacity: 0.6; }
+.asteroide.attrape { opacity: 0; transition: opacity 0.2s; }
+.ast-message { min-height: 2.6em; margin: 8px 0; }
+.ast-message.juste { color: var(--juste); }
+.ast-message.faux { color: var(--faux); }

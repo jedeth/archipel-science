@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 501 tests (node --test)
+    npm test                                      # 509 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -148,3 +148,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
 - **16/11/2026** — Saul de retour : progression de 4e écrite (maths et physique), questions à Jérôme.
 - **16/11/2026** — Tranche 12, 1re livraison : géométrie (carrés, hypoténuse), classe de l'élève, Physique masquée en 4e. Fusionnée pour test par Saul ; relecture avec la 2e livraison.
+- **16/11/2026** — Tranche 13 : partie bonus des astéroïdes (morceaux, arcade, proposée à 15 d'affilée). Relectures 12 et 13 à faire ensemble.

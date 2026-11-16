@@ -32,7 +32,8 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 11. `client/js/saisie.js` — ce que les deux écrans de jeu partagent (consignes, saisie, retour)
 12. `client/js/defi.js` — le mode défi : règles, scène du monstre, cycle
 13. `client/js/physique.js` — un exercice de physique en étapes : tiré, rejouable, jugé, déroulé
-   — puis `client/donnees/chute_libre.js` (le modèle : fiche, situations, exercices, en données),
+   — puis `client/js/asteroides.js` (la partie bonus : ses règles, puis sa scène)
+   et `client/donnees/chute_libre.js` (le modèle : fiche, situations, exercices, en données),
    `client/js/fiche.js` (la fiche en HTML), `client/js/routage.js` (le détour par l'atelier et le
    retour, en machine à états) et `client/js/ecran-physique.js` (l'onglet Physique à l'écran)
 14. `client/js/suivi.js` — le calcul du suivi (page parent)
@@ -106,6 +107,14 @@ Le dragon évolue avec les compétences maîtrisées et ne régresse jamais ;
 son nom se change dans les réglages. Le défi (un monstre qui avance, un
 record par niveau) se lance depuis la Carte sur un niveau dont toutes les
 compétences sont maîtrisées ; ses réglages sont dans `CONFIG` (`DEFI_*`).
+
+Depuis la tranche 13, une **partie bonus** : à 15 réponses justes d'affilée (puis 30,
+45…), l'écran propose une pluie d'astéroïdes. Un développement s'affiche avec sa
+réponse à trous ; chaque astéroïde porte un morceau (« 6x », « −15 ») ; on touche le
+bon pour chaque trou, dans l'ordre. Les pièges sont tirés des erreurs connues et
+nommés quand on les touche. Arcade : la vitesse monte, trois pièges finissent la
+partie, seul un record monte (`client/js/asteroides.js`, réglages `BONUS_SERIE` et
+`ASTEROIDES_*` dans `CONFIG`). Elle ne compte pas dans la maîtrise.
 
 Depuis la tranche 12, une troisième famille de gestes, la **géométrie** (pour la 4e) :
 les carrés et racines carrées, et le calcul de l'hypoténuse avec le théorème de

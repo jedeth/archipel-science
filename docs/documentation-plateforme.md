@@ -359,6 +359,28 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 13 — la partie bonus des astéroïdes (16 novembre 2026)
+
+Demandé par Jérôme : un petit jeu en récompense. Décisions : les astéroïdes portent
+des **morceaux** de réponse (on construit, comme avec les tuiles : le brief écarte le
+QCM) ; **arcade** (vitesse croissante, trois pièges et c'est fini, un record) ;
+**proposé** à 15 justes d'affilée, jamais imposé, ni pendant un détour ni en aperçu.
+
+- `asteroides.js` : les règles (proposer, préparer une manche : un trou par terme
+  d'un développement, le bon morceau et des pièges tirés des erreurs connues ;
+  attraper ; la vitesse ; le record, qui ne fait que monter) et la scène (des
+  boutons animés par requestAnimationFrame, suspendue quand l'onglet se cache,
+  ralentie si l'appareil demande moins d'animations).
+- `progression.bonus` : `{ record, parties }`. La partie ne touche ni aux fenêtres
+  de maîtrise ni à la série : c'est un jeu, pas un entraînement mesuré.
+- Première version sur les développements (niveaux 1, 2, 4) : ceux de Saul.
+
+**Vérifié** : 509 tests ; une partie jouée sur le serveur de test (proposition à 15,
+morceaux justes, piège nommé, trois vies, fin, record inscrit), captures lues en clair
+et en sombre. Vu aux captures : astéroïdes partis trop haut (ciel vide au début),
+étoiles invisibles ; corrigé. Relecture neuve à faire avec la seconde livraison de la
+tranche 12.
+
 ### Tranche 12 — Pythagore pour Saul, première livraison (16 novembre 2026)
 
 Saul (4e) rejoint le projet : progression écrite dans `docs/progression-4e-saul.md`
