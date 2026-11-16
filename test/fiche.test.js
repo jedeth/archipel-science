@@ -42,3 +42,13 @@ test('les textes sont échappés : un « < » dans les données ne casse pas la 
   modele.fiche.hypotheses = ['v < 300 m/s'];
   assert.ok(ficheHtml(modele).includes('v &lt; 300 m/s'));
 });
+
+test('la fiche de Pythagore (tranche 15) : des sections, et chaque ancre citée par un exercice existe', async () => {
+  const { PYTHAGORE } = await import('../client/donnees/pythagore.js');
+  const fiche = ficheHtml(PYTHAGORE, { nomDuGeste: (c) => c });
+  for (const [id, e] of Object.entries(PYTHAGORE.exercices)) {
+    for (const etape of e.etapes.filter((x) => x.type === 'lecture')) assert.ok(fiche.includes(`id="${idAncre(etape.ancre)}"`), `${id} : ${etape.ancre}`);
+  }
+  assert.ok(fiche.includes('BC² = AB² + AC²'));
+  for (const code of PYTHAGORE.gestes) assert.ok(fiche.includes(`data-geste="${code}"`), code);
+});

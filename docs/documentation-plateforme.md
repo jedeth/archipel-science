@@ -359,6 +359,28 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 15 — les problèmes rédigés de Pythagore, l'onglet Problèmes (16 novembre 2026)
+
+Décisions de Jérôme : l'onglet Physique devient **Problèmes** et liste les modèles de la
+classe de l'élève ; la **rédaction complète** en six étapes (le sommet de l'angle droit
+lu sur le codage, l'hypoténuse, l'égalité, le remplacement « BC² = 3² + 4² = ? », la
+racine, la conclusion avec l'unité) ; quatre exercices (hypoténuse, côté, réciproque,
+deux triangles).
+
+- `physique.js` devient un moteur à plusieurs modèles (`MODELES`, `exerciceParId`,
+  `modelesAccessibles`) ; les textes acceptent n'importe quelle `{clé}`. La chute libre
+  ne change pas (ses tests, intacts, le prouvent).
+- `client/donnees/pythagore.js` (fiche à sections, codes de lecture, exercices) et
+  `client/js/problemes-pythagore.js` (tirer, valeurs, coefficients des étapes, figure).
+- Trois gabarits de plus, qui s'entraînent aussi à l'atelier : `BC² = ?`, `AB² = ?`,
+  `a² + b² = ?` ; `figureLibre` (figures.js) pour deux triangles qui partagent un côté.
+- Le détour par l'atelier marche pour Pythagore comme pour la chute libre.
+
+**Vérifié** : 542 tests ; captures lues (onglet en 4e et sans classe, fiche à la
+première fois, étapes, proposition de détour, les trois figures à deux triangles). Vu
+aux captures : « Problèmes » tronqué dans l'onglet, « 12 cm » hors du cadre, un message
+qui renvoyait à une correction cachée.
+
 ### Tranche 12, seconde livraison — le côté, la réciproque, les arrondis (16 novembre 2026)
 
 - `G_PYTHA_COTE` : « quelle égalité donne le côté ? » (la somme au lieu de la

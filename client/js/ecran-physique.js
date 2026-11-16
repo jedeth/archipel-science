@@ -26,10 +26,10 @@
 //
 // À lire après physique.js et fiche.js ; interface.js s'en sert.
 
-import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
+
 import { CONFIG } from './adaptatif.js';
 import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
-import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue, inscrireDetour, inscrireResultatDetour } from './physique.js';
+import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue, inscrireDetour, inscrireResultatDetour, exerciceParId, LISTE_MODELES } from './physique.js';
 import { demarrerRoutage, reprendreExercice } from './routage.js';
 import { ficheHtml, idAncre } from './fiche.js';
 
@@ -56,7 +56,8 @@ const $ = (id) => document.getElementById(id);
  *   revenir : quand le détour est fini (ou abandonné en « partiel »).
  */
 export function preparerPhysique(options) {
-  const { hasard, progression, montrerEcran, nomDuGeste, surTentative, sauvegarder, travaillerGeste, gesteMaitrise, partirEnDetour } = options;
+  // modeles() : les modèles que l'élève voit (selon sa classe) ; tous par défaut.
+  const { hasard, progression, montrerEcran, nomDuGeste, surTentative, sauvegarder, travaillerGeste, gesteMaitrise, partirEnDetour, modeles = () => LISTE_MODELES } = options;
 
   // L'état de la session : ce qu'on est en train de faire.
   const etat = {
@@ -67,16 +68,26 @@ export function preparerPhysique(options) {
     saisie: null,         // le composant de saisie de l'étape
     debut: 0,             // l'horodatage de l'affichage de l'étape (temps de réponse, en silence)
     retourFiche: null,    // ce que fait le bouton « Revenir » de la fiche
+    modele: null,         // le modèle de la session (« chute_libre », « pythagore »), tranche 15
   };
 
   // ── La fiche ───────────────────────────────────────────────────────────────
 
-  // Le HTML de la fiche ne change pas : on le fabrique une fois. Ses boutons de
-  // gestes ouvrent l'atelier ; l'exercice en cours reste en mémoire.
-  $('fiche').innerHTML = ficheHtml(CHUTE_LIBRE, { nomDuGeste });
-  for (const bouton of $('fiche').querySelectorAll('[data-geste]')) {
-    bouton.addEventListener('click', () => travaillerGeste(bouton.dataset.geste));
+  /**
+   * Met dans l'écran la fiche d'un modèle (chaque modèle a la sienne depuis la
+   * tranche 15). Ses boutons de gestes ouvrent l'atelier ; l'exercice en cours
+   * reste en mémoire.
+   */
+  function preparerFiche(idModele) {
+    const modele = LISTE_MODELES.find((m) => m.id === idModele) ?? LISTE_MODELES[0];
+    $('fiche').innerHTML = ficheHtml(modele, { nomDuGeste });
+    for (const bouton of $('fiche').querySelectorAll('[data-geste]')) {
+      bouton.addEventListener('click', () => travaillerGeste(bouton.dataset.geste));
+    }
   }
+  /** Le modèle dont on parle en ce moment : celui de l'exercice, sinon de la session. */
+  const modeleCourant = () => etat.deroule?.exercice.modele ?? etat.modele ?? LISTE_MODELES[0].id;
+
   for (const id of ['fiche-revenir', 'fiche-revenir-haut']) {
     $(id).addEventListener('click', () => etat.retourFiche?.());
   }
@@ -85,7 +96,8 @@ export function preparerPhysique(options) {
    * Montre la fiche, à une ancre ou en haut.
    * Reçoit : l'ancre (ou null), le texte du bouton de retour, et ce qu'il fait.
    */
-  function ouvrirFiche(ancre, libelle, surRetour) {
+  function ouvrirFiche(ancre, libelle, surRetour, idModele = modeleCourant()) {
+    preparerFiche(idModele);
     for (const id of ['fiche-revenir', 'fiche-revenir-haut']) $(id).textContent = libelle;
     etat.retourFiche = surRetour;
     montrerEcran('fiche');
@@ -111,21 +123,36 @@ export function preparerPhysique(options) {
   }
 
   /**
-   * L'onglet s'affiche. La toute première fois, la fiche d'abord (« lecture
-   * guidée de trente secondes », décision de l'étape 0), puis l'accueil.
+   * L'accueil : un bloc par modèle que l'élève voit (sa classe en décide), avec
+   * « Commencer » et « Relire la fiche » (tranche 15 : l'onglet Problèmes).
    */
+  function rendreAccueil() {
+    const liste = $('physique-modeles');
+    liste.innerHTML = '';
+    for (const m of modeles()) {
+      const bloc = document.createElement('article');
+      bloc.className = 'modele';
+      bloc.innerHTML = `<h3></h3><p class="note"></p><div class="actions"><button type="button" class="principal">Commencer</button><button type="button" class="relire">Relire la fiche</button></div>`;
+      bloc.querySelector('h3').textContent = m.nom;
+      bloc.querySelector('p').textContent = m.description ?? '';
+      bloc.querySelector('.principal').addEventListener('click', () => commencer(m.id));
+      bloc.querySelector('.relire').addEventListener('click', () => ouvrirFiche(null, 'Revenir', () => montrerEcran('physique'), m.id));
+      liste.append(bloc);
+    }
+  }
+
+  /** L'onglet s'affiche : l'accueil à jour, ou le détour en cours. */
   function ouvrir() {
+    rendreAccueil();
     // Un détour en cours passe avant tout : l'exercice attend qu'on revienne.
     const routage = progression().routage_en_cours;
     if (routage) {
-      $('physique-en-detour-texte').textContent = `Un détour est en cours : ${nomDuGeste(routage.geste)}, pour revenir à «\u00a0${CHUTE_LIBRE.exercices[routage.exercice]?.titre ?? routage.exercice}\u00a0».`;
+      let titre = routage.exercice;
+      try { titre = exerciceParId(routage.exercice).exercice.titre; } catch { /* un exercice disparu : on garde l'identifiant */ }
+      $('physique-en-detour-texte').textContent = `Un détour est en cours : ${nomDuGeste(routage.geste)}, pour revenir à «\u00a0${titre}\u00a0».`;
       montrerPartie('detour');
     } else if (!$('physique-en-detour').hidden) {
       montrerPartie(etat.deroule ? 'exercice' : 'accueil'); // le détour a été effacé ailleurs (réinitialisation)
-    }
-    if (marquerFicheVue(progression(), new Date().toISOString().slice(0, 10))) {
-      sauvegarder();
-      ouvrirFiche(null, 'C’est parti', () => montrerEcran('physique'));
     }
   }
 
@@ -167,21 +194,33 @@ export function preparerPhysique(options) {
     inscrireDetour(progression(), deroule.exercice.id, deroule.detours[deroule.detours.length - 1]);
     sauvegarder();
     const ex = deroule.exercice;
+    etat.modele = ex.modele ?? 'chute_libre';
     $('physique-titre').textContent = ex.titre;
     // « On reprend : un galet… » : la situation continue la phrase, sans majuscule.
     // L'étape où l'on en était s'affiche juste en dessous : on ne la répète pas.
     const situation = ex.situation.charAt(0).toLowerCase() + ex.situation.slice(1);
     $('physique-situation').textContent = `On reprend : ${situation} ${ex.question}`;
+    $('physique-figure').innerHTML = ex.figure ?? '';
     montrerPartie('exercice');
     montrerEcran('physique');
     afficherEtape();
   }
 
-  /** Une nouvelle session : quatre exercices, dans un ordre tiré. */
-  function commencer() {
-    etat.ordre = ordreSession(hasard).slice(0, CONFIG.EXERCICES_PHYSIQUE_PAR_SESSION);
+  /**
+   * Une nouvelle session d'un modèle : ses exercices (quatre au plus), dans un
+   * ordre tiré. La toute première fois pour ce modèle, sa fiche d'abord (« lecture
+   * guidée de trente secondes », décision de l'étape 0).
+   */
+  function commencer(idModele = etat.modele ?? LISTE_MODELES[0].id) {
+    etat.modele = idModele;
+    etat.ordre = ordreSession(hasard, idModele).slice(0, CONFIG.EXERCICES_PHYSIQUE_PAR_SESSION);
     etat.rang = 0;
     etat.finis = [];
+    if (marquerFicheVue(progression(), new Date().toISOString().slice(0, 10), idModele)) {
+      sauvegarder();
+      ouvrirFiche(null, 'C’est parti', () => { montrerEcran('physique'); lancerExercice(); }, idModele);
+      return;
+    }
     lancerExercice();
   }
 
@@ -191,6 +230,8 @@ export function preparerPhysique(options) {
     const ex = etat.deroule.exercice;
     $('physique-titre').textContent = ex.titre;
     $('physique-situation').textContent = `${ex.situation} ${ex.question}`;
+    // La figure codée (Pythagore), au-dessus des étapes, tout du long.
+    $('physique-figure').innerHTML = ex.figure ?? '';
     montrerPartie('exercice');
     afficherEtape();
   }
@@ -245,9 +286,12 @@ export function preparerPhysique(options) {
       surTentative(etape.item, verdict, temps, $('physique-detour'));
       sauvegarder();
       const nom = nomDuGeste(etape.geste);
+      // Le message générique (« regarde le calcul ligne à ligne ») renverrait à une
+      // correction qu'on ne montre pas encore : on dit simplement que c'est faux.
+      const erreur = suite.verdict.code === 'CALCUL' ? 'Ce n’est pas le bon résultat.' : suite.verdict.message;
       $('physique-retour-message').textContent = suite.action === 'proposer'
-        ? `${suite.verdict.message} On s’entraîne sur «\u00a0${nom}\u00a0» et on revient ici, ou tu retentes ?`
-        : `${suite.verdict.message} On part s’entraîner sur «\u00a0${nom}\u00a0», puis on revient ici, avec les mêmes valeurs.`;
+        ? `${erreur} On s’entraîne sur «\u00a0${nom}\u00a0» et on revient ici, ou tu retentes ?`
+        : `${erreur} On part s’entraîner sur «\u00a0${nom}\u00a0», puis on revient ici, avec les mêmes valeurs.`;
       $('physique-detour').textContent = suite.action === 'proposer' ? 'On s’entraîne et on revient' : 'On y va';
       $('physique-detour').hidden = false;
       $('physique-retenter').hidden = suite.action !== 'proposer';
@@ -309,11 +353,11 @@ export function preparerPhysique(options) {
 
   // ── Les boutons ────────────────────────────────────────────────────────────
 
-  $('physique-commencer').addEventListener('click', commencer);
+
   $('physique-detour').addEventListener('click', partir);
   $('physique-retenter').addEventListener('click', afficherEtape); // même étape, saisie neuve ; un second échec impose le détour
   $('physique-reprendre-detour').addEventListener('click', partirEnDetour);
-  $('physique-encore').addEventListener('click', commencer);
+  $('physique-encore').addEventListener('click', () => commencer());
   $('physique-valider').addEventListener('click', valider);
   $('physique-suivant').addEventListener('click', suivant);
   $('physique-bilan-atelier').addEventListener('click', () => travaillerGeste($('physique-bilan-atelier').dataset.geste));
@@ -323,9 +367,7 @@ export function preparerPhysique(options) {
     ouvrirFiche(etape.ancre, 'Revenir à l’exercice', () => { montrerEcran('physique'); afficherEtape(); });
   });
   // « Fiche » à tout moment : on y va, on revient où l'on était, sans rien changer.
-  for (const id of ['physique-fiche', 'physique-fiche-accueil']) {
-    $(id).addEventListener('click', () => ouvrirFiche(null, 'Revenir', () => montrerEcran('physique')));
-  }
+  $('physique-fiche').addEventListener('click', () => ouvrirFiche(null, 'Revenir', () => montrerEcran('physique')));
 
   montrerPartie('accueil');
   return { ouvrir, revenir };

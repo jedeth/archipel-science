@@ -22,6 +22,7 @@
 export const CHUTE_LIBRE = {
   id: 'chute_libre',
   nom: 'Chute libre',
+  description: 'Un objet qui tombe : la durée de la chute, la hauteur, la vitesse à l’arrivée, en m/s et en km/h.',
   niveau_physique: 'Terminale (abordable dès la 2nde)',
   // La classe à partir de laquelle le modèle a du sens (client/js/classes.js) :
   // l'onglet Physique ne le montre pas à un élève plus jeune (Saul, en 4e).

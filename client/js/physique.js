@@ -26,14 +26,18 @@
 // À lire après gabarits-physique.js et adaptatif.js ; interface.js s'en sert.
 
 import { CHUTE_LIBRE } from '../donnees/chute_libre.js';
-import { construireItemPhysique, gabaritPhysiqueParId, REGLAGES } from './gabarits-physique.js';
+import { PYTHAGORE } from '../donnees/pythagore.js';
+import { fabriquerItem, REGLAGES } from './gabarits-physique.js';
+import { gabaritParId } from './graphe.js';
+import { tirerPythagore, valeursPythagore, figurePythagore } from './problemes-pythagore.js';
+import { modeleAccessible } from './classes.js';
 import { NATURES, proche } from './natures.js';
 import { formaterNombre, arrondirSignificatif } from './formules.js';
 import { MESSAGE_CALCUL } from './erreurs.js';
 
 const G = REGLAGES.G_TERRE;
 
-/** Les identifiants des exercices, dans l'ordre du fichier de données. */
+/** Les identifiants des exercices de la chute libre, dans l'ordre du fichier de données. */
 export const IDS_EXERCICES = Object.keys(CHUTE_LIBRE.exercices);
 
 /** Le message d'une valeur juste mais trop arrondie (une seule fois par étape). */
@@ -88,16 +92,77 @@ const COEFFICIENTS = {
  * {h} et {t} sont des données tirées (déjà « rondes ») ; {v} est arrondi à deux chiffres.
  */
 function remplir(texte, valeurs) {
+  if (typeof texte !== 'string') return texte;
   let rempli = texte;
   // Seulement les grandeurs que l'exercice connaît : E1 n'a pas de v.
   if (valeurs.h !== undefined) rempli = rempli.replaceAll('{h}', formaterNombre(valeurs.h));
   if (valeurs.t !== undefined) rempli = rempli.replaceAll('{t}', formaterNombre(valeurs.t));
   if (valeurs.v !== undefined) rempli = rempli.replaceAll('{v}', formaterNombre(valeurs.v, REGLAGES.CHIFFRES_SIGNIFICATIFS));
-  return rempli;
+  // Toute autre {clé} connue (tranche 15 : les lettres et longueurs de Pythagore) ;
+  // une clé inconnue reste telle quelle, pour qu'un test la voie.
+  return rempli.replace(/\{(\w+)\}/g, (tout, cle) => {
+    const v = valeurs[cle];
+    if (typeof v === 'number') return formaterNombre(v);
+    return typeof v === 'string' ? v : tout;
+  });
 }
 
 /** Arrondit au dixième, sans traîne flottante (2,3000000004 → 2,3). */
 const auDixieme = (x) => Math.round(x * 10) / 10;
+
+// ── Les modèles (tranche 15) ─────────────────────────────────────────────────
+// Le moteur des problèmes est commun ; chaque modèle dit comment tirer un
+// exercice, quelles valeurs ses textes citent, quels coefficients donner aux
+// gabarits de ses étapes, et quelle figure montrer. La chute libre n'a pas changé ;
+// Pythagore vient de problemes-pythagore.js.
+
+const MODELES = {
+  chute_libre: {
+    donnees: CHUTE_LIBRE,
+    tirer: tirerChuteLibre,
+    valeurs: (id, tirage) => VALEURS_DERIVEES[id](tirage),
+    coefficients: (definition, valeurs) => COEFFICIENTS[definition.gabarit](valeurs),
+    situation(exercice, tirage, valeurs) {
+      const situation = CHUTE_LIBRE.situations.find((s) => s.id === tirage.situation);
+      if (!situation) throw new Error(`Situation inconnue : ${tirage.situation}`);
+      return remplir(exercice.donnee === 'h' ? situation.hauteur : situation.duree, valeurs);
+    },
+    figure: () => null,
+  },
+  pythagore: {
+    donnees: PYTHAGORE,
+    tirer: (id, hasard) => construireExercice(id, tirerPythagore(id, hasard)),
+    valeurs: valeursPythagore,
+    coefficients: (definition, valeurs) => valeurs.coefficients[definition.ref],
+    situation: (exercice, tirage, valeurs) => remplir(exercice.enonce, valeurs),
+    figure: figurePythagore,
+  },
+};
+
+/** Les modèles, dans l'ordre d'affichage de l'onglet Problèmes : leurs données. */
+export const LISTE_MODELES = Object.values(MODELES).map((m) => m.donnees);
+
+/** Les modèles qu'un élève voit, selon sa classe (classes.js) ; tous sans classe. */
+export function modelesAccessibles(classe) {
+  return LISTE_MODELES.filter((m) => modeleAccessible(m, classe));
+}
+
+/** Les identifiants des exercices d'un modèle, dans l'ordre de son fichier. */
+export function idsExercices(idModele) {
+  return Object.keys(MODELES[idModele].donnees.exercices);
+}
+
+/**
+ * Le modèle d'un exercice, par son identifiant (ils sont uniques d'un modèle à
+ * l'autre : E1… pour la chute libre, P1… pour Pythagore).
+ * Reçoit : l'identifiant. Renvoie : { idModele, modele, exercice } ; lève s'il est inconnu.
+ */
+export function exerciceParId(id) {
+  for (const [idModele, modele] of Object.entries(MODELES)) {
+    if (modele.donnees.exercices[id]) return { idModele, modele, exercice: modele.donnees.exercices[id] };
+  }
+  throw new Error(`Exercice inconnu : ${id}`);
+}
 
 /**
  * Tire un exercice : une situation au hasard, puis la donnée dans la plage de
@@ -107,8 +172,12 @@ const auDixieme = (x) => Math.round(x * 10) / 10;
  * Renvoie : l'exercice construit (voir construireExercice).
  */
 export function tirerExercice(id, hasard) {
+  return exerciceParId(id).modele.tirer(id, hasard);
+}
+
+/** Le tirage d'un exercice de chute libre (voir tirerExercice). */
+function tirerChuteLibre(id, hasard) {
   const exercice = CHUTE_LIBRE.exercices[id];
-  if (!exercice) throw new Error(`Exercice inconnu : ${id}`);
   const ecarte = TIRAGES_ECARTES[id] ?? (() => false);
   // On tire jusqu'à tomber sur un tirage permis : les tirages écartés sont rares
   // (une valeur sur des dizaines), la boucle s'arrête vite.
@@ -136,53 +205,54 @@ function tirerDonnee(exercice, situation, hasard) {
  *            ancre?, item, table, correction, explication? }.
  */
 export function construireExercice(id, tirage) {
-  const exercice = CHUTE_LIBRE.exercices[id];
-  if (!exercice) throw new Error(`Exercice inconnu : ${id}`);
-  const situation = CHUTE_LIBRE.situations.find((s) => s.id === tirage.situation);
-  if (!situation) throw new Error(`Situation inconnue : ${tirage.situation}`);
-  const valeurs = VALEURS_DERIVEES[id](tirage);
+  const { idModele, modele, exercice } = exerciceParId(id);
+  const valeurs = modele.valeurs(id, tirage);
   return {
     id,
+    modele: idModele,
     titre: exercice.titre,
-    question: exercice.question,
+    question: remplir(exercice.question, valeurs),
     tirage: { ...tirage },
     valeurs,
-    situation: remplir(exercice.donnee === 'h' ? situation.hauteur : situation.duree, valeurs),
-    verification: exercice.verification,
-    // Une étape « quelle unité ? » plus loin : le calcul d'avant ne doit pas
-    // l'écrire à côté de son champ (« t = … s » donnerait la réponse).
-    etapes: exercice.etapes.map((definition, i) => construireEtape(id, definition, valeurs, {
-      uniteDemandeeEnsuite: exercice.etapes.slice(i + 1).some((e) => e.code === 'UNITE'),
+    situation: modele.situation(exercice, tirage, valeurs),
+    figure: modele.figure(id, tirage, valeurs), // du HTML (un SVG), ou null
+    verification: remplir(exercice.verification, valeurs),
+    // Une étape « quelle unité ? » (ou la conclusion, qui demande l'unité) plus
+    // loin : le calcul d'avant ne doit pas l'écrire à côté de son champ.
+    etapes: exercice.etapes.map((definition, i) => construireEtape(id, idModele, definition, valeurs, {
+      uniteDemandeeEnsuite: exercice.etapes.slice(i + 1).some((e) => e.code === 'UNITE' || e.code === 'CONCLUSION'),
     })),
   };
 }
 
 /** Construit une étape (lecture ou geste). */
-function construireEtape(idExercice, definition, valeurs, contexte) {
-  if (definition.type === 'lecture') return etapeLecture(definition);
-  return etapeGeste(idExercice, definition, valeurs, contexte);
+function construireEtape(idExercice, idModele, definition, valeurs, contexte) {
+  if (definition.type === 'lecture') return etapeLecture(definition, valeurs);
+  return etapeGeste(idExercice, idModele, definition, valeurs, contexte);
 }
 
 /**
  * Une étape de lecture : un item « choisir ». Les options gardent l'ordre du
  * fichier : c'est rendreChoix qui les mélange à l'affichage (l'item reste rejouable).
  */
-function etapeLecture(definition) {
+function etapeLecture(definition, valeurs) {
   const bonne = definition.options.find((o) => o.code === null);
+  // Les textes acceptent des {clés} (tranche 15 : « [{hyp}] », « en {droit} »).
+  const r = (texte) => remplir(texte, valeurs);
   return {
-    cle: definition.code,          // 'LOI', 'GRANDEUR', 'UNITE'
+    cle: definition.code,          // 'LOI', 'GRANDEUR', 'UNITE', 'HYPOTENUSE', 'CONCLUSION'…
     type: 'lecture',
     ancre: definition.ancre,       // où la fiche s'ouvre si l'étape est ratée
-    explication: definition.explication,
+    explication: r(definition.explication),
     item: {
       sens: 'choisir', mode: 'trous',
-      options: definition.options.map((o) => ({ id: o.id, html: o.html, code: o.code, message: o.message ?? null })),
+      options: definition.options.map((o) => ({ id: o.id, html: r(o.html), code: o.code, message: o.message ? r(o.message) : null })),
       attendu: { choix: bonne.id },
-      enonceHtml: definition.question,
+      enonceHtml: r(definition.question),
     },
     table: [],
     // Donnée au second échec seulement : la phrase, puis la réponse.
-    correction: [definition.explication],
+    correction: [r(definition.explication)],
   };
 }
 
@@ -202,10 +272,11 @@ function etapeLecture(definition) {
  * ni le champ de calcul ni la correction n'écrivent l'unité : ce serait donner
  * la réponse de l'étape suivante (relecture du 09/11).
  */
-function etapeGeste(idExercice, definition, valeurs, { uniteDemandeeEnsuite = false } = {}) {
-  const gabarit = gabaritPhysiqueParId(definition.gabarit);
-  const complet = construireItemPhysique(gabarit.id, COEFFICIENTS[gabarit.id](valeurs));
-  const commun = { modele: CHUTE_LIBRE.id, exercice: idExercice, enonceHtml: remplir(definition.question, valeurs), mode: 'trous' };
+function etapeGeste(idExercice, idModele, definition, valeurs, { uniteDemandeeEnsuite = false } = {}) {
+  // Le gabarit peut être de physique ou de géométrie (tranche 15) : graphe.js les réunit.
+  const gabarit = gabaritParId(definition.gabarit);
+  const complet = fabriquerItem(gabarit, MODELES[idModele].coefficients(definition, valeurs));
+  const commun = { modele: idModele, exercice: idExercice, enonceHtml: remplir(definition.question, valeurs), mode: 'trous' };
   const etape = { cle: definition.role.toUpperCase(), type: 'geste', role: definition.role, geste: definition.geste };
 
   if (definition.role === 'isoler') {
@@ -252,6 +323,9 @@ function sansUnite(lignes, unite, oter) {
  * la lucarne s'il y en a une (elle reste la dernière ligne, comme à l'atelier).
  */
 function avecArrondi(lignes, item) {
+  // Seulement pour un calcul décimal de physique : un choix (« quelle égalité ? »)
+  // ou un entier de géométrie (tranche 15) n'a pas de « chiffres significatifs ».
+  if (item.sens !== 'calculer' || item.entier || typeof item.decimales === 'number') return lignes;
   const fin = lignes.length > 0 && lignes[lignes.length - 1].startsWith('Lucarne') ? lignes.length - 1 : lignes.length;
   return [...lignes.slice(0, fin), ligneArrondi(item), ...lignes.slice(fin)];
 }
@@ -420,8 +494,8 @@ function terminer(deroule, ligne, resultat) {
  * Fisher-Yates : on tire au hasard qui va en dernière place, puis en avant-dernière…).
  * Reçoit : le générateur. Renvoie : une liste d'identifiants.
  */
-export function ordreSession(hasard) {
-  const ordre = [...IDS_EXERCICES];
+export function ordreSession(hasard, idModele = 'chute_libre') {
+  const ordre = idsExercices(idModele);
   for (let i = ordre.length - 1; i > 0; i--) {
     const j = hasard.entier(0, i);
     [ordre[i], ordre[j]] = [ordre[j], ordre[i]];
@@ -491,10 +565,18 @@ export function inscrireResultatDetour(progression, idExercice, resultat) {
  * Reçoit : la progression et la date du jour (« 2026-11-09 »).
  * Renvoie : vrai si c'était la première fois (il faut la montrer).
  */
-export function marquerFicheVue(progression, date) {
+export function marquerFicheVue(progression, date, idModele = 'chute_libre') {
   progression.physique ??= {};
-  if (progression.physique.fiche_vue_le) return false;
-  progression.physique.fiche_vue_le = date;
+  // La chute libre garde son champ d'origine (fiche_vue_le) ; les autres modèles,
+  // depuis la tranche 15, une date chacun dans fiches_vues.
+  if (idModele === 'chute_libre') {
+    if (progression.physique.fiche_vue_le) return false;
+    progression.physique.fiche_vue_le = date;
+    return true;
+  }
+  progression.physique.fiches_vues ??= {};
+  if (progression.physique.fiches_vues[idModele]) return false;
+  progression.physique.fiches_vues[idModele] = date;
   return true;
 }
 

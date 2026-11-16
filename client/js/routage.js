@@ -38,7 +38,7 @@ import { construireExercice } from './physique.js';
  */
 export function demarrerRoutage({ deroule, geste, session, date }) {
   return {
-    modele: 'chute_libre',
+    modele: deroule.exercice.modele ?? 'chute_libre', // la chute libre, ou Pythagore (tranche 15)
     exercice: deroule.exercice.id,
     tirage: { ...deroule.exercice.tirage },
     etape: deroule.index,

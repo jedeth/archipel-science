@@ -57,6 +57,8 @@ const liste = (lignes) => `<ul>${lignes.map((l) => `<li>${texte(l)}</li>`).join(
  */
 export function ficheHtml(modele = CHUTE_LIBRE, { nomDuGeste = (code) => code } = {}) {
   const { fiche } = modele;
+  // Une fiche « à sections » (Pythagore, tranche 15) : des titres et des lignes, rien d'autre.
+  if (fiche.sections) return ficheASections(modele, nomDuGeste);
   const lois = fiche.lois.map((loi) => {
     // La troisième loi a son « d'où vient-elle ? » : un <details> natif, qui
     // s'ouvre au toucher sans une ligne de JavaScript.
@@ -81,6 +83,25 @@ export function ficheHtml(modele = CHUTE_LIBRE, { nomDuGeste = (code) => code } 
   </section>
   <section id="${idAncre('ordres')}"><h3>Ordres de grandeur</h3>${liste(fiche.ordres_de_grandeur)}<p class="fiche-conseil">${texte(fiche.conseil)}</p></section>
   <section id="${idAncre('galilee')}"><h3>La lucarne de Galilée</h3>${liste(fiche.galilee)}</section>
+  <section id="${idAncre('gestes')}"><h3>Les gestes de ce modèle</h3><p>Touche un geste pour t’y entraîner.</p><ul class="fiche-liste-gestes">${gestes}</ul></section>
+</div>`;
+}
+
+/**
+ * Une fiche faite de sections génériques (client/donnees/pythagore.js) : chacune
+ * { ancre, titre, lignes }, puis les gestes du modèle en boutons, comme la chute libre.
+ * Reçoit : le modèle et nomDuGeste. Renvoie : une chaîne HTML.
+ */
+function ficheASections(modele, nomDuGeste) {
+  const sections = modele.fiche.sections
+    .map((s) => `<section id="${idAncre(s.ancre)}"><h3>${texte(s.titre)}</h3>${liste(s.lignes)}</section>`)
+    .join('');
+  const gestes = modele.gestes
+    .map((code) => `<li><button type="button" class="fiche-geste" data-geste="${code}">${texte(nomDuGeste(code))}</button></li>`)
+    .join('');
+  return `<div class="fiche">
+  <h2>${texte(modele.nom)}</h2>
+  ${sections}
   <section id="${idAncre('gestes')}"><h3>Les gestes de ce modèle</h3><p>Touche un geste pour t’y entraîner.</p><ul class="fiche-liste-gestes">${gestes}</ul></section>
 </div>`;
 }

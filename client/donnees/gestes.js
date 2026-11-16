@@ -261,10 +261,11 @@ export const GESTES = {
     annee_maths: '4e',
     prerequis: [],
     modeles: [],
-    gabarits_nus: ['GN_CARRE_DE', 'GN_RACINE_DE'],
+    gabarits_nus: ['GN_CARRE_DE', 'GN_RACINE_DE', 'GN_SOMME_CARRES'],
     gabarits_habilles: ['GH_COTE_DU_CARRE'],
     erreurs: {
       DOUBLE_AU_LIEU_CARRE: 'Le carré, c’est le nombre multiplié par lui-même : 7² = 7 × 7 = 49, pas 7 × 2.',
+      CARRE_DE_LA_SOMME: 'a² + b² n’est pas (a + b)² : on calcule chaque carré, puis on additionne.',
       MOITIE_AU_LIEU_RACINE: 'La racine carrée n’est pas la moitié : √64 = 8, car 8 × 8 = 64.',
       AIRE_DIVISEE_PAR_4: 'Diviser par 4 donne le côté à partir du périmètre ; à partir de l’aire, on prend la racine carrée.',
     },
@@ -276,7 +277,7 @@ export const GESTES = {
     annee_maths: '4e',
     prerequis: ['G_CARRES'],
     modeles: [],
-    gabarits_nus: ['GN_PYTHA_EGALITE', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI'],
+    gabarits_nus: ['GN_PYTHA_EGALITE', 'GN_PYTHA_CARRE_HYPO', 'GN_PYTHA_HYPO', 'GN_PYTHA_HYPO_ARRONDI'],
     gabarits_habilles: ['GH_PYTHA_HYPO'],
     erreurs: {
       HYPOTENUSE_MAL_CHOISIE: 'L’hypoténuse est le côté en face de l’angle droit, le plus long.',
@@ -284,6 +285,8 @@ export const GESTES = {
       SOMME_DES_COTES: 'On n’additionne pas les longueurs : ce sont leurs carrés qui s’additionnent.',
       RACINE_OUBLIEE: 'Tu as trouvé le carré de l’hypoténuse : il reste à prendre la racine carrée.',
       TRONCATURE: 'Arrondir, ce n’est pas couper : regarde le chiffre suivant.',
+      DOUBLE_AU_LIEU_CARRE: 'Le carré, c’est le nombre multiplié par lui-même, pas multiplié par 2.',
+      CARRE_DE_LA_SOMME: 'On additionne les carrés, on ne met pas la somme au carré.',
     },
   },
   G_PYTHA_COTE: {
@@ -293,7 +296,7 @@ export const GESTES = {
     annee_maths: '4e',
     prerequis: ['G_PYTHA_HYPOTENUSE'],
     modeles: [],
-    gabarits_nus: ['GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI'],
+    gabarits_nus: ['GN_PYTHA_COTE_EGALITE', 'GN_PYTHA_CARRE_COTE', 'GN_PYTHA_COTE', 'GN_PYTHA_COTE_ARRONDI'],
     gabarits_habilles: ['GH_PYTHA_COTE'],
     erreurs: {
       SOMME_AU_LIEU_DIFFERENCE: 'Pour un côté de l’angle droit, on retire le carré de l’autre côté au carré de l’hypoténuse.',
