@@ -36,6 +36,8 @@
     nbSuspendues = 0,         // combien de masses pendent au ressort
     nbDisponibles = 0,        // combien de masses restent dans la réserve
     masseEnGrammes = 100,     // la valeur gravée sur chaque masse
+    gravure = null,           // (scène 4) un autre texte à écrire sur les masses suspendues,
+                              // par exemple « ? » pour un objet de masse inconnue
     peutLire = false,         // le repère est-il touchable en ce moment ?
     peutSuspendre = false,    // peut-on prendre une masse dans la réserve ?
     loupe = false,            // la loupe est-elle affichée ?
@@ -295,8 +297,9 @@
     <!-- class:prenable entoure les masses de la couleur d'action quand on peut les saisir. -->
     <g transform="translate({X_RESSORT - LARG_MASSE / 2}, {yBout + 12 + i * PAS_MASSE})"
        class:prenable={peutTirer}>
-      <rect width={LARG_MASSE} height={HAUT_MASSE} rx="3" class="masse" />
-      <text x={LARG_MASSE / 2} y="15" class="gravure">{masseEnGrammes} g</text>
+      <rect width={LARG_MASSE} height={HAUT_MASSE} rx="3" class="masse" class:inconnue={gravure !== null} />
+      <!-- « ?? » : si aucune autre gravure n'est demandée, on écrit la masse en grammes. -->
+      <text x={LARG_MASSE / 2} y="15" class="gravure">{gravure ?? masseEnGrammes + " g"}</text>
     </g>
   {/each}
 
@@ -437,6 +440,8 @@
   .pointe-repere { fill: var(--repere); }
   .crochet   { stroke: #55606e; stroke-width: 2.2; }
   .masse     { fill: #b9bec6; stroke: #5c6370; stroke-width: 1.2; }
+  /* Scène 4 : l'objet de masse inconnue a une autre couleur que les masses marquées. */
+  .masse.inconnue { fill: #e8c58a; stroke: #8a5a14; }
   .gravure   { font-size: 10px; text-anchor: middle; fill: #2b2f36; font-weight: 600; pointer-events: none; }
   .titre-reserve { font-size: 9px; text-anchor: middle; fill: var(--encre-douce); }
 

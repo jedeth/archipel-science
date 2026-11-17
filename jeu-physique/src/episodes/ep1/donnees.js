@@ -287,3 +287,98 @@ export function carnetSimule() {
 
   return { lectureAVide: lectureAVide, mesures: mesures, g: g, forces: forces, k: k };
 }
+
+// ---- Les réglages et les valeurs de la scène 4 « le défi » -------------------
+// PROPOSITIONS DE CLAUDE (17 novembre 2026), À VALIDER PAR JÉRÔME.
+
+// La masse de l'objet inconnu, en grammes. Le joueur ne la voit jamais : il la
+// retrouve avec le ressort, puis la balance la confirme.
+export const MASSE_DE_L_OBJET = 250;
+
+// Les charges de la surcharge, en grammes : au-delà des 400 g de la scène 1.
+export const CHARGES_EN_SURCHARGE = [500, 600, 700];
+
+// La position du bout du ressort avec l'objet : une valeur LUE sur la règle.
+export function creerLectureObjet(nombre) {
+  return creerValeurLue({
+    symbole: "\\ell_{\\text{objet}}",
+    nom: "position du bout du ressort, avec l'objet",
+    nombre: nombre,
+    unite: "cm",
+    decimales: 1,
+    detail:
+      "Lue sur la règle, en face du repère rouge. La règle est graduée en millimètres : " +
+      "on retient la graduation la plus proche du repère."
+  });
+}
+
+// L'allongement du ressort avec l'objet : une valeur CALCULÉE, comme dans la scène 1.
+export function creerAllongementObjet(lectureObjet, lectureAVide, resultat) {
+  const difference = { nombre: resultat.nombre, unite: resultat.unite, decimales: 1 };
+  return creerValeurCalculee({
+    symbole: "x_{\\text{objet}}",
+    nom: "allongement du ressort, avec l'objet",
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: 1,
+    detail:
+      "Comme dans la scène 1 : la position lue avec l'objet, moins la position lue sans rien.",
+    operation:
+      "x_{\\text{objet}} = " + lectureObjet.symbole + " - " + lectureAVide.symbole + " = " +
+      nombreEnLatex(lectureObjet) + " - " + nombreEnLatex(lectureAVide) + " = " + nombreEnLatex(difference),
+    parents: [lectureObjet, lectureAVide]
+  });
+}
+
+// La force du ressort avec l'objet : une valeur CALCULÉE par la loi F = k x.
+export function creerForceObjet(k, allongementObjet, resultat) {
+  const force = { nombre: resultat.nombre, unite: resultat.unite, decimales: 2 };
+  return creerValeurCalculee({
+    symbole: "F_{\\text{objet}}",
+    nom: "force du ressort, avec l'objet",
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: 2,
+    detail:
+      "Par la loi du ressort : sa force vaut k fois son allongement. Giac convertit " +
+      "les centimètres en mètres.",
+    operation:
+      "F_{\\text{objet}} = k \\times x_{\\text{objet}} = " +
+      nombreEnLatex(k) + " \\times " + nombreEnLatex(allongementObjet) + " = " + nombreEnLatex(force),
+    parents: [k, allongementObjet]
+  });
+}
+
+// La masse de l'objet : une valeur CALCULÉE, la force divisée par g.
+export function creerMasseObjet(forceObjet, g, resultat) {
+  const masse = { nombre: resultat.nombre, unite: resultat.unite, decimales: 0 };
+  return creerValeurCalculee({
+    symbole: "m_{\\text{objet}}",
+    nom: "masse de l'objet, pesé avec le ressort",
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: 0,
+    detail:
+      "L'objet est immobile : la force du ressort est égale à son poids. Le poids vaut la " +
+      "masse multipliée par g : la masse est donc le poids divisé par g. Giac convertit " +
+      "les kilogrammes en grammes.",
+    operation:
+      "m_{\\text{objet}} = \\dfrac{F_{\\text{objet}}}{g} = \\dfrac{" +
+      nombreEnLatex(forceObjet) + "}{" + nombreEnLatex(g) + "} = " + nombreEnLatex(masse),
+    parents: [forceObjet, g]
+  });
+}
+
+// La masse de l'objet d'après la balance : une valeur LUE, sur un autre instrument.
+export function creerMasseBalance() {
+  return creerValeurLue({
+    symbole: "m_{\\text{balance}}",
+    nom: "masse de l'objet, lue sur une balance",
+    nombre: MASSE_DE_L_OBJET,
+    unite: "g",
+    decimales: 0,
+    detail:
+      "Lue sur l'écran d'une balance de cuisine, qui affiche au gramme près. C'est un " +
+      "autre instrument que le ressort : il sert ici à vérifier le résultat."
+  });
+}

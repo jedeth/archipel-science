@@ -109,3 +109,37 @@ export function masseEquivalente(ressort, positionEnCm) {
   // poids = masse × g, donc masse = poids / g. On repasse des kilogrammes aux grammes.
   return (poidsCompense / G_REEL) * 1000;
 }
+
+/*
+  LA SURCHARGE (scène 4, « le défi »)
+  ===================================
+  Un vrai ressort n'obéit à la loi « allongement proportionnel à la charge » que jusqu'à
+  une certaine charge. Au-delà, son métal se déforme pour de bon : il s'allonge PLUS que
+  la loi ne le prévoit, et il ne retrouve plus sa longueur à vide quand on le décharge.
+  Cette charge s'appelle la limite d'élasticité.
+
+  Le monde simulé imite ce comportement de façon simple : jusqu'à la limite, rien ne
+  change ; au-delà, on ajoute un supplément d'allongement qui grandit très vite.
+*/
+
+// La limite d'élasticité du ressort de l'épisode, en grammes.
+// Elle est placée juste au-dessus des 400 g de la scène 1 : toutes les mesures du
+// joueur restent donc dans le domaine où la loi est vraie.
+export const LIMITE_ELASTIQUE = 420;
+
+// Le réglage du supplément d'allongement, en centimètres par gramme au carré.
+const SUPPLEMENT = 0.00025;
+
+// De combien le ressort s'allonge-t-il, en tenant compte de la surcharge ?
+// Rend l'allongement en centimètres, sans l'arrondir.
+export function allongementEnSurcharge(ressort, masseEnGrammes) {
+  const prevu = allongement(ressort, masseEnGrammes);
+  if (masseEnGrammes <= LIMITE_ELASTIQUE) {
+    return prevu;
+  }
+  // Le dépassement : de combien de grammes la charge excède la limite.
+  const depassement = masseEnGrammes - LIMITE_ELASTIQUE;
+  // Le supplément grandit comme le carré du dépassement : deux fois plus de
+  // dépassement, quatre fois plus de supplément.
+  return prevu + SUPPLEMENT * depassement * depassement;
+}

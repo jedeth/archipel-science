@@ -19,12 +19,13 @@
   import Scene1Suspendre from "./episodes/ep1/Scene1Suspendre.svelte";
   import Scene2Fleches from "./episodes/ep1/Scene2Fleches.svelte";
   import Scene3Formule from "./episodes/ep1/Scene3Formule.svelte";
+  import Scene4Defi from "./episodes/ep1/Scene4Defi.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
   import { carnetSimule, pointsDuCarnet } from "./episodes/ep1/donnees.js";
 
   // ---- Les étapes de l'épisode, dans l'ordre ----------------------------------
-  const ETAPES = ["dispositif", "scene1", "scene2", "scene3", "suite"];
+  const ETAPES = ["dispositif", "scene1", "scene2", "scene3", "scene4", "suite"];
 
   // L'étape affichée : un des noms de la liste ci-dessus.
   let etape = $state(ETAPES[0]);
@@ -96,8 +97,10 @@
     <Scene2Fleches points={pointsDuCarnet(carnet.mesures)} auContinuer={() => etapeFinie()} />
   {:else if etape === "scene3"}
     <Scene3Formule {carnet} auContinuer={etapeFinie} />
+  {:else if etape === "scene4"}
+    <Scene4Defi {carnet} auContinuer={() => etapeFinie()} />
   {:else}
-    <p class="a-suivre">Fin de la scène 3. La suite de l'épisode arrive dans la prochaine version.</p>
+    <p class="a-suivre">Fin de la scène 4. La suite de l'épisode arrive dans la prochaine version.</p>
   {/if}
 </main>
 

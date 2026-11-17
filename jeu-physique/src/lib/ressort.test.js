@@ -8,7 +8,8 @@
 import { describe, it, expect } from "vitest";
 import {
   creerRessort, allongement, positionDuBout, lireRegle, G_REEL,
-  poids, forceDuRessort, sommeDesForces, masseEquivalente
+  poids, forceDuRessort, sommeDesForces, masseEquivalente,
+  allongementEnSurcharge, LIMITE_ELASTIQUE
 } from "./ressort.js";
 import { lireReponseAvecUnite, enEcritureGiac, uniteEnEcritureGiac } from "./giac.js";
 
@@ -96,6 +97,31 @@ describe("les forces sur les masses suspendues (scène 2)", () => {
   it("la masse équivalente retrouve la masse qui donne cette position", () => {
     expect(masseEquivalente(ressort, positionDuBout(ressort, 300))).toBeCloseTo(300, 9);
     expect(masseEquivalente(ressort, ressort.positionAVide)).toBeCloseTo(0, 9);
+  });
+});
+
+describe("la surcharge du ressort (scène 4)", () => {
+  const ressort = creerRessort();
+
+  it("ne change rien aux mesures de la scène 1", () => {
+    for (const masse of [0, 100, 200, 300, 400]) {
+      expect(allongementEnSurcharge(ressort, masse)).toBe(allongement(ressort, masse));
+    }
+    expect(LIMITE_ELASTIQUE).toBeGreaterThan(400);
+  });
+
+  it("au-delà de la limite, le ressort s'allonge plus que la loi ne le prévoit", () => {
+    for (const masse of [500, 600, 700]) {
+      expect(allongementEnSurcharge(ressort, masse)).toBeGreaterThan(allongement(ressort, masse));
+    }
+  });
+
+  it("l'écart à la loi grandit avec la charge", () => {
+    const ecart = (masse) => allongementEnSurcharge(ressort, masse) - allongement(ressort, masse);
+    expect(ecart(600)).toBeGreaterThan(ecart(500));
+    expect(ecart(700)).toBeGreaterThan(ecart(600));
+    // Avec 500 g : 80 g de dépassement, soit 0,00025 × 80 × 80 = 1,6 cm de supplément.
+    expect(ecart(500)).toBeCloseTo(1.6, 9);
   });
 });
 
