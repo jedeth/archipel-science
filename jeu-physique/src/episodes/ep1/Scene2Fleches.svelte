@@ -52,8 +52,10 @@
   } from "./donnees.js";
 
   // Ce que le composant parent nous donne :
-  //   points : les points mesurés dans la scène 1, [{ x: masse en g, y: allongement en cm }, …].
-  let { points = [] } = $props();
+  //   points      : les points mesurés dans la scène 1, [{ x: masse en g, y: allongement en cm }, …] ;
+  //   auContinuer : la fonction à appeler quand le joueur veut passer à la scène 3.
+  //                 Si le parent n'en donne pas (null), le bouton n'est pas affiché.
+  let { points = [], auContinuer = null } = $props();
 
   // ---- Le monde ---------------------------------------------------------------
   const ressort = creerRessort();
@@ -468,7 +470,11 @@
           </li>
         </ul>
       </div>
-      <p class="suite">Fin de la scène 2. La suite de l'épisode arrive dans la prochaine version.</p>
+      {#if auContinuer !== null}
+        <button class="bouton-principal" onclick={auContinuer}>Continuer : la formule</button>
+      {:else}
+        <p class="suite">Fin de la scène 2.</p>
+      {/if}
       <button class="bouton-secondaire" onclick={recommencer}>Recommencer la scène</button>
     {/if}
   </div>

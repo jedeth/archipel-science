@@ -10,7 +10,7 @@ import {
   creerRessort, allongement, positionDuBout, lireRegle, G_REEL,
   poids, forceDuRessort, sommeDesForces, masseEquivalente
 } from "./ressort.js";
-import { lireReponseAvecUnite, enEcritureGiac } from "./giac.js";
+import { lireReponseAvecUnite, enEcritureGiac, uniteEnEcritureGiac } from "./giac.js";
 
 describe("le ressort de l'épisode 1", () => {
   const ressort = creerRessort();
@@ -125,5 +125,17 @@ describe("écrire une valeur pour Giac", () => {
   it("fixe le nombre de décimales", () => {
     expect(enEcritureGiac({ nombre: 16.900000000000002, unite: "cm", decimales: 1 })).toBe("16.9_cm");
     expect(enEcritureGiac({ nombre: 100, unite: "g", decimales: 0 })).toBe("100_g");
+  });
+
+  it("met une unité composée entre parenthèses", () => {
+    expect(uniteEnEcritureGiac("cm")).toBe("_cm");
+    expect(uniteEnEcritureGiac("N/kg")).toBe("_(N/kg)");
+    expect(enEcritureGiac({ nombre: 10, unite: "N/kg", decimales: 0 })).toBe("10_(N/kg)");
+    expect(enEcritureGiac({ nombre: 9.81, unite: "N/kg", decimales: 2 })).toBe("9.81_(N/kg)");
+  });
+
+  it("lit une réponse dont l'unité est composée", () => {
+    expect(lireReponseAvecUnite("20.4081632653_(N/m)")).toEqual({ nombre: 20.4081632653, unite: "N/m" });
+    expect(lireReponseAvecUnite("1.0_N")).toEqual({ nombre: 1, unite: "N" });
   });
 });

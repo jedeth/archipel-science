@@ -11,6 +11,11 @@
 
   Utilisation, depuis un autre composant :
     <Formule latex="F = k\,x" />
+
+  FORMULE TOUCHABLE (scène 3). Si le LaTeX contient des étiquettes \htmlData{noeud=3}{x}
+  (voir src/lib/arbre.js), KaTeX entoure la lettre d'une balise portant data-noeud="3".
+  En donnant une fonction "auToucher", on est prévenu du numéro touché :
+    <Formule latex={…} auToucher={(numero) => …} />
 -->
 <script>
   import katex from "katex";
@@ -19,7 +24,21 @@
   //   latex : la formule, écrite en LaTeX ;
   //   bloc  : true pour une formule centrée sur sa propre ligne, false pour une formule
   //           glissée dans une phrase. Le "= false" est la valeur par défaut.
-  let { latex, bloc = false } = $props();
+  //   auToucher : (facultatif) la fonction à appeler quand le joueur touche une lettre
+  //               étiquetée. Elle reçoit le numéro du nœud touché.
+  let { latex, bloc = false, auToucher = null } = $props();
+
+  // Le joueur touche la formule : a-t-il touché une lettre étiquetée ?
+  function toucher(evenement) {
+    if (auToucher === null) { return; }
+    // closest remonte de l'endroit touché vers ses parents, jusqu'à trouver une balise
+    // qui porte l'attribut data-noeud. Il rend null s'il n'y en a pas.
+    const cible = evenement.target.closest("[data-noeud]");
+    if (cible !== null) {
+      // dataset.noeud est le texte de l'attribut ("3") ; Number le change en nombre (3).
+      auToucher(Number(cible.dataset.noeud));
+    }
+  }
 
   // $derived : une valeur calculée à partir d'autres. Svelte la recalcule tout seul
   // chaque fois que "latex" ou "bloc" change.
@@ -36,7 +55,8 @@
 
 <!-- {@html …} insère du code HTML tel quel. On ne l'utilise que pour du HTML fabriqué
      par KaTeX à partir de NOS formules, jamais pour un texte venu de l'extérieur. -->
-<span class="formule" class:bloc>{@html html}</span>
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<span class="formule" class:bloc class:touchable={auToucher !== null} onclick={toucher}>{@html html}</span>
 
 <style>
   .formule {
@@ -47,5 +67,23 @@
   .formule.bloc {
     display: block;
     text-align: center;
+  }
+
+  /* Les lettres touchables. :global(…) est nécessaire parce que ces balises sont fabriquées
+     par KaTeX, pas écrites dans ce fichier. La marge intérieure (padding) agrandit la zone
+     sensible : une lettre seule serait trop petite pour un doigt. */
+  .formule.touchable :global([data-noeud]) {
+    padding: 6px 12px;
+    border-radius: 10px;
+    /* Un fond à moitié transparent (le dernier nombre, 0.13, règle l'opacité) :
+       le trait de fraction, qui passe derrière, reste visible. */
+    background: rgba(29, 95, 191, 0.13);
+    cursor: pointer;
+  }
+
+  /* La lettre choisie par le joueur : fond de la couleur d'action, écriture blanche. */
+  .formule.touchable :global([data-noeud]:has(.choisi)) {
+    background: var(--action);
+    color: #ffffff;
   }
 </style>

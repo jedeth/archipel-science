@@ -116,11 +116,22 @@ export function lireReponseAvecUnite(reponse) {
   return { nombre: nombre, unite: unite };
 }
 
+// Écrit une unité comme Giac l'attend : un tiret bas, puis l'unité.
+//   "cm"    devient  "_cm"
+//   "N/kg"  devient  "_(N/kg)"
+// Une unité composée (avec une barre de division, par exemple) doit être mise entre
+// parenthèses : sans elles, Giac lirait « 10_N/kg » comme « 10 newtons, divisés par une
+// lettre kg », et non comme « 10 newtons par kilogramme ».
+export function uniteEnEcritureGiac(unite) {
+  const composee = unite.includes("/") || unite.includes("*") || unite.includes("^");
+  return composee ? "_(" + unite + ")" : "_" + unite;
+}
+
 // Écrit une valeur comme Giac l'attend : 16.9 cm devient "16.9_cm".
 // toFixed fixe le nombre de chiffres après la virgule, pour ne pas envoyer
 // à Giac des écritures comme 16.900000000000002.
 export function enEcritureGiac(valeur) {
-  return valeur.nombre.toFixed(valeur.decimales) + "_" + valeur.unite;
+  return valeur.nombre.toFixed(valeur.decimales) + uniteEnEcritureGiac(valeur.unite);
 }
 
 // Fait faire à Giac une opération entre deux valeurs qui portent des unités.
@@ -131,4 +142,30 @@ export async function calculerAvecUnites(valeurA, operateur, valeurB) {
   const commande = enEcritureGiac(valeurA) + operateur + enEcritureGiac(valeurB);
   const reponse = await demanderAGiac(commande);
   return lireReponseAvecUnite(reponse);
+}
+
+// Fait faire un calcul à Giac et demande le résultat dans une unité précise.
+//   expression : le calcul, en écriture Giac, par exemple "(1_N)/(4.9_cm)" ;
+//   unite      : l'unité voulue pour le résultat, par exemple "N/m".
+// Rend { nombre, unite }. C'est Giac qui fait les conversions (ici, des centimètres
+// en mètres) et qui refuse le calcul si les unités ne vont pas ensemble.
+//
+// Formes relevées le 17 novembre 2026 avec giac 1.9.0 :
+//   convert(100_g*10_(N/kg),_N)        →  "1.0_N"
+//   convert(1_N/4.9_cm,_(N/m))         →  "20.4081632653_(N/m)"
+//   convert(2.51_N/10_(N/kg),_g)       →  "251.0_g"
+//   convert(1_N+1_cm,_N)               →  "GIAC_ERROR: Some units could not be converted…"
+export async function calculerEnUnite(expression, unite) {
+  const commande = "convert(" + expression + "," + uniteEnEcritureGiac(unite) + ")";
+  const reponse = await demanderAGiac(commande);
+  return lireReponseAvecUnite(reponse);
+}
+
+// Demande à Giac si deux expressions littérales sont égales, quelles que soient les
+// valeurs des lettres. On lui fait simplifier leur différence : si elle vaut 0, elles
+// sont égales.   simplify((k*x)/x-k)  →  "0"
+// C'est ainsi que l'application vérifie chaque geste algébrique du joueur.
+export async function sontEgales(expressionA, expressionB) {
+  const reponse = await demanderAGiac("simplify((" + expressionA + ")-(" + expressionB + "))");
+  return reponse.trim() === "0";
 }

@@ -15,7 +15,10 @@
   Choix de grain (décision de Jérôme, 17 novembre 2026) : l'allongement n'est PAS lu
   directement. Il est obtenu par deux lectures et une soustraction.
 
-  Pour la scène 2 (« les flèches »), voir la fin du fichier : combien de masses pendent,
+  Pour la scène 3 (« la formule ») : g est une valeur ADMISE (10 N/kg par défaut, 9,81 N/kg
+  par un réglage) ; la force du ressort et le nombre k sont des valeurs CALCULÉES.
+
+  Pour la scène 2 (« les flèches »), voir plus bas : combien de masses pendent,
   l'échelle des flèches, et la liste de ce que la scène admet sans le démontrer.
   La scène 2 n'affiche AUCUN nombre : les forces n'y sont que des flèches. Leur valeur
   en newtons demande la valeur de g, qui n'arrive qu'à la scène 3.
@@ -153,21 +156,134 @@ export const ADMIS_SCENE_2 = [
   "Les flèches sont dessinées à côté des masses pour rester lisibles. En réalité, les deux forces agissent sur les masses, le long de la même verticale."
 ];
 
-// ---- Raccourci de développement -------------------------------------------
-// Rend les points que le joueur obtient en jouant la scène 1 sans se tromper :
-// [{ x: 100, y: 4.9 }, { x: 200, y: 9.8 }, …] (masse en grammes, allongement en centimètres).
-// Il sert uniquement à ouvrir la scène 2 directement pendant le développement
-// (voir src/App.svelte), sans rejouer la scène 1 à chaque essai.
-export function pointsSimulesDeLaScene1() {
-  const ressort = creerRessort();
-  const lectureAVide = lireRegle(positionDuBout(ressort, 0));
-  const points = [];
-  for (let numero = 1; numero <= NOMBRE_DE_MASSES; numero = numero + 1) {
-    const masse = numero * MASSE_MARQUEE;
-    const lecture = lireRegle(positionDuBout(ressort, masse));
-    // Math.round(… * 10) / 10 arrondit au dixième : cela efface les miettes de calcul
-    // de l'ordinateur (16.9 - 12 donne 4.899999999999999 et non 4.9).
-    points.push({ x: masse, y: Math.round((lecture - lectureAVide) * 10) / 10 });
+// ---- Les réglages et les valeurs de la scène 3 « la formule » ----------------
+
+// Les deux valeurs de g proposées au joueur, en newtons par kilogramme.
+// Décision de Jérôme (17 novembre 2026) : 10 par défaut, avec un commentaire sur l'arrondi,
+// qui sert à apprendre à manier les ordres de grandeur ; un réglage permet de revenir à 9,81.
+export const G_ARRONDI = 10;
+export const G_PRECIS = 9.81;
+
+// La raideur du second ressort, « plus raide », montré à la fin de la scène 3, en N/m.
+// Le double de celle du premier : sa droite est nettement plus redressée.
+export const RAIDEUR_DU_SECOND_RESSORT = 40;
+
+// L'intensité de la pesanteur g : une valeur ADMISE.
+//   precis : false pour la valeur arrondie (10 N/kg), true pour 9,81 N/kg.
+export function creerPesanteur(precis) {
+  if (precis) {
+    return creerValeurAdmise({
+      symbole: "g",
+      nom: "intensité de la pesanteur",
+      nombre: G_PRECIS,
+      unite: "N/kg",
+      decimales: 2,
+      detail:
+        "Valeur tirée d'une table : nous ne l'avons pas mesurée. Elle dit que, sur Terre, " +
+        "chaque kilogramme pèse environ 9,81 newtons. Elle change un peu selon l'endroit : " +
+        "de 9,78 à l'équateur à 9,83 aux pôles."
+    });
   }
-  return points;
+  return creerValeurAdmise({
+    symbole: "g",
+    nom: "intensité de la pesanteur, arrondie",
+    nombre: G_ARRONDI,
+    unite: "N/kg",
+    decimales: 0,
+    detail:
+      "Valeur admise ET arrondie. Mesurée avec soin, elle vaut environ 9,81 N/kg. On " +
+      "l'arrondit à 10 pour calculer de tête : l'erreur est de 2 %, ce qui suffit pour " +
+      "un ordre de grandeur. Le réglage de la scène permet de reprendre 9,81."
+  });
+}
+
+// La force du ressort pour une ligne du carnet : une valeur CALCULÉE.
+// Au repos, le ressort tire exactement autant que le poids des masses (scène 2) :
+// on calcule donc ce poids, la masse suspendue multipliée par g.
+//   resultat : { nombre, unite }, rendu par Giac.
+export function creerForce(numero, masseTotale, g, resultat) {
+  const symbole = "F_" + numero;
+  // La force est affichée avec autant de décimales que g : « 1 N » avec g = 10 N/kg,
+  // « 0,98 N » avec g = 9,81 N/kg.
+  const force = { nombre: resultat.nombre, unite: resultat.unite, decimales: g.decimales };
+  return creerValeurCalculee({
+    symbole: symbole,
+    nom: "force du ressort, avec " + numero + (numero > 1 ? " masses" : " masse"),
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: g.decimales,
+    detail:
+      "Au repos, le ressort tire exactement autant que le poids des masses : tu l'as vu " +
+      "dans la scène 2. On calcule donc ce poids : la masse suspendue, multipliée par g. " +
+      "Giac convertit les grammes en kilogrammes.",
+    operation:
+      symbole + " = " + masseTotale.symbole + " \\times g = " +
+      nombreEnLatex(masseTotale) + " \\times " + nombreEnLatex(g) + " = " + nombreEnLatex(force),
+    parents: [masseTotale, g]
+  });
+}
+
+// Le nombre k du ressort : une valeur CALCULÉE, la force divisée par l'allongement.
+// (Son nom, « raideur », n'est donné au joueur qu'à la trouvaille, à la fin de l'épisode.)
+export function creerRaideur(numero, force, allongement, resultat) {
+  const raideur = { nombre: resultat.nombre, unite: resultat.unite, decimales: 1 };
+  return creerValeurCalculee({
+    symbole: "k",
+    nom: "nombre k du ressort, d'après la ligne " + numero + " du carnet",
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: 1,
+    detail:
+      "La force du ressort, divisée par son allongement. Giac convertit les centimètres " +
+      "en mètres : k se donne en newtons par mètre.",
+    operation:
+      "k = \\dfrac{" + force.symbole + "}{" + allongement.symbole + "} = \\dfrac{" +
+      nombreEnLatex(force) + "}{" + nombreEnLatex(allongement) + "} = " + nombreEnLatex(raideur),
+    parents: [force, allongement]
+  });
+}
+
+// ---- Passer d'une scène à l'autre -------------------------------------------
+
+// Rend les points du graphique de la scène 1 à partir des lignes du carnet :
+// [{ x: 100, y: 4.9 }, …] (masse en grammes, allongement en centimètres).
+export function pointsDuCarnet(mesures) {
+  return mesures.map((m) => ({ x: m.masse.nombre, y: m.allongement.nombre }));
+}
+
+// Arrondit un nombre à tant de décimales. Sert à effacer les miettes de calcul de
+// l'ordinateur : 16.9 - 12 donne 4.899999999999999 et non 4.9.
+function arrondir(nombre, decimales) {
+  return Number(nombre.toFixed(decimales));
+}
+
+// RACCOURCI DE DÉVELOPPEMENT. Rend le carnet qu'un joueur obtient en jouant les scènes 1
+// et 3 sans se tromper, avec g = 10 N/kg. Il sert uniquement à ouvrir directement une étape
+// de l'épisode pendant le développement (voir src/App.svelte), sans rejouer tout ce qui
+// précède. Les calculs sont faits ici par JavaScript ; dans le jeu, c'est Giac qui les fait.
+export function carnetSimule() {
+  const ressort = creerRessort();
+  const lectureAVide = creerLecture(0, lireRegle(positionDuBout(ressort, 0)));
+
+  // La scène 1 : quatre masses, quatre lectures, quatre allongements.
+  const mesures = [];
+  let masseTotale = null;
+  for (let numero = 1; numero <= NOMBRE_DE_MASSES; numero = numero + 1) {
+    const ajoutee = creerMasseMarquee(numero);
+    masseTotale = creerMasseTotale(numero, masseTotale, ajoutee,
+      { nombre: numero * MASSE_MARQUEE, unite: "g" });
+    const lecture = creerLecture(numero, lireRegle(positionDuBout(ressort, numero * MASSE_MARQUEE)));
+    const allongement = creerAllongement(numero, lecture, lectureAVide,
+      { nombre: arrondir(lecture.nombre - lectureAVide.nombre, 1), unite: "cm" });
+    mesures.push({ masse: masseTotale, lecture: lecture, allongement: allongement });
+  }
+
+  // La scène 3 : g, les quatre forces, et k d'après la première ligne.
+  const g = creerPesanteur(false);
+  const forces = mesures.map((m, i) => creerForce(i + 1, m.masse, g,
+    { nombre: arrondir((m.masse.nombre / 1000) * g.nombre, g.decimales), unite: "N" }));
+  const k = creerRaideur(1, forces[0], mesures[0].allongement,
+    { nombre: arrondir(forces[0].nombre / (mesures[0].allongement.nombre / 100), 1), unite: "N/m" });
+
+  return { lectureAVide: lectureAVide, mesures: mesures, g: g, forces: forces, k: k };
 }

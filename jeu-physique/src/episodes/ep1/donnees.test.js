@@ -5,19 +5,30 @@
 */
 import { describe, it, expect } from "vitest";
 import {
-  MASSE_MARQUEE, NOMBRE_DE_MASSES, MASSES_SCENE_2, pointsSimulesDeLaScene1
+  MASSE_MARQUEE, NOMBRE_DE_MASSES, MASSES_SCENE_2, carnetSimule, pointsDuCarnet
 } from "./donnees.js";
 import { creerRessort, positionDuBout } from "../../lib/ressort.js";
 
-describe("le raccourci de développement vers la scène 2", () => {
+describe("le carnet simulé, raccourci de développement", () => {
   it("rend les points que donne la scène 1 jouée sans erreur", () => {
     // Ce sont les quatre lignes du carnet de la scène 1 : masse en grammes, allongement en cm.
-    expect(pointsSimulesDeLaScene1()).toEqual([
+    expect(pointsDuCarnet(carnetSimule().mesures)).toEqual([
       { x: 100, y: 4.9 },
       { x: 200, y: 9.8 },
       { x: 300, y: 14.7 },
       { x: 400, y: 19.6 }
     ]);
+  });
+
+  it("donne les forces et le nombre k de la scène 3, avec g = 10 N/kg", () => {
+    const carnet = carnetSimule();
+    expect(carnet.forces.map((f) => f.nombre)).toEqual([1, 2, 3, 4]);
+    // 1 N divisé par 4,9 cm, soit 0,049 m : 20,4 N/m.
+    expect(carnet.k.nombre).toBe(20.4);
+    expect(carnet.k.unite).toBe("N/m");
+    // k est une valeur calculée : ses parents sont la force et l'allongement.
+    expect(carnet.k.origine).toBe("calculee");
+    expect(carnet.k.parents.map((p) => p.symbole)).toEqual(["F_1", "x_1"]);
   });
 });
 

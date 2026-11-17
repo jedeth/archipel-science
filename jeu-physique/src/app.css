@@ -28,6 +28,7 @@
   --fleche-poids: #1f2430;    /* presque noir : le poids */
   --fleche-ressort: #00796b;  /* vert sarcelle : la force du ressort */
   --fleche-somme: #e65100;    /* orange vif : la somme des deux forces */
+  --fleche-ecart: #7b1fa2;    /* violet : l'écart à la position de repos (un déplacement) */
 }
 
 /* box-sizing : la largeur d'un élément compte sa bordure et sa marge intérieure,
@@ -87,4 +88,71 @@ button {
   color: var(--action);
   font-size: 16px;
   font-weight: 600;
+}
+
+/*
+  STYLES COMMUNS AUX ÉCRANS DE L'ÉPISODE (à partir de la scène 3)
+  ===============================================================
+  Les scènes 1 et 2 ont chacune leur propre copie de ces réglages. À partir de la scène 3,
+  ils sont écrits une seule fois ici, sous des noms qui commencent par « ecran ».
+*/
+
+/* Le cadre général d'un écran. */
+.ecran {
+  padding: 0 10px 20px 10px;
+}
+
+/* La consigne, en haut. Chaque écran peut lui donner une hauteur minimale. */
+.ecran-consigne {
+  margin: 0 0 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  font-size: 15px;
+}
+
+/* Le panneau du bas : les boutons et les remarques, empilés et centrés. */
+.ecran-panneau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Une remarque courte. */
+.ecran-note {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Un encadré blanc, pour un texte à lire tranquillement. */
+.ecran-encadre {
+  align-self: stretch;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--carte);
+  border: 1px solid var(--trait);
+  font-size: 14px;
+}
+
+/* Le carnet : un tableau de valeurs. */
+.ecran-carnet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ecran-carnet th {
+  padding: 2px 0;
+  font-weight: 600;
+  color: var(--encre-douce);
+  text-align: center;
+}
+
+.ecran-carnet td {
+  padding: 3px 2px;
+  text-align: center;
 }

@@ -26,8 +26,22 @@
     attendPari = false,     // le graphique attend-il un toucher en ce moment ?
     xDuPari = null,         // l'abscisse du point à deviner
     auParier = () => {},    // appelée avec { x, y } quand le joueur touche le graphique
-    curseur = null          // scène 2 : la position de l'anneau mobile, { x, y }, ou null
+    curseur = null,         // scène 2 : la position de l'anneau mobile, { x, y }, ou null
+    // Scènes 3 et 4 :
+    autresPoints = [],      // une seconde série de points, dessinés comme des carrés
+    droites = []            // des droites passant par l'origine : [{ pente: 0.2, sorte: "principale" }, …]
+                            // (sorte "secondaire" pour la droite de la seconde série)
   } = $props();
+
+  // Où une droite de pente donnée, partie de l'origine, sort-elle du cadre ?
+  // Elle sort par le bord droit (x = xMax) si elle est peu inclinée, par le bord du haut
+  // (y = yMax) si elle est très inclinée. Rend le point de sortie { x, y }.
+  function sortie(pente) {
+    if (pente * xMax <= yMax) {
+      return { x: xMax, y: pente * xMax };
+    }
+    return { x: yMax / pente, y: yMax };
+  }
 
   // Le cadre du tracé à l'intérieur du dessin : les marges laissent la place aux nombres.
   const GAUCHE = 38;
@@ -95,6 +109,17 @@
     </g>
   {/if}
 
+  <!-- Scènes 3 et 4 : les droites passant par l'origine, dessinées sous les points. -->
+  {#each droites as d (d.sorte)}
+    <line x1={px(0)} y1={py(0)} x2={px(sortie(d.pente).x)} y2={py(sortie(d.pente).y)}
+          class="droite {d.sorte}" />
+  {/each}
+
+  <!-- Scènes 3 et 4 : la seconde série de points, des carrés de 8 de côté centrés sur le point. -->
+  {#each autresPoints as p (p.x)}
+    <rect x={px(p.x) - 4} y={py(p.y) - 4} width="8" height="8" class="point-bis" />
+  {/each}
+
   <!-- Les points mesurés : des disques. -->
   {#each points as p (p.x)}
     <circle cx={px(p.x)} cy={py(p.y)} r="4.5" class="point" />
@@ -134,6 +159,11 @@
   .titre       { font-size: 9.5px; text-anchor: middle; fill: var(--encre); }
   .guide       { stroke: var(--action); stroke-width: 1.4; stroke-dasharray: 4 3; }
   .point       { fill: var(--calculee); stroke: #ffffff; stroke-width: 1; }
+  /* La seconde série : une autre forme ET une autre couleur, pour ne pas dépendre de la couleur seule. */
+  .point-bis   { fill: #d97706; stroke: #ffffff; stroke-width: 1; }
+  .droite      { stroke-width: 1.4; }
+  .droite.principale { stroke: var(--calculee); }
+  .droite.secondaire { stroke: #d97706; stroke-dasharray: 5 3; }
   .pari line   { stroke: #d97706; stroke-width: 2.4; stroke-linecap: round; }
   /* Le curseur a la couleur de la flèche du ressort : c'est le ressort qu'il décrit. */
   .rappel      { stroke: var(--fleche-ressort); stroke-width: 1.2; stroke-dasharray: 3 3; }

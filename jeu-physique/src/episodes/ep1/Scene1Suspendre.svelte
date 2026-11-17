@@ -17,8 +17,9 @@
     lire (à vide) → suspendre → lire → soustraire → suspendre → lire → soustraire → …
     … → parier → suspendre → lire → soustraire → fin
 
-  À la fin, un bouton propose de continuer vers la scène 2. La scène 1 lui transmet
-  alors ses points de mesure, par la fonction "auContinuer" reçue du composant parent.
+  À la fin, un bouton propose de continuer vers la scène 2. La scène 1 transmet alors
+  son carnet (la lecture à vide et les lignes de mesure) au composant parent, par la
+  fonction "auContinuer" : les scènes suivantes en ont besoin.
 -->
 <script>
   import Montage from "../../composants/Montage.svelte";
@@ -35,7 +36,7 @@
 
   // Ce que le composant parent nous donne :
   //   auContinuer : la fonction à appeler quand le joueur veut passer à la scène 2.
-  //                 On lui transmet les points du graphique. Si le parent n'en donne pas
+  //                 On lui transmet le carnet de la scène. Si le parent n'en donne pas
   //                 (null), le bouton « Continuer » n'est pas affiché.
   let { auContinuer = null } = $props();
 
@@ -207,11 +208,12 @@
     phase = "suspendre";
   }
 
-  // Le joueur passe à la scène 2 : on transmet au parent une COPIE des points du graphique.
-  // ({ ...p } fabrique un nouvel objet avec le même contenu que p : la scène 2 ne dépend
-  // ainsi plus de rien qui appartienne à la scène 1, qui va disparaître de l'écran.)
+  // Le joueur passe à la scène 2 : on transmet au parent une COPIE du carnet.
+  // $state.snapshot fabrique une copie ordinaire d'une boîte surveillée : les scènes
+  // suivantes ne dépendent ainsi plus de rien qui appartienne à la scène 1, qui va
+  // disparaître de l'écran.
   function continuer() {
-    auContinuer(points.map((p) => ({ ...p })));
+    auContinuer($state.snapshot({ lectureAVide: lectureAVide, mesures: mesures }));
   }
 
   // Remet la scène dans son état de départ.

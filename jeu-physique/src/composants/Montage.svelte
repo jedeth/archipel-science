@@ -54,7 +54,11 @@
     // Chaque nombre est une longueur EN CENTIMÈTRES DE RÈGLE, avec un signe :
     // positif = vers le bas, négatif = vers le haut. Une force à ne pas dessiner vaut null.
     // "proposition" à true dessine le ressort et la somme en pointillés (une hypothèse).
-    fleches = null
+    // "nomSomme" (facultatif) remplace le mot « somme » écrit à côté de sa flèche.
+    fleches = null,
+    // Scène 3 : dessiner la flèche de l'ÉCART, depuis cette position (en cm) jusqu'au bout
+    // du ressort. null pour ne pas la dessiner. Ce n'est pas une force mais un déplacement.
+    ecartDepuis = null
   } = $props();
 
   // ---- Dimensions du dessin -------------------------------------------------
@@ -314,8 +318,16 @@
       <!-- La somme des deux forces, dessinée à part, à la hauteur du milieu des masses. -->
       <Fleche x={X_SOMME} y={yCentreMasses} longueur={fleches.somme * PAR_CM}
               sorte="somme" proposition={fleches.proposition} />
-      <text x={X_SOMME - 8} y={yCentreMasses + 3.5} class="nom-fleche de-somme">somme</text>
+      <!-- « ?? » : si aucun autre nom n'est donné (nomSomme), on écrit « somme ». -->
+      <text x={X_SOMME - 8} y={yCentreMasses + 3.5} class="nom-fleche de-somme">{fleches.nomSomme ?? "somme"}</text>
     {/if}
+  {/if}
+
+  <!-- Scène 3 : la flèche de l'écart, entre la règle et le ressort. Elle part de la position
+       de référence et va jusqu'au bout du ressort : sa longueur est donc yBout moins le départ. -->
+  {#if ecartDepuis !== null}
+    <Fleche x={76} y={y(ecartDepuis)} longueur={yBout - y(ecartDepuis)} sorte="ecart" />
+    <text x="66" y={(y(ecartDepuis) + yBout) / 2 + 4} class="nom-fleche de-ecart">x</text>
   {/if}
 
   <!-- Scène 2 : la poignée, puis la zone où le doigt saisit. -->
@@ -460,6 +472,7 @@
   .nom-fleche.de-ressort { fill: var(--fleche-ressort); }
   /* text-anchor: end : le texte se termine au point indiqué, au lieu d'y commencer. */
   .nom-fleche.de-somme   { fill: var(--fleche-somme); text-anchor: end; }
+  .nom-fleche.de-ecart   { fill: var(--fleche-ecart); text-anchor: end; font-style: italic; font-size: 12px; }
 
   /* Scène 2 : l'anneau à saisir, de la couleur de tout ce qui se touche. */
   .fil-poignee    { stroke: var(--action); stroke-width: 1.6; }
