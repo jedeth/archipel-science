@@ -1,0 +1,24 @@
+# CE QUE GIT NE DOIT PAS ENREGISTRER
+# Chaque ligne désigne des fichiers ou des dossiers à ignorer.
+# Règle générale : on n'enregistre pas ce qui peut être refabriqué par une commande.
+
+# Les bibliothèques téléchargées par "npm install".
+node_modules/
+
+# L'application assemblée par "npm run build".
+dist/
+
+# Les réglages locaux des éditeurs (Android Studio, VS Code).
+.idea/
+.vscode/
+
+# L'archive d'origine de Giac : le fichier utile est déjà dans
+# jeu-physique/public/vendor/giac/. Son adresse est notée dans LISEZ-MOI.md.
+giacjs.tar.gz
+
+# Fichiers créés par Windows et macOS.
+Thumbs.db
+.DS_Store
+
+# Journaux.
+*.log

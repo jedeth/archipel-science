@@ -1,0 +1,120 @@
+/*
+  APPARENCE DE L'ÉCRAN D'ESSAI
+  ============================
+  Un fichier CSS est une liste de règles. Chaque règle a la forme :
+
+      sélecteur { propriété: valeur; }
+
+  Le sélecteur dit QUELS éléments de la page sont concernés
+  (par exemple "h2" = tous les titres de niveau 2, "#touche" = l'élément
+  dont l'id est "touche", ".formule" = tous les éléments de classe "formule").
+  Cet écran est volontairement simple : lisible, pas soigné.
+*/
+
+/* Le corps de la page : police lisible, marges, texte assez gros pour un téléphone. */
+body {
+  font-family: sans-serif;
+  font-size: 16px;
+  margin: 0;
+  padding: 12px 16px 40px 16px;   /* haut, droite, bas, gauche */
+  background: #ffffff;
+  color: #1a1a1a;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+/* Chaque bloc (A à E) est une "section" encadrée. */
+section {
+  border: 1px solid #b0b0b0;
+  border-radius: 8px;
+  padding: 8px 12px 12px 12px;
+  margin: 12px 0;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 4px 0 8px 0;
+}
+
+p {
+  margin: 6px 0;
+}
+
+/* Les petites légendes au-dessus des résultats. */
+.etiquette {
+  font-size: 13px;
+  color: #555555;
+  margin-top: 12px;
+}
+
+/* "pre" affiche un texte tel quel, avec une police à largeur fixe :
+   pratique pour lire une réponse de Giac au caractère près. */
+pre {
+  background: #f0f0f0;
+  padding: 8px;
+  margin: 4px 0;
+  border-radius: 4px;
+  font-size: 14px;
+  white-space: pre-wrap;      /* revient à la ligne au lieu de sortir de l'écran */
+  overflow-wrap: anywhere;    /* coupe même au milieu d'un mot très long */
+}
+
+/* Le champ de saisie prend toute la largeur. */
+input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;     /* la largeur compte la bordure et la marge intérieure */
+  font-size: 16px;
+  font-family: monospace;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+/* Les boutons : au moins 48 px de haut, la taille conseillée pour un doigt. */
+button {
+  min-height: 48px;
+  padding: 0 14px;
+  margin: 4px 4px 4px 0;
+  font-size: 16px;
+}
+
+/* Une boîte qui contient une formule dessinée par KaTeX. */
+.formule {
+  font-size: 22px;
+  padding: 8px 0;
+  overflow-x: auto;           /* si la formule est trop large, on peut la faire glisser */
+}
+
+/* La formule du bloc D est affichée en grand, pour être touchée au doigt. */
+.formule-touchable {
+  font-size: 44px;
+  text-align: center;
+  padding: 16px 0;
+}
+
+/* Chaque symbole étiqueté (KaTeX lui donne un attribut data-noeud) :
+   on lui ajoute une marge intérieure pour agrandir la zone sensible,
+   et un fond pâle pour VOIR cette zone pendant l'essai. */
+.formule-touchable [data-noeud] {
+  padding: 10px 8px;
+  background: #e6f0ff;
+  border-radius: 6px;
+}
+
+/* Le dernier symbole touché est mis en évidence. */
+.formule-touchable [data-noeud].choisi {
+  background: #ffd98a;
+}
+
+/* Les messages d'état : vert quand tout va bien, rouge en cas d'échec. */
+.ok {
+  color: #1a6b1a;
+  font-weight: bold;
+}
+
+.erreur {
+  color: #b00020;
+  font-weight: bold;
+}

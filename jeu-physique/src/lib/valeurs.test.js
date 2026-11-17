@@ -1,0 +1,81 @@
+/*
+  TESTS DES VALEURS ET DE LEUR ORIGINE
+  ====================================
+  Un test est un petit programme qui vérifie qu'un autre programme fait ce qu'on attend.
+  On les lance tous avec la commande "npm test".
+
+    describe("…")  regroupe des tests qui portent sur le même sujet ;
+    it("…")        décrit un comportement attendu, en une phrase ;
+    expect(a).toBe(b)  vérifie que a vaut exactement b ; sinon le test échoue.
+*/
+import { describe, it, expect } from "vitest";
+import {
+  creerValeurLue, creerValeurAdmise, creerValeurCalculee,
+  genealogie, formaterNombre, enTexte, enLatex
+} from "./valeurs.js";
+
+describe("l'origine d'une valeur", () => {
+  it("une valeur lue porte l'origine « lue »", () => {
+    const lecture = creerValeurLue({ symbole: "\\ell_0", nom: "position", nombre: 12, unite: "cm", decimales: 1 });
+    expect(lecture.origine).toBe("lue");
+    expect(lecture.parents.length).toBe(0);
+  });
+
+  it("une valeur admise porte l'origine « admise »", () => {
+    const masse = creerValeurAdmise({ symbole: "m", nom: "masse marquée", nombre: 100, unite: "g" });
+    expect(masse.origine).toBe("admise");
+  });
+
+  it("une valeur calculée garde ses parents", () => {
+    const a = creerValeurLue({ symbole: "a", nom: "a", nombre: 16.9, unite: "cm", decimales: 1 });
+    const b = creerValeurLue({ symbole: "b", nom: "b", nombre: 12, unite: "cm", decimales: 1 });
+    const x = creerValeurCalculee({ symbole: "x", nom: "allongement", nombre: 4.9, unite: "cm", decimales: 1, parents: [a, b] });
+    expect(x.origine).toBe("calculee");
+    expect(x.parents).toEqual([a, b]);
+  });
+
+  it("on ne peut pas créer une valeur calculée sans parents", () => {
+    expect(() => creerValeurCalculee({ symbole: "x", nom: "x", nombre: 1, unite: "cm" })).toThrow();
+  });
+
+  it("deux valeurs créées ont des numéros différents", () => {
+    const a = creerValeurAdmise({ symbole: "m", nom: "m", nombre: 100, unite: "g" });
+    const b = creerValeurAdmise({ symbole: "m", nom: "m", nombre: 100, unite: "g" });
+    expect(a.id).not.toBe(b.id);
+  });
+});
+
+describe("la généalogie d'une valeur", () => {
+  it("remonte jusqu'aux valeurs lues, sans doublon", () => {
+    const l0 = creerValeurLue({ symbole: "\\ell_0", nom: "à vide", nombre: 12, unite: "cm", decimales: 1 });
+    const l1 = creerValeurLue({ symbole: "\\ell_1", nom: "chargé", nombre: 16.9, unite: "cm", decimales: 1 });
+    const l2 = creerValeurLue({ symbole: "\\ell_2", nom: "chargé", nombre: 21.8, unite: "cm", decimales: 1 });
+    const x1 = creerValeurCalculee({ symbole: "x_1", nom: "allongement", nombre: 4.9, unite: "cm", decimales: 1, parents: [l1, l0] });
+    const x2 = creerValeurCalculee({ symbole: "x_2", nom: "allongement", nombre: 9.8, unite: "cm", decimales: 1, parents: [l2, l0] });
+    // Une valeur imaginaire qui dépend des deux allongements : l0 est un ancêtre commun.
+    const somme = creerValeurCalculee({ symbole: "s", nom: "somme", nombre: 14.7, unite: "cm", decimales: 1, parents: [x1, x2] });
+
+    const ancetres = genealogie(somme);
+    expect(ancetres.length).toBe(5);                       // x1, l1, l0, x2, l2
+    expect(ancetres.filter((v) => v === l0).length).toBe(1); // l0 n'est compté qu'une fois
+  });
+
+  it("une valeur lue n'a pas d'ancêtre", () => {
+    const l0 = creerValeurLue({ symbole: "\\ell_0", nom: "à vide", nombre: 12, unite: "cm" });
+    expect(genealogie(l0)).toEqual([]);
+  });
+});
+
+describe("l'écriture d'une valeur", () => {
+  it("un nombre s'écrit avec une virgule", () => {
+    expect(formaterNombre(16.9, 1)).toBe("16,9");
+    expect(formaterNombre(12, 1)).toBe("12,0");
+    expect(formaterNombre(100, 0)).toBe("100");
+  });
+
+  it("une valeur s'écrit en texte et en LaTeX", () => {
+    const l1 = creerValeurLue({ symbole: "\\ell_1", nom: "position", nombre: 16.9, unite: "cm", decimales: 1 });
+    expect(enTexte(l1)).toBe("16,9 cm");
+    expect(enLatex(l1)).toBe("\\ell_1 = 16{,}9\\,\\mathrm{cm}");
+  });
+});

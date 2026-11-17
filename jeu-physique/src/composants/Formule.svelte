@@ -1,0 +1,51 @@
+<!--
+  COMPOSANT « FORMULE »
+  =====================
+  Dessine une formule mathématique avec KaTeX.
+
+  COMMENT LIRE UN FICHIER .svelte
+  Un composant est un morceau d'écran réutilisable. Son fichier a trois parties :
+    <script>  le JavaScript : les données du composant et ce qu'il sait faire ;
+    le HTML   ce qui s'affiche, avec des accolades { } pour y glisser des données ;
+    <style>   l'apparence, qui ne s'applique qu'à ce composant.
+
+  Utilisation, depuis un autre composant :
+    <Formule latex="F = k\,x" />
+-->
+<script>
+  import katex from "katex";
+
+  // $props() rend les réglages que le composant parent nous a donnés.
+  //   latex : la formule, écrite en LaTeX ;
+  //   bloc  : true pour une formule centrée sur sa propre ligne, false pour une formule
+  //           glissée dans une phrase. Le "= false" est la valeur par défaut.
+  let { latex, bloc = false } = $props();
+
+  // $derived : une valeur calculée à partir d'autres. Svelte la recalcule tout seul
+  // chaque fois que "latex" ou "bloc" change.
+  // renderToString demande à KaTeX le code HTML qui dessine la formule.
+  let html = $derived(
+    katex.renderToString(latex, {
+      displayMode: bloc,
+      trust: true,          // autorise les commandes \htmlData, utiles pour les symboles touchables
+      strict: false,        // accepte ces commandes, qui ne font pas partie du LaTeX standard
+      throwOnError: false   // en cas d'erreur, affiche le texte en rouge au lieu de tout arrêter
+    })
+  );
+</script>
+
+<!-- {@html …} insère du code HTML tel quel. On ne l'utilise que pour du HTML fabriqué
+     par KaTeX à partir de NOS formules, jamais pour un texte venu de l'extérieur. -->
+<span class="formule" class:bloc>{@html html}</span>
+
+<style>
+  .formule {
+    display: inline-block;
+  }
+
+  /* class:bloc ajoute la classe "bloc" quand la variable bloc vaut true. */
+  .formule.bloc {
+    display: block;
+    text-align: center;
+  }
+</style>

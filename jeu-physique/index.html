@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  LA PAGE D'ENTRÉE DE L'APPLICATION
+  =================================
+  Cette page est presque vide, et c'est normal : elle ne contient qu'une boîte (id="app").
+  C'est le programme src/main.js qui remplit cette boîte, en y installant
+  le composant Svelte principal (src/App.svelte).
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+
+  <!-- Sur un téléphone : largeur de l'écran, pas de zoom de départ.
+       "viewport-fit=cover" laisse l'application s'étendre sous l'encoche de l'écran ;
+       "user-scalable=no" empêche le zoom à deux doigts, qui gênerait les gestes du jeu. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+
+  <title>Jeu de physique</title>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- type="module" : un fichier JavaScript moderne, qui peut en importer d'autres. -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

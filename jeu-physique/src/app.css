@@ -1,0 +1,84 @@
+/*
+  APPARENCE GÉNÉRALE
+  ==================
+  Les réglages communs à toute l'application. Chaque composant .svelte a en plus
+  son propre bloc <style>, qui ne s'applique qu'à lui.
+
+  Les couleurs sont déclarées une fois ici, sous forme de « variables » (--nom).
+  Ailleurs on écrit var(--nom) : pour changer une couleur partout, on ne la change qu'ici.
+*/
+
+:root {
+  --fond: #f7f5ef;            /* le fond de l'écran, un blanc cassé */
+  --carte: #ffffff;           /* le fond des panneaux */
+  --encre: #1f2430;           /* le texte */
+  --encre-douce: #5c6370;     /* le texte secondaire */
+  --trait: #c9c4b8;           /* les bordures */
+  --action: #1d5fbf;          /* les boutons et ce qui se touche */
+  --repere: #c62828;          /* le repère rouge du ressort */
+
+  /* Une couleur par origine de valeur. La couleur n'est jamais la seule indication :
+     la fiche d'origine écrit toujours le mot en toutes lettres. */
+  --lue: #0b6e4f;             /* vert : lue sur un instrument */
+  --calculee: #6a3fa0;        /* violet : calculée */
+  --admise: #a35a00;          /* brun orangé : admise */
+}
+
+/* box-sizing : la largeur d'un élément compte sa bordure et sa marge intérieure,
+   ce qui rend les mises en page bien plus prévisibles. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  /* Empêche le « rebond » de la page quand on tire vers le bas sur un téléphone. */
+  overscroll-behavior: none;
+  /* Empêche le téléphone de grossir le texte de sa propre initiative. */
+  -webkit-text-size-adjust: 100%;
+}
+
+#app {
+  min-height: 100%;
+}
+
+/* Tous les boutons : pas de style imposé par le téléphone, et pas de surbrillance
+   bleue au toucher (on gère nous-mêmes le retour visuel). */
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Le bouton d'action principal, utilisé dans plusieurs écrans. */
+.bouton-principal {
+  min-height: 48px;           /* la taille conseillée pour un doigt */
+  padding: 0 20px;
+  border: none;
+  border-radius: 24px;
+  background: var(--action);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.bouton-principal:disabled {
+  background: #9aa3b0;
+}
+
+.bouton-secondaire {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--action);
+  border-radius: 24px;
+  background: transparent;
+  color: var(--action);
+  font-size: 16px;
+  font-weight: 600;
+}

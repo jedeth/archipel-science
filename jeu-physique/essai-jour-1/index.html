@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+  ÉCRAN D'ESSAI DU JOUR 1
+  ========================
+  Cette page n'est pas le jeu. Elle sert à vérifier cinq choses sur le téléphone :
+    A. Giac (le moteur de calcul de Xcas) se charge-t-il, et en combien de temps ?
+    B. Giac calcule-t-il, et KaTeX dessine-t-il son résultat ?
+    C. Giac sait-il calculer avec des unités ?
+    D. Peut-on toucher un symbole d'une formule et savoir lequel ?
+    E. Combien de temps prennent le chargement et les calculs ?
+
+  Un fichier HTML décrit le CONTENU de la page (les titres, les boutons, les boîtes).
+  L'apparence est décrite dans css/essai.css, le comportement dans js/essai.js.
+-->
+<html lang="fr">
+<head>
+  <!-- L'encodage des caractères : UTF-8 permet les accents. -->
+  <meta charset="utf-8">
+
+  <!-- Sur un téléphone, on demande à la page de prendre la largeur de l'écran,
+       sans zoom de départ. Sans cette ligne, tout serait affiché en minuscule. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Essai Giac</title>
+
+  <!-- La feuille de style de KaTeX : elle place les symboles des formules
+       et déclare les polices mathématiques (dossier vendor/katex/fonts). -->
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+
+  <!-- Notre propre feuille de style, pour cet écran d'essai. -->
+  <link rel="stylesheet" href="css/essai.css">
+</head>
+
+<body>
+  <h1>Essai Giac + KaTeX</h1>
+
+  <!-- ===================== BLOC A : ÉTAT ===================== -->
+  <section>
+    <h2>A. État</h2>
+    <!-- L'attribut id donne un nom à la boîte : le JavaScript la retrouvera
+         grâce à ce nom pour y écrire un message. -->
+    <p id="etat-katex">KaTeX : pas encore vérifié</p>
+    <p id="etat-giac">Giac : en attente…</p>
+  </section>
+
+  <!-- ===================== BLOC B : CALCUL ===================== -->
+  <section>
+    <h2>B. Calcul</h2>
+    <!-- Un champ de saisie, déjà rempli avec la commande à essayer. -->
+    <input id="champ-calcul" type="text" value="factor(x^4-1)"
+           autocapitalize="off" autocomplete="off" spellcheck="false">
+    <!-- "disabled" grise le bouton tant que Giac n'est pas prêt. -->
+    <button id="bouton-calculer" class="besoin-giac" disabled>Calculer</button>
+
+    <p class="etiquette">Réponse brute de Giac :</p>
+    <pre id="calcul-brut">—</pre>
+
+    <p class="etiquette">Réponse de latex(…) :</p>
+    <pre id="calcul-latex">—</pre>
+
+    <p class="etiquette">La même, dessinée par KaTeX :</p>
+    <div id="calcul-katex" class="formule">—</div>
+  </section>
+
+  <!-- ===================== BLOC C : UNITÉS ===================== -->
+  <section>
+    <h2>C. Unités</h2>
+    <!-- Chaque bouton porte sa commande dans l'attribut data-commande.
+         Un attribut qui commence par "data-" est une étiquette libre :
+         le navigateur n'en fait rien, mais notre JavaScript peut la lire. -->
+    <button class="besoin-giac bouton-unite" data-commande="10_m/2_s" disabled>10_m/2_s</button>
+    <button class="besoin-giac bouton-unite" data-commande="mksa(3_J)" disabled>mksa(3_J)</button>
+    <button class="besoin-giac bouton-unite" data-commande="1_m+1_s" disabled>1_m+1_s</button>
+
+    <p class="etiquette">Réponses exactes de Giac :</p>
+    <pre id="unites-reponses">—</pre>
+  </section>
+
+  <!-- ===================== BLOC D : TOUCHER ===================== -->
+  <section>
+    <h2>D. Toucher</h2>
+    <p>Touche un symbole de la formule :</p>
+    <div id="formule" class="formule formule-touchable"></div>
+    <p id="touche">Tu n'as encore rien touché.</p>
+  </section>
+
+  <!-- ===================== BLOC E : MESURES ===================== -->
+  <section>
+    <h2>E. Mesures</h2>
+    <pre id="mesures">—</pre>
+  </section>
+
+  <!-- Les scripts sont placés à la fin : la page est ainsi déjà affichée
+       quand ils démarrent. -->
+
+  <!-- KaTeX : léger (moins de 300 ko), on le charge tout de suite. -->
+  <script src="vendor/katex/katex.min.js"></script>
+
+  <!-- Notre programme. C'est lui qui chargera Giac, APRÈS le premier affichage,
+       parce que Giac est un gros fichier. -->
+  <script src="js/essai.js"></script>
+</body>
+</html>

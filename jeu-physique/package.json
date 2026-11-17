@@ -1,0 +1,28 @@
+{
+  "name": "jeu-physique",
+  "version": "0.1.0",
+  "description": "Jeu mobile pour apprendre la physique en jouant. POC : épisode 1, le ressort de Hooke.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "android": "vite build && cap sync android"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@capacitor/android": "^8.6.2",
+    "@capacitor/cli": "^8.6.2",
+    "@capacitor/core": "^8.6.2",
+    "katex": "^0.19.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "svelte": "^5.57.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}
