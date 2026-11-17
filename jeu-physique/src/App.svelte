@@ -15,17 +15,28 @@
 <script>
   // onMount : une fonction de Svelte qui lance du code une fois le composant affiché.
   import { onMount } from "svelte";
+  import Accroche from "./episodes/ep1/Accroche.svelte";
   import Dispositif from "./episodes/ep1/Dispositif.svelte";
+  import Echauffement from "./episodes/ep1/Echauffement.svelte";
   import Scene1Suspendre from "./episodes/ep1/Scene1Suspendre.svelte";
   import Scene2Fleches from "./episodes/ep1/Scene2Fleches.svelte";
   import Scene3Formule from "./episodes/ep1/Scene3Formule.svelte";
   import Scene4Defi from "./episodes/ep1/Scene4Defi.svelte";
+  import Trouvaille from "./episodes/ep1/Trouvaille.svelte";
+  import CarteSouvenir from "./episodes/ep1/CarteSouvenir.svelte";
+  import Porte from "./episodes/ep1/Porte.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
   import { carnetSimule, pointsDuCarnet } from "./episodes/ep1/donnees.js";
 
   // ---- Les étapes de l'épisode, dans l'ordre ----------------------------------
-  const ETAPES = ["dispositif", "scene1", "scene2", "scene3", "scene4", "suite"];
+  // C'est l'ordre de la « matrice d'un épisode » du cadrage : accroche, dispositif,
+  // échauffement, puis les quatre scènes, la trouvaille, la carte souvenir et la porte.
+  const ETAPES = [
+    "accroche", "dispositif", "echauffement",
+    "scene1", "scene2", "scene3", "scene4",
+    "trouvaille", "carte", "porte"
+  ];
 
   // L'étape affichée : un des noms de la liste ci-dessus.
   let etape = $state(ETAPES[0]);
@@ -61,6 +72,17 @@
     etape = etapeDemandee;
   }
 
+  // Le joueur veut rejouer l'épisode : on vide le carnet et on revient à la première étape.
+  function recommencerLEpisode() {
+    carnet = { lectureAVide: null, mesures: [], g: null, forces: [], k: null };
+    etape = ETAPES[0];
+    window.scrollTo(0, 0);
+  }
+
+  // Le titre affiché en haut de l'écran. « Découverte avant le nom » : le nom du savant
+  // n'apparaît dans le titre qu'à partir de la trouvaille, quand le joueur l'a appris.
+  let nomConnu = $derived(ETAPES.indexOf(etape) >= ETAPES.indexOf("trouvaille"));
+
   // Le petit message d'état de Giac, en bas de l'écran. Utile pendant le développement.
   let messageGiac = $state("Giac : en attente…");
 
@@ -83,14 +105,18 @@
 
 <header>
   <p class="numero">Épisode 1</p>
-  <h1>Le ressort de Hooke</h1>
+  <h1>{nomConnu ? "Le ressort de Hooke" : "Le message codé"}</h1>
 </header>
 
 <main>
   <!-- () => etapeFinie() : une petite fonction qui appelle etapeFinie sans rien lui transmettre.
        Écrire seulement « etapeFinie » lui transmettrait l'événement du clic à la place des pages. -->
-  {#if etape === "dispositif"}
+  {#if etape === "accroche"}
+    <Accroche auContinuer={() => etapeFinie()} />
+  {:else if etape === "dispositif"}
     <Dispositif auCommencer={() => etapeFinie()} />
+  {:else if etape === "echauffement"}
+    <Echauffement auContinuer={() => etapeFinie()} />
   {:else if etape === "scene1"}
     <Scene1Suspendre auContinuer={etapeFinie} />
   {:else if etape === "scene2"}
@@ -99,8 +125,12 @@
     <Scene3Formule {carnet} auContinuer={etapeFinie} />
   {:else if etape === "scene4"}
     <Scene4Defi {carnet} auContinuer={() => etapeFinie()} />
+  {:else if etape === "trouvaille"}
+    <Trouvaille {carnet} auContinuer={() => etapeFinie()} />
+  {:else if etape === "carte"}
+    <CarteSouvenir auContinuer={() => etapeFinie()} />
   {:else}
-    <p class="a-suivre">Fin de la scène 4. La suite de l'épisode arrive dans la prochaine version.</p>
+    <Porte auRecommencer={recommencerLEpisode} />
   {/if}
 </main>
 
@@ -127,12 +157,6 @@
   h1 {
     margin: 0;
     font-size: 21px;
-  }
-
-  .a-suivre {
-    margin: 40px 16px;
-    text-align: center;
-    color: var(--encre-douce);
   }
 
   footer {

@@ -2,7 +2,17 @@
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient le POC : l'épisode 1, « Le ressort de Hooke ». Le cadrage complet est dans `../CADRAGE.md`.
 
-État au 17 novembre 2026 : **tranche 1** (dispositif et scène 1) livrée ; **tranche 2** (scène 2, les flèches) écrite sur la branche `tranche-2`, vérifiée sur ordinateur mais **pas encore essayée sur le téléphone**. Les scènes 3 et 4, l'accroche, l'échauffement, la carte souvenir et la porte ne sont pas encore écrits.
+État au 17 novembre 2026 : **les cinq tranches de l'épisode 1 sont écrites.** L'épisode se joue d'un bout à l'autre, de l'accroche à la porte.
+
+| Où | Contenu |
+|---|---|
+| branche `main` | tranche 1 (dispositif et scène 1), essayée sur le téléphone |
+| branche `tranche-2` | + tranche 2 (scène 2) |
+| branche `tranches-3-5` | + tranches 3, 4 et 5 : l'épisode complet |
+
+Les tranches 2 à 5 ont été vérifiées **sur ordinateur seulement** : tests, assemblage web, et épisode joué en entier par script dans Chrome au format du téléphone (384 × 750, toucher émulé). **Aucune n'a encore été construite en APK ni essayée sur le téléphone.**
+
+Ce qui manque encore : l'image de la carte souvenir (voir `CREDITS-IMAGES.md`), l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle de l'épisode (le cadrage demande dix minutes au plus).
 
 ## Comment c'est fait
 
@@ -51,9 +61,39 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 |---|---|---|
 | 1 | Socle, dispositif, scène 1 (suspendre, graphique, pari) | livrée le 17 novembre 2026 |
 | 2 | Scène 2 : les flèches (poids, force du ressort et leur somme) | écrite le 17 novembre 2026, à essayer sur le téléphone |
-| 3 | Scène 3 : la formule en tuiles, isoler $k$, réglage de g | à faire |
-| 4 | Scène 4 : le défi, peser un objet inconnu, surcharge | à faire |
-| 5 | Accroche, échauffement, trouvaille, carte souvenir, porte | à faire |
+| 3 | Scène 3 : la formule en tuiles, isoler $k$, réglage de g | écrite le 17 novembre 2026, à essayer sur le téléphone |
+| 4 | Scène 4 : le défi, peser un objet inconnu, surcharge | écrite le 17 novembre 2026, à essayer sur le téléphone |
+| 5 | Accroche, échauffement, trouvaille, carte souvenir, porte | écrite le 17 novembre 2026, sans l'image de la carte |
+
+## Tranches 3 à 5 : ce qui reste à valider
+
+Ces tranches ont été écrites par Claude le soir du 17 novembre 2026, sans Jérôme, à partir du cadrage. Tout ce qui suit est une **proposition à valider**.
+
+Scène 3, la formule :
+
+- **Sept phases** : la loi en mots, le poids et $g$, les tuiles, isoler $k$, calculer $k$, la pente, le signe moins.
+- **Les tuiles** traduisent une phrase affichée (« F vaut k fois x ») : c'est la réponse au point fragile « l'assemblage peut tourner au tâtonnement ». Une formule différente est relue en mots, sans dire « faux ». Giac accepte aussi $F = x\,k$.
+- **Les gestes algébriques** offerts : diviser ou multiplier les deux membres par la lettre touchée, simplifier, échanger les membres, annuler. Chaque geste est vérifié par Giac avant d'être appliqué. Le cadrage range le choix des gestes parmi les décisions à ne pas trancher sans Jérôme : ceux-ci sont le minimum pour isoler $k$.
+- **Diviser par $x$** : la scène rappelle que c'est permis parce que $x$ n'est pas nul.
+- **$k$ est calculé ligne par ligne** ; la valeur gardée pour la suite est celle de la première ligne.
+- **La pente** se lit sur un nouveau graphique, la force en fonction de l'allongement. Les mesures du second ressort (40 N/m) sont « faites pour le joueur », et la scène le dit.
+- **Le signe moins** : la scène dit en toutes lettres que l'on change de point de départ ($x$ devient l'écart à la position de repos, $F$ la somme des deux forces), mais elle garde les mêmes lettres, comme le cadrage.
+
+Scène 4, le défi :
+
+- **L'objet inconnu** pèse 250 g ; il est dessiné comme une masse marquée « ? ».
+- **Multiplier la force par $g$** au lieu de la diviser : c'est Giac qui refuse, à cause des unités.
+- **La balance** donne 250 g, le ressort 251 g : l'écart est commenté.
+- **La surcharge** : limite d'élasticité à 420 g, puis un supplément d'allongement qui grandit comme le carré du dépassement (`src/lib/ressort.js`). Les mesures à 500, 600 et 700 g sont faites pour le joueur, parce que la règle du montage est trop courte.
+
+Tranche 5 :
+
+- **Le titre** de l'épisode ne nomme Hooke qu'à partir de la trouvaille ; avant, il affiche « Le message codé ».
+- **L'échauffement** : une erreur ouvre un détour d'une ou deux phrases, puis le joueur réessaie.
+- **Les pastilles étymologiques** : ressort, élastique, force, vecteur, vérifiées dans le Dictionnaire de l'Académie française (9e édition). Celle d'« élastique » s'écarte de l'inventaire du projet : le dictionnaire donne pour le grec *elastos* « étiré, ductile », et non « qui pousse, qui met en mouvement ».
+- **Le « vrai ou légende ? »** porte sur le rôle prêté à Newton dans la disparition du portrait de Hooke.
+- **L'image de la carte** n'est pas intégrée : son emplacement est réservé.
+- **Les sources** de l'anecdote sont rangées dans `src/episodes/ep1/histoire.js` et affichées sur la carte.
 
 ## Où est quoi
 
@@ -67,6 +107,7 @@ src/lib/                   la logique pure, sans affichage
   valeurs.js                 une valeur et son origine (lue, calculée, admise)
   ressort.js                 le modèle du ressort : « le monde » de l'épisode (allongement et forces)
   giac.js                    charger Giac et lui parler
+  arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
 src/composants/            les morceaux d'écran réutilisables
@@ -76,16 +117,24 @@ src/composants/            les morceaux d'écran réutilisables
   Montage.svelte             le dessin : ressort, règle, loupe, masses ; pour la scène 2,
                              les masses que l'on déplace et les flèches
   Fleche.svelte              une flèche de force
+  Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/ep1/          l'épisode 1
   donnees.js                 la déclaration du concepteur : quelles valeurs, quelles origines
   Dispositif.svelte          la présentation du montage
   Scene1Suspendre.svelte     la scène 1
   Scene2Fleches.svelte       la scène 2
+  Scene3Formule.svelte       la scène 3, avec ses quatre fichiers Scene3Tuiles, Scene3Isoler,
+                             Scene3Pente et Scene3Signe
+  Scene4Defi.svelte          la scène 4
+  Accroche.svelte, Echauffement.svelte, Trouvaille.svelte, CarteSouvenir.svelte, Porte.svelte
+                             les étapes qui encadrent les scènes
+  histoire.js                l'anecdote, les pastilles étymologiques et leurs sources
 public/vendor/giac/        Giac, copié tel quel dans l'application
 android/                   le projet Android, créé par Capacitor
 essai-jour-1/              l'écran d'essai du jour 1, gardé pour mémoire (hors application)
 LICENCES/                  les textes des licences
+CREDITS-IMAGES.md          le registre des crédits d'images
 ```
 
 ## Lire un fichier `.svelte`
@@ -121,7 +170,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
 
-**Ouvrir directement la scène 2** pendant le développement : avec `npm run dev`, ajouter `#scene2` à la fin de l'adresse (par exemple `http://localhost:5173/#scene2`). La scène 2 s'ouvre avec les points qu'aurait donnés la scène 1. Ce raccourci n'a aucun effet dans l'application installée sur le téléphone.
+**Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter `#` et le nom de l'étape à la fin de l'adresse (par exemple `http://localhost:5173/#scene3`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. Les noms : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`. Ce raccourci n'a aucun effet dans l'application installée sur le téléphone.
 
 ## Fabriquer et installer l'APK
 

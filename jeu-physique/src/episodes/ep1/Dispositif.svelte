@@ -57,7 +57,7 @@
     Tu as déjà tiré sur un élastique : plus tu tires, plus il résiste. Garde ce souvenir en tête.
   </p>
 
-  <button class="bouton-principal" onclick={auCommencer}>Commencer les mesures</button>
+  <button class="bouton-principal" onclick={auCommencer}>Continuer : l'échauffement</button>
 </div>
 
 <style>
