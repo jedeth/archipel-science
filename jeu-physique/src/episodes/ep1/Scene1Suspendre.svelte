@@ -16,6 +16,9 @@
   L'enchaînement :
     lire (à vide) → suspendre → lire → soustraire → suspendre → lire → soustraire → …
     … → parier → suspendre → lire → soustraire → fin
+
+  À la fin, un bouton propose de continuer vers la scène 2. La scène 1 lui transmet
+  alors ses points de mesure, par la fonction "auContinuer" reçue du composant parent.
 -->
 <script>
   import Montage from "../../composants/Montage.svelte";
@@ -29,6 +32,12 @@
     MASSE_MARQUEE, NOMBRE_DE_MASSES, MASSE_DU_PARI,
     creerMasseMarquee, creerLecture, creerMasseTotale, creerAllongement
   } from "./donnees.js";
+
+  // Ce que le composant parent nous donne :
+  //   auContinuer : la fonction à appeler quand le joueur veut passer à la scène 2.
+  //                 On lui transmet les points du graphique. Si le parent n'en donne pas
+  //                 (null), le bouton « Continuer » n'est pas affiché.
+  let { auContinuer = null } = $props();
 
   // ---- Le monde ---------------------------------------------------------------
   const ressort = creerRessort();
@@ -198,6 +207,13 @@
     phase = "suspendre";
   }
 
+  // Le joueur passe à la scène 2 : on transmet au parent une COPIE des points du graphique.
+  // ({ ...p } fabrique un nouvel objet avec le même contenu que p : la scène 2 ne dépend
+  // ainsi plus de rien qui appartienne à la scène 1, qui va disparaître de l'écran.)
+  function continuer() {
+    auContinuer(points.map((p) => ({ ...p })));
+  }
+
   // Remet la scène dans son état de départ.
   function recommencer() {
     phase = "lire";
@@ -317,7 +333,11 @@
         </p>
       {/if}
       <p class="note">Regarde les quatre points du graphique. Que remarques-tu ?</p>
-      <p class="suite">Fin de la scène 1. La suite de l'épisode arrive dans la prochaine version.</p>
+      {#if auContinuer !== null}
+        <button class="bouton-principal" onclick={continuer}>Continuer : les flèches</button>
+      {:else}
+        <p class="suite">Fin de la scène 1.</p>
+      {/if}
       <button class="bouton-secondaire" onclick={recommencer}>Recommencer la scène</button>
     {/if}
 

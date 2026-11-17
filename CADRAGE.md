@@ -1,6 +1,6 @@
 # Jeu mobile de physique — document de cadrage pour Claude Code
 
-Dernière mise à jour : 15 novembre 2026 (bascule vers une APK Android, calcul formel Giac embarqué, arbre-pivot des formules, origine des valeurs, périmètre du POC). Mise à jour précédente : 11 novembre 2026 (épisode 5, étape « dispositif », règles d'ancrage dans le monde physique).
+Dernière mise à jour : 17 novembre 2026 (épisode 1, scène 2 : trois flèches ; définition de la position de repos). Mises à jour précédentes : 15 novembre 2026 (bascule vers une APK Android, calcul formel Giac embarqué, arbre-pivot des formules, origine des valeurs, périmètre du POC) ; 11 novembre 2026 (épisode 5, étape « dispositif », règles d'ancrage dans le monde physique).
 État : **préparation du POC**. Le code est autorisé pour l'épisode 1 seulement (voir « Périmètre du POC »). Les autres épisodes restent en phase de scénarisation : aucun code sans feu vert de Jérôme.
 
 ---
@@ -125,7 +125,7 @@ Elle est tirée de cinq épisodes de mécanique. Elle sera mise à l'épreuve pa
 - **Une anecdote porte toujours un calcul ou une idée.**
 - **C'est l'application qui chronomètre** (décision prise) ; le joueur choisit, parie et lit la mesure.
 - **Toute question énonce d'abord sa situation physique** (quel objet, dans quel état, à quel moment), puis demande quelque chose. On ne suppose jamais que le joueur a le contexte en tête. Quand c'est possible, la question est posée sur un schéma que le joueur touche.
-- **Vocabulaire fixé** pour toute la zone : « position de repos » (là où le ressort n'exerce aucune force nette sur la masse) et « extrémités » (là où la masse fait demi-tour). Ne pas écrire « centre » ni « bord ».
+- **Vocabulaire fixé** pour toute la zone : « position de repos » (là où la somme des forces qui agissent sur la masse est nulle ; pour un ressort vertical, le ressort y tire vers le haut autant que le poids tire vers le bas) et « extrémités » (là où la masse fait demi-tour). Ne pas écrire « centre » ni « bord ».
 - **Une idéalisation est présentée comme telle** : « ici, pas de frottement », « ici, le ressort ne pèse rien ».
 - **Un geste vécu est rappelé** dans chaque épisode (tendre un élastique, pousser une balançoire), avec si possible une version à refaire chez soi.
 - **Limite du téléphone** : il ne rend pas une force. On n'a que des substituts (la masse qui suit le doigt avec retard, une vibration qui s'intensifie). L'ancrage réel vient du souvenir corporel du joueur, qu'il faut appeler explicitement.
@@ -162,7 +162,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Dispositif** : un ressort vertical accroché à un support, une règle graduée à côté, des masses à suspendre.
 - **Échauffement** : (1) compléter 2 → 6, 5 → 15, 8 → ? ; (2) reconnaître le graphique d'une proportionnalité ; (3) une masse pend immobile au bout d'un fil : choisir la flèche qui représente son poids.
 - **Scène 1, suspendre** : le joueur accroche des masses, chaque allongement pose un point sur le graphique. Avant la quatrième masse, il touche l'endroit où le point tombera.
-- **Scène 2, les flèches** : à l'équilibre, poids et force du ressort sont deux flèches égales et opposées. En tirant la masse, la flèche du ressort grandit ; en poussant de l'autre côté, elle se retourne. Elle ramène toujours vers la position de repos.
+- **Scène 2, les flèches** (rédaction corrigée le 17 novembre 2026) : trois flèches, le poids, la force du ressort et leur somme. À la position de repos, poids et force du ressort sont deux flèches égales et opposées : leur somme est nulle. En tirant la masse vers le bas, la flèche du ressort grandit. En la soulevant, la flèche du ressort raccourcit mais reste dirigée vers le haut, tant que le ressort est étiré : c'est la somme des deux forces qui se retourne. Cette somme ramène toujours vers la position de repos.
 - **Scène 3, la formule** : la loi en mots (« masse double, allongement double »), puis $F = k\,x$ en tuiles. Le joueur isole $k$ et le calcule sur ses mesures. Avec un ressort plus raide, la droite se redresse : $k$ est la pente. Le signe moins de $F = -k\,x$ se lit sur le schéma.
 - **Scène 4, le défi** : peser un objet inconnu avec le ressort. En surcharge, les points quittent la droite : la loi a un domaine de validité.
 - **Trouvaille** : loi de Hooke, raideur, force de rappel.

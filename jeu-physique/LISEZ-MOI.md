@@ -2,7 +2,7 @@
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient le POC : l'épisode 1, « Le ressort de Hooke ». Le cadrage complet est dans `../CADRAGE.md`.
 
-État au 17 novembre 2026 : **tranche 1** (dispositif et scène 1). Les scènes 2 à 4, l'accroche, l'échauffement, la carte souvenir et la porte ne sont pas encore écrits.
+État au 17 novembre 2026 : **tranche 1** (dispositif et scène 1) livrée ; **tranche 2** (scène 2, les flèches) écrite sur la branche `tranche-2`, vérifiée sur ordinateur mais **pas encore essayée sur le téléphone**. Les scènes 3 et 4, l'accroche, l'échauffement, la carte souvenir et la porte ne sont pas encore écrits.
 
 ## Comment c'est fait
 
@@ -20,12 +20,37 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 - **Lectures sans hasard** : la règle se lit au millimètre, sans dispersion. La place des incertitudes de mesure reste à décider.
 - **Identifiant de l'application** : `fr.jeuphysique.essaigiac` est provisoire. Il devra être fixé avant toute publication sur le Play Store.
 
+## Scène 2 : ce qui est décidé, ce qui reste à valider
+
+Décision de Jérôme (17 novembre 2026) :
+
+- **Trois flèches** : le poids, la force du ressort et leur somme. Sur un ressort vertical chargé, la flèche du ressort ne se retourne pas quand on soulève les masses : tant que le ressort est étiré, il tire vers le haut. C'est la somme des deux forces qui se retourne. `CADRAGE.md` a été corrigé en ce sens.
+
+Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episodes/ep1/donnees.js`) :
+
+- **Deux masses suspendues** pendant la scène, et non quatre : il reste autant de place pour tirer que pour soulever.
+- **Aucun nombre affiché** : les forces ne sont que des flèches. Leur valeur en newtons demande $g$, qui n'arrive qu'à la scène 3. La règle « toute valeur affichée a une origine » n'a donc rien à porter ici.
+- **Deux limites au déplacement** : vers le haut, la position à vide (le ressort n'y tire plus ; on ne le comprime pas) ; vers le bas, la position mesurée avec quatre masses (au-delà, la scène 1 n'a rien mesuré).
+- **Un anneau sous les masses** sert de poignée : le doigt qui le tient ne cache ni les masses ni les flèches.
+- **Deux questions** : la longueur de la flèche du ressort au repos (une mauvaise réponse est montrée par sa conséquence, sans dire « faux ») ; puis une prévision avant de soulever les masses.
+- **Le graphique de la scène 1 reste affiché**, avec un curseur qui suit le ressort : c'est lui qui justifie la longueur de la flèche du ressort.
+- **Le joueur avance à son rythme** : aucune phase ne se termine toute seule.
+- **Ce qui est admis** est listé dans un bloc repliable, sous le graphique (`ADMIS_SCENE_2`).
+- **Les noms** « force de rappel » et « raideur » ne sont pas prononcés : ils attendent la trouvaille.
+
+À regarder en priorité sur le téléphone :
+
+- l'anneau se saisit-il bien, et le doigt laisse-t-il voir les trois flèches ?
+- la consigne, en haut, se lit-elle pendant qu'on retient les masses ?
+- les flèches et leurs noms sont-ils assez gros ?
+- sur un écran moins haut que le Galaxy S24 Ultra, les boutons du bas demandent-ils de faire défiler ?
+
 ## Découpage de l'épisode 1
 
 | Tranche | Contenu | État |
 |---|---|---|
 | 1 | Socle, dispositif, scène 1 (suspendre, graphique, pari) | livrée le 17 novembre 2026 |
-| 2 | Scène 2 : les flèches (poids et force du ressort) | à faire |
+| 2 | Scène 2 : les flèches (poids, force du ressort et leur somme) | écrite le 17 novembre 2026, à essayer sur le téléphone |
 | 3 | Scène 3 : la formule en tuiles, isoler $k$, réglage de g | à faire |
 | 4 | Scène 4 : le défi, peser un objet inconnu, surcharge | à faire |
 | 5 | Accroche, échauffement, trouvaille, carte souvenir, porte | à faire |
@@ -35,11 +60,12 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 ```
 index.html                 la page d'entrée, presque vide
 src/main.js                le point de départ du programme
-src/App.svelte             le composant principal : en-tête, étape en cours, chargement de Giac
+src/App.svelte             le composant principal : en-tête, étape en cours, chargement de Giac,
+                           passage de la scène 1 à la scène 2
 src/app.css                couleurs et réglages communs
 src/lib/                   la logique pure, sans affichage
   valeurs.js                 une valeur et son origine (lue, calculée, admise)
-  ressort.js                 le modèle du ressort : « le monde » de l'épisode
+  ressort.js                 le modèle du ressort : « le monde » de l'épisode (allongement et forces)
   giac.js                    charger Giac et lui parler
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
@@ -47,12 +73,15 @@ src/composants/            les morceaux d'écran réutilisables
   Formule.svelte             une formule dessinée par KaTeX
   ValeurAffichee.svelte      un nombre que l'on peut toucher
   FicheOrigine.svelte        le panneau « d'où vient ce nombre ? »
-  Montage.svelte             le dessin : ressort, règle, loupe, masses
-  Graphique.svelte           le graphique et le pari
+  Montage.svelte             le dessin : ressort, règle, loupe, masses ; pour la scène 2,
+                             les masses que l'on déplace et les flèches
+  Fleche.svelte              une flèche de force
+  Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/ep1/          l'épisode 1
   donnees.js                 la déclaration du concepteur : quelles valeurs, quelles origines
   Dispositif.svelte          la présentation du montage
   Scene1Suspendre.svelte     la scène 1
+  Scene2Fleches.svelte       la scène 2
 public/vendor/giac/        Giac, copié tel quel dans l'application
 android/                   le projet Android, créé par Capacitor
 essai-jour-1/              l'écran d'essai du jour 1, gardé pour mémoire (hors application)
@@ -78,6 +107,8 @@ Quatre mots de Svelte reviennent partout :
 
 Pour commencer la lecture : `src/lib/valeurs.js`, puis `src/episodes/ep1/donnees.js`, puis `src/episodes/ep1/Scene1Suspendre.svelte`.
 
+Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/composants/Fleche.svelte`, puis `src/episodes/ep1/Scene2Fleches.svelte`.
+
 ## Les commandes
 
 À lancer dans ce dossier.
@@ -89,6 +120,8 @@ Pour commencer la lecture : `src/lib/valeurs.js`, puis `src/episodes/ep1/donnees
 | `npm test` | lance les tests de la logique pure |
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
+
+**Ouvrir directement la scène 2** pendant le développement : avec `npm run dev`, ajouter `#scene2` à la fin de l'adresse (par exemple `http://localhost:5173/#scene2`). La scène 2 s'ouvre avec les points qu'aurait donnés la scène 1. Ce raccourci n'a aucun effet dans l'application installée sur le téléphone.
 
 ## Fabriquer et installer l'APK
 

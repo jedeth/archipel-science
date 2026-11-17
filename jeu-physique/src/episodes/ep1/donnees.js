@@ -4,8 +4,8 @@
   CADRAGE.md : « C'est le concepteur de l'activité qui choisit. Il déclare les valeurs de
   départ (lesquelles sont lues, lesquelles sont admises) et les lois qui les relient. »
 
-  Ce fichier est cette déclaration pour la scène 1. Tout ce qui est un CHOIX de conception
-  est ici, et pas dispersé dans le code d'affichage :
+  Ce fichier est cette déclaration pour les scènes 1 et 2. Tout ce qui est un CHOIX de
+  conception est ici, et pas dispersé dans le code d'affichage. Pour la scène 1 :
 
     VALEURS ADMISES   la valeur gravée sur chaque masse (100 g) ;
     VALEURS LUES      la position du bout du ressort sur la règle, à vide puis chargé ;
@@ -14,10 +14,16 @@
 
   Choix de grain (décision de Jérôme, 17 novembre 2026) : l'allongement n'est PAS lu
   directement. Il est obtenu par deux lectures et une soustraction.
+
+  Pour la scène 2 (« les flèches »), voir la fin du fichier : combien de masses pendent,
+  l'échelle des flèches, et la liste de ce que la scène admet sans le démontrer.
+  La scène 2 n'affiche AUCUN nombre : les forces n'y sont que des flèches. Leur valeur
+  en newtons demande la valeur de g, qui n'arrive qu'à la scène 3.
 */
 import {
   creerValeurLue, creerValeurAdmise, creerValeurCalculee, nombreEnLatex
 } from "../../lib/valeurs.js";
+import { creerRessort, positionDuBout, lireRegle } from "../../lib/ressort.js";
 
 // ---- Les réglages de la scène ----------------------------------------------
 
@@ -119,4 +125,49 @@ export function creerAllongement(numero, lectureChargee, lectureAVide, resultat)
       nombreEnLatex(lectureChargee) + " - " + nombreEnLatex(lectureAVide) + " = " + nombreEnLatex(difference),
     parents: [lectureChargee, lectureAVide]
   });
+}
+
+// ---- Les réglages de la scène 2 « les flèches » ------------------------------
+// PROPOSITIONS DE CLAUDE (17 novembre 2026), À VALIDER PAR JÉRÔME.
+
+// Combien de masses pendent au ressort pendant la scène 2.
+// Deux, et non quatre : il reste alors autant de place sur la règle pour tirer les masses
+// vers le bas (jusqu'à la position mesurée avec quatre masses) que pour les soulever
+// (jusqu'à la position à vide).
+export const MASSES_SCENE_2 = 2;
+
+// L'échelle des flèches : combien de centimètres de règle pour un newton.
+// Avec 3, le poids de deux masses (1,96 N) donne une flèche de 5,9 cm.
+export const ECHELLE_FLECHES = 3;
+
+// De combien de centimètres il faut écarter les masses de leur position de repos pour que
+// la scène considère que le joueur les a vraiment tirées (ou soulevées).
+export const ECART_QUI_COMPTE = 2;
+
+// Ce que la scène 2 admet ou simplifie. Règle du cadrage : « ce qui est admis est dit ».
+// Le joueur peut afficher cette liste sous le graphique.
+export const ADMIS_SCENE_2 = [
+  "Un objet qui reste immobile subit des forces qui se compensent : leur somme est nulle.",
+  "Le ressort tire de la même façon chaque fois qu'il a le même allongement, que ce soit une masse ou ton doigt qui l'étire.",
+  "Entre deux points mesurés dans la scène 1, le ressort se comporte comme sur ces points.",
+  "Les flèches sont dessinées à côté des masses pour rester lisibles. En réalité, les deux forces agissent sur les masses, le long de la même verticale."
+];
+
+// ---- Raccourci de développement -------------------------------------------
+// Rend les points que le joueur obtient en jouant la scène 1 sans se tromper :
+// [{ x: 100, y: 4.9 }, { x: 200, y: 9.8 }, …] (masse en grammes, allongement en centimètres).
+// Il sert uniquement à ouvrir la scène 2 directement pendant le développement
+// (voir src/App.svelte), sans rejouer la scène 1 à chaque essai.
+export function pointsSimulesDeLaScene1() {
+  const ressort = creerRessort();
+  const lectureAVide = lireRegle(positionDuBout(ressort, 0));
+  const points = [];
+  for (let numero = 1; numero <= NOMBRE_DE_MASSES; numero = numero + 1) {
+    const masse = numero * MASSE_MARQUEE;
+    const lecture = lireRegle(positionDuBout(ressort, masse));
+    // Math.round(… * 10) / 10 arrondit au dixième : cela efface les miettes de calcul
+    // de l'ordinateur (16.9 - 12 donne 4.899999999999999 et non 4.9).
+    points.push({ x: masse, y: Math.round((lecture - lectureAVide) * 10) / 10 });
+  }
+  return points;
 }

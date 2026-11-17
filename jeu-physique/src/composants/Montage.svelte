@@ -14,6 +14,13 @@
 
   Ce composant ne décide de rien : il montre ce qu'on lui dit et prévient son parent
   quand le joueur agit (fonctions "auLire" et "auSuspendre").
+
+  POUR LA SCÈNE 2 (« les flèches »), il sait aussi, si on le lui demande :
+    - laisser le joueur saisir les masses suspendues et les déplacer au doigt, par un
+      anneau dessiné sous elles (fonctions "auTirer" et "auLacher") ;
+    - dessiner les flèches des forces : le poids, la force du ressort et leur somme ;
+    - marquer des positions fixes par un trait pointillé (« à vide », « repos »).
+  Tous ces réglages sont facultatifs : sans eux, le montage se comporte comme dans la scène 1.
 -->
 <script>
   // Tween anime une valeur : au lieu de sauter de 12 à 16,9, elle y glisse en douceur.
@@ -21,6 +28,8 @@
   // elasticOut : la valeur dépasse un peu sa cible et revient, comme une masse
   // qui oscille brièvement avant de s'immobiliser au bout du ressort.
   import { elasticOut } from "svelte/easing";
+  // Le composant qui dessine une flèche de force (scène 2).
+  import Fleche from "./Fleche.svelte";
 
   let {
     positionCible,            // où doit se trouver le bout du ressort, en cm sur la règle
@@ -32,7 +41,20 @@
     loupe = false,            // la loupe est-elle affichée ?
     lectureTexte = null,      // le texte de la lecture, sous la loupe ("16,9 cm")
     auLire = () => {},        // appelée quand le joueur touche le repère
-    auSuspendre = () => {}    // appelée quand le joueur accroche une masse
+    auSuspendre = () => {},   // appelée quand le joueur accroche une masse
+
+    // ---- Réglages ajoutés pour la scène 2. Tous facultatifs. ----
+    immediat = false,         // true : le dessin suit positionCible sans l'animer (le parent s'en charge)
+    peutTirer = false,        // le joueur peut-il saisir les masses suspendues et les déplacer ?
+    auTirer = () => {},       // appelée avec la position demandée (en cm) tant que le doigt tient les masses
+    auLacher = () => {},      // appelée quand le doigt lâche les masses
+    reperes = [],             // positions fixes à marquer : [{ cm: 12, nom: "à vide" }, …]
+    // Les flèches de force, ou null pour n'en dessiner aucune. Un objet de la forme :
+    //   { poids: 5.9, ressort: -5.9, somme: 0, proposition: false }
+    // Chaque nombre est une longueur EN CENTIMÈTRES DE RÈGLE, avec un signe :
+    // positif = vers le bas, négatif = vers le haut. Une force à ne pas dessiner vaut null.
+    // "proposition" à true dessine le ressort et la somme en pointillés (une hypothèse).
+    fleches = null
   } = $props();
 
   // ---- Dimensions du dessin -------------------------------------------------
@@ -56,11 +78,20 @@
   // $effect : un morceau de code que Svelte relance chaque fois qu'une donnée
   // qu'il utilise change. Ici : dès que la cible change, on lance l'animation.
   $effect(() => {
-    position.set(positionCible);
+    // En mode « immédiat », c'est le parent qui anime la position : on ne lance rien ici.
+    if (!immediat) {
+      position.set(positionCible);
+    }
   });
 
+  // La position réellement dessinée à cet instant, en cm sur la règle :
+  //   - en mode immédiat, exactement celle que le parent demande ;
+  //   - sinon, celle de notre animation, en route vers la cible.
+  // (L'écriture « condition ? a : b » veut dire : si la condition est vraie, a ; sinon, b.)
+  let positionAffichee = $derived(immediat ? positionCible : position.current);
+
   // La hauteur du bout du ressort dans le dessin, à cet instant.
-  let yBout = $derived(y(position.current));
+  let yBout = $derived(y(positionAffichee));
 
   // ---- Le tracé du ressort --------------------------------------------------
   // Un ressort est dessiné comme une ligne en zigzag entre le support et le bout.
@@ -96,7 +127,7 @@
 
   // Les graduations visibles dans la loupe : tous les millimètres, à 1,6 cm de part et d'autre.
   let graduationsLoupe = $derived.by(() => {
-    const centre = position.current;
+    const centre = positionAffichee;
     const liste = [];
     const premier = Math.ceil((centre - 1.6) * 10);
     const dernier = Math.floor((centre + 1.6) * 10);
@@ -158,6 +189,62 @@
     if (accrochee) { auSuspendre(); }
   }
 
+  // ---- Déplacer les masses suspendues (scène 2) -------------------------------
+  // null tant que personne ne tient les masses ; sinon { decalage }.
+  let prise = $state(null);
+
+  // Le doigt se pose sur les masses suspendues.
+  function debutTirer(evenement) {
+    if (!peutTirer) { return; }
+    evenement.currentTarget.setPointerCapture(evenement.pointerId);
+    const p = versLeDessin(evenement);
+    // Le doigt ne se pose pas exactement à la hauteur du bout du ressort. On retient
+    // l'écart entre les deux : ainsi les masses ne « sautent » pas sous le doigt.
+    prise = { decalage: p.y - yBout };
+    // On prévient tout de suite le parent : le doigt tient les masses, là où elles sont.
+    auTirer(positionAffichee);
+  }
+
+  // Le doigt se déplace en tenant les masses.
+  function suiteTirer(evenement) {
+    if (prise === null) { return; }
+    const p = versLeDessin(evenement);
+    // La hauteur où le doigt voudrait amener le bout du ressort, dans le dessin…
+    const yVoulu = p.y - prise.decalage;
+    // … puis la même en centimètres sur la règle : c'est le calcul de la fonction y(), à l'envers.
+    // Le parent décide jusqu'où on a le droit d'aller.
+    auTirer((yVoulu - Y_ZERO) / PAR_CM);
+  }
+
+  // Le doigt lâche les masses (ou le téléphone interrompt le geste).
+  function finTirer() {
+    if (prise === null) { return; }
+    prise = null;
+    auLacher();
+  }
+
+  // ---- Où dessiner les flèches (scène 2) --------------------------------------
+  // Pour rester lisibles, les flèches sont dessinées À CÔTÉ des masses, pas dessus.
+  const X_FLECHES = 136;      // l'axe des flèches du poids et du ressort, juste à droite des masses
+  const X_SOMME = 192;        // l'axe de la flèche de la somme, plus à droite
+
+  // La hauteur du milieu de la pile de masses : la flèche du poids part de là.
+  // La pile commence 12 sous le bout du ressort (le crochet). Sa hauteur vaut
+  // nbSuspendues × PAS_MASSE, moins le petit vide sous la dernière masse.
+  let yCentreMasses = $derived(
+    yBout + 12 + (nbSuspendues * PAS_MASSE - (PAS_MASSE - HAUT_MASSE)) / 2
+  );
+
+  // ---- La poignée (scène 2) ---------------------------------------------------
+  // Un doigt posé sur les masses cacherait les flèches. On dessine donc un anneau SOUS les
+  // masses : le joueur le saisit, et tout ce qu'il doit regarder reste visible au-dessus.
+  // La hauteur du bas de la pile de masses :
+  let yBasMasses = $derived(yBout + 12 + nbSuspendues * PAS_MASSE - (PAS_MASSE - HAUT_MASSE));
+  const FIL_POIGNEE = 12;     // longueur du petit fil entre la dernière masse et l'anneau
+  const RAYON_POIGNEE = 9;    // rayon de l'anneau
+  // La hauteur du centre de l'anneau.
+  let yPoignee = $derived(yBasMasses + FIL_POIGNEE + RAYON_POIGNEE);
+
   // Les masses de la réserve, empilées en bas à droite. L'indice 0 est celle du bas.
   const X_RESERVE = 163;
   const Y_RESERVE = 436;
@@ -183,6 +270,12 @@
   {/each}
   <text x="27" y={Y_ZERO + LONGUEUR_REGLE * PAR_CM + 14} class="unite-regle">cm</text>
 
+  <!-- Scène 2 : des positions fixes, marquées par un trait pointillé et un nom. -->
+  {#each reperes as r (r.nom)}
+    <line x1="44" y1={y(r.cm)} x2="126" y2={y(r.cm)} class="trait-fixe" />
+    <text x="50" y={y(r.cm) - 3} class="nom-fixe">{r.nom}</text>
+  {/each}
+
   <!-- Le ressort, du support jusqu'à son bout. -->
   <polyline points={traceDuRessort(Y_ZERO, yBout)} class="ressort" />
 
@@ -195,11 +288,59 @@
 
   <!-- Les masses suspendues, empilées sous le crochet. -->
   {#each Array(nbSuspendues) as _, i (i)}
-    <g transform="translate({X_RESSORT - LARG_MASSE / 2}, {yBout + 12 + i * PAS_MASSE})">
+    <!-- class:prenable entoure les masses de la couleur d'action quand on peut les saisir. -->
+    <g transform="translate({X_RESSORT - LARG_MASSE / 2}, {yBout + 12 + i * PAS_MASSE})"
+       class:prenable={peutTirer}>
       <rect width={LARG_MASSE} height={HAUT_MASSE} rx="3" class="masse" />
       <text x={LARG_MASSE / 2} y="15" class="gravure">{masseEnGrammes} g</text>
     </g>
   {/each}
+
+  <!-- Scène 2 : les flèches des forces. Leur longueur arrive en centimètres de règle :
+       on la multiplie par PAR_CM pour l'avoir en unités du dessin. -->
+  {#if fleches !== null}
+    {#if fleches.ressort !== null}
+      <!-- La force du ressort part du bout du ressort : c'est là qu'il tient les masses. -->
+      <Fleche x={X_FLECHES} y={yBout} longueur={fleches.ressort * PAR_CM}
+              sorte="ressort" proposition={fleches.proposition} />
+      <text x={X_FLECHES + 8} y={yBout - 5} class="nom-fleche de-ressort">ressort</text>
+    {/if}
+    {#if fleches.poids !== null}
+      <!-- Le poids part du milieu des masses. -->
+      <Fleche x={X_FLECHES} y={yCentreMasses} longueur={fleches.poids * PAR_CM} sorte="poids" />
+      <text x={X_FLECHES + 8} y={yCentreMasses + 30} class="nom-fleche de-poids">poids</text>
+    {/if}
+    {#if fleches.somme !== null}
+      <!-- La somme des deux forces, dessinée à part, à la hauteur du milieu des masses. -->
+      <Fleche x={X_SOMME} y={yCentreMasses} longueur={fleches.somme * PAR_CM}
+              sorte="somme" proposition={fleches.proposition} />
+      <text x={X_SOMME - 8} y={yCentreMasses + 3.5} class="nom-fleche de-somme">somme</text>
+    {/if}
+  {/if}
+
+  <!-- Scène 2 : la poignée, puis la zone où le doigt saisit. -->
+  {#if peutTirer}
+    <!-- Le fil et l'anneau, sous la dernière masse. -->
+    <line x1={X_RESSORT} y1={yBasMasses} x2={X_RESSORT} y2={yBasMasses + FIL_POIGNEE} class="fil-poignee" />
+    <circle cx={X_RESSORT} cy={yPoignee} r={RAYON_POIGNEE} class="anneau-poignee" />
+    <!-- Tant que personne ne tient l'anneau, un halo bat autour de lui pour inviter à le saisir. -->
+    {#if prise === null}
+      <circle cx={X_RESSORT} cy={yPoignee} r={RAYON_POIGNEE} class="halo halo-poignee" />
+    {/if}
+
+    <!-- La zone sensible : invisible, elle couvre les masses ET l'anneau, avec de la marge,
+         pour être facile à attraper. Elle est dessinée en dernier pour passer par-dessus.
+         onlostpointercapture : si le téléphone retire le geste au doigt, on lâche proprement. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <rect x={X_RESSORT - LARG_MASSE / 2 - 14} y={yBout + 2}
+          width={LARG_MASSE + 28} height={yPoignee + RAYON_POIGNEE + 12 - (yBout + 2)}
+          class="zone-touchable poignee" class:tenue={prise !== null}
+          onpointerdown={debutTirer}
+          onpointermove={suiteTirer}
+          onpointerup={finTirer}
+          onpointercancel={finTirer}
+          onlostpointercapture={finTirer} />
+  {/if}
 
   <!-- La zone touchable du repère, plus grande que le trait pour être facile à viser.
        Elle n'existe que quand une lecture est attendue. -->
@@ -308,6 +449,27 @@
   /* La masse que l'on peut prendre est entourée de la couleur d'action. */
   .prenable .masse { stroke: var(--action); stroke-width: 2.4; }
   .prenable { cursor: grab; }
+
+  /* Scène 2 : les positions fixes (« à vide », « repos »). */
+  .trait-fixe { stroke: var(--encre-douce); stroke-width: 1; stroke-dasharray: 3 3; }
+  .nom-fixe   { font-size: 8.5px; font-style: italic; fill: var(--encre-douce); }
+
+  /* Scène 2 : le nom écrit à côté de chaque flèche, de la même couleur qu'elle. */
+  .nom-fleche { font-size: 9.5px; font-weight: 700; pointer-events: none; }
+  .nom-fleche.de-poids   { fill: var(--fleche-poids); }
+  .nom-fleche.de-ressort { fill: var(--fleche-ressort); }
+  /* text-anchor: end : le texte se termine au point indiqué, au lieu d'y commencer. */
+  .nom-fleche.de-somme   { fill: var(--fleche-somme); text-anchor: end; }
+
+  /* Scène 2 : l'anneau à saisir, de la couleur de tout ce qui se touche. */
+  .fil-poignee    { stroke: var(--action); stroke-width: 1.6; }
+  .anneau-poignee { fill: var(--fond); stroke: var(--action); stroke-width: 3; }
+  /* Le halo de l'anneau reprend l'animation du repère, dans la couleur d'action. */
+  .halo-poignee   { stroke: var(--action); }
+
+  /* Scène 2 : la main ouverte quand on peut saisir les masses, fermée quand on les tient. */
+  .poignee       { cursor: grab; }
+  .poignee.tenue { cursor: grabbing; }
 
   .fond-loupe  { fill: #ffffff; }
   .cadre-loupe { fill: none; stroke: var(--encre); stroke-width: 2; }

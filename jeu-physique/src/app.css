@@ -22,6 +22,12 @@
   --lue: #0b6e4f;             /* vert : lue sur un instrument */
   --calculee: #6a3fa0;        /* violet : calculée */
   --admise: #a35a00;          /* brun orangé : admise */
+
+  /* Une couleur par flèche de force (scène 2). Là encore, la couleur ne suffit jamais :
+     le nom de chaque force est écrit à côté de sa flèche. */
+  --fleche-poids: #1f2430;    /* presque noir : le poids */
+  --fleche-ressort: #00796b;  /* vert sarcelle : la force du ressort */
+  --fleche-somme: #e65100;    /* orange vif : la somme des deux forces */
 }
 
 /* box-sizing : la largeur d'un élément compte sa bordure et sa marge intérieure,

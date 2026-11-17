@@ -8,6 +8,9 @@
   point tombera. Pendant le pari, une ligne pointillée verticale montre l'abscisse du
   prochain point ; seul le choix de la hauteur appartient au joueur.
 
+  Il sait enfin montrer un CURSEUR (scène 2) : un anneau mobile, relié aux deux axes par
+  des pointillés. Il sert à montrer « où en est le ressort » parmi les points déjà mesurés.
+
   Comme le montage, ce dessin a ses propres unités (viewBox de 230 sur 210).
 -->
 <script>
@@ -22,7 +25,8 @@
     pari = null,            // le pari du joueur : { x, y }, ou null
     attendPari = false,     // le graphique attend-il un toucher en ce moment ?
     xDuPari = null,         // l'abscisse du point à deviner
-    auParier = () => {}     // appelée avec { x, y } quand le joueur touche le graphique
+    auParier = () => {},    // appelée avec { x, y } quand le joueur touche le graphique
+    curseur = null          // scène 2 : la position de l'anneau mobile, { x, y }, ou null
   } = $props();
 
   // Le cadre du tracé à l'intérieur du dessin : les marges laissent la place aux nombres.
@@ -95,6 +99,14 @@
   {#each points as p (p.x)}
     <circle cx={px(p.x)} cy={py(p.y)} r="4.5" class="point" />
   {/each}
+
+  <!-- Scène 2 : le curseur. Deux pointillés le relient aux axes, pour y lire ses deux
+       valeurs ; l'anneau est dessiné en dernier, par-dessus les points. -->
+  {#if curseur !== null}
+    <line x1={px(curseur.x)} y1={py(curseur.y)} x2={px(curseur.x)} y2={BAS} class="rappel" />
+    <line x1={GAUCHE} y1={py(curseur.y)} x2={px(curseur.x)} y2={py(curseur.y)} class="rappel" />
+    <circle cx={px(curseur.x)} cy={py(curseur.y)} r="6.5" class="curseur" />
+  {/if}
 </svg>
 
 <style>
@@ -123,4 +135,7 @@
   .guide       { stroke: var(--action); stroke-width: 1.4; stroke-dasharray: 4 3; }
   .point       { fill: var(--calculee); stroke: #ffffff; stroke-width: 1; }
   .pari line   { stroke: #d97706; stroke-width: 2.4; stroke-linecap: round; }
+  /* Le curseur a la couleur de la flèche du ressort : c'est le ressort qu'il décrit. */
+  .rappel      { stroke: var(--fleche-ressort); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .curseur     { fill: none; stroke: var(--fleche-ressort); stroke-width: 2.6; }
 </style>
