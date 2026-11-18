@@ -11,7 +11,7 @@ complète et sa licence vérifiée.
 
 | Planche de l'horloge (figures I à IV) de l'*Horologium Oscillatorium* (Paris, F. Muguet, 1673). La figure II montre le fil du pendule entre ses deux lames courbes. Fichier : `public/images/huygens-1673-planche-horloge.jpg` | Épisode 2, carte souvenir | Christiaan Huygens (gravure de 1673) ; exemplaire de l'Observatoire de Paris, numérisé par Gallica (BnF), ark:/12148/btv1b2600053f ; fichier téléversé sur Commons par Gzen92Bot | Wikimedia Commons, fichier « Illustration de Horologium oscillatorium - (Non identifié) ; Christiaan Huygens, aut. de texte - btv1b2600053f.jpg » | Domaine public (mention relevée sur la fiche Commons le 18 novembre 2026) | https://commons.wikimedia.org/wiki/File:Illustration_de_Horologium_oscillatorium_-_(Non_identifi%C3%A9)_;_Christiaan_Huygens,_aut._de_texte_-_btv1b2600053f.jpg | **intégrée le 18 novembre 2026**, fichier d'origine (1024 × 1536) |
 
-État au 18 novembre 2026 : **deux images intégrées**, une par épisode. Un troisième fichier, `public/images/Huygens_clock.png` (l'horloge de Huygens vue de profil, Commons, domaine public), a été téléchargé puis écarté par Jérôme : de profil, on n'y voit pas la courbure des lames. Il n'est affiché nulle part ; à supprimer s'il ne sert pas.
+État au 18 novembre 2026 : **deux images intégrées**, une par épisode. Une première image avait été essayée pour l'épisode 2, « Huygens clock.png » (l'horloge de Huygens vue de profil, Commons, domaine public). Jérôme l'a écartée : de profil, on n'y voit pas la courbure des lames. Le fichier a été supprimé du projet le 18 novembre 2026.
 
 ## Notes sur l'image de l'épisode 1
 
