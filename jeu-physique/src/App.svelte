@@ -25,6 +25,8 @@
   import Trouvaille from "./episodes/ep1/Trouvaille.svelte";
   import CarteSouvenir from "./episodes/ep1/CarteSouvenir.svelte";
   import Porte from "./episodes/ep1/Porte.svelte";
+  // L'écran d'essai de la 3D (branche « essai-3d »). Il ne fait pas partie de l'épisode.
+  import Essai3D from "./essai3d/Essai3D.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
   import { carnetSimule, pointsDuCarnet } from "./episodes/ep1/donnees.js";
@@ -83,6 +85,10 @@
   // n'apparaît dans le titre qu'à partir de la trouvaille, quand le joueur l'a appris.
   let nomConnu = $derived(ETAPES.indexOf(etape) >= ETAPES.indexOf("trouvaille"));
 
+  // L'écran d'essai de la 3D est-il ouvert ? On l'ouvre par le lien « Essai 3D » en bas de
+  // l'écran, ou, sur l'ordinateur, en ajoutant « #essai3d » à la fin de l'adresse.
+  let essai3dOuvert = $state(window.location.hash === "#essai3d");
+
   // Le petit message d'état de Giac, en bas de l'écran. Utile pendant le développement.
   let messageGiac = $state("Giac : en attente…");
 
@@ -111,7 +117,9 @@
 <main>
   <!-- () => etapeFinie() : une petite fonction qui appelle etapeFinie sans rien lui transmettre.
        Écrire seulement « etapeFinie » lui transmettrait l'événement du clic à la place des pages. -->
-  {#if etape === "accroche"}
+  {#if essai3dOuvert}
+    <Essai3D auRetour={() => { essai3dOuvert = false; window.scrollTo(0, 0); }} />
+  {:else if etape === "accroche"}
     <Accroche auContinuer={() => etapeFinie()} />
   {:else if etape === "dispositif"}
     <Dispositif auCommencer={() => etapeFinie()} />
@@ -134,7 +142,12 @@
   {/if}
 </main>
 
-<footer>{messageGiac}</footer>
+<footer>
+  {messageGiac}
+  {#if !essai3dOuvert}
+    <button class="lien-essai" onclick={() => { essai3dOuvert = true; window.scrollTo(0, 0); }}>Essai 3D</button>
+  {/if}
+</footer>
 
 <FicheOrigine />
 
@@ -164,5 +177,18 @@
     font-size: 11px;
     color: var(--encre-douce);
     text-align: center;
+  }
+
+  /* Le lien vers l'écran d'essai de la 3D : discret, mais assez grand pour un doigt. */
+  .lien-essai {
+    display: block;
+    margin: 0 auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border: none;
+    background: transparent;
+    color: var(--action);
+    font-size: 13px;
+    text-decoration: underline;
   }
 </style>
