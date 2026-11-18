@@ -11,9 +11,9 @@
   le récit de l'accroche et le relie au contre-exemple que le joueur vient de mesurer :
   le pendule n'est pas vraiment isochrone, le ressort si.
 
-  L'IMAGE n'est pas encore choisie : son emplacement est réservé, et le registre des
-  crédits (CREDITS-IMAGES.md) dit ce qu'il faut chercher. Aucune image n'est montrée
-  sans que sa licence ait été vérifiée.
+  L'IMAGE est la planche de l'horloge du livre de Huygens (1673), choisie par Jérôme
+  (public/images/). Son auteur, sa source et sa licence sont tenus dans le registre des
+  crédits (CREDITS-IMAGES.md) : aucune image n'est montrée sans que sa licence ait été vérifiée.
 
   Les faits et leurs sources sont rangés dans histoire.js.
 -->
@@ -58,10 +58,22 @@
       <p class="date">{CORRECTION_DE_HUYGENS.annee} : le pendule corrigé</p>
       <p>{CORRECTION_DE_HUYGENS.texte}</p>
 
-      <!-- L'emplacement de l'image, en attendant qu'elle soit choisie et intégrée. -->
-      <div class="image-a-venir">
-        Image à choisir pour cette carte (voir CREDITS-IMAGES.md).
-      </div>
+      <!-- L'image de la carte : la planche de l'horloge, dans le livre de Huygens.
+           <figure> réunit une image et sa légende (<figcaption>).
+           alt : le texte lu par un lecteur d'écran à la place de l'image.
+           Le fichier est dans public/images/ ; son crédit est tenu dans CREDITS-IMAGES.md. -->
+      <figure class="planche">
+        <img src="images/huygens-1673-planche-horloge.jpg"
+             width="1024" height="1536"
+             alt="Gravure ancienne à quatre figures. Figure I : le mécanisme d'une horloge vu de profil, avec son long pendule terminé par une grosse bille. Figure II : le haut du pendule, dont le fil passe entre deux lames courbes. Figure III : l'horloge vue de face, avec son cadran." />
+        <figcaption>
+          La planche de l'horloge, dans le livre de Huygens, {CORRECTION_DE_HUYGENS.annee}. Figure I : l'horloge de
+          profil, son pendule à droite. Figure II : le haut du pendule. Le fil y pend entre
+          deux lames courbes, sur lesquelles il s'appuie quand il s'écarte : ce sont elles
+          qui corrigent le retard des grands balancements.
+          <span class="credit">Gravure de 1673, domaine public. Observatoire de Paris, par Gallica (BnF) et Wikimedia Commons.</span>
+        </figcaption>
+      </figure>
     </div>
 
     <div class="carte">
@@ -128,13 +140,33 @@
     margin-top: 10px !important;
   }
 
-  .image-a-venir {
-    padding: 18px 10px;
-    border: 2px dashed var(--trait);
-    border-radius: 10px;
+  .planche {
+    margin: 0;                /* une <figure> a de grandes marges par défaut : on les retire */
+    text-align: center;
+  }
+
+  .planche img {
+    /* La gravure est détaillée : on lui laisse presque toute la largeur de la carte.
+       height: auto garde ses proportions. */
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border: 1px solid var(--trait);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .planche figcaption {
+    margin-top: 6px;
     font-size: 13px;
     color: var(--encre-douce);
-    text-align: center;
+  }
+
+  /* Le crédit de l'image, sur sa propre ligne, plus petit. */
+  .planche .credit {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
   }
 
   .sources {

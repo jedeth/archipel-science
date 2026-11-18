@@ -11,7 +11,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
-Ce qui manque encore : l'image de la carte souvenir de l'épisode 2 (voir `CREDITS-IMAGES.md`), l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus).
+Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
 
 ## Épisode 2 : ce qui est décidé, ce qui reste à valider
 
