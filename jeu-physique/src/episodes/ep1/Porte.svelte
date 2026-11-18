@@ -10,8 +10,11 @@
 <script>
   import Choix from "../../composants/Choix.svelte";
 
-  // auRecommencer : la fonction à appeler pour rejouer l'épisode depuis le début.
-  let { auRecommencer = null } = $props();
+  // auRecommencer : la fonction à appeler pour rejouer l'épisode depuis le début ;
+  // auQuitter     : la fonction à appeler pour revenir à l'écran d'accueil, d'où l'on
+  //                 choisit l'épisode 2. (L'application ne garde rien en mémoire : le pari
+  //                 fait ici n'est pas transmis, l'épisode 2 le redemande.)
+  let { auRecommencer = null, auQuitter = null } = $props();
 
   const REPONSES = [
     { id: "plus", texte: "Plus longtemps" },
@@ -46,6 +49,9 @@
         chronomètre en main. Ce sera l'épisode 2.
       </p>
       <p class="fin">Fin de l'épisode 1.</p>
+      {#if auQuitter !== null}
+        <button class="bouton-principal" onclick={auQuitter}>Retour à l'accueil</button>
+      {/if}
       {#if auRecommencer !== null}
         <button class="bouton-secondaire" onclick={auRecommencer}>Rejouer l'épisode</button>
       {/if}

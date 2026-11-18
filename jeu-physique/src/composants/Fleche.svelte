@@ -32,8 +32,9 @@
     x,                    // position horizontale de la flèche, en unités du dessin
     y,                    // hauteur de son point de départ, en unités du dessin
     longueur,             // longueur avec signe, en unités du dessin (voir CONVENTION ci-dessus)
-    sorte = "poids",      // "poids", "ressort", "somme" ou "ecart" : choisit la couleur
-                          // ("ecart" n'est pas une force : c'est un déplacement, scène 3)
+    sorte = "poids",      // "poids", "ressort", "somme", "ecart" ou "vitesse" : choisit la couleur
+                          // ("ecart" n'est pas une force : c'est un déplacement, scène 3 ;
+                          //  "vitesse" non plus : c'est la vitesse de la masse, épisode 2)
     proposition = false   // true : flèche en pointillés, pour une hypothèse et non un fait
   } = $props();
 
@@ -103,7 +104,9 @@
   .tige.ressort, .cercle.ressort { stroke: var(--fleche-ressort); }
   .tige.somme,   .cercle.somme   { stroke: var(--fleche-somme); }
   .tige.ecart,   .cercle.ecart   { stroke: var(--fleche-ecart); }
+  .tige.vitesse, .cercle.vitesse { stroke: var(--fleche-vitesse); }
 
+  .pointe.vitesse { fill: var(--fleche-vitesse); }
   .pointe.poids   { fill: var(--fleche-poids); }
   .pointe.ressort { fill: var(--fleche-ressort); }
   .pointe.somme   { fill: var(--fleche-somme); }

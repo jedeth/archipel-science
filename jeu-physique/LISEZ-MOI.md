@@ -1,18 +1,47 @@
-# Jeu de physique — POC, épisode 1
+# Jeu de physique — épisodes 1 et 2
 
-Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient le POC : l'épisode 1, « Le ressort de Hooke ». Le cadrage complet est dans `../CADRAGE.md`.
+Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les deux premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke » et « L'isochronisme ». Le cadrage complet est dans `../CADRAGE.md`.
 
-État au 17 novembre 2026 : **les cinq tranches de l'épisode 1 sont écrites.** L'épisode se joue d'un bout à l'autre, de l'accroche à la porte.
+État au 18 novembre 2026 :
 
-| Où | Contenu |
+| Épisode | État |
 |---|---|
-| branche `main` | tranche 1 (dispositif et scène 1), essayée sur le téléphone |
-| branche `tranche-2` | + tranche 2 (scène 2) |
-| branche `tranches-3-5` | + tranches 3, 4 et 5 : l'épisode complet |
+| 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
+| 2. L'isochronisme | **écrit en entier**, branche `episode-2`. Vérifié sur ordinateur (tests, assemblage, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
 
-Les tranches 2 à 5 ont été vérifiées **sur ordinateur seulement** : tests, assemblage web, et épisode joué en entier par script dans Chrome au format du téléphone (384 × 750, toucher émulé). **Aucune n'a encore été construite en APK ni essayée sur le téléphone.**
+L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
-Ce qui manque encore : l'image de la carte souvenir (voir `CREDITS-IMAGES.md`), l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle de l'épisode (le cadrage demande dix minutes au plus).
+Ce qui manque encore : l'image de la carte souvenir de l'épisode 2 (voir `CREDITS-IMAGES.md`), l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus).
+
+## Épisode 2 : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (18 novembre 2026) :
+
+- **Un nouveau ressort, plus souple** (4 N/m, une masse de 100 g), annoncé comme tel. Un aller-retour dure presque une seconde. Avec le ressort de l'épisode 1, le mouvement était trop vif, ou l'amplitude trop petite.
+- **L'amplitude est calculée** : la position de lâcher lue sur la règle, moins la position de repos lue aussi. Le joueur tire librement ; la position se cale au demi-centimètre.
+- **L'application chronomètre dix allers-retours** (valeur lue) ; Giac divise par dix (période calculée). Le chronomètre est parfait, sans dispersion.
+- **Un écran d'accueil sans mémoire.** Le pari de la porte de l'épisode 1 est donc reposé dans la scène 1 de l'épisode 2.
+- **Trois ajouts au scénario du cadrage** : la scène « Terre et Lune », placée juste après le dispositif ; le réglage de la vitesse par le joueur dans la scène des flèches ; le mode « compter au pouls ».
+- **Le geste algébrique** : trois gestes vérifiés par Giac. Remplacer $x$ par $2x$, sortir le 2, reconnaître $F$.
+
+Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episodes/ep2/donnees.js`) :
+
+- **La scène « Terre et Lune » du début est statique** : rien n'y oscille. La mesure chronométrée sur la Lune est un détour facultatif, à la fin de la scène 2.
+- **Lâcher vers le bas seulement**, de 0,5 à 6 cm. C'est le libellé de la question de départ, et la place manque en dessous.
+- **Trois mesures** dans la scène 2 ; la consigne suggère de doubler la première amplitude. Une amplitude déjà mesurée est refusée.
+- **La seconde masse de la scène 3 est une marionnette** pendant le réglage de vitesse, et la scène le dit. Quatre réglages : aussi vite, 1,5 fois, 2 fois, 3 fois plus vite.
+- **Le pendule** fait 25 cm et se lâche à 10° puis à 60°. La scène annonce « environ 7 % » de plus, calculé par Giac à partir des deux durées lues ; la valeur exacte du monde est 7,3 %.
+- **Le titre** affiche « Le lustre de Pise » jusqu'à la trouvaille, puis « L'isochronisme ».
+- **L'accroche est racontée au conditionnel** (« on raconte que ») : le récit du lustre n'est pas établi, et c'est le sujet de la carte « vrai ou légende ? ».
+- **Les pastilles** : oscillation, période, amplitude, isochrone, vérifiées dans le Trésor de la langue française. Celle d'« oscillation » s'écarte de l'inventaire : le dictionnaire donne pour *oscillum* « balançoire », sans le petit masque.
+- **La porte** propose quatre réponses à « qu'est-ce qui change la période ? ».
+
+À regarder en priorité sur le téléphone :
+
+- la fluidité du mouvement, surtout avec les deux montages côte à côte de la scène 3 ;
+- le geste « tirer puis lâcher » : l'anneau se saisit-il bien, tout en bas de l'écran ?
+- la lisibilité des deux montages et de leurs flèches ;
+- la durée de l'épisode : six mesures de dix secondes font déjà une minute d'attente.
 
 ## Comment c'est fait
 
@@ -102,17 +131,26 @@ Tranche 5 :
 ```
 index.html                 la page d'entrée, presque vide
 src/main.js                le point de départ du programme
-src/App.svelte             le composant principal : en-tête, étape en cours, chargement de Giac,
-                           passage de la scène 1 à la scène 2
+src/App.svelte             le composant principal : choix de l'écran (accueil ou épisode),
+                           chargement de Giac, bandes des barres d'Android, ascenseur
 src/app.css                couleurs et réglages communs
 src/lib/                   la logique pure, sans affichage
   valeurs.js                 une valeur et son origine (lue, calculée, admise)
-  ressort.js                 le modèle du ressort : « le monde » de l'épisode (allongement et forces)
+  ressort.js                 le modèle du ressort : « le monde » de l'épisode 1 (allongement et forces)
+  oscillateur.js             le monde de l'épisode 2 : la masse qui oscille au bout du ressort
+  pendule.js                 le pendule, contre-exemple de l'épisode 2
+  temps.js                   faire avancer le temps d'une expérience, lire le chronomètre
+  horloge.svelte.js          la boucle qui fait avancer le temps, image après image
   giac.js                    charger Giac et lui parler
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
 src/composants/            les morceaux d'écran réutilisables
+  EnTete.svelte              le bandeau d'un épisode, avec le retour à l'accueil
+  Chronometre.svelte         l'affichage du chronomètre
+  CourbesTemps.svelte        des courbes en fonction du temps, superposées
+  Pendule.svelte             le dessin du pendule et de son rapporteur
+  Admis.svelte               le bloc repliable « ce qu'on admet ici »
   Formule.svelte             une formule dessinée par KaTeX
   ValeurAffichee.svelte      un nombre que l'on peut toucher
   FicheOrigine.svelte        le panneau « d'où vient ce nombre ? »
@@ -121,7 +159,23 @@ src/composants/            les morceaux d'écran réutilisables
   Fleche.svelte              une flèche de force
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
+src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/episodes/ep2/          l'épisode 2
+  Episode2.svelte            le chef d'orchestre : étapes et carnet de l'épisode
+  donnees.js                 la déclaration du concepteur : réglages, valeurs et origines
+  histoire.js                l'anecdote, les pastilles étymologiques et leurs sources
+  BancDeMesure.svelte        le montage et son chronomètre : tirer, lâcher, dix allers-retours
+  ScenePesanteur.svelte      « Terre et Lune »
+  Scene1Pari.svelte          la scène 1
+  Scene2Chronometrer.svelte  la scène 2, avec ses détours Scene2Galilee et Scene2Lune
+  Scene3Fleches.svelte       la scène 3 : régler la vitesse, puis les flèches
+  Scene3Formule.svelte       la scène 3, suite : les trois gestes sur F = −k x
+  Scene4Pendule.svelte       la scène 4 : le contre-exemple
+  Accroche.svelte, Dispositif.svelte, Echauffement.svelte, Trouvaille.svelte,
+  CarteSouvenir.svelte, Porte.svelte
+                             les étapes qui encadrent les scènes
 src/episodes/ep1/          l'épisode 1
+  Episode1.svelte            le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : quelles valeurs, quelles origines
   Dispositif.svelte          la présentation du montage
   Scene1Suspendre.svelte     la scène 1
@@ -172,7 +226,12 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
 
-**Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter `#` et le nom de l'étape à la fin de l'adresse (par exemple `http://localhost:5173/#scene3`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. Les noms : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`. Ce raccourci n'a aucun effet dans l'application installée sur le téléphone.
+**Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter à la fin de l'adresse `#`, le nom de l'épisode, un tiret et le nom de l'étape (par exemple `http://localhost:5173/#ep1-scene3` ou `http://localhost:5173/#ep2-scene2`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. L'adresse n'est lue qu'au chargement : il faut recharger la page après l'avoir changée.
+
+- Épisode 1 (`ep1`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`.
+- Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
+
+Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 
 ## Fabriquer et installer l'APK
 

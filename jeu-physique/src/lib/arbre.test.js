@@ -7,7 +7,8 @@ import { describe, it, expect } from "vitest";
 import {
   symbole, produit, quotient, egalite, versGiac, versLatex, trouver, contient,
   sontIdentiques, copier, estIsole, diviserLesDeuxMembres, multiplierLesDeuxMembres,
-  echangerLesMembres, simplifierMembre, simplifierEquation
+  echangerLesMembres, simplifierMembre, simplifierEquation,
+  nombre, oppose, remplacer, sortirLeNombre
 } from "./arbre.js";
 
 // La formule de départ de la scène 3 : F = k × x.
@@ -110,5 +111,75 @@ describe("simplifier un membre", () => {
   it("rend null quand il n'y a rien à simplifier", () => {
     expect(simplifierMembre(quotient(symbole("F"), symbole("x")))).toBe(null);
     expect(simplifierMembre(symbole("k"))).toBe(null);
+  });
+});
+
+// ---- Épisode 2 : le signe moins, et le geste « remplacer x par 2x » ----------------
+
+// La formule de départ de l'épisode 2 : F = −k x.
+function forceDeRappel() {
+  return egalite(symbole("F"), oppose(produit(symbole("k"), symbole("x"))));
+}
+
+describe("le signe moins (épisode 2)", () => {
+  it("s'écrit pour Giac et pour KaTeX", () => {
+    expect(versGiac(forceDeRappel())).toBe("F=-((k)*(x))");
+    expect(versLatex(forceDeRappel())).toBe("F = -k \\, x");
+  });
+
+  it("se copie et se compare comme les autres nœuds", () => {
+    const loi = forceDeRappel();
+    const copie = copier(loi);
+    expect(sontIdentiques(loi, copie)).toBe(true);
+    expect(copie.droite.id).not.toBe(loi.droite.id);
+    expect(contient(loi.droite, "x")).toBe(true);
+    expect(sontIdentiques(loi.droite, produit(symbole("k"), symbole("x")))).toBe(false);
+  });
+
+  it("met des parenthèses là où un produit serait mal lu", () => {
+    // k (2 x), et non k 2 x.
+    const emboite = produit(symbole("k"), produit(nombre(2), symbole("x")));
+    expect(versLatex(emboite)).toBe("k \\, (2 \\, x)");
+    // 2 (−k x), et non 2 −k x.
+    const avecMoins = produit(nombre(2), oppose(produit(symbole("k"), symbole("x"))));
+    expect(versLatex(avecMoins)).toBe("2 \\, (-k \\, x)");
+    // L'épisode 1 n'emboîte qu'à gauche : son écriture ne change pas.
+    expect(versLatex(produit(produit(symbole("k"), symbole("x")), symbole("x")))).toBe("k \\, x \\, x");
+  });
+
+  it("rend les nombres et les signes moins touchables seulement si on le demande", () => {
+    const deux = nombre(2);
+    expect(versLatex(deux, { touchable: true })).toBe("2");
+    expect(versLatex(deux, { touchable: true, nombresTouchables: true }))
+      .toBe("\\htmlData{noeud=" + deux.id + "}{2}");
+  });
+});
+
+describe("le geste de l'épisode 2 : remplacer x par 2x", () => {
+  it("remplace x par 2x sans toucher à l'arbre de départ", () => {
+    const loi = forceDeRappel();
+    const doublee = remplacer(loi.droite, symbole("x"), produit(nombre(2), symbole("x")));
+    expect(versLatex(doublee)).toBe("-k \\, (2 \\, x)");
+    expect(versGiac(doublee)).toBe("-((k)*((2)*(x)))");
+    // L'arbre de départ est intact.
+    expect(versLatex(loi)).toBe("F = -k \\, x");
+  });
+
+  it("sort le 2 du produit", () => {
+    const doublee = oppose(produit(symbole("k"), produit(nombre(2), symbole("x"))));
+    const sortie = sortirLeNombre(doublee);
+    expect(versLatex(sortie)).toBe("2 \\, (-k \\, x)");
+    expect(versGiac(sortie)).toBe("(2)*(-((k)*(x)))");
+    // Rien à sortir s'il n'y a pas de nombre.
+    expect(sortirLeNombre(forceDeRappel().droite)).toBe(null);
+    expect(sortirLeNombre(symbole("k"))).toBe(null);
+  });
+
+  it("reconnaît F dans la parenthèse : la force a doublé", () => {
+    const loi = forceDeRappel();
+    const sortie = produit(nombre(2), oppose(produit(symbole("k"), symbole("x"))));
+    const reconnue = remplacer(sortie, loi.droite, symbole("F"));
+    expect(versLatex(reconnue)).toBe("2 \\, F");
+    expect(versGiac(reconnue)).toBe("(2)*(F)");
   });
 });

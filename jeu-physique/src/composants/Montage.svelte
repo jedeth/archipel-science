@@ -57,10 +57,15 @@
     // positif = vers le bas, négatif = vers le haut. Une force à ne pas dessiner vaut null.
     // "proposition" à true dessine le ressort et la somme en pointillés (une hypothèse).
     // "nomSomme" (facultatif) remplace le mot « somme » écrit à côté de sa flèche.
+    // "vitesse" (facultatif, épisode 2) : la flèche de la vitesse des masses, dans la même
+    // unité de longueur. Ce n'est pas une force : elle a sa propre couleur.
     fleches = null,
     // Scène 3 : dessiner la flèche de l'ÉCART, depuis cette position (en cm) jusqu'au bout
     // du ressort. null pour ne pas la dessiner. Ce n'est pas une force mais un déplacement.
-    ecartDepuis = null
+    ecartDepuis = null,
+    // Épisode 2 : true quand le joueur n'a rien à faire glisser sur ce montage. Le doigt
+    // posé dessus peut alors faire défiler la page, ce qui est interdit par défaut.
+    defilable = false
   } = $props();
 
   // ---- Dimensions du dessin -------------------------------------------------
@@ -256,7 +261,7 @@
   const Y_RESERVE = 436;
 </script>
 
-<svg bind:this={dessin} viewBox="0 0 220 470" class="montage" role="img"
+<svg bind:this={dessin} viewBox="0 0 220 470" class="montage" class:defilable role="img"
      aria-label="Un ressort vertical accroché à un support, à côté d'une règle graduée">
 
   <!-- Le support : une barre horizontale fixe, à la hauteur du zéro de la règle. -->
@@ -321,8 +326,18 @@
       <!-- La somme des deux forces, dessinée à part, à la hauteur du milieu des masses. -->
       <Fleche x={X_SOMME} y={yCentreMasses} longueur={fleches.somme * PAR_CM}
               sorte="somme" proposition={fleches.proposition} />
-      <!-- « ?? » : si aucun autre nom n'est donné (nomSomme), on écrit « somme ». -->
-      <text x={X_SOMME - 8} y={yCentreMasses + 3.5} class="nom-fleche de-somme">{fleches.nomSomme ?? "somme"}</text>
+      <!-- « ?? » : si aucun autre nom n'est donné (nomSomme), on écrit « somme ».
+           Quand la flèche de la vitesse est dessinée aussi (épisode 2), ce nom est écrit
+           plus bas, pour ne pas chevaucher le mot « vitesse ». -->
+      <text x={X_SOMME - 8} y={yCentreMasses + ((fleches.vitesse ?? null) !== null ? 16 : 3.5)}
+            class="nom-fleche de-somme">{fleches.nomSomme ?? "somme"}</text>
+    {/if}
+    <!-- Épisode 2 : la flèche de la vitesse, à la place habituelle du poids.
+         « ?? null » : les scènes de l'épisode 1 ne donnent pas ce champ ; il vaut alors
+         « undefined », que l'on traite comme « pas de flèche ». -->
+    {#if (fleches.vitesse ?? null) !== null}
+      <Fleche x={X_FLECHES} y={yCentreMasses} longueur={fleches.vitesse * PAR_CM} sorte="vitesse" />
+      <text x={X_FLECHES + 8} y={yCentreMasses - 8} class="nom-fleche de-vitesse">vitesse</text>
     {/if}
   {/if}
 
@@ -429,6 +444,12 @@
     -webkit-user-select: none;
   }
 
+  /* Épisode 2 : un montage où rien ne se fait glisser laisse le doigt faire défiler la page
+     de haut en bas (pan-y). */
+  .montage.defilable {
+    touch-action: pan-y;
+  }
+
   .support   { fill: #6b5b4b; }
   .hachure   { stroke: #6b5b4b; stroke-width: 1.5; }
   .regle     { fill: #f6e7a8; stroke: #b59b3a; stroke-width: 1; }
@@ -475,6 +496,7 @@
   .nom-fleche { font-size: 9.5px; font-weight: 700; pointer-events: none; }
   .nom-fleche.de-poids   { fill: var(--fleche-poids); }
   .nom-fleche.de-ressort { fill: var(--fleche-ressort); }
+  .nom-fleche.de-vitesse { fill: var(--fleche-vitesse); }
   /* text-anchor: end : le texte se termine au point indiqué, au lieu d'y commencer. */
   .nom-fleche.de-somme   { fill: var(--fleche-somme); text-anchor: end; }
   .nom-fleche.de-ecart   { fill: var(--fleche-ecart); text-anchor: end; font-style: italic; font-size: 12px; }

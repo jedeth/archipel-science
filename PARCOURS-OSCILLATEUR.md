@@ -160,13 +160,19 @@ Scénario dans `EPISODE-6-PENDULE.md`. Un point à ajouter : dans l'épisode 1, 
 
 ## 6. Décisions à prendre avec Jérôme
 
-1. Garder le ressort de 20 N/m pour toute la zone, malgré des périodes inférieures à la seconde ?
-2. Que faire de l'arrondi de $g$ à l'épisode 3b ?
-3. Chronométrer un aller-retour, ou dix ?
-4. Étendre l'arbre d'expression épisode par épisode, selon le tableau 4.5 ?
-5. Comment conserver le carnet et la progression d'un épisode à l'autre ?
-6. Placer la scène sur la pesanteur au début de l'épisode 2 ?
+Tranchées le 18 novembre 2026, pour l'épisode 2 :
+
+1. ~~Garder le ressort de 20 N/m pour toute la zone ?~~ **Non pour l'épisode 2** : un ressort plus souple, 4 N/m avec 100 g. La question se reposera pour l'épisode 3a, qui change de masse et de ressort.
+3. ~~Chronométrer un aller-retour, ou dix ?~~ **Dix**, puis une division par Giac.
+4. ~~Étendre l'arbre d'expression épisode par épisode ?~~ **Oui.** L'épisode 2 a ajouté le signe moins, le remplacement d'un morceau et la sortie d'un nombre.
+5. ~~Comment conserver le carnet et la progression ?~~ **Pas encore** : un écran d'accueil, sans mémoire. Chaque épisode se suffit.
+6. ~~Placer la scène sur la pesanteur au début de l'épisode 2 ?~~ **Oui**, sous la forme « Terre et Lune ».
+
+Encore ouvertes :
+
+2. Que faire de l'arrondi de $g$ à l'épisode 3b ? (Comme l'épisode 2 ne transmet rien, le $k$ de l'épisode 1 n'arrive plus automatiquement à l'épisode 3b : la question change de forme.)
 7. Mettre en scène le changement d'origine de $g$ à l'épisode 6 ?
+8. (Nouvelle) Quel ressort et quelles masses pour l'épisode 3a ? Avec le ressort souple de l'épisode 2, la règle de 38 cm ne laisse pas la place de suspendre plus de 100 g.
 
 ## 7. Ordre de travail proposé
 

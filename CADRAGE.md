@@ -1,7 +1,7 @@
 # Jeu mobile de physique — document de cadrage pour Claude Code
 
-Dernière mise à jour : 17 novembre 2026 (épisode 1, scène 2 : trois flèches ; définition de la position de repos). Mises à jour précédentes : 15 novembre 2026 (bascule vers une APK Android, calcul formel Giac embarqué, arbre-pivot des formules, origine des valeurs, périmètre du POC) ; 11 novembre 2026 (épisode 5, étape « dispositif », règles d'ancrage dans le monde physique).
-État : **préparation du POC**. Le code est autorisé pour l'épisode 1 seulement (voir « Périmètre du POC »). Les autres épisodes restent en phase de scénarisation : aucun code sans feu vert de Jérôme.
+Dernière mise à jour : 18 novembre 2026 (épisode 1 validé sur le téléphone ; feu vert et décisions pour l'épisode 2). Mises à jour précédentes : 17 novembre 2026 (épisode 1, scène 2 : trois flèches ; définition de la position de repos) ; 15 novembre 2026 (bascule vers une APK Android, calcul formel Giac embarqué, arbre-pivot des formules, origine des valeurs, périmètre du POC) ; 11 novembre 2026 (épisode 5, étape « dispositif », règles d'ancrage dans le monde physique).
+État : **épisode 1 joué et validé par Jérôme le 18 novembre 2026 ; épisode 2 écrit, à essayer sur le téléphone.** Le code est autorisé pour les épisodes 1 et 2 (feu vert de Jérôme pour l'épisode 2 le 18 novembre 2026). Les autres épisodes restent en phase de scénarisation : aucun code sans feu vert de Jérôme.
 
 ---
 
@@ -183,6 +183,15 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Carte** : « vrai ou légende ? », le récit du lustre vient de Viviani, des décennies plus tard ; Galilée croyait le pendule parfaitement isochrone, Huygens l'a corrigé. Lien : le ressort spiral des montres, dont Hooke et Huygens se sont disputé l'invention en 1675.
 - **Porte** : « L'amplitude ne change rien. Alors qu'est-ce qui change la période ? »
 - **Points fragiles** : la scène 3 risque d'être assénée plutôt que trouvée ; le pendule arrive tôt dans une zone centrée sur le ressort.
+- **Décisions du 18 novembre 2026** (détail dans `jeu-physique/LISEZ-MOI.md`) :
+  - le ressort est un nouveau ressort, plus souple (4 N/m, 100 g, un aller-retour d'environ une seconde), et non celui de l'épisode 1 : avec ce dernier, le mouvement était trop vif ou l'amplitude trop petite ;
+  - l'amplitude est une valeur calculée (deux lectures et une soustraction) ; le joueur tire librement, au demi-centimètre près ;
+  - l'application chronomètre dix allers-retours, et Giac divise par dix ; le chronomètre est sans dispersion ;
+  - une scène « Terre et Lune » est ajoutée juste après le dispositif : c'est la scène « la pesanteur ne fait que déplacer la position de repos » ;
+  - la variante de la scène 3 est retenue : le joueur règle la vitesse de la seconde masse ;
+  - le geste algébrique se fait en trois gestes : remplacer $x$ par $2x$, sortir le 2, reconnaître $F$ ;
+  - l'application s'ouvre sur un écran d'accueil, sans mémoire d'un épisode à l'autre.
+- **Vérifié le 18 novembre 2026** : le Museo Galileo présente le récit du lustre comme une tradition (Viviani, 1654), le lustre actuel ayant été posé après le séjour de Galilée à Pise. L'accroche est donc racontée au conditionnel.
 
 ### Épisode 3a — Masse et raideur
 

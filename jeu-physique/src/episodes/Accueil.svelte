@@ -1,0 +1,121 @@
+<!--
+  L'ÉCRAN D'ACCUEIL
+  =================
+  Le premier écran de l'application : il présente les épisodes et laisse le joueur choisir.
+
+  Décision de Jérôme (18 novembre 2026) : un accueil simple, SANS mémoire. Rien n'est
+  enregistré sur le téléphone : chaque épisode se suffit et peut être joué seul.
+  Ce n'est pas encore la « carte libre » du cadrage.
+
+  Les titres suivent la règle « découverte avant le nom » : on n'écrit pas ici le nom de la
+  notion (ni celui du savant), que le joueur doit trouver lui-même.
+-->
+<script>
+  // auChoisir : la fonction à appeler avec le nom de l'épisode choisi ("ep1" ou "ep2").
+  let { auChoisir } = $props();
+
+  // La liste des épisodes jouables, dans l'ordre de la zone « oscillateur harmonique ».
+  const EPISODES = [
+    {
+      id: "ep1",
+      numero: "Épisode 1",
+      titre: "Le message codé",
+      resume: "Londres, 1676. Un savant cache sa découverte dans quatorze lettres. Avec un ressort, une règle et quelques masses, retrouve ce qu'il a trouvé."
+    },
+    {
+      id: "ep2",
+      numero: "Épisode 2",
+      titre: "Le lustre de Pise",
+      resume: "Pise, 1583. Un étudiant regarde un lustre se balancer. Tirée deux fois plus loin, une masse met-elle plus longtemps à revenir ? Chronomètre en main, mesure-le."
+    }
+  ];
+</script>
+
+<div class="accueil">
+  <p class="zone">L'oscillateur harmonique</p>
+  <h1>Jeu de physique</h1>
+  <p class="chapeau">
+    Chaque épisode part d'une question, te fait mesurer et calculer, et ne donne les noms
+    qu'à la fin. Aucune note : l'application mesure et corrige, elle ne juge pas.
+  </p>
+
+  {#each EPISODES as episode (episode.id)}
+    <!-- Toute la carte est un bouton : on peut la toucher n'importe où. -->
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
+</div>
+
+<style>
+  .accueil {
+    padding: calc(16px + env(safe-area-inset-top)) 16px 24px 16px;
+  }
+
+  .zone {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--encre-douce);
+  }
+
+  h1 {
+    margin: 0 0 6px 0;
+    font-size: 24px;
+  }
+
+  .chapeau {
+    margin: 0 0 16px 0;
+    font-size: 15px;
+    color: var(--encre-douce);
+  }
+
+  /* Une carte d'épisode : ses textes sont empilés, alignés à gauche. */
+  .carte {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 14px;
+    border: 2px solid var(--action);
+    border-radius: 14px;
+    background: var(--carte);
+    text-align: left;
+  }
+
+  .numero {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--encre-douce);
+  }
+
+  .titre {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .resume {
+    font-size: 14px;
+  }
+
+  /* Le mot « Jouer », dessiné comme un petit bouton à droite de la carte. */
+  .jouer {
+    align-self: flex-end;
+    margin-top: 6px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    background: var(--action);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+</style>

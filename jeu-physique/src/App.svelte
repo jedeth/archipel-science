@@ -3,85 +3,61 @@
   ===================
   C'est la racine de l'application : tout ce qui s'affiche est à l'intérieur.
   Il fait quatre choses :
-    1. afficher l'en-tête de l'épisode ;
-    2. montrer l'étape en cours, et passer à la suivante quand elle est finie ;
-    3. garder le CARNET de l'épisode : ce que chaque scène a établi et dont les
-       suivantes ont besoin (les mesures de la scène 1, la valeur de k de la scène 3…) ;
-    4. lancer le chargement de Giac en arrière-plan, après le premier affichage.
+    1. choisir l'ÉCRAN affiché : l'accueil, ou l'un des épisodes ;
+    2. lancer le chargement de Giac en arrière-plan, après le premier affichage ;
+    3. protéger les zones où Android dessine ses propres barres ;
+    4. dessiner l'ascenseur quand la page dépasse de l'écran.
+
+  Chaque épisode est un composant à part (Episode1, Episode2), qui porte ses propres
+  étapes et son propre carnet. App ne sait rien de leur contenu.
 
   La fiche d'origine (FicheOrigine) est posée ici une seule fois : elle passe
-  par-dessus n'importe quelle étape quand le joueur touche une valeur.
+  par-dessus n'importe quel écran quand le joueur touche une valeur.
 -->
 <script>
   // onMount : une fonction de Svelte qui lance du code une fois le composant affiché.
   import { onMount } from "svelte";
-  import Accroche from "./episodes/ep1/Accroche.svelte";
-  import Dispositif from "./episodes/ep1/Dispositif.svelte";
-  import Echauffement from "./episodes/ep1/Echauffement.svelte";
-  import Scene1Suspendre from "./episodes/ep1/Scene1Suspendre.svelte";
-  import Scene2Fleches from "./episodes/ep1/Scene2Fleches.svelte";
-  import Scene3Formule from "./episodes/ep1/Scene3Formule.svelte";
-  import Scene4Defi from "./episodes/ep1/Scene4Defi.svelte";
-  import Trouvaille from "./episodes/ep1/Trouvaille.svelte";
-  import CarteSouvenir from "./episodes/ep1/CarteSouvenir.svelte";
-  import Porte from "./episodes/ep1/Porte.svelte";
+  import Accueil from "./episodes/Accueil.svelte";
+  import Episode1 from "./episodes/ep1/Episode1.svelte";
+  import Episode2 from "./episodes/ep2/Episode2.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
-  import { carnetSimule, pointsDuCarnet } from "./episodes/ep1/donnees.js";
 
-  // ---- Les étapes de l'épisode, dans l'ordre ----------------------------------
-  // C'est l'ordre de la « matrice d'un épisode » du cadrage : accroche, dispositif,
-  // échauffement, puis les quatre scènes, la trouvaille, la carte souvenir et la porte.
-  const ETAPES = [
-    "accroche", "dispositif", "echauffement",
-    "scene1", "scene2", "scene3", "scene4",
-    "trouvaille", "carte", "porte"
-  ];
+  // ---- L'écran affiché --------------------------------------------------------
+  // "accueil", "ep1" ou "ep2".
+  let ecran = $state("accueil");
 
-  // L'étape affichée : un des noms de la liste ci-dessus.
-  let etape = $state(ETAPES[0]);
+  // (Développement) l'étape à ouvrir directement dans l'épisode, ou null.
+  let etapeDeDepart = $state(null);
 
-  // ---- Le carnet de l'épisode -------------------------------------------------
-  // $state.raw : une boîte surveillée dont on remplace tout le contenu d'un coup.
-  //   lectureAVide, mesures : établis par la scène 1 ;
-  //   g, forces, k          : établis par la scène 3.
-  let carnet = $state.raw({ lectureAVide: null, mesures: [], g: null, forces: [], k: null });
+  // RACCOURCI DE DÉVELOPPEMENT. Sur l'ordinateur, ajouter à la fin de l'adresse « # », le
+  // nom d'un épisode, un tiret et le nom d'une étape ouvre directement cette étape :
+  //   http://localhost:5173/#ep1-scene3     la scène 3 de l'épisode 1
+  //   http://localhost:5173/#ep2-scene2     la scène 2 de l'épisode 2
+  //   http://localhost:5173/#ep2            le début de l'épisode 2
+  // Cela évite de tout rejouer à chaque essai. L'adresse n'est lue qu'au chargement de la
+  // page. Dans l'application installée sur le téléphone, elle ne porte jamais ce « # » :
+  // le raccourci n'y a aucun effet.
+  const demande = window.location.hash.slice(1).split("-");   // "#ep2-scene2" → ["ep2", "scene2"]
+  if (demande[0] === "ep1" || demande[0] === "ep2") {
+    ecran = demande[0];
+    // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
+    etapeDeDepart = demande[1] ?? null;
+  }
 
-  // Une scène est finie. Elle peut transmettre des « pages » à ajouter au carnet
-  // (ou rien du tout), puis on passe à l'étape suivante.
-  // { ...carnet, ...pages } fabrique un nouveau carnet : l'ancien, complété par les pages.
-  function etapeFinie(pages = {}) {
-    carnet = { ...carnet, ...pages };
-    const numero = ETAPES.indexOf(etape);
-    if (numero < ETAPES.length - 1) {
-      etape = ETAPES[numero + 1];
-    }
-    // Le bouton « Continuer » est souvent en bas de l'écran : on remonte tout en haut,
-    // sinon l'étape suivante s'ouvrirait sur sa partie basse.
+  // Le joueur choisit un épisode sur l'écran d'accueil.
+  function ouvrir(episode) {
+    etapeDeDepart = null;
+    ecran = episode;
     window.scrollTo(0, 0);
   }
 
-  // RACCOURCI DE DÉVELOPPEMENT. Sur l'ordinateur, ajouter « # » et le nom d'une étape à la
-  // fin de l'adresse (par exemple http://localhost:5173/#scene3) ouvre directement cette
-  // étape, avec un carnet rempli comme si les scènes précédentes avaient été jouées.
-  // Cela évite de tout rejouer à chaque essai. Dans l'application installée sur le
-  // téléphone, l'adresse ne porte jamais ce « # » : le raccourci n'y a aucun effet.
-  const etapeDemandee = window.location.hash.slice(1);   // slice(1) retire le « # »
-  if (ETAPES.includes(etapeDemandee)) {
-    carnet = carnetSimule();
-    etape = etapeDemandee;
-  }
-
-  // Le joueur veut rejouer l'épisode : on vide le carnet et on revient à la première étape.
-  function recommencerLEpisode() {
-    carnet = { lectureAVide: null, mesures: [], g: null, forces: [], k: null };
-    etape = ETAPES[0];
+  // Le joueur revient à l'écran d'accueil.
+  function revenirALAccueil() {
+    etapeDeDepart = null;
+    ecran = "accueil";
     window.scrollTo(0, 0);
   }
-
-  // Le titre affiché en haut de l'écran. « Découverte avant le nom » : le nom du savant
-  // n'apparaît dans le titre qu'à partir de la trouvaille, quand le joueur l'a appris.
-  let nomConnu = $derived(ETAPES.indexOf(etape) >= ETAPES.indexOf("trouvaille"));
 
   // ---- L'ascenseur ------------------------------------------------------------
   // Sur un téléphone, la barre de défilement du système est presque invisible. On dessine
@@ -140,36 +116,14 @@
   });
 </script>
 
-<header>
-  <p class="numero">Épisode 1</p>
-  <h1>{nomConnu ? "Le ressort de Hooke" : "Le message codé"}</h1>
-</header>
-
-<main>
-  <!-- () => etapeFinie() : une petite fonction qui appelle etapeFinie sans rien lui transmettre.
-       Écrire seulement « etapeFinie » lui transmettrait l'événement du clic à la place des pages. -->
-  {#if etape === "accroche"}
-    <Accroche auContinuer={() => etapeFinie()} />
-  {:else if etape === "dispositif"}
-    <Dispositif auCommencer={() => etapeFinie()} />
-  {:else if etape === "echauffement"}
-    <Echauffement auContinuer={() => etapeFinie()} />
-  {:else if etape === "scene1"}
-    <Scene1Suspendre auContinuer={etapeFinie} />
-  {:else if etape === "scene2"}
-    <Scene2Fleches points={pointsDuCarnet(carnet.mesures)} auContinuer={() => etapeFinie()} />
-  {:else if etape === "scene3"}
-    <Scene3Formule {carnet} auContinuer={etapeFinie} />
-  {:else if etape === "scene4"}
-    <Scene4Defi {carnet} auContinuer={() => etapeFinie()} />
-  {:else if etape === "trouvaille"}
-    <Trouvaille {carnet} auContinuer={() => etapeFinie()} />
-  {:else if etape === "carte"}
-    <CarteSouvenir auContinuer={() => etapeFinie()} />
-  {:else}
-    <Porte auRecommencer={recommencerLEpisode} />
-  {/if}
-</main>
+<!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil. -->
+{#if ecran === "ep1"}
+  <Episode1 {etapeDeDepart} auQuitter={revenirALAccueil} />
+{:else if ecran === "ep2"}
+  <Episode2 {etapeDeDepart} auQuitter={revenirALAccueil} />
+{:else}
+  <Accueil auChoisir={ouvrir} />
+{/if}
 
 <footer>{messageGiac}</footer>
 
@@ -248,26 +202,6 @@
   .bande-systeme.bas {
     bottom: 0;
     height: env(safe-area-inset-bottom);
-  }
-
-  header {
-    /* env(safe-area-inset-top) : la hauteur de l'encoche ou de la barre d'état du téléphone,
-       pour que le titre ne se glisse pas dessous. */
-    padding: calc(8px + env(safe-area-inset-top)) 16px 6px 16px;
-  }
-
-  .numero {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--encre-douce);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 21px;
   }
 
   footer {

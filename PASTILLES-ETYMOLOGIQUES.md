@@ -25,10 +25,10 @@ L'étymologie produit autant de légendes que l'histoire des sciences. Chaque pa
 | Élastique | 1, 5 | latin savant *elasticus*, du grec *elastos*, « étiré, ductile », lui-même du verbe *elaunô*, « pousser, conduire » (vérifié le 18 novembre 2026 : Académie 9e éd. et TLF pour *elastos* ; Wiktionnaire pour le verbe) | 1 |
 | Force | 1 | latin *fortis*, fort, robuste | 1 |
 | Vecteur | 1 | latin *vector*, « celui qui transporte » | 1 |
-| Oscillation | 2 | latin *oscillare*, se balancer ; lien traditionnel avec *oscillum*, petit masque suspendu aux arbres (à vérifier) | 2 |
-| Période | 2, 4 | grec *peri* (autour) et *hodos* (chemin) : « le chemin autour » | 1 |
-| Amplitude | 2 | latin *amplus*, large | 1 |
-| Isochrone | 2 | grec *isos* (égal) et *chronos* (temps) | 1 |
+| Oscillation | 2 | latin tardif *oscillatio*, « action de se balancer », de *oscillari*, lui-même de *oscillum*, « balançoire » (vérifié le 18 novembre 2026 dans le TLF, qui ne mentionne pas le petit masque : ce lien reste une piste de carte « vrai ou légende ? ») | 1 |
+| Période | 2, 4 | grec *periodos*, de *peri* (autour) et *hodos* (chemin) : « le chemin autour » (vérifié le 18 novembre 2026, TLF) | 1 |
+| Amplitude | 2 | latin *amplitudo*, « ampleur, largeur » (vérifié le 18 novembre 2026, TLF) | 1 |
+| Isochrone | 2 | grec *isokhronos*, « égal en durée », de *isos* (égal) et *khronos* (temps) (vérifié le 18 novembre 2026 : TLF pour le mot, Wiktionnaire pour ses deux éléments) | 1 |
 | Inertie | 3a | latin *iners*, « sans activité » | 1 |
 | Dimension | 3b | latin *dimensio*, action de mesurer | 1 |
 | Sinus, cosinus | 4 | latin *sinus*, pli ou golfe : traduction d'un mot arabe lui-même venu du sanskrit pour « corde d'arc » (à vérifier) | 2 |

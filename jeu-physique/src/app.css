@@ -29,6 +29,7 @@
   --fleche-ressort: #00796b;  /* vert sarcelle : la force du ressort */
   --fleche-somme: #e65100;    /* orange vif : la somme des deux forces */
   --fleche-ecart: #7b1fa2;    /* violet : l'écart à la position de repos (un déplacement) */
+  --fleche-vitesse: #1565c0;  /* bleu : la vitesse (épisode 2 ; ce n'est pas une force) */
 }
 
 /* box-sizing : la largeur d'un élément compte sa bordure et sa marge intérieure,

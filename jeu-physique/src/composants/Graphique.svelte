@@ -38,8 +38,16 @@
     auToucherPoint = null,  // si une fonction est donnée, les points mesurés deviennent touchables ;
                             // elle est appelée avec le numéro du point touché (0 pour le premier)
     choisis = [],           // les numéros des points choisis : ils sont entourés d'un anneau
-    triangle = null         // le triangle de pente entre deux points : { bas: { x, y }, haut: { x, y } }
+    triangle = null,        // le triangle de pente entre deux points : { bas: { x, y }, haut: { x, y } }
+    // Épisode 2 :
+    niveaux = []            // des lignes horizontales en pointillés : [{ y: 0.99, nom: "0,99 s" }, …]
   } = $props();
+
+  // Écrit un nombre des axes à la française : 0.5 devient « 0,5 ». Un nombre entier
+  // ne change pas.
+  function enFrancais(nombre) {
+    return String(nombre).replace(".", ",");
+  }
 
   // Le clavier permet aussi de choisir un point : la touche Entrée ou la barre d'espace.
   function auClavier(evenement, numero) {
@@ -97,11 +105,17 @@
   <!-- Le quadrillage et les nombres. -->
   {#each gradX as x (x)}
     <line x1={px(x)} y1={HAUT} x2={px(x)} y2={BAS} class="quadrillage" />
-    <text x={px(x)} y={BAS + 12} class="nombre-x">{x}</text>
+    <text x={px(x)} y={BAS + 12} class="nombre-x">{enFrancais(x)}</text>
   {/each}
   {#each gradY as y (y)}
     <line x1={GAUCHE} y1={py(y)} x2={DROITE} y2={py(y)} class="quadrillage" />
-    <text x={GAUCHE - 5} y={py(y) + 3} class="nombre-y">{y}</text>
+    <text x={GAUCHE - 5} y={py(y) + 3} class="nombre-y">{enFrancais(y)}</text>
+  {/each}
+
+  <!-- Épisode 2 : des lignes horizontales, pour montrer que des points sont à la même hauteur. -->
+  {#each niveaux as niveau (niveau.nom)}
+    <line x1={GAUCHE} y1={py(niveau.y)} x2={DROITE} y2={py(niveau.y)} class="niveau" />
+    <text x={DROITE - 3} y={py(niveau.y) - 4} class="nom-niveau">{niveau.nom}</text>
   {/each}
 
   <!-- Les deux axes. -->
@@ -198,6 +212,8 @@
   .nombre-y    { font-size: 8.5px; text-anchor: end; fill: var(--encre-douce); }
   .titre       { font-size: 9.5px; text-anchor: middle; fill: var(--encre); }
   .guide       { stroke: var(--action); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .niveau      { stroke: var(--calculee); stroke-width: 1.2; stroke-dasharray: 5 3; }
+  .nom-niveau  { font-size: 8.5px; text-anchor: end; fill: var(--calculee); font-weight: 700; }
   .point       { fill: var(--calculee); stroke: #ffffff; stroke-width: 1; }
   /* La seconde série : une autre forme ET une autre couleur, pour ne pas dépendre de la couleur seule. */
   .point-bis   { fill: #d97706; stroke: #ffffff; stroke-width: 1; }
