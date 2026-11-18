@@ -67,7 +67,9 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 
 ## Tranches 3 à 5 : ce qui reste à valider
 
-Ces tranches ont été écrites par Claude le soir du 17 novembre 2026, sans Jérôme, à partir du cadrage. Tout ce qui suit est une **proposition à valider**.
+Ces tranches ont été écrites par Claude le soir du 17 novembre 2026, sans Jérôme, à partir du cadrage.
+
+**Validé par Jérôme le 18 novembre 2026**, après avoir joué tout l'épisode sur son téléphone : les gestes algébriques, le signe moins avec les mêmes lettres, les mesures « faites pour le joueur », les réglages du défi (250 g, écart d'un gramme, limite à 420 g), le titre en deux temps, le « vrai ou légende ? » et la légende de l'image. **Deux points modifiés à sa demande** : la valeur de $k$ gardée (la pente, lue au triangle) et la pastille « élastique » (les deux étages du mot grec). Le triangle de pente reste **à essayer sur le téléphone**.
 
 Scène 3, la formule :
 
@@ -75,8 +77,8 @@ Scène 3, la formule :
 - **Les tuiles** traduisent une phrase affichée (« F vaut k fois x ») : c'est la réponse au point fragile « l'assemblage peut tourner au tâtonnement ». Une formule différente est relue en mots, sans dire « faux ». Giac accepte aussi $F = x\,k$.
 - **Les gestes algébriques** offerts : diviser ou multiplier les deux membres par la lettre touchée, simplifier, échanger les membres, annuler. Chaque geste est vérifié par Giac avant d'être appliqué. Le cadrage range le choix des gestes parmi les décisions à ne pas trancher sans Jérôme : ceux-ci sont le minimum pour isoler $k$.
 - **Diviser par $x$** : la scène rappelle que c'est permis parce que $x$ n'est pas nul.
-- **$k$ est calculé ligne par ligne** ; la valeur gardée pour la suite est celle de la première ligne.
-- **La pente** se lit sur un nouveau graphique, la force en fonction de l'allongement. Les mesures du second ressort (40 N/m) sont « faites pour le joueur », et la scène le dit.
+- **$k$ est calculé ligne par ligne**, puis **lu comme une pente** : c'est la pente qui est gardée pour la suite (décision de Jérôme, 18 novembre 2026).
+- **La pente** se lit sur un nouveau graphique, la force en fonction de l'allongement, avec un **triangle de pente** : le joueur touche deux de ses points, et Giac divise l'écart de force par l'écart d'allongement. Les mesures du second ressort (40 N/m) sont « faites pour le joueur », et la scène le dit.
 - **Le signe moins** : la scène dit en toutes lettres que l'on change de point de départ ($x$ devient l'écart à la position de repos, $F$ la somme des deux forces), mais elle garde les mêmes lettres, comme le cadrage.
 
 Scène 4, le défi :
@@ -90,7 +92,7 @@ Tranche 5 :
 
 - **Le titre** de l'épisode ne nomme Hooke qu'à partir de la trouvaille ; avant, il affiche « Le message codé ».
 - **L'échauffement** : une erreur ouvre un détour d'une ou deux phrases, puis le joueur réessaie.
-- **Les pastilles étymologiques** : ressort, élastique, force, vecteur, vérifiées dans le Dictionnaire de l'Académie française (9e édition). Celle d'« élastique » s'écarte de l'inventaire du projet : le dictionnaire donne pour le grec *elastos* « étiré, ductile », et non « qui pousse, qui met en mouvement ».
+- **Les pastilles étymologiques** : ressort, élastique, force, vecteur, vérifiées dans le Dictionnaire de l'Académie française (9e édition). Celle d'« élastique » a été recoupée le 18 novembre 2026 avec le Trésor de la langue française : le grec *elastos* veut dire « étiré, ductile », et vient du verbe *elaunô*, « pousser ». La pastille donne les deux étages, et l'inventaire du projet a été corrigé.
 - **Le « vrai ou légende ? »** porte sur le rôle prêté à Newton dans la disparition du portrait de Hooke.
 - **L'image de la carte** : la planche des ressorts du livre de 1678, choisie par Jérôme et intégrée le 18 novembre 2026 (voir `CREDITS-IMAGES.md`). Sa légende est une proposition.
 - **Les sources** de l'anecdote sont rangées dans `src/episodes/ep1/histoire.js` et affichées sur la carte.

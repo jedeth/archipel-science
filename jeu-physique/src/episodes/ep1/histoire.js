@@ -42,7 +42,8 @@ export function lettresRangees(texte) {
 // « Tout terme introduit dans le jeu reçoit sa pastille étymologique, au moment de la
 // trouvaille. » Type 1 : le mot dit le sens. Type 2 : le mot garde la trace d'une histoire.
 // Toutes ont été vérifiées dans le Dictionnaire de l'Académie française, 9e édition,
-// consulté le 17 novembre 2026.
+// consulté le 17 novembre 2026. « Élastique » a été recoupée le 18 novembre 2026 avec le
+// Trésor de la langue française (voir SOURCES, en bas de ce fichier).
 export const PASTILLES = [
   {
     terme: "ressort",
@@ -56,8 +57,8 @@ export const PASTILLES = [
     type: 1,
     origine:
       "Mot savant du XVIIe siècle, le siècle du message codé : du latin des savants " +
-      "« elasticus », tiré du grec « elastos », étiré, ductile. Est élastique ce qui se " +
-      "laisse étirer… et qui revient."
+      "« elasticus », tiré du grec « elastos », étiré, ductile, lui-même du verbe " +
+      "« elaunô », pousser. Est élastique ce qui se laisse étirer… et qui repousse."
   },
   {
     terme: "force",
@@ -111,5 +112,10 @@ export const SOURCES = [
     affirmation: "Étymologies de ressort, élastique, force et vecteur.",
     source: "Dictionnaire de l'Académie française, 9e édition",
     consulteLe: "17 novembre 2026"
+  },
+  {
+    affirmation: "« Élastique » : le grec « elastos », étiré, ductile, vient du verbe « elaunô », pousser.",
+    source: "Trésor de la langue française informatisé (CNRTL), article « élastique » ; Wiktionnaire, article « élastique », pour le verbe",
+    consulteLe: "18 novembre 2026"
   }
 ];

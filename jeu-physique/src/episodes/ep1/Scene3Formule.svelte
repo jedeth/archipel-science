@@ -14,7 +14,7 @@
     "tuiles"    écrire F = k x avec des tuiles                             (Scene3Tuiles.svelte)
     "isoler"    le geste algébrique : isoler k                             (Scene3Isoler.svelte)
     "calculer"  calculer k sur chaque ligne du carnet                      (ce fichier)
-    "pente"     un ressort plus raide : k est la pente                     (Scene3Pente.svelte)
+    "pente"     un ressort plus raide : k est la pente, lue au triangle    (Scene3Pente.svelte)
     "signe"     le signe moins, lu sur le schéma                           (Scene3Signe.svelte)
 
   L'ORIGINE DES VALEURS (déclarée dans donnees.js) : g est ADMISE ; chaque force et chaque
@@ -49,6 +49,7 @@
   let precis = $state(false);           // false : g = 10 N/kg ; true : g = 9,81 N/kg
   let forces = $state([]);              // les forces calculées, une par ligne du carnet
   let raideurs = $state([]);            // les valeurs de k, une par ligne (null tant qu'elle n'est pas calculée)
+  let pente = $state(null);             // k lu comme la pente du graphique : la valeur gardée pour la suite
   let occupe = $state(false);           // vrai pendant que Giac calcule
   let erreur = $state("");              // un message si Giac refuse un calcul
 
@@ -198,11 +199,19 @@
     }
   }
 
+  // L'étape « pente » est finie : elle nous transmet la pente lue sur le graphique.
+  function garderLaPente(valeur) {
+    pente = valeur;
+    phase = "signe";
+  }
+
   // Fin de la scène : on transmet au parent une copie de ce qui a été établi.
   // $state.snapshot fabrique une copie ordinaire d'une boîte surveillée.
+  // La valeur de k gardée est la pente lue sur le graphique (décision de Jérôme,
+  // 18 novembre 2026), et non l'une des valeurs calculées ligne par ligne.
   function terminer() {
     if (auContinuer !== null) {
-      auContinuer($state.snapshot({ g: g, forces: forces, k: raideurs[0] }));
+      auContinuer($state.snapshot({ g: g, forces: forces, k: pente }));
     }
   }
 </script>
@@ -213,7 +222,7 @@
   {:else if phase === "isoler"}
     <Scene3Isoler auTerminer={ouvrirLeCalcul} />
   {:else if phase === "pente"}
-    <Scene3Pente mesures={mesures} forces={forces} auTerminer={() => { phase = "signe"; }} />
+    <Scene3Pente mesures={mesures} forces={forces} auTerminer={garderLaPente} />
   {:else if phase === "signe"}
     <Scene3Signe auTerminer={terminer} />
   {:else}

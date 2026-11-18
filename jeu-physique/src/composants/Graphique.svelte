@@ -11,6 +11,9 @@
   Il sait enfin montrer un CURSEUR (scène 2) : un anneau mobile, relié aux deux axes par
   des pointillés. Il sert à montrer « où en est le ressort » parmi les points déjà mesurés.
 
+  Il sait aussi faire LIRE UNE PENTE (scène 3) : le joueur touche deux points mesurés,
+  et le graphique dessine entre eux le triangle de pente.
+
   Comme le montage, ce dessin a ses propres unités (viewBox de 230 sur 210).
 -->
 <script>
@@ -29,9 +32,22 @@
     curseur = null,         // scène 2 : la position de l'anneau mobile, { x, y }, ou null
     // Scènes 3 et 4 :
     autresPoints = [],      // une seconde série de points, dessinés comme des carrés
-    droites = []            // des droites passant par l'origine : [{ pente: 0.2, sorte: "principale" }, …]
+    droites = [],           // des droites passant par l'origine : [{ pente: 0.2, sorte: "principale" }, …]
                             // (sorte "secondaire" pour la droite de la seconde série)
+    // Scène 3, lecture de la pente :
+    auToucherPoint = null,  // si une fonction est donnée, les points mesurés deviennent touchables ;
+                            // elle est appelée avec le numéro du point touché (0 pour le premier)
+    choisis = [],           // les numéros des points choisis : ils sont entourés d'un anneau
+    triangle = null         // le triangle de pente entre deux points : { bas: { x, y }, haut: { x, y } }
   } = $props();
+
+  // Le clavier permet aussi de choisir un point : la touche Entrée ou la barre d'espace.
+  function auClavier(evenement, numero) {
+    if (evenement.key === "Enter" || evenement.key === " ") {
+      evenement.preventDefault();
+      auToucherPoint(numero);
+    }
+  }
 
   // Où une droite de pente donnée, partie de l'origine, sort-elle du cadre ?
   // Elle sort par le bord droit (x = xMax) si elle est peu inclinée, par le bord du haut
@@ -120,10 +136,34 @@
     <rect x={px(p.x) - 4} y={py(p.y) - 4} width="8" height="8" class="point-bis" />
   {/each}
 
-  <!-- Les points mesurés : des disques. -->
-  {#each points as p (p.x)}
+  <!-- Scène 3 : le triangle de pente. Un côté horizontal (l'écart sur l'axe du bas), puis
+       un côté vertical (l'écart sur l'axe de gauche) ; le troisième côté est la droite. -->
+  {#if triangle !== null}
+    <line x1={px(triangle.bas.x)} y1={py(triangle.bas.y)}
+          x2={px(triangle.haut.x)} y2={py(triangle.bas.y)} class="cote-triangle" />
+    <line x1={px(triangle.haut.x)} y1={py(triangle.bas.y)}
+          x2={px(triangle.haut.x)} y2={py(triangle.haut.y)} class="cote-triangle" />
+  {/if}
+
+  <!-- Les points mesurés : des disques. Un point choisi est entouré d'un anneau. -->
+  {#each points as p, numero (p.x)}
+    {#if choisis.includes(numero)}
+      <circle cx={px(p.x)} cy={py(p.y)} r="8.5" class="anneau-choisi" />
+    {/if}
     <circle cx={px(p.x)} cy={py(p.y)} r="4.5" class="point" />
   {/each}
+
+  <!-- Scène 3 : quand les points sont touchables, chacun reçoit une zone de toucher
+       invisible, bien plus large que le disque, pour qu'un doigt l'atteigne sans peine. -->
+  {#if auToucherPoint !== null}
+    {#each points as p, numero (p.x)}
+      <circle cx={px(p.x)} cy={py(p.y)} r="15" class="zone-de-toucher"
+              role="button" tabindex="0"
+              aria-label={"point " + (numero + 1)} aria-pressed={choisis.includes(numero)}
+              onclick={() => auToucherPoint(numero)}
+              onkeydown={(evenement) => auClavier(evenement, numero)} />
+    {/each}
+  {/if}
 
   <!-- Scène 2 : le curseur. Deux pointillés le relient aux axes, pour y lire ses deux
        valeurs ; l'anneau est dessiné en dernier, par-dessus les points. -->
@@ -165,6 +205,11 @@
   .droite.principale { stroke: var(--calculee); }
   .droite.secondaire { stroke: #d97706; stroke-dasharray: 5 3; }
   .pari line   { stroke: #d97706; stroke-width: 2.4; stroke-linecap: round; }
+  /* La lecture de la pente : la couleur d'action, celle de ce que le joueur touche. */
+  .cote-triangle  { stroke: var(--action); stroke-width: 2; stroke-dasharray: 5 3; }
+  .anneau-choisi  { fill: none; stroke: var(--action); stroke-width: 2.4; }
+  /* fill: transparent (et non « none ») : une zone transparente reçoit quand même le toucher. */
+  .zone-de-toucher { fill: transparent; cursor: pointer; }
   /* Le curseur a la couleur de la flèche du ressort : c'est le ressort qu'il décrit. */
   .rappel      { stroke: var(--fleche-ressort); stroke-width: 1.2; stroke-dasharray: 3 3; }
   .curseur     { fill: none; stroke: var(--fleche-ressort); stroke-width: 2.6; }

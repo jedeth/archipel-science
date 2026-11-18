@@ -23,12 +23,13 @@ describe("le carnet simulé, raccourci de développement", () => {
   it("donne les forces et le nombre k de la scène 3, avec g = 10 N/kg", () => {
     const carnet = carnetSimule();
     expect(carnet.forces.map((f) => f.nombre)).toEqual([1, 2, 3, 4]);
-    // 1 N divisé par 4,9 cm, soit 0,049 m : 20,4 N/m.
+    // k est la pente de la droite, entre le premier et le dernier point :
+    // (4 N − 1 N) divisé par (19,6 cm − 4,9 cm), soit 3 N pour 0,147 m : 20,4 N/m.
     expect(carnet.k.nombre).toBe(20.4);
     expect(carnet.k.unite).toBe("N/m");
-    // k est une valeur calculée : ses parents sont la force et l'allongement.
+    // k est une valeur calculée : ses parents sont les deux forces et les deux allongements.
     expect(carnet.k.origine).toBe("calculee");
-    expect(carnet.k.parents.map((p) => p.symbole)).toEqual(["F_1", "x_1"]);
+    expect(carnet.k.parents.map((p) => p.symbole)).toEqual(["F_4", "F_1", "x_4", "x_1"]);
   });
 });
 

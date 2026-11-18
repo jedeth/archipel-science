@@ -243,6 +243,34 @@ export function creerRaideur(numero, force, allongement, resultat) {
   });
 }
 
+// Le nombre k du ressort, lu cette fois comme la PENTE de la droite du graphique : une
+// valeur CALCULÉE à partir de deux points de la droite. C'est cette valeur que l'épisode
+// garde pour la suite (décision de Jérôme, 18 novembre 2026).
+//   bas, haut : les deux points choisis, chacun { force, allongement } ; « haut » est
+//               le plus éloigné de l'origine ;
+//   resultat  : { nombre, unite }, rendu par Giac.
+export function creerPente(bas, haut, resultat) {
+  const pente = { nombre: resultat.nombre, unite: resultat.unite, decimales: 1 };
+  return creerValeurCalculee({
+    symbole: "k",
+    nom: "nombre k du ressort, lu comme la pente de la droite",
+    nombre: resultat.nombre,
+    unite: resultat.unite,
+    decimales: 1,
+    detail:
+      "La pente de la droite du graphique : l'écart de force entre deux de ses points, " +
+      "divisé par l'écart d'allongement entre ces mêmes points. Giac convertit les " +
+      "centimètres en mètres : k se donne en newtons par mètre.",
+    operation:
+      "k = \\dfrac{" + haut.force.symbole + " - " + bas.force.symbole + "}{" +
+      haut.allongement.symbole + " - " + bas.allongement.symbole + "} = \\dfrac{" +
+      nombreEnLatex(haut.force) + " - " + nombreEnLatex(bas.force) + "}{" +
+      nombreEnLatex(haut.allongement) + " - " + nombreEnLatex(bas.allongement) + "} = " +
+      nombreEnLatex(pente),
+    parents: [haut.force, bas.force, haut.allongement, bas.allongement]
+  });
+}
+
 // ---- Passer d'une scène à l'autre -------------------------------------------
 
 // Rend les points du graphique de la scène 1 à partir des lignes du carnet :
@@ -278,12 +306,18 @@ export function carnetSimule() {
     mesures.push({ masse: masseTotale, lecture: lecture, allongement: allongement });
   }
 
-  // La scène 3 : g, les quatre forces, et k d'après la première ligne.
+  // La scène 3 : g, les quatre forces, et k lu comme la pente de la droite, entre le
+  // premier et le dernier point.
   const g = creerPesanteur(false);
   const forces = mesures.map((m, i) => creerForce(i + 1, m.masse, g,
     { nombre: arrondir((m.masse.nombre / 1000) * g.nombre, g.decimales), unite: "N" }));
-  const k = creerRaideur(1, forces[0], mesures[0].allongement,
-    { nombre: arrondir(forces[0].nombre / (mesures[0].allongement.nombre / 100), 1), unite: "N/m" });
+  const dernier = mesures.length - 1;
+  const bas = { force: forces[0], allongement: mesures[0].allongement };
+  const haut = { force: forces[dernier], allongement: mesures[dernier].allongement };
+  const ecartDeForce = haut.force.nombre - bas.force.nombre;
+  const ecartDAllongement = (haut.allongement.nombre - bas.allongement.nombre) / 100;   // en mètres
+  const k = creerPente(bas, haut,
+    { nombre: arrondir(ecartDeForce / ecartDAllongement, 1), unite: "N/m" });
 
   return { lectureAVide: lectureAVide, mesures: mesures, g: g, forces: forces, k: k };
 }

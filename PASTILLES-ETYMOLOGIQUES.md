@@ -22,7 +22,7 @@ L'étymologie produit autant de légendes que l'histoire des sciences. Chaque pa
 | Terme | Épisode | Origine | Type |
 |---|---|---|---|
 | Ressort | 1 | de « ressortir » : ce qui revient en arrière après avoir été poussé | 1 |
-| Élastique | 1, 5 | grec *elastos*, « qui pousse, qui met en mouvement » | 1 |
+| Élastique | 1, 5 | latin savant *elasticus*, du grec *elastos*, « étiré, ductile », lui-même du verbe *elaunô*, « pousser, conduire » (vérifié le 18 novembre 2026 : Académie 9e éd. et TLF pour *elastos* ; Wiktionnaire pour le verbe) | 1 |
 | Force | 1 | latin *fortis*, fort, robuste | 1 |
 | Vecteur | 1 | latin *vector*, « celui qui transporte » | 1 |
 | Oscillation | 2 | latin *oscillare*, se balancer ; lien traditionnel avec *oscillum*, petit masque suspendu aux arbres (à vérifier) | 2 |
