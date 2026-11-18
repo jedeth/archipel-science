@@ -43,6 +43,10 @@
   // ---- Le monde ---------------------------------------------------------------
   const ressort = creerRessort();
 
+  // La plus grande valeur de l'axe vertical du graphique, en centimètres.
+  // Un pari ne peut pas la dépasser : il sortirait du graphique.
+  const ALLONGEMENT_MAX = 25;
+
   // ---- L'état de la scène -----------------------------------------------------
   // Tout ce qui peut changer pendant la scène est rangé dans des boîtes $state :
   // quand l'une change, l'écran se met à jour tout seul.
@@ -56,7 +60,9 @@
   let choisies = $state([]);            // les lectures déjà touchées pendant la soustraction
   let pari = $state(null);              // { x, y } : le pari du joueur
   let pariValide = $state(false);
-  let message = $state("");             // une remarque ponctuelle (par exemple après une erreur)
+  let saisiePari = $state("");          // ce que le joueur a écrit dans la case du pari
+  let remarqueSaisie = $state("");      // une remarque si ce qu'il a écrit n'est pas utilisable
+  let message = $state("");           // une remarque ponctuelle (par exemple après une erreur)
   let calculEnCours = $state(false);    // vrai pendant que Giac calcule
 
   // ---- Ce qui se déduit de l'état ---------------------------------------------
@@ -95,7 +101,7 @@
       return "Même calcul qu'avant : la position lue avec les masses, moins la position lue sans masse.";
     }
     if (phase === "parier") {
-      return (MASSE_DU_PARI - 1) + " masses pendent au ressort, immobiles. Tu vas en ajouter une quatrième. Avant de le faire : touche la ligne pointillée du graphique, à la hauteur où tu penses que le nouveau point tombera.";
+      return (MASSE_DU_PARI - 1) + " masses pendent au ressort, immobiles. Tu vas en ajouter une quatrième. Avant de le faire : touche la ligne pointillée du graphique, à la hauteur où tu penses que le nouveau point tombera, ou écris l'allongement que tu prévois.";
     }
     return "Les quatre mesures sont faites.";
   });
@@ -199,8 +205,42 @@
   }
 
   // Le joueur touche le graphique : il peut déplacer son pari tant qu'il ne l'a pas validé.
+  // La case de saisie est alors mise à jour, pour montrer la même valeur que la croix.
   function parier(point) {
     pari = point;
+    saisiePari = formaterNombre(point.y, 1);
+    remarqueSaisie = "";
+  }
+
+  // Le joueur écrit son pari au clavier : à chaque caractère, on essaie de comprendre
+  // ce qu'il a écrit et, si c'est un allongement possible, on place la croix.
+  function saisirLePari() {
+    const texte = saisiePari.trim();
+    remarqueSaisie = "";
+
+    // Case vide : pas de pari.
+    if (texte === "") {
+      pari = null;
+      return;
+    }
+
+    // En France on écrit 19,5 ; l'ordinateur attend 19.5 : on remplace la virgule.
+    const nombre = Number(texte.replace(",", "."));
+
+    // Number(...) rend NaN (« pas un nombre ») quand le texte n'est pas un nombre.
+    if (Number.isNaN(nombre)) {
+      pari = null;
+      remarqueSaisie = "Écris un nombre, par exemple 12,5.";
+      return;
+    }
+    if (nombre < 0 || nombre > ALLONGEMENT_MAX) {
+      pari = null;
+      remarqueSaisie = "Le graphique va de 0 à " + ALLONGEMENT_MAX + " cm.";
+      return;
+    }
+
+    // Comme pour le toucher, le pari est arrondi au dixième de centimètre.
+    pari = { x: MASSE_DU_PARI * MASSE_MARQUEE, y: Math.round(nombre * 10) / 10 };
   }
 
   function validerLePari() {
@@ -228,6 +268,8 @@
     choisies = [];
     pari = null;
     pariValide = false;
+    saisiePari = "";
+    remarqueSaisie = "";
     message = "";
   }
 
@@ -263,6 +305,7 @@
     <div class="colonne-droite">
       <Graphique points={points}
                  titreX="masse suspendue (g)" titreY="allongement (cm)"
+                 yMax={ALLONGEMENT_MAX}
                  pari={pari}
                  attendPari={phase === "parier"}
                  xDuPari={MASSE_DU_PARI * MASSE_MARQUEE}
@@ -320,6 +363,19 @@
     {/if}
 
     {#if phase === "parier"}
+      <!-- La case de saisie : une autre façon de parier que le toucher du graphique.
+           bind:value relie la case à la boîte saisiePari, dans les deux sens.
+           inputmode="decimal" demande au téléphone son clavier de chiffres, avec la virgule. -->
+      <label class="saisie-pari">
+        Allongement prévu :
+        <input type="text" inputmode="decimal" autocomplete="off" maxlength="5"
+               bind:value={saisiePari} oninput={saisirLePari} />
+        cm
+      </label>
+      {#if remarqueSaisie !== ""}
+        <p class="note remarque">{remarqueSaisie}</p>
+      {/if}
+
       {#if pari === null}
         <p class="note">Aucun pari pour l'instant.</p>
       {:else}
@@ -439,6 +495,31 @@
 
   .note {
     margin: 0;
+    text-align: center;
+  }
+
+  .remarque {
+    font-size: 14px;
+    color: #a35a00;
+  }
+
+  /* La case où l'on écrit son pari, avec son intitulé et son unité sur une ligne. */
+  .saisie-pari {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .saisie-pari input {
+    width: 76px;
+    min-height: 48px;         /* la taille conseillée pour un doigt */
+    padding: 0 8px;
+    border: 2px solid var(--action);
+    border-radius: 10px;
+    background: var(--carte);
+    color: var(--encre);
+    /* 17px : en dessous de 16px, certains téléphones zooment sur la case quand on la touche. */
+    font-size: 17px;
     text-align: center;
   }
 
