@@ -9,9 +9,9 @@
   RÈGLE : « une anecdote porte toujours un calcul ou une idée ». Ici, la phrase latine
   EST la loi que le joueur vient d'établir : telle extension, telle force.
 
-  L'IMAGE n'est pas encore intégrée : son emplacement est réservé, et le registre des
-  crédits (CREDITS-IMAGES.md) dit laquelle chercher. Aucune image n'est montrée sans que
-  sa licence ait été vérifiée.
+  L'IMAGE est la planche des ressorts du livre de 1678 (public/images/). Son auteur, sa
+  source et sa licence sont tenus dans le registre des crédits (CREDITS-IMAGES.md) :
+  aucune image n'est montrée sans que sa licence ait été vérifiée.
 
   Les faits et leurs sources sont rangés dans histoire.js.
 -->
@@ -59,11 +59,20 @@
       </p>
       <div class="formule"><Formule latex={"F = k \\, x"} bloc /></div>
 
-      <!-- L'emplacement de l'image, en attendant qu'elle soit intégrée. -->
-      <div class="image-a-venir">
-        Image à intégrer : la planche des ressorts du livre de 1678
-        (voir CREDITS-IMAGES.md).
-      </div>
+      <!-- L'image de la carte : la planche des ressorts du livre de 1678.
+           <figure> réunit une image et sa légende (<figcaption>).
+           alt : le texte lu par un lecteur d'écran à la place de l'image.
+           Le fichier est dans public/images/ ; son crédit est tenu dans CREDITS-IMAGES.md. -->
+      <figure class="planche">
+        <img src="images/hooke-1678-planche-ressorts.png"
+             width="766" height="1792"
+             alt="Gravure ancienne : un ressort en hélice suspendu, portant un plateau chargé de poids ; au-dessus, un ressort spiral de montre ; à gauche, un long fil tendu par un poids." />
+        <figcaption>
+          La planche du livre de Hooke, 1678. Figure 1 : un ressort en hélice et son
+          plateau de poids, le montage que tu viens d'utiliser.
+          <span class="credit">Gravure de 1678, domaine public. Source : Wikimedia Commons.</span>
+        </figcaption>
+      </figure>
     {/if}
   </div>
 
@@ -153,13 +162,33 @@
     font-size: 24px;
   }
 
-  .image-a-venir {
-    padding: 18px 10px;
-    border: 2px dashed var(--trait);
-    border-radius: 10px;
+  .planche {
+    margin: 0;                /* une <figure> a de grandes marges par défaut : on les retire */
+    text-align: center;
+  }
+
+  .planche img {
+    /* La gravure est haute et étroite : on limite sa largeur pour qu'elle ne remplisse pas
+       plusieurs écrans. height: auto garde ses proportions. */
+    width: 100%;
+    max-width: 210px;
+    height: auto;
+    border: 1px solid var(--trait);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+
+  .planche figcaption {
+    margin-top: 6px;
     font-size: 13px;
     color: var(--encre-douce);
-    text-align: center;
+  }
+
+  /* Le crédit de l'image, sur sa propre ligne, plus petit. */
+  .planche .credit {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
   }
 
   .titre-vol {

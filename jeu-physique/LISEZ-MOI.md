@@ -63,7 +63,7 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 | 2 | Scène 2 : les flèches (poids, force du ressort et leur somme) | écrite le 17 novembre 2026, à essayer sur le téléphone |
 | 3 | Scène 3 : la formule en tuiles, isoler $k$, réglage de g | écrite le 17 novembre 2026, à essayer sur le téléphone |
 | 4 | Scène 4 : le défi, peser un objet inconnu, surcharge | écrite le 17 novembre 2026, à essayer sur le téléphone |
-| 5 | Accroche, échauffement, trouvaille, carte souvenir, porte | écrite le 17 novembre 2026, sans l'image de la carte |
+| 5 | Accroche, échauffement, trouvaille, carte souvenir, porte | écrite le 17 novembre 2026, image de la carte ajoutée le 18 |
 
 ## Tranches 3 à 5 : ce qui reste à valider
 
@@ -92,7 +92,7 @@ Tranche 5 :
 - **L'échauffement** : une erreur ouvre un détour d'une ou deux phrases, puis le joueur réessaie.
 - **Les pastilles étymologiques** : ressort, élastique, force, vecteur, vérifiées dans le Dictionnaire de l'Académie française (9e édition). Celle d'« élastique » s'écarte de l'inventaire du projet : le dictionnaire donne pour le grec *elastos* « étiré, ductile », et non « qui pousse, qui met en mouvement ».
 - **Le « vrai ou légende ? »** porte sur le rôle prêté à Newton dans la disparition du portrait de Hooke.
-- **L'image de la carte** n'est pas intégrée : son emplacement est réservé.
+- **L'image de la carte** : la planche des ressorts du livre de 1678, choisie par Jérôme et intégrée le 18 novembre 2026 (voir `CREDITS-IMAGES.md`). Sa légende est une proposition.
 - **Les sources** de l'anecdote sont rangées dans `src/episodes/ep1/histoire.js` et affichées sur la carte.
 
 ## Où est quoi

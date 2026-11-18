@@ -5,24 +5,28 @@ Règle du cadrage : uniquement des sources libres, et un registre tenu dès le d
 l'objet photographié.** Aucune image n'entre dans l'application avant que sa ligne soit
 complète et sa licence vérifiée.
 
-État au 17 novembre 2026 : **aucune image n'est encore intégrée.**
+État au 18 novembre 2026 : **une image intégrée.**
 
 | Image | Où dans le jeu | Auteur | Source | Licence | URL | État |
 |---|---|---|---|---|---|---|
-| Planche des ressorts de *Lectures de Potentia Restitutiva, or of Spring* (Londres, John Martyn, 1678) | Épisode 1, carte souvenir | Robert Hooke (gravure d'époque) | à trouver : Wikimedia Commons ou Wellcome Collection | à vérifier sur la page de l'image | à relever | **à intégrer** |
+| Planche des ressorts (détail du frontispice) de *Lectures de Potentia Restitutiva, or of Spring* (Londres, 1678). Fichier : `public/images/hooke-1678-planche-ressorts.png` | Épisode 1, carte souvenir | Robert Hooke (gravure de 1678) ; fichier téléversé sur Commons par l'utilisateur Cmdrjameson | Wikimedia Commons, fichier « Hooke De potentia restitutiva frontispiece detail.png » | Domaine public (mention relevée sur la fiche Commons le 18 novembre 2026) | https://commons.wikimedia.org/wiki/File:Hooke_De_potentia_restitutiva_frontispiece_detail.png | **intégrée le 18 novembre 2026**, fichier d'origine (766 × 1792) |
 
-## Pourquoi l'image manque encore
+## Notes sur cette image
 
-La carte souvenir a été écrite le 17 novembre 2026 par Claude, depuis un environnement
-qui ne peut ni télécharger une image ni vérifier sa licence sur la page d'origine.
-L'emplacement est réservé dans `src/episodes/ep1/CarteSouvenir.svelte` (bloc
-« image-a-venir »). Pour l'intégrer :
+- Choisie par Jérôme le 18 novembre 2026, parmi trois numérisations trouvées sur Commons.
+- Le fichier intégré est l'original de Commons, 766 × 1792 (64 Ko), enregistré par
+  Jérôme depuis son navigateur : le téléchargement en ligne de commande a été refusé ce
+  jour-là (erreur 429 depuis le réseau du rectorat).
+- L'œuvre de 1678 est dans le domaine public ; la fiche Commons ne mentionne aucun droit
+  propre à la numérisation.
 
-1. trouver la numérisation de la planche sur une des sources libres du cadrage ;
-2. relever sur sa page l'auteur de la numérisation, la licence et l'adresse ;
-3. compléter la ligne ci-dessus ;
-4. déposer le fichier dans `public/images/` et remplacer le bloc réservé par une balise
-   `<img>` accompagnée de sa légende et de son crédit.
+## Pour ajouter une image
 
-L'œuvre de 1678 est dans le domaine public ; la numérisation, elle, peut porter une
-licence propre : c'est elle qu'il faut lire.
+1. la trouver sur une des sources libres du cadrage ;
+2. relever sur sa page l'auteur, l'auteur de la numérisation, la licence et l'adresse ;
+3. ajouter sa ligne au tableau ci-dessus ;
+4. déposer le fichier dans `public/images/` et l'afficher avec une balise `<img>`
+   accompagnée de sa légende et de son crédit.
+
+L'œuvre ancienne peut être dans le domaine public alors que sa numérisation porte une
+licence propre : c'est celle de la numérisation qu'il faut lire.
