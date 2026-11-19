@@ -65,7 +65,10 @@
     ecartDepuis = null,
     // Épisode 2 : true quand le joueur n'a rien à faire glisser sur ce montage. Le doigt
     // posé dessus peut alors faire défiler la page, ce qui est interdit par défaut.
-    defilable = false
+    defilable = false,
+    // Épisode 3a : true pour dessiner le ressort d'un trait plus épais et plus sombre.
+    // C'est ainsi qu'on reconnaît un ressort plus raide.
+    ressortRaide = false
   } = $props();
 
   // ---- Dimensions du dessin -------------------------------------------------
@@ -288,7 +291,7 @@
   {/each}
 
   <!-- Le ressort, du support jusqu'à son bout. -->
-  <polyline points={traceDuRessort(Y_ZERO, yBout)} class="ressort" />
+  <polyline points={traceDuRessort(Y_ZERO, yBout)} class="ressort" class:raide={ressortRaide} />
 
   <!-- Le repère rouge : un trait horizontal fixé au bout du ressort, qui pointe la règle. -->
   <line x1="44" y1={yBout} x2={X_RESSORT + 16} y2={yBout} class="repere" />
@@ -457,6 +460,8 @@
   .numero    { font-size: 9px; text-anchor: end; fill: #4a3f18; }
   .unite-regle { font-size: 9px; text-anchor: middle; fill: #4a3f18; }
   .ressort   { fill: none; stroke: #55606e; stroke-width: 2.2; stroke-linejoin: round; }
+  /* Épisode 3a : le ressort plus raide, au fil plus épais et plus sombre. */
+  .ressort.raide { stroke: #2b3440; stroke-width: 3.6; }
   .repere    { stroke: var(--repere); stroke-width: 2; }
   .pointe-repere { fill: var(--repere); }
   .crochet   { stroke: #55606e; stroke-width: 2.2; }

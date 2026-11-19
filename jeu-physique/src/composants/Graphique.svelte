@@ -44,9 +44,10 @@
   } = $props();
 
   // Écrit un nombre des axes à la française : 0.5 devient « 0,5 ». Un nombre entier
-  // ne change pas.
+  // ne change pas. On arrondit d'abord à six décimales : pour l'ordinateur, 3 × 0,2 vaut
+  // 0,6000000000000001, et c'est « 0,6 » qu'il faut écrire sur l'axe.
   function enFrancais(nombre) {
-    return String(nombre).replace(".", ",");
+    return String(Number(nombre.toFixed(6))).replace(".", ",");
   }
 
   // Le clavier permet aussi de choisir un point : la touche Entrée ou la barre d'espace.

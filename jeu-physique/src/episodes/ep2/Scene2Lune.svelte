@@ -12,7 +12,7 @@
   loin, elle remonterait au-dessus de la position où le ressort n'est plus étiré.
 -->
 <script>
-  import BancDeMesure from "./BancDeMesure.svelte";
+  import BancDeMesure from "../../composants/BancDeMesure.svelte";
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
   import Admis from "../../composants/Admis.svelte";
   import { enTexte } from "../../lib/valeurs.js";

@@ -13,7 +13,7 @@
   C'est justement ce que la scène fait remarquer à la fin.
 -->
 <script>
-  import BancDeMesure from "./BancDeMesure.svelte";
+  import BancDeMesure from "../../composants/BancDeMesure.svelte";
   import { formaterNombre } from "../../lib/valeurs.js";
   import { NOMBRE_D_ALLERS_RETOURS, creerOscillateurDeLEpisode } from "./donnees.js";
 

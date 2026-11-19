@@ -23,7 +23,7 @@ import {
   creerValeurLue, creerValeurAdmise, creerValeurCalculee, nombreEnLatex
 } from "../../lib/valeurs.js";
 import { lireRegle } from "../../lib/ressort.js";
-import { G_LUNE, creerOscillateur, positionDeRepos, periode } from "../../lib/oscillateur.js";
+import { G_LUNE, creerOscillateur, positionDeRepos, periode, calerLEcart } from "../../lib/oscillateur.js";
 import { creerPendule, tableDuPendule } from "../../lib/pendule.js";
 import { lireChronometre } from "../../lib/temps.js";
 
@@ -73,8 +73,8 @@ export const NOMBRE_DE_MESURES = 3;
 // Cale un écart voulu par le doigt sur le pas d'amplitude, entre 0 et le maximum.
 //   3,26 cm  →  3,5 cm          −1 cm  →  0 cm          9 cm  →  6 cm
 export function calerLAmplitude(ecartEnCm, maximum = AMPLITUDE_MAX) {
-  const cale = Math.round(ecartEnCm / PAS_D_AMPLITUDE) * PAS_D_AMPLITUDE;
-  return Math.min(maximum, Math.max(0, cale));
+  // Le calcul est dans src/lib/oscillateur.js : le banc de mesure s'en sert aussi.
+  return calerLEcart(ecartEnCm, maximum, PAS_D_AMPLITUDE);
 }
 
 // ---- Les fabriques de valeurs ----------------------------------------------

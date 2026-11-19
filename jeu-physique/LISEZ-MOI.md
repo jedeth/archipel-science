@@ -1,17 +1,44 @@
-# Jeu de physique — épisodes 1 et 2
+# Jeu de physique — épisodes 1, 2 et 3a
 
-Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les deux premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke » et « L'isochronisme ». Le cadrage complet est dans `../CADRAGE.md`.
+Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et, en cours d'écriture, « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
-État au 18 novembre 2026 :
+État au 19 novembre 2026 :
 
 | Épisode | État |
 |---|---|
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
-| 2. L'isochronisme | **écrit en entier**, branche `episode-2`. Vérifié sur ordinateur (tests, assemblage, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
+| 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
+| 3a. Masse et raideur | **en cours**, branche `episode-3a`. Tranche 1 sur 3 écrite : dispositif, échauffement, pari. |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisode 3a : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (19 novembre 2026) :
+
+- **Le ressort souple de l'épisode 2** (4 N/m), avec des masses plus légères : 25, 50, 75 et 100 g. Les périodes vont de 0,50 à 0,99 s ; le point à 100 g redonne la période de l'épisode 2. La règle de 38 cm suffit.
+- **Un second ressort, quatre fois plus raide** (16 N/m) : la période est divisée par 2.
+- **Le joueur mesure les quatre masses sur chaque ressort** : huit mesures.
+- **L'application chronomètre cinq allers-retours**, et non dix : l'épisode est plus court à rejouer. Giac divise par cinq. L'épisode 2 reste à dix.
+- **Ni accroche historique, ni carte souvenir.** L'épisode s'ouvre sur le dispositif.
+- **On redresse la courbe au graphique seulement** : pas de formule en tuiles dans cet épisode.
+
+Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episodes/ep3a/donnees.js`) :
+
+- **Quatre masses marquées, suspendues une à la fois**, et non quatre masses de 25 g empilées : la pile ne tiendrait pas dans le dessin du montage.
+- **L'écart au lâcher n'est plus mesuré** : l'épisode 2 a montré qu'il ne change rien. Le joueur tire librement, jusqu'à 4 cm. Sur le ressort raide, le maximum tombe à 2,5 cm pour 50 g et à **1 cm pour 25 g**, parce que le ressort doit rester étiré : mouvement très petit et très vif, à juger sur le téléphone.
+- **Le ressort raide est dessiné d'un fil plus épais et plus sombre.**
+- **L'échauffement** pose la première question du cadrage sur un carré dessiné (aire multipliée par 4, côté multiplié par ?), pour ne pas supposer que le joueur connaît déjà $T$.
+- **Le geste vécu** : une règle en plastique qui vibre au bord d'une table, avec puis sans gomme au bout.
+- **Le titre** affiche « Le jeu de masses » jusqu'à la trouvaille, puis « Masse et raideur ».
+
+| Tranche | Contenu | État |
+|---|---|---|
+| 1 | Banc de mesure partagé, accueil, dispositif, échauffement, scène 1 (pari) | écrite le 19 novembre 2026, à essayer sur le téléphone |
+| 2 | Scène 2 : huit mesures, graphique, trois redressements, second ressort | à écrire |
+| 3 | Scène 3 (les flèches), trouvaille, porte | à écrire |
 
 ## Épisode 2 : ce qui est décidé, ce qui reste à valider
 
@@ -137,7 +164,7 @@ src/app.css                couleurs et réglages communs
 src/lib/                   la logique pure, sans affichage
   valeurs.js                 une valeur et son origine (lue, calculée, admise)
   ressort.js                 le modèle du ressort : « le monde » de l'épisode 1 (allongement et forces)
-  oscillateur.js             le monde de l'épisode 2 : la masse qui oscille au bout du ressort
+  oscillateur.js             le monde des épisodes 2 et 3a : la masse qui oscille au bout du ressort
   pendule.js                 le pendule, contre-exemple de l'épisode 2
   temps.js                   faire avancer le temps d'une expérience, lire le chronomètre
   horloge.svelte.js          la boucle qui fait avancer le temps, image après image
@@ -148,6 +175,7 @@ src/lib/                   la logique pure, sans affichage
 src/composants/            les morceaux d'écran réutilisables
   EnTete.svelte              le bandeau d'un épisode, avec le retour à l'accueil
   Chronometre.svelte         l'affichage du chronomètre
+  BancDeMesure.svelte        le montage et son chronomètre : tirer, lâcher, compter les allers-retours
   CourbesTemps.svelte        des courbes en fonction du temps, superposées
   Pendule.svelte             le dessin du pendule et de son rapporteur
   Admis.svelte               le bloc repliable « ce qu'on admet ici »
@@ -160,11 +188,15 @@ src/composants/            les morceaux d'écran réutilisables
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/episodes/ep3a/         l'épisode 3a (en cours)
+  Episode3a.svelte           le chef d'orchestre : étapes et carnet de l'épisode
+  donnees.js                 la déclaration du concepteur : ressorts, masses, valeurs et origines
+  Dispositif.svelte, Echauffement.svelte, Scene1Pari.svelte
+                             les étapes écrites à ce jour
 src/episodes/ep2/          l'épisode 2
   Episode2.svelte            le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : réglages, valeurs et origines
   histoire.js                l'anecdote, les pastilles étymologiques et leurs sources
-  BancDeMesure.svelte        le montage et son chronomètre : tirer, lâcher, dix allers-retours
   ScenePesanteur.svelte      « Terre et Lune »
   Scene1Pari.svelte          la scène 1
   Scene2Chronometrer.svelte  la scène 2, avec ses détours Scene2Galilee et Scene2Lune
@@ -230,6 +262,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 
 - Épisode 1 (`ep1`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
+- Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte` (les quatre dernières affichent pour l'instant un écran d'attente).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 

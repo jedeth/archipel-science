@@ -26,7 +26,7 @@
   Les mots « amplitude » et « période » n'arrivent qu'à la trouvaille.
 -->
 <script>
-  import BancDeMesure from "./BancDeMesure.svelte";
+  import BancDeMesure from "../../composants/BancDeMesure.svelte";
   import Scene2Galilee from "./Scene2Galilee.svelte";
   import Scene2Lune from "./Scene2Lune.svelte";
   import Graphique from "../../composants/Graphique.svelte";

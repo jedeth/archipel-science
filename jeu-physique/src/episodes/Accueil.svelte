@@ -27,6 +27,12 @@
       numero: "Épisode 2",
       titre: "Le lustre de Pise",
       resume: "Pise, 1583. Un étudiant regarde un lustre se balancer. Tirée deux fois plus loin, une masse met-elle plus longtemps à revenir ? Chronomètre en main, mesure-le."
+    },
+    {
+      id: "ep3a",
+      numero: "Épisode 3",
+      titre: "Le jeu de masses",
+      resume: "Tirer plus loin ne change pas la durée d'un aller-retour. Alors qu'est-ce qui la change ? Quatre masses, deux ressorts, un chronomètre : cherche la règle cachée."
     }
   ];
 </script>

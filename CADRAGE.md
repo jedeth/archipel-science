@@ -203,6 +203,12 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Trouvaille** : « redresser une courbe » ; $T^2$ est proportionnel à $m$.
 - **Porte** : « Peut-on prévoir la période sans la mesurer ? »
 - **Point fragile** : les trois boutons guident beaucoup (compromis assumé).
+- **Décisions du 19 novembre 2026** (détail dans `jeu-physique/LISEZ-MOI.md`) :
+  - le ressort est le ressort souple de l'épisode 2 (4 N/m), avec des masses de 25, 50, 75 et 100 g ; le second ressort est quatre fois plus raide (16 N/m) ;
+  - le joueur mesure les quatre masses sur chaque ressort ;
+  - l'application chronomètre cinq allers-retours, et Giac divise par cinq ;
+  - l'épisode n'a ni accroche historique ni carte souvenir ;
+  - la courbe se redresse au graphique seulement, sans formule en tuiles.
 
 ### Épisode 3b — La formule de la période
 

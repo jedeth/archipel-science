@@ -120,3 +120,11 @@ export function echantillonner(oscillateur, amplitudeEnCm, duree, nombre) {
   }
   return points;
 }
+
+// Cale un écart voulu par le doigt sur un pas régulier, entre 0 et un maximum, en centimètres.
+// Avec un pas d'un demi-centimètre et un maximum de 6 cm :
+//   3,26 cm  →  3,5 cm          −1 cm  →  0 cm          9 cm  →  6 cm
+export function calerLEcart(ecartEnCm, maximum, pas = 0.5) {
+  const cale = Math.round(ecartEnCm / pas) * pas;
+  return Math.min(maximum, Math.max(0, cale));
+}

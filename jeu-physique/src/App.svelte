@@ -8,7 +8,7 @@
     3. protéger les zones où Android dessine ses propres barres ;
     4. dessiner l'ascenseur quand la page dépasse de l'écran.
 
-  Chaque épisode est un composant à part (Episode1, Episode2), qui porte ses propres
+  Chaque épisode est un composant à part (Episode1, Episode2, Episode3a), qui porte ses propres
   étapes et son propre carnet. App ne sait rien de leur contenu.
 
   La fiche d'origine (FicheOrigine) est posée ici une seule fois : elle passe
@@ -20,12 +20,23 @@
   import Accueil from "./episodes/Accueil.svelte";
   import Episode1 from "./episodes/ep1/Episode1.svelte";
   import Episode2 from "./episodes/ep2/Episode2.svelte";
+  import Episode3a from "./episodes/ep3a/Episode3a.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
+  // ---- Les épisodes ------------------------------------------------------------
+  // Le nom de chaque épisode et le composant qui le joue. Pour ajouter un épisode, il
+  // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
+  // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
+  // dans le raccourci de développement, plus bas.
+  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a };
+
   // ---- L'écran affiché --------------------------------------------------------
-  // "accueil", "ep1" ou "ep2".
+  // "accueil", ou le nom d'un épisode de la liste ci-dessus.
   let ecran = $state("accueil");
+
+  // Le composant de l'épisode affiché, ou null sur l'écran d'accueil.
+  let Episode = $derived(EPISODES[ecran] ?? null);
 
   // (Développement) l'étape à ouvrir directement dans l'épisode, ou null.
   let etapeDeDepart = $state(null);
@@ -39,7 +50,8 @@
   // page. Dans l'application installée sur le téléphone, elle ne porte jamais ce « # » :
   // le raccourci n'y a aucun effet.
   const demande = window.location.hash.slice(1).split("-");   // "#ep2-scene2" → ["ep2", "scene2"]
-  if (demande[0] === "ep1" || demande[0] === "ep2") {
+  // « in » : ce nom est-il celui d'un épisode de la liste ?
+  if (demande[0] in EPISODES) {
     ecran = demande[0];
     // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
     etapeDeDepart = demande[1] ?? null;
@@ -117,10 +129,8 @@
 </script>
 
 <!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil. -->
-{#if ecran === "ep1"}
-  <Episode1 {etapeDeDepart} auQuitter={revenirALAccueil} />
-{:else if ecran === "ep2"}
-  <Episode2 {etapeDeDepart} auQuitter={revenirALAccueil} />
+{#if Episode !== null}
+  <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
 {:else}
   <Accueil auChoisir={ouvrir} />
 {/if}

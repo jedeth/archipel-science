@@ -1,18 +1,20 @@
 <!--
-  ÉPISODE 2 — LE BANC DE MESURE
-  =============================
-  Le montage de l'épisode 2 avec son chronomètre : le joueur tire la masse vers le bas,
-  la lâche, et l'application chronomètre dix allers-retours.
+  COMPOSANT « BANC DE MESURE »
+  ============================
+  Le montage avec son chronomètre : le joueur tire la masse vers le bas, la lâche, et
+  l'application chronomètre un certain nombre d'allers-retours (dix dans l'épisode 2,
+  cinq dans l'épisode 3a).
 
-  Plusieurs scènes font cette même manipulation (la scène 2, le mode Galilée, la mesure
-  sur la Lune). Elle est donc écrite une seule fois ici. Ce composant ne décide pas de la
-  suite : il prévient son parent quand la masse est lâchée et quand la mesure est finie.
+  Plusieurs scènes font cette même manipulation (dans l'épisode 2 : la scène 2, le mode
+  Galilée, la mesure sur la Lune ; dans l'épisode 3a : la scène 2). Elle est donc écrite
+  une seule fois ici. Ce composant ne décide pas de la suite : il prévient son parent
+  quand la masse est lâchée et quand la mesure est finie.
 
   LE GESTE
     1. Le doigt saisit l'anneau sous la masse et la tire vers le bas. La position se cale
        au demi-centimètre (décision de Jérôme). La loupe montre la lecture sur la règle.
     2. Le doigt lâche : le chronomètre part, la masse oscille.
-    3. Au dixième retour, le chronomètre s'arrête tout seul. La masse reste là où elle
+    3. Au dernier retour, le chronomètre s'arrête tout seul. La masse reste là où elle
        avait été lâchée, et le parent reçoit le résultat.
 
   POUR REFAIRE UNE MESURE, le parent recrée ce composant (avec un bloc {#key}) : tout
@@ -21,19 +23,23 @@
 <script>
   // onDestroy : une fonction de Svelte appelée quand le composant disparaît de l'écran.
   import { onDestroy } from "svelte";
-  import Montage from "../../composants/Montage.svelte";
-  import Chronometre from "../../composants/Chronometre.svelte";
-  import { creerHorloge } from "../../lib/horloge.svelte.js";
-  import { positionDeRepos, periode, positionALInstant } from "../../lib/oscillateur.js";
-  import { allersRetoursFaits, lireChronometre } from "../../lib/temps.js";
-  import { lireRegle } from "../../lib/ressort.js";
-  import { formaterNombre } from "../../lib/valeurs.js";
-  import { MASSE, NOMBRE_D_ALLERS_RETOURS, AMPLITUDE_MAX, calerLAmplitude } from "./donnees.js";
+  import Montage from "./Montage.svelte";
+  import Chronometre from "./Chronometre.svelte";
+  import { creerHorloge } from "../lib/horloge.svelte.js";
+  import { positionDeRepos, periode, positionALInstant, calerLEcart } from "../lib/oscillateur.js";
+  import { allersRetoursFaits, lireChronometre } from "../lib/temps.js";
+  import { lireRegle } from "../lib/ressort.js";
+  import { formaterNombre } from "../lib/valeurs.js";
 
   let {
     oscillateur,                      // le monde : ressort, masse, pesanteur (src/lib/oscillateur.js)
     peutTirer = true,                 // le joueur peut-il saisir la masse en ce moment ?
-    amplitudeMax = AMPLITUDE_MAX,     // jusqu'où il peut la tirer, en centimètres
+    amplitudeMax = 6,                 // jusqu'où il peut la tirer, en centimètres
+    allersRetours = 10,               // combien d'allers-retours l'application chronomètre
+    // Faut-il montrer la loupe pendant que le doigt tient la masse ? Oui quand la position
+    // de lâcher est une mesure (épisode 2) ; non quand seule la durée compte (épisode 3a).
+    loupeAuTirer = true,
+    ressortRaide = false,             // true : le ressort est dessiné d'un trait plus épais
     // Le parent peut refuser un lâcher : cette fonction reçoit l'amplitude et rend un
     // message de refus, ou null pour accepter.
     refuser = () => null,
@@ -53,7 +59,7 @@
   // ---- Les positions fixes ----------------------------------------------------
   // $derived : recalculé si l'oscillateur change.
   let repos = $derived(positionDeRepos(oscillateur));
-  let dureeDeLaMesure = $derived(NOMBRE_D_ALLERS_RETOURS * periode(oscillateur));
+  let dureeDeLaMesure = $derived(allersRetours * periode(oscillateur));
 
   // ---- L'état -----------------------------------------------------------------
   let tenue = $state(false);          // le doigt tient-il la masse ?
@@ -75,11 +81,13 @@
       : repos + amplitude
   );
 
-  let allersRetours = $derived(allersRetoursFaits(horloge.etat.temps, periode(oscillateur)));
+  let allersRetoursDejaFaits = $derived(allersRetoursFaits(horloge.etat.temps, periode(oscillateur)));
 
   // Le texte sous la loupe : la lecture de la règle pendant que le doigt tient la masse,
   // ou la lecture du repos quand le parent la demande.
-  let loupeVisible = $derived(tenue || lectureDuRepos !== null && !lachee && amplitude === 0);
+  let loupeVisible = $derived(
+    (tenue && loupeAuTirer) || (lectureDuRepos !== null && !lachee && amplitude === 0)
+  );
   let texteDeLaLoupe = $derived(
     tenue ? formaterNombre(lireRegle(position), 1) + " cm" : lectureDuRepos
   );
@@ -92,7 +100,7 @@
     if (!peutTirer || lachee) { return; }
     tenue = true;
     // L'écart voulu, calé au demi-centimètre, vers le bas seulement.
-    amplitude = calerLAmplitude(positionDemandee - repos, amplitudeMax);
+    amplitude = calerLEcart(positionDemandee - repos, amplitudeMax);
   }
 
   // Le doigt lâche la masse.
@@ -134,7 +142,8 @@
     <Montage positionCible={position}
              immediat
              nbSuspendues={1}
-             masseEnGrammes={MASSE}
+             masseEnGrammes={oscillateur.masseEnGrammes}
+             ressortRaide={ressortRaide}
              peutTirer={peutTirer && !lachee}
              auTirer={tirer}
              auLacher={lacher}
@@ -147,8 +156,8 @@
 
   <!-- Colonne de droite : le chronomètre, puis ce que le parent y place. -->
   <div class="colonne-droite">
-    <Chronometre temps={horloge.etat.temps} allersRetours={allersRetours}
-                 total={NOMBRE_D_ALLERS_RETOURS} enMarche={horloge.etat.enMarche} />
+    <Chronometre temps={horloge.etat.temps} allersRetours={allersRetoursDejaFaits}
+                 total={allersRetours} enMarche={horloge.etat.enMarche} />
     {#if children !== null}
       {@render children()}
     {/if}

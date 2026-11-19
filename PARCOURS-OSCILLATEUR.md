@@ -168,11 +168,14 @@ Tranchées le 18 novembre 2026, pour l'épisode 2 :
 5. ~~Comment conserver le carnet et la progression ?~~ **Pas encore** : un écran d'accueil, sans mémoire. Chaque épisode se suffit.
 6. ~~Placer la scène sur la pesanteur au début de l'épisode 2 ?~~ **Oui**, sous la forme « Terre et Lune ».
 
+Tranchée le 19 novembre 2026, pour l'épisode 3a :
+
+8. ~~Quel ressort et quelles masses pour l'épisode 3a ?~~ **Le ressort souple de l'épisode 2 (4 N/m), avec des masses plus légères : 25, 50, 75 et 100 g** ($T \approx$ 0,50 ; 0,70 ; 0,86 ; 0,99 s). Le point à 100 g est la période mesurée à l'épisode 2 ; la règle de 38 cm suffit. Pour la phase « changer de ressort », **un second ressort quatre fois plus raide** (16 N/m) : la période est divisée par 2.
+
 Encore ouvertes :
 
 2. Que faire de l'arrondi de $g$ à l'épisode 3b ? (Comme l'épisode 2 ne transmet rien, le $k$ de l'épisode 1 n'arrive plus automatiquement à l'épisode 3b : la question change de forme.)
 7. Mettre en scène le changement d'origine de $g$ à l'épisode 6 ?
-8. (Nouvelle) Quel ressort et quelles masses pour l'épisode 3a ? Avec le ressort souple de l'épisode 2, la règle de 38 cm ne laisse pas la place de suspendre plus de 100 g.
 
 ## 7. Ordre de travail proposé
 
