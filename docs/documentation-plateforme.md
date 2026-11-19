@@ -376,7 +376,8 @@ Jérôme : une **carte dans l'onglet Problèmes** (pas de sixième onglet), rés
 de test, branché sur le vrai `dist/` : la carte, le jeu ouvert (« Giac prêt en
 2483 ms »), le retour, aucune erreur. **Compression** : Traefik compresse désormais les
 réponses du seul routeur de l'appli (accord de Jérôme du 19/11 ; Giac : 19 Mo bruts,
-6,6 compressés). **En suspens** : la mise en page du jeu
+6,6 compressés), constatée par Jérôme sur le site ; **le jeu marche sur son téléphone**.
+**En suspens** : la mise en page du jeu
 sur grand écran (elle s'étire et déborde : défaut connu du jeu, à traiter dans son projet).
 
 ### Tranche 15 — les problèmes rédigés de Pythagore, l'onglet Problèmes (16 novembre 2026)
