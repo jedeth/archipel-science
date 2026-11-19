@@ -59,7 +59,11 @@
            auChoisir={(reponse) => { avis = reponse; }} />
     {#if avis !== null}
       <p class="verdict">
-        <strong>Légende.</strong> {VRAI_OU_LEGENDE.explication}
+        <!-- La réponse est d'abord reprise : le joueur voit où son avis l'a mené. -->
+        <strong>{avis.id === VRAI_OU_LEGENDE.reponse
+          ? "Légende, en effet."
+          : "Légende : la balance qui flotte trompe tout le monde."}</strong>
+        {VRAI_OU_LEGENDE.explication}
       </p>
       <p class="calcul">
         Le calcul : la pesanteur faiblit comme l'inverse du carré de la distance au centre de

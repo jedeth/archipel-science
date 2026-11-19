@@ -8,8 +8,9 @@
   qui servent aux scènes 1 et 2. Le joueur doit voir que c'est la même chose : une masse
   que des ressorts ramènent.
 
-  Le dessin de la chaise est SCHÉMATIQUE : la vraie chaise était tenue par des lames
-  élastiques et non par des ressorts à boudin (livret NASA de 1973, histoire.js).
+  Le dessin de la chaise est SCHÉMATIQUE : la vraie chaise était tenue par des pivots
+  flexibles et des ressorts (légende de la photo NASA S73-20622, histoire.js). Le joueur en
+  est prévenu dans « ce qu'on admet ».
 -->
 <script>
   import Admis from "../../composants/Admis.svelte";
@@ -68,9 +69,10 @@
     Un chronomètre compte la durée de trois allers-retours.
   </p>
   <p class="geste">
-    <strong>Un geste que tu connais :</strong> pousse quelqu'un sur une balançoire, puis un
-    tout-petit. Le plus lourd est plus long à mettre en route, même si personne ne le porte.
-    C'est cette résistance au mouvement que la chaise va mesurer.
+    <strong>Un geste que tu connais :</strong> pousse un chariot de supermarché vide, puis
+    plein, sur un sol bien lisse. Le chariot plein est plus dur à lancer, et plus dur à
+    arrêter, alors que tu ne le soulèves pas. C'est cette résistance au mouvement que la
+    chaise va mesurer, sans aucun poids.
   </p>
   <p>
     D'abord, tu vas retrouver les ressorts de l'épisode 3a, et chercher avec eux la formule

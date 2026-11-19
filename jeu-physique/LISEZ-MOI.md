@@ -43,6 +43,20 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - la durée de l'épisode (dix minutes au plus) : il est long, la seconde pesée et la balance d'inertie sont les premières à couper.
 - la photo de la carte est petite (379 × 213) : une meilleure numérisation est à chercher.
 
+**Relecture indépendante du 19 novembre 2026** (un relecteur neuf, sur le code seul). Aucun blocage. Corrigés :
+
+- *Important* : la scène 3 annonçait « m est sorti de la racine » après « diviser par 2π, élever au carré » sans simplifier entre les deux ; cette impasse est maintenant nommée (« simplifie avant d'élever au carré »).
+- *Important* : le commentaire de √(m k) parlait de « la masse du ressort », alors que l'épisode admet que le ressort ne pèse rien. Réécrit.
+- *Important* : le geste vécu de la balançoire était un pendule, que le poids ramène ; c'est désormais le chariot de supermarché, vide puis plein, qui fait sentir l'inertie sans le poids.
+- *Important* : le dessin de la chaise est schématique (la vraie était sur pivots flexibles) ; c'est maintenant dit dans « ce qu'on admet », avec la source.
+- *Mineurs* : la période prévue et la masse perdue sont des valeurs calculées, touchables ; l'opération de la masse montre ses nombres ; une panne de Giac n'affiche plus de commentaire trompeur ; un indice qui donnait la réponse suivante est retiré ; la carte reprend l'avis du joueur ; l'étymologie de « seconde » part du degré du cercle.
+- *La vérification des gestes est renforcée* : Giac contrôle maintenant que chaque nouvelle égalité reste vraie quand T = 2π √(m/k) (commande `subst`). Avant, il comparait deux écritures fabriquées de la même façon.
+
+Deux points restent **à trancher par Jérôme** :
+
+- la même vérification faible existe dans la scène « isoler k » de l'épisode 1 : faut-il la renforcer de la même façon ?
+- dans la scène 3, la consigne nomme le geste suivant (« élever au carré », « touche k ») dès que la situation se présente : aide voulue, ou réponse donnée trop tôt ?
+
 ## Épisode 3a : ce qui est décidé, ce qui reste à valider
 
 Décisions de Jérôme (19 novembre 2026) :

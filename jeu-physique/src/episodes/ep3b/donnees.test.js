@@ -101,3 +101,29 @@ describe("épisode 3b : la carte souvenir", () => {
     expect(Math.round((100 * pesanteurALaStation()) / 9.81)).toBe(88);
   });
 });
+
+// ---- Suites de la relecture du 19 novembre 2026 ----------------------------------
+import { creerPerte, creerPeriodePrevue, creerMasseDeLAstronaute, creerMasseTotale,
+  creerPeriodeDeLaChaise, creerDureeDeLaChaise, creerRaideurDeLaChaise, creerMasseDeLaChaise } from "./donnees.js";
+
+describe("épisode 3b : toute valeur affichée a une origine (relecture)", () => {
+  it("la période prévue est calculée à partir de la masse et de la raideur", () => {
+    const m = mesuresDeLEpisode3a()[3];
+    const prevue = creerPeriodePrevue(m, 0.9935);
+    expect(prevue.origine).toBe("calculee");
+    expect(prevue.parents).toEqual([m.masse, m.k]);
+  });
+
+  it("la masse perdue est calculée à partir des deux pesées, et l'opération de la masse totale montre ses nombres", () => {
+    const k = creerRaideurDeLaChaise();
+    const periode = creerPeriodeDeLaChaise(1, creerDureeDeLaChaise(1, 5.69), 1.897);
+    const totale = creerMasseTotale(1, periode, k, 82.0);
+    expect(totale.operation).toContain("900");
+    expect(totale.operation).toContain("82{,}0");
+    const a1 = creerMasseDeLAstronaute(1, totale, creerMasseDeLaChaise(), 72.0);
+    const a28 = creerMasseDeLAstronaute(28, totale, creerMasseDeLaChaise(), 70.0);
+    const perte = creerPerte(a1, a28, 2.0);
+    expect(perte.origine).toBe("calculee");
+    expect(perte.parents).toEqual([a1, a28]);
+  });
+});

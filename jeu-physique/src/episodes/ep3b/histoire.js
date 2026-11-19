@@ -69,10 +69,11 @@ export const PASTILLES = [
     terme: "seconde",
     type: 2,
     origine:
-      "Du latin du Moyen Âge « minuta secunda », la minute « de second rang ». Les savants " +
-      "anciens coupaient l'heure en soixante « parties menues », les minutes, puis chaque " +
-      "minute encore en soixante : ce deuxième découpage donne la seconde. Le Trésor de la " +
-      "langue française trouve ce sens chez le savant Marin Mersenne, en 1636."
+      "Du latin du Moyen Âge « minuta secunda », la minute « de second rang ». Les " +
+      "astronomes anciens coupaient le degré du cercle en soixante « parties menues », les " +
+      "minutes, puis chaque minute encore en soixante : ce deuxième découpage donne la " +
+      "seconde. On a ensuite découpé l'heure de la même façon. Le Trésor de la langue " +
+      "française trouve le sens de durée chez le savant Marin Mersenne, en 1636."
   }
 ];
 
@@ -90,7 +91,7 @@ export const CHAISE_DE_SKYLAB = {
   texte:
     "La chaise a été inventée vers 1965 par un médecin de l'armée de l'air américaine, " +
     "William Thornton, avec John Ord, pour un projet de station militaire qui " +
-    "n'a jamais volé. Elle a fini sur Skylab, où chaque astronaute s'y pesait tous les " +
+    "n'a jamais volé. Elle a fini sur Skylab, où chaque astronaute se pesait tous les " +
     "matins. Sur Terre, on pèse avec des balances depuis cinq mille ans ; c'était la " +
     "première fois qu'il fallait faire sans le poids.",
   calcul:
@@ -146,12 +147,19 @@ export const BONUS_DE_LA_LUNE = {
 export const SOURCES = [
   {
     affirmation:
-      "La chaise est un oscillateur masse-ressorts guidé en ligne droite, conçu à partir de " +
+      "La chaise est un oscillateur masse-ressorts dont le mouvement est contraint en ligne droite, conçu à partir de " +
       "1965 pour le Manned Orbiting Laboratory de l'armée de l'air, prototypes en 1966 ; " +
       "capacité de 100 kg, période réglée vers 2 s, trois allers-retours chronométrés, " +
       "lecture transmise à la voix au sol où la masse était calculée ; répétabilité de ±45 g ; " +
       "étalonnage en vol avec des masses de précision ; souffle retenu pendant la mesure.",
     source: "W. E. Thornton et J. Ord, « Physiological Mass Measurements in Skylab », dans Biomedical Results from Skylab, NASA SP-377, 1977, p. 175-182 (NTRS 19770026836)",
+    consulteLe: "19 novembre 2026"
+  },
+  {
+    affirmation:
+      "La chaise était montée sur pivots flexibles et ressorts (« spring/flexure-pivot-mounted ») ; " +
+      "l'astronaute s'y sanglait, se tenait à une barre et retenait son souffle.",
+    source: "NASA, légende de la photo S73-20622 (1973) ; Thornton et Ord, SP-377, fig. 19-3 (« forward elastic flexure pivots »)",
     consulteLe: "19 novembre 2026"
   },
   {

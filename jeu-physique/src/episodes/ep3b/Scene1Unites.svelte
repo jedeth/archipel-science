@@ -88,6 +88,12 @@
         erreur = "Giac n'a pas répondu : réessaie.";
       }
     }
+    // Giac n'a rien rendu du tout : on ne montre pas de commentaire, seulement la panne.
+    if (secondes === null && autreUnite === null) {
+      essai = null;
+      occupe = false;
+      return;
+    }
     essai = { combinaison: combinaison, secondes: secondes, autreUnite: autreUnite };
     if (!essayees.includes(combinaison.id)) {
       essayees = [...essayees, combinaison.id];

@@ -31,7 +31,7 @@
     RAIDEUR_DE_LA_CHAISE, MASSE_DE_L_ASTRONAUTE, MASSE_AU_JOUR_28, ALLERS_RETOURS_DE_SKYLAB,
     dureeDeLaChaise, creerRaideurDeLaChaise, creerMasseDeLaChaise, creerDureeDeLaChaise,
     creerPeriodeDeLaChaise, creerMasseTotale, creerMasseDeLAstronaute,
-    REPONSES_DE_LA_CHAISE, BONNE_REPONSE_DE_LA_CHAISE, COMMENTAIRES_DE_LA_CHAISE
+    REPONSES_DE_LA_CHAISE, BONNE_REPONSE_DE_LA_CHAISE, COMMENTAIRES_DE_LA_CHAISE, creerPerte
   } from "./donnees.js";
 
   let { auContinuer } = $props();
@@ -143,15 +143,15 @@
         const duree = creerDureeDeLaChaise(28, nombre);
         const laPeriode = await periodeDe(28, duree);
         const totale = await totaleDe(28, laPeriode);
-        jour28 = { duree: duree, periode: laPeriode, totale: totale, astronaute: await astronauteDe(28, totale) };
+        const astronaute = await astronauteDe(28, totale);
+        const r = await calculerEnUnite(jour1.astronaute.nombre + "_kg-" + astronaute.nombre + "_kg", "kg");
+        jour28 = { duree: duree, periode: laPeriode, totale: totale, astronaute: astronaute,
+          perte: creerPerte(jour1.astronaute, astronaute, r.nombre) };
         phase = "jour28";
       });
     });
   }
 
-  // La perte de masse, en kilogrammes (une simple différence, pour la phrase finale).
-  let perte = $derived(jour1.astronaute && jour28.astronaute
-    ? jour1.astronaute.nombre - jour28.astronaute.nombre : null);
 </script>
 
 <div class="ecran">
@@ -238,8 +238,8 @@
           <p class="fort">Masse de l'astronaute : <ValeurAffichee valeur={jour28.astronaute} /></p>
         </div>
         <p class="ecran-encadre">
-          {formaterNombre(jour1.duree.nombre - jour28.duree.nombre, 2)} s de moins sur le
-          chronomètre, et {formaterNombre(perte, 1)} kg de moins sur l'astronaute. C'est pour voir cela,
+          Quelques centièmes de seconde de moins sur le chronomètre, et
+          <ValeurAffichee valeur={jour28.perte} avecSymbole={false} /> de moins sur l'astronaute. C'est pour voir cela,
           jour après jour, que la NASA a embarqué la chaise. Tu viens de faire le travail
           des calculateurs de Houston.
         </p>

@@ -12,7 +12,13 @@
   interdit, la scène constate seulement où en est m.
 
   « 2π » est UNE seule lettre de l'arbre (voir src/lib/arbre.js) : on le touche d'un doigt.
-  Chaque geste est vérifié par Giac avant d'être appliqué.
+
+  LA VÉRIFICATION PAR GIAC (renforcée après la relecture du 19 novembre 2026). Comparer le
+  nouveau membre à « l'ancien, divisé par d » ne prouvait presque rien : les deux écritures
+  étaient fabriquées de la même façon. Désormais Giac vérifie aussi que la NOUVELLE ÉGALITÉ
+  EST VRAIE quand la période obéit à la loi, T = 2π √(m/k) : il remplace T par 2π √(m/k)
+  (commande subst) et simplifie la différence des deux membres, qui doit valoir 0.
+  Une égalité fausse laisse un reste : le geste serait alors refusé.
 -->
 <script>
   import Formule from "../../composants/Formule.svelte";
@@ -54,14 +60,25 @@
   }
   let impasseDuCarre = $derived(carreQuiEnveloppe(equation.gauche) || carreQuiEnveloppe(equation.droite));
 
-  // m est-il encore sous la racine ?
+  // m est-il encore sous la racine ? On descend dans tout l'arbre, carrés compris : seul le
+  // carré qui enveloppe DIRECTEMENT une racine la défait (après simplification).
   function sousLaRacine(noeud) {
     if (noeud.type === "racine") { return contient(noeud, "m"); }
     if (noeud.type === "symbole" || noeud.type === "nombre") { return false; }
-    const enfants = noeud.type === "quotient" ? [noeud.haut, noeud.bas]
-      : (noeud.type === "carre" ? [] : [noeud.gauche, noeud.droite]);
+    if (noeud.type === "carre") {
+      return noeud.dedans.type === "racine" ? false : sousLaRacine(noeud.dedans);
+    }
+    const enfants = noeud.type === "quotient" ? [noeud.haut, noeud.bas] : [noeud.gauche, noeud.droite];
     return enfants.some(sousLaRacine);
   }
+
+  // Un carré qui enveloppe un morceau où la racine n'est pas seule : (2π √(m/k) / 2π)², par
+  // exemple. Le carré ne défait plus la racine d'un coup.
+  function carreQuiNeDefaitPas(membre) {
+    return membre.type === "carre" && membre.dedans.type !== "racine" && sousLaRacine(membre.dedans);
+  }
+  let carreTropTot = $derived(!impasseDuCarre &&
+    (carreQuiNeDefaitPas(equation.gauche) || carreQuiNeDefaitPas(equation.droite)));
   let mSousLaRacine = $derived(sousLaRacine(equation));
   // La racine est-elle seule d'un côté ?
   let racineSeule = $derived(equation.gauche.type === "racine" || equation.droite.type === "racine");
@@ -84,6 +101,11 @@
     if (impasseDuCarre) {
       return "L'égalité tient toujours, Giac l'a vérifié. Mais le carré enveloppe 2π avec la " +
         "racine : elle ne se défait plus d'un coup. Annule, et écarte d'abord 2π.";
+    }
+    if (carreTropTot) {
+      return "L'égalité tient toujours, Giac l'a vérifié. Mais la racine n'était pas seule " +
+        "quand tu as élevé au carré : le carré ne la défait plus. Annule, et simplifie " +
+        "avant d'élever au carré.";
     }
     if (simplifiable) {
       return dernierGeste === "carre"
@@ -110,12 +132,21 @@
     choisi = choisi === numero ? null : numero;
   }
 
-  // Remplace l'équation par "nouvelle", APRÈS vérification par Giac.
+  // La loi de la période, en écriture Giac, pour la commande subst.
+  const LOI = "T=2*pi*sqrt(m/k)";
+
+  // Remplace l'équation par "nouvelle", APRÈS vérification par Giac :
+  //   1. chaque paire de « verifications » : le geste a fait ce qu'il annonçait ;
+  //   2. la nouvelle égalité est vraie quand T obéit à la loi (voir l'en-tête).
   async function appliquer(nouvelle, verifications, geste) {
     occupe = true;
     refus = "";
+    const sousLaLoi = [
+      "subst(" + versGiac(nouvelle.gauche) + "," + LOI + ")",
+      "subst(" + versGiac(nouvelle.droite) + "," + LOI + ")"
+    ];
     try {
-      for (const paire of verifications) {
+      for (const paire of [...verifications, sousLaLoi]) {
         if (!(await sontEgales(paire[0], paire[1]))) {
           refus = "Giac n'a pas pu vérifier ce geste : il n'est pas appliqué.";
           occupe = false;

@@ -23,7 +23,7 @@
   import { formaterNombre } from "../../lib/valeurs.js";
   import {
     mesuresDeLEpisode3a, quotientEnGiac, creerQuotient, REPONSES_DU_NOMBRE,
-    BONNE_REPONSE_DU_NOMBRE, COMMENTAIRES_DU_NOMBRE, ADMIS_DU_NOMBRE, nomDuRessort
+    BONNE_REPONSE_DU_NOMBRE, COMMENTAIRES_DU_NOMBRE, ADMIS_DU_NOMBRE, nomDuRessort, creerPeriodePrevue
   } from "./donnees.js";
 
   let { auContinuer } = $props();
@@ -82,7 +82,8 @@
     occupe = true;
     erreur = "";
     try {
-      prevue = await calculerEnUnite("2*pi*sqrt(100_g/4_(N/m))", "s");
+      const r = await calculerEnUnite("2*pi*sqrt(100_g/4_(N/m))", "s");
+      prevue = creerPeriodePrevue(reference, r.nombre);
       phase = "formule";
     } catch (e) {
       erreur = "Giac n'a pas répondu : réessaie.";
@@ -158,7 +159,7 @@
         <p>Pour 100 g sur le ressort souple, Giac applique la formule :</p>
         <Formule latex={"T = 2\\pi \\, \\sqrt{\\dfrac{100\\,\\mathrm{g}}{4\\,\\mathrm{N/m}}} = " + formaterNombre(prevue.nombre, 3).replace(",", "{,}") + "\\,\\mathrm{s}"} bloc />
         <p>
-          Prévue par le calcul : {formaterNombre(prevue.nombre, 3)} s. Lue au chronomètre
+          Prévue par le calcul : <ValeurAffichee valeur={prevue} avecSymbole={false} />. Lue au chronomètre
           (puis divisée par cinq) : <ValeurAffichee valeur={reference.periode} avecSymbole={false} />.
           Les deux se rejoignent au millième près. C'est la réponse à la porte de
           l'épisode 3a : avec la masse et la raideur, on peut prévoir sans mesurer.

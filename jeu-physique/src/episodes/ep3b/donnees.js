@@ -66,7 +66,7 @@ export const BONNE_REPONSE_DU_NEWTON = "kgms2";
 export const COMMENTAIRES_DU_NEWTON = {
   kgm: "Il manque le temps. Une accélération n'est pas une longueur : c'est une vitesse qui change à chaque seconde, des mètres par seconde, par seconde.",
   kgms2: "Oui : des kilogrammes, multipliés par des mètres par seconde au carré. Un newton, c'est ce qu'il faut pour faire gagner 1 m/s chaque seconde à une masse de 1 kg.",
-  kgs2: "Il manque la longueur : une accélération se compte en mètres par seconde, par seconde. Ce que tu proposes ressemble plutôt à la réponse de la question suivante."
+  kgs2: "Il manque la longueur : une accélération se compte en mètres par seconde, par seconde. Et ces mètres restent dans le newton."
 };
 
 // Phase 2 : la raideur. Des newtons par mètre : (kg × m / s²) / m.
@@ -105,7 +105,7 @@ export const COMBINAISONS = [
   },
   {
     id: "racineProduit", latex: "\\sqrt{m\\,k}", giac: (m, k) => "sqrt(" + m + "*" + k + ")", duree: false,
-    commentaire: "Des kilogrammes par seconde : une masse est restée. Pour qu'elle s'en aille, la masse du ressort (dans les kg/s² de k) doit diviser celle de m, pas la multiplier."
+    commentaire: "Des kilogrammes par seconde : une masse est restée. Pour qu'ils s'en aillent, les kilogrammes de k doivent diviser ceux de m, pas les multiplier."
   },
   {
     id: "racineQuotient", latex: "\\sqrt{\\dfrac{m}{k}}", giac: (m, k) => "sqrt(" + m + "/" + k + ")", duree: true,
@@ -277,7 +277,9 @@ export function creerMasseTotale(jour, laPeriode, k, nombre) {
     symbole: "m_{" + jour + "}", nom: "masse qui oscille : astronaute et chaise (jour " + jour + ")",
     nombre: nombre, unite: "kg", decimales: 1,
     detail: "Ta formule, appliquée par Giac : le carré de la période divisée par 2π, fois la raideur.",
-    operation: "m_{" + jour + "} = \\left(\\dfrac{" + laPeriode.symbole + "}{2\\pi}\\right)^{2} k_{c}",
+    operation: "m_{" + jour + "} = \\left(\\dfrac{" + laPeriode.symbole + "}{2\\pi}\\right)^{2} k_{c} = \\left(\\dfrac{" +
+      nombreEnLatex(laPeriode) + "}{2\\pi}\\right)^{2} \\times " + nombreEnLatex(k) + " = " +
+      nombre.toFixed(1).replace(".", "{,}") + "\\,\\mathrm{kg}",
     parents: [laPeriode, k]
   });
 }
@@ -289,6 +291,30 @@ export function creerMasseDeLAstronaute(jour, totale, chaise, nombre) {
     detail: "La masse qui oscille, moins celle de la chaise. Calculé par Giac.",
     operation: "m_{a," + jour + "} = m_{" + jour + "} - m_{c}",
     parents: [totale, chaise]
+  });
+}
+
+// La masse perdue entre deux pesées : une valeur CALCULÉE (relecture du 19 novembre 2026 :
+// toute valeur affichée a une origine).
+export function creerPerte(premiere, seconde, nombre) {
+  return creerValeurCalculee({
+    symbole: "\\Delta m", nom: "masse perdue en vingt-huit jours", nombre: nombre, unite: "kg", decimales: 1,
+    detail: "La masse du premier jour moins celle du vingt-huitième. Calculé par Giac.",
+    operation: "\\Delta m = " + premiere.symbole + " - " + seconde.symbole + " = " + nombreEnLatex(premiere) +
+      " - " + nombreEnLatex(seconde),
+    parents: [premiere, seconde]
+  });
+}
+
+// La période PRÉVUE par la formule pour une mesure, sans chronomètre : une valeur CALCULÉE.
+export function creerPeriodePrevue(mesure, nombre) {
+  return creerValeurCalculee({
+    symbole: "T_{p}", nom: "période prévue par la formule (" + mesure.masse.nombre + " g, " +
+      nomDuRessort(mesure.raideur) + ")",
+    nombre: nombre, unite: "s", decimales: 3,
+    detail: "Calculée par Giac avec la formule T = 2π √(m/k), sans aucun chronomètre.",
+    operation: "T_{p} = 2\\pi\\,\\sqrt{\\dfrac{" + nombreEnLatex(mesure.masse) + "}{" + nombreEnLatex(mesure.k) + "}}",
+    parents: [mesure.masse, mesure.k]
   });
 }
 
@@ -335,6 +361,7 @@ export const ADMIS_DE_L_ISOLEMENT = [
 
 export const ADMIS_DU_DEFI = [
   "Les nombres de la chaise sont inventés pour le jeu, du même ordre que ceux de Skylab ; les faits, eux, sont ceux de la NASA.",
+  "Le dessin est simplifié : la vraie chaise ne glissait pas sur un rail, elle était tenue par des pivots flexibles et des ressorts, qui la laissaient aller et venir à peu près en ligne droite.",
   "L'astronaute se tient raide et retient son souffle : sinon ses organes bougent un peu à l'intérieur de lui, et la chaise ne fait plus un mouvement simple. Les astronautes de Skylab le faisaient vraiment.",
   "Ici, pas de frottement, et les ressorts de la chaise ne pèsent rien.",
   "En orbite, rien ne pèse sur la chaise : le poids ne joue aucun rôle. C'est la masse seule qui résiste au ressort."
