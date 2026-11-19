@@ -157,3 +157,37 @@ button {
   padding: 3px 2px;
   text-align: center;
 }
+
+/*
+  SUR UN ÉCRAN PLUS LARGE QU'UN TÉLÉPHONE : UN TÉLÉPHONE AU CENTRE
+  ================================================================
+  Décision de Jérôme du 19 novembre 2026, pour la version en ligne. Les écrans du jeu
+  sont dessinés pour un téléphone tenu droit, de 384 sur 750 points : chaque dessin
+  prend toute la largeur, et sa hauteur suit. Sur un ordinateur ou une tablette, la
+  largeur est bien plus grande que ça : tout grossissait, la page faisait deux écrans
+  de haut, et les masses à suspendre sortaient de la vue.
+
+  Ici, on garde la mise en page du téléphone, dans une colonne centrée aussi haute que
+  la fenêtre, avec un fond autour. Aucune scène n'est retouchée.
+
+  @media (min-aspect-ratio: 3/5) : la règle ne vaut que si la fenêtre est plus large
+  que 3 sur 5. Un téléphone tenu droit est plus étroit (environ 1 sur 2) : il n'est
+  pas touché, et l'APK non plus.
+*/
+@media (min-aspect-ratio: 3/5) {
+  /* Le fond autour de la colonne, un peu plus sombre que celui du jeu. */
+  html, body {
+    background: #e6e2d8;
+  }
+
+  #app {
+    /* La largeur d'un téléphone dont la hauteur serait celle de la fenêtre :
+       100vh (toute la hauteur de la fenêtre) × 384 / 750. Jamais moins de 360 points,
+       pour qu'une fenêtre très basse reste lisible (elle défilera alors un peu). */
+    max-width: max(360px, calc(100vh * 384 / 750));
+    margin: 0 auto;             /* auto à gauche et à droite : la colonne est centrée */
+    min-height: 100vh;
+    background: var(--fond);    /* le fond du jeu, dans la colonne */
+    box-shadow: 0 0 24px rgba(31, 36, 48, 0.12);   /* une ombre légère : le bord du « téléphone » */
+  }
+}
