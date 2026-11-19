@@ -70,6 +70,10 @@ cadre familial » de la consigne). Fait dans le dépôt de l'exerciseur, pas dan
 
 Aucun fichier de ce dépôt n'a été modifié pour cela, et le code du jeu n'a pas été touché.
 
+Mis en ligne le 19 novembre 2026, avec la **compression** activée par Traefik sur le seul
+routeur de l'exerciseur (accord de Jérôme). Constaté par Jérôme : **Giac arrive bien
+compressé**, et **le jeu fonctionne sur son téléphone**, depuis l'exerciseur.
+
 ## 5. Problèmes rencontrés
 
 - Node trop ancien sur le serveur : réglé par nvm, pour l'utilisateur de développement.
@@ -77,12 +81,17 @@ Aucun fichier de ce dépôt n'a été modifié pour cela, et le code du jeu n'a 
 
 ## 6. Ce qui reste incertain, ou à décider
 
-- **Compression en ligne** : `vite preview` compressait, mais l'exerciseur et Traefik ne
-  compressent pas. Servi par l'exerciseur, Giac partira à 19 Mo au premier chargement,
-  au lieu de 6,6. Un réglage de Traefik (la compression sur le routeur de l'exerciseur)
-  est proposé à Jérôme, pas appliqué.
 - **Temps de chargement réel sur le téléphone**, par le réseau mobile : non mesuré.
 - **Mise en page sur grand écran** : à concevoir.
 - **Lien de retour** : le jeu n'a pas de bouton vers l'exerciseur ; le « Retour » du
   navigateur y ramène.
 - Les points des sections 5 et 9.3 de la consigne restent ouverts.
+
+## 7. Critères de réussite (section 6 de la consigne)
+
+- [x] Le dépôt est cloné, la branche `main` est à jour.
+- [x] `npm ci`, `npm test` et `npm run build` passent sur le serveur.
+- [x] Le jeu s'ouvre dans un navigateur depuis un PC, et la scène 1 de l'épisode 1 se joue à la souris.
+- [x] Le poids transféré pour Giac est noté : 6,5 Mo au premier chargement, 1 Ko au deuxième (essai par tunnel) ; compressé aussi une fois en ligne.
+- [x] Mise en ligne durable : le jeu s'ouvre depuis le téléphone de Jérôme.
+- [x] Rien d'autre n'a changé sur le serveur sans l'accord de Jérôme (Node pour l'utilisateur de développement, clé de déploiement, intégration à l'exerciseur et compression : tous approuvés).
