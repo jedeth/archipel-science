@@ -11,6 +11,12 @@
   notion (ni celui du savant), que le joueur doit trouver lui-même.
 -->
 <script>
+  import { adresseDeRetour } from "../lib/retour.js";
+
+  // Le bouton de retour vers l'appli qui a ouvert le jeu (19/11/2026) : seulement si
+  // l'adresse de la page en donne un (voir src/lib/retour.js). Dans l'APK, il n'y en a pas.
+  const retour = adresseDeRetour(window.location.search);
+
   // auChoisir : la fonction à appeler avec le nom de l'épisode choisi ("ep1" ou "ep2").
   let { auChoisir } = $props();
 
@@ -38,6 +44,10 @@
 </script>
 
 <div class="accueil">
+  {#if retour !== null}
+    <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
+    <a class="retour bouton-secondaire" href={retour}>← Revenir aux exercices</a>
+  {/if}
   <p class="zone">L'oscillateur harmonique</p>
   <h1>Jeu de physique</h1>
   <p class="chapeau">
@@ -57,6 +67,14 @@
 </div>
 
 <style>
+  /* Le lien de retour : l'allure d'un bouton secondaire, en haut, avant le titre. */
+  .retour {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 12px;
+    text-decoration: none;
+  }
+
   .accueil {
     padding: calc(16px + env(safe-area-inset-top)) 16px 24px 16px;
   }
