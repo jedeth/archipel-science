@@ -9,7 +9,8 @@ import { describe, it, expect } from "vitest";
 import {
   RAIDEURS, RAIDEUR_SOUPLE, RAIDEUR_RAIDE, MASSES, NOMBRE_D_ALLERS_RETOURS,
   REPONSES_DU_PARI, BONNE_REPONSE_DU_PARI,
-  creerOscillateurPour, amplitudeMaxPour, dureeLue, carnetSimule, mesuresDuRessort
+  REDRESSEMENTS, REDRESSEMENT_DROIT, AXE_DE_LA_PERIODE, AXE_DE_LA_MASSE,
+  creerOscillateurPour, amplitudeMaxPour, dureeLue, carnetSimule, mesuresDuRessort, redresserSansGiac
 } from "./donnees.js";
 import { positionDeRepos, amplitudeMaximale, periode } from "../../lib/oscillateur.js";
 import { ORIGINES } from "../../lib/valeurs.js";
@@ -106,5 +107,47 @@ describe("le carnet simulé de l'épisode 3a", () => {
       return (m.periode.nombre * m.periode.nombre) / m.masse.nombre;
     };
     expect(Math.abs(pente(RAIDEUR_SOUPLE) / pente(RAIDEUR_RAIDE) / 4 - 1)).toBeLessThan(0.01);
+  });
+});
+
+describe("les redressements de la scène 2", () => {
+  const souple = mesuresDuRessort(carnetSimule().mesures, RAIDEUR_SOUPLE);
+
+  // Les points sont-ils alignés avec l'origine ? On compare le rapport y/x de chaque point
+  // à celui du premier : alignés s'ils sont tous égaux à 1 % près.
+  function alignesAvecLOrigine(redressement) {
+    const rapports = souple.map((m) => redresserSansGiac(redressement, m.periode).nombre / m.masse.nombre);
+    return rapports.every((r) => Math.abs(r / rapports[0] - 1) < 0.01);
+  }
+
+  it("sont trois, et un seul aligne les points : T au carré", () => {
+    expect(REDRESSEMENTS.map((r) => r.id)).toEqual(["racine", "inverse", "carre"]);
+    expect(REDRESSEMENT_DROIT.id).toBe("carre");
+    for (const redressement of REDRESSEMENTS) {
+      expect(alignesAvecLOrigine(redressement)).toBe(redressement.droite);
+    }
+  });
+
+  it("sont utiles : la période elle-même n'est pas proportionnelle à la masse", () => {
+    const rapports = souple.map((m) => m.periode.nombre / m.masse.nombre);
+    expect(rapports[3] / rapports[0]).toBeLessThan(0.6);
+  });
+
+  it("tiennent dans les axes du graphique", () => {
+    for (const m of souple) {
+      expect(m.masse.nombre).toBeLessThan(AXE_DE_LA_MASSE.xMax);
+      expect(m.periode.nombre).toBeLessThan(AXE_DE_LA_PERIODE.yMax);
+      for (const redressement of REDRESSEMENTS) {
+        expect(redresserSansGiac(redressement, m.periode).nombre).toBeLessThan(redressement.yMax);
+      }
+    }
+  });
+
+  it("donnent des valeurs calculées, dont le parent est la période", () => {
+    const valeur = redresserSansGiac(REDRESSEMENT_DROIT, souple[3].periode);
+    expect(valeur.origine).toBe(ORIGINES.CALCULEE);
+    expect(valeur.parents).toEqual([souple[3].periode]);
+    expect(valeur.nombre).toBeCloseTo(0.988, 3);
+    expect(valeur.unite).toBe("s^2");
   });
 });

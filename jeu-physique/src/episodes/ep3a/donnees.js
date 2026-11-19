@@ -154,6 +154,96 @@ export function creerPeriode(raideur, masseEnGrammes, duree, resultat) {
   });
 }
 
+// ---- Les redressements de la scène 2 ---------------------------------------------
+// CADRAGE.md : « T en fonction de m donne une courbe. Trois boutons : √T, 1/T, T².
+// Avec T², la courbe devient une droite. »
+//
+// Chaque redressement transforme la période T avant de la porter sur le graphique.
+//   id        : son nom dans le programme ;
+//   bouton    : le texte du bouton ;
+//   enGiac    : fabrique le calcul envoyé à Giac, à partir de la période en écriture Giac ;
+//   uniteGiac : l'unité demandée à Giac pour le résultat ;
+//   unite     : la même unité, telle qu'elle est dessinée à l'écran ;
+//   enLatex   : fabrique l'écriture de la grandeur, à partir du symbole de la période ;
+//   titreY, yMax, pasY : la légende et les graduations de l'axe vertical ;
+//   droite    : true si ce redressement aligne les points (un seul le fait) ;
+//   constat   : ce que le joueur lit quand il l'a essayé.
+export const REDRESSEMENTS = [
+  {
+    id: "racine", bouton: "√T",
+    enGiac: (T) => "sqrt(" + T + ")", uniteGiac: "s^0.5", unite: "s^{1/2}",
+    enLatex: (T) => "\\sqrt{" + T + "}",
+    titreY: "racine carrée de T", yMax: 1.2, pasY: 0.2,
+    droite: false,
+    constat:
+      "Avec la racine carrée de T, c'est pire : les points s'écartent encore plus de la " +
+      "droite. La courbe est toujours là, plus marquée qu'avant. Essaie autre chose."
+  },
+  {
+    id: "inverse", bouton: "1/T",
+    enGiac: (T) => "1/(" + T + ")", uniteGiac: "1/s", unite: "1/s",
+    enLatex: (T) => "\\dfrac{1}{" + T + "}",
+    titreY: "1 divisé par T (1/s)", yMax: 2.5, pasY: 0.5,
+    droite: false,
+    constat:
+      "Avec 1 divisé par T, les points descendent quand la masse augmente : ils tournent " +
+      "le dos à la droite. Ce n'est pas le bon outil. Essaie autre chose."
+  },
+  {
+    id: "carre", bouton: "T²",
+    enGiac: (T) => "(" + T + ")^2", uniteGiac: "s^2", unite: "s^2",
+    enLatex: (T) => "{" + T + "}^{2}",
+    titreY: "T au carré (s²)", yMax: 1.2, pasY: 0.2,
+    droite: true,
+    constat:
+      "Avec T au carré, les quatre points se posent sur la droite qui part de l'origine. " +
+      "La courbe est redressée : T² est proportionnel à la masse. Masse double, T² double."
+  }
+];
+
+// Le redressement qui aligne les points : T au carré.
+export const REDRESSEMENT_DROIT = REDRESSEMENTS.find((r) => r.droite);
+
+// L'axe vertical du graphique quand on y porte la période elle-même.
+export const AXE_DE_LA_PERIODE = { titreY: "un aller-retour T (s)", yMax: 1.2, pasY: 0.2 };
+
+// L'axe horizontal : la masse suspendue, en grammes.
+export const AXE_DE_LA_MASSE = { titreX: "masse suspendue (g)", xMax: 125, pasX: 25 };
+
+// La période transformée par un redressement : une valeur CALCULÉE à partir de la période.
+//   redressement : un des objets de la liste ci-dessus ;
+//   laPeriode    : la période d'où l'on part ;
+//   resultat     : { nombre }, le résultat rendu par Giac.
+export function creerRedressee(redressement, laPeriode, resultat) {
+  const symbole = redressement.enLatex(laPeriode.symbole);
+  const valeur = { nombre: resultat.nombre, unite: redressement.unite, decimales: 3 };
+  return creerValeurCalculee({
+    symbole: symbole,
+    nom: "la durée d'un aller-retour, transformée (bouton « " + redressement.bouton + " »)",
+    nombre: resultat.nombre,
+    unite: redressement.unite,
+    decimales: 3,
+    detail:
+      "Ce nombre ne se mesure pas : il est calculé à partir de la durée d'un aller-retour. " +
+      "On cherche la transformation qui aligne les points du graphique sur une droite.",
+    operation:
+      symbole + " = " + redressement.enLatex(nombreEnLatex(laPeriode)) + " = " + nombreEnLatex(valeur),
+    parents: [laPeriode]
+  });
+}
+
+// Le calcul d'un redressement fait par JavaScript, pour le carnet simulé et les tests.
+// Dans le jeu, c'est Giac qui le fait.
+const CALCULS = {
+  racine: (T) => Math.sqrt(T),
+  inverse: (T) => 1 / T,
+  carre: (T) => T * T
+};
+export function redresserSansGiac(redressement, laPeriode) {
+  return creerRedressee(redressement, laPeriode,
+    { nombre: arrondir(CALCULS[redressement.id](laPeriode.nombre), 3) });
+}
+
 // ---- Ce que l'épisode admet ----------------------------------------------------
 // Règle du cadrage : « ce qui est admis est dit ». Cette liste est montrée au joueur.
 
@@ -163,6 +253,15 @@ export const ADMIS_DU_MONTAGE = [
   "Les deux ressorts obéissent à la loi de l'épisode 1 : leur force est proportionnelle à leur allongement.",
   "Chaque masse marquée fait bien ce qui est gravé dessus : 25, 50, 75 ou 100 g.",
   "L'écart au lâcher ne change pas la période : c'est ce que l'épisode 2 a montré. On ne le mesure donc plus."
+];
+
+// Ce que la scène 2 admet en plus, au moment où la droite passe par l'origine.
+// PARCOURS-OSCILLATEUR.md : « avec un vrai ressort, la droite T² en fonction de m ne passe
+// pas par l'origine, parce que le ressort a lui-même une masse. »
+export const ADMIS_DU_REDRESSEMENT = [
+  "Ici, le ressort ne pèse rien : c'est pour cela que la droite passe exactement par l'origine. Avec un vrai ressort, qui a lui-même une masse, elle passerait un peu au-dessus.",
+  "Ici, pas de frottement, et un chronomètre parfait : les points tombent sur la droite sans se disperser.",
+  "Les deux ressorts obéissent à la loi de l'épisode 1 : leur force est proportionnelle à leur allongement."
 ];
 
 // ---- Passer d'une scène à l'autre -------------------------------------------
@@ -196,8 +295,10 @@ export function carnetSimule() {
       const duree = creerDuree(raideur, masseEnGrammes, dureeLue(raideur, masseEnGrammes));
       const laPeriode = creerPeriode(raideur, masseEnGrammes, duree,
         { nombre: arrondir(duree.nombre / NOMBRE_D_ALLERS_RETOURS, 3), unite: "s" });
+      // Sur le ressort raide, la scène 2 calcule aussi T² à chaque mesure.
       mesures.push({
-        raideur: raideur, masse: creerMasse(masseEnGrammes), duree: duree, periode: laPeriode
+        raideur: raideur, masse: creerMasse(masseEnGrammes), duree: duree, periode: laPeriode,
+        carre: estRaide(raideur) ? redresserSansGiac(REDRESSEMENT_DROIT, laPeriode) : null
       });
     }
   }

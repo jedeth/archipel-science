@@ -8,7 +8,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 |---|---|
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
-| 3a. Masse et raideur | **en cours**, branche `episode-3a`. Tranche 1 sur 3 écrite : dispositif, échauffement, pari. |
+| 3a. Masse et raideur | **en cours**, branche `episode-3a`. Tranches 1 et 2 sur 3 écrites : dispositif, échauffement, pari, scène 2. |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
@@ -33,11 +33,16 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - **L'échauffement** pose la première question du cadrage sur un carré dessiné (aire multipliée par 4, côté multiplié par ?), pour ne pas supposer que le joueur connaît déjà $T$.
 - **Le geste vécu** : une règle en plastique qui vibre au bord d'une table, avec puis sans gomme au bout.
 - **Le titre** affiche « Le jeu de masses » jusqu'à la trouvaille, puis « Masse et raideur ».
+- **Scène 2, la division** : le joueur divise lui-même la première durée par cinq ; pour les sept suivantes, l'application le fait pour lui et le dit. C'est toujours Giac qui calcule.
+- **Scène 2, la courbe** : aucune courbe n'est tracée. Une droite part de l'origine et passe par le premier point ; les trois autres points passent en dessous. C'est ce qui montre que $T$ n'est pas proportionnelle à $m$.
+- **Scène 2, les trois boutons** : chacun peut être essayé, dans n'importe quel ordre, autant de fois qu'on veut. Le bouton « Changer de ressort » n'apparaît qu'avec $T^2$.
+- **Scène 2, le ressort raide** : le graphique reste en $T^2$ ; l'application divise et élève au carré à chaque mesure. Les deux droites sont comparées à 100 g : $T^2$ quatre fois plus petit, $T$ deux fois plus petite.
+- **L'idéalisation « le ressort ne pèse rien »** est rappelée dans le bloc « ce qu'on admet » dès que la droite passe par l'origine.
 
 | Tranche | Contenu | État |
 |---|---|---|
 | 1 | Banc de mesure partagé, accueil, dispositif, échauffement, scène 1 (pari) | écrite le 19 novembre 2026, à essayer sur le téléphone |
-| 2 | Scène 2 : huit mesures, graphique, trois redressements, second ressort | à écrire |
+| 2 | Scène 2 : huit mesures, graphique, trois redressements, second ressort | écrite le 19 novembre 2026, à essayer sur le téléphone |
 | 3 | Scène 3 (les flèches), trouvaille, porte | à écrire |
 
 ## Épisode 2 : ce qui est décidé, ce qui reste à valider
@@ -191,8 +196,9 @@ src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
 src/episodes/ep3a/         l'épisode 3a (en cours)
   Episode3a.svelte           le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : ressorts, masses, valeurs et origines
+  Scene2Explorer.svelte      la scène 2 : mesurer, redresser la courbe, changer de ressort
   Dispositif.svelte, Echauffement.svelte, Scene1Pari.svelte
-                             les étapes écrites à ce jour
+                             les autres étapes écrites à ce jour
 src/episodes/ep2/          l'épisode 2
   Episode2.svelte            le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : réglages, valeurs et origines
@@ -262,7 +268,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 
 - Épisode 1 (`ep1`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
-- Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte` (les quatre dernières affichent pour l'instant un écran d'attente).
+- Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte` (les trois dernières affichent pour l'instant un écran d'attente).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 

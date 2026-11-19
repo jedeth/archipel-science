@@ -13,14 +13,15 @@
   Décisions de Jérôme (19 novembre 2026) : ni accroche historique, ni carte souvenir.
   L'épisode s'ouvre donc sur le dispositif, et se ferme sur la trouvaille et la porte.
 
-  ÉTAT DU CODE : la tranche 1 contient le dispositif, l'échauffement et la scène 1.
-  Les étapes suivantes affichent pour l'instant un écran d'attente.
+  ÉTAT DU CODE : les tranches 1 et 2 contiennent le dispositif, l'échauffement et les
+  scènes 1 et 2. Les étapes suivantes affichent pour l'instant un écran d'attente.
 -->
 <script>
   import EnTete from "../../composants/EnTete.svelte";
   import Dispositif from "./Dispositif.svelte";
   import Echauffement from "./Echauffement.svelte";
   import Scene1Pari from "./Scene1Pari.svelte";
+  import Scene2Explorer from "./Scene2Explorer.svelte";
   import { carnetSimule } from "./donnees.js";
 
   // Ce que le composant parent (App) nous donne :
@@ -78,16 +79,15 @@
     <Echauffement auContinuer={() => etapeFinie()} />
   {:else if etape === "scene1"}
     <Scene1Pari auContinuer={etapeFinie} />
+  {:else if etape === "scene2"}
+    <Scene2Explorer pari={carnet.pari} auContinuer={etapeFinie} />
   {:else}
-    <!-- ÉCRAN D'ATTENTE (tranche 1) : les scènes suivantes ne sont pas encore écrites. -->
+    <!-- ÉCRAN D'ATTENTE : les étapes suivantes ne sont pas encore écrites. -->
     <div class="ecran attente">
       <h2>La suite arrive</h2>
-      {#if carnet.pari !== null}
-        <p>Ton pari est noté : « {carnet.pari.texte} ».</p>
-      {/if}
       <p>
-        La scène du chronomètre n'est pas encore écrite : elle arrive avec la prochaine
-        version de l'application.
+        Tu as fait {carnet.mesures.length} mesures. La scène des flèches n'est pas encore
+        écrite : elle arrive avec la prochaine version de l'application.
       </p>
       {#if auQuitter !== null}
         <button class="bouton-principal" onclick={auQuitter}>Retour à l'accueil</button>

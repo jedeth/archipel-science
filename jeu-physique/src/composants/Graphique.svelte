@@ -78,9 +78,15 @@
   function px(x) { return GAUCHE + (x / xMax) * (DROITE - GAUCHE); }
   function py(y) { return BAS - (y / yMax) * (BAS - HAUT); }   // y pointe vers le bas : on soustrait
 
+  // Combien de graduations tiennent sur un axe, celle du zéro comprise. On ajoute une
+  // miette avant d'arrondir : pour l'ordinateur, 1,2 ÷ 0,2 vaut 5,999…, et il faut compter 6.
+  function nombreDeGraduations(maximum, pas) {
+    return Math.floor(maximum / pas + 0.000001) + 1;
+  }
+
   // Les graduations des deux axes.
-  let gradX = $derived(Array.from({ length: Math.floor(xMax / pasX) + 1 }, (_, i) => i * pasX));
-  let gradY = $derived(Array.from({ length: Math.floor(yMax / pasY) + 1 }, (_, i) => i * pasY));
+  let gradX = $derived(Array.from({ length: nombreDeGraduations(xMax, pasX) }, (_, i) => i * pasX));
+  let gradY = $derived(Array.from({ length: nombreDeGraduations(yMax, pasY) }, (_, i) => i * pasY));
 
   let dessin;   // la balise <svg>
 
