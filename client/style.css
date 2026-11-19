@@ -459,3 +459,6 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 #physique-modeles .actions { margin: 8px 0 0; flex-wrap: wrap; }
 #physique-modeles .relire { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
 #physique-figure .figure { margin: 4px 0 0; }
+
+/* ── La carte du jeu de physique (tranche 16) : un lien qui a l'air d'un bouton ── */
+.bouton-jeu { display: inline-block; text-decoration: none; text-align: center; }

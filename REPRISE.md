@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 544 tests (node --test)
+    npm test                                      # 546 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -147,3 +147,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté.
 - **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
 - **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranches 13-14 : astéroïdes, vaisseau. Tranche 12 bis : côté, réciproque, arrondis. Relecture 12-14 faite (4 Important corrigés). Tranche 15 : onglet Problèmes, problèmes rédigés de Pythagore, relue (3 Important corrigés).
+- **19/11/2026** — Jeu de physique (APK_math_physique) cloné sur le serveur, Node 24 pour molina, essai par tunnel ; tranche 16 : servi par l'appli sous /jeu-physique/, carte dans Problèmes. Compression à décider.

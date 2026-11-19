@@ -11,6 +11,7 @@ import { creerApplication } from '../serveur.js';
 let maintenant = Date.now();
 
 let dossier;
+let dossierJeu; // le faux jeu de physique (tranche 16)
 let serveur;
 let base;
 
@@ -79,7 +80,12 @@ before(async () => {
     { identifiant: 'eleve2', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve' },
     { identifiant: 'parent', hachage: bcrypt.hashSync('papa1234', 4), role: 'parent' },
   ]));
-  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant });
+  // Un faux jeu de physique assemblé (tranche 16) : une page et un fichier, comme le dist/ de Vite.
+  dossierJeu = fs.mkdtempSync(path.join(os.tmpdir(), 'jeu-'));
+  fs.mkdirSync(path.join(dossierJeu, 'assets'));
+  fs.writeFileSync(path.join(dossierJeu, 'index.html'), '<!doctype html><title>Jeu de physique</title><script src="./assets/jeu.js"></script>');
+  fs.writeFileSync(path.join(dossierJeu, 'assets', 'jeu.js'), 'console.log("jeu");');
+  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant, dossierJeu });
   await new Promise((ok) => { serveur = app.listen(0, ok); });
   base = `http://127.0.0.1:${serveur.address().port}`;
 });
@@ -570,5 +576,37 @@ test('la classe d’un élève (tranche 12) : dans /api/compte et dans /api/pare
     assert.equal(eleves.find((e) => e.identifiant === 'eleve').classe, '4e');
   } finally {
     fs.writeFileSync(chemin, JSON.stringify(comptes)); // les autres tests attendent un élève sans classe
+  }
+});
+
+// ── Le jeu de physique, servi par l'appli derrière sa connexion (tranche 16) ──
+
+test('le jeu de physique : réservé aux comptes de l’appli, servi depuis son dossier, adresses relatives comprises', async () => {
+  // Sans connexion : la garde renvoie à la page de connexion, comme pour le reste.
+  const anonyme = await fetch(`${base}/jeu-physique/`, { redirect: 'manual' });
+  assert.equal(anonyme.status, 302);
+  assert.equal(anonyme.headers.get('location'), '/connexion');
+  const { cookies } = await connexion('eleve', 'secret123');
+  const page = await fetch(`${base}/jeu-physique/`, { headers: { cookie: cookies } });
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Jeu de physique/);
+  const fichier = await fetch(`${base}/jeu-physique/assets/jeu.js`, { headers: { cookie: cookies } });
+  assert.equal(fichier.status, 200);
+  // Sans la barre finale, on y est renvoyé : sinon « ./assets/… » se lirait depuis la racine.
+  const sansBarre = await fetch(`${base}/jeu-physique`, { headers: { cookie: cookies }, redirect: 'manual' });
+  assert.equal(sansBarre.status, 301);
+  assert.equal(sansBarre.headers.get('location'), '/jeu-physique/');
+});
+
+test('le jeu de physique absent (dossier non réglé) : une page qui le dit, pas une erreur', async () => {
+  const sansJeu = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant });
+  const s2 = await new Promise((ok) => { const srv = sansJeu.listen(0, () => ok(srv)); });
+  try {
+    const { cookies } = await connexion('eleve', 'secret123');
+    const r = await fetch(`http://127.0.0.1:${s2.address().port}/jeu-physique/`, { headers: { cookie: cookies } });
+    assert.equal(r.status, 404);
+    assert.match(await r.text(), /pas encore installé/);
+  } finally {
+    s2.close();
   }
 });
