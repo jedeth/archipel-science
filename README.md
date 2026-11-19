@@ -72,6 +72,13 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
 
+**Le jeu de physique** (tranche 16) : un autre projet, le dépôt `APK_math_physique`
+(l'oscillateur harmonique, en Svelte). L'appli sert son dossier assemblé `dist/` sous
+`/jeu-physique/`, derrière sa connexion ; une carte de l'onglet Problèmes l'ouvre dans sa
+propre page. `docker-compose.yml` relie le projet du jeu en lecture seule
+(`JEU_PHYSIQUE_PROJET`, par défaut le clone du serveur) : pour mettre le jeu à jour,
+relancer `npm run build` dans `jeu-physique/` du projet du jeu, sans reconstruire l'appli.
+
 Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
 sa page ouvre `/?apercu=come`, la page de jeu avec la progression de l'enfant
 et un bandeau jaune. On peut tout essayer : rien n'est enregistré, ni sur le

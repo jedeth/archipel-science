@@ -8,11 +8,16 @@ services:
     restart: always
     volumes:
       - ./data:/app/data          # comptes.json et progression/
+      # Le jeu de physique (tranche 16) : le projet du jeu, en LECTURE SEULE. On relie
+      # le dossier jeu-physique entier, pas dist/ : « npm run build » recrée dist/, et
+      # un lien vers l'ancien dist/ verrait un dossier vide. Chemin réglable dans .env.
+      - ${JEU_PHYSIQUE_PROJET:-/home/molina/APK_math_physique/jeu-physique}:/app/jeu-physique:ro
     env_file:
       - .env
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - JEU_PHYSIQUE=/app/jeu-physique/dist   # ce que serveur.js sert sous /jeu-physique/
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-public"

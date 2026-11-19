@@ -160,7 +160,7 @@ export function ecrireAtomique(chemin, contenu) {
  *           horloge } (horloge : l'heure courante en ms, injectable par les tests).
  * Renvoie : l'application.
  */
-export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now }) {
+export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null }) {
   const cheminComptes = path.join(dossierData, 'comptes.json');
   const dossierProgression = path.join(dossierData, 'progression');
   fs.mkdirSync(dossierProgression, { recursive: true });
@@ -509,6 +509,20 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   app.use(express.static(CLIENT));
 
+  // ── Le jeu de physique (tranche 16) ──
+  // Un autre projet de Jérôme (le dépôt APK_math_physique, l'oscillateur harmonique),
+  // assemblé par Vite dans son dossier dist/. On le sert tel quel sous /jeu-physique/,
+  // DERRIÈRE la garde : seuls les comptes de l'appli l'ouvrent (décision du 19/11).
+  // Le dossier vient de la variable JEU_PHYSIQUE (docker-compose.yml le relie, en
+  // lecture seule, au dist/ du projet du jeu) : relancer « npm run build » dans le
+  // projet du jeu suffit à le mettre à jour, sans reconstruire l'appli.
+  // express.static renvoie « /jeu-physique » vers « /jeu-physique/ » : les adresses
+  // relatives du jeu (« ./assets/… ») se lisent alors au bon endroit.
+  if (dossierJeu) app.use('/jeu-physique', express.static(dossierJeu));
+  app.use('/jeu-physique', (req, res) => res.status(404).type('html').send(
+    '<!doctype html><meta charset="utf-8"><title>Jeu de physique</title><p>Le jeu de physique n’est pas encore installé sur ce serveur. <a href="/">Revenir à l’appli</a></p>',
+  ));
+
   app.get('/api/compte', (req, res) => {
     const reponse = { identifiant: req.session.identifiant, role: req.session.role, nomAppProvisoire };
     // La classe d'un élève (« 4e ») : elle décide des modèles physiques montrés.
@@ -567,6 +581,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     secret,
     nomAppProvisoire: process.env.NOM_APP_PROVISOIRE ?? 'Algèbre',
     enProduction: process.env.NODE_ENV === 'production',
+    dossierJeu: process.env.JEU_PHYSIQUE ?? null, // le dist/ du jeu de physique, s'il est installé
   });
   app.listen(port, () => console.log(`Algèbre écoute sur http://localhost:${port}`));
 }

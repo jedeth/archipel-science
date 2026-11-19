@@ -359,6 +359,25 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 16 — le jeu de physique dans l'appli (19 novembre 2026)
+
+Le jeu de l'APK (`APK_math_physique`, l'oscillateur harmonique : un ressort, des masses,
+Giac pour le calcul formel) est mis en ligne sur le serveur, comme le prévoyait sa
+consigne de mise en ligne (« dans un onglet, le cadre est familial »). Décisions de
+Jérôme : une **carte dans l'onglet Problèmes** (pas de sixième onglet), réservée aux
+**comptes de l'appli**, et un **dossier partagé** en lecture seule entre les deux projets.
+
+- `serveur.js` sert le `dist/` du jeu sous `/jeu-physique/`, après la garde ; sans jeu,
+  une page le dit. `docker-compose.yml` relie le dossier `jeu-physique` du projet du jeu.
+- La carte n'apparaît que si le serveur a le jeu (une requête HEAD) ; le jeu s'ouvre
+  dans sa propre page, et « Retour » ramène à l'appli.
+
+**Vérifié** : 546 tests (deux de plus : la garde et l'absence du jeu) ; sur le serveur
+de test, branché sur le vrai `dist/` : la carte, le jeu ouvert (« Giac prêt en
+2483 ms »), le retour, aucune erreur. **En suspens** : la compression (Giac fait 19 Mo
+bruts, 6,6 compressé ; ni l'appli ni Traefik ne compressent) ; la mise en page du jeu
+sur grand écran (elle s'étire et déborde : défaut connu du jeu, à traiter dans son projet).
+
 ### Tranche 15 — les problèmes rédigés de Pythagore, l'onglet Problèmes (16 novembre 2026)
 
 Décisions de Jérôme : l'onglet Physique devient **Problèmes** et liste les modèles de la
