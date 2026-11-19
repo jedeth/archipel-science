@@ -12,9 +12,6 @@
 
   Décisions de Jérôme (19 novembre 2026) : ni accroche historique, ni carte souvenir.
   L'épisode s'ouvre donc sur le dispositif, et se ferme sur la trouvaille et la porte.
-
-  ÉTAT DU CODE : les tranches 1 et 2 contiennent le dispositif, l'échauffement et les
-  scènes 1 et 2. Les étapes suivantes affichent pour l'instant un écran d'attente.
 -->
 <script>
   import EnTete from "../../composants/EnTete.svelte";
@@ -22,6 +19,9 @@
   import Echauffement from "./Echauffement.svelte";
   import Scene1Pari from "./Scene1Pari.svelte";
   import Scene2Explorer from "./Scene2Explorer.svelte";
+  import Scene3Fleches from "./Scene3Fleches.svelte";
+  import Trouvaille from "./Trouvaille.svelte";
+  import Porte from "./Porte.svelte";
   import { carnetSimule } from "./donnees.js";
 
   // Ce que le composant parent (App) nous donne :
@@ -63,6 +63,13 @@
     etape = etapeDeDepart;
   }
 
+  // Le joueur veut rejouer l'épisode : on vide le carnet et on revient à la première étape.
+  function recommencerLEpisode() {
+    carnet = CARNET_VIDE;
+    etape = ETAPES[0];
+    window.scrollTo(0, 0);
+  }
+
   // Le titre affiché en haut de l'écran. « Découverte avant le nom » : les mots « masse et
   // raideur » n'apparaissent dans le titre qu'à partir de la trouvaille.
   let nomConnu = $derived(ETAPES.indexOf(etape) >= ETAPES.indexOf("trouvaille"));
@@ -81,28 +88,11 @@
     <Scene1Pari auContinuer={etapeFinie} />
   {:else if etape === "scene2"}
     <Scene2Explorer pari={carnet.pari} auContinuer={etapeFinie} />
+  {:else if etape === "scene3"}
+    <Scene3Fleches auContinuer={() => etapeFinie()} />
+  {:else if etape === "trouvaille"}
+    <Trouvaille {carnet} auContinuer={() => etapeFinie()} />
   {:else}
-    <!-- ÉCRAN D'ATTENTE : les étapes suivantes ne sont pas encore écrites. -->
-    <div class="ecran attente">
-      <h2>La suite arrive</h2>
-      <p>
-        Tu as fait {carnet.mesures.length} mesures. La scène des flèches n'est pas encore
-        écrite : elle arrive avec la prochaine version de l'application.
-      </p>
-      {#if auQuitter !== null}
-        <button class="bouton-principal" onclick={auQuitter}>Retour à l'accueil</button>
-      {/if}
-    </div>
+    <Porte auRecommencer={recommencerLEpisode} {auQuitter} />
   {/if}
 </main>
-
-<style>
-  .attente {
-    padding: 4px 16px 24px 16px;
-  }
-
-  h2 {
-    margin: 8px 0;
-    font-size: 19px;
-  }
-</style>

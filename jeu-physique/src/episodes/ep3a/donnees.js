@@ -165,6 +165,8 @@ export function creerPeriode(raideur, masseEnGrammes, duree, resultat) {
 //   uniteGiac : l'unité demandée à Giac pour le résultat ;
 //   unite     : la même unité, telle qu'elle est dessinée à l'écran ;
 //   enLatex   : fabrique l'écriture de la grandeur, à partir du symbole de la période ;
+//               avec « true » en second, elle met des parenthèses (pour un nombre et
+//               son unité : on écrit (0,994 s)² et non 0,994 s²) ;
 //   titreY, yMax, pasY : la légende et les graduations de l'axe vertical ;
 //   droite    : true si ce redressement aligne les points (un seul le fait) ;
 //   constat   : ce que le joueur lit quand il l'a essayé.
@@ -192,7 +194,8 @@ export const REDRESSEMENTS = [
   {
     id: "carre", bouton: "T²",
     enGiac: (T) => "(" + T + ")^2", uniteGiac: "s^2", unite: "s^2",
-    enLatex: (T) => "{" + T + "}^{2}",
+    enLatex: (T, entreParentheses = false) =>
+      entreParentheses ? "\\left(" + T + "\\right)^{2}" : "{" + T + "}^{2}",
     titreY: "T au carré (s²)", yMax: 1.2, pasY: 0.2,
     droite: true,
     constat:
@@ -227,7 +230,7 @@ export function creerRedressee(redressement, laPeriode, resultat) {
       "Ce nombre ne se mesure pas : il est calculé à partir de la durée d'un aller-retour. " +
       "On cherche la transformation qui aligne les points du graphique sur une droite.",
     operation:
-      symbole + " = " + redressement.enLatex(nombreEnLatex(laPeriode)) + " = " + nombreEnLatex(valeur),
+      symbole + " = " + redressement.enLatex(nombreEnLatex(laPeriode), true) + " = " + nombreEnLatex(valeur),
     parents: [laPeriode]
   });
 }
@@ -243,6 +246,52 @@ export function redresserSansGiac(redressement, laPeriode) {
   return creerRedressee(redressement, laPeriode,
     { nombre: arrondir(CALCULS[redressement.id](laPeriode.nombre), 3) });
 }
+
+// ---- Les flèches de la scène 3 (PROPOSITIONS DE CLAUDE) ------------------------
+// CADRAGE.md : « à force égale, la vitesse d'une masse lourde change plus lentement ;
+// un ressort plus raide donne une force plus grande. »
+
+// De combien les deux masses comparées sont écartées de leur position de repos, en cm.
+// Le même écart des deux côtés : c'est ce qui rend la comparaison juste.
+export const ECART_DES_FLECHES = 2;
+
+// Première comparaison : le même ressort (souple), une masse légère et une masse lourde.
+export const DUO_DES_MASSES = {
+  gauche: { raideur: RAIDEUR_SOUPLE, masse: 25 },
+  droite: { raideur: RAIDEUR_SOUPLE, masse: 100 }
+};
+
+// Seconde comparaison : la même masse, le ressort souple et le ressort raide.
+export const DUO_DES_RESSORTS = {
+  gauche: { raideur: RAIDEUR_SOUPLE, masse: 100 },
+  droite: { raideur: RAIDEUR_RAIDE, masse: 100 }
+};
+
+// L'échelle des flèches de force : combien de centimètres de règle pour un newton.
+// À 2 cm de la position de repos, le ressort souple ramène avec 0,08 N : une flèche de
+// 2,4 cm. Le ressort raide ramène avec 0,32 N : une flèche de 9,6 cm.
+export const ECHELLE_DES_FORCES = 30;
+
+// L'échelle des flèches de vitesse : combien de centimètres de règle pour un centimètre
+// par seconde. La plus grande vitesse de la scène est d'environ 25 cm/s : 3,8 cm.
+export const ECHELLE_DES_VITESSES = 0.15;
+
+// La question posée avant de lâcher les deux masses de la première comparaison.
+export const REPONSES_DES_MASSES = [
+  { id: "legere", texte: "La masse légère" },
+  { id: "lourde", texte: "La masse lourde" },
+  { id: "pareil", texte: "Les deux pareil" }
+];
+export const BONNE_REPONSE_DES_MASSES = "legere";
+
+// ---- La porte --------------------------------------------------------------------
+// CADRAGE.md : « Peut-on prévoir la période sans la mesurer ? » Le joueur parie ; la
+// réponse est le sujet de l'épisode 3b.
+export const REPONSES_DE_LA_PORTE = [
+  { id: "oui", texte: "Oui, avec la masse et la raideur" },
+  { id: "masse", texte: "Oui, la masse suffit" },
+  { id: "non", texte: "Non, il faut toujours mesurer" }
+];
 
 // ---- Ce que l'épisode admet ----------------------------------------------------
 // Règle du cadrage : « ce qui est admis est dit ». Cette liste est montrée au joueur.
@@ -262,6 +311,14 @@ export const ADMIS_DU_REDRESSEMENT = [
   "Ici, le ressort ne pèse rien : c'est pour cela que la droite passe exactement par l'origine. Avec un vrai ressort, qui a lui-même une masse, elle passerait un peu au-dessus.",
   "Ici, pas de frottement, et un chronomètre parfait : les points tombent sur la droite sans se disperser.",
   "Les deux ressorts obéissent à la loi de l'épisode 1 : leur force est proportionnelle à leur allongement."
+];
+
+// Ce que la scène 3 admet.
+export const ADMIS_DES_FLECHES = [
+  "La force de rappel est la somme du poids et de la force du ressort. Dans l'épisode 1, tu as vu qu'elle ne dépend que de l'écart à la position de repos et de la raideur.",
+  "La relation entre la force, la masse et le changement de vitesse est donnée ici comme un constat : elle n'est pas démontrée.",
+  "Ici, pas de frottement ; le ressort ne pèse rien.",
+  "Les flèches sont dessinées à côté des masses pour rester lisibles."
 ];
 
 // ---- Passer d'une scène à l'autre -------------------------------------------
@@ -295,10 +352,10 @@ export function carnetSimule() {
       const duree = creerDuree(raideur, masseEnGrammes, dureeLue(raideur, masseEnGrammes));
       const laPeriode = creerPeriode(raideur, masseEnGrammes, duree,
         { nombre: arrondir(duree.nombre / NOMBRE_D_ALLERS_RETOURS, 3), unite: "s" });
-      // Sur le ressort raide, la scène 2 calcule aussi T² à chaque mesure.
+      // À la fin de la scène 2, chaque mesure porte aussi le carré de sa période.
       mesures.push({
         raideur: raideur, masse: creerMasse(masseEnGrammes), duree: duree, periode: laPeriode,
-        carre: estRaide(raideur) ? redresserSansGiac(REDRESSEMENT_DROIT, laPeriode) : null
+        carre: redresserSansGiac(REDRESSEMENT_DROIT, laPeriode)
       });
     }
   }

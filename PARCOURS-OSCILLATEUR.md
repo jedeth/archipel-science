@@ -170,7 +170,7 @@ Tranchées le 18 novembre 2026, pour l'épisode 2 :
 
 Tranchée le 19 novembre 2026, pour l'épisode 3a :
 
-8. ~~Quel ressort et quelles masses pour l'épisode 3a ?~~ **Le ressort souple de l'épisode 2 (4 N/m), avec des masses plus légères : 25, 50, 75 et 100 g** ($T \approx$ 0,50 ; 0,70 ; 0,86 ; 0,99 s). Le point à 100 g est la période mesurée à l'épisode 2 ; la règle de 38 cm suffit. Pour la phase « changer de ressort », **un second ressort quatre fois plus raide** (16 N/m) : la période est divisée par 2.
+8. ~~Quel ressort et quelles masses pour l'épisode 3a ?~~ **Le ressort souple de l'épisode 2 (4 N/m), avec quatre masses marquées plus légères : 25, 50, 75 et 100 g** ($T \approx$ 0,50 ; 0,70 ; 0,86 ; 0,99 s). Le point à 100 g est la période mesurée à l'épisode 2 ; la règle de 38 cm suffit. Pour la phase « changer de ressort », **un second ressort quatre fois plus raide** (16 N/m) : la période est divisée par 2.
 
 Encore ouvertes :
 

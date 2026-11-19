@@ -10,9 +10,14 @@ import {
   RAIDEURS, RAIDEUR_SOUPLE, RAIDEUR_RAIDE, MASSES, NOMBRE_D_ALLERS_RETOURS,
   REPONSES_DU_PARI, BONNE_REPONSE_DU_PARI,
   REDRESSEMENTS, REDRESSEMENT_DROIT, AXE_DE_LA_PERIODE, AXE_DE_LA_MASSE,
+  ECART_DES_FLECHES, DUO_DES_MASSES, DUO_DES_RESSORTS, ECHELLE_DES_FORCES, ECHELLE_DES_VITESSES,
+  REPONSES_DES_MASSES, BONNE_REPONSE_DES_MASSES,
   creerOscillateurPour, amplitudeMaxPour, dureeLue, carnetSimule, mesuresDuRessort, redresserSansGiac
 } from "./donnees.js";
-import { positionDeRepos, amplitudeMaximale, periode } from "../../lib/oscillateur.js";
+import {
+  positionDeRepos, amplitudeMaximale, periode, pulsation, forceDeRappel
+} from "../../lib/oscillateur.js";
+import { PASTILLES, SOURCES } from "./histoire.js";
 import { ORIGINES } from "../../lib/valeurs.js";
 
 describe("les réglages du montage de l'épisode 3a", () => {
@@ -149,5 +154,53 @@ describe("les redressements de la scène 2", () => {
     expect(valeur.parents).toEqual([souple[3].periode]);
     expect(valeur.nombre).toBeCloseTo(0.988, 3);
     expect(valeur.unite).toBe("s^2");
+  });
+});
+
+describe("les flèches de la scène 3", () => {
+  const monde = (cote) => creerOscillateurPour(cote.raideur, cote.masse);
+  const force = (cote) => Math.abs(forceDeRappel(monde(cote), ECART_DES_FLECHES));
+  const vitesseMax = (cote) => ECART_DES_FLECHES * pulsation(monde(cote));
+
+  it("comparent deux masses à force égale : la légère va deux fois plus vite", () => {
+    expect(force(DUO_DES_MASSES.gauche)).toBeCloseTo(force(DUO_DES_MASSES.droite), 10);
+    expect(vitesseMax(DUO_DES_MASSES.gauche) / vitesseMax(DUO_DES_MASSES.droite)).toBeCloseTo(2, 10);
+    expect(REPONSES_DES_MASSES.some((r) => r.id === BONNE_REPONSE_DES_MASSES)).toBe(true);
+  });
+
+  it("comparent deux ressorts à masse égale : le raide tire quatre fois plus fort", () => {
+    expect(DUO_DES_RESSORTS.gauche.masse).toBe(DUO_DES_RESSORTS.droite.masse);
+    expect(force(DUO_DES_RESSORTS.droite) / force(DUO_DES_RESSORTS.gauche)).toBeCloseTo(4, 10);
+  });
+
+  it("gardent chaque ressort étiré, et des flèches qui tiennent dans le dessin", () => {
+    for (const duo of [DUO_DES_MASSES, DUO_DES_RESSORTS]) {
+      for (const cote of [duo.gauche, duo.droite]) {
+        expect(ECART_DES_FLECHES).toBeLessThanOrEqual(amplitudeMaxPour(cote.raideur, cote.masse));
+        // La flèche de force part du milieu de la masse et monte : elle ne doit pas
+        // dépasser le haut de la règle. Celle de la vitesse fait moins de 5 cm.
+        expect(force(cote) * ECHELLE_DES_FORCES).toBeLessThan(positionDeRepos(monde(cote)));
+        expect(vitesseMax(cote) * ECHELLE_DES_VITESSES).toBeLessThan(5);
+      }
+    }
+  });
+});
+
+describe("les mots de l'épisode 3a", () => {
+  it("donnent une pastille à « inertie », avec sa source datée", () => {
+    expect(PASTILLES.map((p) => p.terme)).toEqual(["inertie"]);
+    for (const pastille of PASTILLES) {
+      expect(pastille.origine.length).toBeGreaterThan(20);
+    }
+    for (const source of SOURCES) {
+      expect(source.source.length).toBeGreaterThan(10);
+      expect(source.consulteLe).toMatch(/2026/);
+    }
+  });
+
+  it("donnent, dans le carnet simulé, le carré de chaque période", () => {
+    for (const mesure of carnetSimule().mesures) {
+      expect(mesure.carre.parents).toEqual([mesure.periode]);
+    }
   });
 });

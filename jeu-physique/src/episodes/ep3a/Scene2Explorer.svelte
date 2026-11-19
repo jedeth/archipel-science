@@ -327,11 +327,16 @@
     phase = "mesurer";
   }
 
-  // Fin de la scène : on transmet au parent une copie de ce qui a été établi.
+  // Fin de la scène : on transmet au parent une copie de ce qui a été établi. Chaque mesure
+  // du ressort souple reçoit le carré de sa période, calculé pendant le redressement.
   function terminer() {
-    if (auContinuer !== null) {
-      auContinuer($state.snapshot({ mesures: mesures }));
-    }
+    if (auContinuer === null) { return; }
+    const carres = redressees[REDRESSEMENT_DROIT.id];
+    const completes = [
+      ...mesuresSouples.map((m, i) => ({ ...m, carre: carres[i] })),
+      ...mesuresRaides
+    ];
+    auContinuer($state.snapshot({ mesures: completes }));
   }
 </script>
 

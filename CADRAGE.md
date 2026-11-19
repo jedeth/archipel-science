@@ -209,6 +209,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
   - l'application chronomètre cinq allers-retours, et Giac divise par cinq ;
   - l'épisode n'a ni accroche historique ni carte souvenir ;
   - la courbe se redresse au graphique seulement, sans formule en tuiles.
+- **Écrit le 19 novembre 2026**, à essayer sur le téléphone. Les propositions de Claude à valider sont listées dans `jeu-physique/LISEZ-MOI.md`.
 
 ### Épisode 3b — La formule de la période
 

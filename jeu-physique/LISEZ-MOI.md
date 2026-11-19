@@ -1,6 +1,6 @@
 # Jeu de physique — épisodes 1, 2 et 3a
 
-Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et, en cours d'écriture, « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
+Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
 État au 19 novembre 2026 :
 
@@ -8,7 +8,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 |---|---|
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
-| 3a. Masse et raideur | **en cours**, branche `episode-3a`. Tranches 1 et 2 sur 3 écrites : dispositif, échauffement, pari, scène 2. |
+| 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `episode-3a`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
@@ -38,12 +38,25 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - **Scène 2, les trois boutons** : chacun peut être essayé, dans n'importe quel ordre, autant de fois qu'on veut. Le bouton « Changer de ressort » n'apparaît qu'avec $T^2$.
 - **Scène 2, le ressort raide** : le graphique reste en $T^2$ ; l'application divise et élève au carré à chaque mesure. Les deux droites sont comparées à 100 g : $T^2$ quatre fois plus petit, $T$ deux fois plus petite.
 - **L'idéalisation « le ressort ne pèse rien »** est rappelée dans le bloc « ce qu'on admet » dès que la droite passe par l'origine.
+- **Scène 3, deux comparaisons** à 2 cm d'écart, lâchées au même instant : 25 g et 100 g sur le ressort souple (même force, la légère va deux fois plus vite), puis 100 g sur les deux ressorts (force quatre fois plus grande). Avant la première, le joueur prévoit laquelle prendra de la vitesse le plus vite.
+- **Scène 3, aucun nombre** : deux flèches seulement, la force de rappel et la vitesse. $F = m\,a$ est écrit à la fin, avec le mot « accélération », et présenté comme un constat non démontré.
+- **La trouvaille** nomme « redresser une courbe », « $T^2$ proportionnel à la masse », le rôle de la raideur et l'inertie ; elle montre le tableau du joueur. Le geste de la règle qui vibre y revient, avec le son plus grave.
+- **La pastille « inertie »**, vérifiée le 19 novembre 2026 dans le Trésor de la langue française. Elle cite Descartes (1648), d'après la rubrique d'étymologie du dictionnaire : citation à relire sur la page avant diffusion.
+- **La porte** propose trois réponses à « peut-on prévoir la période sans la mesurer ? ».
+
+À regarder en priorité sur le téléphone :
+
+- le ressort raide avec 25 g : un écart d'un centimètre au plus, quatre allers-retours par seconde. Est-ce lisible ?
+- la rangée des quatre boutons de masse, au-dessus du montage : se touche-t-elle bien ?
+- les huit mesures à la suite : est-ce trop long, malgré les cinq allers-retours ?
+- la scène 3 : les deux montages côte à côte restent-ils fluides, et les flèches lisibles ?
+- la durée de l'épisode (le cadrage demande dix minutes au plus).
 
 | Tranche | Contenu | État |
 |---|---|---|
 | 1 | Banc de mesure partagé, accueil, dispositif, échauffement, scène 1 (pari) | écrite le 19 novembre 2026, à essayer sur le téléphone |
 | 2 | Scène 2 : huit mesures, graphique, trois redressements, second ressort | écrite le 19 novembre 2026, à essayer sur le téléphone |
-| 3 | Scène 3 (les flèches), trouvaille, porte | à écrire |
+| 3 | Scène 3 (les flèches), trouvaille, porte | écrite le 19 novembre 2026, à essayer sur le téléphone |
 
 ## Épisode 2 : ce qui est décidé, ce qui reste à valider
 
@@ -193,12 +206,15 @@ src/composants/            les morceaux d'écran réutilisables
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
-src/episodes/ep3a/         l'épisode 3a (en cours)
+src/episodes/ep3a/         l'épisode 3a
   Episode3a.svelte           le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : ressorts, masses, valeurs et origines
+  histoire.js                la pastille étymologique et sa source
+  Scene1Pari.svelte          la scène 1
   Scene2Explorer.svelte      la scène 2 : mesurer, redresser la courbe, changer de ressort
-  Dispositif.svelte, Echauffement.svelte, Scene1Pari.svelte
-                             les autres étapes écrites à ce jour
+  Scene3Fleches.svelte       la scène 3 : deux comparaisons, puis F = m a
+  Dispositif.svelte, Echauffement.svelte, Trouvaille.svelte, Porte.svelte
+                             les étapes qui encadrent les scènes
 src/episodes/ep2/          l'épisode 2
   Episode2.svelte            le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : réglages, valeurs et origines
@@ -264,11 +280,11 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
 
-**Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter à la fin de l'adresse `#`, le nom de l'épisode, un tiret et le nom de l'étape (par exemple `http://localhost:5173/#ep1-scene3` ou `http://localhost:5173/#ep2-scene2`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. L'adresse n'est lue qu'au chargement : il faut recharger la page après l'avoir changée.
+**Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter à la fin de l'adresse `#`, le nom de l'épisode, un tiret et le nom de l'étape (par exemple `http://localhost:5173/#ep1-scene3`, `#ep2-scene2` ou `#ep3a-scene2`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. L'adresse n'est lue qu'au chargement : il faut recharger la page après l'avoir changée.
 
 - Épisode 1 (`ep1`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
-- Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte` (les trois dernières affichent pour l'instant un écran d'attente).
+- Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte`.
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 
