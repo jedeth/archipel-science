@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1, 2 et 3a
+# Jeu de physique — épisodes 1, 2, 3a et 3b
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -9,10 +9,39 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
 | 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `main`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
+| 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisode 3b : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (19 novembre 2026) : le titre « Peser un astronaute » ; commencer par cet épisode.
+
+**La source principale est de première main** : le chapitre des deux inventeurs de la chaise, W. E. Thornton et J. Ord, « Physiological Mass Measurements in Skylab », dans *Biomedical Results from Skylab* (NASA SP-377, 1977). Il confirme le scénario du cadrage et donne trois détails exploités : trois allers-retours chronométrés, une période voisine de 2 s, la masse calculée au sol à partir de la durée lue à voix haute. Toutes les sources sont dans `src/episodes/ep3b/histoire.js`.
+
+Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episodes/ep3b/donnees.js`) :
+
+- **L'arrondi de $g$ (décision ouverte n° 2 du parcours) disparaît** : l'épisode repart des deux ressorts de l'épisode 3a, de raideurs connues (4 et 16 N/m, valeurs admises du fabricant). Aucun $g$ n'entre dans le calcul ; les huit quotients tombent entre 6,27 et 6,30, les écarts venant du seul chronomètre.
+- **Les huit mesures sont celles de l'épisode 3a, refaites pour le joueur** et annoncées comme telles (l'application ne garde rien d'un épisode à l'autre).
+- **L'échauffement** : le rappel du 3a (masse × 4, période × 2), une accélération en m/s², et le tour d'une roue de rayon 1 m. Cette dernière question sème le 6,28.
+- **Scène 1, les unités, en trois phases** : de quoi est fait un newton (puis Giac le confirme avec `mksa`), de quoi est fait un newton par mètre, puis six combinaisons de $m$ et $k$ à toucher. Giac essaie chacune en secondes ; s'il refuse, il dit son unité (s², kg/s, s⁻¹…), et la scène dit ce qu'elle veut dire. Le point fragile du cadrage est dit au joueur : les unités ne voient pas le 2π.
+- **Scène 2, le nombre caché** : le joueur fait la première division, l'application les sept autres en le disant ; puis « ce nombre, tu le connais ? » ; puis la période de 100 g **prévue** par la formule, comparée à la période **lue**. C'est la réponse à la porte du 3a.
+- **Scène 3, isoler $m$** : la scène « isoler $k$ » de l'épisode 1, avec un geste nouveau, « élever les deux membres au carré ». « 2π » est une seule tuile. L'impasse la plus probable (élever au carré avant d'avoir écarté 2π) est nommée, sans être interdite.
+- **Le défi** : la chaise oscille à l'écran au vrai rythme (trois allers-retours en 5,69 s). Le joueur divise par trois, applique sa formule, puis répond à « est-ce la masse de l'astronaute ? » : non, il faut retirer la chaise. Puis une seconde pesée au 28e jour, faite pour lui : 2 kg de moins. **Les nombres de la chaise sont inventés** (900 N/m, 10 kg, 72 puis 70 kg), du même ordre que Skylab ; la NASA n'a pas publié sa raideur.
+- **La trouvaille** nomme la formule (et sa forme retournée), l'analyse dimensionnelle avec sa limite, la masse inerte (et l'idée d'Einstein, en une phrase), la lettre π (Jones 1706, Euler 1737). **Pastilles** : astronaute, masse, dimension, seconde, vérifiées dans l'Académie et le TLF.
+- **La carte souvenir** : la photo NASA d'Alan Bean sur la chaise (domaine public, `CREDITS-IMAGES.md`) ; le « vrai ou légende ? » « dans Skylab, il n'y a plus de pesanteur » (légende : 8,6 N/kg, 88 % de celle du sol, calcul montré) ; le lycéen Vincent Converse et son expérience ED-74 ; la « balance d'inertie » en lames de scie du livret NASA pour les lycées, à refaire chez soi ; le bonus de la Lune.
+- **La porte** annonce l'épisode 4, « Les lunes de Jupiter ».
+- **Un correctif commun** : dans une formule touchable, la mise en page de KaTeX est désormais transparente au doigt (`Formule.svelte`). Sous une racine, toucher le centre d'une lettre ne désignait rien.
+
+À regarder en priorité sur le téléphone :
+
+- les six cases de la scène 1 : se touchent-elles bien, les fractions sont-elles lisibles ?
+- la scène 3 : la formule tient-elle dans la largeur à chaque étape (elle peut défiler sinon) ?
+- le défi : l'oscillation de la chaise est-elle lisible ? La seconde pesée allonge-t-elle trop l'épisode ?
+- la durée de l'épisode (dix minutes au plus) : il est long, la seconde pesée et la balance d'inertie sont les premières à couper.
+- la photo de la carte est petite (379 × 213) : une meilleure numérisation est à chercher.
 
 ## Épisode 3a : ce qui est décidé, ce qui reste à valider
 
@@ -206,6 +235,15 @@ src/composants/            les morceaux d'écran réutilisables
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/episodes/ep3b/         l'épisode 3b, « Peser un astronaute »
+  Episode3b.svelte           le chef d'orchestre
+  donnees.js                 la déclaration du concepteur : combinaisons, mesures, chaise de Skylab
+  histoire.js                l'accroche, la carte, les pastilles et leurs sources (NASA)
+  Scene1Unites.svelte        la scène 1 : le newton, la raideur, assembler m et k
+  Scene2Nombre.svelte        la scène 2 : le nombre caché, 2π
+  Scene3Isoler.svelte        la scène 3 : isoler m (élever au carré)
+  Defi.svelte                le défi : la chaise de Skylab
+  Accroche, Dispositif, Echauffement, Trouvaille, CarteSouvenir, Porte
 src/episodes/ep3a/         l'épisode 3a
   Episode3a.svelte           le chef d'orchestre : étapes et carnet de l'épisode
   donnees.js                 la déclaration du concepteur : ressorts, masses, valeurs et origines
@@ -285,6 +323,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 1 (`ep1`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte`.
+- Épisode 3b (`ep3b`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `defi`, `trouvaille`, `carte`, `porte`.
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 

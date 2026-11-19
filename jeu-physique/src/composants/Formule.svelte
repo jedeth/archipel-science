@@ -81,6 +81,21 @@
     cursor: pointer;
   }
 
+  /* Le doigt traverse la mise en page de KaTeX et n'est reçu que par les lettres
+     étiquetées (épisode 3b, 19 novembre 2026). Sans cela, sous une racine ou dans une
+     fraction, un étage invisible de la mise en page (les « vlist » de KaTeX) passe
+     par-dessus la lettre : la toucher en son centre ne désignait rien.
+     pointer-events: none rend un élément transparent au toucher ; ses descendants
+     marqués « auto » redeviennent touchables, et le toucher remonte quand même jusqu'à
+     la balise .formule, qui l'écoute. */
+  .formule.touchable :global(.katex) {
+    pointer-events: none;
+  }
+
+  .formule.touchable :global([data-noeud]) {
+    pointer-events: auto;
+  }
+
   /* La lettre choisie par le joueur : fond de la couleur d'action, écriture blanche. */
   .formule.touchable :global([data-noeud]:has(.choisi)) {
     background: var(--action);

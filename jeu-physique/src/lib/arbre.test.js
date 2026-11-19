@@ -183,3 +183,69 @@ describe("le geste de l'épisode 2 : remplacer x par 2x", () => {
     expect(versGiac(reconnue)).toBe("(2)*(F)");
   });
 });
+
+// ---- Épisode 3b : la racine, le carré, et isoler m dans T = 2π √(m/k) -------------
+import { racine, carre, eleverLesDeuxMembresAuCarre } from "./arbre.js";
+
+// La formule de la période : T = 2π √(m/k). « 2π » est une seule lettre.
+function formuleDeLaPeriode() {
+  return egalite(
+    symbole("T"),
+    produit(symbole("2*pi", "2\\pi"), racine(quotient(symbole("m"), symbole("k"))))
+  );
+}
+
+describe("épisode 3b : la racine et le carré", () => {
+  it("écrit la formule de la période pour Giac et pour KaTeX", () => {
+    const f = formuleDeLaPeriode();
+    expect(versGiac(f)).toBe("T=(2*pi)*(sqrt((m)/(k)))");
+    expect(versLatex(f)).toBe("T = 2\\pi \\, \\sqrt{\\dfrac{m}{k}}");
+  });
+
+  it("écrit un carré : sans parenthèses pour une lettre, avec pour un morceau", () => {
+    expect(versLatex(carre(symbole("T")))).toBe("T^{2}");
+    expect(versLatex(carre(quotient(symbole("T"), symbole("2*pi", "2\\pi")))))
+      .toBe("\\left(\\dfrac{T}{2\\pi}\\right)^{2}");
+    expect(versGiac(carre(symbole("T")))).toBe("(T)^2");
+  });
+
+  it("copie, compare et parcourt les nouveaux nœuds", () => {
+    const f = formuleDeLaPeriode();
+    expect(sontIdentiques(copier(f), f)).toBe(true);
+    expect(contient(f, "m")).toBe(true);
+    const k = f.droite.droite.dedans.bas;
+    expect(trouver(f, k.id)).toBe(k);
+  });
+
+  it("simplifie le carré d'une racine, et seulement lui", () => {
+    const m = simplifierMembre(carre(racine(quotient(symbole("m"), symbole("k")))));
+    expect(versGiac(m)).toBe("(m)/(k)");
+    expect(simplifierMembre(carre(symbole("T")))).toBe(null);
+    expect(simplifierMembre(racine(carre(symbole("T"))))).toBe(null);   // √(T²) n'est T que si T ≥ 0 : on ne le fait pas
+  });
+
+  it("rejoue le chemin du joueur : diviser par 2π, élever au carré, multiplier par k", () => {
+    const depart = formuleDeLaPeriode();
+    const deuxPi = depart.droite.gauche;
+    // 1. Diviser les deux membres par 2π, puis simplifier.
+    let e = simplifierEquation(diviserLesDeuxMembres(depart, deuxPi));
+    expect(versGiac(e)).toBe("(T)/(2*pi)=sqrt((m)/(k))");
+    // 2. Élever les deux membres au carré, puis simplifier.
+    e = eleverLesDeuxMembresAuCarre(e);
+    expect(versGiac(e)).toBe("((T)/(2*pi))^2=(sqrt((m)/(k)))^2");
+    e = simplifierEquation(e);
+    expect(versGiac(e)).toBe("((T)/(2*pi))^2=(m)/(k)");
+    // 3. Multiplier par k, simplifier : m est seul.
+    const k = e.droite.bas;
+    e = simplifierEquation(multiplierLesDeuxMembres(e, k));
+    expect(estIsole(e, "m")).toBe(true);
+    e = echangerLesMembres(e);
+    expect(versLatex(e)).toBe("m = \\left(\\dfrac{T}{2\\pi}\\right)^{2} \\, k");
+  });
+
+  it("ne déclare pas m isolé tant qu'il est sous la racine", () => {
+    const depart = formuleDeLaPeriode();
+    expect(estIsole(depart, "m")).toBe(false);
+    expect(estIsole(eleverLesDeuxMembresAuCarre(depart), "m")).toBe(false);
+  });
+});
