@@ -8,7 +8,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 |---|---|
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
-| 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `episode-3a`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
+| 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `main`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
