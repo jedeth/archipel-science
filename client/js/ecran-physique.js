@@ -142,8 +142,8 @@ export function preparerPhysique(options) {
       const bloc = document.createElement('article');
       bloc.className = 'modele carte-jeu';
       bloc.innerHTML = '<h3>Jeu de physique : l’oscillateur</h3>'
-        + '<p class="note">Un ressort, des masses, un chronomètre : un jeu en épisodes, où l’on mesure et calcule avant de découvrir les lois. Il s’ouvre dans sa propre page ; le bouton « Retour » du navigateur ramène ici.</p>'
-        + '<div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/">Jouer</a></div>';
+        + '<p class="note">Un ressort, des masses, un chronomètre : un jeu en épisodes, où l’on mesure et calcule avant de découvrir les lois. Il s’ouvre dans sa propre page ; son bouton « Revenir aux exercices » ramène ici.</p>'
+        + '<div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/">Jouer</a></div>';
       liste.append(bloc);
     });
   }
