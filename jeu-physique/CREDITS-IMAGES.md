@@ -15,6 +15,8 @@ complète et sa licence vérifiée.
 
 | Page des observations des 13 et 15 janvier 1610 (p. 19 de l'édition), où Galilée voit quatre « petites étoiles » pour la première fois. Fichier : `public/images/galilee-1610-sidereus-13-15-janvier.jpg` (recadrage de la page 44 du PDF, 150 points par pouce) | Épisode 4, carte souvenir | Galilée (Venise, T. Baglioni, 1610) ; numérisation Smithsonian Libraries | archive.org, « Sidereusnuncius00Gali », d'après Smithsonian Libraries, « Sidereus nuncius » | CC0 1.0 (relevé sur la page de la Smithsonian le 20 novembre 2026) | https://library.si.edu/digital-library/book/sidereusnuncius00gali | **intégrée le 20 novembre 2026** (855 × 572) |
 
+| Le paragraphe où Thomas Young nomme l'énergie (« The term energy may be applied… »), leçon VIII, p. 78. Fichier : `public/images/young-1807-energy.jpg` (recadrage) | Épisode 5a, carte souvenir | Thomas Young, *A Course of Lectures on Natural Philosophy and the Mechanical Arts*, Londres, 1807, t. 1 ; numérisation Wellcome Library | archive.org, « b33519882_0001 », feuille 107 | Marque du domaine public (Creative Commons Public Domain Mark 1.0), relevée sur la notice le 20 novembre 2026 | https://archive.org/details/b33519882_0001 | **intégrée le 20 novembre 2026** (900 × 292) |
+
 État au 18 novembre 2026 : **deux images intégrées**, une par épisode. Une première image avait été essayée pour l'épisode 2, « Huygens clock.png » (l'horloge de Huygens vue de profil, Commons, domaine public). Jérôme l'a écartée : de profil, on n'y voit pas la courbure des lames. Le fichier a été supprimé du projet le 18 novembre 2026.
 
 ## Notes sur l'image de l'épisode 1
