@@ -166,9 +166,9 @@ export const REPONSES_DE_LA_VITESSE = [
 ];
 export const BONNE_REPONSE_DE_LA_VITESSE = "zero";
 export const COMMENTAIRES_DE_LA_VITESSE = {
-  plusgrande: "Regarde la flèche : tout en haut du disque, elle est couchée, dans le sens de la lumière. Une flèche couchée dans la lumière ne fait pas d'ombre en hauteur.",
+  plusgrande: "Le curseur a placé le plot tout en haut. Regarde la flèche vitesse, puis son ombre sur le mur : est-ce la plus longue que tu aies vue ?",
   zero: "Oui. Tout en haut, le plot va de côté : son ombre ne monte ni ne descend. C'est l'extrémité de la masse, là où elle fait demi-tour. Fais avancer le curseur d'un quart de tour : la flèche se dresse, son ombre est la plus longue. C'est là que la masse va le plus vite.",
-  moitie: "Regarde la flèche : tout en haut du disque, elle est couchée, dans le sens de la lumière. Son ombre en hauteur est nulle, pas moitié."
+  moitie: "Le curseur a placé le plot tout en haut. Regarde dans quel sens la flèche vitesse est tournée, et compare-la aux rayons de la lampe."
 };
 
 export const REPONSES_DE_L_ACCELERATION = [
@@ -178,7 +178,7 @@ export const REPONSES_DE_L_ACCELERATION = [
 export const BONNE_REPONSE_DE_L_ACCELERATION = "haut";
 export const COMMENTAIRES_DE_L_ACCELERATION = {
   haut: "Oui : vers le haut, vers la position de repos. Quand la masse est au-dessus, l'ombre pointe vers le bas. Elle ramène toujours, comme la force de rappel de l'épisode 2.",
-  bas: "Regarde l'ombre de la flèche orange : quand le plot est sous l'axe, la flèche vise l'axe, donc vers le haut. Comme la force de rappel de l'épisode 2, elle pointe vers la position de repos."
+  bas: "Place le plot sous l'axe du disque avec le curseur, et suis la flèche accélération jusqu'à son bout : vers où vise-t-elle ? Regarde ensuite son ombre sur le mur."
 };
 
 // ---- Le défi ---------------------------------------------------------------------
@@ -203,6 +203,8 @@ export const ADMIS_DU_MONTAGE = [
   "Ici, le ressort ne pèse rien.",
   "La lampe est très loin : ses rayons arrivent parallèles et horizontaux, et l'ombre du plot est exactement à sa hauteur. (Une lampe proche agrandirait l'ombre.)",
   "Le plot est un point : on ne compte pas sa taille.",
+  "Le disque lui-même ne fait pas d'ombre : on le suppose transparent, seul le plot en fait une. (Avec un vrai disque, il faut un plot au bout d'une tige qui dépasse du bord.)",
+  "Le dessin montre le mur de face, pour qu'on voie l'ombre à côté de la masse. En vrai, la lumière glisse le long du disque, vu par la tranche, et le mur lui fait face.",
   "Le disque et la masse partent au même instant, du même endroit : le plot tout en bas, la masse à 4 cm sous sa position de repos."
 ];
 

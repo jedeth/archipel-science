@@ -41,6 +41,14 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - la scène 2 : le curseur « instant », et la lisibilité des trois flèches et de leurs ombres ;
 - la durée : sans « prouver », l'épisode doit tenir en dix minutes ; avec, il les dépassera.
 
+**Relecture indépendante du 20 novembre 2026.** Corrigés :
+
+- *Important* : à la scène 1, l'expérience tournait sans fin, alors que le réglage était jugé sur cinq tours ; à 1,007, l'ombre finissait par dériver de plusieurs millimètres pendant que le texte affirmait « au millimètre près ». L'expérience dure maintenant cinq allers-retours et repart en boucle, ensemble.
+- *Important* : les vérifications de la preuve comparaient des écritures identiques. Giac vérifie maintenant que chaque égalité **découle** de la précédente (différence des membres transformée par le geste) ; pour la racine, que le carré de chaque nouveau membre redonne l'ancien. Le signe positif est admis (une durée est positive).
+- *Important* : l'ombre du disque lui-même et la vue du mur de face sont deux idéalisations, maintenant dites dans « ce qu'on admet ».
+- *Important* : la porte citait 25 cm/s, valeur calculée seulement au niveau « prouver » ; retirée.
+- *Mineurs* : le remplacement de v est un geste choisi par le joueur ; une panne de Giac n'est plus prise pour un refus d'unités ; la minuterie de la scène 3 s'arrête si l'on quitte ; les commentaires de la scène 2 montrent la conséquence sans donner la réponse ; le bilan de la scène 2 ne conclut plus plus vite que la preuve ; le signe de la prévision au défi ; la molette va au cran voisin depuis un réglage fin ; la convention du cosinus (départ en bas) est dite et rapprochée de celle du lycée ; « jiva » est la demi-corde ; Nicotra « emprisonné » en 1934.
+
 ## Épisode 3b : ce qui est décidé, ce qui reste à valider
 
 Décisions de Jérôme (19 novembre 2026) : le titre « Peser un astronaute » ; commencer par cet épisode.

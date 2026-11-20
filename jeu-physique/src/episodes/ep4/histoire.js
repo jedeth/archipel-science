@@ -37,7 +37,7 @@ export const PASTILLES = [
     type: 2,
     origine:
       "Du latin « sinus », la courbe, le pli, le creux. Mais le sinus n'a rien d'un pli. " +
-      "En Inde, on l'appelait « jiva », la corde d'un arc de cercle. Les savants arabes en " +
+      "En Inde, on l'appelait « jiva », la corde : c'était la moitié de la corde d'un arc de cercle. Les savants arabes en " +
       "ont fait « djayb », que les traducteurs latins du Moyen Âge ont rendu par « sinus », " +
       "le pli. Le mot garde la trace de ce long voyage, pas le sens de la chose."
   },
@@ -47,7 +47,7 @@ export const PASTILLES = [
     origine:
       "« Le sinus du complément » : le mathématicien anglais Edmund Gunter l'abrège en " +
       "« cosinus » en 1620. En français, il entre dans l'Encyclopédie en 1754. C'est la " +
-      "hauteur de l'ombre, quand le sinus en est la largeur."
+      "hauteur de l'ombre quand le point part tout en bas, comme dans cet épisode."
   }
 ];
 
@@ -80,7 +80,7 @@ export const VRAI_OU_LEGENDE = {
     "historien, Nick Wilding, a des doutes. On examine le papier : il porte un filigrane, " +
     "la marque du papetier, qu'on ne trouve sur aucun document avant 1770, plus d'un " +
     "siècle après la mort de Galilée. La page est un faux du XXe siècle, sans doute " +
-    "fabriqué par Tobia Nicotra, un faussaire italien condamné en 1934. Un document " +
+    "fabriqué par Tobia Nicotra, un faussaire italien emprisonné en 1934. Un document " +
     "aussi est une source qu'on vérifie."
 };
 

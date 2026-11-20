@@ -66,11 +66,14 @@
   });
 
   // ---- Les actions ------------------------------------------------------------
-  // Lâcher : la masse et le disque partent ensemble, du départ.
+  // Lâcher : la masse et le disque partent ensemble, du départ. L'expérience dure cinq
+  // allers-retours, puis tout repart ensemble du départ, en boucle (relecture du 20/11 :
+  // sans cette limite, un réglage presque bon finissait par dériver de plusieurs millimètres,
+  // alors que la scène jugeait le réglage sur cinq tours seulement).
   function lacher() {
     fige = false;
     lache = true;
-    horloge.demarrer();
+    horloge.demarrer({ jusqua: NOMBRE_DE_TOURS * PERIODE, auBout: lacher });
   }
 
   // Changer la vitesse : on remet tout au départ, ensemble, et on relance.
@@ -82,7 +85,7 @@
   function figerOuReprendre() {
     if (fige) {
       fige = false;
-      horloge.demarrer({ depuis: horloge.etat.temps });
+      horloge.demarrer({ depuis: horloge.etat.temps, jusqua: NOMBRE_DE_TOURS * PERIODE, auBout: lacher });
     } else {
       horloge.arreter();
       fige = true;
@@ -98,7 +101,7 @@
       allersRetours: creerDureeDesAllersRetours(lireChronometre(NOMBRE_DE_TOURS * PERIODE))
     };
     phase = "constat";
-    horloge.demarrer();
+    lacher();
   }
 </script>
 
@@ -159,11 +162,11 @@
         Cinq allers-retours de la masse : <ValeurAffichee valeur={mesures.allersRetours} avecSymbole={false} />
       </p>
       <p class="ecran-encadre">
-        La même durée. Un tour du disque dure exactement un aller-retour de la masse :
-        l'ombre du plot et la masse font le même mouvement, à chaque instant.
+        La même durée, au centième de seconde près. Un tour du disque dure un aller-retour
+        de la masse : l'ombre du plot et la masse font le même mouvement.
         {#if pari !== null && pari.id !== "toujours"}
-          Tu pensais qu'elles ne resteraient pas ensemble : arrête l'image où tu veux, tu ne
-          trouveras pas d'instant où elles se séparent.
+          Tu pensais qu'elles ne resteraient pas ensemble : arrête l'image où tu veux pendant
+          ces cinq tours, elles restent au même millimètre.
         {/if}
       </p>
       <button class="bouton-secondaire" onclick={figerOuReprendre}>

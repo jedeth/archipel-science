@@ -8,8 +8,13 @@
 
   COMMENT ÇA MARCHE. La preuve est une suite de six égalités, écrites à l'avance dans la
   liste ETAPES ci-dessous. À chaque étape, le joueur choisit un geste parmi trois :
-    - le bon geste est appliqué APRÈS que Giac a vérifié qu'il fait bien ce qu'il annonce
-      (chaque nouveau membre comparé à l'ancien, transformé par le geste) ;
+    - le bon geste est appliqué APRÈS que Giac a vérifié que la nouvelle égalité DÉCOULE de
+      la précédente par ce geste : on compare la différence de ses deux membres à la
+      différence précédente, transformée par le geste (divisée par −x, multipliée par T…).
+      Pour la racine, on vérifie que le carré de chaque nouveau membre redonne l'ancien ; le
+      choix de la racine POSITIVE, lui, vient de ce qu'une durée est positive (c'est dit
+      dans « ce qu'on admet » : Giac ne le sait pas tout seul). Relecture du 20/11 : les
+      premières vérifications comparaient des écritures identiques, et ne prouvaient rien ;
     - un autre geste n'est pas interdit pour de faux : la scène dit ce qu'il produirait
       (sa conséquence), et le joueur en choisit un autre.
   C'est plus guidé que la scène « isoler k » de l'épisode 1 (où l'arbre d'expression
@@ -34,7 +39,7 @@
       question: "Deux lois pour la même accélération a : celle de l'ombre, et celle du ressort. Quel geste ?",
       gestes: [
         { texte: "Égaler les deux écritures de a", bon: true,
-          verifications: [["-(2*pi/T)^2*x", "-(2*pi/T)^2*x"], ["-(k/m)*x", "-(k/m)*x"]],
+          verifications: [],
           explication: "Deux écritures de la même grandeur, au même instant : elles sont égales." },
         { texte: "Multiplier les deux lois l'une par l'autre",
           consequence: "On obtiendrait a² d'un côté, et un produit de deux lois de l'autre : plus compliqué, et T n'est pas plus près." },
@@ -47,7 +52,7 @@
       question: "Les deux membres contiennent −x. Quel geste ?",
       gestes: [
         { texte: "Diviser les deux membres par −x", bon: true,
-          verifications: [["(2*pi/T)^2", "(-(2*pi/T)^2*x)/(-x)"], ["k/m", "(-(k/m)*x)/(-x)"]],
+          verifications: [["((2*pi/T)^2)-(k/m)", "((-(2*pi/T)^2*x)-(-(k/m)*x))/(-x)"]],
           explication: "Permis, parce qu'on choisit un instant où x n'est pas nul : la masse n'est pas à sa position de repos." },
         { texte: "Multiplier les deux membres par −x",
           consequence: "On obtiendrait des x² des deux côtés : le x ne part pas, il double." },
@@ -61,6 +66,7 @@
       gestes: [
         { texte: "Prendre la racine carrée des deux membres", bon: true,
           verifications: [["(2*pi/T)^2", "(2*pi/T)^2"], ["(sqrt(k/m))^2", "k/m"]],
+          // Ci-dessus : à gauche, le carré du nouveau membre 2π/T ; à droite, l'ancien membre.
           explication: "Le carré de 2π/T, c'est k/m : donc 2π/T est la racine de k/m. Une durée est positive : on garde la racine positive." },
         { texte: "Diviser les deux membres par 2π",
           consequence: "Le carré enveloppe encore T : diviser par 2π ne le libère pas." },
@@ -73,7 +79,7 @@
       question: "T est au bas d'une fraction. Quel geste ?",
       gestes: [
         { texte: "Multiplier les deux membres par T", bon: true,
-          verifications: [["2*pi", "(2*pi/T)*T"], ["T*sqrt(k/m)", "(sqrt(k/m))*T"]],
+          verifications: [["(2*pi)-(T*sqrt(k/m))", "((2*pi/T)-(sqrt(k/m)))*T"]],
           explication: "T multiplie et divise à la fois, à gauche : il s'en va, et passe à droite." },
         { texte: "Élever les deux membres au carré",
           consequence: "On reviendrait à l'égalité précédente : un pas en arrière." },
@@ -86,7 +92,7 @@
       question: "T est multiplié par une racine. Quel geste ?",
       gestes: [
         { texte: "Diviser les deux membres par √(k/m), puis les échanger", bon: true,
-          verifications: [["T", "(T*sqrt(k/m))/sqrt(k/m)"], ["2*pi/sqrt(k/m)", "(2*pi)/sqrt(k/m)"]],
+          verifications: [["(T)-(2*pi/sqrt(k/m))", "-((2*pi)-(T*sqrt(k/m)))/sqrt(k/m)"]],
           explication: "La racine multiplie et divise à la fois : elle s'en va. T est seul." },
         { texte: "Soustraire √(k/m) aux deux membres",
           consequence: "La racine multiplie T : la soustraire ne la fait pas partir, on obtiendrait T√(k/m) − √(k/m)." },
@@ -99,7 +105,7 @@
       question: "T est seul. Reste à écrire la formule comme dans l'épisode 3b. Quel geste ?",
       gestes: [
         { texte: "Retourner la fraction sous la racine : 1 / √(k/m) = √(m/k)", bon: true,
-          verifications: [["2*pi*sqrt(m/k)", "2*pi/sqrt(k/m)"]],
+          verifications: [["(T)-(2*pi*sqrt(m/k))", "(T)-(2*pi/sqrt(k/m))"]],
           explication: "Diviser par la racine d'une fraction, c'est multiplier par la racine de la fraction retournée." },
         { texte: "Élever les deux membres au carré",
           consequence: "On obtiendrait T² = 4π² m/k : juste, mais ce n'est plus T qui est seul." },
@@ -113,6 +119,7 @@
   let etape = $state(0);            // combien d'égalités ont été obtenues
   let consequence = $state("");     // ce que produirait un geste écarté
   let explication = $state("");     // pourquoi le bon geste est permis
+  let verifie = $state(false);      // Giac a-t-il vérifié le dernier geste ?
   let occupe = $state(false);
   let refus = $state("");
 
@@ -143,6 +150,7 @@
     }
     consequence = "";
     explication = geste.explication;
+    verifie = geste.verifications.length > 0;
     etape = etape + 1;
     occupe = false;
   }
@@ -168,7 +176,7 @@
 
   <div class="ecran-panneau">
     {#if explication !== ""}
-      <p class="ecran-encadre">{explication} <em>Giac a vérifié le geste.</em></p>
+      <p class="ecran-encadre">{explication}{#if verifie}&#32;<em>Giac a vérifié que cette égalité découle de la précédente.</em>{/if}</p>
     {/if}
     {#if !fini}
       <p class="question">{enCours.question}</p>

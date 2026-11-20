@@ -16,6 +16,7 @@
                        l'accélération par le cercle ; et par le ressort, (k/m) A. Le même nombre.
 -->
 <script>
+  import { onDestroy } from "svelte";
   import Choix from "../../composants/Choix.svelte";
   import Formule from "../../composants/Formule.svelte";
   import Admis from "../../composants/Admis.svelte";
@@ -67,11 +68,14 @@
   let plot = $derived({ x: 70 + 40 * Math.sin((2 * Math.PI * cran) / CRANS_PAR_TOUR), y: 75 + 40 * Math.cos((2 * Math.PI * cran) / CRANS_PAR_TOUR) });
   let vActuelle = $derived(copie(cran));
 
-  // Fait tracer les copies une à une, sur un tour.
+  // Fait tracer les copies une à une, sur un tour. La minuterie est gardée pour pouvoir
+  // l'arrêter si le joueur quitte la scène pendant le tour (onDestroy, plus bas).
+  let minuterie = null;
+  onDestroy(() => { if (minuterie !== null) { clearInterval(minuterie); } });
   function unTour() {
     anime = true;
     cran = 0;
-    const minuterie = setInterval(() => {
+    minuterie = setInterval(() => {
       cran = cran + 1;
       if (cran >= CRANS_PAR_TOUR) { clearInterval(minuterie); anime = false; }
     }, 120);
@@ -86,12 +90,31 @@
       const r = await calculerEnUnite(formule.giac, "m/s^2");
       reponseGiac = "Giac : " + formaterNombre(r.nombre, 3) + " m/s²";
     } catch (e) {
-      reponseGiac = "Giac refuse : ce ne sont pas des m/s².";
+      // Deux cas : Giac refuse (les unités ne vont pas), ou Giac n'a pas répondu du tout.
+      if (String(e.message).startsWith("Giac refuse")) {
+        reponseGiac = "Giac refuse : ce ne sont pas des m/s².";
+      } else {
+        choisie = null;
+        erreur = "Giac n'a pas répondu : réessaie.";
+      }
     }
     occupe = false;
   }
 
-  async function remplacer() {
+  // Les gestes proposés pour faire disparaître v (relecture du 20/11 : c'est le joueur qui
+  // choisit le geste, comme à la scène 4 ; un autre geste est montré par sa conséquence).
+  const GESTES_DE_REMPLACEMENT = [
+    { id: "v", texte: "Remplacer v par 2πA / T", bon: true },
+    { id: "T", texte: "Remplacer T par 2πA / v",
+      consequence: "On ferait disparaître T, alors que c'est lui qui règle le mouvement : on veut garder T et A, et faire partir v." },
+    { id: "A", texte: "Remplacer A par v",
+      consequence: "A est une longueur, v une vitesse : on ne remplace pas l'un par l'autre. Les unités ne seraient plus les mêmes." }
+  ];
+  let consequenceDuGeste = $state("");
+
+  async function remplacer(geste) {
+    if (!geste.bon) { consequenceDuGeste = geste.consequence; return; }
+    consequenceDuGeste = "";
     occupe = true;
     erreur = "";
     try {
@@ -159,7 +182,7 @@
       fait le tour d'un cercle de rayon v en un temps T. Ce qui fait changer la vitesse,
       c'est l'accélération : elle vaut…
     {:else if phase === "remplacer"}
-      Tu sais aussi que v = 2πA / T. Remplace v par cette écriture : Giac vérifie.
+      v a disparu : l'accélération ne s'écrit plus qu'avec la durée T d'un tour et le rayon A.
     {:else}
       Deux chemins pour la même accélération, aux extrémités : par le cercle, et par le
       ressort.
@@ -211,7 +234,13 @@
         </div>
       {/if}
       {#if juste}
-        <button class="bouton-principal" disabled={occupe} onclick={remplacer}>Remplacer v par 2πA / T</button>
+        <p class="question-geste">Tu sais aussi que v = 2πA / T. Comment faire disparaître v, pour n'écrire a qu'avec T et A ?</p>
+        {#each GESTES_DE_REMPLACEMENT as g (g.id)}
+          <button class="bouton-secondaire geste" disabled={occupe} onclick={() => remplacer(g)}>{g.texte}</button>
+        {/each}
+        {#if consequenceDuGeste !== ""}
+          <p class="ecran-encadre detour" aria-live="polite">{consequenceDuGeste}</p>
+        {/if}
       {/if}
     {:else if phase === "remplacer"}
       <Formule latex={"a = \\dfrac{2\\pi}{T} \\times \\dfrac{2\\pi A}{T} = \\left(\\dfrac{2\\pi}{T}\\right)^{2} A"} bloc />
@@ -278,6 +307,16 @@
 
   .carte-formule.choisie {
     background: #e8f0fb;
+  }
+
+  .question-geste {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .geste {
+    align-self: stretch;
+    font-size: 15px;
   }
 
   .giac {

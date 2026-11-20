@@ -65,6 +65,8 @@
   let justeAcceleration = $derived(reponseAcceleration !== null && reponseAcceleration.id === BONNE_REPONSE_DE_L_ACCELERATION);
 
   // Ramène une flèche à une longueur donnée, en gardant sa direction.
+  // Pour le petit graphique, cela ne fausse rien : la vraie accélération a toujours la même
+  // longueur, donc son ombre ramenée reste proportionnelle à sa vraie ombre.
   function ramener(fleche, longueur) {
     const n = Math.hypot(fleche.x, fleche.y);
     return n === 0 ? { x: 0, y: 0 } : { x: (fleche.x / n) * longueur, y: (fleche.y / n) * longueur };
@@ -230,8 +232,10 @@
           </p>
           <Formule latex={"F = -k\\,x"} bloc />
           <p>
-            L'ombre du plot fait ce que fait la masse, parce que son accélération obéit à la
-            même loi que la force du ressort.
+            Voilà pourquoi, réglé comme à la scène 1 et parti du même endroit au même instant,
+            l'ombre du plot fait ce que fait la masse : son accélération obéit à la même loi que
+            celle que le ressort donne à la masse. Que cela suffise, c'est admis ici ; le
+            niveau « prouver » va plus loin.
           </p>
         </div>
         <Admis phrases={ADMIS_DES_FLECHES} />

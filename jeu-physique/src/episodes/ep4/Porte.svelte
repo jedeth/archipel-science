@@ -20,8 +20,8 @@
   <h2>Une porte s'ouvre</h2>
 
   <p>
-    En passant par sa position de repos, la masse file à 25 cm par seconde. Aux extrémités,
-    elle s'arrête un bref instant avant de faire demi-tour : sa vitesse est nulle.
+    En passant par sa position de repos, la masse va le plus vite. Aux extrémités, elle
+    s'arrête un bref instant avant de faire demi-tour : sa vitesse est nulle.
   </p>
 
   <p class="question">Où est passé son mouvement ?</p>

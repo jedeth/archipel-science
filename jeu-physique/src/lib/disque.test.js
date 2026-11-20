@@ -86,7 +86,9 @@ describe("la molette", () => {
     expect(tournerLaMolette(0.8, 1)).toBe(0.85);
     expect(tournerLaMolette(0.5, -1)).toBe(0.5);
     expect(tournerLaMolette(1.5, 1)).toBe(1.5);
-    expect(tournerLaMolette(1.007, 1)).toBe(1.05);   // depuis un réglage fin, on retombe sur la grille
+    expect(tournerLaMolette(1.007, 1)).toBe(1.05);   // depuis un réglage fin : le cran voisin au-dessus
+    expect(tournerLaMolette(1.007, -1)).toBe(1.0);   // et le cran voisin au-dessous
+    expect(tournerLaMolette(1.0, -1)).toBe(0.95);
   });
 
   it("propose un réglage fin au millième, de 0,95 à 1,05 seulement", () => {

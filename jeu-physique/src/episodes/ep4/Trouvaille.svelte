@@ -61,8 +61,10 @@
     <p>Pour la masse, lâchée à A sous sa position de repos :</p>
     <Formule latex={"x = A\\,\\cos\\left(\\dfrac{t}{T}\\text{ de tour}\\right)"} bloc />
     <p class="note">
-      Au premier sixième de tour, tu as trouvé la moitié : c'était ton défi. Ici, on compte
-      l'écart vers le bas, depuis le point de départ tout en bas.
+      Au premier sixième de tour, tu as trouvé la moitié : c'était ton défi. Un choix de cet
+      épisode : le point part tout en bas, et l'on compte la hauteur vers le bas, comme sur
+      la règle. Au lycée, on le fait partir à droite et l'on mesure son ombre sur l'axe
+      horizontal : c'est le même nombre, le cercle est seulement tourné d'un quart de tour.
     </p>
   </div>
 

@@ -91,7 +91,7 @@
       {#if ecartLu !== null}
         <p class="mesure">
           Lu sur la règle : <ValeurAffichee valeur={ecartLu} avecSymbole={false} /> sous la position de repos.
-          Ta prévision : {formaterNombre(prevision, 1)} cm.
+          Ta prévision : {formaterNombre(Math.abs(prevision), 1)} cm {prevision > 0 ? "sous" : prevision < 0 ? "au-dessus de" : "à"} la position de repos.
         </p>
         <div class="ecran-encadre" class:detour={!juste}>
           {#if juste}

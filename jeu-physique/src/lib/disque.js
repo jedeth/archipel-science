@@ -89,10 +89,19 @@ function auMillieme(nombre) {
 }
 
 // Tourne la molette d'un cran, vers le haut (sens = +1) ou vers le bas (sens = -1).
-// Rend la nouvelle vitesse, calée sur la grille des crans et bornée.
+// Rend la nouvelle vitesse, calée sur la grille des crans et bornée. Depuis un réglage fin
+// (1,007 par exemple), on va au cran VOISIN dans le sens demandé : 1,05 vers le haut,
+// 1,00 vers le bas (relecture du 20/11 : on sautait sinon un cran entier).
 export function tournerLaMolette(vitesse, sens) {
-  const suivante = auMillieme(Math.round(vitesse / CRAN) * CRAN + sens * CRAN);
-  return Math.min(MOLETTE_MAX, Math.max(MOLETTE_MIN, suivante));
+  const position = vitesse / CRAN;                       // combien de crans, peut-être pas entier
+  const surUnCran = Math.abs(position - Math.round(position)) < 1e-6;
+  let suivante;
+  if (surUnCran) {
+    suivante = (Math.round(position) + sens) * CRAN;
+  } else {
+    suivante = (sens > 0 ? Math.ceil(position) : Math.floor(position)) * CRAN;
+  }
+  return Math.min(MOLETTE_MAX, Math.max(MOLETTE_MIN, auMillieme(suivante)));
 }
 
 // Le réglage fin : ± un millième, seulement dans la zone fine.
