@@ -88,3 +88,17 @@ describe("une valeur en pourcentage", () => {
     expect(enLatex6a(v)).toBe("0{,}17\\,\\mathrm{\\%}");
   });
 });
+
+// Épisode 7 : les puissances de 10.
+import { creerValeurLue as lue7, nombreEnLatex as latex7, enTexte as texte7, formaterScientifique } from "./valeurs.js";
+describe("une valeur en notation scientifique", () => {
+  it("s'écrit avec une puissance de 10, en texte et en LaTeX", () => {
+    const f = lue7({ symbole: "f", nom: "fréquence", nombre: 8.6522e13, unite: "Hz", decimales: 2, scientifique: true });
+    expect(texte7(f)).toBe("8,65 × 10¹³ Hz");
+    expect(latex7(f)).toBe("8{,}65\\times 10^{13}\\,\\mathrm{Hz}");
+  });
+  it("gère les exposants négatifs et l'arrondi de la mantisse", () => {
+    expect(formaterScientifique(1.156e-14, 2)).toBe("1,16 × 10⁻¹⁴");
+    expect(formaterScientifique(9.999e13, 2)).toBe("1,00 × 10¹⁴");
+  });
+});

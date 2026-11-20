@@ -75,6 +75,12 @@
       numero: "Épisode 6, suite",
       titre: "Le clou de Galilée",
       resume: "Un mur, un clou, un fil et une balle de plomb : dans le dernier livre de Galilée, un clou raccourcit le pendule en plein vol. La balle remonte-t-elle moins haut ?"
+    },
+    {
+      id: "ep7a",
+      numero: "Épisode 7",
+      titre: "La liaison-ressort",
+      resume: "1800 : au-delà du rouge, une lumière invisible chauffe encore. Pousse une molécule au bon rythme, et mesure la raideur d'une liaison chimique."
     }
   ];
 </script>
