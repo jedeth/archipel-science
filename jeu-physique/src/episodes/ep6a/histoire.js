@@ -22,9 +22,10 @@ export const PASTILLES = [
     origine:
       "Le premier nom fut « funependule » : le 8 décembre 1646, le savant Marin Mersenne écrit " +
       "« le plomb pendu à un filet suspendu, lequel j'appelle funependule ». Du latin « funis », " +
-      "la corde, et « pendulus », qui pend. « Pendule » seul arrive en 1658. Le même verbe latin, " +
-      "« pendere », voulait dire pendre et peser : il a donné « pensare », peser, puis penser. " +
-      "Peser et penser sont cousins du pendule."
+      "la corde, et « pendulus », qui pend. « Pendule » seul arrive en 1658. Le latin avait deux " +
+      "verbes jumeaux : « pendēre », pendre, et « pendĕre », suspendre, d'où peser (on pesait " +
+      "en suspendant). Le second a donné « pensare », peser, puis penser. Peser et penser sont " +
+      "cousins du pendule."
   },
   {
     terme: "gravité",
@@ -41,7 +42,8 @@ export const RICHER = {
     "En 1672, l'astronome Jean Richer emporte à Cayenne une horloge réglée à Paris. Newton " +
     "rapporte qu'elle y retarde de 2 minutes 28 secondes par jour, et que Richer doit " +
     "raccourcir son pendule d'une ligne et un quart, moins de 3 mm, pour qu'il batte de " +
-    "nouveau juste. Huygens y voit l'effet de la rotation de la Terre : à l'équateur, on est " +
+    "nouveau la seconde. (Ce réglage ne rattrape à lui seul qu'environ 123 s par jour : les " +
+    "deux chiffres de l'époque ne s'accordent pas tout à fait.) Huygens y voit l'effet de la rotation de la Terre : à l'équateur, on est " +
     "emporté plus vite, et l'on pèse un peu moins. Newton y voit en plus une Terre aplatie aux " +
     "pôles : son diamètre à l'équateur serait à son diamètre d'un pôle à l'autre comme 230 à 229.",
   calcul:

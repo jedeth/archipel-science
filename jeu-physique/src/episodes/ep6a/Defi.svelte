@@ -50,6 +50,7 @@
 
   async function choisirDivision(d) {
     choixDivision = d;
+    erreur = "";
     if (!d.bonne) { return; }
     occupe = true;
     try {
@@ -101,9 +102,9 @@
       À Paris, l'horloge de Richer compte 86 400 secondes par jour. À Cayenne, elle perd 148
       secondes par jour : chaque aller-retour de son pendule a duré un peu plus. De quelle part ?
     {:else if phase === "cause"}
-      Le pendule a ralenti. Le fil n'a pas été touché. Qu'est-ce qui a changé ?
+      Le pendule a ralenti. Personne n'a touché à sa tige. Qu'est-ce qui a changé ?
     {:else if phase === "rapport"}
-      À Paris comme à Cayenne, la même formule, le même fil : seule la pesanteur change.
+      À Paris comme à Cayenne, la même formule, la même longueur L : seule la pesanteur change.
       Divise la formule de Cayenne par celle de Paris.
     {:else if phase === "double"}
       La période a augmenté de 0,17 %. De combien la pesanteur a-t-elle baissé ?

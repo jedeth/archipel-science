@@ -63,7 +63,7 @@
       question: "On veut mesurer g avec la scène 2. Il est sous une racine. Quel geste ?",
       gestes: [
         { texte: "Élever les deux membres au carré", bon: true,
-          verifications: [["(T)^2", "T^2"], ["(2*pi*sqrt(L/g))^2", "4*pi^2*L/g"]],
+          verifications: [["(T^2)-(4*pi^2*L/g)", "(T-2*pi*sqrt(L/g))*(T+2*pi*sqrt(L/g))"]],
           explication: "La racine s'en va. Et voilà la droite de la scène 2 : T² proportionnel à L." },
         { texte: "Diviser les deux membres par 2π", consequence: "g resterait sous la racine." },
         { texte: "Multiplier les deux membres par g", consequence: "g est sous la racine : multiplier par g ne l'en sort pas." }

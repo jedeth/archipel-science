@@ -35,8 +35,8 @@
   </p>
   <p>
     Là-bas, l'horloge retarde. Environ deux minutes et demie par jour. Elle n'est pas cassée,
-    et personne n'a touché au pendule. Ce chiffre, nous le tenons de Newton, qui l'a publié
-    quinze ans plus tard.
+    et personne n'a touché au pendule. Ce chiffre, nous le tenons de Newton, qui le rapporte
+    dans ses Principia.
   </p>
   <p class="question">Que s'est-il passé ?</p>
 

@@ -13,9 +13,15 @@
   LES PHASES :
     1. « poids »      : toucher la flèche du poids (deux flèches proposées) ;
     2. « partage »    : le poids se partage : une part le long du fil, que le fil compense,
-                        et une part horizontale qui ramène vers la verticale ;
-    3. « triangles »  : le triangle des longueurs et celui des forces ; le second s'agrandit
-                        jusqu'à recouvrir le premier : même forme ;
+                        et une part PERPENDICULAIRE au fil, qui ramène la bille le long de
+                        son chemin ; elle vaut m g sin θ ;
+    3. « triangles »  : le triangle des longueurs (fil L, verticale, écart horizontal x) et
+                        celui des forces (poids m g, part le long du fil, part qui ramène F).
+                        Le second s'agrandit et se retourne jusqu'à recouvrir le premier : le
+                        poids se pose sur le fil, F sur l'écart. Même forme, donc
+                        F / (m g) = x / L EXACTEMENT (correction de la relecture du 20/11 : une
+                        première version découpait le poids à l'horizontale, ce qui donnait
+                        F / (m g) = x / OH, et non x / L) ;
     4. « raideur »    : donc la part qui ramène est proportionnelle à l'écart, comme un
                         ressort de raideur k = m g / L ; Giac calcule 3,92 N/m ;
     5. (facultatif)   : « prouver » : écrire la proportion et isoler F (gestes guidés) ;
@@ -51,14 +57,23 @@
   const B = { x: O.x + LONGUEUR * Math.sin(THETA), y: O.y + LONGUEUR * Math.cos(THETA) };   // la bille
   const H = { x: O.x, y: B.y };                   // le pied de la verticale, à la hauteur de la bille
   const P = 56;                                   // la longueur de la flèche du poids
-  const F = P * Math.tan(THETA);                  // la part horizontale qui ramène
-  // Le triangle des forces, dessiné à droite : sommet en haut, le poids vers le bas, puis la
-  // part horizontale ; l'hypoténuse suit la direction du fil.
-  const A = { x: 232, y: 60 };
-  // Pour le superposer au triangle des longueurs : un agrandissement de (vertical OH) / P.
-  const ECHELLE = (H.y - O.y) / P;
+  const U = { x: Math.sin(THETA), y: Math.cos(THETA) };    // le long du fil, en s'éloignant du point d'attache
+  const N = { x: -Math.cos(THETA), y: Math.sin(THETA) };   // perpendiculaire au fil, vers la position de repos
+  const LE_LONG = P * Math.cos(THETA);            // la part du poids le long du fil (compensée par le fil)
+  const F = P * Math.sin(THETA);                  // la part qui ramène, perpendiculaire au fil
+  // Le triangle des forces, dessiné à droite : le poids (vertical) en est l'hypoténuse ; ses
+  // deux côtés de l'angle droit sont la part le long du fil (de A à C) et la part qui ramène
+  // (de C au bout du poids, W).
+  const A = { x: 232, y: 50 };
+  const C = { x: A.x + LE_LONG * U.x, y: A.y + LE_LONG * U.y };
+  const W = { x: A.x, y: A.y + P };
+  // Pour le poser sur le triangle des longueurs : A va en O, W en B, C en H. C'est un
+  // agrandissement de L / P, avec un retournement (une symétrie d'axe la bissectrice de
+  // l'angle θ) : la matrice k × [[−cos θ, sin θ], [sin θ, cos θ]].
+  const K = LONGUEUR / P;
+  const MATRICE = [-K * Math.cos(THETA), K * Math.sin(THETA), K * Math.sin(THETA), K * Math.cos(THETA)].join(", ");
   let transformation = $derived(superpose
-    ? "translate(" + O.x + "px, " + O.y + "px) scale(" + ECHELLE + ") translate(" + (-A.x) + "px, " + (-A.y) + "px)"
+    ? "translate(" + O.x + "px, " + O.y + "px) matrix(" + MATRICE + ", 0, 0) translate(" + (-A.x) + "px, " + (-A.y) + "px)"
     : "none");
 
   async function calculerRaideur() {
@@ -105,14 +120,18 @@
 <div class="ecran">
   <div class="ecran-consigne">
     {#if phase === "poids"}
-      La bille est écartée et tenue immobile (15°, pour que le dessin soit lisible). Deux
-      forces agissent sur elle : son poids, et le fil qui la tire. Laquelle est le poids ?
+      La bille vient d'être lâchée, écartée de 15° (pour que le dessin soit lisible) : à cet
+      instant, elle est encore immobile. Deux forces agissent sur elle : son poids, et le fil
+      qui la tire. Laquelle est le poids ?
     {:else if phase === "partage"}
       Le poids se partage en deux : une part le long du fil, que le fil compense, et une part
-      horizontale qui pousse la bille vers sa position de repos.
+      perpendiculaire au fil, qui pousse la bille le long de son chemin, vers la position de repos.
     {:else if phase === "triangles"}
       Regarde deux triangles : celui des longueurs (le fil, la verticale, l'écart) et celui
-      des forces (le poids, la part qui ramène, le fil).
+      des forces (le poids, sa part le long du fil, la part qui ramène).
+    {:else if phase === "soixante"}
+      Le ressort déguisé repose sur un pas de côté : il confond le chemin de la bille, un arc,
+      avec son écart horizontal. De très loin, ça ne va plus.
     {:else}
       La part qui ramène est proportionnelle à l'écart, et tournée vers la position de repos :
       c'est exactement ce que fait un ressort.
@@ -120,7 +139,7 @@
   </div>
 
   {#if phase !== "soixante"}
-    <svg viewBox="0 0 300 220" class="dessin" role="img" aria-label="Le pendule écarté, son poids, la tension du fil, et deux triangles">
+    <svg viewBox="0 0 300 250" class="dessin" role="img" aria-label="Le pendule écarté, son poids, la tension du fil, et deux triangles">
       <line x1={O.x - 30} y1={O.y - 6} x2={O.x + 30} y2={O.y - 6} class="support" />
       <line x1={O.x} y1={O.y} x2={O.x} y2={B.y + 20} class="verticale" />
       <line x1={O.x} y1={O.y} x2={B.x} y2={B.y} class="fil" />
@@ -138,22 +157,23 @@
         <!-- Le poids, la tension du fil, la part qui ramène. -->
         <line x1={B.x} y1={B.y} x2={B.x} y2={B.y + P} class="f-poids" />
         <text x={B.x + 4} y={B.y + P - 2} class="t-f">poids m g</text>
-        <line x1={B.x} y1={B.y} x2={B.x - F} y2={B.y} class="f-ramene" />
-        <text x={B.x - F - 2} y={B.y - 6} class="t-f fin">part qui ramène</text>
+        <line x1={B.x} y1={B.y} x2={B.x + LE_LONG * U.x} y2={B.y + LE_LONG * U.y} class="f-le-long" />
+        <line x1={B.x} y1={B.y} x2={B.x + F * N.x} y2={B.y + F * N.y} class="f-ramene" />
+        <text x={B.x + F * N.x - 4} y={B.y + F * N.y + 22} class="t-f fin">part qui ramène</text>
       {/if}
 
       {#if phase === "triangles" || phase === "raideur"}
         <!-- Le triangle des longueurs : O, H, B. -->
         <polygon points={O.x + "," + O.y + " " + H.x + "," + H.y + " " + B.x + "," + B.y} class="tri-longueurs" />
-        <text x={(H.x + B.x) / 2} y={H.y + 12} class="t-tri">écart x</text>
+        <text x={(H.x + B.x) / 2} y={H.y - 4} class="t-tri milieu">écart x</text>
         <text x={(O.x + B.x) / 2 + 8} y={(O.y + B.y) / 2} class="t-tri">fil L</text>
         <!-- Le triangle des forces, qui s'agrandit et se pose sur le premier. -->
         <g class="tri-forces-g" style={"transform: " + transformation}>
-          <polygon points={A.x + "," + A.y + " " + A.x + "," + (A.y + P) + " " + (A.x + F) + "," + (A.y + P)} class="tri-forces" />
+          <polygon points={A.x + "," + A.y + " " + C.x + "," + C.y + " " + W.x + "," + W.y} class="tri-forces" />
         </g>
         {#if !superpose}
-          <text x={A.x + 4} y={A.y + P / 2} class="t-tri">m g</text>
-          <text x={A.x + F / 2} y={A.y + P + 11} class="t-tri">F</text>
+          <text x={A.x - 4} y={A.y + P / 2} class="t-tri fin">m g</text>
+          <text x={(C.x + W.x) / 2 + 5} y={(C.y + W.y) / 2 + 8} class="t-tri">F</text>
         {/if}
       {/if}
     </svg>
@@ -170,8 +190,9 @@
       {/if}
     {:else if phase === "partage"}
       <p class="ecran-encadre">
-        La part le long du fil est compensée par le fil, qui ne s'allonge pas. Il reste une part
-        horizontale, tournée vers la verticale : c'est elle qui ramène la bille.
+        La part le long du fil (en pointillés) est compensée par le fil, qui ne s'allonge pas. Il
+        reste une part perpendiculaire au fil, tournée vers la position de repos : c'est elle
+        qui ramène la bille, le long de son chemin.
       </p>
       <button class="bouton-principal" onclick={() => { phase = "triangles"; }}>Comparer deux triangles</button>
     {:else if phase === "triangles"}
@@ -179,10 +200,10 @@
         <button class="bouton-principal" onclick={() => { superpose = true; }}>Agrandir le triangle des forces</button>
       {:else}
         <p class="ecran-encadre">
-          Agrandi, le triangle des forces recouvre exactement celui des longueurs : ils ont la
-          même forme. Leurs côtés vont donc dans les mêmes rapports : la part qui ramène est au
-          poids ce que l'écart est au fil. Deux fois plus d'écart, deux fois plus de force qui
-          ramène.
+          Agrandi et retourné, le triangle des forces recouvre exactement celui des longueurs :
+          le poids se pose sur le fil, la part qui ramène sur l'écart. Même forme, donc mêmes
+          rapports : la part qui ramène est au poids ce que l'écart est au fil. Deux fois plus
+          d'écart, deux fois plus de force qui ramène.
         </p>
         <button class="bouton-principal" disabled={occupe} onclick={calculerRaideur}>Comme un ressort ?</button>
       {/if}
@@ -213,9 +234,10 @@
         <text x="190" y="64" class="t-f">écart horizontal</text>
       </svg>
       <p class="ecran-encadre">
-        À 60°, l'arc que parcourt la bille est 17 % plus long que son écart horizontal. Le
-        ressort déguisé ne marche plus : c'est pour cela que le pendule de l'épisode 2 prenait
-        du retard de loin. Pour un petit écart, moins de 10°, la différence reste sous 1 %.
+        À 60°, l'écart horizontal est 17 % plus court que l'arc que parcourt la bille. Or la
+        force suit l'écart, et la bille suit l'arc : le ressort déguisé ne marche plus. C'est
+        pour cela que le pendule de l'épisode 2 prenait du retard de loin. Pour un petit écart,
+        moins de 10°, la différence reste sous 1 %.
       </p>
       <Admis phrases={ADMIS_DES_FLECHES} />
       <button class="bouton-principal" onclick={() => auContinuer({ raideur, preuveFaite })}>La formule de la période</button>
@@ -233,6 +255,7 @@
   .f-poids { stroke: var(--fleche-poids); stroke-width: 2.6; }
   .f-tension { stroke: var(--fleche-ressort); stroke-width: 2.6; }
   .f-ramene { stroke: var(--fleche-somme); stroke-width: 2.6; }
+  .f-le-long { stroke: var(--fleche-poids); stroke-width: 1.6; stroke-dasharray: 3 2; opacity: 0.7; }
   .t-f { font-size: 8px; font-weight: 700; fill: var(--encre); }
   .t-f.fin { text-anchor: end; }
   .tri-longueurs { fill: var(--action); opacity: 0.15; stroke: var(--action); stroke-width: 1.2; }
@@ -241,6 +264,8 @@
   .tri-forces-g { transform-origin: 0 0; transition: transform 1.5s ease-in-out; }
   @media (prefers-reduced-motion: reduce) { .tri-forces-g { transition: none; } }
   .t-tri { font-size: 8px; fill: var(--encre); }
+  .t-tri.fin { text-anchor: end; }
+  .t-tri.milieu { text-anchor: middle; }
   .arc { fill: none; stroke: var(--fleche-vitesse); stroke-width: 2; }
   .mesure { margin: 0; text-align: center; font-size: 15px; }
   .detour { border-left: 5px solid #d97706; background: #fff6e5; }

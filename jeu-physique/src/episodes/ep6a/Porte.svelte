@@ -23,8 +23,8 @@
     <Choix reponses={REPONSES_DE_LA_PORTE} choisie={pari} bloque={pari !== null} enColonne auChoisir={(r) => { pari = r; }} />
     {#if pari !== null}
       <p class="ecran-encadre">
-        Ton pari est noté : « {pari.texte} ». En 1638, un vieux savant aveugle plante un clou
-        dans un mur pour répondre. Ce sera l'épisode 6b, « Le clou de Galilée ».
+        Ton pari est noté : « {pari.texte} ». En 1638, un livre de Galilée, devenu aveugle,
+        décrit un clou planté dans un mur pour répondre. Ce sera l'épisode 6b, « Le clou de Galilée ».
       </p>
       <p class="fin">Fin de l'épisode 6a.</p>
       {#if auQuitter !== null}<button class="bouton-principal" onclick={auQuitter}>Retour à l'accueil</button>{/if}

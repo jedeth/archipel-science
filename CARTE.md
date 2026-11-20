@@ -75,8 +75,8 @@ Ces six épisodes sont les six thèmes cités par Jérôme. Ils sont à scénari
 | O3b. La formule de la période | 1973 | scénario validé |
 | O4. L'ombre du cercle | 1610 | scénario validé |
 | O5. L'énergie qui s'échange | 1722 | scénario validé |
-| O6a. Le pendule | 1672 | proposé |
-| O6b. Hauteur contre vitesse | 1638 | esquisse |
+| O6a. Le pendule | 1672 | codé, à valider |
+| O6b. Hauteur contre vitesse | 1638 | codé, à valider |
 | O7. La liaison-ressort | — | à scénariser |
 
 ### Le courant (6)

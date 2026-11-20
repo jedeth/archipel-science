@@ -72,9 +72,9 @@
     },
     {
       id: "ep6b",
-      numero: "Épisode 6b",
+      numero: "Épisode 6, suite",
       titre: "Le clou de Galilée",
-      resume: "Un mur, un clou, un fil et une balle de plomb : Galilée, aveugle, raccourcit le pendule en plein vol. La balle remonte-t-elle moins haut ?"
+      resume: "Un mur, un clou, un fil et une balle de plomb : dans le dernier livre de Galilée, un clou raccourcit le pendule en plein vol. La balle remonte-t-elle moins haut ?"
     }
   ];
 </script>

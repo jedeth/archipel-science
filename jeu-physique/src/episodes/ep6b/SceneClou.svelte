@@ -6,7 +6,7 @@
     2. « pari »    : avec le clou à 20 cm, remonte-t-elle moins haut, jusqu'à la ligne, plus haut ?
     3. « clou »    : clou à 20 cm, puis à 10 et à 30 cm : toujours la ligne. Deux jauges,
                      « hauteur » et « mouvement », s'échangent comme au 5a ;
-    4. « tropbas » : clou à 40 cm, lâcher plus haut (25 cm) : le fil restant ne peut pas porter
+    4. « tropbas » : clou à 40 cm, lâcher plus haut (27 cm) : le fil restant ne peut pas porter
                      la bille jusqu'à la ligne ; il « saute par-dessus le clou et s'enroule
                      autour » (Galilée). MONTRÉ, PAS EXPLIQUÉ (décision D6 du scénario) ;
     5. « masse »   : la bille de 50 g : rien ne change.
@@ -95,7 +95,7 @@
       Clou à {clou} cm. Lâche depuis la ligne, puis essaie les autres places du clou.
     {:else if phase === "tropbas"}
       Plante le clou très bas, à 40 cm sous le point d'attache, et lâche de plus haut : la ligne
-      CD est maintenant à 25 cm. Il ne reste que 10 cm de fil sous le clou.
+      CD est maintenant à 27 cm. Il ne reste que 10 cm de fil sous le clou.
     {:else}
       Change de bille : celle de 50 g.
     {/if}
@@ -105,7 +105,7 @@
     <Jauges mouvement={16 - jaugeHauteur} ressort={jaugeHauteur} maximum={16} total={16} nomDroite="hauteur" />
   {/if}
 
-  <PendulePlein longueur={LONGUEUR} {angle} {masse} clou={phase === "sans" || phase === "pari" ? null : clou} ligneCD={hauteur} />
+  <PendulePlein longueur={LONGUEUR} {angle} {masse} clou={phase === "sans" ? null : (phase === "pari" ? 20 : clou)} ligneCD={hauteur} />
 
   <div class="ecran-panneau">
     {#if phase === "sans"}

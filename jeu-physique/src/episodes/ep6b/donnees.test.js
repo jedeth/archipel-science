@@ -34,7 +34,8 @@ describe("épisode 6b : le clou de Galilée", () => {
     expect(hauteurPour(LONGUEUR, angleDuLacher(LONGUEUR, HAUTEUR_CD))).toBeCloseTo(HAUTEUR_CD, 6);
   });
 
-  it("le clou trop bas : à 40 cm avec la ligne à 25 cm, oui ; les clous de la scène, non", () => {
+  it("le clou trop bas : à 40 cm avec la ligne à 27 cm, oui ; les clous de la scène, non, et leur fil reste tendu", () => {
+    for (const c of CLOUS) { expect(HAUTEUR_CD).toBeLessThanOrEqual(LONGUEUR - c); }
     expect(clouTropBas(LONGUEUR, CLOU_TROP_BAS, HAUTEUR_TROP_BAS)).toBe(true);
     for (const c of CLOUS) { expect(clouTropBas(LONGUEUR, c, HAUTEUR_CD)).toBe(false); }
   });

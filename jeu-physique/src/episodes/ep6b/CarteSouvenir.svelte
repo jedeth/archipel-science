@@ -26,8 +26,8 @@
       <img src="images/galilee-1638-pendule-au-clou.jpg" width="800" height="478"
            alt="Gravure : un point d'attache A, la verticale jusqu'à la bille en B, une ligne horizontale de D à C, des clous en E et en F, et des arcs qui partent de B et finissent tous sur la ligne DC." />
       <figcaption>
-        La figure du livre : lâchée de C, la balle remonte jusqu'en D sans clou, en G avec le clou
-        en E, en I avec le clou en F. Toujours sur la ligne DC.
+        La figure du livre : lâchée de C, la balle remonte vers D sans clou, en G avec le clou
+        en E, en I avec le clou en F. Toujours sur la ligne DC, d'après Galilée.
         <span class="credit">Galilée, Discorsi, Leyde, 1638. Domaine public, par Wikimedia Commons.</span>
       </figcaption>
     </figure>
@@ -41,7 +41,7 @@
     <p class="affirmation">« {VRAI_OU_LEGENDE.affirmation} »</p>
     <Choix reponses={AVIS} choisie={avis} bloque={avis !== null} auChoisir={(r) => { avis = r; }} />
     {#if avis !== null}
-      <p class="verdict"><strong>{avis.id === VRAI_OU_LEGENDE.reponse ? "Presque, en effet." : "Presque."}</strong> {VRAI_OU_LEGENDE.explication}</p>
+      <p class="verdict"><strong>{VRAI_OU_LEGENDE.commentaires[avis.id]}</strong> {VRAI_OU_LEGENDE.explication}</p>
     {/if}
   </div>
 

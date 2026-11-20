@@ -19,7 +19,7 @@
     est imprimé en Hollande, à Leyde.
   </p>
   <p>
-    On y lit une expérience faite avec presque rien : un mur, un clou, un fil, une balle de
+    On y lit une expérience, faite bien avant, avec presque rien : un mur, un clou, un fil, une balle de
     plomb. On écarte la balle et on la lâche. En passant tout en bas, le fil se prend dans un
     second clou, planté plus bas sur la verticale : de l'autre côté, la balle tourne sur un
     fil plus court.

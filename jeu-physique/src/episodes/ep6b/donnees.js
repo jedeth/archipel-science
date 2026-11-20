@@ -21,7 +21,7 @@ export const LONGUEUR = 50;        // cm
 export const HAUTEUR_CD = 20;      // cm au-dessus de la position de repos
 export const CLOUS = [10, 20, 30]; // cm sous le point d'attache
 export const CLOU_TROP_BAS = 40;   // cm, avec un lâcher plus haut
-export const HAUTEUR_TROP_BAS = 25;// cm : avec le clou à 40 cm, le fil restant (10 cm) ne peut pas porter la bille à la ligne
+export const HAUTEUR_TROP_BAS = 27;// cm : avec le clou à 40 cm, il reste 10 cm de fil ; 27 > 2,5 × 10, avec de la marge
 
 // L'angle de lâcher pour une hauteur h au bout d'un fil L : h = L (1 − cos θ).
 export function angleDuLacher(longueur, hauteur) {
@@ -36,7 +36,9 @@ export function hauteurPour(longueurDuFil, angleEnDegres) {
 // Le clou est-il trop bas ? La bille, de l'autre côté, tourne autour du clou avec le fil
 // restant r = L − d. Si la ligne CD est plus haute que 2,5 r, elle a assez d'élan pour faire
 // le tour du clou : le fil « saute par-dessus le clou et s'enroule autour » (Galilée).
-// (Entre 2 r et 2,5 r, le fil se détendrait : le jeu évite ces réglages.)
+// Entre r et 2,5 r, le fil se détendrait en route et la bille quitterait son cercle :
+// preparerMouvement ne sait pas dessiner ce cas, et le jeu évite ces réglages (h ≤ r pour
+// les clous de la scène ; h > 2,5 r pour le clou trop bas).
 export function clouTropBas(longueur, clou, hauteur) {
   return clou !== null && hauteur >= 2.5 * (longueur - clou);
 }
@@ -44,6 +46,7 @@ export function clouTropBas(longueur, clou, hauteur) {
 // Prépare le mouvement d'un lâcher : les tables des deux côtés (sans clou, la même).
 // Rend une fonction du temps qui donne { angle, hauteur } : l'angle est positif du côté du
 // lâcher (pivot au point d'attache), négatif du côté du clou (pivot au clou).
+// Valable seulement si le fil reste tendu de l'autre côté : sans clou, ou h ≤ L − clou.
 export function preparerMouvement(longueur, clou, hauteur) {
   const angle1 = angleDuLacher(longueur, hauteur);
   const table1 = tableDuPendule(creerPendule({ longueurEnCm: longueur, pesanteur: PESANTEUR }), angle1);
@@ -157,7 +160,7 @@ export const GESTES_DE_LA_FORMULE = [
     question: "Il reste un carré. Quel geste ?",
     gestes: [
       { texte: "Prendre la racine carrée des deux membres", bon: true,
-        verifications: [["(v)^2", "v^2"], ["(sqrt(2*g*h))^2", "2*g*h"]],
+        verifications: [["(v^2)-(2*g*h)", "(v-sqrt(2*g*h))*(v+sqrt(2*g*h))"]],
         explication: "Giac proposerait aussi −√(2 g h) : on compte ici la vitesse sans son sens, et l'on garde la valeur positive." },
       { texte: "Diviser les deux membres par v", consequence: "v serait des deux côtés." },
       { texte: "Diviser les deux membres par 2", consequence: "Le carré n'est pas un « fois 2 »." }

@@ -26,7 +26,7 @@ export const LONGUEURS = [25, 50, 75, 100];   // cm
 export const MASSES = [50, 100];              // g
 export const ECART_DE_BASE = 5;               // degrés
 export const ECART_REFAIT = 8;                // degrés : « un seul écart refait »
-export const ECART_MAX = 8;                   // degrés : au-delà, le chronomètre trahirait l'écart
+export const ECART_MAX = 8;                   // degrés : à 8°, la lecture ne bouge que d'un centième au plus (rien à 25 cm)
 export const ACCELERE = 4;                    // le bouton « accéléré » : quatre fois plus vite
 
 // La durée de cinq allers-retours, lue au chronomètre (au centième), pour une longueur et un
@@ -187,12 +187,12 @@ export const ADMIS_DU_MONTAGE = [
 
 export const ADMIS_DES_FLECHES = [
   "Pour un petit écart, on confond le chemin de la bille le long de l'arc avec son écart à l'horizontale. L'erreur sur la période reste sous 0,2 % jusqu'à 10°, sous 1 % jusqu'à 22°.",
-  "La tension du fil vaut presque le poids pour un petit écart ; la part du poids qui ramène est l'écart horizontal du triangle des forces.",
-  "Les deux triangles ont la même forme parce qu'ils ont les mêmes angles : on l'admet ici, c'est le théorème de Thalès, au programme de 3e."
+  "Au moment du lâcher, la bille est immobile : le fil compense exactement la part du poids qui le suit. La part qui ramène est perpendiculaire au fil.",
+  "Les deux triangles ont la même forme parce qu'ils ont les mêmes angles : on l'admet ici. Ce sont des triangles semblables, cousins du théorème de Thalès (programme de 3e)."
 ];
 
 export const ADMIS_DU_DEFI = [
   "Le retard de 148 s par jour est le chiffre publié par Newton : ce n'est pas une lecture faite par nous.",
-  "On suppose que le fil de l'horloge a gardé sa longueur. En réalité, la chaleur de Cayenne l'allonge un peu.",
+  "On suppose que la tige du pendule de l'horloge a gardé sa longueur. En réalité, la chaleur de Cayenne l'allonge un peu.",
   "On prend 9,81 N/kg pour Paris."
 ];
