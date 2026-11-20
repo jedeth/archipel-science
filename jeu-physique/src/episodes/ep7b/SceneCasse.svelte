@@ -10,7 +10,8 @@
                      liaison (modèle de Morse), qui se couche et plafonne : l'énergie de liaison ;
     3. « chiffre » : 431 kJ par mole ; Giac la divise par le nombre d'Avogadro : 7,2 × 10⁻¹⁹ J ;
     4. « explique » : plus on étire, plus le ressort mollit ; un ressort plus mou vibre plus
-                     lentement : la raie de D–Cl est un peu plus loin que prévu.
+                     lentement ; l'hydrogène, plus léger, en est plus touché que le deutérium :
+                     la raie de D–Cl est un peu moins loin que prévu.
 
   LA VIBRATION : navigator.vibrate existe sur Android ; ailleurs, il ne fait rien (« ?. »).
 -->
@@ -96,7 +97,8 @@
   <div class="ecran-consigne">
     {#if phase === "etirer"}
       Tire l'hydrogène loin du chlore, avec le doigt (le curseur). Regarde, et sens, l'effort
-      de la liaison.
+      de la liaison. L'étirement se compte en picomètres (pm), des milliardièmes de millimètre ;
+      l'effort, en nanonewtons (nN), des milliardièmes de newton.
     {:else if phase === "courbes"}
       Compare l'énergie rangée dans un vrai ressort et dans la liaison.
     {:else}
@@ -105,16 +107,16 @@
   </div>
 
   {#if phase === "etirer"}
-    <Molecule etirement={casse ? 90 : x * 0.6} {casse} fleches={casse || x === 0 ? null : { h: Math.min(60, force * 7), cl: Math.min(60, force * 7) }} />
+    <Molecule etirement={casse ? 110 : Math.min(100, x * 0.4)} {casse} fleches={casse || x === 0 ? null : { h: Math.min(60, force * 7), cl: Math.min(60, force * 7) }} />
     <svg viewBox="0 0 300 118" class="graphique" role="img" aria-label="La force de la liaison en fonction de l'étirement, comparée à celle d'un ressort">
       <line x1="40" y1="100" x2="275" y2="100" class="axe" />
       <line x1="40" y1="100" x2="40" y2="6" class="axe" />
       <text x="44" y="10" class="t-axe">force (nN)</text>
       <text x="275" y="114" class="t-axe fin">étirement (pm)</text>
-      {#each [50, 100, 150] as pm (pm)}<text x={gx(pm)} y="109" class="t-grad">{pm}</text>{/each}
+      {#each [100, 200, 300] as pm (pm)}<text x={gx(pm)} y="109" class="t-grad">{pm}</text>{/each}
       {#each [10, 20] as n (n)}<text x="36" y={gyF(n) + 3} class="t-grad fin">{n}</text>{/each}
       <polyline points={trace(forceDuRessortPm, ETIREMENT_MAX_PM, gyF, 20)} class="ressort" />
-      <text x={gx(40)} y="14" class="t-courbe ressort-t">un vrai ressort : il sort du cadre</text>
+      <text x={gx(60)} y="20" class="t-courbe ressort-t">un vrai ressort : il sort du cadre</text>
       {#if plusLoin > 0}
         <polyline points={trace(nN, plusLoin, gyF)} class="morse" />
       {/if}
@@ -146,13 +148,13 @@
       <line x1="40" y1="100" x2="40" y2="6" class="axe" />
       <text x="44" y="10" class="t-axe">énergie rangée</text>
       <text x="275" y="114" class="t-axe fin">étirement (pm)</text>
-      {#each [50, 100, 150] as pm (pm)}<text x={gx(pm)} y="109" class="t-grad">{pm}</text>{/each}
+      {#each [100, 200, 300] as pm (pm)}<text x={gx(pm)} y="109" class="t-grad">{pm}</text>{/each}
       <line x1="40" y1={gyE(1)} x2="275" y2={gyE(1)} class="plateau" />
       <text x="272" y={gyE(1) - 3} class="t-courbe fin">énergie de liaison</text>
       <polyline points={trace((pm) => energieDuRessort(pm * 1e-12) / PROFONDEUR_J, ETIREMENT_MAX_PM, gyE, 1.3)} class="ressort" />
       <polyline points={trace((pm) => energieDeMorse(pm * 1e-12) / PROFONDEUR_J, ETIREMENT_MAX_PM, gyE)} class="morse" />
-      <text x={gx(66)} y="14" class="t-courbe ressort-t">un vrai ressort (épisode 5a)</text>
-      <text x={gx(100)} y={gyE(1) + 12} class="t-courbe morse-t">la liaison</text>
+      <text x={gx(60)} y="20" class="t-courbe ressort-t">un vrai ressort (épisode 5a)</text>
+      <text x={gx(150)} y={gyE(1) + 14} class="t-courbe morse-t">la liaison</text>
     </svg>
     <div class="ecran-panneau">
       {#if phase === "courbes"}

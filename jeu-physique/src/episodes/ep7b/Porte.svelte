@@ -30,9 +30,11 @@
   let erreur = $state("");
 
   const EAU = [
-    { lambda0: 2.66, profondeur: 0.55 },
-    { lambda0: 2.73, profondeur: 0.55 },
-    { lambda0: 6.27, profondeur: 0.85 }
+    // Des raies plus fines que celle de H–Cl dans le 7a, pour que les deux raies O–H, à 2,66 et
+    // 2,73 µm, se voient séparées (relecture du 20/11).
+    { lambda0: 2.66, profondeur: 0.6, qualite: 70 },
+    { lambda0: 2.73, profondeur: 0.6, qualite: 70 },
+    { lambda0: 6.27, profondeur: 0.85, qualite: 40 }
   ];
 
   async function resoudre() {

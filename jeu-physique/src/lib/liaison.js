@@ -38,10 +38,10 @@ const QUALITE = 12;
 
 // L'amplitude de la vibration quand la lumière pousse à la longueur d'onde λ (en µm),
 // ramenée à 1 au maximum. Oscillateur poussé et amorti : ω = 1/λ, au facteur près.
-export function amplitudeRelative(lambda, lambda0 = LAMBDA_HCL) {
+export function amplitudeRelative(lambda, lambda0 = LAMBDA_HCL, qualite = QUALITE) {
   const w = 1 / lambda;
   const w0 = 1 / lambda0;
-  const brute = (w2) => 1 / Math.sqrt(Math.pow(w0 * w0 - w2 * w2, 2) + Math.pow((w0 * w2) / QUALITE, 2));
+  const brute = (w2) => 1 / Math.sqrt(Math.pow(w0 * w0 - w2 * w2, 2) + Math.pow((w0 * w2) / qualite, 2));
   return brute(w) / brute(w0);
 }
 
@@ -50,7 +50,7 @@ export function amplitudeRelative(lambda, lambda0 = LAMBDA_HCL) {
 export function transmission(lambda, creux = [{ lambda0: LAMBDA_HCL, profondeur: 0.9 }]) {
   let t = 1;
   for (const c of creux) {
-    t = t * (1 - c.profondeur * Math.pow(amplitudeRelative(lambda, c.lambda0), 2));
+    t = t * (1 - c.profondeur * Math.pow(amplitudeRelative(lambda, c.lambda0, c.qualite ?? QUALITE), 2));
   }
   return t;
 }

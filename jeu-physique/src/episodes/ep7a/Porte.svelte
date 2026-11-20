@@ -22,7 +22,7 @@
   <div class="ecran-panneau">
     <Choix reponses={REPONSES_DE_LA_PORTE} choisie={pari} bloque={pari !== null} enColonne auChoisir={(r) => { pari = r; }} />
     {#if pari !== null}
-      <p class="ecran-encadre">Ton pari est noté : « {pari.texte} ». Réponse dans l'épisode 7b, « L'hydrogène lourd ».</p>
+      <p class="ecran-encadre">Ton pari est noté : « {pari.texte} ». Garde-le en tête : l'épisode 7b, « L'hydrogène lourd », te reposera la question, puis te donnera la réponse.</p>
       <p class="fin">Fin de l'épisode 7a.</p>
       {#if auQuitter !== null}<button class="bouton-principal" onclick={auQuitter}>Retour à l'accueil</button>{/if}
       {#if auRecommencer !== null}<button class="bouton-secondaire" onclick={auRecommencer}>Rejouer l'épisode</button>{/if}

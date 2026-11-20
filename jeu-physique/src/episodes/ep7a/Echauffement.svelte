@@ -36,7 +36,7 @@
       bonne: "dixmille",
       reponses: [
         { id: "dixmille", texte: "10 000", commentaire: "Oui : on divise 1 seconde par la durée d'un aller-retour. Le nombre d'allers-retours par seconde s'appelle la fréquence, f = 1 / T." },
-        { id: "unmillieme", texte: "0,0001", commentaire: "C'est la durée d'un seul aller-retour. En une seconde entière, il y en a bien plus." },
+        { id: "dixmillieme", texte: "0,0001", commentaire: "C'est la durée d'un seul aller-retour. En une seconde entière, il y en a bien plus." },
         { id: "mille", texte: "1 000", commentaire: "Mille allers-retours d'un dix-millième de seconde ne font qu'un dixième de seconde." }
       ]
     }

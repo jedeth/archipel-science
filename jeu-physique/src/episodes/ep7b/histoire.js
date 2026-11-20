@@ -43,11 +43,11 @@ export const IMES = {
     "chlorure d'hydrogène avec une précision jamais atteinte, vers 1,76 µm et 3,46 µm. La raie " +
     "se découpe en dizaines de petites raies : la molécule tourne en même temps qu'elle vibre, " +
     "et elle ne tourne qu'à certaines vitesses, comme le prévoit la toute jeune théorie des " +
-    "quanta. Et chaque petite raie a une petite sœur, plus faible, juste à côté.",
+    "quanta. Et sur la bande de 1,76 µm, chaque petite raie a une petite sœur, plus faible, juste à côté.",
   loomis:
     "En 1920, Loomis, et de son côté Kratzer, expliquent ces raies sœurs : le chlore existe sous " +
     "deux formes, de masse 35 et 37. Même ressort, masse un peu différente, raie un peu décalée. " +
-    "Loomis lit sur les courbes d'Imes un écart d'une quinzaine d'ångströms ; la théorie en " +
+    "Loomis lit sur les courbes d'Imes un écart d'environ 16 ångströms ; la théorie en " +
     "prévoit 13. Le chlore 37 est environ trois fois plus rare : sa raie est plus faible.",
   humain:
     "Elmer Imes a été le deuxième Afro-Américain docteur en physique aux États-Unis, plus de " +
@@ -58,8 +58,8 @@ export const BONUS = {
   texte:
     "Combien faut-il tirer pour casser une seule liaison ? En 1999, une équipe de physiciens accroche " +
     "une molécule à la pointe d'un microscope à force atomique et tire : une liaison " +
-    "silicium–carbone lâche vers 2 nanonewtons. Deux milliardièmes de newton : ton modèle de la " +
-    "liaison H–Cl plafonnait vers 7."
+    "silicium–carbone lâche vers 2 nanonewtons, deux milliardièmes de newton. C'est une autre " +
+    "liaison, mais le même ordre de grandeur que le plafond de ton modèle de H–Cl, vers 7."
 };
 
 export const SOURCES = [

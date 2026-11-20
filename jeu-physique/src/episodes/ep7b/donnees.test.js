@@ -35,3 +35,16 @@ describe("épisode 7b : l'hydrogène lourd", () => {
     for (const r of REPONSES_DU_RAPPORT) { expect(COMMENTAIRES_DU_RAPPORT[r.id]).toBeTruthy(); }
   });
 });
+
+import { transmission, energieDeMorse, PROFONDEUR_J } from "../../lib/liaison.js";
+describe("épisode 7b : après la relecture", () => {
+  it("au moment où elle lâche, la liaison a reçu presque toute son énergie", () => {
+    expect(energieDeMorse(ETIREMENT_DE_RUPTURE_PM * 1e-12) / PROFONDEUR_J).toBeGreaterThan(0.97);
+  });
+  it("le spectre de l'eau montre deux raies O–H séparées vers 2,7 µm", () => {
+    const EAU = [{ lambda0: 2.66, profondeur: 0.6, qualite: 70 }, { lambda0: 2.73, profondeur: 0.6, qualite: 70 }];
+    const milieu = transmission(2.695, EAU);
+    expect(milieu).toBeGreaterThan(transmission(2.66, EAU) + 0.1);
+    expect(milieu).toBeGreaterThan(transmission(2.73, EAU) + 0.1);
+  });
+});

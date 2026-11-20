@@ -9,7 +9,7 @@
 </script>
 
 <div class="ecran accroche">
-  <p class="date">Slough, près de Londres, 1800</p>
+  <p class="date">Slough, près de Windsor, 1800</p>
   <p>
     William Herschel, l'astronome qui a découvert la planète Uranus, fait passer la lumière du
     Soleil dans un prisme. Il pose des thermomètres aux bulbes noircis dans chaque couleur. Le

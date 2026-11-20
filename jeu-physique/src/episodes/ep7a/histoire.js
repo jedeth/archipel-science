@@ -64,19 +64,21 @@ export const HERSCHEL = {
 };
 
 export const TYNDALL = {
-  affirmation: "L'air que nous respirons arrête la lumière infrarouge.",
+  affirmation: "L'azote et l'oxygène, qui font presque tout l'air, arrêtent la lumière infrarouge.",
   reponse: "legende",
   explication:
-    "Pour l'essentiel de l'air, c'est une légende. En 1859, à Londres, John Tyndall montre que " +
-    "l'oxygène, l'azote et l'hydrogène laissent passer presque toute la chaleur rayonnante, " +
-    "alors que la vapeur d'eau et le gaz carbonique l'arrêtent. Une molécule de deux atomes " +
-    "identiques n'a pas de charges séparées : la lumière ne la pousse pas. Trois ans plus tôt, " +
+    "C'est une légende. En 1859, à Londres, John Tyndall montre que l'oxygène, l'azote et " +
+    "l'hydrogène laissent passer presque toute la chaleur rayonnante, alors que la vapeur d'eau " +
+    "et le gaz carbonique l'arrêtent. La lumière ne pousse une molécule que si sa vibration fait " +
+    "bouger des charges séparées : dans l'azote ou l'oxygène, faits de deux atomes identiques, " +
+    "jamais ; dans le gaz carbonique, oui, quand il plie ou s'étire de travers. Ce sont donc " +
+    "quelques gaz rares dans l'air qui arrêtent l'infrarouge. Trois ans plus tôt, " +
     "en 1856, l'Américaine Eunice Foote avait montré qu'au soleil, le gaz carbonique et l'air " +
     "humide s'échauffent davantage que l'air sec. C'est une porte vers le climat.",
   commentaires: {
-    vrai: "Pas pour l'essentiel de l'air.",
-    legende: "Légende, pour l'essentiel de l'air.",
-    presque: "Seulement pour une petite part de l'air."
+    vrai: "Non.",
+    legende: "Légende, en effet.",
+    presque: "Pas même presque."
   }
 };
 

@@ -76,14 +76,14 @@ export const REPONSES_DU_PARI = [
 
 export const RELECTURE_DU_PARI = {
   rien: "Tu avais parié qu'elle la laisse passer. Mais la lumière de 3,465 µm n'arrive presque pas au détecteur : elle a été prise.",
-  renvoie: "Tu avais parié qu'elle la renvoie. Renvoyée, elle repartirait en tous sens ; ici, la molécule vibre de plus en plus fort : la lumière est devenue de la vibration.",
+  renvoie: "Tu avais parié qu'elle la renvoie. Renvoyée, elle repartirait vers la lampe ; ici, la molécule vibre de plus en plus fort : la lumière est devenue de la vibration.",
   vibrer: "C'était ton pari : la molécule prend la lumière qui la pousse à son rythme, et vibre de plus en plus fort."
 };
 
 export const DUREES = [
   { id: "inverse", texte: "T = 1 / f", bonne: true },
-  { id: "produit", texte: "T = f × 1 s", bonne: false,
-    commentaire: "Ton calcul donne un aller-retour de 86 mille milliards de secondes : plus de deux millions d'années. Une poussée par aller-retour, et 86 mille milliards de poussées dans une seule seconde : chaque aller-retour doit être minuscule." }
+  { id: "egal", texte: "T = f", bonne: false,
+    commentaire: "Tu as pris un nombre de poussées par seconde pour une durée : Giac refuserait, des hertz ne sont pas des secondes. Et pense au nombre : 86 mille milliards d'allers-retours tiennent dans une seule seconde, chacun doit être minuscule." }
 ];
 
 export const REPONSES_DES_FORCES = [
@@ -113,8 +113,8 @@ export const REPONSES_DE_LA_PORTE = [
 export const ADMIS_DU_DISPOSITIF = [
   "Ici, la molécule ne tourne pas sur elle-même. En vrai, elle tourne aussi, et la raie se découpe en dizaines de petites raies.",
   "Un atome n'est pas une boule, une liaison n'est pas un ressort : c'est un modèle. L'épisode 7b montre où il cesse de marcher.",
-  "La lumière pousse la molécule comme une main pousse une balançoire. Elle le peut parce que le chlore attire un peu les électrons de la liaison : la molécule porte des charges un peu séparées. Une molécule de deux atomes identiques, comme l'azote de l'air, n'est pas poussée.",
-  "En vrai, la vibration d'une molécule ne peut prendre que certaines énergies, par paliers. C'est une porte fermée : l'oscillateur de Planck."
+  "La lumière pousse la molécule comme une main pousse une balançoire. Elle le peut parce que le chlore attire un peu les électrons de la liaison : quand la molécule vibre, des charges un peu séparées bougent. Dans une molécule de deux atomes identiques, comme l'azote de l'air, la vibration ne fait bouger aucune charge séparée : la lumière ne la pousse pas.",
+  "En vrai, la vibration d'une molécule ne peut prendre que certaines énergies, par paliers. C'est une porte fermée : la physique quantique (Planck en 1900, puis les années 1920)."
 ];
 
 export const ADMIS_DU_RYTHME = [

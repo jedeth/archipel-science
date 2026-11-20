@@ -102,3 +102,10 @@ describe("une valeur en notation scientifique", () => {
     expect(formaterScientifique(9.999e13, 2)).toBe("1,00 × 10¹⁴");
   });
 });
+
+describe("une unité en micromètres", () => {
+  it("écrit µ avec \\mu, que KaTeX sait dessiner", () => {
+    const v = lue7({ symbole: "\\lambda", nom: "longueur d'onde", nombre: 3.465, unite: "µm", decimales: 3 });
+    expect(latex7(v)).toBe("3{,}465\\,\\mathrm{}\\mu\\mathrm{m}");
+  });
+});

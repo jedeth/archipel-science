@@ -27,7 +27,8 @@
 
   <div class="ecran-encadre nom">
     <p class="mot">La vibration d'une liaison</p>
-    <Formule latex={"f = \\dfrac{c}{\\lambda} \\qquad T = \\dfrac{1}{f} \\qquad k = \\dfrac{4\\pi^{2}\\,m}{T^{2}}"} bloc />
+    <Formule latex={"f = \\dfrac{c}{\\lambda} \\qquad T = \\dfrac{1}{f}"} bloc />
+    <Formule latex={"k = \\dfrac{4\\pi^{2}\\,m}{T^{2}}"} bloc />
     <p>Près de cent mille milliards d'allers-retours par seconde.</p>
   </div>
 

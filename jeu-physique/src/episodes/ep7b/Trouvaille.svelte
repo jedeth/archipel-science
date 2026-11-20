@@ -36,7 +36,7 @@
 
   <div class="ecran-encadre nom">
     <p class="mot">À essayer</p>
-    <p>Pousse une balançoire au bon rythme, puis assieds-y quelqu'un de plus lourd, sur des chaînes plus courtes. Chaque oscillateur a son rythme, et seul ce rythme le fait monter.</p>
+    <p>Pousse une balançoire au bon rythme : elle monte. Raccourcis les chaînes : son rythme change, il faut pousser plus souvent. Assieds-y quelqu'un de plus lourd : son rythme ne change pas (c'est un pendule, épisode 6a). Chaque oscillateur a son rythme, et seul ce rythme le fait monter.</p>
   </div>
 
   <h3>D'où viennent ces mots ?</h3>

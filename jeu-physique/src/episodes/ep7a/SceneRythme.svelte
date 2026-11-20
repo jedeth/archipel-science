@@ -32,7 +32,7 @@
   let phase = $state("pousser");
   let lambda = $state(MOLETTE_DEPART);
   let amplitude = $state(0);            // de 0 à 1 : elle suit la cible, de poussée en poussée
-  let temps = $state(0);
+  let phaseDuDessin = $state(0);       // l'angle de l'oscillation, accumulé image après image
   let tropLoin = $state(false);
   let lue = $state.raw(null);
   let frequence = $state.raw(null);
@@ -46,7 +46,7 @@
   let rythme = $derived((VITESSE_DE_LA_LUMIERE / (lambda * 1e-6)) / 1e14);
   let cible = $derived(amplitudeRelative(lambda));
   // L'étirement dessiné : jusqu'à 20 points au plus fort ; à peine 1 point loin du creux.
-  let etirement = $derived(phase === "pousser" || phase === "lecture" ? 20 * amplitude * Math.sin(2 * Math.PI * rythme * temps) : 0);
+  let etirement = $derived(phase === "pousser" || phase === "lecture" ? 20 * amplitude * Math.sin(phaseDuDessin) : 0);
 
   // ---- Le temps qui avance : l'amplitude rejoint sa cible peu à peu (poussée après poussée).
   let demande = null;
@@ -54,11 +54,13 @@
   function image(maintenant) {
     if (precedent !== null) {
       const dt = Math.min(0.1, (maintenant - precedent) / 1000);
-      temps = temps + dt;
+      // La phase s'accumule : tourner la molette change la vitesse du dessin, sans le faire sauter.
+      phaseDuDessin = phaseDuDessin + 2 * Math.PI * rythme * dt;
       amplitude = amplitude + (cible - amplitude) * Math.min(1, dt * 0.9);
     }
     precedent = maintenant;
-    demande = requestAnimationFrame(image);
+    // Plus rien ne bouge après la lecture : la boucle s'arrête.
+    demande = phase === "pousser" || phase === "lecture" ? requestAnimationFrame(image) : null;
   }
   demande = requestAnimationFrame(image);
   onDestroy(() => { if (demande !== null) { cancelAnimationFrame(demande); } });
@@ -113,7 +115,7 @@
     {/if}
   </div>
 
-  <Molecule {etirement} lumiere={phase === "pousser" || phase === "lecture" ? { phase: Math.PI * rythme * temps } : null} />
+  <Molecule {etirement} lumiere={phase === "pousser" || phase === "lecture" ? { phase: phaseDuDessin / 2 } : null} />
   <Spectre creux={CREUX} marque={phase === "pousser" ? lambda : null} point={lue !== null ? lue.nombre : null} />
 
   <div class="ecran-panneau">

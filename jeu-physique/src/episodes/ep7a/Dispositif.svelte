@@ -20,7 +20,8 @@
   <p>
     Un tube de verre rempli de chlorure d'hydrogène, un gaz. D'un côté, une lampe qui donne de
     la lumière infrarouge. De l'autre, un détecteur qui mesure ce qui traverse, couleur par
-    couleur (ici, longueur d'onde par longueur d'onde).
+    couleur (ici, longueur d'onde par longueur d'onde). Les longueurs d'onde se comptent en
+    micromètres (µm) : des millièmes de millimètre.
   </p>
   <Spectre />
 

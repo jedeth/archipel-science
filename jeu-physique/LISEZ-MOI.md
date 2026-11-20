@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1 à 6
+# Jeu de physique — épisodes 1 à 7
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -13,12 +13,46 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 5b. Le lanceur de billes | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 6a. L'horloge qui retarde | **écrit en entier** le 20 novembre 2026, preuve des triangles comprise (facultative). Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 6b. Le clou de Galilée | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| 7a. La liaison-ressort | **écrit en entier** le 20 novembre 2026, niveaux « prouver » compris. Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisodes 7a et 7b : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : **l'épisode 7 est coupé en deux**, 7a « La liaison-ressort » et 7b « L'hydrogène lourd » ; **la liaison qui casse est une vraie scène** (le doigt étire, le téléphone vibre) ; la carte « prouver » de la porte, **16 et pas 8**, est gardée, avec « d'après les tables ». Scénario : `../EPISODES-6-7.md`, partie « ÉPISODE 7 ».
+
+**Sources relues le 20 novembre 2026** : Herschel, *Philosophical Transactions* 1800 (deux articles signés à Slough, lus le 27 mars et le 24 avril ; bulbes noircis ; rouge et violet « as 55 to 16 » ; l'essai au-delà du rouge est **délibéré**, pas un hasard) ; Foote 1856 (texte original) ; Tyndall 1859 (source secondaire, NASA) ; Imes (APS News, Physics Today) ; Loomis, *Nature* 1920 (16 ± 4 Å lus, 13 Å calculés ; Kratzer en même temps) ; Grandbois et coll., *Science* 1999 (2,0 nN) ; NIST (HCl, DCl, enthalpies, abondances du chlore) ; TLF pour les pastilles. **Pas d'image** : la photo d'Imes n'est pas libre, et son spectre n'a pas été trouvé sous une licence compatible.
+
+Recommandations du scénario appliquées par Claude, **à valider par Jérôme** :
+
+- **Nouveau dans le jeu : les puissances de 10.** Une valeur peut s'écrire en notation scientifique (8,65 × 10¹³ Hz), dans les fiches comme dans les calculs envoyés à Giac (`src/lib/valeurs.js`, `scientifique: true`).
+- **7a, le rythme** : une molette de 2 à 6 µm ; la molécule vibre de plus en plus fort près de 3,465 µm (la résonance est admise, par la balançoire ; le creux du dessin est volontairement élargi) ; la lecture se pose au fond du creux ; f = c/λ = 8,65 × 10¹³ Hz, puis T = 1/f = 11,6 fs (le « produit » est montré par sa conséquence : deux millions d'années).
+- **7a, le mur de chlore** : deux flèches égales ; l'hydrogène fait presque tout le chemin ; le chlore devient le mur de l'épisode 5 ; en « prouver », la masse réduite, 0,980 u.
+- **7a, la raideur** : trois gestes guidés jusqu'à k = 4π² m / T² ; 495 N/m, 124 fois le ressort souple ; en « prouver », les trois raideurs (495, 481, 516 N/m) et ce que chacune suppose.
+- **7a, le défi** : une horloge qui bat la seconde mettrait 2,7 millions d'années pour battre autant que la liaison en une seconde (diviser des puissances de 10).
+- **7a, la carte** : Herschel et l'expérience à refaire ; « vrai ou légende ? » : l'air arrête l'infrarouge (légende, pour l'essentiel de l'air ; Tyndall, Foote).
+- **7b, le défi** : diviser les deux formules (k disparaît, Giac vérifie) ; prévision 4,90 µm, mesure 4,78 µm, 2,4 % ; en « prouver », 4,83 µm et 1 %.
+- **7b, la liaison qui casse** : modèle de Morse ajusté sur 516 N/m ; l'effort plafonne vers 7 nN à 37 pm puis faiblit ; la liaison lâche à 115 pm ; l'énergie plafonne : 431 kJ/mol, soit 7,2 × 10⁻¹⁹ J par molécule ; ce qui explique le dernier pour-cent du défi.
+- **7b, la trouvaille** : le nom de toute la zone, l'oscillateur harmonique (cinq exemples).
+- **7b, la porte** : l'eau qui plie à 6,3 µm, la question de la ligne de l'eau ; en « prouver », 15,9 donc 16, avec les deux prudences (anachronisme, constantes des tables).
+
+À regarder en priorité sur le téléphone : la molette du rythme (trouve-t-on le creux ?), la vibration de la liaison qui casse, la lisibilité des puissances de 10, la durée de chaque moitié.
+
+**Relecture indépendante du 20 novembre 2026.** Tous les nombres et toutes les vérifications Giac ont été recalculés : justes. Corrigés :
+
+- *Important, physique* : la trouvaille du 7b conseillait d'asseoir « quelqu'un de plus lourd » sur la balançoire pour changer son rythme ; une balançoire est un pendule, sa masse ne compte pas. Le conseil dit maintenant le contraire, avec le renvoi au 6a.
+- *Important* : la liaison lâchait à 115 pm, après n'avoir reçu que les trois quarts de l'énergie de liaison. La course va maintenant jusqu'à 300 pm et la liaison lâche à 240 pm (98 % de l'énergie, effort retombé sous 5 % du plafond) ; la courbe d'énergie rejoint son plafond.
+- *Important* : le spectre de l'eau montrait un seul creux là où le texte annonçait deux raies : chaque creux a maintenant sa finesse, et les deux raies O–H se voient.
+- *Important* : le « vrai ou légende ? » du 7a porte maintenant sur « l'azote et l'oxygène » (légende sans discussion : l'air entier contient de la vapeur d'eau) ; le critère est dit justement : la lumière pousse une molécule si sa vibration fait bouger des charges séparées (jamais pour N₂ et O₂ ; pour CO₂, quand il plie).
+- *Important* : la mauvaise réponse « T = f × 1 s » est devenue « T = f », commentée par les unités (des hertz ne sont pas des secondes), sans dévoiler le défi.
+- *Important* : l'animation de la molette sautait à chaque cran ; la phase s'accumule maintenant image après image, et la boucle s'arrête quand plus rien ne bouge.
+- *Mineurs* : « µm » écrit avec \mu pour KaTeX ; micromètres, picomètres et nanonewtons traduits une fois ; « l'oscillateur de Planck » remplacé par « la physique quantique » ; Slough « près de Windsor » partout ; Loomis « environ 16 Å » ; le doublement « sur la bande de 1,76 µm » ; la mesure de 1999 dite « une autre liaison, même ordre de grandeur » ; le plafond du modèle (446 kJ/mol) expliqué face aux 431 kJ/mol des tables ; la formule du rapport ne dévoile plus √(m_D/m_H) avant la réponse ; 4,782 partout ; formules de la trouvaille empilées.
+- *Gardé* : la date de 1260 pour Villard de Honnecourt, celle que donne le Trésor de la langue française (le relecteur la croyait plus ancienne).
 
 ## Épisodes 6a et 6b : ce qui est décidé, ce qui reste à valider
 
@@ -355,6 +389,9 @@ src/episodes/ep5a/         l'épisode 5a, « Les deux jauges » (BancHorizontal 
 src/episodes/ep5b/         l'épisode 5b, « Le lanceur de billes » (GestesGuides : les gestes algébriques par choix)
 src/episodes/ep6a/         l'épisode 6a, « L'horloge qui retarde » (PendulePlein : le pendule de face, sert aussi au 6b)
 src/episodes/ep6b/         l'épisode 6b, « Le clou de Galilée »
+src/lib/liaison.js         le monde des épisodes 7a et 7b : la lumière qui pousse, le spectre, la liaison de Morse
+src/episodes/ep7a/         l'épisode 7a, « La liaison-ressort » (Molecule et Spectre servent aussi au 7b)
+src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -459,6 +496,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 5b (`ep5b`) : `rappel`, `echauffement`, `formule`, `barriere`, `prouver`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 6a (`ep6a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `explorer`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 6b (`ep6b`) : `accroche`, `dispositif`, `echauffement`, `clou`, `effort`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 7a (`ep7a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `rythme`, `mur`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

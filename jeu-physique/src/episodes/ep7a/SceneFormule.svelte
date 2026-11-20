@@ -63,7 +63,7 @@
         { texte: "Diviser les deux membres par T²", bon: true,
           verifications: [["(k)-(4*pi^2*m/T^2)", "((k*T^2)-(4*pi^2*m))/T^2"]],
           explication: "Permis : une durée n'est pas nulle. k est seul." },
-        { texte: "Retrancher T² aux deux membres", consequence: "T² multiplie k, il ne s'y ajoute pas : le retrancher ne le fait pas partir." },
+        { texte: "Retrancher T² des deux membres", consequence: "T² multiplie k, il ne s'y ajoute pas : le retrancher ne le fait pas partir." },
         { texte: "Prendre la racine des deux membres", consequence: "On aurait √k : k ne serait pas seul." }
       ]
     }

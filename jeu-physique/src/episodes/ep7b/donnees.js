@@ -16,8 +16,11 @@ import { LAMBDA_HCL, LAMBDA_DCL, MASSE_H_U, MASSE_D_U } from "../../lib/liaison.
 
 export const ENERGIE_DE_LIAISON = 431;          // kJ/mol, H–Cl (valeur de table)
 export const NOMBRE_D_AVOGADRO = 6.02214e23;    // par mole
-export const ETIREMENT_MAX_PM = 150;            // pm : le bout de la course du doigt
-export const ETIREMENT_DE_RUPTURE_PM = 115;     // pm : la liaison lâche (la force est retombée bien bas)
+export const ETIREMENT_MAX_PM = 300;            // pm : le bout de la course du doigt
+// pm : la liaison lâche. Là, le doigt a fourni 98 % de l'énergie de liaison, et l'effort est
+// retombé à moins de 5 % de son plafond (relecture du 20/11 : à 115 pm, il n'en avait
+// fourni que les trois quarts).
+export const ETIREMENT_DE_RUPTURE_PM = 240;
 
 // ---- Les valeurs ------------------------------------------------------------------------
 export function creerLambdaH() {
@@ -85,5 +88,6 @@ export const ADMIS_DU_DEFI = [
 export const ADMIS_DE_LA_CASSE = [
   "L'énergie de liaison est une valeur de table.",
   "La courbe de la liaison est un modèle, elle aussi (celui de Morse, 1929) : plus juste que le ressort, pas exacte.",
-  "À température ordinaire, une liaison tirée casse avant d'atteindre ce plafond : une mesure faite en 1999 sur une liaison silicium–carbone donne environ 2 nanonewtons."
+  "Le plafond du modèle (4,6 électronvolts, soit 446 kJ/mol) est un peu plus haut que les 431 kJ/mol des tables : même au repos, une liaison garde un peu d'énergie de vibration. C'est une porte fermée, celle de la physique quantique.",
+  "Une mesure faite en 1999 sur une autre liaison, silicium–carbone, donne une rupture vers 2 nanonewtons : le même ordre de grandeur que le plafond de ce modèle."
 ];

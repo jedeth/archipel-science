@@ -125,7 +125,7 @@
         <button class="bouton-principal" disabled={occupe} onclick={verifierRapport}>De combien ?</button>
       {/if}
     {:else if phase === "rapport"}
-      <Formule latex={"\\dfrac{T_D}{T_H} = \\dfrac{2\\pi\\sqrt{m_D/k}}{2\\pi\\sqrt{m_H/k}} = \\sqrt{\\dfrac{m_D}{m_H}}"} bloc />
+      <Formule latex={rapport !== null && rapport.id === "racine" ? "\\dfrac{T_D}{T_H} = \\dfrac{2\\pi\\sqrt{m_D/k}}{2\\pi\\sqrt{m_H/k}} = \\sqrt{\\dfrac{m_D}{m_H}}" : "\\dfrac{T_D}{T_H} = \\dfrac{2\\pi\\sqrt{m_D/k}}{2\\pi\\sqrt{m_H/k}}"} bloc />
       {#if rapportVerifie}<p class="ecran-note">Giac a vérifié : le 2π et la raideur k s'en vont ; il reste la racine du rapport des masses.</p>{/if}
       <Choix reponses={REPONSES_DU_RAPPORT} choisie={rapport} bloque={rapport !== null && rapport.id === "racine"} auChoisir={(r) => { rapport = r; }} />
       {#if rapport !== null}<p class="ecran-encadre" class:detour={rapport.id !== "racine"}>{COMMENTAIRES_DU_RAPPORT[rapport.id]}</p>{/if}
@@ -142,7 +142,7 @@
         Mesuré : <ValeurAffichee valeur={lambdaD} avecSymbole={false} />
       </p>
       <p class="ecran-encadre">
-        La raie a bien reculé, de 3,465 à 4,78 µm : un peu moins loin que prévu. Écart :
+        La raie a bien reculé, de 3,465 à {formaterNombre(LAMBDA_DCL, 3)} µm : un peu moins loin que prévu. Écart :
         {formaterNombre(ecart, 1)} %. C'est la distance entre ton modèle et la mesure. D'où
         vient-elle ?
       </p>
@@ -158,7 +158,7 @@
               Nouvelle prévision : <strong>{formaterNombre(reduite, 2)} µm</strong>. Il ne reste
               que {formaterNombre(ecartReduit, 1)} %. Trois nombres, du plus simple au plus fin :
               {formaterNombre(prevision.nombre, 2)} (le mur), {formaterNombre(reduite, 2)} (la masse
-              réduite), 4,78 (la mesure).
+              réduite), {formaterNombre(LAMBDA_DCL, 3)} (la mesure).
             </p>
           {/if}
         </div>

@@ -154,7 +154,8 @@ export function nombreEnLatex(valeur) {
     nombre = mantisse.replace(",", "{,}") + (exposant === 0 ? "" : "\\times 10^{" + exposant + "}");
   }
   // Le signe % ouvre un commentaire en LaTeX : on l'écrit \% (épisode 6a, des pourcentages).
-  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%") + "}";
+  // Le µ n'est pas dans la police droite de KaTeX : on l'écrit \mu (épisode 7, des micromètres).
+  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{") + "}";
 }
 
 // Écrit la valeur complète en LaTeX : \ell_1 = 16{,}9\,\mathrm{cm}.
