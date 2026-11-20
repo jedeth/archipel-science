@@ -13,6 +13,8 @@ complète et sa licence vérifiée.
 
 | Alan Bean, commandant de Skylab 3, mesurant sa masse sur la chaise oscillante (experiment M172), à bord de Skylab, 1973. Fichier : `public/images/skylab-1973-bean-chaise.jpg` | Épisode 3b, carte souvenir | NASA | Wikimedia Commons, fichier « Skylab 3 Bean measures body mass.jpg », d'après NASA History Office, SP-400, chapitre 7 | Domaine public, œuvre de la NASA (mention relevée sur la fiche Commons le 19 novembre 2026) | https://commons.wikimedia.org/wiki/File:Skylab_3_Bean_measures_body_mass.jpg | **intégrée le 19 novembre 2026**, fichier d'origine (379 × 213, petit : une meilleure numérisation est à chercher sur images.nasa.gov) |
 
+| Page des observations des 13 et 15 janvier 1610 (p. 19 de l'édition), où Galilée voit quatre « petites étoiles » pour la première fois. Fichier : `public/images/galilee-1610-sidereus-13-15-janvier.jpg` (recadrage de la page 44 du PDF, 150 points par pouce) | Épisode 4, carte souvenir | Galilée (Venise, T. Baglioni, 1610) ; numérisation Smithsonian Libraries | archive.org, « Sidereusnuncius00Gali », d'après Smithsonian Libraries, « Sidereus nuncius » | CC0 1.0 (relevé sur la page de la Smithsonian le 20 novembre 2026) | https://library.si.edu/digital-library/book/sidereusnuncius00gali | **intégrée le 20 novembre 2026** (855 × 572) |
+
 État au 18 novembre 2026 : **deux images intégrées**, une par épisode. Une première image avait été essayée pour l'épisode 2, « Huygens clock.png » (l'horloge de Huygens vue de profil, Commons, domaine public). Jérôme l'a écartée : de profil, on n'y voit pas la courbure des lames. Le fichier a été supprimé du projet le 18 novembre 2026.
 
 ## Notes sur l'image de l'épisode 1

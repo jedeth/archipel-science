@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1, 2, 3a et 3b
+# Jeu de physique — épisodes 1 à 4
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -9,11 +9,37 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
 | 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `main`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
+| 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisode 4 : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : le monde (ressort souple, 100 g, lâcher à 4 cm, disque de rayon 4 cm) ; une **molette à crans** ; le niveau **« prouver » codé et facultatif** ; la carte « vrai ou légende ? » du **faux manuscrit du Michigan**. Scénario détaillé : `../EPISODES-4-5.md`, partie I.
+
+**La source principale est le livre lui-même** : le *Sidereus Nuncius* (1610), lu sur l'exemplaire de la Smithsonian (CC0). Il tranche deux points : trois points le 7 janvier ; **quatre pour la première fois le 13** (« *Die decimatertia primum a me quatuor conspectae fuerunt Stellulae* »). L'accroche suit les croquis des 7, 8, 10, 11, 13 et 15 janvier (côtés et ordre ; distances simplifiées).
+
+Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episodes/ep4/donnees.js` et `src/lib/disque.js`) :
+
+- **La molette a un réglage fin.** La bonne vitesse est 1 / 0,9935 = **1,0066** tour par seconde : elle ne tombe sur aucun cran de 0,05. Entre 0,95 et 1,05 apparaissent deux boutons « ± 0,001 ». À 1,007, l'écart reste sous le millimètre pendant cinq tours ; à 1,00, il atteint presque un centimètre.
+- **« Ensemble », c'est à un millimètre près** pendant cinq tours (la lecture de la règle).
+- **Chaque nouveau réglage relance tout du départ** : la masse et le plot repartent ensemble.
+- **Scène 2** : temps arrêté, curseur au vingt-quatrième de tour, trois flèches (rayon, vitesse, accélération) et leurs ombres sur le mur ; le petit graphique compte « positif vers le haut » sur ses deux axes, pour que la droite descende comme dans F = −k x.
+- **Scène 3 (prouver)** : les copies de la flèche vitesse tracent un cercle ; trois écritures de l'accélération, que Giac juge par les unités (2πvT refusé ; v/T accepté par les unités mais il manque le tour) ; les nombres partent de la durée **lue** à la scène 1 : 1,60 m/s² par le cercle et par le ressort.
+- **Scène 4 (prouver)** : six égalités ; à chaque étape, trois gestes, dont un seul mène à T. Un autre geste est montré par sa conséquence. Plus guidé que la scène « isoler k » de l'épisode 1, pour tenir en quelques minutes.
+- **Le défi** : la prévision se place avec un curseur sur la règle ; la réponse « proportionnelle au temps » (1,3 cm) reçoit son explication.
+- **La trouvaille** définit le cosinus comme l'ombre en partant **du bas** (le repère du jeu, positif vers le bas), et le dit.
+- **Pastilles** : satellite, sinus (le voyage *jiva*, *djayb*, *sinus*), cosinus (Gunter, 1620), vérifiées dans le TLF et l'Académie.
+- **La carte** : la page des 13 et 15 janvier du livre, Rømer (1676) en bonus.
+
+À regarder en priorité sur le téléphone :
+
+- la scène 1 : la molette et le réglage fin se touchent-ils bien ? Trouve-t-on sans aide ?
+- la scène 2 : le curseur « instant », et la lisibilité des trois flèches et de leurs ombres ;
+- la durée : sans « prouver », l'épisode doit tenir en dix minutes ; avec, il les dépassera.
 
 ## Épisode 3b : ce qui est décidé, ce qui reste à valider
 
@@ -249,6 +275,17 @@ src/composants/            les morceaux d'écran réutilisables
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
+src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
+  Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
+  donnees.js, histoire.js    la déclaration du concepteur ; l'histoire et ses sources (le livre de 1610)
+  BancOmbre.svelte           le dessin : ressort et masse devant un mur, disque, lampe, ombre
+  Scene1Superposer.svelte    la scène 1 : la molette, l'arrêt sur image, cinq tours chronométrés
+  Scene2Fleches.svelte       la scène 2 : rayon, vitesse, accélération et leurs ombres
+  Scene3Vitesses.svelte      la scène 3 (prouver) : le cercle des vitesses
+  Scene4Preuve.svelte        la scène 4 (prouver) : T = 2π √(m/k) démontrée
+  Defi.svelte                le défi : au sixième de la période ; l'ombre déroulée
+  Accroche, Dispositif, Echauffement, Trouvaille, CarteSouvenir, Porte
 src/episodes/ep3b/         l'épisode 3b, « Peser un astronaute »
   Episode3b.svelte           le chef d'orchestre
   donnees.js                 la déclaration du concepteur : combinaisons, mesures, chaise de Skylab
@@ -338,6 +375,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte`.
 - Épisode 3b (`ep3b`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
 
