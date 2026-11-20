@@ -4,11 +4,21 @@ Rédigé le 20 novembre 2026 par Claude (interface web), sur la branche `concept
 État : **proposition, à valider par Jérôme**. Ce document ne contient aucun code et n'en autorise aucun.
 Il complète `CADRAGE.md`, `CARTE.md`, `CONNAISSANCES-ET-MEMOIRE.md`, `EPISODES-4-5.md`, `EPISODES-6-7.md` et `LIGNES-COURANT-EAU-SCENARIOS.md`, sans les modifier.
 
+## Décision de Jérôme, le 20 novembre 2026
+
+**Les billes d'abord.** Le calorique n'est pas un modèle que le joueur utilise avant de le voir échouer. Il est évoqué dans une optique d'histoire et de philosophie des sciences : comprendre pourquoi une interprétation tirée de ce que nos sens nous donnent a pu passer pour la formulation logique, alors que le mécanisme réel, microscopique, était caché.
+
+Ce que cela change dans ce document :
+
+- les épisodes F3 et F4 fusionnent en une seule enquête, « Le fluide qui n'existait pas ». Le joueur y entre en tenant déjà le modèle des billes (F2), et la question devient : pourquoi a-t-on cru à un fluide pendant un siècle ?
+- la ligne compte donc sept épisodes. Les numéros F5 à F8 sont conservés pour l'instant ;
+- les matériaux de F3 et de F4 (section 7) restent ceux de l'enquête ; les jetons de calorique n'y sont plus qu'une pièce du dossier.
+
 ## À reporter dans les documents de référence, si la ligne est retenue
 
 Ce document n'a touché à aucun d'eux. Voici ce qu'il faudrait y écrire.
 
-- **`CARTE.md`** : une cinquième ligne de huit épisodes (section 4 ci-dessous), ce qui porte la carte de vingt-cinq à trente-trois épisodes ; quatorze jonctions nouvelles (section 8.1) ; la porte fermée « la chaleur » quitte la frontière, et quatre portes y entrent : les machines à feu (Carnot), la répartition des vitesses (Maxwell), le rayonnement, « compter les façons » ; une quatrième idée transversale proposée, « changer d'échelle » (section 8.2).
+- **`CARTE.md`** : une cinquième ligne de sept épisodes (section 4 ci-dessous, après la fusion de F3 et F4), ce qui porte la carte de vingt-cinq à trente-deux épisodes ; quatorze jonctions nouvelles (section 8.1) ; la porte fermée « la chaleur » quitte la frontière, et quatre portes y entrent : les machines à feu (Carnot), la répartition des vitesses (Maxwell), le rayonnement, « compter les façons » ; une quatrième idée transversale proposée, « changer d'échelle » (section 8.2).
 - **`CADRAGE.md`** : en section 5, la porte « amortissement et frottement (vers la chaleur) » mène désormais aux épisodes F4 et F5 ; en section 2, « la place des incertitudes de mesure » reçoit un premier cas concret, la valeur qui tremble (section 5 ci-dessous).
 - **`VUE-D-ENSEMBLE.md`** : un tableau pour la ligne, et le fil « 1800 » complété (Rumford, 1798).
 - **`PASTILLES-ETYMOLOGIQUES.md`** : les mots de la section 10, dont aucun n'est encore vérifié.
@@ -30,7 +40,7 @@ Ce document pose les bases de cette ligne, comme `LIGNE-CHIMIE-EAU.md` l'a fait 
 
 **Trois choses sous un seul mot.** Le mot « chaleur » sert à dire ce que lit le thermomètre (la température), ce qu'un corps contient (son énergie interne) et ce qui passe d'un corps à un autre (le transfert thermique). La confusion vient de là. Elle a une histoire : pendant un siècle, la chaleur a été un fluide que les corps contenaient, le calorique. Le vocabulaire en est resté : calorie, capacité, chaleur latente.
 
-**On ne saute pas le calorique : on le joue, puis on le voit casser.** C'est le choix de la zone du courant (le joueur parie comme les acteurs de l'époque), appliqué ici. Le joueur se sert du fluide, constate qu'il marche pour les mélanges, puis le voit échouer devant un canon que l'on fore.
+**Les billes d'abord, le calorique en enquête.** Le joueur reçoit le modèle des billes dès l'épisode F2. Le fluide de chaleur vient ensuite, comme une enquête d'histoire et de philosophie des sciences : il donnait des nombres justes pour les mélanges, il s'accordait avec ce que l'on sent, et il était faux. La première version de ce document proposait de faire jouer le calorique avant les billes ; Jérôme a tranché autrement (voir en tête).
 
 **Un modèle que l'on compte.** Le gaz est une boîte de billes. La pression est un nombre de chocs, la température une vitesse, l'irréversible un nombre de façons. Le joueur a trois gestes : lancer, mélanger, tirer au sort.
 
@@ -46,7 +56,7 @@ Aucun niveau scolaire n'est visé. La section 8.4 montre que deux systèmes sur 
 
 ## 4. Le fil de la découverte
 
-La ligne suit l'ordre des dates, comme celles du courant et de la mesure.
+La ligne suit l'ordre des dates, comme celles du courant et de la mesure. Depuis la décision du 20 novembre, les lignes F3 et F4 du tableau ne forment plus qu'un épisode d'enquête.
 
 | Épisode | Accroche | Question de départ | Ce que le joueur découvre | Geste de calcul |
 |---|---|---|---|---|
@@ -134,6 +144,8 @@ En application de « ce qui est admis est dit » :
 - **Porte** : « Les billes ne s'arrêtent jamais. Que leur arrive-t-il quand on chauffe la boîte ? »
 
 ### F3 — Le chaud qui se partage
+
+*Depuis la décision du 20 novembre, F3 et F4 fusionnent en une enquête, « Le fluide qui n'existait pas ». Ce qui suit en reste le matériau.*
 
 - **Accroche** : Glasgow, vers 1760. Joseph Black, médecin et professeur, étudie la chaleur depuis quelques années. Sa question : le thermomètre dit-il combien de chaleur un corps a reçu ?
 - **Dispositif** : deux récipients d'eau et un thermomètre ; puis de l'eau et du mercure ; puis de la glace. Ce qu'on admet : rien ne fuit vers l'air ni vers le récipient.
@@ -294,8 +306,8 @@ Deux seront sans doute du second type, celui du mot qui garde la trace d'une id�
 ## 11. Décisions à prendre avec Jérôme
 
 1. Le nom de la ligne : « le feu », « l'agitation », ou autre chose ?
-2. Jouer le calorique avant de le voir casser (F3, F4), ou aller droit aux billes ?
-3. Huit épisodes dans l'ordre des dates, ou d'abord un tronc de quatre (F2, F5, F6, F7) ?
+2. ~~Jouer le calorique avant de le voir casser (F3, F4), ou aller droit aux billes ?~~ **Tranché le 20 novembre 2026 : les billes d'abord ; le calorique en enquête d'histoire et de philosophie des sciences.**
+3. Sept épisodes dans l'ordre des dates, ou d'abord un tronc de quatre (F2, F5, F6, F7) ?
 4. Une boîte à billes plate, avec son facteur admis ?
 5. Accepter le hasard : une manipulation qui ne donne pas deux fois le même résultat ?
 6. Reprendre l'enveloppe scellée, de F2 à F6 ?
