@@ -8,7 +8,7 @@
     3. protéger les zones où Android dessine ses propres barres ;
     4. dessiner l'ascenseur quand la page dépasse de l'écran.
 
-  Chaque épisode est un composant à part (Episode1, Episode2, Episode3a, Episode3b, Episode4, Episode5a, Episode5b, Episode6a), qui porte ses propres
+  Chaque épisode est un composant à part (Episode1, Episode2, Episode3a, Episode3b, Episode4, Episode5a, Episode5b, Episode6a, Episode6b), qui porte ses propres
   étapes et son propre carnet. App ne sait rien de leur contenu.
 
   La fiche d'origine (FicheOrigine) est posée ici une seule fois : elle passe
@@ -26,6 +26,7 @@
   import Episode5a from "./episodes/ep5a/Episode5a.svelte";
   import Episode5b from "./episodes/ep5b/Episode5b.svelte";
   import Episode6a from "./episodes/ep6a/Episode6a.svelte";
+  import Episode6b from "./episodes/ep6b/Episode6b.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -34,7 +35,7 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a };
+  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.
