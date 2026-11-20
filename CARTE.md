@@ -77,7 +77,7 @@ Ces six épisodes sont les six thèmes cités par Jérôme. Ils sont à scénari
 | O5. L'énergie qui s'échange | 1722 | scénario validé |
 | O6a. Le pendule | 1672 | codé, à valider |
 | O6b. Hauteur contre vitesse | 1638 | codé, à valider |
-| O7. La liaison-ressort | — | à scénariser |
+| O7. La liaison-ressort | 1800 | codé (7a et 7b), à valider |
 
 ### Le courant (6)
 

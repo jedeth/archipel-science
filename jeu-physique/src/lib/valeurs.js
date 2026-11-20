@@ -58,6 +58,9 @@ function creerValeur(origine, description) {
     unite: description.unite,
     // "??" veut dire : « si rien n'a été précisé, prendre la valeur de droite ».
     decimales: description.decimales ?? 0,
+    // (épisode 7) true : le nombre s'écrit avec une puissance de 10, 8,65 × 10¹³ ; les
+    // décimales comptent alors celles de la mantisse.
+    scientifique: description.scientifique ?? false,
     origine: origine,
     detail: description.detail ?? "",
     operation: description.operation ?? null,
@@ -113,9 +116,31 @@ export function formaterNombre(nombre, decimales) {
   return nombre.toFixed(decimales).replace(".", ",");
 }
 
+// Découpe un nombre en mantisse et exposant : 8,65e13 donne { mantisse: "8,65", exposant: 13 }.
+// toExponential arrondit la mantisse : 9,999e13 avec deux décimales devient 1,00e14.
+export function decouperScientifique(nombre, decimales) {
+  const [mantisse, exposant] = nombre.toExponential(decimales).split("e");
+  return { mantisse: mantisse.replace(".", ","), exposant: Number(exposant) };
+}
+
+// Les chiffres en exposant, pour écrire 10¹³ en texte simple.
+const EXPOSANTS = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
+// Écrit un nombre en notation scientifique, en texte simple : "8,65 × 10¹³".
+export function formaterScientifique(nombre, decimales) {
+  const { mantisse, exposant } = decouperScientifique(nombre, decimales);
+  if (exposant === 0) { return mantisse; }
+  return mantisse + " × 10" + String(exposant).split("").map((c) => EXPOSANTS[c]).join("");
+}
+
+// Écrit le nombre d'une valeur, avec ou sans puissance de 10 selon la valeur.
+export function nombreEnTexte(valeur) {
+  return valeur.scientifique ? formaterScientifique(valeur.nombre, valeur.decimales) : formaterNombre(valeur.nombre, valeur.decimales);
+}
+
 // Écrit une valeur en texte simple : "16,9 cm".
 export function enTexte(valeur) {
-  return formaterNombre(valeur.nombre, valeur.decimales) + " " + valeur.unite;
+  return nombreEnTexte(valeur) + " " + valeur.unite;
 }
 
 // Écrit la partie « nombre et unité » en LaTeX : 16{,}9\,\mathrm{cm}.
@@ -123,9 +148,14 @@ export function enTexte(valeur) {
 //   - \, est une petite espace entre le nombre et l'unité ;
 //   - \mathrm écrit l'unité en caractères droits, comme le veut l'usage.
 export function nombreEnLatex(valeur) {
-  const nombre = formaterNombre(valeur.nombre, valeur.decimales).replace(",", "{,}");
+  let nombre = formaterNombre(valeur.nombre, valeur.decimales).replace(",", "{,}");
+  if (valeur.scientifique) {
+    const { mantisse, exposant } = decouperScientifique(valeur.nombre, valeur.decimales);
+    nombre = mantisse.replace(",", "{,}") + (exposant === 0 ? "" : "\\times 10^{" + exposant + "}");
+  }
   // Le signe % ouvre un commentaire en LaTeX : on l'écrit \% (épisode 6a, des pourcentages).
-  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%") + "}";
+  // Le µ n'est pas dans la police droite de KaTeX : on l'écrit \mu (épisode 7, des micromètres).
+  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{") + "}";
 }
 
 // Écrit la valeur complète en LaTeX : \ell_1 = 16{,}9\,\mathrm{cm}.

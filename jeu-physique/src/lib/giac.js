@@ -131,7 +131,9 @@ export function uniteEnEcritureGiac(unite) {
 // toFixed fixe le nombre de chiffres après la virgule, pour ne pas envoyer
 // à Giac des écritures comme 16.900000000000002.
 export function enEcritureGiac(valeur) {
-  return valeur.nombre.toFixed(valeur.decimales) + uniteEnEcritureGiac(valeur.unite);
+  // Une valeur en notation scientifique part avec sa puissance de 10 : 1.16e-14_s.
+  const nombre = valeur.scientifique ? valeur.nombre.toExponential(valeur.decimales) : valeur.nombre.toFixed(valeur.decimales);
+  return nombre + uniteEnEcritureGiac(valeur.unite);
 }
 
 // Fait faire à Giac une opération entre deux valeurs qui portent des unités.
