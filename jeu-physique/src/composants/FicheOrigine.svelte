@@ -8,7 +8,8 @@
     - valeur calculée : par quelle opération, à partir de quelles valeurs.
                         Ces valeurs sont elles-mêmes touchables : on remonte ainsi
                         la chaîne jusqu'aux lectures et aux valeurs admises ;
-    - valeur admise   : pourquoi on l'accepte sans la mesurer.
+    - valeur admise   : pourquoi on l'accepte sans la mesurer ;
+    - valeur comptée  : comptée un par un (des atomes), donc exacte (ligne de l'eau).
 
   Ce composant est posé une seule fois, dans App.svelte. Il se montre ou se cache
   tout seul selon le contenu de "fiche" (voir src/lib/fiche.svelte.js).
@@ -58,7 +59,7 @@
 
       <p class="sources">
         En remontant toute la chaîne, cette valeur repose sur {nombreDeSources}
-        {nombreDeSources > 1 ? "valeurs lues ou admises" : "valeur lue ou admise"}.
+        {nombreDeSources > 1 ? "valeurs lues, comptées ou admises" : "valeur lue, comptée ou admise"}.
       </p>
     {/if}
 
@@ -92,6 +93,7 @@
   .fiche.lue      { border-top-color: var(--lue); }
   .fiche.calculee { border-top-color: var(--calculee); }
   .fiche.admise   { border-top-color: var(--admise); }
+  .fiche.comptee  { border-top-color: var(--comptee); }
 
   .origine {
     margin: 0 0 8px 0;
@@ -104,6 +106,7 @@
   .lue .origine      { color: var(--lue); }
   .calculee .origine { color: var(--calculee); }
   .admise .origine   { color: var(--admise); }
+  .comptee .origine  { color: var(--comptee); }
 
   .grand {
     font-size: 24px;

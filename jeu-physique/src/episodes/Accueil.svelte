@@ -89,6 +89,17 @@
       resume: "Un hydrogène deux fois plus lourd : où sera la raie ? Puis tire sur une liaison jusqu'à la casser, et découvre le nom de tout ce que tu as joué."
     }
   ];
+
+  // La ligne de l'eau (20 novembre 2026) : des molécules en trois dimensions, qu'on défait et
+  // qu'on refait au doigt.
+  const EAU = [
+    {
+      id: "c1",
+      numero: "Épisode C1",
+      titre: "Des bulles dans l'eau",
+      resume: "Londres, 1800. Une pile toute neuve, une goutte d'eau, des bulles. Peut-on défaire l'eau ? Défais des molécules au doigt, en trois dimensions."
+    }
+  ];
 </script>
 
 <div class="accueil">
@@ -112,6 +123,16 @@
       <span class="jouer">Jouer</span>
     </button>
   {/each}
+
+  <p class="zone ligne">L'eau</p>
+  {#each EAU as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
 </div>
 
 <style>
@@ -126,6 +147,8 @@
   .accueil {
     padding: calc(16px + env(safe-area-inset-top)) 16px 24px 16px;
   }
+
+  .zone.ligne { margin: 22px 0 8px 0; }
 
   .zone {
     margin: 0;

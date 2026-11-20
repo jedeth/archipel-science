@@ -29,6 +29,7 @@
   import Episode6b from "./episodes/ep6b/Episode6b.svelte";
   import Episode7a from "./episodes/ep7a/Episode7a.svelte";
   import Episode7b from "./episodes/ep7b/Episode7b.svelte";
+  import EpisodeC1 from "./episodes/c1/EpisodeC1.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -37,7 +38,7 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b };
+  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.

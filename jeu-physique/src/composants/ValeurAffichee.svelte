@@ -64,6 +64,7 @@
   .valeur.lue      { border-left-color: var(--lue); }
   .valeur.calculee { border-left-color: var(--calculee); }
   .valeur.admise   { border-left-color: var(--admise); }
+  .valeur.comptee  { border-left-color: var(--comptee); }
 
   /* Un léger enfoncement quand le doigt appuie. */
   .valeur:active {

@@ -22,6 +22,7 @@
   --lue: #0b6e4f;             /* vert : lue sur un instrument */
   --calculee: #6a3fa0;        /* violet : calculée */
   --admise: #a35a00;          /* brun orangé : admise */
+  --comptee: #1565a8;         /* bleu : comptée un par un (des atomes), exacte */
 
   /* Une couleur par flèche de force (scène 2). Là encore, la couleur ne suffit jamais :
      le nom de chaque force est écrit à côté de sa flèche. */

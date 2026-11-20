@@ -34,14 +34,18 @@
 export const ORIGINES = {
   LUE: "lue",
   CALCULEE: "calculee",
-  ADMISE: "admise"
+  ADMISE: "admise",
+  // (ligne de l'eau, LIGNE-CHIMIE-EAU.md, décision 3) Un nombre d'objets compté un par un,
+  // des atomes par exemple : exact, sans incertitude, ce qui le distingue d'une valeur lue.
+  COMPTEE: "comptee"
 };
 
 // Le mot montré au joueur pour chaque origine.
 export const LIBELLES_ORIGINE = {
   lue: "valeur lue",
   calculee: "valeur calculée",
-  admise: "valeur admise"
+  admise: "valeur admise",
+  comptee: "valeur comptée"
 };
 
 // Un compteur qui donne un numéro différent à chaque valeur créée.
@@ -73,6 +77,11 @@ function creerValeur(origine, description) {
 // Une valeur relevée sur un instrument.
 export function creerValeurLue(description) {
   return creerValeur(ORIGINES.LUE, description);
+}
+
+// Une valeur comptée un par un (des atomes) : exacte.
+export function creerValeurComptee(description) {
+  return creerValeur(ORIGINES.COMPTEE, description);
 }
 
 // Une valeur acceptée sans la mesurer.
