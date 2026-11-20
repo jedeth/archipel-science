@@ -79,3 +79,12 @@ describe("l'écriture d'une valeur", () => {
     expect(enLatex(l1)).toBe("\\ell_1 = 16{,}9\\,\\mathrm{cm}");
   });
 });
+
+// Épisode 6a : une unité « % » doit être écrite \% pour KaTeX (sinon tout ce qui suit est un commentaire).
+import { creerValeurAdmise as admise6a, nombreEnLatex as enLatex6a } from "./valeurs.js";
+describe("une valeur en pourcentage", () => {
+  it("écrit le signe % comme LaTeX l'attend", () => {
+    const v = admise6a({ symbole: "a", nom: "part", nombre: 0.17, unite: "%", decimales: 2 });
+    expect(enLatex6a(v)).toBe("0{,}17\\,\\mathrm{\\%}");
+  });
+});

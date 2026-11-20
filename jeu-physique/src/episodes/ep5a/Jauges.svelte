@@ -17,7 +17,8 @@
     total = null,           // (facultatif) le total, en carreaux : un trait en travers des deux barres
     afficherNombres = false,// écrire la valeur de chaque jauge (à l'arrêt sur image)
     unite = "carreaux",     // « carreaux » ou « mJ »
-    parCarreau = 1          // combien vaut un carreau dans l'unité affichée (0,2 pour des mJ)
+    parCarreau = 1,         // combien vaut un carreau dans l'unité affichée (0,2 pour des mJ)
+    nomDroite = "ressort"   // le nom de la seconde jauge : « ressort » (5a, 5b) ou « hauteur » (6b)
   } = $props();
 
   const HAUTEUR = 96;       // la hauteur d'une barre pleine, en points de dessin
@@ -32,7 +33,7 @@
 </script>
 
 <div class="jauges" aria-live="off">
-  <svg viewBox="0 0 160 124" role="img" aria-label="Deux jauges : mouvement et ressort">
+  <svg viewBox="0 0 160 124" role="img" aria-label={"Deux jauges : mouvement et " + nomDroite}>
     <!-- Les deux barres vides, avec un trait tous les quatre carreaux. -->
     {#each [20, 90] as x (x)}
       <rect x={x} y="8" width="50" height={HAUTEUR} class="vide" />
@@ -49,11 +50,11 @@
       <text x="150" y={8 + HAUTEUR - hauteur(total) + 3} class="t-total">total</text>
     {/if}
     <text x="45" y="118" class="nom">mouvement</text>
-    <text x="115" y="118" class="nom">ressort</text>
+    <text x="115" y="118" class="nom">{nomDroite}</text>
   </svg>
   {#if afficherNombres}
     <p class="nombres">
-      mouvement {ecrire(mouvement)} + ressort {ecrire(ressort)} = <strong>{ecrire(mouvement + ressort)} {unite}</strong>
+      mouvement {ecrire(mouvement)} + {nomDroite} {ecrire(ressort)} = <strong>{ecrire(mouvement + ressort)} {unite}</strong>
     </p>
   {/if}
 </div>

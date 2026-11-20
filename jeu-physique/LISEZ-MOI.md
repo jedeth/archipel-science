@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1 à 5
+# Jeu de physique — épisodes 1 à 6
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -11,12 +11,43 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `main`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
 | 5a. Les deux jauges | **écrit en entier** le 20 novembre 2026. Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 5b. Le lanceur de billes | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| 6a. L'horloge qui retarde | **écrit en entier** le 20 novembre 2026, preuve des triangles comprise (facultative). Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| 6b. Le clou de Galilée | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisodes 6a et 6b : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : les **triangles semblables** sont montrés animés (niveau « voir ») et la proportion s'écrit au niveau « prouver », facultatif ; on **garde les quatre longueurs** (25, 50, 75 cm et 1 m) mais on allège le reste : deux billes (50 et 100 g), un seul écart refait (8°), un bouton « accéléré ». Scénarios : `../EPISODE-6-PENDULE.md` et `../EPISODES-6-7.md`.
+
+**Sources de première main** : Newton, *Principia*, livre III, propositions XIX (le rapport 230 à 229) et XX (l'horloge de Richer, « 2′ 28″ » par jour, le pendule raccourci d'« une ligne et un quart ») ; Galilée, *Discorsi* (Leyde, 1638), troisième journée, le pendule au clou, traduction Crew et de Salvio ; la figure du livre pour la carte du 6b (domaine public, `CREDITS-IMAGES.md`). Étymologies : Trésor de la langue française (pendule, gravité, penser, potentiel).
+
+Recommandations du scénario appliquées par Claude, **à valider par Jérôme** :
+
+- **6a, g change d'origine** : la fiche de g de l'épisode 1 (admise) se retourne et devient calculée, avec sa généalogie (une longueur lue, une durée lue, deux lois).
+- **6a, le monde** : cinq allers-retours chronométrés, écarts de 8° au plus ; 5,02 s, 7,09 s, 8,69 s et 10,03 s pour les quatre fils ; T² en fonction de L est une droite par l'origine, de pente 4,02 s²/m.
+- **6a, les flèches** : le poids partagé en deux ; les triangles des longueurs et des forces superposés ; raideur équivalente m g / L (3,92 N/m, « presque 4 ») ; au niveau « prouver », deux gestes vers la proportion, puis l'arc et l'écart horizontal à 60° (17 % d'écart).
+- **6a, la formule** : cinq gestes guidés de T = 2π √(m/k) jusqu'à g = 4π² L / T² ; Giac trouve 9,81 N/kg avec le fil de 1 m.
+- **6a, le défi de Richer** : 148 s sur 86 400 = 0,17 % de période en plus ; le rapport des deux formules (vérifié par Giac) ; la pesanteur baisse du double, 0,34 % ; g à Cayenne 9,776 N/kg. La carte donne en bonus l'écart entre les 148 s de 1672 et les quelque 128 s qu'on attendrait aujourd'hui ; elle ne tranche pas l'origine exacte du chiffre de Newton (pas de « vrai ou légende ? » là-dessus).
+- **6b, la ligne CD** : fil de 50 cm, lâcher à 20 cm ; clous à 10, 20, 30 cm : la bille remonte toujours à la ligne, deux jauges « hauteur » et « mouvement » s'échangent ; le clou à 40 cm avec un lâcher à 25 cm : le fil s'enroule, **montré, pas expliqué**.
+- **6b, l'effort** : un curseur soulève la bille ; la flèche garde la même longueur ; l'aire est un rectangle (le triangle est refusé par sa conséquence) ; Giac : 196 mJ pour 100 g et 20 cm.
+- **6b, la formule et le défi** : trois gestes de ½ m v² = m g h jusqu'à v = √(2 g h) ; 1,98 m/s (7,1 km/h) lu par une barrière ; une balançoire de 2,5 m à 45° : 3,8 m/s. g s'écrit en N/kg.
+- **6b, la carte** : la figure de 1638, la citation de Galilée traduite pour le jeu ; « vrai ou légende ? » : la balle remonte exactement jusqu'à la ligne (presque).
+
+À regarder en priorité sur le téléphone : le rythme des mesures du 6a (même en accéléré), la lisibilité des triangles superposés, le clou qui s'enroule, la durée de chaque épisode.
+
+**Relecture indépendante du 20 novembre 2026.** Corrigés :
+
+- *Important, physique* : le triangle des forces du 6a découpait le poids à l'horizontale, ce qui ne donnait pas F / (m g) = x / L. Le poids est maintenant partagé **perpendiculairement au fil** (F = m g sin θ) ; le triangle des forces s'agrandit **et se retourne** pour recouvrir celui des longueurs (le poids sur le fil, F sur l'écart) : la proportion est exacte, et l'approximation des petits écarts n'est plus que « l'arc ≈ l'écart horizontal ».
+- *Important* : « tenue immobile » contredisait « deux forces » (la main en est une troisième) : la bille « vient d'être lâchée ». À 60°, c'est l'écart horizontal qui est 17 % plus court que l'arc (l'arc est 21 % plus long).
+- *Important, histoire* : sans clou, Galilée écrit lui-même « presque » (l'air et le fil) ; « exactement » n'arrive qu'avec les clous. La citation, la légende de la figure et le « vrai ou légende ? » le disent ; ils notent aussi que le clou F de la figure est sous la ligne, là où un vrai fil se détendrait.
+- *Important, histoire* : Galilée n'a pas fait l'expérience aveugle en 1638 : c'est l'année du livre. Newton « rapporte » les 148 s dans ses Principia (la source lue est la 3e édition, pas celle de 1687).
+- *Mineurs* : vérifications Giac des gestes « élever au carré » (6a) et « racine » (6b) remplacées par de vraies vérifications par différences ; lâcher du clou trop bas porté à 27 cm (2,5 fois le fil restant, avec de la marge) ; la carte de Richer dit que le réglage d'une ligne un quart ne rattrape qu'environ 123 s ; étymologie : deux verbes latins, pendēre et pendĕre ; Sienne puis Arcetri à la fin de 1633 ; « triangles semblables, cousins de Thalès » ; la tige de l'horloge (et non le fil) ; consigne propre au passage à 60° ; message d'erreur Giac effacé après un nouvel essai ; le clou dessiné dès le pari du 6b ; carte d'accueil « Épisode 6, suite » ; un mot propre à chaque avis du « vrai ou légende ? ».
+- *Gardé, à vérifier sur le texte* : Molière et « centre de gravité » dans *Les Femmes savantes* (1672), tiré du Trésor de la langue française.
 
 ## Épisodes 5a et 5b : ce qui est décidé, ce qui reste à valider
 
@@ -322,6 +353,8 @@ src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
 src/lib/energie.js         le monde des épisodes 5a et 5b : le ressort couché, ses deux énergies, les jauges
 src/episodes/ep5a/         l'épisode 5a, « Les deux jauges » (BancHorizontal et Jauges servent aussi au 5b)
 src/episodes/ep5b/         l'épisode 5b, « Le lanceur de billes » (GestesGuides : les gestes algébriques par choix)
+src/episodes/ep6a/         l'épisode 6a, « L'horloge qui retarde » (PendulePlein : le pendule de face, sert aussi au 6b)
+src/episodes/ep6b/         l'épisode 6b, « Le clou de Galilée »
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -424,6 +457,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 3b (`ep3b`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 5a (`ep5a`) : `accroche`, `dispositif`, `echauffement`, `jauges`, `effort`, `trouvaille`, `carte`, `porte`.
 - Épisode 5b (`ep5b`) : `rappel`, `echauffement`, `formule`, `barriere`, `prouver`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 6a (`ep6a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `explorer`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 6b (`ep6b`) : `accroche`, `dispositif`, `echauffement`, `clou`, `effort`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

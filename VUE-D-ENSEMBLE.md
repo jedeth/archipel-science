@@ -18,8 +18,8 @@ Rédigée le 19 novembre 2026 par Claude, à la demande de Jérôme (« j'ai bes
 | **3b** | **Peser un astronaute** | Skylab, 1973 | $T = 2\pi\sqrt{m/k}$, par les unités puis les mesures | **codé le 19/11**, à essayer | `jeu-physique/LISEZ-MOI.md` |
 | 4 | Les lunes de Jupiter | Padoue, 1610 | l'oscillation est l'ombre d'un cercle ; le cosinus | scénario détaillé | `EPISODES-4-5.md`, partie I |
 | 5 | Les deux jauges | Leyde, 1722 | $\tfrac12 m v^2 + \tfrac12 k x^2$ ne change pas | scénario détaillé | `EPISODES-4-5.md`, partie II |
-| 6a | L'horloge qui retarde | Cayenne, 1672 | $T = 2\pi\sqrt{L/g}$ ; on **mesure** $g$ | scénario détaillé | `EPISODES-6-7.md` |
-| 6b | Le clou de Galilée | 1638 | $m\,g\,h$, puis $v = \sqrt{2gh}$ | scénario détaillé | `EPISODES-6-7.md` |
+| 6a | L'horloge qui retarde | Cayenne, 1672 | $T = 2\pi\sqrt{L/g}$ ; on **mesure** $g$ | **codé** (20/11), à essayer | `EPISODES-6-7.md` |
+| 6b | Le clou de Galilée | 1638 | $m\,g\,h$, puis $v = \sqrt{2gh}$ | **codé** (20/11), à essayer | `EPISODES-6-7.md` |
 | 7 | La liaison-ressort | Herschel, 1800 | une liaison chimique est un ressort (H–Cl, ~500 N/m) | **scénarisé pour la première fois** | `EPISODES-6-7.md` |
 
 ### La ligne de la mesure (les mathématiques)

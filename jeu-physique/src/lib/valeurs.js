@@ -124,7 +124,8 @@ export function enTexte(valeur) {
 //   - \mathrm écrit l'unité en caractères droits, comme le veut l'usage.
 export function nombreEnLatex(valeur) {
   const nombre = formaterNombre(valeur.nombre, valeur.decimales).replace(",", "{,}");
-  return nombre + "\\,\\mathrm{" + valeur.unite + "}";
+  // Le signe % ouvre un commentaire en LaTeX : on l'écrit \% (épisode 6a, des pourcentages).
+  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%") + "}";
 }
 
 // Écrit la valeur complète en LaTeX : \ell_1 = 16{,}9\,\mathrm{cm}.

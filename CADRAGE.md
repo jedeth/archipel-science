@@ -265,7 +265,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 
 - **POC** : test du premier jour (Giac en WebAssembly dans la WebView Android), puis développement de l'épisode 1.
 - Déclarer, pour l'épisode 1, l'origine de chaque valeur de départ (lue ou admise) et les lois utilisées. C'est un choix de concepteur, à faire avec Jérôme.
-- Scénariser les épisodes 6 (pendule, bascule vers l'énergie potentielle de pesanteur) et 7 (liaison-ressort).
+- Épisodes 6a et 6b (pendule, bascule vers l'énergie potentielle de pesanteur) **écrits le 20 novembre 2026**, à essayer sur le téléphone ; reste l'épisode 7 (liaison-ressort), scénarisé dans `EPISODES-6-7.md`.
 - Ajouter dans les épisodes 1 à 4 la scène montrant que la pesanteur ne fait que déplacer la position de repos du ressort vertical.
 - Tester la matrice sur l'épisode de chimie.
 - Vérifier chaque anecdote et chaque image sur une source avant intégration.

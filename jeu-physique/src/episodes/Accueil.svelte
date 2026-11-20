@@ -63,6 +63,18 @@
       numero: "Épisode 5, suite",
       titre: "Le lanceur de billes",
       resume: "Les jauges savent-elles prédire une vitesse ? Une formule, une barrière lumineuse, et un lanceur à régler pour que la bille parte à 1 m/s tout juste."
+    },
+    {
+      id: "ep6a",
+      numero: "Épisode 6",
+      titre: "L'horloge qui retarde",
+      resume: "Cayenne, 1672. Une horloge réglée à Paris retarde de deux minutes et demie par jour, sans être cassée. Avec un fil, une bille et un chronomètre, trouve pourquoi."
+    },
+    {
+      id: "ep6b",
+      numero: "Épisode 6, suite",
+      titre: "Le clou de Galilée",
+      resume: "Un mur, un clou, un fil et une balle de plomb : dans le dernier livre de Galilée, un clou raccourcit le pendule en plein vol. La balle remonte-t-elle moins haut ?"
     }
   ];
 </script>
