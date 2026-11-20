@@ -45,6 +45,12 @@
       numero: "Épisode 3, suite",
       titre: "Peser un astronaute",
       resume: "En orbite, 1973. Dans la station Skylab, une balance n'indique rien. Avec un ressort, une chaise et un chronomètre, invente la balance qui marche là-haut."
+    },
+    {
+      id: "ep4",
+      numero: "Épisode 4",
+      titre: "Les lunes de Jupiter",
+      resume: "Padoue, 1610. Un professeur voit de petits points aller et venir près de Jupiter, nuit après nuit. Avec un ressort, un disque et une lampe, découvre ce qu'ils font vraiment."
     }
   ];
 </script>

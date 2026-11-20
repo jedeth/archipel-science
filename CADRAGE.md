@@ -239,6 +239,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Trouvaille** : mouvement sinusoïdal ; cosinus défini comme l'ombre d'un point sur un cercle de rayon 1. Parler en fractions de tour plutôt qu'en radians.
 - **Carte** : les croquis de Galilée dans le *Sidereus Nuncius* (1610). Bonus : Rømer, 1676, et la vitesse finie de la lumière.
 - **Porte** : « Aux extrémités, la masse s'arrête un bref instant avant de faire demi-tour. Où est passé son mouvement ? »
+- **Titre retenu le 19 novembre 2026** : « Les lunes de Jupiter », puis « L'ombre du cercle ». **Écrit le 20 novembre 2026**, niveau « prouver » facultatif compris, à essayer sur le téléphone ; décisions et propositions dans `jeu-physique/LISEZ-MOI.md`. **Correction de l'accroche d'après le livre de 1610** : le 7 janvier, Galilée voit trois points, et quatre pour la première fois le 13.
 - **Points fragiles** : la scène 3 est abstraite ; on admet que deux mouvements de même loi d'accélération et de même départ sont identiques.
 
 ### Épisode 5 — L'énergie qui s'échange
