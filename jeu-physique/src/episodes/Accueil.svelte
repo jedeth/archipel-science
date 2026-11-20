@@ -51,6 +51,18 @@
       numero: "Épisode 4",
       titre: "Les lunes de Jupiter",
       resume: "Padoue, 1610. Un professeur voit de petits points aller et venir près de Jupiter, nuit après nuit. Avec un ressort, un disque et une lampe, découvre ce qu'ils font vraiment."
+    },
+    {
+      id: "ep5a",
+      numero: "Épisode 5",
+      titre: "Les deux jauges",
+      resume: "Leyde, 1722. Des boules de laiton tombent dans l'argile. Aux extrémités, la masse du ressort s'arrête : où est passé son mouvement ? Deux jauges vont te le montrer."
+    },
+    {
+      id: "ep5b",
+      numero: "Épisode 5, suite",
+      titre: "Le lanceur de billes",
+      resume: "Les jauges savent-elles prédire une vitesse ? Une formule, une barrière lumineuse, et un lanceur à régler pour que la bille parte à 1 m/s tout juste."
     }
   ];
 </script>
