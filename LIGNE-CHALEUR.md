@@ -14,6 +14,10 @@ Ce que cela change dans ce document :
 - la ligne compte donc sept épisodes. Les numéros F5 à F8 sont conservés pour l'instant ;
 - les matériaux de F3 et de F4 (section 7) restent ceux de l'enquête ; les jetons de calorique n'y sont plus qu'une pièce du dossier.
 
+**Orientation confirmée le même jour.** Le modèle de physique statistique doit être déployé le plus simplement possible, dès qu'on le peut dans le parcours, avec des résultats et des calculs simples.
+
+Lecture proposée par Claude, à valider : les trois épisodes qui portent le modèle (F2, F6, F7) sont le cœur de la ligne, et chacun se conclut par un nombre que le joueur calcule lui-même : la vitesse des billes de l'air (485 m/s), l'énergie de leur mouvement dans un litre d'air (152 J), le nombre de façons de répartir dix billes en deux moitiés égales (252). L'ordre des épisodes n'a pas encore été revu en ce sens.
+
 ## À reporter dans les documents de référence, si la ligne est retenue
 
 Ce document n'a touché à aucun d'eux. Voici ce qu'il faudrait y écrire.
