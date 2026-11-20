@@ -256,6 +256,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Trouvaille** : énergie cinétique, énergie potentielle élastique, travail, conservation.
 - **Carte** : Émilie du Châtelet et les billes de 's Gravesande ; la profondeur quadruple quand la vitesse double, ce qui tranche pour $m\,v^2$ contre $m\,v$. Bonus : le mot « énergie » au sens moderne date de Thomas Young, 1807.
 - **Porte** : « Un pendule échange de la hauteur contre de la vitesse. Est-ce le même oscillateur, déguisé ? »
+- **Écrit le 20 novembre 2026, coupé en deux épisodes** (décision de Jérôme) : 5a « Les deux jauges » (jauges, effort, triangle) et 5b « Le lanceur de billes » (formule, barrière, portrait de phase au niveau « prouver », défi). À essayer sur le téléphone ; décisions et propositions dans `jeu-physique/LISEZ-MOI.md`.
 - **Points fragiles** : le facteur ½ de l'énergie cinétique n'est justifié qu'au niveau « prouver » ; le frottement est absent alors qu'un vrai ressort finit par s'arrêter (à signaler comme porte fermée vers la chaleur) ; le téléphone ne rend pas l'effort, seulement des substituts.
 
 ---

@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1 à 4
+# Jeu de physique — épisodes 1 à 5
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -9,12 +9,37 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 1. Le ressort de Hooke | **joué en entier et validé par Jérôme sur son téléphone**, branche `main` |
 | 2. L'isochronisme | **écrit en entier**, branche `main`. Essayé par Jérôme sur son téléphone le 18 novembre 2026 ; ses retours de détail restent à préciser. |
 | 3a. Masse et raideur | **écrit en entier** le 19 novembre 2026, branche `main`. Vérifié sur ordinateur (tests, épisode joué par script dans Chrome au format du téléphone). **À essayer sur le téléphone.** |
+| 5a. Les deux jauges | **écrit en entier** le 20 novembre 2026. Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| 5b. Le lanceur de billes | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Épisodes 5a et 5b : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : **l'épisode 5 est coupé en deux**, 5a (les jauges, l'effort et le triangle) et 5b (la formule, la vitesse, le portrait de phase, le lanceur) ; **la vibration** du téléphone à la scène de l'effort ; **l'accroche garde la phrase du cadrage** sur Émilie du Châtelet ; les gestes algébriques **par choix**, comme la preuve de l'épisode 4. Scénario : `../EPISODES-4-5.md`, partie II.
+
+**Sources de première main** : Thomas Young, 1807, p. 78 (« *The term energy may be applied… to the product of the mass… into the square… of its velocity* » : l'énergie de Young est m v², sans le ½ ; l'image de la carte du 5a) ; le *Dictionary of Scientific Biography* pour 's Gravesande (proposition X, citée en français, et la machine d'Orffyreus) et pour Coriolis (le ½, « simple affaire de coefficient »).
+
+Une réserve sur l'accroche du 5a, gardée par décision de Jérôme : le rédacteur du scénario a lu le livre de 1740 et relève que du Châtelet s'y appuie surtout sur des ressorts fermés, et note que ses adversaires récusaient les expériences d'enfoncement. La carte souvenir raconte donc aussi les ressorts, sans contredire l'accroche.
+
+Propositions de Claude, **à valider par Jérôme** :
+
+- **5a, le monde** (`src/lib/energie.js`, `src/episodes/ep5a/donnees.js`) : le ressort souple et 100 g, couchés ; la règle part du mur, le repos est à 20 cm ; on tire la masse au doigt (anneau), au demi-centimètre ; il faut lâcher à 4 cm, puis à 8 cm.
+- **5a, les jauges** en haut de l'écran, en carreaux (un carreau = 0,2 mJ, révélé à la scène de l'effort) ; trois arrêts sur image ; un bouton « ralenti » (× 1/4) ; les lectures sont des valeurs lues.
+- **5a, l'effort** : le doigt pousse la masse vers le mur ; le téléphone vibre un peu plus à chaque demi-centimètre (`navigator.vibrate`, sans effet hors d'Android) ; le graphique force-compression se construit ; seize bandes remplissent le triangle ; trois façons de calculer l'aire, que Giac juge (le rectangle donne 6,4 mJ, la force est refusée) ; puis « pourquoi quatre » : quatre petits triangles dans le grand.
+- **5a, la carte** : 's Gravesande et l'argile, du Châtelet et ses ressorts, Orffyreus ; « vrai ou légende ? » : Young appelle énergie la moitié de m v² (légende, image à l'appui).
+- **5b, le titre** : « Le lanceur de billes », puis « L'énergie et la vitesse ». Pas d'accroche historique (un rappel du 5a à la place).
+- **5b, la formule** : la loi des jauges, ½ m v² + ½ k x² = ½ k A² (le ½ de ½ m v² est admis), puis quatre gestes guidés jusqu'à v = A √(k/m) ; 25,30 cm/s.
+- **5b, la barrière lumineuse** lit 25,3 cm/s (vitesse moyenne sur 2 mm, dit dans « ce qu'on admet ») ; Giac vérifie que A √(k/m) est bien le 2πA/T de l'épisode 4.
+- **5b, « prouver »** (facultatif) : le geste « retrancher » donne 21,9 cm/s à 2 cm, l'instant du défi de l'épisode 4 ; le portrait de phase passe de l'ellipse au cercle ; Pythagore sur ce cercle, multiplié par ½ k, redonne la loi des jauges : le ½ vient du triangle.
+- **5b, le défi** : trois gestes jusqu'à x = v √(m/k), 7,91 cm ; un curseur règle la compression ; la barrière de sortie lit la vitesse (7,9 cm → 1,00 m/s ; 4 cm → 0,51 m/s).
+- **5b, la carte** : Coriolis, 1829, le ½ ; « vrai ou légende ? » : le ½ a été mesuré (légende).
+
+À regarder en priorité sur le téléphone : le geste « tirer l'anneau » et « pousser vers le mur » ; la vibration ; la lisibilité des jauges ; la durée de chaque moitié.
 
 ## Épisode 4 : ce qui est décidé, ce qui reste à valider
 
@@ -283,6 +308,9 @@ src/composants/            les morceaux d'écran réutilisables
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
 src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/lib/energie.js         le monde des épisodes 5a et 5b : le ressort couché, ses deux énergies, les jauges
+src/episodes/ep5a/         l'épisode 5a, « Les deux jauges » (BancHorizontal et Jauges servent aussi au 5b)
+src/episodes/ep5b/         l'épisode 5b, « Le lanceur de billes » (GestesGuides : les gestes algébriques par choix)
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -383,6 +411,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 2 (`ep2`) : `accroche`, `dispositif`, `pesanteur`, `echauffement`, `scene1`, `scene2`, `scene3`, `formule`, `scene4`, `trouvaille`, `carte`, `porte`.
 - Épisode 3a (`ep3a`) : `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `trouvaille`, `porte`.
 - Épisode 3b (`ep3b`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode 5a (`ep5a`) : `accroche`, `dispositif`, `echauffement`, `jauges`, `effort`, `trouvaille`, `carte`, `porte`.
+- Épisode 5b (`ep5b`) : `rappel`, `echauffement`, `formule`, `barriere`, `prouver`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
