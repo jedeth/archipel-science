@@ -14,9 +14,8 @@
 <script>
   import Formule from "../../composants/Formule.svelte";
   import Compteur from "../../composants/Compteur.svelte";
-  import Admis from "../../composants/Admis.svelte";
   import { equationEnLatex, compterCote } from "../../lib/paillasse.js";
-  import { GESTES_DE_LA_FORMULE, ADMIS_DE_LA_FORMULE } from "./donnees.js";
+  import { GESTES_DE_LA_FORMULE } from "./donnees.js";
 
   let { auContinuer } = $props();
 
@@ -77,7 +76,6 @@
           devant les formules disent combien de molécules ; une formule, elle, ne change jamais.
           Deux dihydrogènes pour un dioxygène : les deux tubes.
         </p>
-        <Admis phrases={ADMIS_DE_LA_FORMULE} />
         <button class="bouton-principal" onclick={auContinuer}>Le défi</button>
       {:else}
         <p class="ecran-note">Les lignes du tableau deviennent vertes quand le compte est juste.</p>

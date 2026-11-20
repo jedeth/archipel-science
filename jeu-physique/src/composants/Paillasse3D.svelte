@@ -6,7 +6,7 @@
   (import dynamique : les autres épisodes ne la téléchargent pas).
 
   Elle DESSINE l'état de lib/paillasse.js et TRANSMET les gestes ; elle ne décide de rien :
-    - DÉCROCHER : maintenir le doigt sur une liaison. Elle résiste (un anneau se remplit, le
+    - DÉCROCHER : maintenir le doigt sur une liaison (sa poignée, l'anneau posé à côté de son milieu). Elle résiste (un anneau se remplit, le
       téléphone vibre par petites secousses) ; une liaison double résiste deux fois plus
       longtemps. Lâcher trop tôt : rien ne se passe. « Défaire coûte. »
     - ACCROCHER : toucher une boule, puis une autre. Ça se fait d'un coup, avec un éclair et
@@ -133,13 +133,15 @@
         maillesLiaisons.set(l.id, { cylindres, ordre: l.ordre });
       }
       // Une liaison nouvelle (accrochée, pas présente au départ) : un éclair.
-      if (pret && !liaisonsConnues.has(l.id)) { eclairs.set(l.id, performance.now()); }
+      // (clé « id:ordre » : passer de simple à double est aussi un accrochage, avec son éclair)
+      if (pret && !liaisonsConnues.has(l.id + ":" + l.ordre)) { eclairs.set(l.id, performance.now()); }
     }
-    liaisonsConnues = new Set(etat.liaisons.map((l) => l.id));
+    liaisonsConnues = new Set(etat.liaisons.map((l) => l.id + ":" + l.ordre));
   }
 
   const HAUT = { x: 0, y: 1, z: 0 };
   function image(maintenant) {
+    if (detruit) { return; }
     demande = requestAnimationFrame(image);
     if (!rendu) { return; }
     const c = cibles();
@@ -218,8 +220,13 @@
       const b = boutonsLiaisons[l.id];
       const A = maillesAtomes.get(l.a), B = maillesAtomes.get(l.b);
       if (b && A && B) {
-        const p = projeter(A.maille.position.clone().add(B.maille.position).multiplyScalar(0.5));
-        b.style.transform = "translate(" + (p.x - 15) + "px, " + (p.y - 15) + "px)";
+        // La poignée est posée à côté du milieu de la liaison, perpendiculairement, pour ne pas
+        // se cacher sous les boules quand la scène recule (relecture du 20/11).
+        const pa = projeter(A.maille.position), pb = projeter(B.maille.position);
+        const dx = pb.x - pa.x, dy = pb.y - pa.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const x = (pa.x + pb.x) / 2 - (dy / d) * 18, y = (pa.y + pb.y) / 2 + (dx / d) * 18;
+        b.style.transform = "translate(" + (x - 15) + "px, " + (y - 15) + "px)";
       }
     }
   }
@@ -232,9 +239,13 @@
     camera.updateProjectionMatrix();
   }
 
+  let detruit = false;
+  let chargementRate = $state(false);
   onMount(async () => {
     try {
-      THREE = await import("three");
+      try { THREE = await import("three"); } catch (e) { chargementRate = true; throw e; }
+      // Le composant a pu disparaître pendant le chargement : alors, ne rien créer.
+      if (detruit) { return; }
       rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
       rendu.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
       scene = new THREE.Scene();
@@ -250,7 +261,7 @@
       observateur = new ResizeObserver(redimensionner);
       observateur.observe(conteneur);
       synchroniser();
-      liaisonsConnues = new Set(etat.liaisons.map((l) => l.id));
+      liaisonsConnues = new Set(etat.liaisons.map((l) => l.id + ":" + l.ordre));
       pret = true;
       demande = requestAnimationFrame(image);
     } catch (e) {
@@ -261,6 +272,11 @@
     }
   });
 
+  // Un atome choisi qui disparaît, ou des accrochages qui ne sont plus permis : on oublie le choix.
+  $effect(() => {
+    if (choisi !== null && (!peutAccrocher || !etat.atomes.some((a) => a.id === choisi))) { choisi = null; }
+  });
+
   // Chaque fois que l'état change, la scène suit.
   $effect(() => {
     etat;
@@ -268,11 +284,13 @@
   });
 
   onDestroy(() => {
+    detruit = true;
     if (demande !== null) { cancelAnimationFrame(demande); }
     if (observateur) { observateur.disconnect(); }
     for (const o of maillesAtomes.values()) { o.maille.geometry.dispose(); o.maille.material.dispose(); }
     for (const o of maillesLiaisons.values()) { for (const c of o.cylindres) { c.geometry.dispose(); c.material.dispose(); } }
-    if (rendu) { rendu.dispose(); }
+    // Rendre le contexte WebGL tout de suite : les téléphones en limitent le nombre.
+    if (rendu) { rendu.dispose(); rendu.forceContextLoss(); }
   });
 
   // ---- Les gestes ---------------------------------------------------------------------------
@@ -281,7 +299,7 @@
     message = "";
     appui = { id: l.id, debut: performance.now(), duree: effortPourDecrocher(l), progres: 0 };
     // Des petites secousses pendant l'effort.
-    try { navigator.vibrate?.(Array.from({ length: Math.round(effortPourDecrocher(l) / 0.15) }, (_, i) => (i % 2 === 0 ? 30 : 120))); } catch (e) { /* rien */ }
+    try { navigator.vibrate?.(Array.from({ length: Math.round((2 * effortPourDecrocher(l)) / 0.15) }, (_, i) => (i % 2 === 0 ? 30 : 120))); } catch (e) { /* rien */ }
   }
   function lacherLiaison() {
     if (appui !== null) {
@@ -311,8 +329,8 @@
   function glisserDebut(e) { glisse = { x: e.clientX, y: e.clientY, ay: angleY, ax: angleX }; }
   function glisserSuite(e) {
     if (glisse === null) { return; }
+    // Seulement autour de l'axe vertical : le glissé vertical reste au défilement de la page.
     angleY = glisse.ay + (e.clientX - glisse.x) / 90;
-    angleX = Math.max(-1.2, Math.min(1.2, glisse.ax + (e.clientY - glisse.y) / 140));
   }
   function glisserFin() { glisse = null; }
 </script>
@@ -329,29 +347,30 @@
             <button bind:this={boutonsLiaisons[l.id]} class="liaison"
                     style={"--progres: " + (appui !== null && appui.id === l.id ? appui.progres : 0)}
                     aria-label={"Liaison " + (l.ordre === 2 ? "double " : "") + lettreDe(l.a) + "–" + lettreDe(l.b) + " : maintiens le doigt pour la décrocher"}
-                    onpointerdown={(e) => { e.preventDefault(); tenirLiaison(l); }}
-                    onpointerup={lacherLiaison} onpointerleave={lacherLiaison} onpointercancel={lacherLiaison}
+                    onpointerdown={(e) => { e.preventDefault(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) { /* rien */ } tenirLiaison(l); }}
+                    onpointerup={lacherLiaison} onpointercancel={lacherLiaison}
+                    oncontextmenu={(e) => e.preventDefault()}
                     onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auDecrocher(l.id); } }}></button>
           {/each}
         {/if}
         <!-- Les boules après les poignées : posées au-dessus, elles restent faciles à toucher. -->
         {#each etat.atomes as a (a.id)}
           <button bind:this={boutonsAtomes[a.id]} class="atome" class:choisi={choisi === a.id} class:inerte={!peutAccrocher}
-                  aria-label={"Atome d'" + nomDe(a.id) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + " trou libre" : "")}
-                  tabindex={peutAccrocher ? 0 : -1}
+                  aria-label={"Atome d'" + nomDe(a.id) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + (trousLibres(etat, a.id) > 1 ? " trous libres" : " trou libre") : "")}
+                  tabindex={peutAccrocher ? 0 : -1} aria-disabled={!peutAccrocher}
                   onclick={() => toucherAtome(a.id)}><span class="lettre" class:sombre={a.element === "H"}>{a.element}</span></button>
         {/each}
       </div>
     {/if}
   {:else}
     <!-- Sans 3D : la même paillasse, en liste. -->
-    <p class="ecran-note">Ton appareil n'affiche pas la 3D : voici la paillasse en liste.</p>
+    <p class="ecran-note">{chargementRate ? "La 3D n'a pas pu se charger (connexion ?)" : "Ton appareil n'affiche pas la 3D"} : voici la paillasse en liste.</p>
     <ul class="liste">
       {#each liste as m (m.ids.join("-"))}
         <li>
           <strong>{formuleEnTexte(m.formule)}</strong>{m.complet ? "" : " (des trous libres)"} :
           {#each m.ids as id (id)}
-            <button class="bouton-secondaire petit" class:choisi={choisi === id} disabled={!peutAccrocher} onclick={() => toucherAtome(id)}>{lettreDe(id)}</button>
+            <button class="bouton-secondaire petit" class:choisi={choisi === id} class:libre={montrerOrphelins && trousLibres(etat, id) > 0} disabled={!peutAccrocher} onclick={() => toucherAtome(id)}>{lettreDe(id)}{montrerOrphelins && trousLibres(etat, id) > 0 ? " (trou libre)" : ""}</button>
           {/each}
           {#if peutDecrocher}
             {#each etat.liaisons.filter((l) => m.ids.includes(l.a)) as l (l.id)}
@@ -367,9 +386,9 @@
 
 <style>
   .paillasse { position: relative; width: 100%; }
-  .toile { display: block; width: 100%; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffffff, #e9e4d8); touch-action: none; }
+  .toile { display: block; width: 100%; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffffff, #e9e4d8); touch-action: pan-y; }
   .calque { position: absolute; left: 0; top: 0; width: 100%; height: var(--hauteur); pointer-events: none; overflow: hidden; }
-  .atome, .liaison { position: absolute; left: 0; top: 0; pointer-events: auto; border: none; padding: 0; background: transparent; touch-action: none; }
+  .atome, .liaison { position: absolute; left: 0; top: 0; pointer-events: auto; border: none; padding: 0; background: transparent; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .atome { width: 34px; height: 34px; border-radius: 50%; }
   .atome.inerte { pointer-events: none; }
   .atome.choisi { outline: 3px solid #2f6fd6; outline-offset: -2px; }
@@ -385,5 +404,6 @@
   .liste li { margin-bottom: 6px; }
   .petit { min-height: 32px; padding: 2px 10px; margin: 2px; font-size: 13px; }
   .petit.choisi { outline: 3px solid #2f6fd6; }
+  .petit.libre { border-color: #b45309; color: #b45309; }
   .message { margin: 6px 0 0 0; font-size: 13px; text-align: center; color: var(--encre-douce); }
 </style>

@@ -61,16 +61,17 @@ export const LAVOISIER = {
   mesures:
     "Les mesures de 1785 : 82 parts d'oxygène pour 18 d'hydrogène dans un sens, 86 pour 14 dans " +
     "l'autre. Aujourd'hui : 88,8 pour 11,2. Les volumes de Cavendish (423 mesures d'air " +
-    "inflammable pour 1000 d'air, qui contient un cinquième d'oxygène) donnent 2,02 volumes " +
-    "pour 1 : à 1 % près. La volumétrie de Cavendish était juste, la pesée de Lavoisier à 25 % " +
-    "près : la distance entre une mesure de 1785 et le monde."
+    "inflammable pour 1000 d'air, qui contient 21 % de dioxygène, une valeur admise) donnent " +
+    "2,02 volumes pour 1 : à 1 % près de 2. Les pesées de Lavoisier se trompaient bien plus : " +
+    "l'une d'environ un quart, l'autre de plus de 40 %. Mesurer des volumes de gaz était plus " +
+    "facile que les peser."
 };
 
 export const VRAI_OU_LEGENDE = {
   affirmation: "Lavoisier a découvert que l'eau est un corps composé.",
   explication:
     "Cavendish avait les faits avant lui, et James Watt l'idée dans une lettre de 1783 ; " +
-    "la priorité a été disputée. Lavoisier est le premier à l'affirmer clairement, et à le " +
+    "la priorité a été disputée. Lavoisier est le premier à l'expliquer sans phlogistique, et à le " +
     "prouver dans les deux sens : défaire l'eau, et la refaire.",
   commentaires: {
     vrai: "Presque.",
@@ -82,7 +83,7 @@ export const VRAI_OU_LEGENDE = {
 export const BONUS = {
   texte:
     "En 1842, l'Anglais William Grove décrit une pile à gaz : du dihydrogène et du dioxygène y " +
-    "donnent de l'électricité. Cent vingt ans plus tard, les vaisseaux Apollo emportent des " +
+    "donnent de l'électricité. Plus de cent vingt ans plus tard, les vaisseaux Apollo emportent des " +
     "piles à combustible : elles fournissent l'électricité, et la plus grande partie de l'eau " +
     "que boivent les astronautes."
 };

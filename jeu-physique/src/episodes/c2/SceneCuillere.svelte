@@ -9,6 +9,7 @@
 <script>
   import Choix from "../../composants/Choix.svelte";
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
+  import Admis from "../../composants/Admis.svelte";
   import { calculerEnUnite } from "../../lib/giac.js";
   import { formaterNombre } from "../../lib/valeurs.js";
   import { REPONSES_DE_LA_CUILLERE, MASSE_VOLUMIQUE_H2, MASSE_VOLUMIQUE_O2, creerMassesVolumiques, creerMasseDEau } from "./donnees.js";
@@ -37,7 +38,7 @@
     de gaz, les bonnes proportions. On en fait de l'eau. Combien d'eau ?
   </div>
 
-  <svg viewBox="0 0 300 120" class="bouteilles" role="img" aria-label={masse === null ? "Trois bouteilles de gaz d'un litre" : "Les trois bouteilles vides, et une goutte d'eau d'une cuillère à café"}>
+  <svg viewBox="0 0 300 120" class="bouteilles" role="img" aria-label={masse === null ? "Trois bouteilles de gaz d'un litre" : "Les trois bouteilles vides, et quelques gouttes d'eau dans une cuillère"}>
     {#each [40, 110, 180] as x, i (x)}
       <rect x={x} y="20" width="50" height="80" rx="8" class:vide={masse !== null} class="bouteille" />
       <text x={x + 25} y="64" class="t">{i < 2 ? "H₂" : "O₂"}</text>
@@ -59,10 +60,13 @@
     {#if masse !== null}
       <p class="mesure">Eau formée : <ValeurAffichee valeur={masse} avecSymbole={false} /></p>
       <p class="ecran-encadre">
-        Un gramme et demi d'eau : un millilitre et demi, une cuillère à café. Les 3 litres de gaz
-        tiennent dans une cuillère : le volume est divisé par environ {(Math.round(3000 / masse.nombre / 100) * 100).toLocaleString("fr-FR")}.
-        {#if pari.id === "cuillere"}C'était ton pari.{:else}Dans un gaz, les molécules sont très écartées ; dans l'eau, elles se touchent.{/if}
+        Un gramme et demi d'eau. Un millilitre d'eau pèse un gramme (valeur admise) : un
+        millilitre et demi, une trentaine de gouttes, le tiers d'une cuillère à café. Les 3
+        litres de gaz tiennent dans quelques gouttes : le volume est divisé par environ
+        {(Math.round(3000 / masse.nombre / 100) * 100).toLocaleString("fr-FR")}.
+        {#if pari.id === "cuillere"}C'était ton pari.{/if}
       </p>
+      <Admis phrases={["Un millilitre d'eau pèse un gramme : une valeur de table.", "Dans un gaz, les molécules sont très écartées les unes des autres ; dans l'eau, elles se touchent presque. On l'admet ici : c'est ce qui explique que le volume fonde."]} />
       <button class="bouton-principal" onclick={auContinuer}>L'écrire</button>
     {/if}
     {#if erreur !== ""}<p class="ecran-note">{erreur}</p>{/if}

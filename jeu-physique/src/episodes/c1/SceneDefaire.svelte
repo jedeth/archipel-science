@@ -20,7 +20,7 @@
   import {
     paillasseVide, ajouterMolecule, decrocher, accrocher, bilan, orphelins, morceaux, formuleEnTexte
   } from "../../lib/paillasse.js";
-  import { ADMIS_DE_LA_PAILLASSE } from "./donnees.js";
+  import { ADMIS_DE_LA_PAILLASSE, ADMIS_DE_LA_FORMULE } from "./donnees.js";
 
   let { auContinuer } = $props();
 
@@ -59,7 +59,7 @@
       accrocher deux fois les mêmes oxygènes : chacun a deux trous.
     {:else}
       Forme les gaz des tubes avec les boules libres : touche une boule, puis une autre, pour
-      les accrocher. Le grand tube contient du dihydrogène, H₂ ; le petit, du dioxygène, O₂.
+      les accrocher. Le tube 1 contient du dihydrogène, H₂ ; le tube 2, du dioxygène, O₂.
     {/if}
   </div>
 
@@ -89,8 +89,8 @@
       {/if}
     {/if}
     {#if fini}
-      <p class="ecran-encadre">Il a fallu <strong>deux</strong> molécules d'eau. Deux dihydrogènes pour un dioxygène : comme les deux tubes, l'un deux fois plus rempli que l'autre.</p>
-      <Admis phrases={ADMIS_DE_LA_PAILLASSE} />
+      <p class="ecran-encadre">Il a fallu <strong>deux</strong> molécules d'eau. Deux dihydrogènes pour un dioxygène : comme les deux tubes, l'un deux fois plus rempli que l'autre, si deux fois plus de molécules prennent deux fois plus de place.</p>
+      <Admis phrases={[...ADMIS_DE_LA_PAILLASSE, ...ADMIS_DE_LA_FORMULE]} />
       <button class="bouton-principal" onclick={() => auContinuer({ paillasse: etat })}>Compter</button>
     {/if}
   </div>

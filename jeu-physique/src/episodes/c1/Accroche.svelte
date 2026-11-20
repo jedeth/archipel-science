@@ -14,7 +14,7 @@
   <p class="date">Londres, {ANNEE}</p>
   <p>
     Une lettre est arrivée d'Italie. Le savant Alessandro Volta y décrit une colonne de disques
-    de métal qui donne de l'électricité sans s'arrêter : une pile. La lettre n'est pas encore
+    de métal qui donne un courant qui dure : une pile. La lettre n'est pas encore
     lue en public, mais un chirurgien, Anthony Carlisle, l'a vue. Avec son ami William
     Nicholson, il monte une pile pour essayer.
   </p>

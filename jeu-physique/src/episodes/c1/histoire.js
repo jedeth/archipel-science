@@ -38,8 +38,8 @@ export const PASTILLES = [
     terme: "électrolyse",
     origine:
       "De l'anglais « electrolysis », sur le modèle d'« analysis », avec le grec « lusis », la " +
-      "dissolution, le fait de délier : délier par l'électricité. Le mot est proposé par le savant " +
-      "William Whewell à Faraday ; il arrive en français en 1856."
+      "dissolution, le fait de délier : délier par l'électricité. Le mot est formé en 1834 par " +
+      "Faraday, avec l'aide du savant William Whewell ; il arrive en français en 1856."
   },
   {
     terme: "sodium",
@@ -68,14 +68,14 @@ export const VRAI_OU_LEGENDE = {
   affirmation: "Carlisle et Nicholson ont mesuré deux fois plus de dihydrogène que de dioxygène.",
   reponse: "legende",
   explication:
-    "Rien de tel n'est connu de leur compte rendu. La même année, l'Allemand Johann Ritter " +
+    "Aucune source lue ne leur attribue ce rapport. La même année, l'Allemand Johann Ritter " +
     "recueille les deux gaz séparément. Le rapport de 2 pour 1 sera mesuré avec soin plus tard, " +
     "et il ne tombe pas toujours juste : avec des électrodes de graphite (des mines de crayon), " +
     "on recueille moins de gaz, et le rapport n'est pas forcément 2.",
   commentaires: {
     vrai: "Non, pas eux.",
     legende: "Légende, en effet.",
-    presque: "Pas même presque : ils n'ont pas donné de rapport."
+    presque: "Pas même presque : aucune source lue ne leur attribue de rapport."
   }
 };
 

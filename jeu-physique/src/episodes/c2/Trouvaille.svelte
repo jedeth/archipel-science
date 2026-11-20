@@ -21,7 +21,7 @@
 
   <div class="ecran-encadre nom">
     <p class="mot">Une combustion</p>
-    <p>Brûler le dihydrogène dans le dioxygène, comme Lavoisier : une <strong>combustion</strong>. Elle rend de l'énergie, en chaleur et en lumière ; la pile à combustible la rend en électricité.</p>
+    <p>Brûler le dihydrogène dans le dioxygène, comme Lavoisier : une <strong>combustion</strong>. Elle rend de l'énergie, en chaleur et en lumière. La pile à combustible fait la même réaction, sans flamme, et rend l'énergie surtout en électricité.</p>
   </div>
 
   <div class="ecran-encadre nom">

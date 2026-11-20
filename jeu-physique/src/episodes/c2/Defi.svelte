@@ -10,7 +10,8 @@
   import Formule from "../../composants/Formule.svelte";
   import Compteur from "../../composants/Compteur.svelte";
   import { calculerEnUnite } from "../../lib/giac.js";
-  import { formaterNombre } from "../../lib/valeurs.js";
+  import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
+  import { creerValeurAdmise, creerValeurCalculee } from "../../lib/valeurs.js";
   import { equationEnLatex, compterCote } from "../../lib/paillasse.js";
   import { ENTHALPIE_EAU } from "./donnees.js";
 
@@ -24,7 +25,7 @@
   let gauche = $derived(compterCote(reactifs));
   let droite = $derived(compterCote(produits));
   let juste = $derived(gauche.H === droite.H && gauche.O === droite.O);
-  let hauteur = $state(null);
+  let hauteur = $state.raw(null);
   let occupe = $state(false);
   let erreur = $state("");
 
@@ -32,7 +33,10 @@
     occupe = true;
     erreur = "";
     try {
-      hauteur = (await calculerEnUnite(ENTHALPIE_EAU + "_kJ/(1_kg*9.81_(N/kg))", "km")).nombre;
+      const r = (await calculerEnUnite(ENTHALPIE_EAU + "_kJ/(1_kg*9.81_(N/kg))", "km")).nombre;
+      const E = creerValeurAdmise({ symbole: "E", nom: "énergie rendue en formant 18 g d'eau", nombre: ENTHALPIE_EAU, unite: "kJ", decimales: 0, detail: "Une valeur de table (NIST) : celle qu'on récupère en formant 18 g d'eau, en chaleur ou en électricité." });
+      const g = creerValeurAdmise({ symbole: "g", nom: "intensité de la pesanteur", nombre: 9.81, unite: "N/kg", decimales: 2, detail: "Celle que le pendule de l'épisode 6a sait mesurer." });
+      hauteur = creerValeurCalculee({ symbole: "h", nom: "hauteur où cette énergie soulèverait 1 kg", nombre: r, unite: "km", decimales: 0, detail: "L'énergie divisée par le poids d'un kilogramme, h = E / (m g). Calculé par Giac.", operation: "h = \\dfrac{E}{m\\,g}", parents: [E, g] });
     } catch (e) { erreur = "Giac n'a pas répondu : réessaie."; }
     occupe = false;
   }
@@ -65,12 +69,15 @@
         <button class="bouton-secondaire" disabled={occupe} onclick={enVrai}>Et en vrai, combien d'énergie ?</button>
       {:else}
         <p class="ecran-encadre">
-          Former 18 grammes d'eau, une grosse cuillère, rend 286 kilojoules, dont une partie en
-          chaleur. De quoi soulever un sac de 1 kg à <strong>{formaterNombre(hauteur, 0)} km</strong> de
-          haut (Giac), si tout servait. C'est la hauteur de l'épisode 6b, en bien plus grand.
+          Former 18 grammes d'eau, une grosse cuillerée, rend 286 kilojoules (valeur de table),
+          dont une partie en chaleur. Si tout servait, de quoi soulever un sac de 1 kg à
+          <ValeurAffichee valeur={hauteur} avecSymbole={false} /> de haut.
         </p>
       {/if}
       <button class="bouton-principal" onclick={auContinuer}>Continuer</button>
+    {/if}
+    {#if !juste && (nH2 > 1 || nO2 > 1)}
+      <p class="ecran-note">Astuce : l'équation de la paillasse, 2 H₂ + O₂ → 2 H₂O, donne deux molécules d'eau. Il en faut six.</p>
     {/if}
     {#if erreur !== ""}<p class="ecran-note">{erreur}</p>{/if}
   </div>

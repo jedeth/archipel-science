@@ -79,8 +79,9 @@
       {#if fini}
         <p class="ecran-encadre">
           {RELECTURE_DU_PARI[pari.id]} Défaire t'a coûté un effort ; chaque accrochage a lâché un
-          éclair : l'énergie est rendue. Dans la pile, elle devient de l'électricité ; dans la flamme
-          de Lavoisier, de la chaleur.
+          éclair : de l'énergie est rendue. Dans la pile, elle devient de l'électricité ; dans la
+          flamme de Lavoisier, de la chaleur. Mais jamais plus qu'on n'en a dépensé pour défaire
+          l'eau : au mieux autant, en vrai un peu moins, car une partie part toujours en chaleur.
         </p>
         <Admis phrases={ADMIS_DE_LA_PAILLASSE} />
         <button class="bouton-principal" onclick={auContinuer}>Combien d'eau ?</button>

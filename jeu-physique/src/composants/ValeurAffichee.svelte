@@ -4,7 +4,7 @@
   Affiche une valeur (par exemple « ℓ₁ = 16,9 cm ») sous la forme d'une étiquette
   que le joueur peut toucher. Par défaut, la toucher ouvre sa fiche d'origine.
 
-  La couleur du liseré indique l'origine : vert = lue, violet = calculée, brun = admise.
+  La couleur du liseré indique l'origine : vert = lue, violet = calculée, brun = admise, bleu = comptée.
 
   Utilisation :
     <ValeurAffichee valeur={lecture} />

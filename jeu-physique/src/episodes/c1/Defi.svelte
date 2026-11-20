@@ -33,8 +33,8 @@
 
   <Formule latex={equationEnLatex(reactifs, produits)} bloc />
   <div class="reglages">
-    <span>eau :</span><Compteur nom="molécules d'eau" valeur={nEau} min={1} max={40} bloque={juste} auChanger={(v) => { nEau = v; }} />
-    <span>H₂ :</span><Compteur nom="dihydrogènes" valeur={nH2} min={1} max={40} bloque={juste} auChanger={(v) => { nH2 = v; }} />
+    <span>eau :</span><Compteur nom="molécules d'eau" valeur={nEau} min={1} max={40} grandPas={5} bloque={juste} auChanger={(v) => { nEau = v; }} />
+    <span>H₂ :</span><Compteur nom="dihydrogènes" valeur={nH2} min={1} max={40} grandPas={5} bloque={juste} auChanger={(v) => { nH2 = v; }} />
   </div>
   <table class="ecran-carnet compte">
     <thead><tr><th>atomes</th><th>à gauche</th><th>à droite</th></tr></thead>

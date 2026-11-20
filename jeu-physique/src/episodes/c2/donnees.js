@@ -45,11 +45,11 @@ export const QUESTIONS_DE_L_ECHAUFFEMENT = [
     ]
   },
   {
-    situation: "Dans l'épisode 6b, ton doigt soulevait une bille : l'effort était rangé dans la hauteur.",
-    demande: "Quand la bille redescend, que devient cette énergie ?",
+    situation: "Tu soulèves une bille avec le doigt : ton effort est rangé dans sa hauteur (c'est l'épisode 6b).",
+    demande: "Quand tu la lâches et qu'elle redescend, que devient cette énergie ?",
     bonne: "mouvement",
     reponses: [
-      { id: "perdue", texte: "Elle est perdue", commentaire: "La bille du pendule remontait jusqu'à la ligne CD : rien n'était perdu." },
+      { id: "perdue", texte: "Elle est perdue", commentaire: "Une bille au bout d'un fil remonte presque à sa hauteur de départ : presque rien n'est perdu." },
       { id: "mouvement", texte: "Elle redevient du mouvement", commentaire: "Oui : ce qui a coûté à la montée est rendu à la descente. Retiens-le pour l'eau." }
     ]
   },
@@ -71,14 +71,14 @@ export const REPONSES_DU_PARI = [
 ];
 export const RELECTURE_DU_PARI = {
   1: "C'était ton pari : deux dihydrogènes pour un dioxygène. Les deux oxygènes du dioxygène se partagent les deux eaux.",
-  2: "Avec deux dioxygènes, il resterait deux oxygènes seuls, sans hydrogène pour les accompagner. Un seul suffit.",
-  4: "Avec quatre dioxygènes, six oxygènes resteraient seuls. Un seul suffit."
+  2: "Avec deux dioxygènes, un dioxygène entier resterait en trop, sans hydrogène pour l'accompagner. Un seul suffit.",
+  4: "Avec quatre dioxygènes, trois resteraient en trop. Un seul suffit."
 };
 
 export const REPONSES_DE_LA_CUILLERE = [
   { id: "trois", texte: "3 litres d'eau" },
   { id: "deux", texte: "2 litres d'eau" },
-  { id: "cuillere", texte: "Une cuillère à café" }
+  { id: "cuillere", texte: "Quelques gouttes" }
 ];
 
 export const GESTES_DE_LA_FORMULE = [

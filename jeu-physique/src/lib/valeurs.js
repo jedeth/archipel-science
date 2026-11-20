@@ -2,7 +2,8 @@
   LES VALEURS ET LEUR ORIGINE
   ===========================
   Règle du jeu (CADRAGE.md, « Origine des valeurs ») : toute valeur affichée porte
-  une unité et une ORIGINE. Il y a trois origines possibles :
+  une unité et une ORIGINE. Il y a quatre origines possibles (la quatrième, « comptee »,
+  depuis la ligne de l'eau, voir ORIGINES) :
 
     - "lue"      : relevée sur un instrument (une règle, un chronomètre) ;
     - "calculee" : obtenue par une opération à partir d'autres valeurs, ses "parents" ;

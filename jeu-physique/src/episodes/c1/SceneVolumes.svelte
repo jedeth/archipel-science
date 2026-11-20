@@ -19,7 +19,8 @@
   import Montage from "./Montage.svelte";
   import { demanderAGiac } from "../../lib/giac.js";
   import { creerValeurCalculee, formaterNombre } from "../../lib/valeurs.js";
-  import { DUREE, LECTURES_H2, LECTURES_O2, REPONSES_DU_PARI, creerVolumeLu } from "./donnees.js";
+  import Admis from "../../composants/Admis.svelte";
+  import { DUREE, LECTURES_H2, LECTURES_O2, REPONSES_DU_PARI, ADMIS_DES_TUBES, creerVolumeLu } from "./donnees.js";
 
   let { auContinuer } = $props();
 
@@ -149,6 +150,7 @@
           Presque exactement 2 : deux fois plus de gaz dans le tube 1. Pas tout à fait 2, comme
           toute mesure. Pourquoi deux ? Regarde les molécules.
         </p>
+        <Admis phrases={ADMIS_DES_TUBES} />
         <button class="bouton-principal" onclick={auContinuer}>Défaire une molécule d'eau</button>
       {/if}
     {/if}

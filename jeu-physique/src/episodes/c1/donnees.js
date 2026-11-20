@@ -94,9 +94,13 @@ export const REPONSES_DE_LA_PORTE = [
 
 // ---- Ce que l'épisode admet -------------------------------------------------------------
 export const ADMIS_DU_DISPOSITIF = [
-  "L'eau pure laisse très mal passer le courant. On y dissout un peu de sulfate de sodium (Na₂SO₄), qui ne sert qu'à laisser passer le courant : il ne participe pas.",
-  "À la maison, jamais de sel de cuisine dans une électrolyse : il dégage un gaz toxique, le dichlore.",
-  "Ce que contient chaque tube, on l'admet ici : le gaz du grand tube brûle avec un petit bruit sec (du dihydrogène) ; celui du petit tube rallume une braise (du dioxygène)."
+  "L'eau pure laisse très mal passer le courant. On y dissout un peu de sulfate de sodium (Na₂SO₄), qui aide le courant à passer : il n'est pas transformé.",
+  "À la maison, jamais de sel de cuisine dans une électrolyse : il dégage un gaz toxique, le dichlore."
+];
+
+// Montré APRÈS la lecture des tubes (relecture du 20/11 : avant, il dévoilait le pari).
+export const ADMIS_DES_TUBES = [
+  "Ce que contient chaque tube, on l'admet ici : le gaz du tube 1 brûle avec un petit bruit sec (du dihydrogène) ; celui du tube 2 rallume une braise (du dioxygène)."
 ];
 
 export const ADMIS_DE_LA_PAILLASSE = [

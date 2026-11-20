@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1 à 7
+# Jeu de physique — épisodes 1 à 7, et la ligne de l'eau
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -15,12 +15,51 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 6b. Le clou de Galilée | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 7a. La liaison-ressort | **écrit en entier** le 20 novembre 2026, niveaux « prouver » compris. Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
+| C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : **la paillasse en 3D tout de suite**, et **C1 puis C2** d'abord. Scénarios : `../LIGNE-CHIMIE-EAU.md` (section 6) et `../LIGNES-COURANT-EAU-SCENARIOS.md` (sections 9 et 10).
+
+**La paillasse 3D.** Bibliothèque three.js **0.187.0** (licence MIT, version épinglée), chargée **seulement** quand un épisode de l'eau l'affiche (un morceau à part de 188 Ko compressés ; les autres épisodes ne le téléchargent pas). Le monde est en logique pure dans `src/lib/paillasse.js` (atomes, trous, liaisons simples et doubles, molécules entières, bilan, formules) ; la vue, `src/composants/Paillasse3D.svelte`, dessine et transmet les gestes :
+- **décrocher** : maintenir le doigt sur la poignée d'une liaison ; un anneau se remplit, le téléphone vibre par petites secousses ; une liaison double résiste deux fois plus longtemps ;
+- **accrocher** : toucher une boule, puis une autre ; un éclair et une vibration brève ;
+- **tourner** : glisser sur le fond ;
+- chaque atome et chaque liaison a un **vrai bouton** superposé (doigt, lecteur d'écran, scripts d'essai) ;
+- **sans WebGL**, la paillasse devient une liste de boutons : les mêmes gestes, sans le dessin.
+
+**Pour l'essai sur ordinateur** : le Chrome sans écran du serveur n'a pas de WebGL par défaut ; il en a avec `--enable-unsafe-swiftshader --ignore-gpu-blocklist --enable-webgl --use-gl=angle --use-angle=swiftshader --disable-gpu-sandbox` (rendu logiciel, lent : les scripts attendent que les boules se posent).
+
+Recommandations des scénarios appliquées par Claude, **à valider par Jérôme** :
+- l'étape « flèches » devient le **bilan** (un tableau des atomes avant et après) ; une quatrième origine des valeurs, **comptée** (bleu), pour un nombre d'atomes ;
+- **on n'ajoute que des molécules entières** (« ajouter un atome d'oxygène » est refusé, avec son explication) ; « hydrogène » pour l'atome, « dihydrogène » pour le gaz ;
+- **pas d'enveloppe scellée** de C1 vers C4 : le jeu ne garde rien d'un épisode à l'autre ;
+- **pas d'expérience d'électrolyse à la maison** : aucun protocole sûr n'a été trouvé dans une source d'enseignement ; à faire relire avant d'en proposer un ;
+- **C1** : les tubes se remplissent (37 et 18 mL lus au bout de 10 min, rapport 2,06 calculé par Giac), l'oxygène orphelin d'une seule molécule d'eau, le bilan compté, 2 H₂O → 2 H₂ + O₂ par les coefficients (H₄O₂ refusé : on ne change jamais une formule), le défi du sous-marin (20 et 20) ;
+- **C2** : le pari (1 dioxygène), défaire coûte puis refaire rend, la cuillère d'eau (1,50 g pour 3 L de gaz), l'équation retournée (une équation a un sens), le défi Apollo (6 et 3) et un seul nombre d'énergie (29 km pour 1 kg).
+
+**Sources relues le 20 novembre 2026** : Electrochemical Society (Carlisle chirurgien, Nicholson chimiste-ingénieur, Banks, la goutte, Ritter qui recueille les gaz séparément) ; Royal Society (lettre de Volta datée du 20 mars, lue le 26 juin 1800) ; Kim, Paik et Rhee 2021 (graphite) ; A. Cook (sous-marins) ; Cavendish, Phil. Trans. 1784 ; Sabers en acció (février 1785, Meusnier et Mégnié, 82 et 86) ; Smithsonian (Apollo, « la plus grande partie » de l'eau) ; APS (Grove 1842) ; NIST (285,83 kJ/mol) ; TLF. **Non retenus faute de source primaire lue** : le 30 avril, les 17 demi-couronnes, la présence de Blagden à l'expérience.
+
+À regarder en priorité sur le téléphone : **la fluidité de la 3D**, l'appui long sur les liaisons (assez long ? trop ?), la précision du toucher sur les boules, la vibration, et le chargement de three.js sur une connexion lente.
+
+**Relecture indépendante du 20 novembre 2026.** Tous les calculs ont été refaits : justes, sauf deux, corrigés. Corrigés :
+
+- *Bloquant, calcul* : les 2,02 volumes de Cavendish supposent 21 % de dioxygène dans l'air (admis), pas « un cinquième » (qui donnerait 2,12).
+- *Bloquant* : « la pesée de Lavoisier à 25 % près » n'était vrai que d'une des deux mesures ; la carte dit maintenant « l'une d'environ un quart, l'autre de plus de 40 % ».
+- *Bloquant* : « grand tube, petit tube » contredisait le dessin (deux tubes égaux) et dévoilait le pari ; c'est « tube 1, tube 2 », et ce que contient chaque tube n'est dit qu'après la lecture des volumes.
+- *Important, paillasse* : le composant ne crée plus rien s'il disparaît pendant le chargement de three.js, et rend son contexte WebGL tout de suite (les téléphones en limitent le nombre) ; les poignées des liaisons sont posées à côté de leur milieu, pour ne plus se cacher sous les boules ; la paillasse laisse défiler la page au doigt (rotation horizontale seulement) ; un éclair aussi quand une liaison devient double ; l'appui long garde le doigt (capture du pointeur), la vibration dure tout l'effort ; un choix oublié si l'atome disparaît ; la liste de secours montre les trous libres et distingue un échec de chargement.
+- *Important* : le bilan fait compter le joueur (un compteur par case, vérifié) : l'origine « comptée » n'est plus un affichage tout fait.
+- *Important* : l'hypothèse « deux fois plus de molécules, deux fois plus de volume » est admise au moment où la paillasse la suggère ; la cuillère d'eau devient « une trentaine de gouttes, le tiers d'une cuillère à café », avec « 1 mL d'eau pèse 1 g » et « les molécules d'un gaz sont très écartées » en valeurs et phrases admises ; l'énergie du défi Apollo a son origine (deux valeurs admises, une calculée) ; C2 répond au pari « plus d'énergie qu'on n'en a dépensé » : jamais plus, en vrai un peu moins.
+- *Important, histoire* : « aucune source lue ne leur attribue ce rapport » (Carlisle et Nicholson) ; « électrolyse » formé par Faraday avec l'aide de Whewell.
+- *Mineurs* : relectures du pari de C2 (un dioxygène entier en trop) ; « plus de cent vingt ans » ; Lavoisier « le premier à l'expliquer sans phlogistique » ; « un courant qui dure » ; le sulfate de sodium « n'est pas transformé » ; la pile à combustible « sans flamme » ; des boutons ±5 au défi du sous-marin ; une astuce au défi Apollo ; l'échauffement de C2 ne suppose plus l'épisode 6b joué ; la trouvaille de C1 nomme la formule et l'indice (atome et molécule étaient nommés dès le dispositif).
+- *Restent* : l'anneau de focus des poignées au clavier (masqué par leur forme) ; les animations en JavaScript ne suivent pas encore « réduire les animations ».
 
 ## Épisodes 7a et 7b : ce qui est décidé, ce qui reste à valider
 
@@ -392,6 +431,9 @@ src/episodes/ep6b/         l'épisode 6b, « Le clou de Galilée »
 src/lib/liaison.js         le monde des épisodes 7a et 7b : la lumière qui pousse, le spectre, la liaison de Morse
 src/episodes/ep7a/         l'épisode 7a, « La liaison-ressort » (Molecule et Spectre servent aussi au 7b)
 src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
+src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaisons, molécules, bilan, équations
+src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
+src/episodes/c1/, c2/      les épisodes C1 « Défaire l'eau » et C2 « Refaire l'eau »
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -498,6 +540,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 6b (`ep6b`) : `accroche`, `dispositif`, `echauffement`, `clou`, `effort`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 7a (`ep7a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `rythme`, `mur`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
+- Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

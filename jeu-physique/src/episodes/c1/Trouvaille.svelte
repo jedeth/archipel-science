@@ -13,8 +13,8 @@
   <h2>Ta trouvaille a des noms</h2>
 
   <div class="ecran-encadre nom">
-    <p class="mot">Atomes et molécules</p>
-    <p>Les boules sont des <strong>atomes</strong> ; accrochés ensemble, ils font une <strong>molécule</strong>. L'eau, H₂O : un oxygène, deux hydrogènes. Le petit chiffre en bas, l'indice, compte les atomes d'une sorte dans une molécule.</p>
+    <p class="mot">La formule et l'indice</p>
+    <p>H₂O : la <strong>formule</strong> de l'eau. Le petit chiffre en bas, l'<strong>indice</strong>, compte les atomes d'une sorte dans une molécule : deux hydrogènes, un oxygène (le 1 ne s'écrit pas).</p>
   </div>
 
   <div class="ecran-encadre nom">
