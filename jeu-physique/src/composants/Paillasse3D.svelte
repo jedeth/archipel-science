@@ -212,14 +212,14 @@
   function placerLesBoutons() {
     for (const [id, o] of maillesAtomes) {
       const b = boutonsAtomes[id];
-      if (b) { const p = projeter(o.maille.position); b.style.transform = "translate(" + (p.x - 20) + "px, " + (p.y - 20) + "px)"; }
+      if (b) { const p = projeter(o.maille.position); b.style.transform = "translate(" + (p.x - 17) + "px, " + (p.y - 17) + "px)"; }
     }
     for (const l of etat.liaisons) {
       const b = boutonsLiaisons[l.id];
       const A = maillesAtomes.get(l.a), B = maillesAtomes.get(l.b);
       if (b && A && B) {
         const p = projeter(A.maille.position.clone().add(B.maille.position).multiplyScalar(0.5));
-        b.style.transform = "translate(" + (p.x - 18) + "px, " + (p.y - 18) + "px)";
+        b.style.transform = "translate(" + (p.x - 15) + "px, " + (p.y - 15) + "px)";
       }
     }
   }
@@ -324,12 +324,6 @@
             onpointerdown={glisserDebut} onpointermove={glisserSuite} onpointerup={glisserFin} onpointerleave={glisserFin}></canvas>
     {#if pret}
       <div class="calque">
-        {#each etat.atomes as a (a.id)}
-          <button bind:this={boutonsAtomes[a.id]} class="atome" class:choisi={choisi === a.id} class:inerte={!peutAccrocher}
-                  aria-label={"Atome d'" + nomDe(a.id) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + " trou libre" : "")}
-                  tabindex={peutAccrocher ? 0 : -1}
-                  onclick={() => toucherAtome(a.id)}><span class="lettre" class:sombre={a.element === "H"}>{a.element}</span></button>
-        {/each}
         {#if peutDecrocher}
           {#each etat.liaisons as l (l.id)}
             <button bind:this={boutonsLiaisons[l.id]} class="liaison"
@@ -340,6 +334,13 @@
                     onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auDecrocher(l.id); } }}></button>
           {/each}
         {/if}
+        <!-- Les boules après les poignées : posées au-dessus, elles restent faciles à toucher. -->
+        {#each etat.atomes as a (a.id)}
+          <button bind:this={boutonsAtomes[a.id]} class="atome" class:choisi={choisi === a.id} class:inerte={!peutAccrocher}
+                  aria-label={"Atome d'" + nomDe(a.id) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + " trou libre" : "")}
+                  tabindex={peutAccrocher ? 0 : -1}
+                  onclick={() => toucherAtome(a.id)}><span class="lettre" class:sombre={a.element === "H"}>{a.element}</span></button>
+        {/each}
       </div>
     {/if}
   {:else}
@@ -369,16 +370,16 @@
   .toile { display: block; width: 100%; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #ffffff, #e9e4d8); touch-action: none; }
   .calque { position: absolute; left: 0; top: 0; width: 100%; height: var(--hauteur); pointer-events: none; overflow: hidden; }
   .atome, .liaison { position: absolute; left: 0; top: 0; pointer-events: auto; border: none; padding: 0; background: transparent; touch-action: none; }
-  .atome { width: 40px; height: 40px; border-radius: 50%; }
+  .atome { width: 34px; height: 34px; border-radius: 50%; }
   .atome.inerte { pointer-events: none; }
   .atome.choisi { outline: 3px solid #2f6fd6; outline-offset: -2px; }
   .lettre { font-size: 13px; font-weight: 700; color: #ffffff; text-shadow: 0 0 2px #000000; }
   .lettre.sombre { color: #1f2430; text-shadow: none; }
   .liaison {
-    width: 36px; height: 36px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     background: conic-gradient(#e65100 calc(var(--progres) * 360deg), rgba(29, 95, 191, 0.18) 0);
-    -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px);
-    mask: radial-gradient(circle, transparent 9px, #000 10px);
+    -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px);
+    mask: radial-gradient(circle, transparent 7px, #000 8px);
   }
   .liste { margin: 4px 0; padding-left: 16px; font-size: 14px; }
   .liste li { margin-bottom: 6px; }

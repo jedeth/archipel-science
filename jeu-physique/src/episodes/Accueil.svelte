@@ -98,6 +98,12 @@
       numero: "Épisode C1",
       titre: "Des bulles dans l'eau",
       resume: "Londres, 1800. Une pile toute neuve, une goutte d'eau, des bulles. Peut-on défaire l'eau ? Défais des molécules au doigt, en trois dimensions."
+    },
+    {
+      id: "c2",
+      numero: "Épisode C2",
+      titre: "Deux gaz qui font de l'eau",
+      resume: "Paris, 1783. Avec deux gaz, on fabrique de l'eau. Combien de chaque ? Et que récupère-t-on en la refaisant ?"
     }
   ];
 </script>
