@@ -26,7 +26,7 @@
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
   import BancHorizontal from "./BancHorizontal.svelte";
   import Jauges from "./Jauges.svelte";
-  import { ecartALInstant, jaugesALInstant, calerAuDemiCentimetre } from "../../lib/energie.js";
+  import { ecartALInstant, jaugesALInstant, calerAuDemiCentimetre, energieDuRessort, MILLIJOULES_PAR_CARREAU } from "../../lib/energie.js";
   import {
     REPONSES_DU_PARI, RETOURS_DU_PARI, REPONSES_DU_SECOND_PARI, BONNE_REPONSE_DU_SECOND_PARI,
     PREMIERE_AMPLITUDE, SECONDE_AMPLITUDE, ECART_MAX, NOMBRE_DE_FIGEMENTS, RALENTI,
@@ -70,11 +70,18 @@
   onDestroy(arreter);
 
   // ---- Ce qui se déduit de l'état ---------------------------------------------
-  let enOscillation = $derived(phase === "oscille4" || phase === "oscille8" || phase === "retour" || phase === "pari8" || phase === "fini");
+  let enOscillation = $derived(phase === "oscille4" || phase === "oscille8" || phase === "retour" || phase === "pari8");
   let A = $derived(amplitude === null ? 0 : amplitude.nombre);
   let ecart = $derived(enOscillation ? ecartALInstant(A, t) : tire);
-  let jauges = $derived(enOscillation ? jaugesALInstant(A, t) : { mouvement: 0, ressort: 0, total: 0 });
-  let attendu = $derived(phase === "tirer8" || phase === "oscille8" || phase === "fini" ? SECONDE_AMPLITUDE : PREMIERE_AMPLITUDE);
+  // Pendant que le doigt tient la masse écartée, le ressort est déjà étiré : sa jauge se
+  // remplit déjà (relecture du 20/11). La masse est immobile : la jauge « mouvement » est vide.
+  let jauges = $derived(enOscillation ? jaugesALInstant(A, t)
+    : { mouvement: 0, ressort: energieDuRessort(tire) / MILLIJOULES_PAR_CARREAU, total: energieDuRessort(tire) / MILLIJOULES_PAR_CARREAU });
+  let attendu = $derived(phase === "tirer8" || phase === "oscille8" ? SECONDE_AMPLITUDE : PREMIERE_AMPLITUDE);
+  // Les totaux lus aux deux amplitudes (la somme des deux jauges, sur une image arrêtée).
+  let totalA4 = $state(null);
+  let totalA8 = $derived(phase === "oscille8" && lectures.length > 0
+    ? lectures[lectures.length - 1].mouvement.nombre + lectures[lectures.length - 1].ressort.nombre : null);
   let derniereLecture = $derived(lectures.length > 0 ? lectures[lectures.length - 1] : null);
   let justeSecond = $derived(second !== null && second.id === BONNE_REPONSE_DU_SECOND_PARI);
 
@@ -107,10 +114,12 @@
     }
     arreter();
     fige = true;
-    lectures = [...lectures, {
+    const lecture = {
       mouvement: creerLectureDeJauge("jauge « mouvement »", "J_m", Math.round(jauges.mouvement * 10) / 10),
       ressort: creerLectureDeJauge("jauge « ressort »", "J_r", Math.round(jauges.ressort * 10) / 10)
-    }];
+    };
+    lectures = [...lectures, lecture];
+    if (phase === "oscille4") { totalA4 = lecture.mouvement.nombre + lecture.ressort.nombre; }
   }
 
   function versLeRetour() {
@@ -168,7 +177,7 @@
       {#if pari !== null}
         <button class="bouton-principal" onclick={() => { phase = "tirer4"; }}>Essayer</button>
       {/if}
-    {:else if phase === "oscille4" || phase === "oscille8" || phase === "fini"}
+    {:else if phase === "oscille4" || phase === "oscille8"}
       {#if amplitude !== null}
         <p class="ecran-note">Lâchée à <ValeurAffichee valeur={amplitude} avecSymbole={false} /> de sa position de repos.</p>
       {/if}
@@ -191,8 +200,9 @@
       {:else if phase === "oscille8" && lectures.length >= 1}
         <div class="ecran-encadre" class:detour={!justeSecond}>
           <p>
-            Le total monte à 64 carreaux, contre 16 à 4 cm : quatre fois plus. Deux fois plus
-            loin, quatre fois plus plein.
+            Le total monte à {String(Math.round(totalA8)).replace(".", ",")} carreaux, contre
+            {String(Math.round(totalA4 ?? 16)).replace(".", ",")} à 4 cm : quatre fois plus. Deux fois
+            plus loin, quatre fois plus plein.
             {#if !justeSecond}Pourquoi quatre et pas deux ? C'est la question de la scène suivante.{/if}
           </p>
         </div>

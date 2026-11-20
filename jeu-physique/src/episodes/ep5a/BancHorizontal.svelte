@@ -46,7 +46,7 @@
     return points + " " + fin + "," + y;
   });
 
-  // Les graduations : un trait par centimètre de 8 à 30 cm, un nombre tous les deux.
+  // Les graduations : un trait par centimètre de 8 à 32 cm, un nombre tous les deux.
   const GRADUATIONS = [];
   for (let cm = 8; cm <= 32; cm++) {
     GRADUATIONS.push({ x: X_MUR + cm * ECHELLE, cm: cm, long: cm % 2 === 0 });
@@ -55,6 +55,9 @@
   // ---- Le geste du doigt ------------------------------------------------------
   let dessin = $state(null);     // la balise <svg>, pour convertir les coordonnées
   let tenu = $state(false);
+  // L'écart entre l'endroit où le doigt a saisi la masse et le centre de la masse : la masse
+  // ne doit pas « sauter » sous le doigt au moment où on la saisit (relecture du 20/11).
+  let decalage = 0;
 
   // Passe de la position du doigt à l'écART en cm, dans le repère du dessin.
   function ecartSousLeDoigt(evenement) {
@@ -71,11 +74,11 @@
     // Le dessin « capture » le doigt : il continue de recevoir ses mouvements même si le
     // doigt sort un peu de la masse.
     dessin.setPointerCapture(evenement.pointerId);
-    auDeplacer(ecartSousLeDoigt(evenement));
+    decalage = ecartSousLeDoigt(evenement) - ecart;
   }
 
   function deplacer(evenement) {
-    if (tenu) { auDeplacer(ecartSousLeDoigt(evenement)); }
+    if (tenu) { auDeplacer(ecartSousLeDoigt(evenement) - decalage); }
   }
 
   function lacher() {

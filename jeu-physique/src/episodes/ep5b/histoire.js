@@ -46,8 +46,8 @@ export const VRAI_OU_LEGENDE = {
     "Aucune mesure ne l'a donné : il vient d'un calcul. L'effort du doigt est l'aire d'un " +
     "TRIANGLE, la moitié d'un rectangle. Pour que l'énergie du mouvement soit égale à cet " +
     "effort, il lui faut la même moitié. Young, en 1807, écrivait m v² sans le ½ ; Coriolis " +
-    "l'a ajouté en 1829. Si tu as fait le niveau « prouver », tu l'as vu venir aussi de " +
-    "Pythagore, sur le cercle de l'épisode 4."
+    "l'a ajouté en 1829. Si tu as fait le niveau « prouver », tu as vu ce ½ rendre exact " +
+    "le théorème de Pythagore, sur le cercle de l'épisode 4."
 };
 
 export const SOURCES = [

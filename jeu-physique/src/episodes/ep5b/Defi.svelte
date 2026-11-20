@@ -32,6 +32,7 @@
   let tir = $state(false);              // la bille est-elle partie ? (pour le dessin)
   let occupe = $state(false);
   let erreur = $state("");
+  let gestesFinis = $state(false);       // les gestes sont-ils faits ? (pour relancer Giac)
 
   async function calculer() {
     occupe = true;
@@ -55,7 +56,9 @@
     requestAnimationFrame(() => { tir = true; });
   }
 
-  let reussi = $derived(sortie !== null && Math.abs(sortie.nombre - 1) <= 0.01);
+  // Réussi à un centième de m/s près : on compare des centièmes ENTIERS, parce que
+  // 0,99 − 1 n'est pas exactement −0,01 pour l'ordinateur (relecture du 20/11).
+  let reussi = $derived(sortie !== null && Math.abs(Math.round(sortie.nombre * 100) - 100) <= 1);
 </script>
 
 <div class="ecran">
@@ -66,7 +69,13 @@
   </div>
 
   {#if phase === "gestes"}
-    <GestesGuides depart={DEPART_DU_DEFI} etapes={GESTES_DU_DEFI} auFinir={calculer} />
+    <GestesGuides depart={DEPART_DU_DEFI} etapes={GESTES_DU_DEFI} auFinir={() => { gestesFinis = true; calculer(); }} />
+    {#if gestesFinis}
+      <!-- Si Giac n'a pas répondu, on peut relancer le calcul (relecture du 20/11). -->
+      <div class="ecran-panneau">
+        <button class="bouton-principal" disabled={occupe} onclick={calculer}>Calculer avec les nombres</button>
+      </div>
+    {/if}
   {:else}
     <p class="resultat">Ta formule donne : <ValeurAffichee valeur={calculee} avecSymbole={false} /></p>
 

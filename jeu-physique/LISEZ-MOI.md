@@ -41,6 +41,17 @@ Propositions de Claude, **à valider par Jérôme** :
 
 À regarder en priorité sur le téléphone : le geste « tirer l'anneau » et « pousser vers le mur » ; la vibration ; la lisibilité des jauges ; la durée de chaque moitié.
 
+**Relecture indépendante du 20 novembre 2026.** Corrigés :
+
+- *Important* : au défi et au niveau « prouver » du 5b, si Giac ne répondait pas au dernier calcul, le joueur restait bloqué ; un bouton « Calculer avec les nombres » permet maintenant de relancer.
+- *Important* : la jauge « ressort » restait vide pendant que le doigt tenait le ressort étiré ; elle se remplit maintenant dès le geste.
+- *Important* : **la vibration demande une permission Android**, ajoutée au manifeste (`android.permission.VIBRATE`) ; sans elle, la WebView l'ignorait sans rien dire.
+- *Important* : du Châtelet n'a pas inventé l'argument des ressorts ; la carte dit maintenant qu'elle reprend un raisonnement déjà avancé avant elle.
+- *Important* : le niveau « prouver » du 5b ne prétend plus démontrer l'origine du ½ en général : avec le ressort, il va de pair avec le ½ du triangle ; ailleurs (une chute), il vient d'un autre triangle.
+- *Important* : la trouvaille du 5a relie maintenant l'argile aux jauges par la vitesse de l'épisode 4 (2πA/T double avec l'écart), et dit que l'argile est supposée résister avec une force constante.
+- *Mineurs* : le portrait de phase est bien décrit (ellipse plus large que haute) ; une liste « ce qu'on admet » propre à la preuve ; la tolérance du lanceur (± 0,01 m/s, comparée en centièmes entiers) ; le curseur du lanceur plafonné à 8 cm ; le travail a la raideur parmi ses parents, et la valeur d'un carreau est calculée (W ÷ 16) ; les totaux des jauges viennent des lectures du joueur ; la barrière lumineuse est coupée par un drapeau de 2 mm ; la masse ne saute plus sous le doigt au moment de la saisie ; la droite du graphique ne va pas plus loin que le doigt.
+- *Gardés après vérification* : 's Gravesande à Kassel « en 1721 et 1722 » (le Dictionary of Scientific Biography dit « In 1721 and again in 1722 ») ; « énergie potentielle » chez Littré en 1869 (Trésor de la langue française).
+
 ## Épisode 4 : ce qui est décidé, ce qui reste à valider
 
 Décisions de Jérôme (20 novembre 2026) : le monde (ressort souple, 100 g, lâcher à 4 cm, disque de rayon 4 cm) ; une **molette à crans** ; le niveau **« prouver » codé et facultatif** ; la carte « vrai ou légende ? » du **faux manuscrit du Michigan**. Scénario détaillé : `../EPISODES-4-5.md`, partie I.

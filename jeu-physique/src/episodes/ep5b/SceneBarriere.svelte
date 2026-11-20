@@ -72,8 +72,9 @@
 <div class="ecran">
   <div class="ecran-consigne">
     {#if phase === "mesurer"}
-      Une barrière lumineuse est posée à la position de repos. Quand la masse passe, elle
-      coupe le faisceau : la barrière chronomètre ce passage, et donne la vitesse.
+      Une barrière lumineuse est posée à la position de repos. Un petit drapeau de 2 mm, fixé
+      sur la masse, coupe son faisceau au passage : la barrière chronomètre la coupure, et
+      donne la vitesse.
     {:else if phase === "comparer"}
       La barrière a mesuré. Compare avec ton calcul.
     {:else}

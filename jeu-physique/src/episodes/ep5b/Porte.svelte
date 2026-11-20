@@ -31,7 +31,7 @@
     {#if pari !== null}
       <p class="ecran-encadre">
         Ton pari est noté : « {pari.texte} ». En 1672, à Cayenne, une horloge à pendule se
-        met à retarder. Ce sera l'épisode 6, « L'horloge qui retarde ».
+        met à retarder. Ce sera l'épisode 6a, « L'horloge qui retarde ».
       </p>
       <p class="fin">Fin de l'épisode 5b.</p>
       {#if auQuitter !== null}

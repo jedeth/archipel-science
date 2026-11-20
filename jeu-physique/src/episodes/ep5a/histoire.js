@@ -79,9 +79,10 @@ export const DU_CHATELET = {
   texte:
     "Les savants se disputent : pour les uns, c'est la masse fois la vitesse qui compte ; " +
     "pour les autres, la masse fois le carré de la vitesse. En 1740, Émilie du Châtelet " +
-    "publie ses Institutions de physique et prend parti pour le carré. Elle y ajoute un " +
-    "raisonnement à elle : elle compte des ressorts. Un corps deux fois plus rapide en ferme " +
-    "quatre, là où l'autre n'en ferme qu'un."
+    "publie ses Institutions de physique et prend parti pour le carré. Elle s'y appuie " +
+    "surtout sur un raisonnement déjà avancé avant elle par d'autres partisans du carré : " +
+    "compter des ressorts. Un corps deux fois plus rapide en ferme quatre, là où l'autre n'en " +
+    "ferme qu'un."
 };
 
 export const ORFFYREUS = {

@@ -72,7 +72,7 @@ export function creerAmplitude(positionDuLacher) {
 export function creerLectureDeJauge(nom, symbole, nombre) {
   return creerValeurLue({
     symbole: symbole, nom: nom, nombre: nombre, unite: "carreaux", decimales: 1,
-    detail: "Lue sur la jauge de l'application, au dixième de carreau, sur l'image arrêtée."
+    detail: "Le nombre affiché par la jauge de l'application, au dixième de carreau, sur l'image arrêtée. (Sur le dessin, l'œil ne lirait que le carreau entier.)"
   });
 }
 
@@ -82,7 +82,7 @@ export function creerTravail(compression, nombre) {
     symbole: "W", nom: "travail du doigt : l'aire du triangle sous la droite", nombre: nombre, unite: "mJ", decimales: 1,
     detail: "La moitié de la base (la compression) multipliée par la hauteur (la force k x). Calculé par Giac.",
     operation: "W = \\dfrac{1}{2}\\,x \\times k\\,x = \\dfrac{1}{2} \\times " + nombreEnLatex(compression) + " \\times 4\\,\\mathrm{N/m} \\times " + nombreEnLatex(compression),
-    parents: [compression]
+    parents: [compression, creerRaideur()]
   });
 }
 

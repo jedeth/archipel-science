@@ -38,4 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Épisode 5a, scène de l'effort : le téléphone vibre quand le doigt comprime le ressort
+         (décision de Jérôme, 20 novembre 2026). Sans cette permission, la WebView ignore
+         navigator.vibrate sans rien dire. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

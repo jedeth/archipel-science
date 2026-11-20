@@ -9,7 +9,9 @@
        verticale : une ellipse. En divisant la vitesse par √(k/m), elle devient un cercle de
        rayon A : le disque de l'épisode 4 ;
     3. « pythagore »  : sur ce cercle, x² + (v/√(k/m))² = A². Multiplié par ½ k, c'est la loi
-       des jauges : le ½ de ½ m v² vient du ½ du triangle, et Pythagore les réunit.
+       des jauges : avec le ressort, le ½ de ½ m v² va de pair avec le ½ du triangle, et
+       Pythagore les réunit. (Relecture du 20/11 : ce n'est pas une démonstration générale de
+       l'origine du ½ ; ailleurs, dans une chute par exemple, il vient d'un autre triangle.)
        C'est la jonction M1 – O5 de CARTE.md.
 -->
 <script>
@@ -19,7 +21,7 @@
   import GestesGuides from "./GestesGuides.svelte";
   import { calculerEnUnite, sontEgales } from "../../lib/giac.js";
   import { ecartALInstant, vitesseALInstant, periode } from "../../lib/energie.js";
-  import { LOI_DES_JAUGES, GESTES_DU_RETRANCHER, AMPLITUDE, creerVitesseA2cm, ADMIS_DE_LA_FORMULE } from "./donnees.js";
+  import { LOI_DES_JAUGES, GESTES_DU_RETRANCHER, AMPLITUDE, creerVitesseA2cm, ADMIS_DE_LA_PREUVE } from "./donnees.js";
 
   let { auContinuer } = $props();
 
@@ -27,6 +29,7 @@
   let v2 = $state.raw(null);
   let echelle = $state(false);       // la vitesse est-elle divisée par √(k/m) ?
   let pas = $state(0);               // les étapes de Pythagore déjà vérifiées
+  let gestesFinis = $state(false);   // les gestes « retrancher » sont-ils faits ?
   let occupe = $state(false);
   let erreur = $state("");
 
@@ -43,8 +46,9 @@
   }
 
   // ---- Le portrait de phase ----------------------------------------------------------
-  // Un point par trentième de période. Position : 4 cm → 100 points de dessin. Vitesse :
-  // 25,3 cm/s → 100 points sans changement d'échelle ; avec, v / √(k/m) en cm → 25 points par cm.
+  // Un point par soixantième de période. Position : 4 cm → 100 points de dessin. Vitesse :
+  // 25,3 cm/s → 51 points sans changement d'échelle (une ellipse plus large que haute) ;
+  // avec, v / √(k/m) en cm → 25 points par cm, comme la position (un cercle).
   const OMEGA = (2 * Math.PI) / periode();
   const POINTS = Array.from({ length: 60 }, (_, i) => {
     const t = (i / 60) * periode();
@@ -91,7 +95,13 @@
       La masse est à 2 cm de sa position de repos : le ressort n'est pas vide, la formule
       précédente ne vaut plus. Isole v quand même.
     </div>
-    <GestesGuides depart={LOI_DES_JAUGES} etapes={GESTES_DU_RETRANCHER} auFinir={calculerA2cm} />
+    <GestesGuides depart={LOI_DES_JAUGES} etapes={GESTES_DU_RETRANCHER} auFinir={() => { gestesFinis = true; calculerA2cm(); }} />
+    {#if gestesFinis && v2 === null}
+      <!-- Si Giac n'a pas répondu, on peut relancer le calcul (relecture du 20/11). -->
+      <div class="ecran-panneau">
+        <button class="bouton-principal" disabled={occupe} onclick={calculerA2cm}>Calculer avec les nombres</button>
+      </div>
+    {/if}
     {#if v2 !== null}
       <div class="ecran-panneau">
         <p class="resultat">À 2 cm : <ValeurAffichee valeur={v2} avecSymbole={false} /></p>
@@ -113,7 +123,7 @@
       {/if}
     </div>
 
-    <svg viewBox="0 0 300 220" class="portrait" role="img" aria-label={echelle ? "Des points disposés sur un cercle" : "Des points disposés sur une ellipse, plus haute que large"}>
+    <svg viewBox="0 0 300 220" class="portrait" role="img" aria-label={echelle ? "Des points disposés sur un cercle" : "Des points disposés sur une ellipse, plus large que haute"}>
       <line x1="20" y1="110" x2="280" y2="110" class="axe" />
       <line x1="150" y1="6" x2="150" y2="214" class="axe" />
       <!-- Les légendes des axes, dans les coins, loin du cercle. -->
@@ -134,7 +144,7 @@
     <div class="ecran-panneau">
       {#if phase === "portrait"}
         {#if !echelle}
-          <p class="ecran-encadre">Une ellipse : 4 cm de demi-largeur, 25,3 cm/s de demi-hauteur.</p>
+          <p class="ecran-encadre">Une ellipse : sa demi-largeur est l'écart au lâcher, 4 cm ; sa demi-hauteur, la vitesse au passage.</p>
           <button class="bouton-principal" onclick={() => { echelle = true; }}>Diviser la vitesse par √(k/m)</button>
         {:else}
           <p class="ecran-encadre">
@@ -153,11 +163,11 @@
           <button class="bouton-secondaire" disabled={occupe} onclick={etapeSuivante}>Faire vérifier par Giac</button>
         {:else}
           <p class="ecran-encadre">
-            La loi des jauges, démontrée. Le ½ de l'énergie du mouvement vient du ½ du
-            triangle du ressort : Pythagore les réunit sur le cercle. Giac a vérifié chaque
-            égalité.
+            La loi des jauges, retrouvée par Pythagore sur le cercle. Ici, avec le ressort, le ½
+            de l'énergie du mouvement va de pair avec le ½ du triangle du ressort : c'est lui
+            qui rend Pythagore exact. Giac a vérifié chaque égalité.
           </p>
-          <Admis phrases={ADMIS_DE_LA_FORMULE} />
+          <Admis phrases={ADMIS_DE_LA_PREUVE} />
           <button class="bouton-principal" onclick={() => auContinuer({ preuveFaite: true })}>Passer au défi</button>
         {/if}
       {/if}

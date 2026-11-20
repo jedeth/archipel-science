@@ -131,9 +131,8 @@
       doigt, jusqu'à 4 cm : tu comprimes le ressort. Comme le ressort du stylo, il résiste
       de plus en plus.
     {:else if phase === "bandes"}
-      Pousser d'un millimètre avec une petite force coûte peu. Pousser d'un millimètre avec
-      une grande force coûte plus. Ce que tu as dépensé s'additionne, millimètre par
-      millimètre.
+      Pousser d'un petit bout avec une petite force coûte peu. Pousser d'un petit bout avec
+      une grande force coûte plus. Ce que tu as dépensé s'additionne, petit bout par petit bout.
     {:else if phase === "calcul"}
       Ce que tu as dépensé, c'est l'aire sous la droite : un triangle. Sa base est la
       compression, x = 4 cm ; sa hauteur est la force à 4 cm, k x. Comment calculer son aire ?
@@ -173,8 +172,10 @@
       {/each}
     {/if}
 
+    <!-- La droite ne va pas plus loin que le doigt n'est allé (relecture du 20/11). -->
     {#if points.length > 1 || phase !== "comprimer"}
-      <line x1={gx(0)} y1={gy(0)} x2={gx(phase === "quatre" ? 8 : 4)} y2={gy(forceDuRessort(phase === "quatre" ? 8 : 4))} class="droite" />
+      {@const fin = phase === "quatre" ? 8 : (phase === "comprimer" ? points[points.length - 1] : 4)}
+      <line x1={gx(0)} y1={gy(0)} x2={gx(fin)} y2={gy(forceDuRessort(fin))} class="droite" />
     {/if}
     {#each points as cm (cm)}
       <circle cx={gx(cm)} cy={gy(forceDuRessort(cm))} r="3" class="point" />
@@ -187,8 +188,8 @@
       {#if atteint}
         <p class="ecran-encadre">
           Les points s'alignent sur une droite qui part de zéro : c'est la loi de l'épisode 1,
-          F = k x. Au début, tu poussais presque sans force ; à la fin, avec 0,16 N, le poids
-          d'une petite lettre.
+          F = k x. Au début, tu poussais presque sans force ; à la fin, avec
+          {formaterNombre(force, 2)} N, à peu près le poids d'une petite lettre.
         </p>
         <button class="bouton-principal" onclick={() => { phase = "bandes"; remplir(); }}>Additionner l'effort</button>
       {/if}
@@ -220,9 +221,9 @@
           <p>Le travail de ton doigt : <ValeurAffichee valeur={travail} avecSymbole={false} />.</p>
           <p>
             Un newton qui pousse sur un mètre, c'est un <strong>joule</strong>. Ici, quelques
-            millièmes de joule : de quoi soulever la masse de 100 g de 3 mm. Le ressort,
-            lui, a tout gardé. Ta jauge « ressort » montrait 16 carreaux à 4 cm : un carreau
-            vaut {formaterNombre(MILLIJOULES_PAR_CARREAU, 1)} mJ.
+            millièmes de joule. Le ressort, lui, a tout gardé. Ta jauge « ressort » montrait 16
+            carreaux à 4 cm : un carreau vaut donc {formaterNombre(travail.nombre, 1)} ÷ 16 =
+            {formaterNombre(travail.nombre / 16, 1)} mJ.
           </p>
         </div>
         <button class="bouton-principal" disabled={occupe} onclick={pourquoiQuatre}>Et à 8 cm ?</button>

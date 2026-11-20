@@ -21,8 +21,11 @@
     <p class="mot">L'argile de Leyde</p>
     {#if pari !== null}<p class="rappel">Au début, tu as parié : « {pari.texte} ».</p>{/if}
     <p>
-      Une boule deux fois plus rapide creuse un trou quatre fois plus profond. C'est ce que
-      tes jauges ont montré : lâchée deux fois plus loin, la masse emporte quatre fois plus.
+      Tes jauges l'ont montré : lâchée deux fois plus loin, la masse emporte quatre fois plus
+      d'énergie. Or, dans l'épisode 4, la vitesse au passage, 2πA/T, doublait quand l'écart
+      doublait : deux fois plus vite, quatre fois plus d'énergie. Et si l'argile résiste
+      toujours avec la même force, une boule qui apporte quatre fois plus d'énergie s'y
+      enfonce quatre fois plus : c'est ce que trouvait 's Gravesande.
     </p>
   </div>
 

@@ -25,7 +25,7 @@ export const AMPLITUDE = 4;          // cm
 export const ECART_PROUVER = 2;      // cm : la vitesse « ailleurs », au niveau « prouver »
 export const MASSE_DE_LA_BILLE = 25; // g, la plus petite masse de l'épisode 3a
 export const VITESSE_VOULUE = 1;     // m/s
-export const COMPRESSION_MAX = 10;   // cm : la course du lanceur
+export const COMPRESSION_MAX = 8;    // cm : la course du lanceur, dans le domaine où le ressort obéit à la loi (5a)
 
 // ---- Les valeurs ----------------------------------------------------------------------
 export function creerMasse(grammes = 100) {
@@ -67,9 +67,9 @@ export function creerVitesseLue(nombre) {
   return creerValeurLue({
     symbole: "v'", nom: "vitesse au passage par la position de repos, lue", nombre: nombre, unite: "cm/s", decimales: 1,
     detail:
-      "Lue sur la barrière lumineuse : elle chronomètre le passage de la masse devant un " +
-      "faisceau de 2 mm de large, et divise. C'est une vitesse moyenne sur 2 mm, que l'on " +
-      "prend pour la vitesse à l'instant du passage."
+      "Lue sur la barrière lumineuse : un petit drapeau de 2 mm, fixé sur la masse, coupe le " +
+      "faisceau ; la barrière chronomètre cette coupure et divise. C'est une vitesse moyenne " +
+      "sur 2 mm, que l'on prend pour la vitesse à l'instant du passage."
   });
 }
 
@@ -263,6 +263,14 @@ export const ADMIS_DE_LA_FORMULE = [
 export const ADMIS_DE_LA_BARRIERE = [
   "La barrière lumineuse mesure une vitesse moyenne sur 2 mm, que l'on prend pour la vitesse à l'instant du passage.",
   "La barrière lit au dixième de cm/s."
+];
+
+// Ce que le niveau « prouver » admet (relecture du 20/11 : il ne doit pas finir en disant
+// « on admet le ½ », puisqu'il vient d'en parler).
+export const ADMIS_DE_LA_PREUVE = [
+  "Le mouvement de la masse est celui de l'ombre du cercle (épisode 4) : x = A cos, et sa vitesse.",
+  "Ce que montre Pythagore ici vaut pour le ressort. Dans d'autres mouvements (une chute), le ½ de ½ m v² vient d'un autre calcul, qui est aussi l'aire d'un triangle.",
+  "Ici, pas de frottement ; le ressort ne pèse rien."
 ];
 
 export const ADMIS_DU_DEFI = [
