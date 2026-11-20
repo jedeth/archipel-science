@@ -39,6 +39,12 @@
       numero: "Épisode 3",
       titre: "Le jeu de masses",
       resume: "Tirer plus loin ne change pas la durée d'un aller-retour. Alors qu'est-ce qui la change ? Quatre masses, deux ressorts, un chronomètre : cherche la règle cachée."
+    },
+    {
+      id: "ep3b",
+      numero: "Épisode 3, suite",
+      titre: "Peser un astronaute",
+      resume: "En orbite, 1973. Dans la station Skylab, une balance n'indique rien. Avec un ressort, une chaise et un chronomètre, invente la balance qui marche là-haut."
     }
   ];
 </script>

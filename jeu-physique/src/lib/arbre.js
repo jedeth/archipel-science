@@ -22,6 +22,8 @@
     { type: "quotient", id, haut, bas }                haut ÷ bas (une fraction)
     { type: "egalite",  id, gauche, droite }           gauche = droite
     { type: "oppose",   id, dedans }                   − dedans (épisode 2 : F = −k x)
+    { type: "racine",   id, dedans }                   √dedans (épisode 3b : T = 2π √(m/k))
+    { type: "carre",    id, dedans }                   dedans² (épisode 3b)
 
   Chaque nœud porte un numéro unique, "id". C'est lui qui permet de savoir quel morceau
   de la formule le joueur a touché à l'écran.
@@ -32,8 +34,11 @@
   L'arbre grandit épisode par épisode, sans moteur général (décision du cadrage) :
     - épisode 1 : égalité, produit, quotient, lettres ;
     - épisode 2 : le signe moins (« opposé »), remplacer un morceau par un autre, sortir
-      un nombre d'un produit.
-  Toujours pas d'addition ni de puissance.
+      un nombre d'un produit ;
+    - épisode 3b : la racine carrée et le carré, le geste « élever les deux membres au
+      carré », et la simplification d'un carré de racine. Le nombre 2π y est UNE seule
+      lettre, de nom Giac « 2*pi » : le joueur le touche d'un seul doigt.
+  Toujours pas d'addition, ni de puissance autre que le carré.
 
   Logique pure : ni écran, ni Giac. Vérifié par arbre.test.js.
 */
@@ -80,6 +85,16 @@ export function oppose(dedans) {
   return numeroter({ type: "oppose", dedans: dedans });
 }
 
+// La racine carrée : √ dedans (épisode 3b).
+export function racine(dedans) {
+  return numeroter({ type: "racine", dedans: dedans });
+}
+
+// Le carré : dedans² (épisode 3b).
+export function carre(dedans) {
+  return numeroter({ type: "carre", dedans: dedans });
+}
+
 // ---- Les deux écritures -------------------------------------------------------
 
 // L'écriture pour Giac. On met des parenthèses partout : c'est plus lourd à lire,
@@ -96,6 +111,12 @@ export function versGiac(noeud) {
   }
   if (noeud.type === "oppose") {
     return "-(" + versGiac(noeud.dedans) + ")";
+  }
+  if (noeud.type === "racine") {
+    return "sqrt(" + versGiac(noeud.dedans) + ")";
+  }
+  if (noeud.type === "carre") {
+    return "(" + versGiac(noeud.dedans) + ")^2";
   }
   // Il ne reste que l'égalité.
   return versGiac(noeud.gauche) + "=" + versGiac(noeud.droite);
@@ -157,6 +178,17 @@ export function versLatex(noeud, options = {}) {
     return facteurEnLatex(noeud.gauche, options, false) + " \\, " +
       facteurEnLatex(noeud.droite, options, true);
   }
+  if (noeud.type === "racine") {
+    // \sqrt dessine le signe racine, qui s'étire au-dessus de tout ce qu'il contient.
+    return "\\sqrt{" + versLatex(noeud.dedans, options) + "}";
+  }
+  if (noeud.type === "carre") {
+    // Une lettre seule s'écrit T^2 ; un morceau plus gros est mis entre parenthèses, qui
+    // grandissent avec lui (\left( … \right)) : on écrit (T / 2π)² et non T / 2π².
+    const dedans = versLatex(noeud.dedans, options);
+    const simple = noeud.dedans.type === "symbole" || noeud.dedans.type === "nombre";
+    return (simple ? dedans : "\\left(" + dedans + "\\right)") + "^{2}";
+  }
   if (noeud.type === "quotient") {
     // \dfrac dessine une fraction en grand.
     return "\\dfrac{" + versLatex(noeud.haut, options) + "}{" + versLatex(noeud.bas, options) + "}";
@@ -170,7 +202,7 @@ export function versLatex(noeud, options = {}) {
 function enfants(noeud) {
   if (noeud.type === "quotient") { return [noeud.haut, noeud.bas]; }
   if (noeud.type === "produit" || noeud.type === "egalite") { return [noeud.gauche, noeud.droite]; }
-  if (noeud.type === "oppose") { return [noeud.dedans]; }
+  if (noeud.type === "oppose" || noeud.type === "racine" || noeud.type === "carre") { return [noeud.dedans]; }
   return [];   // un symbole ou un nombre n'a pas d'enfant
 }
 
@@ -211,6 +243,8 @@ export function copier(noeud) {
   if (noeud.type === "produit") { return produit(copier(noeud.gauche), copier(noeud.droite)); }
   if (noeud.type === "quotient") { return quotient(copier(noeud.haut), copier(noeud.bas)); }
   if (noeud.type === "oppose") { return oppose(copier(noeud.dedans)); }
+  if (noeud.type === "racine") { return racine(copier(noeud.dedans)); }
+  if (noeud.type === "carre") { return carre(copier(noeud.dedans)); }
   return egalite(copier(noeud.gauche), copier(noeud.droite));
 }
 
@@ -229,6 +263,12 @@ export function remplacer(noeud, cible, remplacement) {
   }
   if (noeud.type === "oppose") {
     return oppose(remplacer(noeud.dedans, cible, remplacement));
+  }
+  if (noeud.type === "racine") {
+    return racine(remplacer(noeud.dedans, cible, remplacement));
+  }
+  if (noeud.type === "carre") {
+    return carre(remplacer(noeud.dedans, cible, remplacement));
   }
   return egalite(remplacer(noeud.gauche, cible, remplacement), remplacer(noeud.droite, cible, remplacement));
 }
@@ -264,6 +304,13 @@ export function multiplierLesDeuxMembres(equation, facteur) {
   );
 }
 
+// Élever les deux membres au carré (épisode 3b).  A = B  devient  A² = B².
+// Rappel de mathématiques : le chemin inverse (prendre la racine) n'est sûr que si les
+// deux membres sont positifs. C'est le cas d'une durée et d'une racine carrée.
+export function eleverLesDeuxMembresAuCarre(equation) {
+  return egalite(carre(copier(equation.gauche)), carre(copier(equation.droite)));
+}
+
 // Échanger les deux membres.  A = B  devient  B = A.
 export function echangerLesMembres(equation) {
   return egalite(copier(equation.droite), copier(equation.gauche));
@@ -273,7 +320,12 @@ export function echangerLesMembres(equation) {
 // Rend le membre simplifié, ou null s'il n'y a rien à simplifier.
 //   (k × x) / x  →  k        (x × k) / x  →  k        x / x  →  1
 //   (F / x) × x  →  F        x × (F / x)  →  F
+//   (√a)²  →  a                                    (épisode 3b)
 export function simplifierMembre(membre) {
+  // Le carré d'une racine : ce que la racine avait fait, le carré le défait.
+  if (membre.type === "carre" && membre.dedans.type === "racine") {
+    return copier(membre.dedans.dedans);
+  }
   if (membre.type === "quotient") {
     // x / x
     if (sontIdentiques(membre.haut, membre.bas)) { return nombre(1); }

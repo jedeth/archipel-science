@@ -222,6 +222,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 - **Carte** : la chaise oscillante de Skylab. Bonus : sur la Lune, le ressort garde sa période, le pendule ralentit.
 - **Porte** : « Pourquoi le nombre du cercle se cache-t-il dans un ressort ? »
 - **Points fragiles** : $F = m\,a$ est introduite vite et méritera sa propre zone ; l'analyse dimensionnelle ne démontre pas (elle suppose que seules $m$ et $k$ comptent et laisse la constante inconnue), il faut le dire au joueur.
+- **Titre retenu par Jérôme le 19 novembre 2026** : « Peser un astronaute ». **Écrit le 19 novembre 2026** par Claude, à essayer sur le téléphone ; ses propositions sont listées dans `jeu-physique/LISEZ-MOI.md`. Source de première main : Thornton et Ord, NASA SP-377 (1977), qui confirme le scénario (trois allers-retours chronométrés, période vers 2 s, masse calculée au sol).
 
 ### Épisode 4 — L'ombre du cercle
 
