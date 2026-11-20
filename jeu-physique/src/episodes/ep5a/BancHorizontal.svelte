@@ -20,7 +20,8 @@
     auDeplacer = () => {},     // appelée pendant le geste, avec l'écart voulu par le doigt (en cm)
     auLacher = () => {},       // appelée quand le doigt lâche la masse
     force = null,              // (scène 3) la force du ressort sur la masse, en newtons : une flèche
-    fleche = null              // (5b) une flèche vitesse, en cm/s : { vitesse }
+    fleche = null,             // (5b) une flèche vitesse, en cm/s : { vitesse }
+    barriere = false           // (5b) une barrière lumineuse à la position de repos
   } = $props();
 
   const ECHELLE = 9;
@@ -101,6 +102,14 @@
   <line x1={X_REPOS} y1="20" x2={X_REPOS} y2={Y_TABLE + 4} class="repos" />
   <text x={X_REPOS} y="16" class="legende">repos</text>
 
+  <!-- (5b) La barrière lumineuse : une source et un capteur, de part et d'autre du passage,
+       et le faisceau entre les deux. Elle est à la position de repos. -->
+  {#if barriere}
+    <rect x={X_REPOS - 3} y="22" width="6" height="8" class="capteur" />
+    <line x1={X_REPOS} y1="30" x2={X_REPOS} y2={Y_TABLE - 2} class="faisceau" />
+    <text x={X_REPOS + 6} y="28" class="legende-gauche">barrière</text>
+  {/if}
+
   <!-- Le ressort et la masse. -->
   <polyline points={ressort} class="ressort" />
   <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -152,6 +161,9 @@
   .table        { stroke: #6b5b4b; stroke-width: 3; }
   .repos        { stroke: var(--encre-douce); stroke-width: 0.8; stroke-dasharray: 3 3; }
   .legende      { font-size: 7px; text-anchor: middle; fill: var(--encre-douce); }
+  .legende-gauche { font-size: 7px; fill: var(--encre-douce); }
+  .capteur      { fill: #2b3440; }
+  .faisceau     { stroke: var(--repere); stroke-width: 1.2; stroke-dasharray: 2 2; }
   .ressort      { fill: none; stroke: #55606e; stroke-width: 1.8; stroke-linejoin: round; }
   .zone         { fill: transparent; }
   .masse        { fill: #b9bec6; stroke: #5c6370; stroke-width: 1.2; }

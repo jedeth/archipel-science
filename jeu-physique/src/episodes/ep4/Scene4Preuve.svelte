@@ -176,7 +176,7 @@
 
   <div class="ecran-panneau">
     {#if explication !== ""}
-      <p class="ecran-encadre">{explication}{#if verifie}&#32;<em>Giac a vérifié que cette égalité découle de la précédente.</em>{/if}</p>
+      <p class="ecran-encadre">{explication}{#if verifie}{" "}<em>Giac a vérifié que cette égalité découle de la précédente.</em>{/if}</p>
     {/if}
     {#if !fini}
       <p class="question">{enCours.question}</p>
