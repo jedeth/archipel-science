@@ -4,6 +4,10 @@ Rédigé le 20 novembre 2026 par Claude (interface web), sur la branche `concept
 État : **proposition, à valider par Jérôme**. Ce document ne contient aucun code et n'en autorise aucun.
 Il complète `CADRAGE.md`, `CARTE.md`, `EPISODES-4-5.md`, `LIGNE-MESURE.md`, `LIGNE-CHALEUR.md` et `LIGNE-ONDES.md`, sans les modifier.
 
+## Décision de Jérôme, le 20 novembre 2026
+
+La lecture de la section 8.2 est retenue comme base : la rencontre de l'atelier et de l'idée, plutôt que « la technique d'abord ». La recherche historique qui la prolonge est dans `ATELIER-ET-IDEE.md`.
+
 ## À reporter dans les documents de référence, si la ligne est retenue
 
 Ce document n'a touché à aucun d'eux. Voici ce qu'il faudrait y écrire.
@@ -120,7 +124,7 @@ Ce que le modèle fait croire, et qu'il faudra dire :
 - **Étape 3, la loi sans les angles** : le joueur trace un cercle autour du point où le rayon entre dans l'eau, et mesure de combien le rayon s'écarte de la verticale, au-dessus et au-dessous. Le rapport des deux longueurs est toujours 4/3. Le cas le plus simple : dans l'air, le rayon avance de 4 de côté pour 3 de descente ; dans l'eau, de 3 de côté pour 4 de descente. Ce sont deux triangles 3-4-5. Snell trouve cette loi en 1621 sans la publier ; Descartes la publie en 1637.
 - **Pari** : Descartes pense que la lumière va plus vite dans l'eau que dans l'air ; Fermat, qu'elle y va moins vite. Qui a raison ?
 - **Étape 4, le maître-nageur** : un maître-nageur est à 30 m du bord, un baigneur à 40 m au large, 70 m plus loin le long de la plage. Il court à 4 m/s et nage à 3 m/s. En ligne droite : 29,46 s. En entrant dans l'eau juste en face du baigneur : 32,37 s. Le plus rapide : 29,17 s, en entrant à 40 m. Ce chemin est fait des deux triangles 3-4-5 : c'est celui du rayon. Fermat, vers 1660, retrouve la loi par ce principe : la lumière prend le chemin le plus rapide, et va moins vite dans l'eau, dans le rapport 4/3.
-- **Ce que l'expérience ne tranche pas** : Descartes et Fermat obtiennent la même loi avec deux hypothèses contraires. Il faudra mesurer la vitesse de la lumière dans l'eau pour les départager.
+- **Ce que l'expérience ne tranche pas** : Descartes et Fermat obtiennent la même loi avec deux hypothèses contraires. Il faudra mesurer la vitesse de la lumière dans l'eau pour les départager. Léon Foucault le fait le 27 avril 1850, avec un miroir tournant : la lumière va moins vite dans l'eau. Fermat avait raison.
 - **Trouvaille** : réfraction, indice. Pastille des six systèmes, à vérifier : loi de Descartes en France, loi de Snell ailleurs, et Ibn Sahl avant eux.
 - **Porte** : « Un verre aux faces courbes casse chaque rayon un peu différemment. Où vont-ils tous ? »
 
@@ -294,12 +298,12 @@ L'école française écrit la formule des lentilles avec des distances munies d'
 
 ## 10. Ce qui reste à vérifier avant toute intégration
 
-Vérifié sur une source le 20 novembre 2026 : le *Livre d'optique* d'Ibn al-Haytham, ses dates, la chambre noire, la lumière qui entre dans l'œil ; Ibn Sahl en 984 ; Euclide et Héron ; la table de Ptolémée et ses écarts réguliers ; Snell en 1621, Descartes en 1637, les hypothèses contraires de Descartes et de Fermat ; le sermon du 23 février 1306, l'inventeur anonyme, Venise vers 1300 ; Kepler en 1604 et en 1611 ; Lipperhey, le 2 octobre 1608, le refus du brevet ; les mesures de la lunette de Florence ; Cremonini et Libri ; Huygens, ses verres, Titan en 1655 ; la *Micrographia* de 1665 et les cellules ; Leeuwenhoek drapier, ses instruments ; le miroir de Newton en 1668 et son alliage ; Hall en 1733, Dollond en 1758 ; le verre au plomb de Ravenscroft en 1674 ; Fraunhofer en 1814 ; Abbe, Zeiss et Schott ; Wilkinson en 1774 ; la phrase de Bachelard ; l'article de Koyré.
+Vérifié sur une source le 20 novembre 2026 : le *Livre d'optique* d'Ibn al-Haytham, ses dates, la chambre noire, la lumière qui entre dans l'œil ; Ibn Sahl en 984 ; Euclide et Héron ; la table de Ptolémée et ses écarts réguliers ; Snell en 1621, Descartes en 1637, les hypothèses contraires de Descartes et de Fermat, départagées par Foucault le 27 avril 1850 (https://en.wikipedia.org/wiki/Foucault%27s_measurements_of_the_speed_of_light) ; le sermon du 23 février 1306, l'inventeur anonyme, Venise vers 1300 ; Kepler en 1604 et en 1611 ; Lipperhey, le 2 octobre 1608, le refus du brevet ; les mesures de la lunette de Florence ; Cremonini et Libri ; Huygens, ses verres, Titan en 1655 ; la *Micrographia* de 1665 et les cellules ; Leeuwenhoek drapier, ses instruments ; le miroir de Newton en 1668 et son alliage ; Hall en 1733, Dollond en 1758 ; le verre au plomb de Ravenscroft en 1674 ; Fraunhofer en 1814 ; Abbe, Zeiss et Schott ; Wilkinson en 1774 ; la phrase de Bachelard ; l'article de Koyré.
 
 Non vérifié, à ne pas intégrer en l'état :
 
 - les dates de Héron, que les sources placent entre le Ier siècle avant et le Ier siècle après notre ère ;
-- la date de Fermat (1657, 1658 ou 1662 selon les sources) et la mesure qui l'a départagé de Descartes ;
+- la date de Fermat (1657, 1658 ou 1662 selon les sources) ;
 - les récits sur la vie d'Ibn al-Haytham ;
 - la forme exacte du verre d'Ibn Sahl ; la date de la publication de son manuscrit ;
 - la légende d'un inventeur florentin des lunettes de vue ;
