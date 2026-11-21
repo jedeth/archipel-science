@@ -106,6 +106,17 @@
       resume: "Paris, 1783. Avec deux gaz, on fabrique de l'eau. Combien de chaque ? Et que récupère-t-on en la refaisant ?"
     }
   ];
+
+  // La ligne de la mesure (21 novembre 2026) : les mathématiques, dans l'ordre des dates.
+  // Le titre ne nomme ni le théorème ni le savant : le joueur les trouvera à la fin.
+  const MESURE = [
+    {
+      id: "m1",
+      numero: "Épisode M1 · première partie",
+      titre: "Le carré de la diagonale",
+      resume: "Mésopotamie, vers 1800 avant notre ère. Un scribe grave des nombres dans l'argile, et en laisse un de côté. Avec un quadrillage et trois carrés, cherche comment il pouvait le connaître."
+    }
+  ];
 </script>
 
 <div class="accueil">
@@ -132,6 +143,17 @@
 
   <p class="zone ligne">L'eau</p>
   {#each EAU as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
+
+  <!-- La ligne de la mesure, à la suite : même carte que pour les autres lignes. -->
+  <p class="zone ligne">La mesure</p>
+  {#each MESURE as episode (episode.id)}
     <button class="carte" onclick={() => auChoisir(episode.id)}>
       <span class="numero">{episode.numero}</span>
       <span class="titre">{episode.titre}</span>

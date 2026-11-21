@@ -17,12 +17,54 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| M1. Le carré de la diagonale | **première tranche écrite** le 21 novembre 2026 par Claude (interface web), branche `episode-m1` : de l'accroche à « ouvrir l'angle ». 240 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 21 novembre 2026 (« Ok pour m1 »), pour un essai : Claude (interface web) code sur une branche à part, Jérôme récupère la branche et fabrique l'APK. Scénario : `../LIGNE-MESURE.md`, section 3.
+
+La branche `episode-m1` part de la branche `ligne-eau`, et non de `main` : l'épisode a besoin de l'origine « comptée », que la ligne de l'eau a ajoutée à `src/lib/valeurs.js`. **Fusionner `ligne-eau` d'abord**, ou les deux arrivent ensemble.
+
+**Ce que joue la tranche 1** (sept écrans) :
+
+- **L'accroche** : la tablette dessinée, quinze lignes, dont trois se touchent (lignes 1, 5 et 11). Les nombres sont redessinés en clous à partir de leur écriture en base soixante.
+- **Le dispositif** : un champ de 4 carreaux sur 3 ; le doigt tend la corde d'un coin à l'autre.
+- **L'échauffement** : le carré de 3 (une mauvaise réponse est montrée : les carreaux manquent ou débordent), le côté du carré de 25, puis les deux petits carrés du triangle, comptés au doigt.
+- **Le pari** : moins, autant ou plus.
+- **Compter** (5.1) : le grand carré penché dans son cadre de 7 sur 7. Toucher l'intérieur montre ses 13 carreaux entiers ; toucher les quatre coins donne 49 − 4 × 6 = 25.
+- **La jauge et l'angle** (5.2 et 5.3) : deux barres, puis le sommet que l'on pousse de 60° à 120°.
+- **Un écran « la suite arrive »**, qui dit que la fin n'est pas écrite.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m1/donnees.js`) :
+
+- **Le grand carré, 25 carreaux, est une valeur calculée** à partir de deux valeurs comptées (le cadre, un coin). Le scénario (3.8) l'appelle « comptée » ; ici, la fiche d'origine montre l'opération.
+- **La jauge est faite de deux barres couchées**, et non de deux colonnes : elles laissent plus de place au dessin sur un téléphone.
+- **Trois lignes de la tablette seulement** sont traduites (celles que le scénario cite pour l'accroche) ; les douze autres sont dessinées effacées. Le bloc « ce qu'on admet » le dit.
+- **Le dessin de la tablette est un schéma**, pas une image de l'objet : la photographie attend la carte souvenir, et la vérification de sa licence.
+- **Un bouton de secours** (« Tendre la corde pour moi ») apparaît si le geste de la corde échoue une fois.
+- **Deux boutons « Fermer de 5° » et « Ouvrir de 5° »** doublent le geste du doigt. Près de 90°, le sommet s'aimante sur l'angle droit (à 2° près).
+- **Une question ferme la scène de l'angle** : « Pour quel angle les deux barres ont-elles la même longueur ? ». Elle n'est pas dans le scénario ; elle fait dire au joueur ce qu'il a vu.
+- **Le titre** reste « Le carré de la diagonale » : le nom du théorème attend la trouvaille.
+- **Giac ne sert pas dans cette tranche** : tout y est compté, ou calculé par l'application et annoncé.
+
+Vérifié le 21 novembre 2026 (`src/episodes/m1/histoire.js`) : les nombres des lignes 1, 5 et 11, sur trois sources qui s'accordent.
+
+Ce qui reste à écrire : l'expérience inverse avec trois baguettes (5.4), le découpage, la formule et ses gestes, le défi sur la tablette, la trouvaille, la carte souvenir, la porte, et le niveau « prouver ».
+
+À regarder en priorité sur le téléphone :
+
+- les trois lignes de la tablette se touchent-elles bien, et les clous se lisent-ils ?
+- la corde du champ suit-elle le doigt, et se lâche-t-elle facilement dans l'anneau ?
+- compter les carreaux en glissant : est-ce agréable, ou trop long ?
+- les quatre coins du cadre se touchent-ils sans hésiter ? L'indice est-il nécessaire ?
+- le point rouge se pousse-t-il bien, et l'aimant à 90° est-il gênant ?
+- la durée de la tranche.
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
@@ -434,6 +476,15 @@ src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
 src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaisons, molécules, bilan, équations
 src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
 src/episodes/c1/, c2/      les épisodes C1 « Défaire l'eau » et C2 « Refaire l'eau »
+src/lib/geoplan.js         le monde de l'épisode M1 : les carreaux, le carré penché, l'angle, la base soixante
+src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (tranche 1)
+  EpisodeM1.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; la tablette et ses sources
+  dessin.js                  deux outils pour les dessins : écrire des points, suivre le doigt
+  Grille.svelte              le quadrillage du géoplan
+  Clous.svelte, Tablette.svelte   un nombre écrit en clous ; la tablette et ses quinze lignes
+  TroisCarres.svelte         le triangle et ses trois carrés, dont on pousse le sommet
+  Accroche, Dispositif, Echauffement, ScenePari, SceneCompter, SceneJauge, Suite
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -542,6 +593,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
 - Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `suite`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
