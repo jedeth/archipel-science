@@ -124,9 +124,9 @@
     },
     {
       id: "m3",
-      numero: "Épisode M3 · première partie",
+      numero: "Épisode M3",
       titre: "La figure qui prouve",
-      resume: "Alexandrie, vers 300 avant notre ère. Une règle sans graduation, un compas, et une question : un million d'essais font-ils une preuve ? Place des points sur un cercle, et compte."
+      resume: "Alexandrie, vers 300 avant notre ère. Une règle sans graduation, un compas, et une question : un million d'essais font-ils une preuve ? Compte des régions, puis déplace un carré en trois gestes."
     }
   ];
 </script>

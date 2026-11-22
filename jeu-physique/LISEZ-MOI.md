@@ -19,7 +19,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
-| M3. La figure qui prouve | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m3` : de l'accroche aux 31 régions du cercle. 297 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La preuve d'Euclide et la suite ne sont pas écrites. |
+| M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
@@ -218,6 +218,41 @@ Ce qui reste à écrire : la preuve en trois gestes, les pas de la preuve, la fo
 - colorier 31 régions : est-ce un plaisir ou une corvée ? Les petites régions se touchent-elles ?
 - le sommet du triangle glisse-t-il sans que la page défile ?
 - la durée de la tranche.
+
+## Ligne de la mesure, M3 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, 5.1, étapes 5 à 11.
+
+**Ce que joue la seconde partie** (sept écrans, après les 31 régions) :
+
+- **Les trois gestes d'Euclide** (fin de l'étape 5) : le joueur tire un point rouge pour glisser le carré bleu en parallélogramme, le tourner d'un quart de tour, le glisser dans le rectangle sous le grand côté. L'aire de la pièce est affichée à chaque instant : elle ne bouge pas. L'application rejoue les trois gestes pour l'autre carré, puis sur deux autres triangles (2 et 5 ; 4 et 4).
+- **Les pas de la preuve** (étape 6) : trois pas, rouges tant qu'ils n'ont pas leur raison. Trois tuiles : « même base, même hauteur », « deux côtés égaux, et le même angle entre eux », et « ça se voit sur le dessin », que le jeu refuse en rappelant le cercle.
+- **La formule** (étape 7) : le cadre de M1, l'aire d'un triangle à choisir, puis deux gestes vérifiés par Giac (développer, retrancher 2ab). Giac refait enfin le calcul d'une traite.
+- **Le défi** (étape 8) : un segment, un point libre ; trouver quatre endroits où l'angle est droit. Le demi-cercle n'est pas dessiné : ce sont les marques du joueur qui le font apparaître. Puis « chez toi », et la méthode des deux cordes.
+- **La trouvaille** (conjecture, démonstration, théorème, axiomes, réciproque), **la carte souvenir** (les Éléments, l'édition de 1482, les surnoms de la figure, la « voie royale », un bœuf pour deux théorèmes) et **la porte**, vers M4.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **L'origine « démontrée » n'existe pas dans le code.** Le scénario (5.2) en fait le cœur de l'épisode. Ici, les pas passent du rouge au vert, et la trouvaille nomme la démonstration ; mais `src/lib/valeurs.js` n'a toujours que quatre origines. L'ajouter touche tous les épisodes : c'est une décision à prendre à part.
+- **Le joueur ne fait les trois gestes que sur un carré** ; l'application fait l'autre, et les autres triangles. Faire les six gestes au doigt aurait doublé la durée.
+- **Le mot « conjecture » est ajouté à la trouvaille** ; il n'est pas dans la liste du scénario. Le mot « postulat » y est, « définition » et « proposition » n'ont pas d'encadré.
+- **Les cinq demandes d'Euclide** sont dites en mots simples dans le bloc « ce que la preuve admet » ; la cinquième est donnée sous sa forme moderne (une seule parallèle par un point). Savoir de cours, non relu sur une source.
+- **Le bloc des admis dit aussi** que les deux raisons des tuiles sont établies plus tôt chez Euclide et ne sont pas prouvées dans l'épisode : la preuve du jeu n'est donc complète qu'à partir de ces deux résultats.
+- **La réciproque (I.48)** n'est pas démontrée dans l'épisode : la trouvaille la nomme, sans plus.
+- **La formule** suit le cadre aux quatre triangles (le premier calcul du scénario). Le second, avec le petit carré central, n'y est pas.
+- **Le défi** ne garde que le compas (le demi-cercle) et les deux cordes du Mozambique. La méthode des Kwakiutl n'y est pas : je ne l'ai pas relue.
+- **La porte** dit « quelques dizaines d'années avant lui » là où le scénario dit « cent ans » : les dates lues pour Ménechme (vers 380-320 avant notre ère) et pour Euclide (vers 300) ne donnent pas un siècle.
+- **La « voie royale »** : le jeu écrit que Proclus raconte l'histoire « plus de six siècles » après Euclide, comme la source lue ; le scénario disait sept.
+- **Non repris du scénario** : la phrase de Proclus sur l'auteur des Éléments (non relue), les « six systèmes » (5.4), la jonction avec le pendule (5.3).
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m3/histoire.js`), sur des extraits de pages trouvés par une recherche : l'édition de Ratdolt (Venise, mai 1482, plus de quatre cents figures), « plus de mille éditions », les surnoms de la figure, la « voie royale » chez Proclus et chez Stobée, le bœuf de Thalès chez Diogène Laërce, les deux cordes selon Gerdes. Les trois pastilles sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le point rouge se saisit-il bien ? Le quart de tour se fait-il d'un seul mouvement du doigt ?
+- dans le défi, le point se pose-t-il sur le demi-cercle sans effort, ou faut-il chercher au millimètre ? (réglage : `TOLERANCE_DU_DEFI`)
+- la durée de l'épisode entier : douze écrans, sans doute plus de dix minutes.
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
@@ -650,11 +685,14 @@ src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (entier)
   Accroche, Dispositif, Echauffement, ScenePari, SceneBonMoment, SceneHeures   (première partie)
   SceneRayons, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte           (seconde partie)
 src/lib/regions.js         le monde de l'épisode M3 : points sur un cercle, cordes, régions du disque, leur nombre
-src/episodes/m3/           l'épisode M3, « La figure qui prouve » (tranche 1)
+src/lib/euclide.js         la figure d'Euclide : le triangle, ses trois carrés, la pièce à chaque instant des trois gestes
+src/episodes/m3/           l'épisode M3, « La figure qui prouve »
   EpisodeM3.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euclide, les Éléments et leurs sources
   Cercle.svelte              le dessin partagé : le cercle, ses points, ses cordes, ses régions coloriées
-  Accroche, Dispositif, Echauffement, ScenePari, SceneRegions, Suite
+  FigureEuclide.svelte       le dessin partagé : la figure d'Euclide, ses pièces, sa poignée rouge
+  Accroche, Dispositif, Echauffement, ScenePari, SceneRegions                 (première partie)
+  SceneEuclide, ScenePas, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte (seconde partie)
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -765,7 +803,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
-- Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `suite`.
+- Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `euclide`, `pas`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

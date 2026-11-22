@@ -9,10 +9,10 @@
   et ce que le CARNET a noté. Chaque étape est un composant à part, qui prévient quand
   elle est finie.
 
-  TRANCHE 1 (22 novembre 2026) : six écrans, de l'accroche aux régions du cercle. Le
-  dernier, « suite », dit au joueur que la fin de l'épisode n'est pas encore écrite.
-  Les noms des notions (démonstration, théorème, axiome) n'apparaissent nulle part : ils
-  attendent la trouvaille.
+  L'ÉPISODE EST ENTIER (22 novembre 2026) : douze écrans, de l'accroche à la porte. La
+  manipulation du scénario (étape 5) occupe deux écrans : "regions" (le cercle aux 31
+  régions) et "euclide" (la preuve en trois gestes).
+  Les noms des notions (démonstration, théorème, axiome) n'apparaissent qu'à la trouvaille.
 -->
 <script>
   import EnTete from "../../composants/EnTete.svelte";
@@ -21,7 +21,13 @@
   import Echauffement from "./Echauffement.svelte";
   import ScenePari from "./ScenePari.svelte";
   import SceneRegions from "./SceneRegions.svelte";
-  import Suite from "./Suite.svelte";
+  import SceneEuclide from "./SceneEuclide.svelte";
+  import ScenePas from "./ScenePas.svelte";
+  import SceneFormule from "./SceneFormule.svelte";
+  import Defi from "./Defi.svelte";
+  import Trouvaille from "./Trouvaille.svelte";
+  import CarteSouvenir from "./CarteSouvenir.svelte";
+  import Porte from "./Porte.svelte";
   import { REPONSES_DU_PARI } from "./donnees.js";
 
   // etapeDeDepart : (développement) l'étape à ouvrir directement, ou null.
@@ -29,8 +35,13 @@
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
   // Les étapes de l'épisode, dans l'ordre.
-  //   "regions" : la première moitié de la manipulation (compter les régions du sixième point).
-  const ETAPES = ["accroche", "dispositif", "echauffement", "pari", "regions", "suite"];
+  //   "regions" : la première moitié de la manipulation (compter les régions du sixième point) ;
+  //   "euclide" : la seconde moitié (la preuve en trois gestes) ;
+  //   "pas"     : les pas de la preuve, chacun avec sa raison (l'étape « flèches » du scénario).
+  const ETAPES = [
+    "accroche", "dispositif", "echauffement", "pari", "regions", "euclide",
+    "pas", "formule", "defi", "trouvaille", "carte", "porte"
+  ];
   let etape = $state(ETAPES[0]);
 
   // Le carnet : ce que le joueur a noté en chemin. Vide au départ.
@@ -77,7 +88,19 @@
     <ScenePari auContinuer={etapeFinie} />
   {:else if etape === "regions"}
     <SceneRegions {carnet} auContinuer={() => etapeFinie()} />
+  {:else if etape === "euclide"}
+    <SceneEuclide auContinuer={() => etapeFinie()} />
+  {:else if etape === "pas"}
+    <ScenePas auContinuer={() => etapeFinie()} />
+  {:else if etape === "formule"}
+    <SceneFormule auContinuer={() => etapeFinie()} />
+  {:else if etape === "defi"}
+    <Defi auContinuer={() => etapeFinie()} />
+  {:else if etape === "trouvaille"}
+    <Trouvaille auContinuer={() => etapeFinie()} />
+  {:else if etape === "carte"}
+    <CarteSouvenir auContinuer={() => etapeFinie()} />
   {:else}
-    <Suite auRecommencer={recommencerLEpisode} {auQuitter} />
+    <Porte auRecommencer={recommencerLEpisode} {auQuitter} />
   {/if}
 </main>
