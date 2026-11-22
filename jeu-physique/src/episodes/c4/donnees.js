@@ -29,6 +29,11 @@ export const HYPOTHESES = [
   { id: "paires-H2O", gaz: "par paires", eau: "H2O", h: "H2", o: "O2" }
 ];
 export const HYPOTHESE_PAR_QUATRE = { id: "quatre-H4O2", gaz: "par quatre", eau: "H4O2", h: "H4", o: "O4" };
+// Relecture du 22/11 : une hypothèse « mixte » (l'hydrogène en atomes seuls, l'oxygène par
+// paires, l'eau HO) colle AUSSI aux volumes. Le comptage de l'eau ne l'écarte que si l'on
+// suppose l'hydrogène et l'oxygène faits de la même façon ; c'est l'ammoniac qui la ruine
+// (3 volumes d'hydrogène pour 2 d'ammoniac : l'hydrogène doit se couper en deux).
+export const HYPOTHESE_MIXTE = { id: "mixte-HO", gaz: "mixte", eau: "HO", h: "H", o: "O2" };
 
 // Les plus petits nombres entiers a, b, c tels que a h + b o → c eau tombe juste.
 export function ajuster(h) {
@@ -38,7 +43,8 @@ export function ajuster(h) {
         const c = total - a - b;
         const g = compterCote([{ coef: a, formule: h.h }, { coef: b, formule: h.o }]);
         const d = compterCote([{ coef: c, formule: h.eau }]);
-        if (g.H === d.H && g.O === d.O) { return [a, b, c]; }
+        const cles = new Set([...Object.keys(g), ...Object.keys(d)]);
+        if ([...cles].every((k) => (g[k] ?? 0) === (d[k] ?? 0))) { return [a, b, c]; }
       }
     }
   }
@@ -77,7 +83,7 @@ export const QUESTIONS_DE_L_ECHAUFFEMENT = [
     demande: "Quels volumes de gaz recueille-t-on ?",
     bonne: "2-1",
     reponses: [
-      { id: "2-1", texte: "Deux fois plus d'hydrogène que d'oxygène", commentaire: "Oui : 2 volumes de dihydrogène pour 1 de dioxygène." },
+      { id: "2-1", texte: "Deux fois plus d'hydrogène que d'oxygène", commentaire: "Oui : 2 volumes d'hydrogène pour 1 d'oxygène." },
       { id: "1-1", texte: "Autant de chaque", commentaire: "Le tube 1 se remplissait deux fois plus vite." }
     ]
   }
@@ -89,9 +95,9 @@ export const REPONSES_DU_DOUTE = [
   { id: "on-ne-sait-pas", texte: "On ne peut pas encore savoir" }
 ];
 export const COMMENTAIRES_DU_DOUTE = {
-  oui: "Un savant prudent doute, c'est vrai. Mais ici, les mesures sont bonnes : c'est l'idée de Dalton qui ne colle pas avec elles.",
-  non: "Les mesures sont bonnes, en effet. Mais en 1808, personne ne sait encore pourquoi elles ne collent pas avec les atomes de Dalton.",
-  "on-ne-sait-pas": "C'est la position la plus juste en 1808 : les volumes sont mesurés, mais aucune idée ne les explique encore."
+  oui: "Ton pari est noté. Un savant prudent doute des mesures, c'est vrai. Qui a raison ? L'étape suivante le dira.",
+  non: "Ton pari est noté. Mais en 1810, si les mesures sont justes, personne ne sait encore pourquoi elles ne collent pas avec les atomes de Dalton.",
+  "on-ne-sait-pas": "Ton pari est noté : c'est une position prudente en 1810. Les volumes sont mesurés, mais aucune idée ne les explique encore."
 };
 
 export const FORMULES_DE_L_AMMONIAC = [
@@ -102,7 +108,7 @@ export const FORMULES_DE_L_AMMONIAC = [
 ];
 
 export const REPONSES_DE_LA_PORTE = [
-  { id: "tableau", texte: "Le rang de l'atome dans le tableau des éléments" },
+  { id: "tableau", texte: "La place de l'atome parmi les autres éléments" },
   { id: "hasard", texte: "Le hasard" },
   { id: "masse", texte: "Sa masse" }
 ];
@@ -110,9 +116,25 @@ export const REPONSES_DE_LA_PORTE = [
 // ---- Ce que l'épisode admet -------------------------------------------------------------
 export const ADMIS_D_AVOGADRO = [
   "L'hypothèse d'Avogadro : un même volume de gaz, pris à la même température et à la même pression, contient le même nombre de molécules. C'est le sujet de cet épisode, et une hypothèse : on la suppose pour voir si elle explique les volumes.",
-  "Les volumes sont mesurés tous à la même température : la vapeur d'eau est comptée chaude, comme un gaz."
+  "Les volumes sont mesurés tous à la même température : la vapeur d'eau est comptée chaude, comme un gaz.",
+  "On dessine une molécule par volume. En vrai, il y en a des milliards de milliards, mais le même nombre dans chaque volume.",
+  "On suppose l'hydrogène et l'oxygène faits de la même façon (tous deux en atomes seuls, ou tous deux par paires). Sinon, une eau HO avec un hydrogène seul et un oxygène par paires collerait aussi : l'ammoniac, juste après, va l'écarter."
 ];
 
 export const ADMIS_DU_COMPTAGE = [
-  "Le comptage écarte HO. Mais il ne prouve pas que les gaz vont par deux plutôt que par quatre : des gaz par quatre, avec une eau H₄O₂, donneraient aussi 2, 1 et 2. Il a fallu d'autres indices pour trancher."
+  "Le comptage ne prouve pas que les gaz vont par deux plutôt que par quatre : des gaz par quatre, avec une eau H₄O₂, donneraient aussi 2, 1 et 2. Il a fallu d'autres indices pour trancher : on retient les paires, les plus simples qui marchent."
+];
+
+export const ADMIS_DE_DALTON = [
+  "Les « trous » sont l'image de ce jeu. Dalton ne parlait pas de trous : il supposait seulement l'eau faite d'un atome de chaque. L'idée qu'un atome se lie à un, deux ou quatre autres viendra vers 1850."
+];
+
+export const ADMIS_DE_L_AMMONIAC = [
+  "On suppose, comme pour l'hydrogène et l'oxygène, que l'azote va par paires : du diazote, N₂."
+];
+
+export const REPONSES_DE_L_ACCEPTATION = [
+  { id: "vite", texte: "Tout de suite, c'est si clair" },
+  { id: "dix", texte: "En une dizaine d'années" },
+  { id: "cinquante", texte: "Il faudra un demi-siècle" }
 ];

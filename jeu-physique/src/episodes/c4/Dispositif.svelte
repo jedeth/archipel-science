@@ -13,7 +13,7 @@
   <h2>Le dossier</h2>
   <p><strong>Des masses.</strong> On pèse l'hydrogène et l'oxygène qui font une quantité d'eau. On ne pèse pas un atome : on pèse des milliards de milliards d'atomes à la fois.</p>
   <p><strong>Des volumes.</strong> On mesure la place qu'occupent les gaz, comme les deux tubes de l'épisode C1.</p>
-  <Volumes colonnes={[{ titre: "dihydrogène", n: 2, formule: null }, { titre: "dioxygène", n: 1, formule: null }]} />
+  <Volumes colonnes={[{ titre: "hydrogène", n: 2, formule: null }, { titre: "oxygène", n: 1, formule: null }]} />
   <p class="regle">
     <strong>La règle de l'enquête :</strong> à chaque étape, tu ne sais que ce qu'on savait à
     cette date. Tu paries comme les savants, même quand rien ne permet encore de trancher.

@@ -34,9 +34,13 @@ export const GAY_LUSSAC = {
   texte:
     "Gay-Lussac ne pèse pas les gaz : il mesure leurs volumes. Avec Humboldt, il trouve que " +
     "l'eau se fait avec « 100 d'oxygène pour 200 d'hydrogène », exactement. Les gaz s'unissent " +
-    "toujours selon des rapports simples de volumes. Et, comme Avogadro le rapportera, la vapeur " +
-    "d'eau formée occupe deux fois le volume de l'oxygène."
+    "toujours selon des rapports simples de volumes (son mémoire paraît en 1809)."
 };
+
+// Ce qu'Avogadro rappelle en 1811 : la vapeur d'eau occupe le double du volume de l'oxygène.
+export const VAPEUR =
+  "Avogadro rappelle aussi une mesure : « le volume de l'eau supposée gazeuse est, comme M. " +
+  "Gay-Lussac l'a fait voir, double de celui du gaz oxigène qui y entre ». Deux volumes de vapeur.";
 
 export const DOUTE_DE_DALTON =
   "Dalton écrit, en 1810 : les gaz ne s'unissent jamais selon des mesures égales ou exactes ; « quand " +
@@ -46,7 +50,7 @@ export const AVOGADRO = {
   texte:
     "Avogadro propose « de supposer que le nombre des molécules intégrantes dans les gaz " +
     "quelconques, est toujours le même à volume égal ». Un volume, une chaise, une molécule. " +
-    "Essaie les comptages : comment vont les gaz, et quelle eau ?",
+    "Essaie les comptages : comment vont l'hydrogène et l'oxygène, et quelle eau ?",
   citation:
     "« La molécule intégrante de l'eau […] sera composée d'une demi-molécule d'oxigène avec une " +
     "molécule, ou, ce qui est la même chose, deux demi-molécules d'hydrogène. »"
@@ -68,7 +72,7 @@ export const PASTILLES = [
     origine:
       "Du grec « hupothesis », l'action de mettre dessous : la base d'un raisonnement, ce qu'on " +
       "suppose pour voir ce qui en découle (en français dès 1539). L'hypothèse d'Avogadro est posée " +
-      "dessous, et les volumes viennent dessus la confirmer."
+      "dessous, et les volumes viennent dessus l'appuyer."
   },
   {
     terme: "formule",
@@ -86,17 +90,17 @@ export const PASTILLES = [
   {
     terme: "volume",
     origine:
-      "Du latin « volumen », une chose enroulée : un rouleau de manuscrit. Le sens de place " +
-      "qu'occupe un corps est très ancien (1279). Un volume de bibliothèque et un volume de gaz " +
-      "portent le même mot."
+      "Du latin « volumen », une chose enroulée : un rouleau de manuscrit, d'où un livre. Plus " +
+      "tard, la place qu'occupe un corps. Un volume de bibliothèque et un volume de gaz portent " +
+      "le même mot."
   }
 ];
 
 export const BERZELIUS = {
   texte:
     "En 1813, le Suédois Jöns Jacob Berzelius propose d'écrire chaque élément avec l'initiale " +
-    "de son nom latin : H, O, C. Mais il écrit l'eau « 2H + O », le nombre d'atomes au-dessus de " +
-    "la lettre. Notre H₂O, avec le petit chiffre en bas, viendra plus tard."
+    "de son nom latin : H, O, C. Mais il écrit l'eau « 2H + O ». Notre H₂O, avec le petit " +
+    "chiffre en bas, viendra plus tard."
 };
 
 export const VRAI_OU_LEGENDE = {
@@ -139,7 +143,7 @@ export const SOURCES = [
     consulteLe: "22 novembre 2026"
   },
   {
-    affirmation: "Les pastilles hypothèse (1539), formule (1372, 1752), symbole (1803), volume (1279).",
+    affirmation: "Les pastilles hypothèse (1539), formule (1372, 1752), symbole (1803), volume.",
     source: "Trésor de la langue française informatisé (CNRTL), rubriques étymologie",
     consulteLe: "22 novembre 2026"
   }

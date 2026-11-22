@@ -16,3 +16,10 @@ describe("C4 : les volumes prévus par chaque hypothèse", () => {
     expect(ajuster(HYPOTHESE_PAR_QUATRE).join(",")).toBe("2,1,2");
   });
 });
+
+import { HYPOTHESE_MIXTE } from "./donnees.js";
+describe("C4 : l'hypothèse mixte, que l'ammoniac écarte", () => {
+  it("un hydrogène seul et un oxygène par paires colleraient aux volumes de l'eau", () => {
+    expect(ajuster(HYPOTHESE_MIXTE).join(",")).toBe("2,1,2");
+  });
+});

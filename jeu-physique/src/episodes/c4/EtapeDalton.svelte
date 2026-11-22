@@ -13,7 +13,8 @@
   import { demanderAGiac } from "../../lib/giac.js";
   import { creerValeurAdmise, creerValeurCalculee } from "../../lib/valeurs.js";
   import { paillasseVide, ajouterMolecule, accrocher, bilan } from "../../lib/paillasse.js";
-  import { DALTON_O } from "./donnees.js";
+  import Admis from "../../composants/Admis.svelte";
+  import { DALTON_O, ADMIS_DE_DALTON } from "./donnees.js";
   import { DALTON } from "./histoire.js";
 
   let { auContinuer } = $props();
@@ -38,7 +39,7 @@
       });
       masse = creerValeurCalculee({
         symbole: "O", nom: "masse de l'atome d'oxygène, en masses d'hydrogène, si l'eau est HO", nombre: r, unite: "", decimales: 0,
-        detail: "Un atome d'oxygène pour un d'hydrogène : chaque atome d'oxygène pèse autant que les 7 g d'oxygène divisés par le nombre d'atomes, le même que pour 1 g d'hydrogène. Calculé par Giac.",
+        detail: "Si l'eau est HO, il y a autant d'atomes dans 1 g d'hydrogène que dans 7 g d'oxygène : chaque atome d'oxygène pèse donc 7 fois plus. Calculé par Giac.",
         operation: "O = \\dfrac{7\\,\\mathrm{g}}{1\\,\\mathrm{g}} \\times H", parents: [mesure]
       });
     } catch (e) { erreur = "Giac n'a pas répondu : réessaie."; }
@@ -67,7 +68,8 @@
       {:else}
         <p class="mesure">Atome d'oxygène : <ValeurAffichee valeur={masse} avecSymbole={false} /> fois l'hydrogène</p>
         <p class="ecran-encadre">Pour Dalton, l'atome d'oxygène pèse 7 fois l'atome d'hydrogène. Retiens ce nombre : la formule et la masse vont ensemble. Si l'eau n'est pas HO, ce nombre change.</p>
-        <button class="bouton-principal" onclick={auContinuer}>Paris, la même année</button>
+        <Admis phrases={ADMIS_DE_DALTON} />
+        <button class="bouton-principal" onclick={auContinuer}>Paris, au même moment</button>
       {/if}
     {/if}
     {#if erreur !== ""}<p class="ecran-note">{erreur}</p>{/if}

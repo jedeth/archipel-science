@@ -1,9 +1,14 @@
 <!--
-  ÉPISODE C4 — ÉTAPE 2, GAY-LUSSAC (PARIS, 1808)
-  ==============================================
-  Les gaz s'unissent selon des rapports simples de VOLUMES : pour l'eau, 2 volumes de
-  dihydrogène pour 1 de dioxygène (C1), et 2 volumes de vapeur. Calcul : 3 volumes de gaz en
-  donnent 2 de vapeur. Puis le pari, comme les acteurs : Dalton a-t-il raison de douter ?
+  ÉPISODE C4 — ÉTAPE 2, GAY-LUSSAC (PARIS, 1808-1810)
+  ===================================================
+  Les gaz s'unissent selon des rapports simples de VOLUMES : pour l'eau, « 100 d'oxygène pour
+  200 d'hydrogène » (Gay-Lussac et Humboldt). Calcul : 200 ÷ 100 = 2. Avec l'eau HO de Dalton,
+  pourquoi deux fois plus de volume d'hydrogène ? Puis le pari, comme les acteurs : Dalton
+  (1810) a-t-il raison de douter des mesures ?
+  Relecture du 22/11 : on dit « hydrogène » et « oxygène » (les noms « dihydrogène » et
+  « dioxygène » supposeraient déjà des paires) ; les deux volumes de vapeur, rapportés par
+  Avogadro en 1811, attendent l'étape suivante ; les volumes sont des valeurs ADMISES (la
+  mesure de Gay-Lussac et Humboldt), pas des lectures du joueur.
 -->
 <script>
   import Bandeau from "./Bandeau.svelte";
@@ -11,7 +16,7 @@
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
   import Volumes from "./Volumes.svelte";
   import { demanderAGiac } from "../../lib/giac.js";
-  import { creerValeurLue, creerValeurCalculee } from "../../lib/valeurs.js";
+  import { creerValeurAdmise, creerValeurCalculee } from "../../lib/valeurs.js";
   import { REPONSES_DU_DOUTE, COMMENTAIRES_DU_DOUTE } from "./donnees.js";
   import { GAY_LUSSAC, DOUTE_DE_DALTON } from "./histoire.js";
 
@@ -26,14 +31,14 @@
     occupe = true;
     erreur = "";
     try {
-      const r = Number(await demanderAGiac("evalf(2/(2+1))"));
+      const r = Number(await demanderAGiac("evalf(200/100)"));
       if (Number.isNaN(r)) { throw new Error("réponse illisible"); }
-      const avant = creerValeurLue({ symbole: "V_1", nom: "volumes de gaz avant (dihydrogène et dioxygène)", nombre: 3, unite: "volumes", decimales: 0, detail: "Lu sur les éprouvettes graduées : 2 volumes de dihydrogène et 1 de dioxygène." });
-      const apres = creerValeurLue({ symbole: "V_2", nom: "volumes de vapeur d'eau après", nombre: 2, unite: "volumes", decimales: 0, detail: "Lu sur l'éprouvette, à la même température que les gaz." });
+      const h = creerValeurAdmise({ symbole: "V_H", nom: "volume d'hydrogène", nombre: 200, unite: "volumes", decimales: 0, detail: "La mesure de Gay-Lussac et Humboldt : « 100 d'oxygène pour 200 d'hydrogène ». Ce n'est pas une mesure faite par nous." });
+      const o = creerValeurAdmise({ symbole: "V_O", nom: "volume d'oxygène", nombre: 100, unite: "volumes", decimales: 0, detail: "La même mesure de Gay-Lussac et Humboldt." });
       rapport = creerValeurCalculee({
-        symbole: "R", nom: "volume après, divisé par le volume avant", nombre: r, unite: "", decimales: 2,
-        detail: "2 volumes de vapeur pour 3 volumes de gaz : le volume a diminué d'un tiers. Calculé par Giac.",
-        operation: "R = \\dfrac{2}{2 + 1}", parents: [avant, apres]
+        symbole: "R", nom: "volume d'hydrogène divisé par le volume d'oxygène", nombre: r, unite: "", decimales: 0,
+        detail: "200 volumes d'hydrogène pour 100 d'oxygène : exactement le double. Calculé par Giac.",
+        operation: "R = \\dfrac{200}{100}", parents: [h, o]
       });
     } catch (e) { erreur = "Giac n'a pas répondu : réessaie."; }
     occupe = false;
@@ -41,27 +46,27 @@
 </script>
 
 <div class="ecran">
-  <Bandeau numero={2} lieu="Paris" annee="1808" qui="Joseph Louis Gay-Lussac, chimiste" />
+  <Bandeau numero={2} lieu="Paris" annee="1808-1810" qui="Joseph Louis Gay-Lussac, chimiste ; et la réponse de Dalton" />
   <div class="ecran-consigne">{GAY_LUSSAC.texte}</div>
 
-  <Volumes colonnes={[{ titre: "dihydrogène", n: 2, formule: null }, { titre: "dioxygène", n: 1, formule: null }, { titre: "vapeur d'eau", n: 2, formule: null }]} />
+  <Volumes colonnes={[{ titre: "hydrogène", n: 2, formule: null }, { titre: "oxygène", n: 1, formule: null }]} />
 
   <div class="ecran-panneau">
     {#if rapport === null}
-      <button class="bouton-principal" disabled={occupe} onclick={calculer}>Que devient le volume ?</button>
+      <button class="bouton-principal" disabled={occupe} onclick={calculer}>Combien de fois plus d'hydrogène ?</button>
     {:else}
-      <p class="mesure">Volume après ÷ volume avant : <ValeurAffichee valeur={rapport} avecSymbole={false} /></p>
+      <p class="mesure">Hydrogène ÷ oxygène : <ValeurAffichee valeur={rapport} avecSymbole={false} /></p>
       <p class="ecran-encadre">
-        Trois volumes de gaz en donnent deux de vapeur : des nombres entiers, petits, simples. Or
-        avec l'eau HO de Dalton, un atome d'hydrogène pour un d'oxygène, pourquoi faudrait-il deux
-        fois plus de volume d'hydrogène ? Et pourquoi la vapeur prendrait-elle deux volumes ?
+        Deux fois plus de volume d'hydrogène, exactement : un petit nombre entier. Or avec l'eau HO
+        de Dalton, un atome d'hydrogène pour un d'oxygène, pourquoi faudrait-il deux fois plus de
+        volume d'hydrogène ? Pour Dalton, un rapport aussi rond est suspect.
       </p>
       <p class="citation">{DOUTE_DE_DALTON}</p>
-      <p class="question">À ton avis, en 1808 : Dalton a-t-il raison de douter ?</p>
+      <p class="question">À ton avis, en 1810 : Dalton a-t-il raison de douter ?</p>
       <Choix reponses={REPONSES_DU_DOUTE} choisie={pari} bloque={pari !== null} enColonne auChoisir={(r) => { pari = r; }} />
       {#if pari !== null}
         <p class="ecran-encadre">{COMMENTAIRES_DU_DOUTE[pari.id]}</p>
-        <button class="bouton-principal" onclick={auContinuer}>Turin, trois ans plus tard</button>
+        <button class="bouton-principal" onclick={auContinuer}>Verceil, 1811</button>
       {/if}
     {/if}
     {#if erreur !== ""}<p class="ecran-note">{erreur}</p>{/if}

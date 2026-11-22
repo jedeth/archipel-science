@@ -2,7 +2,8 @@
   ÉPISODE C4 — « POURQUOI H₂O ET PAS HO ? »
   =========================================
   Le chef d'orchestre du dernier épisode de la ligne de l'eau : un épisode d'ENQUÊTE, en
-  quatre étapes datées (Dalton 1808, Gay-Lussac 1808, Avogadro 1811, Karlsruhe 1860). Question
+  quatre étapes datées (Dalton 1808, Gay-Lussac 1808-1810, Avogadro 1811 et l'ammoniac,
+  Karlsruhe 1860). Question
   de départ, posée à la porte de C3 : « Qui a tranché, H₂O ou HO ? »
   Titres en deux temps : « L'enquête de l'eau », puis « Pourquoi H₂O et pas HO ? ».
 -->
@@ -23,7 +24,8 @@
 
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
-  const ETAPES = ["accroche", "dispositif", "echauffement", "dalton", "gaylussac", "avogadro", "karlsruhe", "defi", "trouvaille", "carte", "porte"];
+  // Relecture du 22/11 : l'ammoniac (le défi) passe avant Karlsruhe, il verrouille le comptage.
+  const ETAPES = ["accroche", "dispositif", "echauffement", "dalton", "gaylussac", "avogadro", "defi", "karlsruhe", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
 
   function etapeFinie() {

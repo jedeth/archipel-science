@@ -21,10 +21,10 @@
   <h2>Carte souvenir</h2>
 
   <div class="carte">
-    <p class="date">Turin, 1811 : une demi-molécule</p>
+    <p class="date">Verceil, 1811 : une demi-molécule</p>
     <p>Avogadro écrit en français, dans le Journal de physique. Sur l'eau, il dit :</p>
     <p class="citation">{AVOGADRO.citation}</p>
-    <p>« Oxigène » : c'est l'orthographe de l'époque. Et sa « demi-molécule d'oxigène », c'est l'atome : il fallait d'abord admettre que le dioxygène est une paire.</p>
+    <p>« Oxigène » : c'est l'orthographe de l'époque. Sa « demi-molécule », c'est la moitié de la molécule d'oxygène ; on saura plus tard que c'est un atome.</p>
   </div>
 
   <div class="carte">

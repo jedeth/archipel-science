@@ -133,13 +133,13 @@ export function morceaux(etat) {
   return liste;
 }
 
-// La formule d'un groupe d'atomes : C, puis H, puis N, puis O, avec les indices (H2O, CO2, NH3, HO…).
+// La formule d'un groupe d'atomes : C, puis N, puis H, puis O, avec les indices (H2O, CO2, NH3, HO…).
 // C'est l'ordre usuel pour l'eau et le méthane ; « HO » est la forme qu'emploie la ligne
 // (épisode C4, « Pourquoi H₂O et pas HO ? »).
 export function formuleDe(atomes) {
   const n = compterParElement(atomes);
   let f = "";
-  for (const e of ["C", "H", "N", "O"]) {
+  for (const e of ["C", "N", "H", "O"]) {
     if ((n[e] ?? 0) > 0) { f += e + (n[e] > 1 ? n[e] : ""); }
   }
   return f;

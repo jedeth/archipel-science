@@ -24,7 +24,8 @@
     {#if pari !== null}
       <p class="ecran-encadre">
         Ton pari est noté : « {pari.texte} ». En 1869, un chimiste russe, Dmitri Mendeleïev, range
-        les éléments dans un tableau : le nombre de trous d'un atome y dépend de sa colonne. Une
+        les éléments dans un tableau ; dans ses versions des années suivantes, le nombre de trous
+        d'un atome s'y lit selon sa colonne. Une
         autre porte, encore fermée. Et ce qui tient deux atomes ensemble, tu l'as vu vibrer comme
         un ressort dans l'épisode 7a, et casser sous ton doigt dans le 7b.
       </p>

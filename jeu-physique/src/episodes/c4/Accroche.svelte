@@ -16,9 +16,10 @@
   <p>
     Personne ne peut voir un atome. Au début du XIXe siècle, les chimistes ne sont pas d'accord :
     l'eau est-elle faite d'un hydrogène et d'un oxygène, ou de deux hydrogènes et d'un oxygène ?
-    Ils mettront cinquante ans à s'entendre.
+    Il faudra un demi-siècle pour qu'une réponse s'impose.
   </p>
   <p class="question">Tu vas mener l'enquête à leur place, en quatre étapes, avec seulement ce qu'on savait à chaque date.</p>
+  <p class="admis">Tu connais H₂O depuis l'épisode C1 : pour l'enquête, fais comme si tu l'ignorais. Jusqu'à la fin, on dira « hydrogène » et « oxygène » pour les gaz, sans dire s'ils vont par deux.</p>
   <div class="ecran-panneau">
     <button class="bouton-principal" onclick={auContinuer}>Ouvrir le dossier</button>
   </div>
@@ -28,4 +29,5 @@
   .accroche { padding: 4px 16px 24px 16px; font-size: 16px; }
   .date { margin: 8px 0; font-size: 19px; font-weight: 700; }
   .question { font-weight: 600; }
+  .admis { padding: 8px 10px; border-left: 4px solid var(--admise); background: var(--carte); font-size: 14px; }
 </style>
