@@ -191,4 +191,12 @@ button {
     background: var(--fond);    /* le fond du jeu, dans la colonne */
     box-shadow: 0 0 24px rgba(31, 36, 48, 0.12);   /* une ombre légère : le bord du « téléphone » */
   }
+
+  /* Exception (22 novembre 2026) : la carte de l'accueil est dessinée pour un écran
+     large. Quand c'est elle qu'on affiche, App.svelte pose la classe « large » sur la
+     boîte de l'application : elle reprend alors toute la largeur de la fenêtre. */
+  #app.large {
+    max-width: none;
+    box-shadow: none;
+  }
 }

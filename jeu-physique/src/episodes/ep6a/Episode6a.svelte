@@ -10,6 +10,7 @@
   Titres en deux temps : « L'horloge qui retarde », puis « Le pendule » à la trouvaille.
 -->
 <script>
+  import { progression } from "../../lib/progression.svelte.js";
   import EnTete from "../../composants/EnTete.svelte";
   import Accroche from "./Accroche.svelte";
   import Dispositif from "./Dispositif.svelte";
@@ -29,6 +30,13 @@
   const ETAPES = ["accroche", "dispositif", "echauffement", "pari", "explorer", "fleches", "formule", "defi", "trouvaille", "carte", "porte"];
 
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS (22 novembre 2026). Arrivé à la dernière étape, la porte,
+  // l'épisode est « traversé » : on prévient la mémoire, et la carte de l'accueil s'en
+  // souviendra. $effect : ce bloc se relance chaque fois que « etape » change.
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("ep6a");
+  });
 
   // Le carnet : le pari ; le tableau des mesures (longueur, durée, période) ; la pente ;
   // la raideur équivalente ; g mesurée ; le résultat du défi.

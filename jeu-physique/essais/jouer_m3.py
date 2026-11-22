@@ -23,7 +23,7 @@ try:
         page = nav.new_context(viewport={"width": 384, "height": 750}, device_scale_factor=2, has_touch=True).new_page()
         erreurs = []
         page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:200]))
-        page.goto("http://localhost:4174/"); page.wait_for_timeout(1500)
+        page.goto("http://localhost:4174/#liste"); page.wait_for_timeout(1500)
 
         def dans(selecteur, x, y, largeur, hauteur):
             """Change un point du dessin (coordonnées du viewBox) en point de l'écran."""

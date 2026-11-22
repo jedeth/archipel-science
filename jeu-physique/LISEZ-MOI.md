@@ -32,9 +32,59 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
-L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
+L'application s'ouvre sur **la carte** (22 novembre 2026, branche `carte`) : une île par ligne, une étape par épisode. L'appareil retient les épisodes traversés ; chaque épisode se suffit toujours et peut être joué seul. Voir la section « La carte de l'accueil ».
 
-Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+Ce qui manque encore : la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## La carte de l'accueil : ce qui est décidé, ce qui reste à valider
+
+Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'épisodes, un sentier sur chaque île, une étape par épisode. La liste en colonne reste accessible par le bouton « Liste ».
+
+**Décidé par Jérôme (22 novembre 2026)**
+
+- La carte remplace l'accueil en colonne.
+- **L'appareil retient le parcours.** Cette décision remplace celle du 18 novembre (« un accueil sans mémoire »). Un épisode est « traversé » quand le joueur arrive à sa dernière étape, la porte. Quitter en route ne compte pas.
+- Un décor propre à chaque île, des sentiers qui se croisent, et les liens de la ligne de la vague.
+
+**Ce que fait la carte**
+
+- Trois états par épisode, ceux de `CARTE.md` : traversé (étoile, sentier doré), ouvert (cerne orange), en vue (gris). Le premier épisode de chaque île est ouvert d'emblée.
+- Toucher une étape montre sa fiche : titre, début du résumé, état, bouton.
+- **Les liens.** Dix-neuf liens relient des épisodes de lignes différentes : dix viennent de `CARTE.md` (5.1 et 5.2), neuf de `LIGNE-ONDES.md` (8.1). Chaque étape porte une lanterne par lien. Toucher une étape trace ses liens : un arc doré si les deux épisodes sont traversés, gris sinon. La phrase d'un lien ne s'affiche qu'une fois le lien allumé ; avant, on ne lit que le titre de l'autre épisode.
+- Un pion marque le dernier épisode ouvert. Sur un téléphone, la carte s'ouvre à sa hauteur.
+- Sur un écran d'au moins 900 points de large, plus large que haut : les îles côte à côte, la fiche et une légende dans un volet à droite. Les épisodes, eux, restent dans la colonne du téléphone.
+- La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
+
+**La mémoire**
+
+- Elle tient dans le stockage local du navigateur, sous la clé `jeu-physique:parcours:v1` : la liste des épisodes traversés et le dernier épisode ouvert. Rien d'autre, et rien n'est envoyé.
+- Dans l'APK, elle disparaît si l'on efface les données de l'application ou si on la désinstalle. En ligne, elle est propre à chaque navigateur.
+- Un seul parcours par appareil : pas de prénom, pas de compte. Trois enfants sur le même téléphone partagent la même carte.
+
+**Choix faits sans validation, à trancher par Jérôme**
+
+1. **Rien n'est verrouillé.** Une étape « en vue » s'ouvre quand même, par le bouton « Essayer quand même » ; la fiche dit seulement quel épisode n'a pas été traversé. `CARTE.md` prévoyait une seconde clé (réussir l'échauffement) : elle n'est pas codée.
+2. Les « suites » (3b, 5b, 6b, 7b) sont de courts embranchements : la suite n'est pas nécessaire pour que l'épisode d'après s'ouvre.
+3. Les chemins de traverse (boucles, chemins vers la cabane, la pyramide, le phare, l'étang) ne mènent à aucun épisode. Ils s'éclairent quand l'étape d'où ils partent est traversée. Rien dans les scénarios ne les impose.
+4. Le décor : montagne, cabane et tour à horloge pour le ressort ; pyramide, colonnes et obélisque pour la mesure ; plage, phare et barque pour la vague ; étang, saules et puits pour l'eau.
+5. Les phrases des liens reprennent les deux documents, à deux mots près (« la durée au carré suit la masse » pour « T² et m »).
+6. Deux liens de `LIGNE-ONDES.md` sont laissés de côté : V5 – M4 (les coniques de la cuve, « à vérifier » dans le document) et V6 – O4 (Rømer : V6, tel qu'il est codé, n'en parle pas).
+7. Le lien M3 – O6a de `CARTE.md` parle de « triangles semblables » ; dans le code, ces mots sont dans M2 et pas dans M3. Le lien est gardé tel quel.
+
+**À regarder sur le téléphone**
+
+- La carte : est-elle lisible, les étapes se touchent-elles sans se tromper de voisine ?
+- Le défilement jusqu'au pion à l'ouverture, et la fiche collée en bas : gêne-t-elle ?
+- La mémoire : jouer un épisode jusqu'à la porte, fermer l'application, la rouvrir.
+- Les barres d'Android en haut et en bas : rien ne doit passer dessous.
+- Le temps d'affichage de la carte sur un téléphone modeste (plusieurs milliers de petites formes).
+
+**Ce qui n'est pas fait**
+
+- La « carte de jonction » qui s'afficherait au moment où un lien s'allume. Aujourd'hui, la phrase se lit dans la fiche, sous « liens allumés ».
+- La seconde clé de `CARTE.md` (l'échauffement), les calques (dates, disciplines, six systèmes).
+- Un mode « tout ouvert » : il n'a plus d'objet, puisque rien n'est verrouillé.
+- Les pictogrammes restent des premiers jets.
 
 ## Ligne de la vague, V1 : ce qui est décidé, ce qui reste à valider
 
@@ -852,7 +902,7 @@ Décisions de Jérôme (18 novembre 2026) :
 - **Un nouveau ressort, plus souple** (4 N/m, une masse de 100 g), annoncé comme tel. Un aller-retour dure presque une seconde. Avec le ressort de l'épisode 1, le mouvement était trop vif, ou l'amplitude trop petite.
 - **L'amplitude est calculée** : la position de lâcher lue sur la règle, moins la position de repos lue aussi. Le joueur tire librement ; la position se cale au demi-centimètre.
 - **L'application chronomètre dix allers-retours** (valeur lue) ; Giac divise par dix (période calculée). Le chronomètre est parfait, sans dispersion.
-- **Un écran d'accueil sans mémoire.** Le pari de la porte de l'épisode 1 est donc reposé dans la scène 1 de l'épisode 2.
+- **Un écran d'accueil sans mémoire.** Le pari de la porte de l'épisode 1 est donc reposé dans la scène 1 de l'épisode 2. (Depuis le 22 novembre 2026, l'accueil retient les épisodes traversés ; il ne retient toujours pas les réponses, et le pari reste reposé.)
 - **Trois ajouts au scénario du cadrage** : la scène « Terre et Lune », placée juste après le dispositif ; le réglage de la vitesse par le joueur dans la scène des flèches ; le mode « compter au pouls ».
 - **Le geste algébrique** : trois gestes vérifiés par Giac. Remplacer $x$ par $2x$, sortir le 2, reconnaître $F$.
 
@@ -1000,7 +1050,17 @@ src/composants/            les morceaux d'écran réutilisables
   Fleche.svelte              une flèche de force
   Choix.svelte               une question à choix
   Graphique.svelte           le graphique, le pari, et le curseur de la scène 2
-src/episodes/Accueil.svelte  l'écran d'accueil : le choix de l'épisode
+src/carte/                   LA CARTE DE L'ACCUEIL
+  Carte.svelte               l'écran : la carte, les boutons des étapes, la fiche
+  monde.js                   les îles, leurs sentiers, leurs décors, les liens, la place des îles
+  geometrie.js               la vue de trois quarts, la fabrication d'une île, l'état des épisodes
+  dessin.js                  le dessin de la carte (du texte SVG)
+  pictos.js                  les 25 pictogrammes
+  episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
+  carte.test.js              les tests de tout ce dossier
+src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
+src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
+src/episodes/Accueil.svelte  la liste des épisodes en colonne (bouton « Liste » de la carte)
 src/lib/energie.js         le monde des épisodes 5a et 5b : le ressort couché, ses deux énergies, les jauges
 src/episodes/ep5a/         l'épisode 5a, « Les deux jauges » (BancHorizontal et Jauges servent aussi au 5b)
 src/episodes/ep5b/         l'épisode 5b, « Le lanceur de billes » (GestesGuides : les gestes algébriques par choix)
@@ -1215,6 +1275,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
 
 **Faire jouer un épisode par un script** (lignes de la mesure et de la vague) : `npm run build`, puis, dans le dossier `essais/`, `python jouer_v3.py`. Le script joue l'épisode dans Chrome à la taille d'un téléphone et imprime `True` ou `False` à chaque vérification. Il faut Python, Playwright et Chrome : voir `essais/LISEZ-MOI.md`. Ces scripts ont été vérifiés sous Linux, pas encore sous Windows.
+
+**Ouvrir directement la liste en colonne** : ajouter `#liste` à la fin de l'adresse. Les scripts d'essai des épisodes partent de là.
 
 **Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter à la fin de l'adresse `#`, le nom de l'épisode, un tiret et le nom de l'étape (par exemple `http://localhost:5173/#ep1-scene3`, `#ep2-scene2` ou `#ep3a-scene2`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. L'adresse n'est lue qu'au chargement : il faut recharger la page après l'avoir changée.
 

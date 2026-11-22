@@ -25,7 +25,7 @@ try:
         page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:200]))
         page.on("console", lambda m: erreurs.append("CONSOLE: " + m.text[:200]) if m.type == "error" else None)
         page.on("response", lambda r: erreurs.append("404: " + r.url) if r.status == 404 else None)
-        page.goto("http://localhost:4174/"); page.wait_for_timeout(2500)   # on laisse à Giac le temps de se charger
+        page.goto("http://localhost:4174/#liste"); page.wait_for_timeout(2500)   # on laisse à Giac le temps de se charger
 
         def bouton(texte, attente=200): page.get_by_role("button", name=texte, exact=True).first.click(); page.wait_for_timeout(attente)
         def texte(): return " ".join(page.locator("main").inner_text().split())

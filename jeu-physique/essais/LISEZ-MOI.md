@@ -56,6 +56,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_m3.py`, `jouer_m3_suite.py` | l'épisode M3, en deux parties |
 | `jouer_m4.py`, `jouer_m5.py`, `jouer_m6.py` | les épisodes M4, M5 et M6 |
 | `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
+| `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
@@ -86,3 +87,5 @@ Dans les scripts, les endroits touchés sur un dessin sont calculés à partir d
 - `jouer_m1.py`, `jouer_m2.py` et `jouer_v1.py` signalent une erreur 404. Vérifié le 22 novembre 2026 : l'adresse demandée est `/favicon.ico`, l'icône du site, que le jeu ne fournit pas. Ce n'est pas un défaut du jeu. Seuls ces trois scripts la signalent parce qu'eux seuls écoutent les messages de la console du navigateur ; les autres n'écoutent que les erreurs de la page.
 - Les scripts ont été écrits et vérifiés sous Linux, le 22 novembre 2026. **Ils n'ont pas été essayés sous Windows.** `commun.py` prévoit Windows (le nom de `npx`, l'arrêt du serveur, la recherche de Chrome), mais cela reste à vérifier.
 - Si `npm run dev` ou un autre serveur occupe déjà le port 4174 (ou 5173 pour `interroger_giac.py`), le script s'arrête en le disant.
+- Depuis le 22 novembre 2026, le jeu s'ouvre sur la carte. Les scripts des épisodes ouvrent donc l'adresse avec `#liste`, qui montre la liste en colonne pour laquelle ils ont été écrits. `jouer_m1_suite.py` et `jouer_m2_suite.py` passent par le bouton « Liste » de la carte à la fin.
+- `jouer_carte.py` écrit dans le carnet du navigateur d'essai (le parcours du joueur). Ce navigateur est jetable : rien ne touche votre propre navigateur.

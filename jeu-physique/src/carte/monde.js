@@ -1,0 +1,265 @@
+/*
+  LE MONDE DE LA CARTE
+  ====================
+  Ce fichier dit ce qu'il y a sur la carte de l'accueil : les îles, leurs sentiers, leurs
+  décors, les liens entre les épisodes, et la place de chaque île sur l'écran.
+
+  Une île par ligne d'épisodes. Les noms des îles sont des noms de choses (le ressort,
+  l'eau…), comme le demande CARTE.md : le nom des disciplines ne s'y lit pas.
+
+  Pour changer la carte, c'est ici qu'il faut venir :
+    - le dessin d'un sentier : la ligne « chemin » d'une île (lettres expliquées dans
+      geometrie.js, fonction lireLeChemin) ;
+    - un lien entre deux épisodes : la liste LIENS ;
+    - la place des îles : les deux DISPOSITIONS, en bas du fichier.
+
+  CHOIX À VALIDER PAR JÉRÔME (22 novembre 2026)
+    - les épisodes « suite » (3b, 5b, 6b, 7b) sont de courts embranchements ;
+    - les chemins de traverse (« traverses ») ne mènent à aucun épisode : ils font des
+      boucles et conduisent aux repères du décor. Rien dans les scénarios ne les impose ;
+    - le décor de chaque île.
+*/
+import { cr, cle, decle, ecran, fabriquerLIle, cadreDeLIle, etatsDeLIle } from "./geometrie.js";
+import { LIGNES } from "./episodes.js";
+
+// Les noms des épisodes d'une ligne, dans l'ordre du sentier.
+function episodesDe(ligne) {
+  return LIGNES.find((l) => l.cle === ligne).episodes.map((e) => e.id);
+}
+
+// ---------------------------------------------------------------------------------------
+// 1. Les îles
+// ---------------------------------------------------------------------------------------
+const DESCRIPTIONS = [
+  {
+    // LE RESSORT : une île de montagne. Le sentier part du bas et monte vers le sommet
+    // enneigé. Une cabane près du départ, une tour à horloge près du pendule.
+    cle: "ressort",
+    nom: "Le ressort",
+    couleur: "#1f9d6b",          // la couleur du cerne des pictogrammes
+    couleurDuTexte: "#136f4b",   // la même, assez sombre pour écrire sur du blanc
+    episodes: episodesDe("ressort"),
+    chemin: "*ddd*ggg*(gg*)ddg*ddg*(dd*)ggd*(gg*)ddg*(dd*)",
+    traverses: [
+      { depuis: "ep1", pas: "GG" },       // vers la cabane
+      { depuis: "ep2", pas: "ddggg" },    // une boucle par l'est, qui rejoint le sentier
+      { depuis: "ep7a", pas: "gg" },      // vers le pied de la montagne
+    ],
+    sol: "herbe",
+    graine: 11,
+    arbres: ["conifere", "conifere", "arbre"],
+    bosquet: 0.4,
+    montagne: { centre: cr(1, -25), sommet: 6, rayon: 2 },
+    reperes: [
+      { dessin: "cabane", ancre: cr(-3, 1), cases: [cr(-3, 1)] },
+      { dessin: "horloge", ancre: cr(-2, -12), cases: [cr(-2, -12)] },
+    ],
+  },
+  {
+    // LA MESURE : une île de sable. Une pyramide, des colonnes, un obélisque et son ombre.
+    cle: "mesure",
+    nom: "La mesure",
+    couleur: "#c2702a",
+    couleurDuTexte: "#964f14",
+    episodes: episodesDe("mesure"),
+    chemin: "*DDD*GGGG*GDD*DDD*GGD*",
+    traverses: [
+      { depuis: "m1", pas: "GG" },        // vers le pied de la pyramide
+      { depuis: "m2", pas: "DDGGGGG" },   // une boucle par l'est, jusqu'à la quatrième étape
+    ],
+    sol: "sable",
+    graine: 5,
+    arbres: ["palmier"],
+    collines: 0.12,
+    bosquet: 0.3,
+    reperes: [
+      { dessin: "pyramide", ancre: cr(-3, 5), cases: [cr(-3, 3), cr(-2, 4), cr(-4, 4), cr(-3, 5)] },
+      { dessin: "colonnes", ancre: cr(4, 10), cases: [cr(4, 10)] },
+      { dessin: "obelisque", ancre: cr(5, 13), cases: [cr(5, 13)] },
+    ],
+  },
+  {
+    // LA VAGUE : une côte. Une plage tout autour, un phare au bout, une barque sur le sable.
+    cle: "vague",
+    nom: "La vague",
+    couleur: "#2b78c5",
+    couleurDuTexte: "#1e5c9e",
+    episodes: episodesDe("vague"),
+    chemin: "*GGG*DDD*DGG*GDD*DDG*",
+    traverses: [
+      { depuis: "v1", pas: "DDGGG" },     // une boucle par l'est, qui rejoint le sentier
+      { depuis: "v6", pas: "Dd" },        // vers le phare
+    ],
+    sol: "herbe",
+    graine: 8,
+    plage: true,
+    arbres: ["arbre", "palmier"],
+    bosquet: 0.35,
+    reperes: [
+      { dessin: "phare", ancre: cr(4, 16), cases: [cr(4, 16)] },
+      { dessin: "barque", ancre: cr(-4, 8), cases: [cr(-4, 8)] },
+    ],
+  },
+  {
+    // L'EAU : une prairie humide. Un étang et ses nénuphars, des saules, un puits.
+    cle: "eau",
+    nom: "L'eau",
+    couleur: "#0e9aa7",
+    couleurDuTexte: "#0a6b74",
+    episodes: episodesDe("eau"),
+    chemin: "*DDD*",
+    traverses: [
+      { depuis: "c1", pas: "GG" },        // deux chemins qui font le tour de l'étang
+      { depuis: "c2", pas: "GGG" },
+    ],
+    sol: "prairie",
+    graine: 4,
+    arbres: ["saule", "roseau"],
+    bosquet: 0.45,
+    etang: [cr(-1, 3), cr(0, 4), cr(-2, 4), cr(-1, 5)],
+    reperes: [{ dessin: "puits", ancre: cr(3, -1), cases: [cr(3, -1)] }],
+  },
+  // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
+  { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
+  { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
+];
+
+// Les îles, fabriquées une fois pour toutes au chargement du fichier.
+export const ILES = DESCRIPTIONS.map(fabriquerLIle);
+
+// Pour retrouver l'île d'un épisode : ILE_DE["ep4"] est l'île du ressort.
+export const ILE_DE = {};
+for (const ile of ILES) {
+  for (const nom of Object.keys(ile.stations)) ILE_DE[nom] = ile;
+}
+
+// ---------------------------------------------------------------------------------------
+// 2. Les liens entre les épisodes
+// ---------------------------------------------------------------------------------------
+/*
+  Un lien relie deux épisodes de lignes différentes. Il « s'allume » quand les deux sont
+  traversés ; la carte montre alors sa phrase, qui peut nommer une notion : le joueur a
+  fait les deux trouvailles.
+
+  D'où viennent ces liens :
+    - les dix premiers, de CARTE.md (sections 5.1 et 5.2) ;
+    - les neuf suivants, de LIGNE-ONDES.md (section 8.1).
+  N'y figurent que les liens entre deux épisodes déjà codés. Deux liens de LIGNE-ONDES.md
+  sont laissés de côté : V5 – M4 (les coniques de la cuve, « à vérifier » dans le document)
+  et V6 – O4 (Rømer : l'épisode V6, tel qu'il est codé, n'en parle pas).
+*/
+export const LIENS = [
+  { entre: ["m1", "ep5b"], phrase: "L'énergie conservée est un Pythagore sur un cercle." },
+  { entre: ["m2", "ep1"], phrase: "Force et allongement : une droite qui passe par l'origine." },
+  { entre: ["m2", "c1"], phrase: "Volume de gaz et durée : deux droites." },
+  { entre: ["m3", "ep6a"], phrase: "Les deux triangles semblables du pendule." },
+  { entre: ["m4", "ep3a"], phrase: "Un carré caché : la durée au carré suit la masse." },
+  { entre: ["m4", "ep6b"], phrase: "Un carré caché : la vitesse au carré suit la hauteur." },
+  { entre: ["m5", "ep4"], phrase: "Le cosinus, ombre d'un point sur un cercle." },
+  { entre: ["m6", "ep1"], phrase: "Le graphique qui se construit point par point." },
+  { entre: ["m6", "ep2"], phrase: "Les courbes superposées, la corde pincée." },
+  { entre: ["ep5a", "c2"], phrase: "L'énergie : défaire coûte, refaire rend." },
+  { entre: ["v1", "ep3b"], phrase: "La formule de la période, avec une raideur augmentée." },
+  { entre: ["v1", "ep5a"], phrase: "Les deux jauges d'énergie, d'une masse à l'autre." },
+  { entre: ["v2", "ep3b"], phrase: "La formule trouvée par les unités." },
+  { entre: ["v2", "ep2"], phrase: "La force de la secousse ne change rien à la durée." },
+  { entre: ["v3", "ep2"], phrase: "Pincée fort ou doucement, la corde donne la même note." },
+  { entre: ["v3", "m6"], phrase: "La corde vibrante, d'où est née la notion de fonction." },
+  { entre: ["v3", "ep7a"], phrase: "La résonance, admise dans l'épisode de la liaison-ressort." },
+  { entre: ["v5", "ep4"], phrase: "Les flèches tournantes." },
+  { entre: ["v6", "m2"], phrase: "Les triangles semblables mesurent une longueur d'onde." },
+];
+
+/*
+  Rend les liens d'un épisode, vus depuis lui.
+    nom       : l'épisode ;
+    traverses : la liste des épisodes traversés.
+  Chaque lien rendu dit : avec quel autre épisode, sa phrase, et s'il est allumé.
+*/
+export function liensDe(nom, traverses) {
+  return LIENS.filter((lien) => lien.entre.includes(nom)).map((lien) => {
+    const autre = lien.entre[0] === nom ? lien.entre[1] : lien.entre[0];
+    return {
+      autre,
+      phrase: lien.phrase,
+      allume: traverses.includes(nom) && traverses.includes(autre),
+    };
+  });
+}
+
+// Rend l'état de tous les épisodes : nom -> "traverse", "ouvert" ou "envue".
+export function etatsDuJeu(traverses) {
+  const etats = {};
+  for (const ile of ILES) Object.assign(etats, etatsDeLIle(ile, traverses));
+  return etats;
+}
+
+// ---------------------------------------------------------------------------------------
+// 3. La place des îles sur l'écran
+// ---------------------------------------------------------------------------------------
+/*
+  Deux dispositions des mêmes îles :
+    - « portrait » : pour un téléphone tenu droit. L'image est étroite et haute ; on la
+      fait défiler de haut en bas.
+    - « paysage » : pour un écran large. Les îles sont côte à côte.
+  Dans chacune :
+    largeur, hauteur : la taille de l'image, en points ;
+    places     : le coin haut-gauche du cadre de chaque île ;
+    etiquettes : le centre de la banderole qui porte le nom de l'île ;
+    nuages     : [x, y, taille] ;      bateaux : [x, y].
+*/
+export const DISPOSITIONS = {
+  portrait: {
+    largeur: 384,
+    hauteur: 1780,
+    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380] },
+    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748] },
+    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8]],
+    bateaux: [[366, 582], [40, 1200]],
+  },
+  paysage: {
+    largeur: 1000,
+    hauteur: 780,
+    places: { mesure: [8, 372], ressort: [356, 206], eau: [56, 100], vague: [690, 346], brume1: [800, 36], brume2: [600, 10] },
+    etiquettes: { vague: [884, 716], ressort: [590, 738], eau: [270, 332], mesure: [96, 754] },
+    nuages: [[330, 70, 1.1], [560, 150, 0.8], [950, 310, 0.8]],
+    bateaux: [[340, 750], [672, 262], [970, 744]],
+  },
+};
+
+/*
+  Calcule où tombe chaque chose dans une disposition.
+  Rend :
+    origines : pour chaque île, la place de sa case (0, 0) sur l'image ;
+    cadres   : pour chaque île, [gauche, haut, droite, bas] sur l'image ;
+    stations : pour chaque épisode, { x, y } : le centre de son pictogramme.
+*/
+export function placerLeMonde(nomDeLaDisposition) {
+  const disposition = DISPOSITIONS[nomDeLaDisposition];
+  const origines = {};
+  const cadres = {};
+  const stations = {};
+  for (const ile of ILES) {
+    const [px, py] = disposition.places[ile.cle];
+    const [gauche, haut, droite, bas] = cadreDeLIle(ile);
+    origines[ile.cle] = [px - gauche, py - haut];
+    cadres[ile.cle] = [px, py, px + droite - gauche, py + bas - haut];
+    for (const [nom, [u, v]] of Object.entries(ile.stations)) {
+      const [x, y] = ecran(u, v, 1);
+      // Le pictogramme est 25 points au-dessus de la case de l'étape.
+      stations[nom] = { x: x + origines[ile.cle][0], y: y + origines[ile.cle][1] - 25 };
+    }
+  }
+  return { ...disposition, origines, cadres, stations };
+}
+
+// Rend la place, sur l'image, de la case du sentier qui précède une étape : c'est là que
+// se tient le pion. Pour la première étape d'une île, le pion se tient sur l'étape.
+export function placeDuPion(nom, monde) {
+  const ile = ILE_DE[nom];
+  const [u, v] = ile.stations[nom];
+  const avant = ile.parent.get(cle(u, v));
+  const [pu, pv] = avant === null ? [u, v] : decle(avant);
+  const [x, y] = ecran(pu, pv, 1);
+  return { x: x + monde.origines[ile.cle][0], y: y + monde.origines[ile.cle][1] };
+}

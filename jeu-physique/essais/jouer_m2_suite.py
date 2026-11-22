@@ -73,7 +73,8 @@ try:
         vue("5-carte"); bouton("Continuer")
         bouton("Par un raisonnement, sans rien mesurer"); t = texte(); print("6 porte :", "Ce sera l'épisode M3" in t, "| fin :", "Fin de l'épisode M2" in t); vue("6-porte")
         bouton("Rejouer l'épisode"); print("  rejouer :", "Gizeh" in texte())
-        bouton("Accueil"); print("  accueil :", page.locator("button.carte").count(), "cartes | carte M2 sans « première partie » :", page.locator("button.carte", has_text="L'ombre de la pyramide").inner_text().count("première partie") == 0)
+        bouton("Accueil"); page.locator("header.barre button", has_text="Liste").click(); page.wait_for_timeout(300)   # l'accueil est la carte : on ouvre sa liste
+        print("  accueil :", page.locator("button.carte").count(), "cartes | carte M2 sans « première partie » :", page.locator("button.carte", has_text="L'ombre de la pyramide").inner_text().count("première partie") == 0)
         print("erreurs de page :", erreurs or "aucune")
         nav.close()
 finally:

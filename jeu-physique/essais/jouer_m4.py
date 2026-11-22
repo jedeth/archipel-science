@@ -23,7 +23,7 @@ try:
         page = nav.new_context(viewport={"width": 384, "height": 750}, device_scale_factor=2, has_touch=True).new_page()
         erreurs = []
         page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:200]))
-        page.goto("http://localhost:4174/"); page.wait_for_timeout(2500)   # on laisse à Giac le temps de se charger
+        page.goto("http://localhost:4174/#liste"); page.wait_for_timeout(2500)   # on laisse à Giac le temps de se charger
 
         def bouton(texte, attente=200): page.get_by_role("button", name=texte, exact=True).first.click(); page.wait_for_timeout(attente)
         def texte(): return " ".join(page.locator("main").inner_text().split())

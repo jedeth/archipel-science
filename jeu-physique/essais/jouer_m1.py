@@ -23,7 +23,7 @@ try:
         erreurs = []
         page.on("console", lambda m: erreurs.append(m.text[:160]) if m.type == "error" else None)
         page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:200]))
-        page.goto("http://localhost:4174/"); page.wait_for_timeout(1500)
+        page.goto("http://localhost:4174/#liste"); page.wait_for_timeout(1500)
 
         def dans(selecteur, x, y, largeur, hauteur):
             """Change un point du dessin (coordonnées du viewBox) en point de l'écran."""
