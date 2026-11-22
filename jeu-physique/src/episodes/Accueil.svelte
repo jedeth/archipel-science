@@ -156,6 +156,12 @@
       numero: "Épisode V1",
       titre: "Deux horloges qui s'accordent",
       resume: "La Haye, 1665. Deux horloges suspendues côte à côte se mettent à battre ensemble, sans se toucher. Relie deux masses par un petit ressort, lâche l'une, et regarde ce que fait l'autre."
+    },
+    {
+      id: "v2",
+      numero: "Épisode V2",
+      titre: "La file de ressorts",
+      resume: "Bâle, 1727. Des masses à la file, reliées par des ressorts. Secoue la première : une bosse s'en va. Chronomètre-la, et trouve ce qui fixe sa vitesse."
     }
   ];
 </script>

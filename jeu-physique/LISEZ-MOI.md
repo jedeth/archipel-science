@@ -18,6 +18,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
+| V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -69,6 +70,42 @@ Vérifié le 22 novembre 2026 (`src/episodes/v1/histoire.js`), sur des extraits 
 - la jauge à trois parts se lit-elle pendant que les masses bougent ?
 - trouve-t-on les deux lâchers sans aide ?
 - l'épisode tient-il en dix minutes ? (Les mesures de dix allers-retours prennent dix secondes chacune.)
+
+## Ligne de la vague, V2 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « Je veux le code pour la ligne la vague aussi ». Scénario : `../LIGNES-VAGUE-FEU-SCENARIOS.md`, section 4 (branche `conception-claude-web`). L'épisode est sur la branche `ligne-vague`.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : Bâle, 1727. Le doigt tient la première masse d'une file et la secoue ; la file répond en temps réel, et la bosse s'en va.
+- **Le dispositif** : un poussoir (toujours le même geste, en 2 s), deux repères à 20 cm l'un de l'autre, un chronomètre qui suit le **sommet** de la bosse. Première mesure : 1,58 s, soit 12,7 cm/s.
+- **L'échauffement** (le composant partagé) et **le pari** : poussée deux fois plus fort, la bosse arrive-t-elle plus tôt ?
+- **Les mesures** : trois réglages (poussée, ressorts, masses) et un tableau de cinq lignes. Poussée forte : 1,58 s encore. 16 N/m : 0,80 s. 25 g : 0,80 s. Les deux : 0,40 s. Puis la question du carré caché.
+- **Les flèches** : la bosse est figée. Le joueur touche des masses ; le dessin entoure les deux voisines, marque leur milieu, trace la flèche. C'est la **règle des voisins** : chaque masse est tirée vers le milieu de ses deux voisines. Puis toutes les flèches à la fois, et trois questions.
+- **La formule** : par les unités, comme dans l'épisode 3b. Quatre combinaisons de a, k et m ; Giac refuse celles qui ne donnent pas une vitesse, et dit ce qu'elles donnent. La bonne donne 12,65 cm/s : le nombre caché vaut 1. Seconde lecture : la bosse passe d'une masse à la suivante en racine de m ÷ k, soit 0,158 s.
+- **Le défi** : prévoir avec Giac la durée d'un trajet de 60 cm (4,74 s), puis vérifier (4,80 s) ; trouver le ressort qui double la vitesse.
+- **La trouvaille** (onde, célérité, milieu, transversale, longitudinale), où le joueur pousse la file dans les deux sens ; **la carte souvenir** ; **la porte**, qui ouvre sur V3.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v2/donnees.js`) :
+
+- **Le poussoir.** `LIGNE-ONDES.md` disait seulement « on déplace la première ». Un essai a montré qu'une secousse brève se déforme dans la file et que son sommet prend du retard : 12,1 cm/s pour un geste d'une demi-seconde, contre 12,65 pour la formule. D'où un geste calibré de 2 s pour mesurer, et le doigt libre pour voir (l'accroche).
+- **Le chronomètre suit le sommet de la bosse.** Avec un seuil fixe, une bosse plus forte arriverait « plus tôt », et le pari recevrait une réponse fausse.
+- **Le défi montre un écart de 1 %** (4,80 s lues pour 4,74 prévues) et l'explique : sur un long trajet, la bosse s'étale un peu. Il n'est pas caché.
+- **Le mouvement est montré en travers de la file**, avec des écarts dessinés grossis. Ce qu'on admet est dit : des ressorts déjà bien tendus tirent en proportion de l'écart en travers. Le sens « le long » est montré à la trouvaille ; le jeu y dit « dans cette file, à la même célérité ».
+- **La file continue au-delà du dessin** : 60 masses calculées, 35 dessinées. Ce qui se passe au bout est gardé pour V3. Quand le doigt secoue la file (accroche), la file calculée a 200 masses, et ses masses cachées sont freinées peu à peu pour que rien ne revienne (moins de 3 % d'une bosse).
+- **Les forces des flèches sont en millinewtons** (5 au plus) : le mot est écrit en toutes lettres, sans avoir été introduit.
+- **La ola** sert d'image dans l'échauffement, et le bonus de la carte dit qu'elle n'est pas une file de ressorts.
+- **La carte « vrai ou légende ? »** porte sur l'âge de Lagrange en 1759. Le lieu et la date de la première ola n'ont pas été vérifiés : le jeu n'en dit rien.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v2/histoire.js`), sur des extraits de pages trouvés par une recherche : les lettres d'octobre et de décembre 1727 et leur publication, les mémoires de Lagrange de 1759 et sa date de naissance, la ola mesurée en 2002. Pastilles : « onde » (dictionnaire de l'Académie), « célérité » (Etymonline, Wiktionnaire) ; **le Trésor de la langue française n'a pas pu être ouvert.**
+
+À regarder en priorité sur le téléphone :
+
+- dans l'accroche, secoue-t-on facilement le point rouge ? La file suit-elle le doigt sans à-coups ?
+- voit-on bien le sommet de la bosse passer aux repères ?
+- dans les flèches, touche-t-on la masse que l'on vise ? (Elles sont à 9 points l'une de l'autre.)
+- l'épisode tient-il en dix minutes ? (Chaque mesure dure de 2 à 4 secondes ; celle du défi, 7.)
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -792,6 +829,7 @@ src/lib/                   la logique pure, sans affichage
   horloge.svelte.js          la boucle qui fait avancer le temps, image après image
   giac.js                    charger Giac et lui parler
   couplage.js                deux masses reliées par un petit ressort (épisode V1) : positions, énergies, forces
+  file.js                    la file de masses et de ressorts (épisode V2) : la règle des voisins, un pas de calcul, le chronométrage
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
@@ -875,6 +913,14 @@ src/episodes/v1/           l'épisode V1, « Deux horloges qui s'accordent » (l
   JaugeTrois.svelte          la jauge d'énergie à trois parts
   Accroche, Dispositif, ScenePari, SceneEchange, SceneEnsemble, SceneFleches,
   SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v2/           l'épisode V2, « La file de ressorts » (ligne de la vague)
+  EpisodeV2.svelte           le chef d'orchestre : les onze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Jean Bernoulli, Lagrange, la ola, les pastilles, et leurs sources
+  simulation.svelte.js       la file qui vit à l'écran : le poussoir, la main, le guet des repères
+  File.svelte                le dessin de la file : masses, repères, voisines, flèches
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneFleches, SceneFormule,
+  Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -996,6 +1042,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M5 (`m5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `table`, `demicorde`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M6 (`m6`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `formes`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V1 (`v1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `echange`, `ensemble`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V2 (`v2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
