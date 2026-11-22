@@ -147,6 +147,17 @@
       resume: "Berlin, 1746. Une corde qui vibre, et une question : y a-t-il une formule pour n'importe quel dessin ? Déplace un chevalet, écoute la note, mesure, et fabrique une règle qui prévoit ce que tu n'as jamais mesuré."
     }
   ];
+
+  // La ligne de la vague (22 novembre 2026) : les ondes mécaniques, à la suite du ressort.
+  // Le joueur y garde en main la masse de 100 g et le ressort de 4 N/m.
+  const VAGUE = [
+    {
+      id: "v1",
+      numero: "Épisode V1",
+      titre: "Deux horloges qui s'accordent",
+      resume: "La Haye, 1665. Deux horloges suspendues côte à côte se mettent à battre ensemble, sans se toucher. Relie deux masses par un petit ressort, lâche l'une, et regarde ce que fait l'autre."
+    }
+  ];
 </script>
 
 <div class="accueil">
@@ -184,6 +195,17 @@
   <!-- La ligne de la mesure, à la suite : même carte que pour les autres lignes. -->
   <p class="zone ligne">La mesure</p>
   {#each MESURE as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
+
+  <!-- La ligne de la vague, à la suite : même carte que pour les autres lignes. -->
+  <p class="zone ligne">La vague</p>
+  {#each VAGUE as episode (episode.id)}
     <button class="carte" onclick={() => auChoisir(episode.id)}>
       <span class="numero">{episode.numero}</span>
       <span class="titre">{episode.titre}</span>

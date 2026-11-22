@@ -17,6 +17,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -29,6 +30,45 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Ligne de la vague, V1 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « Je veux le code pour la ligne la vague aussi ». Scénario : `../LIGNES-VAGUE-FEU-SCENARIOS.md`, section 3 (branche `conception-claude-web`), écrit le même jour à partir de `LIGNE-ONDES.md`. L'épisode est sur la branche `ligne-vague`, partie de `ligne-mesure` : un seul APK contient les deux lignes.
+
+**Ce que joue l'épisode** (douze écrans) :
+
+- **L'accroche** : La Haye, 1665. Le joueur écarte une masse ; l'autre, qu'il n'a pas touchée, se met à bouger. L'animation s'arrête au bout de 1,6 s, pour ne pas répondre au pari. Puis un premier avis, non jugé : qu'est-ce qui porte le mouvement d'une horloge à l'autre ?
+- **Le dispositif** : d'abord sans le petit ressort (chaque masse oscille seule), puis le joueur l'accroche.
+- **L'échauffement** (le composant partagé) et **le pari** : la masse de droite reste-t-elle immobile, tremble-t-elle, prend-elle tout ?
+- **Le mouvement qui passe** : trois vues liées. Les deux masses ; en haut, une jauge d'énergie à trois parts, qui garde sa longueur ; en bas, l'énergie de chaque masse au cours du temps. Le joueur lit sur le graphique l'instant où tout est passé à droite : 4,2 s.
+- **Les lâchers où rien ne s'échange** : le joueur place les deux masses et cherche. Il y en a deux ; le chronomètre compte alors dix allers-retours : 9,93 s du même côté, 8,89 s en sens opposés.
+- **Les flèches** : trois situations à l'arrêt. La flèche du petit ressort est nulle du même côté ; elle vaut 0,02 N en sens opposés ; une masse sent alors 5 N/m.
+- **La formule** : le geste est de **remplacer** k dans la formule de l'épisode 3b. Trois propositions ; Giac calcule la durée de chacune avec les unités, et le joueur la compare au chronomètre.
+- **Le défi** : comprendre le va-et-vient (la façon rapide prend 0,1188 aller-retour d'avance par seconde : un aller-retour entier en 8,4 s), prévoir avec Giac ce que donne un petit ressort de 1 N/m (4,42 s), puis vérifier par l'expérience.
+- **La trouvaille** (couplage, en phase, en opposition, battements), **la carte souvenir** et **la porte**, qui ouvre sur V2.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v1/donnees.js`) :
+
+- **La jauge à trois parts.** `LIGNE-ONDES.md` prévoyait les deux jauges de l'épisode 5, une par masse. Mais le petit ressort porte jusqu'à 0,10 mJ sur 0,90 : avec deux parts, la somme ne serait pas constante. La jauge est donc une seule barre, partagée en trois couleurs.
+- **« Tout le mouvement est passé »** : à 4,2 s, il reste à la masse de gauche 3 millièmes de l'énergie. C'est dit dans « ce qu'on admet ».
+- **Les courbes d'énergie ondulent un peu** : le petit ressort prend et rend de l'énergie à chaque aller-retour. Elles ne sont pas lissées.
+- **Le dispositif commence sans le petit ressort** : ce n'est pas dans le scénario ; cela montre d'où l'on part (deux oscillateurs qui s'ignorent) sans répondre au pari.
+- **Les masses se posent par demi-centimètres**, 2 cm au plus : cela rend trouvables les deux lâchers où rien ne s'échange.
+- **Les fréquences du défi ont quatre décimales** (1,0066 et 1,1254 Hz). Avec trois, leur différence ne redonnerait pas 8,4 s. Elles sont dites « allers-retours par seconde » ; le mot « fréquence » n'est pas employé.
+- **Le défi a trois temps sur un seul écran** (comprendre, prévoir, vérifier) : il est long.
+- **La question de l'accroche** (l'air, la barre, un hasard) trouve sa réponse sur la carte « vrai ou légende ? ».
+- **Une seule carte « vrai ou légende ? »** et **une seule pastille** (« sympathie ») : je n'en ai pas vérifié d'autre.
+- **La masse du lest de plomb** des horloges n'est pas donnée : la source lue écrit « 100 lbs (40 kg) », deux nombres qui ne s'accordent pas.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v1/histoire.js`), sur des extraits de pages trouvés par une recherche : la lettre du 26 février 1665, la demi-heure, le mot « sympathie », l'air d'abord accusé puis le support, la barre sur deux dossiers de chaises, l'expérience refaite à Georgia Tech. La pastille vient du dictionnaire de l'Académie (9e édition) : **le Trésor de la langue française n'a pas pu être ouvert ce jour-là.**
+
+À regarder en priorité sur le téléphone :
+
+- écarte-t-on facilement une masse du doigt ? Se pose-t-elle bien au trait de 2 cm ?
+- la jauge à trois parts se lit-elle pendant que les masses bougent ?
+- trouve-t-on les deux lâchers sans aide ?
+- l'épisode tient-il en dix minutes ? (Les mesures de dix allers-retours prennent dix secondes chacune.)
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -751,12 +791,14 @@ src/lib/                   la logique pure, sans affichage
   temps.js                   faire avancer le temps d'une expérience, lire le chronomètre
   horloge.svelte.js          la boucle qui fait avancer le temps, image après image
   giac.js                    charger Giac et lui parler
+  couplage.js                deux masses reliées par un petit ressort (épisode V1) : positions, énergies, forces
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
 src/composants/            les morceaux d'écran réutilisables
   EnTete.svelte              le bandeau d'un épisode, avec le retour à l'accueil
   Chronometre.svelte         l'affichage du chronomètre
+  Question.svelte            une question au milieu d'une scène : une bonne réponse, un commentaire par réponse (ligne de la vague)
   BancDeMesure.svelte        le montage et son chronomètre : tirer, lâcher, compter les allers-retours
   CourbesTemps.svelte        des courbes en fonction du temps, superposées
   Pendule.svelte             le dessin du pendule et de son rapporteur
@@ -825,6 +867,14 @@ src/episodes/m5/           l'épisode M5, « La table des cordes »
   Cercle.svelte              le dessin partagé : le cercle, ses deux rayons, la corde, le triangle de la demi-corde
   Accroche, Dispositif, ScenePari, SceneTable, SceneDemiCorde, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
 src/lib/monocorde.js       le monde de l'épisode M6 : la loi des cordes, la corde pincée et ses formes simples
+src/episodes/v1/           l'épisode V1, « Deux horloges qui s'accordent » (ligne de la vague)
+  EpisodeV1.svelte           le chef d'orchestre : les douze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Huygens, Georgia Tech, la pastille, et leurs sources
+  DeuxMasses.svelte          le dessin du montage : murs, ressorts, masses, flèches
+  JaugeTrois.svelte          la jauge d'énergie à trois parts
+  Accroche, Dispositif, ScenePari, SceneEchange, SceneEnsemble, SceneFleches,
+  SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -945,6 +995,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M4 (`m4`) : `accroche`, `dispositif`, `echauffement`, `pari`, `lampe`, `ficelle`, `redresser`, `distances`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M5 (`m5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `table`, `demicorde`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M6 (`m6`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `formes`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V1 (`v1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `echange`, `ensemble`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
