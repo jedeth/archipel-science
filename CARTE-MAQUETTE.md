@@ -2,7 +2,7 @@
 
 Ce document complète `CARTE.md` (épisodes, jonctions, déblocage) et `CADRAGE.md`.
 Version du 22 novembre 2026.
-État : **maquette à discuter**. Aucun code dans le jeu. Le programme qui la dessine est dans `maquette-carte/`.
+État : la maquette a été discutée le 22 novembre 2026 (« c'est un bon début »). **La carte est maintenant codée dans le jeu**, sur la branche `carte` : voir la section 10. Les sections 1 à 9 décrivent la maquette telle qu'elle était ; le programme qui la dessine est dans `maquette-carte/`.
 
 ---
 
@@ -47,7 +47,7 @@ L'état montré est imaginé : six épisodes traversés, deux liens allumés.
 
 - Les trois dessins ont été rendus en image et regardés. **Les planches du canevas n'ont pas été ouvertes** : la place des boutons sur les étapes et le défilement jusqu'au pion restent à constater.
 - Les pictogrammes sont des premiers jets. « Le lustre de Pise » et « Le lanceur de billes » se lisent mal.
-- La ligne de la vague n'a aucune lanterne : ses jonctions ne sont pas dans `CARTE.md`.
+- La ligne de la vague n'a aucune lanterne : ses jonctions ne sont pas dans `CARTE.md`. **Erreur de ma part** : elles sont dans `LIGNE-ONDES.md`, section 8.1. Le jeu les porte (section 10).
 - La carte n'a été essayée sur aucun téléphone.
 
 ## 6. Les activités sur grand écran
@@ -95,3 +95,36 @@ L'ensemble représente à peu près le travail d'un épisode. `CARTE.md` le rapp
 4. Les noms des îles.
 5. Quelles jonctions pour la ligne de la vague ?
 6. Deux volets sur grand écran : essai sur V3 ?
+
+## 10. La carte dans le jeu (22 novembre 2026, au soir)
+
+**Ce que Jérôme a décidé** après avoir vu la maquette : un décor propre à chaque île ; des sentiers qui se croisent davantage, et les liens de la ligne de la vague ; la carte à la place de l'accueil en colonne ; **l'appareil mémorise le parcours** (« c'est nécessaire »). La décision du 18 novembre, « un accueil sans mémoire », est donc renversée.
+
+**Ce qui est codé**, branche `carte` du dépôt (elle part de `ligne-vague`), commit `273f765` :
+
+- la carte est le premier écran ; la liste en colonne reste accessible par un bouton ;
+- la mémoire : épisodes traversés (arrivée à la porte) et dernier épisode ouvert, dans le stockage local de l'appareil ; rien n'est envoyé ; un bouton l'efface ;
+- dix-neuf liens : les dix de `CARTE.md`, et neuf de `LIGNE-ONDES.md` (8.1). Une lanterne par lien sous chaque étape. Toucher une étape trace ses liens vers les autres îles : dorés s'ils sont allumés, gris sinon. La phrase d'un lien ne se lit qu'une fois le lien allumé ;
+- des boucles et des chemins de traverse sur chaque île ; de nouveaux repères : cabane et tour à horloge (ressort), obélisque (mesure), barque (vague), puits et saules (eau) ;
+- deux mises en page : téléphone, et écran large (îles côte à côte, fiche et légende à droite).
+
+Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone sont dans `jeu-physique/LISEZ-MOI.md`, section « La carte de l'accueil ».
+
+**Écarts avec la maquette**
+
+- Les arcs dorés permanents ont disparu : avec dix-neuf liens, ils auraient couvert la carte. Les liens se voient pour l'étape que l'on touche.
+- Les îles n'ont plus tout à fait la même forme : le jeu et la maquette n'ont pas le même hasard à graine.
+- Le canevas de design n'a pas été remis à jour : le jeu est en avance sur lui.
+
+**Choix faits sans validation**
+
+1. Rien n'est verrouillé : une étape « en vue » s'essaie quand même. La seconde clé de `CARTE.md` (l'échauffement) n'est pas codée.
+2. Les « suites » en embranchements, les chemins de traverse, le décor.
+3. Deux liens de `LIGNE-ONDES.md` laissés de côté : V5 – M4 (« à vérifier » dans le document) et V6 – O4 (Rømer : V6, tel qu'il est codé, n'en parle pas).
+4. Le lien M3 – O6a de `CARTE.md` parle de triangles semblables ; dans le code, ces mots sont dans M2, pas dans M3. Gardé tel quel, à revoir.
+
+**Ce qui est vérifié, et ce qui ne l'est pas**
+
+- Sur ordinateur : 822 tests ; un script joue la carte (37 vérifications, téléphone et écran large) ; les quinze scripts d'épisodes rejoués sans erreur.
+- **Rien n'a été essayé sur un téléphone.**
+- Les deux volets pour les activités (section 6) ne sont pas commencés.
