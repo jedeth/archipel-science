@@ -162,6 +162,12 @@
       numero: "Épisode V2",
       titre: "La file de ressorts",
       resume: "Bâle, 1727. Des masses à la file, reliées par des ressorts. Secoue la première : une bosse s'en va. Chronomètre-la, et trouve ce qui fixe sa vitesse."
+    },
+    {
+      id: "v3",
+      numero: "Épisode V3",
+      titre: "La note de la corde",
+      resume: "Paris, 1636. Une corde tendue par un poids. Pince-la, change le poids, secoue son bout : trouve ce qui fixe sa note, et les cadences où elle s'emballe."
     }
   ];
 </script>

@@ -13,7 +13,8 @@
       la file (elles avancent et reculent) ;
     - deux repères, qui changent de couleur quand le sommet de la bosse y est passé ;
     - la flèche d'une masse choisie, avec ses deux voisines et leur milieu ;
-    - les flèches de toutes les masses.
+    - les flèches de toutes les masses ;
+    - un mur au bout de la file (épisode V3), à la place des points de suspension.
 
   L'ÉCHELLE. D'une masse à la suivante, il y a 2 cm. En travers, les écarts sont dessinés
   GROSSIS (un centimètre d'écart est plus grand à l'écran qu'un centimètre de file), pour
@@ -40,6 +41,7 @@
     pointsParUnite = 0,     // la longueur d'une flèche, en points de dessin par unité de force
     cerclesNuls = true,     // dessiner un petit cercle pour une force nulle ? (false quand on montre toutes les flèches : il y en aurait trop)
     ecartMax = 2.5,         // l'écart le plus grand que le doigt peut donner, en centimètres
+    mur = false,            // true : la dernière masse visible est fixée à un mur (épisode V3) ; false : la file continue
     description = "Une file de masses reliées par des ressorts."
   } = $props();
 
@@ -178,8 +180,14 @@
     {/if}
   {/each}
 
-  <!-- La file continue au-delà du dessin. -->
-  <text x={LARGEUR - 4} y={Y0 - 8} class="suite">…</text>
+  {#if mur}
+    <!-- Le bout de la file : un mur, auquel la dernière masse est fixée. -->
+    <rect x={X0 + (positions.length - 1) * pasX} y={Y0 - 34} width="7" height="68" class="mur" />
+    <text x={LARGEUR - 6} y={Y0 + 48} class="suite t-mur">mur</text>
+  {:else}
+    <!-- La file continue au-delà du dessin. -->
+    <text x={LARGEUR - 4} y={Y0 - 8} class="suite">…</text>
+  {/if}
 </svg>
 
 <style>
@@ -207,4 +215,6 @@
   .pointe { fill: var(--fleche-somme); pointer-events: none; }
   .fleche-nulle { fill: none; stroke: var(--fleche-somme); stroke-width: 1.5; pointer-events: none; }
   .suite { font-size: 14px; text-anchor: end; fill: var(--encre-douce); }
+  .mur { fill: var(--encre-douce); }
+  .t-mur { font-size: 10px; font-weight: 700; }
 </style>

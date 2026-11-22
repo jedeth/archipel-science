@@ -19,6 +19,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
 | V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -106,6 +107,43 @@ Vérifié le 22 novembre 2026 (`src/episodes/v2/histoire.js`), sur des extraits 
 - voit-on bien le sommet de la bosse passer aux repères ?
 - dans les flèches, touche-t-on la masse que l'on vise ? (Elles sont à 9 points l'une de l'autre.)
 - l'épisode tient-il en dix minutes ? (Chaque mesure dure de 2 à 4 secondes ; celle du défi, 7.)
+
+## Ligne de la vague, V3 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V3 n'avait pas de scénario détaillé : il part de `LIGNE-ONDES.md`, section 6. Les choix de détail sont donc ceux de Claude, listés ici.
+
+**Ce que joue l'épisode** (douze écrans) :
+
+- **L'accroche** : Paris, 1636. Une corde d'un mètre, d'un gramme, tendue par 10 N. Le joueur la pince ; elle vibre, montrée cinquante fois ralentie. Premier avis, non jugé : qu'est-ce qui fixe sa note ?
+- **Le dispositif** : un compteur donne le nombre d'allers-retours par seconde. Pincée doucement ou fort : 50 Hz. Le rythme ne dépend pas de l'ampleur.
+- **L'échauffement** et **le pari** : pour doubler la cadence, faut-il doubler le poids, le quadrupler, ou le multiplier par huit ?
+- **Les mesures** : deux réglages (le poids : 10, 20, 40 N ; un chevalet au milieu) et un tableau de quatre lignes : 50 ; 70,7 ; 100 ; 100 Hz. Puis la question du carré caché.
+- **Le retour** : la file de V2, cette fois avec son bout fixé à un mur. Pari, puis la bosse revient à l'envers. C'est la porte que V2 avait laissée fermée.
+- **Les fuseaux** : une main secoue le bout de la corde d'un millimètre. Le joueur règle sa cadence (20 à 170 Hz) et doit trouver les trois où la corde s'emballe : 50, 100, 150 Hz.
+- **La formule** : par les unités, Giac refuse trois combinaisons de F et μ ; la bonne donne 100 m/s. À cette vitesse, une secousse fait 50 allers-retours de 2 m par seconde : c'est la cadence de la corde pincée. Puis Giac vérifie que la longueur de la vague multipliée par la cadence donne 100 m/s pour les trois lignes.
+- **Le défi** : prévoir la cadence des quatre fuseaux (200 Hz, hors du curseur) et la vérifier ; calculer avec Giac le poids qui donne 150 Hz (90 N, jamais essayé), l'accrocher et pincer.
+- **La trouvaille** (fréquence, hertz, longueur d'onde, nœud, ventre, onde stationnaire, harmonique, résonance) ; **la carte souvenir** ; **la porte**, qui ouvre sur V4.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v3/donnees.js`) :
+
+- **Le ralenti de cinquante fois.** Sans lui, on ne verrait qu'un flou. Il est dit dès l'accroche. Conséquence : la corde à 150 Hz bat trois fois par seconde à l'écran.
+- **Le compteur mesure « pour toi ».** Le joueur ne chronomètre rien lui-même dans cet épisode : à 50 Hz, il ne le pourrait pas. C'est dit dans « ce qu'on admet ».
+- **« Hz » est écrit dès le dispositif**, lu « allers-retours par seconde » ; le mot « hertz » attend la trouvaille. C'est un écart à la règle des noms, fait pour ne pas alourdir chaque valeur.
+- **L'étape du mur a été ajoutée** : `LIGNE-ONDES.md` ne la prévoyait pas. Elle répond à la porte de V2 et donne le sens de la formule : la note est le va-et-vient d'une secousse.
+- **La corde secouée est montrée « mouvement installé »**, avec une perte d'énergie réglée par un seul nombre (`QUALITE = 40`). Ce nombre fixe la hauteur des ventres (25 ; 12,7 ; 8,5 mm pour un geste de 1 mm). Il n'a pas de source : c'est un choix du jeu, dit dans « ce qu'on admet ».
+- **Il faut tomber juste sur la cadence** (50 et non 51) pour pouvoir la noter ; à 3 Hz près, le jeu dit « presque ». Deux boutons « − 1 » et « + 1 » complètent le curseur.
+- **La formule n'est pas démontrée** : les unités donnent la combinaison, et l'aller-retour de la secousse fixe le nombre caché (1).
+- **Le son** est un son simple joué par le téléphone (`m6/son.js`). À 50 Hz, un petit haut-parleur le rend très mal : c'est dit au joueur.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v3/histoire.js`), sur des extraits de pages trouvés par une recherche : l'Harmonie universelle de 1636 et l'exemple des dix et quarante livres ; l'expérience de Vincenzo Galilei et son Discorso de 1589 ; Sauveur, 1701, « sons harmoniques » et « nœuds » ; l'expérience de Melde (1859) ; le nom du hertz. **Non vérifié, et absent du jeu** : qui a choisi le mot « ventre » ; l'année où le hertz a reçu son nom.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur de la cadence se règle-t-il au doigt ? Les boutons « − 1 » et « + 1 » suffisent-ils pour finir ?
+- la corde ralentie se lit-elle bien, surtout à 100 et 150 Hz ?
+- entend-on quelque chose quand on pince ? Faut-il garder le son ?
+- l'épisode tient-il en dix minutes ? (Chaque pincement dure 4 secondes ; il y en a au moins huit. L'étape du mur en demande 11.)
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -830,6 +868,7 @@ src/lib/                   la logique pure, sans affichage
   giac.js                    charger Giac et lui parler
   couplage.js                deux masses reliées par un petit ressort (épisode V1) : positions, énergies, forces
   file.js                    la file de masses et de ressorts (épisode V2) : la règle des voisins, un pas de calcul, le chronométrage
+  corde.js                   la corde tendue (épisode V3) : célérité, fréquences, corde pincée, corde secouée à un bout
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
@@ -921,6 +960,15 @@ src/episodes/v2/           l'épisode V2, « La file de ressorts » (ligne de la
   File.svelte                le dessin de la file : masses, repères, voisines, flèches
   Accroche, Dispositif, ScenePari, SceneMesures, SceneFleches, SceneFormule,
   Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v3/           l'épisode V3, « La note de la corde » (ligne de la vague)
+  EpisodeV3.svelte           le chef d'orchestre : les douze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Mersenne, Vincenzo Galilei, Sauveur, Melde, Hertz, et leurs sources
+  Corde.svelte               le dessin de la corde : poulie, poids, chevalet, enveloppe, nœuds et ventres
+  CordePincee.svelte         la corde qu'on pince : le ralenti, l'extinction, le son
+  CordeSecouee.svelte        la corde dont une main secoue le bout, à une cadence réglable
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneRetour, SceneFuseaux,
+  SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -1043,6 +1091,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M6 (`m6`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `formes`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V1 (`v1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `echange`, `ensemble`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V2 (`v2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V3 (`v3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `retour`, `fuseaux`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
