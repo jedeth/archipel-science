@@ -133,6 +133,12 @@
       numero: "Épisode M4",
       titre: "Le cône coupé",
       resume: "Perge et Alexandrie, vers 200 avant notre ère. Une lampe de poche, un mur : penche la lampe, et regarde la tache changer de forme. Puis trace la courbe du milieu avec une ficelle."
+    },
+    {
+      id: "m5",
+      numero: "Épisode M5",
+      titre: "La table des cordes",
+      resume: "Rhodes, vers 140 avant notre ère. Un astronome veut la distance de la Lune ; aucune corde n'y va. Ouvre un angle dans un cercle, relève la corde, et remplis la table qui passe des angles aux longueurs."
     }
   ];
 </script>

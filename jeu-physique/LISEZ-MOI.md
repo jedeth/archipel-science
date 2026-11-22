@@ -21,6 +21,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M4. Le cône coupé | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : treize écrans, de l'accroche à la porte. 423 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M5. La table des cordes | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : onze écrans, de l'accroche à la porte. 472 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
@@ -292,6 +293,42 @@ Vérifié le 22 novembre 2026 (`src/episodes/m4/histoire.js`), sur des extraits 
 - la règle de la ficelle suit-elle bien le doigt d'un bord à l'autre ?
 - dans les deux distances, le point se pose-t-il sur la courbe sans effort ? (réglage : `PRISE_DE_LA_COURBE`) ;
 - la durée : treize écrans, sans doute plus de dix minutes.
+
+## Ligne de la mesure, M5 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 7. L'épisode est sur la branche `ligne-mesure`.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : la Terre et la Lune à l'échelle de leur distance ; où Hipparque place la Lune, et la valeur d'aujourd'hui.
+- **Le dispositif** : un cercle, deux rayons, une corde. Le joueur ouvre l'angle jusqu'au demi-tour, du doigt ou par boutons, de 7,5° en 7,5°.
+- **L'échauffement** (le composant partagé) et **le pari** : si l'angle double, la corde double-t-elle ?
+- **La table** : le joueur relève les cordes de 30°, 60° et 120°. À côté de chaque corde, la table écrit le double de la corde de l'angle moitié : 3 559,3 contre 3 438,0, puis 6 876,0 contre 5 954,8. L'application remplit ensuite les vingt-quatre lignes et trace le graphique, qui se courbe.
+- **La demi-corde** : le rayon qui passe par le milieu de la corde découpe un triangle à angle droit. Le joueur change l'angle, puis le cercle (rayon 3438 ou 60) : le rapport « demi-corde ÷ rayon » ne bouge pas. Puis les deux autres rapports.
+- **La formule** : Giac recalcule une ligne de la table avec la formule de la corde ; puis un geste isole h dans le triangle de visée.
+- **Le défi** : un arbre à 20 m. Le joueur lève sa ligne de visée jusqu'à la cime (35°), fait calculer 14,00 m, et voit que l'arbre calculé est trop court : la visée part des yeux. Puis « chez toi », avec trois cases à remplir ou un exemple.
+- **La trouvaille**, **la carte souvenir** et **la porte**, vers M6.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m5/donnees.js`) :
+
+- **La distance de la Lune : « entre 62 et 73 rayons terrestres », et non « entre 59 et 67 »** comme dans le scénario. Les sources lues le 22 novembre donnent 62 à 73 (NASA, d'après Pannekoek), ou 62 au plus près et 67 1/3 en moyenne (Ptolémée et Pappus). Le livre d'Hipparque est perdu ; le bloc des admis le dit. **À trancher.**
+- **Les touches sin et tan sont écrites dans la formule, avant la trouvaille.** La règle veut que les noms viennent à la fin ; mais une formule doit bien écrire ces rapports. Le jeu les présente comme des touches de calculatrice, et garde les noms entiers et leur histoire pour la trouvaille. Avant la formule, on dit « en face ÷ grand côté », « à côté ÷ grand côté », « en face ÷ à côté ».
+- **Le joueur ne relève que trois lignes** de la table (30°, 60°, 120°) ; l'application remplit le reste. Vingt-quatre lignes au doigt auraient pris tout l'épisode.
+- **Le rayon de 3438 est gardé, sans unité affichée.** Le bloc des admis dit d'où il vient. Il est discuté par certains historiens : le jeu dit « table reconstituée ».
+- **Le cercle de rayon 60** (celui de Ptolémée) sert de second cercle dans la demi-corde, et revient dans le bonus de la carte.
+- **L'arbre mesure 15,50 m** : 14 m au-dessus des yeux, plus 1,50 m. Le scénario disait « 14,0 m » ; l'oubli des yeux y était une nuance (7.4), j'en ai fait le cœur du défi.
+- **Le téléphone tenu comme un viseur** (décision 12) n'est pas fait : il faudrait lire les capteurs de l'appareil, et demander une permission.
+- **Le niveau « prouver »** (7.3) et la jonction avec l'épisode 4 (7.4) ne sont pas dans l'épisode.
+- **Le bonus de la carte** (60 × √2 = 84 ; 51 ; 10, les chiffres de la tablette de M1) est un calcul, vérifié par les tests ; je n'ai pas relu la valeur dans la table de Ptolémée elle-même.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m5/histoire.js`), sur des extraits de pages trouvés par une recherche : la vie d'Hipparque, ses 850 étoiles, son seul livre conservé, la table reconstituée (7,5°, 3438), la table de Ptolémée, l'histoire du mot « sinus » et ses deux attributions, Gunter (1620) et Fincke (1583). Les pastilles « trigonométrie » et « sinus » sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le point rouge du cercle se tire-t-il bien, et s'arrête-t-il sur les angles voulus ?
+- les trois cases du défi tiennent-elles sur la largeur, clavier ouvert ?
+- la demi-corde est le plus long des écrans : est-il lisible sans trop faire défiler ?
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
@@ -740,6 +777,12 @@ src/episodes/m4/           l'épisode M4, « Le cône coupé »
   dessin.js                  le quadrillage de la courbe à la ficelle : des carreaux aux unités du dessin
   Accroche, Dispositif, ScenePari, SceneLampe, SceneFicelle, SceneRedresser   (jusqu'à la manipulation)
   SceneDistances, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte        (la suite)
+src/lib/cordes.js          le monde de l'épisode M5 : la corde d'un angle, la table, les trois rapports, la visée d'un arbre
+src/episodes/m5/           l'épisode M5, « La table des cordes »
+  EpisodeM5.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Hipparque, sa table perdue et leurs sources
+  Cercle.svelte              le dessin partagé : le cercle, ses deux rayons, la corde, le triangle de la demi-corde
+  Accroche, Dispositif, ScenePari, SceneTable, SceneDemiCorde, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -852,6 +895,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `euclide`, `pas`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M4 (`m4`) : `accroche`, `dispositif`, `echauffement`, `pari`, `lampe`, `ficelle`, `redresser`, `distances`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M5 (`m5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `table`, `demicorde`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
