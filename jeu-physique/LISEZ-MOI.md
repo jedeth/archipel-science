@@ -18,7 +18,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
-| M2. L'ombre de la pyramide | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m2` : de l'accroche à la seconde méthode. 273 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
+| M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m3` : de l'accroche aux 31 régions du cercle. 297 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La preuve d'Euclide et la suite ne sont pas écrites. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -154,6 +154,35 @@ Ce qui reste à écrire : les rayons et les deux triangles (étape 6), la formul
 - l'écran de la seconde méthode est long (plus de deux hauteurs d'écran à la fin) : est-ce gênant ?
 - le graphique qui descend sous zéro se lit-il ?
 - la durée de la tranche.
+
+## Ligne de la mesure, M2 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, 4.1, étapes 6 à 11.
+
+**Ce que joue la seconde partie** (six écrans, après la seconde méthode) :
+
+- **Les rayons** (étape 6) : le triangle du bâton s'agrandit avec un curseur ; son grand côté reste sur le rayon ; agrandi 73,3 fois, il recouvre le triangle de la pyramide.
+- **La formule** (étape 7) : une phrase à choisir entre trois, une formule à choisir entre trois (Giac essaie chacune sur une mesure du joueur), isoler H (un geste vérifié par Giac), puis le calcul avec ses unités : 146,60 m, à une heure quelconque.
+- **Le défi** (étape 8) : un arbre de 12 m, puis « chez toi » : trois longueurs tapées par le joueur, ou un exemple.
+- **La trouvaille** (rapport, proportion, quatrième proportionnelle, triangles semblables), **la carte souvenir** (les deux récits côte à côte, « on ne sait pas », un nom pour deux théorèmes, l'éclipse) et **la porte**, vers M3.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **La formule se choisit entre trois écritures**, au lieu de s'assembler en tuiles comme dans le scénario : des fractions en tuiles demandaient un écran à elles seules.
+- **Les rayons se règlent par un curseur** (celui du navigateur), avec un bouton « agrandir jusqu'au bout ». Les longueurs affichées pendant l'agrandissement sont calculées par l'application, et c'est dit.
+- **La mesure qui sert aux rayons et à la formule** est la première du joueur qui n'a pas été faite « au bon moment ».
+- **Le défi « chez toi »** a un exemple (un lampadaire : bâton 1,30 m, ombres 0,65 m et 4,10 m, hauteur 8,20 m) pour les jours sans soleil.
+- **La trouvaille ne dit pas « théorème de Thalès »** ; c'est la carte souvenir qui le fait, en disant que ce nom désigne un autre théorème en Allemagne et en Angleterre.
+- **La carte souvenir n'a pas d'image.** Les deux récits sont résumés, non cités.
+- **Corrigé dans la première partie** : la consigne du dispositif ne change plus pendant que le doigt tient le Soleil (elle changeait de hauteur, et le dessin aurait sauté sous le doigt).
+
+Vérifié le 22 novembre 2026 (`src/episodes/m2/histoire.js`), sur des extraits de pages trouvés par une recherche : le « théorème de Thalès » des pays de langue anglaise et de l'Allemagne (l'angle inscrit dans un demi-cercle), l'éclipse du 28 mai 585 avant notre ère chez Hérodote. La pastille « proportion » est celle du scénario, relevée le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur d'agrandissement se règle-t-il bien au doigt ? S'arrête-t-il sur 73,3 ?
+- les trois cases du défi tiennent-elles sur la largeur, clavier ouvert ?
+- la durée de l'épisode entier.
 
 ## Ligne de la mesure, M3 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -612,13 +641,14 @@ src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (entie
   SceneBaguettes, SceneDecoupage, SceneFormule, SceneIsoler, SceneLogique,
   Defi, Trouvaille, CarteSouvenir, Porte                                    (seconde partie)
 src/lib/ombres.js          le monde de l'épisode M2 : le Soleil, l'ombre d'un objet, l'ombre qui dépasse d'une pyramide, la droite par des points
-src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (tranche 1)
+src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (entier)
   EpisodeM2.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; la pyramide, Thalès et leurs sources
   Paysage.svelte             le dessin partagé : la pyramide, le Soleil qu'on déplace, les ombres, le bâton en grand
   BoutonsDuSoleil.svelte     « Plus haut » et « Plus bas », pour qui ne veut pas glisser le doigt
   GraphiqueOmbres.svelte     le graphique des deux ombres, dont l'axe descend sous zéro
-  Accroche, Dispositif, Echauffement, ScenePari, SceneBonMoment, SceneHeures, Suite
+  Accroche, Dispositif, Echauffement, ScenePari, SceneBonMoment, SceneHeures   (première partie)
+  SceneRayons, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte           (seconde partie)
 src/lib/regions.js         le monde de l'épisode M3 : points sur un cercle, cordes, régions du disque, leur nombre
 src/episodes/m3/           l'épisode M3, « La figure qui prouve » (tranche 1)
   EpisodeM3.svelte           le chef d'orchestre
@@ -734,7 +764,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
-- Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `suite`.
+- Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `suite`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 

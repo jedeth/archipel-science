@@ -118,7 +118,7 @@
     },
     {
       id: "m2",
-      numero: "Épisode M2 · première partie",
+      numero: "Épisode M2",
       titre: "L'ombre de la pyramide",
       resume: "Égypte, vers 600 avant notre ère. Une pyramide trop haute pour être mesurée, un bâton de 2 m, le Soleil. Déplace le Soleil, et cherche ce que les ombres disent de la hauteur."
     },

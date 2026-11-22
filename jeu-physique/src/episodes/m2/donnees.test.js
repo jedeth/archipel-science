@@ -151,3 +151,90 @@ describe("M2 : les valeurs et leur origine", () => {
     expect(depuisLeMilieu.pente).toBeCloseTo(HAUTEUR / BATON, 6);
   });
 });
+
+// ---- Deuxième partie de l'épisode (22 novembre 2026) ---------------------------------------
+import {
+  AGRANDISSEMENT_MIN, AGRANDISSEMENT_MAX, PHRASES_DE_LA_FORMULE, BONNE_PHRASE, FORMULES_PROPOSEES, BONNE_FORMULE,
+  GESTES_POUR_ISOLER_H, ARBRE, REPONSES_DE_L_ARBRE, BONNE_REPONSE_DE_L_ARBRE,
+  creerHauteurParProportion, creerLongueurDuDefi, creerHauteurDuDefi, REPONSES_DE_LA_PORTE
+} from "./donnees.js";
+import { PASTILLES, RECITS, VRAI_OU_LEGENDE, SOURCES_DE_LA_CARTE } from "./histoire.js";
+
+describe("M2, seconde partie : les rayons et la formule", () => {
+  it("le bon agrandissement, 73,3, est dans la course du curseur", () => {
+    expect(HAUTEUR / BATON).toBeGreaterThan(AGRANDISSEMENT_MIN);
+    expect(HAUTEUR / BATON).toBeLessThan(AGRANDISSEMENT_MAX);
+  });
+
+  it("une seule phrase et une seule formule sont les bonnes", () => {
+    expect(PHRASES_DE_LA_FORMULE.filter((phrase) => phrase.id === BONNE_PHRASE).length).toBe(1);
+    expect(FORMULES_PROPOSEES.filter((formule) => formule.id === BONNE_FORMULE).length).toBe(1);
+  });
+
+  it("sur une mesure, seule la bonne formule a ses deux membres égaux", () => {
+    // La mesure faite quand l'ombre du bâton vaut 2,40 m.
+    const H = HAUTEUR, b = BATON, s = 2.4, S = ombreDeLaPyramide(2.4) + DEMI_BASE;
+    // new Function fabrique une petite fonction à partir d'un texte : ici, le membre d'une formule.
+    const valeur = (expression) => new Function("H", "b", "S", "s", "return " + expression + ";")(H, b, S, s);
+    for (const formule of FORMULES_PROPOSEES) {
+      const egaux = Math.abs(valeur(formule.gauche) - valeur(formule.droite)) < 1e-9;
+      expect(egaux).toBe(formule.id === BONNE_FORMULE);
+    }
+  });
+
+  it("l'étape des gestes a un seul bon geste, vérifiable par Giac", () => {
+    for (const etape of GESTES_POUR_ISOLER_H) {
+      const bons = etape.gestes.filter((geste) => geste.bon);
+      expect(bons.length).toBe(1);
+      expect(bons[0].verifications.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("à toute heure où l'ombre sort, la formule rend 146,6 m", () => {
+    for (let sauts = 16; sauts <= 28; sauts++) {
+      const s = sauts / 10;
+      const S = ombreDeLaPyramide(s) + DEMI_BASE;
+      expect((BATON * S) / s).toBeCloseTo(HAUTEUR, 6);
+    }
+  });
+
+  it("la hauteur par la proportion est calculée à partir de trois valeurs", () => {
+    const baton = creerBaton();
+    const ombreDuBaton = creerOmbreDuBaton(2.4);
+    const entiere = creerOmbreEntiere(creerOmbreAuPied(2.4), creerDemiBase(creerCote()));
+    const hauteur = creerHauteurParProportion(146.6, baton, entiere, ombreDuBaton);
+    expect(hauteur.origine).toBe(ORIGINES.CALCULEE);
+    expect(hauteur.parents.length).toBe(3);
+  });
+});
+
+describe("M2, seconde partie : le défi, la carte, la porte", () => {
+  it("l'arbre mesure 12 m, et une seule réponse le dit", () => {
+    expect((ARBRE.baton * ARBRE.ombre) / ARBRE.ombreDuBaton).toBeCloseTo(12, 9);
+    expect(REPONSES_DE_L_ARBRE.filter((reponse) => reponse.id === BONNE_REPONSE_DE_L_ARBRE).length).toBe(1);
+  });
+
+  it("les longueurs du défi sont lues, la hauteur est calculée", () => {
+    const baton = creerLongueurDuDefi(1.3, "baton", true);
+    const petite = creerLongueurDuDefi(0.65, "ombreDuBaton", true);
+    const grande = creerLongueurDuDefi(4.1, "ombre", true);
+    const hauteur = creerHauteurDuDefi(8.2, baton, grande, petite);
+    expect([baton.origine, petite.origine, grande.origine]).toEqual([ORIGINES.LUE, ORIGINES.LUE, ORIGINES.LUE]);
+    expect(baton.detail).toContain("par toi");
+    expect(creerLongueurDuDefi(2, "baton", false).detail).toContain("exemple");
+    expect(hauteur.origine).toBe(ORIGINES.CALCULEE);
+  });
+
+  it("deux récits, un verdict « on ne sait pas », des sources datées", () => {
+    expect(RECITS.length).toBe(2);
+    expect(VRAI_OU_LEGENDE.reponse).toBe("inconnu");
+    expect(PASTILLES[0].terme).toBe("Proportion");
+    for (const source of SOURCES_DE_LA_CARTE) {
+      expect(source.affirmation && source.source && source.consulteLe).toBeTruthy();
+    }
+  });
+
+  it("la porte propose trois paris", () => {
+    expect(REPONSES_DE_LA_PORTE.length).toBe(3);
+  });
+});

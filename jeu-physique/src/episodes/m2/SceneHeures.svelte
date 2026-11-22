@@ -14,7 +14,7 @@
       ombres est le même à chaque heure.
 
   La scène s'arrête sur ce constat. La hauteur tirée de ce rapport, et la formule, sont
-  pour les étapes suivantes (les rayons, la formule), dans une tranche à venir.
+  pour les étapes suivantes : les rayons (SceneRayons), puis la formule (SceneFormule).
 -->
 <script>
   import Admis from "../../composants/Admis.svelte";
@@ -32,7 +32,7 @@
   } from "./donnees.js";
 
   // carnet : ce que l'épisode a noté jusqu'ici (le pari, la hauteur trouvée par la première méthode).
-  // auContinuer : appelée à la fin de la scène.
+  // auContinuer : appelée à la fin de la scène, avec une page de carnet : { mesures }.
   let { carnet, auContinuer } = $props();
 
   // L'ombre du bâton au début de la scène : le Soleil est resté là où la première méthode l'a laissé.
@@ -188,7 +188,8 @@
           le bâton, {BATON} m. Est-ce un hasard ?
         </p>
         <Admis phrases={ADMIS_DES_HEURES} />
-        <button class="bouton-principal" onclick={() => auContinuer()}>Continuer</button>
+        <!-- Les mesures partent dans le carnet : la suite de l'épisode s'en sert. -->
+        <button class="bouton-principal" onclick={() => auContinuer({ mesures: mesures })}>Continuer</button>
       {/if}
     {/if}
   </div>

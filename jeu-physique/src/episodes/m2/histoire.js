@@ -65,3 +65,72 @@ export const SOURCES = [
     consulteLe: "22 novembre 2026"
   }
 ];
+
+/* ==============================================================================================
+   DEUXIÈME PARTIE DE L'ÉPISODE (22 novembre 2026) : LA TROUVAILLE ET LA CARTE SOUVENIR
+   ==============================================================================================
+   Relu le 22 novembre 2026, par une recherche en ligne, sur des extraits de pages :
+     - dans les pays de langue anglaise et en Allemagne, le « théorème de Thalès » dit qu'un
+       angle inscrit dans un demi-cercle est droit (Wikipédia en anglais, MathWorld,
+       H. K. Strick). En France, ce nom désigne la propriété des triangles de l'épisode ;
+     - Hérodote, environ 150 ans après les faits, écrit que Thalès avait annoncé aux Ioniens
+       une éclipse ; beaucoup d'historiens y reconnaissent l'éclipse de Soleil du 28 mai 585
+       avant notre ère. On ne sait pas comment il l'aurait prévue ; certains doutent qu'il
+       l'ait prévue.
+   Les deux récits (Hiéronyme chez Diogène Laërce, Plutarque) ont été relus le même jour
+   pour la première partie (voir SOURCES, plus haut).
+
+   LA PASTILLE « proportion » vient du scénario (LIGNE-MESURE.md, section 11), relevée le
+   19 novembre 2026 dans le Trésor de la langue française et le dictionnaire de
+   l'Académie ; elle n'a pas été relue le 22.
+*/
+
+export const PASTILLES = [
+  { terme: "Proportion", origine: "Du latin proportio, « rapport, analogie » ; de pro, « devant, selon », et portio, « part » : « selon la part ». Le sens « égalité de deux rapports » est déjà chez Oresme, vers 1370." }
+];
+
+// Les deux récits, côte à côte.
+export const RECITS = [
+  {
+    titre: "Le récit d'Hiéronyme",
+    date: "écrit environ trois siècles après Thalès, rapporté par Diogène Laërce",
+    texte: "Thalès aurait mesuré la hauteur des pyramides par leur ombre, à l'heure où notre ombre est aussi longue que nous.",
+    methode: "C'est ta première méthode : attendre le bon moment. Elle ne demande aucun calcul de rapport."
+  },
+  {
+    titre: "Le récit de Plutarque",
+    date: "écrit plus de six siècles après Thalès",
+    texte: "Thalès aurait planté son bâton au bout de l'ombre de la pyramide, et montré que la pyramide est au bâton ce qu'une ombre est à l'autre.",
+    methode: "C'est ta seconde méthode : à n'importe quelle heure. Elle demande une proportion."
+  }
+];
+
+export const VRAI_OU_LEGENDE = {
+  affirmation: "Thalès a mesuré la grande pyramide avec son ombre.",
+  reponse: "inconnu",
+  explication: "Le premier récit date de trois siècles après lui, le second de plus de six. Et le récit s'est enrichi en vieillissant : le plus ancien ne demande aucune proportion, le plus récent en demande une."
+};
+
+export const BONUS = {
+  titre: "Bonus : un nom, deux théorèmes",
+  texte: "En France, la propriété de cet épisode s'appelle le théorème de Thalès. En Allemagne et en Angleterre, le « théorème de Thalès » en est un autre : un triangle inscrit dans un demi-cercle a un angle droit.",
+  suite: "Thalès est aussi l'homme d'une éclipse : selon Hérodote, il l'avait annoncée aux Ioniens. Beaucoup d'historiens y voient l'éclipse de Soleil du 28 mai 585 avant notre ère. On ne sait pas comment il l'aurait prévue."
+};
+
+export const SOURCES_DE_LA_CARTE = [
+  {
+    affirmation: "En anglais et en allemand, le « théorème de Thalès » est celui de l'angle inscrit dans un demi-cercle.",
+    source: "Wikipédia (en anglais), « Thales's theorem » ; MathWorld, « Thales' Theorem » ; H. K. Strick, archive MacTutor",
+    consulteLe: "22 novembre 2026"
+  },
+  {
+    affirmation: "Selon Hérodote, Thalès avait annoncé une éclipse aux Ioniens ; beaucoup d'historiens y voient celle du 28 mai 585 avant notre ère ; la façon dont il l'aurait prévue reste incertaine.",
+    source: "Wikipédia (en anglais), « Eclipse of Thales »",
+    consulteLe: "22 novembre 2026"
+  },
+  {
+    affirmation: "L'étymologie de « proportion ».",
+    source: "Trésor de la langue française et dictionnaire de l'Académie (CNRTL), relevé du 19 novembre 2026 (LIGNE-MESURE.md, section 11)",
+    consulteLe: "19 novembre 2026"
+  }
+];

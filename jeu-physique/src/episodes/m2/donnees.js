@@ -303,3 +303,139 @@ export function creerRapport(ombreEntiere, ombreDuBaton) {
     parents: [ombreEntiere, ombreDuBaton]
   });
 }
+
+/* ==============================================================================================
+   DEUXIÈME PARTIE DE L'ÉPISODE (22 novembre 2026)
+   ==============================================================================================
+   Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Cette partie suit le
+   scénario de l'étape 6 à l'étape 11 (LIGNE-MESURE.md, 4.1) : les rayons, la formule, le
+   défi, la trouvaille, la carte souvenir, la porte.
+
+   Origines des valeurs nouvelles :
+     - la hauteur tirée de la proportion : CALCULÉE, par Giac, à partir de trois valeurs
+       (le bâton, admis ; les deux ombres, lues et calculée) ;
+     - les longueurs du défi « chez soi » : LUES par le joueur, avec son mètre.
+*/
+
+// ---- Étape 6 : les rayons ------------------------------------------------------------------
+// Le joueur agrandit le triangle du bâton jusqu'à ce qu'il recouvre celui de la pyramide.
+export const AGRANDISSEMENT_MIN = 10;    // au départ, le triangle du bâton est dessiné 10 fois plus grand que nature
+export const AGRANDISSEMENT_MAX = 80;
+// À moins de cet écart du bon agrandissement, le réglage s'y arrête de lui-même.
+export const AIMANT_DE_L_AGRANDISSEMENT = 1.2;
+
+export const ADMIS_DES_RAYONS = [
+  "Les rayons du Soleil sont parallèles : c'est pour cela que les deux triangles ont les mêmes angles.",
+  "Deux triangles qui ont les mêmes angles ont des côtés qui gardent le même rapport. C'est admis ici ; ce sera démontré dans l'épisode M3.",
+  "Le triangle de la pyramide a pour côtés sa hauteur, son ombre entière et le rayon qui frôle sa pointe."
+];
+
+// ---- Étape 7 : la formule ------------------------------------------------------------------
+// D'abord en mots : trois phrases, une seule dit ce que les mesures ont montré.
+export const PHRASES_DE_LA_FORMULE = [
+  { id: "ecarts", texte: "La hauteur dépasse l'ombre d'autant que le bâton dépasse son ombre.", commentaire: "Regarde une de tes mesures : quand l'ombre du bâton mesure 2,40 m, le bâton est plus court qu'elle de 0,40 m ; la pyramide est plus courte que son ombre de 29,32 m. Les écarts ne sont pas les mêmes." },
+  { id: "rapports", texte: "La hauteur est à l'ombre ce que le bâton est à son ombre.", commentaire: "Oui : la pyramide et le bâton tiennent dans leur ombre de la même façon. Quand le bâton vaut les cinq sixièmes de son ombre, la pyramide aussi." },
+  { id: "inverse", texte: "La hauteur est au bâton ce que l'ombre du bâton est à l'ombre de la pyramide.", commentaire: "La pyramide est 73,3 fois plus haute que le bâton. Mais l'ombre du bâton est 73,3 fois plus courte que celle de la pyramide : la phrase met les deux ombres à l'envers." }
+];
+export const BONNE_PHRASE = "rapports";
+
+// Puis en lettres : H la hauteur, b le bâton, S l'ombre entière de la pyramide, s celle du bâton.
+// Chaque formule proposée porte ses deux membres en écriture Giac, pour être essayée sur une mesure.
+export const FORMULES_PROPOSEES = [
+  { id: "retournee", latex: "\\dfrac{H}{b} = \\dfrac{s}{S}", gauche: "H/b", droite: "s/S" },
+  { id: "ecarts", latex: "H - b = S - s", gauche: "H-b", droite: "S-s" },
+  { id: "juste", latex: "\\dfrac{H}{b} = \\dfrac{S}{s}", gauche: "H/b", droite: "S/s" }
+];
+export const BONNE_FORMULE = "juste";
+
+// Les gestes pour isoler H, lus par le composant GestesGuides (épisode 5b).
+export const DEPART_DE_LA_PROPORTION = "\\dfrac{H}{b} = \\dfrac{S}{s}";
+export const GESTES_POUR_ISOLER_H = [
+  {
+    latex: "H = \\dfrac{b \\times S}{s}",
+    question: "H est divisé par b. Quel geste le laisse seul ?",
+    gestes: [
+      { texte: "Diviser les deux membres par b", consequence: "H serait divisé deux fois par b : il s'enfoncerait au lieu de sortir." },
+      { texte: "Multiplier les deux membres par s", consequence: "s quitterait le bas de la fraction de droite, mais H resterait divisé par b." },
+      { texte: "Multiplier les deux membres par b", bon: true,
+        verifications: [["(H)-(b*S/s)", "b*((H/b)-(S/s))"]],
+        explication: "Permis : un bâton n'a pas une longueur nulle. b quitte le bas à gauche et monte à droite." }
+    ]
+  }
+];
+
+export const ADMIS_DE_LA_FORMULE = [
+  "La formule repose sur ce qui a été admis : deux triangles de mêmes angles ont des côtés qui gardent le même rapport.",
+  "S est l'ombre entière de la pyramide, comptée depuis le milieu de sa base."
+];
+
+// La hauteur tirée de la proportion, pour une mesure faite à une heure quelconque.
+//   nombre : le résultat rendu par Giac, en mètres.
+export function creerHauteurParProportion(nombre, baton, ombreEntiere, ombreDuBaton) {
+  return creerValeurCalculee({
+    symbole: "H",
+    nom: "hauteur de la pyramide, par la proportion",
+    nombre: nombre,
+    unite: "m",
+    decimales: 2,
+    detail: "Calculée par Giac, avec ses unités : des mètres fois des mètres, divisés par des mètres, donnent des mètres.",
+    operation: "H = \\dfrac{b \\times S}{s}",
+    parents: [baton, ombreEntiere, ombreDuBaton]
+  });
+}
+
+// ---- Étape 8 : le défi ---------------------------------------------------------------------
+// Un arbre, mesuré avec le même bâton. Toutes les longueurs sont en mètres.
+export const ARBRE = { baton: 2, ombreDuBaton: 1.6, ombre: 9.6 };
+// Sa hauteur : 2 × 9,6 ÷ 1,6 = 12 m.
+export const REPONSES_DE_L_ARBRE = [
+  { id: "10", texte: "10 m", commentaire: "10, c'est 9,6 + 0,4 : le bâton dépasse son ombre de 0,40 m. Mais l'arbre et le bâton ne gardent pas le même écart : ils gardent le même rapport." },
+  { id: "12", texte: "12 m", commentaire: "Oui : l'ombre de l'arbre est 6 fois celle du bâton, l'arbre est 6 fois plus haut que lui." },
+  { id: "7,68", texte: "7,68 m", commentaire: "7,68, c'est 9,6 × 1,6 ÷ 2 : les deux longueurs du bâton sont à l'envers. Le bâton est plus LONG que son ombre : l'arbre aussi." }
+];
+export const BONNE_REPONSE_DE_L_ARBRE = "12";
+
+export const ADMIS_DU_DEFI = [
+  "Le sol doit être plat, et le bâton planté bien droit.",
+  "Les deux ombres doivent être mesurées au même moment : le Soleil bouge.",
+  "L'ombre se mesure depuis le point du sol qui est juste sous le sommet de l'objet."
+];
+
+// Une longueur du défi : celle de l'arbre de l'exemple, ou celle que le joueur a mesurée chez lui.
+//   quoi : "baton", "ombreDuBaton" ou "ombre" ;  parLeJoueur : true pour une mesure du joueur.
+export function creerLongueurDuDefi(nombre, quoi, parLeJoueur) {
+  const NOMS = {
+    baton: { symbole: "b", nom: "longueur du bâton" },
+    ombreDuBaton: { symbole: "s", nom: "ombre du bâton" },
+    ombre: { symbole: "S", nom: "ombre de l'objet à mesurer" }
+  };
+  return creerValeurLue({
+    symbole: NOMS[quoi].symbole,
+    nom: NOMS[quoi].nom,
+    nombre: nombre,
+    unite: "m",
+    decimales: 2,
+    detail: parLeJoueur ? "Mesurée par toi, avec ton mètre." : "Donnée de l'exemple : mesurée au décamètre."
+  });
+}
+
+// La hauteur trouvée dans le défi.
+export function creerHauteurDuDefi(nombre, baton, ombre, ombreDuBaton) {
+  return creerValeurCalculee({
+    symbole: "H",
+    nom: "hauteur de l'objet",
+    nombre: nombre,
+    unite: "m",
+    decimales: 2,
+    detail: "Calculée par Giac avec la formule de ton carnet.",
+    operation: "H = \\dfrac{b \\times S}{s}",
+    parents: [baton, ombre, ombreDuBaton]
+  });
+}
+
+// ---- Étape 11 : la porte -------------------------------------------------------------------
+export const REPONSES_DE_LA_PORTE = [
+  { id: "essais", texte: "En essayant sur beaucoup de triangles" },
+  { id: "raisonnement", texte: "Par un raisonnement, sans rien mesurer" },
+  { id: "jamais", texte: "On ne peut jamais en être sûr" }
+];

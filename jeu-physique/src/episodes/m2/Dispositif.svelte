@@ -45,15 +45,13 @@
 </script>
 
 <div class="ecran">
+  <!-- La consigne ne change pas pendant la scène : si elle changeait de hauteur pendant que
+       le doigt tient le Soleil, le dessin sauterait sous le doigt. La conclusion est écrite
+       plus bas, sous le dessin. -->
   <div class="ecran-consigne">
-    {#if !fini}
-      Voici la pyramide vue de côté, et le Soleil. Dans le cadre, un bâton de 2 m planté tout
-      droit, dessiné en grand.
-      <strong>Fais glisser le Soleil : monte-le, puis descends-le.</strong>
-    {:else}
-      Quand le Soleil descend, les deux ombres s'allongent ensemble. Quand il est très haut,
-      l'ombre de la pyramide ne sort plus de sa base.
-    {/if}
+    Voici la pyramide vue de côté, et le Soleil. Dans le cadre, un bâton de 2 m planté tout
+    droit, dessiné en grand.
+    <strong>Fais glisser le Soleil : monte-le, puis descends-le.</strong>
   </div>
 
   <Paysage {ombre} saisissable auRegler={regler} />
@@ -76,8 +74,10 @@
       </p>
     {:else}
       <p class="ecran-encadre">
-        Le bâton se mesure, son ombre aussi. La pyramide, non. Mais son ombre est posée
-        sur le sol : que dit-elle de sa hauteur ?
+        Quand le Soleil descend, les deux ombres s'allongent ensemble. Quand il est très
+        haut, l'ombre de la pyramide ne sort plus de sa base. Le bâton se mesure, son ombre
+        aussi ; la pyramide, non. Mais son ombre est posée sur le sol : que dit-elle de sa
+        hauteur ?
       </p>
       <Admis phrases={ADMIS_DU_DISPOSITIF} />
       <button class="bouton-principal" onclick={auContinuer}>S'échauffer</button>
