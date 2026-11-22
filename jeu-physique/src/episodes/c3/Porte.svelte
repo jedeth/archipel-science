@@ -14,8 +14,8 @@
 <div class="ecran porte">
   <h2>Une porte s'ouvre</h2>
   <p>
-    Depuis trois épisodes, la boîte dit : l'hydrogène a un trou, l'oxygène deux, le carbone
-    quatre. Et l'eau s'écrit H₂O. Mais au début du XIXe siècle, de grands chimistes la croyaient
+    Depuis l'épisode C1, la boîte dit : l'hydrogène a un trou, l'oxygène deux ; et, depuis
+    celui-ci, le carbone quatre. Et l'eau s'écrit H₂O. Mais au début du XIXe siècle, de grands chimistes la croyaient
     faite d'un hydrogène et d'un oxygène, HO. Pendant cinquante ans, on ne s'est pas mis d'accord.
   </p>
   <p class="question">Qui a tranché ?</p>

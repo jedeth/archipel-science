@@ -42,6 +42,7 @@
       const r = await demanderAGiac("linsolve([xc=1,4=2*xd,2*xb=2*xc+xd],[xb,xc,xd])");
       const nombres = r.replace(/[[\]\s]/g, "").split(",").map(Number);
       if (nombres.length !== 3 || nombres.some(Number.isNaN)) { throw new Error("réponse illisible"); }
+      if (nombres.join(",") !== "2,1,2") { throw new Error("réponse inattendue : " + r); }
       solution = nombres;
     } catch (e) { erreur = "Giac n'a pas répondu : réessaie."; }
     occupe = false;
@@ -50,7 +51,7 @@
 
 <div class="ecran">
   <div class="ecran-consigne">
-    Écris la combustion du méthane. Un méthane : combien de dioxygènes, combien de molécules
+    Écris ce que fait la flamme. Un méthane : combien de dioxygènes, combien de molécules
     d'eau ? Règle les deux nombres jusqu'à ce que le compte tombe juste pour les trois sortes
     d'atomes.
   </div>
@@ -90,7 +91,7 @@
           {#if solution === null}
             <button class="bouton-principal" disabled={occupe} onclick={resoudre}>Résoudre avec Giac</button>
           {:else}
-            <p>Giac trouve : b = {solution[0]}, c = {solution[1]}, d = {solution[2]}. Ce sont tes nombres. Trois inconnues, trois égalités : un <strong>système d'équations</strong> (programme de seconde).</p>
+            <p>Giac trouve : b = {solution[0]}, c = {solution[1]}, d = {solution[2]}. Ce sont tes nombres. Trois inconnues, trois égalités : un <strong>système d'équations</strong>, comme ceux de seconde, ici à trois inconnues.</p>
           {/if}
         </div>
       {/if}

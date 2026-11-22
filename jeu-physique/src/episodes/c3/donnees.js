@@ -15,6 +15,14 @@
   de méthane pèse 0,668 g (à 20 °C) ; donc 1 L de méthane brûlé donne 1,50 g d'eau.
 */
 import { creerValeurAdmise, creerValeurCalculee } from "../../lib/valeurs.js";
+import { bilan, orphelins } from "../../lib/paillasse.js";
+
+// La scène de la paillasse est finie : un CO₂ et deux H₂O, rien d'autre, et AUCUN trou libre
+// (les deux liaisons doubles du carbone sont faites).
+export function sceneBruleFinie(etat) {
+  const b = bilan(etat);
+  return orphelins(etat).length === 0 && b.parFormule.CO2 === 1 && b.parFormule.H2O === 2 && Object.keys(b.parFormule).length === 2;
+}
 
 export const MASSE_D_UN_LITRE_DE_METHANE = 0.668;   // g/L, à 20 °C
 
@@ -36,16 +44,6 @@ export function creerValeursDeLaBuee(nombre) {
 
 // ---- Les questions ------------------------------------------------------------------------
 export const QUESTIONS_DE_L_ECHAUFFEMENT = [
-  {
-    situation: "On cherche un nombre qui soit à la fois dans la table de 2 et dans celle de 3.",
-    demande: "Quel est le plus petit ?",
-    bonne: "6",
-    reponses: [
-      { id: "5", texte: "5", commentaire: "5, c'est 2 + 3 : il n'est ni dans la table de 2, ni dans celle de 3." },
-      { id: "6", texte: "6", commentaire: "Oui : 6 = 2 × 3 = 3 × 2. Garde-le en tête : il faudra s'entendre entre plusieurs nombres." },
-      { id: "12", texte: "12", commentaire: "12 est dans les deux tables, mais il y en a un plus petit." }
-    ]
-  },
   {
     situation: "Une molécule de méthane porte 1 carbone et 4 hydrogènes.",
     demande: "Combien d'hydrogènes dans 3 méthanes ?",
@@ -74,7 +72,7 @@ export const REPONSES_DU_PARI = [
 ];
 export const RELECTURE_DU_PARI = {
   fumee: "Tu avais parié de la fumée. Une flamme bleue bien réglée ne fume pas : la buée est de l'eau, elle s'essuie et ne noircit pas.",
-  eau: "C'était ton pari : de l'eau. Mais d'où vient-elle, puisque ni le gaz ni l'air n'en contiennent ?",
+  eau: "C'était ton pari : de l'eau. Mais d'où vient-elle, puisque ni le gaz ni l'air sec n'en contiennent ?",
   rien: "Tu avais parié rien que de la chaleur. Pourtant le fond de la casserole se mouille : la flamme fabrique quelque chose."
 };
 
@@ -90,13 +88,14 @@ export const REPONSES_DE_LA_PORTE = [
 
 // ---- Ce que l'épisode admet -------------------------------------------------------------
 export const ADMIS_DU_DISPOSITIF = [
-  "Le gaz de la cuisinière est surtout du méthane, autour de 90 à 95 %. On fait comme s'il en était fait entièrement.",
+  "Le gaz de ville (le gaz naturel, celui qui arrive par un tuyau) est surtout du méthane, autour de 95 %. On fait comme s'il en était fait entièrement. Le gaz des bouteilles (butane, propane) est un autre gaz.",
   "Le carbone a quatre trous ; la forme du méthane, une pyramide à quatre faces (un tétraèdre), est donnée par la boîte, pas trouvée.",
-  "Ne jamais faire d'expérience avec le gaz de la cuisinière : la flamme se regarde seulement."
+  "Ne jamais faire d'expérience avec le gaz de la cuisinière, ni toucher une casserole sur le feu : la flamme se regarde seulement."
 ];
 
 export const ADMIS_DE_LA_BUEE = [
-  "La flamme fabrique aussi un gaz invisible : le dioxyde de carbone. On l'admet ici ; la paillasse va le retrouver.",
+  "La flamme fabrique aussi un gaz invisible. On l'admet ici ; la paillasse va le trouver.",
+  "L'air humide de la cuisine apporte un peu de vapeur d'eau ; la flamme en apporte bien davantage.",
   "16 g de méthane brûlé donnent 36 g d'eau ; un litre de méthane pèse 0,668 g : valeurs de table."
 ];
 

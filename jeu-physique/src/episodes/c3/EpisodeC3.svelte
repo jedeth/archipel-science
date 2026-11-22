@@ -59,7 +59,7 @@
   {:else if etape === "buee"}
     <SceneBuee auContinuer={etapeFinie} />
   {:else if etape === "bruler"}
-    <SceneBrule {carnet} auContinuer={etapeFinie} />
+    <SceneBrule auContinuer={etapeFinie} />
   {:else if etape === "bilan"}
     <Bilan auContinuer={() => etapeFinie()} />
   {:else if etape === "formule"}

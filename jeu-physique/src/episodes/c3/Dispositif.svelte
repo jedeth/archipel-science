@@ -16,13 +16,13 @@
 <div class="ecran dispositif">
   <h2>Ce qu'on voit</h2>
   <p>
-    Le brûleur d'une gazinière, et une casserole pleine d'eau bien froide, au fond bien sec.
-    Le gaz qui arrive au brûleur brûle dans l'air de la cuisine : une flamme bleue.
+    Le brûleur d'une gazinière reliée au gaz de ville, et une casserole pleine d'eau bien
+    froide, au fond bien sec. Le gaz brûle dans l'air de la cuisine : une flamme bleue.
   </p>
   <h2>Ce qu'on compte</h2>
   <p>
     Sur la paillasse, une nouvelle boule : le <strong>carbone</strong>, noir, avec quatre trous.
-    Voici le gaz de la cuisinière, le méthane : un carbone et quatre hydrogènes. Tourne-le : ce
+    Voici le gaz de ville, le méthane : un carbone et quatre hydrogènes. Tourne-le : ce
     n'est pas une croix plate, c'est une pyramide à quatre faces.
   </p>
   <Paillasse3D etat={METHANE} hauteur={200} />

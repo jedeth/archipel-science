@@ -48,7 +48,7 @@ export const VOLTA = {
     "En 1776, sur le lac Majeur, en Italie, Alessandro Volta voit monter de petites bulles des " +
     "eaux boueuses du bord. Il recueille ce gaz : il brûle. D'autres avaient déjà vu brûler le " +
     "gaz des marais ; Volta l'étudie, l'appelle « l'air inflammable natif des marais », et le " +
-    "raconte dans des lettres au père Campi. C'est le méthane, le gaz de la cuisinière."
+    "raconte dans des lettres au père Campi. C'est le méthane, le gaz de ville."
 };
 
 export const HOFMANN = {
@@ -57,13 +57,14 @@ export const HOFMANN = {
     "Hofmann montre des molécules faites de boules de croquet, reliées par des tiges de métal, " +
     "une couleur par sorte d'atome : l'hydrogène blanc, l'oxygène rouge, le carbone noir. Ses " +
     "modèles sont plats, son méthane aussi. La pyramide n'est proposée qu'en 1874, par van 't " +
-    "Hoff et Le Bel, chacun de son côté. Les couleurs de ta boîte descendent de ces boules."
+    "Hoff et Le Bel, chacun de son côté. Les couleurs de ta boîte ressemblent encore à celles de ces boules."
 };
 
 export const VRAI_OU_LEGENDE = {
   affirmation: "Les atomes ont une couleur.",
   explication:
-    "Un atome est bien plus petit que la longueur d'onde de la lumière : il n'a pas de couleur. " +
+    "La couleur qu'on voit est celle d'une matière faite d'innombrables atomes ; un atome seul " +
+    "n'a pas de couleur qu'on puisse peindre sur une boule. " +
     "Le carbone noir, l'oxygène rouge, l'hydrogène blanc sont une convention des boîtes de " +
     "modèles, née des boules colorées de Hofmann et de ses successeurs. Le charbon est noir, " +
     "mais l'oxygène est un gaz incolore.",
@@ -91,7 +92,7 @@ export const SOURCES = [
     consulteLe: "22 novembre 2026"
   },
   {
-    affirmation: "Le gaz naturel, autour de 95 % de méthane ; le monoxyde de carbone, 3 000 à 4 000 intoxications par an en France.",
+    affirmation: "Le gaz naturel (gaz de ville), autour de 95 % de méthane ; le monoxyde de carbone, 3 000 à 4 000 intoxications par an en France.",
     source: "Connaissance des énergies, « Gaz naturel » ; Santé publique France, « Monoxyde de carbone » et communiqué du 26 novembre 2025",
     consulteLe: "22 novembre 2026"
   },

@@ -15,7 +15,7 @@
   <div class="ecran-encadre nom">
     <p class="mot">La combustion du méthane</p>
     <Formule latex={"\\mathrm{CH_{4}} + 2\\,\\mathrm{O_{2}} \\longrightarrow \\mathrm{CO_{2}} + 2\\,\\mathrm{H_{2}O}"} bloc />
-    <p>Brûler, c'est réagir avec le dioxygène de l'air. Le méthane, gaz de la cuisinière, donne du <strong>dioxyde de carbone</strong> (invisible) et de l'eau (la buée).</p>
+    <p>Brûler, c'est réagir avec le dioxygène de l'air. Le méthane, le gaz de ville, donne du <strong>dioxyde de carbone</strong> (invisible) et de l'eau (la buée).</p>
   </div>
 
   <div class="ecran-encadre nom">

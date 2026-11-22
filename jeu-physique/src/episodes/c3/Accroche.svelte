@@ -13,7 +13,7 @@
   <p class="date">Lac Majeur, 1776</p>
   <p>{VOLTA.texte}</p>
   <p>Vingt-quatre ans plus tard, le même Volta inventera la pile de l'épisode C1.</p>
-  <p class="question">Ce gaz brûle dans ta cuisine. Et sous une casserole froide, sa flamme laisse de la buée. Pourquoi ?</p>
+  <p class="question">Ce gaz arrive par un tuyau dans bien des cuisines : le gaz de ville. Et sous une casserole froide, sa flamme laisse de la buée. Pourquoi ?</p>
   <div class="ecran-panneau">
     <button class="bouton-principal" onclick={auContinuer}>Voir la cuisine</button>
   </div>

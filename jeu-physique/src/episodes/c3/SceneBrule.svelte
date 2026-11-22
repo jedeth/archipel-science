@@ -16,8 +16,9 @@
   import Admis from "../../composants/Admis.svelte";
   import Paillasse3D from "../../composants/Paillasse3D.svelte";
   import { paillasseVide, ajouterMolecule, decrocher, accrocher, bilan, morceaux, formuleEnTexte } from "../../lib/paillasse.js";
+  import { sceneBruleFinie } from "./donnees.js";
 
-  let { carnet, auContinuer } = $props();
+  let { auContinuer } = $props();
 
   let etat = $state.raw(ajouterMolecule(ajouterMolecule(paillasseVide(), "CH4"), "O2"));
   let ajoute = $state(false);
@@ -26,7 +27,10 @@
 
   let b = $derived(bilan(etat));
   let nO = $derived(b.parElement.O);
-  let fini = $derived(b.parFormule.CO2 === 1 && b.parFormule.H2O === 2 && Object.keys(b.parFormule).length === 2);
+  // Fini seulement sans aucun trou libre : un « CO₂ » aux liaisons simples n'est pas fini
+  // (relecture du 22/11 : la formule seule ne suffit pas, il faut les liaisons doubles).
+  let fini = $derived(sceneBruleFinie(etat));
+  let coSimple = $derived(morceaux(etat).some((m) => m.formule === "CO2" && !m.complet));
   let manque = $derived(!ajoute && unDefait && nO < 4);
   let intrus = $derived(morceaux(etat).filter((m) => m.complet && !["CH4", "O2", "CO2", "H2O", "H2"].includes(m.formule)));
 
@@ -73,6 +77,9 @@
         <p class="ecran-encadre detour">Impossible : l'air n'apporte pas d'atomes seuls, seulement des molécules de dioxygène entières.</p>
       {/if}
     {/if}
+    {#if coSimple}
+      <p class="ecran-encadre">Le carbone et ses oxygènes ont encore des trous libres : ils luisent. Chaque oxygène doit être accroché deux fois au carbone.</p>
+    {/if}
     {#if ajoute && !fini}
       <p class="ecran-note">Défais aussi le nouveau dioxygène, puis accroche. Le carbone a quatre trous : chaque oxygène en prend deux.</p>
     {/if}
@@ -82,7 +89,7 @@
         méthane sont devenus deux molécules d'eau : la buée. Le carbone est parti en dioxyde de
         carbone, un gaz qu'on ne voit pas.
       </p>
-      <Admis phrases={["Ce sont les couleurs de la boîte : le carbone noir, l'oxygène rouge, l'hydrogène blanc. Un atome n'a pas de couleur."]} />
+      <Admis phrases={["Ce sont les couleurs de la boîte : le carbone noir, l'oxygène rouge, l'hydrogène blanc."]} />
       <button class="bouton-principal" onclick={() => auContinuer({ paillasse: etat })}>Compter</button>
     {/if}
   </div>

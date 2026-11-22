@@ -11,7 +11,7 @@
   import ValeurAffichee from "./ValeurAffichee.svelte";
   import Paillasse3D from "./Paillasse3D.svelte";
   import Compteur from "./Compteur.svelte";
-  import { ELEMENTS, bilan } from "../lib/paillasse.js";
+  import { ELEMENTS, bilan, deNom } from "../lib/paillasse.js";
   import { creerValeurComptee } from "../lib/valeurs.js";
 
   let {
@@ -37,8 +37,7 @@
 
   // « atomes d'hydrogène », « atomes d'oxygène », « atomes de carbone » : on élide devant une voyelle ou un h.
   function nomDe(c) {
-    const nom = ELEMENTS[c.element].nom;
-    return "atomes " + (/^[aeiouhéè]/.test(nom) ? "d'" : "de ") + nom + " " + (c.quand === "avant" ? "avant" : "après");
+    return "atomes " + deNom(ELEMENTS[c.element].nom) + " " + (c.quand === "avant" ? "avant" : "après");
   }
   function verifier(c) {
     const n = bilan(c.quand === "avant" ? avant : apres).parElement[c.element];

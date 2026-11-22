@@ -30,3 +30,19 @@ describe("C3 : la flamme qui fabrique de l'eau", () => {
     for (const r of REPONSES_DU_PARI) { expect(RELECTURE_DU_PARI[r.id]).toBeTruthy(); }
   });
 });
+
+import { sceneBruleFinie } from "./donnees.js";
+describe("C3 : la paillasse n'est pas finie avec des liaisons simples", () => {
+  it("C–O une seule fois de chaque côté : formule CO₂, mais pas fini", () => {
+    let e = ajouterMolecules(ajouterMolecule(paillasseVide(), "CH4"), "O2", 2);
+    for (const l of [...e.liaisons]) { e = decrocher(e, l.id); }
+    const C = e.atomes.find((a) => a.element === "C").id;
+    const H = e.atomes.filter((a) => a.element === "H").map((a) => a.id);
+    const O = e.atomes.filter((a) => a.element === "O").map((a) => a.id);
+    for (const [x, y] of [[C, O[0]], [C, O[1]], [O[2], H[0]], [O[2], H[1]], [O[3], H[2]], [O[3], H[3]]]) { e = accrocher(e, x, y).etat; }
+    expect(bilan(e).parFormule).toEqual({ CO2: 1, H2O: 2 });
+    expect(sceneBruleFinie(e)).toBe(false);
+    e = accrocher(e, C, O[0]).etat; e = accrocher(e, C, O[1]).etat;
+    expect(sceneBruleFinie(e)).toBe(true);
+  });
+});

@@ -51,7 +51,7 @@ Rédigée le 19 novembre 2026 par Claude, à la demande de Jérôme (« j'ai bes
 |---|---|---|---|---|
 | C1 | Défaire l'eau | 1800 | **codé** (20/11), paillasse 3D, à essayer | `LIGNES-COURANT-EAU-SCENARIOS.md`, § 9 |
 | C2 | Refaire l'eau | 1783 | **codé** (20/11), à essayer | § 10 |
-| C3 | La flamme qui fabrique de l'eau | Volta et l'air des marais, 1776 (trouvée) | complété | § 11 |
+| C3 | La flamme qui fabrique de l'eau | Volta et l'air des marais, 1776 | **codé** (22/11), à essayer | § 11 |
 | C4 | Pourquoi $\mathrm{H_2O}$ et pas $\mathrm{HO}$ ? | 1808 | complété | § 12 |
 
 Vingt-cinq épisodes sur la carte ; quatre sont codés, tous les autres ont maintenant un scénario.

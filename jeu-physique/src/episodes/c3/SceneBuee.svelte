@@ -30,7 +30,8 @@
   function image(maintenant) {
     if (precedent !== null) { temps = temps + Math.min(0.1, (maintenant - precedent) / 1000); }
     precedent = maintenant;
-    demande = temps < 6 ? requestAnimationFrame(image) : null;
+    // La flamme vit tant que la scène est affichée et que le gaz est allumé.
+    demande = essuyee ? null : requestAnimationFrame(image);
   }
   function allumer() {
     phase = "flamme";
@@ -55,9 +56,11 @@
     {#if phase === "pari"}
       On pose une casserole d'eau bien froide au-dessus du gaz allumé. Que fabrique la flamme ?
     {:else if !essuyee}
-      Regarde le fond de la casserole. Quand il est couvert, passe le doigt dessus.
+      Regarde le fond de la casserole. Quand il est couvert, on éteint le gaz, et on essuie le
+      fond avec un chiffon.
     {:else}
-      De l'eau. Ni le gaz ni l'air sec n'en contenaient : c'est la flamme qui l'a fabriquée.
+      De l'eau. Ni le gaz ni l'air sec n'en contenaient : c'est la flamme qui l'a fabriquée,
+      pour l'essentiel.
     {/if}
   </div>
 
@@ -72,7 +75,7 @@
           <circle cx={g.x} cy={88 + (i % 3)} r={Math.min(g.r, Math.max(0, (temps - g.t) * 0.8))} class="goutte" />
         {/if}
       {/each}
-      {#each [110, 130, 150, 170, 190] as x, i (x)}
+      {#each essuyee ? [] : [110, 130, 150, 170, 190] as x, i (x)}
         <path d={"M " + (x - 7) + " 138 Q " + x + " " + (110 - 6 * Math.sin(temps * 6 + i)) + " " + (x + 7) + " 138 Z"} class="flamme" />
       {/each}
     {/if}
@@ -86,7 +89,7 @@
       {#if pari !== null}<button class="bouton-principal" onclick={allumer}>Allumer le gaz</button>{/if}
     {:else if !essuyee}
       {#if temps > 4}
-        <button class="bouton-principal" onclick={() => { essuyee = true; }}>Passer le doigt sous la casserole</button>
+        <button class="bouton-principal" onclick={() => { essuyee = true; }}>Éteindre, puis essuyer avec un chiffon</button>
       {/if}
     {:else}
       <p class="ecran-encadre">{RELECTURE_DU_PARI[pari.id]} La buée ne vient pas de l'eau de la casserole : son fond, bien sec au départ, est fermé. Elle vient de la flamme.</p>
