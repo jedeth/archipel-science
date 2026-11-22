@@ -14,7 +14,7 @@
 <script>
   import Admis from "../../composants/Admis.svelte";
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
-  import Lampe from "./Lampe.svelte";
+  import VueDeLaLampe from "./VueDeLaLampe.svelte";
   import { DISTANCES, DISTANCE_DE_DEPART, ADMIS_DU_DISPOSITIF, creerDistanceAuMur, creerDiametreDeLaTache } from "./donnees.js";
 
   // auContinuer : appelée quand le joueur passe à l'étape suivante.
@@ -47,7 +47,8 @@
     <strong>Allume la lampe, puis approche-la et éloigne-la du mur.</strong>
   </div>
 
-  <Lampe inclinaison={0} {distance} {allumee} />
+  <!-- Le dessin : à deux vues ou en volume, au choix du joueur (essai du 22 novembre 2026). -->
+  <VueDeLaLampe inclinaison={0} {distance} {allumee} />
 
   <div class="ecran-panneau">
     {#if !allumee}

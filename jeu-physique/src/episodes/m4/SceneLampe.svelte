@@ -22,7 +22,7 @@
   import Admis from "../../composants/Admis.svelte";
   import Choix from "../../composants/Choix.svelte";
   import ValeurAffichee from "../../composants/ValeurAffichee.svelte";
-  import Lampe from "./Lampe.svelte";
+  import VueDeLaLampe from "./VueDeLaLampe.svelte";
   import { natureDeLaTache } from "../../lib/coniques.js";
   import {
     DEMI_OUVERTURE, INCLINAISON_MAX, INCLINAISON_LIMITE, DISTANCE_DE_DEPART,
@@ -76,7 +76,8 @@
     <strong>Trouve l'inclinaison à partir de laquelle la tache ne se referme plus.</strong>
   </div>
 
-  <Lampe {inclinaison} distance={DISTANCE_DE_DEPART} />
+  <!-- Le dessin : à deux vues ou en volume, au choix du joueur (essai du 22 novembre 2026). -->
+  <VueDeLaLampe {inclinaison} distance={DISTANCE_DE_DEPART} />
 
   <div class="ecran-panneau">
     <!-- Le curseur du navigateur (« range »), puis quatre boutons pour un réglage fin. -->

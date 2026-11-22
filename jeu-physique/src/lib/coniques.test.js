@@ -7,7 +7,7 @@
 import { describe, it, expect } from "vitest";
 import {
   enRadians, rayonDuBord, bordDeLaTache, natureDeLaTache, hautDeLaTache, basDeLaTache,
-  hauteurDeLaCourbe, distanceALaPunaise, distanceALaDroite, distanceDeLaPunaise, rayonRenvoye
+  hauteurDeLaCourbe, distanceALaPunaise, distanceALaDroite, distanceDeLaPunaise, rayonRenvoye, rayonsDuFaisceau
 } from "./coniques.js";
 
 // Le faisceau de l'épisode : il s'ouvre de 25° de chaque côté de son axe.
@@ -141,5 +141,46 @@ describe("la lumière qui rebondit", () => {
 
   it("ampoule trop loin du fond : les rayons se croisent devant", () => {
     expect(rayonRenvoye(6, 5, 9).direction.x).toBeLessThan(-0.05);        // à droite, il revient vers l'axe
+  });
+});
+
+describe("le faisceau entier (vue en volume)", () => {
+  it("lampe bien en face : soixante rayons, tous sur le mur, en rond", () => {
+    const rayons = rayonsDuFaisceau(0, 25, 1);
+    expect(rayons).toHaveLength(60);
+    for (const rayon of rayons) {
+      expect(rayon.touche).toBe(true);
+      expect(rayon.bout.z).toBeCloseTo(1, 9);                                   // sur le mur, à 1 m
+      expect(Math.hypot(rayon.bout.x, rayon.bout.y)).toBeCloseTo(Math.tan(enRadians(25)), 9);
+    }
+  });
+
+  it("le premier rayon est celui du haut, celui du milieu de la liste est celui du bas", () => {
+    const rayons = rayonsDuFaisceau(40, 25, 1);
+    expect(rayons[0].autour).toBe(90);
+    expect(rayons[0].bout.x).toBeCloseTo(0, 9);
+    expect(rayons[0].bout.y).toBeCloseTo(hautDeLaTache(40, 25, 1), 9);
+    expect(rayons[30].autour).toBe(270);
+    expect(rayons[30].bout.y).toBeCloseTo(basDeLaTache(40, 25, 1), 9);
+  });
+
+  it("à 65°, le rayon du haut est parallèle au mur : il ne le touche pas", () => {
+    const rayons = rayonsDuFaisceau(65, 25, 1, 6, 8);
+    expect(rayons[0].touche).toBe(false);
+    expect(rayons[0].bout.z).toBeCloseTo(0, 9);        // il n'avance pas vers le mur
+    expect(rayons[0].bout.y).toBeCloseTo(8, 9);        // il monte, sur toute sa portée
+    expect(rayons[30].touche).toBe(true);              // celui du bas touche toujours
+  });
+
+  it("un rayon qui ne touche pas s'arrête au bout de sa portée", () => {
+    for (const rayon of rayonsDuFaisceau(80, 25, 1, 6, 5)) {
+      const longueur = Math.hypot(rayon.bout.x, rayon.bout.y, rayon.bout.z);
+      if (rayon.touche) {
+        expect(rayon.bout.z).toBeCloseTo(1, 9);
+        expect(longueur).toBeLessThanOrEqual(5 + 1e-9);
+      } else {
+        expect(longueur).toBeCloseTo(5, 9);
+      }
+    }
   });
 });
