@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import {
   longueurDOnde, trajets, differenceDesTrajets, retardEnTours, sommeDeDeuxFleches, niveauAuMicro,
   numeroDeLEndroit, ecartAuNumero, hauteurDeLEau, battementsParSeconde, forceDesBattements,
-  interfrange, longueurDOndeParLesFranges, eclatSurLEcran
+  interfrange, longueurDOndeParLesFranges, eclatSurLEcran, etalementDUneFente, eclatDesFentes
 } from "./interferences.js";
 
 describe("la longueur d'onde", () => {
@@ -128,5 +128,36 @@ describe("deux fentes et un écran", () => {
     expect(eclatSurLEcran(0, 6.5)).toBeCloseTo(1, 9);
     expect(eclatSurLEcran(6.5, 6.5)).toBeCloseTo(1, 9);
     expect(eclatSurLEcran(3.25, 6.5)).toBeCloseTo(0, 9);
+  });
+});
+
+describe("des fentes qui ont une largeur", () => {
+  // Tout en millimètres : lumière rouge de 650 nm, fentes larges de 0,04 mm et écartées de
+  // 0,2 mm, écran à 2 m.
+  const montage = { lambda: 0.00065, ecart: 0.2, largeur: 0.04, distance: 2000 };
+  it("une fente éclaire une bande : éclat 1 au centre, 0 à 32,5 mm", () => {
+    expect(etalementDUneFente(0, 0.00065, 0.04, 2000)).toBe(1);
+    expect(etalementDUneFente(32.5, 0.00065, 0.04, 2000)).toBeCloseTo(0, 9);
+    expect(etalementDUneFente(10, 0.00065, 0.04, 2000)).toBeGreaterThan(0.5);
+  });
+  it("aucune fente ouverte : le noir", () => {
+    expect(eclatDesFentes(0, montage, 0)).toBe(0);
+  });
+  it("une fente ouverte : une bande unie, sans frange, quatre fois moins brillante que le sommet des franges", () => {
+    expect(eclatDesFentes(0, montage, 1)).toBeCloseTo(0.25, 9);
+    // Là où deux fentes font du noir (à 3,25 mm), une seule fente éclaire.
+    expect(eclatDesFentes(3.25, montage, 1)).toBeGreaterThan(0.2);
+  });
+  it("deux fentes ouvertes : des franges tous les 6,5 mm, noires entre deux", () => {
+    expect(eclatDesFentes(0, montage, 2)).toBeCloseTo(1, 9);
+    expect(eclatDesFentes(3.25, montage, 2)).toBeCloseTo(0, 9);
+    expect(eclatDesFentes(6.5, montage, 2)).toBeGreaterThan(0.8);
+    expect(eclatDesFentes(9.75, montage, 2)).toBeCloseTo(0, 9);
+  });
+  it("ouvrir la seconde fente ÉTEINT certains endroits : de la lumière plus de la lumière fait du noir", () => {
+    expect(eclatDesFentes(3.25, montage, 2)).toBeLessThan(eclatDesFentes(3.25, montage, 1));
+  });
+  it("une lumière verte de 530 nm donne des franges plus serrées : 5,3 mm", () => {
+    expect(interfrange(0.00053, 0.2, 2000)).toBeCloseTo(5.3, 9);
   });
 });

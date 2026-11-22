@@ -138,3 +138,28 @@ export function eclatSurLEcran(y, pasDesFranges) {
   const somme = sommeDeDeuxFleches(1, 1, y / pasDesFranges);
   return somme * somme / 4;
 }
+
+// Chaque fente a une largeur : la lumière qui en sort ne s'étale pas à l'infini. Elle
+// éclaire surtout une bande de l'écran, large de 2 × lambda × distance ÷ largeur, et presque
+// rien au-delà. Cette fonction donne l'éclat dû à cet étalement, de 0 à 1 (1 au centre).
+//   y : la distance au centre de l'écran ; largeur : la largeur d'une fente. Même unité partout.
+// (La formule est celle de la « diffraction par une fente » ; on l'admet.)
+export function etalementDUneFente(y, lambda, largeur, distance) {
+  const angle = Math.PI * largeur * y / (lambda * distance);
+  if (Math.abs(angle) < 0.000001) { return 1; }             // au centre : la formule donnerait 0 ÷ 0
+  const rapport = Math.sin(angle) / angle;
+  return rapport * rapport;
+}
+
+// L'éclat de la lumière sur l'écran, de 0 à 1, selon les fentes ouvertes.
+//   reglages : { lambda, ecart, largeur, distance }, tout dans la même unité ;
+//   ouvertes : le nombre de fentes ouvertes (0, 1 ou 2).
+// Avec UNE fente : une bande unie, quatre fois moins brillante que le sommet des franges
+// (une seule flèche, de longueur 1 : son carré vaut 1, contre 4 pour deux flèches alignées).
+// Avec DEUX fentes : la même bande, découpée en franges.
+export function eclatDesFentes(y, reglages, ouvertes) {
+  if (ouvertes === 0) { return 0; }
+  const bande = etalementDUneFente(y, reglages.lambda, reglages.largeur, reglages.distance);
+  if (ouvertes === 1) { return bande / 4; }
+  return bande * eclatSurLEcran(y, interfrange(reglages.lambda, reglages.ecart, reglages.distance));
+}

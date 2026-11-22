@@ -22,6 +22,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V4. Le son a besoin d'air | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 689 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V5. Deux ondes au même endroit | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 745 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V6. La lumière fait des franges | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 779 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Dernier épisode de la ligne de la vague. |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -209,7 +210,7 @@ Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v5/do
 - **Les lignes de calme sont des hyperboles** : c'est dit en bonus sur la carte, avec un renvoi à l'épisode M4. C'est un fait de géométrie, non d'histoire.
 - **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
 
-Vérifié le 22 novembre 2026 (`src/episodes/v5/histoire.js`), sur des extraits de pages trouvés par une recherche : les leçons de Young à la Royal Institution (1802-1803, publiées en 1807) et sa cuve à ondes ; le mot « interference » (Young, 1802) et son origine ; « phase » (dictionnaire de l'Académie) ; le brevet de Paul Lueg (1933). **Non vérifié, et absent du jeu** : la façon dont Young éclairait sa cuve.
+Vérifié le 22 novembre 2026 (`src/episodes/v5/histoire.js`), sur des extraits de pages trouvés par une recherche : les leçons de Young à la Royal Institution (1802-1803, publiées en 1807) et sa cuve à ondes ; le mot « interference » (Young, 1802) et son origine ; « phase » (dictionnaire de l'Académie) ; le brevet de Paul Lueg (1933). La façon dont Young éclairait sa cuve (une bougie sous un fond de verre) a été lue en préparant V6 ; elle est dite sur la carte souvenir.
 
 À regarder en priorité sur le téléphone :
 
@@ -217,6 +218,40 @@ Vérifié le 22 novembre 2026 (`src/episodes/v5/histoire.js`), sur des extraits 
 - tire-t-on le micro facilement ? Les deux boutons « 2 cm » suffisent-ils pour finir ?
 - le son du micro est-il utile, ou gênant ? Entend-on les battements du défi ?
 - l'épisode tient-il en dix minutes ? (C'est le plus long de la ligne : quatre relevés, puis quatre essais de flèches.)
+
+## Ligne de la vague, V6 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V6 est un **épisode d'enquête** : la lumière est-elle faite de grains, ou est-ce une onde ? Il part de `LIGNE-ONDES.md`, section 6, et clôt la ligne de la vague.
+
+**Ce que joue l'épisode** (dix écrans) :
+
+- **L'accroche** : grains (Newton) ou onde (Huygens) ? Le joueur regarde les deux prévisions pour un même montage, puis parie.
+- **L'échauffement** : la règle de V5, le bâton et l'arbre (deux triangles de même forme), les milliardièmes de mètre.
+- **Young, 24 novembre 1803** : le joueur ouvre une fente (une bande unie), puis les deux (la même bande, rayée de noir). De la lumière ajoutée à de la lumière peut faire du noir. Le pari est rappelé.
+- **La mesure** : il touche deux franges brillantes ; le jeu relève leurs places sur la règle et compte les intervalles. Il en faut au moins quatre. Pas des franges : 6,5 mm.
+- **Les triangles** : deux triangles de même forme donnent δ ÷ a = i ÷ D ; sur la première frange, δ = λ. Giac calcule a × i ÷ D : 650 nm.
+- **Le défi** : une lampe verte de 530 nm. Prévoir le pas (Giac : 5,3 mm), allumer, mesurer. Puis une lampe blanche : des franges colorées, et un centre blanc.
+- **Fresnel, 1819** : Poisson tire de la théorie un point brillant au centre de l'ombre d'un disque. Absurde ? Le joueur donne son avis, puis fait l'expérience d'Arago.
+- **La trouvaille** (la lumière se comporte comme une onde, interfrange, nanomètre, diffraction) ; **la carte souvenir** ; **la porte**, laissée ouverte : si la lumière est une onde, qu'est-ce qui bouge ?
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v6/donnees.js`) :
+
+- **Les deux fentes ne sont pas l'expérience de 1803.** Ce jour-là, Young décrit une languette de carton d'un trentième de pouce, dans un rayon de soleil. Les deux fentes viennent de ses leçons de 1807. Le jeu joue la version à deux fentes (celle de `LIGNE-ONDES.md` et des salles de cours), le dit dans la consigne et dans « ce qu'on admet », et en fait sa carte « vrai ou légende ? ».
+- **La formule vient des triangles, non des unités.** Les trois combinaisons de a, i et D sont toutes des longueurs : les unités ne peuvent pas les départager. `LIGNE-ONDES.md` disait déjà « par les triangles semblables ».
+- **Les deux triangles n'ont « presque » la même forme** : c'est dit, avec l'ordre de grandeur (l'écran est dix mille fois plus loin que les fentes ne sont écartées).
+- **Les fentes ont une largeur** (0,04 mm), pour que l'écran montre une bande et non des franges à l'infini. Ce nombre est un choix du jeu ; il n'est pas donné au joueur.
+- **Quatre intervalles au moins** pour accepter une mesure : c'est une leçon de méthode, que le scénario ne prévoyait pas.
+- **La lumière blanche est fabriquée avec trois couleurs** (650, 530 et 450 nm). Une vraie lumière blanche en contient une infinité : les franges seraient plus fondues.
+- **Le défi et l'étape de Fresnel** s'ajoutent à l'esquisse, qui n'avait que le calcul. La lettre « i » du pas des franges n'est jamais envoyée à Giac : pour lui, c'est le nombre imaginaire.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v6/histoire.js`), sur des extraits de pages trouvés par une recherche : la Bakerian Lecture du 24 novembre 1803 (la languette, les franges, la lumière arrêtée d'un côté) ; les deux fentes et les longueurs d'onde de Young dans ses leçons de 1807 ; le grand prix de 1819, Poisson et Arago ; « frange » (Larousse). **Non vérifié, et absent du jeu** : les dates des livres de Newton et de Huygens.
+
+À regarder en priorité sur le téléphone :
+
+- voit-on bien les franges, surtout les plus pâles du bord ? Vise-t-on celle que l'on veut ?
+- la figure des deux triangles se lit-elle sur un petit écran ?
+- les franges colorées de la lumière blanche rendent-elles bien ?
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -1066,6 +1101,17 @@ src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (lig
   Battements.svelte          la force du son pendant une seconde
   Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
   Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v6/           l'épisode V6, « La lumière fait des franges » (ligne de la vague, épisode d'enquête)
+  EpisodeV6.svelte           le chef d'orchestre : les dix étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Young en 1803 et 1807, Fresnel, Poisson, Arago, et leurs sources
+  Prevision.svelte           les deux prévisions, vues de dessus : des grains, ou une onde
+  Franges.svelte             l'écran vu de face, colorié tranche par tranche, et sa règle
+  Mesureur.svelte            viser deux franges, compter les intervalles, calculer le pas
+  Triangles.svelte           la figure des deux triangles de même forme
+  OmbreDuDisque.svelte       l'ombre d'un disque, et le point brillant en son centre
+  Accroche, SceneYoung, SceneMesure, SceneTriangles, Defi, SceneFresnel,
+  Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -1191,6 +1237,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode V3 (`v3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `retour`, `fuseaux`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V4 (`v4`) : `accroche`, `echauffement`, `newton`, `canon`, `laplace`, `mesure`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V5 (`v5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `releves`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V6 (`v6`) : `accroche`, `echauffement`, `young`, `mesure`, `triangles`, `defi`, `fresnel`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

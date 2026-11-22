@@ -180,6 +180,12 @@
       numero: "Épisode V5",
       titre: "Deux ondes au même endroit",
       resume: "Londres, 1802. Deux pointes battent l'eau d'une cuve ; deux haut-parleurs jouent la même note. Promène un micro : le son est fort ici, presque nul là. Relève les trajets, et trouve la règle."
+    },
+    {
+      id: "v6",
+      numero: "Épisode V6",
+      titre: "La lumière fait des franges",
+      resume: "Londres, 1803. La lumière est-elle faite de grains, ou est-ce une onde ? Ouvre deux fentes, mesure les franges à la règle, et tires-en une longueur plus petite qu'un millième de millimètre."
     }
   ];
 </script>

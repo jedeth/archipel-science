@@ -12,8 +12,8 @@
   reprend en 1803, puis quitte son poste. Elles paraissent en 1807 : « A Course of Lectures
   on Natural Philosophy and the Mechanical Arts ». Avec une cuve à ondes, il y montre ce que
   font deux séries de vagues qui se rencontrent ; le livre en donne un dessin.
-    NON VÉRIFIÉ le 22 novembre : la façon dont la cuve était éclairée (une bougie, selon
-    LIGNE-ONDES.md). Le jeu n'en dit rien.
+    LA CUVE : une bougie éclaire le fond de verre de la cuve, sous un miroir incliné à
+    45 degrés (lu le 22 novembre, en préparant l'épisode V6). La carte souvenir le dit.
 
   LE MOT « INTERFÉRENCE ». Dictionnaire de l'Académie française, 9e édition : XIXe siècle ;
   emprunté de l'anglais interference, « intervention, immixtion ». Etymonline : en physique,
@@ -59,7 +59,7 @@ export const PASTILLES = [
 // La carte de Young.
 export const YOUNG = {
   titre: "Londres, 1802",
-  texte: "Thomas Young a vingt-huit ans. Médecin, il vient d'être nommé professeur à la Royal Institution. Dans ses leçons, il fait voir sur l'eau d'une cuve comment deux séries de vagues qui se croisent s'ajoutent ici, et s'effacent là.",
+  texte: "Thomas Young a vingt-huit ans. Médecin, il vient d'être nommé professeur à la Royal Institution. Dans ses leçons, il fait voir, sur l'eau d'une cuve à fond de verre éclairée par une bougie, comment deux séries de vagues qui se croisent s'ajoutent ici, et s'effacent là.",
   suite: "Il donne à cette rencontre un nom, « interference », et une règle. Il pense déjà que la lumière fait la même chose."
 };
 
@@ -83,8 +83,8 @@ export const BONUS = {
 // Les sources de la carte souvenir.
 export const SOURCES_DE_LA_CARTE = [
   {
-    affirmation: "Young, né le 13 juin 1773, est nommé professeur à la Royal Institution en 1801 ; il est médecin.",
-    source: "Wikipédia (en anglais), article « Thomas Young (scientist) » ; Dictionary of Scientific Biography, « Young, Thomas »",
+    affirmation: "Young, né le 13 juin 1773, est nommé professeur à la Royal Institution en 1801 ; il est médecin. Sa cuve à ondes a un fond de verre, qu'éclaire une bougie.",
+    source: "Wikipédia (en anglais), articles « Thomas Young (scientist) » et « Young's interference experiment » ; Dictionary of Scientific Biography, « Young, Thomas »",
     consulteLe: "22 novembre 2026"
   },
   {
