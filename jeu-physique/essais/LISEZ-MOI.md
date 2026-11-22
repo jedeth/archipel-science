@@ -57,6 +57,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_m4.py`, `jouer_m5.py`, `jouer_m6.py` | les épisodes M4, M5 et M6 |
 | `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
 | `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
+| `jouer_m4_volume.py` | l'essai de vue en volume de M4 : la lampe et le mur en trois dimensions |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
@@ -89,3 +90,4 @@ Dans les scripts, les endroits touchés sur un dessin sont calculés à partir d
 - Si `npm run dev` ou un autre serveur occupe déjà le port 4174 (ou 5173 pour `interroger_giac.py`), le script s'arrête en le disant.
 - Depuis le 22 novembre 2026, le jeu s'ouvre sur la carte. Les scripts des épisodes ouvrent donc l'adresse avec `#liste`, qui montre la liste en colonne pour laquelle ils ont été écrits. `jouer_m1_suite.py` et `jouer_m2_suite.py` passent par le bouton « Liste » de la carte à la fin.
 - `jouer_carte.py` écrit dans le carnet du navigateur d'essai (le parcours du joueur). Ce navigateur est jetable : rien ne touche votre propre navigateur.
+- `jouer_m4_volume.py` a besoin que le navigateur sache dessiner en 3D (WebGL). Chrome le fait par logiciel quand la machine n'a pas de carte graphique ; c'est plus lent, d'où des attentes plus longues dans ce script.

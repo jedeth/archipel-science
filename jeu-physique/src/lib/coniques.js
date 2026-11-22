@@ -106,6 +106,36 @@ export function basDeLaTache(inclinaison, demiOuverture, distance) {
   return distance * Math.tan(enRadians(inclinaison - demiOuverture));
 }
 
+/*
+  Tous les rayons du bord du faisceau, avec l'endroit où chacun s'arrête. Sert à la vue en
+  volume (22 novembre 2026) : on y dessine le faisceau entier, pas seulement sa tache.
+    pas    : l'écart entre deux rayons, en degrés, sur le tour du faisceau ;
+    portee : la longueur au-delà de laquelle on ne suit plus un rayon, en mètres.
+  Rend une liste d'objets { autour, touche, bout } :
+    autour : la place du rayon sur le tour du faisceau (90 : en haut ; 270 : en bas) ;
+    touche : true si le rayon atteint le mur avant la fin de sa portée ;
+    bout   : le point { x, y, z } où le rayon s'arrête, compté depuis la lampe (x vers la
+             droite, y vers le haut, z vers le mur). Si le rayon touche le mur, z vaut la
+             distance de la lampe au mur ; sinon, le point est au bout de la portée.
+*/
+export function rayonsDuFaisceau(inclinaison, demiOuverture, distance, pas = 6, portee = 8) {
+  const rayons = [];
+  for (let autour = 90; autour < 450; autour = autour + pas) {
+    const direction = rayonDuBord(autour, inclinaison, demiOuverture);   // de longueur 1
+    // Pour avancer de « distance » vers le mur, le rayon doit parcourir distance / z.
+    // S'il ne va pas vers le mur (z négatif ou nul), il ne l'atteint jamais.
+    const longueurJusquAuMur = direction.z > 1e-9 ? distance / direction.z : Infinity;
+    const touche = longueurJusquAuMur <= portee;
+    const longueur = touche ? longueurJusquAuMur : portee;
+    rayons.push({
+      autour: autour % 360,
+      touche,
+      bout: { x: direction.x * longueur, y: direction.y * longueur, z: direction.z * longueur }
+    });
+  }
+  return rayons;
+}
+
 // =============================================================================================
 // 2. LA COURBE À LA FICELLE
 // =============================================================================================

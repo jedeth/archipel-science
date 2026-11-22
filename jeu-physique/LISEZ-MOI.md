@@ -559,6 +559,24 @@ Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m4/do
 - **Non repris du scénario** : Galilée et les projectiles (date à vérifier), les jonctions avec l'oscillateur (6.3), la nuance sur la naissance des coniques (décision 14) : la carte dit seulement que Ménechme les aurait trouvées en cherchant à doubler un cube.
 - **La carte souvenir n'a pas d'image.**
 
+**Essai : la lampe et le mur en volume (22 novembre 2026, branche `essai-volume-m4`)**
+
+Demande de Jérôme, après la carte : essayer le rendu en trois dimensions sur une simulation. Il a choisi M4.
+
+- Au-dessus du dessin de la lampe, deux boutons : « Deux vues » (le dessin d'origine, montré d'abord) et « En volume ». Les étapes du dispositif et de la lampe s'en servent. Rien d'autre ne change dans l'épisode.
+- En volume : la lampe, son faisceau entier (un cône de lumière), le mur qui le coupe, la tache. Trois boutons mènent à trois points de vue : « De profil » et « De face », qui sont les deux vues du dessin d'origine, et « De trois quarts ». Glisser le doigt de gauche à droite fait tourner autour de la scène ; de haut en bas, la page défile comme d'habitude.
+- À 65°, le bord du haut du faisceau est une tige rouge qui monte le long du mur sans le toucher.
+- La lumière est coupée à 4 m, la hauteur du morceau de mur montré : sinon on croirait la voir passer par-dessus le mur.
+- La caméra ne passe pas derrière le mur.
+- Si l'appareil ne sait pas dessiner en 3D, le jeu revient aux deux vues et le dit.
+- Le choix du joueur tient d'une étape à l'autre, pas d'une partie à l'autre.
+
+Choix de Claude, **à valider par Jérôme** : les deux vues restent le dessin de départ, parce que c'est là que les hauteurs se lisent ; la vue en volume sert à comprendre. Un quadrillage au sol et un pied sous la lampe ont été ajoutés pour donner la profondeur : ils ne sont pas dans le dessin d'origine.
+
+À regarder sur le téléphone : la fluidité quand on tourne et quand on penche la lampe ; le doigt qui glisse sur le dessin gêne-t-il le défilement de la page ; les trois petites étiquettes « 1 m », « 2 m », « 3 m » restent-elles lisibles ; et surtout : comprend-on mieux, ou est-ce seulement plus joli ?
+
+Vérifié sur ordinateur : `essais/jouer_m4_volume.py` (22 vérifications, et des photos à regarder), `jouer_m4.py` inchangé. La 3D y est dessinée par logiciel ; rien ne dit encore ce qu'elle donne sur un téléphone.
+
 Vérifié le 22 novembre 2026 (`src/episodes/m4/histoire.js`), sur des extraits de pages trouvés par une recherche : les dates d'Apollonius et son surnom, les huit livres et leur transmission, les anciens noms des trois courbes (encore employés par Archimède), l'application des aires, Ménechme. Les trois pastilles et « parabole / parole » sont celles du scénario, relevées le 19 novembre.
 
 À regarder en priorité sur le téléphone :
@@ -1106,6 +1124,10 @@ src/episodes/m4/           l'épisode M4, « Le cône coupé »
   EpisodeM4.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Apollonius, les Coniques et leurs sources
   Lampe.svelte               le dessin partagé : la lampe de profil, et le mur de face avec sa tache
+  LampeEnVolume.svelte       ESSAI : la même scène en trois dimensions (three.js)
+  VueDeLaLampe.svelte        ESSAI : les deux boutons « Deux vues » / « En volume », et le dessin choisi
+  volume.js                  ESSAI : le repère de la scène en volume, la place de la caméra (et ses tests)
+  vue.svelte.js              ESSAI : la façon de voir choisie par le joueur
   dessin.js                  le quadrillage de la courbe à la ficelle : des carreaux aux unités du dessin
   Accroche, Dispositif, ScenePari, SceneLampe, SceneFicelle, SceneRedresser   (jusqu'à la manipulation)
   SceneDistances, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte        (la suite)
