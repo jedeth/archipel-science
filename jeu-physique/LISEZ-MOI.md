@@ -17,6 +17,8 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| C3. La flamme qui fabrique de l'eau | **écrit en entier** le 22 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| C4. Pourquoi H₂O et pas HO ? | **écrit en entier** le 22 novembre 2026, épisode d'enquête. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
 | V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -644,6 +646,53 @@ Vérifié le 22 novembre 2026 (`src/episodes/m6/histoire.js`), sur des extraits 
 - le chevalet se pose-t-il bien sur les repères 1/2, 2/3 et 3/4 ?
 - dans le défi, trouve-t-on 220 Hz sans s'énerver ?
 
+## Ligne de l'eau, C4 : ce qui est décidé, ce qui reste à valider
+
+Demande de Jérôme (22 novembre 2026) : « attaque C4 ». Un **épisode d'enquête** (variante de la matrice de `../ZONE-ELECTRICITE.md`, section 2) : quatre étapes datées, le joueur n'a que les connaissances de chaque époque, il parie comme les acteurs, chaque étape porte un calcul. Scénarios : `../LIGNE-CHIMIE-EAU.md` (section 6) et `../LIGNES-COURANT-EAU-SCENARIOS.md` (section 12).
+
+Recommandations des scénarios appliquées par Claude, **à valider par Jérôme** :
+- **Dalton, 1808** : sur sa boîte, l'oxygène n'a qu'un trou (une boule peut maintenant porter son propre nombre de trous) ; on construit HO ; calcul : l'oxygène pèse 7 hydrogènes (sa mesure, « 1:7, nearly ») ;
+- **Gay-Lussac (1808-1810)** : 200 volumes d'hydrogène pour 100 d'oxygène (valeurs admises, sa mesure avec Humboldt) ; calcul : le double exactement ; le pari « Dalton a-t-il raison de douter ? », avec sa phrase de 1810 ;
+- **Avogadro (Verceil, 1811)** : il rappelle les deux volumes de vapeur ; « un volume, une molécule » ; le tableau des quatre comptages, trop dense pour un téléphone, se joue **une hypothèse à la fois** (gaz seuls ou par paires, eau HO ou H₂O), volumes prévus face aux volumes mesurés ; en « prouver », des gaz par quatre colleraient aussi : le comptage écarte HO sans trancher le reste (dit dans ce qu'on admet) ;
+- **Karlsruhe, 1860** : Cannizzaro ; calcul : 2 × 7,94 = 15,9, soit 16 et non 8 ; le 7 de Dalton cumulait une erreur de mesure et une erreur de formule ; le lien avec la porte du 7b ;
+- **l'ammoniac, avant Karlsruhe** : 1 + 3 volumes donnent 2 : NH₃ (l'azote entre dans la paillasse et les comptes) ; et le verrou : si l'hydrogène allait en atomes seuls, chaque ammoniac aurait un hydrogène et demi ;
+- **carte** : Avogadro dans son français de 1811 (« oxigène »), Berzelius et son « 2H + O » ; « vrai ou légende ? » : Dalton écrivait déjà H₂O (légende) ;
+- **porte** : pourquoi 1, 2, 3 ou 4 trous ? Mendeleïev, 1869 ; et la liaison des épisodes 7a et 7b ;
+- **pas d'enveloppe scellée** : le jeu ne garde rien d'un épisode à l'autre.
+
+**Sources relues le 22 novembre 2026** : Dalton, New System (1808, 1810), Gay-Lussac (Mémoires d'Arcueil, 1809), Berzelius (Annals of Philosophy, 1813-1814), extraits du Le Moyne College ; Avogadro, Journal de physique t. 73 (1811), numérisation ; congrès de Karlsruhe (récit de Lothar Meyer) ; TLF. **Non retenus** : la date du 31 décembre 1808 ; le dessin de l'eau de Dalton en deux cercles ; une date chimique pour « formule » ou « indice ». Les deux volumes de vapeur et d'ammoniac sont attribués à Avogadro, qui les rapporte, et non au mémoire de Gay-Lussac.
+
+**Relecture indépendante du 22 novembre 2026.** Corrigés :
+
+- *Bloquant, logique* : le comptage de l'eau n'écarte HO que si l'hydrogène et l'oxygène sont faits de la même façon ; une hypothèse « mixte » (hydrogène seul, oxygène par paires, eau HO) colle aussi à 2, 1, 2. C'est dit, et l'**ammoniac passe avant Karlsruhe** pour la ruiner (un hydrogène et demi par molécule). Un test la verrouille.
+- *Bloquant* : « paires ou quatre, le comptage ne tranche pas » est dit sur le parcours normal, plus seulement au niveau « prouver ».
+- *Important, la règle de l'enquête* : « hydrogène » et « oxygène » jusqu'à la conclusion (les mots « dihydrogène » et « dioxygène » supposeraient des paires) ; l'étape Gay-Lussac est datée 1808-1810, puisqu'elle cite Dalton en 1810, et ne donne plus le verdict ; ses volumes sont des valeurs admises, et les deux volumes de vapeur arrivent avec Avogadro, qui les rapporte en 1811 ; la valeur moderne 7,94 sort de l'étape de 1860, dans un encadré « le regard d'aujourd'hui » ; « 16, et non 7,94 (presque 8) » ; Avogadro à **Verceil** ; des paris aussi à l'étape de Karlsruhe (combien de temps avant que l'idée soit acceptée ?).
+- *Important* : la « demi-molécule » n'est plus dite « l'atome » ; Berzelius « 2H + O » sans la mention douteuse du chiffre au-dessus ; une molécule par volume dessinée, des milliards de milliards en vrai (admis) ; les trous de la boîte de Dalton sont l'image du jeu (admis).
+- *Mineurs* : formules dans l'ordre C, N, H, O (NH₃) ; `ajuster()` compare tous les éléments ; plus d'effet qui réécrit sa propre liste ; le dessin des volumes centré, lisible (11 px), annoncé « volumes d'hydrogène » ; l'accroche nuancée ; Mendeleïev « dans les versions des années suivantes » ; la pastille « volume » sans date douteuse ; le renvoi au « prouver » facultatif du 7b dit comme tel ; la porte ne nomme plus le tableau avant de le présenter.
+
+## Ligne de l'eau, C3 : ce qui est décidé, ce qui reste à valider
+
+Demande de Jérôme (22 novembre 2026) : « attaque C3 ». Scénarios : `../LIGNE-CHIMIE-EAU.md` (section 6) et `../LIGNES-COURANT-EAU-SCENARIOS.md` (section 11). Mêmes règles que C1 et C2.
+
+Recommandations des scénarios appliquées par Claude, **à valider par Jérôme** :
+- **la buée** : la flamme sous une casserole d'eau froide, des gouttelettes qu'on essuie ; Giac : 1,50 g d'eau par litre de méthane brûlé (0,668 g/L et 36 g d'eau pour 16 g de méthane, admis) ;
+- **la paillasse** : un méthane (le carbone noir, quatre trous, la pyramide donnée) et un dioxygène ; il manque deux oxygènes, on ajoute une **molécule** de dioxygène (les atomes seuls sont refusés) ; on finit avec O=C=O et deux H₂O ;
+- **le bilan** compté (carbone, hydrogène, oxygène) : le composant `BilanAtomes` est désormais partagé avec C1 ;
+- **la formule** par les coefficients ; en « prouver », le système (une égalité par élément) résolu par Giac ;
+- **le défi** de la flamme qui manque d'air : 2 CH₄ + 3 O₂ → 2 CO + 4 H₂O ; le **monoxyde de carbone reste dans l'équation, pas sur la paillasse** (sa liaison ne suit pas la règle des trous, c'est dit) ; la sécurité est une information, jamais une expérience ;
+- **la carte** : Hofmann et ses boules de croquet (1865), « vrai ou légende ? » : les atomes ont une couleur (légende) ;
+- **la porte** vers C4 : « Qui a tranché, H₂O ou HO ? ».
+
+**Sources relues le 22 novembre 2026** : Museo Galileo (Volta, 1776, « l'air inflammable natif des marais ») ; Christie's (lettres au père Carlo Giuseppe Campi, 14 et 21 novembre 1776) ; Montclair State University (Franklin et le gaz des marais, 1764) ; Dataphys et H. Rzepa (Hofmann, 1865, modèles plats) ; Science History Institute (van 't Hoff et Le Bel) ; Connaissance des énergies (gaz naturel, environ 95 % de méthane) ; Santé publique France (CO : 3 000 à 4 000 intoxications par an, une centaine de morts) ; cours de 4e de l'académie de Normandie (la buée, la combustion incomplète) ; TLF (méthylène 1835, méthane vers 1876, carbone 1787 chez Guyton de Morveau, tétraèdre 1542). **Non retenus faute de source ouverte** : le bâton, Angera, le jour de l'observation, le 7 avril 1865, le « croquet de table ».
+
+**Relecture indépendante du 22 novembre 2026.** Calculs, équations, système et géométrie vérifiés : justes. Corrigés :
+
+- *Bloquant* : la scène de la paillasse se terminait dès qu'il y avait « un CO₂ et deux H₂O », même avec des liaisons simples (chaque oxygène touché une seule fois) ; elle exige maintenant qu'il ne reste **aucun trou libre**, et le dit quand le CO₂ n'est pas fini. Un test verrouille ce chemin.
+- *Important, sécurité* : le bouton « passer le doigt sous la casserole » devient « éteindre, puis essuyer avec un chiffon » ; « ne touche jamais une casserole sur le feu » s'ajoute à ce qu'on admet.
+- *Important* : « ni le gaz ni l'air sec » (l'air humide de la cuisine apporte un peu de vapeur, la flamme bien davantage) ; **le gaz de ville** (gaz naturel, autour de 95 % de méthane) et non « le gaz de la cuisinière », qui peut être du butane ou du propane ; le lecteur d'écran dit « atome de carbone » (élision partagée, `deNom` dans paillasse.js) ; l'admis de la paillasse ne dévoile plus la réponse du « vrai ou légende ? » ; « combustion » et « dioxyde de carbone » ne sont plus nommés avant la trouvaille.
+- *Mineurs* : l'explication de la couleur des atomes ; « ressemblent encore à » ; le système « à trois inconnues, comme ceux de seconde » ; la question de multiple commun, sans suite, retirée de l'échauffement ; la porte dit depuis quand le carbone a quatre trous ; la flamme reste animée tant que le gaz est allumé ; la réponse de Giac au système est comparée à (2, 1, 2).
+- *À valider* : le bilan partagé change un peu l'écran de C1 (une ligne par élément, « avant » et « après » côte à côte).
+
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
 Décisions de Jérôme (20 novembre 2026) : **la paillasse en 3D tout de suite**, et **C1 puis C2** d'abord. Scénarios : `../LIGNE-CHIMIE-EAU.md` (section 6) et `../LIGNES-COURANT-EAU-SCENARIOS.md` (sections 9 et 10).
@@ -1071,7 +1120,9 @@ src/episodes/ep7a/         l'épisode 7a, « La liaison-ressort » (Molecule et 
 src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
 src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaisons, molécules, bilan, équations
 src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
-src/episodes/c1/, c2/      les épisodes C1 « Défaire l'eau » et C2 « Refaire l'eau »
+src/episodes/c1/, c2/, c3/  les épisodes C1 « Défaire l'eau », C2 « Refaire l'eau », C3 « La flamme qui fabrique de l'eau »
+src/episodes/c4/           l'épisode C4 « Pourquoi H₂O et pas HO ? » (Volumes : les volumes de gaz dessinés en boîtes)
+src/composants/BilanAtomes.svelte  le bilan compté des atomes, avant et après (C1, C3)
 src/lib/geoplan.js         le monde de l'épisode M1 : les carreaux, le carré penché, l'angle, la base soixante
 src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (entier)
   EpisodeM1.svelte           le chef d'orchestre
@@ -1291,6 +1342,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 7a (`ep7a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `rythme`, `mur`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
 - Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode C4 (`c4`) : `accroche`, `dispositif`, `echauffement`, `dalton`, `gaylussac`, `avogadro`, `karlsruhe`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode C3 (`c3`) : `accroche`, `dispositif`, `echauffement`, `buee`, `bruler`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.

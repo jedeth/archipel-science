@@ -8,7 +8,7 @@
     3. protéger les zones où Android dessine ses propres barres ;
     4. dessiner l'ascenseur quand la page dépasse de l'écran.
 
-  Chaque épisode est un composant à part (Episode1, Episode2, Episode3a, Episode3b, Episode4, Episode5a, Episode5b, Episode6a, Episode6b, Episode7a, Episode7b, EpisodeC1, EpisodeC2, EpisodeM1, EpisodeM2, EpisodeM3, EpisodeM4, EpisodeM5, EpisodeM6), qui porte ses propres
+  Chaque épisode est un composant à part (Episode1, Episode2, Episode3a, Episode3b, Episode4, Episode5a, Episode5b, Episode6a, Episode6b, Episode7a, Episode7b, EpisodeC1, EpisodeC2, EpisodeC3, EpisodeC4, EpisodeM1, EpisodeM2, EpisodeM3, EpisodeM4, EpisodeM5, EpisodeM6), qui porte ses propres
   étapes et son propre carnet. App ne sait rien de leur contenu.
 
   La fiche d'origine (FicheOrigine) est posée ici une seule fois : elle passe
@@ -33,6 +33,8 @@
   import Episode7b from "./episodes/ep7b/Episode7b.svelte";
   import EpisodeC1 from "./episodes/c1/EpisodeC1.svelte";
   import EpisodeC2 from "./episodes/c2/EpisodeC2.svelte";
+  import EpisodeC3 from "./episodes/c3/EpisodeC3.svelte";
+  import EpisodeC4 from "./episodes/c4/EpisodeC4.svelte";
   // La ligne de la mesure (les mathématiques), 21 et 22 novembre 2026 : ses premiers épisodes.
   import EpisodeM1 from "./episodes/m1/EpisodeM1.svelte";
   import EpisodeM2 from "./episodes/m2/EpisodeM2.svelte";
@@ -55,7 +57,7 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6 };
+  const EPISODES = { ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.

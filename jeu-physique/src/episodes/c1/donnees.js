@@ -16,7 +16,7 @@
   graduations, au millilitre : au bout de 10 minutes, 37 mL et 18 mL (le second un peu en
   dessous du modèle, comme dans une vraie électrolyse, où le rapport dépasse un peu 2).
 */
-import { creerValeurLue, creerValeurComptee } from "../../lib/valeurs.js";
+import { creerValeurLue } from "../../lib/valeurs.js";
 
 export const DUREE = 10;                       // minutes
 export const DEBIT_H2 = 3.74;                  // mL par minute (modèle)
@@ -30,14 +30,6 @@ export function creerVolumeLu(gaz, mL, minutes) {
     nom: "volume de " + (gaz === "H2" ? "dihydrogène" : "dioxygène") + " au bout de " + minutes + " min",
     nombre: mL, unite: "mL", decimales: 0,
     detail: "Lu sur les graduations du tube, au millilitre près."
-  });
-}
-
-export function creerCompte(element, nombre, quand) {
-  return creerValeurComptee({
-    symbole: "N_{" + element + "}", nom: "atomes d'" + (element === "H" ? "hydrogène" : "oxygène") + " " + quand,
-    nombre: nombre, unite: "atomes", decimales: 0,
-    detail: "Comptés un par un sur la paillasse : un nombre exact, sans incertitude."
   });
 }
 

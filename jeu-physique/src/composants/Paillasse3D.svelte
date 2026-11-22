@@ -23,7 +23,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import {
-    ELEMENTS, morceaux, trousLibres, effortPourDecrocher, positionsDuMorceau, formuleEnTexte
+    ELEMENTS, morceaux, trousLibres, effortPourDecrocher, positionsDuMorceau, formuleEnTexte, deNom
   } from "../lib/paillasse.js";
 
   let {
@@ -356,7 +356,7 @@
         <!-- Les boules après les poignées : posées au-dessus, elles restent faciles à toucher. -->
         {#each etat.atomes as a (a.id)}
           <button bind:this={boutonsAtomes[a.id]} class="atome" class:choisi={choisi === a.id} class:inerte={!peutAccrocher}
-                  aria-label={"Atome d'" + nomDe(a.id) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + (trousLibres(etat, a.id) > 1 ? " trous libres" : " trou libre") : "")}
+                  aria-label={"Atome " + deNom(nomDe(a.id)) + (trousLibres(etat, a.id) > 0 ? ", " + trousLibres(etat, a.id) + (trousLibres(etat, a.id) > 1 ? " trous libres" : " trou libre") : "")}
                   tabindex={peutAccrocher ? 0 : -1} aria-disabled={!peutAccrocher}
                   onclick={() => toucherAtome(a.id)}><span class="lettre" class:sombre={a.element === "H"}>{a.element}</span></button>
         {/each}
