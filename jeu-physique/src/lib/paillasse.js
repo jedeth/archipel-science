@@ -39,6 +39,11 @@ export function paillasseVide() {
   return { atomes: [], liaisons: [], prochainId: 1 };
 }
 
+// « d'hydrogène », « d'oxygène », « de carbone » : on élide devant une voyelle ou un h.
+export function deNom(nom) {
+  return (/^[aeiouhéè]/.test(nom) ? "d'" : "de ") + nom;
+}
+
 // Ajoute une molécule entière (un des gabarits).
 export function ajouterMolecule(etat, formule) {
   const g = GABARITS[formule];

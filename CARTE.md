@@ -96,7 +96,7 @@ Ces six épisodes sont les six thèmes cités par Jérôme. Ils sont à scénari
 |---|---|---|
 | C1. Défaire l'eau | 1800 | codé, à valider |
 | C2. Refaire l'eau | 1783 | codé, à valider |
-| C3. La flamme qui fabrique de l'eau | à trouver | proposé |
+| C3. La flamme qui fabrique de l'eau | 1776 | codé, à valider |
 | C4. Pourquoi $\mathrm{H_2O}$ et pas $\mathrm{HO}$ ? | 1808 | proposé |
 
 Un seul épisode sur vingt-cinq est codé.
