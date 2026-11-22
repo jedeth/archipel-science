@@ -1,7 +1,7 @@
 # Du ressort à Hamilton — la forme d'une station, et les scénarios de D0 à D2
 
 Ce document prolonge `PARCOURS-ANALYTIQUE.md`. Rédigé le 22 novembre 2026.
-État : **proposition, à valider par Jérôme**. Il ne contient aucun code et n'en autorise aucun.
+État : la forme d'une station et les sept décisions de la section 6 ont été **validées par Jérôme le 22 novembre 2026**. Le détail des scénarios reste à relire. Ce document ne contient aucun code et n'en autorise aucun.
 
 Les nombres ont été calculés avec python3 le 22 novembre 2026 (`calculs-parcours-analytique/nombres_d.py`). Les réponses de Giac ont été obtenues le même jour avec le Giac du jeu et recopiées telles quelles.
 
@@ -255,7 +255,7 @@ Rien n'est codé. Ceci est la liste de ce que ces trois stations demandent de ne
 - **Le double pendule** : un calcul par petits pas, avec trois contrôles à écrire comme tests. L'énergie ne dérive pas ; à 2° et ±2,83°, dix allers-retours durent 26,21 s et 10,88 s ; les deux tiges alignées à 5° ne le restent pas.
 - **Le montage en volume** n'est pas nécessaire. Le dessin à plat suffit pour un mouvement qui se fait dans un plan.
 
-## 6. Décisions prises ici, à valider
+## 6. Décisions prises ici, validées le 22 novembre 2026
 
 1. Commencer la conception par D0 à D2.
 2. Garder la suite d'étapes du jeu, en remplaçant l'échauffement par le carnet, et les flèches et la formule par la page.
