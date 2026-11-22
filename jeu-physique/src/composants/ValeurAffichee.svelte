@@ -4,7 +4,7 @@
   Affiche une valeur (par exemple « ℓ₁ = 16,9 cm ») sous la forme d'une étiquette
   que le joueur peut toucher. Par défaut, la toucher ouvre sa fiche d'origine.
 
-  La couleur du liseré indique l'origine : vert = lue, violet = calculée, brun = admise.
+  La couleur du liseré indique l'origine : vert = lue, violet = calculée, brun = admise, bleu = comptée.
 
   Utilisation :
     <ValeurAffichee valeur={lecture} />
@@ -64,6 +64,7 @@
   .valeur.lue      { border-left-color: var(--lue); }
   .valeur.calculee { border-left-color: var(--calculee); }
   .valeur.admise   { border-left-color: var(--admise); }
+  .valeur.comptee  { border-left-color: var(--comptee); }
 
   /* Un léger enfoncement quand le doigt appuie. */
   .valeur:active {

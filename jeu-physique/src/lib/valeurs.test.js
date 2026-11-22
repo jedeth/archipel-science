@@ -109,3 +109,16 @@ describe("une unité en micromètres", () => {
     expect(latex7(v)).toBe("3{,}465\\,\\mathrm{}\\mu\\mathrm{m}");
   });
 });
+
+// ---- Épisode V4 : les degrés Celsius --------------------------------------------------------
+import { creerValeurAdmise as admiseV4, nombreEnLatex as latexV4, enTexte as texteV4 } from "./valeurs.js";
+
+describe("les degrés Celsius (épisode V4)", () => {
+  const temperature = admiseV4({ symbole: "\\theta", nom: "température de l'air", nombre: 15.9, unite: "°C", decimales: 1, detail: "relevée en 1822" });
+  it("en texte simple, le signe ° reste tel quel", () => {
+    expect(texteV4(temperature)).toBe("15,9 °C");
+  });
+  it("en LaTeX, le signe ° devient un petit rond en exposant", () => {
+    expect(latexV4(temperature)).toBe("15{,}9\\,\\mathrm{}^{\\circ}\\mathrm{C}");
+  });
+});

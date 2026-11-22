@@ -89,6 +89,105 @@
       resume: "Un hydrogène deux fois plus lourd : où sera la raie ? Puis tire sur une liaison jusqu'à la casser, et découvre le nom de tout ce que tu as joué."
     }
   ];
+
+  // La ligne de l'eau (20 novembre 2026) : des molécules en trois dimensions, qu'on défait et
+  // qu'on refait au doigt.
+  const EAU = [
+    {
+      id: "c1",
+      numero: "Épisode C1",
+      titre: "Des bulles dans l'eau",
+      resume: "Londres, 1800. Une pile toute neuve, une goutte d'eau, des bulles. Peut-on défaire l'eau ? Défais des molécules au doigt, en trois dimensions."
+    },
+    {
+      id: "c2",
+      numero: "Épisode C2",
+      titre: "Deux gaz qui font de l'eau",
+      resume: "Paris, 1783. Avec deux gaz, on fabrique de l'eau. Combien de chaque ? Et que récupère-t-on en la refaisant ?"
+    }
+  ];
+
+  // La ligne de la mesure (21 novembre 2026) : les mathématiques, dans l'ordre des dates.
+  // Le titre ne nomme ni le théorème ni le savant : le joueur les trouvera à la fin.
+  const MESURE = [
+    {
+      id: "m1",
+      numero: "Épisode M1",
+      titre: "Le carré de la diagonale",
+      resume: "Mésopotamie, vers 1800 avant notre ère. Un scribe grave des nombres dans l'argile, et en laisse un de côté. Avec un quadrillage et trois carrés, cherche comment il pouvait le connaître."
+    },
+    {
+      id: "m2",
+      numero: "Épisode M2",
+      titre: "L'ombre de la pyramide",
+      resume: "Égypte, vers 600 avant notre ère. Une pyramide trop haute pour être mesurée, un bâton de 2 m, le Soleil. Déplace le Soleil, et cherche ce que les ombres disent de la hauteur."
+    },
+    {
+      id: "m3",
+      numero: "Épisode M3",
+      titre: "La figure qui prouve",
+      resume: "Alexandrie, vers 300 avant notre ère. Une règle sans graduation, un compas, et une question : un million d'essais font-ils une preuve ? Compte des régions, puis déplace un carré en trois gestes."
+    },
+    {
+      id: "m4",
+      numero: "Épisode M4",
+      titre: "Le cône coupé",
+      resume: "Perge et Alexandrie, vers 200 avant notre ère. Une lampe de poche, un mur : penche la lampe, et regarde la tache changer de forme. Puis trace la courbe du milieu avec une ficelle."
+    },
+    {
+      id: "m5",
+      numero: "Épisode M5",
+      titre: "La table des cordes",
+      resume: "Rhodes, vers 140 avant notre ère. Un astronome veut la distance de la Lune ; aucune corde n'y va. Ouvre un angle dans un cercle, relève la corde, et remplis la table qui passe des angles aux longueurs."
+    },
+    {
+      id: "m6",
+      numero: "Épisode M6",
+      titre: "La machine à prévoir",
+      resume: "Berlin, 1746. Une corde qui vibre, et une question : y a-t-il une formule pour n'importe quel dessin ? Déplace un chevalet, écoute la note, mesure, et fabrique une règle qui prévoit ce que tu n'as jamais mesuré."
+    }
+  ];
+
+  // La ligne de la vague (22 novembre 2026) : les ondes mécaniques, à la suite du ressort.
+  // Le joueur y garde en main la masse de 100 g et le ressort de 4 N/m.
+  const VAGUE = [
+    {
+      id: "v1",
+      numero: "Épisode V1",
+      titre: "Deux horloges qui s'accordent",
+      resume: "La Haye, 1665. Deux horloges suspendues côte à côte se mettent à battre ensemble, sans se toucher. Relie deux masses par un petit ressort, lâche l'une, et regarde ce que fait l'autre."
+    },
+    {
+      id: "v2",
+      numero: "Épisode V2",
+      titre: "La file de ressorts",
+      resume: "Bâle, 1727. Des masses à la file, reliées par des ressorts. Secoue la première : une bosse s'en va. Chronomètre-la, et trouve ce qui fixe sa vitesse."
+    },
+    {
+      id: "v3",
+      numero: "Épisode V3",
+      titre: "La note de la corde",
+      resume: "Paris, 1636. Une corde tendue par un poids. Pince-la, change le poids, secoue son bout : trouve ce qui fixe sa note, et les cadences où elle s'emballe."
+    },
+    {
+      id: "v4",
+      numero: "Épisode V4",
+      titre: "Le son a besoin d'air",
+      resume: "Oxford, vers 1660. Une montre sous une pompe à air : son tic-tac s'éteint. Suis l'enquête, de Newton à Laplace : un calcul trop court de 16 %, un canon tiré la nuit, et la chaleur qui manquait."
+    },
+    {
+      id: "v5",
+      numero: "Épisode V5",
+      titre: "Deux ondes au même endroit",
+      resume: "Londres, 1802. Deux pointes battent l'eau d'une cuve ; deux haut-parleurs jouent la même note. Promène un micro : le son est fort ici, presque nul là. Relève les trajets, et trouve la règle."
+    },
+    {
+      id: "v6",
+      numero: "Épisode V6",
+      titre: "La lumière fait des franges",
+      resume: "Londres, 1803. La lumière est-elle faite de grains, ou est-ce une onde ? Ouvre deux fentes, mesure les franges à la règle, et tires-en une longueur plus petite qu'un millième de millimètre."
+    }
+  ];
 </script>
 
 <div class="accueil">
@@ -112,6 +211,38 @@
       <span class="jouer">Jouer</span>
     </button>
   {/each}
+
+  <p class="zone ligne">L'eau</p>
+  {#each EAU as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
+
+  <!-- La ligne de la mesure, à la suite : même carte que pour les autres lignes. -->
+  <p class="zone ligne">La mesure</p>
+  {#each MESURE as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
+
+  <!-- La ligne de la vague, à la suite : même carte que pour les autres lignes. -->
+  <p class="zone ligne">La vague</p>
+  {#each VAGUE as episode (episode.id)}
+    <button class="carte" onclick={() => auChoisir(episode.id)}>
+      <span class="numero">{episode.numero}</span>
+      <span class="titre">{episode.titre}</span>
+      <span class="resume">{episode.resume}</span>
+      <span class="jouer">Jouer</span>
+    </button>
+  {/each}
 </div>
 
 <style>
@@ -126,6 +257,8 @@
   .accueil {
     padding: calc(16px + env(safe-area-inset-top)) 16px 24px 16px;
   }
+
+  .zone.ligne { margin: 22px 0 8px 0; }
 
   .zone {
     margin: 0;

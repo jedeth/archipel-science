@@ -1,4 +1,4 @@
-# Jeu de physique — épisodes 1 à 7
+# Jeu de physique — épisodes 1 à 7, et la ligne de l'eau
 
 Application Android (APK) pour apprendre la physique en jouant. Ce dépôt contient les premiers épisodes de la zone « oscillateur harmonique » : « Le ressort de Hooke », « L'isochronisme » et « Masse et raideur ». Le cadrage complet est dans `../CADRAGE.md`.
 
@@ -15,12 +15,621 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 6b. Le clou de Galilée | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | 7a. La liaison-ressort | **écrit en entier** le 20 novembre 2026, niveaux « prouver » compris. Joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
+| C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
+| V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
+| V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V4. Le son a besoin d'air | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 689 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V5. Deux ondes au même endroit | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 745 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V6. La lumière fait des franges | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 779 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Dernier épisode de la ligne de la vague. |
+| M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
+| M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M4. Le cône coupé | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : treize écrans, de l'accroche à la porte. 423 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M5. La table des cordes | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : onze écrans, de l'accroche à la porte. 472 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M6. La machine à prévoir | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : onze écrans, de l'accroche à la porte. 513 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone**, son compris. C'est le dernier épisode de la ligne de la mesure. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
 L'application s'ouvre sur un **écran d'accueil** d'où l'on choisit son épisode. Rien n'est enregistré sur l'appareil : chaque épisode se suffit.
 
 Ce qui manque encore : l'enregistrement de la progression sur l'appareil, et la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
+
+## Ligne de la vague, V1 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « Je veux le code pour la ligne la vague aussi ». Scénario : `../LIGNES-VAGUE-FEU-SCENARIOS.md`, section 3 (branche `conception-claude-web`), écrit le même jour à partir de `LIGNE-ONDES.md`. L'épisode est sur la branche `ligne-vague`, partie de `ligne-mesure` : un seul APK contient les deux lignes.
+
+**Ce que joue l'épisode** (douze écrans) :
+
+- **L'accroche** : La Haye, 1665. Le joueur écarte une masse ; l'autre, qu'il n'a pas touchée, se met à bouger. L'animation s'arrête au bout de 1,6 s, pour ne pas répondre au pari. Puis un premier avis, non jugé : qu'est-ce qui porte le mouvement d'une horloge à l'autre ?
+- **Le dispositif** : d'abord sans le petit ressort (chaque masse oscille seule), puis le joueur l'accroche.
+- **L'échauffement** (le composant partagé) et **le pari** : la masse de droite reste-t-elle immobile, tremble-t-elle, prend-elle tout ?
+- **Le mouvement qui passe** : trois vues liées. Les deux masses ; en haut, une jauge d'énergie à trois parts, qui garde sa longueur ; en bas, l'énergie de chaque masse au cours du temps. Le joueur lit sur le graphique l'instant où tout est passé à droite : 4,2 s.
+- **Les lâchers où rien ne s'échange** : le joueur place les deux masses et cherche. Il y en a deux ; le chronomètre compte alors dix allers-retours : 9,93 s du même côté, 8,89 s en sens opposés.
+- **Les flèches** : trois situations à l'arrêt. La flèche du petit ressort est nulle du même côté ; elle vaut 0,02 N en sens opposés ; une masse sent alors 5 N/m.
+- **La formule** : le geste est de **remplacer** k dans la formule de l'épisode 3b. Trois propositions ; Giac calcule la durée de chacune avec les unités, et le joueur la compare au chronomètre.
+- **Le défi** : comprendre le va-et-vient (la façon rapide prend 0,1188 aller-retour d'avance par seconde : un aller-retour entier en 8,4 s), prévoir avec Giac ce que donne un petit ressort de 1 N/m (4,42 s), puis vérifier par l'expérience.
+- **La trouvaille** (couplage, en phase, en opposition, battements), **la carte souvenir** et **la porte**, qui ouvre sur V2.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v1/donnees.js`) :
+
+- **La jauge à trois parts.** `LIGNE-ONDES.md` prévoyait les deux jauges de l'épisode 5, une par masse. Mais le petit ressort porte jusqu'à 0,10 mJ sur 0,90 : avec deux parts, la somme ne serait pas constante. La jauge est donc une seule barre, partagée en trois couleurs.
+- **« Tout le mouvement est passé »** : à 4,2 s, il reste à la masse de gauche 3 millièmes de l'énergie. C'est dit dans « ce qu'on admet ».
+- **Les courbes d'énergie ondulent un peu** : le petit ressort prend et rend de l'énergie à chaque aller-retour. Elles ne sont pas lissées.
+- **Le dispositif commence sans le petit ressort** : ce n'est pas dans le scénario ; cela montre d'où l'on part (deux oscillateurs qui s'ignorent) sans répondre au pari.
+- **Les masses se posent par demi-centimètres**, 2 cm au plus : cela rend trouvables les deux lâchers où rien ne s'échange.
+- **Les fréquences du défi ont quatre décimales** (1,0066 et 1,1254 Hz). Avec trois, leur différence ne redonnerait pas 8,4 s. Elles sont dites « allers-retours par seconde » ; le mot « fréquence » n'est pas employé.
+- **Le défi a trois temps sur un seul écran** (comprendre, prévoir, vérifier) : il est long.
+- **La question de l'accroche** (l'air, la barre, un hasard) trouve sa réponse sur la carte « vrai ou légende ? ».
+- **Une seule carte « vrai ou légende ? »** et **une seule pastille** (« sympathie ») : je n'en ai pas vérifié d'autre.
+- **La masse du lest de plomb** des horloges n'est pas donnée : la source lue écrit « 100 lbs (40 kg) », deux nombres qui ne s'accordent pas.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v1/histoire.js`), sur des extraits de pages trouvés par une recherche : la lettre du 26 février 1665, la demi-heure, le mot « sympathie », l'air d'abord accusé puis le support, la barre sur deux dossiers de chaises, l'expérience refaite à Georgia Tech. La pastille vient du dictionnaire de l'Académie (9e édition) : **le Trésor de la langue française n'a pas pu être ouvert ce jour-là.**
+
+À regarder en priorité sur le téléphone :
+
+- écarte-t-on facilement une masse du doigt ? Se pose-t-elle bien au trait de 2 cm ?
+- la jauge à trois parts se lit-elle pendant que les masses bougent ?
+- trouve-t-on les deux lâchers sans aide ?
+- l'épisode tient-il en dix minutes ? (Les mesures de dix allers-retours prennent dix secondes chacune.)
+
+## Ligne de la vague, V2 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « Je veux le code pour la ligne la vague aussi ». Scénario : `../LIGNES-VAGUE-FEU-SCENARIOS.md`, section 4 (branche `conception-claude-web`). L'épisode est sur la branche `ligne-vague`.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : Bâle, 1727. Le doigt tient la première masse d'une file et la secoue ; la file répond en temps réel, et la bosse s'en va.
+- **Le dispositif** : un poussoir (toujours le même geste, en 2 s), deux repères à 20 cm l'un de l'autre, un chronomètre qui suit le **sommet** de la bosse. Première mesure : 1,58 s, soit 12,7 cm/s.
+- **L'échauffement** (le composant partagé) et **le pari** : poussée deux fois plus fort, la bosse arrive-t-elle plus tôt ?
+- **Les mesures** : trois réglages (poussée, ressorts, masses) et un tableau de cinq lignes. Poussée forte : 1,58 s encore. 16 N/m : 0,80 s. 25 g : 0,80 s. Les deux : 0,40 s. Puis la question du carré caché.
+- **Les flèches** : la bosse est figée. Le joueur touche des masses ; le dessin entoure les deux voisines, marque leur milieu, trace la flèche. C'est la **règle des voisins** : chaque masse est tirée vers le milieu de ses deux voisines. Puis toutes les flèches à la fois, et trois questions.
+- **La formule** : par les unités, comme dans l'épisode 3b. Quatre combinaisons de a, k et m ; Giac refuse celles qui ne donnent pas une vitesse, et dit ce qu'elles donnent. La bonne donne 12,65 cm/s : le nombre caché vaut 1. Seconde lecture : la bosse passe d'une masse à la suivante en racine de m ÷ k, soit 0,158 s.
+- **Le défi** : prévoir avec Giac la durée d'un trajet de 60 cm (4,74 s), puis vérifier (4,80 s) ; trouver le ressort qui double la vitesse.
+- **La trouvaille** (onde, célérité, milieu, transversale, longitudinale), où le joueur pousse la file dans les deux sens ; **la carte souvenir** ; **la porte**, qui ouvre sur V3.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v2/donnees.js`) :
+
+- **Le poussoir.** `LIGNE-ONDES.md` disait seulement « on déplace la première ». Un essai a montré qu'une secousse brève se déforme dans la file et que son sommet prend du retard : 12,1 cm/s pour un geste d'une demi-seconde, contre 12,65 pour la formule. D'où un geste calibré de 2 s pour mesurer, et le doigt libre pour voir (l'accroche).
+- **Le chronomètre suit le sommet de la bosse.** Avec un seuil fixe, une bosse plus forte arriverait « plus tôt », et le pari recevrait une réponse fausse.
+- **Le défi montre un écart de 1 %** (4,80 s lues pour 4,74 prévues) et l'explique : sur un long trajet, la bosse s'étale un peu. Il n'est pas caché.
+- **Le mouvement est montré en travers de la file**, avec des écarts dessinés grossis. Ce qu'on admet est dit : des ressorts déjà bien tendus tirent en proportion de l'écart en travers. Le sens « le long » est montré à la trouvaille ; le jeu y dit « dans cette file, à la même célérité ».
+- **La file continue au-delà du dessin** : 60 masses calculées, 35 dessinées. Ce qui se passe au bout est gardé pour V3. Quand le doigt secoue la file (accroche), la file calculée a 200 masses, et ses masses cachées sont freinées peu à peu pour que rien ne revienne (moins de 3 % d'une bosse).
+- **Les forces des flèches sont en millinewtons** (5 au plus) : le mot est écrit en toutes lettres, sans avoir été introduit.
+- **La ola** sert d'image dans l'échauffement, et le bonus de la carte dit qu'elle n'est pas une file de ressorts.
+- **La carte « vrai ou légende ? »** porte sur l'âge de Lagrange en 1759. Le lieu et la date de la première ola n'ont pas été vérifiés : le jeu n'en dit rien.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v2/histoire.js`), sur des extraits de pages trouvés par une recherche : les lettres d'octobre et de décembre 1727 et leur publication, les mémoires de Lagrange de 1759 et sa date de naissance, la ola mesurée en 2002. Pastilles : « onde » (dictionnaire de l'Académie), « célérité » (Etymonline, Wiktionnaire) ; **le Trésor de la langue française n'a pas pu être ouvert.**
+
+À regarder en priorité sur le téléphone :
+
+- dans l'accroche, secoue-t-on facilement le point rouge ? La file suit-elle le doigt sans à-coups ?
+- voit-on bien le sommet de la bosse passer aux repères ?
+- dans les flèches, touche-t-on la masse que l'on vise ? (Elles sont à 9 points l'une de l'autre.)
+- l'épisode tient-il en dix minutes ? (Chaque mesure dure de 2 à 4 secondes ; celle du défi, 7.)
+
+## Ligne de la vague, V3 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V3 n'avait pas de scénario détaillé : il part de `LIGNE-ONDES.md`, section 6. Les choix de détail sont donc ceux de Claude, listés ici.
+
+**Ce que joue l'épisode** (douze écrans) :
+
+- **L'accroche** : Paris, 1636. Une corde d'un mètre, d'un gramme, tendue par 10 N. Le joueur la pince ; elle vibre, montrée cinquante fois ralentie. Premier avis, non jugé : qu'est-ce qui fixe sa note ?
+- **Le dispositif** : un compteur donne le nombre d'allers-retours par seconde. Pincée doucement ou fort : 50 Hz. Le rythme ne dépend pas de l'ampleur.
+- **L'échauffement** et **le pari** : pour doubler la cadence, faut-il doubler le poids, le quadrupler, ou le multiplier par huit ?
+- **Les mesures** : deux réglages (le poids : 10, 20, 40 N ; un chevalet au milieu) et un tableau de quatre lignes : 50 ; 70,7 ; 100 ; 100 Hz. Puis la question du carré caché.
+- **Le retour** : la file de V2, cette fois avec son bout fixé à un mur. Pari, puis la bosse revient à l'envers. C'est la porte que V2 avait laissée fermée.
+- **Les fuseaux** : une main secoue le bout de la corde d'un millimètre. Le joueur règle sa cadence (20 à 170 Hz) et doit trouver les trois où la corde s'emballe : 50, 100, 150 Hz.
+- **La formule** : par les unités, Giac refuse trois combinaisons de F et μ ; la bonne donne 100 m/s. À cette vitesse, une secousse fait 50 allers-retours de 2 m par seconde : c'est la cadence de la corde pincée. Puis Giac vérifie que la longueur de la vague multipliée par la cadence donne 100 m/s pour les trois lignes.
+- **Le défi** : prévoir la cadence des quatre fuseaux (200 Hz, hors du curseur) et la vérifier ; calculer avec Giac le poids qui donne 150 Hz (90 N, jamais essayé), l'accrocher et pincer.
+- **La trouvaille** (fréquence, hertz, longueur d'onde, nœud, ventre, onde stationnaire, harmonique, résonance) ; **la carte souvenir** ; **la porte**, qui ouvre sur V4.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v3/donnees.js`) :
+
+- **Le ralenti de cinquante fois.** Sans lui, on ne verrait qu'un flou. Il est dit dès l'accroche. Conséquence : la corde à 150 Hz bat trois fois par seconde à l'écran.
+- **Le compteur mesure « pour toi ».** Le joueur ne chronomètre rien lui-même dans cet épisode : à 50 Hz, il ne le pourrait pas. C'est dit dans « ce qu'on admet ».
+- **« Hz » est écrit dès le dispositif**, lu « allers-retours par seconde » ; le mot « hertz » attend la trouvaille. C'est un écart à la règle des noms, fait pour ne pas alourdir chaque valeur.
+- **L'étape du mur a été ajoutée** : `LIGNE-ONDES.md` ne la prévoyait pas. Elle répond à la porte de V2 et donne le sens de la formule : la note est le va-et-vient d'une secousse.
+- **La corde secouée est montrée « mouvement installé »**, avec une perte d'énergie réglée par un seul nombre (`QUALITE = 40`). Ce nombre fixe la hauteur des ventres (25 ; 12,7 ; 8,5 mm pour un geste de 1 mm). Il n'a pas de source : c'est un choix du jeu, dit dans « ce qu'on admet ».
+- **Il faut tomber juste sur la cadence** (50 et non 51) pour pouvoir la noter ; à 3 Hz près, le jeu dit « presque ». Deux boutons « − 1 » et « + 1 » complètent le curseur.
+- **La formule n'est pas démontrée** : les unités donnent la combinaison, et l'aller-retour de la secousse fixe le nombre caché (1).
+- **Le son** est un son simple joué par le téléphone (`m6/son.js`). À 50 Hz, un petit haut-parleur le rend très mal : c'est dit au joueur.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v3/histoire.js`), sur des extraits de pages trouvés par une recherche : l'Harmonie universelle de 1636 et l'exemple des dix et quarante livres ; l'expérience de Vincenzo Galilei et son Discorso de 1589 ; Sauveur, 1701, « sons harmoniques » et « nœuds » ; l'expérience de Melde (1859) ; le nom du hertz. **Non vérifié, et absent du jeu** : qui a choisi le mot « ventre » ; l'année où le hertz a reçu son nom.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur de la cadence se règle-t-il au doigt ? Les boutons « − 1 » et « + 1 » suffisent-ils pour finir ?
+- la corde ralentie se lit-elle bien, surtout à 100 et 150 Hz ?
+- entend-on quelque chose quand on pince ? Faut-il garder le son ?
+- l'épisode tient-il en dix minutes ? (Chaque pincement dure 4 secondes ; il y en a au moins huit. L'étape du mur en demande 11.)
+
+## Ligne de la vague, V4 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V4 est un **épisode d'enquête** : le joueur ne monte pas une expérience à lui, il suit celles des savants, de 1660 à 1822, et refait leurs calculs. Il part de `LIGNE-ONDES.md`, section 6.
+
+**Ce que joue l'épisode** (dix écrans) :
+
+- **L'accroche** : Oxford, vers 1660. Une montre sous la cloche de la pompe à air. Le joueur pompe : il reste 50, 25, 12,5 puis 6,25 % de l'air, et le tic-tac faiblit. Il laisse rentrer l'air : le tic-tac revient.
+- **L'échauffement** : le bûcheron vu de loin, la seringue bouchée, le rappel de V2 et V3.
+- **Newton, 1687** : par les unités, Giac refuse trois combinaisons de P et de ρ ; la bonne donne 280 m/s. Les unités ne voient pas un nombre caché : il faut une mesure.
+- **Le canon, 1738** : le joueur tire le canon et regarde la méthode (la lueur tout de suite, le bruit bien après). Résultat : 333 m/s. Il manque 16 % au calcul. **Pari** : qui a tort ?
+- **Laplace, 1816** : un piston enfoncé d'un dixième, lentement (+113 hPa, 20 °C) puis vite (+161 hPa, 32,6 °C). Un son comprime l'air « vite ». Giac calcule la formule réparée : 331,2 m/s. Le pari est rappelé.
+- **La mesure, 1822** : Villejuif et Montlhéry, 18,612 km, 15,9 °C. Le chronomètre lit 54,6 s (trajet montré dix fois accéléré). Giac calcule la mesure (340,9 m/s), puis la formule pour l'air de cette nuit-là (340,7 m/s). Question : pourquoi tirer dans les deux sens ?
+- **Le défi** : l'orage (trois vraies secondes entre l'éclair et le tonnerre : 1,02 km), puis l'écho (2 s : 340 m, et non 680).
+- **La trouvaille** (son, célérité du son, écho, et un pont vers la ligne du feu) ; **la carte souvenir** ; **la porte**, qui ouvre sur V5.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v4/donnees.js`) :
+
+- **Le tir de 1738 est montré sans aucune durée.** La distance entre les stations n'a pas pu être vérifiée (23 km ou 28,5 km selon les sources). Le chronomètre n'apparaît qu'en 1822, dont les nombres sont recoupés.
+- **Le chronomètre de 1822 n'est pas tenu par le joueur.** À dix fois la vitesse réelle, deux dixièmes de seconde de réflexe feraient 2 s d'erreur : l'accord entre 340,9 et 340,7 serait noyé. Le jeu affiche la durée moyenne de 1822, et le dit.
+- **La pompe retire la moitié de l'air à chaque coup**, et le tic-tac baisse comme l'air restant : deux choix du jeu, dits dans « ce qu'on admet ». La vraie loi est plus compliquée.
+- **Le piston** n'était pas dans `LIGNE-ONDES.md` (qui disait seulement « comme dans une pompe à vélo »). Il rend visible « l'air résiste davantage ». Ses nombres sont ceux d'un gaz parfait, sans fuite de chaleur.
+- **Le nombre 1,4 est admis**, et c'est la valeur d'aujourd'hui : celle que Laplace a utilisée en 1816 n'a pas été vérifiée.
+- **Le calcul de Newton est refait avec les valeurs d'aujourd'hui** (280 m/s à 0 °C). Le sien (979 pieds anglais, 298 m/s) est cité dans « ce qu'on admet » et sur la carte.
+- **Le pont vers la ligne du feu** (le son va à 68 % de la vitesse des grains de l'air) est écrit dans la trouvaille, alors que cette ligne n'est pas encore jouable.
+- **Les bruits** (tic-tac, canon, tonnerre) sont fabriqués par le téléphone (`v4/sons.js`). Rien ne dépend d'eux : tout est aussi écrit.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v4/histoire.js`), sur des extraits de pages trouvés par une recherche : l'expérience 27 de Boyle (la montre) ; les 979 pieds de Newton et ses corrections sans fondement ; les tirs de 1738 ; la note de Laplace du 23 décembre 1816 ; les nuits de 1822 (lieux, observateurs, 18 612 m, 54,6 s, 15,9 °C, 340,89 m/s) ; Colladon et Sturm sur le lac Léman en 1826 ; l'étymologie d'« écho » (dictionnaire de l'Académie). **Le mémoire d'Arago n'a pas été lu en entier** : la distance et la durée viennent d'un sujet de baccalauréat de 2010.
+
+À regarder en priorité sur le téléphone :
+
+- entend-on le tic-tac faiblir ? Le coup de canon et le tonnerre passent-ils sur le haut-parleur ?
+- le piston glisse-t-il bien, lentement puis d'un coup ?
+- le texte est-il trop long pour un épisode d'enquête ? (Il y a peu de gestes : pomper, tirer, enfoncer.)
+
+## Ligne de la vague, V5 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V5 part de `LIGNE-ONDES.md`, section 6.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : Londres, 1802. Une cuve à ondes, vue de dessus. Une pointe : des ronds. Deux pointes : des lignes où l'eau reste presque plate. Premier avis, non jugé.
+- **Le dispositif** : une salle vue de dessus. Deux haut-parleurs à 2 m l'un de l'autre jouent 440 Hz ; un micro au milieu d'un rail, à 4 m. Un seul haut-parleur : niveau 1. Les deux : niveau 2.
+- **L'échauffement** et **le pari** : existe-t-il des endroits où le micro n'entend presque rien ?
+- **Les relevés** : le joueur tire le micro le long du rail et note quatre endroits (fort, calme, fort, calme). Pour chacun, le jeu mesure les deux trajets et calcule leur différence : 0 ; 0,39 ; 0,77 ; 1,16 m. Un bouton fait entendre le micro.
+- **Les flèches** : Giac calcule la longueur d'onde (0,773 m). Chaque onde est une flèche ; la seconde prend un retard de différence ÷ longueur d'onde, en tours. Le joueur essaie ses quatre relevés : flèches alignées, ou opposées.
+- **La formule** : Giac divise chaque différence par la longueur d'onde : 0 ; 0,5 ; 1 ; 1,5. La règle se lit. Une question l'applique à une note deux fois plus aiguë.
+- **Le défi** : accorder une guitare. 440 et 444 Hz : prévoir 4 battements par seconde, écouter (le téléphone joue vraiment les deux notes), puis tourner la clé jusqu'à l'accord.
+- **La trouvaille** (superposition, interférence, différence de marche, phase, battements) ; **la carte souvenir** ; **la porte**, qui ouvre sur V6.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v5/donnees.js`) :
+
+- **La cuve sert à voir, la salle à mesurer.** `LIGNE-ONDES.md` le disait déjà pour l'eau. La cuve est un calcul simple (des ronds réguliers qui s'affaiblissent), dessiné sur une toile (`<canvas>`), et non une simulation de l'eau.
+- **La salle** : 2 m entre les haut-parleurs, 4 m jusqu'au rail, un rail de 6 m. Avec ces nombres, chaque moitié du rail porte exactement deux forts et deux calmes.
+- **Le son s'affaiblit avec la distance** (comme l'inverse du trajet). Un calme n'est donc pas un silence parfait : niveau 0,10 au premier, 0,19 au second, pour 2 au milieu. C'est dit dans « ce qu'on admet ».
+- **Les trajets sont mesurés « pour toi »**, au millimètre. Le micro se place de 2 cm en 2 cm, et un endroit se note à 2 cm de différence de trajets près : les relevés du joueur ne tombent donc pas exactement sur 0,386 m. Les rapports affichés (0,51 au lieu de 0,50) le montrent, et l'écran le dit.
+- **Les murs ne renvoient aucun écho.** En vrai, ils brouilleraient tout.
+- **Les deux flèches sont montrées arrêtées**, et de même longueur. Le lien avec l'épisode 4 est rappelé en une phrase (l'ombre du plot sur le disque).
+- **Le défi fait entendre de vrais battements** : le téléphone joue deux notes pures ensemble. Le son du micro, lui, est fabriqué (une note dont la force suit l'aiguille).
+- **Les lignes de calme sont des hyperboles** : c'est dit en bonus sur la carte, avec un renvoi à l'épisode M4. C'est un fait de géométrie, non d'histoire.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v5/histoire.js`), sur des extraits de pages trouvés par une recherche : les leçons de Young à la Royal Institution (1802-1803, publiées en 1807) et sa cuve à ondes ; le mot « interference » (Young, 1802) et son origine ; « phase » (dictionnaire de l'Académie) ; le brevet de Paul Lueg (1933). La façon dont Young éclairait sa cuve (une bougie sous un fond de verre) a été lue en préparant V6 ; elle est dite sur la carte souvenir.
+
+À regarder en priorité sur le téléphone :
+
+- la cuve est-elle fluide ? (Elle recalcule 18 700 points à chaque image.)
+- tire-t-on le micro facilement ? Les deux boutons « 2 cm » suffisent-ils pour finir ?
+- le son du micro est-il utile, ou gênant ? Entend-on les battements du défi ?
+- l'épisode tient-il en dix minutes ? (C'est le plus long de la ligne : quatre relevés, puis quatre essais de flèches.)
+
+## Ligne de la vague, V6 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V6 est un **épisode d'enquête** : la lumière est-elle faite de grains, ou est-ce une onde ? Il part de `LIGNE-ONDES.md`, section 6, et clôt la ligne de la vague.
+
+**Ce que joue l'épisode** (dix écrans) :
+
+- **L'accroche** : grains (Newton) ou onde (Huygens) ? Le joueur regarde les deux prévisions pour un même montage, puis parie.
+- **L'échauffement** : la règle de V5, le bâton et l'arbre (deux triangles de même forme), les milliardièmes de mètre.
+- **Young, 24 novembre 1803** : le joueur ouvre une fente (une bande unie), puis les deux (la même bande, rayée de noir). De la lumière ajoutée à de la lumière peut faire du noir. Le pari est rappelé.
+- **La mesure** : il touche deux franges brillantes ; le jeu relève leurs places sur la règle et compte les intervalles. Il en faut au moins quatre. Pas des franges : 6,5 mm.
+- **Les triangles** : deux triangles de même forme donnent δ ÷ a = i ÷ D ; sur la première frange, δ = λ. Giac calcule a × i ÷ D : 650 nm.
+- **Le défi** : une lampe verte de 530 nm. Prévoir le pas (Giac : 5,3 mm), allumer, mesurer. Puis une lampe blanche : des franges colorées, et un centre blanc.
+- **Fresnel, 1819** : Poisson tire de la théorie un point brillant au centre de l'ombre d'un disque. Absurde ? Le joueur donne son avis, puis fait l'expérience d'Arago.
+- **La trouvaille** (la lumière se comporte comme une onde, interfrange, nanomètre, diffraction) ; **la carte souvenir** ; **la porte**, laissée ouverte : si la lumière est une onde, qu'est-ce qui bouge ?
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v6/donnees.js`) :
+
+- **Les deux fentes ne sont pas l'expérience de 1803.** Ce jour-là, Young décrit une languette de carton d'un trentième de pouce, dans un rayon de soleil. Les deux fentes viennent de ses leçons de 1807. Le jeu joue la version à deux fentes (celle de `LIGNE-ONDES.md` et des salles de cours), le dit dans la consigne et dans « ce qu'on admet », et en fait sa carte « vrai ou légende ? ».
+- **La formule vient des triangles, non des unités.** Les trois combinaisons de a, i et D sont toutes des longueurs : les unités ne peuvent pas les départager. `LIGNE-ONDES.md` disait déjà « par les triangles semblables ».
+- **Les deux triangles n'ont « presque » la même forme** : c'est dit, avec l'ordre de grandeur (l'écran est dix mille fois plus loin que les fentes ne sont écartées).
+- **Les fentes ont une largeur** (0,04 mm), pour que l'écran montre une bande et non des franges à l'infini. Ce nombre est un choix du jeu ; il n'est pas donné au joueur.
+- **Quatre intervalles au moins** pour accepter une mesure : c'est une leçon de méthode, que le scénario ne prévoyait pas.
+- **La lumière blanche est fabriquée avec trois couleurs** (650, 530 et 450 nm). Une vraie lumière blanche en contient une infinité : les franges seraient plus fondues.
+- **Le défi et l'étape de Fresnel** s'ajoutent à l'esquisse, qui n'avait que le calcul. La lettre « i » du pas des franges n'est jamais envoyée à Giac : pour lui, c'est le nombre imaginaire.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v6/histoire.js`), sur des extraits de pages trouvés par une recherche : la Bakerian Lecture du 24 novembre 1803 (la languette, les franges, la lumière arrêtée d'un côté) ; les deux fentes et les longueurs d'onde de Young dans ses leçons de 1807 ; le grand prix de 1819, Poisson et Arago ; « frange » (Larousse). **Non vérifié, et absent du jeu** : les dates des livres de Newton et de Huygens.
+
+À regarder en priorité sur le téléphone :
+
+- voit-on bien les franges, surtout les plus pâles du bord ? Vise-t-on celle que l'on veut ?
+- la figure des deux triangles se lit-elle sur un petit écran ?
+- les franges colorées de la lumière blanche rendent-elles bien ?
+
+## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 21 novembre 2026 (« Ok pour m1 »), pour un essai : Claude (interface web) code sur une branche à part, Jérôme récupère la branche et fabrique l'APK. Scénario : `../LIGNE-MESURE.md`, section 3.
+
+La branche `episode-m1` part de la branche `ligne-eau`, et non de `main` : l'épisode a besoin de l'origine « comptée », que la ligne de l'eau a ajoutée à `src/lib/valeurs.js`. **Fusionner `ligne-eau` d'abord**, ou les deux arrivent ensemble.
+
+**Ce que joue la tranche 1** (sept écrans) :
+
+- **L'accroche** : la tablette dessinée, quinze lignes, dont trois se touchent (lignes 1, 5 et 11). Les nombres sont redessinés en clous à partir de leur écriture en base soixante.
+- **Le dispositif** : un champ de 4 carreaux sur 3 ; le doigt tend la corde d'un coin à l'autre.
+- **L'échauffement** : le carré de 3 (une mauvaise réponse est montrée : les carreaux manquent ou débordent), le côté du carré de 25, puis les deux petits carrés du triangle, comptés au doigt.
+- **Le pari** : moins, autant ou plus.
+- **Compter** (5.1) : le grand carré penché dans son cadre de 7 sur 7. Toucher l'intérieur montre ses 13 carreaux entiers ; toucher les quatre coins donne 49 − 4 × 6 = 25.
+- **La jauge et l'angle** (5.2 et 5.3) : deux barres, puis le sommet que l'on pousse de 60° à 120°.
+- **Un écran « la suite arrive »**, qui dit que la fin n'est pas écrite.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m1/donnees.js`) :
+
+- **Le grand carré, 25 carreaux, est une valeur calculée** à partir de deux valeurs comptées (le cadre, un coin). Le scénario (3.8) l'appelle « comptée » ; ici, la fiche d'origine montre l'opération.
+- **La jauge est faite de deux barres couchées**, et non de deux colonnes : elles laissent plus de place au dessin sur un téléphone.
+- **Trois lignes de la tablette seulement** sont traduites (celles que le scénario cite pour l'accroche) ; les douze autres sont dessinées effacées. Le bloc « ce qu'on admet » le dit.
+- **Le dessin de la tablette est un schéma**, pas une image de l'objet : la photographie attend la carte souvenir, et la vérification de sa licence.
+- **Un bouton de secours** (« Tendre la corde pour moi ») apparaît si le geste de la corde échoue une fois.
+- **Deux boutons « Fermer de 5° » et « Ouvrir de 5° »** doublent le geste du doigt. Près de 90°, le sommet s'aimante sur l'angle droit (à 2° près).
+- **Une question ferme la scène de l'angle** : « Pour quel angle les deux barres ont-elles la même longueur ? ». Elle n'est pas dans le scénario ; elle fait dire au joueur ce qu'il a vu.
+- **Le titre** reste « Le carré de la diagonale » : le nom du théorème attend la trouvaille.
+- **Giac ne sert pas dans cette tranche** : tout y est compté, ou calculé par l'application et annoncé.
+
+Vérifié le 21 novembre 2026 (`src/episodes/m1/histoire.js`) : les nombres des lignes 1, 5 et 11, sur trois sources qui s'accordent.
+
+Ce qui reste à écrire : l'expérience inverse avec trois baguettes (5.4), le découpage, la formule et ses gestes, le défi sur la tablette, la trouvaille, la carte souvenir, la porte, et le niveau « prouver ».
+
+À regarder en priorité sur le téléphone :
+
+- les trois lignes de la tablette se touchent-elles bien, et les clous se lisent-ils ?
+- la corde du champ suit-elle le doigt, et se lâche-t-elle facilement dans l'anneau ?
+- compter les carreaux en glissant : est-ce agréable, ou trop long ?
+- les quatre coins du cadre se touchent-ils sans hésiter ? L'indice est-il nécessaire ?
+- le point rouge se pousse-t-il bien, et l'aimant à 90° est-il gênant ?
+- la durée de la tranche.
+
+## Ligne de la mesure, M1 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Depuis ce jour, toute la ligne M est sur **une seule branche, `ligne-mesure`**, qui part de `episode-m3` (donc de `ligne-eau`). Les branches `episode-m1`, `episode-m2` et `episode-m3` restent sur GitHub, mais ne reçoivent plus rien.
+
+**Ce que joue la seconde partie** (neuf écrans, après « ouvrir l'angle ») :
+
+- **Les baguettes** (phase 5.4) : 5, 12 et 13 s'assemblent en triangle, l'équerre se pose ; 4, 5 et 6, elle ne se pose pas.
+- **Le découpage** (étape 6) : dans le cadre de 7 sur 7, deux triangles glissent ; ce qui reste libre passe du carré penché (25) à deux carrés (16 et 9). Un chevauchement est peint en rouge.
+- **La formule** (7.1 et 7.2) : la phrase en morceaux à remettre dans l'ordre, puis les tuiles a², b², c². Giac vérifie l'égalité assemblée ; une égalité fausse est essayée sur le triangle 3, 4, 5.
+- **Isoler** (7.3) : isoler c, la question du signe (Giac rend deux réponses si l'on ne dit rien de c), puis isoler b. Gestes par choix, vérifiés par Giac, avec `GestesGuides` de l'épisode 5b.
+- **Si…, alors…** (7.4) : quatre morceaux, huit phrases possibles ; le joueur en trouve trois vraies ; une phrase fausse reçoit un contre-exemple déjà vu.
+- **Le défi** (étape 8) : ligne 1 (119, 169 → 120), une ligne au choix (11 ou 13), la ligne 9 et son clou de trop (541 → 546,516… ; 481 → 600), puis l'écran du téléphone, avec les mesures du joueur.
+- **La trouvaille**, **la carte souvenir** (Plimpton 322, YBC 7289, deux « vrai ou légende ? ») et **la porte**, vers M2.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **Le niveau « prouver » n'est pas dans l'épisode** (la diagonale du carré de côté 1, scénario 3.5). Le scénario propose d'en faire une carte à part (décision 8) ; l'origine « démontrée » n'existe donc pas encore dans `src/lib/valeurs.js`.
+- **L'épisode dépasse sans doute dix minutes** : quinze écrans. Le scénario le craignait déjà (3.10).
+- **Les baguettes se manient par leurs bouts**, le long de deux arcs en pointillés ; elles se collent au croisement. Un bouton assemble à la place du joueur.
+- **Deux triangles seulement glissent** dans le découpage (les deux de droite) ; les deux autres sont fixes. Après deux essais manqués, leur place est dessinée en tirets ; un bouton montre la solution.
+- **Le chevauchement est repéré par demi-carreaux** : la tache rouge est en escalier.
+- **La phrase en mots dit « triangle à angle droit » et « le plus long côté »** : « rectangle » et « hypoténuse » n'arrivent qu'à la trouvaille.
+- **b = c − a est montré par un calcul** (5 − 3 = 2, et non 4), et non par un dessin comme le demandait le scénario.
+- **La ligne au choix du défi peut être passée.**
+- **L'écran du téléphone** : le joueur tape ses deux mesures ; un bouton prend l'exemple du scénario (6,49 cm et 14,07 cm).
+- **La carte souvenir n'a pas d'image** : la licence de la photographie de la tablette n'est pas vérifiée. Deux cartes « vrai ou légende ? » sur les cinq du scénario : la corde à 12 nœuds, la preuve de Garfield.
+- **La porte demande un pari** à trois réponses.
+
+Vérifié le 22 novembre 2026 (`src/episodes/m1/histoire.js`), sur des extraits de pages trouvés par une recherche : les dimensions et l'origine de Plimpton 322, l'erreur de la ligne 9 (541 pour 481) et les lignes 11 et 13, YBC 7289 et ses nombres, la preuve de Garfield (1er avril 1876), la légende de la corde à nœuds (Cantor, 1882). Les pastilles étymologiques sont celles du scénario, relevées le 19 novembre ; elles n'ont pas été relues.
+
+Un défaut trouvé par le script, et corrigé : quand le triangle de baguettes se fermait, la consigne changeait de hauteur, le dessin sautait sous le doigt, et la baguette se décollait. Elle est maintenant lâchée dès que le triangle se ferme.
+
+À regarder en priorité sur le téléphone :
+
+- les bouts des baguettes se saisissent-ils, et se collent-ils au croisement sans effort ?
+- les triangles du découpage se déplacent-ils bien au doigt ? La tache rouge se comprend-elle ?
+- Giac répond-il assez vite à chaque « Vérifier » ?
+- le clavier des nombres s'ouvre-t-il pour les deux mesures de l'écran ?
+- la durée de l'épisode entier.
+
+## Ligne de la mesure, M2 (tranche 1) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 (« je te laisse préparer l'épisode M2 sur le même modèle »). Scénario : `../LIGNE-MESURE.md`, section 4. Ce scénario donne les onze étapes en une ligne chacune, sans le détail phase par phase de M1 : le découpage en écrans est donc de Claude.
+
+La branche `episode-m2` part de la branche `episode-m1`, qui part elle-même de `ligne-eau`. **Fusionner dans cet ordre** : `ligne-eau`, puis `episode-m1`, puis `episode-m2`. Récupérer `episode-m2` seule suffit pour essayer les deux épisodes.
+
+**Ce que joue la tranche 1** (sept écrans) :
+
+- **L'accroche** : la pyramide vue de côté ; trois traits se touchent (le côté de la base, une face, la hauteur). Seule la hauteur ne peut pas être suivie par une corde.
+- **Le dispositif** : le Soleil se déplace au doigt sur son arc. L'ombre de la pyramide s'allonge, ou disparaît sous sa base quand le Soleil est haut. Le bâton de 2 m est dessiné à part, en grand.
+- **L'échauffement** : la règle « multiplier par 3 » (un robinet), deux ombres au même instant (une mauvaise réponse est montrée : les deux rayons ne sont plus parallèles), le triangle 6, 8, 10.
+- **Le pari** : à l'instant où l'ombre du bâton égale le bâton, l'ombre de la pyramide est-elle plus courte que sa hauteur, aussi longue, ou plus longue ?
+- **Première méthode, « le bon moment »** : régler le Soleil sur une ombre de 2 m ; l'ombre de la pyramide mesure 31,45 m ; l'application dessine la pyramide de 31,45 m que cette mesure donnerait ; le joueur touche l'endroit d'où part l'ombre ; 115,15 + 31,45 = 146,60 m.
+- **Seconde méthode, « à n'importe quelle heure »** : trois mesures à trois hauteurs du Soleil, placées sur un graphique. Comptée depuis le pied, l'ombre donne une droite qui coupe l'axe à −115,15 m ; comptée depuis le milieu de la base, la droite passe par zéro, et l'ombre de la pyramide vaut 73,3 fois celle du bâton à chaque mesure.
+- **Un écran « la suite arrive »**, qui dit que la fin n'est pas écrite.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m2/donnees.js`) :
+
+- **Le joueur règle la hauteur du Soleil, pas l'heure ni le jour** (le scénario dit « heure et jour »). L'ombre tombe toujours droit devant la pyramide ; c'est dit dans « ce qu'on admet ».
+- **Le Soleil avance par sauts** : à chaque saut, l'ombre du bâton change de 10 cm (de 0,80 m à 2,80 m). Toutes les longueurs lues tombent alors juste au centimètre, et le rapport des ombres vaut 73,3 sans arrondi. Le joueur ne voit aucun angle.
+- **31,45 m, et non 31,5 m** comme dans le scénario : au centimètre, l'addition tombe juste.
+- **Le côté de la base vaut 230,3 m**, comme dans le scénario. La page Wikipédia lue le 22 novembre écrit 230,33 m (`histoire.js`).
+- **Le décamètre est déroulé par l'application** (un bouton), et c'est annoncé. Au bon moment, l'ombre visible ne mesure que 25 unités du dessin : trop court pour un geste du doigt.
+- **L'accroche dit « on raconte que »** : on ne sait pas si Thalès a fait cette mesure. Le scénario l'écrivait au présent.
+- **La première question de l'échauffement est portée par une situation** (un robinet) : le scénario donnait les nombres seuls, 2 → 6, 5 → 15, 8 → ?
+- **Le pari a trois réponses** (le scénario : oui ou non). La manipulation répond en deux moitiés : l'ombre qu'on voit est plus courte, l'ombre entière est aussi longue.
+- **Le graphique porte l'ombre du bâton en abscisse et l'ombre de la pyramide en ordonnée.** Le scénario écrit « les points (ombre, hauteur) » ; c'est cette lecture-ci qui fait voir « la droite ne passe pas par zéro » quand on oublie la demi-base.
+- **Le joueur choisit d'où il compte l'ombre** (son pied, ou le milieu de la base), et peut changer d'avis : les points glissent sur le graphique.
+- **La scène s'arrête sur une question** : la pyramide est 73,3 fois plus haute que le bâton, et son ombre 73,3 fois plus longue ; « est-ce un hasard ? ». La hauteur tirée de ce rapport, et la formule, sont pour la suite.
+- **Trois rayons parallèles sont dessinés** dès le dispositif. L'étape « les rayons » du scénario (les deux triangles de même forme) reste à écrire.
+- **Les noms d'Hiéronyme et de Plutarque ne sont pas dits** : ils attendent la carte souvenir.
+- **Giac ne sert pas dans cette tranche.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m2/histoire.js`), sur des extraits de pages trouvés par une recherche, et non sur les pages entières : la hauteur d'origine (146,6 m) et la hauteur d'aujourd'hui (138,5 m), « la plus haute construction humaine pendant plus de 3 800 ans », le récit d'Hiéronyme chez Diogène Laërce, celui de Plutarque, les dates de Thalès.
+
+Ce qui reste à écrire : les rayons et les deux triangles (étape 6), la formule et son geste avec Giac (étape 7), le défi (étape 8), la trouvaille et sa pastille, la carte souvenir avec les deux récits, la porte.
+
+À regarder en priorité sur le téléphone :
+
+- le Soleil se saisit-il bien, et le suit-on sans que la page défile ?
+- le bâton « en grand », dans son cadre, se comprend-il sans explication ?
+- l'ombre de 2 m se trouve-t-elle facilement, au doigt comme aux boutons ?
+- l'endroit d'où part l'ombre : le joueur trouve-t-il seul, ou seulement avec le trait rouge ?
+- l'écran de la seconde méthode est long (plus de deux hauteurs d'écran à la fin) : est-ce gênant ?
+- le graphique qui descend sous zéro se lit-il ?
+- la durée de la tranche.
+
+## Ligne de la mesure, M2 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, 4.1, étapes 6 à 11.
+
+**Ce que joue la seconde partie** (six écrans, après la seconde méthode) :
+
+- **Les rayons** (étape 6) : le triangle du bâton s'agrandit avec un curseur ; son grand côté reste sur le rayon ; agrandi 73,3 fois, il recouvre le triangle de la pyramide.
+- **La formule** (étape 7) : une phrase à choisir entre trois, une formule à choisir entre trois (Giac essaie chacune sur une mesure du joueur), isoler H (un geste vérifié par Giac), puis le calcul avec ses unités : 146,60 m, à une heure quelconque.
+- **Le défi** (étape 8) : un arbre de 12 m, puis « chez toi » : trois longueurs tapées par le joueur, ou un exemple.
+- **La trouvaille** (rapport, proportion, quatrième proportionnelle, triangles semblables), **la carte souvenir** (les deux récits côte à côte, « on ne sait pas », un nom pour deux théorèmes, l'éclipse) et **la porte**, vers M3.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **La formule se choisit entre trois écritures**, au lieu de s'assembler en tuiles comme dans le scénario : des fractions en tuiles demandaient un écran à elles seules.
+- **Les rayons se règlent par un curseur** (celui du navigateur), avec un bouton « agrandir jusqu'au bout ». Les longueurs affichées pendant l'agrandissement sont calculées par l'application, et c'est dit.
+- **La mesure qui sert aux rayons et à la formule** est la première du joueur qui n'a pas été faite « au bon moment ».
+- **Le défi « chez toi »** a un exemple (un lampadaire : bâton 1,30 m, ombres 0,65 m et 4,10 m, hauteur 8,20 m) pour les jours sans soleil.
+- **La trouvaille ne dit pas « théorème de Thalès »** ; c'est la carte souvenir qui le fait, en disant que ce nom désigne un autre théorème en Allemagne et en Angleterre.
+- **La carte souvenir n'a pas d'image.** Les deux récits sont résumés, non cités.
+- **Corrigé dans la première partie** : la consigne du dispositif ne change plus pendant que le doigt tient le Soleil (elle changeait de hauteur, et le dessin aurait sauté sous le doigt).
+
+Vérifié le 22 novembre 2026 (`src/episodes/m2/histoire.js`), sur des extraits de pages trouvés par une recherche : le « théorème de Thalès » des pays de langue anglaise et de l'Allemagne (l'angle inscrit dans un demi-cercle), l'éclipse du 28 mai 585 avant notre ère chez Hérodote. La pastille « proportion » est celle du scénario, relevée le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur d'agrandissement se règle-t-il bien au doigt ? S'arrête-t-il sur 73,3 ?
+- les trois cases du défi tiennent-elles sur la largeur, clavier ouvert ?
+- la durée de l'épisode entier.
+
+## Ligne de la mesure, M3 (tranche 1) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 (« je te laisse préparer tous les épisodes de la ligne M, je testerai après »). Scénario : `../LIGNE-MESURE.md`, section 5. La branche `episode-m3` part de `episode-m2`.
+
+**Ce que joue la tranche 1** (six écrans) :
+
+- **L'accroche** : le joueur essaie le théorème de M1 sur d'autres triangles à côtés entiers (5-12-13, 8-15-17…). Chaque essai réussit. Après trois essais : « dix essais, cent, un million : est-ce une preuve ? ».
+- **Le dispositif** : la règle et le compas. Le joueur refait la première construction des *Éléments* (livre I, proposition 1) : deux cercles, un triangle aux trois côtés égaux, sans rien mesurer.
+- **L'échauffement** : le triangle dont le sommet glisse sur une parallèle (le joueur le fait glisser ; l'aire ne change pas), la somme des angles, une règle de trois.
+- **Le pari** : le joueur place les points 2 à 5 sur un cercle ; l'application colorie et compte les régions pour lui : 1, 2, 4, 8, 16. Avec un sixième point ?
+- **Les régions du sixième point** : le joueur colorie les régions une à une ; une rangée de 32 cases se remplit ; il y en a 31, la dernière case reste vide.
+- **Un écran « la suite arrive »**.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m3/donnees.js`) :
+
+- **La tranche s'arrête au milieu de la manipulation** : la preuve d'Euclide en trois gestes (glisser, tourner, glisser) n'est pas écrite. Elle va avec « les pas de la preuve » et leurs tuiles.
+- **Les six emplacements des points sont fixés par l'application** (angles 47°, 93°, 152°, 209°, 269°, 322°), choisis pour que trois cordes ne se croisent jamais au même endroit et que la plus petite région reste touchable. Le joueur « place » un point en touchant un anneau. Six points placés régulièrement ne donneraient que 30 régions (un test le vérifie).
+- **Un bouton colorie une région à la demande** (« je n'en trouve plus ») : les plus petites sont étroites pour un doigt. La fiche d'origine dit alors combien l'application en a colorié.
+- **Le pari propose 30, 31 ou 32.**
+- **L'accroche est un geste** (essayer des triangles) ; le scénario la donnait en récit. Le surnom « la chaise de la mariée » n'y est pas : il attend la preuve.
+- **Le dispositif est une construction entière**, alors que le scénario ne demandait qu'une feuille et deux outils.
+- **L'origine « démontrée » n'apparaît pas encore** : dans cette tranche, tout est compté. Elle demandera une sixième origine dans `src/lib/valeurs.js`.
+- **Giac ne sert pas dans cette tranche.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m3/histoire.js`), sur des extraits de pages trouvés par une recherche : treize livres, vers 300 avant notre ère à Alexandrie, 465 propositions (une autre source dit « environ 467 »), I.1, I.47 et I.48, « on sait peu de chose d'Euclide ».
+
+Ce qui reste à écrire : la preuve en trois gestes, les pas de la preuve, la formule (développer, avec Giac), le défi (l'angle droit sans équerre), la trouvaille, la carte souvenir, la porte.
+
+À regarder en priorité sur le téléphone :
+
+- les anneaux bleus (les points à placer, A et B, les croisements) se touchent-ils du premier coup ?
+- colorier 31 régions : est-ce un plaisir ou une corvée ? Les petites régions se touchent-elles ?
+- le sommet du triangle glisse-t-il sans que la page défile ?
+- la durée de la tranche.
+
+## Ligne de la mesure, M3 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, 5.1, étapes 5 à 11.
+
+**Ce que joue la seconde partie** (sept écrans, après les 31 régions) :
+
+- **Les trois gestes d'Euclide** (fin de l'étape 5) : le joueur tire un point rouge pour glisser le carré bleu en parallélogramme, le tourner d'un quart de tour, le glisser dans le rectangle sous le grand côté. L'aire de la pièce est affichée à chaque instant : elle ne bouge pas. L'application rejoue les trois gestes pour l'autre carré, puis sur deux autres triangles (2 et 5 ; 4 et 4).
+- **Les pas de la preuve** (étape 6) : trois pas, rouges tant qu'ils n'ont pas leur raison. Trois tuiles : « même base, même hauteur », « deux côtés égaux, et le même angle entre eux », et « ça se voit sur le dessin », que le jeu refuse en rappelant le cercle.
+- **La formule** (étape 7) : le cadre de M1, l'aire d'un triangle à choisir, puis deux gestes vérifiés par Giac (développer, retrancher 2ab). Giac refait enfin le calcul d'une traite.
+- **Le défi** (étape 8) : un segment, un point libre ; trouver quatre endroits où l'angle est droit. Le demi-cercle n'est pas dessiné : ce sont les marques du joueur qui le font apparaître. Puis « chez toi », et la méthode des deux cordes.
+- **La trouvaille** (conjecture, démonstration, théorème, axiomes, réciproque), **la carte souvenir** (les Éléments, l'édition de 1482, les surnoms de la figure, la « voie royale », un bœuf pour deux théorèmes) et **la porte**, vers M4.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **L'origine « démontrée » n'existe pas dans le code.** Le scénario (5.2) en fait le cœur de l'épisode. Ici, les pas passent du rouge au vert, et la trouvaille nomme la démonstration ; mais `src/lib/valeurs.js` n'a toujours que quatre origines. L'ajouter touche tous les épisodes : c'est une décision à prendre à part.
+- **Le joueur ne fait les trois gestes que sur un carré** ; l'application fait l'autre, et les autres triangles. Faire les six gestes au doigt aurait doublé la durée.
+- **Le mot « conjecture » est ajouté à la trouvaille** ; il n'est pas dans la liste du scénario. Le mot « postulat » y est, « définition » et « proposition » n'ont pas d'encadré.
+- **Les cinq demandes d'Euclide** sont dites en mots simples dans le bloc « ce que la preuve admet » ; la cinquième est donnée sous sa forme moderne (une seule parallèle par un point). Savoir de cours, non relu sur une source.
+- **Le bloc des admis dit aussi** que les deux raisons des tuiles sont établies plus tôt chez Euclide et ne sont pas prouvées dans l'épisode : la preuve du jeu n'est donc complète qu'à partir de ces deux résultats.
+- **La réciproque (I.48)** n'est pas démontrée dans l'épisode : la trouvaille la nomme, sans plus.
+- **La formule** suit le cadre aux quatre triangles (le premier calcul du scénario). Le second, avec le petit carré central, n'y est pas.
+- **Le défi** ne garde que le compas (le demi-cercle) et les deux cordes du Mozambique. La méthode des Kwakiutl n'y est pas : je ne l'ai pas relue.
+- **La porte** dit « quelques dizaines d'années avant lui » là où le scénario dit « cent ans » : les dates lues pour Ménechme (vers 380-320 avant notre ère) et pour Euclide (vers 300) ne donnent pas un siècle.
+- **La « voie royale »** : le jeu écrit que Proclus raconte l'histoire « plus de six siècles » après Euclide, comme la source lue ; le scénario disait sept.
+- **Non repris du scénario** : la phrase de Proclus sur l'auteur des Éléments (non relue), les « six systèmes » (5.4), la jonction avec le pendule (5.3).
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m3/histoire.js`), sur des extraits de pages trouvés par une recherche : l'édition de Ratdolt (Venise, mai 1482, plus de quatre cents figures), « plus de mille éditions », les surnoms de la figure, la « voie royale » chez Proclus et chez Stobée, le bœuf de Thalès chez Diogène Laërce, les deux cordes selon Gerdes. Les trois pastilles sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le point rouge se saisit-il bien ? Le quart de tour se fait-il d'un seul mouvement du doigt ?
+- dans le défi, le point se pose-t-il sur le demi-cercle sans effort, ou faut-il chercher au millimètre ? (réglage : `TOLERANCE_DU_DEFI`)
+- la durée de l'épisode entier : douze écrans, sans doute plus de dix minutes.
+
+## Ligne de la mesure, M4 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 6. L'épisode est sur la branche `ligne-mesure`.
+
+**Ce que joue l'épisode** (treize écrans) :
+
+- **L'accroche** : trois mots du livre d'Apollonius, qui sont aussi des mots de tous les jours. Un premier avis, non jugé ; la réponse est sur la carte souvenir.
+- **Le dispositif** : une lampe, un mur, deux vues côte à côte (de profil, et le mur de face). Le joueur allume, approche, éloigne : la tache reste ronde.
+- **L'échauffement** (le composant partagé de la ligne de l'eau) et **le pari** : combien de sortes de courbes ?
+- **La lampe** : le joueur penche la lampe, de 5° en 5° ou degré par degré. Une valeur dit à quelle hauteur finit la tache : 2 m, 11 m, 57 m… À 65°, le bord du haut du faisceau est parallèle au mur, et la tache ne se referme plus.
+- **La ficelle** : une punaise, une droite, une règle qui glisse, une ficelle. Le crayon trace la courbe.
+- **Redresser** : trois points relevés ; avec x en bas ils ne sont pas alignés, avec x × x ils le sont.
+- **Les deux distances** : un point libre ; sur la courbe les deux longueurs sont égales, au-dessus la punaise est plus près, en dessous c'est la droite.
+- **La formule** : trois écritures, essayées par Giac sur les trois points ; puis Giac compare les deux distances pour tous les points à la fois ; puis deux gestes pour isoler x.
+- **Le défi** : le réflecteur d'un phare, vu en coupe. Le joueur déplace l'ampoule et voit les rayons rebondir ; à 5 cm du fond seulement, ils repartent parallèles. Puis le calcul (Giac, avec ses unités), une antenne, et « chez toi ».
+- **La trouvaille**, **la carte souvenir** et **la porte**, vers M5.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m4/donnees.js`) :
+
+- **Le faisceau s'ouvre de 25°** de chaque côté de son axe ; la tache cesse donc de se refermer à 65°. La lampe est à 1 m du mur. Ce sont mes choix.
+- **Les rayons du défi ne sont pas dans le scénario.** Il demandait seulement le calcul. J'ai ajouté le réglage de l'ampoule, pour que la mauvaise place se voie par sa conséquence. Cela repose sur une loi admise : la lumière rebondit sur un miroir avec le même angle qu'à l'arrivée.
+- **Giac compare les carrés des deux distances**, et non les distances : l'écriture du scénario (avec `assume` et une racine carrée) n'a pas été essayée ; celle-ci rend `0` sans condition. C'est dit dans le bloc des admis.
+- **Le geste qui isole f** (pour le défi) part de l'égalité intermédiaire du geste qui isole x.
+- **Que la tache à 65° et la courbe à la ficelle soient la même courbe est admis**, et c'est dit deux fois. Les sphères de Dandelin ne sont pas citées (date non vérifiée).
+- **La trouvaille dit que le rond est une ellipse particulière.**
+- **Qui a donné les trois noms ?** Le scénario (6.4) dit « probablement Apollonius, selon Toomer ». Ce que j'ai lu le 22 novembre va dans l'autre sens : l'archive MacTutor rapporte que Toomer tient « parabole » et « hyperbole » pour plus anciens qu'Apollonius. La carte dit donc : « on les attribue d'ordinaire à Apollonius ; un historien pense que deux d'entre eux sont plus anciens ; la question reste ouverte ». L'accroche évite de dire qu'il les a donnés. **À trancher.**
+- **Non repris du scénario** : Galilée et les projectiles (date à vérifier), les jonctions avec l'oscillateur (6.3), la nuance sur la naissance des coniques (décision 14) : la carte dit seulement que Ménechme les aurait trouvées en cherchant à doubler un cube.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m4/histoire.js`), sur des extraits de pages trouvés par une recherche : les dates d'Apollonius et son surnom, les huit livres et leur transmission, les anciens noms des trois courbes (encore employés par Archimède), l'application des aires, Ménechme. Les trois pastilles et « parabole / parole » sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur de la lampe : arrive-t-on à s'arrêter sur 65° ? (les boutons « + 1° » et « − 1° » sont là pour cela) ;
+- la règle de la ficelle suit-elle bien le doigt d'un bord à l'autre ?
+- dans les deux distances, le point se pose-t-il sur la courbe sans effort ? (réglage : `PRISE_DE_LA_COURBE`) ;
+- la durée : treize écrans, sans doute plus de dix minutes.
+
+## Ligne de la mesure, M5 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 7. L'épisode est sur la branche `ligne-mesure`.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : la Terre et la Lune à l'échelle de leur distance ; où Hipparque place la Lune, et la valeur d'aujourd'hui.
+- **Le dispositif** : un cercle, deux rayons, une corde. Le joueur ouvre l'angle jusqu'au demi-tour, du doigt ou par boutons, de 7,5° en 7,5°.
+- **L'échauffement** (le composant partagé) et **le pari** : si l'angle double, la corde double-t-elle ?
+- **La table** : le joueur relève les cordes de 30°, 60° et 120°. À côté de chaque corde, la table écrit le double de la corde de l'angle moitié : 3 559,3 contre 3 438,0, puis 6 876,0 contre 5 954,8. L'application remplit ensuite les vingt-quatre lignes et trace le graphique, qui se courbe.
+- **La demi-corde** : le rayon qui passe par le milieu de la corde découpe un triangle à angle droit. Le joueur change l'angle, puis le cercle (rayon 3438 ou 60) : le rapport « demi-corde ÷ rayon » ne bouge pas. Puis les deux autres rapports.
+- **La formule** : Giac recalcule une ligne de la table avec la formule de la corde ; puis un geste isole h dans le triangle de visée.
+- **Le défi** : un arbre à 20 m. Le joueur lève sa ligne de visée jusqu'à la cime (35°), fait calculer 14,00 m, et voit que l'arbre calculé est trop court : la visée part des yeux. Puis « chez toi », avec trois cases à remplir ou un exemple.
+- **La trouvaille**, **la carte souvenir** et **la porte**, vers M6.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m5/donnees.js`) :
+
+- **La distance de la Lune : « entre 62 et 73 rayons terrestres », et non « entre 59 et 67 »** comme dans le scénario. Les sources lues le 22 novembre donnent 62 à 73 (NASA, d'après Pannekoek), ou 62 au plus près et 67 1/3 en moyenne (Ptolémée et Pappus). Le livre d'Hipparque est perdu ; le bloc des admis le dit. **À trancher.**
+- **Les touches sin et tan sont écrites dans la formule, avant la trouvaille.** La règle veut que les noms viennent à la fin ; mais une formule doit bien écrire ces rapports. Le jeu les présente comme des touches de calculatrice, et garde les noms entiers et leur histoire pour la trouvaille. Avant la formule, on dit « en face ÷ grand côté », « à côté ÷ grand côté », « en face ÷ à côté ».
+- **Le joueur ne relève que trois lignes** de la table (30°, 60°, 120°) ; l'application remplit le reste. Vingt-quatre lignes au doigt auraient pris tout l'épisode.
+- **Le rayon de 3438 est gardé, sans unité affichée.** Le bloc des admis dit d'où il vient. Il est discuté par certains historiens : le jeu dit « table reconstituée ».
+- **Le cercle de rayon 60** (celui de Ptolémée) sert de second cercle dans la demi-corde, et revient dans le bonus de la carte.
+- **L'arbre mesure 15,50 m** : 14 m au-dessus des yeux, plus 1,50 m. Le scénario disait « 14,0 m » ; l'oubli des yeux y était une nuance (7.4), j'en ai fait le cœur du défi.
+- **Le téléphone tenu comme un viseur** (décision 12) n'est pas fait : il faudrait lire les capteurs de l'appareil, et demander une permission.
+- **Le niveau « prouver »** (7.3) et la jonction avec l'épisode 4 (7.4) ne sont pas dans l'épisode.
+- **Le bonus de la carte** (60 × √2 = 84 ; 51 ; 10, les chiffres de la tablette de M1) est un calcul, vérifié par les tests ; je n'ai pas relu la valeur dans la table de Ptolémée elle-même.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m5/histoire.js`), sur des extraits de pages trouvés par une recherche : la vie d'Hipparque, ses 850 étoiles, son seul livre conservé, la table reconstituée (7,5°, 3438), la table de Ptolémée, l'histoire du mot « sinus » et ses deux attributions, Gunter (1620) et Fincke (1583). Les pastilles « trigonométrie » et « sinus » sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le point rouge du cercle se tire-t-il bien, et s'arrête-t-il sur les angles voulus ?
+- les trois cases du défi tiennent-elles sur la largeur, clavier ouvert ?
+- la demi-corde est le plus long des écrans : est-il lisible sans trop faire défiler ?
+
+## Ligne de la mesure, M6 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 8. L'épisode est sur la branche `ligne-mesure`. **Avec lui, la ligne de la mesure est écrite en entier : M1 à M6.**
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : le joueur tire une corde du doigt et lui donne une forme. Puis un premier avis, non jugé : y a-t-il une formule pour n'importe quel dessin ?
+- **Le dispositif** : un monocorde. Le joueur pince la corde, **entend la note** (le téléphone joue un son à la bonne fréquence) et lit la fréquence, mesurée pour lui.
+- **L'échauffement** (le composant partagé) et **le pari** : chevalet au milieu, la note monte-t-elle ?
+- **Les mesures** : le joueur déplace le chevalet et pince ; chaque pincement ajoute une ligne à son tableau. Puis le graphique : la fréquence en face de L se courbe ; en face de 1 ÷ L, elle s'aligne avec zéro.
+- **Les formes superposées** : la corde pincée au tiers est un triangle. Le joueur ajoute des formes simples une à une ; leur somme s'approche du triangle. La forme numéro 3 a une part nulle. Chaque forme ajoutée fait entendre sa note.
+- **La formule** : Giac calcule la vitesse sur la corde (143 m/s, avec ses unités). La règle devient une machine, f(L) : le joueur y entre une longueur jamais mesurée, la machine prévoit, le monocorde vérifie. Puis trois gestes isolent la tension T, que Giac calcule (102,2 N).
+- **Le défi** : le manche d'une guitare. Trouver 220 Hz au doigt ; retourner la machine (deux gestes) ; faire calculer la place de 165 Hz et vérifier. Puis « chez toi » : un élastique, une boîte, une règle.
+- **La trouvaille**, **la carte souvenir** et **la porte**, qui reste fermée : c'est celle du calcul différentiel.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m6/donnees.js`) :
+
+- **Le son.** Le téléphone joue un son simple à la fréquence mesurée (`src/episodes/m6/son.js`). Ce n'était pas dans le scénario, qui parle seulement d'une fréquence « mesurée pour le joueur ». Le son n'a été vérifié que par l'absence d'erreur dans le script : **je ne l'ai pas entendu.** Si le téléphone le refuse, le jeu continue sans lui.
+- **La masse par mètre de la corde : 5 g.** Le scénario ne donne pas ce nombre ; il fallait en choisir un pour calculer la tension. C'est un ordre de grandeur plausible, que je n'ai pas vérifié sur une source.
+- **La formule arrive en deux temps** : d'abord f = v ÷ (2L), tirée de la droite ; ensuite la formule entière avec T et μ, qui est admise.
+- **La citation d'Euler est remplacée par une paraphrase.** Le scénario donne sa phrase de 1748 entre guillemets ; je l'ai lue dans une traduction anglaise récente, et j'ai préféré dire l'idée avec nos mots, sans guillemets.
+- **« Tout à fait charmé »** (la lettre de 1746) n'est pas cité : je n'ai pas relu cette phrase.
+- **La date du mémoire de d'Alembert** : le jeu dit seulement « le volume de l'Académie de Berlin pour l'année 1747 ». Les sources lues donnent 1749 ou 1750 pour l'impression ; le jeu n'en dit rien.
+- **La dispute entre d'Alembert, Euler et Daniel Bernoulli** est le bonus de la carte : c'est la réponse à la question de l'accroche. Elle est racontée en trois phrases, sans dates.
+- **Dirichlet (1837)** n'est pas dans la carte : la date n'a pas été relue.
+- **L'hypothèse d'une erreur de copie** pour les marteaux de Pythagore n'est pas reprise (non relue).
+- **Le niveau « prouver »** (8.3) et les jonctions avec l'oscillateur (8.4) ne sont pas dans l'épisode.
+- **La porte ne mène à aucun épisode** : elle dit que la ligne s'arrête là.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m6/histoire.js`), sur des extraits de pages trouvés par une recherche : la lettre du 2 octobre 1746 et sa redécouverte (Hug et Steiner, 2015), le mémoire de d'Alembert, la définition d'Euler en 1748 et le mot « fonction » chez Leibniz en 1673, la loi de Mersenne (1636), la légende des marteaux chez Nicomaque. Les pastilles « fonction » et « algèbre » sont celles du scénario, relevées le 19 novembre.
+
+**Corrigé dans M3, M4 et M5 au passage** : sur un ordinateur, un glissement à la souris pouvait sélectionner du texte, et le navigateur arrêtait alors le geste. Tous les dessins qu'on fait glisser portent maintenant `user-select: none`. Sur un téléphone, cela évite aussi qu'un appui long sélectionne un chiffre.
+
+À regarder en priorité sur le téléphone :
+
+- **le son** : l'entend-on ? Est-il agréable ? Monte-t-il bien d'une octave à la moitié de la corde ?
+- le chevalet se pose-t-il bien sur les repères 1/2, 2/3 et 3/4 ?
+- dans le défi, trouve-t-on 220 Hz sans s'énerver ?
+
+## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
+
+Décisions de Jérôme (20 novembre 2026) : **la paillasse en 3D tout de suite**, et **C1 puis C2** d'abord. Scénarios : `../LIGNE-CHIMIE-EAU.md` (section 6) et `../LIGNES-COURANT-EAU-SCENARIOS.md` (sections 9 et 10).
+
+**La paillasse 3D.** Bibliothèque three.js **0.187.0** (licence MIT, version épinglée), chargée **seulement** quand un épisode de l'eau l'affiche (un morceau à part de 188 Ko compressés ; les autres épisodes ne le téléchargent pas). Le monde est en logique pure dans `src/lib/paillasse.js` (atomes, trous, liaisons simples et doubles, molécules entières, bilan, formules) ; la vue, `src/composants/Paillasse3D.svelte`, dessine et transmet les gestes :
+- **décrocher** : maintenir le doigt sur la poignée d'une liaison ; un anneau se remplit, le téléphone vibre par petites secousses ; une liaison double résiste deux fois plus longtemps ;
+- **accrocher** : toucher une boule, puis une autre ; un éclair et une vibration brève ;
+- **tourner** : glisser sur le fond ;
+- chaque atome et chaque liaison a un **vrai bouton** superposé (doigt, lecteur d'écran, scripts d'essai) ;
+- **sans WebGL**, la paillasse devient une liste de boutons : les mêmes gestes, sans le dessin.
+
+**Pour l'essai sur ordinateur** : le Chrome sans écran du serveur n'a pas de WebGL par défaut ; il en a avec `--enable-unsafe-swiftshader --ignore-gpu-blocklist --enable-webgl --use-gl=angle --use-angle=swiftshader --disable-gpu-sandbox` (rendu logiciel, lent : les scripts attendent que les boules se posent).
+
+Recommandations des scénarios appliquées par Claude, **à valider par Jérôme** :
+- l'étape « flèches » devient le **bilan** (un tableau des atomes avant et après) ; une quatrième origine des valeurs, **comptée** (bleu), pour un nombre d'atomes ;
+- **on n'ajoute que des molécules entières** (« ajouter un atome d'oxygène » est refusé, avec son explication) ; « hydrogène » pour l'atome, « dihydrogène » pour le gaz ;
+- **pas d'enveloppe scellée** de C1 vers C4 : le jeu ne garde rien d'un épisode à l'autre ;
+- **pas d'expérience d'électrolyse à la maison** : aucun protocole sûr n'a été trouvé dans une source d'enseignement ; à faire relire avant d'en proposer un ;
+- **C1** : les tubes se remplissent (37 et 18 mL lus au bout de 10 min, rapport 2,06 calculé par Giac), l'oxygène orphelin d'une seule molécule d'eau, le bilan compté, 2 H₂O → 2 H₂ + O₂ par les coefficients (H₄O₂ refusé : on ne change jamais une formule), le défi du sous-marin (20 et 20) ;
+- **C2** : le pari (1 dioxygène), défaire coûte puis refaire rend, la cuillère d'eau (1,50 g pour 3 L de gaz), l'équation retournée (une équation a un sens), le défi Apollo (6 et 3) et un seul nombre d'énergie (29 km pour 1 kg).
+
+**Sources relues le 20 novembre 2026** : Electrochemical Society (Carlisle chirurgien, Nicholson chimiste-ingénieur, Banks, la goutte, Ritter qui recueille les gaz séparément) ; Royal Society (lettre de Volta datée du 20 mars, lue le 26 juin 1800) ; Kim, Paik et Rhee 2021 (graphite) ; A. Cook (sous-marins) ; Cavendish, Phil. Trans. 1784 ; Sabers en acció (février 1785, Meusnier et Mégnié, 82 et 86) ; Smithsonian (Apollo, « la plus grande partie » de l'eau) ; APS (Grove 1842) ; NIST (285,83 kJ/mol) ; TLF. **Non retenus faute de source primaire lue** : le 30 avril, les 17 demi-couronnes, la présence de Blagden à l'expérience.
+
+À regarder en priorité sur le téléphone : **la fluidité de la 3D**, l'appui long sur les liaisons (assez long ? trop ?), la précision du toucher sur les boules, la vibration, et le chargement de three.js sur une connexion lente.
+
+**Relecture indépendante du 20 novembre 2026.** Tous les calculs ont été refaits : justes, sauf deux, corrigés. Corrigés :
+
+- *Bloquant, calcul* : les 2,02 volumes de Cavendish supposent 21 % de dioxygène dans l'air (admis), pas « un cinquième » (qui donnerait 2,12).
+- *Bloquant* : « la pesée de Lavoisier à 25 % près » n'était vrai que d'une des deux mesures ; la carte dit maintenant « l'une d'environ un quart, l'autre de plus de 40 % ».
+- *Bloquant* : « grand tube, petit tube » contredisait le dessin (deux tubes égaux) et dévoilait le pari ; c'est « tube 1, tube 2 », et ce que contient chaque tube n'est dit qu'après la lecture des volumes.
+- *Important, paillasse* : le composant ne crée plus rien s'il disparaît pendant le chargement de three.js, et rend son contexte WebGL tout de suite (les téléphones en limitent le nombre) ; les poignées des liaisons sont posées à côté de leur milieu, pour ne plus se cacher sous les boules ; la paillasse laisse défiler la page au doigt (rotation horizontale seulement) ; un éclair aussi quand une liaison devient double ; l'appui long garde le doigt (capture du pointeur), la vibration dure tout l'effort ; un choix oublié si l'atome disparaît ; la liste de secours montre les trous libres et distingue un échec de chargement.
+- *Important* : le bilan fait compter le joueur (un compteur par case, vérifié) : l'origine « comptée » n'est plus un affichage tout fait.
+- *Important* : l'hypothèse « deux fois plus de molécules, deux fois plus de volume » est admise au moment où la paillasse la suggère ; la cuillère d'eau devient « une trentaine de gouttes, le tiers d'une cuillère à café », avec « 1 mL d'eau pèse 1 g » et « les molécules d'un gaz sont très écartées » en valeurs et phrases admises ; l'énergie du défi Apollo a son origine (deux valeurs admises, une calculée) ; C2 répond au pari « plus d'énergie qu'on n'en a dépensé » : jamais plus, en vrai un peu moins.
+- *Important, histoire* : « aucune source lue ne leur attribue ce rapport » (Carlisle et Nicholson) ; « électrolyse » formé par Faraday avec l'aide de Whewell.
+- *Mineurs* : relectures du pari de C2 (un dioxygène entier en trop) ; « plus de cent vingt ans » ; Lavoisier « le premier à l'expliquer sans phlogistique » ; « un courant qui dure » ; le sulfate de sodium « n'est pas transformé » ; la pile à combustible « sans flamme » ; des boutons ±5 au défi du sous-marin ; une astuce au défi Apollo ; l'échauffement de C2 ne suppose plus l'épisode 6b joué ; la trouvaille de C1 nomme la formule et l'indice (atome et molécule étaient nommés dès le dispositif).
+- *Restent* : l'anneau de focus des poignées au clavier (masqué par leur forme) ; les animations en JavaScript ne suivent pas encore « réduire les animations ».
 
 ## Épisodes 7a et 7b : ce qui est décidé, ce qui reste à valider
 
@@ -365,12 +974,18 @@ src/lib/                   la logique pure, sans affichage
   temps.js                   faire avancer le temps d'une expérience, lire le chronomètre
   horloge.svelte.js          la boucle qui fait avancer le temps, image après image
   giac.js                    charger Giac et lui parler
+  couplage.js                deux masses reliées par un petit ressort (épisode V1) : positions, énergies, forces
+  file.js                    la file de masses et de ressorts (épisode V2) : la règle des voisins, un pas de calcul, le chronométrage
+  corde.js                   la corde tendue (épisode V3) : célérité, fréquences, corde pincée, corde secouée à un bout
+  air.js                     l'air qui porte le son (épisode V4) : Newton, Laplace, la température, le piston, la pompe
+  interferences.js           deux ondes au même endroit (épisodes V5 et V6) : trajets, flèches, niveau au micro, battements, franges
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
 src/composants/            les morceaux d'écran réutilisables
   EnTete.svelte              le bandeau d'un épisode, avec le retour à l'accueil
   Chronometre.svelte         l'affichage du chronomètre
+  Question.svelte            une question au milieu d'une scène : une bonne réponse, un commentaire par réponse (ligne de la vague)
   BancDeMesure.svelte        le montage et son chronomètre : tirer, lâcher, compter les allers-retours
   CourbesTemps.svelte        des courbes en fonction du temps, superposées
   Pendule.svelte             le dessin du pendule et de son rapporteur
@@ -392,6 +1007,117 @@ src/episodes/ep6b/         l'épisode 6b, « Le clou de Galilée »
 src/lib/liaison.js         le monde des épisodes 7a et 7b : la lumière qui pousse, le spectre, la liaison de Morse
 src/episodes/ep7a/         l'épisode 7a, « La liaison-ressort » (Molecule et Spectre servent aussi au 7b)
 src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
+src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaisons, molécules, bilan, équations
+src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
+src/episodes/c1/, c2/      les épisodes C1 « Défaire l'eau » et C2 « Refaire l'eau »
+src/lib/geoplan.js         le monde de l'épisode M1 : les carreaux, le carré penché, l'angle, la base soixante
+src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (entier)
+  EpisodeM1.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; la tablette et ses sources
+  dessin.js                  deux outils pour les dessins : écrire des points, suivre le doigt
+  Grille.svelte              le quadrillage du géoplan
+  Clous.svelte, Tablette.svelte   un nombre écrit en clous ; la tablette et ses quinze lignes
+  TroisCarres.svelte         le triangle et ses trois carrés, dont on pousse le sommet
+  Accroche, Dispositif, Echauffement, ScenePari, SceneCompter, SceneJauge   (première partie)
+  SceneBaguettes, SceneDecoupage, SceneFormule, SceneIsoler, SceneLogique,
+  Defi, Trouvaille, CarteSouvenir, Porte                                    (seconde partie)
+src/lib/ombres.js          le monde de l'épisode M2 : le Soleil, l'ombre d'un objet, l'ombre qui dépasse d'une pyramide, la droite par des points
+src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (entier)
+  EpisodeM2.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; la pyramide, Thalès et leurs sources
+  Paysage.svelte             le dessin partagé : la pyramide, le Soleil qu'on déplace, les ombres, le bâton en grand
+  BoutonsDuSoleil.svelte     « Plus haut » et « Plus bas », pour qui ne veut pas glisser le doigt
+  GraphiqueOmbres.svelte     le graphique des deux ombres, dont l'axe descend sous zéro
+  Accroche, Dispositif, Echauffement, ScenePari, SceneBonMoment, SceneHeures   (première partie)
+  SceneRayons, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte           (seconde partie)
+src/lib/regions.js         le monde de l'épisode M3 : points sur un cercle, cordes, régions du disque, leur nombre
+src/lib/euclide.js         la figure d'Euclide : le triangle, ses trois carrés, la pièce à chaque instant des trois gestes
+src/episodes/m3/           l'épisode M3, « La figure qui prouve »
+  EpisodeM3.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Euclide, les Éléments et leurs sources
+  Cercle.svelte              le dessin partagé : le cercle, ses points, ses cordes, ses régions coloriées
+  FigureEuclide.svelte       le dessin partagé : la figure d'Euclide, ses pièces, sa poignée rouge
+  Accroche, Dispositif, Echauffement, ScenePari, SceneRegions                 (première partie)
+  SceneEuclide, ScenePas, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte (seconde partie)
+src/lib/coniques.js        le monde de l'épisode M4 : la tache d'une lampe sur un mur, la courbe à la ficelle, la lumière qui rebondit
+src/episodes/m4/           l'épisode M4, « Le cône coupé »
+  EpisodeM4.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Apollonius, les Coniques et leurs sources
+  Lampe.svelte               le dessin partagé : la lampe de profil, et le mur de face avec sa tache
+  dessin.js                  le quadrillage de la courbe à la ficelle : des carreaux aux unités du dessin
+  Accroche, Dispositif, ScenePari, SceneLampe, SceneFicelle, SceneRedresser   (jusqu'à la manipulation)
+  SceneDistances, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte        (la suite)
+src/lib/cordes.js          le monde de l'épisode M5 : la corde d'un angle, la table, les trois rapports, la visée d'un arbre
+src/episodes/m5/           l'épisode M5, « La table des cordes »
+  EpisodeM5.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Hipparque, sa table perdue et leurs sources
+  Cercle.svelte              le dessin partagé : le cercle, ses deux rayons, la corde, le triangle de la demi-corde
+  Accroche, Dispositif, ScenePari, SceneTable, SceneDemiCorde, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
+src/lib/monocorde.js       le monde de l'épisode M6 : la loi des cordes, la corde pincée et ses formes simples
+src/episodes/v1/           l'épisode V1, « Deux horloges qui s'accordent » (ligne de la vague)
+  EpisodeV1.svelte           le chef d'orchestre : les douze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Huygens, Georgia Tech, la pastille, et leurs sources
+  DeuxMasses.svelte          le dessin du montage : murs, ressorts, masses, flèches
+  JaugeTrois.svelte          la jauge d'énergie à trois parts
+  Accroche, Dispositif, ScenePari, SceneEchange, SceneEnsemble, SceneFleches,
+  SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v2/           l'épisode V2, « La file de ressorts » (ligne de la vague)
+  EpisodeV2.svelte           le chef d'orchestre : les onze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Jean Bernoulli, Lagrange, la ola, les pastilles, et leurs sources
+  simulation.svelte.js       la file qui vit à l'écran : le poussoir, la main, le guet des repères
+  File.svelte                le dessin de la file : masses, repères, voisines, flèches
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneFleches, SceneFormule,
+  Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v3/           l'épisode V3, « La note de la corde » (ligne de la vague)
+  EpisodeV3.svelte           le chef d'orchestre : les douze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Mersenne, Vincenzo Galilei, Sauveur, Melde, Hertz, et leurs sources
+  Corde.svelte               le dessin de la corde : poulie, poids, chevalet, enveloppe, nœuds et ventres
+  CordePincee.svelte         la corde qu'on pince : le ralenti, l'extinction, le son
+  CordeSecouee.svelte        la corde dont une main secoue le bout, à une cadence réglable
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneRetour, SceneFuseaux,
+  SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v4/           l'épisode V4, « Le son a besoin d'air » (ligne de la vague, épisode d'enquête)
+  EpisodeV4.svelte           le chef d'orchestre : les dix étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Boyle, Newton, 1738, Laplace, 1822, Colladon, et leurs sources
+  sons.js                    les bruits de l'épisode : tic-tac, coup de canon, tonnerre
+  Cloche.svelte              le dessin de la pompe à air : la cloche, la montre, les points d'air
+  Nuit.svelte                le dessin de la nuit : deux collines, la lueur, le bruit en route
+  Piston.svelte              le dessin du piston, qui glisse lentement ou d'un coup
+  Accroche, SceneNewton, SceneCanon, SceneLaplace, SceneMesure, Defi,
+  Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (ligne de la vague)
+  EpisodeV5.svelte           le chef d'orchestre : les onze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Young, Lueg, les pastilles, et leurs sources
+  sons.js                    le son du micro (une note qui suit l'aiguille), et les deux cordes jouées ensemble
+  Cuve.svelte                la cuve à ondes, dessinée sur une toile (<canvas>)
+  Salle.svelte               la salle vue de dessus : haut-parleurs, rail, micro que l'on tire
+  Aiguille.svelte            la jauge du niveau du son
+  DeuxFleches.svelte         deux flèches mises bout à bout, et leur somme
+  Battements.svelte          la force du son pendant une seconde
+  Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
+  Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v6/           l'épisode V6, « La lumière fait des franges » (ligne de la vague, épisode d'enquête)
+  EpisodeV6.svelte           le chef d'orchestre : les dix étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Young en 1803 et 1807, Fresnel, Poisson, Arago, et leurs sources
+  Prevision.svelte           les deux prévisions, vues de dessus : des grains, ou une onde
+  Franges.svelte             l'écran vu de face, colorié tranche par tranche, et sa règle
+  Mesureur.svelte            viser deux franges, compter les intervalles, calculer le pas
+  Triangles.svelte           la figure des deux triangles de même forme
+  OmbreDuDisque.svelte       l'ombre d'un disque, et le point brillant en son centre
+  Accroche, SceneYoung, SceneMesure, SceneTriangles, Defi, SceneFresnel,
+  Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/m6/           l'épisode M6, « La machine à prévoir »
+  EpisodeM6.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
+  Monocorde.svelte           le dessin partagé : la planche, la corde, le chevalet qui glisse, la règle
+  son.js                     faire jouer une note au téléphone, à une fréquence donnée
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneFormes, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -498,6 +1224,20 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 6b (`ep6b`) : `accroche`, `dispositif`, `echauffement`, `clou`, `effort`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 7a (`ep7a`) : `accroche`, `dispositif`, `echauffement`, `pari`, `rythme`, `mur`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
+- Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `euclide`, `pas`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M4 (`m4`) : `accroche`, `dispositif`, `echauffement`, `pari`, `lampe`, `ficelle`, `redresser`, `distances`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M5 (`m5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `table`, `demicorde`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M6 (`m6`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `formes`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V1 (`v1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `echange`, `ensemble`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V2 (`v2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V3 (`v3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `retour`, `fuseaux`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V4 (`v4`) : `accroche`, `echauffement`, `newton`, `canon`, `laplace`, `mesure`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V5 (`v5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `releves`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V6 (`v6`) : `accroche`, `echauffement`, `young`, `mesure`, `triangles`, `defi`, `fresnel`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

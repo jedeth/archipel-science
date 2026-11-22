@@ -2,7 +2,8 @@
   LES VALEURS ET LEUR ORIGINE
   ===========================
   Règle du jeu (CADRAGE.md, « Origine des valeurs ») : toute valeur affichée porte
-  une unité et une ORIGINE. Il y a trois origines possibles :
+  une unité et une ORIGINE. Il y a quatre origines possibles (la quatrième, « comptee »,
+  depuis la ligne de l'eau, voir ORIGINES) :
 
     - "lue"      : relevée sur un instrument (une règle, un chronomètre) ;
     - "calculee" : obtenue par une opération à partir d'autres valeurs, ses "parents" ;
@@ -34,14 +35,18 @@
 export const ORIGINES = {
   LUE: "lue",
   CALCULEE: "calculee",
-  ADMISE: "admise"
+  ADMISE: "admise",
+  // (ligne de l'eau, LIGNE-CHIMIE-EAU.md, décision 3) Un nombre d'objets compté un par un,
+  // des atomes par exemple : exact, sans incertitude, ce qui le distingue d'une valeur lue.
+  COMPTEE: "comptee"
 };
 
 // Le mot montré au joueur pour chaque origine.
 export const LIBELLES_ORIGINE = {
   lue: "valeur lue",
   calculee: "valeur calculée",
-  admise: "valeur admise"
+  admise: "valeur admise",
+  comptee: "valeur comptée"
 };
 
 // Un compteur qui donne un numéro différent à chaque valeur créée.
@@ -73,6 +78,11 @@ function creerValeur(origine, description) {
 // Une valeur relevée sur un instrument.
 export function creerValeurLue(description) {
   return creerValeur(ORIGINES.LUE, description);
+}
+
+// Une valeur comptée un par un (des atomes) : exacte.
+export function creerValeurComptee(description) {
+  return creerValeur(ORIGINES.COMPTEE, description);
 }
 
 // Une valeur acceptée sans la mesurer.
@@ -155,7 +165,9 @@ export function nombreEnLatex(valeur) {
   }
   // Le signe % ouvre un commentaire en LaTeX : on l'écrit \% (épisode 6a, des pourcentages).
   // Le µ n'est pas dans la police droite de KaTeX : on l'écrit \mu (épisode 7, des micromètres).
-  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{") + "}";
+  // Le signe ° n'est pas un caractère de formule : on l'écrit ^{\circ}, un petit rond en
+  // exposant (épisode V4, des degrés Celsius).
+  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{").replace("°", "}^{\\circ}\\mathrm{") + "}";
 }
 
 // Écrit la valeur complète en LaTeX : \ell_1 = 16{,}9\,\mathrm{cm}.

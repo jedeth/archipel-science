@@ -263,6 +263,8 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 
 ## 7. Suite prévue
 
+- **Ligne de l'eau** : la paillasse 3D (three.js) et les épisodes C1 et C2 **écrits le 20 novembre 2026** ; l'essai 3D sur le téléphone reste à faire par Jérôme. C3 et C4 sont scénarisés.
+
 - **POC** : test du premier jour (Giac en WebAssembly dans la WebView Android), puis développement de l'épisode 1.
 - Déclarer, pour l'épisode 1, l'origine de chaque valeur de départ (lue ou admise) et les lois utilisées. C'est un choix de concepteur, à faire avec Jérôme.
 - Épisodes 6a et 6b (pendule, bascule vers l'énergie potentielle de pesanteur) **écrits le 20 novembre 2026**, à essayer sur le téléphone ; épisodes 7a et 7b (la liaison-ressort, l'hydrogène lourd) **écrits le 20 novembre 2026** : toute la zone de l'oscillateur harmonique est codée, à essayer sur le téléphone.
