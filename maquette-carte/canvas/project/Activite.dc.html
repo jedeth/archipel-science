@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Une activité sur un ordinateur, en deux volets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1d5fbf}a:hover{color:#16498f}
+</style>
+</helmet>
+<div style="box-sizing: border-box; max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; background: #f7f5ef; color: #1f2430; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 24px; background: #ffffff; border-bottom: 1px solid #c9c4b8">
+<a href="Ordinateur.dc.html" style="display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: none">La carte</a>
+<h1 style="margin: 0; font-size: 20px; font-weight: 800">La note de la corde</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; font-weight: 600; color: #5c6370">
+<span>Accroche</span>
+<span aria-hidden="true">·</span>
+<span>Dispositif</span>
+<span aria-hidden="true">·</span>
+<span>Échauffement</span>
+<span aria-hidden="true">·</span>
+<span>Pari</span>
+<span aria-hidden="true">·</span>
+<span style="padding: 4px 10px; border-radius: 12px; background: #1f2430; color: #ffffff">Mesures</span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8"></span>
+<span>7 étapes à venir</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px">
+<div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 600px; padding: 32px; border: 2px dashed #8a8577; border-radius: 10px; background: #ffffff; text-align: center">
+<p style="margin: 0; font-size: 22px; font-weight: 800">Le dessin de l'expérience</p>
+<p style="margin: 0; max-width: 460px; font-size: 16px; line-height: 1.5; color: #5c6370">La corde, son poids, le chevalet. C'est le dessin du téléphone : il grandit avec la fenêtre et reste en place quand le volet de droite défile.</p>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 16px; border: 1px solid #c9c4b8; border-radius: 10px; background: #ffffff; font-size: 16px; line-height: 1.5">Tu peux changer le poids, et poser un chevalet au milieu de la corde. Chaque pincement remplit une ligne du tableau. <strong>Remplis les quatre lignes : règle, puis touche « Pincer ».</strong></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid #c9c4b8; border-radius: 10px; background: #ffffff">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 80px; font-size: 15px; font-weight: 700">Poids</span>
+<span aria-hidden="true" style="flex: 1 1 0; height: 44px; border: 1px solid #8a8577; border-radius: 22px; background: #f0eee6"></span>
+<span aria-hidden="true" style="flex: 1 1 0; height: 44px; border: 1px solid #8a8577; border-radius: 22px; background: #f0eee6"></span>
+<span aria-hidden="true" style="flex: 1 1 0; height: 44px; border: 1px solid #8a8577; border-radius: 22px; background: #f0eee6"></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 80px; font-size: 15px; font-weight: 700">Chevalet</span>
+<span aria-hidden="true" style="flex: 1 1 0; height: 44px; border: 1px solid #8a8577; border-radius: 22px; background: #f0eee6"></span>
+<span aria-hidden="true" style="flex: 1 1 0; height: 44px; border: 1px solid #8a8577; border-radius: 22px; background: #f0eee6"></span>
+</div>
+<button type="button" style="min-height: 48px; border: 0; border-radius: 24px; background: #1d5fbf; color: #ffffff; font-size: 16px; font-weight: 700; cursor: pointer">Pincer</button>
+<p style="margin: 0; font-size: 15px; color: #5c6370">Le compteur attend.</p>
+<table style="width: 100%; border-collapse: collapse; font-size: 15px">
+<thead>
+<tr><th style="padding: 8px; border-bottom: 2px solid #1f2430; text-align: left">La corde</th><th style="padding: 8px; border-bottom: 2px solid #1f2430; text-align: left">Cadence</th></tr>
+</thead>
+<tbody>
+<tr><td style="height: 20px; padding: 8px; border-bottom: 1px solid #c9c4b8"></td><td style="padding: 8px; border-bottom: 1px solid #c9c4b8"></td></tr>
+<tr><td style="height: 20px; padding: 8px; border-bottom: 1px solid #c9c4b8"></td><td style="padding: 8px; border-bottom: 1px solid #c9c4b8"></td></tr>
+<tr><td style="height: 20px; padding: 8px; border-bottom: 1px solid #c9c4b8"></td><td style="padding: 8px; border-bottom: 1px solid #c9c4b8"></td></tr>
+<tr><td style="height: 20px; padding: 8px"></td><td style="padding: 8px"></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1320,"height":760}}'>
+// Cet artboard est un schéma de mise en page : il n'a rien à calculer.
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
