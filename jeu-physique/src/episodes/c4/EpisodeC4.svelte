@@ -21,12 +21,18 @@
   import CarteSouvenir from "./CarteSouvenir.svelte";
   import Porte from "./Porte.svelte";
   import { QUESTIONS_DE_L_ECHAUFFEMENT } from "./donnees.js";
+  import { progression } from "../../lib/progression.svelte.js";
 
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
   // Relecture du 22/11 : l'ammoniac (le défi) passe avant Karlsruhe, il verrouille le comptage.
   const ETAPES = ["accroche", "dispositif", "echauffement", "dalton", "gaylussac", "avogadro", "defi", "karlsruhe", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS : arrivé à la porte, l'épisode est « traversé » (voir C1).
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("c4");
+  });
 
   function etapeFinie() {
     const numero = ETAPES.indexOf(etape);

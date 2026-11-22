@@ -43,6 +43,10 @@ export const PICTOS = {
   c1: "<path class=\"c\" d=\"M5 5v13a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V5\"/><path class=\"p\" d=\"M5 10h14v8a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18Z\"/><circle class=\"c\" cx=\"9\" cy=\"15.5\" r=\"1.4\"/><circle class=\"c\" cx=\"14.5\" cy=\"16.5\" r=\"1.7\"/><circle class=\"c\" cx=\"12\" cy=\"12.5\" r=\"1.1\"/><path class=\"t\" d=\"M3.5 5h17\"/>",
   // Deux gaz qui font de l'eau : une goutte et une étincelle.
   c2: "<path class=\"p\" d=\"M10.5 4q6.5 8.5 6.5 12.5a6.5 6.5 0 0 1-13 0q0-4 6.5-12.5Z\"/><path class=\"t\" d=\"M19.5 2v5M17 4.5h5M8 16.5q.3 2.4 2.6 3\"/>",
+  // La buée sous la casserole : une casserole, des gouttes, une flamme.
+  c3: "<path class=\"p\" d=\"M4 3.5h15v4H4Z\"/><path class=\"t\" d=\"M19 5.5h3.5\"/><circle class=\"c\" cx=\"8.5\" cy=\"10.3\" r=\"1.1\"/><circle class=\"c\" cx=\"14.5\" cy=\"10.6\" r=\"1.1\"/><path class=\"p\" d=\"M11.5 22c-3.2 0-4.8-2.2-4.8-4.4 0-2.6 2.4-3.4 2.8-5.6 1.4 1 1.9 2.2 1.9 3.4.8-.6 1.3-1.5 1.5-2.5 1.8 1.4 3.4 2.9 3.4 4.7 0 2.2-1.6 4.4-4.8 4.4Z\"/>",
+  // L'enquête de l'eau : deux éprouvettes retournées sur une cuve, pleines de gaz.
+  c4: "<path class=\"c\" d=\"M4.5 18V5.5a2.5 2.5 0 0 1 5 0V18\"/><path class=\"p\" d=\"M4.5 12.5V5.5a2.5 2.5 0 0 1 5 0v7Z\"/><path class=\"c\" d=\"M14.5 18V5.5a2.5 2.5 0 0 1 5 0V18\"/><path class=\"p\" d=\"M14.5 9V5.5a2.5 2.5 0 0 1 5 0V9Z\"/><path class=\"t\" d=\"M2 15v6h20v-6M2 17h20\"/>",
   // ---- la mesure ----
   // Le carré de la diagonale : une tablette d'argile et ses clous.
   m1: "<rect class=\"p\" x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3.5\"/><path class=\"t\" d=\"M7 7.5l1.2 2.4 1.2-2.4M11 7.5l1.2 2.4 1.2-2.4M15 7.5l1.2 2.4 1.2-2.4M7 13l1.2 2.4 1.2-2.4M11 13l1.2 2.4 1.2-2.4M15.5 13.2h2.5\"/>",

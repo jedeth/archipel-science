@@ -50,9 +50,11 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 
 **Ce que fait la carte**
 
+- **L'île de l'eau a ses quatre étapes** (ajout du 22 novembre au soir, quand C3 et C4 sont arrivés sur `main`). Le sentier contourne l'étang de C1 à C3 par la droite, puis descend en zigzag jusqu'à C4 ; un chemin de traverse en fait le tour par la gauche. Un grand tour de l'étang, avec C4 au quatrième coin, ne tenait pas dans la largeur d'un téléphone. C3 et C4 se marquent « traversés » à leur porte, comme les autres. Titres avant la trouvaille : « La buée sous la casserole », « L'enquête de l'eau ». Pictogrammes : une casserole sur sa flamme, deux éprouvettes retournées.
+
 - Trois états par épisode, ceux de `CARTE.md` : traversé (étoile, sentier doré), ouvert (cerne orange), en vue (gris). Le premier épisode de chaque île est ouvert d'emblée.
 - Toucher une étape montre sa fiche : titre, début du résumé, état, bouton.
-- **Les liens.** Dix-neuf liens relient des épisodes de lignes différentes : dix viennent de `CARTE.md` (5.1 et 5.2), neuf de `LIGNE-ONDES.md` (8.1). Chaque étape porte une lanterne par lien. Toucher une étape trace ses liens : un arc doré si les deux épisodes sont traversés, gris sinon. La phrase d'un lien ne s'affiche qu'une fois le lien allumé ; avant, on ne lit que le titre de l'autre épisode.
+- **Les liens.** Vingt liens relient des épisodes de lignes différentes : onze viennent de `CARTE.md` (5.1 et 5.2), neuf de `LIGNE-ONDES.md` (8.1). Le onzième, 7b – C4 (« O7 – C4, la liaison que le doigt étire »), a été ajouté avec C3 et C4. Chaque étape porte une lanterne par lien. Toucher une étape trace ses liens : un arc doré si les deux épisodes sont traversés, gris sinon. La phrase d'un lien ne s'affiche qu'une fois le lien allumé ; avant, on ne lit que le titre de l'autre épisode.
 - Un pion marque le dernier épisode ouvert. Sur un téléphone, la carte s'ouvre à sa hauteur.
 - Sur un écran d'au moins 900 points de large, plus large que haut : les îles côte à côte, la fiche et une légende dans un volet à droite. Les épisodes, eux, restent dans la colonne du téléphone.
 - La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
