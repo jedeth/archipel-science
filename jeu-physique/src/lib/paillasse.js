@@ -23,7 +23,8 @@
 export const ELEMENTS = {
   H: { nom: "hydrogène", trous: 1, couleur: "#f4f4f4", rayon: 0.32 },
   O: { nom: "oxygène", trous: 2, couleur: "#d6453d", rayon: 0.46 },
-  C: { nom: "carbone", trous: 4, couleur: "#3a3f47", rayon: 0.46 }
+  C: { nom: "carbone", trous: 4, couleur: "#3a3f47", rayon: 0.46 },
+  N: { nom: "azote", trous: 3, couleur: "#3f6fd1", rayon: 0.44 }
 };
 
 // Les molécules que le jeu sait ajouter, et leurs liaisons (indices dans la liste d'atomes).
@@ -32,7 +33,12 @@ export const GABARITS = {
   O2: { atomes: ["O", "O"], liaisons: [[0, 1, 2]] },
   H2O: { atomes: ["O", "H", "H"], liaisons: [[0, 1, 1], [0, 2, 1]] },
   CH4: { atomes: ["C", "H", "H", "H", "H"], liaisons: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]] },
-  CO2: { atomes: ["C", "O", "O"], liaisons: [[0, 1, 2], [0, 2, 2]] }
+  CO2: { atomes: ["C", "O", "O"], liaisons: [[0, 1, 2], [0, 2, 2]] },
+  // (C4) La boîte de Dalton, 1808 : l'oxygène n'y a qu'un trou, et l'eau est HO.
+  HO_DALTON: { atomes: [{ element: "O", trous: 1 }, "H"], liaisons: [[0, 1, 1]] },
+  // Des boules seules, pour l'étape Dalton (C4) : la boîte de 1808 n'est pas faite de molécules.
+  O_DALTON: { atomes: [{ element: "O", trous: 1 }], liaisons: [] },
+  H_SEUL: { atomes: ["H"], liaisons: [] }
 };
 
 export function paillasseVide() {
@@ -50,7 +56,9 @@ export function ajouterMolecule(etat, formule) {
   if (!g) { throw new Error("Molécule inconnue : " + formule); }
   let id = etat.prochainId;
   const ids = g.atomes.map(() => id++);
-  const atomes = [...etat.atomes, ...g.atomes.map((element, i) => ({ id: ids[i], element }))];
+  // Un atome du gabarit est une lettre, ou { element, trous } quand sa boule a un autre nombre
+  // de trous que celui de la boîte (la boîte de Dalton, épisode C4).
+  const atomes = [...etat.atomes, ...g.atomes.map((a, i) => (typeof a === "string" ? { id: ids[i], element: a } : { id: ids[i], element: a.element, trous: a.trous }))];
   const liaisons = [...etat.liaisons, ...g.liaisons.map(([i, j, ordre]) => ({ id: id++, a: ids[i], b: ids[j], ordre }))];
   return { atomes, liaisons, prochainId: id };
 }
@@ -66,7 +74,7 @@ export function trousLibres(etat, idAtome) {
   const atome = etat.atomes.find((a) => a.id === idAtome);
   if (!atome) { return 0; }
   const pris = etat.liaisons.filter((l) => l.a === idAtome || l.b === idAtome).reduce((s, l) => s + l.ordre, 0);
-  return ELEMENTS[atome.element].trous - pris;
+  return (atome.trous ?? ELEMENTS[atome.element].trous) - pris;
 }
 
 // DÉCROCHER : la liaison disparaît entière (une liaison double se décroche d'un seul geste,
@@ -125,21 +133,23 @@ export function morceaux(etat) {
   return liste;
 }
 
-// La formule d'un groupe d'atomes : C, puis H, puis O, avec les indices (H2O, CO2, HO…).
+// La formule d'un groupe d'atomes : C, puis N, puis H, puis O, avec les indices (H2O, CO2, NH3, HO…).
 // C'est l'ordre usuel pour l'eau et le méthane ; « HO » est la forme qu'emploie la ligne
 // (épisode C4, « Pourquoi H₂O et pas HO ? »).
 export function formuleDe(atomes) {
   const n = compterParElement(atomes);
   let f = "";
-  for (const e of ["C", "H", "O"]) {
-    if (n[e] > 0) { f += e + (n[e] > 1 ? n[e] : ""); }
+  for (const e of ["C", "N", "H", "O"]) {
+    if ((n[e] ?? 0) > 0) { f += e + (n[e] > 1 ? n[e] : ""); }
   }
   return f;
 }
 
+// Compte les atomes par élément. L'azote n'apparaît que s'il y en a (épisode C4), pour garder
+// la forme { C, H, O } des autres épisodes.
 export function compterParElement(atomes) {
   const n = { C: 0, H: 0, O: 0 };
-  for (const a of atomes) { n[a.element] = n[a.element] + 1; }
+  for (const a of atomes) { n[a.element] = (n[a.element] ?? 0) + 1; }
   return n;
 }
 
@@ -217,9 +227,9 @@ export function equationEnLatex(reactifs, produits) {
 export function compterCote(termes) {
   const n = { C: 0, H: 0, O: 0 };
   for (const t of termes) {
-    const re = /([CHO])(\d*)/g;
+    const re = /([CHNO])(\d*)/g;
     let m;
-    while ((m = re.exec(t.formule)) !== null) { n[m[1]] += (m[2] === "" ? 1 : Number(m[2])) * (t.coef ?? 0); }
+    while ((m = re.exec(t.formule)) !== null) { n[m[1]] = (n[m[1]] ?? 0) + (m[2] === "" ? 1 : Number(m[2])) * (t.coef ?? 0); }
   }
   return n;
 }

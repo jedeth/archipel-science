@@ -110,6 +110,12 @@
       numero: "Épisode C3",
       titre: "La buée sous la casserole",
       resume: "Une casserole d'eau froide sur le gaz se couvre de buée. D'où vient cette eau ? Brûle un méthane au doigt, en trois dimensions."
+    },
+    {
+      id: "c4",
+      numero: "Épisode C4",
+      titre: "L'enquête de l'eau",
+      resume: "1808-1860 : pendant cinquante ans, les chimistes se disputent la formule de l'eau. Mène l'enquête, avec seulement ce qu'on savait à chaque date."
     }
   ];
 

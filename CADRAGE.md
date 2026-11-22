@@ -263,7 +263,7 @@ Portes visibles mais fermées pour l'instant : amortissement et frottement (vers
 
 ## 7. Suite prévue
 
-- **Ligne de l'eau** : la paillasse 3D (three.js) et les épisodes C1 et C2 **écrits le 20 novembre 2026**, C3 le 22 ; C4 est scénarisé.
+- **Ligne de l'eau** : la paillasse 3D (three.js) et les épisodes C1 et C2 **écrits le 20 novembre 2026**, C3 et C4 le 22 : la ligne de l'eau est complète.
 
 - **POC** : test du premier jour (Giac en WebAssembly dans la WebView Android), puis développement de l'épisode 1.
 - Déclarer, pour l'épisode 1, l'origine de chaque valeur de départ (lue ou admise) et les lois utilisées. C'est un choix de concepteur, à faire avec Jérôme.

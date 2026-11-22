@@ -82,3 +82,14 @@ describe("l'équation de réaction", () => {
     expect(compterCote([{ coef: 1, formule: "CH4" }, { coef: 2, formule: "O2" }])).toEqual({ C: 1, H: 4, O: 4 });
   });
 });
+
+describe("C4 : la boîte de Dalton et l'azote", () => {
+  it("dans la boîte de Dalton, l'eau HO est complète", () => {
+    const e = ajouterMolecule(paillasseVide(), "HO_DALTON");
+    expect(morceaux(e).map((m) => [m.formule, m.complet])).toEqual([["HO", true]]);
+  });
+  it("l'ammoniac se compte avec l'azote", () => {
+    expect(compterCote([{ coef: 1, formule: "N2" }, { coef: 3, formule: "H2" }])).toEqual(compterCote([{ coef: 2, formule: "NH3" }]));
+    expect(compterCote([{ coef: 1, formule: "N2" }])).toEqual({ C: 0, H: 0, O: 0, N: 2 });
+  });
+});
