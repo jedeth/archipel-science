@@ -125,7 +125,7 @@
 </div>
 
 <style>
-  .dessin { display: block; width: 100%; max-width: 420px; margin: 0 auto; background: #ffffff; border-radius: 12px; touch-action: none; }
+  .dessin { display: block; width: 100%; max-width: 420px; margin: 0 auto; background: #ffffff; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .quadrillage { stroke: #e3e0d6; stroke-width: 1; }
   .droite { stroke: var(--encre); stroke-width: 3; stroke-linecap: round; }
   .courbe { fill: none; stroke: var(--calculee); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

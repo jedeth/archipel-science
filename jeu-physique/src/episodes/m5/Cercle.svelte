@@ -115,7 +115,7 @@
 
 <style>
   .dessin { display: block; width: 100%; max-width: 420px; margin: 0 auto; background: #ffffff; border-radius: 12px; }
-  .dessin.actif { touch-action: none; }
+  .dessin.actif { touch-action: none; user-select: none; -webkit-user-select: none; }
   .cercle { fill: #fbfaf5; stroke: var(--encre-douce); stroke-width: 2; }
   .rayon { stroke: var(--encre); stroke-width: 2; }
   .arc { fill: none; stroke: var(--lue); stroke-width: 3; }

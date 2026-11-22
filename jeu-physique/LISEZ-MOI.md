@@ -22,6 +22,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M4. Le cône coupé | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : treize écrans, de l'accroche à la porte. 423 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M5. La table des cordes | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : onze écrans, de l'accroche à la porte. 472 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M6. La machine à prévoir | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : onze écrans, de l'accroche à la porte. 513 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone**, son compris. C'est le dernier épisode de la ligne de la mesure. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
@@ -329,6 +330,46 @@ Vérifié le 22 novembre 2026 (`src/episodes/m5/histoire.js`), sur des extraits 
 - le point rouge du cercle se tire-t-il bien, et s'arrête-t-il sur les angles voulus ?
 - les trois cases du défi tiennent-elles sur la largeur, clavier ouvert ?
 - la demi-corde est le plus long des écrans : est-il lisible sans trop faire défiler ?
+
+## Ligne de la mesure, M6 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 8. L'épisode est sur la branche `ligne-mesure`. **Avec lui, la ligne de la mesure est écrite en entier : M1 à M6.**
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : le joueur tire une corde du doigt et lui donne une forme. Puis un premier avis, non jugé : y a-t-il une formule pour n'importe quel dessin ?
+- **Le dispositif** : un monocorde. Le joueur pince la corde, **entend la note** (le téléphone joue un son à la bonne fréquence) et lit la fréquence, mesurée pour lui.
+- **L'échauffement** (le composant partagé) et **le pari** : chevalet au milieu, la note monte-t-elle ?
+- **Les mesures** : le joueur déplace le chevalet et pince ; chaque pincement ajoute une ligne à son tableau. Puis le graphique : la fréquence en face de L se courbe ; en face de 1 ÷ L, elle s'aligne avec zéro.
+- **Les formes superposées** : la corde pincée au tiers est un triangle. Le joueur ajoute des formes simples une à une ; leur somme s'approche du triangle. La forme numéro 3 a une part nulle. Chaque forme ajoutée fait entendre sa note.
+- **La formule** : Giac calcule la vitesse sur la corde (143 m/s, avec ses unités). La règle devient une machine, f(L) : le joueur y entre une longueur jamais mesurée, la machine prévoit, le monocorde vérifie. Puis trois gestes isolent la tension T, que Giac calcule (102,2 N).
+- **Le défi** : le manche d'une guitare. Trouver 220 Hz au doigt ; retourner la machine (deux gestes) ; faire calculer la place de 165 Hz et vérifier. Puis « chez toi » : un élastique, une boîte, une règle.
+- **La trouvaille**, **la carte souvenir** et **la porte**, qui reste fermée : c'est celle du calcul différentiel.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m6/donnees.js`) :
+
+- **Le son.** Le téléphone joue un son simple à la fréquence mesurée (`src/episodes/m6/son.js`). Ce n'était pas dans le scénario, qui parle seulement d'une fréquence « mesurée pour le joueur ». Le son n'a été vérifié que par l'absence d'erreur dans le script : **je ne l'ai pas entendu.** Si le téléphone le refuse, le jeu continue sans lui.
+- **La masse par mètre de la corde : 5 g.** Le scénario ne donne pas ce nombre ; il fallait en choisir un pour calculer la tension. C'est un ordre de grandeur plausible, que je n'ai pas vérifié sur une source.
+- **La formule arrive en deux temps** : d'abord f = v ÷ (2L), tirée de la droite ; ensuite la formule entière avec T et μ, qui est admise.
+- **La citation d'Euler est remplacée par une paraphrase.** Le scénario donne sa phrase de 1748 entre guillemets ; je l'ai lue dans une traduction anglaise récente, et j'ai préféré dire l'idée avec nos mots, sans guillemets.
+- **« Tout à fait charmé »** (la lettre de 1746) n'est pas cité : je n'ai pas relu cette phrase.
+- **La date du mémoire de d'Alembert** : le jeu dit seulement « le volume de l'Académie de Berlin pour l'année 1747 ». Les sources lues donnent 1749 ou 1750 pour l'impression ; le jeu n'en dit rien.
+- **La dispute entre d'Alembert, Euler et Daniel Bernoulli** est le bonus de la carte : c'est la réponse à la question de l'accroche. Elle est racontée en trois phrases, sans dates.
+- **Dirichlet (1837)** n'est pas dans la carte : la date n'a pas été relue.
+- **L'hypothèse d'une erreur de copie** pour les marteaux de Pythagore n'est pas reprise (non relue).
+- **Le niveau « prouver »** (8.3) et les jonctions avec l'oscillateur (8.4) ne sont pas dans l'épisode.
+- **La porte ne mène à aucun épisode** : elle dit que la ligne s'arrête là.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m6/histoire.js`), sur des extraits de pages trouvés par une recherche : la lettre du 2 octobre 1746 et sa redécouverte (Hug et Steiner, 2015), le mémoire de d'Alembert, la définition d'Euler en 1748 et le mot « fonction » chez Leibniz en 1673, la loi de Mersenne (1636), la légende des marteaux chez Nicomaque. Les pastilles « fonction » et « algèbre » sont celles du scénario, relevées le 19 novembre.
+
+**Corrigé dans M3, M4 et M5 au passage** : sur un ordinateur, un glissement à la souris pouvait sélectionner du texte, et le navigateur arrêtait alors le geste. Tous les dessins qu'on fait glisser portent maintenant `user-select: none`. Sur un téléphone, cela évite aussi qu'un appui long sélectionne un chiffre.
+
+À regarder en priorité sur le téléphone :
+
+- **le son** : l'entend-on ? Est-il agréable ? Monte-t-il bien d'une octave à la moitié de la corde ?
+- le chevalet se pose-t-il bien sur les repères 1/2, 2/3 et 3/4 ?
+- dans le défi, trouve-t-on 220 Hz sans s'énerver ?
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
@@ -783,6 +824,13 @@ src/episodes/m5/           l'épisode M5, « La table des cordes »
   donnees.js, histoire.js    la déclaration du concepteur ; Hipparque, sa table perdue et leurs sources
   Cercle.svelte              le dessin partagé : le cercle, ses deux rayons, la corde, le triangle de la demi-corde
   Accroche, Dispositif, ScenePari, SceneTable, SceneDemiCorde, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
+src/lib/monocorde.js       le monde de l'épisode M6 : la loi des cordes, la corde pincée et ses formes simples
+src/episodes/m6/           l'épisode M6, « La machine à prévoir »
+  EpisodeM6.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
+  Monocorde.svelte           le dessin partagé : la planche, la corde, le chevalet qui glisse, la règle
+  son.js                     faire jouer une note au téléphone, à une fréquence donnée
+  Accroche, Dispositif, ScenePari, SceneMesures, SceneFormes, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -896,6 +944,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `euclide`, `pas`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M4 (`m4`) : `accroche`, `dispositif`, `echauffement`, `pari`, `lampe`, `ficelle`, `redresser`, `distances`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M5 (`m5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `table`, `demicorde`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M6 (`m6`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `formes`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

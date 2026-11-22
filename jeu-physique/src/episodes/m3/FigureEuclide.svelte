@@ -163,7 +163,7 @@
   .figure { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
   .figure.petite { max-width: 190px; }
   /* touch-action: none : pendant qu'on tire la poignée, la page ne défile pas. */
-  .figure.active { touch-action: none; }
+  .figure.active { touch-action: none; user-select: none; -webkit-user-select: none; }
 
   .grand-carre { fill: #ffffff; stroke: var(--encre); stroke-width: 2; stroke-linejoin: round; }
   .hauteur { stroke: var(--encre-douce); stroke-width: 1.5; stroke-dasharray: 5 4; }

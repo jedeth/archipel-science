@@ -139,6 +139,12 @@
       numero: "Épisode M5",
       titre: "La table des cordes",
       resume: "Rhodes, vers 140 avant notre ère. Un astronome veut la distance de la Lune ; aucune corde n'y va. Ouvre un angle dans un cercle, relève la corde, et remplis la table qui passe des angles aux longueurs."
+    },
+    {
+      id: "m6",
+      numero: "Épisode M6",
+      titre: "La machine à prévoir",
+      resume: "Berlin, 1746. Une corde qui vibre, et une question : y a-t-il une formule pour n'importe quel dessin ? Déplace un chevalet, écoute la note, mesure, et fabrique une règle qui prévoit ce que tu n'as jamais mesuré."
     }
   ];
 </script>

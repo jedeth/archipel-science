@@ -227,7 +227,7 @@
 <style>
   .dessin { display: block; width: 100%; max-width: 420px; margin: 0 auto; background: #ffffff; border-radius: 12px; }
   /* touch-action: none : le doigt qui déplace le point ne fait pas défiler la page. */
-  .dessin.actif { touch-action: none; }
+  .dessin.actif { touch-action: none; user-select: none; -webkit-user-select: none; }
 
   .segment { stroke: var(--encre); stroke-width: 3; stroke-linecap: round; }
   .bout { fill: var(--encre); }
