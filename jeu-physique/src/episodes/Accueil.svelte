@@ -104,6 +104,12 @@
       numero: "Épisode C2",
       titre: "Deux gaz qui font de l'eau",
       resume: "Paris, 1783. Avec deux gaz, on fabrique de l'eau. Combien de chaque ? Et que récupère-t-on en la refaisant ?"
+    },
+    {
+      id: "c3",
+      numero: "Épisode C3",
+      titre: "La buée sous la casserole",
+      resume: "Une casserole d'eau froide sur le gaz se couvre de buée. D'où vient cette eau ? Brûle un méthane au doigt, en trois dimensions."
     }
   ];
 
