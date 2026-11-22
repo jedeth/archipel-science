@@ -20,6 +20,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| M4. Le cône coupé | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : treize écrans, de l'accroche à la porte. 423 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
@@ -253,6 +254,44 @@ Vérifié le 22 novembre 2026 (`src/episodes/m3/histoire.js`), sur des extraits 
 - le point rouge se saisit-il bien ? Le quart de tour se fait-il d'un seul mouvement du doigt ?
 - dans le défi, le point se pose-t-il sur le demi-cercle sans effort, ou faut-il chercher au millimètre ? (réglage : `TOLERANCE_DU_DEFI`)
 - la durée de l'épisode entier : douze écrans, sans doute plus de dix minutes.
+
+## Ligne de la mesure, M4 : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Scénario : `../LIGNE-MESURE.md`, section 6. L'épisode est sur la branche `ligne-mesure`.
+
+**Ce que joue l'épisode** (treize écrans) :
+
+- **L'accroche** : trois mots du livre d'Apollonius, qui sont aussi des mots de tous les jours. Un premier avis, non jugé ; la réponse est sur la carte souvenir.
+- **Le dispositif** : une lampe, un mur, deux vues côte à côte (de profil, et le mur de face). Le joueur allume, approche, éloigne : la tache reste ronde.
+- **L'échauffement** (le composant partagé de la ligne de l'eau) et **le pari** : combien de sortes de courbes ?
+- **La lampe** : le joueur penche la lampe, de 5° en 5° ou degré par degré. Une valeur dit à quelle hauteur finit la tache : 2 m, 11 m, 57 m… À 65°, le bord du haut du faisceau est parallèle au mur, et la tache ne se referme plus.
+- **La ficelle** : une punaise, une droite, une règle qui glisse, une ficelle. Le crayon trace la courbe.
+- **Redresser** : trois points relevés ; avec x en bas ils ne sont pas alignés, avec x × x ils le sont.
+- **Les deux distances** : un point libre ; sur la courbe les deux longueurs sont égales, au-dessus la punaise est plus près, en dessous c'est la droite.
+- **La formule** : trois écritures, essayées par Giac sur les trois points ; puis Giac compare les deux distances pour tous les points à la fois ; puis deux gestes pour isoler x.
+- **Le défi** : le réflecteur d'un phare, vu en coupe. Le joueur déplace l'ampoule et voit les rayons rebondir ; à 5 cm du fond seulement, ils repartent parallèles. Puis le calcul (Giac, avec ses unités), une antenne, et « chez toi ».
+- **La trouvaille**, **la carte souvenir** et **la porte**, vers M5.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m4/donnees.js`) :
+
+- **Le faisceau s'ouvre de 25°** de chaque côté de son axe ; la tache cesse donc de se refermer à 65°. La lampe est à 1 m du mur. Ce sont mes choix.
+- **Les rayons du défi ne sont pas dans le scénario.** Il demandait seulement le calcul. J'ai ajouté le réglage de l'ampoule, pour que la mauvaise place se voie par sa conséquence. Cela repose sur une loi admise : la lumière rebondit sur un miroir avec le même angle qu'à l'arrivée.
+- **Giac compare les carrés des deux distances**, et non les distances : l'écriture du scénario (avec `assume` et une racine carrée) n'a pas été essayée ; celle-ci rend `0` sans condition. C'est dit dans le bloc des admis.
+- **Le geste qui isole f** (pour le défi) part de l'égalité intermédiaire du geste qui isole x.
+- **Que la tache à 65° et la courbe à la ficelle soient la même courbe est admis**, et c'est dit deux fois. Les sphères de Dandelin ne sont pas citées (date non vérifiée).
+- **La trouvaille dit que le rond est une ellipse particulière.**
+- **Qui a donné les trois noms ?** Le scénario (6.4) dit « probablement Apollonius, selon Toomer ». Ce que j'ai lu le 22 novembre va dans l'autre sens : l'archive MacTutor rapporte que Toomer tient « parabole » et « hyperbole » pour plus anciens qu'Apollonius. La carte dit donc : « on les attribue d'ordinaire à Apollonius ; un historien pense que deux d'entre eux sont plus anciens ; la question reste ouverte ». L'accroche évite de dire qu'il les a donnés. **À trancher.**
+- **Non repris du scénario** : Galilée et les projectiles (date à vérifier), les jonctions avec l'oscillateur (6.3), la nuance sur la naissance des coniques (décision 14) : la carte dit seulement que Ménechme les aurait trouvées en cherchant à doubler un cube.
+- **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m4/histoire.js`), sur des extraits de pages trouvés par une recherche : les dates d'Apollonius et son surnom, les huit livres et leur transmission, les anciens noms des trois courbes (encore employés par Archimède), l'application des aires, Ménechme. Les trois pastilles et « parabole / parole » sont celles du scénario, relevées le 19 novembre.
+
+À regarder en priorité sur le téléphone :
+
+- le curseur de la lampe : arrive-t-on à s'arrêter sur 65° ? (les boutons « + 1° » et « − 1° » sont là pour cela) ;
+- la règle de la ficelle suit-elle bien le doigt d'un bord à l'autre ?
+- dans les deux distances, le point se pose-t-il sur la courbe sans effort ? (réglage : `PRISE_DE_LA_COURBE`) ;
+- la durée : treize écrans, sans doute plus de dix minutes.
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
 
@@ -693,6 +732,14 @@ src/episodes/m3/           l'épisode M3, « La figure qui prouve »
   FigureEuclide.svelte       le dessin partagé : la figure d'Euclide, ses pièces, sa poignée rouge
   Accroche, Dispositif, Echauffement, ScenePari, SceneRegions                 (première partie)
   SceneEuclide, ScenePas, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte (seconde partie)
+src/lib/coniques.js        le monde de l'épisode M4 : la tache d'une lampe sur un mur, la courbe à la ficelle, la lumière qui rebondit
+src/episodes/m4/           l'épisode M4, « Le cône coupé »
+  EpisodeM4.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Apollonius, les Coniques et leurs sources
+  Lampe.svelte               le dessin partagé : la lampe de profil, et le mur de face avec sa tache
+  dessin.js                  le quadrillage de la courbe à la ficelle : des carreaux aux unités du dessin
+  Accroche, Dispositif, ScenePari, SceneLampe, SceneFicelle, SceneRedresser   (jusqu'à la manipulation)
+  SceneDistances, SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte        (la suite)
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -804,6 +851,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `rayons`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `euclide`, `pas`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode M4 (`m4`) : `accroche`, `dispositif`, `echauffement`, `pari`, `lampe`, `ficelle`, `redresser`, `distances`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)

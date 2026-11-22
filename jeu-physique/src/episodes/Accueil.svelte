@@ -127,6 +127,12 @@
       numero: "Épisode M3",
       titre: "La figure qui prouve",
       resume: "Alexandrie, vers 300 avant notre ère. Une règle sans graduation, un compas, et une question : un million d'essais font-ils une preuve ? Compte des régions, puis déplace un carré en trois gestes."
+    },
+    {
+      id: "m4",
+      numero: "Épisode M4",
+      titre: "Le cône coupé",
+      resume: "Perge et Alexandrie, vers 200 avant notre ère. Une lampe de poche, un mur : penche la lampe, et regarde la tache changer de forme. Puis trace la courbe du milieu avec une ficelle."
     }
   ];
 </script>

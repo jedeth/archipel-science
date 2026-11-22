@@ -166,8 +166,8 @@ export const SOURCES_DE_LA_CARTE = [
     consulteLe: "22 novembre 2026"
   },
   {
-    affirmation: "Ménechme, élève d'Eudoxe, a étudié des paraboles et une hyperbole, quelques dizaines d'années avant Euclide.",
-    source: "T. L. Heath, A History of Greek Mathematics, tome I, « From Thales to Euclid » (extrait lu en ligne) ; Proclus, résumé de l'histoire de la géométrie (archive MacTutor)",
+    affirmation: "Ménechme (vers 380-320 avant notre ère) a étudié les courbes qu'on obtient en coupant un cône, quelques dizaines d'années avant Euclide.",
+    source: "Archive MacTutor, université de St Andrews, « Menaechmus » ; Encyclopædia Britannica, « Menaechmus »",
     consulteLe: "22 novembre 2026"
   },
   {
