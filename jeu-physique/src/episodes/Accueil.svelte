@@ -174,6 +174,12 @@
       numero: "Épisode V4",
       titre: "Le son a besoin d'air",
       resume: "Oxford, vers 1660. Une montre sous une pompe à air : son tic-tac s'éteint. Suis l'enquête, de Newton à Laplace : un calcul trop court de 16 %, un canon tiré la nuit, et la chaleur qui manquait."
+    },
+    {
+      id: "v5",
+      numero: "Épisode V5",
+      titre: "Deux ondes au même endroit",
+      resume: "Londres, 1802. Deux pointes battent l'eau d'une cuve ; deux haut-parleurs jouent la même note. Promène un micro : le son est fort ici, presque nul là. Relève les trajets, et trouve la règle."
     }
   ];
 </script>

@@ -21,6 +21,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V4. Le son a besoin d'air | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 689 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V5. Deux ondes au même endroit | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 745 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -180,6 +181,42 @@ Vérifié le 22 novembre 2026 (`src/episodes/v4/histoire.js`), sur des extraits 
 - entend-on le tic-tac faiblir ? Le coup de canon et le tonnerre passent-ils sur le haut-parleur ?
 - le piston glisse-t-il bien, lentement puis d'un coup ?
 - le texte est-il trop long pour un épisode d'enquête ? (Il y a peu de gestes : pomper, tirer, enfoncer.)
+
+## Ligne de la vague, V5 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V5 part de `LIGNE-ONDES.md`, section 6.
+
+**Ce que joue l'épisode** (onze écrans) :
+
+- **L'accroche** : Londres, 1802. Une cuve à ondes, vue de dessus. Une pointe : des ronds. Deux pointes : des lignes où l'eau reste presque plate. Premier avis, non jugé.
+- **Le dispositif** : une salle vue de dessus. Deux haut-parleurs à 2 m l'un de l'autre jouent 440 Hz ; un micro au milieu d'un rail, à 4 m. Un seul haut-parleur : niveau 1. Les deux : niveau 2.
+- **L'échauffement** et **le pari** : existe-t-il des endroits où le micro n'entend presque rien ?
+- **Les relevés** : le joueur tire le micro le long du rail et note quatre endroits (fort, calme, fort, calme). Pour chacun, le jeu mesure les deux trajets et calcule leur différence : 0 ; 0,39 ; 0,77 ; 1,16 m. Un bouton fait entendre le micro.
+- **Les flèches** : Giac calcule la longueur d'onde (0,773 m). Chaque onde est une flèche ; la seconde prend un retard de différence ÷ longueur d'onde, en tours. Le joueur essaie ses quatre relevés : flèches alignées, ou opposées.
+- **La formule** : Giac divise chaque différence par la longueur d'onde : 0 ; 0,5 ; 1 ; 1,5. La règle se lit. Une question l'applique à une note deux fois plus aiguë.
+- **Le défi** : accorder une guitare. 440 et 444 Hz : prévoir 4 battements par seconde, écouter (le téléphone joue vraiment les deux notes), puis tourner la clé jusqu'à l'accord.
+- **La trouvaille** (superposition, interférence, différence de marche, phase, battements) ; **la carte souvenir** ; **la porte**, qui ouvre sur V6.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v5/donnees.js`) :
+
+- **La cuve sert à voir, la salle à mesurer.** `LIGNE-ONDES.md` le disait déjà pour l'eau. La cuve est un calcul simple (des ronds réguliers qui s'affaiblissent), dessiné sur une toile (`<canvas>`), et non une simulation de l'eau.
+- **La salle** : 2 m entre les haut-parleurs, 4 m jusqu'au rail, un rail de 6 m. Avec ces nombres, chaque moitié du rail porte exactement deux forts et deux calmes.
+- **Le son s'affaiblit avec la distance** (comme l'inverse du trajet). Un calme n'est donc pas un silence parfait : niveau 0,10 au premier, 0,19 au second, pour 2 au milieu. C'est dit dans « ce qu'on admet ».
+- **Les trajets sont mesurés « pour toi »**, au millimètre. Le micro se place de 2 cm en 2 cm, et un endroit se note à 2 cm de différence de trajets près : les relevés du joueur ne tombent donc pas exactement sur 0,386 m. Les rapports affichés (0,51 au lieu de 0,50) le montrent, et l'écran le dit.
+- **Les murs ne renvoient aucun écho.** En vrai, ils brouilleraient tout.
+- **Les deux flèches sont montrées arrêtées**, et de même longueur. Le lien avec l'épisode 4 est rappelé en une phrase (l'ombre du plot sur le disque).
+- **Le défi fait entendre de vrais battements** : le téléphone joue deux notes pures ensemble. Le son du micro, lui, est fabriqué (une note dont la force suit l'aiguille).
+- **Les lignes de calme sont des hyperboles** : c'est dit en bonus sur la carte, avec un renvoi à l'épisode M4. C'est un fait de géométrie, non d'histoire.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v5/histoire.js`), sur des extraits de pages trouvés par une recherche : les leçons de Young à la Royal Institution (1802-1803, publiées en 1807) et sa cuve à ondes ; le mot « interference » (Young, 1802) et son origine ; « phase » (dictionnaire de l'Académie) ; le brevet de Paul Lueg (1933). **Non vérifié, et absent du jeu** : la façon dont Young éclairait sa cuve.
+
+À regarder en priorité sur le téléphone :
+
+- la cuve est-elle fluide ? (Elle recalcule 18 700 points à chaque image.)
+- tire-t-on le micro facilement ? Les deux boutons « 2 cm » suffisent-ils pour finir ?
+- le son du micro est-il utile, ou gênant ? Entend-on les battements du défi ?
+- l'épisode tient-il en dix minutes ? (C'est le plus long de la ligne : quatre relevés, puis quatre essais de flèches.)
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -906,6 +943,7 @@ src/lib/                   la logique pure, sans affichage
   file.js                    la file de masses et de ressorts (épisode V2) : la règle des voisins, un pas de calcul, le chronométrage
   corde.js                   la corde tendue (épisode V3) : célérité, fréquences, corde pincée, corde secouée à un bout
   air.js                     l'air qui porte le son (épisode V4) : Newton, Laplace, la température, le piston, la pompe
+  interferences.js           deux ondes au même endroit (épisodes V5 et V6) : trajets, flèches, niveau au micro, battements, franges
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
@@ -1016,6 +1054,18 @@ src/episodes/v4/           l'épisode V4, « Le son a besoin d'air » (ligne de 
   Piston.svelte              le dessin du piston, qui glisse lentement ou d'un coup
   Accroche, SceneNewton, SceneCanon, SceneLaplace, SceneMesure, Defi,
   Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (ligne de la vague)
+  EpisodeV5.svelte           le chef d'orchestre : les onze étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Young, Lueg, les pastilles, et leurs sources
+  sons.js                    le son du micro (une note qui suit l'aiguille), et les deux cordes jouées ensemble
+  Cuve.svelte                la cuve à ondes, dessinée sur une toile (<canvas>)
+  Salle.svelte               la salle vue de dessus : haut-parleurs, rail, micro que l'on tire
+  Aiguille.svelte            la jauge du niveau du son
+  DeuxFleches.svelte         deux flèches mises bout à bout, et leur somme
+  Battements.svelte          la force du son pendant une seconde
+  Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
+  Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -1140,6 +1190,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode V2 (`v2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V3 (`v3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `retour`, `fuseaux`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V4 (`v4`) : `accroche`, `echauffement`, `newton`, `canon`, `laplace`, `mesure`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V5 (`v5`) : `accroche`, `dispositif`, `echauffement`, `pari`, `releves`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
