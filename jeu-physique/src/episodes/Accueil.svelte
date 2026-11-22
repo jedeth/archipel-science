@@ -121,6 +121,12 @@
       numero: "Épisode M2 · première partie",
       titre: "L'ombre de la pyramide",
       resume: "Égypte, vers 600 avant notre ère. Une pyramide trop haute pour être mesurée, un bâton de 2 m, le Soleil. Déplace le Soleil, et cherche ce que les ombres disent de la hauteur."
+    },
+    {
+      id: "m3",
+      numero: "Épisode M3 · première partie",
+      titre: "La figure qui prouve",
+      resume: "Alexandrie, vers 300 avant notre ère. Une règle sans graduation, un compas, et une question : un million d'essais font-ils une preuve ? Place des points sur un cercle, et compte."
     }
   ];
 </script>

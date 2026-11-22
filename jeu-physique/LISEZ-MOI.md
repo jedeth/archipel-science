@@ -19,6 +19,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **première tranche écrite** le 21 novembre 2026 par Claude (interface web), branche `episode-m1` : de l'accroche à « ouvrir l'angle ». 240 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
 | M2. L'ombre de la pyramide | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m2` : de l'accroche à la seconde méthode. 273 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
+| M3. La figure qui prouve | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m3` : de l'accroche aux 31 régions du cercle. 297 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La preuve d'Euclide et la suite ne sont pas écrites. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | 3b. Peser un astronaute | **écrit en entier** le 19 novembre 2026 par Claude, pendant que Jérôme était hors ligne (feu vert : « commence par le 3b »). Vérifié sur ordinateur : 129 tests, épisode joué en entier par script dans Chrome au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 
@@ -112,6 +113,41 @@ Ce qui reste à écrire : les rayons et les deux triangles (étape 6), la formul
 - l'endroit d'où part l'ombre : le joueur trouve-t-il seul, ou seulement avec le trait rouge ?
 - l'écran de la seconde méthode est long (plus de deux hauteurs d'écran à la fin) : est-ce gênant ?
 - le graphique qui descend sous zéro se lit-il ?
+- la durée de la tranche.
+
+## Ligne de la mesure, M3 (tranche 1) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 (« je te laisse préparer tous les épisodes de la ligne M, je testerai après »). Scénario : `../LIGNE-MESURE.md`, section 5. La branche `episode-m3` part de `episode-m2`.
+
+**Ce que joue la tranche 1** (six écrans) :
+
+- **L'accroche** : le joueur essaie le théorème de M1 sur d'autres triangles à côtés entiers (5-12-13, 8-15-17…). Chaque essai réussit. Après trois essais : « dix essais, cent, un million : est-ce une preuve ? ».
+- **Le dispositif** : la règle et le compas. Le joueur refait la première construction des *Éléments* (livre I, proposition 1) : deux cercles, un triangle aux trois côtés égaux, sans rien mesurer.
+- **L'échauffement** : le triangle dont le sommet glisse sur une parallèle (le joueur le fait glisser ; l'aire ne change pas), la somme des angles, une règle de trois.
+- **Le pari** : le joueur place les points 2 à 5 sur un cercle ; l'application colorie et compte les régions pour lui : 1, 2, 4, 8, 16. Avec un sixième point ?
+- **Les régions du sixième point** : le joueur colorie les régions une à une ; une rangée de 32 cases se remplit ; il y en a 31, la dernière case reste vide.
+- **Un écran « la suite arrive »**.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/m3/donnees.js`) :
+
+- **La tranche s'arrête au milieu de la manipulation** : la preuve d'Euclide en trois gestes (glisser, tourner, glisser) n'est pas écrite. Elle va avec « les pas de la preuve » et leurs tuiles.
+- **Les six emplacements des points sont fixés par l'application** (angles 47°, 93°, 152°, 209°, 269°, 322°), choisis pour que trois cordes ne se croisent jamais au même endroit et que la plus petite région reste touchable. Le joueur « place » un point en touchant un anneau. Six points placés régulièrement ne donneraient que 30 régions (un test le vérifie).
+- **Un bouton colorie une région à la demande** (« je n'en trouve plus ») : les plus petites sont étroites pour un doigt. La fiche d'origine dit alors combien l'application en a colorié.
+- **Le pari propose 30, 31 ou 32.**
+- **L'accroche est un geste** (essayer des triangles) ; le scénario la donnait en récit. Le surnom « la chaise de la mariée » n'y est pas : il attend la preuve.
+- **Le dispositif est une construction entière**, alors que le scénario ne demandait qu'une feuille et deux outils.
+- **L'origine « démontrée » n'apparaît pas encore** : dans cette tranche, tout est compté. Elle demandera une sixième origine dans `src/lib/valeurs.js`.
+- **Giac ne sert pas dans cette tranche.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/m3/histoire.js`), sur des extraits de pages trouvés par une recherche : treize livres, vers 300 avant notre ère à Alexandrie, 465 propositions (une autre source dit « environ 467 »), I.1, I.47 et I.48, « on sait peu de chose d'Euclide ».
+
+Ce qui reste à écrire : la preuve en trois gestes, les pas de la preuve, la formule (développer, avec Giac), le défi (l'angle droit sans équerre), la trouvaille, la carte souvenir, la porte.
+
+À regarder en priorité sur le téléphone :
+
+- les anneaux bleus (les points à placer, A et B, les croisements) se touchent-ils du premier coup ?
+- colorier 31 régions : est-ce un plaisir ou une corvée ? Les petites régions se touchent-elles ?
+- le sommet du triangle glisse-t-il sans que la page défile ?
 - la durée de la tranche.
 
 ## Ligne de l'eau, C1 et C2 : ce qui est décidé, ce qui reste à valider
@@ -541,6 +577,12 @@ src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (tranche 
   BoutonsDuSoleil.svelte     « Plus haut » et « Plus bas », pour qui ne veut pas glisser le doigt
   GraphiqueOmbres.svelte     le graphique des deux ombres, dont l'axe descend sous zéro
   Accroche, Dispositif, Echauffement, ScenePari, SceneBonMoment, SceneHeures, Suite
+src/lib/regions.js         le monde de l'épisode M3 : points sur un cercle, cordes, régions du disque, leur nombre
+src/episodes/m3/           l'épisode M3, « La figure qui prouve » (tranche 1)
+  EpisodeM3.svelte           le chef d'orchestre
+  donnees.js, histoire.js    la déclaration du concepteur ; Euclide, les Éléments et leurs sources
+  Cercle.svelte              le dessin partagé : le cercle, ses points, ses cordes, ses régions coloriées
+  Accroche, Dispositif, Echauffement, ScenePari, SceneRegions, Suite
 src/lib/disque.js          le monde de l'épisode 4 : le disque, son plot, l'ombre, la molette
 src/episodes/ep4/          l'épisode 4, « Les lunes de Jupiter »
   Episode4.svelte            le chef d'orchestre (le niveau « prouver » est facultatif)
@@ -651,6 +693,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `suite`.
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `suite`.
+- Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `suite`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
