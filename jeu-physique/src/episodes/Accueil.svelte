@@ -168,6 +168,12 @@
       numero: "Épisode V3",
       titre: "La note de la corde",
       resume: "Paris, 1636. Une corde tendue par un poids. Pince-la, change le poids, secoue son bout : trouve ce qui fixe sa note, et les cadences où elle s'emballe."
+    },
+    {
+      id: "v4",
+      numero: "Épisode V4",
+      titre: "Le son a besoin d'air",
+      resume: "Oxford, vers 1660. Une montre sous une pompe à air : son tic-tac s'éteint. Suis l'enquête, de Newton à Laplace : un calcul trop court de 16 %, un canon tiré la nuit, et la chaleur qui manquait."
     }
   ];
 </script>

@@ -165,7 +165,9 @@ export function nombreEnLatex(valeur) {
   }
   // Le signe % ouvre un commentaire en LaTeX : on l'écrit \% (épisode 6a, des pourcentages).
   // Le µ n'est pas dans la police droite de KaTeX : on l'écrit \mu (épisode 7, des micromètres).
-  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{") + "}";
+  // Le signe ° n'est pas un caractère de formule : on l'écrit ^{\circ}, un petit rond en
+  // exposant (épisode V4, des degrés Celsius).
+  return nombre + "\\,\\mathrm{" + valeur.unite.replace("%", "\\%").replace("µ", "}\\mu\\mathrm{").replace("°", "}^{\\circ}\\mathrm{") + "}";
 }
 
 // Écrit la valeur complète en LaTeX : \ell_1 = 16{,}9\,\mathrm{cm}.

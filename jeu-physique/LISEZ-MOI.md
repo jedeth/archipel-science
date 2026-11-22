@@ -20,6 +20,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | V1. Deux horloges qui s'accordent | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 552 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Premier épisode de la ligne de la vague. |
 | V2. La file de ressorts | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : onze écrans, de l'accroche à la porte. 593 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | V3. La note de la corde | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : douze écrans, de l'accroche à la porte. 641 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
+| V4. Le son a besoin d'air | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-vague` : dix écrans, épisode d'enquête. 689 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 331 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
 | M3. La figure qui prouve | **écrit en entier** le 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : douze écrans, de l'accroche à la porte. 373 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -144,6 +145,41 @@ Vérifié le 22 novembre 2026 (`src/episodes/v3/histoire.js`), sur des extraits 
 - la corde ralentie se lit-elle bien, surtout à 100 et 150 Hz ?
 - entend-on quelque chose quand on pince ? Faut-il garder le son ?
 - l'épisode tient-il en dix minutes ? (Chaque pincement dure 4 secondes ; il y en a au moins huit. L'étape du mur en demande 11.)
+
+## Ligne de la vague, V4 : ce qui est décidé, ce qui reste à valider
+
+Même feu vert que V2. V4 est un **épisode d'enquête** : le joueur ne monte pas une expérience à lui, il suit celles des savants, de 1660 à 1822, et refait leurs calculs. Il part de `LIGNE-ONDES.md`, section 6.
+
+**Ce que joue l'épisode** (dix écrans) :
+
+- **L'accroche** : Oxford, vers 1660. Une montre sous la cloche de la pompe à air. Le joueur pompe : il reste 50, 25, 12,5 puis 6,25 % de l'air, et le tic-tac faiblit. Il laisse rentrer l'air : le tic-tac revient.
+- **L'échauffement** : le bûcheron vu de loin, la seringue bouchée, le rappel de V2 et V3.
+- **Newton, 1687** : par les unités, Giac refuse trois combinaisons de P et de ρ ; la bonne donne 280 m/s. Les unités ne voient pas un nombre caché : il faut une mesure.
+- **Le canon, 1738** : le joueur tire le canon et regarde la méthode (la lueur tout de suite, le bruit bien après). Résultat : 333 m/s. Il manque 16 % au calcul. **Pari** : qui a tort ?
+- **Laplace, 1816** : un piston enfoncé d'un dixième, lentement (+113 hPa, 20 °C) puis vite (+161 hPa, 32,6 °C). Un son comprime l'air « vite ». Giac calcule la formule réparée : 331,2 m/s. Le pari est rappelé.
+- **La mesure, 1822** : Villejuif et Montlhéry, 18,612 km, 15,9 °C. Le chronomètre lit 54,6 s (trajet montré dix fois accéléré). Giac calcule la mesure (340,9 m/s), puis la formule pour l'air de cette nuit-là (340,7 m/s). Question : pourquoi tirer dans les deux sens ?
+- **Le défi** : l'orage (trois vraies secondes entre l'éclair et le tonnerre : 1,02 km), puis l'écho (2 s : 340 m, et non 680).
+- **La trouvaille** (son, célérité du son, écho, et un pont vers la ligne du feu) ; **la carte souvenir** ; **la porte**, qui ouvre sur V5.
+
+Choix de Claude, **à valider par Jérôme** (réglages dans `src/episodes/v4/donnees.js`) :
+
+- **Le tir de 1738 est montré sans aucune durée.** La distance entre les stations n'a pas pu être vérifiée (23 km ou 28,5 km selon les sources). Le chronomètre n'apparaît qu'en 1822, dont les nombres sont recoupés.
+- **Le chronomètre de 1822 n'est pas tenu par le joueur.** À dix fois la vitesse réelle, deux dixièmes de seconde de réflexe feraient 2 s d'erreur : l'accord entre 340,9 et 340,7 serait noyé. Le jeu affiche la durée moyenne de 1822, et le dit.
+- **La pompe retire la moitié de l'air à chaque coup**, et le tic-tac baisse comme l'air restant : deux choix du jeu, dits dans « ce qu'on admet ». La vraie loi est plus compliquée.
+- **Le piston** n'était pas dans `LIGNE-ONDES.md` (qui disait seulement « comme dans une pompe à vélo »). Il rend visible « l'air résiste davantage ». Ses nombres sont ceux d'un gaz parfait, sans fuite de chaleur.
+- **Le nombre 1,4 est admis**, et c'est la valeur d'aujourd'hui : celle que Laplace a utilisée en 1816 n'a pas été vérifiée.
+- **Le calcul de Newton est refait avec les valeurs d'aujourd'hui** (280 m/s à 0 °C). Le sien (979 pieds anglais, 298 m/s) est cité dans « ce qu'on admet » et sur la carte.
+- **Le pont vers la ligne du feu** (le son va à 68 % de la vitesse des grains de l'air) est écrit dans la trouvaille, alors que cette ligne n'est pas encore jouable.
+- **Les bruits** (tic-tac, canon, tonnerre) sont fabriqués par le téléphone (`v4/sons.js`). Rien ne dépend d'eux : tout est aussi écrit.
+- **Le niveau « prouver »** n'existe pas dans cet épisode. **La carte souvenir n'a pas d'image.**
+
+Vérifié le 22 novembre 2026 (`src/episodes/v4/histoire.js`), sur des extraits de pages trouvés par une recherche : l'expérience 27 de Boyle (la montre) ; les 979 pieds de Newton et ses corrections sans fondement ; les tirs de 1738 ; la note de Laplace du 23 décembre 1816 ; les nuits de 1822 (lieux, observateurs, 18 612 m, 54,6 s, 15,9 °C, 340,89 m/s) ; Colladon et Sturm sur le lac Léman en 1826 ; l'étymologie d'« écho » (dictionnaire de l'Académie). **Le mémoire d'Arago n'a pas été lu en entier** : la distance et la durée viennent d'un sujet de baccalauréat de 2010.
+
+À regarder en priorité sur le téléphone :
+
+- entend-on le tic-tac faiblir ? Le coup de canon et le tonnerre passent-ils sur le haut-parleur ?
+- le piston glisse-t-il bien, lentement puis d'un coup ?
+- le texte est-il trop long pour un épisode d'enquête ? (Il y a peu de gestes : pomper, tirer, enfoncer.)
 
 ## Ligne de la mesure, M1 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -869,6 +905,7 @@ src/lib/                   la logique pure, sans affichage
   couplage.js                deux masses reliées par un petit ressort (épisode V1) : positions, énergies, forces
   file.js                    la file de masses et de ressorts (épisode V2) : la règle des voisins, un pas de calcul, le chronométrage
   corde.js                   la corde tendue (épisode V3) : célérité, fréquences, corde pincée, corde secouée à un bout
+  air.js                     l'air qui porte le son (épisode V4) : Newton, Laplace, la température, le piston, la pompe
   arbre.js                   l'arbre d'expression : une formule, ses deux écritures, ses gestes
   fiche.svelte.js            quelle fiche d'origine est ouverte
   *.test.js                  les tests
@@ -969,6 +1006,16 @@ src/episodes/v3/           l'épisode V3, « La note de la corde » (ligne de la
   CordeSecouee.svelte        la corde dont une main secoue le bout, à une cadence réglable
   Accroche, Dispositif, ScenePari, SceneMesures, SceneRetour, SceneFuseaux,
   SceneFormule, Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/v4/           l'épisode V4, « Le son a besoin d'air » (ligne de la vague, épisode d'enquête)
+  EpisodeV4.svelte           le chef d'orchestre : les dix étapes et le carnet
+  donnees.js                 la déclaration du concepteur : nombres, questions, origines
+  histoire.js                Boyle, Newton, 1738, Laplace, 1822, Colladon, et leurs sources
+  sons.js                    les bruits de l'épisode : tic-tac, coup de canon, tonnerre
+  Cloche.svelte              le dessin de la pompe à air : la cloche, la montre, les points d'air
+  Nuit.svelte                le dessin de la nuit : deux collines, la lueur, le bruit en route
+  Piston.svelte              le dessin du piston, qui glisse lentement ou d'un coup
+  Accroche, SceneNewton, SceneCanon, SceneLaplace, SceneMesure, Defi,
+  Trouvaille, CarteSouvenir, Porte      une étape par fichier
 src/episodes/m6/           l'épisode M6, « La machine à prévoir »
   EpisodeM6.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; Euler, d'Alembert, la corde vibrante et leurs sources
@@ -1092,6 +1139,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode V1 (`v1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `echange`, `ensemble`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V2 (`v2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `fleches`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode V3 (`v3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `mesures`, `retour`, `fuseaux`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
+- Épisode V4 (`v4`) : `accroche`, `echauffement`, `newton`, `canon`, `laplace`, `mesure`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).
 
 Ce raccourci n'a aucun effet dans l'application installée sur le téléphone. (L'ancienne forme `#scene3`, sans nom d'épisode, ne fonctionne plus.)
