@@ -105,3 +105,66 @@ describe("la base soixante", () => {
     expect(clousDuChiffre(49)).toEqual({ chevrons: 4, clous: 9 });
   });
 });
+
+// ---- Deuxième partie de l'épisode M1 (22 novembre 2026) ------------------------------------
+import { rencontreDesBaguettes, angleEntre, deplacer, couverture } from "./geoplan.js";
+
+describe("les baguettes", () => {
+  it("5 à gauche et 12 à droite se rejoignent au-dessus d'une base de 13", () => {
+    const rencontre = rencontreDesBaguettes(5, 12, 13);
+    expect(rencontre.x).toBeCloseTo(25 / 13, 9);
+    expect(rencontre.y).toBeCloseTo(60 / 13, 9);
+    // Le point est bien à 5 d'un bout et à 12 de l'autre.
+    expect(Math.hypot(rencontre.x, rencontre.y)).toBeCloseTo(5, 9);
+    expect(Math.hypot(13 - rencontre.x, rencontre.y)).toBeCloseTo(12, 9);
+  });
+
+  it("des baguettes trop courtes ne se rejoignent pas", () => {
+    expect(rencontreDesBaguettes(1, 2, 13)).toBe(null);
+  });
+
+  it("5, 12, 13 fait un angle droit ; 4, 5, 6 non", () => {
+    expect(angleEntre(5, 12, 13)).toBeCloseTo(90, 9);
+    expect(angleEntre(3, 4, 5)).toBeCloseTo(90, 9);
+    expect(angleEntre(4, 5, 6)).toBeCloseTo(82.82, 2);
+  });
+});
+
+describe("le découpage", () => {
+  // Le cadre de 7 sur 7 et ses quatre triangles de coin, pour le triangle 3, 4, 5.
+  const COINS = coinsDuCadre(3, 4);
+
+  it("déplacer une pièce ne change ni sa forme ni sa taille", () => {
+    const deplacee = deplacer(COINS[0], 2, 3);
+    expect(deplacee[0]).toEqual({ x: COINS[0][0].x + 2, y: COINS[0][0].y + 3 });
+    expect(deplacee.length).toBe(3);
+  });
+
+  it("au départ, rien n'est recouvert deux fois, et il reste 25 carreaux libres", () => {
+    const cases = couverture(COINS, 7);
+    expect(cases.filter((c) => c.compte >= 2).length).toBe(0);
+    // Chaque petit carreau d'essai vaut un quart de carreau.
+    expect(cases.filter((c) => c.compte === 0).length / 4).toBeCloseTo(25, 0);
+  });
+
+  it("deux triangles glissés libèrent un carré de 4 et un carré de 3, sans chevauchement", () => {
+    // Le triangle d'en bas à droite glisse de 4 vers la gauche et de 3 vers le haut ;
+    // celui d'en haut à droite, de 3 vers la gauche et de 4 vers le bas.
+    const pieces = [COINS[0], deplacer(COINS[1], -3, 4), deplacer(COINS[2], -4, -3), COINS[3]];
+    const cases = couverture(pieces, 7);
+    expect(cases.filter((c) => c.compte >= 2).length).toBe(0);
+    const libres = cases.filter((c) => c.compte === 0);
+    expect(libres.length / 4).toBe(25);                       // 16 + 9 carreaux, exactement
+    // Tous les carreaux libres sont dans le carré de 4 (en haut à droite) ou dans celui de 3 (en bas à droite).
+    for (const c of libres) {
+      const dansLeGrand = c.x >= 3 && c.y < 4;
+      const dansLePetit = c.x >= 4 && c.y >= 4;
+      expect(dansLeGrand || dansLePetit).toBe(true);
+    }
+  });
+
+  it("une pièce mal posée en recouvre une autre", () => {
+    const pieces = [COINS[0], deplacer(COINS[1], -4, 0), COINS[2], COINS[3]];
+    expect(couverture(pieces, 7).filter((c) => c.compte >= 2).length).toBeGreaterThan(0);
+  });
+});

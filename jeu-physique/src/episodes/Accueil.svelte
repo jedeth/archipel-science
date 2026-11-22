@@ -112,7 +112,7 @@
   const MESURE = [
     {
       id: "m1",
-      numero: "Épisode M1 · première partie",
+      numero: "Épisode M1",
       titre: "Le carré de la diagonale",
       resume: "Mésopotamie, vers 1800 avant notre ère. Un scribe grave des nombres dans l'argile, et en laisse un de côté. Avec un quadrillage et trois carrés, cherche comment il pouvait le connaître."
     },

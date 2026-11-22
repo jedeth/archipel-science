@@ -9,9 +9,10 @@
   et ce que le CARNET a noté. Chaque étape est un composant à part, qui prévient quand
   elle est finie.
 
-  TRANCHE 1 (21 novembre 2026) : sept écrans, de l'accroche à « ouvrir l'angle ». Le
-  dernier écran, « suite », dit au joueur que la fin de l'épisode n'est pas encore écrite.
-  Le nom du théorème n'apparaît nulle part : il attend la trouvaille.
+  L'épisode a été écrit en deux fois : de l'accroche à « ouvrir l'angle » le 21 novembre
+  2026, puis des baguettes à la porte le 22. Il reste hors de l'épisode : le niveau
+  « prouver » (la diagonale du carré de côté 1), que le scénario propose de jouer à part.
+  Le nom du théorème n'apparaît qu'à la trouvaille (étape 9).
 -->
 <script>
   import EnTete from "../../composants/EnTete.svelte";
@@ -21,15 +22,30 @@
   import ScenePari from "./ScenePari.svelte";
   import SceneCompter from "./SceneCompter.svelte";
   import SceneJauge from "./SceneJauge.svelte";
-  import Suite from "./Suite.svelte";
+  import SceneBaguettes from "./SceneBaguettes.svelte";
+  import SceneDecoupage from "./SceneDecoupage.svelte";
+  import SceneFormule from "./SceneFormule.svelte";
+  import SceneIsoler from "./SceneIsoler.svelte";
+  import SceneLogique from "./SceneLogique.svelte";
+  import Defi from "./Defi.svelte";
+  import Trouvaille from "./Trouvaille.svelte";
+  import CarteSouvenir from "./CarteSouvenir.svelte";
+  import Porte from "./Porte.svelte";
   import { REPONSES_DU_PARI, creerCadre, creerCoin, creerGrandCarre } from "./donnees.js";
 
   // etapeDeDepart : (développement) l'étape à ouvrir directement, ou null.
   // auQuitter : la fonction qui ramène à l'écran d'accueil.
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
-  // Les étapes de l'épisode, dans l'ordre.
-  const ETAPES = ["accroche", "dispositif", "echauffement", "pari", "compter", "jauge", "suite"];
+  // Les étapes de l'épisode, dans l'ordre. Les six premières forment la première partie
+  // (21 novembre 2026) ; les suivantes, la seconde (22 novembre 2026) :
+  //   "baguettes" : l'expérience inverse (phase 5.4) ;   "decoupage" : pourquoi ça tient (étape 6) ;
+  //   "formule", "isoler", "logique" : la formule, ses gestes, les phrases « si…, alors… » (étape 7) ;
+  //   "defi", "trouvaille", "carte", "porte" : les étapes 8 à 11.
+  const ETAPES = [
+    "accroche", "dispositif", "echauffement", "pari", "compter", "jauge",
+    "baguettes", "decoupage", "formule", "isoler", "logique", "defi", "trouvaille", "carte", "porte"
+  ];
   let etape = $state(ETAPES[0]);
 
   // Le carnet : ce que le joueur a noté en chemin. Vide au départ.
@@ -79,7 +95,23 @@
     <SceneCompter auContinuer={etapeFinie} />
   {:else if etape === "jauge"}
     <SceneJauge {carnet} auContinuer={() => etapeFinie()} />
+  {:else if etape === "baguettes"}
+    <SceneBaguettes auContinuer={() => etapeFinie()} />
+  {:else if etape === "decoupage"}
+    <SceneDecoupage auContinuer={() => etapeFinie()} />
+  {:else if etape === "formule"}
+    <SceneFormule auContinuer={() => etapeFinie()} />
+  {:else if etape === "isoler"}
+    <SceneIsoler auContinuer={() => etapeFinie()} />
+  {:else if etape === "logique"}
+    <SceneLogique auContinuer={() => etapeFinie()} />
+  {:else if etape === "defi"}
+    <Defi auContinuer={() => etapeFinie()} />
+  {:else if etape === "trouvaille"}
+    <Trouvaille auContinuer={() => etapeFinie()} />
+  {:else if etape === "carte"}
+    <CarteSouvenir auContinuer={() => etapeFinie()} />
   {:else}
-    <Suite auRecommencer={recommencerLEpisode} {auQuitter} />
+    <Porte auRecommencer={recommencerLEpisode} {auQuitter} />
   {/if}
 </main>

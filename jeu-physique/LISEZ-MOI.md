@@ -17,7 +17,7 @@ Application Android (APK) pour apprendre la physique en jouant. Ce dépôt conti
 | 7b. L'hydrogène lourd | **écrit en entier** le 20 novembre 2026, avec la liaison qui casse et la carte « 16 et pas 8 ». Joué par script, sans erreur. **À essayer sur le téléphone.** |
 | C1. Défaire l'eau | **écrit en entier** le 20 novembre 2026, avec la paillasse 3D. Joué par script (WebGL logiciel), sans erreur. **À essayer sur le téléphone : c'est l'essai 3D.** |
 | C2. Refaire l'eau | **écrit en entier** le 20 novembre 2026. Joué par script, sans erreur. **À essayer sur le téléphone.** |
-| M1. Le carré de la diagonale | **première tranche écrite** le 21 novembre 2026 par Claude (interface web), branche `episode-m1` : de l'accroche à « ouvrir l'angle ». 240 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
+| M1. Le carré de la diagonale | **écrit en entier** les 21 et 22 novembre 2026 par Claude (interface web), branche `ligne-mesure` : quinze écrans, de l'accroche à la porte. 321 tests, épisode joué par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** Reste hors de l'épisode : le niveau « prouver ». |
 | M2. L'ombre de la pyramide | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m2` : de l'accroche à la seconde méthode. 273 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La suite de l'épisode n'est pas écrite. |
 | M3. La figure qui prouve | **première tranche écrite** le 22 novembre 2026 par Claude (interface web), branche `episode-m3` : de l'accroche aux 31 régions du cercle. 297 tests, tranche jouée par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** La preuve d'Euclide et la suite ne sont pas écrites. |
 | 4. Les lunes de Jupiter | **écrit en entier** le 20 novembre 2026, niveau « prouver » compris. Vérifié sur ordinateur : 152 tests, épisode joué en entier par script au format du téléphone, sans erreur. **À essayer sur le téléphone.** |
@@ -67,6 +67,46 @@ Ce qui reste à écrire : l'expérience inverse avec trois baguettes (5.4), le d
 - les quatre coins du cadre se touchent-ils sans hésiter ? L'indice est-il nécessaire ?
 - le point rouge se pousse-t-il bien, et l'aimant à 90° est-il gênant ?
 - la durée de la tranche.
+
+## Ligne de la mesure, M1 (seconde partie) : ce qui est décidé, ce qui reste à valider
+
+Feu vert de Jérôme le 22 novembre 2026 : « oui, épisodes complets ». Depuis ce jour, toute la ligne M est sur **une seule branche, `ligne-mesure`**, qui part de `episode-m3` (donc de `ligne-eau`). Les branches `episode-m1`, `episode-m2` et `episode-m3` restent sur GitHub, mais ne reçoivent plus rien.
+
+**Ce que joue la seconde partie** (neuf écrans, après « ouvrir l'angle ») :
+
+- **Les baguettes** (phase 5.4) : 5, 12 et 13 s'assemblent en triangle, l'équerre se pose ; 4, 5 et 6, elle ne se pose pas.
+- **Le découpage** (étape 6) : dans le cadre de 7 sur 7, deux triangles glissent ; ce qui reste libre passe du carré penché (25) à deux carrés (16 et 9). Un chevauchement est peint en rouge.
+- **La formule** (7.1 et 7.2) : la phrase en morceaux à remettre dans l'ordre, puis les tuiles a², b², c². Giac vérifie l'égalité assemblée ; une égalité fausse est essayée sur le triangle 3, 4, 5.
+- **Isoler** (7.3) : isoler c, la question du signe (Giac rend deux réponses si l'on ne dit rien de c), puis isoler b. Gestes par choix, vérifiés par Giac, avec `GestesGuides` de l'épisode 5b.
+- **Si…, alors…** (7.4) : quatre morceaux, huit phrases possibles ; le joueur en trouve trois vraies ; une phrase fausse reçoit un contre-exemple déjà vu.
+- **Le défi** (étape 8) : ligne 1 (119, 169 → 120), une ligne au choix (11 ou 13), la ligne 9 et son clou de trop (541 → 546,516… ; 481 → 600), puis l'écran du téléphone, avec les mesures du joueur.
+- **La trouvaille**, **la carte souvenir** (Plimpton 322, YBC 7289, deux « vrai ou légende ? ») et **la porte**, vers M2.
+
+Choix de Claude, **à valider par Jérôme** :
+
+- **Le niveau « prouver » n'est pas dans l'épisode** (la diagonale du carré de côté 1, scénario 3.5). Le scénario propose d'en faire une carte à part (décision 8) ; l'origine « démontrée » n'existe donc pas encore dans `src/lib/valeurs.js`.
+- **L'épisode dépasse sans doute dix minutes** : quinze écrans. Le scénario le craignait déjà (3.10).
+- **Les baguettes se manient par leurs bouts**, le long de deux arcs en pointillés ; elles se collent au croisement. Un bouton assemble à la place du joueur.
+- **Deux triangles seulement glissent** dans le découpage (les deux de droite) ; les deux autres sont fixes. Après deux essais manqués, leur place est dessinée en tirets ; un bouton montre la solution.
+- **Le chevauchement est repéré par demi-carreaux** : la tache rouge est en escalier.
+- **La phrase en mots dit « triangle à angle droit » et « le plus long côté »** : « rectangle » et « hypoténuse » n'arrivent qu'à la trouvaille.
+- **b = c − a est montré par un calcul** (5 − 3 = 2, et non 4), et non par un dessin comme le demandait le scénario.
+- **La ligne au choix du défi peut être passée.**
+- **L'écran du téléphone** : le joueur tape ses deux mesures ; un bouton prend l'exemple du scénario (6,49 cm et 14,07 cm).
+- **La carte souvenir n'a pas d'image** : la licence de la photographie de la tablette n'est pas vérifiée. Deux cartes « vrai ou légende ? » sur les cinq du scénario : la corde à 12 nœuds, la preuve de Garfield.
+- **La porte demande un pari** à trois réponses.
+
+Vérifié le 22 novembre 2026 (`src/episodes/m1/histoire.js`), sur des extraits de pages trouvés par une recherche : les dimensions et l'origine de Plimpton 322, l'erreur de la ligne 9 (541 pour 481) et les lignes 11 et 13, YBC 7289 et ses nombres, la preuve de Garfield (1er avril 1876), la légende de la corde à nœuds (Cantor, 1882). Les pastilles étymologiques sont celles du scénario, relevées le 19 novembre ; elles n'ont pas été relues.
+
+Un défaut trouvé par le script, et corrigé : quand le triangle de baguettes se fermait, la consigne changeait de hauteur, le dessin sautait sous le doigt, et la baguette se décollait. Elle est maintenant lâchée dès que le triangle se ferme.
+
+À regarder en priorité sur le téléphone :
+
+- les bouts des baguettes se saisissent-ils, et se collent-ils au croisement sans effort ?
+- les triangles du découpage se déplacent-ils bien au doigt ? La tache rouge se comprend-elle ?
+- Giac répond-il assez vite à chaque « Vérifier » ?
+- le clavier des nombres s'ouvre-t-il pour les deux mesures de l'écran ?
+- la durée de l'épisode entier.
 
 ## Ligne de la mesure, M2 (tranche 1) : ce qui est décidé, ce qui reste à valider
 
@@ -561,14 +601,16 @@ src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaiso
 src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
 src/episodes/c1/, c2/      les épisodes C1 « Défaire l'eau » et C2 « Refaire l'eau »
 src/lib/geoplan.js         le monde de l'épisode M1 : les carreaux, le carré penché, l'angle, la base soixante
-src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (tranche 1)
+src/episodes/m1/           l'épisode M1, « Le carré de la diagonale » (entier)
   EpisodeM1.svelte           le chef d'orchestre
   donnees.js, histoire.js    la déclaration du concepteur ; la tablette et ses sources
   dessin.js                  deux outils pour les dessins : écrire des points, suivre le doigt
   Grille.svelte              le quadrillage du géoplan
   Clous.svelte, Tablette.svelte   un nombre écrit en clous ; la tablette et ses quinze lignes
   TroisCarres.svelte         le triangle et ses trois carrés, dont on pousse le sommet
-  Accroche, Dispositif, Echauffement, ScenePari, SceneCompter, SceneJauge, Suite
+  Accroche, Dispositif, Echauffement, ScenePari, SceneCompter, SceneJauge   (première partie)
+  SceneBaguettes, SceneDecoupage, SceneFormule, SceneIsoler, SceneLogique,
+  Defi, Trouvaille, CarteSouvenir, Porte                                    (seconde partie)
 src/lib/ombres.js          le monde de l'épisode M2 : le Soleil, l'ombre d'un objet, l'ombre qui dépasse d'une pyramide, la droite par des points
 src/episodes/m2/           l'épisode M2, « L'ombre de la pyramide » (tranche 1)
   EpisodeM2.svelte           le chef d'orchestre
@@ -691,7 +733,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 - Épisode 7b (`ep7b`) : `rappel`, `defi`, `casse`, `trouvaille`, `carte`, `porte`.
 - Épisode C1 (`c1`) : `accroche`, `dispositif`, `echauffement`, `volumes`, `defaire`, `bilan`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode C2 (`c2`) : `accroche`, `dispositif`, `echauffement`, `refaire`, `cuillere`, `formule`, `defi`, `trouvaille`, `carte`, `porte`.
-- Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `suite`.
+- Épisode M1 (`m1`) : `accroche`, `dispositif`, `echauffement`, `pari`, `compter`, `jauge`, `baguettes`, `decoupage`, `formule`, `isoler`, `logique`, `defi`, `trouvaille`, `carte`, `porte`.
 - Épisode M2 (`m2`) : `accroche`, `dispositif`, `echauffement`, `pari`, `moment`, `heures`, `suite`.
 - Épisode M3 (`m3`) : `accroche`, `dispositif`, `echauffement`, `pari`, `regions`, `suite`.
 - Épisode 4 (`ep4`) : `accroche`, `dispositif`, `echauffement`, `scene1`, `scene2`, `scene3`, `scene4`, `defi`, `trouvaille`, `carte`, `porte` (`scene3` et `scene4` : le niveau « prouver »).

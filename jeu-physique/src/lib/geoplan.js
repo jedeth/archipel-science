@@ -179,3 +179,63 @@ export function enBaseSoixante(nombre) {
 export function clousDuChiffre(chiffre) {
   return { chevrons: Math.floor(chiffre / 10), clous: chiffre % 10 };
 }
+
+// ---- Les baguettes : construire un triangle à partir de ses trois côtés --------------------
+// (Deuxième partie de l'épisode M1, 22 novembre 2026.)
+
+// Où se rejoignent deux baguettes articulées aux deux bouts d'une troisième ?
+//   base   : la longueur de la baguette couchée, de { x: 0, y: 0 } à { x: base, y: 0 } ;
+//   gauche : la longueur de la baguette articulée au bout gauche ;
+//   droite : la longueur de celle articulée au bout droit.
+// Rend le point de rencontre { x, y } : x est compté depuis le bout gauche de la base, et
+// y est la hauteur au-dessus d'elle (un nombre positif). Rend null si les baguettes sont
+// trop courtes pour se rejoindre.
+//
+// D'où vient le calcul : le point est à la distance « gauche » d'un bout et « droite » de
+// l'autre. En écrivant le théorème de l'épisode pour les deux triangles à angle droit que
+// dessine la hauteur, puis en soustrayant, les y² s'en vont et il reste x.
+export function rencontreDesBaguettes(gauche, droite, base) {
+  const x = (gauche * gauche - droite * droite + base * base) / (2 * base);
+  const carreDeLaHauteur = gauche * gauche - x * x;
+  if (carreDeLaHauteur < 0) { return null; }
+  return { x: x, y: Math.sqrt(carreDeLaHauteur) };
+}
+
+// L'angle, en degrés, que font entre eux deux côtés d'un triangle, quand on connaît ses
+// trois côtés. « enFace » est le côté qui fait face à cet angle.
+//   angleEntre(5, 12, 13) rend 90 : le triangle 5, 12, 13 a un angle droit.
+//   angleEntre(4, 5, 6) rend environ 82,8 : pas d'angle droit.
+// La formule est celle de carreSurLeTroisiemeCote, lue à l'envers ; elle n'est pas montrée
+// au joueur.
+export function angleEntre(a, b, enFace) {
+  const cosinus = (a * a + b * b - enFace * enFace) / (2 * a * b);
+  return (Math.acos(cosinus) * 180) / Math.PI;
+}
+
+// ---- Le découpage : des pièces qu'on déplace dans un cadre ---------------------------------
+
+// Déplace un polygone sans le tourner ni le retourner : chaque sommet avance de dx vers la
+// droite et de dy vers le bas.
+export function deplacer(polygone, dx, dy) {
+  return polygone.map((point) => ({ x: point.x + dx, y: point.y + dy }));
+}
+
+// Regarde, petit carreau par petit carreau, combien de pièces recouvrent chaque endroit
+// d'un cadre carré. Sert à montrer ce qui est recouvert deux fois quand deux pièces se
+// chevauchent.
+//   pieces : une liste de polygones convexes ;  taille : le côté du cadre, en carreaux ;
+//   pas    : le côté des petits carreaux d'essai (un demi-carreau par défaut).
+// Rend une liste d'objets { x, y, pas, compte } : le coin en haut à gauche de chaque petit
+// carreau, et le nombre de pièces qui contiennent son centre.
+export function couverture(pieces, taille, pas = 0.5) {
+  const cases = [];
+  for (let y = 0; y < taille; y = y + pas) {
+    for (let x = 0; x < taille; x = x + pas) {
+      const centre = { x: x + pas / 2, y: y + pas / 2 };
+      // filter garde les pièces qui contiennent le centre ; length les compte.
+      const compte = pieces.filter((piece) => estDedans(piece, centre)).length;
+      cases.push({ x: x, y: y, pas: pas, compte: compte });
+    }
+  }
+  return cases;
+}
