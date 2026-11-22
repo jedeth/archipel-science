@@ -6,6 +6,7 @@
   La matrice des épisodes, avec l'étape « flèches » remplacée par le BILAN (décision 2).
 -->
 <script>
+  import { progression } from "../../lib/progression.svelte.js";
   import EnTete from "../../composants/EnTete.svelte";
   import Echauffement from "../../composants/Echauffement.svelte";
   import Accroche from "./Accroche.svelte";
@@ -24,6 +25,13 @@
 
   const ETAPES = ["accroche", "dispositif", "echauffement", "volumes", "defaire", "bilan", "formule", "defi", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS (22 novembre 2026). Arrivé à la dernière étape, la porte,
+  // l'épisode est « traversé » : on prévient la mémoire, et la carte de l'accueil s'en
+  // souviendra. $effect : ce bloc se relance chaque fois que « etape » change.
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("c1");
+  });
 
   function etapeFinie() {
     const numero = ETAPES.indexOf(etape);

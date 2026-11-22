@@ -1,0 +1,91 @@
+# Les scripts d'essai
+
+Ce dossier contient des scripts Python qui **jouent un épisode de bout en bout**, dans un vrai navigateur (Chrome), à la taille d'un téléphone, comme le ferait un joueur. Ils touchent les boutons, tirent les objets, attendent les animations, et vérifient à chaque écran que le texte attendu est bien là.
+
+Ils complètent les tests de `npm test` :
+
+- `npm test` vérifie les **calculs** (les fichiers `.test.js`) ;
+- ces scripts vérifient que l'**épisode se joue** : chaque écran s'enchaîne, Giac répond, rien ne plante.
+
+Ils ne remplacent pas l'essai sur un vrai téléphone : ils ne jugent ni le confort du doigt, ni le son, ni la fluidité.
+
+## Ce qu'il faut installer, une fois
+
+```
+pip install playwright pillow
+```
+
+Il faut aussi **Google Chrome**, installé normalement. Si le script ne le trouve pas, donnez son chemin :
+
+```
+set CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe
+```
+
+## Jouer un épisode
+
+```
+cd jeu-physique
+npm run build
+cd essais
+python jouer_v3.py
+```
+
+`npm run build` est indispensable : les scripts jouent le jeu **assemblé** (le dossier `dist`), celui qui ira sur le téléphone. Après chaque changement du code, il faut le refaire.
+
+Chaque ligne imprimée est une vérification :
+
+```
+1 accroche : True
+  elle vibre : True | bouton grisé : True
+  ...
+ERREURS : aucune
+```
+
+- `True` : l'écran montre ce qu'on attend. `False` : quelque chose a changé, à regarder.
+- Les valeurs affichées par l'épisode sont souvent imprimées à côté, pour les lire.
+- La dernière ligne dit si la page a signalé des erreurs.
+
+Un épisode met une à deux minutes à se jouer : le script attend vraiment les animations.
+
+## Les scripts
+
+| Script | Ce qu'il joue |
+|---|---|
+| `jouer_m1.py`, `jouer_m1_suite.py` | l'épisode M1, en deux parties |
+| `jouer_m2.py`, `jouer_m2_suite.py` | l'épisode M2, en deux parties |
+| `jouer_m3.py`, `jouer_m3_suite.py` | l'épisode M3, en deux parties |
+| `jouer_m4.py`, `jouer_m5.py`, `jouer_m6.py` | les épisodes M4, M5 et M6 |
+| `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
+| `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
+| `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
+| `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
+| `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
+
+Les épisodes 1 à 7 et la ligne de l'eau n'ont pas de script.
+
+## Les photos d'écran
+
+Chaque script range des photos de la page entière dans `essais/vues/` (par exemple `v3-7b-un-fuseau.png`). Ce dossier n'est pas enregistré par Git : les photos se refabriquent.
+
+Pour en regarder plusieurs d'un coup :
+
+```
+cd vues
+python ../planche.py v3-planche 4 v3-1a-vibre.png v3-2b-fort.png v3-5c-tableau.png v3-7b-un-fuseau.png
+```
+
+## Quand une ligne dit `False`
+
+Le plus souvent, un texte de l'épisode a été réécrit : le script cherche encore l'ancienne phrase. Il faut alors corriger la phrase cherchée dans le script, après avoir vérifié sur la photo que l'écran est bon.
+
+Si un bouton est introuvable, le script s'arrête avec une erreur de Playwright (`Timeout`) : un bouton a changé de nom, ou l'étape précédente ne s'est pas terminée.
+
+Dans les scripts, les endroits touchés sur un dessin sont calculés à partir des mesures de ce dessin (rappelées en commentaire : largeur, origine, échelle). Si un dessin change de mesures, il faut les reporter dans le script.
+
+## Ce qui est connu
+
+- `jouer_m1.py`, `jouer_m2.py` et `jouer_v1.py` signalent une erreur 404. Vérifié le 22 novembre 2026 : l'adresse demandée est `/favicon.ico`, l'icône du site, que le jeu ne fournit pas. Ce n'est pas un défaut du jeu. Seuls ces trois scripts la signalent parce qu'eux seuls écoutent les messages de la console du navigateur ; les autres n'écoutent que les erreurs de la page.
+- Les scripts ont été écrits et vérifiés sous Linux, le 22 novembre 2026. **Ils n'ont pas été essayés sous Windows.** `commun.py` prévoit Windows (le nom de `npx`, l'arrêt du serveur, la recherche de Chrome), mais cela reste à vérifier.
+- Si `npm run dev` ou un autre serveur occupe déjà le port 4174 (ou 5173 pour `interroger_giac.py`), le script s'arrête en le disant.
+- Depuis le 22 novembre 2026, le jeu s'ouvre sur la carte. Les scripts des épisodes ouvrent donc l'adresse avec `#liste`, qui montre la liste en colonne pour laquelle ils ont été écrits. `jouer_m1_suite.py` et `jouer_m2_suite.py` passent par le bouton « Liste » de la carte à la fin.
+- `jouer_carte.py` écrit dans le carnet du navigateur d'essai (le parcours du joueur). Ce navigateur est jetable : rien ne touche votre propre navigateur.

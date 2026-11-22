@@ -18,6 +18,8 @@
   // onMount : une fonction de Svelte qui lance du code une fois le composant affiché.
   import { onMount } from "svelte";
   import Accueil from "./episodes/Accueil.svelte";
+  import Carte from "./carte/Carte.svelte";
+  import { progression } from "./lib/progression.svelte.js";
   import Episode1 from "./episodes/ep1/Episode1.svelte";
   import Episode2 from "./episodes/ep2/Episode2.svelte";
   import Episode3a from "./episodes/ep3a/Episode3a.svelte";
@@ -76,6 +78,13 @@
   // page. Dans l'application installée sur le téléphone, elle ne porte jamais ce « # » :
   // le raccourci n'y a aucun effet.
   const demande = window.location.hash.slice(1).split("-");   // "#ep2-scene2" → ["ep2", "scene2"]
+
+  // L'ACCUEIL A DEUX VUES (22 novembre 2026) : la carte, qui s'ouvre d'abord, et la liste
+  // en colonne. Le joueur passe de l'une à l'autre par un bouton. On retient ici laquelle
+  // il regardait : au retour d'un épisode, il la retrouve.
+  // « #liste » à la fin de l'adresse ouvre directement la liste : les scripts d'essai
+  // s'en servent.
+  let vue = $state(demande[0] === "liste" ? "liste" : "carte");
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES) {
     ecran = demande[0];
@@ -87,8 +96,20 @@
   function ouvrir(episode) {
     etapeDeDepart = null;
     ecran = episode;
+    // La carte posera le pion près de cet épisode à la prochaine ouverture.
+    progression.noterLeDernier(episode);
     window.scrollTo(0, 0);
   }
+
+  // LA CARTE PREND TOUTE LA LARGEUR. Sur un écran large, le jeu se tient dans une colonne
+  // de la taille d'un téléphone (voir src/app.css). La carte, elle, est dessinée pour
+  // profiter de la place : quand c'est elle qu'on affiche, on pose la classe « large » sur
+  // la boîte de l'application, et app.css lève la limite de largeur.
+  // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
+  $effect(() => {
+    const surLaCarte = ecran === "accueil" && vue === "carte";
+    document.getElementById("app").classList.toggle("large", surLaCarte);
+  });
 
   // Le joueur revient à l'écran d'accueil.
   function revenirALAccueil() {
@@ -154,11 +175,14 @@
   });
 </script>
 
-<!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil. -->
+<!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil.
+     L'accueil est la carte, ou la liste si le joueur l'a demandée. -->
 {#if Episode !== null}
   <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
+{:else if vue === "liste"}
+  <Accueil auChoisir={ouvrir} auVoirLaCarte={() => (vue = "carte")} />
 {:else}
-  <Accueil auChoisir={ouvrir} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} />
 {/if}
 
 <footer>{messageGiac}</footer>

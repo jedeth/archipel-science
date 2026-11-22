@@ -1,0 +1,449 @@
+<!--
+  LA CARTE DE L'ACCUEIL
+  =====================
+  Le premier écran du jeu. Les épisodes y sont des étapes sur des îles, une île par ligne.
+  Décision de Jérôme du 22 novembre 2026 : cette carte remplace la liste en colonne, et
+  l'appareil retient le parcours.
+
+  Ce que fait cet écran :
+    1. il dessine la carte (le dessin vient de dessin.js) ;
+    2. il pose un bouton invisible sur chaque étape : c'est lui qu'on touche ;
+    3. il montre, pour l'étape choisie, sa fiche et ses liens avec les autres îles ;
+    4. il lance l'épisode quand on appuie sur « Jouer ».
+
+  Trois états pour une étape (CARTE.md, section 9) : traversée, ouverte, en vue.
+  CHOIX À VALIDER PAR JÉRÔME : rien n'est verrouillé. Une étape « en vue » peut s'essayer
+  quand même. La carte montre le parcours, elle n'interdit pas.
+
+  Deux mises en page :
+    - téléphone tenu droit : la carte défile, la fiche reste collée en bas ;
+    - écran large : les îles côte à côte, la fiche dans un volet à droite.
+-->
+<script>
+  import { onMount } from "svelte";
+  import { adresseDeRetour } from "../lib/retour.js";
+  import { progression } from "../lib/progression.svelte.js";
+  import { EPISODE, accroche } from "./episodes.js";
+  import { ILE_DE, etatsDuJeu, liensDe, placerLeMonde, placeDuPion } from "./monde.js";
+  import { dessinerLeMonde, arcEntre } from "./dessin.js";
+
+  // auChoisir      : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
+  // auVoirLaListe  : la fonction à appeler pour passer à la liste en colonne.
+  let { auChoisir, auVoirLaListe } = $props();
+
+  // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
+  const retour = adresseDeRetour(window.location.search);
+
+  // ---- La taille de la fenêtre décide de la mise en page ----
+  let largeurFenetre = $state(window.innerWidth);
+  let hauteurFenetre = $state(window.innerHeight);
+  // « Paysage » : une fenêtre d'au moins 900 points, plus large que haute.
+  let paysage = $derived(largeurFenetre >= 900 && largeurFenetre > hauteurFenetre);
+
+  // ---- Le monde, l'état des épisodes, le dessin ----
+  // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
+  let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait"));
+  let etats = $derived(etatsDuJeu(progression.traverses));
+  let dessin = $derived(dessinerLeMonde(monde, etats, progression.traverses));
+
+  // ---- L'épisode choisi ----
+  // Au départ : le dernier épisode ouvert, sinon le tout premier.
+  let choix = $state(progression.dernier in EPISODE ? progression.dernier : "ep1");
+
+  // Les mots qui disent l'état d'une étape.
+  const MOTS = { traverse: "traversé", ouvert: "ouvert", envue: "en vue" };
+
+  // Les boutons posés sur les étapes. Leur place est donnée en pourcentage de l'image :
+  // elle reste juste quelle que soit la taille de l'écran.
+  let etapes = $derived(
+    Object.entries(monde.stations).map(([nom, place]) => ({
+      nom,
+      gauche: (place.x / monde.largeur) * 100,
+      haut: (place.y / monde.hauteur) * 100,
+      voix: EPISODE[nom].titre + ", " + MOTS[etats[nom]],   // ce que lit un lecteur d'écran
+    })),
+  );
+
+  // Les liens de l'épisode choisi, avec le tracé de l'arc qui part vers l'autre étape.
+  let liens = $derived(
+    liensDe(choix, progression.traverses).map((lien) => ({
+      ...lien,
+      titre: EPISODE[lien.autre].titre,
+      trace: arcEntre(monde.stations[choix], monde.stations[lien.autre]),
+    })),
+  );
+
+  // La phrase qui résume les liens : « 2 liens allumés, 1 à allumer ».
+  let resumeDesLiens = $derived.by(() => {
+    const allumes = liens.filter((lien) => lien.allume).length;
+    const eteints = liens.length - allumes;
+    const morceaux = [];
+    if (allumes > 0) morceaux.push(allumes + (allumes > 1 ? " liens allumés" : " lien allumé"));
+    if (eteints > 0) morceaux.push(eteints + (allumes > 0 ? "" : eteints > 1 ? " liens" : " lien") + " à allumer");
+    return morceaux.join(", ");
+  });
+
+  // Tout ce que la fiche montre de l'épisode choisi.
+  let fiche = $derived.by(() => {
+    const episode = EPISODE[choix];
+    const ile = ILE_DE[choix];
+    const etat = etats[choix];
+    const avant = ile.precedente[choix];
+    return {
+      titre: episode.titre,
+      resume: paysage ? episode.resume : accroche(episode.resume),
+      ile: ile.nom,
+      couleur: ile.couleurDuTexte,
+      etat: MOTS[etat],
+      bouton: etat === "traverse" ? "Rejouer" : etat === "ouvert" ? "Jouer" : "Essayer quand même",
+      // Pour une étape en vue : le titre de l'épisode qu'il reste à traverser avant.
+      manque: etat === "envue" ? EPISODE[avant].titre : null,
+    };
+  });
+
+  // Le pion se tient près du dernier épisode ouvert (ou du premier, au tout début).
+  let pion = $derived(placeDuPion(progression.dernier in EPISODE ? progression.dernier : "ep1", monde));
+
+  // ---- Au premier affichage ----
+  let mer;      // la boîte qui contient l'image de la carte
+  let boiteDeLaFiche;
+  onMount(() => {
+    const mesurer = () => {
+      largeurFenetre = window.innerWidth;
+      hauteurFenetre = window.innerHeight;
+    };
+    window.addEventListener("resize", mesurer);
+
+    // Sur un téléphone, la carte est plus haute que l'écran : on la fait défiler jusqu'à
+    // l'étape choisie, placée au milieu de ce qui reste visible au-dessus de la fiche.
+    // requestAnimationFrame : on attend que le navigateur ait mis la page en place.
+    requestAnimationFrame(() => {
+      if (paysage || !mer) return;
+      const echelle = mer.clientWidth / monde.largeur;
+      const hautDeLEtape = mer.getBoundingClientRect().top + window.scrollY + monde.stations[choix].y * echelle;
+      const visible = window.innerHeight - (boiteDeLaFiche?.offsetHeight ?? 0);
+      window.scrollTo(0, Math.max(0, hautDeLEtape - visible / 2));
+    });
+
+    return () => window.removeEventListener("resize", mesurer);
+  });
+</script>
+
+<div class="ecran-carte" class:paysage>
+  <header class="barre">
+    {#if retour !== null}
+      <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
+      <a class="petit-bouton" href={retour}>← Exercices</a>
+    {/if}
+    <h1>La carte</h1>
+    <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
+  </header>
+
+  <!-- La carte. --pas : la largeur d'un bouton d'étape, en pourcentage de l'image
+       (48 points sur un téléphone). -->
+  <div class="mer" bind:this={mer} style="--pas: {(48 / monde.largeur) * 100}%">
+    <!-- Le dessin, écrit par dessin.js. {@html} pose ce texte tel quel dans la page :
+         on ne s'en sert que pour un texte fabriqué par le programme lui-même. -->
+    {@html dessin}
+
+    <!-- Par-dessus le dessin : ce qui change quand on touche une étape. Même cadre que
+         le dessin (viewBox), donc mêmes coordonnées. -->
+    <svg class="dessus" viewBox="0 0 {monde.largeur} {monde.hauteur}" aria-hidden="true">
+      {#each liens as lien (lien.autre)}
+        <path class="ombre-du-lien" d={lien.trace} />
+        <path class="lien" class:allume={lien.allume} d={lien.trace} />
+      {/each}
+      <circle class="anneau" cx={monde.stations[choix].x} cy={monde.stations[choix].y} r="22" />
+      <g transform="translate({pion.x} {pion.y})">
+        <ellipse cx="0" cy="1" rx="8" ry="3.5" fill="#1d3b2a" opacity=".25" />
+        <g class="pion">
+          <path d="M-6.5 0q0-13 6.5-13t6.5 13Z" fill="#e5484d" />
+          <path d="M0-13q6.5 0 6.5 13h-6.5Z" fill="#c2343a" />
+          <circle cx="0" cy="-17" r="5.6" fill="#ffd9b0" stroke="#c2343a" stroke-width="1.4" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- Un bouton invisible sur chaque étape. aria-pressed dit lequel est choisi. -->
+    {#each etapes as etape (etape.nom)}
+      <button
+        class="etape"
+        style="left: {etape.gauche}%; top: {etape.haut}%"
+        aria-label={etape.voix}
+        aria-pressed={etape.nom === choix}
+        onclick={() => (choix = etape.nom)}
+      ></button>
+    {/each}
+  </div>
+
+  <!-- La fiche de l'épisode choisi. aria-live : un lecteur d'écran annonce son changement. -->
+  <section class="fiche" bind:this={boiteDeLaFiche} aria-live="polite">
+    <p class="ligne">
+      <span class="ile" style="color: {fiche.couleur}">{fiche.ile}</span>
+      <span class="etat">{fiche.etat}</span>
+    </p>
+    <h2>{fiche.titre}</h2>
+    <p class="resume">{fiche.resume}</p>
+
+    {#if liens.length > 0}
+      <!-- <details> : un bloc qui se déplie quand on touche son titre. Sur écran large,
+           il est déjà ouvert. -->
+      <details class="liens" open={paysage}>
+        <summary>{resumeDesLiens}</summary>
+        <ul>
+          {#each liens as lien (lien.autre)}
+            {#if lien.allume}
+              <li class="allume">« {lien.titre} » : {lien.phrase}</li>
+            {:else}
+              <li>À allumer avec « {lien.titre} »</li>
+            {/if}
+          {/each}
+        </ul>
+      </details>
+    {/if}
+
+    {#if fiche.manque !== null}
+      <p class="manque">Tu n'as pas encore traversé « {fiche.manque} ».</p>
+    {/if}
+    <button class="bouton-principal" onclick={() => auChoisir(choix)}>{fiche.bouton}</button>
+
+    <!-- La légende. Sur un téléphone, la place manque : elle n'apparaît que sur écran large. -->
+    {#if paysage}
+      <ul class="legende">
+        <li><span class="rond traverse"></span>traversé : tu es allé jusqu'à sa porte</li>
+        <li><span class="rond ouvert"></span>ouvert : le sentier y mène</li>
+        <li><span class="rond envue"></span>en vue : pas encore</li>
+        <li><span class="rond lanterne"></span>une lanterne par lien avec une autre île</li>
+      </ul>
+    {/if}
+  </section>
+</div>
+
+<style>
+  .ecran-carte {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ---- La barre du haut ---- */
+  .barre {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px 16px;
+    background: var(--carte);
+    border-bottom: 1px solid var(--trait);
+  }
+  .barre h1 {
+    flex: 1;                    /* le titre prend la place libre, les boutons vont au bord */
+    margin: 0;
+    font-size: 20px;
+  }
+  /* Un bouton plus bas que les boutons du jeu, pour ne pas alourdir la barre. Sa zone
+     sensible fait quand même 44 points de haut. */
+  .petit-bouton {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--action);
+    border-radius: 22px;
+    background: transparent;
+    color: var(--action);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* ---- La carte ---- */
+  .mer {
+    position: relative;         /* les boutons d'étape se placent par rapport à cette boîte */
+    background: #3a9fdb;        /* la couleur de la mer, le temps que l'image arrive */
+    line-height: 0;             /* pas d'interligne sous l'image */
+  }
+  /* L'image écrite par {@html} n'appartient pas à ce composant : :global() permet de la
+     viser quand même. */
+  .mer :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .mer .dessus {
+    position: absolute;
+    inset: 0;                   /* exactement par-dessus le dessin */
+    pointer-events: none;       /* le doigt passe au travers, jusqu'aux boutons */
+  }
+
+  .etape {
+    position: absolute;
+    width: var(--pas);
+    aspect-ratio: 4 / 5;        /* un peu plus haut que large : la pastille et son socle */
+    transform: translate(-50%, -40%);
+    padding: 0;
+    border: none;
+    border-radius: 40%;
+    background: transparent;
+  }
+  .etape:focus-visible {
+    outline: 3px solid var(--action);
+  }
+
+  /* L'anneau autour de l'étape choisie. */
+  .anneau {
+    fill: none;
+    stroke: var(--action);
+    stroke-width: 4;
+  }
+  /* Un lien : gris et en pointillés tant qu'il est éteint, doré quand il est allumé. */
+  .ombre-du-lien {
+    fill: none;
+    stroke: #1f2430;
+    stroke-width: 5.5;
+    stroke-linecap: round;
+    opacity: 0.22;
+  }
+  .lien {
+    fill: none;
+    stroke: #e8ecea;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1 8;
+  }
+  .lien.allume {
+    stroke: #ffd24a;
+    animation: defiler 1.6s linear infinite;
+  }
+  .pion {
+    animation: sautiller 1.1s ease-in-out infinite alternate;
+  }
+  @keyframes defiler {
+    to { stroke-dashoffset: -18; }
+  }
+  @keyframes sautiller {
+    to { transform: translateY(-4px); }
+  }
+  /* Qui a demandé à son appareil de réduire les animations n'en voit aucune. */
+  @media (prefers-reduced-motion: reduce) {
+    .lien.allume, .pion { animation: none; }
+  }
+
+  /* ---- La fiche ---- */
+  .fiche {
+    position: sticky;           /* elle reste collée en bas de l'écran pendant que la carte défile */
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom)) 16px;
+    background: var(--carte);
+    border-top: 1px solid var(--trait);
+  }
+  .ligne {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .ile { font-weight: 800; }
+  .etat { font-weight: 600; color: var(--encre-douce); }
+  .fiche h2 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+  .resume {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--encre-douce);
+  }
+  .liens {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .liens summary {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--encre-douce);
+    cursor: pointer;
+  }
+  /* La petite lanterne devant le résumé des liens. */
+  .liens summary::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid #9a6412;
+    background: #ffd24a;
+  }
+  .liens ul {
+    margin: 4px 0 0 0;
+    padding: 0 0 0 18px;
+    color: var(--encre-douce);
+  }
+  .liens li.allume { color: var(--encre); }
+  .manque {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f0eee6;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* ---- Écran large : la carte à gauche, la fiche dans un volet à droite ---- */
+  .ecran-carte.paysage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;   /* la carte prend ce qui reste */
+    grid-template-rows: auto 1fr;
+  }
+  .paysage .barre {
+    grid-column: 1 / -1;        /* la barre court sur les deux colonnes */
+  }
+  .paysage .fiche {
+    position: static;
+    align-self: start;
+    gap: 12px;
+    padding: 24px;
+    border-top: none;
+  }
+  .paysage .fiche h2 { font-size: 22px; }
+
+  /* ---- La légende (écran large) ---- */
+  .legende {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0 0;
+    padding: 16px 0 0 0;
+    border-top: 1px solid var(--trait);
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--encre-douce);
+  }
+  .legende li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Le petit rond de chaque ligne de la légende : les couleurs des pastilles de la carte. */
+  .rond {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 3px solid #1f9d6b;
+    background: #fffdf6;
+  }
+  .rond.ouvert { border-color: #ff8a1f; }
+  .rond.envue { border-color: #9aa39d; background: #eef1ee; }
+  .rond.lanterne { width: 10px; height: 10px; margin: 0 2px; border: 1px solid #9a6412; background: #ffd24a; }
+  .paysage .resume { font-size: 15px; }
+</style>

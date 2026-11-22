@@ -15,6 +15,7 @@
   Les noms des notions (démonstration, théorème, axiome) n'apparaissent qu'à la trouvaille.
 -->
 <script>
+  import { progression } from "../../lib/progression.svelte.js";
   import EnTete from "../../composants/EnTete.svelte";
   import Accroche from "./Accroche.svelte";
   import Dispositif from "./Dispositif.svelte";
@@ -43,6 +44,13 @@
     "pas", "formule", "defi", "trouvaille", "carte", "porte"
   ];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS (22 novembre 2026). Arrivé à la dernière étape, la porte,
+  // l'épisode est « traversé » : on prévient la mémoire, et la carte de l'accueil s'en
+  // souviendra. $effect : ce bloc se relance chaque fois que « etape » change.
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("m3");
+  });
 
   // Le carnet : ce que le joueur a noté en chemin. Vide au départ.
   //   pari : sa réponse au pari (un des objets de REPONSES_DU_PARI).

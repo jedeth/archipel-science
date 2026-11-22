@@ -7,6 +7,7 @@
   toute la zone n'arrive qu'à la trouvaille (décision D15 recommandée).
 -->
 <script>
+  import { progression } from "../../lib/progression.svelte.js";
   import EnTete from "../../composants/EnTete.svelte";
   import Rappel from "./Rappel.svelte";
   import Defi from "./Defi.svelte";
@@ -19,6 +20,13 @@
 
   const ETAPES = ["rappel", "defi", "casse", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS (22 novembre 2026). Arrivé à la dernière étape, la porte,
+  // l'épisode est « traversé » : on prévient la mémoire, et la carte de l'accueil s'en
+  // souviendra. $effect : ce bloc se relance chaque fois que « etape » change.
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("ep7b");
+  });
 
   const CARNET_VIDE = { pari: null, prevision: null };
   let carnet = $state.raw(CARNET_VIDE);

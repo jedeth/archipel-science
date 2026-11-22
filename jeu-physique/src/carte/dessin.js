@@ -1,0 +1,335 @@
+/*
+  LE DESSIN DE LA CARTE
+  =====================
+  Ce fichier écrit le dessin de la carte : la mer, les îles, les sentiers, les
+  pictogrammes. Il ne calcule pas où sont les choses (c'est geometrie.js et monde.js) :
+  il les dessine.
+
+  Le dessin est du SVG : une image décrite par du texte, que le navigateur trace. Chaque
+  fonction rend un morceau de ce texte ; dessinerLeMonde() les assemble.
+
+  Pourquoi du texte, et pas des balises écrites dans un composant Svelte ? La carte
+  compte plusieurs milliers de petites formes qui ne bougent jamais. Les écrire d'un coup
+  en texte est plus simple et plus rapide que de les confier une à une à Svelte.
+  Ce texte ne contient que ce que ce fichier fabrique : jamais rien que le joueur a tapé.
+
+  L'image n'a pas de feuille de style : chaque forme porte ses couleurs sur elle.
+*/
+import { A, B, H, ecran, decle, cle, creerHasard, etatDeLaCase } from "./geometrie.js";
+import { habiller } from "./pictos.js";
+import { ILES, LIENS } from "./monde.js";
+
+// ---------------------------------------------------------------------------------------
+// 1. Les couleurs
+// ---------------------------------------------------------------------------------------
+// Pour chaque sol : deux teintes du dessus (alternées, pour deviner le damier), la face
+// gauche (éclairée), la face droite (à l'ombre), et la « lèvre » du haut de chaque face.
+const SOLS = {
+  herbe:   { dessus: ["#97d45f", "#8ecb56"], gauche: "#b9875a", droite: "#93653c", levreG: "#74b545", levreD: "#5f9d38" },
+  prairie: { dessus: ["#7fcf8a", "#76c681"], gauche: "#a8825a", droite: "#86623e", levreG: "#5fae6c", levreD: "#4f9a5d" },
+  sable:   { dessus: ["#f6e1a4", "#f0d997"], gauche: "#dfc078", droite: "#c7a65d", levreG: "#ead08b", levreD: "#d6b870" },
+  roche:   { dessus: ["#c9c4bc", "#c0bbb3"], gauche: "#a39e97", droite: "#827d77", levreG: "#b3aea6", levreD: "#938e88" },
+  neige:   { dessus: ["#ffffff", "#f3f8fc"], gauche: "#c3ced9", droite: "#9fabb8", levreG: "#e4ecf3", levreD: "#c9d4de" },
+  eau:     { dessus: ["#6fd0f0", "#63c7ea"], gauche: "#a8825a", droite: "#86623e", levreG: "#5fae6c", levreD: "#4f9a5d" },
+  brume:   { dessus: ["#a9c3d6", "#a2bdd1"], gauche: "#8eaabf", droite: "#7895ab", levreG: "#9bb6ca", levreD: "#86a2b8" },
+};
+// Le sentier, selon l'état de l'étape à laquelle il mène : [le bord de la case, son pavé].
+const SENTIER = {
+  traverse: ["#f5b93a", "#ffdc74"],   // doré : le chemin parcouru
+  ouvert:   ["#f2a35a", "#fff1cf"],   // clair, bordé d'orange : le chemin qui s'ouvre
+  envue:    ["#9fa8a1", "#c3cac4"],   // gris : pas encore
+};
+// Le socle rond d'une étape : [le dessus, la tranche].
+const SOCLE = {
+  traverse: ["#f2a81d", "#c9860f"],
+  ouvert:   ["#ff8a1f", "#d96c0a"],
+  envue:    ["#9aa39d", "#7e8781"],
+};
+
+// Écrit un nombre avec une décimale au plus : le dessin reste court.
+function n(x) {
+  return String(Math.round(x * 10) / 10);
+}
+// Écrit une liste de points [x, y] pour un polygone.
+function points(liste) {
+  return liste.map(([x, y]) => n(x) + "," + n(y)).join(" ");
+}
+
+// ---------------------------------------------------------------------------------------
+// 2. Les petits dessins du décor
+// ---------------------------------------------------------------------------------------
+// Chacun est tracé autour du point (0, 0), qui sera le centre de sa case. Les y négatifs
+// montent. « ombre » pose une tache sombre au pied du dessin.
+function ombre(rx = 8, ry = 3.5) {
+  return `<ellipse cx="0" cy="1" rx="${rx}" ry="${ry}" fill="#1d3b2a" opacity=".18"/>`;
+}
+
+const DECORS = {
+  conifere: ombre() +
+    '<rect x="-1.6" y="-7" width="3.2" height="8" fill="#7a5230"/>' +
+    '<path d="M0-23 11-5-11-5Z" fill="#4bab64"/><path d="M0-23 11-5 0-5Z" fill="#37904f"/>' +
+    '<path d="M0-32 8-15-8-15Z" fill="#5cbd72"/><path d="M0-32 8-15 0-15Z" fill="#43a05b"/>',
+  arbre: ombre() +
+    '<rect x="-1.8" y="-9" width="3.6" height="10" fill="#80552f"/>' +
+    '<circle cx="0" cy="-17" r="10" fill="#5dba5a"/><path d="M0-27a10 10 0 0 1 0 20Z" fill="#46a04b"/>' +
+    '<circle cx="-3.5" cy="-20" r="3" fill="#8bd77c" opacity=".7"/>',
+  saule: ombre(10, 4) +
+    '<rect x="-1.8" y="-9" width="3.6" height="10" fill="#80552f"/>' +
+    '<circle cx="0" cy="-17" r="10.5" fill="#8fd08a"/><path d="M0-27.5a10.5 10.5 0 0 1 0 21Z" fill="#74bb73"/>' +
+    '<g fill="none" stroke="#5fae62" stroke-width="2.2" stroke-linecap="round">' +
+    '<path d="M-9-13v8"/><path d="M-5-9v9"/><path d="M0-8v9"/><path d="M5-9v9"/><path d="M9-13v8"/></g>',
+  palmier: ombre(7, 3) +
+    '<path d="M0 0q4-11-1-21" fill="none" stroke="#a5713d" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<g fill="none" stroke="#3fa55a" stroke-width="3.4" stroke-linecap="round">' +
+    '<path d="M-1-21q8-7 15 1"/><path d="M-1-21q-8-7-15 1"/><path d="M-1-21q6-10 12-9"/><path d="M-1-21q-6-10-12-9"/></g>',
+  rocher: '<ellipse cx="0" cy="1" rx="9" ry="3.5" fill="#1d3b2a" opacity=".15"/>' +
+    '<path d="M-8 1-5-7 1-10 7-5 8 1Z" fill="#b9b4ad"/><path d="M1-10 7-5 8 1 1 1Z" fill="#8f8a84"/>',
+  roseau: '<g fill="none" stroke="#3f9a52" stroke-width="2" stroke-linecap="round">' +
+    '<path d="M-4 2q-1-8 1-14"/><path d="M0 2q0-9 0-17"/><path d="M4 2q1-7-1-12"/></g>' +
+    '<ellipse cx="0" cy="-15" rx="1.8" ry="3.5" fill="#8a5a33"/>',
+  // ---- les repères du ressort ----
+  cabane: ombre(12, 4.5) +
+    '<rect x="-9" y="-14" width="18" height="14" fill="#dba56b"/><rect x="0" y="-14" width="9" height="14" fill="#bd8650"/>' +
+    '<path d="M-12-13 0-25 12-13Z" fill="#c2503f"/><path d="M0-25 12-13 0-13Z" fill="#9c3c30"/>' +
+    '<rect x="-5.5" y="-8" width="4.5" height="8" fill="#6b4a2f"/><rect x="3" y="-10" width="3.6" height="3.6" fill="#fff3b0"/>',
+  horloge: ombre(9, 4) +
+    '<rect x="-6.5" y="-35" width="13" height="35" fill="#ebe0cb"/><rect x="0" y="-35" width="6.5" height="35" fill="#cfc1a8"/>' +
+    '<path d="M-8.5-35 0-48 8.5-35Z" fill="#c2503f"/><path d="M0-48 8.5-35 0-35Z" fill="#9c3c30"/>' +
+    '<circle cx="0" cy="-27" r="4.6" fill="#fff" stroke="#27303d" stroke-width="1.2"/>' +
+    '<path d="M0-27v-2.8M0-27h2.2" stroke="#27303d" stroke-width="1.1" stroke-linecap="round"/>' +
+    '<path d="M0-20 2.6-9" stroke="#27303d" stroke-width="1.1"/><circle cx="2.8" cy="-8.4" r="2.1" fill="#f2a81d" stroke="#27303d" stroke-width=".9"/>',
+  // ---- les repères de la mesure ----
+  // La pyramide occupe quatre cases : son ancre est la case de devant.
+  pyramide: '<path d="M-48-12 0 12 0-70Z" fill="#f8da80"/><path d="M0 12 48-12 0-70Z" fill="#d7ad52"/>' +
+    '<path d="M-48-12 0 12 48-12" fill="none" stroke="#b58c3a" stroke-width="1.5"/>' +
+    '<g stroke="#e9c467" stroke-width="1"><path d="M-36-27 0-9"/><path d="M-24-41 0-29"/><path d="M-12-56 0-50"/></g>',
+  colonnes: ombre(12, 4) +
+    '<g fill="#f3ead8" stroke="#b9a98a" stroke-width="1"><rect x="-10" y="-22" width="4.5" height="22"/>' +
+    '<rect x="-2.2" y="-22" width="4.5" height="22"/><rect x="5.5" y="-22" width="4.5" height="22"/>' +
+    '<path d="M-13-22h26l-13-9Z"/></g>',
+  // L'obélisque et son ombre allongée sur le sable.
+  obelisque: '<path d="M2 1 31 10 28 13 0 3Z" fill="#7a5a1e" opacity=".28"/>' +
+    '<path d="M-3.6 0-2.2-35 0-40 2.2-35 3.6 0Z" fill="#f4dfa2"/><path d="M0 0 0-40 2.2-35 3.6 0Z" fill="#cfae5f"/>',
+  // ---- les repères de la vague ----
+  phare: ombre(10, 4) +
+    '<path d="M-7 0-4.5-36 4.5-36 7 0Z" fill="#fbfbf7"/><path d="M0-36 4.5-36 7 0 0 0Z" fill="#dfe3e6"/>' +
+    '<path d="M-6.4-9-5.6-19 5.6-19 6.4-9Z" fill="#e5484d"/><path d="M-5-28-4.6-34 4.6-34 5-28Z" fill="#e5484d"/>' +
+    '<rect x="-4.5" y="-45" width="9" height="9" fill="#ffe27a" stroke="#3a4250" stroke-width="1.2"/>' +
+    '<path d="M-7-45 0-53 7-45Z" fill="#e5484d"/><path d="M-18-43-6-41-18-38Z" fill="#fff3b0" opacity=".7"/>',
+  barque: ombre(13, 4) +
+    '<path d="M-13-5h26l-4.5 6.5h-17Z" fill="#8a5a33"/><path d="M-10-5h20l-1.6 2.6h-16.8Z" fill="#c08d57"/>' +
+    '<path d="M-3-4 9-12" stroke="#6b4a2f" stroke-width="1.6" stroke-linecap="round"/>',
+  // ---- le repère de l'eau ----
+  puits: ombre(10, 4) +
+    '<rect x="-7" y="-8" width="14" height="8" fill="#c0bbb3"/><rect x="0" y="-8" width="7" height="8" fill="#96918a"/>' +
+    '<ellipse cx="0" cy="-8" rx="7" ry="3" fill="#5aa9d6" stroke="#827d77" stroke-width="1.2"/>' +
+    '<path d="M-6-9v-12M6-9v-12" stroke="#80552f" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<path d="M-9.5-20 0-28 9.5-20Z" fill="#c2503f"/><path d="M0-28 9.5-20 0-20Z" fill="#9c3c30"/>',
+};
+
+// ---------------------------------------------------------------------------------------
+// 3. Une île
+// ---------------------------------------------------------------------------------------
+// Le halo d'eau claire autour d'une île : un losange plus grand, sous chaque case.
+function dessinerLesHautsFonds(ile, ox, oy) {
+  let sortie = "";
+  for (const k of ile.haut.keys()) {
+    const [x0, y0] = ecran(...decle(k), 0);
+    const x = x0 + ox;
+    const y = y0 + oy + 6;
+    sortie += `<path d="M${n(x)} ${n(y - B * 2.1)}l${n(A * 2.1)} ${n(B * 2.1)}l${n(-A * 2.1)} ${n(B * 2.1)}l${n(-A * 2.1)} ${n(-B * 2.1)}Z"/>`;
+  }
+  return `<g fill="#7fd6f2" opacity=".42">${sortie}</g>`;
+}
+
+/*
+  Dessine une île posée en (ox, oy).
+    etats : pour chaque épisode, "traverse", "ouvert" ou "envue".
+  Les cases sont tracées de l'arrière vers l'avant : d'abord les petites sommes u + v.
+*/
+function dessinerLIle(ile, ox, oy, etats) {
+  const cases = [...ile.haut.keys()].map(decle).sort((p, q) => p[0] + p[1] - q[0] - q[1] || p[0] - p[1] - q[0] + q[1]);
+  let sortie = "";
+  for (const [u, v] of cases) {
+    const k = cle(u, v);
+    const h = ile.haut.get(k);
+    const sol = ile.solDe.get(k);
+    const teintes = SOLS[sol];
+    const [x0, y0] = ecran(u, v, h);
+    const x = x0 + ox;
+    const y = y0 + oy + (sol === "eau" ? 4 : 0);     // l'étang est un peu en creux
+
+    // Les deux faces visibles. On ne dessine que ce qui dépasse de la case voisine.
+    for (const cote of ["gauche", "droite"]) {
+      const voisine = cote === "gauche" ? cle(u, v + 1) : cle(u + 1, v);
+      const hauteurVoisine = ile.haut.get(voisine) ?? 0;
+      const chute = (h - hauteurVoisine) * H;
+      if (chute <= 0) continue;
+      const arete = cote === "gauche" ? [[x - A, y], [x, y + B]] : [[x, y + B], [x + A, y]];
+      const bas = [[arete[1][0], arete[1][1] + chute], [arete[0][0], arete[0][1] + chute]];
+      const levre = [[arete[1][0], arete[1][1] + 4], [arete[0][0], arete[0][1] + 4]];
+      sortie += `<polygon points="${points([...arete, ...bas])}" fill="${teintes[cote]}"/>`;
+      sortie += `<polygon points="${points([...arete, ...levre])}" fill="${cote === "gauche" ? teintes.levreG : teintes.levreD}"/>`;
+      if (hauteurVoisine === 0) {                     // au pied de la falaise : l'écume
+        sortie += `<path d="M${n(bas[0][0])} ${n(bas[0][1])}L${n(bas[1][0])} ${n(bas[1][1])}" stroke="#e9fbff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>`;
+      }
+    }
+
+    // Le dessus de la case.
+    const losange = [[x, y - B], [x + A, y], [x, y + B], [x - A, y]];
+    const surLeSentier = ile.parent.has(k);
+    if (surLeSentier) {
+      const [bord, pave] = SENTIER[etatDeLaCase(ile, k, etats)];
+      const dedans = [[x, y - B + 2.5], [x + A - 5, y], [x, y + B - 2.5], [x - A + 5, y]];
+      sortie += `<polygon points="${points(losange)}" fill="${bord}"/><polygon points="${points(dedans)}" fill="${pave}"/>`;
+    } else {
+      sortie += `<polygon points="${points(losange)}" fill="${teintes.dessus[Math.abs(u + v) % 2]}"/>`;
+      if (sol === "eau") {
+        // Un reflet, et un nénuphar sur une case sur deux.
+        sortie += `<path d="M${n(x - 5)} ${n(y - 3)}q4-2.5 8 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
+        if (Math.abs(u) % 2 === 0) {
+          sortie += `<ellipse cx="${n(x + 5)}" cy="${n(y + 3)}" rx="5" ry="2.6" fill="#4fae62"/><circle cx="${n(x + 6)}" cy="${n(y + 2)}" r="1.6" fill="#f7a8c4"/>`;
+        }
+      } else if ((sol === "herbe" || sol === "prairie") && Math.abs(u * 7 + v * 13) % 5 === 0) {
+        // Quelques brins d'herbe.
+        sortie += `<path d="M${n(x - 6)} ${n(y)}l1.5-4 1.5 4m3 2 1.5-4 1.5 4" fill="none" stroke="${teintes.levreG}" stroke-width="1.3" stroke-linecap="round"/>`;
+      }
+    }
+
+    // Le socle rond d'une étape.
+    const nom = ile.caseDe.get(k);
+    if (nom !== undefined) {
+      const [clair, sombre] = SOCLE[etats[nom]];
+      sortie += `<ellipse cx="${n(x)}" cy="${n(y + 1.5)}" rx="15" ry="7.5" fill="${sombre}"/><ellipse cx="${n(x)}" cy="${n(y - 1.5)}" rx="15" ry="7.5" fill="${clair}"/>`;
+      sortie += `<ellipse cx="${n(x - 2)}" cy="${n(y - 2.6)}" rx="8" ry="3.6" fill="#fff" opacity=".45"/>`;
+    }
+
+    // Le décor posé sur la case.
+    const dessin = ile.decor.get(k);
+    if (dessin !== undefined) sortie += `<g transform="translate(${n(x)} ${n(y)})">${DECORS[dessin]}</g>`;
+  }
+  return sortie;
+}
+
+// ---------------------------------------------------------------------------------------
+// 4. Les pictogrammes des étapes
+// ---------------------------------------------------------------------------------------
+/*
+  Dessine la pastille ronde d'un épisode, centrée en (x, y), avec son pictogramme.
+    etat    : "traverse", "ouvert" ou "envue" ;
+    couleur : la couleur de l'île.
+*/
+export function dessinerLaPastille(nom, x, y, etat, couleur, rayon = 15.5) {
+  const gris = etat === "envue";
+  const encre = gris ? "#7f8a86" : "#27303d";
+  const accent = gris ? "#b4bcb7" : couleur;
+  const cerne = { traverse: couleur, ouvert: "#ff8a1f", envue: "#9aa39d" }[etat];
+  const k = (rayon / 15.5) * 0.88;         // la taille du pictogramme suit celle de la pastille
+  return (
+    `<circle cx="${n(x)}" cy="${n(y)}" r="${n(rayon)}" fill="${gris ? "#eef1ee" : "#fffdf6"}" stroke="${cerne}" stroke-width="${n((rayon / 15.5) * 3.2)}"/>` +
+    `<g transform="translate(${n(x - 12 * k)} ${n(y - 12 * k)}) scale(${n(k * 100) / 100})"${gris ? ' opacity=".8"' : ""}>${habiller(nom, encre, accent)}</g>`
+  );
+}
+
+// Les pastilles de toutes les étapes d'une île, avec leur tige, leur étoile, leurs lanternes.
+// Elles sont dessinées après toutes les îles, pour n'être cachées par rien.
+function dessinerLesEtapes(ile, monde, etats, traverses) {
+  let sortie = "";
+  for (const nom of Object.keys(ile.stations)) {
+    const { x, y } = monde.stations[nom];          // le centre de la pastille
+    const etat = etats[nom];
+    if (etat === "ouvert") {                       // un halo orange : « tu peux y aller »
+      sortie += `<circle cx="${n(x)}" cy="${n(y)}" r="21.5" fill="#ffab3d" opacity=".38"/>`;
+    }
+    sortie += `<path d="M${n(x)} ${n(y + 23.5)}v-9" stroke="${etat === "envue" ? "#7f8a86" : "#27303d"}" stroke-width="2.4" stroke-linecap="round"/>`;
+    sortie += dessinerLaPastille(nom, x, y, etat, ile.couleur);
+    if (etat === "traverse") {                     // une petite étoile : épisode traversé
+      sortie += `<path transform="translate(${n(x + 12)} ${n(y - 12)})" d="M0-6 1.8-1.9 6.2-1.6 2.8 1.2 3.9 5.6 0 3.2-3.9 5.6-2.8 1.2-6.2-1.6-1.8-1.9Z" fill="#ffc93c" stroke="#9a6412" stroke-width="1"/>`;
+    }
+    // Les lanternes : une par lien de cet épisode avec une autre ligne.
+    const mesLiens = LIENS.filter((lien) => lien.entre.includes(nom));
+    mesLiens.forEach((lien, i) => {
+      const lx = x + (i - (mesLiens.length - 1) / 2) * 8;
+      const ly = y + 18.5;
+      const allume = lien.entre.every((bout) => traverses.includes(bout));
+      sortie += allume
+        ? `<circle cx="${n(lx)}" cy="${n(ly)}" r="5.5" fill="#ffd24a" opacity=".45"/><circle cx="${n(lx)}" cy="${n(ly)}" r="2.9" fill="#ffd24a" stroke="#9a6412" stroke-width="1"/>`
+        : `<circle cx="${n(lx)}" cy="${n(ly)}" r="2.8" fill="#e3e8e4" stroke="#7f8a86" stroke-width="1"/>`;
+    });
+  }
+  return sortie;
+}
+
+// ---------------------------------------------------------------------------------------
+// 5. Le monde entier
+// ---------------------------------------------------------------------------------------
+/*
+  Assemble le dessin de la carte.
+    monde     : ce que rend placerLeMonde() (voir monde.js) ;
+    etats     : l'état de chaque épisode ;
+    traverses : la liste des épisodes traversés (pour allumer les lanternes).
+  Rend le texte SVG complet. L'épisode choisi, ses liens et le pion ne sont pas ici :
+  ils changent souvent, et sont dessinés par-dessus dans Carte.svelte.
+*/
+export function dessinerLeMonde(monde, etats, traverses) {
+  const { largeur, hauteur, origines, cadres } = monde;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largeur} ${hauteur}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" aria-hidden="true">`;
+  s += '<defs><linearGradient id="carte-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49b6e6"/><stop offset="1" stop-color="#2f8fd0"/></linearGradient></defs>';
+  s += `<rect width="${largeur}" height="${hauteur}" fill="url(#carte-mer)"/>`;
+
+  // Les vaguelettes, semées au hasard (toujours le même), hors des îles.
+  const hasard = creerHasard(3);
+  let vagues = "";
+  for (let i = 0; i < (largeur * hauteur) / 5200; i++) {
+    const x = 8 + hasard() * (largeur - 34);
+    const y = 8 + hasard() * (hauteur - 16);
+    const surUneIle = Object.values(cadres).some((c) => x > c[0] - 14 && x < c[2] + 4 && y > c[1] + 20 && y < c[3] + 10);
+    if (!surUneIle) vagues += `<path d="M${n(x)} ${n(y)}q4-3.5 8 0t8 0"/>`;
+  }
+  s += `<g fill="none" stroke="#dff6ff" stroke-width="1.6" stroke-linecap="round" opacity=".5">${vagues}</g>`;
+
+  // Les îles du fond d'abord : celles dont le bas du cadre est le plus haut sur l'image.
+  const ordre = [...ILES].sort((p, q) => cadres[p.cle][3] - cadres[q.cle][3]);
+  for (const ile of ordre) s += dessinerLesHautsFonds(ile, ...origines[ile.cle]);
+  for (const [x, y] of monde.bateaux) {
+    s += `<g transform="translate(${x} ${y})"><path d="M-9 0h18l-3.5 5h-11Z" fill="#8a5a33"/><path d="M0-1V-15L9-3Z" fill="#fff"/><path d="M-1-2V-12L-7-3Z" fill="#ffe9c9"/></g>`;
+  }
+  for (const ile of ordre) {
+    s += `<g${ile.brume ? ' opacity=".8"' : ""}>${dessinerLIle(ile, ...origines[ile.cle], etats)}</g>`;
+  }
+  for (const ile of ordre) s += dessinerLesEtapes(ile, monde, etats, traverses);
+
+  // Le nom de chaque île, sur une banderole ; un point d'interrogation sur les îlots.
+  for (const ile of ordre) {
+    const [gauche, haut, droite, bas] = cadres[ile.cle];
+    if (ile.brume) {
+      const mx = (gauche + droite) / 2;
+      const my = (haut + bas) / 2 + 10;
+      for (const [rx, ry, voile] of [[0.5, 30, 0.22], [0.42, 22, 0.26], [0.3, 14, 0.3]]) {   // trois voiles : la brume
+        s += `<ellipse cx="${n(mx)}" cy="${n(my)}" rx="${n((droite - gauche) * rx)}" ry="${ry}" fill="#fff" opacity="${voile}"/>`;
+      }
+      s += `<g transform="translate(${n(mx)} ${n(my - 6)})"><circle r="12" fill="#fffdf6" stroke="#55718a" stroke-width="2.4"/><text y="5" font-size="15" font-weight="800" fill="#3f5a72" text-anchor="middle">?</text></g>`;
+    } else {
+      const [ex, ey] = monde.etiquettes[ile.cle];
+      const longueur = ile.nom.length * 8.6 + 26;
+      s += `<g transform="translate(${ex} ${ey})"><rect x="${n(-longueur / 2)}" y="-13" width="${n(longueur)}" height="26" rx="13" fill="#fffdf6" stroke="${ile.couleur}" stroke-width="2.2"/>`;
+      s += `<text y="5" font-size="13.5" font-weight="800" fill="#1f2430" text-anchor="middle">${ile.nom}</text></g>`;
+    }
+  }
+  for (const [x, y, taille] of monde.nuages) {
+    s += `<g transform="translate(${x} ${y}) scale(${taille})"><path d="M-30 8a11 11 0 0 1 4-21 15 15 0 0 1 28-4 12 12 0 0 1 20 9 9 9 0 0 1-2 17Z" fill="#fff" opacity=".85"/></g>`;
+  }
+  return s + "</svg>";
+}
+
+/*
+  Rend le tracé de l'arc qui relie deux points de l'image, pour dessiner un lien.
+  L'arc se bombe d'un quart de sa longueur, toujours du même côté.
+*/
+export function arcEntre(depart, arrivee) {
+  const mx = (depart.x + arrivee.x) / 2;
+  const my = (depart.y + arrivee.y) / 2;
+  const dx = arrivee.x - depart.x;
+  const dy = arrivee.y - depart.y;
+  return `M${n(depart.x)} ${n(depart.y)}Q${n(mx - dy * 0.25)} ${n(my + dx * 0.25 - 14)} ${n(arrivee.x)} ${n(arrivee.y)}`;
+}

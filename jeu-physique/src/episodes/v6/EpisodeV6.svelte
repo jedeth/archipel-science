@@ -21,6 +21,7 @@
       trouvaille, carte, porte
 -->
 <script>
+  import { progression } from "../../lib/progression.svelte.js";
   import EnTete from "../../composants/EnTete.svelte";
   import Echauffement from "../../composants/Echauffement.svelte";
   import Accroche from "./Accroche.svelte";
@@ -41,6 +42,13 @@
   // Les étapes de l'épisode, dans l'ordre.
   const ETAPES = ["accroche", "echauffement", "young", "mesure", "triangles", "defi", "fresnel", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS (22 novembre 2026). Arrivé à la dernière étape, la porte,
+  // l'épisode est « traversé » : on prévient la mémoire, et la carte de l'accueil s'en
+  // souviendra. $effect : ce bloc se relance chaque fois que « etape » change.
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("v6");
+  });
 
   // Le carnet : ce que le joueur a noté en chemin. Vide au départ.
   //   pari : sa réponse au pari de l'accroche (un des objets de REPONSES_DU_PARI) ;

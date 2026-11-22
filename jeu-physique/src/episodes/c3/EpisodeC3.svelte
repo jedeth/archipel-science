@@ -20,11 +20,17 @@
   import CarteSouvenir from "./CarteSouvenir.svelte";
   import Porte from "./Porte.svelte";
   import { QUESTIONS_DE_L_ECHAUFFEMENT } from "./donnees.js";
+  import { progression } from "../../lib/progression.svelte.js";
 
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
   const ETAPES = ["accroche", "dispositif", "echauffement", "buee", "bruler", "bilan", "formule", "defi", "trouvaille", "carte", "porte"];
   let etape = $state(ETAPES[0]);
+
+  // LA MÉMOIRE DU PARCOURS : arrivé à la porte, l'épisode est « traversé » (voir C1).
+  $effect(() => {
+    if (etape === "porte") progression.marquerTraverse("c3");
+  });
   let carnet = $state.raw({ pari: null });
 
   function etapeFinie(pages = {}) {
