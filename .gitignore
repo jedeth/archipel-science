@@ -22,3 +22,10 @@ Thumbs.db
 
 # Journaux.
 *.log
+
+# Les photos d'écran prises par les scripts d'essai (jeu-physique/essais) : elles se
+# refabriquent en relançant les scripts.
+jeu-physique/essais/vues/
+
+# Les fichiers que Python prépare pour aller plus vite la fois suivante.
+__pycache__/

@@ -962,6 +962,8 @@ Tranche 5 :
 
 ```
 index.html                 la page d'entrée, presque vide
+essais/                    les scripts Python qui jouent un épisode de bout en bout dans Chrome
+                           (lignes M et V) ; mode d'emploi dans essais/LISEZ-MOI.md
 src/main.js                le point de départ du programme
 src/App.svelte             le composant principal : choix de l'écran (accueil ou épisode),
                            chargement de Giac, bandes des barres d'Android, ascenseur
@@ -1211,6 +1213,8 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm test` | lance les tests de la logique pure |
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
+
+**Faire jouer un épisode par un script** (lignes de la mesure et de la vague) : `npm run build`, puis, dans le dossier `essais/`, `python jouer_v3.py`. Le script joue l'épisode dans Chrome à la taille d'un téléphone et imprime `True` ou `False` à chaque vérification. Il faut Python, Playwright et Chrome : voir `essais/LISEZ-MOI.md`. Ces scripts ont été vérifiés sous Linux, pas encore sous Windows.
 
 **Ouvrir directement une étape** pendant le développement : avec `npm run dev`, ajouter à la fin de l'adresse `#`, le nom de l'épisode, un tiret et le nom de l'étape (par exemple `http://localhost:5173/#ep1-scene3`, `#ep2-scene2` ou `#ep3a-scene2`). L'étape s'ouvre avec un carnet rempli comme si les scènes précédentes avaient été jouées. L'adresse n'est lue qu'au chargement : il faut recharger la page après l'avoir changée.
 
