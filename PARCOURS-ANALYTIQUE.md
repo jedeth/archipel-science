@@ -135,7 +135,7 @@ Les îles A et C recouvrent des épisodes existants (le ressort, V1, V2, V3). El
 
 Chaque station dit la situation, la question, le geste à la main, ce que fait Giac, les noms donnés à la trouvaille, le repère d'histoire avec son état de vérification, les jonctions avec le jeu, et l'endroit où le calcul reviendra dans un cursus.
 
-Le ressort et la masse sont ceux du jeu : $k = 4$ N/m et $m = 100$ g, soit $\omega_0 = 6{,}32$ rad/s et une période de $0{,}994$ s.
+Le ressort et la masse sont ceux du jeu : $k = 4$ N/m et $m = 100$ g, soit $\omega_0 = 6{,}32$ rad/s et une période de $0{,}993$ s.
 
 ### Île A — Écrire le mouvement
 

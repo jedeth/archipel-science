@@ -54,7 +54,7 @@ Pour ces six stations, le présent document remplace la section 5 de `PARCOURS-A
      Ici $x_{n+1} = 1{,}9\,x_n - x_{n-1}$. Le joueur calcule les images 2, 3 et 4 et les compare au film.
    - **Scène 4, quand le pas rétrécit.** Sur une fonction que le joueur connaît, le carré. Geste à la main : $(t+h)^2 - t^2 = 2\,t\,h + h^2$. Giac : `normal(((t+h)^2-t^2)/h)` rend `h+2*t`, et `limit(((t+h)^2-t^2)/h,h=0)` rend `2*t`. Quand $h$ devient très petit, la différence divisée par la durée devient une grandeur attachée à un instant.
 
-7. **Épreuve.** Le joueur change le pas et compare la période donnée par la règle à celle du chronomètre, 0,994 s.
+7. **Épreuve.** Le joueur change le pas et compare la période donnée par la règle à celle du chronomètre, 0,993 s.
 
    | Pas | 0,025 s | 0,05 s | 0,1 s | 0,2 s | 0,3 s | 0,35 s |
    |---|---|---|---|---|---|---|

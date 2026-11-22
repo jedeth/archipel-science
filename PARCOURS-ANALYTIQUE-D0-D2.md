@@ -134,7 +134,7 @@ Une station dure de vingt à quarante minutes. Le téléphone retient la page et
 
    | Paillasse | Objets | Période |
    |---|---|---|
-   | le ressort | 100 g, 4 N/m | 0,994 s |
+   | le ressort | 100 g, 4 N/m | 0,993 s |
    | le pendule | fil de 1 m | 2,006 s |
    | le circuit | bobine de 0,1 H, condensateur de 10 µF | 6,28 ms |
 
