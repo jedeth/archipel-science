@@ -115,6 +115,12 @@
       numero: "Épisode M1 · première partie",
       titre: "Le carré de la diagonale",
       resume: "Mésopotamie, vers 1800 avant notre ère. Un scribe grave des nombres dans l'argile, et en laisse un de côté. Avec un quadrillage et trois carrés, cherche comment il pouvait le connaître."
+    },
+    {
+      id: "m2",
+      numero: "Épisode M2 · première partie",
+      titre: "L'ombre de la pyramide",
+      resume: "Égypte, vers 600 avant notre ère. Une pyramide trop haute pour être mesurée, un bâton de 2 m, le Soleil. Déplace le Soleil, et cherche ce que les ombres disent de la hauteur."
     }
   ];
 </script>
