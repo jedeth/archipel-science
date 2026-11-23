@@ -126,6 +126,15 @@ Pour ces six stations, le présent document remplace la section 5 de `PARCOURS-A
 
 **Points fragiles.** La station repose sur l'épisode 4. Sans lui, la flèche qui tourne n'a pas de sens. La variable de Giac s'appelle `x` dans ses réponses alors qu'elle désigne le temps : il faudra le dire, ou l'afficher autrement.
 
+**Prototype.** Cette station est codée depuis le 23 novembre 2026, sur la branche `analytique-a2-b3` du dépôt du jeu (voir son `LISEZ-MOI.md`). Elle s'ouvre par la liste des épisodes, rubrique « À l'essai », ou par l'adresse `#a2`. Elle suit la démarche de `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` : le tableur d'abord. Écarts avec ce scénario :
+
+- **la mesure donne 4,32 cm, et non 4,4 cm.** À vingt images par seconde, le film montre la masse au plus loin à l'image 3. Le vrai sommet, 4,36 cm, tombe entre deux images. La station s'en sert : le film et la règle le manquent (la colonne de la règle monte à 4,30 cm), la formule le donne ;
+- la scène 1 est la règle de A1 dans le tableur ; les flèches et la cadence viennent ensuite (scènes 2 et 3), puis la formule (scène 4) ;
+- la formule est écrite dans le tableur sous la forme que rend Giac, `3×cos(6,325×A2)+racine(10)×sin(6,325×A2)`. Giac écrit `x` pour le temps : la consigne le dit. La forme $A\cos(\omega_0 t + \varphi)$ n'arrive qu'à la trouvaille ;
+- sur une seconde, la colonne de la règle s'écarte du film de 1,1 mm au plus ; la colonne de la formule, de moins d'un demi-millimètre ;
+- l'épreuve est faite de deux prévisions vérifiées sur le montage : la masse lancée à 30 cm/s depuis le repos (4,74 cm), puis une masse de 400 g (1,99 s ; le tableur, refait avec le coefficient 1,975, donne 1,985 s) ;
+- l'accroche réutilise le banc de l'épisode 4, et dit que l'on remonte vingt-cinq ans avant A1.
+
 ## 3. A3 — Une équation dans les jauges (Leyde, 1722)
 
 **Résumé sur la carte.** « Leyde, 1722. Les deux jauges de l'énergie gardent toujours le même total. Dérive ce total, et vois ce qu'il savait depuis le début. »

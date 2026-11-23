@@ -69,6 +69,7 @@ Déjà codée ainsi. À ajouter quand le pas sera une case nommée : le tableau 
 - **Tableur.** Le pari de la station (la masse à 3 cm, avec un élan de 20 cm/s) se joue d'abord dans la feuille. Le film donne les deux premières images, 3,00 et 3,83 cm. La règle de A1 fait le reste : la colonne monte jusqu'à 4,30 cm. Le sommet tombe entre deux images ; au pas de 0,025 s, la colonne atteint 4,35 cm.
 - **Graphique.** Les anneaux de la règle, puis par-dessus les points de la formule, quand le joueur l'écrit dans une colonne voisine avec `cos`.
 - **Ce que l'analyse apporte.** La formule donne 4,36 cm sans passer par les images, et dit d'où vient ce nombre : $\sqrt{x_0^2 + (v_0/\omega_0)^2}$. Elle donne aussi la période pour n'importe quelle masse. Dans le tableur, il faut une colonne par masse.
+- **Prototype.** Codée le 23 novembre 2026 (branche `analytique-a2-b3`, adresse `#a2`). Voir la fin de la section 2 de `PARCOURS-ANALYTIQUE-A1-C1.md`.
 
 ### A3 — Une équation dans les jauges
 
@@ -161,7 +162,7 @@ La station B3 n'était que décrite. Elle est scénarisée ici parce que c'est e
 
 4. **Pari.** « Le support bouge de 1 cm. La masse peut-elle bouger de plus de 1 cm ? »
 
-5. **Mesure.** Le joueur règle trois cadences et relève l'amplitude de la masse une fois le mouvement installé.
+5. **Mesure.** Le joueur règle trois cadences et relève l'amplitude de la masse une fois le mouvement installé. La cadence du milieu, 6,29 rad/s, est choisie tout près du sommet de la bosse.
 
    | Cadence du support | 2 rad/s | 6,29 rad/s | 10 rad/s |
    |---|---|---|---|
@@ -181,13 +182,13 @@ La station B3 n'était que décrite. Elle est scénarisée ici parce que c'est e
      Une bosse se dessine. Le tableur la place à 6,31 rad/s, haute de 6,4 cm.
    - **Scène 3, les trois flèches.** Une fois installé, le mouvement a le rythme du support. Avec la flèche de A2 : le rappel du ressort est une flèche de longueur $\omega_0^2 X$ ; le frottement, une flèche de longueur $2\lambda\,\Omega\,X$, en avance d'un quart de tour ; le changement de vitesse, une flèche de longueur $\Omega^2 X$, en avance d'un demi-tour. Leur somme est la flèche de la poussée. Geste à la main, par le carré de la diagonale :
      $$X = \frac{\omega_0^2\, s_0}{\sqrt{(\omega_0^2 - \Omega^2)^2 + (2\lambda\,\Omega)^2}} .$$
-     La formule trace toute la courbe d'un coup, et passe par les points du tableur. Giac en cherche le sommet : `solve(diff((w0^2-W^2)^2+4*la^2*W^2,W)=0,W)` rend `list[0,-sqrt(-2*la^2+w0^2),sqrt(-2*la^2+w0^2)]`. La bosse est à 6,29 rad/s et vaut 6,3 cm. Le tableur la plaçait à 6,31 : c'est l'écart de 0,4 % déjà mesuré en A1.
+     La formule trace toute la courbe d'un coup, et passe par les points du tableur. Giac en cherche le sommet : `solve(diff((w0^2-W^2)^2+4*la^2*W^2,W)=0,W)` rend `list[0,-sqrt(-2*la^2+w0^2),sqrt(-2*la^2+w0^2)]`. La bosse est à 6,28 rad/s (la racine de 39,5 vaut 6,2849) et vaut 6,3 cm. Le tableur la plaçait à 6,31 : c'est l'écart de 0,4 % déjà mesuré en A1.
    - **Scène 4, le frottement.** Le joueur fait varier le frottement et regarde la courbe.
 
      | Frottement (kg/s) | 0,063 | 0,1 | 0,2 | 0,316 | 0,632 | 0,8 | 0,894 | 1,265 |
      |---|---|---|---|---|---|---|---|---|
      | Facteur de qualité | 10 | 6,3 | 3,2 | 2 | 1 | 0,79 | 0,71 | 0,5 |
-     | Cadence de la bosse (rad/s) | 6,31 | 6,29 | 6,16 | 5,92 | 4,47 | 2,83 | 0 | — |
+     | Cadence de la bosse (rad/s) | 6,31 | 6,28 | 6,16 | 5,92 | 4,48 | 2,83 | 0 | — |
      | Hauteur de la bosse (cm) | 10,0 | 6,3 | 3,2 | 2,1 | 1,16 | 1,02 | 1,00 | — |
 
      La bosse s'abaisse et glisse vers les cadences lentes. À 0,894 kg/s elle a disparu : la masse ne bouge jamais plus que le support. La racine de la réponse de Giac le disait : elle n'existe que si $2\lambda^2 < \omega_0^2$, soit $Q > 1/\sqrt2$. À 1,265 kg/s, c'est la frontière de B1 : la masse seule n'oscille plus du tout.
@@ -207,7 +208,7 @@ La station B3 n'était que décrite. Elle est scénarisée ici parce que c'est e
 8. **Trouvaille.** Poussée à un rythme régulier, la masse finit par prendre ce rythme. Elle répond le plus près de son rythme propre, d'autant plus fort que le frottement est faible, et plus du tout au-delà d'un certain frottement. Noms : *régime transitoire*, *régime permanent*, *résonance*.
 
 9. **Carte souvenir.** La surface, vue de trois quarts.
-   - **« Vrai ou légende ? » La masse répond le plus quand on la pousse exactement à son rythme propre.** *Légende.* Avec 0,1 kg/s, la bosse est à 6,29 rad/s pour un rythme propre de 6,32. Avec 0,632 kg/s, elle est à 4,47.
+   - **« Vrai ou légende ? » La masse répond le plus quand on la pousse exactement à son rythme propre.** *Légende.* Avec 0,1 kg/s, la bosse est à 6,28 rad/s pour un rythme propre de 6,32. Avec 0,632 kg/s, elle est à 4,48.
 
 10. **Porte.** « Deux horloges sur la même planche : chacune secoue le support de l'autre. »
 
@@ -216,6 +217,16 @@ La station B3 n'était que décrite. Elle est scénarisée ici parce que c'est e
 **Ce qu'on admet.** Le frottement proportionnel à la vitesse. Le mouvement installé a le rythme du support : le tableur le montre, la station ne le démontre pas.
 
 **Ce que j'ai écarté.** Une règle plus simple, où le frottement utilise la vitesse entre l'image d'avant et l'image présente. Au pas de 0,05 s, elle place la bosse à 6,39 rad/s et donne 5,10 cm au lieu de 5,55 à 6 rad/s. L'écart est trop grand pour être comparé honnêtement à la formule.
+
+**Prototype.** Cette station est codée depuis le 23 novembre 2026, sur la branche `analytique-a2-b3` du dépôt du jeu (voir son `LISEZ-MOI.md`). Elle s'ouvre par la liste des épisodes, rubrique « À l'essai », ou par l'adresse `#b3`. Écarts avec ce scénario :
+
+- dans l'accroche, le joueur tient le support par un curseur, et la masse est calculée en direct ;
+- la mesure montre le mouvement déjà installé ; deux butées donnent l'amplitude ;
+- la feuille du joueur a 200 lignes, dont les deux premières images de la masse sont données (0 et 0,05 cm). Sur ses cinquante dernières lignes, la masse va à 6,32 cm. Pour les points de la courbe, l'application prolonge la feuille à trente secondes (6,42 cm à 6,29 rad/s) ;
+- le curseur du frottement a huit crans ;
+- la surface est dessinée par projection, sans moteur en volume ;
+- dans l'épreuve, les deux prévisions sont vérifiées sur un graphique : le point du tableur refait par l'application, puis la courbe et la ligne du support ;
+- le carnet admet ce qu'apportent B1 et B2, qui ne sont pas construites.
 
 **Points fragiles.**
 - Une feuille de 200 lignes sur un téléphone.
@@ -241,6 +252,8 @@ Côté technique, le jeu utilise déjà three.js pour ses scènes en volume. Rie
 
 ## 7. Décisions à valider
 
+Le 23 novembre 2026, après avoir vu la surface de la résonance, Jérôme a répondu : « le graphique sur le facteur de qualité est très bien, continue avec les parcours A2 et B3 ». Les décisions 5 et 6 sont donc tranchées : la surface est retenue, et A2 puis B3 sont codées. Les décisions 1 à 4 sont appliquées dans ces deux prototypes, sans avoir été validées une à une.
+
 1. La démarche de la section 1 devient la règle de toutes les stations.
 2. Le tableur s'enrichit comme en section 3.
 3. Les deux retouches d'histoire de la section 2.
@@ -262,6 +275,8 @@ Côté technique, le jeu utilise déjà three.js pour ses scènes en volume. Rie
 - la lisibilité d'une surface en volume sur un téléphone. Rien n'a été essayé.
 
 **Vérifié par le calcul** (`nombres_fil.py`) : tous les nombres des sections 2, 4, 5 et 6.
+
+**Corrigé le 23 novembre 2026, en codant B3.** La bosse du montage est à 6,28 rad/s, et non 6,29 : la racine de 39,5 vaut 6,2849, et le script l'affichait avec trois décimales (6,285), que j'avais arrondies une seconde fois. De même 4,48 rad/s, et non 4,47, pour un frottement de 0,632 kg/s. Les tests du jeu vérifient maintenant ces arrondis.
 
 ## 9. Sources
 
