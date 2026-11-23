@@ -14,6 +14,7 @@ import {
   CADENCES_A_ESSAYER, POINTS_DEMANDES, CADRE_DE_LA_COURBE, CADRE_DE_LA_FEUILLE, CADRE_DU_FROTTEMENT, courbeDeLaFormule,
   FROTTEMENTS, SANS_BOSSE, bossePour, qualitePour, lectureDeLaBosse, ANNONCE_BOSSE,
   FROTTEMENT_DU_DEFI, DEFI_DE_LA_BOSSE, BILAN_DE_LA_BOSSE, DEFI_DU_FROTTEMENT, BILAN_DU_FROTTEMENT,
+  SANS_BOSSE_DU_DEFI, courbeDeLaMasseLourde,
   TEXTES, RAPPEL_DU_PARI, TEXTES_DU_GRAPHIQUE, support, masseInstallee, masseDepuisLeRepos
 } from "./donnees.js";
 import { calculerLaFeuille, recopierVersLeBas } from "../../lib/tableur.js";
@@ -198,7 +199,26 @@ describe("l'épreuve", () => {
   it("avec 0,632 kg/s la courbe dépasse encore le support (1,16 cm) ; avec 0,894, plus jamais", () => {
     expect(Math.max(...courbeDeLaFormule(0.632).map((point) => point.y))).toBeCloseTo(1.16, 2);
     expect(Math.max(...courbeDeLaFormule(0.894).map((point) => point.y))).toBeLessThanOrEqual(1.0001);
-    expect(BILAN_DU_FROTTEMENT.peu).toContain("1,16 cm");
+  });
+
+  it("pour 400 g, il faut 1,79 kg/s : deux fois plus, pas quatre", () => {
+    expect(SANS_BOSSE_DU_DEFI).toBeCloseTo(1.789, 3);
+    expect(SANS_BOSSE_DU_DEFI / SANS_BOSSE).toBeCloseTo(2, 12);
+    const [comme, juste, quatre] = DEFI_DU_FROTTEMENT.reponses;
+    // Le frottement de 100 g ne suffit plus : la masse lourde monte à 1,51 cm vers 2,7 rad/s.
+    const courbe = courbeDeLaMasseLourde(comme.frottement);
+    const sommet = courbe.reduce((a, b) => (b.y > a.y ? b : a));
+    expect(sommet.y).toBeCloseTo(1.51, 2);
+    expect(sommet.x).toBeCloseTo(2.7, 1);
+    expect(BILAN_DU_FROTTEMENT.comme).toContain("1,51 cm");
+    expect(BILAN_DU_FROTTEMENT.comme).toContain("2,7 rad/s");
+    // La bonne réponse et la trop forte ne dépassent jamais le support.
+    for (const reponse of [juste, quatre]) {
+      expect(Math.max(...courbeDeLaMasseLourde(reponse.frottement).map((point) => point.y))).toBeLessThanOrEqual(1.0000001);
+    }
+    expect(juste.texte).toContain("1,79");
+    expect(quatre.texte).toContain("3,58");
+    for (const texte of Object.values(BILAN_DU_FROTTEMENT)) expect(texte).toContain("1,79 kg/s");
     expect(Object.keys(BILAN_DU_FROTTEMENT)).toEqual(DEFI_DU_FROTTEMENT.reponses.map((r) => r.id));
   });
 });

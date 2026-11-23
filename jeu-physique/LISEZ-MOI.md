@@ -185,6 +185,9 @@ adresses `#a2` et `#b3` (et `#a2-page`, `#b3-epreuve`… pour ouvrir directement
   pas tout à fait installé. L'application prolonge la feuille à trente secondes pour les
   points de la courbe (6,42 cm), et le dit.
 - **Le curseur du frottement a huit crans**, de 0,063 à 1,265 kg/s.
+- **Le second défi de l'épreuve porte sur une masse de 400 g** (relecture du 23 novembre) :
+  pour 100 g, la réponse, 0,894 kg/s, vient d'être lue à la scène 4. Pour 400 g, il faut la
+  prévoir par la formule : 1,79 kg/s, deux fois plus, comme la durée de l'aller-retour en A2.
 - **La surface est dessinée à plat**, par un calcul de projection, comme le dessin que Jérôme
   a vu le 23 novembre. Elle n'utilise pas three.js. On la tourne du doigt, de gauche à
   droite, ou avec deux boutons.

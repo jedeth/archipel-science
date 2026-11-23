@@ -218,22 +218,26 @@ function calculerLesMorceaux(morceaux, valeurDUneCase) {
 //   feuille : ce qui est écrit dans les cases ;
 //   nom     : la case demandée ;
 //   enCours : (usage interne) les cases dont le calcul est commencé, pour repérer un cycle ;
-//   memoire : (usage interne) les valeurs déjà calculées, voir plus bas.
+//   memoire : (usage interne) les valeurs déjà trouvées pendant ce calcul.
 //
-// POURQUOI UNE MÉMOIRE ? Dans une règle « image suivante », chaque case cite les deux
-// cases du dessus, qui citent chacune les deux du dessus, et ainsi de suite. Sans mémoire,
-// la ligne 200 demanderait des milliards de calculs (le même calcul refait sans cesse).
-// Avec la mémoire, une case calculée une fois est retenue : la ligne 200 coûte 200 calculs.
-// (Une Map est un carnet « nom → valeur » : has dit si le nom y est, get le lit, set l'écrit.)
-export function calculerLaCase(feuille, nom, enCours = [], memoire = new Map()) {
-  if (memoire.has(nom)) return memoire.get(nom);
-  const valeur = calculerSansMemoire(feuille, nom, enCours, memoire);
-  memoire.set(nom, valeur);
+// LA MÉMOIRE EST INDISPENSABLE, pas une politesse. Le 23 novembre 2026, la station A1 a
+// gelé le téléphone de Jérôme : sa colonne E portait la règle sous sa forme complète,
+// « =2×E3−E2−0,1×E3 » — trois cases citées par ligne. Sans mémoire, chaque case recalcule
+// toutes celles qu'elle cite, qui recalculent toutes celles qu'elles citent : le nombre de
+// calculs TRIPLE presque à chaque ligne (×2,4 environ), et la ligne 22 en demande à elle
+// seule plus de trente millions. Avec la mémoire, chaque case n'est calculée qu'une fois.
+export function calculerLaCase(feuille, nom, enCours = [], memoire = {}) {
+  // Une case déjà en cours de calcul se cite elle-même : on le dit tout de suite, et on ne
+  // le range pas dans la mémoire — ce n'est pas sa valeur, c'est un constat de passage.
+  if (enCours.includes(nom)) return ERREURS.cycle;
+  if (nom in memoire) return memoire[nom];
+  const valeur = valeurDeLaCase(feuille, nom, enCours, memoire);
+  memoire[nom] = valeur;
   return valeur;
 }
 
-// Le calcul lui-même. Pour les cases citées, il repasse par calculerLaCase, donc par la mémoire.
-function calculerSansMemoire(feuille, nom, enCours, memoire) {
+// Le calcul lui-même, sans la mémoire (calculerLaCase s'occupe d'elle).
+function valeurDeLaCase(feuille, nom, enCours, memoire) {
   const ecrit = feuille[nom];
   if (ecrit === undefined || ecrit.trim() === "") return null;
 
@@ -274,7 +278,6 @@ function calculerSansMemoire(feuille, nom, enCours, memoire) {
 export function calculerLaFeuille(feuille) {
   const memoire = {};
   const valeurs = {};
-  const memoire = new Map();          // une seule mémoire pour toute la feuille
   for (const nom of Object.keys(feuille)) {
     valeurs[nom] = calculerLaCase(feuille, nom, [], memoire);
   }
