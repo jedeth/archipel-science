@@ -77,6 +77,11 @@
   // svelte-ignore state_referenced_locally
   let choisie = $state(supportFait ? CIBLES.masse.cellule : CIBLES.support.cellule);
 
+  // Le support fini, la case choisie passe d'elle-même en C4 : c'est là qu'on écrit ensuite.
+  $effect(() => {
+    if (supportFait && !(choisie ?? "").startsWith("C")) choisie = CIBLES.masse.cellule;
+  });
+
   // Le joueur écrit dans la colonne B tant que le support n'est pas fait, puis dans la colonne C.
   function modifiable(nom) {
     if (scene !== 1) return false;
@@ -332,7 +337,7 @@
         <div class="ecran-encadre" aria-live="polite">
           <p>Giac rend trois cadences : 0, et deux fois la même au signe près. Avec ω₀² = 40 et
             λ = 0,5, la racine de 40 − 2 × 0,25 vaut <strong>6,28 rad/s</strong>. La bosse y vaut 6,3 cm.</p>
-          <p>Le tableur la plaçait à 6,31 rad/s : c'est l'écart de 0,4 % de la station A1, celui du pas de 0,05 s.</p>
+          <p>Les points du tableur sont un peu à droite de la courbe. Refait de près, cadence après cadence, le tableur place la bosse à 6,31 rad/s : c'est l'écart de 0,4 % de la station A1, celui du pas de 0,05 s.</p>
         </div>
         <button class="bouton-principal" onclick={finDesFleches}>Scène suivante</button>
       {/if}

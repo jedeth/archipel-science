@@ -140,6 +140,7 @@ try:
         bouton("Recopier vers le bas", 400)
         print("  recopié | B201 :", case("B201").inner_text() != "", "| la consigne passe à la masse :", "isolant l'image suivante" in texte(), "| 200 points du support :", points("lue") == 200)
         # La règle de la masse. D'abord sans l'huile : on voit où elle mène.
+        print("  la case choisie passe en C4 :", page.locator("div.barre").first.inner_text().strip().startswith("C4"))
         ecrire_dans("C4", ["=", "2", "×", "C3", "−", "C2", "−", "0", ",", "1", "×", "(", "C3", "−", "B3", ")"])
         bouton("Recopier vers le bas", 400)
         t = texte()
@@ -216,8 +217,9 @@ try:
         print("7 défi 1 | la prévision et le tableur sur le graphique :", points("lue") == 1 and points("calculee") == 1, "| la conséquence :", "C'était la bosse de l'huile précédente" in t and "refait à 6,28 rad/s" in t)
         photo("7-defi-1")
         bouton("Défi suivant")
-        bouton("0,632 kg/s", 300)
-        print("  défi 2 | la conséquence :", "dépasse encore la ligne du support" in texte(), "| deux lignes sur le graphique :", page.locator("figure.nuage polyline.courbe").count() == 2)
+        print("  défi 2 | la masse de 400 g :", "400 g" in texte())
+        bouton("0,894 kg/s, comme pour 100 g", 300)
+        print("  défi 2 | la conséquence :", "dépasse encore la ligne du support" in texte() and "1,79 kg/s" in texte(), "| deux lignes sur le graphique :", page.locator("figure.nuage polyline.courbe").count() == 2)
         photo("7-defi-2")
         bouton("Voir la trouvaille")
 

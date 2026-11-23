@@ -222,7 +222,7 @@ export function lectureDeLaBosse(frottement) {
 // ---- L'annonce avant Giac (scène 3) -------------------------------------------------------
 // (Réponse de Giac relevée avec le Giac du jeu : voir PARCOURS-ANALYTIQUE.md, station B3.)
 export const ANNONCE_BOSSE = {
-  demande: "L'amplitude est la plus grande quand ce qui est sous la racine est le plus petit. Tu vas demander à Giac pour quelle cadence W sa pente s'annule. Dans la commande, w0 est la cadence propre du ressort, et la vaut le frottement divisé par deux fois la masse. Qu'attends-tu ?",
+  demande: "L'amplitude est la plus grande quand ce qui est sous la racine est le plus petit. Tu vas demander à Giac pour quelle cadence W sa pente s'annule. Dans la commande, « w0 » est la cadence propre du ressort, et « la » est le frottement divisé par deux fois la masse. Qu'attends-tu ?",
   reponses: [
     { id: "a", texte: "Exactement à la cadence propre" },
     { id: "b", texte: "Un peu en dessous de la cadence propre" },
@@ -247,18 +247,30 @@ export const BILAN_DE_LA_BOSSE = {
   juste: "Ta prévision : 5,92 rad/s et 2,1 cm. Le tableur, refait à cette cadence, tombe dessus.",
   avant: "Ta prévision : 6,28 rad/s et 6,3 cm. C'était la bosse de l'huile précédente. Avec trois fois plus de frottement, elle est trois fois moins haute, et un peu plus à gauche.",
 };
+// Second défi : une masse quatre fois plus lourde, avec le même ressort. Pour 100 g, la
+// réponse (0,894 kg/s) a été vue à la scène 4 : la question demande donc de PRÉVOIR par la
+// formule, et non de se souvenir. 2λ² = ω₀² donne α = racine de (2 × k × m).
+export const MASSE_DU_DEFI_EN_KG = 0.4;
+export const SANS_BOSSE_DU_DEFI = frottementSansBosse(RAIDEUR, MASSE_DU_DEFI_EN_KG);    // 1,79 kg/s
+// L'amplitude de la masse lourde, pour un frottement donné : des points très serrés.
+export function courbeDeLaMasseLourde(frottement) {
+  return Array.from({ length: 241 }, (rien, i) => {
+    const cadence = i * 0.05;
+    return { x: cadence, y: amplitudeInstallee(RAIDEUR, MASSE_DU_DEFI_EN_KG, frottement, cadence, SECOUAGE) };
+  });
+}
 export const DEFI_DU_FROTTEMENT = {
-  demande: "Quel frottement faut-il, au moins, pour que la masse ne bouge jamais plus que le support, à aucune cadence ?",
+  demande: "On remplace la masse par une masse quatre fois plus lourde : 400 g, avec le même ressort. Quel frottement faut-il, au moins, pour qu'elle ne bouge jamais plus que le support, à aucune cadence ? Pour 100 g, il fallait 0,894 kg/s. (La bosse disparaît quand 2λ² = ω₀², avec λ = α ÷ 2m et ω₀² = k ÷ m.)",
   reponses: [
-    { id: "peu", texte: "0,632 kg/s", frottement: 0.632 },
-    { id: "juste", texte: "0,894 kg/s", frottement: 0.894 },
-    { id: "trop", texte: "1,265 kg/s", frottement: 1.265 },
+    { id: "comme", texte: "0,894 kg/s, comme pour 100 g", frottement: 0.894 },
+    { id: "juste", texte: "1,79 kg/s, deux fois plus", frottement: SANS_BOSSE_DU_DEFI },
+    { id: "quatre", texte: "3,58 kg/s, quatre fois plus", frottement: 4 * SANS_BOSSE },
   ],
 };
 export const BILAN_DU_FROTTEMENT = {
-  peu: "Avec 0,632 kg/s, la courbe dépasse encore la ligne du support : la masse monte à 1,16 cm vers 4,5 rad/s. Il faut 0,894 kg/s.",
-  juste: "Avec 0,894 kg/s, la courbe touche la ligne du support sans jamais la dépasser. C'est le frottement pour lequel 2λ² = ω₀².",
-  trop: "Avec 1,265 kg/s, la courbe reste sous la ligne du support, mais c'est plus qu'il n'en faut : 0,894 kg/s suffit. À 1,265 kg/s, la masse seule n'oscille même plus.",
+  comme: "Avec 0,894 kg/s, la courbe de la masse lourde dépasse encore la ligne du support : elle monte à 1,51 cm vers 2,7 rad/s. Il faut 1,79 kg/s.",
+  juste: "Avec 1,79 kg/s, la courbe touche la ligne du support sans jamais la dépasser. 2λ² = ω₀² donne α = racine de (2 × 4 × 0,4) = racine de 3,2 = 1,79 kg/s. Quatre fois plus de masse, deux fois plus de frottement.",
+  quatre: "Avec 3,58 kg/s, la courbe reste sous la ligne du support, mais c'est deux fois plus qu'il n'en faut : le frottement suit la racine de la masse, pas la masse. 1,79 kg/s suffit.",
 };
 
 // ---- Les textes des étapes ---------------------------------------------------------------

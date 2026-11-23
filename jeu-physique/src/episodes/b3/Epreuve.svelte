@@ -21,7 +21,7 @@
   import { ecrire } from "../analytique/outils.js";
   import {
     FROTTEMENT_DU_DEFI, DEFI_DE_LA_BOSSE, BILAN_DE_LA_BOSSE, DEFI_DU_FROTTEMENT, BILAN_DU_FROTTEMENT,
-    amplitudeParLeTableur, courbeDeLaFormule, CADRE_DE_LA_COURBE, TEXTES_DU_GRAPHIQUE
+    amplitudeParLeTableur, courbeDeLaFormule, courbeDeLaMasseLourde, CADRE_DE_LA_COURBE, TEXTES_DU_GRAPHIQUE
   } from "./donnees.js";
 
   let {
@@ -60,20 +60,20 @@
 
   // ---- Défi 2 ------------------------------------------------------------------------
   // Un cadre resserré autour de la ligne du support (1 cm), pour voir si la courbe la dépasse.
-  const CADRE_DU_DEFI_2 = { xMin: 0, xMax: 12, yMin: 0, yMax: 1.5 };
+  const CADRE_DU_DEFI_2 = { xMin: 0, xMax: 12, yMin: 0, yMax: 1.7 };
 
   function prevoirLeFrottement(reponse) {
     prevision = reponse;
     page.ajouter({
       cle: "defi-frottement", origine: "toi",
-      texte: "Pour que la masse ne dépasse jamais le support. Ta prévision : " + reponse.texte + ". Il faut 0,894 kg/s.",
+      texte: "Masse de 400 g, pour ne jamais dépasser le support. Ta prévision : " + reponse.texte + ". Il faut 1,79 kg/s.",
     });
   }
 
   let seriesDuDefi2 = $derived([
     { nom: TEXTES_DU_GRAPHIQUE.ligneDuSupport, couleur: "lue", ligne: true, points: [{ x: 0, y: 1 }, { x: 12, y: 1 }] },
     { nom: TEXTES_DU_GRAPHIQUE.formule, couleur: "action", ligne: true,
-      points: prevision === null ? [] : courbeDeLaFormule(prevision.frottement) },
+      points: prevision === null ? [] : courbeDeLaMasseLourde(prevision.frottement) },
   ]);
 
   function defiSuivant() {
@@ -109,7 +109,7 @@
       <strong>Défi 2.</strong> {DEFI_DU_FROTTEMENT.demande}
     </div>
     <div class="ecran-panneau">
-      <Choix reponses={DEFI_DU_FROTTEMENT.reponses} choisie={prevision} bloque={prevision !== null} auChoisir={prevoirLeFrottement} />
+      <Choix reponses={DEFI_DU_FROTTEMENT.reponses} choisie={prevision} bloque={prevision !== null} enColonne auChoisir={prevoirLeFrottement} />
       {#if prevision !== null}
         <NuageDePoints titreX={TEXTES_DU_GRAPHIQUE.cadence} titreY={TEXTES_DU_GRAPHIQUE.amplitude}
                        bornes={CADRE_DU_DEFI_2} hauteur={190} series={seriesDuDefi2}
