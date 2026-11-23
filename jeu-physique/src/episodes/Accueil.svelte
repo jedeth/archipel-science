@@ -68,13 +68,25 @@
   {/each}
 
   <!-- À L'ESSAI (23 novembre 2026) : le prototype du parcours analytique, « du ressort à
-       Hamilton ». Une seule station. Elle n'est ni sur la carte ni dans le compte des
-       épisodes traversés : c'est un essai de forme (page de calcul, témoin). -->
+       Hamilton ». Trois stations. Elles ne sont ni sur la carte ni dans le compte des
+       épisodes traversés : c'est un essai de forme (page de calcul, tableur, témoin). -->
   <p class="zone ligne">À l'essai</p>
   <button class="carte" onclick={() => auChoisir("a1")}>
     <span class="numero">Station A1 · prototype</span>
     <span class="titre">Le film image par image</span>
     <span class="resume">1768. Un mathématicien décrit comment suivre un mouvement pas à pas, sans en connaître la formule. Filme une masse au bout d'un ressort, et cherche la règle qui donne l'image suivante.</span>
+    <span class="jouer">Essayer</span>
+  </button>
+  <button class="carte" onclick={() => auChoisir("a2")}>
+    <span class="numero">Station A2 · prototype</span>
+    <span class="titre">Le mouvement deviné</span>
+    <span class="resume">Berlin, 1743. Pour résoudre une équation dont l'inconnue est un mouvement, il faut parfois deviner. Rapproche le ressort de l'ombre d'une flèche qui tourne, et trouve la formule que la règle ne donnait pas.</span>
+    <span class="jouer">Essayer</span>
+  </button>
+  <button class="carte" onclick={() => auChoisir("b3")}>
+    <span class="numero">Station B3 · prototype</span>
+    <span class="titre">Pousser au bon rythme</span>
+    <span class="resume">1739. Deux horloges posées sur la même planche se dérangent l'une l'autre. Secoue le support d'un ressort, cherche le rythme où la masse répond le plus, et regarde ce que le frottement fait de cette bosse.</span>
     <span class="jouer">Essayer</span>
   </button>
 

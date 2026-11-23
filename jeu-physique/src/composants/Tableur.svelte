@@ -14,6 +14,10 @@
        les numéros de ligne qu'elle cite suivent.
   Sur un ordinateur, le clavier ordinaire marche aussi (Entrée pour valider, Échap pour annuler).
 
+  LES FONCTIONS (ajout du 23 novembre 2026). Si le parent donne une liste « fonctions »,
+  par exemple ["cos", "racine"], une rangée de touches en plus apparaît au-dessus du
+  clavier : toucher « cos » écrit « cos( ». Il reste à écrire ce qu'il y a dedans, puis « ) ».
+
   Ce composant ne garde PAS la feuille : il la reçoit, et quand le joueur la change, il
   appelle « auChangement » avec la nouvelle feuille. C'est le parent qui la range.
   Les calculs sont dans src/lib/tableur.js.
@@ -38,7 +42,8 @@
     modifiable = () => false,     // modifiable("C2") : le joueur a-t-il le droit d'écrire dans cette case ?
     finDeRecopie = () => null,    // finDeRecopie("C2") : jusqu'à quelle ligne on peut recopier, ou null
     choisie = $bindable(null),    // le nom de la case choisie (le parent peut le lire et le changer)
-    hauteur = 232                 // la hauteur de la grille, en points ; au-delà, elle défile
+    hauteur = 232,                // la hauteur de la grille, en points ; au-delà, elle défile
+    fonctions = []                // les fonctions proposées au clavier : ["cos", "sin", "racine"]
   } = $props();
 
   // Ce que le joueur est en train d'écrire, ou null s'il n'écrit pas.
@@ -186,6 +191,14 @@
   {:else}
     <p class="aide">Pour citer une case, touche-la dans la grille.
       {#if !estUneFormule(saisie) && saisie !== ""}Une formule commence par le signe =.{/if}</p>
+    {#if fonctions.length > 0}
+      <!-- Les touches des fonctions : chacune écrit son nom suivi d'une parenthèse ouvrante. -->
+      <div class="fonctions" role="group" aria-label="Fonctions du tableur">
+        {#each fonctions as fonction (fonction)}
+          <button class="touche" onclick={() => taper(fonction + "(")}>{fonction}(</button>
+        {/each}
+      </div>
+    {/if}
     <div class="clavier" role="group" aria-label="Clavier du tableur">
       {#each TOUCHES as touche (touche.t)}
         <button class="touche" aria-label={touche.nom ?? touche.t} onclick={() => taper(touche.t)}>{touche.t}</button>
@@ -286,6 +299,13 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);     /* cinq touches par rangée */
     gap: 6px;
+  }
+  .fonctions {
+    display: flex;                              /* les touches des fonctions, côte à côte */
+    gap: 6px;
+  }
+  .fonctions .touche {
+    flex: 1;                                    /* elles se partagent toute la largeur */
   }
   .touche {
     min-height: 40px;

@@ -128,6 +128,89 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
 `essais/jouer_a1.py` joue la station entière (tableur, graphique, témoin), la reprise et le
 recommencement.
 
+## Parcours analytique, stations A2 et B3 (prototypes) : ce qui est décidé, ce qui reste à valider
+
+Branche `analytique-a2-b3` (23 novembre 2026). Deux stations de plus, demandées par Jérôme
+après son essai de A1 et du graphique de la résonance : **A2 « Le mouvement deviné »** et
+**B3 « Pousser au bon rythme »**. La démarche est celle qu'il a retenue : le calcul par
+petits pas dans le tableur d'abord, l'outil analytique ensuite
+(`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, branche `conception-claude-web`).
+
+**Comment les ouvrir.** Par la liste des épisodes, rubrique « À l'essai », ou par les
+adresses `#a2` et `#b3` (et `#a2-page`, `#b3-epreuve`… pour ouvrir directement une étape).
+
+**Où est quoi.**
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `src/episodes/analytique/Station.svelte` | le cadre commun d'une station : les dix étapes, la page, la reprise, les étapes qui ne sont que du texte |
+| `src/episodes/analytique/outils.js` | écrire un nombre, comparer à peu près, dire pourquoi une case n'a pas de nombre |
+| `src/lib/tableur.js`, `src/composants/Tableur.svelte` | en plus : les fonctions `cos`, `sin`, `racine`, leurs touches, et une mémoire qui permet une règle recopiée sur 200 lignes |
+| `src/composants/NuageDePoints.svelte` | en plus : une série peut n'être qu'une ligne (la courbe d'une formule) |
+| `src/lib/film.js` | en plus : la masse lancée avec un élan |
+| `src/lib/resonance.js` | la résonance : la formule (amplitude, retard, bosse) et le calcul par petits pas |
+| `src/episodes/a2/` | A2 : `donnees.js`, `EpisodeA2.svelte`, `Accroche`, `SceneMesure`, `ScenePage`, `Epreuve`, `Fleches` (les flèches qui tournent) |
+| `src/episodes/b3/` | B3 : `donnees.js`, `EpisodeB3.svelte`, `Accroche`, `SceneMesure`, `ScenePage`, `Epreuve`, `Montage` (le montage secoué), `TroisFleches`, `Surface` |
+
+**Ce que j'ai décidé en codant A2, à valider.**
+- **Le film montre 4,32 cm, pas 4,4 cm.** Le scénario disait « mesure : 4,4 cm ». À vingt
+  images par seconde, le film montre la masse au plus loin à l'image 3 : 4,32 cm. Le vrai
+  sommet (4,36 cm) tombe entre deux images. J'en ai fait le ressort de la station : le film
+  et la règle le manquent, la formule le donne.
+- **La règle d'abord** (scène 1), puis les flèches et trois annonces à Giac (scènes 2 et 3),
+  puis la formule écrite dans le tableur (scène 4).
+- **La formule est écrite sous la forme que rend Giac** : `3×cos(6,325×A2)+racine(10)×sin(6,325×A2)`.
+  La forme « A cos(ωt + φ) » n'arrive qu'à la trouvaille : elle aurait demandé d'admettre
+  la valeur de φ.
+- **L'épreuve a changé.** Deux prévisions, chacune vérifiée sur le montage : la masse lancée
+  à 30 cm/s (4,74 cm), puis une masse quatre fois plus lourde (1,99 s). Le tableau « règle
+  contre formule » du scénario n'y est plus : la scène 4 le fait déjà sur le graphique.
+- **L'accroche réutilise le banc de l'épisode 4** tel quel (`ep4/BancOmbre.svelte`).
+- **L'accroche dit « vingt-cinq ans avant »** : 1743 vient avant 1768, le parcours les prend
+  dans l'autre ordre (retouche d'histoire proposée dans le document du fil numérique).
+
+**Ce que j'ai décidé en codant B3, à valider.**
+- **B1 et B2 ne sont pas construites.** Le carnet admet ce qu'elles apportent (le frottement
+  proportionnel à la vitesse, le facteur de qualité). La station se fait avec les trois
+  flèches de A2, sans nombres complexes.
+- **La bosse est à 6,28 rad/s, et non 6,29.** La racine de 39,5 vaut 6,2849. Les documents de
+  conception l'arrondissaient mal ; ils sont corrigés. La cadence choisie pour la mesure et
+  pour la feuille reste 6,29 rad/s, tout près du sommet.
+- **L'accroche** : le joueur tient le support par un curseur ; la masse est calculée en
+  direct, par petits pas. L'étape est finie quand la masse dépasse 3 cm (ou après 20 s).
+- **La mesure** montre le mouvement déjà installé, et deux butées donnent l'amplitude. Le
+  désordre du départ est montré plus tard, dans le tableur.
+- **La feuille a 200 lignes.** Les deux premières images de la masse sont données (0 et
+  0,05 cm). Sur ses cinquante dernières lignes, la masse va à 6,32 cm : le mouvement n'est
+  pas tout à fait installé. L'application prolonge la feuille à trente secondes pour les
+  points de la courbe (6,42 cm), et le dit.
+- **Le curseur du frottement a huit crans**, de 0,063 à 1,265 kg/s.
+- **La surface est dessinée à plat**, par un calcul de projection, comme le dessin que Jérôme
+  a vu le 23 novembre. Elle n'utilise pas three.js. On la tourne du doigt, de gauche à
+  droite, ou avec deux boutons.
+
+**Ce qui vaut pour les deux.**
+- A1 n'est pas passée au cadre commun : elle garde son propre chef d'orchestre. À faire un
+  jour, pour n'avoir qu'un seul endroit à corriger.
+- `Page`, `Annonce`, `Film` et `Defilement` sont restés dans `src/episodes/a1/` ; A2 et B3
+  vont les y chercher. À ranger dans `analytique/` quand A1 passera au cadre.
+- Les stations ne sont pas sur la carte et ne comptent pas dans le parcours retenu.
+- **Un nom à trancher.** La clé `c1` est déjà prise par un épisode de chimie. La station
+  « C1 — Deux horloges, relues » du parcours analytique devra porter une autre clé.
+
+**Ce qui n'est pas fait.**
+- Aucun essai sur un vrai téléphone, ni avec un élève. La feuille de 200 lignes, la règle de
+  B3 (une trentaine de touches) et la surface sont les trois choses à juger avec les doigts.
+- Les étiquettes à composer ne sont toujours pas codées.
+- Pas de pastille étymologique, pas d'image de carte souvenir.
+- La reprise retient l'étape, la page et la feuille. À l'intérieur de l'étape « page », elle
+  reprend à la première scène dont la ligne manque ; un réglage en cours (le curseur du
+  frottement, l'angle de la surface) est perdu.
+
+**Vérifications** (sur ordinateur) : `npm test` (1015 tests) ; `npm run build` ;
+`essais/jouer_a2.py` et `essais/jouer_b3.py` jouent chaque station entière, avec une
+formule fausse, la reprise et le recommencement ; `essais/jouer_a1.py` passe toujours.
+
 ## La carte de l'accueil : ce qui est décidé, ce qui reste à valider
 
 Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'épisodes, un sentier sur chaque île, une étape par épisode. La liste en colonne reste accessible par le bouton « Liste ».

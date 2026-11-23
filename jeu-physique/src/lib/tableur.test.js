@@ -151,3 +151,52 @@ describe("recopier vers le bas", () => {
     expect(recopierVersLeBas(FILM, "??", 5)).toBe(FILM);
   });
 });
+
+// ---- Ajouts du 23 novembre 2026, pour les stations A2 et B3 --------------------------------
+describe("les fonctions cos, sin et racine", () => {
+  it("calcule un cosinus et un sinus, l'angle étant en radians", () => {
+    expect(calculerLaCase({ A1: "=cos(0)" }, "A1")).toBe(1);
+    expect(calculerLaCase({ A1: "=sin(0)" }, "A1")).toBe(0);
+    // 3,14159… radians font un demi-tour : le cosinus vaut −1.
+    expect(calculerLaCase({ A1: "=cos(3,14159265)" }, "A1")).toBeCloseTo(-1, 8);
+  });
+
+  it("calcule une racine carrée, et refuse celle d'un nombre négatif", () => {
+    expect(calculerLaCase({ A1: "=racine(3×3+10)" }, "A1")).toBeCloseTo(4.3589, 4);
+    expect(calculerLaCase({ A1: "=racine(0−4)" }, "A1")).toBe(ERREURS.racine);
+  });
+
+  it("accepte une fonction au milieu d'une formule, avec une case dedans", () => {
+    // La formule de la station A2 : 3 cos(ωt) + √10 sin(ωt), à l'instant 0,05 s.
+    const feuille = { A3: "0,05", D3: "=3×cos(6,325×A3)+racine(10)×sin(6,325×A3)" };
+    expect(calculerLaCase(feuille, "D3")).toBeCloseTo(3.8347, 3);
+  });
+
+  it("ne confond pas un nom de fonction et un nom de case", () => {
+    expect(calculerLaCase({ A1: "=cos" }, "A1")).toBe(ERREURS.formule);        // il manque la parenthèse
+    expect(calculerLaCase({ A1: "=cos(" }, "A1")).toBe(ERREURS.formule);
+    expect(calculerLaCase({ A1: "=tan(1)" }, "A1")).toBe(ERREURS.formule);     // fonction inconnue
+  });
+
+  it("recopie une formule qui contient une fonction", () => {
+    expect(decalerLesLignes("=cos(6,29×A2)", 3)).toBe("=cos(6,29×A5)");
+    expect(decalerLesLignes("=racine(10)×sin(2×A2)", 1)).toBe("=racine(10)×sin(2×A3)");
+  });
+});
+
+describe("la mémoire du calcul", () => {
+  it("calcule une règle « image suivante » recopiée sur 200 lignes sans s'essouffler", () => {
+    // Sans mémoire, ce calcul demanderait des milliards d'opérations.
+    const feuille = recopierVersLeBas({ E2: "5", E3: "4,75", E4: "=1,9*E3-E2" }, "E4", 201);
+    const debut = Date.now();
+    const valeurs = calculerLaFeuille(feuille);
+    expect(Date.now() - debut).toBeLessThan(500);                  // en millisecondes
+    expect(Object.keys(valeurs).length).toBe(200);
+    expect(typeof valeurs.E201).toBe("number");
+    expect(Math.abs(valeurs.E201)).toBeLessThanOrEqual(5.1);       // la règle ne s'emballe pas
+  });
+
+  it("repère toujours une formule qui se cite elle-même", () => {
+    expect(calculerLaFeuille({ A1: "=B1", B1: "=A1" })).toEqual({ A1: ERREURS.cycle, B1: ERREURS.cycle });
+  });
+});

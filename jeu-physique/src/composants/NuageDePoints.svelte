@@ -42,6 +42,8 @@
                             //      couleur,    "lue", "calculee" ou "action" (les couleurs du jeu)
                             //      creux,      true : des anneaux ; sinon des ronds pleins
                             //      relier,     true : les points sont reliés par des segments
+                            //      ligne,      true : on ne dessine QUE la ligne, sans les points
+                            //                  (pour la courbe d'une formule, faite de points très serrés)
                             //      rayon }]    la taille des points (facultatif)
     titreX = "",            // le titre de l'axe horizontal, avec son unité
     titreY = "",            // le titre de l'axe vertical, avec son unité
@@ -149,8 +151,8 @@
         <line x1={enX(curseurX)} y1={HAUT} x2={enX(curseurX)} y2={BAS} class="curseur" />
       {/if}
       {#each series as serie (serie.nom)}
-        {#if serie.relier}
-          <polyline points={trace(serie.points)} class="lien s-{serie.couleur}" />
+        {#if serie.relier || serie.ligne}
+          <polyline points={trace(serie.points)} class="lien s-{serie.couleur}" class:courbe={serie.ligne} />
         {/if}
       {/each}
     </g>
@@ -159,7 +161,7 @@
          l'instant 0, par exemple) doit rester un rond entier. Ceux qui sont hors du cadre
          ne sont simplement pas dessinés. -->
     {#each series as serie (serie.nom)}
-      {#each serie.points as point, i (i)}
+      {#each serie.ligne ? [] : serie.points as point, i (i)}
         {#if dansLeCadre(point, cadre)}
           <!-- Un anneau (creux) ou un rond plein : la forme distingue les séries. -->
           <circle cx={enX(point.x)} cy={enY(point.y)} r={rayonDe(serie)}
@@ -183,7 +185,11 @@
     {#each series as serie (serie.nom)}
       <span class="entree">
         <svg viewBox="0 0 12 12" class="pastille" aria-hidden="true">
-          <circle cx="6" cy="6" r={serie.creux ? 4.2 : 3} class="point s-{serie.couleur}" class:creux={serie.creux} />
+          {#if serie.ligne}
+            <line x1="0" y1="6" x2="12" y2="6" class="lien courbe s-{serie.couleur}" />
+          {:else}
+            <circle cx="6" cy="6" r={serie.creux ? 4.2 : 3} class="point s-{serie.couleur}" class:creux={serie.creux} />
+          {/if}
         </svg>
         {serie.nom}
       </span>
@@ -218,6 +224,7 @@
   .titre { font-size: 9px; fill: var(--encre); }
   .curseur { stroke: var(--encre-douce); stroke-width: 1; stroke-dasharray: 3 3; }
   .lien { fill: none; stroke-width: 1.2; }
+  .lien.courbe { stroke-width: 2; }          /* la courbe d'une formule : un trait plus franc */
   .point { stroke-width: 1.6; }
   /* Les couleurs des séries reprennent celles de l'origine des valeurs dans le jeu. */
   .s-lue { fill: var(--lue); stroke: var(--lue); }
