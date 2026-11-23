@@ -54,7 +54,9 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
 | Fichier | Ce qu'il fait |
 |---|---|
 | `src/lib/film.js` | les calculs : le film (la vraie masse), la règle « image suivante », sa période, le pas limite, le témoin |
-| `src/lib/page.js`, `src/lib/page.svelte.js` | la page de calcul : ses lignes, leur origine, son rangement dans l'appareil |
+| `src/lib/page.js`, `src/lib/page.svelte.js` | la page de calcul : ses lignes, leur origine, la feuille du tableur, leur rangement dans l'appareil |
+| `src/lib/tableur.js` | le petit tableur : lire une formule, calculer une case, recopier vers le bas |
+| `src/composants/Tableur.svelte` | l'affichage du tableur : la grille, la barre, le clavier intégré |
 | `src/episodes/a1/donnees.js` | les valeurs, les questions, les textes |
 | `src/episodes/a1/EpisodeA1.svelte` | le chef d'orchestre : les dix étapes, la reprise |
 | `src/episodes/a1/Film.svelte`, `Defilement.svelte` | le dessin d'une image, et les boutons pour faire défiler |
@@ -76,20 +78,31 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
   de la règle ; c'était une erreur du scénario, corrigée dans le document de conception.
 - Une cinquième origine de ligne, « calculée par l'application », pour les répétitions d'un
   calcul que le joueur a déjà fait une fois à la main.
-- Pas d'étiquettes à composer dans cette station : les gestes sont des questions à trois
-  réponses, dont les mauvaises sont montrées par leur conséquence. Les étiquettes serviront
-  à partir de D1, où l'on compose une fonction.
+- **Un petit tableur** pour les trois gestes à la main (demande de Jérôme après son essai du
+  23 novembre : les calculs étaient à faire à côté, sur une calculatrice). Le joueur écrit la
+  formule dans une case avec le clavier intégré, cite une case en la touchant, puis recopie
+  vers le bas. Une formule fausse n'est pas refusée : un diagnostic dit ce qu'elle voudrait
+  dire, et la colonne « règle » peut être branchée sur le film pour le voir sur le témoin.
+  Le joueur ne peut écrire que dans la colonne de la scène en cours.
+- Le tableur ne connaît que les nombres, les cases, les quatre opérations, la puissance et
+  les parenthèses. Une formule n'est jamais exécutée par le navigateur : elle est lue par un
+  petit lecteur écrit pour cela.
+- Les étiquettes à composer (décision du 22 novembre) ne sont pas codées. Le tableur les
+  remplace ici ; à décider pour D1, où l'on compose une fonction et non un calcul.
 - Le témoin de la scène 3 se confond presque avec la masse (l'écart ne dépasse pas 0,7 mm) :
   c'est vrai, mais peu spectaculaire. C'est l'épreuve qui le fait voir, avec des pas plus grands.
 - La station **n'est pas sur la carte** et **ne compte pas** dans le parcours retenu.
 
 **Ce qui n'est pas fait.**
 - Aucun essai sur un vrai téléphone, et aucun essai avec un élève.
-- La reprise retient l'étape, pas la scène à l'intérieur de l'étape « page ».
+- La reprise retient l'étape et la feuille du tableur ; l'étape « page » reprend à la première
+  scène dont la case n'est pas remplie.
+- Le tableur n'a pas été essayé sur un vrai téléphone : la taille des cases et du clavier
+  est à juger avec les doigts.
 - Pas de pastille étymologique, pas d'image de carte souvenir.
 - Sur un écran large, la station reste dans la colonne d'un téléphone (pas de mode à deux volets).
 
-**Vérifications** (sur ordinateur) : `npm test` (864 tests, dont 42 nouveaux) ; `npm run build` ;
+**Vérifications** (sur ordinateur) : `npm test` (915 tests) ; `npm run build` ;
 `essais/jouer_a1.py` joue la station entière, la reprise et le recommencement.
 
 ## La carte de l'accueil : ce qui est décidé, ce qui reste à valider

@@ -10,11 +10,13 @@ import { describe, it, expect } from "vitest";
 import {
   FILM, LECTURES, REGLE, COEFFICIENT, NOMBRE_D_IMAGES,
   VITESSE_0_1, VITESSE_1_2, CHANGEMENT, FORCE_A_L_IMAGE_1, MASSE_FOIS_CHANGEMENT,
-  QUESTION_VITESSE, QUESTION_CHANGEMENT, QUESTION_REGLE,
+  COLONNES, DERNIERE_LIGNE, CIBLES, CONSIGNES_DU_TABLEUR, feuilleDeDepart, ligneDeLImage,
+  diagnosticDeLaVitesse, diagnosticDuChangement, diagnosticDeLaRegle, premiereImageEcartee,
   REPONSES_DU_PARI, RAPPEL_DU_PARI, ANNONCE_DIFFERENCE, ANNONCE_LIMITE,
   PAS_DE_L_EPREUVE, ESSAIS_DEMANDES, TEXTES
 } from "./donnees.js";
 import { periodeDeLaRegle, laRegleSEmballe } from "../../lib/film.js";
+import { calculerLaCase, recopierVersLeBas } from "../../lib/tableur.js";
 
 describe("le film et ses lectures", () => {
   it("a vingt et une images, de l'image 0 à l'image 20", () => {
@@ -63,27 +65,78 @@ describe("les nombres des gestes à la main", () => {
   });
 });
 
-describe("les questions", () => {
-  // Une question bien formée : sa bonne réponse existe, et chaque réponse a un commentaire.
-  for (const question of [QUESTION_VITESSE, QUESTION_CHANGEMENT, QUESTION_REGLE]) {
-    it("« " + question.demande.slice(0, 40) + "… » a une bonne réponse et des commentaires", () => {
-      expect(question.reponses.some((r) => r.id === question.bonne)).toBe(true);
-      expect(question.reponses.every((r) => r.commentaire.length > 20)).toBe(true);
-      // Deux réponses ne portent pas le même texte.
-      expect(new Set(question.reponses.map((r) => r.texte)).size).toBe(question.reponses.length);
-    });
-  }
-
-  it("les bonnes réponses affichent les nombres calculés", () => {
-    const bonne = (q) => q.reponses.find((r) => r.id === q.bonne).texte;
-    expect(bonne(QUESTION_VITESSE)).toBe("−5,0 cm/s");
-    expect(bonne(QUESTION_CHANGEMENT)).toBe("−188 cm/s");
-    expect(bonne(QUESTION_REGLE)).toBe("4,025 cm");
+describe("le tableur de la station", () => {
+  it("a cinq colonnes et une ligne par image, de la ligne 2 à la ligne 22", () => {
+    expect(COLONNES.map((c) => c.lettre)).toEqual(["A", "B", "C", "D", "E"]);
+    expect(ligneDeLImage(0)).toBe(2);
+    expect(DERNIERE_LIGNE).toBe(22);
   });
 
-  it("les mauvaises réponses de la règle viennent bien des erreurs annoncées", () => {
-    expect(2 * 4.75 - 5).toBeCloseTo(4.5, 12);            // la règle sans le ressort
-    expect(1.9 * 4.75 - 4.75).toBeCloseTo(4.275, 12);     // la mauvaise image d'avant
+  it("part des images, des positions lues et des deux premières images de la règle", () => {
+    const feuille = feuilleDeDepart();
+    expect(feuille.A2).toBe("0");
+    expect(feuille.A22).toBe("20");
+    expect(feuille.B3).toBe("4,75");
+    expect(feuille.E2).toBe("5,00");
+    expect(feuille.E3).toBe("4,75");
+    expect("C2" in feuille).toBe(false);
+    // Une position négative est écrite avec le vrai signe moins, et le tableur la comprend.
+    expect(feuille.B12).toBe("−5,00");
+    expect(calculerLaCase(feuille, "B12")).toBe(-5);
+  });
+
+  it("les bonnes formules donnent les valeurs attendues", () => {
+    let feuille = { ...feuilleDeDepart(), C2: "=(B3−B2)÷0,05" };
+    expect(diagnosticDeLaVitesse(calculerLaCase(feuille, "C2")).juste).toBe(true);
+    feuille = recopierVersLeBas(feuille, "C2", CIBLES.vitesse.finDeRecopie);
+    feuille.D2 = "=(C3−C2)÷0,05";
+    expect(diagnosticDuChangement(calculerLaCase(feuille, "D2")).juste).toBe(true);
+    feuille.E4 = "=1,9×E3−E2";
+    expect(diagnosticDeLaRegle(calculerLaCase(feuille, "E4")).juste).toBe(true);
+    expect(CIBLES.regle.attendue).toBeCloseTo(4.025, 9);
+  });
+
+  it("la recopie va jusqu'à la dernière ligne utile, sans citer de case vide", () => {
+    let feuille = { ...feuilleDeDepart(), C2: "=(B3-B2)/0,05" };
+    feuille = recopierVersLeBas(feuille, "C2", CIBLES.vitesse.finDeRecopie);
+    feuille.D2 = "=(C3-C2)/0,05";
+    feuille = recopierVersLeBas(feuille, "D2", CIBLES.changement.finDeRecopie);
+    feuille.E4 = "=1,9*E3-E2";
+    feuille = recopierVersLeBas(feuille, "E4", CIBLES.regle.finDeRecopie);
+    for (const nom of ["C21", "D20", "E22"]) {
+      expect(typeof calculerLaCase(feuille, nom)).toBe("number");
+    }
+    expect(calculerLaCase(feuille, "C22")).toBe(null);
+  });
+
+  it("une formule fausse est expliquée par ce qu'elle voudrait dire", () => {
+    expect(diagnosticDeLaVitesse(-0.25).texte).toContain("vingt secondes");
+    expect(diagnosticDeLaVitesse(5).texte).toContain("s'éloignerait");
+    expect(diagnosticDeLaVitesse(12).texte).toContain("Ta case vaut 12,000");
+    expect(diagnosticDuChangement(-9.4).texte).toContain("vingt fois");
+    expect(diagnosticDuChangement(-388).texte).toContain("addition");
+    expect(diagnosticDeLaRegle(4.5).texte).toContain("sans le ressort");
+    expect(diagnosticDeLaRegle(4.275).texte).toContain("E2");
+    for (const d of [diagnosticDeLaVitesse(-0.25), diagnosticDuChangement(-9.4), diagnosticDeLaRegle(4.5)]) {
+      expect(d.juste).toBe(false);
+    }
+  });
+
+  it("une case vide ou en erreur a son message", () => {
+    expect(diagnosticDeLaVitesse(null).texte).toContain("vide");
+    expect(diagnosticDeLaVitesse("#?").texte).toContain("parenthèse");
+    expect(diagnosticDuChangement("#VIDE").texte).toContain("rien n'est écrit");
+    expect(diagnosticDeLaRegle("#CYCLE").texte).toContain("sa propre case");
+  });
+
+  it("la règle suit le film ; la règle sans le ressort s'en écarte dès l'image 2", () => {
+    expect(premiereImageEcartee(REGLE)).toBe(null);
+    // Sans le ressort : image suivante = 2 × image − image d'avant (une vitesse constante).
+    const sansRessort = [5, 4.75];
+    while (sansRessort.length < NOMBRE_D_IMAGES) {
+      sansRessort.push(2 * sansRessort[sansRessort.length - 1] - sansRessort[sansRessort.length - 2]);
+    }
+    expect(premiereImageEcartee(sansRessort)).toBe(2);
   });
 
   it("chaque pari a son rappel", () => {
@@ -118,7 +171,8 @@ describe("les noms des notions", () => {
     // On rassemble tous les textes d'avant la trouvaille, et on y cherche les mots réservés.
     const avant = JSON.stringify([
       TEXTES.accroche, TEXTES.montage, TEXTES.carnet,
-      QUESTION_VITESSE, QUESTION_CHANGEMENT, QUESTION_REGLE, ANNONCE_DIFFERENCE, ANNONCE_LIMITE,
+      CONSIGNES_DU_TABLEUR, diagnosticDeLaVitesse(-0.25), diagnosticDuChangement(-388), diagnosticDeLaRegle(4.5),
+      ANNONCE_DIFFERENCE, ANNONCE_LIMITE,
       REPONSES_DU_PARI, RAPPEL_DU_PARI
     ]).toLowerCase();
     for (const mot of ["dérivée", "différentielle", "accélération"]) {
