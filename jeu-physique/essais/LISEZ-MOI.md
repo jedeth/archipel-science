@@ -57,6 +57,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_m4.py`, `jouer_m5.py`, `jouer_m6.py` | les épisodes M4, M5 et M6 |
 | `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
 | `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
+| `jouer_a1.py` | la station A1 du parcours analytique (prototype) : page de calcul, reprise, annonces à Giac, témoin |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
@@ -83,6 +84,8 @@ Si un bouton est introuvable, le script s'arrête avec une erreur de Playwright 
 Dans les scripts, les endroits touchés sur un dessin sont calculés à partir des mesures de ce dessin (rappelées en commentaire : largeur, origine, échelle). Si un dessin change de mesures, il faut les reporter dans le script.
 
 ## Ce qui est connu
+
+- Selon le navigateur, la ligne `ERREURS` peut signaler `favicon.ico` introuvable (erreur 404). C'est le navigateur qui réclame de lui-même cette petite image, que le jeu n'a pas ; ce n'est pas une erreur du jeu. `jouer_a1.py` l'écarte.
 
 - `jouer_m1.py`, `jouer_m2.py` et `jouer_v1.py` signalent une erreur 404. Vérifié le 22 novembre 2026 : l'adresse demandée est `/favicon.ico`, l'icône du site, que le jeu ne fournit pas. Ce n'est pas un défaut du jeu. Seuls ces trois scripts la signalent parce qu'eux seuls écoutent les messages de la console du navigateur ; les autres n'écoutent que les erreurs de la page.
 - Les scripts ont été écrits et vérifiés sous Linux, le 22 novembre 2026. **Ils n'ont pas été essayés sous Windows.** `commun.py` prévoit Windows (le nom de `npx`, l'arrêt du serveur, la recherche de Chrome), mais cela reste à vérifier.

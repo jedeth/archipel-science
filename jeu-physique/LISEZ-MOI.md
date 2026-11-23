@@ -36,6 +36,60 @@ L'application s'ouvre sur **la carte** (22 novembre 2026, branche `carte`) : une
 
 Ce qui manque encore : la mesure de la durée réelle des épisodes (le cadrage demande dix minutes au plus). Les deux cartes souvenirs ont leur image (voir `CREDITS-IMAGES.md`).
 
+## Parcours analytique, station A1 (prototype) : ce qui est décidé, ce qui reste à valider
+
+Branche `analytique-a1` (23 novembre 2026). Première station du parcours « du ressort à
+Hamilton », codée pour **essayer la forme** validée par Jérôme le 22 novembre 2026 :
+une page de calcul dont les lignes restent, des gestes à la main, Giac comme instrument
+avec une annonce avant chaque réponse, et un témoin qui suit la règle de calcul.
+Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claude-web`).
+
+**Comment l'ouvrir.** Par la liste des épisodes, rubrique « À l'essai », ou par l'adresse
+`#a1` (et `#a1-epreuve`, `#a1-page`… pour ouvrir directement une étape).
+
+**Où est quoi.**
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| `src/lib/film.js` | les calculs : le film (la vraie masse), la règle « image suivante », sa période, le pas limite, le témoin |
+| `src/lib/page.js`, `src/lib/page.svelte.js` | la page de calcul : ses lignes, leur origine, son rangement dans l'appareil |
+| `src/episodes/a1/donnees.js` | les valeurs, les questions, les textes |
+| `src/episodes/a1/EpisodeA1.svelte` | le chef d'orchestre : les dix étapes, la reprise |
+| `src/episodes/a1/Film.svelte`, `Defilement.svelte` | le dessin d'une image, et les boutons pour faire défiler |
+| `src/episodes/a1/Page.svelte` | l'affichage de la page de calcul |
+| `src/episodes/a1/Annonce.svelte` | annoncer un résultat, puis le demander à Giac |
+| `src/episodes/a1/SceneMesure.svelte`, `ScenePage.svelte`, `Epreuve.svelte` | les trois étapes longues |
+
+**Ce qui est décidé (repris des décisions validées).**
+- Les dix étapes : accroche, montage, carnet, pari, mesure, page, épreuve, trouvaille, carte, porte.
+- Chaque ligne de la page dit d'où elle vient : lue sur le montage, écrite par toi, rendue
+  par Giac, calculée par l'application, admise.
+- La page et l'étape en cours sont rangées dans l'appareil (clé `jeu-physique:page:v1:a1`).
+  Si le joueur s'arrête en route, il reprend à la même étape, avec sa page.
+- Les noms (dérivée, équation différentielle) n'arrivent qu'à la trouvaille ; un test le vérifie.
+
+**Ce que j'ai décidé en codant, à valider.**
+- **Le film montre la vraie masse** (5,00 ; 4,75 ; 4,03 ; 2,91 cm, lus au centième), et la
+  règle ne fait que s'en approcher (4,025 pour 4,03). Le scénario donnait au film les nombres
+  de la règle ; c'était une erreur du scénario, corrigée dans le document de conception.
+- Une cinquième origine de ligne, « calculée par l'application », pour les répétitions d'un
+  calcul que le joueur a déjà fait une fois à la main.
+- Pas d'étiquettes à composer dans cette station : les gestes sont des questions à trois
+  réponses, dont les mauvaises sont montrées par leur conséquence. Les étiquettes serviront
+  à partir de D1, où l'on compose une fonction.
+- Le témoin de la scène 3 se confond presque avec la masse (l'écart ne dépasse pas 0,7 mm) :
+  c'est vrai, mais peu spectaculaire. C'est l'épreuve qui le fait voir, avec des pas plus grands.
+- La station **n'est pas sur la carte** et **ne compte pas** dans le parcours retenu.
+
+**Ce qui n'est pas fait.**
+- Aucun essai sur un vrai téléphone, et aucun essai avec un élève.
+- La reprise retient l'étape, pas la scène à l'intérieur de l'étape « page ».
+- Pas de pastille étymologique, pas d'image de carte souvenir.
+- Sur un écran large, la station reste dans la colonne d'un téléphone (pas de mode à deux volets).
+
+**Vérifications** (sur ordinateur) : `npm test` (864 tests, dont 42 nouveaux) ; `npm run build` ;
+`essais/jouer_a1.py` joue la station entière, la reprise et le recommencement.
+
 ## La carte de l'accueil : ce qui est décidé, ce qui reste à valider
 
 Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'épisodes, un sentier sur chaque île, une étape par épisode. La liste en colonne reste accessible par le bouton « Liste ».
