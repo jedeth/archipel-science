@@ -185,8 +185,27 @@ function calculerLesMorceaux(morceaux, valeurDUneCase) {
 // Rend un nombre, ou l'un des textes de ERREURS, ou null si la case est vide.
 //   feuille : ce qui est écrit dans les cases ;
 //   nom     : la case demandée ;
-//   enCours : (usage interne) les cases dont le calcul est commencé, pour repérer un cycle.
-export function calculerLaCase(feuille, nom, enCours = []) {
+//   enCours : (usage interne) les cases dont le calcul est commencé, pour repérer un cycle ;
+//   memoire : (usage interne) les valeurs déjà trouvées pendant ce calcul.
+//
+// LA MÉMOIRE EST INDISPENSABLE, pas une politesse. Le 23 novembre 2026, la station A1 a
+// gelé le téléphone de Jérôme : sa colonne E portait la règle sous sa forme complète,
+// « =2×E3−E2−0,1×E3 » — trois cases citées par ligne. Sans mémoire, chaque case recalcule
+// toutes celles qu'elle cite, qui recalculent toutes celles qu'elles citent : le nombre de
+// calculs TRIPLE presque à chaque ligne (×2,4 environ), et la ligne 22 en demande à elle
+// seule plus de trente millions. Avec la mémoire, chaque case n'est calculée qu'une fois.
+export function calculerLaCase(feuille, nom, enCours = [], memoire = {}) {
+  // Une case déjà en cours de calcul se cite elle-même : on le dit tout de suite, et on ne
+  // le range pas dans la mémoire — ce n'est pas sa valeur, c'est un constat de passage.
+  if (enCours.includes(nom)) return ERREURS.cycle;
+  if (nom in memoire) return memoire[nom];
+  const valeur = valeurDeLaCase(feuille, nom, enCours, memoire);
+  memoire[nom] = valeur;
+  return valeur;
+}
+
+// Le calcul lui-même, sans la mémoire (calculerLaCase s'occupe d'elle).
+function valeurDeLaCase(feuille, nom, enCours, memoire) {
   const ecrit = feuille[nom];
   if (ecrit === undefined || ecrit.trim() === "") return null;
 
@@ -201,14 +220,13 @@ export function calculerLaCase(feuille, nom, enCours = []) {
     }
   }
 
-  // Une formule. Si cette case est déjà en cours de calcul, elle se cite elle-même.
-  if (enCours.includes(nom)) return ERREURS.cycle;
+  // Une formule.
   const morceaux = decouper(ecrit.trim().slice(1));     // slice(1) : on retire le signe égal
   if (morceaux === null) return ERREURS.formule;
 
   // Comment obtenir la valeur d'une case citée : on la calcule à son tour.
   function valeurDUneCase(autre) {
-    const valeur = calculerLaCase(feuille, autre, [...enCours, nom]);
+    const valeur = calculerLaCase(feuille, autre, [...enCours, nom], memoire);
     if (valeur === null) throw ERREURS.vide;
     if (typeof valeur === "string") throw valeur;       // une erreur se transmet telle quelle
     return valeur;
@@ -224,10 +242,12 @@ export function calculerLaCase(feuille, nom, enCours = []) {
 }
 
 // Ce que valent TOUTES les cases écrites de la feuille : { B2: 5, C2: -5, D2: "#VIDE", … }.
+// La mémoire est partagée par toutes les cases : la feuille entière se calcule en un passage.
 export function calculerLaFeuille(feuille) {
+  const memoire = {};
   const valeurs = {};
   for (const nom of Object.keys(feuille)) {
-    valeurs[nom] = calculerLaCase(feuille, nom);
+    valeurs[nom] = calculerLaCase(feuille, nom, [], memoire);
   }
   return valeurs;
 }
