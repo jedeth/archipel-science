@@ -22,6 +22,7 @@ import {
   imagesParLaRegle,
   vitesseEntre,
   coefficientDeLaRegle,
+  positionVraie,
 } from "../../lib/film.js";
 
 import { formaterNombre } from "../../lib/valeurs.js";
@@ -136,36 +137,122 @@ export const RAPPEL_DU_PARI = {
   non: "Ton pari : non, il faut le film. La règle dit autre chose : deux images suffisent pour calculer la suivante, à très peu près.",
 };
 
-// ---- Les trois gestes à la main (format du composant Question) ---------------
-export const QUESTION_VITESSE = {
-  demande: "De l'image 0 à l'image 1, la masse passe de 5,00 cm à 4,75 cm en 0,05 s. Quelle est sa vitesse ?",
-  bonne: "juste",
-  reponses: [
-    { id: "difference", texte: "−0,25 cm/s", commentaire: "−0,25, c'est la différence des deux positions, en centimètres. À cette vitesse, la masse mettrait vingt secondes à revenir au milieu ; le film la montre qui y arrive en un quart de seconde. Il reste à diviser par la durée." },
-    { id: "juste", texte: "−5,0 cm/s", commentaire: "(4,75 − 5,00) ÷ 0,05 = −5,0 cm/s. Le signe moins dit que la masse revient vers le milieu." },
-    { id: "signe", texte: "+5,0 cm/s", commentaire: "Avec un signe plus, la masse s'éloignerait du milieu. Le film la montre qui s'en rapproche : sa position diminue." },
-  ],
+// ---- Le tableur de la station (ajout du 23 novembre 2026) -----------------------
+// Jérôme a essayé le prototype : les calculs étaient à faire à côté, sur une calculatrice.
+// Les trois gestes à la main se font maintenant dans un petit tableur : le joueur écrit la
+// formule dans une case, puis la recopie vers le bas.
+//
+// Les décimales sont choisies pour qu'une valeur fausse (−0,25 ; −9,4) s'affiche telle
+// quelle dans sa case, sans être arrondie.
+//
+// La grille : une ligne par image du film. L'image 0 est sur la ligne 2 (la ligne 1 est
+// celle des titres, comme dans un tableur ordinaire).
+export const COLONNES = [
+  { lettre: "A", titre: "image", unite: "", decimales: 0 },
+  { lettre: "B", titre: "position", unite: "cm", decimales: 2 },
+  { lettre: "C", titre: "vitesse", unite: "cm/s", decimales: 2 },
+  { lettre: "D", titre: "changement", unite: "cm/s²", decimales: 1 },
+  { lettre: "E", titre: "règle", unite: "cm", decimales: 3 },
+];
+export const PREMIERE_LIGNE = 2;
+export const DERNIERE_LIGNE = PREMIERE_LIGNE + NOMBRE_D_IMAGES - 1;      // la ligne 22 : l'image 20
+
+// La ligne du tableur où se trouve l'image numéro n.
+export function ligneDeLImage(n) {
+  return n + PREMIERE_LIGNE;
+}
+
+// La feuille au début de l'étape « page » : les numéros des images (colonne A), les
+// positions lues sur le film (colonne B), et les deux premières images de la colonne
+// « règle » (E2 et E3), dont la règle a besoin pour démarrer.
+export function feuilleDeDepart() {
+  const feuille = {};
+  for (let n = 0; n < NOMBRE_D_IMAGES; n = n + 1) {
+    feuille["A" + ligneDeLImage(n)] = String(n);
+    feuille["B" + ligneDeLImage(n)] = ecrire(LECTURES[n], 2);
+  }
+  feuille.E2 = feuille.B2;
+  feuille.E3 = feuille.B3;
+  return feuille;
+}
+
+// Les trois cases que le joueur doit remplir, une par scène :
+//   cellule      : la case où écrire la formule ;
+//   attendue     : la valeur que donne la bonne formule ;
+//   finDeRecopie : la dernière ligne jusqu'où la recopier.
+export const CIBLES = {
+  vitesse: { cellule: "C2", colonne: "C", attendue: VITESSE_0_1, finDeRecopie: DERNIERE_LIGNE - 1 },
+  changement: { cellule: "D2", colonne: "D", attendue: CHANGEMENT, finDeRecopie: DERNIERE_LIGNE - 2 },
+  regle: { cellule: "E4", colonne: "E", attendue: COEFFICIENT * LECTURES[1] - LECTURES[0], finDeRecopie: DERNIERE_LIGNE },
 };
 
-export const QUESTION_CHANGEMENT = {
-  demande: "D'un intervalle au suivant, la vitesse passe de −5,0 cm/s à −14,4 cm/s, en 0,05 s. De combien change-t-elle en une seconde ?",
-  bonne: "juste",
-  reponses: [
-    { id: "juste", texte: "−188 cm/s", commentaire: "(−14,4 − (−5,0)) ÷ 0,05 = −188. À ce rythme, la vitesse changerait de 188 cm/s en une seconde, vers le milieu." },
-    { id: "vingtieme", texte: "−9,4 cm/s", commentaire: "−9,4, c'est le changement en un vingtième de seconde. En une seconde entière, il est vingt fois plus grand." },
-    { id: "somme", texte: "−388 cm/s", commentaire: "−388 viendrait de l'addition des deux vitesses. Un changement est une différence : la seconde vitesse moins la première." },
-  ],
+// Les consignes des trois scènes du tableur.
+export const CONSIGNES_DU_TABLEUR = {
+  vitesse: "Dans la case C2, écris la vitesse de la masse entre l'image 0 et l'image 1 : son changement de position, divisé par la durée, 0,05 s. Touche C2, puis « Modifier ». Une formule commence par =.",
+  recopieVitesse: "Ta formule est dans C2. Recopie-la vers le bas : elle calculera la vitesse entre chaque image et la suivante.",
+  changement: "La vitesse change, elle aussi, d'une ligne à la suivante. Dans la case D2, écris de combien elle change en une seconde : le changement de vitesse, divisé par 0,05 s.",
+  recopieChangement: "Recopie D2 vers le bas.",
+  regle: "La colonne E part des deux premières images, 5,00 et 4,75. Dans la case E4, écris la règle : 1,9 fois l'image d'avant, moins l'image d'encore avant. Puis recopie E4 vers le bas, et branche la colonne sur le film.",
 };
 
-export const QUESTION_REGLE = {
-  demande: "Avec l'image 0 (5,00 cm) et l'image 1 (4,75 cm), que donne la règle pour l'image 2 ?",
-  bonne: "juste",
-  reponses: [
-    { id: "sansressort", texte: "4,500 cm", commentaire: "4,500 viendrait de 2 × 4,75 − 5,00 : la règle sans le ressort. La masse garderait la même vitesse, sans être tirée vers le milieu. Le film la montre déjà plus loin." },
-    { id: "mauvaiseimage", texte: "4,275 cm", commentaire: "4,275 viendrait de 1,9 × 4,75 − 4,75. L'image d'avant n'est pas l'image 1 : c'est l'image 0, à 5,00 cm." },
-    { id: "juste", texte: "4,025 cm", commentaire: "1,9 × 4,75 − 5,00 = 4,025. Le film dit 4,03 cm : la règle tombe à moins d'un dixième de millimètre." },
-  ],
-};
+// Deux nombres sont-ils égaux « à très peu près » ? (Un ordinateur calcule avec de
+// minuscules erreurs d'arrondi : −5 peut sortir sous la forme −4,999999999.)
+function presque(a, b) {
+  return Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(b));
+}
+
+// Ce qu'on dit quand la case affiche une erreur ou reste vide ; null si elle contient un nombre.
+function messageSansNombre(valeur, cellule) {
+  if (valeur === null || valeur === undefined) return "La case " + cellule + " est vide.";
+  if (valeur === "#?") return "La formule n'est pas comprise. Vérifie qu'elle commence par =, et que chaque parenthèse ouverte est refermée.";
+  if (valeur === "#VIDE") return "La formule cite une case où rien n'est écrit.";
+  if (valeur === "#DIV/0") return "La formule divise par zéro.";
+  if (valeur === "#CYCLE") return "La formule cite sa propre case.";
+  return null;
+}
+
+// LES DIAGNOSTICS. Chacun reçoit ce que vaut la case du joueur et rend
+// { juste: true ou false, texte: ce qu'on lui dit }. Une valeur fausse n'est pas punie :
+// le texte dit ce qu'elle voudrait dire pour la masse.
+export function diagnosticDeLaVitesse(valeur) {
+  const sansNombre = messageSansNombre(valeur, "C2");
+  if (sansNombre !== null) return { juste: false, texte: sansNombre };
+  if (presque(valeur, VITESSE_0_1)) return { juste: true, texte: "(4,75 − 5,00) ÷ 0,05 = −5,0 cm/s. Le signe moins dit que la masse revient vers le milieu." };
+  if (presque(valeur, LECTURES[1] - LECTURES[0])) return { juste: false, texte: "−0,25, c'est la différence des deux positions, en centimètres. À cette vitesse, la masse mettrait vingt secondes à revenir au milieu ; le film la montre qui y arrive en un quart de seconde. Il reste à diviser par la durée." };
+  if (presque(valeur, -VITESSE_0_1)) return { juste: false, texte: "Avec un signe plus, la masse s'éloignerait du milieu. Le film la montre qui s'en rapproche : c'est la position d'après (B3) moins la position d'avant (B2)." };
+  return { juste: false, texte: "Ta case vaut " + ecrire(valeur, 3) + ". Une vitesse est le changement de position, B3 moins B2, divisé par la durée, 0,05 s." };
+}
+
+export function diagnosticDuChangement(valeur) {
+  const sansNombre = messageSansNombre(valeur, "D2");
+  if (sansNombre !== null) return { juste: false, texte: sansNombre };
+  if (presque(valeur, CHANGEMENT)) return { juste: true, texte: "(−14,4 − (−5,0)) ÷ 0,05 = −188. À ce rythme, la vitesse changerait de 188 cm/s en une seconde, vers le milieu." };
+  if (presque(valeur, VITESSE_1_2 - VITESSE_0_1)) return { juste: false, texte: "−9,4, c'est le changement en un vingtième de seconde. En une seconde entière, il est vingt fois plus grand : il reste à diviser par 0,05." };
+  if (presque(valeur, (VITESSE_1_2 + VITESSE_0_1) / PAS_DU_FILM)) return { juste: false, texte: "−388 vient de l'addition des deux vitesses. Un changement est une différence : la vitesse d'après (C3) moins la vitesse d'avant (C2)." };
+  if (presque(valeur, -CHANGEMENT)) return { juste: false, texte: "Avec un signe plus, la masse serait poussée loin du milieu, de plus en plus vite. C'est la vitesse d'après (C3) moins la vitesse d'avant (C2)." };
+  return { juste: false, texte: "Ta case vaut " + ecrire(valeur, 3) + ". C'est le même geste que pour la vitesse, fait sur les vitesses : C3 moins C2, divisé par 0,05 s." };
+}
+
+export function diagnosticDeLaRegle(valeur) {
+  const sansNombre = messageSansNombre(valeur, "E4");
+  if (sansNombre !== null) return { juste: false, texte: sansNombre };
+  if (presque(valeur, CIBLES.regle.attendue)) return { juste: true, texte: "1,9 × 4,75 − 5,00 = 4,025. Le film dit 4,03 cm : la règle tombe à moins d'un dixième de millimètre." };
+  if (presque(valeur, 2 * LECTURES[1] - LECTURES[0])) return { juste: false, texte: "4,500 vient de 2 × E3 − E2 : la règle sans le ressort. Recopie-la et branche-la sur le film pour voir ce qu'elle fait faire au témoin." };
+  if (presque(valeur, COEFFICIENT * LECTURES[1] - LECTURES[1])) return { juste: false, texte: "4,275 vient de 1,9 × E3 − E3. L'image d'encore avant est dans la case E2." };
+  return { juste: false, texte: "Ta case vaut " + ecrire(valeur, 3) + ". La règle : 1,9 × E3 − E2. Tu peux aussi la recopier et la brancher sur le film, pour voir ce qu'elle fait faire au témoin." };
+}
+
+// L'écart, en centimètres, au-delà duquel on dit que le témoin a quitté la masse : 1 mm.
+export const TOLERANCE_DU_TEMOIN = 0.1;
+
+// La première image où une colonne de positions s'écarte du film de plus que la tolérance.
+// Rend le numéro de l'image, ou null si la colonne suit le film jusqu'au bout.
+export function premiereImageEcartee(positions) {
+  for (let n = 0; n < positions.length; n = n + 1) {
+    if (Math.abs(positions[n] - FILM[n]) > TOLERANCE_DU_TEMOIN) return n;
+  }
+  return null;
+}
 
 // ---- Les deux annonces avant Giac --------------------------------------------
 // Une annonce : ce que le joueur attend, puis la commande envoyée à Giac.
@@ -197,3 +284,136 @@ export const PAS_DE_L_EPREUVE = [0.025, 0.05, 0.1, 0.2, 0.3, 0.35];
 export const DUREE_DE_L_ESSAI = 2.1;
 // Le nombre de pas à essayer avant de pouvoir continuer (dont celui qui s'emballe).
 export const ESSAIS_DEMANDES = 3;
+
+// ---- Le graphique (ajout du 23 novembre 2026) ---------------------------------
+// Jérôme a proposé d'associer au tableur une représentation graphique des points obtenus
+// par le calcul des petits pas. Le graphique se nourrit du tableur : en abscisse le temps,
+// en ordonnée une colonne (ou deux). Le dessin est dans src/composants/NuageDePoints.svelte.
+
+// Les CADRES des graphiques : ils sont fixes, pour que le dessin ne saute pas quand un
+// nombre change. { xMin, xMax, yMin, yMax }.
+//   - les positions : de 0 à 1 s (les images 0 à 20), de −6 à 6 cm ;
+//   - les vitesses : la plus grande vaut environ 32 cm/s, le cadre va de −40 à 40 ;
+//   - l'épreuve : toute la durée d'un essai.
+export const CADRE_DES_POSITIONS = { xMin: 0, xMax: (NOMBRE_D_IMAGES - 1) * PAS_DU_FILM, yMin: -6, yMax: 6 };
+export const CADRE_DES_VITESSES = { xMin: 0, xMax: (NOMBRE_D_IMAGES - 1) * PAS_DU_FILM, yMin: -40, yMax: 40 };
+export const CADRE_DE_L_EPREUVE = { xMin: 0, xMax: DUREE_DE_L_ESSAI, yMin: -6, yMax: 6 };
+
+// Les points d'une colonne du tableur : pour chaque ligne qui contient un nombre, un point
+// { x: l'instant, y: le nombre }.
+//   valeurs  : ce que valent les cases (rendu par calculerLaFeuille) ;
+//   lettre   : la lettre de la colonne ("B", "C", "E") ;
+//   decalage : 0 si le nombre est attaché à une image (une position) ;
+//              0,5 s'il est attaché à l'intervalle entre l'image et la suivante (une
+//              vitesse) : on le place alors au milieu de l'intervalle.
+export function pointsDeLaColonne(valeurs, lettre, decalage = 0) {
+  const points = [];
+  for (let n = 0; n < NOMBRE_D_IMAGES; n = n + 1) {
+    const valeur = valeurs[lettre + ligneDeLImage(n)];
+    if (typeof valeur === "number") {
+      points.push({ x: (n + decalage) * PAS_DU_FILM, y: valeur });
+    }
+  }
+  return points;
+}
+
+// Ramène le numéro d'une ligne du tableur à un numéro d'image permis : entre 0 et « dernier ».
+// (Si aucune case n'est choisie, ligne vaut null : on prend l'image 0.)
+function imageDeLaLigne(ligne, dernier) {
+  const n = ligne === null ? 0 : ligne - PREMIERE_LIGNE;
+  return Math.max(0, Math.min(dernier, n));
+}
+
+// LE SEGMENT DE LA VITESSE : il relie, sur le graphique des positions, l'image de la ligne
+// choisie à l'image suivante. Sa pente est la vitesse entre ces deux images.
+//   valeurs : ce que valent les cases ; ligne : la ligne de la case choisie (2 pour l'image 0).
+// Rend { de, a, etiquette }, comme l'attend le composant NuageDePoints.
+// L'étiquette donne les deux ingrédients (le changement de position et la durée). La pente
+// elle-même n'est écrite qu'une fois que le joueur a mis un nombre dans la case de la
+// vitesse : sinon le graphique ferait le calcul à sa place.
+export function segmentDeLaVitesse(valeurs, ligne) {
+  const n = imageDeLaLigne(ligne, NOMBRE_D_IMAGES - 2);         // la dernière image n'a pas de suivante
+  const avant = valeurs["B" + ligneDeLImage(n)];
+  const apres = valeurs["B" + ligneDeLImage(n + 1)];
+  if (typeof avant !== "number" || typeof apres !== "number") return null;
+  let etiquette = "de l'image " + n + " à l'image " + (n + 1) + " : " +
+    ecrire(apres - avant, 2) + " cm en " + ecrire(PAS_DU_FILM, 2) + " s";
+  if (typeof valeurs["C" + ligneDeLImage(n)] === "number") {
+    etiquette = etiquette + " ; pente du segment : " + ecrire((apres - avant) / PAS_DU_FILM, 2) + " cm/s";
+  }
+  return {
+    de: { x: n * PAS_DU_FILM, y: avant },
+    a: { x: (n + 1) * PAS_DU_FILM, y: apres },
+    etiquette: etiquette,
+  };
+}
+
+// LE SEGMENT DU CHANGEMENT : il relie, sur le graphique des vitesses, la vitesse de la ligne
+// choisie à la vitesse de la ligne suivante. Sa pente est le changement de vitesse en une
+// seconde. Même principe que le segment de la vitesse.
+export function segmentDuChangement(valeurs, ligne) {
+  const n = imageDeLaLigne(ligne, NOMBRE_D_IMAGES - 3);         // il faut deux vitesses : trois images
+  const avant = valeurs["C" + ligneDeLImage(n)];
+  const apres = valeurs["C" + ligneDeLImage(n + 1)];
+  if (typeof avant !== "number" || typeof apres !== "number") return null;
+  let etiquette = "de la ligne " + ligneDeLImage(n) + " à la ligne " + ligneDeLImage(n + 1) + " : " +
+    ecrire(apres - avant, 2) + " cm/s en " + ecrire(PAS_DU_FILM, 2) + " s";
+  if (typeof valeurs["D" + ligneDeLImage(n)] === "number") {
+    etiquette = etiquette + " ; pente du segment : " + ecrire((apres - avant) / PAS_DU_FILM, 1) + " cm/s²";
+  }
+  return {
+    de: { x: (n + 0.5) * PAS_DU_FILM, y: avant },
+    a: { x: (n + 1.5) * PAS_DU_FILM, y: apres },
+    etiquette: etiquette,
+  };
+}
+
+// Pour l'épreuve : les points de la vraie masse, toutes les 0,05 s, sur toute la durée
+// d'un essai. Et les points que donne la règle au pas choisi, jusqu'à l'instant « jusqua ».
+export const POINTS_DE_LA_MASSE = Array.from(
+  { length: Math.floor(DUREE_DE_L_ESSAI / PAS_DU_FILM + 1e-9) + 1 },
+  (rien, n) => ({ x: n * PAS_DU_FILM, y: positionVraie(RAIDEUR, MASSE_EN_KG, DEPART, n * PAS_DU_FILM) })
+);
+//   images : les positions calculées par la règle (la première est à l'instant 0) ;
+//   pas    : la durée entre deux images, en secondes ;
+//   jusqua : on ne garde que les points dont l'instant ne dépasse pas cette valeur.
+export function pointsDeLaRegle(images, pas, jusqua) {
+  return images
+    .map((position, n) => ({ x: n * pas, y: position }))
+    .filter((point) => point.x <= jusqua + 1e-9);
+}
+
+// Les textes du graphique, scène par scène : le titre de l'axe vertical, les noms des
+// séries dans la légende, la note écrite sous le dessin, et la description que lit un
+// lecteur d'écran. Le rouge est la couleur du segment ; les ronds pleins sont ce qui est
+// lu sur le film, les anneaux ce que donne une règle.
+export const TEXTES_DU_GRAPHIQUE = {
+  axeDuTemps: "temps (s)",
+  vitesse: {
+    axe: "position (cm)",
+    film: "le film (colonne B)",
+    note: "Touche une ligne du tableur : le segment rouge relie son image à la suivante. Plus il penche, plus la masse va vite.",
+    description: "Les positions lues sur le film, en fonction du temps. Un segment relie l'image de la ligne choisie à la suivante.",
+  },
+  changement: {
+    axe: "vitesse (cm/s)",
+    vitesses: "tes vitesses (colonne C)",
+    note: "Chaque vitesse est placée au milieu de ses deux images. Le segment rouge relie celle de la ligne choisie à la suivante.",
+    description: "Les vitesses de la colonne C, en fonction du temps. Un segment relie la vitesse de la ligne choisie à la suivante.",
+  },
+  regle: {
+    axe: "position (cm)",
+    film: "le film (colonne B)",
+    colonne: "ta règle (colonne E)",
+    note: "Les anneaux sont les nombres de ta colonne E. Une règle qui suit le film pose chaque anneau sur son rond.",
+    noteBranchee: "Le trait pointillé marque l'image affichée sur le film.",
+    description: "Les positions du film et les nombres de la colonne E, en fonction du temps.",
+  },
+  epreuve: {
+    axe: "position (cm)",
+    masse: "la masse, toutes les 0,05 s",
+    regle: "la règle, au pas choisi",
+    note: "Entre deux anneaux, la règle ne dit rien : le trait qui les relie n'est là que pour l'œil.",
+    description: "La position de la masse et les images calculées par la règle au pas choisi, en fonction du temps.",
+  },
+};

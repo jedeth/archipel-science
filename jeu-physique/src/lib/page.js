@@ -21,6 +21,11 @@
       "calculee" : calculée par l'application (une répétition d'un calcul déjà fait à la main) ;
       "admise"   : donnée par le jeu, sans démonstration.
 
+  Une page peut aussi garder une FEUILLE de tableur (ajout du 23 novembre 2026) : ce que
+  le joueur a écrit dans les cases, pour le retrouver s'il reprend la station plus tard.
+      feuille: { B2: "5", C2: "=(B3-B2)/0,05" }
+  Ce champ est facultatif : une page sans feuille est une page dont la feuille est vide.
+
   La « cle » d'une ligne sert à ne pas l'écrire deux fois : si le joueur refait un geste,
   la nouvelle ligne REMPLACE l'ancienne au lieu de s'ajouter en dessous.
 
@@ -68,12 +73,23 @@ export function avecCetteEtape(page, etape) {
   return { ...page, etape: etape };
 }
 
+// Rend une nouvelle page qui garde cette feuille de tableur.
+export function avecCetteFeuille(page, feuille) {
+  return { ...page, feuille: feuille };
+}
+
 // Ce qu'on a lu dans le carnet a-t-il bien la forme d'une page ?
 // (Le carnet peut contenir n'importe quoi : une vieille version, un texte abîmé.)
 function estUnePage(chose) {
   if (chose === null || typeof chose !== "object") return false;
   if (!Array.isArray(chose.lignes)) return false;
   if (chose.etape !== null && typeof chose.etape !== "string") return false;
+  // La feuille de tableur, si elle est là, est un objet dont chaque case contient un texte.
+  if ("feuille" in chose) {
+    const f = chose.feuille;
+    if (f === null || typeof f !== "object" || Array.isArray(f)) return false;
+    if (!Object.values(f).every((texte) => typeof texte === "string")) return false;
+  }
   // Chaque ligne doit avoir une clé, un texte et une origine connue.
   return chose.lignes.every(
     (l) =>
@@ -107,7 +123,8 @@ export function lireLaPage(carnet, station) {
 export function ecrireLaPage(carnet, station, page) {
   if (carnet === null) return false;
   try {
-    if (page.etape === null && page.lignes.length === 0) {
+    const feuilleVide = page.feuille === undefined || Object.keys(page.feuille).length === 0;
+    if (page.etape === null && page.lignes.length === 0 && feuilleVide) {
       carnet.removeItem(CLE_DE_LA_PAGE + station);
     } else {
       carnet.setItem(CLE_DE_LA_PAGE + station, JSON.stringify(page));   // l'objet devient un texte

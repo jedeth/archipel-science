@@ -4,6 +4,8 @@
   creerPage("a1") rend la page de la station A1, prête à l'emploi :
     - page.lignes         : les lignes écrites jusqu'ici ;
     - page.etape          : l'étape où le joueur s'était arrêté (ou null) ;
+    - page.feuille        : la feuille de tableur de la station ({} si elle est vide) ;
+    - page.rangerLaFeuille(feuille) : garde la feuille de tableur ;
     - page.ajouter(ligne) : écrit une ligne (ou remplace celle de même clé) ;
     - page.retenirLEtape("mesure") : note où le joueur en est ;
     - page.effacer()      : repart d'une page blanche.
@@ -16,7 +18,7 @@
   Les calculs et le rangement sont dans page.js (c'est là qu'ils sont testés).
 */
 import { untrack } from "svelte";
-import { lireLaPage, ecrireLaPage, avecUneLigne, avecCetteEtape, pageVide } from "./page.js";
+import { lireLaPage, ecrireLaPage, avecUneLigne, avecCetteEtape, avecCetteFeuille, pageVide } from "./page.js";
 
 // Le carnet de l'appareil, ou null s'il est interdit (certains navigateurs le refusent
 // en navigation privée : « window.localStorage » lève alors une erreur).
@@ -51,6 +53,13 @@ export function creerPage(station) {
     },
     get etape() {
       return contenu.etape;
+    },
+    get feuille() {
+      // « ?? {} » : une page sans feuille rend une feuille vide.
+      return contenu.feuille ?? {};
+    },
+    rangerLaFeuille(feuille) {
+      changer((page) => avecCetteFeuille(page, feuille));
     },
     ajouter(ligne) {
       changer((page) => avecUneLigne(page, ligne));

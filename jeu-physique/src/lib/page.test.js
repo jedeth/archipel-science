@@ -9,6 +9,7 @@ import {
   pageVide,
   avecUneLigne,
   avecCetteEtape,
+  avecCetteFeuille,
   lireLaPage,
   ecrireLaPage,
 } from "./page.js";
@@ -83,6 +84,18 @@ describe("ranger la page dans le carnet de l'appareil", () => {
     expect(lireLaPage(fauxCarnet({ [CLE_DE_LA_PAGE + "a1"]: '{"etape":3,"lignes":[]}' }), "a1")).toEqual(pageVide());
     const origineInconnue = '{"etape":null,"lignes":[{"cle":"a","texte":"b","origine":"devinee"}]}';
     expect(lireLaPage(fauxCarnet({ [CLE_DE_LA_PAGE + "a1"]: origineInconnue }), "a1")).toEqual(pageVide());
+  });
+
+  it("garde la feuille de tableur, et la relit", () => {
+    const carnet = fauxCarnet();
+    const page = avecCetteFeuille(pageVide(), { B2: "5", C2: "=(B3-B2)/0,05" });
+    ecrireLaPage(carnet, "a1", page);
+    expect(lireLaPage(carnet, "a1").feuille).toEqual({ B2: "5", C2: "=(B3-B2)/0,05" });
+  });
+
+  it("refuse une feuille mal formée", () => {
+    const mauvaise = '{"etape":null,"lignes":[],"feuille":{"B2":5}}';      // 5 n'est pas un texte
+    expect(lireLaPage(fauxCarnet({ [CLE_DE_LA_PAGE + "a1"]: mauvaise }), "a1")).toEqual(pageVide());
   });
 
   it("ne plante pas si le carnet refuse d'écrire", () => {

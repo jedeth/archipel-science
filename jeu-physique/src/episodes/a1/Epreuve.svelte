@@ -10,18 +10,25 @@
 
   Chaque essai dure un peu plus de deux allers-retours. Son résultat s'écrit sur la page.
 
+  LE GRAPHIQUE (ajout du 23 novembre 2026). Sous le film, un graphique montre la position
+  en fonction du temps : les ronds pleins sont la vraie masse, les anneaux sont les images
+  que calcule la règle au pas choisi. Les anneaux arrivent un à un, au rythme de l'essai.
+  On y voit ce que le témoin ne garde pas : toute l'histoire de l'essai, d'un coup d'œil.
+
   Scénario : PARCOURS-ANALYTIQUE-A1-C1.md, section 1, étape 7.
 -->
 <script>
   import { onDestroy } from "svelte";
   import Film from "./Film.svelte";
+  import NuageDePoints from "../../composants/NuageDePoints.svelte";
   import Page from "./Page.svelte";
   import { formaterNombre } from "../../lib/valeurs.js";
   import {
     imagesParLaRegle, periodeDeLaRegle, periodeVraie, positionVraie, positionDuTemoin, pasLimite
   } from "../../lib/film.js";
   import {
-    RAIDEUR, MASSE_EN_KG, DEPART, PAS_DE_L_EPREUVE, DUREE_DE_L_ESSAI, ESSAIS_DEMANDES
+    RAIDEUR, MASSE_EN_KG, DEPART, PAS_DE_L_EPREUVE, DUREE_DE_L_ESSAI, ESSAIS_DEMANDES,
+    PAS_DU_FILM, CADRE_DE_L_EPREUVE, POINTS_DE_LA_MASSE, pointsDeLaRegle, TEXTES_DU_GRAPHIQUE
   } from "./donnees.js";
 
   let {
@@ -48,6 +55,21 @@
   // Où sont la masse et le témoin à l'instant « temps ».
   let positionDeLaMasse = $derived(positionVraie(RAIDEUR, MASSE_EN_KG, DEPART, temps));
   let positionTemoin = $derived(pas === null ? null : positionDuTemoin(images, pas, temps));
+
+  // ---- Le graphique -----------------------------------------------------------------
+  // Les deux séries de points. Celle de la masse ne change jamais. Celle de la règle
+  // dépend du pas choisi et du temps écoulé : un anneau n'apparaît que lorsque l'essai
+  // atteint son instant.
+  let series = $derived([
+    { nom: TEXTES_DU_GRAPHIQUE.epreuve.masse, couleur: "lue", points: POINTS_DE_LA_MASSE, rayon: 2 },
+    {
+      nom: TEXTES_DU_GRAPHIQUE.epreuve.regle, couleur: "calculee", creux: true,
+      relier: true,                                   // un trait relie les anneaux, pour suivre leur ordre
+      points: pas === null ? [] : pointsDeLaRegle(images, pas, temps),
+      // Au plus petit pas, les anneaux sont très serrés : on les dessine plus petits.
+      rayon: pas !== null && pas < PAS_DU_FILM ? 2.6 : 4.2,
+    },
+  ]);
 
   // Les pas déjà essayés jusqu'au bout : ce sont ceux qui ont une ligne sur la page.
   let essayes = $derived(PAS_DE_L_EPREUVE.filter((p) => page.lignes.some((l) => l.cle === "pas-" + p)));
@@ -124,6 +146,12 @@
   <Film position={positionDeLaMasse} temoin={positionTemoin} lecture={false}
         description="La masse suit le film ; le témoin, en pointillés, suit la règle au pas choisi." />
 
+  <!-- Le graphique de l'essai. Le trait pointillé vertical avance avec le temps. -->
+  <NuageDePoints titreX={TEXTES_DU_GRAPHIQUE.axeDuTemps} titreY={TEXTES_DU_GRAPHIQUE.epreuve.axe}
+                 bornes={CADRE_DE_L_EPREUVE} hauteur={170} {series}
+                 curseurX={pas === null ? null : temps}
+                 description={TEXTES_DU_GRAPHIQUE.epreuve.description} />
+
   <div class="ecran-panneau">
     <!-- Un bouton par pas. « role=group » : ces boutons forment un seul groupe de choix. -->
     <div class="les-pas" role="group" aria-label="Le pas de la règle">
@@ -133,6 +161,8 @@
         </button>
       {/each}
     </div>
+
+    <p class="ecran-note">{TEXTES_DU_GRAPHIQUE.epreuve.note}</p>
 
     {#if pas !== null}
       <p class="ecran-encadre" aria-live="polite">
