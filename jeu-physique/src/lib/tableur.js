@@ -248,8 +248,7 @@ function calculerSansMemoire(feuille, nom, enCours, memoire) {
     }
   }
 
-  // Une formule. Si cette case est déjà en cours de calcul, elle se cite elle-même.
-  if (enCours.includes(nom)) return ERREURS.cycle;
+  // Une formule.
   const morceaux = decouper(ecrit.trim().slice(1));     // slice(1) : on retire le signe égal
   if (morceaux === null) return ERREURS.formule;
 
@@ -271,7 +270,9 @@ function calculerSansMemoire(feuille, nom, enCours, memoire) {
 }
 
 // Ce que valent TOUTES les cases écrites de la feuille : { B2: 5, C2: -5, D2: "#VIDE", … }.
+// La mémoire est partagée par toutes les cases : la feuille entière se calcule en un passage.
 export function calculerLaFeuille(feuille) {
+  const memoire = {};
   const valeurs = {};
   const memoire = new Map();          // une seule mémoire pour toute la feuille
   for (const nom of Object.keys(feuille)) {
