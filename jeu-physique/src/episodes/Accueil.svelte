@@ -67,6 +67,17 @@
     {/each}
   {/each}
 
+  <!-- À L'ESSAI (23 novembre 2026) : le prototype du parcours analytique, « du ressort à
+       Hamilton ». Une seule station. Elle n'est ni sur la carte ni dans le compte des
+       épisodes traversés : c'est un essai de forme (page de calcul, témoin). -->
+  <p class="zone ligne">À l'essai</p>
+  <button class="carte" onclick={() => auChoisir("a1")}>
+    <span class="numero">Station A1 · prototype</span>
+    <span class="titre">Le film image par image</span>
+    <span class="resume">1768. Un mathématicien décrit comment suivre un mouvement pas à pas, sans en connaître la formule. Filme une masse au bout d'un ressort, et cherche la règle qui donne l'image suivante.</span>
+    <span class="jouer">Essayer</span>
+  </button>
+
   <!-- Le parcours retenu par l'appareil, et le moyen de l'effacer. -->
   <div class="memoire">
     <p>

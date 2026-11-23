@@ -129,7 +129,8 @@ try:
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        print("  27 cartes d'épisode :", page.locator("button.carte").count() == 27)
+        # 27 épisodes, plus la station A1 du parcours analytique, rangée sous « À l'essai ».
+        print("  27 cartes d'épisode, plus une à l'essai :", page.locator("button.carte").count() == 28)
         # La ligne du numéro est écrite en capitales par la feuille de style : on compare en minuscules.
         print("  elle dit ce qui est traversé :", t.lower().count("· traversé") == 7)
         print("  elle dit ce que l'appareil retient :", "7 sur 27" in t)
