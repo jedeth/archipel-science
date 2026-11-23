@@ -9,6 +9,8 @@ d'un téléphone, et joue la station A1 du début à la fin, comme le ferait un 
 Il vérifie en particulier ce que le prototype apporte de neuf :
   - la page de calcul, dont les lignes restent ;
   - le petit tableur : écrire une formule, la recopier, brancher une colonne sur le film ;
+  - le graphique nourri par le tableur : les points, le segment de la ligne choisie, la
+    colonne de la règle par-dessus le film, les points qui sortent du cadre ;
   - la reprise : on recharge la page au milieu, la station reprend où elle en était ;
   - l'annonce avant Giac, et la réponse de Giac recopiée telle quelle ;
   - le témoin, qui sort de l'écran quand la règle s'emballe.
@@ -111,6 +113,23 @@ try:
                 page.wait_for_timeout(30)
             bouton("Valider", 150)
 
+        def points(couleur):
+            """Combien de points de cette couleur ("lue", "action", "calculee") sont dessinés
+            dans le graphique. (On ne compte pas la pastille de la légende.)"""
+            return page.locator("figure.nuage svg.dessin circle.s-" + couleur).count()
+
+        def legende():
+            """Le texte écrit sous le graphique, sur une seule ligne."""
+            return " ".join(page.locator("figure.nuage figcaption").first.inner_text().split())
+
+        # Le graphique de la scène 1, avant toute formule.
+        print("6 graphique, scène 1 | 21 points du film :", points("lue") == 21, "| un segment :", page.locator("figure.nuage line.segment").count() == 1,
+              "| ses deux ingrédients :", "de l'image 0 à l'image 1 : −0,25 cm en 0,05 s" in legende(), "| pas encore de pente :", "pente" not in legende())
+        bouton("Masquer le graphique", 100)
+        print("  masqué :", page.locator("figure.nuage").count() == 0, end=" ")
+        bouton("Montrer le graphique", 100)
+        print("| montré de nouveau :", page.locator("figure.nuage").count() == 1)
+
         # Scène 1 : une formule fausse d'abord (la différence, sans diviser par la durée).
         print("6 page, scène 1 | le tableur est là :", case("B3").inner_text() == "4,75" and case("C2").inner_text() == "", "| on ne peut pas modifier B3 :", (case("B3").click(), page.get_by_role("button", name="Modifier", exact=True).is_disabled())[1])
         ecrire_dans("C2", ["=", "B3", "−", "B2"])
@@ -119,6 +138,10 @@ try:
         print("  bonne formule | C2 affiche −5,0 :", case("C2").inner_text() == "−5,00", "| la consigne demande de recopier :", "Recopie-la vers le bas" in texte())
         bouton("Recopier vers le bas", 200)
         print("  recopiée | C3 :", case("C3").inner_text() == "−14,40", "| C21 est remplie :", case("C21").inner_text() != "", "| C22 reste vide :", case("C22").inner_text() == "")
+        print("  graphique | la pente est écrite, la case étant remplie :", "pente du segment : −5,00 cm/s" in legende(), end=" ")
+        case("C7").click()
+        page.wait_for_timeout(100)
+        print("| le segment suit la ligne choisie :", "de l'image 5 à l'image 6" in legende())
         photo("6-tableur")
         bouton("Scène suivante")
         l = lignes_de_la_page()
@@ -128,14 +151,22 @@ try:
         bouton("Recopier vers le bas", 200)
         t = texte()
         print("  scène 2 | D2 affiche −188 :", case("D2").inner_text() == "−188,0", "| le ressort :", "0,19 N" in t and "0,188 N" in t)
+        case("D2").click()
+        page.wait_for_timeout(100)
+        print("  graphique | 20 vitesses :", points("action") == 20, "| la pente du segment :", "pente du segment : −188,0 cm/s²" in legende())
+        photo("6-vitesses")
         bouton("Scène suivante")
         print("  la loi est admise :", any("Loi du mouvement" in x and x.endswith("admise") for x in lignes_de_la_page()))
         # Scène 3 : d'abord la règle sans le ressort, pour voir ce qu'elle fait faire au témoin.
         print("  scène 3 | la formule est dessinée :", page.locator(".katex").count() >= 1, "| E2 et E3 sont données :", case("E2").inner_text() == "5,000" and case("E3").inner_text() == "4,750")
+        print("  graphique | le film et les deux premières images de la colonne E :", points("lue") == 21 and points("action") == 2)
         ecrire_dans("E4", ["=", "2", "×", "E3", "−", "E2"])
         print("  règle sans ressort | E4 affiche 4,500 :", case("E4").inner_text() == "4,500", "| le diagnostic :", "sans le ressort" in texte(), "| on ne peut pas encore brancher :", page.get_by_role("button", name="Brancher la colonne E sur le film", exact=True).is_disabled())
         bouton("Recopier vers le bas", 200)
+        print("  graphique | les 21 anneaux de la règle :", points("action") == 21)
+        photo("6-regle-fausse-tableur")
         bouton("Brancher la colonne E sur le film", 300)
+        print("  graphique | il reste là, avec le trait de l'image affichée :", page.locator("figure.nuage line.curseur").count() == 1)
         t = texte()
         print("  branchée | le témoin quitte la masse dès l'image 2 :", "dès l'image 2" in t, "| à l'image 20 la colonne dit 0,00 :", "elle dit 0,00 cm" in t)
         photo("6-regle-fausse")
@@ -176,12 +207,15 @@ try:
         print("  la feuille du tableur est rangée avec la page :", '"E4":"=1,9×E3−E2"' in rangement and '"C2":"=(B3−B2)÷0,05"' in rangement)
 
         # ---- 7. Épreuve ------------------------------------------------------------------
+        print("7 graphique | la masse seule avant tout essai :", points("lue") == 43 and points("calculee") == 0)
         bouton("0,050 s", 2600)            # un essai dure 2,1 s
+        print("  graphique | 43 anneaux au pas de 0,05 s, aucun hors du cadre :", points("calculee") == 43 and "hors du cadre" not in legende())
         print("7 épreuve | pas de 0,05 s :", any("Pas de 0,050 s : un aller-retour en 0,989 s" in x for x in lignes_de_la_page()))
         bouton("0,200 s", 2600)
         print("  pas de 0,2 s :", any("un aller-retour en 0,918 s" in x for x in lignes_de_la_page()), "| pas encore de suite :", page.get_by_role("button", name="Voir la trouvaille").count() == 0)
         bouton("0,350 s", 2600)
         print("  pas de 0,35 s | la règle s'emballe :", any("Pas de 0,350 s : la règle s'emballe" in x for x in lignes_de_la_page()), "| le témoin est sorti :", page.locator("text=le témoin est sorti").count() == 1)
+        print("  graphique | des points sont hors du cadre :", "hors du cadre" in legende())
         photo("7-epreuve")
         print("  trois essais, la suite s'ouvre :", "0,316 s" in texte())
         bouton("Voir la trouvaille")

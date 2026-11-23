@@ -17,10 +17,21 @@
 
   La feuille du tableur est rangée avec la page : si le joueur s'arrête, il la retrouve.
 
+  LE GRAPHIQUE (ajout du 23 novembre 2026, sur une idée de Jérôme). Au-dessus du tableur,
+  un graphique montre les nombres de la feuille en fonction du temps :
+    Scène 1 — les positions du film, et le segment entre l'image de la ligne choisie et la
+              suivante (sa pente est la vitesse) ;
+    Scène 2 — les vitesses, et le segment entre deux vitesses voisines ;
+    Scène 3 — les positions du film et, par-dessus, la colonne de la règle (ici le
+              graphique est sous le tableur, faute de place au-dessus).
+  Il ne fait aucun calcul à la place du joueur : la pente d'un segment n'est écrite
+  qu'une fois la case correspondante remplie. Un bouton permet de le masquer.
+
   Scénario : PARCOURS-ANALYTIQUE-A1-C1.md, section 1, étape 6.
 -->
 <script>
   import Tableur from "../../composants/Tableur.svelte";
+  import NuageDePoints from "../../composants/NuageDePoints.svelte";
   import Formule from "../../composants/Formule.svelte";
   import Defilement from "./Defilement.svelte";
   import Page from "./Page.svelte";
@@ -30,7 +41,9 @@
     FILM, LECTURES, NOMBRE_D_IMAGES, FORCE_A_L_IMAGE_1, MASSE_FOIS_CHANGEMENT,
     COLONNES, DERNIERE_LIGNE, CIBLES, CONSIGNES_DU_TABLEUR, feuilleDeDepart, ligneDeLImage,
     diagnosticDeLaVitesse, diagnosticDuChangement, diagnosticDeLaRegle, premiereImageEcartee,
-    ANNONCE_DIFFERENCE, ANNONCE_LIMITE, RAPPEL_DU_PARI, ecrire
+    ANNONCE_DIFFERENCE, ANNONCE_LIMITE, RAPPEL_DU_PARI, ecrire,
+    PAS_DU_FILM, CADRE_DES_POSITIONS, CADRE_DES_VITESSES, TEXTES_DU_GRAPHIQUE,
+    pointsDeLaColonne, segmentDeLaVitesse, segmentDuChangement
   } from "./donnees.js";
 
   let {
@@ -89,6 +102,50 @@
   let limiteDemandee = $state(false);  // scène 4 : la première annonce est-elle passée ?
   let limiteRendue = $state(false);    // scène 4 : Giac a-t-il répondu à la seconde ?
 
+  // ---- Le graphique ----------------------------------------------------------------------------
+  let graphiqueVisible = $state(true);      // le joueur peut masquer le graphique pour gagner de la place
+
+  // La ligne de la case choisie dans le tableur : "C7" donne 7. (slice(1) enlève la lettre.)
+  let ligneChoisie = $derived(choisie === null ? null : Number(choisie.slice(1)));
+
+  // Ce que le graphique montre dépend de la scène. $derived.by : cette fonction est
+  // rejouée chaque fois qu'une des valeurs qu'elle lit change (la scène, la feuille, la
+  // case choisie, l'image affichée). Elle rend null quand il n'y a pas de graphique.
+  let graphique = $derived.by(() => {
+    const T = TEXTES_DU_GRAPHIQUE;
+    if (scene === 1) {
+      return {
+        titreY: T.vitesse.axe, bornes: CADRE_DES_POSITIONS,
+        series: [{ nom: T.vitesse.film, couleur: "lue", points: pointsDeLaColonne(valeurs, "B") }],
+        segment: segmentDeLaVitesse(valeurs, ligneChoisie),
+        curseurX: null, note: T.vitesse.note, description: T.vitesse.description,
+      };
+    }
+    if (scene === 2) {
+      return {
+        titreY: T.changement.axe, bornes: CADRE_DES_VITESSES,
+        // 0,5 : une vitesse est attachée à deux images, on la place au milieu.
+        series: [{ nom: T.changement.vitesses, couleur: "action", points: pointsDeLaColonne(valeurs, "C", 0.5) }],
+        segment: segmentDuChangement(valeurs, ligneChoisie),
+        curseurX: null, note: T.changement.note, description: T.changement.description,
+      };
+    }
+    if (scene === 3) {
+      return {
+        titreY: T.regle.axe, bornes: CADRE_DES_POSITIONS,
+        series: [
+          { nom: T.regle.film, couleur: "lue", points: pointsDeLaColonne(valeurs, "B") },
+          { nom: T.regle.colonne, couleur: "action", creux: true, points: pointsDeLaColonne(valeurs, "E") },
+        ],
+        segment: null,
+        // Quand la colonne est branchée, un trait marque l'image affichée sur le film.
+        curseurX: branchee ? image * PAS_DU_FILM : null,
+        note: branchee ? T.regle.noteBranchee : T.regle.note, description: T.regle.description,
+      };
+    }
+    return null;
+  });
+
   // Quelles cases le joueur a-t-il le droit de modifier ? Seulement celles de la colonne de
   // la scène en cours (et, pour la règle, à partir de la ligne 4).
   function modifiable(nom) {
@@ -140,6 +197,29 @@
   }
 </script>
 
+<!--
+  UN « SNIPPET » : un morceau d'affichage qu'on écrit une seule fois, et qu'on pose plus bas
+  autant de fois qu'on veut avec {@render leGraphique()}. Les trois premières scènes montrent
+  le même bloc (le bouton pour masquer, le graphique, sa note) : sans le snippet, il
+  faudrait le recopier trois fois, et corriger trois fois la moindre retouche.
+-->
+{#snippet leGraphique()}
+  {#if graphique !== null}
+    <!-- aria-expanded dit aux lecteurs d'écran si le bloc commandé par le bouton est ouvert. -->
+    <button class="bascule" aria-expanded={graphiqueVisible}
+            onclick={() => { graphiqueVisible = !graphiqueVisible; }}>
+      {graphiqueVisible ? "Masquer le graphique" : "Montrer le graphique"}
+    </button>
+    {#if graphiqueVisible}
+      <NuageDePoints titreX={TEXTES_DU_GRAPHIQUE.axeDuTemps} titreY={graphique.titreY}
+                     bornes={graphique.bornes} hauteur={170} series={graphique.series}
+                     segment={graphique.segment} curseurX={graphique.curseurX}
+                     description={graphique.description} />
+      <p class="ecran-note">{graphique.note}</p>
+    {/if}
+  {/if}
+{/snippet}
+
 <div class="ecran">
   {#if scene === 1}
     <div class="ecran-consigne">
@@ -147,6 +227,7 @@
       {dVitesse.juste ? CONSIGNES_DU_TABLEUR.recopieVitesse : CONSIGNES_DU_TABLEUR.vitesse}
     </div>
     <div class="ecran-panneau">
+      {@render leGraphique()}
       <Tableur colonnes={COLONNES} derniereLigne={DERNIERE_LIGNE} {feuille} auChangement={changerLaFeuille}
                {modifiable} {finDeRecopie} bind:choisie />
       <!-- Le diagnostic n'apparaît que lorsque quelque chose est écrit dans la case. -->
@@ -169,6 +250,7 @@
       {dChangement.juste ? CONSIGNES_DU_TABLEUR.recopieChangement : CONSIGNES_DU_TABLEUR.changement}
     </div>
     <div class="ecran-panneau">
+      {@render leGraphique()}
       <Tableur colonnes={COLONNES} derniereLigne={DERNIERE_LIGNE} {feuille} auChangement={changerLaFeuille}
                {modifiable} {finDeRecopie} bind:choisie />
       {#if feuille.D2 !== undefined}
@@ -208,6 +290,9 @@
         {#if feuille.E4 !== undefined}
           <p class="ecran-encadre" aria-live="polite">{dRegle.texte}</p>
         {/if}
+        <!-- Ici le graphique vient APRÈS le tableur : la consigne et la formule prennent déjà
+             un demi-écran, et le graphique montre le résultat de la recopie. -->
+        {@render leGraphique()}
         <button class="bouton-principal" onclick={brancher} disabled={!colonneComplete}>
           Brancher la colonne E sur le film
         </button>
@@ -226,6 +311,7 @@
           {/if}
           <button class="bouton-principal" onclick={finDeLaRegle}>Scène suivante</button>
         {/if}
+        {@render leGraphique()}
       {:else}
         <!-- La règle du joueur ne suit pas le film : on le montre, sans la refuser. -->
         <p class="ecran-encadre" aria-live="polite">
@@ -234,6 +320,7 @@
           À l'image 20, elle dit {ecrire(colonneE[NOMBRE_D_IMAGES - 1], 2)} cm.
         </p>
         <button class="bouton-principal" onclick={() => { branchee = false; }}>Débrancher et corriger la règle</button>
+        {@render leGraphique()}
       {/if}
       <Page lignes={page.lignes} />
     </div>
@@ -267,5 +354,17 @@
 <style>
   .ecran-encadre p {
     margin: 2px 0;
+  }
+  /* Le bouton qui masque ou montre le graphique : discret, calé à droite, mais assez haut
+     pour être touché du doigt sans viser (44 points). */
+  .bascule {
+    align-self: flex-end;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--trait);
+    border-radius: 22px;
+    background: var(--carte);
+    color: var(--action);
+    font-size: 14px;
   }
 </style>

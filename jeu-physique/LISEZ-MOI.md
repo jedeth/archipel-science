@@ -57,6 +57,8 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
 | `src/lib/page.js`, `src/lib/page.svelte.js` | la page de calcul : ses lignes, leur origine, la feuille du tableur, leur rangement dans l'appareil |
 | `src/lib/tableur.js` | le petit tableur : lire une formule, calculer une case, recopier vers le bas |
 | `src/composants/Tableur.svelte` | l'affichage du tableur : la grille, la barre, le clavier intégré |
+| `src/lib/graphique.js` | les calculs d'un graphique : bornes, graduations rondes, échelle, pente d'un segment |
+| `src/composants/NuageDePoints.svelte` | l'affichage du graphique : des séries de points en fonction du temps, un segment mis en avant, un trait qui suit une animation |
 | `src/episodes/a1/donnees.js` | les valeurs, les questions, les textes |
 | `src/episodes/a1/EpisodeA1.svelte` | le chef d'orchestre : les dix étapes, la reprise |
 | `src/episodes/a1/Film.svelte`, `Defilement.svelte` | le dessin d'une image, et les boutons pour faire défiler |
@@ -87,6 +89,21 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
 - Le tableur ne connaît que les nombres, les cases, les quatre opérations, la puissance et
   les parenthèses. Une formule n'est jamais exécutée par le navigateur : elle est lue par un
   petit lecteur écrit pour cela.
+- **Un graphique nourri par le tableur** (idée de Jérôme, 23 novembre). Scène 1 : les
+  positions du film en fonction du temps, avec le segment qui relie l'image de la ligne
+  choisie à la suivante. Scène 2 : les vitesses, avec le segment entre deux vitesses
+  voisines. Scène 3 : le film et, par-dessus, la colonne de la règle (une règle fausse se
+  voit avant même de la brancher). Épreuve : la masse et les images de la règle au pas
+  choisi, qui arrivent au rythme de l'essai.
+  - Le graphique **ne calcule pas à la place du joueur** : sous le dessin, il donne les deux
+    ingrédients (« −0,25 cm en 0,05 s »), et n'écrit la pente du segment qu'une fois la case
+    correspondante remplie.
+  - Les points de la règle sont reliés par un trait dans l'épreuve seulement, et une note
+    dit que ce trait n'est là que pour l'œil : entre deux images, la règle ne dit rien.
+  - C'est un composant à part (`NuageDePoints.svelte`). Le `Graphique.svelte` de l'épisode 1
+    part de zéro et ne connaît que des valeurs positives ; une dizaine de scènes s'en
+    servent, je n'y ai pas touché.
+  - Un bouton « Masquer le graphique » rend la place au tableur.
 - Les étiquettes à composer (décision du 22 novembre) ne sont pas codées. Le tableur les
   remplace ici ; à décider pour D1, où l'on compose une fonction et non un calcul.
 - Le témoin de la scène 3 se confond presque avec la masse (l'écart ne dépasse pas 0,7 mm) :
@@ -99,11 +116,17 @@ Scénario : `PARCOURS-ANALYTIQUE-A1-C1.md`, section 1 (branche `conception-claud
   scène dont la case n'est pas remplie.
 - Le tableur n'a pas été essayé sur un vrai téléphone : la taille des cases et du clavier
   est à juger avec les doigts.
+- **La place sur un téléphone.** Avec le graphique, l'écran de 750 points de haut montre le
+  graphique et six lignes du tableur ; la barre de formule et le clavier demandent de faire
+  défiler, et le graphique sort alors de la vue. À juger sur un vrai téléphone : garder le
+  graphique ouvert par défaut, ou le laisser fermé jusqu'à ce que le joueur le demande.
+- Le graphique ne se touche pas : on choisit une image par le tableur, pas en touchant un point.
 - Pas de pastille étymologique, pas d'image de carte souvenir.
 - Sur un écran large, la station reste dans la colonne d'un téléphone (pas de mode à deux volets).
 
-**Vérifications** (sur ordinateur) : `npm test` (915 tests) ; `npm run build` ;
-`essais/jouer_a1.py` joue la station entière, la reprise et le recommencement.
+**Vérifications** (sur ordinateur) : `npm test` (941 tests) ; `npm run build` ;
+`essais/jouer_a1.py` joue la station entière (tableur, graphique, témoin), la reprise et le
+recommencement.
 
 ## La carte de l'accueil : ce qui est décidé, ce qui reste à valider
 

@@ -22,6 +22,7 @@ import {
   imagesParLaRegle,
   vitesseEntre,
   coefficientDeLaRegle,
+  positionVraie,
 } from "../../lib/film.js";
 
 import { formaterNombre } from "../../lib/valeurs.js";
@@ -283,3 +284,136 @@ export const PAS_DE_L_EPREUVE = [0.025, 0.05, 0.1, 0.2, 0.3, 0.35];
 export const DUREE_DE_L_ESSAI = 2.1;
 // Le nombre de pas à essayer avant de pouvoir continuer (dont celui qui s'emballe).
 export const ESSAIS_DEMANDES = 3;
+
+// ---- Le graphique (ajout du 23 novembre 2026) ---------------------------------
+// Jérôme a proposé d'associer au tableur une représentation graphique des points obtenus
+// par le calcul des petits pas. Le graphique se nourrit du tableur : en abscisse le temps,
+// en ordonnée une colonne (ou deux). Le dessin est dans src/composants/NuageDePoints.svelte.
+
+// Les CADRES des graphiques : ils sont fixes, pour que le dessin ne saute pas quand un
+// nombre change. { xMin, xMax, yMin, yMax }.
+//   - les positions : de 0 à 1 s (les images 0 à 20), de −6 à 6 cm ;
+//   - les vitesses : la plus grande vaut environ 32 cm/s, le cadre va de −40 à 40 ;
+//   - l'épreuve : toute la durée d'un essai.
+export const CADRE_DES_POSITIONS = { xMin: 0, xMax: (NOMBRE_D_IMAGES - 1) * PAS_DU_FILM, yMin: -6, yMax: 6 };
+export const CADRE_DES_VITESSES = { xMin: 0, xMax: (NOMBRE_D_IMAGES - 1) * PAS_DU_FILM, yMin: -40, yMax: 40 };
+export const CADRE_DE_L_EPREUVE = { xMin: 0, xMax: DUREE_DE_L_ESSAI, yMin: -6, yMax: 6 };
+
+// Les points d'une colonne du tableur : pour chaque ligne qui contient un nombre, un point
+// { x: l'instant, y: le nombre }.
+//   valeurs  : ce que valent les cases (rendu par calculerLaFeuille) ;
+//   lettre   : la lettre de la colonne ("B", "C", "E") ;
+//   decalage : 0 si le nombre est attaché à une image (une position) ;
+//              0,5 s'il est attaché à l'intervalle entre l'image et la suivante (une
+//              vitesse) : on le place alors au milieu de l'intervalle.
+export function pointsDeLaColonne(valeurs, lettre, decalage = 0) {
+  const points = [];
+  for (let n = 0; n < NOMBRE_D_IMAGES; n = n + 1) {
+    const valeur = valeurs[lettre + ligneDeLImage(n)];
+    if (typeof valeur === "number") {
+      points.push({ x: (n + decalage) * PAS_DU_FILM, y: valeur });
+    }
+  }
+  return points;
+}
+
+// Ramène le numéro d'une ligne du tableur à un numéro d'image permis : entre 0 et « dernier ».
+// (Si aucune case n'est choisie, ligne vaut null : on prend l'image 0.)
+function imageDeLaLigne(ligne, dernier) {
+  const n = ligne === null ? 0 : ligne - PREMIERE_LIGNE;
+  return Math.max(0, Math.min(dernier, n));
+}
+
+// LE SEGMENT DE LA VITESSE : il relie, sur le graphique des positions, l'image de la ligne
+// choisie à l'image suivante. Sa pente est la vitesse entre ces deux images.
+//   valeurs : ce que valent les cases ; ligne : la ligne de la case choisie (2 pour l'image 0).
+// Rend { de, a, etiquette }, comme l'attend le composant NuageDePoints.
+// L'étiquette donne les deux ingrédients (le changement de position et la durée). La pente
+// elle-même n'est écrite qu'une fois que le joueur a mis un nombre dans la case de la
+// vitesse : sinon le graphique ferait le calcul à sa place.
+export function segmentDeLaVitesse(valeurs, ligne) {
+  const n = imageDeLaLigne(ligne, NOMBRE_D_IMAGES - 2);         // la dernière image n'a pas de suivante
+  const avant = valeurs["B" + ligneDeLImage(n)];
+  const apres = valeurs["B" + ligneDeLImage(n + 1)];
+  if (typeof avant !== "number" || typeof apres !== "number") return null;
+  let etiquette = "de l'image " + n + " à l'image " + (n + 1) + " : " +
+    ecrire(apres - avant, 2) + " cm en " + ecrire(PAS_DU_FILM, 2) + " s";
+  if (typeof valeurs["C" + ligneDeLImage(n)] === "number") {
+    etiquette = etiquette + " ; pente du segment : " + ecrire((apres - avant) / PAS_DU_FILM, 2) + " cm/s";
+  }
+  return {
+    de: { x: n * PAS_DU_FILM, y: avant },
+    a: { x: (n + 1) * PAS_DU_FILM, y: apres },
+    etiquette: etiquette,
+  };
+}
+
+// LE SEGMENT DU CHANGEMENT : il relie, sur le graphique des vitesses, la vitesse de la ligne
+// choisie à la vitesse de la ligne suivante. Sa pente est le changement de vitesse en une
+// seconde. Même principe que le segment de la vitesse.
+export function segmentDuChangement(valeurs, ligne) {
+  const n = imageDeLaLigne(ligne, NOMBRE_D_IMAGES - 3);         // il faut deux vitesses : trois images
+  const avant = valeurs["C" + ligneDeLImage(n)];
+  const apres = valeurs["C" + ligneDeLImage(n + 1)];
+  if (typeof avant !== "number" || typeof apres !== "number") return null;
+  let etiquette = "de la ligne " + ligneDeLImage(n) + " à la ligne " + ligneDeLImage(n + 1) + " : " +
+    ecrire(apres - avant, 2) + " cm/s en " + ecrire(PAS_DU_FILM, 2) + " s";
+  if (typeof valeurs["D" + ligneDeLImage(n)] === "number") {
+    etiquette = etiquette + " ; pente du segment : " + ecrire((apres - avant) / PAS_DU_FILM, 1) + " cm/s²";
+  }
+  return {
+    de: { x: (n + 0.5) * PAS_DU_FILM, y: avant },
+    a: { x: (n + 1.5) * PAS_DU_FILM, y: apres },
+    etiquette: etiquette,
+  };
+}
+
+// Pour l'épreuve : les points de la vraie masse, toutes les 0,05 s, sur toute la durée
+// d'un essai. Et les points que donne la règle au pas choisi, jusqu'à l'instant « jusqua ».
+export const POINTS_DE_LA_MASSE = Array.from(
+  { length: Math.floor(DUREE_DE_L_ESSAI / PAS_DU_FILM + 1e-9) + 1 },
+  (rien, n) => ({ x: n * PAS_DU_FILM, y: positionVraie(RAIDEUR, MASSE_EN_KG, DEPART, n * PAS_DU_FILM) })
+);
+//   images : les positions calculées par la règle (la première est à l'instant 0) ;
+//   pas    : la durée entre deux images, en secondes ;
+//   jusqua : on ne garde que les points dont l'instant ne dépasse pas cette valeur.
+export function pointsDeLaRegle(images, pas, jusqua) {
+  return images
+    .map((position, n) => ({ x: n * pas, y: position }))
+    .filter((point) => point.x <= jusqua + 1e-9);
+}
+
+// Les textes du graphique, scène par scène : le titre de l'axe vertical, les noms des
+// séries dans la légende, la note écrite sous le dessin, et la description que lit un
+// lecteur d'écran. Le rouge est la couleur du segment ; les ronds pleins sont ce qui est
+// lu sur le film, les anneaux ce que donne une règle.
+export const TEXTES_DU_GRAPHIQUE = {
+  axeDuTemps: "temps (s)",
+  vitesse: {
+    axe: "position (cm)",
+    film: "le film (colonne B)",
+    note: "Touche une ligne du tableur : le segment rouge relie son image à la suivante. Plus il penche, plus la masse va vite.",
+    description: "Les positions lues sur le film, en fonction du temps. Un segment relie l'image de la ligne choisie à la suivante.",
+  },
+  changement: {
+    axe: "vitesse (cm/s)",
+    vitesses: "tes vitesses (colonne C)",
+    note: "Chaque vitesse est placée au milieu de ses deux images. Le segment rouge relie celle de la ligne choisie à la suivante.",
+    description: "Les vitesses de la colonne C, en fonction du temps. Un segment relie la vitesse de la ligne choisie à la suivante.",
+  },
+  regle: {
+    axe: "position (cm)",
+    film: "le film (colonne B)",
+    colonne: "ta règle (colonne E)",
+    note: "Les anneaux sont les nombres de ta colonne E. Une règle qui suit le film pose chaque anneau sur son rond.",
+    noteBranchee: "Le trait pointillé marque l'image affichée sur le film.",
+    description: "Les positions du film et les nombres de la colonne E, en fonction du temps.",
+  },
+  epreuve: {
+    axe: "position (cm)",
+    masse: "la masse, toutes les 0,05 s",
+    regle: "la règle, au pas choisi",
+    note: "Entre deux anneaux, la règle ne dit rien : le trait qui les relie n'est là que pour l'œil.",
+    description: "La position de la masse et les images calculées par la règle au pas choisi, en fonction du temps.",
+  },
+};

@@ -58,7 +58,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
 | `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
 | `jouer_m4_volume.py` | l'essai de vue en volume de M4 : la lampe et le mur en trois dimensions |
-| `jouer_a1.py` | la station A1 du parcours analytique (prototype) : page de calcul, reprise, annonces à Giac, témoin |
+| `jouer_a1.py` | la station A1 du parcours analytique (prototype) : page de calcul, tableur, graphique, reprise, annonces à Giac, témoin |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
