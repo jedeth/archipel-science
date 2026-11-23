@@ -35,6 +35,10 @@ Sur un téléphone, le montage est au-dessus de la page et l'on passe de l'un à
 
 Taper une formule sur un téléphone est pénible. Le joueur compose donc avec des **étiquettes** : il pose $\tfrac12 m v^2$, choisit un signe, pose $\tfrac12 k x^2$. Les étiquettes proposées contiennent toujours les erreurs plausibles.
 
+**Le tableur (ajout du 23 novembre 2026).** Jérôme a essayé le prototype de A1 : les calculs numériques étaient à faire à côté, sur une calculatrice. Il a demandé un petit tableur intégré. C'est fait dans A1 : le joueur écrit une formule dans une case avec un clavier intégré, cite une case en la touchant, et recopie vers le bas. Le témoin peut suivre une colonne calculée par le joueur.
+
+Le partage des outils devient donc : le **tableur** pour les calculs sur des nombres et les règles de proche en proche ; **Giac** pour les calculs sur des lettres ; les **étiquettes** pour composer une fonction, à partir de D1. Ce dernier point reste à essayer.
+
 ### 1.3 Giac sur la paillasse
 
 Quatre boutons, pas davantage dans cette île : **dériver par rapport à…**, **remplacer**, **dériver par rapport au temps**, **simplifier**. La réponse de Giac s'ajoute à la page.

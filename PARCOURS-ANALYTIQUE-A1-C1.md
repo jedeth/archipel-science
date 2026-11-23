@@ -77,7 +77,7 @@ Pour ces six stations, le présent document remplace la section 5 de `PARCOURS-A
 
 **Points fragiles.** C'est la première rencontre avec la dérivée pour un élève de seconde. Tout le parcours en dépend, et c'est la station à essayer en premier. La notation $\ddot x$ arrive à la trouvaille seulement.
 
-**Prototype.** Cette station est codée depuis le 23 novembre 2026, sur la branche `analytique-a1` du dépôt du jeu (voir son `LISEZ-MOI.md`). Elle s'ouvre par la liste des épisodes, rubrique « À l'essai », ou par l'adresse `#a1`. Écarts avec ce scénario : les gestes à la main sont des questions à trois réponses (pas d'étiquettes à composer dans cette station) ; le film s'arrête à l'image 20.
+**Prototype.** Cette station est codée depuis le 23 novembre 2026, sur la branche `analytique-a1` du dépôt du jeu (voir son `LISEZ-MOI.md`). Elle s'ouvre par la liste des épisodes, rubrique « À l'essai », ou par l'adresse `#a1`. Écarts avec ce scénario : le film s'arrête à l'image 20 ; les trois gestes à la main se font dans un petit tableur intégré, demandé par Jérôme après son essai du 23 novembre 2026. La vitesse s'écrit dans la case C2 (`=(B3−B2)÷0,05`), le changement de vitesse dans D2, la règle dans E4 (`=1,9×E3−E2`), et chaque formule se recopie vers le bas. Une formule fausse n'est pas refusée : la colonne de la règle se branche sur le film, et le témoin montre ce qu'elle donne. La règle sans le ressort (`=2×E3−E2`) quitte la masse dès l'image 2.
 
 ## 2. A2 — Le mouvement deviné (Berlin, 1743)
 
