@@ -1,0 +1,111 @@
+# =====================================================================================
+# DEPENDABOT : LA SURVEILLANCE AUTOMATIQUE DES BIBLIOTHÈQUES
+# =====================================================================================
+#
+# Dependabot est un service de GitHub (sans intelligence artificielle). Il fait deux choses :
+#
+#   1. Il compare les bibliothèques du projet à la liste des failles connues de GitHub
+#      et prévient quand l'une d'elles est touchée. Cette partie ne se règle PAS ici :
+#      elle s'active dans les réglages du dépôt, sur le site de GitHub (rubrique sécurité :
+#      « Dependency graph », « Dependabot alerts », « Dependabot security updates »).
+#
+#   2. Il regarde si des versions plus récentes existent et ouvre alors une « pull request »,
+#      c'est-à-dire une proposition de modification que l'on accepte ou que l'on refuse.
+#      C'est CETTE partie que règle ce fichier.
+#
+# Dependabot ne lit ce fichier que sur la branche principale (main).
+# Tant que le fichier n'est que sur une autre branche, il ne se passe rien.
+#
+# Rappel sur le format : ce fichier est écrit en YAML.
+#   - Une ligne qui commence par "#" est un commentaire : elle est ignorée.
+#   - Les espaces en début de ligne comptent : ils indiquent ce qui est rangé dans quoi.
+#   - Un tiret "-" en début de ligne annonce un élément d'une liste.
+#
+# Ce que Dependabot NE fait PAS, et qui reste le travail de la veille mensuelle
+# (voir OUTILS.md) :
+#   - dire s'il existe un meilleur outil ;
+#   - surveiller Giac, qui est copié à la main dans le projet ;
+#   - surveiller la partie Android, dont les versions sont fixées par Capacitor.
+# =====================================================================================
+
+# Le numéro du format de ce fichier. Il vaut toujours 2.
+version: 2
+
+# La liste des endroits à surveiller. Il n'y en a qu'un ici : les bibliothèques npm.
+updates:
+
+  # ---------------------------------------------------------------------------------
+  # Les bibliothèques JavaScript, installées par npm
+  # ---------------------------------------------------------------------------------
+  - package-ecosystem: "npm"
+
+    # Le dossier où se trouvent package.json et package-lock.json,
+    # écrit à partir de la racine du dépôt.
+    directory: "/jeu-physique"
+
+    # Quand regarder : une fois par mois (le premier jour du mois), à 7 h, heure de Paris.
+    # Les autres rythmes possibles sont "daily" (chaque jour) et "weekly" (chaque semaine).
+    # Les alertes de sécurité, elles, n'attendent pas ce rendez-vous : elles arrivent
+    # dès qu'une faille est publiée.
+    schedule:
+      interval: "monthly"
+      time: "07:00"
+      timezone: "Europe/Paris"
+
+    # Pas plus de 5 propositions ouvertes en même temps, pour ne pas être submergé.
+    open-pull-requests-limit: 5
+
+    # Les regroupements : au lieu d'une proposition par bibliothèque, Dependabot en ouvre
+    # une par groupe. Une bibliothèque est rangée dans le PREMIER groupe qui lui correspond,
+    # d'où l'ordre ci-dessous : du plus précis au plus général.
+    groups:
+
+      # Les trois paquets de Capacitor doivent toujours porter la même version.
+      capacitor:
+        patterns:
+          - "@capacitor/*"
+
+      # Vite, son plugin Svelte et Vitest dépendent les uns des autres :
+      # ils montent de version ensemble, ou pas du tout.
+      assemblage-et-tests:
+        patterns:
+          - "vite"
+          - "vitest"
+          - "@sveltejs/vite-plugin-svelte"
+
+      # Tout le reste (Svelte, KaTeX…), mais seulement pour les petites mises à jour :
+      #   - "patch" : une correction         (5.57.3 -> 5.57.4)
+      #   - "minor" : des ajouts sans casse  (5.57.3 -> 5.58.0)
+      # Une mise à jour "major" (5 -> 6) peut demander de réécrire du code : elle arrive
+      # donc seule, dans sa propre proposition, pour être examinée à part.
+      petites-mises-a-jour:
+        patterns:
+          - "*"
+        # three.js fait exception : ses versions s'écrivent 0.187, 0.188… et chacune peut
+        # modifier des fonctions existantes, alors que Dependabot y voit une simple "minor".
+        # On la sort du groupe : elle aura toujours sa propre proposition.
+        exclude-patterns:
+          - "three"
+        update-types:
+          - "minor"
+          - "patch"
+
+    # Ce que Dependabot ne doit pas proposer.
+    ignore:
+      # Un changement de version majeure de Capacitor (8 -> 9) ne se fait pas en modifiant
+      # package.json : il faut passer par l'outil de migration de Capacitor, qui met aussi
+      # à jour le projet Android. Une proposition de Dependabot donnerait une application
+      # qui ne se construit plus. La veille mensuelle signale la sortie d'une version majeure.
+      - dependency-name: "@capacitor/*"
+        update-types:
+          - "version-update:semver-major"
+
+# ---------------------------------------------------------------------------------
+# Pourquoi Gradle (la partie Android) n'est pas surveillé ici
+# ---------------------------------------------------------------------------------
+# Dependabot sait lire les fichiers Gradle, mais dans ce projet ce serait nuisible :
+#   - il proposerait de monter le plugin Android Gradle, ce qui a déjà cassé la
+#     construction de l'APK (voir JOUR-1-RESULTATS.md) ;
+#   - il ne verrait pas les versions rangées dans android/variables.gradle
+#     (il ne lit ce genre de fichier annexe que si son nom contient "dependencies").
+# Ces versions suivent Capacitor : c'est la veille mensuelle qui les regarde.

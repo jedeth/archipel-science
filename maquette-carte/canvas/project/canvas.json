@@ -1,0 +1,62 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-22T18:20:00Z"
+ },
+ "title": "La carte des activités — maquette",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Téléphone : la carte, telle qu'elle s'ouvre",
+   "is_interactive": true
+  },
+  "Carte-entiere.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 384,
+   "h": 1650,
+   "title": "Téléphone : la carte entière"
+  },
+  "Ordinateur.dc.html": {
+   "x": 934,
+   "y": 0,
+   "w": 1320,
+   "h": 792,
+   "title": "Ordinateur : la même carte, en largeur",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Activite.dc.html": {
+   "x": 934,
+   "y": 912,
+   "w": 1320,
+   "h": 760,
+   "title": "Ordinateur : une activité en deux volets",
+   "expand": "fill"
+  },
+  "Pictogrammes.dc.html": {
+   "x": 2334,
+   "y": 0,
+   "w": 910,
+   "h": 850,
+   "title": "Les 25 pictogrammes"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Carte-entiere.dc.html",
+  "Ordinateur.dc.html",
+  "Activite.dc.html",
+  "Pictogrammes.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

@@ -107,16 +107,18 @@ const DESCRIPTIONS = [
     couleur: "#0e9aa7",
     couleurDuTexte: "#0a6b74",
     episodes: episodesDe("eau"),
-    chemin: "*DDD*",
+    // Le sentier contourne l'étang par la droite, de C1 à C3, puis descend en zigzag vers C4 ;
+    // un chemin de traverse en fait le tour par la gauche, de C1 à C3 (22/11, avec C3 et C4).
+    // Un grand tour de l'étang ne tenait pas dans la largeur d'un téléphone.
+    chemin: "*DDD*GGG*DGDG*",
     traverses: [
-      { depuis: "c1", pas: "GG" },        // deux chemins qui font le tour de l'étang
-      { depuis: "c2", pas: "GGG" },
+      { depuis: "c1", pas: "GGGDDD" },
     ],
     sol: "prairie",
     graine: 4,
     arbres: ["saule", "roseau"],
     bosquet: 0.45,
-    etang: [cr(-1, 3), cr(0, 4), cr(-2, 4), cr(-1, 5)],
+    etang: [cr(0, 2), cr(1, 3), cr(-1, 3), cr(0, 4)],
     reperes: [{ dessin: "puits", ancre: cr(3, -1), cases: [cr(3, -1)] }],
   },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
@@ -142,7 +144,8 @@ for (const ile of ILES) {
   fait les deux trouvailles.
 
   D'où viennent ces liens :
-    - les dix premiers, de CARTE.md (sections 5.1 et 5.2) ;
+    - les onze premiers, de CARTE.md (sections 5.1 et 5.2) ; le onzième, 7b – C4, est
+      « O7 – C4 » dans CARTE.md : la liaison casse sous le doigt dans le 7b ;
     - les neuf suivants, de LIGNE-ONDES.md (section 8.1).
   N'y figurent que les liens entre deux épisodes déjà codés. Deux liens de LIGNE-ONDES.md
   sont laissés de côté : V5 – M4 (les coniques de la cuve, « à vérifier » dans le document)
@@ -159,6 +162,7 @@ export const LIENS = [
   { entre: ["m6", "ep1"], phrase: "Le graphique qui se construit point par point." },
   { entre: ["m6", "ep2"], phrase: "Les courbes superposées, la corde pincée." },
   { entre: ["ep5a", "c2"], phrase: "L'énergie : défaire coûte, refaire rend." },
+  { entre: ["ep7b", "c4"], phrase: "La liaison que le doigt étire, jusqu'à la casser." },
   { entre: ["v1", "ep3b"], phrase: "La formule de la période, avec une raideur augmentée." },
   { entre: ["v1", "ep5a"], phrase: "Les deux jauges d'énergie, d'une masse à l'autre." },
   { entre: ["v2", "ep3b"], phrase: "La formule trouvée par les unités." },

@@ -101,6 +101,18 @@ export const LIGNES = [
         numero: "Épisode C2",
         titre: "Deux gaz qui font de l'eau",
         resume: "Paris, 1783. Avec deux gaz, on fabrique de l'eau. Combien de chaque ? Et que récupère-t-on en la refaisant ?"
+      },
+      {
+        id: "c3",
+        numero: "Épisode C3",
+        titre: "La buée sous la casserole",
+        resume: "Lac Majeur, 1776. Un gaz des marais qui brûle. Sous une casserole froide, sa flamme laisse de la buée : d'où vient cette eau ? Brûle des molécules au doigt, et compte les atomes."
+      },
+      {
+        id: "c4",
+        numero: "Épisode C4",
+        titre: "L'enquête de l'eau",
+        resume: "1808-1860. Personne ne voit un atome. L'eau est-elle faite d'un hydrogène et d'un oxygène, ou de deux hydrogènes ? Mène l'enquête en quatre étapes, avec ce qu'on savait à chaque date."
       }
     ],
   },

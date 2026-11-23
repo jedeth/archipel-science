@@ -1,0 +1,130 @@
+# La carte dessinée — maquette
+
+Ce document complète `CARTE.md` (épisodes, jonctions, déblocage) et `CADRAGE.md`.
+Version du 22 novembre 2026.
+État : la maquette a été discutée le 22 novembre 2026 (« c'est un bon début »). **La carte est maintenant codée dans le jeu**, sur la branche `carte` : voir la section 10. Les sections 1 à 9 décrivent la maquette telle qu'elle était ; le programme qui la dessine est dans `maquette-carte/`.
+
+---
+
+## 1. La demande
+
+Jérôme, le 22 novembre 2026 : l'accueil du jeu présente les épisodes en colonne. Il voudrait une présentation moins linéaire, une fausse carte de géographie comme dans un jeu vidéo, avec des chemins grisés, un relief en deux dimensions et un symbole par expérience. Il demande aussi comment profiter d'un grand écran, où le jeu garde aujourd'hui sa colonne de téléphone.
+
+## 2. Ce que montre la maquette
+
+Elle est publiée sur un canevas de design : https://claude.ai/artifact/Vbse3LdWk4EgMEehetdMuU
+
+| Planche | Contenu |
+|---|---|
+| Téléphone, telle qu'elle s'ouvre | la carte défile dans l'écran ; toucher une étape change la fiche du bas |
+| Téléphone, la carte entière | la même image, de haut en bas |
+| Ordinateur, en largeur | les mêmes îles côte à côte, la fiche dans un volet à droite |
+| Ordinateur, une activité en deux volets | schéma de mise en page, sur l'écran « mesures » de V3 |
+| Les 25 pictogrammes | un par épisode, avec son titre |
+
+Les trois dessins sont aussi dans `maquette-carte/sortie/`, lisibles dans un navigateur.
+
+## 3. Comment la carte est construite
+
+- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6). Deux îlots dans la brume annoncent les lignes à venir.
+- **Un sentier par île**, fait de cases vues de trois quarts. Il serpente d'une étape à l'autre.
+- **Une étape par épisode**, signalée par un pictogramme. Le pictogramme montre l'objet de l'expérience (le lustre, la pyramide), pas la notion : il ne doit pas la révéler avant la trouvaille.
+- **Trois états**, ceux de `CARTE.md` section 9 : traversé (cerne de la couleur de l'île, étoile, sentier doré), ouvert (cerne orange), en vue (gris).
+- **Les liens entre les lignes** : une petite lanterne sous l'étape pour chaque jonction, éteinte tant que les deux épisodes ne sont pas traversés. Une fois allumée, un arc doré relie les deux étapes. La maquette porte les dix jonctions de `CARTE.md` qui relient des épisodes déjà codés.
+- **Un pion** marque l'étape où le joueur s'est arrêté.
+
+L'état montré est imaginé : six épisodes traversés, deux liens allumés.
+
+## 4. Les choix faits sans validation
+
+1. Les épisodes « suite » (3b, 5b, 6b, 7b) sont de courts embranchements du sentier du ressort. C'est ce qui rend ce sentier moins linéaire ; rien dans les scénarios ne l'impose.
+2. Le premier épisode de chaque île est ouvert d'emblée.
+3. Les îles s'appellent « Le ressort », « L'eau », « La mesure », « La vague ».
+4. Le décor : une montagne enneigée pour le ressort, une pyramide et des colonnes pour la mesure, un phare et une plage pour la vague, un étang pour l'eau.
+5. Sur téléphone, la carte se parcourt de haut en bas et s'ouvre à la hauteur du pion.
+
+## 5. Ce qui n'est pas vérifié
+
+- Les trois dessins ont été rendus en image et regardés. **Les planches du canevas n'ont pas été ouvertes** : la place des boutons sur les étapes et le défilement jusqu'au pion restent à constater.
+- Les pictogrammes sont des premiers jets. « Le lustre de Pise » et « Le lanceur de billes » se lisent mal.
+- La ligne de la vague n'a aucune lanterne : ses jonctions ne sont pas dans `CARTE.md`. **Erreur de ma part** : elles sont dans `LIGNE-ONDES.md`, section 8.1. Le jeu les porte (section 10).
+- La carte n'a été essayée sur aucun téléphone.
+
+## 6. Les activités sur grand écran
+
+**Constat.** Depuis le 19 novembre 2026, sur un écran large, le jeu garde la mise en page du téléphone dans une colonne centrée. Les deux tiers de l'écran restent vides.
+
+**Ce que le code permet.** Compté le 22 novembre 2026 sur la branche `ligne-vague` : sur 325 fichiers `.svelte` d'épisodes, 137 portent les trois mêmes blocs, dans les 25 épisodes. Un bloc `ecran` contient la consigne (`ecran-consigne`), le dessin, puis le panneau des réglages et des réponses (`ecran-panneau`). Ces trois classes sont définies une seule fois, dans `src/app.css`. L'ordre des blocs n'a été lu que dans une scène (`v3/SceneMesures.svelte`).
+
+**Proposition.**
+
+- Écrans d'expérience : deux volets à partir de 900 points de large environ. Le dessin à gauche, sur toute la hauteur. La consigne et le panneau à droite. Grâce au squelette commun, c'est d'abord une règle de style, pas une réécriture des scènes.
+- Écrans de texte (accroche, trouvaille, carte souvenir, porte) : une seule colonne, plus large.
+- En haut, le fil des étapes de l'épisode. Les étapes à venir restent sans nom, pour ne rien révéler.
+- Le téléphone et la tablette tenue droite ne changent pas.
+
+**À vérifier avant de s'engager.**
+
+- Combien de scènes ont deux dessins, ou des blocs dans un autre ordre : elles demanderont une retouche chacune. Ce compte n'est pas fait.
+- Si une seule règle dans `src/app.css` suffit, ou s'il faut en plus marquer le dessin dans chaque scène.
+- Les gestes au doigt sur un dessin agrandi.
+
+**Méthode proposée.** Un seul épisode d'abord (V3). Les scripts de `jeu-physique/essais/` confirment que le téléphone n'a pas bougé ; on leur ajoute un passage à 1280 points de large.
+
+## 7. Ce qu'il faudrait pour mettre la carte dans le jeu
+
+1. **Une mémoire.** Des chemins grisés supposent que l'appareil retienne les épisodes traversés. L'accueil est « sans mémoire » par décision du 18 novembre 2026 : il faut la renverser.
+2. Un mode « tout ouvert », pour les essais et pour un professeur.
+3. Un composant Svelte qui reprend la logique de `generer.py`, et un fichier de données (sentiers, étapes, liens).
+4. La carte de jonction qui s'affiche quand un lien s'allume (`CARTE.md` section 9).
+5. Les tests et un script d'essai.
+
+L'ensemble représente à peu près le travail d'un épisode. `CARTE.md` le rappelle : rien ne dit que le déblocage aide à apprendre.
+
+## 8. Le coût, et des visuels plus riches
+
+- La maquette représente environ 67 ko de texte écrit, contre 140 ko pour un épisode comme V3 avec ses tests et son script. En tokens, de l'ordre de 20 000 à 30 000 : c'est une estimation, sans compteur.
+- Un second passage dans le même style (eau animée, pion qui marche, pictogrammes affinés) coûterait à peu près autant.
+- Ce style reste du dessin par programme. Des illustrations peintes demandent un illustrateur ou des images libres. Piste relevée le 22 novembre 2026 : les paquets isométriques de Kenney sont sous licence CC0 (https://www.kenney.nl/assets/isometric-landscape). La licence de chaque paquet reste à relire avant usage.
+
+## 9. Décisions à prendre avec Jérôme
+
+1. Ce style de carte convient-il, ou faut-il chercher plus illustré ?
+2. Renverser la décision « sans mémoire » ?
+3. Les « suites » en embranchements : oui ou non ?
+4. Les noms des îles.
+5. Quelles jonctions pour la ligne de la vague ?
+6. Deux volets sur grand écran : essai sur V3 ?
+
+## 10. La carte dans le jeu (22 novembre 2026, au soir)
+
+**Ce que Jérôme a décidé** après avoir vu la maquette : un décor propre à chaque île ; des sentiers qui se croisent davantage, et les liens de la ligne de la vague ; la carte à la place de l'accueil en colonne ; **l'appareil mémorise le parcours** (« c'est nécessaire »). La décision du 18 novembre, « un accueil sans mémoire », est donc renversée.
+
+**Ce qui est codé**, branche `carte` du dépôt (elle part de `ligne-vague`), commit `273f765` :
+
+- la carte est le premier écran ; la liste en colonne reste accessible par un bouton ;
+- la mémoire : épisodes traversés (arrivée à la porte) et dernier épisode ouvert, dans le stockage local de l'appareil ; rien n'est envoyé ; un bouton l'efface ;
+- dix-neuf liens : les dix de `CARTE.md`, et neuf de `LIGNE-ONDES.md` (8.1). Une lanterne par lien sous chaque étape. Toucher une étape trace ses liens vers les autres îles : dorés s'ils sont allumés, gris sinon. La phrase d'un lien ne se lit qu'une fois le lien allumé ;
+- des boucles et des chemins de traverse sur chaque île ; de nouveaux repères : cabane et tour à horloge (ressort), obélisque (mesure), barque (vague), puits et saules (eau) ;
+- deux mises en page : téléphone, et écran large (îles côte à côte, fiche et légende à droite).
+
+Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone sont dans `jeu-physique/LISEZ-MOI.md`, section « La carte de l'accueil ».
+
+**Écarts avec la maquette**
+
+- Les arcs dorés permanents ont disparu : avec dix-neuf liens, ils auraient couvert la carte. Les liens se voient pour l'étape que l'on touche.
+- Les îles n'ont plus tout à fait la même forme : le jeu et la maquette n'ont pas le même hasard à graine.
+- Le canevas de design n'a pas été remis à jour : le jeu est en avance sur lui.
+
+**Choix faits sans validation**
+
+1. Rien n'est verrouillé : une étape « en vue » s'essaie quand même. La seconde clé de `CARTE.md` (l'échauffement) n'est pas codée.
+2. Les « suites » en embranchements, les chemins de traverse, le décor.
+3. Deux liens de `LIGNE-ONDES.md` laissés de côté : V5 – M4 (« à vérifier » dans le document) et V6 – O4 (Rømer : V6, tel qu'il est codé, n'en parle pas).
+4. Le lien M3 – O6a de `CARTE.md` parle de triangles semblables ; dans le code, ces mots sont dans M2, pas dans M3. Gardé tel quel, à revoir.
+
+**Ce qui est vérifié, et ce qui ne l'est pas**
+
+- Sur ordinateur : 822 tests ; un script joue la carte (37 vérifications, téléphone et écran large) ; les quinze scripts d'épisodes rejoués sans erreur.
+- **Rien n'a été essayé sur un téléphone.**
+- Les deux volets pour les activités (section 6) ne sont pas commencés.

@@ -52,7 +52,7 @@ try:
         page.goto(ADRESSE)
         page.wait_for_timeout(1500)
         print("== 1. Le tout début, sur un téléphone")
-        print("  25 étapes sur la carte :", page.locator("button.etape").count() == 25)
+        print("  27 étapes sur la carte :", page.locator("button.etape").count() == 27)
         print("  la fiche montre le premier épisode :", "Le message codé" in texte())
         print("  il est ouvert, bouton « Jouer » :", page.locator("section.fiche button.bouton-principal").inner_text() == "Jouer")
         print("  aucun épisode traversé :", page.locator("button.etape[aria-label$='traversé']").count() == 0)
@@ -108,7 +108,7 @@ try:
         print("  l'épisode s'ouvre :", page.locator("button.etape").count() == 0 and page.locator("button.accueil").count() == 1)
         page.locator("button.accueil").click()
         page.wait_for_timeout(600)
-        print("  retour sur la carte :", page.locator("button.etape").count() == 25)
+        print("  retour sur la carte :", page.locator("button.etape").count() == 27)
         print("  quitter en route ne compte pas comme traversé :", page.locator("button.etape[aria-label='Les lunes de Jupiter, ouvert']").count() == 1)
 
         # ---------------------------------------------------------------- 5. arriver à la porte
@@ -129,18 +129,18 @@ try:
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        # 25 épisodes, plus la station A1 du parcours analytique, rangée sous « À l'essai ».
-        print("  25 cartes d'épisode, plus une à l'essai :", page.locator("button.carte").count() == 26)
+        # 27 épisodes, plus la station A1 du parcours analytique, rangée sous « À l'essai ».
+        print("  27 cartes d'épisode, plus une à l'essai :", page.locator("button.carte").count() == 28)
         # La ligne du numéro est écrite en capitales par la feuille de style : on compare en minuscules.
         print("  elle dit ce qui est traversé :", t.lower().count("· traversé") == 7)
-        print("  elle dit ce que l'appareil retient :", "7 sur 25" in t)
+        print("  elle dit ce que l'appareil retient :", "7 sur 27" in t)
         page.locator("button", has_text="Effacer le parcours").click()
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
-        print("  tout est effacé :", "0 sur 25" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
+        print("  tout est effacé :", "0 sur 27" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
         page.locator("button", has_text="La carte").click()
         page.wait_for_timeout(400)
-        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 25 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
+        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 27 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
 
         # ---------------------------------------------------------------- 7. écran large
         print("== 7. Sur un écran large")
@@ -151,7 +151,7 @@ try:
         fiche = page.locator("section.fiche").bounding_box()
         print("  la carte à gauche, la fiche à droite :", carte["x"] < 5 and fiche["x"] > carte["x"] + carte["width"] - 5, round(carte["width"]), round(fiche["x"]))
         print("  la carte tient dans la hauteur de la fenêtre :", carte["y"] + carte["height"] <= 800, round(carte["y"] + carte["height"]))
-        print("  25 étapes :", page.locator("button.etape").count() == 25)
+        print("  27 étapes :", page.locator("button.etape").count() == 27)
         print("  la légende est là :", "une lanterne par lien avec une autre île" in texte())
         photo("7-ecran-large")
         etape("L'ombre de la pyramide").click()
