@@ -39,6 +39,14 @@ Taper une formule sur un téléphone est pénible. Le joueur compose donc avec d
 
 Le partage des outils devient donc : le **tableur** pour les calculs sur des nombres et les règles de proche en proche ; **Giac** pour les calculs sur des lettres ; les **étiquettes** pour composer une fonction, à partir de D1. Ce dernier point reste à essayer.
 
+**Le graphique (ajout du 23 novembre 2026).** Jérôme a proposé d'associer au tableur une représentation graphique des points obtenus par le calcul des petits pas. C'est fait dans A1. Le graphique se nourrit du tableur : le temps en abscisse, une colonne ou deux en ordonnée. Trois règles pour les stations suivantes :
+
+- le graphique ne calcule pas à la place du joueur. Il montre le segment entre deux points et ses deux ingrédients (« −0,25 cm en 0,05 s ») ; la pente n'est écrite qu'une fois la case remplie ;
+- les points calculés par une règle restent des points. On ne les relie que si c'est utile pour suivre leur ordre, et on le dit ;
+- le graphique ne remplace pas le témoin. Le témoin montre l'instant présent sur le montage ; le graphique garde toute l'histoire. Les deux sont montrés ensemble dans l'épreuve.
+
+Limite connue : sur un téléphone, graphique, tableur et clavier ne tiennent pas sur un seul écran. Un bouton masque le graphique. Le graphique servira de nouveau en E1, où le portrait d'un mouvement se trace avec la position en abscisse et la vitesse en ordonnée.
+
 ### 1.3 Giac sur la paillasse
 
 Quatre boutons, pas davantage dans cette île : **dériver par rapport à…**, **remplacer**, **dériver par rapport au temps**, **simplifier**. La réponse de Giac s'ajoute à la page.
