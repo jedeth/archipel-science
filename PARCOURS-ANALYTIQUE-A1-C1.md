@@ -43,15 +43,17 @@ Pour ces six stations, le présent document remplace la section 5 de `PARCOURS-A
 
    | Image | 0 | 1 | 2 | 3 |
    |---|---|---|---|---|
-   | Position (cm) | 5,000 | 4,750 | 4,025 | 2,897 |
-   | Vitesse jusqu'à l'image suivante (cm/s) | −5,0 | −14,5 | −22,6 | |
+   | Position lue sur le film (cm) | 5,00 | 4,75 | 4,03 | 2,91 |
+   | Vitesse jusqu'à l'image suivante (cm/s) | −5,0 | −14,4 | −22,4 | |
+
+   Corrigé le 23 novembre 2026, en codant le prototype : la première version de ce tableau donnait au film les nombres de la règle (4,750 ; 4,025 ; 2,897). Le film montre la vraie masse, lue au centième de centimètre ; la règle ne fait que s'en approcher.
 
 6. **La page.**
-   - **Scène 1, la vitesse.** Geste à la main : $(4{,}750 - 5{,}000)/0{,}05 = -5{,}0$ cm/s. Une vitesse est une différence divisée par une durée.
-   - **Scène 2, le changement de vitesse.** Entre les deux premiers intervalles, la vitesse change de −9,5 cm/s en un vingtième de seconde, soit −190 cm/s². Le joueur compare avec la loi du mouvement : à 4,75 cm, le ressort tire 0,19 N, et $0{,}1\ \text{kg} \times 1{,}90\ \text{m/s}^2 = 0{,}19$ N.
+   - **Scène 1, la vitesse.** Geste à la main : $(4{,}75 - 5{,}00)/0{,}05 = -5{,}0$ cm/s. Une vitesse est une différence divisée par une durée.
+   - **Scène 2, le changement de vitesse.** Entre les deux premiers intervalles, la vitesse change de −9,4 cm/s en un vingtième de seconde, soit −188 cm/s². Le joueur compare avec la loi du mouvement : à 4,75 cm, le ressort tire 0,19 N, et $0{,}1\ \text{kg} \times 1{,}88\ \text{m/s}^2 = 0{,}188$ N. Les deux nombres s'accordent à 1 % près.
    - **Scène 3, la règle.** En écrivant la loi du mouvement avec trois images qui se suivent, séparées par la durée $h$ :
      $$x_{n+1} = 2x_n - x_{n-1} - \frac{k}{m}\,h^2\,x_n .$$
-     Ici $x_{n+1} = 1{,}9\,x_n - x_{n-1}$. Le joueur calcule les images 2, 3 et 4 et les compare au film.
+     Ici $x_{n+1} = 1{,}9\,x_n - x_{n-1}$. Le joueur calcule l'image 2 : $1{,}9 \times 4{,}75 - 5{,}00 = 4{,}025$ cm, pour 4,03 cm sur le film. La règle est ensuite branchée sur le film : sur tout l'aller-retour, le témoin reste à moins de 0,7 mm de la masse.
    - **Scène 4, quand le pas rétrécit.** Sur une fonction que le joueur connaît, le carré. Geste à la main : $(t+h)^2 - t^2 = 2\,t\,h + h^2$. Giac : `normal(((t+h)^2-t^2)/h)` rend `h+2*t`, et `limit(((t+h)^2-t^2)/h,h=0)` rend `2*t`. Quand $h$ devient très petit, la différence divisée par la durée devient une grandeur attachée à un instant.
 
 7. **Épreuve.** Le joueur change le pas et compare la période donnée par la règle à celle du chronomètre, 0,993 s.
@@ -74,6 +76,8 @@ Pour ces six stations, le présent document remplace la section 5 de `PARCOURS-A
 **Ce qu'on admet.** La loi du mouvement. Pour l'image 1, la règle a besoin d'un départ : $0{,}95 \times x_0$ pour une masse lâchée sans vitesse.
 
 **Points fragiles.** C'est la première rencontre avec la dérivée pour un élève de seconde. Tout le parcours en dépend, et c'est la station à essayer en premier. La notation $\ddot x$ arrive à la trouvaille seulement.
+
+**Prototype.** Cette station est codée depuis le 23 novembre 2026, sur la branche `analytique-a1` du dépôt du jeu (voir son `LISEZ-MOI.md`). Elle s'ouvre par la liste des épisodes, rubrique « À l'essai », ou par l'adresse `#a1`. Écarts avec ce scénario : les gestes à la main sont des questions à trois réponses (pas d'étiquettes à composer dans cette station) ; le film s'arrête à l'image 20.
 
 ## 2. A2 — Le mouvement deviné (Berlin, 1743)
 
