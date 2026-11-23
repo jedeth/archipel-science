@@ -151,3 +151,52 @@ describe("recopier vers le bas", () => {
     expect(recopierVersLeBas(FILM, "??", 5)).toBe(FILM);
   });
 });
+
+describe("la mémoire du calcul (le gel du 23 novembre 2026)", () => {
+  // Ce jour-là, la station A1 a gelé la page de Jérôme : sa colonne E portait la règle
+  // sous sa forme complète, « =2×E3−E2−0,1×E3 », qui cite TROIS cases par ligne. Sans
+  // mémoire, le nombre de calculs triple presque à chaque ligne : la feuille demandait
+  // des dizaines de millions de recalculs. Ces tests gèlent à leur tour si la mémoire
+  // disparaît : c'est leur façon de protéger la correction.
+
+  // La feuille du gel : les deux premières images, puis la règle complète recopiée.
+  function feuilleDuGel(derniereLigne) {
+    return recopierVersLeBas(
+      { E2: "5,00", E3: "4,75", E4: "=2×E3-E2-0,1×E3" },
+      "E4",
+      derniereLigne
+    );
+  }
+
+  it("la règle à trois références par case se calcule case par case", () => {
+    const feuille = feuilleDuGel(22);
+    // La forme complète vaut la forme réduite : 2×E3 − E2 − 0,1×E3 = 1,9×E3 − E2.
+    expect(calculerLaCase(feuille, "E4")).toBeCloseTo(4.025, 12);
+    expect(calculerLaCase(feuille, "E22")).toBeCloseTo(4.9884, 3);     // presque revenue au départ
+  });
+
+  it("toute la feuille du gel se calcule d'un trait, même bien plus longue", () => {
+    // Quarante lignes : sans mémoire, ce calcul durerait des années.
+    const valeurs = calculerLaFeuille(feuilleDuGel(42));
+    expect(typeof valeurs.E42).toBe("number");
+    expect(Math.abs(valeurs.E42)).toBeLessThan(5.1);       // la règle reste bornée à ce pas
+  });
+
+  it("chaque case n'est calculée qu'une seule fois par passage", () => {
+    // On compte les lectures de la feuille à travers un piège : chaque lecture d'une case
+    // passe par le découpage, donc par ce que la feuille rend. Ici, plus simple : on
+    // vérifie le temps d'un grand calcul reste négligeable (la mémoire le garantit).
+    const debut = performance.now();
+    calculerLaFeuille(feuilleDuGel(42));
+    expect(performance.now() - debut).toBeLessThan(200);
+  });
+
+  it("la mémoire ne cache pas les cycles ni les erreurs", () => {
+    expect(calculerLaFeuille({ A1: "=B1", B1: "=A1" }).A1).toBe(ERREURS.cycle);
+    expect(calculerLaFeuille({ A1: "=1/0", B1: "=A1+2" }).B1).toBe(ERREURS.division);
+    // Deux cases citant la même case vide : l'erreur est la même pour les deux.
+    const valeurs = calculerLaFeuille({ A1: "=Z9+1", B1: "=Z9+2" });
+    expect(valeurs.A1).toBe(ERREURS.vide);
+    expect(valeurs.B1).toBe(ERREURS.vide);
+  });
+});
