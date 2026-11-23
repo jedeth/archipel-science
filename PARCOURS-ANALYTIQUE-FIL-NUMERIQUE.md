@@ -248,7 +248,7 @@ Quatre objets passent cette règle. Chacun est une courbe ou une surface donnée
 
 Ailleurs, je ne mettrais pas de volume : de A1 à A5 et en C1, tout se lit sur des graphiques plats, et le double pendule de D2 bouge dans un plan.
 
-Côté technique, le jeu utilise déjà three.js pour ses scènes en volume. Rien n'est à ajouter.
+Côté technique, le jeu utilise déjà three.js pour ses scènes en volume. Rien n'est à ajouter. Le prototype de B3 n'en a pas eu besoin : sa surface est faite de courbes projetées sur l'écran par un petit calcul, comme le dessin montré à Jérôme.
 
 ## 7. Décisions à valider
 
