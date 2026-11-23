@@ -17,6 +17,7 @@ import {
   periodeDeLaRegle,
   positionVraie,
   positionDuTemoin,
+  positionLancee, amplitudeDuLancer, imagesDuLancer
 } from "./film.js";
 
 // Le ressort et la masse du jeu, et le film à vingt images par seconde.
@@ -118,5 +119,30 @@ describe("le témoin", () => {
   it("reste sur la dernière image quand le temps la dépasse", () => {
     expect(positionDuTemoin(images, 0.05, 10)).toBe(4.025);
     expect(positionDuTemoin(images, 0.05, -1)).toBe(5);
+  });
+});
+
+// ---- La masse lancée (station A2) ----------------------------------------------------------
+describe("la masse lancée avec un élan", () => {
+  it("part de la position et avec la vitesse demandées", () => {
+    expect(positionLancee(4, 0.1, 3, 20, 0)).toBe(3);
+    // Un millième de seconde plus tard, elle a avancé de 20 cm/s × 0,001 s = 0,02 cm.
+    expect(positionLancee(4, 0.1, 3, 20, 0.001) - 3).toBeCloseTo(0.02, 3);
+  });
+
+  it("va jusqu'à 4,36 cm quand elle part de 3 cm à 20 cm/s", () => {
+    expect(amplitudeDuLancer(4, 0.1, 3, 20)).toBeCloseTo(4.359, 3);
+    // Le film ne dépasse jamais l'amplitude.
+    const film = imagesDuLancer({ raideur: 4, masseEnKg: 0.1, pas: 0.001, depart: 3, vitesse: 20, nombre: 1000 });
+    expect(Math.max(...film)).toBeCloseTo(4.359, 3);
+  });
+
+  it("sans élan, redonne la masse lâchée de A1", () => {
+    expect(positionLancee(4, 0.1, 5, 0, 0.3)).toBeCloseTo(positionVraie(4, 0.1, 5, 0.3), 12);
+    expect(amplitudeDuLancer(4, 0.1, 5, 0)).toBe(5);
+  });
+
+  it("lancée de la position de repos à 30 cm/s, elle va jusqu'à 4,74 cm", () => {
+    expect(amplitudeDuLancer(4, 0.1, 0, 30)).toBeCloseTo(4.743, 3);
   });
 });

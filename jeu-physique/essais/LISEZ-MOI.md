@@ -59,6 +59,8 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
 | `jouer_m4_volume.py` | l'essai de vue en volume de M4 : la lampe et le mur en trois dimensions |
 | `jouer_a1.py` | la station A1 du parcours analytique (prototype) : page de calcul, tableur, graphique, reprise, annonces à Giac, témoin |
+| `jouer_a2.py` | la station A2 (prototype) : la règle puis la formule dans le tableur (cos, sin, racine), les flèches, quatre annonces à Giac, deux défis |
+| `jouer_b3.py` | la station B3 (prototype) : le support tenu à la main, la feuille de 200 lignes, la courbe point par point, le frottement, la surface |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |

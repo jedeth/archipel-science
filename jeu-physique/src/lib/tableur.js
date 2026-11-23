@@ -8,7 +8,10 @@
     - soit un NOMBRE, à la française ou non : « 4,75 » ou « 4.75 » ;
     - soit une FORMULE, qui commence par le signe égal : « =(B3-B2)/0,05 ».
       Une formule peut contenir des nombres, des noms de cases, les quatre opérations
-      (+ − × ÷, ou + - * /), la puissance (^) et des parenthèses.
+      (+ − × ÷, ou + - * /), la puissance (^), des parenthèses, et trois FONCTIONS :
+      cos( ), sin( ) et racine( ). L'angle d'un cosinus ou d'un sinus est en radians.
+      (Les fonctions ont été ajoutées le 23 novembre 2026 pour les stations A2 et B3,
+      où l'on écrit une formule du mouvement à côté de la règle « image suivante ».)
 
   Une FEUILLE est un simple objet qui range ce qui est ÉCRIT dans les cases :
       { A2: "0", B2: "5", B3: "4,75", C2: "=(B3-B2)/0,05" }
@@ -33,6 +36,18 @@ export const ERREURS = {
   division: "#DIV/0",     // une division par zéro
   vide: "#VIDE",          // la formule cite une case où rien n'est écrit
   cycle: "#CYCLE",        // la formule se cite elle-même, directement ou par d'autres cases
+  racine: "#RACINE",      // la racine carrée d'un nombre négatif n'existe pas
+};
+
+// Les fonctions que le tableur connaît : leur nom (en majuscules, comme le lecteur les
+// voit) et ce qu'elles calculent. Math.cos et Math.sin attendent un angle en radians.
+const FONCTIONS = {
+  COS: (x) => Math.cos(x),
+  SIN: (x) => Math.sin(x),
+  RACINE: (x) => {
+    if (x < 0) throw ERREURS.racine;
+    return Math.sqrt(x);
+  },
 };
 
 // Fabrique le nom d'une case : nomDeCase("B", 3) rend "B3".
@@ -56,8 +71,9 @@ export function estUneFormule(texte) {
 
 // ---- 1. DÉCOUPER une formule en morceaux ----------------------------------------------
 // « (B3-B2)/0,05 » devient la liste :  (  B3  -  B2  )  /  0.05
-// Chaque morceau est { sorte: "nombre", valeur: 0.05 }, { sorte: "case", nom: "B3" } ou
-// { sorte: "signe", signe: "/" }. Rend null si un caractère n'est pas reconnu.
+// Chaque morceau est { sorte: "nombre", valeur: 0.05 }, { sorte: "case", nom: "B3" },
+// { sorte: "signe", signe: "/" } ou { sorte: "fonction", nom: "COS" }.
+// Rend null si un caractère n'est pas reconnu.
 function decouper(texte) {
   // On met tout dans une seule écriture : pas d'espaces, majuscules, signes du clavier.
   const propre = texte
@@ -71,8 +87,16 @@ function decouper(texte) {
   let i = 0;
   while (i < propre.length) {
     const reste = propre.slice(i);
+    // Un nom de fonction : COS, SIN ou RACINE, suivi d'une parenthèse ouvrante.
+    // (?=\() veut dire « à condition qu'une parenthèse suive », sans l'avaler.
+    let trouve = /^(COS|SIN|RACINE)(?=\()/.exec(reste);
+    if (trouve !== null) {
+      morceaux.push({ sorte: "fonction", nom: trouve[0] });
+      i = i + trouve[0].length;
+      continue;
+    }
     // Un nom de case : une lettre suivie de chiffres.
-    let trouve = /^[A-Z][0-9]+/.exec(reste);
+    trouve = /^[A-Z][0-9]+/.exec(reste);
     if (trouve !== null) {
       morceaux.push({ sorte: "case", nom: trouve[0] });
       i = i + trouve[0].length;
@@ -156,10 +180,18 @@ function calculerLesMorceaux(morceaux, valeurDUneCase) {
     return base;
   }
 
-  // Niveau 5 : les briques. Un nombre, une case, ou une parenthèse entière.
+  // Niveau 5 : les briques. Un nombre, une case, une fonction ou une parenthèse entière.
   function brique() {
     const m = morceaux[place];
     if (m === undefined) throw ERREURS.formule;      // la formule s'arrête trop tôt : « =2+ »
+    if (m.sorte === "fonction") {
+      // « cos( … ) » : on avale le nom, la parenthèse, ce qu'il y a dedans, la parenthèse.
+      place = place + 1;
+      if (!avale("(")) throw ERREURS.formule;
+      const dedans = somme();
+      if (!avale(")")) throw ERREURS.formule;
+      return FONCTIONS[m.nom](dedans);
+    }
     if (m.sorte === "nombre") {
       place = place + 1;
       return m.valeur;
@@ -186,26 +218,22 @@ function calculerLesMorceaux(morceaux, valeurDUneCase) {
 //   feuille : ce qui est écrit dans les cases ;
 //   nom     : la case demandée ;
 //   enCours : (usage interne) les cases dont le calcul est commencé, pour repérer un cycle ;
-//   memoire : (usage interne) les valeurs déjà trouvées pendant ce calcul.
+//   memoire : (usage interne) les valeurs déjà calculées, voir plus bas.
 //
-// LA MÉMOIRE EST INDISPENSABLE, pas une politesse. Le 23 novembre 2026, la station A1 a
-// gelé le téléphone de Jérôme : sa colonne E portait la règle sous sa forme complète,
-// « =2×E3−E2−0,1×E3 » — trois cases citées par ligne. Sans mémoire, chaque case recalcule
-// toutes celles qu'elle cite, qui recalculent toutes celles qu'elles citent : le nombre de
-// calculs TRIPLE presque à chaque ligne (×2,4 environ), et la ligne 22 en demande à elle
-// seule plus de trente millions. Avec la mémoire, chaque case n'est calculée qu'une fois.
-export function calculerLaCase(feuille, nom, enCours = [], memoire = {}) {
-  // Une case déjà en cours de calcul se cite elle-même : on le dit tout de suite, et on ne
-  // le range pas dans la mémoire — ce n'est pas sa valeur, c'est un constat de passage.
-  if (enCours.includes(nom)) return ERREURS.cycle;
-  if (nom in memoire) return memoire[nom];
-  const valeur = valeurDeLaCase(feuille, nom, enCours, memoire);
-  memoire[nom] = valeur;
+// POURQUOI UNE MÉMOIRE ? Dans une règle « image suivante », chaque case cite les deux
+// cases du dessus, qui citent chacune les deux du dessus, et ainsi de suite. Sans mémoire,
+// la ligne 200 demanderait des milliards de calculs (le même calcul refait sans cesse).
+// Avec la mémoire, une case calculée une fois est retenue : la ligne 200 coûte 200 calculs.
+// (Une Map est un carnet « nom → valeur » : has dit si le nom y est, get le lit, set l'écrit.)
+export function calculerLaCase(feuille, nom, enCours = [], memoire = new Map()) {
+  if (memoire.has(nom)) return memoire.get(nom);
+  const valeur = calculerSansMemoire(feuille, nom, enCours, memoire);
+  memoire.set(nom, valeur);
   return valeur;
 }
 
-// Le calcul lui-même, sans la mémoire (calculerLaCase s'occupe d'elle).
-function valeurDeLaCase(feuille, nom, enCours, memoire) {
+// Le calcul lui-même. Pour les cases citées, il repasse par calculerLaCase, donc par la mémoire.
+function calculerSansMemoire(feuille, nom, enCours, memoire) {
   const ecrit = feuille[nom];
   if (ecrit === undefined || ecrit.trim() === "") return null;
 
@@ -246,6 +274,7 @@ function valeurDeLaCase(feuille, nom, enCours, memoire) {
 export function calculerLaFeuille(feuille) {
   const memoire = {};
   const valeurs = {};
+  const memoire = new Map();          // une seule mémoire pour toute la feuille
   for (const nom of Object.keys(feuille)) {
     valeurs[nom] = calculerLaCase(feuille, nom, [], memoire);
   }

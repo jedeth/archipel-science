@@ -49,9 +49,12 @@
   import EpisodeV4 from "./episodes/v4/EpisodeV4.svelte";
   import EpisodeV5 from "./episodes/v5/EpisodeV5.svelte";
   import EpisodeV6 from "./episodes/v6/EpisodeV6.svelte";
-  // LE PARCOURS ANALYTIQUE, À L'ESSAI (23 novembre 2026) : une seule station pour l'instant.
-  // Elle n'est pas sur la carte ; on l'ouvre par la liste (rubrique « À l'essai ») ou par « #a1 ».
+  // LE PARCOURS ANALYTIQUE, À L'ESSAI (23 novembre 2026) : trois stations pour l'instant.
+  // Elles ne sont pas sur la carte ; on les ouvre par la liste (rubrique « À l'essai ») ou
+  // par « #a1 », « #a2 », « #b3 ».
   import EpisodeA1 from "./episodes/a1/EpisodeA1.svelte";
+  import EpisodeA2 from "./episodes/a2/EpisodeA2.svelte";
+  import EpisodeB3 from "./episodes/b3/EpisodeB3.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -60,7 +63,7 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { a1: EpisodeA1, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6 };
+  const EPISODES = { a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.

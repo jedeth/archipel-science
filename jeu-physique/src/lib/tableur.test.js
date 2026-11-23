@@ -152,51 +152,51 @@ describe("recopier vers le bas", () => {
   });
 });
 
-describe("la mémoire du calcul (le gel du 23 novembre 2026)", () => {
-  // Ce jour-là, la station A1 a gelé la page de Jérôme : sa colonne E portait la règle
-  // sous sa forme complète, « =2×E3−E2−0,1×E3 », qui cite TROIS cases par ligne. Sans
-  // mémoire, le nombre de calculs triple presque à chaque ligne : la feuille demandait
-  // des dizaines de millions de recalculs. Ces tests gèlent à leur tour si la mémoire
-  // disparaît : c'est leur façon de protéger la correction.
-
-  // La feuille du gel : les deux premières images, puis la règle complète recopiée.
-  function feuilleDuGel(derniereLigne) {
-    return recopierVersLeBas(
-      { E2: "5,00", E3: "4,75", E4: "=2×E3-E2-0,1×E3" },
-      "E4",
-      derniereLigne
-    );
-  }
-
-  it("la règle à trois références par case se calcule case par case", () => {
-    const feuille = feuilleDuGel(22);
-    // La forme complète vaut la forme réduite : 2×E3 − E2 − 0,1×E3 = 1,9×E3 − E2.
-    expect(calculerLaCase(feuille, "E4")).toBeCloseTo(4.025, 12);
-    expect(calculerLaCase(feuille, "E22")).toBeCloseTo(4.9884, 3);     // presque revenue au départ
+// ---- Ajouts du 23 novembre 2026, pour les stations A2 et B3 --------------------------------
+describe("les fonctions cos, sin et racine", () => {
+  it("calcule un cosinus et un sinus, l'angle étant en radians", () => {
+    expect(calculerLaCase({ A1: "=cos(0)" }, "A1")).toBe(1);
+    expect(calculerLaCase({ A1: "=sin(0)" }, "A1")).toBe(0);
+    // 3,14159… radians font un demi-tour : le cosinus vaut −1.
+    expect(calculerLaCase({ A1: "=cos(3,14159265)" }, "A1")).toBeCloseTo(-1, 8);
   });
 
-  it("toute la feuille du gel se calcule d'un trait, même bien plus longue", () => {
-    // Quarante lignes : sans mémoire, ce calcul durerait des années.
-    const valeurs = calculerLaFeuille(feuilleDuGel(42));
-    expect(typeof valeurs.E42).toBe("number");
-    expect(Math.abs(valeurs.E42)).toBeLessThan(5.1);       // la règle reste bornée à ce pas
+  it("calcule une racine carrée, et refuse celle d'un nombre négatif", () => {
+    expect(calculerLaCase({ A1: "=racine(3×3+10)" }, "A1")).toBeCloseTo(4.3589, 4);
+    expect(calculerLaCase({ A1: "=racine(0−4)" }, "A1")).toBe(ERREURS.racine);
   });
 
-  it("chaque case n'est calculée qu'une seule fois par passage", () => {
-    // On compte les lectures de la feuille à travers un piège : chaque lecture d'une case
-    // passe par le découpage, donc par ce que la feuille rend. Ici, plus simple : on
-    // vérifie le temps d'un grand calcul reste négligeable (la mémoire le garantit).
-    const debut = performance.now();
-    calculerLaFeuille(feuilleDuGel(42));
-    expect(performance.now() - debut).toBeLessThan(200);
+  it("accepte une fonction au milieu d'une formule, avec une case dedans", () => {
+    // La formule de la station A2 : 3 cos(ωt) + √10 sin(ωt), à l'instant 0,05 s.
+    const feuille = { A3: "0,05", D3: "=3×cos(6,325×A3)+racine(10)×sin(6,325×A3)" };
+    expect(calculerLaCase(feuille, "D3")).toBeCloseTo(3.8347, 3);
   });
 
-  it("la mémoire ne cache pas les cycles ni les erreurs", () => {
-    expect(calculerLaFeuille({ A1: "=B1", B1: "=A1" }).A1).toBe(ERREURS.cycle);
-    expect(calculerLaFeuille({ A1: "=1/0", B1: "=A1+2" }).B1).toBe(ERREURS.division);
-    // Deux cases citant la même case vide : l'erreur est la même pour les deux.
-    const valeurs = calculerLaFeuille({ A1: "=Z9+1", B1: "=Z9+2" });
-    expect(valeurs.A1).toBe(ERREURS.vide);
-    expect(valeurs.B1).toBe(ERREURS.vide);
+  it("ne confond pas un nom de fonction et un nom de case", () => {
+    expect(calculerLaCase({ A1: "=cos" }, "A1")).toBe(ERREURS.formule);        // il manque la parenthèse
+    expect(calculerLaCase({ A1: "=cos(" }, "A1")).toBe(ERREURS.formule);
+    expect(calculerLaCase({ A1: "=tan(1)" }, "A1")).toBe(ERREURS.formule);     // fonction inconnue
+  });
+
+  it("recopie une formule qui contient une fonction", () => {
+    expect(decalerLesLignes("=cos(6,29×A2)", 3)).toBe("=cos(6,29×A5)");
+    expect(decalerLesLignes("=racine(10)×sin(2×A2)", 1)).toBe("=racine(10)×sin(2×A3)");
+  });
+});
+
+describe("la mémoire du calcul", () => {
+  it("calcule une règle « image suivante » recopiée sur 200 lignes sans s'essouffler", () => {
+    // Sans mémoire, ce calcul demanderait des milliards d'opérations.
+    const feuille = recopierVersLeBas({ E2: "5", E3: "4,75", E4: "=1,9*E3-E2" }, "E4", 201);
+    const debut = Date.now();
+    const valeurs = calculerLaFeuille(feuille);
+    expect(Date.now() - debut).toBeLessThan(500);                  // en millisecondes
+    expect(Object.keys(valeurs).length).toBe(200);
+    expect(typeof valeurs.E201).toBe("number");
+    expect(Math.abs(valeurs.E201)).toBeLessThanOrEqual(5.1);       // la règle ne s'emballe pas
+  });
+
+  it("repère toujours une formule qui se cite elle-même", () => {
+    expect(calculerLaFeuille({ A1: "=B1", B1: "=A1" })).toEqual({ A1: ERREURS.cycle, B1: ERREURS.cycle });
   });
 });

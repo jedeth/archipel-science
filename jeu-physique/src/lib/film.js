@@ -115,3 +115,26 @@ export function positionDuTemoin(images, pas, t) {
   const part = rang - avant;                   // la part du chemin déjà faite (ici 0,4)
   return images[avant] + (images[avant + 1] - images[avant]) * part;
 }
+
+// ---- La masse LANCÉE (station A2, ajout du 23 novembre 2026) ---------------------------
+// Dans A1, la masse est lâchée sans vitesse. Dans A2, elle part d'une position « depart »
+// (en cm) AVEC un élan « vitesse » (en cm/s, positive vers les grandes positions).
+
+// Où est la masse lancée à l'instant t (en secondes) ? C'est la formule que Giac rend
+// dans la station : depart × cos(cadence × t) + (vitesse ÷ cadence) × sin(cadence × t).
+export function positionLancee(raideur, masseEnKg, depart, vitesse, t) {
+  const w = cadence(raideur, masseEnKg);
+  return depart * Math.cos(w * t) + (vitesse / w) * Math.sin(w * t);
+}
+
+// Jusqu'où va la masse lancée : son amplitude, en cm. Par le carré de la diagonale :
+// la racine de depart² + (vitesse ÷ cadence)².
+export function amplitudeDuLancer(raideur, masseEnKg, depart, vitesse) {
+  const w = cadence(raideur, masseEnKg);
+  return Math.sqrt(depart * depart + (vitesse / w) * (vitesse / w));
+}
+
+// Les images du film de la masse lancée : « nombre » positions, une tous les « pas ».
+export function imagesDuLancer({ raideur, masseEnKg, pas, depart, vitesse, nombre }) {
+  return Array.from({ length: nombre }, (rien, n) => positionLancee(raideur, masseEnKg, depart, vitesse, n * pas));
+}
