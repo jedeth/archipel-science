@@ -7,7 +7,7 @@ nom, disposition = sys.argv[1], sys.argv[2]
 stations = json.load(open("sortie/stations.json", encoding="utf-8"))[disposition]
 titres = {s["id"]: s["titre"] for s in stations}
 # Une couleur de texte assez sombre pour se lire sur du blanc, par ligne.
-TEXTE = {"Le ressort": "#136f4b", "L'eau": "#0a6b74", "La mesure": "#964f14", "La vague": "#1e5c9e"}
+TEXTE = {"Le ressort": "#136f4b", "L'eau": "#0a6b74", "La mesure": "#964f14", "La vague": "#1e5c9e", "Le laboratoire": "#6f2d90"}
 
 
 def accroche(resume, limite=120):

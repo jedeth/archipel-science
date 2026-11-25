@@ -26,7 +26,7 @@ Les trois dessins sont aussi dans `maquette-carte/sortie/`, lisibles dans un nav
 
 ## 3. Comment la carte est construite
 
-- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6). Deux îlots dans la brume annoncent les lignes à venir.
+- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6), et depuis le 25 novembre le laboratoire (18 étapes du Chimiodex, voir `ZONE-CHIMIODEX.md`). Deux îlots dans la brume annoncent les lignes à venir.
 - **Un sentier par île**, fait de cases vues de trois quarts. Il serpente d'une étape à l'autre.
 - **Une étape par épisode**, signalée par un pictogramme. Le pictogramme montre l'objet de l'expérience (le lustre, la pyramide), pas la notion : il ne doit pas la révéler avant la trouvaille.
 - **Trois états**, ceux de `CARTE.md` section 9 : traversé (cerne de la couleur de l'île, étoile, sentier doré), ouvert (cerne orange), en vue (gris).
