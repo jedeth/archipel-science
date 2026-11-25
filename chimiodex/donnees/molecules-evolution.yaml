@@ -1,0 +1,400 @@
+# Les lignées de l'eau, du méthane et du CO₂ : niveau 1 (géométrie), 2 (polarité), 3 (légendaire).
+# Fichier produit par extraire.py le 25 novembre 2026 à partir de l'archive Chimiodex ;
+# relancer le programme le réécrit. Les choix faits à la main sont dans CHOIX_DE_JEROME.
+
+jeu:
+  titre: Chimiodex · Lignées de molécules
+  modele: lycee
+  couleur: '#6a4c93'
+  pied: Chimiodex
+cartes:
+- id: mol-ch4-1
+  famille: molecule-evolution
+  molecule: mol-ch4
+  niveau: 1
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 1
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  revelation: Méthane · Base
+  nom: MÉTHANE
+  formule_affichee: CH₄
+  sous_titre: LE TÉTRAÈDRE PARFAIT
+  fond_illustration: '#dde6ea'
+  revele:
+    ligne: GÉOMÉTRIE · REPRÉSENTATION DE CRAM · PREMIÈRE
+    texte: 'Ce que la géométrie révèle : la croix du dessin plat était une illusion. Les 4 Hydrogènes occupent les
+      sommets d''un tétraèdre.'
+  stats:
+  - [ANGLE, '109,5°']
+  - [LIAISON C–H, 109 pm]
+  - [FORME, Tétraèdre]
+  capacites:
+  - type: TALENT
+    nom: QUATRE COINS
+    texte: '4 Hydrogènes identiques, aussi loin que possible les uns des autres : 109,5° partout.'
+  - type: ATTAQUE
+    nom: SUBSTITUTION
+    texte: 'Sous la lumière, un Chlore peut prendre la place d''un de ses Hydrogènes : il devient CH₃Cl.'
+  citation: Quatre gardes, quatre coins, aucune jalousie.
+  pied: Chimiodex · Lignée du Méthane
+  pied_droite: 2 / 4
+  coin: CH₄
+  chimie:
+    formule: CH4
+    atomes:
+      C: 1
+      H: 4
+    points: 4
+  illustration: ../illustrations/mol-ch4-1.svg
+- id: mol-ch4-2
+  famille: molecule-evolution
+  molecule: mol-ch4
+  niveau: 2
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 2
+    fond: '#b3261e'
+    encre: '#ffffff'
+  revelation: Méthane · Le Tétraèdre parfait
+  nom: MÉTHANE
+  formule_affichee: CH₄
+  sous_titre: L'INDIFFÉRENT
+  fond_illustration: '#f6dede'
+  revele:
+    ligne: POLARITÉ ET INTERACTIONS · PREMIÈRE
+    texte: 'Ce que la polarité révèle : le Carbone et l''Hydrogène attirent presque autant les électrons. Symétrique,
+      la molécule n''a aucun pôle.'
+  stats:
+  - [POLARITÉ, Apolaire]
+  - [DANS L'EAU, Presque insoluble]
+  - [ÉBULLITION, −162 °C]
+  capacites:
+  - type: TALENT
+    nom: L'INDIFFÉRENT
+    texte: 'Liaisons presque apolaires, parfaitement symétriques : aucun pôle. Il ne se mélange pas à l''eau.'
+  - type: ATTAQUE
+    nom: FILER À L'ANGLAISE
+    texte: Sans pont hydrogène pour le retenir, il reste gazeux jusqu'à −162 °C.
+  citation: L'eau ne m'intéresse pas. Et c'est réciproque.
+  pied: Chimiodex · Lignée du Méthane
+  pied_droite: 3 / 4
+  coin: CH₄
+  chimie:
+    formule: CH4
+    atomes:
+      C: 1
+      H: 4
+    points: 4
+  illustration: ../illustrations/mol-ch4-2.svg
+- id: mol-ch4-3
+  famille: molecule-evolution
+  molecule: mol-ch4
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  revelation: Méthane · L'Indifférent
+  nom: MÉTHANE
+  formule_affichee: CH₄
+  sous_titre: LE PIÈGE À CHALEUR
+  fond_illustration: '#2a2622'
+  revele:
+    ligne: SPECTROSCOPIE INFRAROUGE · TERMINALE
+    texte: 'Ce que l''infrarouge révèle : ses liaisons se plient et s''étirent. Il absorbe l''infrarouge émis par
+      la Terre et retient la chaleur.'
+  stats:
+  - [ABSORBE, L'infrarouge]
+  - [ODEUR, Aucune]
+  - [RÉCHAUFFEMENT, ≈ 30 × CO₂]
+  capacites:
+  - type: TALENT
+    nom: CONTORSIONNISTE
+    texte: Ses liaisons se plient et s'étirent en absorbant l'infrarouge.
+  - type: ATTAQUE
+    nom: PIÈGE À CHALEUR
+    texte: À masse égale, il réchauffe près de 30 fois plus que le CO₂ sur un siècle.
+  citation: Inodore, discret, redoutablement efficace. L'odeur du gaz de ville ? On l'ajoute exprès.
+  pied: Chimiodex · Lignée du Méthane
+  pied_droite: 4 / 4
+  coin: CH₄
+  chimie:
+    formule: CH4
+    atomes:
+      C: 1
+      H: 4
+    points: 4
+  illustration: ../illustrations/mol-ch4-3.svg
+- id: mol-co2-1
+  famille: molecule-evolution
+  molecule: mol-co2
+  niveau: 1
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 1
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  revelation: Dioxyde de carbone · Base
+  nom: DIOXYDE DE CARBONE
+  formule_affichee: CO₂
+  sous_titre: LA LIGNE DROITE
+  fond_illustration: '#dde6ea'
+  revele:
+    ligne: GÉOMÉTRIE · PREMIÈRE
+    texte: 'Ce que la géométrie révèle : aucun doublet non liant sur le Carbone pour la plier. La molécule est parfaitement
+      droite.'
+  stats:
+  - [ANGLE, 180°]
+  - [LIAISON C=O, 116 pm]
+  - [FORME, Linéaire]
+  capacites:
+  - type: TALENT
+    nom: LIGNE DROITE
+    texte: 'O=C=O en ligne parfaite : 180°. Rien ne le plie.'
+  - type: ATTAQUE
+    nom: ÉTOUFFOIR
+    texte: 'Plus lourd que l''air, il chasse l''oxygène autour d''une flamme : les extincteurs à CO₂ l''éteignent.'
+  citation: Une voleuse à gauche, une à droite. Moi, je reste droit.
+  pied: Chimiodex · Lignée du Dioxyde de carbone
+  pied_droite: 2 / 4
+  coin: CO₂
+  chimie:
+    formule: CO2
+    atomes:
+      C: 1
+      O: 2
+    points: 4
+  illustration: ../illustrations/mol-co2-1.svg
+- id: mol-co2-2
+  famille: molecule-evolution
+  molecule: mol-co2
+  niveau: 2
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 2
+    fond: '#b3261e'
+    encre: '#ffffff'
+  revelation: Dioxyde de carbone · La Ligne droite
+  nom: DIOXYDE DE CARBONE
+  formule_affichee: CO₂
+  sous_titre: LE FAUX CALME
+  fond_illustration: '#f6dede'
+  revele:
+    ligne: POLARITÉ ET INTERACTIONS · PREMIÈRE
+    texte: 'Ce que la polarité révèle : chaque liaison C=O est polaire, mais les deux tirent en sens opposés. La
+      molécule, elle, est apolaire.'
+  stats:
+  - [LIAISONS, Polaires]
+  - [MOLÉCULE, Apolaire]
+  - [DANS L'EAU, Un peu soluble]
+  capacites:
+  - type: TALENT
+    nom: FAUX CALME
+    texte: 'Deux liaisons polaires, symétriques, qui tirent en sens opposés : leurs effets s''annulent.'
+  - type: ATTAQUE
+    nom: EAU PÉTILLANTE
+    texte: 'Dissous dans l''eau, il forme un peu d''acide carbonique : l''eau gazeuse est légèrement acide.'
+  citation: 'Deux forces égales et opposées : zéro. Tu as vu ça en maths, non ?'
+  pied: Chimiodex · Lignée du Dioxyde de carbone
+  pied_droite: 3 / 4
+  coin: CO₂
+  chimie:
+    formule: CO2
+    atomes:
+      C: 1
+      O: 2
+    points: 4
+  illustration: ../illustrations/mol-co2-2.svg
+- id: mol-co2-3
+  famille: molecule-evolution
+  molecule: mol-co2
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  revelation: Dioxyde de carbone · Le Faux calme
+  nom: DIOXYDE DE CARBONE
+  formule_affichee: CO₂
+  sous_titre: LA COUVERTURE
+  fond_illustration: '#2a2622'
+  revele:
+    ligne: SPECTROSCOPIE INFRAROUGE · TERMINALE
+    texte: 'Ce que l''infrarouge révèle : en se pliant, la molécule devient un instant polaire. Elle absorbe alors
+      l''infrarouge que N₂ et O₂ laissent passer.'
+  stats:
+  - [ABSORBE, IR vers 15 µm]
+  - [PENDANT, Le pliage]
+  - [RÔLE, Effet de serre]
+  capacites:
+  - type: TALENT
+    nom: LE PLIAGE
+    texte: 'En se pliant, il crée un pôle éphémère : c''est ainsi qu''il capte l''infrarouge. N₂ et O₂, symétriques
+      et sans pliage possible, ne le peuvent pas.'
+  - type: ATTAQUE
+    nom: COUVERTURE
+    texte: 'Gaz à effet de serre : il retient une partie de la chaleur que la Terre renvoie vers l''espace.'
+  citation: Au repos, je suis droit. Quand je danse, je garde la planète au chaud.
+  pied: Chimiodex · Lignée du Dioxyde de carbone
+  pied_droite: 4 / 4
+  coin: CO₂
+  chimie:
+    formule: CO2
+    atomes:
+      C: 1
+      O: 2
+    points: 4
+  illustration: ../illustrations/mol-co2-3.svg
+- id: mol-h2o-1
+  famille: molecule-evolution
+  molecule: mol-h2o
+  niveau: 1
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 1
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  revelation: Eau · Base
+  nom: EAU
+  formule_affichee: H₂O
+  sous_titre: LA COUDÉE
+  fond_illustration: '#dde6ea'
+  revele:
+    ligne: GÉOMÉTRIE · PREMIÈRE
+    texte: 'Ce que la géométrie révèle : les 2 doublets non liants de l''Oxygène poussent les liaisons vers le bas.
+      L''eau est coudée.'
+  stats:
+  - [ANGLE, '104,5°']
+  - [LIAISON O–H, 96 pm]
+  - [FORME, Coudée]
+  capacites:
+  - type: TALENT
+    nom: LE V
+    texte: 'Ses 2 doublets non liants repoussent les liaisons : l''eau est coudée à 104,5°, pas droite.'
+  - type: ATTAQUE
+    nom: ÉTEINDRE
+    texte: 'Joue-la contre une énergie Chaleur : en s''évaporant, elle absorbe la chaleur et éteint la flamme.'
+  citation: Droite ? Jamais. J'ai mes doublets à caser.
+  pied: Chimiodex · Lignée de l'Eau
+  pied_droite: 2 / 4
+  coin: H₂O
+  chimie:
+    formule: H2O
+    atomes:
+      H: 2
+      O: 1
+    points: 2
+  illustration: ../illustrations/mol-h2o-1.svg
+- id: mol-h2o-2
+  famille: molecule-evolution
+  molecule: mol-h2o
+  niveau: 2
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: NIVEAU 2
+    fond: '#b3261e'
+    encre: '#ffffff'
+  revelation: Eau · La Coudée
+  nom: EAU
+  formule_affichee: H₂O
+  sous_titre: L'AIMANT
+  fond_illustration: '#f6dede'
+  revele:
+    ligne: POLARITÉ ET INTERACTIONS · PREMIÈRE
+    texte: 'Ce que la polarité révèle : l''Oxygène attire les électrons. Il porte une charge partielle δ−, les Hydrogènes
+      δ+. Les molécules s''attirent entre elles.'
+  stats:
+  - [POLARITÉ, Polaire]
+  - [VOISINES, Jusqu'à 4]
+  - [ÉBULLITION, 100 °C]
+  capacites:
+  - type: TALENT
+    nom: POLAIRE
+    texte: 'δ− sur l''Oxygène, δ+ sur les Hydrogènes : chaque molécule d''eau est un petit aimant électrique.'
+  - type: ATTAQUE
+    nom: PONTS EN CHAÎNE
+    texte: Chaque molécule d'eau peut s'accrocher à 4 voisines par ponts hydrogène. C'est pour ça qu'elle bout si
+      tard.
+  citation: Je suis polaire. Comme l'ours, mais en beaucoup plus petit.
+  pied: Chimiodex · Lignée de l'Eau
+  pied_droite: 3 / 4
+  coin: H₂O
+  chimie:
+    formule: H2O
+    atomes:
+      H: 2
+      O: 1
+    points: 2
+  illustration: ../illustrations/mol-h2o-2.svg
+- id: mol-h2o-3
+  famille: molecule-evolution
+  molecule: mol-h2o
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  revelation: Eau · L'Aimant
+  nom: EAU
+  formule_affichee: H₂O
+  sous_titre: LA DANSEUSE D'INFRAROUGE
+  fond_illustration: '#2a2622'
+  revele:
+    ligne: SPECTROSCOPIE INFRAROUGE · TERMINALE
+    texte: 'Ce que l''infrarouge révèle : les liaisons ne sont pas rigides, elles vibrent. En vibrant, l''eau absorbe
+      certains rayonnements infrarouges.'
+  stats:
+  - [VIBRATIONS, '3']
+  - [ABSORBE, L'infrarouge]
+  - [RÔLE, Effet de serre]
+  capacites:
+  - type: TALENT
+    nom: TROIS DANSES
+    texte: 'Elle vibre de 3 façons : étirement symétrique, étirement asymétrique et pliage. Chacune absorbe un infrarouge
+      précis.'
+  - type: ATTAQUE
+    nom: COUVERTURE DE VAPEUR
+    texte: 'La vapeur d''eau est le principal gaz à effet de serre : sans elle, la Terre serait glacée.'
+  citation: Je danse dans l'infrarouge. Et la Terre a chaud grâce à moi.
+  pied: Chimiodex · Lignée de l'Eau
+  pied_droite: 4 / 4
+  coin: H₂O
+  chimie:
+    formule: H2O
+    atomes:
+      H: 2
+      O: 1
+    points: 2
+  illustration: ../illustrations/mol-h2o-3.svg

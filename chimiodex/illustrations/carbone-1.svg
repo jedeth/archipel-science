@@ -1,0 +1,43 @@
+<!-- Illustration tirée de l'archive Chimiodex, carte carbone-1 -->
+<svg preserveAspectRatio="xMidYMid meet" viewBox="-100 20 760 360" width="700" height="360" xmlns="http://www.w3.org/2000/svg" aria-label="Le Parrain en costume dans le modèle de Lewis : 4 électrons célibataires, chacun à côté d'une place pour un partenaire">
+<defs><radialGradient id="noirSpot" cx="50%" cy="38%" r="72%"><stop offset="0%" stop-color="#fcf3e0" stop-opacity="1"></stop><stop offset="52%" stop-color="#e6d3ad" stop-opacity="1"></stop><stop offset="100%" stop-color="#b79b70" stop-opacity="1"></stop></radialgradient><pattern id="noirDots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.2" fill="#6e5a3c" opacity="0.20"></circle></pattern><radialGradient id="noirVign" cx="50%" cy="45%" r="62%"><stop offset="52%" stop-color="#2b241c" stop-opacity="0"></stop><stop offset="100%" stop-color="#2b241c" stop-opacity="0.20"></stop></radialgradient></defs><rect x="100.0" y="20.0" width="360.0" height="360.0" fill="url(#noirSpot)"></rect><path d="M-108.0 0.0 L-82.0 0.0 L-331 400.0 L-357 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M-56.0 0.0 L-30.0 0.0 L-279 400.0 L-305 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M-4.0 0.0 L22.0 0.0 L-227 400.0 L-253 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M48.0 0.0 L74.0 0.0 L-175 400.0 L-201 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M100.0 0.0 L126.0 0.0 L-123 400.0 L-149 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M152.0 0.0 L178.0 0.0 L-71 400.0 L-97 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M204.0 0.0 L230.0 0.0 L-19 400.0 L-45 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M256.0 0.0 L282.0 0.0 L33 400.0 L7 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M308.0 0.0 L334.0 0.0 L85 400.0 L59 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M360.0 0.0 L386.0 0.0 L137 400.0 L111 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M412.0 0.0 L438.0 0.0 L189 400.0 L163 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M464.0 0.0 L490.0 0.0 L241 400.0 L215 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M516.0 0.0 L542.0 0.0 L293 400.0 L267 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M568.0 0.0 L594.0 0.0 L345 400.0 L319 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M620.0 0.0 L646.0 0.0 L397 400.0 L371 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M672.0 0.0 L698.0 0.0 L449 400.0 L423 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M724.0 0.0 L750.0 0.0 L501 400.0 L475 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M776.0 0.0 L802.0 0.0 L553 400.0 L527 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M828.0 0.0 L854.0 0.0 L605 400.0 L579 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M880.0 0.0 L906.0 0.0 L657 400.0 L631 400.0 Z" fill="#fff6e0" opacity="0.26"></path><path d="M932.0 0.0 L958.0 0.0 L709 400.0 L683 400.0 Z" fill="#fff6e0" opacity="0.26"></path><rect x="100.0" y="20.0" width="360.0" height="360.0" fill="url(#noirDots)" opacity="0.5"></rect>
+
+
+
+<circle cx="280" cy="190" r="88" fill="none" stroke="#9c8a70" stroke-width="2" stroke-dasharray="3 6"></circle>
+<text x="280" y="296" text-anchor="middle" font-family="Atkinson Hyperlegible, Verdana, sans-serif" font-size="13" fill="#3f3527">cœur : hors jeu</text>
+<text x="112" y="44" font-family="Bangers, Impact, sans-serif" font-size="20" letter-spacing="1" fill="#141210">4 CÉLIBATAIRES</text>
+<text x="112" y="62" font-family="Atkinson Hyperlegible, Verdana, sans-serif" font-size="13" fill="#4a3f33">cherchent partenaire</text>
+
+<circle cx="268" cy="70" r="10" fill="#141210"></circle>
+<circle cx="292" cy="70" r="11" fill="#fffaf0" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="4 3"></circle>
+<circle cx="400" cy="178" r="10" fill="#141210"></circle>
+<circle cx="400" cy="202" r="11" fill="#fffaf0" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="4 3"></circle>
+<circle cx="292" cy="328" r="10" fill="#141210"></circle>
+<circle cx="268" cy="328" r="11" fill="#fffaf0" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="4 3"></circle>
+<circle cx="160" cy="202" r="10" fill="#141210"></circle>
+<circle cx="160" cy="178" r="11" fill="#fffaf0" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="4 3"></circle>
+
+<g transform="translate(280 184)">
+<circle cx="0" cy="0" r="60" fill="#2b2826" stroke="#141210" stroke-width="3"></circle>
+<path d="M-22 48 L-2 62 L-16 72 Z" fill="#ffffff" stroke="#141210" stroke-width="2" stroke-linejoin="round"></path>
+<path d="M22 48 L2 62 L16 72 Z" fill="#ffffff" stroke="#141210" stroke-width="2" stroke-linejoin="round"></path>
+<path d="M-6 58 L6 58 L4 66 L-4 66 Z" fill="#b3261e" stroke="#141210" stroke-width="2" stroke-linejoin="round"></path>
+<path d="M-4 66 L4 66 L8 90 L0 99 L-8 90 Z" fill="#b3261e" stroke="#141210" stroke-width="2" stroke-linejoin="round"></path>
+<g transform="rotate(-9 0 -36)"><path d="M-44 -34 L-40 -68 Q-22 -82 0 -71 Q22 -82 40 -68 L44 -34 Z" fill="#46423e" stroke="#141210" stroke-width="3" stroke-linejoin="round"></path><rect x="-42" y="-50" width="84" height="12" fill="#b3261e" stroke="#141210" stroke-width="2"></rect><ellipse cx="0" cy="-32" rx="76" ry="11" fill="#46423e" stroke="#141210" stroke-width="3"></ellipse></g>
+<path d="M-40 -14 L-9 -4" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></path>
+<path d="M40 -14 L9 -4" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></path>
+<path d="M-34 0 L-9 0 Q-9 16 -21.5 16 Q-34 16 -34 0 Z" fill="#ffffff" stroke="#141210" stroke-width="1.5"></path>
+<path d="M9 0 L34 0 Q34 16 21.5 16 Q9 16 9 0 Z" fill="#ffffff" stroke="#141210" stroke-width="1.5"></path>
+<circle cx="-18" cy="6" r="5" fill="#141210"></circle>
+<circle cx="25" cy="6" r="5" fill="#141210"></circle>
+<path d="M36 18 L50 34 M38 28 L44 23 M43 33 L49 28" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"></path>
+<path d="M-22 36 Q0 42 22 28" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"></path>
+<path d="M-10 38 L-3 38 L-1 42 L-6.5 47 L-12 42 Z" fill="#9ad7f0" stroke="#141210" stroke-width="1.5" stroke-linejoin="round"></path>
+<g transform="rotate(22 20 28)"><rect x="20" y="25" width="36" height="7" fill="#f2b705" stroke="#141210" stroke-width="2"></rect><path d="M56 25 L66 28.5 L56 32 Z" fill="#e8c9a0" stroke="#141210" stroke-width="2" stroke-linejoin="round"></path><circle cx="65" cy="28.5" r="1.8" fill="#141210"></circle></g>
+</g>
+
+
+
+<path d="M322.0 142.0 A60.0 60.0 0 0 1 310.0 236.2" fill="none" stroke="#fff0c6" stroke-width="3.4" stroke-linecap="round" opacity="0.5"></path><path d="M322.0 142.0 A60.0 60.0 0 0 1 310.0 236.2" fill="none" stroke="#fff0c6" stroke-width="9" stroke-linecap="round" opacity="0.10"></path><rect x="100.0" y="20.0" width="360.0" height="360.0" fill="url(#noirVign)" pointer-events="none"></rect>
+</svg>
