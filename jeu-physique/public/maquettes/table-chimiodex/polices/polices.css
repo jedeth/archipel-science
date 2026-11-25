@@ -1,0 +1,22 @@
+/* =====================================================================
+   polices.css — les polices du Chimiodex, stockées EN LOCAL
+   ---------------------------------------------------------------------
+   Pourquoi en local ? Les cartes d'origine chargeaient leurs polices
+   depuis Google Fonts (Internet). Sur un serveur coupé du réseau, ou
+   simplement pour être sûr que la carte imprimée ressemble à celle
+   affichée, on préfère avoir les fichiers de police sur le disque.
+
+   "@import" veut dire : « va lire aussi ce fichier CSS-là ».
+   Chaque fichier importé contient des règles @font-face, qui disent
+   au navigateur : « la police qui s'appelle X se trouve dans tel fichier ».
+   ===================================================================== */
+
+/* Atkinson Hyperlegible : la police du texte courant, conçue pour être
+   très lisible (par un institut pour personnes malvoyantes). */
+@import url("atkinson-hyperlegible/400.css");         /* normal          */
+@import url("atkinson-hyperlegible/400-italic.css");  /* italique        */
+@import url("atkinson-hyperlegible/700.css");         /* gras            */
+@import url("atkinson-hyperlegible/700-italic.css");  /* gras italique   */
+
+/* Bangers : la police « bande dessinée » des grands titres. */
+@import url("bangers/400.css");

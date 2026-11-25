@@ -274,6 +274,20 @@ DECORS = {
     "pyramide": '<path d="M-48-12 0 12 0-70Z" fill="#f8da80"/><path d="M0 12 48-12 0-70Z" fill="#d7ad52"/>'
         '<path d="M-48-12 0 12 48-12" fill="none" stroke="#b58c3a" stroke-width="1.5"/>'
         '<g stroke="#e9c467" stroke-width="1"><path d="M-36-27 0-9"/><path d="M-24-41 0-29"/><path d="M-12-56 0-50"/></g>',
+    "usine": ombre(14, 5) +
+        '<path d="M-16 0v-14l8 5v-5l8 5v-5l8 5V0Z" fill="#c9b8a8" stroke="#6b5a4e" stroke-width="1"/>'
+        '<rect x="-14" y="-30" width="5" height="18" fill="#8d7b6e" stroke="#5c4d43" stroke-width="1"/>'
+        '<circle cx="-11" cy="-34" r="3.2" fill="#e8e3dc" opacity=".8"/><circle cx="-7" cy="-39" r="4" fill="#e8e3dc" opacity=".6"/>'
+        '<rect x="-4" y="-7" width="3" height="3" fill="#ffe27a"/><rect x="4" y="-7" width="3" height="3" fill="#ffe27a"/>',
+    "serre": ombre(13, 4.5) +
+        '<path d="M-14 0v-12l14-9 14 9V0Z" fill="#d7f2ef" stroke="#4d8f87" stroke-width="1.2" opacity=".92"/>'
+        '<path d="M-14-12h28M0-21V0M-7-16.5V0M7-16.5V0" fill="none" stroke="#4d8f87" stroke-width="1"/>'
+        '<path d="M-10-3q2-6 5 0M-2-3q2-7 5 0M6-3q2-5 4 0" fill="#58b36b"/>',
+    "fusee": ombre(9, 3.5) +
+        '<path d="M-5 0-5-24a5 7 0 0 1 10 0V0Z" fill="#f4f1ea" stroke="#3a4250" stroke-width="1.2"/>'
+        '<path d="M0-34-5-24h10Z" fill="#e5484d"/><path d="M-5-6-10 2h5Z M5-6l5 8H5Z" fill="#e5484d"/>'
+        '<circle cx="0" cy="-16" r="2.4" fill="#49b6e6" stroke="#3a4250" stroke-width="1"/>'
+        '<path d="M-3 0q3 7 6 0" fill="#ffb347"/>',
     "colonnes": ombre(12, 4) +
         '<g fill="#f3ead8" stroke="#b9a98a" stroke-width="1"><rect x="-10" y="-22" width="4.5" height="22"/>'
         '<rect x="-2.2" y="-22" width="4.5" height="22"/><rect x="5.5" y="-22" width="4.5" height="22"/>'
@@ -427,6 +441,14 @@ def fabriquer_les_iles():
                    ["c1", "c2"],
                    sol="herbe", couleur="#0e9aa7", graine=4, arbres=("arbre", "roseau"), bosquet=0.45,
                    etang=[cr(-1, 3), cr(0, 4), cr(-2, 4), cr(-1, 5)]),
+        "labo": Ile("labo", "Le laboratoire",
+                    "*ddd*ggg*ddd*ggg*ddg*(gg*)ddg*ddg*(dd*)ggd*ggd*(gg*)ddg*ddg*(dd*)ggd*ddg*",
+                    ["x-h2", "x-h2o", "x-nh3", "x-ch4", "x-o2", "x-feu-h2", "x-co2", "x-feu-ch4", "x-electrolyse",
+                     "x-sabatier", "x-ch3oh", "x-feu-ch3oh", "x-n2", "x-c2h6", "x-feu-c2h6", "x-haber", "x-methanol", "x-photosynthese"],
+                    sol="herbe", couleur="#8e3fb5", graine=17, arbres=("arbre", "rocher"), bosquet=0.3, collines=0.18,
+                    reperes=[dict(dessin="fusee", ancre=(-5, -8), cases=[(-5, -8)]),
+                             dict(dessin="usine", ancre=(-13, -19), cases=[(-13, -19), (-13, -20)]),
+                             dict(dessin="serre", ancre=(-20, -21), cases=[(-20, -21), (-20, -22)])]),
         "brume1": Ile("brume1", "", "DDG", [], sol="brume", graine=21, arbres=("rocher",), bosquet=0, collines=0.5),
         "brume2": Ile("brume2", "", "GDD", [], sol="brume", graine=22, arbres=("rocher",), bosquet=0, collines=0.5),
     }
@@ -434,9 +456,10 @@ def fabriquer_les_iles():
 
 # Les dix liens de CARTE.md entre des épisodes déjà codés (5.1 et 5.2).
 LIENS = [("m1", "ep5b"), ("m2", "ep1"), ("m2", "c1"), ("m3", "ep6a"), ("m4", "ep3a"),
-         ("m4", "ep6b"), ("m5", "ep4"), ("m6", "ep1"), ("m6", "ep2"), ("ep5a", "c2")]
+         ("m4", "ep6b"), ("m5", "ep4"), ("m6", "ep1"), ("m6", "ep2"), ("ep5a", "c2"),
+         ("x-electrolyse", "c1"), ("x-feu-h2", "c2"), ("x-co2", "ep7a")]
 # L'état imaginé pour la maquette : six épisodes déjà traversés.
-TRAVERSES = {"ep1", "ep2", "ep3a", "m1", "m2", "c1"}
+TRAVERSES = {"ep1", "ep2", "ep3a", "m1", "m2", "c1", "c2", "x-h2", "x-h2o", "x-nh3", "x-ch4", "x-o2", "x-feu-h2"}
 CHOISIE = "ep4"
 
 
@@ -556,20 +579,20 @@ def dessiner_le_monde(largeur, hauteur, places, nuages=(), bateaux=(), graine=3,
 # ----------------------------------------------------------------------------------
 # 7. LES DEUX DISPOSITIONS : TÉLÉPHONE (EN HAUTEUR) ET ORDINATEUR (EN LARGEUR)
 # ----------------------------------------------------------------------------------
-TELEPHONE = dict(largeur=384, hauteur=1650,
+TELEPHONE = dict(largeur=384, hauteur=2560,
                  places=dict(brume1=(192, 14), brume2=(4, 58), vague=(48, 208), ressort=(48, 566),
-                             eau=(142, 1046), mesure=(8, 1262)),
-                 nuages=[(70, 36, 1.0), (318, 196, .75), (336, 590, .7), (52, 1196, .8)],
-                 bateaux=[(352, 540), (36, 1120), (344, 1470)],
-                 courbures={"m2-ep1": -0.3, "m2-c1": 0.25},
-                 etiquettes=dict(vague=(92, 520), ressort=(300, 1020), eau=(330, 1226), mesure=(248, 1612)))
-ORDINATEUR = dict(largeur=980, hauteur=760,
+                             eau=(142, 1046), mesure=(8, 1262), labo=(40, 1660)),
+                 nuages=[(70, 36, 1.0), (318, 196, .75), (336, 590, .7), (52, 1196, .8), (300, 1700, .8)],
+                 bateaux=[(352, 540), (36, 1120), (344, 1470), (40, 2520)],
+                 courbures={"m2-ep1": -0.3, "m2-c1": 0.25, "x-feu-h2-c2": -0.35},
+                 etiquettes=dict(vague=(92, 520), ressort=(300, 1020), eau=(330, 1226), mesure=(248, 1612), labo=(290, 2530)))
+ORDINATEUR = dict(largeur=1320, hauteur=900,
                   places=dict(mesure=(24, 356), ressort=(346, 196), eau=(60, 96), vague=(668, 330),
-                              brume1=(786, 44), brume2=(600, 16)),
+                              brume1=(786, 44), brume2=(600, 16), labo=(1000, 60)),
                   nuages=[(330, 70, 1.1), (560, 150, .8), (930, 300, .8)],
                   bateaux=[(330, 716), (650, 250), (944, 716)],
-                  courbures={"m2-ep1": 0.25, "m2-c1": 0.25},
-                  etiquettes=dict(vague=(880, 690), ressort=(580, 700), eau=(250, 300), mesure=(92, 720)))
+                  courbures={"m2-ep1": 0.25, "m2-c1": 0.25, "x-feu-h2-c2": -0.3},
+                  etiquettes=dict(vague=(880, 690), ressort=(580, 700), eau=(250, 300), mesure=(92, 720), labo=(1180, 885)))
 
 
 def diagnostic(monde):
@@ -587,7 +610,7 @@ def planche_des_pictos(monde):
     iles, episodes = monde["iles"], monde["episodes"]
     pas_x, pas_y, marge = 150, 128, 34
     s, y = [], marge
-    for cle in ("ressort", "eau", "mesure", "vague"):
+    for cle in ("ressort", "eau", "mesure", "vague", "labo"):
         ile = iles[cle]
         noms = list(ile.stations)
         s.append('<text x="%d" y="%d" font-size="19" font-weight="800" fill="%s">%s</text>' % (marge, y + 8, ile.couleur, ile.nom))

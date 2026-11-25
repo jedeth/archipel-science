@@ -123,5 +123,95 @@
   "numero": "Épisode V6",
   "titre": "La lumière fait des franges",
   "resume": "Londres, 1803. La lumière est-elle faite de grains, ou est-ce une onde ? Ouvre deux fentes, mesure les franges à la règle, et tires-en une longueur plus petite qu'un millième de millimètre."
+ },
+ "x-h2": {
+  "numero": "Étape 1",
+  "titre": "Les jumeaux",
+  "resume": "H + H : deux gants qui se serrent. La première molécule du laboratoire."
+ },
+ "x-h2o": {
+  "numero": "Étape 2",
+  "titre": "La braqueuse",
+  "resume": "Deux H, un O : écris la formule. C'est l'eau, coudée à 104,5°."
+ },
+ "x-nh3": {
+  "numero": "Étape 3",
+  "titre": "Le colosse",
+  "resume": "Un N à trois gants, trois H : l'ammoniac, pyramide à trois pieds."
+ },
+ "x-ch4": {
+  "numero": "Étape 4",
+  "titre": "Le parrain",
+  "resume": "Un C à quatre gants, quatre H : le méthane, un tétraèdre."
+ },
+ "x-o2": {
+  "numero": "Étape 5",
+  "titre": "Le coup double",
+  "resume": "Deux O, mais chacun a deux gants : il faut la liaison double."
+ },
+ "x-feu-h2": {
+  "numero": "Étape 6",
+  "titre": "Le décollage",
+  "resume": "2 H₂, O₂ et une étincelle : la flamme des fusées. Écris les produits."
+ },
+ "x-co2": {
+  "numero": "Étape 7",
+  "titre": "Le double pacte",
+  "resume": "Un C, deux O : deux doubles liaisons, une molécule droite."
+ },
+ "x-feu-ch4": {
+  "numero": "Étape 8",
+  "titre": "La gazinière",
+  "resume": "CH₄ et 2 O₂ brûlent : la flamme de la cuisine. Équilibre le bilan."
+ },
+ "x-electrolyse": {
+  "numero": "Étape 9",
+  "titre": "Le démontage",
+  "resume": "2 H₂O et deux éclairs : on défait l'eau, comme en C1."
+ },
+ "x-sabatier": {
+  "numero": "Étape 10",
+  "titre": "Mission Mars",
+  "resume": "CO₂ + 4 H₂ avec du nickel : la station spatiale recycle l'air."
+ },
+ "x-ch3oh": {
+  "numero": "Étape 11",
+  "titre": "Le traître",
+  "resume": "Un C, quatre H, un O : le méthanol, cousin toxique de l'alcool."
+ },
+ "x-feu-ch3oh": {
+  "numero": "Étape 12",
+  "titre": "Le carburant de course",
+  "resume": "2 CH₃OH + 3 O₂ : le carburant des voitures de course."
+ },
+ "x-n2": {
+  "numero": "Étape 13",
+  "titre": "Le triple verrou",
+  "resume": "Deux N à trois gants : la liaison triple, la plus dure à ouvrir."
+ },
+ "x-c2h6": {
+  "numero": "Étape 14",
+  "titre": "L'alliance",
+  "resume": "Deux C, six H : l'éthane, deux familles tenues par une poignée de main."
+ },
+ "x-feu-c2h6": {
+  "numero": "Étape 15",
+  "titre": "Le gros coup",
+  "resume": "2 C₂H₆ + 7 O₂ : la plus grosse combustion du jeu."
+ },
+ "x-haber": {
+  "numero": "Étape 16",
+  "titre": "Nourrir le monde",
+  "resume": "N₂ + 3 H₂ et du fer : l'ammoniac des engrais, procédé Haber-Bosch."
+ },
+ "x-methanol": {
+  "numero": "Étape 17",
+  "titre": "Le carburant liquide",
+  "resume": "CO₂ + 3 H₂ et du cuivre : du carburant à partir du CO₂ capté."
+ },
+ "x-photosynthese": {
+  "numero": "Étape 18",
+  "titre": "La légendaire",
+  "resume": "6 CO₂ + 6 H₂O et trois lumières : ce que les plantes font en silence."
  }
 }

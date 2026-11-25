@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Table du Chimiodex (maquette)</title>
+<!--
+  MAQUETTE CLIQUABLE DE LA TABLE DE JEU DU CHIMIODEX (25 novembre 2026)
+  =====================================================================
+  Ce n'est pas le jeu : c'est une page seule, sans Svelte, écrite pour essayer au doigt
+  la jouabilité décrite dans ZONE-CHIMIODEX.md avant de coder quoi que ce soit dans src/.
+  Onze étapes du début de l'île « Le laboratoire », la saisie de formule, le bilan des
+  atomes, les cartes qui se retournent, la molécule en 3D (canvas, sans bibliothèque),
+  les questions de verso, la boîte à quatre cases et l'album.
+  Les polices sont en local (dossier polices/, les mêmes que le générateur de planches).
+  Rien n'est enregistré : fermer la page remet la partie à zéro.
+-->
+<link rel="stylesheet" href="polices/polices.css">
+<style>
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<style>
+/* Mise en page : une colonne de téléphone (420 px) centrée, comme le jeu ; la carte gagnée garde le papier crème
+   du Chimiodex dans les deux thèmes, c'est un objet. Tout le reste suit les jetons. */
+:root {
+  --fond: #efe8da; --papier: #fffaf0; --encre: #1a1612; --gris: #5a4f45; --trait: #d9cfbf; --surface: #fff;
+  --ile: #8e3fb5; --ile-fonce: #6f2d90; --dore: #f2a81d; --rouge: #b3261e; --vert: #2e7d4f; --vert-pale: #e3efe2; --jaune-pale: #fff3d6; --rouge-pale: #f7dcd9;
+  --affiche: 'Bangers', Impact, sans-serif; --texte: 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fond: #17161c; --papier: #221f28; --encre: #f1ebe2; --gris: #b8ada0; --trait: #3d3947; --surface: #2a2733;
+  --ile: #c38be0; --ile-fonce: #d8b0ee; --dore: #f2b64a; --rouge: #ff8a80; --vert: #7fd1a0; --vert-pale: #203a2c; --jaune-pale: #3d3320; --rouge-pale: #4a2a28; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --fond: #17161c; --papier: #221f28; --encre: #f1ebe2; --gris: #b8ada0; --trait: #3d3947; --surface: #2a2733;
+  --ile: #c38be0; --ile-fonce: #d8b0ee; --dore: #f2b64a; --rouge: #ff8a80; --vert: #7fd1a0; --vert-pale: #203a2c; --jaune-pale: #3d3320; --rouge-pale: #4a2a28; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: 17px; line-height: 1.4;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 32px; }
+.app { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.barre { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+.barre .ile { font-family: var(--affiche); font-size: 30px; letter-spacing: 1.5px; color: var(--ile-fonce); }
+.barre .etape { font-size: 14px; font-weight: 700; color: var(--gris); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gris); }
+.table { background: var(--papier); border: 3px solid var(--encre); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.posees { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.atome { width: 62px; height: 84px; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 4px; box-sizing: border-box; }
+.atome .sym { font-family: var(--affiche); font-size: 30px; line-height: 1; letter-spacing: 1px; }
+.atome .nomat { font-size: 10px; color: var(--gris); text-align: center; line-height: 1.1; }
+.gants { display: flex; gap: 2px; }
+.gant { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--encre); background: var(--dore); }
+.molchip { min-width: 62px; height: 84px; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; box-sizing: border-box; }
+.molchip .f { font-size: 22px; font-weight: 700; }
+.molchip .c { font-size: 11px; color: var(--gris); text-align: center; line-height: 1.1; }
+.cond { height: 84px; border: 2.5px dashed var(--encre); border-radius: 10px; background: var(--jaune-pale); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 10px; box-sizing: border-box; gap: 2px; }
+.cond .ic { font-size: 26px; line-height: 1; }
+.cond .c { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.question { font-size: 18px; font-weight: 700; margin: 0; }
+.apercu { min-height: 48px; border: 2.5px solid var(--encre); border-radius: 12px; background: var(--surface); padding: 8px 12px; font-size: 28px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+.apercu .vide { color: var(--gris); font-size: 16px; font-weight: 400; }
+.apercu .formule-lue { display: inline; line-height: 1.2; }
+.apercu sub { font-size: 60%; vertical-align: sub; line-height: 0; }
+.apercu .caret { display: inline-block; width: 2px; height: 1.1em; background: var(--ile); margin-left: 2px; animation: cligne 1s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .apercu .caret { animation: none; } }
+@keyframes cligne { to { opacity: 0; } }
+input#formule { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 8px 12px; border: 2px solid var(--trait); border-radius: 10px; background: var(--surface); color: var(--encre); }
+input#formule:focus { outline: 3px solid var(--ile); outline-offset: 1px; }
+.aide { font-size: 13px; color: var(--gris); margin: 0; }
+.tuiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.tuiles button { font: inherit; font-size: 20px; font-weight: 700; padding: 10px 0; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--surface); color: var(--encre); cursor: pointer; min-height: 48px; }
+.tuiles button.large { grid-column: span 2; font-size: 15px; }
+.tuiles button.valider { background: var(--dore); color: #1a1612; border-color: #1a1612; grid-column: span 2; font-size: 16px; }
+.tuiles button:focus-visible, .bouton:focus-visible { outline: 3px solid var(--ile); outline-offset: 2px; }
+.tuiles button:active { transform: translateY(1px); }
+.bouton { font: inherit; font-size: 16px; font-weight: 700; padding: 10px 16px; border: 2.5px solid var(--encre); border-radius: 12px; background: var(--surface); color: var(--encre); cursor: pointer; min-height: 48px; }
+.bouton.principal { background: var(--ile); color: #fff; border-color: var(--ile-fonce); }
+.retour { border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border: 2.5px solid var(--encre); }
+.retour.faux { background: var(--rouge-pale); } .retour.juste { background: var(--vert-pale); } .retour.indice { background: var(--jaune-pale); }
+.retour p { margin: 0; }
+.retour table { border-collapse: collapse; font-size: 15px; width: 100%; max-width: 320px; }
+.retour th, .retour td { padding: 3px 8px; text-align: left; border-bottom: 1px solid var(--trait); font-variant-numeric: tabular-nums; }
+.retour th { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gris); }
+.retour td.ko { color: var(--rouge); font-weight: 700; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.labo { display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 14px; font-weight: 700; padding: 3px 10px; border: 2px solid var(--encre); border-radius: 999px; background: var(--surface); }
+.chip.mol { background: var(--ile); color: #fff; border-color: var(--ile-fonce); }
+.chip.nrj { background: var(--jaune-pale); }
+.chip sub { font-size: 70%; }
+/* ---- la carte gagnée : 320 × 448, papier crème fixe, recto et verso ---- */
+.scene { perspective: 1200px; display: flex; justify-content: center; }
+.carte { position: relative; width: 320px; height: 448px; max-width: 100%; transition: transform .6s; transform-style: preserve-3d; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .carte { transition: none; } }
+.carte.retournee { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; box-sizing: border-box; padding: 8px; border-radius: 0; background: var(--cadre, #e8b400); color: #141210; font-family: var(--texte); }
+.face .panneau { height: 100%; box-sizing: border-box; background: #fffaf0; border: 2.5px solid #141210; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+.verso { transform: rotateY(180deg); }
+.pastilles { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.pastille { padding: 1px 8px; border-radius: 999px; border: 2px solid #141210; font-size: 10px; font-weight: 700; letter-spacing: 1px; background: #ece6da; white-space: nowrap; }
+.pastille.coul { background: var(--cadre, #e8b400); }
+.coin { font-size: 11px; font-weight: 700; }
+.nom { font-family: var(--affiche); font-size: 26px; letter-spacing: 1px; line-height: .95; }
+.nom small { font-family: var(--affiche); font-size: 15px; color: #b3261e; margin-left: 6px; letter-spacing: 1px; }
+.illus { height: 150px; flex-shrink: 0; border: 2.5px solid #141210; border-radius: 10px; overflow: hidden; background: #cddbe8; position: relative; touch-action: none; }
+.illus canvas { width: 100%; height: 100%; display: block; }
+.illus .legende { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #4a3f33; background: rgba(255,250,240,.8); padding: 1px 6px; border-radius: 999px; }
+.illus svg { width: 100%; height: 100%; display: block; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; }
+.stat { border: 2px solid #141210; border-radius: 8px; background: #fff; padding: 3px 6px; }
+.stat .et { font-size: 8.5px; font-weight: 700; letter-spacing: 1px; color: #4a3f33; }
+.stat .va { font-size: 13px; font-weight: 700; line-height: 1.1; }
+.capa { display: flex; flex-direction: column; gap: 1px; }
+.capa .tete { display: flex; align-items: center; gap: 6px; }
+.capa .type { font-size: 8.5px; font-weight: 700; letter-spacing: 1px; padding: 1px 5px; border: 1.5px solid #141210; border-radius: 4px; background: #ece6da; }
+.capa .type.att { background: #f7dcd9; }
+.capa .cnom { font-family: var(--affiche); font-size: 16px; letter-spacing: 1px; }
+.capa .ctexte { font-size: 11.5px; line-height: 1.25; }
+.pied { margin-top: auto; border-top: 2px solid #141210; padding-top: 4px; display: flex; justify-content: space-between; font-size: 9.5px; color: #4a3f33; }
+.bande { background: #141210; color: #fdf3e8; border-radius: 9px; padding: 6px 9px; }
+.bande .t { font-family: var(--affiche); font-size: 20px; letter-spacing: 1px; }
+.bande .l { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: #f2b705; }
+.section { border: 2px solid #141210; border-radius: 9px; padding: 5px 8px; background: #fff; }
+.section.vert { background: #e3efe2; } .section.jaune { background: #fff3d6; } .section.bleu { background: #dde8f3; }
+.section .st { font-size: 8.5px; font-weight: 700; letter-spacing: 1px; color: #4a3f33; }
+.section .sx { font-size: 11.5px; line-height: 1.3; }
+.citation { font-style: italic; font-size: 11px; padding: 0 2px; }
+.mots { display: flex; flex-wrap: wrap; gap: 4px 6px; font-size: 18px; line-height: 1.5; }
+.mots button { font: inherit; font-size: 18px; padding: 2px 6px; border: 2px solid transparent; border-radius: 8px; background: transparent; color: var(--encre); cursor: pointer; }
+.mots button:hover, .mots button:focus-visible { border-color: var(--ile); outline: none; }
+.mots button.faux { background: var(--rouge-pale); border-color: var(--rouge); text-decoration: line-through; }
+.mots button.juste { background: var(--vert-pale); border-color: var(--vert); }
+.champs { display: flex; flex-direction: column; gap: 8px; }
+.champ { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.champ label { flex: 1 1 180px; font-size: 15px; }
+.champ input { width: 80px; font: inherit; font-size: 22px; font-weight: 700; text-align: center; padding: 6px; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--surface); color: var(--encre); }
+.champ input:focus { outline: 3px solid var(--ile); outline-offset: 1px; }
+.barre .droite { display: flex; align-items: center; gap: 10px; margin-left: auto; white-space: nowrap; }
+.bouton.petit { font-size: 14px; padding: 6px 12px; min-height: 36px; border-radius: 999px; }
+.bouton.petit .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: var(--dore); color: #1a1612; font-variant-numeric: tabular-nums; }
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 360px) { .cases { grid-template-columns: 1fr; } }
+.case { border: 2.5px solid var(--encre); border-radius: 12px; background: var(--surface); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.case .titre { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
+.case .delai { font-weight: 400; color: var(--gris); font-size: 12.5px; }
+.fiche { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; padding: 4px 8px; border-radius: 8px; background: var(--papier); border: 1.5px solid var(--trait); }
+.fiche.due { border-color: var(--dore); background: var(--jaune-pale); }
+.fiche .quand { color: var(--gris); font-size: 12px; white-space: nowrap; }
+.fiche button { font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; border: 2px solid var(--encre); border-radius: 999px; background: var(--dore); color: #1a1612; cursor: pointer; }
+.fiche button:focus-visible { outline: 3px solid var(--ile); outline-offset: 2px; }
+.case .vide { font-size: 13px; color: var(--gris); }
+.maquette { border: 2px dashed var(--trait); border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--gris); }
+.famille { display: flex; flex-direction: column; gap: 6px; }
+.famille .titre { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; }
+.famille .titre span:last-child { color: var(--gris); font-weight: 400; font-variant-numeric: tabular-nums; }
+.tuiles-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.tuile { height: 96px; border: 2.5px solid var(--encre); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px; box-sizing: border-box; font: inherit; color: var(--encre); cursor: pointer; text-align: center; min-width: 0; }
+.tuile .grand { font-family: var(--affiche); font-size: 22px; letter-spacing: 1px; line-height: 1; }
+.tuile .petit { font-size: 9.5px; line-height: 1.1; color: var(--gris); letter-spacing: -0.2px; }
+.tuile.connue { border-color: var(--tuile, var(--ile)); box-shadow: inset 0 -6px 0 var(--tuile, var(--ile)); }
+.tuile.inconnue { border-style: dashed; border-color: var(--trait); color: var(--gris); cursor: default; background: transparent; }
+.tuile.inconnue .grand { color: var(--trait); font-size: 28px; }
+.tuile:focus-visible { outline: 3px solid var(--ile); outline-offset: 2px; }
+.fin { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.fin .grand { font-family: var(--affiche); font-size: 40px; letter-spacing: 2px; color: var(--ile-fonce); line-height: 1; }
+.note { font-size: 13px; color: var(--gris); margin: 0; }
+sub { font-size: 70%; }
+</style>
+<div class="app">
+  <div class="barre"><span class="ile">Le laboratoire</span><span class="droite"><span class="etape" id="progression">Étape 1 / 11</span><button class="bouton petit" id="ouvrir-boite" type="button">Boîte<span class="badge" id="badge-boite">0</span></button><button class="bouton petit" id="ouvrir-album" type="button">Album<span class="badge" id="badge-album">0</span></button></span></div>
+
+  <section class="table" id="table" aria-live="polite">
+    <div class="eyebrow" id="eyebrow">Sur la table</div>
+    <div class="posees" id="posees"></div>
+    <p class="question" id="question"></p>
+  </section>
+
+  <section id="zone-saisie" class="table">
+    <div class="eyebrow">Ta réponse</div>
+    <div class="apercu" id="apercu"><span class="vide">Écris la formule avec les tuiles ou le clavier</span></div>
+    <label for="formule" class="eyebrow" style="margin-top:2px">Au clavier</label>
+    <input id="formule" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="par exemple H2O, ou CO2 + 2 H2O">
+    <p class="aide">Un chiffre après un symbole est un indice. Un chiffre devant une formule est un coefficient. Le signe + sépare les molécules.</p>
+    <div class="tuiles" id="tuiles"></div>
+  </section>
+
+  <section id="zone-verso" class="table" hidden>
+    <div class="eyebrow" id="verso-eyebrow">Question de verso</div>
+    <div class="scene petite"><div class="carte" id="carte-base"></div></div>
+    <p class="note" id="verso-note">Touche la carte pour relire son verso. La phrase de la question y est masquée.</p>
+    <p class="question" id="verso-question"></p>
+    <div id="verso-forme"></div>
+  </section>
+
+  <section id="retour" class="retour" hidden></section>
+
+  <section id="recompense" hidden style="display:flex;flex-direction:column;gap:10px;align-items:center">
+    <div class="scene"><div class="carte" id="carte"></div></div>
+    <p class="note" id="note-carte">Touche la carte pour la retourner. Fais glisser l'illustration pour tourner autour de la molécule.</p>
+    <div class="actions"><button class="bouton principal" id="suivant">Étape suivante</button></div>
+  </section>
+
+  <section id="boite" class="table" hidden>
+    <div class="eyebrow">La boîte à cartes · <span id="jour">jour 1</span></div>
+    <p class="note">Chaque carte gagnée revient te poser sa question. Retrouvée, elle avance d'une case. Oubliée, elle revient à la première. Aucun score, aucune série à tenir : un retour manqué ne coûte rien.</p>
+    <div class="cases" id="cases"></div>
+    <div class="maquette"><span>Maquette : le temps ne passe pas tout seul.</span><button class="bouton petit" id="jour-suivant" type="button">Un jour passe</button></div>
+    <div class="actions"><button class="bouton" id="fermer-boite" type="button">Retour au parcours</button></div>
+  </section>
+
+  <section id="album" class="table" hidden>
+    <div class="eyebrow">Le Chimiodex · <span id="compte-album">0 / 40</span></div>
+    <p class="note">L'album de la collection. Une carte gagnée s'ouvre et se retourne. Une silhouette dit qu'il reste quelque chose à gagner, sans dire quoi.</p>
+    <div id="familles" style="display:flex;flex-direction:column;gap:14px"></div>
+    <div class="actions"><button class="bouton" id="fermer-album" type="button">Retour au parcours</button></div>
+  </section>
+
+  <section id="fin" class="table fin" hidden></section>
+
+  <footer class="labo">
+    <div class="eyebrow">Ton laboratoire · <span id="compte">0 molécule</span></div>
+    <div class="chips" id="chips"></div>
+  </footer>
+</div>
+
+<script>
+/* ============ LES DONNÉES ============ */
+const ELEMENTS = {
+  H: { nom: "hydrogène", gants: 1, couleur: "#f4f4f4", rayon: 0.32 },
+  O: { nom: "oxygène", gants: 2, couleur: "#d6453d", rayon: 0.46 },
+  C: { nom: "carbone", gants: 4, couleur: "#3a3f47", rayon: 0.46 },
+  N: { nom: "azote", gants: 3, couleur: "#3f6fd1", rayon: 0.44 }
+};
+// Les molécules : texte des cartes de l'archive Chimiodex, géométrie en ångströms.
+const MOLECULES = {
+  H2: { formule: "H2", nom: "DIHYDROGÈNE", surnom: "LES JUMEAUX BOXEURS", cadre: "#e8b400", points: 1,
+    stats: [["MASSE MOLAIRE", "2,016 g/mol"], ["À 20 °C", "Gaz"], ["ÉBULLITION", "−253 °C"]],
+    capas: [["ATTAQUE", "DÉCOLLAGE", "Avec une carte O₂ et une énergie Chaleur : forme de l'eau et libère beaucoup d'énergie."], ["TALENT", "PLUS LÉGER QUE TOUT", "Le gaz le plus léger qui existe : un ballon qui en est rempli s'envole."]],
+    verso: { ligne: "MOLÉCULE · 1 DOUBLET LIANT", sections: [["CE QU'ON VOIT", "Deux hydrogènes, un gant chacun : une seule poignée de main, et personne n'a plus rien à donner.", ""], ["À RETENIR", "Un atome engage tous ses gants. H n'en a qu'un : il ne tient jamais plus d'un associé.", "vert"], ["LE SAIS-TU ?", "Le mélange hydrogène-oxygène propulse des moteurs de fusée.", "jaune"]], citation: "À deux, on a enfin notre duet." },
+    atomes: [["H", 0, 0, -0.37], ["H", 0, 0, 0.37]], liaisons: [[0, 1, 1]] },
+  O2: { formule: "O2", nom: "DIOXYGÈNE", surnom: "LE DUO DE BRAQUEUSES", cadre: "#d6453d", points: 2,
+    stats: [["MASSE MOLAIRE", "32,00 g/mol"], ["À 20 °C", "Gaz"], ["ÉBULLITION", "−183 °C"]],
+    capas: [["TALENT", "COMBURANT", "Sans lui, pas de flamme. Il représente 21 % de l'air."], ["ATTAQUE", "SOUFFLE DE VIE", "Tes cellules l'utilisent pour « brûler » les sucres : c'est la respiration."]],
+    verso: { ligne: "MOLÉCULE · 2 DOUBLETS LIANTS · LIAISON DOUBLE", sections: [["CE QU'ON VOIT", "Deux oxygènes à deux gants chacun. Une seule poignée de main laisserait un gant en l'air de chaque côté : ils se serrent les deux mains.", ""], ["À RETENIR", "La liaison double compte pour deux gants de chaque côté. C'est ce que révèle la carte Oxygène niveau 1.", "vert"], ["LE SAIS-TU ?", "Lewis nous voit en couple sage. Attends de voir notre version légendaire.", "jaune"]], citation: "Le duo de braqueuses ne travaille jamais seule." },
+    atomes: [["O", 0, 0, -0.6], ["O", 0, 0, 0.6]], liaisons: [[0, 1, 2]] },
+  H2O: { formule: "H2O", nom: "EAU", surnom: "LA BRAQUEUSE ET SES DEUX BOXEURS", cadre: "#0e9aa7", points: 2,
+    stats: [["MASSE MOLAIRE", "18,02 g/mol"], ["À 20 °C", "Liquide"], ["ÉBULLITION", "100 °C"]],
+    capas: [["TALENT", "ANOMALIE", "Si petite, elle devrait être un gaz, comme H₂S. Ses ponts hydrogène la gardent liquide jusqu'à 100 °C."], ["ATTAQUE", "SOLVANT UNIVERSEL", "Polaire, elle dissout le sel, le sucre et une foule d'autres substances."]],
+    verso: { ligne: "MOLÉCULE · 2 DOUBLETS LIANTS · COUDÉE À 104,5°", sections: [["CE QU'ON VOIT", "Un oxygène à deux gants, deux hydrogènes à un gant : deux poignées de main, et plus rien ne dépasse.", ""], ["LA GÉOMÉTRIE", "Les deux doublets non liants de l'oxygène poussent les liaisons vers le bas : l'eau est coudée, pas droite.", "bleu"], ["À RETENIR", "Épisode C4 : pendant cinquante ans on a hésité entre HO et H₂O. Les volumes de gaz ont tranché.", "vert"]], citation: "Je couvre 71 % de la planète. Et encore, je reste modeste." },
+    atomes: [["O", 0, 0.12, 0], ["H", 0.757, -0.47, 0], ["H", -0.757, -0.47, 0]], liaisons: [[0, 1, 1], [0, 2, 1]] },
+  NH3: { formule: "NH3", nom: "AMMONIAC", surnom: "LE COLOSSE ET SES TROIS BOXEURS", cadre: "#3f6fd1", points: 3,
+    stats: [["MASSE MOLAIRE", "17,03 g/mol"], ["À 20 °C", "Gaz"], ["ÉBULLITION", "−33 °C"]],
+    capas: [["ATTAQUE", "ATTRAPE-PROTON", "Son doublet capte un ion H⁺ : NH₃ devient NH₄⁺. C'est une base."], ["TALENT", "NOURRIR LE MONDE", "Fabriqué à partir du N₂ de l'air, il sert à produire des engrais."]],
+    verso: { ligne: "MOLÉCULE · 3 DOUBLETS LIANTS · PYRAMIDE", sections: [["CE QU'ON VOIT", "Un azote à trois gants, trois hydrogènes : trois poignées de main.", ""], ["LA GÉOMÉTRIE", "Le doublet libre de l'azote occupe la quatrième place : les trois H forment un trépied.", "bleu"], ["LE SAIS-TU ?", "Le procédé Haber-Bosch fabrique l'ammoniac des engrais dont dépend une grande partie de l'alimentation mondiale.", "jaune"]], citation: "Trois gardes du corps et un doublet en réserve. On ne me marche pas dessus." },
+    atomes: [["N", 0, 0.2, 0], ["H", 0.94, -0.2, 0], ["H", -0.47, -0.2, 0.81], ["H", -0.47, -0.2, -0.81]], liaisons: [[0, 1, 1], [0, 2, 1], [0, 3, 1]] },
+  CH4: { formule: "CH4", nom: "MÉTHANE", surnom: "LE PARRAIN ET SA GARDE RAPPROCHÉE", cadre: "#46545f", points: 4,
+    stats: [["MASSE MOLAIRE", "16,04 g/mol"], ["À 20 °C", "Gaz"], ["ÉBULLITION", "−162 °C"]],
+    capas: [["ATTAQUE", "GAZ DE CUISINE", "Brûle avec O₂ : produit du CO₂, de l'eau et de la chaleur. C'est le gaz naturel."], ["TALENT", "SERRE CHAUDE", "À quantité égale, il retient bien plus la chaleur que le CO₂."]],
+    verso: { ligne: "MOLÉCULE · 4 DOUBLETS LIANTS · TÉTRAÈDRE", sections: [["CE QU'ON VOIT", "Un carbone à quatre gants, quatre hydrogènes : quatre poignées de main, à égale distance les unes des autres.", ""], ["LA GÉOMÉTRIE", "Les quatre liaisons se repoussent : 109,5° entre elles, les H aux sommets d'un tétraèdre.", "bleu"], ["LE SAIS-TU ?", "Les vaches en rotent des tonnes. Le méthane, lui, ne juge pas.", "jaune"]], citation: "Quatre gardes du corps. Personne n'approche." },
+    atomes: [["C", 0, 0, 0], ["H", 0.63, 0.63, 0.63], ["H", -0.63, -0.63, 0.63], ["H", -0.63, 0.63, -0.63], ["H", 0.63, -0.63, -0.63]], liaisons: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]] },
+  CO2: { formule: "CO2", nom: "DIOXYDE DE CARBONE", surnom: "LE PARRAIN SOUS SURVEILLANCE", cadre: "#46545f", points: 4,
+    stats: [["MASSE MOLAIRE", "44,01 g/mol"], ["À 20 °C", "Gaz"], ["SUBLIMATION", "−78 °C"]],
+    capas: [["TALENT", "GLACE SÈCHE", "Solide à −78 °C, il passe directement à l'état de gaz, sans jamais devenir liquide."], ["ATTAQUE", "BULLES", "Dissous sous pression, il fait pétiller les boissons. Tu en expires à chaque respiration."]],
+    verso: { ligne: "MOLÉCULE · 4 DOUBLETS LIANTS · DROITE", sections: [["CE QU'ON VOIT", "Un carbone à quatre gants entre deux oxygènes à deux gants : deux doubles liaisons.", ""], ["LA GÉOMÉTRIE", "Deux doubles liaisons qui se repoussent au maximum : la molécule est droite, 180°.", "bleu"], ["À RETENIR", "Le double pacte, révélé par la carte Carbone niveau 1.", "vert"]], citation: "Coincé entre deux voleuses. Et en plus, je réchauffe la planète." },
+    atomes: [["C", 0, 0, 0], ["O", 1.16, 0, 0], ["O", -1.16, 0, 0]], liaisons: [[0, 1, 2], [0, 2, 2]] }
+};
+const REACTIONS = {
+  feuH2: { nom: "COMBUSTION DE L'HYDROGÈNE", surnom: "LE DÉCOLLAGE", cadre: "#e5484d", equation: "2 H2 + O2 -> 2 H2O", energie: "+2", condition: "Chaleur", duree: "Instantanée",
+    vraieVie: "Le mélange hydrogène-oxygène propulse des moteurs de fusée.", citation: "Deux jumeaux, une braqueuse : ça fait de l'eau, et ça décolle.",
+    verso: [["RÈGLE DE LAVOISIER", "Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.", ""], ["BILAN", "Cette réaction rapporte 2 cartes Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.", "vert"], ["DANS LA VRAIE VIE", "Épisode C2 : à Paris, en 1783, on fabrique de l'eau avec deux gaz.", "jaune"]] },
+  feuCH4: { nom: "COMBUSTION DU MÉTHANE", surnom: "LE GAZ DE CUISINE", cadre: "#e5484d", equation: "CH4 + 2 O2 -> CO2 + 2 H2O", energie: "+3", condition: "Chaleur", duree: "Instantanée",
+    vraieVie: "C'est la flamme de ta gazinière et de la plupart des chaudières.", citation: "Le Parrain part en fumée. Sa garde rapprochée aussi.",
+    verso: [["RÈGLE DE LAVOISIER", "Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.", ""], ["BILAN", "Cette réaction rapporte 3 cartes Énergie. 8 points avant, 8 points après.", "vert"], ["DANS LA VRAIE VIE", "C'est la flamme de ta gazinière et de la plupart des chaudières.", "jaune"]] }
+};
+// Les cartes de lignée : texte des cartes Base et Niveau 1 de l'archive. « cle » est la phrase du verso
+// d'où la question est tirée : elle est masquée pendant la question.
+const LIGNEES = {
+  H: { nom: "HYDROGÈNE", lignee: "de l'Hydrogène", numero: "n° 1 · H", cadre: "#e8b400", couches: [1],
+    base: { code: "HYDROPIOU", surnom: "LE POIDS PLUME", stats: [["MASSE", "1,008"], ["ÉLECTRONÉG.", "2,20"], ["GANTS", "1"]],
+      capas: [["ATTAQUE", "CARBURANT DE FUSÉE", "Avec une carte Oxygène et une énergie Chaleur : forme de l'eau et libère beaucoup d'énergie."], ["TALENT", "PARTOUT CHEZ LUI", "Le plus léger et le plus abondant de l'univers : des étoiles à ton verre d'eau."]],
+      verso: { ligne: "MODÈLE EN COUCHES · COLLÈGE", cle: "Ce qu'on voit : 1 électron, 1 gant, et une seule place libre.",
+        sections: [["LE SAIS-TU ?", "Le plus léger et le plus abondant de l'univers : des étoiles à ton verre d'eau.", "jaune"]], citation: "Un électron, un gant. Ça suffit pour commencer." } } },
+  N: { nom: "AZOTE", lignee: "de l'Azote", numero: "n° 7 · N", cadre: "#3f6fd1", couches: [2, 5],
+    base: { code: "PYJAMAX", surnom: "LE COLOSSE ENDORMI", stats: [["MASSE", "14,007"], ["ÉLECTRONÉG.", "3,04"], ["POINGS", "3"]],
+      capas: [["TALENT", "SIESTE ÉTERNELLE", "En N₂, il forme 78 % de l'air et ne réagit presque avec rien."], ["ATTAQUE", "RÉVEIL BRUTAL", "Un éclair force l'Azote à réagir avec l'Oxygène : les orages fabriquent un engrais naturel."]],
+      verso: { ligne: "MODÈLE EN COUCHES · COLLÈGE", cle: "Ce qu'on voit : 2 + 5 électrons, et 3 places libres.",
+        sections: [["LE SAIS-TU ?", "Son nom français vient du grec et signifie « sans vie » : une souris enfermée dans ce gaz y suffoque. En anglais, on l'appelle nitrogen, d'après le nitre.", "jaune"]], citation: "Réveille-moi encore une fois, et tu vas voir." } } },
+  O: { nom: "OXYGÈNE", lignee: "de l'Oxygène", numero: "n° 8 · O", cadre: "#d6453d", couches: [2, 6],
+    base: { code: "OXYLOU", surnom: "LA PICKPOCKET", stats: [["MASSE", "15,999"], ["ÉLECTRONÉG.", "3,44"], ["MAINS", "2"]],
+      capas: [["ATTAQUE", "BARBECUE EXPRESS", "Avec une énergie Chaleur, brûle une carte Carbone ou Hydrogène : produit du CO₂ ou de l'eau."], ["TALENT", "MAINS LESTES", "Dans une liaison avec C ou H, elle tire les électrons vers elle : la liaison devient polarisée."]],
+      verso: { ligne: "MODÈLE EN COUCHES · COLLÈGE", cle: "Ce qu'on voit : 2 + 6 électrons, et 2 places libres qu'elle compte bien remplir.",
+        sections: [["LE SAIS-TU ?", "C'est l'élément le plus abondant de la croûte terrestre : près de la moitié de sa masse, surtout enfermé dans les roches.", "jaune"]], citation: "Deux électrons. C'est tout ce que je demande. Pour commencer." } },
+    niveau1: { code: "SACADOUBLETS", surnom: "LE MAGOT", revelation: "Coup double : la liaison double", lewis: { celibataires: 2, doublets: 2 },
+      stats: [["MASSE", "15,999"], ["ÉLECTRONÉG.", "3,44"], ["DOUBLETS", "2 planqués"]],
+      capas: [["ATTAQUE", "COUP DOUBLE", "Engage ses 2 mains sur le même Carbone : double liaison C=O, le cœur des aldéhydes, cétones et acides."], ["TALENT", "LE MAGOT", "Ses 2 doublets non liants peuvent capter un ion H⁺ ou retenir l'Hydrogène d'une autre molécule (liaison hydrogène)."]],
+      verso: { ligne: "MODÈLE DE LEWIS · SECONDE", sections: [["CE QUE LEWIS RÉVÈLE", "Sur ses 6 électrons de valence, 4 forment 2 doublets non liants. Seuls 2 cherchent un partenaire.", ""], ["LE SAIS-TU ?", "Il y a 2,4 milliards d'années, des bactéries ont rempli l'atmosphère d'oxygène. Pour la vie de l'époque, ce gaz était un poison : ce fut l'une des plus grandes extinctions de l'histoire.", "jaune"]], citation: "Ce que j'ai, je le garde. Deux paires, bien planquées." } },
+    question: { type: "nombres", texte: "Sur la carte Oxylou, le modèle en couches. Combien d'électrons sur la couche externe de l'oxygène, et combien de places libres ?",
+      champs: [["électrons sur la couche externe", 6], ["places libres", 2]],
+      indice: "Compte les points sur le dessin de la carte : la couche du dedans en porte 2, celle du dehors le reste. Les places libres sont les cases vides de la couche du dehors." } },
+  C: { nom: "CARBONE", lignee: "du Carbone", numero: "n° 6 · C", cadre: "#46545f", couches: [2, 4],
+    base: { code: "DON CARBONIO", surnom: "LE PARRAIN", stats: [["MASSE", "12,011"], ["ÉLECTRONÉG.", "2,55"], ["POINGS", "4"]],
+      capas: [["TALENT", "LA FAMILLE", "Se lie à d'autres Carbones sans limite : chaînes, ramifications, cycles."], ["ATTAQUE", "RECRUTEMENT", "Lie une carte Hydrogène, Oxygène ou Azote à l'un de ses poings libres."]],
+      verso: { ligne: "MODÈLE EN COUCHES · COLLÈGE", cle: "Ce qu'on voit : 2 électrons de cœur, 4 de valence, et 4 places libres.",
+        sections: [["LE SAIS-TU ?", "Le carbone représente environ 18 % de la masse de ton corps. Seul l'oxygène fait mieux.", "jaune"]], citation: "Dans la famille organique, tout le monde me doit quelque chose." } },
+    niveau1: { code: "RAVIOLIAISON", surnom: "LE PACTE", revelation: "Double ou triple pacte : la liaison double", lewis: { celibataires: 4, doublets: 0 },
+      stats: [["MASSE", "12,011"], ["ÉLECTRONÉG.", "2,55"], ["POINGS", "4"]],
+      capas: [["ATTAQUE", "DOUBLE OU TRIPLE PACTE", "Engage 2 ou 3 poings sur le même associé : double liaison (C=O, C=C) ou triple liaison (C≡C, C≡N)."], ["TALENT", "OCTET PARFAIT", "Quand ses 4 liaisons sont faites, il est entouré de 8 électrons : plus rien ne le déstabilise."]],
+      verso: { ligne: "MODÈLE DE LEWIS · SECONDE", sections: [["CE QUE LEWIS RÉVÈLE", "Les électrons de cœur ne comptent pas. Chacun des 4 de valence cherche un partenaire pour former une paire.", ""], ["LE SAIS-TU ?", "On a longtemps cru que les molécules « organiques » ne pouvaient être fabriquées que par des êtres vivants. En 1828, Wöhler a synthétisé de l'urée au laboratoire et cette idée s'est effondrée.", "jaune"]], citation: "Chez nous, on ne se serre pas la main. On partage ses électrons. Par paires." } },
+    question: { type: "chasse", texte: "Sur le verso de Don Carbonio, une phrase a été recopiée avec une erreur. Touche le mot faux, puis corrige-le.",
+      mots: ["Ce", "qu'on", "voit", ":", "2", "électrons", "de", "cœur,", "4", "de", "valence,", "et", "3", "places", "libres."], faux: 12, correction: 4,
+      indice: "Le carbone a 4 poings, et chaque poing est une place libre : regarde le dessin de la carte." } }
+};
+
+// L'inventaire du Chimiodex C, H, O, N : 16 cartes de lignée, 9 molécules, 9 réactions, 6 cartes Système.
+const INVENTAIRE = {
+  lignees: ["H", "O", "C", "N"].flatMap((el) => ["base", "niveau1", "niveau2", "legendaire"].map((niv) => ({ el, niv }))),
+  molecules: ["H2", "O2", "N2", "H2O", "NH3", "CH4", "CO2", "CH3OH", "C2H6"],
+  reactions: [["feuH2", "Le décollage"], ["feuCH4", "La gazinière"], ["feuCH3OH", "Le carburant de course"], ["feuC2H6", "Le gros coup"], ["electrolyse", "Le démontage"], ["sabatier", "Mission Mars"], ["haber", "Nourrir le monde"], ["methanol", "Le carburant liquide"], ["photosynthese", "La légendaire"]],
+  systeme: [["chaleur", "🔥", "Chaleur"], ["electricite", "⚡", "Électricité"], ["lumiere", "☀", "Lumière"], ["fer", "Fe", "Fer"], ["nickel", "Ni", "Nickel"], ["cuivre", "Cu", "Cuivre"]]
+};
+const NIVEAUX = { base: "Base", niveau1: "Niveau 1", niveau2: "Niveau 2", legendaire: "Légendaire" };
+
+// Les étapes de la maquette : le début de l'île, avec deux questions de verso.
+const ETAPES = [
+  { type: "assembler", atomes: ["H", "H"], cible: "H2", question: "Deux hydrogènes. Quelle molécule ?" },
+  { type: "assembler", atomes: ["H", "H", "O"], cible: "H2O", question: "Deux hydrogènes, un oxygène. Quelle molécule ?" },
+  { type: "assembler", atomes: ["N", "H", "H", "H"], cible: "NH3", question: "Un azote, trois hydrogènes. Quelle molécule ?" },
+  { type: "assembler", atomes: ["H", "O"], cible: null, question: "Un hydrogène, un oxygène. Quelle molécule ? (Si aucune ne tient, dis-le.)", piege: true },
+  { type: "assembler", atomes: ["C", "H", "H", "H", "H"], cible: "CH4", question: "Un carbone, quatre hydrogènes. Quelle molécule ?" },
+  { type: "verso", element: "O", question: "Pour assembler O₂, il faut la carte Oxygène niveau 1. Elle se gagne avec une question de verso." },
+  { type: "assembler", atomes: ["O", "O"], cible: "O2", question: "Deux oxygènes. Chacun a deux gants : quelle molécule ?", revele: "Oxygène niveau 1 · la liaison double" },
+  { type: "reaction", reactifs: [[2, "H2"], [1, "O2"]], condition: "Chaleur", produits: [[2, "H2O"]], carte: "feuH2", question: "Deux H₂, un O₂ et l'étincelle. Qu'est-ce qui sort de la flamme, et combien ?" },
+  { type: "verso", element: "C", question: "Pour assembler CO₂, il faut la carte Carbone niveau 1. Elle se gagne avec une question de verso." },
+  { type: "assembler", atomes: ["C", "O", "O"], cible: "CO2", question: "Un carbone, deux oxygènes. Quelle molécule ?", revele: "Carbone niveau 1 · le double pacte" },
+  { type: "reaction", reactifs: [[1, "CH4"], [2, "O2"]], condition: "Chaleur", produits: [[1, "CO2"], [2, "H2O"]], carte: "feuCH4", question: "Un CH₄, deux O₂ et l'étincelle. Écris les produits avec leurs coefficients." }
+];
+
+/* ============ LIRE ET AFFICHER UNE FORMULE ============ */
+function rendre(texte) {               // "CH4 + 2 O2" → HTML avec indices et flèche
+  return texte.replace(/->/g, "→").replace(/([A-Z][a-z]?)(\d+)/g, "$1<sub>$2</sub>").replace(/\s*\+\s*/g, " + ").replace(/\s*→\s*/g, " → ");
+}
+function analyser(texte) {             // → { termes: [{coef, atomes:{H:2}}] } ou { erreur }
+  const termes = [];
+  for (const brut of texte.replace(/→/g, "->").split("+")) {
+    const t = brut.trim();
+    if (!t) return { erreur: "Il manque une molécule après un +." };
+    const m = t.match(/^(\d+)?\s*([A-Za-z][A-Za-z0-9]*)$/);
+    if (!m) return { erreur: "Je ne sais pas lire « " + t + " »." };
+    const coef = m[1] ? parseInt(m[1], 10) : 1;
+    const atomes = {};
+    const re = /([A-Z][a-z]?)(\d*)/g;
+    let pos = 0, mm;
+    while ((mm = re.exec(m[2]))) {
+      if (mm.index !== pos) return { erreur: "Je ne sais pas lire « " + m[2] + " »." };
+      pos = re.lastIndex;
+      if (!ELEMENTS[mm[1]]) return { erreur: "« " + mm[1] + " » n'est pas un élément du jeu (C, H, O, N)." };
+      atomes[mm[1]] = (atomes[mm[1]] || 0) + (mm[2] ? parseInt(mm[2], 10) : 1);
+    }
+    if (pos !== m[2].length) return { erreur: "Je ne sais pas lire « " + m[2] + " »." };
+    termes.push({ coef, atomes });
+  }
+  return { termes };
+}
+function compter(termes) {             // le compte total par élément
+  const total = {};
+  for (const t of termes) for (const el in t.atomes) total[el] = (total[el] || 0) + t.coef * t.atomes[el];
+  return total;
+}
+function cleAtomes(atomes) { return Object.keys(atomes).sort().map((k) => k + atomes[k]).join(""); }
+function compterListe(liste) { const a = {}; for (const el of liste) a[el] = (a[el] || 0) + 1; return a; }
+function memesComptes(a, b) { return cleAtomes(a) === cleAtomes(b); }
+function doublets(atomes) { let s = 0; for (const el in atomes) s += atomes[el] * ELEMENTS[el].gants; return s / 2; }
+// Une molécule où chaque atome engage tous ses gants existe-t-elle ? Il faut un nombre pair de gants
+// et qu'aucun atome n'en ait plus que tous les autres réunis.
+function moleculePossible(atomes) {
+  let total = 0, maxi = 0;
+  for (const el in atomes) { total += atomes[el] * ELEMENTS[el].gants; maxi = Math.max(maxi, ELEMENTS[el].gants); }
+  return total % 2 === 0 && maxi <= total - maxi;
+}
+const PAR_CLE = {}; for (const k in MOLECULES) PAR_CLE[cleAtomes(compter(analyser(MOLECULES[k].formule).termes))] = k;
+
+/* ============ L'ÉTAT ============ */
+let etape = 0;            // l'étape du parcours
+let etapeAffichee = 0;    // l'étape à l'écran : celle du parcours, ou celle qu'on révise
+const labo = { molecules: [], chaleur: 1, reactions: [], lignees: [] };
+// La boîte à quatre cases (CONNAISSANCES-ET-MEMOIRE.md 5.5) : les cases se comptent en jours.
+const DELAIS = [1, 3, 7, 21];                    // demain, trois jours, une semaine, trois semaines
+const boite = { jour: 1, cartes: [] };           // cartes : { etape, case (1 à 4), echeance (jour) }
+let revision = null;                             // { carte, oubli } pendant une révision, sinon null
+function etiquette(i) {
+  const e = ETAPES[i];
+  if (e.type === "assembler") return e.atomes.join(" + ") + " → ?";
+  if (e.type === "reaction") return e.reactifs.map(([c, f]) => (c > 1 ? c + " " : "") + f).join(" + ") + " + " + e.condition.toLowerCase() + " → ?";
+  return LIGNEES[e.element].base.code + ", le verso";
+}
+function ajouterALaBoite(i) {
+  if (boite.cartes.some((c) => c.etape === i)) return;
+  boite.cartes.push({ etape: i, case: 1, echeance: boite.jour + DELAIS[0] });
+  afficherBadge();
+}
+function aRevoir() { return boite.cartes.filter((c) => c.echeance <= boite.jour); }
+function afficherBadge() { $("badge-boite").textContent = aRevoir().length; }
+function afficherBoite() {
+  $("table").hidden = true; $("zone-saisie").hidden = true; $("zone-verso").hidden = true; $("retour").hidden = true; $("recompense").hidden = true; $("fin").hidden = true; $("album").hidden = true;
+  $("boite").hidden = false; $("jour").textContent = "jour " + boite.jour;
+  const cases = $("cases"); cases.innerHTML = "";
+  for (let n = 1; n <= 4; n++) {
+    const d = document.createElement("div"); d.className = "case";
+    d.innerHTML = '<div class="titre"><span>Case ' + n + '</span><span class="delai">' + ["demain", "3 jours", "1 semaine", "3 semaines"][n - 1] + "</span></div>";
+    const dedans = boite.cartes.filter((c) => c.case === n);
+    if (!dedans.length) { d.innerHTML += '<div class="vide">vide</div>'; }
+    for (const c of dedans) {
+      const f = document.createElement("div"); const due = c.echeance <= boite.jour; f.className = "fiche" + (due ? " due" : "");
+      const reste = c.echeance - boite.jour;
+      f.innerHTML = "<span>" + rendre(etiquette(c.etape)) + "</span>" + (due ? '<button type="button">Revoir</button>' : '<span class="quand">dans ' + reste + " j</span>");
+      if (due) f.querySelector("button").addEventListener("click", () => reviser(c));
+      d.appendChild(f);
+    }
+    cases.appendChild(d);
+  }
+  afficherBadge();
+  $("boite").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+let depuisAlbum = false;
+function possedees() {
+  let n = 4 + labo.lignees.length + labo.molecules.length + labo.reactions.length + 1;   // les 4 Bases et la Chaleur dès le départ
+  return n;
+}
+function afficherBadgeAlbum() { $("badge-album").textContent = possedees(); }
+function tuile(classe, grand, petit, cadre, action) {
+  const b = document.createElement(classe === "connue" ? "button" : "div"); b.className = "tuile " + classe;
+  if (classe === "connue") { b.type = "button"; b.style.setProperty("--tuile", cadre); b.addEventListener("click", action); }
+  b.innerHTML = '<span class="grand">' + grand + '</span><span class="petit">' + petit + "</span>";
+  return b;
+}
+function famille(titre, n, total, tuiles) {
+  const f = document.createElement("div"); f.className = "famille";
+  f.innerHTML = '<div class="titre"><span>' + titre + "</span><span>" + n + " / " + total + "</span></div>";
+  const g = document.createElement("div"); g.className = "tuiles-album"; tuiles.forEach((x) => g.appendChild(x)); f.appendChild(g);
+  return f;
+}
+function afficherAlbum() {
+  $("table").hidden = true; $("zone-saisie").hidden = true; $("zone-verso").hidden = true; $("retour").hidden = true; $("recompense").hidden = true; $("fin").hidden = true; $("boite").hidden = true;
+  $("album").hidden = false;
+  const F = $("familles"); F.innerHTML = "";
+  // les lignées
+  let n = 0; const tl = [];
+  for (const { el, niv } of INVENTAIRE.lignees) {
+    const L = LIGNEES[el]; const possede = niv === "base" || (niv === "niveau1" && labo.lignees.includes(el));
+    if (possede) { n++; tl.push(tuile("connue", el, L[niv].code + "<br>" + NIVEAUX[niv], L.cadre, () => montrer(carteElement(el, niv, false), L.cadre, L[niv].code + ", " + L.nom.toLowerCase() + " " + NIVEAUX[niv].toLowerCase() + "."))); }
+    else tl.push(tuile("inconnue", "?", ELEMENTS[el].nom + "<br>" + NIVEAUX[niv], null));
+  }
+  F.appendChild(famille("Les lignées", n, 16, tl));
+  // les molécules
+  n = 0; const tm = [];
+  for (const f of INVENTAIRE.molecules) {
+    if (labo.molecules.includes(f) && MOLECULES[f]) { n++; const m = MOLECULES[f]; tm.push(tuile("connue", rendre(f), m.nom.toLowerCase(), m.cadre, () => { montrer(carteMolecule(m), m.cadre, "Fais glisser l'illustration pour tourner autour de la molécule."); demarrer3D($("carte").querySelector("canvas"), m); })); }
+    else tm.push(tuile("inconnue", "?", "molécule", null));
+  }
+  F.appendChild(famille("Les molécules", n, 9, tm));
+  // les réactions
+  n = 0; const tr = [];
+  for (const [id, titre] of INVENTAIRE.reactions) {
+    if (labo.reactions.includes(id) && REACTIONS[id]) { n++; const r = REACTIONS[id]; tr.push(tuile("connue", "⚗", titre, r.cadre, () => montrer(carteReaction(r), r.cadre, r.nom.toLowerCase() + "."))); }
+    else tr.push(tuile("inconnue", "?", "réaction", null));
+  }
+  F.appendChild(famille("Les réactions", n, 9, tr));
+  // les cartes Système : seule la Chaleur est dans la maquette
+  n = 0; const ts = [];
+  for (const [id, signe, titre] of INVENTAIRE.systeme) {
+    if (id === "chaleur") { n++; ts.push(tuile("connue", signe, titre + " × " + labo.chaleur, "#f2a81d", () => montrer(carteChaleur(), "#f2a81d", "L'étincelle : obligatoire pour toute combustion."))); }
+    else ts.push(tuile("inconnue", "?", titre === "Fer" || titre === "Nickel" || titre === "Cuivre" ? "catalyseur" : "énergie", null));
+  }
+  F.appendChild(famille("Les cartes Système", n, 6, ts));
+  $("compte-album").textContent = possedees() + " / 40";
+  afficherBadgeAlbum();
+  $("album").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function montrer(html, cadre, note) {
+  depuisAlbum = true; arreterRotation();
+  const carte = $("carte"); carte.classList.remove("retournee"); carte.innerHTML = html; carte.style.setProperty("--cadre", cadre);
+  $("note-carte").textContent = "Touche la carte pour la retourner. " + note;
+  $("suivant").textContent = "Retour à l'album";
+  $("album").hidden = true; $("recompense").hidden = false;
+  $("recompense").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function carteChaleur() {
+  return '<div class="face recto"><div class="panneau">' +
+    '<div class="pastilles"><span class="pastille coul">ÉNERGIE</span><span class="coin">Carte Énergie</span></div>' +
+    '<div class="nom">CHALEUR<small>L\'ÉTINCELLE</small></div>' +
+    '<div class="illus" style="background:#fff3d6"><svg viewBox="0 0 600 300" role="img" aria-label="Une étincelle"><path d="M300 40q90 95 90 165a90 90 0 0 1-180 0q0-70 90-165Z" fill="#ff8a1f" stroke="#141210" stroke-width="6"/><path d="M300 125q45 50 45 85a45 45 0 0 1-90 0q0-35 45-85Z" fill="#ffd24a"/></svg></div>' +
+    '<div class="stats"><div class="stat"><div class="et">SE GAGNE</div><div class="va">En brûlant</div></div><div class="stat"><div class="et">SE DÉPENSE</div><div class="va">1 par usage</div></div><div class="stat"><div class="et">VITESSE</div><div class="va">−1 tour</div></div></div>' +
+    '<div class="capa"><div class="tete"><span class="type">EFFET</span><span class="cnom">ALLUMER</span></div><div class="ctexte">Obligatoire pour déclencher une combustion. Sans elle, le gaz et l\'oxygène cohabitent sans réagir.</div></div>' +
+    '<div class="capa"><div class="tete"><span class="type att">EFFET</span><span class="cnom">ACCÉLÉRER</span></div><div class="ctexte">Dépense une Chaleur supplémentaire pour retirer 1 tour à une réaction en cours.</div></div>' +
+    '<div class="pied"><span>Chimiodex · Système</span><span>↻ Retourne pour réviser</span></div></div></div>' +
+    '<div class="face verso"><div class="panneau"><div class="bande"><div class="t">CHALEUR</div><div class="l">ÉNERGIE · L\'ÉTINCELLE</div></div>' +
+    sections([["CE QU\'ELLE RÉVÈLE", "Une combustion ne démarre pas seule : il faut une étincelle pour lancer la première réaction, et la chaleur qu\'elle dégage entretient les suivantes.", ""], ["À RETENIR", "La Chaleur ne remplace pas l\'Électricité : chauffer de l\'eau ne la décompose pas, ça ne fait que de la vapeur.", "vert"]]) +
+    '<div class="pied"><span>Chimiodex · Système</span><span>↻ Retourne pour jouer</span></div></div></div>';
+}
+function reviser(carte) {
+  revision = { carte, oubli: false };
+  $("boite").hidden = true;
+  etapeAffichee = carte.etape;
+  afficherEtape();
+  $("progression").textContent = "Révision · case " + carte.case;
+}
+// Après une révision : où va la carte ?
+function ranger() {
+  const c = revision.carte;
+  if (revision.oubli) { c.case = 1; }
+  else { c.case = Math.min(4, c.case + 1); }
+  c.echeance = boite.jour + DELAIS[c.case - 1];
+  const texte = revision.oubli
+    ? "Oubliée au premier essai : la carte revient en case 1, à revoir demain. Rien n'est perdu."
+    : "Retrouvée : la carte passe en case " + c.case + ", à revoir dans " + DELAIS[c.case - 1] + " jour" + (DELAIS[c.case - 1] > 1 ? "s" : "") + ".";
+  $("note-carte").textContent = texte;
+  $("suivant").textContent = "Retour à la boîte";
+  afficherBadge();
+}
+const $ = (id) => document.getElementById(id);
+
+function afficherEtape() {
+  if (!revision) etapeAffichee = etape;
+  const e = ETAPES[etapeAffichee];
+  $("progression").textContent = "Étape " + (etapeAffichee + 1) + " / " + ETAPES.length;
+  $("retour").hidden = true; $("recompense").hidden = true; $("fin").hidden = true; $("boite").hidden = true; $("album").hidden = true;
+  $("zone-saisie").hidden = e.type === "verso"; $("zone-verso").hidden = e.type !== "verso";
+  $("table").hidden = e.type === "verso";
+  $("formule").value = ""; apercu();
+  if (e.type === "verso") return afficherVerso(e);
+  const posees = $("posees"); posees.innerHTML = "";
+  if (e.type === "assembler") {
+    $("eyebrow").textContent = "Sur la table" + (e.revele ? " · révélé par " + e.revele : "");
+    for (const el of e.atomes) posees.appendChild(carteAtome(el));
+    $("question").textContent = e.question;
+  } else {
+    $("eyebrow").textContent = "Dans le réacteur";
+    for (const [coef, f] of e.reactifs) posees.appendChild(chipMolecule(coef, f));
+    const cond = document.createElement("div"); cond.className = "cond";
+    cond.innerHTML = '<span class="ic" aria-hidden="true">🔥</span><span class="c">' + e.condition.toUpperCase() + "</span>";
+    posees.appendChild(cond);
+    $("question").textContent = e.question;
+  }
+  $("formule").focus({ preventScroll: true });
+}
+function afficherVerso(e) {
+  const L = LIGNEES[e.element], q = L.question;
+  $("verso-eyebrow").textContent = "Question de verso · " + L.base.code + ", " + L.nom.toLowerCase() + " base";
+  const cb = $("carte-base"); cb.classList.remove("retournee"); cb.innerHTML = carteElement(e.element, "base", true); cb.style.setProperty("--cadre", L.cadre);
+  $("verso-question").textContent = e.question + " " + q.texte;
+  const forme = $("verso-forme"); forme.innerHTML = "";
+  if (q.type === "nombres") {
+    const champs = document.createElement("div"); champs.className = "champs";
+    q.champs.forEach(([label], i) => {
+      const d = document.createElement("div"); d.className = "champ";
+      d.innerHTML = '<label for="nombre-' + i + '">' + label + '</label><input id="nombre-' + i + '" type="number" inputmode="numeric" min="0" max="20" autocomplete="off">';
+      champs.appendChild(d);
+    });
+    const b = document.createElement("button"); b.className = "bouton principal"; b.type = "button"; b.textContent = "Valider"; b.style.alignSelf = "flex-start";
+    b.addEventListener("click", () => validerNombres(e));
+    champs.appendChild(b); forme.appendChild(champs);
+    forme.querySelectorAll("input").forEach((inp) => inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); validerNombres(e); } }));
+  } else {
+    const mots = document.createElement("div"); mots.className = "mots"; mots.setAttribute("role", "group"); mots.setAttribute("aria-label", "la phrase à corriger");
+    q.mots.forEach((mot, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = mot;
+      b.addEventListener("click", () => chasser(e, i, b));
+      mots.appendChild(b);
+    });
+    forme.appendChild(mots);
+    const corr = document.createElement("div"); corr.className = "champ"; corr.id = "correction"; corr.hidden = true;
+    corr.innerHTML = '<label for="corrige">La bonne valeur</label><input id="corrige" type="number" inputmode="numeric" min="0" max="20" autocomplete="off"><button class="bouton principal" type="button" id="valider-correction">Valider</button>';
+    forme.appendChild(corr);
+    $("valider-correction").addEventListener("click", () => validerCorrection(e));
+    $("corrige").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); validerCorrection(e); } });
+  }
+}
+function validerNombres(e) {
+  const q = LIGNEES[e.element].question;
+  const valeurs = q.champs.map((c, i) => parseInt($("nombre-" + i).value, 10));
+  if (valeurs.some((v) => Number.isNaN(v))) return retour("indice", "<p>Écris un nombre dans chaque case.</p>");
+  const faux = q.champs.map(([label, attendu], i) => valeurs[i] !== attendu ? label : null).filter(Boolean);
+  if (faux.length) return retour("faux", "<p>Pas encore pour : " + faux.join(", ") + ".</p><p>" + q.indice + "</p>");
+  gagnerVerso(e);
+}
+function chasser(e, i, bouton) {
+  const q = LIGNEES[e.element].question;
+  if (i !== q.faux) { bouton.classList.add("juste"); setTimeout(() => bouton.classList.remove("juste"), 900); return retour("indice", "<p>« " + q.mots[i] + " » est juste. Cherche encore : une seule valeur a été changée.</p>"); }
+  bouton.classList.add("faux"); $("retour").hidden = true;
+  $("correction").hidden = false; $("corrige").focus({ preventScroll: true });
+}
+function validerCorrection(e) {
+  const q = LIGNEES[e.element].question;
+  const v = parseInt($("corrige").value, 10);
+  if (Number.isNaN(v)) return retour("indice", "<p>Écris la bonne valeur.</p>");
+  if (v !== q.correction) return retour("faux", "<p>Ce n'est pas ça.</p><p>" + q.indice + "</p>");
+  gagnerVerso(e);
+}
+function gagnerVerso(e) {
+  const L = LIGNEES[e.element];
+  if (!labo.lignees.includes(e.element)) labo.lignees.push(e.element);
+  $("retour").hidden = true; $("zone-verso").hidden = true;
+  const carte = $("carte"); carte.classList.remove("retournee"); arreterRotation();
+  carte.innerHTML = carteElement(e.element, "niveau1", false); carte.style.setProperty("--cadre", L.cadre);
+  $("note-carte").textContent = "Révélation de " + L.base.code + " : " + L.niveau1.code + ". " + L.niveau1.revelation + ". Touche la carte pour la retourner.";
+  afficherLabo();
+  $("recompense").hidden = false; $("suivant").textContent = "Étape suivante";
+  if (revision) ranger(); else ajouterALaBoite(etape);
+  $("recompense").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+// Le dessin du modèle en couches (Base) ou de Lewis (Niveau 1), en SVG.
+function svgCouches(el) {
+  const L = LIGNEES[el]; let s = '<svg viewBox="0 0 600 300" role="img" aria-label="Modèle en couches : ' + L.couches.join(" + ") + ' électrons"><circle cx="300" cy="150" r="22" fill="#141210"/><text x="300" y="158" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Atkinson Hyperlegible, sans-serif">' + el + "</text>";
+  const places = [2, 8];
+  L.couches.forEach((n, k) => {
+    const r = 62 + k * 58; s += '<circle cx="300" cy="150" r="' + r + '" fill="none" stroke="#141210" stroke-width="3"/>';
+    for (let i = 0; i < places[k]; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / places[k], x = 300 + r * Math.cos(a), y = 150 + r * Math.sin(a);
+      s += i < n ? '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="#f2a81d" stroke="#141210" stroke-width="2.5"/>'
+                 : '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="9" fill="#fffaf0" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="3 3"/>';
+    }
+  });
+  return s + '<text x="300" y="290" text-anchor="middle" font-size="18" font-family="Atkinson Hyperlegible, sans-serif" fill="#4a3f33">plein : électron · pointillé : place libre</text></svg>';
+}
+function svgLewis(el) {
+  const L = LIGNEES[el], w = L.niveau1.lewis; const cotes = [[300, 70], [380, 150], [300, 230], [220, 150]];
+  let s = '<svg viewBox="0 0 600 300" role="img" aria-label="Modèle de Lewis : ' + w.celibataires + ' électrons célibataires, ' + w.doublets + ' doublets"><text x="300" y="175" text-anchor="middle" font-size="90" font-weight="700" fill="#141210" font-family="Bangers, Impact, sans-serif">' + el + "</text>";
+  let k = 0;
+  for (let i = 0; i < w.doublets; i++, k++) { const [x, y] = cotes[k]; const h = k % 2 === 0; s += '<circle cx="' + (x - (h ? 12 : 0)) + '" cy="' + (y - (h ? 0 : 12)) + '" r="9" fill="#141210"/><circle cx="' + (x + (h ? 12 : 0)) + '" cy="' + (y + (h ? 0 : 12)) + '" r="9" fill="#141210"/>'; }
+  for (let i = 0; i < w.celibataires; i++, k++) { const [x, y] = cotes[k]; s += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#f2a81d" stroke="#141210" stroke-width="2.5"/>'; }
+  return s + '<text x="300" y="290" text-anchor="middle" font-size="18" font-family="Atkinson Hyperlegible, sans-serif" fill="#4a3f33">noir : doublet non liant · doré : célibataire, cherche un partenaire</text></svg>';
+}
+function carteElement(el, niveau, masquer) {
+  const L = LIGNEES[el], c = L[niveau], base = niveau === "base";
+  const versoSections = (base && masquer ? [["CE QUE LE MODÈLE RÉVÈLE", "▒▒▒▒▒▒▒▒▒▒▒▒ C'est la phrase de la question : à toi de la retrouver.", "bleu"]] : base ? [["CE QUE LE MODÈLE RÉVÈLE", c.verso.cle, "bleu"]] : []).concat(c.verso.sections);
+  const lignee = L.lignee;
+  return '<div class="face recto"><div class="panneau">' +
+    '<div class="pastilles"><span>' + (base ? '<span class="pastille coul">BASE</span>' : '<span class="pastille coul">NIVEAU 1</span> <span class="pastille">RÉVÉLATION DE ' + L.base.code + "</span>") + '</span><span class="coin">' + L.numero + "</span></div>" +
+    '<div class="nom">' + c.code + "<small>" + c.surnom + "</small></div>" +
+    '<div class="illus" style="background:#ece6da">' + (base ? svgCouches(el) : svgLewis(el)) + "</div>" +
+    '<div class="stats">' + c.stats.map(([e, v]) => '<div class="stat"><div class="et">' + e + '</div><div class="va">' + v + "</div></div>").join("") + "</div>" +
+    c.capas.map(([ty, n, x]) => '<div class="capa"><div class="tete"><span class="type ' + (ty === "ATTAQUE" ? "att" : "") + '">' + ty + '</span><span class="cnom">' + n + '</span></div><div class="ctexte">' + x + "</div></div>").join("") +
+    '<div class="pied"><span>Chimiodex · Lignée ' + lignee + " · " + (base ? "1" : "2") + ' / 4</span><span>↻ Retourne pour réviser</span></div></div></div>' +
+    '<div class="face verso"><div class="panneau"><div class="bande"><div class="t">' + c.code + ' <span style="font-family:var(--texte);font-size:12px">' + L.nom + '</span></div><div class="l">' + c.verso.ligne + "</div></div>" +
+    sections(versoSections) + '<div class="citation">« ' + c.verso.citation + " »</div>" +
+    '<div class="pied"><span>Chimiodex · Lignée ' + lignee + '</span><span>↻ Retourne pour jouer</span></div></div></div>';
+}
+function carteAtome(el) {
+  const d = document.createElement("div"); d.className = "atome";
+  d.innerHTML = '<span class="sym">' + el + '</span><span class="nomat">' + ELEMENTS[el].nom + '</span><span class="gants" title="' + ELEMENTS[el].gants + ' gant(s)">' + '<span class="gant"></span>'.repeat(ELEMENTS[el].gants) + "</span>";
+  return d;
+}
+function chipMolecule(coef, f) {
+  const d = document.createElement("div"); d.className = "molchip";
+  d.innerHTML = '<span class="f">' + (coef > 1 ? coef + " " : "") + rendre(f) + '</span><span class="c">' + MOLECULES[f].nom.toLowerCase() + "</span>";
+  return d;
+}
+function apercu() {
+  const v = $("formule").value.trim();
+  $("apercu").innerHTML = v ? '<span class="formule-lue">' + rendre(v) + '</span><span class="caret"></span>' : '<span class="vide">Écris la formule avec les tuiles ou le clavier</span>';
+}
+function afficherLabo() {
+  const chips = $("chips"); chips.innerHTML = "";
+  for (const el of ["H", "O", "C", "N"]) { const c = document.createElement("span"); c.className = "chip"; c.textContent = el + " base"; chips.appendChild(c); }
+  const nrj = document.createElement("span"); nrj.className = "chip nrj"; nrj.textContent = "🔥 Chaleur × " + labo.chaleur; chips.appendChild(nrj);
+  for (const el of labo.lignees) { const c = document.createElement("span"); c.className = "chip"; c.style.background = "var(--vert-pale)"; c.textContent = el + " niveau 1"; chips.appendChild(c); }
+  for (const f of labo.molecules) { const c = document.createElement("span"); c.className = "chip mol"; c.innerHTML = rendre(f); chips.appendChild(c); }
+  afficherBadgeAlbum();
+  $("compte").textContent = labo.molecules.length + " molécule" + (labo.molecules.length > 1 ? "s" : "") + (labo.reactions.length ? ", " + labo.reactions.length + " réaction" + (labo.reactions.length > 1 ? "s" : "") : "");
+}
+
+/* ============ LES TUILES ============ */
+const TUILES = ["C", "H", "O", "N", "2", "3", "4", "6", "7", "+", "→", "⌫", "aucune", "Valider"];
+for (const t of TUILES) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+  if (t === "aucune") b.className = "large";
+  if (t === "Valider") b.className = "valider";
+  b.addEventListener("click", () => {
+    const inp = $("formule");
+    if (t === "Valider") return valider();
+    if (t === "⌫") { inp.value = inp.value.slice(0, -1); }
+    else if (t === "aucune") { inp.value = "aucune"; }
+    else if (t === "→") { inp.value = inp.value.replace(/\s*$/, "") + " -> "; }
+    else if (t === "+") { inp.value = inp.value.replace(/\s*$/, "") + " + "; }
+    else if (/\d/.test(t) && /(^|[\s+>])$/.test(inp.value)) { inp.value += t + " "; }   // un chiffre en début de terme : coefficient
+    else inp.value += t;
+    apercu();
+  });
+  $("tuiles").appendChild(b);
+}
+$("formule").addEventListener("input", apercu);
+$("formule").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); valider(); } });
+
+/* ============ VÉRIFIER ============ */
+function retour(classe, html) { if (classe === "faux" && revision) revision.oubli = true; const r = $("retour"); r.className = "retour " + classe; r.innerHTML = html; r.hidden = false; r.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+function tableau(entetes, lignes) {
+  return "<table><thead><tr><th>Élément</th><th>" + entetes[0] + "</th><th>" + entetes[1] + "</th></tr></thead><tbody>" +
+    lignes.map(([el, a, b]) => "<tr><td>" + el + " · " + ELEMENTS[el].nom + "</td><td>" + a + '</td><td class="' + (a === b ? "" : "ko") + '">' + b + "</td></tr>").join("") + "</tbody></table>";
+}
+function valider() {
+  const e = ETAPES[etapeAffichee];
+  const texte = $("formule").value.trim();
+  if (!texte) return retour("indice", "<p>Écris quelque chose d'abord. Les gants sous chaque atome disent combien de poignées de main il doit donner.</p>");
+  if (e.type === "assembler") return validerAssemblage(e, texte);
+  return validerReaction(e, texte);
+}
+function validerAssemblage(e, texte) {
+  const surLaTable = compterListe(e.atomes);
+  if (/^aucune$/i.test(texte)) {
+    if (!moleculePossible(surLaTable)) return gagner(e, null);
+    return retour("faux", "<p>Pourtant tous les électrons peuvent s'apparier ici : " + Object.keys(surLaTable).map((el) => el + " donne " + ELEMENTS[el].gants + " gant" + (ELEMENTS[el].gants > 1 ? "s" : "")).join(", ") + ". Cherche la molécule.</p>");
+  }
+  const lu = analyser(texte);
+  if (lu.erreur) return retour("indice", "<p>" + lu.erreur + "</p>");
+  if (lu.termes.length > 1) return retour("indice", "<p>Une seule molécule à la fois ici : pas de +.</p>");
+  if (lu.termes[0].coef !== 1) return retour("indice", "<p>Pas de coefficient pour assembler une molécule : écris seulement sa formule.</p>");
+  const dedans = lu.termes[0].atomes;
+  if (!memesComptes(dedans, surLaTable)) {
+    const els = [...new Set([...Object.keys(surLaTable), ...Object.keys(dedans)])].sort();
+    return retour("faux", "<p>Compare avec la table. Rien n'est perdu, corrige et revalide.</p>" + tableau(["Sur la table", "Dans ta formule"], els.map((el) => [el, surLaTable[el] || 0, dedans[el] || 0])));
+  }
+  if (!moleculePossible(dedans)) {
+    const gants = Object.keys(dedans).map((el) => dedans[el] * ELEMENTS[el].gants);
+    return retour("faux", "<p>Les comptes sont bons, mais compte les électrons à apparier : " + gants.join(" + ") + " = " + gants.reduce((a, b) => a + b, 0) + ", un nombre impair. Une liaison en prend deux : il en reste un <b>célibataire</b>. Ce n'est pas une molécule stable, c'est un radical.</p><p>Si c'est ce que tu penses, réponds « aucune ».</p>");
+  }
+  const f = PAR_CLE[cleAtomes(dedans)];
+  if (!f) return retour("indice", "<p>Les comptes sont bons, mais cette molécule n'est pas encore dans le jeu.</p>");
+  gagner(e, f);
+}
+function validerReaction(e, texte) {
+  if (/^aucune$/i.test(texte)) return retour("faux", "<p>Avec l'étincelle, ça brûle. Écris ce qui sort : les mêmes atomes, autrement assemblés.</p>");
+  const lu = analyser(texte);
+  if (lu.erreur) return retour("indice", "<p>" + lu.erreur + "</p>");
+  const gauche = {}; for (const [coef, f] of e.reactifs) { const a = compter(analyser(MOLECULES[f].formule).termes); for (const el in a) gauche[el] = (gauche[el] || 0) + coef * a[el]; }
+  const droite = compter(lu.termes);
+  const els = [...new Set([...Object.keys(gauche), ...Object.keys(droite)])].sort();
+  const pg = doublets(gauche), pd = doublets(droite);
+  if (!memesComptes(gauche, droite)) {
+    return retour("faux", "<p><b>Règle de Lavoisier</b> : les atomes se conservent. Compte-les des deux côtés, puis corrige.</p>" + tableau(["Avant", "Après"], els.map((el) => [el, gauche[el] || 0, droite[el] || 0])) + "<p class=\"note\">Points : " + pg + " avant, " + pd + " après. Un bilan juste garde les points.</p>");
+  }
+  // Les atomes sont conservés : est-ce bien ce que donne cette réaction ?
+  const attendu = e.produits.map(([c, f]) => c + ":" + cleAtomes(compter(analyser(MOLECULES[f].formule).termes))).sort().join("|");
+  const obtenu = lu.termes.map((t) => t.coef + ":" + cleAtomes(t.atomes)).sort().join("|");
+  if (attendu !== obtenu) {
+    const inconnues = lu.termes.filter((t) => !PAR_CLE[cleAtomes(t.atomes)]);
+    return retour("faux", "<p>Lavoisier est content : " + pg + " points avant, " + pd + " après, et chaque élément est conservé.</p><p>" + (inconnues.length ? "Mais une de tes molécules n'existe pas dans le jeu : regarde les gants." : "Mais ce n'est pas ce que fabrique cette flamme. Pense aux molécules que tu as déjà gagnées.") + "</p>");
+  }
+  gagner(e, null);
+}
+
+/* ============ GAGNER : LA CARTE ============ */
+function gagner(e, f) {
+  $("retour").hidden = true; $("zone-saisie").hidden = true;
+  const carte = $("carte"); carte.classList.remove("retournee"); arreterRotation();
+  if (e.type === "assembler" && f) {
+    if (!labo.molecules.includes(f)) labo.molecules.push(f);
+    carte.innerHTML = carteMolecule(MOLECULES[f]);
+    carte.style.setProperty("--cadre", MOLECULES[f].cadre);
+    demarrer3D(carte.querySelector("canvas"), MOLECULES[f]);
+    $("note-carte").textContent = "Touche la carte pour la retourner. Fais glisser l'illustration pour tourner autour de la molécule.";
+  } else if (e.type === "assembler") {
+    carte.innerHTML = carteAucune(e);
+    carte.style.setProperty("--cadre", "#7f8a86");
+    $("note-carte").textContent = "Bien vu : un électron restait célibataire. Touche la carte pour la retourner.";
+  } else {
+    const r = REACTIONS[e.carte];
+    if (!revision) { labo.reactions.push(e.carte); labo.chaleur += parseInt(r.energie, 10) - 1; }   // l'étincelle dépensée, puis le gain
+    for (const [, pf] of e.produits) if (!labo.molecules.includes(pf)) labo.molecules.push(pf);
+    carte.innerHTML = carteReaction(r);
+    carte.style.setProperty("--cadre", r.cadre);
+    $("note-carte").textContent = "Réaction gagnée : une Chaleur dépensée pour l'étincelle, " + r.energie + " gagnées. Touche la carte pour la retourner.";
+  }
+  afficherLabo();
+  $("recompense").hidden = false;
+  $("suivant").textContent = etape + 1 < ETAPES.length ? "Étape suivante" : "Voir le bilan";
+  if (revision) ranger(); else ajouterALaBoite(etape);
+  $("recompense").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+function sections(liste) { return liste.map(([t, x, st]) => '<div class="section ' + st + '"><div class="st">' + t + '</div><div class="sx">' + x + "</div></div>").join(""); }
+function carteMolecule(m) {
+  return '<div class="face recto"><div class="panneau">' +
+    '<div class="pastilles"><span><span class="pastille coul">MOLÉCULE</span> <span class="pastille">POINTS ' + m.points + '</span></span><span class="coin">' + rendre(m.formule) + "</span></div>" +
+    '<div class="nom">' + m.nom + "<small>" + m.surnom + "</small></div>" +
+    '<div class="illus"><canvas width="600" height="300" aria-label="Modèle de la molécule en trois dimensions"></canvas><span class="legende">glisser pour tourner</span></div>' +
+    '<div class="stats">' + m.stats.map(([e, v]) => '<div class="stat"><div class="et">' + e + '</div><div class="va">' + v + "</div></div>").join("") + "</div>" +
+    m.capas.map(([ty, n, x]) => '<div class="capa"><div class="tete"><span class="type ' + (ty === "ATTAQUE" ? "att" : "") + '">' + ty + '</span><span class="cnom">' + n + '</span></div><div class="ctexte">' + x + "</div></div>").join("") +
+    '<div class="pied"><span>Chimiodex · Molécules de départ</span><span>↻ Retourne pour réviser</span></div></div></div>' +
+    '<div class="face verso"><div class="panneau"><div class="bande"><div class="t">' + m.nom + ' <span style="font-family:var(--texte);font-size:12px">' + rendre(m.formule) + '</span></div><div class="l">' + m.verso.ligne + "</div></div>" +
+    sections(m.verso.sections) + '<div class="citation">« ' + m.verso.citation + " »</div>" +
+    '<div class="pied"><span>Chimiodex · Molécules de départ</span><span>↻ Retourne pour jouer</span></div></div></div>';
+}
+function carteAucune(e) {
+  const gants = e.atomes.map((el) => ELEMENTS[el].gants);
+  return '<div class="face recto"><div class="panneau">' +
+    '<div class="pastilles"><span class="pastille coul">AUCUNE MOLÉCULE</span><span class="coin">' + e.atomes.join(" + ") + "</span></div>" +
+    '<div class="nom">L\'ÉLECTRON CÉLIBATAIRE<small>' + gants.join(" + ") + " = " + gants.reduce((a, b) => a + b, 0) + ", impair</small></div>" +
+    '<div class="illus" style="background:#ece6da"><svg viewBox="0 0 600 300" role="img" aria-label="Un oxygène et un hydrogène : une main reste tendue"><circle cx="230" cy="150" r="70" fill="#d6453d" stroke="#141210" stroke-width="5"/><circle cx="400" cy="150" r="46" fill="#f4f4f4" stroke="#141210" stroke-width="5"/><line x1="300" y1="150" x2="354" y2="150" stroke="#141210" stroke-width="10" stroke-linecap="round"/><line x1="160" y1="150" x2="100" y2="150" stroke="#b3261e" stroke-width="10" stroke-linecap="round" stroke-dasharray="4 14"/><text x="20" y="110" font-size="24" font-weight="700" fill="#b3261e" font-family="Atkinson Hyperlegible, sans-serif">électron célibataire</text></svg></div>' +
+    '<div class="capa"><div class="tete"><span class="type">TALENT</span><span class="cnom">APPARIER LES ÉLECTRONS</span></div><div class="ctexte">Une liaison met en commun deux électrons, un de chaque atome. Si le total des électrons à apparier est impair, l\'un d\'eux reste célibataire : pas de molécule stable.</div></div>' +
+    '<div class="capa"><div class="tete"><span class="type att">ATTAQUE</span><span class="cnom">LE RADICAL</span></div><div class="ctexte">Une espèce qui porte un électron célibataire est un radical : HO existe un instant dans une flamme, puis attrape le premier atome qui passe.</div></div>' +
+    '<div class="pied"><span>Chimiodex · Le laboratoire</span><span>↻ Retourne pour réviser</span></div></div></div>' +
+    '<div class="face verso"><div class="panneau"><div class="bande"><div class="t">L\'ÉLECTRON CÉLIBATAIRE</div><div class="l">RADICAL · ÉLECTRONS À APPARIER</div></div>' +
+    sections([["CE QUE ÇA RÉVÈLE", "Chaque liaison apparie deux électrons, un de chaque atome. Pour une molécule, il faut un nombre pair d'électrons à apparier, et aucun atome qui en demande plus que tous les autres réunis.", ""], ["À RETENIR", "H apparie 1 électron, O 2, N 3, C 4 : ce sont les gants des cartes et les trous des boules de la paillasse.", "vert"], ["LE SAIS-TU ?", "Le radical HO existe dans l'air : il nettoie l'atmosphère en attaquant les polluants, puis disparaît en une seconde. On l'appelle le détergent de l'atmosphère.", "jaune"]]) +
+    '<div class="pied"><span>Chimiodex · Le laboratoire</span><span>↻ Retourne pour jouer</span></div></div></div>';
+}
+function carteReaction(r) {
+  return '<div class="face recto"><div class="panneau">' +
+    '<div class="pastilles"><span class="pastille coul">RÉACTION</span><span class="coin">' + rendre(r.equation) + "</span></div>" +
+    '<div class="nom">' + r.nom + "<small>" + r.surnom + "</small></div>" +
+    '<div class="illus" style="background:#fff3d6"><svg viewBox="0 0 600 300" role="img" aria-label="Une flamme"><path d="M300 30q110 110 110 180a110 110 0 0 1-220 0q0-70 110-180Z" fill="#ff8a1f" stroke="#141210" stroke-width="6"/><path d="M300 120q55 60 55 100a55 55 0 0 1-110 0q0-40 55-100Z" fill="#ffd24a"/><text x="300" y="285" text-anchor="middle" font-size="30" font-weight="700" font-family="Atkinson Hyperlegible, sans-serif" fill="#141210">' + r.equation.replace("->", "→") + "</text></svg></div>" +
+    '<div class="stats"><div class="stat"><div class="et">ÉNERGIE</div><div class="va">' + r.energie + '</div></div><div class="stat"><div class="et">DURÉE</div><div class="va">' + r.duree + '</div></div><div class="stat"><div class="et">CONDITION</div><div class="va">' + r.condition + "</div></div></div>" +
+    '<div class="capa"><div class="tete"><span class="type">GAIN</span><span class="cnom">BILAN</span></div><div class="ctexte">Cette réaction rapporte ' + r.energie.slice(1) + " cartes Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.</div></div>" +
+    '<div class="capa"><div class="tete"><span class="type att">DANS LA VRAIE VIE</span><span class="cnom">OÙ LA CROISE-T-ON</span></div><div class="ctexte">' + r.vraieVie + "</div></div>" +
+    '<div class="pied"><span>Chimiodex · Réactions</span><span>↻ Retourne pour réviser</span></div></div></div>' +
+    '<div class="face verso"><div class="panneau"><div class="bande"><div class="t">' + r.nom + '</div><div class="l">RÉACTION · ' + r.equation.replace("->", "→") + "</div></div>" + sections(r.verso) +
+    '<div class="citation">« ' + r.citation + " »</div><div class=\"pied\"><span>Chimiodex · Réactions</span><span>↻ Retourne pour jouer</span></div></div></div>";
+}
+// Toucher la carte la retourne ; glisser sur l'illustration tourne la molécule (voir plus bas).
+$("carte").addEventListener("click", (ev) => { if (ev.target.closest(".illus") && aGlisse) { aGlisse = false; return; } $("carte").classList.toggle("retournee"); });
+$("carte-base").addEventListener("click", () => $("carte-base").classList.toggle("retournee"));
+$("suivant").addEventListener("click", () => { arreterRotation(); if (depuisAlbum) { depuisAlbum = false; afficherAlbum(); return; } if (revision) { revision = null; afficherBoite(); return; } etape += 1; if (etape < ETAPES.length) afficherEtape(); else finir(); });
+$("ouvrir-boite").addEventListener("click", () => { arreterRotation(); revision = null; depuisAlbum = false; afficherBoite(); });
+$("ouvrir-album").addEventListener("click", () => { arreterRotation(); revision = null; afficherAlbum(); });
+$("fermer-album").addEventListener("click", () => { depuisAlbum = false; if (etape >= ETAPES.length) finir(); else afficherEtape(); });
+$("fermer-boite").addEventListener("click", () => { revision = null; if (etape >= ETAPES.length) finir(); else afficherEtape(); });
+$("jour-suivant").addEventListener("click", () => { boite.jour += 1; afficherBoite(); });
+function finir() {
+  $("table").hidden = true; $("zone-saisie").hidden = true; $("zone-verso").hidden = true; $("recompense").hidden = true; $("retour").hidden = true; $("boite").hidden = true; $("album").hidden = true;
+  $("progression").textContent = "Fin de la maquette";
+  $("fin").innerHTML = '<div class="grand">' + labo.molecules.length + " molécules, " + labo.reactions.length + " réactions, " + labo.lignees.length + ' cartes de lignée</div><p>Dans le jeu, l\'île continue : l\'électrolyse, Sabatier, le méthanol, l\'azote et son triple verrou, Haber, et la photosynthèse au sommet. Les onze cartes gagnées sont dans la boîte : elles reviendront te poser leur question, demain d\'abord.</p><p class="note">Ce que la maquette ne fait pas encore : l\'écran large en deux volets, et les cartes au-delà de la onzième étape.</p><button class="bouton principal" id="rejouer">Rejouer depuis le début</button>';
+  $("fin").hidden = false;
+  $("rejouer").addEventListener("click", () => { etape = 0; labo.molecules = []; labo.reactions = []; labo.lignees = []; labo.chaleur = 1; boite.jour = 1; boite.cartes = []; revision = null; afficherBadge(); afficherLabo(); afficherEtape(); });
+}
+
+/* ============ LA MOLÉCULE EN 3D (canvas, sans bibliothèque) ============ */
+let anim = null, aGlisse = false;
+function arreterRotation() { if (anim) cancelAnimationFrame(anim); anim = null; }
+function demarrer3D(canvas, m) {
+  const ctx = canvas.getContext("2d");
+  let yaw = 0.6, pitch = 0.35, derniere = null, auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ECHELLE = 95;                       // pixels par ångström, dans un dessin de 600 × 300
+  function projeter([el, x, y, z]) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;        // rotation autour de l'axe vertical
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;       // puis autour de l'axe horizontal
+    const k = 1 + z2 * 0.12;                                   // un peu de perspective
+    return { el, X: 300 + x1 * ECHELLE * k, Y: 150 - y2 * ECHELLE * k, Z: z2, k };
+  }
+  function dessiner() {
+    ctx.clearRect(0, 0, 600, 300);
+    const pts = m.atomes.map(projeter);
+    // les liaisons d'abord, puis les atomes de l'arrière vers l'avant
+    for (const [a, b, ordre] of m.liaisons) {
+      const A = pts[a], B = pts[b], dx = B.X - A.X, dy = B.Y - A.Y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+      for (let i = 0; i < ordre; i++) {
+        const d = (i - (ordre - 1) / 2) * 11;
+        ctx.beginPath(); ctx.moveTo(A.X + nx * d, A.Y + ny * d); ctx.lineTo(B.X + nx * d, B.Y + ny * d);
+        ctx.lineWidth = 9; ctx.strokeStyle = "#141210"; ctx.lineCap = "round"; ctx.stroke();
+        ctx.lineWidth = 5; ctx.strokeStyle = "#cfc8bb"; ctx.stroke();
+      }
+    }
+    for (const p of [...pts].sort((u, v) => u.Z - v.Z)) {
+      const r = ELEMENTS[p.el].rayon * ECHELLE * 0.9 * p.k;
+      const g = ctx.createRadialGradient(p.X - r * 0.35, p.Y - r * 0.35, r * 0.1, p.X, p.Y, r);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, ELEMENTS[p.el].couleur); g.addColorStop(1, ELEMENTS[p.el].couleur);
+      ctx.beginPath(); ctx.arc(p.X, p.Y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#141210"; ctx.stroke();
+      ctx.fillStyle = p.el === "H" ? "#141210" : "#fff"; ctx.font = "700 " + Math.round(r * 0.9) + "px Atkinson Hyperlegible, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.el, p.X, p.Y + 1);
+    }
+  }
+  function boucle() { if (auto) yaw += 0.006; dessiner(); anim = requestAnimationFrame(boucle); }
+  canvas.addEventListener("pointerdown", (ev) => { derniere = [ev.clientX, ev.clientY]; aGlisse = false; canvas.setPointerCapture(ev.pointerId); });
+  canvas.addEventListener("pointermove", (ev) => {
+    if (!derniere) return;
+    const dx = ev.clientX - derniere[0], dy = ev.clientY - derniere[1];
+    if (Math.abs(dx) + Math.abs(dy) > 4) { aGlisse = true; auto = false; }
+    yaw += dx * 0.012; pitch = Math.max(-1.4, Math.min(1.4, pitch + dy * 0.012)); derniere = [ev.clientX, ev.clientY];
+  });
+  canvas.addEventListener("pointerup", () => { derniere = null; });
+  canvas.addEventListener("pointercancel", () => { derniere = null; });
+  arreterRotation(); boucle();
+}
+
+// La partie survit à une mise à jour de la page : le viseur garde l'étape et le laboratoire, et les redonne au démarrage.
+function instantane() { return { etape, labo: JSON.parse(JSON.stringify(labo)), boite: JSON.parse(JSON.stringify(boite)) }; }
+function demarrer(sauve) {
+  if (sauve && Number.isInteger(sauve.etape) && sauve.labo) {
+    etape = Math.min(sauve.etape, ETAPES.length);
+    labo.molecules = Array.isArray(sauve.labo.molecules) ? sauve.labo.molecules.filter((f) => MOLECULES[f]) : [];
+    labo.reactions = Array.isArray(sauve.labo.reactions) ? sauve.labo.reactions.filter((r) => REACTIONS[r]) : [];
+    labo.lignees = Array.isArray(sauve.labo.lignees) ? sauve.labo.lignees.filter((l) => LIGNEES[l]) : [];
+    labo.chaleur = Number.isInteger(sauve.labo.chaleur) ? sauve.labo.chaleur : 1;
+    if (sauve.boite && Array.isArray(sauve.boite.cartes)) {
+      boite.jour = Number.isInteger(sauve.boite.jour) ? sauve.boite.jour : 1;
+      boite.cartes = sauve.boite.cartes.filter((c) => Number.isInteger(c.etape) && c.etape < ETAPES.length && c.case >= 1 && c.case <= 4 && Number.isInteger(c.echeance));
+    }
+  }
+  afficherBadge();
+  afficherLabo();
+  if (etape >= ETAPES.length) finir(); else afficherEtape();
+}
+try { window.claude?.hot?.snapshot?.(instantane); } catch (e) { /* hors du viseur : rien à faire */ }
+if (window.claude?.hot?.ready) window.claude.hot.ready(demarrer); else demarrer(window.claude?.hot?.data ?? null);
+</script>
+
+</body>
+</html>
