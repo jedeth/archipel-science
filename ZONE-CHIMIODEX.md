@@ -1,0 +1,231 @@
+# Zone « Chimiodex » — le jeu de cartes de chimie, sur écran et en carton
+
+Ce document complète `CADRAGE.md`, `LIGNE-CHIMIE-EAU.md` et `CONNAISSANCES-ET-MEMOIRE.md` (section 5.5, la boîte à cartes). Rédigé le 25 novembre 2026.
+État : **proposition, à valider par Jérôme**. Aucun code.
+
+---
+
+## 1. D'où vient cette zone
+
+Jérôme a créé sur claude.ai, en novembre 2026, le **Chimiodex** : une famille de jeux de cartes façon Pokémon (chimie, physique et maths de lycée, jeux Junior CE2-CM1), avec son générateur de planches à imprimer. L'archive et le générateur sont dans `/opt/algebre/docs/Chimiodex` et `/opt/algebre/docs/generateur-chimiodex` sur le serveur ; ils ne sont pas dans ce dépôt.
+
+Décisions de Jérôme du 25 novembre :
+
+- on commence avec **quatre éléments : C, H, O, N** ;
+- le joueur **commence avec les éléments simples**, **gagne les molécules en réussissant le bilan stœchiométrique**, et **accède aux réactions** de proche en proche ;
+- les cartes doivent pouvoir **se jouer** et **se voir** en numérique ;
+- le joueur répond en **écrivant la formule** ; en bonus, la molécule trouvée se montre **en 3D** et l'on peut tourner autour.
+
+Ce document fait trois choses : il relève ce que l'archive contient déjà pour C, H, O, N (section 2), il propose les règles du jeu, communes à la table et à l'écran (sections 3 à 5), et il dit ce qu'il faudrait construire (sections 6 à 8).
+
+## 2. Ce que l'archive contient déjà pour C, H, O, N
+
+Tout ce qui suit est lu sur les cartes de l'archive (dossier `8-Canevas-artifact`, série `RV2` et `Mol`). Rien n'est inventé ici ; ce qui est proposé en plus est signalé.
+
+### 2.1 Les quatre lignées d'éléments (16 cartes)
+
+Chaque élément a quatre cartes : **Base**, **Niveau 1** (Lewis), **Niveau 2** (géométrie), **Légendaire**. Chaque carte porte le nombre de **gants** de l'élément, c'est-à-dire de liaisons qu'il peut donner : H 1, O 2, N 3, C 4. Ce sont les « trous » des boules de la paillasse de la ligne de l'eau (`lib/paillasse.js`), sous un autre nom.
+
+| Élément | Nom de code | Ce que révèle le Niveau 1 | Pourquoi ça compte pour le jeu |
+|---|---|---|---|
+| Hydrogène | Hydropiou → Protonnerre → Pontacroche → Arc-en-cielix | la règle du duet : 2 électrons, une seule liaison | H ne tient jamais plus d'un associé |
+| Oxygène | lignée Oxygène | « coup double » : la liaison double | sans elle, pas de O₂ ni de CO₂ |
+| Carbone | lignée Carbone | « double pacte » | CO₂ demande deux doubles liaisons |
+| Azote | lignée Azote | « triple verrou » | N₂ demande la liaison triple |
+
+### 2.2 Les neuf molécules de départ
+
+Chaque carte Molécule porte une **recette** (les atomes qu'il faut), une **condition** (la carte de lignée qui doit être révélée) et des **points**, définis sur la carte comme le nombre de **doublets liants**.
+
+| Molécule | Recette | Condition | Points |
+|---|---|---|---|
+| H₂ | H × 2 | aucune | 1 |
+| O₂ | O × 2 | Oxygène niveau 1 | 2 |
+| N₂ | N × 2 | Azote niveau 1 | 3 |
+| H₂O | H × 2, O × 1 | aucune | 2 |
+| NH₃ | N × 1, H × 3 | aucune | 3 |
+| CH₄ | C × 1, H × 4 | aucune | 4 |
+| CO₂ | C × 1, O × 2 | Carbone niveau 1 | 4 |
+| CH₃OH | C × 1, H × 4, O × 1 | aucune | 5 |
+| C₂H₆ | C × 2, H × 6 | aucune | 7 |
+
+Trois molécules ont en plus une **lignée d'évolution** à trois niveaux (série `MolL`) : l'eau (coudée 104,5°, polaire, vibrations infrarouges), le méthane et le dioxyde de carbone. Ces cartes donnent la **géométrie** : c'est ce qu'il faut pour la 3D.
+
+### 2.3 Les neuf réactions
+
+Chaque carte Réaction porte l'équation, une **condition**, une **durée** en tours, et un **bilan en cartes Énergie** (gain ou coût).
+
+| Réaction | Équation | Condition | Énergie | Durée |
+|---|---|---|---|---|
+| Combustion de l'hydrogène | 2 H₂ + O₂ → 2 H₂O | Chaleur | +2 | instantanée |
+| Combustion du méthane | CH₄ + 2 O₂ → CO₂ + 2 H₂O | Chaleur | +3 | instantanée |
+| Combustion du méthanol | 2 CH₃OH + 3 O₂ → 2 CO₂ + 4 H₂O | Chaleur | +5 | instantanée |
+| Combustion de l'éthane | 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O | Chaleur | +10 | instantanée |
+| Électrolyse de l'eau | 2 H₂O → 2 H₂ + O₂ | Électricité × 2 | −2 | 2 tours |
+| Synthèse de l'ammoniac (Haber) | N₂ + 3 H₂ → 2 NH₃ | catalyseur Fer | −1 | 2 tours |
+| Réaction de Sabatier | CO₂ + 4 H₂ → CH₄ + 2 H₂O | catalyseur Nickel | +1 | 2 tours |
+| Méthanol vert | CO₂ + 3 H₂ → CH₃OH + H₂O | catalyseur Cuivre | −1 | 3 tours |
+| Photosynthèse (« la légendaire ») | 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂ | Lumière × 3 | −6 | 4 tours |
+
+Le verso de chaque réaction porte la **règle de Lavoisier** : « compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée. » C'est la règle que Jérôme veut au centre du jeu.
+
+### 2.4 Les cartes Système : trois énergies, trois catalyseurs
+
+| Carte | Se gagne | Sert à | Règle écrite sur la carte |
+|---|---|---|---|
+| Chaleur, « l'étincelle » | en brûlant | allumer une combustion ; accélérer une réaction d'un tour | obligatoire pour toute combustion |
+| Électricité, « le démonteur » | par la pioche | l'électrolyse (2 cartes) | la Chaleur ne remplace pas l'Électricité : chauffer de l'eau ne la décompose pas |
+| Lumière, « la gratuite » | par la pioche | la photosynthèse (3 cartes) | aussi la substitution CH₄ → CH₃Cl, hors périmètre C, H, O, N |
+| Fer, « le brise-verrou » | — | Haber | toujours rendu après usage |
+| Nickel, « le recycleur spatial » | — | Sabatier | toujours rendu |
+| Cuivre, « le transformiste » | — | méthanol vert | toujours rendu |
+
+La façon de gagner les catalyseurs n'est pas écrite sur les cartes : c'est une décision à prendre (section 9).
+
+### 2.5 Une observation nouvelle : les points se conservent
+
+Les points d'une molécule sont ses doublets liants. Dans **chacune des neuf réactions**, la somme des points des réactifs est égale à celle des produits : 8 = 8 pour la combustion du méthane, 6 = 6 pour Haber, 36 = 36 pour la photosynthèse. Ce n'est pas un hasard : chaque atome engage tous ses gants dans une molécule, donc le nombre de doublets vaut la moitié de la somme des gants, et les atomes se conservent.
+
+Le jeu peut s'en servir : **un bilan juste conserve les points**. C'est une seconde vérification, plus rapide que de compter chaque élément, et elle dit la même chose que Lavoisier dans un autre langage. Le verso des cartes le dit déjà à sa manière : « les points en jeu, eux, ne changent pas : les atomes se conservent. »
+
+## 3. Les règles du jeu, communes à la table et à l'écran
+
+Principe : **une seule règle**, jouable avec les cartes en carton et reprise telle quelle par l'écran. Ce que l'écran ajoute (la 3D, la saisie, la vérification automatique) ne change pas la règle.
+
+### 3.1 Ce que le joueur a devant lui
+
+- Son **laboratoire** : des cartes Élément, puis les Molécules gagnées, les Énergies et les Catalyseurs.
+- Le **Chimiodex** : la collection, c'est-à-dire la liste de toutes les cartes du jeu, celles qu'il a gagnées à l'endroit, les autres face cachée. Le nom dit la règle : comme un Pokédex, on cherche à le remplir.
+
+### 3.2 Le départ
+
+Le joueur reçoit les quatre cartes **Base** (H, O, C, N) et une carte **Chaleur** (l'étincelle de départ : sans elle, aucune combustion ne pourrait jamais commencer, puisque la Chaleur se gagne en brûlant). Il ne possède aucune molécule.
+
+### 3.3 Gagner une molécule : l'assemblage
+
+Le jeu pose des cartes Élément : deux O ; puis deux H et un O ; puis un C et quatre H. Le joueur **écrit la formule** de la molécule que ces atomes forment en engageant tous leurs gants.
+
+- Juste : la carte Molécule est **gagnée**, elle entre dans le laboratoire et dans le Chimiodex. Sur écran, elle se révèle et son modèle apparaît en 3D.
+- Faux : rien n'est perdu (règle absolue du projet). Sur écran, la paillasse s'ouvre et le joueur accroche les boules jusqu'à ce qu'il ne reste plus de trou ; en carton, le verso de la carte Molécule le lui montre.
+- **« Aucune molécule »** est une réponse possible, et juste quand des gants restent libres : un H et un O ne font pas une molécule stable, un C et deux H non plus. Le jeu le dit avec les gants qui restent en l'air.
+
+Les **conditions** des recettes sont la mécanique de progression des lignées : O₂ ne peut être assemblé qu'après la carte Oxygène niveau 1, qui révèle la liaison double. Le joueur gagne une carte de lignée en répondant à une question de son verso (section 3.6).
+
+### 3.4 Gagner une réaction : le bilan
+
+Le jeu pose des cartes Molécule du laboratoire et la condition : CH₄, deux O₂ et une Chaleur. Le joueur **écrit les produits avec leurs coefficients**.
+
+- Le jeu applique la règle de Lavoisier : il compte les atomes de chaque élément des deux côtés. Les points se conservent aussi (2.5).
+- Juste : la carte Réaction est gagnée, les produits entrent dans le laboratoire, le bilan en Énergie s'applique : une combustion rapporte des Chaleurs, une électrolyse en coûte.
+- Faux : le jeu ne donne pas la réponse. Il montre le compte d'atomes, élément par élément, comme le bilan de C1 et C3, et laisse corriger.
+
+Les réactions se présentent dans l'ordre où le laboratoire le permet : il faut posséder les réactifs et la condition. C'est le **déblocage de proche en proche** que demande Jérôme.
+
+### 3.5 Les deux sens d'une réaction
+
+Le jeu peut aussi poser les **produits** et demander les réactifs : « de l'eau, et deux Électricités : qu'est-ce qu'on obtient ? » C'est l'électrolyse, celle de l'épisode C1. Même règle, même vérification.
+
+### 3.6 Les questions de verso
+
+Les cartes de lignée (Niveau 1, Niveau 2, Légendaire) et les catalyseurs se gagnent par une **question tirée du verso** d'une carte déjà possédée : « pourquoi l'eau est-elle coudée ? », « qu'est-ce qui ouvre le triple verrou de l'azote ? ». C'est le mode révision, et c'est lui qui fournit les ressources du jeu : savoir, c'est débloquer. Sur écran, c'est aussi la **boîte à cartes** de `CONNAISSANCES-ET-MEMOIRE.md` 5.5, avec ses quatre cases d'espacement.
+
+### 3.7 La fin
+
+Le Chimiodex C, H, O, N compte 16 cartes d'éléments, 9 molécules, 9 molécules en évolution, 9 réactions, 6 cartes Système. Il n'y a pas de perdant : le jeu se termine quand la **photosynthèse**, la légendaire, est réussie, ou quand le joueur décide de s'arrêter. Rien n'est jamais reverrouillé.
+
+## 4. Un parcours type
+
+| Étape | Ce que le jeu pose | Ce que le joueur gagne |
+|---|---|---|
+| 1 | H, H | H₂ (1 point) |
+| 2 | H, H, O | H₂O |
+| 3 | N, H, H, H | NH₃ |
+| 4 | C, H, H, H, H | CH₄ |
+| 5 | question de verso sur l'Oxygène | Oxygène niveau 1 : la liaison double |
+| 6 | O, O | O₂ |
+| 7 | 2 H₂, O₂, Chaleur | combustion de l'hydrogène : 2 H₂O, +2 Chaleurs |
+| 8 | question de verso sur le Carbone | Carbone niveau 1 |
+| 9 | C, O, O | CO₂ |
+| 10 | CH₄, 2 O₂, Chaleur | combustion du méthane : CO₂ + 2 H₂O, +3 Chaleurs |
+| 11 | 2 H₂O, Électricité × 2 | électrolyse : 2 H₂ + O₂ |
+| 12 | question de verso | catalyseur Nickel |
+| 13 | CO₂, 4 H₂, Nickel | Sabatier : CH₄ + 2 H₂O, la réaction de la station spatiale |
+| … | | Haber, méthanol, éthane |
+| fin | 6 CO₂, 6 H₂O, Lumière × 3 | la photosynthèse |
+
+Ce parcours croise la ligne de l'eau : l'électrolyse est C1, la combustion de l'hydrogène est C2 et C3, la formule de l'eau est C4. Les cartes peuvent porter l'épisode d'où elles viennent, comme le prévoit la boîte à cartes.
+
+## 5. Ce que l'écran ajoute
+
+### 5.1 La saisie de la formule
+
+Pas d'éditeur riche : une saisie qui **se met en forme toute seule**. Le joueur tape `CH4 + 2 O2 -> CO2 + 2 H2O` et voit, à mesure, CH₄ + 2 O₂ → CO₂ + 2 H₂O. Deux règles : un chiffre qui suit un symbole est un indice ; un chiffre qui précède une formule est un coefficient. Sur téléphone, des **tuiles** (C, H, O, N, chiffres, +, →) remplacent le clavier. L'analyse du texte et le compte des atomes se font en logique pure, testée sans navigateur, comme tout le reste du jeu.
+
+Pas de QCM : le joueur écrit, conformément au cadrage.
+
+### 5.2 La 3D
+
+La paillasse de la ligne de l'eau dessine déjà les boules de H, O, C, N et leurs liaisons simples et doubles en three.js. Il lui manque deux choses :
+
+- des **coordonnées** par molécule, pour que la forme soit juste : eau coudée à 104,5°, méthane tétraédrique, ammoniac pyramidal, CO₂ linéaire, éthane avec sa liaison C–C libre en rotation, méthanol. Ce sont les angles des cartes `MolL` ;
+- la **liaison triple** de N₂, absente de la paillasse aujourd'hui.
+
+Une quinzaine de molécules suffit pour tout le Chimiodex C, H, O, N, glucose compris. Pas de bibliothèque de chimie à ajouter : rien ne vient d'un serveur, rien n'est téléchargé, conformément à la règle « zéro dépendance ».
+
+### 5.3 La carte sur écran
+
+Un composant Carte, recto et verso, à partir des gabarits du générateur (`modeles/lycee-recto.html`, `lycee-verso.html`) : même mise en page, mêmes polices, mêmes couleurs que les cartes imprimées. On touche la carte, elle se retourne. KaTeX est déjà dans le jeu pour les formules.
+
+## 6. Les données : une seule source
+
+`CONNAISSANCES-ET-MEMOIRE.md` 5.5 demande **un seul fichier d'où sortent les cartes de l'écran et les planches à imprimer**. Le format est celui du générateur, en YAML, avec un bloc `chimie` en plus que le générateur ignore et que le jeu lit :
+
+```yaml
+- id: h2o
+  nom: "EAU"
+  sous_titre: "LA BRAQUEUSE ET SES DEUX BOXEURS"
+  stats: [[MASSE MOLAIRE, "18,02 g/mol"], [À 20 °C, Liquide], [ÉBULLITION, "100 °C"]]
+  capacites: [...]
+  verso: {...}
+  chimie:
+    formule: H2O
+    atomes: {H: 2, O: 1}
+    points: 2
+    condition: null
+    geometrie:                      # positions des atomes, en ångströms
+      - {element: O, x: 0, y: 0, z: 0}
+      - {element: H, x: 0.757, y: 0.586, z: 0}
+      - {element: H, x: -0.757, y: 0.586, z: 0}
+    liaisons: [[0, 1, 1], [0, 2, 1]]
+    episode: c4
+```
+
+Pour une réaction : `reactifs`, `produits`, `condition`, `energie`, `duree`. Pour un élément : `symbole`, `numero`, `gants`, `niveau`, `revele` (ce que la carte débloque : « liaison double »).
+
+Les 804 cartes HTML de l'archive sont mises en page à la main, pas en données : leur passage en YAML est un travail d'extraction, en grande partie automatisable parce que leur structure est régulière. Pour C, H, O, N, cela représente 49 cartes.
+
+## 7. Où vit la zone
+
+Dans ce dépôt, comme une zone de la carte : elle réutilise la paillasse, le bilan des atomes, KaTeX, le carnet du parcours. Sur la carte, elle se place à côté de la ligne de l'eau, avec une jonction depuis C4 (« pourquoi H₂O et pas HO ? » est la première question de l'assembleur).
+
+Le générateur Python reste où il est, sur le serveur, pour imprimer les planches à partir du même YAML. Il a été vérifié le 25 novembre : exemples lycée et junior, et réimpression de cartes de l'archive avec les polices locales.
+
+## 8. Ordre de construction proposé
+
+1. **Les données** C, H, O, N en YAML (49 cartes), avec le bloc `chimie`, et la vérification que le générateur les imprime.
+2. **La saisie de formule** et son analyseur (logique pure, tests).
+3. **Le composant Carte** et le Chimiodex (la collection).
+4. **L'assembleur** : atomes → molécule, avec la 3D.
+5. **Le réacteur** : molécules → réaction, avec le bilan.
+6. **Les questions de verso** et la boîte à cartes.
+
+Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
+
+## 9. Décisions à prendre avec Jérôme
+
+1. **Les catalyseurs** : gagnés par une question de verso (proposition de 3.6), ou présents dès le départ dans le laboratoire ?
+2. **Électricité et Lumière** : « par la pioche » sur les cartes. Sur écran, il n'y a pas de pioche. Proposition : une Électricité est gagnée par combustion réussie (l'énergie de la flamme devient du courant), une Lumière par question de verso. À discuter.
+3. **« Aucune molécule »** : faut-il poser ces questions pièges (H + O, C + 2 H) ? Elles enseignent les gants, mais elles peuvent décourager au début.
+4. **Le glucose** : il n'a pas de carte Molécule dans l'archive, seulement la réaction. Il en faut une pour que la photosynthèse ait un produit à révéler.
+5. **Les deux sens** (3.5) : dès le début, ou seulement une fois la réaction gagnée dans le sens direct ?
+6. **Le carton** : la même règle se joue à deux, l'un posant les cartes, l'autre écrivant la formule sur une ardoise. Faut-il une page de règles imprimable, comme pour les jeux Junior ?
