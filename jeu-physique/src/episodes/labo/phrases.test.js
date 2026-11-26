@@ -9,7 +9,7 @@ import {
   gainDeMolecule, gainDeReaction, gainDuPiege
 } from "./phrases.js";
 import { DEFIS, PIEGE } from "./defis.js";
-import { jugerAssemblage, jugerBilan, compterLesGants, moleculeDId, reactionDId } from "../../lib/chimiodex.js";
+import { jugerAssemblage, jugerBilan, compterLesGants, moleculeDId, reactionDId, CARTE_PAR_ID } from "../../lib/chimiodex.js";
 
 const EAU = { H: 2, O: 1 };
 const DECOLLAGE = reactionDId("reaction-combustion-h2");
@@ -115,44 +115,42 @@ describe("les retours d'un bilan", () => {
 });
 
 describe("les gains", () => {
-  it("l'eau : son nom, sa formule, ses points et ses trois cases", () => {
+  it("l'eau : sa carte, et rien à ajouter", () => {
     const gain = gainDeMolecule(moleculeDId("mol-h2o"));
-    expect(gain).toMatchObject({ sorte: "molecule", nom: "EAU", surnom: "LA BRAQUEUSE ET SES DEUX BOXEURS", formule: "H2O" });
-    expect(gain.cases).toHaveLength(4);
-    expect(gain.cases[0]).toEqual(["POINTS", "2"]);
-    expect(gain.citation).toContain("71 %");
-    expect(gain.lignes).toEqual([]);          // pas de condition : rien à ajouter
+    expect(gain).toEqual({ sorte: "molecule", carte: "mol-h2o", nom: "EAU", lignes: [] });   // pas de condition
   });
   it("le dioxygène : sa condition est dite, pas demandée", () => {
     const gain = gainDeMolecule(moleculeDId("mol-o2"));
+    expect(gain.carte).toBe("mol-o2");
     expect(gain.lignes[0]).toContain("Oxygène niveau 1 (Coup double)");
     expect(gain.lignes[0]).toContain("ne la demande pas");
   });
-  it("le décollage : l'équation, l'énergie, la vraie vie", () => {
+  it("le décollage : sa carte et le bilan des points", () => {
     const verdict = jugerBilan("2 H2O", DECOLLAGE);
     const gain = gainDeReaction(verdict.reaction, verdict.points);
-    expect(gain).toMatchObject({ sorte: "reaction", surnom: "LE DÉCOLLAGE", formule: "2 H2 + O2 -> 2 H2O" });
-    expect(gain.lignes[0]).toBe("Le bilan est juste : 4 points avant, 4 points après. Elle rapporte 2 cartes Énergie.");
-    expect(gain.lignes[1]).toContain("fusée");
+    expect(gain).toMatchObject({ sorte: "reaction", carte: "reaction-combustion-h2" });
+    expect(gain.lignes).toEqual(["Le bilan est juste : 4 points avant, 4 points après."]);
   });
-  it("une réaction qui coûte le dit, au singulier quand il faut", () => {
+  it("l'énergie n'est pas redite : elle est sur la carte", () => {
     const haber = reactionDId("reaction-haber");
-    expect(gainDeReaction(haber, 6).lignes[0]).toContain("Elle coûte 1 carte Énergie.");
+    expect(gainDeReaction(haber, 6).lignes).toEqual(["Le bilan est juste : 6 points avant, 6 points après."]);
   });
-  it("le piège : le calcul des gants et le mot « radical »", () => {
+  it("le piège : pas de carte, le calcul des gants et le mot « radical »", () => {
     const gain = gainDuPiege(jugerAssemblage("aucune", PIEGE.compte));
+    expect(gain.carte).toBeNull();
     expect(gain.surnom).toBe("L'ÉLECTRON CÉLIBATAIRE");
+    expect(gain.couleur).toMatch(/^#[0-9a-f]{6}$/);
     expect(gain.cases[0]).toEqual(["GANTS", "1 + 2 = 3"]);
     expect(gain.lignes.join(" ")).toContain("radical");
   });
-  it("chaque défi a un gain complet", () => {
+  it("chaque défi gagne une vraie carte, sauf le piège", () => {
     for (const defi of DEFIS) {
       const gain = defi.sorte === "reaction" ? gainDeReaction(defi.reaction, 1)
         : defi.molecule ? gainDeMolecule(defi.molecule) : gainDuPiege(jugerAssemblage("aucune", defi.compte));
       expect(gain.nom, defi.id).toBeTruthy();
-      expect(gain.couleur, defi.id).toMatch(/^#[0-9a-f]{6}$/);
       expect(JSON.stringify(gain), defi.id).not.toContain("undefined");
-      for (const c of gain.cases) { expect(c, defi.id).toHaveLength(2); }
+      if (defi.id === PIEGE.id) { expect(gain.carte).toBeNull(); }
+      else { expect(CARTE_PAR_ID[gain.carte]?.id, defi.id).toBe(defi.id); }
     }
   });
 });

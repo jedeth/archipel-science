@@ -1,13 +1,13 @@
 <!--
-  ATELIER DES FORMULES — LA CARTE GAGNÉE
+  ATELIER DES FORMULES — LE PIÈGE DÉJOUÉ
   ======================================
-  Ce qui s'affiche quand un défi est réussi : le nom de la carte, son surnom, sa formule,
-  ses cases de chiffres et sa citation. Tout vient des données des cartes (chimiodex/donnees),
-  mis en forme par phrases.js.
+  Ce qui s'affiche quand le joueur a répondu « aucune » et que c'était vrai : un panneau
+  noir, avec le calcul des gants et l'explication. Le texte vient de gainDuPiege (phrases.js).
 
-  CE N'EST PAS ENCORE LA VRAIE CARTE. Le dessin fidèle de la carte, avec son illustration et
-  son verso, est l'étape 3 de ZONE-CHIMIODEX.md (le composant Carte et l'album). Ici, un
-  aperçu suffit : le joueur voit ce qu'il a gagné.
+  ET LES CARTES GAGNÉES ? Depuis l'étape 3, une molécule ou une réaction gagnée montre la
+  vraie carte du Chimiodex (src/composants/CarteChimiodex.svelte) : c'est EpisodeLabo qui
+  la pose. Ce panneau-ci ne sert plus qu'au piège, qui n'a pas de carte : HO n'est pas une
+  molécule stable.
 -->
 <script>
   import FormuleChimique from "../../composants/FormuleChimique.svelte";

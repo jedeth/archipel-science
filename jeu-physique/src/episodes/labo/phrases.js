@@ -139,6 +139,13 @@ export function retourDuBilan(verdict, reaction, erreurs = 1) {
 }
 
 // ---- Les gains -----------------------------------------------------------------------------
+/*
+  Un GAIN dit ce que le joueur vient de gagner. Depuis l'étape 3, une molécule ou une
+  réaction gagnée, c'est une vraie carte du Chimiodex : le gain donne son identifiant
+  (« carte »), et l'écran dessine la carte elle-même. Les « lignes » sont ce que la carte
+  ne dit pas : ce qui tient à CETTE partie.
+  Le piège, lui, n'a pas de carte (« carte: null ») : il garde son panneau à lui.
+*/
 
 // Une molécule gagnée. « molecule » vient de MOLECULES (src/lib/chimiodex.js).
 export function gainDeMolecule(molecule) {
@@ -147,38 +154,18 @@ export function gainDeMolecule(molecule) {
   if (!molecule.condition.startsWith("aucune")) {
     lignes.push("Dans le jeu complet, il faudra d'abord la carte " + molecule.condition.replace(/\.$/, "") + ". L'atelier ne la demande pas.");
   }
-  return {
-    sorte: "molecule",
-    etiquette: "Molécule gagnée",
-    nom: molecule.nom,
-    surnom: molecule.surnom,
-    formule: molecule.formule,
-    couleur: molecule.carte.couleur,
-    cases: [["POINTS", String(molecule.points)], ...molecule.carte.stats],
-    citation: molecule.carte.citation ?? null,
-    lignes
-  };
+  return { sorte: "molecule", carte: molecule.carte.id, nom: molecule.nom, lignes };
 }
 
 // Une réaction réussie. « points » : les points en jeu, les mêmes avant et après.
+// L'énergie gagnée ou dépensée n'est pas redite ici : elle est écrite sur la carte, et
+// l'atelier ne compte pas encore les cartes Énergie.
 export function gainDeReaction(reaction, points) {
-  const vraieVie = reaction.carte.capacites.find((c) => c.type === "DANS LA VRAIE VIE");
-  const energie = reaction.energie > 0
-    ? "Elle rapporte " + pluriel(reaction.energie, "carte") + " Énergie."
-    : "Elle coûte " + pluriel(-reaction.energie, "carte") + " Énergie.";
   return {
     sorte: "reaction",
-    etiquette: "Réaction réussie",
+    carte: reaction.carte.id,
     nom: reaction.nom,
-    surnom: reaction.surnom,
-    formule: reaction.equation,
-    couleur: reaction.carte.couleur,
-    cases: [["POINTS", points + " = " + points], ...reaction.carte.stats],
-    citation: null,
-    lignes: [
-      "Le bilan est juste : " + pluriel(points, "point") + " avant, " + pluriel(points, "point") + " après. " + energie,
-      ...(vraieVie ? [vraieVie.texte] : [])
-    ]
+    lignes: ["Le bilan est juste : " + pluriel(points, "point") + " avant, " + pluriel(points, "point") + " après."]
   };
 }
 
@@ -186,6 +173,7 @@ export function gainDeReaction(reaction, points) {
 export function gainDuPiege(verdict) {
   return {
     sorte: "piege",
+    carte: null,
     etiquette: "Piège déjoué",
     nom: "AUCUNE MOLÉCULE",
     surnom: "L'ÉLECTRON CÉLIBATAIRE",

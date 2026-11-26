@@ -43,6 +43,8 @@ python3 verifier.py donnees                                                 # co
 Depuis le 26 novembre 2026, le jeu lit ces quatre fichiers **tels quels**, au moment de l'assemblage (`lireLeYaml` dans `jeu-physique/vite.config.js`, fiche « yaml » d'`OUTILS.md`). Rien n'est recopié : corriger une carte ici la corrige dans le jeu au prochain `npm run build`.
 
 - `jeu-physique/src/lib/chimiodex.js` range les cartes (éléments, molécules, réactions) et porte les règles : compter les gants, juger un assemblage, juger un bilan.
+- `jeu-physique/src/lib/chimiodex-cartes.js` prépare l'affichage des 49 cartes, recto et verso, pour le composant `CarteChimiodex.svelte` : pastilles, titres, chiffres, capacités, fiche de révision. Son test vérifie que chaque carte a de quoi remplir ses deux faces.
+- `jeu-physique/src/lib/chimiodex-illustrations.js` va chercher le dessin d'une carte dans `illustrations/`, par le nom écrit dans le champ `illustration`. Son test vérifie que les 49 dessins existent et qu'aucun ne contient de programme.
 - `jeu-physique/src/lib/chimiodex.test.js` contrôle ces données du côté du jeu : chaque molécule tient debout (formule, atomes, recette et points disent la même chose), chaque réaction respecte Lavoisier, et le sentier de l'île passe une fois par chaque molécule et chaque réaction.
 
 Un fichier YAML mal écrit arrête donc l'assemblage, et une carte incohérente fait échouer les tests : c'est voulu.

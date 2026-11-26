@@ -56,7 +56,8 @@
   import EpisodeA2 from "./episodes/a2/EpisodeA2.svelte";
   import EpisodeB3 from "./episodes/b3/EpisodeB3.svelte";
   // LA ZONE CHIMIODEX, À L'ESSAI (26 novembre 2026) : l'atelier des formules, qui éprouve la
-  // saisie de formule chimique. Lui aussi hors de la carte : rubrique « À l'essai », ou « #labo ».
+  // saisie de formule chimique, les cartes à gagner et leur album. Lui aussi hors de la carte :
+  // rubrique « À l'essai », ou « #labo ».
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";

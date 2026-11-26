@@ -305,7 +305,9 @@ def extraire(archive, dossier_donnees, dossier_illustrations):
             carte.update({c: recto[c] for c in ("couleur", "pastilles", "coin", "revelation", "nom", "sous_titre", "illustration_svg", "fond_illustration", "stats", "capacites", "pied", "pied_droite") if c in recto})
             carte["verso"] = verso.get("verso", {})
             carte["chimie"] = {"symbole": sym, "numero": int(re.sub(r"\D", "", carte.get("coin", "0").split("·")[0]) or 0), "gants": GANTS[sym]}
-            carte.update(CHOIX_DE_JEROME.get(ident, {}))
+            choix = CHOIX_DE_JEROME.get(ident, {}); carte.update(choix)
+            # Le verso porte le même nom que le recto : un nom changé à la main change les deux faces.
+            if "nom" in choix and carte["verso"].get("titre"): carte["verso"]["titre"] = choix["nom"]
             ecrire_illustration(carte, ident, dossier_illustrations); lignees.append(carte)
     # --- les molécules et leurs évolutions ---
     molecules, evolutions = [], []

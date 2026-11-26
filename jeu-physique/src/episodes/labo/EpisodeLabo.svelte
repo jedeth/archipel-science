@@ -1,9 +1,11 @@
 <!--
-  L'ATELIER DES FORMULES (zone Chimiodex, étape 2 — écran d'ESSAI)
-  ================================================================
-  ZONE-CHIMIODEX.md, section 8 : « 2. La saisie de formule et son analyseur. » Cet écran sert
-  à éprouver la saisie sur de vraies questions, avant la table de jeu complète. Il est rangé
-  sous « À l'essai » dans la liste des épisodes, et s'ouvre aussi par « #labo ».
+  L'ATELIER DES FORMULES (zone Chimiodex, étapes 2 et 3 — écran d'ESSAI)
+  ======================================================================
+  ZONE-CHIMIODEX.md, section 8 : « 2. La saisie de formule et son analyseur. » puis
+  « 3. Le composant Carte et le Chimiodex (la collection). » Cet écran sert à éprouver la
+  saisie sur de vraies questions, et à gagner de vraies cartes, avant la table de jeu
+  complète. Il est rangé sous « À l'essai » dans la liste des épisodes, et s'ouvre aussi
+  par « #labo ».
 
   CE QUE FAIT LE JOUEUR. Dix-neuf défis, dans l'ordre du sentier de l'île « Le laboratoire » :
     - ASSEMBLER : des atomes sont sur la table, il écrit la molécule qu'ils forment
@@ -15,17 +17,30 @@
   RIEN NE SE PERD. Une réponse fausse reste écrite : le jeu dit ce qui cloche, le joueur
   corrige et valide à nouveau. Il n'y a ni vies ni compteur d'erreurs.
 
+  CE QU'IL GAGNE. Chaque molécule assemblée, chaque réaction équilibrée lui donne la vraie
+  carte du Chimiodex, qu'il peut retourner. Elle est rangée dans sa collection, gardée dans
+  la mémoire du navigateur. Le bouton « Chimiodex » ouvre l'album : ses cartes à l'endroit,
+  les autres face cachée.
+
   QUI FAIT QUOI :
     - defis.js         fabrique les défis à partir des cartes ;
     - chimiodex.js     (dans src/lib) juge une réponse et rend un verdict ;
     - phrases.js       met des mots sur le verdict ;
     - SaisieFormule    (dans src/composants) les tuiles et l'aperçu de la formule ;
-    - Table, Retour, Gain : les trois morceaux d'écran, dans ce dossier.
+    - CarteChimiodex   (dans src/composants) la carte gagnée, recto et verso ;
+    - chimiodex-collection.js (dans src/lib) les cartes que le joueur possède ;
+    - Table, Retour, Gain, Album : les morceaux d'écran, dans ce dossier.
   Ce fichier-ci est le chef d'orchestre : il sait à quel défi on en est, et quoi montrer.
 
   CE QUI N'EST PAS LÀ, EXPRÈS : les conditions des cartes (carte de niveau 1, énergie,
-  catalyseur) sont montrées mais pas demandées, et les cartes gagnées ne sont pas rangées
-  dans un album. Ce sont les étapes suivantes, et les décisions de la section 9.
+  catalyseur) sont montrées mais pas demandées. Les cartes de niveau, les évolutions et les
+  catalyseurs ne se gagnent pas encore : ils restent face cachée dans l'album. Ce sont les
+  étapes suivantes, et les décisions de la section 9.
+
+  DEUX RACCOURCIS DE DÉVELOPPEMENT, en plus de « #labo-12 » :
+    - « #labo-album »  ouvre directement l'album du joueur ;
+    - « #labo-cartes » ouvre la REVUE : un album où les 49 cartes sont montrées, pour les
+      relire. Rien n'y est enregistré.
 -->
 <script>
   import EnTete from "../../composants/EnTete.svelte";
@@ -34,7 +49,11 @@
   import Table from "./Table.svelte";
   import Retour from "./Retour.svelte";
   import Gain from "./Gain.svelte";
-  import { jugerAssemblage, jugerBilan } from "../../lib/chimiodex.js";
+  import Album from "./Album.svelte";
+  import CarteChimiodex from "../../composants/CarteChimiodex.svelte";
+  import { jugerAssemblage, jugerBilan, CARTES, CARTE_PAR_ID } from "../../lib/chimiodex.js";
+  import { versoDe } from "../../lib/chimiodex-cartes.js";
+  import { lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "../../lib/chimiodex-collection.js";
   import { AUCUNE } from "../../lib/formule-chimique.js";
   import { DEFIS, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
   import { retourDAssemblage, retourDuBilan, gainDeMolecule, gainDeReaction, gainDuPiege } from "./phrases.js";
@@ -64,6 +83,42 @@
   let gain = $state(null);       // la carte gagnée, quand le défi est réussi ; sinon null
   let erreurs = $state(0);       // le nombre de réponses fausses à CE défi (pour le coup de pouce)
 
+  // ---- Le Chimiodex -----------------------------------------------------------------------
+  // Les cartes que le joueur possède : celles de départ, puis celles qu'il a gagnées.
+  let collection = $state(lireLaCollection(memoire()));
+  // true si la carte qu'il vient de gagner est nouvelle ; false s'il rejoue un défi déjà fait.
+  let nouvelle = $state(false);
+  // Ce qu'on regarde : "defis" (l'atelier), "album" (sa collection) ou "revue" (les 49 cartes).
+  // svelte-ignore state_referenced_locally
+  let vue = $state(etapeDeDepart === "album" ? "album" : etapeDeDepart === "cartes" ? "revue" : "defis");
+  const TOUTES_LES_CARTES = CARTES.map((carte) => carte.id);
+
+  // La hauteur, en pixels, de tout ce qui entoure la carte gagnée sur l'écran : l'en-tête,
+  // l'avancée, « Ta réponse », le bouton « Défi suivant ». Elle sert à choisir la largeur
+  // de la carte (voir .carte-gagnee, dans les styles), pour que tout tienne sans défiler.
+  function placeAutourDeLaCarte(gainMontre) {
+    let place = 262;
+    // Une carte à deux faces a un bouton « Retourner la carte » sous elle.
+    if (versoDe(CARTE_PAR_ID[gainMontre.carte]) !== null) {
+      place += 46;
+    }
+    // Les lignes écrites sous la carte : une courte pour une réaction, une longue pour une
+    // molécule qui a une condition.
+    if (gainMontre.lignes.length > 0) {
+      place += gainMontre.sorte === "reaction" ? 26 : 64;
+    }
+    return place;
+  }
+
+  function ouvrirLAlbum() {
+    vue = "album";
+    window.scrollTo(0, 0);
+  }
+  function fermerLAlbum() {
+    vue = "defis";
+    window.scrollTo(0, 0);
+  }
+
   // $derived : recalculé tout seul quand « rang » change.
   let defi = $derived(DEFIS[rang] ?? null);
   let fini = $derived(defi === null);
@@ -90,10 +145,16 @@
   // On fait donc défiler la page, juste assez pour la montrer.
   //   block: "nearest" : le plus petit déplacement qui la rend visible. Déjà visible : rien.
   //   prefers-reduced-motion : si le joueur a demandé moins d'animations, pas de glissement.
+  // Quand le défi est gagné, c'est différent : la table s'efface, la carte prend sa place,
+  // et la page remonte tout en haut pour la montrer entière.
   let zoneReponse = $state(null);
   $effect(() => {
     // Lire « retour » et « gain » ici relance cet effet à chaque nouvelle réponse.
-    if (retour === null && gain === null) {
+    if (gain !== null) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (retour === null) {
       return;
     }
     const sansGlisser = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -117,12 +178,21 @@
     }
   }
 
-  function gagner(carte) {
-    gain = carte;
+  function gagner(nouveauGain) {
+    gain = nouveauGain;
     retour = null;
     // On retient tout de suite que ce défi est fait : si le joueur quitte l'écran devant sa
     // carte, il reprendra au défi suivant.
     ecrireLeRang(memoire(), rang + 1);
+    // La carte gagnée entre dans la collection (le piège n'a pas de carte : carte vaut null).
+    if (nouveauGain.carte !== null) {
+      const ajout = ajouterLaCarte(collection, nouveauGain.carte);
+      nouvelle = ajout.nouvelle;
+      if (ajout.nouvelle) {
+        collection = ajout.ids;
+        ecrireLaCollection(memoire(), collection);
+      }
+    }
   }
 
   function allerAuRang(nouveau) {
@@ -135,6 +205,7 @@
     window.scrollTo(0, 0);
   }
 
+  // Recommencer remet les défis à zéro, pas la collection : une carte gagnée reste gagnée.
   function recommencer() {
     ecrireLeRang(memoire(), 0);
     allerAuRang(0);
@@ -145,7 +216,10 @@
 
 <main>
   <div class="ecran atelier">
-    {#if fini}
+    {#if vue !== "defis"}
+      <!-- ---- L'album du Chimiodex (ou la revue des 49 cartes) ---- -->
+      <Album collection={vue === "revue" ? TOUTES_LES_CARTES : collection} revue={vue === "revue"} auFermer={fermerLAlbum} />
+    {:else if fini}
       <!-- ---- La fin de l'atelier ---- -->
       <p class="ecran-consigne">
         <strong>L'atelier est terminé.</strong> Tu as assemblé {gagnees.length} molécules, équilibré
@@ -167,20 +241,27 @@
       </div>
       <div class="ecran-panneau">
         <p class="ecran-note">
-          Cet atelier est un essai de la saisie de formule. La table de jeu complète, avec les
-          cartes à collectionner, viendra ensuite.
+          Tes cartes sont rangées dans ton Chimiodex. Cet atelier est un essai : la table de
+          jeu complète viendra ensuite.
         </p>
-        <button class="bouton-principal" onclick={recommencer}>Recommencer l'atelier</button>
+        <button class="bouton-principal" onclick={ouvrirLAlbum}>Ouvrir ton Chimiodex</button>
+        <button class="bouton-secondaire" onclick={recommencer}>Recommencer l'atelier</button>
         {#if auQuitter !== null}
           <button class="bouton-secondaire" onclick={auQuitter}>Revenir à l'accueil</button>
         {/if}
       </div>
     {:else}
       <!-- ---- Un défi ---- -->
-      <p class="avancee">
-        <span>Défi {rang + 1} sur {DEFIS.length}</span>
-        <span class="sorte">{defi.sorte === "assemblage" ? "Assembler" : "Faire le bilan"}</span>
-      </p>
+      <div class="avancee">
+        <p>
+          <span>Défi {rang + 1} sur {DEFIS.length}</span>
+          <span class="sorte">{defi.sorte === "assemblage" ? "Assembler" : "Faire le bilan"}</span>
+        </p>
+        <!-- Le bouton de l'album, avec le nombre de cartes gagnées. -->
+        <button class="chimiodex" onclick={ouvrirLAlbum} aria-label={"Ouvrir ton Chimiodex : " + collection.length + " cartes sur " + CARTES.length}>
+          Chimiodex <strong>{collection.length}</strong> / {CARTES.length}
+        </button>
+      </div>
       <!-- Une pastille par défi : pleine s'il est fait, cerclée pour celui en cours. Ronde
            pour une molécule, carrée pour une réaction. aria-hidden : la phrase du dessus
            dit déjà la même chose à un lecteur d'écran. -->
@@ -197,11 +278,11 @@
         </p>
       {/if}
 
-      <p class="ecran-consigne">{questionDe(defi)}</p>
-
-      <Table {defi} />
-
       {#if gain === null}
+        <p class="ecran-consigne">{questionDe(defi)}</p>
+
+        <Table {defi} />
+
         {#if defi.sorte === "assemblage"}
           <p class="aide">
             Chaque atome doit serrer autant de mains qu'il a de gants, les points dorés. Si
@@ -250,7 +331,25 @@
           {#if texte !== AUCUNE}
             <p class="ta-reponse">Ta réponse : <strong><FormuleChimique {texte} /></strong></p>
           {/if}
-          <Gain {gain} />
+          {#if gain.carte !== null}
+            <!-- La vraie carte du Chimiodex. Elle prend toute la largeur, sauf si l'écran
+                 n'est pas assez haut : le bouton « Défi suivant » doit rester visible. -->
+            <section class="gain" aria-label={"Carte gagnée : " + gain.nom}>
+              <p class="mention" class:nouvelle>
+                {nouvelle ? "Nouvelle carte dans ton Chimiodex !" : "Tu avais déjà cette carte."}
+              </p>
+              <div class="carte-gagnee" style:--autour={placeAutourDeLaCarte(gain) + "px"}>
+                {#key gain.carte}
+                  <CarteChimiodex carte={CARTE_PAR_ID[gain.carte]} />
+                {/key}
+              </div>
+              {#each gain.lignes as ligne, i (i)}
+                <p class="ligne">{ligne}</p>
+              {/each}
+            </section>
+          {:else}
+            <Gain {gain} />
+          {/if}
           <div class="ecran-panneau">
             <button class="bouton-principal" bind:this={boutonSuivant} onclick={() => allerAuRang(rang + 1)}>
               {rang + 1 < DEFIS.length ? "Défi suivant" : "Voir le bilan de l'atelier"}
@@ -274,20 +373,47 @@
     margin: 0;
   }
 
-  /* « Défi 3 sur 19 » à gauche, la sorte de défi à droite. */
+  /* « Défi 3 sur 19 » et la sorte de défi à gauche, le bouton de l'album à droite. */
   .avancee {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    margin: 0;
+    gap: 8px;
     padding: 0 2px;
     font-size: 13px;
     font-weight: 600;
     color: var(--encre-douce);
   }
 
+  .avancee p {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    line-height: 1.25;
+  }
+
   .sorte {
+    font-size: 11.5px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+
+  /* Le bouton de l'album : une pastille au violet des cartes de molécule. */
+  .chimiodex {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 2px solid #6a4c93;
+    border-radius: 17px;
+    background: var(--carte);
+    color: #4d3470;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chimiodex strong {
+    font-size: 15px;
   }
 
   .pastilles {
@@ -401,5 +527,45 @@
 
   .ta-reponse strong {
     font-size: 19px;
+  }
+
+  /* ---- La carte gagnée ---- */
+  .gain {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mention {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--encre-douce);
+  }
+
+  .mention.nouvelle {
+    padding: 2px 12px;
+    border-radius: 12px;
+    background: #f2b705;
+    color: #141210;
+  }
+
+  /*
+    La largeur de la carte. Une carte est 1,4 fois plus haute que large : on part de la
+    hauteur de l'écran (100dvh), on retire la place de tout ce qui entoure la carte, et on
+    divise par 1,4. Jamais plus large que l'écran, jamais plus étroite que 250 pixels.
+    Cette place, « --autour », est calculée par placeAutourDeLaCarte, plus haut.
+  */
+  .carte-gagnee {
+    width: min(100%, max(250px, calc((100vh - var(--autour)) / 1.4)));
+    width: min(100%, max(250px, calc((100dvh - var(--autour)) / 1.4)));
+  }
+
+  .ligne {
+    margin: 0;
+    padding: 0 2px;
+    font-size: 13px;
+    text-align: center;
   }
 </style>

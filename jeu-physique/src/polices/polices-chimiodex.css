@@ -1,0 +1,52 @@
+/*
+  LES DEUX POLICES DES CARTES DU CHIMIODEX
+  ========================================
+  Les cartes à l'écran portent les mêmes polices que les cartes imprimées :
+    - « Bangers », la police de bande dessinée des noms et des titres ;
+    - « Atkinson Hyperlegible », la police du texte, dessinée pour rester lisible en petit.
+
+  Les fichiers sont DANS le jeu (ce dossier), jamais demandés à Internet : le jeu marche
+  hors ligne, et dans l'application installée sur le téléphone. Ce sont les mêmes fichiers
+  que ceux de la maquette (public/maquettes/table-chimiodex/polices), tirés des paquets
+  « @fontsource ». Les deux polices sont sous licence libre (SIL Open Font License) : le
+  texte de la licence est dans le dossier LICENCES du jeu, et la fiche est dans OUTILS.md.
+
+  @font-face : « quand une règle demande la police Bangers, voici le fichier à lire ».
+  Vite, qui assemble le jeu, voit ces url(…) et range les fichiers dans le jeu assemblé.
+  font-display: swap : en attendant le fichier, le texte s'affiche dans une police de
+  secours, puis change. On ne laisse jamais un texte invisible.
+
+  On ne prend que la partie « latin » de chaque police : elle contient tout le français.
+  Un signe qui n'y est pas (un indice ₂, une flèche →) est dessiné par la police de secours.
+*/
+@font-face {
+  font-family: "Bangers";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./bangers-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+}

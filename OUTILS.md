@@ -34,9 +34,10 @@ Versions lues le 18 novembre 2026 dans `package-lock.json` (branche `main`), sau
 | Vitest | lance les tests | 5.1.0 | non | npm | MIT |
 | Capacitor CLI | fournit la commande `cap` | 8.6.2 | non | npm | MIT |
 | yaml | lit les cartes du Chimiodex pendant l'assemblage | 2.9.1 (lue le 26 novembre 2026) | non | npm | ISC |
+| Bangers, Atkinson Hyperlegible | les deux polices des cartes du Chimiodex | fichiers des paquets `@fontsource` 5.3.0 (comparés le 26 novembre 2026) | oui | copie à la main | SIL OFL 1.1 |
 | Chaîne Android | fabrique l'APK | plugin Android Gradle 8.13.0, Gradle 8.14.3, JDK 21 | en partie | imposée par Capacitor 8 | Apache 2.0 (non relu ce jour) |
 
-Les licences « MIT » et « ISC » ont été lues dans le fichier `package.json` de chaque bibliothèque installée. Celle de Giac est dans `jeu-physique/LICENCES/Giac-GPL-3.0.txt`.
+Les licences « MIT » et « ISC » ont été lues dans le fichier `package.json` de chaque bibliothèque installée. Celle de Giac est dans `jeu-physique/LICENCES/Giac-GPL-3.0.txt`, celles des deux polices dans `Bangers-OFL-1.1.txt` et `Atkinson-Hyperlegible-OFL-1.1.txt`, au même endroit.
 
 ## Les fiches
 
@@ -99,6 +100,14 @@ Les licences « MIT » et « ISC » ont été lues dans le fichier `package.json
 - **Pourquoi ce choix** : les cartes ont une **source unique**, le YAML, qui sert aussi aux planches à imprimer (`chimiodex/LISEZ-MOI.md`). Les recopier en JavaScript ferait deux sources à tenir d'accord. `yaml` est la bibliothèque de référence pour ce format, sans dépendance.
 - **Écarté** : non comparé par écrit. Un greffon Vite tout fait aurait rendu le même service ; la dizaine de lignes de `lireLeYaml` a été préférée parce qu'elle se lit en entier. Une copie des cartes en JSON rangée dans le dépôt a été écartée : elle redevient une deuxième source.
 - **À surveiller** : presque rien. Elle n'est pas livrée et ne lit que les fichiers du dépôt. Une version majeure 3 pourrait changer la fonction `parse` : relire alors `lireLeYaml`.
+
+### Les polices des cartes : Bangers et Atkinson Hyperlegible
+
+- **Rôle** : les cartes du Chimiodex s'affichent avec les polices des cartes imprimées. Bangers écrit les noms et les titres, Atkinson Hyperlegible le texte. Quatre fichiers `.woff2` dans `jeu-physique/src/polices/`, 76 ko en tout, déclarés dans `polices-chimiodex.css`.
+- **Pourquoi ce choix** : ce sont les polices choisies par Jérôme pour ses cartes. Les fichiers sont **dans le jeu** : rien n'est demandé à Internet, le jeu marche hors ligne et dans l'application Android.
+- **D'où ils viennent** : des paquets `@fontsource/bangers` et `@fontsource/atkinson-hyperlegible`, version 5.3.0. Les quatre fichiers ont été comparés octet par octet à ceux des paquets le 26 novembre 2026. Les paquets ne sont pas installés : seuls ces fichiers sont copiés.
+- **Écarté** : les polices servies par Google Fonts (une demande à Internet à chaque visite, impossible hors ligne). Les parties « latin-ext » et les autres graisses, inutiles au français.
+- **À surveiller** : rien. Une police ne se met pas à jour. La licence demande que son texte accompagne les fichiers : il est dans `jeu-physique/LICENCES/`.
 
 ### Node.js et npm
 

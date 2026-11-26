@@ -13,8 +13,11 @@ Il vérifie en particulier :
   - le piège « H + O » : « HO » est refusé (électron célibataire), « aucune » gagne ;
   - la règle de Lavoisier sur une réaction, et le coup de pouce à la deuxième erreur ;
   - le glucose, C6H12O6, avec son indice à deux chiffres ;
+  - ce qu'on gagne : la vraie carte du Chimiodex, qui se retourne, et le compte des cartes ;
   - la mémoire : l'atelier reprend où on l'avait laissé ;
   - que rien ne dépasse de l'écran en largeur.
+
+L'album, les cartes face cachée et la revue des 49 cartes sont joués par jouer_chimiodex.py.
 
 Avant de le lancer :   npm run build          (dans le dossier jeu-physique)
 Pour le lancer :       python3 jouer_labo.py  (dans le dossier jeu-physique/essais)
@@ -91,7 +94,12 @@ try:
             return int(page.locator(".avancee").inner_text().split()[1])
 
         def gagne():
-            return page.locator("article.gain").count() == 1
+            """True si le défi est gagné : la carte gagnée (ou le panneau du piège) est à l'écran."""
+            return page.locator("main .gain").count() == 1
+
+        def compte():
+            """Le nombre de cartes du Chimiodex, lu sur le bouton « Chimiodex 6 / 49 »."""
+            return int(page.locator("button.chimiodex strong").inner_text())
 
         def retour():
             """Le texte du retour (réponse à corriger), ou "" s'il n'y en a pas."""
@@ -117,6 +125,7 @@ try:
         print("0 ouvert depuis la liste :", "Défi 1 sur 19" in t and "Deux hydrogènes. Quelle molécule forment-ils ?" in t)
         print("  deux jetons d'hydrogène, un gant chacun :", page.locator(".atome").count() == 2 and page.locator(".gant").count() == 2)
         print("  tuile « aucune » présente, pas de « + » :", page.locator(".saisie button", has_text="aucune").count() == 1 and page.locator('.saisie button[aria-label="plus"]').count() == 0)
+        print("  cinq cartes au départ dans le Chimiodex :", compte() == 5 and "Chimiodex 5 / 49" in t)
         photo("01-defi-1")
 
         # ---- 1. H2 : les tuiles, l'indice, effacer -----------------------------------
@@ -131,7 +140,10 @@ try:
         valider()
         t = texte()
         print("  H2 gagne la carte :", gagne() and "DIHYDROGÈNE" in t and "LES JUMEAUX BOXEURS" in t and "2,016 g/mol" in t)
-        print("  les tuiles ont laissé la place à la carte :", page.locator(".saisie").count() == 0)
+        print("  les tuiles et la table ont laissé la place à la carte :", page.locator(".saisie").count() == 0 and page.locator(".atome").count() == 0)
+        print("  c'est une vraie carte, nouvelle dans le Chimiodex :", page.locator(".gain .chimiodex-carte").count() == 1 and "Nouvelle carte dans ton Chimiodex !" in t and compte() == 6)
+        print("  une carte Molécule n'a pas de verso : pas de bouton pour la retourner :", page.locator("button.retourner").count() == 0)
+        print("  le bouton « Défi suivant » est visible sans défiler :", visible("main .bouton-principal"))
         photo("01c-carte-gagnee")
         suivant()
 
@@ -176,6 +188,7 @@ try:
         valider()
         t = texte()
         print("  « aucune » déjoue le piège :", gagne() and "L'ÉLECTRON CÉLIBATAIRE" in t and "radical" in t)
+        print("  le piège ne donne pas de carte :", page.locator(".chimiodex-carte").count() == 0 and compte() == 8)
         photo("04b-piege-dejoue")
         suivant()
 
@@ -218,9 +231,16 @@ try:
         print("  « 2 » en tête est un coefficient :", page.locator(".saisie .apercu .coefficient").inner_text() == "2" and page.locator(".saisie .apercu sub").count() == 1)
         valider()
         t = texte()
-        print("  2 H2O : réaction réussie :", gagne() and "COMBUSTION DE L'HYDROGÈNE" in t and "Elle rapporte 2 cartes Énergie." in t and "fusée" in t)
+        print("  2 H2O : réaction réussie :", gagne() and "COMBUSTION DE L'HYDROGÈNE" in t and "ÉNERGIE +2" in t and "fusée" in t)
+        print("  le bilan des points est dit sous la carte :", "Le bilan est juste : 4 points avant, 4 points après." in t)
         photo("07c-reaction-reussie")
         print("  le bouton « Défi suivant » est visible sans défiler :", visible("main .bouton-principal"))
+        # Une carte Réaction a un verso : on la touche, elle se retourne.
+        page.locator(".gain .carte").click()
+        page.wait_for_timeout(800)
+        print("  toucher la carte la retourne :", page.locator(".gain .carte.retournee").count() == 1 and page.locator("button.retourner").inner_text().strip().endswith("Revoir le recto"))
+        photo("07d-carte-retournee")
+        print("  retournée, le bouton « Défi suivant » reste visible :", visible("main .bouton-principal"))
         print("  rien ne dépasse en largeur :", dans_l_ecran())
         suivant()
 
@@ -257,7 +277,8 @@ try:
         photo("19-photosynthese")
         valider()
         t = texte()
-        print("  bilan juste :", gagne() and "PHOTOSYNTHÈSE" in t and "Elle coûte 6 cartes Énergie." in t)
+        print("  bilan juste :", gagne() and "PHOTOSYNTHÈSE" in t and "ÉNERGIE −6" in t and "36 points avant, 36 points après." in t)
+        print("  19 défis, 18 cartes gagnées, 5 de départ :", compte() == 23)
         photo("19b-legendaire")
         page.locator("main").get_by_role("button", name="Voir le bilan de l'atelier", exact=True).click()
         page.wait_for_timeout(150)
@@ -265,6 +286,7 @@ try:
         # ---- La fin, et la mémoire ---------------------------------------------------
         t = texte()
         print("fin :", "L'atelier est terminé." in t and "9 molécules" in t and "9 réactions" in t and "MISSION MARS" in t)
+        print("  la fin propose d'ouvrir le Chimiodex :", "Tes cartes sont rangées dans ton Chimiodex." in t and page.locator("main").get_by_role("button", name="Ouvrir ton Chimiodex", exact=True).count() == 1)
         photo("20-fin")
         page.reload()
         page.wait_for_timeout(800)
@@ -275,7 +297,10 @@ try:
         page.locator("main").get_by_role("button", name="Recommencer l'atelier", exact=True).click()
         page.wait_for_timeout(150)
         print("  recommencer : défi 1, pas de mot de reprise :", numero() == 1 and "Tu reprends" not in texte())
-        ecrire("H2"); valider(); suivant()
+        print("  recommencer garde les cartes gagnées :", compte() == 23)
+        ecrire("H2"); valider()
+        print("  regagner une carte : elle est dite déjà gagnée :", "Tu avais déjà cette carte." in texte() and compte() == 23)
+        suivant()
         page.reload()
         page.wait_for_timeout(800)
         t = texte()
@@ -295,7 +320,7 @@ try:
         print("  CH4O est accepté pour le méthanol :", gagne() and "MÉTHANOL" in texte())
         page.get_by_role("button", name="Accueil", exact=True).click()
         page.wait_for_timeout(400)
-        print("  le bouton Accueil ramène à l'accueil :", page.locator("article.gain").count() == 0 and page.locator(".avancee").count() == 0)
+        print("  le bouton Accueil ramène à l'accueil :", page.locator("main .gain").count() == 0 and page.locator(".avancee").count() == 0)
 
         # Le navigateur demande tout seul, à la première visite, une petite image d'onglet,
         # « favicon.ico », que le jeu n'a pas. Ce n'est pas une erreur du jeu : on l'écarte.
