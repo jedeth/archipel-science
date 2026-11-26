@@ -1,6 +1,6 @@
 # Les données du Chimiodex
 
-La **source unique** des cartes de chimie C, H, O, N : les mêmes fichiers servent aux planches à imprimer et, plus tard, à la zone du jeu (`ZONE-CHIMIODEX.md`, section 6). Le 25 novembre 2026 : 49 cartes.
+La **source unique** des cartes de chimie C, H, O, N : les mêmes fichiers servent aux planches à imprimer et à la zone du jeu (`ZONE-CHIMIODEX.md`, section 6). Le 25 novembre 2026 : 49 cartes.
 
 | Fichier | Cartes | Contenu |
 |---|---|---|
@@ -36,4 +36,13 @@ python3 verifier.py donnees                                                 # co
 
 - Les versos des molécules n'existent pas dans l'archive (cartes à une face) : à écrire quand la boîte à cartes en aura besoin.
 - Les cartes 630 × 880 de l'archive (molécules) s'impriment pour l'instant avec le gabarit « lycée » du générateur : la recette et la pastille des points ne s'y voient pas. Un gabarit `molecule` est à ajouter au générateur.
-- Le jeu ne lit pas encore ces fichiers : c'est l'étape suivante de l'ordre de construction.
+- La carte du glucose n'existe pas : l'atelier des formules donne sa formule dans une phrase, en attendant la décision (`ZONE-CHIMIODEX.md`, section 9, point 4).
+
+## Le jeu lit ces fichiers
+
+Depuis le 26 novembre 2026, le jeu lit ces quatre fichiers **tels quels**, au moment de l'assemblage (`lireLeYaml` dans `jeu-physique/vite.config.js`, fiche « yaml » d'`OUTILS.md`). Rien n'est recopié : corriger une carte ici la corrige dans le jeu au prochain `npm run build`.
+
+- `jeu-physique/src/lib/chimiodex.js` range les cartes (éléments, molécules, réactions) et porte les règles : compter les gants, juger un assemblage, juger un bilan.
+- `jeu-physique/src/lib/chimiodex.test.js` contrôle ces données du côté du jeu : chaque molécule tient debout (formule, atomes, recette et points disent la même chose), chaque réaction respecte Lavoisier, et le sentier de l'île passe une fois par chaque molécule et chaque réaction.
+
+Un fichier YAML mal écrit arrête donc l'assemblage, et une carte incohérente fait échouer les tests : c'est voulu.

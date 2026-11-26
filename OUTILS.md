@@ -33,9 +33,10 @@ Versions lues le 18 novembre 2026 dans `package-lock.json` (branche `main`), sau
 | vite-plugin-svelte | apprend Svelte à Vite | 7.3.1 | non | npm | MIT |
 | Vitest | lance les tests | 5.1.0 | non | npm | MIT |
 | Capacitor CLI | fournit la commande `cap` | 8.6.2 | non | npm | MIT |
+| yaml | lit les cartes du Chimiodex pendant l'assemblage | 2.9.1 (lue le 26 novembre 2026) | non | npm | ISC |
 | Chaîne Android | fabrique l'APK | plugin Android Gradle 8.13.0, Gradle 8.14.3, JDK 21 | en partie | imposée par Capacitor 8 | Apache 2.0 (non relu ce jour) |
 
-Les licences « MIT » ont été lues dans le fichier `package.json` de chaque bibliothèque installée. Celle de Giac est dans `jeu-physique/LICENCES/Giac-GPL-3.0.txt`.
+Les licences « MIT » et « ISC » ont été lues dans le fichier `package.json` de chaque bibliothèque installée. Celle de Giac est dans `jeu-physique/LICENCES/Giac-GPL-3.0.txt`.
 
 ## Les fiches
 
@@ -91,6 +92,13 @@ Les licences « MIT » ont été lues dans le fichier `package.json` de chaque b
 - **Écarté** (comparaison du 18 novembre 2026) : les bibliothèques de chimie 3Dmol.js, NGL et Mol*, faites pour afficher une molécule déjà construite ; Babylon.js, autre moteur général, nettement plus gros ; Kekule.js, sans licence déclarée sur npm. Threlte (three.js en composants Svelte 5) reste une option, non essayée.
 - **Poids** : environ 560 Ko de JavaScript en plus (139 Ko compressé).
 - **À surveiller** : three.js publie environ une version par mois, numérotée 0.187, 0.188… **Chaque numéro peut modifier des fonctions existantes** : avant de monter de version, lire son guide de migration. La contrainte `^0.187.0` de `package.json` bloque d'ailleurs npm sur la série 0.187.
+
+### yaml
+
+- **Rôle** : lit les fichiers `chimiodex/donnees/*.yaml`, les cartes du Chimiodex, et les donne au jeu comme des objets JavaScript. Le travail se fait **pendant l'assemblage**, par le petit greffon `lireLeYaml` de `vite.config.js` : le jeu livré contient les cartes déjà traduites, pas la bibliothèque.
+- **Pourquoi ce choix** : les cartes ont une **source unique**, le YAML, qui sert aussi aux planches à imprimer (`chimiodex/LISEZ-MOI.md`). Les recopier en JavaScript ferait deux sources à tenir d'accord. `yaml` est la bibliothèque de référence pour ce format, sans dépendance.
+- **Écarté** : non comparé par écrit. Un greffon Vite tout fait aurait rendu le même service ; la dizaine de lignes de `lireLeYaml` a été préférée parce qu'elle se lit en entier. Une copie des cartes en JSON rangée dans le dépôt a été écartée : elle redevient une deuxième source.
+- **À surveiller** : presque rien. Elle n'est pas livrée et ne lit que les fichiers du dépôt. Une version majeure 3 pourrait changer la fonction `parse` : relire alors `lireLeYaml`.
 
 ### Node.js et npm
 

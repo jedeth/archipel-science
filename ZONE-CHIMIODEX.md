@@ -221,6 +221,19 @@ Le générateur Python reste où il est, sur le serveur, pour imprimer les planc
 
 Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
 
+### Où l'on en est (26 novembre 2026)
+
+- **Étape 1, faite** (25 novembre) : `chimiodex/donnees/`, 49 cartes, avec `extraire.py` et `verifier.py`.
+- **Étape 2, faite** (26 novembre) : l'analyseur `jeu-physique/src/lib/formule-chimique.js`, les règles `src/lib/chimiodex.js`, les tuiles `src/composants/SaisieFormule.svelte`. Pour être jouable seule, l'étape a son écran d'essai, **l'atelier des formules** (`src/episodes/labo/`, rubrique « À l'essai » de la liste, ou l'adresse `#labo`) : dix-neuf défis dans l'ordre du sentier de l'île, sans cartes à collectionner ni 3D.
+- **Étape 3, pas commencée** : elle attend un feu vert.
+
+Deux choix de l'atelier sont **provisoires** et ne tranchent pas la section 9 :
+
+- **un seul piège** « aucune molécule » (H + O), placé au quatrième défi, pour éprouver la tuile « aucune ». Le point 3 reste ouvert : en garder, en ajouter, ou les retirer ;
+- **le glucose** est donné par une phrase au-dessus des tuiles, faute de carte. Le point 4 reste ouvert.
+
+L'atelier ne demande ni catalyseur, ni Électricité, ni Lumière, ni carte de lignée : il les **nomme** comme condition, sans les exiger (points 1 et 2 ouverts).
+
 ## 9. Décisions à prendre avec Jérôme
 
 1. **Les catalyseurs** : gagnés par une question de verso (proposition de 3.6), ou présents dès le départ dans le laboratoire ?
