@@ -55,10 +55,11 @@
   import EpisodeA1 from "./episodes/a1/EpisodeA1.svelte";
   import EpisodeA2 from "./episodes/a2/EpisodeA2.svelte";
   import EpisodeB3 from "./episodes/b3/EpisodeB3.svelte";
-  // LA ZONE CHIMIODEX, À L'ESSAI (26 novembre 2026) : l'atelier des formules, qui éprouve la
-  // saisie de formule chimique, les cartes à gagner et leur album. Lui aussi hors de la carte :
-  // rubrique « À l'essai », ou « #labo ».
+  // LA ZONE CHIMIODEX (26 novembre 2026) : l'atelier des formules, avec la saisie de formule
+  // chimique, les cartes à gagner et leur album. C'est l'écran de l'île « Le laboratoire » :
+  // ses dix-huit étapes (« x1 » à « x18 ») l'ouvrent toutes, chacune à son défi.
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
+  import { defiDeLEtape } from "./carte/laboratoire.js";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -100,14 +101,34 @@
     ecran = demande[0];
     // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
     etapeDeDepart = demande[1] ?? null;
+  } else if (defiDeLEtape(demande[0]) !== null) {
+    // « #x6 » : une étape du laboratoire. Elle ouvre l'atelier, à son défi.
+    ecran = "labo";
+    etapeDeDepart = String(defiDeLEtape(demande[0]));
   }
 
   // Le joueur choisit un épisode sur l'écran d'accueil.
   function ouvrir(episode) {
-    etapeDeDepart = null;
-    ecran = episode;
+    // Une étape du laboratoire (« x6 ») n'a pas d'écran à elle : elle ouvre l'atelier des
+    // formules, au défi de sa carte. Pour les autres épisodes, defiDeLEtape rend null.
+    const defi = defiDeLEtape(episode);
+    if (defi !== null) {
+      etapeDeDepart = String(defi);
+      ecran = "labo";
+    } else {
+      etapeDeDepart = null;
+      ecran = episode;
+    }
     // La carte posera le pion près de cet épisode à la prochaine ouverture.
     progression.noterLeDernier(episode);
+    window.scrollTo(0, 0);
+  }
+
+  // Le joueur touche le bouton « Chimiodex » : l'atelier s'ouvre sur l'album des cartes.
+  // On ne note pas de « dernier épisode » : le pion ne bouge pas pour une visite à l'album.
+  function ouvrirLeChimiodex() {
+    etapeDeDepart = "chimiodex";
+    ecran = "labo";
     window.scrollTo(0, 0);
   }
 
@@ -190,9 +211,9 @@
 {#if Episode !== null}
   <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
 {:else if vue === "liste"}
-  <Accueil auChoisir={ouvrir} auVoirLaCarte={() => (vue = "carte")} />
+  <Accueil auChoisir={ouvrir} auVoirLaCarte={() => (vue = "carte")} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {/if}
 
 <footer>{messageGiac}</footer>

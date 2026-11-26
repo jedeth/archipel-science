@@ -18,6 +18,9 @@
     - les chemins de traverse (« traverses ») ne mènent à aucun épisode : ils font des
       boucles et conduisent aux repères du décor. Rien dans les scénarios ne les impose ;
     - le décor de chaque île.
+
+  L'ÎLE DU LABORATOIRE (26 novembre 2026) est celle du Chimiodex. Elle se dessine comme
+  les autres, mais ses étapes ne sont pas des épisodes : voir laboratoire.js.
 */
 import { cr, cle, decle, ecran, fabriquerLIle, cadreDeLIle, etatsDeLIle } from "./geometrie.js";
 import { LIGNES } from "./episodes.js";
@@ -121,6 +124,31 @@ const DESCRIPTIONS = [
     etang: [cr(0, 2), cr(1, 3), cr(-1, 3), cr(0, 4)],
     reperes: [{ dessin: "puits", ancre: cr(3, -1), cases: [cr(3, -1)] }],
   },
+  {
+    // LE LABORATOIRE : l'île du Chimiodex (26 novembre 2026). Le sentier part du bas et
+    // monte en lacets jusqu'à la serre. Dix-huit étapes : une par carte à gagner. Quatre
+    // réactions qui ne débloquent aucune autre carte sont de courts embranchements : le
+    // décollage, le démontage, le carburant de course et le gros coup. Une fusée près du
+    // décollage, une usine près des engrais, une serre derrière la photosynthèse.
+    // Le lien entre une étape, sa carte et son défi est dans laboratoire.js.
+    cle: "labo",
+    nom: "Le laboratoire",
+    couleur: "#8e3fb5",
+    couleurDuTexte: "#6f2d90",
+    episodes: episodesDe("labo"),
+    chemin: "*ddd*ggg*ddd*ggd*(gg*)ddg*ddg*(dd*)ggd*ggd*(gg*)ddg*ddg*(dd*)ggd*ddg*ggd*",
+    sol: "herbe",
+    graine: 17,
+    arbres: ["arbre", "rocher"],
+    bosquet: 0.3,
+    collines: 0.18,
+    // Ces repères sont donnés par leurs numéros de case [u, v], sans passer par cr().
+    reperes: [
+      { dessin: "fusee", ancre: [-8, -6], cases: [[-8, -6]] },
+      { dessin: "usine", ancre: [-17, -17], cases: [[-17, -17], [-17, -18]] },
+      { dessin: "serre", ancre: [-20, -21], cases: [[-20, -21], [-20, -22]] },
+    ],
+  },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
@@ -146,7 +174,9 @@ for (const ile of ILES) {
   D'où viennent ces liens :
     - les onze premiers, de CARTE.md (sections 5.1 et 5.2) ; le onzième, 7b – C4, est
       « O7 – C4 » dans CARTE.md : la liaison casse sous le doigt dans le 7b ;
-    - les neuf suivants, de LIGNE-ONDES.md (section 8.1).
+    - les neuf suivants, de LIGNE-ONDES.md (section 8.1) ;
+    - les trois derniers, de l'île du laboratoire (maquette du 25 novembre 2026) : le
+      décollage avec C2, le CO₂ avec la liaison-ressort, l'électrolyse avec C1.
   N'y figurent que les liens entre deux épisodes déjà codés. Deux liens de LIGNE-ONDES.md
   sont laissés de côté : V5 – M4 (les coniques de la cuve, « à vérifier » dans le document)
   et V6 – O4 (Rømer : l'épisode V6, tel qu'il est codé, n'en parle pas).
@@ -172,6 +202,9 @@ export const LIENS = [
   { entre: ["v3", "ep7a"], phrase: "La résonance, admise dans l'épisode de la liaison-ressort." },
   { entre: ["v5", "ep4"], phrase: "Les flèches tournantes." },
   { entre: ["v6", "m2"], phrase: "Les triangles semblables mesurent une longueur d'onde." },
+  { entre: ["x6", "c2"], phrase: "Deux gaz, une étincelle, de l'eau : c'est la flamme qui pousse les fusées." },
+  { entre: ["x7", "ep7a"], phrase: "Une liaison est un ressort : celles du CO₂ vibrent aussi sous l'infrarouge." },
+  { entre: ["x9", "c1"], phrase: "La pile défait l'eau : deux volumes d'un gaz pour un de l'autre, comme l'écrit le bilan." },
 ];
 
 /*
@@ -210,24 +243,27 @@ export function etatsDuJeu(traverses) {
     largeur, hauteur : la taille de l'image, en points ;
     places     : le coin haut-gauche du cadre de chaque île ;
     etiquettes : le centre de la banderole qui porte le nom de l'île ;
+    chimiodex  : le centre du bouton qui ouvre l'album des cartes, près du laboratoire ;
     nuages     : [x, y, taille] ;      bateaux : [x, y].
 */
 export const DISPOSITIONS = {
   portrait: {
     largeur: 384,
-    hauteur: 1780,
-    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380] },
-    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748] },
-    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8]],
-    bateaux: [[366, 582], [40, 1200]],
+    hauteur: 2510,
+    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800] },
+    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472] },
+    chimiodex: [94, 2472],
+    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8]],
+    bateaux: [[366, 582], [40, 1200], [352, 2300]],
   },
   paysage: {
-    largeur: 1000,
-    hauteur: 780,
-    places: { mesure: [8, 372], ressort: [356, 206], eau: [56, 100], vague: [690, 346], brume1: [800, 36], brume2: [600, 10] },
-    etiquettes: { vague: [884, 716], ressort: [590, 738], eau: [270, 332], mesure: [96, 754] },
-    nuages: [[330, 70, 1.1], [560, 150, 0.8], [950, 310, 0.8]],
-    bateaux: [[340, 750], [672, 262], [970, 744]],
+    largeur: 1320,
+    hauteur: 830,
+    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84] },
+    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772] },
+    chimiodex: [1150, 808],
+    nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],
+    bateaux: [[340, 780], [672, 292], [970, 774]],
   },
 };
 

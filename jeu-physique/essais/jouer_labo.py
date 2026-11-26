@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-JOUER L'ATELIER DES FORMULES DANS UN NAVIGATEUR (zone Chimiodex, prototype)
-============================================================================
+JOUER L'ATELIER DES FORMULES DANS UN NAVIGATEUR (zone Chimiodex)
+=================================================================
 Ce programme ouvre le jeu assemblé (dossier dist) dans un vrai navigateur, à la taille
 d'un téléphone, et joue les dix-neuf défis de l'atelier, comme le ferait un joueur.
 À chaque pas il écrit une ligne : ce qu'il vérifie, puis True (c'est bon) ou False.
@@ -18,6 +18,7 @@ Il vérifie en particulier :
   - que rien ne dépasse de l'écran en largeur.
 
 L'album, les cartes face cachée et la revue des 49 cartes sont joués par jouer_chimiodex.py.
+L'île « Le laboratoire » de la carte du jeu, qui ouvre cet atelier, l'est par jouer_carte.py.
 
 Avant de le lancer :   npm run build          (dans le dossier jeu-physique)
 Pour le lancer :       python3 jouer_labo.py  (dans le dossier jeu-physique/essais)
@@ -119,10 +120,11 @@ try:
         # ---- 0. La liste des épisodes ------------------------------------------------
         page.goto(ADRESSE + "#liste")
         page.wait_for_timeout(1500)
-        page.locator("text=L'atelier des formules").first.click()
+        # La première étape de l'île « Le laboratoire » ouvre l'atelier à son premier défi.
+        page.locator("button.carte", has_text="Les jumeaux").click()
         page.wait_for_timeout(400)
         t = texte()
-        print("0 ouvert depuis la liste :", "Défi 1 sur 19" in t and "Deux hydrogènes. Quelle molécule forment-ils ?" in t)
+        print("0 ouvert depuis la liste, par la première étape du laboratoire :", "Défi 1 sur 19" in t and "Deux hydrogènes. Quelle molécule forment-ils ?" in t)
         print("  deux jetons d'hydrogène, un gant chacun :", page.locator(".atome").count() == 2 and page.locator(".gant").count() == 2)
         print("  tuile « aucune » présente, pas de « + » :", page.locator(".saisie button", has_text="aucune").count() == 1 and page.locator('.saisie button[aria-label="plus"]').count() == 0)
         print("  cinq cartes au départ dans le Chimiodex :", compte() == 5 and "Chimiodex 5 / 49" in t)

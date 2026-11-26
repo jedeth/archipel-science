@@ -224,20 +224,29 @@ Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
 ### Où l'on en est (26 novembre 2026)
 
 - **Étape 1, faite** (25 novembre) : `chimiodex/donnees/`, 49 cartes, avec `extraire.py` et `verifier.py`.
-- **Étape 2, faite** (26 novembre) : l'analyseur `jeu-physique/src/lib/formule-chimique.js`, les règles `src/lib/chimiodex.js`, les tuiles `src/composants/SaisieFormule.svelte`. Pour être jouable seule, l'étape a son écran d'essai, **l'atelier des formules** (`src/episodes/labo/`, rubrique « À l'essai » de la liste, ou l'adresse `#labo`) : dix-neuf défis dans l'ordre du sentier de l'île, sans cartes à collectionner ni 3D.
+- **Étape 2, faite** (26 novembre) : l'analyseur `jeu-physique/src/lib/formule-chimique.js`, les règles `src/lib/chimiodex.js`, les tuiles `src/composants/SaisieFormule.svelte`. Pour être jouable seule, l'étape a son écran, **l'atelier des formules** (`src/episodes/labo/`, adresse `#labo`) : dix-neuf défis dans l'ordre du sentier de l'île, sans cartes à collectionner ni 3D. Depuis le 26 novembre au soir, on y entre par l'île du laboratoire (voir plus bas).
 - **Étape 3, faite** (26 novembre) : la carte et la collection.
   - **La carte**, `src/composants/CarteChimiodex.svelte` : recto et verso d'après les gabarits du générateur, mêmes polices (Bangers et Atkinson Hyperlegible, rangées dans `src/polices/`, rien n'est demandé à Internet), mêmes couleurs, les 49 dessins de `chimiodex/illustrations/`. On la touche, elle se retourne ; un bouton fait la même chose pour le clavier. `src/lib/chimiodex-cartes.js` prépare ce que chaque face affiche, `src/lib/chimiodex-illustrations.js` va chercher le dessin.
   - **La collection**, `src/lib/chimiodex-collection.js` : cinq cartes au départ (règle 3.2), une de plus à chaque molécule assemblée ou réaction équilibrée, gardée dans la mémoire du navigateur.
-  - **L'album**, `src/episodes/labo/Album.svelte` : les 49 cartes rangées par familles, les cartes gagnées à l'endroit, les autres face cachée avec un « ? ». On l'ouvre par le bouton « Chimiodex 6 / 49 » de l'atelier, ou à la fin.
+  - **L'album**, `src/episodes/labo/Album.svelte` : les 49 cartes rangées par familles, les cartes gagnées à l'endroit, les autres face cachée avec un « ? ». On l'ouvre par le bouton « Chimiodex 6 / 49 » de l'atelier, à la fin, ou par le même bouton posé sur la carte du jeu.
   - **Dans l'atelier**, un défi réussi montre maintenant la vraie carte gagnée, à la place du panneau de l'étape 2.
   - Deux adresses pour le développement : `#labo-album` ouvre l'album du joueur, `#labo-cartes` montre les 49 cartes à l'endroit sans rien donner au joueur.
+- **L'île du laboratoire, faite** (26 novembre, hors numérotation) : l'atelier et l'album sont sur la carte du jeu.
+  - **L'île**, dans `src/carte/` : mauve, dix-huit étapes, une par carte à gagner (neuf molécules, neuf réactions), avec la fusée, l'usine et la serre. Quatre réactions sont de courts embranchements, parce qu'elles ne débloquent rien : le décollage, le démontage, le carburant de course, le gros coup. Les titres et les résumés ne donnent ni le nom de la molécule ni sa formule.
+  - **Le lien avec l'atelier**, `src/carte/laboratoire.js` : toucher une étape ouvre l'atelier au défi de sa carte. L'étape devient dorée quand le joueur **possède la carte**. Il n'y a donc qu'un seul compte, la collection : la carte du jeu ne tient pas de second carnet pour cette île.
+  - **Le piège** H + O n'a pas d'étape, puisqu'il ne donne pas de carte. On le rencontre en enchaînant « Défi suivant » après la troisième étape. À partir de la quatrième, l'étape n est donc le défi n + 1.
+  - **Trois lanternes** vers les autres îles : le décollage avec l'épisode C2, le démontage avec C1, le double pacte avec la liaison-ressort de l'épisode 7.
+  - **Le bouton « Chimiodex 6 / 49 »** est sur la carte, près du nom de l'île, et dans la liste sous la ligne du laboratoire. Il ouvre l'album.
+  - **« Effacer le parcours »**, dans la liste, rend aussi le Chimiodex à ses cinq cartes de départ. La confirmation le dit.
+  - L'atelier n'est plus sous « À l'essai ». Ses pastilles sont pleines pour les cartes possédées, et rejouer une ancienne étape ne fait plus reculer l'avancée retenue.
+  - Sur un écran large, la carte s'est élargie pour loger l'île à droite : l'image est plus basse qu'avant, la mer continue dessous.
 - **Étape 4, pas commencée** : elle attend un feu vert.
 
 Ce que l'étape 3 **ne fait pas** :
 
 - l'atelier ne fait gagner que 18 cartes (9 molécules, 9 réactions). Avec les 5 du départ, l'album monte à 23 sur 49. Les 26 autres (12 évolutions de lignée, 9 évolutions de molécule, 3 catalyseurs, Électricité, Lumière) restent face cachée : elles se gagneront par les questions de verso (étape 6) et selon les points 1 et 2 de la section 9 ;
 - les cartes Molécule n'ont qu'une face, comme dans l'archive : leur verso reste à écrire ;
-- l'album vit dans l'atelier. Il n'a pas encore de bouton sur la carte du jeu, faute d'île.
+- l'île ne montre pas les 26 cartes qui ne se gagnent pas dans l'atelier : elles n'ont pas d'étape. Une étape qui demande une carte de lignée (Oxygène niveau 1 pour « Le coup double », par exemple) s'ouvre sans elle, comme dans l'atelier.
 
 **Sur un téléphone, la carte n'est pas une réduction exacte de la carte imprimée.** Une carte de 300 pixels de large aux tailles du gabarit donnerait un texte de 10 pixels de haut. Le composant choisit donc, face par face, la plus grande taille de texte qui tient dans le cadre : jusqu'à 30 % de plus que le gabarit sur une carte peu remplie, un peu moins que le gabarit sur une carte très remplie (la plus serrée est à 92 %). La mise en page, elle, ne change pas. Le script `jouer_chimiodex.py` ouvre les 49 cartes et vérifie qu'aucun texte ne dépasse.
 

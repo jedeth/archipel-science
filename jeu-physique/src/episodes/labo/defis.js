@@ -1,8 +1,9 @@
 /*
   L'ATELIER DES FORMULES : LA LISTE DES DÉFIS
   ===========================================
-  L'atelier est un écran d'ESSAI (voir EpisodeLabo.svelte). Il sert à éprouver la saisie de
-  formule sur de vraies questions, avant de construire la table de jeu complète.
+  L'atelier (voir EpisodeLabo.svelte) est l'écran de l'île « Le laboratoire ». Il sert à
+  éprouver la saisie de formule sur de vraies questions, avant de construire la table de jeu
+  complète.
 
   Ses défis ne sont pas écrits ici : ils sont FABRIQUÉS à partir des cartes
   (src/lib/chimiodex.js, qui lit chimiodex/donnees). Le sentier de l'île donne l'ordre, la
@@ -75,8 +76,9 @@ export function nomsDesProduits(reaction) {
 
 /*
   L'atelier retient le rang du prochain défi dans la mémoire du navigateur (localStorage),
-  sous une clé à lui : il ne touche pas à la mémoire du parcours (src/lib/progression.js),
-  parce qu'un écran d'essai ne compte pas dans les épisodes traversés.
+  sous une clé à lui, pas dans la mémoire du parcours (src/lib/progression.js). Sur la carte
+  du jeu, une étape du laboratoire est « traversée » quand le joueur possède sa carte : c'est
+  la collection qui fait foi (src/carte/laboratoire.js), pas ce rang.
 
   « stockage » est localStorage, ou un faux dans les tests. Tout est entouré de try/catch :
   en navigation privée, lire ou écrire peut échouer, et l'atelier doit marcher quand même.

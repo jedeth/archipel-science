@@ -6,6 +6,9 @@
 
       <Album collection={["hydrogene-0", "mol-h2", …]} auFermer={…} />
 
+  L'album s'ouvre de deux endroits : le bouton « Chimiodex » de l'atelier, et celui de la
+  carte du jeu, près de l'île « Le laboratoire » (26 novembre 2026).
+
   CE QUE VOIT LE JOUEUR. Les 49 cartes, rangées en cinq familles. Une carte gagnée est une
   tuile à sa couleur : on la touche, la vraie carte s'ouvre en grand et se retourne. Une
   carte qui reste à gagner est une tuile en pointillés avec un « ? » : elle dit quelle
@@ -23,7 +26,8 @@
   let {
     collection,           // les identifiants des cartes que le joueur possède
     revue = false,        // true : la revue de toutes les cartes (raccourci de développement)
-    auFermer = null       // la fonction à appeler pour quitter l'album ; null : pas de bouton
+    auFermer = null,      // la fonction à appeler pour quitter l'album ; null : pas de bouton
+    motDeRetour = "Revenir à l'atelier"   // ce qui est écrit sur ce bouton
   } = $props();
 
   let album = $derived(albumDe(collection));
@@ -106,7 +110,7 @@
   {/if}
   {#if auFermer !== null}
     <div class="ecran-panneau">
-      <button class="bouton-principal" onclick={auFermer}>Revenir à l'atelier</button>
+      <button class="bouton-principal" onclick={auFermer}>{motDeRetour}</button>
     </div>
   {/if}
 {/if}

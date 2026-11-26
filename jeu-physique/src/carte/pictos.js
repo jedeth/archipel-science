@@ -12,6 +12,10 @@
 
   Ce sont des premiers jets (22 novembre 2026) : « Le lustre de Pise » et « Le lanceur de
   billes » se lisent mal.
+
+  Les dix-huit étapes du laboratoire (x1 à x18, 26 novembre 2026) suivent la même règle,
+  à leur façon : une molécule se montre par ses boules, une réaction par son objet (la
+  fusée, la gazinière, l'usine, la feuille). Jamais la formule.
 */
 
 export const PICTOS = {
@@ -73,6 +77,43 @@ export const PICTOS = {
   v5: "<circle class=\"t\" cx=\"8\" cy=\"12\" r=\"6.5\"/><circle class=\"t\" cx=\"16\" cy=\"12\" r=\"6.5\"/><circle class=\"p\" cx=\"8\" cy=\"12\" r=\"2.3\"/><circle class=\"p\" cx=\"16\" cy=\"12\" r=\"2.3\"/>",
   // La lumière fait des franges : des bandes de lumière.
   v6: "<rect class=\"p\" x=\"10.6\" y=\"3\" width=\"2.8\" height=\"18\" rx=\"1.2\"/><rect class=\"p\" x=\"6\" y=\"5.5\" width=\"2.8\" height=\"13\" rx=\"1.2\" opacity=\".75\"/><rect class=\"p\" x=\"15.2\" y=\"5.5\" width=\"2.8\" height=\"13\" rx=\"1.2\" opacity=\".75\"/><rect class=\"p\" x=\"1.6\" y=\"8.5\" width=\"2.6\" height=\"7\" rx=\"1.2\" opacity=\".45\"/><rect class=\"p\" x=\"19.8\" y=\"8.5\" width=\"2.6\" height=\"7\" rx=\"1.2\" opacity=\".45\"/>",
+  // ---- le laboratoire : une molécule se montre par ses boules, une réaction par son objet ----
+  // Les jumeaux : deux boules pareilles, une liaison.
+  x1: "<circle class=\"p\" cx=\"7\" cy=\"12\" r=\"4.5\"/><circle class=\"p\" cx=\"17\" cy=\"12\" r=\"4.5\"/><path class=\"t\" d=\"M11.5 12h1\"/>",
+  // La braqueuse : une grosse boule, deux petites, en coude.
+  x2: "<circle class=\"e\" cx=\"12\" cy=\"9\" r=\"5.5\"/><circle class=\"c\" cx=\"5\" cy=\"17\" r=\"3.6\"/><circle class=\"c\" cx=\"19\" cy=\"17\" r=\"3.6\"/><path class=\"t\" d=\"M8.5 13 6.5 15M15.5 13l2 2\"/>",
+  // Le colosse : une boule sur trois pieds.
+  x3: "<circle class=\"p\" cx=\"12\" cy=\"9\" r=\"5.5\"/><circle class=\"c\" cx=\"4.5\" cy=\"16\" r=\"3.2\"/><circle class=\"c\" cx=\"12\" cy=\"20\" r=\"3.2\"/><circle class=\"c\" cx=\"19.5\" cy=\"16\" r=\"3.2\"/><path class=\"t\" d=\"M8.5 12.5 6.5 14M12 14.5V17M15.5 12.5l2 1.5\"/>",
+  // Le parrain : une boule au centre, quatre autour.
+  x4: "<circle class=\"e\" cx=\"12\" cy=\"12\" r=\"5\"/><circle class=\"c\" cx=\"4\" cy=\"5\" r=\"3\"/><circle class=\"c\" cx=\"20\" cy=\"5\" r=\"3\"/><circle class=\"c\" cx=\"4\" cy=\"19\" r=\"3\"/><circle class=\"c\" cx=\"20\" cy=\"19\" r=\"3\"/><path class=\"t\" d=\"M6 7l2.5 2.5M18 7l-2.5 2.5M6 17l2.5-2.5M18 17l-2.5-2.5\"/>",
+  // Le coup double : deux boules, deux liaisons.
+  x5: "<circle class=\"p\" cx=\"6.5\" cy=\"12\" r=\"5\"/><circle class=\"p\" cx=\"17.5\" cy=\"12\" r=\"5\"/><path class=\"t\" d=\"M11 10.3h2M11 13.7h2\"/>",
+  // Le décollage : une fusée et sa flamme.
+  x6: "<path class=\"c\" d=\"M12 2q4 5 4 12H8q0-7 4-12Z\"/><path class=\"t\" d=\"M8 14l-3 4h14l-3-4\"/><path class=\"p\" d=\"M9.5 18q2.5 6 5 0Z\"/><path class=\"e\" d=\"M12 19q1.5 2.5 0 4-1.5-1.5 0-4Z\"/>",
+  // Le double pacte : trois boules en ligne, deux fois deux liaisons.
+  x7: "<circle class=\"p\" cx=\"4.5\" cy=\"12\" r=\"3.8\"/><circle class=\"e\" cx=\"12\" cy=\"12\" r=\"4.2\"/><circle class=\"p\" cx=\"19.5\" cy=\"12\" r=\"3.8\"/><path class=\"t\" d=\"M8.3 10.6h1.4M8.3 13.4h1.4M14.3 10.6h1.4M14.3 13.4h1.4\"/>",
+  // La gazinière : un brûleur, une casserole, une flamme.
+  x8: "<path class=\"t\" d=\"M4 20h16M6 20v-5h12v5\"/><circle class=\"c\" cx=\"12\" cy=\"15\" r=\"3.5\"/><path class=\"p\" d=\"M12 3q3.5 4 1.8 7.5-1.8 2.5-3.6 0Q8.5 7 12 3Z\"/><path class=\"t\" d=\"M9 11.5q3 2 6 0\"/>",
+  // Le démontage : une cuve, deux électrodes, un éclair.
+  x9: "<path class=\"c\" d=\"M5 6v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6\"/><path class=\"p\" d=\"M5 11h14v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z\"/><path class=\"t\" d=\"M9 3v9M15 3v9\"/><path class=\"e\" d=\"M12 1l-2 4h3l-2 4\"/>",
+  // Mission Mars : une station spatiale et ses panneaux.
+  x10: "<rect class=\"c\" x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect class=\"p\" x=\"1\" y=\"10\" width=\"6\" height=\"4\"/><rect class=\"p\" x=\"17\" y=\"10\" width=\"6\" height=\"4\"/><path class=\"t\" d=\"M12 8V3M12 16v5M10 3h4\"/>",
+  // Le traître : une molécule à deux grosses boules, et un bras en plus.
+  x11: "<circle class=\"e\" cx=\"8\" cy=\"12\" r=\"4.5\"/><circle class=\"p\" cx=\"17\" cy=\"9\" r=\"3.8\"/><circle class=\"c\" cx=\"3\" cy=\"6\" r=\"2.5\"/><circle class=\"c\" cx=\"3\" cy=\"18\" r=\"2.5\"/><circle class=\"c\" cx=\"8\" cy=\"20.5\" r=\"2.5\"/><circle class=\"c\" cx=\"21\" cy=\"4\" r=\"2.2\"/><path class=\"t\" d=\"M12 10.5l1.5-.5M19 6.5l1-1\"/>",
+  // Le carburant de course : une voiture de course.
+  x12: "<path class=\"p\" d=\"M3 15l3-5h9l5 5v3H3Z\"/><circle class=\"c\" cx=\"7\" cy=\"18\" r=\"2.5\"/><circle class=\"c\" cx=\"17\" cy=\"18\" r=\"2.5\"/><path class=\"t\" d=\"M9 10V7h4M21 17h2\"/><path class=\"e\" d=\"M18 12h3l-1-2\"/>",
+  // Le triple verrou : deux boules, trois liaisons.
+  x13: "<circle class=\"p\" cx=\"6.5\" cy=\"12\" r=\"5\"/><circle class=\"p\" cx=\"17.5\" cy=\"12\" r=\"5\"/><path class=\"t\" d=\"M11 9.8h2M11 12h2M11 14.2h2\"/>",
+  // L'alliance : deux grosses boules côte à côte, six petites autour.
+  x14: "<circle class=\"e\" cx=\"8\" cy=\"12\" r=\"4\"/><circle class=\"e\" cx=\"16\" cy=\"12\" r=\"4\"/><circle class=\"c\" cx=\"3\" cy=\"6\" r=\"2.2\"/><circle class=\"c\" cx=\"3\" cy=\"18\" r=\"2.2\"/><circle class=\"c\" cx=\"8\" cy=\"20.5\" r=\"2.2\"/><circle class=\"c\" cx=\"21\" cy=\"6\" r=\"2.2\"/><circle class=\"c\" cx=\"21\" cy=\"18\" r=\"2.2\"/><circle class=\"c\" cx=\"16\" cy=\"3.5\" r=\"2.2\"/><path class=\"t\" d=\"M12 12h0\"/>",
+  // Le gros coup : une bouteille de gaz et sa flamme.
+  x15: "<path class=\"c\" d=\"M7 21V8a5 5 0 0 1 10 0v13Z\"/><path class=\"t\" d=\"M10 3h4M12 1v2\"/><path class=\"p\" d=\"M12 10q3 4 1.5 7.5-1.5 2-3 0Q9 14 12 10Z\"/>",
+  // Nourrir le monde : une usine et sa cheminée.
+  x16: "<path class=\"p\" d=\"M3 21V11l5 3V11l5 3V11l5 3v7Z\"/><rect class=\"e\" x=\"16\" y=\"3\" width=\"3\" height=\"11\"/><path class=\"t\" d=\"M17.5 3q-2-2-1-4M18.5 3q2-2 1-4\"/><rect class=\"c\" x=\"6\" y=\"16\" width=\"3\" height=\"3\"/><rect class=\"c\" x=\"11\" y=\"16\" width=\"3\" height=\"3\"/>",
+  // Le carburant liquide : un bidon à moitié plein.
+  x17: "<path class=\"c\" d=\"M8 3h8v5l3 3v10H5V11l3-3Z\"/><path class=\"p\" d=\"M5 14h14v7H5Z\"/><path class=\"t\" d=\"M8 3v3M16 3v3M9 1h6\"/><path class=\"e\" d=\"M18 9l3-3M20 8l2-2\"/>",
+  // La légendaire : une feuille au soleil.
+  x18: "<path class=\"p\" d=\"M4 20Q4 6 20 4q-2 14-16 16Z\"/><path class=\"t\" d=\"M4 20 16 8M8 18q1-5 4-8\"/><circle class=\"c\" cx=\"19\" cy=\"18\" r=\"2.5\"/><path class=\"t\" d=\"M19 13.5v1.5M23 18h-1.5M19 22.5V21\"/>",
 };
 
 /*

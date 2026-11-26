@@ -125,6 +125,24 @@ const DECORS = {
     '<ellipse cx="0" cy="-8" rx="7" ry="3" fill="#5aa9d6" stroke="#827d77" stroke-width="1.2"/>' +
     '<path d="M-6-9v-12M6-9v-12" stroke="#80552f" stroke-width="1.8" stroke-linecap="round"/>' +
     '<path d="M-9.5-20 0-28 9.5-20Z" fill="#c2503f"/><path d="M0-28 9.5-20 0-20Z" fill="#9c3c30"/>',
+  // ---- les repères du laboratoire ----
+  // La fusée : près de l'étape du décollage.
+  fusee: ombre(9, 3.5) +
+    '<path d="M-5 0-5-24a5 7 0 0 1 10 0V0Z" fill="#f4f1ea" stroke="#3a4250" stroke-width="1.2"/>' +
+    '<path d="M0-34-5-24h10Z" fill="#e5484d"/><path d="M-5-6-10 2h5Z M5-6l5 8H5Z" fill="#e5484d"/>' +
+    '<circle cx="0" cy="-16" r="2.4" fill="#49b6e6" stroke="#3a4250" stroke-width="1"/>' +
+    '<path d="M-3 0q3 7 6 0" fill="#ffb347"/>',
+  // L'usine : son toit en dents de scie, sa cheminée et sa fumée. Près des engrais.
+  usine: ombre(14, 5) +
+    '<path d="M-16 0v-14l8 5v-5l8 5v-5l8 5V0Z" fill="#c9b8a8" stroke="#6b5a4e" stroke-width="1"/>' +
+    '<rect x="-14" y="-30" width="5" height="18" fill="#8d7b6e" stroke="#5c4d43" stroke-width="1"/>' +
+    '<circle cx="-11" cy="-34" r="3.2" fill="#e8e3dc" opacity=".8"/><circle cx="-7" cy="-39" r="4" fill="#e8e3dc" opacity=".6"/>' +
+    '<rect x="-4" y="-7" width="3" height="3" fill="#ffe27a"/><rect x="4" y="-7" width="3" height="3" fill="#ffe27a"/>',
+  // La serre : une maison de verre, trois plants dedans. Derrière la photosynthèse.
+  serre: ombre(13, 4.5) +
+    '<path d="M-14 0v-12l14-9 14 9V0Z" fill="#d7f2ef" stroke="#4d8f87" stroke-width="1.2" opacity=".92"/>' +
+    '<path d="M-14-12h28M0-21V0M-7-16.5V0M7-16.5V0" fill="none" stroke="#4d8f87" stroke-width="1"/>' +
+    '<path d="M-10-3q2-6 5 0M-2-3q2-7 5 0M6-3q2-5 4 0" fill="#58b36b"/>',
 };
 
 // ---------------------------------------------------------------------------------------

@@ -18,6 +18,11 @@
   Deux mises en page :
     - téléphone tenu droit : la carte défile, la fiche reste collée en bas ;
     - écran large : les îles côte à côte, la fiche dans un volet à droite.
+
+  L'ÎLE DU LABORATOIRE (26 novembre 2026) est celle du Chimiodex. Deux différences :
+    - ses étapes sont « traversées » quand le joueur possède leur carte : on lit sa
+      collection, pas le carnet du parcours (voir laboratoire.js) ;
+    - près de son nom, un bouton « Chimiodex » ouvre l'album des cartes.
 -->
 <script>
   import { onMount } from "svelte";
@@ -26,10 +31,14 @@
   import { EPISODE, accroche } from "./episodes.js";
   import { ILE_DE, etatsDuJeu, liensDe, placerLeMonde, placeDuPion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
+  import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
+  import { CARTES } from "../lib/chimiodex.js";
+  import { lireLaCollection } from "../lib/chimiodex-collection.js";
 
-  // auChoisir      : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
-  // auVoirLaListe  : la fonction à appeler pour passer à la liste en colonne.
-  let { auChoisir, auVoirLaListe } = $props();
+  // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
+  // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
+  // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes.
+  let { auChoisir, auVoirLaListe, auOuvrirLeChimiodex } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -43,8 +52,25 @@
   // ---- Le monde, l'état des épisodes, le dessin ----
   // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
   let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait"));
-  let etats = $derived(etatsDuJeu(progression.traverses));
-  let dessin = $derived(dessinerLeMonde(monde, etats, progression.traverses));
+  // Les cartes du Chimiodex que le joueur possède. On les lit une fois, à l'ouverture de
+  // la carte : elles ne changent que dans l'atelier, et la carte est redessinée au retour.
+  const collection = lireLaCollection(memoireDuNavigateur());
+  // Tout ce qui est traversé : les épisodes du carnet, plus les étapes du laboratoire
+  // dont le joueur possède la carte.
+  let traverses = $derived(traversesAvecLeLabo(progression.traverses, collection));
+  let etats = $derived(etatsDuJeu(traverses));
+  let dessin = $derived(dessinerLeMonde(monde, etats, traverses));
+
+  // Le bouton du Chimiodex : sa place (en pourcentage de l'image, comme les étapes) et sa
+  // largeur. Il est dessiné dans l'image, pour grandir et rapetisser avec elle.
+  const LARGEUR_DU_BOUTON = 172;
+  let chimiodex = $derived({
+    x: monde.chimiodex[0],
+    y: monde.chimiodex[1],
+    gauche: (monde.chimiodex[0] / monde.largeur) * 100,
+    haut: (monde.chimiodex[1] / monde.hauteur) * 100,
+    largeur: (LARGEUR_DU_BOUTON / monde.largeur) * 100,
+  });
 
   // ---- L'épisode choisi ----
   // Au départ : le dernier épisode ouvert, sinon le tout premier.
@@ -66,7 +92,7 @@
 
   // Les liens de l'épisode choisi, avec le tracé de l'arc qui part vers l'autre étape.
   let liens = $derived(
-    liensDe(choix, progression.traverses).map((lien) => ({
+    liensDe(choix, traverses).map((lien) => ({
       ...lien,
       titre: EPISODE[lien.autre].titre,
       trace: arcEntre(monde.stations[choix], monde.stations[lien.autre]),
@@ -139,6 +165,9 @@
     <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
   </header>
 
+  <!-- Le bassin : la place réservée à la carte. Sur un écran large, il est plus haut que
+       l'image ; la mer continue en dessous. -->
+  <div class="bassin">
   <!-- La carte. --pas : la largeur d'un bouton d'étape, en pourcentage de l'image
        (48 points sur un téléphone). -->
   <div class="mer" bind:this={mer} style="--pas: {(48 / monde.largeur) * 100}%">
@@ -162,6 +191,15 @@
           <circle cx="0" cy="-17" r="5.6" fill="#ffd9b0" stroke="#c2343a" stroke-width="1.4" />
         </g>
       </g>
+      <!-- Le bouton du Chimiodex : une pastille pleine, pour qu'on voie qu'elle se touche
+           (les noms des îles, eux, sont sur fond blanc). Deux petites cartes, puis le compte. -->
+      <g transform="translate({chimiodex.x} {chimiodex.y})">
+        <rect x={-LARGEUR_DU_BOUTON / 2} y="-13" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#1f2430" opacity=".22" />
+        <rect x={-LARGEUR_DU_BOUTON / 2} y="-15" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#8e3fb5" stroke="#5a2377" stroke-width="2" />
+        <rect x="-72" y="-8" width="11" height="15" rx="2" fill="#f2a81d" stroke="#5a2377" stroke-width="1.2" transform="rotate(-12 -66 0)" />
+        <rect x="-66" y="-8" width="11" height="15" rx="2" fill="#fffdf6" stroke="#5a2377" stroke-width="1.2" transform="rotate(8 -60 0)" />
+        <text x="-47" y="4" font-size="12" font-weight="800" fill="#fff" text-anchor="start">Chimiodex {collection.length} / {CARTES.length}</text>
+      </g>
     </svg>
 
     <!-- Un bouton invisible sur chaque étape. aria-pressed dit lequel est choisi. -->
@@ -174,6 +212,15 @@
         onclick={() => (choix = etape.nom)}
       ></button>
     {/each}
+
+    <!-- Le bouton invisible posé sur la pastille du Chimiodex. -->
+    <button
+      class="vers-le-chimiodex"
+      style="left: {chimiodex.gauche}%; top: {chimiodex.haut}%; width: {chimiodex.largeur}%"
+      aria-label={"Ouvrir ton Chimiodex : " + collection.length + " cartes sur " + CARTES.length}
+      onclick={auOuvrirLeChimiodex}
+    ></button>
+  </div>
   </div>
 
   <!-- La fiche de l'épisode choisi. aria-live : un lecteur d'écran annonce son changement. -->
@@ -286,6 +333,19 @@
     background: transparent;
   }
   .etape:focus-visible {
+    outline: 3px solid var(--action);
+  }
+  /* Le bouton invisible du Chimiodex. Au moins 44 points de haut, pour le doigt. */
+  .vers-le-chimiodex {
+    position: absolute;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: none;
+    border-radius: 22px;
+    background: transparent;
+  }
+  .vers-le-chimiodex:focus-visible {
     outline: 3px solid var(--action);
   }
 
@@ -404,6 +464,11 @@
   }
   .paysage .barre {
     grid-column: 1 / -1;        /* la barre court sur les deux colonnes */
+  }
+  /* Avec l'île du laboratoire, l'image est plus large que haute : sous elle, le bassin
+     garde la couleur du bas de la mer, et on ne voit pas la couture. */
+  .paysage .bassin {
+    background: #2f8fd0;
   }
   .paysage .fiche {
     position: static;
