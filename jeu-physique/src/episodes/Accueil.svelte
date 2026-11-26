@@ -89,6 +89,15 @@
     <span class="resume">1739. Deux horloges posées sur la même planche se dérangent l'une l'autre. Secoue le support d'un ressort, cherche le rythme où la masse répond le plus, et regarde ce que le frottement fait de cette bosse.</span>
     <span class="jouer">Essayer</span>
   </button>
+  <!-- LA ZONE CHIMIODEX (26 novembre 2026) : l'essai de la saisie de formule chimique, puis
+       des cartes à gagner et de leur album, étapes 2 et 3 de ZONE-CHIMIODEX.md. Pas encore
+       sur la carte, pas dans le compte des épisodes. -->
+  <button class="carte" onclick={() => auChoisir("labo")}>
+    <span class="numero">Chimiodex · prototype</span>
+    <span class="titre">L'atelier des formules</span>
+    <span class="resume">Des atomes sur la table : quelle molécule forment-ils ? Des réactifs : que sort-il de la réaction ? Écris tes formules avec les tuiles, de l'eau jusqu'à la photosynthèse. Chaque réussite te donne sa carte, à ranger dans ton Chimiodex. Attention, un piège s'est glissé dans la liste.</span>
+    <span class="jouer">Essayer</span>
+  </button>
 
   <!-- Le parcours retenu par l'appareil, et le moyen de l'effacer. -->
   <div class="memoire">

@@ -221,6 +221,33 @@ Le générateur Python reste où il est, sur le serveur, pour imprimer les planc
 
 Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
 
+### Où l'on en est (26 novembre 2026)
+
+- **Étape 1, faite** (25 novembre) : `chimiodex/donnees/`, 49 cartes, avec `extraire.py` et `verifier.py`.
+- **Étape 2, faite** (26 novembre) : l'analyseur `jeu-physique/src/lib/formule-chimique.js`, les règles `src/lib/chimiodex.js`, les tuiles `src/composants/SaisieFormule.svelte`. Pour être jouable seule, l'étape a son écran d'essai, **l'atelier des formules** (`src/episodes/labo/`, rubrique « À l'essai » de la liste, ou l'adresse `#labo`) : dix-neuf défis dans l'ordre du sentier de l'île, sans cartes à collectionner ni 3D.
+- **Étape 3, faite** (26 novembre) : la carte et la collection.
+  - **La carte**, `src/composants/CarteChimiodex.svelte` : recto et verso d'après les gabarits du générateur, mêmes polices (Bangers et Atkinson Hyperlegible, rangées dans `src/polices/`, rien n'est demandé à Internet), mêmes couleurs, les 49 dessins de `chimiodex/illustrations/`. On la touche, elle se retourne ; un bouton fait la même chose pour le clavier. `src/lib/chimiodex-cartes.js` prépare ce que chaque face affiche, `src/lib/chimiodex-illustrations.js` va chercher le dessin.
+  - **La collection**, `src/lib/chimiodex-collection.js` : cinq cartes au départ (règle 3.2), une de plus à chaque molécule assemblée ou réaction équilibrée, gardée dans la mémoire du navigateur.
+  - **L'album**, `src/episodes/labo/Album.svelte` : les 49 cartes rangées par familles, les cartes gagnées à l'endroit, les autres face cachée avec un « ? ». On l'ouvre par le bouton « Chimiodex 6 / 49 » de l'atelier, ou à la fin.
+  - **Dans l'atelier**, un défi réussi montre maintenant la vraie carte gagnée, à la place du panneau de l'étape 2.
+  - Deux adresses pour le développement : `#labo-album` ouvre l'album du joueur, `#labo-cartes` montre les 49 cartes à l'endroit sans rien donner au joueur.
+- **Étape 4, pas commencée** : elle attend un feu vert.
+
+Ce que l'étape 3 **ne fait pas** :
+
+- l'atelier ne fait gagner que 18 cartes (9 molécules, 9 réactions). Avec les 5 du départ, l'album monte à 23 sur 49. Les 26 autres (12 évolutions de lignée, 9 évolutions de molécule, 3 catalyseurs, Électricité, Lumière) restent face cachée : elles se gagneront par les questions de verso (étape 6) et selon les points 1 et 2 de la section 9 ;
+- les cartes Molécule n'ont qu'une face, comme dans l'archive : leur verso reste à écrire ;
+- l'album vit dans l'atelier. Il n'a pas encore de bouton sur la carte du jeu, faute d'île.
+
+**Sur un téléphone, la carte n'est pas une réduction exacte de la carte imprimée.** Une carte de 300 pixels de large aux tailles du gabarit donnerait un texte de 10 pixels de haut. Le composant choisit donc, face par face, la plus grande taille de texte qui tient dans le cadre : jusqu'à 30 % de plus que le gabarit sur une carte peu remplie, un peu moins que le gabarit sur une carte très remplie (la plus serrée est à 92 %). La mise en page, elle, ne change pas. Le script `jouer_chimiodex.py` ouvre les 49 cartes et vérifie qu'aucun texte ne dépasse.
+
+Deux choix de l'atelier sont **provisoires** et ne tranchent pas la section 9 :
+
+- **un seul piège** « aucune molécule » (H + O), placé au quatrième défi, pour éprouver la tuile « aucune ». Le point 3 reste ouvert : en garder, en ajouter, ou les retirer ;
+- **le glucose** est donné par une phrase au-dessus des tuiles, faute de carte. Le point 4 reste ouvert.
+
+L'atelier ne demande ni catalyseur, ni Électricité, ni Lumière, ni carte de lignée : il les **nomme** comme condition, sans les exiger (points 1 et 2 ouverts).
+
 ## 9. Décisions à prendre avec Jérôme
 
 1. **Les catalyseurs** : gagnés par une question de verso (proposition de 3.6), ou présents dès le départ dans le laboratoire ?

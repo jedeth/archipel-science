@@ -1,0 +1,836 @@
+# Les quatre lignées d'éléments : Base, Niveau 1 (Lewis), Niveau 2 (géométrie), Légendaire. Recto et verso.
+# Fichier produit par extraire.py le 25 novembre 2026 à partir de l'archive Chimiodex ;
+# relancer le programme le réécrit. Les choix faits à la main sont dans CHOIX_DE_JEROME.
+
+jeu:
+  titre: Chimiodex · Lignées C, H, O, N
+  modele: lycee
+  couleur: '#e8b400'
+  pied: Chimiodex
+cartes:
+- id: hydrogene-0
+  famille: lignee
+  element: H
+  niveau: 0
+  couleur: '#e8e2d6'
+  pastilles: [BASE]
+  coin: n° 1 · H
+  nom: HYDROPIOU
+  sous_titre: LE POIDS PLUME
+  fond_illustration: '#8c96ad'
+  stats:
+  - [MASSE, '1,008']
+  - [ÉLECTRONÉG., '2,20']
+  - [GANTS, '1']
+  capacites:
+  - type: ATTAQUE
+    nom: CARBURANT DE FUSÉE
+    texte: 'Avec une carte Oxygène et une énergie Chaleur : forme de l''eau et libère beaucoup d''énergie.'
+  - type: TALENT
+    nom: PARTOUT CHEZ LUI
+    texte: 'Le plus léger et le plus abondant de l''univers : des étoiles à ton verre d''eau.'
+  pied: Chimiodex · Lignée de l'Hydrogène · 1 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: HYDROPIOU
+    element: HYDROGÈNE
+    sous_titre: n° 1 · H
+    ligne: MODÈLE EN COUCHES · COLLÈGE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce qu''on voit : 1 électron, 1 place libre. Le plus simple de tous les atomes.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Carburant de fusée.</b> Avec une carte Oxygène et une énergie Chaleur : forme de l''eau et libère
+        beaucoup d''énergie.<br><b>Partout chez lui.</b> Le plus léger et le plus abondant de l''univers : des étoiles
+        à ton verre d''eau.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Environ 9 atomes sur 10 dans l'univers sont des atomes d'hydrogène.
+      style: jaune
+    citation: Petit gabarit. Gros crochet.
+    pied_droite: ''
+  chimie:
+    symbole: H
+    numero: 1
+    gants: 1
+  illustration: ../illustrations/hydrogene-0.svg
+- id: hydrogene-1
+  famille: lignee
+  element: H
+  niveau: 1
+  couleur: '#e8e2d6'
+  pastilles:
+  - texte: NIVEAU 1
+    fond: '#b3261e'
+    encre: '#ffffff'
+  coin: n° 1 · H
+  revelation: Hydrogène · Base
+  nom: PROTONNERRE
+  sous_titre: LE DUET
+  fond_illustration: '#8c96ad'
+  stats:
+  - [MASSE, '1,008']
+  - [ÉLECTRONÉG., '2,20']
+  - [OBJECTIF, 2 électrons]
+  capacites:
+  - type: TALENT
+    nom: UN SEUL ADVERSAIRE
+    texte: 'Une seule liaison le comble : il ne peut jamais tenir plus d''un associé à la fois.'
+  - type: ATTAQUE
+    nom: PROTON NU
+    texte: 'Perd son unique électron : il devient H⁺ et rend la solution acide.'
+  pied: Chimiodex · Lignée de l'Hydrogène · 2 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: PROTONNERRE
+    element: HYDROGÈNE
+    sous_titre: n° 1 · H
+    ligne: MODÈLE DE LEWIS · SECONDE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que Lewis révèle : l''Hydrogène ne suit pas la règle de l''octet. Deux électrons lui suffisent
+        : c''est la règle du duet.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Un seul adversaire.</b> Une seule liaison le comble : il ne peut jamais tenir plus d''un associé
+        à la fois.<br><b>Proton nu.</b> Perd son unique électron : il devient H⁺ et rend la solution acide.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'Un ion H⁺ est un proton tout nu. Dans l''eau, il ne reste jamais seul : il s''accroche aussitôt à
+        une molécule d''eau pour former H₃O⁺.'
+      style: jaune
+    citation: Les autres veulent huit électrons. Moi, deux. Je suis un minimaliste.
+    pied_droite: 'Révélation de : Hydrogène · Base'
+  chimie:
+    symbole: H
+    numero: 1
+    gants: 1
+  illustration: ../illustrations/hydrogene-1.svg
+- id: hydrogene-2
+  famille: lignee
+  element: H
+  niveau: 2
+  couleur: '#e8e2d6'
+  pastilles:
+  - texte: NIVEAU 2
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  coin: n° 1 · H
+  revelation: Hydrogène · Le Duet
+  nom: PONTACROCHE
+  sous_titre: LE PONT
+  fond_illustration: '#8c96ad'
+  stats:
+  - [MASSE, '1,008']
+  - [ÉLECTRONÉG., '2,20']
+  - [RÔLE, Pont]
+  capacites:
+  - type: TALENT
+    nom: PONT HYDROGÈNE
+    texte: 'Lié à O, N ou F, il se tourne vers le doublet d''une molécule voisine : liaison faible mais essentielle.'
+  - type: ATTAQUE
+    nom: GLACE FLOTTANTE
+    texte: 'Dans la glace, ses ponts forment un réseau hexagonal plein de vide : la glace est moins dense et flotte.'
+  pied: Chimiodex · Lignée de l'Hydrogène · 3 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: PONTACROCHE
+    element: HYDROGÈNE
+    sous_titre: n° 1 · H
+    ligne: GÉOMÉTRIE ET INTERACTIONS · PREMIÈRE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que la géométrie révèle : lié à un atome très électronégatif, il peut tendre la main à une molécule
+        voisine.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Pont hydrogène.</b> Lié à O, N ou F, il se tourne vers le doublet d''une molécule voisine : liaison
+        faible mais essentielle. Elle tient les deux brins de l''ADN.<br><b>Glace flottante.</b> Dans la glace,
+        ses ponts forment un réseau hexagonal plein de vide : la glace est moins dense et flotte.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Ce sont des ponts hydrogène qui tiennent ensemble les deux brins de l'ADN. Assez solides pour garder
+        l'information, assez faibles pour se séparer quand la cellule la recopie.
+      style: jaune
+    citation: Tout seul, je ne pèse rien. Entre deux, je tiens la banquise.
+    pied_droite: 'Révélation de : Hydrogène · Le Duet'
+  chimie:
+    symbole: H
+    numero: 1
+    gants: 1
+  illustration: ../illustrations/hydrogene-2.svg
+- id: hydrogene-3
+  famille: lignee
+  element: H
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: n° 1 · H
+  revelation: Hydrogène · Le Pont
+  nom: ARC-EN-CIELIX
+  sous_titre: LE CHAMPION QUANTIQUE
+  fond_illustration: '#2a2b3e'
+  stats:
+  - [MASSE, '1,008']
+  - [ÉLECTRONÉG., '2,20']
+  - [RAIES VISIBLES, '4']
+  capacites:
+  - type: TALENT
+    nom: INVAINCU
+    texte: Le seul atome dont l'équation de la physique quantique se résout exactement.
+  - type: ATTAQUE
+    nom: SPECTRE DE BALMER
+    texte: 'Excité, il émet 4 couleurs visibles précises (656, 486, 434 et 410 nm) : sa signature dans la lumière
+      des étoiles.'
+  pied: Chimiodex · Lignée de l'Hydrogène · 4 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: ARC-EN-CIELIX
+    element: HYDROGÈNE
+    sous_titre: n° 1 · H
+    ligne: ORBITALES · APRÈS LE BAC
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que les orbitales révèlent : son électron n''a pas de trajectoire. On sait seulement où il a des
+        chances d''être : un nuage sphérique, l''orbitale 1s.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Invaincu.</b> Le seul atome dont l''équation de la physique quantique se résout exactement. Tous
+        les autres modèles partent de lui.<br><b>Spectre de balmer.</b> Excité, il émet 4 couleurs visibles précises
+        (656, 486, 434 et 410 nm) : sa signature dans la lumière des étoiles.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: L'hélium a été repéré en 1868 dans la lumière du Soleil, grâce à une raie inconnue, bien avant d'être
+        trouvé sur Terre. D'où son nom, tiré d'Hélios.
+      style: jaune
+    citation: La physique quantique m'a résolu jusqu'au bout. Champion incontesté.
+    pied_droite: 'Révélation de : Hydrogène · Le Pont'
+  chimie:
+    symbole: H
+    numero: 1
+    gants: 1
+  illustration: ../illustrations/hydrogene-3.svg
+- id: oxygene-0
+  famille: lignee
+  element: O
+  niveau: 0
+  couleur: '#d7261e'
+  pastilles: [BASE]
+  coin: n° 8 · O
+  nom: OXYLOU
+  sous_titre: LA PICKPOCKET
+  fond_illustration: '#caa3a8'
+  stats:
+  - [MASSE, '15,999']
+  - [ÉLECTRONÉG., '3,44']
+  - [MAINS, '2']
+  capacites:
+  - type: ATTAQUE
+    nom: BARBECUE EXPRESS
+    texte: 'Avec une énergie Chaleur, brûle une carte Carbone ou Hydrogène : produit du CO₂ ou de l''eau.'
+  - type: TALENT
+    nom: MAINS LESTES
+    texte: 'Dans une liaison avec C ou H, elle tire les électrons vers elle : la liaison devient polarisée.'
+  pied: Chimiodex · Lignée de l'Oxygène · 1 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: OXYLOU
+    element: OXYGÈNE
+    sous_titre: n° 8 · O
+    ligne: MODÈLE EN COUCHES · COLLÈGE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce qu''on voit : 2 + 6 électrons, et 2 places libres qu''elle compte bien remplir.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Barbecue express.</b> Avec une énergie Chaleur, brûle une carte Carbone ou Hydrogène : produit
+        du CO₂ ou de l''eau.<br><b>Mains lestes.</b> Dans une liaison avec C ou H, elle tire les électrons vers
+        elle : la liaison devient polarisée.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'C''est l''élément le plus abondant de la croûte terrestre : près de la moitié de sa masse, surtout
+        enfermé dans les roches.'
+      style: jaune
+    citation: Deux électrons. C'est tout ce que je demande. Pour commencer.
+    pied_droite: ''
+  chimie:
+    symbole: O
+    numero: 8
+    gants: 2
+  illustration: ../illustrations/oxygene-0.svg
+- id: oxygene-1
+  famille: lignee
+  element: O
+  niveau: 1
+  couleur: '#d7261e'
+  pastilles:
+  - texte: NIVEAU 1
+    fond: '#b3261e'
+    encre: '#ffffff'
+  coin: n° 8 · O
+  revelation: Oxygène · Base
+  nom: SACADOUBLETS
+  sous_titre: LE MAGOT
+  fond_illustration: '#caa3a8'
+  stats:
+  - [MASSE, '15,999']
+  - [ÉLECTRONÉG., '3,44']
+  - [DOUBLETS, 2 planqués]
+  capacites:
+  - type: ATTAQUE
+    nom: COUP DOUBLE
+    texte: 'Engage ses 2 mains sur le même Carbone : double liaison C=O, le cœur des aldéhydes, cétones et acides.'
+  - type: TALENT
+    nom: LE MAGOT
+    texte: Ses 2 doublets non liants peuvent capter un ion H⁺ ou retenir l'Hydrogène d'une autre molécule (liaison
+      hydrogène).
+  pied: Chimiodex · Lignée de l'Oxygène · 2 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: SACADOUBLETS
+    element: OXYGÈNE
+    sous_titre: n° 8 · O
+    ligne: MODÈLE DE LEWIS · SECONDE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que Lewis révèle : sur ses 6 électrons de valence, 4 forment 2 doublets non liants. Seuls 2 cherchent
+        un partenaire.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Coup double.</b> Engage ses 2 mains sur le même Carbone : double liaison C=O, le cœur des aldéhydes,
+        cétones et acides.<br><b>Le magot.</b> Ses 2 doublets non liants peuvent capter un ion H⁺ ou retenir l''Hydrogène
+        d''une autre molécule (liaison hydrogène).'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'Il y a 2,4 milliards d''années, des bactéries ont rempli l''atmosphère d''oxygène. Pour la vie de
+        l''époque, ce gaz était un poison : ce fut l''une des plus grandes extinctions de l''histoire.'
+      style: jaune
+    citation: Ce que j'ai, je le garde. Deux paires, bien planquées.
+    pied_droite: 'Révélation de : Oxygène · Base'
+  chimie:
+    symbole: O
+    numero: 8
+    gants: 2
+  illustration: ../illustrations/oxygene-1.svg
+- id: oxygene-2
+  famille: lignee
+  element: O
+  niveau: 2
+  couleur: '#d7261e'
+  pastilles:
+  - texte: NIVEAU 2
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  coin: n° 8 · O
+  revelation: Oxygène · Le Magot
+  nom: COUDOXY
+  sous_titre: LA STRATÈGE
+  fond_illustration: '#caa3a8'
+  stats:
+  - [MASSE, '15,999']
+  - [ÉLECTRONÉG., '3,44']
+  - [ANGLE H–O–H, '104,5°']
+  capacites:
+  - type: TALENT
+    nom: CALCULÉ AU DIXIÈME
+    texte: 'Avec 2 Hydrogènes, forme l''eau, coudée à 104,5° : un peu moins que 109,5°, car ses doublets serrent
+      les liaisons.'
+  - type: ATTAQUE
+    nom: AIMANT À SEL
+    texte: 'L''eau coudée est polaire : elle arrache les ions du sel et les disperse.'
+  pied: Chimiodex · Lignée de l'Oxygène · 3 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: COUDOXY
+    element: OXYGÈNE
+    sous_titre: n° 8 · O
+    ligne: GÉOMÉTRIE · PREMIÈRE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que la géométrie révèle : ses doublets non liants prennent de la place et resserrent les liaisons.
+        L''eau est coudée, pas droite.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Calculé au dixième.</b> Avec 2 Hydrogènes, forme l''eau, coudée à 104,5° : un peu moins que 109,5°,
+        car ses doublets serrent les liaisons.<br><b>Aimant à sel.</b> L''eau coudée est polaire : elle arrache
+        les ions du sel et les disperse. Le sel se dissout.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'Lavoisier l''a baptisé « générateur d''acide », persuadé que tout acide en contenait. Il avait tort
+        : l''acide chlorhydrique n''en contient pas. Le nom, lui, est resté.'
+      style: jaune
+    citation: Tordue, moi ? Non. Stratégique.
+    pied_droite: 'Révélation de : Oxygène · Le Magot'
+  chimie:
+    symbole: O
+    numero: 8
+    gants: 2
+  illustration: ../illustrations/oxygene-2.svg
+- id: oxygene-3
+  famille: lignee
+  element: O
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: n° 8 · O
+  revelation: Oxygène · La Stratège
+  nom: FRIGOMAGNET
+  sous_titre: LA REINE AIMANTÉE
+  fond_illustration: '#2e1c3a'
+  stats:
+  - [MASSE, '15,999']
+  - [ÉLECTRONÉG., '3,44']
+  - [CÉLIBATAIRES, 2 dans O₂]
+  capacites:
+  - type: TALENT
+    nom: DEUX CÉLIBATAIRES
+    texte: 'Le dioxygène a 2 électrons non appariés : l''oxygène liquide est attiré par un aimant.'
+  - type: ATTAQUE
+    nom: ROUILLE SOURNOISE
+    texte: 'Ces célibataires rendent O₂ réactif, mais lentement : il oxyde le fer et fait brunir la pomme coupée.'
+  pied: Chimiodex · Lignée de l'Oxygène · 4 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: FRIGOMAGNET
+    element: OXYGÈNE
+    sous_titre: n° 8 · O
+    ligne: ORBITALES MOLÉCULAIRES · APRÈS LE BAC
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que les orbitales révèlent : dans O₂, deux électrons restent célibataires. Lewis ne l''avait pas
+        prévu.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Deux célibataires.</b> Le dioxygène a 2 électrons non appariés : l''oxygène liquide est attiré
+        par un aimant.<br><b>Rouille sournoise.</b> Ces célibataires rendent O₂ réactif, mais lentement : il oxyde
+        le fer et fait brunir la pomme coupée.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: L'oxygène liquide est bleu ciel. Versé entre les pôles d'un aimant, il s'y accroche au lieu de tomber.
+      style: jaune
+    citation: Lewis m'a sous-estimée. Il n'avait pas vu mes deux célibataires.
+    pied_droite: 'Révélation de : Oxygène · La Stratège'
+  chimie:
+    symbole: O
+    numero: 8
+    gants: 2
+  illustration: ../illustrations/oxygene-3.svg
+- id: carbone-0
+  famille: lignee
+  element: C
+  niveau: 0
+  couleur: '#2b2826'
+  pastilles: [BASE]
+  coin: n° 6 · C
+  nom: DON CARBONIO
+  sous_titre: LE PARRAIN
+  fond_illustration: '#2a2622'
+  stats:
+  - [MASSE, '12,011']
+  - [ÉLECTRONÉG., '2,55']
+  - [POINGS, '4']
+  capacites:
+  - type: TALENT
+    nom: LA FAMILLE
+    texte: 'Se lie à d''autres Carbones sans limite : chaînes, ramifications, cycles.'
+  - type: ATTAQUE
+    nom: RECRUTEMENT
+    texte: Lie une carte Hydrogène, Oxygène ou Azote à l'un de ses poings libres.
+  pied: Chimiodex · Lignée du Carbone · 1 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: DON CARBONIO
+    element: CARBONE
+    sous_titre: n° 6 · C
+    ligne: MODÈLE EN COUCHES · COLLÈGE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce qu''on voit : 2 électrons de cœur, 4 de valence, et 4 places libres.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>La famille.</b> Se lie à d''autres Carbones sans limite : chaînes, ramifications, cycles. Aucun
+        autre élément n''en fait autant.<br><b>Recrutement.</b> Lie une carte Hydrogène, Oxygène ou Azote à l''un
+        de ses poings libres.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Le carbone représente environ 18 % de la masse de ton corps. Seul l'oxygène fait mieux.
+      style: jaune
+    citation: Dans la famille organique, tout le monde me doit quelque chose.
+    pied_droite: ''
+  chimie:
+    symbole: C
+    numero: 6
+    gants: 4
+  illustration: ../illustrations/carbone-0.svg
+- id: carbone-1
+  famille: lignee
+  element: C
+  niveau: 1
+  couleur: '#2b2826'
+  pastilles:
+  - texte: NIVEAU 1
+    fond: '#b3261e'
+    encre: '#ffffff'
+  coin: n° 6 · C
+  revelation: Carbone · Base
+  nom: RAVIOLIAISON
+  sous_titre: LE PACTE
+  fond_illustration: 'radial-gradient(ellipse at 50% 38%, #fcf3e0 0%, #e6d3ad 52%, #b79b70 100%)'
+  stats:
+  - [MASSE, '12,011']
+  - [ÉLECTRONÉG., '2,55']
+  - [POINGS, '4']
+  capacites:
+  - type: ATTAQUE
+    nom: DOUBLE OU TRIPLE PACTE
+    texte: 'Engage 2 ou 3 poings sur le même associé : double liaison (C=O, C=C) ou triple liaison (C≡C, C≡N).'
+  - type: TALENT
+    nom: OCTET PARFAIT
+    texte: 'Quand ses 4 liaisons sont faites, il est entouré de 8 électrons : plus rien ne le déstabilise.'
+  pied: Chimiodex · Lignée du Carbone · 2 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: RAVIOLIAISON
+    element: CARBONE
+    sous_titre: n° 6 · C
+    ligne: MODÈLE DE LEWIS · SECONDE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que Lewis révèle : les électrons de cœur ne comptent pas. Chacun des 4 de valence cherche un partenaire
+        pour former une paire.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Double ou triple pacte.</b> Engage 2 ou 3 poings sur le même associé : double liaison (C=O, C=C)
+        ou triple liaison (C≡C, C≡N).<br><b>Octet parfait.</b> Quand ses 4 liaisons sont faites, il est entouré
+        de 8 électrons : plus rien ne le déstabilise.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: On a longtemps cru que les molécules « organiques » ne pouvaient être fabriquées que par des êtres
+        vivants. En 1828, Wöhler a synthétisé de l'urée au laboratoire et cette idée s'est effondrée.
+      style: jaune
+    citation: Chez nous, on ne se serre pas la main. On partage ses électrons. Par paires.
+    pied_droite: 'Révélation de : Carbone · Base'
+  chimie:
+    symbole: C
+    numero: 6
+    gants: 4
+  illustration: ../illustrations/carbone-1.svg
+- id: carbone-2
+  famille: lignee
+  element: C
+  niveau: 2
+  couleur: '#2b2826'
+  pastilles:
+  - texte: NIVEAU 2
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  coin: n° 6 · C
+  revelation: Carbone · Le Pacte
+  nom: TÉTRAGNOCCHI
+  sous_titre: LE TERRITOIRE
+  fond_illustration: 'radial-gradient(ellipse at 50% 38%, #fcf3e0 0%, #e6d3ad 52%, #b79b70 100%)'
+  stats:
+  - [MASSE, '12,011']
+  - [ÉLECTRONÉG., '2,55']
+  - [ANGLE, '109,5°']
+  capacites:
+  - type: TALENT
+    nom: CHACUN SON COIN
+    texte: Ses 4 associés se placent aux sommets d'un tétraèdre, le plus loin possible les uns des autres.
+  - type: ATTAQUE
+    nom: JUMEAU MALÉFIQUE
+    texte: Si ses 4 associés sont tous différents, il a un jumeau miroir impossible à superposer.
+  pied: Chimiodex · Lignée du Carbone · 3 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: TÉTRAGNOCCHI
+    element: CARBONE
+    sous_titre: n° 6 · C
+    ligne: GÉOMÉTRIE · REPRÉSENTATION DE CRAM · PREMIÈRE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que la géométrie révèle : les 4 liaisons se repoussent et pointent vers les sommets d''un tétraèdre.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Chacun son coin.</b> Ses 4 associés se placent aux sommets d''un tétraèdre, le plus loin possible
+        les uns des autres.<br><b>Jumeau maléfique.</b> Si ses 4 associés sont tous différents, il a un jumeau miroir
+        impossible à superposer. Même formule, autre molécule : la carvone sent la menthe verte… ou le carvi.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: L'idée du carbone tétraédrique a été proposée en 1874 par van 't Hoff et Le Bel, chacun de son côté.
+        Van 't Hoff avait 22 ans.
+      style: jaune
+    citation: Mes associés, je les garde à distance. 109,5 degrés, pas un de moins.
+    pied_droite: 'Révélation de : Carbone · Le Pacte'
+  chimie:
+    symbole: C
+    numero: 6
+    gants: 4
+  illustration: ../illustrations/carbone-2.svg
+- id: carbone-3
+  famille: lignee
+  element: C
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: n° 6 · C
+  revelation: Carbone · Le Territoire
+  nom: SPAGHETTORBITAL
+  sous_titre: LE PARRAIN DES PARRAINS
+  fond_illustration: 'radial-gradient(ellipse at 50% 40%, #6d5c3c 0%, #413931 55%, #2a2622 100%)'
+  stats:
+  - [MASSE, '12,011']
+  - [ÉLECTRONÉG., '2,55']
+  - [FORMES, sp³ · sp² · sp]
+  capacites:
+  - type: TALENT
+    nom: TROIS VISAGES
+    texte: 'Choisis sa forme : sp³ (4 liaisons simples, le diamant), sp² (une double liaison, le graphite) ou sp
+      (une triple liaison).'
+  - type: ATTAQUE
+    nom: L'ANNEAU AROMATIQUE
+    texte: 'Six Carbones sp² mettent en commun leurs électrons restants : le cycle du benzène, d''une stabilité
+      exceptionnelle.'
+  pied: Chimiodex · Lignée du Carbone · 4 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: SPAGHETTORBITAL
+    element: CARBONE
+    sous_titre: n° 6 · C
+    ligne: ORBITALES HYBRIDES · APRÈS LE BAC
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que les orbitales révèlent : chaque électron occupe un lobe. 4 lobes identiques (sp³), ou 3 (sp²),
+        ou 2 (sp), selon les liaisons.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Trois visages.</b> Choisis sa forme : sp³ (4 liaisons simples, le diamant), sp² (une double liaison,
+        le graphite) ou sp (une triple liaison).<br><b>L''anneau aromatique.</b> Six Carbones sp² mettent en commun
+        leurs électrons restants : le cycle du benzène, d''une stabilité exceptionnelle.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Le graphène est une seule couche de carbone, d'un atome d'épaisseur. Sa découverte a valu le prix Nobel
+        de physique 2010.
+      style: jaune
+    citation: On croyait me connaître. On n'avait vu que mon ombre.
+    pied_droite: 'Révélation de : Carbone · Le Territoire'
+  chimie:
+    symbole: C
+    numero: 6
+    gants: 4
+  illustration: ../illustrations/carbone-3.svg
+- id: azote-0
+  famille: lignee
+  element: N
+  niveau: 0
+  couleur: '#2f5fd0'
+  pastilles: [BASE]
+  coin: n° 7 · N
+  nom: PYJAMAX
+  sous_titre: LE COLOSSE ENDORMI
+  fond_illustration: '#a7b4dc'
+  stats:
+  - [MASSE, '14,007']
+  - [ÉLECTRONÉG., '3,04']
+  - [POINGS, '3']
+  capacites:
+  - type: TALENT
+    nom: SIESTE ÉTERNELLE
+    texte: En N₂, il forme 78 % de l'air et ne réagit presque avec rien.
+  - type: ATTAQUE
+    nom: RÉVEIL BRUTAL
+    texte: 'Un éclair force l''Azote à réagir avec l''Oxygène : les orages fabriquent un engrais naturel.'
+  pied: Chimiodex · Lignée de l'Azote · 1 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: PYJAMAX
+    element: AZOTE
+    sous_titre: n° 7 · N
+    ligne: MODÈLE EN COUCHES · COLLÈGE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce qu''on voit : 2 + 5 électrons, et 3 places libres.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Sieste éternelle.</b> En N₂, il forme 78 % de l''air et ne réagit presque avec rien.<br><b>Réveil
+        brutal.</b> Un éclair force l''Azote à réagir avec l''Oxygène : les orages fabriquent un engrais naturel.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'Son nom français vient du grec et signifie « sans vie » : une souris enfermée dans ce gaz y suffoque.
+        En anglais, on l''appelle nitrogen, d''après le nitre.'
+      style: jaune
+    citation: Réveille-moi encore une fois, et tu vas voir.
+    pied_droite: ''
+  chimie:
+    symbole: N
+    numero: 7
+    gants: 3
+  illustration: ../illustrations/azote-0.svg
+- id: azote-1
+  famille: lignee
+  element: N
+  niveau: 1
+  couleur: '#2f5fd0'
+  pastilles:
+  - texte: NIVEAU 1
+    fond: '#b3261e'
+    encre: '#ffffff'
+  coin: n° 7 · N
+  revelation: Azote · Base
+  nom: VERROUPIONCE
+  sous_titre: LE TRIPLE VERROU
+  fond_illustration: '#a7b4dc'
+  stats:
+  - [MASSE, '14,007']
+  - [ÉLECTRONÉG., '3,04']
+  - [DOUBLET, 1 en réserve]
+  capacites:
+  - type: TALENT
+    nom: TRIPLE VERROU
+    texte: 'Deux Azotes unis par 3 paires d''électrons : N≡N, l''une des liaisons les plus solides de la chimie.'
+  - type: ATTAQUE
+    nom: ATTRAPE-PROTON
+    texte: 'Son doublet non liant capte un ion H⁺ : l''ammoniac NH₃ devient l''ion ammonium NH₄⁺.'
+  pied: Chimiodex · Lignée de l'Azote · 2 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: VERROUPIONCE
+    element: AZOTE
+    sous_titre: n° 7 · N
+    ligne: MODÈLE DE LEWIS · SECONDE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que Lewis révèle : 3 électrons célibataires et 1 doublet non liant, gardé sous l''oreiller.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Triple verrou.</b> Deux Azotes unis par 3 paires d''électrons : N≡N, l''une des liaisons les plus
+        solides de la chimie.<br><b>Attrape-proton.</b> Son doublet non liant capte un ion H⁺ : l''ammoniac NH₃
+        devient l''ion ammonium NH₄⁺.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Briser la triple liaison de N₂ demande 945 kJ/mol. C'est l'une des liaisons les plus solides de toute
+        la chimie.
+      style: jaune
+    citation: Trois paires pour dormir tranquille. Et une sous l'oreiller pour les imprudents.
+    pied_droite: 'Révélation de : Azote · Base'
+  chimie:
+    symbole: N
+    numero: 7
+    gants: 3
+  illustration: ../illustrations/azote-1.svg
+- id: azote-2
+  famille: lignee
+  element: N
+  niveau: 2
+  couleur: '#2f5fd0'
+  pastilles:
+  - texte: NIVEAU 2
+    fond: '#2f5f7a'
+    encre: '#ffffff'
+  coin: n° 7 · N
+  revelation: Azote · Le Triple Verrou
+  nom: PARAPLUIX
+  sous_titre: LA PYRAMIDE
+  fond_illustration: '#a7b4dc'
+  stats:
+  - [MASSE, '14,007']
+  - [ÉLECTRONÉG., '3,04']
+  - [ANGLE H–N–H, 107°]
+  capacites:
+  - type: TALENT
+    nom: LA PYRAMIDE
+    texte: 'Dans NH₃, le doublet au sommet repousse les 3 Hydrogènes vers le bas : pyramide à 107°.'
+  - type: ATTAQUE
+    nom: PARAPLUIE RETOURNÉ
+    texte: La pyramide se retourne comme un parapluie dans le vent, environ 24 milliards de fois par seconde.
+  pied: Chimiodex · Lignée de l'Azote · 3 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: PARAPLUIX
+    element: AZOTE
+    sous_titre: n° 7 · N
+    ligne: GÉOMÉTRIE · PREMIÈRE
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que la géométrie révèle : dans NH₃, le doublet au sommet pousse les 3 liaisons vers le bas. Une
+        pyramide.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>La pyramide.</b> Dans NH₃, le doublet au sommet repousse les 3 Hydrogènes vers le bas : pyramide
+        à 107°.<br><b>Parapluie retourné.</b> La pyramide se retourne comme un parapluie dans le vent, environ 24
+        milliards de fois par seconde.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: Le retournement de la pyramide de l'ammoniac a servi à construire le tout premier maser, en 1954. Le
+        laser en est le descendant direct.
+      style: jaune
+    citation: Même en pyramide, je fais des saltos.
+    pied_droite: 'Révélation de : Azote · Le Triple Verrou'
+  chimie:
+    symbole: N
+    numero: 7
+    gants: 3
+  illustration: ../illustrations/azote-2.svg
+- id: azote-3
+  famille: lignee
+  element: N
+  niveau: 3
+  couleur: '#d4a017'
+  pastilles:
+  - texte: LÉGENDAIRE
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: n° 7 · N
+  revelation: Azote · La Pyramide
+  nom: SIGMAPHITIX
+  sous_titre: LE RÉVEIL DU TITAN
+  fond_illustration: '#1e2346'
+  stats:
+  - [MASSE, '14,007']
+  - [ÉLECTRONÉG., '3,04']
+  - [N≡N, 1 σ + 2 π]
+  capacites:
+  - type: TALENT
+    nom: UN SIGMA, DEUX PI
+    texte: 'La triple liaison révélée : un recouvrement dans l''axe (σ) et deux sur les côtés (π).'
+  - type: ATTAQUE
+    nom: AIRBAG
+    texte: 'Un composé riche en azote se décompose et libère du N₂ en un éclair : c''est ainsi que se gonflaient
+      les airbags.'
+  pied: Chimiodex · Lignée de l'Azote · 4 / 4
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: SIGMAPHITIX
+    element: AZOTE
+    sous_titre: n° 7 · N
+    ligne: ORBITALES MOLÉCULAIRES · APRÈS LE BAC
+    sections:
+    - titre: CE QUE LE MODÈLE RÉVÈLE
+      texte: 'Ce que les orbitales révèlent : la triple liaison N≡N, c''est un recouvrement dans l''axe (σ) et deux
+        sur les côtés (π).'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Un sigma, deux pi.</b> La triple liaison révélée : un recouvrement dans l''axe (σ) et deux sur
+        les côtés (π). Presque impossible à briser.<br><b>Airbag.</b> Un composé riche en azote se décompose et
+        libère du N₂ en un éclair : c''est ainsi que se gonflaient les airbags.'
+      style: blanc
+    - titre: LE SAIS-TU ?
+      texte: 'Versé au sol, l''azote liquide ne mouille rien : chaque goutte glisse sur son propre coussin de vapeur.'
+      style: jaune
+    citation: Tout ce qui explose rêve de redevenir moi.
+    pied_droite: 'Révélation de : Azote · La Pyramide'
+  chimie:
+    symbole: N
+    numero: 7
+    gants: 3
+  illustration: ../illustrations/azote-3.svg

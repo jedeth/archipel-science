@@ -1,0 +1,429 @@
+# Les neuf molécules de départ, une face. Le bloc chimie porte la formule, la recette, les points et la géométrie 3D.
+# Fichier produit par extraire.py le 25 novembre 2026 à partir de l'archive Chimiodex ;
+# relancer le programme le réécrit. Les choix faits à la main sont dans CHOIX_DE_JEROME.
+
+jeu:
+  titre: Chimiodex · Molécules de départ
+  modele: lycee
+  couleur: '#6a4c93'
+  pied: Chimiodex · Molécules de départ
+cartes:
+- id: mol-c2h6
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: ÉTHANE
+  formule_affichee: C₂H₆
+  sous_titre: L'ALLIANCE DES DEUX FAMILLES
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '30,07 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −89 °C]
+  capacites:
+  - type: TALENT
+    nom: LIBRE ROTATION
+    texte: 'La liaison C–C tourne comme un axe : les deux familles pivotent sans jamais se lâcher.'
+  - type: ATTAQUE
+    nom: LA FAMILLE S'AGRANDIT
+    texte: 'Point de départ des chaînes : un Carbone de plus et c''est le propane, puis le butane…'
+  citation: Deux parrains, six gardes du corps, une seule poignée de main.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 8 / 9
+  coin: C₂H₆
+  chimie:
+    formule: C2H6
+    atomes:
+      C: 2
+      H: 6
+    points: 7
+    doublets: 7
+    recette:
+    - [C, 2]
+    - [H, 6]
+    condition: aucune, liaisons simples.
+    geometrie:
+    - [C, 0, 0, -0.77]
+    - [C, 0, 0, 0.77]
+    - [H, 1.02, 0, -1.16]
+    - [H, -0.51, 0.88, -1.16]
+    - [H, -0.51, -0.88, -1.16]
+    - [H, -1.02, 0, 1.16]
+    - [H, 0.51, 0.88, 1.16]
+    - [H, 0.51, -0.88, 1.16]
+    liaisons:
+    - [0, 1, 1]
+    - [0, 2, 1]
+    - [0, 3, 1]
+    - [0, 4, 1]
+    - [1, 5, 1]
+    - [1, 6, 1]
+    - [1, 7, 1]
+  illustration: ../illustrations/mol-c2h6.svg
+- id: mol-ch3oh
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: MÉTHANOL
+  formule_affichee: CH₃OH
+  sous_titre: LE TRAÎTRE
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '32,04 g/mol']
+  - [À 20 °C, Liquide]
+  - [ÉBULLITION, 65 °C]
+  capacites:
+  - type: DANGER
+    nom: FAUX AMI
+    texte: 'Il ressemble à l''éthanol des boissons, mais c''est un poison : il peut rendre aveugle.'
+  - type: ATTAQUE
+    nom: CARBURANT DE COURSE
+    texte: Il brûle proprement et a longtemps alimenté des voitures de course.
+  citation: Je ressemble à mon cousin l'éthanol. Ne te fie jamais aux apparences.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 9 / 9
+  coin: CH₃OH
+  chimie:
+    formule: CH3OH
+    atomes:
+      C: 1
+      H: 4
+      O: 1
+    points: 5
+    doublets: 5
+    recette:
+    - [C, 1]
+    - [H, 4]
+    - [O, 1]
+    condition: aucune, liaisons simples.
+    geometrie:
+    - [C, -0.05, 0.66, 0]
+    - [O, -0.05, -0.76, 0]
+    - [H, -1.09, 1.02, 0]
+    - [H, 0.47, 1.03, 0.89]
+    - [H, 0.47, 1.03, -0.89]
+    - [H, 0.86, -1.07, 0]
+    liaisons:
+    - [0, 1, 1]
+    - [0, 2, 1]
+    - [0, 3, 1]
+    - [0, 4, 1]
+    - [1, 5, 1]
+  illustration: ../illustrations/mol-ch3oh.svg
+- id: mol-ch4
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: MÉTHANE
+  formule_affichee: CH₄
+  sous_titre: LE PARRAIN ET SA GARDE RAPPROCHÉE
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '16,04 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −162 °C]
+  capacites:
+  - type: ATTAQUE
+    nom: GAZ DE CUISINE
+    texte: 'Brûle avec O₂ : produit du CO₂, de l''eau et de la chaleur. C''est le gaz naturel.'
+  - type: TALENT
+    nom: SERRE CHAUDE
+    texte: 'Gaz à effet de serre : à quantité égale, il retient bien plus la chaleur que le CO₂.'
+  citation: Les vaches en rotent des tonnes. Moi, je ne juge pas.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 6 / 9
+  coin: CH₄
+  chimie:
+    formule: CH4
+    atomes:
+      C: 1
+      H: 4
+    points: 4
+    doublets: 4
+    recette:
+    - [H, 4]
+    - [C, 1]
+    condition: aucune, quatre liaisons simples.
+    geometrie:
+    - [C, 0, 0, 0]
+    - [H, 0.63, 0.63, 0.63]
+    - [H, -0.63, -0.63, 0.63]
+    - [H, -0.63, 0.63, -0.63]
+    - [H, 0.63, -0.63, -0.63]
+    liaisons:
+    - [0, 1, 1]
+    - [0, 2, 1]
+    - [0, 3, 1]
+    - [0, 4, 1]
+  illustration: ../illustrations/mol-ch4.svg
+- id: mol-co2
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: DIOXYDE DE CARBONE
+  formule_affichee: CO₂
+  sous_titre: LE PARRAIN SOUS SURVEILLANCE
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '44,01 g/mol']
+  - [À 20 °C, Gaz]
+  - [SUBLIMATION, −78 °C]
+  capacites:
+  - type: TALENT
+    nom: GLACE SÈCHE
+    texte: Solide à −78 °C, il passe directement à l'état de gaz, sans jamais devenir liquide.
+  - type: ATTAQUE
+    nom: BULLES
+    texte: Dissous sous pression, il fait pétiller les boissons. Tu en expires à chaque respiration.
+  citation: Coincé entre deux voleuses. Et en plus, je réchauffe la planète.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 7 / 9
+  coin: CO₂
+  chimie:
+    formule: CO2
+    atomes:
+      C: 1
+      O: 2
+    points: 4
+    doublets: 4
+    recette:
+    - [C, 1]
+    - [O, 2]
+    condition: Carbone niveau 1 (Double pacte, deux fois).
+    geometrie:
+    - [C, 0, 0, 0]
+    - [O, 1.16, 0, 0]
+    - [O, -1.16, 0, 0]
+    liaisons:
+    - [0, 1, 2]
+    - [0, 2, 2]
+  illustration: ../illustrations/mol-co2.svg
+- id: mol-h2
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: DIHYDROGÈNE
+  formule_affichee: H₂
+  sous_titre: LES JUMEAUX BOXEURS
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '2,016 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −253 °C]
+  capacites:
+  - type: ATTAQUE
+    nom: DÉCOLLAGE
+    texte: 'Avec une carte O₂ et une énergie Chaleur : forme de l''eau et libère beaucoup d''énergie. Ce mélange
+      propulse des fusées.'
+  - type: TALENT
+    nom: PLUS LÉGER QUE TOUT
+    texte: 'Le gaz le plus léger qui existe : un ballon qui en est rempli s''envole.'
+  citation: À deux, on a enfin notre duet.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 1 / 9
+  coin: H₂
+  chimie:
+    formule: H2
+    atomes:
+      H: 2
+    points: 1
+    doublets: 1
+    recette:
+    - [H, 2]
+    condition: aucune, une liaison simple.
+    geometrie:
+    - [H, 0, 0, -0.37]
+    - [H, 0, 0, 0.37]
+    liaisons:
+    - [0, 1, 1]
+  illustration: ../illustrations/mol-h2.svg
+- id: mol-h2o
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: EAU
+  formule_affichee: H₂O
+  sous_titre: LA BRAQUEUSE ET SES DEUX BOXEURS
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '18,02 g/mol']
+  - [À 20 °C, Liquide]
+  - [ÉBULLITION, 100 °C]
+  capacites:
+  - type: TALENT
+    nom: ANOMALIE
+    texte: Si petite, elle devrait être un gaz, comme H₂S. Ses ponts hydrogène la gardent liquide jusqu'à 100 °C.
+  - type: ATTAQUE
+    nom: SOLVANT UNIVERSEL
+    texte: Polaire, elle dissout le sel, le sucre et une foule d'autres substances.
+  citation: Je couvre 71 % de la planète. Et encore, je reste modeste.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 4 / 9
+  coin: H₂O
+  chimie:
+    formule: H2O
+    atomes:
+      H: 2
+      O: 1
+    points: 2
+    doublets: 2
+    recette:
+    - [H, 2]
+    - [O, 1]
+    condition: aucune, deux liaisons simples.
+    geometrie:
+    - [O, 0, 0.12, 0]
+    - [H, 0.757, -0.47, 0]
+    - [H, -0.757, -0.47, 0]
+    liaisons:
+    - [0, 1, 1]
+    - [0, 2, 1]
+  illustration: ../illustrations/mol-h2o.svg
+- id: mol-n2
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: DIAZOTE
+  formule_affichee: N₂
+  sous_titre: LES JUMEAUX ENDORMIS
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '28,01 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −196 °C]
+  capacites:
+  - type: TALENT
+    nom: INDÉRANGEABLE
+    texte: '78 % de l''air, et presque aucune réaction : il faut un éclair ou une usine pour le réveiller.'
+  - type: ATTAQUE
+    nom: FROID DE CANARD
+    texte: 'Liquide à −196 °C : il congèle une fleur, qui se brise ensuite comme du verre.'
+  citation: 78 % de l'air. Zéro envie de bouger.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 3 / 9
+  coin: N₂
+  chimie:
+    formule: N2
+    atomes:
+      N: 2
+    points: 3
+    doublets: 3
+    recette:
+    - [N, 2]
+    condition: Azote niveau 1 (Triple verrou).
+    geometrie:
+    - [N, 0, 0, -0.55]
+    - [N, 0, 0, 0.55]
+    liaisons:
+    - [0, 1, 3]
+  illustration: ../illustrations/mol-n2.svg
+- id: mol-nh3
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: AMMONIAC
+  formule_affichee: NH₃
+  sous_titre: LE COLOSSE ET SES TROIS BOXEURS
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '17,03 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −33 °C]
+  capacites:
+  - type: ATTAQUE
+    nom: ATTRAPE-PROTON
+    texte: 'Son doublet capte un ion H⁺ : NH₃ devient NH₄⁺. C''est une base.'
+  - type: TALENT
+    nom: NOURRIR LE MONDE
+    texte: Fabriqué à partir du N₂ de l'air, il sert à produire des engrais qui nourrissent une grande partie de
+      l'humanité.
+  citation: Trois gardes du corps et un doublet en réserve. On ne me marche pas dessus.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 5 / 9
+  coin: NH₃
+  chimie:
+    formule: NH3
+    atomes:
+      N: 1
+      H: 3
+    points: 3
+    doublets: 3
+    recette:
+    - [H, 3]
+    - [N, 1]
+    condition: aucune, trois liaisons simples.
+    geometrie:
+    - [N, 0, 0.2, 0]
+    - [H, 0.94, -0.2, 0]
+    - [H, -0.47, -0.2, 0.81]
+    - [H, -0.47, -0.2, -0.81]
+    liaisons:
+    - [0, 1, 1]
+    - [0, 2, 1]
+    - [0, 3, 1]
+  illustration: ../illustrations/mol-nh3.svg
+- id: mol-o2
+  famille: molecule
+  couleur: '#6a4c93'
+  pastilles:
+  - texte: MOLÉCULE
+    fond: '#6a4c93'
+    encre: '#ffffff'
+  nom: DIOXYGÈNE
+  formule_affichee: O₂
+  sous_titre: LE DUO DE BRAQUEUSES
+  fond_illustration: '#efe7f5'
+  stats:
+  - [MASSE MOLAIRE, '32,00 g/mol']
+  - [À 20 °C, Gaz]
+  - [ÉBULLITION, −183 °C]
+  capacites:
+  - type: TALENT
+    nom: COMBURANT
+    texte: Sans lui, pas de flamme. Il représente 21 % de l'air.
+  - type: ATTAQUE
+    nom: SOUFFLE DE VIE
+    texte: 'Tes cellules l''utilisent pour « brûler » les sucres et en tirer leur énergie : c''est la respiration.'
+  citation: Lewis nous voit en couple sage. Attends de voir notre version légendaire.
+  pied: Chimiodex · Molécules de départ · Points = doublets liants
+  pied_droite: 2 / 9
+  coin: O₂
+  chimie:
+    formule: O2
+    atomes:
+      O: 2
+    points: 2
+    doublets: 2
+    recette:
+    - [O, 2]
+    condition: Oxygène niveau 1 (Coup double).
+    geometrie:
+    - [O, 0, 0, -0.6]
+    - [O, 0, 0, 0.6]
+    liaisons:
+    - [0, 1, 2]
+  illustration: ../illustrations/mol-o2.svg

@@ -1,0 +1,774 @@
+# Les neuf réactions, les trois catalyseurs et les trois énergies. Recto et verso.
+# Fichier produit par extraire.py le 25 novembre 2026 à partir de l'archive Chimiodex ;
+# relancer le programme le réécrit. Les choix faits à la main sont dans CHOIX_DE_JEROME.
+
+jeu:
+  titre: Chimiodex · Réactions, catalyseurs, énergies
+  modele: lycee
+  couleur: '#b3261e'
+  pied: Chimiodex
+cartes:
+- id: catalyseur-cu
+  famille: catalyseur
+  couleur: '#7a7f85'
+  pastilles:
+  - texte: CATALYSEUR
+    fond: '#7a7f85'
+    encre: '#ffffff'
+  coin: Carte Catalyseur
+  nom: CUIVRE
+  sous_titre: LE TRANSFORMISTE
+  fond_illustration: '#e9eaec'
+  stats:
+  - [MASSE, '63,55']
+  - [VITESSE, −1 tour]
+  - [USAGE, Illimité]
+  capacites:
+  - type: RÈGLE
+    nom: TOUJOURS RENDU
+    texte: Après la réaction, remets-le dans ton laboratoire.
+  - type: EFFET
+    nom: MÉTHANOL VERT
+    texte: 'Rend possible : CO₂ + 3 H₂ → CH₃OH + H₂O. Le catalyseur industriel associe le cuivre à de l''oxyde de
+      zinc.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: CUIVRE
+    ligne: CATALYSEUR · Carte Catalyseur
+    sections:
+    - titre: CE QU'EST UN CATALYSEUR
+      texte: Il accélère une réaction sans jamais être consommé, et sans changer l'énergie qu'elle libère ou qu'elle
+        coûte. On le récupère entier à la fin.
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Toujours rendu.</b> Après la réaction, remets-le dans ton laboratoire. Il resservira autant de
+        fois que tu veux.<br><b>Méthanol vert.</b> Rend possible : CO₂ + 3 H₂ → CH₃OH + H₂O. Le catalyseur industriel
+        associe le cuivre à de l''oxyde de zinc.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Voie étudiée pour fabriquer un carburant liquide à partir du CO₂ capté.
+      style: jaune
+    citation: Du gaz qui réchauffe la planète, je fais un liquide utile.
+    pied_droite: ''
+  chimie:
+    symbole: Cu
+    masse: 63,55
+    rend_possible: CO2 + 3 H2 -> CH3OH + H2O
+    rendu: true
+  illustration: ../illustrations/catalyseur-cu.svg
+- id: catalyseur-fe
+  famille: catalyseur
+  couleur: '#7a7f85'
+  pastilles:
+  - texte: CATALYSEUR
+    fond: '#7a7f85'
+    encre: '#ffffff'
+  coin: Carte Catalyseur
+  nom: FER
+  sous_titre: LE BRISE-VERROU
+  fond_illustration: '#e9eaec'
+  stats:
+  - [MASSE, '55,85']
+  - [VITESSE, −1 tour]
+  - [USAGE, Illimité]
+  capacites:
+  - type: RÈGLE
+    nom: TOUJOURS RENDU
+    texte: Après la réaction, remets-le dans ton laboratoire.
+  - type: EFFET
+    nom: HABER-BOSCH
+    texte: 'Rend possible : N₂ + 3 H₂ → 2 NH₃. Sans catalyseur, cette réaction est si lente qu''elle n''a pratiquement
+      pas lieu : le triple verrou de l''azote ne s''ouvre pas.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: FER
+    ligne: CATALYSEUR · Carte Catalyseur
+    sections:
+    - titre: CE QU'EST UN CATALYSEUR
+      texte: Il accélère une réaction sans jamais être consommé, et sans changer l'énergie qu'elle libère ou qu'elle
+        coûte. On le récupère entier à la fin.
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Toujours rendu.</b> Après la réaction, remets-le dans ton laboratoire. Il resservira autant de
+        fois que tu veux.<br><b>Haber-bosch.</b> Rend possible : N₂ + 3 H₂ → 2 NH₃. Sans catalyseur, cette réaction
+        est si lente qu''elle n''a pratiquement pas lieu : le triple verrou de l''azote ne s''ouvre pas.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: La synthèse industrielle de l'ammoniac permet de produire les engrais dont dépend une grande partie
+        de l'alimentation mondiale.
+      style: jaune
+    citation: Trois paires à briser ? Laissez-moi faire. Je ressors intact.
+    pied_droite: ''
+  chimie:
+    symbole: Fe
+    masse: 55,85
+    rend_possible: N2 + 3 H2 -> 2 NH3
+    rendu: true
+  illustration: ../illustrations/catalyseur-fe.svg
+- id: catalyseur-ni
+  famille: catalyseur
+  couleur: '#7a7f85'
+  pastilles:
+  - texte: CATALYSEUR
+    fond: '#7a7f85'
+    encre: '#ffffff'
+  coin: Carte Catalyseur
+  nom: NICKEL
+  sous_titre: LE RECYCLEUR SPATIAL
+  fond_illustration: '#e9eaec'
+  stats:
+  - [MASSE, '58,69']
+  - [VITESSE, −1 tour]
+  - [USAGE, Illimité]
+  capacites:
+  - type: RÈGLE
+    nom: TOUJOURS RENDU
+    texte: Après la réaction, remets-le dans ton laboratoire.
+  - type: EFFET
+    nom: SABATIER
+    texte: 'Rend possible : CO₂ + 4 H₂ → CH₄ + 2 H₂O. Sans nickel, le CO₂ et l''hydrogène s''ignorent poliment.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: NICKEL
+    ligne: CATALYSEUR · Carte Catalyseur
+    sections:
+    - titre: CE QU'EST UN CATALYSEUR
+      texte: Il accélère une réaction sans jamais être consommé, et sans changer l'énergie qu'elle libère ou qu'elle
+        coûte. On le récupère entier à la fin.
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Toujours rendu.</b> Après la réaction, remets-le dans ton laboratoire. Il resservira autant de
+        fois que tu veux.<br><b>Sabatier.</b> Rend possible : CO₂ + 4 H₂ → CH₄ + 2 H₂O. Sans nickel, le CO₂ et l''hydrogène
+        s''ignorent poliment.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Utilisée à bord de la Station spatiale internationale pour recycler le CO₂ expiré par l'équipage.
+      style: jaune
+    citation: Je transforme un déchet en carburant. Et je ne prends rien au passage.
+    pied_droite: ''
+  chimie:
+    symbole: Ni
+    masse: 58,69
+    rend_possible: CO2 + 4 H2 -> CH4 + 2 H2O
+    rendu: true
+  illustration: ../illustrations/catalyseur-ni.svg
+- id: energie-chaleur
+  famille: energie
+  couleur: '#e0781a'
+  pastilles:
+  - texte: ÉNERGIE
+    fond: '#e0781a'
+    encre: '#ffffff'
+  coin: Carte Énergie
+  nom: CHALEUR
+  sous_titre: L'ÉTINCELLE
+  fond_illustration: '#fdeccd'
+  stats:
+  - [SE GAGNE, En brûlant]
+  - [SE DÉPENSE, 1 par usage]
+  - [VITESSE, −1 tour]
+  capacites:
+  - type: EFFET
+    nom: ALLUMER
+    texte: Obligatoire pour déclencher une combustion. Sans elle, le gaz et l'oxygène cohabitent sans réagir.
+  - type: EFFET
+    nom: ACCÉLÉRER
+    texte: Dépense une Chaleur supplémentaire pour retirer 1 tour à une réaction en cours.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: CHALEUR
+    ligne: ÉNERGIE · Carte Énergie
+    sections:
+    - titre: ÉNERGIE D'ACTIVATION
+      texte: Une réaction peut libérer énormément d'énergie et ne jamais démarrer toute seule. Il lui faut d'abord
+        une étincelle.
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Allumer.</b> Obligatoire pour déclencher une combustion. Sans elle, le gaz et l''oxygène cohabitent
+        sans réagir.<br><b>Accélérer.</b> Dépense une Chaleur supplémentaire pour retirer 1 tour à une réaction
+        en cours. Minimum : 1 tour.<br><b>Monnaie du jeu.</b> Les combustions en rapportent, les synthèses en coûtent.
+        Sans énergie, on ne fabrique plus rien.'
+      style: blanc
+    citation: Sans moi, ta cuisine serait pleine de gaz et parfaitement calme.
+    pied_droite: ''
+  chimie:
+    se_gagne: En brûlant
+    se_depense: 1 par usage
+    sert_a: null
+    cout: null
+  illustration: ../illustrations/energie-chaleur.svg
+- id: energie-electricite
+  famille: energie
+  couleur: '#e0781a'
+  pastilles:
+  - texte: ÉNERGIE
+    fond: '#e0781a'
+    encre: '#ffffff'
+  coin: Carte Énergie
+  nom: ÉLECTRICITÉ
+  sous_titre: LE DÉMONTEUR
+  fond_illustration: '#fdeccd'
+  stats:
+  - [SE GAGNE, Par la pioche]
+  - [SERT À, L'électrolyse]
+  - [COÛT, 2 cartes]
+  capacites:
+  - type: COÛT
+    nom: CASSER L'EAU
+    texte: 'Dépense 2 Électricités : 2 H₂O → 2 H₂ + O₂. Durée : 2 tours.'
+  - type: RÈGLE
+    nom: NON INTERCHANGEABLE
+    texte: 'La Chaleur ne remplace pas l''Électricité : chauffer de l''eau ne la décompose pas, ça ne fait que de
+      la vapeur.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: ÉLECTRICITÉ
+    ligne: ÉNERGIE · Carte Énergie
+    sections:
+    - titre: RÉACTION INVERSE
+      texte: L'électrolyse coûte exactement ce que la combustion de l'hydrogène rapporte. Impossible de créer de
+        l'énergie en bouclant la boucle.
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Casser l''eau.</b> Dépense 2 Électricités : 2 H₂O → 2 H₂ + O₂. Durée : 2 tours.<br><b>Non interchangeable.</b>
+        La Chaleur ne remplace pas l''Électricité : chauffer de l''eau ne la décompose pas, ça ne fait que de la
+        vapeur.'
+      style: blanc
+    citation: Je défais tranquillement ce que la flamme a fabriqué.
+    pied_droite: ''
+  chimie:
+    se_gagne: Par la pioche
+    se_depense: null
+    sert_a: L'électrolyse
+    cout: 2 cartes
+  illustration: ../illustrations/energie-electricite.svg
+- id: energie-lumiere
+  famille: energie
+  couleur: '#e0781a'
+  pastilles:
+  - texte: ÉNERGIE
+    fond: '#e0781a'
+    encre: '#ffffff'
+  coin: Carte Énergie
+  nom: LUMIÈRE
+  sous_titre: LA GRATUITE
+  fond_illustration: '#fdeccd'
+  stats:
+  - [SE GAGNE, Par la pioche]
+  - [SERT À, Photosynthèse]
+  - [COÛT, 3 cartes]
+  capacites:
+  - type: COÛT
+    nom: PHOTOSYNTHÈSE
+    texte: 'Dépense 3 Lumières : 6 CO₂ + 6 H₂O → glucose + 6 O₂.'
+  - type: EFFET
+    nom: SUBSTITUTION
+    texte: 'Permet au Chlore de prendre la place d''un Hydrogène du méthane : CH₄ devient CH₃Cl.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: LUMIÈRE
+    ligne: ÉNERGIE · Carte Énergie
+    sections:
+    - titre: RÉACTIONS PHOTOCHIMIQUES
+      texte: 'Certaines réactions ne démarrent pas avec de la chaleur, mais avec de la lumière : son énergie casse
+        des liaisons précises.'
+      style: blanc
+    - titre: EN DÉTAIL
+      texte: '<b>Photosynthèse.</b> Dépense 3 Lumières : 6 CO₂ + 6 H₂O → glucose + 6 O₂. Durée : 4 tours. C''est
+        la seule façon de vider vraiment l''Atmosphère.<br><b>Substitution.</b> Permet au Chlore de prendre la place
+        d''un Hydrogène du méthane : CH₄ devient CH₃Cl.'
+      style: blanc
+    citation: Gratuite, abondante, et pourtant si difficile à attraper.
+    pied_droite: ''
+  chimie:
+    se_gagne: Par la pioche
+    se_depense: null
+    sert_a: Photosynthèse
+    cout: 3 cartes
+  illustration: ../illustrations/energie-lumiere.svg
+- id: reaction-combustion-c2h6
+  famille: reaction
+  couleur: '#b3261e'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O
+  nom: COMBUSTION DE L'ÉTHANE
+  sous_titre: LE GROS COUP
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, '+10']
+  - [DURÉE, Instantanée]
+  - [CONDITION, Chaleur]
+  capacites:
+  - type: GAIN
+    nom: BILAN
+    texte: 'Cette réaction rapporte 10 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se
+      conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: L'éthane accompagne le méthane dans le gaz naturel.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: COMBUSTION DE L'ÉTHANE
+    ligne: RÉACTION · 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction rapporte 10 carte(s) Énergie. Les points en jeu, eux, ne changent pas
+        : les atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: L'éthane accompagne le méthane dans le gaz naturel. Sa combustion libère beaucoup plus d'énergie par
+        molécule.
+      style: jaune
+    citation: Sept dioxygènes. Il fallait oser.
+    pied_droite: ''
+  chimie:
+    equation: 2 C2H6 + 7 O2 -> 4 CO2 + 6 H2O
+    reactifs:
+    - [2, C2H6]
+    - [7, O2]
+    produits:
+    - [4, CO2]
+    - [6, H2O]
+    energie: 10
+    duree: Instantanée
+    condition: Chaleur
+  illustration: ../illustrations/reaction-combustion-c2h6.svg
+- id: reaction-combustion-ch3oh
+  famille: reaction
+  couleur: '#b3261e'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: 2 CH₃OH + 3 O₂ → 2 CO₂ + 4 H₂O
+  nom: COMBUSTION DU MÉTHANOL
+  sous_titre: LE CARBURANT DE COURSE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, '+5']
+  - [DURÉE, Instantanée]
+  - [CONDITION, Chaleur]
+  capacites:
+  - type: GAIN
+    nom: BILAN
+    texte: 'Cette réaction rapporte 5 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se
+      conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: 'Le méthanol a longtemps alimenté des voitures de course : il brûle proprement et sa flamme s''éteint
+      à l''eau.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: COMBUSTION DU MÉTHANOL
+    ligne: RÉACTION · 2 CH₃OH + 3 O₂ → 2 CO₂ + 4 H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction rapporte 5 carte(s) Énergie. Les points en jeu, eux, ne changent pas
+        : les atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: 'Le méthanol a longtemps alimenté des voitures de course : il brûle proprement et sa flamme s''éteint
+        à l''eau.'
+      style: jaune
+    citation: Le Traître finit toujours par se trahir lui-même.
+    pied_droite: ''
+  chimie:
+    equation: 2 CH3OH + 3 O2 -> 2 CO2 + 4 H2O
+    reactifs:
+    - [2, CH3OH]
+    - [3, O2]
+    produits:
+    - [2, CO2]
+    - [4, H2O]
+    energie: 5
+    duree: Instantanée
+    condition: Chaleur
+  illustration: ../illustrations/reaction-combustion-ch3oh.svg
+- id: reaction-combustion-ch4
+  famille: reaction
+  couleur: '#b3261e'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: CH₄ + 2 O₂ → CO₂ + 2 H₂O
+  nom: COMBUSTION DU MÉTHANE
+  sous_titre: LE GAZ DE CUISINE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, '+3']
+  - [DURÉE, Instantanée]
+  - [CONDITION, Chaleur]
+  capacites:
+  - type: GAIN
+    nom: BILAN
+    texte: 'Cette réaction rapporte 3 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se
+      conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: C'est la flamme de ta gazinière et de la plupart des chaudières.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: COMBUSTION DU MÉTHANE
+    ligne: RÉACTION · CH₄ + 2 O₂ → CO₂ + 2 H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction rapporte 3 carte(s) Énergie. Les points en jeu, eux, ne changent pas
+        : les atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: C'est la flamme de ta gazinière et de la plupart des chaudières.
+      style: jaune
+    citation: Le Parrain part en fumée. Sa garde rapprochée aussi.
+    pied_droite: ''
+  chimie:
+    equation: CH4 + 2 O2 -> CO2 + 2 H2O
+    reactifs:
+    - [1, CH4]
+    - [2, O2]
+    produits:
+    - [1, CO2]
+    - [2, H2O]
+    energie: 3
+    duree: Instantanée
+    condition: Chaleur
+  illustration: ../illustrations/reaction-combustion-ch4.svg
+- id: reaction-combustion-h2
+  famille: reaction
+  couleur: '#b3261e'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: 2 H₂ + O₂ → 2 H₂O
+  nom: COMBUSTION DE L'HYDROGÈNE
+  sous_titre: LE DÉCOLLAGE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, '+2']
+  - [DURÉE, Instantanée]
+  - [CONDITION, Chaleur]
+  capacites:
+  - type: GAIN
+    nom: BILAN
+    texte: 'Cette réaction rapporte 2 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se
+      conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: Le mélange hydrogène-oxygène propulse des moteurs de fusée.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: COMBUSTION DE L'HYDROGÈNE
+    ligne: RÉACTION · 2 H₂ + O₂ → 2 H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction rapporte 2 carte(s) Énergie. Les points en jeu, eux, ne changent pas
+        : les atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Le mélange hydrogène-oxygène propulse des moteurs de fusée. Il ne rejette que de l'eau.
+      style: jaune
+    citation: Une étincelle, et il ne reste qu'un nuage de vapeur.
+    pied_droite: ''
+  chimie:
+    equation: 2 H2 + O2 -> 2 H2O
+    reactifs:
+    - [2, H2]
+    - [1, O2]
+    produits:
+    - [2, H2O]
+    energie: 2
+    duree: Instantanée
+    condition: Chaleur
+  illustration: ../illustrations/reaction-combustion-h2.svg
+- id: reaction-electrolyse
+  famille: reaction
+  couleur: '#3a5a40'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: 2 H₂O → 2 H₂ + O₂
+  nom: ÉLECTROLYSE DE L'EAU
+  sous_titre: LE DÉMONTAGE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, −2]
+  - [DURÉE, 2 tours]
+  - [CONDITION, Électricité ×2]
+  capacites:
+  - type: COÛT
+    nom: BILAN
+    texte: 'Cette réaction coûte 2 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: C'est une façon de stocker de l'électricité sous forme d'hydrogène, pour la récupérer plus tard.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: ÉLECTROLYSE DE L'EAU
+    ligne: RÉACTION · 2 H₂O → 2 H₂ + O₂
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction coûte 2 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les
+        atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: C'est une façon de stocker de l'électricité sous forme d'hydrogène, pour la récupérer plus tard.
+      style: jaune
+    citation: Ce que la flamme a assemblé, le courant le sépare.
+    pied_droite: ''
+  chimie:
+    equation: 2 H2O -> 2 H2 + O2
+    reactifs:
+    - [2, H2O]
+    produits:
+    - [2, H2]
+    - [1, O2]
+    energie: -2
+    duree: 2 tours
+    condition: Électricité ×2
+  illustration: ../illustrations/reaction-electrolyse.svg
+- id: reaction-haber
+  famille: reaction
+  couleur: '#3a5a40'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: N₂ + 3 H₂ → 2 NH₃
+  nom: SYNTHÈSE DE L'AMMONIAC
+  sous_titre: NOURRIR LE MONDE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, −1]
+  - [DURÉE, 2 tours]
+  - [CONDITION, Catalyseur fer]
+  capacites:
+  - type: COÛT
+    nom: BILAN
+    texte: 'Cette réaction coûte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: Le procédé Haber-Bosch, mis au point au début du XXᵉ siècle, produit les engrais azotés dont dépend une
+      grande partie de l'alimentation mondiale.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: SYNTHÈSE DE L'AMMONIAC
+    ligne: RÉACTION · N₂ + 3 H₂ → 2 NH₃
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction coûte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les
+        atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Le procédé Haber-Bosch, mis au point au début du XXᵉ siècle, produit les engrais azotés dont dépend
+        une grande partie de l'alimentation mondiale.
+      style: jaune
+    citation: Réveiller le Colosse endormi coûte cher. Mais ça nourrit la planète.
+    pied_droite: ''
+  chimie:
+    equation: N2 + 3 H2 -> 2 NH3
+    reactifs:
+    - [1, N2]
+    - [3, H2]
+    produits:
+    - [2, NH3]
+    energie: -1
+    duree: 2 tours
+    condition: Catalyseur fer
+  illustration: ../illustrations/reaction-haber.svg
+- id: reaction-methanol
+  famille: reaction
+  couleur: '#3a5a40'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: CO₂ + 3 H₂ → CH₃OH + H₂O
+  nom: MÉTHANOL VERT
+  sous_titre: LE CARBURANT LIQUIDE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, −1]
+  - [DURÉE, 3 tours]
+  - [CONDITION, Catalyseur cuivre]
+  capacites:
+  - type: COÛT
+    nom: BILAN
+    texte: 'Cette réaction coûte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: Voie étudiée pour fabriquer un carburant liquide à partir du CO₂ capté, plus facile à transporter que
+      l'hydrogène.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: MÉTHANOL VERT
+    ligne: RÉACTION · CO₂ + 3 H₂ → CH₃OH + H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction coûte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les
+        atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Voie étudiée pour fabriquer un carburant liquide à partir du CO₂ capté, plus facile à transporter que
+        l'hydrogène.
+      style: jaune
+    citation: Du gaz de l'Atmosphère, je fais un liquide qu'on emporte.
+    pied_droite: ''
+  chimie:
+    equation: CO2 + 3 H2 -> CH3OH + H2O
+    reactifs:
+    - [1, CO2]
+    - [3, H2]
+    produits:
+    - [1, CH3OH]
+    - [1, H2O]
+    energie: -1
+    duree: 3 tours
+    condition: Catalyseur cuivre
+  illustration: ../illustrations/reaction-methanol.svg
+- id: reaction-photosynthese
+  famille: reaction
+  couleur: '#3a5a40'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂
+  nom: PHOTOSYNTHÈSE
+  sous_titre: LA LÉGENDAIRE
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, −6]
+  - [DURÉE, 4 tours]
+  - [CONDITION, Lumière ×3]
+  capacites:
+  - type: COÛT
+    nom: BILAN
+    texte: 'Cette réaction coûte 6 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: Les plantes la pratiquent en silence depuis des milliards d'années.
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: PHOTOSYNTHÈSE
+    ligne: RÉACTION · 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction coûte 6 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les
+        atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: Les plantes la pratiquent en silence depuis des milliards d'années. C'est elle qui a rempli l'atmosphère
+        de dioxygène.
+      style: jaune
+    citation: Six et six. Et tout l'oxygène que tu respires.
+    pied_droite: ''
+  chimie:
+    equation: 6 CO2 + 6 H2O -> C6H12O6 + 6 O2
+    reactifs:
+    - [6, CO2]
+    - [6, H2O]
+    produits:
+    - [1, C6H12O6]
+    - [6, O2]
+    energie: -6
+    duree: 4 tours
+    condition: Lumière ×3
+  illustration: ../illustrations/reaction-photosynthese.svg
+- id: reaction-sabatier
+  famille: reaction
+  couleur: '#b3261e'
+  pastilles:
+  - texte: RÉACTION
+    fond: '#141210'
+    encre: '#f2b705'
+  coin: CO₂ + 4 H₂ → CH₄ + 2 H₂O
+  nom: RÉACTION DE SABATIER
+  sous_titre: MISSION MARS
+  fond_illustration: '#f4f1ea'
+  stats:
+  - [ÉNERGIE, '+1']
+  - [DURÉE, 2 tours]
+  - [CONDITION, Catalyseur nickel]
+  capacites:
+  - type: GAIN
+    nom: BILAN
+    texte: 'Cette réaction rapporte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas : les atomes se
+      conservent.'
+  - type: DANS LA VRAIE VIE
+    nom: OÙ LA CROISE-T-ON
+    texte: 'Utilisée à bord de la Station spatiale internationale : elle recycle le CO₂ expiré par l''équipage en
+      eau et en méthane.'
+  pied: Chimiodex
+  pied_droite: ↻ Retourne pour réviser
+  verso:
+    titre: RÉACTION DE SABATIER
+    ligne: RÉACTION · CO₂ + 4 H₂ → CH₄ + 2 H₂O
+    sections:
+    - titre: RÈGLE DE LAVOISIER
+      texte: 'Compte les atomes des deux côtés : ils doivent correspondre exactement. Sinon, la réaction est refusée.'
+      style: vert
+    - titre: EN DÉTAIL
+      texte: '<b>Bilan.</b> Cette réaction rapporte 1 carte(s) Énergie. Les points en jeu, eux, ne changent pas
+        : les atomes se conservent.'
+      style: blanc
+    - titre: DANS LA VRAIE VIE
+      texte: 'Utilisée à bord de la Station spatiale internationale : elle recycle le CO₂ expiré par l''équipage
+        en eau et en méthane.'
+      style: jaune
+    citation: Transformer un déchet en carburant. C'est tout l'enjeu.
+    pied_droite: ''
+  chimie:
+    equation: CO2 + 4 H2 -> CH4 + 2 H2O
+    reactifs:
+    - [1, CO2]
+    - [4, H2]
+    produits:
+    - [1, CH4]
+    - [2, H2O]
+    energie: 1
+    duree: 2 tours
+    condition: Catalyseur nickel
+  illustration: ../illustrations/reaction-sabatier.svg

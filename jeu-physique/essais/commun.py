@@ -29,9 +29,11 @@
 
 import os            # pour lire une variable d'environnement, et créer un dossier
 import shutil        # pour trouver un programme installé sur l'ordinateur (npx, Chrome)
+import signal        # pour demander à un programme de s'arrêter (Linux, Mac)
 import subprocess    # pour lancer un autre programme (le serveur)
 import sys           # pour savoir sur quel système on est, et pour arrêter le script
 import time          # pour attendre
+import urllib.error              # pour reconnaître un serveur qui répond « page introuvable »
 import urllib.request            # pour demander une page au serveur, et savoir s'il répond
 from pathlib import Path         # pour écrire des chemins de fichiers qui marchent partout
 
@@ -69,6 +71,18 @@ def _attendre_le_serveur(adresse, patience=20):
     return False
 
 
+# Dit si QUELQUE CHOSE répond déjà à cette adresse, avant même qu'on ait lancé notre serveur.
+# Une réponse « page introuvable » (erreur 404) compte : il y a bien quelqu'un au bout.
+def _deja_occupee(adresse):
+    try:
+        urllib.request.urlopen(adresse, timeout=1).close()
+        return True
+    except urllib.error.HTTPError:
+        return True
+    except Exception:
+        return False
+
+
 # Lance un serveur « vite » dans le dossier du jeu, et attend qu'il réponde.
 #   arguments : ce qu'on écrit après « npx vite » sur la ligne de commande ;
 #   adresse   : l'adresse à laquelle il doit répondre.
@@ -78,8 +92,17 @@ def _lancer(arguments, adresse):
     npx = shutil.which("npx")
     if npx is None:
         sys.exit("npx est introuvable : Node.js est-il installé ?")
+    # Si un serveur répond déjà ici, ce n'est pas le nôtre : c'est un serveur resté allumé,
+    # peut-être celui d'un AUTRE dossier. Le script jouerait alors un autre jeu que celui qu'on
+    # vient d'assembler, sans rien dire. Mieux vaut s'arrêter tout de suite. (26 novembre 2026)
+    if _deja_occupee(adresse):
+        sys.exit("Un serveur répond déjà à " + adresse + " : arrête-le avant de relancer ce script."
+                 " Sous Linux : « fuser -k " + adresse.rstrip("/").split(":")[-1] + "/tcp ».")
     # DEVNULL : on jette ce que le serveur écrit, pour ne pas brouiller les lignes du script.
-    serveur = subprocess.Popen([npx, "vite"] + arguments, cwd=DOSSIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # start_new_session (Linux, Mac) : le serveur et les programmes qu'il lance forment un
+    # groupe à part, qu'on pourra arrêter d'un seul geste. Voir arreter_le_serveur.
+    serveur = subprocess.Popen([npx, "vite"] + arguments, cwd=DOSSIER, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               start_new_session=(sys.platform != "win32"))
     if not _attendre_le_serveur(adresse):
         arreter_le_serveur(serveur)
         sys.exit("Le serveur ne répond pas à " + adresse + " : le port est-il déjà pris par un autre serveur ?")
@@ -109,7 +132,18 @@ def arreter_le_serveur(serveur):
         # toute la famille. « taskkill /T » fait cela ; « /F » force l'arrêt.
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(serveur.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     else:
-        serveur.terminate()
+        # Ailleurs, même difficulté : « npx » lance « node », qui est le vrai serveur. Arrêter
+        # « npx » seul laissait « node » allumé sur le port, et le script suivant lui parlait
+        # sans le savoir. On arrête donc tout le groupe (créé par start_new_session).
+        try:
+            os.killpg(serveur.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass                           # il s'était déjà arrêté tout seul
+        # On attend qu'il ait vraiment fini, pour que le port soit libre au script suivant.
+        try:
+            serveur.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
 
 
 # ---- 3. Le navigateur ---------------------------------------------------------------------------
