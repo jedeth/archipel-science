@@ -11,6 +11,9 @@ Il vérifie en particulier :
   - la saisie au clavier de l'ordinateur ;
   - qu'une réponse fausse reste écrite, avec le tableau qui compare les atomes ;
   - le piège « H + O » : « HO » est refusé (électron célibataire), « aucune » gagne ;
+  - la paillasse des gants, qui s'ouvre après une réponse fausse à un assemblage : accrocher
+    les boules, liaison double, lâcher une main, le gant qui reste en l'air, le retour à la
+    formule restée écrite ;
   - la règle de Lavoisier sur une réaction, et le coup de pouce à la deuxième erreur ;
   - le glucose, C6H12O6, avec son indice à deux chiffres ;
   - ce qu'on gagne : la vraie carte du Chimiodex, qui se retourne, et le compte des cartes ;
@@ -117,6 +120,45 @@ try:
             """True si la page ne déborde pas en largeur."""
             return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
+        # ---- Les outils de la paillasse des gants ---------------------------------
+        def bouton_paillasse():
+            """Le bouton qui ouvre la paillasse, sous le retour (il n'existe qu'après une faute)."""
+            return page.locator("button.vers-paillasse")
+
+        def ouvrir_la_paillasse():
+            bouton_paillasse().click()
+            page.wait_for_timeout(300)
+
+        def fermer_la_paillasse():
+            page.locator(".paillasse .bouton-principal").click()
+            page.wait_for_timeout(300)
+
+        def boule(numero_de_la_boule):
+            """Touche du doigt une boule de la paillasse : la 1 est le premier atome de la table."""
+            page.locator("svg.plan g.atome").nth(numero_de_la_boule - 1).tap()
+            page.wait_for_timeout(450)     # les boules glissent : on les laisse arriver
+
+        def serrer(a, b):
+            boule(a)
+            boule(b)
+
+        def liaisons():
+            """Le nombre de liaisons dessinées (une liaison double en est une seule)."""
+            return page.locator("svg.plan g.liaison").count()
+
+        def gants_libres():
+            return page.locator("svg.plan g.gant-libre").count()
+
+        def dit_la_paillasse():
+            """Ce que dit le panneau sous le dessin, sur une seule ligne."""
+            return " ".join(page.locator(".paillasse .point").inner_text().split())
+
+        def paillasse_sans_defiler():
+            """True si toute la paillasse, jusqu'à son dernier bouton, tient dans l'écran."""
+            page.wait_for_timeout(200)
+            bas = page.locator(".paillasse .bouton-secondaire").bounding_box()
+            return page.evaluate("window.scrollY") == 0 and bas is not None and bas["y"] + bas["height"] <= 750
+
         # ---- 0. La liste des épisodes ------------------------------------------------
         page.goto(ADRESSE + "#liste")
         page.wait_for_timeout(1500)
@@ -133,6 +175,7 @@ try:
         # ---- 1. H2 : les tuiles, l'indice, effacer -----------------------------------
         valider()
         print("1 valider à vide : un indice, pas une faute :", "À COMPLÉTER" in retour().upper() and "Écris d'abord" in retour())
+        print("  pas de paillasse tant qu'il n'y a pas eu de réponse fausse :", bouton_paillasse().count() == 0)
         tuile("H"); tuile("2")
         print("  « H » puis « 2 » : le 2 est un indice :", apercu() == "H2" and page.locator(".saisie .apercu sub").inner_text() == "2")
         tuile("Effacer")
@@ -158,11 +201,76 @@ try:
         print("  HO2 : pas encore, avec le tableau :", "PAS ENCORE" in r.upper() and "Sur la table" in r and "Dans ta formule" in r and "≠" in r, "|", r[:60])
         print("  la formule est restée écrite :", apercu() == "HO2")
         print("  le retour est visible sans défiler, l'ardoise aussi :", visible(".retour") and visible(".saisie .apercu"))
+        print("  sous le retour, le bouton de la paillasse, visible lui aussi :", bouton_paillasse().inner_text().strip() == "Essayer sur la paillasse" and visible("button.vers-paillasse"))
         photo("02-comptes")
+        page.screenshot(path=f"{VUES}/labo-02-ce-que-voit-le-joueur.png")
+
+        # ---- 2b. La paillasse des gants : accrocher les boules de l'eau ----------------
+        ouvrir_la_paillasse()
+        lettres = page.locator("svg.plan g.atome text").all_text_contents()
+        print("2b la paillasse : les trois atomes du défi, quatre gants libres :", lettres == ["H", "H", "O"] and gants_libres() == 4 and liaisons() == 0, "|", dit_la_paillasse())
+        print("  la table et les tuiles ont laissé la place :", page.locator(".saisie").count() == 0 and "Quelle molécule" not in texte())
+        print("  elle tient dans l'écran, sans défiler ni déborder :", paillasse_sans_defiler() and dans_l_ecran())
+        print("  rien à décrocher pour l'instant :", page.locator(".paillasse .bouton-secondaire").is_disabled())
+        photo("02b-paillasse")
+        boule(1)
+        print("  une boule touchée attend sa partenaire :", page.locator("svg.plan g.atome.choisi").count() == 1 and liaisons() == 0)
+        boule(3)
+        print("  H puis O : une poignée de main, deux gants de moins :", liaisons() == 1 and gants_libres() == 2 and page.locator("svg.plan .gant-serre").count() == 2 and "Encore 2 gants libres." in dit_la_paillasse())
+        boule(1)
+        print("  l'hydrogène n'a plus de gant : c'est dit, rien n'est choisi :", "Cet atome d'hydrogène n'a plus de gant libre" in dit_la_paillasse() and page.locator("svg.plan g.atome.choisi").count() == 0)
+        serrer(2, 3)
+        d = dit_la_paillasse()
+        print("  les deux H sur l'oxygène : c'est une molécule :", "c'est une molécule" in d and gants_libres() == 0 and liaisons() == 2 and page.locator("svg.plan.gagne").count() == 1)
+        print("  la paillasse ne donne ni le nom ni la formule :", "EAU" not in texte().upper().split() and "H2O" not in texte() and "H₂O" not in texte())
+        print("  le bouton invite à écrire :", page.locator(".paillasse .bouton-principal").inner_text().strip() == "Écrire sa formule")
+        photo("02c-paillasse-molecule")
+        # Lâcher une main, puis tout décrocher.
+        page.locator("svg.plan g.liaison").first.tap()
+        page.wait_for_timeout(450)
+        print("  toucher une liaison lâche une main :", liaisons() == 1 and gants_libres() == 2)
+        page.locator(".paillasse .bouton-secondaire").click()
+        page.wait_for_timeout(450)
+        print("  « Tout décrocher » : comme au début :", liaisons() == 0 and gants_libres() == 4)
+        # Une mauvaise piste : les deux hydrogènes ensemble. L'oxygène reste seul.
+        serrer(1, 2)
+        d = dit_la_paillasse()
+        print("  H avec H : coincé, deux gants restent en l'air :", "Il reste 2 gants en l'air" in d and "Défais une liaison" in d and page.locator("svg.plan g.gant-libre.en-l-air").count() == 2, "|", d[:60])
+        boule(1)
+        print("  même avec un refus en plus, tout tient dans l'écran :", "n'a plus de gant libre" in dit_la_paillasse() and paillasse_sans_defiler())
+        photo("02d-paillasse-coince")
+        page.screenshot(path=f"{VUES}/labo-02d-ce-que-voit-le-joueur.png")
+        fermer_la_paillasse()
+        r = retour()
+        print("  retour à la formule : elle est restée écrite :", apercu() == "HO2" and numero() == 2)
+        print("  le retour redit ce que la paillasse a montré :", "il restait 2 gants en l'air" in r and "« aucune »" in r, "|", r[:70])
+        print("  le retour, l'ardoise et le bouton sont visibles :", visible(".retour") and visible(".saisie .apercu") and visible("button.vers-paillasse"))
+        print("  le bouton propose d'y retourner :", bouton_paillasse().inner_text().strip() == "Retourner sur la paillasse")
+        ouvrir_la_paillasse()
+        print("  la paillasse a gardé ses liaisons :", liaisons() == 1 and gants_libres() == 2)
+        # Au clavier : Tab jusqu'à la liaison, Entrée la défait ; puis l'eau, boule par boule.
+        page.locator("svg.plan g.liaison").first.focus()
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(450)
+        print("  au clavier, Entrée sur une liaison la défait :", liaisons() == 0)
+        for n in [1, 3, 2, 3]:
+            page.locator("svg.plan g.atome").nth(n - 1).focus()
+            page.keyboard.press("Enter" if n != 2 else " ")
+            page.wait_for_timeout(450)
+        print("  au clavier, l'eau est construite :", "c'est une molécule" in dit_la_paillasse() and liaisons() == 2)
+        print("  l'eau est coudée : les deux H plus bas que l'O :", page.evaluate("""() => {
+            const y = [...document.querySelectorAll("svg.plan g.atome circle.boule")].map((c) => Number(c.getAttribute("cy")));
+            return y[0] > y[2] + 20 && y[1] > y[2] + 20;
+        }"""))
+        fermer_la_paillasse()
+        r = retour()
+        print("  de retour : « ils forment bien une molécule », à lui d'écrire :", "ils forment bien une molécule" in r and "Écris sa formule" in r and not gagne() and apercu() == "HO2")
+        photo("02e-retour-de-paillasse")
         effacer_tout()
         ecrire("H2O")
         valider()
         print("  H2O gagne EAU :", gagne() and "LA BRAQUEUSE ET SES DEUX BOXEURS" in texte())
+        print("  la carte gagnée, plus de bouton de paillasse :", bouton_paillasse().count() == 0)
         suivant()
 
         # ---- 3. NH3 : « aucune » à tort ----------------------------------------------
@@ -171,6 +279,13 @@ try:
         valider()
         r = retour()
         print("  aucune, à tort : les gants tombent juste :", "3 × 1 + 3 = 6 gants" in r, "|", r[:70])
+        # Nouveau défi, nouvelle paillasse : les atomes de l'ammoniac, rien d'accroché.
+        ouvrir_la_paillasse()
+        lettres = page.locator("svg.plan g.atome text").all_text_contents()
+        print("  la paillasse de ce défi est neuve : trois H, un N, six gants :", lettres == ["H", "H", "H", "N"] and liaisons() == 0 and gants_libres() == 6)
+        serrer(1, 4)
+        fermer_la_paillasse()
+        print("  refermée sans rien conclure : le retour d'avant est resté :", "3 × 1 + 3 = 6 gants" in retour() and "aucune molécule" in apercu())
         tuile("N")                         # une touche après « aucune » repart de zéro
         ecrire("H3")
         print("  écrire après « aucune » repart de zéro :", apercu() == "NH3")
@@ -186,6 +301,16 @@ try:
         r = retour()
         print("  HO : électron célibataire :", "1 + 2 = 3, un nombre impair" in r and "électron célibataire" in r)
         photo("04-piege-ho")
+        # Sur la paillasse, le piège se voit : un gant reste en l'air.
+        ouvrir_la_paillasse()
+        serrer(1, 2)
+        d = dit_la_paillasse()
+        print("  sur la paillasse : H et O se tiennent, un gant reste en l'air :", liaisons() == 1 and gants_libres() == 1 and "Il reste un gant en l'air" in d and "ne forment pas une molécule" in d)
+        boule(1)
+        print("  et personne ne peut le prendre :", liaisons() == 1 and gants_libres() == 1 and "n'a plus de gant libre" in dit_la_paillasse())
+        photo("04a-piege-sur-la-paillasse")
+        fermer_la_paillasse()
+        print("  le retour ouvre la porte à « aucune » :", "il restait un gant en l'air" in retour() and "réponds « aucune »" in retour() and apercu() == "HO")
         effacer_tout()
         ecrire("aucune")
         valider()
@@ -206,7 +331,18 @@ try:
         page.keyboard.press("Enter")       # le bouton « Défi suivant » a le curseur
         page.wait_for_timeout(150)
         print("  Entrée passe au défi suivant :", numero() == 6)
-        ecrire("O2")
+        # Le dioxygène : une seule poignée de main ne suffit pas, il en faut deux.
+        ecrire("O")
+        valider()
+        ouvrir_la_paillasse()
+        serrer(1, 2)
+        print("  paillasse, deux oxygènes : une main, il reste deux gants :", liaisons() == 1 and gants_libres() == 2 and "Encore 2 gants libres." in dit_la_paillasse())
+        serrer(1, 2)
+        print("  une deuxième main entre les deux mêmes : liaison double, molécule :", liaisons() == 1 and page.locator("svg.plan g.liaison line.trait").count() == 2 and page.locator("svg.plan .gant-serre").count() == 4 and "c'est une molécule" in dit_la_paillasse())
+        print("  le lecteur d'écran lit « liaison double » :", "Liaison double entre oxygène et oxygène" in page.locator("svg.plan g.liaison").get_attribute("aria-label"))
+        photo("06a-paillasse-double")
+        fermer_la_paillasse()
+        ecrire("2")
         valider()
         t = texte()
         print("6 O2 : la condition est dite, pas demandée :", gagne() and "Oxygène niveau 1 (Coup double)" in t and "ne la demande pas" in t)

@@ -6,10 +6,12 @@
 import { describe, it, expect } from "vitest";
 import {
   calculDesGants, retourDAssemblage, retourDuBilan, indiceDesProduits,
-  gainDeMolecule, gainDeReaction, gainDuPiege
+  gainDeMolecule, gainDeReaction, gainDuPiege,
+  etiquetteDeLAtome, etiquetteDeLaLiaison, descriptionDeLaPaillasse, phraseDeLaPaillasse, refusDeLaPaillasse, retourDeLaPaillasse
 } from "./phrases.js";
 import { DEFIS, PIEGE } from "./defis.js";
-import { jugerAssemblage, jugerBilan, compterLesGants, moleculeDId, reactionDId, CARTE_PAR_ID } from "../../lib/chimiodex.js";
+import { jugerAssemblage, jugerBilan, compterLesGants, moleculeDId, reactionDId, CARTE_PAR_ID, MOLECULES } from "../../lib/chimiodex.js";
+import { poserLesAtomes, serrer, faireLePoint } from "../../lib/paillasse-gants.js";
 
 const EAU = { H: 2, O: 1 };
 const DECOLLAGE = reactionDId("reaction-combustion-h2");
@@ -152,5 +154,76 @@ describe("les gains", () => {
       if (defi.id === PIEGE.id) { expect(gain.carte).toBeNull(); }
       else { expect(CARTE_PAR_ID[gain.carte]?.id, defi.id).toBe(defi.id); }
     }
+  });
+});
+
+describe("les mots de la paillasse", () => {
+  // Pose des atomes et serre les mains demandées, puis fait le point.
+  const pointDe = (symboles, mains) =>
+    faireLePoint(mains.reduce((etat, [a, b]) => serrer(etat, a, b).etat, poserLesAtomes(symboles)));
+  const DEBUT = pointDe(["H", "H", "O"], []);
+  const EN_COURS = pointDe(["H", "H", "O"], [[1, 3]]);
+  const EAU_FAITE = pointDe(["H", "H", "O"], [[1, 3], [2, 3]]);
+  const COINCE = pointDe(["H", "H", "O"], [[1, 2]]);
+  const PIEGE_SERRE = pointDe(PIEGE.atomes, [[1, 2]]);
+  const MORCEAUX = pointDe(["H", "H", "H", "H"], [[1, 2], [3, 4]]);
+  const TOUS = [DEBUT, EN_COURS, EAU_FAITE, COINCE, PIEGE_SERRE, MORCEAUX];
+
+  it("chaque situation a ses mots et son ton", () => {
+    expect(TOUS.map((point) => point.verdict)).toEqual(["en-cours", "en-cours", "molecule", "coince", "coince", "morceaux"]);
+    expect(TOUS.map((point) => phraseDeLaPaillasse(point).ton)).toEqual(["calme", "calme", "gagne", "bloque", "bloque", "bloque"]);
+    for (const point of TOUS) {
+      const phrase = phraseDeLaPaillasse(point);
+      expect(phrase.lignes.length).toBeGreaterThan(0);
+      expect(phrase.lignes.join(" ")).not.toContain("undefined");
+    }
+  });
+  it("les nombres cités sont ceux de la paillasse", () => {
+    expect(phraseDeLaPaillasse(DEBUT).lignes[0]).toContain("il y en a 4");
+    expect(phraseDeLaPaillasse(EN_COURS).lignes[0]).toBe("Encore 2 gants libres.");
+    expect(phraseDeLaPaillasse(COINCE).lignes[0]).toContain("2 gants en l'air");
+    expect(phraseDeLaPaillasse(PIEGE_SERRE).lignes[0]).toContain("un gant en l'air");
+    expect(phraseDeLaPaillasse(MORCEAUX).lignes[0]).toContain("deux groupes");
+  });
+  it("gagné : le mot « molécule », et l'invitation à écrire la formule", () => {
+    const lignes = phraseDeLaPaillasse(EAU_FAITE).lignes.join(" ");
+    expect(lignes).toContain("c'est une molécule");
+    expect(lignes).toContain("formule");
+  });
+  it("coincé : le joueur apprend qu'« aucune molécule » est une conclusion possible", () => {
+    expect(phraseDeLaPaillasse(PIEGE_SERRE).lignes.join(" ")).toContain("ne forment pas une molécule");
+    expect(retourDeLaPaillasse(PIEGE_SERRE).lignes.join(" ")).toContain("« aucune »");
+  });
+  it("la découverte avant le nom : jamais le nom ni la formule d'une molécule", () => {
+    const phrases = TOUS.flatMap((point) => [...phraseDeLaPaillasse(point).lignes, ...(retourDeLaPaillasse(point)?.lignes ?? [])]).join(" ");
+    for (const molecule of MOLECULES) {
+      expect(phrases, molecule.id).not.toContain(molecule.formule);
+      expect(phrases.toLocaleLowerCase("fr"), molecule.id).not.toMatch(new RegExp("(^|[^a-zà-ÿ])" + molecule.nomCourant + "([^a-zà-ÿ]|$)"));
+    }
+  });
+  it("au retour vers la formule : un indice quand la paillasse a conclu, rien sinon", () => {
+    expect(retourDeLaPaillasse(EAU_FAITE)).toMatchObject({ ton: "indice", tableau: null });
+    expect(retourDeLaPaillasse(COINCE).lignes[0]).toContain("2 gants en l'air");
+    expect(retourDeLaPaillasse(DEBUT)).toBeNull();
+    expect(retourDeLaPaillasse(EN_COURS)).toBeNull();
+    expect(retourDeLaPaillasse(MORCEAUX)).toBeNull();
+  });
+  it("chaque refus a sa phrase, avec le bon petit mot devant l'élément", () => {
+    expect(refusDeLaPaillasse("plus-de-gant", "hydrogène")).toContain("Cet atome d'hydrogène n'a plus de gant libre");
+    expect(refusDeLaPaillasse("plus-de-gant", "carbone")).toContain("Cet atome de carbone");
+    expect(refusDeLaPaillasse("plus-de-gant", "oxygène")).toContain("d'oxygène");
+    expect(refusDeLaPaillasse("plus-de-gant", "azote")).toContain("d'azote");
+    expect(refusDeLaPaillasse("triple", "")).toContain("trois fois");
+    expect(refusDeLaPaillasse("meme", "")).toContain("deux atomes différents");
+  });
+  it("les étiquettes lues par un lecteur d'écran", () => {
+    expect(etiquetteDeLAtome("oxygène", 2)).toBe("oxygène, 2 gants libres");
+    expect(etiquetteDeLAtome("hydrogène", 1)).toBe("hydrogène, 1 gant libre");
+    expect(etiquetteDeLAtome("hydrogène", 0)).toBe("hydrogène, aucun gant libre");
+    expect(etiquetteDeLaLiaison("carbone", "oxygène", 2)).toBe("Liaison double entre carbone et oxygène. Appuyer pour lâcher une main.");
+    expect(etiquetteDeLaLiaison("azote", "azote", 3)).toContain("Liaison triple");
+    expect(descriptionDeLaPaillasse(3, DEBUT)).toBe("La paillasse : 3 atomes, aucune poignée de main, 4 gants libres.");
+    expect(descriptionDeLaPaillasse(3, EAU_FAITE)).toBe("La paillasse : 3 atomes, 2 poignées de main, aucun gant libre.");
+    expect(descriptionDeLaPaillasse(2, PIEGE_SERRE)).toBe("La paillasse : 2 atomes, 1 poignée de main, 1 gant libre.");
   });
 });
