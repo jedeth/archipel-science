@@ -1,11 +1,15 @@
 <!--
-  L'ATELIER DES FORMULES (zone Chimiodex, étapes 2 et 3 — écran d'ESSAI)
-  ======================================================================
+  L'ATELIER DES FORMULES (zone Chimiodex, étapes 2 et 3)
+  ======================================================
   ZONE-CHIMIODEX.md, section 8 : « 2. La saisie de formule et son analyseur. » puis
   « 3. Le composant Carte et le Chimiodex (la collection). » Cet écran sert à éprouver la
   saisie sur de vraies questions, et à gagner de vraies cartes, avant la table de jeu
-  complète. Il est rangé sous « À l'essai » dans la liste des épisodes, et s'ouvre aussi
-  par « #labo ».
+  complète.
+
+  OÙ IL S'OUVRE (26 novembre 2026). C'est l'écran de l'île « Le laboratoire », sur la carte
+  du jeu. Chaque étape de l'île l'ouvre à son défi : App.svelte reçoit « x6 » et demande ici
+  le défi 7 (le lien est fait dans src/carte/laboratoire.js). Le bouton « Chimiodex » de la
+  carte l'ouvre sur l'album. « #labo » l'ouvre aussi, au défi où le joueur s'était arrêté.
 
   CE QUE FAIT LE JOUEUR. Dix-neuf défis, dans l'ordre du sentier de l'île « Le laboratoire » :
     - ASSEMBLER : des atomes sont sur la table, il écrit la molécule qu'ils forment
@@ -38,7 +42,7 @@
   étapes suivantes, et les décisions de la section 9.
 
   DEUX RACCOURCIS DE DÉVELOPPEMENT, en plus de « #labo-12 » :
-    - « #labo-album »  ouvre directement l'album du joueur ;
+    - « #labo-album »  ouvre directement l'album du joueur (on le referme vers l'atelier) ;
     - « #labo-cartes » ouvre la REVUE : un album où les 49 cartes sont montrées, pour les
       relire. Rien n'y est enregistré.
 -->
@@ -55,7 +59,9 @@
   import { versoDe } from "../../lib/chimiodex-cartes.js";
   import { lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "../../lib/chimiodex-collection.js";
   import { AUCUNE } from "../../lib/formule-chimique.js";
-  import { DEFIS, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
+  import { DEFIS, PIEGE, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
+  import { etapeDuDefi } from "../../carte/laboratoire.js";
+  import { progression } from "../../lib/progression.svelte.js";
   import { retourDAssemblage, retourDuBilan, gainDeMolecule, gainDeReaction, gainDuPiege } from "./phrases.js";
 
   let { etapeDeDepart = null, auQuitter = null } = $props();
@@ -68,7 +74,9 @@
 
   // ---- Où on en est -----------------------------------------------------------------------
   // Le rang du défi affiché : 0 pour le premier. Quand il vaut DEFIS.length, tout est fini.
-  // RACCOURCI DE DÉVELOPPEMENT : « #labo-12 » ouvre directement le douzième défi.
+  // « etapeDeDepart » peut porter un numéro de défi : "12" ouvre directement le douzième.
+  // C'est ce que fait la carte du jeu quand on y touche une étape de l'île, et le
+  // raccourci de développement « #labo-12 ».
   // svelte-ignore state_referenced_locally
   const demande = rangDemande(etapeDeDepart);
   const retenu = lireLeRang(memoire());
@@ -89,8 +97,12 @@
   // true si la carte qu'il vient de gagner est nouvelle ; false s'il rejoue un défi déjà fait.
   let nouvelle = $state(false);
   // Ce qu'on regarde : "defis" (l'atelier), "album" (sa collection) ou "revue" (les 49 cartes).
+  // "chimiodex" : l'album ouvert depuis la carte du jeu. On n'est pas passé par l'atelier,
+  // donc on le referme vers l'accueil.
   // svelte-ignore state_referenced_locally
-  let vue = $state(etapeDeDepart === "album" ? "album" : etapeDeDepart === "cartes" ? "revue" : "defis");
+  const albumSeul = etapeDeDepart === "chimiodex";
+  // svelte-ignore state_referenced_locally
+  let vue = $state(albumSeul || etapeDeDepart === "album" ? "album" : etapeDeDepart === "cartes" ? "revue" : "defis");
   const TOUTES_LES_CARTES = CARTES.map((carte) => carte.id);
 
   // La hauteur, en pixels, de tout ce qui entoure la carte gagnée sur l'écran : l'en-tête,
@@ -115,8 +127,22 @@
     window.scrollTo(0, 0);
   }
   function fermerLAlbum() {
+    if (albumSeul && auQuitter !== null) {
+      auQuitter();
+      return;
+    }
     vue = "defis";
     window.scrollTo(0, 0);
+  }
+
+  // Un défi est « fait » quand le joueur possède sa carte : c'est la même règle que sur la
+  // carte du jeu, où l'étape devient dorée. Le piège n'a pas de carte : il est fait quand
+  // on l'a dépassé. Reçoit le défi et son rang dans la liste.
+  function estFait(d, i) {
+    if (i === rang && gain !== null) {
+      return true;
+    }
+    return d.id === PIEGE.id ? i < rang : collection.includes(d.id);
   }
 
   // $derived : recalculé tout seul quand « rang » change.
@@ -182,8 +208,9 @@
     gain = nouveauGain;
     retour = null;
     // On retient tout de suite que ce défi est fait : si le joueur quitte l'écran devant sa
-    // carte, il reprendra au défi suivant.
-    ecrireLeRang(memoire(), rang + 1);
+    // carte, il reprendra au défi suivant. Math.max : rejouer une ancienne étape depuis la
+    // carte du jeu ne fait pas reculer le rang retenu.
+    ecrireLeRang(memoire(), Math.max(lireLeRang(memoire()), rang + 1));
     // La carte gagnée entre dans la collection (le piège n'a pas de carte : carte vaut null).
     if (nouveauGain.carte !== null) {
       const ajout = ajouterLaCarte(collection, nouveauGain.carte);
@@ -202,6 +229,12 @@
     gain = null;
     erreurs = 0;
     reprise = false;
+    // Sur la carte du jeu, le pion suit : il attendra près de l'étape de ce défi.
+    // (Le piège n'a pas d'étape, et après le dernier défi il n'y en a plus : on ne note rien.)
+    const etape = etapeDuDefi(nouveau);
+    if (etape !== null) {
+      progression.noterLeDernier(etape);
+    }
     window.scrollTo(0, 0);
   }
 
@@ -212,13 +245,14 @@
   }
 </script>
 
-<EnTete numero="Atelier · à l'essai" titre="L'atelier des formules" {auQuitter} />
+<EnTete numero="Le laboratoire" titre="L'atelier des formules" {auQuitter} />
 
 <main>
   <div class="ecran atelier">
     {#if vue !== "defis"}
       <!-- ---- L'album du Chimiodex (ou la revue des 49 cartes) ---- -->
-      <Album collection={vue === "revue" ? TOUTES_LES_CARTES : collection} revue={vue === "revue"} auFermer={fermerLAlbum} />
+      <Album collection={vue === "revue" ? TOUTES_LES_CARTES : collection} revue={vue === "revue"} auFermer={fermerLAlbum}
+        motDeRetour={albumSeul ? "Revenir à l'accueil" : "Revenir à l'atelier"} />
     {:else if fini}
       <!-- ---- La fin de l'atelier ---- -->
       <p class="ecran-consigne">
@@ -241,8 +275,8 @@
       </div>
       <div class="ecran-panneau">
         <p class="ecran-note">
-          Tes cartes sont rangées dans ton Chimiodex. Cet atelier est un essai : la table de
-          jeu complète viendra ensuite.
+          Tes cartes sont rangées dans ton Chimiodex. La table de jeu complète viendra
+          ensuite.
         </p>
         <button class="bouton-principal" onclick={ouvrirLAlbum}>Ouvrir ton Chimiodex</button>
         <button class="bouton-secondaire" onclick={recommencer}>Recommencer l'atelier</button>
@@ -262,12 +296,12 @@
           Chimiodex <strong>{collection.length}</strong> / {CARTES.length}
         </button>
       </div>
-      <!-- Une pastille par défi : pleine s'il est fait, cerclée pour celui en cours. Ronde
+      <!-- Une pastille par défi : pleine si sa carte est gagnée, cerclée pour celui en cours. Ronde
            pour une molécule, carrée pour une réaction. aria-hidden : la phrase du dessus
            dit déjà la même chose à un lecteur d'écran. -->
       <div class="pastilles" aria-hidden="true">
         {#each DEFIS as d, i (d.id)}
-          <span class:reaction={d.sorte === "reaction"} class:fait={i < rang || (i === rang && gain !== null)} class:encours={i === rang}></span>
+          <span class:reaction={d.sorte === "reaction"} class:fait={estFait(d, i)} class:encours={i === rang}></span>
         {/each}
       </div>
 

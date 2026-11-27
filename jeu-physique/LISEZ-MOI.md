@@ -1298,11 +1298,13 @@ src/composants/            les morceaux d'écran réutilisables
 src/carte/                   LA CARTE DE L'ACCUEIL
   Carte.svelte               l'écran : la carte, les boutons des étapes, la fiche
   monde.js                   les îles, leurs sentiers, leurs décors, les liens, la place des îles
+  laboratoire.js             l'île du laboratoire : quelle étape ouvre quel défi de l'atelier des
+                             formules, et quelle carte du Chimiodex la fait passer pour traversée
   geometrie.js               la vue de trois quarts, la fabrication d'une île, l'état des épisodes
   dessin.js                  le dessin de la carte (du texte SVG)
-  pictos.js                  les 25 pictogrammes
+  pictos.js                  les pictogrammes, un par étape
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
-  carte.test.js              les tests de tout ce dossier
+  carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire)
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
 src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
 src/episodes/Accueil.svelte  la liste des épisodes en colonne (bouton « Liste » de la carte)

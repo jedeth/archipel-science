@@ -9,20 +9,34 @@
   Les titres suivent la règle « découverte avant le nom » : on n'écrit pas ici le nom de la
   notion (ni celui du savant), que le joueur doit trouver lui-même.
 
-  En bas de la liste : le bouton qui efface le parcours retenu par l'appareil.
+  La dernière ligne, « Le laboratoire », est celle du Chimiodex (26 novembre 2026). Ses
+  étapes ouvrent toutes l'atelier des formules, chacune à son défi. Une étape y est
+  « traversée » quand le joueur possède sa carte (voir src/carte/laboratoire.js).
+
+  En bas de la liste : le bouton qui efface le parcours retenu par l'appareil, cartes du
+  Chimiodex comprises.
 -->
 <script>
   import { adresseDeRetour } from "../lib/retour.js";
   import { progression } from "../lib/progression.svelte.js";
   import { LIGNES } from "../carte/episodes.js";
+  import { traversesAvecLeLabo, memoireDuNavigateur, effacerLeLaboratoire } from "../carte/laboratoire.js";
+  import { CARTES } from "../lib/chimiodex.js";
+  import { CARTES_DE_DEPART, lireLaCollection } from "../lib/chimiodex-collection.js";
 
   // Le bouton de retour vers l'appli qui a ouvert le jeu (19/11/2026) : seulement si
   // l'adresse de la page en donne un (voir src/lib/retour.js). Dans l'APK, il n'y en a pas.
   const retour = adresseDeRetour(window.location.search);
 
-  // auChoisir     : la fonction à appeler avec le nom de l'épisode choisi ("ep1", "v3"…) ;
-  // auVoirLaCarte : la fonction à appeler pour revenir à la carte.
-  let { auChoisir, auVoirLaCarte = null } = $props();
+  // auChoisir           : la fonction à appeler avec le nom de l'épisode choisi ("ep1", "v3"…) ;
+  // auVoirLaCarte       : la fonction à appeler pour revenir à la carte ;
+  // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes.
+  let { auChoisir, auVoirLaCarte = null, auOuvrirLeChimiodex = null } = $props();
+
+  // Les cartes du Chimiodex que le joueur possède, et tout ce qu'il a traversé : les
+  // épisodes du carnet, plus les étapes du laboratoire dont il a la carte.
+  let collection = $state(lireLaCollection(memoireDuNavigateur()));
+  let traverses = $derived(traversesAvecLeLabo(progression.traverses, collection));
 
   // Le nombre d'épisodes du jeu, toutes lignes confondues.
   const total = LIGNES.reduce((somme, ligne) => somme + ligne.episodes.length, 0);
@@ -32,6 +46,9 @@
   let confirmation = $state(false);
   function effacer() {
     progression.toutEffacer();
+    // Le laboratoire aussi : sinon son île resterait dorée sur une carte redevenue grise.
+    effacerLeLaboratoire(memoireDuNavigateur());
+    collection = lireLaCollection(memoireDuNavigateur());
     confirmation = false;
   }
 </script>
@@ -58,13 +75,22 @@
       <!-- Toute la carte est un bouton : on peut la toucher n'importe où. -->
       <button class="carte" onclick={() => auChoisir(episode.id)}>
         <span class="numero">
-          {episode.numero}{#if progression.traverses.includes(episode.id)} · traversé{/if}
+          {episode.numero}{#if traverses.includes(episode.id)} · traversé{/if}
         </span>
         <span class="titre">{episode.titre}</span>
         <span class="resume">{episode.resume}</span>
         <span class="jouer">Jouer</span>
       </button>
     {/each}
+    {#if ligne.cle === "labo" && auOuvrirLeChimiodex !== null}
+      <!-- Au bout du laboratoire : l'album des cartes gagnées. -->
+      <button class="carte" onclick={auOuvrirLeChimiodex}>
+        <span class="numero">Ton Chimiodex</span>
+        <span class="titre">{collection.length} cartes sur {CARTES.length}</span>
+        <span class="resume">Les cartes que tu as gagnées au laboratoire, rangées dans leur album. Touche une carte pour la retourner.</span>
+        <span class="jouer">Ouvrir</span>
+      </button>
+    {/if}
   {/each}
 
   <!-- À L'ESSAI (23 novembre 2026) : le prototype du parcours analytique, « du ressort à
@@ -89,30 +115,21 @@
     <span class="resume">1739. Deux horloges posées sur la même planche se dérangent l'une l'autre. Secoue le support d'un ressort, cherche le rythme où la masse répond le plus, et regarde ce que le frottement fait de cette bosse.</span>
     <span class="jouer">Essayer</span>
   </button>
-  <!-- LA ZONE CHIMIODEX (26 novembre 2026) : l'essai de la saisie de formule chimique, puis
-       des cartes à gagner et de leur album, étapes 2 et 3 de ZONE-CHIMIODEX.md. Pas encore
-       sur la carte, pas dans le compte des épisodes. -->
-  <button class="carte" onclick={() => auChoisir("labo")}>
-    <span class="numero">Chimiodex · prototype</span>
-    <span class="titre">L'atelier des formules</span>
-    <span class="resume">Des atomes sur la table : quelle molécule forment-ils ? Des réactifs : que sort-il de la réaction ? Écris tes formules avec les tuiles, de l'eau jusqu'à la photosynthèse. Chaque réussite te donne sa carte, à ranger dans ton Chimiodex. Attention, un piège s'est glissé dans la liste.</span>
-    <span class="jouer">Essayer</span>
-  </button>
 
   <!-- Le parcours retenu par l'appareil, et le moyen de l'effacer. -->
   <div class="memoire">
     <p>
-      Cet appareil retient les épisodes que tu as traversés ({progression.traverses.length} sur {total}).
+      Cet appareil retient les épisodes que tu as traversés ({traverses.length} sur {total}).
       Rien n'est envoyé ailleurs.
     </p>
     {#if confirmation}
-      <p>Tout effacer ? La carte redeviendra grise.</p>
+      <p>Tout effacer ? La carte redeviendra grise, et ton Chimiodex ne gardera que ses cartes de départ.</p>
       <div class="choix">
         <button class="bouton-principal" onclick={effacer}>Oui, effacer</button>
         <button class="bouton-secondaire" onclick={() => (confirmation = false)}>Annuler</button>
       </div>
     {:else}
-      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={progression.traverses.length === 0 && progression.dernier === null}>
+      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={traverses.length === 0 && progression.dernier === null && collection.length <= CARTES_DE_DEPART.length}>
         Effacer le parcours
       </button>
     {/if}

@@ -15,6 +15,8 @@ COMMENT LIRE LE SCRIPT
     - texte() : tout ce qui est écrit à l'écran.
     - memoire(...) : écrit un parcours dans le carnet du navigateur, comme si le joueur
       avait déjà traversé des épisodes, puis recharge la page.
+    - cartes(...) : écrit des cartes gagnées dans le Chimiodex du navigateur. Sur l'île
+      « Le laboratoire », une étape est traversée quand le joueur possède sa carte.
 """
 import json
 
@@ -23,6 +25,9 @@ from playwright.sync_api import sync_playwright
 from commun import ADRESSE, VUES, lancer_le_serveur, arreter_le_serveur, ouvrir_le_navigateur
 
 CLE_DU_CARNET = "jeu-physique:parcours:v1"      # la même que dans src/lib/progression.js
+CLE_DU_CHIMIODEX = "jeu-physique:chimiodex:v1"  # la même que dans src/lib/chimiodex-collection.js
+# Les cinq cartes que tout joueur possède au départ.
+DEPART = ["hydrogene-0", "oxygene-0", "carbone-0", "azote-0", "energie-chaleur"]
 
 srv = lancer_le_serveur()
 try:
@@ -45,6 +50,10 @@ try:
             page.reload()
             page.wait_for_timeout(900)
 
+        def cartes(gagnees):
+            page.evaluate("([cle, valeur]) => window.localStorage.setItem(cle, valeur)",
+                          [CLE_DU_CHIMIODEX, json.dumps({"cartes": DEPART + gagnees})])
+
         def photo(nom, entiere=False):
             page.screenshot(path=f"{VUES}/carte-{nom}.png", full_page=entiere)
 
@@ -52,11 +61,12 @@ try:
         page.goto(ADRESSE)
         page.wait_for_timeout(1500)
         print("== 1. Le tout début, sur un téléphone")
-        print("  27 étapes sur la carte :", page.locator("button.etape").count() == 27)
+        # 27 épisodes, plus les 18 étapes de l'île « Le laboratoire ».
+        print("  45 étapes sur la carte :", page.locator("button.etape").count() == 45)
         print("  la fiche montre le premier épisode :", "Le message codé" in texte())
         print("  il est ouvert, bouton « Jouer » :", page.locator("section.fiche button.bouton-principal").inner_text() == "Jouer")
         print("  aucun épisode traversé :", page.locator("button.etape[aria-label$='traversé']").count() == 0)
-        print("  quatre épisodes ouverts (le premier de chaque île) :", page.locator("button.etape[aria-label$='ouvert']").count() == 4)
+        print("  cinq étapes ouvertes (la première de chaque île) :", page.locator("button.etape[aria-label$='ouvert']").count() == 5)
         largeur_page = page.evaluate("document.documentElement.scrollWidth")
         print("  la page ne dépasse pas en largeur :", largeur_page <= 384, largeur_page)
         photo("1-debut")
@@ -108,7 +118,7 @@ try:
         print("  l'épisode s'ouvre :", page.locator("button.etape").count() == 0 and page.locator("button.accueil").count() == 1)
         page.locator("button.accueil").click()
         page.wait_for_timeout(600)
-        print("  retour sur la carte :", page.locator("button.etape").count() == 27)
+        print("  retour sur la carte :", page.locator("button.etape").count() == 45)
         print("  quitter en route ne compte pas comme traversé :", page.locator("button.etape[aria-label='Les lunes de Jupiter, ouvert']").count() == 1)
 
         # ---------------------------------------------------------------- 5. arriver à la porte
@@ -129,19 +139,19 @@ try:
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        # 27 épisodes, plus quatre cartes rangées sous « À l'essai » : les stations A1, A2 et B3
-        # du parcours analytique, et l'atelier des formules du Chimiodex.
-        print("  27 cartes d'épisode, plus quatre à l'essai :", page.locator("button.carte").count() == 31)
+        # 27 épisodes et les 18 étapes du laboratoire, la carte qui ouvre l'album du Chimiodex,
+        # et trois cartes rangées sous « À l'essai » : les stations A1, A2 et B3.
+        print("  45 cartes d'étape, l'album, plus trois à l'essai :", page.locator("button.carte").count() == 49)
         # La ligne du numéro est écrite en capitales par la feuille de style : on compare en minuscules.
         print("  elle dit ce qui est traversé :", t.lower().count("· traversé") == 7)
-        print("  elle dit ce que l'appareil retient :", "7 sur 27" in t)
+        print("  elle dit ce que l'appareil retient :", "7 sur 45" in t)
         page.locator("button", has_text="Effacer le parcours").click()
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
-        print("  tout est effacé :", "0 sur 27" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
+        print("  tout est effacé :", "0 sur 45" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
         page.locator("button", has_text="La carte").click()
         page.wait_for_timeout(400)
-        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 27 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
+        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 45 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
 
         # ---------------------------------------------------------------- 7. écran large
         print("== 7. Sur un écran large")
@@ -152,7 +162,14 @@ try:
         fiche = page.locator("section.fiche").bounding_box()
         print("  la carte à gauche, la fiche à droite :", carte["x"] < 5 and fiche["x"] > carte["x"] + carte["width"] - 5, round(carte["width"]), round(fiche["x"]))
         print("  la carte tient dans la hauteur de la fenêtre :", carte["y"] + carte["height"] <= 800, round(carte["y"] + carte["height"]))
-        print("  27 étapes :", page.locator("button.etape").count() == 27)
+        print("  45 étapes :", page.locator("button.etape").count() == 45)
+        # L'image est plus large que haute : sous elle, la mer continue jusqu'en bas de la fenêtre.
+        # (Le navigateur garde le défilement d'avant le rechargement : on remonte d'abord.)
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(100)
+        bassin = page.locator("div.bassin").bounding_box()
+        print("  la mer descend jusqu'en bas de la fenêtre :", abs(bassin["y"] + bassin["height"] - 800) <= 1, round(bassin["y"] + bassin["height"]))
+        print("  l'île du laboratoire est à droite des autres :", etape("Les jumeaux").bounding_box()["x"] > etape("Deux horloges qui s'accordent").bounding_box()["x"])
         print("  la légende est là :", "une lanterne par lien avec une autre île" in texte())
         photo("7-ecran-large")
         etape("L'ombre de la pyramide").click()
@@ -165,6 +182,104 @@ try:
         page.wait_for_timeout(500)
         largeur_app = page.evaluate("document.getElementById('app').getBoundingClientRect().width")
         print("  un épisode reste dans la colonne du téléphone :", largeur_app < 500, round(largeur_app))
+
+        # ---------------------------------------------------------------- 8. le laboratoire
+        # L'île du Chimiodex. Ses étapes ouvrent toutes l'atelier des formules, chacune à son
+        # défi ; une étape est traversée quand le joueur possède sa carte.
+        print("== 8. L'île « Le laboratoire », sur un téléphone")
+        page.set_viewport_size({"width": 384, "height": 750})
+        page.goto(ADRESSE)
+        page.evaluate("window.localStorage.clear()")       # un joueur tout neuf
+        page.reload()
+        page.wait_for_timeout(900)
+        print("  18 étapes, aucune traversée, la première ouverte :",
+              page.locator("button.etape[aria-label^='Les jumeaux, ouvert']").count() == 1 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
+        pastille = page.locator("button.vers-le-chimiodex")
+        print("  le bouton du Chimiodex compte cinq cartes :", pastille.get_attribute("aria-label") == "Ouvrir ton Chimiodex : 5 cartes sur 49")
+        boite = pastille.bounding_box()
+        print("  il fait au moins 44 points de haut :", boite["height"] >= 44, round(boite["height"]))
+        etape("Les jumeaux").scroll_into_view_if_needed()
+        etape("Les jumeaux").click()
+        page.wait_for_timeout(200)
+        t = texte()
+        print("  la fiche montre l'étape :", "Le laboratoire" in t and "Les jumeaux" in t and "Deux hydrogènes" in t)
+        photo("8-laboratoire-debut")
+        page.locator("section.fiche button.bouton-principal").click()
+        page.wait_for_timeout(600)
+        t = texte()
+        print("  elle ouvre l'atelier au défi 1 :", "Défi 1 sur 19" in t and "Deux hydrogènes. Quelle molécule forment-ils ?" in t)
+        # On joue le défi pour de vrai : « H », « 2 », « Valider ».
+        for nom in ["H", "2", "Valider"]:
+            page.locator(".saisie").get_by_role("button", name=nom, exact=True).click()
+            page.wait_for_timeout(60)
+        page.wait_for_timeout(300)
+        print("  le défi gagné donne sa carte :", page.locator("main .gain").count() == 1 and "Nouvelle carte dans ton Chimiodex !" in texte())
+        page.locator("button.accueil").click()
+        page.wait_for_timeout(700)
+        print("  au retour, l'étape est traversée et la suivante s'ouvre :",
+              page.locator("button.etape[aria-label='Les jumeaux, traversé']").count() == 1 and page.locator("button.etape[aria-label='La braqueuse, ouvert']").count() == 1)
+        print("  le bouton du Chimiodex compte six cartes :", pastille.get_attribute("aria-label") == "Ouvrir ton Chimiodex : 6 cartes sur 49")
+        print("  la carte a défilé jusqu'à l'île :", page.evaluate("window.scrollY") > 1500, page.evaluate("window.scrollY"))
+        photo("8-laboratoire-une-carte")
+
+        # Le piège de l'atelier n'a pas d'étape : la quatrième étape est le cinquième défi.
+        etape("Le parrain").click()
+        page.wait_for_timeout(200)
+        t = texte()
+        print("  une étape en vue dit ce qui manque :", "Tu n'as pas encore traversé « Le colosse »" in t)
+        page.locator("section.fiche button.bouton-principal").click()
+        page.wait_for_timeout(600)
+        t = texte()
+        print("  la quatrième étape ouvre le défi 5 :", "Défi 5 sur 19" in t and "carbone" in t and "quatre hydrogènes" in t.lower())
+        page.locator("button.accueil").click()
+        page.wait_for_timeout(700)
+
+        # Six cartes gagnées et l'épisode C2 traversé : la lanterne du décollage s'allume.
+        cartes(["mol-h2", "mol-h2o", "mol-nh3", "mol-ch4", "mol-o2", "reaction-combustion-h2"])
+        memoire(["c1", "c2"], "x6")
+        print("  six étapes traversées sur l'île, deux ailleurs :", page.locator("button.etape[aria-label$='traversé']").count() == 8)
+        t = texte()
+        print("  la fiche s'ouvre sur la dernière étape jouée :", "Le décollage" in t and "1 lien allumé" in t)
+        page.locator("details.liens summary").click()
+        page.wait_for_timeout(200)
+        print("  son lien avec l'île de l'eau est allumé :", "c'est la flamme qui pousse les fusées" in texte() and page.locator("svg.dessus path.lien.allume").count() == 1)
+        print("  l'embranchement ne bloque pas la suite :", page.locator("button.etape[aria-label='Le double pacte, ouvert']").count() == 1)
+        largeur_page = page.evaluate("document.documentElement.scrollWidth")
+        print("  la page ne dépasse pas en largeur :", largeur_page <= 384, largeur_page)
+        photo("8-laboratoire-six-cartes")
+        photo("8-laboratoire-entiere", entiere=True)
+
+        # Le bouton du Chimiodex ouvre l'album, et l'album ramène à la carte.
+        pastille.scroll_into_view_if_needed()
+        pastille.click()
+        page.wait_for_timeout(600)
+        print("  le bouton du Chimiodex ouvre l'album :", page.locator("main h2").first.inner_text() == "Ton Chimiodex" and "11 / 49 cartes" in texte())
+        page.locator("main").get_by_role("button", name="Revenir à l'accueil", exact=True).click()
+        page.wait_for_timeout(700)
+        print("  l'album ramène à la carte :", page.locator("button.etape").count() == 45)
+
+        # « Tout effacer », dans la liste, vide aussi le Chimiodex.
+        page.locator("header.barre button", has_text="Liste").click()
+        page.wait_for_timeout(300)
+        t = texte()
+        print("  la liste compte les étapes du laboratoire :", "8 sur 45" in t and "11 cartes sur 49" in t)
+        page.locator("button", has_text="Effacer le parcours").click()
+        print("  la confirmation prévient pour les cartes :", "ton Chimiodex ne gardera que ses cartes de départ" in texte())
+        page.locator("button", has_text="Oui, effacer").click()
+        page.wait_for_timeout(200)
+        gardees = json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CHIMIODEX))["cartes"]
+        print("  tout effacer rend les cinq cartes de départ :", "0 sur 45" in texte() and gardees == DEPART, gardees)
+
+        # Sur un écran large.
+        page.set_viewport_size({"width": 1280, "height": 800})
+        cartes(["mol-h2", "mol-h2o", "mol-nh3", "mol-ch4", "mol-o2", "reaction-combustion-h2"])
+        memoire(["c1", "c2", "ep1", "ep2"], "x7")
+        page.goto(ADRESSE)
+        page.reload()
+        page.wait_for_timeout(900)
+        print("  écran large : la fiche s'ouvre sur l'île :", "Le double pacte" in texte())
+        page.evaluate("window.scrollTo(0, 0)")
+        photo("8-laboratoire-ecran-large")
 
         print("ERREURS :", erreurs or "aucune")
         nav.close()

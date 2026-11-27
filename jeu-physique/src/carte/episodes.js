@@ -11,6 +11,13 @@
     resume  deux ou trois phrases qui donnent envie d'y aller.
 
   L'ordre des épisodes dans une ligne est l'ordre du sentier sur la carte.
+
+  LA DERNIÈRE LIGNE, « Le laboratoire », EST À PART (26 novembre 2026). Ses dix-huit étapes
+  ne sont pas dix-huit écrans : ce sont les dix-huit cartes à gagner de l'atelier des
+  formules (src/episodes/labo/), dans l'ordre du sentier du Chimiodex. Toucher une étape
+  ouvre l'atelier au défi de cette carte. Le lien entre une étape, sa carte et son défi est
+  fait dans laboratoire.js ; ici, on n'écrit que ce que la carte du jeu affiche.
+  Un résumé y dit ce qu'il y a sur la table, jamais la molécule ni le bilan à trouver.
 */
 
 export const LIGNES = [
@@ -197,6 +204,121 @@ export const LIGNES = [
         numero: "Épisode V6",
         titre: "La lumière fait des franges",
         resume: "Londres, 1803. La lumière est-elle faite de grains, ou est-ce une onde ? Ouvre deux fentes, mesure les franges à la règle, et tires-en une longueur plus petite qu'un millième de millimètre."
+      }
+    ],
+  },
+  {
+    cle: "labo",
+    nom: "Le laboratoire",
+    // Dix-huit étapes : une par carte du sentier du Chimiodex (voir en tête du fichier).
+    episodes: [
+      {
+        id: "x1",
+        numero: "Étape 1",
+        titre: "Les jumeaux",
+        resume: "Deux hydrogènes, un gant chacun. Écris la molécule qu'ils forment : c'est la première du laboratoire."
+      },
+      {
+        id: "x2",
+        numero: "Étape 2",
+        titre: "La braqueuse",
+        resume: "Deux hydrogènes et un oxygène à deux gants. Écris la molécule qu'ils forment."
+      },
+      {
+        id: "x3",
+        numero: "Étape 3",
+        titre: "Le colosse",
+        resume: "Un azote à trois gants, trois hydrogènes. Écris la molécule : elle tient sur trois pieds."
+      },
+      {
+        id: "x4",
+        numero: "Étape 4",
+        titre: "Le parrain",
+        resume: "Un carbone à quatre gants, quatre hydrogènes. Toute une famille autour de Don Carbonio."
+      },
+      {
+        id: "x5",
+        numero: "Étape 5",
+        titre: "Le coup double",
+        resume: "Deux oxygènes, deux gants chacun. Une seule liaison ne suffit pas : trouve comment ils se tiennent."
+      },
+      {
+        id: "x6",
+        numero: "Étape 6",
+        titre: "Le décollage",
+        resume: "Deux gaz et une étincelle : la flamme des fusées. Écris ce qui sort de la tuyère."
+      },
+      {
+        id: "x7",
+        numero: "Étape 7",
+        titre: "Le double pacte",
+        resume: "Un carbone et deux oxygènes. Tous les gants sont pris, et la molécule est toute droite."
+      },
+      {
+        id: "x8",
+        numero: "Étape 8",
+        titre: "La gazinière",
+        resume: "Le gaz de la cuisine brûle. Écris ce que laisse sa flamme bleue, avec les bons nombres."
+      },
+      {
+        id: "x9",
+        numero: "Étape 9",
+        titre: "Le démontage",
+        resume: "De l'eau et deux éclairs : la molécule se défait. Écris les deux gaz qui sortent."
+      },
+      {
+        id: "x10",
+        numero: "Étape 10",
+        titre: "Mission Mars",
+        resume: "Dans une station spatiale, l'air expiré passe sur du nickel avec un autre gaz. Écris ce qui en sort."
+      },
+      {
+        id: "x11",
+        numero: "Étape 11",
+        titre: "Le traître",
+        resume: "Un carbone, quatre hydrogènes, un oxygène : le cousin toxique de l'alcool. Écris sa formule."
+      },
+      {
+        id: "x12",
+        numero: "Étape 12",
+        titre: "Le carburant de course",
+        resume: "Le carburant des voitures de course brûle. Écris le bilan de sa flamme."
+      },
+      {
+        id: "x13",
+        numero: "Étape 13",
+        titre: "Le triple verrou",
+        resume: "Deux azotes, trois gants chacun. La liaison la plus dure à ouvrir du laboratoire."
+      },
+      {
+        id: "x14",
+        numero: "Étape 14",
+        titre: "L'alliance",
+        resume: "Deux carbones, six hydrogènes : deux familles qui se tiennent par un seul gant."
+      },
+      {
+        id: "x15",
+        numero: "Étape 15",
+        titre: "Le gros coup",
+        resume: "La plus grosse flamme du laboratoire : il lui faut sept molécules de gaz pour brûler."
+      },
+      {
+        id: "x16",
+        numero: "Étape 16",
+        titre: "Nourrir le monde",
+        resume: "Deux gaz et du fer : de quoi fabriquer les engrais qui nourrissent la planète."
+      },
+      {
+        id: "x17",
+        numero: "Étape 17",
+        titre: "Le carburant liquide",
+        resume: "Du gaz capté dans l'air, un autre gaz et du cuivre : un carburant sans pétrole."
+      },
+      {
+        id: "x18",
+        numero: "Étape 18",
+        titre: "La légendaire",
+        resume: "Un gaz, de l'eau et trois lumières : ce que les plantes font en silence."
       }
     ],
   },

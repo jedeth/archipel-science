@@ -56,12 +56,12 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_m3.py`, `jouer_m3_suite.py` | l'épisode M3, en deux parties |
 | `jouer_m4.py`, `jouer_m5.py`, `jouer_m6.py` | les épisodes M4, M5 et M6 |
 | `jouer_v1.py` à `jouer_v6.py` | les six épisodes de la ligne de la vague |
-| `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large |
+| `jouer_carte.py` | la carte de l'accueil : états, liens, mémoire du parcours, liste, écran large ; l'île du laboratoire : une étape ouvre l'atelier des formules à son défi, la carte gagnée la rend traversée, le bouton du Chimiodex ouvre l'album, « Effacer » rend les cinq cartes de départ |
 | `jouer_m4_volume.py` | l'essai de vue en volume de M4 : la lampe et le mur en trois dimensions |
 | `jouer_a1.py` | la station A1 du parcours analytique (prototype) : page de calcul, tableur, graphique, reprise, annonces à Giac, témoin |
 | `jouer_a2.py` | la station A2 (prototype) : la règle puis la formule dans le tableur (cos, sin, racine), les flèches, quatre annonces à Giac, deux défis |
 | `jouer_b3.py` | la station B3 (prototype) : le support tenu à la main, la feuille de 200 lignes, la courbe point par point, le frottement, la surface |
-| `jouer_labo.py` | l'atelier des formules (zone Chimiodex, prototype) : les dix-neuf défis écrits avec les tuiles, puis au clavier ; le piège « aucune » ; la règle de Lavoisier et le coup de pouce ; le glucose ; la mémoire de l'avancée ; la réponse visible sans faire défiler ; la vraie carte gagnée, qui se retourne, et le compte des cartes |
+| `jouer_labo.py` | l'atelier des formules (zone Chimiodex), ouvert par la première étape du laboratoire : les dix-neuf défis écrits avec les tuiles, puis au clavier ; le piège « aucune » ; la règle de Lavoisier et le coup de pouce ; le glucose ; la mémoire de l'avancée ; la réponse visible sans faire défiler ; la vraie carte gagnée, qui se retourne, et le compte des cartes |
 | `jouer_chimiodex.py` | les cartes et la collection (zone Chimiodex, prototype) : les cinq cartes de départ et les autres face cachée ; une carte ouverte, retournée au doigt, au bouton, au clavier ; une carte gagnée qui arrive dans l'album et y reste ; les 49 cartes ouvertes une par une, pour vérifier le dessin, les polices et qu'aucun texte ne dépasse |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
@@ -97,5 +97,5 @@ Dans les scripts, les endroits touchés sur un dessin sont calculés à partir d
 - Si `npm run dev` ou un autre serveur occupe déjà le port 4174 (ou 5173 pour `interroger_giac.py`), le script s'arrête en le disant.
 - Depuis le 26 novembre 2026, un script refuse de démarrer si un serveur répond déjà sur son port (`Un serveur répond déjà à …`). Avant cette date, sous Linux, chaque script laissait son serveur allumé en partant, et le script suivant lui parlait sans le savoir : il pouvait jouer le jeu d'un autre dossier. `commun.py` arrête maintenant le serveur pour de bon.
 - Depuis le 22 novembre 2026, le jeu s'ouvre sur la carte. Les scripts des épisodes ouvrent donc l'adresse avec `#liste`, qui montre la liste en colonne pour laquelle ils ont été écrits. `jouer_m1_suite.py` et `jouer_m2_suite.py` passent par le bouton « Liste » de la carte à la fin.
-- `jouer_carte.py` écrit dans le carnet du navigateur d'essai (le parcours du joueur). Ce navigateur est jetable : rien ne touche votre propre navigateur.
+- `jouer_carte.py` écrit dans le carnet du navigateur d'essai (le parcours du joueur et ses cartes du Chimiodex). Ce navigateur est jetable : rien ne touche votre propre navigateur.
 - `jouer_m4_volume.py` a besoin que le navigateur sache dessiner en 3D (WebGL). Chrome le fait par logiciel quand la machine n'a pas de carte graphique ; c'est plus lent, d'où des attentes plus longues dans ce script.
