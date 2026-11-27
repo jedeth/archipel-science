@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 546 tests (node --test)
+    npm test                                      # 551 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -144,7 +144,7 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **08/11/2026** — Tranche 9 en production (conteneur reconstruit). PC de Côme appareil de confiance.
 - **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler
   sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche.
-- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté.
-- **09/11/2026** — Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
+- **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté. Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
 - **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranches 13-14 : astéroïdes, vaisseau. Tranche 12 bis : côté, réciproque, arrondis. Relecture 12-14 faite (4 Important corrigés). Tranche 15 : onglet Problèmes, problèmes rédigés de Pythagore, relue (3 Important corrigés).
 - **19/11/2026** — Jeu de physique (APK_math_physique) cloné sur le serveur, Node 24 pour molina, essai par tunnel ; tranche 16 : servi par l'appli sous /jeu-physique/, carte dans Problèmes (?retour=/ → bouton « Revenir aux exercices »), compression Traefik ; jeu en colonne centrée sur grand écran. Mettre le jeu à jour : npm run build (Node 24) dans le clone, en ligne aussitôt.
+- **27/11/2026** — Tranche 17 (branche `onglet-jeu-de-sciences`) : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **À fusionner dans `main`, puis conteneur à reconstruire, avec l'accord de Jérôme.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu).

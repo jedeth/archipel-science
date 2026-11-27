@@ -103,6 +103,14 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--fond-carte);
 }
 .onglets button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+/* Avec l'onglet « Jeu de sciences » (27/11/2026), une seule rangée ne suffit plus à 390 px :
+   « Jeu de sciences » ne tient pas dans un sixième de la largeur, ni même dans un cinquième.
+   interface.js pose alors la classe « deux-rangees » : trois onglets par rangée, à leur aise.
+   « 30 % » : la largeur de départ d'un onglet ; à trois, il reste de quoi loger les écarts, et
+   un quatrième ne tient pas, il passe à la ligne. Le premier « 1 » fait ensuite grandir chaque
+   onglet pour remplir sa rangée (deux onglets seuls sur la seconde se partagent la largeur). */
+.onglets.deux-rangees { flex-wrap: wrap; }
+.onglets.deux-rangees button { flex: 1 1 30%; }
 
 /* Jeu */
 .consigne { color: var(--texte-doux); margin: 16px 0 4px; }
@@ -460,5 +468,10 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 #physique-modeles .relire { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
 #physique-figure .figure { margin: 4px 0 0; }
 
-/* ── La carte du jeu de physique (tranche 16) : un lien qui a l'air d'un bouton ── */
+/* ── L'onglet Jeu de sciences (27/11/2026 ; la carte de la tranche 16 était dans Problèmes) ── */
+/* Le lien vers le jeu : un lien qui a l'air d'un bouton. */
 .bouton-jeu { display: inline-block; text-decoration: none; text-align: center; }
+/* Les îles du jeu : une liste sans puces, une île par bloc, son nom sur sa propre ligne. */
+.iles { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.iles li { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); padding: 10px 16px; font-size: 0.95rem; }
+.iles strong { display: block; font-size: 1.05rem; }

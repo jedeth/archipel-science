@@ -359,6 +359,36 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 17 — l'onglet « Jeu de sciences » (27 novembre 2026)
+
+Demande de Jérôme : le jeu n'est plus seulement un oscillateur, c'est une carte de cinq
+îles (le ressort, la mesure, la vague, l'eau, le laboratoire et son Chimiodex), et on y
+entrait par une carte rangée dans l'onglet Problèmes. « La présentation n'est pas
+cohérente : il faudrait un onglet Jeu de sciences à côté des problèmes et de la carte. »
+La décision du 19/11 (« pas de sixième onglet ») est donc levée.
+
+- **Un sixième onglet**, « Jeu de sciences », entre Carte et Gestes. Son écran
+  (`ecran-sciences`, dans `index.html`) n'est qu'une porte : les cinq îles en une ligne
+  chacune, et un lien « Ouvrir la carte des îles » vers `/jeu-physique/?retour=/`.
+- **Pour toutes les classes.** La carte de la tranche 16 était dans Problèmes, que seules
+  les classes à partir de la 4e voient : un élève de CM2 n'avait aucune porte.
+- L'onglet est caché au départ ; `montrerOngletSciences` (`interface.js`) le montre si le
+  serveur a le jeu (une requête HEAD). Sans jeu, la page est celle d'avant, à l'identique.
+- **Les onglets passent sur deux rangées** de trois (classe `deux-rangees`) : « Jeu de
+  sciences » ne tient pas dans un sixième de 390 px. Au passage, « Problèmes » n'est plus
+  rogné (il débordait de son bouton depuis la tranche 15).
+- La carte du jeu quitte l'onglet Problèmes (`ecran-physique.js`).
+
+**Vérifié** : 551 tests (cinq de plus, `test/onglets.test.js` : chaque onglet a son écran,
+l'onglet du jeu est caché au départ, le lien donne une adresse de retour du même site).
+Captures à 390 px, clair et sombre, toutes lues, par l'aperçu du parent : un élève de CM2
+(cinq onglets, trois puis deux), un élève de 4e (six onglets), le serveur sans jeu (cinq
+onglets sur une rangée, comme avant) ; l'aller-retour vers le vrai jeu (« ← Exercices »).
+
+**Non fait, à décider** : la classe de l'élève n'est pas transmise au jeu. C'est la piste
+pour la suite côté jeu (des niveaux primaire, collège, lycée dans l'atelier du Chimiodex).
+Le retour du jeu ramène à l'onglet Jouer, pas à l'onglet Jeu de sciences.
+
 ### Tranche 16 — le jeu de physique dans l'appli (19 novembre 2026)
 
 Le jeu de l'APK (`APK_math_physique`, l'oscillateur harmonique : un ressort, des masses,

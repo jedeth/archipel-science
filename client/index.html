@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <!-- La page de jeu. Quatre écrans commutés par les onglets, plus le défi (ouvert depuis la Carte) ; la logique est
+  <!-- La page de jeu. Un écran par onglet (six onglets au plus), plus le défi (ouvert depuis la Carte) ; la logique est
        dans js/interface.js, qui remplit les éléments repérés par leur id. -->
   <header class="entete">
     <div id="creature-entete" class="creature-entete"></div>
@@ -21,6 +21,8 @@
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
       <button type="button" data-ecran="physique" aria-pressed="false">Problèmes</button>
       <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
+      <!-- Le jeu de sciences (27/11/2026) : caché tant que interface.js n'a pas vérifié que le serveur a le jeu. -->
+      <button type="button" data-ecran="sciences" aria-pressed="false" hidden>Jeu de sciences</button>
       <button type="button" data-ecran="gestes" aria-pressed="false">Gestes</button>
       <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
     </nav>
@@ -118,6 +120,26 @@
       <button type="button" id="fiche-revenir-haut">Revenir</button>
       <div id="fiche"></div>
       <button type="button" id="fiche-revenir" class="principal">Revenir</button>
+    </section>
+
+    <!-- Le jeu de sciences (27/11/2026) : un autre projet de Jérôme (le dépôt APK_math_physique), que le
+         serveur sert sous /jeu-physique/. Cet écran n'est qu'une porte : il dit ce qu'on trouve sur la carte
+         du jeu et il y mène par un lien. Le jeu s'ouvre dans sa propre page (pas de cadre intégré), et
+         « ?retour=/ » lui dit où revenir : il affiche alors « ← Exercices » en haut de sa carte.
+         La liste des îles recopie celle du jeu (src/carte/monde.js) : la tenir à jour quand une île arrive. -->
+    <section id="ecran-sciences" class="ecran" hidden>
+      <h2>Le jeu de sciences</h2>
+      <p class="note">Une carte, des îles, et sur chaque île un sentier d’épisodes : on y mesure, on y calcule, on y assemble, avant de découvrir les lois.</p>
+      <!-- Le bouton avant la liste : sur un téléphone, il doit se voir sans faire défiler la page. -->
+      <div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/">Ouvrir la carte des îles</a></div>
+      <ul class="iles">
+        <li><strong>Le ressort</strong> Un ressort, des masses, un chronomètre : de Londres en 1676 à la station Skylab.</li>
+        <li><strong>La mesure</strong> Des ombres, des carrés, des cordes : mesurer ce qu’on ne peut pas atteindre.</li>
+        <li><strong>La vague</strong> Des horloges qui s’accordent, une corde qui chante, des franges de lumière.</li>
+        <li><strong>L’eau</strong> Défaire l’eau, la refaire, et compter ses atomes.</li>
+        <li><strong>Le laboratoire</strong> Le Chimiodex : des atomes qui se serrent la main, des molécules à écrire, des cartes à gagner.</li>
+      </ul>
+      <p class="note">Le jeu s’ouvre dans sa propre page. Pour revenir dans l’appli : le bouton « ← Exercices », tout en haut de sa carte. Ce que tu y gagnes est gardé sur cet appareil.</p>
     </section>
 
     <section id="ecran-gestes" class="ecran" hidden>
