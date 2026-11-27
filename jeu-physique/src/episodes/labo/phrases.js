@@ -21,6 +21,10 @@
       { sorte: "molecule" | "reaction" | "piege", etiquette, nom, surnom, formule, couleur,
         cases: [["MASSE MOLAIRE", "18,02 g/mol"], …], citation, lignes: ["phrase", …] }
 
+  LES MOTS DE LA PAILLASSE (étape 4), tout en bas : ce que dit la paillasse des gants
+  pendant que le joueur accroche les boules, et le retour qu'il trouve en revenant à sa
+  formule. La paillasse ne donne jamais le nom ni la formule de la molécule.
+
   VOCABULAIRE (arrêté avec Jérôme le 25 novembre 2026) : un atome a des GANTS, autant que de
   liaisons à former. Le gant qui ne trouve pas de partenaire est un ÉLECTRON CÉLIBATAIRE.
 */
@@ -186,4 +190,97 @@ export function gainDuPiege(verdict) {
       "Une espèce qui porte un électron célibataire s'appelle un radical. HO existe un instant dans une flamme, puis il s'accroche à ce qui passe. Ce n'est pas une molécule stable : il n'aura pas de carte."
     ]
   };
+}
+
+// ---- La paillasse des gants ----------------------------------------------------------------
+/*
+  La paillasse (src/lib/paillasse-gants.js) rend des mots-clés : un « verdict » quand elle
+  fait le point, un « refus » quand un geste est impossible. Voici leurs phrases.
+*/
+
+const gantsLibresEnMots = (n) => (n === 0 ? "aucun gant libre" : n + (n > 1 ? " gants libres" : " gant libre"));
+
+// « d'hydrogène », « de carbone » : le petit mot change devant une voyelle ou un h.
+const deLElement = (nom) => (/^[aeiouyhàâéèêîôû]/i.test(nom) ? "d'" : "de ") + nom;
+
+// Ce que lit un lecteur d'écran sur une boule : « oxygène, 2 gants libres ».
+export function etiquetteDeLAtome(nom, libres) {
+  return nom + ", " + gantsLibresEnMots(libres);
+}
+
+// Ce que lit un lecteur d'écran sur une liaison. « ordre » : 1, 2 ou 3 poignées de main.
+export function etiquetteDeLaLiaison(nomA, nomB, ordre) {
+  const sorte = ["simple", "simple", "double", "triple"][ordre] ?? "simple";
+  return "Liaison " + sorte + " entre " + nomA + " et " + nomB + ". Appuyer pour lâcher une main.";
+}
+
+// Le dessin entier, pour un lecteur d'écran. « point » est ce que rend faireLePoint.
+export function descriptionDeLaPaillasse(nombreDAtomes, point) {
+  return "La paillasse : " + pluriel(nombreDAtomes, "atome") + ", " + (point.mains === 0 ? "aucune poignée de main" : point.mains + (point.mains > 1 ? " poignées de main" : " poignée de main"))
+    + ", " + gantsLibresEnMots(point.libres) + ".";
+}
+
+/*
+  Où en est le joueur : { ton, lignes }.
+    ton  "gagne"   c'est une molécule (le panneau passe au doré) ;
+         "bloque"  il faut défaire quelque chose ;
+         "calme"   il reste des gestes à tenter.
+*/
+export function phraseDeLaPaillasse(point) {
+  switch (point.verdict) {
+    case "molecule":
+      return { ton: "gagne", lignes: [
+        "Plus aucun gant libre, et tous les atomes se tiennent : c'est une molécule.",
+        "Compte ses atomes, puis retourne écrire sa formule."
+      ] };
+    case "morceaux":
+      return { ton: "bloque", lignes: [
+        "Plus aucun gant libre, mais les atomes forment " + enLettres(point.groupes) + " groupes séparés.",
+        "Il faut une seule molécule, avec tous les atomes : défais une liaison et essaie autrement."
+      ] };
+    case "coince":
+      return { ton: "bloque", lignes: [
+        (point.libres > 1 ? "Il reste " + point.libres + " gants en l'air, et plus personne à qui les donner." : "Il reste un gant en l'air, et plus personne à qui le donner."),
+        "Défais une liaison pour essayer autrement. Si aucune façon ne marche, ces atomes ne forment pas une molécule."
+      ] };
+    default:
+      return { ton: "calme", lignes: [
+        point.mains === 0
+          ? "Les points dorés sont les gants libres : il y en a " + point.libres + "."
+          : "Encore " + gantsLibresEnMots(point.libres) + "."
+      ] };
+  }
+}
+
+// Un geste refusé. « refus » vient de serrer() ; « nom » est l'élément de l'atome en cause.
+export function refusDeLaPaillasse(refus, nom) {
+  switch (refus) {
+    case "plus-de-gant":
+      return "Cet atome " + deLElement(nom) + " n'a plus de gant libre. Pour lui en rendre un, touche une de ses liaisons.";
+    case "triple":
+      return "Ces deux atomes se serrent déjà la main trois fois : le jeu s'arrête à la liaison triple.";
+    default:
+      return "Il faut deux atomes différents.";
+  }
+}
+
+/*
+  Le retour que le joueur trouve sous sa formule quand il revient de la paillasse. Il redit
+  ce que la paillasse a montré, jamais la réponse. Rend null quand la paillasse n'a rien
+  conclu : le retour d'avant reste alors affiché.
+*/
+export function retourDeLaPaillasse(point) {
+  if (point.verdict === "molecule") {
+    return { ton: "indice", tableau: null, lignes: [
+      "Sur la paillasse, tous les gants se sont serrés et tous les atomes se tiennent : ils forment bien une molécule.",
+      "Écris sa formule : chaque sorte d'atome, avec son nombre."
+    ] };
+  }
+  if (point.verdict === "coince") {
+    return { ton: "indice", tableau: null, lignes: [
+      "Sur la paillasse, " + (point.libres > 1 ? "il restait " + point.libres + " gants en l'air, sans personne à qui les donner." : "il restait un gant en l'air, sans personne à qui le donner."),
+      "Si aucune façon d'accrocher ne marche, réponds « aucune »."
+    ] };
+  }
+  return null;
 }

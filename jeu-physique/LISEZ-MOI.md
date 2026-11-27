@@ -1320,6 +1320,8 @@ src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaiso
 src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
 src/lib/molecule-3d.js     la molécule en 3D des cartes du Chimiodex : tourner, projeter, ranger du plus loin au plus près
 src/composants/Molecule3D.svelte  son dessin en SVG (sans three.js), la rotation, le doigt et le clavier
+src/lib/paillasse-gants.js la paillasse des gants de l'atelier des formules : serrer, lâcher, faire le point, placer les boules
+src/episodes/labo/PaillasseDesGants.svelte  son dessin en SVG et ses gestes ; elle s'ouvre après une formule fausse
 src/episodes/c1/, c2/, c3/  les épisodes C1 « Défaire l'eau », C2 « Refaire l'eau », C3 « La flamme qui fabrique de l'eau »
 src/episodes/c4/           l'épisode C4 « Pourquoi H₂O et pas HO ? » (Volumes : les volumes de gaz dessinés en boîtes)
 src/composants/BilanAtomes.svelte  le bilan compté des atomes, avant et après (C1, C3)

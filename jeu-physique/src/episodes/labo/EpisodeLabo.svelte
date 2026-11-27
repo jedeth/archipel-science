@@ -1,5 +1,5 @@
 <!--
-  L'ATELIER DES FORMULES (zone Chimiodex, étapes 2 et 3)
+  L'ATELIER DES FORMULES (zone Chimiodex, étapes 2 à 4)
   ======================================================
   ZONE-CHIMIODEX.md, section 8 : « 2. La saisie de formule et son analyseur. » puis
   « 3. Le composant Carte et le Chimiodex (la collection). » Cet écran sert à éprouver la
@@ -21,6 +21,12 @@
   RIEN NE SE PERD. Une réponse fausse reste écrite : le jeu dit ce qui cloche, le joueur
   corrige et valide à nouveau. Il n'y a ni vies ni compteur d'erreurs.
 
+  LA PAILLASSE (étape 4). Après une réponse fausse à un défi d'assemblage, un bouton
+  « Essayer sur la paillasse » apparaît sous l'explication. Il ouvre un autre écran, où les
+  atomes du défi sont des boules à accrocher (PaillasseDesGants.svelte). La paillasse ne
+  valide rien et ne donne ni nom ni formule : le joueur y cherche, puis revient ÉCRIRE sa
+  réponse. Sa formule l'attend, telle qu'il l'avait laissée.
+
   CE QU'IL GAGNE. Chaque molécule assemblée, chaque réaction équilibrée lui donne la vraie
   carte du Chimiodex, qu'il peut retourner. Elle est rangée dans sa collection, gardée dans
   la mémoire du navigateur. Le bouton « Chimiodex » ouvre l'album : ses cartes à l'endroit,
@@ -33,7 +39,8 @@
     - SaisieFormule    (dans src/composants) les tuiles et l'aperçu de la formule ;
     - CarteChimiodex   (dans src/composants) la carte gagnée, recto et verso ;
     - chimiodex-collection.js (dans src/lib) les cartes que le joueur possède ;
-    - Table, Retour, Gain, Album : les morceaux d'écran, dans ce dossier.
+    - paillasse-gants.js (dans src/lib) les règles de la paillasse ;
+    - Table, Retour, Gain, Album, PaillasseDesGants : les morceaux d'écran, dans ce dossier.
   Ce fichier-ci est le chef d'orchestre : il sait à quel défi on en est, et quoi montrer.
 
   CE QUI N'EST PAS LÀ, EXPRÈS : les conditions des cartes (carte de niveau 1, énergie,
@@ -54,15 +61,17 @@
   import Retour from "./Retour.svelte";
   import Gain from "./Gain.svelte";
   import Album from "./Album.svelte";
+  import PaillasseDesGants from "./PaillasseDesGants.svelte";
   import CarteChimiodex from "../../composants/CarteChimiodex.svelte";
   import { jugerAssemblage, jugerBilan, CARTES, CARTE_PAR_ID } from "../../lib/chimiodex.js";
   import { versoDe, modele3DDe } from "../../lib/chimiodex-cartes.js";
   import { lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "../../lib/chimiodex-collection.js";
   import { AUCUNE } from "../../lib/formule-chimique.js";
+  import { poserLesAtomes, faireLePoint } from "../../lib/paillasse-gants.js";
   import { DEFIS, PIEGE, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
   import { etapeDuDefi } from "../../carte/laboratoire.js";
   import { progression } from "../../lib/progression.svelte.js";
-  import { retourDAssemblage, retourDuBilan, gainDeMolecule, gainDeReaction, gainDuPiege } from "./phrases.js";
+  import { retourDAssemblage, retourDuBilan, gainDeMolecule, gainDeReaction, gainDuPiege, retourDeLaPaillasse } from "./phrases.js";
 
   let { etapeDeDepart = null, auQuitter = null } = $props();
 
@@ -96,7 +105,8 @@
   let collection = $state(lireLaCollection(memoire()));
   // true si la carte qu'il vient de gagner est nouvelle ; false s'il rejoue un défi déjà fait.
   let nouvelle = $state(false);
-  // Ce qu'on regarde : "defis" (l'atelier), "album" (sa collection) ou "revue" (les 49 cartes).
+  // Ce qu'on regarde : "defis" (l'atelier), "paillasse" (les boules à accrocher, voir plus
+  // bas), "album" (sa collection) ou "revue" (les 49 cartes).
   // "chimiodex" : l'album ouvert depuis la carte du jeu. On n'est pas passé par l'atelier,
   // donc on le referme vers l'accueil.
   // svelte-ignore state_referenced_locally
@@ -134,6 +144,31 @@
     if (albumSeul && auQuitter !== null) {
       auQuitter();
       return;
+    }
+    vue = "defis";
+    window.scrollTo(0, 0);
+  }
+
+  // ---- La paillasse des gants (étape 4) ----------------------------------------------------
+  // L'état de la paillasse du défi en cours (src/lib/paillasse-gants.js), ou null tant que
+  // le joueur ne l'a pas ouverte. Il est gardé ici, pas dans l'écran de la paillasse : le
+  // joueur peut la refermer, corriger sa formule, la rouvrir, et retrouver ses liaisons.
+  let paillasse = $state(null);
+
+  function ouvrirLaPaillasse() {
+    if (paillasse === null) {
+      paillasse = poserLesAtomes(defi.atomes);
+    }
+    vue = "paillasse";
+    window.scrollTo(0, 0);
+  }
+  // Le joueur revient à sa formule. Si la paillasse a conclu quelque chose (une molécule,
+  // ou un gant qui reste en l'air), l'explication le redit sous la formule. Elle ne valide
+  // jamais le défi : c'est en ÉCRIVANT que le joueur gagne sa carte.
+  function fermerLaPaillasse() {
+    const conclusion = retourDeLaPaillasse(faireLePoint(paillasse));
+    if (conclusion !== null) {
+      retour = conclusion;
     }
     vue = "defis";
     window.scrollTo(0, 0);
@@ -233,6 +268,7 @@
     gain = null;
     erreurs = 0;
     reprise = false;
+    paillasse = null;          // nouveau défi, nouveaux atomes : la paillasse sera reposée
     // Sur la carte du jeu, le pion suit : il attendra près de l'étape de ce défi.
     // (Le piège n'a pas d'étape, et après le dernier défi il n'y en a plus : on ne note rien.)
     const etape = etapeDuDefi(nouveau);
@@ -253,7 +289,10 @@
 
 <main>
   <div class="ecran atelier">
-    {#if vue !== "defis"}
+    {#if vue === "paillasse"}
+      <!-- ---- La paillasse : les atomes du défi, à accrocher avec les doigts ---- -->
+      <PaillasseDesGants bind:etat={paillasse} auFermer={fermerLaPaillasse} />
+    {:else if vue !== "defis"}
       <!-- ---- L'album du Chimiodex (ou la revue des 49 cartes) ---- -->
       <Album collection={vue === "revue" ? TOUTES_LES_CARTES : collection} revue={vue === "revue"} auFermer={fermerLAlbum}
         motDeRetour={albumSeul ? "Revenir à l'accueil" : "Revenir à l'atelier"} />
@@ -364,6 +403,13 @@
       <div class="reponse" aria-live="polite" bind:this={zoneReponse}>
         {#if retour !== null}
           <Retour {retour} />
+        {/if}
+        <!-- Après une réponse fausse à un assemblage : essayer avec les mains. Le bouton
+             reste là jusqu'à la fin du défi, même si le joueur change sa formule. -->
+        {#if defi.sorte === "assemblage" && erreurs > 0 && gain === null}
+          <button class="bouton-secondaire vers-paillasse" onclick={ouvrirLaPaillasse}>
+            {paillasse === null ? "Essayer sur la paillasse" : "Retourner sur la paillasse"}
+          </button>
         {/if}
         {#if gain !== null}
           {#if texte !== AUCUNE}

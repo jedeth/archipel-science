@@ -106,7 +106,7 @@ Le joueur reçoit les quatre cartes **Base** (H, O, C, N) et une carte **Chaleur
 Le jeu pose des cartes Élément : deux O ; puis deux H et un O ; puis un C et quatre H. Le joueur **écrit la formule** de la molécule que ces atomes forment en engageant tous leurs gants.
 
 - Juste : la carte Molécule est **gagnée**, elle entre dans le laboratoire et dans le Chimiodex. Sur écran, elle se révèle et son modèle apparaît en 3D.
-- Faux : rien n'est perdu (règle absolue du projet). Sur écran, la paillasse s'ouvre et le joueur accroche les boules jusqu'à ce qu'il ne reste plus de trou ; en carton, le verso de la carte Molécule le lui montre.
+- Faux : rien n'est perdu (règle absolue du projet). Sur écran, la paillasse s'ouvre et le joueur accroche les boules jusqu'à ce qu'il ne reste plus de trou ; en carton, le verso de la carte Molécule le lui montre. (Fait le 27 novembre, par un bouton sous l'explication : voir « Où l'on en est », section 8.)
 - **« Aucune molécule »** est une réponse possible, et juste quand des gants restent libres : un H et un O ne font pas une molécule stable, un C et deux H non plus. Le jeu le dit avec les gants qui restent en l'air.
 
 Les **conditions** des recettes sont la mécanique de progression des lignées : O₂ ne peut être assemblé qu'après la carte Oxygène niveau 1, qui révèle la liaison double. Le joueur gagne une carte de lignée en répondant à une question de son verso (section 3.6).
@@ -250,8 +250,23 @@ Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
   - **La carte imprimée ne change pas.** Le générateur n'est pas touché.
   - **Sans three.js**, contrairement à ce que prévoyait la section 5.2. Une molécule de huit atomes au plus se dessine très bien en SVG : on tourne les points, on les projette, on dessine du plus loin au plus près. C'est net à toutes les tailles, cela marche sans carte graphique, et le morceau de 188 Ko de three.js n'est pas chargé pour ouvrir une carte. Les calculs sont dans `src/lib/molecule-3d.js` (logique pure, testée), le dessin et le doigt dans `src/composants/Molecule3D.svelte`.
   - **Qui a demandé « moins d'animations »** à son appareil voit la molécule immobile ; elle tourne toujours à la main.
-- **Étape 4, seconde moitié, pas commencée** : la paillasse qui s'ouvre après une réponse fausse, où l'on accroche les boules jusqu'à ce qu'il ne reste aucun gant libre.
+- **Étape 4, seconde moitié faite** (27 novembre) : **la paillasse des gants.**
+  - **Quand elle s'ouvre.** Après une réponse fausse à un défi d'assemblage, un bouton « Essayer sur la paillasse » apparaît sous l'explication. La paillasse prend alors la place de la table et des tuiles. La formule écrite n'est pas effacée : rien n'est perdu.
+  - **Ce qu'on y fait.** Les atomes du défi sont posés, chacun avec ses gants libres dessinés en points dorés au bout d'un bras. On touche un atome, puis un autre : ils se serrent la main, les boules glissent l'une vers l'autre. Les deux mêmes une deuxième fois : liaison double. Une troisième : liaison triple. Toucher une liaison lâche une main. « Tout décrocher » repart de zéro.
+  - **Ce qu'elle dit.** Elle compte les gants libres. Quand il n'en reste aucun et que tous les atomes se tiennent, le cadre passe au doré : « c'est une molécule ». Quand il reste des gants et plus personne à qui les donner, ils sont cerclés de rouge : « il reste un gant en l'air ». C'est ainsi que le piège H + O se voit. Quand les atomes forment deux groupes séparés, elle le dit aussi.
+  - **Ce qu'elle ne fait pas : répondre à la place du joueur.** Elle ne donne ni le nom ni la formule, et ne valide pas le défi. Le joueur revient à sa formule et l'écrit avec les tuiles. Sous sa formule, l'explication redit ce que la paillasse a montré : « ils forment bien une molécule », ou « il restait un gant en l'air […] réponds "aucune" ».
+  - **Elle se souvient** de ce qui est accroché tant qu'on reste sur le même défi. Un nouveau défi repart d'une paillasse neuve.
+  - **Les formes** : l'eau est coudée, le CO₂ en ligne, le carbone en croix (le dessin plat des cartes ; le tétraèdre reste la 3D de la carte gagnée).
+  - **En SVG, sans three.js**, comme la molécule des cartes. La logique est dans `src/lib/paillasse-gants.js` (pure, testée : chaque molécule du sentier peut y être construite, le piège ne le peut pas), le dessin et les gestes dans `src/episodes/labo/PaillasseDesGants.svelte`, les phrases dans `src/episodes/labo/phrases.js`. La paillasse 3D de la ligne de l'eau (`paillasse.js`, `Paillasse3D.svelte`) n'est pas touchée.
 - **Étapes 5 et 6, pas commencées** : elles attendent un feu vert.
+
+Ce que la paillasse des gants **ne fait pas**, ou fait autrement que prévu :
+
+- **elle ne s'ouvre pas toute seule**, contrairement à la phrase de la section 3.3 : il faut toucher un bouton. L'explication de l'erreur (le tableau des atomes, le compte des gants) reste ainsi lisible, et le joueur qui a seulement oublié un chiffre corrige sans détour ;
+- **on ne fait pas glisser les boules** : on les touche l'une après l'autre. Sur un téléphone, un doigt qui glisse fait défiler la page ;
+- **la molécule construite ne revient pas sur la table** de l'atelier : seule l'explication change ;
+- **elle n'existe que pour les défis d'assemblage** : une réaction fausse garde la règle de Lavoisier et le coup de pouce ;
+- **pas de carton** : le verso des cartes Molécule, qui doit montrer la même chose sur la table de jeu, reste à écrire.
 
 Ce que la 3D de l'étape 4 **ne fait pas** :
 
