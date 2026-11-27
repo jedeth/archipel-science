@@ -93,7 +93,7 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
 
 test('exporter / importer', () => {
   const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
-  const p = { version: 2, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: null, stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null };
+  const p = { version: 2, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: null, stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null, validees: {} };
   const texte = s.exporter(p);
   assert.deepEqual(s.importer(texte), p);
   // Un export de la version 1 est accepté et migré ; une version inconnue est refusée.
@@ -202,7 +202,7 @@ test('charger : une version 1 locale plus récente est rendue en version 2, et p
 });
 
 test('charger : une version 2 complète du serveur est rendue intacte', async () => {
-  const complete = { version: 2, modifieLe: '2026-11-03T10:00:00.000Z', nomApp: 'Zog', serie: 3, competences: { G_CARRE: { tentatives: [{ juste: true, code: null, temps: 1, mode: 'trous', date: 'd', forme: 'habillee', modele: 'chute_libre' }] } }, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: 'Zog', stade: 1 }, defis: { records: {}, parties: [] }, physique: { E1_TEMPS_DE_CHUTE: { tentatives: 1 } }, routage_en_cours: { modele: 'chute_libre', exercice: 'E1_TEMPS_DE_CHUTE' } };
+  const complete = { version: 2, modifieLe: '2026-11-03T10:00:00.000Z', nomApp: 'Zog', serie: 3, competences: { G_CARRE: { tentatives: [{ juste: true, code: null, temps: 1, mode: 'trous', date: 'd', forme: 'habillee', modele: 'chute_libre' }] } }, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: 'Zog', stade: 1 }, defis: { records: {}, parties: [] }, physique: { E1_TEMPS_DE_CHUTE: { tentatives: 1 } }, routage_en_cours: { modele: 'chute_libre', exercice: 'E1_TEMPS_DE_CHUTE' }, validees: { DIST: '2026-11-27T10:00:00.000Z' } };
   const etat = { serveur: JSON.parse(JSON.stringify(complete)) };
   const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
   assert.equal(JSON.stringify(await s.charger()), JSON.stringify(complete));

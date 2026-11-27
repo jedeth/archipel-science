@@ -13,13 +13,16 @@
 // réglages, le jeu de sciences (une simple porte vers un autre projet, servi sous /jeu-physique/ :
 // montrerOngletSciences), et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
+// Tranche 18 : la page peut aussi s'ouvrir par la porte de la carte du jeu de sciences
+// (« /?geste=DIST&retour=/jeu-physique/ », lue par porte.js) : elle démarre alors dans
+// l'atelier de ce geste, et propose de revenir à la carte.
 //
 // À lire après saisie.js, creature.js et defi.js : ce fichier est le dernier de la couche cliente.
 
 import { creerHasard } from './hasard.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
-import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques } from './adaptatif.js';
+import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques, noterValidees } from './adaptatif.js';
 import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
 import { creerStockage, creerStockageApercu, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
@@ -30,6 +33,7 @@ import { preparerPhysique } from './ecran-physique.js';
 import { noterItemDetour } from './routage.js';
 import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './asteroides.js';
 import { exerciceParId, modelesAccessibles } from './physique.js';
+import { lireLaPorte } from './porte.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -37,6 +41,8 @@ const PALIERS_SERIE = [5, 10, 20];
 const CLE_MODE = 'algebre.modeForce';
 /** La clé locale des devoirs : le dernier état lu, pour les afficher hors ligne. */
 const CLE_DEVOIRS = (identifiant) => `algebre.devoirs.${identifiant}`;
+/** Le retour à la carte attend la sauvegarde en cours, mais pas plus longtemps que ça (en millisecondes). */
+const ATTENTE_RETOUR_CARTE_MS = 4000;
 const hasard = creerHasard();
 let stockage = null; // créé au démarrage, une fois le compte connu
 let physique = null; // l'onglet Physique (ecran-physique.js), préparé au démarrage
@@ -54,7 +60,7 @@ const etat = {
   defi: null,          // le contrôleur du défi en cours (lancerDefi), ou null
   identifiant: null,   // le compte connecté, pour les clés locales
   devoirs: [],         // les devoirs donnés par le parent
-  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, { geste, detour: true } du détour d'un exercice (tranche 11), ou null
+  perimetre: null,     // { devoir, niveaux, competences } du devoir qu'on travaille, { geste } de l'atelier d'un geste, { geste, porte } de l'atelier ouvert depuis la carte du jeu de sciences (tranche 18 : `porte` est l'adresse du retour), { geste, detour: true } du détour d'un exercice (tranche 11), ou null
   apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
   classe: null,        // la classe de l'élève (« 4e »), ou null : elle décide des modèles physiques montrés
   asteroides: null,    // la partie bonus en cours (asteroides.js), ou null
@@ -127,18 +133,50 @@ function rendreCarteCreature() {
 }
 
 /**
- * Enregistre la progression. Si le serveur en a une plus récente (autre
+ * Met à jour ce que la progression garde pour toujours : le stade du dragon
+ * (creature.js : il ne redescend jamais) et les compétences validées un jour
+ * (adaptatif.js, tranche 18 : ce sont les étapes dorées de la carte). Les deux
+ * se lisent sur les mêmes fenêtres de maîtrise, au même moment : la page passe
+ * donc toujours par ici, jamais par l'un sans l'autre (un appel oublié, et une
+ * étape resterait grise sur la carte).
+ * Reçoit : la progression (modifiée sur place).
+ * Renvoie : { stade, evolue } pour le dragon, et `validees`, la liste des
+ *           codes validés à cet appel (vide le plus souvent).
+ */
+function mettreAJourAcquis(progression) {
+  return { ...mettreAJourStade(progression), validees: noterValidees(progression) };
+}
+
+/**
+ * La sauvegarde en cours, ou la dernière finie. Le retour à la carte l'attend
+ * avant de quitter la page (revenirALaCarte). Elle ne porte jamais d'erreur :
+ * qui l'attend veut seulement savoir que l'envoi est fini.
+ */
+let sauvegardeEnCours = Promise.resolve();
+
+/**
+ * Enregistre la progression et garde la trace de l'envoi (sauvegardeEnCours).
+ * Reçoit : rien. Renvoie : une promesse, tenue quand l'envoi est fini.
+ */
+function sauvegarder() {
+  const envoi = envoyerProgression();
+  sauvegardeEnCours = envoi.catch(() => {});
+  return envoi;
+}
+
+/**
+ * L'envoi lui-même. Si le serveur a une progression plus récente (autre
  * appareil, onglet resté ouvert, chargement raté), on reprend la sienne et on
  * repart sur un nouvel item : au pire une réponse est perdue, jamais le reste.
  */
-async function sauvegarder() {
+async function envoyerProgression() {
   try {
     await stockage.enregistrer(etat.progression);
   } catch (e) {
     if (!(e instanceof ConflitProgression)) throw e;
     // Déjà migrée par stockage.js (une réinitialisation peut la laisser en version 1).
     etat.progression = e.progressionServeur;
-    mettreAJourStade(etat.progression); // une version sans champ creature reste lisible
+    mettreAJourAcquis(etat.progression); // une version sans champ creature ou sans validees reste lisible
     etat.session = [];
     rendreEntete();
     afficherRetour({ juste: false, message: 'Ta progression a avancé sur un autre appareil : on reprend à partir de là.' }, false);
@@ -194,7 +232,7 @@ async function valider() {
   const diagnostic = diagnostiquer(etat.item, reponse);
   const serieAvant = etat.progression.serie;
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
-  const evolution = mettreAJourStade(etat.progression); // le stade est dans la progression avant la sauvegarde
+  const evolution = mettreAJourAcquis(etat.progression); // le stade et les compétences validées sont dans la progression avant la sauvegarde
   // En détour, l'item fait avancer le détour (avant la sauvegarde : il voyage avec
   // la progression) ; il n'entre pas dans une série de 10 : le détour n'a pas de bilan.
   const detour = etat.perimetre?.detour && etat.progression.routage_en_cours;
@@ -204,6 +242,8 @@ async function valider() {
   etat.saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
   afficherRetour(diagnostic, true);
   if (statutDetour) afficherSuiteDetour(statutDetour);
+  // Venu par la porte de la carte : la réponse qui valide l'étape le dit tout de suite.
+  if (etat.perimetre?.porte && evolution.validees.includes(etat.perimetre.geste)) $('retour-message').append(' Étape validée : elle est dorée sur la carte.');
   // 15 justes d'affilée (et 30, 45…) : on PROPOSE la partie bonus. Pas pendant un
   // détour : on est là pour revenir à un exercice. Pas en aperçu : rien n'y compte.
   if (!detour && !etat.apercu && bonusPropose(serieAvant, etat.progression.serie)) $('bonus-proposition').hidden = false;
@@ -234,6 +274,10 @@ function afficherBilan() {
   const bilan = bilanSession(etat.session);
   $('bilan-phrase').textContent = bilan.phrase;
   $('bilan-suggestion').textContent = bilan.texteSuggestion;
+  // Venu par la porte de la carte : on peut y revenir, et on sait si l'étape y est dorée.
+  const porte = etat.perimetre?.porte ?? null;
+  $('bilan-carte').hidden = !porte;
+  $('bilan-etape').hidden = !(porte && Object.hasOwn(etat.progression.validees, etat.perimetre.geste));
   $('bilan').hidden = false;
   etat.progression.sessions.push({ date: new Date().toISOString(), nbItems: etat.session.length, nbJustes: etat.session.filter((t) => t.juste).length, suggestion: bilan.suggestion });
   etat.session = [];
@@ -273,9 +317,10 @@ function rendreCarte() {
   for (const niveau of NIVEAUX) {
     const ouvert = ouverts.includes(niveau.numero);
     const bloc = document.createElement('section');
-    bloc.className = `niveau ${ouvert ? '' : 'verrouille'}`;
+    // Un niveau pas encore ouvert est estompé, rien de plus : ses gestes se jouent quand même (onglet Gestes, carte du jeu).
+    bloc.className = `niveau ${ouvert ? '' : 'plus-loin'}`;
     // Le bonus s'annonce comme tel, sans numéro.
-    bloc.innerHTML = `<h3><span>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}${ouvert ? '' : ' (verrouillé)'}</span></h3>`;
+    bloc.innerHTML = `<h3><span>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}${ouvert ? '' : ' (plus loin sur le sentier)'}</span></h3>`;
     // Le défi n'est proposé que sur un niveau dont toutes les compétences sont
     // maîtrisées (brief §8) ; il suit la maîtrise, le record reste.
     const maitrise = niveau.competences.every((c) => etatCompetence(etat.progression, c).maitrisee);
@@ -394,17 +439,17 @@ function etatDuGeste(code) {
 }
 
 /**
- * L'onglet Gestes : les seize gestes, famille par famille, avec leur état,
- * les modèles où ils servent, les prérequis à voir avant (un conseil, jamais
- * un verrou), et un bouton « S'entraîner ». Un geste d'algèbre d'un niveau
- * fermé attend l'ouverture du niveau (le tirage reste dans les niveaux
- * ouverts) ; un geste de physique sans gabarit encore est « bientôt ».
+ * L'onglet Gestes : les gestes, famille par famille, avec leur état, les
+ * modèles où ils servent, les prérequis à voir avant (un conseil, jamais un
+ * verrou), et un bouton « S'entraîner ». Depuis la tranche 18, un geste
+ * d'algèbre se travaille même si son niveau n'est pas encore ouvert : le
+ * sentier des niveaux conseille un ordre, il n'interdit rien (le tirage se
+ * fait alors dans les niveaux du geste, sans en ouvrir aucun : adaptatif.js).
+ * Seul un geste sans gabarit encore est « bientôt ».
  */
 function rendreGestes() {
   const bloc = $('gestes');
   bloc.innerHTML = '';
-  const ouverts = niveauxDebloques(etat.progression);
-  const niveauDe = (code) => NIVEAUX.find((n) => n.competences.includes(code));
   for (const famille of [['algebre', 'Algèbre'], ['geometrie', 'Géométrie'], ['physique', 'Physique']]) {
     const section = document.createElement('section');
     section.className = 'niveau';
@@ -425,14 +470,10 @@ function rendreGestes() {
       ligne.innerHTML = `<div class="ligne"><span>${nomDuGeste(code)}</span><span class="etat">${etatDuGeste(code)}</span></div>`
         + (details.length ? `<p class="details">${details.join(' · ')}</p>` : '');
       const { nus, habilles } = gabaritsDuGeste(code);
-      const niveau = niveauDe(code);
       const bouton = document.createElement('button');
       bouton.type = 'button';
       bouton.className = 'entrainer';
-      if (geste.famille === 'algebre' && niveau && !ouverts.includes(niveau.numero)) {
-        bouton.textContent = `Niveau ${niveau.numero} à ouvrir d’abord`;
-        bouton.disabled = true;
-      } else if (nus.length + habilles.length === 0) {
+      if (nus.length + habilles.length === 0) {
         bouton.textContent = 'Bientôt';
         bouton.disabled = true;
       } else {
@@ -446,14 +487,40 @@ function rendreGestes() {
   }
 }
 
-/** Ouvre l'atelier d'un geste : l'écran Jouer, restreint à ce geste, avec son bandeau. */
-function travaillerGeste(code) {
-  etat.perimetre = { geste: code };
+/**
+ * Ouvre l'atelier d'un geste : l'écran Jouer, restreint à ce geste, avec son
+ * bandeau. Ouvert depuis la carte du jeu de sciences (tranche 18), l'atelier
+ * s'appelle « Étape de la carte » et propose d'y revenir.
+ * Reçoit : code (le geste), et retourCarte, l'adresse du retour à la carte
+ *          telle que porte.js l'a acceptée, ou null (onglet Gestes, physique,
+ *          ou porte sans retour sûr : un atelier ordinaire).
+ * Renvoie : rien.
+ */
+function travaillerGeste(code, retourCarte = null) {
+  etat.perimetre = retourCarte ? { geste: code, porte: retourCarte } : { geste: code };
   $('devoir-actif').hidden = true;
   $('atelier-actif').hidden = false;
-  $('atelier-actif-texte').textContent = `Atelier : ${nomDuGeste(code)}`;
+  $('atelier-actif-texte').textContent = `${retourCarte ? 'Étape de la carte' : 'Atelier'} : ${nomDuGeste(code)}`;
+  $('retour-carte').hidden = !retourCarte;
   montrerEcran('jeu');
   nouvelItem();
+}
+
+/**
+ * Revient à la carte du jeu de sciences, par l'adresse que la porte a acceptée.
+ * On attend d'abord la sauvegarde en cours : quitter la page pendant l'envoi
+ * pourrait l'annuler, et l'étape qu'on vient de valider ne serait pas dorée à
+ * l'arrivée (la carte lit la progression gardée par le serveur). L'attente
+ * est bornée : un réseau qui ne répond pas ne doit pas enfermer l'élève ici.
+ * Rien n'est perdu dans ce cas : la copie locale est déjà écrite, et le
+ * prochain chargement de la page la renvoie.
+ * Reçoit : rien. Renvoie : une promesse (la page change avant qu'elle serve).
+ */
+async function revenirALaCarte() {
+  const adresse = etat.perimetre?.porte;
+  if (!adresse) return;
+  await Promise.race([sauvegardeEnCours, new Promise((suite) => setTimeout(suite, ATTENTE_RETOUR_CARTE_MS))]);
+  location.href = adresse;
 }
 
 // ── Le détour d'un exercice de physique (tranche 11) ─────────────────────────
@@ -596,7 +663,7 @@ async function enregistrerPartie(defi, duree) {
   } catch (e) {
     if (!(e instanceof ConflitProgression)) throw e;
     etat.progression = e.progressionServeur; // déjà migrée par stockage.js
-    mettreAJourStade(etat.progression);
+    mettreAJourAcquis(etat.progression);
     enregistrerDefi(etat.progression, defi, duree);
     await stockage.enregistrer(etat.progression).catch(() => {}); // un second conflit : la version du serveur reste, l'envoi attendra
     etat.session = [];
@@ -680,7 +747,7 @@ function brancherReglages() {
       const importee = stockage.importer(await fichier.text());
       if (!confirm('Remplacer la progression actuelle par celle du fichier ?')) return;
       etat.progression = importee;
-      mettreAJourStade(etat.progression); // un export sans champ creature reste lisible
+      mettreAJourAcquis(etat.progression); // un export sans champ creature ou sans validees reste lisible
       await sauvegarder();
       rendreEntete();
       montrerEcran('jeu');
@@ -767,7 +834,10 @@ async function demarrer() {
     const memorise = localStorage.getItem(CLE_MODE);
     etat.modeForce = MODES.includes(memorise) ? memorise : null;
   } catch { /* pas de localStorage : l'engin choisit */ }
-  mettreAJourStade(etat.progression); // en silence : pas de cérémonie au chargement
+  // En silence : pas de cérémonie au chargement. C'est aussi ici que se fait le
+  // rattrapage de la tranche 18 (les compétences des niveaux déjà franchis sont
+  // notées validées) ; s'il a noté quelque chose, on l'enregistre plus bas.
+  const acquisAuChargement = mettreAJourAcquis(etat.progression);
   rendreEntete();
 
   for (const bouton of document.querySelectorAll('.onglets button')) {
@@ -780,6 +850,8 @@ async function demarrer() {
   brancherDefi();
   $('quitter-devoir').addEventListener('click', quitterDevoir);
   $('quitter-atelier').addEventListener('click', quitterAtelier);
+  $('retour-carte').addEventListener('click', revenirALaCarte);
+  $('bilan-carte').addEventListener('click', revenirALaCarte);
   physique = preparerPhysique({
     hasard,
     progression: () => etat.progression, // une fonction : un conflit de sauvegarde la remplace
@@ -789,7 +861,7 @@ async function demarrer() {
     // geste (avec le modèle et l'exercice), le dragon, l'en-tête.
     surTentative(item, verdict, temps, cible) {
       enregistrerTentative(etat.progression, item, verdict, temps);
-      const evolution = mettreAJourStade(etat.progression);
+      const evolution = mettreAJourAcquis(etat.progression);
       rendreEntete();
       if (evolution.evolue) montrerEvolution(evolution.stade, cible);
     },
@@ -828,7 +900,15 @@ async function demarrer() {
   } else if (sansNomCreature) {
     demanderNomCreature();
   }
-  nouvelItem();
+  // La porte de la carte (tranche 18) : « /?geste=DIST&retour=/jeu-physique/ »
+  // ouvre tout de suite l'atelier de ce geste. L'aperçu du parent ne l'ouvre
+  // pas : il montre l'écran ordinaire de l'enfant.
+  const porte = etat.apercu ? null : lireLaPorte(location.search);
+  if (porte) travaillerGeste(porte.geste, porte.retour);
+  else nouvelItem();
+  // Le rattrapage a noté des compétences : la carte les lit sur le serveur, on
+  // les y envoie maintenant (une fois par élève, la toute première fois).
+  if (acquisAuChargement.validees.length > 0) await sauvegarder();
 }
 
 demarrer();

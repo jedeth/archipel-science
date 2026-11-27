@@ -467,8 +467,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   /**
    * Réinitialise une compétence (sa fenêtre et ses items d'historique) ou tout
-   * (une progression neuve qui garde le nom, le dragon, les défis et les
-   * niveaux ouverts : jamais de perte de ce qui a été gagné). `modifieLe` est
+   * (une progression neuve qui garde le nom, le dragon, les défis, les
+   * niveaux ouverts et les étapes dorées de la carte : jamais de perte de ce
+   * qui a été gagné). Réinitialiser une seule compétence ne touche pas
+   * `validees` non plus : l'étape reste dorée, la série repart. `modifieLe` est
    * daté maintenant, et strictement après l'ancien, pour que l'appareil de
    * l'enfant reprenne la version du serveur à son prochain enregistrement.
    * `confirme: true` est exigé : la page confirme deux fois avant d'appeler.
@@ -484,11 +486,14 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : ''; // lu avant d'être remplacé
     if (tout === true) {
       // Version 2 (tranche 7) : la physique repart de zéro elle aussi, et aucun
-      // détour vers l'atelier n'est en attente. Ce qui a été gagné reste.
+      // détour vers l'atelier n'est en attente. Ce qui a été gagné reste,
+      // dont `validees` (tranche 18) : recopié tel quel si c'est bien un
+      // objet, vide sinon. Le serveur n'en lit pas le contenu.
+      const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
-        physique: {}, routage_en_cours: null,
+        physique: {}, routage_en_cours: null, validees,
       };
     } else {
       if (p.competences) delete p.competences[competence];

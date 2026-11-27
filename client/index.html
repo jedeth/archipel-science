@@ -33,8 +33,10 @@
       <!-- Les devoirs donnés par le parent, et le rappel de celui qu'on travaille. -->
       <div id="devoirs" class="devoirs" hidden></div>
       <p id="devoir-actif" class="devoir-actif" hidden><span id="devoir-actif-texte"></span> <button type="button" id="quitter-devoir">Quitter le devoir</button></p>
-      <!-- L'atelier d'un geste (onglet Gestes → S'entraîner) : même bandeau, même sortie. -->
-      <p id="atelier-actif" class="devoir-actif" hidden><span id="atelier-actif-texte"></span> <button type="button" id="quitter-atelier">Quitter l’atelier</button></p>
+      <!-- L'atelier d'un geste (onglet Gestes → S'entraîner) : même bandeau, même sortie.
+           Ouvert depuis la carte du jeu de sciences (tranche 18), il propose d'y revenir :
+           un bouton et non un lien, car le retour attend la fin de la sauvegarde. -->
+      <p id="atelier-actif" class="devoir-actif" hidden><span id="atelier-actif-texte"></span> <span class="sorties"><button type="button" id="retour-carte" hidden>Revenir à la carte</button> <button type="button" id="quitter-atelier">Quitter l’atelier</button></span></p>
       <!-- Le détour d'un exercice de physique (tranche 11) : on s'entraîne sur un geste, puis on revient. -->
       <p id="detour-actif" class="devoir-actif" hidden><span id="detour-actif-texte"></span> <button type="button" id="quitter-detour">Quitter le détour</button></p>
       <p id="reprise-detour" class="devoir-actif" hidden><span id="reprise-detour-texte"></span> <button type="button" id="reprendre-detour">Reprendre</button></p>
@@ -59,7 +61,12 @@
       <div id="bilan" class="bilan" hidden>
         <p id="bilan-phrase"></p>
         <p id="bilan-suggestion"></p>
-        <button type="button" id="encore" class="principal">Encore une série</button>
+        <!-- Tranche 18 : montrés seulement quand la série a été ouverte depuis la carte du jeu de sciences. -->
+        <p id="bilan-etape" hidden>Cette étape est dorée sur la carte.</p>
+        <div class="actions-bilan">
+          <button type="button" id="encore" class="principal">Encore une série</button>
+          <button type="button" id="bilan-carte" class="secondaire" hidden>Revenir à la carte</button>
+        </div>
       </div>
     </section>
 
