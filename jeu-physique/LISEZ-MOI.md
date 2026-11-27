@@ -1318,6 +1318,8 @@ src/episodes/ep7a/         l'épisode 7a, « La liaison-ressort » (Molecule et 
 src/episodes/ep7b/         l'épisode 7b, « L'hydrogène lourd »
 src/lib/paillasse.js       le monde de la ligne de l'eau : atomes, trous, liaisons, molécules, bilan, équations
 src/composants/Paillasse3D.svelte  la paillasse en 3D (three.js chargé à la demande), et sa liste de secours
+src/lib/molecule-3d.js     la molécule en 3D des cartes du Chimiodex : tourner, projeter, ranger du plus loin au plus près
+src/composants/Molecule3D.svelte  son dessin en SVG (sans three.js), la rotation, le doigt et le clavier
 src/episodes/c1/, c2/, c3/  les épisodes C1 « Défaire l'eau », C2 « Refaire l'eau », C3 « La flamme qui fabrique de l'eau »
 src/episodes/c4/           l'épisode C4 « Pourquoi H₂O et pas HO ? » (Volumes : les volumes de gaz dessinés en boîtes)
 src/composants/BilanAtomes.svelte  le bilan compté des atomes, avant et après (C1, C3)

@@ -165,6 +165,8 @@ Pas de QCM : le joueur écrit, conformément au cadrage.
 
 ### 5.2 La 3D
 
+> **Mise à jour du 27 novembre.** La 3D des cartes est faite, mais en SVG et sans three.js : voir « Où l'on en est », section 8. Le texte ci-dessous est le plan d'origine.
+
 La paillasse de la ligne de l'eau dessine déjà les boules de H, O, C, N et leurs liaisons simples et doubles en three.js. Il lui manque deux choses :
 
 - des **coordonnées** par molécule, pour que la forme soit juste : eau coudée à 104,5°, méthane tétraédrique, ammoniac pyramidal, CO₂ linéaire, éthane avec sa liaison C–C libre en rotation, méthanol. Ce sont les angles des cartes `MolL` ;
@@ -221,7 +223,7 @@ Le générateur Python reste où il est, sur le serveur, pour imprimer les planc
 
 Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
 
-### Où l'on en est (26 novembre 2026)
+### Où l'on en est (27 novembre 2026)
 
 - **Étape 1, faite** (25 novembre) : `chimiodex/donnees/`, 49 cartes, avec `extraire.py` et `verifier.py`.
 - **Étape 2, faite** (26 novembre) : l'analyseur `jeu-physique/src/lib/formule-chimique.js`, les règles `src/lib/chimiodex.js`, les tuiles `src/composants/SaisieFormule.svelte`. Pour être jouable seule, l'étape a son écran, **l'atelier des formules** (`src/episodes/labo/`, adresse `#labo`) : dix-neuf défis dans l'ordre du sentier de l'île, sans cartes à collectionner ni 3D. Depuis le 26 novembre au soir, on y entre par l'île du laboratoire (voir plus bas).
@@ -240,7 +242,25 @@ Chaque étape est jouable seule. Aucune n'est commencée sans feu vert.
   - **« Effacer le parcours »**, dans la liste, rend aussi le Chimiodex à ses cinq cartes de départ. La confirmation le dit.
   - L'atelier n'est plus sous « À l'essai ». Ses pastilles sont pleines pour les cartes possédées, et rejouer une ancienne étape ne fait plus reculer l'avancée retenue.
   - Sur un écran large, la carte s'est élargie pour loger l'île à droite : l'image est plus basse qu'avant, la mer continue dessous.
-- **Étape 4, pas commencée** : elle attend un feu vert.
+- **Étape 4, première moitié faite** (27 novembre) : **la molécule en 3D dans le cadre de la carte.**
+  - **Ce que voit le joueur.** Sur l'écran, le cadre de l'illustration d'une carte de molécule montre la molécule en boules et bâtons. Elle tourne doucement. Un doigt qui glisse dessus, la souris ou les flèches du clavier la font tourner à la main, et elle cesse alors de tourner seule. Une étiquette « Tourne-moi ! », dans le coin du cadre, s'en va au premier geste.
+  - **Les formes sont justes** : eau coudée, méthane en tétraèdre, ammoniac en pyramide, CO₂ en ligne, liaison double de O₂, liaison triple de N₂. Elles viennent des coordonnées déjà écrites dans `chimiodex/donnees/molecules.yaml` (`chimie.geometrie`, `chimie.liaisons`). Rien n'a été ajouté aux données.
+  - **Un bouton sous la carte**, « Voir le dessin de la carte », repasse au dessin de la carte imprimée, et « Voir la molécule en 3D » en revient. Il est sous la carte et non dans le cadre : dans le cadre, il aurait caché les légendes écrites dans les coins de certains dessins.
+  - **Les neuf cartes Molécule s'ouvrent sur la 3D. Les neuf cartes de lignée s'ouvrent sur leur dessin**, parce que ce dessin porte ce que le niveau révèle (l'angle, les charges, les vibrations). Leur bouton montre la 3D de la molécule de base.
+  - **La carte imprimée ne change pas.** Le générateur n'est pas touché.
+  - **Sans three.js**, contrairement à ce que prévoyait la section 5.2. Une molécule de huit atomes au plus se dessine très bien en SVG : on tourne les points, on les projette, on dessine du plus loin au plus près. C'est net à toutes les tailles, cela marche sans carte graphique, et le morceau de 188 Ko de three.js n'est pas chargé pour ouvrir une carte. Les calculs sont dans `src/lib/molecule-3d.js` (logique pure, testée), le dessin et le doigt dans `src/composants/Molecule3D.svelte`.
+  - **Qui a demandé « moins d'animations »** à son appareil voit la molécule immobile ; elle tourne toujours à la main.
+- **Étape 4, seconde moitié, pas commencée** : la paillasse qui s'ouvre après une réponse fausse, où l'on accroche les boules jusqu'à ce qu'il ne reste aucun gant libre.
+- **Étapes 5 et 6, pas commencées** : elles attendent un feu vert.
+
+Ce que la 3D de l'étape 4 **ne fait pas** :
+
+- **le glucose** n'a pas de modèle : il n'a pas de carte, donc pas de coordonnées (point 4 de la section 9) ;
+- **les tailles ne se comparent pas d'une carte à l'autre** : chaque molécule est agrandie pour remplir son cadre. Le dihydrogène paraît donc aussi gros que l'éthane. Dans une même molécule, les proportions sont justes ;
+- **la liaison C–C de l'éthane ne tourne pas** sur elle-même, alors que la carte parle de « libre rotation » : le modèle est rigide ;
+- **les vibrations** de l'eau (sa carte de lignée de niveau 3) ne sont pas animées : elles restent sur le dessin ;
+- la carte Méthane de base montre maintenant le tétraèdre, alors que sa carte de lignée de niveau 1 annonce que « la croix du dessin plat était une illusion ». Le dessin plat reste à un bouton de là : c'est en passant de l'un à l'autre que la révélation se voit ;
+- un doigt posé **sur la molécule** ne fait pas défiler la page : il fait tourner la molécule. Partout ailleurs sur la carte, la page défile comme avant.
 
 Ce que l'étape 3 **ne fait pas** :
 

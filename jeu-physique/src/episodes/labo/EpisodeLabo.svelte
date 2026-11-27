@@ -56,7 +56,7 @@
   import Album from "./Album.svelte";
   import CarteChimiodex from "../../composants/CarteChimiodex.svelte";
   import { jugerAssemblage, jugerBilan, CARTES, CARTE_PAR_ID } from "../../lib/chimiodex.js";
-  import { versoDe } from "../../lib/chimiodex-cartes.js";
+  import { versoDe, modele3DDe } from "../../lib/chimiodex-cartes.js";
   import { lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "../../lib/chimiodex-collection.js";
   import { AUCUNE } from "../../lib/formule-chimique.js";
   import { DEFIS, PIEGE, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
@@ -112,6 +112,10 @@
     let place = 262;
     // Une carte à deux faces a un bouton « Retourner la carte » sous elle.
     if (versoDe(CARTE_PAR_ID[gainMontre.carte]) !== null) {
+      place += 46;
+    }
+    // Une carte de molécule a un bouton « Voir le dessin de la carte » sous elle (étape 4).
+    if (modele3DDe(CARTE_PAR_ID[gainMontre.carte]) !== null) {
       place += 46;
     }
     // Les lignes écrites sous la carte : une courte pour une réaction, une longue pour une
