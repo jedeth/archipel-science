@@ -25,7 +25,9 @@ function faireFetch(etat) {
       const base = options.headers?.['X-Progression-Base'] ?? '';
       const actuelle = etat.serveur?.modifieLe ?? '';
       if (etat.serveur && etat.serveur.version && base !== actuelle) {
-        return { ok: false, status: 409, json: async () => etat.serveur };
+        // Une copie, comme sur le vrai réseau : sinon la page qui reprend cette
+        // version et la redate modifierait le « serveur » du test par ricochet.
+        return { ok: false, status: 409, json: async () => structuredClone(etat.serveur) };
       }
       etat.serveur = JSON.parse(options.body);
       return { ok: true, json: async () => ({ ok: true }) };
@@ -289,4 +291,104 @@ test('aperçu : un élève sans progression donne une progression neuve ; une r�
   assert.deepEqual(neuf.historique, []);
   const panne = await creerStockageApercu({ fetch: async () => { throw new Error('réseau'); }, eleve: 'come' }).charger();
   assert.equal(panne.version, 2);
+});
+
+// ── Relecture de la tranche 18 (I1) : une étape dorée ne redevient jamais grise ──
+
+test('relecture T18 : sur un conflit, les étapes dorées de la page restent dans la progression rendue', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  p.validees = { DIST: '2026-11-20T10:00:00.000Z' };
+  await s.enregistrer(p);
+  // Ailleurs (autre appareil, réinitialisation d'une compétence par le parent), le serveur avance.
+  etat.serveur = { ...structuredClone(etat.serveur), serie: 8, modifieLe: '2099-01-01T00:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z', SIGNE: '2026-11-21T10:00:00.000Z' } };
+  // Ici, la réponse qui valide (a + b)² : la page le note, puis l'envoi tombe sur le conflit.
+  p.validees.IR_CARRE_PLUS = '2026-11-27T10:00:00.000Z';
+  let conflit = null;
+  await s.enregistrer(p).catch((e) => { conflit = e; });
+  assert.ok(conflit instanceof ConflitProgression);
+  assert.equal(conflit.progressionServeur.serie, 8, 'c’est bien la version du serveur qu’on reprend');
+  assert.deepEqual(Object.keys(conflit.progressionServeur.validees).sort(), ['DIST', 'IR_CARRE_PLUS', 'SIGNE']);
+  assert.deepEqual(conflit.valideesRendues, ['IR_CARRE_PLUS'], 'la page sait ce que le serveur n’a pas encore');
+  // Renvoyée, la progression reprise est acceptée : la carte du jeu lira l'étape dorée.
+  assert.equal(await s.enregistrer(conflit.progressionServeur), true);
+  assert.ok(etat.serveur.validees.IR_CARRE_PLUS);
+});
+
+test('relecture T18 : un conflit sans rien à rendre le dit (valideesRendues vide)', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  await s.enregistrer(p);
+  etat.serveur = { ...structuredClone(etat.serveur), modifieLe: '2099-01-01T00:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z' } };
+  let conflit = null;
+  await s.enregistrer(p).catch((e) => { conflit = e; });
+  assert.deepEqual(conflit.valideesRendues, []);
+  assert.deepEqual(conflit.progressionServeur.validees, { DIST: '2026-11-20T10:00:00.000Z' });
+});
+
+test('relecture T18 : au chargement, un local plus récent ne retire pas une étape dorée du serveur', async () => {
+  // L'ordinateur a validé le facteur commun, en ligne.
+  const etat = { serveur: {} };
+  const ordinateur = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await ordinateur.charger();
+  p.validees = { FACT_COMMUN: '2026-11-27T10:00:00.000Z' };
+  await ordinateur.enregistrer(p);
+  // La tablette, restée ouverte sur une copie d'avant, a joué une réponse sans réseau : son local est plus récent.
+  const ls = faireLocalStorage();
+  const vieille = { ...structuredClone(etat.serveur), validees: { DIST: '2026-11-01T10:00:00.000Z' }, serie: 1, modifieLe: '2099-01-01T00:00:00.000Z' };
+  ls.setItem(CLE_LOCALE, JSON.stringify(vieille));
+  const tablette = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const chargee = await tablette.charger();
+  assert.equal(chargee.serie, 1, 'le local plus récent gagne, comme avant');
+  assert.deepEqual(Object.keys(chargee.validees).sort(), ['DIST', 'FACT_COMMUN']);
+  assert.deepEqual(Object.keys(etat.serveur.validees).sort(), ['DIST', 'FACT_COMMUN'], 'le serveur garde l’étape de l’ordinateur');
+});
+
+test('relecture T18 : au chargement, une étape validée hors ligne rejoint le serveur plus récent', async () => {
+  const etat = { serveur: { ...JSON.parse(JSON.stringify((await creerStockage({ fetch: faireFetch({ serveur: {} }), localStorage: faireLocalStorage(), identifiant: 'eleve' }).charger()))), serie: 6, modifieLe: '2099-01-01T00:00:00.000Z' } };
+  const ls = faireLocalStorage();
+  // Le local est plus ancien, mais il porte une étape validée sans réseau.
+  ls.setItem(CLE_LOCALE, JSON.stringify({ ...structuredClone(etat.serveur), serie: 2, modifieLe: '2026-11-27T10:00:00.000Z', validees: { IR_DIFF: '2026-11-27T09:59:00.000Z' } }));
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const chargee = await s.charger();
+  assert.equal(chargee.serie, 6, 'le serveur plus récent gagne, comme avant');
+  assert.deepEqual(chargee.validees, { IR_DIFF: '2026-11-27T09:59:00.000Z' });
+  assert.deepEqual(etat.serveur.validees, { IR_DIFF: '2026-11-27T09:59:00.000Z' }, 'et l’étape est envoyée tout de suite : la carte la lit sur le serveur');
+  assert.equal(etat.serveur.serie, 6);
+  // Rien à rendre : aucun envoi au chargement (le chargement ordinaire reste une simple lecture).
+  const appelsAvant = etat.appels.length;
+  await creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' }).charger();
+  assert.deepEqual(etat.appels.map((a) => a.methode), ['GET']);
+  assert.ok(appelsAvant >= 2);
+});
+
+test('réseau lent : deux enregistrements rapprochés ne se prennent pas pour un conflit', async () => {
+  // Trouvé par le banc de captures de la tranche 18 (un envoi retardé de 1,5 s) :
+  // la page redate la MÊME progression à chaque réponse. Si la réponse suivante
+  // arrive avant que le serveur ait accusé la précédente, la base retenue doit
+  // être la date qui est PARTIE, pas celle que l'objet porte au retour.
+  const etat = { serveur: {} };
+  const reseau = faireFetch(etat);
+  let liberer;
+  const accuse = new Promise((suite) => { liberer = suite; });
+  let premierEnvoi = true;
+  const reseauLent = async (url, options = {}) => {
+    const reponse = await reseau(url, options); // le serveur a reçu…
+    if (options.method === 'PUT' && premierEnvoi) { premierEnvoi = false; await accuse; } // … mais son accusé traîne
+    return reponse;
+  };
+  const s = creerStockage({ fetch: reseauLent, localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  p.serie = 1;
+  const premier = s.enregistrer(p);
+  await new Promise((suite) => setTimeout(suite, 5)); // deux dates différentes, à la milliseconde
+  p.serie = 2;
+  const second = s.enregistrer(p); // l'élève a répondu de nouveau : même objet, nouvelle date
+  liberer();
+  assert.equal(await premier, true);
+  assert.equal(await second, true, 'le second envoi part de la date du premier : pas de conflit');
+  assert.equal(etat.serveur.serie, 2);
+  assert.equal(etat.appels.filter((a) => a.methode === 'PUT').length, 2);
 });

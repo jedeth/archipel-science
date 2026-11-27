@@ -22,7 +22,7 @@
 import { creerHasard } from './hasard.js';
 import { NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
 import { diagnostiquer } from './erreurs.js';
-import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques, noterValidees } from './adaptatif.js';
+import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques, noterValidees, reunirValidees } from './adaptatif.js';
 import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
 import { creerStockage, creerStockageApercu, ConflitProgression } from './stockage.js';
 import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
@@ -64,6 +64,7 @@ const etat = {
   apercu: null,        // l'identifiant de l'enfant dont le parent regarde l'écran (rien ne s'enregistre), ou null
   classe: null,        // la classe de l'élève (« 4e »), ou null : elle décide des modèles physiques montrés
   asteroides: null,    // la partie bonus en cours (asteroides.js), ou null
+  porteDansLAdresse: false, // vrai tant que l'adresse porte encore « ?geste=… » lu au démarrage (tranche 18) : oublierLaPorte l'en retire
 };
 
 // ── Écrans ───────────────────────────────────────────────────────────────────
@@ -176,12 +177,21 @@ async function envoyerProgression() {
     if (!(e instanceof ConflitProgression)) throw e;
     // Déjà migrée par stockage.js (une réinitialisation peut la laisser en version 1).
     etat.progression = e.progressionServeur;
-    mettreAJourAcquis(etat.progression); // une version sans champ creature ou sans validees reste lisible
+    const acquis = mettreAJourAcquis(etat.progression); // une version sans champ creature ou sans validees reste lisible
     etat.session = [];
     rendreEntete();
     afficherRetour({ juste: false, message: 'Ta progression a avancé sur un autre appareil : on reprend à partir de là.' }, false);
     $('valider').hidden = true;
     $('suivant').hidden = false;
+    // Une étape dorée ne redevient jamais grise (relecture de la tranche 18) :
+    // stockage.js a reporté dans la version reprise celles que la page avait
+    // (valideesRendues). Le serveur ne les a pas encore, et c'est chez lui que
+    // la carte du jeu les lit : on lui renvoie donc la version reprise, tout de
+    // suite. Le retour à la carte attend cet envoi (sauvegardeEnCours le couvre).
+    // Un second conflit : la version du serveur reste, le prochain envoi réglera.
+    if (e.valideesRendues.length > 0 || acquis.validees.length > 0) {
+      await stockage.enregistrer(etat.progression).catch(() => {});
+    }
   }
 }
 
@@ -411,6 +421,7 @@ function rendreDevoirs() {
 /** Restreint l'engin au périmètre du devoir, à partir de l'item suivant. */
 function travaillerDevoir(devoir) {
   etat.perimetre = { devoir, niveaux: devoir.niveaux, competences: devoir.competences };
+  oublierLaPorte();
   $('atelier-actif').hidden = true;
   rendreDevoirs();
   nouvelItem();
@@ -498,6 +509,7 @@ function rendreGestes() {
  */
 function travaillerGeste(code, retourCarte = null) {
   etat.perimetre = retourCarte ? { geste: code, porte: retourCarte } : { geste: code };
+  oublierLaPorte(); // sans effet à l'ouverture par la porte elle-même (demarrer ne lève le drapeau qu'après)
   $('devoir-actif').hidden = true;
   $('atelier-actif').hidden = false;
   $('atelier-actif-texte').textContent = `${retourCarte ? 'Étape de la carte' : 'Atelier'} : ${nomDuGeste(code)}`;
@@ -505,6 +517,9 @@ function travaillerGeste(code, retourCarte = null) {
   montrerEcran('jeu');
   nouvelItem();
 }
+
+/** Vrai entre l'appui sur « Revenir à la carte » et le départ de la page. */
+let retourCarteEnCours = false;
 
 /**
  * Revient à la carte du jeu de sciences, par l'adresse que la porte a acceptée.
@@ -518,9 +533,43 @@ function travaillerGeste(code, retourCarte = null) {
  */
 async function revenirALaCarte() {
   const adresse = etat.perimetre?.porte;
-  if (!adresse) return;
+  if (!adresse || retourCarteEnCours) return; // un second appui pendant l'attente ne fait rien
+  montrerRetourCarteEnCours(true);
   await Promise.race([sauvegardeEnCours, new Promise((suite) => setTimeout(suite, ATTENTE_RETOUR_CARTE_MS))]);
   location.href = adresse;
+}
+
+/**
+ * Montre, ou efface, l'attente du retour à la carte sur ses deux boutons (le
+ * bandeau et le bilan) : pendant l'envoi, qui peut durer quatre secondes sur
+ * un mauvais réseau, l'élève voit que son appui a été pris.
+ * On l'efface quand le navigateur ressort cette page de sa mémoire (touche
+ * « précédent » depuis la carte) : sans cela, les boutons resteraient éteints.
+ * Reçoit : enCours (booléen). Renvoie : rien.
+ */
+function montrerRetourCarteEnCours(enCours) {
+  retourCarteEnCours = enCours;
+  for (const id of ['retour-carte', 'bilan-carte']) {
+    $(id).disabled = enCours;
+    $(id).textContent = enCours ? 'Retour à la carte…' : 'Revenir à la carte';
+  }
+}
+
+/**
+ * Retire la porte de l'adresse (« ?geste=…&retour=… ») dès que l'élève quitte
+ * l'étape de la carte pour autre chose : sans cela, recharger la page le
+ * ramènerait dans l'étape qu'il vient de quitter. Les autres paramètres de
+ * l'adresse ne sont pas touchés, et rien ne se passe si la page n'a pas été
+ * ouverte par la porte.
+ * Reçoit : rien. Renvoie : rien.
+ */
+function oublierLaPorte() {
+  if (!etat.porteDansLAdresse) return;
+  etat.porteDansLAdresse = false;
+  const adresse = new URL(location.href);
+  adresse.searchParams.delete('geste');
+  adresse.searchParams.delete('retour');
+  history.replaceState(null, '', adresse.pathname + adresse.search + adresse.hash);
 }
 
 // ── Le détour d'un exercice de physique (tranche 11) ─────────────────────────
@@ -541,6 +590,7 @@ function travaillerDetour() {
   const routage = etat.progression.routage_en_cours;
   if (!routage) return;
   etat.perimetre = { geste: routage.geste, detour: true };
+  oublierLaPorte();
   $('devoir-actif').hidden = true;
   $('atelier-actif').hidden = true;
   $('detour-actif').hidden = false;
@@ -613,6 +663,7 @@ function rendreReprise() {
 /** Quitte l'atelier : retour au tirage ordinaire. */
 function quitterAtelier() {
   etat.perimetre = null;
+  oublierLaPorte();
   $('atelier-actif').hidden = true;
   nouvelItem();
 }
@@ -746,6 +797,10 @@ function brancherReglages() {
     try {
       const importee = stockage.importer(await fichier.text());
       if (!confirm('Remplacer la progression actuelle par celle du fichier ?')) return;
+      // Le fichier remplace tout, sauf les étapes dorées : celles de la
+      // progression qu'on quitte sont gardées, comme après une réinitialisation
+      // (une étape dorée le reste pour toujours, choix du 27/11).
+      reunirValidees(importee, etat.progression);
       etat.progression = importee;
       mettreAJourAcquis(etat.progression); // un export sans champ creature ou sans validees reste lisible
       await sauvegarder();
@@ -852,6 +907,7 @@ async function demarrer() {
   $('quitter-atelier').addEventListener('click', quitterAtelier);
   $('retour-carte').addEventListener('click', revenirALaCarte);
   $('bilan-carte').addEventListener('click', revenirALaCarte);
+  window.addEventListener('pageshow', (evenement) => { if (evenement.persisted) montrerRetourCarteEnCours(false); });
   physique = preparerPhysique({
     hasard,
     progression: () => etat.progression, // une fonction : un conflit de sauvegarde la remplace
@@ -906,8 +962,12 @@ async function demarrer() {
   const porte = etat.apercu ? null : lireLaPorte(location.search);
   if (porte) travaillerGeste(porte.geste, porte.retour);
   else nouvelItem();
+  etat.porteDansLAdresse = Boolean(porte); // après l'ouverture : tout autre atelier, devoir ou détour retirera la porte de l'adresse
   // Le rattrapage a noté des compétences : la carte les lit sur le serveur, on
-  // les y envoie maintenant (une fois par élève, la toute première fois).
+  // les y envoie maintenant. En pratique une seule fois par élève, au premier
+  // chargement après la tranche 18 ; si cet envoi échoue, le chargement suivant
+  // recommence (le rattrapage relit les mêmes fenêtres), et c'est sans effet
+  // quand il n'y a plus rien à noter.
   if (acquisAuChargement.validees.length > 0) await sauvegarder();
 }
 

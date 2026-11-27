@@ -185,6 +185,8 @@ button, input, select { font: inherit; color: inherit; }
 /* Les boutons du bilan : côte à côte s'il y a la place, l'un sous l'autre sur un téléphone (tranche 18 : le retour à la carte). */
 .actions-bilan { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions-bilan .secondaire { margin-left: 0; }
+/* Le retour à la carte attend la sauvegarde : pendant ce temps le bouton est éteint, et ça se voit. */
+.actions-bilan button:disabled { opacity: 0.55; }
 
 /* Carte */
 .niveau { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px 16px; margin-bottom: 12px; background: var(--fond-carte); }
@@ -275,8 +277,11 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .devoirs .devoir button { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
 .devoir-actif { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px dashed var(--accent); font-size: 0.95rem; }
 .devoir-actif button { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 4px 0; white-space: nowrap; }
-/* Deux sorties dans le bandeau de l'atelier (tranche 18 : la carte, ou l'écran ordinaire) : l'une sous l'autre, à droite. */
-.devoir-actif .sorties { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+/* Deux sorties dans le bandeau de l'atelier (tranche 18 : la carte, ou l'écran ordinaire) : l'une sous l'autre, à droite.
+   Chacune fait 44 px de haut, séparées de 4 px : deux liens serrés l'un sous l'autre se touchaient du même doigt (relecture). */
+.devoir-actif .sorties { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.devoir-actif .sorties button { min-height: 44px; padding: 10px 0 10px 12px; }
+.devoir-actif .sorties button:disabled { color: var(--texte-doux); text-decoration: none; }
 
 /* ── Physique : racines, fractions, champ de calcul (tranche 8) ───────────── */
 /* Une racine : le signe √ devant, une barre au-dessus de ce qu'elle couvre.

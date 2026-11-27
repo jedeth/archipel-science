@@ -20,7 +20,7 @@
 // `fetch` et `localStorage` sont injectables : les tests tournent en Node,
 // sans navigateur, avec des versions factices.
 
-import { creerProgression } from './adaptatif.js';
+import { creerProgression, reunirValidees } from './adaptatif.js';
 import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
 
 /** La clé du localStorage où dort la progression d'un compte. */
@@ -30,11 +30,18 @@ export function cleLocale(identifiant) {
 /** La clé posée quand un envoi au serveur a échoué et doit être retenté. */
 export const CLE_ATTENTE = 'algebre.envoiEnAttente';
 
-/** Levée quand le serveur a une version plus récente : elle la transporte. */
+/**
+ * Levée quand le serveur a une version plus récente : elle la transporte.
+ * `valideesRendues` : les étapes dorées que la page avait et que le serveur
+ * n'a pas encore (tranche 18). Elles sont déjà dans `progressionServeur` ;
+ * si la liste n'est pas vide, la page doit renvoyer cette progression pour
+ * que le serveur, et donc la carte du jeu, les voie.
+ */
 export class ConflitProgression extends Error {
-  constructor(progressionServeur) {
+  constructor(progressionServeur, valideesRendues = []) {
     super('Le serveur a une progression plus récente.');
     this.progressionServeur = progressionServeur;
+    this.valideesRendues = valideesRendues;
   }
 }
 
@@ -104,6 +111,12 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
    * l'attente) si le réseau manque ; lève ConflitProgression sur un 409.
    */
   async function envoyer(p) {
+    // La date qui part, retenue MAINTENANT : la page redate le même objet à
+    // chaque réponse. Sur un réseau lent, la réponse suivante arrive avant
+    // l'accusé de celle-ci ; relire `p.modifieLe` au retour donnerait alors au
+    // serveur une base qu'il n'a jamais reçue, et l'envoi suivant passerait
+    // pour un conflit (trouvé par le banc de captures de la tranche 18).
+    const dateEnvoyee = p.modifieLe ?? '';
     let reponse;
     try {
       reponse = await fetch('/api/progression', {
@@ -123,7 +136,11 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       // qui reprennent une progression après un conflit (la page de jeu, le
       // défi, l'atelier à venir). Si elle n'a même pas la forme d'une
       // progression, on la rend telle quelle : la page saura dire « illisible ».
-      throw new ConflitProgression(estProgression(serveur) ? migrerProgression(serveur) : serveur);
+      if (!estProgression(serveur)) throw new ConflitProgression(serveur);
+      // On reprend la version du serveur, mais une étape dorée ne redevient
+      // jamais grise : celles de la progression refusée y sont reportées.
+      const reprise = migrerProgression(serveur);
+      throw new ConflitProgression(reprise, reunirValidees(reprise, p));
     }
     if (reponse.status === 401) {
       // Session expirée : ce n'est pas une panne, rien à renvoyer plus tard
@@ -135,7 +152,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
       return false;
     }
-    base = p.modifieLe ?? '';
+    base = dateEnvoyee;
     try { localStorage.removeItem(CLE_ATTENTE); } catch { /* tant pis */ }
     return true;
   }
@@ -151,6 +168,10 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
    * Charge la progression : la plus récente du local et du serveur (par
    * `modifieLe`), une neuve si rien n'existe. Si le local est plus récent,
    * c'est qu'un envoi a été manqué : on le pousse au passage.
+   * Les étapes dorées (tranche 18) sont réunies avant de choisir : celle des
+   * deux copies qu'on écarte ne les emporte pas avec elle. Si le serveur est
+   * le plus récent et qu'il lui en manque (validées sans réseau), on les lui
+   * envoie tout de suite, parce que la carte du jeu les lit chez lui.
    */
   async function charger() {
     const local = lireLocal();
@@ -159,8 +180,14 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     if (!serveur) return local;
     if (!local) return serveur;
     if ((local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
-      try { await envoyerEnOrdre(local); } catch { return serveur; }
+      reunirValidees(local, serveur); // avant l'envoi : le local ne doit pas effacer une étape validée ailleurs
+      try { await envoyerEnOrdre(local); } catch { reunirValidees(serveur, local); return serveur; }
       return local;
+    }
+    if (reunirValidees(serveur, local).length > 0) {
+      // Un conflit ici est rare (le serveur vient d'être lu) : on rend la
+      // progression réunie, et le prochain enregistrement de la page réglera le reste.
+      try { await enregistrer(serveur); } catch { /* voir ci-dessus */ }
     }
     return serveur;
   }

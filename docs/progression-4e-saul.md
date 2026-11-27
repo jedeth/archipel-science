@@ -48,8 +48,9 @@ formule P = F × v vient au lycée. On s'en tiendra donc à P = E / t.
 - **Niveau 1, distributivité simple** (DIST, SIGNE) : exactement la 4e.
 - **Niveau 2, double distributivité** (DOUBLE, SIGNE) : ce qu'il fait en classe en ce moment.
 - **Niveau 3, facteur commun** : factoriser une somme, au programme de 4e.
-- Les niveaux 4 à 7 (identités remarquables, forme canonique) relèvent de la 3e et du lycée. Ils
-  restent verrouillés tant que les précédents ne sont pas maîtrisés : rien à changer.
+- Les niveaux 4 à 7 (identités remarquables, forme canonique) relèvent de la 3e et du lycée. Le
+  mélange de Jouer ne les propose pas tant que les précédents ne sont pas maîtrisés. Depuis la
+  tranche 18 (27/11), il n'y a plus de verrou : Saul peut les essayer depuis l'onglet Gestes.
 - À l'atelier, **isoler dans un produit ou un quotient** (y = k·x → x = y/k) est le geste
   d'équation dont Saul aura besoin pour P = U × I.
 - L'onglet Physique ne propose que la **chute libre**, un modèle de Terminale qui suppose les

@@ -204,6 +204,37 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
  * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
  * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
  */
+/**
+ * Réunit les étapes dorées de deux copies de la progression d'un même élève.
+ * Pourquoi : la page ne garde qu'UNE progression, et il arrive qu'elle en
+ * remplace une par une autre (conflit de sauvegarde, copie locale contre copie
+ * du serveur, import d'un fichier). Sans cette réunion, une étape validée dans
+ * la copie écartée redevenait grise sur la carte. Avec elle, `validees` ne
+ * rétrécit jamais, même d'un appareil à l'autre (relecture de la tranche 18).
+ * Une étape présente des deux côtés garde sa date la plus ancienne.
+ * Reçoit : progression — celle qu'on garde, modifiée sur place ;
+ *          autre — celle qu'on écarte (elle n'est pas modifiée ; n'importe
+ *          quoi d'illisible est simplement ignoré).
+ * Renvoie : les codes que `progression` n'avait pas, dans l'ordre de `autre`.
+ */
+export function reunirValidees(progression, autre) {
+  const estObjet = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  if (!estObjet(progression.validees)) progression.validees = {}; // champ absent ou abîmé : on repart d'un objet vide
+  const validees = progression.validees;
+  const rendues = [];
+  if (!estObjet(autre) || !estObjet(autre.validees)) return rendues;
+  for (const [code, date] of Object.entries(autre.validees)) {
+    if (typeof date !== 'string') continue; // une date est un texte ISO : le reste ne vient pas de l'appli
+    if (!Object.hasOwn(validees, code)) {
+      validees[code] = date;
+      rendues.push(code);
+    } else if (typeof validees[code] !== 'string' || date < validees[code]) {
+      validees[code] = date; // les dates ISO se comparent comme du texte : la plus ancienne reste
+    }
+  }
+  return rendues;
+}
+
 function joursSansPratique(progression, code, maintenant) {
   const dates = (progression.competences[code]?.tentatives ?? [])
     .map((t) => Date.parse(t.date))
@@ -404,7 +435,16 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
   const { modeForce = null, historique = progression.historique, partHabillee = null } = options;
   const geste = gesteParCode(code);
   if (geste.famille === 'algebre') {
-    return choisirItem(progression, hasard, { modeForce, historique, competences: [code], niveauxLibres: niveauxDuGesteHorsSentier(progression, code) });
+    const horsSentier = niveauxDuGesteHorsSentier(progression, code);
+    const item = choisirItem(progression, hasard, { modeForce, historique, competences: [code], niveauxLibres: horsSentier });
+    // Hors du sentier, l'essai ne compte que pour le geste choisi. Un gabarit
+    // peut entraîner deux compétences (la double distributivité entraîne aussi
+    // « le signe », qui est du niveau 1) : sans cette ligne, quatre essais ratés
+    // d'une étape lointaine abîmaient la fenêtre d'une compétence du sentier et
+    // reculaient l'ouverture du niveau suivant (relecture de la tranche 18).
+    // On remplace la liste de l'ITEM, jamais celle du gabarit.
+    if (horsSentier) item.competences = [code];
+    return item;
   }
 
   const { nus: tousNus, habilles } = gabaritsDuGeste(code);

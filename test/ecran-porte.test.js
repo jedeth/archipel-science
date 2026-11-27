@@ -78,3 +78,50 @@ test('la porte est lue au démarrage, et l’aperçu du parent ne l’ouvre pas'
   assert.match(ecran, /import \{ lireLaPorte \} from '\.\/porte\.js';/);
   assert.match(ecran, /etat\.apercu \? null : lireLaPorte\(location\.search\)/);
 });
+
+// ── Relecture de la tranche 18 ───────────────────────────────────────────────
+// Le comportement lui-même est prouvé ailleurs : la réunion des étapes dorées dans
+// adaptatif.test.js et stockage.test.js, l'écran par le banc de captures (conflit
+// provoqué, réseau ralenti, adresse relue). Ici, on garde seulement les branchements
+// de la page, qui se déferaient sans qu'aucun de ces tests ne le voie.
+
+/** Le corps d'une fonction de interface.js, de sa déclaration à la première accolade fermante en début de ligne. */
+function corpsDe(declaration) {
+  const i = ecran.indexOf(declaration);
+  assert.ok(i >= 0, `interface.js contient ${declaration}`);
+  return ecran.slice(i, ecran.indexOf('\n}\n', i));
+}
+
+test('relecture T18 : après un conflit, la page renvoie les étapes dorées que le serveur n’a pas', () => {
+  const envoi = corpsDe('async function envoyerProgression()');
+  assert.match(envoi, /e\.valideesRendues\.length > 0/);
+  const reprise = envoi.indexOf('etat.progression = e.progressionServeur');
+  const renvoi = envoi.indexOf('await stockage.enregistrer(etat.progression).catch(', reprise);
+  assert.ok(reprise > 0 && renvoi > reprise, 'on reprend la version du serveur, PUIS on la lui renvoie complétée');
+});
+
+test('relecture T18 : un import garde les étapes dorées de la progression qu’il remplace', () => {
+  const reunion = ecran.indexOf('reunirValidees(importee, etat.progression)');
+  const remplacement = ecran.indexOf('etat.progression = importee');
+  assert.ok(reunion > 0 && remplacement > reunion, 'la réunion se fait avant le remplacement');
+});
+
+test('relecture T18 : le retour à la carte ne se lance qu’une fois, et le dit pendant l’attente', () => {
+  const retour = corpsDe('async function revenirALaCarte()');
+  assert.match(retour, /retourCarteEnCours\) return/);
+  assert.ok(retour.indexOf('montrerRetourCarteEnCours(true)') < retour.indexOf('await Promise.race'), 'le bouton s’éteint avant l’attente');
+  // Revenue de la carte par « précédent », la page rallume ses boutons.
+  assert.match(ecran, /addEventListener\('pageshow', \(evenement\) => \{ if \(evenement\.persisted\) montrerRetourCarteEnCours\(false\); \}\)/);
+});
+
+test('relecture T18 : quitter l’étape de la carte retire la porte de l’adresse, sans toucher au reste', () => {
+  for (const sortie of ['function travaillerGeste(code, retourCarte = null)', 'function travaillerDevoir(devoir)', 'function travaillerDetour()', 'function quitterAtelier()']) {
+    assert.match(corpsDe(sortie), /oublierLaPorte\(\)/, `${sortie} oublie la porte`);
+  }
+  const oubli = corpsDe('function oublierLaPorte()');
+  assert.match(oubli, /if \(!etat\.porteDansLAdresse\) return;/, 'rien ne bouge si la page n’a pas été ouverte par la porte');
+  assert.deepEqual(oubli.match(/searchParams\.delete\('(\w+)'\)/g), ["searchParams.delete('geste')", "searchParams.delete('retour')"], 'seuls les deux paramètres de la porte partent');
+  // Le drapeau n'est levé qu'APRÈS l'ouverture par la porte : sinon elle s'effacerait elle-même.
+  const demarrage = ecran.slice(ecran.indexOf('const porte = etat.apercu ? null : lireLaPorte'));
+  assert.ok(demarrage.indexOf('travaillerGeste(porte.geste, porte.retour)') < demarrage.indexOf('etat.porteDansLAdresse = Boolean(porte)'));
+});
