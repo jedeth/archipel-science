@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { CARTES, CARTE_PAR_ID } from "./chimiodex.js";
 import {
-  encreSur, lignesDeTexte, morceauxDeFormule, rectoDe, versoDe, tuileDe, albumDe, FAMILLES_DE_L_ALBUM, NOMBRE_DE_CARTES, STYLES_D_ENCADRE
+  encreSur, lignesDeTexte, morceauxDeFormule, rectoDe, versoDe, tuileDe, albumDe, FAMILLES_DE_L_ALBUM, NOMBRE_DE_CARTES, STYLES_D_ENCADRE,
+  modele3DDe, commenceEn3D
 } from "./chimiodex-cartes.js";
 
 const COULEUR = /^#[0-9a-f]{6}$/i;
@@ -194,5 +195,43 @@ describe("l'album", () => {
       const mots = tuileDe(carte).indice.toLowerCase().split(/[\s·]+/);
       expect(mots, carte.id).not.toContain(carte.nom.toLowerCase());
     }
+  });
+});
+
+describe("le modèle en volume (étape 4)", () => {
+  const AVEC_MODELE = CARTES.filter((carte) => modele3DDe(carte) !== null);
+
+  it("les dix-huit cartes de molécule ont un modèle, les trente et une autres n'en ont pas", () => {
+    expect(AVEC_MODELE).toHaveLength(18);
+    expect(AVEC_MODELE.every((carte) => carte.famille === "molecule" || carte.famille === "molecule-evolution")).toBe(true);
+    expect(modele3DDe(CARTE_PAR_ID["hydrogene-0"])).toBeNull();
+    expect(modele3DDe(CARTE_PAR_ID["reaction-combustion-h2"])).toBeNull();
+    expect(modele3DDe(CARTE_PAR_ID["energie-chaleur"])).toBeNull();
+  });
+
+  it("le modèle compte les atomes de la formule de la carte", () => {
+    for (const carte of AVEC_MODELE) {
+      const comptes = {};
+      for (const atome of modele3DDe(carte).atomes) { comptes[atome.symbole] = (comptes[atome.symbole] ?? 0) + 1; }
+      expect(comptes, carte.id).toEqual(carte.chimie.atomes);
+    }
+  });
+
+  it("une carte de lignée prend la forme de la molécule dont elle est l'évolution", () => {
+    expect(modele3DDe(CARTE_PAR_ID["mol-h2o-2"])).toEqual(modele3DDe(CARTE_PAR_ID["mol-h2o"]));
+    expect(modele3DDe(CARTE_PAR_ID["mol-ch4-1"])).toEqual(modele3DDe(CARTE_PAR_ID["mol-ch4"]));
+    expect(modele3DDe(CARTE_PAR_ID["mol-co2-3"])).toEqual(modele3DDe(CARTE_PAR_ID["mol-co2"]));
+  });
+
+  it("le modèle d'une carte n'est préparé qu'une fois", () => {
+    expect(modele3DDe(CARTE_PAR_ID["mol-nh3"])).toBe(modele3DDe(CARTE_PAR_ID["mol-nh3"]));
+  });
+
+  it("une carte Molécule s'ouvre sur la 3D, une carte de lignée sur son dessin", () => {
+    expect(CARTES.filter(commenceEn3D).map((carte) => carte.id).sort()).toEqual(
+      CARTES.filter((carte) => carte.famille === "molecule").map((carte) => carte.id).sort()
+    );
+    expect(commenceEn3D(CARTE_PAR_ID["mol-ch4-1"])).toBe(false);
+    expect(commenceEn3D(CARTE_PAR_ID["oxygene-0"])).toBe(false);
   });
 });

@@ -10,6 +10,7 @@
     - rectoDe(carte)  : ce que montre la face avant ;
     - versoDe(carte)  : ce que montre la fiche de révision, ou null si la carte n'a qu'une face ;
     - albumDe(cartes gagnées) : les cinq familles de l'album, tuile par tuile.
+    - modele3DDe(carte) : le modèle en volume d'une carte de molécule (étape 4), ou null ;
   Le dessin est dans src/composants/CarteChimiodex.svelte et src/episodes/labo/Album.svelte.
 
   POURQUOI SÉPARER ? Une carte du fichier YAML a des champs facultatifs, des valeurs par
@@ -22,6 +23,7 @@
   cartes de l'archive : la pastille des points, la formule à côté du nom, la recette.
 */
 import { CARTES, CARTE_PAR_ID, ELEMENTS_DU_CHIMIODEX, SENTIER } from "./chimiodex.js";
+import { preparerLeModele } from "./molecule-3d.js";
 
 // ---- Les couleurs --------------------------------------------------------------------------
 
@@ -125,6 +127,41 @@ function recetteDe(carte) {
     const fond = CARTE_PAR_ID[ELEMENTS_DU_CHIMIODEX[symbole].carte].couleur;
     return { symbole, nombre, fond, encre: encreSur(fond) };
   });
+}
+
+/*
+  LE MODÈLE EN VOLUME D'UNE CARTE (étape 4). Sur l'écran, l'illustration d'une carte de
+  molécule peut montrer la molécule en 3D : src/lib/molecule-3d.js fait les calculs,
+  src/composants/Molecule3D.svelte le dessin.
+
+  Rend le modèle prêt à dessiner, ou null si la carte n'est pas une molécule.
+    - Une carte Molécule porte la place de ses atomes dans ses données (chimie.geometrie).
+    - Une carte de lignée (« Méthane, niveau 1 ») ne la répète pas : elle dit de quelle
+      molécule elle est l'évolution (champ « molecule »), et on prend la forme de celle-là.
+  Le modèle d'une carte est préparé une seule fois, puis gardé dans DEJA_PREPARES.
+*/
+const DEJA_PREPARES = new Map();
+
+export function modele3DDe(carte) {
+  if (!estUneMolecule(carte)) { return null; }
+  if (!DEJA_PREPARES.has(carte.id)) {
+    const source = carte.chimie?.geometrie ? carte : CARTE_PAR_ID[carte.molecule];
+    const chimie = source?.chimie;
+    DEJA_PREPARES.set(carte.id, chimie?.geometrie && chimie?.liaisons ? preparerLeModele(chimie.geometrie, chimie.liaisons) : null);
+  }
+  return DEJA_PREPARES.get(carte.id);
+}
+
+/*
+  QUE MONTRE LE CADRE DE L'ILLUSTRATION QUAND LA CARTE S'OUVRE ? Un bouton permet toujours
+  de passer de l'un à l'autre ; ici, on choisit seulement par quoi commencer.
+    - Une carte Molécule commence par la 3D : c'est la récompense, la vraie forme de ce
+      qu'on vient d'assembler.
+    - Une carte de lignée commence par son dessin : c'est LUI qui porte ce que le niveau
+      révèle (l'angle, les charges δ+ et δ-, l'infrarouge). La 3D reste à un bouton de là.
+*/
+export function commenceEn3D(carte) {
+  return carte.famille === "molecule" && modele3DDe(carte) !== null;
 }
 
 /*

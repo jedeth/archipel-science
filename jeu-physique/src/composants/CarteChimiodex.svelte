@@ -31,11 +31,18 @@
   POUR LA RETOURNER : on touche la carte, ou le bouton placé dessous. Le bouton est là pour
   le clavier et les lecteurs d'écran, qui ne « touchent » pas une image. Les cartes de
   molécule n'ont qu'une face pour l'instant : elles ne se retournent pas, et n'ont pas de bouton.
+
+  LA MOLÉCULE EN 3D (étape 4). Une carte imprimée ne peut montrer qu'un dessin. Sur l'écran,
+  le cadre de l'illustration d'une carte de molécule montre la molécule en volume : elle
+  tourne, et on tourne autour au doigt (src/composants/Molecule3D.svelte). Un bouton, sous
+  la carte, repasse au dessin imprimé, et inversement. Il est SOUS la carte et non dans le
+  cadre : là, il aurait caché les légendes écrites dans les coins de certains dessins.
 -->
 <script>
   import "../polices/polices-chimiodex.css";
-  import { rectoDe, versoDe, morceauxDeFormule } from "../lib/chimiodex-cartes.js";
+  import { rectoDe, versoDe, morceauxDeFormule, modele3DDe, commenceEn3D } from "../lib/chimiodex-cartes.js";
   import { dessinDe } from "../lib/chimiodex-illustrations.js";
+  import Molecule3D from "./Molecule3D.svelte";
 
   let {
     carte,                         // une carte de CARTES (src/lib/chimiodex.js)
@@ -59,6 +66,21 @@
     // le dessin de l'ancienne carte ne doit pas se poser sur la nouvelle.
     return () => { toujoursLaMemeCarte = false; };
   });
+
+  // ---- La molécule en 3D -----------------------------------------------------------------
+  // « modele » vaut null pour une carte qui n'est pas une molécule : rien ne change pour elle.
+  let modele = $derived(modele3DDe(carte));
+
+  // Ce que le joueur a choisi de voir, et pour quelle carte : { id, en3D }. Tant qu'il n'a
+  // rien choisi pour CETTE carte, c'est commenceEn3D qui décide (la 3D pour une carte
+  // Molécule, le dessin pour une carte de lignée). Retenir l'id évite qu'un choix fait
+  // sur une carte ne s'applique à la suivante.
+  let choix = $state(null);
+  let en3D = $derived(modele !== null && (choix?.id === carte.id ? choix.en3D : commenceEn3D(carte)));
+
+  function changerDeVue() {
+    choix = { id: carte.id, en3D: !en3D };
+  }
 
   // ---- Retourner -------------------------------------------------------------------------
   function retourner() {
@@ -198,7 +220,14 @@
 
           <!-- Le dessin vient d'un fichier du jeu (chimiodex/illustrations/), vérifié par un
                test : c'est le seul endroit de la carte où du code HTML est posé tel quel. -->
-          <div class="illus" style:background={recto.fondIllustration} aria-hidden="true">{@html dessin}</div>
+          <div class="illus" style:background={recto.fondIllustration}>
+            {#if en3D}
+              <!-- enPause : inutile de faire tourner une molécule qu'on ne voit pas. -->
+              <Molecule3D {modele} enPause={retournee} />
+            {:else}
+              <div class="dessin" aria-hidden="true">{@html dessin}</div>
+            {/if}
+          </div>
 
           {#if recto.recette}
             <div class="recette">
@@ -271,6 +300,14 @@
   {#if verso}
     <button type="button" class="retourner" onclick={retourner}>
       <span aria-hidden="true">↻</span> {retournee ? "Revoir le recto" : "Retourner la carte"}
+    </button>
+  {/if}
+
+  <!-- Sous une carte de molécule : passer de la 3D au dessin imprimé, et inversement.
+       Caché quand c'est le verso qu'on regarde : l'illustration est de l'autre côté. -->
+  {#if modele && !retournee}
+    <button type="button" class="changer-de-vue" onclick={changerDeVue}>
+      {en3D ? "Voir le dessin de la carte" : "Voir la molécule en 3D"}
     </button>
   {/if}
 </div>
@@ -469,6 +506,10 @@
     overflow: hidden;
   }
   .molecule .illus { height: calc(292 * var(--u) * var(--i)); }
+  .dessin {
+    width: 100%;
+    height: 100%;
+  }
   /* :global : le dessin est posé par {@html}, Svelte ne le « voit » pas dans ce fichier. */
   .illus :global(svg) {
     display: block;
@@ -682,8 +723,8 @@
     text-align: right;
   }
 
-  /* ---- Le bouton sous la carte ---- */
-  .retourner {
+  /* ---- Les boutons sous la carte : la retourner, changer de vue (3D ou dessin) ---- */
+  .retourner, .changer-de-vue {
     min-height: 40px;
     padding: 6px 14px;
     border: 0;
@@ -694,7 +735,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .retourner:focus-visible {
+  .retourner:focus-visible, .changer-de-vue:focus-visible {
     outline: 3px solid var(--action);
     outline-offset: 2px;
   }

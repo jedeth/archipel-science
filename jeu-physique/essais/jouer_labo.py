@@ -145,6 +145,7 @@ try:
         print("  les tuiles et la table ont laissé la place à la carte :", page.locator(".saisie").count() == 0 and page.locator(".atome").count() == 0)
         print("  c'est une vraie carte, nouvelle dans le Chimiodex :", page.locator(".gain .chimiodex-carte").count() == 1 and "Nouvelle carte dans ton Chimiodex !" in t and compte() == 6)
         print("  une carte Molécule n'a pas de verso : pas de bouton pour la retourner :", page.locator("button.retourner").count() == 0)
+        print("  elle montre la molécule en 3D, avec son bouton pour revoir le dessin :", page.locator(".gain .molecule-3d circle.boule").count() == 2 and page.locator("button.changer-de-vue").inner_text().strip() == "Voir le dessin de la carte")
         print("  le bouton « Défi suivant » est visible sans défiler :", visible("main .bouton-principal"))
         photo("01c-carte-gagnee")
         suivant()
