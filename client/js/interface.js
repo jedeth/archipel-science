@@ -6,11 +6,12 @@
 // de saisie, la fait juger par le diagnostic, enregistre le résultat et
 // sauvegarde. Un réglage mémorisé sur l'appareil peut forcer le mode. Elle
 // montre aussi le dragon (en-tête, Carte), demande son nom au premier
-// lancement et ouvre le moment d'évolution quand un stade est gagné. Sept écrans : le jeu, la
+// lancement et ouvre le moment d'évolution quand un stade est gagné. Huit écrans : le jeu, la
 // physique (des exercices de chute libre en étapes, et la fiche du modèle : tranche 10, portés
 // par ecran-physique.js), la carte de progression, les gestes (la liste des gestes, et
 // l'atelier d'un geste, qui rejoue l'écran de jeu restreint à ce geste, tranche 8), les
-// réglages, et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
+// réglages, le jeu de sciences (une simple porte vers un autre projet, servi sous /jeu-physique/ :
+// montrerOngletSciences), et le défi (ouvert depuis la Carte, porté par defi.js). Aucune horloge visible : le temps de
 // réponse est mesuré en silence, pour l'engin et, plus tard, la page parent.
 //
 // À lire après saisie.js, creature.js et defi.js : ce fichier est le dernier de la couche cliente.
@@ -81,6 +82,25 @@ function montrerEcran(nom) {
     $('reglage-nom-creature').value = etat.progression.creature.nom ?? '';
   }
   if (nom === 'physique') physique.ouvrir(); // l'onglet Problèmes : l'accueil à jour, ou le détour en cours
+}
+
+/**
+ * L'onglet « Jeu de sciences » (27/11/2026) : la porte du jeu de sciences, un autre
+ * projet de Jérôme que le serveur sert sous /jeu-physique/. L'onglet est caché au
+ * départ (index.html) et n'apparaît que si le serveur a bien le jeu : on le lui
+ * demande une fois, par une requête HEAD (elle ne télécharge pas la page, elle dit
+ * seulement si elle existe). Il apparaît pour TOUTES les classes : le jeu n'est pas
+ * rangé par classe, et un élève de CM2 n'avait aucune porte tant que la carte du jeu
+ * était dans l'onglet Problèmes, que sa classe ne voit pas.
+ * Reçoit : rien. Renvoie : une promesse, tenue quand la réponse est connue (hors
+ * ligne ou jeu absent : l'onglet reste caché, rien d'autre ne change).
+ */
+async function montrerOngletSciences() {
+  const present = await fetch('/jeu-physique/', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
+  if (!present) return;
+  document.querySelector('.onglets button[data-ecran="sciences"]').hidden = false;
+  // Un onglet de plus, et un nom long : les onglets passent sur deux rangées (style.css).
+  document.querySelector('.onglets').classList.add('deux-rangees');
 }
 
 function rendreEntete() {
@@ -740,6 +760,7 @@ async function demarrer() {
   // (décision du 16/11 : pas de chute libre en 4e). Sans classe, rien ne change.
   // L'onglet Problèmes (tranche 15) : visible dès qu'un modèle convient à la classe.
   document.querySelector('.onglets button[data-ecran="physique"]').hidden = modelesAccessibles(etat.classe).length === 0;
+  montrerOngletSciences(); // sans attendre : la page continue de se préparer pendant que le serveur répond
   surveillerSession();
   etat.progression = await stockage.charger();
   try {

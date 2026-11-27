@@ -125,27 +125,8 @@ export function preparerPhysique(options) {
       bloc.querySelector('.relire').addEventListener('click', () => ouvrirFiche(null, 'Revenir', () => montrerEcran('physique'), m.id));
       liste.append(bloc);
     }
-    ajouterCarteJeu(liste);
-  }
-
-  /**
-   * La carte du jeu de physique (tranche 16) : un autre projet de Jérôme,
-   * l'oscillateur harmonique, servi par le serveur sous /jeu-physique/. Il s'ouvre
-   * dans sa propre page (un lien, pas un cadre intégré). La carte n'apparaît que
-   * si le serveur a le jeu : on le lui demande une fois (une requête HEAD, sans
-   * télécharger la page), et on retient la réponse.
-   */
-  function ajouterCarteJeu(liste) {
-    etat.jeuDisponible ??= fetch('/jeu-physique/', { method: 'HEAD' }).then((r) => r.ok).catch(() => false);
-    etat.jeuDisponible.then((ok) => {
-      if (!ok || liste.querySelector('.carte-jeu')) return;
-      const bloc = document.createElement('article');
-      bloc.className = 'modele carte-jeu';
-      bloc.innerHTML = '<h3>Jeu de physique : l’oscillateur</h3>'
-        + '<p class="note">Un ressort, des masses, un chronomètre : un jeu en épisodes, où l’on mesure et calcule avant de découvrir les lois. Il s’ouvre dans sa propre page ; son bouton « Revenir aux exercices » ramène ici.</p>'
-        + '<div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/">Jouer</a></div>';
-      liste.append(bloc);
-    });
+    // La carte du jeu de physique (tranche 16) n'est plus ici : le jeu a son onglet,
+    // « Jeu de sciences », depuis le 27/11/2026 (index.html et interface.js).
   }
 
   /** L'onglet s'affiche : l'accueil à jour, ou le détour en cours. */
