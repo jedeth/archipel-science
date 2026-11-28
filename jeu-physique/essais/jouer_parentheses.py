@@ -448,8 +448,17 @@ try:
         # ------------------------------------------------------------ 7. l'onglet resté ouvert
         print("== 7. Un onglet du jeu resté ouvert pendant que le compte change")
 
+        # Fait croire à un onglet que le joueur vient d'y revenir (voir le mode d'emploi).
+        # Reçoit : l'onglet. Ne renvoie rien.
         def revenir_sur_l_onglet(onglet):
             onglet.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+        # Les étapes de l'île qu'un onglet donné montre traversées, par leur compétence.
+        # Reçoit : l'onglet. Renvoie : la liste des noms de compétence, dans l'ordre du sentier.
+        def dorees_dans(onglet):
+            def etat_dans(titre):
+                return onglet.locator("button.etape[aria-label^=\"" + titre + ",\"]").get_attribute("aria-label").split(", ")[-1]
+            return [nom for titre, nom in ETAPES if etat_dans(titre) == "traversé"]
 
         # Un premier enfant joue : deux étapes dorées. Son onglet du jeu reste ouvert.
         suivi(["DIST", "SIGNE"])
@@ -514,6 +523,28 @@ try:
         page.wait_for_timeout(400)
         print("  une autre clé écrite ailleurs ne touche pas à l'île :", dorees() == ["DIST", "SIGNE"] and hote.demandes == avant)
         appli.close()
+
+        # Un navigateur réglé pour interdire le carnet : le jeu tourne sans mémoire, et
+        # personne ne peut y laisser ni effacer de note. Revenir sur l'onglet ne doit donc
+        # pas éteindre l'île pendant que la réponse de l'appli se fait attendre.
+        sans_carnet = nav.new_context(viewport={"width": 384, "height": 750})
+        sans_carnet.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('carnet interdit'); } })")
+        muet = sans_carnet.new_page()
+        casses = []
+        muet.on("pageerror", lambda e: casses.append(str(e)[:200]))
+        suivi(["DIST", "SIGNE"])
+        muet.goto(AVEC_HOTE)
+        muet.wait_for_selector("button.etape")
+        muet.wait_for_timeout(900)
+        print("  sans carnet, l'île se dore d'après l'appli :", dorees_dans(muet) == ["DIST", "SIGNE"], dorees_dans(muet))
+        hote.attente = 1
+        revenir_sur_l_onglet(muet)
+        muet.wait_for_timeout(300)
+        print("  sans carnet, revenir sur l'onglet n'éteint pas l'île en attendant :", dorees_dans(muet) == ["DIST", "SIGNE"], dorees_dans(muet))
+        muet.wait_for_timeout(1300)
+        hote.attente = 0
+        print("  et la réponse arrivée la laisse dorée, sans rien casser :", dorees_dans(muet) == ["DIST", "SIGNE"] and casses == [], casses[:2])
+        sans_carnet.close()
 
         # Le jeu ouvert seul ne demande toujours rien, même quand on revient sur son onglet.
         ouvrir(JEU)

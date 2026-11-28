@@ -282,7 +282,7 @@ describe("interroger l'hôte", () => {
   it("personne n'est connecté (401) : pas de lecture, et l'ancienne est oubliée", async () => {
     // Le jeu ne garde pas la lecture de quelqu'un qui n'est plus connecté. Ce n'est PAS
     // un remède pour l'appareil partagé : l'hôte ne sert le jeu qu'à un joueur connecté,
-    // ce refus n'arrive donc presque jamais (voir « une limite connue » dans hote.js).
+    // ce refus n'arrive donc presque jamais (voir « L'appareil partagé » dans hote.js).
     for (const statut of [401, 403]) {
       const carnet = fauxCarnet();
       garderLaLecture(carnet, gardee);
@@ -332,6 +332,8 @@ describe("interroger l'hôte", () => {
 
 // Un faux document et une fausse fenêtre : ils retiennent qui écoute quoi, et « dire »
 // prévient ceux qui écoutent, comme le navigateur le ferait.
+// Reçoit : les champs à poser dessus au départ (« visibilityState » pour un document).
+// Renvoie : la fausse cible, avec « ecouteurs » (qui écoute quoi) et « dire(nom, evenement) ».
 function fausseCible(depart = {}) {
   const ecouteurs = {};
   return {
@@ -349,6 +351,8 @@ describe("surveiller l'hôte : l'onglet du jeu resté ouvert", () => {
   // Monte une surveillance sur un faux navigateur, et note dans « gestes » ce qu'elle
   // déclenche, dans l'ordre : "relire" (relire la note du carnet) et "interroger" (reposer
   // la question à l'hôte).
+  // Reçoit : l'état de l'onglet, "visible" (par défaut) ou "hidden".
+  // Renvoie : { gestes, document, fenetre, arreter }.
   function monter(visibilite = "visible") {
     const gestes = [];
     const document = fausseCible({ visibilityState: visibilite });

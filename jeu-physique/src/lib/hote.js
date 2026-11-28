@@ -37,7 +37,9 @@
       relit la note quand un autre onglet y touche, et repose la question à l'hôte quand
       le joueur revient sur l'onglet.
   Ce qui reste : la note d'un enfant demeure dans le carnet tant qu'il ne s'est pas
-  déconnecté. Ce n'est qu'un affichage : aucune réussite n'est donnée ni perdue.
+  déconnecté, et quelques croisements rares entre deux onglets ne sont pas couverts (ils
+  sont écrits dans CARTE-MAQUETTE.md, partie 11). Ce n'est qu'un affichage : aucune
+  réussite n'est donnée ni perdue.
 
   La carte ne tient donc AUCUN second compte : une étape de l'île est dorée parce que
   l'hôte le dit (voir carte/parentheses.js, qui relie les étapes aux compétences).
@@ -261,7 +263,7 @@ export async function interrogerLHote(retour, stockage, chercher, encoreAttendue
        carnet, « key » vaut alors null), on la relit. On ne repose pas la question à cet
        instant : l'hôte efface la note juste AVANT de fermer la session, la réponse
        pourrait encore être celle de l'enfant qui part. La question sera reposée quand le
-       joueur reviendra sur l'onglet.
+       joueur reviendra sur l'onglet, ou quand la carte s'affichera de nouveau.
 
   Reçoit un objet :
     document   : le document de la page (on y écoute « visibilitychange », on y lit
@@ -274,16 +276,23 @@ export async function interrogerLHote(retour, stockage, chercher, encoreAttendue
 */
 export function surveillerLHote({ document, fenetre, relire, interroger }) {
   // Le joueur est de retour : la note d'abord (tout de suite), l'hôte ensuite (un instant).
+  // Ne reçoit rien, ne renvoie rien.
   const auRetour = () => {
     relire();
     interroger();
   };
+  // Signal 1. L'onglet vient de passer devant ou derrière : seul « devant » nous intéresse.
+  // Ne reçoit rien, ne renvoie rien.
   const quandLOngletChange = () => {
     if (document.visibilityState === "visible") auRetour();
   };
+  // Signal 2. Reçoit : l'événement « pageshow » ; « persisted » y vaut vrai quand la page
+  // ressort de la réserve, faux quand elle vient d'être chargée. Ne renvoie rien.
   const quandLaPageRessort = (evenement) => {
     if (evenement.persisted) auRetour();
   };
+  // Signal 3. Reçoit : l'événement « storage » ; « key » y est la clé touchée par l'autre
+  // onglet, ou null s'il a vidé tout le carnet. Ne renvoie rien.
   const quandLeCarnetChange = (evenement) => {
     if (evenement.key === CLE_DE_LA_LECTURE || evenement.key === null) relire();
   };

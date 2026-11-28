@@ -11,8 +11,12 @@
   nouvelle lecture arrive du réseau.
 
   Les adresses, la lecture prudente, le carnet et la surveillance sont dans hote.js, qui
-  est testé. Ici, on ne fait que brancher : l'adresse de la page, le carnet du navigateur,
-  le réseau, le document et la fenêtre.
+  est testé. Ici, on branche : l'adresse de la page, le carnet du navigateur, le réseau,
+  le document et la fenêtre.
+
+  Ce fichier porte tout de même UNE règle : le numéro de la question en cours (« question »),
+  qui fait jeter une réponse arrivée trop tard. Il n'a pas de test à lui dans « npm test » :
+  c'est essais/jouer_parentheses.py qui le vérifie, dans un vrai navigateur (parties 3 et 7).
 */
 import { adresseDeRetour } from "./retour.js";
 import { adresseDUneEtape, derniereLecture, interrogerLHote, surveillerLHote } from "./hote.js";
@@ -47,10 +51,14 @@ let question = 0;
 // Sert quand la note a pu changer sans que cet onglet le sache : un autre onglet l'a
 // réécrite, ou l'hôte l'a effacée parce qu'un autre enfant se connecte. Une réponse de
 // l'hôte encore en route a été demandée avant ce changement : elle est tenue pour dépassée.
+// Sans carnet (un navigateur réglé pour l'interdire), personne n'a pu y laisser ni y
+// effacer de note : la lecture montrée reste telle quelle, et rien n'est jeté.
 // Ne reçoit rien, ne renvoie rien.
 function relireLaNote() {
+  const notes = carnet();
+  if (notes === null) return;
   question += 1;
-  lecture = derniereLecture(carnet());
+  lecture = derniereLecture(notes);
 }
 
 export const hote = {
