@@ -10,11 +10,16 @@
   d'un composant. Grâce à $state, tout écran qui lit hote.lecture se redessine quand une
   nouvelle lecture arrive du réseau.
 
-  Les adresses, la lecture prudente et le carnet sont dans hote.js, qui est testé. Ici, on
-  ne fait que brancher : l'adresse de la page, le carnet du navigateur, le réseau.
+  Les adresses, la lecture prudente, le carnet et la surveillance sont dans hote.js, qui
+  est testé. Ici, on branche : l'adresse de la page, le carnet du navigateur, le réseau,
+  le document et la fenêtre.
+
+  Ce fichier porte tout de même UNE règle : le numéro de la question en cours (« question »),
+  qui fait jeter une réponse arrivée trop tard. Il n'a pas de test à lui dans « npm test » :
+  c'est essais/jouer_parentheses.py qui le vérifie, dans un vrai navigateur (parties 3 et 7).
 */
 import { adresseDeRetour } from "./retour.js";
-import { adresseDUneEtape, derniereLecture, interrogerLHote } from "./hote.js";
+import { adresseDUneEtape, derniereLecture, interrogerLHote, surveillerLHote } from "./hote.js";
 
 // Le carnet du navigateur. Y accéder peut déjà échouer (certains réglages l'interdisent) :
 // dans ce cas on rend null, et le jeu tourne sans mémoire.
@@ -38,7 +43,23 @@ let lecture = $state(retour === null ? null : derniereLecture(carnet()));
 // Le numéro de la dernière question posée à l'hôte. Si deux questions se croisent, seule
 // la réponse à la plus récente compte : une réponse plus ancienne, arrivée en retard, n'est
 // ni montrée ni écrite dans le carnet (interrogerLHote le vérifie avant d'écrire).
+// relireLaNote avance aussi ce numéro, sans poser de question : c'est sa façon de dire
+// « ce qui est en route ne vaut plus ».
 let question = 0;
+
+// Remplace la lecture montrée par la note du carnet, telle qu'elle est à cet instant.
+// Sert quand la note a pu changer sans que cet onglet le sache : un autre onglet l'a
+// réécrite, ou l'hôte l'a effacée parce qu'un autre enfant se connecte. Une réponse de
+// l'hôte encore en route a été demandée avant ce changement : elle est tenue pour dépassée.
+// Sans carnet (un navigateur réglé pour l'interdire), personne n'a pu y laisser ni y
+// effacer de note : la lecture montrée reste telle quelle, et rien n'est jeté.
+// Ne reçoit rien, ne renvoie rien.
+function relireLaNote() {
+  const notes = carnet();
+  if (notes === null) return;
+  question += 1;
+  lecture = derniereLecture(notes);
+}
 
 export const hote = {
   // Vrai si une appli a ouvert le jeu : c'est chez elle que se joue l'île des parenthèses.
@@ -63,6 +84,19 @@ export const hote = {
       () => rang === question,
     );
     if (resultat.etat !== "depassee") lecture = resultat.lecture;
+  },
+
+  // Veille sur l'onglet tant que le jeu est ouvert : relit la note quand un autre onglet
+  // y touche, repose la question quand le joueur revient (voir surveillerLHote, hote.js).
+  // Renvoie la fonction qui arrête la surveillance. Sans hôte : rien n'est écouté.
+  surveiller() {
+    if (retour === null) return () => {};
+    return surveillerLHote({
+      document: window.document,
+      fenetre: window,
+      relire: relireLaNote,
+      interroger: () => hote.interroger(),
+    });
   },
 
   // L'adresse qui ouvre chez l'hôte l'atelier d'une compétence ("IR_CARRE_PLUS"), avec
