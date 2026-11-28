@@ -73,7 +73,8 @@ La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
 
 **Le jeu de sciences** (tranches 16 et 17) : un autre projet, le dépôt `APK_math_physique`
-(une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire ; en Svelte).
+(une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire, les parenthèses ;
+en Svelte).
 L'appli sert son dossier assemblé `dist/` sous `/jeu-physique/`, derrière sa connexion ;
 l'onglet « Jeu de sciences », montré à toutes les classes, l'ouvre dans sa propre page. `docker-compose.yml` relie le projet du jeu en lecture seule
 (`JEU_PHYSIQUE_PROJET`, par défaut le clone du serveur) : pour mettre le jeu à jour,
@@ -113,7 +114,27 @@ attend la fin de la sauvegarde avant de partir. L'adresse de retour n'est gardé
 elle reste sous `/jeu-physique/`, sur ce site ; sinon la série s'ouvre sans retour. Un
 geste inconnu donne l'écran ordinaire. En aperçu du parent, la porte ne fait rien. Dès
 qu'on quitte l'étape, l'adresse oublie la porte : recharger la page ne la rouvre pas. C'est
-par là qu'entrera l'île « Les parenthèses » du jeu de sciences (livraison 2).
+par là qu'entre l'île « Les parenthèses » du jeu de sciences (livraison 2, en ligne depuis
+le 28/11) : sur la fiche d'une de ses onze étapes, le bouton « Jouer » ou « Rejouer » ouvre
+cette adresse.
+
+**La note du jeu** (`client/js/note-du-jeu.js`). Pour dorer les étapes de l'île, le jeu lit
+`validees` dans la progression du compte, puis en garde une note dans le navigateur (clé
+`jeu-physique:hote:v1`). Cette note ne dit pas à qui elle est. Sur un appareil partagé,
+l'appli l'efface donc à chaque connexion (`client/connexion.html`) et à chaque
+déconnexion, élève ou parent. Rien ne se perd : ce n'est qu'une copie, le jeu relit le
+compte dès que sa carte s'affiche. Le parcours du jeu et les cartes du Chimiodex, eux,
+restent sur l'appareil et ne sont jamais touchés.
+
+**Une page, un compte** (`client/js/compte-de-la-page.js`). Sur un appareil partagé, l'écran
+d'un enfant peut rester affiché alors qu'un autre s'est connecté : deux onglets, ou la
+« page précédente » du navigateur. Cet écran enregistrait alors dans le compte de l'autre.
+Deux gardes l'empêchent. Chaque enregistrement annonce son compte (en-tête
+`X-Progression-Compte`) et le serveur refuse celui qui n'est pas le compte connecté
+(403, `autre-compte`) sans rien écrire. Et la page, dès qu'on y revient, demande au serveur
+qui est connecté : si ce n'est plus son compte, elle se recharge. La dernière réponse
+donnée sur l'écran périmé reste sur l'appareil, sous la clé de son propre compte.
+
 L'onglet **Problèmes** (l'ancien onglet Physique, tranche 15) liste les modèles de la
 classe de l'élève : la chute libre (2nde) et **Pythagore** (4e : l'hypoténuse, un côté
 de l'angle droit, la réciproque, un problème à deux triangles, rédigés en étapes comme

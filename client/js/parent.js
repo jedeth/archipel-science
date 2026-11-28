@@ -16,6 +16,7 @@ import { exerciceParId } from './physique.js';
 import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
+import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -357,6 +358,7 @@ async function demarrer() {
     $('avertissement-totp').hidden = false;
   }
   $('deconnexion').addEventListener('click', async () => {
+    oublierLaNoteDuJeu(); // la note du jeu de sciences ne passe pas au compte suivant (note-du-jeu.js)
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
   });

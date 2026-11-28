@@ -197,6 +197,40 @@ test('PUT refuse une base périmée et renvoie la version du serveur', async () 
   assert.equal(relu.serie, 2);
 });
 
+// ── Relecture de la tâche 12 : la page dit pour quel compte elle enregistre ──
+// Sur un appareil partagé, l'écran de Côme peut rester affiché (autre onglet,
+// page ressortie de la réserve du navigateur) alors que la session est passée
+// à Saul. Sans ce garde-fou, son enregistrement partait dans le fichier de
+// Saul. La page annonce donc son compte dans X-Progression-Compte, et le
+// serveur refuse (403, « autre-compte ») si ce n'est pas celui de la session.
+test('PUT refuse une progression annoncée pour un autre compte, et n’écrit rien', async () => {
+  const { cookies } = await connexion('eleve2', 'secret123');
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  fs.rmSync(chemin, { force: true }); // un compte neuf : le cas où toute la progression de l'autre aurait été écrite
+  const entetes = (compte, base = '') => ({ cookie: cookies, 'Content-Type': 'application/json', 'X-Progression-Base': base, ...(compte === null ? {} : { 'X-Progression-Compte': compte }) });
+  const corps = (date) => JSON.stringify({ version: 2, modifieLe: date, serie: 9, competences: {}, historique: [], sessions: [], validees: { DIST: '2026-11-20T10:00:00.000Z' } });
+  // La page de « eleve », restée affichée, enregistre sous la session de « eleve2 ».
+  let r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('eleve'), body: corps('T1') });
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).erreur, 'autre-compte');
+  assert.equal(fs.existsSync(chemin), false, 'rien n’est écrit dans le compte de la session');
+  // Le bon compte : accepté.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('eleve2'), body: corps('T1') });
+  assert.equal(r.status, 200);
+  // Un fichier existe maintenant : l'autre compte est refusé AVANT le contrôle de la base
+  // (un 409 lui rendrait la progression de « eleve2 », et la page y mêlerait la sienne).
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('eleve', 'T0'), body: corps('T2') });
+  assert.equal(r.status, 403);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).modifieLe, 'T1');
+  // Un en-tête vide n'est pas « rien d'annoncé » : il ne désigne pas le compte de la session.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('', 'T1'), body: corps('T2') });
+  assert.equal(r.status, 403);
+  // Une page chargée avant cette mise à jour n'annonce rien : elle enregistre comme avant.
+  r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes(null, 'T1'), body: corps('T2') });
+  assert.equal(r.status, 200);
+  fs.rmSync(chemin, { force: true });
+});
+
 test('la session dure une heure et glisse avec l’activité', async () => {
   const { r, cookies } = await connexion('eleve', 'secret123');
   const expiration = (reponse) => {

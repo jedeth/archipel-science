@@ -48,3 +48,31 @@ test('l’écran Jeu de sciences mène au jeu avec une adresse de retour du mêm
   const retour = new URL(liens[0], 'https://exemple.test').searchParams.get('retour');
   assert.ok(retour.startsWith('/') && !retour.startsWith('//') && !retour.includes('\\'));
 });
+
+test('l’écran Jeu de sciences nomme les six îles de la carte, dans l’ordre où le jeu les range', () => {
+  const debut = page.indexOf('<section id="ecran-sciences"');
+  const ecran = page.slice(debut, page.indexOf('</section>', debut));
+  const iles = [...ecran.matchAll(/<li><strong>([^<]+)<\/strong>/g)].map(([, nom]) => nom);
+  // La liste recopie celle du jeu (src/carte/monde.js, dans son dépôt). La sixième île,
+  // « Les parenthèses », est arrivée avec la livraison 2 de la tranche 18.
+  assert.deepEqual(iles, ['Le ressort', 'La mesure', 'La vague', 'L’eau', 'Le laboratoire', 'Les parenthèses']);
+});
+
+test('l’écran Jeu de sciences dit où est gardé ce qu’on gagne : cinq îles sur l’appareil, les parenthèses dans le compte', () => {
+  const debut = page.indexOf('<section id="ecran-sciences"');
+  const ecran = page.slice(debut, page.indexOf('</section>', debut));
+  // Les cinq premières îles gardent leurs gains sur l'appareil ; la sixième lit le compte.
+  // Une seule phrase « gardé sur cet appareil » pour tout serait devenue fausse, et les
+  // deux phrases échangées aussi : on regarde donc phrase par phrase qui va avec quoi.
+  const phrases = ecran.replace(/<[^>]+>/g, ' ').split(/(?<=\.)\s+/);
+  const appareil = phrases.filter((phrase) => phrase.includes('cet appareil'));
+  const compte = phrases.filter((phrase) => phrase.includes('ton compte'));
+  assert.equal(appareil.length, 1, 'une phrase parle de l’appareil');
+  assert.equal(compte.length, 1, 'une phrase parle du compte');
+  assert.match(appareil[0], /cinq premières îles/);
+  assert.doesNotMatch(appareil[0], /parenthèses/);
+  assert.match(appareil[0], /pas sur un autre/, 'elle dit ce que cela change : ailleurs, on ne le retrouve pas');
+  assert.match(compte[0], /parenthèses/);
+  assert.doesNotMatch(compte[0], /cinq premières îles/);
+  assert.match(compte[0], /te suivent partout/);
+});

@@ -366,7 +366,7 @@ de sciences le monde de toutes les activités. Premier chantier : poser le calcu
 sur la carte, comme une sixième île, « Les parenthèses », onze étapes, une par compétence.
 Trois livraisons. Celle-ci est la première, entièrement dans ce dépôt : elle prépare l'appli
 à être ouverte depuis une étape de la carte. L'île elle-même arrive avec la livraison 2,
-dans le dépôt du jeu.
+dans le dépôt du jeu (voir plus bas).
 
 - **La porte** (`client/js/porte.js`, pur). `/?geste=CODE&retour=…` ouvre l'atelier d'une
   compétence. `lireLaPorte` ne rend un geste que s'il est au registre avec un gabarit, et
@@ -417,6 +417,74 @@ arrive sur l'écran ordinaire. Le brief (§8) dit encore « verrouillé / en cou
 pour la Carte : il ne bouge pas, la décision du 27/11 le remplace sur ce point. Lors d'un
 conflit, la réponse qui validait est perdue (règle d'avant : « au pire une réponse est
 perdue »), mais l'étape reste dorée.
+
+### Tranche 18, livraison 2 — l'île est sur la carte (28 novembre 2026)
+
+L'île « Les parenthèses » est dans le jeu depuis le 28/11 (dépôt `APK_math_physique`,
+fusion `07d5129`) : onze étapes, chacune ouvre la porte de l'appli sur sa compétence, et
+la carte dore celles que le compte a validées. Le récit complet est dans le dépôt du jeu
+(`CARTE-MAQUETTE.md`, section 11). Dans ce dépôt, la livraison tient en trois gestes. Le
+troisième n'était pas prévu : la relecture l'a demandé.
+
+- **L'écran « Jeu de sciences » nomme la sixième île** (`index.html`). Sa dernière phrase
+  distingue deux mémoires : ce qu'on gagne sur les cinq premières îles reste sur
+  l'appareil et ne se retrouve pas sur un autre, les étapes des parenthèses sont dans le
+  compte et suivent l'enfant partout.
+- **La note du jeu est effacée quand le compte change** (`client/js/note-du-jeu.js`). Le
+  jeu garde dans le navigateur la dernière liste d'étapes dorées qu'il a lue, pour
+  dessiner sa carte quand le réseau manque. Cette note ne porte pas de nom : sur un
+  téléphone partagé, un enfant pouvait voir un instant les étapes d'un autre, et les voir
+  rester si l'appli ne répondait pas. La relecture du jeu l'avait écrit comme limite
+  connue ; Jérôme a choisi le remède le 28/11. L'appli efface la note à chaque connexion
+  (`connexion.html`, qui recopie le préfixe plutôt que de charger le module : un choix,
+  il épargne un aller-retour au moment où la page s'en va) et à chaque déconnexion, élève
+  (`interface.js`) ou parent (`parent.js`). On
+  efface tout ce qui commence par `jeu-physique:hote:`, pas la seule clé `…:v1` : si le
+  jeu renomme sa note, l'effacement tient. Les autres clés du jeu (son parcours, le
+  Chimiodex) ne sont jamais touchées.
+
+- **Une page, un compte** (`client/js/compte-de-la-page.js`, `stockage.js`, `serveur.js`).
+  Défaut trouvé par la relecture, présent depuis la livraison 1. Sur un appareil partagé,
+  l'écran d'un enfant peut rester affiché alors qu'un autre s'est connecté : un second
+  onglet, ou la « page précédente » du navigateur, qui ressort l'écran tel qu'il était.
+  L'enregistrement suivant partait alors avec la session de l'autre. Le serveur répondait
+  par un conflit, et la page, en réunissant les deux copies, écrivait les étapes dorées
+  du premier dans le compte du second. Si le second n'avait encore aucun fichier, toute
+  la progression du premier y passait. Deux gardes. La page annonce son compte à chaque
+  enregistrement (en-tête `X-Progression-Compte`) ; le serveur refuse ce qui n'est pas
+  pour le compte connecté (403, `autre-compte`), avant toute autre vérification, et
+  n'écrit rien. Et la page, dès qu'on y revient, demande au serveur qui est connecté
+  (`surveillerLeCompte`, qui remplace l'ancienne `surveillerSession`) : si ce n'est plus
+  son compte, elle se recharge sur le compte connecté. La dernière réponse donnée sur
+  l'écran périmé reste sur l'appareil, sous la clé de son propre compte, comme lors
+  d'une session expirée. Une page chargée avant cette mise à jour n'annonce rien : le
+  serveur l'accepte comme avant, le temps qu'elle soit rechargée.
+
+**Vérifié** : 619 tests (589 avant ; `test/note-du-jeu.test.js`,
+`test/compte-de-la-page.test.js`, et des ajouts dans `test/onglets.test.js`,
+`test/stockage.test.js`, `test/serveur.test.js`). Les tests de la note exécutent le vrai
+script de la page de connexion et les vrais gestes de déconnexion, au lieu d'en lire le
+texte. Vingt et un défauts glissés exprès dans le code font tous tomber un test. Deux
+bancs Playwright sur des données jetables. Le premier, branché sur le vrai `dist/` du
+jeu : Côme se connecte sur un téléphone où traîne la note d'un autre, le vrai jeu écrit
+sa note, Côme se déconnecte, Saul se connecte, le compte ne répond plus, la carte de Saul
+n'a aucune note à relire ; puis le parent. Le second joue les deux onglets (Saul avec et
+sans fichier), le retour sur l'onglet et la « page précédente » : seize contrôles bons,
+huit ratés sur le code d'avant. Captures de l'écran à 390 px et à 1280 px, clair et
+sombre, toutes lues. Les fichiers des enfants, lus sans y toucher le 28/11, ne portent
+aucune trace de mélange.
+
+**Limites connues** : la note n'est effacée que par la connexion et la déconnexion. Un
+enfant qui ferme l'onglet sans se déconnecter, ou dont la session expire, laisse sa note
+jusqu'à la prochaine connexion, qui l'efface avant d'entrer. Le jeu ne l'oublie de
+lui-même que s'il est ouvert et que le serveur lui répond 401. Tant que la session dure,
+une heure après le dernier geste, un nouvel onglet ouvre le jeu comme le même compte :
+c'est le bon. **Un onglet du jeu resté ouvert** pendant qu'un autre enfant se connecte
+dans un second onglet garde en mémoire les étapes du premier, jusqu'à ce qu'on recharge
+sa page : la défense est à écrire dans le jeu, elle est proposée à Jérôme. Se déconnecter
+sans réseau efface la note mais laisse la session ouverte (défaut d'avant, consigné). Le
+parcours des cinq premières îles reste commun à tous ceux qui jouent sur le même
+appareil : c'est le jeu d'avant, il n'a pas de comptes.
 
 ### Tranche 17 — l'onglet « Jeu de sciences » (27 novembre 2026)
 
@@ -634,7 +702,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 |---|---|---|
 | `client/js/gabarits.js` | 1037 | les exercices d'algèbre, niveau par niveau, et leurs erreurs connues |
 | `client/js/gabarits-physique.js` | 1110 | les trente-deux gabarits des cinq gestes de physique, nus et habillés |
-| `client/js/interface.js` | 727 | l'écran de jeu, l'onglet Gestes, l'atelier et le détour |
+| `client/js/interface.js` | 976 | l'écran de jeu, l'onglet Gestes, l'atelier et le détour |
 | `client/js/physique.js` | 487 | un exercice de physique en étapes : tiré, rejouable, jugé, déroulé |
 | `client/donnees/chute_libre.js` | 270 | le modèle de la chute libre (une donnée) |
 | `client/js/ecran-physique.js` | 328 | l'onglet Physique et la fiche à l'écran |
@@ -642,7 +710,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/trous.js` | 486 | la saisie à trous, isolations et calculs compris |
 | `client/js/defi.js` | 406 | règles, scène et cycle du défi |
 | `client/js/adaptatif.js` | 387 | l'engin et son `CONFIG` |
-| `serveur.js` | 470 | connexion à deux étapes, gardes, progression, devoirs, appareils |
+| `serveur.js` | 607 | connexion à deux étapes, gardes, progression, devoirs, appareils |
 | `client/style.css` | 389 | toute la mise en forme |
 | `client/js/natures.js` | 330 | le registre des natures de réponse : six natures |
 | `client/js/moteur.js` | 259 | les polynômes |
@@ -651,7 +719,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/tuiles.js` | 222 | les tuiles |
 | `client/js/creature.js` | 220 | le dragon |
 | `client/js/graphe.js` | 217 | la lecture du registre, la réunion des familles |
-| `client/js/stockage.js` | 202 | local d'abord, serveur ensuite |
+| `client/js/stockage.js` | 296 | local d'abord, serveur ensuite ; chaque envoi annonce son compte |
 | `client/js/graphes.js` | 114 | tableaux de valeurs et graphes SVG |
 | `client/js/formules.js` | 167 | racines, fractions, nombres |
 | `client/js/suivi.js` | 144 | les calculs du suivi |
@@ -662,6 +730,8 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/distracteurs.js` | 107 | les fausses réponses crédibles |
 | `client/js/migration.js` | 99 | la progression d'hier en version 2 |
 | `client/js/porte.js` | 81 | la porte d'entrée depuis la carte du jeu : un geste, une adresse de retour |
+| `client/js/note-du-jeu.js` | 61 | effacer la note du jeu de sciences quand le compte change |
+| `client/js/compte-de-la-page.js` | 89 | une page, un compte : l'en-tête annoncé au serveur, la vérification au retour sur la page |
 | `client/js/devoirs.js` | 86 | l'avancement d'un devoir |
 | `outils/securite.js` | 230 | TOTP, codes, signature du cookie d'appareil |
 | `client/js/hasard.js` | 70 | le hasard à graine |

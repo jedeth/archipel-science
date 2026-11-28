@@ -54,8 +54,24 @@
       return { reponse, corps: await reponse.json().catch(() => ({})) };
     }
 
-    /** Le parent va sur sa page, l'élève sur le jeu. */
+    /**
+     * Le parent va sur sa page, l'élève sur le jeu.
+     * Juste avant, on efface la note que le jeu de sciences a pu laisser sur cet appareil
+     * pour le compte précédent (ses étapes dorées de l'île « Les parenthèses »). Le pourquoi
+     * est dans js/note-du-jeu.js, qui fait le même geste à la déconnexion. Cette page en
+     * recopie le préfixe plutôt que de charger le module : un choix, qui épargne un
+     * aller-retour au serveur juste avant de partir (test/note-du-jeu.test.js exécute ce
+     * script et tient les deux copies ensemble).
+     */
     function entrer(corps) {
+      try {
+        const notes = [];
+        for (let rang = 0; rang < localStorage.length; rang += 1) {
+          const nom = localStorage.key(rang);
+          if (nom && nom.startsWith('jeu-physique:hote:')) notes.push(nom);
+        }
+        for (const nom of notes) localStorage.removeItem(nom);
+      } catch { /* carnet refusé : tant pis, la carte relira le compte */ }
       location.href = corps.role === 'parent' ? '/parent' : '/';
     }
 
