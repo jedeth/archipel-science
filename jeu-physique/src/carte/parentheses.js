@@ -11,7 +11,9 @@
   DEUX RÈGLES EN DÉCOULENT, les mêmes que pour l'île du laboratoire (laboratoire.js).
   1. Une étape est « traversée » (dorée) quand l'hôte tient sa compétence pour acquise.
      La carte ne tient AUCUN second compte : elle lit ce que dit l'hôte. Le carnet du jeu
-     ne note donc jamais ces étapes, et « tout effacer » dans le jeu ne les touche pas.
+     ne range donc jamais ces étapes parmi les étapes traversées, et « tout effacer » dans
+     le jeu ne les touche pas. Il n'en retient qu'une chose : la dernière étape choisie,
+     pour y reposer le pion au retour. Cette note ne dore rien.
   2. Toucher une étape ouvre chez l'hôte l'atelier de sa compétence (App.svelte).
 
   Sans hôte (dans l'APK, ou le jeu ouvert seul), l'île est dessinée mais ne se joue pas.

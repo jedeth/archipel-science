@@ -26,6 +26,8 @@ COMMENT LIRE LE SCRIPT
     - hote.demandes : le nombre de fois où le jeu a demandé le suivi.
     - etape("Le champ coupé en deux") : le bouton invisible posé sur une étape de la carte.
     - dorees() : les étapes de l'île que la carte montre traversées.
+    - dehors : les demandes du navigateur qui viseraient un autre site que la fausse
+      appli. La liste doit rester vide d'un bout à l'autre de l'essai.
 """
 import json
 import threading
@@ -162,6 +164,11 @@ try:
         # (« Failed to load resource ») : c'est voulu ici, on ne le compte pas.
         page.on("console", lambda m: erreurs.append("CONSOLE: " + m.text[:300]) if m.type == "error" and "favicon" not in m.text and "Failed to load resource" not in m.text else None)
 
+        # Toute demande du navigateur qui viserait un autre site que la fausse appli. Il ne
+        # doit jamais y en avoir : le jeu ne parle qu'au site qui le sert.
+        dehors = []
+        page.on("request", lambda r: dehors.append(r.url) if not r.url.startswith(SITE + "/") and not r.url.startswith("data:") and not r.url.startswith("blob:") else None)
+
         def texte():
             return page.inner_text("body")
 
@@ -234,11 +241,38 @@ try:
         page.wait_for_timeout(300)
         print("  un retour hors du site ne fait pas un hôte :", hote.demandes == 0 and page.locator("section.fiche button.bouton-principal").count() == 0)
 
+        # Des adresses plus retorses, écrites pour passer pour un chemin du site : un « . »
+        # qui cache deux barres, une tabulation que le navigateur efface, une adresse que le
+        # lecteur d'adresses ne sait pas lire. Aucune ne doit faire un hôte, ni un lien.
+        retors = ["/.//ailleurs.example/", "/a/..//ailleurs.example/", "/%252e//ailleurs.example/", "/%09/ailleurs.example", "/%0A/ailleurs.example", "/%09/["]
+        sages = []
+        for retour in retors:
+            ouvrir(JEU + "?retour=" + retour)
+            etape("Le champ coupé en deux").click()
+            page.wait_for_timeout(300)
+            sages.append(
+                page.locator("section.fiche button.bouton-principal").count() == 0
+                and "Cette île se joue dans l'appli de la famille." in fiche()
+                and page.locator("a.petit-bouton", has_text="Exercices").count() == 0
+                and page.url.startswith(JEU))
+        print("  six retours retors : ni hôte, ni bouton, ni lien :", all(sages) and len(sages) == 6, sages)
+        print("  aucune demande au suivi, aucune vers un autre site :", hote.demandes == 0 and dehors == [], dehors[:3])
+        print("  aucune erreur dans la page :", erreurs == [])
+
+        # Un carnet retouché à la main, où des étapes de l'île sont notées « traversées » :
+        # sans appli, la carte n'en dore aucune.
+        page.evaluate("([cle, valeur]) => window.localStorage.setItem(cle, valeur)", [CLE_DU_CARNET, json.dumps({"traverses": ["p3", "p9", "ep1"], "dernier": "p3"})])
+        ouvrir(JEU)
+        print("  un carnet retouché ne dore rien sur l'île :", dorees() == [] and etat("Le message codé") == "traversé", dorees())
+
         # ------------------------------------------------------------ 2. avec l'appli
         print("== 2. Ouvert depuis l'appli : deux compétences validées, une en cours")
         suivi(["DIST", "SIGNE"], {"DIST": [True] * 10, "SIGNE": [True] * 9, "DOUBLE": [True, False, True, True, False, True, True, False, True, True], "FACT_COMMUN": [False]})
         ouvrir(AVEC_HOTE)
         print("  le jeu a demandé le suivi, une fois :", hote.demandes == 1)
+        print("  le carnet retouché ne dore toujours que ce que dit l'appli :", dorees() == ["DIST", "SIGNE"], dorees())
+        page.evaluate("(cle) => window.localStorage.removeItem(cle)", CLE_DU_CARNET)
+        recharger()
         print("  les deux premières étapes sont traversées :", dorees() == ["DIST", "SIGNE"], dorees())
         print("  la troisième est ouverte, la quatrième en vue :", etat("Les quatre parcelles") == "ouvert" and etat("Le côté partagé") == "en vue")
         print("  le carnet du jeu ne retient aucune étape de l'île :", carnet()["traverses"] == [])
@@ -311,6 +345,23 @@ try:
             page.wait_for_selector("#geste")
             bonnes.append(page.inner_text("#geste") == nom)
         print("  les onze étapes ouvrent chacune sa compétence :", all(bonnes) and len(bonnes) == 11)
+
+        # La carte repose la question chaque fois qu'elle revient à l'écran : ici au retour
+        # d'un épisode d'une autre île, pendant que l'appli a validé une compétence de plus.
+        suivi(["DIST", "SIGNE"])
+        ouvrir(AVEC_HOTE)
+        avant = hote.demandes
+        etape("Le message codé").click()
+        page.wait_for_timeout(200)
+        page.locator("section.fiche button.bouton-principal").click()
+        page.wait_for_selector("button.accueil")
+        print("  pendant un épisode, le jeu ne demande rien :", hote.demandes == avant)
+        suivi(["DIST", "SIGNE", "DOUBLE"])
+        page.locator("button.accueil").click()
+        page.wait_for_selector("button.etape")
+        page.wait_for_timeout(900)
+        print("  au retour sur la carte, il redemande, une fois :", hote.demandes == avant + 1, hote.demandes - avant)
+        print("  et la carte est à jour :", dorees() == ["DIST", "SIGNE", "DOUBLE"], dorees())
 
         # ------------------------------------------------------------ 4. les ponts
         print("== 4. Les ponts vers les autres îles")
@@ -402,6 +453,7 @@ try:
         print("  sans appli, la fiche large dit où l'île se joue :", "Cette île se joue dans l'appli de la famille." in fiche() and page.locator("section.fiche button.bouton-principal").count() == 0)
         photo("large-sans-hote")
 
+        print("DEMANDES VERS UN AUTRE SITE :", dehors or "aucune")
         print("ERREURS :", erreurs or "aucune")
         nav.close()
 finally:

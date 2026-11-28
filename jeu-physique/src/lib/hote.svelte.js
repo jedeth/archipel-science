@@ -27,7 +27,8 @@ function carnet() {
 }
 
 // L'adresse de retour vers l'hôte, lue une fois dans l'adresse de la page. Sans elle
-// (dans l'APK, ou le jeu ouvert seul), il n'y a pas d'hôte : null.
+// (dans l'APK, ou le jeu ouvert seul), il n'y a pas d'hôte : null. Une adresse qui
+// pourrait mener sur un autre site est refusée par retour.js : pas d'hôte non plus.
 const retour = adresseDeRetour(window.location.search);
 
 // La lecture montrée. Au démarrage : la dernière qu'on a gardée, pour que l'île ne
@@ -35,7 +36,8 @@ const retour = adresseDeRetour(window.location.search);
 let lecture = $state(retour === null ? null : derniereLecture(carnet()));
 
 // Le numéro de la dernière question posée à l'hôte. Si deux questions se croisent, seule
-// la réponse à la plus récente est retenue.
+// la réponse à la plus récente compte : une réponse plus ancienne, arrivée en retard, n'est
+// ni montrée ni écrite dans le carnet (interrogerLHote le vérifie avant d'écrire).
 let question = 0;
 
 export const hote = {
@@ -51,12 +53,16 @@ export const hote = {
 
   // Demande à l'hôte où en est le joueur. Ne casse jamais : sans réseau, la lecture
   // gardée reste ; si personne n'est connecté, il n'y a plus de lecture.
-  // À appeler à l'ouverture du jeu, et chaque fois que le joueur en revient.
+  // À appeler chaque fois que la carte s'affiche, et quand le joueur revient sur la page.
   async interroger() {
     if (retour === null) return;
     const rang = ++question;
-    const resultat = await interrogerLHote(retour, carnet(), (adresse, options) => window.fetch(adresse, options));
-    if (rang === question) lecture = resultat.lecture;
+    const resultat = await interrogerLHote(
+      retour, carnet(),
+      (adresse, options) => window.fetch(adresse, options),
+      () => rang === question,
+    );
+    if (resultat.etat !== "depassee") lecture = resultat.lecture;
   },
 
   // L'adresse qui ouvre chez l'hôte l'atelier d'une compétence ("IR_CARRE_PLUS"), avec

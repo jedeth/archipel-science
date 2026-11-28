@@ -138,11 +138,26 @@ describe("la lecture prudente de la réponse", () => {
   });
 
   it("une date de validation qui n'en est pas une ne valide rien", () => {
-    expect(lireLaReponse({ validees: { DIST: "2026-11-20T10:00:00.000Z", SIGNE: "", DOUBLE: null, RECO: false } }).validees).toEqual(["DIST"]);
+    const validees = {
+      DIST: "2026-11-20T10:00:00.000Z", FACT_COMMUN: "2026-11-21",
+      SIGNE: "", DOUBLE: null, RECO: false, COMPOSE: "n'importe quoi", IR_DIFF: "oui", CANONIQUE: 20261120, PRODUIT_NUL: true,
+    };
+    expect(lireLaReponse({ validees }).validees).toEqual(["DIST", "FACT_COMMUN"]);
+  });
+
+  it("une réponse énorme est lue sans tout garder : deux cents noms au plus", () => {
+    const noms = Array.from({ length: 500 }, (_, i) => "G" + i);
+    const lecture = lireLaReponse({
+      validees: Object.fromEntries(noms.map((nom) => [nom, "2026-11-20T10:00:00.000Z"])),
+      competences: Object.fromEntries(noms.map((nom) => [nom, { tentatives: [{ juste: true }] }])),
+    });
+    expect(lecture.validees.length).toBe(200);
+    expect(Object.keys(lecture.comptes).length).toBe(200);
+    expect(lecture.validees[0]).toBe("G0");
   });
 
   it("un nom de compétence étrange est écarté", () => {
-    const corps = JSON.parse('{"validees":{"__proto__":"x","constructor":"x","DIST":"x","un geste":"x","<b>":"x"},"competences":{"__proto__":{"tentatives":[{"juste":true}]}}}');
+    const corps = JSON.parse('{"validees":{"__proto__":"2026-11-20","constructor":"2026-11-20","DIST":"2026-11-20","un geste":"2026-11-20","<b>":"2026-11-20"},"competences":{"__proto__":{"tentatives":[{"juste":true}]}}}');
     const lecture = lireLaReponse(corps);
     expect(lecture.validees).toEqual(["DIST"]);
     expect(Object.keys(lecture.comptes)).toEqual([]);
@@ -187,6 +202,31 @@ describe("la dernière lecture gardée", () => {
       expect(() => garderLaLecture(carnet, lecture)).not.toThrow();
       expect(() => oublierLaLecture(carnet)).not.toThrow();
       expect(derniereLecture(carnet)).toBe(null);
+    }
+  });
+});
+
+describe("une adresse de retour qui mène ailleurs", () => {
+  // hote.js ne se fie pas à ce qu'on lui passe : même si retour.js laissait passer une de
+  // ces adresses, aucune ne doit donner une adresse où appeler, ni où envoyer le joueur.
+  const AILLEURS = ["/.//exemple.fr/", "/a/..//exemple.fr/", "/%2e//exemple.fr/", "/\t/exemple.fr", "/\n/exemple.fr", "/\t/[", "//exemple.fr", "https://exemple.fr/", "/\\exemple.fr", "exercices", ""];
+
+  it("ne donne ni adresse de progression, ni adresse d'étape", () => {
+    for (const retour of AILLEURS) {
+      expect(adresseDeLaProgression(retour)).toBe(null);
+      expect(adresseDUneEtape(retour, "DIST", "/jeu-physique/?retour=/")).toBe(null);
+    }
+  });
+
+  it("n'appelle pas le réseau, ne casse pas, ne touche pas au carnet", async () => {
+    for (const retour of AILLEURS) {
+      const carnet = fauxCarnet();
+      garderLaLecture(carnet, { validees: ["DIST"], comptes: {} });
+      let appels = 0;
+      const resultat = await interrogerLHote(retour, carnet, async () => { appels++; return reponse(200, PROGRESSION); });
+      expect(resultat).toEqual({ etat: "sans-hote", lecture: null });
+      expect(appels).toBe(0);
+      expect(derniereLecture(carnet)).toEqual({ validees: ["DIST"], comptes: {} });
     }
   });
 });
@@ -239,7 +279,9 @@ describe("interroger l'hôte", () => {
   });
 
   it("personne n'est connecté (401) : pas de lecture, et l'ancienne est oubliée", async () => {
-    // Sur un appareil partagé, la lecture gardée est peut-être celle d'un autre enfant.
+    // Le jeu ne garde pas la lecture de quelqu'un qui n'est plus connecté. Ce n'est PAS
+    // un remède pour l'appareil partagé : l'hôte ne sert le jeu qu'à un joueur connecté,
+    // ce refus n'arrive donc presque jamais (voir « une limite connue » dans hote.js).
     for (const statut of [401, 403]) {
       const carnet = fauxCarnet();
       garderLaLecture(carnet, gardee);
@@ -247,6 +289,37 @@ describe("interroger l'hôte", () => {
       expect(resultat).toEqual({ etat: "refusee", lecture: null });
       expect(derniereLecture(carnet)).toBe(null);
     }
+  });
+
+  it("une réponse que l'on n'attend plus n'écrit rien dans le carnet", async () => {
+    // Deux questions se croisent : la plus ancienne répond en dernier. Sa réponse ne doit
+    // ni remplacer la lecture gardée, ni la faire oublier.
+    const plusAttendue = () => false;
+    for (const fausse of [reponse(200, PROGRESSION), reponse(401, {}), reponse(500, {})]) {
+      const carnet = fauxCarnet();
+      garderLaLecture(carnet, gardee);
+      const resultat = await interrogerLHote("/", carnet, async () => fausse, plusAttendue);
+      expect(resultat).toEqual({ etat: "depassee", lecture: null });
+      expect(derniereLecture(carnet)).toEqual(gardee);
+    }
+    // Même chose quand le réseau casse au lieu de répondre.
+    const carnet = fauxCarnet();
+    const resultat = await interrogerLHote("/", carnet, async () => { throw new TypeError("Failed to fetch"); }, plusAttendue);
+    expect(resultat).toEqual({ etat: "depassee", lecture: null });
+  });
+
+  it("la question « est-elle encore attendue ? » est posée après la réponse, pas avant", async () => {
+    let attendue = true;
+    const carnet = fauxCarnet();
+    garderLaLecture(carnet, gardee);
+    const resultat = await interrogerLHote("/", carnet, async () => { attendue = false; return reponse(200, PROGRESSION); }, () => attendue);
+    expect(resultat.etat).toBe("depassee");
+    expect(derniereLecture(carnet)).toEqual(gardee);
+  });
+
+  it("une fonction de réseau qui casse tout de suite ne fait pas casser la promesse", async () => {
+    const resultat = await interrogerLHote("/", fauxCarnet(), () => { throw new Error("pas de réseau ici"); });
+    expect(resultat).toEqual({ etat: "injoignable", lecture: null });
   });
 
   it("sans carnet, la lecture est rendue quand même", async () => {

@@ -19,13 +19,21 @@
        « /?geste=IR_CARRE_PLUS&retour=… », où « retour » est l'adresse du jeu lui-même :
        c'est toujours la page qui ouvre qui dit où revenir.
 
-  TROIS PRUDENCES.
+  QUATRE PRUDENCES.
     - Sans adresse de retour, il n'y a pas d'hôte : aucune adresse, aucun appel au réseau.
+    - Une adresse de retour qui pourrait mener sur un autre site compte pour « pas d'hôte ».
+      retour.js l'a déjà écartée ; ce fichier revérifie, avec la même règle.
     - La réponse de l'hôte est lue avec méfiance. Ce qui est abîmé est laissé de côté ;
       une réponse illisible ne remplace jamais une bonne lecture.
     - La dernière bonne lecture est gardée dans le carnet du navigateur, pour les jours
-      sans réseau. Si l'hôte répond que personne n'est connecté, elle est oubliée : sur un
-      appareil partagé, c'était peut-être celle d'un autre enfant.
+      sans réseau. Si l'hôte répond que personne n'est connecté, elle est oubliée.
+
+  UNE LIMITE CONNUE : L'APPAREIL PARTAGÉ. Le carnet du navigateur est le même pour tous
+  ceux qui utilisent l'appareil. Si un enfant succède à un autre, il voit la lecture du
+  précédent jusqu'à ce que l'hôte ait répondu pour lui (un instant), et il la garde si
+  l'hôte ne répond pas ce jour-là. L'oubli sur « personne n'est connecté » ne couvre pas ce
+  cas : l'hôte ne sert le jeu qu'à un joueur connecté. Le vrai remède est chez l'hôte, qui
+  sait quand un enfant se déconnecte : c'est à lui d'effacer la note CLE_DE_LA_LECTURE.
 
   La carte ne tient donc AUCUN second compte : une étape de l'île est dorée parce que
   l'hôte le dit (voir carte/parentheses.js, qui relie les étapes aux compétences).
@@ -33,6 +41,8 @@
   Logique pure : le carnet et le réseau sont passés en argument. La partie vivante est
   dans hote.svelte.js. Vérifié par hote.test.js.
 */
+
+import { estUnCheminDuSite } from "./retour.js";
 
 // La clé du carnet du navigateur où l'on garde la dernière lecture.
 export const CLE_DE_LA_LECTURE = "jeu-physique:hote:v1";
@@ -50,6 +60,14 @@ const SITE_D_ESSAI = "https://site.invalid";
 // (« IR_CARRE_PLUS »). Tout autre nom est écarté, « __proto__ » et « constructor » compris.
 const NOM_DE_COMPETENCE = /^[A-Z][A-Z0-9_]{0,39}$/;
 
+// Le début d'une date comme l'hôte en écrit : « 2026-11-20 », suivi ou non de l'heure.
+const DEBUT_DE_DATE = /^\d{4}-\d{2}-\d{2}/;
+
+// Combien de noms de compétences on retient, au plus, dans une réponse. L'hôte en a une
+// dizaine ; une réponse qui en porterait des milliers n'est pas la sienne, et on ne veut
+// pas la recopier dans le carnet.
+export const NOMS_AU_PLUS = 200;
+
 // Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
 function estUnObjet(valeur) {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
@@ -57,13 +75,14 @@ function estUnObjet(valeur) {
 
 /**
   L'adresse où l'hôte range le suivi du joueur.
-  Reçoit : l'adresse de retour ("/"), déjà vérifiée par retour.js, ou null.
-  Renvoie : "/api/progression" ; null s'il n'y a pas d'hôte.
+  Reçoit : l'adresse de retour ("/"), ou null.
+  Renvoie : "/api/progression" ; null s'il n'y a pas d'hôte, ou si l'adresse de retour
+            n'est pas un chemin de ce site (elle est revérifiée ici : voir retour.js).
   On ne garde de l'adresse de retour que son dossier : ni le nom de la page, ni ce qui
   suit le « ? ».
 */
 export function adresseDeLaProgression(retour) {
-  if (typeof retour !== "string") return null;
+  if (!estUnCheminDuSite(retour)) return null;
   const chemin = new URL(retour, SITE_D_ESSAI).pathname;
   return chemin.slice(0, chemin.lastIndexOf("/") + 1) + "api/progression";
 }
@@ -74,12 +93,13 @@ export function adresseDeLaProgression(retour) {
            geste  : le nom de la compétence chez l'hôte ("IR_CARRE_PLUS") ;
            ici    : l'adresse du jeu, où l'hôte ramènera ("/jeu-physique/?retour=/").
   Renvoie : "/?geste=IR_CARRE_PLUS&retour=%2Fjeu-physique%2F%3Fretour%3D%2F" ; null s'il
-            n'y a pas d'hôte ou pas de geste.
+            n'y a pas d'hôte, pas de geste, ou si l'adresse de retour n'est pas un chemin
+            de ce site.
   L'adresse du jeu est glissée dans « retour », signes compris (« %2F » est un « / ») :
   l'hôte la retrouve telle quelle en la lisant.
 */
 export function adresseDUneEtape(retour, geste, ici) {
-  if (typeof retour !== "string" || typeof geste !== "string" || geste === "") return null;
+  if (!estUnCheminDuSite(retour) || typeof geste !== "string" || geste === "") return null;
   const adresse = new URL(retour, SITE_D_ESSAI);
   adresse.searchParams.set("geste", geste);
   adresse.searchParams.set("retour", ici);
@@ -100,11 +120,12 @@ export function lireLaReponse(corps) {
   if (!estUnObjet(corps)) return null;
 
   // Les compétences validées : l'hôte note pour chacune la date du jour où il l'a jugée
-  // acquise. Une date vide ou absente ne valide rien.
+  // acquise ("2026-11-20T10:00:00.000Z"). Ce qui n'a pas la forme d'une date ne valide rien.
   const validees = [];
   if (estUnObjet(corps.validees)) {
     for (const [nom, date] of Object.entries(corps.validees)) {
-      if (NOM_DE_COMPETENCE.test(nom) && typeof date === "string" && date !== "") validees.push(nom);
+      if (validees.length >= NOMS_AU_PLUS) break;
+      if (NOM_DE_COMPETENCE.test(nom) && typeof date === "string" && DEBUT_DE_DATE.test(date)) validees.push(nom);
     }
   }
 
@@ -112,6 +133,7 @@ export function lireLaReponse(corps) {
   const comptes = [];
   if (estUnObjet(corps.competences)) {
     for (const [nom, suivi] of Object.entries(corps.competences)) {
+      if (comptes.length >= NOMS_AU_PLUS) break;
       if (!NOM_DE_COMPETENCE.test(nom) || !estUnObjet(suivi) || !Array.isArray(suivi.tentatives)) continue;
       const dernieres = suivi.tentatives.slice(-FENETRE);
       if (dernieres.length === 0) continue;
@@ -173,29 +195,41 @@ export function oublierLaLecture(stockage) {
 
 /**
   Demande à l'hôte où en est le joueur.
-  Reçoit : retour   : l'adresse de retour vers l'hôte, ou null ;
-           stockage : le carnet du navigateur (ou rien) ;
-           chercher : la fonction qui appelle le réseau (fetch, ou une fausse pour les essais).
+  Reçoit : retour         : l'adresse de retour vers l'hôte, ou null ;
+           stockage       : le carnet du navigateur (ou rien) ;
+           chercher       : la fonction qui appelle le réseau (fetch, ou une fausse pour
+                            les essais) ;
+           encoreAttendue : une fonction qui dit, une fois la réponse arrivée, si on
+                            l'attend toujours. Elle répond non quand une question plus
+                            récente a été posée entre-temps. Par défaut : toujours oui.
   Renvoie (plus tard : c'est une promesse, elle ne casse jamais) { etat, lecture } :
-    "sans-hote"   : pas d'adresse de retour. Aucun appel, lecture null.
+    "sans-hote"   : pas d'adresse de retour, ou une adresse qui mènerait ailleurs. Aucun
+                    appel, lecture null.
     "lue"         : l'hôte a répondu. Sa lecture est rendue, et gardée dans le carnet.
     "refusee"     : l'hôte répond que personne n'est connecté. Lecture null, et la lecture
                     gardée est oubliée.
     "injoignable" : pas de réseau, panne, réponse illisible. On rend la dernière lecture
                     gardée (ou null s'il n'y en a pas).
+    "depassee"    : la réponse n'est plus attendue. Lecture null, à ne pas montrer ; le
+                    carnet n'est ni écrit ni vidé.
 */
-export async function interrogerLHote(retour, stockage, chercher) {
+export async function interrogerLHote(retour, stockage, chercher, encoreAttendue = () => true) {
   const adresse = adresseDeLaProgression(retour);
   if (adresse === null) return { etat: "sans-hote", lecture: null };
+  const DEPASSEE = { etat: "depassee", lecture: null };
   try {
     // « no-store » : on veut la réponse du moment, pas une copie gardée par le navigateur.
     const reponse = await chercher(adresse, { cache: "no-store", headers: { Accept: "application/json" } });
     if (reponse.status === 401 || reponse.status === 403) {
+      if (!encoreAttendue()) return DEPASSEE;
       oublierLaLecture(stockage);
       return { etat: "refusee", lecture: null };
     }
     if (reponse.ok) {
+      // Déplier la réponse prend encore un instant : on ne demande qu'ensuite si elle est
+      // toujours attendue, juste avant d'écrire.
       const lecture = lireLaReponse(await reponse.json());
+      if (!encoreAttendue()) return DEPASSEE;
       if (lecture !== null) {
         garderLaLecture(stockage, lecture);
         return { etat: "lue", lecture };
@@ -204,5 +238,6 @@ export async function interrogerLHote(retour, stockage, chercher) {
   } catch {
     // Pas de réseau, ou une réponse qui n'est pas du JSON : même suite que pour une panne.
   }
+  if (!encoreAttendue()) return DEPASSEE;
   return { etat: "injoignable", lecture: derniereLecture(stockage) };
 }

@@ -12,7 +12,47 @@
   Prudence : n'importe qui peut fabriquer une adresse avec un « retour » de son choix. On
   n'accepte donc qu'un chemin du MÊME site, qui commence par une seule barre « / ».
   « //autre-site.fr » ou « https://… » mèneraient ailleurs : refusés.
+
+  Depuis le 28 novembre 2026, la règle est plus serrée, parce que cette adresse sert aussi
+  à interroger l'appli et à y envoyer le joueur (voir hote.js). Trois tours sont déjoués :
+    - un caractère invisible (tabulation, saut de ligne) : le navigateur l'efface avant de
+      lire l'adresse, et « /<tabulation>/autre-site.fr » devient « //autre-site.fr » ;
+    - un chemin comme « /.//autre-site.fr/ » : une fois le « . » résolu, il commence par
+      deux barres ;
+    - une adresse que le lecteur d'adresses du langage ne sait pas lire : refusée, sans casser.
+  La règle tient dans estUnCheminDuSite(), que hote.js applique aussi de son côté.
 */
+
+// Un site qui n'existe pas, pour faire lire un chemin par le lecteur d'adresses du langage
+// (« .invalid » ne mène nulle part, c'est sa raison d'être).
+const SITE_D_ESSAI = "https://site.invalid";
+
+// Les caractères invisibles et l'espace : tout ce qui se range avant « ! » dans la table
+// des caractères, et le caractère « effacer » (7F).
+const INVISIBLE = /[\u0000-\u0020\u007f]/;
+
+/**
+ * Vrai si le texte est un chemin de ce site, et rien d'autre.
+ * Reçoit : n'importe quoi (un texte, null…).
+ * Renvoie : true pour "/", "/exercices?x=1" ; false pour tout ce qui pourrait mener
+ *           ailleurs, et pour tout ce qui n'est pas un texte.
+ */
+export function estUnCheminDuSite(texte) {
+  if (typeof texte !== "string") return false;
+  // Une seule barre au début, et pas de barre oblique inversée (que certains navigateurs
+  // lisent comme une barre) : sinon on sortirait du site.
+  if (!texte.startsWith("/") || texte.startsWith("//") || texte.includes("\\")) return false;
+  // Pas de caractère invisible, pas d'espace.
+  if (INVISIBLE.test(texte)) return false;
+  // Dernière vérification : on fait lire le chemin comme le fera le navigateur. Il doit
+  // rester sur le site, et son chemin résolu ne doit pas commencer par deux barres.
+  try {
+    const adresse = new URL(texte, SITE_D_ESSAI);
+    return adresse.origin === SITE_D_ESSAI && !adresse.pathname.startsWith("//");
+  } catch {
+    return false;                                  // une adresse illisible
+  }
+}
 
 /**
  * L'adresse de retour lue dans la partie « ?… » de l'adresse de la page.
@@ -21,9 +61,5 @@
  */
 export function adresseDeRetour(recherche) {
   const retour = new URLSearchParams(recherche).get("retour");
-  if (retour === null) return null;
-  // Une seule barre au début, et pas de barre oblique inversée (que certains navigateurs
-  // lisent comme une barre) : sinon on sortirait du site.
-  if (!retour.startsWith("/") || retour.startsWith("//") || retour.includes("\\")) return null;
-  return retour;
+  return estUnCheminDuSite(retour) ? retour : null;
 }

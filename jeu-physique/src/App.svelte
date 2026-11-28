@@ -203,10 +203,16 @@
   });
 
   // ---- L'hôte -----------------------------------------------------------------
-  // À l'ouverture, on demande à l'appli qui a ouvert le jeu où en est le joueur : la carte
-  // dore les étapes de l'île des parenthèses d'après sa réponse. Sans hôte, rien ne part.
+  // Chaque fois que la carte s'affiche (à l'ouverture du jeu, puis au retour de chaque
+  // épisode), on demande à l'appli qui a ouvert le jeu où en est le joueur : la carte dore
+  // les étapes de l'île des parenthèses d'après sa réponse. Sans hôte, rien ne part.
+  // « $effect » relance ce bloc quand « ecran » change, et seulement pour cela : c'est la
+  // seule valeur vivante qu'il lit.
+  $effect(() => {
+    if (ecran === "accueil") hote.interroger();
+  });
+
   onMount(() => {
-    hote.interroger();
     // « pageshow » avec « persisted » : le navigateur vient de ressortir la page de sa
     // réserve, telle qu'elle était (c'est le cas après le bouton « page précédente »). Le
     // joueur revient peut-être d'une série d'exercices : on repose la question.
