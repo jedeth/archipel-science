@@ -366,7 +366,7 @@ de sciences le monde de toutes les activités. Premier chantier : poser le calcu
 sur la carte, comme une sixième île, « Les parenthèses », onze étapes, une par compétence.
 Trois livraisons. Celle-ci est la première, entièrement dans ce dépôt : elle prépare l'appli
 à être ouverte depuis une étape de la carte. L'île elle-même arrive avec la livraison 2,
-dans le dépôt du jeu.
+dans le dépôt du jeu (voir plus bas).
 
 - **La porte** (`client/js/porte.js`, pur). `/?geste=CODE&retour=…` ouvre l'atelier d'une
   compétence. `lireLaPorte` ne rend un geste que s'il est au registre avec un gabarit, et
@@ -417,6 +417,41 @@ arrive sur l'écran ordinaire. Le brief (§8) dit encore « verrouillé / en cou
 pour la Carte : il ne bouge pas, la décision du 27/11 le remplace sur ce point. Lors d'un
 conflit, la réponse qui validait est perdue (règle d'avant : « au pire une réponse est
 perdue »), mais l'étape reste dorée.
+
+### Tranche 18, livraison 2 — l'île est sur la carte (28 novembre 2026)
+
+L'île « Les parenthèses » est dans le jeu depuis le 28/11 (dépôt `APK_math_physique`,
+fusion `07d5129`) : onze étapes, chacune ouvre la porte de l'appli sur sa compétence, et
+la carte dore celles que le compte a validées. Le récit complet est dans le dépôt du jeu
+(`CARTE-MAQUETTE.md`, section 11). Dans ce dépôt, la livraison tient en deux gestes.
+
+- **L'écran « Jeu de sciences » nomme la sixième île** (`index.html`). Sa dernière phrase
+  distingue deux mémoires : ce qu'on gagne sur les cinq premières îles est gardé sur
+  l'appareil, les étapes des parenthèses suivent le compte.
+- **La note du jeu est effacée quand le compte change** (`client/js/note-du-jeu.js`). Le
+  jeu garde dans le navigateur la dernière liste d'étapes dorées qu'il a lue, pour
+  dessiner sa carte quand le réseau manque. Cette note ne porte pas de nom : sur un
+  téléphone partagé, un enfant pouvait voir un instant les étapes d'un autre, et les voir
+  rester si l'appli ne répondait pas. La relecture du jeu l'avait écrit comme limite
+  connue ; Jérôme a choisi le remède le 28/11. L'appli efface la note à chaque connexion
+  (`connexion.html`, qui recopie le préfixe faute de pouvoir charger un module avant la
+  garde) et à chaque déconnexion, élève (`interface.js`) ou parent (`parent.js`). On
+  efface tout ce qui commence par `jeu-physique:hote:`, pas la seule clé `…:v1` : si le
+  jeu renomme sa note, l'effacement tient. Les autres clés du jeu (son parcours, le
+  Chimiodex) ne sont jamais touchées.
+
+**Vérifié** : 601 tests (589 avant ; `test/note-du-jeu.test.js`, et deux de plus dans
+`test/onglets.test.js`). Un banc Playwright sur des données jetables, branché sur le vrai
+`dist/` du jeu : Côme se connecte sur un téléphone où traîne la note d'un autre, le vrai
+jeu écrit sa note, Côme se déconnecte, Saul se connecte, le compte ne répond plus, la
+carte de Saul n'a aucune note à relire ; puis le parent. Le même banc échoue sur le code
+d'avant. Captures de l'écran à 390 px et à 1280 px, clair et sombre, toutes lues.
+
+**Limites connues** : la note n'est effacée que par ces trois gestes. Un enfant qui ferme
+l'onglet sans se déconnecter laisse sa note jusqu'à la prochaine connexion, qui l'efface
+avant d'entrer. Une session expirée est couverte par le jeu : le serveur lui répond 401 et
+il oublie sa note. Le parcours des cinq premières îles reste commun à tous ceux qui
+jouent sur le même appareil : c'est le jeu d'avant, il n'a pas de comptes.
 
 ### Tranche 17 — l'onglet « Jeu de sciences » (27 novembre 2026)
 
@@ -662,6 +697,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/distracteurs.js` | 107 | les fausses réponses crédibles |
 | `client/js/migration.js` | 99 | la progression d'hier en version 2 |
 | `client/js/porte.js` | 81 | la porte d'entrée depuis la carte du jeu : un geste, une adresse de retour |
+| `client/js/note-du-jeu.js` | 54 | effacer la note du jeu de sciences quand le compte change |
 | `client/js/devoirs.js` | 86 | l'avancement d'un devoir |
 | `outils/securite.js` | 230 | TOTP, codes, signature du cookie d'appareil |
 | `client/js/hasard.js` | 70 | le hasard à graine |

@@ -34,6 +34,7 @@ import { noterItemDetour } from './routage.js';
 import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './asteroides.js';
 import { exerciceParId, modelesAccessibles } from './physique.js';
 import { lireLaPorte } from './porte.js';
+import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -813,6 +814,7 @@ function brancherReglages() {
   });
   $('deconnexion').addEventListener('click', async () => {
     stockage.oublierLocal(); // la copie locale ne doit pas rester pour le compte suivant
+    oublierLaNoteDuJeu(); // ni les étapes dorées que le jeu de sciences a notées pour ce compte
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
   });

@@ -94,3 +94,83 @@ corrigé en retenant la date réellement envoyée. Scénario 11 du banc (envoi r
   remplace sur ce point.
 - En livraison 1, la porte ne s'ouvre que par une adresse tapée : l'île arrive avec la
   livraison 2.
+
+---
+
+# Tranche 18, livraison 2 — registre d'exécution (l'île sur la carte, la sixième île nommée, la note effacée)
+
+> Exécution du 28/11/2026, tâches 6 à 12 du plan. Les tâches 6 à 11 sont dans le dépôt du
+> jeu (`APK_math_physique`, branche `ile-des-parentheses`, fusion `07d5129`, en ligne le
+> 28/11 sur accord de Jérôme). La tâche 12 est dans ce dépôt, branche
+> `tranche-18-l2-ile-nommee`. Le registre détaillé du jeu est dans son dépôt :
+> `CARTE-MAQUETTE.md`, section 11. Ce qui suit en garde l'essentiel, et tout ce qui
+> concerne l'appli.
+
+## Dans le jeu (tâches 6 à 11)
+
+- L'île est dessinée, sixième de la carte. Ses onze étapes ne se jouent pas dans le jeu :
+  « Jouer » ouvre la porte de l'appli (`/?geste=…&retour=…`), l'appli ramène à la carte.
+- La carte ne tient pas de second compte. Elle lit `validees` et les dix dernières
+  réponses dans `GET /api/progression`, chaque fois qu'elle s'affiche.
+- Sans l'appli autour (l'APK, le jeu ouvert seul), l'île est dessinée et ses fiches disent
+  qu'elle se joue dans l'appli. Les cinq autres îles marchent comme avant.
+- Tests du jeu : 1287 au départ, **1340** à la fin. Essai de bout en bout avec une fausse
+  appli, téléphone et écran large : 68 contrôles.
+
+**Réponse à la question laissée par la livraison 1, « retour à deux étages »** : le jeu
+n'accepte comme `retour` qu'un chemin du même site (`src/lib/retour.js`,
+`estUnCheminDuSite`). Un second `retour=https://…` est refusé : le jeu se comporte alors
+comme s'il n'y avait pas d'appli autour. Pas de lien « ← Exercices », pas de demande au
+compte, pas de bouton « Jouer » sur l'île. Rien ne sort du site.
+
+**Relecture neuve du jeu** : neuf constats. Huit corrigés, chacun reproduit par un test
+avant sa correction, dont trois sur l'adresse de retour (un chemin comme `/.//autre-site/`
+passait le contrôle). Le neuvième, l'appareil partagé, était une limite à trancher : voir
+la tâche 12. Sept points mineurs sont consignés dans le dépôt du jeu, non corrigés.
+
+## Dans l'appli (tâche 12)
+
+- **L'écran « Jeu de sciences » nomme la sixième île.** Sa dernière phrase distingue les
+  cinq premières îles, gardées sur l'appareil, et les parenthèses, qui suivent le compte.
+- **La note du jeu est effacée quand le compte change** (`client/js/note-du-jeu.js`) :
+  remède à l'appareil partagé, accordé par Jérôme le 28/11 (« oui pour effacer la note »).
+  Trois endroits : la page de connexion, la déconnexion de l'élève, celle du parent.
+
+TDD : 589 tests au départ, **601** à la fin. Banc Playwright sur un dossier de données
+jetable, branché sur le vrai `dist/` du jeu : 18 contrôles bons. Le même banc, lancé sur
+le code d'avant, en rate huit : la note survit à chaque connexion et à chaque
+déconnexion, et la carte de Saul garde celle de Côme quand le compte ne répond plus.
+Cinq captures lues : l'écran à 390 px et à 1280 px, clair et sombre, et la carte du vrai
+jeu. Aucune donnée d'enfant touchée, rien en ligne.
+
+## Choisi sans demander (tâche 12)
+
+- **On efface par préfixe**, `jeu-physique:hote:`, et non la seule clé `…:v1` annoncée.
+  Si le jeu renomme un jour sa note, une clé exacte recopiée ici cesserait d'effacer sans
+  que rien ne le signale. Les autres clés du jeu ne commencent pas ainsi ; un test le garde.
+- **Un fichier à part**, `note-du-jeu.js`, plutôt qu'une fonction dans `porte.js` : la
+  porte ne fait que lire une adresse, et le parent, qui n'a pas de porte, efface aussi.
+- **Le parent efface aussi**, à la connexion comme à la déconnexion. Jérôme avait dit
+  oui pour « chaque connexion et chaque déconnexion » ; le parent en fait partie.
+- **La page de connexion recopie le préfixe.** Elle est servie avant la garde, les
+  modules ne le sont pas. Un test tient les deux copies ensemble.
+- **La phrase de l'île** : « Un champ coupé en deux, un carré qui grandit, des poupées
+  russes : onze étapes de calcul, qui s'ouvrent ici, dans tes exercices. » Elle reprend
+  trois titres d'étapes.
+- **La dernière phrase de l'écran est réécrite.** « Ce que tu y gagnes est gardé sur cet
+  appareil » était devenu faux pour la sixième île.
+- **Une espace insécable autour de la flèche** de « ← Exercices » : sur écran large, la
+  flèche restait seule en bout de ligne. Le défaut datait de la tranche 17.
+
+## Limites connues
+
+- La note n'est effacée que par ces trois gestes. Un enfant qui ferme l'onglet sans se
+  déconnecter laisse sa note sur l'appareil, jusqu'à la connexion suivante, qui l'efface
+  avant d'entrer. Entre-temps personne ne peut ouvrir le jeu : il est derrière la garde.
+- Le parcours des cinq premières îles et les cartes du Chimiodex restent communs à tous
+  ceux qui jouent sur le même appareil. Le jeu n'a pas de comptes ; ce n'est pas nouveau.
+- La clé de la note est écrite dans deux dépôts. Le préfixe couvre un changement de
+  version, pas un changement de nom complet.
+- Non vérifié par moi : l'île derrière la connexion, avec la vraie appli en ligne et un
+  vrai compte. Les mots de passe des enfants ne sont pas utilisés. Le banc joue sur des
+  comptes jetables.

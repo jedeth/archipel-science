@@ -133,7 +133,9 @@
          serveur sert sous /jeu-physique/. Cet écran n'est qu'une porte : il dit ce qu'on trouve sur la carte
          du jeu et il y mène par un lien. Le jeu s'ouvre dans sa propre page (pas de cadre intégré), et
          « ?retour=/ » lui dit où revenir : il affiche alors « ← Exercices » en haut de sa carte.
-         La liste des îles recopie celle du jeu (src/carte/monde.js) : la tenir à jour quand une île arrive. -->
+         La liste des îles recopie celle du jeu (src/carte/monde.js) : la tenir à jour quand une île arrive
+         (test/onglets.test.js la compte). La sixième, « Les parenthèses », est le calcul algébrique de
+         l'appli posé sur la carte : ses étapes se jouent ICI, par la porte de js/porte.js. -->
     <section id="ecran-sciences" class="ecran" hidden>
       <h2>Le jeu de sciences</h2>
       <p class="note">Une carte, des îles, et sur chaque île un sentier d’épisodes : on y mesure, on y calcule, on y assemble, avant de découvrir les lois.</p>
@@ -145,8 +147,9 @@
         <li><strong>La vague</strong> Des horloges qui s’accordent, une corde qui chante, des franges de lumière.</li>
         <li><strong>L’eau</strong> Défaire l’eau, la refaire, et compter ses atomes.</li>
         <li><strong>Le laboratoire</strong> Le Chimiodex : des atomes qui se serrent la main, des molécules à écrire, des cartes à gagner.</li>
+        <li><strong>Les parenthèses</strong> Un champ coupé en deux, un carré qui grandit, des poupées russes : onze étapes de calcul, qui s’ouvrent ici, dans tes exercices.</li>
       </ul>
-      <p class="note">Le jeu s’ouvre dans sa propre page. Pour revenir dans l’appli : le bouton « ← Exercices », tout en haut de sa carte. Ce que tu y gagnes est gardé sur cet appareil.</p>
+      <p class="note">Le jeu s’ouvre dans sa propre page. Pour revenir dans l’appli : le bouton «&nbsp;←&nbsp;Exercices&nbsp;», tout en haut de sa carte. Ce que tu gagnes sur les cinq premières îles est gardé sur cet appareil. Les étapes des parenthèses, elles, suivent ton compte.</p>
     </section>
 
     <section id="ecran-gestes" class="ecran" hidden>

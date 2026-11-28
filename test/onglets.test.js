@@ -48,3 +48,21 @@ test('l’écran Jeu de sciences mène au jeu avec une adresse de retour du mêm
   const retour = new URL(liens[0], 'https://exemple.test').searchParams.get('retour');
   assert.ok(retour.startsWith('/') && !retour.startsWith('//') && !retour.includes('\\'));
 });
+
+test('l’écran Jeu de sciences nomme les six îles de la carte, dans l’ordre où le jeu les range', () => {
+  const debut = page.indexOf('<section id="ecran-sciences"');
+  const ecran = page.slice(debut, page.indexOf('</section>', debut));
+  const iles = [...ecran.matchAll(/<li><strong>([^<]+)<\/strong>/g)].map(([, nom]) => nom);
+  // La liste recopie celle du jeu (src/carte/monde.js, dans son dépôt). La sixième île,
+  // « Les parenthèses », est arrivée avec la livraison 2 de la tranche 18.
+  assert.deepEqual(iles, ['Le ressort', 'La mesure', 'La vague', 'L’eau', 'Le laboratoire', 'Les parenthèses']);
+});
+
+test('l’écran Jeu de sciences dit que les étapes des parenthèses suivent le compte', () => {
+  const debut = page.indexOf('<section id="ecran-sciences"');
+  const ecran = page.slice(debut, page.indexOf('</section>', debut));
+  // Les cinq premières îles gardent leurs gains sur l'appareil ; la sixième lit le compte.
+  // Une seule phrase « gardé sur cet appareil » pour tout serait devenue fausse.
+  assert.match(ecran, /cet appareil/);
+  assert.match(ecran, /ton compte/);
+});
