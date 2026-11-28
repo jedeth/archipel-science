@@ -13,7 +13,7 @@
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
 import { VERSION_PROGRESSION } from './migration.js';
-import { gesteParCode, gabaritsDuGeste } from './graphe.js';
+import { CODES_GESTES, gesteParCode, gabaritsDuGeste } from './graphe.js';
 import { tirerItemPhysique } from './gabarits-physique.js';
 
 export const CONFIG = {
@@ -82,8 +82,10 @@ const JOUR_MS = 86400000;
  * `creature` (tranche 3) : le nom donné par l'élève et le stade atteint,
  * qui ne redescend jamais ; plus, depuis la version 2 (tranche 7), `physique`
  * (par exercice de physique) et `routage_en_cours` (un détour vers l'atelier
- * en attente, ou null). Même forme que ce que migration.js produit à partir
- * d'un profil ancien : les deux sont tenus d'accord par un test.
+ * en attente, ou null) ; plus, depuis la tranche 18, `validees` : les gestes
+ * validés un jour, avec la date où on l'a noté (noterValidees). Même forme que
+ * ce que migration.js produit à partir d'un profil ancien : les deux sont tenus
+ * d'accord par un test.
  */
 export function creerProgression() {
   return {
@@ -99,6 +101,7 @@ export function creerProgression() {
     defis: { records: {}, parties: [] },
     physique: {},
     routage_en_cours: null,
+    validees: {},
   };
 }
 
@@ -146,11 +149,92 @@ export function niveauxDebloques(progression) {
 }
 
 /**
+ * Note les gestes VALIDÉS (tranche 18) : ceux que l'élève a maîtrisés un jour.
+ * C'est ce que la carte du jeu de sciences lit pour dorer les étapes de l'île
+ * « Les parenthèses ». La maîtrise, elle, se recalcule sur les dix dernières
+ * réponses et peut baisser ; `validees` ne fait que grandir. Une étape dorée ne
+ * redevient jamais grise : le brief interdit toute perte, comme pour les niveaux
+ * ouverts et le stade du dragon.
+ *
+ * Reçoit : la progression (modifiée : `validees`), et la date à inscrire (par
+ *          défaut l'instant présent ; les tests en passent une).
+ * Renvoie : les codes notés À CE PASSAGE, [] s'il n'y a rien de neuf. C'est ce
+ *           qui permet à l'écran de dire « tu viens de valider cette étape ».
+ *
+ * Deux sources :
+ *   1. les gestes maîtrisés aujourd'hui, toutes familles confondues, y compris
+ *      un geste travaillé hors du sentier (son niveau n'a pas besoin d'être ouvert) ;
+ *   2. le rattrapage : un niveau ouvert prouve que les niveaux qu'il demande ont
+ *      été maîtrisés un jour (niveauxDebloques ne l'ouvre qu'à cette condition).
+ *      C'est ce qui dore d'office les étapes d'un élève qui avait avancé avant la
+ *      tranche 18, même si sa maîtrise a baissé depuis. Leur date est alors celle
+ *      du rattrapage, faute de connaître la vraie.
+ * La fonction est idempotente : un second passage ne change rien.
+ */
+export function noterValidees(progression, maintenant = new Date().toISOString()) {
+  // Un champ absent (progression d'avant la tranche 18) ou abîmé (fichier retouché
+  // à la main) repart d'un objet vide ; un objet sain n'est jamais remplacé.
+  const sain = progression.validees && typeof progression.validees === 'object' && !Array.isArray(progression.validees);
+  if (!sain) progression.validees = {};
+  const validees = progression.validees;
+  const nouvelles = [];
+  const noter = (code) => {
+    if (Object.hasOwn(validees, code)) return; // déjà validé : la première date reste
+    validees[code] = maintenant;
+    nouvelles.push(code);
+  };
+  for (const code of CODES_GESTES) {
+    if (etatCompetence(progression, code).maitrisee) noter(code);
+  }
+  const ouverts = niveauxDebloques(progression);
+  for (const niveau of NIVEAUX) {
+    if (!ouverts.includes(niveau.numero)) continue;
+    // Les niveaux demandés par ce niveau ouvert (par défaut le précédent ; le
+    // niveau 1 n'en demande aucun : il n'existe pas de niveau 0).
+    for (const numero of niveau.prerequis ?? [niveau.numero - 1]) {
+      for (const code of NIVEAUX.find((n) => n.numero === numero)?.competences ?? []) noter(code);
+    }
+  }
+  return nouvelles;
+}
+
+/**
  * Le nombre de jours écoulés depuis la dernière tentative de la fenêtre.
  * Reçoit : la progression, le code, l'instant courant (ms).
  * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
  * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
  */
+/**
+ * Réunit les étapes dorées de deux copies de la progression d'un même élève.
+ * Pourquoi : la page ne garde qu'UNE progression, et il arrive qu'elle en
+ * remplace une par une autre (conflit de sauvegarde, copie locale contre copie
+ * du serveur, import d'un fichier). Sans cette réunion, une étape validée dans
+ * la copie écartée redevenait grise sur la carte. Avec elle, `validees` ne
+ * rétrécit jamais, même d'un appareil à l'autre (relecture de la tranche 18).
+ * Une étape présente des deux côtés garde sa date la plus ancienne.
+ * Reçoit : progression — celle qu'on garde, modifiée sur place ;
+ *          autre — celle qu'on écarte (elle n'est pas modifiée ; n'importe
+ *          quoi d'illisible est simplement ignoré).
+ * Renvoie : les codes que `progression` n'avait pas, dans l'ordre de `autre`.
+ */
+export function reunirValidees(progression, autre) {
+  const estObjet = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  if (!estObjet(progression.validees)) progression.validees = {}; // champ absent ou abîmé : on repart d'un objet vide
+  const validees = progression.validees;
+  const rendues = [];
+  if (!estObjet(autre) || !estObjet(autre.validees)) return rendues;
+  for (const [code, date] of Object.entries(autre.validees)) {
+    if (typeof date !== 'string') continue; // une date est un texte ISO : le reste ne vient pas de l'appli
+    if (!Object.hasOwn(validees, code)) {
+      validees[code] = date;
+      rendues.push(code);
+    } else if (typeof validees[code] !== 'string' || date < validees[code]) {
+      validees[code] = date; // les dates ISO se comparent comme du texte : la plus ancienne reste
+    }
+  }
+  return rendues;
+}
+
 function joursSansPratique(progression, code, maintenant) {
   const dates = (progression.competences[code]?.tentatives ?? [])
     .map((t) => Date.parse(t.date))
@@ -253,7 +337,10 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
  *     tous les niveaux ouverts, competences: codes où se restreindre dans ces
  *     niveaux (un devoir), ou null, historique: liste de { gabarit,
  *     coefficients } pour l'espacement, à la place de celui de la
- *     progression (le défi) }.
+ *     progression (le défi), niveauxLibres: numéros de niveaux où tirer MÊME
+ *     S'ILS SONT FERMÉS (tranche 18 : un geste choisi sur la carte ou dans
+ *     l'onglet Gestes), ou null ; seul choisirItemGeste s'en sert, jamais le
+ *     mélange de l'écran Jouer }.
  * Renvoie : un item, avec son mode de saisie (item.mode).
  * 1. une compétence parmi les niveaux ouverts, au poids (rappel espacé compris) ;
  * 2. un gabarit qui l'entraîne, en évitant les derniers joués ;
@@ -261,12 +348,13 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
  * 4. le mode de saisie, par choisirMode.
  */
 export function choisirItem(progression, hasard, options = {}) {
-  const { modeForce = null, maintenant = Date.now(), niveaux = null, competences: competencesVoulues = null, historique = progression.historique } = options;
+  const { modeForce = null, maintenant = Date.now(), niveaux = null, competences: competencesVoulues = null, historique = progression.historique, niveauxLibres = null } = options;
   const ouverts = niveauxDebloques(progression);
   // Le défi restreint à un niveau : on ne garde que les niveaux ouverts demandés ;
   // si aucun ne l'est, on retombe sur tous les niveaux ouverts plutôt que de planter.
   const demandes = niveaux ? ouverts.filter((n) => niveaux.includes(n)) : ouverts;
-  const niveauxJoues = demandes.length > 0 ? demandes : ouverts;
+  // Tranche 18 : des niveaux libres passent devant tout le reste, ouverts ou non.
+  const niveauxJoues = niveauxLibres ?? (demandes.length > 0 ? demandes : ouverts);
   // Les compétences des niveaux joués qui ont au moins un gabarit à jouer :
   // un niveau déclaré sans gabarit (en cours de construction) ne doit pas
   // faire tirer dans le vide.
@@ -301,6 +389,25 @@ export function choisirItem(progression, hasard, options = {}) {
 }
 
 /**
+ * Les niveaux où tirer un geste d'algèbre dont AUCUN niveau n'est ouvert (tranche 18).
+ * Reçoit : la progression et le code du geste.
+ * Renvoie : null si un niveau ouvert entraîne déjà ce geste (le tirage ordinaire
+ *           suffit, et il n'est pas modifié) ; sinon les numéros des niveaux,
+ *           fermés, dont un gabarit entraîne ce geste.
+ * Exemple : pour un élève qui n'a que le niveau 1, « le signe devant la
+ * parenthèse » (niveaux 1 et 2) renvoie null : il reste au niveau 1. « (a + b)² »
+ * (niveau 4) renvoie [4] : l'élève peut l'essayer tout de suite.
+ */
+function niveauxDuGesteHorsSentier(progression, code) {
+  const niveauxDuGeste = [...new Set(GABARITS.filter((g) => g.competences.includes(code)).map((g) => g.niveau))];
+  const ouverts = niveauxDebloques(progression);
+  // Un geste sans aucun gabarit n'a pas de niveau où aller : null, et choisirItem
+  // retombe sur le mélange des niveaux ouverts, comme avant, plutôt que de tirer dans le vide.
+  if (niveauxDuGeste.length === 0 || niveauxDuGeste.some((n) => ouverts.includes(n))) return null;
+  return niveauxDuGeste;
+}
+
+/**
  * Choisit l'exercice suivant dans l'ATELIER d'un geste (tranche 8) : on
  * s'entraîne sur un seul geste, choisi par l'élève dans l'onglet Gestes.
  * Reçoit : la progression, un générateur, le code du geste, et des options
@@ -308,8 +415,12 @@ export function choisirItem(progression, hasard, options = {}) {
  *   d'items habillés à tirer dès le premier (le détour de la tranche 11) ; null
  *   par défaut, et l'atelier ordinaire suit la règle ci-dessous.
  * Renvoie : un item, avec son mode de saisie.
- * Un geste d'algèbre : c'est choisirItem restreint à cette compétence (comme
- * un devoir ; le tirage reste dans les niveaux ouverts). Un geste de physique :
+ * Un geste d'algèbre : c'est choisirItem restreint à cette compétence, comme un
+ * devoir. Depuis la tranche 18, il n'y a plus de verrou : un geste se joue même
+ * si son niveau est fermé. Le tirage reste pourtant sur le sentier quand il le
+ * peut : il pioche dans les niveaux OUVERTS qui entraînent ce geste, et
+ * seulement s'il n'y en a aucun, dans ses autres niveaux (niveauxDuGesteHorsSentier).
+ * Un geste de physique :
  *   1. la forme : nue tant que le geste compte moins de ATELIER_NU_MIN
  *      tentatives nues (on apprend le geste avec des lettres avant de le
  *      transférer aux grandeurs), puis habillée avec la probabilité
@@ -323,7 +434,18 @@ export function choisirItem(progression, hasard, options = {}) {
 export function choisirItemGeste(progression, hasard, code, options = {}) {
   const { modeForce = null, historique = progression.historique, partHabillee = null } = options;
   const geste = gesteParCode(code);
-  if (geste.famille === 'algebre') return choisirItem(progression, hasard, { modeForce, historique, competences: [code] });
+  if (geste.famille === 'algebre') {
+    const horsSentier = niveauxDuGesteHorsSentier(progression, code);
+    const item = choisirItem(progression, hasard, { modeForce, historique, competences: [code], niveauxLibres: horsSentier });
+    // Hors du sentier, l'essai ne compte que pour le geste choisi. Un gabarit
+    // peut entraîner deux compétences (la double distributivité entraîne aussi
+    // « le signe », qui est du niveau 1) : sans cette ligne, quatre essais ratés
+    // d'une étape lointaine abîmaient la fenêtre d'une compétence du sentier et
+    // reculaient l'ouverture du niveau suivant (relecture de la tranche 18).
+    // On remplace la liste de l'ITEM, jamais celle du gabarit.
+    if (horsSentier) item.competences = [code];
+    return item;
+  }
 
   const { nus: tousNus, habilles } = gabaritsDuGeste(code);
   // Un gabarit peut attendre que le geste soit déjà su : `apres` réussites dans la

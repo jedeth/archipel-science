@@ -227,6 +227,7 @@ function progressionDemo() {
     competences: { DIST: { tentatives: [{ juste: true, code: null, temps: 4000, mode: 'trous', date: '2026-10-10T10:00:00.000Z' }] }, FACT_COMMUN: { tentatives: [{ juste: false, code: 'FACT_RESTE_FAUX', temps: 9000, mode: 'trous', date: '2026-10-10T10:00:00.000Z' }] } },
     historique: [t('N1_DIST_DEV', true, null, '2026-10-10T10:00:00.000Z'), t('N3_FACT_K', false, 'FACT_RESTE_FAUX', '2026-10-10T10:01:00.000Z')],
     sessions: [], niveauxOuverts: [1, 2, 3], creature: { nom: 'Zog', stade: 2 }, defis: { records: { 1: { justes: 5, date: 'd' } }, parties: [] },
+    validees: { DIST: '2026-10-10T10:00:00.000Z', FACT_COMMUN: '2026-10-10T10:01:00.000Z' },
   };
 }
 
@@ -338,6 +339,8 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal(p.competences.FACT_COMMUN, undefined);
   assert.deepEqual(p.historique.map((t) => t.gabarit), ['N1_DIST_DEV'], 'les items de la compétence sont retirés');
   assert.ok(p.competences.DIST, 'les autres restent');
+  // Tranche 18 : une étape dorée de la carte le reste, même quand sa fenêtre est vidée.
+  assert.deepEqual(p.validees, progressionDemo().validees);
   assert.ok(p.modifieLe > '2026-10-10T10:00:00.000Z');
   const avant = p.modifieLe;
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
@@ -352,7 +355,15 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal(p.version, 2);
   assert.deepEqual(p.physique, {});
   assert.equal(p.routage_en_cours, null);
+  // Tranche 18 : « tout » garde aussi les étapes dorées (ce qui a été gagné reste).
+  assert.deepEqual(p.validees, progressionDemo().validees);
   assert.ok(p.modifieLe > avant, 'strictement plus récent');
+  // Un fichier d’avant la tranche 18, ou un `validees` abîmé : « tout » rend un objet vide, jamais autre chose.
+  for (const abime of [undefined, null, [], 'oui', 3]) {
+    fs.writeFileSync(chemin, JSON.stringify({ ...progressionDemo(), validees: abime }));
+    assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+    assert.deepEqual(JSON.parse(fs.readFileSync(chemin, 'utf8')).validees, {}, JSON.stringify(abime));
+  }
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
   fs.rmSync(chemin);
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);

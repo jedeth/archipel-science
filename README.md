@@ -45,7 +45,7 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 
 ## Arborescence
 
-- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, physique, routage, fiche, ecran-physique, suivi, devoirs, stockage, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes ; `chute_libre.js`, le modèle de la chute libre)
+- `client/` — tout le jeu, servi tel quel : `index.html`, `connexion.html`, `style.css`, `js/` (un module par couche : hasard, moteur, gabarits, graphe, natures, formules, graphes, gabarits-physique, erreurs, distracteurs, trous, tuiles, chasse, adaptatif, migration, creature, saisie, defi, physique, routage, fiche, ecran-physique, suivi, devoirs, stockage, porte, interface, parent) et `donnees/` (les données pédagogiques, en modules qui n'exportent qu'un objet : `gestes.js`, le registre des gestes ; `chute_libre.js`, le modèle de la chute libre)
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
@@ -96,6 +96,24 @@ les niveaux 4 et 5. Dans Réglages → Mode de saisie, on peut forcer un mode
 (trous, tuiles, chasse l'erreur) sur l'appareil ; un gabarit qui n'admet pas
 le mode forcé reçoit le mode admis le plus proche. « L'engin choisit » lui
 rend la main.
+
+**Plus de verrou en algèbre** (tranche 18). Les niveaux ne règlent plus que le mélange de
+l'onglet Jouer. L'onglet Gestes laisse s'entraîner sur toute compétence, même d'un niveau
+pas encore ouvert ; l'onglet Carte dit « plus loin sur le sentier », plus « verrouillé ».
+Une compétence maîtrisée une fois est notée dans le champ `validees` de la progression
+(son code, la date) : elle reste « dorée » quoi qu'il arrive ensuite, réinitialisation
+comprise. Quand deux copies de la progression se rencontrent (cet appareil et le serveur,
+un conflit entre deux onglets, un fichier importé), leurs étapes dorées sont mises en
+commun (`reunirValidees`) : aucune ne se perd.
+
+**La porte de la carte** (`client/js/porte.js`). L'adresse
+`/?geste=DIST&retour=/jeu-physique/%23carte` ouvre une série sur cette seule compétence,
+avec un bandeau « Étape de la carte » et un bouton « Revenir à la carte ». Le bouton
+attend la fin de la sauvegarde avant de partir. L'adresse de retour n'est gardée que si
+elle reste sous `/jeu-physique/`, sur ce site ; sinon la série s'ouvre sans retour. Un
+geste inconnu donne l'écran ordinaire. En aperçu du parent, la porte ne fait rien. Dès
+qu'on quitte l'étape, l'adresse oublie la porte : recharger la page ne la rouvre pas. C'est
+par là qu'entrera l'île « Les parenthèses » du jeu de sciences (livraison 2).
 L'onglet **Problèmes** (l'ancien onglet Physique, tranche 15) liste les modèles de la
 classe de l'élève : la chute libre (2nde) et **Pythagore** (4e : l'hypoténuse, un côté
 de l'angle droit, la réciproque, un problème à deux triangles, rédigés en étapes comme

@@ -467,3 +467,196 @@ test('bilanSession nomme un geste de physique par son nom du registre', () => {
   assert.equal(bilan.suggestion, 'G_ISOLER_CARRE');
   assert.equal(bilan.texteSuggestion, 'La prochaine fois, on travaille isoler sous un carré.');
 });
+
+// ── Tranche 18 : plus de verrou pour un geste choisi, et ce qui est validé le reste ──
+
+test('tranche 18 : un geste d’un niveau fermé se joue, dans son propre niveau', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const p = creerProgression(); // seul le niveau 1 est ouvert
+  const h = creerHasard(18);
+  const niveauDe = { DOUBLE: 2, FACT_COMMUN: 3, IR_CARRE_PLUS: 4, IR_CARRE_MOINS: 4, IR_DIFF: 4, RECO: 5, COMPOSE: 6, PRODUIT_NUL: 6, CANONIQUE: 7 };
+  for (const [code, niveau] of Object.entries(niveauDe)) {
+    for (let i = 0; i < 20; i++) {
+      const item = choisirItemGeste(p, h, code);
+      assert.ok(item.competences.includes(code), `${code} : ${item.gabarit}`);
+      assert.equal(item.niveau, niveau, `${code} : ${item.gabarit}`);
+      assert.ok(MODES.includes(item.mode));
+    }
+  }
+  assert.deepEqual(p.niveauxOuverts, [1], 'jouer un geste hors du sentier n’ouvre aucun niveau');
+});
+
+test('tranche 18 : un geste qui a un niveau ouvert reste sur le sentier', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  // Le signe devant la parenthèse s'entraîne aux niveaux 1 et 2. Tant que le 2 est
+  // fermé, on ne sert pas de double distributivité à qui vient travailler le signe.
+  const p = creerProgression();
+  const h = creerHasard(4);
+  for (let i = 0; i < 60; i++) assert.equal(choisirItemGeste(p, h, 'SIGNE').niveau, 1);
+  // Le niveau 2 ouvert : les deux niveaux servent.
+  p.niveauxOuverts = [1, 2];
+  const vus = new Set();
+  for (let i = 0; i < 200; i++) vus.add(choisirItemGeste(p, h, 'SIGNE').niveau);
+  assert.deepEqual([...vus].sort(), [1, 2]);
+});
+
+test('tranche 18 : pour un geste d’un niveau ouvert, le tirage est exactement celui d’avant', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  // Avant la tranche 18, un geste d'algèbre était choisirItem restreint à sa compétence.
+  // Même graine, même progression : mêmes items, donc même consommation du hasard.
+  for (const [code, ouverts] of [['DIST', [1]], ['SIGNE', [1, 2]], ['IR_DIFF', [1, 2, 3, 4]], ['CANONIQUE', [1, 2, 3, 4, 5, 6, 7]]]) {
+    const a = creerProgression(); a.niveauxOuverts = [...ouverts];
+    const b = creerProgression(); b.niveauxOuverts = [...ouverts];
+    const ha = creerHasard(77);
+    const hb = creerHasard(77);
+    for (let i = 0; i < 30; i++) {
+      const attendu = choisirItem(a, ha, { competences: [code] });
+      const obtenu = choisirItemGeste(b, hb, code);
+      assert.equal(obtenu.gabarit, attendu.gabarit, code);
+      assert.deepEqual(obtenu.coefficients, attendu.coefficients, code);
+      assert.equal(obtenu.mode, attendu.mode, code);
+    }
+  }
+});
+
+test('tranche 18 : le mélange ordinaire reste dans les niveaux ouverts, même après un geste essayé plus loin', async () => {
+  const { choisirItemGeste } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  const h = creerHasard(5);
+  // L'élève essaie (a + b)² par curiosité et se trompe cinq fois : la compétence est fragile.
+  for (let i = 0; i < 5; i++) enregistrerTentative(p, choisirItemGeste(p, h, 'IR_CARRE_PLUS'), { juste: false, code: 'DOUBLE_PRODUIT' }, 1000);
+  assert.equal(etatCompetence(p, 'IR_CARRE_PLUS').nbTentatives, 5);
+  // Le mélange de l'écran Jouer ne la fait pas revenir : il suit les niveaux gagnés.
+  for (let i = 0; i < 200; i++) {
+    const item = choisirItem(p, h, { historique: [] });
+    assert.equal(item.niveau, 1, item.gabarit);
+  }
+  assert.deepEqual(niveauxDebloques(p), [1]);
+});
+
+test('tranche 18 : une progression neuve n’a rien de validé', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  assert.deepEqual(p.validees, {});
+  assert.deepEqual(noterValidees(p), []);
+  assert.deepEqual(p.validees, {});
+});
+
+test('tranche 18 : un geste maîtrisé est noté validé, une fois, avec sa date', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  jouer(p, 9, true);
+  assert.deepEqual(noterValidees(p, '2026-11-28T10:00:00.000Z'), [], 'neuf réussites : la fenêtre n’est pas pleine');
+  jouer(p, 1, true); // N1_DIST_DEV entraîne DIST et SIGNE
+  assert.deepEqual(noterValidees(p, '2026-11-28T10:05:00.000Z').sort(), ['DIST', 'SIGNE']);
+  assert.deepEqual(p.validees, { DIST: '2026-11-28T10:05:00.000Z', SIGNE: '2026-11-28T10:05:00.000Z' });
+  // Un second passage ne renvoie rien de neuf et ne touche pas aux dates.
+  assert.deepEqual(noterValidees(p, '2026-12-01T08:00:00.000Z'), []);
+  assert.equal(p.validees.DIST, '2026-11-28T10:05:00.000Z');
+});
+
+test('tranche 18 : ce qui est validé le reste quand la maîtrise baisse (rien ne se perd)', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  jouer(p, 10, true);
+  noterValidees(p, '2026-11-28T10:00:00.000Z');
+  jouer(p, 10, false, 'SIGNE_MOINS'); // la fenêtre se remplit d'erreurs
+  assert.equal(etatCompetence(p, 'DIST').maitrisee, false);
+  assert.deepEqual(noterValidees(p, '2026-11-29T10:00:00.000Z'), []);
+  assert.deepEqual(Object.keys(p.validees).sort(), ['DIST', 'SIGNE']);
+  assert.equal(p.validees.DIST, '2026-11-28T10:00:00.000Z');
+  // Même si la fenêtre est vidée (réinitialisation d'une compétence par le parent).
+  delete p.competences.DIST;
+  noterValidees(p);
+  assert.equal(p.validees.DIST, '2026-11-28T10:00:00.000Z');
+});
+
+test('tranche 18 : un geste maîtrisé hors du sentier est validé lui aussi, sans ouvrir de niveau', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  maitriserCode(p, 'IR_CARRE_PLUS');
+  maitriserCode(p, 'G_ISOLER_CARRE'); // un geste de physique : même règle
+  assert.deepEqual(noterValidees(p, '2026-11-28T10:00:00.000Z').sort(), ['G_ISOLER_CARRE', 'IR_CARRE_PLUS']);
+  assert.deepEqual(p.niveauxOuverts, [1]);
+});
+
+test('tranche 18 : rattrapage : un niveau ouvert prouve que ses prérequis ont été maîtrisés un jour', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  // L'état de Saul le 27/11 : trois niveaux ouverts. Ici la fenêtre est vide : seuls les niveaux parlent.
+  const saul = creerProgression();
+  saul.niveauxOuverts = [1, 2, 3];
+  delete saul.validees; // une progression d'avant la tranche 18
+  assert.deepEqual(noterValidees(saul, '2026-11-28T10:00:00.000Z').sort(), ['DIST', 'DOUBLE', 'SIGNE']);
+  assert.equal(saul.validees.FACT_COMMUN, undefined, 'le niveau 3 est ouvert, pas encore maîtrisé');
+  // Le bonus (niveau 7) demande les niveaux 4 et 5.
+  const avance = creerProgression();
+  avance.niveauxOuverts = [1, 2, 3, 4, 5, 7];
+  noterValidees(avance, '2026-11-28T10:00:00.000Z');
+  assert.deepEqual(Object.keys(avance.validees).sort(), ['DIST', 'DOUBLE', 'FACT_COMMUN', 'IR_CARRE_MOINS', 'IR_CARRE_PLUS', 'IR_DIFF', 'RECO', 'SIGNE']);
+  // L'état de Côme le 27/11 : le niveau 1 seul, neuf réussites. Rien encore.
+  const come = creerProgression();
+  jouer(come, 9, true);
+  assert.deepEqual(noterValidees(come), []);
+});
+
+test('tranche 18 : un champ validees abîmé est remis d’aplomb, ses bonnes lignes gardées', async () => {
+  const { noterValidees } = await import('../client/js/adaptatif.js');
+  for (const abime of [null, 'oui', 12, ['DIST'], undefined]) {
+    const p = creerProgression();
+    p.validees = abime;
+    jouer(p, 10, true);
+    noterValidees(p, '2026-11-28T10:00:00.000Z');
+    assert.deepEqual(p.validees, { DIST: '2026-11-28T10:00:00.000Z', SIGNE: '2026-11-28T10:00:00.000Z' }, JSON.stringify(abime));
+  }
+  // Un objet sain n'est jamais remplacé : ce qu'il contient reste, même un code que cette version ne connaît pas.
+  const p = creerProgression();
+  p.validees = { DIST: '2026-01-01T00:00:00.000Z', GESTE_DE_DEMAIN: '2027-01-01T00:00:00.000Z' };
+  noterValidees(p);
+  assert.deepEqual(p.validees, { DIST: '2026-01-01T00:00:00.000Z', GESTE_DE_DEMAIN: '2027-01-01T00:00:00.000Z' });
+});
+
+// ── Relecture de la tranche 18 : les deux « Important », reproduits ici ──────
+
+test('relecture T18 (I2) : une étape essayée hors du sentier ne compte que pour son geste', async () => {
+  const { choisirItemGeste, poidsCompetence } = await import('../client/js/adaptatif.js');
+  const p = creerProgression(); // niveau 1 seul
+  const h = creerHasard(11);
+  // Huit réponses justes au niveau 1 : « le signe » se porte bien.
+  for (let i = 0; i < 8; i++) enregistrerTentative(p, choisirItemGeste(p, h, 'SIGNE'), { juste: true }, 1000);
+  const avant = JSON.stringify(p.competences.SIGNE);
+  const poidsAvant = poidsCompetence(p, 'SIGNE');
+  // L'élève touche l'étape « double distributivité » sur la carte (niveau 2, fermé) et se trompe quatre fois.
+  // Le seul gabarit de ce geste entraîne aussi « le signe », une compétence du niveau 1.
+  for (let i = 0; i < 4; i++) {
+    const item = choisirItemGeste(p, h, 'DOUBLE');
+    assert.equal(item.niveau, 2);
+    assert.deepEqual(item.competences, ['DOUBLE'], 'hors du sentier, l’item ne compte que pour le geste choisi');
+    enregistrerTentative(p, item, { juste: false, code: 'SIGNE_OUBLIE' }, 1000);
+  }
+  assert.equal(JSON.stringify(p.competences.SIGNE), avant, 'la fenêtre du signe n’a pas bougé');
+  assert.equal(poidsCompetence(p, 'SIGNE'), poidsAvant, 'le mélange de Jouer pèse le signe comme avant');
+  assert.equal(etatCompetence(p, 'DOUBLE').nbTentatives, 4, 'le geste essayé, lui, garde ses essais');
+  // Le gabarit du registre n'est pas abîmé par l'item : il entraîne toujours les deux.
+  assert.deepEqual(GABARITS.find((g) => g.id === 'N2_DOUBLE_DEV').competences, ['DOUBLE', 'SIGNE']);
+  // Sur le sentier (niveau 2 ouvert), rien ne change : l'item compte pour ses deux compétences.
+  p.niveauxOuverts = [1, 2];
+  assert.deepEqual(choisirItemGeste(p, h, 'DOUBLE').competences, ['DOUBLE', 'SIGNE']);
+});
+
+test('relecture T18 (I1) : reunirValidees ajoute, garde la date la plus ancienne, ne retire jamais', async () => {
+  const { reunirValidees } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  p.validees = { DIST: '2026-11-10T10:00:00.000Z', SIGNE: '2026-11-20T10:00:00.000Z' };
+  const autre = { validees: { SIGNE: '2026-11-12T10:00:00.000Z', DOUBLE: '2026-11-27T10:00:00.000Z', DIST: '2026-11-25T10:00:00.000Z' } };
+  assert.deepEqual(reunirValidees(p, autre), ['DOUBLE'], 'renvoie les codes que la progression n’avait pas');
+  assert.deepEqual(p.validees, { DIST: '2026-11-10T10:00:00.000Z', SIGNE: '2026-11-12T10:00:00.000Z', DOUBLE: '2026-11-27T10:00:00.000Z' });
+  assert.deepEqual(autre.validees.DIST, '2026-11-25T10:00:00.000Z', 'l’autre n’est pas modifiée');
+  // Un champ abîmé, d'un côté ou de l'autre, ne casse rien et ne retire rien.
+  for (const casse of [undefined, null, [], 'oui', 3, { validees: null }, { validees: ['DIST'] }, { validees: { FACT_COMMUN: 12, IR_DIFF: null } }]) {
+    assert.deepEqual(reunirValidees(p, casse), []);
+    assert.equal(Object.keys(p.validees).length, 3);
+  }
+  const abimee = creerProgression(); abimee.validees = 'oui';
+  assert.deepEqual(reunirValidees(abimee, autre).sort(), ['DIST', 'DOUBLE', 'SIGNE']);
+  assert.equal(abimee.validees.DIST, '2026-11-25T10:00:00.000Z');
+});

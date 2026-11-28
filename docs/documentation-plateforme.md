@@ -359,6 +359,65 @@ coupé compté comme un échec du geste) ; une session entière jouée à 390 px
 par un script (lecture ratée et fiche à l'ancre, arrondi, geste raté, bilan),
 chaque capture lue ; aucune erreur de console ; l'écran Jouer inchangé.
 
+### Tranche 18, livraison 1 — la porte de la carte et le verrou levé (27 novembre 2026)
+
+Nouveau cap donné par Jérôme : l'appli devient celle des trois enfants, et la carte du jeu
+de sciences le monde de toutes les activités. Premier chantier : poser le calcul algébrique
+sur la carte, comme une sixième île, « Les parenthèses », onze étapes, une par compétence.
+Trois livraisons. Celle-ci est la première, entièrement dans ce dépôt : elle prépare l'appli
+à être ouverte depuis une étape de la carte. L'île elle-même arrive avec la livraison 2,
+dans le dépôt du jeu.
+
+- **La porte** (`client/js/porte.js`, pur). `/?geste=CODE&retour=…` ouvre l'atelier d'une
+  compétence. `lireLaPorte` ne rend un geste que s'il est au registre avec un gabarit, et
+  ne garde le retour que s'il commence par `/jeu-physique/` et reste sur ce site. Tout
+  autre retour est jeté : la série s'ouvre, sans bouton de retour.
+- **Plus de verrou.** L'onglet Gestes ne ferme plus rien (« Niveau N à ouvrir d'abord » a
+  disparu). L'onglet Carte dit « plus loin sur le sentier ». Les niveaux existent toujours :
+  ils règlent le mélange de l'onglet Jouer, les défis et les devoirs, comme avant.
+  `choisirItemGeste` tire dans les niveaux ouverts du geste, et dans ses autres niveaux
+  seulement s'il n'en a aucun d'ouvert.
+- **Les étapes dorées** : le champ `validees` de la progression (code de la compétence →
+  date). `noterValidees` (`adaptatif.js`) y note chaque compétence maîtrisée, sans jamais
+  rien retirer ni réécrire. Au premier chargement, un rattrapage note les compétences des
+  niveaux déjà franchis (elles ont été maîtrisées, même si la fenêtre a bougé depuis).
+  La réinitialisation complète du parent garde `validees`. Le serveur ne le lit pas.
+- **L'écran** : bandeau « Étape de la carte : … » avec « Revenir à la carte » et « Quitter
+  l'atelier » ; à la réponse qui valide, « Étape validée : elle est dorée sur la carte. » ;
+  au bilan, « Cette étape est dorée sur la carte. » et un second bouton de retour. Le
+  retour attend la sauvegarde en cours (quatre secondes au plus) : la carte lira une
+  progression à jour. Pendant l'attente le bouton dit « Retour à la carte… » et ne répond
+  plus. Quand on quitte l'étape, l'adresse oublie la porte (`oublierLaPorte`).
+- **Rien de doré ne se perd** (relecture). `reunirValidees` met en commun les étapes dorées
+  de deux copies de la progression, en gardant la date la plus ancienne. `stockage.js`
+  l'appelle au chargement, dans les deux sens, et à chaque conflit ; `interface.js` renvoie
+  alors la progression réunie, et l'appelle aussi avant un import. Sans cela, un conflit
+  entre deux onglets pouvait effacer l'étape qu'on venait de valider.
+- **Une étape hors sentier ne compte que pour elle** (relecture). Une série ouverte sur une
+  compétence d'un niveau fermé n'inscrit ses réponses que dans la fenêtre de cette
+  compétence : un essai manqué en double distributivité n'abîme plus le suivi du signe.
+- **Réseau lent** (trouvé par le banc d'essai, antérieur à la tranche). Deux enregistrements
+  rapprochés se prenaient pour un conflit : `envoyer` retenait la date de la progression au
+  retour du serveur, pas celle qu'il avait envoyée. Corrigé, avec son test.
+
+**Décisions prises avec Jérôme** (conception §9) : le mélange de Jouer suit toujours les
+niveaux ouverts ; une étape dorée le reste pour toujours ; le jeu lira la progression
+entière, le serveur reste aveugle ; l'onglet garde son nom « Jeu de sciences ».
+
+**Vérifié** : 589 tests (551 avant). Captures à 390 px, clair et sombre, toutes lues, sur
+des données jetables : la porte, la validation, le retour vers une fausse carte qui relit
+`validees` sur le serveur, le bilan, l'onglet Gestes sans verrou, une étape d'un niveau
+fermé, un retour refusé, l'aperçu du parent, un conflit au moment de la validation, un
+réseau lent. Relecture neuve : deux Important, chacun reproduit par un test avant d'être
+corrigé. Registre dans `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`.
+
+**Limites connues** : tant que l'île n'est pas dans le jeu, la porte ne s'ouvre que par une
+adresse tapée. Si la session a expiré, le passage par la connexion perd la porte : l'élève
+arrive sur l'écran ordinaire. Le brief (§8) dit encore « verrouillé / en cours / maîtrisé »
+pour la Carte : il ne bouge pas, la décision du 27/11 le remplace sur ce point. Lors d'un
+conflit, la réponse qui validait est perdue (règle d'avant : « au pire une réponse est
+perdue »), mais l'étape reste dorée.
+
 ### Tranche 17 — l'onglet « Jeu de sciences » (27 novembre 2026)
 
 Demande de Jérôme : le jeu n'est plus seulement un oscillateur, c'est une carte de cinq
@@ -564,7 +623,7 @@ hasard → moteur → gabarits → natures → formules → graphes → gabarits
        → suivi, devoirs → interface, parent
 ```
 
-`trous` et `stockage` alimentent aussi `interface` ; `graphe` lit la donnée
+`trous`, `stockage` et `porte` alimentent aussi `interface` ; `graphe` lit la donnée
 `client/donnees/gestes.js` et personne d'autre ne la lit. Chaque module ne connaît
 que ceux d'avant : on peut lire le projet de gauche à droite. Le chemin de
 lecture conseillé, fichier par fichier, est dans le `README.md`.
@@ -602,6 +661,7 @@ lecture conseillé, fichier par fichier, est dans le `README.md`.
 | `client/js/erreurs.js` | 113 | le juge |
 | `client/js/distracteurs.js` | 107 | les fausses réponses crédibles |
 | `client/js/migration.js` | 99 | la progression d'hier en version 2 |
+| `client/js/porte.js` | 81 | la porte d'entrée depuis la carte du jeu : un geste, une adresse de retour |
 | `client/js/devoirs.js` | 86 | l'avancement d'un devoir |
 | `outils/securite.js` | 230 | TOTP, codes, signature du cookie d'appareil |
 | `client/js/hasard.js` | 70 | le hasard à graine |

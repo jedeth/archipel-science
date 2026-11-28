@@ -18,7 +18,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
   et `js/` : un module par couche, dans cet ordre de dépendances —
   `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
   erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
-  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous` et `stockage`
+  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous`, `stockage` et `porte`
   alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
   `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 551 tests (node --test)
+    npm test                                      # 589 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -49,7 +49,7 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 ## Décisions à ne pas remettre en cause
 
 - **Rien ne se perd** : niveaux jamais reverrouillés, dragon jamais en arrière, défi arrêté =
-  partie jouée, réinitialisation qui garde nom, dragon, records, niveaux ouverts. Le cœur pédagogique.
+  partie jouée, réinitialisation qui garde nom, dragon, records, niveaux ouverts, étapes dorées (`validees`).
 - **Pas de chrono visible** en mode calme : le temps n'apparaît que sur la page parent et par le monstre du défi.
 - **Pas de QCM simple** : trous, tuiles et chasse l'erreur font écrire ou construire ; la
   chasse fait *diagnostiquer*, et jamais de chasse sur une valeur calculée.
@@ -63,7 +63,7 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 - **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier et de fonction
   (Reçoit / Renvoie), chaque ligne non évidente. Jérôme lit le code pour apprendre : une exigence.
 - **Le serveur traite la progression comme opaque** : il ne lit que `modifieLe` (conflits).
-- **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture.
+- **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture. **Plus de verrou en algèbre** (27/11) : toute compétence se joue depuis Gestes ou depuis la carte du jeu ; les niveaux ne règlent plus que le mélange de Jouer.
 - **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8), décidé en tranche 6.
 - **Méthode de travail** : une tranche = brainstorming → 2-3 approches → conception
   section par section validée par Jérôme → conception courte commitée dans
@@ -147,4 +147,4 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté. Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
 - **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranches 13-14 : astéroïdes, vaisseau. Tranche 12 bis : côté, réciproque, arrondis. Relecture 12-14 faite (4 Important corrigés). Tranche 15 : onglet Problèmes, problèmes rédigés de Pythagore, relue (3 Important corrigés).
 - **19/11/2026** — Jeu de physique (APK_math_physique) cloné sur le serveur, Node 24 pour molina, essai par tunnel ; tranche 16 : servi par l'appli sous /jeu-physique/, carte dans Problèmes (?retour=/ → bouton « Revenir aux exercices »), compression Traefik ; jeu en colonne centrée sur grand écran. Mettre le jeu à jour : npm run build (Node 24) dans le clone, en ligne aussitôt.
-- **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu).
+- **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu). **Nouveau cap le même jour** : l'appli devient celle des trois enfants, et la carte du jeu le monde de toutes les activités. Tranche 18, l'île « Les parenthèses » (le calcul algébrique sur la carte, plus de verrou) : conception, plan et six choix validés. **Livraison 1, côté appli** : la porte `/?geste=CODE&retour=/jeu-physique/…` (`porte.js`) ouvre une série sur une compétence, avec « Revenir à la carte » ; plus de verrou dans Gestes ni dans Carte ; champ `validees` (les étapes dorées, tenu par `noterValidees`, gardé par la réinitialisation, mis en commun entre les copies par `reunirValidees`). Exécutée en TDD, relue, 589 tests, captures lues ; registre `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`. **Branche `tranche-18-ile-des-parentheses` à fusionner par Jérôme, puis conteneur à reconstruire avec son accord.** Ensuite, chacune sur feu vert : L2 (l'île dans le jeu, qui lit `validees`), L3 (cartes à collectionner et nid).

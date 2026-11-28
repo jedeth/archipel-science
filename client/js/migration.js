@@ -64,7 +64,11 @@ export function versionLisible(p) {
  *      modules le feraient : `sessions`, `niveauxOuverts`, `creature`, `defis` ;
  *   4. les champs de la version 2 : `physique` (par exercice de physique,
  *      vide tant qu'on n'en a joué aucun) et `routage_en_cours` (null : aucun
- *      détour vers l'atelier n'est en attente).
+ *      détour vers l'atelier n'est en attente) ;
+ *   5. `validees` (tranche 18) : les compétences validées un jour, code →
+ *      date, vide s'il manque. La migration crée le champ et s'arrête là :
+ *      c'est noterValidees (adaptatif.js) qui le remplit au chargement, car
+ *      ce module-ci ne peut pas importer adaptatif.js (qui l'importe déjà).
  * Le stade de la créature n'est PAS recalculé ici : c'est mettreAJourStade
  * qui s'en charge au chargement, et il ne redescend jamais.
  */
@@ -94,6 +98,9 @@ export function migrerProgression(p) {
   // Les champs de la version 2.
   p.physique ??= {};
   p.routage_en_cours ??= null;
+
+  // Tranche 18 : les étapes dorées de la carte. Un champ présent n'est jamais touché.
+  p.validees ??= {};
 
   return p;
 }

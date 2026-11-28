@@ -18,7 +18,7 @@ function fixture(nom) {
 }
 
 /** Les champs que la migration AJOUTE ; tout le reste doit être intact. */
-const AJOUTS_RACINE = ['version', 'physique', 'routage_en_cours', 'niveauxOuverts', 'creature', 'defis', 'sessions'];
+const AJOUTS_RACINE = ['version', 'physique', 'routage_en_cours', 'validees', 'niveauxOuverts', 'creature', 'defis', 'sessions'];
 
 /**
  * La progression migrée, débarrassée de ce que la migration ajoute : les
@@ -41,6 +41,7 @@ for (const nom of ['progression-v1-eleve.json', 'progression-v1-parent.json']) {
     assert.equal(migree.version, VERSION_PROGRESSION);
     assert.deepEqual(migree.physique, {});
     assert.equal(migree.routage_en_cours, null);
+    assert.deepEqual(migree.validees, {}); // tranche 18 : le champ naît vide, le rattrapage se fait au chargement
     // Chaque tentative et chaque ligne d'historique sont des formes nues.
     for (const c of Object.values(migree.competences)) for (const t of c.tentatives) assert.equal(t.forme, 'nue');
     for (const t of migree.historique) assert.equal(t.forme, 'nue');
@@ -111,4 +112,13 @@ test('ce qui n’est pas une progression est rendu tel quel', () => {
   const texte = 'pas un objet';
   assert.equal(migrerProgression(texte), texte);
   assert.deepEqual(migrerProgression({}), {}); // ni competences ni historique : estProgression refusera
+});
+
+// ── Tranche 18 : `validees`, les étapes dorées de la carte ──────────────────
+test('validees : créé vide s’il manque, jamais touché s’il existe (une étape dorée le reste)', () => {
+  const ancienne = fixture('progression-v1-parent.json');
+  assert.equal('validees' in ancienne, false, 'la fixture date d’avant la tranche 18');
+  assert.deepEqual(migrerProgression(ancienne).validees, {});
+  const doree = { ...fixture('progression-v1-eleve.json'), validees: { DIST: '2026-11-27T10:00:00.000Z', CODE_D_UNE_AUTRE_VERSION: 'x' } };
+  assert.deepEqual(migrerProgression(doree).validees, { DIST: '2026-11-27T10:00:00.000Z', CODE_D_UNE_AUTRE_VERSION: 'x' });
 });
