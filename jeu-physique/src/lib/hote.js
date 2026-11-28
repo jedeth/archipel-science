@@ -28,18 +28,22 @@
     - La dernière bonne lecture est gardée dans le carnet du navigateur, pour les jours
       sans réseau. Si l'hôte répond que personne n'est connecté, elle est oubliée.
 
-  UNE LIMITE CONNUE : L'APPAREIL PARTAGÉ. Le carnet du navigateur est le même pour tous
-  ceux qui utilisent l'appareil. Si un enfant succède à un autre, il voit la lecture du
-  précédent jusqu'à ce que l'hôte ait répondu pour lui (un instant), et il la garde si
-  l'hôte ne répond pas ce jour-là. L'oubli sur « personne n'est connecté » ne couvre pas ce
-  cas : l'hôte ne sert le jeu qu'à un joueur connecté. Le vrai remède est chez l'hôte, qui
-  sait quand un enfant se déconnecte : c'est à lui d'effacer la note CLE_DE_LA_LECTURE.
+  L'APPAREIL PARTAGÉ. Le carnet du navigateur est le même pour tous ceux qui utilisent
+  l'appareil. Deux gardes empêchent qu'un enfant voie la lecture d'un autre.
+    - Chez l'hôte : depuis le 28 novembre 2026, il efface la note CLE_DE_LA_LECTURE chaque
+      fois qu'un enfant se connecte ou se déconnecte. Lui seul sait quand cela arrive.
+    - Ici : un onglet du jeu resté ouvert garde sa lecture en mémoire, et l'effacement de
+      la note ne la lui retire pas. surveillerLHote, en bas de ce fichier, y veille : il
+      relit la note quand un autre onglet y touche, et repose la question à l'hôte quand
+      le joueur revient sur l'onglet.
+  Ce qui reste : la note d'un enfant demeure dans le carnet tant qu'il ne s'est pas
+  déconnecté. Ce n'est qu'un affichage : aucune réussite n'est donnée ni perdue.
 
   La carte ne tient donc AUCUN second compte : une étape de l'île est dorée parce que
   l'hôte le dit (voir carte/parentheses.js, qui relie les étapes aux compétences).
 
-  Logique pure : le carnet et le réseau sont passés en argument. La partie vivante est
-  dans hote.svelte.js. Vérifié par hote.test.js.
+  Logique pure : le carnet, le réseau, le document et la fenêtre sont passés en argument.
+  La partie vivante est dans hote.svelte.js. Vérifié par hote.test.js.
 */
 
 import { estUnCheminDuSite } from "./retour.js";
@@ -240,4 +244,55 @@ export async function interrogerLHote(retour, stockage, chercher, encoreAttendue
   }
   if (!encoreAttendue()) return DEPASSEE;
   return { etat: "injoignable", lecture: derniereLecture(stockage) };
+}
+
+/**
+  Surveille ce qui peut rendre périmée la lecture qu'un onglet du jeu garde en mémoire.
+  Un onglet resté ouvert ne sait pas, tout seul, que le compte a changé à côté : un autre
+  enfant s'est connecté dans un autre onglet, ou le joueur vient de finir une série
+  d'exercices. Trois signaux du navigateur le lui apprennent.
+
+    1. « visibilitychange » : le joueur revient sur l'onglet. On relit la note du carnet
+       (l'hôte l'a peut-être effacée), puis on repose la question à l'hôte.
+    2. « pageshow » avec « persisted » : le navigateur ressort la page de sa réserve,
+       telle qu'elle était (bouton « page précédente »). Même suite.
+    3. « storage » : un AUTRE onglet vient de toucher au carnet. Le navigateur ne prévient
+       jamais l'onglet qui a écrit lui-même. Si c'est la note de la lecture (ou tout le
+       carnet, « key » vaut alors null), on la relit. On ne repose pas la question à cet
+       instant : l'hôte efface la note juste AVANT de fermer la session, la réponse
+       pourrait encore être celle de l'enfant qui part. La question sera reposée quand le
+       joueur reviendra sur l'onglet.
+
+  Reçoit un objet :
+    document   : le document de la page (on y écoute « visibilitychange », on y lit
+                 « visibilityState ») ;
+    fenetre    : la fenêtre de la page (on y écoute « pageshow » et « storage ») ;
+    relire     : fonction sans argument. Remplace la lecture en mémoire par la note du
+                 carnet, et tient pour dépassée toute réponse encore en route ;
+    interroger : fonction sans argument. Repose la question à l'hôte.
+  Renvoie : une fonction sans argument, qui arrête la surveillance (plus personne n'écoute).
+*/
+export function surveillerLHote({ document, fenetre, relire, interroger }) {
+  // Le joueur est de retour : la note d'abord (tout de suite), l'hôte ensuite (un instant).
+  const auRetour = () => {
+    relire();
+    interroger();
+  };
+  const quandLOngletChange = () => {
+    if (document.visibilityState === "visible") auRetour();
+  };
+  const quandLaPageRessort = (evenement) => {
+    if (evenement.persisted) auRetour();
+  };
+  const quandLeCarnetChange = (evenement) => {
+    if (evenement.key === CLE_DE_LA_LECTURE || evenement.key === null) relire();
+  };
+  document.addEventListener("visibilitychange", quandLOngletChange);
+  fenetre.addEventListener("pageshow", quandLaPageRessort);
+  fenetre.addEventListener("storage", quandLeCarnetChange);
+  return () => {
+    document.removeEventListener("visibilitychange", quandLOngletChange);
+    fenetre.removeEventListener("pageshow", quandLaPageRessort);
+    fenetre.removeEventListener("storage", quandLeCarnetChange);
+  };
 }

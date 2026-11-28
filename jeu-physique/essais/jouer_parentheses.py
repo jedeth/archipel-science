@@ -24,6 +24,11 @@ COMMENT LIRE LE SCRIPT
       suivi(...) fabrique une bonne réponse ; refus() dit « non connecté » ; panne(),
       charabia() et coupure() imitent une appli en mauvais état.
     - hote.demandes : le nombre de fois où le jeu a demandé le suivi.
+    - hote.attente : le temps que la fausse appli laisse passer avant de répondre au
+      suivi, en secondes. Zéro d'ordinaire ; une seconde pour imiter une réponse lente.
+    - revenir_sur_l_onglet(onglet) : fait croire à un onglet que le joueur vient d'y
+      revenir. Chrome sans écran tient tous ses onglets pour visibles : on ne peut pas en
+      cacher un pour de vrai, on envoie donc le signal « visibilitychange » à la main.
     - etape("Le champ coupé en deux") : le bouton invisible posé sur une étape de la carte.
     - dorees() : les étapes de l'île que la carte montre traversées.
     - dehors : les demandes du navigateur qui viseraient un autre site que la fausse
@@ -31,6 +36,7 @@ COMMENT LIRE LE SCRIPT
 """
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 import mimetypes
@@ -66,6 +72,7 @@ ETAPES = [
 class Hote:
     reponse = None      # (code, type, corps) ; ou None : couper la ligne sans répondre
     demandes = 0        # le nombre de demandes de suivi reçues
+    attente = 0         # secondes à laisser passer avant de répondre au suivi
 
 hote = Hote()
 
@@ -124,10 +131,15 @@ class Reponses(BaseHTTPRequestHandler):
         chemin = urlparse(self.path).path
         if chemin == "/api/progression":
             hote.demandes += 1
-            if hote.reponse is None:
+            # La réponse est choisie à l'arrivée de la demande, puis retenue le temps de
+            # l'attente : c'est ainsi qu'une réponse lente arrive « en retard ».
+            reponse = hote.reponse
+            if hote.attente:
+                time.sleep(hote.attente)
+            if reponse is None:
                 self.connection.close()                 # la ligne coupe, sans réponse
                 return
-            self.envoyer(*hote.reponse)
+            self.envoyer(*reponse)
         elif chemin == "/":
             self.envoyer(200, "text/html; charset=utf-8", PORTE.encode("utf-8"))
         elif chemin.startswith("/jeu-physique/"):
@@ -157,7 +169,10 @@ threading.Thread(target=serveur.serve_forever, daemon=True).start()
 try:
     with sync_playwright() as p:
         nav = ouvrir_le_navigateur(p)
-        page = nav.new_page(viewport={"width": 384, "height": 750})
+        # Un « contexte » est un profil de navigateur : tous ses onglets partagent le même
+        # carnet. La partie 7 en ouvre plusieurs, c'est pourquoi on le garde sous la main.
+        contexte = nav.new_context(viewport={"width": 384, "height": 750})
+        page = contexte.new_page()
         erreurs = []
         page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
         # Quand la fausse appli refuse ou tombe en panne, Chrome l'écrit dans sa console
@@ -430,8 +445,86 @@ try:
         page.wait_for_timeout(600)
         print("  un épisode du jeu s'ouvre toujours :", page.locator("button.etape").count() == 0 and urlparse(page.url).path == "/jeu-physique/")
 
-        # ------------------------------------------------------------ 7. écran large
-        print("== 7. Sur un écran large")
+        # ------------------------------------------------------------ 7. l'onglet resté ouvert
+        print("== 7. Un onglet du jeu resté ouvert pendant que le compte change")
+
+        def revenir_sur_l_onglet(onglet):
+            onglet.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+        # Un premier enfant joue : deux étapes dorées. Son onglet du jeu reste ouvert.
+        suivi(["DIST", "SIGNE"])
+        ouvrir(AVEC_HOTE)
+        print("  le premier enfant voit ses deux étapes :", dorees() == ["DIST", "SIGNE"])
+        # Dans un autre onglet, l'appli : le premier enfant se déconnecte. La vraie appli
+        # efface alors la note du jeu. Les deux onglets partagent le même carnet.
+        appli = contexte.new_page()
+        appli.goto(SITE + "/")
+        avant = hote.demandes
+        appli.evaluate("(cle) => window.localStorage.removeItem(cle)", CLE_DE_LA_LECTURE)
+        page.wait_for_timeout(400)
+        print("  l'appli efface la note : plus rien de doré, sans recharger la page :", dorees() == [], dorees())
+        print("  le jeu n'a rien demandé à cet instant :", hote.demandes == avant)
+        # Un second enfant se connecte, puis revient sur l'onglet du jeu resté ouvert.
+        suivi(["DIST"], {"SIGNE": [True, False, True]})
+        revenir_sur_l_onglet(page)
+        page.wait_for_timeout(900)
+        print("  au retour sur l'onglet, le jeu redemande le suivi, une fois :", hote.demandes == avant + 1, hote.demandes - avant)
+        print("  il montre les étapes du second enfant :", dorees() == ["DIST"], dorees())
+        etape("Le moins devant la porte").click()
+        page.wait_for_timeout(300)
+        print("  et son compte, pas celui du premier :", "2 réussites sur tes 3 dernières réponses." in fiche())
+        photo("tel-onglet-reste-ouvert")
+
+        # Un second onglet du jeu reçoit une lecture plus récente : le premier la reprend
+        # dans le carnet, sans rien demander lui-même.
+        suivi(["DIST", "SIGNE", "DOUBLE"])
+        avant = hote.demandes
+        jumeau = contexte.new_page()
+        jumeau.goto(AVEC_HOTE)
+        jumeau.wait_for_selector("button.etape")
+        page.wait_for_timeout(900)
+        print("  un autre onglet du jeu apprend du neuf : celui-ci suit, sans rien demander :", dorees() == ["DIST", "SIGNE", "DOUBLE"] and hote.demandes == avant + 1, dorees(), hote.demandes - avant)
+        jumeau.close()
+
+        # Une réponse lente, demandée pour l'enfant qui part, arrive après l'effacement de
+        # la note : elle ne doit ni s'afficher, ni revenir dans le carnet.
+        hote.attente = 1
+        avant = hote.demandes
+        revenir_sur_l_onglet(page)                  # la question part ; la réponse mettra une seconde
+        page.wait_for_timeout(300)
+        appli.evaluate("(cle) => window.localStorage.removeItem(cle)", CLE_DE_LA_LECTURE)
+        page.wait_for_timeout(1500)
+        hote.attente = 0
+        print("  la question était bien partie :", hote.demandes == avant + 1)
+        print("  une réponse arrivée après l'effacement n'est pas montrée :", dorees() == [], dorees())
+        print("  elle ne revient pas dans le carnet :", lecture_gardee() is None)
+        # Tout le carnet vidé d'un coup, depuis l'autre onglet : même suite.
+        suivi(["DIST", "SIGNE"])
+        revenir_sur_l_onglet(page)
+        page.wait_for_timeout(900)
+        print("  au retour suivant, la carte est de nouveau à jour :", dorees() == ["DIST", "SIGNE"], dorees())
+        appli.evaluate("window.localStorage.clear()")
+        page.wait_for_timeout(400)
+        print("  tout le carnet vidé ailleurs : plus rien de doré :", dorees() == [], dorees())
+        # Une autre clé du carnet, écrite ailleurs, ne change rien à l'île.
+        revenir_sur_l_onglet(page)
+        page.wait_for_timeout(900)
+        avant = hote.demandes
+        appli.evaluate("window.localStorage.setItem('autre-chose', 'x')")
+        page.wait_for_timeout(400)
+        print("  une autre clé écrite ailleurs ne touche pas à l'île :", dorees() == ["DIST", "SIGNE"] and hote.demandes == avant)
+        appli.close()
+
+        # Le jeu ouvert seul ne demande toujours rien, même quand on revient sur son onglet.
+        ouvrir(JEU)
+        avant = hote.demandes
+        revenir_sur_l_onglet(page)
+        page.wait_for_timeout(600)
+        print("  sans appli, revenir sur l'onglet ne demande rien :", hote.demandes == avant and dorees() == [])
+        print("  aucune erreur dans la page :", erreurs == [], erreurs[:2])
+
+        # ------------------------------------------------------------ 8. écran large
+        print("== 8. Sur un écran large")
         page.set_viewport_size({"width": 1280, "height": 800})
         suivi(["DIST", "SIGNE", "DOUBLE", "FACT_COMMUN"], {"IR_CARRE_PLUS": [True, True, False, True]})
         ouvrir(AVEC_HOTE)

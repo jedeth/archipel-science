@@ -212,16 +212,12 @@
     if (ecran === "accueil") hote.interroger();
   });
 
-  onMount(() => {
-    // « pageshow » avec « persisted » : le navigateur vient de ressortir la page de sa
-    // réserve, telle qu'elle était (c'est le cas après le bouton « page précédente »). Le
-    // joueur revient peut-être d'une série d'exercices : on repose la question.
-    const auRetour = (evenement) => {
-      if (evenement.persisted) hote.interroger();
-    };
-    window.addEventListener("pageshow", auRetour);
-    return () => window.removeEventListener("pageshow", auRetour);
-  });
+  // Entre deux affichages de la carte, l'onglet peut rester ouvert longtemps pendant que
+  // le compte change à côté : un autre enfant se connecte dans un autre onglet, ou le
+  // joueur revient par le bouton « page précédente ». hote.surveiller() écoute ces
+  // moments-là et remet la lecture à jour. onMount appelle la fonction qu'il rend quand
+  // le composant disparaît : la surveillance s'arrête alors.
+  onMount(() => hote.surveiller());
 
   // Le petit message d'état de Giac, en bas de l'écran. Utile pendant le développement.
   let messageGiac = $state("Giac : en attente…");

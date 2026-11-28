@@ -9,6 +9,7 @@ import {
   derniereLecture,
   oublierLaLecture,
   interrogerLHote,
+  surveillerLHote,
 } from "./hote.js";
 
 // Un faux carnet de navigateur : les trois gestes de localStorage, rien de plus.
@@ -326,5 +327,107 @@ describe("interroger l'hôte", () => {
     const resultat = await interrogerLHote("/", null, async () => reponse(200, PROGRESSION));
     expect(resultat.etat).toBe("lue");
     expect(resultat.lecture.validees).toEqual(["DIST", "SIGNE"]);
+  });
+});
+
+// Un faux document et une fausse fenêtre : ils retiennent qui écoute quoi, et « dire »
+// prévient ceux qui écoutent, comme le navigateur le ferait.
+function fausseCible(depart = {}) {
+  const ecouteurs = {};
+  return {
+    ...depart,
+    ecouteurs,
+    addEventListener: (nom, fonction) => { (ecouteurs[nom] ??= []).push(fonction); },
+    removeEventListener: (nom, fonction) => {
+      ecouteurs[nom] = (ecouteurs[nom] ?? []).filter((autre) => autre !== fonction);
+    },
+    dire: (nom, evenement = {}) => { for (const fonction of ecouteurs[nom] ?? []) fonction(evenement); },
+  };
+}
+
+describe("surveiller l'hôte : l'onglet du jeu resté ouvert", () => {
+  // Monte une surveillance sur un faux navigateur, et note dans « gestes » ce qu'elle
+  // déclenche, dans l'ordre : "relire" (relire la note du carnet) et "interroger" (reposer
+  // la question à l'hôte).
+  function monter(visibilite = "visible") {
+    const gestes = [];
+    const document = fausseCible({ visibilityState: visibilite });
+    const fenetre = fausseCible();
+    const arreter = surveillerLHote({
+      document, fenetre,
+      relire: () => gestes.push("relire"),
+      interroger: () => gestes.push("interroger"),
+    });
+    return { gestes, document, fenetre, arreter };
+  }
+
+  it("tant que rien ne se passe, ne fait rien", () => {
+    expect(monter().gestes).toEqual([]);
+  });
+
+  it("le joueur revient sur l'onglet : on relit la note, puis on repose la question", () => {
+    const { gestes, document } = monter();
+    document.dire("visibilitychange");
+    expect(gestes).toEqual(["relire", "interroger"]);
+  });
+
+  it("l'onglet passe derrière : rien", () => {
+    const { gestes, document } = monter("hidden");
+    document.dire("visibilitychange");
+    expect(gestes).toEqual([]);
+  });
+
+  it("la page ressort de la réserve du navigateur : on relit la note, puis on repose la question", () => {
+    const { gestes, fenetre } = monter();
+    fenetre.dire("pageshow", { persisted: true });
+    expect(gestes).toEqual(["relire", "interroger"]);
+  });
+
+  it("une page qui s'affiche pour la première fois ne demande rien de plus", () => {
+    const { gestes, fenetre } = monter();
+    fenetre.dire("pageshow", { persisted: false });
+    expect(gestes).toEqual([]);
+  });
+
+  it("un autre onglet efface la note : on la relit, sans rien demander à l'hôte", () => {
+    const { gestes, fenetre } = monter("hidden");
+    fenetre.dire("storage", { key: CLE_DE_LA_LECTURE, newValue: null });
+    expect(gestes).toEqual(["relire"]);
+  });
+
+  it("un autre onglet écrit une nouvelle note : on la relit aussi", () => {
+    const { gestes, fenetre } = monter("hidden");
+    fenetre.dire("storage", { key: CLE_DE_LA_LECTURE, newValue: "{}" });
+    expect(gestes).toEqual(["relire"]);
+  });
+
+  it("un autre onglet vide tout le carnet (clé absente) : la note est partie avec, on relit", () => {
+    const { gestes, fenetre } = monter("hidden");
+    fenetre.dire("storage", { key: null, newValue: null });
+    expect(gestes).toEqual(["relire"]);
+  });
+
+  it("une autre clé du carnet ne regarde pas l'hôte : rien", () => {
+    const { gestes, fenetre } = monter("hidden");
+    fenetre.dire("storage", { key: "jeu-physique:parcours:v1", newValue: "{}" });
+    fenetre.dire("storage", { key: CLE_DE_LA_LECTURE + ":autre", newValue: null });
+    expect(gestes).toEqual([]);
+  });
+
+  it("la fonction rendue arrête tout : plus personne n'écoute", () => {
+    const { gestes, document, fenetre, arreter } = monter();
+    arreter();
+    document.dire("visibilitychange");
+    fenetre.dire("pageshow", { persisted: true });
+    fenetre.dire("storage", { key: CLE_DE_LA_LECTURE, newValue: null });
+    expect(gestes).toEqual([]);
+    expect(Object.values(document.ecouteurs).flat()).toEqual([]);
+    expect(Object.values(fenetre.ecouteurs).flat()).toEqual([]);
+  });
+
+  it("n'écoute que trois choses : le retour sur l'onglet, la réserve, le carnet", () => {
+    const { document, fenetre } = monter();
+    expect(Object.keys(document.ecouteurs)).toEqual(["visibilitychange"]);
+    expect(Object.keys(fenetre.ecouteurs).sort()).toEqual(["pageshow", "storage"]);
   });
 });

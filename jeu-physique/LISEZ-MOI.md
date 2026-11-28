@@ -1312,7 +1312,8 @@ src/carte/                   LA CARTE DE L'ACCUEIL
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
 src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
 src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du
-                             joueur, comment lire sa réponse avec prudence, où ouvrir une étape
+                             joueur, comment lire sa réponse avec prudence, où ouvrir une étape,
+                             et quand la relire (retour sur l'onglet, note touchée par un autre onglet)
 src/lib/hote.svelte.js       la même chose, vivante : la carte et la liste la regardent
 src/episodes/Accueil.svelte  la liste des épisodes en colonne (bouton « Liste » de la carte)
 src/lib/energie.js         le monde des épisodes 5a et 5b : le ressort couché, ses deux énergies, les jauges

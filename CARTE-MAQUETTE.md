@@ -152,7 +152,7 @@ Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone so
 
 1. Le nom, la couleur, les onze titres et pictogrammes, les trois ponts et leurs phrases (ébauche du 27 novembre, vue par Jérôme).
 2. La phrase du compte, et le fait de ne rien dire tant que le joueur n'a pas répondu.
-3. La dernière réponse gardée sur l'appareil. **Limite connue, à trancher par Jérôme** : sur un appareil partagé, la réponse d'un autre enfant peut s'afficher un instant, et rester si l'appli ne répond pas ce jour-là. L'oubli sur « personne n'est connecté » ne couvre pas ce cas : l'appli ne sert le jeu qu'à un joueur connecté, le jeu ne reçoit donc presque jamais ce refus. Le remède propre est dans l'appli : effacer la note `jeu-physique:hote:v1` quand un enfant se connecte ou se déconnecte. Ce n'est qu'un affichage : aucune réussite n'est donnée ni perdue.
+3. La dernière réponse gardée sur l'appareil. Sur un appareil partagé, la réponse d'un autre enfant pouvait s'afficher. **Réglé le 28 novembre en deux temps** : l'appli efface la note `jeu-physique:hote:v1` quand un enfant se connecte ou se déconnecte, et le jeu surveille son onglet (voir « L'onglet resté ouvert », plus bas). Ce n'était qu'un affichage : aucune réussite n'a été donnée ni perdue.
 4. Sans l'appli, la liste garde « sur 45 » plutôt que d'annoncer onze étapes qu'on ne peut pas jouer.
 
 **Ce qui est vérifié, et ce qui ne l'est pas**
@@ -174,7 +174,7 @@ Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone so
 | Une réponse énorme était recopiée telle quelle dans le carnet. | Corrigé : deux cents noms au plus. |
 | La carte ne redemandait le suivi qu'à l'ouverture du jeu. | Corrigé : à chaque affichage de la carte. |
 | Les essais ne couvraient ni ces adresses, ni un carnet retouché à la main. | Ajoutés aux tests et à `essais/jouer_parentheses.py`. |
-| L'appareil partagé (choix 3 ci-dessus). | Limite écrite sans fard. Remède proposé dans l'appli, à décider. |
+| L'appareil partagé (choix 3 ci-dessus). | Limite écrite sans fard. Remède fait depuis, dans l'appli puis dans le jeu : voir « L'onglet resté ouvert ». |
 
 Consigné, non corrigé :
 
@@ -185,3 +185,24 @@ Consigné, non corrigé :
 - sur un téléphone, l'arc du pont de la onzième étape passe sur l'étiquette « Le laboratoire » ;
 - un détail qui date d'avant l'île : il manque une espace dans « ÉTAPE 1· TRAVERSÉ » ;
 - `src/lib/hote.svelte.js` n'a pas de test à lui : il ne fait que brancher. C'est `essais/jouer_parentheses.py` qui le vérifie, dans un vrai navigateur.
+
+**L'onglet resté ouvert** (28 novembre 2026, branche `onglet-reste-ouvert`). La relecture de l'appli avait trouvé un défaut de ce côté-ci : un onglet du jeu resté ouvert gardait en mémoire les étapes dorées d'un enfant. Si un autre enfant se connectait dans un autre onglet, le premier onglet montrait toujours l'île de l'enfant d'avant, jusqu'à ce qu'on recharge la page. L'appli effaçait bien la note du carnet, mais l'onglet ne relisait jamais ce carnet.
+
+Ce qui est codé :
+
+- quand le joueur **revient sur l'onglet**, le jeu relit la note du carnet, puis redemande le suivi à l'appli ;
+- quand **un autre onglet touche à la note** (l'appli l'efface, ou un second onglet du jeu en écrit une plus récente), le jeu la relit aussitôt. Il ne demande rien à l'appli à cet instant : elle efface la note juste avant de fermer la session, la réponse pourrait encore être celle de l'enfant qui part ;
+- une réponse de l'appli **encore en route** au moment où la note change est jetée : elle n'est ni montrée, ni écrite dans le carnet ;
+- sans l'appli autour, rien n'est écouté et rien n'est demandé, comme avant.
+
+La règle est dans `src/lib/hote.js` (`surveillerLHote`), le branchement dans `src/lib/hote.svelte.js`. L'écran ne change pas.
+
+Ce qui est vérifié : onze tests de plus dans `npm test` ; quinze fautes glissées exprès dans la règle, toutes signalées par ces tests ; une partie 7 dans `essais/jouer_parentheses.py`, avec trois onglets dans le même navigateur. Cette partie donne huit « False » sur le code d'avant et aucun sur celui-ci. Deux fautes glissées dans le branchement sont signalées par elle.
+
+Ce qui ne l'est pas :
+
+- **le vrai passage d'un onglet à l'autre.** Chrome sans écran tient tous ses onglets pour visibles. L'essai envoie donc le signal « visibilitychange » à la main. Sur un vrai téléphone, rien n'a été essayé ;
+- **la vraie appli.** L'essai joue son geste (effacer la note) depuis une fausse appli ;
+- un onglet que le navigateur a endormi ne reçoit pas toujours le signal du carnet. C'est pourquoi le retour sur l'onglet relit aussi la note, sans se fier à ce signal.
+
+Choisi sans validation : le jeu redemande le suivi à chaque retour sur l'onglet, même pendant un épisode. C'est une petite demande, et la carte est à jour dès qu'on y revient.
