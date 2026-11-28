@@ -21,6 +21,8 @@
   import { progression } from "../lib/progression.svelte.js";
   import { LIGNES } from "../carte/episodes.js";
   import { traversesAvecLeLabo, memoireDuNavigateur, effacerLeLaboratoire } from "../carte/laboratoire.js";
+  import { traversesAvecLesParentheses } from "../carte/parentheses.js";
+  import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { CARTES_DE_DEPART, lireLaCollection } from "../lib/chimiodex-collection.js";
 
@@ -36,10 +38,18 @@
   // Les cartes du Chimiodex que le joueur possède, et tout ce qu'il a traversé : les
   // épisodes du carnet, plus les étapes du laboratoire dont il a la carte.
   let collection = $state(lireLaCollection(memoireDuNavigateur()));
-  let traverses = $derived(traversesAvecLeLabo(progression.traverses, collection));
+  let duJeu = $derived(traversesAvecLeLabo(progression.traverses, collection));
+  // L'île « Les parenthèses » (28 novembre 2026) se joue dans l'appli qui a ouvert le jeu,
+  // l'hôte : ses étapes sont traversées quand l'hôte le dit (voir carte/parentheses.js).
+  let traverses = $derived(traversesAvecLesParentheses(duJeu, hote.lecture));
 
-  // Le nombre d'épisodes du jeu, toutes lignes confondues.
-  const total = LIGNES.reduce((somme, ligne) => somme + ligne.episodes.length, 0);
+  // Sans hôte (dans l'APK), cette île ne se joue pas : la liste la nomme, sans ses cartes,
+  // et ne compte pas ses étapes.
+  const SANS_HOTE = ["parentheses"];
+  const jouable = (ligne) => hote.present || !SANS_HOTE.includes(ligne.cle);
+
+  // Le nombre d'épisodes du jeu, toutes lignes jouables confondues.
+  const total = LIGNES.filter(jouable).reduce((somme, ligne) => somme + ligne.episodes.length, 0);
 
   // Effacer le parcours se fait en deux temps, pour ne pas tout perdre d'un doigt
   // maladroit : un premier bouton, puis une confirmation.
@@ -71,7 +81,10 @@
   <!-- Une ligne après l'autre ; dans chaque ligne, une carte par épisode. -->
   {#each LIGNES as ligne (ligne.cle)}
     <p class="zone ligne">{ligne.nom}</p>
-    {#each ligne.episodes as episode (episode.id)}
+    {#if !jouable(ligne)}
+      <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
+    {/if}
+    {#each jouable(ligne) ? ligne.episodes : [] as episode (episode.id)}
       <!-- Toute la carte est un bouton : on peut la toucher n'importe où. -->
       <button class="carte" onclick={() => auChoisir(episode.id)}>
         <span class="numero">
@@ -121,15 +134,19 @@
     <p>
       Cet appareil retient les épisodes que tu as traversés ({traverses.length} sur {total}).
       Rien n'est envoyé ailleurs.
+      {#if hote.present}Les étapes de l'île « Les parenthèses » sont lues dans tes exercices.{/if}
     </p>
     {#if confirmation}
-      <p>Tout effacer ? La carte redeviendra grise, et ton Chimiodex ne gardera que ses cartes de départ.</p>
+      <p>
+        Tout effacer ? La carte redeviendra grise, et ton Chimiodex ne gardera que ses cartes de départ.
+        {#if hote.present}L'île « Les parenthèses » ne change pas : elle suit tes exercices.{/if}
+      </p>
       <div class="choix">
         <button class="bouton-principal" onclick={effacer}>Oui, effacer</button>
         <button class="bouton-secondaire" onclick={() => (confirmation = false)}>Annuler</button>
       </div>
     {:else}
-      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={traverses.length === 0 && progression.dernier === null && collection.length <= CARTES_DE_DEPART.length}>
+      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={duJeu.length === 0 && progression.dernier === null && collection.length <= CARTES_DE_DEPART.length}>
         Effacer le parcours
       </button>
     {/if}
@@ -147,6 +164,13 @@
     color: var(--encre-douce);
   }
   .memoire p { margin: 0 0 10px 0; }
+  /* Sous le nom d'une île qui ne se joue pas ici : une phrase, pas de cartes. */
+  .ailleurs {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--encre-douce);
+  }
   .memoire .choix { display: flex; gap: 10px; flex-wrap: wrap; }
   .memoire .bouton-secondaire:disabled { border-color: #9aa3b0; color: #6b7480; }
 

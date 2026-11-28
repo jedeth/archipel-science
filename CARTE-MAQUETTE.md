@@ -26,7 +26,7 @@ Les trois dessins sont aussi dans `maquette-carte/sortie/`, lisibles dans un nav
 
 ## 3. Comment la carte est construite
 
-- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6), et depuis le 25 novembre le laboratoire (18 étapes du Chimiodex, voir `ZONE-CHIMIODEX.md`). Deux îlots dans la brume annoncent les lignes à venir.
+- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6), et depuis le 25 novembre le laboratoire (18 étapes du Chimiodex, voir `ZONE-CHIMIODEX.md`), et depuis le 28 novembre les parenthèses (11 étapes de calcul algébrique, voir la section 11). Deux îlots dans la brume annoncent les lignes à venir.
 - **Un sentier par île**, fait de cases vues de trois quarts. Il serpente d'une étape à l'autre.
 - **Une étape par épisode**, signalée par un pictogramme. Le pictogramme montre l'objet de l'expérience (le lustre, la pyramide), pas la notion : il ne doit pas la révéler avant la trouvaille.
 - **Trois états**, ceux de `CARTE.md` section 9 : traversé (cerne de la couleur de l'île, étoile, sentier doré), ouvert (cerne orange), en vue (gris).
@@ -128,3 +128,60 @@ Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone so
 - Sur ordinateur : 822 tests ; un script joue la carte (37 vérifications, téléphone et écran large) ; les quinze scripts d'épisodes rejoués sans erreur.
 - **Rien n'a été essayé sur un téléphone.**
 - Les deux volets pour les activités (section 6) ne sont pas commencés.
+
+## 11. L'île « Les parenthèses » (28 novembre 2026)
+
+**Ce que Jérôme a décidé** le 27 novembre : la carte du jeu devient le monde de toutes les activités de ses enfants. Le calcul algébrique de l'appli de la famille y entre comme une sixième île, onze étapes, une par compétence. Le cadrage et le plan sont dans le dépôt de l'appli (`docs/superpowers/specs/2026-11-27-tranche-18-ile-des-parentheses-design.md`).
+
+**Ce qui est codé**, branche `ile-des-parentheses` :
+
+- l'île, rouge, sous le laboratoire sur un téléphone et à sa droite sur un écran large. On y entre par un portique, deux pierres en forme de parenthèses. Un nid attend en haut du sentier. La onzième étape, la forme canonique, est un embranchement après la huitième ;
+- **ses étapes ne se jouent pas dans le jeu.** Toucher « Jouer » ouvre l'appli qui a ouvert le jeu, sur une série de la compétence de l'étape. L'appli ramène ensuite à la carte, et le pion est sur l'étape jouée ;
+- **la carte ne tient pas de second compte.** Une étape est dorée quand l'appli dit que la compétence est validée. Le jeu le lui demande chaque fois que la carte s'affiche : à l'ouverture, puis au retour de chaque épisode. Il ne garde que la dernière réponse reçue, pour l'afficher sans attendre. C'est la règle du laboratoire, où l'étape suit la carte du Chimiodex ;
+- la fiche d'une étape commencée dit où en est le joueur : « 7 réussites sur tes 10 dernières réponses » ;
+- trois ponts : la première étape avec « Le message codé », la cinquième avec « Le carré de la diagonale », la onzième avec « Le cône coupé ». La carte a donc vingt-six liens ;
+- « Tout effacer » ne touche pas à l'île : elle suit les exercices, pas le carnet du jeu.
+
+**Sans l'appli autour** (l'APK, ou le jeu ouvert seul) : l'île est dessinée, mais ses fiches disent « Cette île se joue dans l'appli de la famille », sans bouton. La liste la nomme, sans ses cartes, et compte toujours sur 45. Le jeu ne demande rien à personne.
+
+**Quand l'appli répond mal** : si personne n'est connecté, rien n'est doré sur l'île et la dernière réponse gardée est oubliée. Si l'appli est en panne ou injoignable, la carte montre la dernière réponse gardée. Dans tous les cas, les cinq autres îles marchent comme avant.
+
+**L'adresse de retour est lue avec méfiance.** N'importe qui peut fabriquer un lien vers le jeu avec un « retour » de son choix. Or cette adresse sert maintenant à trois choses : le lien « ← Exercices », la demande du suivi, et le bouton « Jouer » de l'île. Le jeu n'accepte donc qu'un chemin du même site. Il refuse une adresse complète, deux barres au début, une barre inversée, un caractère invisible, un espace, et un chemin qui commence par deux barres une fois ses « . » résolus. Une adresse refusée compte pour « pas d'appli autour ». La règle est dans `src/lib/retour.js` ; `src/lib/hote.js` la revérifie de son côté.
+
+**Choix faits sans validation**
+
+1. Le nom, la couleur, les onze titres et pictogrammes, les trois ponts et leurs phrases (ébauche du 27 novembre, vue par Jérôme).
+2. La phrase du compte, et le fait de ne rien dire tant que le joueur n'a pas répondu.
+3. La dernière réponse gardée sur l'appareil. **Limite connue, à trancher par Jérôme** : sur un appareil partagé, la réponse d'un autre enfant peut s'afficher un instant, et rester si l'appli ne répond pas ce jour-là. L'oubli sur « personne n'est connecté » ne couvre pas ce cas : l'appli ne sert le jeu qu'à un joueur connecté, le jeu ne reçoit donc presque jamais ce refus. Le remède propre est dans l'appli : effacer la note `jeu-physique:hote:v1` quand un enfant se connecte ou se déconnecte. Ce n'est qu'un affichage : aucune réussite n'est donnée ni perdue.
+4. Sans l'appli, la liste garde « sur 45 » plutôt que d'annoncer onze étapes qu'on ne peut pas jouer.
+
+**Ce qui est vérifié, et ce qui ne l'est pas**
+
+- Sur ordinateur : les tests de `npm test` ; `essais/jouer_carte.py` rejoué ; `essais/jouer_parentheses.py`, qui joue l'île avec une fausse appli (téléphone et écran large).
+- Les onze noms de compétence ont été présentés à la vraie porte de l'appli : elle les accepte tous.
+- **Rien n'a été essayé sur un téléphone, ni avec la vraie appli en ligne.**
+- Les cartes à collectionner et le dragon dans son nid ne sont pas commencés.
+
+**La relecture du 28 novembre.** Un relecteur neuf a relu la branche avec trois questions : la carte tient-elle un second compte, quelque chose casse-t-il sans l'appli, les cinq îles sont-elles intactes. Ce qu'il a trouvé, et ce qui en a été fait :
+
+| Constat | Suite |
+|---|---|
+| Un « retour » comme `/.//autre-site/` passait le contrôle. Le jeu interrogeait alors un autre site, et « Jouer » y envoyait le joueur. | Corrigé, test d'abord. Rejoué dans un vrai navigateur. |
+| Un « retour » illisible faisait casser la demande du suivi, et laissait un bouton « Jouer » mort. | Corrigé, test d'abord. |
+| Un « retour » avec une tabulation faisait sortir du site le lien « ← Exercices ». Ce défaut datait d'avant l'île. | Corrigé, test d'abord. |
+| Un texte quelconque valait date de validation. | Corrigé : il faut le début d'une date. |
+| Une réponse arrivée en retard pouvait écraser ou effacer la dernière réponse gardée. | Corrigé, test d'abord. |
+| Une réponse énorme était recopiée telle quelle dans le carnet. | Corrigé : deux cents noms au plus. |
+| La carte ne redemandait le suivi qu'à l'ouverture du jeu. | Corrigé : à chaque affichage de la carte. |
+| Les essais ne couvraient ni ces adresses, ni un carnet retouché à la main. | Ajoutés aux tests et à `essais/jouer_parentheses.py`. |
+| L'appareil partagé (choix 3 ci-dessus). | Limite écrite sans fard. Remède proposé dans l'appli, à décider. |
+
+Consigné, non corrigé :
+
+- sans l'appli, les trois épisodes reliés à l'île (« Le message codé », « Le carré de la diagonale », « Le cône coupé ») portent une lanterne de plus, qui ne peut pas s'allumer. L'île reste dessinée, le lien mène donc quelque part. À revoir avant le prochain APK ;
+- sur un écran large, les cinq îles sont dessinées environ un cinquième plus petites, pour faire place à la sixième. Sur un écran de 1280 points, la pastille d'une étape passe de 34 à 27 points environ. C'était annoncé dans l'ébauche. Si d'autres îles arrivent, le monde devra défiler ou se ranger par archipels ;
+- sans l'appli, un lecteur d'écran annonce « ouvert » pour la première étape de l'île, qui ne se joue pas ici. La fiche, elle, le dit ;
+- si la session de l'appli a expiré pendant le jeu, « Jouer » mène à sa page de connexion. Le retour vers la bonne série après la connexion n'a pas été vérifié ;
+- sur un téléphone, l'arc du pont de la onzième étape passe sur l'étiquette « Le laboratoire » ;
+- un détail qui date d'avant l'île : il manque une espace dans « ÉTAPE 1· TRAVERSÉ » ;
+- `src/lib/hote.svelte.js` n'a pas de test à lui : il ne fait que brancher. C'est `essais/jouer_parentheses.py` qui le vérifie, dans un vrai navigateur.

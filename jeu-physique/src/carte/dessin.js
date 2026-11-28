@@ -143,6 +143,19 @@ const DECORS = {
     '<path d="M-14 0v-12l14-9 14 9V0Z" fill="#d7f2ef" stroke="#4d8f87" stroke-width="1.2" opacity=".92"/>' +
     '<path d="M-14-12h28M0-21V0M-7-16.5V0M7-16.5V0" fill="none" stroke="#4d8f87" stroke-width="1"/>' +
     '<path d="M-10-3q2-6 5 0M-2-3q2-7 5 0M6-3q2-5 4 0" fill="#58b36b"/>',
+  // ---- les repères de l'île des parenthèses ----
+  // Le portique : deux pierres dressées, courbées comme une parenthèse qui s'ouvre et une
+  // qui se ferme. On passe entre les deux pour entrer sur l'île.
+  portique: ombre(15, 4.5) +
+    '<g fill="none" stroke-linecap="round">' +
+    '<path d="M-9 0q-10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M-9.6-.6q-10-16 0-31" stroke="#d6d1c8" stroke-width="4"/>' +
+    '<path d="M9 0q10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M8.4-.6q10-16 0-31" stroke="#b9b4ad" stroke-width="4"/></g>',
+  // Le nid du dragon : des brindilles, et l'œuf vert d'algebre.
+  nid: ombre(13, 4.5) +
+    '<ellipse cx="0" cy="-3" rx="12" ry="5.5" fill="#8a5a33"/><ellipse cx="0" cy="-4.5" rx="8.5" ry="3.4" fill="#5e3d22"/>' +
+    '<path d="M0-19c4.2 0 6.4 5.4 6.4 9.2a6.4 6.4 0 0 1-12.8 0C-6.4-13.6-4.2-19 0-19Z" fill="#a8e6c1" stroke="#2b7a50" stroke-width="1.1"/>' +
+    '<circle cx="-2.2" cy="-11" r="1.4" fill="#3aa36b"/><circle cx="2.6" cy="-8" r="1.2" fill="#3aa36b"/><circle cx="1" cy="-14.5" r="1" fill="#3aa36b"/>' +
+    '<path d="M-12-3q12 8 24 0v1.6q-12 8-24 0Z" fill="#a5713d"/>',
 };
 
 // ---------------------------------------------------------------------------------------

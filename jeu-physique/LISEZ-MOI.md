@@ -234,6 +234,7 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - Un pion marque le dernier épisode ouvert. Sur un téléphone, la carte s'ouvre à sa hauteur.
 - Sur un écran d'au moins 900 points de large, plus large que haut : les îles côte à côte, la fiche et une légende dans un volet à droite. Les épisodes, eux, restent dans la colonne du téléphone.
 - La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
+- **L'île « Les parenthèses »** (28 novembre) : onze étapes de calcul algébrique, qui se jouent dans l'appli de la famille et non dans le jeu. Tout est dans `CARTE-MAQUETTE.md`, section 11.
 
 **La mémoire**
 
@@ -1300,13 +1301,19 @@ src/carte/                   LA CARTE DE L'ACCUEIL
   monde.js                   les îles, leurs sentiers, leurs décors, les liens, la place des îles
   laboratoire.js             l'île du laboratoire : quelle étape ouvre quel défi de l'atelier des
                              formules, et quelle carte du Chimiodex la fait passer pour traversée
+  parentheses.js             l'île des parenthèses : quelle étape ouvre quelle compétence de l'appli
+                             de la famille, et ce que l'appli dit du joueur (voir CARTE-MAQUETTE.md, 11)
   geometrie.js               la vue de trois quarts, la fabrication d'une île, l'état des épisodes
   dessin.js                  le dessin de la carte (du texte SVG)
   pictos.js                  les pictogrammes, un par étape
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
-  carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire)
+  carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire,
+                             parentheses.test.js pour celle des parenthèses)
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
 src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
+src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du
+                             joueur, comment lire sa réponse avec prudence, où ouvrir une étape
+src/lib/hote.svelte.js       la même chose, vivante : la carte et la liste la regardent
 src/episodes/Accueil.svelte  la liste des épisodes en colonne (bouton « Liste » de la carte)
 src/lib/energie.js         le monde des épisodes 5a et 5b : le ressort couché, ses deux énergies, les jauges
 src/episodes/ep5a/         l'épisode 5a, « Les deux jauges » (BancHorizontal et Jauges servent aussi au 5b)

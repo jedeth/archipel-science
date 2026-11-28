@@ -322,6 +322,80 @@ export const LIGNES = [
       }
     ],
   },
+  {
+    cle: "parentheses",
+    nom: "Les parenthèses",
+    // Les onze compétences du calcul algébrique de l'appli de la famille. Ces étapes n'ont
+    // pas d'écran dans ce jeu : elles s'ouvrent dans l'appli (voir carte/parentheses.js).
+    episodes: [
+      {
+        id: "p1",
+        numero: "Étape 1",
+        titre: "Le champ coupé en deux",
+        resume: "Un champ, une clôture au milieu. Son aire se compte de deux façons : d'un seul coup, ou parcelle par parcelle. Écris les deux."
+      },
+      {
+        id: "p2",
+        numero: "Étape 2",
+        titre: "Le moins devant la porte",
+        resume: "Un signe moins attend devant la parenthèse. Quand la porte s'ouvre, que deviennent les signes de ceux qui étaient dedans ?"
+      },
+      {
+        id: "p3",
+        numero: "Étape 3",
+        titre: "Les quatre parcelles",
+        resume: "Deux clôtures se croisent : le champ a quatre parcelles. Chaque morceau de la largeur rencontre chaque morceau de la longueur."
+      },
+      {
+        id: "p4",
+        numero: "Étape 4",
+        titre: "Le côté partagé",
+        resume: "Deux parcelles collées par un côté de même longueur. Retrouve ce côté : il suffit à refermer le champ en un seul rectangle."
+      },
+      {
+        id: "p5",
+        numero: "Étape 5",
+        titre: "Le carré qui grandit",
+        resume: "Un carré dont le côté s'allonge. Il gagne deux bandes et un petit coin : compte-les une fois pour toutes."
+      },
+      {
+        id: "p6",
+        numero: "Étape 6",
+        titre: "Le carré qui rétrécit",
+        resume: "Le même carré, côté raccourci. On retire deux bandes, mais elles se chevauchent dans un coin : que faut-il rendre ?"
+      },
+      {
+        id: "p7",
+        numero: "Étape 7",
+        titre: "Le coin découpé",
+        resume: "Un grand carré, un petit carré découpé dans son coin. Ce qui reste se recolle en un seul rectangle : lequel ?"
+      },
+      {
+        id: "p8",
+        numero: "Étape 8",
+        titre: "Les trois empreintes",
+        resume: "Trois formes laissent trois traces différentes. Devant une expression développée, retrouve laquelle est passée par là."
+      },
+      {
+        id: "p9",
+        numero: "Étape 9",
+        titre: "Les poupées russes",
+        resume: "Une expression en cache une autre, qui en cache une autre. Ouvre-les dans le bon ordre, sans en casser une."
+      },
+      {
+        id: "p10",
+        numero: "Étape 10",
+        titre: "Le zéro caché",
+        resume: "Un produit vaut zéro. L'un des deux facteurs est donc coupable : interroge-les l'un après l'autre."
+      },
+      {
+        id: "p11",
+        numero: "Étape 11, en prime",
+        titre: "Le fond de la vallée",
+        resume: "Une courbe en forme de vallée. Réécris son expression pour lire, sans rien tracer, où se trouve son point le plus bas."
+      }
+    ],
+  },
 ];
 
 // Tous les épisodes dans un seul dictionnaire, pour retrouver un épisode par son nom :

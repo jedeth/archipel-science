@@ -149,6 +149,32 @@ const DESCRIPTIONS = [
       { dessin: "serre", ancre: [-20, -21], cases: [[-20, -21], [-20, -22]] },
     ],
   },
+  {
+    // LES PARENTHÈSES : l'île du calcul algébrique. Dix étapes sur le sentier, la onzième
+    // (la forme canonique, en prime) sur un embranchement qui part de la huitième. On entre
+    // par le portique ; le nid du dragon est tout en haut.
+    cle: "parentheses",
+    nom: "Les parenthèses",
+    couleur: "#d1495b",
+    couleurDuTexte: "#a12c3d",
+    // Les étapes sont dans l'ordre de la ligne. Arrivé à la huitième, on retient la place,
+    // on monte jusqu'à la dixième, puis on revient poser la onzième sur son embranchement.
+    episodes: ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11"],
+    chemin: "*ddd*ggg*ddd*ggg*ddg*ddg*ggd*(ddg*ddg*)gg*",
+    traverses: [
+      { depuis: "p1", pas: "DG" },        // vers le portique, par où l'on entre
+      { depuis: "p10", pas: "gg" },       // vers le nid du dragon
+    ],
+    sol: "prairie",
+    graine: 29,
+    arbres: ["arbre", "conifere", "rocher"],
+    bosquet: 0.32,
+    collines: 0.16,
+    reperes: [
+      { dessin: "portique", ancre: [2, 2], cases: [[2, 2]] },
+      { dessin: "nid", ancre: [-15, -15], cases: [[-15, -15]] },
+    ],
+  },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
@@ -205,6 +231,10 @@ export const LIENS = [
   { entre: ["x6", "c2"], phrase: "Deux gaz, une étincelle, de l'eau : c'est la flamme qui pousse les fusées." },
   { entre: ["x7", "ep7a"], phrase: "Une liaison est un ressort : celles du CO₂ vibrent aussi sous l'infrarouge." },
   { entre: ["x9", "c1"], phrase: "La pile défait l'eau : deux volumes d'un gaz pour un de l'autre, comme l'écrit le bilan." },
+  // Trois ponts entre l'île des parenthèses et les sciences.
+  { entre: ["p1", "ep1"], phrase: "La force du ressort s'écrit k(L − L₀) : une parenthèse à ouvrir." },
+  { entre: ["p5", "m1"], phrase: "Un grand carré découpé en morceaux : la même figure donne Pythagore et (a + b)²." },
+  { entre: ["p11", "m4"], phrase: "La courbe du milieu est une parabole : sa forme canonique dit où est son sommet." },
 ];
 
 /*
@@ -249,18 +279,18 @@ export function etatsDuJeu(traverses) {
 export const DISPOSITIONS = {
   portrait: {
     largeur: 384,
-    hauteur: 2510,
-    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800] },
-    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472] },
+    hauteur: 3150,
+    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570] },
+    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112] },
     chimiodex: [94, 2472],
     nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8]],
     bateaux: [[366, 582], [40, 1200], [352, 2300]],
   },
   paysage: {
-    largeur: 1320,
+    largeur: 1640,
     hauteur: 830,
-    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84] },
-    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772] },
+    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190] },
+    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740] },
     chimiodex: [1150, 808],
     nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],
     bateaux: [[340, 780], [672, 292], [970, 774]],
