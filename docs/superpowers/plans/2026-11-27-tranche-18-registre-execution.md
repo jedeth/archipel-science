@@ -131,12 +131,16 @@ la tâche 12. Sept points mineurs sont consignés dans le dépôt du jeu, non co
 ## Dans l'appli (tâche 12)
 
 - **L'écran « Jeu de sciences » nomme la sixième île.** Sa dernière phrase distingue les
-  cinq premières îles, gardées sur l'appareil, et les parenthèses, qui suivent le compte.
+  cinq premières îles, qui restent sur l'appareil, et les parenthèses, qui sont dans le
+  compte.
 - **La note du jeu est effacée quand le compte change** (`client/js/note-du-jeu.js`) :
   remède à l'appareil partagé, accordé par Jérôme le 28/11 (« oui pour effacer la note »).
   Trois endroits : la page de connexion, la déconnexion de l'élève, celle du parent.
+- **Une page, un compte** (`client/js/compte-de-la-page.js`) : ajouté après la relecture,
+  voir plus bas.
 
-TDD : 589 tests au départ, **601** à la fin. Banc Playwright sur un dossier de données
+TDD : 589 tests au départ, **601** à la fin du premier commit (`43b9b83`), **619** après
+la relecture. Banc Playwright sur un dossier de données
 jetable, branché sur le vrai `dist/` du jeu : 18 contrôles bons. Le même banc, lancé sur
 le code d'avant, en rate huit : la note survit à chaque connexion et à chaque
 déconnexion, et la carte de Saul garde celle de Côme quand le compte ne répond plus.
@@ -152,21 +156,63 @@ jeu. Aucune donnée d'enfant touchée, rien en ligne.
   porte ne fait que lire une adresse, et le parent, qui n'a pas de porte, efface aussi.
 - **Le parent efface aussi**, à la connexion comme à la déconnexion. Jérôme avait dit
   oui pour « chaque connexion et chaque déconnexion » ; le parent en fait partie.
-- **La page de connexion recopie le préfixe.** Elle est servie avant la garde, les
-  modules ne le sont pas. Un test tient les deux copies ensemble.
+- **La page de connexion recopie le préfixe** plutôt que de charger le module. C'est un
+  choix : il épargne un aller-retour au serveur au moment où la page s'en va. Un test
+  exécute le script de la page et tient les deux copies ensemble.
 - **La phrase de l'île** : « Un champ coupé en deux, un carré qui grandit, des poupées
   russes : onze étapes de calcul, qui s'ouvrent ici, dans tes exercices. » Elle reprend
   trois titres d'étapes.
-- **La dernière phrase de l'écran est réécrite.** « Ce que tu y gagnes est gardé sur cet
-  appareil » était devenu faux pour la sixième île.
+- **La dernière phrase de l'écran est réécrite**, deux fois. « Ce que tu y gagnes est
+  gardé sur cet appareil » était devenu faux pour la sixième île. La première réécriture
+  disait « suivent ton compte », que le relecteur a jugé obscur pour un enfant. Texte
+  retenu : « Ce que tu gagnes sur les cinq premières îles reste sur cet appareil : tu ne
+  le retrouves pas sur un autre. Les étapes des parenthèses, elles, sont dans ton
+  compte : elles te suivent partout. »
 - **Une espace insécable autour de la flèche** de « ← Exercices » : sur écran large, la
   flèche restait seule en bout de ligne. Le défaut datait de la tranche 17.
+- **Pour « une page, un compte »** : le refus est un 403 avec `{erreur: 'autre-compte'}` ;
+  l'en-tête est facultatif côté serveur, pour ne pas casser une page chargée avant la
+  mise à jour ; la page périmée se recharge sur le compte connecté, plutôt que d'aller à
+  la page de connexion ; sa dernière réponse reste sur l'appareil, sous la clé de son
+  propre compte, comme lors d'une session expirée. Et ce correctif est dans cette branche,
+  qui n'est donc plus tout à fait la « petite branche » du plan.
+
+## Relecture neuve de la tâche 12
+
+Un relecteur sans contexte a relu `43b9b83` et rejoué ses propres bancs. Quatre constats
+« Important », neuf mineurs.
+
+| Constat | Sort |
+|---|---|
+| **I1.** L'écran d'un enfant resté affiché enregistre dans le compte d'un autre. Deux chemins : deux onglets, ou la « page précédente ». Le conflit réunissait alors les étapes dorées du premier dans le fichier du second ; sans fichier, toute la progression y passait. Défaut de la livraison 1 (`reunirValidees`), sans rapport avec la note. | **Corrigé.** Chaque envoi annonce son compte, le serveur refuse celui d'un autre avant toute autre vérification, la page se recharge. Reproduit d'abord : tests rouges, puis banc à seize contrôles, dont huit ratés sur le code d'avant. |
+| **I2.** Un onglet du jeu resté ouvert garde en mémoire les étapes du premier enfant après la connexion du second dans un autre onglet. Le jeu ne relit le compte qu'à l'affichage de sa carte. Recharger corrige. | **Non corrigé ici** : c'est le dépôt du jeu. Proposé à Jérôme comme petite branche du jeu : relire le compte quand l'onglet redevient visible. |
+| **I3.** Les tests de la note lisaient le texte du code : onze défauts glissés exprès, plusieurs passaient. | **Corrigé.** Les tests exécutent le vrai script de `connexion.html` et les vrais gestes de déconnexion (`node:vm`), avec un faux carnet. Les onze défauts du relecteur, et dix autres sur le nouveau code, font tous tomber un test. |
+| **I4.** Ce registre disait : « Entre-temps personne ne peut ouvrir le jeu : il est derrière la garde. » Faux tant que la session dure. | **Corrigé** dans les limites ci-dessous. |
+| M1. Une réponse du compte encore en route au moment de la déconnexion peut réécrire la note juste après l'effacement. | Consigné. Fenêtre de quelques millisecondes ; la connexion suivante efface. |
+| M2. Se déconnecter sans réseau : la note est effacée, la requête échoue, la session reste ouverte. | Consigné. Défaut d'avant, à traiter avec la déconnexion. |
+| M3. « Une session expirée est couverte par le jeu » : trop large. | Corrigé dans les textes. |
+| M4. « La page de connexion ne peut charger aucun module » : c'est un choix, pas une impossibilité. | Corrigé dans les textes. |
+| M5. README : ce n'est pas « toucher une étape » qui ouvre la porte, c'est le bouton de sa fiche. | Corrigé. |
+| M6. README : une ligne vide manquait avant « L'onglet Problèmes ». | Corrigé. |
+| M7. `REPRISE.md` périmé (date, nombre de tests, état des livraisons). | Corrigé. |
+| M8. Le préfixe effacé est plus large que la clé du jeu. | Consigné : voulu, voir « Choisi sans demander ». |
+| M9. « Suivent ton compte » : obscur pour un enfant. | Corrigé : phrase réécrite. |
+
+Les fichiers de Côme et de Saul, lus sans y toucher le 28/11, ne portent aucune trace du
+défaut I1 : aucune étape dorée, aucune réponse commune, dernières écritures le 9 et le
+16 novembre, avant la livraison 1.
 
 ## Limites connues
 
 - La note n'est effacée que par ces trois gestes. Un enfant qui ferme l'onglet sans se
   déconnecter laisse sa note sur l'appareil, jusqu'à la connexion suivante, qui l'efface
-  avant d'entrer. Entre-temps personne ne peut ouvrir le jeu : il est derrière la garde.
+  avant d'entrer. Tant que sa session dure, une heure après son dernier geste, un nouvel
+  onglet ouvre le jeu sous son compte : la note est alors la bonne. Une fois la session
+  expirée, le jeu est derrière la garde et la connexion efface la note.
+- Un onglet du jeu resté ouvert pendant qu'un autre enfant se connecte ailleurs montre
+  encore les étapes du premier, jusqu'au rechargement (constat I2, dépôt du jeu).
+- Une page de l'appli chargée avant cette mise à jour n'annonce pas son compte : le
+  serveur l'accepte comme avant. La garde ne vaut qu'une fois les pages rechargées.
 - Le parcours des cinq premières îles et les cartes du Chimiodex restent communs à tous
   ceux qui jouent sur le même appareil. Le jeu n'a pas de comptes ; ce n'est pas nouveau.
 - La clé de la note est écrite dans deux dépôts. Le préfixe couvre un changement de

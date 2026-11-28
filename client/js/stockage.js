@@ -13,6 +13,11 @@
 //     fichier a changé entre-temps, le serveur refuse (409) et rend sa version,
 //     et ce module lève ConflitProgression pour que la page la reprenne ;
 //   · les envois partent l'un après l'autre, jamais en même temps.
+// Une quatrième, née de la relecture de la tâche 12 (tranche 18) :
+//   · chaque envoi dit aussi POUR QUEL COMPTE il part. Si la session est passée
+//     à un autre enfant (autre onglet, « page précédente »), le serveur refuse
+//     (403 « autre-compte ») et la page est prévenue : rien n'est mêlé au
+//     compte de l'autre. Le pourquoi est dans compte-de-la-page.js.
 //
 // Depuis le 09/11, un second stockage, creerStockageApercu : le parent voit
 // l'écran d'un enfant avec sa progression, sans jamais rien enregistrer.
@@ -22,6 +27,7 @@
 
 import { creerProgression, reunirValidees } from './adaptatif.js';
 import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
+import { ENTETE_DU_COMPTE, COMPTE_INCONNU } from './compte-de-la-page.js';
 
 /** La clé du localStorage où dort la progression d'un compte. */
 export function cleLocale(identifiant) {
@@ -59,13 +65,18 @@ function estProgression(p) {
 
 /**
  * Crée le stockage d'un compte.
- * Reçoit : { fetch, localStorage, identifiant, surDeconnexion } (fetch et localStorage par
- *          défaut ceux du navigateur ; identifiant = le compte connecté ;
- *          surDeconnexion = appelée quand le serveur répond 401, session expirée).
+ * Reçoit : { fetch, localStorage, identifiant, surDeconnexion, surAutreCompte } (fetch et
+ *          localStorage par défaut ceux du navigateur ; identifiant = le compte connecté ;
+ *          surDeconnexion = appelée quand le serveur répond 401, session expirée ;
+ *          surAutreCompte = appelée quand le serveur refuse un envoi parce que la
+ *          session est désormais celle d'un autre compte).
  * Renvoie : { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer }.
  */
-export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = 'inconnu', surDeconnexion = () => {} } = {}) {
+export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = COMPTE_INCONNU, surDeconnexion = () => {}, surAutreCompte = () => {} } = {}) {
   const CLE_LOCALE = cleLocale(identifiant);
+  // Ce que chaque envoi annonce au serveur : le compte de cette page. Une page
+  // qui ne sait pas qui elle montre n'annonce rien (le serveur laisse passer).
+  const ANNONCE = identifiant === COMPTE_INCONNU ? {} : { [ENTETE_DU_COMPTE]: identifiant };
   // La version du serveur telle qu'on l'a lue en dernier (son `modifieLe`),
   // ou null si on ne sait pas. C'est ce qu'on annonce à chaque envoi.
   let base = null;
@@ -107,8 +118,10 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   }
 
   /**
-   * Envoie au serveur, avec la base. Renvoie vrai si accepté ; faux (et pose
-   * l'attente) si le réseau manque ; lève ConflitProgression sur un 409.
+   * Envoie au serveur, avec la base et le compte de la page. Renvoie vrai si
+   * accepté ; faux (et pose l'attente) si le réseau manque ; faux aussi, sans
+   * attente, si la session a expiré ou est passée à un autre compte ; lève
+   * ConflitProgression sur un 409.
    */
   async function envoyer(p) {
     // La date qui part, retenue MAINTENANT : la page redate le même objet à
@@ -121,12 +134,25 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     try {
       reponse = await fetch('/api/progression', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Progression-Base': base ?? '' },
+        headers: { 'Content-Type': 'application/json', 'X-Progression-Base': base ?? '', ...ANNONCE },
         body: JSON.stringify(p),
       });
     } catch {
       try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
       return false;
+    }
+    if (reponse.status === 403) {
+      // La session est celle d'un autre compte : le serveur n'a rien écrit et
+      // ne rend rien. Comme pour une session expirée, ce n'est pas une panne :
+      // rien à renvoyer sous CETTE session. Ce que la page vient d'enregistrer
+      // reste dans la copie locale de son compte ; s'il se reconnecte ici,
+      // charger la poussera. Un 403 d'une autre nature tombe plus bas, avec
+      // les pannes ordinaires.
+      const refus = await reponse.json().catch(() => ({}));
+      if (refus?.erreur === 'autre-compte') {
+        surAutreCompte();
+        return false;
+      }
     }
     if (reponse.status === 409) {
       const serveur = await reponse.json();

@@ -115,7 +115,8 @@ elle reste sous `/jeu-physique/`, sur ce site ; sinon la série s'ouvre sans ret
 geste inconnu donne l'écran ordinaire. En aperçu du parent, la porte ne fait rien. Dès
 qu'on quitte l'étape, l'adresse oublie la porte : recharger la page ne la rouvre pas. C'est
 par là qu'entre l'île « Les parenthèses » du jeu de sciences (livraison 2, en ligne depuis
-le 28/11) : toucher une de ses onze étapes ouvre cette adresse.
+le 28/11) : sur la fiche d'une de ses onze étapes, le bouton « Jouer » ou « Rejouer » ouvre
+cette adresse.
 
 **La note du jeu** (`client/js/note-du-jeu.js`). Pour dorer les étapes de l'île, le jeu lit
 `validees` dans la progression du compte, puis en garde une note dans le navigateur (clé
@@ -124,6 +125,16 @@ l'appli l'efface donc à chaque connexion (`client/connexion.html`) et à chaque
 déconnexion, élève ou parent. Rien ne se perd : ce n'est qu'une copie, le jeu relit le
 compte dès que sa carte s'affiche. Le parcours du jeu et les cartes du Chimiodex, eux,
 restent sur l'appareil et ne sont jamais touchés.
+
+**Une page, un compte** (`client/js/compte-de-la-page.js`). Sur un appareil partagé, l'écran
+d'un enfant peut rester affiché alors qu'un autre s'est connecté : deux onglets, ou la
+« page précédente » du navigateur. Cet écran enregistrait alors dans le compte de l'autre.
+Deux gardes l'empêchent. Chaque enregistrement annonce son compte (en-tête
+`X-Progression-Compte`) et le serveur refuse celui qui n'est pas le compte connecté
+(403, `autre-compte`) sans rien écrire. Et la page, dès qu'on y revient, demande au serveur
+qui est connecté : si ce n'est plus son compte, elle se recharge. La dernière réponse
+donnée sur l'écran périmé reste sur l'appareil, sous la clé de son propre compte.
+
 L'onglet **Problèmes** (l'ancien onglet Physique, tranche 15) liste les modèles de la
 classe de l'élève : la chute libre (2nde) et **Pythagore** (4e : l'hypoténuse, un côté
 de l'angle droit, la réciproque, un problème à deux triangles, rédigés en étapes comme

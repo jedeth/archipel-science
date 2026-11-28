@@ -2,7 +2,7 @@
 
 > Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
 > Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
-> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 09/11/2026.
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 28/11/2026.
 
 ## Objectif
 
@@ -18,8 +18,8 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
   et `js/` : un module par couche, dans cet ordre de dépendances —
   `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
   erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
-  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous`, `stockage` et `porte`
-  alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
+  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous`, `stockage`, `porte`,
+  `note-du-jeu` et `compte-de-la-page` alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
   `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis `/opt/algebre`) :
 
-    npm test                                      # 589 tests (node --test)
+    npm test                                      # 619 tests (node --test)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -147,4 +147,5 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 - **09/11/2026** — Aperçu du parent (« Voir l'écran de come », rien n'enregistré), sur demande de Jérôme, en production le jour même. Saul mis de côté. Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
 - **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranches 13-14 : astéroïdes, vaisseau. Tranche 12 bis : côté, réciproque, arrondis. Relecture 12-14 faite (4 Important corrigés). Tranche 15 : onglet Problèmes, problèmes rédigés de Pythagore, relue (3 Important corrigés).
 - **19/11/2026** — Jeu de physique (APK_math_physique) cloné sur le serveur, Node 24 pour molina, essai par tunnel ; tranche 16 : servi par l'appli sous /jeu-physique/, carte dans Problèmes (?retour=/ → bouton « Revenir aux exercices »), compression Traefik ; jeu en colonne centrée sur grand écran. Mettre le jeu à jour : npm run build (Node 24) dans le clone, en ligne aussitôt.
-- **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu). **Nouveau cap le même jour** : l'appli devient celle des trois enfants, et la carte du jeu le monde de toutes les activités. Tranche 18, l'île « Les parenthèses » (le calcul algébrique sur la carte, plus de verrou) : conception, plan et six choix validés. **Livraison 1, côté appli** : la porte `/?geste=CODE&retour=/jeu-physique/…` (`porte.js`) ouvre une série sur une compétence, avec « Revenir à la carte » ; plus de verrou dans Gestes ni dans Carte ; champ `validees` (les étapes dorées, tenu par `noterValidees`, gardé par la réinitialisation, mis en commun entre les copies par `reunirValidees`). Exécutée en TDD, relue, 589 tests, captures lues ; registre `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`. **Branche `tranche-18-ile-des-parentheses` à fusionner par Jérôme, puis conteneur à reconstruire avec son accord.** Ensuite, chacune sur feu vert : L2 (l'île dans le jeu, qui lit `validees`), L3 (cartes à collectionner et nid).
+- **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu). **Nouveau cap le même jour** : l'appli devient celle des trois enfants, et la carte du jeu le monde de toutes les activités. Tranche 18, l'île « Les parenthèses » (le calcul algébrique sur la carte, plus de verrou) : conception, plan et six choix validés. **Livraison 1, côté appli** : la porte `/?geste=CODE&retour=/jeu-physique/…` (`porte.js`) ouvre une série sur une compétence, avec « Revenir à la carte » ; plus de verrou dans Gestes ni dans Carte ; champ `validees` (les étapes dorées, tenu par `noterValidees`, gardé par la réinitialisation, mis en commun entre les copies par `reunirValidees`). Exécutée en TDD, relue, 589 tests, captures lues ; registre `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`. **Fusionnée (`main` 16916b2), conteneur reconstruit : en ligne depuis le 28/11.**
+- **28/11/2026** — Tranche 18, livraison 2. **Dans le jeu** (dépôt `APK_math_physique`, fusion `07d5129`, en ligne le 28/11) : l'île « Les parenthèses », onze étapes qui ouvrent la porte de l'appli, dorées d'après `validees`. **Dans l'appli, tâche 12** (branche `tranche-18-l2-ile-nommee`) : l'écran « Jeu de sciences » nomme la sixième île ; l'appli efface la note du jeu (`jeu-physique:hote:…`) à chaque connexion et déconnexion (`note-du-jeu.js`) ; et, demandé par la relecture, **une page, un compte** (`compte-de-la-page.js`) : chaque enregistrement annonce son compte, le serveur refuse celui d'un autre (403 `autre-compte`), la page se recharge si le compte a changé. 619 tests, deux bancs Playwright, captures lues ; registre à la suite de celui de la livraison 1. **Branche à fusionner par Jérôme, puis `git pull` et conteneur à reconstruire avec son accord.** Proposé, non fait : dans le jeu, relire le compte quand on revient sur un onglet resté ouvert. Ensuite, sur feu vert : L3 (cartes à collectionner et nid, ébauche d'abord).

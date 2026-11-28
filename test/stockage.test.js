@@ -22,6 +22,13 @@ function faireFetch(etat) {
       return { ok: true, json: async () => etat.serveur, text: async () => JSON.stringify(etat.serveur) };
     }
     if (url === '/api/progression' && options.method === 'PUT') {
+      etat.comptesAnnonces = [...(etat.comptesAnnonces ?? []), options.headers?.['X-Progression-Compte']];
+      // Comme le vrai serveur : la page annonce son compte ; si la session
+      // (etat.session, quand le test la fixe) est celle d'un autre, refus.
+      const annonce = options.headers?.['X-Progression-Compte'];
+      if (etat.session && annonce !== undefined && annonce !== etat.session) {
+        return { ok: false, status: 403, json: async () => ({ erreur: 'autre-compte' }) };
+      }
       const base = options.headers?.['X-Progression-Base'] ?? '';
       const actuelle = etat.serveur?.modifieLe ?? '';
       if (etat.serveur && etat.serveur.version && base !== actuelle) {
@@ -391,4 +398,70 @@ test('réseau lent : deux enregistrements rapprochés ne se prennent pas pour un
   assert.equal(await second, true, 'le second envoi part de la date du premier : pas de conflit');
   assert.equal(etat.serveur.serie, 2);
   assert.equal(etat.appels.filter((a) => a.methode === 'PUT').length, 2);
+});
+
+// ── Relecture de la tâche 12 : la page n'enregistre que dans SON compte ─────
+// L'écran de Côme resté affiché pendant que la session passe à Saul (autre
+// onglet, ou page ressortie de la réserve du navigateur). Avant : le serveur
+// répondait 409 avec la progression de Saul, et ce module y reportait les
+// étapes dorées de Côme avant de la renvoyer.
+
+test('chaque envoi annonce le compte de la page', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'come' });
+  const p = await s.charger();
+  await s.enregistrer(p);
+  await s.enregistrer(p);
+  assert.deepEqual(etat.comptesAnnonces, ['come', 'come']);
+});
+
+test('un compte inconnu (page ouverte sans réseau, jamais connectée ici) n’annonce rien', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage() });
+  await s.enregistrer(await s.charger());
+  assert.deepEqual(etat.comptesAnnonces, [undefined]);
+});
+
+test('la session est passée à un autre compte : rien n’est mêlé, la page est prévenue', async () => {
+  const deSaul = { version: 2, modifieLe: '2026-11-27T18:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [], validees: {} };
+  const etat = { serveur: {} };
+  const ls = faireLocalStorage();
+  let prevenue = 0;
+  let deconnexions = 0;
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'come', surDeconnexion: () => { deconnexions += 1; }, surAutreCompte: () => { prevenue += 1; } });
+  const p = await s.charger();
+  p.validees = { DIST: '2026-11-20T10:00:00.000Z' };
+  // Saul se connecte dans un autre onglet : la session et le fichier lu sont désormais les siens.
+  etat.session = 'saul';
+  etat.serveur = structuredClone(deSaul);
+  assert.equal(await s.enregistrer(p), false, 'pas de ConflitProgression : il n’y a rien à reprendre du compte d’un autre');
+  assert.equal(prevenue, 1);
+  assert.equal(deconnexions, 0);
+  assert.deepEqual(etat.serveur, deSaul, 'la progression de Saul est intacte, sans les étapes de Côme');
+  assert.equal(ls.getItem(CLE_ATTENTE), null, 'ce n’est pas une panne : rien à renvoyer sous cette session');
+  assert.deepEqual(JSON.parse(ls.getItem(cleLocale('come'))).validees, p.validees, 'ce que Côme vient de faire reste sur l’appareil, sous sa clé');
+});
+
+test('compte neuf en face : la progression de la page n’y est pas écrite en entier', async () => {
+  const etat = { serveur: {} };
+  let prevenue = 0;
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'come', surAutreCompte: () => { prevenue += 1; } });
+  const p = await s.charger();
+  p.serie = 7;
+  etat.session = 'saul'; // Saul n'a encore aucun fichier
+  assert.equal(await s.enregistrer(p), false);
+  assert.deepEqual(etat.serveur, {});
+  assert.equal(prevenue, 1);
+});
+
+test('un autre 403 reste une panne ordinaire : l’envoi attend', async () => {
+  const ls = faireLocalStorage();
+  let prevenue = 0;
+  const fetch = async (url, options = {}) => (options.method === 'PUT'
+    ? { ok: false, status: 403, json: async () => ({ erreur: 'Interdit.' }) }
+    : { ok: true, json: async () => ({}) });
+  const s = creerStockage({ fetch, localStorage: ls, identifiant: 'come', surAutreCompte: () => { prevenue += 1; } });
+  assert.equal(await s.enregistrer(await s.charger()), false);
+  assert.equal(prevenue, 0);
+  assert.equal(ls.getItem(CLE_ATTENTE), '1');
 });

@@ -58,9 +58,10 @@
      * Le parent va sur sa page, l'élève sur le jeu.
      * Juste avant, on efface la note que le jeu de sciences a pu laisser sur cet appareil
      * pour le compte précédent (ses étapes dorées de l'île « Les parenthèses »). Le pourquoi
-     * est dans js/note-du-jeu.js, qui fait le même geste à la déconnexion. Cette page est
-     * servie avant la garde : elle ne peut pas charger ce module, elle en recopie le préfixe
-     * (test/note-du-jeu.test.js tient les deux copies ensemble).
+     * est dans js/note-du-jeu.js, qui fait le même geste à la déconnexion. Cette page en
+     * recopie le préfixe plutôt que de charger le module : un choix, qui épargne un
+     * aller-retour au serveur juste avant de partir (test/note-du-jeu.test.js exécute ce
+     * script et tient les deux copies ensemble).
      */
     function entrer(corps) {
       try {

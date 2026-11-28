@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { NIVEAUX } from './client/js/gabarits.js';
 import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
 import { VERSION_PROGRESSION } from './client/js/migration.js';
+import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
   genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
@@ -554,11 +555,25 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (!corps || typeof corps !== 'object' || Array.isArray(corps)) {
       return res.status(400).json({ erreur: 'Une progression est un objet JSON.' });
     }
+    // Garde-fou contre le mélange de deux comptes (relecture de la tâche 12) :
+    // la page dit, dans X-Progression-Compte, pour quel compte elle enregistre.
+    // Sur un appareil partagé, l'écran d'un enfant peut rester affiché (autre
+    // onglet, « page précédente ») alors que la session est passée à un autre ;
+    // sans ce contrôle, son enregistrement atterrissait dans le fichier de
+    // l'autre. On refuse AVANT de regarder la base : un 409 rendrait à cette
+    // page la progression du compte connecté, et elle y mêlerait la sienne.
+    // Une page chargée avant cette mise à jour n'envoie pas l'en-tête : elle
+    // passe, comme avant. Le détail est dans client/js/compte-de-la-page.js.
+    const annonce = req.get(ENTETE_DU_COMPTE);
+    if (annonce !== undefined && annonce !== req.session.identifiant) {
+      return res.status(403).json({ erreur: 'autre-compte' });
+    }
     // Garde-fou contre l'écrasement : le client dit, dans X-Progression-Base,
     // quelle version (`modifieLe`) il a chargée. Si le fichier a changé depuis
     // (autre appareil, onglet ancien, chargement raté), on refuse et on rend la
-    // version du serveur, que le client reprend. C'est le SEUL champ que le
-    // serveur regarde : il ne connaît pas le reste de la structure, et c'est voulu.
+    // version du serveur, que le client reprend. C'est le SEUL champ de la
+    // progression que le serveur regarde : il ne connaît pas le reste de la
+    // structure, et c'est voulu.
     const chemin = cheminProgression(req.session.identifiant);
     if (fs.existsSync(chemin)) {
       let actuelle = '';

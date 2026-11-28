@@ -35,6 +35,7 @@ import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './astero
 import { exerciceParId, modelesAccessibles } from './physique.js';
 import { lireLaPorte } from './porte.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
+import { COMPTE_INCONNU, surveillerLeCompte } from './compte-de-la-page.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -828,18 +829,13 @@ function allerConnexion() {
 }
 
 /**
- * Quand on revient sur l'onglet (téléphone déverrouillé, navigateur rouvert),
- * on demande au serveur si la session tient encore ; sinon, page de
- * connexion. Hors ligne, on ne sait pas : on reste.
+ * La session est passée à un autre compte pendant que cette page restait
+ * affichée (autre onglet, « page précédente ») : on la recharge. Elle redémarre
+ * alors sur le compte connecté, avec sa progression à lui. Rien n'est perdu :
+ * stockage.js a déjà écrit la copie locale du compte que la page montrait.
  */
-function surveillerSession() {
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible') return;
-    try {
-      const r = await fetch('/api/compte');
-      if (r.status === 401) allerConnexion();
-    } catch { /* hors ligne : on continue en local */ }
-  });
+function repartirSurLeCompteConnecte() {
+  location.reload();
 }
 
 async function demarrer() {
@@ -861,8 +857,8 @@ async function demarrer() {
     try { identifiant = localStorage.getItem('algebre.dernierCompte'); } catch { /* tant pis */ }
   }
   $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
-  etat.identifiant = identifiant ?? 'inconnu';
-  stockage = creerStockage({ identifiant: identifiant ?? 'inconnu', surDeconnexion: allerConnexion });
+  etat.identifiant = identifiant ?? COMPTE_INCONNU;
+  stockage = creerStockage({ identifiant: etat.identifiant, surDeconnexion: allerConnexion, surAutreCompte: repartirSurLeCompteConnecte });
   // L'aperçu (« /?apercu=come », depuis la page parent) : le parent voit l'écran
   // de l'enfant avec SA progression, et rien ne s'enregistre nulle part. Le
   // serveur ne sert la progression d'un élève qu'au parent : pour un élève, ce
@@ -885,7 +881,11 @@ async function demarrer() {
   // L'onglet Problèmes (tranche 15) : visible dès qu'un modèle convient à la classe.
   document.querySelector('.onglets button[data-ecran="physique"]').hidden = modelesAccessibles(etat.classe).length === 0;
   montrerOngletSciences(); // sans attendre : la page continue de se préparer pendant que le serveur répond
-  surveillerSession();
+  // Quand on revient sur la page (téléphone déverrouillé, onglet rouvert, « page
+  // précédente »), on demande au serveur qui est connecté. Plus de session :
+  // page de connexion. Un autre compte : on recharge. Hors ligne, on ne sait
+  // pas : on reste. Le détail est dans compte-de-la-page.js.
+  surveillerLeCompte({ identifiant: () => etat.identifiant, surDeconnexion: allerConnexion, surAutreCompte: repartirSurLeCompteConnecte });
   etat.progression = await stockage.charger();
   try {
     const memorise = localStorage.getItem(CLE_MODE);

@@ -9,11 +9,18 @@
 // déconnecte, Saul se connecte, le réseau tombe : la carte de Saul montrerait les
 // étapes dorées de Côme. Le jeu ne peut pas s'en défendre seul, il ne connaît pas les
 // comptes. C'est donc l'appli, qui sait quand le compte change, qui efface la note :
-//   - à chaque connexion (client/connexion.html, qui recopie le préfixe : cette page
-//     est servie avant la garde et ne peut charger aucun module) ;
+//   - à chaque connexion (client/connexion.html, qui recopie le préfixe plutôt que de
+//     charger ce module : c'est un choix, il épargne un aller-retour au serveur au
+//     moment précis où la page s'en va) ;
 //   - à chaque déconnexion, de l'élève (interface.js) comme du parent (parent.js).
-// Une session qui expire est couverte par le jeu : le serveur lui répond 401, et il
-// oublie sa note de lui-même.
+// Une session qui expire sans déconnexion laisse la note en place : c'est la connexion
+// suivante qui l'efface. Le jeu ne l'oublie de lui-même que s'il est ouvert à ce
+// moment-là et que le serveur lui répond 401.
+//
+// Ce que ce module ne couvre pas : un onglet du jeu resté OUVERT pendant qu'un autre
+// enfant se connecte dans un second onglet. Le jeu garde alors en mémoire les étapes
+// du premier jusqu'à ce qu'on recharge sa page. La défense est à écrire dans le jeu
+// (voir le registre de la tranche 18, livraison 2).
 //
 // Rien ne se perd : la note n'est qu'une copie. Les étapes dorées sont dans la
 // progression, sur le serveur ; le jeu les relit dès que la carte s'affiche.
