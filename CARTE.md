@@ -3,6 +3,7 @@
 Ce document complète `CADRAGE.md`, `PARCOURS-OSCILLATEUR.md`, `EPISODE-6-PENDULE.md`, `ZONE-ELECTRICITE.md` et `LIGNE-CHIMIE-EAU.md`.
 Version 2 du 18 novembre 2026 : ajout d'une ligne pour les mathématiques, à la demande de Jérôme.
 État : **proposition, à valider par Jérôme**. Aucun code.
+Note du 28 novembre 2026 : la carte codée dans le jeu a depuis six îles. La sixième, « Les parenthèses », ne vient pas de ce document : c'est le calcul algébrique de l'appli de la famille, posé sur la carte. Voir `CARTE-MAQUETTE.md`, section 11.
 
 ---
 

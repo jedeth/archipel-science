@@ -26,7 +26,7 @@ Les trois dessins sont aussi dans `maquette-carte/sortie/`, lisibles dans un nav
 
 ## 3. Comment la carte est construite
 
-- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6), et depuis le 25 novembre le laboratoire (18 étapes du Chimiodex, voir `ZONE-CHIMIODEX.md`). Deux îlots dans la brume annoncent les lignes à venir.
+- **Une île par ligne** : le ressort (11 épisodes), l'eau (2), la mesure (6), la vague (6), et depuis le 25 novembre le laboratoire (18 étapes du Chimiodex, voir `ZONE-CHIMIODEX.md`), et depuis le 28 novembre les parenthèses (11 étapes de calcul algébrique, voir la section 11). Deux îlots dans la brume annoncent les lignes à venir.
 - **Un sentier par île**, fait de cases vues de trois quarts. Il serpente d'une étape à l'autre.
 - **Une étape par épisode**, signalée par un pictogramme. Le pictogramme montre l'objet de l'expérience (le lustre, la pyramide), pas la notion : il ne doit pas la révéler avant la trouvaille.
 - **Trois états**, ceux de `CARTE.md` section 9 : traversé (cerne de la couleur de l'île, étoile, sentier doré), ouvert (cerne orange), en vue (gris).
@@ -128,3 +128,34 @@ Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone so
 - Sur ordinateur : 822 tests ; un script joue la carte (37 vérifications, téléphone et écran large) ; les quinze scripts d'épisodes rejoués sans erreur.
 - **Rien n'a été essayé sur un téléphone.**
 - Les deux volets pour les activités (section 6) ne sont pas commencés.
+
+## 11. L'île « Les parenthèses » (28 novembre 2026)
+
+**Ce que Jérôme a décidé** le 27 novembre : la carte du jeu devient le monde de toutes les activités de ses enfants. Le calcul algébrique de l'appli de la famille y entre comme une sixième île, onze étapes, une par compétence. Le cadrage et le plan sont dans le dépôt de l'appli (`docs/superpowers/specs/2026-11-27-tranche-18-ile-des-parentheses-design.md`).
+
+**Ce qui est codé**, branche `ile-des-parentheses` :
+
+- l'île, rouge, sous le laboratoire sur un téléphone et à sa droite sur un écran large. On y entre par un portique, deux pierres en forme de parenthèses. Un nid attend en haut du sentier. La onzième étape, la forme canonique, est un embranchement après la huitième ;
+- **ses étapes ne se jouent pas dans le jeu.** Toucher « Jouer » ouvre l'appli qui a ouvert le jeu, sur une série de la compétence de l'étape. L'appli ramène ensuite à la carte, et le pion est sur l'étape jouée ;
+- **la carte ne tient pas de second compte.** Une étape est dorée quand l'appli dit que la compétence est validée. Le jeu le lui demande à l'ouverture de la carte. Il ne garde que la dernière réponse reçue, pour l'afficher sans attendre. C'est la règle du laboratoire, où l'étape suit la carte du Chimiodex ;
+- la fiche d'une étape commencée dit où en est le joueur : « 7 réussites sur tes 10 dernières réponses » ;
+- trois ponts : la première étape avec « Le message codé », la cinquième avec « Le carré de la diagonale », la onzième avec « Le cône coupé ». La carte a donc vingt-six liens ;
+- « Tout effacer » ne touche pas à l'île : elle suit les exercices, pas le carnet du jeu.
+
+**Sans l'appli autour** (l'APK, ou le jeu ouvert seul) : l'île est dessinée, mais ses fiches disent « Cette île se joue dans l'appli de la famille », sans bouton. La liste la nomme, sans ses cartes, et compte toujours sur 45. Le jeu ne demande rien à personne.
+
+**Quand l'appli répond mal** : si personne n'est connecté, rien n'est doré sur l'île et la dernière réponse gardée est oubliée. Si l'appli est en panne ou injoignable, la carte montre la dernière réponse gardée. Dans tous les cas, les cinq autres îles marchent comme avant.
+
+**Choix faits sans validation**
+
+1. Le nom, la couleur, les onze titres et pictogrammes, les trois ponts et leurs phrases (ébauche du 27 novembre, vue par Jérôme).
+2. La phrase du compte, et le fait de ne rien dire tant que le joueur n'a pas répondu.
+3. La dernière réponse gardée sur l'appareil. Limite connue : sur un appareil partagé, celle d'un autre enfant peut s'afficher un instant, ou rester si le réseau manque.
+4. Sans l'appli, la liste garde « sur 45 » plutôt que d'annoncer onze étapes qu'on ne peut pas jouer.
+
+**Ce qui est vérifié, et ce qui ne l'est pas**
+
+- Sur ordinateur : les tests de `npm test` ; `essais/jouer_carte.py` rejoué ; `essais/jouer_parentheses.py`, qui joue l'île avec une fausse appli (téléphone et écran large).
+- Les onze noms de compétence ont été présentés à la vraie porte de l'appli : elle les accepte tous.
+- **Rien n'a été essayé sur un téléphone, ni avec la vraie appli en ligne.**
+- Les cartes à collectionner et le dragon dans son nid ne sont pas commencés.

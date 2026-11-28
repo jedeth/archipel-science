@@ -60,6 +60,10 @@
   // ses dix-huit étapes (« x1 » à « x18 ») l'ouvrent toutes, chacune à son défi.
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
+  // L'ÎLE « LES PARENTHÈSES » (28 novembre 2026) : ses onze étapes (« p1 » à « p11 ») n'ont
+  // pas d'écran dans ce jeu. Elles s'ouvrent dans l'appli qui a ouvert le jeu, l'hôte.
+  import { gesteDeLEtape } from "./carte/parentheses.js";
+  import { hote } from "./lib/hote.svelte.js";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -109,6 +113,18 @@
 
   // Le joueur choisit un épisode sur l'écran d'accueil.
   function ouvrir(episode) {
+    // Une étape de l'île des parenthèses (« p5 ») se joue chez l'hôte. On note d'abord
+    // l'étape dans le carnet : au retour, la carte posera le pion dessus. Puis on quitte
+    // le jeu pour l'atelier de la compétence. Sans hôte, il n'y a nulle part où aller :
+    // on ne fait rien (la fiche de la carte n'offre d'ailleurs pas de bouton).
+    const geste = gesteDeLEtape(episode);
+    if (geste !== null) {
+      const adresse = hote.adresseDeLEtape(geste);
+      if (adresse === null) return;
+      progression.noterLeDernier(episode);
+      window.location.assign(adresse);
+      return;
+    }
     // Une étape du laboratoire (« x6 ») n'a pas d'écran à elle : elle ouvre l'atelier des
     // formules, au défi de sa carte. Pour les autres épisodes, defiDeLEtape rend null.
     const defi = defiDeLEtape(episode);
@@ -184,6 +200,21 @@
       window.removeEventListener("resize", mesurerLaPage);
       observateur.disconnect();
     };
+  });
+
+  // ---- L'hôte -----------------------------------------------------------------
+  // À l'ouverture, on demande à l'appli qui a ouvert le jeu où en est le joueur : la carte
+  // dore les étapes de l'île des parenthèses d'après sa réponse. Sans hôte, rien ne part.
+  onMount(() => {
+    hote.interroger();
+    // « pageshow » avec « persisted » : le navigateur vient de ressortir la page de sa
+    // réserve, telle qu'elle était (c'est le cas après le bouton « page précédente »). Le
+    // joueur revient peut-être d'une série d'exercices : on repose la question.
+    const auRetour = (evenement) => {
+      if (evenement.persisted) hote.interroger();
+    };
+    window.addEventListener("pageshow", auRetour);
+    return () => window.removeEventListener("pageshow", auRetour);
   });
 
   // Le petit message d'état de Giac, en bas de l'écran. Utile pendant le développement.

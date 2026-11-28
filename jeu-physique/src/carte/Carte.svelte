@@ -23,6 +23,13 @@
     - ses étapes sont « traversées » quand le joueur possède leur carte : on lit sa
       collection, pas le carnet du parcours (voir laboratoire.js) ;
     - près de son nom, un bouton « Chimiodex » ouvre l'album des cartes.
+
+  L'ÎLE « LES PARENTHÈSES » (28 novembre 2026) est celle du calcul algébrique. Ses étapes se
+  jouent dans l'appli qui a ouvert le jeu, l'hôte (voir parentheses.js et lib/hote.js) :
+    - une étape est « traversée » quand l'hôte tient sa compétence pour acquise : la carte
+      lit sa réponse et ne tient aucun compte à elle ;
+    - pour une étape pas encore dorée, la fiche dit où en est le joueur ;
+    - sans hôte (dans l'APK), l'île est dessinée, mais sa fiche n'a pas de bouton.
 -->
 <script>
   import { onMount } from "svelte";
@@ -32,6 +39,8 @@
   import { ILE_DE, etatsDuJeu, liensDe, placerLeMonde, placeDuPion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
   import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
+  import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
+  import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { lireLaCollection } from "../lib/chimiodex-collection.js";
 
@@ -55,9 +64,10 @@
   // Les cartes du Chimiodex que le joueur possède. On les lit une fois, à l'ouverture de
   // la carte : elles ne changent que dans l'atelier, et la carte est redessinée au retour.
   const collection = lireLaCollection(memoireDuNavigateur());
-  // Tout ce qui est traversé : les épisodes du carnet, plus les étapes du laboratoire
-  // dont le joueur possède la carte.
-  let traverses = $derived(traversesAvecLeLabo(progression.traverses, collection));
+  // Tout ce qui est traversé : les épisodes du carnet, les étapes du laboratoire dont le
+  // joueur possède la carte, et les étapes des parenthèses que l'hôte a validées.
+  // hote.lecture change quand la réponse de l'hôte arrive : la carte se redessine seule.
+  let traverses = $derived(traversesAvecLesParentheses(traversesAvecLeLabo(progression.traverses, collection), hote.lecture));
   let etats = $derived(etatsDuJeu(traverses));
   let dessin = $derived(dessinerLeMonde(monde, etats, traverses));
 
@@ -115,6 +125,8 @@
     const ile = ILE_DE[choix];
     const etat = etats[choix];
     const avant = ile.precedente[choix];
+    // Une étape des parenthèses, et pas d'hôte pour la jouer.
+    const ailleurs = estUneEtapeDesParentheses(choix) && !hote.present;
     return {
       titre: episode.titre,
       resume: paysage ? episode.resume : accroche(episode.resume),
@@ -123,7 +135,12 @@
       etat: MOTS[etat],
       bouton: etat === "traverse" ? "Rejouer" : etat === "ouvert" ? "Jouer" : "Essayer quand même",
       // Pour une étape en vue : le titre de l'épisode qu'il reste à traverser avant.
-      manque: etat === "envue" ? EPISODE[avant].titre : null,
+      manque: etat === "envue" && !ailleurs ? EPISODE[avant].titre : null,
+      // Pour une étape des parenthèses pas encore dorée : « 7 réussites sur tes 10
+      // dernières réponses », ou null.
+      compte: compteDeLEtape(choix, hote.lecture),
+      // Vrai si l'étape ne peut pas se jouer ici : la fiche le dit, sans bouton.
+      ailleurs,
     };
   });
 
@@ -252,7 +269,15 @@
     {#if fiche.manque !== null}
       <p class="manque">Tu n'as pas encore traversé « {fiche.manque} ».</p>
     {/if}
-    <button class="bouton-principal" onclick={() => auChoisir(choix)}>{fiche.bouton}</button>
+    {#if fiche.compte !== null}
+      <p class="compte">{fiche.compte}.</p>
+    {/if}
+    {#if fiche.ailleurs}
+      <!-- Dans l'APK, ou le jeu ouvert seul : pas de bouton, on dit où l'île se joue. -->
+      <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
+    {:else}
+      <button class="bouton-principal" onclick={() => auChoisir(choix)}>{fiche.bouton}</button>
+    {/if}
 
     <!-- La légende. Sur un téléphone, la place manque : elle n'apparaît que sur écran large. -->
     {#if paysage}
@@ -447,7 +472,16 @@
     color: var(--encre-douce);
   }
   .liens li.allume { color: var(--encre); }
-  .manque {
+  /* Le compte des dernières réponses, sur l'île des parenthèses : une ligne discrète. */
+  .compte {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--encre-douce);
+  }
+  /* « ailleurs » : le mot qui remplace le bouton quand l'étape ne se joue pas ici. */
+  .manque,
+  .ailleurs {
     margin: 0;
     padding: 8px 12px;
     border-radius: 10px;

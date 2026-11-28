@@ -1,0 +1,257 @@
+// Les essais de hote.js : ce que le jeu apprend de l'appli qui l'a ouvert.
+import { describe, it, expect } from "vitest";
+import {
+  CLE_DE_LA_LECTURE,
+  adresseDeLaProgression,
+  adresseDUneEtape,
+  lireLaReponse,
+  garderLaLecture,
+  derniereLecture,
+  oublierLaLecture,
+  interrogerLHote,
+} from "./hote.js";
+
+// Un faux carnet de navigateur : les trois gestes de localStorage, rien de plus.
+function fauxCarnet(depart = {}) {
+  const contenu = { ...depart };
+  return {
+    contenu,
+    getItem: (cle) => (cle in contenu ? contenu[cle] : null),
+    setItem: (cle, valeur) => { contenu[cle] = String(valeur); },
+    removeItem: (cle) => { delete contenu[cle]; },
+  };
+}
+
+// Une fausse réponse du réseau : un statut, et un corps que json() rend (ou qui casse).
+function reponse(statut, corps) {
+  return {
+    status: statut,
+    ok: statut >= 200 && statut < 300,
+    json: async () => {
+      if (corps instanceof Error) throw corps;
+      return corps;
+    },
+  };
+}
+
+// Une progression comme l'appli de la famille en écrit : on n'en regarde que deux champs.
+const PROGRESSION = {
+  version: 2,
+  modifieLe: "2026-11-28T08:00:00.000Z",
+  niveauxOuverts: 4,
+  creature: { stade: 2 },
+  validees: { DIST: "2026-11-20T10:00:00.000Z", SIGNE: "2026-11-22T10:00:00.000Z" },
+  competences: {
+    DIST: { tentatives: Array.from({ length: 10 }, () => ({ juste: true, code: null })) },
+    DOUBLE: { tentatives: [{ juste: true }, { juste: false, code: "SIGNE_OUBLIE" }, { juste: true }, { juste: true }] },
+    FACT_COMMUN: { tentatives: [] },
+  },
+};
+
+describe("l'adresse de la progression", () => {
+  it("se lit à côté de l'adresse de retour", () => {
+    expect(adresseDeLaProgression("/")).toBe("/api/progression");
+    expect(adresseDeLaProgression("/famille/")).toBe("/famille/api/progression");
+  });
+
+  it("ne garde ni la page ni ce qui suit le « ? » de l'adresse de retour", () => {
+    expect(adresseDeLaProgression("/index.html")).toBe("/api/progression");
+    expect(adresseDeLaProgression("/famille/index.html?onglet=jeu#haut")).toBe("/famille/api/progression");
+  });
+
+  it("sans adresse de retour, il n'y a pas d'hôte : pas d'adresse", () => {
+    expect(adresseDeLaProgression(null)).toBe(null);
+    expect(adresseDeLaProgression(undefined)).toBe(null);
+  });
+});
+
+describe("l'adresse d'une étape", () => {
+  it("ouvre l'appli sur le geste, et lui dit où revenir", () => {
+    const adresse = adresseDUneEtape("/", "IR_CARRE_PLUS", "/jeu-physique/?retour=/");
+    expect(adresse.startsWith("/?")).toBe(true);
+    const lus = new URLSearchParams(adresse.slice(2));
+    expect(lus.get("geste")).toBe("IR_CARRE_PLUS");
+    // L'adresse du jeu revient entière, avec sa propre adresse de retour dedans.
+    expect(lus.get("retour")).toBe("/jeu-physique/?retour=/");
+  });
+
+  it("garde ce que l'adresse de retour portait déjà", () => {
+    const adresse = adresseDUneEtape("/famille/?eleve=1", "DIST", "/jeu-physique/?retour=%2Ffamille%2F%3Feleve%3D1");
+    expect(adresse.startsWith("/famille/?")).toBe(true);
+    const lus = new URLSearchParams(adresse.split("?")[1]);
+    expect(lus.get("eleve")).toBe("1");
+    expect(lus.get("geste")).toBe("DIST");
+    expect(lus.get("retour")).toBe("/jeu-physique/?retour=%2Ffamille%2F%3Feleve%3D1");
+  });
+
+  it("un geste déjà présent dans l'adresse de retour est remplacé, pas doublé", () => {
+    const adresse = adresseDUneEtape("/?geste=SIGNE", "DIST", "/jeu-physique/");
+    expect(new URLSearchParams(adresse.split("?")[1]).getAll("geste")).toEqual(["DIST"]);
+  });
+
+  it("sans adresse de retour, ou sans geste : pas d'adresse", () => {
+    expect(adresseDUneEtape(null, "DIST", "/jeu-physique/")).toBe(null);
+    expect(adresseDUneEtape("/", null, "/jeu-physique/")).toBe(null);
+    expect(adresseDUneEtape("/", "", "/jeu-physique/")).toBe(null);
+  });
+});
+
+describe("la lecture prudente de la réponse", () => {
+  it("ne retient que les compétences validées et le compte des dernières réponses", () => {
+    const lecture = lireLaReponse(PROGRESSION);
+    expect(lecture).toEqual({
+      validees: ["DIST", "SIGNE"],
+      comptes: { DIST: { justes: 10, sur: 10 }, DOUBLE: { justes: 3, sur: 4 } },
+    });
+  });
+
+  it("ne compte que les dix dernières réponses", () => {
+    const tentatives = [
+      ...Array.from({ length: 5 }, () => ({ juste: false })),   // les plus anciennes : oubliées
+      ...Array.from({ length: 3 }, () => ({ juste: false })),
+      ...Array.from({ length: 7 }, () => ({ juste: true })),
+    ];
+    expect(lireLaReponse({ competences: { RECO: { tentatives } } }).comptes.RECO).toEqual({ justes: 7, sur: 10 });
+  });
+
+  it("un compte tout neuf (réponse vide) se lit : rien de validé, rien de compté", () => {
+    expect(lireLaReponse({})).toEqual({ validees: [], comptes: {} });
+  });
+
+  it("une réponse qui n'est pas un objet est abîmée : null", () => {
+    for (const corps of [null, undefined, "oui", 12, true, [], [{ validees: {} }]]) {
+      expect(lireLaReponse(corps), JSON.stringify(corps)).toBe(null);
+    }
+  });
+
+  it("des champs abîmés sont laissés de côté, le reste se lit", () => {
+    const lecture = lireLaReponse({
+      validees: ["DIST"],                                   // une liste au lieu d'un objet
+      competences: {
+        DIST: { tentatives: "dix" },
+        SIGNE: null,
+        DOUBLE: { tentatives: [null, 3, { juste: "oui" }, { juste: true }] },
+      },
+    });
+    // Dans DOUBLE, seule la vraie réussite compte ; les quatre lignes sont des réponses.
+    expect(lecture).toEqual({ validees: [], comptes: { DOUBLE: { justes: 1, sur: 4 } } });
+  });
+
+  it("une date de validation qui n'en est pas une ne valide rien", () => {
+    expect(lireLaReponse({ validees: { DIST: "2026-11-20T10:00:00.000Z", SIGNE: "", DOUBLE: null, RECO: false } }).validees).toEqual(["DIST"]);
+  });
+
+  it("un nom de compétence étrange est écarté", () => {
+    const corps = JSON.parse('{"validees":{"__proto__":"x","constructor":"x","DIST":"x","un geste":"x","<b>":"x"},"competences":{"__proto__":{"tentatives":[{"juste":true}]}}}');
+    const lecture = lireLaReponse(corps);
+    expect(lecture.validees).toEqual(["DIST"]);
+    expect(Object.keys(lecture.comptes)).toEqual([]);
+  });
+});
+
+describe("la dernière lecture gardée", () => {
+  const lecture = { validees: ["DIST"], comptes: { SIGNE: { justes: 7, sur: 10 } } };
+
+  it("se garde et se relit telle quelle", () => {
+    const carnet = fauxCarnet();
+    garderLaLecture(carnet, lecture);
+    expect(Object.keys(carnet.contenu)).toEqual([CLE_DE_LA_LECTURE]);
+    expect(derniereLecture(carnet)).toEqual(lecture);
+  });
+
+  it("rien de gardé : null", () => {
+    expect(derniereLecture(fauxCarnet())).toBe(null);
+  });
+
+  it("une note abîmée dans le carnet se lit comme « rien »", () => {
+    for (const note of ["", "{", "null", "[]", '{"version":1}', '{"version":2,"validees":[],"comptes":{}}', '{"version":1,"validees":"DIST","comptes":{}}']) {
+      expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note })), note).toBe(null);
+    }
+  });
+
+  it("un compte abîmé dans la note est écarté, le reste se lit", () => {
+    const note = JSON.stringify({ version: 1, validees: ["DIST", 4, "un geste"], comptes: { SIGNE: { justes: 7, sur: 10 }, DOUBLE: { justes: 12, sur: 10 }, RECO: { justes: "3", sur: 4 }, COMPOSE: null } });
+    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note }))).toEqual(lecture);
+  });
+
+  it("s'oublie", () => {
+    const carnet = fauxCarnet();
+    garderLaLecture(carnet, lecture);
+    oublierLaLecture(carnet);
+    expect(derniereLecture(carnet)).toBe(null);
+  });
+
+  it("sans carnet, ou avec un carnet qui refuse, rien ne casse", () => {
+    const refus = { getItem() { throw new Error("interdit"); }, setItem() { throw new Error("plein"); }, removeItem() { throw new Error("interdit"); } };
+    for (const carnet of [null, undefined, refus]) {
+      expect(() => garderLaLecture(carnet, lecture)).not.toThrow();
+      expect(() => oublierLaLecture(carnet)).not.toThrow();
+      expect(derniereLecture(carnet)).toBe(null);
+    }
+  });
+});
+
+describe("interroger l'hôte", () => {
+  const gardee = { validees: ["DIST"], comptes: {} };
+
+  it("sans adresse de retour : aucun appel au réseau, pas de lecture, le carnet n'est pas touché", async () => {
+    const carnet = fauxCarnet();
+    garderLaLecture(carnet, gardee);
+    let appels = 0;
+    const resultat = await interrogerLHote(null, carnet, async () => { appels++; return reponse(200, PROGRESSION); });
+    expect(resultat).toEqual({ etat: "sans-hote", lecture: null });
+    expect(appels).toBe(0);
+    expect(derniereLecture(carnet)).toEqual(gardee);
+  });
+
+  it("l'hôte répond : la lecture est rendue et gardée", async () => {
+    const carnet = fauxCarnet();
+    const demandes = [];
+    const resultat = await interrogerLHote("/", carnet, async (adresse) => { demandes.push(adresse); return reponse(200, PROGRESSION); });
+    expect(demandes).toEqual(["/api/progression"]);
+    expect(resultat.etat).toBe("lue");
+    expect(resultat.lecture.validees).toEqual(["DIST", "SIGNE"]);
+    expect(derniereLecture(carnet)).toEqual(resultat.lecture);
+  });
+
+  it("le réseau ne répond pas : on rend la dernière lecture gardée", async () => {
+    const carnet = fauxCarnet();
+    garderLaLecture(carnet, gardee);
+    const resultat = await interrogerLHote("/", carnet, async () => { throw new TypeError("Failed to fetch"); });
+    expect(resultat).toEqual({ etat: "injoignable", lecture: gardee });
+    expect(derniereLecture(carnet)).toEqual(gardee);
+  });
+
+  it("le réseau ne répond pas et rien n'est gardé : pas de lecture, rien ne casse", async () => {
+    const resultat = await interrogerLHote("/", fauxCarnet(), async () => { throw new TypeError("Failed to fetch"); });
+    expect(resultat).toEqual({ etat: "injoignable", lecture: null });
+  });
+
+  it("une réponse abîmée (page d'erreur, texte, panne du serveur) ne remplace pas la lecture gardée", async () => {
+    const cas = [reponse(200, new SyntaxError("Unexpected token <")), reponse(200, "bonjour"), reponse(200, []), reponse(500, {}), reponse(404, {})];
+    for (const fausse of cas) {
+      const carnet = fauxCarnet();
+      garderLaLecture(carnet, gardee);
+      const resultat = await interrogerLHote("/", carnet, async () => fausse);
+      expect(resultat).toEqual({ etat: "injoignable", lecture: gardee });
+      expect(derniereLecture(carnet)).toEqual(gardee);
+    }
+  });
+
+  it("personne n'est connecté (401) : pas de lecture, et l'ancienne est oubliée", async () => {
+    // Sur un appareil partagé, la lecture gardée est peut-être celle d'un autre enfant.
+    for (const statut of [401, 403]) {
+      const carnet = fauxCarnet();
+      garderLaLecture(carnet, gardee);
+      const resultat = await interrogerLHote("/", carnet, async () => reponse(statut, { erreur: "Non connecté." }));
+      expect(resultat).toEqual({ etat: "refusee", lecture: null });
+      expect(derniereLecture(carnet)).toBe(null);
+    }
+  });
+
+  it("sans carnet, la lecture est rendue quand même", async () => {
+    const resultat = await interrogerLHote("/", null, async () => reponse(200, PROGRESSION));
+    expect(resultat.etat).toBe("lue");
+    expect(resultat.lecture.validees).toEqual(["DIST", "SIGNE"]);
+  });
+});

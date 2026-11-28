@@ -114,6 +114,29 @@ export const PICTOS = {
   x17: "<path class=\"c\" d=\"M8 3h8v5l3 3v10H5V11l3-3Z\"/><path class=\"p\" d=\"M5 14h14v7H5Z\"/><path class=\"t\" d=\"M8 3v3M16 3v3M9 1h6\"/><path class=\"e\" d=\"M18 9l3-3M20 8l2-2\"/>",
   // La légendaire : une feuille au soleil.
   x18: "<path class=\"p\" d=\"M4 20Q4 6 20 4q-2 14-16 16Z\"/><path class=\"t\" d=\"M4 20 16 8M8 18q1-5 4-8\"/><circle class=\"c\" cx=\"19\" cy=\"18\" r=\"2.5\"/><path class=\"t\" d=\"M19 13.5v1.5M23 18h-1.5M19 22.5V21\"/>",
+  // ---- les parenthèses ----
+  // Le champ coupé en deux : un rectangle et sa clôture.
+  p1: "<rect class=\"c\" x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"1.2\"/><path class=\"p\" d=\"M3.7 6h5.8v12H3.7a1.2 1.2 0 0 1-1.2-1.2V7.2A1.2 1.2 0 0 1 3.7 6Z\"/><path class=\"t\" d=\"M9.5 3.5v17\"/>",
+  // Le moins devant la porte : une porte ronde, un trait devant.
+  p2: "<path class=\"p\" d=\"M10 21V9a5.5 5.5 0 0 1 11 0v12Z\"/><circle class=\"c\" cx=\"18\" cy=\"14.5\" r=\"1.2\"/><path class=\"t\" d=\"M2 13h5.5M8 21h15\"/>",
+  // Les quatre parcelles : un rectangle, deux clôtures en croix.
+  p3: "<rect class=\"c\" x=\"2.5\" y=\"3.5\" width=\"19\" height=\"17\" rx=\"1.2\"/><rect class=\"p\" x=\"2.5\" y=\"3.5\" width=\"7\" height=\"6\"/><rect class=\"p\" x=\"9.5\" y=\"9.5\" width=\"12\" height=\"11\"/><path class=\"t\" d=\"M9.5 1.5v21M.5 9.5h23\"/>",
+  // Le côté partagé : deux parcelles de même hauteur, prêtes à être collées.
+  p4: "<rect class=\"c\" x=\"1.5\" y=\"6.5\" width=\"6.5\" height=\"11\"/><rect class=\"p\" x=\"12.5\" y=\"6.5\" width=\"10\" height=\"11\"/><path class=\"e\" d=\"M7.2 5h1.9v14H7.2ZM11.4 5h1.9v14h-1.9Z\"/>",
+  // Le carré qui grandit : un carré, deux bandes, un coin.
+  p5: "<rect class=\"c\" x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1.2\"/><rect class=\"p\" x=\"3\" y=\"9\" width=\"12\" height=\"12\"/><path class=\"t\" d=\"M15 3v18M3 9h18\"/><rect class=\"e\" x=\"15\" y=\"3\" width=\"6\" height=\"6\"/>",
+  // Le carré qui rétrécit : un carré plein, et le contour de ce qu'il était.
+  p6: "<rect class=\"c\" x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"1.2\"/><rect class=\"p\" x=\"3\" y=\"3\" width=\"11\" height=\"11\"/><path class=\"t\" d=\"M20 20l-4-4M16 19.2V16h3.2\"/>",
+  // Le coin découpé : un carré en L, et le petit carré retiré.
+  p7: "<path class=\"p\" d=\"M2.5 2.5h17v10h-7v7h-10Z\"/><rect class=\"c\" x=\"15\" y=\"15\" width=\"6.5\" height=\"6.5\"/>",
+  // Les trois empreintes : une loupe sur un carré.
+  p8: "<rect class=\"p\" x=\"2.5\" y=\"2.5\" width=\"10\" height=\"10\" rx=\"1.2\"/><circle class=\"c\" cx=\"13.5\" cy=\"13.5\" r=\"5.2\"/><path class=\"t\" d=\"M17.4 17.4 22 22\"/>",
+  // Les poupées russes : une poupée, sa ceinture, son visage.
+  p9: "<path class=\"p\" d=\"M12 1.8a4.2 4.2 0 0 1 4.2 4.2c0 2.2 3.3 4 3.3 9.2a7.5 7.5 0 0 1-15 0c0-5.2 3.3-7 3.3-9.2A4.2 4.2 0 0 1 12 1.8Z\"/><circle class=\"c\" cx=\"12\" cy=\"6.3\" r=\"2.3\"/><path class=\"t\" d=\"M5 14.5h14\"/>",
+  // Le zéro caché : deux boîtes, un zéro dans l'une.
+  p10: "<rect class=\"p\" x=\"1.5\" y=\"7.5\" width=\"9\" height=\"10\" rx=\"1.2\"/><rect class=\"c\" x=\"13.5\" y=\"7.5\" width=\"9\" height=\"10\" rx=\"1.2\"/><ellipse class=\"t\" cx=\"18\" cy=\"12.5\" rx=\"1.9\" ry=\"2.7\"/><circle class=\"e\" cx=\"12\" cy=\"12.5\" r=\".9\"/>",
+  // Le fond de la vallée : une courbe, une bille au plus bas.
+  p11: "<path class=\"t\" d=\"M3 3q9 30 18 0M1.5 21.5h21\"/><circle class=\"p\" cx=\"12\" cy=\"15.3\" r=\"2.7\"/>",
 };
 
 /*

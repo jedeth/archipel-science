@@ -1,0 +1,208 @@
+/*
+  L'HÔTE : L'APPLI QUI A OUVERT LE JEU
+  ====================================
+  Le jeu de sciences tourne seul (dans l'APK, ou ouvert directement). Mais il peut aussi
+  être ouvert par l'appli de la famille, qui le sert dans son dossier « /jeu-physique/ ».
+  Elle lui laisse alors une adresse de retour : « /jeu-physique/?retour=/ » (retour.js).
+  Cette appli, on l'appelle ici l'HÔTE.
+
+  Depuis l'île « Les parenthèses » (28 novembre 2026), le jeu apprend deux choses de son
+  hôte, et ce fichier est le seul endroit où il les apprend :
+
+    1. LIRE où en est le joueur. L'hôte range son suivi à l'adresse « api/progression »,
+       à côté de l'adresse de retour. Le jeu n'y regarde que deux choses :
+         - « validees » : les compétences que l'hôte tient pour acquises ;
+         - pour les autres, le compte des dernières réponses (« 7 réussites sur 10 »).
+       Tout le reste de la réponse est ignoré. Le jeu n'écrit jamais chez l'hôte.
+
+    2. OUVRIR une étape. Une étape de l'île se joue chez l'hôte, à l'adresse
+       « /?geste=IR_CARRE_PLUS&retour=… », où « retour » est l'adresse du jeu lui-même :
+       c'est toujours la page qui ouvre qui dit où revenir.
+
+  TROIS PRUDENCES.
+    - Sans adresse de retour, il n'y a pas d'hôte : aucune adresse, aucun appel au réseau.
+    - La réponse de l'hôte est lue avec méfiance. Ce qui est abîmé est laissé de côté ;
+      une réponse illisible ne remplace jamais une bonne lecture.
+    - La dernière bonne lecture est gardée dans le carnet du navigateur, pour les jours
+      sans réseau. Si l'hôte répond que personne n'est connecté, elle est oubliée : sur un
+      appareil partagé, c'était peut-être celle d'un autre enfant.
+
+  La carte ne tient donc AUCUN second compte : une étape de l'île est dorée parce que
+  l'hôte le dit (voir carte/parentheses.js, qui relie les étapes aux compétences).
+
+  Logique pure : le carnet et le réseau sont passés en argument. La partie vivante est
+  dans hote.svelte.js. Vérifié par hote.test.js.
+*/
+
+// La clé du carnet du navigateur où l'on garde la dernière lecture.
+export const CLE_DE_LA_LECTURE = "jeu-physique:hote:v1";
+
+// Combien de réponses on compte, au plus, pour une compétence : les dix dernières. C'est
+// aussi la fenêtre que l'hôte regarde pour juger une compétence acquise. Ici, ce nombre ne
+// décide de rien : il sert seulement à écrire « 7 réussites sur tes 10 dernières réponses ».
+export const FENETRE = 10;
+
+// Un site qui n'existe pas, pour faire lire une adresse relative par le lecteur d'adresses
+// du langage (« .invalid » ne mène nulle part, c'est sa raison d'être).
+const SITE_D_ESSAI = "https://site.invalid";
+
+// Le nom d'une compétence chez l'hôte : des capitales, des chiffres, des tirets bas
+// (« IR_CARRE_PLUS »). Tout autre nom est écarté, « __proto__ » et « constructor » compris.
+const NOM_DE_COMPETENCE = /^[A-Z][A-Z0-9_]{0,39}$/;
+
+// Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
+function estUnObjet(valeur) {
+  return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
+}
+
+/**
+  L'adresse où l'hôte range le suivi du joueur.
+  Reçoit : l'adresse de retour ("/"), déjà vérifiée par retour.js, ou null.
+  Renvoie : "/api/progression" ; null s'il n'y a pas d'hôte.
+  On ne garde de l'adresse de retour que son dossier : ni le nom de la page, ni ce qui
+  suit le « ? ».
+*/
+export function adresseDeLaProgression(retour) {
+  if (typeof retour !== "string") return null;
+  const chemin = new URL(retour, SITE_D_ESSAI).pathname;
+  return chemin.slice(0, chemin.lastIndexOf("/") + 1) + "api/progression";
+}
+
+/**
+  L'adresse qui ouvre chez l'hôte l'atelier d'une compétence.
+  Reçoit : retour : l'adresse de retour vers l'hôte ("/"), ou null ;
+           geste  : le nom de la compétence chez l'hôte ("IR_CARRE_PLUS") ;
+           ici    : l'adresse du jeu, où l'hôte ramènera ("/jeu-physique/?retour=/").
+  Renvoie : "/?geste=IR_CARRE_PLUS&retour=%2Fjeu-physique%2F%3Fretour%3D%2F" ; null s'il
+            n'y a pas d'hôte ou pas de geste.
+  L'adresse du jeu est glissée dans « retour », signes compris (« %2F » est un « / ») :
+  l'hôte la retrouve telle quelle en la lisant.
+*/
+export function adresseDUneEtape(retour, geste, ici) {
+  if (typeof retour !== "string" || typeof geste !== "string" || geste === "") return null;
+  const adresse = new URL(retour, SITE_D_ESSAI);
+  adresse.searchParams.set("geste", geste);
+  adresse.searchParams.set("retour", ici);
+  return adresse.pathname + adresse.search;
+}
+
+/**
+  Lit la réponse de l'hôte, avec méfiance.
+  Reçoit : ce que l'hôte a répondu, déjà déplié du JSON (n'importe quoi).
+  Renvoie : une LECTURE, { validees, comptes } :
+              validees : la liste des compétences acquises, ["DIST", "SIGNE"] ;
+              comptes  : pour chaque compétence qui a des réponses, combien de justes
+                         parmi les dernières : { DOUBLE: { justes: 3, sur: 4 } }.
+            Renvoie null si la réponse n'est pas un objet : elle est abîmée.
+  Un objet vide est une vraie réponse : celle d'un compte tout neuf.
+*/
+export function lireLaReponse(corps) {
+  if (!estUnObjet(corps)) return null;
+
+  // Les compétences validées : l'hôte note pour chacune la date du jour où il l'a jugée
+  // acquise. Une date vide ou absente ne valide rien.
+  const validees = [];
+  if (estUnObjet(corps.validees)) {
+    for (const [nom, date] of Object.entries(corps.validees)) {
+      if (NOM_DE_COMPETENCE.test(nom) && typeof date === "string" && date !== "") validees.push(nom);
+    }
+  }
+
+  // Le compte des dernières réponses, compétence par compétence.
+  const comptes = [];
+  if (estUnObjet(corps.competences)) {
+    for (const [nom, suivi] of Object.entries(corps.competences)) {
+      if (!NOM_DE_COMPETENCE.test(nom) || !estUnObjet(suivi) || !Array.isArray(suivi.tentatives)) continue;
+      const dernieres = suivi.tentatives.slice(-FENETRE);
+      if (dernieres.length === 0) continue;
+      const justes = dernieres.filter((reponse) => estUnObjet(reponse) && reponse.juste === true).length;
+      comptes.push([nom, { justes, sur: dernieres.length }]);
+    }
+  }
+  return { validees, comptes: Object.fromEntries(comptes) };
+}
+
+/**
+  Garde une lecture dans le carnet du navigateur, pour les jours sans réseau.
+  Reçoit : le carnet (window.localStorage, ou rien) et une lecture. Ne renvoie rien.
+  Un carnet absent, plein ou interdit n'est pas une panne : la lecture n'est pas gardée.
+*/
+export function garderLaLecture(stockage, lecture) {
+  try {
+    stockage.setItem(CLE_DE_LA_LECTURE, JSON.stringify({ version: 1, ...lecture }));
+  } catch {
+    // Pas de carnet : tant pis.
+  }
+}
+
+/**
+  Relit la dernière lecture gardée.
+  Reçoit : le carnet du navigateur (ou rien).
+  Renvoie : une lecture { validees, comptes }, ou null s'il n'y en a pas ou si la note
+            est abîmée. Chaque morceau est revérifié : le carnet est un simple texte, que
+            n'importe qui peut avoir retouché.
+*/
+export function derniereLecture(stockage) {
+  let note;
+  try {
+    note = JSON.parse(stockage.getItem(CLE_DE_LA_LECTURE));
+  } catch {
+    return null;
+  }
+  if (!estUnObjet(note) || note.version !== 1 || !Array.isArray(note.validees) || !estUnObjet(note.comptes)) return null;
+
+  const validees = note.validees.filter((nom) => typeof nom === "string" && NOM_DE_COMPETENCE.test(nom));
+  const comptes = Object.entries(note.comptes).filter(([nom, compte]) =>
+    NOM_DE_COMPETENCE.test(nom) && estUnObjet(compte) &&
+    Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
+    compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
+  ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);
+  return { validees, comptes: Object.fromEntries(comptes) };
+}
+
+/**
+  Oublie la lecture gardée. Reçoit : le carnet du navigateur (ou rien). Ne renvoie rien.
+*/
+export function oublierLaLecture(stockage) {
+  try {
+    stockage.removeItem(CLE_DE_LA_LECTURE);
+  } catch {
+    // Pas de carnet : rien à oublier.
+  }
+}
+
+/**
+  Demande à l'hôte où en est le joueur.
+  Reçoit : retour   : l'adresse de retour vers l'hôte, ou null ;
+           stockage : le carnet du navigateur (ou rien) ;
+           chercher : la fonction qui appelle le réseau (fetch, ou une fausse pour les essais).
+  Renvoie (plus tard : c'est une promesse, elle ne casse jamais) { etat, lecture } :
+    "sans-hote"   : pas d'adresse de retour. Aucun appel, lecture null.
+    "lue"         : l'hôte a répondu. Sa lecture est rendue, et gardée dans le carnet.
+    "refusee"     : l'hôte répond que personne n'est connecté. Lecture null, et la lecture
+                    gardée est oubliée.
+    "injoignable" : pas de réseau, panne, réponse illisible. On rend la dernière lecture
+                    gardée (ou null s'il n'y en a pas).
+*/
+export async function interrogerLHote(retour, stockage, chercher) {
+  const adresse = adresseDeLaProgression(retour);
+  if (adresse === null) return { etat: "sans-hote", lecture: null };
+  try {
+    // « no-store » : on veut la réponse du moment, pas une copie gardée par le navigateur.
+    const reponse = await chercher(adresse, { cache: "no-store", headers: { Accept: "application/json" } });
+    if (reponse.status === 401 || reponse.status === 403) {
+      oublierLaLecture(stockage);
+      return { etat: "refusee", lecture: null };
+    }
+    if (reponse.ok) {
+      const lecture = lireLaReponse(await reponse.json());
+      if (lecture !== null) {
+        garderLaLecture(stockage, lecture);
+        return { etat: "lue", lecture };
+      }
+    }
+  } catch {
+    // Pas de réseau, ou une réponse qui n'est pas du JSON : même suite que pour une panne.
+  }
+  return { etat: "injoignable", lecture: derniereLecture(stockage) };
+}
