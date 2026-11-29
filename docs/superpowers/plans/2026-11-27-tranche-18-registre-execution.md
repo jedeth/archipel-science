@@ -231,7 +231,7 @@ compte. Le détail est dans `CARTE-MAQUETTE.md` du jeu, « Les cartes et le drag
 | Mesure | Avant | Après |
 |---|---|---|
 | Tests du jeu | 1351 | 1403 |
-| Vérifications de `essais/jouer_parentheses.py` | 96 | 134 |
+| Vérifications de `essais/jouer_parentheses.py` | non relevé | 134 |
 | Vérifications de `essais/jouer_carte.py` | 62 | 62 |
 | Tests de l'appli | 619 | 619 |
 
