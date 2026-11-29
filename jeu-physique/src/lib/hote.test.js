@@ -5,6 +5,7 @@ import {
   adresseDeLaProgression,
   adresseDUneEtape,
   lireLaReponse,
+  lireLaCreature,
   garderLaLecture,
   derniereLecture,
   oublierLaLecture,
@@ -35,12 +36,12 @@ function reponse(statut, corps) {
   };
 }
 
-// Une progression comme l'appli de la famille en écrit : on n'en regarde que deux champs.
+// Une progression comme l'appli de la famille en écrit : on n'en regarde que trois champs.
 const PROGRESSION = {
   version: 2,
   modifieLe: "2026-11-28T08:00:00.000Z",
   niveauxOuverts: 4,
-  creature: { stade: 2 },
+  creature: { nom: "Braise", stade: 2 },
   validees: { DIST: "2026-11-20T10:00:00.000Z", SIGNE: "2026-11-22T10:00:00.000Z" },
   competences: {
     DIST: { tentatives: Array.from({ length: 10 }, () => ({ juste: true, code: null })) },
@@ -98,11 +99,12 @@ describe("l'adresse d'une étape", () => {
 });
 
 describe("la lecture prudente de la réponse", () => {
-  it("ne retient que les compétences validées et le compte des dernières réponses", () => {
+  it("ne retient que les compétences validées, le compte des dernières réponses et le dragon", () => {
     const lecture = lireLaReponse(PROGRESSION);
     expect(lecture).toEqual({
       validees: ["DIST", "SIGNE"],
       comptes: { DIST: { justes: 10, sur: 10 }, DOUBLE: { justes: 3, sur: 4 } },
+      creature: { stade: 2, nom: "Braise" },
     });
   });
 
@@ -115,8 +117,8 @@ describe("la lecture prudente de la réponse", () => {
     expect(lireLaReponse({ competences: { RECO: { tentatives } } }).comptes.RECO).toEqual({ justes: 7, sur: 10 });
   });
 
-  it("un compte tout neuf (réponse vide) se lit : rien de validé, rien de compté", () => {
-    expect(lireLaReponse({})).toEqual({ validees: [], comptes: {} });
+  it("un compte tout neuf (réponse vide) se lit : rien de validé, rien de compté, un œuf sans nom", () => {
+    expect(lireLaReponse({})).toEqual({ validees: [], comptes: {}, creature: { stade: 0, nom: null } });
   });
 
   it("une réponse qui n'est pas un objet est abîmée : null", () => {
@@ -128,6 +130,7 @@ describe("la lecture prudente de la réponse", () => {
   it("des champs abîmés sont laissés de côté, le reste se lit", () => {
     const lecture = lireLaReponse({
       validees: ["DIST"],                                   // une liste au lieu d'un objet
+      creature: "un dragon",                                // un texte au lieu d'un objet
       competences: {
         DIST: { tentatives: "dix" },
         SIGNE: null,
@@ -135,7 +138,7 @@ describe("la lecture prudente de la réponse", () => {
       },
     });
     // Dans DOUBLE, seule la vraie réussite compte ; les quatre lignes sont des réponses.
-    expect(lecture).toEqual({ validees: [], comptes: { DOUBLE: { justes: 1, sur: 4 } } });
+    expect(lecture).toEqual({ validees: [], comptes: { DOUBLE: { justes: 1, sur: 4 } }, creature: { stade: 0, nom: null } });
   });
 
   it("une date de validation qui n'en est pas une ne valide rien", () => {
@@ -165,8 +168,42 @@ describe("la lecture prudente de la réponse", () => {
   });
 });
 
+describe("le dragon lu chez l'hôte", () => {
+  it("un dragon bien écrit se lit tel quel", () => {
+    expect(lireLaCreature({ nom: "Braise", stade: 4 })).toEqual({ stade: 4, nom: "Braise" });
+    expect(lireLaCreature({ nom: null, stade: 0 })).toEqual({ stade: 0, nom: null });
+    expect(lireLaCreature({ nom: "Braise", stade: 5, autre: "ignoré" })).toEqual({ stade: 5, nom: "Braise" });
+  });
+
+  it("un stade qui n'est pas un entier de 0 à 5 redevient un œuf", () => {
+    for (const stade of [-1, 6, 2.5, "3", NaN, Infinity, null, undefined, true, [2], {}]) {
+      expect(lireLaCreature({ nom: "Braise", stade }), String(stade)).toEqual({ stade: 0, nom: "Braise" });
+    }
+  });
+
+  it("le nom est nettoyé : espaces du bord, signes invisibles, vingt-quatre lettres au plus", () => {
+    expect(lireLaCreature({ stade: 2, nom: "  Braise  " }).nom).toBe("Braise");
+    expect(lireLaCreature({ stade: 2, nom: "Bra\u0000i\nse\u007f" }).nom).toBe("Braise");
+    expect(lireLaCreature({ stade: 2, nom: "x".repeat(60) }).nom).toBe("x".repeat(24));
+    // Un nom reste un texte : des chevrons n'y sont que des lettres, écrites telles quelles.
+    expect(lireLaCreature({ stade: 2, nom: "<b>Feu</b>" }).nom).toBe("<b>Feu</b>");
+  });
+
+  it("un nom vide, ou qui n'est pas un texte, compte pour « pas de nom »", () => {
+    for (const nom of ["", "   ", "\n", null, undefined, 12, true, ["Braise"], { nom: "Braise" }]) {
+      expect(lireLaCreature({ stade: 2, nom }), JSON.stringify(nom)).toEqual({ stade: 2, nom: null });
+    }
+  });
+
+  it("ce qui n'est pas un objet donne un œuf sans nom", () => {
+    for (const valeur of [null, undefined, "dragon", 3, true, [], [{ stade: 3 }]]) {
+      expect(lireLaCreature(valeur), JSON.stringify(valeur)).toEqual({ stade: 0, nom: null });
+    }
+  });
+});
+
 describe("la dernière lecture gardée", () => {
-  const lecture = { validees: ["DIST"], comptes: { SIGNE: { justes: 7, sur: 10 } } };
+  const lecture = { validees: ["DIST"], comptes: { SIGNE: { justes: 7, sur: 10 } }, creature: { stade: 3, nom: "Braise" } };
 
   it("se garde et se relit telle quelle", () => {
     const carnet = fauxCarnet();
@@ -186,8 +223,18 @@ describe("la dernière lecture gardée", () => {
   });
 
   it("un compte abîmé dans la note est écarté, le reste se lit", () => {
-    const note = JSON.stringify({ version: 1, validees: ["DIST", 4, "un geste"], comptes: { SIGNE: { justes: 7, sur: 10 }, DOUBLE: { justes: 12, sur: 10 }, RECO: { justes: "3", sur: 4 }, COMPOSE: null } });
+    const note = JSON.stringify({ version: 1, validees: ["DIST", 4, "un geste"], comptes: { SIGNE: { justes: 7, sur: 10 }, DOUBLE: { justes: 12, sur: 10 }, RECO: { justes: "3", sur: 4 }, COMPOSE: null }, creature: { stade: 3, nom: "Braise", couleur: "rouge" } });
     expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note }))).toEqual(lecture);
+  });
+
+  it("une note d'avant les cartes, sans dragon, se lit encore : un œuf sans nom", () => {
+    const note = JSON.stringify({ version: 1, validees: ["DIST"], comptes: {} });
+    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note }))).toEqual({ validees: ["DIST"], comptes: {}, creature: { stade: 0, nom: null } });
+  });
+
+  it("un dragon retouché dans la note est relu avec la même méfiance", () => {
+    const note = JSON.stringify({ version: 1, validees: [], comptes: {}, creature: { stade: 99, nom: 12 } });
+    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note })).creature).toEqual({ stade: 0, nom: null });
   });
 
   it("s'oublie", () => {
@@ -222,18 +269,18 @@ describe("une adresse de retour qui mène ailleurs", () => {
   it("n'appelle pas le réseau, ne casse pas, ne touche pas au carnet", async () => {
     for (const retour of AILLEURS) {
       const carnet = fauxCarnet();
-      garderLaLecture(carnet, { validees: ["DIST"], comptes: {} });
+      garderLaLecture(carnet, { validees: ["DIST"], comptes: {}, creature: { stade: 0, nom: null } });
       let appels = 0;
       const resultat = await interrogerLHote(retour, carnet, async () => { appels++; return reponse(200, PROGRESSION); });
       expect(resultat).toEqual({ etat: "sans-hote", lecture: null });
       expect(appels).toBe(0);
-      expect(derniereLecture(carnet)).toEqual({ validees: ["DIST"], comptes: {} });
+      expect(derniereLecture(carnet)).toEqual({ validees: ["DIST"], comptes: {}, creature: { stade: 0, nom: null } });
     }
   });
 });
 
 describe("interroger l'hôte", () => {
-  const gardee = { validees: ["DIST"], comptes: {} };
+  const gardee = { validees: ["DIST"], comptes: {}, creature: { stade: 1, nom: null } };
 
   it("sans adresse de retour : aucun appel au réseau, pas de lecture, le carnet n'est pas touché", async () => {
     const carnet = fauxCarnet();
