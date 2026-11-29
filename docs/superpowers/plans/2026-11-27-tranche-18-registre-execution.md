@@ -220,3 +220,75 @@ défaut I1 : aucune étape dorée, aucune réponse commune, dernières écriture
 - Non vérifié par moi : l'île derrière la connexion, avec la vraie appli en ligne et un
   vrai compte. Les mots de passe des enfants ne sont pas utilisés. Le banc joue sur des
   comptes jetables.
+
+## Livraison 3 : les cartes et le dragon au nid (tâches 14 et 15)
+
+Tout est dans le dépôt du jeu, branche `cartes-des-parentheses`, quatre commits sur
+`91b08a1` : `11ed53d`, `95d2b52`, `a9a7afd`, puis `d23d95c` pour les corrections de la
+relecture. L'appli n'est pas modifiée : elle donnait déjà `creature` dans la réponse du
+compte. Le détail est dans `CARTE-MAQUETTE.md` du jeu, « Les cartes et le dragon au nid ».
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Tests du jeu | 1351 | 1403 |
+| Vérifications de `essais/jouer_parentheses.py` | 96 | 134 |
+| Vérifications de `essais/jouer_carte.py` | 62 | 62 |
+| Tests de l'appli | 619 | 619 |
+
+## Choisi sans demander (tâche 14)
+
+Jérôme a validé l'ébauche le 29/11 sans répondre à ses cinq questions. Les propositions
+de l'ébauche ont été retenues :
+
+- le dragon garde la règle de l'appli ; le jeu lit `creature`, rien de plus ;
+- le nid se touche et montre le dragon en grand, son nom, « Stade 4 sur 6 » ;
+- pas de classe écrite sur les cartes ;
+- le dessin du dragon est recopié dans le jeu (`client/js/creature.js` de l'appli) ;
+- aucune annonce au moment où une carte est gagnée.
+
+Autres choix :
+
+- **la fiche du nid ne dit pas ce qu'il manque au dragon pour grandir.** L'ébauche le
+  montrait. Il aurait fallu recopier les seuils de l'appli dans le jeu ;
+- **la figure de la carte 6 n'est plus celle de l'ébauche validée** : elle y était fausse
+  (voir la relecture). À revoir par Jérôme ;
+- la figure de la carte 2 est redessinée, a et b y gardent la même longueur ;
+- toute la ligne « Tu as gagné sa carte. Voir la carte » est un seul bouton ;
+- un bouton « Cartes 3 / 11 » près du nom de l'île ouvre l'album ;
+- sans appli autour : ni bouton des cartes, ni nid à toucher, un œuf au nid ;
+- la liste en colonne ne montre ni les cartes ni le nid ;
+- le nid est un peu plus large sur la carte du jeu que dans l'ébauche ;
+- un stade plus grand que 5 vaut 5, un stade illisible vaut 0 ;
+- le nom du dragon est coupé à vingt-quatre signes, sans signe invisible ;
+- pas de thème sombre : le jeu n'en a pas.
+
+## Relecture neuve de la tâche 14
+
+Un relecteur sans contexte a relu les trois premiers commits. Un constat « Important »,
+des mineurs.
+
+| Constat | Sort |
+|---|---|
+| **I1.** La figure de la carte 6, (a − b)², posait « ab » sur des morceaux qui mesurent b × (a − b). L'ébauche validée portait la même erreur. | **Corrigé**, test rouge d'abord. Deux bandes entières a × b, hachurées chacune dans son sens ; le coin b², hachuré deux fois, est celui qu'on rend. La petite figure de la carte 8 suit. |
+| M1. Carte 2 : a et b changeaient de longueur d'une bande à l'autre. | Corrigé, test d'abord. |
+| M2. Le foyer du clavier se perdait en passant de l'album à une carte, et au retour. | Corrigé, vérifié par l'essai. |
+| M3. Un clic sur la bordure de la boîte, ou un doigt glissé de la boîte vers le fond, fermait la couche. | Corrigé, vérifié par l'essai. |
+| M4. Fenêtre couchée et étroite : le bouton du nid recouvrait un morceau de l'étape « Le zéro caché ». | Corrigé : les étapes passent devant, l'empilement reste enfermé dans la carte. Vérifié par l'essai, fiche comprise. |
+| M5. Un stade plus grand que 5 retombait à l'œuf, alors que l'appli le borne à 5. | Corrigé. |
+| M6. Aucun test ne vérifiait que les formules écrites sont vraies, ni que les textes tiennent dans le cadre. | Ajoutés : les onze égalités sont calculées avec deux jeux de nombres. |
+| M7. La doc du jeu disait « n'écrit rien de plus dans son carnet ». Le stade et le nom du dragon entrent dans la note existante. | Corrigé dans les textes. |
+| M8. Un nom de dragon fait de signes de largeur nulle s'affiche vide. | Consigné. |
+| M9. La coupe à vingt-quatre signes peut trancher un émoji. | Consigné. |
+| M10. La figure de la carte 9 est un schéma, pas une aire à l'échelle. | Consigné. |
+| M11. Carte 5 : la cote du bas frôle le cadre. | Consigné. |
+| M12. Les trois composants nouveaux n'ont pas de test à eux. | Consigné : le jeu n'a aucun test de composant, l'essai dans un navigateur les couvre. |
+
+## Limites connues de la livraison 3
+
+- Le dessin du dragon existe en deux exemplaires, un par dépôt. Si l'appli le change, il
+  faut le recopier dans le jeu.
+- Le stade et le nom du dragon sont dans la note du jeu, avec les étapes dorées. Les
+  limites de cette note, écrites plus haut, valent pour eux.
+- Non vérifié : un vrai téléphone, la vraie appli en ligne, un vrai compte d'enfant.
+  L'essai joue contre une fausse appli, sur des comptes inventés.
+- La fusion de la branche et le build dans le clone servi attendent Jérôme.
