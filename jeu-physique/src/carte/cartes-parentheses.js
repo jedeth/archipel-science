@@ -104,10 +104,12 @@ const rect = (x, y, l, h, fond, o = {}) =>
   `<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="${fond}" stroke="${o.trait ?? ENCRE}" stroke-width="${o.epais ?? 4}"`
   + (o.tirets ? ` stroke-dasharray="${o.tirets}"` : "") + ` stroke-linejoin="round"/>`;
 
-// Un texte, centré sur le point (x, y) sauf si o.ancre dit autre chose.
+// Un texte, centré sur le point (x, y) sauf si o.ancre dit autre chose. o.halo est une
+// couleur : le texte est alors bordé de cette couleur, pour rester lisible sur des hachures.
 const texte = (x, y, formule, o = {}) =>
   `<text x="${x}" y="${y}" font-size="${o.taille ?? 30}" font-weight="${o.graisse ?? 700}" text-anchor="${o.ancre ?? "middle"}"`
   + ` dominant-baseline="central" fill="${o.encre ?? ENCRE}"` + (o.tourne ? ` transform="rotate(${o.tourne} ${x} ${y})"` : "")
+  + (o.halo ? ` paint-order="stroke" stroke="${o.halo}" stroke-width="8" stroke-linejoin="round"` : "")
   + `>${maths(formule)}</text>`;
 
 // Un trait droit.
@@ -140,7 +142,12 @@ const etiquette = (cx, cy, l, formule, o = {}) =>
 
 /*
   LES ONZE FIGURES. Chacune reçoit « hachures », une fonction qui couvre un rectangle de
-  hachures : c'est la marque de « ce qu'on retire ». Chaque figure rend un morceau de SVG.
+  hachures : c'est la marque de « ce qu'on retire ». Avec "bis" en dernier, les hachures
+  penchent de l'autre côté : là où deux rectangles hachurés se chevauchent, elles se
+  croisent, et l'on voit ce qui est retiré deux fois. Chaque figure rend un morceau de SVG.
+
+  Dans une même figure, une lettre garde TOUJOURS la même longueur, et un nom posé dans un
+  rectangle est l'aire de CE rectangle : un essai le vérifie pour les cartes 2 et 6.
 */
 const FIGURES = {
   // Un champ de côté k, coupé en deux parcelles a et b.
@@ -150,15 +157,16 @@ const FIGURES = {
     + cote(120, 328, 560, 328, "a + b", { bas: true }),
 
   // Deux bandes : en haut on retire une somme, en bas on retire une différence.
+  // Partout c = 520, a = 160 et b = 90.
   p2: (hachures) => texte(60, 38, "c − (a + b)", { ancre: "start", taille: 28 }) + cote(330, 58, 580, 58, "a + b")
-    + rect(60, 72, 270, 62, VERT) + rect(330, 72, 140, 62, ROSE) + hachures(330, 72, 140, 62) + rect(470, 72, 110, 62, ROSE) + hachures(470, 72, 110, 62)
-    + rect(330, 72, 140, 62, "none") + rect(470, 72, 110, 62, "none")
-    + texte(195, 103, "c − a − b", { taille: 27 }) + texte(400, 103, "− a", { taille: 27 }) + texte(525, 103, "− b", { taille: 27 })
+    + rect(60, 72, 270, 62, VERT) + rect(330, 72, 160, 62, ROSE) + hachures(330, 72, 160, 62) + rect(490, 72, 90, 62, ROSE) + hachures(490, 72, 90, 62)
+    + rect(330, 72, 160, 62, "none") + rect(490, 72, 90, 62, "none")
+    + texte(195, 103, "c − a − b", { taille: 27 }) + texte(410, 103, "− a", { taille: 27 }) + texte(535, 103, "− b", { taille: 27 })
     + texte(580, 160, "{hachuré : ce qu'on retire}", { ancre: "end", taille: 20, graisse: 400, encre: GRIS })
-    + texte(60, 216, "c − (a − b)", { ancre: "start", taille: 28 }) + cote(330, 236, 580, 236, "a")
-    + rect(60, 250, 270, 62, VERT) + rect(330, 250, 90, 62, JAUNE) + rect(420, 250, 160, 62, ROSE) + hachures(420, 250, 160, 62) + rect(420, 250, 160, 62, "none")
-    + texte(195, 281, "c − a", { taille: 27 }) + texte(375, 281, "+ b", { taille: 27 })
-    + cote(60, 328, 420, 328, "c − a + b", { bas: true }),
+    + texte(60, 216, "c − (a − b)", { ancre: "start", taille: 28 }) + cote(420, 236, 580, 236, "a")
+    + rect(60, 250, 360, 62, VERT) + rect(420, 250, 90, 62, JAUNE) + rect(510, 250, 70, 62, ROSE) + hachures(510, 250, 70, 62) + rect(510, 250, 70, 62, "none")
+    + texte(240, 281, "c − a", { taille: 27 }) + texte(465, 281, "+ b", { taille: 27 })
+    + cote(60, 328, 510, 328, "c − a + b", { bas: true }),
 
   // Un champ coupé dans les deux sens : quatre parcelles.
   p3: () => cote(130, 66, 310, 66, "c") + cote(310, 66, 570, 66, "d") + cote(100, 92, 100, 182, "a") + cote(100, 182, 100, 332, "b")
@@ -182,11 +190,19 @@ const FIGURES = {
     + texte(275, 240, "a²", { taille: 48 }) + texte(275, 100, "ab", { taille: 36 }) + texte(415, 240, "ab", { taille: 36 }) + texte(415, 100, "b²", { taille: 34 })
     + cote(180, 351, 370, 351, "a", { bas: true }) + cote(370, 351, 460, 351, "b", { bas: true }),
 
-  // Le carré de côté a, dont on retire deux bandes qui se chevauchent dans le coin.
-  p6: (hachures) => cote(195, 54, 375, 54, "a − b") + cote(375, 54, 445, 54, "b")
-    + rect(195, 70, 180, 180, VERT) + rect(375, 70, 70, 180, JAUNE) + rect(195, 250, 180, 70, JAUNE) + rect(375, 250, 70, 70, BLEU) + hachures(375, 250, 70, 70) + rect(375, 250, 70, 70, "none")
-    + texte(285, 160, "(a − b)²", { taille: 34 }) + texte(410, 160, "ab", { taille: 30 }) + texte(285, 285, "ab", { taille: 30 }) + texte(410, 285, "b²", { taille: 28 })
-    + cote(472, 70, 472, 320, "a", { droite: true }) + cote(195, 338, 445, 338, "a", { bas: true }),
+  // Le carré de côté a, dont on retire deux bandes ENTIÈRES, chacune de a sur b : l'une
+  // debout à droite, l'autre couchée en bas. Chacune est hachurée dans son sens. Dans le
+  // coin, où elles se chevauchent, les hachures se croisent : b² est retiré deux fois.
+  // « ab » est posé au milieu de chaque bande entière, pas du morceau qui dépasse du coin.
+  p6: (hachures) => cote(150, 54, 330, 54, "a − b") + cote(330, 54, 400, 54, "b")
+    + rect(150, 70, 180, 180, VERT) + rect(330, 70, 70, 180, JAUNE) + rect(150, 250, 180, 70, JAUNE) + rect(330, 250, 70, 70, BLEU)
+    + hachures(330, 70, 70, 250) + hachures(150, 250, 250, 70, "bis")
+    + rect(330, 70, 70, 250, "none") + rect(150, 250, 250, 70, "none")
+    + texte(240, 160, "(a − b)²", { taille: 34 }) + texte(365, 195, "ab", { taille: 30, halo: JAUNE }) + texte(275, 285, "ab", { taille: 30, halo: JAUNE })
+    + texte(365, 285, "b²", { taille: 28, halo: BLEU })
+    + cote(123, 70, 123, 320, "a") + cote(150, 338, 400, 338, "a", { bas: true })
+    + texte(525, 150, "{hachuré :}", { taille: 20, graisse: 400, encre: GRIS }) + texte(525, 176, "{ce qu'on retire}", { taille: 20, graisse: 400, encre: GRIS })
+    + trait(408, 285, 436, 285, { epais: 3, trait: ILE_TEXTE }) + texte(446, 285, "{retiré deux fois}", { ancre: "start", taille: 20, encre: ILE_TEXTE }),
 
   // Un carré au coin découpé, puis le morceau du bas recollé à droite : un rectangle.
   p7: () => cote(30, 80, 230, 80, "a")
@@ -201,7 +217,7 @@ const FIGURES = {
   // Les trois figures côte à côte, et sous chacune l'écriture qui la trahit.
   p8: (hachures) => `<g transform="translate(0 52)">`
     + rect(50, 64, 80, 80, ROSE) + rect(50, 24, 80, 40, JAUNE) + rect(130, 64, 40, 80, JAUNE) + rect(130, 24, 40, 40, BLEU)
-    + rect(260, 24, 84, 84, VERT) + rect(344, 24, 36, 84, JAUNE) + rect(260, 108, 84, 36, JAUNE) + rect(344, 108, 36, 36, BLEU) + hachures(344, 108, 36, 36) + rect(344, 108, 36, 36, "none")
+    + rect(260, 24, 84, 84, VERT) + rect(344, 24, 36, 84, JAUNE) + rect(260, 108, 84, 36, JAUNE) + rect(344, 108, 36, 36, BLEU) + hachures(344, 24, 36, 120) + hachures(260, 108, 120, 36, "bis") + rect(344, 24, 36, 120, "none") + rect(260, 108, 120, 36, "none")
     + rect(470, 24, 120, 76, ROSE) + rect(470, 100, 76, 44, JAUNE) + rect(546, 100, 44, 44, BLANC, { tirets: "7 6", epais: 3, trait: GRIS })
     + [110, 320, 530].map((x, i) => texte(x, 186, ["a² + 2ab + b²", "a² − 2ab + b²", "a² − b²"][i], { taille: 25 })
       + texte(x, 226, "{c'est}", { taille: 20, graisse: 400, encre: GRIS })
@@ -246,22 +262,25 @@ const FIGURES = {
             de HAUTEUR_DE_LA_FIGURE ; "" si ce n'est pas une étape de l'île.
   Les hachures sont un MOTIF que le dessin définit lui-même. Un motif se retrouve par son
   nom, et deux dessins de la même page ne doivent pas porter le même : chaque figure nomme
-  donc le sien d'après son étape (« hachures-p6 »).
+  donc le sien d'après son étape (« hachures-p6 »). Les hachures qui penchent de l'autre
+  côté ont un second motif, « hachures-p6-bis ». Seuls les motifs utilisés sont définis.
 */
 export function figureDe(etape) {
   if (!Object.hasOwn(FIGURES, etape)) return "";
   const nom = "hachures-" + etape;
-  let aDesHachures = false;
-  const hachures = (x, y, l, h) => {
-    aDesHachures = true;
-    return `<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="url(#${nom})" stroke="none"/>`;
+  // Les deux motifs : le premier penche à droite, le second (« bis ») à gauche.
+  const pentes = { [nom]: 45, [nom + "-bis"]: -45 };
+  const utilises = new Set();
+  const hachures = (x, y, l, h, sens = "") => {
+    const motif = sens === "bis" ? nom + "-bis" : nom;
+    utilises.add(motif);
+    return `<rect x="${x}" y="${y}" width="${l}" height="${h}" fill="url(#${motif})" stroke="none"/>`;
   };
   const dessin = FIGURES[etape](hachures);
-  const motif = aDesHachures
-    ? `<defs><pattern id="${nom}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">`
-      + `<path d="M0 0V12" stroke="${ENCRE}" stroke-width="3.2" opacity=".55"/></pattern></defs>`
-    : "";
-  return motif + dessin;
+  const motifs = Object.keys(pentes).filter((motif) => utilises.has(motif))
+    .map((motif) => `<pattern id="${motif}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(${pentes[motif]})">`
+      + `<path d="M0 0V12" stroke="${ENCRE}" stroke-width="3.2" opacity=".55"/></pattern>`).join("");
+  return (motifs === "" ? "" : `<defs>${motifs}</defs>`) + dessin;
 }
 
 // ---- Les onze cartes ---------------------------------------------------------------------

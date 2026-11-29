@@ -109,7 +109,7 @@
   // bouton est centré un peu plus haut qu'elle.
   let boutonDuNid = $derived({
     gauche: (monde.nid.x / monde.largeur) * 100,
-    haut: ((monde.nid.y - 16) / monde.hauteur) * 100,
+    haut: ((monde.nid.y - 18) / monde.hauteur) * 100,
   });
 
   // ---- L'épisode choisi ----
@@ -403,6 +403,8 @@
   /* ---- La carte ---- */
   .mer {
     position: relative;         /* les boutons d'étape se placent par rapport à cette boîte */
+    isolation: isolate;         /* l'ordre d'empilement des boutons reste une affaire interne à la
+                                   carte : aucun ne passe devant la fiche, collée en bas de l'écran */
     background: #3a9fdb;        /* la couleur de la mer, le temps que l'image arrive */
     line-height: 0;             /* pas d'interligne sous l'image */
   }
@@ -421,6 +423,7 @@
 
   .etape {
     position: absolute;
+    z-index: 1;                 /* devant le bouton du nid : là où ils se touchent, l'étape gagne */
     width: var(--pas);
     aspect-ratio: 4 / 5;        /* un peu plus haut que large : la pastille et son socle */
     transform: translate(-50%, -40%);

@@ -6,6 +6,7 @@ import { ILES, ILE_DE, LIENS, DISPOSITIONS, liensDe, etatsDuJeu, placerLeMonde, 
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
+import { LARGEUR_DU_NID_SUR_LA_CARTE } from "./dragon.js";
 
 describe("la vue de trois quarts", () => {
   it("place une case : u descend vers la droite, v vers la gauche, z monte", () => {
@@ -211,10 +212,12 @@ describe("les deux dispositions", () => {
       expect(monde.nid.x).toBeLessThan(droite);
       expect(monde.nid.y).toBeGreaterThan(haut);
       expect(monde.nid.y).toBeLessThan(bas);
-      // Le dragon tient dans un carré de 40 points, posé sur la case : son centre est 16
-      // points au-dessus. Aucun pictogramme ne doit le recouvrir.
+      // Le dessin du nid est large de LARGEUR_DU_NID_SUR_LA_CARTE et à peine plus haut ; son
+      // milieu est 18 points au-dessus de la case. Aucun pictogramme (un rond de 15,5 de
+      // rayon) ne doit le toucher : on demande la demi-diagonale du dessin, plus ce rayon.
+      const demiDiagonale = Math.hypot(LARGEUR_DU_NID_SUR_LA_CARTE / 2, (LARGEUR_DU_NID_SUR_LA_CARTE * 124) / 120 / 2);
       for (const [ep, p] of Object.entries(monde.stations)) {
-        expect(Math.hypot(p.x - monde.nid.x, p.y - (monde.nid.y - 16)), ep).toBeGreaterThanOrEqual(34);
+        expect(Math.hypot(p.x - monde.nid.x, p.y - (monde.nid.y - 18)), ep).toBeGreaterThanOrEqual(demiDiagonale + 15.5);
       }
     });
 

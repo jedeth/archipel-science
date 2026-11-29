@@ -176,9 +176,14 @@ describe("le dragon lu chez l'hôte", () => {
   });
 
   it("un stade qui n'est pas un entier de 0 à 5 redevient un œuf", () => {
-    for (const stade of [-1, 6, 2.5, "3", NaN, Infinity, null, undefined, true, [2], {}]) {
+    for (const stade of [-1, 2.5, "3", NaN, Infinity, null, undefined, true, [2], {}]) {
       expect(lireLaCreature({ nom: "Braise", stade }), String(stade)).toEqual({ stade: 0, nom: "Braise" });
     }
+  });
+
+  it("un stade entier plus grand que le dernier reste un dragon accompli, comme chez l'hôte", () => {
+    expect(lireLaCreature({ nom: "Braise", stade: 6 })).toEqual({ stade: 5, nom: "Braise" });
+    expect(lireLaCreature({ nom: null, stade: 99 })).toEqual({ stade: 5, nom: null });
   });
 
   it("le nom est nettoyé : espaces du bord, signes invisibles, vingt-quatre lettres au plus", () => {
@@ -233,8 +238,9 @@ describe("la dernière lecture gardée", () => {
   });
 
   it("un dragon retouché dans la note est relu avec la même méfiance", () => {
-    const note = JSON.stringify({ version: 1, validees: [], comptes: {}, creature: { stade: 99, nom: 12 } });
-    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note })).creature).toEqual({ stade: 0, nom: null });
+    const note = (creature) => JSON.stringify({ version: 1, validees: [], comptes: {}, creature });
+    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note({ stade: -3, nom: 12 }) })).creature).toEqual({ stade: 0, nom: null });
+    expect(derniereLecture(fauxCarnet({ [CLE_DE_LA_LECTURE]: note({ stade: 99, nom: 12 }) })).creature).toEqual({ stade: 5, nom: null });
   });
 
   it("s'oublie", () => {

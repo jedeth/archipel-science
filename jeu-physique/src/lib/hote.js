@@ -131,14 +131,17 @@ export function adresseDUneEtape(retour, geste, ici) {
   pour la note relue dans le carnet du navigateur.
   Reçoit : ce qui est écrit dans « creature » (n'importe quoi).
   Renvoie : toujours un objet { stade, nom } :
-              stade : un entier de 0 (l'œuf) à DERNIER_STADE. Tout le reste redevient 0 ;
+              stade : un entier de 0 (l'œuf) à DERNIER_STADE. Un entier plus grand vaut
+                      DERNIER_STADE, comme chez l'hôte : si le dragon gagne un jour un
+                      stade, un jeu resté ancien montre un dragon accompli, pas un œuf.
+                      Tout le reste (négatif, pas entier, pas un nombre) redevient 0 ;
               nom   : le nom donné par le joueur ("Braise"), nettoyé, ou null s'il n'en
                       a pas donné.
   Le nom reste un simple texte. Les écrans l'écrivent comme tel, jamais comme du code.
 */
 export function lireLaCreature(valeur) {
   if (!estUnObjet(valeur)) return { stade: 0, nom: null };
-  const stade = Number.isInteger(valeur.stade) && valeur.stade >= 0 && valeur.stade <= DERNIER_STADE ? valeur.stade : 0;
+  const stade = Number.isInteger(valeur.stade) && valeur.stade >= 0 ? Math.min(valeur.stade, DERNIER_STADE) : 0;
   let nom = null;
   if (typeof valeur.nom === "string") {
     // On retire les signes invisibles (retour à la ligne, tabulation…), puis les espaces

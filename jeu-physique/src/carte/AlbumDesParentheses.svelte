@@ -23,6 +23,10 @@
   <dialog> est la boîte que le navigateur prévoit pour cela. Ouverte par showModal(), elle
   passe devant tout le reste, retient le clavier à l'intérieur, se ferme par la touche
   Échap, et rend la main au bouton qui l'a ouverte.
+
+  LE CLAVIER NE SE PERD PAS quand le contenu change. Ouvrir une carte depuis l'album fait
+  disparaître le bouton qu'on vient de presser : la main passe au bouton « Retourner la
+  carte ». Revenir à l'album la rend à la case de la carte qu'on quitte.
 -->
 <script>
   import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
@@ -60,20 +64,57 @@
     if (couche === null && boite.open) boite.close();
   });
 
+  // Ce qui était montré juste avant : sert à replacer le clavier quand le contenu change.
+  // De simples variables, pas des $state : les changer ne doit rien redessiner.
+  let sorteDAvant = null;
+  let etapeDAvant = null;
+
+  // Replace le clavier quand la couche, déjà ouverte, change de contenu. Un $effect passe
+  // après la mise à jour de la page : le nouveau contenu est déjà là.
+  $effect(() => {
+    const maintenant = sorte;
+    const etape = enGrand?.etape ?? null;
+    if (boite && sorteDAvant !== null && maintenant !== null && maintenant !== sorteDAvant) {
+      const cible = maintenant === "carte"
+        ? boite.querySelector("button.retourner")
+        : boite.querySelector(`button.case[data-etape="${etapeDAvant}"]`);
+      // Faute de mieux (la carte quittée n'est plus gagnée) : le bouton « Fermer ».
+      (cible ?? boite.querySelector("button.fermer"))?.focus();
+    }
+    sorteDAvant = maintenant;
+    if (etape !== null) etapeDAvant = etape;
+  });
+
   function fermer() {
     couche = null;
   }
 
-  // Un clic à côté de la boîte la ferme. Le fond sombre fait partie de <dialog> : un clic
-  // dont la cible est la boîte elle-même, et pas ce qu'elle contient, est un clic sur ce fond.
+  /**
+    Dit si un appui ou un clic tombe sur le fond sombre, à côté de la boîte.
+    Reçoit : l'événement de la souris ou du doigt.
+    Renvoie : true ou false.
+    Le fond sombre fait partie de <dialog> : la cible est alors la boîte elle-même. Mais
+    c'est vrai aussi de sa bordure et de sa barre de défilement : on regarde donc en plus
+    si le point est hors du rectangle de la boîte.
+  */
+  function estSurLeFond(evenement) {
+    if (evenement.target !== boite) return false;
+    const cadre = boite.getBoundingClientRect();
+    return evenement.clientX < cadre.left || evenement.clientX > cadre.right || evenement.clientY < cadre.top || evenement.clientY > cadre.bottom;
+  }
+
+  // Un clic à côté de la boîte la ferme, s'il a commencé ET fini sur le fond : un doigt
+  // posé sur une carte puis glissé dehors ne ferme rien.
+  let appuiSurLeFond = false;
   function clicSurLeFond(evenement) {
-    if (evenement.target === boite) fermer();
+    if (appuiSurLeFond && estSurLeFond(evenement)) fermer();
+    appuiSurLeFond = false;
   }
 </script>
 
 <!-- onclose : la boîte s'est fermée toute seule (touche Échap, bouton retour du téléphone). -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog class="couche" class:large={sorte === "album"} bind:this={boite} onclose={fermer} onclick={clicSurLeFond} aria-labelledby="titre-de-la-couche">
+<dialog class="couche" class:large={sorte === "album"} bind:this={boite} onclose={fermer} onpointerdown={(evenement) => (appuiSurLeFond = estSurLeFond(evenement))} onclick={clicSurLeFond} aria-labelledby="titre-de-la-couche">
   {#if sorte !== null}
     <div class="contenu">
       <header class="tete">
@@ -93,6 +134,7 @@
                 <button
                   type="button"
                   class="case"
+                  data-etape={carte.etape}
                   aria-label={"Carte " + carte.numero + ", " + carte.titre + " : la voir en grand"}
                   onclick={() => (couche = { sorte: "carte", etape: carte.etape })}
                 >

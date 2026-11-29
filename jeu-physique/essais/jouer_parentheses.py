@@ -586,6 +586,17 @@ try:
         page.wait_for_timeout(300)
         print("  une étape dorée montre sa carte :", "Tu as gagné sa carte." in fiche() and page.locator("section.fiche button.carte-gagnee").count() == 1)
         print("  elle garde son bouton « Rejouer » :", page.locator("section.fiche button.bouton-principal").inner_text() == "Rejouer")
+        # La fiche est collée en bas de l'écran, par-dessus la carte : sous elle, il y a des
+        # étapes. Aucune ne doit répondre à sa place.
+        print("  sur toute sa surface, c'est la fiche qui répond au doigt :", page.evaluate("""() => {
+            const b = document.querySelector('section.fiche').getBoundingClientRect();
+            const bas = Math.min(b.bottom, window.innerHeight);
+            for (let i = 1; i < 12; i++) for (let j = 1; j < 8; j++) {
+                const e = document.elementFromPoint(b.left + b.width * i / 12, b.top + (bas - b.top) * j / 8);
+                if (!e || !e.closest('section.fiche')) return false;
+            }
+            return true;
+        }"""))
         print("  la fiche laisse voir la carte du jeu :", page.locator("section.fiche").bounding_box()["height"] < 330, round(page.locator("section.fiche").bounding_box()["height"]))
         photo("tel-carte-gagnee")
         photo("tel-ile-et-nid", entiere=True)
@@ -608,6 +619,7 @@ try:
         couche().locator("button", has_text="Toutes les cartes").click()
         page.wait_for_timeout(300)
         print("  l'album : trois cartes de face, huit de dos :", couche().locator("button.case").count() == 3 and couche().locator("div.case").count() == 8)
+        print("  le clavier est rendu à la case de la carte quittée :", page.evaluate("document.activeElement.dataset.etape") == "p5")
         print("  il dit le compte et la règle du jeu :", "3 cartes sur 11. Une carte se gagne quand son étape devient dorée." in couche().inner_text())
         print("  une carte de dos dit son numéro, pas son titre :", couche().locator("div.case").first.get_attribute("aria-label") == "Carte 3, pas encore gagnée")
         print("  la page ne dépasse pas en largeur :", page.evaluate("document.documentElement.scrollWidth") <= 384)
@@ -615,6 +627,11 @@ try:
         couche().locator("button.case[aria-label^=\"Carte 2,\"]").click()
         page.wait_for_timeout(300)
         print("  toucher une carte de l'album l'ouvre de face :", couche().locator("h2").inner_text() == "Le moins devant la porte" and couche().locator("div.carte.retournee").count() == 0)
+        print("  le clavier passe au bouton qui la retourne :", page.evaluate("document.activeElement.className").startswith("retourner"))
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(900)
+        print("  la touche Entrée la retourne :", couche().locator("div.carte.retournee").count() == 1)
+        photo("tel-carte-2-verso")
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
         print("  la touche Échap ferme la couche :", couche().count() == 0)
@@ -635,6 +652,18 @@ try:
         print("  le dessin a sa description :", couche().locator("div.nid").get_attribute("aria-label") == "Braise, jeune dragon")
         print("  il tient dans l'écran :", tient_dans_l_ecran())
         photo("tel-nid")
+        # Un doigt posé dans la boîte, puis glissé dehors : ce n'est pas un toucher à côté.
+        boite = couche().bounding_box()
+        page.mouse.move(boite["x"] + boite["width"] / 2, boite["y"] + boite["height"] - 12)
+        page.mouse.down()
+        page.mouse.move(6, 6)
+        page.mouse.up()
+        page.wait_for_timeout(300)
+        print("  un doigt glissé de la boîte vers le fond ne ferme rien :", couche().count() == 1)
+        # Le bord de la boîte n'est pas le fond.
+        page.mouse.click(boite["x"] + 1, boite["y"] + boite["height"] / 2)
+        page.wait_for_timeout(300)
+        print("  toucher le bord de la boîte ne ferme rien :", couche().count() == 1)
         page.mouse.click(6, 6)                      # un doigt à côté de la boîte, sur le fond sombre
         page.wait_for_timeout(300)
         print("  toucher à côté ferme la couche :", couche().count() == 0)
@@ -726,6 +755,27 @@ try:
         print("  le nid, sur écran large :", "Braise" in couche().inner_text() and "Stade 5 sur 6" in couche().inner_text())
         photo("large-nid")
         page.keyboard.press("Escape")
+        # Une fenêtre large mais petite : le bouton du nid, qui garde 44 points pour le
+        # doigt, ne doit pas prendre la place de l'étape voisine.
+        page.set_viewport_size({"width": 940, "height": 620})
+        page.wait_for_timeout(400)
+        print("  petite fenêtre large : toujours « paysage » :", page.locator("div.ecran-carte.paysage").count() == 1)
+        voisine = etape("Le zéro caché").bounding_box()
+        nid = page.locator("button.vers-le-nid").bounding_box()
+        se_touchent = not (nid["x"] >= voisine["x"] + voisine["width"] or voisine["x"] >= nid["x"] + nid["width"] or nid["y"] >= voisine["y"] + voisine["height"] or voisine["y"] >= nid["y"] + nid["height"])
+        # On sonde l'étape voisine, point par point : partout c'est elle qui répond.
+        a_elle = page.evaluate("""(b) => {
+            for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
+                const dx = (i / 8 - 0.5) * 2, dy = (j / 8 - 0.5) * 2;
+                if (dx * dx + dy * dy > 0.8) continue;          // hors de l'arrondi du bouton
+                const e = document.elementFromPoint(b.x + b.width * i / 8, b.y + b.height * j / 8);
+                if (!e || !e.classList.contains("etape") || !e.getAttribute("aria-label").startsWith("Le zéro caché,")) return false;
+            }
+            return true;
+        }""", voisine)
+        print("  là où le nid et l'étape voisine se touchent, l'étape répond :", a_elle, "(se touchent :", se_touchent, ")")
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.wait_for_timeout(300)
         ouvrir(JEU)
         etape("Le carré qui grandit").click()
         page.wait_for_timeout(300)
