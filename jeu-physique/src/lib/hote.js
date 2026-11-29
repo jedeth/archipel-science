@@ -10,9 +10,12 @@
   hôte, et ce fichier est le seul endroit où il les apprend :
 
     1. LIRE où en est le joueur. L'hôte range son suivi à l'adresse « api/progression »,
-       à côté de l'adresse de retour. Le jeu n'y regarde que deux choses :
+       à côté de l'adresse de retour. Le jeu n'y regarde que trois choses :
          - « validees » : les compétences que l'hôte tient pour acquises ;
-         - pour les autres, le compte des dernières réponses (« 7 réussites sur 10 »).
+         - pour les autres, le compte des dernières réponses (« 7 réussites sur 10 ») ;
+         - « creature » : le dragon du joueur, son stade (de 0, l'œuf, à 5) et son nom.
+           Il se dessine dans le nid de l'île (depuis le 29 novembre 2026). C'est l'hôte
+           qui le fait grandir : le jeu ne connaît pas ses règles, il lit le résultat.
        Tout le reste de la réponse est ignoré. Le jeu n'écrit jamais chez l'hôte.
 
     2. OUVRIR une étape. Une étape de l'île se joue chez l'hôte, à l'adresse
@@ -74,6 +77,17 @@ const DEBUT_DE_DATE = /^\d{4}-\d{2}-\d{2}/;
 // pas la recopier dans le carnet.
 export const NOMS_AU_PLUS = 200;
 
+// Le dragon du joueur a six stades chez l'hôte, numérotés de 0 (l'œuf) à 5 (le dragon
+// accompli). Les dessins sont dans carte/dragon.js.
+export const DERNIER_STADE = 5;
+
+// La longueur du nom d'un dragon, au plus : celle que l'hôte accepte lui-même.
+const LETTRES_DU_NOM_AU_PLUS = 24;
+
+// Les signes qui ne se voient pas : retour à la ligne, tabulation, et les autres codes de
+// commande du clavier (du n° 0 au n° 31, et le n° 127).
+const SIGNES_INVISIBLES = /[\u0000-\u001f\u007f]/g;
+
 // Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
 function estUnObjet(valeur) {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
@@ -113,12 +127,40 @@ export function adresseDUneEtape(retour, geste, ici) {
 }
 
 /**
+  Lit le dragon du joueur, avec méfiance. Sert deux fois : pour la réponse de l'hôte, et
+  pour la note relue dans le carnet du navigateur.
+  Reçoit : ce qui est écrit dans « creature » (n'importe quoi).
+  Renvoie : toujours un objet { stade, nom } :
+              stade : un entier de 0 (l'œuf) à DERNIER_STADE. Un entier plus grand vaut
+                      DERNIER_STADE, comme chez l'hôte : si le dragon gagne un jour un
+                      stade, un jeu resté ancien montre un dragon accompli, pas un œuf.
+                      Tout le reste (négatif, pas entier, pas un nombre) redevient 0 ;
+              nom   : le nom donné par le joueur ("Braise"), nettoyé, ou null s'il n'en
+                      a pas donné.
+  Le nom reste un simple texte. Les écrans l'écrivent comme tel, jamais comme du code.
+*/
+export function lireLaCreature(valeur) {
+  if (!estUnObjet(valeur)) return { stade: 0, nom: null };
+  const stade = Number.isInteger(valeur.stade) && valeur.stade >= 0 ? Math.min(valeur.stade, DERNIER_STADE) : 0;
+  let nom = null;
+  if (typeof valeur.nom === "string") {
+    // On retire les signes invisibles (retour à la ligne, tabulation…), puis les espaces
+    // du bord, et l'on coupe à la longueur que l'hôte accepte lui-même.
+    const propre = valeur.nom.replace(SIGNES_INVISIBLES, "").trim().slice(0, LETTRES_DU_NOM_AU_PLUS).trim();
+    if (propre !== "") nom = propre;
+  }
+  return { stade, nom };
+}
+
+/**
   Lit la réponse de l'hôte, avec méfiance.
   Reçoit : ce que l'hôte a répondu, déjà déplié du JSON (n'importe quoi).
-  Renvoie : une LECTURE, { validees, comptes } :
+  Renvoie : une LECTURE, { validees, comptes, creature } :
               validees : la liste des compétences acquises, ["DIST", "SIGNE"] ;
               comptes  : pour chaque compétence qui a des réponses, combien de justes
-                         parmi les dernières : { DOUBLE: { justes: 3, sur: 4 } }.
+                         parmi les dernières : { DOUBLE: { justes: 3, sur: 4 } } ;
+              creature : le dragon du joueur, { stade: 2, nom: "Braise" } (voir
+                         lireLaCreature). Sans dragon dans la réponse : un œuf sans nom.
             Renvoie null si la réponse n'est pas un objet : elle est abîmée.
   Un objet vide est une vraie réponse : celle d'un compte tout neuf.
 */
@@ -147,7 +189,7 @@ export function lireLaReponse(corps) {
       comptes.push([nom, { justes, sur: dernieres.length }]);
     }
   }
-  return { validees, comptes: Object.fromEntries(comptes) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature) };
 }
 
 /**
@@ -166,9 +208,11 @@ export function garderLaLecture(stockage, lecture) {
 /**
   Relit la dernière lecture gardée.
   Reçoit : le carnet du navigateur (ou rien).
-  Renvoie : une lecture { validees, comptes }, ou null s'il n'y en a pas ou si la note
-            est abîmée. Chaque morceau est revérifié : le carnet est un simple texte, que
-            n'importe qui peut avoir retouché.
+  Renvoie : une lecture { validees, comptes, creature }, ou null s'il n'y en a pas ou si
+            la note est abîmée. Chaque morceau est revérifié : le carnet est un simple
+            texte, que n'importe qui peut avoir retouché.
+  Une note écrite avant le 29 novembre 2026 n'a pas de dragon : elle se lit quand même,
+  avec un œuf sans nom, le temps que l'hôte réponde.
 */
 export function derniereLecture(stockage) {
   let note;
@@ -185,7 +229,7 @@ export function derniereLecture(stockage) {
     Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
     compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
   ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);
-  return { validees, comptes: Object.fromEntries(comptes) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature) };
 }
 
 /**

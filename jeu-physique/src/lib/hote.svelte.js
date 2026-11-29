@@ -67,7 +67,7 @@ export const hote = {
     return retour !== null;
   },
 
-  // La dernière lecture de l'hôte, { validees, comptes }, ou null (voir hote.js).
+  // La dernière lecture de l'hôte, { validees, comptes, creature }, ou null (voir hote.js).
   get lecture() {
     return lecture;
   },

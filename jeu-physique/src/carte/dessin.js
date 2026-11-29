@@ -18,6 +18,7 @@
 import { A, B, H, ecran, decle, cle, creerHasard, etatDeLaCase } from "./geometrie.js";
 import { habiller } from "./pictos.js";
 import { ILES, LIENS } from "./monde.js";
+import { dessinerLeNidSurLaCarte } from "./dragon.js";
 
 // ---------------------------------------------------------------------------------------
 // 1. Les couleurs
@@ -150,12 +151,8 @@ const DECORS = {
     '<g fill="none" stroke-linecap="round">' +
     '<path d="M-9 0q-10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M-9.6-.6q-10-16 0-31" stroke="#d6d1c8" stroke-width="4"/>' +
     '<path d="M9 0q10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M8.4-.6q10-16 0-31" stroke="#b9b4ad" stroke-width="4"/></g>',
-  // Le nid du dragon : des brindilles, et l'œuf vert d'algebre.
-  nid: ombre(13, 4.5) +
-    '<ellipse cx="0" cy="-3" rx="12" ry="5.5" fill="#8a5a33"/><ellipse cx="0" cy="-4.5" rx="8.5" ry="3.4" fill="#5e3d22"/>' +
-    '<path d="M0-19c4.2 0 6.4 5.4 6.4 9.2a6.4 6.4 0 0 1-12.8 0C-6.4-13.6-4.2-19 0-19Z" fill="#a8e6c1" stroke="#2b7a50" stroke-width="1.1"/>' +
-    '<circle cx="-2.2" cy="-11" r="1.4" fill="#3aa36b"/><circle cx="2.6" cy="-8" r="1.2" fill="#3aa36b"/><circle cx="1" cy="-14.5" r="1" fill="#3aa36b"/>' +
-    '<path d="M-12-3q12 8 24 0v1.6q-12 8-24 0Z" fill="#a5713d"/>',
+  // Le nid du dragon n'est pas ici : son dessin change avec le stade du dragon. Il est
+  // fabriqué par dragon.js, et posé par dessinerLIle comme les autres décors.
 };
 
 // ---------------------------------------------------------------------------------------
@@ -175,10 +172,11 @@ function dessinerLesHautsFonds(ile, ox, oy) {
 
 /*
   Dessine une île posée en (ox, oy).
-    etats : pour chaque épisode, "traverse", "ouvert" ou "envue".
+    etats : pour chaque épisode, "traverse", "ouvert" ou "envue" ;
+    stade : le stade du dragon, pour l'île qui porte son nid (voir dragon.js).
   Les cases sont tracées de l'arrière vers l'avant : d'abord les petites sommes u + v.
 */
-function dessinerLIle(ile, ox, oy, etats) {
+function dessinerLIle(ile, ox, oy, etats, stade) {
   const cases = [...ile.haut.keys()].map(decle).sort((p, q) => p[0] + p[1] - q[0] - q[1] || p[0] - p[1] - q[0] + q[1]);
   let sortie = "";
   for (const [u, v] of cases) {
@@ -237,7 +235,9 @@ function dessinerLIle(ile, ox, oy, etats) {
 
     // Le décor posé sur la case.
     const dessin = ile.decor.get(k);
-    if (dessin !== undefined) sortie += `<g transform="translate(${n(x)} ${n(y)})">${DECORS[dessin]}</g>`;
+    if (dessin !== undefined) {
+      sortie += `<g transform="translate(${n(x)} ${n(y)})">${dessin === "nid" ? dessinerLeNidSurLaCarte(stade) : DECORS[dessin]}</g>`;
+    }
   }
   return sortie;
 }
@@ -298,11 +298,13 @@ function dessinerLesEtapes(ile, monde, etats, traverses) {
   Assemble le dessin de la carte.
     monde     : ce que rend placerLeMonde() (voir monde.js) ;
     etats     : l'état de chaque épisode ;
-    traverses : la liste des épisodes traversés (pour allumer les lanternes).
+    traverses : la liste des épisodes traversés (pour allumer les lanternes) ;
+    stade     : le stade du dragon, de 0 à 5, pour le nid de l'île « Les parenthèses ».
+                Sans rien dire : 0, l'œuf.
   Rend le texte SVG complet. L'épisode choisi, ses liens et le pion ne sont pas ici :
   ils changent souvent, et sont dessinés par-dessus dans Carte.svelte.
 */
-export function dessinerLeMonde(monde, etats, traverses) {
+export function dessinerLeMonde(monde, etats, traverses, stade = 0) {
   const { largeur, hauteur, origines, cadres } = monde;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${largeur} ${hauteur}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" aria-hidden="true">`;
   s += '<defs><linearGradient id="carte-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49b6e6"/><stop offset="1" stop-color="#2f8fd0"/></linearGradient></defs>';
@@ -326,7 +328,7 @@ export function dessinerLeMonde(monde, etats, traverses) {
     s += `<g transform="translate(${x} ${y})"><path d="M-9 0h18l-3.5 5h-11Z" fill="#8a5a33"/><path d="M0-1V-15L9-3Z" fill="#fff"/><path d="M-1-2V-12L-7-3Z" fill="#ffe9c9"/></g>`;
   }
   for (const ile of ordre) {
-    s += `<g${ile.brume ? ' opacity=".8"' : ""}>${dessinerLIle(ile, ...origines[ile.cle], etats)}</g>`;
+    s += `<g${ile.brume ? ' opacity=".8"' : ""}>${dessinerLIle(ile, ...origines[ile.cle], etats, stade)}</g>`;
   }
   for (const ile of ordre) s += dessinerLesEtapes(ile, monde, etats, traverses);
 

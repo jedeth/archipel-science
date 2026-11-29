@@ -274,6 +274,7 @@ export function etatsDuJeu(traverses) {
     places     : le coin haut-gauche du cadre de chaque île ;
     etiquettes : le centre de la banderole qui porte le nom de l'île ;
     chimiodex  : le centre du bouton qui ouvre l'album des cartes, près du laboratoire ;
+    cartes     : le centre du bouton qui ouvre les cartes de l'île « Les parenthèses » ;
     nuages     : [x, y, taille] ;      bateaux : [x, y].
 */
 export const DISPOSITIONS = {
@@ -283,6 +284,7 @@ export const DISPOSITIONS = {
     places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570] },
     etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112] },
     chimiodex: [94, 2472],
+    cartes: [84, 3112],
     nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8]],
     bateaux: [[366, 582], [40, 1200], [352, 2300]],
   },
@@ -292,6 +294,7 @@ export const DISPOSITIONS = {
     places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190] },
     etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740] },
     chimiodex: [1150, 808],
+    cartes: [1482, 776],
     nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],
     bateaux: [[340, 780], [672, 292], [970, 774]],
   },
@@ -302,7 +305,8 @@ export const DISPOSITIONS = {
   Rend :
     origines : pour chaque île, la place de sa case (0, 0) sur l'image ;
     cadres   : pour chaque île, [gauche, haut, droite, bas] sur l'image ;
-    stations : pour chaque épisode, { x, y } : le centre de son pictogramme.
+    stations : pour chaque épisode, { x, y } : le centre de son pictogramme ;
+    nid      : { x, y } : le centre de la case où est posé le nid du dragon.
 */
 export function placerLeMonde(nomDeLaDisposition) {
   const disposition = DISPOSITIONS[nomDeLaDisposition];
@@ -320,7 +324,17 @@ export function placerLeMonde(nomDeLaDisposition) {
       stations[nom] = { x: x + origines[ile.cle][0], y: y + origines[ile.cle][1] - 25 };
     }
   }
-  return { ...disposition, origines, cadres, stations };
+  // Le nid du dragon : le repère « nid » de l'île qui en a un. Contrairement aux étapes,
+  // sa case n'est pas sur le sentier : on lit sa vraie hauteur.
+  let nid = null;
+  for (const ile of ILES) {
+    const repere = (ile.reperes ?? []).find((r) => r.dessin === "nid");
+    if (repere === undefined) continue;
+    const [u, v] = repere.ancre;
+    const [x, y] = ecran(u, v, ile.haut.get(cle(u, v)));
+    nid = { x: x + origines[ile.cle][0], y: y + origines[ile.cle][1] };
+  }
+  return { ...disposition, origines, cadres, stations, nid };
 }
 
 // Rend la place, sur l'image, de la case du sentier qui précède une étape : c'est là que

@@ -6,6 +6,7 @@ import { ILES, ILE_DE, LIENS, DISPOSITIONS, liensDe, etatsDuJeu, placerLeMonde, 
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
+import { LARGEUR_DU_NID_SUR_LA_CARTE } from "./dragon.js";
 
 describe("la vue de trois quarts", () => {
   it("place une case : u descend vers la droite, v vers la gauche, z monte", () => {
@@ -203,6 +204,55 @@ describe("les deux dispositions", () => {
       expect(dessin).not.toContain("undefined");
       // Une pastille par épisode : un cercle de rayon 15,5.
       expect(dessin.split('r="15.5"').length - 1).toBe(56);
+    });
+
+    it(nom + " : le nid a sa place sur l'île des parenthèses, à l'écart des pictogrammes", () => {
+      const [gauche, haut, droite, bas] = monde.cadres.parentheses;
+      expect(monde.nid.x).toBeGreaterThan(gauche);
+      expect(monde.nid.x).toBeLessThan(droite);
+      expect(monde.nid.y).toBeGreaterThan(haut);
+      expect(monde.nid.y).toBeLessThan(bas);
+      // Le dessin du nid est large de LARGEUR_DU_NID_SUR_LA_CARTE et à peine plus haut ; son
+      // milieu est 18 points au-dessus de la case. Aucun pictogramme (un rond de 15,5 de
+      // rayon) ne doit le toucher : on demande la demi-diagonale du dessin, plus ce rayon.
+      const demiDiagonale = Math.hypot(LARGEUR_DU_NID_SUR_LA_CARTE / 2, (LARGEUR_DU_NID_SUR_LA_CARTE * 124) / 120 / 2);
+      for (const [ep, p] of Object.entries(monde.stations)) {
+        expect(Math.hypot(p.x - monde.nid.x, p.y - (monde.nid.y - 18)), ep).toBeGreaterThanOrEqual(demiDiagonale + 15.5);
+      }
+    });
+
+    it(nom + " : le bouton des cartes est dans l'image, à l'écart des pictogrammes et des banderoles", () => {
+      const [x, y] = monde.cartes;
+      expect(x).toBeGreaterThan(70);
+      expect(x).toBeLessThan(monde.largeur - 70);
+      expect(y).toBeGreaterThan(20);
+      expect(y).toBeLessThan(monde.hauteur - 20);
+      for (const [ep, p] of Object.entries(monde.stations)) {
+        expect(Math.abs(p.x - x) > 86 || Math.abs(p.y - y) > 36, ep).toBe(true);
+      }
+      // La banderole du nom de l'île : même hauteur ou non, les deux ne se touchent pas.
+      const [ex, ey] = monde.etiquettes.parentheses;
+      const demiBanderole = ("Les parenthèses".length * 8.6 + 26) / 2;
+      expect(Math.abs(ex - x) >= demiBanderole + 66 || Math.abs(ey - y) >= 34).toBe(true);
+      // Ni le bouton du Chimiodex.
+      expect(Math.hypot(monde.chimiodex[0] - x, monde.chimiodex[1] - y)).toBeGreaterThan(200);
+    });
+
+    it(nom + " : le nid est dessiné au stade du dragon, un œuf si l'on ne dit rien", () => {
+      const etats = etatsDuJeu([]);
+      const aile = "M46 62 Q22 40 26 72";
+      const oeuf = 'rx="24" ry="30"';
+      const sansRien = dessinerLeMonde(monde, etats, []);
+      expect(sansRien).toContain(oeuf);
+      expect(sansRien).not.toContain(aile);
+      expect(dessinerLeMonde(monde, etats, [], 0)).toBe(sansRien);
+      const jeune = dessinerLeMonde(monde, etats, [], 3);
+      expect(jeune).toContain(aile);
+      expect(jeune).not.toContain(oeuf);
+      expect(jeune).not.toContain("NaN");
+      expect(jeune).not.toContain("undefined");
+      // Le reste de la carte ne change pas : une pastille par épisode.
+      expect(jeune.split('r="15.5"').length - 1).toBe(56);
     });
 
     it(nom + " : le pion se tient sur le sentier, juste avant l'étape", () => {

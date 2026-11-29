@@ -160,7 +160,7 @@ Le détail, les choix à valider et ce qu'il faut regarder sur le téléphone so
 - Sur ordinateur : les tests de `npm test` ; `essais/jouer_carte.py` rejoué ; `essais/jouer_parentheses.py`, qui joue l'île avec une fausse appli (téléphone et écran large).
 - Les onze noms de compétence ont été présentés à la vraie porte de l'appli : elle les accepte tous.
 - **Rien n'a été essayé sur un téléphone, ni avec la vraie appli en ligne.**
-- Les cartes à collectionner et le dragon dans son nid ne sont pas commencés.
+- Les cartes à collectionner et le dragon dans son nid sont venus le 29 novembre : voir « Les cartes et le dragon au nid », plus bas.
 
 **La relecture du 28 novembre.** Un relecteur neuf a relu la branche avec trois questions : la carte tient-elle un second compte, quelque chose casse-t-il sans l'appli, les cinq îles sont-elles intactes. Ce qu'il a trouvé, et ce qui en a été fait :
 
@@ -230,3 +230,61 @@ Consigné, non corrigé. Dans tous ces cas, l'enfant voit une île vide ou en re
 - dans l'appli, le commentaire de `client/js/note-du-jeu.js` dit encore que cette défense « est à écrire dans le jeu ». À corriger dans son dépôt.
 
 Choisi sans validation : le jeu redemande le suivi à chaque retour sur l'onglet, même pendant un épisode. C'est une petite demande, et la carte est à jour dès qu'on y revient.
+
+**Les cartes et le dragon au nid** (29 novembre 2026, branche `cartes-des-parentheses`). Jérôme a vu l'ébauche des onze cartes et du nid le 28 novembre, et l'a validée le 29.
+
+Ce qui est codé :
+
+- **onze cartes à collectionner**, une par étape de l'île. Le recto porte le pictogramme de l'étape, son titre, le nom de la compétence. Le verso donne la règle, une figure d'aire, et une phrase qui dit ce que montre la figure. Le gabarit et les deux polices sont ceux des cartes du Chimiodex ;
+- **une carte est gagnée quand son étape est dorée.** La liste des cartes gagnées se déduit de la réponse de l'appli, à chaque lecture. Le jeu ne tient aucun compte à lui : aucune carte n'est écrite dans son carnet ;
+- la fiche d'une étape dorée montre sa carte en petit, avec « Tu as gagné sa carte. » Un toucher l'ouvre en grand. On la retourne en la touchant, ou par le bouton placé dessous ;
+- un bouton « Cartes 3 / 11 », près du nom de l'île, ouvre **l'album** : les cartes gagnées de face, les autres de dos ;
+- **le nid montre le dragon de l'appli**, à son stade du moment : œuf, éclosion, petit dragon, jeune dragon, grand dragon, dragon accompli. Le toucher l'ouvre en grand, avec son nom et « Stade 4 sur 6 » ;
+- le jeu lit chez l'appli une seule chose de plus : `creature`, le stade et le nom du dragon. Il ne connaît pas les seuils qui le font grandir. Le stade et le nom entrent dans la note que le jeu garde déjà de la dernière réponse de l'appli, effacée comme elle quand un autre enfant se connecte.
+
+Les textes des cartes et les figures sont dans `src/carte/cartes-parentheses.js`, le dessin du dragon dans `src/carte/dragon.js`. La carte elle-même est `src/composants/CarteDesParentheses.svelte` ; l'album, la carte en grand et le nid sont dans `src/carte/AlbumDesParentheses.svelte`.
+
+**Sans l'appli autour** : ni bouton des cartes, ni nid à toucher. Le nid montre un œuf. **Une appli plus ancienne**, qui ne parle pas du dragon : un œuf aussi, sans nom. **Personne de connecté** : aucune carte, un œuf.
+
+**Choix faits sans validation**
+
+1. Le dessin du dragon est recopié de l'appli (`client/js/creature.js`). Les deux dépôts n'échangent pas de code : si le dragon change là-bas, il faut le recopier ici.
+2. La fiche du nid ne dit pas ce qu'il manque au dragon pour grandir. L'ébauche le proposait. Il aurait fallu recopier les seuils de l'appli dans le jeu : la fiche dit « Stade 4 sur 6 », rien de plus.
+3. Aucune annonce au moment où une carte est gagnée : elle est là au retour sur la carte du jeu.
+4. Le nom du dragon est coupé à vingt-quatre signes et débarrassé des signes invisibles. Il est toujours posé comme du texte.
+5. Une carte ouverte en grand qui n'est plus gagnée (un autre enfant s'est connecté) laisse la place à l'album.
+6. La liste en colonne ne montre ni les cartes ni le nid : on y vient par la carte du jeu.
+7. Sur la carte du jeu, le nid est un peu plus large que dans l'ébauche, pour que le dragon se voie sur un téléphone. L'œuf du jeu sans appli grandit avec lui.
+8. **La figure de la carte 6 n'est plus celle de l'ébauche validée.** L'ébauche était fausse : voir la relecture ci-dessous. À revoir par Jérôme.
+9. La figure de la carte 2 est redessinée : a et b y gardent la même longueur dans les deux bandes.
+10. Un stade plus grand que le dernier compte pour un dragon accompli, comme dans l'appli. Un stade illisible compte pour un œuf.
+
+**Ce qui est vérifié, et ce qui ne l'est pas**
+
+- `npm test` : cinquante-deux tests de plus, 1403 contre 1351 (la lecture du dragon, son dessin, les onze cartes, leurs figures, la place du nid et du bouton). Un test calcule chaque règle écrite sur une carte avec de vrais nombres : les onze égalités sont vraies.
+- `essais/jouer_parentheses.py`, partie 8 puis partie 9 : la fiche, la carte en grand et son verso, l'album, le nid aux six stades, un nom de dragon piégé, une réponse sans dragon, la déconnexion pendant qu'une carte est ouverte, puis tout cela sur un écran large, et une petite fenêtre couchée de 940 sur 620. 134 vérifications, toutes bonnes. `essais/jouer_carte.py` rejoué : 62 sur 62.
+- Les photos d'écran ont été regardées sur un téléphone de 384 points et sur un écran de 1280.
+- **Rien n'a été essayé sur un vrai téléphone, ni avec la vraie appli en ligne.**
+- Le jeu n'a pas de thème sombre : les cartes sont crème et rouge partout.
+- Sur un téléphone, le texte du verso est petit, onze points environ : la carte garde ses proportions d'objet.
+
+**La relecture de cette branche**, par un relecteur neuf, le 29 novembre. Ce qu'il a trouvé, et ce qui en a été fait :
+
+| Constat | Sort |
+|---|---|
+| **Important.** La figure de la carte 6, (a − b)², était fausse : « ab » était écrit sur des morceaux qui ne mesurent pas a × b. L'ébauche validée portait la même erreur. | Corrigé, test d'abord. La figure hachure deux bandes entières a × b, chacune dans son sens. Le coin b², hachuré deux fois, est celui qu'on rend. La petite figure de la carte 8 suit. |
+| Sur la carte 2, a et b changeaient de longueur d'une bande à l'autre. | Corrigé, test d'abord. |
+| En passant de l'album à une carte, ou d'une carte à l'album, le clavier perdait sa place. | Corrigé : le foyer va sur « Retourner », puis revient sur la case de la carte. |
+| Un clic sur la bordure de la boîte, ou un doigt glissé de la boîte vers le fond, fermait tout. | Corrigé : seul un appui commencé et fini sur le fond ferme. |
+| Dans une fenêtre couchée et étroite, le bouton du nid recouvrait un morceau de l'étape « Le zéro caché ». | Corrigé : les étapes passent devant. L'empilement reste enfermé dans la carte, la fiche répond toujours sur toute sa surface. |
+| Un stade plus grand que 5 retombait à l'œuf. | Corrigé : il vaut 5, comme dans l'appli. |
+| Les tests ne vérifiaient ni la vérité des formules, ni que les textes tiennent dans le cadre. | Ajoutés. |
+| Ce document disait que le jeu n'écrit rien de plus dans son carnet. | Corrigé plus haut : le stade et le nom du dragon y entrent, dans la note déjà existante. |
+
+Laissé tel quel, et connu :
+
+- un nom de dragon fait seulement de signes de largeur nulle s'affiche vide ;
+- la coupe à vingt-quatre signes peut trancher un émoji en deux ;
+- la figure de la carte 9 est un schéma, pas une aire à l'échelle ;
+- sur la carte 5, la cote du bas frôle le cadre ;
+- les trois composants de cette branche n'ont pas de test à eux : ils sont couverts par l'essai joué dans un navigateur.
