@@ -31,6 +31,7 @@ COMMENT LIRE LE SCRIPT
       cacher un pour de vrai, on envoie donc le signal « visibilitychange » à la main.
     - etape("Le champ coupé en deux") : le bouton invisible posé sur une étape de la carte.
     - dorees() : les étapes de l'île que la carte montre traversées.
+    - couche() : la boîte posée par-dessus la carte (l'album, une carte en grand, le nid).
     - dehors : les demandes du navigateur qui viseraient un autre site que la fausse
       appli. La liste doit rester vide d'un bout à l'autre de l'essai.
 """
@@ -79,12 +80,16 @@ hote = Hote()
 
 # Une bonne réponse, au format du fichier de suivi de l'appli de la famille.
 #   validees : les noms des compétences validées ;
-#   reponses : pour une compétence, la liste de ses dernières réponses (True : juste).
-def suivi(validees, reponses=None):
+#   reponses : pour une compétence, la liste de ses dernières réponses (True : juste) ;
+#   creature : le dragon du joueur, {"nom": "Braise", "stade": 3}. Sans lui, la réponse
+#              n'en parle pas, comme celle d'une appli plus ancienne.
+def suivi(validees, reponses=None, creature=None):
     corps = {
         "validees": {nom: "2026-11-28" for nom in validees},
         "competences": {nom: {"tentatives": [{"juste": juste} for juste in liste]} for nom, liste in (reponses or {}).items()},
     }
+    if creature is not None:
+        corps["creature"] = creature
     hote.reponse = (200, "application/json", json.dumps(corps).encode("utf-8"))
 
 def refus():        # personne n'est connecté : la vraie appli répond ainsi
@@ -234,6 +239,7 @@ try:
         print("  la fiche dit où l'île se joue :", "Cette île se joue dans l'appli de la famille." in f)
         print("  elle n'a pas de bouton :", page.locator("section.fiche button.bouton-principal").count() == 0)
         print("  elle annonce son lien :", "1 lien à allumer" in f)
+        print("  ni bouton des cartes, ni nid à toucher :", page.locator("button.vers-les-cartes").count() == 0 and page.locator("button.vers-le-nid").count() == 0)
         photo("tel-sans-hote")
         etape("Les quatre parcelles").click()
         page.wait_for_timeout(300)
@@ -554,10 +560,136 @@ try:
         print("  sans appli, revenir sur l'onglet ne demande rien :", hote.demandes == avant and dorees() == [])
         print("  aucune erreur dans la page :", erreurs == [], erreurs[:2])
 
-        # ------------------------------------------------------------ 8. écran large
-        print("== 8. Sur un écran large")
+        # ------------------------------------------------------------ 8. les cartes, le nid
+        print("== 8. Les cartes à collectionner, l'album, le nid du dragon")
+
+        # La boîte posée par-dessus la carte du jeu, quand elle est ouverte.
+        def couche():
+            return page.locator("dialog.couche[open]")
+
+        # Vrai si la boîte ouverte tient tout entière dans l'écran, sans rien à faire défiler.
+        def tient_dans_l_ecran():
+            boite = couche().bounding_box()
+            ecran = page.viewport_size
+            sans_defiler = couche().evaluate("(b) => b.scrollHeight <= b.clientHeight + 1")
+            return boite["x"] >= 0 and boite["y"] >= 0 and boite["x"] + boite["width"] <= ecran["width"] and boite["y"] + boite["height"] <= ecran["height"] and sans_defiler
+
+        suivi(["DIST", "SIGNE", "IR_CARRE_PLUS"], {"DOUBLE": [True, False]}, creature={"nom": "Braise", "stade": 3})
+        ouvrir(AVEC_HOTE)
+        print("  le bouton des cartes compte les étapes dorées :", page.locator("button.vers-les-cartes").get_attribute("aria-label") == "Ouvrir les cartes des parenthèses : 3 sur 11")
+        print("  le nid dit le dragon :", page.locator("button.vers-le-nid").get_attribute("aria-label") == "Braise, jeune dragon : le voir de près")
+        print("  la lecture gardée retient le dragon :", (lecture_gardee() or {}).get("creature") == {"stade": 3, "nom": "Braise"}, (lecture_gardee() or {}).get("creature"))
+        etape("Les quatre parcelles").click()
+        page.wait_for_timeout(300)
+        print("  une étape pas encore dorée n'a pas de carte :", page.locator("section.fiche button.carte-gagnee").count() == 0)
+        etape("Le carré qui grandit").click()
+        page.wait_for_timeout(300)
+        print("  une étape dorée montre sa carte :", "Tu as gagné sa carte." in fiche() and page.locator("section.fiche button.carte-gagnee").count() == 1)
+        print("  elle garde son bouton « Rejouer » :", page.locator("section.fiche button.bouton-principal").inner_text() == "Rejouer")
+        print("  la fiche laisse voir la carte du jeu :", page.locator("section.fiche").bounding_box()["height"] < 330, round(page.locator("section.fiche").bounding_box()["height"]))
+        photo("tel-carte-gagnee")
+        photo("tel-ile-et-nid", entiere=True)
+
+        # La carte en grand, puis son verso.
+        page.locator("section.fiche button.carte-gagnee").click()
+        page.wait_for_timeout(400)
+        print("  la carte s'ouvre en grand :", couche().locator("h2").inner_text() == "Le carré qui grandit" and couche().locator("article.recto").count() == 1)
+        print("  elle tient dans l'écran :", tient_dans_l_ecran())
+        photo("tel-carte-recto")
+        couche().locator("button.retourner").click()
+        page.wait_for_timeout(900)
+        verso = couche().locator("article.verso").inner_text()
+        print("  retournée, elle donne la règle et ce que montre la figure :", "LA RÈGLE" in verso.upper() and "(a + b)² = a² + 2ab + b²" in verso and "CE QUE MONTRE LA FIGURE" in verso.upper(), verso[:80])
+        print("  le recto ne se lit plus, le bouton change de nom :", couche().locator("article.recto").get_attribute("inert") is not None and "Revoir le recto" in couche().locator("button.retourner").inner_text())
+        print("  la figure est dessinée :", couche().locator("div.figure svg rect").count() >= 3)
+        photo("tel-carte-verso")
+
+        # L'album.
+        couche().locator("button", has_text="Toutes les cartes").click()
+        page.wait_for_timeout(300)
+        print("  l'album : trois cartes de face, huit de dos :", couche().locator("button.case").count() == 3 and couche().locator("div.case").count() == 8)
+        print("  il dit le compte et la règle du jeu :", "3 cartes sur 11. Une carte se gagne quand son étape devient dorée." in couche().inner_text())
+        print("  une carte de dos dit son numéro, pas son titre :", couche().locator("div.case").first.get_attribute("aria-label") == "Carte 3, pas encore gagnée")
+        print("  la page ne dépasse pas en largeur :", page.evaluate("document.documentElement.scrollWidth") <= 384)
+        photo("tel-album")
+        couche().locator("button.case[aria-label^=\"Carte 2,\"]").click()
+        page.wait_for_timeout(300)
+        print("  toucher une carte de l'album l'ouvre de face :", couche().locator("h2").inner_text() == "Le moins devant la porte" and couche().locator("div.carte.retournee").count() == 0)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        print("  la touche Échap ferme la couche :", couche().count() == 0)
+
+        # Le bouton des cartes, sur la carte du jeu.
+        page.locator("button.vers-les-cartes").click()
+        page.wait_for_timeout(300)
+        print("  le bouton des cartes ouvre l'album :", couche().locator("ul.album").count() == 1)
+        couche().locator("button.fermer").click()
+        page.wait_for_timeout(300)
+        print("  « Fermer » le referme, la main revient au bouton :", couche().count() == 0 and page.evaluate("document.activeElement.className").startswith("vers-les-cartes"))
+
+        # Le nid.
+        page.locator("button.vers-le-nid").click()
+        page.wait_for_timeout(300)
+        nid = couche().inner_text()
+        print("  le nid montre le dragon, son nom, son stade :", "Braise" in nid and "jeune dragon" in nid.lower() and "Stade 4 sur 6" in nid and "Il grandit quand tu maîtrises" in nid)
+        print("  le dessin a sa description :", couche().locator("div.nid").get_attribute("aria-label") == "Braise, jeune dragon")
+        print("  il tient dans l'écran :", tient_dans_l_ecran())
+        photo("tel-nid")
+        page.mouse.click(6, 6)                      # un doigt à côté de la boîte, sur le fond sombre
+        page.wait_for_timeout(300)
+        print("  toucher à côté ferme la couche :", couche().count() == 0)
+
+        # Les six stades, de l'œuf au dragon accompli : la carte les dessine tous.
+        dessins = []
+        for stade in range(6):
+            suivi(["DIST"], creature={"nom": None, "stade": stade})
+            recharger()
+            dessins.append(page.locator("div.mer > svg").first.inner_html())
+            boite = page.locator("button.vers-le-nid").bounding_box()
+            page.locator("button.vers-le-nid").scroll_into_view_if_needed()
+            boite = page.locator("button.vers-le-nid").bounding_box()
+            page.screenshot(path=f"{VUES}/parentheses-nid-stade-{stade}.png", clip={"x": max(0, boite["x"] - 50), "y": max(0, boite["y"] - 60), "width": 150, "height": 150})
+        print("  six stades, six dessins différents :", len(set(dessins)) == 6)
+        print("  sans nom, le nid dit « Ton dragon » :", page.locator("button.vers-le-nid").get_attribute("aria-label") == "Ton dragon, dragon accompli : le voir de près")
+        page.locator("button.vers-le-nid").click()
+        page.wait_for_timeout(300)
+        print("  au dernier stade, il a fini de grandir :", "Ton dragon" in couche().inner_text() and "Stade 6 sur 6" in couche().inner_text() and "Il a fini de grandir." in couche().inner_text())
+        photo("tel-nid-accompli")
+        page.keyboard.press("Escape")
+
+        # Un nom de dragon écrit pour faire du mal : il est montré comme du texte.
+        suivi(["DIST"], creature={"nom": "<img src=x onerror=alert(1)>", "stade": 2})
+        recharger()
+        page.locator("button.vers-le-nid").click()
+        page.wait_for_timeout(300)
+        print("  un nom piégé reste du texte :", couche().locator("img").count() == 0 and "<img" in couche().locator("h2").inner_text() and erreurs == [], couche().locator("h2").inner_text())
+        page.keyboard.press("Escape")
+
+        # Une appli plus ancienne, qui ne parle pas du dragon : un œuf, rien ne casse.
+        suivi(["DIST"])
+        recharger()
+        print("  une réponse sans dragon : un œuf au nid :", page.locator("button.vers-le-nid").get_attribute("aria-label") == "Ton dragon, œuf : le voir de près" and erreurs == [])
+
+        # Une carte ouverte en grand, puis plus personne n'est connecté : la carte n'est
+        # plus gagnée, la couche retombe sur l'album vide.
+        etape("Le champ coupé en deux").click()
+        page.wait_for_timeout(300)
+        page.locator("section.fiche button.carte-gagnee").click()
+        page.wait_for_timeout(300)
+        print("  la première carte est ouverte :", couche().locator("h2").inner_text() == "Le champ coupé en deux")
+        refus()
+        revenir_sur_l_onglet(page)
+        page.wait_for_timeout(900)
+        print("  plus personne de connecté : la carte se referme sur un album vide :", couche().locator("ul.album").count() == 1 and couche().locator("button.case").count() == 0 and "Aucune carte pour l'instant." in couche().inner_text())
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        print("  la fiche n'offre plus la carte :", page.locator("section.fiche button.carte-gagnee").count() == 0)
+        print("  aucune demande vers un autre site, aucune erreur :", dehors == [] and erreurs == [], dehors[:2], erreurs[:2])
+
+        # ------------------------------------------------------------ 9. écran large
+        print("== 9. Sur un écran large")
         page.set_viewport_size({"width": 1280, "height": 800})
-        suivi(["DIST", "SIGNE", "DOUBLE", "FACT_COMMUN"], {"IR_CARRE_PLUS": [True, True, False, True]})
+        suivi(["DIST", "SIGNE", "DOUBLE", "FACT_COMMUN"], {"IR_CARRE_PLUS": [True, True, False, True]}, creature={"nom": "Braise", "stade": 4})
         ouvrir(AVEC_HOTE)
         page.evaluate("([cle, valeur]) => window.localStorage.setItem(cle, valeur)", [CLE_DU_CARNET, json.dumps({"traverses": ["ep1", "m1"], "dernier": "p5"})])
         recharger()
@@ -571,9 +703,33 @@ try:
         print("  la fiche s'ouvre sur l'étape en cours, avec son compte :", "Le carré qui grandit" in f and "3 réussites sur tes 4 dernières réponses." in f)
         print("  la page ne défile pas en largeur :", page.evaluate("document.documentElement.scrollWidth") <= 1280)
         photo("large")
+        # Les cartes sur un écran large : la fiche, l'album sur quatre colonnes, une carte en grand.
+        etape("Le côté partagé").click()
+        page.wait_for_timeout(300)
+        print("  la fiche large montre la carte gagnée :", page.locator("section.fiche button.carte-gagnee").count() == 1)
+        photo("large-carte-gagnee")
+        page.locator("button.vers-les-cartes").click()
+        page.wait_for_timeout(400)
+        cases = [c.bounding_box() for c in couche().locator("ul.album > li").all()]
+        print("  l'album range ses cartes par quatre :", len(cases) == 11 and len({round(c["y"]) for c in cases}) == 3)
+        print("  il tient dans l'écran :", tient_dans_l_ecran())
+        photo("large-album")
+        couche().locator("button.case[aria-label^=\"Carte 4,\"]").click()
+        page.wait_for_timeout(400)
+        couche().locator("button.retourner").click()
+        page.wait_for_timeout(900)
+        print("  une carte en grand tient dans l'écran, bouton compris :", tient_dans_l_ecran())
+        photo("large-carte-verso")
+        page.keyboard.press("Escape")
+        page.locator("button.vers-le-nid").click()
+        page.wait_for_timeout(300)
+        print("  le nid, sur écran large :", "Braise" in couche().inner_text() and "Stade 5 sur 6" in couche().inner_text())
+        photo("large-nid")
+        page.keyboard.press("Escape")
         ouvrir(JEU)
         etape("Le carré qui grandit").click()
         page.wait_for_timeout(300)
+        print("  sans appli, ni bouton des cartes ni nid à toucher :", page.locator("button.vers-les-cartes").count() == 0 and page.locator("button.vers-le-nid").count() == 0)
         print("  sans appli, la fiche large dit où l'île se joue :", "Cette île se joue dans l'appli de la famille." in fiche() and page.locator("section.fiche button.bouton-principal").count() == 0)
         photo("large-sans-hote")
 

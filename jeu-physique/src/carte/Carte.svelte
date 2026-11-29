@@ -43,6 +43,10 @@
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { lireLaCollection } from "../lib/chimiodex-collection.js";
+  import { carteDeLEtape, cartesGagnees, NOMBRE_DE_CARTES } from "./cartes-parentheses.js";
+  import { decrireLeDragon } from "./dragon.js";
+  import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
+  import AlbumDesParentheses from "./AlbumDesParentheses.svelte";
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
@@ -69,7 +73,17 @@
   // hote.lecture change quand la réponse de l'hôte arrive : la carte se redessine seule.
   let traverses = $derived(traversesAvecLesParentheses(traversesAvecLeLabo(progression.traverses, collection), hote.lecture));
   let etats = $derived(etatsDuJeu(traverses));
-  let dessin = $derived(dessinerLeMonde(monde, etats, traverses));
+
+  // ---- Ce que l'île « Les parenthèses » doit à l'hôte : les cartes gagnées, le dragon ----
+  // Une carte est gagnée quand son étape est dorée : la liste se déduit de la réponse de
+  // l'hôte, le jeu ne tient aucun compte à lui. Sans hôte, la liste est vide.
+  let gagnees = $derived(cartesGagnees(hote.lecture));
+  // Le dragon du nid : son stade et son nom, lus chez l'hôte. Sans réponse : un œuf sans nom.
+  let creature = $derived(hote.lecture?.creature ?? { stade: 0, nom: null });
+  // La couche ouverte par-dessus la carte : l'album, une carte en grand, le nid. null : aucune.
+  let couche = $state(null);
+
+  let dessin = $derived(dessinerLeMonde(monde, etats, traverses, creature.stade));
 
   // Le bouton du Chimiodex : sa place (en pourcentage de l'image, comme les étapes) et sa
   // largeur. Il est dessiné dans l'image, pour grandir et rapetisser avec elle.
@@ -80,6 +94,22 @@
     gauche: (monde.chimiodex[0] / monde.largeur) * 100,
     haut: (monde.chimiodex[1] / monde.hauteur) * 100,
     largeur: (LARGEUR_DU_BOUTON / monde.largeur) * 100,
+  });
+
+  // Le bouton des cartes de l'île « Les parenthèses », dessiné de la même façon.
+  const LARGEUR_DU_BOUTON_DES_CARTES = 124;
+  let boutonDesCartes = $derived({
+    x: monde.cartes[0],
+    y: monde.cartes[1],
+    gauche: (monde.cartes[0] / monde.largeur) * 100,
+    haut: (monde.cartes[1] / monde.hauteur) * 100,
+    largeur: (LARGEUR_DU_BOUTON_DES_CARTES / monde.largeur) * 100,
+  });
+  // Le bouton invisible posé sur le nid. Le dragon dépasse au-dessus de sa case : le
+  // bouton est centré un peu plus haut qu'elle.
+  let boutonDuNid = $derived({
+    gauche: (monde.nid.x / monde.largeur) * 100,
+    haut: ((monde.nid.y - 16) / monde.hauteur) * 100,
   });
 
   // ---- L'épisode choisi ----
@@ -141,6 +171,8 @@
       compte: compteDeLEtape(choix, hote.lecture),
       // Vrai si l'étape ne peut pas se jouer ici : la fiche le dit, sans bouton.
       ailleurs,
+      // La carte à collectionner de cette étape, si elle est gagnée ; sinon null.
+      carte: gagnees.includes(choix) ? carteDeLEtape(choix) : null,
     };
   });
 
@@ -217,6 +249,17 @@
         <rect x="-66" y="-8" width="11" height="15" rx="2" fill="#fffdf6" stroke="#5a2377" stroke-width="1.2" transform="rotate(8 -60 0)" />
         <text x="-47" y="4" font-size="12" font-weight="800" fill="#fff" text-anchor="start">Chimiodex {collection.length} / {CARTES.length}</text>
       </g>
+      <!-- Le bouton des cartes des parenthèses, au rouge de l'île. Seulement quand le jeu
+           est ouvert depuis l'appli de la famille : ailleurs, aucune carte ne peut être gagnée. -->
+      {#if hote.present}
+        <g transform="translate({boutonDesCartes.x} {boutonDesCartes.y})">
+          <rect x={-LARGEUR_DU_BOUTON_DES_CARTES / 2} y="-13" width={LARGEUR_DU_BOUTON_DES_CARTES} height="29" rx="14.5" fill="#1f2430" opacity=".22" />
+          <rect x={-LARGEUR_DU_BOUTON_DES_CARTES / 2} y="-15" width={LARGEUR_DU_BOUTON_DES_CARTES} height="29" rx="14.5" fill="#a12c3d" stroke="#6e1b29" stroke-width="2" />
+          <rect x="-48" y="-8" width="11" height="15" rx="2" fill="#f2b705" stroke="#6e1b29" stroke-width="1.2" transform="rotate(-12 -42 0)" />
+          <rect x="-42" y="-8" width="11" height="15" rx="2" fill="#fffaf0" stroke="#6e1b29" stroke-width="1.2" transform="rotate(8 -36 0)" />
+          <text x="-23" y="4" font-size="12" font-weight="800" fill="#fff" text-anchor="start">Cartes {gagnees.length} / {NOMBRE_DE_CARTES}</text>
+        </g>
+      {/if}
     </svg>
 
     <!-- Un bouton invisible sur chaque étape. aria-pressed dit lequel est choisi. -->
@@ -237,6 +280,23 @@
       aria-label={"Ouvrir ton Chimiodex : " + collection.length + " cartes sur " + CARTES.length}
       onclick={auOuvrirLeChimiodex}
     ></button>
+
+    {#if hote.present}
+      <!-- Le bouton invisible posé sur la pastille des cartes des parenthèses. -->
+      <button
+        class="vers-les-cartes"
+        style="left: {boutonDesCartes.gauche}%; top: {boutonDesCartes.haut}%; width: {boutonDesCartes.largeur}%"
+        aria-label={"Ouvrir les cartes des parenthèses : " + gagnees.length + " sur " + NOMBRE_DE_CARTES}
+        onclick={() => (couche = { sorte: "album" })}
+      ></button>
+      <!-- Le bouton invisible posé sur le nid du dragon. -->
+      <button
+        class="vers-le-nid"
+        style="left: {boutonDuNid.gauche}%; top: {boutonDuNid.haut}%"
+        aria-label={decrireLeDragon(creature.stade, creature.nom) + " : le voir de près"}
+        onclick={() => (couche = { sorte: "nid" })}
+      ></button>
+    {/if}
   </div>
   </div>
 
@@ -272,6 +332,14 @@
     {#if fiche.compte !== null}
       <p class="compte">{fiche.compte}.</p>
     {/if}
+    {#if fiche.carte !== null}
+      <!-- L'étape est dorée : sa carte est gagnée. Toute la ligne est un bouton, qui
+           l'ouvre en grand. La petite carte est une image ; le texte dit ce que fait le bouton. -->
+      <button class="carte-gagnee" onclick={() => (couche = { sorte: "carte", etape: choix })}>
+        <span class="petite-carte"><CarteDesParentheses carte={fiche.carte} /></span>
+        <span class="mots-de-la-carte">Tu as gagné sa carte.<br /><span class="voir">Voir la carte</span></span>
+      </button>
+    {/if}
     {#if fiche.ailleurs}
       <!-- Dans l'APK, ou le jeu ouvert seul : pas de bouton, on dit où l'île se joue. -->
       <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
@@ -289,6 +357,10 @@
       </ul>
     {/if}
   </section>
+
+  <!-- La couche qui se pose par-dessus la carte : l'album des parenthèses, une carte en
+       grand, ou le nid du dragon. Elle ne montre rien tant que « couche » vaut null. -->
+  <AlbumDesParentheses bind:couche {gagnees} {creature} />
 </div>
 
 <style>
@@ -361,7 +433,8 @@
     outline: 3px solid var(--action);
   }
   /* Le bouton invisible du Chimiodex. Au moins 44 points de haut, pour le doigt. */
-  .vers-le-chimiodex {
+  .vers-le-chimiodex,
+  .vers-les-cartes {
     position: absolute;
     min-height: 44px;
     transform: translate(-50%, -50%);
@@ -370,7 +443,21 @@
     border-radius: 22px;
     background: transparent;
   }
-  .vers-le-chimiodex:focus-visible {
+  /* Le bouton invisible du nid : un rond de 48 points, comme une étape. */
+  .vers-le-nid {
+    position: absolute;
+    width: var(--pas);
+    min-width: 44px;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .vers-le-chimiodex:focus-visible,
+  .vers-les-cartes:focus-visible,
+  .vers-le-nid:focus-visible {
     outline: 3px solid var(--action);
   }
 
@@ -478,6 +565,33 @@
     font-size: 14px;
     line-height: 1.4;
     color: var(--encre-douce);
+  }
+  /* La carte gagnée : une petite carte, deux lignes de texte. Toute la ligne se touche. */
+  .carte-gagnee {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 12px 6px 8px;
+    border: 1px solid var(--trait);
+    border-radius: 12px;
+    background: var(--fond);
+    color: var(--encre);
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .carte-gagnee:focus-visible {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
+  }
+  .petite-carte {
+    flex: none;
+    width: 40px;
+  }
+  .voir {
+    color: var(--action);
+    font-weight: 700;
   }
   /* « ailleurs » : le mot qui remplace le bouton quand l'étape ne se joue pas ici. */
   .manque,
