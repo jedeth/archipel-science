@@ -151,6 +151,21 @@ const DECORS = {
     '<g fill="none" stroke-linecap="round">' +
     '<path d="M-9 0q-10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M-9.6-.6q-10-16 0-31" stroke="#d6d1c8" stroke-width="4"/>' +
     '<path d="M9 0q10-16 0-32" stroke="#7d7872" stroke-width="7"/><path d="M8.4-.6q10-16 0-31" stroke="#b9b4ad" stroke-width="4"/></g>',
+  // ---- les repères de l'île « Le poids de l'air » ----
+  // La manche à air : un mât, un manchon rayé que le vent gonfle. Elle montre que l'air
+  // pousse, lui qu'on ne voit pas.
+  manche: ombre(6, 2.6) +
+    '<path d="M0 0V-31" stroke="#6b5a48" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<path d="M0-31 17-28V-22L0-19Z" fill="#fffdf6" stroke="#a2332b" stroke-width="1"/>' +
+    '<path d="M0-31 5.5-30V-20L0-19ZM11-29.1 17-28V-22L11-20.9Z" fill="#e5484d"/>',
+  // Le ballon captif : une enveloppe rayée, sa nacelle, la corde qui le retient au sol.
+  // Plus il monte, moins l'air appuie sur lui.
+  ballon: ombre(7, 3) +
+    '<path d="M0 0V-17" stroke="#5a4636" stroke-width=".9" stroke-dasharray="2.2 2"/>' +
+    '<path d="M-4.5-28.5-2.5-22M4.5-28.5 2.5-22" stroke="#5a4636" stroke-width=".9"/>' +
+    '<rect x="-3.2" y="-22.5" width="6.4" height="5.5" rx="1.2" fill="#8a5a33"/>' +
+    '<path d="M-11.5-41a11.5 11.5 0 0 1 23 0q0 7-7 13h-9q-7-6-7-13Z" fill="#e5484d" stroke="#8f2a2e" stroke-width="1"/>' +
+    '<path d="M-3.6-51.9q-4 11 .4 23.9h6.4q4.4-12.9.4-23.9a11.5 11.5 0 0 0-7.2 0Z" fill="#ffd24a"/>',
   // Le nid du dragon n'est pas ici : son dessin change avec le stade du dragon. Il est
   // fabriqué par dragon.js, et posé par dessinerLIle comme les autres décors.
 };

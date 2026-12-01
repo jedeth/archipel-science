@@ -235,6 +235,7 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - Sur un écran d'au moins 900 points de large, plus large que haut : les îles côte à côte, la fiche et une légende dans un volet à droite. Les épisodes, eux, restent dans la colonne du téléphone.
 - La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
 - **L'île « Les parenthèses »** (28 novembre) : onze étapes de calcul algébrique, qui se jouent dans l'appli de la famille et non dans le jeu. Tout est dans `CARTE-MAQUETTE.md`, section 11.
+- **L'île « Le poids de l'air »** (1er décembre) : douze étapes sur la pression, dessinées d'un coup. Seule la première se joue, « Le verre retourné » ; les onze autres sont « en construction » (`src/carte/chantiers.js`). Le scénario, les nombres, les sources et les choix à valider sont dans `LIGNE-AIR.md`.
 
 **La mémoire**
 
@@ -1303,12 +1304,16 @@ src/carte/                   LA CARTE DE L'ACCUEIL
                              formules, et quelle carte du Chimiodex la fait passer pour traversée
   parentheses.js             l'île des parenthèses : quelle étape ouvre quelle compétence de l'appli
                              de la famille, et ce que l'appli dit du joueur (voir CARTE-MAQUETTE.md, 11)
+  chantiers.js               les étapes « en construction » : dessinées sur la carte, pas encore codées
+                             (vérifié par chantiers.test.js ; voir LIGNE-AIR.md, 5)
   geometrie.js               la vue de trois quarts, la fabrication d'une île, l'état des épisodes
   dessin.js                  le dessin de la carte (du texte SVG)
   pictos.js                  les pictogrammes, un par étape
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
   carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire,
                              parentheses.test.js pour celle des parenthèses)
+src/lib/pression.js          l'île « Le poids de l'air » : la force de l'air sur une surface, dite en kilos,
+                             le poids d'une colonne d'eau, le rapport des deux (pression.test.js)
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
 src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
 src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du
@@ -1428,6 +1433,19 @@ src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (lig
   Battements.svelte          la force du son pendant une seconde
   Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
   Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/air1/         l'étape 1 de l'île « Le poids de l'air », « Le verre retourné » (LIGNE-AIR.md)
+  EpisodeAir1.svelte         le chef d'orchestre : les sept écrans et le carnet
+  donnees.js                 la déclaration du concepteur : le verre, les trois calculs de Giac, les paris
+  histoire.js                l'origine des mots, l'atmosphère normale de 1954, le « vrai ou légende ? », les sources
+  Verre.svelte               le dessin : le verre, la carte, la main, le doigt, les flèches de l'air
+  Accroche.svelte            l'écran d'ouverture
+  SceneRetourne.svelte       retourner le verre, puis le pencher dans tous les sens
+  SceneTrou.svelte           le gobelet percé : le doigt levé, tout tombe
+  ScenePesee.svelte          l'ouverture sur un quadrillage, les trois nombres, les deux barres
+  Trouvaille.svelte          les noms : la pression de l'air, l'atmosphère
+  CarteSouvenir.svelte       la carte souvenir et ses sources
+  Porte.svelte               la porte vers l'étape 2
+  donnees.test.js            les tests des nombres et des textes de l'étape
 src/episodes/v6/           l'épisode V6, « La lumière fait des franges » (ligne de la vague, épisode d'enquête)
   EpisodeV6.svelte           le chef d'orchestre : les dix étapes et le carnet
   donnees.js                 la déclaration du concepteur : nombres, questions, origines

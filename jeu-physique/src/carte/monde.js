@@ -24,6 +24,7 @@
 */
 import { cr, cle, decle, ecran, fabriquerLIle, cadreDeLIle, etatsDeLIle } from "./geometrie.js";
 import { LIGNES } from "./episodes.js";
+import { sansLesChantiers } from "./chantiers.js";
 
 // Les noms des épisodes d'une ligne, dans l'ordre du sentier.
 function episodesDe(ligne) {
@@ -175,6 +176,33 @@ const DESCRIPTIONS = [
       { dessin: "nid", ancre: [-15, -15], cases: [[-15, -15]] },
     ],
   },
+  {
+    // LE POIDS DE L'AIR : l'île de la pression (1er décembre 2026). Le sentier part de la
+    // plage, longe un étang (on y plonge la couronne, on y fait flotter la barque) et monte
+    // vers la montagne où l'on porte l'instrument. Une manche à air à l'entrée, un ballon
+    // captif près du sommet.
+    cle: "air",
+    nom: "Le poids de l'air",
+    couleur: "#5661d1",
+    couleurDuTexte: "#3a43a6",
+    episodes: episodesDe("air"),
+    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*ddg*ggd*",
+    traverses: [
+      { depuis: "air1", pas: "D" },       // vers la manche à air, à l'entrée de l'île
+    ],
+    sol: "prairie",
+    graine: 37,
+    plage: true,
+    arbres: ["arbre", "conifere", "rocher"],
+    bosquet: 0.3,
+    collines: 0.14,
+    montagne: { centre: cr(1, -39), sommet: 6, rayon: 2 },
+    etang: [cr(-1, -11), cr(-2, -12), cr(-1, -13)],
+    reperes: [
+      { dessin: "manche", ancre: [2, 0], cases: [[2, 0]] },
+      { dessin: "ballon", ancre: cr(4, -32), cases: [cr(4, -32)] },
+    ],
+  },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
@@ -201,8 +229,10 @@ for (const ile of ILES) {
     - les onze premiers, de CARTE.md (sections 5.1 et 5.2) ; le onzième, 7b – C4, est
       « O7 – C4 » dans CARTE.md : la liaison casse sous le doigt dans le 7b ;
     - les neuf suivants, de LIGNE-ONDES.md (section 8.1) ;
-    - les trois derniers, de l'île du laboratoire (maquette du 25 novembre 2026) : le
-      décollage avec C2, le CO₂ avec la liaison-ressort, l'électrolyse avec C1.
+    - les trois suivants, de l'île du laboratoire (maquette du 25 novembre 2026) : le
+      décollage avec C2, le CO₂ avec la liaison-ressort, l'électrolyse avec C1 ;
+    - trois ponts de l'île des parenthèses, puis deux de l'île « Le poids de l'air »
+      (LIGNE-AIR.md).
   N'y figurent que les liens entre deux épisodes déjà codés. Deux liens de LIGNE-ONDES.md
   sont laissés de côté : V5 – M4 (les coniques de la cuve, « à vérifier » dans le document)
   et V6 – O4 (Rømer : l'épisode V6, tel qu'il est codé, n'en parle pas).
@@ -235,6 +265,9 @@ export const LIENS = [
   { entre: ["p1", "ep1"], phrase: "La force du ressort s'écrit k(L − L₀) : une parenthèse à ouvrir." },
   { entre: ["p5", "m1"], phrase: "Un grand carré découpé en morceaux : la même figure donne Pythagore et (a + b)²." },
   { entre: ["p11", "m4"], phrase: "La courbe du milieu est une parabole : sa forme canonique dit où est son sommet." },
+  // Deux ponts de l'île « Le poids de l'air » (1er décembre 2026).
+  { entre: ["air1", "v4"], phrase: "L'air qu'on ne voit pas : il porte le tic-tac de la montre, et il tient la carte sous le verre." },
+  { entre: ["air2", "c3"], phrase: "La vapeur redevient de l'eau liquide : de la buée sous la casserole, presque du vide dans le bidon." },
 ];
 
 /*
@@ -255,10 +288,11 @@ export function liensDe(nom, traverses) {
 }
 
 // Rend l'état de tous les épisodes : nom -> "traverse", "ouvert" ou "envue".
+// Une étape en construction (voir chantiers.js) reste « en vue » : il n'y a rien à y jouer.
 export function etatsDuJeu(traverses) {
   const etats = {};
   for (const ile of ILES) Object.assign(etats, etatsDeLIle(ile, traverses));
-  return etats;
+  return sansLesChantiers(etats);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -280,19 +314,19 @@ export function etatsDuJeu(traverses) {
 export const DISPOSITIONS = {
   portrait: {
     largeur: 384,
-    hauteur: 3150,
-    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570] },
-    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112] },
+    hauteur: 3890,
+    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570], air: [72, 3180] },
+    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112], air: [192, 3858] },
     chimiodex: [94, 2472],
     cartes: [84, 3112],
-    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8]],
-    bateaux: [[366, 582], [40, 1200], [352, 2300]],
+    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8], [338, 3300, 0.75]],
+    bateaux: [[366, 582], [40, 1200], [352, 2300], [346, 3700]],
   },
   paysage: {
-    largeur: 1640,
+    largeur: 1920,
     hauteur: 830,
-    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190] },
-    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740] },
+    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190], air: [1652, 100] },
+    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740], air: [1772, 786] },
     chimiodex: [1150, 808],
     cartes: [1482, 776],
     nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],

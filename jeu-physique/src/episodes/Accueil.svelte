@@ -13,6 +13,9 @@
   étapes ouvrent toutes l'atelier des formules, chacune à son défi. Une étape y est
   « traversée » quand le joueur possède sa carte (voir src/carte/laboratoire.js).
 
+  L'île « Le poids de l'air » (1er décembre 2026) se construit étape par étape : la liste
+  ne montre et ne compte que ses étapes déjà codées (voir src/carte/chantiers.js).
+
   En bas de la liste : le bouton qui efface le parcours retenu par l'appareil, cartes du
   Chimiodex comprises.
 -->
@@ -22,6 +25,7 @@
   import { LIGNES } from "../carte/episodes.js";
   import { traversesAvecLeLabo, memoireDuNavigateur, effacerLeLaboratoire } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
+  import { etapesJouables } from "../carte/chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { CARTES_DE_DEPART, lireLaCollection } from "../lib/chimiodex-collection.js";
@@ -48,8 +52,9 @@
   const SANS_HOTE = ["parentheses"];
   const jouable = (ligne) => hote.present || !SANS_HOTE.includes(ligne.cle);
 
-  // Le nombre d'épisodes du jeu, toutes lignes jouables confondues.
-  const total = LIGNES.filter(jouable).reduce((somme, ligne) => somme + ligne.episodes.length, 0);
+  // Le nombre d'épisodes du jeu, toutes lignes jouables confondues. Les étapes encore en
+  // construction ne comptent pas : on ne peut pas les traverser.
+  const total = LIGNES.filter(jouable).reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0);
 
   // Effacer le parcours se fait en deux temps, pour ne pas tout perdre d'un doigt
   // maladroit : un premier bouton, puis une confirmation.
@@ -84,7 +89,7 @@
     {#if !jouable(ligne)}
       <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
     {/if}
-    {#each jouable(ligne) ? ligne.episodes : [] as episode (episode.id)}
+    {#each jouable(ligne) ? etapesJouables(ligne) : [] as episode (episode.id)}
       <!-- Toute la carte est un bouton : on peut la toucher n'importe où. -->
       <button class="carte" onclick={() => auChoisir(episode.id)}>
         <span class="numero">
@@ -95,6 +100,13 @@
         <span class="jouer">Jouer</span>
       </button>
     {/each}
+    {#if jouable(ligne) && etapesJouables(ligne).length < ligne.episodes.length}
+      <!-- Une île en chantier : on dit combien d'étapes restent à venir. -->
+      <p class="chantier">
+        {ligne.episodes.length - etapesJouables(ligne).length} autres étapes de cette île sont en construction.
+        Elles sont déjà dessinées sur la carte.
+      </p>
+    {/if}
     {#if ligne.cle === "labo" && auOuvrirLeChimiodex !== null}
       <!-- Au bout du laboratoire : l'album des cartes gagnées. -->
       <button class="carte" onclick={auOuvrirLeChimiodex}>
@@ -164,8 +176,9 @@
     color: var(--encre-douce);
   }
   .memoire p { margin: 0 0 10px 0; }
-  /* Sous le nom d'une île qui ne se joue pas ici : une phrase, pas de cartes. */
-  .ailleurs {
+  /* Sous le nom d'une île qui ne se joue pas ici : une phrase, pas de cartes.
+     Sous les cartes d'une île en chantier : la même écriture, pour dire ce qui reste à venir. */
+  .ailleurs, .chantier {
     margin: 0 0 8px 0;
     font-size: 14px;
     line-height: 1.4;
