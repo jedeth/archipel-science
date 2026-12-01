@@ -137,6 +137,31 @@ export const PICTOS = {
   p10: "<rect class=\"p\" x=\"1.5\" y=\"7.5\" width=\"9\" height=\"10\" rx=\"1.2\"/><rect class=\"c\" x=\"13.5\" y=\"7.5\" width=\"9\" height=\"10\" rx=\"1.2\"/><ellipse class=\"t\" cx=\"18\" cy=\"12.5\" rx=\"1.9\" ry=\"2.7\"/><circle class=\"e\" cx=\"12\" cy=\"12.5\" r=\".9\"/>",
   // Le fond de la vallée : une courbe, une bille au plus bas.
   p11: "<path class=\"t\" d=\"M3 3q9 30 18 0M1.5 21.5h21\"/><circle class=\"p\" cx=\"12\" cy=\"15.3\" r=\"2.7\"/>",
+  // ---- le poids de l'air ----
+  // Le verre retourné : un verre plein, tête en bas, et la carte qui le ferme.
+  air1: "<path class=\"p\" d=\"M8 3h8l1.5 13.5h-11Z\"/><rect class=\"e\" x=\"3.5\" y=\"17.2\" width=\"17\" height=\"2\" rx=\".7\"/><path class=\"t\" d=\"M12 23v-2.2\"/>",
+  // Le bidon qui se froisse : un bidon aux flancs rentrés, son bouchon.
+  air2: "<path class=\"p\" d=\"M6.5 6.5h11L15 11.5l2.5 4-1.5 6H8l-1.5-6 2.5-4Z\"/><rect class=\"e\" x=\"10\" y=\"2.5\" width=\"4\" height=\"4\" rx=\".8\"/>",
+  // Seize chevaux : une boule en deux moitiés, tirée des deux côtés.
+  air3: "<circle class=\"p\" cx=\"12\" cy=\"12\" r=\"6.3\"/><path class=\"t\" d=\"M12 4.2v15.6M5.7 12H1.5M18.3 12h4.2M3.6 9.8 1.5 12l2.1 2.2M20.4 9.8l2.1 2.2-2.1 2.2\"/>",
+  // Eurêka : une couronne.
+  air4: "<path class=\"p\" d=\"M3.5 17.5V7l4.3 4.5L12 5l4.2 6.5L20.5 7v10.5Z\"/><path class=\"t\" d=\"M3.5 21h17\"/>",
+  // Flotte ou coule : une barque sur l'eau, une boule au fond.
+  air5: "<path class=\"p\" d=\"M3.5 5.5h11l-2.4 5H5.9Z\"/><path class=\"t\" d=\"M1.5 10.5q2.6-2 5.2 0t5.2 0 5.2 0 5.2 0\"/><circle class=\"e\" cx=\"17.5\" cy=\"19\" r=\"2.7\"/>",
+  // Le clou et la raquette : un clou planté dans une planche.
+  air6: "<rect class=\"e\" x=\"7\" y=\"2.5\" width=\"10\" height=\"2.6\" rx=\".8\"/><path class=\"p\" d=\"M10.5 5.1h3V15.5L12 20.5l-1.5-5Z\"/><path class=\"t\" d=\"M2 17.5h6M16 17.5h6\"/>",
+  // La colonne de dix mètres : un long tube retourné sur une cuvette.
+  air7: "<path class=\"p\" d=\"M4 18h16v3.5H4Z\"/><rect class=\"c\" x=\"10\" y=\"1.5\" width=\"4\" height=\"18\" rx=\"1.3\"/><rect class=\"p\" x=\"10\" y=\"7\" width=\"4\" height=\"12.5\"/><path class=\"t\" d=\"M4 15v6.5h16V15\"/>",
+  // Plus profond, plus fort : un tonneau, un tuyau fin planté dessus.
+  air8: "<path class=\"p\" d=\"M6 12q-2.2 5 0 10h12q2.2-5 0-10Z\"/><path class=\"t\" d=\"M5 17h14M12 12V2.5M9.8 1.5l2.2 2 2.2-2\"/>",
+  // Le fond qui tombe : un tube, et le disque qui se détache.
+  air9: "<rect class=\"c\" x=\"8\" y=\"1.5\" width=\"8\" height=\"14\"/><rect class=\"p\" x=\"8\" y=\"8.5\" width=\"8\" height=\"7\"/><rect class=\"e\" x=\"6.5\" y=\"18.6\" width=\"11\" height=\"2.2\" rx=\".8\" transform=\"rotate(-13 12 19.7)\"/>",
+  // La seringue bouchée : une seringue couchée, un doigt sur l'embout.
+  air10: "<rect class=\"c\" x=\"5.5\" y=\"8.5\" width=\"12\" height=\"7\" rx=\"1\"/><rect class=\"p\" x=\"10.5\" y=\"8.5\" width=\"3\" height=\"7\"/><path class=\"t\" d=\"M13.5 12h8.5M22 9v6M5.5 12H4\"/><circle class=\"e\" cx=\"2.7\" cy=\"12\" r=\"1.7\"/>",
+  // La montagne et le ballon : deux sommets, un ballon au-dessus.
+  air11: "<path class=\"p\" d=\"M1.5 21.5 8.5 9l4 6 2.5-3 7 9.5Z\"/><circle class=\"c\" cx=\"18\" cy=\"5\" r=\"3.2\"/><path class=\"t\" d=\"M18 8.2v2.8\"/>",
+  // Le souffle qui aspire : deux feuilles qui se rapprochent, le souffle entre elles.
+  air12: "<path class=\"p\" d=\"M11 2.5h2v10h2.3L12 17.5 8.7 12.5H11Z\"/><path class=\"t\" d=\"M6 3q4.5 9 0 18.5M18 3q-4.5 9 0 18.5\"/>",
 };
 
 /*

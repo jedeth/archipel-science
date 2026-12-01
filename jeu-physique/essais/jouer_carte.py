@@ -61,14 +61,16 @@ try:
         page.goto(ADRESSE)
         page.wait_for_timeout(1500)
         print("== 1. Le tout début, sur un téléphone")
-        # 27 épisodes, les 18 étapes de l'île « Le laboratoire » et les 11 de l'île « Les
-        # parenthèses ». Cette dernière se joue dans l'appli de la famille : ce script ouvre
-        # le jeu seul, elle est donc dessinée sans pouvoir être jouée (voir jouer_parentheses.py).
-        print("  56 étapes sur la carte :", page.locator("button.etape").count() == 56)
+        # 27 épisodes, les 18 étapes de l'île « Le laboratoire », les 11 de l'île « Les
+        # parenthèses » et les 12 de l'île « Le poids de l'air ». Les parenthèses se jouent
+        # dans l'appli de la famille : ce script ouvre le jeu seul, elles sont donc dessinées
+        # sans pouvoir être jouées (voir jouer_parentheses.py). Sur l'île de l'air, une seule
+        # étape se joue ; les onze autres sont « en construction » (voir carte/chantiers.js).
+        print("  68 étapes sur la carte :", page.locator("button.etape").count() == 68)
         print("  la fiche montre le premier épisode :", "Le message codé" in texte())
         print("  il est ouvert, bouton « Jouer » :", page.locator("section.fiche button.bouton-principal").inner_text() == "Jouer")
         print("  aucun épisode traversé :", page.locator("button.etape[aria-label$='traversé']").count() == 0)
-        print("  six étapes ouvertes (la première de chaque île) :", page.locator("button.etape[aria-label$='ouvert']").count() == 6)
+        print("  sept étapes ouvertes (la première de chaque île) :", page.locator("button.etape[aria-label$='ouvert']").count() == 7)
         largeur_page = page.evaluate("document.documentElement.scrollWidth")
         print("  la page ne dépasse pas en largeur :", largeur_page <= 384, largeur_page)
         photo("1-debut")
@@ -120,7 +122,7 @@ try:
         print("  l'épisode s'ouvre :", page.locator("button.etape").count() == 0 and page.locator("button.accueil").count() == 1)
         page.locator("button.accueil").click()
         page.wait_for_timeout(600)
-        print("  retour sur la carte :", page.locator("button.etape").count() == 56)
+        print("  retour sur la carte :", page.locator("button.etape").count() == 68)
         print("  quitter en route ne compte pas comme traversé :", page.locator("button.etape[aria-label='Les lunes de Jupiter, ouvert']").count() == 1)
 
         # ---------------------------------------------------------------- 5. arriver à la porte
@@ -141,22 +143,23 @@ try:
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        # 27 épisodes et les 18 étapes du laboratoire, la carte qui ouvre l'album du Chimiodex,
-        # et trois cartes rangées sous « À l'essai » : les stations A1, A2 et B3. Les onze
-        # étapes des parenthèses n'y sont pas : sans l'appli de la famille, la liste nomme
-        # l'île, sans ses cartes, et ne compte pas ses étapes.
-        print("  45 cartes d'étape, l'album, plus trois à l'essai :", page.locator("button.carte").count() == 49)
+        # 27 épisodes, les 18 étapes du laboratoire et la première étape de l'île de l'air,
+        # la carte qui ouvre l'album du Chimiodex, et trois cartes rangées sous « À l'essai » :
+        # les stations A1, A2 et B3. Les onze étapes des parenthèses n'y sont pas : sans
+        # l'appli de la famille, la liste nomme l'île, sans ses cartes, et ne compte pas ses
+        # étapes. Les onze étapes en construction de l'île de l'air n'y sont pas non plus.
+        print("  46 cartes d'étape, l'album, plus trois à l'essai :", page.locator("button.carte").count() == 50)
         # La ligne du numéro est écrite en capitales par la feuille de style : on compare en minuscules.
         print("  elle dit ce qui est traversé :", t.lower().count("· traversé") == 7)
-        print("  elle dit ce que l'appareil retient :", "7 sur 45" in t)
+        print("  elle dit ce que l'appareil retient :", "7 sur 46" in t)
         print("  elle nomme l'île des parenthèses, sans ses cartes :", "Cette île se joue dans l'appli de la famille." in t and "Le champ coupé en deux" not in t)
         page.locator("button", has_text="Effacer le parcours").click()
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
-        print("  tout est effacé :", "0 sur 45" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
+        print("  tout est effacé :", "0 sur 46" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
         page.locator("button", has_text="La carte").click()
         page.wait_for_timeout(400)
-        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 56 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
+        print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 68 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
 
         # ---------------------------------------------------------------- 7. écran large
         print("== 7. Sur un écran large")
@@ -167,7 +170,7 @@ try:
         fiche = page.locator("section.fiche").bounding_box()
         print("  la carte à gauche, la fiche à droite :", carte["x"] < 5 and fiche["x"] > carte["x"] + carte["width"] - 5, round(carte["width"]), round(fiche["x"]))
         print("  la carte tient dans la hauteur de la fenêtre :", carte["y"] + carte["height"] <= 800, round(carte["y"] + carte["height"]))
-        print("  56 étapes :", page.locator("button.etape").count() == 56)
+        print("  68 étapes :", page.locator("button.etape").count() == 68)
         # L'image est plus large que haute : sous elle, la mer continue jusqu'en bas de la fenêtre.
         # (Le navigateur garde le défilement d'avant le rechargement : on remonte d'abord.)
         page.evaluate("window.scrollTo(0, 0)")
@@ -261,19 +264,19 @@ try:
         print("  le bouton du Chimiodex ouvre l'album :", page.locator("main h2").first.inner_text() == "Ton Chimiodex" and "11 / 49 cartes" in texte())
         page.locator("main").get_by_role("button", name="Revenir à l'accueil", exact=True).click()
         page.wait_for_timeout(700)
-        print("  l'album ramène à la carte :", page.locator("button.etape").count() == 56)
+        print("  l'album ramène à la carte :", page.locator("button.etape").count() == 68)
 
         # « Tout effacer », dans la liste, vide aussi le Chimiodex.
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        print("  la liste compte les étapes du laboratoire :", "8 sur 45" in t and "11 cartes sur 49" in t)
+        print("  la liste compte les étapes du laboratoire :", "8 sur 46" in t and "11 cartes sur 49" in t)
         page.locator("button", has_text="Effacer le parcours").click()
         print("  la confirmation prévient pour les cartes :", "ton Chimiodex ne gardera que ses cartes de départ" in texte())
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
         gardees = json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CHIMIODEX))["cartes"]
-        print("  tout effacer rend les cinq cartes de départ :", "0 sur 45" in texte() and gardees == DEPART, gardees)
+        print("  tout effacer rend les cinq cartes de départ :", "0 sur 46" in texte() and gardees == DEPART, gardees)
 
         # Sur un écran large.
         page.set_viewport_size({"width": 1280, "height": 800})

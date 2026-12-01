@@ -103,9 +103,10 @@ describe("le monde du jeu", () => {
   const tous = LIGNES.flatMap((ligne) => ligne.episodes.map((e) => e.id));
 
   it("chaque épisode du jeu a une étape, une seule, et un pictogramme", () => {
-    // 27 épisodes, les 18 étapes de l'île du laboratoire (laboratoire.test.js) et les 11
-    // de l'île des parenthèses (parentheses.test.js).
-    expect(tous).toHaveLength(56);
+    // 27 épisodes, les 18 étapes de l'île du laboratoire (laboratoire.test.js), les 11
+    // de l'île des parenthèses (parentheses.test.js) et les 12 de l'île « Le poids de
+    // l'air », dont onze en construction (chantiers.test.js).
+    expect(tous).toHaveLength(68);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -124,9 +125,9 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : six étapes ouvertes, une par île", () => {
+  it("au tout début : sept étapes ouvertes, une par île", () => {
     const etats = etatsDuJeu([]);
-    expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["c1", "ep1", "m1", "p1", "v1", "x1"]);
+    expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["air1", "c1", "ep1", "m1", "p1", "v1", "x1"]);
   });
 
   it("sur l'île des parenthèses, la forme canonique est un embranchement après la huitième étape", () => {
@@ -136,10 +137,10 @@ describe("le monde du jeu", () => {
     expect(parentheses.precedente.p10).toBe("p9");
   });
 
-  it("vingt-six liens, tous entre deux épisodes de lignes différentes", () => {
+  it("vingt-huit liens, tous entre deux épisodes de lignes différentes", () => {
     // Vingt entre les quatre premières îles, trois qui partent du laboratoire, trois des
-    // parenthèses.
-    expect(LIENS).toHaveLength(26);
+    // parenthèses, deux de l'île de l'air.
+    expect(LIENS).toHaveLength(28);
     for (const lien of LIENS) {
       const [a, b] = lien.entre;
       expect(EPISODE[a], a).toBeDefined();
@@ -203,7 +204,7 @@ describe("les deux dispositions", () => {
       expect(dessin).not.toContain("NaN");
       expect(dessin).not.toContain("undefined");
       // Une pastille par épisode : un cercle de rayon 15,5.
-      expect(dessin.split('r="15.5"').length - 1).toBe(56);
+      expect(dessin.split('r="15.5"').length - 1).toBe(68);
     });
 
     it(nom + " : le nid a sa place sur l'île des parenthèses, à l'écart des pictogrammes", () => {
@@ -252,7 +253,7 @@ describe("les deux dispositions", () => {
       expect(jeune).not.toContain("NaN");
       expect(jeune).not.toContain("undefined");
       // Le reste de la carte ne change pas : une pastille par épisode.
-      expect(jeune.split('r="15.5"').length - 1).toBe(56);
+      expect(jeune.split('r="15.5"').length - 1).toBe(68);
     });
 
     it(nom + " : le pion se tient sur le sentier, juste avant l'étape", () => {

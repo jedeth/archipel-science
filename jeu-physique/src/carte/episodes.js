@@ -396,6 +396,87 @@ export const LIGNES = [
       }
     ],
   },
+  {
+    cle: "air",
+    nom: "Le poids de l'air",
+    // L'île de la pression (1er décembre 2026). Douze étapes, du verre retourné de l'école
+    // primaire au souffle qui aspire du lycée. Elles se construisent une par une : la liste
+    // de celles qui se jouent déjà est dans carte/chantiers.js.
+    episodes: [
+      {
+        id: "air1",
+        numero: "Étape 1",
+        titre: "Le verre retourné",
+        resume: "Un verre plein d'eau, une carte posée dessus. Retourne le tout : l'eau reste dans le verre. Cherche qui la retient, et avec quelle force."
+      },
+      {
+        id: "air2",
+        numero: "Étape 2",
+        titre: "Le bidon qui se froisse",
+        resume: "Un bidon de métal, un fond d'eau qui bout, un bouchon bien vissé. En refroidissant, le bidon s'écrase tout seul. Cherche ce qui l'écrase."
+      },
+      {
+        id: "air3",
+        numero: "Étape 3",
+        titre: "Seize chevaux",
+        resume: "Deux demi-boules de cuivre posées l'une contre l'autre, et seize chevaux pour les séparer. Aucune colle, aucun crochet : cherche ce qui les serre."
+      },
+      {
+        id: "air4",
+        numero: "Étape 4",
+        titre: "Eurêka",
+        resume: "Une couronne est-elle en or pur ? Il faut le savoir sans la fondre ni la rayer. Plonge-la dans l'eau, et pèse."
+      },
+      {
+        id: "air5",
+        numero: "Étape 5",
+        titre: "Flotte ou coule",
+        resume: "Une boule de pâte à modeler coule. La même pâte, en forme de barque, flotte. Cherche ce qui a changé."
+      },
+      {
+        id: "air6",
+        numero: "Étape 6",
+        titre: "Le clou et la raquette",
+        resume: "Un clou s'enfonce dans la planche, une raquette tient sur la neige. Compte la surface sur laquelle la force appuie."
+      },
+      {
+        id: "air7",
+        numero: "Étape 7",
+        titre: "La colonne de dix mètres",
+        resume: "Les pompes des fontainiers ne montent jamais l'eau plus haut qu'une dizaine de mètres. Remplace l'eau par un liquide bien plus lourd, et mesure la hauteur qui reste."
+      },
+      {
+        id: "air8",
+        numero: "Étape 8",
+        titre: "Plus profond, plus fort",
+        resume: "Un tonneau plein, un long tuyau très fin planté dessus. Quelques verres d'eau versés tout en haut suffiraient à le faire craquer. Qu'est-ce qui compte : la quantité d'eau, ou sa hauteur ?"
+      },
+      {
+        id: "air9",
+        numero: "Étape 9",
+        titre: "Le fond qui tombe",
+        resume: "Un tube ouvert, fermé en bas par un simple disque qui tient tout seul sous l'eau. Verse de l'eau dedans : à quel moment le fond tombe-t-il ?"
+      },
+      {
+        id: "air10",
+        numero: "Étape 10",
+        titre: "La seringue bouchée",
+        resume: "Bouche une seringue pleine d'air et pousse le piston. Plus l'air est serré, plus il résiste. Mesure, et cherche la règle."
+      },
+      {
+        id: "air11",
+        numero: "Étape 11",
+        titre: "La montagne et le ballon",
+        resume: "Le même instrument, lu au pied puis au sommet d'une montagne, ne dit pas la même chose. Monte avec lui, puis lâche un ballon et suis-le."
+      },
+      {
+        id: "air12",
+        numero: "Étape 12",
+        titre: "Le souffle qui aspire",
+        resume: "Souffle entre deux feuilles de papier : elles se rapprochent au lieu de s'écarter. Mesure ce que devient la poussée de l'air quand il file."
+      }
+    ],
+  },
 ];
 
 // Tous les épisodes dans un seul dictionnaire, pour retrouver un épisode par son nom :

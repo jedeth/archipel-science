@@ -60,9 +60,14 @@
   // ses dix-huit étapes (« x1 » à « x18 ») l'ouvrent toutes, chacune à son défi.
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
+  // L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) : douze étapes sont dessinées sur la
+  // carte (« air1 » à « air12 »), une seule a son écran pour l'instant. Les autres sont
+  // « en construction » : voir carte/chantiers.js.
+  import EpisodeAir1 from "./episodes/air1/EpisodeAir1.svelte";
   // L'ÎLE « LES PARENTHÈSES » (28 novembre 2026) : ses onze étapes (« p1 » à « p11 ») n'ont
   // pas d'écran dans ce jeu. Elles s'ouvrent dans l'appli qui a ouvert le jeu, l'hôte.
   import { gesteDeLEtape } from "./carte/parentheses.js";
+  import { estEnConstruction } from "./carte/chantiers.js";
   import { hote } from "./lib/hote.svelte.js";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
@@ -72,7 +77,7 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6 };
+  const EPISODES = { a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.
@@ -113,6 +118,9 @@
 
   // Le joueur choisit un épisode sur l'écran d'accueil.
   function ouvrir(episode) {
+    // Une étape en construction est dessinée sur la carte, mais elle n'a pas encore
+    // d'écran : on ne fait rien (la fiche de la carte n'offre d'ailleurs pas de bouton).
+    if (estEnConstruction(episode)) return;
     // Une étape de l'île des parenthèses (« p5 ») se joue chez l'hôte. On note d'abord
     // l'étape dans le carnet : au retour, la carte posera le pion dessus. Puis on quitte
     // le jeu pour l'atelier de la compétence. Sans hôte, il n'y a nulle part où aller :

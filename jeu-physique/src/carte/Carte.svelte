@@ -30,6 +30,10 @@
       lit sa réponse et ne tient aucun compte à elle ;
     - pour une étape pas encore dorée, la fiche dit où en est le joueur ;
     - sans hôte (dans l'APK), l'île est dessinée, mais sa fiche n'a pas de bouton.
+
+  L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) se construit étape par étape. Ses douze
+  étapes sont dessinées ; celles qui ne sont pas encore codées restent grises, et leur
+  fiche dit « en construction », sans bouton (voir chantiers.js).
 -->
 <script>
   import { onMount } from "svelte";
@@ -40,6 +44,7 @@
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
   import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
   import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
+  import { estEnConstruction } from "./chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { lireLaCollection } from "../lib/chimiodex-collection.js";
@@ -126,7 +131,8 @@
       nom,
       gauche: (place.x / monde.largeur) * 100,
       haut: (place.y / monde.hauteur) * 100,
-      voix: EPISODE[nom].titre + ", " + MOTS[etats[nom]],   // ce que lit un lecteur d'écran
+      // Ce que lit un lecteur d'écran : le titre, puis l'état.
+      voix: EPISODE[nom].titre + ", " + (estEnConstruction(nom) ? "en construction" : MOTS[etats[nom]]),
     })),
   );
 
@@ -157,20 +163,25 @@
     const avant = ile.precedente[choix];
     // Une étape des parenthèses, et pas d'hôte pour la jouer.
     const ailleurs = estUneEtapeDesParentheses(choix) && !hote.present;
+    // Une étape dessinée sur la carte, mais pas encore codée (voir chantiers.js).
+    const enConstruction = estEnConstruction(choix);
     return {
       titre: episode.titre,
       resume: paysage ? episode.resume : accroche(episode.resume),
       ile: ile.nom,
       couleur: ile.couleurDuTexte,
-      etat: MOTS[etat],
+      etat: enConstruction ? "en construction" : MOTS[etat],
       bouton: etat === "traverse" ? "Rejouer" : etat === "ouvert" ? "Jouer" : "Essayer quand même",
       // Pour une étape en vue : le titre de l'épisode qu'il reste à traverser avant.
-      manque: etat === "envue" && !ailleurs ? EPISODE[avant].titre : null,
+      // Rien à dire d'une étape en construction : traverser celle d'avant n'y changerait rien.
+      manque: etat === "envue" && !ailleurs && !enConstruction ? EPISODE[avant].titre : null,
       // Pour une étape des parenthèses pas encore dorée : « 7 réussites sur tes 10
       // dernières réponses », ou null.
       compte: compteDeLEtape(choix, hote.lecture),
       // Vrai si l'étape ne peut pas se jouer ici : la fiche le dit, sans bouton.
       ailleurs,
+      // Vrai si l'étape n'est pas encore codée : la fiche le dit, sans bouton.
+      enConstruction,
       // La carte à collectionner de cette étape, si elle est gagnée ; sinon null.
       carte: gagnees.includes(choix) ? carteDeLEtape(choix) : null,
     };
@@ -340,7 +351,10 @@
         <span class="mots-de-la-carte">Tu as gagné sa carte.<br /><span class="voir">Voir la carte</span></span>
       </button>
     {/if}
-    {#if fiche.ailleurs}
+    {#if fiche.enConstruction}
+      <!-- L'étape n'est pas encore codée : pas de bouton, on le dit. -->
+      <p class="ailleurs">Cette étape est en construction. Elle arrivera bientôt.</p>
+    {:else if fiche.ailleurs}
       <!-- Dans l'APK, ou le jeu ouvert seul : pas de bouton, on dit où l'île se joue. -->
       <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
     {:else}

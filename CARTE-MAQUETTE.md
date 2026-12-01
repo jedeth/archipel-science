@@ -288,3 +288,20 @@ Laissé tel quel, et connu :
 - la figure de la carte 9 est un schéma, pas une aire à l'échelle ;
 - sur la carte 5, la cote du bas frôle le cadre ;
 - les trois composants de cette branche n'ont pas de test à eux : ils sont couverts par l'essai joué dans un navigateur.
+
+## 12. L'île « Le poids de l'air » (1er décembre 2026)
+
+**Ce que Jérôme a décidé** le 1er décembre : construire dans le jeu une première île de l'ébauche « L'océan des notions », celle de la pression. Le scénario est dans `LIGNE-AIR.md`.
+
+**Ce qui est codé**, branche `ile-le-poids-de-l-air` :
+
+- une septième île, indigo, sous l'île des parenthèses sur un téléphone et à sa droite sur un écran large. Une manche à air à l'entrée, un ballon au-dessus du sommet ;
+- **douze étapes dessinées, une seule qui se joue** : « Le verre retourné ». Les onze autres sont « en construction » : grises sur la carte, une fiche sans bouton, absentes de la liste. La règle est dans `src/carte/chantiers.js` ;
+- deux ponts : la première étape avec « Le son a besoin d'air », la deuxième avec « La buée sous la casserole ». La carte a donc vingt-huit liens ;
+- la carte dessine 68 étapes. La liste compte « sur 46 » quand le jeu est seul, « sur 57 » dans l'appli de la famille.
+
+**Choix faits sans validation** : ils sont listés dans `LIGNE-AIR.md`, section 6. Le principal : montrer toute l'île dès maintenant, plutôt qu'une étape à la fois.
+
+**Sur un écran large**, sept îles côte à côte : la carte rapetisse encore. La carte « en mers, puis archipels, puis îles », validée par Jérôme le 1er décembre, n'est pas construite.
+
+**Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_carte.py`, `essais/jouer_parentheses.py` et `essais/jouer_air1.py`, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.
