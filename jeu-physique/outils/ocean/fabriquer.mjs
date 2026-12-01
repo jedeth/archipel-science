@@ -1,0 +1,157 @@
+/*
+  LA FABRIQUE DE L'OCÉAN
+  ======================
+  « L'océan des notions » est né comme une ébauche : une grande page où Jérôme a choisi
+  les îles, leurs étapes et leurs cartes à collectionner. Les fichiers de cette ébauche sont
+  rangés à côté, dans le dossier « sources ». Ils ne sont pas écrits pour le jeu : ce sont
+  des scripts qui remplissent de grands tableaux (MATHS, PHYSIQUE, PRIMAIRE…).
+
+  Ce programme les lit, garde ce qui sert au jeu, et écrit trois fichiers dans src/ocean :
+
+    catalogue.js : les mers, les archipels, les îles et leurs étapes ;
+    cartes.js    : le texte des cartes « dès le primaire » (titre, règle, phrase) ;
+    figures.js   : le dessin de chaque carte, et les dégradés que ces dessins utilisent.
+
+  POUR LE RELANCER (après une retouche dans « sources ») :
+
+      cd jeu-physique
+      node outils/ocean/fabriquer.mjs
+
+  Un test (src/ocean/fabrique.test.js) refait le travail en mémoire et vérifie que les
+  trois fichiers enregistrés sont bien ceux que la fabrique écrirait aujourd'hui.
+
+  QUELLES ÎLES ? Celles qui ont au moins une carte « dès le primaire », et celles qui sont
+  déjà dans le jeu. Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
+  sont des îles « dans la brume ».
+*/
+import { readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ICI = dirname(fileURLToPath(import.meta.url));
+const SOURCES = join(ICI, "sources");
+const SORTIE = join(ICI, "..", "..", "src", "ocean");
+
+// L'ordre compte : chaque fichier se sert de ce que les précédents ont défini.
+const FICHIERS = [
+  "monde.js", "iles-maths.js", "iles-physique.js", "iles-chimie.js",
+  "large-1.js", "large-2.js", "large-3.js", "machines.js", "humour.js",
+  "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
+  "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
+];
+
+// Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
+// l'ébauche (moteur.js), qui n'est pas repris ici : on les redit.
+const MERS = [
+  { cle: "ecole", nom: "La mer d'école", sous: "du primaire au bac" },
+  { cle: "barre", nom: "La barre du bac", sous: "terminale, maths expertes" },
+  { cle: "large", nom: "Le grand large", sous: "bac + 1 à bac + 3" },
+  { cle: "machines", nom: "La mer des machines", sous: "l'informatique, à tout âge" },
+];
+
+/*
+  Lit les fichiers de l'ébauche et rend ses grands tableaux.
+  Les fichiers sont mis bout à bout dans une seule fonction, comme l'ébauche les mettait
+  bout à bout dans une seule page. La dernière ligne rend ce qu'on veut garder.
+*/
+function lireLEbauche() {
+  const code = FICHIERS.map((f) => readFileSync(join(SOURCES, f), "utf8")).join("\n");
+  const rendre = "\nreturn { ARCHIPELS, POS, EXISTANTES, MATHS, PHYSIQUE, CHIMIE, EXPERTS, MATHS_LARGE, PHYS_LARGE, CHIM_LARGE, MACHINES, REGISTRES };";
+  return new Function(code + rendre)();
+}
+
+// Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.
+const ecrire = (valeur) => JSON.stringify(valeur);
+
+/*
+  Fabrique le contenu des trois fichiers.
+  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…" }
+*/
+export function fabriquer() {
+  const e = lireLEbauche();
+  const toutes = Object.assign({}, e.EXISTANTES, e.MATHS, e.PHYSIQUE, e.CHIMIE, e.EXPERTS, e.MATHS_LARGE, e.PHYS_LARGE, e.CHIM_LARGE, e.MACHINES);
+
+  // ---- Les cartes du primaire : celles dont le titre est celui d'une étape de niveau « P ».
+  const iles = [];      // les îles gardées
+  const cartes = [];    // le texte des cartes
+  const figures = [];   // [clé de la carte, dessin]
+  const brume = {};     // archipel → nombre d'îles qu'on ne garde pas
+  for (const [cle, ile] of Object.entries(toutes)) {
+    const duPrimaire = [];
+    if (!ile.deja) {
+      ile.etapes.forEach(([titre, , niveau], i) => {
+        if (niveau !== "P") return;
+        const carte = (ile.cartes ?? []).find((c) => c.t === titre);
+        if (carte !== undefined) duPrimaire.push([i + 1, carte]);
+      });
+    }
+    if (!ile.deja && duPrimaire.length === 0) {
+      brume[ile.arch] = (brume[ile.arch] ?? 0) + 1;
+      continue;
+    }
+    const [x, y] = e.POS[cle];
+    iles.push({
+      cle,
+      nom: ile.nom,
+      archipel: ile.arch,
+      symbole: ile.sym,
+      couleur: ile.k ?? e.ARCHIPELS[ile.arch].k,
+      place: [x, y],
+      sous: ile.sous,
+      idee: ile.idee,
+      // Une île déjà dans le jeu a ses étapes dans le jeu (carte/episodes.js) : on ne les redit pas.
+      jeu: ile.deja ? null : ile.jeu,
+      famille: ile.deja ? null : ile.fais[0],
+      etapes: ile.deja ? null : ile.etapes.map(([titre, notion, niveau]) => ({ titre, notion, niveau })),
+    });
+    for (const [numero, c] of duPrimaire) {
+      const nom = cle + numero;   // le nom de l'étape, comme dans le jeu : « air1 », « parts3 »
+      cartes.push({ etape: nom, ile: cle, numero, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p });
+      figures.push([nom, c.f]);
+    }
+  }
+
+  // ---- Les archipels, dans l'ordre de l'ébauche. La boîte dit où l'archipel se tient sur la grande carte.
+  const archipels = Object.entries(e.ARCHIPELS).map(([cle, a]) => ({
+    cle, nom: a.nom, couleur: a.k, mer: a.mer ?? "ecole", champ: a.champ, boite: a.boite,
+    iles: iles.filter((i) => i.archipel === cle).map((i) => i.cle),
+    brume: brume[cle] ?? 0,
+  }));
+
+  // ---- Les formes d'humour qui servent : la rubrique du verso et la couleur de sa case.
+  const formes = {};
+  for (const c of cartes) formes[c.forme] = { nom: e.REGISTRES[c.forme].nom, rubrique: e.REGISTRES[c.forme].rubrique, fond: e.REGISTRES[c.forme].fond };
+
+  const entete = (quoi) =>
+    `/*\n  ${quoi}\n\n  FICHIER FABRIQUÉ : ne pas le retoucher à la main. Il est écrit par\n  outils/ocean/fabriquer.mjs à partir de l'ébauche rangée dans outils/ocean/sources.\n  Pour changer quelque chose : corriger la source, puis relancer la fabrique.\n*/\n`;
+  const liste = (nom, lignes) => `export const ${nom} = [\n${lignes.map((l) => "  " + ecrire(l) + ",\n").join("")}];\n`;
+
+  const catalogue =
+    entete("LE CATALOGUE DE L'OCÉAN : les mers, les archipels, les îles et leurs étapes.") +
+    "\n// Les quatre mers, du nord au sud.\n" + liste("MERS", MERS) +
+    "\n// Les archipels. « iles » : les îles gardées ; « brume » : le nombre d'îles pas encore préparées.\n" + liste("ARCHIPELS", archipels) +
+    "\n// Les îles. Niveau d'une étape : P primaire, C collège, L lycée, X terminale experte, U1 à U3 après le bac.\n" + liste("ILES", iles);
+
+  const textes =
+    entete("LES CARTES « DÈS LE PRIMAIRE » : ce que chaque carte dit. Son dessin est dans figures.js.") +
+    "\n// Une carte par étape du primaire. « forme » : la forme d'humour de sa phrase (voir FORMES).\n" + liste("CARTES", cartes) +
+    "\n// Les formes d'humour : le titre de la case du verso, et sa couleur.\n" +
+    `export const FORMES = {\n${Object.entries(formes).map(([k, v]) => `  ${k}: ${ecrire(v)},\n`).join("")}};\n`;
+
+  const dessins =
+    entete("LES DESSINS DES CARTES « DÈS LE PRIMAIRE ». Chaque dessin tient dans un cadre de 320 sur 200.") +
+    "\n// Les dégradés (papier, ciel, métal, reflets…) que les dessins appellent par leur nom : url(#p-papier).\n" +
+    `export const DEGRADES = ${ecrire(readFileSync(join(SOURCES, "degrades.svg"), "utf8").split("\n").map((l) => l.trim()).join(""))};\n` +
+    "\n// Le dessin de chaque carte, rangé sous le nom de son étape.\n" +
+    `export const FIGURES = {\n${figures.map(([k, f]) => `  ${k}: ${ecrire(f)},\n`).join("")}};\n`;
+
+  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins };
+}
+
+// Lancé comme un programme (et non lu par le test) : on écrit les fichiers.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const [nom, contenu] of Object.entries(fabriquer())) {
+    writeFileSync(join(SORTIE, nom), contenu);
+    console.log(nom, ":", contenu.length, "caractères");
+  }
+}

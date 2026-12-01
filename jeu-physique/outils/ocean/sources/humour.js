@@ -1,0 +1,72 @@
+// Les formes d'humour du dos des cartes. Version 1 : une seule rubrique, « Pour s'en souvenir ». Version 2 : neuf formes, et jamais deux fois la même sur une île.
+const REGISTRES = {
+  pince: { nom: "Le pince-sans-rire", rubrique: "Pour s'en souvenir", fond: "#fff3d6" },
+  absurde: { nom: "L'absurde tranquille", rubrique: "Vu de travers", fond: "#ffe9d2" },
+  pique: { nom: "La petite pique", rubrique: "Entre nous", fond: "#fde3e6" },
+  histoire: { nom: "L'anecdote d'histoire", rubrique: "Petite histoire", fond: "#f1e4c6" },
+  defi: { nom: "Le défi à faire", rubrique: "À essayer ce soir", fond: "#dff2e3" },
+  question: { nom: "La question ouverte", rubrique: "La question qui reste", fond: "#e1ecfb" },
+  chiffre: { nom: "Le chiffre fou", rubrique: "Le chiffre fou", fond: "#fff3d6" },
+  voix: { nom: "L'objet qui parle", rubrique: "L'objet a la parole", fond: "#efe3f8" },
+  annonce: { nom: "La petite annonce", rubrique: "Petite annonce", fond: "#efeee6" },
+};
+// Pour chaque carte de la version 1 : sa forme, et sa phrase si elle a été réécrite (null : la phrase du 30 novembre est gardée).
+const TONS = {
+  "Deux pizzas, la même faim": ["pince", null], "Les restes du frigo": ["absurde", null],
+  "L'ascenseur": ["absurde", null],
+  "Moins par moins": ["histoire", "En 628, le mathématicien indien Brahmagupta écrit la règle avec des mots d'argent : le produit de deux dettes est une fortune. Personne n'a fait plus court depuis."],
+  "Le nombre caché": ["absurde", null], "Les soldes qui mentent": ["pique", null],
+  "Les nombres têtus": ["annonce", "Nombre premier, 7, cherche diviseur pour partage équitable. A déjà essayé 2, 3, 4, 5 et 6. Sérieux s'abstenir : il n'y en a pas."],
+  "Le plus grand carreau": ["pince", null],
+  "L'échiquier du roi": ["pique", null], "Le nombre en valise": ["absurde", null],
+  "La corde à treize nœuds": ["defi", "Prends une ficelle. Fais treize nœuds à écarts égaux : cela donne douze intervalles. Tends-la en triangle de côtés 3, 4 et 5. Glisse le coin d'une feuille dans l'angle."],
+  "Le carré penché": ["voix", "« Je suis la racine de 2. Mes décimales ne finissent jamais et ne se répètent pas. On m'appelle irrationnel. Je trouve ça blessant. »"],
+  "La même chose des deux côtés": ["pince", null], "Deux inconnues, deux indices": ["absurde", null],
+  "Devine mon nombre": ["chiffre", "Vingt questions suffisent pour trouver un nombre entre 1 et un million. En proposant 1, puis 2, puis 3, il en faut jusqu'à un million. Prévoyez un goûter."],
+  "Si… alors…": ["pince", null],
+  "Les trois coins déchirés": ["pique", null],
+  "Le cercle voit tout": ["histoire", "On attribue la découverte à Thalès, il y a vingt-six siècles. La légende dit qu'il a offert un bœuf aux dieux pour fêter ça. Le bœuf n'a pas donné son avis."],
+  "Le tour de la roue": ["defi", "Enroule une ficelle autour d'une casserole. Reporte-la sur sa largeur : elle y tient trois fois, et il reste un petit bout. Essaie avec une assiette. Même petit bout."],
+  "Le géant ne tient pas debout": ["histoire", "Galilée l'écrit en 1638 : un géant aurait besoin d'os si épais qu'il ne ressemblerait plus à un homme. Les contes n'ont jamais corrigé."],
+  "Trois pas à l'est, deux au nord": ["pince", null],
+  "L'équerre invisible": ["question", "Deux flèches sont perpendiculaires quand ce petit calcul tombe sur zéro. Et quand il tombe sur autre chose, que mesure-t-il ?"],
+  "Le sept gagne": ["pique", null],
+  "Les trois portes": ["histoire", "En 1990, une chroniqueuse américaine publie la bonne réponse. Elle reçoit près de dix mille lettres pour lui dire qu'elle se trompe, dont beaucoup de professeurs. Elle avait raison."],
+  "Le milliardaire entre dans le café": ["absurde", null], "Le graphique menteur": ["pince", null],
+  "L'écolier qui additionnait vite": ["histoire", "On raconte que l'écolier s'appelait Gauss, vers 1785. Le maître voulait une heure de calme. Il ne l'a pas eue."],
+  "Le nénuphar": ["pince", null],
+  "Le zoom qui redresse": ["pince", null], "La plus grande boîte": ["absurde", null],
+  "Les intérêts des intérêts": ["chiffre", "À 7 % par an, une somme double en dix ans. En un siècle, elle est multipliée par près de neuf cents. Le plus dur est d'attendre."],
+  "La règle qui multiplie en additionnant": ["histoire", null],
+  "La nacelle": ["defi", "Colle une gommette au bord d'une assiette. Fais tourner l'assiette et regarde-la par la tranche. La gommette ne tourne plus : elle va et vient. Ce va-et-vient est un sinus."],
+  "Le tour en rayons": ["pique", null],
+  "Le marteau et la plume": ["absurde", null], "Un, trois, cinq, sept": ["histoire", null],
+  "Soulever le monde": ["histoire", null], "Le skate et le mur": ["pique", null],
+  "L'ombre du bâton": ["histoire", null], "Le canon sur la montagne": ["absurde", null],
+  "Le bidon qui se froisse": ["pince", null], "Seize chevaux": ["histoire", null],
+  "Eurêka": ["defi", "Fais flotter un bol dans un saladier d'eau et marque le niveau au feutre. Charge le bol de billes : le niveau monte. Chaque bille déplace son poids d'eau."],
+  "L'eau qui refuse de chauffer": ["absurde", null],
+  "Le froid a un fond": ["chiffre", "−273,15 °C. On ne peut pas descendre plus bas. Des laboratoires s'en approchent à moins d'un milliardième de degré, sans jamais y arriver."],
+  "La guirlande de Noël": ["absurde", null], "Le frein": ["pince", null],
+  "L'aimant cassé": ["pique", null], "Bouger pour allumer": ["pince", null],
+  "La paille cassée": ["pique", null], "Sept couleurs dans le blanc": ["histoire", null],
+  "La couleur qui arrache": ["pince", null],
+  "L'escalier de l'atome": ["defi", "Avec un adulte : quelques grains de sel dans la flamme bleue d'une gazinière. Elle vire au jaune orangé. C'est la signature du sodium, celle des vieux lampadaires."],
+  "L'encre qui grimpe": ["pique", null], "Le verre à étages": ["absurde", null],
+  "Presque rien dedans": ["pince", null],
+  "Les cases vides": ["histoire", "En 1871, Mendeleïev décrit trois éléments que personne n'a jamais vus. Le gallium arrive en 1875, le scandium en 1879, le germanium en 1886. Les cases les attendaient."],
+  "Mille dés": ["pince", null], "Coller les petits": ["chiffre", null],
+  "Le paquet géant": ["chiffre", null], "Le pain qui manque": ["pince", null],
+  "La potion qui change de couleur": ["pince", null], "Dix fois plus à chaque marche": ["chiffre", null],
+  "Le clou qui rougit": ["absurde", null],
+  "Deux métaux dans un citron": ["histoire", "En 1800, Volta empile des rondelles de deux métaux, séparées par du carton mouillé d'eau salée. Un empilement, donc une pile : le mot est resté."],
+  "Les mêmes pièces, un autre meuble": ["absurde", null], "L'odeur de banane": ["pique", null],
+  "La course des comprimés": ["pince", null], "Le match nul": ["absurde", null],
+};
+let REECRITES = 0;
+for (const groupe of [MATHS, PHYSIQUE, CHIMIE]) for (const ile of Object.values(groupe)) for (const c of ile.cartes) {
+  const ton = TONS[c.t];
+  if (!ton) continue;
+  c.v = ton[0];
+  if (ton[1]) { c.p = ton[1]; REECRITES++; }
+}
