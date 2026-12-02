@@ -5,8 +5,9 @@
   2026 : les fractions, les nombres relatifs, la proportionnalité, les nombres premiers,
   les puissances, les racines carrées. Quarante-sept étapes en tout.
 
-  AUCUNE DE CES ÉTAPES N'EST ENCORE CODÉE. Elles sont toutes « en construction » (voir
-  chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
+  CINQ DE CES ÉTAPES SE JOUENT : les cinq du primaire de « Les parts du gâteau », depuis
+  le 2 décembre 2026 au soir (src/episodes/parts/). Les 42 autres sont « en construction »
+  (voir chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
 
   D'OÙ VIENNENT LES TEXTES
     - id et titre : ceux de l'océan (src/ocean/catalogue.js). Le nom d'une étape est la
