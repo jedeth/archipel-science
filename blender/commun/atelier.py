@@ -1,0 +1,547 @@
+"""
+L'ATELIER : TOUT CE QUI PARLE À BLENDER
+=======================================
+Les autres fichiers du dossier commun/ ne font que des calculs. Celui-ci est le seul à donner
+des ordres à Blender, par le module « bpy » (Blender Python). Il ne marche donc que dans
+Blender. Chaque figure s'en sert de la même façon :
+
+    def construire(opts):
+        atelier.decor()                       # le fond crème
+        atelier.eclairage(opts)               # les lampes
+        atelier.camera(...)                   # le cadrage
+        bille = atelier.objet("bille", geo.sphere(0.2), atelier.matiere("rouge", "#d6453d"))
+
+        def poser(u):                         # u va de 0 à 1 le long de la boucle
+            atelier.deplacer(bille, (math.cos(2 * math.pi * u), 0, 0))
+
+        return atelier.Figure(poser, images=96)
+
+    atelier.lancer("ma_figure", construire)
+
+BLENDER CHANGE D'UNE VERSION À L'AUTRE. Quelques réglages ont changé de nom entre les
+versions 3.6, 4.2 et 5. Pour ceux-là on passe par _essayer() : le réglage est posé s'il
+existe, ignoré sinon. La figure sort donc toujours, au pire avec un réglage en moins.
+"""
+import argparse
+import math
+import os
+import sys
+import time
+
+import bpy
+from mathutils import Vector
+
+from . import geometrie as geo
+
+# ---- La palette : les couleurs du jeu ------------------------------------------------------------
+CREME = "#fdf8ee"        # le papier du jeu
+ENCRE = "#3a3f47"        # le gris sombre du carbone, pour tout ce qui est « dessiné »
+ROUGE = "#d6453d"        # l'oxygène
+BLEU = "#3f6fd1"         # l'azote
+VERT = "#3fae49"         # le chlore
+BLANC = "#f4f4f4"        # l'hydrogène
+OR = "#e0a526"
+BOIS = "#b9824f"
+ACIER = "#c9ced6"
+EAU = "#3d9be0"
+
+DOSSIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # le dossier blender/
+
+# Sous Windows, la console ne connaît pas toujours tous les caractères (« − », « ₂ »). On lui
+# demande de les remplacer par « ? » plutôt que d'arrêter le programme sur une erreur.
+for _flux in (sys.stdout, sys.stderr):
+    try:
+        _flux.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+
+def _essayer(chose, reglage, valeur):
+    """Pose un réglage s'il existe dans cette version de Blender. Rend True si c'est fait."""
+    if not hasattr(chose, reglage):
+        return False
+    try:
+        setattr(chose, reglage, valeur)
+        return True
+    except (TypeError, AttributeError, ValueError, RuntimeError):
+        return False
+
+
+def scene():
+    return bpy.context.scene
+
+
+# ---- Les options de la ligne de commande ----------------------------------------------------------
+
+def options(description="", ajouts=None):
+    """Lit ce qui suit « -- » sur la ligne de commande. Tout ce qui est avant est pour Blender,
+    tout ce qui est après est pour nous :
+
+        blender --background --python 02_pendule.py -- --animation --essai
+
+    « ajouts » est une fonction qui reçoit le lecteur d'options et y ajoute celles de la figure."""
+    arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    lecteur = argparse.ArgumentParser(
+        prog="blender --background --python <figure>.py --",
+        description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
+    lecteur.add_argument("--animation", action="store_true",
+                         help="rendre toute la boucle, une image PNG par instant")
+    lecteur.add_argument("--video", action="store_true",
+                         help="rendre toute la boucle dans un fichier MP4 (si Blender sait le faire)")
+    lecteur.add_argument("--essai", action="store_true",
+                         help="brouillon rapide : image deux fois plus petite, une image sur quatre")
+    lecteur.add_argument("--taille", default=None,
+                         help="largeur x hauteur, en pixels (1200x900, sauf si la figure propose mieux)")
+    lecteur.add_argument("--moteur", choices=("eevee", "cycles"), default="eevee",
+                         help="eevee : rapide ; cycles : plus lent, ombres et verre plus justes")
+    lecteur.add_argument("--echantillons", type=int, default=0,
+                         help="nombre de passes par image (plus il y en a, plus c'est lisse)")
+    lecteur.add_argument("--images", type=int, default=0, help="nombre d'images de la boucle")
+    lecteur.add_argument("--instant", type=float, default=None,
+                         help="pour l'image fixe : le moment de la boucle, de 0 à 1")
+    lecteur.add_argument("--transparent", action="store_true",
+                         help="sans décor : fond transparent (pour poser l'image sur une carte)")
+    lecteur.add_argument("--lumiere", type=float, default=1.0,
+                         help="multiplie la force de toutes les lampes (0.5 : deux fois moins)")
+    lecteur.add_argument("--couleurs", choices=("standard", "filmic", "agx"), default="standard",
+                         help="standard : les couleurs du jeu, telles quelles")
+    lecteur.add_argument("--sortie", default=os.path.join(DOSSIER, "rendus"),
+                         help="le dossier où ranger les images")
+    lecteur.add_argument("--blend", action="store_true",
+                         help="enregistrer aussi la scène dans un fichier .blend")
+    if ajouts:
+        ajouts(lecteur)
+    opts, inconnues = lecteur.parse_known_args(arguments)
+    if inconnues:
+        print("Options ignorées par cette figure :", " ".join(inconnues))
+    opts.taille_choisie = opts.taille is not None             # voir cadre(), plus bas
+    try:
+        largeur, hauteur = (int(v) for v in (opts.taille or "1200x900").lower().split("x"))
+    except ValueError:
+        raise SystemExit("--taille s'écrit comme 1200x900")
+    opts.largeur, opts.hauteur = largeur, hauteur
+    return opts
+
+
+# ---- Repartir d'une scène vide --------------------------------------------------------------------
+
+def vider():
+    """Retire tout ce que contient la scène : le cube, la lampe et la caméra de départ, ou la
+    figure précédente."""
+    en_fenetre = not bpy.app.background
+    if en_fenetre and bpy.data.filepath and "figure_molina" not in scene().keys():
+        raise RuntimeError(
+            "Ce fichier .blend est enregistré et ne vient pas de ces scripts : je ne le vide "
+            "pas. Ouvrir un fichier neuf (Fichier, Nouveau) puis relancer.")
+    for liste in (bpy.app.handlers.frame_change_pre,):
+        for fonction in list(liste):
+            if getattr(fonction, "__name__", "") == "_poser_la_figure":
+                liste.remove(fonction)
+    for chose in list(bpy.data.objects):
+        bpy.data.objects.remove(chose, do_unlink=True)
+    # Les maillages, matières et lampes restés sans objet ne servent plus à rien.
+    for tiroir in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
+        for chose in list(tiroir):
+            if chose.users == 0:
+                tiroir.remove(chose)
+
+
+# ---- Les matières ----------------------------------------------------------------------------------
+
+def _entree(noeud, noms, valeur):
+    """Règle une entrée d'un nœud de matière. Certaines ont changé de nom avec Blender 4 :
+    on donne donc plusieurs noms, le premier qui existe est le bon."""
+    for nom in noms:
+        prise = noeud.inputs.get(nom)
+        if prise is not None:
+            return _essayer(prise, "default_value", valeur)
+    return False
+
+
+def matiere(nom, hexa, rugosite=0.5, metal=0.0, alpha=1.0, lumiere=0.0, ombre=True):
+    """Une matière : ce qui donne sa couleur et son aspect à un objet.
+
+    hexa     : la couleur, écrite comme sur le web ;
+    rugosite : 0 = miroir, 1 = craie ;
+    metal    : 1 pour l'acier ou l'or ;
+    alpha    : 1 = opaque, 0.2 = verre presque invisible ;
+    lumiere  : au-dessus de 0, l'objet brille par lui-même ;
+    ombre    : False pour une vitre, qui ne doit pas faire d'ombre."""
+    mat = bpy.data.materials.new(nom)
+    mat.diffuse_color = geo.couleur(hexa, alpha)            # la couleur dans la vue de travail
+    _essayer(mat, "use_nodes", True)
+    arbre = mat.node_tree
+    if arbre is None:
+        return mat
+    # On repart de zéro, et on retrouve les nœuds par leur type : leur nom est traduit quand
+    # Blender est en français, pas leur type.
+    arbre.nodes.clear()
+    aspect = arbre.nodes.new("ShaderNodeBsdfPrincipled")
+    sortie = arbre.nodes.new("ShaderNodeOutputMaterial")
+    arbre.links.new(aspect.outputs[0], sortie.inputs[0])
+    _entree(aspect, ["Base Color"], geo.couleur(hexa))
+    _entree(aspect, ["Roughness"], rugosite)
+    _entree(aspect, ["Metallic"], metal)
+    if lumiere > 0:
+        _entree(aspect, ["Emission Color", "Emission"], geo.couleur(hexa))
+        _entree(aspect, ["Emission Strength"], lumiere)
+    if alpha < 1:
+        _entree(aspect, ["Alpha"], alpha)
+        # Transparence « tramée » : un pixel sur deux, un sur cinq... selon alpha. Elle ne
+        # demande aucun tri des objets et marche dans les deux moteurs.
+        _essayer(mat, "surface_render_method", "DITHERED")      # Blender 4.2 et suivants
+        _essayer(mat, "blend_method", "HASHED")                 # Blender 3 et 4.1
+        _essayer(mat, "shadow_method", "HASHED")
+    if not ombre:
+        _essayer(mat, "shadow_method", "NONE")                  # Blender 3 et 4.1
+        mat["sans_ombre"] = True                                # lu par objet(), plus bas
+    return mat
+
+
+# ---- Les objets ------------------------------------------------------------------------------------
+
+def _remplir(maillage_blender, maillage):
+    sommets, faces = maillage
+    maillage_blender.from_pydata([tuple(p) for p in sommets], [], [tuple(f) for f in faces])
+    # Toutes les faces sont « lissées » : Blender arrondit là où des faces partagent un
+    # sommet. Les arêtes vives ont des sommets en double (voir geometrie.py).
+    maillage_blender.polygons.foreach_set("use_smooth", [True] * len(faces))
+    maillage_blender.update()
+
+
+def objet(nom, maillage, mat=None, parent=None):
+    """Fabrique un objet Blender à partir d'un maillage de geometrie.py et le met en scène."""
+    donnees = bpy.data.meshes.new(nom)
+    _remplir(donnees, maillage)
+    chose = bpy.data.objects.new(nom, donnees)
+    scene().collection.objects.link(chose)
+    if mat is not None:
+        donnees.materials.append(mat)
+        if "sans_ombre" in mat.keys():
+            _essayer(chose, "visible_shadow", False)
+    if parent is not None:
+        chose.parent = parent
+    return chose
+
+
+def remplacer(chose, maillage):
+    """Donne une nouvelle forme à un objet. Sert aux formes qui changent d'une image à
+    l'autre : un ressort qui s'étire, un fil qui suit une bille."""
+    donnees = chose.data
+    donnees.clear_geometry()                                # garde la matière
+    _remplir(donnees, maillage)
+
+
+def onduler(chose, sommets):
+    """Déplace les sommets d'un objet sans toucher à ses faces. Plus rapide que remplacer()
+    quand seule la place des points change : une surface d'eau."""
+    plat = [v for p in sommets for v in p]
+    chose.data.vertices.foreach_set("co", plat)
+    chose.data.update()
+
+
+def copie(chose, nom):
+    """Un second objet qui partage la forme et la matière du premier (une autre bille)."""
+    jumeau = bpy.data.objects.new(nom, chose.data)
+    scene().collection.objects.link(jumeau)
+    return jumeau
+
+
+def vide(nom, position=(0.0, 0.0, 0.0), parent=None):
+    """Un objet sans forme : un simple repère, auquel on peut accrocher d'autres objets ou
+    que la caméra peut viser."""
+    chose = bpy.data.objects.new(nom, None)
+    chose.location = position
+    scene().collection.objects.link(chose)
+    if parent is not None:
+        chose.parent = parent
+    return chose
+
+
+def deplacer(chose, position):
+    chose.location = position
+
+
+def tourner(chose, angle, axe="z"):
+    """Tourne l'objet autour d'un de ses axes (angle en radians)."""
+    rang = "xyz".index(axe)
+    angles = [0.0, 0.0, 0.0]
+    angles[rang] = angle
+    chose.rotation_euler = angles
+
+
+def montrer(chose, oui):
+    """Fait apparaître ou disparaître un objet, à l'écran comme au rendu."""
+    chose.hide_render = not oui
+    chose.hide_viewport = not oui
+
+
+# ---- Le décor, la lumière, la caméra -----------------------------------------------------------------
+
+def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, couleur=CREME):
+    """Le fond des photographes : une grande feuille qui sert de sol, puis remonte en mur par
+    un arrondi. Sans coin, pas de ligne d'horizon : l'objet semble posé sur la page.
+
+    sol  : la hauteur du sol ;   fond : la distance du mur, derrière la figure."""
+    if getattr(scene().render, "film_transparent", False):
+        return None                                          # option --transparent : pas de décor
+    profil = [(-avant, sol), (fond - rayon, sol)]
+    for i in range(1, 13):
+        a = math.pi / 2 * i / 12
+        profil.append((fond - rayon + rayon * math.sin(a), sol + rayon - rayon * math.cos(a)))
+    profil.append((fond, sol + hauteur))
+    sommets, faces = [], []
+    for y, z in profil:
+        sommets += [(-largeur / 2, y, z), (largeur / 2, y, z)]
+    for k in range(len(profil) - 1):
+        faces.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
+    return objet("decor", (sommets, faces), matiere("papier", couleur, rugosite=0.95))
+
+
+def _viser(chose, vers):
+    """Oriente un objet pour que son axe Z local pointe dans la direction « vers »."""
+    chose.rotation_euler = Vector(vers).to_track_quat("Z", "Y").to_euler()
+
+
+def soleil(nom, vers_la_lampe, force, flou=8.0, ombre=True, couleur="#ffffff"):
+    """Une lampe de type soleil : tous ses rayons sont parallèles. « vers_la_lampe » est la
+    direction dans laquelle on la voit depuis la scène. « flou » est son diamètre apparent en
+    degrés : plus il est grand, plus le bord des ombres est doux."""
+    lampe = bpy.data.lights.new(nom, "SUN")
+    lampe.energy = force
+    lampe.color = geo.couleur(couleur)[:3]
+    _essayer(lampe, "angle", math.radians(flou))
+    _essayer(lampe, "use_shadow", ombre)
+    _essayer(lampe, "shadow_cascade_max_distance", 60.0)        # Blender 3 : ombres plus nettes
+    chose = bpy.data.objects.new(nom, lampe)
+    chose.location = geo.fois(geo.unitaire(vers_la_lampe), 30.0)
+    _viser(chose, vers_la_lampe)                               # un soleil éclaire vers son −Z
+    scene().collection.objects.link(chose)
+    return chose
+
+
+def ciel(force, couleur="#fffaf0"):
+    """La lumière qui vient de partout : elle débouche les ombres."""
+    monde = bpy.data.worlds.new("ciel")
+    scene().world = monde
+    _essayer(monde, "use_nodes", True)
+    arbre = monde.node_tree
+    if arbre is None:
+        return monde
+    arbre.nodes.clear()
+    fond = arbre.nodes.new("ShaderNodeBackground")
+    sortie = arbre.nodes.new("ShaderNodeOutputWorld")
+    arbre.links.new(fond.outputs[0], sortie.inputs[0])
+    _entree(fond, ["Color"], geo.couleur(couleur))
+    _entree(fond, ["Strength"], force)
+    return monde
+
+
+def eclairage(opts, principale=2.5, appoint=0.5, ambiance=0.25,
+              vers_principale=(-0.5, -0.6, 0.85), vers_appoint=(0.6, -0.8, 0.5)):
+    """L'éclairage de toutes les figures : une lampe principale en haut à gauche, qui fait les
+    ombres ; une lampe d'appoint à droite, sans ombre, qui éclaire le côté sombre ; et la
+    lumière du ciel. L'option --lumiere multiplie le tout.
+
+    Repère pour régler : une surface blanche, face à un soleil de force 3,14, sort blanche."""
+    k = getattr(opts, "lumiere", 1.0)
+    cle = soleil("lampe_principale", vers_principale, principale * k)
+    soleil("lampe_d_appoint", vers_appoint, appoint * k, ombre=False)
+    ciel(ambiance * k)
+    return cle
+
+
+def cadre(opts, largeur, hauteur):
+    """Change le format de l'image pour cette figure : trois boîtes côte à côte demandent
+    une image large. À appeler avant camera(). Si l'option --taille a été donnée sur la
+    ligne de commande, c'est elle qui décide et cette fonction ne fait rien."""
+    if getattr(opts, "taille_choisie", False):
+        return
+    opts.largeur, opts.hauteur = largeur, hauteur
+    reduction = 2 if getattr(opts, "essai", False) else 1
+    rendu = scene().render
+    rendu.resolution_x = largeur // reduction
+    rendu.resolution_y = hauteur // reduction
+
+
+def camera(centre, largeur, hauteur, direction=(0.0, -1.0, 0.22), focale=50.0, marge=1.1):
+    """Pose la caméra pour qu'un cadre de « largeur » sur « hauteur », centré sur « centre »,
+    tienne tout entier dans l'image. « direction » va du centre vers la caméra : (0, −1, 0)
+    est une vue de face, un z positif fait regarder d'un peu plus haut.
+
+    Rend (caméra, cible). La caméra vise la cible en permanence : déplacer l'une ou l'autre
+    suffit à changer le cadrage."""
+    rendu = scene().render
+    rapport = rendu.resolution_x / rendu.resolution_y
+    # Le capteur fait 36 mm dans la plus grande dimension de l'image. La moitié du champ vu
+    # à 1 m de distance vaut donc 18 / focale dans cette dimension.
+    if rapport >= 1:
+        demi_l, demi_h = 18.0 / focale, 18.0 / focale / rapport
+    else:
+        demi_l, demi_h = 18.0 / focale * rapport, 18.0 / focale
+    recul = marge * max(largeur / 2 / demi_l, hauteur / 2 / demi_h)
+    donnees = bpy.data.cameras.new("camera")
+    donnees.lens = focale
+    donnees.clip_start = 0.05
+    donnees.clip_end = 500.0
+    appareil = bpy.data.objects.new("camera", donnees)
+    appareil.location = geo.plus(centre, geo.fois(geo.unitaire(direction), recul))
+    scene().collection.objects.link(appareil)
+    scene().camera = appareil
+    cible = vide("cible_de_la_camera", centre)
+    contrainte = appareil.constraints.new("TRACK_TO")
+    contrainte.target = cible
+    contrainte.track_axis = "TRACK_NEGATIVE_Z"                 # une caméra regarde vers son −Z
+    contrainte.up_axis = "UP_Y"
+    return appareil, cible
+
+
+# ---- Le rendu --------------------------------------------------------------------------------------
+
+def regler_rendu(opts):
+    """Choisit le moteur, la taille de l'image et la façon de traduire la lumière en couleurs."""
+    s = scene()
+    rendu = s.render
+    if opts.moteur == "cycles":
+        candidats = ["CYCLES"]
+    else:
+        candidats = ["BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"]     # son nom a changé deux fois
+    for nom in candidats:
+        try:
+            rendu.engine = nom
+            break
+        except TypeError:
+            continue
+    reduction = 2 if opts.essai else 1
+    rendu.resolution_x = opts.largeur // reduction
+    rendu.resolution_y = opts.hauteur // reduction
+    rendu.resolution_percentage = 100
+    rendu.film_transparent = bool(opts.transparent)
+    rendu.fps = 24
+    passes = opts.echantillons or (16 if opts.essai else 64)
+    if opts.moteur == "cycles":
+        cycles = getattr(s, "cycles", None)                    # absent si Cycles n'est pas installé
+        if cycles is None or rendu.engine != "CYCLES":
+            print("Cycles n'est pas disponible dans ce Blender : la figure sort avec", rendu.engine)
+        else:
+            _essayer(cycles, "samples", passes)
+            _essayer(cycles, "use_denoising", True)
+    else:
+        _essayer(s.eevee, "taa_render_samples", passes)
+        _essayer(s.eevee, "use_gtao", True)                    # ombre légère dans les creux
+        _essayer(s.eevee, "use_soft_shadows", True)            # Blender 3 et 4.1
+        _essayer(s.eevee, "shadow_cascade_size", "2048")
+        _essayer(s.eevee, "shadow_cube_size", "1024")
+    # « Standard » : aucune retouche, les couleurs du jeu sortent telles quelles.
+    transformation = {"standard": "Standard", "filmic": "Filmic", "agx": "AgX"}[opts.couleurs]
+    if not _essayer(s.view_settings, "view_transform", transformation):
+        _essayer(s.view_settings, "view_transform", "Standard")
+    _essayer(s.view_settings, "look", "None")
+    _format_image(rendu, opts)
+
+
+def _format_image(rendu, opts):
+    reglages = rendu.image_settings
+    _essayer(reglages, "media_type", "IMAGE")                  # Blender 5
+    reglages.file_format = "PNG"
+    reglages.color_mode = "RGBA" if opts.transparent else "RGB"
+
+
+class Figure:
+    """Ce que rend la fonction construire() d'une figure.
+
+    poser   : une fonction poser(u) qui met chaque objet à sa place pour l'instant u de la
+              boucle. u va de 0 (le début) à 1 (la fin, qui est aussi le début). None pour
+              une figure immobile ;
+    images  : le nombre d'images de la boucle (24 images font une seconde) ;
+    instant : pour l'image fixe, le moment de la boucle à photographier ;
+    nom     : pour changer le nom du fichier (une variante de la figure)."""
+
+    def __init__(self, poser=None, images=1, instant=0.0, nom=None):
+        self.poser = poser
+        self.images = images
+        self.instant = instant
+        self.nom = nom
+
+
+def lancer(nom, construire, description="", ajouts=None, opts=None):
+    """Fabrique la figure, puis :
+      dans la fenêtre de Blender : s'arrête là, la barre d'espace joue l'animation ;
+      en ligne de commande (--background) : écrit l'image, ou toute la boucle avec --animation.
+    """
+    debut = time.time()
+    if opts is None:
+        opts = options(description, ajouts)
+    vider()
+    regler_rendu(opts)
+    figure = construire(opts)
+    s = scene()
+    nom = figure.nom or nom
+    nombre = max(1, opts.images or figure.images)
+    s.frame_start, s.frame_end = 1, nombre
+    poser = figure.poser or (lambda u: None)
+
+    # Blender appelle cette fonction chaque fois qu'il change d'image : pendant la lecture
+    # à l'écran, et pendant le rendu d'une vidéo.
+    def _poser_la_figure(scene_courante, *autres):
+        poser(((scene_courante.frame_current - 1) % nombre) / nombre)
+
+    bpy.app.handlers.frame_change_pre.append(_poser_la_figure)
+
+    instant = figure.instant if opts.instant is None else opts.instant
+    image_fixe = int(round(instant * nombre)) % nombre + 1
+    s.frame_set(image_fixe)
+    poser((image_fixe - 1) / nombre)
+    s["figure_molina"] = nom
+
+    dossier = os.path.abspath(opts.sortie)
+    os.makedirs(dossier, exist_ok=True)
+    if opts.blend:
+        try:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(dossier, nom + ".blend"))
+        except RuntimeError as erreur:
+            print("Fichier .blend non enregistré :", erreur)
+
+    veut_un_film = opts.animation or opts.video
+    if not bpy.app.background and not veut_un_film:
+        print(f"[{nom}] prête. Barre d'espace : jouer la boucle. F12 : rendre l'image.")
+        return figure
+
+    if opts.video and figure.poser is not None and _rendre_la_video(s, nom, dossier, opts):
+        pass
+    elif veut_un_film and figure.poser is not None:
+        sous_dossier = os.path.join(dossier, nom)
+        os.makedirs(sous_dossier, exist_ok=True)
+        pas = 4 if opts.essai else 1
+        for i in range(0, nombre, pas):
+            s.frame_set(i + 1)
+            poser(i / nombre)
+            s.render.filepath = os.path.join(sous_dossier, f"{nom}_{i + 1:04d}.png")
+            bpy.ops.render.render(write_still=True)
+        print(f"[{nom}] {len(range(0, nombre, pas))} images dans {sous_dossier}")
+    else:
+        s.render.filepath = os.path.join(dossier, nom + ".png")
+        bpy.ops.render.render(write_still=True)
+        print(f"[{nom}] image écrite : {s.render.filepath}")
+    print(f"[{nom}] terminé en {time.time() - debut:.0f} s")
+    return figure
+
+
+def _rendre_la_video(s, nom, dossier, opts):
+    """Essaie d'écrire directement un fichier MP4. Rend False si cette version de Blender
+    refuse : on retombe alors sur la suite d'images PNG."""
+    rendu = s.render
+    try:
+        _essayer(rendu.image_settings, "media_type", "VIDEO")   # Blender 5
+        rendu.image_settings.file_format = "FFMPEG"
+        rendu.ffmpeg.format = "MPEG4"
+        rendu.ffmpeg.codec = "H264"
+        _essayer(rendu.ffmpeg, "constant_rate_factor", "HIGH")
+        rendu.filepath = os.path.join(dossier, nom + "_")
+        bpy.ops.render.render(animation=True)
+        print(f"[{nom}] vidéo écrite dans {dossier}")
+        return True
+    except (TypeError, AttributeError, RuntimeError) as erreur:
+        print(f"[{nom}] pas de vidéo directe ({erreur}) : je rends des images PNG.")
+        _format_image(rendu, opts)
+        return False

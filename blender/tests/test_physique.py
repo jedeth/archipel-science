@@ -1,0 +1,241 @@
+"""
+Les essais des lois du mouvement. Aucun besoin de Blender : depuis le dossier blender/, taper
+    python -m unittest discover -s tests -t .
+Chaque essai confronte le code à un résultat connu du cours ou à une loi de conservation.
+"""
+import math
+import unittest
+
+from commun import physique
+
+
+class Ressort(unittest.TestCase):
+    def test_episode_1(self):
+        # 4,9 cm d'allongement par masse de 100 g : la raideur vaut 20 N/m.
+        self.assertAlmostEqual(physique.allongement(0.1, 20.0), 0.04905, places=5)
+        t1 = physique.periode_ressort(0.1, 20.0)
+        t4 = physique.periode_ressort(0.4, 20.0)
+        self.assertAlmostEqual(t1, 0.4443, places=4)
+        self.assertAlmostEqual(t4 / t1, 2.0, places=12)       # quatre fois la masse : deux fois le temps
+
+    def test_hydrogene_lourd(self):
+        # Épisode 7 : même ressort, masses réduites différentes.
+        h, d, cl = 1.00783, 2.01410, 34.96885
+        mu_h, mu_d = physique.masse_reduite(h, cl), physique.masse_reduite(d, cl)
+        self.assertAlmostEqual(mu_h, 0.9796, places=4)
+        self.assertAlmostEqual(math.sqrt(mu_d / mu_h), 1.394, places=3)
+        self.assertLess(abs(math.sqrt(mu_d / mu_h) - 7 / 5), 0.01)   # la boucle 7 pour 5
+
+
+class LePendule(unittest.TestCase):
+    def test_petits_angles(self):
+        self.assertAlmostEqual(physique.periode_pendule(1.0), 2 * math.pi / math.sqrt(9.81), places=12)
+        self.assertAlmostEqual(physique.periode_pendule(0.2485, 9.81), 1.0, places=3)
+
+    def test_grande_amplitude(self):
+        # À 90°, la période dépasse de 18,03 % celle des petits angles (valeur des tables).
+        rapport = physique.periode_pendule(1.0, 9.81, math.pi / 2) / physique.periode_pendule(1.0)
+        self.assertAlmostEqual(rapport, 1.18034, places=5)
+
+    def test_mouvement(self):
+        for degres in (5, 20, 60, 120):
+            p = physique.Pendule(0.8, 9.81, math.radians(degres))
+            a = p.amplitude
+            self.assertAlmostEqual(p.angle(0), a, places=9)
+            self.assertAlmostEqual(p.angle(p.periode / 2), -a, places=6)
+            self.assertAlmostEqual(p.angle(p.periode / 4), 0.0, places=6)
+            self.assertAlmostEqual(p.angle(3 * p.periode / 4), 0.0, places=6)
+            self.assertAlmostEqual(p.angle(p.periode * 0.999999), a, places=6)   # la boucle se referme
+            self.assertAlmostEqual(p.angle(7.3 * p.periode), p.angle(0.3 * p.periode), places=9)
+
+    def test_petit_angle_en_cosinus(self):
+        p = physique.Pendule(1.0, 9.81, math.radians(2))
+        for s in (0.1, 0.37, 0.8):
+            attendu = p.amplitude * math.cos(2 * math.pi * s)
+            self.assertAlmostEqual(p.angle(s * p.periode), attendu, places=5)
+
+    def test_energie(self):
+        # L'énergie ne varie pas : ½ (L θ')² + g L (1 − cos θ) reste constant.
+        p = physique.Pendule(1.0, 9.81, math.radians(70))
+        dt = p.periode / 4000
+        reference = 9.81 * (1 - math.cos(p.amplitude))
+        for s in (0.1, 0.2, 0.33, 0.6, 0.9):
+            t = s * p.periode
+            vitesse = (p.angle(t + dt) - p.angle(t - dt)) / (2 * dt)
+            energie = 0.5 * vitesse ** 2 + 9.81 * (1 - math.cos(p.angle(t)))
+            self.assertLess(abs(energie - reference) / reference, 1e-3)
+
+    def test_vague(self):
+        longueurs = physique.longueurs_de_la_vague(12, 30.0, 24)
+        self.assertEqual(len(longueurs), 12)
+        self.assertTrue(all(a > b for a, b in zip(longueurs, longueurs[1:])))
+        for n, longueur in enumerate(longueurs):
+            self.assertAlmostEqual(30.0 / physique.periode_pendule(longueur), 24 + n, places=9)
+        # Avec une amplitude franche, la correction garde des nombres entiers d'allers-retours.
+        a = math.radians(25)
+        for n, longueur in enumerate(physique.longueurs_de_la_vague(5, 20.0, 15, amplitude=a)):
+            self.assertAlmostEqual(20.0 / physique.periode_pendule(longueur, 9.81, a), 15 + n, places=9)
+
+
+class LeClou(unittest.TestCase):
+    def setUp(self):
+        self.p = physique.PenduleAuClou(1.0, 0.5, math.radians(40))
+
+    def test_meme_hauteur(self):
+        self.assertAlmostEqual(math.degrees(self.p.angle_droit), 57.9, places=1)
+        x0, z0, clou0 = self.p.etat(0.0)
+        self.assertFalse(clou0)
+        self.assertLess(x0, 0)
+        # Le point le plus haut à droite : au quart long plus un quart court.
+        t = self.p._long.periode / 4 + self.p._court.periode / 4
+        x1, z1, clou1 = self.p.etat(t)
+        self.assertTrue(clou1)
+        self.assertGreater(x1, 0)
+        self.assertAlmostEqual(z0, z1, places=6)               # Galilée : même hauteur
+
+    def test_continu(self):
+        # La bille ne saute jamais : entre deux instants voisins elle bouge très peu.
+        n = 2000
+        avant = self.p.etat(0.0)
+        for i in range(1, n + 1):
+            maintenant = self.p.etat(self.p.periode * i / n)
+            self.assertLess(math.hypot(maintenant[0] - avant[0], maintenant[1] - avant[1]), 0.01)
+            avant = maintenant
+
+    def test_fil_tendu(self):
+        for i in range(200):
+            x, z, au_clou = self.p.etat(self.p.periode * i / 200)
+            if au_clou:
+                self.assertAlmostEqual(math.hypot(x, z + 0.5), 0.5, places=9)
+            else:
+                self.assertAlmostEqual(math.hypot(x, z), 1.0, places=9)
+
+    def test_trop_haut(self):
+        with self.assertRaises(ValueError):
+            physique.PenduleAuClou(1.0, 0.8, math.radians(60))
+
+
+class LaChute(unittest.TestCase):
+    def test_lune(self):
+        self.assertAlmostEqual(physique.duree_de_chute(1.6, physique.G_LUNE), 1.405, places=3)
+        self.assertAlmostEqual(physique.chute_libre(1.6, physique.G_LUNE, 0.0), 1.6)
+        self.assertAlmostEqual(physique.chute_libre(1.6, physique.G_LUNE, 1.4055), 0.0, places=3)
+        self.assertEqual(physique.chute_libre(1.6, physique.G_LUNE, 9.0), 0.0)
+
+    def test_plume(self):
+        # Au tout début, l'air ne compte pas encore : la plume suit la chute libre.
+        libre = physique.chute_libre(1.6, 9.81, 0.01)
+        freinee = physique.chute_freinee(1.6, 9.81, 0.8, 0.01)
+        self.assertAlmostEqual(libre, freinee, places=4)
+        # Bien plus tard, elle descend à vitesse constante.
+        v = (physique.chute_freinee(50, 9.81, 0.8, 2.0) - physique.chute_freinee(50, 9.81, 0.8, 3.0))
+        self.assertAlmostEqual(v, 0.8, places=6)
+
+
+class LesOndes(unittest.TestCase):
+    def test_superposition(self):
+        s1, s2 = (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)
+        for (x, y) in ((0.3, 2.0), (-1.7, 0.4), (2.5, -3.0)):
+            for phase in (0.0, 1.0, 4.0):
+                ensemble = physique.hauteur_de_l_eau(x, y, phase, [s1, s2], 0.8, 0.05)
+                separes = (physique.hauteur_de_l_eau(x, y, phase, [s1], 0.8, 0.05)
+                           + physique.hauteur_de_l_eau(x, y, phase, [s2], 0.8, 0.05))
+                self.assertAlmostEqual(ensemble, separes, places=12)
+
+    def test_ligne_calme(self):
+        # Sources en opposition : sur la médiatrice, l'eau ne bouge jamais.
+        sources = [(-1.0, 0.0, 0.0), (1.0, 0.0, math.pi)]
+        for y in (0.5, 1.3, 4.0):
+            for phase in (0.0, 0.9, 2.2):
+                self.assertAlmostEqual(physique.hauteur_de_l_eau(0.0, y, phase, sources, 0.8, 0.05), 0.0)
+
+    def test_boucle(self):
+        sources = [(-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)]
+        a = physique.hauteur_de_l_eau(0.4, 1.1, 0.0, sources, 0.8, 0.05)
+        b = physique.hauteur_de_l_eau(0.4, 1.1, 2 * math.pi, sources, 0.8, 0.05)
+        self.assertAlmostEqual(a, b, places=12)
+
+
+class LeCone(unittest.TestCase):
+    C, Z0, H = 0.75, 1.0, 2.5
+
+    def verifier(self, pente):
+        morceaux = physique.section_du_cone(self.C, self.Z0, pente, self.H, 360)
+        self.assertTrue(morceaux)
+        for points, _ in morceaux:
+            for x, y, z in points:
+                self.assertAlmostEqual(math.hypot(x, y), self.C * abs(z), places=9)      # sur le cône
+                self.assertAlmostEqual(z, self.Z0 + pente * (x + self.C * self.Z0), places=9)  # sur le plan
+                self.assertLessEqual(abs(z), self.H + 1e-9)
+        return morceaux
+
+    def test_cercle(self):
+        morceaux = self.verifier(0.0)
+        self.assertEqual(len(morceaux), 1)
+        self.assertTrue(morceaux[0][1])
+        self.assertTrue(all(abs(z - self.Z0) < 1e-12 for _, _, z in morceaux[0][0]))
+
+    def test_ellipse(self):
+        morceaux = self.verifier(0.5)
+        self.assertEqual(len(morceaux), 1)
+        self.assertTrue(morceaux[0][1])
+
+    def test_parabole(self):
+        morceaux = self.verifier(1 / self.C)
+        self.assertEqual(len(morceaux), 1)
+        self.assertFalse(morceaux[0][1])
+        self.assertTrue(all(z > 0 for _, _, z in morceaux[0][0]))
+
+    def test_hyperbole(self):
+        # Le sommet de la branche du bas est à la hauteur −z0 (1 + e) / (e − 1), avec
+        # e = pente × evasement. Pour e = 4,5 : −1,57. Elle tient dans la hauteur 2,5.
+        morceaux = self.verifier(6.0)
+        self.assertEqual(len(morceaux), 2)                     # une branche sur chaque nappe
+        bas = [p for points, _ in morceaux for p in points if p[2] < 0]
+        self.assertAlmostEqual(max(p[2] for p in bas), -5.5 / 3.5, places=9)
+        # Plan moins penché (e = 2,25) : le sommet du bas serait à −2,6, hors de la hauteur
+        # demandée. Il ne reste que la branche du haut.
+        self.assertEqual(len(self.verifier(3.0)), 1)
+        signes = sorted(1 if m[0][0][2] > 0 else -1 for m in morceaux)
+        self.assertEqual(signes, [-1, 1])
+        for points, ferme in morceaux:
+            self.assertFalse(ferme)
+            self.assertTrue(all((p[2] > 0) == (points[0][2] > 0) for p in points))
+
+    def test_pivot(self):
+        # Quelle que soit la pente, la courbe passe par le même point du cône.
+        for pente in (0.0, 0.5, 1 / self.C, 3.0, 6.0):
+            morceaux = physique.section_du_cone(self.C, self.Z0, pente, self.H, 360)
+            tous = [p for points, _ in morceaux for p in points]
+            plus_pres = min(math.dist(p, (-self.C * self.Z0, 0.0, self.Z0)) for p in tous)
+            self.assertLess(plus_pres, 1e-9)
+
+    def test_niveau(self):
+        self.assertAlmostEqual(physique.niveau_dans_le_cone(0.5), 0.7937, places=4)
+        self.assertEqual(physique.niveau_dans_le_cone(1.0), 1.0)
+        self.assertEqual(physique.niveau_dans_le_cone(0.0), 0.0)
+        self.assertEqual(physique.niveau_dans_le_cone(-0.1), 0.0)
+
+
+class Outils(unittest.TestCase):
+    def test_va_et_vient(self):
+        # Entre les murs, la vitesse reste la même ; la bille ne sort jamais.
+        for t in [k * 0.013 for k in range(400)]:
+            x = physique.va_et_vient(0.2, 1.7, t, -1.0, 1.0)
+            self.assertTrue(-1.0 <= x <= 1.0)
+        self.assertAlmostEqual(physique.va_et_vient(0.2, 1.7, 0.0, -1.0, 1.0), 0.2)
+        self.assertAlmostEqual(physique.va_et_vient(0.2, 1.7, 0.1, -1.0, 1.0), 0.37)
+        # Vitesse négative : elle part vers le mur du bas.
+        self.assertAlmostEqual(physique.va_et_vient(0.2, -1.0, 0.1, -1.0, 1.0), 0.1)
+        self.assertAlmostEqual(physique.va_et_vient(0.2, -1.0, 1.5, -1.0, 1.0), -0.7)
+        # Un aller-retour complet ramène au départ.
+        self.assertAlmostEqual(physique.va_et_vient(0.2, 2.0, 2.0, -1.0, 1.0), 0.2)
+
+    def test_douceur(self):
+        self.assertEqual(physique.douceur(-1), 0.0)
+        self.assertAlmostEqual(physique.douceur(0.5), 0.5)
+        self.assertEqual(physique.douceur(2), 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
