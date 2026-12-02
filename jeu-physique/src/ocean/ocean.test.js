@@ -4,8 +4,9 @@ import { MERS, ARCHIPELS, ILES } from "./catalogue.js";
 import { CARTES, FORMES } from "./cartes.js";
 import { FIGURES, DEGRADES } from "./figures.js";
 import { LIGNES, EPISODE } from "../carte/episodes.js";
+import { REGIONS, ilesDeLaRegion } from "../carte/monde.js";
 import {
-  ILE, ARCHIPEL, NIVEAUX, NOMBRE_DE_CARTES, estDansLeJeu, etapesDeLIle, cartesDeLIle, carteDeLEtape,
+  ILE, ARCHIPEL, NIVEAUX, NOMBRE_DE_CARTES, NOMS_DES_ETATS, estDansLeJeu, onYJoue, etatDeLIle, etapesDeLIle, cartesDeLIle, carteDeLEtape,
   formeDeLaCarte, cartesGagnees, bilanDesIles, archipelsDeLaMer, mersDeLOcean, compter, melanger,
   FAMILLES, CHAMPS, L_OCEAN, lieuDeDepart, filDuLieu,
 } from "./ocean.js";
@@ -16,10 +17,51 @@ describe("le catalogue", () => {
     expect(mersDeLOcean().filter((m) => m.ouverte).map((m) => m.cle)).toEqual(["ecole", "machines"]);
   });
 
-  it("compte trente-huit îles : les sept du jeu et trente et une en préparation", () => {
+  it("compte trente-huit îles : les treize du jeu et vingt-cinq en préparation", () => {
     expect(ILES).toHaveLength(38);
     expect(ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle).sort()).toEqual(LIGNES.map((l) => l.cle).sort());
-    expect(ILES.filter((i) => !estDansLeJeu(i.cle))).toHaveLength(31);
+    expect(ILES.filter((i) => estDansLeJeu(i.cle))).toHaveLength(13);
+    expect(ILES.filter((i) => !estDansLeJeu(i.cle))).toHaveLength(25);
+  });
+
+  it("l'archipel « Les Nombres » est en entier sur la carte du jeu, dans sa région", () => {
+    // Les mêmes six îles, dans le même ordre, des deux côtés : l'océan et la carte.
+    expect(ARCHIPEL.nombres.iles).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
+    expect(REGIONS.find((region) => region.cle === "nombres")).toMatchObject({ nom: ARCHIPEL.nombres.nom, archipel: "nombres" });
+    for (const cle of ARCHIPEL.nombres.iles) {
+      expect(estDansLeJeu(cle), cle).toBe(true);
+      // Le nom de l'île est le même partout : dans l'océan, sur la ligne, sur la carte.
+      const ligne = LIGNES.find((l) => l.cle === cle);
+      expect(ligne.nom, cle).toBe(ILE[cle].nom);
+      expect(ilesDeLaRegion("nombres").find((ile) => ile.cle === cle).nom, cle).toBe(ILE[cle].nom);
+    }
+  });
+
+  it("dessinée ne veut pas dire jouable : l'étoile de l'océan suit les étapes qui se jouent", () => {
+    // Treize îles sont sur la carte du jeu. On joue sur sept d'entre elles : les six des
+    // Nombres sont dessinées, leurs étapes sont en construction.
+    expect(ILES.filter((i) => onYJoue(i.cle)).map((i) => i.cle).sort())
+      .toEqual(ilesDeLaRegion("premieres").filter((ile) => ile.episodes.length > 0).map((ile) => ile.cle).sort());
+    expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(7);
+    expect(ILES.filter((i) => etatDeLIle(i.cle) === "dessinee").map((i) => i.cle)).toEqual(ARCHIPEL.nombres.iles);
+    expect(ILES.filter((i) => etatDeLIle(i.cle) === "preparation")).toHaveLength(25);
+    // Trois cas, un de chaque sorte.
+    expect(etatDeLIle("air")).toBe("jouable");       // une seule étape construite suffit
+    expect(etatDeLIle("parts")).toBe("dessinee");
+    expect(etatDeLIle("balance")).toBe("preparation");
+    // Chaque état a son mot à l'écran, et les trois mots sont différents.
+    expect(Object.keys(NOMS_DES_ETATS).sort()).toEqual(["dessinee", "jouable", "preparation"]);
+    expect(new Set(Object.values(NOMS_DES_ETATS)).size).toBe(3);
+  });
+
+  it("sur les îles des Nombres, les titres du jeu sont égaux à ceux de l'océan", () => {
+    for (const cle of ARCHIPEL.nombres.iles) {
+      const ligne = LIGNES.find((l) => l.cle === cle);
+      expect(ligne.episodes.map((e) => e.titre), cle).toEqual(ILE[cle].etapes.map((e) => e.titre));
+      // Et l'océan dit bien qu'aucune ne se joue encore.
+      expect(etapesDeLIle(cle).some((e) => e.construite), cle).toBe(false);
+      expect(bilanDesIles([cle])).toMatchObject({ iles: 1, dansLeJeu: 1, construites: 0 });
+    }
   });
 
   it("range chaque île dans un archipel, et chaque archipel dans une mer", () => {
@@ -53,12 +95,25 @@ describe("le catalogue", () => {
 });
 
 describe("les étapes", () => {
-  it("compte 306 étapes sur les îles en préparation", () => {
+  it("compte 259 étapes sur les îles en préparation", () => {
     const enPreparation = ILES.filter((i) => !estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(enPreparation)).toMatchObject({ iles: 31, dansLeJeu: 0, etapes: 306, construites: 0, cartes: 101 });
+    expect(bilanDesIles(enPreparation)).toMatchObject({ iles: 25, dansLeJeu: 0, etapes: 259, construites: 0, cartes: 77 });
+  });
+
+  it("compte 115 étapes sur les îles du jeu, dont 57 se jouent", () => {
+    const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 13, dansLeJeu: 13, etapes: 115, construites: 57, cartes: 29 });
   });
 
   it("nomme les étapes d'une île en préparation par sa clé et leur rang", () => {
+    const etapes = etapesDeLIle("balance");
+    expect(etapes.map((e) => e.nom)).toEqual(["balance1", "balance2", "balance3", "balance4", "balance5", "balance6", "balance7", "balance8", "balance9"]);
+    expect(etapes[1]).toEqual({ nom: "balance2", numero: "2", etiquette: null, titre: "La même chose des deux côtés", notion: "résoudre ax + b = c", niveau: "P", construite: false });
+  });
+
+  it("une île passée de l'océan à la carte garde les mêmes noms d'étapes, la notion et le niveau", () => {
+    // « Les parts du gâteau » était en préparation jusqu'au 2 décembre 2026. Ses étapes
+    // se lisent maintenant dans le jeu : rien ne doit avoir changé pour qui les regarde.
     const etapes = etapesDeLIle("parts");
     expect(etapes.map((e) => e.nom)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8"]);
     expect(etapes[1]).toEqual({ nom: "parts2", numero: "2", etiquette: null, titre: "Deux pizzas, la même faim", notion: "les fractions égales", niveau: "P", construite: false });
@@ -157,7 +212,8 @@ describe("les cartes", () => {
   it("donne une carte quand son étape est traversée, pas avant", () => {
     expect(cartesGagnees([])).toEqual([]);
     expect(cartesGagnees(["ep1", "air1", "parts2"])).toEqual(["parts2", "air1"]);
-    expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 1, etapes: 20, construites: 1, cartes: 10, gagnees: 1 });
+    expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 20, construites: 1, cartes: 10, gagnees: 1 });
+    expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 1, etapes: 21, construites: 1, cartes: 7, gagnees: 1 });
   });
 });
 

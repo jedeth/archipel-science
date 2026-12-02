@@ -3,6 +3,7 @@
 Ce document complète `CARTE.md`, `CARTE-MAQUETTE.md` et `LIGNE-AIR.md`.
 Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
+Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, section 13.
 
 ---
 
@@ -22,7 +23,7 @@ Un bouton « Océan » s'ajoute dans la barre de la carte. Il ouvre un écran à
 |---|---|
 | L'océan | les quatre mers, le compte des îles, le compte des cartes gagnées |
 | Une mer | ses archipels ; ceux où rien n'est préparé sont dans la brume |
-| Un archipel | ses îles : « Sur la carte » ou « En préparation » |
+| Un archipel | ses îles : « Sur la carte », « Sur la carte, en construction » ou « En préparation » |
 | Une île | son idée, ce qu'on y fera, ses étapes, ses cartes |
 
 Sur la fiche d'une île, une carte gagnée se montre de face. On la touche, elle s'ouvre en grand, on la retourne pour lire la règle. Une carte pas encore gagnée reste de dos : la toucher dit à quelle étape elle se gagne.
@@ -38,7 +39,17 @@ Une carte se gagne quand son étape est traversée. Aujourd'hui une seule peut l
 | Le grand large | bac + 1 à bac + 3 | 0 | 27 |
 | La mer des machines | l'informatique, à tout âge | 5 | 7 |
 
-38 îles sont préparées : les 7 de la carte du jeu et 31 nouvelles. Les 44 autres n'ont encore qu'une place dans la brume.
+38 îles sont préparées. Les 44 autres n'ont encore qu'une place dans la brume.
+
+Depuis le 2 décembre, une île préparée est dans l'un de ces trois états :
+
+| État | Ce que ça veut dire | Îles |
+|---|---|---|
+| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 7 |
+| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 6 |
+| En préparation | elle n'existe que dans l'océan | 25 |
+
+L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas.
 
 ## 4. Les îles préparées
 
@@ -46,12 +57,12 @@ Une carte se gagne quand son étape est traversée. Aujourd'hui une seule peut l
 
 | Archipel | Île | Sujet | Étapes | Cartes |
 |---|---|---|---|---|
-| Les Nombres | Les parts du gâteau | les fractions | 8 | 5 |
-| Les Nombres | Sous zéro | les nombres relatifs | 7 | 4 |
-| Les Nombres | La même recette | la proportionnalité | 8 | 3 |
-| Les Nombres | Les briques | multiples, diviseurs, nombres premiers | 8 | 4 |
-| Les Nombres | Géants et minuscules | puissances et ordres de grandeur | 8 | 4 |
-| Les Nombres | Le côté du carré | carrés et racines carrées | 8 | 4 |
+| Les Nombres | Les parts du gâteau, **dessinée** | les fractions | 8 | 5 |
+| Les Nombres | Sous zéro, **dessinée** | les nombres relatifs | 7 | 4 |
+| Les Nombres | La même recette, **dessinée** | la proportionnalité | 8 | 3 |
+| Les Nombres | Les briques, **dessinée** | multiples, diviseurs, nombres premiers | 8 | 4 |
+| Les Nombres | Géants et minuscules, **dessinée** | puissances et ordres de grandeur | 8 | 4 |
+| Les Nombres | Le côté du carré, **dessinée** | carrés et racines carrées | 8 | 4 |
 | Les Formes | La mesure, **sur la carte** | Pythagore, Thalès et la suite | 6 | 0 |
 | Les Formes | Règle et compas | géométrie plane | 11 | 6 |
 | Les Formes | Le plein et le creux | périmètres, aires, volumes | 9 | 6 |
@@ -85,7 +96,7 @@ Une carte se gagne quand son étape est traversée. Aujourd'hui une seule peut l
 | L'Atelier du code | Le python | programmer | 11 | 1 |
 | L'Atelier du code | Le robot qui sort de l'écran | la robotique | 10 | 1 |
 
-En tout : 306 étapes sur les 31 nouvelles îles, et 106 cartes sur 32 îles.
+En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, les six des Nombres sont dessinées sur la carte depuis le 2 décembre, avec leurs 47 étapes. Il reste 25 îles et 259 étapes en préparation.
 
 ## 5. Les cartes
 
@@ -119,7 +130,9 @@ Pour changer un titre, une étape ou une carte : modifier le fichier dans `outil
 
 Les adresses : `#ocean`, `#ocean-mer-ecole`, `#ocean-archipel-nombres`, `#ocean-ile-parts`, `#ocean-cartes`.
 
-Les essais : `essais/jouer_ocean.py`. Avec le mot `planche`, il photographie aussi les 32 îles de la planche de relecture.
+Les essais : `essais/jouer_ocean.py`. Avec le mot `planche`, il photographie aussi les 32 îles de la planche de relecture. Le passage de l'océan à la carte, pour une île dessinée, est joué par `essais/jouer_nombres.py`.
+
+Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle est dessinée sur la carte), `onYJoue` (au moins une de ses étapes se joue) et `etatDeLIle`, qui rend l'un des trois états du tableau de la section 3.
 
 ## 7. Ce que Claude a choisi sans demander
 
@@ -140,6 +153,24 @@ Les essais : `essais/jouer_ocean.py`. Avec le mot `planche`, il photographie aus
 
 ## 9. La suite
 
-1. Dessiner les îles sur la carte du jeu, archipel par archipel. La carte devra alors défiler ou se ranger par mers.
+1. Dessiner les îles sur la carte du jeu, archipel par archipel. **Les Nombres : fait le 2 décembre.** La carte se range maintenant par régions, une par archipel. Restent 25 îles dans 13 archipels :
+
+   | Mer | Archipel | Îles à dessiner | Étapes |
+   |---|---|---|---|
+   | La mer d'école | Les Formes | 3 | 30 |
+   | La mer d'école | Le Mouvement | 3 | 32 |
+   | La mer d'école | Le Souffle et la Braise | 1 | 12 |
+   | La mer d'école | L'Étincelle | 2 | 23 |
+   | La mer d'école | L'Inconnue | 2 | 19 |
+   | La mer d'école | Le Hasard | 2 | 18 |
+   | La mer d'école | Les Ondes et la Lumière | 1 | 13 |
+   | La mer d'école | Les Courbes | 2 | 19 |
+   | La mer d'école | La Matière | 2 | 21 |
+   | La mer d'école | Les Réactions | 2 | 21 |
+   | La mer des machines | Le Fil | 2 | 20 |
+   | La mer des machines | Les Machines | 1 | 10 |
+   | La mer des machines | L'Atelier du code | 2 | 21 |
+
+   Dans sept de ces archipels, une île est déjà sur la carte, dans « Les premières îles ». Il faudra décider si elle rejoint la région de son archipel.
 2. Construire les étapes, une par une, sur feu vert de Jérôme. L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
 3. Amener les 77 autres cartes au cran 2.

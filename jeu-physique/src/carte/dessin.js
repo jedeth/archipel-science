@@ -17,7 +17,7 @@
 */
 import { A, B, H, ecran, decle, cle, creerHasard, etatDeLaCase } from "./geometrie.js";
 import { habiller } from "./pictos.js";
-import { ILES, LIENS } from "./monde.js";
+import { LIENS } from "./monde.js";
 import { dessinerLeNidSurLaCarte } from "./dragon.js";
 
 // ---------------------------------------------------------------------------------------
@@ -33,6 +33,10 @@ const SOLS = {
   neige:   { dessus: ["#ffffff", "#f3f8fc"], gauche: "#c3ced9", droite: "#9fabb8", levreG: "#e4ecf3", levreD: "#c9d4de" },
   eau:     { dessus: ["#6fd0f0", "#63c7ea"], gauche: "#a8825a", droite: "#86623e", levreG: "#5fae6c", levreD: "#4f9a5d" },
   brume:   { dessus: ["#a9c3d6", "#a2bdd1"], gauche: "#8eaabf", droite: "#7895ab", levreG: "#9bb6ca", levreD: "#86a2b8" },
+  // Deux sols de l'archipel « Les Nombres » : la glace de l'île « Sous zéro », le pavage de
+  // terre cuite de l'île « Les briques ».
+  banquise: { dessus: ["#f1f8fc", "#e4f0f8"], gauche: "#9fc4de", droite: "#7aa6c6", levreG: "#cfe6f3", levreD: "#b3d3e6" },
+  pave:     { dessus: ["#ecd3b8", "#e3c6a8"], gauche: "#b9805a", droite: "#96603e", levreG: "#d3ab8a", levreD: "#ba8e6d" },
 };
 // Le sentier, selon l'état de l'étape à laquelle il mène : [le bord de la case, son pavé].
 const SENTIER = {
@@ -166,6 +170,68 @@ const DECORS = {
     '<rect x="-3.2" y="-22.5" width="6.4" height="5.5" rx="1.2" fill="#8a5a33"/>' +
     '<path d="M-11.5-41a11.5 11.5 0 0 1 23 0q0 7-7 13h-9q-7-6-7-13Z" fill="#e5484d" stroke="#8f2a2e" stroke-width="1"/>' +
     '<path d="M-3.6-51.9q-4 11 .4 23.9h6.4q4.4-12.9.4-23.9a11.5 11.5 0 0 0-7.2 0Z" fill="#ffd24a"/>',
+  // ---- les repères de l'archipel « Les Nombres » ----
+  // Le gâteau, au milieu de l'île des parts : il est posé sur son plat, une part est déjà
+  // partie. Par le trou, on voit la tranche et sa couche de confiture.
+  gateau: '<g transform="scale(1.3)"><ellipse cx="0" cy="-1" rx="20" ry="9.5" fill="#1d3b2a" opacity=".16"/>' +
+    '<ellipse cx="0" cy="-2.5" rx="19" ry="9" fill="#fbf8f1" stroke="#c9c1b3" stroke-width="1"/>' +
+    '<path d="M-15-13V-3A15 7 0 0 0 3.9 3.8V-6.2Z" fill="#e9c48b"/>' +
+    '<path d="M12.3-9V1A15 7 0 0 0 15-3V-13Z" fill="#d3a868"/>' +
+    '<path d="M0-13 12.3-9V1L3.9-1.7V-6.2Z" fill="#f8e6bd"/>' +
+    '<g fill="none" stroke="#c2503f" stroke-width="1.8"><path d="M-15-8A15 7 0 0 0 3.9-1.2"/><path d="M3.6-6.8 12.3-4"/></g>' +
+    '<path d="M0-13 3.9-6.2A15 7 0 1 1 12.3-9Z" fill="#fff6e8" stroke="#f0b7c4" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<circle cx="-6" cy="-15.5" r="2.5" fill="#e5484d"/><circle cx="-6.8" cy="-16.3" r=".8" fill="#fff" opacity=".7"/></g>',
+  // L'igloo de l'île « Sous zéro » : un dôme de blocs de neige, une entrée sombre.
+  igloo: ombre(15, 5) +
+    '<path d="M-13 0a13 13 0 0 1 26 0Z" fill="#f8fcff"/><path d="M0-13a13 13 0 0 1 13 13H0Z" fill="#dbe8f2"/>' +
+    '<g fill="none" stroke="#a5bdd0" stroke-width=".9"><path d="M-12.2-4.5h24.4M-9.4-9h18.8"/>' +
+    '<path d="M-8 0v-4.5M8 0v-4.5M-4-4.5V-9M4-4.5V-9M0-9v-4"/></g>' +
+    '<path d="M-13 0a13 13 0 0 1 26 0" fill="none" stroke="#86a3ba" stroke-width="1.2"/>' +
+    '<path d="M-4.5 1v-5.5a4.5 4.5 0 0 1 9 0V1Z" fill="#3d5870"/>',
+  // Le grand thermomètre : un trait plus long marque le zéro, et le liquide est en dessous.
+  thermometre: ombre(8, 3.2) +
+    '<rect x="-3.6" y="-42" width="7.2" height="36" rx="3.6" fill="#fdfdfb" stroke="#3a4250" stroke-width="1.2"/>' +
+    '<circle cx="0" cy="-5.5" r="6" fill="#e5484d" stroke="#3a4250" stroke-width="1.2"/>' +
+    '<rect x="-1.3" y="-17" width="2.6" height="11" rx="1.3" fill="#e5484d"/>' +
+    '<g stroke="#3a4250" stroke-linecap="round"><path d="M6.5-14h3M6.5-20h3M6.5-32h3M6.5-38h3" stroke-width="1"/><path d="M6.5-26h6" stroke-width="1.7"/></g>',
+  // Le moulin de l'île « La même recette » : il donne la farine.
+  moulin: ombre(11, 4.5) +
+    '<path d="M-7.5 0-5-25H5L7.5 0Z" fill="#f3ead8"/><path d="M0-25h5L7.5 0H0Z" fill="#d6c8ac"/>' +
+    '<path d="M-6.5-25 0-35 6.5-25Z" fill="#c2503f"/><path d="M0-35 6.5-25H0Z" fill="#9c3c30"/>' +
+    '<rect x="-2.2" y="-7" width="4.4" height="7" fill="#6b4a2f"/>' +
+    '<g fill="#fffdf6" stroke="#6b4a2f" stroke-width=".8" stroke-linejoin="round">' +
+    '<path d="M-3-29-12-38-9-41 0-32Z"/><path d="M3-29 12-38 15-35 6-26Z"/><path d="M3-23 12-14 9-11 0-20Z"/><path d="M-3-23-12-14-15-17-6-26Z"/></g>' +
+    '<path d="M-12-38 12-14M12-38-12-14" stroke="#6b4a2f" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<circle cx="0" cy="-26" r="1.9" fill="#6b4a2f"/>',
+  // La tour de l'île « Les briques » : on la monte brique après brique.
+  tour: ombre(11, 4.5) +
+    '<path d="M-8 0V-34h-2v-5h5v5h2.5v-5h5v5H5v-5h5v5H8V0Z" fill="#cf6a44"/>' +
+    '<path d="M0 0V-34h2.5v-5h0v5H5v-5h5v5H8V0Z" fill="#a9512f"/>' +
+    '<g fill="none" stroke="#f3d6c2" stroke-width=".8" opacity=".85"><path d="M-8-6H8M-8-12H8M-8-18H8M-8-24H8M-8-30H8"/>' +
+    '<path d="M-3-6v-6M4-6v-6M-5-18v-6M2-18v-6M-3-30v-4M4-30v-4M-1-12v-6M5.5-12v-6M-1-24v-6M5.5-24v-6"/></g>' +
+    '<path d="M-2.6 0v-6a2.6 2.6 0 0 1 5.2 0V0Z" fill="#4a2a1c"/>',
+  // L'observatoire de l'île « Géants et minuscules » : une coupole, et la lunette qui sort
+  // par sa fente pour regarder le très grand.
+  observatoire: ombre(12, 4.5) +
+    '<rect x="-9" y="-10" width="18" height="10" fill="#f4f0e7"/><rect x="0" y="-10" width="9" height="10" fill="#d4cec1"/>' +
+    '<path d="M-9-10a9 9 0 0 1 18 0Z" fill="#e3eaf0" stroke="#6b7785" stroke-width="1"/>' +
+    '<path d="M-1.6-18.8a9 9 0 0 1 4.4.4L4-10H-1Z" fill="#3a4250"/>' +
+    '<path d="M1.5-13.5 11-23" stroke="#3a4250" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<path d="M9.6-21.6 11-23" stroke="#9fd3ee" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<rect x="-2" y="-5" width="4" height="5" fill="#6b4a2f"/>',
+  // L'arbre géant de la même île : trois fois plus haut que les autres.
+  sequoia: ombre(12, 5) +
+    '<path d="M-4 1-2.6-26h5.2L4 1Z" fill="#a4603c"/><path d="M0-26h2.6L4 1H0Z" fill="#824627"/>' +
+    '<path d="M0-40 15-16H-15Z" fill="#3f9a57"/><path d="M0-40 15-16H0Z" fill="#2f7f45"/>' +
+    '<path d="M0-50 12-28H-12Z" fill="#4bab64"/><path d="M0-50 12-28H0Z" fill="#37904f"/>' +
+    '<path d="M0-60 9-40H-9Z" fill="#5cbd72"/><path d="M0-60 9-40H0Z" fill="#43a05b"/>',
+  // La corde à treize nœuds de l'île « Le côté du carré », tendue entre trois piquets.
+  // Douze intervalles égaux : trois, quatre et cinq. Sur le sol, l'angle du piquet de
+  // devant est droit : les deux petits côtés suivent les deux directions des cases.
+  // Un nœud est caché au pied de chaque piquet (le premier et le treizième se rejoignent).
+  piquets: '<path d="M0 2L21.6 -8.8L-28.8 -12.4Z" fill="#f6e7b4" fill-opacity=".55" stroke="#8a5a2b" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<g fill="#4a2f1a"><circle cx="7.2" cy="-1.6" r="1.5"/><circle cx="14.4" cy="-5.2" r="1.5"/><circle cx="-7.2" cy="-1.6" r="1.5"/><circle cx="-14.4" cy="-5.2" r="1.5"/><circle cx="-21.6" cy="-8.8" r="1.5"/><circle cx="11.52" cy="-9.52" r="1.5"/><circle cx="1.44" cy="-10.24" r="1.5"/><circle cx="-8.64" cy="-10.96" r="1.5"/><circle cx="-18.72" cy="-11.68" r="1.5"/></g>' +
+    '<g stroke="#6b4a2f" stroke-width="2.8" stroke-linecap="round"><path d="M21.6 -8.8v-10M-28.8 -12.4v-10M0 2v-10"/></g>',
   // Le nid du dragon n'est pas ici : son dessin change avec le stade du dragon. Il est
   // fabriqué par dragon.js, et posé par dessinerLIle comme les autres décors.
 };
@@ -229,14 +295,21 @@ function dessinerLIle(ile, ox, oy, etats, stade) {
     } else {
       sortie += `<polygon points="${points(losange)}" fill="${teintes.dessus[Math.abs(u + v) % 2]}"/>`;
       if (sol === "eau") {
-        // Un reflet, et un nénuphar sur une case sur deux.
+        // Un reflet, et un nénuphar sur une case sur deux (sauf si l'île n'en veut pas).
         sortie += `<path d="M${n(x - 5)} ${n(y - 3)}q4-2.5 8 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
-        if (Math.abs(u) % 2 === 0) {
+        if (Math.abs(u) % 2 === 0 && ile.nenuphars !== false) {
           sortie += `<ellipse cx="${n(x + 5)}" cy="${n(y + 3)}" rx="5" ry="2.6" fill="#4fae62"/><circle cx="${n(x + 6)}" cy="${n(y + 2)}" r="1.6" fill="#f7a8c4"/>`;
         }
       } else if ((sol === "herbe" || sol === "prairie") && Math.abs(u * 7 + v * 13) % 5 === 0) {
         // Quelques brins d'herbe.
         sortie += `<path d="M${n(x - 6)} ${n(y)}l1.5-4 1.5 4m3 2 1.5-4 1.5 4" fill="none" stroke="${teintes.levreG}" stroke-width="1.3" stroke-linecap="round"/>`;
+      } else if (sol === "pave") {
+        // Le joint entre deux pavés : il coupe la case en deux, dans un sens puis dans l'autre.
+        const sens = Math.abs(u + v) % 2 === 0 ? 1 : -1;
+        sortie += `<path d="M${n(x - (A / 2) * sens)} ${n(y - B / 2)}L${n(x + (A / 2) * sens)} ${n(y + B / 2)}" stroke="#f7e9d9" stroke-width="1.1" opacity=".8"/>`;
+      } else if (sol === "banquise" && Math.abs(u * 7 + v * 13) % 4 === 0) {
+        // Une fine fêlure dans la glace, sur une case sur quatre.
+        sortie += `<path d="M${n(x - 8)} ${n(y + 1)}l5-2.5 4 2 5-1.5" fill="none" stroke="#b9d8ea" stroke-width="1.1" stroke-linecap="round"/>`;
       }
     }
 
@@ -337,7 +410,8 @@ export function dessinerLeMonde(monde, etats, traverses, stade = 0) {
   s += `<g fill="none" stroke="#dff6ff" stroke-width="1.6" stroke-linecap="round" opacity=".5">${vagues}</g>`;
 
   // Les îles du fond d'abord : celles dont le bas du cadre est le plus haut sur l'image.
-  const ordre = [...ILES].sort((p, q) => cadres[p.cle][3] - cadres[q.cle][3]);
+  // « monde.iles » : les îles de la région que montre ce monde, et elles seules.
+  const ordre = [...monde.iles].sort((p, q) => cadres[p.cle][3] - cadres[q.cle][3]);
   for (const ile of ordre) s += dessinerLesHautsFonds(ile, ...origines[ile.cle]);
   for (const [x, y] of monde.bateaux) {
     s += `<g transform="translate(${x} ${y})"><path d="M-9 0h18l-3.5 5h-11Z" fill="#8a5a33"/><path d="M0-1V-15L9-3Z" fill="#fff"/><path d="M-1-2V-12L-7-3Z" fill="#ffe9c9"/></g>`;

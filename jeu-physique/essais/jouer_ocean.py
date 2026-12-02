@@ -85,7 +85,7 @@ try:
         barre.locator("button", has_text="Océan").click()
         page.wait_for_timeout(600)
         print("  l'océan s'ouvre sur les quatre mers :", "Les quatre mers" in texte() and page.locator("button.mer").count() == 4)
-        print("  le compte des îles :", "82 îles sont prévues. 38 ont déjà leur nom, leurs étapes et leurs cartes. 7 sont sur la carte du jeu." in texte())
+        print("  le compte des îles :", "82 îles sont prévues. 38 ont déjà leur nom, leurs étapes et leurs cartes. 13 sont dessinées sur la carte du jeu, et on joue déjà sur 7." in texte())
         print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 106" in texte())
         print("  deux mers ouvertes, deux dans la brume :", page.locator("button.mer.fermee").count() == 2)
         print("  pas de fil d'Ariane tout en haut :", page.locator("nav.fil").count() == 0)
@@ -105,7 +105,10 @@ try:
         page.locator("button.archipel[data-archipel=nombres]").click()
         page.wait_for_timeout(600)
         print("  l'archipel des Nombres : six îles :", page.locator("button.ile").count() == 6 and "Les parts du gâteau" in texte())
-        print("  toutes « en préparation » :", texte().count("En préparation") == 6)
+        # Les six îles des Nombres sont dessinées sur la carte du jeu, et aucune de leurs
+        # étapes ne se joue : l'océan le dit, et ne leur donne pas l'étoile de ce qui se joue.
+        print("  toutes « sur la carte, en construction » :", texte().count("Sur la carte, en construction") == 6 and "En préparation" not in texte())
+        print("  aucune étoile :", page.locator("button.ile .etoile").count() == 0)
         print("  la page tient en largeur :", tient_en_largeur())
         photo("3-l-archipel-des-nombres", entiere=True)
 
@@ -113,7 +116,9 @@ try:
         page.wait_for_timeout(900)
         print("  la fiche de l'île :", "l'idée" in minuscules() and "ce qu'on y fera" in minuscules() and "Ce sera un petit jeu nouveau." in texte())
         print("  huit étapes, cinq cartes :", page.locator("ol.etapes li").count() == 8 and page.locator("button.case").count() == 5)
-        print("  rien ne s'y joue : pas de bouton vers la carte :", page.locator("button", has_text="Voir l'île sur la carte").count() == 0)
+        print("  elle est dessinée, rien ne s'y joue :", "Sur la carte du jeu : ses étapes sont en construction." in texte() and texte().count("en construction") >= 8)
+        print("  un bouton mène à l'île sur la carte :", page.locator("button", has_text="Voir l'île sur la carte").count() == 1)
+        print("  pas d'étoile sur la fiche :", page.locator("article.fiche .etoile").count() == 0)
         print("  les cinq cartes sont de dos :", page.locator("button.case .dos").count() == 5 and page.locator("button.case .recto").count() == 0)
         print("  le fil d'Ariane, complet :", page.locator("nav.fil li").all_inner_texts() == ["L'océan", "La mer d'école", "Les Nombres", "Les parts du gâteau"])
         print("  la page tient en largeur :", tient_en_largeur())
@@ -182,6 +187,12 @@ try:
         print("  un archipel à moitié dans la brume le dit :", "2 autres îles sont encore dans la brume." in texte())
         aller("#ocean-ile-ressort")
         print("  une île des débuts a sa fiche, sans carte de l'océan :", "les 11 étapes du sentier" in minuscules() and page.locator("button.case").count() == 0)
+        # Une île qui n'existe encore que dans l'océan : rien ne mène à la carte du jeu.
+        aller("#ocean-ile-balance")
+        print("  une île en préparation : pas de bouton vers la carte :", "En préparation : rien ne s'y joue encore." in texte() and page.locator("button", has_text="Voir l'île sur la carte").count() == 0)
+        print("  ni étoile :", page.locator("article.fiche .etoile").count() == 0)
+        aller("#ocean-archipel-inconnue")
+        print("  son archipel la dit « en préparation » :", "En préparation" in texte())
         aller("#ocean-ile-nimportequoi")
         print("  une adresse inconnue mène à l'océan entier :", "Les quatre mers" in texte())
 

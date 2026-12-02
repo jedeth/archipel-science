@@ -16,7 +16,12 @@
   Les dix-huit étapes du laboratoire (x1 à x18, 26 novembre 2026) suivent la même règle,
   à leur façon : une molécule se montre par ses boules, une réaction par son objet (la
   fusée, la gazinière, l'usine, la feuille). Jamais la formule.
+
+  Les quarante-sept étapes de l'archipel « Les Nombres » (2 décembre 2026) ont leurs dessins
+  dans pictos-des-nombres.js, ajoutés ici à la fin du dictionnaire.
 */
+
+import { PICTOS_DES_NOMBRES } from "./pictos-des-nombres.js";
 
 export const PICTOS = {
   // ---- le ressort ----
@@ -162,6 +167,8 @@ export const PICTOS = {
   air11: "<path class=\"p\" d=\"M1.5 21.5 8.5 9l4 6 2.5-3 7 9.5Z\"/><circle class=\"c\" cx=\"18\" cy=\"5\" r=\"3.2\"/><path class=\"t\" d=\"M18 8.2v2.8\"/>",
   // Le souffle qui aspire : deux feuilles qui se rapprochent, le souffle entre elles.
   air12: "<path class=\"p\" d=\"M11 2.5h2v10h2.3L12 17.5 8.7 12.5H11Z\"/><path class=\"t\" d=\"M6 3q4.5 9 0 18.5M18 3q-4.5 9 0 18.5\"/>",
+  // ---- l'archipel « Les Nombres » : quarante-sept dessins, rangés dans leur fichier ----
+  ...PICTOS_DES_NOMBRES,
 };
 
 /*

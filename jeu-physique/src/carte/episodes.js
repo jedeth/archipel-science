@@ -18,7 +18,13 @@
   ouvre l'atelier au défi de cette carte. Le lien entre une étape, sa carte et son défi est
   fait dans laboratoire.js ; ici, on n'écrit que ce que la carte du jeu affiche.
   Un résumé y dit ce qu'il y a sur la table, jamais la molécule ni le bilan à trouver.
+
+  LES SIX DERNIÈRES LIGNES sont celles de l'archipel « Les Nombres » (2 décembre 2026).
+  Elles sont écrites dans lignes-des-nombres.js, pour que ce fichier reste lisible : chaque
+  archipel de l'océan aura ainsi le sien.
 */
+
+import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
 
 export const LIGNES = [
   {
@@ -477,6 +483,9 @@ export const LIGNES = [
       }
     ],
   },
+  // Les six îles de l'archipel « Les Nombres » (2 décembre 2026), toutes en construction :
+  // leurs quarante-sept étapes sont écrites à part, dans lignes-des-nombres.js.
+  ...LIGNES_DES_NOMBRES,
 ];
 
 // Tous les épisodes dans un seul dictionnaire, pour retrouver un épisode par son nom :

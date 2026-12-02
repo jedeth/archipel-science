@@ -26,7 +26,7 @@
     cle,             // la clé de l'île ("parts")
     traverses,       // la liste des étapes traversées
     figures,         // les dessins des cartes (FIGURES de figures.js), ou null s'ils chargent encore
-    auVoirLaCarte    // la fonction à appeler pour revenir à la carte du jeu
+    auVoirLaCarte    // la fonction à appeler pour aller à la carte du jeu : on lui donne la clé de l'île
   } = $props();
 
   let ile = $derived(ILE[cle]);
@@ -55,6 +55,7 @@
   // La phrase d'état de l'île, sous son nom.
   let etat = $derived(
     !dansLeJeu ? "En préparation : rien ne s'y joue encore."
+    : construites === 0 ? "Sur la carte du jeu : ses étapes sont en construction."
     : construites === etapes.length ? "Sur la carte du jeu : toutes ses étapes se jouent."
     : "Sur la carte du jeu : " + compter(construites, "étape") + " sur " + etapes.length + (construites > 1 ? " se jouent." : " se joue."),
   );
@@ -105,7 +106,7 @@
 
 <article class="fiche" style="--k: {ile.couleur};">
   <header class="tete">
-    <PastilleDIle {ile} taille={64} etoile={dansLeJeu} />
+    <PastilleDIle {ile} taille={64} etoile={construites > 0} />
     <div class="noms">
       <span class="bandeau">{archipel.nom} · {CHAMPS[archipel.champ]}</span>
       <h2 class="bd">{ile.nom}</h2>
@@ -113,7 +114,7 @@
     </div>
   </header>
 
-  <p class="etat" class:dans-le-jeu={dansLeJeu}>{etat}</p>
+  <p class="etat" class:dans-le-jeu={construites > 0} class:dessinee={dansLeJeu && construites === 0}>{etat}</p>
 
   <section>
     <h3>L'idée</h3>
@@ -177,7 +178,7 @@
 
   {#if dansLeJeu}
     <div class="actions">
-      <button type="button" class="bouton-principal" onclick={auVoirLaCarte}>Voir l'île sur la carte</button>
+      <button type="button" class="bouton-principal" onclick={() => auVoirLaCarte(cle)}>Voir l'île sur la carte</button>
     </div>
   {/if}
 </article>
@@ -269,6 +270,12 @@
   .etat.dans-le-jeu {
     border: 2px solid #f2b705;
     background: #fff6d8;
+    color: var(--encre);
+  }
+  /* Dessinée sur la carte, sans étape à jouer : un trait plein, sans le doré, que l'on
+     garde pour les îles où l'on joue. */
+  .etat.dessinee {
+    border-style: solid;
     color: var(--encre);
   }
 

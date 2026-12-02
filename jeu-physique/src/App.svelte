@@ -116,6 +116,9 @@
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
   // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
   let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
+  // L'île que la carte doit montrer en s'ouvrant, quand on arrive de l'océan par le bouton
+  // « Voir l'île sur la carte ». null : la carte s'ouvre sur le dernier épisode du joueur.
+  let ileAMontrer = $state(null);
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES) {
     ecran = demande[0];
@@ -133,7 +136,10 @@
     vue = "ocean";
     window.scrollTo(0, 0);
   }
-  function voirLaCarte() {
+  // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
+  // Sans elle, la carte s'ouvre où le joueur l'avait laissée.
+  function voirLaCarte(ile = null) {
+    ileAMontrer = ile;
     vue = "carte";
     window.scrollTo(0, 0);
   }
@@ -275,11 +281,11 @@
 {#if Episode !== null}
   <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
 {:else if vue === "liste"}
-  <Accueil auChoisir={ouvrir} auVoirLaCarte={() => (vue = "carte")} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+  <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}
   <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} />
 {/if}
 
 <footer>{messageGiac}</footer>

@@ -20,6 +20,20 @@ describe("les étapes en construction", () => {
     }
   });
 
+  it("les six îles des Nombres sont dessinées, mais aucune de leurs étapes ne se joue", () => {
+    for (const cle of ["parts", "zero", "recette", "briques", "geants", "racine"]) {
+      const ligne = LIGNES.find((l) => l.cle === cle);
+      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
+      expect(etapesJouables(ligne), cle).toEqual([]);
+      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
+    }
+  });
+
+  it("le jeu compte 57 étapes à jouer sur 115 dessinées", () => {
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(115);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(57);
+  });
+
   it("les étapes des autres îles ne sont pas en construction", () => {
     for (const id of ["ep1", "c3", "v4", "m6", "x18", "p11"]) expect(estEnConstruction(id), id).toBe(false);
     expect(estEnConstruction("inconnue")).toBe(false);

@@ -37,13 +37,20 @@
 
   LE BOUTON « OCÉAN » (1er décembre 2026), dans la barre, mène à un autre écran : il montre
   tout ce qui est prévu, bien au-delà des îles de cette carte (voir src/ocean/Ocean.svelte).
+
+  LES RÉGIONS (2 décembre 2026). Avec l'archipel « Les Nombres », la carte porte quinze
+  îles : trop pour une seule image. Elle se range donc par régions (REGIONS, dans monde.js),
+  et n'en montre qu'une à la fois. Une rangée d'onglets, sous la barre, fait passer de
+  l'une à l'autre. La région montrée est toujours celle de l'étape choisie : on ne retient
+  que l'étape, la région s'en déduit. Ce qui n'existe que dans une région (le bouton du
+  Chimiodex, le nid du dragon, le pion) ne se dessine que là.
 -->
 <script>
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { adresseDeRetour } from "../lib/retour.js";
   import { progression } from "../lib/progression.svelte.js";
   import { EPISODE, accroche } from "./episodes.js";
-  import { ILE_DE, etatsDuJeu, liensDe, placerLeMonde, placeDuPion } from "./monde.js";
+  import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
   import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
   import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
@@ -59,8 +66,10 @@
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
   // auVoirLOcean        : la fonction à appeler pour passer à l'océan (tout ce qui est prévu) ;
-  // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes.
-  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex } = $props();
+  // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes ;
+  // ileDeDepart         : la clé d'une île ("parts") quand on arrive de sa fiche de l'océan :
+  //                       la carte s'ouvre sur elle. Sinon null.
+  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex, ileDeDepart = null } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -71,9 +80,24 @@
   // « Paysage » : une fenêtre d'au moins 900 points, plus large que haute.
   let paysage = $derived(largeurFenetre >= 900 && largeurFenetre > hauteurFenetre);
 
+  // ---- L'épisode choisi, et la région qu'on regarde ----
+  // Le dernier épisode ouvert par le joueur, sinon le tout premier du jeu.
+  const dernier = progression.dernier in EPISODE ? progression.dernier : "ep1";
+  // Au départ, la carte s'ouvre sur ce dernier épisode. Sauf si on arrive de l'océan pour
+  // voir une autre île : alors on choisit la première étape de cette île.
+  // (« ileDeDepart » n'est lu qu'ici, une fois, à l'ouverture de la carte.)
+  function etapeDeDepart() {
+    const ile = ILES.find((uneIle) => uneIle.cle === ileDeDepart);
+    if (ile === undefined || ile.episodes.length === 0 || ILE_DE[dernier] === ile) return dernier;
+    return ile.episodes[0];
+  }
+  let choix = $state(etapeDeDepart());
+  // La région montrée : celle de l'île qui porte l'étape choisie.
+  let region = $derived(ILE_DE[choix].region);
+
   // ---- Le monde, l'état des épisodes, le dessin ----
   // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
-  let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait"));
+  let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait", region));
   // Les cartes du Chimiodex que le joueur possède. On les lit une fois, à l'ouverture de
   // la carte : elles ne changent que dans l'atelier, et la carte est redessinée au retour.
   const collection = lireLaCollection(memoireDuNavigateur());
@@ -96,34 +120,37 @@
 
   // Le bouton du Chimiodex : sa place (en pourcentage de l'image, comme les étapes) et sa
   // largeur. Il est dessiné dans l'image, pour grandir et rapetisser avec elle.
+  // null : la région montrée n'a pas l'île du laboratoire, donc pas de bouton.
   const LARGEUR_DU_BOUTON = 172;
-  let chimiodex = $derived({
-    x: monde.chimiodex[0],
-    y: monde.chimiodex[1],
-    gauche: (monde.chimiodex[0] / monde.largeur) * 100,
-    haut: (monde.chimiodex[1] / monde.hauteur) * 100,
-    largeur: (LARGEUR_DU_BOUTON / monde.largeur) * 100,
-  });
+  let chimiodex = $derived(
+    monde.chimiodex === null ? null : {
+      x: monde.chimiodex[0],
+      y: monde.chimiodex[1],
+      gauche: (monde.chimiodex[0] / monde.largeur) * 100,
+      haut: (monde.chimiodex[1] / monde.hauteur) * 100,
+      largeur: (LARGEUR_DU_BOUTON / monde.largeur) * 100,
+    },
+  );
 
   // Le bouton des cartes de l'île « Les parenthèses », dessiné de la même façon.
   const LARGEUR_DU_BOUTON_DES_CARTES = 124;
-  let boutonDesCartes = $derived({
-    x: monde.cartes[0],
-    y: monde.cartes[1],
-    gauche: (monde.cartes[0] / monde.largeur) * 100,
-    haut: (monde.cartes[1] / monde.hauteur) * 100,
-    largeur: (LARGEUR_DU_BOUTON_DES_CARTES / monde.largeur) * 100,
-  });
+  let boutonDesCartes = $derived(
+    monde.cartes === null ? null : {
+      x: monde.cartes[0],
+      y: monde.cartes[1],
+      gauche: (monde.cartes[0] / monde.largeur) * 100,
+      haut: (monde.cartes[1] / monde.hauteur) * 100,
+      largeur: (LARGEUR_DU_BOUTON_DES_CARTES / monde.largeur) * 100,
+    },
+  );
   // Le bouton invisible posé sur le nid. Le dragon dépasse au-dessus de sa case : le
-  // bouton est centré un peu plus haut qu'elle.
-  let boutonDuNid = $derived({
-    gauche: (monde.nid.x / monde.largeur) * 100,
-    haut: ((monde.nid.y - 18) / monde.hauteur) * 100,
-  });
-
-  // ---- L'épisode choisi ----
-  // Au départ : le dernier épisode ouvert, sinon le tout premier.
-  let choix = $state(progression.dernier in EPISODE ? progression.dernier : "ep1");
+  // bouton est centré un peu plus haut qu'elle. null : pas de nid dans cette région.
+  let boutonDuNid = $derived(
+    monde.nid === null ? null : {
+      gauche: (monde.nid.x / monde.largeur) * 100,
+      haut: ((monde.nid.y - 18) / monde.hauteur) * 100,
+    },
+  );
 
   // Les mots qui disent l'état d'une étape.
   const MOTS = { traverse: "traversé", ouvert: "ouvert", envue: "en vue" };
@@ -141,11 +168,13 @@
   );
 
   // Les liens de l'épisode choisi, avec le tracé de l'arc qui part vers l'autre étape.
+  // Si l'autre étape est dans une autre région, elle n'est pas sur l'image : pas d'arc
+  // (trace vaut null), mais la fiche dit quand même la phrase du lien.
   let liens = $derived(
     liensDe(choix, traverses).map((lien) => ({
       ...lien,
       titre: EPISODE[lien.autre].titre,
-      trace: arcEntre(monde.stations[choix], monde.stations[lien.autre]),
+      trace: lien.autre in monde.stations ? arcEntre(monde.stations[choix], monde.stations[lien.autre]) : null,
     })),
   );
 
@@ -192,11 +221,36 @@
   });
 
   // Le pion se tient près du dernier épisode ouvert (ou du premier, au tout début).
-  let pion = $derived(placeDuPion(progression.dernier in EPISODE ? progression.dernier : "ep1", monde));
+  // null : ce dernier épisode est dans une autre région, le pion n'est pas sur l'image.
+  let pion = $derived(placeDuPion(dernier, monde));
+
+  // ---- Passer d'une région à l'autre ----
+  // Ce qu'on regardait dans chaque région, pour le retrouver en y revenant. Un simple
+  // carnet : rien à l'écran ne dépend de lui, il n'a pas besoin de $state.
+  const souvenirs = {};
+  async function changerDeRegion(cle) {
+    if (cle === region) return;
+    souvenirs[region] = choix;
+    // Dans la région d'arrivée : l'étape qu'on y regardait ; sinon celle du pion, s'il y
+    // est ; sinon la première étape de la région.
+    choix = souvenirs[cle] ?? (ILE_DE[dernier].region === cle ? dernier : premiereEtapeDeLaRegion(cle));
+    // tick() : on attend que Svelte ait redessiné la page avec la nouvelle région.
+    await tick();
+    defilerJusquAuChoix();
+  }
 
   // ---- Au premier affichage ----
   let mer;      // la boîte qui contient l'image de la carte
   let boiteDeLaFiche;
+  // Sur un téléphone, la carte est plus haute que l'écran : on la fait défiler jusqu'à
+  // l'étape choisie, placée au milieu de ce qui reste visible au-dessus de la fiche.
+  function defilerJusquAuChoix() {
+    if (paysage || !mer) return;
+    const echelle = mer.clientWidth / monde.largeur;
+    const hautDeLEtape = mer.getBoundingClientRect().top + window.scrollY + monde.stations[choix].y * echelle;
+    const visible = window.innerHeight - (boiteDeLaFiche?.offsetHeight ?? 0);
+    window.scrollTo(0, Math.max(0, hautDeLEtape - visible / 2));
+  }
   onMount(() => {
     const mesurer = () => {
       largeurFenetre = window.innerWidth;
@@ -204,16 +258,8 @@
     };
     window.addEventListener("resize", mesurer);
 
-    // Sur un téléphone, la carte est plus haute que l'écran : on la fait défiler jusqu'à
-    // l'étape choisie, placée au milieu de ce qui reste visible au-dessus de la fiche.
     // requestAnimationFrame : on attend que le navigateur ait mis la page en place.
-    requestAnimationFrame(() => {
-      if (paysage || !mer) return;
-      const echelle = mer.clientWidth / monde.largeur;
-      const hautDeLEtape = mer.getBoundingClientRect().top + window.scrollY + monde.stations[choix].y * echelle;
-      const visible = window.innerHeight - (boiteDeLaFiche?.offsetHeight ?? 0);
-      window.scrollTo(0, Math.max(0, hautDeLEtape - visible / 2));
-    });
+    requestAnimationFrame(defilerJusquAuChoix);
 
     return () => window.removeEventListener("resize", mesurer);
   });
@@ -234,6 +280,15 @@
   <!-- Le bassin : la place réservée à la carte. Sur un écran large, il est plus haut que
        l'image ; la mer continue en dessous. -->
   <div class="bassin">
+  <!-- Les onglets des régions. aria-pressed dit laquelle est montrée. Sur un téléphone,
+       la rangée reste collée en haut de l'écran pendant que la carte défile. -->
+  <nav class="regions" aria-label="Les régions de la carte">
+    {#each REGIONS as uneRegion (uneRegion.cle)}
+      <button class="region" aria-pressed={uneRegion.cle === region} onclick={() => changerDeRegion(uneRegion.cle)}>
+        <span class="nom-de-region">{uneRegion.nom}</span>
+      </button>
+    {/each}
+  </nav>
   <!-- La carte. --pas : la largeur d'un bouton d'étape, en pourcentage de l'image
        (48 points sur un téléphone). -->
   <div class="mer" bind:this={mer} style="--pas: {(48 / monde.largeur) * 100}%">
@@ -245,30 +300,36 @@
          le dessin (viewBox), donc mêmes coordonnées. -->
     <svg class="dessus" viewBox="0 0 {monde.largeur} {monde.hauteur}" aria-hidden="true">
       {#each liens as lien (lien.autre)}
-        <path class="ombre-du-lien" d={lien.trace} />
-        <path class="lien" class:allume={lien.allume} d={lien.trace} />
+        {#if lien.trace !== null}
+          <path class="ombre-du-lien" d={lien.trace} />
+          <path class="lien" class:allume={lien.allume} d={lien.trace} />
+        {/if}
       {/each}
       <circle class="anneau" cx={monde.stations[choix].x} cy={monde.stations[choix].y} r="22" />
-      <g transform="translate({pion.x} {pion.y})">
-        <ellipse cx="0" cy="1" rx="8" ry="3.5" fill="#1d3b2a" opacity=".25" />
-        <g class="pion">
-          <path d="M-6.5 0q0-13 6.5-13t6.5 13Z" fill="#e5484d" />
-          <path d="M0-13q6.5 0 6.5 13h-6.5Z" fill="#c2343a" />
-          <circle cx="0" cy="-17" r="5.6" fill="#ffd9b0" stroke="#c2343a" stroke-width="1.4" />
+      {#if pion !== null}
+        <g transform="translate({pion.x} {pion.y})">
+          <ellipse cx="0" cy="1" rx="8" ry="3.5" fill="#1d3b2a" opacity=".25" />
+          <g class="pion">
+            <path d="M-6.5 0q0-13 6.5-13t6.5 13Z" fill="#e5484d" />
+            <path d="M0-13q6.5 0 6.5 13h-6.5Z" fill="#c2343a" />
+            <circle cx="0" cy="-17" r="5.6" fill="#ffd9b0" stroke="#c2343a" stroke-width="1.4" />
+          </g>
         </g>
-      </g>
+      {/if}
       <!-- Le bouton du Chimiodex : une pastille pleine, pour qu'on voie qu'elle se touche
            (les noms des îles, eux, sont sur fond blanc). Deux petites cartes, puis le compte. -->
-      <g transform="translate({chimiodex.x} {chimiodex.y})">
-        <rect x={-LARGEUR_DU_BOUTON / 2} y="-13" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#1f2430" opacity=".22" />
-        <rect x={-LARGEUR_DU_BOUTON / 2} y="-15" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#8e3fb5" stroke="#5a2377" stroke-width="2" />
-        <rect x="-72" y="-8" width="11" height="15" rx="2" fill="#f2a81d" stroke="#5a2377" stroke-width="1.2" transform="rotate(-12 -66 0)" />
-        <rect x="-66" y="-8" width="11" height="15" rx="2" fill="#fffdf6" stroke="#5a2377" stroke-width="1.2" transform="rotate(8 -60 0)" />
-        <text x="-47" y="4" font-size="12" font-weight="800" fill="#fff" text-anchor="start">Chimiodex {collection.length} / {CARTES.length}</text>
-      </g>
+      {#if chimiodex !== null}
+        <g transform="translate({chimiodex.x} {chimiodex.y})">
+          <rect x={-LARGEUR_DU_BOUTON / 2} y="-13" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#1f2430" opacity=".22" />
+          <rect x={-LARGEUR_DU_BOUTON / 2} y="-15" width={LARGEUR_DU_BOUTON} height="29" rx="14.5" fill="#8e3fb5" stroke="#5a2377" stroke-width="2" />
+          <rect x="-72" y="-8" width="11" height="15" rx="2" fill="#f2a81d" stroke="#5a2377" stroke-width="1.2" transform="rotate(-12 -66 0)" />
+          <rect x="-66" y="-8" width="11" height="15" rx="2" fill="#fffdf6" stroke="#5a2377" stroke-width="1.2" transform="rotate(8 -60 0)" />
+          <text x="-47" y="4" font-size="12" font-weight="800" fill="#fff" text-anchor="start">Chimiodex {collection.length} / {CARTES.length}</text>
+        </g>
+      {/if}
       <!-- Le bouton des cartes des parenthèses, au rouge de l'île. Seulement quand le jeu
            est ouvert depuis l'appli de la famille : ailleurs, aucune carte ne peut être gagnée. -->
-      {#if hote.present}
+      {#if hote.present && boutonDesCartes !== null}
         <g transform="translate({boutonDesCartes.x} {boutonDesCartes.y})">
           <rect x={-LARGEUR_DU_BOUTON_DES_CARTES / 2} y="-13" width={LARGEUR_DU_BOUTON_DES_CARTES} height="29" rx="14.5" fill="#1f2430" opacity=".22" />
           <rect x={-LARGEUR_DU_BOUTON_DES_CARTES / 2} y="-15" width={LARGEUR_DU_BOUTON_DES_CARTES} height="29" rx="14.5" fill="#a12c3d" stroke="#6e1b29" stroke-width="2" />
@@ -291,14 +352,16 @@
     {/each}
 
     <!-- Le bouton invisible posé sur la pastille du Chimiodex. -->
-    <button
-      class="vers-le-chimiodex"
-      style="left: {chimiodex.gauche}%; top: {chimiodex.haut}%; width: {chimiodex.largeur}%"
-      aria-label={"Ouvrir ton Chimiodex : " + collection.length + " cartes sur " + CARTES.length}
-      onclick={auOuvrirLeChimiodex}
-    ></button>
+    {#if chimiodex !== null}
+      <button
+        class="vers-le-chimiodex"
+        style="left: {chimiodex.gauche}%; top: {chimiodex.haut}%; width: {chimiodex.largeur}%"
+        aria-label={"Ouvrir ton Chimiodex : " + collection.length + " cartes sur " + CARTES.length}
+        onclick={auOuvrirLeChimiodex}
+      ></button>
+    {/if}
 
-    {#if hote.present}
+    {#if hote.present && boutonDesCartes !== null && boutonDuNid !== null}
       <!-- Le bouton invisible posé sur la pastille des cartes des parenthèses. -->
       <button
         class="vers-les-cartes"
@@ -432,6 +495,48 @@
     .barre { gap: 6px; padding-left: 12px; padding-right: 12px; }
     .barre h1 { font-size: 18px; }
     .petit-bouton { padding: 0 10px; font-size: 14px; }
+  }
+
+  /* ---- Les onglets des régions ---- */
+  .regions {
+    position: sticky;           /* la rangée reste en haut de l'écran quand la carte défile */
+    top: 0;
+    z-index: 2;                 /* devant la carte et ses boutons d'étape */
+    display: flex;
+    gap: 2px;
+    padding: 0 10px;
+    overflow-x: auto;           /* quand il y aura trop de régions pour la largeur : on fait glisser */
+    background: var(--carte);
+    border-bottom: 1px solid var(--trait);
+  }
+  /* Le bouton fait 44 points de haut pour le doigt ; la pastille qu'on voit est plus basse. */
+  .region {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 3px;
+    border: none;
+    background: transparent;
+  }
+  .nom-de-region {
+    padding: 5px 12px;
+    border: 2px solid var(--trait);
+    border-radius: 16px;
+    color: var(--encre-douce);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .region[aria-pressed="true"] .nom-de-region {
+    border-color: var(--action);
+    background: var(--action);
+    color: #fff;
+  }
+  .region:focus-visible .nom-de-region {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
   }
 
   /* ---- La carte ---- */

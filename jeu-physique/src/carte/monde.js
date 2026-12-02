@@ -11,7 +11,15 @@
     - le dessin d'un sentier : la ligne « chemin » d'une île (lettres expliquées dans
       geometrie.js, fonction lireLeChemin) ;
     - un lien entre deux épisodes : la liste LIENS ;
-    - la place des îles : les deux DISPOSITIONS, en bas du fichier.
+    - la place des îles : les DISPOSITIONS, en bas du fichier.
+
+  LA CARTE A PLUSIEURS RÉGIONS (2 décembre 2026). Toutes les îles ne tiennent plus sur une
+  seule image : la carte se range en régions, et l'écran n'en montre qu'une à la fois.
+  « Les premières îles » sont celles d'avant ; « Les Nombres » est le premier archipel de
+  l'océan (voir src/ocean) à être dessiné en entier. Une île dit sa région par le champ
+  « region » ; sans ce champ, elle est dans la première. La liste REGIONS donne l'ordre
+  des onglets de l'écran. Pour ajouter un archipel : ses îles ici, une ligne dans REGIONS,
+  deux dispositions en bas du fichier.
 
   CHOIX À VALIDER PAR JÉRÔME (22 novembre 2026)
     - les épisodes « suite » (3b, 5b, 6b, 7b) sont de courts embranchements ;
@@ -203,13 +211,165 @@ const DESCRIPTIONS = [
       { dessin: "ballon", ancre: cr(4, -32), cases: [cr(4, -32)] },
     ],
   },
+  // ---- L'ARCHIPEL « LES NOMBRES » (2 décembre 2026) ------------------------------------
+  // Six îles, une par ligne de lignes-des-nombres.js. Elles ont la couleur de leur
+  // archipel dans l'océan, un orangé, et chacune sa silhouette : on doit les reconnaître
+  // de loin, sans lire leur nom. Leurs étapes sont toutes « en construction ».
+  {
+    // LES PARTS DU GÂTEAU : une île ronde. Le sentier fait le tour d'un gâteau posé au
+    // milieu, et un chemin de traverse referme l'anneau : huit étapes, huit parts.
+    cle: "parts",
+    region: "nombres",
+    nom: "Les parts du gâteau",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("parts"),
+    chemin: "*dd*dd*DD*DD*GG*GG*gg*",
+    traverses: [
+      { depuis: "parts8", pas: "gg" },    // la dernière part rejoint la première
+    ],
+    sol: "herbe",
+    graine: 41,
+    arbres: ["arbre"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [{ dessin: "gateau", ancre: [2, -2], cases: [[1, -3], [2, -3], [3, -3], [1, -2], [2, -2], [3, -2], [1, -1], [2, -1], [3, -1]] }],
+  },
+  {
+    // SOUS ZÉRO : une île de glace, toute en longueur. Le sentier descend tout droit,
+    // comme la graduation d'un thermomètre. Un igloo, un grand thermomètre, un trou d'eau.
+    cle: "zero",
+    region: "nombres",
+    nom: "Sous zéro",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("zero"),
+    chemin: "*DGDG*DGDG*DGDG*DGDG*DGDG*DGDG*",
+    sol: "banquise",
+    graine: 43,
+    arbres: ["conifere", "rocher"],
+    bosquet: 0.16,
+    collines: 0.14,
+    etang: [[9, 6], [10, 7]],
+    nenuphars: false,                     // de l'eau glacée : rien n'y pousse
+    reperes: [
+      { dessin: "igloo", ancre: [4, 1], cases: [[4, 1]] },
+      { dessin: "thermometre", ancre: [7, 9], cases: [[7, 9]] },
+    ],
+  },
+  {
+    // LA MÊME RECETTE : une prairie. Le sentier dessine un grand S entre le moulin, qui donne
+    // la farine, et la cabane où l'on cuisine.
+    cle: "recette",
+    region: "nombres",
+    nom: "La même recette",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("recette"),
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*",
+    sol: "prairie",
+    graine: 47,
+    arbres: ["arbre", "saule"],
+    bosquet: 0.3,
+    collines: 0.12,
+    reperes: [
+      { dessin: "moulin", ancre: [-2, -3], cases: [[-2, -3], [-1, -3], [-2, -2], [-1, -2]] },
+      { dessin: "cabane", ancre: [-4, -9], cases: [[-4, -9]] },
+    ],
+  },
+  {
+    // LES BRIQUES : une île pavée. Le sentier monte en escalier, une marche par étape,
+    // jusqu'à une tour de briques. En bas, deux phares : ceux de la septième étape.
+    cle: "briques",
+    region: "nombres",
+    nom: "Les briques",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("briques"),
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*",
+    traverses: [
+      { depuis: "briques8", pas: "g" },   // vers le pied de la tour
+    ],
+    sol: "pave",
+    graine: 53,
+    arbres: ["arbre", "rocher"],
+    bosquet: 0.22,
+    collines: 0.16,
+    reperes: [
+      { dessin: "tour", ancre: [-8, -8], cases: [[-8, -8]] },
+      { dessin: "phare", ancre: [2, -1], cases: [[2, -1]] },
+      { dessin: "phare", ancre: [-1, 2], cases: [[-1, 2]] },
+    ],
+  },
+  {
+    // GÉANTS ET MINUSCULES : les lacets du sentier raccourcissent à chaque virage, du
+    // très grand au très petit. Un arbre géant en bas, un observatoire sur la colline.
+    cle: "geants",
+    region: "nombres",
+    nom: "Géants et minuscules",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("geants"),
+    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*",
+    sol: "herbe",
+    graine: 59,
+    arbres: ["conifere", "arbre", "rocher"],
+    bosquet: 0.3,
+    collines: 0.14,
+    montagne: { centre: [-12, -13], sommet: 4, rayon: 1 },
+    reperes: [
+      { dessin: "sequoia", ancre: [-1, 1], cases: [[-1, 1]] },
+      { dessin: "observatoire", ancre: [-12, -13], cases: [[-12, -13]] },
+    ],
+  },
+  {
+    // LE CÔTÉ DU CARRÉ : une île de sable. Le sentier s'enroule en spirale carrée et finit au
+    // centre. Un bassin carré, dont on cherche le côté, et une corde tendue en triangle.
+    cle: "racine",
+    region: "nombres",
+    nom: "Le côté du carré",
+    couleur: "#c8740c",
+    couleurDuTexte: "#96560a",
+    episodes: episodesDe("racine"),
+    chemin: "*dd*DD*DD*GG*GG*gg*dd*",
+    sol: "sable",
+    graine: 61,
+    arbres: ["palmier"],
+    bosquet: 0.3,
+    collines: 0.1,
+    etang: [[3, 4], [4, 4], [3, 5], [4, 5]],
+    nenuphars: false,                     // un bassin taillé au carré, sans une feuille
+    reperes: [{ dessin: "piquets", ancre: [6, -1], cases: [[6, -1], [5, -1], [6, -2], [5, -2], [6, 0], [7, -1], [7, 0]] }],
+  },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
 ];
 
-// Les îles, fabriquées une fois pour toutes au chargement du fichier.
-export const ILES = DESCRIPTIONS.map(fabriquerLIle);
+/*
+  Les régions de la carte, dans l'ordre des onglets de l'écran.
+    cle      : le mot que porte le champ « region » d'une île ;
+    nom      : ce qu'on lit sur l'onglet ;
+    archipel : la clé de l'archipel de l'océan que la région dessine, s'il y en a un.
+*/
+export const REGIONS = [
+  { cle: "premieres", nom: "Les premières îles" },
+  { cle: "nombres", nom: "Les Nombres", archipel: "nombres" },
+];
+
+// Les îles, fabriquées une fois pour toutes au chargement du fichier. Une île qui ne dit
+// pas sa région est dans la première.
+export const ILES = DESCRIPTIONS.map((description) => fabriquerLIle({ region: REGIONS[0].cle, ...description }));
+
+// Rend les îles d'une région, dans l'ordre du fichier.
+export function ilesDeLaRegion(region) {
+  return ILES.filter((ile) => ile.region === region);
+}
+
+// Rend la première étape d'une région : celle où l'on arrive en ouvrant son onglet.
+export function premiereEtapeDeLaRegion(region) {
+  return ilesDeLaRegion(region).find((ile) => ile.episodes.length > 0).episodes[0];
+}
 
 // Pour retrouver l'île d'un épisode : ILE_DE["ep4"] est l'île du ressort.
 export const ILE_DE = {};
@@ -299,7 +459,7 @@ export function etatsDuJeu(traverses) {
 // 3. La place des îles sur l'écran
 // ---------------------------------------------------------------------------------------
 /*
-  Deux dispositions des mêmes îles :
+  Chaque région a deux dispositions de ses îles :
     - « portrait » : pour un téléphone tenu droit. L'image est étroite et haute ; on la
       fait défiler de haut en bas.
     - « paysage » : pour un écran large. Les îles sont côte à côte.
@@ -310,44 +470,79 @@ export function etatsDuJeu(traverses) {
     chimiodex  : le centre du bouton qui ouvre l'album des cartes, près du laboratoire ;
     cartes     : le centre du bouton qui ouvre les cartes de l'île « Les parenthèses » ;
     nuages     : [x, y, taille] ;      bateaux : [x, y].
+  « chimiodex » et « cartes » n'existent que dans la région qui porte ces deux îles.
+  On lit donc : DISPOSITIONS.nombres.portrait.places.parts.
 */
 export const DISPOSITIONS = {
-  portrait: {
-    largeur: 384,
-    hauteur: 3890,
-    places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570], air: [72, 3180] },
-    etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112], air: [192, 3858] },
-    chimiodex: [94, 2472],
-    cartes: [84, 3112],
-    nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8], [338, 3300, 0.75]],
-    bateaux: [[366, 582], [40, 1200], [352, 2300], [346, 3700]],
+  // ---- Les premières îles : les sept lignes du jeu d'avant l'océan ----
+  premieres: {
+    portrait: {
+      largeur: 384,
+      hauteur: 3890,
+      places: { brume1: [188, 10], brume2: [4, 60], vague: [48, 220], ressort: [36, 600], eau: [116, 1120], mesure: [24, 1380], labo: [48, 1800], parentheses: [60, 2570], air: [72, 3180] },
+      etiquettes: { vague: [86, 566], ressort: [270, 1096], eau: [322, 1354], mesure: [250, 1748], labo: [262, 2472], parentheses: [236, 3112], air: [192, 3858] },
+      chimiodex: [94, 2472],
+      cartes: [84, 3112],
+      nuages: [[70, 36, 1.0], [322, 208, 0.75], [352, 612, 0.7], [50, 1310, 0.8], [330, 1880, 0.8], [338, 3300, 0.75]],
+      bateaux: [[366, 582], [40, 1200], [352, 2300], [346, 3700]],
+    },
+    paysage: {
+      largeur: 1920,
+      hauteur: 830,
+      places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190], air: [1652, 100] },
+      etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740], air: [1772, 786] },
+      chimiodex: [1150, 808],
+      cartes: [1482, 776],
+      nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],
+      bateaux: [[340, 780], [672, 292], [970, 774]],
+    },
   },
-  paysage: {
-    largeur: 1920,
-    hauteur: 830,
-    places: { mesure: [8, 402], ressort: [356, 236], eau: [56, 130], vague: [690, 376], brume1: [800, 66], brume2: [600, 40], labo: [1004, 84], parentheses: [1350, 190], air: [1652, 100] },
-    etiquettes: { vague: [884, 746], ressort: [590, 768], eau: [270, 362], mesure: [96, 784], labo: [1150, 772], parentheses: [1482, 740], air: [1772, 786] },
-    chimiodex: [1150, 808],
-    cartes: [1482, 776],
-    nuages: [[330, 100, 1.1], [560, 180, 0.8], [950, 340, 0.8], [1250, 60, 0.8]],
-    bateaux: [[340, 780], [672, 292], [970, 774]],
+  // ---- L'archipel « Les Nombres » : six îles ----
+  // Sur un téléphone, elles se suivent de haut en bas, dans l'ordre de l'archipel.
+  // Sur un écran large, cinq colonnes : la première porte deux îles, l'une sous l'autre.
+  nombres: {
+    portrait: {
+      largeur: 384,
+      hauteur: 2600,
+      places: { parts: [36, 44], zero: [84, 366], recette: [48, 858], briques: [72, 1326], geants: [60, 1734], racine: [24, 2262] },
+      etiquettes: { parts: [192, 322], zero: [192, 812], recette: [192, 1280], briques: [192, 1688], geants: [192, 2216], racine: [192, 2564] },
+      nuages: [[60, 40, 0.8], [330, 420, 0.75], [44, 900, 0.8], [338, 1380, 0.75], [40, 1800, 0.8], [340, 2300, 0.7]],
+      bateaux: [[352, 330], [40, 700], [350, 1250], [36, 1640], [352, 2180]],
+    },
+    paysage: {
+      largeur: 1500,
+      hauteur: 660,
+      places: { parts: [24, 30], racine: [12, 334], zero: [372, 110], recette: [620, 120], briques: [940, 150], geants: [1212, 80] },
+      etiquettes: { parts: [180, 304], racine: [180, 632], zero: [480, 554], recette: [764, 540], briques: [1060, 510], geants: [1344, 560] },
+      nuages: [[440, 50, 1.0], [860, 70, 0.8], [1140, 40, 0.8]],
+      bateaux: [[610, 600], [930, 590], [1200, 620]],
+    },
   },
 };
 
 /*
   Calcule où tombe chaque chose dans une disposition.
-  Rend :
+  Reçoit :
+    nomDeLaDisposition : "portrait" ou "paysage" ;
+    region             : la clé de la région à montrer (voir REGIONS). Sans elle : la première.
+  Rend la disposition choisie, et en plus :
+    region   : la clé de la région ;
+    iles     : les îles de cette région, et elles seules ;
     origines : pour chaque île, la place de sa case (0, 0) sur l'image ;
     cadres   : pour chaque île, [gauche, haut, droite, bas] sur l'image ;
     stations : pour chaque épisode, { x, y } : le centre de son pictogramme ;
-    nid      : { x, y } : le centre de la case où est posé le nid du dragon.
+    nid      : { x, y } : le centre de la case où est posé le nid du dragon, ou null si
+               aucune île de la région n'a de nid ;
+    chimiodex, cartes : la place des deux boutons, ou null si la région ne les porte pas.
+  Une étape d'une autre région n'a donc pas de place ici : « stations » ne la connaît pas.
 */
-export function placerLeMonde(nomDeLaDisposition) {
-  const disposition = DISPOSITIONS[nomDeLaDisposition];
+export function placerLeMonde(nomDeLaDisposition, region = REGIONS[0].cle) {
+  const disposition = DISPOSITIONS[region][nomDeLaDisposition];
+  const iles = ilesDeLaRegion(region);
   const origines = {};
   const cadres = {};
   const stations = {};
-  for (const ile of ILES) {
+  for (const ile of iles) {
     const [px, py] = disposition.places[ile.cle];
     const [gauche, haut, droite, bas] = cadreDeLIle(ile);
     origines[ile.cle] = [px - gauche, py - haut];
@@ -361,20 +556,22 @@ export function placerLeMonde(nomDeLaDisposition) {
   // Le nid du dragon : le repère « nid » de l'île qui en a un. Contrairement aux étapes,
   // sa case n'est pas sur le sentier : on lit sa vraie hauteur.
   let nid = null;
-  for (const ile of ILES) {
+  for (const ile of iles) {
     const repere = (ile.reperes ?? []).find((r) => r.dessin === "nid");
     if (repere === undefined) continue;
     const [u, v] = repere.ancre;
     const [x, y] = ecran(u, v, ile.haut.get(cle(u, v)));
     nid = { x: x + origines[ile.cle][0], y: y + origines[ile.cle][1] };
   }
-  return { ...disposition, origines, cadres, stations, nid };
+  return { chimiodex: null, cartes: null, ...disposition, region, iles, origines, cadres, stations, nid };
 }
 
 // Rend la place, sur l'image, de la case du sentier qui précède une étape : c'est là que
 // se tient le pion. Pour la première étape d'une île, le pion se tient sur l'étape.
+// Rend null si l'étape est dans une autre région que celle du monde : le pion n'y est pas.
 export function placeDuPion(nom, monde) {
   const ile = ILE_DE[nom];
+  if (ile.region !== monde.region) return null;
   const [u, v] = ile.stations[nom];
   const avant = ile.parent.get(cle(u, v));
   const [pu, pv] = avant === null ? [u, v] : decle(avant);
