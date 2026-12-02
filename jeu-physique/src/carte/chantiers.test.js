@@ -29,8 +29,17 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("le jeu compte 57 étapes à jouer sur 115 dessinées", () => {
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(115);
+  it("les trois îles des Formes sont dessinées, mais aucune de leurs étapes ne se joue", () => {
+    for (const cle of ["compas", "plein", "tresor"]) {
+      const ligne = LIGNES.find((l) => l.cle === cle);
+      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
+      expect(etapesJouables(ligne), cle).toEqual([]);
+      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
+    }
+  });
+
+  it("le jeu compte 57 étapes à jouer sur 145 dessinées", () => {
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(145);
     expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(57);
   });
 

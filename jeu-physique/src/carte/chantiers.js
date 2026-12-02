@@ -12,7 +12,8 @@
   ajouter son nom ici, dans ETAPES_CONSTRUITES. Rien d'autre à changer.
 
   Première île dans ce cas : « Le poids de l'air » (1er décembre 2026). Puis les six îles
-  de l'archipel « Les Nombres » (2 décembre 2026), dont aucune étape n'est encore codée.
+  de l'archipel « Les Nombres » et les trois îles de l'archipel « Les Formes »
+  (2 décembre 2026), dont aucune étape n'est encore codée.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
@@ -29,6 +30,10 @@ export const ETAPES_CONSTRUITES = {
   briques: [],
   geants: [],
   racine: [],
+  // L'archipel « Les Formes » (2 décembre 2026) : trois îles dessinées, aucune étape codée.
+  compas: [],
+  plein: [],
+  tresor: [],
 };
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.

@@ -3,7 +3,7 @@
 Ce document complète `CARTE.md`, `CARTE-MAQUETTE.md` et `LIGNE-AIR.md`.
 Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
-Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, section 13.
+Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 
 ---
 
@@ -64,9 +64,9 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 | Les Nombres | Géants et minuscules, **dessinée** | puissances et ordres de grandeur | 8 | 4 |
 | Les Nombres | Le côté du carré, **dessinée** | carrés et racines carrées | 8 | 4 |
 | Les Formes | La mesure, **sur la carte** | Pythagore, Thalès et la suite | 6 | 0 |
-| Les Formes | Règle et compas | géométrie plane | 11 | 6 |
-| Les Formes | Le plein et le creux | périmètres, aires, volumes | 9 | 6 |
-| Les Formes | La carte au trésor | repères, vecteurs, droites | 10 | 2 |
+| Les Formes | Règle et compas, **dessinée** | géométrie plane | 11 | 6 |
+| Les Formes | Le plein et le creux, **dessinée** | périmètres, aires, volumes | 9 | 6 |
+| Les Formes | La carte au trésor, **dessinée** | repères, vecteurs, droites | 10 | 2 |
 | Le Mouvement | Le ressort, **sur la carte** | oscillations et énergie | 11 | 0 |
 | Le Mouvement | La chute | le mouvement et la chute des corps | 10 | 3 |
 | Le Mouvement | Pousser, tirer | forces, leviers, énergie mécanique | 11 | 2 |
@@ -96,7 +96,7 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 | L'Atelier du code | Le python | programmer | 11 | 1 |
 | L'Atelier du code | Le robot qui sort de l'écran | la robotique | 10 | 1 |
 
-En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, les six des Nombres sont dessinées sur la carte depuis le 2 décembre, avec leurs 47 étapes. Il reste 25 îles et 259 étapes en préparation.
+En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, neuf sont dessinées sur la carte depuis le 2 décembre : les six des Nombres, avec 47 étapes, et les trois des Formes, avec 30 étapes. Il reste 22 îles et 229 étapes en préparation.
 
 ## 5. Les cartes
 
@@ -153,11 +153,10 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
 
 ## 9. La suite
 
-1. Dessiner les îles sur la carte du jeu, archipel par archipel. **Les Nombres : fait le 2 décembre.** La carte se range maintenant par régions, une par archipel. Restent 25 îles dans 13 archipels :
+1. Dessiner les îles sur la carte du jeu, archipel par archipel. **Les Nombres et Les Formes : faits le 2 décembre.** La carte se range maintenant par régions, une par archipel. Restent 22 îles dans 12 archipels :
 
    | Mer | Archipel | Îles à dessiner | Étapes |
    |---|---|---|---|
-   | La mer d'école | Les Formes | 3 | 30 |
    | La mer d'école | Le Mouvement | 3 | 32 |
    | La mer d'école | Le Souffle et la Braise | 1 | 12 |
    | La mer d'école | L'Étincelle | 2 | 23 |
@@ -171,6 +170,8 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
    | La mer des machines | Les Machines | 1 | 10 |
    | La mer des machines | L'Atelier du code | 2 | 21 |
 
-   Dans sept de ces archipels, une île est déjà sur la carte, dans « Les premières îles ». Il faudra décider si elle rejoint la région de son archipel.
+   Dans six de ces archipels, une île est déjà sur la carte, dans « Les premières îles ». Il faudra décider si elle rejoint la région de son archipel. Pour Les Formes, « La mesure » est restée avec les premières îles : c'est un choix de Claude, à valider.
+
+   Avec trois onglets, la rangée dépasse déjà la largeur d'un téléphone : elle glisse. Avec les quatorze archipels, il faudra autre chose. C'est le moment de construire la carte « en mers, puis archipels, puis îles ».
 2. Construire les étapes, une par une, sur feu vert de Jérôme. L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
 3. Amener les 77 autres cartes au cran 2.

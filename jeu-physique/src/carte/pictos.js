@@ -18,10 +18,12 @@
   fusée, la gazinière, l'usine, la feuille). Jamais la formule.
 
   Les quarante-sept étapes de l'archipel « Les Nombres » (2 décembre 2026) ont leurs dessins
-  dans pictos-des-nombres.js, ajoutés ici à la fin du dictionnaire.
+  dans pictos-des-nombres.js, ajoutés ici à la fin du dictionnaire. De même les trente
+  étapes de l'archipel « Les Formes », dans pictos-des-formes.js.
 */
 
 import { PICTOS_DES_NOMBRES } from "./pictos-des-nombres.js";
+import { PICTOS_DES_FORMES } from "./pictos-des-formes.js";
 
 export const PICTOS = {
   // ---- le ressort ----
@@ -169,6 +171,8 @@ export const PICTOS = {
   air12: "<path class=\"p\" d=\"M11 2.5h2v10h2.3L12 17.5 8.7 12.5H11Z\"/><path class=\"t\" d=\"M6 3q4.5 9 0 18.5M18 3q-4.5 9 0 18.5\"/>",
   // ---- l'archipel « Les Nombres » : quarante-sept dessins, rangés dans leur fichier ----
   ...PICTOS_DES_NOMBRES,
+  // ---- l'archipel « Les Formes » : trente dessins, rangés dans leur fichier ----
+  ...PICTOS_DES_FORMES,
 };
 
 /*

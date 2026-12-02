@@ -20,6 +20,8 @@
   « region » ; sans ce champ, elle est dans la première. La liste REGIONS donne l'ordre
   des onglets de l'écran. Pour ajouter un archipel : ses îles ici, une ligne dans REGIONS,
   deux dispositions en bas du fichier.
+  « Les Formes » a suivi le même jour, avec trois îles. La quatrième île de cet archipel,
+  « La mesure », était déjà sur la carte : elle reste avec les premières îles.
 
   CHOIX À VALIDER PAR JÉRÔME (22 novembre 2026)
     - les épisodes « suite » (3b, 5b, 6b, 7b) sont de courts embranchements ;
@@ -341,6 +343,74 @@ const DESCRIPTIONS = [
     nenuphars: false,                     // un bassin taillé au carré, sans une feuille
     reperes: [{ dessin: "piquets", ancre: [6, -1], cases: [[6, -1], [5, -1], [6, -2], [5, -2], [6, 0], [7, -1], [7, 0]] }],
   },
+  // ---- L'ARCHIPEL « LES FORMES » (2 décembre 2026) -------------------------------------
+  // Trois îles, une par ligne de lignes-des-formes.js, couleur de terre cuite. Leurs étapes
+  // sont toutes « en construction ». La quatrième île de l'archipel, « La mesure »,
+  // est plus haut dans ce fichier : elle est restée dans la région des premières îles.
+  {
+    // RÈGLE ET COMPAS : une prairie. Le sentier dessine un compas ouvert : il monte jusqu'à
+    // la charnière, puis redescend. Entre les deux jambes, une place ronde, où un grand
+    // compas vient de tracer une rosace.
+    cle: "compas",
+    region: "formes",
+    nom: "Règle et compas",
+    couleur: "#a9522a",          // la terre cuite de l'archipel, plus sombre que l'orangé des Nombres
+    couleurDuTexte: "#7d3a1c",
+    episodes: episodesDe("compas"),
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*",
+    sol: "prairie",
+    graine: 84,
+    arbres: ["arbre"],
+    bosquet: 0.25,
+    collines: 0.1,
+    // La place couvre neuf cases. Son ancre est la case de devant : dessinée la dernière
+    // des neuf, la place n'est recouverte par aucune.
+    reperes: [{ dessin: "compas", ancre: [2, -2], cases: [[0, -4], [1, -4], [2, -4], [0, -3], [1, -3], [2, -3], [0, -2], [1, -2], [2, -2]] }],
+  },
+  {
+    // LE PLEIN ET LE CREUX : une île de sable. Le sentier fait un U, comme un récipient, et
+    // un bassin le remplit. En haut, un verre droit et un cône de même fond et de même
+    // hauteur : il faut trois cônes pour remplir le verre.
+    cle: "plein",
+    region: "formes",
+    nom: "Le plein et le creux",
+    couleur: "#a9522a",
+    couleurDuTexte: "#7d3a1c",
+    episodes: episodesDe("plein"),
+    chemin: "*DGDG*DGDG*Dd*Dd*Dd*Dd*gdgd*gdgd*",
+    sol: "sable",
+    graine: 71,
+    arbres: ["palmier"],
+    bosquet: 0.2,
+    collines: 0.1,
+    etang: [[2, -1], [3, 0], [4, 1], [3, -1], [4, 0], [5, 1], [3, -2], [4, -1], [5, 0]],
+    nenuphars: false,                     // un bassin, pas une mare
+    reperes: [
+      { dessin: "cylindre", ancre: [1, -2], cases: [[1, -2]] },
+      { dessin: "cone", ancre: [2, -3], cases: [[2, -3]] },
+    ],
+  },
+  {
+    // LA CARTE AU TRÉSOR : une île à plage et à palmiers. Le sentier serpente comme le
+    // pointillé d'une carte et finit devant une croix rouge. Une rose des vents donne le nord.
+    cle: "tresor",
+    region: "formes",
+    nom: "La carte au trésor",
+    couleur: "#a9522a",
+    couleurDuTexte: "#7d3a1c",
+    episodes: episodesDe("tresor"),
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*",
+    sol: "herbe",
+    plage: true,
+    graine: 73,
+    arbres: ["palmier"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "croix", ancre: [6, 2], cases: [[6, 2], [7, 2], [6, 3], [7, 3]] },
+      { dessin: "rose", ancre: [5, -3], cases: [[5, -3]] },
+    ],
+  },
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
@@ -355,6 +425,7 @@ const DESCRIPTIONS = [
 export const REGIONS = [
   { cle: "premieres", nom: "Les premières îles" },
   { cle: "nombres", nom: "Les Nombres", archipel: "nombres" },
+  { cle: "formes", nom: "Les Formes", archipel: "formes" },
 ];
 
 // Les îles, fabriquées une fois pour toutes au chargement du fichier. Une île qui ne dit
@@ -516,6 +587,26 @@ export const DISPOSITIONS = {
       etiquettes: { parts: [180, 304], racine: [180, 632], zero: [480, 554], recette: [764, 540], briques: [1060, 510], geants: [1344, 560] },
       nuages: [[440, 50, 1.0], [860, 70, 0.8], [1140, 40, 0.8]],
       bateaux: [[610, 600], [930, 590], [1200, 620]],
+    },
+  },
+  // ---- L'archipel « Les Formes » : trois îles ----
+  // Sur un téléphone, elles se suivent de haut en bas. Sur un écran large, côte à côte.
+  formes: {
+    portrait: {
+      largeur: 384,
+      hauteur: 1110,
+      places: { compas: [24, 44], plein: [24, 450], tresor: [36, 784] },
+      etiquettes: { compas: [192, 406], plein: [192, 740], tresor: [192, 1074] },
+      nuages: [[60, 40, 0.8], [336, 440, 0.75], [44, 790, 0.8]],
+      bateaux: [[352, 410], [36, 744], [352, 1078]],
+    },
+    paysage: {
+      largeur: 1100,
+      hauteur: 470,
+      places: { compas: [24, 50], plein: [384, 122], tresor: [752, 122] },
+      etiquettes: { compas: [192, 410], plein: [552, 410], tresor: [908, 410] },
+      nuages: [[470, 60, 1.0], [900, 50, 0.8]],
+      bateaux: [[372, 440], [738, 436]],
     },
   },
 };

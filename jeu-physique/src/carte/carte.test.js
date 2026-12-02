@@ -8,6 +8,7 @@ import {
 } from "./monde.js";
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
 import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
+import { LIGNES_DES_FORMES } from "./lignes-des-formes.js";
 import { estEnConstruction } from "./chantiers.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
@@ -110,9 +111,10 @@ describe("le monde du jeu", () => {
   it("chaque épisode du jeu a une étape, une seule, et un pictogramme", () => {
     // 27 épisodes, les 18 étapes de l'île du laboratoire (laboratoire.test.js), les 11
     // de l'île des parenthèses (parentheses.test.js), les 12 de l'île « Le poids de
-    // l'air », dont onze en construction (chantiers.test.js), et les 47 des six îles de
-    // l'archipel « Les Nombres », toutes en construction.
-    expect(tous).toHaveLength(115);
+    // l'air », dont onze en construction (chantiers.test.js), les 47 des six îles de
+    // l'archipel « Les Nombres » et les 30 des trois îles de l'archipel « Les Formes »,
+    // toutes en construction.
+    expect(tous).toHaveLength(145);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -132,7 +134,8 @@ describe("le monde du jeu", () => {
   });
 
   it("au tout début : sept étapes ouvertes, une par île qui a une étape à jouer", () => {
-    // Les six îles des Nombres n'en ont pas : leurs étapes sont en construction.
+    // Les six îles des Nombres et les trois des Formes n'en ont pas : leurs étapes sont
+    // en construction.
     const etats = etatsDuJeu([]);
     expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["air1", "c1", "ep1", "m1", "p1", "v1", "x1"]);
   });
@@ -172,10 +175,11 @@ describe("le monde du jeu", () => {
 });
 
 describe("les régions de la carte", () => {
-  it("deux régions : les neuf premières îles, puis les six îles des Nombres", () => {
-    expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres"]);
+  it("trois régions : les neuf premières îles, les six îles des Nombres, les trois îles des Formes", () => {
+    expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres", "formes"]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
+    expect(ilesDeLaRegion("formes").map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
     // Chaque île est dans une région, et une seule.
     for (const ile of ILES) expect(REGIONS.map((region) => region.cle), ile.cle).toContain(ile.region);
     expect(REGIONS.flatMap((region) => ilesDeLaRegion(region.cle))).toHaveLength(ILES.length);
@@ -202,6 +206,7 @@ describe("les régions de la carte", () => {
   it("en ouvrant une région, on arrive sur la première étape de sa première île", () => {
     expect(premiereEtapeDeLaRegion("premieres")).toBe("ep1");
     expect(premiereEtapeDeLaRegion("nombres")).toBe("parts1");
+    expect(premiereEtapeDeLaRegion("formes")).toBe("compas1");
   });
 
   it("placerLeMonde ne place que les îles de la région demandée, la première si l'on ne dit rien", () => {
@@ -211,14 +216,24 @@ describe("les régions de la carte", () => {
     expect(nombres.iles.map((ile) => ile.cle)).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
     expect(Object.keys(nombres.stations)).toHaveLength(47);
     expect("ep1" in nombres.stations).toBe(false);
+    const formes = placerLeMonde("portrait", "formes");
+    expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
+    expect(Object.keys(formes.stations)).toHaveLength(30);
+    expect("parts1" in formes.stations).toBe(false);
   });
 
-  it("ce qui n'existe que dans la première région vaut null dans les Nombres", () => {
+  it("ce qui n'existe que dans la première région vaut null dans les Nombres et dans les Formes", () => {
     for (const nom of ["portrait", "paysage"]) {
       const nombres = placerLeMonde(nom, "nombres");
-      expect(nombres.nid, nom).toBeNull();
-      expect(nombres.chimiodex, nom).toBeNull();
-      expect(nombres.cartes, nom).toBeNull();
+      const formes = placerLeMonde(nom, "formes");
+      for (const monde of [nombres, formes]) {
+        expect(monde.nid, nom).toBeNull();
+        expect(monde.chimiodex, nom).toBeNull();
+        expect(monde.cartes, nom).toBeNull();
+      }
+      expect(placeDuPion("parts3", formes), nom).toBeNull();
+      expect(placeDuPion("tresor4", formes), nom).not.toBeNull();
+      expect(placeDuPion("tresor4", nombres), nom).toBeNull();
       // Le pion n'est dessiné que dans la région de son étape.
       expect(placeDuPion("ep4", nombres), nom).toBeNull();
       expect(placeDuPion("parts3", nombres), nom).not.toBeNull();
@@ -226,12 +241,13 @@ describe("les régions de la carte", () => {
     }
   });
 
-  it("aucun lien ne part encore des Nombres : un lien relie deux étapes de la même région", () => {
+  it("aucun lien ne part encore des Nombres ni des Formes : un lien relie deux étapes de la même région", () => {
     // Le jour où un lien traversera deux régions, la carte n'en tracera pas l'arc (l'autre
     // étape n'est pas sur l'image) : il faudra alors décider quoi montrer à la place.
     for (const lien of LIENS) {
       const [a, b] = lien.entre;
       expect(ILE_DE[a].region, a + " et " + b).toBe(ILE_DE[b].region);
+      expect(ILE_DE[a].region, a + " et " + b).toBe("premieres");
     }
   });
 });
@@ -363,6 +379,124 @@ describe("l'archipel « Les Nombres »", () => {
     expect(resume("racine7")).toContain("9 carreaux");
     expect(9 + 16).toBe(25);                             // côté 5, et non 3 + 4 = 7
     expect(Math.sqrt(9 + 16)).not.toBe(3 + 4);
+  });
+});
+
+describe("l'archipel « Les Formes »", () => {
+  const resume = (nom) => EPISODE[nom].resume;
+
+  it("trois îles, trente étapes, chaque île porte le nom de sa ligne", () => {
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor"]);
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([11, 9, 10]);
+    for (const ligne of LIGNES_DES_FORMES) {
+      const ile = ILES.find((i) => i.cle === ligne.cle);
+      expect(ile.nom, ligne.cle).toBe(ligne.nom);
+      expect(ile.region, ligne.cle).toBe("formes");
+      ligne.episodes.forEach((episode, i) => {
+        expect(episode.id).toBe(ligne.cle + (i + 1));
+        expect(episode.numero).toBe("Étape " + (i + 1));
+      });
+    }
+  });
+
+  it("« La mesure » est de l'archipel, mais reste avec les premières îles", () => {
+    // On y joue depuis longtemps : la déplacer changerait la carte que les enfants connaissent.
+    expect(ILES.find((i) => i.cle === "mesure").region).toBe("premieres");
+  });
+
+  it("toutes leurs étapes sont en construction, aucune n'est ouverte", () => {
+    const etats = etatsDuJeu([]);
+    for (const ligne of LIGNES_DES_FORMES) {
+      for (const episode of ligne.episodes) {
+        expect(estEnConstruction(episode.id), episode.id).toBe(true);
+        expect(etats[episode.id], episode.id).toBe("envue");
+      }
+    }
+  });
+
+  it("les trois îles ont la même couleur, qui n'est ni celle des Nombres ni l'orange des étapes ouvertes", () => {
+    const couleurs = new Set(ilesDeLaRegion("formes").map((ile) => ile.couleur));
+    expect([...couleurs]).toEqual(["#a9522a"]);
+    expect(ilesDeLaRegion("nombres").map((ile) => ile.couleur)).not.toContain("#a9522a");
+    expect(dessinerLeMonde(placerLeMonde("portrait", "formes"), etatsDuJeu([]), [])).toContain("#a9522a");
+  });
+
+  it("chaque île a ses repères : le grand compas, le verre et le cône, la croix et la rose des vents", () => {
+    const reperes = (cle) => ILES.find((i) => i.cle === cle).reperes.map((r) => r.dessin);
+    expect(reperes("compas")).toEqual(["compas"]);
+    expect(reperes("plein")).toEqual(["cylindre", "cone"]);
+    expect(reperes("tresor")).toEqual(["croix", "rose"]);
+    // Un repère ne recouvre jamais une étape : ses cases ne sont pas sur le sentier.
+    for (const ile of ilesDeLaRegion("formes")) {
+      const sentier = new Set(Object.values(ile.stations).map((s) => cle(s.u, s.v)));
+      for (const repere of ile.reperes) {
+        for (const [u, v] of repere.cases) expect(sentier.has(cle(u, v)), ile.cle + " " + repere.dessin).toBe(false);
+      }
+    }
+  });
+
+  it("chaque résumé pose une question, sans phrase interminable", () => {
+    for (const ligne of LIGNES_DES_FORMES) {
+      for (const episode of ligne.episodes) {
+        expect(episode.resume, episode.id).toContain("?");
+        expect(episode.resume.length, episode.id).toBeGreaterThan(80);
+        expect(episode.resume.length, episode.id).toBeLessThan(260);
+        expect(episode.titre.length, episode.id).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+
+  it("les résumés des Formes tombent juste", () => {
+    // Chaque nombre écrit dans un résumé est recalculé ici : le joueur doit pouvoir
+    // vérifier ce que la fiche annonce.
+
+    // Règle et compas.
+    expect(resume("compas6")).toContain("3 cm, 4 cm et 9 cm");
+    expect(3 + 4).toBeLessThan(9);                       // le triangle ne ferme pas
+    expect(resume("compas11")).toContain("200 %");
+    expect(200 / 100).toBe(2);                           // « toutes les longueurs doublent »
+    expect(resume("compas11")).toContain("doublent");
+
+    // Le plein et le creux.
+    expect(resume("plein1")).toContain("6 m sur 6 m, le second 10 m sur 2 m");
+    expect(2 * (6 + 6)).toBe(2 * (10 + 2));              // la même clôture : 24 m
+    expect(6 * 6).not.toBe(10 * 2);                      // pas le même gazon : 36 m² et 20 m²
+    expect(resume("plein5")).toContain("4 cubes sur 3, et 5 étages");
+    expect(4 * 3 * 5).toBe(60);
+    expect(resume("plein6")).toContain("10 cm de côté");
+    expect(10 ** 3).toBe(1000);                          // 1000 cm³ : un litre tout juste, il ne déborde pas
+    expect(resume("plein6")).toContain("un mètre de côté");
+    expect((100 / 10) ** 3).toBe(1000);                  // mille cubes dans le bac
+    expect(resume("plein9")).toContain("deux fois plus grand");
+    expect(2 ** 3).toBe(8);                              // huit fois plus lourd
+    expect(2 ** 2).toBe(4);                              // des os seulement quatre fois plus solides
+
+    // La carte au trésor.
+    expect(resume("tresor4")).toContain("Trois pas à l'est et deux au nord, puis un pas à l'est et quatre au nord");
+    expect([3 + 1, 2 + 4]).toEqual([1 + 3, 4 + 2]);      // l'ordre ne change rien : quatre à l'est, six au nord
+    expect(resume("tresor5")).toContain("(2 ; 1)");
+    expect(resume("tresor5")).toContain("(8 ; 9)");
+    expect([(2 + 8) / 2, (1 + 9) / 2]).toEqual([5, 5]);  // le pilier du milieu
+    expect(Math.hypot(8 - 2, 9 - 1)).toBe(10);           // la corde : le triangle 6, 8, 10
+    expect(resume("tresor6")).toContain("monte de 2 carreaux chaque fois qu'on avance de 3");
+    expect(resume("tresor6")).toContain("hauteur 1");
+    const toit = (x) => 1 + (2 * x) / 3;
+    expect(resume("tresor6")).toContain("(6 ; 5)");
+    expect(toit(6)).toBe(5);                             // sur le toit
+    expect(resume("tresor6")).toContain("(9 ; 8)");
+    expect(toit(9)).toBe(7);                             // pas sur le toit : il est un carreau trop haut
+    expect(resume("tresor7")).toContain("avance de 2 et monte de 3");
+    expect(resume("tresor7")).toContain("avance de 6 et monte de 9");
+    expect(2 * 9 - 3 * 6).toBe(0);                       // même pente : ils ne se croisent jamais
+    expect(resume("tresor8")).toContain("(4 ; 3)");
+    expect(resume("tresor8")).toContain("(−3 ; 4)");
+    expect(4 * -3 + 3 * 4).toBe(0);                      // d'équerre
+    expect(resume("tresor9")).toContain("5 pas du puits");
+    expect(resume("tresor9")).toContain("(3 ; 4)");
+    expect(3 ** 2 + 4 ** 2).toBe(5 ** 2);                // bonne cachette
+    expect(resume("tresor9")).toContain("(4 ; 4)");
+    expect(4 ** 2 + 4 ** 2).not.toBe(5 ** 2);            // trop loin
+    expect(resume("tresor10")).toContain("troisième étage");
   });
 });
 
@@ -505,10 +639,12 @@ describe("les dispositions de chaque région", () => {
     }
   }
 
-  it("dans les Nombres, le dessin n'a ni nid ni œuf de dragon", () => {
-    const dessin = dessinerLeMonde(placerLeMonde("portrait", "nombres"), etatsDuJeu([]), [], 3);
-    expect(dessin).not.toContain("M46 62 Q22 40 26 72");
-    expect(dessin).not.toContain('rx="24" ry="30"');
+  it("dans les Nombres et dans les Formes, le dessin n'a ni nid ni œuf de dragon", () => {
+    for (const region of ["nombres", "formes"]) {
+      const dessin = dessinerLeMonde(placerLeMonde("portrait", region), etatsDuJeu([]), [], 3);
+      expect(dessin, region).not.toContain("M46 62 Q22 40 26 72");
+      expect(dessin, region).not.toContain('rx="24" ry="30"');
+    }
   });
 });
 

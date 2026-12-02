@@ -365,3 +365,61 @@ Pour ajouter un archipel : écrire ses lignes, ses pictogrammes, ses îles dans 
 7. Dans l'océan, l'étoile réservée aux îles où l'on joue, et un troisième état pour les îles seulement dessinées.
 
 **Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_nombres.py`, écrit pour cette livraison, et les essais de la carte, de l'océan, des parenthèses, de l'air, du laboratoire et du Chimiodex, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.
+
+## 14. L'archipel « Les Formes » (2 décembre 2026)
+
+**Ce que Jérôme a décidé** le 2 décembre, après la mise en ligne des Nombres : « continue avec Les Formes ». Aucune étape n'est construite : la règle « aucune étape sans feu vert » tient toujours.
+
+**Ce qui est codé**, branche `iles-des-formes` :
+
+- **un troisième onglet**, « Les Formes », du nom de l'archipel ;
+- **trois îles nouvelles**, couleur de terre cuite, dans cette région :
+
+| Île | Sujet | Étapes | Le sol | Le sentier | Les repères |
+|---|---|---|---|---|---|
+| Règle et compas | géométrie plane | 11 | prairie | un compas ouvert | une place ronde où un grand compas vient de tracer une rosace |
+| Le plein et le creux | périmètres, aires, volumes | 9 | sable | un U, comme un récipient | un bassin, un verre droit et un cône de même fond et de même hauteur |
+| La carte au trésor | repères, vecteurs, droites | 10 | herbe et plage | le pointillé d'une carte | une croix rouge avec sa pelle, une rose des vents |
+
+- **30 étapes dessinées, aucune qui se joue.** Chacune a son titre, son résumé et son pictogramme. Elles sont « en construction » : grises sur la carte, une fiche sans bouton. La liste ne les montre pas ; elle nomme maintenant neuf îles sous « À venir » ;
+- **« La mesure » ne bouge pas.** C'est la quatrième île de l'archipel dans l'océan. On y joue déjà : elle reste dans « Les premières îles », avec son pion et ses liens. Depuis l'océan, « Voir l'île sur la carte » ouvre donc deux régions différentes pour un même archipel ;
+- **dans la région des Formes** : ni pion, ni Chimiodex, ni nid du dragon, ni lien vers une autre île, comme dans celle des Nombres ;
+- **la rangée d'onglets glisse.** Trois onglets font 438 points de large, un téléphone en a 384. La rangée défile, et elle se cale d'elle-même pour montrer en entier l'onglet choisi : à l'ouverture, au changement d'onglet, à l'arrivée depuis l'océan.
+
+**Les comptes**
+
+| | Avant | Après |
+|---|---|---|
+| Régions de la carte | 2 | 3 |
+| Îles dessinées sur la carte | 13 | 16 |
+| Étapes dessinées | 115 | 145 |
+| Étapes qui se jouent, dans l'appli de la famille | 57 | 57 |
+| Liens entre étapes | 28 | 28 |
+| Îles de l'océan en préparation | 25 | 22 |
+| Étapes en préparation | 259 | 229 |
+
+**Comment c'est fait**
+
+```
+src/carte/lignes-des-formes.js    les 30 étapes : numéro, titre, résumé
+src/carte/pictos-des-formes.js    leurs 30 pictogrammes
+src/carte/monde.js                la région « formes », les trois îles, ses deux dispositions
+src/carte/dessin.js               cinq repères nouveaux : compas, cylindre, cone, croix, rose
+src/carte/chantiers.js            la liste des étapes construites : vide pour ces trois îles
+src/carte/Carte.svelte            la rangée d'onglets qui se cale sur l'onglet choisi
+```
+
+Aucun sol nouveau. La recette de la section 13 a servi telle quelle : les tests de disposition sont passés d'eux-mêmes sur la troisième région.
+
+**Deux défauts vus à l'image, corrigés.** En arrivant de l'océan sur un téléphone, l'onglet « Les Formes » était à moitié caché : la rangée se cale maintenant sur lui. Sur l'île au trésor, une colline cachait un bras de la croix : les cases de devant sont réservées, la croix est resserrée.
+
+**Choix faits sans validation**
+
+1. Les trois silhouettes, leurs sols, leurs sentiers et leurs repères.
+2. La terre cuite, plus sombre que l'orangé des Nombres.
+3. Le nom de l'onglet, repris de l'archipel.
+4. Les 30 résumés. Les titres sont ceux de l'océan, mot pour mot.
+5. Laisser « La mesure » avec les premières îles.
+6. La rangée d'onglets qui glisse. Elle suffit pour trois régions. Elle ne suffira pas pour les quatorze archipels : la carte « en mers, puis archipels, puis îles », validée par Jérôme le 1er décembre, reste à construire.
+
+**Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_formes.py`, écrit pour cette livraison, et les essais des Nombres, de l'océan et de la carte, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.
