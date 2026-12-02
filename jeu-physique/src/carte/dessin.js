@@ -232,6 +232,44 @@ const DECORS = {
   piquets: '<path d="M0 2L21.6 -8.8L-28.8 -12.4Z" fill="#f6e7b4" fill-opacity=".55" stroke="#8a5a2b" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<g fill="#4a2f1a"><circle cx="7.2" cy="-1.6" r="1.5"/><circle cx="14.4" cy="-5.2" r="1.5"/><circle cx="-7.2" cy="-1.6" r="1.5"/><circle cx="-14.4" cy="-5.2" r="1.5"/><circle cx="-21.6" cy="-8.8" r="1.5"/><circle cx="11.52" cy="-9.52" r="1.5"/><circle cx="1.44" cy="-10.24" r="1.5"/><circle cx="-8.64" cy="-10.96" r="1.5"/><circle cx="-18.72" cy="-11.68" r="1.5"/></g>' +
     '<g stroke="#6b4a2f" stroke-width="2.8" stroke-linecap="round"><path d="M21.6 -8.8v-10M-28.8 -12.4v-10M0 2v-10"/></g>',
+  // ---- les repères de l'archipel « Les Formes » ----
+  // Le grand compas de l'île « Règle et compas » : il vient de tracer une rosace à six
+  // pétales sur une place ronde. La place couvre neuf cases : son ancre est la case de
+  // devant, et tout le dessin est remonté de deux demi-cases pour tomber au milieu.
+  compas: '<ellipse cx="0" cy="-22" rx="45" ry="22.5" fill="#1d3b2a" opacity=".18"/>' +
+    '<ellipse cx="0" cy="-24" rx="44" ry="22" fill="#f6efdf" stroke="#b9a98a" stroke-width="1.4"/>' +
+    '<g transform="translate(0 -24) scale(1 .5)"><path d="M0 0A40 40 0 0 1 34.6 20A40 40 0 0 1 0 0ZM0 0A40 40 0 0 1 0 40A40 40 0 0 1 0 0ZM0 0A40 40 0 0 1 -34.6 20A40 40 0 0 1 0 0ZM0 0A40 40 0 0 1 -34.6 -20A40 40 0 0 1 0 0ZM0 0A40 40 0 0 1 0 -40A40 40 0 0 1 0 0ZM0 0A40 40 0 0 1 34.6 -20A40 40 0 0 1 0 0Z" fill="#f0b48c" stroke="#a9522a" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<circle r="40" fill="none" stroke="#a9522a" stroke-width="2"/></g>' +
+    '<g stroke-linecap="round"><path d="M18-84 0-24" stroke="#5d6875" stroke-width="3.6"/><path d="M18-84 36-16" stroke="#8d99a6" stroke-width="3.6"/>' +
+    '<path d="M1.5-29 0-24" stroke="#22262c" stroke-width="1.6"/><path d="M34.4-22 36-16" stroke="#e5484d" stroke-width="3.6"/>' +
+    '<path d="M18-84V-94" stroke="#3a4250" stroke-width="3.2"/></g>' +
+    '<circle cx="18" cy="-84" r="4.4" fill="#f2a81d" stroke="#3a4250" stroke-width="1.4"/>',
+  // Le verre droit de l'île « Le plein et le creux » : un cylindre, rempli au tiers. C'est
+  // ce que donne le cône d'à côté quand on le vide dedans.
+  cylindre: ombre(13, 5) +
+    '<path d="M-11-11V-1A11 5.5 0 0 0 11-1V-11Z" fill="#3a9fdb"/><ellipse cx="0" cy="-11" rx="11" ry="5.5" fill="#8fd2f2"/>' +
+    '<path d="M-11-31V-1A11 5.5 0 0 0 11-1V-31A11 5.5 0 0 1-11-31Z" fill="#eaf8fe" fill-opacity=".5" stroke="#5d7f95" stroke-width="1.1"/>' +
+    '<ellipse cx="0" cy="-31" rx="11" ry="5.5" fill="#f6fcff" fill-opacity=".55" stroke="#5d7f95" stroke-width="1.1"/>' +
+    '<path d="M-10.8-11.6h4M-10.8-21.6h4" stroke="#5d7f95" stroke-width="1" stroke-linecap="round"/>',
+  // Le cône de la même île : même fond, même hauteur que le verre. Il en faut trois pour
+  // le remplir.
+  cone: ombre(13, 5) +
+    '<path d="M-11-1A11 5.5 0 0 0 11-1L0-31Z" fill="#cf6a44"/><path d="M0 4.5A11 5.5 0 0 0 11-1L0-31Z" fill="#a9512f"/>' +
+    '<path d="M-7.3-11A7.3 3.6 0 0 0 7.3-11M-3.7-21A3.7 1.8 0 0 0 3.7-21" fill="none" stroke="#f3d6c2" stroke-width=".9" opacity=".8"/>',
+  // La croix de l'île « La carte au trésor » : peinte sur le sol, là où il faut creuser.
+  // Ses deux traits suivent les deux directions des cases. Une pelle attend à côté.
+  croix: '<path d="M-12-6 12 6M-12 6 12-6" stroke="#8f2a2e" stroke-width="5.4" stroke-linecap="round"/>' +
+    '<path d="M-12-6 12 6M-12 6 12-6" stroke="#e5484d" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<ellipse cx="17" cy="-9" rx="5" ry="2" fill="#1d3b2a" opacity=".18"/>' +
+    '<path d="M14.5-12.5 19.5-12.5 19-7.5Q17-5.5 15-7.5Z" fill="#9aa5b1" stroke="#5d6875" stroke-width=".8"/>' +
+    '<path d="M17-12.5V-30M14-30h6" stroke="#8a5a33" stroke-width="2.2" stroke-linecap="round"/>',
+  // La rose des vents de la même île : une dalle ronde, quatre pointes, celle du nord en
+  // rouge. Elle dit dans quel sens compter les pas.
+  rose: '<ellipse cx="0" cy="1.5" rx="19" ry="9.5" fill="#1d3b2a" opacity=".18"/>' +
+    '<g transform="scale(1 .5)"><circle r="18.5" fill="#efe7d6" stroke="#9c8f78" stroke-width="1.6"/>' +
+    '<path d="M0-16 3.6-3.6 16 0 3.6 3.6 0 16-3.6 3.6-16 0-3.6-3.6Z" fill="#fffdf6" stroke="#5a4636" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M0-16 3.6-3.6 0 0ZM16 0 3.6 3.6 0 0ZM0 16-3.6 3.6 0 0ZM-16 0-3.6-3.6 0 0Z" fill="#5a4636"/>' +
+    '<path d="M0-16 3.6-3.6 0 0-3.6-3.6Z" fill="#e5484d" stroke="#8f2a2e" stroke-width="1.2" stroke-linejoin="round"/></g>',
   // Le nid du dragon n'est pas ici : son dessin change avec le stade du dragon. Il est
   // fabriqué par dragon.js, et posé par dessinerLIle comme les autres décors.
 };

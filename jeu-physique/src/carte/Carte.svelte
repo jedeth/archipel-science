@@ -38,8 +38,8 @@
   LE BOUTON « OCÉAN » (1er décembre 2026), dans la barre, mène à un autre écran : il montre
   tout ce qui est prévu, bien au-delà des îles de cette carte (voir src/ocean/Ocean.svelte).
 
-  LES RÉGIONS (2 décembre 2026). Avec l'archipel « Les Nombres », la carte porte quinze
-  îles : trop pour une seule image. Elle se range donc par régions (REGIONS, dans monde.js),
+  LES RÉGIONS (2 décembre 2026). Avec les archipels « Les Nombres » et « Les Formes », la
+  carte porte dix-huit îles : trop pour une seule image. Elle se range donc par régions (REGIONS, dans monde.js),
   et n'en montre qu'une à la fois. Une rangée d'onglets, sous la barre, fait passer de
   l'une à l'autre. La région montrée est toujours celle de l'étape choisie : on ne retient
   que l'étape, la région s'en déduit. Ce qui n'existe que dans une région (le bouton du
@@ -237,6 +237,22 @@
     // tick() : on attend que Svelte ait redessiné la page avec la nouvelle région.
     await tick();
     defilerJusquAuChoix();
+    montrerLOngletChoisi();
+  }
+
+  // Sur un téléphone, trois onglets ne tiennent plus dans la largeur : la rangée glisse sous
+  // le doigt. On la fait glisser nous-mêmes pour que l'onglet choisi se voie en entier, par
+  // exemple quand on arrive de l'océan droit sur une île des Formes. On ne touche qu'au
+  // défilement de la rangée (scrollLeft), jamais à celui de la page.
+  let rangeeDesOnglets;
+  function montrerLOngletChoisi() {
+    const onglet = rangeeDesOnglets?.querySelector('[aria-pressed="true"]');
+    if (!onglet) return;
+    const marge = 10;       // la marge de la rangée (voir .regions, plus bas)
+    const gauche = onglet.offsetLeft - marge;
+    const droite = onglet.offsetLeft + onglet.offsetWidth + marge;
+    if (gauche < rangeeDesOnglets.scrollLeft) rangeeDesOnglets.scrollLeft = gauche;
+    else if (droite > rangeeDesOnglets.scrollLeft + rangeeDesOnglets.clientWidth) rangeeDesOnglets.scrollLeft = droite - rangeeDesOnglets.clientWidth;
   }
 
   // ---- Au premier affichage ----
@@ -259,7 +275,10 @@
     window.addEventListener("resize", mesurer);
 
     // requestAnimationFrame : on attend que le navigateur ait mis la page en place.
-    requestAnimationFrame(defilerJusquAuChoix);
+    requestAnimationFrame(() => {
+      defilerJusquAuChoix();
+      montrerLOngletChoisi();
+    });
 
     return () => window.removeEventListener("resize", mesurer);
   });
@@ -282,7 +301,7 @@
   <div class="bassin">
   <!-- Les onglets des régions. aria-pressed dit laquelle est montrée. Sur un téléphone,
        la rangée reste collée en haut de l'écran pendant que la carte défile. -->
-  <nav class="regions" aria-label="Les régions de la carte">
+  <nav class="regions" bind:this={rangeeDesOnglets} aria-label="Les régions de la carte">
     {#each REGIONS as uneRegion (uneRegion.cle)}
       <button class="region" aria-pressed={uneRegion.cle === region} onclick={() => changerDeRegion(uneRegion.cle)}>
         <span class="nom-de-region">{uneRegion.nom}</span>

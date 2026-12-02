@@ -49,14 +49,14 @@ try:
         def vue(nom): page.screenshot(path=f"{VUES}/nombres-{nom}.png")
         def largeur_de_la_page(): return page.evaluate("document.documentElement.scrollWidth")
 
-        print("  deux onglets, le premier choisi :", onglets() == [("Les premières îles", "true"), ("Les Nombres", "false")], onglets())
+        print("  trois onglets, le premier choisi :", onglets() == [("Les premières îles", "true"), ("Les Nombres", "false"), ("Les Formes", "false")], onglets())
         print("  68 étapes dans la première région :", etapes() == 68, etapes())
         hauteurs = [b.bounding_box()["height"] for b in page.locator("nav.regions button").all()]
         print("  un onglet fait au moins 44 points de haut :", min(hauteurs) >= 44, hauteurs)
         print("  le pion et le bouton du Chimiodex sont là :", page.locator("svg.dessus g.pion").count() == 1, page.locator("button.vers-le-chimiodex").count() == 1)
 
         onglet("Les Nombres")
-        print("  l'onglet des Nombres est choisi :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true")])
+        print("  l'onglet des Nombres est choisi :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true"), ("Les Formes", "false")])
         print("  47 étapes dans les Nombres :", etapes() == 47, etapes())
         print("  la fiche s'ouvre sur la première étape :", "La dernière part" in fiche() and "Les parts du gâteau" in fiche().replace("LES PARTS DU GÂTEAU", "Les parts du gâteau"), "|", fiche()[:90])
         print("  elle est en construction, sans bouton :", "Cette étape est en construction" in fiche() and page.locator("section.fiche button.bouton-principal").count() == 0)
@@ -104,7 +104,7 @@ try:
         t = " ".join(page.locator("body").inner_text().split())
         print("  la fiche de l'île dit où elle en est :", "Sur la carte du jeu : ses étapes sont en construction." in t)
         page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
-        print("  le bouton mène à la région des Nombres :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true")])
+        print("  le bouton mène à la région des Nombres :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true"), ("Les Formes", "false")])
         print("  sur la première étape de l'île :", "Les tablettes de chocolat" in fiche())
         y = page.locator("button.etape[aria-pressed=true]").bounding_box()["y"]
         print("  la carte a défilé jusqu'à elle :", 60 < y < 500, round(y))
@@ -122,7 +122,7 @@ try:
         print("== 5. La liste")
         page = ouvrir(384, 750, "#liste")
         t = " ".join(page.locator("body").inner_text().split())
-        print("  les six îles sont nommées en une phrase :", "6 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES))
+        print("  les six îles sont nommées en une phrase :", "9 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES))
         print("  aucune de leurs étapes n'est dans la liste :", "La dernière part" not in t and "La corde à treize nœuds" not in t)
         print("  l'île de l'air garde sa phrase :", "11 autres étapes de cette île sont en construction" in t)
         page.locator("p.chantier").last.scroll_into_view_if_needed(); page.wait_for_timeout(200); vue("5-liste")

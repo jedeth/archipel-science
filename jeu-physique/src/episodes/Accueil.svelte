@@ -52,7 +52,8 @@
   const SANS_HOTE = ["parentheses"];
   const jouable = (ligne) => hote.present || !SANS_HOTE.includes(ligne.cle);
   // Les lignes qui ont au moins une étape codée, et celles qui n'en ont encore aucune
-  // (les îles de l'archipel « Les Nombres », dessinées sur la carte le 2 décembre 2026).
+  // (les îles des archipels « Les Nombres » et « Les Formes », dessinées sur la carte le
+  // 2 décembre 2026).
   const LIGNES_OUVERTES = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0);
   const LIGNES_EN_CHANTIER = LIGNES.filter((ligne) => etapesJouables(ligne).length === 0);
 

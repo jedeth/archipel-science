@@ -6,7 +6,7 @@ Version 2 du 18 novembre 2026 : ajout d'une ligne pour les mathématiques, à la
 Note du 28 novembre 2026 : la carte codée dans le jeu a depuis six îles. La sixième, « Les parenthèses », ne vient pas de ce document : c'est le calcul algébrique de l'appli de la famille, posé sur la carte. Voir `CARTE-MAQUETTE.md`, section 11.
 Note du 1er décembre 2026 : une septième île, « Le poids de l'air », vient de l'ébauche « L'océan des notions ». Douze étapes dessinées, la première se joue. Voir `LIGNE-AIR.md` et `CARTE-MAQUETTE.md`, section 12.
 Note du 1er décembre 2026, au soir : un écran « Océan » montre les mers, les archipels et les îles, dont 31 îles en préparation qui ne sont pas encore dessinées sur la carte. Voir `OCEAN.md`.
-Note du 2 décembre 2026 : la carte se range par régions. « Les premières îles » garde les sept îles du jeu ; « Les Nombres » montre les six îles de cet archipel, dessinées, avec 47 étapes en construction. Voir `CARTE-MAQUETTE.md`, section 13.
+Note du 2 décembre 2026 : la carte se range par régions. « Les premières îles » garde les sept îles du jeu ; « Les Nombres » montre les six îles de cet archipel, dessinées, avec 47 étapes en construction ; « Les Formes » montre trois îles de cet archipel, avec 30 étapes en construction. Voir `CARTE-MAQUETTE.md`, sections 13 et 14.
 
 ---
 

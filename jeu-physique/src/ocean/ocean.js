@@ -62,8 +62,8 @@ export function estDansLeJeu(cle) {
 /**
  * Joue-t-on déjà sur cette île ? Ce n'est pas la même question que estDansLeJeu : une île
  * peut être dessinée sur la carte alors que toutes ses étapes sont encore en construction
- * (les six îles des Nombres, le 2 décembre 2026). L'étoile dorée de l'océan veut dire
- * « on y joue » : elle suit donc cette fonction-ci.
+ * (les six îles des Nombres et trois îles des Formes, le 2 décembre 2026). L'étoile dorée
+ * de l'océan veut dire « on y joue » : elle suit donc cette fonction-ci.
  * Reçoit : la clé de l'île ("air", "parts").
  * Renvoie : true si au moins une de ses étapes se joue.
  */

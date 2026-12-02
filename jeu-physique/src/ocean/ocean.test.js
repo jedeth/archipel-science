@@ -17,11 +17,11 @@ describe("le catalogue", () => {
     expect(mersDeLOcean().filter((m) => m.ouverte).map((m) => m.cle)).toEqual(["ecole", "machines"]);
   });
 
-  it("compte trente-huit îles : les treize du jeu et vingt-cinq en préparation", () => {
+  it("compte trente-huit îles : les seize du jeu et vingt-deux en préparation", () => {
     expect(ILES).toHaveLength(38);
     expect(ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle).sort()).toEqual(LIGNES.map((l) => l.cle).sort());
-    expect(ILES.filter((i) => estDansLeJeu(i.cle))).toHaveLength(13);
-    expect(ILES.filter((i) => !estDansLeJeu(i.cle))).toHaveLength(25);
+    expect(ILES.filter((i) => estDansLeJeu(i.cle))).toHaveLength(16);
+    expect(ILES.filter((i) => !estDansLeJeu(i.cle))).toHaveLength(22);
   });
 
   it("l'archipel « Les Nombres » est en entier sur la carte du jeu, dans sa région", () => {
@@ -37,25 +37,40 @@ describe("le catalogue", () => {
     }
   });
 
+  it("l'archipel « Les Formes » est en entier sur la carte du jeu : trois îles dans sa région, « La mesure » avec les premières", () => {
+    // « La mesure » se joue depuis longtemps : elle garde sa place dans la
+    // première région. Les trois autres îles de l'archipel ont la leur, dans le même ordre.
+    expect(ARCHIPEL.formes.iles[0]).toBe("mesure");
+    expect(ilesDeLaRegion("premieres").map((ile) => ile.cle)).toContain("mesure");
+    expect(ARCHIPEL.formes.iles.filter((cle) => cle !== "mesure")).toEqual(ilesDeLaRegion("formes").map((ile) => ile.cle));
+    expect(REGIONS.find((region) => region.cle === "formes")).toMatchObject({ nom: ARCHIPEL.formes.nom, archipel: "formes" });
+    for (const cle of ARCHIPEL.formes.iles) {
+      expect(estDansLeJeu(cle), cle).toBe(true);
+      expect(LIGNES.find((l) => l.cle === cle).nom, cle).toBe(ILE[cle].nom);
+    }
+    for (const ile of ilesDeLaRegion("formes")) expect(ile.nom, ile.cle).toBe(ILE[ile.cle].nom);
+  });
+
   it("dessinée ne veut pas dire jouable : l'étoile de l'océan suit les étapes qui se jouent", () => {
-    // Treize îles sont sur la carte du jeu. On joue sur sept d'entre elles : les six des
-    // Nombres sont dessinées, leurs étapes sont en construction.
+    // Seize îles sont sur la carte du jeu. On joue sur sept d'entre elles : les six des
+    // Nombres et les trois des Formes sont dessinées, leurs étapes sont en construction.
     expect(ILES.filter((i) => onYJoue(i.cle)).map((i) => i.cle).sort())
       .toEqual(ilesDeLaRegion("premieres").filter((ile) => ile.episodes.length > 0).map((ile) => ile.cle).sort());
     expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(7);
-    expect(ILES.filter((i) => etatDeLIle(i.cle) === "dessinee").map((i) => i.cle)).toEqual(ARCHIPEL.nombres.iles);
-    expect(ILES.filter((i) => etatDeLIle(i.cle) === "preparation")).toHaveLength(25);
+    expect(ILES.filter((i) => etatDeLIle(i.cle) === "dessinee").map((i) => i.cle)).toEqual([...ARCHIPEL.nombres.iles, "compas", "plein", "tresor"]);
+    expect(ILES.filter((i) => etatDeLIle(i.cle) === "preparation")).toHaveLength(22);
     // Trois cas, un de chaque sorte.
     expect(etatDeLIle("air")).toBe("jouable");       // une seule étape construite suffit
     expect(etatDeLIle("parts")).toBe("dessinee");
+    expect(etatDeLIle("tresor")).toBe("dessinee");
     expect(etatDeLIle("balance")).toBe("preparation");
     // Chaque état a son mot à l'écran, et les trois mots sont différents.
     expect(Object.keys(NOMS_DES_ETATS).sort()).toEqual(["dessinee", "jouable", "preparation"]);
     expect(new Set(Object.values(NOMS_DES_ETATS)).size).toBe(3);
   });
 
-  it("sur les îles des Nombres, les titres du jeu sont égaux à ceux de l'océan", () => {
-    for (const cle of ARCHIPEL.nombres.iles) {
+  it("sur les îles des Nombres et des Formes, les titres du jeu sont égaux à ceux de l'océan", () => {
+    for (const cle of [...ARCHIPEL.nombres.iles, "compas", "plein", "tresor"]) {
       const ligne = LIGNES.find((l) => l.cle === cle);
       expect(ligne.episodes.map((e) => e.titre), cle).toEqual(ILE[cle].etapes.map((e) => e.titre));
       // Et l'océan dit bien qu'aucune ne se joue encore.
@@ -95,14 +110,14 @@ describe("le catalogue", () => {
 });
 
 describe("les étapes", () => {
-  it("compte 259 étapes sur les îles en préparation", () => {
+  it("compte 229 étapes sur les îles en préparation", () => {
     const enPreparation = ILES.filter((i) => !estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(enPreparation)).toMatchObject({ iles: 25, dansLeJeu: 0, etapes: 259, construites: 0, cartes: 77 });
+    expect(bilanDesIles(enPreparation)).toMatchObject({ iles: 22, dansLeJeu: 0, etapes: 229, construites: 0, cartes: 63 });
   });
 
-  it("compte 115 étapes sur les îles du jeu, dont 57 se jouent", () => {
+  it("compte 145 étapes sur les îles du jeu, dont 57 se jouent", () => {
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 13, dansLeJeu: 13, etapes: 115, construites: 57, cartes: 29 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 16, dansLeJeu: 16, etapes: 145, construites: 57, cartes: 43 });
   });
 
   it("nomme les étapes d'une île en préparation par sa clé et leur rang", () => {
