@@ -138,7 +138,9 @@ try:
         print("== 5. La liste")
         page = ouvrir(384, 750, "#liste")
         t = texte()
-        print("  neuf îles sont annoncées, dont les trois des Formes :", "9 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES))
+        # Huit îles, et non neuf : depuis le 2 décembre au soir, « Les parts du gâteau » a des étapes
+        # qui se jouent, elle a donc sa rubrique dans la liste et sort de la phrase « À venir ».
+        print("  huit îles sont annoncées, dont les trois des Formes :", "8 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES))
         print("  aucune de leurs étapes n'est dans la liste :", all(premiere not in t for _, premiere, _ in ILES) and "Le rond sur la carte" not in t)
         print("  la page ne dépasse pas en largeur :", largeur_de_la_page() == 384, largeur_de_la_page())
         page.locator("p.chantier").last.scroll_into_view_if_needed(); page.wait_for_timeout(200); vue("6-liste")

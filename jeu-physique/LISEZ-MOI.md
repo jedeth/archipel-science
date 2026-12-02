@@ -239,6 +239,7 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - **L'océan** (1er décembre au soir) : le bouton « Océan » de la barre ouvre un écran à quatre niveaux, les mers, les archipels, les îles, la fiche d'une île. 38 îles y ont leur nom, leurs étapes et leurs cartes ; 22 d'entre elles sont « en préparation » et ne sont pas encore dessinées sur la carte. Les 106 cartes du primaire s'y gagnent en traversant leur étape. Tout est dans `OCEAN.md`.
 - **Les régions et l'archipel « Les Nombres »** (2 décembre) : la carte se range par régions, avec une rangée d'onglets en haut. « Les premières îles » garde les sept îles du jeu. « Les Nombres » montre six îles nouvelles et leurs 47 étapes, toutes « en construction » : on les voit, on lit leur fiche, rien ne s'y joue. La carte dessine alors 115 étapes. Tout est dans `CARTE-MAQUETTE.md`, section 13.
 - **L'archipel « Les Formes »** (2 décembre) : un troisième onglet, trois îles couleur de terre cuite, « Règle et compas », « Le plein et le creux » et « La carte au trésor », et leurs 30 étapes, toutes « en construction ». « La mesure », quatrième île de l'archipel, reste dans « Les premières îles ». Sur un téléphone, la rangée d'onglets glisse et se cale sur l'onglet choisi. La carte dessine donc 145 étapes, dont 57 se jouent. Tout est dans `CARTE-MAQUETTE.md`, section 14.
+- **Les cinq premières étapes de « Les parts du gâteau »** (2 décembre au soir) : les fractions pour le primaire, de « La dernière part » à « Trois quarts de la classe ». Chaque étape suit le même chemin : une scène avec un pari, trois défis dont un piège, la trouvaille, la carte de l'océan gagnée, la porte. C'est le moule des autres îles du primaire. La carte dessine toujours 145 étapes, dont 62 se jouent. Le scénario, les nombres, les sources et les choix sont dans `LIGNE-PARTS.md`.
 
 **La mémoire**
 
@@ -1446,6 +1447,18 @@ src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (lig
   Battements.svelte          la force du son pendant une seconde
   Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
   Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/parts/        les cinq étapes du primaire de l'île « Les parts du gâteau » (LIGNE-PARTS.md)
+  EpisodeParts1 à 5.svelte   une étape : elle nomme sa scène et ses défis
+  Etape.svelte               les cinq moments d'une étape : scène, défis, trouvaille, carte, porte
+  Scene1 à 5.svelte          la scène de chaque étape : un pari, puis un geste qui tranche
+  Defis1 à 5.svelte          les trois défis de chaque étape, le troisième est un piège
+  CadreDeDefi.svelte         l'habillage commun d'un défi : rang, consigne, verdict, bouton
+  Trouvaille, CarteGagnee, Porte      les trois derniers moments
+  Plat, Disque, Fraction, Coupe, Bande, Partage      les dessins
+  glisser.js                 le geste de glisser, au doigt ou à la souris
+  donnees.js                 tous les textes, les défis, les verdicts
+  histoire.js                l'origine des mots « fraction », « numérateur », « dénominateur », et les sources
+src/lib/parts.js           le calcul des fractions, en nombres entiers
 src/episodes/air1/         l'étape 1 de l'île « Le poids de l'air », « Le verre retourné » (LIGNE-AIR.md)
   EpisodeAir1.svelte         le chef d'orchestre : les sept écrans et le carnet
   donnees.js                 la déclaration du concepteur : le verre, les trois calculs de Giac, les paris

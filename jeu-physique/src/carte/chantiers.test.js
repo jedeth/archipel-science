@@ -20,8 +20,16 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("les six îles des Nombres sont dessinées, mais aucune de leurs étapes ne se joue", () => {
-    for (const cle of ["parts", "zero", "recette", "briques", "geants", "racine"]) {
+  it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, les trois du collège attendent", () => {
+    const ligne = LIGNES.find((l) => l.cle === "parts");
+    expect(ETAPES_CONSTRUITES.parts).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
+    expect(etapesJouables(ligne).map((episode) => episode.id)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
+    for (let numero = 1; numero <= 5; numero++) expect(estEnConstruction("parts" + numero), "parts" + numero).toBe(false);
+    for (let numero = 6; numero <= 8; numero++) expect(estEnConstruction("parts" + numero), "parts" + numero).toBe(true);
+  });
+
+  it("les cinq autres îles des Nombres sont dessinées, mais aucune de leurs étapes ne se joue", () => {
+    for (const cle of ["zero", "recette", "briques", "geants", "racine"]) {
       const ligne = LIGNES.find((l) => l.cle === cle);
       expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
       expect(etapesJouables(ligne), cle).toEqual([]);
@@ -38,9 +46,9 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("le jeu compte 57 étapes à jouer sur 145 dessinées", () => {
+  it("le jeu compte 62 étapes à jouer sur 145 dessinées", () => {
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(145);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(57);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(62);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

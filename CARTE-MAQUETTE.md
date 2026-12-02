@@ -423,3 +423,39 @@ Aucun sol nouveau. La recette de la section 13 a servi telle quelle : les tests 
 6. La rangée d'onglets qui glisse. Elle suffit pour trois régions. Elle ne suffira pas pour les quatorze archipels : la carte « en mers, puis archipels, puis îles », validée par Jérôme le 1er décembre, reste à construire.
 
 **Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_formes.py`, écrit pour cette livraison, et les essais des Nombres, de l'océan et de la carte, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.
+
+## 15. Les cinq premières étapes de « Les parts du gâteau » (2 décembre 2026, au soir)
+
+Branche `ile-parts-du-gateau`. Jérôme a demandé de compléter les îles qui portent des cartes du primaire, pour Lélio. Celle-ci est la première. Le scénario, les nombres, les sources et les choix sont dans `LIGNE-PARTS.md`.
+
+**Ce qui change sur la carte**
+
+- **cinq étapes de l'île se jouent** : « La dernière part », « Deux pizzas, la même faim », « Le plus gros morceau », « Entre zéro et un », « Trois quarts de la classe ». Leur fiche porte le bouton « Jouer ». La première est ouverte, les suivantes s'ouvrent l'une après l'autre ;
+- **les trois étapes du collège restent grises**, « en construction » ;
+- **dans la liste**, l'île a sa rubrique, avec ses cinq étapes et la phrase « 3 autres étapes de cette île sont en construction ». La ligne « À venir » nomme huit îles au lieu de neuf ;
+- **dans l'océan**, l'île porte l'étoile dorée. Sa fiche dit : « Sur la carte du jeu : 5 étapes sur 8 se jouent. » ;
+- **rien d'autre ne bouge** dans la région des Nombres : ni pion, ni lien vers une autre île.
+
+**Les comptes**
+
+| | Avant | Après |
+|---|---|---|
+| Îles dessinées sur la carte | 16 | 16 |
+| Îles où l'on joue | 7 | 8 |
+| Étapes dessinées | 145 | 145 |
+| Étapes qui se jouent, dans l'appli de la famille | 57 | 62 |
+| Étapes en construction | 88 | 83 |
+| Cartes de l'océan qui peuvent se gagner | 1 | 6 |
+
+**Comment c'est fait**
+
+```
+src/episodes/parts/         les cinq étapes : scènes, défis, dessins, données (LIGNE-PARTS.md, 6)
+src/lib/parts.js            le calcul des fractions, en nombres entiers
+src/App.svelte              les cinq épisodes enregistrés
+src/carte/chantiers.js      les cinq noms ajoutés à la liste des étapes construites
+```
+
+La carte, la liste et l'océan n'ont pas été touchés : ils lisent la liste des étapes construites et s'adaptent seuls.
+
+**Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_parts.py`, écrit pour cette livraison ; les essais des Nombres, des Formes, de l'océan et de la carte, rejoués avec les nouveaux comptes. **Pas vérifié** : un vrai téléphone, l'APK, un enfant qui joue.

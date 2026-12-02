@@ -13,7 +13,8 @@
 
   Première île dans ce cas : « Le poids de l'air » (1er décembre 2026). Puis les six îles
   de l'archipel « Les Nombres » et les trois îles de l'archipel « Les Formes »
-  (2 décembre 2026), dont aucune étape n'est encore codée.
+  (2 décembre 2026). Sur « Les parts du gâteau », les cinq étapes du primaire se jouent ;
+  les autres îles de ces deux archipels n'ont encore aucune étape codée.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
@@ -23,8 +24,9 @@ import { LIGNES } from "./episodes.js";
 // jouent déjà. Une île absente de ce dictionnaire est entièrement construite.
 export const ETAPES_CONSTRUITES = {
   air: ["air1"],
-  // L'archipel « Les Nombres » (2 décembre 2026) : six îles dessinées, aucune étape codée.
-  parts: [],
+  // L'archipel « Les Nombres » (2 décembre 2026) : six îles dessinées. « Les parts du
+  // gâteau » a ses cinq étapes du primaire ; ses trois étapes du collège attendent.
+  parts: ["parts1", "parts2", "parts3", "parts4", "parts5"],
   zero: [],
   recette: [],
   briques: [],
