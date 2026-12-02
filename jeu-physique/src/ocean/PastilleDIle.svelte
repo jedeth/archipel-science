@@ -5,7 +5,7 @@
   plage de sable autour, puis l'écume. C'est le dessin de l'ébauche « L'océan des notions ».
 
       <PastilleDIle {ile} taille={64} />          une île du catalogue
-      <PastilleDIle {ile} taille={64} etoile />   avec l'étoile des îles déjà sur la carte
+      <PastilleDIle {ile} taille={64} etoile />   avec l'étoile des îles où l'on joue déjà
       <PastilleDIle taille={40} />                une île dans la brume : grise, marquée « ? »
 
   C'est une image : elle est cachée aux lecteurs d'écran. Celui qui la pose écrit le nom à côté.
@@ -14,7 +14,7 @@
   let {
     ile = null,       // une île du catalogue (src/ocean/catalogue.js), ou null pour la brume
     taille = 44,      // le diamètre du cœur, en points
-    etoile = false    // true : l'étoile dorée des îles déjà sur la carte du jeu
+    etoile = false    // true : l'étoile dorée des îles où l'on joue déjà
   } = $props();
 
   // Plus le symbole est long, plus on l'écrit petit. [...texte] compte les caractères

@@ -11,7 +11,8 @@
   POUR OUVRIR UNE ÉTAPE DE PLUS : coder son épisode, l'enregistrer dans App.svelte, puis
   ajouter son nom ici, dans ETAPES_CONSTRUITES. Rien d'autre à changer.
 
-  Première île dans ce cas : « Le poids de l'air » (1er décembre 2026).
+  Première île dans ce cas : « Le poids de l'air » (1er décembre 2026). Puis les six îles
+  de l'archipel « Les Nombres » (2 décembre 2026), dont aucune étape n'est encore codée.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
@@ -21,6 +22,13 @@ import { LIGNES } from "./episodes.js";
 // jouent déjà. Une île absente de ce dictionnaire est entièrement construite.
 export const ETAPES_CONSTRUITES = {
   air: ["air1"],
+  // L'archipel « Les Nombres » (2 décembre 2026) : six îles dessinées, aucune étape codée.
+  parts: [],
+  zero: [],
+  recette: [],
+  briques: [],
+  geants: [],
+  racine: [],
 };
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.

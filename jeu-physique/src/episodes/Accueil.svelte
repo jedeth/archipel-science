@@ -51,6 +51,10 @@
   // et ne compte pas ses étapes.
   const SANS_HOTE = ["parentheses"];
   const jouable = (ligne) => hote.present || !SANS_HOTE.includes(ligne.cle);
+  // Les lignes qui ont au moins une étape codée, et celles qui n'en ont encore aucune
+  // (les îles de l'archipel « Les Nombres », dessinées sur la carte le 2 décembre 2026).
+  const LIGNES_OUVERTES = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0);
+  const LIGNES_EN_CHANTIER = LIGNES.filter((ligne) => etapesJouables(ligne).length === 0);
 
   // Le nombre d'épisodes du jeu, toutes lignes jouables confondues. Les étapes encore en
   // construction ne comptent pas : on ne peut pas les traverser.
@@ -83,8 +87,9 @@
     qu'à la fin. Aucune note : l'application mesure et corrige, elle ne juge pas.
   </p>
 
-  <!-- Une ligne après l'autre ; dans chaque ligne, une carte par épisode. -->
-  {#each LIGNES as ligne (ligne.cle)}
+  <!-- Une ligne après l'autre ; dans chaque ligne, une carte par épisode. Une île dont
+       aucune étape ne se joue encore n'a pas de bloc : elle est nommée après les autres. -->
+  {#each LIGNES_OUVERTES as ligne (ligne.cle)}
     <p class="zone ligne">{ligne.nom}</p>
     {#if !jouable(ligne)}
       <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
@@ -117,6 +122,15 @@
       </button>
     {/if}
   {/each}
+
+  <!-- \u00a0 est une espace insécable : un guillemet ne reste jamais seul en bout de ligne. -->
+  {#if LIGNES_EN_CHANTIER.length > 0}
+    <p class="zone ligne">À venir</p>
+    <p class="chantier">
+      {LIGNES_EN_CHANTIER.length} autres îles sont dessinées sur la carte, et leurs étapes sont en construction :
+      {LIGNES_EN_CHANTIER.map((ligne) => "«\u00a0" + ligne.nom + "\u00a0»").join(", ")}.
+    </p>
+  {/if}
 
   <!-- À L'ESSAI (23 novembre 2026) : le prototype du parcours analytique, « du ressort à
        Hamilton ». Trois stations. Elles ne sont ni sur la carte ni dans le compte des

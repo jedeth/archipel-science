@@ -17,8 +17,10 @@
   LE LIEU (voir ocean.js) est gardé par App.svelte, pas ici : quand on quitte l'océan pour
   la carte puis qu'on y revient, on retrouve l'endroit où l'on était.
 
-  TROIS SORTES D'ÎLES :
-    - sur la carte du jeu : on y joue déjà. Elle porte une étoile ;
+  QUATRE SORTES D'ÎLES (voir etatDeLIle dans ocean.js) :
+    - sur la carte du jeu, et on y joue déjà. Elle porte une étoile ;
+    - sur la carte du jeu, en construction : elle est dessinée, on peut aller la voir,
+      mais aucune de ses étapes ne se joue encore. Pas d'étoile ;
     - en préparation : son nom, ses étapes et ses cartes sont écrits, rien ne s'y joue ;
     - dans la brume : on sait seulement qu'elle viendra. Une pastille grise, marquée « ? ».
 
@@ -32,7 +34,7 @@
   import { lireLaCollection } from "../lib/chimiodex-collection.js";
   import { traversesAvecLeLabo, memoireDuNavigateur } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
-  import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, mersDeLOcean, bilanDesIles, cartesGagnees, estDansLeJeu, filDuLieu, compter, melanger } from "./ocean.js";
+  import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, NOMS_DES_ETATS, mersDeLOcean, bilanDesIles, cartesGagnees, estDansLeJeu, onYJoue, etatDeLIle, filDuLieu, compter, melanger } from "./ocean.js";
   import PastilleDIle from "./PastilleDIle.svelte";
   import FicheDeLIle from "./FicheDeLIle.svelte";
   import PlancheDesCartes from "./PlancheDesCartes.svelte";
@@ -70,7 +72,10 @@
   // Le compte de toutes les îles prévues, préparées ou non.
   const toutesLesIles = mers.reduce((somme, mer) => somme + mer.iles.length + mer.brume, 0);
   const ilesPreparees = mers.reduce((somme, mer) => somme + mer.iles.length, 0);
+  // Deux comptes à ne pas confondre : les îles dessinées sur la carte du jeu, et, parmi
+  // elles, celles où l'on joue déjà.
   const ilesDuJeu = mers.flatMap((mer) => mer.iles).filter(estDansLeJeu).length;
+  const ilesOuLOnJoue = mers.flatMap((mer) => mer.iles).filter(onYJoue).length;
 
   let fil = $derived(filDuLieu(lieu));
   let gagnees = $derived(cartesGagnees(traverses).length);
@@ -117,7 +122,7 @@
 
 <div class="ocean">
   <header class="barre">
-    <button type="button" class="petit-bouton" onclick={auVoirLaCarte}>← Carte</button>
+    <button type="button" class="petit-bouton" onclick={() => auVoirLaCarte()}>← Carte</button>
     <h1>L'océan</h1>
   </header>
 
@@ -151,7 +156,7 @@
           <div class="tete">
             <h2 class="bd">Les quatre mers</h2>
             <p class="cartouche">
-              {toutesLesIles} îles sont prévues. {ilesPreparees} ont déjà leur nom, leurs étapes et leurs cartes. {ilesDuJeu} sont sur la carte du jeu.
+              {toutesLesIles} îles sont prévues. {ilesPreparees} ont déjà leur nom, leurs étapes et leurs cartes. {ilesDuJeu} sont dessinées sur la carte du jeu, et on joue déjà sur {ilesOuLOnJoue}.
             </p>
             <p class="cartouche dore">Cartes gagnées : <b>{gagnees}</b> sur {NOMBRE_DE_CARTES}</p>
           </div>
@@ -225,12 +230,12 @@
               {@const bilan = bilanDesIles([cle], traverses)}
               <li>
                 <button type="button" class="ile" data-ile={cle} onclick={() => aller({ niveau: "ile", cle })}>
-                  <PastilleDIle {ile} taille={56} etoile={bilan.dansLeJeu === 1} />
+                  <PastilleDIle {ile} taille={56} etoile={onYJoue(cle)} />
                   <span class="texte">
                     <span class="nom bd">{ile.nom}</span>
                     <span class="sous">{ile.sous}</span>
-                    <span class="etat" class:dans-le-jeu={bilan.dansLeJeu === 1}>
-                      {bilan.dansLeJeu === 1 ? "Sur la carte" : "En préparation"}
+                    <span class="etat" class:dans-le-jeu={etatDeLIle(cle) === "jouable"} class:dessinee={etatDeLIle(cle) === "dessinee"}>
+                      {NOMS_DES_ETATS[etatDeLIle(cle)]}
                     </span>
                     <span class="comptes">
                       {[compter(bilan.etapes, "étape"), ...comptes({ ...bilan, iles: 0 }, 0)].join(" · ")}
@@ -274,7 +279,7 @@
   <span class="champ">{CHAMPS[unArchipel.champ]}</span>
   <span class="nom bd" style="--titre: {couleurDuTitre(unArchipel.couleur)};">{unArchipel.nom}</span>
   <span class="pastilles" aria-hidden="true">
-    {#each unArchipel.iles as cle (cle)}<PastilleDIle ile={ILE[cle]} taille={26} etoile={estDansLeJeu(cle)} />{/each}
+    {#each unArchipel.iles as cle (cle)}<PastilleDIle ile={ILE[cle]} taille={26} etoile={onYJoue(cle)} />{/each}
     {#each { length: unArchipel.brume } as _, i (i)}<PastilleDIle taille={26} />{/each}
   </span>
   <span class="comptes">
@@ -648,6 +653,11 @@
     border: 1.5px solid #141210;
     background: #f2b705;
     color: #141210;
+  }
+  /* Dessinée sur la carte, sans étape à jouer : un trait plein comme les îles du jeu,
+     mais pas de doré, que l'on garde pour ce qui se joue. */
+  .etat.dessinee {
+    border: 1.5px solid var(--encre-douce);
   }
   .ile.embrumee {
     padding: 10px 14px;

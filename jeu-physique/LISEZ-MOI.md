@@ -236,7 +236,8 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
 - **L'île « Les parenthèses »** (28 novembre) : onze étapes de calcul algébrique, qui se jouent dans l'appli de la famille et non dans le jeu. Tout est dans `CARTE-MAQUETTE.md`, section 11.
 - **L'île « Le poids de l'air »** (1er décembre) : douze étapes sur la pression, dessinées d'un coup. Seule la première se joue, « Le verre retourné » ; les onze autres sont « en construction » (`src/carte/chantiers.js`). Le scénario, les nombres, les sources et les choix à valider sont dans `LIGNE-AIR.md`.
-- **L'océan** (1er décembre au soir) : le bouton « Océan » de la barre ouvre un écran à quatre niveaux, les mers, les archipels, les îles, la fiche d'une île. 38 îles y ont leur nom, leurs étapes et leurs cartes ; 31 d'entre elles sont « en préparation » et ne sont pas encore dessinées sur la carte. Les 106 cartes du primaire s'y gagnent en traversant leur étape. Tout est dans `OCEAN.md`.
+- **L'océan** (1er décembre au soir) : le bouton « Océan » de la barre ouvre un écran à quatre niveaux, les mers, les archipels, les îles, la fiche d'une île. 38 îles y ont leur nom, leurs étapes et leurs cartes ; 25 d'entre elles sont « en préparation » et ne sont pas encore dessinées sur la carte. Les 106 cartes du primaire s'y gagnent en traversant leur étape. Tout est dans `OCEAN.md`.
+- **Les régions et l'archipel « Les Nombres »** (2 décembre) : la carte se range par régions, avec une rangée d'onglets en haut. « Les premières îles » garde les sept îles du jeu. « Les Nombres » montre six îles nouvelles et leurs 47 étapes, toutes « en construction » : on les voit, on lit leur fiche, rien ne s'y joue. La carte dessine donc 115 étapes. Tout est dans `CARTE-MAQUETTE.md`, section 13.
 
 **La mémoire**
 

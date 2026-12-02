@@ -305,3 +305,63 @@ Laissé tel quel, et connu :
 **Sur un écran large**, sept îles côte à côte : la carte rapetisse encore. La carte « en mers, puis archipels, puis îles », validée par Jérôme le 1er décembre, n'est pas construite.
 
 **Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_carte.py`, `essais/jouer_parentheses.py` et `essais/jouer_air1.py`, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.
+
+## 13. L'archipel « Les Nombres » et les régions (2 décembre 2026)
+
+**Ce que Jérôme a décidé** le 2 décembre : dessiner les îles de l'océan sur la vraie carte, archipel par archipel, en commençant par « Les Nombres ». Aucune étape n'est construite : la règle « aucune étape sans feu vert » tient toujours.
+
+**Ce qui est codé**, branche `iles-des-nombres` :
+
+- **la carte se range par régions.** Une rangée d'onglets, collée en haut de la carte, en propose deux : « Les premières îles » et « Les Nombres ». Treize îles côte à côte ne se liraient plus : chaque région a sa propre image, à la bonne taille ;
+- **six îles nouvelles**, orangées, dans la région « Les Nombres » :
+
+| Île | Sujet | Étapes | Le sol | Les repères |
+|---|---|---|---|---|
+| Les parts du gâteau | les fractions | 8 | herbe | un gâteau entamé |
+| Sous zéro | les nombres relatifs | 7 | banquise | un igloo, un thermomètre |
+| La même recette | la proportionnalité | 8 | prairie | un moulin, une cabane |
+| Les briques | multiples, diviseurs, nombres premiers | 8 | pavés | une tour de briques, deux phares |
+| Géants et minuscules | puissances et ordres de grandeur | 8 | herbe | un séquoia, un observatoire |
+| Le côté du carré | carrés et racines carrées | 8 | sable | des piquets et une corde à nœuds |
+
+- **47 étapes dessinées, aucune qui se joue.** Chacune a son titre, son résumé et son pictogramme. Elles sont « en construction » : grises sur la carte, une fiche sans bouton. La liste ne les montre pas ; elle nomme les six îles sous « À venir » ;
+- **dans la région des Nombres** : ni pion, ni Chimiodex, ni nid du dragon, ni lien vers une autre île. Ils viendront avec les étapes ;
+- **depuis l'océan**, le bouton « Voir l'île sur la carte » ouvre la bonne région, sur la première étape de l'île ;
+- **la carte retient l'étape regardée dans chaque région** : on change d'onglet, on revient, on retrouve sa place ;
+- **dans l'océan**, une île dessinée sans étape à jouer est dite « Sur la carte, en construction ». L'étoile dorée est gardée pour les îles où l'on joue.
+
+**Les comptes**
+
+| | Avant | Après |
+|---|---|---|
+| Îles dessinées sur la carte | 7 | 13 |
+| Étapes dessinées | 68 | 115 |
+| Étapes qui se jouent, dans l'appli de la famille | 57 | 57 |
+| Liens entre étapes | 28 | 28 |
+
+**Comment c'est fait**
+
+```
+src/carte/lignes-des-nombres.js   les 47 étapes : numéro, titre, résumé
+src/carte/pictos-des-nombres.js   leurs 47 pictogrammes
+src/carte/monde.js                REGIONS, les six îles, une disposition par région et par forme d'écran
+src/carte/dessin.js               deux sols (banquise, pavés) et huit repères nouveaux
+src/carte/chantiers.js            la liste des étapes construites : vide pour ces six îles
+src/carte/Carte.svelte            les onglets, la région montrée, le souvenir par région
+```
+
+Pour ajouter un archipel : écrire ses lignes, ses pictogrammes, ses îles dans `monde.js` avec une région nouvelle et ses deux dispositions. Les tests de `carte.test.js` passent alors d'eux-mêmes sur la nouvelle région : rien ne se recouvre, chaque pictogramme est entier, chaque étape a sa pastille.
+
+**Les titres viennent de l'océan.** Un test vérifie qu'ils sont égaux, mot pour mot, des deux côtés. Les résumés sont nouveaux : chacun décrit ce qu'on fera, sans donner le nom de la notion avant la découverte. Un test refait leurs calculs.
+
+**Choix faits sans validation**
+
+1. Ranger la carte par régions, avec des onglets, plutôt que la faire défiler d'un bout à l'autre.
+2. Les noms des deux onglets. Le second reprend le nom de l'archipel.
+3. Les six silhouettes, leurs sols et leurs repères.
+4. Un orangé plus sombre que celui de l'ébauche : le premier se confondait avec le cerne des étapes ouvertes.
+5. Les 47 résumés.
+6. Laisser les sept premières îles ensemble, alors que l'océan les range dans sept archipels différents.
+7. Dans l'océan, l'étoile réservée aux îles où l'on joue, et un troisième état pour les îles seulement dessinées.
+
+**Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_nombres.py`, écrit pour cette livraison, et les essais de la carte, de l'océan, des parenthèses, de l'air, du laboratoire et du Chimiodex, rejoués sur ordinateur à la taille d'un téléphone et sur écran large. **Pas vérifié** : un vrai téléphone, l'APK.

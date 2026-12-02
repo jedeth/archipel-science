@@ -2,8 +2,13 @@
 // ses épisodes (episodes.js) et son dessin (dessin.js).
 import { describe, it, expect } from "vitest";
 import { ecran, cr, cle, creerHasard, lireLeChemin, fabriquerLIle, etatsDeLIle, etatDeLaCase } from "./geometrie.js";
-import { ILES, ILE_DE, LIENS, DISPOSITIONS, liensDe, etatsDuJeu, placerLeMonde, placeDuPion } from "./monde.js";
+import {
+  ILES, ILE_DE, LIENS, REGIONS, DISPOSITIONS, liensDe, etatsDuJeu, placerLeMonde, placeDuPion,
+  ilesDeLaRegion, premiereEtapeDeLaRegion,
+} from "./monde.js";
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
+import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
+import { estEnConstruction } from "./chantiers.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
 import { LARGEUR_DU_NID_SUR_LA_CARTE } from "./dragon.js";
@@ -104,9 +109,10 @@ describe("le monde du jeu", () => {
 
   it("chaque épisode du jeu a une étape, une seule, et un pictogramme", () => {
     // 27 épisodes, les 18 étapes de l'île du laboratoire (laboratoire.test.js), les 11
-    // de l'île des parenthèses (parentheses.test.js) et les 12 de l'île « Le poids de
-    // l'air », dont onze en construction (chantiers.test.js).
-    expect(tous).toHaveLength(68);
+    // de l'île des parenthèses (parentheses.test.js), les 12 de l'île « Le poids de
+    // l'air », dont onze en construction (chantiers.test.js), et les 47 des six îles de
+    // l'archipel « Les Nombres », toutes en construction.
+    expect(tous).toHaveLength(115);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -125,7 +131,8 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : sept étapes ouvertes, une par île", () => {
+  it("au tout début : sept étapes ouvertes, une par île qui a une étape à jouer", () => {
+    // Les six îles des Nombres n'en ont pas : leurs étapes sont en construction.
     const etats = etatsDuJeu([]);
     expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["air1", "c1", "ep1", "m1", "p1", "v1", "x1"]);
   });
@@ -164,107 +171,345 @@ describe("le monde du jeu", () => {
   });
 });
 
-describe("les deux dispositions", () => {
-  for (const nom of Object.keys(DISPOSITIONS)) {
-    const monde = placerLeMonde(nom);
+describe("les régions de la carte", () => {
+  it("deux régions : les neuf premières îles, puis les six îles des Nombres", () => {
+    expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres"]);
+    expect(ilesDeLaRegion("premieres")).toHaveLength(9);
+    expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
+    // Chaque île est dans une région, et une seule.
+    for (const ile of ILES) expect(REGIONS.map((region) => region.cle), ile.cle).toContain(ile.region);
+    expect(REGIONS.flatMap((region) => ilesDeLaRegion(region.cle))).toHaveLength(ILES.length);
+  });
 
-    it(nom + " : toutes les îles tiennent dans l'image", () => {
-      for (const ile of ILES) {
-        const [gauche, haut, droite, bas] = monde.cadres[ile.cle];
-        expect(gauche, ile.cle).toBeGreaterThanOrEqual(0);
-        expect(haut, ile.cle).toBeGreaterThanOrEqual(0);
-        expect(droite, ile.cle).toBeLessThanOrEqual(monde.largeur);
-        expect(bas, ile.cle).toBeLessThanOrEqual(monde.hauteur);
+  it("chaque région a ses deux dispositions, avec une place par île et une banderole par île à étapes", () => {
+    expect(Object.keys(DISPOSITIONS).sort()).toEqual(REGIONS.map((region) => region.cle).sort());
+    for (const region of REGIONS) {
+      const cles = ilesDeLaRegion(region.cle).map((ile) => ile.cle).sort();
+      // Les îlots de brume n'ont pas d'étape : ils n'ont pas de nom à afficher.
+      const nommees = ilesDeLaRegion(region.cle).filter((ile) => ile.episodes.length > 0).map((ile) => ile.cle).sort();
+      expect(Object.keys(DISPOSITIONS[region.cle])).toEqual(["portrait", "paysage"]);
+      for (const disposition of Object.values(DISPOSITIONS[region.cle])) {
+        expect(Object.keys(disposition.places).sort(), region.cle).toEqual(cles);
+        expect(Object.keys(disposition.etiquettes).sort(), region.cle).toEqual(nommees);
       }
-    });
+    }
+  });
 
-    it(nom + " : deux pictogrammes ne se chevauchent pas (au moins 40 points d'écart)", () => {
-      const noms = Object.keys(monde.stations);
-      for (let i = 0; i < noms.length; i++) {
-        for (let j = i + 1; j < noms.length; j++) {
-          const p = monde.stations[noms[i]];
-          const q = monde.stations[noms[j]];
-          expect(Math.hypot(p.x - q.x, p.y - q.y), noms[i] + " et " + noms[j]).toBeGreaterThanOrEqual(40);
+  it("le portrait garde la largeur d'un téléphone : 384 points", () => {
+    for (const region of REGIONS) expect(DISPOSITIONS[region.cle].portrait.largeur, region.cle).toBe(384);
+  });
+
+  it("en ouvrant une région, on arrive sur la première étape de sa première île", () => {
+    expect(premiereEtapeDeLaRegion("premieres")).toBe("ep1");
+    expect(premiereEtapeDeLaRegion("nombres")).toBe("parts1");
+  });
+
+  it("placerLeMonde ne place que les îles de la région demandée, la première si l'on ne dit rien", () => {
+    expect(placerLeMonde("portrait").region).toBe("premieres");
+    expect(Object.keys(placerLeMonde("portrait").stations)).toHaveLength(68);
+    const nombres = placerLeMonde("portrait", "nombres");
+    expect(nombres.iles.map((ile) => ile.cle)).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
+    expect(Object.keys(nombres.stations)).toHaveLength(47);
+    expect("ep1" in nombres.stations).toBe(false);
+  });
+
+  it("ce qui n'existe que dans la première région vaut null dans les Nombres", () => {
+    for (const nom of ["portrait", "paysage"]) {
+      const nombres = placerLeMonde(nom, "nombres");
+      expect(nombres.nid, nom).toBeNull();
+      expect(nombres.chimiodex, nom).toBeNull();
+      expect(nombres.cartes, nom).toBeNull();
+      // Le pion n'est dessiné que dans la région de son étape.
+      expect(placeDuPion("ep4", nombres), nom).toBeNull();
+      expect(placeDuPion("parts3", nombres), nom).not.toBeNull();
+      expect(placeDuPion("parts3", placerLeMonde(nom)), nom).toBeNull();
+    }
+  });
+
+  it("aucun lien ne part encore des Nombres : un lien relie deux étapes de la même région", () => {
+    // Le jour où un lien traversera deux régions, la carte n'en tracera pas l'arc (l'autre
+    // étape n'est pas sur l'image) : il faudra alors décider quoi montrer à la place.
+    for (const lien of LIENS) {
+      const [a, b] = lien.entre;
+      expect(ILE_DE[a].region, a + " et " + b).toBe(ILE_DE[b].region);
+    }
+  });
+});
+
+describe("l'archipel « Les Nombres »", () => {
+  // Pour lire un résumé par le nom de son étape : resume("parts5").
+  const resume = (nom) => EPISODE[nom].resume;
+  // Les diviseurs d'un nombre, le plus grand diviseur commun, le plus petit multiple commun.
+  const diviseurs = (n) => Array.from({ length: n }, (_, i) => i + 1).filter((d) => n % d === 0);
+  const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
+  const ppcm = (a, b) => (a * b) / pgcd(a, b);
+
+  it("six îles, quarante-sept étapes, chaque île porte le nom de sa ligne", () => {
+    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 7, 8, 8, 8, 8]);
+    for (const ligne of LIGNES_DES_NOMBRES) {
+      const ile = ILES.find((i) => i.cle === ligne.cle);
+      expect(ile.nom, ligne.cle).toBe(ligne.nom);
+      expect(ile.region, ligne.cle).toBe("nombres");
+      // Le nom d'une étape : la clé de l'île, puis son rang. Son numéro : « Étape 3 ».
+      ligne.episodes.forEach((episode, i) => {
+        expect(episode.id).toBe(ligne.cle + (i + 1));
+        expect(episode.numero).toBe("Étape " + (i + 1));
+      });
+    }
+  });
+
+  it("toutes leurs étapes sont en construction, aucune n'est ouverte", () => {
+    const etats = etatsDuJeu([]);
+    for (const ligne of LIGNES_DES_NOMBRES) {
+      for (const episode of ligne.episodes) {
+        expect(estEnConstruction(episode.id), episode.id).toBe(true);
+        expect(etats[episode.id], episode.id).toBe("envue");
+      }
+    }
+  });
+
+  it("les six îles ont la même couleur, lisible à côté du cerne orange des étapes ouvertes", () => {
+    const couleurs = new Set(ilesDeLaRegion("nombres").map((ile) => ile.couleur));
+    expect([...couleurs]).toEqual(["#c8740c"]);
+    expect(dessinerLeMonde(placerLeMonde("portrait", "nombres"), etatsDuJeu([]), [])).toContain("#c8740c");
+  });
+
+  it("chaque résumé pose une question, sans phrase interminable", () => {
+    for (const ligne of LIGNES_DES_NOMBRES) {
+      for (const episode of ligne.episodes) {
+        expect(episode.resume.length, episode.id).toBeGreaterThan(80);
+        expect(episode.resume.length, episode.id).toBeLessThan(260);
+        expect(episode.titre.length, episode.id).toBeLessThanOrEqual(40);
+      }
+    }
+  });
+
+  it("les résumés des Nombres tombent juste", () => {
+    // Chaque nombre écrit dans un résumé est recalculé ici : le joueur doit pouvoir
+    // vérifier ce que la fiche annonce.
+
+    // Les parts du gâteau.
+    expect(resume("parts2")).toContain("deux parts de la première");
+    expect(2 / 4).toBe(4 / 8);                           // deux quarts et quatre huitièmes : la même faim
+    expect(resume("parts5")).toContain("Vingt-quatre élèves");
+    expect((24 * 3) % 4).toBe(0);                        // les trois quarts de 24 tombent juste : 18
+    expect((24 * 3) / 4).toBe(18);
+    expect(resume("parts6")).toContain("une demi-pizza");
+    expect(3 + 2).not.toBe(6);                           // 1/2 + 1/3 = 3/6 + 2/6 = 5/6 : pas une pizza entière
+    expect(resume("parts8")).toContain("deux litres");
+    expect(2 / (1 / 4)).toBe(8);                         // huit verres d'un quart de litre
+
+    // Sous zéro.
+    expect(resume("zero2")).toContain("−2 °C");
+    expect(-8).toBeLessThan(-2);                         // −8 °C est plus froid que −2 °C
+    expect(resume("zero3")).toContain("deuxième sous-sol");
+    expect(-2 + 5).toBe(3);                              // on arrive au troisième étage
+    expect(resume("zero6")).toContain("Le 4");
+    expect(4 + -4).toBe(0);                              // un nombre et son reflet
+
+    // La même recette.
+    expect(resume("recette1")).toContain("douze");
+    expect(12 / 4).toBe(3);                              // « tripler »
+    expect(resume("recette3")).toContain("4 cm");
+    expect((4 * 25000) / 100 / 1000).toBe(1);            // 4 cm au 1/25 000 : 1 km sur le terrain
+    expect(EPISODE.recette3.titre).toContain("1/25 000");
+    expect(resume("recette5")).toContain("500 g");
+    expect((500 * 20) / 100).toBe(100);                  // 100 g en plus
+    expect((500 + 100) / 500).toBe(1.2);                 // multiplier par 1,2
+    expect(resume("recette6")).toContain("monte de 20 %, puis baisse de 20 %");
+    expect((100 * 120 * 80) / 10000).toBe(96);           // 100 € deviennent 96 € : pas le prix de départ
+
+    // Les briques.
+    expect(resume("briques1")).toContain("Douze carrés");
+    expect(diviseurs(12)).toHaveLength(6);               // trois tablettes : 1 × 12, 2 × 6, 3 × 4
+    expect(diviseurs(13)).toHaveLength(2);               // une seule : 1 × 13
+    expect(resume("briques4")).toContain("5 172");
+    expect(5 + 1 + 7 + 2).toBe(15);                      // la somme des chiffres est un multiple de 3
+    expect(5172 % 3).toBe(0);
+    expect(resume("briques5")).toContain("Casse 60");
+    expect(2 * 2 * 3 * 5).toBe(60);
+    expect(resume("briques6")).toContain("180 cm sur 240 cm");
+    expect(pgcd(180, 240)).toBe(60);                     // le plus grand carreau : 60 cm
+    expect(resume("briques7")).toContain("toutes les 6 secondes");
+    expect(resume("briques7")).toContain("toutes les 8 secondes");
+    expect(ppcm(6, 8)).toBe(24);                         // ensemble toutes les 24 secondes
+
+    // Géants et minuscules.
+    expect(resume("geants3")).toContain("un million par mille");
+    expect(1e6 * 1e3).toBe(1e9);                         // un milliard : les zéros s'ajoutent
+    expect(resume("geants6")).toContain("10³ par 10⁴");
+    expect(10 ** 3 * 10 ** 4).toBe(10 ** 7);
+    expect(10 ** 7 / 10 ** 2).toBe(10 ** 5);
+    expect((10 ** 2) ** 2).toBe(10 ** 4);
+    expect(resume("geants7")).toContain("150 000 000 km");
+    expect(1.5e8).toBe(150000000);
+    expect(resume("geants7")).toContain("0,000 002 m");
+    expect(2e-6).toBe(0.000002);
+
+    // Le côté du carré.
+    expect(resume("racine1")).toContain("treize nœuds, douze intervalles");
+    expect(3 + 4 + 5).toBe(13 - 1);                      // treize nœuds font douze intervalles
+    expect(3 ** 2 + 4 ** 2).toBe(5 ** 2);                // et ce triangle a un angle droit
+    expect(resume("racine2")).toContain("49 carreaux");
+    expect(Math.sqrt(49)).toBe(7);
+    expect(Math.sqrt(144)).toBe(12);
+    expect(5 * 5).toBe(25);
+    expect(resume("racine3")).toContain("exactement 2");
+    expect(1 ** 2 + 1 ** 2).toBe(2);                     // le carré bâti sur la diagonale d'un carreau
+    expect(1.4 ** 2).toBeLessThan(2);                    // 1,96
+    expect(1.5 ** 2).toBeGreaterThan(2);                 // 2,25
+    expect(resume("racine6")).toContain("25 petits carrés de 2 carreaux");
+    expect(25 * 2).toBe(50);
+    expect(resume("racine7")).toContain("9 carreaux");
+    expect(9 + 16).toBe(25);                             // côté 5, et non 3 + 4 = 7
+    expect(Math.sqrt(9 + 16)).not.toBe(3 + 4);
+  });
+});
+
+describe("les dispositions de chaque région", () => {
+  for (const region of REGIONS) {
+    const ilesDIci = ilesDeLaRegion(region.cle);
+    const nombreDEtapes = ilesDIci.reduce((somme, ile) => somme + ile.episodes.length, 0);
+
+    for (const nomDeLaDisposition of Object.keys(DISPOSITIONS[region.cle])) {
+      const monde = placerLeMonde(nomDeLaDisposition, region.cle);
+      const nom = region.cle + ", " + nomDeLaDisposition;
+
+      it(nom + " : toutes les îles tiennent dans l'image", () => {
+        for (const ile of ilesDIci) {
+          const [gauche, haut, droite, bas] = monde.cadres[ile.cle];
+          expect(gauche, ile.cle).toBeGreaterThanOrEqual(0);
+          expect(haut, ile.cle).toBeGreaterThanOrEqual(0);
+          expect(droite, ile.cle).toBeLessThanOrEqual(monde.largeur);
+          expect(bas, ile.cle).toBeLessThanOrEqual(monde.hauteur);
         }
-      }
-    });
+      });
 
-    it(nom + " : chaque pictogramme est entier dans l'image", () => {
-      for (const [ep, p] of Object.entries(monde.stations)) {
-        expect(p.x, ep).toBeGreaterThan(24);
-        expect(p.x, ep).toBeLessThan(monde.largeur - 24);
-        expect(p.y, ep).toBeGreaterThan(24);
-      }
-    });
+      it(nom + " : deux îles ne se recouvrent pas", () => {
+        // Les cadres peuvent se frôler (une île est un losange dans son cadre), mais pas
+        // se recouvrir de plus de 60 points dans les deux sens à la fois.
+        for (let i = 0; i < ilesDIci.length; i++) {
+          for (let j = i + 1; j < ilesDIci.length; j++) {
+            const a = monde.cadres[ilesDIci[i].cle];
+            const b = monde.cadres[ilesDIci[j].cle];
+            const enLargeur = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+            const enHauteur = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+            expect(enLargeur > 60 && enHauteur > 60, ilesDIci[i].cle + " et " + ilesDIci[j].cle).toBe(false);
+          }
+        }
+      });
 
-    it(nom + " : le dessin contient un pictogramme par étape et pas de valeur manquante", () => {
-      const dessin = dessinerLeMonde(monde, etatsDuJeu(["ep1", "m2"]), ["ep1", "m2"]);
-      expect(dessin.startsWith("<svg")).toBe(true);
-      expect(dessin.endsWith("</svg>")).toBe(true);
-      expect(dessin).not.toContain("NaN");
-      expect(dessin).not.toContain("undefined");
-      // Une pastille par épisode : un cercle de rayon 15,5.
-      expect(dessin.split('r="15.5"').length - 1).toBe(68);
-    });
+      it(nom + " : deux pictogrammes ne se chevauchent pas (au moins 40 points d'écart)", () => {
+        const noms = Object.keys(monde.stations);
+        for (let i = 0; i < noms.length; i++) {
+          for (let j = i + 1; j < noms.length; j++) {
+            const p = monde.stations[noms[i]];
+            const q = monde.stations[noms[j]];
+            expect(Math.hypot(p.x - q.x, p.y - q.y), noms[i] + " et " + noms[j]).toBeGreaterThanOrEqual(40);
+          }
+        }
+      });
 
-    it(nom + " : le nid a sa place sur l'île des parenthèses, à l'écart des pictogrammes", () => {
-      const [gauche, haut, droite, bas] = monde.cadres.parentheses;
-      expect(monde.nid.x).toBeGreaterThan(gauche);
-      expect(monde.nid.x).toBeLessThan(droite);
-      expect(monde.nid.y).toBeGreaterThan(haut);
-      expect(monde.nid.y).toBeLessThan(bas);
-      // Le dessin du nid est large de LARGEUR_DU_NID_SUR_LA_CARTE et à peine plus haut ; son
-      // milieu est 18 points au-dessus de la case. Aucun pictogramme (un rond de 15,5 de
-      // rayon) ne doit le toucher : on demande la demi-diagonale du dessin, plus ce rayon.
-      const demiDiagonale = Math.hypot(LARGEUR_DU_NID_SUR_LA_CARTE / 2, (LARGEUR_DU_NID_SUR_LA_CARTE * 124) / 120 / 2);
-      for (const [ep, p] of Object.entries(monde.stations)) {
-        expect(Math.hypot(p.x - monde.nid.x, p.y - (monde.nid.y - 18)), ep).toBeGreaterThanOrEqual(demiDiagonale + 15.5);
-      }
-    });
+      it(nom + " : chaque pictogramme est entier dans l'image", () => {
+        for (const [ep, p] of Object.entries(monde.stations)) {
+          expect(p.x, ep).toBeGreaterThan(24);
+          expect(p.x, ep).toBeLessThan(monde.largeur - 24);
+          expect(p.y, ep).toBeGreaterThan(24);
+        }
+      });
 
-    it(nom + " : le bouton des cartes est dans l'image, à l'écart des pictogrammes et des banderoles", () => {
-      const [x, y] = monde.cartes;
-      expect(x).toBeGreaterThan(70);
-      expect(x).toBeLessThan(monde.largeur - 70);
-      expect(y).toBeGreaterThan(20);
-      expect(y).toBeLessThan(monde.hauteur - 20);
-      for (const [ep, p] of Object.entries(monde.stations)) {
-        expect(Math.abs(p.x - x) > 86 || Math.abs(p.y - y) > 36, ep).toBe(true);
-      }
-      // La banderole du nom de l'île : même hauteur ou non, les deux ne se touchent pas.
-      const [ex, ey] = monde.etiquettes.parentheses;
-      const demiBanderole = ("Les parenthèses".length * 8.6 + 26) / 2;
-      expect(Math.abs(ex - x) >= demiBanderole + 66 || Math.abs(ey - y) >= 34).toBe(true);
-      // Ni le bouton du Chimiodex.
-      expect(Math.hypot(monde.chimiodex[0] - x, monde.chimiodex[1] - y)).toBeGreaterThan(200);
-    });
+      it(nom + " : le dessin contient un pictogramme par étape et pas de valeur manquante", () => {
+        const dessin = dessinerLeMonde(monde, etatsDuJeu(["ep1", "m2"]), ["ep1", "m2"]);
+        expect(dessin.startsWith("<svg")).toBe(true);
+        expect(dessin.endsWith("</svg>")).toBe(true);
+        expect(dessin).not.toContain("NaN");
+        expect(dessin).not.toContain("undefined");
+        // Une pastille par épisode : un cercle de rayon 15,5.
+        expect(dessin.split('r="15.5"').length - 1).toBe(nombreDEtapes);
+      });
 
-    it(nom + " : le nid est dessiné au stade du dragon, un œuf si l'on ne dit rien", () => {
-      const etats = etatsDuJeu([]);
-      const aile = "M46 62 Q22 40 26 72";
-      const oeuf = 'rx="24" ry="30"';
-      const sansRien = dessinerLeMonde(monde, etats, []);
-      expect(sansRien).toContain(oeuf);
-      expect(sansRien).not.toContain(aile);
-      expect(dessinerLeMonde(monde, etats, [], 0)).toBe(sansRien);
-      const jeune = dessinerLeMonde(monde, etats, [], 3);
-      expect(jeune).toContain(aile);
-      expect(jeune).not.toContain(oeuf);
-      expect(jeune).not.toContain("NaN");
-      expect(jeune).not.toContain("undefined");
-      // Le reste de la carte ne change pas : une pastille par épisode.
-      expect(jeune.split('r="15.5"').length - 1).toBe(68);
-    });
+      it(nom + " : la banderole d'une île ne couvre aucun pictogramme", () => {
+        // La banderole : haute de 26 points, large selon le nom (8,6 points par lettre).
+        for (const ile of ilesDIci) {
+          if (!(ile.cle in monde.etiquettes)) continue;   // un îlot de brume : pas de banderole
+          const [ex, ey] = monde.etiquettes[ile.cle];
+          const demiLargeur = (ile.nom.length * 8.6 + 26) / 2;
+          for (const [ep, p] of Object.entries(monde.stations)) {
+            const touche = Math.abs(p.x - ex) < demiLargeur + 15.5 && Math.abs(p.y - ey) < 13 + 15.5;
+            expect(touche, ile.cle + " sur " + ep).toBe(false);
+          }
+        }
+      });
 
-    it(nom + " : le pion se tient sur le sentier, juste avant l'étape", () => {
-      const pion = placeDuPion("ep4", monde);
-      const etape = monde.stations.ep4;
-      expect(Math.hypot(pion.x - etape.x, pion.y - 25 - etape.y)).toBeCloseTo(Math.hypot(24, 12), 5);
-      // Pour la première étape d'une île, il se tient sur l'étape elle-même.
-      const depart = placeDuPion("ep1", monde);
-      expect(depart).toEqual({ x: monde.stations.ep1.x, y: monde.stations.ep1.y + 25 });
-    });
+      // Ce qui suit ne vaut que pour la première région : elle seule a le nid du dragon,
+      // le bouton des cartes, le bouton du Chimiodex et les étapes « ep1 », « ep4 ».
+      if (region.cle !== "premieres") continue;
+
+      it(nom + " : le nid a sa place sur l'île des parenthèses, à l'écart des pictogrammes", () => {
+        const [gauche, haut, droite, bas] = monde.cadres.parentheses;
+        expect(monde.nid.x).toBeGreaterThan(gauche);
+        expect(monde.nid.x).toBeLessThan(droite);
+        expect(monde.nid.y).toBeGreaterThan(haut);
+        expect(monde.nid.y).toBeLessThan(bas);
+        // Le dessin du nid est large de LARGEUR_DU_NID_SUR_LA_CARTE et à peine plus haut ; son
+        // milieu est 18 points au-dessus de la case. Aucun pictogramme (un rond de 15,5 de
+        // rayon) ne doit le toucher : on demande la demi-diagonale du dessin, plus ce rayon.
+        const demiDiagonale = Math.hypot(LARGEUR_DU_NID_SUR_LA_CARTE / 2, (LARGEUR_DU_NID_SUR_LA_CARTE * 124) / 120 / 2);
+        for (const [ep, p] of Object.entries(monde.stations)) {
+          expect(Math.hypot(p.x - monde.nid.x, p.y - (monde.nid.y - 18)), ep).toBeGreaterThanOrEqual(demiDiagonale + 15.5);
+        }
+      });
+
+      it(nom + " : le bouton des cartes est dans l'image, à l'écart des pictogrammes et des banderoles", () => {
+        const [x, y] = monde.cartes;
+        expect(x).toBeGreaterThan(70);
+        expect(x).toBeLessThan(monde.largeur - 70);
+        expect(y).toBeGreaterThan(20);
+        expect(y).toBeLessThan(monde.hauteur - 20);
+        for (const [ep, p] of Object.entries(monde.stations)) {
+          expect(Math.abs(p.x - x) > 86 || Math.abs(p.y - y) > 36, ep).toBe(true);
+        }
+        // La banderole du nom de l'île : même hauteur ou non, les deux ne se touchent pas.
+        const [ex, ey] = monde.etiquettes.parentheses;
+        const demiBanderole = ("Les parenthèses".length * 8.6 + 26) / 2;
+        expect(Math.abs(ex - x) >= demiBanderole + 66 || Math.abs(ey - y) >= 34).toBe(true);
+        // Ni le bouton du Chimiodex.
+        expect(Math.hypot(monde.chimiodex[0] - x, monde.chimiodex[1] - y)).toBeGreaterThan(200);
+      });
+
+      it(nom + " : le nid est dessiné au stade du dragon, un œuf si l'on ne dit rien", () => {
+        const etats = etatsDuJeu([]);
+        const aile = "M46 62 Q22 40 26 72";
+        const oeuf = 'rx="24" ry="30"';
+        const sansRien = dessinerLeMonde(monde, etats, []);
+        expect(sansRien).toContain(oeuf);
+        expect(sansRien).not.toContain(aile);
+        expect(dessinerLeMonde(monde, etats, [], 0)).toBe(sansRien);
+        const jeune = dessinerLeMonde(monde, etats, [], 3);
+        expect(jeune).toContain(aile);
+        expect(jeune).not.toContain(oeuf);
+        expect(jeune).not.toContain("NaN");
+        expect(jeune).not.toContain("undefined");
+        // Le reste de la carte ne change pas : une pastille par épisode.
+        expect(jeune.split('r="15.5"').length - 1).toBe(nombreDEtapes);
+      });
+
+      it(nom + " : le pion se tient sur le sentier, juste avant l'étape", () => {
+        const pion = placeDuPion("ep4", monde);
+        const etape = monde.stations.ep4;
+        expect(Math.hypot(pion.x - etape.x, pion.y - 25 - etape.y)).toBeCloseTo(Math.hypot(24, 12), 5);
+        // Pour la première étape d'une île, il se tient sur l'étape elle-même.
+        const depart = placeDuPion("ep1", monde);
+        expect(depart).toEqual({ x: monde.stations.ep1.x, y: monde.stations.ep1.y + 25 });
+      });
+    }
   }
+
+  it("dans les Nombres, le dessin n'a ni nid ni œuf de dragon", () => {
+    const dessin = dessinerLeMonde(placerLeMonde("portrait", "nombres"), etatsDuJeu([]), [], 3);
+    expect(dessin).not.toContain("M46 62 Q22 40 26 72");
+    expect(dessin).not.toContain('rx="24" ry="30"');
+  });
 });
 
 describe("accroche", () => {

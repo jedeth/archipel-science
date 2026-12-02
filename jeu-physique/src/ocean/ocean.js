@@ -60,6 +60,37 @@ export function estDansLeJeu(cle) {
 }
 
 /**
+ * Joue-t-on déjà sur cette île ? Ce n'est pas la même question que estDansLeJeu : une île
+ * peut être dessinée sur la carte alors que toutes ses étapes sont encore en construction
+ * (les six îles des Nombres, le 2 décembre 2026). L'étoile dorée de l'océan veut dire
+ * « on y joue » : elle suit donc cette fonction-ci.
+ * Reçoit : la clé de l'île ("air", "parts").
+ * Renvoie : true si au moins une de ses étapes se joue.
+ */
+export function onYJoue(cle) {
+  return etapesDeLIle(cle).some((etape) => etape.construite);
+}
+
+/**
+ * Le mot qui dit où en est une île, sur sa pastille d'état.
+ * Reçoit : la clé de l'île.
+ * Renvoie : "jouable"      si on y joue déjà ;
+ *           "dessinee"     si elle est sur la carte du jeu, sans étape à jouer ;
+ *           "preparation"  si elle n'existe encore que dans l'océan.
+ */
+export function etatDeLIle(cle) {
+  if (onYJoue(cle)) return "jouable";
+  return estDansLeJeu(cle) ? "dessinee" : "preparation";
+}
+
+// Ce que l'écran écrit pour chaque état.
+export const NOMS_DES_ETATS = {
+  jouable: "Sur la carte",
+  dessinee: "Sur la carte, en construction",
+  preparation: "En préparation",
+};
+
+/**
  * Les étapes d'une île, dans l'ordre du sentier.
  * Reçoit : la clé de l'île.
  * Renvoie : une liste de
