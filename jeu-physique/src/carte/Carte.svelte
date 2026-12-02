@@ -34,6 +34,9 @@
   L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) se construit étape par étape. Ses douze
   étapes sont dessinées ; celles qui ne sont pas encore codées restent grises, et leur
   fiche dit « en construction », sans bouton (voir chantiers.js).
+
+  LE BOUTON « OCÉAN » (1er décembre 2026), dans la barre, mène à un autre écran : il montre
+  tout ce qui est prévu, bien au-delà des îles de cette carte (voir src/ocean/Ocean.svelte).
 -->
 <script>
   import { onMount } from "svelte";
@@ -55,8 +58,9 @@
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
+  // auVoirLOcean        : la fonction à appeler pour passer à l'océan (tout ce qui est prévu) ;
   // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes.
-  let { auChoisir, auVoirLaListe, auOuvrirLeChimiodex } = $props();
+  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -222,6 +226,8 @@
       <a class="petit-bouton" href={retour}>← Exercices</a>
     {/if}
     <h1>La carte</h1>
+    <!-- L'océan : les mers, les archipels et les îles à venir (src/ocean/Ocean.svelte). -->
+    <button class="petit-bouton" onclick={auVoirLOcean}>Océan</button>
     <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
   </header>
 
@@ -412,6 +418,20 @@
     font-size: 15px;
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;        /* « ← Exercices » ne se coupe pas en deux lignes */
+  }
+  /* Sur un téléphone, la barre porte jusqu'à trois boutons et le titre : on resserre tout
+     d'un cran, et c'est le titre qui cède la place s'il en manque encore. */
+  .barre h1 {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 430px) {
+    .barre { gap: 6px; padding-left: 12px; padding-right: 12px; }
+    .barre h1 { font-size: 18px; }
+    .petit-bouton { padding: 0 10px; font-size: 14px; }
   }
 
   /* ---- La carte ---- */

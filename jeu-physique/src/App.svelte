@@ -19,6 +19,8 @@
   import { onMount } from "svelte";
   import Accueil from "./episodes/Accueil.svelte";
   import Carte from "./carte/Carte.svelte";
+  import Ocean from "./ocean/Ocean.svelte";
+  import { lieuDeDepart } from "./ocean/ocean.js";
   import { progression } from "./lib/progression.svelte.js";
   import Episode1 from "./episodes/ep1/Episode1.svelte";
   import Episode2 from "./episodes/ep2/Episode2.svelte";
@@ -104,7 +106,16 @@
   // il regardait : au retour d'un épisode, il la retrouve.
   // « #liste » à la fin de l'adresse ouvre directement la liste : les scripts d'essai
   // s'en servent.
-  let vue = $state(demande[0] === "liste" ? "liste" : "carte");
+  //
+  // UNE TROISIÈME VUE (1er décembre 2026) : l'océan. Il montre tout ce qui est prévu, les
+  // mers, les archipels, les îles et leurs cartes à gagner (voir src/ocean/Ocean.svelte).
+  // On y vient par le bouton « Océan » de la carte. « #ocean » l'ouvre directement, et la
+  // suite de l'adresse dit où : « #ocean-mer-ecole », « #ocean-archipel-nombres »,
+  // « #ocean-ile-parts », « #ocean-cartes » (la planche de relecture de toutes les cartes).
+  let vue = $state(demande[0] === "liste" || demande[0] === "ocean" ? demande[0] : "carte");
+  // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
+  // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
+  let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES) {
     ecran = demande[0];
@@ -114,6 +125,17 @@
     // « #x6 » : une étape du laboratoire. Elle ouvre l'atelier, à son défi.
     ecran = "labo";
     etapeDeDepart = String(defiDeLEtape(demande[0]));
+  }
+
+  // Le joueur passe de la carte à l'océan, ou de l'océan à la carte. La page remonte en
+  // haut : les deux écrans défilent, et l'un ne doit pas hériter de la position de l'autre.
+  function voirLOcean() {
+    vue = "ocean";
+    window.scrollTo(0, 0);
+  }
+  function voirLaCarte() {
+    vue = "carte";
+    window.scrollTo(0, 0);
   }
 
   // Le joueur choisit un épisode sur l'écran d'accueil.
@@ -162,7 +184,8 @@
   // la boîte de l'application, et app.css lève la limite de largeur.
   // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
   $effect(() => {
-    const surLaCarte = ecran === "accueil" && vue === "carte";
+    // L'océan aussi est dessiné pour toute la largeur.
+    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean");
     document.getElementById("app").classList.toggle("large", surLaCarte);
   });
 
@@ -253,8 +276,10 @@
   <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => (vue = "carte")} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+{:else if vue === "ocean"}
+  <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {/if}
 
 <footer>{messageGiac}</footer>

@@ -236,6 +236,7 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - La liste en colonne dit quels épisodes sont traversés, et porte le bouton « Effacer le parcours » (en deux temps).
 - **L'île « Les parenthèses »** (28 novembre) : onze étapes de calcul algébrique, qui se jouent dans l'appli de la famille et non dans le jeu. Tout est dans `CARTE-MAQUETTE.md`, section 11.
 - **L'île « Le poids de l'air »** (1er décembre) : douze étapes sur la pression, dessinées d'un coup. Seule la première se joue, « Le verre retourné » ; les onze autres sont « en construction » (`src/carte/chantiers.js`). Le scénario, les nombres, les sources et les choix à valider sont dans `LIGNE-AIR.md`.
+- **L'océan** (1er décembre au soir) : le bouton « Océan » de la barre ouvre un écran à quatre niveaux, les mers, les archipels, les îles, la fiche d'une île. 38 îles y ont leur nom, leurs étapes et leurs cartes ; 31 d'entre elles sont « en préparation » et ne sont pas encore dessinées sur la carte. Les 106 cartes du primaire s'y gagnent en traversant leur étape. Tout est dans `OCEAN.md`.
 
 **La mémoire**
 
@@ -1312,6 +1313,16 @@ src/carte/                   LA CARTE DE L'ACCUEIL
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
   carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire,
                              parentheses.test.js pour celle des parenthèses)
+src/ocean/                   L'OCÉAN : les mers, les archipels, les îles, les cartes (voir OCEAN.md)
+  Ocean.svelte               l'écran et ses quatre niveaux, le fil d'Ariane
+  FicheDeLIle.svelte         la fiche d'une île : idée, étapes, cartes, la carte en grand
+  PlancheDesCartes.svelte    les 106 cartes côte à côte, pour relire (adresse #ocean-cartes)
+  PastilleDIle.svelte        le rond d'une île, avec son symbole
+  ocean.js                   la logique : étapes, cartes gagnées, comptes, lieux (ocean.test.js)
+  catalogue.js, cartes.js, figures.js   FABRIQUÉS par outils/ocean/fabriquer.mjs : ne pas les
+                             modifier à la main (fabrique.test.js vérifie qu'ils sont à jour)
+src/composants/CarteDeLOcean.svelte  une carte de l'océan : recto, verso, dos
+outils/ocean/                la fabrique de l'océan et ses sources, venues de l'ébauche
 src/lib/pression.js          l'île « Le poids de l'air » : la force de l'air sur une surface, dite en kilos,
                              le poids d'une colonne d'eau, le rapport des deux (pression.test.js)
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
