@@ -80,7 +80,9 @@ def construire(opts):
         # Un sol gris jusqu'à l'horizon, un ciel noir, un soleil dur et bas : pas d'air,
         # donc pas de lumière qui vient du ciel.
         atelier.decor(fond=150.0, largeur=400.0, hauteur=0.5, rayon=0.4, couleur="#9a9690")
-        atelier.soleil("soleil", (-0.7, -0.5, 0.45), 3.0 * k, flou=0.6)
+        # Le soleil vient de devant, un peu à gauche : les ombres partent vers le fond sans
+        # tomber sur le jalon, où elles feraient croire à une bande manquante.
+        atelier.soleil("soleil", (-0.3, -0.8, 0.45), 3.0 * k, flou=0.6)
         atelier.soleil("reflet_du_sol", (0.5, -0.8, 0.2), 0.25 * k, ombre=False)
         atelier.ciel(0.0, "#000000")
         images = 78                                            # 3,25 s
@@ -90,8 +92,10 @@ def construire(opts):
         images = 89                                            # 3,7 s : la plume est lente
     duree = images / 24.0
     atelier.cadre(opts, 900, 1200)                              # une image en hauteur : c'est une chute
+    # La caméra regarde d'un peu haut : l'horizon monte au-dessus du lâcher, et le marteau
+    # comme la plume se détachent sur le sol, pas sur la ligne d'horizon ni sur le ciel noir.
     atelier.camera(centre=(0.0, 0.0, haut / 2 + 0.35), largeur=3.8, hauteur=haut + 1.3,
-                   direction=(0.12, -1.0, 0.1))
+                   direction=(0.12, -1.0, 0.3))
 
     acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0)
     blanc = atelier.matiere("blanc", atelier.BLANC, rugosite=0.7)

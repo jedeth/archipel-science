@@ -62,7 +62,7 @@ def construire(opts):
     atelier.soleil("lampe_rasante", (-0.5, 0.8, 0.3), 4.0 * getattr(opts, "lumiere", 1.0), ombre=False)
     atelier.camera(centre=(0.0, 0.0, NIVEAU), largeur=10.6, hauteur=6.6, direction=(0.0, -0.8, 1.0))
 
-    eau = atelier.matiere("eau", atelier.EAU, rugosite=0.25)
+    eau = atelier.matiere("eau", atelier.EAU, rugosite=0.35)       # plus lisse, les reflets font des griffures
     bord = atelier.matiere("bord", atelier.ENCRE, rugosite=0.5)
     # La barre et les pointes ne font pas d'ombre : un trait sombre en travers de l'eau
     # se lirait comme une vague de plus.
