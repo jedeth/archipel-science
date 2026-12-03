@@ -3,10 +3,10 @@
 Quinze scripts Python. Chacun fabrique une figure en trois dimensions pour une carte du jeu :
 une image fixe, ou une petite boucle animée. Blender fait le dessin, le script lui dit quoi dessiner.
 
-> **À savoir avant de commencer.** Ces scripts ont été écrits et essayés sur le serveur, qui
-> n'a pas Blender. Les calculs, les formes et l'enchaînement sont vérifiés par des essais.
-> Ce qui n'a jamais été vu : l'image elle-même, avec ses lumières et ses ombres. La première
-> chose à faire est donc de lancer la figure `00_essai.py` et de la regarder.
+> **À savoir avant de commencer.** Ces scripts ont été écrits sur le serveur, qui n'a pas
+> Blender. Le 03/12/2026, les trente images fixes sont sorties sans erreur sous Blender 5.1.1
+> et Windows, avec la lumière par défaut. Ce qui n'a pas encore été vu : les boucles animées
+> et leur durée de rendu. Sur une autre machine, commencer quand même par `00_essai.py`.
 
 ## 1. Ce qu'il faut
 
@@ -17,7 +17,7 @@ une image fixe, ou une petite boucle animée. Blender fait le dessin, le script 
 ## 2. Premier essai
 
 Ouvrir PowerShell dans ce dossier (`blender/`), puis donner un nom court à Blender. Le chemin
-dépend de la version installée :
+dépend de la version installée, par exemple `Blender 5.1` à la place de `Blender 4.2` :
 
 ```powershell
 Set-Alias blender "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe"
@@ -51,6 +51,25 @@ blender --python 02_pendule.py                                       # dans la f
 Dans la fenêtre, la barre d'espace joue la boucle et on peut tourner autour de la figure.
 **Attention : le script vide la scène avant de construire la sienne.** Le lancer dans un
 Blender neuf, jamais dans un fichier où il y a du travail à garder.
+
+### Depuis l'onglet Scripting de Blender
+
+Ouvrir un script par Texte, Ouvrir puis le bouton de lecture ne marche pas : Blender ne sait
+plus où est le dossier `commun/`. À la place, onglet Scripting, Nouveau, coller ceci en
+changeant le dossier et le nom de la figure, puis le bouton de lecture :
+
+```python
+import os, runpy, sys
+import bpy
+dossier = r"C:\chemin\vers\figures-blender"
+sys.path.insert(0, dossier)
+sys.argv = ["blender", "--"]                  # les options se mettent après "--"
+bpy.context.scene["figure_molina"] = "ok"     # autorise à vider un fichier .blend enregistré
+runpy.run_path(os.path.join(dossier, "02_pendule.py"), run_name="__main__")
+```
+
+Sans la ligne `figure_molina`, le script refuse de vider un fichier `.blend` déjà enregistré.
+C'est voulu : il ne doit jamais effacer un travail par accident. F12 rend ensuite l'image.
 
 Les images fixes arrivent dans `rendus/`, les boucles dans un sous-dossier, une image PNG par
 instant : `rendus/02_pendule/02_pendule_0001.png`, `0002`, et ainsi de suite.
@@ -91,7 +110,7 @@ Une seconde de boucle fait 24 images.
 | N° | Script | Ce qu'on voit | Pour les cartes | Options propres | Boucle |
 |---|---|---|---|---|---|
 | 01 | `01_ressort.py` | Deux ressorts, deux masses : la plus lourde oscille plus lentement | Le message codé · Peser un astronaute | `--solo` | 96 images |
-| 02 | `02_pendule.py` | Un pendule ; deux pendules d'horloge ; une vague de quinze pendules | Le lustre de Pise · L'horloge qui retarde | `--mode simple`, `horloge` ou `vague`, `--amplitude 20` | 96 à 288 |
+| 02 | `02_pendule.py` | Un pendule ; deux pendules d'horloge ; une vague de douze pendules | Le lustre de Pise · L'horloge qui retarde | `--mode simple`, `horloge` ou `vague`, `--amplitude 20` | 96 à 288 |
 | 03 | `03_cercle_et_ressort.py` | Une bille qui tourne en rond, vue de côté, bouge comme un ressort | Les lunes de Jupiter | | 96 |
 | 04 | `04_clou_de_galilee.py` | Le fil bute sur un clou, la bille remonte à la même hauteur | Le clou de Galilée | `--depart 40` | 72 |
 | 05 | `05_berceau_de_newton.py` | Cinq billes d'acier, une part, une repart | Le carambolage | | 36 |
