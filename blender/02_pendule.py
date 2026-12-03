@@ -86,8 +86,10 @@ def construire(opts):
             geo.cylindre((0.0, y_bout, haut), (-0.9, y_bout, 0.0), 0.05),
             geo.cylindre((0.0, y_bout, haut), (0.9, y_bout, 0.0), 0.05)), bois)
         atelier.cadre(opts, 960, 1200)                          # une image en hauteur
+        # Le portique est profond : ses pieds de devant, plus près de la caméra, descendent
+        # plus bas dans l'image que le calcul à plat ne le prévoit. D'où la marge plus large.
         atelier.camera(centre=(0.0, 0.0, haut / 2 - 0.35), largeur=4.6, hauteur=haut + 2.3,
-                       direction=(0.3, -1.0, 0.5))
+                       direction=(0.3, -1.0, 0.5), marge=1.3)
         images, instant = 288, 0.10
     else:
         echelle = 4.0                                           # 1 m = 4 unités

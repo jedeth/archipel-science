@@ -13,7 +13,8 @@ CE QUI EST EXACT
 CE QUI EST ARRANGÉ
   Sur la Terre, la plume suit un modèle simple : l'air la freine et sa vitesse plafonne à
   0,8 m/s. Une vraie plume tournoie et dérive. Rien ne rebondit. La remontée, à la fin,
-  sert seulement à refermer la boucle.
+  sert seulement à refermer la boucle. Le marteau et la plume sont dessinés une fois et
+  demie plus grands que nature, pour qu'on les voie : les hauteurs, elles, sont justes.
 
     blender --background --python 06_marteau_et_plume.py -- --animation
     blender --background --python 06_marteau_et_plume.py -- --astre terre --animation
@@ -29,6 +30,7 @@ ECHELLE = 2.5                  # 1 mètre = 2,5 unités de Blender
 HAUTEUR = 1.6                  # la hauteur du lâcher, en mètres
 ATTENTE = 0.5                  # en secondes : on regarde, puis il lâche
 REMONTEE = 0.6                 # en secondes : la fin de la boucle
+GROS = 1.5                     # le marteau et la plume sont grossis pour qu'on les voie
 
 
 def options(lecteur):
@@ -36,27 +38,35 @@ def options(lecteur):
 
 
 def la_plume():
-    """Une plume debout, face à nous : une tige fine (le rachis) et une lame en amande.
-    Son point le plus bas est à la hauteur 0."""
-    demi_long, demi_haut, n = 0.38, 0.1, 24
-    bord = [(demi_long * math.cos(2 * math.pi * i / n), demi_haut * math.sin(2 * math.pi * i / n) + demi_haut)
-            for i in range(n)]
+    """Une plume debout, face à nous. Rend deux formes : la lame, large près de la tige et
+    pointue au bout, et le rachis, la tige claire qui la traverse et dépasse à gauche.
+    Le point le plus bas est à la hauteur 0."""
+    demi_long, demi_haut, n = 0.38 * GROS, 0.11 * GROS, 20
+
+    def demi_largeur(t):                                       # t va de 0 (la tige) à 1 (la pointe)
+        return demi_haut * math.sin(math.pi * t ** 0.7)
+
+    haut = [(-demi_long + 2 * demi_long * i / n, demi_haut + demi_largeur(i / n)) for i in range(n + 1)]
+    bas = [(-demi_long + 2 * demi_long * i / n, demi_haut - demi_largeur(i / n)) for i in range(n - 1, 0, -1)]
+    bord = haut + bas                                          # le tour de la lame, sans doublon
     sommets, faces = [], []
     for y, sens in ((-0.004, 1), (0.004, -1)):                 # une face devant, une face derrière
         d = len(sommets)
-        sommets.append((0.0, y, demi_haut))
+        sommets.append((-0.2 * demi_long, y, demi_haut))        # le centre de l'éventail
         sommets += [(x, y, z) for x, z in bord]
-        for i in range(n):
-            j = (i + 1) % n
-            faces.append((d, d + 1 + i, d + 1 + j) if sens == 1 else (d, d + 1 + j, d + 1 + i))
-    rachis = geo.cylindre((-demi_long - 0.12, 0.0, demi_haut), (demi_long, 0.0, demi_haut), 0.012, cotes=8)
-    return geo.fusion((sommets, faces), rachis)
+        for i in range(len(bord)):
+            j = (i + 1) % len(bord)
+            faces.append((d, d + 1 + j, d + 1 + i) if sens == 1 else (d, d + 1 + i, d + 1 + j))
+    rachis = geo.cylindre((-demi_long - 0.14 * GROS, 0.0, demi_haut), (demi_long * 0.96, 0.0, demi_haut),
+                          0.014 * GROS, cotes=8)
+    return (sommets, faces), rachis
 
 
 def le_marteau():
     """Un marteau tenu par le manche, la tête en bas. Son point le plus bas est à la hauteur 0."""
-    return geo.fusion(geo.pave((0.0, 0.0, 0.07), (0.34, 0.12, 0.14)),
-                      geo.cylindre((0.0, 0.0, 0.14), (0.0, 0.0, 0.85), 0.04))
+    g = GROS
+    return geo.fusion(geo.pave((0.0, 0.0, 0.07 * g), (0.34 * g, 0.12 * g, 0.14 * g)),
+                      geo.cylindre((0.0, 0.0, 0.14 * g), (0.0, 0.0, 0.85 * g), 0.04 * g))
 
 
 def construire(opts):
@@ -79,13 +89,15 @@ def construire(opts):
         atelier.eclairage(opts)
         images = 89                                            # 3,7 s : la plume est lente
     duree = images / 24.0
-    atelier.camera(centre=(0.0, 0.0, haut / 2 + 0.35), largeur=4.6, hauteur=haut + 1.3,
+    atelier.cadre(opts, 900, 1200)                              # une image en hauteur : c'est une chute
+    atelier.camera(centre=(0.0, 0.0, haut / 2 + 0.35), largeur=3.8, hauteur=haut + 1.3,
                    direction=(0.12, -1.0, 0.1))
 
     acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0)
     blanc = atelier.matiere("blanc", atelier.BLANC, rugosite=0.7)
     rouge = atelier.matiere("rouge", atelier.ROUGE, rugosite=0.6)
     plumage = atelier.matiere("plume", "#8a6a4a", rugosite=0.9)
+    corne = atelier.matiere("rachis", "#efe6d0", rugosite=0.6)
 
     # Le jalon : un piquet rayé, une bande tous les 20 cm.
     bandes = {0: [], 1: []}
@@ -96,7 +108,9 @@ def construire(opts):
     atelier.objet("jalon_blanc", geo.fusion(*bandes[1]), blanc)
 
     marteau = atelier.objet("marteau", le_marteau(), acier)
-    plume = atelier.objet("plume", la_plume(), plumage)
+    lame, rachis = la_plume()
+    plume = atelier.objet("plume", lame, plumage)
+    atelier.objet("rachis", rachis, corne, parent=plume)       # il suit la lame
 
     def hauteur_du_marteau(t):
         return physique.chute_libre(HAUTEUR, g, t)
@@ -108,7 +122,7 @@ def construire(opts):
 
     def poser(u):
         t = u * duree                                           # le temps, en secondes
-        for chose, loi, x in ((marteau, hauteur_du_marteau, -0.9), (plume, hauteur_de_la_plume, 0.9)):
+        for chose, loi, x in ((marteau, hauteur_du_marteau, -0.95), (plume, hauteur_de_la_plume, 1.0)):
             if t < ATTENTE:
                 h = HAUTEUR
             elif t < duree - REMONTEE:

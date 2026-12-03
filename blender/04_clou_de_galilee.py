@@ -6,7 +6,8 @@ Pour la carte : « Le clou de Galilée » (épisode 6b).
 Un pendule est lâché à gauche. En passant la verticale, son fil bute sur un clou planté à
 mi-hauteur : à droite, seul le bas du fil tourne. La bille monte plus raide, plus vite...
 et s'arrête exactement à la hauteur d'où elle est partie. La ligne dorée marque cette
-hauteur, les deux billes pâles marquent les deux sommets.
+hauteur, les deux billes pâles marquent les deux sommets, le pointillé marque le chemin.
+L'image fixe montre la bille à droite, en train de monter, le fil plié sur le clou.
 
 CE QUI EST EXACT
   Fil d'un mètre, clou à 50 cm sous l'attache, lâcher à 40°. À droite la bille monte
@@ -68,6 +69,23 @@ def construire(opts):
     droite = (pendule.court * e * math.sin(pendule.angle_droit), 0.0, z_depart)
     atelier.objet("sommets", geo.fusion(geo.sphere(0.24, gauche), geo.sphere(0.24, droite)), pale)
 
+    # Le chemin de la bille, en pointillé sur la planche : un grand arc autour de l'attache,
+    # puis un petit arc, deux fois plus serré, autour du clou.
+    def pointille(centre, rayon, a1, a2):
+        n = max(2, int(abs(a2 - a1) * rayon / 0.13))
+        tirets = []
+        for i in range(0, n, 2):
+            b1, b2 = a1 + (a2 - a1) * i / n, a1 + (a2 - a1) * (i + 1) / n
+            tirets.append(geo.cylindre((centre[0] + rayon * math.sin(b1), 0.45, centre[2] - rayon * math.cos(b1)),
+                                       (centre[0] + rayon * math.sin(b2), 0.45, centre[2] - rayon * math.cos(b2)),
+                                       0.016, cotes=6))
+        return geo.fusion(*tirets)
+
+    atelier.objet("chemin", geo.fusion(
+        pointille(attache, LONGUEUR * e, -pendule.angle_gauche, 0.0),
+        pointille(clou, pendule.court * e, 0.0, pendule.angle_droit)),
+        atelier.matiere("chemin", "#a8946c", rugosite=0.8))
+
     def le_fil(place, au_clou):
         """Un seul brin, ou deux quand le fil appuie sur le clou."""
         if au_clou:
@@ -84,7 +102,7 @@ def construire(opts):
         atelier.deplacer(bille, place)
         atelier.remplacer(fil, le_fil(place, au_clou))
 
-    return atelier.Figure(poser, images=72, instant=0.0)
+    return atelier.Figure(poser, images=72, instant=0.36)
 
 
 if __name__ == "__main__":

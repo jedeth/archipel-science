@@ -278,18 +278,24 @@ def montrer(chose, oui):
 
 # ---- Le décor, la lumière, la caméra -----------------------------------------------------------------
 
-def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, couleur=CREME):
+def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, couleur=CREME,
+          mur=True):
     """Le fond des photographes : une grande feuille qui sert de sol, puis remonte en mur par
     un arrondi. Sans coin, pas de ligne d'horizon : l'objet semble posé sur la page.
 
-    sol  : la hauteur du sol ;   fond : la distance du mur, derrière la figure."""
+    sol  : la hauteur du sol ;   fond : la distance du mur, derrière la figure.
+    mur  : False pour un sol seul, quand la figure est vue de haut et éclairée par-derrière.
+           Sinon le mur, haut de 40, met toute la scène à l'ombre."""
     if getattr(scene().render, "film_transparent", False):
         return None                                          # option --transparent : pas de décor
     profil = [(-avant, sol), (fond - rayon, sol)]
-    for i in range(1, 13):
-        a = math.pi / 2 * i / 12
-        profil.append((fond - rayon + rayon * math.sin(a), sol + rayon - rayon * math.cos(a)))
-    profil.append((fond, sol + hauteur))
+    if mur:
+        for i in range(1, 13):
+            a = math.pi / 2 * i / 12
+            profil.append((fond - rayon + rayon * math.sin(a), sol + rayon - rayon * math.cos(a)))
+        profil.append((fond, sol + hauteur))
+    else:
+        profil[-1] = (avant, sol)
     sommets, faces = [], []
     for y, z in profil:
         sommets += [(-largeur / 2, y, z), (largeur / 2, y, z)]

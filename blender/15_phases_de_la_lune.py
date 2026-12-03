@@ -21,6 +21,8 @@ CE QUI EST ARRANGÉ
   Terre. Les ombres sont coupées : avec une orbite bien à plat comme ici, la Terre
   cacherait le Soleil à chaque pleine lune. En vrai l'orbite de la Lune est un peu
   penchée, et les éclipses sont rares. Les taches ne sont pas les vraies mers.
+  Dans la vue de l'espace, une faible lueur bleutée éclaire le côté nuit, pour qu'on voie
+  les boules entières sur le fond noir. En vrai ce côté est presque noir.
 
     blender --background --python 15_phases_de_la_lune.py -- --animation
     blender --background --python 15_phases_de_la_lune.py -- --vue espace --animation
@@ -104,7 +106,9 @@ def construire(opts):
 
         return atelier.Figure(poser, images=96, instant=0.14, nom="15_phases_de_la_lune")
 
-    # Vue de l'espace, de très haut.
+    # Vue de l'espace, de très haut. Une lueur faible, du côté opposé au Soleil, laisse
+    # deviner la moitié dans la nuit : sans elle, elle se confond avec le ciel.
+    atelier.soleil("lueur", (-1.0, -0.3, 0.8), 0.3 * k, ombre=False, couleur="#9db4e0")
     atelier.camera(centre=(0.3, 0.0, 0.0), largeur=9.0, hauteur=7.2, direction=(0.0, -0.55, 1.0))
     atelier.objet("terre", geo.sphere(0.6, meridiens=64, paralleles=32), atelier.matiere("terre", "#2f6fb5", rugosite=0.6))
     for n in range(8):                                         # huit moments du mois

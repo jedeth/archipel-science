@@ -14,7 +14,8 @@ CE QUI EST EXACT
   Les ronds s'affaiblissent en s'éloignant comme dans une vraie cuve.
 CE QUI EST ARRANGÉ
   La hauteur des vagues est exagérée pour qu'on la voie. Les bords n'ont aucun écho : dans
-  une vraie cuve on les garnit de mousse pour cela.
+  une vraie cuve on les garnit de mousse pour cela. Une lampe rasante, posée derrière la
+  cuve, éclaire le flanc de chaque vague : c'est elle qui fait voir le relief.
 
     blender --background --python 07_cuve_a_ondes.py -- --animation
     blender --background --python 07_cuve_a_ondes.py -- --sources 1          (une seule pointe)
@@ -29,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commun import atelier, geometrie as geo, physique
 
 NIVEAU = 0.6                   # la hauteur de l'eau au repos
-AMPLITUDE = 0.07               # la hauteur d'une vague près de la pointe
+AMPLITUDE = 0.09               # la hauteur d'une vague près de la pointe
 LARGE, PROFOND = 4.0, 3.0      # la cuve va de −4 à 4 en x, de −3 à 3 en y
 CARREAUX = (200, 150)          # la finesse de la surface : plus il y en a, plus c'est lisse
 
@@ -52,13 +53,21 @@ def construire(opts):
     else:
         sources = [(-ecart / 2, -1.5, 0.0), (ecart / 2, -1.5, dephasage)]
 
-    atelier.decor(fond=9.0)
-    atelier.eclairage(opts, vers_principale=(-0.3, 0.8, 0.6), vers_appoint=(0.5, -0.8, 0.6))
+    # Un sol sans mur : la lampe rasante est derrière la cuve, et un mur au fond mettrait
+    # toute la scène à l'ombre. C'est ce qui rendait l'eau terne et le sol gris.
+    atelier.decor(mur=False)
+    # La lampe du dessus fait les ombres. La lampe rasante, basse, derrière à gauche et sans
+    # ombre, accroche le flanc des vagues tourné vers elle et laisse l'autre flanc sombre.
+    atelier.eclairage(opts, principale=1.0, appoint=0.0)
+    atelier.soleil("lampe_rasante", (-0.5, 0.8, 0.3), 4.0 * getattr(opts, "lumiere", 1.0), ombre=False)
     atelier.camera(centre=(0.0, 0.0, NIVEAU), largeur=10.6, hauteur=6.6, direction=(0.0, -0.8, 1.0))
 
-    eau = atelier.matiere("eau", atelier.EAU, rugosite=0.08)
+    eau = atelier.matiere("eau", atelier.EAU, rugosite=0.25)
     bord = atelier.matiere("bord", atelier.ENCRE, rugosite=0.5)
-    acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0)
+    # La barre et les pointes ne font pas d'ombre : un trait sombre en travers de l'eau
+    # se lirait comme une vague de plus.
+    acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0, ombre=False)
+    potence = atelier.matiere("potence", atelier.ENCRE, rugosite=0.5, ombre=False)
 
     # La cuve : un fond et quatre parois.
     e = 0.12
@@ -80,7 +89,7 @@ def construire(opts):
     atelier.objet("barre", geo.fusion(
         geo.cylindre((-LARGE - 0.3, -1.5, 2.0), (LARGE + 0.3, -1.5, 2.0), 0.05),
         geo.cylindre((-LARGE - 0.3, -1.5, 0.0), (-LARGE - 0.3, -1.5, 2.0), 0.05),
-        geo.cylindre((LARGE + 0.3, -1.5, 0.0), (LARGE + 0.3, -1.5, 2.0), 0.05)), bord)
+        geo.cylindre((LARGE + 0.3, -1.5, 0.0), (LARGE + 0.3, -1.5, 2.0), 0.05)), potence)
     pointes = [atelier.objet(f"pointe_{n}", geo.fusion(geo.cylindre((0, 0, 0.05), (0, 0, 1.6), 0.03, cotes=12),
                                                         geo.sphere(0.07)), acier)
                for n in range(len(sources))]
