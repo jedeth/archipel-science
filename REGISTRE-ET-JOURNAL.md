@@ -1,0 +1,170 @@
+# Le registre des cartes validées et le journal de chaque enfant
+
+Écrit le 3 décembre 2026, sur la branche `registre-et-journal`. Ce document décrit deux briques posées ce jour-là. Elles sont les deux premiers chantiers de la plateforme « archipel-science ». Les suivants ne sont pas commencés : ils sont listés à la fin.
+
+Deux questions, deux réponses.
+
+| Question | Réponse | Où |
+|---|---|---|
+| Quelles cartes Jérôme a-t-il relues et approuvées, mot pour mot ? | le **registre** | `jeu-physique/src/registre/` |
+| Qu'a fait chaque enfant, quel jour, sur quel appareil ? | le **journal** | `jeu-physique/src/lib/journal.js` |
+
+Le registre vit dans le dépôt : c'est un fichier relu et commité. Le journal vit sur l'appareil de l'enfant : c'est une page de sa mémoire.
+
+---
+
+## 1. Le registre des cartes validées
+
+### À quoi il sert
+
+Une carte dit une règle et pose un défi. Si la règle est fausse, l'enfant apprend une erreur. Le registre garantit une chose : **une carte validée ne change plus de fond sans que cela se voie**. Corriger une virgule dans une règle validée fait échouer les tests, jusqu'à ce que la correction soit tracée avec sa raison.
+
+Le registre part vide. Aucune carte n'est validée d'office : c'est Jérôme qui valide, une carte à la fois.
+
+### Le fond et l'habillage
+
+Le registre ne surveille que le **fond** d'une carte : ce qu'elle dit et ce qu'elle demande.
+
+| | Carte de l'océan | Carte des parenthèses |
+|---|---|---|
+| Fond | titre, notion, règle, phrase, défi | titre, notion, famille, règle, mots, ce que dit la carte |
+| Habillage, libre | forme d'humour, dessin, île, numéro | mise en italique, numéro |
+
+La **phrase** drôle fait partie du fond : c'est elle que l'enfant retient. La **forme d'humour** n'en fait pas partie : c'est une étiquette de rangement.
+
+Le **défi** d'une carte de l'océan est déclaré dans `src/registre/defis.js`. Une carte sans défi déclaré ne se joue pas encore : elle ne peut pas être validée. Au 3 décembre, une seule carte de l'océan a son défi, `air1`. Ce que la carte admet sans le démontrer (les « admis ») fait partie du défi.
+
+### L'empreinte
+
+Pour chaque carte validée, le registre garde le fond tel qu'il a été lu, et son **empreinte** : un nombre calculé à partir du texte du fond (SHA-256). Deux fonds identiques ont la même empreinte. Un seul caractère changé, et l'empreinte n'a plus rien à voir.
+
+Le test recalcule l'empreinte de chaque carte validée à partir du code d'aujourd'hui, et la compare à celle du registre. Si elles diffèrent, il dit quelle carte, quel champ, ce qu'il y avait avant et ce qu'il y a maintenant.
+
+### Les commandes
+
+Dans le dossier `jeu-physique/` :
+
+| Commande | Effet |
+|---|---|
+| `npm run registre` | dit où on en est : cartes validées, cartes validables, cartes pas encore jouables |
+| `npm run registre -- voir air1` | montre le fond de la carte, tel qu'il serait validé |
+| `npm run registre -- valider air1` | valide la carte : son fond et son empreinte entrent dans le registre, à la date du jour |
+| `npm run registre -- reviser air1 --raison "…"` | trace la correction d'une carte déjà validée ; la raison est obligatoire |
+| `npm run registre -- retirer air1 --raison "…"` | trace le retrait d'une carte validée |
+
+L'outil n'écrit que dans `src/registre/cartes-validees.json`. Il ne commite rien : le commit reste un geste de Jérôme, et c'est le diff de ce fichier qui se relit.
+
+Rien n'est jamais effacé du registre. Une révision s'ajoute à la liste des révisions de la carte, avec l'ancien fond. Un retrait est une mention, pas une suppression.
+
+### Les fichiers
+
+```
+jeu-physique/src/registre/
+  cartes-validees.json   le registre lui-même
+  defis.js               le défi de chaque carte de l'océan qui se joue
+  fonds.js               extrait le fond de chaque carte du jeu
+  registre.js            l'empreinte, le contrôle, valider, réviser, retirer
+  registre.test.js       49 tests ; c'est lui qui échoue quand un fond validé change
+jeu-physique/outils/registre/
+  registre.mjs           l'outil en ligne de commande
+```
+
+`registre.js` n'est jamais chargé par l'application : il sert aux tests et à l'outil.
+
+### Ce que le registre ne voit pas
+
+- Si quelqu'un retouche à la main, dans le JSON, **le fond et l'empreinte ensemble**, le test ne voit rien. Seul le diff git le montre. C'est pourquoi le registre se relit à chaque commit qui le touche.
+- Les cartes du Chimiodex ne sont pas encore branchées au registre.
+- Les cartes des parts du gâteau sont sur une autre branche. Après sa fusion, il faudra déclarer `parts1` à `parts5` dans `defis.js`.
+
+---
+
+## 2. Le journal de chaque enfant
+
+### Un état ou des faits
+
+Avant, le jeu retenait un **état** : la liste des étapes traversées, réécrite à chaque fois. Deux appareils qui réécrivent le même état s'écrasent l'un l'autre.
+
+Maintenant le jeu retient des **faits** : « l'étape `air1` a été traversée le 3 décembre sur tel appareil ». Un fait ne se modifie pas et ne s'efface pas. On en ajoute. Réunir deux journaux, c'est mettre leurs faits ensemble et retirer les doublons : rien ne se perd, dans quelque ordre que ce soit.
+
+L'état se **calcule** à partir des faits. La liste des étapes traversées que montrent les écrans est une vue du journal.
+
+### La forme d'un fait
+
+```json
+{
+  "id": "un identifiant tiré au hasard",
+  "quand": "2026-12-03T19:41:07.512Z",
+  "qui": null,
+  "appareil": "l'identifiant de cet appareil",
+  "fait": "etape-traversee",
+  "sur": "air1"
+}
+```
+
+| Sorte de fait | Ce qu'il dit | `sur` |
+|---|---|---|
+| `etape-traversee` | une étape a été jouée jusqu'au bout | le nom de l'étape |
+| `carte-gagnee` | une carte est entrée dans la collection | l'identifiant de la carte |
+| `parcours-efface` | le bouton « Tout effacer » a été pressé | rien |
+
+Un fait repris de l'ancienne mémoire porte en plus `"reprise": true`.
+
+### Les règles
+
+- **Un fait de traversée au plus par étape et par jour.** Rejouer `air1` trois fois le même jour laisse un seul fait. La rejouer le lendemain en ajoute un : on saura qu'elle a été reprise.
+- **Une carte se gagne une fois.**
+- **« Tout effacer » est un fait.** Les vues repartent de ce fait. Les faits d'avant restent dans le journal.
+- **Un fait nouveau est toujours daté après le dernier fait connu**, même si l'horloge de l'appareil a reculé.
+- **Avant d'écrire, on relit.** Deux onglets ouverts ne s'écrasent pas : chacun réunit ce que l'autre a écrit.
+- **Une page abîmée n'est jamais écrasée.** Si la mémoire contient autre chose qu'un journal lisible, elle est copiée à côté avant toute écriture.
+
+### La reprise : personne ne repart de zéro
+
+Au démarrage, le jeu regarde ce que l'ancienne mémoire savait : les étapes du carnet, les cartes du Chimiodex. Ce qui n'est pas encore dans le journal y entre, marqué « reprise ». La reprise tourne à chaque démarrage et n'ajoute rien la deuxième fois.
+
+Les faits repris portent la date de la reprise, pas celle du jour où l'étape a été jouée : l'ancienne mémoire ne gardait pas les dates.
+
+L'ancien carnet reste tenu en double. Revenir à une version d'avant ne ferait rien perdre.
+
+### Où c'est rangé sur l'appareil
+
+| Page de la mémoire | Contenu |
+|---|---|
+| `jeu-physique:journal:v1` | le journal |
+| `jeu-physique:appareil:v1` | l'identifiant de l'appareil, tiré au hasard une fois |
+| `jeu-physique:joueur:v1` | l'enfant rattaché à l'appareil ; lue, jamais écrite pour l'instant |
+| `jeu-physique:parcours:v1` | l'ancien carnet, tenu en double |
+
+### Les fichiers
+
+```
+jeu-physique/src/lib/
+  journal.js                    la logique pure : la forme d'un fait, lire, écrire, réunir, les vues
+  journal.svelte.js             la partie vivante, branchée sur la mémoire de l'appareil
+  journal.test.js               38 tests
+  progression.svelte.js         lit désormais ses étapes dans le journal
+  progression-vivante.test.js   9 tests qui chargent le jeu devant une fausse mémoire
+```
+
+### Ce que le journal ne fait pas encore
+
+- **Il ne sait pas qui joue.** `qui` vaut `null` tant que l'appareil n'est pas rattaché à un enfant. Le rattachement est le chantier 5 ; il est prévu que les faits sans nom de l'appareil aillent alors à cet enfant.
+- **Rien ne quitte l'appareil.** Pas de synchronisation, pas de compte, pas de réseau.
+- **Deux onglets ne se rafraîchissent pas en direct.** Chacun voit les faits de l'autre à sa prochaine écriture ou à son prochain chargement.
+- **Les parenthèses** gardent leur propre mémoire, chez leur hôte.
+- **L'effacement entre appareils** reste à penser : aujourd'hui « Tout effacer » sur le téléphone effacerait aussi la vue du PC après une réunion.
+
+---
+
+## 3. La suite, pas commencée
+
+Aucun de ces chantiers n'est commencé. Chacun attend un feu vert.
+
+| Chantier | Ce qu'il apporte |
+|---|---|
+| 3 | la vérité dans algebre, et la synchronisation des journaux |
+| 4 | un seul dépôt ; algebre devient l'île de l'Olympiade |
+| 5 | l'application installable, le rattachement d'un appareil à un enfant, la boutique privée |
+| 6 | les cartes de calcul pour Lélio |
+| 7 | la boîte à cartes et le rendez-vous de la semaine |
