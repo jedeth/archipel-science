@@ -223,6 +223,46 @@ class ToutRendre(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("1 sur 2 réussies", ecran.getvalue())
         self.assertIn("09_liaison_ressort.py", ecran.getvalue())
+        # Le même bilan est écrit à côté des images : c'est lui qui revient du PC qui rend.
+        with open(os.path.join(dossier.name, "bilan.txt"), encoding="utf-8") as fichier:
+            self.assertIn("1 sur 2 réussies", fichier.read())
+
+    def test_la_commande_se_coupe_en_fournees(self):
+        decouper = self.tout.decouper
+        self.assertEqual(decouper([]), [[]])
+        self.assertEqual(decouper(["--essai"]), [["--essai"]])
+        # Le --sortie donné à la fin (c'est ce que fait figures.bat) vaut pour les deux.
+        self.assertEqual(
+            decouper(["--seulement", "06", "--puis", "--seulement", "07", "--animation",
+                      "--sortie", "nouveaux"]),
+            [["--seulement", "06", "--sortie", "nouveaux"],
+             ["--seulement", "07", "--animation", "--sortie", "nouveaux"]])
+        self.assertEqual(decouper(["--puis", "--essai", "--puis"]), [["--essai"]])
+        self.assertEqual(self.tout.sans_la_sortie(["--essai", "--sortie", "x", "--sortie=y"]), ["--essai"])
+
+    def test_deux_fournees_sortent_l_image_fixe_puis_la_boucle(self):
+        from tests import faux_bpy
+        import contextlib
+        import io
+        faux_bpy.installer()
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        ancien = sys.argv
+        sys.argv = ["blender", "--background", "--python", "tout.py", "--", "--seulement", "09",
+                    "--puis", "--seulement", "07", "--sans-variantes", "--animation", "--essai",
+                    "--sortie", dossier.name]
+        ecran = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(ecran), contextlib.redirect_stderr(io.StringIO()):
+                code = self.tout.principal()
+        finally:
+            sys.argv = ancien
+            if sys.path and sys.path[0] == outils.DOSSIER:
+                sys.path.pop(0)
+        self.assertEqual(code, 0, ecran.getvalue())
+        self.assertIn("2 sur 2 réussies", ecran.getvalue())
+        self.assertIn("9 images dans", ecran.getvalue())
+        self.assertIn("07_cuve_a_ondes.py --animation --essai", ecran.getvalue())
 
 
 class LesMoleculesSontCellesDuJeu(unittest.TestCase):
