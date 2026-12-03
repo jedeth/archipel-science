@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",
+    "registre": "node outils/registre/registre.mjs",
     "android": "vite build && cap sync android"
   },
   "keywords": [],
