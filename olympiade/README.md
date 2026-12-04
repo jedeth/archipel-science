@@ -57,8 +57,10 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 ## Installer sur le serveur
 
 1. Créer l'enregistrement DNS `algebre.etabl-ia.fr` vers le serveur.
-2. `cp .env.example .env`, puis remplir `SESSION_SECRET` (voir le commentaire du fichier).
-3. `docker compose up -d --build`
+2. Dans ce dossier (`olympiade/`) : `cp .env.example .env`, puis remplir `SESSION_SECRET` et
+   `OLYMPIADE_DATA`, le dossier où vivent les données (voir les commentaires du fichier).
+3. `docker compose up -d --build`, toujours depuis ce dossier. L'image se fabrique à partir de
+   la racine du dépôt, parce qu'elle contient aussi `../commun/` : voir `../UN-SEUL-DEPOT.md`.
 4. Créer les comptes : un par enfant (rôle `eleve`) et un pour le parent :
    `docker compose exec algebre node outils/compte.js creer come eleve`
    `docker compose exec algebre node outils/compte.js creer saul eleve`
@@ -72,13 +74,13 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
 
-**Le jeu de sciences** (tranches 16 et 17) : un autre projet, le dépôt `APK_math_physique`
+**Le jeu de sciences** (tranches 16 et 17) : le dossier voisin, `../jeu-physique/`
 (une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire, les parenthèses ;
 en Svelte).
 L'appli sert son dossier assemblé `dist/` sous `/jeu-physique/`, derrière sa connexion ;
 l'onglet « Jeu de sciences », montré à toutes les classes, l'ouvre dans sa propre page. `docker-compose.yml` relie le projet du jeu en lecture seule
-(`JEU_PHYSIQUE_PROJET`, par défaut le clone du serveur) : pour mettre le jeu à jour,
-relancer `npm run build` dans `jeu-physique/` du projet du jeu, sans reconstruire l'appli.
+(`JEU_PHYSIQUE_PROJET`, par défaut le dossier voisin) : pour mettre le jeu à jour,
+relancer `npm run build` dans `../jeu-physique/`, sans reconstruire l'appli.
 
 Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
 sa page ouvre `/?apercu=come`, la page de jeu avec la progression de l'enfant
@@ -206,8 +208,11 @@ expiration) et le mot de passe suffit.
 
 ## Sauvegarder
 
-`data/progression/` est suivi par git : un `git add data/progression && git commit` quand on veut.
-En plus, `outils/sauvegarde.sh` copie `data/` dans `sauvegardes/<date>/` ; ligne de cron proposée dans le script.
+`outils/sauvegarde.sh` copie les données dans `sauvegardes/<date>/` et garde trente jours ; ligne de cron proposée dans le script.
+Si les données ne sont pas dans `data/` (c'est le cas sur le serveur), lui donner leur dossier, et celui des copies :
+`DATA=/opt/algebre/data SAUVEGARDES=/root/sauvegardes-olympiade outils/sauvegarde.sh`.
+Il refuse de copier un dossier sans `comptes.json`, plutôt que d'annoncer une sauvegarde vide, et il ne retire
+jamais que des dossiers au nom de date. Ses essais : `test/sauvegarde.test.js`.
 
 ## Lancer en local
 

@@ -1,0 +1,39 @@
+# Le dossier commun
+
+Ce que **le jeu** (`jeu-physique/`) et **l'appli de la famille** (`olympiade/`) lisent tous les deux.
+Créé le 4 décembre 2026, quand les deux dépôts sont devenus un seul (voir `UN-SEUL-DEPOT.md` à la racine).
+
+## Ce qu'il contient
+
+| Fichier | Ce que c'est | Qui l'écrit |
+|---|---|---|
+| `journal.js` | Les règles du journal : ce qu'est un fait bien formé, dans quel ordre on range les faits, ce qui compte après un « Tout effacer ». | à la main |
+| `journal.test.js` | Les essais de ces règles. | à la main |
+| `titres-du-jeu.js` | Le titre de chaque étape et de chaque carte du jeu : `air1` s'appelle « Le verre retourné ». | **un outil** : `npm run titres`, dans `jeu-physique/` |
+| `package.json` | Une seule information utile : `"type": "module"`. Elle dit à Node que les fichiers d'ici s'écrivent avec `import` et `export`. | à la main |
+
+## Pourquoi un dossier à part
+
+Avant, la règle « qu'est-ce qu'un fait bien formé » était écrite **trois fois** : dans le jeu, dans le serveur, dans la page du parent. Trois copies finissent toujours par diverger, et un fait accepté d'un côté se retrouve refusé de l'autre. Ici, la règle est écrite **une fois**, et trois lecteurs l'importent.
+
+Pourquoi pas dans `jeu-physique/src/` ? Parce que, sur le serveur, le dossier du jeu n'est pas dans l'image Docker de l'appli : il y est seulement **branché** au démarrage. Si le serveur lisait ses règles dans un dossier branché, il ne démarrerait plus le jour où ce dossier manque. Le dossier commun, lui, est **copié dans l'image**.
+
+## Trois lecteurs, trois façons d'y arriver
+
+| Lecteur | Comment il écrit l'adresse | Ce qui la résout |
+|---|---|---|
+| Le jeu (`jeu-physique/src/lib/journal.js`) | `"../../../commun/journal.js"` | Vite, au moment de `npm run build` : le fichier est recopié dans le jeu assemblé. |
+| Le serveur (`olympiade/outils/journal-du-jeu.js`) | `'../../commun/journal.js'` | Node, sur le disque. Dans l'image Docker, le dossier est à `/app/commun`, à côté de `/app/olympiade`. |
+| La page du parent (`olympiade/client/js/…`) | `'../../../commun/journal.js'` | Le navigateur. Il ne peut pas remonter plus haut que la racine du site : il demande `/commun/journal.js`, et `serveur.js` sert à cette adresse les fichiers `.js` de ce dossier, sauf les essais, **seulement à qui est connecté**. |
+
+## Les règles à tenir ici
+
+1. **Rien de secret.** Les fichiers `.js` de ce dossier sont envoyés au navigateur de quiconque est connecté à l'appli. Ni mot de passe, ni clé, ni nom d'enfant.
+2. **Aucun `import`.** Un fichier d'ici ne dépend de rien : ni d'une bibliothèque, ni du navigateur, ni de Node. C'est ce qui permet aux trois lecteurs de le lire.
+3. **Du calcul pur.** Une fonction reçoit des valeurs et en rend d'autres. Pas d'horloge, pas de fichier, pas de réseau : ces choses-là restent chez celui qui appelle.
+4. **Chaque côté garde ses propres limites.** Le serveur ajoute ses plafonds à lui (longueur d'un nom, poids d'un fait) dans `olympiade/outils/journal-du-jeu.js`. La règle commune dit ce qu'est un fait ; elle ne dit pas ce qu'un serveur accepte de ranger.
+5. **`titres-du-jeu.js` ne se modifie pas à la main.** On change un titre dans le jeu, puis on lance `npm run titres` dans `jeu-physique/`. Un essai du jeu (`src/lib/titres.test.js`) échoue tant que ce n'est pas fait.
+
+## Lancer les essais
+
+À la racine du dépôt : `npm run test:commun`. Ou les trois suites d'un coup : `npm test`.
