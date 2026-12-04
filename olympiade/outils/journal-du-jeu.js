@@ -18,9 +18,12 @@
 // passé en paramètre, elles rendent ce qu'il faut ajouter ou répondre. serveur.js
 // fait la lecture et l'écriture. Vérifié par test/journal-du-jeu.test.js.
 //
-// LES RÈGLES DE FORME SONT CELLES DU JEU (src/lib/journal.js, dans son dépôt).
-// Elles sont écrites deux fois tant que les deux dépôts sont séparés : qui en
-// change une ici la change là-bas.
+// LES RÈGLES DE FORME SONT CELLES DU JEU. Depuis la réunion des deux dépôts
+// (04/12/2026), elles sont écrites une seule fois, dans commun/journal.js à la
+// racine du dépôt : le jeu et ce fichier importent la même fonction. Ce fichier
+// y ajoute ce qui ne regarde que le serveur : ses PLAFONDS (poids, longueurs).
+
+import { aLaFormeDUnFait } from '../../commun/journal.js';
 
 /** L'en-tête où la page dit pour quel compte elle dépose (voir serveur.js). */
 export const ENTETE_DU_JOURNAL = 'X-Journal-Compte';
@@ -46,11 +49,9 @@ export const OCTETS_PAR_JOURNAL = 2_000_000;
 // poids du plus gros fait qu'on accepte (ses signes peuvent peser trois octets chacun).
 const PLACE_D_UN_FAIT = 4 * SIGNES_PAR_FAIT;
 
-// Un identifiant (du fait, de l'appareil) : lettres, chiffres, tirets, 64 signes au plus.
-const FORME_D_UN_IDENTIFIANT = /^[A-Za-z0-9_-]{1,64}$/;
-// Une sorte de fait : des minuscules, des chiffres et des tirets (« etape-traversee »).
-const FORME_D_UNE_SORTE = /^[a-z][a-z0-9-]{0,39}$/;
-// Un instant, écrit comme le jeu l'écrit : « 2026-12-05T16:12:03.000Z », rien d'autre.
+// Un instant dont l'année s'écrit en quatre chiffres : « 2026-12-05T16:12:03.000Z ».
+// La règle commune accepte aussi l'an 10 000, que le langage écrit « +010000-… » ;
+// le serveur, lui, n'en veut pas dans ses fichiers.
 const FORME_D_UN_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 // Un nom de champ : une minuscule puis des lettres ou des chiffres (« appareil »,
 // « dureeEnMs »). « __proto__ » et « constructor.x » n'en sont pas.
@@ -64,15 +65,14 @@ function estUnObjet(valeur) {
 }
 
 /**
- * Vrai si le texte est un instant qui existe, écrit exactement comme le jeu l'écrit.
- * La forme d'abord (l'expression ci-dessus), puis le calendrier : le 30 février a la
- * bonne forme et n'existe pas. On le reconnaît en faisant relire la date par le
- * langage : une date qui n'existe pas ne se réécrit pas à l'identique.
+ * Vrai si un fait, déjà reconnu comme un fait du jeu, tient dans les plafonds du
+ * serveur : une année en quatre chiffres, et un sujet (« sur ») court et sans signe
+ * invisible. Ces plafonds ne sont pas des règles du jeu : ils protègent le fichier.
+ * Reçoit : une valeur pour laquelle aLaFormeDUnFait a dit vrai.
  */
-function estUnInstant(texte) {
-  if (typeof texte !== 'string' || !FORME_D_UN_INSTANT.test(texte)) return false;
-  const date = new Date(texte);
-  return !Number.isNaN(date.getTime()) && date.toISOString() === texte;
+function tientDansLesPlafonds(fait) {
+  return FORME_D_UN_INSTANT.test(fait.quand)
+    && (fait.sur === null || (fait.sur.length <= SIGNES_DU_SUJET && !SIGNE_INVISIBLE.test(fait.sur)));
 }
 
 /**
@@ -91,13 +91,9 @@ export function raisonDuRefus(valeur, compte) {
   if (!estUnObjet(valeur)) return 'forme';
   const champs = Object.keys(valeur);
   if (champs.length > CHAMPS_PAR_FAIT || !champs.every((champ) => FORME_D_UN_CHAMP.test(champ))) return 'champs';
-  const formeJuste = typeof valeur.id === 'string' && FORME_D_UN_IDENTIFIANT.test(valeur.id)
-    && estUnInstant(valeur.quand)
-    && typeof valeur.appareil === 'string' && FORME_D_UN_IDENTIFIANT.test(valeur.appareil)
-    && typeof valeur.fait === 'string' && FORME_D_UNE_SORTE.test(valeur.fait)
-    && (valeur.sur === null || (typeof valeur.sur === 'string' && valeur.sur !== '' && valeur.sur.length <= SIGNES_DU_SUJET && !SIGNE_INVISIBLE.test(valeur.sur)))
-    && (valeur.reprise === undefined || valeur.reprise === true);
-  if (!formeJuste) return 'forme';
+  // La forme : la règle du jeu (commun/journal.js), puis les plafonds du serveur.
+  // Le nom de l'enfant n'est pas regardé ici : il a sa propre réponse, juste après.
+  if (!aLaFormeDUnFait(valeur) || !tientDansLesPlafonds(valeur)) return 'forme';
   if (valeur.qui !== null && valeur.qui !== compte) return 'autre';
   if (JSON.stringify(valeur).length > SIGNES_PAR_FAIT) return 'poids';
   return null;

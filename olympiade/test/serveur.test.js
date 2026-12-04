@@ -644,6 +644,41 @@ test('le jeu de physique : réservé aux comptes de l’appli, servi depuis son 
   assert.equal(sansBarre.headers.get('location'), '/jeu-physique/');
 });
 
+// ── Le dossier commun au jeu et à l'appli (réunion des deux dépôts, 04/12/2026) ──
+
+test('le dossier commun : servi sous /commun/ derrière la garde, pour que la page du parent lise les règles du jeu', async () => {
+  // Sans connexion : la garde renvoie à la page de connexion, comme pour le reste.
+  const anonyme = await fetch(`${base}/commun/journal.js`, { redirect: 'manual' });
+  assert.equal(anonyme.status, 302);
+  assert.equal(anonyme.headers.get('location'), '/connexion');
+  const { cookies } = await connexion('eleve', 'secret123');
+  const regles = await fetch(`${base}/commun/journal.js`, { headers: { cookie: cookies } });
+  assert.equal(regles.status, 200);
+  assert.match(regles.headers.get('content-type'), /javascript/);
+  // C'est bien LE fichier que le serveur importe lui-même, pas une copie.
+  assert.match(await regles.text(), /export function aLaFormeDUnFait/);
+  // L'adresse qu'écrit la page du parent (« ../../../commun/… » depuis /js/) : le
+  // navigateur ne remonte pas plus haut que la racine du site, il demande /commun/….
+  assert.equal(new URL('../../../commun/journal.js', `${base}/js/journal-du-jeu.js`).pathname, '/commun/journal.js');
+  // Rien d'autre que ce dossier ne sort par cette porte.
+  const ailleurs = await fetch(`${base}/commun/%2e%2e/serveur.js`, { headers: { cookie: cookies } });
+  assert.notEqual(ailleurs.status, 200);
+});
+
+test('le dossier commun : seuls ses modules sortent, ni ses essais ni ses autres fichiers', async () => {
+  // La page du parent n'a besoin que des fichiers .js. Le reste du dossier (son
+  // mode d'emploi, son package.json, ses essais) n'a rien à faire dans un
+  // navigateur : on ne le sert pas, pour qu'un fichier posé là un jour par
+  // mégarde ne devienne pas lisible par tous les comptes.
+  const { cookies } = await connexion('eleve', 'secret123');
+  for (const nom of ['LISEZ-MOI.md', 'package.json', 'journal.test.js']) {
+    const r = await fetch(`${base}/commun/${nom}`, { headers: { cookie: cookies } });
+    assert.equal(r.status, 404, `${nom} ne devrait pas être servi`);
+  }
+  const titres = await fetch(`${base}/commun/titres-du-jeu.js`, { headers: { cookie: cookies } });
+  assert.equal(titres.status, 200);
+});
+
 test('le jeu de physique absent (dossier non réglé) : une page qui le dit, pas une erreur', async () => {
   const sansJeu = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant });
   const s2 = await new Promise((ok) => { const srv = sansJeu.listen(0, () => ok(srv)); });

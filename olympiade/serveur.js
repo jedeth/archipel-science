@@ -35,6 +35,9 @@ import {
 
 const RACINE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.join(RACINE, 'client');
+// Le dossier commun au jeu et à l'appli, à côté de celui-ci dans le dépôt : les
+// règles que les deux lisent (commun/journal.js) et les titres du jeu.
+const COMMUN = path.join(RACINE, '..', 'commun');
 // La page parent vit HORS du dossier servi statiquement : sinon un élève
 // l'obtiendrait par un chemin encodé (/parent%2Ehtml), qu'express.static
 // décode mais qu'une garde sur le chemin brut ne reconnaît pas.
@@ -524,6 +527,21 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.get('/api/devoirs', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.session.identifiant))));
 
   app.use(express.static(CLIENT));
+
+  // ── Le dossier commun au jeu et à l'appli (réunion des deux dépôts, 04/12/2026) ──
+  // Le serveur importe lui-même commun/journal.js (outils/journal-du-jeu.js). La
+  // page du parent en a besoin aussi, dans le navigateur : on lui sert le même
+  // dossier, derrière la garde. Il ne contient que des règles et des titres,
+  // aucune donnée d'enfant.
+  // On ne sert que ses MODULES (les .js, sans les essais) : son mode d'emploi et
+  // son package.json n'ont rien à faire dans un navigateur, et un fichier posé là
+  // un jour par mégarde ne devient pas lisible par tous les comptes. Pour tout
+  // autre nom, next() passe la main à la suite, qui répondra « introuvable ».
+  const servirLeCommun = express.static(COMMUN);
+  app.use('/commun', (req, res, next) => {
+    const estUnModule = req.path.endsWith('.js') && !req.path.endsWith('.test.js');
+    return estUnModule ? servirLeCommun(req, res, next) : next();
+  });
 
   // ── Le jeu de physique (tranche 16) ──
   // Un autre projet de Jérôme (le dépôt APK_math_physique, l'oscillateur harmonique),

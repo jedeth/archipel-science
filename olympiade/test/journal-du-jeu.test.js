@@ -38,6 +38,11 @@ test('raisonDuRefus : ce qui n’a pas la forme d’un fait est refusé', () => 
   assert.equal(raisonDuRefus(fait('a', { sur: 'x'.repeat(81) }), 'lelio'), 'forme');
   assert.equal(raisonDuRefus(fait('a', { sur: 'deux\nlignes' }), 'lelio'), 'forme');
   assert.equal(raisonDuRefus(fait('a', { reprise: false }), 'lelio'), 'forme');
+  // Les plafonds propres au serveur. La règle commune (commun/journal.js) tient l'an
+  // 10 000 pour un instant vrai ; le serveur, lui, veut une année en quatre chiffres,
+  // pour que l'ordre des lettres reste l'ordre du temps dans le fichier.
+  assert.equal(raisonDuRefus(fait('a', { quand: '+010000-01-01T00:00:00.000Z' }), 'lelio'), 'forme');
+  assert.equal(raisonDuRefus(fait('a', { quand: '2026-02-30T00:00:00.000Z' }), 'lelio'), 'forme');
   assert.equal(raisonDuRefus(fait('a', { reprise: 'oui' }), 'lelio'), 'forme');
 });
 

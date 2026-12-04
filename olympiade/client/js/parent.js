@@ -18,6 +18,9 @@ import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 import { resumeDuJournal } from './journal-du-jeu.js';
+// Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
+// jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
+import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -172,17 +175,19 @@ function compter(nombre, singulier, pluriel) {
  * Le journal du jeu de sciences de l'enfant choisi (chantier 3). Les calculs sont
  * dans journal-du-jeu.js ; ici on écrit des phrases. textContent partout : les
  * noms d'étapes et de cartes viennent du fichier de l'enfant.
+ * Depuis la réunion des dépôts (chantier 4), une étape est montrée par son titre
+ * (« Le verre retourné ») et non plus par son nom de programme (air1).
  */
 function rendreJeuDeSciences() {
   const liste = $('jeu-faits');
   liste.innerHTML = '';
   for (const id of ['jeu-cartes', 'jeu-depot']) $(id).textContent = '';
-  for (const id of ['jeu-effacement', 'jeu-illisibles', 'jeu-plein']) $(id).hidden = true;
+  for (const id of ['jeu-inconnus', 'jeu-effacement', 'jeu-illisibles', 'jeu-plein']) $(id).hidden = true;
   if (etat.journal === null) {
     $('jeu-etapes').textContent = 'Le journal du jeu n’a pas pu être lu.';
     return;
   }
-  const r = resumeDuJournal(etat.journal.faits);
+  const r = resumeDuJournal(etat.journal.faits, TITRES_DU_JEU);
   if (etat.journal.illisibles > 0) {
     $('jeu-illisibles').hidden = false;
     $('jeu-illisibles').textContent = `${compter(etat.journal.illisibles, 'ligne illisible', 'lignes illisibles')} dans le fichier du journal : elles sont ignorées.`;
@@ -198,11 +203,17 @@ function rendreJeuDeSciences() {
     return;
   }
   $('jeu-etapes').textContent = r.etapes.length > 0
-    ? `${compter(r.etapes.length, 'étape traversée', 'étapes traversées')} : ${r.etapes.join(', ')}.`
+    ? `${compter(r.etapes.length, 'étape traversée', 'étapes traversées')} : ${r.nomsDesEtapes.join(', ')}.`
     : 'Aucune étape traversée.';
   $('jeu-cartes').textContent = r.cartes.length > 0
-    ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.cartes.join(', ')}.`
+    ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.nomsDesCartes.join(', ')}.`
     : 'Aucune carte gagnée.';
+  // L'appli range ce que le jeu dépose sans savoir ce qu'est une étape. Un nom qu'elle
+  // ne reconnaît pas n'est donc pas refusé : il est montré ici, pour qu'on le voie.
+  if (r.inconnus.length > 0) {
+    $('jeu-inconnus').hidden = false;
+    $('jeu-inconnus').textContent = `${compter(r.inconnus.length, 'nom que le jeu ne connaît pas', 'noms que le jeu ne connaît pas')} : ${r.inconnus.join(', ')}. Soit la liste des titres n’est pas à jour, soit l’étape a été retirée du jeu depuis, soit ce fait n’a pas été écrit par le jeu.`;
+  }
   $('jeu-depot').textContent = `Dernier dépôt : ${dateCourte(r.dernierDepot)} · ${compter(r.appareils, 'appareil', 'appareils')}.`;
   if (r.effacements > 0) {
     $('jeu-effacement').hidden = false;
