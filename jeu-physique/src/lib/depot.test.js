@@ -1,7 +1,7 @@
 // Les essais de depot.js : ce que le jeu dépose chez l'appli de la famille, et ce qu'il en reçoit.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
-  CLE_DU_DEPOT, FAITS_PAR_ENVOI, ENTETE_DU_JOURNAL, TOURS_AU_PLUS,
+  CLE_DU_DEPOT, FAITS_PAR_ENVOI, ENTETE_DU_JOURNAL, TOURS_AU_PLUS, DELAI_DU_RESEAU_MS, demander,
   adresseDuCompte, adresseDuJournal, pageNeuve, lireLaPage, ecrireLaPage, pagePour,
   aDeposer, lireLeCompte, lireLaReponse, leLaboRepart, synchroniser,
   retenirLeRefus, oublierLeRefus, rattacher, detacher, surveillerLeRetour, phraseDuDepot,
@@ -733,5 +733,132 @@ describe("la phrase qui dit où va le parcours", () => {
     expect(phraseDuDepot({ etat: "injoignable", compte: "lelio", joueur: "lelio" }).texte).toContain("Pas de réseau");
     expect(phraseDuDepot({ etat: "injoignable", compte: null, joueur: null }).bouton).toBeNull();
     expect(phraseDuDepot({ etat: "autre-compte", compte: "lelio", joueur: null }).texte).toContain("vient de changer");
+  });
+});
+
+describe("demander : une demande à l'hôte, avec un délai", () => {
+  it("rend le statut et le corps lu quand l'hôte répond à temps", async () => {
+    const vus = [];
+    const chercher = async (adresse, options) => { vus.push([adresse, options]); return reponse(200, { identifiant: "lelio" }); };
+    const rendu = await demander(chercher, "/api/compte", { cache: "no-store" });
+    expect(rendu).toEqual({ status: 200, ok: true, corps: { identifiant: "lelio" } });
+    // La demande est partie avec ses options, plus de quoi la couper.
+    expect(vus[0][0]).toBe("/api/compte");
+    expect(vus[0][1].cache).toBe("no-store");
+    expect(vus[0][1].signal.aborted).toBe(false);
+  });
+
+  it("une réponse qui n'est pas du JSON : le corps vaut null, le statut reste lisible", async () => {
+    const chercher = async () => ({ status: 401, ok: false, json: async () => { throw new Error("pas du JSON"); } });
+    expect(await demander(chercher, "/api/compte")).toEqual({ status: 401, ok: false, corps: null });
+  });
+
+  it("pas de réseau : l'erreur remonte, l'appelant en fait une panne", async () => {
+    const chercher = async () => { throw new Error("plus de réseau"); };
+    await expect(demander(chercher, "/api/compte")).rejects.toThrow("plus de réseau");
+  });
+
+  it("le délai est de quinze secondes", () => {
+    expect(DELAI_DU_RESEAU_MS).toBe(15000);
+  });
+
+  it("l'hôte ne répond jamais : après le délai, la demande est coupée et l'erreur remonte", async () => {
+    vi.useFakeTimers();
+    try {
+      let signal = null;
+      const chercher = (adresse, options) => { signal = options.signal; return new Promise(() => {}); };
+      const attente = demander(chercher, "/api/journal", {}, 2000);
+      const verdict = expect(attente).rejects.toThrow("pas répondu à temps");
+      await vi.advanceTimersByTimeAsync(1999);
+      expect(signal.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await verdict;
+      expect(signal.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("une réponse arrivée à temps arrête le minuteur : rien n'est coupé ensuite", async () => {
+    vi.useFakeTimers();
+    try {
+      let signal = null;
+      const chercher = async (adresse, options) => { signal = options.signal; return reponse(200, {}); };
+      await demander(chercher, "/api/compte", {}, 2000);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(signal.aborted).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("synchroniser : ce que la relecture du 4 décembre 2026 a fait ajouter", () => {
+  const fait = (id, qui = "lelio") => ({ id, quand: "2026-12-07T16:00:00.000Z", qui, appareil: "a1", fait: "etape-traversee", sur: id });
+
+  // Un hôte qui sait répondre « lelio est connecté », puis rend une ligne à lire.
+  function hoteAUneLigne() {
+    return async (adresse) => (adresse.endsWith("compte")
+      ? reponse(200, { identifiant: "lelio", role: "eleve" })
+      : reponse(200, { curseur: 1, faits: [fait("x1")], encore: true, reparti: false, lignes: 3 }));
+  }
+
+  it("si le journal de l'appareil n'a pas pu être écrit, le rang de lecture n'avance pas et la lecture s'arrête", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio" });
+    let demandes = 0;
+    const hote = hoteAUneLigne();
+    const chercher = (adresse, options) => { demandes += 1; return hote(adresse, options); };
+    const journal = { ...fauxJournal([]), garde: () => false };
+    const rendu = await synchroniser({ retour: "/", stockage, chercher, journal });
+    expect(rendu.etat).toBe("depose");
+    expect(rendu.recus.map((f) => f.id)).toEqual(["x1"]);
+    expect(lireLaPage(stockage).curseur).toBe(0);
+    expect(lireLaPage(stockage).deposes).toEqual([]);
+    // « qui joue ? », puis un seul envoi : malgré « encore », on ne lit pas la suite.
+    expect(demandes).toBe(2);
+  });
+
+  it("un « Non » écrit dans le stockage pendant que l'hôte répond n'est pas écrasé par la page", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "saul" });
+    const journal = fauxJournal([fait("f1")]);
+    const chercher = async (adresse) => {
+      if (adresse.endsWith("compte")) return reponse(200, { identifiant: "lelio", role: "eleve" });
+      retenirLeRefus(stockage, "lelio");              // le joueur touche « Non » à ce moment
+      return reponse(200, { curseur: null, faits: [], encore: false, reparti: false, lignes: 1 });
+    };
+    await synchroniser({ retour: "/", stockage, chercher, journal });
+    expect(lireLaPage(stockage).refus).toEqual(["lelio"]);
+    expect(lireLaPage(stockage).deposes).toEqual(["f1"]);
+  });
+
+  it("l'appareil détaché pendant que l'hôte répond : le résultat le dit, et la question n'est pas reposée", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio" });
+    const journal = fauxJournal([fait("f1")]);
+    const chercher = async (adresse) => {
+      if (adresse.endsWith("compte")) return reponse(200, { identifiant: "lelio", role: "eleve" });
+      detacher(stockage, "lelio");                    // « Ce n'est pas mon appareil »
+      return reponse(200, { curseur: 1, faits: [], encore: true, reparti: false, lignes: 1 });
+    };
+    const rendu = await synchroniser({ retour: "/", stockage, chercher, journal });
+    expect(rendu.joueur).toBeNull();
+    expect(rendu.question).toBe(false);
+    expect(lireLaPage(stockage).refus).toEqual(["lelio"]);
+  });
+
+  it("l'hôte ne répond pas à « qui joue ? » : après le délai, c'est une panne comme une autre", async () => {
+    vi.useFakeTimers();
+    try {
+      const journal = fauxJournal([]);
+      const attente = synchroniser({
+        retour: "/", stockage: fauxStockage(), chercher: () => new Promise(() => {}), journal, delaiMs: 1000,
+      });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect((await attente).etat).toBe("injoignable");
+      // Une panne ne dit pas que le joueur est parti : on n'a rien dit au journal.
+      expect(journal.etat.quiJoue).toBe("jamais-dit");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

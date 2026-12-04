@@ -46,7 +46,7 @@
         « refus »   : les comptes qui ont répondu « Non, cet appareil n'est pas à moi ».
                       Cette liste-là survit au changement de compte.
 
-  QUATRE PRUDENCES.
+  SEPT PRUDENCES. Les trois dernières viennent de la relecture du 4 décembre 2026.
     - Sans adresse de retour, il n'y a pas d'hôte : aucun appel au réseau (l'APK, ou le
       jeu ouvert seul, ne dépose pas).
     - Tout ce qui vient du réseau est lu avec méfiance : une réponse abîmée compte pour
@@ -54,6 +54,15 @@
     - Un fait envoyé n'est marqué « déposé » qu'après la réponse de l'hôte. Envoyer deux
       fois le même fait est sans danger : l'hôte le reconnaît à son identifiant.
     - Le journal de l'appareil n'est jamais raccourci. Ce que l'hôte rend s'y AJOUTE.
+    - Une demande qui ne reçoit pas de réponse est ABANDONNÉE après un délai
+      (DELAI_DU_RESEAU_MS). Sans cela, une connexion à moitié morte bloquerait toutes
+      les synchronisations suivantes jusqu'à la fermeture de l'onglet.
+    - Pendant qu'une demande est en route, le joueur peut toucher un bouton (« Non »,
+      « Ce n'est pas mon appareil »). La synchronisation RELIT donc le stockage avant
+      d'y écrire et avant de conclure : elle n'écrase pas une réponse plus récente.
+    - Le rang de lecture chez l'hôte (« curseur ») n'avance que si les faits reçus sont
+      vraiment ÉCRITS sur l'appareil. Sinon ils seraient perdus : l'hôte ne les rendrait
+      plus, et l'appareil ne les aurait pas.
 
   Logique pure : le stockage, le réseau et le journal sont passés en argument. La partie
   vivante est dans depot.svelte.js. Vérifié par depot.test.js.
@@ -75,6 +84,10 @@ export const ENTETE_DU_JOURNAL = "X-Journal-Compte";
 // Combien d'allers et retours au plus dans une synchronisation. Un journal d'enfant tient
 // en un ou deux ; ce plafond empêche seulement de tourner sans fin si l'hôte déraille.
 export const TOURS_AU_PLUS = 50;
+
+// Combien de temps on attend une réponse de l'hôte, en millisecondes. Quinze secondes :
+// bien plus qu'il n'en faut sur un réseau lent, bien moins que la patience d'un enfant.
+export const DELAI_DU_RESEAU_MS = 15000;
 
 // Le nom d'un compte chez l'hôte : des minuscules, des chiffres, des tirets.
 const NOM_DE_COMPTE = /^[a-z0-9_-]{1,32}$/;
@@ -218,6 +231,51 @@ export function lireLaReponse(corps) {
 }
 
 /**
+  DEMANDE quelque chose à l'hôte, sans jamais attendre plus que le délai.
+  « fetch » n'a pas de délai à lui : sur une connexion à moitié morte, il peut attendre
+  des minutes. On fait donc la course entre la demande et un minuteur. Si le minuteur
+  gagne, on COUPE la demande (AbortController) et l'on compte une panne.
+  Reçoit : chercher : la fonction du réseau (window.fetch) ;
+           adresse  : l'adresse à demander ;
+           options  : les options de fetch (méthode, en-têtes, corps) ;
+           delaiMs  : le délai, en millisecondes.
+  Renvoie : une promesse de { status, ok, corps }. « corps » est la réponse lue comme du
+            JSON, ou null si elle n'en est pas.
+  Lève une erreur s'il n'y a pas de réseau, ou si le délai est dépassé.
+*/
+export async function demander(chercher, adresse, options = {}, delaiMs = DELAI_DU_RESEAU_MS) {
+  // Le coupeur. Un très vieux navigateur n'en a pas : la demande n'est alors pas coupée,
+  // mais on cesse tout de même de l'attendre.
+  const coupeur = typeof AbortController === "function" ? new AbortController() : null;
+  let minuteur = null;
+  const tropTard = new Promise((tenir, rejeter) => {
+    minuteur = setTimeout(() => {
+      coupeur?.abort();
+      rejeter(new Error("L'hôte n'a pas répondu à temps."));
+    }, delaiMs);
+  });
+  // La demande et la lecture de sa réponse : le délai couvre les deux.
+  const echange = (async () => {
+    const reponse = await chercher(adresse, coupeur === null ? options : { ...options, signal: coupeur.signal });
+    let corps = null;
+    try {
+      corps = await reponse.json();
+    } catch {
+      // Une réponse qui n'est pas du JSON : on rend null, l'appelant décidera.
+    }
+    return { status: reponse.status, ok: reponse.ok, corps };
+  })();
+  // Si le minuteur gagne, la demande coupée échouera plus tard, sans personne pour
+  // l'écouter : ce « catch » vide évite que le navigateur ne s'en plaigne.
+  echange.catch(() => {});
+  try {
+    return await Promise.race([echange, tropTard]);
+  } finally {
+    clearTimeout(minuteur);
+  }
+}
+
+/**
   Le laboratoire doit-il repartir de son premier défi ?
   Le rang du laboratoire n'est pas dans le journal : c'est une note de l'appareil. Quand
   un « Tout effacer » fait AILLEURS arrive ici, il faut la remettre à zéro, sinon le
@@ -241,12 +299,15 @@ export function leLaboRepart(faits, recus) {
     retour   : l'adresse de retour vers l'hôte ("/"), ou null ;
     stockage : le stockage du navigateur, ou null ;
     chercher : la fonction du réseau (window.fetch) ;
-    journal  : trois gestes sur le journal de l'appareil :
+    journal  : trois gestes sur le journal de l'appareil, et un quatrième facultatif :
                  faits()           rend la liste des faits du moment ;
                  recevoir(faits)   ajoute ceux qu'il n'a pas, et rend ces nouveaux-là ;
                  direQuiJoue(nom)  retient le compte connecté (null : personne) ;
+                 garde()           dit si le journal a pu être écrit sur l'appareil
+                                   (absent : on fait comme si oui) ;
     complet  : true (l'ordinaire) pour tout faire ; false pour s'arrêter après « qui
-               joue », quand le joueur est au milieu d'un épisode.
+               joue », quand le joueur est au milieu d'un épisode ;
+    delaiMs  : combien de temps attendre une réponse (DELAI_DU_RESEAU_MS par défaut).
   Renvoie : { etat, compte, role, joueur, question, recus }
     etat : "sans-hote"    : pas d'hôte, rien n'a été tenté ;
            "injoignable"  : pas de réseau, ou une réponse illisible ; rien n'a changé ;
@@ -256,16 +317,25 @@ export function leLaboRepart(faits, recus) {
            "autre-compte" : l'hôte dit qu'un autre compte est connecté maintenant ;
            "depose"       : tout est déposé, et reçu si l'appareil est rattaché.
     compte, role : le compte connecté et son rôle, ou null ;
-    joueur       : l'enfant à qui l'appareil est rattaché, ou null ;
-    question     : true s'il faut demander « Cet appareil est-il à toi ? » ;
+    joueur       : l'enfant à qui l'appareil est rattaché, ou null, RELU À LA FIN : le
+                   joueur a pu toucher un bouton pendant que l'hôte répondait ;
+    question     : true s'il faut demander « Cet appareil est-il à toi ? » (relu de même) ;
     recus        : les faits nouveaux arrivés de l'hôte (même si la suite a échoué).
   Ne lève jamais d'erreur.
 */
-export async function synchroniser({ retour, stockage, chercher, journal, complet = true }) {
-  const joueur = lireLeJoueur(stockage);
+export async function synchroniser({ retour, stockage, chercher, journal, complet = true, delaiMs = DELAI_DU_RESEAU_MS }) {
   const recus = [];
-  // Fabrique le résultat : ce qui change d'un cas à l'autre, sur un fond commun.
-  const rendre = (etat, plus = {}) => ({ etat, compte: null, role: null, joueur, question: false, recus, ...plus });
+  // Faut-il poser la question à ce compte ? Oui si l'appareil n'est à personne, et que ce
+  // compte n'a pas déjà répondu « Non ». Les deux sont relus dans le stockage à chaque fois.
+  const faitQuestion = (compte) => lireLeJoueur(stockage) === null && !lireLaPage(stockage).refus.includes(compte);
+  // Fabrique le résultat : ce qui change d'un cas à l'autre, sur un fond commun. Le joueur
+  // de l'appareil est relu AU MOMENT DE RENDRE, pas au début : entre les deux, l'hôte a
+  // pris son temps, et le joueur a pu toucher « Ce n'est pas mon appareil ».
+  const rendre = (etat, plus = {}) => ({
+    etat, compte: null, role: null, joueur: lireLeJoueur(stockage), question: false, recus, ...plus,
+  });
+  // Le même, pour un élève dont on connaît le compte : la question est relue elle aussi.
+  const rendreEleve = (etat, compte, role) => rendre(etat, { compte, role, question: faitQuestion(compte) });
 
   const ouEstLeCompte = adresseDuCompte(retour);
   const ouEstLeJournal = adresseDuJournal(retour);
@@ -275,14 +345,19 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
   let connecte = null;
   try {
     // « no-store » : on veut la réponse du moment, pas une copie gardée par le navigateur.
-    const reponse = await chercher(ouEstLeCompte, { cache: "no-store", headers: { Accept: "application/json" } });
+    const reponse = await demander(chercher, ouEstLeCompte, { cache: "no-store", headers: { Accept: "application/json" } }, delaiMs);
     if (reponse.status === 401) {
+      // PERSONNE N'EST CONNECTÉ (la session s'est éteinte, ou quelqu'un s'est déconnecté).
+      // L'appareil compte de nouveau pour l'enfant à qui il est rattaché, ou pour
+      // personne. On ne garde PAS le nom du compte qui était connecté : on ne sait plus
+      // qui tient l'appareil, et un fait perdu vaut mieux qu'un fait rangé chez le
+      // mauvais enfant.
       journal.direQuiJoue(null);
       return rendre("personne");
     }
-    if (reponse.ok) connecte = lireLeCompte(await reponse.json());
+    if (reponse.ok) connecte = lireLeCompte(reponse.corps);
   } catch {
-    // Pas de réseau, ou une réponse qui n'est pas du JSON : même suite que pour une panne.
+    // Pas de réseau, ou pas de réponse à temps : même suite que pour une panne.
   }
   // Une panne ne dit pas que le joueur est parti : on garde le nom qu'on connaissait.
   if (connecte === null) return rendre("injoignable");
@@ -291,17 +366,17 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
   journal.direQuiJoue(compte);
   if (role === "parent") return rendre("parent", { compte, role });
 
-  let page = pagePour(lireLaPage(stockage), compte);
-  const sien = joueur === compte;
-  const question = joueur === null && !page.refus.includes(compte);
-  const connu = { compte, role, question };
-  if (!complet) return rendre("eleve", connu);
+  if (!complet) return rendreEleve("eleve", compte, role);
 
   // 2. DÉPOSER, ET RECEVOIR SI L'APPAREIL EST LE SIEN. Un tour = un envoi et sa réponse.
+  let page = pagePour(lireLaPage(stockage), compte);
   let encore = false;
   for (let tour = 0; tour < TOURS_AU_PLUS; tour += 1) {
+    // À qui est l'appareil ? Relu à chaque tour : s'il vient d'être détaché, on cesse
+    // aussitôt de recevoir, et les faits sans nom ne partent plus.
+    const joueur = lireLeJoueur(stockage);
     const lot = aDeposer(journal.faits(), compte, joueur, page.deposes).slice(0, FAITS_PAR_ENVOI);
-    const depuis = sien ? page.curseur : null;
+    const depuis = joueur === compte ? page.curseur : null;
     // Rien à envoyer : on ne continue que s'il y a quelque chose à lire. Au premier tour,
     // un appareil rattaché demande toujours ; ensuite, seulement si l'hôte a dit « encore ».
     const aLire = depuis !== null && (tour === 0 || encore);
@@ -309,31 +384,34 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
 
     let lue = null;
     try {
-      const reponse = await chercher(ouEstLeJournal, {
+      const reponse = await demander(chercher, ouEstLeJournal, {
         method: "POST",
         cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json", [ENTETE_DU_JOURNAL]: compte },
         body: JSON.stringify({ faits: lot, depuis }),
-      });
+      }, delaiMs);
       if (reponse.status === 401) {
-        journal.direQuiJoue(null);
+        journal.direQuiJoue(null);        // même règle qu'à l'étape 1
         return rendre("personne");
       }
-      if (reponse.status === 403) {
-        const refus = await reponse.json();
-        // Un autre enfant s'est connecté dans un autre onglet : on ne sait plus qui joue
-        // ici. La prochaine synchronisation reposera la question à l'hôte.
-        if (refus?.erreur === "autre-compte") return rendre("autre-compte", connu);
+      // Un autre enfant s'est connecté dans un autre onglet : on ne sait plus qui joue
+      // ici. La prochaine synchronisation reposera la question à l'hôte.
+      if (reponse.status === 403 && reponse.corps?.erreur === "autre-compte") {
+        return rendreEleve("autre-compte", compte, role);
       }
-      if (reponse.ok) lue = lireLaReponse(await reponse.json());
+      if (reponse.ok) lue = lireLaReponse(reponse.corps);
     } catch {
       // Même suite que pour une panne.
     }
-    if (lue === null) return rendre("injoignable", connu);
+    if (lue === null) return rendreEleve("injoignable", compte, role);
 
     // L'hôte a répondu : tout le lot est traité. Même un fait qu'il aurait refusé est
     // marqué déposé : le renvoyer ne changerait pas sa réponse.
     recus.push(...journal.recevoir(lue.faits));
+    // Les faits reçus sont-ils ÉCRITS sur l'appareil ? Si le stockage a refusé, ils ne
+    // vivent que le temps de la visite : le curseur ne doit pas avancer, sinon l'hôte ne
+    // les rendrait plus jamais à cet appareil.
+    const garde = typeof journal.garde === "function" ? journal.garde() : true;
     // Le fichier de l'hôte a-t-il été remis d'une sauvegarde ? Alors on ne sait plus ce
     // qu'il a gardé : on oublie la liste des déposés, et les tours suivants renverront tout.
     const remis = lue.reparti || lue.lignes < page.lignes;
@@ -341,19 +419,25 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
     const chezLHote = [
       ...(remis ? [] : page.deposes),
       ...lot.map((fait) => fait.id),
-      ...lue.faits.filter(estUnFait).map((fait) => fait.id),
+      ...(garde ? lue.faits.filter(estUnFait).map((fait) => fait.id) : []),
     ];
     page = {
       ...page,
       // On ne retient que les identifiants de faits que l'appareil a vraiment.
       deposes: [...new Set(chezLHote)].filter((id) => ici.has(id)),
-      curseur: lue.curseur ?? page.curseur,
+      curseur: garde ? (lue.curseur ?? page.curseur) : page.curseur,
       lignes: lue.lignes,
+      // Les refus sont RELUS dans le stockage juste avant d'écrire : pendant que l'hôte
+      // répondait, le joueur a pu toucher « Non ». Sans cela, cette page, lue avant sa
+      // réponse, l'effacerait.
+      refus: lireLaPage(stockage).refus,
     };
     ecrireLaPage(stockage, page);
+    // Un journal qui ne s'écrit pas : inutile de lire la suite, on s'arrête là.
+    if (!garde) break;
     encore = lue.encore;
   }
-  return rendre("depose", connu);
+  return rendreEleve("depose", compte, role);
 }
 
 /**

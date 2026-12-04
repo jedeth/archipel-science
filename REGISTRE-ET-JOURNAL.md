@@ -1,6 +1,6 @@
 # Le registre des cartes validées et le journal de chaque enfant
 
-Écrit le 3 décembre 2026, sur la branche `registre-et-journal`. Ce document décrit deux briques posées ce jour-là. Elles sont les deux premiers chantiers de la plateforme « archipel-science ». Les suivants ne sont pas commencés : ils sont listés à la fin.
+Écrit le 3 décembre 2026, sur la branche `registre-et-journal`, complété le 4 décembre sur la branche `depot-du-journal`. Ce document décrit les trois premiers chantiers de la plateforme « archipel-science » : le registre, le journal, et le dépôt du journal chez l'appli de la famille. Les suivants ne sont pas commencés : ils sont listés à la fin.
 
 Deux questions, deux réponses.
 
@@ -112,7 +112,7 @@ Un fait repris de l'ancienne mémoire porte en plus `"reprise": true`.
 
 ### Les règles
 
-- **Un fait de traversée au plus par étape et par jour.** Rejouer `air1` trois fois le même jour laisse un seul fait. La rejouer le lendemain en ajoute un : on saura qu'elle a été reprise.
+- **Un fait de traversée au plus par étape, par jour et par joueur.** Rejouer `air1` trois fois le même jour laisse un seul fait. La rejouer le lendemain en ajoute un : on saura qu'elle a été reprise. Deux enfants qui la traversent sur le même appareil ont chacun leur fait (depuis le 4 décembre).
 - **Une carte se gagne une fois.**
 - **« Tout effacer » est un fait.** Les vues repartent de ce fait. Les faits d'avant restent dans le journal.
 - **Un fait nouveau est toujours daté après le dernier fait connu**, même si l'horloge de l'appareil a reculé.
@@ -121,11 +121,11 @@ Un fait repris de l'ancienne mémoire porte en plus `"reprise": true`.
 
 ### La reprise : personne ne repart de zéro
 
-Au démarrage, le jeu regarde ce que l'ancienne mémoire savait : les étapes du carnet, les cartes du Chimiodex. Ce qui n'est pas encore dans le journal y entre, marqué « reprise ». La reprise tourne à chaque démarrage et n'ajoute rien la deuxième fois.
+Au démarrage, si le journal de l'appareil est vide, le jeu regarde ce que l'ancienne mémoire savait : les étapes du carnet, les cartes du Chimiodex. Tout cela entre dans le journal, marqué « reprise ». La reprise n'a lieu qu'une fois : dès que le journal contient un fait, c'est lui qui fait foi (depuis le 4 décembre).
 
 Les faits repris portent la date de la reprise, pas celle du jour où l'étape a été jouée : l'ancienne mémoire ne gardait pas les dates.
 
-L'ancien carnet reste tenu en double. Revenir à une version d'avant ne ferait rien perdre.
+L'ancien carnet reste tenu en double, mais il ne fait plus que redire le journal : à chaque démarrage et à chaque écriture, il est remis d'accord avec lui. Revenir à une version d'avant ne ferait rien perdre. En revanche, ce qui serait joué avec cette ancienne version ne serait pas repris au retour, puisque le journal n'est plus vide.
 
 ### Où c'est rangé sur l'appareil
 
@@ -133,7 +133,8 @@ L'ancien carnet reste tenu en double. Revenir à une version d'avant ne ferait r
 |---|---|
 | `jeu-physique:journal:v1` | le journal |
 | `jeu-physique:appareil:v1` | l'identifiant de l'appareil, tiré au hasard une fois |
-| `jeu-physique:joueur:v1` | l'enfant rattaché à l'appareil ; lue, jamais écrite pour l'instant |
+| `jeu-physique:joueur:v1` | l'enfant rattaché à l'appareil ; écrite quand il répond « Oui, c'est le mien » (section 3) |
+| `jeu-physique:depot:v1` | ce que le dépôt retient : le compte suivi, où il en est, les comptes qui ont répondu non |
 | `jeu-physique:parcours:v1` | l'ancien carnet, tenu en double |
 
 ### Les fichiers
@@ -149,21 +150,98 @@ jeu-physique/src/lib/
 
 ### Ce que le journal ne fait pas encore
 
-- **Il ne sait pas qui joue.** `qui` vaut `null` tant que l'appareil n'est pas rattaché à un enfant. Le rattachement est le chantier 5 ; il est prévu que les faits sans nom de l'appareil aillent alors à cet enfant.
-- **Rien ne quitte l'appareil.** Pas de synchronisation, pas de compte, pas de réseau.
-- **Deux onglets ne se rafraîchissent pas en direct.** Chacun voit les faits de l'autre à sa prochaine écriture ou à son prochain chargement.
+- **Dans l'application installée, il ne sait pas qui joue et rien ne quitte l'appareil.** Le dépôt de la section 3 ne marche que dans le jeu ouvert depuis l'appli de la famille. Pour l'APK, ce sera le chantier 5.
+- **Deux onglets ne se rafraîchissent pas en direct.** Chacun voit les faits de l'autre à sa prochaine écriture, à sa prochaine synchronisation ou à son prochain chargement.
 - **Les parenthèses** gardent leur propre mémoire, chez leur hôte.
-- **L'effacement entre appareils** reste à penser : aujourd'hui « Tout effacer » sur le téléphone effacerait aussi la vue du PC après une réunion.
+- **« Tout effacer » vaut pour tous les appareils de l'enfant**, une fois les journaux réunis. C'est voulu : la vérité, chez l'appli de la famille, garde tout, et le parent voit ce qui a été effacé.
 
 ---
 
-## 3. La suite, pas commencée
+## 3. Le dépôt du journal
+
+Écrit le 4 décembre 2026. La moitié serveur est dans le dépôt de l'appli de la famille, branche `chantier-3-journal-du-jeu` ; sa conception s'y trouve dans `docs/superpowers/specs/2026-12-04-chantier-3-journal-du-jeu-design.md`.
+
+### Le principe
+
+Le journal de l'appareil reste la mémoire du jeu. La **vérité** est chez l'appli de la famille : un fichier par enfant, qu'on ne fait qu'allonger. Quand le jeu est ouvert depuis l'appli, il y dépose les faits de l'enfant connecté, et reçoit ce que cet enfant a fait sur ses autres appareils. La page du parent lit ce fichier.
+
+Sans adresse de retour, donc dans l'application installée, le jeu ne fait aucun appel.
+
+### Trois règles
+
+| Règle | Ce qu'elle dit |
+|---|---|
+| Qui joue | Un fait porte le nom du compte connecté. Sinon, celui de l'enfant à qui l'appareil est rattaché. Sinon, aucun nom. |
+| Le dépôt | Élève connecté : ses faits partent dans son journal, quel que soit l'appareil. Un parent ne dépose jamais. |
+| Le rattachement | Le jeu demande une fois : « Cet appareil est-il à toi ? ». Oui : les faits sans nom deviennent les siens, et l'appareil reçoit son journal. Non : c'est retenu pour ce compte, rien n'est reçu. |
+
+Un bouton de la liste, « Ce n'est pas mon appareil » ou « C'est mon appareil », permet de changer d'avis.
+
+### Quand
+
+- À l'ouverture du jeu et au retour de chaque épisode.
+- À l'entrée dans un épisode, le jeu demande seulement qui joue, pour que les faits de l'épisode portent le bon nom.
+- Quand le joueur revient sur l'onglet. Sur la carte, tout est synchronisé. Au milieu d'un épisode, le jeu demande seulement qui joue : la carte ne change pas dans son dos.
+- Après « Tout effacer ».
+
+Une seule synchronisation tourne à la fois. Les demandes qui arrivent entre-temps se fondent en une seule.
+
+Chaque demande à l'appli a quinze secondes pour répondre. Passé ce délai, elle est coupée et le jeu dit « pas de réseau » : une connexion qui traîne ne bloque pas les synchronisations suivantes.
+
+### Les deux doubles
+
+Le carnet du parcours et la collection du Chimiodex sont encore tenus en double. Ils sont remis d'accord avec le journal à chaque paquet de faits reçu, et pas seulement à la fin : une longue réception coupée au milieu ne laisse pas de double en retard. Si un effacement plus récent que tout ce que l'appareil savait vient d'arriver, le laboratoire repart de son premier rang.
+
+Avant une synchronisation complète, le jeu relit aussi le journal de l'appareil : ce qu'un autre onglet a reçu ou effacé est pris en compte.
+
+Si l'appareil n'arrive pas à écrire son journal, parce que le stockage est plein ou interdit, le jeu ne note pas les faits comme déposés et n'avance pas dans la réception : tout sera redemandé la fois suivante. Le carnet garde alors ce qu'il sait, sans se régler sur un journal qui n'a pas pu être écrit.
+
+### Ce que le jeu dit au joueur
+
+| Situation | Ce qui s'affiche |
+|---|---|
+| « Oui » sans réseau | « Pas de réseau : réessaie dans un instant. » La question reste posée. |
+| L'appareil ne peut rien retenir | « Cet appareil ne peut pas retenir ta réponse : son stockage est plein ou interdit. » |
+| « Non » sur un appareil qui ne retient rien | La question n'est plus reposée de la visite. |
+
+La carte, l'océan et la liste lisent la collection dans le journal : une carte gagnée ailleurs apparaît sans recharger.
+
+### Les fichiers
+
+```
+jeu-physique/src/lib/
+  depot.js                      la logique pure : les adresses, la page du dépôt, la synchronisation, les phrases
+  depot.test.js                 78 tests, avec un faux stockage et un faux réseau
+  depot.svelte.js               la partie vivante : la file d'attente, la question, la surveillance de l'onglet
+  depot-vivant.test.js          26 tests qui chargent le jeu devant un faux hôte
+jeu-physique/src/composants/
+  QuestionAppareil.svelte       le bandeau « Cet appareil est-il à toi ? »
+jeu-physique/src/carte/
+  laboratoire.js                accorderLeLaboratoire() : la collection et le rang remis d'accord
+```
+
+### Les limites
+
+- **L'application installée ne dépose pas.** Chantier 5.
+- **Sur un appareil partagé**, la carte reste celle de l'appareil : elle mêle ce qu'y ont fait ses joueurs. La vérité est bien rangée par enfant.
+- **Une carte du laboratoire déjà gagnée sur l'appareil** n'est pas notée de nouveau pour un autre joueur. Les traversées, elles, sont comptées par joueur.
+- **Un « Oui » donné par erreur** dépose pour de bon les faits sans nom de l'appareil.
+- **Il faut du réseau pour répondre oui** : le jeu revérifie qui joue avant de rattacher, et le dit quand il n'y arrive pas.
+- **Quand l'appli ne répond pas**, ou que la session s'est éteinte, l'appareil compte pour l'enfant à qui il est rattaché. Un autre enfant qui y jouerait à ce moment-là verrait ses faits rangés chez le propriétaire. La vérification à l'entrée de chaque épisode réduit ce cas, sans le supprimer.
+- **Un journal plein** : l'appli refuse les faits neufs au-delà de 2 Mo par enfant. Le jeu les tient tout de même pour déposés ; la page du parent dit que le journal est plein.
+- **Des faits sans nom peuvent finir chez deux enfants** : si l'un dit oui, puis « Ce n'est pas mon appareil », et qu'un autre dit oui ensuite.
+- **Un journal du serveur restauré depuis une sauvegarde** : le jeu le remarque quand le fichier est plus court qu'avant, et redépose tout. Si le fichier a déjà été rallongé par un autre appareil au point de dépasser son ancienne taille, le jeu ne remarque rien et ce qui manquait n'est pas redéposé.
+- **L'horloge de l'appareil** date les faits. Le serveur garde aussi l'heure de réception.
+- **Les règles de forme d'un fait sont écrites deux fois**, ici et dans l'appli, jusqu'à la réunion des dépôts.
+
+---
+
+## 4. La suite, pas commencée
 
 Aucun de ces chantiers n'est commencé. Chacun attend un feu vert.
 
 | Chantier | Ce qu'il apporte |
 |---|---|
-| 3 | la vérité dans algebre, et la synchronisation des journaux |
 | 4 | un seul dépôt ; algebre devient l'île de l'Olympiade |
 | 5 | l'application installable, le rattachement d'un appareil à un enfant, la boutique privée |
 | 6 | les cartes de calcul pour Lélio |

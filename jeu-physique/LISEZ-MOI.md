@@ -1332,6 +1332,11 @@ src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regar
 src/lib/journal.js           le journal : une liste de faits qu'on ne fait qu'allonger (3 décembre 2026) ;
                              voir REGISTRE-ET-JOURNAL.md à la racine du dépôt
 src/lib/journal.svelte.js    le même journal, vivant ; la progression y lit ses étapes traversées
+src/lib/depot.js             le dépôt du journal chez l'appli de la famille (4 décembre 2026) : qui joue,
+                             quoi déposer, quoi recevoir, la question « Cet appareil est-il à toi ? » ;
+                             voir REGISTRE-ET-JOURNAL.md, section 3
+src/lib/depot.svelte.js      le même dépôt, vivant : une synchronisation à la fois, la surveillance de l'onglet
+src/composants/QuestionAppareil.svelte  le bandeau de la question
 src/registre/                le registre des cartes validées : le fond de chaque carte relue, et son empreinte
 outils/registre/registre.mjs l'outil qui valide, révise ou retire une carte du registre
 src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du

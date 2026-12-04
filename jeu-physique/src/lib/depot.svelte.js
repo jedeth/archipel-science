@@ -16,6 +16,17 @@
   croiseraient liraient la même page du dépôt et s'écraseraient l'une l'autre. Les
   demandes font donc la queue (voir « lancer »). Vérifié par depot-vivant.test.js.
 
+  DEPUIS LA RELECTURE DU 4 DÉCEMBRE 2026, quatre précautions de plus :
+    - les doubles sont accordés À CHAQUE RÉCEPTION, pas à la fin. Une longue réception se
+      fait en plusieurs réponses ; si l'onglet est fermé au milieu, ce qui est déjà
+      arrivé est déjà accordé ;
+    - avant de tout synchroniser, on RELIT le journal du stockage : un autre onglet du
+      même navigateur a pu recevoir des faits à notre place ;
+    - une panne ne fait pas oublier ce que l'on savait (le compte connecté, la question
+      affichée) ;
+    - un « Non » vaut pour toute la visite, même si l'appareil ne peut pas le retenir ; et
+      quand un « Oui » ne peut pas aboutir, le jeu dit pourquoi (voir « avis »).
+
   Le nom du fichier finit par « .svelte.js » : c'est ce qui autorise $state en dehors
   d'un composant.
 */
@@ -53,18 +64,23 @@ let vue = $state.raw({
   question: false,
 });
 
-// Les trois gestes que la synchronisation attend du journal de l'appareil.
-const gestesDuJournal = {
-  faits: () => journal.faits,
-  recevoir: (faits) => journal.recevoir(faits),
-  direQuiJoue: (nom) => journal.direQuiJoue(nom),
-};
+// Un mot à dire au joueur quand sa réponse « Oui » n'a pas pu aboutir, ou null.
+let avis = $state(null);
 
-// Des faits viennent d'arriver d'un autre appareil : le journal les a déjà rangés. Il
-// reste à accorder les deux doubles que le jeu tient à côté de lui.
+// Les comptes qui ont répondu « Non » pendant CETTE visite. La réponse est aussi écrite
+// dans le stockage (retenirLeRefus), pour les visites suivantes ; mais si le stockage
+// refuse d'écrire, cette liste en mémoire empêche au moins la question de revenir à
+// chaque retour sur la carte.
+const refusDeLaVisite = new Set();
+
+// Des faits viennent d'arriver, d'un autre appareil ou d'un autre onglet : le journal les
+// a déjà rangés. Il reste à accorder les deux doubles que le jeu tient à côté de lui.
 // Reçoit : les faits nouveaux. Ne renvoie rien.
 function accorderLesDoubles(recus) {
   if (recus.length === 0) return;
+  // Un journal qui n'a pas pu être écrit : les doubles ne prennent pas d'avance sur lui.
+  // Sinon, au démarrage suivant, la reprise croirait ces faits nés sur cet appareil.
+  if (!journal.garde) return;
   // Le carnet de la carte redit les étapes du journal.
   progression.accorder();
   // La collection du laboratoire redit ses cartes ; et l'atelier repart de son premier
@@ -72,10 +88,30 @@ function accorderLesDoubles(recus) {
   accorderLeLaboratoire(stockage(), journal.cartes, leLaboRepart(journal.faits, recus));
 }
 
+// Les quatre gestes que la synchronisation attend du journal de l'appareil.
+const gestesDuJournal = {
+  faits: () => journal.faits,
+  // Recevoir, ET ACCORDER AUSSITÔT. Une longue réception se fait en plusieurs réponses :
+  // si l'on attendait la dernière pour accorder, un onglet fermé au milieu laisserait un
+  // journal qui sait l'effacement à côté d'un carnet qui l'ignore.
+  recevoir: (faits) => {
+    const neufs = journal.recevoir(faits);
+    accorderLesDoubles(neufs);
+    return neufs;
+  },
+  direQuiJoue: (nom) => journal.direQuiJoue(nom),
+  garde: () => journal.garde,
+};
+
 // Une synchronisation, du début à la fin. Reçoit : true pour tout faire, false pour
 // s'arrêter après « qui joue ». Ne renvoie rien, ne lève jamais d'erreur.
 async function unTour(complet) {
   try {
+    // Un autre onglet du même navigateur a pu recevoir des faits pendant que celui-ci
+    // dormait. L'hôte ne les rendra pas une deuxième fois (le rang de lecture est commun
+    // aux deux onglets) : on les prend donc dans le stockage. Seulement pour un tour
+    // complet : au milieu d'un épisode, la carte ne change pas dans le dos du joueur.
+    if (complet) accorderLesDoubles(journal.relire());
     let resultat = null;
     // Deux essais au plus : si l'hôte répond « autre-compte » (un autre enfant vient de se
     // connecter dans un autre onglet), on repose aussitôt la question « qui joue ? ».
@@ -87,11 +123,16 @@ async function unTour(complet) {
         journal: gestesDuJournal,
         complet,
       });
-      accorderLesDoubles(resultat.recus);
       if (resultat.etat !== "autre-compte") break;
     }
     const { etat, compte, role, joueur, question } = resultat;
-    vue = { etat, compte, role, joueur, question };
+    if (etat === "injoignable" && compte === null) {
+      // L'hôte n'a même pas dit qui joue. Une panne ne dit pas que le joueur est parti :
+      // on garde le compte et la question que l'on connaissait.
+      vue = { ...vue, etat, joueur, question: vue.question && joueur === null };
+    } else {
+      vue = { etat, compte, role, joueur, question: question && !refusDeLaVisite.has(compte) };
+    }
   } catch {
     // Une surprise ne doit ni casser le jeu, ni bloquer la file des synchronisations.
   }
@@ -142,6 +183,11 @@ export const depot = {
     return phraseDuDepot(vue);
   },
 
+  // Un mot pour le joueur dont le « Oui » n'a pas abouti ("Pas de réseau…"), ou null.
+  get avis() {
+    return avis;
+  },
+
   // Tout faire : demander qui joue, déposer, recevoir. Pour l'écran de la carte.
   synchroniser() {
     return lancer(true);
@@ -156,21 +202,36 @@ export const depot = {
   // Le joueur répond « Oui, c'est le mien » (ou touche « C'est mon appareil »).
   // On redemande d'abord à l'hôte qui joue : si le compte a changé depuis que la question
   // est affichée, on ne rattache pas l'appareil au mauvais enfant.
+  // Si cela ne peut pas aboutir, on ne se tait pas : « avis » dit pourquoi, et la question
+  // reste à l'écran pour qu'il puisse réessayer.
   async rattacher() {
     const compte = vue.compte;
     if (compte === null || vue.role !== "eleve" || vue.joueur !== null) return;
+    avis = null;
     await lancer(false);
+    if (vue.etat === "injoignable") {
+      avis = "Pas de réseau : réessaie dans un instant.";
+      return;
+    }
     if (vue.compte !== compte || vue.role !== "eleve" || vue.joueur !== null) return;
-    if (!rattacher(stockage(), compte)) return;
+    if (!rattacher(stockage(), compte)) {
+      avis = "Cet appareil ne peut pas retenir ta réponse : son stockage est plein ou interdit.";
+      return;
+    }
+    refusDeLaVisite.delete(compte);
     vue = { ...vue, joueur: compte, question: false };
     // Les faits sans nom partent dans son journal, et ce qu'il a fait ailleurs arrive ici.
     await lancer(true);
   },
 
   // Le joueur répond « Non » : on retient sa réponse, la question ne reviendra pas.
+  // Elle est retenue deux fois : dans le stockage, pour les prochaines visites ; et en
+  // mémoire, pour celle-ci, au cas où le stockage refuserait d'écrire.
   refuser() {
     if (vue.compte === null) return;
+    refusDeLaVisite.add(vue.compte);
     retenirLeRefus(stockage(), vue.compte);
+    avis = null;
     vue = { ...vue, question: false };
   },
 

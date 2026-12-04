@@ -190,6 +190,11 @@
         </div>
       {/if}
     {/if}
+    <!-- « C'est mon appareil » n'a pas abouti : on dit pourquoi. Si le bandeau de la
+         question est à l'écran, c'est lui qui le dit (voir App.svelte). -->
+    {#if depot.avis !== null && !depot.question}
+      <p class="depot" role="status">{depot.avis}</p>
+    {/if}
     {#if confirmation}
       <p>
         Tout effacer ? La carte redeviendra grise, et ton Chimiodex ne gardera que ses cartes de départ.

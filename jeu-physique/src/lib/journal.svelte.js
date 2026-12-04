@@ -17,8 +17,16 @@
 
   AU DÉMARRAGE, DEUX CHOSES :
     1. on relit le journal du stockage ;
-    2. LA REPRISE : les étapes de l'ancien carnet et les cartes déjà gagnées du Chimiodex
-       entrent dans le journal si elles n'y sont pas. Personne ne repart de zéro.
+    2. LA REPRISE, seulement si ce journal est VIDE : les étapes de l'ancien carnet et les
+       cartes déjà gagnées du Chimiodex y entrent. Personne ne repart de zéro.
+       Pourquoi « seulement s'il est vide » : dès que le journal a un fait, c'est lui qui
+       sait. Le carnet n'est plus qu'un double, qui peut être en retard (un « Tout
+       effacer » reçu d'un autre appareil, un autre onglet). Le reprendre à chaque
+       démarrage ferait revenir ce qui a été effacé. Corrigé le 4 décembre 2026.
+
+  DEUX ONGLETS DU MÊME NAVIGATEUR partagent le stockage, pas la mémoire vive. Chaque
+  écriture réunit ce que l'autre a écrit (ecrireLeJournal), et « relire » permet de
+  rattraper l'autre sans rien écrire.
 
   Le nom du fichier finit par « .svelte.js » : c'est ce qui autorise $state et $derived en
   dehors d'un composant. Tous les calculs sont dans journal.js.
@@ -27,7 +35,7 @@ import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
   cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise,
-  faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait,
+  faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
 import { CARTES_DE_DEPART, lireLaCollection } from "./chimiodex-collection.js";
@@ -60,6 +68,21 @@ function quiJoue() {
 // par une liste plus longue. Svelte n'a donc qu'à surveiller le remplacement.
 let faits = $state.raw(lireLeJournal(stockage()).faits);
 
+// LE JOURNAL EST-IL GARDÉ ? Vrai tant que la dernière écriture dans le stockage a réussi :
+// tout ce qui est en mémoire est alors aussi sur l'appareil. Faux si elle a échoué (un
+// stockage plein, ou interdit) : les faits ne vivent que le temps de la visite. Le dépôt
+// et le carnet s'en servent pour ne pas prendre d'avance sur un journal qui ne tient pas.
+let garde = true;
+
+// Écrit la liste dans le stockage, et retient si cela a tenu.
+// Reçoit : la liste complète, et l'instant (il sert à nommer la copie d'un journal abîmé).
+// Renvoie : la liste réunie avec ce qu'un autre onglet aurait écrit entre-temps.
+function ecrire(liste, quand) {
+  const resultat = ecrireLeJournal(stockage(), liste, quand);
+  garde = resultat.ecrit;
+  return resultat.faits;
+}
+
 // Les étapes traversées, recalculées chaque fois que la liste des faits change.
 let etapes = $derived(etapesTraversees(faits));
 
@@ -78,16 +101,19 @@ function ajouter(fabriquer) {
     const contexte = { quand: instantDUnNouveauFait(faits, new Date()), qui: quiJoue(), appareil };
     const nouveaux = fabriquer(faits, contexte);
     if (nouveaux.length === 0) return;
-    // ecrireLeJournal rend la liste réunie : la nôtre, plus ce qu'un autre onglet aurait écrit.
-    faits = ecrireLeJournal(stockage(), [...faits, ...nouveaux], contexte.quand).faits;
+    // « ecrire » rend la liste réunie : la nôtre, plus ce qu'un autre onglet aurait écrit.
+    faits = ecrire([...faits, ...nouveaux], contexte.quand);
   });
 }
 
-// LA REPRISE, à chaque démarrage. La deuxième fois, elle ne trouve plus rien à ajouter.
-ajouter((dejaNotes, contexte) => faitsDeLaReprise(dejaNotes, {
-  etapes: lireLeParcours(stockage()).traverses,
-  cartes: lireLaCollection(stockage()).filter((carte) => !CARTES_DE_DEPART.includes(carte)),
-}, contexte));
+// LA REPRISE, une seule fois : sur un appareil dont le journal est encore vide (un jeu
+// d'avant le journal, ou un journal perdu). Voir l'en-tête.
+if (faits.length === 0) {
+  ajouter((dejaNotes, contexte) => faitsDeLaReprise(dejaNotes, {
+    etapes: lireLeParcours(stockage()).traverses,
+    cartes: lireLaCollection(stockage()).filter((carte) => !CARTES_DE_DEPART.includes(carte)),
+  }, contexte));
+}
 
 export const journal = {
   // Tous les faits, du plus ancien au plus récent.
@@ -120,6 +146,22 @@ export const journal = {
     return cartes;
   },
 
+  // Vrai si tout ce que le journal sait est écrit sur l'appareil (voir « garde », plus haut).
+  get garde() {
+    return garde;
+  },
+
+  // RELIT le stockage : un autre onglet du même navigateur a pu y écrire des faits que
+  // celui-ci n'a pas en mémoire. On les prend, sans rien écrire.
+  // Renvoie : les faits qui étaient nouveaux ici (une liste vide s'il n'y en avait pas).
+  relire() {
+    return untrack(() => {
+      const neufs = faitsARecevoir(faits, lireLeJournal(stockage()).faits);
+      if (neufs.length > 0) faits = reunir(faits, neufs);
+      return neufs;
+    });
+  },
+
   // Le dépôt dit qui est connecté chez l'appli de la famille ("lelio"), ou null.
   // Ne change rien aux faits déjà notés : seuls les suivants porteront ce nom.
   direQuiJoue(nom) {
@@ -134,7 +176,7 @@ export const journal = {
       if (neufs.length === 0) return neufs;
       // ecrireLeJournal réunit et range par date : un fait reçu prend sa place dans le
       // temps, il ne se met pas forcément au bout.
-      faits = ecrireLeJournal(stockage(), [...faits, ...neufs], new Date().toISOString()).faits;
+      faits = ecrire([...faits, ...neufs], new Date().toISOString());
       return neufs;
     });
   },

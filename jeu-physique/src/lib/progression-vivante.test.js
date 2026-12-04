@@ -210,6 +210,54 @@ describe("le jeu rouvert après la mise à jour", () => {
     expect([...second.progression.traverses].sort()).toEqual(["ep1", "ep2"]);
   });
 
+  // Trouvé par la relecture du 4 décembre 2026. Avant, la reprise se refaisait à chaque
+  // démarrage, et le carnet du second onglet y ramenait ce que le premier avait effacé.
+  it("DEUX ONGLETS : « Tout effacer » dans l'un, et l'autre ne fait pas revenir ce qui est effacé", async () => {
+    const stockage = fauxStockage({ [CLE_DU_CARNET]: JSON.stringify({ traverses: ["ep1"], dernier: "ep1" }) });
+    const premier = await ouvrirLeJeu(stockage);     // la reprise : ep1 entre dans le journal
+    const second = await ouvrirLeJeu(stockage);
+    vi.setSystemTime(new Date("2026-12-07T16:05:00.000Z"));
+    premier.progression.toutEffacer();
+    // Le second onglet ne le sait pas encore. Le joueur y ouvre un épisode, et le traverse.
+    vi.setSystemTime(new Date("2026-12-07T16:10:00.000Z"));
+    second.progression.noterLeDernier("air1");
+    second.progression.marquerTraverse("air1");
+    expect(second.progression.traverses).toEqual(["air1"]);
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET])).toEqual({ traverses: ["air1"], dernier: "air1" });
+    // Le lendemain : « ep1 » n'est revenue ni sur la carte, ni dans le journal.
+    vi.setSystemTime(new Date("2026-12-08T09:00:00.000Z"));
+    const lendemain = await ouvrirLeJeu(stockage);
+    expect(lendemain.progression.traverses).toEqual(["air1"]);
+    expect(faitsEcrits(stockage).filter((f) => f.sur === "ep1")).toHaveLength(1);
+  });
+
+  it("LA REPRISE N'A LIEU QU'UNE FOIS : dès que le journal a un fait, le carnet ne lui apprend plus rien", async () => {
+    // Un appareil dont le journal sait déjà un effacement, et dont le carnet est resté en retard.
+    const stockage = fauxStockage({ [CLE_DU_CARNET]: JSON.stringify({ traverses: ["ep1"], dernier: "ep1" }) });
+    let jeu = await ouvrirLeJeu(stockage);
+    jeu.journal.noterUnEffacement();                  // le journal efface, le carnet n'est pas touché
+    stockage.pages[CLE_DU_CARNET] = JSON.stringify({ traverses: ["ep1"], dernier: "ep1" });
+    vi.setSystemTime(new Date("2026-12-08T09:00:00.000Z"));
+    jeu = await ouvrirLeJeu(stockage);
+    expect(jeu.progression.traverses).toEqual([]);
+    expect(faitsEcrits(stockage).filter((f) => f.sur === "ep1")).toHaveLength(1);
+    // Et le carnet est remis d'accord avec le journal dès le démarrage.
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET])).toEqual({ traverses: [], dernier: "ep1" });
+  });
+
+  it("LE JOURNAL NE PEUT PAS ÊTRE ÉCRIT (stockage plein) : le carnet garde tout de même l'étape", async () => {
+    const stockage = fauxStockage();
+    stockage.setItem = (cle, valeur) => {
+      if (cle === CLE_DU_JOURNAL) throw new Error("QuotaExceededError");
+      stockage.pages[cle] = String(valeur);
+    };
+    const { progression, journal } = await ouvrirLeJeu(stockage);
+    progression.marquerTraverse("ep1");
+    expect(journal.garde).toBe(false);
+    expect(progression.traverses).toEqual(["ep1"]);
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET]).traverses).toEqual(["ep1"]);
+  });
+
   it("sans stockage du tout, le jeu tourne quand même, le temps de la visite", async () => {
     vi.resetModules();
     globalThis.window = { get localStorage() { throw new Error("interdit"); } };

@@ -258,8 +258,12 @@
   // synchronise son journal avec l'hôte : il demande qui est connecté, dépose ce que le
   // joueur vient de faire, et reçoit ce qu'il a fait sur ses autres appareils. La carte
   // se redessine seule si des faits arrivent. Sans hôte, rien ne part.
+  // À L'ENTRÉE D'UN ÉPISODE, on redemande seulement qui joue : les faits que l'épisode va
+  // noter portent ainsi le nom du compte connecté À CE MOMENT (pas celui d'il y a une
+  // demi-heure), et cette demande fait repartir l'heure de la session chez l'hôte.
   $effect(() => {
     if (ecran === "accueil") depot.synchroniser();
+    else depot.verifierQuiJoue();
   });
 
   // Quand le joueur revient sur l'onglet, le compte a pu changer à côté. Sur la carte, on
@@ -315,7 +319,7 @@
      appareil qui n'est encore rattaché à personne. Seulement sur l'accueil : on ne coupe
      pas un épisode pour la poser. -->
 {#if ecran === "accueil" && depot.question}
-  <QuestionAppareil compte={depot.vue.compte} auOui={() => depot.rattacher()} auNon={() => depot.refuser()} />
+  <QuestionAppareil compte={depot.vue.compte} avis={depot.avis} auOui={() => depot.rattacher()} auNon={() => depot.refuser()} />
 {/if}
 
 <!-- Deux bandes opaques, là où Android dessine ses propres barres par-dessus l'application :

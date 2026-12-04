@@ -19,10 +19,11 @@
 -->
 <script>
   // compte : le nom du compte connecté, "lelio" ;
+  // avis   : un mot à dire si le « oui » n'a pas pu aboutir ("Pas de réseau…"), ou null ;
   // auOui  : la fonction à appeler si le joueur répond oui (elle peut prendre du temps :
   //          elle parle à l'hôte) ;
   // auNon  : la fonction à appeler s'il répond non.
-  let { compte, auOui, auNon } = $props();
+  let { compte, avis = null, auOui, auNon } = $props();
 
   // Vrai pendant que la réponse « oui » est portée à l'hôte : les deux boutons sont
   // alors éteints, pour qu'un doigt impatient ne réponde pas deux fois.
@@ -52,6 +53,11 @@
     <button class="bouton-principal" onclick={repondreOui} disabled={enCours}>Oui, c'est le mien</button>
     <button class="bouton-secondaire" onclick={auNon} disabled={enCours}>Non</button>
   </div>
+  <!-- Le « oui » n'a pas abouti (pas de réseau, stockage plein) : on le dit, et la question
+       reste. role="status" : un lecteur d'écran l'annonce sans couper la parole. -->
+  {#if avis !== null}
+    <p class="avis" role="status">{avis}</p>
+  {/if}
 </section>
 
 <style>
@@ -92,4 +98,11 @@
   }
 
   .bouton-secondaire:disabled { border-color: #9aa3b0; color: #6b7480; }
+
+  /* Le mot dit quand le « oui » n'a pas abouti : sous les boutons, en plus discret. */
+  .avis {
+    margin: 12px 0 0 0;
+    font-size: 14px;
+    color: #8a4b00;
+  }
 </style>
