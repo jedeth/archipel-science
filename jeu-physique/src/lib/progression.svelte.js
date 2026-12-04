@@ -28,6 +28,7 @@ import {
   ecrireLeParcours,
   avecUnEpisodeTraverse,
   avecCeDernier,
+  avecCesTraverses,
   parcoursVide,
 } from "./progression.js";
 
@@ -83,5 +84,11 @@ export const progression = {
   toutEffacer() {
     journal.noterUnEffacement();
     changer(parcoursVide());
+  },
+
+  // Accorde le carnet au journal. À appeler quand le journal vient de recevoir des faits
+  // d'un autre appareil : le carnet, tenu en double, redit alors la même chose que lui.
+  accorder() {
+    changer(avecCesTraverses(untrack(() => parcours), untrack(() => journal.etapes)));
   },
 };

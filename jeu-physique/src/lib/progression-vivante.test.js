@@ -140,6 +140,66 @@ describe("le jeu rouvert après la mise à jour", () => {
     expect(faitsEcrits(stockage)[0].qui).toBe("lelio");
   });
 
+  it("QUI JOUE : le compte connecté signe les faits, avant l'enfant de l'appareil", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio" });
+    const { progression, journal } = await ouvrirLeJeu(stockage);
+    journal.direQuiJoue("saul");
+    progression.marquerTraverse("air1");
+    journal.direQuiJoue(null);                 // Saul se déconnecte : l'appareil reste à Lélio
+    progression.marquerTraverse("air2");
+    expect(faitsEcrits(stockage).map((f) => [f.sur, f.qui])).toEqual([["air1", "saul"], ["air2", "lelio"]]);
+  });
+
+  it("un rattachement fait pendant la visite compte pour les faits suivants", async () => {
+    const stockage = fauxStockage();
+    const { progression } = await ouvrirLeJeu(stockage);
+    progression.marquerTraverse("air1");
+    stockage.setItem(CLE_DU_JOUEUR, "lelio");
+    progression.marquerTraverse("air2");
+    expect(faitsEcrits(stockage).map((f) => f.qui)).toEqual([null, "lelio"]);
+  });
+
+  it("RECEVOIR : les faits d'un autre appareil entrent dans le journal, et la carte les montre", async () => {
+    const stockage = fauxStockage();
+    const { progression, journal } = await ouvrirLeJeu(stockage);
+    progression.marquerTraverse("air1");
+    const ailleurs = (id, quand, sorte, sur) => ({ id, quand, qui: "lelio", appareil: "appareil-2", fait: sorte, sur });
+    const recus = [
+      ailleurs("x1", "2026-12-06T10:00:00.000Z", ETAPE_TRAVERSEE, "ep1"),
+      ailleurs("x2", "2026-12-06T10:05:00.000Z", CARTE_GAGNEE, "mol-h2"),
+      { id: "abime" },
+    ];
+    expect(journal.recevoir(recus).map((f) => f.id)).toEqual(["x1", "x2"]);
+    expect(journal.recevoir(recus)).toEqual([]);          // la deuxième fois, rien de neuf
+    expect([...progression.traverses].sort()).toEqual(["air1", "ep1"]);
+    expect(journal.cartes).toEqual(["mol-h2"]);
+    // Rangés par date : ce qui vient d'ailleurs, noté la veille, passe devant.
+    expect(faitsEcrits(stockage).map((f) => f.id).slice(0, 2)).toEqual(["x1", "x2"]);
+
+    // Le carnet, tenu en double, s'accorde sur demande, sans perdre le dernier épisode ouvert.
+    progression.noterLeDernier("air1");
+    progression.accorder();
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET]).dernier).toBe("air1");
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET]).traverses.sort()).toEqual(["air1", "ep1"]);
+  });
+
+  it("un « Tout effacer » fait ailleurs, une fois reçu et accordé, ne revient pas par la reprise", async () => {
+    const stockage = fauxStockage({ [CLE_DU_CARNET]: JSON.stringify({ traverses: ["ep1", "ep2"], dernier: "ep2" }) });
+    const { progression, journal } = await ouvrirLeJeu(stockage);
+    expect([...progression.traverses].sort()).toEqual(["ep1", "ep2"]);
+    vi.setSystemTime(new Date("2026-12-07T17:00:00.000Z"));
+    journal.recevoir([{ id: "efface", quand: "2026-12-07T16:30:00.000Z", qui: "lelio", appareil: "appareil-2", fait: PARCOURS_EFFACE, sur: null }]);
+    expect(progression.traverses).toEqual([]);
+    progression.accorder();
+    expect(JSON.parse(stockage.pages[CLE_DU_CARNET])).toEqual({ traverses: [], dernier: "ep2" });
+
+    // Le lendemain : la carte est restée grise.
+    vi.setSystemTime(new Date("2026-12-08T16:00:00.000Z"));
+    const lendemain = await ouvrirLeJeu(stockage);
+    expect(lendemain.progression.traverses).toEqual([]);
+    expect(faitsEcrits(stockage)).toHaveLength(3);
+  });
+
   it("deux onglets ouverts ne s'effacent pas l'un l'autre", async () => {
     const stockage = fauxStockage();
     const premier = await ouvrirLeJeu(stockage);

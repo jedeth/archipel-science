@@ -304,11 +304,16 @@ export function cartesGagnees(faits) {
  * n'est pas trois événements. Rejouer l'étape un autre jour, en revanche, est un fait
  * nouveau : c'est une révision, et le journal la retient.
  * (Le jour est compté à l'heure universelle, celle de « quand ».)
+ * Depuis le 4 décembre 2026, le compte se fait PAR JOUEUR : si un autre enfant a traversé
+ * l'étape aujourd'hui sur cet appareil, celui qui joue maintenant a quand même son fait à
+ * lui, qui ira dans son journal à lui (voir depot.js).
  */
 export function faitsDUneTraversee(faits, etape, contexte) {
   const jour = contexte.quand.slice(0, 10);
+  const joueur = contexte.qui ?? null;
   const dejaNote = depuisLeDernierEffacement(faits).some(
-    (fait) => fait.fait === ETAPE_TRAVERSEE && fait.sur === etape && fait.quand.slice(0, 10) === jour,
+    (fait) => fait.fait === ETAPE_TRAVERSEE && fait.sur === etape && fait.qui === joueur
+      && fait.quand.slice(0, 10) === jour,
   );
   return dejaNote ? [] : [nouveauFait(ETAPE_TRAVERSEE, etape, contexte)];
 }
@@ -347,4 +352,26 @@ export function faitsDeLaReprise(faits, ancien, contexte) {
  */
 export function faitsDUnEffacement(contexte) {
   return [nouveauFait(PARCOURS_EFFACE, null, contexte)];
+}
+
+// ---- Ce qui arrive d'ailleurs ------------------------------------------------------------
+
+/**
+ * Les faits à RECEVOIR : ceux qui arrivent de l'appli de la famille (voir depot.js) et que
+ * le journal de l'appareil n'a pas encore.
+ * Reçoit : faits : le journal de l'appareil ;
+ *          recus : ce que le réseau a rendu, lu avec méfiance : n'importe quoi peut s'y
+ *                  trouver.
+ * Renvoie : les faits bien écrits dont l'identifiant est inconnu ici, chacun une fois.
+ * Un fait déjà connu n'est jamais remplacé : le premier écrit reste.
+ */
+export function faitsARecevoir(faits, recus) {
+  const connus = new Set(faits.map((fait) => fait.id));
+  const neufs = [];
+  for (const recu of Array.isArray(recus) ? recus : []) {
+    if (!estUnFait(recu) || connus.has(recu.id)) continue;
+    connus.add(recu.id);
+    neufs.push(recu);
+  }
+  return neufs;
 }

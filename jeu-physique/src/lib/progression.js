@@ -77,3 +77,19 @@ export function avecCeDernier(parcours, nom) {
   if (parcours.dernier === nom) return parcours;
   return { ...parcours, dernier: nom };
 }
+
+/**
+ * Rend un nouveau parcours dont les épisodes traversés sont exactement ceux de la liste.
+ * Sert quand le journal vient de recevoir des faits d'un autre appareil (depot.js) : le
+ * carnet, tenu en double, doit dire la même chose que lui. Sans cela, la reprise du
+ * prochain démarrage ferait revenir ce qu'un « Tout effacer » fait ailleurs a effacé.
+ * Reçoit : le parcours, et la liste des épisodes traversés d'après le journal.
+ * Renvoie : le parcours tel quel si rien ne change ; sinon un nouveau, où « dernier » est
+ * gardé.
+ */
+export function avecCesTraverses(parcours, traverses) {
+  const voulus = [...new Set(traverses)];
+  const pareil = voulus.length === parcours.traverses.length
+    && voulus.every((nom) => parcours.traverses.includes(nom));
+  return pareil ? parcours : { ...parcours, traverses: voulus };
+}

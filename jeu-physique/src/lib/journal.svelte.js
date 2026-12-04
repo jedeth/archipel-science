@@ -8,6 +8,13 @@
   « progression » (progression.svelte.js), qui lui transmet. Seul le laboratoire lui parle,
   pour noter une carte gagnée.
 
+  DEPUIS LE 4 DÉCEMBRE 2026, le journal sait aussi deux choses du dépôt (depot.js) :
+    - QUI JOUE : le compte connecté chez l'appli de la famille. Un fait noté pendant
+      qu'il est connecté porte son nom ; sinon, celui de l'enfant à qui l'appareil est
+      rattaché ; sinon, aucun.
+    - RECEVOIR : les faits que l'enfant a notés sur un autre appareil arrivent ici, et
+      s'ajoutent à la liste. La carte se redessine toute seule.
+
   AU DÉMARRAGE, DEUX CHOSES :
     1. on relit le journal du stockage ;
     2. LA REPRISE : les étapes de l'ancien carnet et les cartes déjà gagnées du Chimiodex
@@ -19,8 +26,8 @@
 import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
-  faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
-  instantDUnNouveauFait,
+  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise,
+  faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
 import { CARTES_DE_DEPART, lireLaCollection } from "./chimiodex-collection.js";
@@ -35,9 +42,19 @@ function stockage() {
   }
 }
 
-// Qui joue, et sur quel appareil : lus une fois au démarrage.
+// Sur quel appareil on joue : lu une fois au démarrage.
 const appareil = identifiantDeLAppareil(stockage());
-const qui = lireLeJoueur(stockage());
+
+// Le compte connecté chez l'appli de la famille, ou null. Au démarrage on ne le sait pas
+// encore : c'est le dépôt (depot.svelte.js) qui le dit, dès que l'appli a répondu.
+let compteConnecte = null;
+
+// Qui joue en ce moment : le compte connecté ; à défaut, l'enfant à qui l'appareil est
+// rattaché (relu à chaque fois : un rattachement peut se faire pendant la visite) ; à
+// défaut, personne (null).
+function quiJoue() {
+  return compteConnecte ?? lireLeJoueur(stockage());
+}
 
 // Les faits. « $state.raw » : la liste n'est jamais modifiée sur place, elle est remplacée
 // par une liste plus longue. Svelte n'a donc qu'à surveiller le remplacement.
@@ -45,6 +62,9 @@ let faits = $state.raw(lireLeJournal(stockage()).faits);
 
 // Les étapes traversées, recalculées chaque fois que la liste des faits change.
 let etapes = $derived(etapesTraversees(faits));
+
+// Les cartes gagnées au laboratoire, recalculées de la même façon.
+let cartes = $derived(cartesGagnees(faits));
 
 /*
   Ajoute des faits au journal.
@@ -55,7 +75,7 @@ let etapes = $derived(etapesTraversees(faits));
 */
 function ajouter(fabriquer) {
   untrack(() => {
-    const contexte = { quand: instantDUnNouveauFait(faits, new Date()), qui, appareil };
+    const contexte = { quand: instantDUnNouveauFait(faits, new Date()), qui: quiJoue(), appareil };
     const nouveaux = fabriquer(faits, contexte);
     if (nouveaux.length === 0) return;
     // ecrireLeJournal rend la liste réunie : la nôtre, plus ce qu'un autre onglet aurait écrit.
@@ -93,5 +113,29 @@ export const journal = {
   // Le joueur appuie sur « Tout effacer ».
   noterUnEffacement() {
     ajouter((dejaNotes, contexte) => faitsDUnEffacement(contexte));
+  },
+
+  // Les cartes gagnées depuis le dernier « Tout effacer » (sans les cartes de départ).
+  get cartes() {
+    return cartes;
+  },
+
+  // Le dépôt dit qui est connecté chez l'appli de la famille ("lelio"), ou null.
+  // Ne change rien aux faits déjà notés : seuls les suivants porteront ce nom.
+  direQuiJoue(nom) {
+    compteConnecte = typeof nom === "string" && nom !== "" ? nom : null;
+  },
+
+  // Le dépôt apporte des faits venus d'ailleurs. Reçoit : ce que le réseau a rendu.
+  // Renvoie : ceux qui étaient nouveaux ici (une liste vide s'il n'y en avait pas).
+  recevoir(recus) {
+    return untrack(() => {
+      const neufs = faitsARecevoir(faits, recus);
+      if (neufs.length === 0) return neufs;
+      // ecrireLeJournal réunit et range par date : un fait reçu prend sa place dans le
+      // temps, il ne se met pas forcément au bout.
+      faits = ecrireLeJournal(stockage(), [...faits, ...neufs], new Date().toISOString()).faits;
+      return neufs;
+    });
   },
 };
