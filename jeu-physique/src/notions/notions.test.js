@@ -76,7 +76,9 @@ describe("lire la carte", () => {
     const deEp1 = voisinesDeLEtape("ep1");
     expect(deEp1.find((v) => v.etape === "recette1").liens).toContainEqual({ type: "meme", notion: "proportionnalite", autre: "proportionnalite" });
     // x8, x12 et x15 (trois combustions du Chimiodex) partagent deux notions : elles passent devant.
-    expect(voisinesDeLEtape("x8")[0]).toMatchObject({ etape: "x12", poids: 6 });
+    const premiere = voisinesDeLEtape("x8")[0];
+    expect(premiere.etape).toBe("x12");
+    expect(premiere.liens.filter((l) => l.type === "meme").map((l) => l.notion)).toEqual(["combustion-equation", "equilibrer-une-equation"]);
     // air1 n'a sa notion qu'à elle, mais air2 et air7 s'appuient dessus : ce sont des suites.
     const deAir1 = voisinesDeLEtape("air1");
     expect(deAir1.find((v) => v.etape === "air2").liens).toEqual([{ type: "apres", notion: "pression-de-l-air", autre: "pression-ecrase" }]);
