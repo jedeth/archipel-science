@@ -20,10 +20,15 @@
   Les quarante-sept étapes de l'archipel « Les Nombres » (2 décembre 2026) ont leurs dessins
   dans pictos-des-nombres.js, ajoutés ici à la fin du dictionnaire. De même les trente
   étapes de l'archipel « Les Formes », dans pictos-des-formes.js.
+
+  Les vingt-deux îles posées le 4 décembre 2026 ont leurs dessins rangés par île, dans le
+  dossier iles/ ; lignes-de-l-ocean.js les rassemble. Leurs étapes en construction portent
+  toutes le même dessin : une barrière de chantier.
 */
 
 import { PICTOS_DES_NOMBRES } from "./pictos-des-nombres.js";
 import { PICTOS_DES_FORMES } from "./pictos-des-formes.js";
+import { PICTOS_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 
 export const PICTOS = {
   // ---- le ressort ----
@@ -151,8 +156,8 @@ export const PICTOS = {
   air2: "<path class=\"p\" d=\"M6.5 6.5h11L15 11.5l2.5 4-1.5 6H8l-1.5-6 2.5-4Z\"/><rect class=\"e\" x=\"10\" y=\"2.5\" width=\"4\" height=\"4\" rx=\".8\"/>",
   // Seize chevaux : une boule en deux moitiés, tirée des deux côtés.
   air3: "<circle class=\"p\" cx=\"12\" cy=\"12\" r=\"6.3\"/><path class=\"t\" d=\"M12 4.2v15.6M5.7 12H1.5M18.3 12h4.2M3.6 9.8 1.5 12l2.1 2.2M20.4 9.8l2.1 2.2-2.1 2.2\"/>",
-  // Eurêka : une couronne.
-  air4: "<path class=\"p\" d=\"M3.5 17.5V7l4.3 4.5L12 5l4.2 6.5L20.5 7v10.5Z\"/><path class=\"t\" d=\"M3.5 21h17\"/>",
+  // Le caillou au peson : un caillou pendu à un ressort, au-dessus d'un bocal d'eau.
+  air4: "<path class=\"t\" d=\"M12 1.5v2.5l-2.5 1.2 5 1.6-5 1.6 5 1.6L12 11.2v1.8\"/><path class=\"e\" d=\"M9 13h6l1 3.5-3 1.5-4.5-1.5Z\"/><path class=\"c\" d=\"M4 15.5h16V22H4Z\"/><path class=\"t\" d=\"M4 12.5V22h16v-9.5\"/>",
   // Flotte ou coule : une barque sur l'eau, une boule au fond.
   air5: "<path class=\"p\" d=\"M3.5 5.5h11l-2.4 5H5.9Z\"/><path class=\"t\" d=\"M1.5 10.5q2.6-2 5.2 0t5.2 0 5.2 0 5.2 0\"/><circle class=\"e\" cx=\"17.5\" cy=\"19\" r=\"2.7\"/>",
   // Le clou et la raquette : un clou planté dans une planche.
@@ -173,6 +178,8 @@ export const PICTOS = {
   ...PICTOS_DES_NOMBRES,
   // ---- l'archipel « Les Formes » : trente dessins, rangés dans leur fichier ----
   ...PICTOS_DES_FORMES,
+  // ---- les vingt-deux îles du 4 décembre 2026 : un dessin par étape du primaire ----
+  ...PICTOS_DE_L_OCEAN,
 };
 
 /*

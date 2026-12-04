@@ -1,0 +1,21 @@
+/*
+  ÎLE « LA CHUTE » — LES LIGNES DE LA CARTE
+  Les étapes du primaire : leur résumé et leur pictogramme (voir MOULE.md, § 5).
+*/
+export const RESUMES = {
+  // Étape 1, « Qui bouge, au juste ? »
+  chute1: "Tu es assis dans un train qui roule. Ton voisin dit que tu ne bouges pas. Sur le quai, une dame dit que tu files. Qui des deux a raison ?",
+  // Étape 2, « Image par image »
+  chute2: "Deux billes roulent sur une table. Un appareil garde une image tous les dixièmes de seconde. L'une laisse des points serrés, l'autre des points écartés. Laquelle roule le plus vite ?",
+  // Étape 3, « Le marteau et la plume »
+  chute3: "Sur Terre, le marteau tombe avant la plume. Un astronaute refait l'expérience sur la Lune, où il n'y a pas d'air. Qui touche le sol en premier ?",
+};
+
+export const PICTOS = {
+  // Un wagon sur ses rails.
+  chute1: '<rect class="p" x="2" y="6" width="20" height="10" rx="2"/><rect class="c" x="5" y="8.5" width="5" height="4"/><rect class="c" x="14" y="8.5" width="5" height="4"/><circle class="e" cx="7" cy="18.5" r="2"/><circle class="e" cx="17" cy="18.5" r="2"/><path class="t" d="M1.5 21.5h21"/>',
+  // Une bille photographiée quatre fois, de plus en plus loin.
+  chute2: '<path class="t" d="M1.5 17h21"/><circle class="c" cx="3.8" cy="14.5" r="2"/><circle class="c" cx="8.5" cy="14.5" r="2"/><circle class="c" cx="14" cy="14.5" r="2"/><circle class="p" cx="20" cy="14.5" r="2.2"/>',
+  // Un marteau et une plume.
+  chute3: '<rect class="e" x="2.5" y="3" width="10" height="4.5" rx="1"/><path class="t" d="M7.5 7.5v13.5"/><path class="p" d="M17.5 3q4.5 6 0 13q-4.5-7 0-13Z"/><path class="t" d="M17.5 8v13"/>',
+};

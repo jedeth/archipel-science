@@ -37,13 +37,13 @@ export const LIGNES_DES_FORMES = [
         id: "compas2",
         numero: "Étape 2",
         titre: "Le milieu sans mesurer",
-        resume: "Deux villages, une route toute droite entre eux, et pas de règle graduée. Où planter le panneau, pile à mi-chemin ? Deux coups de compas et un trait suffisent. Cherche lesquels."
+        resume: "Un segment sur une feuille, une règle si usée qu'on n'y lit plus rien, et un compas. Peux-tu marquer son milieu, exactement, sans rien mesurer ? Deux coups de compas et un trait suffisent."
       },
       {
         id: "compas3",
         numero: "Étape 3",
         titre: "Le pliage",
-        resume: "Une tache d'encre, une feuille pliée en deux, et voilà un papillon. Où se pose chaque point quand on referme la feuille ? Devine la figure entière avant de déplier."
+        resume: "Une feuille rectangulaire, plus longue que large. Tu la plies d'un coin au coin opposé. Les deux moitiés vont-elles se recouvrir exactement ? Et quel pli marcherait ?"
       },
       {
         id: "compas4",
@@ -61,7 +61,7 @@ export const LIGNES_DES_FORMES = [
         id: "compas6",
         numero: "Étape 6",
         titre: "Trois baguettes",
-        resume: "Trois baguettes : 3 cm, 4 cm et 9 cm. Essaie de fermer le triangle. Rien à faire ! Quelle baguette changer pour y arriver ? Trouve la règle qui dit d'avance si le triangle fermera."
+        resume: "Trois baguettes : 3 cm, 4 cm et 8 cm. Essaie de fermer le triangle. Rien à faire ! Quelle baguette changer pour y arriver ? Trouve la règle qui dit d'avance si le triangle fermera."
       },
       {
         id: "compas7",
@@ -103,13 +103,13 @@ export const LIGNES_DES_FORMES = [
         id: "plein1",
         numero: "Étape 1",
         titre: "La clôture et le gazon",
-        resume: "Deux jardins. Le premier mesure 6 m sur 6 m, le second 10 m sur 2 m. Il faut la même longueur de clôture pour les deux. Faut-il aussi le même sac de graines de gazon ? Compte les carreaux."
+        resume: "Deux jardins. Le premier mesure 4 m sur 4 m, le second 7 m sur 1 m. Il faut la même longueur de clôture pour les deux. Faut-il aussi le même sac de graines de gazon ? Compte les carreaux."
       },
       {
         id: "plein2",
         numero: "Étape 2",
         titre: "Le triangle est un demi-rectangle",
-        resume: "Un rectangle de carton, un coup de ciseaux d'un coin à l'autre : deux triangles. Quelle place prend chacun ? Et si le triangle penche, peut-on encore le ranger dans un rectangle ? Découpe et recolle."
+        resume: "Une affiche de 6 carreaux sur 4. On y peint un triangle : sa base est tout le bas, sa pointe touche le bord du haut. Quelle part de l'affiche recouvre-t-il ? Et si la pointe glisse ?"
       },
       {
         id: "plein3",
@@ -121,13 +121,13 @@ export const LIGNES_DES_FORMES = [
         id: "plein4",
         numero: "Étape 4",
         titre: "La pizza en bandes",
-        resume: "Découpe une pizza en anneaux, du bord jusqu'au centre, et déroule chaque anneau en une bande droite. Empile les bandes, de la plus longue à la plus courte. Quelle figure obtiens-tu ? Sa surface est celle de la pizza."
+        resume: "Une pizza de 20 cm de large, coupée en 8 parts égales. Range les parts en file, une pointe en haut, la suivante pointe en bas. À quoi ressemble la file ? Et avec 16 parts plus fines ?"
       },
       {
         id: "plein5",
         numero: "Étape 5",
         titre: "Empiler les étages",
-        resume: "Un étage de 4 cubes sur 3, et 5 étages. Combien de cubes dans l'immeuble ? Et si l'étage est un triangle, ou un disque ? Empile, et cherche ce qui ne change pas dans le calcul."
+        resume: "Une boîte vide de 4 cubes de long, 3 de large et 2 de haut. Tu veux la remplir de petits cubes, sans laisser de vide. Combien en faut-il ? Cherche sans les compter un par un."
       },
       {
         id: "plein6",
@@ -163,7 +163,7 @@ export const LIGNES_DES_FORMES = [
         id: "tresor1",
         numero: "Étape 1",
         titre: "Touché, coulé",
-        resume: "Un navire se cache sur le quadrillage. « B 4 ? » Dans l'eau. Pourquoi faut-il deux renseignements pour viser une case, et pas un seul ? Cache ton trésor, puis donne son adresse sans te tromper d'ordre."
+        resume: "Bataille navale : un bateau rouge et un bateau bleu sur le quadrillage. Ton adversaire tire : « D2 ! » Lequel est touché ? Et pourquoi faut-il une lettre et un nombre pour viser une case, pas un seul ?"
       },
       {
         id: "tresor2",

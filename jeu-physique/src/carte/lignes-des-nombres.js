@@ -89,7 +89,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "zero2",
         numero: "Étape 2",
         titre: "Plus froid que froid",
-        resume: "Deux thermomètres dehors, un matin d'hiver. L'un marque −2 °C, l'autre −8 °C. Lequel est à l'endroit le plus froid ? Range les thermomètres du plus froid au plus chaud."
+        resume: "Deux thermomètres dehors, un matin d'hiver. L'un marque −2 °C, l'autre −10 °C. Lequel est à l'endroit le plus froid ? Range les thermomètres du plus froid au plus chaud."
       },
       {
         id: "zero3",
@@ -137,7 +137,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "recette2",
         numero: "Étape 2",
         titre: "Le nombre caché",
-        resume: "Au marché, un tableau donne le prix de 2 kg, de 3 kg, de 5 kg de pommes. Un seul nombre suffit pour remplir toute la ligne des prix. Trouve-le."
+        resume: "Au marché, l'ardoise donne le prix de 2 kg, de 3 kg et de 5 kg de pommes. Tu en veux 7 kg, et ce n'est pas écrit. Combien vas-tu payer ? Un seul nombre suffit pour remplir toute la ligne des prix."
       },
       {
         id: "recette3",
@@ -239,13 +239,13 @@ export const LIGNES_DES_NOMBRES = [
         id: "geants1",
         numero: "Étape 1",
         titre: "L'échiquier du roi",
-        resume: "Un grain de riz sur la première case, deux sur la deuxième, quatre sur la troisième : on double à chaque case. Parie sur le nombre de grains de la dernière case, puis compte."
+        resume: "Un grain de riz sur la première case, deux sur la deuxième, quatre sur la troisième : on double à chaque case. Combien de grains faut-il pour la 64e, la dernière ? Parie, puis compte."
       },
       {
         id: "geants2",
         numero: "Étape 2",
         titre: "Le petit chiffre en l'air",
-        resume: "2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 : c'est long à écrire, et on se trompe en comptant. Invente une écriture courte, puis découvre celle que tout le monde utilise."
+        resume: "Sur une page de cahier, un 2 de taille normale, avec un petit 5 accroché en haut à droite. Ce n'est pas une faute : c'est un calcul, écrit en raccourci. Combien vaut-il ?"
       },
       {
         id: "geants3",
@@ -257,7 +257,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "geants4",
         numero: "Étape 4",
         titre: "Le voyage du zoom",
-        resume: "Pars de ta main. Recule de dix fois, encore dix fois, encore : la maison, la ville, la Terre. À chaque cran, parie sur ce que tu vas voir."
+        resume: "Colle ton œil sur ta règle : 1 mm entre deux petits traits. Recule : un grand pas, 1 m. Recule encore : 1 km. Combien de millimètres y a-t-il dans 1 km ? Parie, puis monte les marches."
       },
       {
         id: "geants5",

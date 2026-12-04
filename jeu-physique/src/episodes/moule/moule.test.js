@@ -1,0 +1,234 @@
+// Essais du moule : les règles d'une étape écrite en données (moule.js).
+import { describe, it, expect } from "vitest";
+import {
+  SUR_MESURE, ETAPES_DU_MOULE, estDuMoule, ileDeLEtape, suivanteDuPrimaire,
+  lireLeNombre, ecrireLeNombre, jugerLeDefi,
+  controlerLeDessin, controlerLaFigure, controlerLeDefi, controlerLEtape,
+} from "./moule.js";
+import { CARTES } from "../../ocean/cartes.js";
+import { ETAPES } from "./contenus/zero.js";
+
+describe("les étapes du moule", () => {
+  it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles", () => {
+    expect(CARTES).toHaveLength(106);
+    expect(SUR_MESURE).toHaveLength(6);
+    expect(ETAPES_DU_MOULE).toHaveLength(100);
+    expect(estDuMoule("zero1")).toBe(true);
+    expect(estDuMoule("parts1")).toBe(false);
+    expect(estDuMoule("air1")).toBe(false);
+    expect(estDuMoule("air2")).toBe(true);
+    expect(estDuMoule("zero5")).toBe(false);       // une étape du collège
+    expect(estDuMoule("ep1")).toBe(false);
+  });
+
+  it("chaque étape connaît son île", () => {
+    expect(ileDeLEtape("zero3")).toBe("zero");
+    expect(ileDeLEtape("pousser7")).toBe("pousser");
+    expect(ileDeLEtape("ep1")).toBeNull();
+  });
+
+  it("l'étape suivante est la prochaine étape du primaire de l'île", () => {
+    expect(suivanteDuPrimaire("zero1").etape).toBe("zero2");
+    expect(suivanteDuPrimaire("zero4")).toBeNull();
+    // Sur « Pousser, tirer », les étapes 2 à 6 sont du collège : après la 1 vient la 7.
+    expect(suivanteDuPrimaire("pousser1").etape).toBe("pousser7");
+    expect(suivanteDuPrimaire("pousser7")).toBeNull();
+    expect(suivanteDuPrimaire("coeur2")).toBeNull();
+    expect(suivanteDuPrimaire("air1").etape).toBe("air2");
+    expect(suivanteDuPrimaire("inconnue")).toBeNull();
+  });
+});
+
+describe("lire et écrire un nombre", () => {
+  it("lit la virgule, le signe moins et les espaces", () => {
+    expect(lireLeNombre("12")).toBe(12);
+    expect(lireLeNombre("2,5")).toBe(2.5);
+    expect(lireLeNombre("2.5")).toBe(2.5);
+    expect(lireLeNombre("-3")).toBe(-3);
+    expect(lireLeNombre("−3")).toBe(-3);
+    expect(lireLeNombre(" − 3 ")).toBe(-3);
+    expect(lireLeNombre("1 000")).toBe(1000);
+  });
+
+  it("refuse ce qui n'est pas un nombre", () => {
+    for (const texte of ["", "deux", "3 m", "1/2", "--3", "3,", ",5", "1,2,3"]) {
+      expect(lireLeNombre(texte), texte).toBeNull();
+    }
+  });
+
+  it("écrit à la française", () => {
+    expect(ecrireLeNombre(-2.5)).toBe("−2,5");
+    expect(ecrireLeNombre(7)).toBe("7");
+  });
+});
+
+describe("juger un défi", () => {
+  const choix = { type: "choix", bonne: "b", relectures: { a: "non", b: "oui" } };
+  const nombre = { type: "nombre", attendu: -3, reussi: "oui", rate: "non", indices: { "3": "le signe" } };
+  const ranger = { type: "ranger", ordre: ["b", "a", "c"], reussi: "oui", rate: "non" };
+  const cocher = { type: "cocher", bonnes: ["a", "c"], reussi: "oui", rate: "non" };
+
+  it("un choix : la bonne réponse, et la relecture de celle qu'on a touchée", () => {
+    expect(jugerLeDefi(choix, "b")).toEqual({ juste: true, texte: "oui" });
+    expect(jugerLeDefi(choix, "a")).toEqual({ juste: false, texte: "non" });
+  });
+
+  it("un nombre : la valeur, l'indice d'une erreur attendue, sinon la phrase commune", () => {
+    expect(jugerLeDefi(nombre, "−3")).toEqual({ juste: true, texte: "oui" });
+    expect(jugerLeDefi(nombre, "-3,0")).toEqual({ juste: true, texte: "oui" });
+    expect(jugerLeDefi(nombre, "3")).toEqual({ juste: false, texte: "le signe" });
+    expect(jugerLeDefi(nombre, "5")).toEqual({ juste: false, texte: "non" });
+    expect(jugerLeDefi(nombre, "trois").juste).toBe(false);
+  });
+
+  it("un nombre avec une tolérance", () => {
+    const mesure = { type: "nombre", attendu: 3.14, tolerance: 0.01, reussi: "oui", rate: "non" };
+    expect(jugerLeDefi(mesure, "3,15").juste).toBe(true);
+    expect(jugerLeDefi(mesure, "3,13").juste).toBe(true);
+    expect(jugerLeDefi(mesure, "3,2").juste).toBe(false);
+  });
+
+  it("un rangement : le bon ordre, exactement", () => {
+    expect(jugerLeDefi(ranger, ["b", "a", "c"]).juste).toBe(true);
+    expect(jugerLeDefi(ranger, ["a", "b", "c"]).juste).toBe(false);
+  });
+
+  it("des cases à cocher : toutes les bonnes, et seulement elles, dans n'importe quel ordre", () => {
+    expect(jugerLeDefi(cocher, ["c", "a"]).juste).toBe(true);
+    expect(jugerLeDefi(cocher, ["a"]).juste).toBe(false);
+    expect(jugerLeDefi(cocher, ["a", "b", "c"]).juste).toBe(false);
+  });
+});
+
+describe("contrôler un dessin libre", () => {
+  it("accepte les balises et les classes permises", () => {
+    expect(controlerLeDessin('<g transform="translate(4 4)"><rect class="q" x="0" y="0" width="10" height="10"/><text class="gras" x="2" y="8">a</text></g>')).toEqual([]);
+  });
+
+  it("refuse ce qui n'a rien à faire dans un dessin", () => {
+    expect(controlerLeDessin("")).not.toEqual([]);
+    expect(controlerLeDessin('<script>alert(1)</script>')).not.toEqual([]);
+    expect(controlerLeDessin('<rect onclick="x()" x="0"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<image href="x.png"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<rect style="fill:red" x="0"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<rect fill="red" x="0"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<rect class="violet" x="0"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<text class="t" x="0" y="0">a</text>')).not.toEqual([]);   // un texte n'a pas de trait
+  });
+
+  it("refuse une balise jamais fermée ou mal écrite", () => {
+    expect(controlerLeDessin('<g><rect class="q" x="0"/>')).not.toEqual([]);
+    expect(controlerLeDessin('<rect class="q" x="0">')).not.toEqual([]);
+    expect(controlerLeDessin('<rect class="q" x=0/>')).not.toEqual([]);
+    expect(controlerLeDessin('<text x="0" y="0">a < b</text>')).not.toEqual([]);
+  });
+});
+
+describe("contrôler une figure", () => {
+  it("pas de figure : rien à dire", () => {
+    expect(controlerLaFigure(null)).toEqual([]);
+  });
+
+  it("une figure a toujours sa description", () => {
+    expect(controlerLaFigure({ type: "droite", de: 0, a: 5, pas: 1 })).not.toEqual([]);
+    expect(controlerLaFigure({ type: "droite", de: 0, a: 5, pas: 1, alt: "Une droite de 0 à 5" })).toEqual([]);
+  });
+
+  it("une marque ne sort pas de la droite, un point ne sort pas de la grille", () => {
+    expect(controlerLaFigure({ type: "droite", de: 0, a: 5, pas: 1, marques: [{ x: 6 }], alt: "x" })).not.toEqual([]);
+    expect(controlerLaFigure({ type: "grille", colonnes: 4, lignes: 3, points: [{ x: 5, y: 1 }], alt: "x" })).not.toEqual([]);
+    expect(controlerLaFigure({ type: "grille", de: [-2, -2], colonnes: 4, lignes: 4, points: [{ x: -2, y: 2 }], alt: "x" })).toEqual([]);
+  });
+
+  it("un tableau a des lignes de même longueur, des barres ont un nom et une valeur", () => {
+    expect(controlerLaFigure({ type: "tableau", lignes: [["a", "b"], ["c"]], alt: "x" })).not.toEqual([]);
+    expect(controlerLaFigure({ type: "tableau", entetes: ["a", "b"], lignes: [["c", "d"]], alt: "x" })).toEqual([]);
+    expect(controlerLaFigure({ type: "barres", barres: [{ nom: "a", valeur: 2 }, { nom: "b", valeur: 3 }], alt: "x" })).toEqual([]);
+    expect(controlerLaFigure({ type: "barres", barres: [{ nom: "a", valeur: 2 }], alt: "x" })).not.toEqual([]);
+    expect(controlerLaFigure({ type: "camembert", alt: "x" })).not.toEqual([]);
+  });
+});
+
+describe("contrôler un défi", () => {
+  const base = { consigne: "Combien ?" };
+
+  it("un choix a une seule bonne réponse, et une relecture par réponse", () => {
+    const defi = { ...base, type: "choix", reponses: [{ id: "a", texte: "un" }, { id: "b", texte: "deux" }], bonne: "a", relectures: { a: "oui", b: "non" } };
+    expect(controlerLeDefi(defi, 0)).toEqual([]);
+    expect(controlerLeDefi({ ...defi, bonne: "z" }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, relectures: { a: "oui" } }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, relectures: { a: "oui", b: "non", c: "?" } }, 0)).not.toEqual([]);
+  });
+
+  it("un nombre a sa réponse attendue, ses deux phrases, et des indices qui ne sont pas la bonne réponse", () => {
+    const defi = { ...base, type: "nombre", attendu: 4, reussi: "oui", rate: "non" };
+    expect(controlerLeDefi(defi, 0)).toEqual([]);
+    expect(controlerLeDefi({ ...defi, attendu: "4" }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, rate: "" }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, indices: { "4": "bravo" } }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, indices: { quatre: "?" } }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, indices: { "-4": "le signe" } }, 0)).toEqual([]);
+  });
+
+  it("un rangement reprend tous ses éléments, et ne les montre pas déjà rangés", () => {
+    const elements = [{ id: "a", texte: "un" }, { id: "b", texte: "deux" }, { id: "c", texte: "trois" }];
+    const defi = { ...base, type: "ranger", elements, ordre: ["c", "a", "b"], reussi: "oui", rate: "non" };
+    expect(controlerLeDefi(defi, 0)).toEqual([]);
+    expect(controlerLeDefi({ ...defi, ordre: ["a", "b"] }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, ordre: ["a", "b", "c"] }, 0)).not.toEqual([]);
+  });
+
+  it("des cases à cocher ont au moins une bonne réponse et un intrus", () => {
+    const elements = [{ id: "a", texte: "un" }, { id: "b", texte: "deux" }, { id: "c", texte: "trois" }];
+    const defi = { ...base, type: "cocher", elements, bonnes: ["a", "c"], reussi: "oui", rate: "non" };
+    expect(controlerLeDefi(defi, 0)).toEqual([]);
+    expect(controlerLeDefi({ ...defi, bonnes: [] }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, bonnes: ["a", "b", "c"] }, 0)).not.toEqual([]);
+    expect(controlerLeDefi({ ...defi, bonnes: ["z"] }, 0)).not.toEqual([]);
+  });
+});
+
+describe("contrôler une fiche", () => {
+  // On part d'une fiche juste, celle de l'île modèle, et on l'abîme de mille façons.
+  const juste = ETAPES.zero1;
+  const abimee = (changement) => controlerLEtape({ ...structuredClone(juste), ...changement });
+
+  it("la fiche modèle est bonne", () => {
+    expect(controlerLEtape(juste)).toEqual([]);
+  });
+
+  it("une fiche absente est signalée", () => {
+    expect(controlerLEtape(undefined)).not.toEqual([]);
+  });
+
+  it("l'accroche finit par la question", () => {
+    expect(abimee({ accroche: ["Une phrase.", "Une autre."] })).not.toEqual([]);
+    expect(abimee({ accroche: ["Seule ?"] })).not.toEqual([]);
+  });
+
+  it("le pari a trois réponses", () => {
+    const pari = structuredClone(juste.pari);
+    pari.reponses.pop();
+    delete pari.relectures.c;
+    expect(abimee({ pari })).not.toEqual([]);
+  });
+
+  it("il faut trois défis, et au moins un geste qui montre quelque chose", () => {
+    expect(abimee({ defis: juste.defis.slice(0, 2) })).not.toEqual([]);
+    expect(abimee({ gestes: [] })).not.toEqual([]);
+    expect(abimee({ gestes: [{ bouton: "Voir", figure: null, texte: "Rien à voir." }] })).not.toEqual([]);
+  });
+
+  it("deux ou trois idées à garder", () => {
+    expect(abimee({ mots: [juste.mots[0]] })).not.toEqual([]);
+  });
+
+  it("ni tiret long ni flèche dans les textes", () => {
+    expect(abimee({ aRefaire: "Essaie — chez toi." })).not.toEqual([]);
+    expect(abimee({ aRefaire: "De 0 → 1." })).not.toEqual([]);
+  });
+
+  it("un texte trop long pour un téléphone est refusé", () => {
+    expect(abimee({ accroche: ["x".repeat(171), "Alors ?"] })).not.toEqual([]);
+  });
+});

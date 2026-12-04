@@ -1,0 +1,70 @@
+// Vérifie le pont entre les fiches du moule et le registre des cartes validées.
+import { describe, it, expect } from "vitest";
+import { DEFIS_DU_MOULE, defiDeLaFiche, fondDeLaFigure } from "./defis-du-moule.js";
+import { DEFIS } from "./defis.js";
+import { ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
+import { fondsDesCartes } from "./fonds.js";
+import { empreinteDuFond } from "./registre.js";
+
+describe("le défi des étapes du moule", () => {
+  it("chaque étape du moule a son défi déclaré, et aucune autre", () => {
+    expect(Object.keys(DEFIS_DU_MOULE).sort()).toEqual([...ETAPES_DU_MOULE].sort());
+    for (const nom of ETAPES_DU_MOULE) expect(DEFIS[nom], nom).toBe(DEFIS_DU_MOULE[nom]);
+  });
+
+  it("le défi fait sur mesure du « verre retourné » reste le sien", () => {
+    expect(Object.keys(DEFIS.air1)).toContain("verre");
+    expect(Object.hasOwn(DEFIS_DU_MOULE, "air1")).toBe(false);
+  });
+
+  it("les cent étapes du moule et le verre retourné peuvent être validés", () => {
+    const pretes = fondsDesCartes().filter((carte) => carte.famille === "ocean" && carte.manque === null);
+    expect(pretes).toHaveLength(101);
+  });
+
+  it("un défi ne garde que des données : ni dessin, ni couleur", () => {
+    for (const [nom, defi] of Object.entries(DEFIS_DU_MOULE)) {
+      const texte = JSON.stringify(defi);
+      expect(texte, nom).not.toContain("<rect");
+      expect(texte, nom).not.toContain("<path");
+      expect(texte, nom).not.toContain('"classe"');
+      expect(Object.keys(defi), nom).toEqual(["accroche", "figure", "pari", "defis"]);
+      expect(defi.defis, nom).toHaveLength(3);
+    }
+  });
+
+  it("d'un dessin libre, on ne garde que la description", () => {
+    expect(fondDeLaFigure({ type: "dessin", vue: [300, 190], alt: "Un immeuble", svg: "<rect/>" })).toEqual({ type: "dessin", alt: "Un immeuble" });
+    expect(fondDeLaFigure(null)).toBeNull();
+    expect(fondDeLaFigure(undefined)).toBeNull();
+  });
+
+  it("d'une figure à nombres, on garde les nombres et les textes, pas les couleurs", () => {
+    const droite = { type: "droite", de: -3, a: 2, pas: 1, marques: [{ x: -2, texte: "la voiture", classe: "rouge" }], alt: "Une droite" };
+    expect(fondDeLaFigure(droite)).toEqual({ type: "droite", de: -3, a: 2, pas: 1, marques: [{ x: -2, texte: "la voiture" }], alt: "Une droite" });
+    // La figure de départ n'est pas abîmée.
+    expect(droite.marques[0].classe).toBe("rouge");
+  });
+
+  it("redessiner une scène ou réécrire une explication ne change pas l'empreinte, changer une réponse la change", () => {
+    const fiche = {
+      accroche: ["Une question ?"],
+      figure: { type: "dessin", vue: [300, 190], alt: "Un dessin", svg: "<rect/>" },
+      pari: { reponses: [{ id: "a", texte: "Oui" }, { id: "b", texte: "Non" }, { id: "c", texte: "Ça dépend" }], bonne: "a", relectures: { a: "A", b: "B", c: "C" } },
+      gestes: [{ bouton: "Voir", figure: null, texte: "On regarde." }],
+      defis: [
+        { type: "nombre", consigne: "Combien ?", attendu: 3, reussi: "Oui.", rate: "Compte encore." },
+        { type: "choix", consigne: "Lequel ?", figure: { type: "dessin", vue: [200, 100], alt: "Deux verres", svg: "<circle/>" }, reponses: [{ id: "a", texte: "Le premier" }, { id: "b", texte: "Le second" }], bonne: "b", relectures: { a: "A", b: "B" } },
+        { type: "nombre", consigne: "Et là ?", attendu: 5, reussi: "Oui.", rate: "Regarde." },
+      ],
+      mots: [{ mot: "Mot", texte: "Sa phrase." }],
+    };
+    const empreinte = empreinteDuFond(defiDeLaFiche(fiche));
+    const redessinee = { ...fiche, figure: { ...fiche.figure, svg: "<circle/>", vue: [320, 200] }, gestes: [{ bouton: "Regarder", figure: null, texte: "Autre explication." }], mots: [] };
+    expect(empreinteDuFond(defiDeLaFiche(redessinee))).toBe(empreinte);
+    const changee = { ...fiche, pari: { ...fiche.pari, bonne: "b" } };
+    expect(empreinteDuFond(defiDeLaFiche(changee))).not.toBe(empreinte);
+    const autreAttendu = { ...fiche, defis: [{ ...fiche.defis[0], attendu: 4 }, fiche.defis[1], fiche.defis[2]] };
+    expect(empreinteDuFond(defiDeLaFiche(autreAttendu))).not.toBe(empreinte);
+  });
+});

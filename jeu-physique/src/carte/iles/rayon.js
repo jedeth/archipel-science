@@ -1,0 +1,22 @@
+// ÎLE « LE RAYON » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// Le résumé pose la scène de la fiche (contenus/rayon.js) et sa question, sans la réponse.
+export const RESUMES = {
+  rayon1: "Le soir, une lampe de poche éclaire le mur. Tu mets ta main entre les deux : son ombre apparaît sur le mur. Tu approches ta main de la lampe, sans rien bouger d'autre. Que fait l'ombre ?",
+  rayon2: "Dans une pièce sombre, une lampe de poche éclaire un miroir de biais. Le rayon part de la lampe et descend vers le miroir. Où va la lumière après l'avoir touché ?",
+  rayon3: "Une paille trempe dans un récipient plein d'eau. Vue d'en haut, un peu de côté, elle a l'air cassée en deux, juste à la surface de l'eau. Que lui est-il arrivé ?",
+  rayon4: "Dans une pièce sombre, un fin rayon de lumière blanche traverse un prisme, un bloc de verre taillé en triangle. De l'autre côté, il y a un mur blanc. Que voit-on sur le mur ?",
+  rayon5: "Dans le noir, deux lampes de poche éclairent un mur blanc. L'une fait une tache rouge, l'autre une tache verte. De quelle couleur est le mur, là où les deux taches se recouvrent ?",
+};
+
+export const PICTOS = {
+  // La lampe de poche, la main et le mur.
+  rayon1: '<path class="e" d="M2 10.5h4l2-2v7l-2-2h-4Z"/><circle class="p" cx="13" cy="12" r="2.6"/><rect class="c" x="19.5" y="2" width="3" height="20"/><path class="t" d="M8.5 12 19 5.5M8.5 12 19 18.5"/>',
+  // Le miroir, et le rayon qui le touche puis repart.
+  rayon2: '<rect class="p" x="3" y="18" width="18" height="2.5"/><path class="t" d="M5 6l7 12 7-12"/><circle class="e" cx="4.5" cy="5" r="2"/>',
+  // Le verre d'eau et la paille qui a l'air cassée.
+  rayon3: '<path class="c" d="M5 5h14l-1.5 16h-11Z"/><path class="p" d="M5.6 11h12.8l-1 9.5h-10.8Z"/><path class="t" d="M17 2l-3 9"/><path class="t" d="M12 11l-2.5 8"/>',
+  // Le prisme, le rayon qui entre et l'éventail qui sort.
+  rayon4: '<path class="c" d="M12 4l8 15h-16Z"/><path class="t" d="M2 14l6.5-2"/><path class="t" d="M16 11.5l6-1.5M16.5 12.5l5.5 1.5M17 13.5l5 4.5"/>',
+  // Deux taches de lumière qui se recouvrent.
+  rayon5: '<circle class="p" cx="9" cy="12" r="6.5"/><circle class="t" cx="15" cy="12" r="6.5"/>',
+};

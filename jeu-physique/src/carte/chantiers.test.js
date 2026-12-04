@@ -13,11 +13,16 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("sur l'île de l'air, seule la première étape se joue", () => {
-    expect(estEnConstruction("air1")).toBe(false);
-    for (let numero = 2; numero <= 12; numero++) {
-      expect(estEnConstruction("air" + numero), "air" + numero).toBe(true);
-    }
+
+  it("une étape se joue dès qu'elle a une carte du primaire : cent six étapes, sur trente-deux îles", () => {
+    // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape.
+    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(32);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(106);
+  });
+
+  it("sur l'île de l'air, les cinq étapes du primaire se jouent, les sept autres attendent", () => {
+    for (let numero = 1; numero <= 5; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(false);
+    for (let numero = 6; numero <= 12; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(true);
   });
 
   it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, les trois du collège attendent", () => {
@@ -28,27 +33,29 @@ describe("les étapes en construction", () => {
     for (let numero = 6; numero <= 8; numero++) expect(estEnConstruction("parts" + numero), "parts" + numero).toBe(true);
   });
 
-  it("les cinq autres îles des Nombres sont dessinées, mais aucune de leurs étapes ne se joue", () => {
-    for (const cle of ["zero", "recette", "briques", "geants", "racine"]) {
+  it("sur les îles des Nombres et des Formes, les étapes du primaire se jouent, dans l'ordre du sentier", () => {
+    // Le nombre d'étapes du primaire de chaque île : ses premières étapes, sans trou.
+    const duPrimaire = { zero: 4, recette: 3, briques: 4, geants: 4, racine: 4, compas: 6, plein: 6, tresor: 2 };
+    for (const [cle, combien] of Object.entries(duPrimaire)) {
       const ligne = LIGNES.find((l) => l.cle === cle);
-      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
-      expect(etapesJouables(ligne), cle).toEqual([]);
-      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
+      const attendues = ligne.episodes.slice(0, combien).map((episode) => episode.id);
+      expect(ETAPES_CONSTRUITES[cle], cle).toEqual(attendues);
+      expect(etapesJouables(ligne).map((episode) => episode.id), cle).toEqual(attendues);
+      for (const episode of ligne.episodes.slice(combien)) expect(estEnConstruction(episode.id), episode.id).toBe(true);
     }
   });
 
-  it("les trois îles des Formes sont dessinées, mais aucune de leurs étapes ne se joue", () => {
-    for (const cle of ["compas", "plein", "tresor"]) {
-      const ligne = LIGNES.find((l) => l.cle === cle);
-      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
-      expect(etapesJouables(ligne), cle).toEqual([]);
-      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
-    }
+  it("deux îles ont un trou : « Pousser, tirer » joue la 1 et la 7, « Le cœur de l'atome » la 2 seulement", () => {
+    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser7"]);
+    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur2"]);
+    expect(estEnConstruction("pousser2")).toBe(true);
+    expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 62 étapes à jouer sur 145 dessinées", () => {
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(145);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(62);
+  it("le jeu compte 162 étapes à jouer sur 374 dessinées", () => {
+    // 56 étapes des premières îles (elles n'ont pas de carte de l'océan) et les 106 du primaire.
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(374);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(162);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {
@@ -65,14 +72,30 @@ describe("les étapes en construction", () => {
   });
 
   it("sansLesChantiers : une étape en construction n'est jamais ouverte", () => {
-    const corriges = sansLesChantiers({ air1: "traverse", air2: "ouvert", air3: "envue", ep1: "ouvert" });
-    expect(corriges).toEqual({ air1: "traverse", air2: "envue", air3: "envue", ep1: "ouvert" });
+    const corriges = sansLesChantiers({ air5: "traverse", air6: "ouvert", air7: "envue", ep1: "ouvert" });
+    expect(corriges).toEqual({ air5: "traverse", air6: "envue", air7: "envue", ep1: "ouvert" });
   });
 
-  it("sur la carte, traverser la première étape n'ouvre pas la deuxième", () => {
+  it("sur la carte, traverser une étape ouvre la suivante, sauf si elle est en construction", () => {
     expect(etatsDuJeu([]).air1).toBe("ouvert");
-    const etats = etatsDuJeu(["air1"]);
-    expect(etats.air1).toBe("traverse");
-    expect(etats.air2).toBe("envue");
+    expect(etatsDuJeu([]).air2).toBe("envue");
+    const apresUne = etatsDuJeu(["air1"]);
+    expect(apresUne.air1).toBe("traverse");
+    expect(apresUne.air2).toBe("ouvert");
+    const apresCinq = etatsDuJeu(["air1", "air2", "air3", "air4", "air5"]);
+    expect(apresCinq.air5).toBe("traverse");
+    expect(apresCinq.air6).toBe("envue");
+  });
+
+  it("une étape construite s'ouvre par-dessus un chantier : la 7 de « Pousser, tirer » après la 1", () => {
+    const auDebut = etatsDuJeu([]);
+    expect(auDebut.pousser1).toBe("ouvert");
+    expect(auDebut.pousser7).toBe("envue");
+    const apres = etatsDuJeu(["pousser1"]);
+    expect(apres.pousser2).toBe("envue");
+    expect(apres.pousser7).toBe("ouvert");
+    // Sur « Le cœur de l'atome », la seule étape à jouer est la deuxième : elle est ouverte d'emblée.
+    expect(auDebut.coeur1).toBe("envue");
+    expect(auDebut.coeur2).toBe("ouvert");
   });
 });

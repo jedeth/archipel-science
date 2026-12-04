@@ -240,6 +240,7 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - **Les régions et l'archipel « Les Nombres »** (2 décembre) : la carte se range par régions, avec une rangée d'onglets en haut. « Les premières îles » garde les sept îles du jeu. « Les Nombres » montre six îles nouvelles et leurs 47 étapes, toutes « en construction » : on les voit, on lit leur fiche, rien ne s'y joue. La carte dessine alors 115 étapes. Tout est dans `CARTE-MAQUETTE.md`, section 13.
 - **L'archipel « Les Formes »** (2 décembre) : un troisième onglet, trois îles couleur de terre cuite, « Règle et compas », « Le plein et le creux » et « La carte au trésor », et leurs 30 étapes, toutes « en construction ». « La mesure », quatrième île de l'archipel, reste dans « Les premières îles ». Sur un téléphone, la rangée d'onglets glisse et se cale sur l'onglet choisi. La carte dessine donc 145 étapes, dont 57 se jouent. Tout est dans `CARTE-MAQUETTE.md`, section 14.
 - **Les cinq premières étapes de « Les parts du gâteau »** (2 décembre au soir) : les fractions pour le primaire, de « La dernière part » à « Trois quarts de la classe ». Chaque étape suit le même chemin : une scène avec un pari, trois défis dont un piège, la trouvaille, la carte de l'océan gagnée, la porte. C'est le moule des autres îles du primaire. La carte dessine toujours 145 étapes, dont 62 se jouent. Le scénario, les nombres, les sources et les choix sont dans `LIGNE-PARTS.md`.
+- **Toutes les cartes du primaire** (4 décembre) : les 22 îles qui restaient dans l'océan sont dessinées, dans douze régions nouvelles, et les 106 étapes des cartes du primaire se jouent. Cent d'entre elles passent par le moule, un écran commun qui joue une fiche écrite en texte (`MOULE.md`). La carte dessine 374 étapes, dont 162 se jouent. Tout est dans `CARTE-MAQUETTE.md`, section 16.
 
 **La mémoire**
 
@@ -1314,6 +1315,9 @@ src/carte/                   LA CARTE DE L'ACCUEIL
   dessin.js                  le dessin de la carte (du texte SVG)
   pictos.js                  les pictogrammes, un par étape
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
+  iles/                      les 22 îles nouvelles : résumés et pictogrammes, une île par fichier
+  iles-de-l-ocean.js         ces îles : nom, région, place sur la carte
+  lignes-de-l-ocean.js       leurs lignes, assemblées pour la carte
   carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire,
                              parentheses.test.js pour celle des parenthèses)
 src/ocean/                   L'OCÉAN : les mers, les archipels, les îles, les cartes (voir OCEAN.md)

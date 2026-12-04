@@ -1,0 +1,22 @@
+// ÎLE « LE SONDAGE » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// Le résumé pose la scène de la fiche (contenus/sondage.js) et sa question, sans la réponse.
+export const RESUMES = {
+  sondage1: "La cantine veut connaître le dessert préféré de la classe : fruit, yaourt ou compote. Au fond, six élèves crient « Compote ! » très fort. Les dix-huit autres ne disent rien. Alors, quel dessert la classe préfère-t-elle ?",
+  sondage2: "Trois amis ont gagné des billes à la kermesse : 2 pour le premier, 9 pour le deuxième, 4 pour le troisième. Ils veulent repartir avec le même nombre de billes chacun. Combien chacun en aura-t-il ?",
+  sondage3: "Cinq amis lancent le ballon. Sur la feuille, dans l'ordre de passage : 7 m, 3 m, 13 m, 5 m et 2 m. On cherche le lancer du milieu, ni parmi les plus longs, ni parmi les plus courts. Lequel est-ce ?",
+  sondage4: "Dans un café, neuf clients ont chacun 2 000 € à la banque. Un milliardaire pousse la porte et s'installe. Un journaliste calcule alors ce que possède un client du café, en moyenne. Quel nombre va-t-il trouver ?",
+  sondage5: "Cent élèves ont voté pour la sortie de fin d'année : zoo ou piscine. Le journal de l'école publie un graphique où une barre est trois fois plus haute que l'autre. La piscine a-t-elle vraiment écrasé le zoo ?",
+};
+
+export const PICTOS = {
+  // La feuille de comptage : quatre bâtons, barrés par le cinquième.
+  sondage1: '<rect class="c" x="3" y="3" width="18" height="18" rx="2"/><path class="t" d="M7.5 8v8M10.5 8v8M13.5 8v8M16.5 8v8"/><path class="t" d="M5.5 15.5 18.5 8.5"/>',
+  // Trois piles de billes inégales, posées sur la table.
+  sondage2: '<circle class="p" cx="5.5" cy="18" r="2.6"/><circle class="p" cx="12" cy="18" r="2.6"/><circle class="p" cx="12" cy="12.6" r="2.6"/><circle class="p" cx="12" cy="7.2" r="2.6"/><circle class="p" cx="18.5" cy="18" r="2.6"/><circle class="p" cx="18.5" cy="12.6" r="2.6"/><path class="t" d="M2 21.5h20"/>',
+  // Cinq ballons rangés du plus petit au plus gros : celui du milieu est en couleur.
+  sondage3: '<circle class="c" cx="2.8" cy="18.9" r="1.1"/><circle class="c" cx="5.9" cy="18.5" r="1.5"/><circle class="p" cx="9.8" cy="18.1" r="1.9"/><circle class="c" cx="14.5" cy="17.7" r="2.3"/><circle class="c" cx="19.6" cy="17.4" r="2.6"/><path class="t" d="M2 20.5h20"/><path class="t" d="M9.8 4v8M7.6 9.8l2.2 2.2 2.2-2.2"/>',
+  // La tasse du café, et une pièce.
+  sondage4: '<path class="c" d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path class="t" d="M16 12h1.5a2.3 2.3 0 0 1 0 4.6H16"/><path class="t" d="M8 4v3M12 4v3"/><circle class="p" cx="19.5" cy="5" r="2.5"/>',
+  // Un diagramme en barres et ses deux axes.
+  sondage5: '<path class="t" d="M4 3v18h17.5"/><rect class="c" x="7" y="15" width="5" height="6"/><rect class="p" x="14.5" y="5" width="5" height="16"/>',
+};

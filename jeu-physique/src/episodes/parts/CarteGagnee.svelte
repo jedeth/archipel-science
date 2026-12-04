@@ -1,6 +1,7 @@
 <!--
-  ÎLE « LES PARTS DU GÂTEAU » — ÉCRAN « LA CARTE GAGNÉE »
-  =======================================================
+  ÉCRAN « LA CARTE GAGNÉE »
+  ========================
+  Né sur l'île « Les parts du gâteau », il sert depuis à toutes les îles (le moule).
   L'étape est traversée : le joueur gagne sa carte, celle de l'océan. Il peut la retourner
   pour relire la règle au verso. La même carte l'attend ensuite dans l'océan, sur la fiche
   de l'île.
@@ -14,7 +15,7 @@
 -->
 <script>
   import CarteDeLOcean from "../../composants/CarteDeLOcean.svelte";
-  import { carteDeLEtape } from "../../ocean/ocean.js";
+  import { carteDeLEtape, ILE } from "../../ocean/ocean.js";
 
   let {
     nom,             // le nom de l'étape : « parts1 »
@@ -47,7 +48,8 @@
   </div>
 
   <div class="ecran-panneau">
-    <p class="ecran-note">Tu la retrouveras dans l'océan, sur l'île « Les parts du gâteau ».</p>
+    <!-- Le nom de l'île se lit dans le catalogue : cet écran sert à toutes les îles. -->
+    <p class="ecran-note">Tu la retrouveras dans l'océan, sur l'île « {ILE[carte.ile].nom} ».</p>
     <button class="bouton-principal" onclick={auContinuer}>Continuer</button>
   </div>
 </div>

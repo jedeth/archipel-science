@@ -8,35 +8,30 @@
     - dans la liste, elles ne sont pas affichées, et le compte du parcours les ignore ;
     - l'application refuse de les ouvrir (voir ouvrir() dans App.svelte).
 
-  POUR OUVRIR UNE ÉTAPE DE PLUS : coder son épisode, l'enregistrer dans App.svelte, puis
-  ajouter son nom ici, dans ETAPES_CONSTRUITES. Rien d'autre à changer.
+  QUELLES ÉTAPES SE JOUENT (4 décembre 2026) : celles qui portent une carte de l'océan,
+  c'est-à-dire les étapes « dès le primaire ». Six ont un épisode écrit à la main (la
+  première de l'air et les cinq des parts du gâteau), les cent autres sont jouées par le
+  moule (voir MOULE.md et src/episodes/moule/). La liste se calcule donc toute seule à
+  partir des cartes : écrire la carte d'une étape et sa fiche suffit à l'ouvrir.
 
-  Première île dans ce cas : « Le poids de l'air » (1er décembre 2026). Puis les six îles
-  de l'archipel « Les Nombres » et les trois îles de l'archipel « Les Formes »
-  (2 décembre 2026). Sur « Les parts du gâteau », les cinq étapes du primaire se jouent ;
-  les autres îles de ces deux archipels n'ont encore aucune étape codée.
+  LES ÉTAPES DU COLLÈGE ET DU LYCÉE restent en construction. Sur deux îles, elles se
+  glissent ENTRE deux étapes du primaire (« Pousser, tirer » : la 1 puis la 7 ; « Le cœur
+  de l'atome » : la 2 seulement). Le sentier les enjambe : voir sansLesChantiers(), en bas.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
 import { LIGNES } from "./episodes.js";
+import { CARTES } from "../ocean/cartes.js";
 
 // Pour chaque île en chantier (la clé de sa ligne dans episodes.js) : les étapes qui se
-// jouent déjà. Une île absente de ce dictionnaire est entièrement construite.
-export const ETAPES_CONSTRUITES = {
-  air: ["air1"],
-  // L'archipel « Les Nombres » (2 décembre 2026) : six îles dessinées. « Les parts du
-  // gâteau » a ses cinq étapes du primaire ; ses trois étapes du collège attendent.
-  parts: ["parts1", "parts2", "parts3", "parts4", "parts5"],
-  zero: [],
-  recette: [],
-  briques: [],
-  geants: [],
-  racine: [],
-  // L'archipel « Les Formes » (2 décembre 2026) : trois îles dessinées, aucune étape codée.
-  compas: [],
-  plein: [],
-  tresor: [],
-};
+// jouent déjà, dans l'ordre du sentier. Une île absente de ce dictionnaire est entièrement
+// construite (les six îles d'origine : le ressort, l'eau, la mesure, la vague, le
+// laboratoire, les parenthèses).
+export const ETAPES_CONSTRUITES = {};
+for (const carte of [...CARTES].sort((a, b) => a.numero - b.numero)) {
+  // « ??= » : crée la liste de l'île la première fois qu'on la rencontre.
+  (ETAPES_CONSTRUITES[carte.ile] ??= []).push(carte.etape);
+}
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.
 const EN_CONSTRUCTION = [];
@@ -68,16 +63,33 @@ export function etapesJouables(ligne) {
 }
 
 /**
- * Corrige les états de la carte : une étape en construction n'est jamais « ouverte ».
- * Sans cela, traverser l'étape 1 allumerait le halo orange de l'étape 2 (« tu peux y
- * aller »), alors qu'il n'y a encore rien à jouer.
+ * Corrige les états de la carte, pour les îles en chantier.
+ *   1. Une étape en construction n'est jamais « ouverte ». Sans cela, traverser l'étape 4
+ *      allumerait le halo orange de l'étape 5 (« tu peux y aller »), alors qu'il n'y a
+ *      encore rien à jouer.
+ *   2. Une étape construite s'ouvre dès que l'étape construite D'AVANT est traversée, même
+ *      si des étapes en construction les séparent. Sans cela, la 7 de « Pousser, tirer »
+ *      attendrait pour toujours la 6, qui n'existe pas encore. La première étape construite
+ *      d'une île est ouverte d'emblée.
  * Reçoit : etats, le dictionnaire nom de l'étape -> "traverse", "ouvert" ou "envue".
- * Renvoie : un nouveau dictionnaire, où les étapes en construction sont "envue".
+ * Renvoie : un nouveau dictionnaire, corrigé.
  */
 export function sansLesChantiers(etats) {
   const corriges = { ...etats };
   for (const id of EN_CONSTRUCTION) {
     if (id in corriges) corriges[id] = "envue";
+  }
+  for (const ligne of LIGNES) {
+    const construites = ETAPES_CONSTRUITES[ligne.cle];
+    if (construites === undefined) continue;
+    let avant = null;        // l'étape construite précédente, sur ce sentier
+    for (const episode of ligne.episodes) {
+      if (!construites.includes(episode.id)) continue;
+      if (episode.id in corriges && corriges[episode.id] !== "traverse") {
+        corriges[episode.id] = avant === null || corriges[avant] === "traverse" ? "ouvert" : "envue";
+      }
+      avant = episode.id;
+    }
   }
   return corriges;
 }

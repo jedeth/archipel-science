@@ -5,6 +5,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
+Note du 4 décembre 2026 : **les 38 îles préparées sont dessinées sur la carte et on joue sur chacune.** Les 106 cartes du primaire peuvent toutes se gagner. Cent étapes sont jouées par un écran commun, le moule : voir `MOULE.md` et `CARTE-MAQUETTE.md`, section 16. Les étapes du collège et du lycée restent en construction.
 
 ---
 
@@ -46,9 +47,11 @@ Depuis le 2 décembre, une île préparée est dans l'un de ces trois états :
 
 | État | Ce que ça veut dire | Îles |
 |---|---|---|
-| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 8 |
-| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 8 |
-| En préparation | elle n'existe que dans l'océan | 22 |
+| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 38 |
+| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 0 |
+| En préparation | elle n'existe que dans l'océan | 0 |
+
+Depuis le 4 décembre, les 38 îles sont dans le premier état. Les deux autres restent prévus pour les îles encore dans la brume.
 
 L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas.
 
@@ -97,7 +100,7 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 | L'Atelier du code | Le python | programmer | 11 | 1 |
 | L'Atelier du code | Le robot qui sort de l'écran | la robotique | 10 | 1 |
 
-En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, neuf sont dessinées sur la carte depuis le 2 décembre : les six des Nombres, avec 47 étapes, et les trois des Formes, avec 30 étapes. Il reste 22 îles et 229 étapes en préparation.
+En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, neuf sont dessinées sur la carte depuis le 2 décembre : les six des Nombres, avec 47 étapes, et les trois des Formes, avec 30 étapes. Le 4 décembre, les 22 dernières îles et leurs 229 étapes ont été dessinées à leur tour, dans douze régions nouvelles : plus rien n'est en préparation.
 
 ## 5. Les cartes
 

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!--
+  L'APERÇU DU MOULE (page de travail, jamais livrée)
+  ==================================================
+  Cette page ne montre qu'une étape du moule : celle dont le nom suit le « # » de l'adresse
+  (apercu-du-moule.html#zero1). Elle ne charge pas le reste du jeu : sur le serveur de
+  développement (« npm run dev »), elle s'ouvre donc en une seconde au lieu de trente.
+  Elle sert aux rédacteurs et au script essais/jouer_moule.py (option « --dev »).
+  « npm run build » ne la connaît pas : elle n'est pas dans le jeu assemblé.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Aperçu du moule</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/apercu-du-moule.js"></script>
+</body>
+</html>

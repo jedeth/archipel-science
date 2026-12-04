@@ -1,0 +1,19 @@
+// ÎLE « LES DÉS » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// Le résumé pose la scène de la fiche (contenus/des.js) et sa question, sans la réponse.
+export const RESUMES = {
+  des1: "Dans un sac, neuf billes rouges et une seule bleue. Tu pioches les yeux fermés. Es-tu sûr de tomber sur une rouge ? Et une bille verte, peut-elle sortir ?",
+  des2: "Aux petits chevaux, il faut un 6 pour sortir son pion. Huit lancers, et toujours rien. Le 6 est-il plus difficile à obtenir que les autres faces du dé ?",
+  des3: "Douze lancers de dé : une face sort quatre fois, une autre jamais. Les barres sont toutes de travers. Que deviennent-elles si on lance le dé 1 200 fois ?",
+  des4: "On lance deux dés et on additionne leurs points. Avant le lancer, chacun parie sur un total, de 2 à 12. Tous les totaux se valent-ils, ou l'un d'eux est-il meilleur ?",
+};
+
+export const PICTOS = {
+  // Le sac de billes, fermé, et une bille.
+  des1: '<path class="p" d="M7 9q-4 6-1.5 12h13q2.5-6-1.5-12Z"/><path class="t" d="M7.5 9 6 4.5q6 2 12 0L16.5 9"/><circle class="c" cx="12" cy="15" r="2.6"/>',
+  // Un dé, vu de face.
+  des2: '<rect class="c" x="3.5" y="3.5" width="17" height="17" rx="3"/><circle class="e" cx="8" cy="8" r="1.5"/><circle class="e" cx="16" cy="8" r="1.5"/><circle class="e" cx="8" cy="12" r="1.5"/><circle class="e" cx="16" cy="12" r="1.5"/><circle class="e" cx="8" cy="16" r="1.5"/><circle class="e" cx="16" cy="16" r="1.5"/>',
+  // Une pluie de dés qui roulent.
+  des3: '<rect class="c" x="2.5" y="12" width="8" height="8" rx="1.5"/><rect class="p" x="9" y="3" width="8" height="8" rx="1.5" transform="rotate(15 13 7)"/><rect class="c" x="13.5" y="13" width="8" height="8" rx="1.5" transform="rotate(-12 17.5 17)"/><circle class="e" cx="6.5" cy="16" r="1.3"/><circle class="e" cx="13" cy="7" r="1.3"/><circle class="e" cx="17.5" cy="17" r="1.3"/>',
+  // Deux dés côte à côte.
+  des4: '<rect class="p" x="2" y="8.5" width="11" height="11" rx="2"/><rect class="c" x="11.5" y="4" width="11" height="11" rx="2"/><circle class="e" cx="5" cy="11.5" r="1.3"/><circle class="e" cx="10" cy="16.5" r="1.3"/><circle class="e" cx="14.5" cy="7" r="1.3"/><circle class="e" cx="17" cy="9.5" r="1.3"/><circle class="e" cx="19.5" cy="12" r="1.3"/>',
+};

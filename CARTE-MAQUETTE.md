@@ -459,3 +459,42 @@ src/carte/chantiers.js      les cinq noms ajoutés à la liste des étapes const
 La carte, la liste et l'océan n'ont pas été touchés : ils lisent la liste des étapes construites et s'adaptent seuls.
 
 **Ce qui est vérifié** : les tests de `npm test` ; `essais/jouer_parts.py`, écrit pour cette livraison ; les essais des Nombres, des Formes, de l'océan et de la carte, rejoués avec les nouveaux comptes. **Pas vérifié** : un vrai téléphone, l'APK, un enfant qui joue.
+
+## 16. Toutes les cartes du primaire (4 décembre 2026)
+
+Branche `contenu-du-primaire`. Jérôme a demandé que Lélio puisse voir et gagner, depuis son compte, toutes les cartes accessibles dès le primaire : les îles, les cartes et les parcours. Il a mis de côté, pour un temps, le circuit « une branche, une fusion, un accord » : cette livraison est faite d'un bloc.
+
+**Ce qui change sur la carte**
+
+- **les 22 îles qui restaient dans l'océan sont dessinées**, dans douze régions nouvelles : L'inconnue, Le hasard, Les courbes, Le mouvement, Le souffle, L'étincelle, Les ondes, La matière, Les réactions, Le fil, Les machines, L'Atelier du code. La rangée d'onglets en compte donc quinze ; elle glisse sur un téléphone ;
+- **chaque étape d'une carte du primaire se joue**. Sur chaque île, la première étape à jouer est ouverte, les suivantes s'ouvrent l'une après l'autre ;
+- **les étapes du collège et du lycée restent grises**, « en construction », avec un même pictogramme de chantier ;
+- **dans l'océan**, les 38 îles portent l'étoile dorée.
+
+Les étapes neuves ne sont pas faites à la main comme celles des parts du gâteau : elles passent par un écran commun, **le moule**, qui joue une fiche écrite en texte. Tout est dans `MOULE.md`.
+
+**Les comptes**
+
+| | Avant | Après |
+|---|---|---|
+| Îles dessinées sur la carte | 16 | 38 |
+| Îles où l'on joue | 8 | 38 |
+| Régions | 3 | 15 |
+| Étapes dessinées | 145 | 374 |
+| Étapes qui se jouent, dans l'appli de la famille | 62 | 162 |
+| Étapes en construction | 83 | 212 |
+| Cartes de l'océan qui peuvent se gagner | 6 | 106 |
+
+**Comment c'est fait**
+
+```
+src/episodes/moule/              le moule : l'écran, ses défis, ses figures
+src/episodes/moule/contenus/     les fiches, une par île (31 fichiers, 100 étapes)
+src/carte/iles/                  résumés et pictogrammes des 22 îles nouvelles
+src/carte/iles-de-l-ocean.js     ces îles, leur région et leur place
+src/carte/lignes-de-l-ocean.js   leurs lignes, assemblées pour la carte
+src/registre/defis-du-moule.js   le fond de chaque carte, lu dans sa fiche
+outils/moule/verifier.mjs        le vérificateur des fiches
+```
+
+**Ce qui est vérifié** : les essais de `npm test` ; le vérificateur sur les 31 îles ; chaque étape jouée dans Chrome par `essais/jouer_moule.py`, sur le jeu assemblé ; les photos des quinze régions. Les fiches ont été écrites par plusieurs rédacteurs puis relues par d'autres, pour l'exactitude et l'accord avec la carte. **Pas vérifié** : un vrai téléphone, l'APK, un enfant qui joue. **Pas validé** : aucune de ces fiches n'a encore été lue par Jérôme.

@@ -23,6 +23,13 @@
   « Les Formes » a suivi le même jour, avec trois îles. La quatrième île de cet archipel,
   « La mesure », était déjà sur la carte : elle reste avec les premières îles.
 
+  DOUZE RÉGIONS DE PLUS (4 décembre 2026). Les vingt-deux îles de l'océan qui n'avaient
+  pas de dessin sont arrivées ensemble (iles-de-l-ocean.js), rangées par archipel. Une
+  région nouvelle ne porte que les îles nouvelles de son archipel : « Le Mouvement » montre
+  la chute, pousser et le ciel, mais « Le ressort », du même archipel, reste avec les
+  premières îles, là où les enfants l'ont toujours trouvé. Ces régions n'ont pas de
+  disposition écrite à la main : rangerLaRegion(), en bas du fichier, les calcule.
+
   CHOIX À VALIDER PAR JÉRÔME (22 novembre 2026)
     - les épisodes « suite » (3b, 5b, 6b, 7b) sont de courts embranchements ;
     - les chemins de traverse (« traverses ») ne mènent à aucun épisode : ils font des
@@ -35,6 +42,7 @@
 import { cr, cle, decle, ecran, fabriquerLIle, cadreDeLIle, etatsDeLIle } from "./geometrie.js";
 import { LIGNES } from "./episodes.js";
 import { sansLesChantiers } from "./chantiers.js";
+import { ILES_DE_L_OCEAN } from "./iles-de-l-ocean.js";
 
 // Les noms des épisodes d'une ligne, dans l'ordre du sentier.
 function episodesDe(ligne) {
@@ -188,7 +196,7 @@ const DESCRIPTIONS = [
   },
   {
     // LE POIDS DE L'AIR : l'île de la pression (1er décembre 2026). Le sentier part de la
-    // plage, longe un étang (on y plonge la couronne, on y fait flotter la barque) et monte
+    // plage, longe un étang (on y plonge un caillou pendu à un peson, on y fait flotter un tronc) et monte
     // vers la montagne où l'on porte l'instrument. Une manche à air à l'entrée, un ballon
     // captif près du sommet.
     cle: "air",
@@ -411,6 +419,9 @@ const DESCRIPTIONS = [
       { dessin: "rose", ancre: [5, -3], cases: [[5, -3]] },
     ],
   },
+  // Les vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js). On leur ajoute
+  // ici la liste de leurs étapes, comme aux autres.
+  ...ILES_DE_L_OCEAN.map((description) => ({ ...description, episodes: episodesDe(description.cle) })),
   // Deux îlots dans la brume : les lignes qui ne sont pas encore codées. Pas d'épisode.
   { cle: "brume1", nom: "", brume: true, episodes: [], chemin: "DDG", sol: "brume", graine: 21, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
   { cle: "brume2", nom: "", brume: true, episodes: [], chemin: "GDD", sol: "brume", graine: 22, arbres: ["rocher"], bosquet: 0, collines: 0.5 },
@@ -426,6 +437,20 @@ export const REGIONS = [
   { cle: "premieres", nom: "Les premières îles" },
   { cle: "nombres", nom: "Les Nombres", archipel: "nombres" },
   { cle: "formes", nom: "Les Formes", archipel: "formes" },
+  // Les douze régions du 4 décembre 2026, dans l'ordre de l'océan : chacune porte les îles
+  // de son archipel qui n'étaient pas encore sur la carte.
+  { cle: "inconnue", nom: "L'Inconnue", archipel: "inconnue" },
+  { cle: "hasard", nom: "Le Hasard", archipel: "hasard" },
+  { cle: "courbes", nom: "Les Courbes", archipel: "courbes" },
+  { cle: "mouvement", nom: "Le Mouvement", archipel: "mouvement" },
+  { cle: "souffle", nom: "Le Souffle et la Braise", archipel: "souffle" },
+  { cle: "etincelle", nom: "L'Étincelle", archipel: "etincelle" },
+  { cle: "ondes", nom: "Les Ondes et la Lumière", archipel: "ondes" },
+  { cle: "matiere", nom: "La Matière", archipel: "matiere" },
+  { cle: "reactions", nom: "Les Réactions", archipel: "reactions" },
+  { cle: "fil", nom: "Le Fil", archipel: "fil" },
+  { cle: "machines", nom: "Les Machines", archipel: "machines" },
+  { cle: "atelier", nom: "L'Atelier du code", archipel: "atelier" },
 ];
 
 // Les îles, fabriquées une fois pour toutes au chargement du fichier. Une île qui ne dit
@@ -610,6 +635,73 @@ export const DISPOSITIONS = {
     },
   },
 };
+
+/*
+  Range toute seule les îles d'une région qui n'a pas de disposition écrite à la main.
+  Reçoit : region, la clé d'une région de REGIONS.
+  Renvoie : { portrait, paysage }, deux dispositions faites comme celles du dessus.
+
+  Sur un téléphone (« portrait »), les îles se suivent de haut en bas, chacune au milieu de
+  la largeur, son nom dessous. Sur un écran large (« paysage »), elles sont côte à côte,
+  posées sur la même ligne de base, et l'image garde à peu près la forme des autres
+  (un peu plus de deux fois plus large que haute) : la mer occupe la place qui reste.
+
+  Les mesures viennent des dispositions écrites à la main : 44 points au-dessus de la
+  première île, le nom 22 points sous l'île, 44 points entre un nom et l'île suivante.
+*/
+function rangerLaRegion(region) {
+  const iles = ilesDeLaRegion(region);
+  // La taille de chaque île, et la largeur de la banderole de son nom (voir dessin.js).
+  const tailles = iles.map((ile) => {
+    const [gauche, haut, droite, bas] = cadreDeLIle(ile);
+    return { cle: ile.cle, largeur: droite - gauche, hauteur: bas - haut, banderole: ile.nom.length * 8.6 + 26 };
+  });
+
+  // ---- Le téléphone : une colonne ----
+  const portrait = { largeur: 384, hauteur: 0, places: {}, etiquettes: {}, nuages: [], bateaux: [] };
+  let y = 44;
+  tailles.forEach((taille, rang) => {
+    portrait.places[taille.cle] = [Math.round((384 - taille.largeur) / 2), y];
+    const yDuNom = y + taille.hauteur + 22;
+    portrait.etiquettes[taille.cle] = [192, yDuNom];
+    // Un nuage dans un coin du haut de l'île, un bateau à côté du nom : à gauche, puis à
+    // droite, en alternant. Pas de bateau si le nom prend toute la largeur.
+    const aDroite = rang % 2 === 1;
+    portrait.nuages.push([aDroite ? 336 : 52, y - 4, aDroite ? 0.75 : 0.8]);
+    if (taille.banderole < 230) portrait.bateaux.push([aDroite ? 36 : 352, yDuNom + 4]);
+    y = yDuNom + 44;
+  });
+  portrait.hauteur = y - 8;
+
+  // ---- L'écran large : une rangée ----
+  // Chaque île a sa colonne, assez large pour elle et pour son nom.
+  const ECART = 48;
+  const colonnes = tailles.map((taille) => Math.max(taille.largeur, Math.ceil(taille.banderole) + 16));
+  const rangee = colonnes.reduce((somme, largeur) => somme + largeur, 0) + ECART * (colonnes.length - 1);
+  const plusHaute = Math.max(...tailles.map((taille) => taille.hauteur));
+  const hauteur = 44 + plusHaute + 22 + 44;
+  const largeur = Math.max(1100, rangee + 2 * ECART, Math.round(hauteur * 2.3));
+  const paysage = { largeur, hauteur, places: {}, etiquettes: {}, nuages: [], bateaux: [] };
+  let x = Math.round((largeur - rangee) / 2);
+  const debut = x;
+  tailles.forEach((taille, rang) => {
+    const milieu = x + colonnes[rang] / 2;
+    paysage.places[taille.cle] = [Math.round(milieu - taille.largeur / 2), 44 + plusHaute - taille.hauteur];
+    paysage.etiquettes[taille.cle] = [Math.round(milieu), 44 + plusHaute + 22];
+    x += colonnes[rang] + ECART;
+  });
+  // La mer de chaque côté de la rangée : deux nuages et deux bateaux, s'il y a la place.
+  if (debut >= 220) {
+    paysage.nuages.push([Math.round(debut / 2), 70, 1.0], [largeur - Math.round(debut / 2), 110, 0.8]);
+    paysage.bateaux.push([Math.round(debut / 2) + 20, hauteur - 70], [largeur - Math.round(debut / 2) - 30, hauteur - 120]);
+  }
+  return { portrait, paysage };
+}
+
+// Les régions sans disposition écrite à la main : on les range ici, une fois pour toutes.
+for (const uneRegion of REGIONS) {
+  if (!(uneRegion.cle in DISPOSITIONS)) DISPOSITIONS[uneRegion.cle] = rangerLaRegion(uneRegion.cle);
+}
 
 /*
   Calcule où tombe chaque chose dans une disposition.

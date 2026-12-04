@@ -77,6 +77,11 @@
   import EpisodeParts5 from "./episodes/parts/EpisodeParts5.svelte";
   // L'ÎLE « LES PARENTHÈSES » (28 novembre 2026) : ses onze étapes (« p1 » à « p11 ») n'ont
   // pas d'écran dans ce jeu. Elles s'ouvrent dans l'appli qui a ouvert le jeu, l'hôte.
+  // LE MOULE (4 décembre 2026) : les étapes du primaire qui n'ont pas d'épisode écrit à la
+  // main. Un seul composant les joue toutes, à partir d'une fiche de données (le pari, les
+  // gestes, les trois défis). Voir MOULE.md et src/episodes/moule/.
+  import EtapeDuMoule from "./episodes/moule/EtapeDuMoule.svelte";
+  import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape } from "./carte/parentheses.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   import { hote } from "./lib/hote.svelte.js";
@@ -99,7 +104,9 @@
   let ecran = $state("accueil");
 
   // Le composant de l'épisode affiché, ou null sur l'écran d'accueil.
-  let Episode = $derived(EPISODES[ecran] ?? null);
+  // Une étape du moule (« zero1 ») n'est pas dans la liste : elles sont cent, et c'est le
+  // même composant qui les joue toutes. Il reçoit le nom de l'étape (voir le rendu, en bas).
+  let Episode = $derived(EPISODES[ecran] ?? (estDuMoule(ecran) ? EtapeDuMoule : null));
 
   // (Développement) l'étape à ouvrir directement dans l'épisode, ou null.
   let etapeDeDepart = $state(null);
@@ -133,7 +140,7 @@
   // « Voir l'île sur la carte ». null : la carte s'ouvre sur le dernier épisode du joueur.
   let ileAMontrer = $state(null);
   // « in » : ce nom est-il celui d'un épisode de la liste ?
-  if (demande[0] in EPISODES) {
+  if (demande[0] in EPISODES || estDuMoule(demande[0])) {
     ecran = demande[0];
     // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
     etapeDeDepart = demande[1] ?? null;
@@ -311,7 +318,12 @@
 <!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil.
      L'accueil est la carte, ou la liste si le joueur l'a demandée. -->
 {#if Episode !== null}
-  <Episode {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
+  <!-- « #key » : quand on passe d'une étape du moule à la suivante, le composant reste le
+       même et seul le nom change. La clé le fait repartir de zéro, à la première scène.
+       Les épisodes écrits à la main ne lisent pas « nom » : ils savent qui ils sont. -->
+  {#key ecran}
+    <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
+  {/key}
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}
