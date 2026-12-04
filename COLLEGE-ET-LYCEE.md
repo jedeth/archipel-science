@@ -77,3 +77,36 @@ vingtaine d'agents (110 000 à 150 000 jetons chacun). Désormais :
 - **peu d'agents** : un rédacteur par groupe de deux ou trois îles, une relecture groupée ;
 - les agents n'ouvrent Chrome que pour leurs propres étapes, une à la fois ;
 - `/context` dit à tout moment combien de place la conversation occupe.
+
+## 6. Décisions du 4 décembre 2026, au soir
+
+Prises avec Jérôme, après le point de départ ci-dessus. Elles passent avant les § 3 et 4.
+
+1. **Trois couches, séparées.** Les **notions** (discipline, cycle du programme, liens entre
+   elles) ; les **étapes** (chaque étape déclare les notions qu'elle touche ; les liens
+   entre étapes se déduisent des notions partagées, on ne les écrit plus à la main) ; le
+   **parcours d'un enfant** (il part d'une question ou de l'endroit où l'enfant en est ; le
+   niveau n'est qu'un point de départ par défaut, jamais une barrière).
+2. **La carte des notions n'a pas de limite** : du primaire à bac + 3, et jusqu'aux calculs
+   élémentaires de la physique moderne. Le niveau scolaire sert à viser les programmes et à
+   s'y retrouver ; une fois la carte écrite, il devient secondaire : les ponts entre niveaux
+   sont le but. Le pari de Jérôme : des notions d'après le bac peuvent être reliées bien plus
+   tôt si les liens entre maths, physique et chimie sont architecturés.
+3. **Rien de nouveau n'est écrit avant la carte des notions**, et avant que Jérôme ait validé
+   au moins un archipel. Ce qui est en ligne reste en ligne : les enfants jouent sans
+   attendre.
+4. **Rythme de validation : un archipel par semaine.** L'outil garde le compte (registre des
+   cartes validées) ; la production suit ce rythme, pas l'inverse.
+5. **Un catalogue du matériel des expériences à la maison** (demande de Jérôme) : pour
+   chaque expérience « à refaire », la liste de ce qu'il faut, pour préparer à l'avance, et
+   pour qu'un enfant puisse demander le matériel quand il arrive sur l'étape. Au 4 décembre,
+   98 fiches du moule portent une expérience à refaire, dont 14 « avec un adulte ».
+6. Plus tard : micro:bit et Arduino comme expériences rattachées aux notions, comme le robot
+   mBot2 ; l'outil « on arrive avec une question, un parcours est proposé » (une recherche
+   dans la carte des notions, avec ou sans IA pour lire la question).
+
+**Premier chantier, dans une conversation neuve** : la carte des notions. Elle repart de
+l'océan des notions déjà esquissé (82 îles, 183 cartes, `ocean-des-notions`), ne refait pas
+l'océan, et s'écrit en anneaux : primaire et collège d'abord, complets et accrochés aux 374
+étapes existantes ; le lycée ensuite ; l'après-bac en horizon, avec peu de détail. Le
+catalogue du matériel se fait en même temps, à partir des 98 expériences écrites.
