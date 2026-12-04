@@ -3,7 +3,7 @@
 Chantier 4 de la plateforme archipel-science, mené le 4 décembre 2026 sur la branche `un-seul-depot`.
 Plan d'ensemble : https://claude.ai/artifact/Hj26TXbfmGkgNFUvjz9BG9
 
-**État : codé, essayé, poussé sur une branche. Rien n'est en ligne.** Le serveur tourne toujours depuis `/opt/algebre`, comme avant. Le passage à la nouvelle disposition est décrit au § 6 : il n'a pas été fait, il attend l'accord de Jérôme.
+**État : en ligne depuis le 4 décembre 2026.** La branche a été fusionnée (PR #45), puis la bascule du § 6 a été faite le même jour, avec l'accord de Jérôme : le serveur tourne depuis `olympiade/`, sur les mêmes données. L'ancienne disposition, dans `/opt/algebre`, ne sert plus que de retour arrière. Le compte rendu de la bascule est à la fin du § 10.
 
 ---
 
@@ -190,7 +190,7 @@ Rappel du chantier 3 : **aucune tâche planifiée ne lance cette sauvegarde aujo
 
 | Sujet | Pourquoi pas | Ce qu'il faut pour le faire |
 |---|---|---|
-| La bascule du serveur | Elle touche la production. | L'accord de Jérôme, puis le § 6. |
+| La bascule du serveur | **Faite le 4 décembre 2026**, avec l'accord de Jérôme. | Plus rien. Le retour arrière du § 6 reste possible tant que `/opt/algebre` existe. |
 | L'île de l'Olympiade sur la carte, et le jeu comme porte d'entrée | C'est un changement de ce que voient les enfants : il se décide sur un scénario. | Un scénario à proposer, puis à valider. |
 | Le nouveau nom visible de l'appli | Rien à coder : le nom montré avant que l'enfant choisisse le sien est déjà un réglage. | Écrire `NOM_APP_PROVISOIRE=…` dans `olympiade/.env`, puis relancer. |
 | Renommer le dépôt en `archipel-science` | C'est un geste sur GitHub. | Jérôme, dans les réglages du dépôt. GitHub redirige l'ancienne adresse ; on met ensuite à jour l'adresse dans les clones. |
@@ -255,3 +255,24 @@ Une relecture neuve a été faite sur le diff entier, par un relecteur qui n'ava
 - **La disposition de l'image Docker** : essayée à la main une fois, pas à chaque changement.
 - **Windows** : rien de ce chantier n'a tourné sous Windows.
 - Pendant la relecture, **un essai du jeu sur 1738 a échoué une fois**, sur une machine chargée, sans qu'on sache lequel. Tous les autres passages complets faits ce jour-là sont verts. À surveiller : si cela revient, noter le nom de l'essai.
+
+### La bascule, le 4 décembre
+
+Faite à 13 h 01, heure du serveur, en suivant le § 6 sans écart.
+
+| Vérifié après la bascule | Résultat |
+|---|---|
+| Le conteneur | sain, lancé depuis `olympiade/` |
+| Les données | le même dossier qu'avant, `/opt/algebre/data`, monté sur `/app/olympiade/data` |
+| Les comptes | les quatre comptes retrouvés |
+| Sans connexion | page de connexion servie ; `api/compte` refusé ; `/commun` et le jeu renvoient à la connexion |
+| Avec un compte élève | connexion, second facteur, `api/compte`, `api/progression`, dépôt du journal accepté |
+| Dépôt au nom d'un autre compte | refusé (`autre-compte`) |
+| Le dossier commun | les deux modules sortent ; ni `package.json` ni les essais |
+| Une route du parent, avec un compte élève | refusée |
+
+Trois choses à savoir pour la suite.
+
+- **Un compte `test` existe**, élève sans classe, créé ce jour-là pour les essais de Jérôme. Les vérifications ci-dessus ont été faites avec lui : aucun compte d'enfant n'a servi. Son mot de passe est dans `/root/algebre-compte-test.txt`, lisible par root seul.
+- **Les essais de l'appli, dans le clone servi, demandent ses bibliothèques** : `cd olympiade && npm ci`, une fois. Sans cela deux fichiers d'essais échouent (`bcryptjs` introuvable). La production n'en dépend pas : l'image installe les siennes.
+- **Deux copies de sûreté des données** sont dans `/root` (`algebre-data-avant-chantier-3-…` et `algebre-data-avant-bascule-…`). Elles contiennent des secrets. À supprimer quand la nouvelle disposition aura tourné quelques jours.
