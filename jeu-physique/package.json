@@ -10,7 +10,8 @@
     "test": "vitest run",
     "registre": "node outils/registre/registre.mjs",
     "titres": "node outils/titres/titres.mjs",
-    "android": "vite build && cap sync android"
+    "android": "vite build && cap sync android",
+    "notions": "node outils/notions/notions.mjs"
   },
   "keywords": [],
   "author": "",

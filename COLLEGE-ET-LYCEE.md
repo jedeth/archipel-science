@@ -110,3 +110,12 @@ l'océan des notions déjà esquissé (82 îles, 183 cartes, `ocean-des-notions`
 l'océan, et s'écrit en anneaux : primaire et collège d'abord, complets et accrochés aux 374
 étapes existantes ; le lycée ensuite ; l'après-bac en horizon, avec peu de détail. Le
 catalogue du matériel se fait en même temps, à partir des 98 expériences écrites.
+
+## 7. Le 4 décembre 2026, plus tard dans la soirée : la carte des notions est écrite
+
+Premier chantier fait, dans une conversation neuve, sans agent : **`NOTIONS.md`** à la racine,
+code dans `jeu-physique/src/notions/`. 759 notions (maths 303, physique 191, chimie 144,
+informatique 121), 87 ponts entre disciplines, les 374 étapes de la carte et les 430 de la
+brume accrochées, 0 défaut au contrôle, 10 essais. Outil : `npm run notions`. Rien dans le
+jeu ne la lit encore ; rien n'est mis en ligne. **À relire par Jérôme** : les ponts d'abord
+(`NOTIONS.md`, § 5). Vient ensuite le catalogue du matériel (`NOTIONS.md`, § 6).

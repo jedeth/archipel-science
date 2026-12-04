@@ -1,0 +1,130 @@
+# La carte des notions
+
+> 4 décembre 2026, au soir. Premier chantier décidé le même soir (`COLLEGE-ET-LYCEE.md`, § 6).
+> État : **écrite, vérifiée par les essais, pas encore validée par Jérôme, et rien dans le jeu
+> ne la lit encore.** Ce document dit ce qu'elle est, où elle est, comment on la lit et ce
+> qu'il reste à faire.
+
+## 1. Ce que c'est
+
+Le jeu est fait d'îles et d'étapes. Jusqu'ici, une étape disait sa notion dans une phrase
+libre (« les fractions égales »), et les liens entre étapes étaient dessinés à la main sur la
+carte, pour vingt îles seulement. Le 4 décembre, Jérôme a tranché : **trois couches
+séparées**.
+
+| Couche | Ce que c'est | Où |
+|---|---|---|
+| **Les notions** | Une liste de notions, chacune avec sa discipline, son domaine, le cycle où le programme la place, et les notions à avoir rencontrées avant. | `jeu-physique/src/notions/` |
+| **Les étapes** | Chaque étape déclare les notions qu'elle touche. Les liens entre étapes **se déduisent** : même notion, notion qui en prépare une autre, pont. On ne les écrit plus à la main. | `src/notions/etapes.js` |
+| **Le parcours d'un enfant** | Il part d'une question ou de l'endroit où l'enfant en est. Le niveau n'est qu'un point de départ, jamais une barrière. | pas encore écrit (journal de l'enfant, `REGISTRE-ET-JOURNAL.md`) |
+
+La carte **n'a pas de limite** : du cycle 2 à bac + 3, et jusqu'aux premiers calculs de la
+physique moderne. Elle s'écrit **en anneaux** :
+
+| Anneau | Cycles | Ce qu'on attend | État au 4 décembre |
+|---|---|---|---|
+| 1 | C2, C3, C4 | complet, accroché aux étapes du jeu | **fait** : 273 notions, toutes touchées par une étape (sauf le socle du cycle 2 : lire, additionner, multiplier) |
+| 2 | 2de, 1re, Tle, maths expertes | complet, accroché aux étapes du jeu ou de l'ébauche | **fait** : 270 notions, toutes touchées par une étape sur la carte ou dans la brume |
+| 3 | bac + 1 à bac + 3 | un horizon : les grandes idées, peu de détail, pour que les ponts existent déjà | **esquissé** : 216 notions, une par étape du grand large de l'ébauche |
+
+Au total : **759 notions**, **87 ponts**, **374 étapes** sur la carte du jeu et **430** dans la
+brume de l'ébauche, toutes accrochées. L'outil donne le compte à jour (§ 4).
+
+## 2. Où c'est écrit
+
+Tout est dans `jeu-physique/src/notions/`. Rien n'y touche à l'écran.
+
+| Fichier | Contenu |
+|---|---|
+| `vocabulaire.js` | Les mots permis : six disciplines (dont le vivant et la Terre, **réservées, vides**), les domaines de chacune, les dix cycles, les anneaux. |
+| `maths.js`, `physique.js`, `chimie.js`, `informatique.js` | Les notions, une par ligne : `[clé, nom, domaine, cycle, avant]`. |
+| `ponts.js` | Les ponts entre disciplines : `[clé, clé, phrase]`. La phrase dit pourquoi c'est la même idée vue d'une autre île. |
+| `etapes.js` | Les 374 étapes dessinées sur la carte du jeu, et les notions que chacune touche (une à quatre, la principale d'abord). |
+| `etapes-en-brume.js` | Les 430 étapes des 44 îles encore dans la brume (lues dans l'ébauche par `etapesDeLEbauche()` de `outils/ocean/fabriquer.mjs`). Le jour où une île sort de la brume, ses lignes passent dans `etapes.js` telles quelles. |
+| `notions.js` | L'assemblage et les fonctions : `notionsDeLEtape`, `etapesDeLaNotion`, `voisinesDeLEtape`, `avantTout`, `pontsDeLaNotion`, `controler`. |
+| `notions.test.js` | Les essais : aucun défaut, toutes les étapes déclarées et aucune en trop, les fonctions sur des exemples relisibles. |
+
+Et l'outil : `jeu-physique/outils/notions/notions.mjs`, lancé par `npm run notions`.
+
+## 3. Les règles
+
+1. **Une clé est pour toujours.** Minuscules, chiffres et tirets (`fraction-part`,
+   `loi-d-ohm`). On ajoute, on ne renomme pas : le jour où le journal d'un enfant dira
+   « a rencontré `fraction-part` », la clé devra encore vouloir dire la même chose.
+2. **Le cycle vise le programme, il ne ferme rien.** `suite-arithmetique` est en 1re parce que
+   le programme la nomme en 1re ; le jeu la fait jouer en CM2 (« Toujours la même marche »),
+   et c'est voulu. Le niveau d'une étape (P, C, L) et le cycle d'une notion sont deux
+   choses.
+3. **« Avant » est une aide, pas un verrou.** Zéro à trois notions par ligne, celles qu'il
+   vaut mieux avoir croisées d'abord. Le contrôle refuse les boucles (A avant B et B avant A).
+   Une notion peut citer une notion d'une autre discipline : la proportionnalité avant la loi
+   de Hooke, la décroissance exponentielle avant la demi-vie.
+4. **Un pont relie deux disciplines, ou deux domaines**, jamais deux notions d'un même
+   rayon. Sa phrase est relue comme une carte : un nombre cité est vérifié (le voyageur de
+   commerce : 19!/2 tournées pour vingt villes, soixante millions de milliards).
+5. **Une étape touche une à quatre notions**, la principale d'abord. Elle ne redit pas les
+   « avant » de ses notions.
+6. **Les anneaux 1 et 2 sont accrochés** : chaque notion y est touchée par une étape, sur la
+   carte ou dans la brume. Seul le socle du cycle 2 en est dispensé. L'anneau 3 est un
+   horizon : ses notions peuvent attendre.
+7. **Le contrôle est la règle.** `controler()` rend la liste des défauts ; l'essai exige
+   qu'elle soit vide. Ce qu'il vérifie : clés bien formées et uniques, domaine et cycle du
+   vocabulaire, « avant » connus et sans boucle, ponts bien formés et jamais doublés, étapes
+   avec des notions connues, aucune étape à la fois sur la carte et dans la brume, anneaux 1
+   et 2 accrochés.
+
+## 4. Lire la carte depuis le terminal
+
+Depuis `jeu-physique/` (Node 24, comme pour les essais) :
+
+    npm run notions                        le bilan, par discipline et par cycle, et ce qui manque
+    npm run notions -- etape air1          ce qu'une étape touche, et ses voisines déduites
+    npm run notions -- notion logarithme   une notion : ses « avant », ce qu'elle ouvre, ses étapes, ses ponts
+    npm run notions -- cherche pression    les notions dont le nom ou la clé contient un mot
+    npm run notions -- controle            les défauts (rien = tout va bien)
+
+Les voisines d'une étape disent pourquoi elles le sont : *même notion*, *ouvre sur* (une
+notion de l'étape prépare une notion de l'autre), *s'appuie sur* (l'inverse), *pont vers*.
+Exemple : `air1` (le verre retourné) n'a sa notion qu'à elle, mais `air2` et `air7` s'appuient
+dessus ; `coeur2` (mille dés, la demi-vie) a un pont vers `circuit10` (le condensateur qui
+se vide) : même courbe.
+
+## 5. Ce que Jérôme est invité à relire
+
+- **Les ponts** (`ponts.js`, 87 phrases) : c'est là qu'est son pari (« des notions d'après le
+  bac se relient bien plus tôt »). Chaque phrase se lit seule ; en retirer, en demander.
+- **Les cycles** des notions que le jeu fait jouer tôt : suites (1re), vecteurs (2de), inertie
+  (2de), pression dans un liquide (1re), capacité thermique (1re). Ils sont justes au regard
+  des programmes ; la question est de savoir si on veut les afficher à l'enfant.
+- **L'horizon** (anneau 3) : 216 notions, une par étape du grand large de l'ébauche. Il peut
+  rester tel quel longtemps.
+- **Les deux disciplines vides** : le vivant, la Terre et l'Univers. Leur place est réservée
+  dans le vocabulaire ; aucune notion n'y est écrite. Elles viendront.
+
+## 6. Ce qui vient ensuite
+
+1. **Le catalogue du matériel des expériences** (décision 5 du 4 décembre) : à partir des 98
+   fiches du moule qui portent un « à refaire », dont 14 « avec un adulte ». Même esprit :
+   un fichier de données, un contrôle, un outil.
+2. **Le jeu lit la carte** : sur la fiche d'une île, les étapes voisines déduites ; sur la
+   carte, les liens entre îles tirés des ponts à la place des 31 liens écrits à la main dans
+   `src/carte/monde.js` (gardés en attendant).
+3. **Le journal de l'enfant** note les notions rencontrées, pas seulement les étapes : la
+   troisième couche.
+4. **L'outil « on arrive avec une question, un parcours est proposé »** : une recherche dans
+   la carte (`cherche`, puis `avantTout`), avec ou sans IA pour lire la question. Plus tard.
+5. Les cartes du **collège** : archipel par archipel, un par semaine, en commençant par celui
+   que Jérôme choisit. Les étapes du collège ont maintenant leurs notions : c'est ce qui dit
+   lesquelles vont ensemble.
+
+## 7. Comment ajouter
+
+- **Une notion** : une ligne dans le fichier de sa discipline, dans le bon rayon ; une clé
+  neuve ; au plus trois « avant » ; puis `npm run notions -- controle`.
+- **Une étape** : sa ligne dans `etapes.js` dès qu'elle est dessinée sur la carte (l'essai
+  échoue tant qu'elle manque). Si elle sort de la brume, déplacer sa ligne depuis
+  `etapes-en-brume.js`.
+- **Un pont** : `[clé, clé, phrase]` dans `ponts.js`, entre deux disciplines ou deux domaines,
+  phrase de 20 à 220 caractères, chaque nombre vérifié.
+- **Une discipline** (le vivant, la Terre) : ses domaines dans `vocabulaire.js`, son fichier,
+  sa ligne dans `LIGNES` de `notions.js`.

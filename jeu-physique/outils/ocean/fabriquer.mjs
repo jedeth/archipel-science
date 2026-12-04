@@ -60,6 +60,21 @@ function lireLEbauche() {
   return new Function(code + rendre)();
 }
 
+/*
+  Toutes les étapes de l'ébauche, pour la carte des notions (src/notions/etapes-en-brume.js) :
+  { "pente1": { ile, titre, notion, niveau }, … }. Les six îles déjà dans le jeu n'y sont pas,
+  leurs étapes sont dans src/carte/episodes.js.
+*/
+export function etapesDeLEbauche() {
+  const e = lireLEbauche();
+  const toutes = Object.assign({}, e.MATHS, e.PHYSIQUE, e.CHIMIE, e.EXPERTS, e.MATHS_LARGE, e.PHYS_LARGE, e.CHIM_LARGE, e.MACHINES);
+  const etapes = {};
+  for (const [cle, ile] of Object.entries(toutes)) {
+    ile.etapes.forEach(([titre, notion, niveau], i) => { etapes[cle + (i + 1)] = { ile: cle, titre, notion, niveau }; });
+  }
+  return etapes;
+}
+
 // Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.
 const ecrire = (valeur) => JSON.stringify(valeur);
 
