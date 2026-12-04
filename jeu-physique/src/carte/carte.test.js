@@ -133,11 +133,11 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : sept étapes ouvertes, une par île qui a une étape à jouer", () => {
-    // Les six îles des Nombres et les trois des Formes n'en ont pas : leurs étapes sont
-    // en construction.
+  it("au tout début : huit étapes ouvertes, une par île qui a une étape à jouer", () => {
+    // Cinq îles des Nombres et les trois des Formes n'en ont pas : leurs étapes sont en
+    // construction. « Les parts du gâteau » en a une : sa première.
     const etats = etatsDuJeu([]);
-    expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["air1", "c1", "ep1", "m1", "p1", "v1", "x1"]);
+    expect(Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort()).toEqual(["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1"]);
   });
 
   it("sur l'île des parenthèses, la forme canonique est un embranchement après la huitième étape", () => {
@@ -274,14 +274,30 @@ describe("l'archipel « Les Nombres »", () => {
     }
   });
 
-  it("toutes leurs étapes sont en construction, aucune n'est ouverte", () => {
+  it("hors « Les parts du gâteau », toutes leurs étapes sont en construction, aucune n'est ouverte", () => {
     const etats = etatsDuJeu([]);
-    for (const ligne of LIGNES_DES_NOMBRES) {
+    for (const ligne of LIGNES_DES_NOMBRES.filter((l) => l.cle !== "parts")) {
       for (const episode of ligne.episodes) {
         expect(estEnConstruction(episode.id), episode.id).toBe(true);
         expect(etats[episode.id], episode.id).toBe("envue");
       }
     }
+  });
+
+  it("sur « Les parts du gâteau », la première étape est ouverte, et les cinq du primaire s'ouvrent l'une après l'autre", () => {
+    const auDebut = etatsDuJeu([]);
+    expect(auDebut.parts1).toBe("ouvert");
+    for (let numero = 2; numero <= 8; numero++) expect(auDebut["parts" + numero], "parts" + numero).toBe("envue");
+    // Une étape traversée ouvre la suivante, et seulement elle.
+    const apresDeux = etatsDuJeu(["parts1", "parts2"]);
+    expect(apresDeux.parts1).toBe("traverse");
+    expect(apresDeux.parts2).toBe("traverse");
+    expect(apresDeux.parts3).toBe("ouvert");
+    expect(apresDeux.parts4).toBe("envue");
+    // Après la cinquième, la sixième reste fermée : elle est en construction.
+    const apresCinq = etatsDuJeu(["parts1", "parts2", "parts3", "parts4", "parts5"]);
+    expect(apresCinq.parts5).toBe("traverse");
+    for (let numero = 6; numero <= 8; numero++) expect(apresCinq["parts" + numero], "parts" + numero).toBe("envue");
   });
 
   it("les six îles ont la même couleur, lisible à côté du cerne orange des étapes ouvertes", () => {

@@ -148,15 +148,16 @@ try:
         # les stations A1, A2 et B3. Les onze étapes des parenthèses n'y sont pas : sans
         # l'appli de la famille, la liste nomme l'île, sans ses cartes, et ne compte pas ses
         # étapes. Les onze étapes en construction de l'île de l'air n'y sont pas non plus.
-        print("  46 cartes d'étape, l'album, plus trois à l'essai :", page.locator("button.carte").count() == 50)
+        # 51 depuis le 2 décembre au soir : les cinq étapes du primaire de « Les parts du gâteau ».
+        print("  51 cartes d'étape, l'album, plus trois à l'essai :", page.locator("button.carte").count() == 55)
         # La ligne du numéro est écrite en capitales par la feuille de style : on compare en minuscules.
         print("  elle dit ce qui est traversé :", t.lower().count("· traversé") == 7)
-        print("  elle dit ce que l'appareil retient :", "7 sur 46" in t)
+        print("  elle dit ce que l'appareil retient :", "7 sur 51" in t)
         print("  elle nomme l'île des parenthèses, sans ses cartes :", "Cette île se joue dans l'appli de la famille." in t and "Le champ coupé en deux" not in t)
         page.locator("button", has_text="Effacer le parcours").click()
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
-        print("  tout est effacé :", "0 sur 46" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
+        print("  tout est effacé :", "0 sur 51" in texte() and json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CARNET))["traverses"] == [])
         page.locator("button", has_text="La carte").click()
         page.wait_for_timeout(400)
         print("  retour à la carte, redevenue grise :", page.locator("button.etape").count() == 68 and page.locator("button.etape[aria-label$='traversé']").count() == 0)
@@ -270,13 +271,13 @@ try:
         page.locator("header.barre button", has_text="Liste").click()
         page.wait_for_timeout(300)
         t = texte()
-        print("  la liste compte les étapes du laboratoire :", "8 sur 46" in t and "11 cartes sur 49" in t)
+        print("  la liste compte les étapes du laboratoire :", "8 sur 51" in t and "11 cartes sur 49" in t)
         page.locator("button", has_text="Effacer le parcours").click()
         print("  la confirmation prévient pour les cartes :", "ton Chimiodex ne gardera que ses cartes de départ" in texte())
         page.locator("button", has_text="Oui, effacer").click()
         page.wait_for_timeout(200)
         gardees = json.loads(page.evaluate("(cle) => window.localStorage.getItem(cle)", CLE_DU_CHIMIODEX))["cartes"]
-        print("  tout effacer rend les cinq cartes de départ :", "0 sur 46" in texte() and gardees == DEPART, gardees)
+        print("  tout effacer rend les cinq cartes de départ :", "0 sur 51" in texte() and gardees == DEPART, gardees)
 
         # Sur un écran large.
         page.set_viewport_size({"width": 1280, "height": 800})

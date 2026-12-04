@@ -125,7 +125,8 @@
     <section>
       <h3>Ce qu'on y fera</h3>
       <p>{ile.jeu}</p>
-      <p class="petit">Ce sera {FAMILLES[ile.famille]}.</p>
+      <!-- « Ce sera » tant que rien ne se joue sur l'île ; « C'est » dès qu'une étape se joue. -->
+      <p class="petit">{construites > 0 ? "C'est" : "Ce sera"} {FAMILLES[ile.famille]}.</p>
     </section>
   {/if}
 

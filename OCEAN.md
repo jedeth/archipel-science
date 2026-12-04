@@ -4,6 +4,7 @@ Ce document complète `CARTE.md`, `CARTE-MAQUETTE.md` et `LIGNE-AIR.md`.
 Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
+Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
 
 ---
 
@@ -28,7 +29,7 @@ Un bouton « Océan » s'ajoute dans la barre de la carte. Il ouvre un écran à
 
 Sur la fiche d'une île, une carte gagnée se montre de face. On la touche, elle s'ouvre en grand, on la retourne pour lire la règle. Une carte pas encore gagnée reste de dos : la toucher dit à quelle étape elle se gagne.
 
-Une carte se gagne quand son étape est traversée. Aujourd'hui une seule peut l'être : « Le verre retourné », l'étape 1 de l'île « Le poids de l'air ».
+Une carte se gagne quand son étape est traversée. Aujourd'hui six peuvent l'être : « Le verre retourné », l'étape 1 de l'île « Le poids de l'air », et les cinq cartes du primaire de l'île « Les parts du gâteau ».
 
 ## 3. Les quatre mers
 
@@ -45,9 +46,9 @@ Depuis le 2 décembre, une île préparée est dans l'un de ces trois états :
 
 | État | Ce que ça veut dire | Îles |
 |---|---|---|
-| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 7 |
-| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 6 |
-| En préparation | elle n'existe que dans l'océan | 25 |
+| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 8 |
+| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 8 |
+| En préparation | elle n'existe que dans l'océan | 22 |
 
 L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas.
 
@@ -57,7 +58,7 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 
 | Archipel | Île | Sujet | Étapes | Cartes |
 |---|---|---|---|---|
-| Les Nombres | Les parts du gâteau, **dessinée** | les fractions | 8 | 5 |
+| Les Nombres | Les parts du gâteau, **sur la carte** | les fractions | 8 | 5 |
 | Les Nombres | Sous zéro, **dessinée** | les nombres relatifs | 7 | 4 |
 | Les Nombres | La même recette, **dessinée** | la proportionnalité | 8 | 3 |
 | Les Nombres | Les briques, **dessinée** | multiples, diviseurs, nombres premiers | 8 | 4 |
@@ -173,5 +174,5 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
    Dans six de ces archipels, une île est déjà sur la carte, dans « Les premières îles ». Il faudra décider si elle rejoint la région de son archipel. Pour Les Formes, « La mesure » est restée avec les premières îles : c'est un choix de Claude, à valider.
 
    Avec trois onglets, la rangée dépasse déjà la largeur d'un téléphone : elle glisse. Avec les quatorze archipels, il faudra autre chose. C'est le moment de construire la carte « en mers, puis archipels, puis îles ».
-2. Construire les étapes, une par une, sur feu vert de Jérôme. L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
+2. Construire les étapes, île par île, sur feu vert de Jérôme. **Les cinq étapes du primaire de « Les parts du gâteau » : faites le 2 décembre**, c'est le moule des suivantes (`LIGNE-PARTS.md`). L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
 3. Amener les 77 autres cartes au cran 2.
