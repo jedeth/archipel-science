@@ -1,0 +1,662 @@
+// serveur.js — le serveur, et il fait exprès de faire peu.
+//
+// Rôle : trois responsabilités, pas une de plus. Reconnaître un compte
+// (identifiant + mot de passe, et depuis la tranche sécurité un second
+// facteur la première fois sur un appareil inconnu : voir outils/securite.js),
+// rendre le fichier de progression du compte connecté, l'enregistrer. Il ne
+// génère aucun exercice et ne corrige rien : tout cela vit dans client/js,
+// dans le navigateur.
+//
+// L'ORDRE DES MONTAGES EST LA SÉCURITÉ : ce qui est monté avant la garde est
+// public, tout ce qui vient après exige une session. Ne pas déplacer.
+//
+// Dernier fichier du chemin de lecture : on le comprend mieux quand on sait
+// ce que le client attend de lui (voir client/js/stockage.js).
+
+import express from 'express';
+import cookieSession from 'cookie-session';
+import bcrypt from 'bcryptjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+// Les niveaux sont des données pures, sans DOM : le serveur les lit pour
+// valider un devoir. Le registre des gestes (par graphe.js) lui dit quels
+// codes existent et quels gabarits entraînent un geste, pour réinitialiser.
+import { NIVEAUX } from './client/js/gabarits.js';
+import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
+import { VERSION_PROGRESSION } from './client/js/migration.js';
+import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
+import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
+import {
+  verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
+  genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
+} from './outils/securite.js';
+
+const RACINE = path.dirname(fileURLToPath(import.meta.url));
+const CLIENT = path.join(RACINE, 'client');
+// La page parent vit HORS du dossier servi statiquement : sinon un élève
+// l'obtiendrait par un chemin encodé (/parent%2Ehtml), qu'express.static
+// décode mais qu'une garde sur le chemin brut ne reconnaît pas.
+const PRIVE = path.join(RACINE, 'prive');
+const MINUTE = 60 * 1000;
+/** La durée d'une session sans activité : une heure. */
+const DUREE_SESSION = 60 * MINUTE;
+// ── Le second facteur (tranche sécurité) ──
+/**
+ * Le cookie qui dit « cet appareil est connu » : UN PAR COMPTE (« appareil_come »,
+ * « appareil_saul »), pour qu'un téléphone partagé entre deux enfants reste
+ * connu pour chacun ; 400 jours, le plafond des navigateurs, reposé à chaque connexion.
+ */
+const nomCookieAppareil = (identifiant) => `appareil_${identifiant}`;
+/** Après cinq TOTP faux, le compte attend dix minutes (compteur dans le fichier des comptes, pas dans un cookie). */
+const BLOCAGE_TOTP = 10 * MINUTE;
+const DUREE_COOKIE_APPAREIL = 400 * 24 * 60 * MINUTE;
+/** Entre le mot de passe juste et le second facteur, on attend au plus dix minutes. */
+const DUREE_PRE_SESSION = 10 * MINUTE;
+/** Un code d'autorisation d'appareil vit dix minutes, et meurt au cinquième mauvais essai. */
+const DUREE_CODE = 10 * MINUTE;
+const ESSAIS_MAX = 5;
+
+/**
+ * Lit data/appareils.json : { appareils: [...], codes: [...] }. Absent ou
+ * abîmé : vide (on ne plante pas : on redemandera un second facteur).
+ */
+export function lireAppareils(chemin) {
+  try {
+    const lu = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    return { appareils: Array.isArray(lu.appareils) ? lu.appareils : [], codes: Array.isArray(lu.codes) ? lu.codes : [] };
+  } catch {
+    return { appareils: [], codes: [] };
+  }
+}
+
+/** Écrit data/appareils.json, en purgeant les codes expirés. */
+export function ecrireAppareils(chemin, fichier, maintenant) {
+  const codes = fichier.codes.filter((c) => Date.parse(c.expireLe) > maintenant);
+  ecrireAtomique(chemin, JSON.stringify({ appareils: fichier.appareils, codes }, null, 2));
+}
+
+/**
+ * La valeur d'un cookie de la requête, par son nom ; undefined s'il n'y est
+ * pas ou s'il est mal encodé (Express ne parse pas les cookies sans module ;
+ * un cookie abîmé ne doit pas faire un 500 : il vaut « absent »).
+ */
+function cookieDe(req, nom) {
+  for (const morceau of String(req.headers.cookie ?? '').split(';')) {
+    const [cle, ...reste] = morceau.trim().split('=');
+    if (cle !== nom) continue;
+    try { return decodeURIComponent(reste.join('=')); } catch { return undefined; }
+  }
+  return undefined;
+}
+
+/** Un texte pour le journal : tronqué, sans saut de ligne (rien ne doit pouvoir y forger une ligne). */
+const pourJournal = (texte) => String(texte ?? '?').replace(/[\r\n\t]/g, ' ').slice(0, 40);
+
+/** Lit un fichier de devoirs ; un tableau vide s'il n'existe pas ou n'est pas un tableau. */
+export function lireDevoirs(chemin) {
+  if (!fs.existsSync(chemin)) return [];
+  try {
+    const liste = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    return Array.isArray(liste) ? liste : [];
+  } catch {
+    return []; // fichier abîmé : on repart d'une liste vide plutôt que de planter
+  }
+}
+
+/** Les compétences des niveaux donnés (par leur numéro). */
+function competencesDesNiveaux(niveaux) {
+  return NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences);
+}
+
+/**
+ * Valide le corps d'un devoir à la création.
+ * Reçoit : le corps de la requête. Renvoie : une chaîne d'erreur, ou null si
+ * tout va bien. Les niveaux doivent exister, les compétences (optionnelles)
+ * appartenir à ces niveaux, le nombre aller de 1 à 100, la date être
+ * AAAA-MM-JJ et lisible.
+ */
+function erreurDevoir(corps) {
+  if (!corps || typeof corps !== 'object') return 'Un devoir est un objet JSON.';
+  const { niveaux, competences, nombre, echeance } = corps;
+  const numeros = NIVEAUX.map((n) => n.numero);
+  if (!Array.isArray(niveaux) || niveaux.length === 0 || !niveaux.every((n) => numeros.includes(n))) return 'Il faut au moins un niveau connu.';
+  if (competences !== undefined && competences !== null) {
+    const admises = competencesDesNiveaux(niveaux);
+    if (!Array.isArray(competences) || competences.length === 0 || !competences.every((c) => admises.includes(c))) return 'Les compétences doivent être celles des niveaux choisis.';
+  }
+  if (!Number.isInteger(nombre) || nombre < 1 || nombre > 100) return 'Le nombre d’exercices va de 1 à 100.';
+  if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance) || Number.isNaN(Date.parse(`${echeance}T12:00:00`))) return 'La date doit être AAAA-MM-JJ.';
+  return null;
+}
+
+/**
+ * Un identifiant sert de nom de fichier (data/progression/<identifiant>.json) :
+ * lettres minuscules, chiffres, - et _ seulement, 32 caractères au plus.
+ * Ainsi « ../comptes » ne peut jamais devenir un chemin.
+ */
+export const IDENTIFIANT_VALIDE = /^[a-z0-9_-]{1,32}$/;
+
+/** Lit data/comptes.json ; une liste vide s'il n'existe pas encore. */
+export function lireComptes(chemin) {
+  if (!fs.existsSync(chemin)) return [];
+  return JSON.parse(fs.readFileSync(chemin, 'utf8'));
+}
+
+/**
+ * Écrit dans un fichier temporaire puis renomme. Le renommage est atomique :
+ * on ne lit jamais un fichier à moitié écrit, même si le serveur s'arrête
+ * au milieu de l'écriture.
+ */
+export function ecrireAtomique(chemin, contenu) {
+  const temporaire = `${chemin}.${process.pid}.tmp`;
+  fs.writeFileSync(temporaire, contenu);
+  fs.renameSync(temporaire, chemin);
+}
+
+/**
+ * Construit l'application Express, sans l'écouter : les tests la lancent
+ * sur un port libre, le démarrage en bas de ce fichier sur le port voulu.
+ * Reçoit : { dossierData, secret, nomAppProvisoire, enProduction, delaiEchecMs,
+ *           horloge } (horloge : l'heure courante en ms, injectable par les tests).
+ * Renvoie : l'application.
+ */
+export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null }) {
+  const cheminComptes = path.join(dossierData, 'comptes.json');
+  const dossierProgression = path.join(dossierData, 'progression');
+  fs.mkdirSync(dossierProgression, { recursive: true });
+  const cheminProgression = (identifiant) => path.join(dossierProgression, `${identifiant}.json`);
+  const dossierDevoirs = path.join(dossierData, 'devoirs');
+  fs.mkdirSync(dossierDevoirs, { recursive: true });
+  const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
+  // Le journal du jeu de sciences (chantier 3) : un fichier par enfant, une ligne par fait.
+  const dossierJournal = path.join(dossierData, 'journal');
+  fs.mkdirSync(dossierJournal, { recursive: true });
+  const cheminJournal = (compte) => path.join(dossierJournal, `${compte}.jsonl`);
+  const lireJournal = (compte) => (fs.existsSync(cheminJournal(compte)) ? fs.readFileSync(cheminJournal(compte), 'utf8') : '');
+  const cheminAppareils = path.join(dossierData, 'appareils.json');
+
+  const app = express();
+  app.set('trust proxy', 1); // derrière Traefik : adresse source et cookie Secure corrects
+  app.use(express.json({ limit: '1mb' }));
+  // La session est un cookie signé qui porte { identifiant, role } : aucun
+  // magasin côté serveur, les connexions survivent aux redémarrages. Elle
+  // dure UNE HEURE sans activité : une adresse restée dans le navigateur ne
+  // rouvre pas le jeu le lendemain sans mot de passe (demande de Jérôme).
+  app.use(cookieSession({
+    name: 'session',
+    secret,
+    httpOnly: true,
+    secure: enProduction,
+    sameSite: 'strict',
+    maxAge: DUREE_SESSION,
+  }));
+  // Prolonger la session à chaque visite (elle « glisse ») : cookie-session
+  // ne renvoie le cookie que si la session change, d'où cette minute courante
+  // qui change… une fois par minute. Le cookie repart alors pour une heure.
+  const marquerVu = (req) => { req.session.vu = Math.floor(horloge() / MINUTE); };
+  app.use((req, res, next) => {
+    if (req.session.identifiant) marquerVu(req);
+    next();
+  });
+
+  // ── Public ────────────────────────────────────────────────────────────────
+  app.get('/connexion', (req, res) => res.sendFile(path.join(CLIENT, 'connexion.html')));
+  app.get('/style.css', (req, res) => res.sendFile(path.join(CLIENT, 'style.css')));
+
+  /** Ouvre la session d'un compte : c'est la seule porte. */
+  const ouvrirSession = (req, compte) => {
+    delete req.session.enAttente;
+    req.session.identifiant = compte.identifiant;
+    req.session.role = compte.role;
+    marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
+  };
+  /** Pose (ou repose) le cookie d'appareil du compte : signé, quatre cents jours, aux mêmes drapeaux que la session. */
+  const poserCookieAppareil = (res, identifiant, id) => {
+    res.cookie(nomCookieAppareil(identifiant), signerAppareil(id, secret), { httpOnly: true, secure: enProduction, sameSite: 'strict', maxAge: DUREE_COOKIE_APPAREIL, path: '/' });
+  };
+  /** L'id d'appareil que ce navigateur présente pour un compte, s'il est signé juste. */
+  const idAppareilPour = (req, identifiant) => lireCookieAppareil(cookieDe(req, nomCookieAppareil(identifiant)), secret);
+  /** Un échec attend un peu et se note dans le journal : fail2ban peut s'en servir. */
+  const echec = async (req, res, message, quoi, qui, complement = {}) => {
+    console.warn(`${quoi} pour « ${pourJournal(qui)} » depuis ${req.ip}`);
+    await new Promise((r) => setTimeout(r, delaiEchecMs));
+    res.status(401).json({ erreur: message, ...complement });
+  };
+  /** Un parent a-t-il activé son code d'application ? */
+  const totpConfigure = (compte) => compte.role === 'parent' && typeof compte.totp?.secret === 'string';
+
+  app.post('/api/connexion', async (req, res) => {
+    const { identifiant, motDePasse } = req.body ?? {};
+    // On ne relit les comptes que si l'identifiant a une forme acceptable, et
+    // on les relit à chaque fois : le script outils/compte.js agit sans redémarrage.
+    const compte = typeof identifiant === 'string' && IDENTIFIANT_VALIDE.test(identifiant)
+      ? lireComptes(cheminComptes).find((c) => c.identifiant === identifiant)
+      : null;
+    if (!(compte && typeof motDePasse === 'string' && await bcrypt.compare(motDePasse, compte.hachage))) {
+      return echec(req, res, 'Identifiant ou mot de passe incorrect.', 'Connexion refusée', identifiant);
+    }
+    // Le mot de passe est juste. SEULEMENT MAINTENANT on regarde le cookie
+    // d'appareil de ce compte : il ne dit rien à qui n'a pas le mot de passe.
+    const maintenant = horloge();
+    const fichier = lireAppareils(cheminAppareils);
+    const idAppareil = idAppareilPour(req, compte.identifiant);
+    const appareil = idAppareil ? fichier.appareils.find((a) => a.id === idAppareil && a.compte === compte.identifiant) : null;
+    if (appareil) {
+      // Appareil connu pour CE compte : on entre, et le cookie repart pour quatre cents jours.
+      appareil.dernierUsage = new Date(maintenant).toISOString();
+      ecrireAppareils(cheminAppareils, fichier, maintenant);
+      poserCookieAppareil(res, compte.identifiant, appareil.id);
+      ouvrirSession(req, compte);
+      return res.json({ identifiant: compte.identifiant, role: compte.role });
+    }
+    if (compte.role === 'parent' && !totpConfigure(compte)) {
+      // Un parent qui n'a pas encore activé son code d'application entre comme
+      // avant la tranche sécurité : la mise à jour n'enferme personne dehors.
+      // Sa page lui dira de l'activer (avertissement dans /api/compte).
+      ouvrirSession(req, compte);
+      return res.json({ identifiant: compte.identifiant, role: compte.role });
+    }
+    // Appareil inconnu : pas de session, une pré-session de dix minutes dans le
+    // cookie signé (la garde ne regarde que `identifiant` : rien ne s'ouvre),
+    // et on dit au client quel second facteur demander.
+    req.session.enAttente = { identifiant: compte.identifiant, role: compte.role, essais: 0, expire: maintenant + DUREE_PRE_SESSION };
+    res.json({ secondFacteur: compte.role === 'parent' ? 'totp' : 'code' });
+  });
+
+  /**
+   * La seconde étape : le code d'autorisation (élève) ou le TOTP / un code de
+   * secours (parent). Réussi : l'appareil est créé et devient de confiance,
+   * la session s'ouvre. Cinq échecs : on recommence depuis le mot de passe.
+   */
+  app.post('/api/connexion/second-facteur', async (req, res) => {
+    const maintenant = horloge();
+    const attente = req.session.enAttente;
+    if (!attente) {
+      // Pas de pré-session (un onglet de connexion oublié, ou une session déjà
+      // ouverte dans ce navigateur) : on refuse sans toucher à la session.
+      return res.status(401).json({ erreur: 'Recommence depuis le mot de passe.', recommencer: true });
+    }
+    if (attente.expire < maintenant) {
+      delete req.session.enAttente;
+      return res.status(401).json({ erreur: 'Trop tard : recommence depuis le mot de passe.', recommencer: true });
+    }
+    // Le code tel que l'humain l'a tapé : « 123 456 » (comme il s'affiche chez le parent) vaut « 123456 ».
+    const code = typeof req.body?.code === 'string' ? req.body.code.replace(/\s+/g, '') : '';
+    const comptes = lireComptes(cheminComptes);
+    const compte = comptes.find((c) => c.identifiant === attente.identifiant);
+    let ok = false;
+    let bloque = false;
+    if (compte && attente.role === 'parent' && totpConfigure(compte)) {
+      // Cinq TOTP faux : le compte attend dix minutes. Le compteur est dans le
+      // FICHIER des comptes, pas dans le cookie : rejouer la pré-session ou
+      // envoyer des requêtes en parallèle ne le remet pas à zéro.
+      if (compte.totp.bloqueJusqua && Date.parse(compte.totp.bloqueJusqua) > maintenant) {
+        bloque = true;
+      } else {
+        // Le TOTP de l'instant (± trente secondes), jamais deux fois le même pas…
+        const v = verifierTotp(compte.totp.secret, code, { maintenant, dernierPas: compte.totp.dernierPas ?? 0 });
+        if (v.ok) {
+          compte.totp.dernierPas = v.pas; // écrit AVANT de répondre : le rejeu est refusé même si tout redémarre
+          ok = true;
+        } else if (!/^\d{6}$/.test(code)) {
+          // … ou un code de secours (jamais six chiffres), consommé. bcrypt en
+          // asynchrone : huit comparaisons ne doivent pas geler le serveur.
+          for (let i = 0; i < (compte.codesSecours ?? []).length && !ok; i++) {
+            if (await bcrypt.compare(code, compte.codesSecours[i])) {
+              compte.codesSecours.splice(i, 1);
+              ok = true;
+            }
+          }
+        }
+        if (ok) {
+          compte.totp.echecs = 0;
+        } else {
+          compte.totp.echecs = (compte.totp.echecs ?? 0) + 1;
+          if (compte.totp.echecs >= ESSAIS_MAX) {
+            compte.totp.bloqueJusqua = new Date(maintenant + BLOCAGE_TOTP).toISOString();
+            compte.totp.echecs = 0;
+          }
+        }
+        ecrireAtomique(cheminComptes, JSON.stringify(comptes, null, 2));
+      }
+    } else if (compte) {
+      // Le code d'autorisation vivant de cet élève, haché dans le fichier.
+      const fichier = lireAppareils(cheminAppareils);
+      const entree = fichier.codes.find((c) => c.compte === compte.identifiant && Date.parse(c.expireLe) > maintenant);
+      if (entree) {
+        if (codesEgaux(hacherCode(code, secret), entree.hachage)) {
+          ok = true;
+          fichier.codes = fichier.codes.filter((c) => c !== entree); // une seule utilisation
+        } else {
+          entree.essais = (entree.essais ?? 0) + 1;
+          if (entree.essais >= ESSAIS_MAX) fichier.codes = fichier.codes.filter((c) => c !== entree); // au cinquième, le code meurt
+        }
+        ecrireAppareils(cheminAppareils, fichier, maintenant); // le compteur d'essais survit à un redémarrage
+      }
+    }
+    if (bloque) {
+      req.session = null;
+      return echec(req, res, 'Trop d’essais : ce compte attend dix minutes.', 'Second facteur bloqué', attente.identifiant, { recommencer: true });
+    }
+    if (!ok) {
+      // Le compteur de la pré-session (dans le cookie signé) guide l'humain ;
+      // ce sont les compteurs dans les fichiers qui arrêtent un attaquant.
+      attente.essais += 1;
+      if (attente.essais >= ESSAIS_MAX) {
+        req.session = null;
+        return echec(req, res, 'Trop d’essais : recommence depuis le mot de passe.', 'Second facteur refusé', attente.identifiant, { recommencer: true });
+      }
+      return echec(req, res, 'Code incorrect.', 'Second facteur refusé', attente.identifiant, { essaisRestants: ESSAIS_MAX - attente.essais });
+    }
+    // Réussi : l'appareil devient de confiance pour ce compte.
+    const fichier = lireAppareils(cheminAppareils);
+    const id = genererIdAppareil();
+    const date = new Date(maintenant).toISOString();
+    fichier.appareils.push({ id, compte: compte.identifiant, nom: nomAppareil(req.get('user-agent')), creeLe: date, dernierUsage: date });
+    ecrireAppareils(cheminAppareils, fichier, maintenant);
+    poserCookieAppareil(res, compte.identifiant, id);
+    ouvrirSession(req, compte);
+    res.json({ identifiant: compte.identifiant, role: compte.role });
+  });
+
+  app.post('/api/deconnexion', (req, res) => {
+    req.session = null;
+    res.json({ ok: true });
+  });
+
+  // ── La garde ──────────────────────────────────────────────────────────────
+  app.use((req, res, next) => {
+    if (req.session.identifiant) return next();
+    if (req.path.startsWith('/api/')) return res.status(401).json({ erreur: 'Non connecté.' });
+    res.redirect('/connexion');
+  });
+
+  // ── Derrière la garde ─────────────────────────────────────────────────────
+
+  // ── La page parent et ses routes (rôle parent) ────────────────────────────
+  const estParent = (req) => req.session.role === 'parent';
+  // La page : un élève qui tape l'adresse retourne au jeu. Le fichier n'étant
+  // pas dans client/, aucun autre chemin ne peut l'atteindre.
+  for (const chemin of ['/parent', '/parent.html']) {
+    app.get(chemin, (req, res) => (estParent(req) ? res.sendFile(path.join(PRIVE, 'parent.html')) : res.redirect('/')));
+  }
+  app.use('/api/parent', (req, res, next) => (estParent(req) ? next() : res.status(403).json({ erreur: 'Réservé au parent.' })));
+  // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève.
+  // Vaut pour toute route qui porte :eleve, donc jamais pour /api/devoirs.
+  app.param('eleve', (req, res, next, eleve) => {
+    const compte = IDENTIFIANT_VALIDE.test(eleve) ? lireComptes(cheminComptes).find((c) => c.identifiant === eleve && c.role === 'eleve') : null;
+    if (!compte) return res.status(404).json({ erreur: 'Élève inconnu.' });
+    next();
+  });
+
+  app.get('/api/parent/eleves', (req, res) => {
+    // La classe aussi : l'aperçu montre au parent l'écran de l'enfant, onglets compris.
+    res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant, ...(c.classe ? { classe: c.classe } : {}) })));
+  });
+
+  // ── Les appareils de confiance (tranche sécurité) ──
+  // Tous les appareils, de tous les comptes, pour la page parent ; jamais un
+  // code (le serveur n'en a que le hachage). `courant` : l'appareil d'où le
+  // parent regarde, pour qu'il sache lequel ne pas retirer par mégarde.
+  app.get('/api/parent/appareils', (req, res) => {
+    const fichier = lireAppareils(cheminAppareils);
+    const courant = idAppareilPour(req, req.session.identifiant); // le cookie du parent, pas celui d'un enfant sur le même navigateur
+    res.json({ appareils: fichier.appareils.map((a) => ({ ...a, courant: a.id === courant && a.compte === req.session.identifiant })) });
+  });
+  app.delete('/api/parent/appareils/:id', (req, res) => {
+    const fichier = lireAppareils(cheminAppareils);
+    const reste = fichier.appareils.filter((a) => a.id !== req.params.id);
+    if (reste.length === fichier.appareils.length) return res.status(404).json({ erreur: 'Appareil inconnu.' });
+    ecrireAppareils(cheminAppareils, { ...fichier, appareils: reste }, horloge());
+    res.json({ ok: true });
+  });
+  // Un code d'autorisation pour un élève : rendu UNE fois, en clair, ici ; le
+  // fichier n'en garde que le hachage. Un nouveau code remplace le précédent.
+  app.post('/api/parent/codes/:eleve', (req, res) => {
+    const maintenant = horloge();
+    const fichier = lireAppareils(cheminAppareils);
+    const code = genererCodeAutorisation();
+    const expireLe = new Date(maintenant + DUREE_CODE).toISOString();
+    fichier.codes = fichier.codes.filter((c) => c.compte !== req.params.eleve);
+    fichier.codes.push({ compte: req.params.eleve, hachage: hacherCode(code, secret), expireLe, essais: 0 });
+    ecrireAppareils(cheminAppareils, fichier, maintenant);
+    res.json({ code, expireLe });
+  });
+
+  app.get('/api/parent/progression/:eleve', (req, res) => {
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.json({});
+    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
+  });
+
+  // Le journal du jeu de sciences d'un enfant, en entier : la page du parent en tire
+  // les étapes traversées, les cartes gagnées et la date du dernier dépôt.
+  app.get('/api/parent/journal/:eleve', (req, res) => res.json(pourLeParent(lireJournal(req.params.eleve))));
+
+  app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.params.eleve))));
+
+  app.post('/api/parent/devoirs/:eleve', (req, res) => {
+    const erreur = erreurDevoir(req.body);
+    if (erreur) return res.status(400).json({ erreur });
+    const { niveaux, competences = null, nombre, echeance } = req.body;
+    const devoir = { id: randomUUID(), niveaux: [...niveaux].sort((a, b) => a - b), competences, nombre, creeLe: new Date().toISOString(), echeance, clos: false };
+    const chemin = cheminDevoirs(req.params.eleve);
+    ecrireAtomique(chemin, JSON.stringify([...lireDevoirs(chemin), devoir], null, 2));
+    res.status(201).json(devoir);
+  });
+
+  app.put('/api/parent/devoirs/:eleve/:id', (req, res) => {
+    const chemin = cheminDevoirs(req.params.eleve);
+    const liste = lireDevoirs(chemin);
+    const devoir = liste.find((d) => d.id === req.params.id);
+    if (!devoir) return res.status(404).json({ erreur: 'Devoir inconnu.' });
+    // Seuls le nombre, l'échéance et la clôture se modifient ; le périmètre est
+    // figé, sinon l'avancement déjà affiché changerait de sens.
+    const { nombre, echeance, clos } = req.body ?? {};
+    if (nombre !== undefined) {
+      if (!Number.isInteger(nombre) || nombre < 1 || nombre > 100) return res.status(400).json({ erreur: 'Le nombre d’exercices va de 1 à 100.' });
+      devoir.nombre = nombre;
+    }
+    if (echeance !== undefined) {
+      if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance)) return res.status(400).json({ erreur: 'La date doit être AAAA-MM-JJ.' });
+      devoir.echeance = echeance;
+    }
+    if (clos !== undefined) devoir.clos = clos === true;
+    ecrireAtomique(chemin, JSON.stringify(liste, null, 2));
+    res.json(devoir);
+  });
+
+  app.delete('/api/parent/devoirs/:eleve/:id', (req, res) => {
+    const chemin = cheminDevoirs(req.params.eleve);
+    const liste = lireDevoirs(chemin);
+    if (!liste.some((d) => d.id === req.params.id)) return res.status(404).json({ erreur: 'Devoir inconnu.' });
+    ecrireAtomique(chemin, JSON.stringify(liste.filter((d) => d.id !== req.params.id), null, 2));
+    res.json({ ok: true });
+  });
+
+  /**
+   * Réinitialise une compétence (sa fenêtre et ses items d'historique) ou tout
+   * (une progression neuve qui garde le nom, le dragon, les défis, les
+   * niveaux ouverts et les étapes dorées de la carte : jamais de perte de ce
+   * qui a été gagné). Réinitialiser une seule compétence ne touche pas
+   * `validees` non plus : l'étape reste dorée, la série repart. `modifieLe` est
+   * daté maintenant, et strictement après l'ancien, pour que l'appareil de
+   * l'enfant reprenne la version du serveur à son prochain enregistrement.
+   * `confirme: true` est exigé : la page confirme deux fois avant d'appeler.
+   */
+  app.post('/api/parent/reinitialiser/:eleve', (req, res) => {
+    const { competence, tout, confirme } = req.body ?? {};
+    if (confirme !== true) return res.status(400).json({ erreur: 'Confirmation requise.' });
+    if (tout !== true && !(typeof competence === 'string' && CODES_GESTES.includes(competence))) return res.status(400).json({ erreur: 'Compétence inconnue.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.json({ ok: true }); // rien à réinitialiser
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : ''; // lu avant d'être remplacé
+    if (tout === true) {
+      // Version 2 (tranche 7) : la physique repart de zéro elle aussi, et aucun
+      // détour vers l'atelier n'est en attente. Ce qui a été gagné reste,
+      // dont `validees` (tranche 18) : recopié tel quel si c'est bien un
+      // objet, vide sinon. Le serveur n'en lit pas le contenu.
+      const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
+      p = {
+        version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
+        niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
+        physique: {}, routage_en_cours: null, validees,
+      };
+    } else {
+      if (p.competences) delete p.competences[competence];
+      // Les items de l'historique joués sur un gabarit qui entraîne ce geste,
+      // toutes familles confondues (le graphe réunit algèbre et physique).
+      p.historique = (p.historique ?? []).filter((t) => !competencesDuGabarit(t.gabarit).includes(competence));
+    }
+    // Strictement après l'ancienne version, même si l'horloge n'a pas bougé.
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, modifieLe: date });
+  });
+
+  // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
+  app.get('/api/devoirs', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.session.identifiant))));
+
+  app.use(express.static(CLIENT));
+
+  // ── Le jeu de physique (tranche 16) ──
+  // Un autre projet de Jérôme (le dépôt APK_math_physique, l'oscillateur harmonique),
+  // assemblé par Vite dans son dossier dist/. On le sert tel quel sous /jeu-physique/,
+  // DERRIÈRE la garde : seuls les comptes de l'appli l'ouvrent (décision du 19/11).
+  // Le dossier vient de la variable JEU_PHYSIQUE (docker-compose.yml le relie, en
+  // lecture seule, au dist/ du projet du jeu) : relancer « npm run build » dans le
+  // projet du jeu suffit à le mettre à jour, sans reconstruire l'appli.
+  // express.static renvoie « /jeu-physique » vers « /jeu-physique/ » : les adresses
+  // relatives du jeu (« ./assets/… ») se lisent alors au bon endroit.
+  if (dossierJeu) app.use('/jeu-physique', express.static(dossierJeu));
+  app.use('/jeu-physique', (req, res) => res.status(404).type('html').send(
+    '<!doctype html><meta charset="utf-8"><title>Jeu de physique</title><p>Le jeu de physique n’est pas encore installé sur ce serveur. <a href="/">Revenir à l’appli</a></p>',
+  ));
+
+  app.get('/api/compte', (req, res) => {
+    const reponse = { identifiant: req.session.identifiant, role: req.session.role, nomAppProvisoire };
+    // La classe d'un élève (« 4e ») : elle décide des modèles physiques montrés.
+    if (req.session.role === 'eleve') {
+      const classe = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant)?.classe;
+      if (classe) reponse.classe = classe;
+    }
+    // Un parent sans code d'application : sa page le lui rappelle en rouge.
+    if (req.session.role === 'parent') {
+      const compte = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant);
+      if (compte && !totpConfigure(compte)) reponse.avertissement = 'totp';
+    }
+    res.json(reponse);
+  });
+
+  app.get('/api/progression', (req, res) => {
+    const chemin = cheminProgression(req.session.identifiant);
+    if (!fs.existsSync(chemin)) return res.json({});
+    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
+  });
+
+  app.put('/api/progression', (req, res) => {
+    const corps = req.body;
+    if (!corps || typeof corps !== 'object' || Array.isArray(corps)) {
+      return res.status(400).json({ erreur: 'Une progression est un objet JSON.' });
+    }
+    // Garde-fou contre le mélange de deux comptes (relecture de la tâche 12) :
+    // la page dit, dans X-Progression-Compte, pour quel compte elle enregistre.
+    // Sur un appareil partagé, l'écran d'un enfant peut rester affiché (autre
+    // onglet, « page précédente ») alors que la session est passée à un autre ;
+    // sans ce contrôle, son enregistrement atterrissait dans le fichier de
+    // l'autre. On refuse AVANT de regarder la base : un 409 rendrait à cette
+    // page la progression du compte connecté, et elle y mêlerait la sienne.
+    // Une page chargée avant cette mise à jour n'envoie pas l'en-tête : elle
+    // passe, comme avant. Le détail est dans client/js/compte-de-la-page.js.
+    const annonce = req.get(ENTETE_DU_COMPTE);
+    if (annonce !== undefined && annonce !== req.session.identifiant) {
+      return res.status(403).json({ erreur: 'autre-compte' });
+    }
+    // Garde-fou contre l'écrasement : le client dit, dans X-Progression-Base,
+    // quelle version (`modifieLe`) il a chargée. Si le fichier a changé depuis
+    // (autre appareil, onglet ancien, chargement raté), on refuse et on rend la
+    // version du serveur, que le client reprend. C'est le SEUL champ de la
+    // progression que le serveur regarde : il ne connaît pas le reste de la
+    // structure, et c'est voulu.
+    const chemin = cheminProgression(req.session.identifiant);
+    if (fs.existsSync(chemin)) {
+      let actuelle = '';
+      try { actuelle = JSON.parse(fs.readFileSync(chemin, 'utf8')).modifieLe ?? ''; } catch { /* fichier illisible : on laisse écrire */ }
+      const base = req.get('X-Progression-Base') ?? '';
+      if (actuelle !== base) return res.status(409).type('json').send(fs.readFileSync(chemin, 'utf8'));
+    }
+    ecrireAtomique(chemin, JSON.stringify(corps, null, 2));
+    res.json({ ok: true });
+  });
+
+  // ── Le journal du jeu de sciences (chantier 3, 04/12/2026) ─────────────────
+  // Le jeu, servi sous /jeu-physique/, tient un journal de faits datés dans le
+  // navigateur. Quand un ÉLÈVE est connecté, il le dépose ici : l'appli le garde
+  // dans data/journal/<compte>.jsonl, une ligne par fait, et rend au jeu les
+  // faits que cet appareil n'a pas encore (ceux d'un autre appareil du même enfant).
+  //
+  // Une seule route fait les deux, le dépôt et la réception : la page envoie
+  //     { faits: [ses faits pas encore déposés], depuis: le rang où elle s'était arrêtée }
+  // et reçoit
+  //     { curseur, faits, encore, reparti, lignes, recus, connus, refuses, plein }.
+  // Les calculs sont dans outils/journal-du-jeu.js ; ici, on lit et on écrit.
+  //
+  // Trois choses à savoir :
+  //   – on n'écrit QU'À LA FIN du fichier (appendFileSync), jamais ailleurs : un
+  //     fait rangé n'est plus ni corrigé ni retiré. C'est la différence avec la
+  //     progression, qu'on réécrit en entier ;
+  //   – lire puis écrire se fait d'une traite, sans « await » entre les deux : deux
+  //     dépôts ne peuvent pas se croiser, le serveur n'en traite qu'un à la fois ;
+  //   – le parent ne dépose jamais : ce qu'il essaie dans le jeu n'est le parcours
+  //     d'aucun enfant ;
+  //   – un journal a un plafond (OCTETS_PAR_JOURNAL, 2 Mo) : au-delà, les faits neufs
+  //     sont refusés et la réponse dit « plein ». Le fichier est relu en entier à
+  //     chaque dépôt : il ne doit pas pouvoir grossir sans fin.
+  app.post('/api/journal', (req, res) => {
+    const compte = req.session.identifiant;
+    if (req.session.role !== 'eleve') return res.status(403).json({ erreur: 'Seul un élève dépose son journal.' });
+    // Le nom du compte sert de nom de fichier : on le revérifie ici, par prudence,
+    // bien qu'il vienne d'un cookie signé par le serveur.
+    if (!IDENTIFIANT_VALIDE.test(compte)) return res.status(403).json({ erreur: 'Compte invalide.' });
+    // Même garde-fou que pour la progression (X-Progression-Compte) : la page dit
+    // pour quel compte elle dépose. Sur un appareil partagé, le jeu d'un enfant peut
+    // rester affiché alors que la session est passée à un autre. Ici l'en-tête est
+    // OBLIGATOIRE : la route est neuve, aucune page ancienne ne s'en passe.
+    const annonce = req.get(ENTETE_DU_JOURNAL);
+    if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DU_JOURNAL} manque.` });
+    if (annonce !== compte) return res.status(403).json({ erreur: 'autre-compte' });
+    const erreur = erreurDeLEnvoi(req.body);
+    if (erreur) return res.status(400).json({ erreur });
+    const avant = lireJournal(compte);
+    const depot = deposer(avant, req.body.faits, compte, new Date(horloge()).toISOString());
+    if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout);
+    const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
+    res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
+  });
+
+  return app;
+}
+
+// ── Démarrage, seulement si ce fichier est lancé directement ─────────────────
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT ?? 3000);
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    console.error('SESSION_SECRET manque : voir .env.example');
+    process.exit(1);
+  }
+  const app = creerApplication({
+    dossierData: path.join(RACINE, 'data'),
+    secret,
+    nomAppProvisoire: process.env.NOM_APP_PROVISOIRE ?? 'Algèbre',
+    enProduction: process.env.NODE_ENV === 'production',
+    dossierJeu: process.env.JEU_PHYSIQUE ?? null, // le dist/ du jeu de physique, s'il est installé
+  });
+  app.listen(port, () => console.log(`Algèbre écoute sur http://localhost:${port}`));
+}

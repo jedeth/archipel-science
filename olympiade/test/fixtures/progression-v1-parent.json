@@ -1,0 +1,1686 @@
+{
+  "version": 1,
+  "modifieLe": "2026-10-29T09:35:00.660Z",
+  "nomApp": "Appli",
+  "serie": 8,
+  "competences": {
+    "DIST": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 12292,
+          "mode": "tuiles",
+          "date": "2026-10-11T15:45:23.174Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 21950,
+          "mode": "chasse",
+          "date": "2026-10-13T05:33:05.175Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 44385,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:34:46.610Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 8911,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:35:22.657Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 7614,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:36:20.850Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 6446,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:36:57.570Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 10003,
+          "mode": "trous",
+          "date": "2026-10-13T11:42:01.128Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 26818,
+          "mode": "chasse",
+          "date": "2026-10-26T14:32:42.252Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 21875,
+          "mode": "trous",
+          "date": "2026-10-26T14:34:57.751Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 36607,
+          "mode": "chasse",
+          "date": "2026-10-29T09:27:59.627Z"
+        }
+      ]
+    },
+    "SIGNE": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 7614,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:36:20.850Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 6446,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:36:57.570Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 21959,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:37:22.545Z"
+        },
+        {
+          "juste": false,
+          "code": "DOUBLE_PARTIELLE",
+          "temps": 263058,
+          "mode": "chasse",
+          "date": "2026-10-13T11:41:46.785Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 10003,
+          "mode": "trous",
+          "date": "2026-10-13T11:42:01.128Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 15254,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:43:08.769Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 26818,
+          "mode": "chasse",
+          "date": "2026-10-26T14:32:42.252Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 21875,
+          "mode": "trous",
+          "date": "2026-10-26T14:34:57.751Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 36607,
+          "mode": "chasse",
+          "date": "2026-10-29T09:27:59.627Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 106389,
+          "mode": "chasse",
+          "date": "2026-10-29T09:29:49.106Z"
+        }
+      ]
+    },
+    "DOUBLE": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 127933,
+          "mode": "trous",
+          "date": "2026-10-11T15:05:50.027Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 22063,
+          "mode": "trous",
+          "date": "2026-10-11T15:18:38.049Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 29366,
+          "mode": "chasse",
+          "date": "2026-10-11T15:47:25.886Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 69942,
+          "mode": "chasse",
+          "date": "2026-10-11T16:30:04.516Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 29121,
+          "mode": "tuiles",
+          "date": "2026-10-13T07:12:32.162Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 17014,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:35:58.962Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 21959,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:37:22.545Z"
+        },
+        {
+          "juste": false,
+          "code": "DOUBLE_PARTIELLE",
+          "temps": 263058,
+          "mode": "chasse",
+          "date": "2026-10-13T11:41:46.785Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 15254,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:43:08.769Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 106389,
+          "mode": "chasse",
+          "date": "2026-10-29T09:29:49.106Z"
+        }
+      ]
+    },
+    "FACT_COMMUN": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 16367,
+          "mode": "trous",
+          "date": "2026-10-11T15:10:09.315Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 88624,
+          "mode": "trous",
+          "date": "2026-10-11T15:11:38.763Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 22016,
+          "mode": "trous",
+          "date": "2026-10-11T15:12:01.883Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 71111,
+          "mode": "trous",
+          "date": "2026-10-11T15:13:14.794Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 7950,
+          "mode": "chasse",
+          "date": "2026-10-11T15:47:45.270Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 45875,
+          "mode": "tuiles",
+          "date": "2026-10-13T05:34:07.435Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 11375,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:35:12.323Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 6222,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:42:08.586Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 87363,
+          "mode": "chasse",
+          "date": "2026-10-26T14:36:27.246Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 45355,
+          "mode": "chasse",
+          "date": "2026-10-29T09:27:12.532Z"
+        }
+      ]
+    },
+    "IR_CARRE_PLUS": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 15135,
+          "mode": "trous",
+          "date": "2026-10-11T15:13:31.378Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 19012,
+          "mode": "chasse",
+          "date": "2026-10-11T15:48:20.420Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 28015,
+          "mode": "tuiles",
+          "date": "2026-10-11T16:21:02.480Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 11815,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:36:11.874Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 8752,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:42:52.594Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 12194,
+          "mode": "tuiles",
+          "date": "2026-10-18T14:54:59.789Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 163076,
+          "mode": "chasse",
+          "date": "2026-10-29T09:26:23.068Z"
+        }
+      ]
+    },
+    "IR_CARRE_MOINS": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 11015,
+          "mode": "trous",
+          "date": "2026-10-11T15:13:43.730Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 11374,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:34:59.658Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 5567,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:35:40.890Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 194799,
+          "mode": "chasse",
+          "date": "2026-10-29T09:33:07.618Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 87516,
+          "mode": "chasse",
+          "date": "2026-10-29T09:35:00.658Z"
+        }
+      ]
+    },
+    "IR_DIFF": {
+      "tentatives": [
+        {
+          "juste": true,
+          "code": null,
+          "temps": 15440,
+          "mode": "trous",
+          "date": "2026-10-11T15:17:45.074Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 14631,
+          "mode": "trous",
+          "date": "2026-10-11T15:18:00.737Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 17295,
+          "mode": "trous",
+          "date": "2026-10-11T15:18:56.369Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 47065,
+          "mode": "chasse",
+          "date": "2026-10-11T15:44:57.430Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 4022,
+          "mode": "chasse",
+          "date": "2026-10-11T15:45:09.750Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 7423,
+          "mode": "tuiles",
+          "date": "2026-10-11T15:46:55.758Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 7469,
+          "mode": "chasse",
+          "date": "2026-10-11T15:47:34.925Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 35691,
+          "mode": "trous",
+          "date": "2026-10-11T16:20:20.065Z"
+        },
+        {
+          "juste": true,
+          "code": null,
+          "temps": 8166,
+          "mode": "tuiles",
+          "date": "2026-10-13T11:35:33.218Z"
+        },
+        {
+          "juste": false,
+          "code": "CALCUL",
+          "temps": 93466,
+          "mode": "trous",
+          "date": "2026-10-26T14:34:21.289Z"
+        }
+      ]
+    }
+  },
+  "historique": [
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -4,
+        "a": 6,
+        "b": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 15132,
+      "date": "2026-10-11T14:51:16.317Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 4,
+        "b": -6
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 12687,
+      "date": "2026-10-11T14:51:30.310Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 7,
+        "b": 2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7064,
+      "date": "2026-10-11T14:51:45.294Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 8,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 6904,
+      "date": "2026-10-11T14:51:52.974Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 5,
+        "a": 9,
+        "b": -6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7280,
+      "date": "2026-10-11T14:52:01.062Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 5,
+        "a": 7,
+        "b": 8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8272,
+      "date": "2026-10-11T14:52:10.382Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -5,
+        "a": 7,
+        "b": 8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 9215,
+      "date": "2026-10-11T14:52:20.710Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -8,
+        "a": 8,
+        "b": 4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8039,
+      "date": "2026-10-11T14:52:30.565Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 4,
+        "a": 4,
+        "b": -4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 10494,
+      "date": "2026-10-11T14:52:42.229Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 7,
+        "b": -7
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 7863,
+      "date": "2026-10-11T14:52:51.189Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 4,
+        "b": 6,
+        "c": -5,
+        "d": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 24472,
+      "date": "2026-10-11T14:53:22.022Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -4,
+        "a": 3,
+        "b": -9
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7808,
+      "date": "2026-10-11T14:53:31.533Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 1,
+        "b": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7271,
+      "date": "2026-10-11T14:53:39.965Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 6,
+        "a": 2,
+        "b": 8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8032,
+      "date": "2026-10-11T14:53:48.942Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": -2,
+        "c": -4,
+        "d": 6
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 19247,
+      "date": "2026-10-11T14:55:55.030Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 6,
+        "c": -6,
+        "d": 4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 25671,
+      "date": "2026-10-11T14:59:02.940Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -7,
+        "a": 9,
+        "b": -7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11864,
+      "date": "2026-10-11T14:59:16.045Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -8,
+        "a": 7,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 10486,
+      "date": "2026-10-11T14:59:28.100Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 4,
+        "b": -1,
+        "c": -5,
+        "d": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 18510,
+      "date": "2026-10-11T14:59:47.805Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 6,
+        "b": -2,
+        "c": 1,
+        "d": 2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 39832,
+      "date": "2026-10-11T15:00:28.845Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 2,
+        "b": 5,
+        "c": 5,
+        "d": -6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 27392,
+      "date": "2026-10-11T15:01:01.301Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 6,
+        "b": -1,
+        "c": -4,
+        "d": 1
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 15840,
+      "date": "2026-10-11T15:01:18.149Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -6,
+        "a": 2,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8583,
+      "date": "2026-10-11T15:01:32.956Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 5,
+        "b": -3,
+        "c": 4,
+        "d": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 94790,
+      "date": "2026-10-11T15:03:08.980Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 5,
+        "b": -5,
+        "c": 3,
+        "d": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 17087,
+      "date": "2026-10-11T15:03:27.204Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -8,
+        "a": 8,
+        "b": -5
+      },
+      "juste": true,
+      "code": null,
+      "temps": 13023,
+      "date": "2026-10-11T15:03:40.979Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": -6,
+        "b": 5,
+        "c": 1,
+        "d": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 127933,
+      "date": "2026-10-11T15:05:50.027Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 5,
+        "a": 7,
+        "b": -8
+      },
+      "juste": false,
+      "code": "FACT_RESTE_FAUX",
+      "temps": 29397,
+      "date": "2026-10-11T15:06:20.459Z"
+    },
+    {
+      "gabarit": "N3_FACT_X",
+      "coefficients": {
+        "a": 5,
+        "b": -6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 27158,
+      "date": "2026-10-11T15:06:52.755Z"
+    },
+    {
+      "gabarit": "N3_FACT_KX",
+      "coefficients": {
+        "k": 4,
+        "a": 9,
+        "b": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 34295,
+      "date": "2026-10-11T15:07:28.051Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 6,
+        "a": 9,
+        "b": 1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 57448,
+      "date": "2026-10-11T15:08:29.227Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 6,
+        "a": 1,
+        "b": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 14423,
+      "date": "2026-10-11T15:08:44.491Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -9,
+        "a": 4,
+        "b": 8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 23903,
+      "date": "2026-10-11T15:09:09.339Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -8,
+        "a": 3,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11496,
+      "date": "2026-10-11T15:09:21.587Z"
+    },
+    {
+      "gabarit": "N3_FACT_X",
+      "coefficients": {
+        "a": 1,
+        "b": 9
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11352,
+      "date": "2026-10-11T15:09:33.899Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 8,
+        "b": -2
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 12255,
+      "date": "2026-10-11T15:09:46.827Z"
+    },
+    {
+      "gabarit": "N3_FACT_KX",
+      "coefficients": {
+        "k": 9,
+        "a": 2,
+        "b": -7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 16367,
+      "date": "2026-10-11T15:10:09.315Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 9,
+        "a": 1,
+        "b": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 88624,
+      "date": "2026-10-11T15:11:38.763Z"
+    },
+    {
+      "gabarit": "N3_FACT_KX",
+      "coefficients": {
+        "k": 7,
+        "a": 1,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 22016,
+      "date": "2026-10-11T15:12:01.883Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 8,
+        "a": 2,
+        "b": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 71111,
+      "date": "2026-10-11T15:13:14.794Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 4,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 15135,
+      "date": "2026-10-11T15:13:31.378Z"
+    },
+    {
+      "gabarit": "N4_CARRE_MOINS_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 6,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11015,
+      "date": "2026-10-11T15:13:43.730Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 9,
+        "second": "1"
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 19415,
+      "date": "2026-10-11T15:14:03.819Z"
+    },
+    {
+      "gabarit": "N4_DIFF_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 3,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 163199,
+      "date": "2026-10-11T15:16:57.714Z"
+    },
+    {
+      "gabarit": "N4_DIFF_DEV",
+      "coefficients": {
+        "a": 2,
+        "b": 3,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 13383,
+      "date": "2026-10-11T15:17:12.081Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 2,
+        "b": 7,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 15440,
+      "date": "2026-10-11T15:17:45.074Z"
+    },
+    {
+      "gabarit": "N4_DIFF_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 8,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 14631,
+      "date": "2026-10-11T15:18:00.737Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -4,
+        "a": 5,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11373,
+      "date": "2026-10-11T15:18:14.610Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": -6,
+        "c": -3,
+        "d": -3
+      },
+      "juste": true,
+      "code": null,
+      "temps": 22063,
+      "date": "2026-10-11T15:18:38.049Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 4,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 17295,
+      "date": "2026-10-11T15:18:56.369Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 7,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 47065,
+      "date": "2026-10-11T15:44:57.430Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 3,
+        "b": 7,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 4022,
+      "date": "2026-10-11T15:45:09.750Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 3,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 12292,
+      "date": "2026-10-11T15:45:23.174Z"
+    },
+    {
+      "gabarit": "N4_DIFF_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 5,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7423,
+      "date": "2026-10-11T15:46:55.758Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": -6,
+        "b": 2,
+        "c": 6,
+        "d": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 29366,
+      "date": "2026-10-11T15:47:25.886Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 3,
+        "b": 8,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7469,
+      "date": "2026-10-11T15:47:34.925Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 9,
+        "a": 1,
+        "b": 2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7950,
+      "date": "2026-10-11T15:47:45.270Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 7,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 19012,
+      "date": "2026-10-11T15:48:20.420Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 2,
+        "second": "y"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 35691,
+      "date": "2026-10-11T16:20:20.065Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 5,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 28015,
+      "date": "2026-10-11T16:21:02.480Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 6,
+        "b": -1,
+        "c": 2,
+        "d": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 69942,
+      "date": "2026-10-11T16:30:04.516Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 5,
+        "a": 5,
+        "b": -6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 21950,
+      "date": "2026-10-13T05:33:05.175Z"
+    },
+    {
+      "gabarit": "N3_FACT_KX",
+      "coefficients": {
+        "k": 8,
+        "a": 8,
+        "b": -7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 45875,
+      "date": "2026-10-13T05:34:07.435Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": -6,
+        "b": 2,
+        "c": -1,
+        "d": -5
+      },
+      "juste": true,
+      "code": null,
+      "temps": 29121,
+      "date": "2026-10-13T07:12:32.162Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -1,
+        "a": 9,
+        "b": -7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 44385,
+      "date": "2026-10-13T11:34:46.610Z"
+    },
+    {
+      "gabarit": "N4_CARRE_MOINS_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 4,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11374,
+      "date": "2026-10-13T11:34:59.658Z"
+    },
+    {
+      "gabarit": "N3_FACT_X",
+      "coefficients": {
+        "a": 1,
+        "b": 1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11375,
+      "date": "2026-10-13T11:35:12.323Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": -9,
+        "a": 3,
+        "b": -5
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8911,
+      "date": "2026-10-13T11:35:22.657Z"
+    },
+    {
+      "gabarit": "N4_DIFF_FACT",
+      "coefficients": {
+        "a": 3,
+        "b": 1,
+        "second": "y"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8166,
+      "date": "2026-10-13T11:35:33.218Z"
+    },
+    {
+      "gabarit": "N4_CARRE_MOINS_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 4,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 5567,
+      "date": "2026-10-13T11:35:40.890Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 5,
+        "b": 6,
+        "c": 1,
+        "d": 4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 17014,
+      "date": "2026-10-13T11:35:58.962Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 5,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 11815,
+      "date": "2026-10-13T11:36:11.874Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -2,
+        "a": 5,
+        "b": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 7614,
+      "date": "2026-10-13T11:36:20.850Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 4,
+        "a": 3,
+        "b": 7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 6446,
+      "date": "2026-10-13T11:36:57.570Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 4,
+        "b": -3,
+        "c": -2,
+        "d": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 21959,
+      "date": "2026-10-13T11:37:22.545Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 6,
+        "c": -6,
+        "d": -6
+      },
+      "juste": false,
+      "code": "DOUBLE_PARTIELLE",
+      "temps": 263058,
+      "date": "2026-10-13T11:41:46.785Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 4,
+        "a": 4,
+        "b": 4
+      },
+      "juste": true,
+      "code": null,
+      "temps": 10003,
+      "date": "2026-10-13T11:42:01.128Z"
+    },
+    {
+      "gabarit": "N3_FACT_X",
+      "coefficients": {
+        "a": 1,
+        "b": -7
+      },
+      "juste": true,
+      "code": null,
+      "temps": 6222,
+      "date": "2026-10-13T11:42:08.586Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 8,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 8752,
+      "date": "2026-10-13T11:42:52.594Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": -4,
+        "c": -2,
+        "d": -2
+      },
+      "juste": true,
+      "code": null,
+      "temps": 15254,
+      "date": "2026-10-13T11:43:08.769Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 1,
+        "second": "y"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 12194,
+      "date": "2026-10-18T14:54:59.789Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -8,
+        "a": 6,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 26818,
+      "date": "2026-10-26T14:32:42.252Z"
+    },
+    {
+      "gabarit": "N4_DIFF_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 5,
+        "second": "1"
+      },
+      "juste": false,
+      "code": "CALCUL",
+      "temps": 93466,
+      "date": "2026-10-26T14:34:21.289Z"
+    },
+    {
+      "gabarit": "N1_DIST_DEV",
+      "coefficients": {
+        "k": 3,
+        "a": 4,
+        "b": -8
+      },
+      "juste": true,
+      "code": null,
+      "temps": 21875,
+      "date": "2026-10-26T14:34:57.751Z"
+    },
+    {
+      "gabarit": "N3_FACT_K",
+      "coefficients": {
+        "k": 6,
+        "a": 7,
+        "b": -1
+      },
+      "juste": true,
+      "code": null,
+      "temps": 87363,
+      "date": "2026-10-26T14:36:27.246Z"
+    },
+    {
+      "gabarit": "N4_CARRE_PLUS_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": 4,
+        "second": "1"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 163076,
+      "date": "2026-10-29T09:26:23.068Z"
+    },
+    {
+      "gabarit": "N3_FACT_KX",
+      "coefficients": {
+        "k": 2,
+        "a": 5,
+        "b": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 45355,
+      "date": "2026-10-29T09:27:12.532Z"
+    },
+    {
+      "gabarit": "N1_SIGNE_DEV",
+      "coefficients": {
+        "k": -2,
+        "a": 7,
+        "b": -5
+      },
+      "juste": true,
+      "code": null,
+      "temps": 36607,
+      "date": "2026-10-29T09:27:59.627Z"
+    },
+    {
+      "gabarit": "N2_DOUBLE_DEV",
+      "coefficients": {
+        "a": 1,
+        "b": -2,
+        "c": -5,
+        "d": 6
+      },
+      "juste": true,
+      "code": null,
+      "temps": 106389,
+      "date": "2026-10-29T09:29:49.106Z"
+    },
+    {
+      "gabarit": "N4_CARRE_MOINS_DEV",
+      "coefficients": {
+        "a": 3,
+        "b": 1,
+        "second": "y"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 194799,
+      "date": "2026-10-29T09:33:07.618Z"
+    },
+    {
+      "gabarit": "N4_CARRE_MOINS_FACT",
+      "coefficients": {
+        "a": 1,
+        "b": 3,
+        "second": "y"
+      },
+      "juste": true,
+      "code": null,
+      "temps": 87516,
+      "date": "2026-10-29T09:35:00.658Z"
+    }
+  ],
+  "sessions": [
+    {
+      "date": "2026-10-11T14:52:51.190Z",
+      "nbItems": 10,
+      "nbJustes": 8,
+      "suggestion": "DIST"
+    },
+    {
+      "date": "2026-10-11T15:00:28.846Z",
+      "nbItems": 10,
+      "nbJustes": 9,
+      "suggestion": "DOUBLE"
+    },
+    {
+      "date": "2026-10-11T15:07:28.052Z",
+      "nbItems": 10,
+      "nbJustes": 8,
+      "suggestion": "FACT_COMMUN"
+    },
+    {
+      "date": "2026-10-11T15:13:14.795Z",
+      "nbItems": 10,
+      "nbJustes": 9,
+      "suggestion": "DIST"
+    },
+    {
+      "date": "2026-10-11T15:18:56.370Z",
+      "nbItems": 10,
+      "nbJustes": 9,
+      "suggestion": "IR_DIFF"
+    },
+    {
+      "date": "2026-10-13T11:36:57.572Z",
+      "nbItems": 10,
+      "nbJustes": 10,
+      "suggestion": null
+    }
+  ],
+  "niveauxOuverts": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "creature": {
+    "nom": "Dragon",
+    "stade": 3
+  },
+  "defis": {
+    "records": {
+      "3": {
+        "justes": 8,
+        "date": "2026-10-13T12:32:33.631Z"
+      }
+    },
+    "parties": [
+      {
+        "niveau": 3,
+        "justes": 2,
+        "items": 2,
+        "duree": 59664,
+        "date": "2026-10-13T12:05:23.127Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 5,
+        "items": 5,
+        "duree": 68660,
+        "date": "2026-10-13T12:06:32.994Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 5,
+        "items": 5,
+        "duree": 72776,
+        "date": "2026-10-13T12:07:55.790Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 6,
+        "items": 6,
+        "duree": 69988,
+        "date": "2026-10-13T12:13:06.562Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 7,
+        "items": 8,
+        "duree": 86914,
+        "date": "2026-10-13T12:27:00.563Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 0,
+        "items": 0,
+        "duree": 2144,
+        "date": "2026-10-13T12:27:11.595Z"
+      },
+      {
+        "niveau": 3,
+        "justes": 8,
+        "items": 8,
+        "duree": 79477,
+        "date": "2026-10-13T12:32:33.631Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+# docker-compose.yml — un conteneur derrière le Traefik déjà en place.
+# Domaine : algebre.etabl-ia.fr — l'enregistrement DNS doit exister avant le
+# premier démarrage, sinon Let's Encrypt ne délivre pas de certificat.
+services:
+  algebre:
+    build: .
+    container_name: algebre
+    restart: always
+    volumes:
+      - ./data:/app/data          # comptes.json et progression/
+      # Le jeu de physique (tranche 16) : le projet du jeu, en LECTURE SEULE. On relie
+      # le dossier jeu-physique entier, pas dist/ : « npm run build » recrée dist/, et
+      # un lien vers l'ancien dist/ verrait un dossier vide. Chemin réglable dans .env.
+      - ${JEU_PHYSIQUE_PROJET:-/home/molina/APK_math_physique/jeu-physique}:/app/jeu-physique:ro
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JEU_PHYSIQUE=/app/jeu-physique/dist   # ce que serveur.js sert sous /jeu-physique/
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.algebre.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre.entrypoints=websecure"
+      - "traefik.http.routers.algebre.tls.certresolver=letsencrypt"
+      # La compression (19/11, accord de Jérôme) : Traefik compresse les réponses de
+      # l'appli avant de les envoyer. Surtout pour Giac, le calcul formel du jeu de
+      # physique : 19 Mo bruts, 6,6 Mo compressés. Réglage propre à ce routeur : les
+      # autres sites du serveur n'en sont pas touchés.
+      - "traefik.http.middlewares.algebre-compresse.compress=true"
+      - "traefik.http.routers.algebre.middlewares=algebre-compresse"
+      - "traefik.http.services.algebre.loadbalancer.server.port=3000"
+      - "traefik.http.routers.algebre-http.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre-http.entrypoints=web"
+      - "traefik.http.routers.algebre-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algèbre</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- La page de jeu. Un écran par onglet (six onglets au plus), plus le défi (ouvert depuis la Carte) ; la logique est
+       dans js/interface.js, qui remplit les éléments repérés par leur id. -->
+  <header class="entete">
+    <div id="creature-entete" class="creature-entete"></div>
+    <h1 id="nom-app">Algèbre</h1>
+    <p id="serie" class="serie" aria-live="polite" title="Réponses justes d’affilée"></p>
+    <!-- Le compte connecté et la sortie, visibles sur tous les écrans. -->
+    <p class="compte"><span id="compte-nom"></span><span><a id="lien-parent" href="/parent" hidden>Page parent</a> <button type="button" id="deconnexion">Se déconnecter</button></span></p>
+    <!-- L'aperçu du parent : visible seulement quand le parent regarde l'écran d'un enfant. -->
+    <p id="apercu" class="bandeau-apercu" role="status" hidden>Aperçu de l’écran de <strong id="apercu-eleve"></strong> : tu peux tout essayer, rien n’est enregistré. <a href="/parent">Revenir à la page parent</a></p>
+    <nav class="onglets" aria-label="Écrans">
+      <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>
+      <button type="button" data-ecran="physique" aria-pressed="false">Problèmes</button>
+      <button type="button" data-ecran="carte" aria-pressed="false">Carte</button>
+      <!-- Le jeu de sciences (27/11/2026) : caché tant que interface.js n'a pas vérifié que le serveur a le jeu. -->
+      <button type="button" data-ecran="sciences" aria-pressed="false" hidden>Jeu de sciences</button>
+      <button type="button" data-ecran="gestes" aria-pressed="false">Gestes</button>
+      <button type="button" data-ecran="reglages" aria-pressed="false">Réglages</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="ecran-jeu" class="ecran">
+      <!-- Les devoirs donnés par le parent, et le rappel de celui qu'on travaille. -->
+      <div id="devoirs" class="devoirs" hidden></div>
+      <p id="devoir-actif" class="devoir-actif" hidden><span id="devoir-actif-texte"></span> <button type="button" id="quitter-devoir">Quitter le devoir</button></p>
+      <!-- L'atelier d'un geste (onglet Gestes → S'entraîner) : même bandeau, même sortie.
+           Ouvert depuis la carte du jeu de sciences (tranche 18), il propose d'y revenir :
+           un bouton et non un lien, car le retour attend la fin de la sauvegarde. -->
+      <p id="atelier-actif" class="devoir-actif" hidden><span id="atelier-actif-texte"></span> <span class="sorties"><button type="button" id="retour-carte" hidden>Revenir à la carte</button> <button type="button" id="quitter-atelier">Quitter l’atelier</button></span></p>
+      <!-- Le détour d'un exercice de physique (tranche 11) : on s'entraîne sur un geste, puis on revient. -->
+      <p id="detour-actif" class="devoir-actif" hidden><span id="detour-actif-texte"></span> <button type="button" id="quitter-detour">Quitter le détour</button></p>
+      <p id="reprise-detour" class="devoir-actif" hidden><span id="reprise-detour-texte"></span> <button type="button" id="reprendre-detour">Reprendre</button></p>
+      <p id="consigne" class="consigne"></p>
+      <p id="enonce" class="expression enonce"></p>
+      <div id="saisie"></div>
+      <div id="retour" class="retour" aria-live="polite" hidden>
+        <p id="retour-message"></p>
+        <ol id="retour-correction" class="correction"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" id="valider" class="principal">Valider</button>
+        <button type="button" id="retour-exercice" class="principal" hidden>Revenir à l’exercice</button>
+        <button type="button" id="suivant" class="principal" hidden>Suivant</button>
+      </div>
+      <!-- La partie bonus (tranche 13) : proposée à 15 justes d'affilée, jamais imposée. -->
+      <div id="bonus-proposition" class="bonus-proposition" hidden>
+        <p><strong>15 justes d’affilée !</strong> Une partie bonus : attrape les bons morceaux dans la pluie d’astéroïdes.</p>
+        <button type="button" id="bonus-jouer" class="principal">Jouer</button>
+        <button type="button" id="bonus-plus-tard">Plus tard</button>
+      </div>
+      <div id="bilan" class="bilan" hidden>
+        <p id="bilan-phrase"></p>
+        <p id="bilan-suggestion"></p>
+        <!-- Tranche 18 : montrés seulement quand la série a été ouverte depuis la carte du jeu de sciences. -->
+        <p id="bilan-etape" hidden>Cette étape est dorée sur la carte.</p>
+        <div class="actions-bilan">
+          <button type="button" id="encore" class="principal">Encore une série</button>
+          <button type="button" id="bilan-carte" class="secondaire" hidden>Revenir à la carte</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="ecran-carte" class="ecran" hidden>
+      <h2>Carte de progression</h2>
+      <section class="carte-creature" aria-labelledby="carte-creature-nom">
+        <div id="carte-creature-dessin" class="creature-grande"></div>
+        <h3 id="carte-creature-nom"></h3>
+        <p id="carte-creature-stade" class="stade"></p>
+        <p id="carte-creature-suite"></p>
+      </section>
+      <div id="carte"></div>
+    </section>
+
+    <section id="ecran-physique" class="ecran" hidden>
+      <!-- La physique (tranche 10) : un accueil, un exercice en étapes, un bilan ; un seul à la fois. -->
+      <div id="physique-accueil">
+        <h2>Problèmes</h2>
+        <p class="note">Des exercices en étapes, comme sur une copie : lire la situation ou la figure, puis faire les gestes de calcul.</p>
+        <!-- Un bloc par modèle (chute libre, Pythagore…), selon la classe : ecran-physique.js. -->
+        <div id="physique-modeles"></div>
+      </div>
+      <div id="physique-exercice" hidden>
+        <p class="physique-entete"><span id="physique-progres"></span><button type="button" id="physique-fiche">Fiche</button></p>
+        <h2 id="physique-titre"></h2>
+        <div id="physique-figure"></div>
+        <p id="physique-situation" class="situation"></p>
+        <p id="physique-consigne" class="consigne"></p>
+        <p id="physique-enonce" class="expression enonce"></p>
+        <div id="physique-saisie"></div>
+        <div id="physique-retour" class="retour" aria-live="polite" hidden>
+          <p id="physique-retour-message"></p>
+          <ol id="physique-retour-correction" class="correction"></ol>
+        </div>
+        <div class="actions">
+          <button type="button" id="physique-valider" class="principal">Valider</button>
+          <button type="button" id="physique-voir-fiche" class="principal" hidden>Voir la fiche</button>
+          <button type="button" id="physique-detour" class="principal" hidden>On s’entraîne et on revient</button>
+          <button type="button" id="physique-retenter" hidden>Je retente</button>
+          <button type="button" id="physique-suivant" class="principal" hidden>Étape suivante</button>
+        </div>
+      </div>
+      <div id="physique-en-detour" class="bilan" hidden>
+        <p id="physique-en-detour-texte"></p>
+        <button type="button" id="physique-reprendre-detour" class="principal">Reprendre le détour</button>
+      </div>
+      <div id="physique-bilan" class="bilan" hidden>
+        <p id="physique-bilan-phrase"></p>
+        <p id="physique-bilan-geste"></p>
+        <button type="button" id="physique-bilan-atelier">S’entraîner sur ce geste</button>
+        <button type="button" id="physique-encore" class="principal">Une autre session</button>
+        <button type="button" id="physique-vers-accueil">Choisir un autre problème</button>
+      </div>
+    </section>
+
+    <section id="ecran-fiche" class="ecran" hidden>
+      <!-- La fiche du modèle (fiche.js) : on la relit, on revient. -->
+      <button type="button" id="fiche-revenir-haut">Revenir</button>
+      <div id="fiche"></div>
+      <button type="button" id="fiche-revenir" class="principal">Revenir</button>
+    </section>
+
+    <!-- Le jeu de sciences (27/11/2026) : un autre projet de Jérôme (le dépôt APK_math_physique), que le
+         serveur sert sous /jeu-physique/. Cet écran n'est qu'une porte : il dit ce qu'on trouve sur la carte
+         du jeu et il y mène par un lien. Le jeu s'ouvre dans sa propre page (pas de cadre intégré), et
+         « ?retour=/ » lui dit où revenir : il affiche alors « ← Exercices » en haut de sa carte.
+         La liste des îles recopie celle du jeu (src/carte/monde.js) : la tenir à jour quand une île arrive
+         (test/onglets.test.js la compte). La sixième, « Les parenthèses », est le calcul algébrique de
+         l'appli posé sur la carte : ses étapes se jouent ICI, par la porte de js/porte.js. -->
+    <section id="ecran-sciences" class="ecran" hidden>
+      <h2>Le jeu de sciences</h2>
+      <p class="note">Une carte, des îles, et sur chaque île un sentier d’épisodes : on y mesure, on y calcule, on y assemble, avant de découvrir les lois.</p>
+      <!-- Le bouton avant la liste : sur un téléphone, il doit se voir sans faire défiler la page. -->
+      <div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/">Ouvrir la carte des îles</a></div>
+      <ul class="iles">
+        <li><strong>Le ressort</strong> Un ressort, des masses, un chronomètre : de Londres en 1676 à la station Skylab.</li>
+        <li><strong>La mesure</strong> Des ombres, des carrés, des cordes : mesurer ce qu’on ne peut pas atteindre.</li>
+        <li><strong>La vague</strong> Des horloges qui s’accordent, une corde qui chante, des franges de lumière.</li>
+        <li><strong>L’eau</strong> Défaire l’eau, la refaire, et compter ses atomes.</li>
+        <li><strong>Le laboratoire</strong> Le Chimiodex : des atomes qui se serrent la main, des molécules à écrire, des cartes à gagner.</li>
+        <li><strong>Les parenthèses</strong> Un champ coupé en deux, un carré qui grandit, des poupées russes : onze étapes de calcul, qui s’ouvrent ici, dans tes exercices.</li>
+      </ul>
+      <p class="note">Le jeu s’ouvre dans sa propre page. Pour revenir dans l’appli : le bouton «&nbsp;←&nbsp;Exercices&nbsp;», tout en haut de sa carte. Ce que tu gagnes sur les cinq premières îles reste sur cet appareil : tu ne le retrouves pas sur un autre. Les étapes des parenthèses, elles, sont dans ton compte : elles te suivent partout.</p>
+    </section>
+
+    <section id="ecran-gestes" class="ecran" hidden>
+      <h2>Les gestes</h2>
+      <p class="note">Un geste, c’est une manipulation : isoler, développer, prendre la racine… Les gestes de physique s’entraînent d’abord avec des lettres, puis avec des grandeurs.</p>
+      <div id="gestes"></div>
+    </section>
+
+    <section id="ecran-reglages" class="ecran" hidden>
+      <h2>Réglages</h2>
+      <label>Nom de l’application
+        <input id="reglage-nom" maxlength="24">
+      </label>
+      <button type="button" id="reglage-enregistrer-nom">Enregistrer le nom</button>
+      <label>Mode de saisie
+        <select id="reglage-mode">
+          <option value="engin">L’engin choisit</option>
+          <option value="trous">À trous</option>
+          <option value="tuiles">Tuiles</option>
+          <option value="chasse">Chasse l’erreur</option>
+        </select>
+      </label>
+      <label>Nom du dragon
+        <input id="reglage-nom-creature" maxlength="24">
+      </label>
+      <button type="button" id="reglage-enregistrer-nom-creature">Enregistrer le nom du dragon</button>
+      <!-- La partie bonus à la demande (demande de Jérôme, 16/11 : pour l'essayer sans attendre 15 justes d'affilée). -->
+      <p class="note">La partie bonus des astéroïdes se propose d’elle-même après 15 réponses justes d’affilée. On peut aussi la lancer ici.</p>
+      <button type="button" id="reglage-bonus">Jouer une partie d’astéroïdes</button>
+      <hr>
+      <button type="button" id="exporter">Exporter ma progression</button>
+      <label class="bouton">Importer une progression
+        <input type="file" id="importer" accept="application/json" hidden>
+      </label>
+    </section>
+
+    <section id="ecran-asteroides" class="ecran" hidden>
+      <!-- La partie bonus des astéroïdes (asteroides.js) : le tableau, la question, le ciel, la fin. -->
+      <p class="ast-tableau"><span id="ast-score"></span><span id="ast-vies" class="ast-vies"></span><span id="ast-record"></span></p>
+      <p id="ast-enonce" class="expression ast-enonce"></p>
+      <p id="ast-reponse" class="expression ast-reponse"></p>
+      <div id="ast-ciel" class="ast-ciel"></div>
+      <button type="button" id="ast-feu" class="principal ast-feu" hidden>Feu !</button>
+      <p id="ast-message" class="ast-message" aria-live="polite"></p>
+      <div id="ast-fin" class="bilan" hidden>
+        <p id="ast-fin-texte"></p>
+        <p id="ast-fin-record"></p>
+        <button type="button" id="ast-rejouer" class="principal">Rejouer</button>
+        <button type="button" id="ast-retour">Retour au jeu</button>
+      </div>
+    </section>
+
+    <section id="ecran-defi" class="ecran" hidden>
+      <!-- Le défi : la scène en haut, puis un item comme en mode calme, et le panneau de fin. -->
+      <div id="defi-scene"></div>
+      <p id="defi-compteur" class="defi-compteur" aria-live="polite"></p>
+      <div id="defi-item">
+        <p id="defi-consigne" class="consigne"></p>
+        <p id="defi-enonce" class="expression enonce"></p>
+        <div id="defi-saisie"></div>
+        <div id="defi-retour" class="retour" aria-live="polite" hidden>
+          <p id="defi-retour-message"></p>
+          <ol id="defi-retour-correction" class="correction"></ol>
+        </div>
+        <div class="actions">
+          <button type="button" id="defi-valider" class="principal">Valider</button>
+          <button type="button" id="defi-suivant" class="principal" hidden>Suivant</button>
+          <button type="button" id="defi-arreter">Arrêter</button>
+        </div>
+      </div>
+      <div id="defi-fin" class="bilan" hidden>
+        <p id="defi-fin-texte"></p>
+        <p id="defi-fin-record"></p>
+        <button type="button" id="defi-rejouer" class="principal">Rejouer</button>
+        <button type="button" id="defi-carte">Retour à la Carte</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dialogue-nom">
+    <form method="dialog">
+      <h2>Comment s’appelle ton application ?</h2>
+      <p>Tu pourras changer plus tard dans les réglages.</p>
+      <input id="dialogue-nom-champ" maxlength="24" required autofocus>
+      <button type="submit" class="principal">C’est parti</button>
+    </form>
+  </dialog>
+
+  <dialog id="dialogue-nom-creature">
+    <form method="dialog">
+      <h2>Comment s’appelle ton dragon ?</h2>
+      <div id="dialogue-nom-creature-dessin" class="creature-grande"></div>
+      <p>Il grandit avec ce que tu maîtrises. Tu pourras le renommer dans les réglages.</p>
+      <input id="dialogue-nom-creature-champ" maxlength="24" required autofocus>
+      <button type="submit" class="principal">C’est lui</button>
+    </form>
+  </dialog>
+
+  <dialog id="dialogue-evolution" aria-labelledby="evolution-texte">
+    <form method="dialog" class="evolution">
+      <div id="evolution-dessin" class="creature-grande"></div>
+      <h2 id="evolution-texte"></h2>
+      <button type="submit" class="principal">Continuer</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/interface.js"></script>
+</body>
+</html>

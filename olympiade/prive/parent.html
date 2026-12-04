@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page parent</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- La page parent : un onglet par enfant, puis le suivi, les devoirs et la
+       réinitialisation de l'enfant choisi. La logique est dans js/parent.js,
+       qui remplit les éléments repérés par leur id. -->
+  <header class="entete">
+    <h1>Page parent</h1>
+    <p class="compte"><span id="compte-nom"></span><span><a href="/">Jouer</a> · <button type="button" id="deconnexion">Se déconnecter</button></span></p>
+    <nav id="onglets-eleves" class="onglets" aria-label="Enfants"></nav>
+  </header>
+
+  <main>
+    <!-- Un parent sans code d'application : on le lui dit en rouge, tant que ce n'est pas fait. -->
+    <p id="avertissement-totp" class="bandeau-alerte" role="alert" hidden>Ton compte n’a pas encore de code d’application : depuis un appareil inconnu, le mot de passe seul suffit à entrer. Active-le dans le terminal : <code>sudo docker compose exec algebre node outils/compte.js totp <span id="avertissement-compte"></span></code></p>
+    <p id="vide" hidden>Aucun compte élève pour l’instant : crée-les avec <code>outils/compte.js</code>.</p>
+
+    <section id="resume" class="carte-creature" hidden>
+      <div id="resume-dessin" class="creature-entete" style="margin: 0 auto"></div>
+      <h2 id="resume-titre"></h2>
+      <p id="resume-texte"></p>
+      <p id="resume-session"></p>
+      <p id="resume-records"></p>
+      <p id="resume-physique"></p>
+      <button type="button" id="actualiser">Actualiser</button>
+      <!-- L'aperçu : l'écran de jeu de l'enfant, tel qu'il le voit, sans rien enregistrer. -->
+      <a id="voir-ecran" class="bouton-lien" href="/">Voir son écran</a>
+    </section>
+
+    <section id="suivi" hidden>
+      <h2>Suivi</h2>
+      <p class="note">Erreurs, temps et courbes portent sur les 200 derniers exercices.</p>
+      <div id="niveaux"></div>
+    </section>
+
+    <section id="sessions" hidden>
+      <h2>Dernières sessions</h2>
+      <ol id="liste-sessions" class="sessions"></ol>
+    </section>
+
+    <!-- Le jeu de sciences (chantier 3) : ce que le jeu a déposé dans le compte de l'enfant. -->
+    <section id="jeu-sciences" hidden>
+      <h2>Jeu de sciences</h2>
+      <p class="note">Ce que le jeu a déposé dans le compte de l’enfant. Un appareil dépose quand l’enfant ouvre le jeu depuis l’appli, connecté à son compte.</p>
+      <p id="jeu-etapes"></p>
+      <p id="jeu-cartes"></p>
+      <p id="jeu-depot"></p>
+      <p id="jeu-effacement" hidden></p>
+      <p id="jeu-illisibles" class="erreur" hidden></p>
+      <p id="jeu-plein" class="erreur" hidden></p>
+      <ol id="jeu-faits" class="sessions"></ol>
+    </section>
+
+    <section id="devoirs" hidden>
+      <h2>Devoirs</h2>
+      <form id="formulaire-devoir" class="formulaire">
+        <fieldset><legend>Niveaux</legend><div id="choix-niveaux" class="choix"></div></fieldset>
+        <details><summary>Limiter à certaines compétences</summary><div id="choix-competences" class="choix"></div></details>
+        <label>Nombre d’exercices <input type="number" name="nombre" min="1" max="100" value="20" inputmode="numeric" required></label>
+        <label>À faire avant le <input type="date" name="echeance" required></label>
+        <p id="erreur-devoir" class="erreur" role="alert" hidden></p>
+        <button type="submit" class="principal">Donner ce devoir</button>
+      </form>
+      <div id="liste-devoirs"></div>
+    </section>
+
+    <section id="reinitialisation" hidden>
+      <h2>Réinitialiser</h2>
+      <p class="note">Efface les tentatives ; ne touche ni au nom, ni au dragon, ni aux records, ni aux niveaux ouverts.</p>
+      <label>Une compétence <select id="choix-reinit"></select></label>
+      <button type="button" id="reinit-competence">Réinitialiser cette compétence</button>
+      <button type="button" id="reinit-tout">Tout réinitialiser</button>
+    </section>
+
+    <!-- Les appareils de confiance (tranche sécurité) : tous les comptes, pas seulement l'enfant choisi. -->
+    <section id="appareils" hidden>
+      <h2>Appareils</h2>
+      <p class="note">La première fois sur un téléphone ou un ordinateur, un code est demandé après le mot de passe. L’appareil est ensuite connu : le mot de passe suffit. Retirer un appareil ne coupe pas une session déjà ouverte (une heure au plus).</p>
+      <div id="liste-appareils"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/parent.js"></script>
+</body>
+</html>

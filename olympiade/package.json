@@ -1,0 +1,19 @@
+{
+  "name": "algebre",
+  "version": "0.1.0",
+  "description": "Exerciseur de calcul algébrique : développer, factoriser, sans perdre.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node serveur.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-session": "^2.1.1",
+    "express": "^5.3.0"
+  }
+}
