@@ -34,6 +34,17 @@ export const SIGNES_PAR_FAIT = 1000;
 export const CHAMPS_PAR_FAIT = 12;
 /** La longueur de « sur » (le nom d'une étape ou d'une carte), au plus. */
 export const SIGNES_DU_SUJET = 80;
+/**
+ * Le poids d'un journal, au plus, en octets : 2 Mo. Une ligne du jeu en pèse 180 ;
+ * 2 Mo, c'est plus de dix mille faits, des années de jeu pour un enfant. Sans ce
+ * plafond, une page détournée ferait grossir le fichier sans fin, et le serveur le
+ * relit EN ENTIER à chaque dépôt. Au plafond, le journal ne perd rien : il n'accepte
+ * plus de fait neuf, la réponse le dit (« plein »), et la page du parent aussi.
+ */
+export const OCTETS_PAR_JOURNAL = 2_000_000;
+// Sous cette place libre, la page du parent dit que le journal est plein : c'est le
+// poids du plus gros fait qu'on accepte (ses signes peuvent peser trois octets chacun).
+const PLACE_D_UN_FAIT = 4 * SIGNES_PAR_FAIT;
 
 // Un identifiant (du fait, de l'appareil) : lettres, chiffres, tirets, 64 signes au plus.
 const FORME_D_UN_IDENTIFIANT = /^[A-Za-z0-9_-]{1,64}$/;
@@ -107,6 +118,11 @@ export function erreurDeLEnvoi(corps) {
   return null;
 }
 
+/** Le poids d'un texte une fois écrit dans le fichier, en octets (« é » en pèse deux). */
+function octets(texte) {
+  return Buffer.byteLength(texte, 'utf8');
+}
+
 /**
  * Lit le texte d'un journal, ligne par ligne.
  * Reçoit : le texte du fichier ('' s'il n'existe pas encore).
@@ -136,11 +152,14 @@ export function lireLeFichier(texte) {
  *          faits  : la liste envoyée par la page (déjà passée par erreurDeLEnvoi) ;
  *          compte : l'identifiant du compte connecté ;
  *          recu   : l'heure du serveur, « 2026-12-05T16:12:09.512Z ».
- * Renvoie : { ajout, recus, connus, refuses, envoyes }
+ * Renvoie : { ajout, recus, connus, refuses, plein, envoyes }
  *   ajout   : le texte à écrire À LA FIN du fichier ('' s'il n'y a rien de neuf) ;
  *   recus   : combien de faits sont neufs, donc rangés ;
  *   connus  : combien étaient déjà dans le fichier (même identifiant) ;
- *   refuses : combien n'ont pas pu être rangés (voir raisonDuRefus) ;
+ *   refuses : combien n'ont pas pu être rangés (voir raisonDuRefus), ceux qui ne
+ *             tenaient plus dans le journal compris ;
+ *   plein   : vrai si un fait au moins a été refusé faute de place : le journal a
+ *             atteint OCTETS_PAR_JOURNAL ;
  *   envoyes : l'ensemble des identifiants que la page vient d'envoyer, rangés ou
  *             connus : inutile de les lui rendre dans la même réponse.
  * Chaque ligne ajoutée est le fait, avec deux retouches : « qui » devient le compte
@@ -152,20 +171,29 @@ export function deposer(texte, faits, compte, recu) {
   const lignes = [];
   let connus = 0;
   let refuses = 0;
-  for (const fait of faits) {
-    if (raisonDuRefus(fait, compte) !== null) { refuses += 1; continue; }
-    envoyes.add(fait.id);
-    if (dejaRanges.has(fait.id)) { connus += 1; continue; }
-    dejaRanges.add(fait.id);
-    // « recu » est retiré puis reposé : il vient en dernier, et c'est toujours le nôtre.
-    const { recu: annonce, ...reste } = fait;
-    lignes.push(JSON.stringify({ ...reste, qui: compte, recu }));
-  }
-  if (lignes.length === 0) return { ajout: '', recus: 0, connus, refuses, envoyes };
+  let plein = false;
   // Si le fichier ne finit pas par un retour à la ligne (une écriture coupée net), on
   // le referme d'abord : la ligne coupée restera abîmée, la nôtre sera lisible.
   const fermeture = texte !== '' && !texte.endsWith('\n') ? '\n' : '';
-  return { ajout: `${fermeture}${lignes.join('\n')}\n`, recus: lignes.length, connus, refuses, envoyes };
+  // La place qui reste avant le plafond, en octets. Elle baisse à chaque ligne rangée.
+  let place = OCTETS_PAR_JOURNAL - octets(texte) - octets(fermeture);
+  for (const fait of faits) {
+    if (raisonDuRefus(fait, compte) !== null) { refuses += 1; continue; }
+    if (dejaRanges.has(fait.id)) { connus += 1; envoyes.add(fait.id); continue; }
+    // « recu » est retiré puis reposé : il vient en dernier, et c'est toujours le nôtre.
+    const { recu: annonce, ...reste } = fait;
+    const ligne = JSON.stringify({ ...reste, qui: compte, recu });
+    const poids = octets(ligne) + 1; // + 1 : le retour à la ligne
+    // Le journal est plein : ce fait n'entre pas. Il n'est PAS compté parmi les
+    // « envoyés » : il n'est pas dans le fichier, on n'a donc rien à lui cacher.
+    if (poids > place) { refuses += 1; plein = true; continue; }
+    place -= poids;
+    envoyes.add(fait.id);
+    dejaRanges.add(fait.id);
+    lignes.push(ligne);
+  }
+  if (lignes.length === 0) return { ajout: '', recus: 0, connus, refuses, plein, envoyes };
+  return { ajout: `${fermeture}${lignes.join('\n')}\n`, recus: lignes.length, connus, refuses, plein, envoyes };
 }
 
 /**
@@ -202,11 +230,14 @@ export function lireDepuis(texte, depuis, envoyes) {
 /**
  * Ce que la page du parent reçoit : tout le journal d'un enfant.
  * Reçoit : le texte du fichier ('' s'il n'existe pas).
- * Renvoie : { faits, lignes, illisibles } : les faits lisibles, avec leur « recu », dans
- *           l'ordre d'arrivée ; le nombre de lignes du fichier ; le nombre de lignes abîmées.
+ * Renvoie : { faits, lignes, illisibles, plein } : les faits lisibles, avec leur « recu »,
+ *           dans l'ordre d'arrivée ; le nombre de lignes du fichier ; le nombre de lignes
+ *           abîmées ; et « plein », vrai s'il ne reste plus la place d'un fait avant
+ *           OCTETS_PAR_JOURNAL (ce que l'enfant fait de neuf risque de ne plus entrer).
  */
 export function pourLeParent(texte) {
   const lignes = lireLeFichier(texte);
   const faits = lignes.filter((ligne) => ligne !== null);
-  return { faits, lignes: lignes.length, illisibles: lignes.length - faits.length };
+  const plein = octets(texte) > OCTETS_PAR_JOURNAL - PLACE_D_UN_FAIT;
+  return { faits, lignes: lignes.length, illisibles: lignes.length - faits.length, plein };
 }

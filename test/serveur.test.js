@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { creerApplication } from '../serveur.js';
+import { OCTETS_PAR_JOURNAL } from '../outils/journal-du-jeu.js';
 
 /** L'heure que voit le serveur pour prolonger la session : les tests la font avancer. */
 let maintenant = Date.now();
@@ -711,7 +712,7 @@ test('le journal du jeu : dépôt, redépôt, et ce qu’un second appareil reç
   // Premier appareil : deux faits, dont un sans nom ; il ne demande rien en retour.
   let r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('a'), faitDuJeu('b', { qui: 'eleve', fait: 'carte-gagnee', sur: 'Ox' })], depuis: null });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { curseur: null, faits: [], encore: false, reparti: false, lignes: 2, recus: 2, connus: 0, refuses: 0 });
+  assert.deepEqual(await r.json(), { curseur: null, faits: [], encore: false, reparti: false, lignes: 2, recus: 2, connus: 0, refuses: 0, plein: false });
   const lignes = fs.readFileSync(chemin, 'utf8').trimEnd().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(lignes.map((l) => [l.id, l.qui]), [['a', 'eleve'], ['b', 'eleve']]);
   assert.equal(lignes[0].recu, new Date(maintenant).toISOString(), 'l’heure d’arrivée est celle du serveur');
@@ -731,7 +732,7 @@ test('le journal du jeu : dépôt, redépôt, et ce qu’un second appareil reç
   assert.equal('recu' in recu.faits[0], false);
   // Plus tard, il reprend où il s'était arrêté : rien de neuf.
   r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 3 });
-  assert.deepEqual(await r.json(), { curseur: 3, faits: [], encore: false, reparti: false, lignes: 3, recus: 0, connus: 0, refuses: 0 });
+  assert.deepEqual(await r.json(), { curseur: 3, faits: [], encore: false, reparti: false, lignes: 3, recus: 0, connus: 0, refuses: 0, plein: false });
   // Le fichier a été remis d'une sauvegarde plus courte : le serveur le dit et rend tout.
   r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 12 });
   const repris = await r.json();
@@ -750,7 +751,7 @@ test('le journal du jeu : le parent lit celui de chaque enfant, pas l’inverse'
   // Rien de déposé : un journal vide, pas une erreur.
   let r = await fetch(`${base}/api/parent/journal/eleve`, { headers: { cookie: parent.cookies } });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { faits: [], lignes: 0, illisibles: 0 });
+  assert.deepEqual(await r.json(), { faits: [], lignes: 0, illisibles: 0, plein: false });
   await deposerLeJournal(eleve.cookies, 'eleve', { faits: [faitDuJeu('a')], depuis: null });
   fs.appendFileSync(chemin, 'une ligne abîmée\n');
   r = await fetch(`${base}/api/parent/journal/eleve`, { headers: { cookie: parent.cookies } });
@@ -764,5 +765,28 @@ test('le journal du jeu : le parent lit celui de chaque enfant, pas l’inverse'
   assert.equal(r.status, 404);
   r = await fetch(`${base}/api/parent/journal/eleve2`, { headers: { cookie: eleve.cookies } });
   assert.equal(r.status, 403);
+  // Un nom qui voudrait sortir du dossier du journal : ce n'est pas un élève, rien n'est lu.
+  for (const nom of ['..%2F..%2Fcomptes', '..%2Fprogression%2Feleve', 'eleve.jsonl', 'eleve%00', 'ELEVE']) {
+    r = await fetch(`${base}/api/parent/journal/${nom}`, { headers: { cookie: parent.cookies } });
+    assert.equal(r.status, 404, nom);
+    assert.deepEqual(await r.json(), { erreur: 'Élève inconnu.' }, nom);
+  }
+  fs.rmSync(chemin, { force: true });
+});
+
+test('le journal du jeu : un journal plein ne grossit plus, et le parent le voit', async () => {
+  const eleve = await connexion('eleve', 'secret123');
+  const parent = await connexion('parent', 'papa1234');
+  const chemin = path.join(dossier, 'journal', 'eleve.jsonl');
+  // Un journal rempli à la main jusqu'à 20 octets du plafond.
+  fs.writeFileSync(chemin, `${'x'.repeat(OCTETS_PAR_JOURNAL - 21)}\n`);
+  const avant = fs.statSync(chemin).size;
+  let r = await deposerLeJournal(eleve.cookies, 'eleve', { faits: [faitDuJeu('a'), faitDuJeu('b')], depuis: null });
+  assert.equal(r.status, 200);
+  const reponse = await r.json();
+  assert.deepEqual([reponse.recus, reponse.refuses, reponse.plein], [0, 2, true]);
+  assert.equal(fs.statSync(chemin).size, avant, 'rien n’a été écrit');
+  r = await fetch(`${base}/api/parent/journal/eleve`, { headers: { cookie: parent.cookies } });
+  assert.equal((await r.json()).plein, true);
   fs.rmSync(chemin, { force: true });
 });

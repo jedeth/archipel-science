@@ -22,7 +22,7 @@ import { resumeDuJournal } from './journal-du-jeu.js';
 const $ = (id) => document.getElementById(id);
 
 // L'état de la page : l'enfant choisi et ce qu'on a lu pour lui.
-// `journal` : ce que le jeu de sciences a déposé ({ faits, lignes, illisibles }),
+// `journal` : ce que le jeu de sciences a déposé ({ faits, lignes, illisibles, plein }),
 // ou null si la lecture a échoué.
 const etat = { eleves: [], eleve: null, progression: null, devoirs: [], journal: null, compte: null };
 
@@ -177,7 +177,7 @@ function rendreJeuDeSciences() {
   const liste = $('jeu-faits');
   liste.innerHTML = '';
   for (const id of ['jeu-cartes', 'jeu-depot']) $(id).textContent = '';
-  for (const id of ['jeu-effacement', 'jeu-illisibles']) $(id).hidden = true;
+  for (const id of ['jeu-effacement', 'jeu-illisibles', 'jeu-plein']) $(id).hidden = true;
   if (etat.journal === null) {
     $('jeu-etapes').textContent = 'Le journal du jeu n’a pas pu être lu.';
     return;
@@ -186,6 +186,12 @@ function rendreJeuDeSciences() {
   if (etat.journal.illisibles > 0) {
     $('jeu-illisibles').hidden = false;
     $('jeu-illisibles').textContent = `${compter(etat.journal.illisibles, 'ligne illisible', 'lignes illisibles')} dans le fichier du journal : elles sont ignorées.`;
+  }
+  // Le journal a un plafond (2 Mo, des années de jeu). S'il est atteint, mieux vaut le
+  // savoir : ce que l'enfant fait de neuf dans le jeu n'entre plus dans le fichier.
+  if (etat.journal.plein === true) {
+    $('jeu-plein').hidden = false;
+    $('jeu-plein').textContent = 'Le journal du jeu est plein : ce que l’enfant fait de neuf n’y entre plus. Ce qui est déjà rangé reste gardé.';
   }
   if (r.vide) {
     $('jeu-etapes').textContent = 'Rien de déposé pour l’instant.';

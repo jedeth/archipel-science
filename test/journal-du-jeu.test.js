@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ENTETE_DU_JOURNAL, FAITS_PAR_ENVOI, LIGNES_PAR_REPONSE,
+  ENTETE_DU_JOURNAL, FAITS_PAR_ENVOI, LIGNES_PAR_REPONSE, OCTETS_PAR_JOURNAL,
   raisonDuRefus, erreurDeLEnvoi, lireLeFichier, deposer, lireDepuis, pourLeParent,
 } from '../outils/journal-du-jeu.js';
 
@@ -183,11 +183,76 @@ test('lireDepuis : une ligne abîmée est sautée mais comptée dans le repère'
 });
 
 test('pourLeParent : tous les faits lisibles, avec leur heure d’arrivée, et le compte des lignes abîmées', () => {
-  assert.deepEqual(pourLeParent(''), { faits: [], lignes: 0, illisibles: 0 });
+  assert.deepEqual(pourLeParent(''), { faits: [], lignes: 0, illisibles: 0, plein: false });
   const texte = `${deposer('', [fait('a')], 'lelio', RECU).ajout}abîmée\n`;
   const vue = pourLeParent(texte);
   assert.equal(vue.lignes, 2);
   assert.equal(vue.illisibles, 1);
   assert.equal(vue.faits.length, 1);
   assert.equal(vue.faits[0].recu, RECU);
+});
+
+// ── Le plafond d'un journal (relecture du chantier 3, constat S1) ────────────
+// Sans plafond, un enfant connecté (ou une page détournée) pouvait faire grossir
+// son journal sans fin : 150 envois de 200 gros faits donnaient 27 Mo, relus en
+// entier à chaque dépôt. Un journal s'arrête à OCTETS_PAR_JOURNAL.
+
+/** Un journal déjà rempli : une longue ligne abîmée, qui laisse `place` octets libres. */
+function journalPresquePlein(place) {
+  return `${'x'.repeat(OCTETS_PAR_JOURNAL - place - 1)}\n`;
+}
+/** Le poids, en octets, de la ligne que le serveur écrit pour ce fait. */
+function poidsDeLaLigne(unFait) {
+  return Buffer.byteLength(deposer('', [unFait], 'lelio', RECU).ajout);
+}
+
+test('deposer : au plafond, le fait qui ne tient plus est refusé, et la réponse dit « plein »', () => {
+  const poids = poidsDeLaLigne(fait('a'));
+  // Il reste la place d'une ligne, pas de deux.
+  const texte = journalPresquePlein(poids + 10);
+  const depot = deposer(texte, [fait('a'), fait('b')], 'lelio', RECU);
+  assert.equal(depot.recus, 1);
+  assert.equal(depot.refuses, 1);
+  assert.equal(depot.plein, true);
+  assert.deepEqual([...depot.envoyes], ['a'], 'le fait refusé n’est pas compté comme envoyé');
+  assert.ok(Buffer.byteLength(texte + depot.ajout) <= OCTETS_PAR_JOURNAL);
+  // Un fait déjà rangé reste « connu » : le redire ne coûte rien, même au plafond.
+  const apres = texte + depot.ajout;
+  const redit = deposer(apres, [fait('a')], 'lelio', RECU);
+  assert.deepEqual([redit.recus, redit.connus, redit.refuses, redit.plein, redit.ajout], [0, 1, 0, false, '']);
+  // Et tant qu'il y a de la place, « plein » est faux.
+  assert.equal(deposer('', [fait('a')], 'lelio', RECU).plein, false);
+});
+
+test('deposer : le plafond se compte en octets, pas en signes', () => {
+  // « é » pèse deux octets : à place égale, le fait accentué ne tient pas, l'autre si.
+  const place = poidsDeLaLigne(fait('a', { sur: 'ete' }));
+  assert.equal(deposer(journalPresquePlein(place), [fait('a', { sur: 'été' })], 'lelio', RECU).recus, 0);
+  assert.equal(deposer(journalPresquePlein(place), [fait('a', { sur: 'ete' })], 'lelio', RECU).recus, 1);
+});
+
+test('deposer : 150 envois de 200 gros faits ne font pas dépasser le plafond', () => {
+  let texte = '';
+  let numero = 0;
+  let refuses = 0;
+  for (let envoi = 0; envoi < 150; envoi += 1) {
+    const faits = Array.from({ length: FAITS_PAR_ENVOI }, () => {
+      numero += 1;
+      // Six champs inconnus bien remplis : un fait proche du poids maximal.
+      const charges = Object.fromEntries(Array.from({ length: 6 }, (_, k) => [`c${k}`, 'y'.repeat(115)]));
+      return fait(`f${numero}`, charges);
+    });
+    assert.equal(erreurDeLEnvoi({ faits, depuis: null }), null);
+    const depot = deposer(texte, faits, 'lelio', RECU);
+    texte += depot.ajout;
+    refuses += depot.refuses;
+  }
+  assert.ok(Buffer.byteLength(texte) <= OCTETS_PAR_JOURNAL, `le journal pèse ${Buffer.byteLength(texte)} octets`);
+  assert.ok(refuses > 0, 'les faits de trop ont été refusés');
+  assert.equal(pourLeParent(texte).plein, true);
+});
+
+test('pourLeParent : « plein » quand il ne reste plus la place d’un fait', () => {
+  assert.equal(pourLeParent(deposer('', [fait('a')], 'lelio', RECU).ajout).plein, false);
+  assert.equal(pourLeParent(journalPresquePlein(10)).plein, true);
 });

@@ -604,7 +604,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // Une seule route fait les deux, le dépôt et la réception : la page envoie
   //     { faits: [ses faits pas encore déposés], depuis: le rang où elle s'était arrêtée }
   // et reçoit
-  //     { curseur, faits, encore, reparti, lignes, recus, connus, refuses }.
+  //     { curseur, faits, encore, reparti, lignes, recus, connus, refuses, plein }.
   // Les calculs sont dans outils/journal-du-jeu.js ; ici, on lit et on écrit.
   //
   // Trois choses à savoir :
@@ -614,7 +614,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   //   – lire puis écrire se fait d'une traite, sans « await » entre les deux : deux
   //     dépôts ne peuvent pas se croiser, le serveur n'en traite qu'un à la fois ;
   //   – le parent ne dépose jamais : ce qu'il essaie dans le jeu n'est le parcours
-  //     d'aucun enfant.
+  //     d'aucun enfant ;
+  //   – un journal a un plafond (OCTETS_PAR_JOURNAL, 2 Mo) : au-delà, les faits neufs
+  //     sont refusés et la réponse dit « plein ». Le fichier est relu en entier à
+  //     chaque dépôt : il ne doit pas pouvoir grossir sans fin.
   app.post('/api/journal', (req, res) => {
     const compte = req.session.identifiant;
     if (req.session.role !== 'eleve') return res.status(403).json({ erreur: 'Seul un élève dépose son journal.' });
@@ -634,7 +637,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     const depot = deposer(avant, req.body.faits, compte, new Date(horloge()).toISOString());
     if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout);
     const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
-    res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses });
+    res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
   });
 
   return app;
