@@ -31,8 +31,9 @@
   import "../polices/polices-chimiodex.css";
   import { progression } from "../lib/progression.svelte.js";
   import { hote } from "../lib/hote.svelte.js";
-  import { lireLaCollection } from "../lib/chimiodex-collection.js";
-  import { traversesAvecLeLabo, memoireDuNavigateur } from "../carte/laboratoire.js";
+  import { collectionAvec } from "../lib/chimiodex-collection.js";
+  import { journal } from "../lib/journal.svelte.js";
+  import { traversesAvecLeLabo } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
   import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, NOMS_DES_ETATS, mersDeLOcean, bilanDesIles, cartesGagnees, estDansLeJeu, onYJoue, etatDeLIle, filDuLieu, compter, melanger } from "./ocean.js";
   import PastilleDIle from "./PastilleDIle.svelte";
@@ -47,7 +48,8 @@
   // ---- Ce que le joueur a traversé ----
   // Le même calcul que sur la carte du jeu (Carte.svelte) : les épisodes du carnet, les
   // étapes du laboratoire dont on possède la carte, les étapes des parenthèses validées.
-  const collection = lireLaCollection(memoireDuNavigateur());
+  // La collection se lit dans le journal : une carte reçue d'un autre appareil compte aussi.
+  let collection = $derived(collectionAvec(journal.cartes));
   let traverses = $derived(traversesAvecLesParentheses(traversesAvecLeLabo(progression.traverses, collection), hote.lecture));
 
   // ---- Les dessins des cartes ----

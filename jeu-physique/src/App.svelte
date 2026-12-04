@@ -71,6 +71,10 @@
   import { gesteDeLEtape } from "./carte/parentheses.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   import { hote } from "./lib/hote.svelte.js";
+  // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
+  // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
+  import { depot } from "./lib/depot.svelte.js";
+  import QuestionAppareil from "./composants/QuestionAppareil.svelte";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -249,6 +253,21 @@
     if (ecran === "accueil") hote.interroger();
   });
 
+  // ---- Le dépôt du journal ------------------------------------------------------
+  // Au même moment (à l'ouverture du jeu, puis au retour de chaque épisode), le jeu
+  // synchronise son journal avec l'hôte : il demande qui est connecté, dépose ce que le
+  // joueur vient de faire, et reçoit ce qu'il a fait sur ses autres appareils. La carte
+  // se redessine seule si des faits arrivent. Sans hôte, rien ne part.
+  $effect(() => {
+    if (ecran === "accueil") depot.synchroniser();
+  });
+
+  // Quand le joueur revient sur l'onglet, le compte a pu changer à côté. Sur la carte, on
+  // synchronise tout. Au milieu d'un épisode, on demande seulement qui joue, pour que les
+  // faits suivants portent le bon nom : la carte ne change pas dans le dos du joueur.
+  // La fonction passée est appelée au moment du retour : elle lit « ecran » à cet instant.
+  onMount(() => depot.surveiller(() => ecran === "accueil"));
+
   // Entre deux affichages de la carte, l'onglet peut rester ouvert longtemps pendant que
   // le compte change à côté : un autre enfant se connecte dans un autre onglet, ou le
   // joueur revient par le bouton « page précédente ». hote.surveiller() écoute ces
@@ -291,6 +310,13 @@
 <footer>{messageGiac}</footer>
 
 <FicheOrigine />
+
+<!-- La question « Cet appareil est-il à toi ? », posée une fois à un élève connecté sur un
+     appareil qui n'est encore rattaché à personne. Seulement sur l'accueil : on ne coupe
+     pas un épisode pour la poser. -->
+{#if ecran === "accueil" && depot.question}
+  <QuestionAppareil compte={depot.vue.compte} auOui={() => depot.rattacher()} auNon={() => depot.refuser()} />
+{/if}
 
 <!-- Deux bandes opaques, là où Android dessine ses propres barres par-dessus l'application :
      la barre d'état en haut (heure, batterie) et la barre de navigation en bas (les trois boutons).
