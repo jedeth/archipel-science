@@ -10,8 +10,19 @@
   quand la liste change.
 
   Les calculs et l'écriture dans le carnet sont dans progression.js.
+
+  DEPUIS LE 3 DÉCEMBRE 2026, LA LISTE DES ÉTAPES TRAVERSÉES VIENT DU JOURNAL (journal.js).
+  Les écrans n'ont rien à savoir de ce changement : ils lisent toujours
+  progression.traverses, et appellent toujours progression.marquerTraverse("air1").
+  Ce qui change est derrière :
+    - chaque traversée est notée dans le journal, avec sa date ;
+    - la liste des étapes traversées est recalculée à partir du journal ;
+    - l'ancien carnet continue d'être tenu à jour, en double. Il sert encore à retenir le
+      dernier épisode ouvert, et il permet de revenir à une version précédente du jeu
+      sans que le joueur perde sa carte.
 */
 import { untrack } from "svelte";
+import { journal } from "./journal.svelte.js";
 import {
   lireLeParcours,
   ecrireLeParcours,
@@ -45,10 +56,10 @@ function changer(nouveau) {
 }
 
 export const progression = {
-  // La liste des épisodes traversés. « get » : on lit progression.traverses comme une
-  // simple valeur, mais c'est toujours la liste du moment.
+  // La liste des épisodes traversés, telle que le journal la donne. « get » : on lit
+  // progression.traverses comme une simple valeur, mais c'est toujours la liste du moment.
   get traverses() {
-    return parcours.traverses;
+    return journal.etapes;
   },
 
   // Le dernier épisode ouvert, ou null.
@@ -58,6 +69,7 @@ export const progression = {
 
   // À appeler quand le joueur arrive à la porte d'un épisode.
   marquerTraverse(nom) {
+    journal.noterUneTraversee(nom);
     changer(avecUnEpisodeTraverse(untrack(() => parcours), nom));
   },
 
@@ -66,8 +78,10 @@ export const progression = {
     changer(avecCeDernier(untrack(() => parcours), nom));
   },
 
-  // Efface tout : la carte redevient grise.
+  // Efface tout : la carte redevient grise. Le journal, lui, n'efface rien : il note
+  // l'effacement, et ne montre plus à la carte ce qui le précède.
   toutEffacer() {
+    journal.noterUnEffacement();
     changer(parcoursVide());
   },
 };

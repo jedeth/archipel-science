@@ -1,0 +1,350 @@
+/*
+  LE JOURNAL DU JOUEUR : LES CALCULS
+  ==================================
+  Décision de Jérôme des 2 et 3 décembre 2026. Jusqu'ici, l'appareil retenait un ÉTAT :
+  « voici la liste des étapes traversées » (progression.js). Un état se réécrit, et ce
+  qu'il y avait avant est perdu. Désormais l'appareil tient un JOURNAL : une liste de
+  FAITS, datés, que l'on ne fait qu'allonger.
+
+      « le 5 décembre à 17 h 12, l'étape parts1 a été traversée »
+
+  On ne corrige jamais un fait, on ne l'enlève jamais. L'état d'aujourd'hui (quelles étapes
+  sont dorées sur la carte) se RECALCULE en relisant le journal : c'est une « vue ».
+
+  POURQUOI UN JOURNAL ?
+    - Rien ne se perd. Même « Tout effacer » est un fait de plus : la carte redevient
+      grise, mais le journal se souvient de ce qui avait été fait avant.
+    - Deux journaux se réunissent sans dispute. Un enfant joue sur son ordinateur et sur
+      son téléphone : on met les deux listes ensemble, on enlève les doublons, c'est tout.
+      Avec deux états, il aurait fallu choisir lequel a raison.
+
+  UN FAIT, C'EST UNE FICHE :
+    id       : un identifiant tiré au hasard, unique. C'est lui qui reconnaît un doublon.
+    quand    : l'instant, à l'heure universelle : "2026-12-05T16:12:03.000Z".
+    qui      : l'identifiant de l'enfant, ou null tant que l'appareil ne sait pas qui joue.
+    appareil : l'identifiant de l'appareil, tiré au hasard à sa première ouverture.
+    fait     : ce qui s'est passé, en un mot : "etape-traversee".
+    sur      : sur quoi : le nom de l'étape ou de la carte. null si le fait n'en a pas.
+    reprise  : true si le fait a été recopié de l'ancienne mémoire (voir plus bas).
+               Sa date est alors celle de la recopie, pas celle du jour où il a été vécu.
+
+  LES FAITS QUE LE JEU NOTE AUJOURD'HUI :
+    "etape-traversee"  le joueur est arrivé à la porte d'une étape ;
+    "carte-gagnee"     le joueur a gagné une carte du Chimiodex ;
+    "parcours-efface"  le joueur a appuyé sur « Tout effacer ».
+  Un fait d'une autre sorte, écrit par une version plus récente du jeu, est gardé tel quel.
+
+  LA REPRISE. Personne ne repart de zéro : au démarrage, les étapes de l'ancien carnet et
+  les cartes déjà gagnées entrent dans le journal, marquées « reprise ».
+
+  OÙ : dans le stockage local du navigateur, comme l'ancien carnet. Rien ne quitte encore
+  l'appareil. L'envoi vers l'appli de la famille viendra plus tard.
+
+  Ce fichier ne contient que des fonctions pures : le stockage, l'heure et le hasard sont
+  passés en paramètre. On peut ainsi tout essayer sans navigateur (journal.test.js). La
+  partie vivante est dans journal.svelte.js.
+*/
+
+// Les pages du stockage. Le « v1 » permettra de changer de format un jour.
+export const CLE_DU_JOURNAL = "jeu-physique:journal:v1";
+export const CLE_DE_L_APPAREIL = "jeu-physique:appareil:v1";
+export const CLE_DU_JOUEUR = "jeu-physique:joueur:v1";
+export const VERSION_DU_JOURNAL = 1;
+
+// Les sortes de faits que cette version du jeu écrit.
+export const ETAPE_TRAVERSEE = "etape-traversee";
+export const CARTE_GAGNEE = "carte-gagnee";
+export const PARCOURS_EFFACE = "parcours-efface";
+
+// ---- Reconnaître un fait bien écrit ------------------------------------------------------
+
+// Un identifiant : des lettres, des chiffres, des tirets, 64 signes au plus.
+const FORME_D_UN_IDENTIFIANT = /^[A-Za-z0-9_-]{1,64}$/;
+// Une sorte de fait : des minuscules, des chiffres et des tirets : "etape-traversee".
+const FORME_D_UNE_SORTE = /^[a-z][a-z0-9-]{0,39}$/;
+
+/**
+ * Vrai si le texte est un instant écrit comme le jeu l'écrit : "2026-12-05T16:12:03.000Z".
+ * On exige cette écriture exacte : ainsi, ranger les textes par ordre alphabétique, c'est
+ * ranger les instants du plus ancien au plus récent.
+ */
+export function estUnInstant(texte) {
+  if (typeof texte !== "string") return false;
+  const date = new Date(texte);
+  return !Number.isNaN(date.getTime()) && date.toISOString() === texte;
+}
+
+/**
+ * Vrai si la valeur est un fait bien écrit.
+ * Reçoit : n'importe quoi (ce qu'on relit dans le stockage n'est jamais sûr).
+ */
+export function estUnFait(valeur) {
+  if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return false;
+  return typeof valeur.id === "string" && FORME_D_UN_IDENTIFIANT.test(valeur.id)
+    && estUnInstant(valeur.quand)
+    && (valeur.qui === null || (typeof valeur.qui === "string" && valeur.qui !== ""))
+    && typeof valeur.appareil === "string" && FORME_D_UN_IDENTIFIANT.test(valeur.appareil)
+    && typeof valeur.fait === "string" && FORME_D_UNE_SORTE.test(valeur.fait)
+    && (valeur.sur === null || (typeof valeur.sur === "string" && valeur.sur !== ""))
+    && (valeur.reprise === undefined || valeur.reprise === true);
+}
+
+// ---- Réunir deux journaux ----------------------------------------------------------------
+
+// Range deux faits : le plus ancien d'abord. À la même milliseconde, l'identifiant
+// départage : l'ordre est ainsi le même sur tous les appareils.
+function duPlusAncienAuPlusRecent(a, b) {
+  if (a.quand !== b.quand) return a.quand < b.quand ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * Réunit deux listes de faits : tous les faits de l'une et de l'autre, chacun une seule
+ * fois, du plus ancien au plus récent.
+ * Reçoit : deux listes de faits. Renvoie : une nouvelle liste. Les deux reçues ne sont pas
+ * modifiées. Peu importe l'ordre dans lequel on les donne : reunir(a, b) = reunir(b, a).
+ */
+export function reunir(a, b) {
+  const parId = new Map();
+  for (const fait of [...a, ...b]) {
+    if (!parId.has(fait.id)) parId.set(fait.id, fait);
+  }
+  return [...parId.values()].sort(duPlusAncienAuPlusRecent);
+}
+
+// ---- Lire et écrire ----------------------------------------------------------------------
+
+/**
+ * Lit le journal dans le stockage, avec méfiance.
+ * Reçoit : le stockage (window.localStorage), ou null s'il n'y en a pas.
+ * Renvoie : { faits, propre }
+ *   faits  : les faits bien écrits, du plus ancien au plus récent ;
+ *   propre : faux si la page existe mais qu'on n'a pas pu tout relire (texte abîmé, ou
+ *            lignes qui ne sont pas des faits). Voir ecrireLeJournal.
+ * Ne lève jamais d'erreur.
+ */
+export function lireLeJournal(stockage) {
+  let texte = null;
+  try {
+    texte = stockage?.getItem(CLE_DU_JOURNAL) ?? null;
+  } catch {
+    return { faits: [], propre: true };     // le stockage refuse : rien à lire, rien d'abîmé
+  }
+  if (texte === null || texte === "") return { faits: [], propre: true };
+  try {
+    const lu = JSON.parse(texte);
+    if (!Array.isArray(lu?.faits)) return { faits: [], propre: false };
+    const bons = lu.faits.filter(estUnFait);
+    return { faits: reunir(bons, []), propre: bons.length === lu.faits.length };
+  } catch {
+    return { faits: [], propre: false };
+  }
+}
+
+/**
+ * Écrit des faits dans le journal, sans jamais en perdre.
+ * Reçoit : stockage : le stockage ;
+ *          faits    : les faits que le jeu a en mémoire (les anciens et les nouveaux) ;
+ *          quand    : l'instant, pour nommer la copie de secours s'il en faut une.
+ * Renvoie : { faits, ecrit }
+ *   faits : la liste réunie : ceux qu'on a donnés, plus ceux que le stockage avait déjà ;
+ *   ecrit : faux si le stockage a refusé. Le jeu continue alors avec sa liste en mémoire.
+ *
+ * DEUX PRÉCAUTIONS.
+ *   1. On relit toujours le stockage avant d'écrire. Si le jeu est ouvert dans deux
+ *      onglets, chacun ajoute ses faits à ceux de l'autre, au lieu de les écraser.
+ *   2. Si ce qui est dans le stockage est abîmé, on le recopie d'abord tel quel sur une
+ *      page à part ("…:abime:" suivi de la date). Si la copie échoue, on n'écrit pas.
+ */
+export function ecrireLeJournal(stockage, faits, quand) {
+  const deja = lireLeJournal(stockage);
+  const reunis = reunir(deja.faits, faits);
+  try {
+    if (!deja.propre) {
+      stockage.setItem(CLE_DU_JOURNAL + ":abime:" + quand, stockage.getItem(CLE_DU_JOURNAL));
+    }
+    stockage.setItem(CLE_DU_JOURNAL, JSON.stringify({ version: VERSION_DU_JOURNAL, faits: reunis }));
+    return { faits: reunis, ecrit: true };
+  } catch {
+    return { faits: reunis, ecrit: false };
+  }
+}
+
+// ---- L'appareil, le joueur, le hasard ----------------------------------------------------
+
+/**
+ * Tire un identifiant au hasard.
+ * Le navigateur sait en tirer de très bons (« randomUUID » : 36 signes, jamais deux fois
+ * le même). S'il ne sait pas, on en fabrique un avec l'heure et deux nombres au hasard.
+ */
+export function tirerUnIdentifiant() {
+  try {
+    const tire = globalThis.crypto?.randomUUID?.();
+    if (typeof tire === "string") return tire;
+  } catch { /* on passe au plan B */ }
+  const auHasard = () => Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0");
+  return "h-" + Date.now().toString(16) + "-" + auHasard() + "-" + auHasard();
+}
+
+/**
+ * L'identifiant de cet appareil. Tiré au hasard la première fois, relu ensuite.
+ * Reçoit : le stockage, et la fonction qui tire un identifiant.
+ * Renvoie : un identifiant. Si le stockage refuse d'écrire, il ne vaut que pour cette visite.
+ */
+export function identifiantDeLAppareil(stockage, tirer = tirerUnIdentifiant) {
+  try {
+    const lu = stockage?.getItem(CLE_DE_L_APPAREIL);
+    if (typeof lu === "string" && FORME_D_UN_IDENTIFIANT.test(lu)) return lu;
+  } catch { /* stockage fermé : on tire un identifiant pour la visite */ }
+  const neuf = tirer();
+  try { stockage.setItem(CLE_DE_L_APPAREIL, neuf); } catch { /* tant pis */ }
+  return neuf;
+}
+
+/**
+ * L'enfant à qui cet appareil est rattaché, ou null.
+ * Aujourd'hui, rien n'écrit encore cette page : le rattachement d'un appareil à un enfant
+ * est un chantier à venir. Les faits sont donc notés sans nom, et le recevront alors.
+ */
+export function lireLeJoueur(stockage) {
+  try {
+    const lu = stockage?.getItem(CLE_DU_JOUEUR);
+    return typeof lu === "string" && FORME_D_UN_IDENTIFIANT.test(lu) ? lu : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---- Fabriquer des faits -----------------------------------------------------------------
+
+/**
+ * L'instant à écrire sur un fait nouveau.
+ * Reçoit : les faits déjà notés (du plus ancien au plus récent), et l'heure de l'appareil.
+ * Renvoie : cette heure, écrite "2026-12-05T16:12:03.000Z".
+ *
+ * UNE PRÉCAUTION. Le journal se relit dans l'ordre des dates : un « Tout effacer » efface
+ * ce qui est daté avant lui. Un fait nouveau doit donc toujours être daté APRÈS le dernier
+ * fait connu. Ce n'est pas garanti par l'horloge : deux faits peuvent tomber dans la même
+ * milliseconde, et l'horloge d'un appareil peut être remise en arrière. Dans ces cas, on
+ * écrit l'instant du dernier fait, plus une milliseconde.
+ */
+export function instantDUnNouveauFait(faits, maintenant) {
+  const heure = maintenant.toISOString();
+  const dernier = faits.length > 0 ? faits[faits.length - 1].quand : null;
+  if (dernier === null || dernier < heure) return heure;
+  return new Date(Date.parse(dernier) + 1).toISOString();
+}
+
+/**
+ * Fabrique un fait.
+ * Reçoit : sorte    : "etape-traversee", "carte-gagnee"… ;
+ *          sur      : le nom de l'étape ou de la carte, ou null ;
+ *          contexte : { quand, qui, appareil, tirer } : l'instant, l'enfant (ou null),
+ *                     l'appareil, et la fonction qui tire un identifiant ;
+ *          reprise  : true si le fait est recopié de l'ancienne mémoire.
+ * Renvoie : le fait.
+ */
+export function nouveauFait(sorte, sur, contexte, reprise = false) {
+  const fait = {
+    id: (contexte.tirer ?? tirerUnIdentifiant)(),
+    quand: contexte.quand,
+    qui: contexte.qui ?? null,
+    appareil: contexte.appareil,
+    fait: sorte,
+    sur,
+  };
+  if (reprise) fait.reprise = true;
+  return fait;
+}
+
+// ---- Les vues : ce que le journal dit d'aujourd'hui --------------------------------------
+
+/**
+ * Les faits qui comptent pour la carte d'aujourd'hui : ceux qui suivent le dernier
+ * « Tout effacer ». Ceux d'avant restent dans le journal, mais la carte ne les montre plus.
+ */
+export function depuisLeDernierEffacement(faits) {
+  // lastIndexOf : le rang du dernier « parcours-efface », ou -1 s'il n'y en a aucun.
+  const rang = faits.map((fait) => fait.fait).lastIndexOf(PARCOURS_EFFACE);
+  return faits.slice(rang + 1);
+}
+
+// Les « sur » des faits d'une sorte, chacun une fois, dans l'ordre où ils sont arrivés.
+function sujetsDe(faits, sorte) {
+  const sujets = depuisLeDernierEffacement(faits)
+    .filter((fait) => fait.fait === sorte && fait.sur !== null)
+    .map((fait) => fait.sur);
+  return [...new Set(sujets)];
+}
+
+/**
+ * Les étapes traversées, d'après le journal.
+ * Reçoit : la liste des faits. Renvoie : la liste des noms d'étape, sans doublon.
+ */
+export function etapesTraversees(faits) {
+  return sujetsDe(faits, ETAPE_TRAVERSEE);
+}
+
+/**
+ * Les cartes gagnées, d'après le journal.
+ * Reçoit : la liste des faits. Renvoie : la liste des identifiants de carte, sans doublon.
+ */
+export function cartesGagnees(faits) {
+  return sujetsDe(faits, CARTE_GAGNEE);
+}
+
+// ---- Ce qu'il faut ajouter au journal ----------------------------------------------------
+// Ces trois fonctions ne modifient rien : elles rendent la liste des faits à AJOUTER, qui
+// peut être vide.
+
+/**
+ * Le joueur arrive à la porte d'une étape.
+ * On note un fait par étape et par jour, pas plus : un écran qui se redessine appelle
+ * cette fonction plusieurs fois, et rejouer trois fois la même étape dans l'après-midi
+ * n'est pas trois événements. Rejouer l'étape un autre jour, en revanche, est un fait
+ * nouveau : c'est une révision, et le journal la retient.
+ * (Le jour est compté à l'heure universelle, celle de « quand ».)
+ */
+export function faitsDUneTraversee(faits, etape, contexte) {
+  const jour = contexte.quand.slice(0, 10);
+  const dejaNote = depuisLeDernierEffacement(faits).some(
+    (fait) => fait.fait === ETAPE_TRAVERSEE && fait.sur === etape && fait.quand.slice(0, 10) === jour,
+  );
+  return dejaNote ? [] : [nouveauFait(ETAPE_TRAVERSEE, etape, contexte)];
+}
+
+/**
+ * Le joueur gagne une carte. Une carte se gagne une fois : si le journal la connaît déjà,
+ * il n'y a rien à ajouter.
+ */
+export function faitsDUneCarteGagnee(faits, carte, contexte) {
+  return cartesGagnees(faits).includes(carte) ? [] : [nouveauFait(CARTE_GAGNEE, carte, contexte)];
+}
+
+/**
+ * LA REPRISE : ce que l'ancienne mémoire savait et que le journal ne sait pas encore.
+ * Reçoit : faits    : le journal ;
+ *          ancien   : { etapes, cartes } : les étapes de l'ancien carnet (progression.js)
+ *                     et les cartes gagnées de la collection du Chimiodex, cartes de
+ *                     départ non comprises ;
+ *          contexte : l'instant, l'enfant, l'appareil, le hasard.
+ * Renvoie : les faits à ajouter, marqués « reprise ». Leur date est celle d'aujourd'hui :
+ * l'ancienne mémoire ne retenait pas quand les choses avaient été faites.
+ * On peut la relancer à chaque démarrage : la deuxième fois, il n'y a plus rien à ajouter.
+ */
+export function faitsDeLaReprise(faits, ancien, contexte) {
+  const etapes = new Set(etapesTraversees(faits));
+  const cartes = new Set(cartesGagnees(faits));
+  return [
+    ...[...new Set(ancien.etapes)].filter((etape) => !etapes.has(etape)).map((etape) => nouveauFait(ETAPE_TRAVERSEE, etape, contexte, true)),
+    ...[...new Set(ancien.cartes)].filter((carte) => !cartes.has(carte)).map((carte) => nouveauFait(CARTE_GAGNEE, carte, contexte, true)),
+  ];
+}
+
+/**
+ * Le joueur appuie sur « Tout effacer ». La carte redevient grise ; le journal garde tout
+ * ce qui précède, et note l'effacement.
+ */
+export function faitsDUnEffacement(contexte) {
+  return [nouveauFait(PARCOURS_EFFACE, null, contexte)];
+}

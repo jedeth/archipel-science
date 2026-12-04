@@ -1329,6 +1329,11 @@ src/lib/pression.js          l'île « Le poids de l'air » : la force de l'air 
                              le poids d'une colonne d'eau, le rapport des deux (pression.test.js)
 src/lib/progression.js       la mémoire du parcours : lire et écrire le carnet de l'appareil
 src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regardent
+src/lib/journal.js           le journal : une liste de faits qu'on ne fait qu'allonger (3 décembre 2026) ;
+                             voir REGISTRE-ET-JOURNAL.md à la racine du dépôt
+src/lib/journal.svelte.js    le même journal, vivant ; la progression y lit ses étapes traversées
+src/registre/                le registre des cartes validées : le fond de chaque carte relue, et son empreinte
+outils/registre/registre.mjs l'outil qui valide, révise ou retire une carte du registre
 src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du
                              joueur, comment lire sa réponse avec prudence, où ouvrir une étape,
                              et quand la relire (retour sur l'onglet, note touchée par un autre onglet)
@@ -1569,6 +1574,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm test` | lance les tests de la logique pure |
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
+| `npm run registre` | dit où en est le registre des cartes validées ; `npm run registre -- valider air1` valide une carte (voir `REGISTRE-ET-JOURNAL.md`) |
 
 **Faire jouer un épisode par un script** (lignes de la mesure et de la vague) : `npm run build`, puis, dans le dossier `essais/`, `python jouer_v3.py`. Le script joue l'épisode dans Chrome à la taille d'un téléphone et imprime `True` ou `False` à chaque vérification. Il faut Python, Playwright et Chrome : voir `essais/LISEZ-MOI.md`. Ces scripts ont été vérifiés sous Linux, pas encore sous Windows.
 
