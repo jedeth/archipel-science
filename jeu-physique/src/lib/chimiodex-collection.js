@@ -32,6 +32,17 @@ function nettoyer(ids) {
   return [...new Set([...CARTES_DE_DEPART, ...connus])];
 }
 
+/**
+  La collection d'après le journal : les cartes de départ, puis les cartes gagnées.
+  Reçoit : la liste des cartes gagnées que donne le journal (journal.cartes).
+  Renvoie : la collection complète, sans doublon, sans carte inconnue.
+  Depuis le 4 décembre 2026, la carte du jeu et la liste lisent la collection par ici :
+  quand le journal reçoit des cartes gagnées sur un autre appareil, elles apparaissent.
+*/
+export function collectionAvec(gagnees) {
+  return nettoyer(gagnees);
+}
+
 // Lit la collection. Une mémoire absente, vide ou abîmée rend les cartes de départ.
 export function lireLaCollection(stockage) {
   try {

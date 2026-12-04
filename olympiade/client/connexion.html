@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-connexion">
+  <main class="carte">
+    <h1>Connexion</h1>
+    <!-- Première étape : identifiant et mot de passe. -->
+    <form id="formulaire" autocomplete="on">
+      <label>Identifiant
+        <input name="identifiant" autocomplete="username" autocapitalize="none" required>
+      </label>
+      <label>Mot de passe
+        <input name="motDePasse" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="erreur" class="erreur" role="alert" hidden></p>
+      <button type="submit" class="principal">Entrer</button>
+    </form>
+    <!-- Seconde étape, sur un appareil que le serveur ne connaît pas encore : un code. -->
+    <form id="formulaire-code" autocomplete="off" hidden>
+      <p id="explication-code"></p>
+      <label>Code
+        <input name="code" id="champ-code" autocomplete="one-time-code" autocapitalize="none" required>
+      </label>
+      <p id="erreur-code" class="erreur" role="alert" hidden></p>
+      <button type="submit" class="principal">Vérifier</button>
+      <button type="button" id="retour-mot-de-passe" class="secondaire">Recommencer</button>
+    </form>
+    <p class="note">La session se ferme après une heure sans activité : il faudra redonner le mot de passe. La première fois sur un nouvel appareil, un code est demandé en plus.</p>
+  </main>
+  <script>
+    // Deux étapes : le mot de passe, puis, si le serveur ne connaît pas cet
+    // appareil, un code (lu par le parent sur sa page pour un enfant ; celui de
+    // l'application d'authentification pour le parent). Le serveur mémorise
+    // ensuite l'appareil : la prochaine fois, le mot de passe suffira.
+    const formulaire = document.getElementById('formulaire');
+    const formulaireCode = document.getElementById('formulaire-code');
+    const erreur = document.getElementById('erreur');
+    const erreurCode = document.getElementById('erreur-code');
+    const champCode = document.getElementById('champ-code');
+    const explication = document.getElementById('explication-code');
+
+    const TEXTES = {
+      code: 'Ce téléphone (ou cet ordinateur) est nouveau. Demande un code à ton parent : il le trouve sur sa page, dans « Appareils ». Il vaut dix minutes.',
+      totp: 'Appareil inconnu : donne le code de ton application d’authentification, ou un code de secours.',
+    };
+
+    async function envoyer(chemin, donnees) {
+      const reponse = await fetch(chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(donnees) });
+      return { reponse, corps: await reponse.json().catch(() => ({})) };
+    }
+
+    /**
+     * Le parent va sur sa page, l'élève sur le jeu.
+     * Juste avant, on efface la note que le jeu de sciences a pu laisser sur cet appareil
+     * pour le compte précédent (ses étapes dorées de l'île « Les parenthèses »). Le pourquoi
+     * est dans js/note-du-jeu.js, qui fait le même geste à la déconnexion. Cette page en
+     * recopie le préfixe plutôt que de charger le module : un choix, qui épargne un
+     * aller-retour au serveur juste avant de partir (test/note-du-jeu.test.js exécute ce
+     * script et tient les deux copies ensemble).
+     */
+    function entrer(corps) {
+      try {
+        const notes = [];
+        for (let rang = 0; rang < localStorage.length; rang += 1) {
+          const nom = localStorage.key(rang);
+          if (nom && nom.startsWith('jeu-physique:hote:')) notes.push(nom);
+        }
+        for (const nom of notes) localStorage.removeItem(nom);
+      } catch { /* carnet refusé : tant pis, la carte relira le compte */ }
+      location.href = corps.role === 'parent' ? '/parent' : '/';
+    }
+
+    /** Montre la seconde étape ; le mot de passe tapé reste dans son champ, replié. */
+    function demanderCode(type) {
+      formulaire.hidden = true;
+      formulaireCode.hidden = false;
+      explication.textContent = TEXTES[type] ?? TEXTES.code;
+      // Un enfant tape six chiffres (clavier numérique) ; un parent peut taper un code de secours avec des lettres.
+      champCode.inputMode = type === 'totp' ? 'text' : 'numeric';
+      champCode.value = '';
+      erreurCode.hidden = true;
+      champCode.focus();
+    }
+
+    /** Retour à la première étape, avec un message s'il y a lieu. */
+    function recommencer(message) {
+      formulaireCode.hidden = true;
+      formulaire.hidden = false;
+      if (message) { erreur.textContent = message; erreur.hidden = false; }
+      formulaire.elements.motDePasse.focus();
+    }
+
+    formulaire.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+      erreur.hidden = true;
+      const { reponse, corps } = await envoyer('/api/connexion', Object.fromEntries(new FormData(formulaire)));
+      if (!reponse.ok) {
+        erreur.textContent = corps.erreur ?? 'Connexion impossible.';
+        erreur.hidden = false;
+      } else if (corps.secondFacteur) {
+        demanderCode(corps.secondFacteur);
+      } else {
+        entrer(corps);
+      }
+    });
+
+    formulaireCode.addEventListener('submit', async (evenement) => {
+      evenement.preventDefault();
+      erreurCode.hidden = true;
+      const { reponse, corps } = await envoyer('/api/connexion/second-facteur', { code: champCode.value.trim() });
+      if (reponse.ok) return entrer(corps);
+      if (corps.recommencer) return recommencer(corps.erreur ?? 'Recommence depuis le mot de passe.');
+      const restants = corps.essaisRestants !== undefined ? ` Encore ${corps.essaisRestants} essai${corps.essaisRestants > 1 ? 's' : ''}.` : '';
+      erreurCode.textContent = `${corps.erreur ?? 'Code incorrect.'}${restants}`;
+      erreurCode.hidden = false;
+      champCode.select();
+    });
+
+    document.getElementById('retour-mot-de-passe').addEventListener('click', () => recommencer(''));
+  </script>
+</body>
+</html>

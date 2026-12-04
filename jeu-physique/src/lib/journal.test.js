@@ -7,6 +7,7 @@ import {
   tirerUnIdentifiant, identifiantDeLAppareil, lireLeJoueur, nouveauFait,
   instantDUnNouveauFait, depuisLeDernierEffacement, etapesTraversees, cartesGagnees,
   faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
+  faitsARecevoir,
 } from "./journal.js";
 
 // Un faux stockage, pour essayer sans navigateur : il garde ses pages dans un dictionnaire.
@@ -277,6 +278,18 @@ describe("traverser une étape", () => {
     expect(etapesTraversees(faits)).toEqual(["air1"]);   // la carte, elle, ne la compte qu'une fois
   });
 
+  it("compte par joueur : l'étape qu'un autre a traversée aujourd'hui reste à noter pour soi", () => {
+    const tirer = compteur();
+    const faits = faitsDUneTraversee([], "air1", contexte(LUNDI, tirer, "lelio"));
+    const pourSaul = faitsDUneTraversee(faits, "air1", contexte(LUNDI_SOIR, tirer, "saul"));
+    expect(pourSaul.map((f) => f.qui)).toEqual(["saul"]);
+    // Et celui qui jouait sans nom ce matin, connecté ce soir, a son fait à son nom.
+    const sansNom = faitsDUneTraversee([], "air1", contexte(LUNDI, tirer));
+    expect(faitsDUneTraversee(sansNom, "air1", contexte(LUNDI_SOIR, tirer, "lelio"))).toHaveLength(1);
+    // Le même joueur, le même jour : toujours une seule fois.
+    expect(faitsDUneTraversee(reunir(faits, pourSaul), "air1", contexte(LUNDI_SOIR, tirer, "saul"))).toEqual([]);
+  });
+
   it("note chaque étape pour elle-même", () => {
     const tirer = compteur();
     let faits = faitsDUneTraversee([], "air1", contexte(LUNDI, tirer));
@@ -356,5 +369,29 @@ describe("la reprise de l'ancienne mémoire", () => {
   it("ne note rien quand l'ancienne mémoire est vide, ni deux fois une étape écrite en double", () => {
     expect(faitsDeLaReprise([], { etapes: [], cartes: [] }, contexte(LUNDI))).toEqual([]);
     expect(faitsDeLaReprise([], { etapes: ["ep1", "ep1"], cartes: [] }, contexte(LUNDI))).toHaveLength(1);
+  });
+});
+
+describe("recevoir des faits venus d'ailleurs", () => {
+  const ici = [fait("a", LUNDI, ETAPE_TRAVERSEE, "ep1")];
+
+  it("garde ceux que l'appareil n'a pas", () => {
+    const b = fait("b", MARDI, ETAPE_TRAVERSEE, "ep2", { qui: "lelio", appareil: "appareil-2" });
+    expect(faitsARecevoir(ici, [b])).toEqual([b]);
+  });
+
+  it("laisse ceux qu'il a déjà, même réécrits autrement", () => {
+    expect(faitsARecevoir(ici, [{ ...ici[0], qui: "lelio" }])).toEqual([]);
+  });
+
+  it("écarte ce qui n'est pas un fait, et ne garde qu'une fois un fait reçu en double", () => {
+    const b = fait("b", MARDI, CARTE_GAGNEE, "mol-h2");
+    const recus = [null, "texte", { id: "x" }, { ...b, quand: "hier" }, b, b];
+    expect(faitsARecevoir(ici, recus)).toEqual([b]);
+  });
+
+  it("rend une liste vide pour autre chose qu'une liste", () => {
+    expect(faitsARecevoir(ici, null)).toEqual([]);
+    expect(faitsARecevoir(ici, { faits: [] })).toEqual([]);
   });
 });

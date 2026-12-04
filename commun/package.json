@@ -1,0 +1,6 @@
+{
+  "name": "commun",
+  "private": true,
+  "description": "Ce que le jeu et l'appli de la famille lisent tous les deux. Voir LISEZ-MOI.md.",
+  "type": "module"
+}

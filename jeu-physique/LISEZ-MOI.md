@@ -1332,8 +1332,16 @@ src/lib/progression.svelte.js  la même mémoire, vivante : les écrans la regar
 src/lib/journal.js           le journal : une liste de faits qu'on ne fait qu'allonger (3 décembre 2026) ;
                              voir REGISTRE-ET-JOURNAL.md à la racine du dépôt
 src/lib/journal.svelte.js    le même journal, vivant ; la progression y lit ses étapes traversées
+src/lib/depot.js             le dépôt du journal chez l'appli de la famille (4 décembre 2026) : qui joue,
+                             quoi déposer, quoi recevoir, la question « Cet appareil est-il à toi ? » ;
+                             voir REGISTRE-ET-JOURNAL.md, section 3
+src/lib/depot.svelte.js      le même dépôt, vivant : une synchronisation à la fois, la surveillance de l'onglet
+src/composants/QuestionAppareil.svelte  le bandeau de la question
 src/registre/                le registre des cartes validées : le fond de chaque carte relue, et son empreinte
 outils/registre/registre.mjs l'outil qui valide, révise ou retire une carte du registre
+src/lib/titres.js            la liste des titres des étapes et des cartes, tirée des îles
+outils/titres/titres.mjs     l'outil qui écrit cette liste dans ../commun/titres-du-jeu.js,
+                             pour la page du parent ; voir ../UN-SEUL-DEPOT.md, section 3
 src/lib/hote.js              l'appli qui a ouvert le jeu, l'« hôte » : où lui demander le suivi du
                              joueur, comment lire sa réponse avec prudence, où ouvrir une étape,
                              et quand la relire (retour sur l'onglet, note touchée par un autre onglet)
@@ -1575,6 +1583,7 @@ Pour la scène 2 : la fin de `src/lib/ressort.js` (« LES FORCES »), puis `src/
 | `npm run build` | assemble l'application dans `dist/` |
 | `npm run android` | assemble, puis recopie `dist/` dans le projet Android |
 | `npm run registre` | dit où en est le registre des cartes validées ; `npm run registre -- valider air1` valide une carte (voir `REGISTRE-ET-JOURNAL.md`) |
+| `npm run titres` | réécrit `../commun/titres-du-jeu.js`, la liste des titres que lit la page du parent ; à lancer quand un titre change ou qu'une île arrive, sinon un essai le réclame |
 
 **Faire jouer un épisode par un script** (lignes de la mesure et de la vague) : `npm run build`, puis, dans le dossier `essais/`, `python jouer_v3.py`. Le script joue l'épisode dans Chrome à la taille d'un téléphone et imprime `True` ou `False` à chaque vérification. Il faut Python, Playwright et Chrome : voir `essais/LISEZ-MOI.md`. Ces scripts ont été vérifiés sous Linux, pas encore sous Windows.
 

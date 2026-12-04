@@ -1,0 +1,447 @@
+// client/js/parent.js — la page parent : un onglet par enfant, le suivi, les devoirs.
+//
+// Rôle : lire les données par les routes /api/parent/* et les afficher ;
+// donner, clore et supprimer des devoirs ; réinitialiser une compétence ou
+// tout ; voir et retirer les appareils de confiance, générer le code qui
+// autorise un nouvel appareil (tranche sécurité). Elle ne calcule rien elle-même : suivi.js et devoirs.js font les
+// calculs, testés en Node. Elle n'écrit jamais la progression d'un enfant :
+// seule la réinitialisation la touche, et c'est le serveur qui la fait.
+// Dernier fichier de la couche cliente, avec interface.js.
+
+import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
+import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
+import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, resumePhysique, dessinerCourbe } from './suivi.js';
+import { GESTES } from './graphe.js';
+import { exerciceParId } from './physique.js';
+import { avancement, libelleDevoir } from './devoirs.js';
+import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
+import { creerProgression } from './adaptatif.js';
+import { oublierLaNoteDuJeu } from './note-du-jeu.js';
+import { resumeDuJournal } from './journal-du-jeu.js';
+// Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
+// jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
+import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
+
+const $ = (id) => document.getElementById(id);
+
+// L'état de la page : l'enfant choisi et ce qu'on a lu pour lui.
+// `journal` : ce que le jeu de sciences a déposé ({ faits, lignes, illisibles, plein }),
+// ou null si la lecture a échoué.
+const etat = { eleves: [], eleve: null, progression: null, devoirs: [], journal: null, compte: null };
+
+/**
+ * Un appel à l'API. Renvoie le JSON ; lève avec le message du serveur en cas
+ * d'erreur ; renvoie à la connexion si la session a expiré (401).
+ */
+async function api(chemin, options = {}) {
+  const r = await fetch(chemin, { headers: { 'Content-Type': 'application/json' }, ...options });
+  if (r.status === 401) { location.href = '/connexion'; throw new Error('Non connecté.'); }
+  const corps = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(corps.erreur ?? `Erreur ${r.status}`);
+  return corps;
+}
+
+/** « lundi 13 octobre, 14:05 » ; un tiret si la date est illisible. */
+function dateCourte(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return `${d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+// ── Onglets ──────────────────────────────────────────────────────────────────
+
+function rendreOnglets() {
+  const nav = $('onglets-eleves');
+  nav.innerHTML = '';
+  for (const { identifiant } of etat.eleves) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = identifiant;
+    b.setAttribute('aria-pressed', String(identifiant === etat.eleve));
+    b.addEventListener('click', () => choisirEleve(identifiant));
+    nav.append(b);
+  }
+}
+
+async function choisirEleve(identifiant) {
+  etat.eleve = identifiant;
+  rendreOnglets();
+  await recharger();
+}
+
+/** Relit la progression et les devoirs de l'enfant choisi, puis redessine tout. */
+async function recharger() {
+  [etat.progression, etat.devoirs, etat.journal] = await Promise.all([
+    api(`/api/parent/progression/${etat.eleve}`),
+    api(`/api/parent/devoirs/${etat.eleve}`),
+    // Le journal du jeu de sciences. S'il ne se lit pas, le reste de la page
+    // s'affiche quand même : `null` fera écrire « n'a pas pu être lu ».
+    api(`/api/parent/journal/${etat.eleve}`).catch(() => null),
+  ]);
+  // Un compte neuf n'a pas encore de fichier (le serveur répond `{}`) : on
+  // part d'une progression neuve plutôt que de laisser les calculs trébucher.
+  // Un fichier qui existe est migré ici, jamais remplacé : le serveur ne migre
+  // rien, et un fichier sans numéro de version est un fichier, pas un vide.
+  etat.progression = aLaFormeDUneProgression(etat.progression) ? migrerProgression(etat.progression) : creerProgression();
+  for (const id of ['resume', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
+  rendreResume();
+  rendreSuivi();
+  rendreSessions();
+  rendreJeuDeSciences();
+  rendreDevoirs();
+}
+
+// ── Suivi ────────────────────────────────────────────────────────────────────
+
+function rendreResume() {
+  const r = resumeEleve(etat.progression);
+  rendreCreature($('resume-dessin'), r.stade, { nom: nomPropre(r.nom) });
+  $('resume-titre').textContent = `${etat.eleve} · ${nomPropre(r.nom)}, ${NOMS_STADES[r.stade]}`;
+  // L'aperçu : la page de jeu, avec la progression de cet enfant, sans rien enregistrer (stockage.js).
+  $('voir-ecran').href = `/?apercu=${encodeURIComponent(etat.eleve)}`;
+  $('voir-ecran').textContent = `Voir l’écran de ${etat.eleve}`;
+  $('resume-texte').textContent = `${r.maitrisees} compétence${r.maitrisees > 1 ? 's' : ''} maîtrisée${r.maitrisees > 1 ? 's' : ''} sur ${r.total} · niveaux ouverts : ${r.niveauxOuverts.join(', ')}`;
+  $('resume-session').textContent = r.derniereSession
+    ? `Dernière session : ${dateCourte(r.derniereSession.date)}, ${r.derniereSession.nbJustes} justes sur ${r.derniereSession.nbItems}.`
+    : 'Pas encore de session.';
+  const records = Object.entries(r.records).map(([n, rec]) => `niveau ${n} : ${rec.justes}`);
+  $('resume-records').textContent = records.length ? `Records de défi : ${records.join(' · ')}.` : 'Pas encore de défi.';
+  // La physique (tranche 11, version minimale) : les exercices faits, les
+  // détours par l'atelier et comment ils ont fini, le geste qui en coûte le plus.
+  const ph = resumePhysique(etat.progression);
+  if (ph.exercices.length === 0) {
+    $('resume-physique').textContent = 'Pas encore de problème (chute libre, Pythagore…).';
+  } else {
+    const faits = ph.exercices.reduce((n, e) => n + e.tentatives, 0);
+    const lignes = ph.exercices.filter((e) => e.detours).map((e) => {
+      const d = e.detours;
+      const moyenne = Math.round((d.items / d.declenches) * 10) / 10;
+      let titre = e.id;
+      try { titre = exerciceParId(e.id).exercice.titre; } catch { /* un exercice disparu : l'identifiant */ }
+      return `${titre} : ${d.declenches} détour${d.declenches > 1 ? 's' : ''}, ${d.reussis} retour${d.reussis > 1 ? 's' : ''} réussi${d.reussis > 1 ? 's' : ''}, ${d.echoues} échoué${d.echoues > 1 ? 's' : ''}${d.partiels ? `, ${d.partiels} partiel${d.partiels > 1 ? 's' : ''}` : ''}, ${String(moyenne).replace('.', ',')} items par détour`;
+    });
+    const geste = ph.gesteDetours ? ` Le geste qui provoque le plus de détours : ${GESTES[ph.gesteDetours.code]?.nom ?? ph.gesteDetours.code} (${ph.gesteDetours.nombre}).` : ' Aucun détour.';
+    $('resume-physique').textContent = `Problèmes : ${faits} exercice${faits > 1 ? 's' : ''} fait${faits > 1 ? 's' : ''}.${geste}${lignes.length ? ` ${lignes.join(' · ')}.` : ''}`;
+  }
+}
+
+function rendreSuivi() {
+  const conteneur = $('niveaux');
+  conteneur.innerHTML = '';
+  for (const niveau of NIVEAUX) {
+    const bloc = document.createElement('section');
+    bloc.className = 'niveau';
+    bloc.innerHTML = `<h3>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}</h3>`;
+    for (const code of niveau.competences) {
+      const b = bilanCompetence(etat.progression, code);
+      const ligne = document.createElement('div');
+      ligne.className = `competence-parent ${b.maitrisee ? 'maitrisee' : ''}`;
+      // Le taux de l'engin : des réussites sur la fenêtre, pas un pourcentage abstrait.
+      const taux = b.nbTentatives === 0 ? 'pas encore' : `${Math.round(b.taux * b.nbTentatives)} / ${b.nbTentatives}${b.maitrisee ? ', maîtrisée' : ''}`;
+      const temps = b.tempsMedian === null ? '' : ` · ${b.tempsMedian} s en médiane`;
+      // Les erreurs les plus fréquentes d'abord : c'est ce qu'on travaille.
+      // Un code inconnu vient du fichier de l'enfant : on l'échappe avant de l'écrire.
+      const erreurs = Object.entries(b.erreurs).sort((a, c) => c[1] - a[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
+      ligne.innerHTML = `<div class="ligne"><span>${LIBELLES_COMPETENCES[code]}</span><span class="etat">${taux}${temps}</span></div>`
+        + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
+        + dessinerCourbe(courbeMaitrise(etat.progression, code));
+      bloc.append(ligne);
+    }
+    conteneur.append(bloc);
+  }
+}
+
+function rendreSessions() {
+  const liste = $('liste-sessions');
+  liste.innerHTML = '';
+  const sessions = (etat.progression.sessions ?? []).slice(-20).reverse(); // les plus récentes d'abord
+  if (sessions.length === 0) liste.innerHTML = '<li>Pas encore de session.</li>';
+  for (const s of sessions) {
+    const li = document.createElement('li');
+    // textContent, pas innerHTML : la suggestion vient du fichier de l'enfant.
+    li.textContent = `${dateCourte(s.date)} : ${s.nbJustes} justes sur ${s.nbItems}${s.suggestion ? ` · à travailler : ${LIBELLES_COMPETENCES[s.suggestion] ?? s.suggestion}` : ''}`;
+    liste.append(li);
+  }
+}
+
+// ── Jeu de sciences ──────────────────────────────────────────────────────────
+
+/** « 1 étape traversée », « 3 étapes traversées » : le nombre, le nom et son accord. */
+function compter(nombre, singulier, pluriel) {
+  return `${nombre} ${nombre > 1 ? pluriel : singulier}`;
+}
+
+/**
+ * Le journal du jeu de sciences de l'enfant choisi (chantier 3). Les calculs sont
+ * dans journal-du-jeu.js ; ici on écrit des phrases. textContent partout : les
+ * noms d'étapes et de cartes viennent du fichier de l'enfant.
+ * Depuis la réunion des dépôts (chantier 4), une étape est montrée par son titre
+ * (« Le verre retourné ») et non plus par son nom de programme (air1).
+ */
+function rendreJeuDeSciences() {
+  const liste = $('jeu-faits');
+  liste.innerHTML = '';
+  for (const id of ['jeu-cartes', 'jeu-depot']) $(id).textContent = '';
+  for (const id of ['jeu-inconnus', 'jeu-effacement', 'jeu-illisibles', 'jeu-plein']) $(id).hidden = true;
+  if (etat.journal === null) {
+    $('jeu-etapes').textContent = 'Le journal du jeu n’a pas pu être lu.';
+    return;
+  }
+  const r = resumeDuJournal(etat.journal.faits, TITRES_DU_JEU);
+  if (etat.journal.illisibles > 0) {
+    $('jeu-illisibles').hidden = false;
+    $('jeu-illisibles').textContent = `${compter(etat.journal.illisibles, 'ligne illisible', 'lignes illisibles')} dans le fichier du journal : elles sont ignorées.`;
+  }
+  // Le journal a un plafond (2 Mo, des années de jeu). S'il est atteint, mieux vaut le
+  // savoir : ce que l'enfant fait de neuf dans le jeu n'entre plus dans le fichier.
+  if (etat.journal.plein === true) {
+    $('jeu-plein').hidden = false;
+    $('jeu-plein').textContent = 'Le journal du jeu est plein : ce que l’enfant fait de neuf n’y entre plus. Ce qui est déjà rangé reste gardé.';
+  }
+  if (r.vide) {
+    $('jeu-etapes').textContent = 'Rien de déposé pour l’instant.';
+    return;
+  }
+  $('jeu-etapes').textContent = r.etapes.length > 0
+    ? `${compter(r.etapes.length, 'étape traversée', 'étapes traversées')} : ${r.nomsDesEtapes.join(', ')}.`
+    : 'Aucune étape traversée.';
+  $('jeu-cartes').textContent = r.cartes.length > 0
+    ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.nomsDesCartes.join(', ')}.`
+    : 'Aucune carte gagnée.';
+  // L'appli range ce que le jeu dépose sans savoir ce qu'est une étape. Un nom qu'elle
+  // ne reconnaît pas n'est donc pas refusé : il est montré ici, pour qu'on le voie.
+  if (r.inconnus.length > 0) {
+    $('jeu-inconnus').hidden = false;
+    $('jeu-inconnus').textContent = `${compter(r.inconnus.length, 'nom que le jeu ne connaît pas', 'noms que le jeu ne connaît pas')} : ${r.inconnus.join(', ')}. Soit la liste des titres n’est pas à jour, soit l’étape a été retirée du jeu depuis, soit ce fait n’a pas été écrit par le jeu.`;
+  }
+  $('jeu-depot').textContent = `Dernier dépôt : ${dateCourte(r.dernierDepot)} · ${compter(r.appareils, 'appareil', 'appareils')}.`;
+  if (r.effacements > 0) {
+    $('jeu-effacement').hidden = false;
+    $('jeu-effacement').textContent = `Parcours effacé ${compter(r.effacements, 'fois', 'fois')}, la dernière ${dateCourte(r.dernierEffacement)}. Les étapes et les cartes ci-dessus sont celles d’après ; le journal garde tout.`;
+  }
+  for (const fait of r.recents) {
+    const li = document.createElement('li');
+    li.textContent = `${dateCourte(fait.quand)} : ${fait.phrase}${fait.reprise ? ' (repris d’un ancien enregistrement, date d’origine inconnue)' : ''}`;
+    liste.append(li);
+  }
+}
+
+// ── Devoirs ──────────────────────────────────────────────────────────────────
+
+/** Les cases à cocher des niveaux, et l'échéance par défaut (dans sept jours). */
+function rendreFormulaire() {
+  const niveaux = $('choix-niveaux');
+  niveaux.innerHTML = '';
+  for (const n of NIVEAUX) {
+    niveaux.insertAdjacentHTML('beforeend', `<label><input type="checkbox" name="niveaux" value="${n.numero}"> ${n.bonus ? 'Bonus' : n.numero} — ${n.titre}</label>`);
+  }
+  niveaux.addEventListener('change', rendreCompetences);
+  rendreCompetences();
+  const dans7Jours = new Date(Date.now() + 7 * 86400000);
+  // Le fuseau : on prend la date locale, pas celle d'un ISO en heure universelle.
+  const iso = `${dans7Jours.getFullYear()}-${String(dans7Jours.getMonth() + 1).padStart(2, '0')}-${String(dans7Jours.getDate()).padStart(2, '0')}`;
+  $('formulaire-devoir').elements.echeance.value = iso;
+}
+
+function niveauxCoches() {
+  return [...$('choix-niveaux').querySelectorAll('input:checked')].map((i) => Number(i.value));
+}
+
+/** Les compétences proposées : seulement celles des niveaux cochés. */
+function rendreCompetences() {
+  const conteneur = $('choix-competences');
+  const codes = [...new Set(NIVEAUX.filter((n) => niveauxCoches().includes(n.numero)).flatMap((n) => n.competences))];
+  conteneur.innerHTML = codes.length ? '' : '<p class="note">Coche d’abord un niveau.</p>';
+  for (const c of codes) conteneur.insertAdjacentHTML('beforeend', `<label><input type="checkbox" name="competences" value="${c}"> ${LIBELLES_COMPETENCES[c]}</label>`);
+}
+
+async function donnerDevoir(evenement) {
+  evenement.preventDefault();
+  const erreur = $('erreur-devoir');
+  erreur.hidden = true;
+  const f = $('formulaire-devoir');
+  const competences = [...$('choix-competences').querySelectorAll('input:checked')].map((i) => i.value);
+  const corps = {
+    niveaux: niveauxCoches(),
+    competences: competences.length ? competences : null, // aucune cochée : tout le niveau
+    nombre: Number(f.elements.nombre.value),
+    echeance: f.elements.echeance.value,
+  };
+  try {
+    await api(`/api/parent/devoirs/${etat.eleve}`, { method: 'POST', body: JSON.stringify(corps) });
+    await recharger();
+  } catch (e) {
+    erreur.textContent = e.message;
+    erreur.hidden = false;
+  }
+}
+
+function rendreDevoirs() {
+  const liste = $('liste-devoirs');
+  liste.innerHTML = '';
+  const ouverts = etat.devoirs.filter((d) => !d.clos);
+  const clos = etat.devoirs.filter((d) => d.clos);
+  if (etat.devoirs.length === 0) liste.innerHTML = '<p>Aucun devoir.</p>';
+  for (const d of [...ouverts, ...clos]) {
+    const a = avancement(d, etat.progression);
+    const bloc = document.createElement('article');
+    bloc.className = `devoir ${a.etat.replace(' ', '-')}`;
+    const erreurs = Object.entries(a.erreurs).sort((x, y) => y[1] - x[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
+    bloc.innerHTML = `<h3>${libelleDevoir(d)}</h3>`
+      + `<p><strong>${a.fait} / ${d.nombre}</strong>, ${a.justes} juste${a.justes > 1 ? 's' : ''} · ${a.etat}</p>`
+      + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
+      + `<p class="actions-devoir">${d.clos ? '' : '<button type="button" data-action="clore">Clore</button> '}<button type="button" data-action="supprimer">Supprimer</button></p>`;
+    bloc.querySelector('[data-action="clore"]')?.addEventListener('click', async () => {
+      await api(`/api/parent/devoirs/${etat.eleve}/${d.id}`, { method: 'PUT', body: JSON.stringify({ clos: true }) });
+      await recharger();
+    });
+    bloc.querySelector('[data-action="supprimer"]').addEventListener('click', async () => {
+      if (!confirm('Supprimer ce devoir ?')) return;
+      await api(`/api/parent/devoirs/${etat.eleve}/${d.id}`, { method: 'DELETE' });
+      await recharger();
+    });
+    liste.append(bloc);
+  }
+}
+
+// ── Réinitialisation ─────────────────────────────────────────────────────────
+
+function rendreReinitialisation() {
+  const select = $('choix-reinit');
+  select.innerHTML = '';
+  for (const [code, libelle] of Object.entries(LIBELLES_COMPETENCES)) {
+    select.insertAdjacentHTML('beforeend', `<option value="${code}">${libelle}</option>`);
+  }
+  $('reinit-competence').addEventListener('click', () => {
+    // Les exercices d'une compétence en entraînent souvent une autre : on le
+    // dit avant d'effacer, sinon le suivi de la voisine change sans prévenir.
+    const voisines = competencesVoisines(select.value).map((c) => LIBELLES_COMPETENCES[c] ?? c);
+    const avec = voisines.length ? ` Leurs exercices entraînent aussi : ${voisines.join(', ')} ; l’historique d’erreurs et de temps de ces compétences en sera réduit d’autant.` : '';
+    reinitialiser({ competence: select.value }, `Effacer les tentatives de « ${LIBELLES_COMPETENCES[select.value]} » pour ${etat.eleve} ?${avec}`);
+  });
+  $('reinit-tout').addEventListener('click', () => reinitialiser({ tout: true }, `Effacer TOUTES les tentatives de ${etat.eleve} ? Le nom, le dragon, les records et les niveaux ouverts restent.`));
+}
+
+/** Confirmation en deux temps : une question, puis le mot « oui » à taper. */
+async function reinitialiser(corps, question) {
+  if (!confirm(question)) return;
+  if (prompt('Pour confirmer, tape : oui') !== 'oui') return;
+  await api(`/api/parent/reinitialiser/${etat.eleve}`, { method: 'POST', body: JSON.stringify({ ...corps, confirme: true }) });
+  await recharger();
+}
+
+// ── Appareils de confiance ───────────────────────────────────────────────────
+
+/** « 13 oct. 14:05 » pour une liste serrée ; un tiret si la date est illisible. */
+function dateBreve(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return `${d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+
+/** Les comptes à montrer : les enfants, puis le parent lui-même. */
+function comptesPourAppareils() {
+  return [...etat.eleves.map((e) => e.identifiant), etat.compte.identifiant];
+}
+
+/**
+ * La section Appareils : pour chaque compte, ses appareils (nom, dates, un
+ * bouton Retirer) et, pour un enfant, le bouton qui génère un code. Le code
+ * s'affiche en gros, avec un compte à rebours de dix minutes ; le serveur ne
+ * le rend qu'une fois, on ne le redemande jamais sans le dire.
+ */
+async function rendreAppareils() {
+  const { appareils } = await api('/api/parent/appareils');
+  const conteneur = $('liste-appareils');
+  conteneur.innerHTML = '';
+  for (const compte of comptesPourAppareils()) {
+    const bloc = document.createElement('section');
+    bloc.className = 'niveau';
+    const estMoi = compte === etat.compte.identifiant;
+    bloc.innerHTML = `<h3>${echapperHtml(compte)}${estMoi ? ' (toi)' : ''}</h3>`;
+    const miens = appareils.filter((a) => a.compte === compte);
+    if (miens.length === 0) bloc.insertAdjacentHTML('beforeend', '<p class="note">Aucun appareil connu.</p>');
+    for (const a of miens) {
+      const ligne = document.createElement('div');
+      ligne.className = 'appareil';
+      ligne.innerHTML = `<div class="ligne"><span>${echapperHtml(a.nom)}${a.courant ? ' <strong>· celui-ci</strong>' : ''}</span><span class="etat">vu ${dateBreve(a.dernierUsage)}</span></div><p class="details">connu depuis le ${dateBreve(a.creeLe)}</p>`;
+      const retirer = document.createElement('button');
+      retirer.type = 'button';
+      retirer.className = 'retirer';
+      retirer.textContent = 'Retirer';
+      retirer.addEventListener('click', async () => {
+        const question = a.courant ? 'Retirer CET appareil ? Ta prochaine connexion demandera ton code d’application.' : `Retirer cet appareil de ${compte} ? Sa prochaine connexion demandera un code.`;
+        if (!confirm(question)) return;
+        await api(`/api/parent/appareils/${a.id}`, { method: 'DELETE' });
+        await rendreAppareils();
+      });
+      ligne.append(retirer);
+      bloc.append(ligne);
+    }
+    if (!estMoi) {
+      const zone = document.createElement('div');
+      zone.className = 'zone-code';
+      const bouton = document.createElement('button');
+      bouton.type = 'button';
+      bouton.className = 'autoriser';
+      bouton.textContent = 'Autoriser un nouvel appareil';
+      const affichage = document.createElement('p');
+      affichage.className = 'code-autorisation';
+      affichage.hidden = true;
+      const detail = document.createElement('p');
+      detail.className = 'note';
+      detail.hidden = true;
+      let minuterie = null;
+      bouton.addEventListener('click', async () => {
+        const { code, expireLe } = await api(`/api/parent/codes/${compte}`, { method: 'POST' });
+        affichage.textContent = `${code.slice(0, 3)} ${code.slice(3)}`;
+        affichage.hidden = false;
+        detail.hidden = false;
+        bouton.textContent = 'Un autre code';
+        clearInterval(minuterie);
+        // Le compte à rebours : dix minutes, puis le code ne vaut plus rien.
+        const tic = () => {
+          const reste = Math.max(0, Math.round((Date.parse(expireLe) - Date.now()) / 1000));
+          detail.textContent = reste > 0
+            ? `${compte} le tape après son mot de passe. Une seule fois ; encore ${Math.floor(reste / 60)} min ${String(reste % 60).padStart(2, '0')} s.`
+            : 'Ce code a expiré : génère-en un autre.';
+          if (reste === 0) clearInterval(minuterie);
+        };
+        tic();
+        minuterie = setInterval(tic, 1000);
+      });
+      zone.append(bouton, affichage, detail);
+      bloc.append(zone);
+    }
+    conteneur.append(bloc);
+  }
+  $('appareils').hidden = false;
+}
+
+// ── Démarrage ────────────────────────────────────────────────────────────────
+
+async function demarrer() {
+  const compte = await api('/api/compte');
+  etat.compte = compte;
+  $('compte-nom').textContent = `Connecté : ${compte.identifiant}`;
+  // Un parent sans code d'application : le bandeau, avec la commande à lancer.
+  if (compte.avertissement === 'totp') {
+    $('avertissement-compte').textContent = compte.identifiant;
+    $('avertissement-totp').hidden = false;
+  }
+  $('deconnexion').addEventListener('click', async () => {
+    oublierLaNoteDuJeu(); // la note du jeu de sciences ne passe pas au compte suivant (note-du-jeu.js)
+    await fetch('/api/deconnexion', { method: 'POST' });
+    location.href = '/connexion';
+  });
+  $('actualiser').addEventListener('click', recharger);
+  $('formulaire-devoir').addEventListener('submit', donnerDevoir);
+  rendreFormulaire();
+  rendreReinitialisation();
+  etat.eleves = await api('/api/parent/eleves');
+  await rendreAppareils(); // avant tout : même sans enfant, le parent voit ses appareils
+  if (etat.eleves.length === 0) { $('vide').hidden = false; return; }
+  await choisirEleve(etat.eleves[0].identifiant);
+}
+
+demarrer();

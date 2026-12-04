@@ -1,0 +1,487 @@
+/* client/style.css — mobile d'abord, clair et sombre, aucune police externe.
+   Les couleurs sont des variables définies une fois pour le thème clair, puis
+   redéfinies pour le thème sombre : le reste de la feuille ne parle qu'en variables. */
+
+:root {
+  --fond: #fbfaf7;
+  --fond-carte: #ffffff;
+  --texte: #1f2328;
+  --texte-doux: #5c6670;
+  --accent: #2f6fdf;
+  --accent-texte: #ffffff;
+  --juste: #1d8a4e;
+  --faux: #c2410c;
+  --bord: #d9d4ca;
+  --focus: #f59e0b;
+  --creature: #3aa36b;
+  --creature-sombre: #2b7a50;
+  --creature-clair: #a8e6c1;
+  --feu: #f59e0b;
+  --feu-clair: #fde68a;
+  --monstre: #8b5cf6;
+  --monstre-sombre: #5b3bb3;
+  --monstre-oeil: #ffffff;
+  --gouttiere: 16px;
+  --rayon: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #15181c;
+    --fond-carte: #1e2329;
+    --texte: #e8e6e1;
+    --texte-doux: #a3a9b1;
+    --accent: #6ea0ff;
+    --accent-texte: #0d1117;
+    --juste: #4ade80;
+    --faux: #fb923c;
+    --bord: #343b44;
+    --focus: #fbbf24;
+    --creature: #4cc07f;
+    --creature-sombre: #2e8a5a;
+    --creature-clair: #7fd9a6;
+    --feu: #fbbf24;
+    --feu-clair: #fef3c7;
+    --monstre: #a78bfa;
+    --monstre-sombre: #6d4fd1;
+    --monstre-oeil: #f5f3ff;
+  }
+}
+
+* { box-sizing: border-box; }
+/* Une règle `display` de la feuille l'emporterait sur le `hidden` du
+   navigateur : on rend l'attribut plus fort que tout (cas de .devoir-actif). */
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+main { padding: 0 var(--gouttiere) 48px; max-width: 640px; margin: 0 auto; }
+h1 { font-size: 1.3rem; margin: 0; }
+h2 { font-size: 1.15rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+
+/* En-tête */
+.entete {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px var(--gouttiere);
+  padding: 12px var(--gouttiere) 8px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.serie { margin: 0; color: var(--texte-doux); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.serie.palier { color: var(--accent); font-weight: 600; animation: pulsation 600ms ease-out; }
+@keyframes pulsation { from { transform: scale(1.4); } to { transform: scale(1); } }
+.onglets { grid-column: 1 / -1; display: flex; gap: 4px; }
+/* Le compte connecté à gauche, « Se déconnecter » à droite, discret mais toujours là. */
+.compte { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
+.compte button { background: none; border: 0; padding: 4px 0; color: var(--accent); font-size: 0.9rem; text-decoration: underline; }
+.page-connexion .note { color: var(--texte-doux); font-size: 0.9rem; }
+.creature-entete { width: 44px; height: 44px; }
+.creature-grande { width: 200px; height: 200px; max-width: 100%; margin: 0 auto; }
+.carte-creature { text-align: center; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; margin-bottom: 16px; background: var(--fond-carte); }
+.carte-creature h3 { margin: 8px 0 0; font-size: 1.15rem; }
+.carte-creature .stade { margin: 0; color: var(--texte-doux); }
+.carte-creature p { margin: 4px 0 0; }
+.evolution { text-align: center; }
+.evolution h2 { text-wrap: balance; }
+.onglets button {
+  flex: 1;
+  min-width: 0;   /* cinq onglets depuis la tranche 10 : à 390 px, ils doivent pouvoir rétrécir */
+  padding: 8px 2px;
+  font-size: 0.82rem; /* « Problèmes » (tranche 15) doit tenir en entier à 390 px */
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--fond-carte);
+}
+.onglets button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+/* Avec l'onglet « Jeu de sciences » (27/11/2026), une seule rangée ne suffit plus à 390 px :
+   « Jeu de sciences » ne tient pas dans un sixième de la largeur, ni même dans un cinquième.
+   interface.js pose alors la classe « deux-rangees » : trois onglets par rangée, à leur aise.
+   « 30 % » : la largeur de départ d'un onglet ; à trois, il reste de quoi loger les écarts, et
+   un quatrième ne tient pas, il passe à la ligne. Le premier « 1 » fait ensuite grandir chaque
+   onglet pour remplir sa rangée (deux onglets seuls sur la seconde se partagent la largeur). */
+.onglets.deux-rangees { flex-wrap: wrap; }
+.onglets.deux-rangees button { flex: 1 1 30%; }
+
+/* Jeu */
+.consigne { color: var(--texte-doux); margin: 16px 0 4px; }
+.expression { font-size: 1.6rem; line-height: 1.8; overflow-wrap: anywhere; }
+.enonce { margin: 0 0 16px; font-weight: 600; }
+.saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+/* Dans une zone flex, un exposant n'est plus « en haut » tout seul : on le remonte et on le réduit. */
+.saisie sup, .groupe sup { align-self: flex-start; font-size: 0.7em; line-height: 1; }
+.operateur { padding: 0 6px; }
+.trou { display: inline-flex; align-items: center; gap: 2px; margin: 0 2px; }
+.groupe { display: inline-flex; align-items: center; white-space: nowrap; }
+/* Un morceau d'énoncé qui ne se coupe pas (une parenthèse du niveau 6). */
+.insecable { white-space: nowrap; }
+.trou .signe { width: 32px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon) 0 0 var(--rayon); background: var(--fond-carte); font-size: 1.2rem; }
+.trou input { width: 54px; height: 44px; border: 1px solid var(--bord); border-left: 0; border-radius: 0 var(--rayon) var(--rayon) 0; background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+.formes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.formes button { padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); font-size: 1rem; }
+.formes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+/* Tuiles */
+.reponse-tuiles { min-height: 2.2em; margin: 0 0 12px; padding: 6px 12px; border: 1px dashed var(--bord); border-radius: var(--rayon); background: var(--fond-carte); }
+.tuiles { display: flex; flex-wrap: wrap; gap: 10px; }
+.tuile { min-height: 44px; padding: 6px 14px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); font-size: 1.3rem; }
+.tuile[aria-pressed="true"] { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+.tuile:disabled:not([aria-pressed="true"]) { opacity: 0.4; }
+/* Chasse l'erreur */
+.propositions { display: grid; gap: 10px; }
+.proposition button { width: 100%; min-height: 52px; padding: 8px 14px; border: 2px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: left; font-size: 1.3rem; }
+.proposition button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+/* Après le verdict, la couleur du verdict l'emporte sur celle de la sélection ;
+   la proposition choisie garde un liseré intérieur de la même couleur. */
+.proposition.juste button { border-color: var(--juste); box-shadow: none; }
+.proposition.faux button { border-color: var(--faux); box-shadow: none; }
+.proposition.juste.choisie button { box-shadow: inset 0 0 0 2px var(--juste); }
+.proposition.faux.choisie button { box-shadow: inset 0 0 0 2px var(--faux); }
+.annotation { margin: 4px 0 0; font-size: 0.95rem; color: var(--texte-doux); }
+.proposition.juste .annotation { color: var(--juste); font-weight: 600; }
+/* La créature */
+/* overflow visible : la lueur et la flamme dépassent un peu du carré de 120 ;
+   transform-origin à 50 % 75 % : la respiration et l'évolution gonflent le
+   dragon autour de son ventre, pas autour du coin de la case. */
+.creature { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 75%; }
+.creature .corps { fill: var(--creature); }
+.creature .sombre { fill: var(--creature-sombre); }
+.creature .clair { fill: var(--creature-clair); stroke: var(--creature-sombre); stroke-width: 2; }
+.creature .tache { stroke: none; }
+.creature .feu { fill: var(--feu); }
+.creature .feu-clair { fill: var(--feu-clair); }
+.creature .oeil { fill: #1f2328; }
+.creature .reflet { fill: #ffffff; }
+.creature .bouche { fill: none; stroke: var(--creature-sombre); stroke-width: 2; stroke-linecap: round; }
+.creature .queue { stroke: var(--creature-sombre); stroke-width: 2; }
+.creature .lueur { fill: var(--feu-clair); opacity: 0.45; }
+.creature.respire { animation: respiration 3s ease-in-out infinite; }
+.creature.evolue { animation: evolution 2.2s ease-out; }
+@keyframes respiration { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes evolution {
+  0% { transform: scale(0.8); filter: brightness(1); }
+  25% { transform: scale(1.12) rotate(-3deg); filter: brightness(1.5) drop-shadow(0 0 14px var(--feu)); }
+  55% { transform: scale(0.96) rotate(2deg); filter: brightness(1.25) drop-shadow(0 0 10px var(--feu)); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) { .creature.respire, .creature.evolue { animation: none; } }
+.actions { margin: 20px 0; display: flex; gap: 12px; }
+.principal { padding: 12px 20px; border: 0; border-radius: var(--rayon); background: var(--accent); color: var(--accent-texte); font-weight: 600; min-width: 140px; }
+.retour { padding: 12px 16px; border-radius: var(--rayon); background: var(--fond-carte); border: 2px solid var(--bord); margin-top: 12px; }
+.retour.juste { border-color: var(--juste); }
+.retour.faux { border-color: var(--faux); }
+.retour p { margin: 0 0 8px; }
+.correction { margin: 0; padding-left: 20px; color: var(--texte-doux); }
+.correction:empty { display: none; }
+.bilan { padding: 16px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px solid var(--bord); }
+/* Les boutons du bilan : côte à côte s'il y a la place, l'un sous l'autre sur un téléphone (tranche 18 : le retour à la carte). */
+.actions-bilan { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions-bilan .secondaire { margin-left: 0; }
+/* Le retour à la carte attend la sauvegarde : pendant ce temps le bouton est éteint, et ça se voit. */
+.actions-bilan button:disabled { opacity: 0.55; }
+
+/* Carte */
+.niveau { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 12px 16px; margin-bottom: 12px; background: var(--fond-carte); }
+.niveau h3 { margin: 0 0 8px; font-size: 1rem; }
+.niveau.plus-loin { opacity: 0.55; }
+.competence { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+.competence .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+.competence.maitrisee .etat { color: var(--juste); font-weight: 600; }
+
+/* Réglages et connexion */
+label { display: block; margin: 12px 0 6px; }
+label input:not([type="file"]) { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); }
+label select { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); }
+#ecran-reglages button, .bouton { display: inline-block; margin: 8px 0; padding: 10px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); cursor: pointer; }
+hr { border: 0; border-top: 1px solid var(--bord); margin: 16px 0; }
+.page-connexion { display: grid; place-items: center; min-height: 100vh; padding: var(--gouttiere); }
+.carte { width: 100%; max-width: 360px; padding: 24px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px solid var(--bord); }
+.erreur { color: var(--faux); }
+dialog { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); padding: 24px; max-width: calc(100vw - 2 * var(--gouttiere)); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond); }
+
+/* ── Défi : la scène ──────────────────────────────────────────────────────── */
+.scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene .sol { stroke: var(--bord); stroke-width: 2; stroke-linecap: round; }
+.scene .jalon { fill: var(--bord); }
+/* Le dragon imbriqué garde ses couleurs par `.creature …` ; mais `.creature { width: 100% }`
+   l'étirerait à toute la scène : on fixe sa taille (px = unités SVG). */
+.scene .dragon-scene { width: 90px; height: 96px; overflow: visible; }
+.scene .flamme-defi { fill: var(--feu); display: none; }
+.scene:has(.monstre.arrive) .flamme-defi { display: block; }
+/* Le monstre : sa position est une transformation (qui glisse), son état une classe. */
+.monstre { transition: transform 400ms ease; }
+.monstre .corps { fill: var(--monstre); }
+.monstre .corne, .monstre .patte { fill: var(--monstre-sombre); }
+.monstre .oeil { fill: var(--monstre-oeil); }
+.monstre .pupille { fill: #1f2937; }
+.monstre .oeil-ferme { fill: none; stroke: var(--monstre-sombre); stroke-width: 2.5; stroke-linecap: round; }
+.monstre .zzz { font: 700 14px sans-serif; fill: var(--texte-doux); }
+.monstre.marche .oeil-ferme, .monstre.marche .zzz { display: none; }
+.monstre.endormi .oeil-ouvert { display: none; }
+.monstre.arrive .zzz { display: none; }
+/* En marche, il trottine sur place (la propriété `translate` s'ajoute à `transform`). */
+.monstre.marche { animation: trottine 900ms ease-in-out infinite alternate; }
+@keyframes trottine { from { translate: 0 0; } to { translate: 0 -2px; } }
+@media (prefers-reduced-motion: reduce) { .monstre.marche { animation: none; } .monstre { transition: none; } }
+
+/* ── Défi : l'écran et le bouton de la Carte ── */
+.defi-compteur { margin: 4px 0 0; color: var(--texte-doux); font-variant-numeric: tabular-nums; }
+#defi-arreter, #defi-carte { padding: 10px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); }
+.niveau h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.niveau .defi { padding: 6px 10px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+
+/* ── Page parent ──────────────────────────────────────────────────────────── */
+.compte a { color: var(--accent); }
+.note { color: var(--texte-doux); font-size: 0.9rem; margin: 0 0 8px; }
+.competence-parent { padding: 8px 0; border-top: 1px solid var(--bord); }
+.competence-parent .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.competence-parent .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; text-align: right; }
+.competence-parent.maitrisee .etat { color: var(--juste); font-weight: 600; }
+.competence-parent .erreurs, .devoir .erreurs { margin: 4px 0 0; font-size: 0.9rem; color: var(--faux); }
+.courbe { display: block; width: 100%; height: 56px; margin-top: 6px; }
+.courbe .trace { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.courbe .point { fill: var(--accent); }
+.courbe .repere { stroke: var(--bord); stroke-dasharray: 4 4; }
+.sessions { padding-left: 20px; }
+.sessions li { margin: 4px 0; }
+.formulaire { display: grid; gap: 12px; padding: 12px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); margin-bottom: 16px; }
+.formulaire fieldset { border: 0; padding: 0; margin: 0; }
+.formulaire legend, .formulaire summary { font-weight: 600; margin-bottom: 4px; }
+.choix { display: grid; gap: 4px; }
+/* La règle des Réglages (`label input { display: block; width: 100% }`)
+   détacherait les cases de leur libellé : ici elles restent sur la ligne. */
+.choix label { display: flex; align-items: center; gap: 8px; margin: 0; }
+.choix label input[type="checkbox"] { display: inline-block; width: auto; margin: 0; flex: none; }
+.formulaire input[type="number"], .formulaire input[type="date"] { width: 100%; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond); color: var(--texte); padding: 0 10px; font-size: 1rem; }
+.devoir { padding: 12px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); margin-bottom: 12px; }
+.devoir h3 { margin: 0 0 4px; font-size: 1rem; }
+.devoir.fait { border-color: var(--juste); }
+.devoir.clos { opacity: 0.6; }
+.devoir p { margin: 4px 0; }
+.actions-devoir button, #reinit-competence, #reinit-tout, #actualiser { padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); margin-top: 6px; }
+#reinit-tout { border-color: var(--faux); color: var(--faux); }
+
+/* ── Devoirs, côté élève ──────────────────────────────────────────────────── */
+.devoirs { margin: 12px 0; }
+.devoirs h2 { font-size: 1rem; margin: 0 0 8px; }
+.devoirs .devoir button { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
+.devoir-actif { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--fond-carte); border: 1px dashed var(--accent); font-size: 0.95rem; }
+.devoir-actif button { background: none; border: 0; color: var(--accent); text-decoration: underline; padding: 4px 0; white-space: nowrap; }
+/* Deux sorties dans le bandeau de l'atelier (tranche 18 : la carte, ou l'écran ordinaire) : l'une sous l'autre, à droite.
+   Chacune fait 44 px de haut, séparées de 4 px : deux liens serrés l'un sous l'autre se touchaient du même doigt (relecture). */
+.devoir-actif .sorties { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.devoir-actif .sorties button { min-height: 44px; padding: 10px 0 10px 12px; }
+.devoir-actif .sorties button:disabled { color: var(--texte-doux); text-decoration: none; }
+
+/* ── Physique : racines, fractions, champ de calcul (tranche 8) ───────────── */
+/* Une racine : le signe √ devant, une barre au-dessus de ce qu'elle couvre.
+   Le signe n'est pas un caractère de la police (petit, décroché de la barre
+   selon l'écran) : c'est un trait dessiné, un masque SVG étiré sur toute la
+   hauteur du contenu, coloré par currentColor. Son sommet rejoint la barre. */
+.racine { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.racine::before {
+  content: '';
+  flex: none;
+  width: 0.62em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.5 L3 10.5 L5 18.5 L9.5 0.8' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20' preserveAspectRatio='none'%3E%3Cpath d='M0 11.5 L3 10.5 L5 18.5 L9.5 0.8' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+.racine .radicande { display: inline-flex; align-items: center; border-top: 2px solid currentColor; padding: 2px 4px 0 2px; }
+/* Une fraction : le numérateur empilé sur le dénominateur, une barre entre les deux. */
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; line-height: 1.25; }
+.frac .num, .frac .den { display: inline-flex; align-items: center; padding: 0 3px; }
+.frac .num { border-bottom: 2px solid currentColor; }
+/* Un exposant dans une racine ou une fraction : en haut, petit, comme dans .saisie. */
+.racine sup, .frac sup { align-self: flex-start; font-size: 0.7em; line-height: 1; }
+/* La case □ d'un bouton de forme : un trou qu'on ne remplit pas encore. */
+.case { display: inline-block; min-width: 0.9em; text-align: center; color: var(--accent); }
+/* Les boutons de forme de la physique, en colonne et pleine largeur : quatre
+   formes avec racine et fraction ne tiennent pas côte à côte sur un téléphone. */
+.formes.pleine-largeur { flex-direction: column; align-items: stretch; }
+.formes.pleine-largeur button { width: 100%; min-height: 52px; text-align: left; font-size: 1.15rem; }
+.formes.pleine-largeur button[aria-pressed="true"] .case { color: inherit; }
+/* Un trou sans bouton de signe (coefficients positifs) : le champ seul, arrondi des deux côtés. */
+.trou.sans-signe input { border-left: 1px solid var(--bord); border-radius: var(--rayon); width: 48px; }
+/* Le champ d'une valeur calculée, et la précision demandée en dessous. */
+.calcul { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.calcul input.nombre { width: 120px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+.precision { margin: 4px 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+/* L'énoncé de physique : la loi en gros, la consigne en dessous, en texte ordinaire. */
+.consigne-physique { display: block; margin-top: 6px; font-size: 1rem; font-weight: 400; line-height: 1.45; }
+.enonce .frac, .enonce .racine { font-size: 0.9em; }
+/* La remarque dans un retour « juste » peut contenir une racine dessinée. */
+.retour .racine, .retour .frac { font-size: 0.95em; }
+/* L'onglet Gestes : une ligne par geste, comme une compétence de la Carte, avec un bouton. */
+.geste { padding: 8px 0; border-top: 1px solid var(--bord); }
+.geste .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.geste .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.geste.maitrisee .etat { color: var(--juste); font-weight: 600; }
+.geste .details { margin: 2px 0 6px; font-size: 0.9rem; color: var(--texte-doux); }
+.geste .entrainer { margin-top: 4px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-size: 0.95rem; font-weight: 600; }
+.geste .entrainer:disabled { border-color: var(--bord); color: var(--texte-doux); font-weight: 400; }
+
+/* ── Sécurité : seconde étape de connexion, appareils de confiance ─────────── */
+.secondaire { margin-left: 8px; padding: 12px 16px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#champ-code { font-size: 1.4rem; letter-spacing: 0.15em; text-align: center; }
+.bandeau-alerte { padding: 12px 16px; border: 2px solid var(--faux); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); font-size: 0.95rem; }
+.bandeau-alerte code { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.appareil { padding: 8px 0; border-top: 1px solid var(--bord); }
+.appareil .ligne { display: flex; justify-content: space-between; gap: 8px; }
+.appareil .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.appareil .details { margin: 2px 0 6px; font-size: 0.9rem; color: var(--texte-doux); }
+.appareil .retirer { padding: 6px 12px; border: 1px solid var(--faux); border-radius: var(--rayon); background: var(--fond-carte); color: var(--faux); font-size: 0.95rem; }
+.zone-code { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bord); }
+.autoriser { padding: 8px 12px; border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); font-weight: 600; }
+/* Le code à lire à l'enfant : gros, espacé, chiffres alignés. */
+.code-autorisation { margin: 10px 0 4px; font-size: 2.4rem; font-weight: 700; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* ── Tranche 9 : tableaux de valeurs, graphes, loi affine, choix ──────────── */
+.valeurs { border-collapse: collapse; margin: 6px 0 4px; font-size: 1.05rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.valeurs th, .valeurs td { border: 1px solid var(--bord); padding: 4px 12px; text-align: center; }
+.valeurs th { background: var(--fond-carte); font-weight: 600; }
+/* Le graphe : pleine largeur, grille discrète, points et droite en accent. */
+.graphe { display: block; width: 100%; max-width: 360px; height: auto; margin: 6px 0 4px; font-weight: 400; }
+.graphe .grille-x, .graphe .grille-y { stroke: var(--bord); stroke-width: 1; }
+.graphe .axe-x, .graphe .axe-y { stroke: var(--texte); stroke-width: 1.5; }
+.graphe .graduation { font-size: 11px; fill: var(--texte-doux); }
+.graphe .nom-axe { font-size: 12px; font-weight: 600; fill: var(--texte); }
+.graphe .point { fill: var(--accent); stroke: var(--fond-carte); stroke-width: 1.5; }
+.graphe .droite { stroke: var(--accent); stroke-width: 2; opacity: 0.7; }
+/* Les champs décimaux d'une loi habillée : un peu plus étroits que le champ de calcul. */
+.saisie input.nombre.etroit { width: 86px; height: 44px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); text-align: center; font-size: 1.2rem; }
+/* Les boutons d'une étape de lecture : du texte ou une formule, pleine largeur. */
+.choix-lecture button { font-size: 1.05rem; }
+
+/* ── Physique (tranche 10) : l'exercice en étapes et la fiche ── */
+.physique-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--texte-doux); font-size: 0.9rem; }
+.physique-entete button, #physique-fiche-accueil, #physique-bilan-atelier, #fiche-revenir-haut {
+  padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte);
+}
+#physique-titre { margin: 8px 0 4px; font-size: 1.2rem; }
+/* La question d'une étape est une phrase, pas une expression : plus petite qu'à l'atelier. */
+#physique-enonce { font-size: 1.25rem; line-height: 1.5; }
+#physique-consigne:empty { display: none; }
+#physique-consigne:empty + #physique-enonce { margin-top: 16px; } /* une lecture : de l'air entre la situation et la question */
+.situation { margin: 0 0 4px; }
+.correction .verification { list-style: none; margin: 8px 0 0 -20px; color: var(--texte); font-style: italic; }
+#physique-bilan button { margin: 8px 8px 0 0; }
+#physique-bilan-atelier[hidden] { display: none; }
+.fiche h2 { margin: 12px 0 4px; }
+.fiche h3 { margin: 16px 0 6px; font-size: 1.05rem; }
+.fiche section { border-radius: var(--rayon); padding: 4px 8px; margin: 0 -8px; }
+.fiche ul { margin: 0; padding-left: 20px; }
+.fiche-loi { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 8px 0; border-radius: 4px; }
+.fiche-loi .expression { margin: 0; font-size: 1.3rem; font-weight: 600; }
+.fiche-loi p { margin: 2px 0; }
+.fiche-origine { color: var(--texte-doux); }
+.fiche details { margin: 4px 0; }
+.fiche summary { color: var(--accent); cursor: pointer; padding: 4px 0; }
+.fiche-grandeurs { font-size: 0.95rem; width: 100%; }
+.fiche-grandeurs td:nth-child(2) { text-align: left; }
+.fiche-conseil { color: var(--texte-doux); margin: 6px 0 0; }
+.fiche-liste-gestes { list-style: none; padding: 0 !important; display: flex; flex-direction: column; gap: 6px; }
+.fiche-geste { width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); }
+/* L'endroit où un échec de lecture ouvre la fiche : un fond discret, « c'est ici ». */
+.fiche .cible { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#fiche-revenir { margin: 16px 0; }
+/* Le schéma : un objet qui tombe, l'axe z vers le bas, g. Couleurs du thème. */
+.schema-chute { display: block; width: 100%; max-width: 240px; height: auto; margin: 4px auto 0; }
+.schema-chute .axe, .schema-chute .trajet, .schema-chute .vecteur { stroke-width: 2; }
+.schema-chute .axe { stroke: var(--texte); }
+.schema-chute .axe-fleche { fill: var(--texte); }
+.schema-chute .trajet { stroke: var(--texte-doux); stroke-dasharray: 4 5; }
+.schema-chute .objet { fill: var(--accent); }
+.schema-chute .vecteur { stroke: var(--faux); }
+.schema-chute .vecteur-fleche { fill: var(--faux); }
+.schema-chute .etiquette { fill: var(--texte); font-size: 15px; font-style: italic; }
+
+/* ── L'aperçu du parent : un bandeau qu'on ne peut pas manquer ── */
+.bandeau-apercu { grid-column: 1 / -1; margin: 0; padding: 8px 12px; border-radius: var(--rayon); background: var(--feu-clair); color: #1f2328; font-size: 0.9rem; }
+.bandeau-apercu a { color: inherit; font-weight: 600; }
+.bouton-lien { display: inline-block; margin-top: 6px; padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--accent); text-decoration: none; }
+
+/* ── Le détour (tranche 11) : des boutons longs, qui passent à la ligne sur téléphone ── */
+#physique-exercice .actions, #ecran-jeu .actions { flex-wrap: wrap; }
+#physique-retenter { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#physique-en-detour p { margin: 0 0 12px; }
+
+/* ── La géométrie (tranche 12) : la figure codée d'un triangle rectangle ── */
+.figure { display: block; width: 100%; max-width: 340px; height: auto; margin: 4px 0 8px; font-weight: 400; }
+.figure .cote { fill: none; stroke: var(--texte); stroke-width: 2; stroke-linejoin: round; }
+.figure .angle-droit { fill: none; stroke: var(--texte); stroke-width: 1.5; }
+.figure .sommet { fill: var(--texte); font-size: 17px; font-weight: 600; }
+.figure .longueur { fill: var(--texte-doux); font-size: 15px; }
+.figure .longueur.inconnue { fill: var(--accent); font-size: 18px; font-weight: 700; }
+
+/* ── La partie bonus des astéroïdes (tranche 13) ── */
+.bonus-proposition { margin-top: 12px; padding: 12px 16px; border-radius: var(--rayon); border: 2px dashed var(--accent); background: var(--fond-carte); }
+.bonus-proposition p { margin: 0 0 10px; }
+.bonus-proposition button { margin: 0 8px 4px 0; }
+#bonus-plus-tard, #ast-retour { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+.ast-tableau { display: flex; justify-content: space-between; margin: 8px 0 4px; font-weight: 600; }
+.ast-vies { color: var(--faux); letter-spacing: 2px; }
+.ast-enonce { margin: 4px 0 0; font-weight: 600; }
+.ast-reponse { margin: 0 0 8px; min-height: 1.8em; }
+.ast-trou { color: var(--texte-doux); padding: 0 4px; }
+.ast-trou-actif { color: var(--accent); border-bottom: 3px solid var(--accent); }
+.ast-rempli { color: var(--juste); font-weight: 600; }
+/* Le ciel : un fond de nuit, quel que soit le thème (des étoiles en dégradés, sans image). */
+.ast-ciel {
+  position: relative; height: 380px; overflow: hidden; border-radius: var(--rayon);
+  /* Des étoiles : de petits points blancs répétés en motif (vu aux captures : cinq points seuls ne se voyaient pas). */
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 1px, transparent 1.5px) 0 0 / 47px 53px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 1px, transparent 1.5px) 23px 31px / 71px 67px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.5px, transparent 2px) 11px 7px / 113px 97px,
+    linear-gradient(#0b1026, #1d1b3a);
+  touch-action: manipulation;
+}
+.asteroide {
+  position: absolute; top: 0; left: 0; min-width: 64px; min-height: 52px; padding: 8px 12px;
+  border: 2px solid #6b5a4a; border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, #a08a74, #5d4b3b); color: #fff;
+  font-size: 1.2rem; font-weight: 700; text-shadow: 0 1px 2px #000; cursor: pointer;
+}
+.asteroide:focus-visible { outline: 3px solid var(--focus); }
+.asteroide.piege { background: radial-gradient(circle at 35% 30%, #e07a5f, #8f2d1a); opacity: 0.6; }
+.asteroide.attrape { opacity: 0; transition: opacity 0.2s; }
+.ast-message { min-height: 2.6em; margin: 8px 0; }
+.ast-message.juste { color: var(--juste); }
+.ast-message.faux { color: var(--faux); }
+
+/* ── Le vaisseau (tranche 14) ── */
+.ast-ciel.mode-vaisseau .asteroide { cursor: default; }
+.vaisseau { position: absolute; top: 0; left: 0; width: 48px; height: 44px; pointer-events: none; }
+.vaisseau svg { width: 100%; height: 100%; }
+.vaisseau .coque { fill: #9ec5ff; stroke: #e8f1ff; stroke-width: 1.5; }
+.vaisseau .hublot { fill: #ffd166; }
+.tir { position: absolute; top: 0; left: 0; width: 4px; height: 14px; border-radius: 2px; background: #ffd166; box-shadow: 0 0 6px #ffd166; pointer-events: none; }
+/* Un bandeau discret en bas du ciel : c'est là qu'on fait glisser le vaisseau. */
+.ast-ciel.mode-vaisseau::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(158, 197, 255, 0.12)); pointer-events: none; }
+.ast-feu { display: block; width: 100%; margin-top: 8px; font-size: 1.1rem; }
+
+/* ── L'onglet Problèmes (tranche 15) : un bloc par modèle ── */
+#physique-modeles .modele { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); padding: 12px 16px; margin: 12px 0; }
+#physique-modeles .modele h3 { margin: 0 0 4px; }
+#physique-modeles .actions { margin: 8px 0 0; flex-wrap: wrap; }
+#physique-modeles .relire { padding: 12px 20px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); }
+#physique-figure .figure { margin: 4px 0 0; }
+
+/* ── L'onglet Jeu de sciences (27/11/2026 ; la carte de la tranche 16 était dans Problèmes) ── */
+/* Le lien vers le jeu : un lien qui a l'air d'un bouton. */
+.bouton-jeu { display: inline-block; text-decoration: none; text-align: center; }
+/* Les îles du jeu : une liste sans puces, une île par bloc, son nom sur sa propre ligne. */
+.iles { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.iles li { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); padding: 10px 16px; font-size: 0.95rem; }
+.iles strong { display: block; font-size: 1.05rem; }

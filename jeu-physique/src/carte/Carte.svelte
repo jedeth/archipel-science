@@ -52,12 +52,13 @@
   import { EPISODE, accroche } from "./episodes.js";
   import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
-  import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
+  import { traversesAvecLeLabo } from "./laboratoire.js";
   import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
   import { estEnConstruction } from "./chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
-  import { lireLaCollection } from "../lib/chimiodex-collection.js";
+  import { collectionAvec } from "../lib/chimiodex-collection.js";
+  import { journal } from "../lib/journal.svelte.js";
   import { carteDeLEtape, cartesGagnees, NOMBRE_DE_CARTES } from "./cartes-parentheses.js";
   import { decrireLeDragon } from "./dragon.js";
   import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
@@ -98,9 +99,11 @@
   // ---- Le monde, l'état des épisodes, le dessin ----
   // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
   let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait", region));
-  // Les cartes du Chimiodex que le joueur possède. On les lit une fois, à l'ouverture de
-  // la carte : elles ne changent que dans l'atelier, et la carte est redessinée au retour.
-  const collection = lireLaCollection(memoireDuNavigateur());
+  // Les cartes du Chimiodex que le joueur possède, d'après son journal : les cartes de
+  // départ, plus celles qu'il a gagnées. Depuis le 4 décembre 2026 on les lit là, et plus
+  // dans la mémoire de l'atelier : si le dépôt apporte une carte gagnée sur un autre
+  // appareil (voir lib/depot.js), l'île du laboratoire se dore sans qu'on recharge la page.
+  let collection = $derived(collectionAvec(journal.cartes));
   // Tout ce qui est traversé : les épisodes du carnet, les étapes du laboratoire dont le
   // joueur possède la carte, et les étapes des parenthèses que l'hôte a validées.
   // hote.lecture change quand la réponse de l'hôte arrive : la carte se redessine seule.

@@ -7,6 +7,7 @@ import {
   ecrireLeParcours,
   avecUnEpisodeTraverse,
   avecCeDernier,
+  avecCesTraverses,
 } from "./progression.js";
 
 // Un faux carnet, pour essayer sans navigateur : il garde ses pages dans un dictionnaire.
@@ -80,5 +81,22 @@ describe("avecCeDernier", () => {
   it("rend le même parcours si rien ne change", () => {
     const avant = { traverses: [], dernier: "v3" };
     expect(avecCeDernier(avant, "v3")).toBe(avant);
+  });
+});
+
+describe("avecCesTraverses", () => {
+  it("remplace la liste des épisodes traversés, et garde le dernier ouvert", () => {
+    const parcours = { traverses: ["ep1", "ep2"], dernier: "ep2" };
+    expect(avecCesTraverses(parcours, ["ep1", "air1", "air1"])).toEqual({ traverses: ["ep1", "air1"], dernier: "ep2" });
+    expect(parcours.traverses).toEqual(["ep1", "ep2"]);     // le parcours reçu n'est pas modifié
+  });
+
+  it("vide la liste quand le journal dit que tout est effacé", () => {
+    expect(avecCesTraverses({ traverses: ["ep1"], dernier: "ep1" }, [])).toEqual({ traverses: [], dernier: "ep1" });
+  });
+
+  it("rend le parcours tel quel quand rien ne change, même dans un autre ordre", () => {
+    const parcours = { traverses: ["ep1", "ep2"], dernier: null };
+    expect(avecCesTraverses(parcours, ["ep2", "ep1"])).toBe(parcours);
   });
 });

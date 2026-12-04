@@ -37,8 +37,11 @@
   LA REPRISE. Personne ne repart de zéro : au démarrage, les étapes de l'ancien carnet et
   les cartes déjà gagnées entrent dans le journal, marquées « reprise ».
 
-  OÙ : dans le stockage local du navigateur, comme l'ancien carnet. Rien ne quitte encore
-  l'appareil. L'envoi vers l'appli de la famille viendra plus tard.
+  OÙ : dans le stockage local du navigateur, comme l'ancien carnet. Le dépôt du journal
+  dans l'appli de la famille est fait à part, par depot.js.
+
+  LA FORME D'UN FAIT est écrite dans commun/journal.js, à la racine du dépôt : l'appli de
+  la famille lit les mêmes faits, avec les mêmes règles.
 
   Ce fichier ne contient que des fonctions pures : le stockage, l'heure et le hasard sont
   passés en paramètre. On peut ainsi tout essayer sans navigateur (journal.test.js). La
@@ -51,52 +54,29 @@ export const CLE_DE_L_APPAREIL = "jeu-physique:appareil:v1";
 export const CLE_DU_JOUEUR = "jeu-physique:joueur:v1";
 export const VERSION_DU_JOURNAL = 1;
 
-// Les sortes de faits que cette version du jeu écrit.
-export const ETAPE_TRAVERSEE = "etape-traversee";
-export const CARTE_GAGNEE = "carte-gagnee";
-export const PARCOURS_EFFACE = "parcours-efface";
+// ---- Ce que le jeu partage avec l'appli de la famille --------------------------------------
 
-// ---- Reconnaître un fait bien écrit ------------------------------------------------------
+/*
+  Les sortes de faits, la forme d'un fait bien écrit, l'ordre des faits et la règle du
+  « Tout effacer » sont écrits dans commun/journal.js, à la racine du dépôt. Le serveur de
+  l'appli et la page du parent importent le même fichier : la règle ne peut plus être
+  changée d'un côté sans l'être de l'autre.
 
-// Un identifiant : des lettres, des chiffres, des tirets, 64 signes au plus.
-const FORME_D_UN_IDENTIFIANT = /^[A-Za-z0-9_-]{1,64}$/;
-// Une sorte de fait : des minuscules, des chiffres et des tirets : "etape-traversee".
-const FORME_D_UNE_SORTE = /^[a-z][a-z0-9-]{0,39}$/;
+  « export { … } » : ce fichier les rend à son tour sous les mêmes noms. Le reste du jeu
+  continue donc d'écrire « import { estUnFait } from "./journal.js" », sans rien savoir du
+  dossier commun.
+*/
+import {
+  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, FORME_D_UN_IDENTIFIANT,
+  estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
+} from "../../../commun/journal.js";
 
-/**
- * Vrai si le texte est un instant écrit comme le jeu l'écrit : "2026-12-05T16:12:03.000Z".
- * On exige cette écriture exacte : ainsi, ranger les textes par ordre alphabétique, c'est
- * ranger les instants du plus ancien au plus récent.
- */
-export function estUnInstant(texte) {
-  if (typeof texte !== "string") return false;
-  const date = new Date(texte);
-  return !Number.isNaN(date.getTime()) && date.toISOString() === texte;
-}
-
-/**
- * Vrai si la valeur est un fait bien écrit.
- * Reçoit : n'importe quoi (ce qu'on relit dans le stockage n'est jamais sûr).
- */
-export function estUnFait(valeur) {
-  if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return false;
-  return typeof valeur.id === "string" && FORME_D_UN_IDENTIFIANT.test(valeur.id)
-    && estUnInstant(valeur.quand)
-    && (valeur.qui === null || (typeof valeur.qui === "string" && valeur.qui !== ""))
-    && typeof valeur.appareil === "string" && FORME_D_UN_IDENTIFIANT.test(valeur.appareil)
-    && typeof valeur.fait === "string" && FORME_D_UNE_SORTE.test(valeur.fait)
-    && (valeur.sur === null || (typeof valeur.sur === "string" && valeur.sur !== ""))
-    && (valeur.reprise === undefined || valeur.reprise === true);
-}
+export {
+  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
+  estUnInstant, estUnFait, depuisLeDernierEffacement,
+};
 
 // ---- Réunir deux journaux ----------------------------------------------------------------
-
-// Range deux faits : le plus ancien d'abord. À la même milliseconde, l'identifiant
-// départage : l'ordre est ainsi le même sur tous les appareils.
-function duPlusAncienAuPlusRecent(a, b) {
-  if (a.quand !== b.quand) return a.quand < b.quand ? -1 : 1;
-  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-}
 
 /**
  * Réunit deux listes de faits : tous les faits de l'une et de l'autre, chacun une seule
@@ -259,15 +239,8 @@ export function nouveauFait(sorte, sur, contexte, reprise = false) {
 
 // ---- Les vues : ce que le journal dit d'aujourd'hui --------------------------------------
 
-/**
- * Les faits qui comptent pour la carte d'aujourd'hui : ceux qui suivent le dernier
- * « Tout effacer ». Ceux d'avant restent dans le journal, mais la carte ne les montre plus.
- */
-export function depuisLeDernierEffacement(faits) {
-  // lastIndexOf : le rang du dernier « parcours-efface », ou -1 s'il n'y en a aucun.
-  const rang = faits.map((fait) => fait.fait).lastIndexOf(PARCOURS_EFFACE);
-  return faits.slice(rang + 1);
-}
+// Les faits qui comptent pour la carte d'aujourd'hui sont ceux qui suivent le dernier
+// « Tout effacer » : c'est depuisLeDernierEffacement, du dossier commun (voir plus haut).
 
 // Les « sur » des faits d'une sorte, chacun une fois, dans l'ordre où ils sont arrivés.
 function sujetsDe(faits, sorte) {
@@ -304,11 +277,16 @@ export function cartesGagnees(faits) {
  * n'est pas trois événements. Rejouer l'étape un autre jour, en revanche, est un fait
  * nouveau : c'est une révision, et le journal la retient.
  * (Le jour est compté à l'heure universelle, celle de « quand ».)
+ * Depuis le 4 décembre 2026, le compte se fait PAR JOUEUR : si un autre enfant a traversé
+ * l'étape aujourd'hui sur cet appareil, celui qui joue maintenant a quand même son fait à
+ * lui, qui ira dans son journal à lui (voir depot.js).
  */
 export function faitsDUneTraversee(faits, etape, contexte) {
   const jour = contexte.quand.slice(0, 10);
+  const joueur = contexte.qui ?? null;
   const dejaNote = depuisLeDernierEffacement(faits).some(
-    (fait) => fait.fait === ETAPE_TRAVERSEE && fait.sur === etape && fait.quand.slice(0, 10) === jour,
+    (fait) => fait.fait === ETAPE_TRAVERSEE && fait.sur === etape && fait.qui === joueur
+      && fait.quand.slice(0, 10) === jour,
   );
   return dejaNote ? [] : [nouveauFait(ETAPE_TRAVERSEE, etape, contexte)];
 }
@@ -347,4 +325,26 @@ export function faitsDeLaReprise(faits, ancien, contexte) {
  */
 export function faitsDUnEffacement(contexte) {
   return [nouveauFait(PARCOURS_EFFACE, null, contexte)];
+}
+
+// ---- Ce qui arrive d'ailleurs ------------------------------------------------------------
+
+/**
+ * Les faits à RECEVOIR : ceux qui arrivent de l'appli de la famille (voir depot.js) et que
+ * le journal de l'appareil n'a pas encore.
+ * Reçoit : faits : le journal de l'appareil ;
+ *          recus : ce que le réseau a rendu, lu avec méfiance : n'importe quoi peut s'y
+ *                  trouver.
+ * Renvoie : les faits bien écrits dont l'identifiant est inconnu ici, chacun une fois.
+ * Un fait déjà connu n'est jamais remplacé : le premier écrit reste.
+ */
+export function faitsARecevoir(faits, recus) {
+  const connus = new Set(faits.map((fait) => fait.id));
+  const neufs = [];
+  for (const recu of Array.isArray(recus) ? recus : []) {
+    if (!estUnFait(recu) || connus.has(recu.id)) continue;
+    connus.add(recu.id);
+    neufs.push(recu);
+  }
+  return neufs;
 }

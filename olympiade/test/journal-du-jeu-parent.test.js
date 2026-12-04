@@ -1,0 +1,147 @@
+// test/journal-du-jeu-parent.test.js — le journal du jeu de sciences, lu par la page du parent.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal } from '../client/js/journal-du-jeu.js';
+import { TITRES_DU_JEU } from '../../commun/titres-du-jeu.js';
+
+/** Des titres d'essai, de la forme de commun/titres-du-jeu.js. */
+const TITRES = { etapes: { parts1: 'Le gâteau coupé en deux', air1: 'Le verre retourné' }, cartes: { 'mol-h2o': 'EAU' } };
+
+/** Un fait rangé par le serveur ; `minute` le place dans l'heure, `avec` change des champs. */
+function fait(id, minute, avec = {}) {
+  const mm = String(minute).padStart(2, '0');
+  return { id, quand: `2026-12-05T16:${mm}:00.000Z`, qui: 'lelio', appareil: 'pc', fait: 'etape-traversee', sur: 'parts1', recu: `2026-12-05T17:${mm}:30.000Z`, ...avec };
+}
+
+test('phraseDuFait : une phrase par sorte de fait, et la sorte telle quelle si elle est inconnue', () => {
+  assert.equal(phraseDuFait(fait('a', 1)), 'étape parts1 traversée');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'carte-gagnee', sur: 'Ox' })), 'carte Ox gagnée');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'parcours-efface', sur: null })), 'parcours effacé');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'quiz-fini', sur: 'air' })), 'quiz-fini : air');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'quiz-fini', sur: null })), 'quiz-fini');
+});
+
+test('resumeDuJournal : un journal vide', () => {
+  assert.deepEqual(resumeDuJournal([]), { vide: true, etapes: [], cartes: [], nomsDesEtapes: [], nomsDesCartes: [], inconnus: [], dernierDepot: null, appareils: 0, effacements: 0, dernierEffacement: null, recents: [] });
+  // Ce qui n'est pas une liste (une réponse inattendue) se lit comme un journal vide.
+  assert.equal(resumeDuJournal(null).vide, true);
+  assert.equal(resumeDuJournal({}).vide, true);
+});
+
+test('resumeDuJournal : étapes et cartes, sans doublon, dans l’ordre où elles sont arrivées dans le jeu', () => {
+  const faits = [
+    fait('c', 3, { fait: 'carte-gagnee', sur: 'Ox' }),
+    fait('a', 1),
+    fait('b', 2, { sur: 'parts2', appareil: 'tel' }),
+    fait('d', 4, { sur: 'parts1', appareil: 'tel' }), // la même étape, refaite sur un autre appareil
+  ];
+  const r = resumeDuJournal(faits);
+  assert.equal(r.vide, false);
+  assert.deepEqual(r.etapes, ['parts1', 'parts2']);
+  assert.deepEqual(r.cartes, ['Ox']);
+  assert.equal(r.appareils, 2);
+  assert.equal(r.effacements, 0);
+  assert.equal(r.dernierEffacement, null);
+  // Le dernier dépôt : l'heure d'arrivée la plus tardive, celle du serveur.
+  assert.equal(r.dernierDepot, '2026-12-05T17:04:30.000Z');
+});
+
+test('resumeDuJournal : après un « Tout effacer », seul ce qui suit compte, mais tout reste montré', () => {
+  const faits = [
+    fait('a', 1),
+    fait('b', 2, { fait: 'carte-gagnee', sur: 'Ox' }),
+    fait('e', 3, { fait: 'parcours-efface', sur: null }),
+    fait('c', 4, { sur: 'air1' }),
+  ];
+  const r = resumeDuJournal(faits);
+  assert.deepEqual(r.etapes, ['air1']);
+  assert.deepEqual(r.cartes, []);
+  assert.equal(r.effacements, 1);
+  assert.equal(r.dernierEffacement, '2026-12-05T16:03:00.000Z');
+  assert.equal(r.recents.length, 4);
+});
+
+test('resumeDuJournal : les derniers faits, les plus récents d’abord, la reprise signalée', () => {
+  const faits = [fait('a', 1), fait('b', 2, { sur: 'parts2', reprise: true }), fait('c', 3, { fait: 'carte-gagnee', sur: 'Ox' })];
+  const r = resumeDuJournal(faits);
+  assert.deepEqual(r.recents, [
+    { quand: '2026-12-05T16:03:00.000Z', phrase: 'carte Ox gagnée', reprise: false },
+    { quand: '2026-12-05T16:02:00.000Z', phrase: 'étape parts2 traversée', reprise: true },
+    { quand: '2026-12-05T16:01:00.000Z', phrase: 'étape parts1 traversée', reprise: false },
+  ]);
+  // Pas plus de FAITS_MONTRES lignes.
+  const beaucoup = Array.from({ length: FAITS_MONTRES + 15 }, (_, i) => fait(`f${i}`, i % 60, { sur: `e${i}` }));
+  assert.equal(resumeDuJournal(beaucoup).recents.length, FAITS_MONTRES);
+});
+
+test('resumeDuJournal : deux faits au même instant gardent un ordre fixe ; une ligne sans date est ignorée', () => {
+  const un = resumeDuJournal([fait('b', 1, { sur: 'x' }), fait('a', 1, { sur: 'y' })]);
+  const deux = resumeDuJournal([fait('a', 1, { sur: 'y' }), fait('b', 1, { sur: 'x' })]);
+  assert.deepEqual(un.etapes, deux.etapes);
+  assert.deepEqual(un.etapes, ['y', 'x']);
+  // Une ligne retouchée à la main, sans date ni sorte : elle ne casse rien.
+  const r = resumeDuJournal([fait('a', 1), { id: 'z' }, null, 'bruit']);
+  assert.deepEqual(r.etapes, ['parts1']);
+  assert.equal(r.recents.length, 1);
+});
+
+// ── Les titres du jeu (réunion des deux dépôts, 04/12/2026) ──
+
+test('nomDuSujet : le titre entre guillemets quand le jeu le connaît, sinon le nom tel quel', () => {
+  assert.equal(nomDuSujet('etape-traversee', 'air1', TITRES), '« Le verre retourné »');
+  assert.equal(nomDuSujet('carte-gagnee', 'mol-h2o', TITRES), '« EAU »');
+  // Une étape n'est pas une carte : chaque sorte a sa liste.
+  assert.equal(nomDuSujet('carte-gagnee', 'air1', TITRES), 'air1');
+  assert.equal(nomDuSujet('etape-traversee', 'ile-inconnue', TITRES), 'ile-inconnue');
+  // Une sorte de fait que cette page ne connaît pas n'a pas de liste de titres.
+  assert.equal(nomDuSujet('quiz-fini', 'air1', TITRES), 'air1');
+  // Un nom qui existe déjà dans le langage (« toString », « constructor ») n'est pas un titre.
+  assert.equal(nomDuSujet('etape-traversee', 'toString', TITRES), 'toString');
+  assert.equal(nomDuSujet('etape-traversee', 'constructor', TITRES), 'constructor');
+  // Sans liste de titres, rien ne casse.
+  assert.equal(nomDuSujet('etape-traversee', 'air1'), 'air1');
+  assert.equal(nomDuSujet('etape-traversee', 'air1', {}), 'air1');
+});
+
+test('phraseDuFait : avec les titres du jeu, la phrase dit le titre', () => {
+  assert.equal(phraseDuFait(fait('a', 1, { sur: 'air1' }), TITRES), 'étape « Le verre retourné » traversée');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'carte-gagnee', sur: 'mol-h2o' }), TITRES), 'carte « EAU » gagnée');
+  assert.equal(phraseDuFait(fait('a', 1, { sur: 'ile-inconnue' }), TITRES), 'étape ile-inconnue traversée');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'parcours-efface', sur: null }), TITRES), 'parcours effacé');
+});
+
+test('resumeDuJournal : avec les titres, les étapes et les cartes sont nommées, et les noms inconnus sont relevés', () => {
+  const faits = [
+    fait('a', 1),
+    fait('b', 2, { sur: 'air1' }),
+    fait('c', 3, { fait: 'carte-gagnee', sur: 'mol-h2o' }),
+    fait('d', 4, { sur: 'ile-inconnue' }),
+    fait('e', 5, { fait: 'carte-gagnee', sur: 'carte-inconnue' }),
+    fait('f', 6, { sur: 'ile-inconnue', appareil: 'tel' }),
+  ];
+  const r = resumeDuJournal(faits, TITRES);
+  // Les noms de programme restent là, dans le même ordre : rien n'est caché.
+  assert.deepEqual(r.etapes, ['parts1', 'air1', 'ile-inconnue']);
+  assert.deepEqual(r.nomsDesEtapes, ['« Le gâteau coupé en deux »', '« Le verre retourné »', 'ile-inconnue']);
+  assert.deepEqual(r.cartes, ['mol-h2o', 'carte-inconnue']);
+  assert.deepEqual(r.nomsDesCartes, ['« EAU »', 'carte-inconnue']);
+  // Ce que le jeu de ce dépôt ne connaît pas : chaque nom une fois.
+  assert.deepEqual(r.inconnus, ['ile-inconnue', 'carte-inconnue']);
+  assert.equal(r.recents[0].phrase, 'étape ile-inconnue traversée');
+  assert.equal(r.recents[4].phrase, 'étape « Le verre retourné » traversée');
+});
+
+test('resumeDuJournal : un nom inconnu d’avant le dernier « Tout effacer » n’est plus relevé', () => {
+  const faits = [fait('a', 1, { sur: 'ile-inconnue' }), fait('b', 2, { fait: 'parcours-efface', sur: null }), fait('c', 3, { sur: 'air1' })];
+  assert.deepEqual(resumeDuJournal(faits, TITRES).inconnus, []);
+});
+
+test('les titres du dépôt : la page du parent lit le fichier que le jeu écrit', () => {
+  // commun/titres-du-jeu.js est écrit par « npm run titres », dans jeu-physique.
+  assert.equal(TITRES_DU_JEU.etapes.ep1, 'Le message codé');
+  assert.equal(TITRES_DU_JEU.cartes['mol-h2o'], 'EAU');
+  const r = resumeDuJournal([fait('a', 1, { sur: 'ep1' }), fait('b', 2, { fait: 'carte-gagnee', sur: 'mol-h2o' })], TITRES_DU_JEU);
+  assert.deepEqual(r.nomsDesEtapes, ['« Le message codé »']);
+  assert.deepEqual(r.nomsDesCartes, ['« EAU »']);
+  assert.deepEqual(r.inconnus, []);
+});

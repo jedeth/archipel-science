@@ -1,0 +1,27 @@
+# CE QUE DOCKER NE DOIT PAS LIRE
+#
+# Pour fabriquer l'image de l'appli de la famille (olympiade/Dockerfile), Docker
+# reçoit d'abord une copie du dossier de départ : ici, la racine du dépôt. Sans ce
+# fichier, il recevrait tout, les bibliothèques du jeu et le projet Android compris
+# (plusieurs centaines de Mo), pour n'en garder que quelques fichiers.
+#
+# La liste est écrite À L'ENVERS : on refuse tout, puis on rouvre ce dont l'image
+# a besoin. Un dossier ajouté demain au dépôt reste donc dehors sans qu'on y pense,
+# et les secrets (olympiade/.env, olympiade/data) ne sont jamais envoyés.
+#
+#   - une ligne simple refuse ;
+#   - une ligne qui commence par "!" rouvre.
+
+*
+
+# L'appli de la famille : exactement ce que son Dockerfile copie.
+!olympiade/package.json
+!olympiade/package-lock.json
+!olympiade/serveur.js
+!olympiade/client
+!olympiade/prive
+!olympiade/outils
+
+# Ce que le jeu et l'appli lisent tous les deux, sans ses tests.
+!commun
+commun/*.test.js

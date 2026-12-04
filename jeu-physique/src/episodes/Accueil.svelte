@@ -28,7 +28,9 @@
   import { etapesJouables } from "../carte/chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
-  import { CARTES_DE_DEPART, lireLaCollection } from "../lib/chimiodex-collection.js";
+  import { CARTES_DE_DEPART, collectionAvec } from "../lib/chimiodex-collection.js";
+  import { journal } from "../lib/journal.svelte.js";
+  import { depot } from "../lib/depot.svelte.js";
 
   // Le bouton de retour vers l'appli qui a ouvert le jeu (19/11/2026) : seulement si
   // l'adresse de la page en donne un (voir src/lib/retour.js). Dans l'APK, il n'y en a pas.
@@ -41,7 +43,9 @@
 
   // Les cartes du Chimiodex que le joueur possède, et tout ce qu'il a traversé : les
   // épisodes du carnet, plus les étapes du laboratoire dont il a la carte.
-  let collection = $state(lireLaCollection(memoireDuNavigateur()));
+  // La collection se lit dans le journal du joueur (4 décembre 2026) : une carte gagnée
+  // sur un autre appareil, apportée par le dépôt, compte comme les autres.
+  let collection = $derived(collectionAvec(journal.cartes));
   let duJeu = $derived(traversesAvecLeLabo(progression.traverses, collection));
   // L'île « Les parenthèses » (28 novembre 2026) se joue dans l'appli qui a ouvert le jeu,
   // l'hôte : ses étapes sont traversées quand l'hôte le dit (voir carte/parentheses.js).
@@ -68,9 +72,18 @@
     progression.toutEffacer();
     // Le laboratoire aussi : sinon son île resterait dorée sur une carte redevenue grise.
     effacerLeLaboratoire(memoireDuNavigateur());
-    collection = lireLaCollection(memoireDuNavigateur());
     confirmation = false;
+    // L'effacement est un fait du journal comme un autre : on le dépose tout de suite.
+    depot.synchroniser();
   }
+
+  // LE DÉPÔT (4 décembre 2026). La phrase qui dit où va le parcours, et le bouton à
+  // offrir avec : « C'est mon appareil », « Ce n'est pas mon appareil », ou rien.
+  let phrase = $derived(depot.phrase);
+  // L'enfant au nom de qui un effacement serait noté : le compte connecté, sinon celui à
+  // qui l'appareil est rattaché. null pour un parent, et quand il n'y a personne. Sert à
+  // prévenir : son effacement vaudra aussi sur ses autres appareils.
+  let effacePour = $derived(depot.vue.role === "parent" ? null : (depot.vue.compte ?? depot.vue.joueur));
 </script>
 
 <div class="accueil">
@@ -160,12 +173,32 @@
   <div class="memoire">
     <p>
       Cet appareil retient les épisodes que tu as traversés ({traverses.length} sur {total}).
-      Rien n'est envoyé ailleurs.
+      {#if !depot.present}Rien n'est envoyé ailleurs.{/if}
       {#if hote.present}Les étapes de l'île « Les parenthèses » sont lues dans tes exercices.{/if}
     </p>
+    <!-- Où va le parcours : la phrase du dépôt, et le bouton pour dire à qui est l'appareil.
+         Sans hôte, ou avant sa première réponse, il n'y a rien à dire. -->
+    {#if phrase.texte !== null}
+      <p class="depot">{phrase.texte}</p>
+      {#if phrase.bouton !== null}
+        <div class="choix appareil">
+          {#if phrase.bouton === "rattacher"}
+            <button class="bouton-secondaire" onclick={() => depot.rattacher()}>C'est mon appareil</button>
+          {:else}
+            <button class="bouton-secondaire" onclick={() => depot.detacher()}>Ce n'est pas mon appareil</button>
+          {/if}
+        </div>
+      {/if}
+    {/if}
+    <!-- « C'est mon appareil » n'a pas abouti : on dit pourquoi. Si le bandeau de la
+         question est à l'écran, c'est lui qui le dit (voir App.svelte). -->
+    {#if depot.avis !== null && !depot.question}
+      <p class="depot" role="status">{depot.avis}</p>
+    {/if}
     {#if confirmation}
       <p>
         Tout effacer ? La carte redeviendra grise, et ton Chimiodex ne gardera que ses cartes de départ.
+        {#if effacePour !== null}Ce sera pareil sur les autres appareils de {effacePour}.{/if}
         {#if hote.present}L'île « Les parenthèses » ne change pas : elle suit tes exercices.{/if}
       </p>
       <div class="choix">
@@ -200,6 +233,8 @@
     color: var(--encre-douce);
   }
   .memoire .choix { display: flex; gap: 10px; flex-wrap: wrap; }
+  /* Le bouton de l'appareil : un peu d'air avant le bouton « Effacer le parcours ». */
+  .memoire .choix.appareil { margin-bottom: 12px; }
   .memoire .bouton-secondaire:disabled { border-color: #9aa3b0; color: #6b7480; }
 
   /* Le lien de retour : l'allure d'un bouton secondaire, en haut, avant le titre. */

@@ -22,7 +22,7 @@
 */
 import { LIGNES } from "./episodes.js";
 import { SENTIER } from "../lib/chimiodex.js";
-import { CARTES_DE_DEPART, ecrireLaCollection } from "../lib/chimiodex-collection.js";
+import { CARTES_DE_DEPART, collectionAvec, ecrireLaCollection } from "../lib/chimiodex-collection.js";
 import { DEFIS, ecrireLeRang } from "../episodes/labo/defis.js";
 
 /*
@@ -89,4 +89,20 @@ export function memoireDuNavigateur() {
 export function effacerLeLaboratoire(stockage) {
   ecrireLaCollection(stockage, CARTES_DE_DEPART);
   ecrireLeRang(stockage, 0);
+}
+
+/**
+ * Accorde le laboratoire au journal, quand le dépôt vient d'apporter des faits d'un autre
+ * appareil (voir src/lib/depot.js). L'atelier lit sa collection dans la mémoire de
+ * l'appareil : on y récrit donc celle que dit le journal, pour que l'album et la carte
+ * du jeu montrent la même chose.
+ * Reçoit : la mémoire où écrire ;
+ *          les cartes gagnées d'après le journal (sans les cartes de départ) ;
+ *          repart : true si un « Tout effacer » fait ailleurs vient d'arriver. L'atelier
+ *                   revient alors à son premier défi. Sinon, son rang ne bouge pas : il
+ *                   reprend où CET appareil s'était arrêté.
+ */
+export function accorderLeLaboratoire(stockage, gagnees, repart) {
+  ecrireLaCollection(stockage, collectionAvec(gagnees));
+  if (repart) ecrireLeRang(stockage, 0);
 }
