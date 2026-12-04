@@ -17,11 +17,14 @@ import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
+import { resumeDuJournal } from './journal-du-jeu.js';
 
 const $ = (id) => document.getElementById(id);
 
 // L'état de la page : l'enfant choisi et ce qu'on a lu pour lui.
-const etat = { eleves: [], eleve: null, progression: null, devoirs: [], compte: null };
+// `journal` : ce que le jeu de sciences a déposé ({ faits, lignes, illisibles }),
+// ou null si la lecture a échoué.
+const etat = { eleves: [], eleve: null, progression: null, devoirs: [], journal: null, compte: null };
 
 /**
  * Un appel à l'API. Renvoie le JSON ; lève avec le message du serveur en cas
@@ -65,19 +68,23 @@ async function choisirEleve(identifiant) {
 
 /** Relit la progression et les devoirs de l'enfant choisi, puis redessine tout. */
 async function recharger() {
-  [etat.progression, etat.devoirs] = await Promise.all([
+  [etat.progression, etat.devoirs, etat.journal] = await Promise.all([
     api(`/api/parent/progression/${etat.eleve}`),
     api(`/api/parent/devoirs/${etat.eleve}`),
+    // Le journal du jeu de sciences. S'il ne se lit pas, le reste de la page
+    // s'affiche quand même : `null` fera écrire « n'a pas pu être lu ».
+    api(`/api/parent/journal/${etat.eleve}`).catch(() => null),
   ]);
   // Un compte neuf n'a pas encore de fichier (le serveur répond `{}`) : on
   // part d'une progression neuve plutôt que de laisser les calculs trébucher.
   // Un fichier qui existe est migré ici, jamais remplacé : le serveur ne migre
   // rien, et un fichier sans numéro de version est un fichier, pas un vide.
   etat.progression = aLaFormeDUneProgression(etat.progression) ? migrerProgression(etat.progression) : creerProgression();
-  for (const id of ['resume', 'suivi', 'sessions', 'devoirs', 'reinitialisation']) $(id).hidden = false;
+  for (const id of ['resume', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
   rendreResume();
   rendreSuivi();
   rendreSessions();
+  rendreJeuDeSciences();
   rendreDevoirs();
 }
 
@@ -150,6 +157,54 @@ function rendreSessions() {
     const li = document.createElement('li');
     // textContent, pas innerHTML : la suggestion vient du fichier de l'enfant.
     li.textContent = `${dateCourte(s.date)} : ${s.nbJustes} justes sur ${s.nbItems}${s.suggestion ? ` · à travailler : ${LIBELLES_COMPETENCES[s.suggestion] ?? s.suggestion}` : ''}`;
+    liste.append(li);
+  }
+}
+
+// ── Jeu de sciences ──────────────────────────────────────────────────────────
+
+/** « 1 étape traversée », « 3 étapes traversées » : le nombre, le nom et son accord. */
+function compter(nombre, singulier, pluriel) {
+  return `${nombre} ${nombre > 1 ? pluriel : singulier}`;
+}
+
+/**
+ * Le journal du jeu de sciences de l'enfant choisi (chantier 3). Les calculs sont
+ * dans journal-du-jeu.js ; ici on écrit des phrases. textContent partout : les
+ * noms d'étapes et de cartes viennent du fichier de l'enfant.
+ */
+function rendreJeuDeSciences() {
+  const liste = $('jeu-faits');
+  liste.innerHTML = '';
+  for (const id of ['jeu-cartes', 'jeu-depot']) $(id).textContent = '';
+  for (const id of ['jeu-effacement', 'jeu-illisibles']) $(id).hidden = true;
+  if (etat.journal === null) {
+    $('jeu-etapes').textContent = 'Le journal du jeu n’a pas pu être lu.';
+    return;
+  }
+  const r = resumeDuJournal(etat.journal.faits);
+  if (etat.journal.illisibles > 0) {
+    $('jeu-illisibles').hidden = false;
+    $('jeu-illisibles').textContent = `${compter(etat.journal.illisibles, 'ligne illisible', 'lignes illisibles')} dans le fichier du journal : elles sont ignorées.`;
+  }
+  if (r.vide) {
+    $('jeu-etapes').textContent = 'Rien de déposé pour l’instant.';
+    return;
+  }
+  $('jeu-etapes').textContent = r.etapes.length > 0
+    ? `${compter(r.etapes.length, 'étape traversée', 'étapes traversées')} : ${r.etapes.join(', ')}.`
+    : 'Aucune étape traversée.';
+  $('jeu-cartes').textContent = r.cartes.length > 0
+    ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.cartes.join(', ')}.`
+    : 'Aucune carte gagnée.';
+  $('jeu-depot').textContent = `Dernier dépôt : ${dateCourte(r.dernierDepot)} · ${compter(r.appareils, 'appareil', 'appareils')}.`;
+  if (r.effacements > 0) {
+    $('jeu-effacement').hidden = false;
+    $('jeu-effacement').textContent = `Parcours effacé ${compter(r.effacements, 'fois', 'fois')}, la dernière ${dateCourte(r.dernierEffacement)}. Les étapes et les cartes ci-dessus sont celles d’après ; le journal garde tout.`;
+  }
+  for (const fait of r.recents) {
+    const li = document.createElement('li');
+    li.textContent = `${dateCourte(fait.quand)} : ${fait.phrase}${fait.reprise ? ' (repris d’un ancien enregistrement, date d’origine inconnue)' : ''}`;
     liste.append(li);
   }
 }
