@@ -28,7 +28,7 @@
 <div class="planche">
   <h2 class="bd">Toutes les cartes</h2>
   <p class="chapeau">
-    Planche de relecture : les {NOMBRE_DE_CARTES} cartes « dès le primaire », le recto à gauche, le verso à droite.
+    Planche de relecture : les {NOMBRE_DE_CARTES} cartes de l'océan, celles du primaire et celles du collège déjà écrites, le recto à gauche, le verso à droite.
   </p>
 
   {#each planche as { archipel, iles } (archipel.cle)}

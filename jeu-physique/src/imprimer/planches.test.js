@@ -65,10 +65,11 @@ describe("les versos en miroir", () => {
 });
 
 describe("les feuilles d'un jeu", () => {
-  it("les cinq cartes des parts : une feuille de rectos puis celle des versos", () => {
+  it("les huit cartes des parts : une feuille de rectos puis celle des versos", () => {
+    // Cinq cartes du primaire et, depuis le 4 décembre 2026, trois du collège : une feuille pleine.
     const feuilles = feuillesDuJeu(cartesDeLIle("parts"));
     expect(feuilles.map((f) => [f.face, f.numero])).toEqual([["recto", 1], ["verso", 1]]);
-    expect(feuilles[0].cases.map((c) => c.carte.etape)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
+    expect(feuilles[0].cases.map((c) => c.carte.etape)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8"]);
     // parts5 est la cinquième : première colonne de la seconde ligne ; son verso, la dernière.
     expect(feuilles[0].cases[4]).toMatchObject({ colonne: 0, ligne: 1 });
     expect(feuilles[1].cases[4]).toMatchObject({ carte: { etape: "parts5" }, colonne: 3, ligne: 1 });

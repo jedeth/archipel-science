@@ -22,11 +22,15 @@
 */
 import { CARTES } from "../../ocean/cartes.js";
 
+// Les cartes « dès le primaire ». Les cartes du collège (depuis le 4 décembre 2026) ne font
+// pas jouer leur étape : elle attend sa fiche (voir carte/chantiers.js).
+const DU_PRIMAIRE = CARTES.filter((carte) => carte.niveau === "P");
+
 // Les étapes du primaire qui ont leur épisode à elles, codé à la main.
 export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "parts5"];
 
-// Toutes les autres étapes du primaire sont jouées par le moule : une par carte de l'océan.
-export const ETAPES_DU_MOULE = CARTES.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom));
+// Toutes les autres étapes du primaire sont jouées par le moule : une par carte du primaire.
+export const ETAPES_DU_MOULE = DU_PRIMAIRE.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom));
 
 /**
  * Dit si une étape est jouée par le moule.
@@ -43,7 +47,7 @@ export function estDuMoule(nom) {
  * Renvoie : la clé de son île ("zero"), ou null si l'étape n'a pas de carte.
  */
 export function ileDeLEtape(nom) {
-  return CARTES.find((carte) => carte.etape === nom)?.ile ?? null;
+  return DU_PRIMAIRE.find((carte) => carte.etape === nom)?.ile ?? null;
 }
 
 /**
@@ -54,9 +58,9 @@ export function ileDeLEtape(nom) {
  * Renvoie : la carte de l'étape suivante, ou null s'il n'y en a plus sur cette île.
  */
 export function suivanteDuPrimaire(nom) {
-  const carte = CARTES.find((c) => c.etape === nom);
+  const carte = DU_PRIMAIRE.find((c) => c.etape === nom);
   if (carte === undefined) return null;
-  const apres = CARTES.filter((c) => c.ile === carte.ile && c.numero > carte.numero);
+  const apres = DU_PRIMAIRE.filter((c) => c.ile === carte.ile && c.numero > carte.numero);
   apres.sort((a, b) => a.numero - b.numero);
   return apres[0] ?? null;
 }

@@ -35,10 +35,10 @@ describe("le registre des cartes validées du jeu", () => {
 describe("les cartes du jeu et leur fond", () => {
   const cartes = fondsDesCartes();
 
-  it("compte les 106 cartes de l'océan et les 11 cartes des parenthèses", () => {
+  it("compte les 129 cartes de l'océan et les 11 cartes des parenthèses", () => {
     expect(cartes.filter((carte) => carte.famille === "ocean")).toHaveLength(CARTES.length);
     expect(cartes.filter((carte) => carte.famille === "parentheses")).toHaveLength(CARTES_DES_PARENTHESES.length);
-    expect(CARTES.length).toBe(106);
+    expect(CARTES.length).toBe(129);
     expect(CARTES_DES_PARENTHESES.length).toBe(11);
   });
 

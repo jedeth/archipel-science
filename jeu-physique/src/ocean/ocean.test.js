@@ -126,7 +126,7 @@ describe("les étapes", () => {
     // 162 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, et les 106
     // étapes « dès le primaire », une par carte.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 38, dansLeJeu: 38, etapes: 374, construites: 162, cartes: 106 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 38, dansLeJeu: 38, etapes: 374, construites: 162, cartes: 129 });
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
@@ -189,19 +189,39 @@ describe("les étapes", () => {
 });
 
 describe("les cartes", () => {
-  it("compte 106 cartes, sur trente-deux îles", () => {
-    expect(NOMBRE_DE_CARTES).toBe(106);
+  it("compte 129 cartes sur trente-deux îles : 106 du primaire, 23 du collège", () => {
+    expect(NOMBRE_DE_CARTES).toBe(129);
     expect(new Set(CARTES.map((c) => c.ile)).size).toBe(32);
-    expect(cartesDeLIle("parts")).toHaveLength(5);
+    expect(CARTES.filter((c) => c.niveau === "P")).toHaveLength(106);
+    expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(23);
+    expect(cartesDeLIle("parts")).toHaveLength(8);
     expect(cartesDeLIle("ressort")).toHaveLength(0);
   });
 
-  it("accroche chaque carte à une étape du primaire qui porte son titre", () => {
+  it("les cartes du collège sont celles des six îles des Nombres, une par étape « C », dans l'ordre du sentier", () => {
+    // Depuis le 4 décembre 2026 (college-1.js). Les autres îles n'ont encore que leurs cartes du primaire.
+    const attendu = { parts: 3, zero: 3, recette: 5, briques: 4, geants: 4, racine: 4 };
+    const duCollege = CARTES.filter((c) => c.niveau === "C");
+    expect(new Set(duCollege.map((c) => c.ile))).toEqual(new Set(Object.keys(attendu)));
+    for (const [cle, combien] of Object.entries(attendu)) {
+      const etapesC = etapesDeLIle(cle).filter((e) => e.niveau === "C").map((e) => e.nom);
+      expect(etapesC, cle).toHaveLength(combien);
+      expect(duCollege.filter((c) => c.ile === cle).map((c) => c.etape), cle).toEqual(etapesC);
+      // Sur l'île, les cartes sont dans l'ordre des étapes, le primaire d'abord.
+      const numeros = cartesDeLIle(cle).map((c) => c.numero);
+      expect(numeros, cle).toEqual([...numeros].sort((a, b) => a - b));
+    }
+    // Une carte du collège ne fait pas jouer son étape : elle attend sa fiche.
+    for (const carte of duCollege) expect(etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape).construite, carte.etape).toBe(false);
+  });
+
+  it("accroche chaque carte à une étape qui porte son titre et son niveau", () => {
     for (const carte of CARTES) {
       const etape = etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape);
       expect(etape, carte.etape).toBeDefined();
       expect(etape.titre, carte.etape).toBe(carte.titre);
-      expect(etape.niveau, carte.etape).toBe("P");
+      expect(["P", "C"], carte.etape).toContain(carte.niveau);
+      expect(etape.niveau, carte.etape).toBe(carte.niveau);
       expect(carteDeLEtape(carte.etape)).toBe(carte);
     }
     expect(carteDeLEtape("ep1")).toBeNull();
@@ -239,7 +259,7 @@ describe("les cartes", () => {
   it("donne une carte quand son étape est traversée, pas avant", () => {
     expect(cartesGagnees([])).toEqual([]);
     expect(cartesGagnees(["ep1", "air1", "parts2"])).toEqual(["parts2", "air1"]);
-    expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 20, construites: 10, cartes: 10, gagnees: 1 });
+    expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 20, construites: 10, cartes: 13, gagnees: 1 });
     expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 21, construites: 7, cartes: 7, gagnees: 1 });
   });
 });

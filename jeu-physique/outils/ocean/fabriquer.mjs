@@ -9,7 +9,7 @@
   Ce programme les lit, garde ce qui sert au jeu, et écrit trois fichiers dans src/ocean :
 
     catalogue.js : les mers, les archipels, les îles et leurs étapes ;
-    cartes.js    : le texte des cartes « dès le primaire » (titre, règle, phrase) ;
+    cartes.js    : le texte des cartes prêtes (titre, règle, phrase, niveau) ;
     figures.js   : le dessin de chaque carte, et les dégradés que ces dessins utilisent.
 
   POUR LE RELANCER (après une retouche dans « sources ») :
@@ -20,8 +20,8 @@
   Un test (src/ocean/fabrique.test.js) refait le travail en mémoire et vérifie que les
   trois fichiers enregistrés sont bien ceux que la fabrique écrirait aujourd'hui.
 
-  QUELLES ÎLES ? Celles qui ont au moins une carte « dès le primaire », et celles qui sont
-  déjà dans le jeu. Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
+  QUELLES ÎLES ? Celles qui ont au moins une carte prête (toutes celles du primaire, et
+  celles du collège écrites au cran 2), et celles qui sont déjà dans le jeu. Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
   sont des îles « dans la brume ».
 */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -38,6 +38,7 @@ const FICHIERS = [
   "large-1.js", "large-2.js", "large-3.js", "machines.js", "humour.js",
   "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
   "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
+  "college-1.js",
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
@@ -86,21 +87,25 @@ export function fabriquer() {
   const e = lireLEbauche();
   const toutes = Object.assign({}, e.EXISTANTES, e.MATHS, e.PHYSIQUE, e.CHIMIE, e.EXPERTS, e.MATHS_LARGE, e.PHYS_LARGE, e.CHIM_LARGE, e.MACHINES);
 
-  // ---- Les cartes du primaire : celles dont le titre est celui d'une étape de niveau « P ».
+  // ---- Les cartes prêtes : celles dont le titre est celui d'une étape de niveau « P » (toutes les cartes
+  // du primaire sont au cran 2), et celles d'un autre niveau que leur fichier a marquées de ce niveau
+  // (« n » : college-1.js, depuis le 4 décembre 2026). Les autres cartes de l'ébauche restent au cran 1 :
+  // on ne les montre pas.
   const iles = [];      // les îles gardées
   const cartes = [];    // le texte des cartes
   const figures = [];   // [clé de la carte, dessin]
   const brume = {};     // archipel → nombre d'îles qu'on ne garde pas
   for (const [cle, ile] of Object.entries(toutes)) {
-    const duPrimaire = [];
+    const pretes = [];
     if (!ile.deja) {
       ile.etapes.forEach(([titre, , niveau], i) => {
-        if (niveau !== "P") return;
         const carte = (ile.cartes ?? []).find((c) => c.t === titre);
-        if (carte !== undefined) duPrimaire.push([i + 1, carte]);
+        if (carte === undefined) return;
+        if (niveau !== "P" && carte.n !== niveau) return;
+        pretes.push([i + 1, carte, niveau]);
       });
     }
-    if (!ile.deja && duPrimaire.length === 0) {
+    if (!ile.deja && pretes.length === 0) {
       brume[ile.arch] = (brume[ile.arch] ?? 0) + 1;
       continue;
     }
@@ -119,9 +124,9 @@ export function fabriquer() {
       famille: ile.deja ? null : ile.fais[0],
       etapes: ile.deja ? null : ile.etapes.map(([titre, notion, niveau]) => ({ titre, notion, niveau })),
     });
-    for (const [numero, c] of duPrimaire) {
+    for (const [numero, c, niveau] of pretes) {
       const nom = cle + numero;   // le nom de l'étape, comme dans le jeu : « air1 », « parts3 »
-      cartes.push({ etape: nom, ile: cle, numero, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p });
+      cartes.push({ etape: nom, ile: cle, numero, niveau, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p });
       figures.push([nom, c.f]);
     }
   }
@@ -148,13 +153,13 @@ export function fabriquer() {
     "\n// Les îles. Niveau d'une étape : P primaire, C collège, L lycée, X terminale experte, U1 à U3 après le bac.\n" + liste("ILES", iles);
 
   const textes =
-    entete("LES CARTES « DÈS LE PRIMAIRE » : ce que chaque carte dit. Son dessin est dans figures.js.") +
-    "\n// Une carte par étape du primaire. « forme » : la forme d'humour de sa phrase (voir FORMES).\n" + liste("CARTES", cartes) +
+    entete("LES CARTES DE L'OCÉAN : ce que chaque carte dit. Son dessin est dans figures.js.") +
+    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », l'archipel des Nombres depuis le 4 décembre 2026). « forme » : la forme d'humour de sa phrase (voir FORMES).\n" + liste("CARTES", cartes) +
     "\n// Les formes d'humour : le titre de la case du verso, et sa couleur.\n" +
     `export const FORMES = {\n${Object.entries(formes).map(([k, v]) => `  ${k}: ${ecrire(v)},\n`).join("")}};\n`;
 
   const dessins =
-    entete("LES DESSINS DES CARTES « DÈS LE PRIMAIRE ». Chaque dessin tient dans un cadre de 320 sur 200.") +
+    entete("LES DESSINS DES CARTES DE L'OCÉAN. Chaque dessin tient dans un cadre de 320 sur 200.") +
     "\n// Les dégradés (papier, ciel, métal, reflets…) que les dessins appellent par leur nom : url(#p-papier).\n" +
     `export const DEGRADES = ${ecrire(readFileSync(join(SOURCES, "degrades.svg"), "utf8").split("\n").map((l) => l.trim()).join(""))};\n` +
     "\n// Le dessin de chaque carte, rangé sous le nom de son étape.\n" +

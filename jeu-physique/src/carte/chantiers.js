@@ -8,13 +8,15 @@
     - dans la liste, elles ne sont pas affichées, et le compte du parcours les ignore ;
     - l'application refuse de les ouvrir (voir ouvrir() dans App.svelte).
 
-  QUELLES ÉTAPES SE JOUENT (4 décembre 2026) : celles qui portent une carte de l'océan,
-  c'est-à-dire les étapes « dès le primaire ». Six ont un épisode écrit à la main (la
-  première de l'air et les cinq des parts du gâteau), les cent autres sont jouées par le
-  moule (voir MOULE.md et src/episodes/moule/). La liste se calcule donc toute seule à
-  partir des cartes : écrire la carte d'une étape et sa fiche suffit à l'ouvrir.
+  QUELLES ÉTAPES SE JOUENT (4 décembre 2026) : celles qui portent une carte de l'océan
+  « dès le primaire » (niveau « P »). Six ont un épisode écrit à la main (la première de
+  l'air et les cinq des parts du gâteau), les cent autres sont jouées par le moule (voir
+  MOULE.md et src/episodes/moule/). La liste se calcule donc toute seule à partir des
+  cartes : écrire la carte d'une étape et sa fiche suffit à l'ouvrir.
 
-  LES ÉTAPES DU COLLÈGE ET DU LYCÉE restent en construction. Sur deux îles, elles se
+  LES ÉTAPES DU COLLÈGE ET DU LYCÉE restent en construction, même quand leur carte est
+  déjà écrite (les 23 du collège de l'archipel des Nombres, depuis le 4 décembre 2026) :
+  tant qu'une étape n'a pas sa fiche, sa carte attend, de dos. Sur deux îles, elles se
   glissent ENTRE deux étapes du primaire (« Pousser, tirer » : la 1 puis la 7 ; « Le cœur
   de l'atome » : la 2 seulement). Le sentier les enjambe : voir sansLesChantiers(), en bas.
 
@@ -28,7 +30,7 @@ import { CARTES } from "../ocean/cartes.js";
 // construite (les six îles d'origine : le ressort, l'eau, la mesure, la vague, le
 // laboratoire, les parenthèses).
 export const ETAPES_CONSTRUITES = {};
-for (const carte of [...CARTES].sort((a, b) => a.numero - b.numero)) {
+for (const carte of CARTES.filter((c) => c.niveau === "P").sort((a, b) => a.numero - b.numero)) {
   // « ??= » : crée la liste de l'île la première fois qu'on la rencontre.
   (ETAPES_CONSTRUITES[carte.ile] ??= []).push(carte.etape);
 }

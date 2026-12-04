@@ -5,6 +5,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
+Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
 Note du 4 décembre 2026 : **les 38 îles préparées sont dessinées sur la carte et on joue sur chacune.** Les 106 cartes du primaire peuvent toutes se gagner. Cent étapes sont jouées par un écran commun, le moule : voir `MOULE.md` et `CARTE-MAQUETTE.md`, section 16. Les étapes du collège et du lycée restent en construction.
 
 ---
@@ -153,7 +154,7 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
 
 - **Deux cartes pour « Le verre retourné ».** L'épisode offre déjà une « carte souvenir » à sa dernière page. L'océan a la sienne, dessinée autrement. Il faudra n'en garder qu'une, ou dire ce qui les distingue.
 - **Les faits des cartes** viennent de l'ébauche. Les anecdotes d'histoire et les chiffres sont à recouper avant toute impression.
-- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu : elles ne sont pas encore au cran 2.
+- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
 
 ## 9. La suite
 

@@ -121,3 +121,23 @@ jeu ne la lit encore ; rien n'est mis en ligne. **À relire par Jérôme** : les
 (`NOTIONS.md`, § 5). Le **catalogue du matériel** (décision 5) est fait dans la foulée :
 `MATERIEL.md`, 98 expériences, 94 objets rangés par endroit de la maison, 14 avec un adulte,
 `npm run materiel`. Reste à lui : relire, puis choisir le premier archipel du collège.
+
+## 8. Le 4 décembre 2026, dans la nuit : les cartes du collège des Nombres
+
+Jérôme a choisi l'archipel **Les Nombres** pour commencer. Les 23 cartes de ses étapes du
+collège sont écrites au cran 2 dans `jeu-physique/outils/ocean/sources/college-1.js` : 18
+nouvelles, 5 reprises de l'ébauche (redessinées ; « Le plus grand carreau » passe de
+18 ; 12 → 6 à 240 ; 180 → 60 pour suivre le résumé de l'étape). Chaque carte porte son
+niveau dans `cartes.js`, et la planche `#ocean-cartes` les montre à la suite du primaire.
+
+Ce qui a changé dans le jeu pour les accueillir, sans rien mettre en ligne :
+
+- la fabrique garde une carte d'étape « C » quand sa source la marque `n = "C"` ;
+- `carte/chantiers.js` et `episodes/moule/moule.js` ne font jouer que les cartes « P » :
+  une carte du collège reste de dos sur la fiche de l'île tant que l'étape n'a pas sa fiche ;
+- les comptes passent à 129 cartes (`ocean.test.js`, `moule.test.js`, `registre.test.js`,
+  `planches.test.js`, `essais/jouer_ocean.py`).
+
+**Reste** : la relecture de Jérôme (planche publiée le soir même), le registre pour chaque
+carte validée, puis les fiches de ces 23 étapes, après avoir décidé si le moule suffit pour
+un collégien (§ 3, point 2).
