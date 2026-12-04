@@ -1,0 +1,5 @@
+# COMMENT GIT ÉCRIT LES FINS DE LIGNE
+# Sous Windows, Git peut réécrire les fins de ligne des fichiers qu'il sort du dépôt.
+# Ce fichier-ci est comparé signe à signe par un essai (jeu-physique/src/lib/titres.test.js) :
+# on demande donc à Git de le laisser tel qu'il est, sur toutes les machines.
+commun/titres-du-jeu.js text eol=lf
