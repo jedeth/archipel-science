@@ -31,7 +31,9 @@
 # Le numéro du format de ce fichier. Il vaut toujours 2.
 version: 2
 
-# La liste des endroits à surveiller. Il n'y en a qu'un ici : les bibliothèques npm.
+# La liste des endroits à surveiller. Il y en a deux, un par dossier qui installe des
+# bibliothèques npm : le jeu (jeu-physique) et l'appli de la famille (olympiade).
+# Le dossier commun n'en installe aucune : rien à y surveiller.
 updates:
 
   # ---------------------------------------------------------------------------------
@@ -99,6 +101,27 @@ updates:
       - dependency-name: "@capacitor/*"
         update-types:
           - "version-update:semver-major"
+
+  # ---------------------------------------------------------------------------------
+  # Les bibliothèques de l'appli de la famille (le serveur : express, bcryptjs…)
+  # ---------------------------------------------------------------------------------
+  # Elles sont trois, et ce sont elles qui gardent les mots de passe et les sessions :
+  # une faille y compte davantage que dans le jeu. Même rendez-vous mensuel.
+  - package-ecosystem: "npm"
+    directory: "/olympiade"
+    schedule:
+      interval: "monthly"
+      time: "07:00"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 3
+    groups:
+      # Les petites mises à jour arrivent ensemble ; une version majeure arrive seule.
+      petites-mises-a-jour:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
 # ---------------------------------------------------------------------------------
 # Pourquoi Gradle (la partie Android) n'est pas surveillé ici
