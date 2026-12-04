@@ -37,7 +37,7 @@ Et 44 îles de l'océan sont encore **dans la brume** : un nom, une place, aucun
 | Le Hasard | des 2, 4 · sondage 2, 1 |
 | Les Ondes et la Lumière | rayon 3, 5 |
 | Les Courbes | escaliers 1, 3 · boule 3, 6 |
-| La Matière | tri 5, 0 · coeur 2, 7 (coeur1 est noté primaire mais n'a pas de carte) |
+| La Matière | tri 5, 0 · coeur 2, 7 (coeur1, « La plaque dans le tiroir », est un récit historique : à écrire seulement avec une source relue) |
 | Les Réactions | chou 4, 5 · vite 1, 8 |
 | Le Fil | paquet 5, 4 · cadenas 4, 4, plus 1 de terminale experte |
 | Les Machines | machine 3, 6 |
