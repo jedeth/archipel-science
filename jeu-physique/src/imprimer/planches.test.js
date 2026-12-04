@@ -1,0 +1,117 @@
+import { describe, it, expect } from "vitest";
+import {
+  COLONNES, LIGNES, PAR_FEUILLE, CARTE, FEUILLE, MARGE,
+  jeuxAImprimer, enPaquets, placeDuVerso, feuillesDuJeu, positionDeLaCase, traitsDeCoupe, nomDuFichier
+} from "./planches.js";
+import { cartesDeLIle, NOMBRE_DE_CARTES } from "../ocean/ocean.js";
+
+describe("le format du Chimiodex", () => {
+  it("huit cartes de 70 × 98 mm sur une A4 en paysage, centrées", () => {
+    expect(PAR_FEUILLE).toBe(8);
+    expect(COLONNES * CARTE.largeur + 2 * MARGE.x).toBe(FEUILLE.largeur);
+    expect(LIGNES * CARTE.hauteur + 2 * MARGE.y).toBe(FEUILLE.hauteur);
+    expect(MARGE).toEqual({ x: 8.5, y: 7 });
+  });
+
+  it("la carte du jeu (800 × 1120) a la même forme que la carte imprimée", () => {
+    expect(800 / 1120).toBeCloseTo(CARTE.largeur / CARTE.hauteur, 10);
+  });
+});
+
+describe("les jeux à imprimer", () => {
+  const jeux = jeuxAImprimer();
+  const iles = jeux.flatMap((archipel) => archipel.iles);
+
+  it("un jeu par île qui a des cartes : 32 îles, et toutes les cartes de l'océan", () => {
+    expect(iles).toHaveLength(32);
+    expect(iles.reduce((somme, ile) => somme + ile.cartes, 0)).toBe(NOMBRE_DE_CARTES);
+    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(32);
+  });
+
+  it("aucun archipel vide, aucune île sans carte", () => {
+    for (const archipel of jeux) expect(archipel.iles.length).toBeGreaterThan(0);
+    for (const ile of iles) expect(ile.cartes).toBeGreaterThan(0);
+  });
+
+  it("chaque jeu tient aujourd'hui sur une feuille, recto et verso", () => {
+    for (const ile of iles) expect(ile.cartes).toBeLessThanOrEqual(PAR_FEUILLE);
+  });
+
+  it("le nom du fichier dit l'île", () => {
+    expect(nomDuFichier("parts")).toBe("Cartes - Les parts du gâteau");
+  });
+});
+
+describe("les versos en miroir", () => {
+  it("retournée comme un livre : la colonne change, la ligne reste", () => {
+    expect(placeDuVerso(0, 0, "colonnes")).toEqual({ colonne: 3, ligne: 0, tournee: false });
+    expect(placeDuVerso(2, 1, "colonnes")).toEqual({ colonne: 1, ligne: 1, tournee: false });
+  });
+
+  it("retournée comme un bloc-notes : la ligne change et le verso fait un demi-tour", () => {
+    expect(placeDuVerso(0, 0, "lignes")).toEqual({ colonne: 0, ligne: 1, tournee: true });
+    expect(placeDuVerso(3, 1, "lignes")).toEqual({ colonne: 3, ligne: 0, tournee: true });
+  });
+
+  it("retourner deux fois ramène à la place de départ", () => {
+    for (const sens of ["colonnes", "lignes"]) {
+      for (let c = 0; c < COLONNES; c++) for (let l = 0; l < LIGNES; l++) {
+        const une = placeDuVerso(c, l, sens);
+        const deux = placeDuVerso(une.colonne, une.ligne, sens);
+        expect([deux.colonne, deux.ligne]).toEqual([c, l]);
+      }
+    }
+  });
+});
+
+describe("les feuilles d'un jeu", () => {
+  it("les cinq cartes des parts : une feuille de rectos puis celle des versos", () => {
+    const feuilles = feuillesDuJeu(cartesDeLIle("parts"));
+    expect(feuilles.map((f) => [f.face, f.numero])).toEqual([["recto", 1], ["verso", 1]]);
+    expect(feuilles[0].cases.map((c) => c.carte.etape)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
+    // parts5 est la cinquième : première colonne de la seconde ligne ; son verso, la dernière.
+    expect(feuilles[0].cases[4]).toMatchObject({ colonne: 0, ligne: 1 });
+    expect(feuilles[1].cases[4]).toMatchObject({ carte: { etape: "parts5" }, colonne: 3, ligne: 1 });
+  });
+
+  it("sur une feuille, deux cartes n'ont jamais la même place", () => {
+    const neuf = Array.from({ length: 11 }, (_, i) => ({ etape: "x" + i }));
+    for (const sens of ["colonnes", "lignes"]) {
+      for (const feuille of feuillesDuJeu(neuf, sens)) {
+        const places = feuille.cases.map((c) => c.colonne + "," + c.ligne);
+        expect(new Set(places).size).toBe(places.length);
+      }
+    }
+  });
+
+  it("onze cartes : deux feuilles de papier, huit puis trois", () => {
+    const onze = Array.from({ length: 11 }, (_, i) => ({ etape: "x" + i }));
+    const feuilles = feuillesDuJeu(onze);
+    expect(feuilles.map((f) => f.face + f.numero + ":" + f.cases.length)).toEqual(["recto1:8", "verso1:8", "recto2:3", "verso2:3"]);
+  });
+
+  it("un jeu vide ne donne aucune feuille", () => {
+    expect(feuillesDuJeu([])).toEqual([]);
+    expect(enPaquets([1, 2, 3], 2)).toEqual([[1, 2], [3]]);
+  });
+});
+
+describe("les mesures sur la feuille", () => {
+  it("la case en haut à gauche commence aux marges, celle en bas à droite finit aux marges", () => {
+    expect(positionDeLaCase({ colonne: 0, ligne: 0 })).toEqual({ x: 8.5, y: 7 });
+    const fin = positionDeLaCase({ colonne: 3, ligne: 1 });
+    expect(fin.x + CARTE.largeur).toBe(FEUILLE.largeur - MARGE.x);
+    expect(fin.y + CARTE.hauteur).toBe(FEUILLE.hauteur - MARGE.y);
+  });
+
+  it("les traits de coupe restent dans les marges, sans toucher les cartes", () => {
+    const traits = traitsDeCoupe();
+    expect(traits).toHaveLength(2 * (COLONNES + 1) + 2 * (LIGNES + 1));
+    for (const t of traits) {
+      for (const x of [t.x1, t.x2]) expect(x).toBeGreaterThanOrEqual(0);
+      for (const y of [t.y1, t.y2]) expect(y).toBeGreaterThanOrEqual(0);
+      const dansLesCartes = (x, y) => x > MARGE.x && x < FEUILLE.largeur - MARGE.x && y > MARGE.y && y < FEUILLE.hauteur - MARGE.y;
+      expect(dansLesCartes(t.x1, t.y1) || dansLesCartes(t.x2, t.y2)).toBe(false);
+    }
+  });
+});

@@ -64,7 +64,15 @@ export default defineConfig({
 
   build: {
     // Le dossier de sortie, celui que lit Capacitor (réglage "webDir" de capacitor.config.json).
-    outDir: "dist"
+    outDir: "dist",
+    // Deux pages : le jeu (index.html), et les cartes à imprimer pour le parent
+    // (imprimer-les-cartes.html, voir src/imprimer/planches.js).
+    rollupOptions: {
+      input: {
+        jeu: "index.html",
+        imprimer: "imprimer-les-cartes.html"
+      }
+    }
   },
 
   test: {

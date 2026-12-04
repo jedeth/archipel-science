@@ -71,6 +71,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `jouer_parts.py` | les cinq étapes du primaire de l'île « Les parts du gâteau », jouées à la suite depuis la liste : six coups de couteau donnés à la main, le coupe-gâteau, les parts glissées sur celles de la voisine, la bande pliée et touchée, les élèves rangés en équipes ; à chaque défi une erreur exprès, puis la bonne réponse ; la trouvaille, la carte gagnée et retournée, la porte ; le parcours gardé par l'appareil ; le raccourci d'adresse vers les défis d'une étape |
 | `interroger_giac.py` | envoie à Giac les commandes des lignes de la vague et du feu, et imprime ses réponses |
 | `jouer_moule.py` | les étapes faites au moule : la scène, le pari, les gestes, les trois défis avec une erreur exprès, la trouvaille, la carte gagnée et la porte ; une île ou une étape par argument, `--dev` pour le serveur de développement (voir `MOULE.md`, 6) |
+| `imprimer_cartes.py` | la page « Cartes à imprimer » : une île choisie, ses deux feuilles de 297 × 210 mm, les cartes comptées, aucun verso qui déborde ; puis le PDF qu'obtiendrait le parent, dans `essais/vues/cartes-<île>.pdf` (deux pages A4 couchées) |
 | `photographier_regions.py` | photographie chaque région de la carte, en portrait et en paysage, dans `essais/vues` |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |

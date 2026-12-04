@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  LA PAGE « CARTES À IMPRIMER »
+  =============================
+  Le parent y choisit une île et enregistre ses cartes en PDF, au format du Chimiodex.
+  Le programme est src/imprimer-les-cartes.js ; l'écran, src/imprimer/ImprimerLesCartes.svelte.
+  Les règles d'impression sont ici, parce qu'elles valent pour toute la page.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartes à imprimer</title>
+  <style>
+    /* La feuille : A4 en paysage, sans marge ajoutée par le navigateur. Les marges sont
+       déjà dans la mise en page (planches.js). */
+    @page { size: A4 landscape; margin: 0; }
+    /* Les couleurs des cartes s'impriment, même si la case « graphiques d'arrière-plan »
+       n'est pas cochée. */
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* La feuille de style du jeu tient l'écran dans une colonne de téléphone : ici, la
+       page prend toute la largeur, sinon une feuille de 297 mm serait coupée. */
+    #app { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: 0 !important; }
+    @media print {
+      html, body, #app { margin: 0; padding: 0; background: #ffffff !important; }
+      .ecran-seulement { display: none !important; }
+      .feuilles { display: block !important; padding: 0 !important; overflow: visible !important; }
+      .feuille { box-shadow: none !important; margin: 0 !important; break-after: page; page-break-after: always; }
+      .feuille:last-child { break-after: auto; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/imprimer-les-cartes.js"></script>
+</body>
+</html>
