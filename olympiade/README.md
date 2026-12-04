@@ -49,7 +49,7 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
-- `data/` — `comptes.json` et `appareils.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
+- `data/` — `comptes.json` et `appareils.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`, `avant-remise-a-neuf/` (hors git : les progressions gardées par une remise à neuf)
 - `test/` — un fichier par module, `npm test` ; `test/fixtures/` : deux progressions réelles anonymisées, pour la migration
 - `docs/` — le brief, les conceptions, les plans, et
   `documentation-plateforme.md` : où on en est, tranche par tranche
@@ -182,6 +182,48 @@ Chaque élève peut avoir une **classe** : elle décide des modèles physiques m
 `docker compose exec algebre node outils/compte.js classe saul 4e` (« aucune » l'enlève).
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
+
+### Remettre un compte à neuf
+
+Le compte `test` sert aux essais de Jérôme, pour ne pas salir les comptes des
+enfants. Après un essai, une commande le fait repartir de zéro :
+
+    docker compose exec algebre node outils/compte.js remettre-a-neuf test
+
+Elle dit ce qu'elle va faire, puis demande de retaper l'identifiant. Une autre
+réponse arrête tout : rien n'est touché.
+
+| Repart de zéro | Ne bouge pas |
+|---|---|
+| les exercices et les niveaux | le mot de passe |
+| les étapes dorées | les appareils de confiance |
+| le compagnon, les défis, le nom donné à l'appli | les devoirs |
+| le parcours du jeu de sciences (étapes, cartes) | tous les autres comptes |
+
+Comment ça tient, alors que chaque appareil garde sa copie :
+
+- la progression neuve porte la date de la remise à neuf, dans le champ
+  `neuveDepuis`. Une page qui a gardé une copie d'avant ne la fait plus gagner,
+  et n'en reprend pas les étapes dorées (`neuveDepuis` et `reunirValidees` dans
+  `client/js/adaptatif.js`, `charger()` dans `client/js/stockage.js`). Un compte
+  sans ce champ, c'est-à-dire tous ceux des enfants, se comporte comme avant ;
+- le journal du jeu n'est pas vidé : la commande y ajoute un fait « parcours
+  effacé », le même que le bouton « Tout effacer » du jeu. Chaque appareil le
+  lit à son prochain dépôt et repart de zéro lui aussi ;
+- l'ancienne progression est gardée dans `data/avant-remise-a-neuf/`, au cas où
+  l'on se serait trompé de compte. Aucune commande ne la remet en place : c'est
+  un geste à la main. Se déconnecter sur les appareils qui ont vu la remise à
+  neuf (la déconnexion efface leur copie), puis recopier ce fichier sur
+  `data/progression/<compte>.json`. Le parcours du jeu se rattrape moins bien :
+  les faits sont toujours dans le journal, mais un appareil qui a déjà lu
+  l'effacement a remis son laboratoire à zéro.
+
+Trois limites. Un compte de parent est refusé. Un appareil qui a répondu « Non »
+à « Cet appareil est-il à toi ? » ne dépose pas son journal : il ne reçoit pas
+l'effacement, il faut y faire « Tout effacer » dans le jeu. Et la date vient de
+l'horloge du serveur, celles des étapes de l'horloge de l'appareil : un appareil
+dont l'heure est fausse de plusieurs minutes peut perdre une étape validée juste
+après la remise à neuf.
 
 ## Le second facteur : appareils de confiance
 

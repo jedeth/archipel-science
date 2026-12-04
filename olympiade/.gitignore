@@ -4,5 +4,6 @@ data/comptes.json
 data/appareils.json
 data/progression/*.tmp
 data/journal/
+data/avant-remise-a-neuf/
 sauvegardes/
 .superpowers/

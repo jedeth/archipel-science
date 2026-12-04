@@ -11,7 +11,9 @@
 //   node outils/compte.js appareils [identifiant] liste les appareils de confiance
 //   node outils/compte.js revoquer <id|tout> [identifiant]   retire un appareil (ou tous ceux d'un compte)
 //   node outils/compte.js code <eleve>            un code d'autorisation, sans passer par la page parent
-// Les fichiers visés sont data/comptes.json et data/appareils.json du dépôt ;
+//   node outils/compte.js remettre-a-neuf <eleve> tout le parcours de cet élève repart de zéro (fait pour le compte d'essai)
+// Les fichiers visés sont data/comptes.json et data/appareils.json du dépôt
+// (et, pour la remise à neuf, data/progression/ et data/journal/) ;
 // DATA=<dossier> en vise d'autres. `code` a besoin de SESSION_SECRET (le
 // serveur hache les codes avec lui) : dans le conteneur, il vient de .env.
 //
@@ -23,11 +25,17 @@
 // comptes, ou un fichier d'appareils) : ce sont elles que les tests vérifient.
 
 import { CLASSES } from '../client/js/classes.js';
+import { creerProgression, neuveDepuis } from '../client/js/adaptatif.js';
+import { PARCOURS_EFFACE } from '../../commun/journal.js';
 import bcrypt from 'bcryptjs';
+import fs from 'node:fs';
 import path from 'node:path';
+import readline from 'node:readline';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { lireComptes, ecrireAtomique, IDENTIFIANT_VALIDE, lireAppareils, ecrireAppareils } from '../serveur.js';
 import { genererSecret, genererCodesSecours, genererCodeAutorisation, hacherCode, lienOtpauth } from './securite.js';
+import { deposer } from './journal-du-jeu.js';
 
 const ROLES = ['eleve', 'parent'];
 const COUT_BCRYPT = 10; // 2^10 tours : lent pour un attaquant, imperceptible pour nous
@@ -188,6 +196,108 @@ export function cheminAppareils(env = process.env) {
   return path.join(path.dirname(cheminComptes(env)), 'appareils.json');
 }
 
+// ── La remise à neuf d'un compte (04/12/2026) ──
+// Faite pour le compte d'essai : après un essai, tout son parcours repart de zéro,
+// dans l'appli comme dans le jeu de sciences. Deux choses la rendent solide :
+//   – la progression neuve porte la DATE de la remise à neuf (champ neuveDepuis).
+//     Sans elle, un appareil resté sur une copie d'avant ramènerait ses étapes
+//     dorées, ou réécrirait tout sur le serveur (voir neuveDepuis et reunirValidees
+//     dans client/js/adaptatif.js, et charger() dans client/js/stockage.js) ;
+//   – le journal du jeu n'est PAS vidé : on y ajoute un fait « parcours effacé »,
+//     le même que le bouton « Tout effacer » du jeu. Un fichier vidé serait
+//     regarni par le premier appareil qui redéposerait ses faits ; un effacement
+//     daté, lui, est lu par tous les appareils, qui repartent de zéro eux aussi.
+
+/**
+ * Le nom d'appareil que porte le fait d'effacement écrit par cet outil. Sur la
+ * page du parent, il compte comme un appareil de plus dans le journal de l'élève :
+ * c'est exact, l'effacement ne vient d'aucun des siens.
+ */
+export const APPAREIL_DE_L_OUTIL = 'outil-du-serveur';
+
+/** Le dossier des données : data/ du dépôt, ou celui que donne DATA (comme cheminComptes). */
+const dossierDesDonnees = (env) => path.dirname(cheminComptes(env));
+
+/** La progression d'un élève : data/progression/<identifiant>.json (DATA honoré). */
+export function cheminProgression(identifiant, env = process.env) {
+  return path.join(dossierDesDonnees(env), 'progression', `${identifiant}.json`);
+}
+
+/** Le journal du jeu d'un élève : data/journal/<identifiant>.jsonl (DATA honoré). */
+export function cheminJournal(identifiant, env = process.env) {
+  return path.join(dossierDesDonnees(env), 'journal', `${identifiant}.jsonl`);
+}
+
+/**
+ * Où l'on garde la progression d'avant une remise à neuf, pour rattraper une erreur
+ * de nom : data/avant-remise-a-neuf/<identifiant>-<date>.json. Dans la date, « : »
+ * et « . » deviennent « - » : tous les systèmes de fichiers ne les aiment pas.
+ */
+export function cheminAvantRemise(identifiant, date, env = process.env) {
+  return path.join(dossierDesDonnees(env), 'avant-remise-a-neuf', `${identifiant}-${date.replace(/[:.]/g, '-')}.json`);
+}
+
+/**
+ * Prépare la remise à neuf d'un élève, sans rien écrire : c'est principal() qui écrit.
+ * Reçoit : { comptes — la liste des comptes ;
+ *            identifiant — l'élève à remettre à neuf ;
+ *            progression — le TEXTE de son fichier de progression, ou null s'il n'en a pas ;
+ *            journal — le TEXTE de son journal du jeu ('' s'il n'en a pas) ;
+ *            maintenant — l'heure du serveur, en millisecondes ;
+ *            tirer — fabrique l'identifiant du fait d'effacement (au hasard par défaut) }.
+ * Renvoie : { date — la date de la remise à neuf (texte ISO) ;
+ *             progression — la progression neuve à écrire, celle d'un premier lancement,
+ *                           datée (modifieLe) et marquée (neuveDepuis) ;
+ *             ajoutAuJournal — le texte à ajouter À LA FIN du journal du jeu }.
+ * Lève une erreur, et rien ne doit alors être écrit : compte inconnu, compte de
+ * parent, journal plein.
+ */
+export function remettreANeuf({ comptes, identifiant, progression = null, journal = '', maintenant = Date.now(), tirer = randomUUID }) {
+  const compte = IDENTIFIANT_VALIDE.test(String(identifiant)) ? comptes.find((c) => c.identifiant === identifiant) : undefined;
+  if (!compte) throw new Error(`Compte inconnu : ${identifiant}.`);
+  if (compte.role !== 'eleve') throw new Error(`Seul un élève se remet à neuf : ${identifiant} est un compte de ${compte.role}.`);
+
+  // La date : l'heure du serveur. Mais elle doit tomber APRÈS le dernier
+  // enregistrement connu, sinon une page restée ouverte passerait pour plus récente
+  // que la remise à neuf. Si l'appareil de l'élève avance (son dernier
+  // enregistrement est « dans le futur »), on prend cet instant plus une milliseconde.
+  let ancienne = null;
+  try { ancienne = JSON.parse(progression ?? 'null'); } catch { /* fichier illisible : c'est justement ce qu'on remplace */ }
+  const instant = (texte) => (typeof texte === 'string' && !Number.isNaN(Date.parse(texte)) ? Date.parse(texte) : -Infinity);
+  const estUnObjet = Boolean(ancienne) && typeof ancienne === 'object';
+  const dernierEnregistrement = estUnObjet ? instant(ancienne.modifieLe) : -Infinity;
+  const remisePrecedente = estUnObjet ? instant(neuveDepuis(ancienne)) : -Infinity;
+  const date = new Date(Math.max(maintenant, dernierEnregistrement + 1, remisePrecedente + 1)).toISOString();
+
+  // Le fait d'effacement passe par deposer(), comme un fait venu d'un appareil : même
+  // forme, même plafond, et un fichier coupé net est refermé avant notre ligne.
+  const fait = { id: tirer(), quand: date, qui: identifiant, appareil: APPAREIL_DE_L_OUTIL, fait: PARCOURS_EFFACE, sur: null };
+  const depot = deposer(journal, [fait], identifiant, date);
+  if (depot.plein) throw new Error(`Le journal du jeu de ${identifiant} est plein : l’effacement n’y entre pas. Rien n’a été touché.`);
+  if (depot.recus !== 1) throw new Error(`Le fait d’effacement n’a pas pu être préparé pour ${identifiant}. Rien n’a été touché.`);
+
+  return { date, progression: { ...creerProgression(), modifieLe: date, neuveDepuis: date }, ajoutAuJournal: depot.ajout };
+}
+
+/**
+ * Pose une question et rend la ligne tapée (elle s'affiche, contrairement à un mot
+ * de passe). Par un tube (`printf "test\n" | …`), la première ligne répond. Si
+ * l'entrée se ferme sans réponse, rend '' : pour une confirmation, cela vaut « non ».
+ */
+function demander(invite) {
+  return new Promise((resoudre) => {
+    const lecteur = readline.createInterface({ input: process.stdin, output: process.stdout });
+    let reponse = '';
+    lecteur.question(invite, (ligne) => { reponse = ligne; lecteur.close(); });
+    lecteur.on('close', () => resoudre(reponse));
+  });
+}
+
+/** Le texte d'un fichier, ou `sinon` s'il n'existe pas (toute autre erreur remonte). */
+function lireSiPresent(chemin, sinon) {
+  try { return fs.readFileSync(chemin, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return sinon; throw e; }
+}
+
 /** « a1b2c3d4… » : les huit premiers caractères d'un id, ce qu'on tape pour révoquer. */
 const idCourt = (id) => id.slice(0, 8);
 
@@ -217,6 +327,37 @@ async function principal() {
     const mdp = await demanderSansEcho(`Nouveau mot de passe pour ${identifiant} : `);
     ecrireAtomique(chemin, JSON.stringify(changerMotDePasse(comptes, identifiant, mdp), null, 2));
     console.log(`Mot de passe de ${identifiant} changé.`);
+    return;
+  }
+  if (commande === 'remettre-a-neuf' && identifiant) {
+    // Un premier passage, à blanc : un parent, un inconnu ou un journal plein sont
+    // refusés avant même la question.
+    const lire = () => ({ progression: lireSiPresent(cheminProgression(identifiant), null), journal: lireSiPresent(cheminJournal(identifiant), '') });
+    remettreANeuf({ comptes, identifiant, ...lire() });
+    console.log(`Remise à neuf du compte ${identifiant}.`);
+    console.log('  Repart de zéro : les exercices, les étapes dorées, le compagnon, les défis, le nom donné à l’appli, et le parcours du jeu de sciences.');
+    console.log('  Ne bouge pas   : le mot de passe, les appareils de confiance, les devoirs, et tous les autres comptes.');
+    const confirmation = await demander('Pour confirmer, retape l’identifiant du compte : ');
+    if (confirmation.trim() !== identifiant) throw new Error('La confirmation ne redit pas l’identifiant. Rien n’a été touché.');
+    // Les fichiers sont relus après la question : le serveur tourne, il a pu écrire entre-temps.
+    const fichiers = lire();
+    const { date, progression, ajoutAuJournal } = remettreANeuf({ comptes, identifiant, ...fichiers });
+    // 1. L'ancienne progression est gardée à côté, telle quelle.
+    if (fichiers.progression !== null) {
+      fs.mkdirSync(path.dirname(cheminAvantRemise(identifiant, date)), { recursive: true });
+      fs.writeFileSync(cheminAvantRemise(identifiant, date), fichiers.progression);
+    }
+    // 2. Le journal du jeu : on n'écrit qu'à la fin du fichier, comme le serveur.
+    fs.mkdirSync(path.dirname(cheminJournal(identifiant)), { recursive: true });
+    fs.appendFileSync(cheminJournal(identifiant), ajoutAuJournal);
+    // 3. La progression neuve. (Si cette écriture échouait, le jeu serait effacé et
+    //    pas l'appli : il suffirait de relancer la commande.)
+    fs.mkdirSync(path.dirname(cheminProgression(identifiant)), { recursive: true });
+    ecrireAtomique(cheminProgression(identifiant), JSON.stringify(progression, null, 2));
+    console.log(`Le compte ${identifiant} est remis à neuf (${date}).`);
+    if (fichiers.progression !== null) console.log(`L’ancienne progression est gardée dans ${cheminAvantRemise(identifiant, date)}.`);
+    console.log('Sur un appareil où le compte est déjà ouvert : recharger la page de l’appli, rouvrir le jeu.');
+    console.log('Un appareil qui a répondu « Non » à « Cet appareil est-il à toi ? » ne reçoit pas l’effacement du jeu : y faire « Tout effacer » dans le jeu.');
     return;
   }
   // ── Le second facteur ──
@@ -253,7 +394,7 @@ async function principal() {
     console.log(`Code pour ${identifiant} : ${code} (valable dix minutes, jusqu’à ${expireLe.slice(11, 16)} UTC, une seule fois).`);
     return;
   }
-  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>');
+  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>\n  remettre-a-neuf <eleve>');
   process.exit(2);
 }
 

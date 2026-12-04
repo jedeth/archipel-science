@@ -273,6 +273,6 @@ Faite à 13 h 01, heure du serveur, en suivant le § 6 sans écart.
 
 Trois choses à savoir pour la suite.
 
-- **Un compte `test` existe**, élève sans classe, créé ce jour-là pour les essais de Jérôme. Les vérifications ci-dessus ont été faites avec lui : aucun compte d'enfant n'a servi. Son mot de passe est dans `/root/algebre-compte-test.txt`, lisible par root seul.
+- **Un compte `test` existe**, élève sans classe, créé ce jour-là pour les essais de Jérôme. Les vérifications ci-dessus ont été faites avec lui : aucun compte d'enfant n'a servi. Son mot de passe est dans `/root/algebre-compte-test.txt`, lisible par root seul. Il repart de zéro par `compte.js remettre-a-neuf test` (voir `olympiade/README.md`, « Remettre un compte à neuf »).
 - **Les essais de l'appli, dans le clone servi, demandent ses bibliothèques** : `cd olympiade && npm ci`, une fois. Sans cela deux fichiers d'essais échouent (`bcryptjs` introuvable). La production n'en dépend pas : l'image installe les siennes.
-- **Deux copies de sûreté des données** sont dans `/root` (`algebre-data-avant-chantier-3-…` et `algebre-data-avant-bascule-…`). Elles contiennent des secrets. À supprimer quand la nouvelle disposition aura tourné quelques jours.
+- **Les deux copies de sûreté des données** faites dans `/root` avant le chantier 3 et avant la bascule ont été supprimées le 4 décembre, une fois la nouvelle disposition vérifiée. Elles contenaient des secrets. Le retour arrière reste `/opt/algebre`.

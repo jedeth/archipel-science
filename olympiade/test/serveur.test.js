@@ -404,6 +404,29 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
 });
 
+test('réinitialiser : « tout » garde la date de la remise à neuf, et n’en invente pas', async () => {
+  // outils/compte.js date la remise à neuf d'un compte dans « neuveDepuis ». Si « Tout
+  // réinitialiser » perdait ce champ, un appareil resté sur une vieille copie ramènerait
+  // ses étapes dorées d'avant.
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  const poster = (corps) => fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  fs.writeFileSync(chemin, JSON.stringify({ ...progressionDemo(), neuveDepuis: '2026-12-04T15:00:00.000Z' }));
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).neuveDepuis, '2026-12-04T15:00:00.000Z');
+  assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).neuveDepuis, '2026-12-04T15:00:00.000Z');
+  // Un compte d'enfant n'a pas ce champ : il n'apparaît pas.
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  assert.equal('neuveDepuis' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
+  // Un champ abîmé n'est pas recopié.
+  fs.writeFileSync(chemin, JSON.stringify({ ...progressionDemo(), neuveDepuis: 'zzz' }));
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  assert.equal('neuveDepuis' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
+  fs.rmSync(chemin);
+});
+
 // ── Tranche sécurité : appareils de confiance et second facteur ─────────────
 import { totp, hotp, decoderBase32, encoderBase32, signerAppareil } from '../outils/securite.js';
 

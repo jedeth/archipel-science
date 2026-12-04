@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { NIVEAUX } from './client/js/gabarits.js';
 import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
 import { VERSION_PROGRESSION } from './client/js/migration.js';
+import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import {
@@ -504,11 +505,16 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       // dont `validees` (tranche 18) : recopié tel quel si c'est bien un
       // objet, vide sinon. Le serveur n'en lit pas le contenu.
       const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
+      const remiseANeuf = neuveDepuis(p); // lue avant que p soit remplacé ; '' s'il n'y en a pas eu
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
         physique: {}, routage_en_cours: null, validees,
       };
+      // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
+      // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
+      // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
+      if (remiseANeuf !== '') p.neuveDepuis = remiseANeuf;
     } else {
       if (p.competences) delete p.competences[competence];
       // Les items de l'historique joués sur un gabarit qui entraîne ce geste,
