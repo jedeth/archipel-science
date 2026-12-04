@@ -103,9 +103,8 @@ se vide) : même courbe.
 
 ## 6. Ce qui vient ensuite
 
-1. **Le catalogue du matériel des expériences** (décision 5 du 4 décembre) : à partir des 98
-   fiches du moule qui portent un « à refaire », dont 14 « avec un adulte ». Même esprit :
-   un fichier de données, un contrôle, un outil.
+1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
+   (98 expériences, 94 objets, `npm run materiel`).
 2. **Le jeu lit la carte** : sur la fiche d'une île, les étapes voisines déduites ; sur la
    carte, les liens entre îles tirés des ponts à la place des 31 liens écrits à la main dans
    `src/carte/monde.js` (gardés en attendant).

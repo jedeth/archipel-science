@@ -118,4 +118,6 @@ code dans `jeu-physique/src/notions/`. 759 notions (maths 303, physique 191, chi
 informatique 121), 87 ponts entre disciplines, les 374 étapes de la carte et les 430 de la
 brume accrochées, 0 défaut au contrôle, 10 essais. Outil : `npm run notions`. Rien dans le
 jeu ne la lit encore ; rien n'est mis en ligne. **À relire par Jérôme** : les ponts d'abord
-(`NOTIONS.md`, § 5). Vient ensuite le catalogue du matériel (`NOTIONS.md`, § 6).
+(`NOTIONS.md`, § 5). Le **catalogue du matériel** (décision 5) est fait dans la foulée :
+`MATERIEL.md`, 98 expériences, 94 objets rangés par endroit de la maison, 14 avec un adulte,
+`npm run materiel`. Reste à lui : relire, puis choisir le premier archipel du collège.

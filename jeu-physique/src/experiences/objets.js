@@ -1,0 +1,127 @@
+/*
+  LES OBJETS DES EXPÉRIENCES À LA MAISON
+  ======================================
+  Le vocabulaire du catalogue du matériel (materiel.js) : chaque objet a une clé stable, un
+  nom, et l'endroit de la maison où on le trouve d'habitude. L'endroit sert à faire la liste
+  de ce qu'il faut préparer, rangée comme on fait ses courses.
+
+  « magasin » veut dire : pas dans toutes les maisons, à acheter une fois (une pile plate,
+  des ampoules de lampe de poche, un thermomètre de cuisine, une boussole).
+*/
+export const LIEUX = {
+  cuisine: "Dans la cuisine",
+  bureau: "Sur le bureau : papier, crayons, règle",
+  jeux: "Dans la boîte à jeux",
+  outils: "Dans le tiroir à outils",
+  bain: "Dans la salle de bain",
+  placard: "Dans le placard ou l'armoire",
+  dehors: "Dehors",
+  magasin: "À acheter une fois, si on ne l'a pas",
+};
+
+// clé : [nom, lieu]
+export const OBJETS = {
+  // ---- la cuisine
+  "verre": ["des verres", "cuisine"],
+  "bol": ["un bol", "cuisine"],
+  "saladier": ["un saladier", "cuisine"],
+  "casserole": ["une casserole", "cuisine"],
+  "cuillere": ["une cuillère", "cuisine"],
+  "couvercle-rond": ["un couvercle rond", "cuisine"],
+  "bocal": ["un bocal qui se ferme", "cuisine"],
+  "bouteille-plastique": ["une petite bouteille en plastique vide, avec son bouchon", "cuisine"],
+  "bouteille-un-litre": ["une bouteille de 1 litre", "cuisine"],
+  "pots-de-yaourt": ["deux pots de yaourt vides", "cuisine"],
+  "glacons": ["des glaçons", "cuisine"],
+  "eau-chaude": ["de l'eau chaude du robinet", "cuisine"],
+  "eau-tres-chaude": ["de l'eau très chaude", "cuisine"],
+  "sel": ["du sel", "cuisine"],
+  "sucre-en-morceaux": ["des morceaux de sucre", "cuisine"],
+  "huile": ["un peu d'huile", "cuisine"],
+  "sirop": ["un fond de sirop", "cuisine"],
+  "citron": ["un citron", "cuisine"],
+  "vinaigre": ["du vinaigre", "cuisine"],
+  "bicarbonate": ["du bicarbonate alimentaire", "cuisine"],
+  "chou-rouge": ["trois feuilles de chou rouge", "cuisine"],
+  "haricots-secs": ["des haricots secs", "cuisine"],
+  "pates-crues": ["des pâtes crues", "cuisine"],
+  "spaghettis": ["des spaghettis crus", "cuisine"],
+  "riz-ou-lentilles": ["du riz ou des lentilles", "cuisine"],
+  "terre": ["un peu de terre", "dehors"],
+  "filtre-a-cafe": ["des filtres à café en papier", "cuisine"],
+  "passoire": ["une passoire", "cuisine"],
+  "balance-de-cuisine": ["la balance de la cuisine", "cuisine"],
+  "thermometre-de-cuisine": ["un thermomètre de cuisine (ou de bain)", "magasin"],
+  "recette": ["une recette écrite pour 4 personnes", "cuisine"],
+  "ticket-de-caisse": ["un ticket de caisse avec un prix au kilo", "cuisine"],
+  "brumisateur": ["un brumisateur ou un vaporisateur d'eau", "cuisine"],
+
+  // ---- le bureau
+  "feuille": ["des feuilles de papier", "bureau"],
+  "feuille-a-carreaux": ["des feuilles à carreaux", "bureau"],
+  "feuille-carree": ["une feuille carrée", "bureau"],
+  "bande-de-papier": ["une longue bande de papier", "bureau"],
+  "enveloppes": ["trois enveloppes", "bureau"],
+  "crayon": ["un crayon", "bureau"],
+  "feutres": ["des feutres de couleur", "bureau"],
+  "craie": ["une craie", "bureau"],
+  "regle": ["une règle graduée", "bureau"],
+  "regle-plate": ["une règle plate", "bureau"],
+  "compas": ["un compas", "bureau"],
+  "ciseaux": ["des ciseaux", "bureau"],
+  "ruban-adhesif": ["du ruban adhésif", "bureau"],
+  "calculatrice": ["une calculatrice", "bureau"],
+  "pate-a-modeler": ["de la pâte à modeler", "jeux"],
+  "trombone": ["un trombone", "bureau"],
+  "aimants-de-tableau": ["deux aimants de tableau ou de frigo", "bureau"],
+  "gros-livre": ["un gros livre", "bureau"],
+  "boite": ["une boîte", "bureau"],
+  "journal": ["un journal ou une publicité avec un graphique", "bureau"],
+  "carte-de-randonnee": ["une carte de randonnée au 1/25 000", "bureau"],
+  "loupe": ["une loupe", "magasin"],
+
+  // ---- la boîte à jeux
+  "de": ["un dé", "jeux"],
+  "deux-des": ["deux dés", "jeux"],
+  "jetons": ["des jetons ou des pions", "jeux"],
+  "pieces-de-monnaie": ["des pièces de monnaie", "jeux"],
+  "boutons": ["dix boutons, neuf d'une couleur et un d'une autre", "jeux"],
+  "sac-opaque": ["un sac opaque", "jeux"],
+  "balle": ["une balle", "jeux"],
+  "ballon-de-baudruche": ["un ballon de baudruche", "jeux"],
+  "crayons-de-longueurs-differentes": ["cinq crayons de longueurs différentes", "bureau"],
+  "petits-objets": ["dix petits objets pareils : cubes, cailloux, crayons", "jeux"],
+  "objets-de-la-maison": ["des objets de la maison : cuillère, clé, bouchon, élastique", "cuisine"],
+  "objets-a-faire-flotter": ["un bouchon, une pièce, une pomme, une cuillère, un glaçon, une gomme", "cuisine"],
+
+  // ---- le tiroir à outils
+  "ficelle": ["de la ficelle", "outils"],
+  "fil": ["un fil", "outils"],
+  "pile-plate": ["une pile plate de 4,5 V", "magasin"],
+  "petite-pile": ["une petite pile", "magasin"],
+  "ampoule-de-lampe-de-poche": ["une ampoule de lampe de poche sur son support", "magasin"],
+  "deux-ampoules": ["deux ampoules de lampe de poche sur leurs supports", "magasin"],
+  "fils-electriques": ["des fils électriques avec pinces", "magasin"],
+  "clou": ["un clou", "outils"],
+  "lampe-de-poche": ["une lampe de poche", "outils"],
+  "trois-lampes-de-poche": ["trois lampes de poche", "outils"],
+  "boussole": ["une boussole", "magasin"],
+  "miroir": ["un petit miroir", "bain"],
+  "ventouses": ["deux ventouses", "bain"],
+  "bassine": ["une bassine", "bain"],
+  "pull-en-laine": ["un pull en laine", "placard"],
+  "carreau-de-carrelage": ["un carreau de carrelage, ou une feuille carrée", "bain"],
+  "ecran": ["un écran de télévision ou d'ordinateur", "placard"],
+  "tapis-et-table": ["un tapis et une table lisse", "placard"],
+  "piece-sombre": ["une pièce qu'on peut rendre sombre", "placard"],
+  "jeu-de-societe": ["un jeu de société en cours", "jeux"],
+
+  // ---- dehors
+  "soleil": ["un jour de soleil", "dehors"],
+  "pont": ["un pont à traverser", "dehors"],
+  "voiture-ou-bus": ["un trajet en voiture ou en bus", "dehors"],
+  "meteo": ["la météo d'un pays froid", "dehors"],
+  "ascenseur-ou-congelateur": ["un ascenseur, un congélateur, une météo d'hiver", "dehors"],
+  "cour-carrelee": ["une cour ou une pièce carrelée", "dehors"],
+  "quelqu-un": ["quelqu'un pour jouer avec toi", "placard"],
+};

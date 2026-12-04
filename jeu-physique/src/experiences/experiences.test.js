@@ -1,0 +1,82 @@
+/*
+  LES ESSAIS DU CATALOGUE DU MATÉRIEL
+  ===================================
+  Ce qu'ils garantissent : le catalogue n'a aucun défaut ; chaque fiche du moule qui porte
+  une expérience « à refaire » a son entrée, et aucune entrée ne parle d'une fiche sans
+  expérience ; « avec un adulte » est dit des deux côtés, ou d'aucun ; les fonctions de
+  lecture font ce qu'elles disent.
+*/
+import { describe, it, expect } from "vitest";
+import { MATERIEL } from "./materiel.js";
+import { OBJETS, LIEUX } from "./objets.js";
+import { materielDeLEtape, materielDesEtapes, listeDeCourses, controler } from "./experiences.js";
+
+// Toutes les fiches du moule, île par île.
+const contenus = import.meta.glob("../episodes/moule/contenus/*.js", { eager: true });
+const fiches = Object.fromEntries(Object.values(contenus).flatMap((m) => Object.entries(m.ETAPES ?? {})));
+const avecExperience = Object.entries(fiches).filter(([, f]) => f.aRefaire).map(([e]) => e);
+
+describe("le catalogue du matériel", () => {
+  it("n'a aucun défaut", () => {
+    expect(controler()).toEqual([]);
+  });
+
+  it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
+    expect(avecExperience.length).toBe(98);
+    expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
+    expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
+  });
+
+  it("dit « avec un adulte » exactement quand la fiche le dit", () => {
+    const fichesAvecAdulte = avecExperience.filter((e) => /adulte/i.test(fiches[e].aRefaire));
+    const catalogueAvecAdulte = Object.entries(MATERIEL).filter(([, m]) => m.adulte !== false).map(([e]) => e);
+    expect(fichesAvecAdulte.length).toBe(14);
+    expect(catalogueAvecAdulte.sort()).toEqual(fichesAvecAdulte.sort());
+  });
+
+  it("ne cite que des objets qu'une fiche nomme ou décrit", () => {
+    // Un objet de la cuisine cité par le catalogue doit se retrouver, par un mot de son nom,
+    // dans le texte de la fiche : on vérifie sur quelques objets sans ambiguïté.
+    for (const [etape, m] of Object.entries(MATERIEL)) {
+      for (const cle of m.objets) {
+        if (["thermometre-de-cuisine", "compas", "calculatrice", "ciseaux", "boussole", "loupe", "ficelle", "ventouses"].includes(cle)) {
+          const mot = cle.split("-")[0].slice(0, 6);
+          expect(fiches[etape].aRefaire.toLowerCase(), `${etape} cite ${cle}`).toContain(mot);
+        }
+      }
+    }
+  });
+});
+
+describe("lire le catalogue", () => {
+  it("donne le matériel d'une étape, objets nommés et rangés", () => {
+    expect(materielDeLEtape("chou1")).toEqual({
+      objets: [
+        { cle: "chou-rouge", nom: "trois feuilles de chou rouge", lieu: "cuisine" },
+        { cle: "eau-tres-chaude", nom: "de l'eau très chaude", lieu: "cuisine" },
+        { cle: "verre", nom: "des verres", lieu: "cuisine" },
+        { cle: "citron", nom: "un citron", lieu: "cuisine" },
+        { cle: "bicarbonate", nom: "du bicarbonate alimentaire", lieu: "cuisine" },
+      ],
+      adulte: "l'eau très chaude",
+      cadre: null,
+    });
+    expect(materielDeLEtape("parts1")).toBeUndefined();
+  });
+
+  it("rassemble le matériel d'une île, objet par objet, avec les étapes qui s'en servent", () => {
+    const air = materielDesEtapes(["air1", "air2", "air3", "air4", "air5"]);
+    expect(air.find((o) => o.cle === "bassine").etapes).toEqual(["air4", "air5"]);
+    expect(air.find((o) => o.cle === "bouteille-plastique").etapes).toEqual(["air2", "air4"]);
+    // La cuisine passe avant la salle de bain, comme dans LIEUX.
+    const lieux = air.map((o) => o.lieu);
+    expect(lieux.indexOf("cuisine")).toBeLessThan(lieux.indexOf("bain"));
+  });
+
+  it("fait la liste de courses du jeu entier, par endroit", () => {
+    const liste = listeDeCourses();
+    expect(Object.keys(liste)).toEqual(Object.keys(LIEUX));
+    expect(liste.magasin.map((o) => o.cle)).toContain("pile-plate");
+    expect(Object.values(liste).flat().length).toBe(Object.keys(OBJETS).length);
+  });
+});
