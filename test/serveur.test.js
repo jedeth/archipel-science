@@ -655,3 +655,114 @@ test('le jeu de physique absent (dossier non réglé) : une page qui le dit, pas
     s2.close();
   }
 });
+
+// ── Chantier 3 : le journal du jeu de sciences, gardé par l'appli ────────────
+// Le jeu dépose ses faits (étape traversée, carte gagnée…) dans un fichier par
+// enfant, data/journal/<compte>.jsonl, une ligne par fait. Le serveur range au
+// nom du compte connecté, n'écrit qu'à la fin, et rend ce que la page n'a pas.
+
+/** Un fait bien formé, comme le jeu en écrit. */
+function faitDuJeu(id, avec = {}) {
+  return { id, quand: '2026-12-05T16:12:03.000Z', qui: null, appareil: 'appareil-1', fait: 'etape-traversee', sur: 'parts1', ...avec };
+}
+
+/** Dépose dans le journal : rend la réponse. `compte` : ce que la page annonce (null : rien). */
+function deposerLeJournal(cookies, compte, corps) {
+  return fetch(`${base}/api/journal`, {
+    method: 'POST',
+    headers: { cookie: cookies, 'Content-Type': 'application/json', ...(compte === null ? {} : { 'X-Journal-Compte': compte }) },
+    body: JSON.stringify(corps),
+  });
+}
+
+test('le journal du jeu : fermé sans connexion, fermé au parent', async () => {
+  const anonyme = await fetch(`${base}/api/journal`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"faits":[],"depuis":null}' });
+  assert.equal(anonyme.status, 401);
+  const parent = await connexion('parent', 'papa1234');
+  const r = await deposerLeJournal(parent.cookies, 'parent', { faits: [faitDuJeu('p1')], depuis: null });
+  assert.equal(r.status, 403);
+  assert.equal(fs.existsSync(path.join(dossier, 'journal', 'parent.jsonl')), false, 'le parent ne dépose jamais');
+});
+
+test('le journal du jeu : la page dit pour quel compte elle dépose, sinon rien n’est écrit', async () => {
+  const { cookies } = await connexion('eleve2', 'secret123');
+  const chemin = path.join(dossier, 'journal', 'eleve2.jsonl');
+  fs.rmSync(chemin, { force: true });
+  // Sans l'en-tête : refusé. Ici il est obligatoire, la route est neuve.
+  let r = await deposerLeJournal(cookies, null, { faits: [faitDuJeu('a')], depuis: null });
+  assert.equal(r.status, 400);
+  // La page de « eleve », restée affichée, dépose sous la session de « eleve2 ».
+  r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('a')], depuis: 0 });
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).erreur, 'autre-compte');
+  assert.equal(fs.existsSync(chemin), false);
+  // Un envoi qui n'a pas la forme d'un envoi.
+  for (const corps of [{}, { faits: 'x', depuis: 0 }, { faits: [], depuis: -1 }, []]) {
+    r = await deposerLeJournal(cookies, 'eleve2', corps);
+    assert.equal(r.status, 400, JSON.stringify(corps));
+  }
+  assert.equal(fs.existsSync(chemin), false);
+});
+
+test('le journal du jeu : dépôt, redépôt, et ce qu’un second appareil reçoit', async () => {
+  const { cookies } = await connexion('eleve', 'secret123');
+  const chemin = path.join(dossier, 'journal', 'eleve.jsonl');
+  fs.rmSync(chemin, { force: true });
+  // Premier appareil : deux faits, dont un sans nom ; il ne demande rien en retour.
+  let r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('a'), faitDuJeu('b', { qui: 'eleve', fait: 'carte-gagnee', sur: 'Ox' })], depuis: null });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { curseur: null, faits: [], encore: false, reparti: false, recus: 2, connus: 0, refuses: 0 });
+  const lignes = fs.readFileSync(chemin, 'utf8').trimEnd().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lignes.map((l) => [l.id, l.qui]), [['a', 'eleve'], ['b', 'eleve']]);
+  assert.equal(lignes[0].recu, new Date(maintenant).toISOString(), 'l’heure d’arrivée est celle du serveur');
+  // Le même envoi une seconde fois (la réponse s'était perdue) : rien n'est rangé deux fois.
+  r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('a'), faitDuJeu('b', { qui: 'eleve', fait: 'carte-gagnee', sur: 'Ox' })], depuis: null });
+  assert.deepEqual((await r.json()).connus, 2);
+  assert.equal(fs.readFileSync(chemin, 'utf8').trimEnd().split('\n').length, 2);
+  // Second appareil : il dépose un fait à lui, un fait d'un autre et une chose sans forme,
+  // et demande tout depuis le début. Il reçoit a et b, pas le sien.
+  r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('c', { appareil: 'appareil-2' }), faitDuJeu('d', { qui: 'eleve2' }), 'bruit'], depuis: 0 });
+  const recu = await r.json();
+  assert.equal(recu.recus, 1);
+  assert.equal(recu.refuses, 2);
+  assert.equal(recu.curseur, 3);
+  assert.equal(recu.encore, false);
+  assert.deepEqual(recu.faits.map((f) => f.id), ['a', 'b']);
+  assert.equal('recu' in recu.faits[0], false);
+  // Plus tard, il reprend où il s'était arrêté : rien de neuf.
+  r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 3 });
+  assert.deepEqual(await r.json(), { curseur: 3, faits: [], encore: false, reparti: false, recus: 0, connus: 0, refuses: 0 });
+  // Le fichier a été remis d'une sauvegarde plus courte : le serveur le dit et rend tout.
+  r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 12 });
+  const repris = await r.json();
+  assert.equal(repris.reparti, true);
+  assert.equal(repris.faits.length, 3);
+  // Le journal d'un autre enfant n'a rien reçu.
+  assert.equal(fs.existsSync(path.join(dossier, 'journal', 'eleve2.jsonl')), false);
+  fs.rmSync(chemin, { force: true });
+});
+
+test('le journal du jeu : le parent lit celui de chaque enfant, pas l’inverse', async () => {
+  const eleve = await connexion('eleve', 'secret123');
+  const chemin = path.join(dossier, 'journal', 'eleve.jsonl');
+  fs.rmSync(chemin, { force: true });
+  const parent = await connexion('parent', 'papa1234');
+  // Rien de déposé : un journal vide, pas une erreur.
+  let r = await fetch(`${base}/api/parent/journal/eleve`, { headers: { cookie: parent.cookies } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { faits: [], lignes: 0, illisibles: 0 });
+  await deposerLeJournal(eleve.cookies, 'eleve', { faits: [faitDuJeu('a')], depuis: null });
+  fs.appendFileSync(chemin, 'une ligne abîmée\n');
+  r = await fetch(`${base}/api/parent/journal/eleve`, { headers: { cookie: parent.cookies } });
+  const vue = await r.json();
+  assert.equal(vue.lignes, 2);
+  assert.equal(vue.illisibles, 1);
+  assert.equal(vue.faits[0].id, 'a');
+  assert.equal(vue.faits[0].recu, new Date(maintenant).toISOString());
+  // Un enfant inconnu, un élève qui demande : refusés.
+  r = await fetch(`${base}/api/parent/journal/inconnu`, { headers: { cookie: parent.cookies } });
+  assert.equal(r.status, 404);
+  r = await fetch(`${base}/api/parent/journal/eleve2`, { headers: { cookie: eleve.cookies } });
+  assert.equal(r.status, 403);
+  fs.rmSync(chemin, { force: true });
+});

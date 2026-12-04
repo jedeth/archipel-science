@@ -3,5 +3,6 @@ node_modules/
 data/comptes.json
 data/appareils.json
 data/progression/*.tmp
+data/journal/
 sauvegardes/
 .superpowers/

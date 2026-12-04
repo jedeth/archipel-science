@@ -27,6 +27,7 @@ import { NIVEAUX } from './client/js/gabarits.js';
 import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
 import { VERSION_PROGRESSION } from './client/js/migration.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
+import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
   genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
@@ -169,6 +170,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierDevoirs = path.join(dossierData, 'devoirs');
   fs.mkdirSync(dossierDevoirs, { recursive: true });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
+  // Le journal du jeu de sciences (chantier 3) : un fichier par enfant, une ligne par fait.
+  const dossierJournal = path.join(dossierData, 'journal');
+  fs.mkdirSync(dossierJournal, { recursive: true });
+  const cheminJournal = (compte) => path.join(dossierJournal, `${compte}.jsonl`);
+  const lireJournal = (compte) => (fs.existsSync(cheminJournal(compte)) ? fs.readFileSync(cheminJournal(compte), 'utf8') : '');
   const cheminAppareils = path.join(dossierData, 'appareils.json');
 
   const app = express();
@@ -425,6 +431,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.type('json').send(fs.readFileSync(chemin, 'utf8'));
   });
 
+  // Le journal du jeu de sciences d'un enfant, en entier : la page du parent en tire
+  // les étapes traversées, les cartes gagnées et la date du dernier dépôt.
+  app.get('/api/parent/journal/:eleve', (req, res) => res.json(pourLeParent(lireJournal(req.params.eleve))));
+
   app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.params.eleve))));
 
   app.post('/api/parent/devoirs/:eleve', (req, res) => {
@@ -583,6 +593,48 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     }
     ecrireAtomique(chemin, JSON.stringify(corps, null, 2));
     res.json({ ok: true });
+  });
+
+  // ── Le journal du jeu de sciences (chantier 3, 04/12/2026) ─────────────────
+  // Le jeu, servi sous /jeu-physique/, tient un journal de faits datés dans le
+  // navigateur. Quand un ÉLÈVE est connecté, il le dépose ici : l'appli le garde
+  // dans data/journal/<compte>.jsonl, une ligne par fait, et rend au jeu les
+  // faits que cet appareil n'a pas encore (ceux d'un autre appareil du même enfant).
+  //
+  // Une seule route fait les deux, le dépôt et la réception : la page envoie
+  //     { faits: [ses faits pas encore déposés], depuis: le rang où elle s'était arrêtée }
+  // et reçoit
+  //     { curseur, faits, encore, reparti, recus, connus, refuses }.
+  // Les calculs sont dans outils/journal-du-jeu.js ; ici, on lit et on écrit.
+  //
+  // Trois choses à savoir :
+  //   – on n'écrit QU'À LA FIN du fichier (appendFileSync), jamais ailleurs : un
+  //     fait rangé n'est plus ni corrigé ni retiré. C'est la différence avec la
+  //     progression, qu'on réécrit en entier ;
+  //   – lire puis écrire se fait d'une traite, sans « await » entre les deux : deux
+  //     dépôts ne peuvent pas se croiser, le serveur n'en traite qu'un à la fois ;
+  //   – le parent ne dépose jamais : ce qu'il essaie dans le jeu n'est le parcours
+  //     d'aucun enfant.
+  app.post('/api/journal', (req, res) => {
+    const compte = req.session.identifiant;
+    if (req.session.role !== 'eleve') return res.status(403).json({ erreur: 'Seul un élève dépose son journal.' });
+    // Le nom du compte sert de nom de fichier : on le revérifie ici, par prudence,
+    // bien qu'il vienne d'un cookie signé par le serveur.
+    if (!IDENTIFIANT_VALIDE.test(compte)) return res.status(403).json({ erreur: 'Compte invalide.' });
+    // Même garde-fou que pour la progression (X-Progression-Compte) : la page dit
+    // pour quel compte elle dépose. Sur un appareil partagé, le jeu d'un enfant peut
+    // rester affiché alors que la session est passée à un autre. Ici l'en-tête est
+    // OBLIGATOIRE : la route est neuve, aucune page ancienne ne s'en passe.
+    const annonce = req.get(ENTETE_DU_JOURNAL);
+    if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DU_JOURNAL} manque.` });
+    if (annonce !== compte) return res.status(403).json({ erreur: 'autre-compte' });
+    const erreur = erreurDeLEnvoi(req.body);
+    if (erreur) return res.status(400).json({ erreur });
+    const avant = lireJournal(compte);
+    const depot = deposer(avant, req.body.faits, compte, new Date(horloge()).toISOString());
+    if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout);
+    const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
+    res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses });
   });
 
   return app;
