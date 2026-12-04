@@ -604,7 +604,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // Une seule route fait les deux, le dépôt et la réception : la page envoie
   //     { faits: [ses faits pas encore déposés], depuis: le rang où elle s'était arrêtée }
   // et reçoit
-  //     { curseur, faits, encore, reparti, recus, connus, refuses }.
+  //     { curseur, faits, encore, reparti, lignes, recus, connus, refuses }.
   // Les calculs sont dans outils/journal-du-jeu.js ; ici, on lit et on écrit.
   //
   // Trois choses à savoir :

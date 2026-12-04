@@ -138,7 +138,7 @@ test('deposer : un fichier coupé au milieu d’une ligne est d’abord refermé
 
 test('lireDepuis : rend la suite du fichier, sans ce que la page vient d’envoyer, sans « recu »', () => {
   const texte = deposer('', [fait('a'), fait('b'), fait('c')], 'lelio', RECU).ajout;
-  assert.deepEqual(lireDepuis(texte, null, new Set()), { curseur: null, faits: [], encore: false, reparti: false });
+  assert.deepEqual(lireDepuis(texte, null, new Set()), { curseur: null, faits: [], encore: false, reparti: false, lignes: 3 });
   const tout = lireDepuis(texte, 0, new Set());
   assert.equal(tout.curseur, 3);
   assert.equal(tout.encore, false);
@@ -147,7 +147,7 @@ test('lireDepuis : rend la suite du fichier, sans ce que la page vient d’envoy
   assert.equal('recu' in tout.faits[0], false);
   assert.equal(tout.faits[0].qui, 'lelio');
   assert.deepEqual(lireDepuis(texte, 1, new Set(['c'])).faits.map((f) => f.id), ['b']);
-  assert.deepEqual(lireDepuis(texte, 3, new Set()), { curseur: 3, faits: [], encore: false, reparti: false });
+  assert.deepEqual(lireDepuis(texte, 3, new Set()), { curseur: 3, faits: [], encore: false, reparti: false, lignes: 3 });
 });
 
 test('lireDepuis : au plus LIGNES_PAR_REPONSE lignes, et « encore » dit qu’il en reste', () => {
@@ -171,6 +171,7 @@ test('lireDepuis : un repère plus loin que la fin du fichier fait tout reprendr
   const lecture = lireDepuis(texte, 40, new Set());
   assert.equal(lecture.reparti, true);
   assert.equal(lecture.curseur, 2);
+  assert.equal(lecture.lignes, 2);
   assert.deepEqual(lecture.faits.map((f) => f.id), ['a', 'b']);
 });
 

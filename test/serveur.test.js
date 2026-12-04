@@ -711,7 +711,7 @@ test('le journal du jeu : dépôt, redépôt, et ce qu’un second appareil reç
   // Premier appareil : deux faits, dont un sans nom ; il ne demande rien en retour.
   let r = await deposerLeJournal(cookies, 'eleve', { faits: [faitDuJeu('a'), faitDuJeu('b', { qui: 'eleve', fait: 'carte-gagnee', sur: 'Ox' })], depuis: null });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { curseur: null, faits: [], encore: false, reparti: false, recus: 2, connus: 0, refuses: 0 });
+  assert.deepEqual(await r.json(), { curseur: null, faits: [], encore: false, reparti: false, lignes: 2, recus: 2, connus: 0, refuses: 0 });
   const lignes = fs.readFileSync(chemin, 'utf8').trimEnd().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(lignes.map((l) => [l.id, l.qui]), [['a', 'eleve'], ['b', 'eleve']]);
   assert.equal(lignes[0].recu, new Date(maintenant).toISOString(), 'l’heure d’arrivée est celle du serveur');
@@ -731,7 +731,7 @@ test('le journal du jeu : dépôt, redépôt, et ce qu’un second appareil reç
   assert.equal('recu' in recu.faits[0], false);
   // Plus tard, il reprend où il s'était arrêté : rien de neuf.
   r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 3 });
-  assert.deepEqual(await r.json(), { curseur: 3, faits: [], encore: false, reparti: false, recus: 0, connus: 0, refuses: 0 });
+  assert.deepEqual(await r.json(), { curseur: 3, faits: [], encore: false, reparti: false, lignes: 3, recus: 0, connus: 0, refuses: 0 });
   // Le fichier a été remis d'une sauvegarde plus courte : le serveur le dit et rend tout.
   r = await deposerLeJournal(cookies, 'eleve', { faits: [], depuis: 12 });
   const repris = await r.json();

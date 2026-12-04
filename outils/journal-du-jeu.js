@@ -173,7 +173,7 @@ export function deposer(texte, faits, compte, recu) {
  * Reçoit : texte   : le texte du fichier, dépôt compris ;
  *          depuis  : le rang où la page s'était arrêtée, ou null si elle ne veut rien ;
  *          envoyes : les identifiants qu'elle vient d'envoyer (voir deposer).
- * Renvoie : { curseur, faits, encore, reparti }
+ * Renvoie : { curseur, faits, encore, reparti, lignes }
  *   curseur : le rang où reprendre la prochaine fois (null si la page ne voulait rien) ;
  *   faits   : les faits rangés à partir de « depuis », LIGNES_PAR_REPONSE lignes au
  *             plus, sans ceux de « envoyes », et sans leur « recu » (le jeu n'en a pas
@@ -181,11 +181,14 @@ export function deposer(texte, faits, compte, recu) {
  *   encore  : vrai s'il reste des lignes après le curseur ;
  *   reparti : vrai si « depuis » dépassait la fin du fichier. Cela arrive si le fichier
  *             a été remis d'une sauvegarde plus ancienne : on repart alors du début, et
- *             la page sait qu'elle doit renvoyer tout ce qu'elle a.
+ *             la page sait qu'elle doit renvoyer tout ce qu'elle a ;
+ *   lignes  : le nombre de lignes du fichier. Un journal ne fait que grandir : une page
+ *             qui voit ce nombre BAISSER d'une fois à l'autre sait, elle aussi, que le
+ *             fichier a été remis d'une sauvegarde, même si elle ne demandait rien à lire.
  */
 export function lireDepuis(texte, depuis, envoyes) {
-  if (depuis === null) return { curseur: null, faits: [], encore: false, reparti: false };
   const lignes = lireLeFichier(texte);
+  if (depuis === null) return { curseur: null, faits: [], encore: false, reparti: false, lignes: lignes.length };
   const reparti = depuis > lignes.length;
   const debut = reparti ? 0 : depuis;
   const tranche = lignes.slice(debut, debut + LIGNES_PAR_REPONSE);
@@ -193,7 +196,7 @@ export function lireDepuis(texte, depuis, envoyes) {
   const faits = tranche
     .filter((ligne) => ligne !== null && !envoyes.has(ligne.id))
     .map(({ recu, ...fait }) => fait);
-  return { curseur, faits, encore: curseur < lignes.length, reparti };
+  return { curseur, faits, encore: curseur < lignes.length, reparti, lignes: lignes.length };
 }
 
 /**
