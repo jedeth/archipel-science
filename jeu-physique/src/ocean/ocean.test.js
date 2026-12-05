@@ -126,7 +126,7 @@ describe("les étapes", () => {
     // 162 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, et les 106
     // étapes « dès le primaire », une par carte.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 38, dansLeJeu: 38, etapes: 374, construites: 162, cartes: 129 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 38, dansLeJeu: 38, etapes: 374, construites: 162, cartes: 141 });
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
@@ -189,18 +189,19 @@ describe("les étapes", () => {
 });
 
 describe("les cartes", () => {
-  it("compte 129 cartes sur trente-deux îles : 106 du primaire, 23 du collège", () => {
-    expect(NOMBRE_DE_CARTES).toBe(129);
+  it("compte 141 cartes sur trente-deux îles : 106 du primaire, 35 du collège", () => {
+    expect(NOMBRE_DE_CARTES).toBe(141);
     expect(new Set(CARTES.map((c) => c.ile)).size).toBe(32);
     expect(CARTES.filter((c) => c.niveau === "P")).toHaveLength(106);
-    expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(23);
+    expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(35);
     expect(cartesDeLIle("parts")).toHaveLength(8);
     expect(cartesDeLIle("ressort")).toHaveLength(0);
   });
 
-  it("les cartes du collège sont celles des six îles des Nombres, une par étape « C », dans l'ordre du sentier", () => {
-    // Depuis le 4 décembre 2026 (college-1.js). Les autres îles n'ont encore que leurs cartes du primaire.
-    const attendu = { parts: 3, zero: 3, recette: 5, briques: 4, geants: 4, racine: 4 };
+  it("les cartes du collège sont celles des Nombres et des Formes, une par étape « C », dans l'ordre du sentier", () => {
+    // Les Nombres depuis le 4 décembre 2026 (college-1.js), les Formes depuis le 5 (college-2.js).
+    // Les autres îles n'ont encore que leurs cartes du primaire.
+    const attendu = { parts: 3, zero: 3, recette: 5, briques: 4, geants: 4, racine: 4, compas: 5, plein: 3, tresor: 4 };
     const duCollege = CARTES.filter((c) => c.niveau === "C");
     expect(new Set(duCollege.map((c) => c.ile))).toEqual(new Set(Object.keys(attendu)));
     for (const [cle, combien] of Object.entries(attendu)) {
@@ -237,10 +238,29 @@ describe("les cartes", () => {
     expect(Object.keys(FIGURES)).toHaveLength(CARTES.length);
   });
 
-  it("ne pose jamais deux fois la même forme d'humour sur une île", () => {
+  it("ne pose jamais deux fois la même forme d'humour sur une île, parmi les cartes d'un même niveau", () => {
+    // Assoupli le 5 décembre 2026 : « Règle et compas » a onze cartes pour neuf formes. La règle vaut
+    // niveau par niveau ; sur une île qui n'a que neuf cartes ou moins, elle vaut pour toutes.
     for (const ile of ILES) {
-      const formes = cartesDeLIle(ile.cle).map((c) => c.forme);
-      expect(new Set(formes).size, ile.cle).toBe(formes.length);
+      const cartes = cartesDeLIle(ile.cle);
+      for (const niveau of ["P", "C"]) {
+        const formes = cartes.filter((c) => c.niveau === niveau).map((c) => c.forme);
+        expect(new Set(formes).size, ile.cle + " " + niveau).toBe(formes.length);
+      }
+      if (cartes.length <= Object.keys(FORMES).length) expect(new Set(cartes.map((c) => c.forme)).size, ile.cle).toBe(cartes.length);
+    }
+  });
+
+  it("une ref de culture populaire au plus sur une carte sur trois, jamais deux fois le même univers sur un archipel", () => {
+    // Depuis le 5 décembre 2026 (college-2.js). La ref est une clé « ref » sur la carte ; la phrase doit rester
+    // drôle sans connaître la source, ce qu'aucun essai ne vérifie.
+    const avecRef = CARTES.filter((c) => c.ref);
+    expect(avecRef.map((c) => c.etape)).toEqual(["compas9", "plein8", "tresor3", "tresor4"]);
+    for (const archipel of ARCHIPELS) {
+      const cartes = CARTES.filter((c) => ARCHIPEL[archipel.cle].iles.includes(c.ile));
+      const refs = cartes.filter((c) => c.ref).map((c) => c.ref);
+      expect(refs.length, archipel.cle).toBeLessThanOrEqual(Math.floor(cartes.length / 3));
+      expect(new Set(refs).size, archipel.cle).toBe(refs.length);
     }
   });
 

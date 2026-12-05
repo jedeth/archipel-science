@@ -38,7 +38,7 @@ const FICHIERS = [
   "large-1.js", "large-2.js", "large-3.js", "machines.js", "humour.js",
   "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
   "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
-  "college-1.js",
+  "college-1.js", "college-2.js",
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
@@ -89,7 +89,7 @@ export function fabriquer() {
 
   // ---- Les cartes prêtes : celles dont le titre est celui d'une étape de niveau « P » (toutes les cartes
   // du primaire sont au cran 2), et celles d'un autre niveau que leur fichier a marquées de ce niveau
-  // (« n » : college-1.js, depuis le 4 décembre 2026). Les autres cartes de l'ébauche restent au cran 1 :
+  // (« n » : college-1.js et college-2.js, depuis le 4 décembre 2026). Les autres cartes de l'ébauche restent au cran 1 :
   // on ne les montre pas.
   const iles = [];      // les îles gardées
   const cartes = [];    // le texte des cartes
@@ -126,7 +126,9 @@ export function fabriquer() {
     });
     for (const [numero, c, niveau] of pretes) {
       const nom = cle + numero;   // le nom de l'étape, comme dans le jeu : « air1 », « parts3 »
-      cartes.push({ etape: nom, ile: cle, numero, niveau, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p });
+      const carte = { etape: nom, ile: cle, numero, niveau, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p };
+      if (c.ref) carte.ref = c.ref;   // la référence de culture populaire de la phrase, s'il y en a une (college-2.js, 5 décembre 2026)
+      cartes.push(carte);
       figures.push([nom, c.f]);
     }
   }
@@ -154,7 +156,7 @@ export function fabriquer() {
 
   const textes =
     entete("LES CARTES DE L'OCÉAN : ce que chaque carte dit. Son dessin est dans figures.js.") +
-    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », l'archipel des Nombres depuis le 4 décembre 2026). « forme » : la forme d'humour de sa phrase (voir FORMES).\n" + liste("CARTES", cartes) +
+    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », les Nombres depuis le 4 décembre 2026, les Formes depuis le 5). « forme » : la forme d'humour de sa phrase (voir FORMES).\n// « ref » : l'univers de culture populaire que la phrase convoque, quand elle en convoque un.\n" + liste("CARTES", cartes) +
     "\n// Les formes d'humour : le titre de la case du verso, et sa couleur.\n" +
     `export const FORMES = {\n${Object.entries(formes).map(([k, v]) => `  ${k}: ${ecrire(v)},\n`).join("")}};\n`;
 

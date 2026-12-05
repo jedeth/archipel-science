@@ -141,3 +141,37 @@ Ce qui a changé dans le jeu pour les accueillir, sans rien mettre en ligne :
 **Reste** : la relecture de Jérôme (planche publiée le soir même), le registre pour chaque
 carte validée, puis les fiches de ces 23 étapes, après avoir décidé si le moule suffit pour
 un collégien (§ 3, point 2).
+
+## 9. Le 5 décembre 2026 : les cartes du collège des Formes, et les refs
+
+Le matin, Jérôme a dit « ok pour les cartes » des Nombres et choisi **Les Formes** pour la
+suite. Les 12 cartes de ses étapes du collège sont écrites au cran 2 dans
+`jeu-physique/outils/ocean/sources/college-2.js` : 10 nouvelles, 2 reprises de l'ébauche
+(« Le cercle voit tout », « Le géant ne tient pas debout », redessinées). L'océan compte
+141 cartes. Comme pour les Nombres, rien n'est en ligne : les étapes restent en construction.
+
+**Les refs.** Avant d'écrire, Jérôme a demandé que les neuf formes d'humour puissent porter
+des « refs », les univers que les enfants connaissent : jeux vidéo de 1980 à aujourd'hui,
+films d'aventure, Disney, BD, mangas. Une page de propositions a été publiée
+(https://claude.ai/artifact/ThcWisutMtp312h329fpPX : les règles, un exemple par forme, le
+catalogue des univers avec l'île où chacun s'accroche, une liste à cocher par enfant). Il a
+tranché : **une carte sur trois, pas de retouche des anciennes, essai des formes assoupli**.
+La règle est écrite dans `OCEAN.md`, § 5. Les quatre premières refs : Tetris (« Le sol sans
+trou »), le rocher d'Indiana Jones (« La boule dans la boîte »), Phileas Fogg (« Le tour du
+monde »), le code Konami (« Bout à bout »). Les autres accroches de la page restent en
+réserve pour les archipels suivants. Il n'a pas coché la liste des univers par enfant : les
+quatre refs choisies tiennent sans connaître la source.
+
+Ce qui a changé dans le jeu :
+
+- la fabrique lit `college-2.js` après `college-1.js`, par la même fonction `rangerAuCollege`,
+  et recopie la clé `ref` d'une carte dans `cartes.js` ;
+- l'essai des formes d'humour vaut niveau par niveau sur une île (« Règle et compas » a
+  onze cartes pour neuf formes) ; un essai neuf compte les refs : au plus une carte sur
+  trois par archipel, jamais deux fois le même univers ;
+- les comptes passent à 141 (`ocean.test.js`, `moule.test.js`, `registre.test.js`,
+  `planches.test.js`, `essais/jouer_ocean.py`) ; deux îles des Formes dépassent une feuille
+  à imprimer (compas 11 cartes, plein 9).
+
+**Reste** : la relecture de Jérôme (planche publiée le jour même), puis l'archipel suivant
+de l'ordre du § 4 (L'Étincelle, 9 cartes), et toujours la forme des fiches du collège.

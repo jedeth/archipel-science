@@ -6,6 +6,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
 Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
+Note du 5 décembre 2026 : **les 12 cartes du collège de l'archipel « Les Formes » sont écrites au cran 2** (`outils/ocean/sources/college-2.js`), en attente de la relecture de Jérôme. L'océan compte 141 cartes. Quatre d'entre elles portent une **ref** de culture populaire (Tetris, Indiana Jones, Jules Verne, le code Konami) : première application de la règle du § 5. Voir `COLLEGE-ET-LYCEE.md`, § 9.
 Note du 4 décembre 2026 : **les 38 îles préparées sont dessinées sur la carte et on joue sur chacune.** Les 106 cartes du primaire peuvent toutes se gagner. Cent étapes sont jouées par un écran commun, le moule : voir `MOULE.md` et `CARTE-MAQUETTE.md`, section 16. Les étapes du collège et du lycée restent en construction.
 
 ---
@@ -110,9 +111,13 @@ Chaque carte du primaire a un recto et un verso.
 - Le recto : le nom de l'île, un dessin, un titre, la compétence.
 - Le verso : la règle, puis une phrase d'humour. Neuf formes d'humour se relaient, pour ne pas lasser : l'objet qui parle, le pince-sans-rire, la petite pique, la question ouverte, le défi à faire, le chiffre fou, l'absurde tranquille, l'anecdote d'histoire, la petite annonce.
 
-Les 106 dessins sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
+**La même forme ne revient jamais deux fois sur une île** parmi les cartes d'un même niveau (règle assouplie le 5 décembre 2026 : « Règle et compas » a onze cartes pour neuf formes ; sur une île de neuf cartes ou moins, la règle vaut pour toutes).
 
-**Pour relire les 106 cartes d'un coup**, recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Les refs** (depuis le 5 décembre 2026). Une phrase peut convoquer un univers de culture populaire que les enfants connaissent : un jeu vidéo, un film, une BD, un manga, une émission. La ref n'est pas une dixième forme d'humour, c'est un ingrédient que chacune des neuf peut prendre. Quatre règles, tenues par un essai pour les deux premières : au plus **une carte sur trois** par archipel ; **jamais deux fois le même univers** sur un archipel ; la phrase **fait rire sans connaître la source** ; la ref **porte un vrai bout de science** (le code Konami est une somme de vecteurs nulle, le cercle de Fortnite divise l'aire par quatre). Elle vit dans le texte du verso seulement : jamais de personnage dessiné au recto. Les cartes écrites avant cette date ne sont pas retouchées. Dans la source, c'est la clé `ref` de la carte ; dans `cartes.js`, le champ `ref`. Le catalogue des univers et des accroches proposées est sur la page du 5 décembre (voir `COLLEGE-ET-LYCEE.md`, § 9).
+
+Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
+
+**Pour relire toutes les cartes d'un coup** (141 au 5 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
 
 ## 6. Comment c'est fait
 
@@ -154,7 +159,7 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
 
 - **Deux cartes pour « Le verre retourné ».** L'épisode offre déjà une « carte souvenir » à sa dernière page. L'océan a la sienne, dessinée autrement. Il faudra n'en garder qu'une, ou dire ce qui les distingue.
 - **Les faits des cartes** viennent de l'ébauche. Les anecdotes d'histoire et les chiffres sont à recouper avant toute impression.
-- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
+- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres et les 12 des Formes le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
 
 ## 9. La suite
 

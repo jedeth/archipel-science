@@ -33,8 +33,13 @@ describe("les jeux à imprimer", () => {
     for (const ile of iles) expect(ile.cartes).toBeGreaterThan(0);
   });
 
-  it("chaque jeu tient aujourd'hui sur une feuille, recto et verso", () => {
-    for (const ile of iles) expect(ile.cartes).toBeLessThanOrEqual(PAR_FEUILLE);
+  it("chaque jeu tient sur une feuille, recto et verso, sauf deux îles des Formes qui en prennent deux", () => {
+    // Depuis le 5 décembre 2026 : « Règle et compas » a onze cartes, « Le plein et le creux » neuf.
+    const DEUX_FEUILLES = { compas: 11, plein: 9 };
+    for (const ile of iles) {
+      if (DEUX_FEUILLES[ile.cle]) expect(ile.cartes, ile.cle).toBe(DEUX_FEUILLES[ile.cle]);
+      else expect(ile.cartes, ile.cle).toBeLessThanOrEqual(PAR_FEUILLE);
+    }
   });
 
   it("le nom du fichier dit l'île", () => {

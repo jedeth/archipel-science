@@ -222,7 +222,9 @@ const COLLEGE = {};
 
 // Les cartes du collège rejoignent leur île, rangées dans l'ordre des étapes. Une carte qui porte le titre d'une
 // carte déjà écrite au cran 1 la remplace ; son ancien dessin à plat reste dans « plat ». « n » dit le niveau de
-// la carte : la fabrique ne garde une carte d'étape « C » que si elle porte n = "C".
+// la carte : la fabrique ne garde une carte d'étape « C » que si elle porte n = "C". Les lots suivants (college-2.js…)
+// passent par la même fonction.
+function rangerAuCollege(COLLEGE) {
 for (const [id, cartes] of Object.entries(COLLEGE)) {
   const ile = [MATHS, PHYSIQUE, CHIMIE, MACHINES].map((s) => s[id]).find(Boolean);
   const rang = (c) => ile.etapes.findIndex((e) => e[0] === c.t);
@@ -235,3 +237,6 @@ for (const [id, cartes] of Object.entries(COLLEGE)) {
   }
   ile.cartes = [...ile.cartes, ...cartes].sort((a, b) => rang(a) - rang(b));
 }
+}
+
+rangerAuCollege(COLLEGE);
