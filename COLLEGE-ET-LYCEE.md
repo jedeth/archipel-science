@@ -391,3 +391,38 @@ Comptes : `ocean.test.js` (204, 98, « attendu » avec rayon, les refs dans l'or
 **Reste** : la relecture de Jérôme ; la mer des machines (30) ; les cartes des six îles sans
 primaire, si l'on décide qu'une île peut s'ouvrir au collège ; et toujours la forme des
 fiches du collège, qui conditionne le registre et les 98 fiches.
+
+## 18. Le 6 décembre 2026, dans la nuit : les cartes du collège de la mer des machines
+
+Les Ondes validées, la mer des machines pour finir le tour. Le « 30 » annoncé comptait le
+lycée : les étapes du collège des trois îles qui ont une carte du primaire font 12 cartes,
+dans `jeu-physique/outils/ocean/sources/college-11.js` : trois sur « La machine toute nue »
+(l'addition binaire posée, l'octet, les portes ET OU NON), cinq sur « Le python » (variable,
+condition, boucle, fonction, message d'erreur), quatre sur « Le robot qui sort de l'écran »
+(la figure fermée, les ultrasons, le suiveur de ligne, l'étalonnage) ; 9 nouvelles, 3
+reprises de l'ébauche (« Tout est nombre », « Le message d'erreur est un ami », « Un carré,
+puis une étoile »). Le binaire était déjà sur « Zéro et un » (robot7) : « Compter avec deux
+doigts » pose l'addition au lieu de redire la conversion. 216 cartes, 110 du collège.
+**Toutes les îles du jeu ont leurs cartes du collège.** Rien en ligne.
+
+Les cartes mBot sont écrites comme les autres ; le branchement de l'atelier sur la
+plateforme de pilotage du mBot2 reste « on attend », c'est une autre affaire.
+
+Trois refs, dans la liste de Jérôme : Minecraft (la torche de redstone est une porte NON,
+« Les portes » ; déjà pris sur L'Étincelle, autre archipel, parce que c'est là que les
+enfants construisent des portes), Mario Kart (l'objet dépend de la place, la carapace bleue
+ne vise que le premier, « Si… sinon »), Space Invaders (la boucle qui accélère quand il
+reste moins d'envahisseurs, « Recommencer »). Trois pour 12 cartes. Chiffres vérifiés :
+Shannon, mémoire de 1937 ; 55 envahisseurs ; capteur à 40 kHz, son à 340 m/s ; 1011 + 0110
+= 10001.
+
+Comptes : `ocean.test.js` (216, 110, « attendu » avec machine, python et mbot, les refs dans
+l'ordre des îles, 132 cartes sur les vingt-deux dernières îles), `moule.test.js`,
+`registre.test.js`, `essais/jouer_ocean.py`. Photos :
+`/home/molina/essai-college/photographier-machines.py`.
+
+**Reste** : la relecture de Jérôme ; les six îles de la mer d'école sans carte du primaire
+(pente 2, roue 1, tableau 6, douzaine 1, rouille 4, carbone), et les îles de la mer des
+machines dans le même cas (paquet, cadenas, serveur, chemin, ia…), si l'on décide qu'une
+île peut s'ouvrir au collège ; et surtout la forme des fiches du collège, qui conditionne le
+registre et les 110 fiches.
