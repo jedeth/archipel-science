@@ -337,3 +337,30 @@ Comptes : `ocean.test.js` (196, 90, « attendu » avec tri et coeur, les refs da
 **Reste** : la relecture de Jérôme, puis Les Réactions (5), Les Ondes (3), la mer des
 machines (30) ; les neuf cartes des îles sans primaire (pente 2, roue 1, tableau 6) ; et
 toujours la forme des fiches du collège.
+
+## 16. Le 5 décembre 2026, dans la nuit, encore : les cartes du collège des Réactions
+
+La Matière validée, Les Réactions dans la foulée. Les 5 cartes de ses étapes du collège sont
+dans `jeu-physique/outils/ocean/sources/college-9.js` : quatre sur « Le chou rouge »
+(l'échelle de pH, la dilution qui ne traverse jamais 7, la neutralisation, l'acide sur le
+métal et le calcaire), une sur « Vite ou jamais » (réactions qui chauffent ou refroidissent).
+Toutes nouvelles. 201 cartes, 95 du collège. Rien en ligne.
+
+**Trois îles de plus dans la brume** : « La douzaine du chimiste » (1 étape du collège),
+« La rouille et la pile » (4) et « Les chaînes de carbone » n'ont aucune carte du primaire.
+Avec La pente, La grande roue et Le grand tableau, ce sont maintenant six îles de la mer
+d'école dont les cartes du collège attendent la décision « une île peut-elle s'ouvrir au
+collège ? ».
+
+Une ref, dans la liste de Jérôme : Alien (le sang qui traverse trois ponts, contre l'acide
+de l'estomac qui ne traverse rien, « L'acide qui ronge »). Une pour 5 cartes. Chiffres
+vérifiés : pH du citron 2, du vinaigre 3, de l'estomac 1 à 3, du savon 10, de la javel 13 ;
+Sørensen et l'échelle de pH à la brasserie Carlsberg en 1909 ; la paroi de l'estomac
+renouvelée en quelques jours ; vinaigre + bicarbonate refroidit, plâtre + eau chauffe.
+
+Comptes : `ocean.test.js` (201, 95, « attendu » avec chou et vite, les refs dans l'ordre des
+îles, 117 cartes sur les vingt-deux dernières îles), `moule.test.js`, `registre.test.js`,
+`essais/jouer_ocean.py`. Photos : `/home/molina/essai-college/photographier-reactions.py`.
+
+**Reste** : la relecture de Jérôme, puis Les Ondes (3), la mer des machines (30) ; les
+cartes des six îles sans primaire ; et toujours la forme des fiches du collège.

@@ -6,6 +6,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
 Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
+Note du 5 décembre 2026, dans la nuit, encore : **les 5 cartes du collège de l'archipel « Les Réactions »** (`college-9.js`), la Matière validée entre-temps. 201 cartes, 95 du collège. Ref : Alien. Trois îles de l'archipel sans carte du primaire (douzaine, rouille, carbone) restent dans la brume. Voir `COLLEGE-ET-LYCEE.md`, § 16.
 Note du 5 décembre 2026, dans la nuit, suite : **les 7 cartes du collège de l'archipel « La Matière »** (`college-8.js`), le Hasard et les Courbes validés entre-temps (la ref Thanos remplacée par Astérix sur « La moitié, toujours la moitié »). 196 cartes, 90 du collège, les neuf archipels de la mer d'école. Refs : Harry Potter, Apollo 13. « Le grand tableau » n'a pas de carte du primaire : ses six étapes du collège attendent. Voir `COLLEGE-ET-LYCEE.md`, § 15.
 Note du 5 décembre 2026, dans la nuit : **les 8 cartes du collège des archipels « Le Hasard » et « Les Courbes »** (`college-7.js`), le Mouvement validé entre-temps. 189 cartes, 83 du collège, huit archipels sur neuf. Refs : Pokémon, Astérix. « La pente » et « La grande roue » n'ont pas de carte du primaire : leurs trois étapes du collège attendent. Voir `COLLEGE-ET-LYCEE.md`, § 14.
 Note du 5 décembre 2026, tard : **les 13 cartes du collège de l'archipel « Le Mouvement »** (`college-6.js`), le Souffle validé entre-temps. 181 cartes, 75 du collège, six archipels. Refs : Pirates des Caraïbes, Dragon Ball, Wall-E, Star Wars. Voir `COLLEGE-ET-LYCEE.md`, § 13.
@@ -123,7 +124,7 @@ Chaque carte du primaire a un recto et un verso.
 
 Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
 
-**Pour relire toutes les cartes d'un coup** (196 au 5 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Pour relire toutes les cartes d'un coup** (201 au 5 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
 
 ## 6. Comment c'est fait
 
