@@ -35,12 +35,12 @@ describe("la carte des notions", () => {
     const fantomes = Object.keys(ETAPES).filter((e) => !etapesDuJeu.includes(e));
     expect(manquantes).toEqual([]);
     expect(fantomes).toEqual([]);
-    expect(etapesDuJeu.length).toBe(374);
+    expect(etapesDuJeu.length).toBe(436);   // 374 le 4 décembre 2026, six îles de plus le 6
   });
 
   it("déclare les notions de chaque étape de l'ébauche encore dans la brume, et d'aucune autre", () => {
     const brume = Object.keys(etapesDeLEbauche()).filter((e) => !etapesDuJeu.includes(e));
-    expect(brume.length).toBe(430);
+    expect(brume.length).toBe(368);
     expect(brume.filter((e) => !ETAPES_EN_BRUME[e])).toEqual([]);
     expect(Object.keys(ETAPES_EN_BRUME).filter((e) => !brume.includes(e))).toEqual([]);
   });
@@ -66,9 +66,13 @@ describe("lire la carte", () => {
     expect(notionsDeLEtape("inconnue")).toEqual([]);
     expect(etapesDeLaNotion("equilibrer-une-equation")).toContain("x8");
     expect(etapesDeLaNotion("equilibrer-une-equation")).toContain("x18");
-    // La mole n'a pas encore d'étape sur la carte, mais une île l'attend dans la brume.
-    expect(etapesDeLaNotion("mole")).toEqual([]);
+    // La mole a son étape sur la carte depuis le 6 décembre 2026 (« La douzaine du chimiste » est sortie de la brume) ;
+    // l'intégrale, elle, n'a d'étape que sur « La pente », arrivée le même jour.
+    expect(etapesDeLaNotion("mole")).toEqual(["douzaine2"]);
     expect(etapesDeLaNotion("mole", { brume: true })).toEqual(["douzaine2"]);
+    // Une notion encore dans la brume : le gradient, sur « La carte en relief ».
+    expect(etapesDeLaNotion("gradient")).toEqual([]);
+    expect(etapesDeLaNotion("gradient", { brume: true })).toContain("relief3");
   });
 
   it("déduit les voisines d'une étape de la carte, avec la raison de chaque lien", () => {

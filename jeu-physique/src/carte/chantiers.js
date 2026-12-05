@@ -23,6 +23,7 @@
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
 import { LIGNES } from "./episodes.js";
+import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 import { CARTES } from "../ocean/cartes.js";
 
 // Pour chaque île en chantier (la clé de sa ligne dans episodes.js) : les étapes qui se
@@ -34,6 +35,10 @@ for (const carte of CARTES.filter((c) => c.niveau === "P").sort((a, b) => a.nume
   // « ??= » : crée la liste de l'île la première fois qu'on la rencontre.
   (ETAPES_CONSTRUITES[carte.ile] ??= []).push(carte.etape);
 }
+// Une île de l'océan sans carte du primaire (depuis le 6 décembre 2026 : La pente, La grande
+// roue, Le grand tableau, La douzaine du chimiste, La rouille et la pile, Les chaînes de
+// carbone) est sur la carte avec toutes ses étapes en construction : sa liste est vide.
+for (const ligne of LIGNES_DE_L_OCEAN) ETAPES_CONSTRUITES[ligne.cle] ??= [];
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.
 const EN_CONSTRUCTION = [];

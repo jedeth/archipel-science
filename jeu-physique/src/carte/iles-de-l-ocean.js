@@ -4,6 +4,10 @@
   Vingt-deux îles, dans douze archipels. Ce sont celles de l'océan des notions (src/ocean)
   qui n'avaient pas encore de dessin. Elles arrivent toutes ensemble pour que les cartes
   « dès le primaire » puissent se gagner : chaque île en porte au moins une.
+  SIX ÎLES DE PLUS LE 6 DÉCEMBRE 2026, sans aucune carte du primaire (La pente, La grande roue,
+  Le grand tableau, La douzaine du chimiste, La rouille et la pile, Les chaînes de carbone) :
+  une île peut s'ouvrir au collège, a décidé Jérôme, « ce jeu n'interdit pas des découvertes
+  hors niveau ». Toutes leurs étapes sont en construction (voir chantiers.js).
 
   Ce fichier ne contient que des descriptions, lues par monde.js qui fabrique les îles.
   Mêmes champs que les descriptions de monde.js, sauf « episodes » : monde.js l'ajoute,
@@ -121,6 +125,26 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LA PENTE : une île sans étape du primaire (6 décembre 2026). Un sentier qui monte en
+    // lacets de plus en plus raides, comme une courbe qui se redresse. Une horloge pour le
+    // compteur, une tour pour voir la pente.
+    cle: "pente",
+    region: "courbes",
+    nom: "La pente",
+    couleur: "#5262cf",
+    couleurDuTexte: "#3b47a3",
+    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*ddg*",
+    sol: "herbe",
+    graine: 201,
+    arbres: ["arbre", "conifere"],
+    bosquet: 0.25,
+    collines: 0.14,
+    reperes: [
+      { dessin: "horloge", ancre: [3, -3], cases: [[3, -3]] },
+      { dessin: "tour", ancre: [-19, -20], cases: [[-19, -20]] },
+    ],
+  },
+  {
     // LA BOULE DE NEIGE : une île blanche. Les lacets raccourcissent en montant vers le sommet,
     // d'où la boule dévale en grossissant. Un igloo en bas.
     cle: "boule",
@@ -137,6 +161,26 @@ export const ILES_DE_L_OCEAN = [
     montagne: { centre: [-16, -18], sommet: 5, rayon: 1 },
     reperes: [
       { dessin: "igloo", ancre: [0, 3], cases: [[0, 3]] },
+    ],
+  },
+  {
+    // LA GRANDE ROUE : une île sans étape du primaire (6 décembre 2026). Le sentier va et
+    // vient comme une nacelle qui monte et descend. Une rose des vents pour le cercle, un
+    // ballon pour la hauteur.
+    cle: "roue",
+    region: "courbes",
+    nom: "La grande roue",
+    couleur: "#5262cf",
+    couleurDuTexte: "#3b47a3",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*",
+    sol: "prairie",
+    graine: 203,
+    arbres: ["arbre"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "rose", ancre: [0, 3], cases: [[0, 3]] },
+      { dessin: "ballon", ancre: [-15, -18], cases: [[-15, -18]] },
     ],
   },
   {
@@ -296,6 +340,26 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LE GRAND TABLEAU : une île sans étape du primaire (6 décembre 2026). Une île pavée au
+    // sentier en créneaux réguliers, comme les lignes et les colonnes d'un tableau. Une usine
+    // pour les éléments qu'on fabrique, des colonnes pour les familles.
+    cle: "tableau",
+    region: "matiere",
+    nom: "Le grand tableau",
+    couleur: "#0e9aa7",
+    couleurDuTexte: "#0a6b74",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*",
+    sol: "pave",
+    graine: 205,
+    arbres: ["arbre", "rocher"],
+    bosquet: 0.2,
+    collines: 0.08,
+    reperes: [
+      { dessin: "usine", ancre: [3, -1], cases: [[3, -1], [3, -2]] },
+      { dessin: "colonnes", ancre: [-13, -13], cases: [[-13, -13]] },
+    ],
+  },
+  {
     // LE CŒUR DE L'ATOME : le sentier fait le tour d'un anneau, puis entre au centre : la
     // dernière étape est au cœur. Une tour de guet à l'entrée.
     cle: "coeur",
@@ -314,6 +378,26 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LA DOUZAINE DU CHIMISTE : une île sans étape du primaire (6 décembre 2026). Une île de
+    // sable au sentier en petits lacets, dix pesées. Un puits pour les litres, une cabane
+    // pour la balance.
+    cle: "douzaine",
+    region: "reactions",
+    nom: "La douzaine du chimiste",
+    couleur: "#8e3fb5",
+    couleurDuTexte: "#6f2d90",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*",
+    sol: "sable",
+    graine: 207,
+    arbres: ["palmier", "rocher"],
+    bosquet: 0.2,
+    collines: 0.06,
+    reperes: [
+      { dessin: "puits", ancre: [0, 3], cases: [[0, 3]] },
+      { dessin: "cabane", ancre: [-11, -13], cases: [[-11, -13]] },
+    ],
+  },
+  {
     // LE CHOU ROUGE : un potager. Une serre pour les choux, une cabane de jardinier.
     cle: "chou",
     region: "reactions",
@@ -329,6 +413,46 @@ export const ILES_DE_L_OCEAN = [
     reperes: [
       { dessin: "serre", ancre: [3, -1], cases: [[3, -1], [3, -2]] },
       { dessin: "cabane", ancre: [-13, -13], cases: [[-13, -13]] },
+    ],
+  },
+  {
+    // LA ROUILLE ET LA PILE : une île sans étape du primaire (6 décembre 2026). Une île de
+    // roche, deux rangées de cinq comme les deux lames d'une pile. Un phare qu'elle allume,
+    // une barque qui rouille.
+    cle: "rouille",
+    region: "reactions",
+    nom: "La rouille et la pile",
+    couleur: "#8e3fb5",
+    couleurDuTexte: "#6f2d90",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*Gg*",
+    sol: "roche",
+    graine: 209,
+    arbres: ["rocher", "arbre"],
+    bosquet: 0.2,
+    collines: 0.12,
+    reperes: [
+      { dessin: "phare", ancre: [-3, -3], cases: [[-3, -3]] },
+      { dessin: "barque", ancre: [9, 2], cases: [[9, 2]] },
+    ],
+  },
+  {
+    // LES CHAÎNES DE CARBONE : une île sans étape du primaire (6 décembre 2026). Un sentier
+    // en zigzag, comme une chaîne de carbones écrite à la main. Un séquoia pour le carbone
+    // vivant, une cabane pour le constructeur.
+    cle: "carbone",
+    region: "reactions",
+    nom: "Les chaînes de carbone",
+    couleur: "#8e3fb5",
+    couleurDuTexte: "#6f2d90",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*",
+    sol: "prairie",
+    graine: 211,
+    arbres: ["arbre", "saule"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "sequoia", ancre: [0, -6], cases: [[0, -6]] },
+      { dessin: "cabane", ancre: [9, 0], cases: [[9, 0]] },
     ],
   },
   {

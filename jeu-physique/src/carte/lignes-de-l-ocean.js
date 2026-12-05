@@ -1,8 +1,9 @@
 /*
   LES LIGNES ET LES PICTOGRAMMES DES ÎLES POSÉES SUR LA CARTE LE 4 DÉCEMBRE 2026
   ==============================================================================
-  Vingt-deux îles de l'océan (src/ocean), 229 étapes. Leur dessin est dans
-  iles-de-l-ocean.js ; ici, on rassemble ce que la carte écrit et montre de chaque étape.
+  Vingt-deux îles de l'océan (src/ocean), 229 étapes, puis six îles de plus le 6 décembre 2026
+  (sans étape du primaire : une île peut s'ouvrir au collège, décision de Jérôme). Leur dessin
+  est dans iles-de-l-ocean.js ; ici, on rassemble ce que la carte écrit et montre de chaque étape.
 
   UN DOSSIER, DEUX FICHIERS PAR ÎLE (src/carte/iles/)
     <île>.js        : RESUMES et PICTOS des étapes « dès le primaire », celles qui se jouent
@@ -32,8 +33,12 @@ import * as sondage from "./iles/sondage.js";
 import * as sondageSuite from "./iles/sondage.suite.js";
 import * as escaliers from "./iles/escaliers.js";
 import * as escaliersSuite from "./iles/escaliers.suite.js";
+import * as pente from "./iles/pente.js";
+import * as penteSuite from "./iles/pente.suite.js";
 import * as boule from "./iles/boule.js";
 import * as bouleSuite from "./iles/boule.suite.js";
+import * as roue from "./iles/roue.js";
+import * as roueSuite from "./iles/roue.suite.js";
 import * as chute from "./iles/chute.js";
 import * as chuteSuite from "./iles/chute.suite.js";
 import * as pousser from "./iles/pousser.js";
@@ -50,10 +55,18 @@ import * as rayon from "./iles/rayon.js";
 import * as rayonSuite from "./iles/rayon.suite.js";
 import * as tri from "./iles/tri.js";
 import * as triSuite from "./iles/tri.suite.js";
+import * as tableau from "./iles/tableau.js";
+import * as tableauSuite from "./iles/tableau.suite.js";
 import * as coeur from "./iles/coeur.js";
 import * as coeurSuite from "./iles/coeur.suite.js";
+import * as douzaine from "./iles/douzaine.js";
+import * as douzaineSuite from "./iles/douzaine.suite.js";
 import * as chou from "./iles/chou.js";
 import * as chouSuite from "./iles/chou.suite.js";
+import * as rouille from "./iles/rouille.js";
+import * as rouilleSuite from "./iles/rouille.suite.js";
+import * as carbone from "./iles/carbone.js";
+import * as carboneSuite from "./iles/carbone.suite.js";
 import * as vite from "./iles/vite.js";
 import * as viteSuite from "./iles/vite.suite.js";
 import * as paquet from "./iles/paquet.js";
@@ -74,7 +87,9 @@ const FICHIERS = {
   des: [des, desSuite],
   sondage: [sondage, sondageSuite],
   escaliers: [escaliers, escaliersSuite],
+  pente: [pente, penteSuite],
   boule: [boule, bouleSuite],
+  roue: [roue, roueSuite],
   chute: [chute, chuteSuite],
   pousser: [pousser, pousserSuite],
   ciel: [ciel, cielSuite],
@@ -83,8 +98,12 @@ const FICHIERS = {
   aimant: [aimant, aimantSuite],
   rayon: [rayon, rayonSuite],
   tri: [tri, triSuite],
+  tableau: [tableau, tableauSuite],
   coeur: [coeur, coeurSuite],
+  douzaine: [douzaine, douzaineSuite],
   chou: [chou, chouSuite],
+  rouille: [rouille, rouilleSuite],
+  carbone: [carbone, carboneSuite],
   vite: [vite, viteSuite],
   paquet: [paquet, paquetSuite],
   cadenas: [cadenas, cadenasSuite],

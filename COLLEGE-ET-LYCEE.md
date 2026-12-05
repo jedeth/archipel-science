@@ -447,3 +447,35 @@ machines (La cuisine du restaurant 3, La vitrine 3, Le grand classeur 2, Le carn
 ses cartes, son dessin sur la carte, et un résumé par étape, lycée compris.
 
 **Reste** : la relecture de Jérôme ; les treize îles ; puis la forme des fiches du collège.
+
+## 20. Le 6 décembre 2026, suite : six îles sans primaire entrent dans la mer d'école
+
+Première moitié des treize îles : celles de la mer d'école. Les 16 cartes de leurs étapes du
+collège sont dans `jeu-physique/outils/ocean/sources/college-13.js` : La pente (le compteur
+de vitesse, le zoom qui redresse), La grande roue (la nacelle), Le grand tableau (le noyau,
+le numéro atomique, le rangement de Mendeleïev, les cases vides, les familles, le test de
+flamme), La douzaine du chimiste (compter en pesant), La rouille et la pile (le clou qui
+rougit, le classement des métaux, la pile au citron, la corrosion, le feu), Les chaînes de
+carbone (les quatre liaisons). Six reprises de l'ébauche redessinées, dix nouvelles. Deux
+refs : Titanic (la coque qui rouille, « Le vélo oublié »), LEGO (la brique à quatre tenons,
+« Quatre bras »). 241 cartes, 135 du collège.
+
+**Ce que la règle nouvelle a demandé dans le jeu** :
+- chaque île a son dessin dans `src/carte/iles-de-l-ocean.js` (sentier, sol, repères ;
+  les sentiers sont repris d'îles de même longueur, et les repères avec) ;
+- deux fichiers par île dans `src/carte/iles/` : le premier vide (pas d'étape du primaire,
+  pas de pictogramme), le second avec un résumé par étape, lycée compris : 62 résumés, tous
+  avec une question, de 80 à 260 signes ;
+- `chantiers.js` : une île de l'océan sans carte du primaire a toutes ses étapes en
+  construction (avant, une île absente du dictionnaire comptait comme entièrement jouable) ;
+- les notions de ces 62 étapes passent de `etapes-en-brume.js` à `etapes.js` ;
+- la carte compte 44 îles et 436 étapes, les essais le disent (`carte.test.js`,
+  `ocean.test.js`, `chantiers.test.js`, `notions.test.js`, `planches.test.js`…), et
+  `npm run titres` a été relancé.
+
+Sur la carte, les îles neuves ont toutes leurs étapes grises ; la fiche d'une étape dit
+« en construction ». Lélio peut y aller et lire ; il n'y joue pas encore. Photos des trois
+régions dans la planche.
+
+**Reste** : la relecture de Jérôme ; les sept îles de la mer des machines (18 cartes,
+71 résumés, et une région nouvelle, Les Applications) ; puis la forme des fiches du collège.

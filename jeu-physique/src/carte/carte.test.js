@@ -115,7 +115,8 @@ describe("le monde du jeu", () => {
     // l'air », dont onze en construction (chantiers.test.js), les 47 des six îles de
     // l'archipel « Les Nombres », les 30 des trois îles de l'archipel « Les Formes », et
     // les 229 des vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js).
-    expect(tous).toHaveLength(374);
+    // Et, depuis le 6 décembre 2026, les 62 des six îles sans étape du primaire.
+    expect(tous).toHaveLength(436);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -134,14 +135,15 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : trente-huit étapes ouvertes, une par île", () => {
+  it("au tout début : trente-huit étapes ouvertes, une par île qui a quelque chose à jouer", () => {
     // Chaque île a au moins une étape à jouer. La première étape À JOUER d'une île est
     // ouverte d'emblée : c'est presque toujours la première du sentier. Sur « Le cœur de
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
     expect(ouvertes).toHaveLength(38);
-    const attendues = LIGNES.map((ligne) => etapesJouables(ligne)[0].id).sort();
+    // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
+    const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
     for (const nom of ["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1", "zero1", "compas1", "balance1", "coeur2", "mbot1"]) expect(ouvertes, nom).toContain(nom);
     expect(ouvertes).not.toContain("coeur1");
@@ -187,8 +189,8 @@ describe("les régions de la carte", () => {
     // Les douze régions du 4 décembre 2026 : chacune porte les îles nouvelles de son archipel.
     const nouvelles = REGIONS.slice(3).map((region) => ilesDeLaRegion(region.cle).map((ile) => ile.cle));
     expect(nouvelles).toEqual([
-      ["balance", "robot"], ["des", "sondage"], ["escaliers", "boule"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
-      ["rayon"], ["tri", "coeur"], ["chou", "vite"], ["paquet", "cadenas"], ["machine"], ["python", "mbot"],
+      ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
+      ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine"], ["python", "mbot"],
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
@@ -539,9 +541,10 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   const NOUVELLES = REGIONS.slice(3).map((region) => region.cle);
   const cles = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
 
-  it("vingt-deux îles, 229 étapes, chaque île porte le nom de sa ligne et sa région", () => {
-    expect(LIGNES_DE_L_OCEAN).toHaveLength(22);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(229);
+  it("vingt-huit îles, 291 étapes, chaque île porte le nom de sa ligne et sa région", () => {
+    // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire).
+    expect(LIGNES_DE_L_OCEAN).toHaveLength(28);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(291);
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -564,10 +567,16 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     }
   });
 
-  it("chaque île a au moins une étape à jouer, et la première à jouer est ouverte d'emblée", () => {
+  it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
+    const SANS_PRIMAIRE = ["pente", "roue", "tableau", "douzaine", "rouille", "carbone"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
+      if (SANS_PRIMAIRE.includes(ligne.cle)) {
+        expect(aJouer, ligne.cle).toHaveLength(0);
+        for (const episode of ligne.episodes) expect(etats[episode.id], episode.id).toBe("envue");
+        continue;
+      }
       expect(aJouer.length, ligne.cle).toBeGreaterThanOrEqual(1);
       expect(etats[aJouer[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes) {

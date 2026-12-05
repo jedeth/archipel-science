@@ -7,7 +7,7 @@
   déduisent (notions.js, voisinesDeLEtape).
 
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
-  4 décembre 2026. Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  4 décembre 2026, 436 depuis le 6 décembre (six îles sans étape du primaire). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -461,4 +461,30 @@ export const ETAPES = {
   mbot8: ["robot-communique"],
   mbot9: ["robot-communique"],
   mbot10: ["apprentissage-embarque"],
+
+  // ---- Six îles sans étape du primaire, entrées sur la carte le 6 décembre 2026 (leurs lignes viennent d'etapes-en-brume.js)
+  // ---- La pente
+  pente1: ["vitesse-instantanee"], pente2: ["tangente"], pente3: ["nombre-derive"], pente4: ["fonction-derivee"],
+  pente5: ["signe-derivee", "variations"], pente6: ["optimisation"], pente7: ["regles-derivation"], pente8: ["convexite"],
+  pente9: ["integrale-aire"], pente10: ["primitives"], pente11: ["theoreme-fondamental-analyse"],
+  // ---- La grande roue
+  roue1: ["sinus-hauteur", "cosinus-sinus-triangle"], roue2: ["radian"], roue3: ["cercle-trigonometrique"], roue4: ["valeurs-remarquables"],
+  roue5: ["cos2-sin2"], roue6: ["fonction-periodique"], roue7: ["amplitude-periode-phase"], roue8: ["derivee-sin-cos"],
+  roue9: ["nombre-i", "multiplier-c-est-tourner"],
+  // ---- Le grand tableau
+  tableau1: ["atome-presque-vide"], tableau2: ["numero-atomique"], tableau3: ["classification-periodique"], tableau4: ["elements-predits"],
+  tableau5: ["familles-d-elements"], tableau6: ["test-de-flamme"], tableau7: ["couches-electroniques"], tableau8: ["regle-de-l-octet-ions"],
+  tableau9: ["liaison-ionique"], tableau10: ["isotopes"], tableau11: ["electronegativite"],
+  // ---- La douzaine du chimiste
+  douzaine1: ["compter-en-pesant"], douzaine2: ["mole"], douzaine3: ["masse-molaire"], douzaine4: ["concentration-molaire"],
+  douzaine5: ["proportions-reaction"], douzaine6: ["reactif-limitant"], douzaine7: ["tableau-d-avancement"], douzaine8: ["titrage"],
+  douzaine9: ["dosage-par-la-couleur"], douzaine10: ["volume-molaire"],
+  // ---- La rouille et la pile
+  rouille1: ["metal-chasse-metal"], rouille2: ["classement-des-metaux"], rouille3: ["pile-chimie"], rouille4: ["corrosion"],
+  rouille5: ["combustion"], rouille6: ["oxydant-reducteur"], rouille7: ["demi-equations"], rouille8: ["pile-pont-salin"],
+  rouille9: ["electrolyse"], rouille10: ["capacite-d-une-pile"],
+  // ---- Les chaînes de carbone
+  carbone1: ["carbone-quatre-liaisons"], carbone2: ["alcanes"], carbone3: ["isomeres"], carbone4: ["formules-semi-developpee-topologique"],
+  carbone5: ["groupes-caracteristiques"], carbone6: ["esters"], carbone7: ["savon-amphiphile"], carbone8: ["polymeres"],
+  carbone9: ["distillation-fractionnee"], carbone10: ["rendement"], carbone11: ["chiralite"],
 };

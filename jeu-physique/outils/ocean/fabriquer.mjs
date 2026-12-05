@@ -38,7 +38,7 @@ const FICHIERS = [
   "large-1.js", "large-2.js", "large-3.js", "machines.js", "humour.js",
   "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
   "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
-  "college-1.js", "college-2.js", "college-3.js", "college-4.js", "college-5.js", "college-6.js", "college-7.js", "college-8.js", "college-9.js", "college-10.js", "college-11.js", "college-12.js",
+  "college-1.js", "college-2.js", "college-3.js", "college-4.js", "college-5.js", "college-6.js", "college-7.js", "college-8.js", "college-9.js", "college-10.js", "college-11.js", "college-12.js", "college-13.js",
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de

@@ -1,7 +1,8 @@
 /*
   CE QUE TOUCHENT LES ÉTAPES ENCORE DANS LA BRUME
   ===============================================
-  Les 44 îles de l'océan qui ne sont pas encore dessinées sur la carte du jeu ont déjà leurs
+  Les 38 îles de l'océan qui ne sont pas encore dessinées sur la carte du jeu (44 avant le
+  6 décembre 2026 : six îles sans étape du primaire sont sorties de la brume ce jour-là) ont déjà leurs
   étapes dans l'ébauche (outils/ocean/sources, lues par etapesDeLEbauche()). Voici ce que
   chacune touche, dans la même forme qu'etapes.js. Le jour où une île sort de la brume, ses
   lignes passent dans etapes.js telles quelles.
@@ -10,33 +11,9 @@
   étape qui les attend, et lesquelles n'en ont aucune.
 */
 export const ETAPES_EN_BRUME = {
-  // ---- La pente
-  pente1: ["vitesse-instantanee"], pente2: ["tangente"], pente3: ["nombre-derive"], pente4: ["fonction-derivee"],
-  pente5: ["signe-derivee", "variations"], pente6: ["optimisation"], pente7: ["regles-derivation"], pente8: ["convexite"],
-  pente9: ["integrale-aire"], pente10: ["primitives"], pente11: ["theoreme-fondamental-analyse"],
-  // ---- La grande roue
-  roue1: ["sinus-hauteur", "cosinus-sinus-triangle"], roue2: ["radian"], roue3: ["cercle-trigonometrique"], roue4: ["valeurs-remarquables"],
-  roue5: ["cos2-sin2"], roue6: ["fonction-periodique"], roue7: ["amplitude-periode-phase"], roue8: ["derivee-sin-cos"],
-  roue9: ["nombre-i", "multiplier-c-est-tourner"],
   // ---- Les grains de lumière
   grains1: ["effet-photoelectrique"], grains2: ["photon"], grains3: ["niveaux-d-energie"], grains4: ["dualite-onde-particule"],
   grains5: ["cellule-photovoltaique"], grains6: ["vitesse-lumiere-invariante"], grains7: ["dilatation-du-temps"],
-  // ---- Le grand tableau
-  tableau1: ["atome-presque-vide"], tableau2: ["numero-atomique"], tableau3: ["classification-periodique"], tableau4: ["elements-predits"],
-  tableau5: ["familles-d-elements"], tableau6: ["test-de-flamme"], tableau7: ["couches-electroniques"], tableau8: ["regle-de-l-octet-ions"],
-  tableau9: ["liaison-ionique"], tableau10: ["isotopes"], tableau11: ["electronegativite"],
-  // ---- La douzaine du chimiste
-  douzaine1: ["compter-en-pesant"], douzaine2: ["mole"], douzaine3: ["masse-molaire"], douzaine4: ["concentration-molaire"],
-  douzaine5: ["proportions-reaction"], douzaine6: ["reactif-limitant"], douzaine7: ["tableau-d-avancement"], douzaine8: ["titrage"],
-  douzaine9: ["dosage-par-la-couleur"], douzaine10: ["volume-molaire"],
-  // ---- La rouille et la pile
-  rouille1: ["metal-chasse-metal"], rouille2: ["classement-des-metaux"], rouille3: ["pile-chimie"], rouille4: ["corrosion"],
-  rouille5: ["combustion"], rouille6: ["oxydant-reducteur"], rouille7: ["demi-equations"], rouille8: ["pile-pont-salin"],
-  rouille9: ["electrolyse"], rouille10: ["capacite-d-une-pile"],
-  // ---- Les chaînes de carbone
-  carbone1: ["carbone-quatre-liaisons"], carbone2: ["alcanes"], carbone3: ["isomeres"], carbone4: ["formules-semi-developpee-topologique"],
-  carbone5: ["groupes-caracteristiques"], carbone6: ["esters"], carbone7: ["savon-amphiphile"], carbone8: ["polymeres"],
-  carbone9: ["distillation-fractionnee"], carbone10: ["rendement"], carbone11: ["chiralite"],
   // ---- Le nombre impossible
   imaginaire1: ["nombre-i"], imaginaire2: ["forme-algebrique"], imaginaire3: ["plan-complexe"], imaginaire4: ["conjugue"],
   imaginaire5: ["module-argument"], imaginaire6: ["multiplier-c-est-tourner"], imaginaire7: ["forme-exponentielle"],
