@@ -10,7 +10,7 @@ import { ETAPES } from "./contenus/zero.js";
 
 describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles", () => {
-    expect(CARTES).toHaveLength(158);   // 106 du primaire et 52 du collège (les Nombres, les Formes, L'Étincelle, L'Inconnue)
+    expect(CARTES).toHaveLength(168);   // 106 du primaire et 62 du collège (cinq archipels)
     expect(SUR_MESURE).toHaveLength(6);
     expect(ETAPES_DU_MOULE).toHaveLength(100);
     expect(estDuMoule("zero1")).toBe(true);

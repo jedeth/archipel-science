@@ -221,3 +221,27 @@ des îles, 80 cartes sur les vingt-deux dernières îles, 12 cartes air + balanc
 
 **Reste** : la relecture de Jérôme, puis Le Souffle et la Braise (10 cartes : air 6,
 chaud 4), et toujours la forme des fiches du collège.
+
+## 12. Le 5 décembre 2026, le soir : les cartes du collège du Souffle et de la Braise
+
+L'Inconnue validée, Le Souffle et la Braise dans la foulée. Les 10 cartes de ses étapes du
+collège sont dans `jeu-physique/outils/ocean/sources/college-5.js` : six sur « Le poids de
+l'air » (pression = force ÷ surface, le baromètre, la pression dans un liquide, Pascal,
+Boyle-Mariotte, l'altitude), quatre sur « Le chaud et le froid » (les trois transferts, la
+capacité thermique, l'agitation des molécules, le zéro absolu) ; 9 nouvelles, 1 reprise de
+l'ébauche redessinée. 168 cartes, 62 du collège, cinq archipels sur neuf. Rien en ligne.
+
+« Le poids de l'air » a onze cartes pour neuf formes : le défi et le chiffre fou reviennent
+au collège, comme la règle assouplie du § 9 le permet. Trois refs, dans la liste de Jérôme :
+One Piece (l'île des Hommes-Poissons à 10 000 m, « Plus profond, plus fort »), Inoxtag
+(l'Everest au tiers de la pression, « La montagne et le ballon »), La Reine des neiges
+(Elsa et le zéro absolu, « Le froid a un fond »).
+
+Comptes : `ocean.test.js` (168, 62, les deux îles dans « attendu », les refs dans l'ordre
+des îles, 84 cartes sur les vingt-deux dernières îles, 19 cartes air + parts, 18 air +
+balance), `moule.test.js`, `registre.test.js`, `planches.test.js` (« Le poids de l'air » :
+onze cartes, deux feuilles), `essais/jouer_ocean.py`. Photos :
+`/home/molina/essai-college/photographier-souffle.py`.
+
+**Reste** : la relecture de Jérôme, puis Le Mouvement (13 cartes : chute 3, pousser 6,
+ciel 4), et toujours la forme des fiches du collège.
