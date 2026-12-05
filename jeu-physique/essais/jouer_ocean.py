@@ -13,7 +13,7 @@ et imprime True ou False à chaque vérification. Un False désigne ce qui a cha
 Les photos d'écran vont dans essais/vues/ (ocean-*.png).
 
 Pour photographier aussi chaque île de la planche de relecture (trente-deux photos,
-ocean-planche-*.png), de quoi relire les cent soixante-huit dessins un par un :
+ocean-planche-*.png), de quoi relire les cent quatre-vingt-un dessins un par un :
                                        python jouer_ocean.py planche
 
 COMMENT LIRE LE SCRIPT
@@ -86,7 +86,7 @@ try:
         page.wait_for_timeout(600)
         print("  l'océan s'ouvre sur les quatre mers :", "Les quatre mers" in texte() and page.locator("button.mer").count() == 4)
         print("  le compte des îles :", "82 îles sont prévues. 38 ont déjà leur nom, leurs étapes et leurs cartes. 16 sont dessinées sur la carte du jeu, et on joue déjà sur 8." in texte())
-        print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 168" in texte())
+        print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 181" in texte())
         print("  deux mers ouvertes, deux dans la brume :", page.locator("button.mer.fermee").count() == 2)
         print("  pas de fil d'Ariane tout en haut :", page.locator("nav.fil").count() == 0)
         print("  la page tient en largeur :", tient_en_largeur())
@@ -170,7 +170,7 @@ try:
         photo("8-la-carte-gagnee-verso")
         page.keyboard.press("Escape")
         aller("#ocean")
-        print("  l'océan compte la carte :", "Cartes gagnées : 1 sur 168" in texte())
+        print("  l'océan compte la carte :", "Cartes gagnées : 1 sur 181" in texte())
         aller("#ocean-archipel-souffle")
         print("  l'archipel dit « Sur la carte » pour l'île de l'air :", page.locator("button.ile[data-ile=air] .etat.dans-le-jeu").count() == 1 and "1 gagnée" in page.locator("button.ile[data-ile=air]").inner_text())
         photo("9-l-archipel-du-souffle", entiere=True)
@@ -204,7 +204,7 @@ try:
         # Pour tout mesurer d'un coup, on lui demande de tout dessiner.
         page.add_style_tag(content=".planche .ile { content-visibility: visible !important; }")
         page.wait_for_timeout(2500)
-        print("  cent soixante-huit cartes, recto et verso :", page.locator(".planche li[data-etape]").count() == 168 and page.locator(".planche .verso").count() == 168)
+        print("  cent quatre-vingt-une cartes, recto et verso :", page.locator(".planche li[data-etape]").count() == 181 and page.locator(".planche .verso").count() == 181)
         sans_dessin = page.evaluate("[...document.querySelectorAll('.planche li[data-etape]')].filter((li) => li.querySelectorAll('.recto .figure svg > *').length < 3).map((li) => li.dataset.etape)")
         print("  chaque recto a son dessin :", sans_dessin == [], sans_dessin)
         trop_longs = page.evaluate("[...document.querySelectorAll('.planche li[data-etape]')].filter((li) => { const e = li.querySelector('.verso .panneau'); return e.scrollHeight > e.clientHeight + 1; }).map((li) => li.dataset.etape)")

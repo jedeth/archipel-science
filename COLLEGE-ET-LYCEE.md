@@ -245,3 +245,28 @@ onze cartes, deux feuilles), `essais/jouer_ocean.py`. Photos :
 
 **Reste** : la relecture de Jérôme, puis Le Mouvement (13 cartes : chute 3, pousser 6,
 ciel 4), et toujours la forme des fiches du collège.
+
+## 13. Le 5 décembre 2026, tard : les cartes du collège du Mouvement
+
+Le Souffle validé, Le Mouvement dans la foulée, le plus gros des archipels. Les 13 cartes
+de ses étapes du collège sont dans `jeu-physique/outils/ocean/sources/college-6.js` : trois
+sur « La chute » (les nombres impairs de Galilée, le plan incliné, le boulet du mât), six
+sur « Pousser, tirer » (les flèches, poids et masse, action et réaction, les frottements,
+les poulies, le choc des deux balles), quatre sur « Le ciel » (le canon de Newton, la
+gravitation, les marées, la lumière qui met du temps) ; 9 nouvelles, 4 reprises de
+l'ébauche redessinées. L'île du ressort a ses épisodes à elle, hors océan. 181 cartes, 75
+du collège, six archipels sur neuf. Rien en ligne.
+
+Quatre refs, dans la liste de Jérôme : Pirates des Caraïbes (la bouteille lâchée du mât du
+Black Pearl, « Le boulet et le mât »), Dragon Ball (Goku sous cent fois la gravité, « Poids
+n'est pas masse »), Wall-E (l'extincteur, « Le skate et le mur »), Star Wars (« il y a bien
+longtemps, dans une galaxie lointaine », « Les lunes en retard »). Quatre pour 22 cartes.
+
+Comptes : `ocean.test.js` (181, 75, les trois îles dans « attendu », les refs dans l'ordre
+des îles, 97 cartes sur les vingt-deux dernières îles), `moule.test.js`,
+`registre.test.js`, `essais/jouer_ocean.py`. Photos :
+`/home/molina/essai-college/photographier-mouvement.py`.
+
+**Reste** : la relecture de Jérôme, puis Le Hasard et Les Courbes en une fois (4 + 4
+cartes), La Matière (7), Les Réactions (5), Les Ondes (3), la mer des machines (30) ; et
+toujours la forme des fiches du collège.
