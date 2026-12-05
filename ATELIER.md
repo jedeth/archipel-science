@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté le 7. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -21,7 +21,8 @@ Le premier essai est « Les flèches » (pousser 2) : la patinoire. Dans la nuit
 décembre, Jérôme a choisi le scénario B (tout au cran 3) et les cinq autres étapes du collège
 de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis). Le 7 décembre, l'île
 « La chute » a apporté le **monde vu de côté** (§ 3 ter) : la pesanteur, la planche de
-Galilée, le bateau qui avance.
+Galilée, le bateau qui avance ; puis « Le ciel » le **monde d'un astre** (§ 3 quater) : la
+Terre ronde qui attire en 1/d², le canon de Newton.
 
 ## 2. Ce que l'enfant fait
 
@@ -139,6 +140,40 @@ Une petite fonction en tête du fichier de l'île évite de répéter la scène 
   par des virgules. Les scénarios de « La chute » sont dans `contenus/chute.js` (`deCote()`,
   `planchDouce()`, `plancheReglable()`, `bateau()`).
 
+### 3 quater. Le monde d'un astre
+
+```js
+{
+  type: "atelier", monde: "astre", vue: [320, 280],
+  astre: { x: 160, y: 150, r: 64, g: 99, nom: "la Terre" },   // g : la pesanteur à la surface, en px/s²
+  corps: [{ id: "boulet", forme: "disque", x: 160, y: 70, r: 6, classe: "e", nom: "le boulet" }],
+  tir: { corps: "boulet", dx: 1, dy: 0 },                       // le canon ; « vitesse » si pas de réglage
+  reglages: [{ cle: "tir", nom: "Le tir", valeurs: [{ nom: "3 km/s", valeur: 27 }, { nom: "8 km/s", valeur: 72.1 }, …] }],
+  trace: { chaque: 200 },
+  compteur: "pesanteur",                                        // la distance au centre en R, et « g ÷ … »
+  alt: "…",
+}
+```
+
+- **L'astre** attire tout corps libre vers son centre, en 1/d² : à la distance d, la
+  pesanteur vaut g × (r/d)² (`pesanteurDeLAstre`). Il n'y a pas de bords : un boulet lancé
+  trop fort s'en va pour de bon. Ce qui touche l'astre s'y **arrête net** (un boulet retombé
+  ne glisse pas autour de la Terre jusqu'à la cible). Le moteur avance par pas de 1/240 s :
+  une orbite basse tient trois tours à 0,3 pixel près.
+- **Le canon** : le corps du `tir` attend, retenu, dans un canon dessiné sur une montagne ;
+  le bouton **« Tirer »** le lance dans la direction donnée, à la vitesse du réglage `tir`
+  (ou de `tir.vitesse`). On peut aussi l'attraper du doigt et le lancer soi-même. Dans
+  « Le ciel », l'échelle est celle de la vraie Terre : la vitesse d'orbite à 80 pixels du
+  centre, 71,2 px/s, vaut 7,9 km/s (`vitesseDOrbite`), et les réglages disent « 3 km/s »,
+  « 6 km/s », « 8 km/s », « 11 km/s » ; à 11,2 km/s, la vitesse de libération, le boulet
+  s'en va.
+- **La distance** : un réglage `distance` avec `corps` pose un corps libre à tant de rayons
+  du centre, au-dessus de l'astre (tout est remis en place au changement) ; `compteur:
+  "pesanteur"` écrit la distance en R et « g ÷ 4,0 », et dessine la force en flèche (40
+  pixels à la surface, en 1/d² ensuite). « Lâcher » laisse alors tomber le corps.
+- Les scénarios de « Le ciel » sont dans `contenus/ciel.js` (`autourDeLaTerre()`, `canon()`,
+  `pommeEloignee()`) ; les marées y sont un film, la lumière des dessins.
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -159,6 +194,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/DefiDuMoule.svelte` | le défi d'atelier, et son coup de pouce |
 | `src/episodes/moule/contenus/pousser.js` | les six fiches-ateliers de « Pousser, tirer » : `patinoire()`, `poulies()`, `balances()` |
 | `src/episodes/moule/contenus/chute.js` | les deux fiches-ateliers vues de côté de « La chute » : `deCote()`, `planchDouce()`, `plancheReglable()`, `bateau()` |
+| `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -167,13 +203,16 @@ doigt) et affiche la position du premier corps dans `data-position`. Un vrai lan
 par `/home/molina/essai-college/atelier-pousser2.py` ; les cinq autres ateliers de l'île par
 `ateliers-pousser.py` (le mur qui renvoie, l'arrêt sur la moquette, la corde, le choc) ; ceux
 de « La chute » par `ateliers-chute.py` (le compteur, les pentes, le cerceau, le bateau, la
-bouée).
+bouée) ; ceux de « Le ciel » par `ateliers-ciel.py` (les quatre tirs, la cible derrière la
+Terre, la pomme éloignée et son compteur).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
 - De côté, pas de vraie bille qui roule (elle glisse, § 3 ter), pas de résistance de l'air
   réglée pour un parachutiste (`sol.frottement` freine, mais sans vitesse limite calibrée),
   pas de corps qui freine ou accélère (le bateau va à vitesse constante).
+- Autour d'un astre, un seul astre : pas de Soleil et de Terre à la fois (les orbites de
+  Kepler, au lycée, le demanderont), pas de deux corps qui s'attirent entre eux.
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)
   sont un mécanisme à part, sans physique ; une vraie liaison viendra quand une île en aura
   besoin.

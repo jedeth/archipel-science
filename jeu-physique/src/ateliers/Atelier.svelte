@@ -28,7 +28,7 @@
 <script>
   import Matter from "matter-js";
   import { couleur, ENCRE, ENCRE_DOUCE, SOMME, VALEURS_PAR_DEFAUT, COULEURS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer,
-           echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace } from "./atelier.js";
+           echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre } from "./atelier.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -45,10 +45,14 @@
   const PAS = 1000 / 60;         // l'unité de temps des vitesses de matter.js (pixels par 1/60 s)
   // svelte-ignore state_referenced_locally
   const COTE = figure.monde === "cote";      // vu de côté : la pesanteur, un sol en bas
-  // De côté, le moteur avance par pas de 1/240 s : la chute mesurée au compteur colle alors à
-  // d = ½ g t² à 1 cm près (à 1/60 s, l'intégration décale tout d'une demi-image : 6 cm au
-  // lieu de 5 pour le premier dixième de seconde).
-  const PAS_MOTEUR = COTE ? 1000 / 240 : PAS;
+  // svelte-ignore state_referenced_locally
+  const ASTRE = figure.monde === "astre" ? figure.astre : null;   // un astre au milieu, qui attire en 1/d²
+  // De côté et autour d'un astre, le moteur avance par pas de 1/240 s : la chute mesurée au
+  // compteur colle alors à d = ½ g t² à 1 cm près (à 1/60 s, l'intégration décale tout d'une
+  // demi-image : 6 cm au lieu de 5 pour le premier dixième de seconde), et l'orbite tient.
+  const PAS_MOTEUR = COTE || ASTRE !== null ? 1000 / 240 : PAS;
+  // svelte-ignore state_referenced_locally
+  const TIR = ASTRE !== null ? (figure.tir ?? null) : null;   // le canon : un corps, une direction
   const trace = [];              // les marques du premier corps, une toutes les CHAQUE millisecondes
   // svelte-ignore state_referenced_locally
   const POULIES = figure.poulies ?? null;    // le mécanisme à corde, s'il y en a un (atelier.js)
@@ -79,6 +83,7 @@
   let atteint = $state(false);   // l'objectif est-il atteint ?
   // svelte-ignore state_referenced_locally
   let poussePrete = $state((figure.poussees ?? []).length > 0);   // le bouton « Pousser » est-il à prendre ?
+  let tirPret = $state(TIR !== null);        // le bouton « Tirer » est-il à prendre ?
   let sommeVisible = $state(false);
 
   // ---- Les réglages ------------------------------------------------------------------------
@@ -87,10 +92,19 @@
     const rang = (figure.reglages ?? []).findIndex((r) => r.cle === cle && (corps === undefined || r.corps === corps));
     return rang === -1 ? undefined : valeursDe(figure.reglages[rang])[choix[rang]].valeur;
   }
-  let frottement = $derived(valeurChoisie("frottement") ?? figure.sol?.frottement ?? (COTE ? 0 : 0.02));
+  // Vu de dessus, le sol freine un peu par défaut ; de côté et autour d'un astre, rien (pas d'air).
+  let frottement = $derived(valeurChoisie("frottement") ?? figure.sol?.frottement ?? (COTE || ASTRE !== null ? 0 : 0.02));
   let pesanteur = $derived(valeurChoisie("pesanteur") ?? figure.pesanteur ?? 9.8);
   const angleDe = (c) => valeurChoisie("angle", c.id) ?? c.angle ?? 0;
   const vitesseDe = (c) => valeurChoisie("vitesse", c.id) ?? c.vitesse ?? 0;
+  const vitesseDuTir = () => valeurChoisie("tir") ?? TIR?.vitesse ?? 0;
+  // Autour d'un astre, un réglage « distance » pose le CENTRE du corps à tant de rayons du centre
+  // de l'astre, au-dessus (à 1 R, il est à moitié dans le sol : le compteur dit bien « g ÷ 1,0 »).
+  function positionDeDepart(c) {
+    const distance = ASTRE !== null ? valeurChoisie("distance", c.id) : undefined;
+    if (distance === undefined) return { x: c.x, y: c.y };
+    return { x: ASTRE.x, y: ASTRE.y - distance * ASTRE.r };
+  }
 
   // ---- Le monde ---------------------------------------------------------------------------
   // svelte-ignore state_referenced_locally
@@ -102,7 +116,9 @@
     // De côté, le plafond est une vue plus haut : une balle lancée en l'air sort et revient.
     const haut = COTE ? -HAUTEUR : 0, bas = HAUTEUR - SOL;
     const options = { isStatic: true, restitution: COTE ? 0.5 : 0.7, friction: 0 };
-    Composite.add(engine.world, [
+    // Autour d'un astre, pas de bords : l'astre lui-même, rond, est le seul sol.
+    if (ASTRE !== null) Composite.add(engine.world, Bodies.circle(ASTRE.x, ASTRE.y, ASTRE.r, { isStatic: true, restitution: 0.1, friction: 0.5, label: "astre" }, 60));
+    else Composite.add(engine.world, [
       Bodies.rectangle(LARGEUR / 2, haut - epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(LARGEUR / 2, bas + epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(-epaisseur / 2, (haut + bas) / 2, epaisseur, bas - haut + 2 * epaisseur, options),
@@ -115,19 +131,21 @@
     const retenus = new Set();
     for (const c of figure.corps) {
       // La main des poulies se place au bout de la corde, à droite de la poulie fixe.
-      const x = POULIES !== null && c.id === POULIES.main ? positionDeLaMain() : c.x;
+      const depart = positionDeDepart(c);
+      const x = POULIES !== null && c.id === POULIES.main ? positionDeLaMain() : depart.x;
       // Un disque posé sur une planche prend la hauteur qui le fait toucher.
-      const y = c.pose !== undefined ? poseSurLaPlanche({ x, r: c.r }, { ...donnees(c.pose), angle: angleDe(donnees(c.pose)) }) : c.y;
+      const y = c.pose !== undefined ? poseSurLaPlanche({ x, r: c.r }, { ...donnees(c.pose), angle: angleDe(donnees(c.pose)) }) : depart.y;
       const commun = {
         isStatic: c.fixe === true || parLaCorde(c.id),
-        restitution: COTE ? 0.35 : 0.75, friction: COTE ? 0 : 0.02, frictionStatic: 0, frictionAir: frottement,
+        restitution: COTE ? 0.35 : ASTRE !== null ? 0.1 : 0.75, friction: COTE ? 0 : ASTRE !== null ? 0.3 : 0.02, frictionStatic: 0, frictionAir: frottement,
         angle: (angleDe(c) * Math.PI) / 180, label: c.id,
       };
       const corpsMatter = c.forme === "disque"
         ? Bodies.circle(x, y, c.r, commun)
         : Bodies.rectangle(x, y, c.largeur, c.hauteur, { ...commun, chamfer: { radius: 3 } });
       if (c.masse !== undefined && c.fixe !== true) Body.setMass(corpsMatter, c.masse);
-      if (c.tenu === true) { Body.setStatic(corpsMatter, true); retenus.add(c.id); }
+      // Le corps du canon attend le tir, retenu.
+      if (c.tenu === true || (TIR !== null && c.id === TIR.corps)) { Body.setStatic(corpsMatter, true); retenus.add(c.id); }
       corps[c.id] = corpsMatter;
       departs[c.id] = { x, y };
       Composite.add(engine.world, corpsMatter);
@@ -139,6 +157,7 @@
     prochaineMarque = 0;
     atteint = false;
     poussePrete = (figure.poussees ?? []).length > 0;
+    tirPret = TIR !== null;
     sommeVisible = false;
   }
   // La géométrie des poulies : la poulie fixe pend du plafond, à droite de la charge ; la
@@ -161,10 +180,10 @@
   $effect(() => {
     if (COTE) engine.gravity.scale = echelleDeLaPesanteur(pesanteur);
   });
-  // Un réglage d'angle ou de vitesse remet tout en place.
+  // Un réglage d'angle, de vitesse ou de distance remet tout en place.
   function regler(rang, valeur) {
     choix[rang] = valeur;
-    if (["angle", "vitesse"].includes(figure.reglages[rang].cle)) construireLeMonde();
+    if (["angle", "vitesse", "distance"].includes(figure.reglages[rang].cle)) construireLeMonde();
   }
 
   // Le choc : une petite vibration, si le téléphone sait le faire.
@@ -173,8 +192,35 @@
       const a = vitesse(paire.bodyA), b = vitesse(paire.bodyB);
       const choc = Math.hypot(a.x - b.x, a.y - b.y);
       if (choc > 1.5) { try { navigator.vibrate?.(choc > 6 ? 25 : 10); } catch { /* pas de vibreur */ } }
+      // Ce qui touche l'astre s'y arrête net : un boulet retombé ne glisse pas autour de la Terre.
+      if (ASTRE !== null) for (const [moi, autre] of [[paire.bodyA, paire.bodyB], [paire.bodyB, paire.bodyA]]) if (moi.label === "astre" && !autre.isStatic) Body.setStatic(autre, true);
     }
   });
+
+  // ---- L'astre ---------------------------------------------------------------------------
+  // À chaque image, chaque corps libre est tiré vers le centre de l'astre, en 1/d².
+  function attirer() {
+    if (ASTRE === null) return;
+    for (const c of figure.corps) {
+      if (c.fixe === true) continue;
+      const b = corps[c.id];
+      if (b.isStatic) continue;
+      const { a, ux, uy } = pesanteurDeLAstre(ASTRE, b.position);
+      // Le moteur compte les forces en masse × pixels par milliseconde carrée.
+      Body.applyForce(b, b.position, { x: (ux * a * b.mass) / 1e6, y: (uy * a * b.mass) / 1e6 });
+    }
+  }
+  // « Tirer » : le corps du canon part dans la direction du tir, à la vitesse choisie.
+  function tirer() {
+    if (!tirPret) return;
+    const b = corps[TIR.corps];
+    const n = Math.hypot(TIR.dx, TIR.dy);
+    const v = (vitesseDuTir() * PAS) / 1000;
+    Body.setStatic(b, false);
+    tenus = new Set([...tenus].filter((id) => id !== TIR.corps));
+    Body.setVelocity(b, { x: (TIR.dx / n) * v, y: (TIR.dy / n) * v });
+    tirPret = false;
+  }
 
   // ---- Les corps qui avancent tout seuls ----------------------------------------------
   // Le bateau avance de sa vitesse à chaque image et s'arrête au bord de la vue ; le mât, la
@@ -227,7 +273,7 @@
     if (choisi === null) return;
     canevas.setPointerCapture(evenement.pointerId);
     const b = corps[choisi];
-    if (tenus.has(choisi)) { Body.setStatic(b, false); tenus = new Set([...tenus].filter((id) => id !== choisi)); }
+    if (tenus.has(choisi)) { Body.setStatic(b, false); tenus = new Set([...tenus].filter((id) => id !== choisi)); if (TIR !== null && choisi === TIR.corps) tirPret = false; }
     Body.setVelocity(b, { x: 0, y: 0 });
     Body.setAngularVelocity(b, 0);
     tenu = { id: choisi, dx: b.position.x - p.x, dy: b.position.y - p.y, passages: [p], x: b.position.x, y: b.position.y };
@@ -291,6 +337,7 @@
       Body.setVelocity(corps[id], vitesseEmportee(id));
     }
     tenus = new Set();
+    tirPret = false;
   }
   function recommencer() {
     construireLeMonde();
@@ -424,6 +471,45 @@
     if (decor !== "eau") { ctx.lineWidth = 1.2; for (let x = 8; x < LARGEUR; x += 12) { ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 5, y + SOL - 2); ctx.stroke(); } }
     ctx.restore();
   }
+  // L'astre : un disque bleu, et le canon posé là où part son boulet.
+  function dessinerLAstre(ctx) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ASTRE.x, ASTRE.y, ASTRE.r, 0, 2 * Math.PI);
+    ctx.fillStyle = COULEURS.eau; ctx.fill();
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.stroke();
+    // Quelques continents, pour qu'on voie la Terre tourner... non : pour qu'on la reconnaisse.
+    ctx.fillStyle = "#bfe3a8";
+    const k = ASTRE.r / 64;
+    for (const [dx, dy, rx, ry] of [[-20, -12, 18, 12], [16, 8, 14, 18], [-8, 30, 12, 8], [24, -30, 10, 7]]) {
+      ctx.beginPath(); ctx.ellipse(ASTRE.x + dx * k, ASTRE.y + dy * k, rx * k, ry * k, 0.4, 0, 2 * Math.PI); ctx.fill();
+    }
+    if (ASTRE.nom) { ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(ASTRE.nom, ASTRE.x, ASTRE.y + ASTRE.r * 0.55); }
+    if (TIR !== null) {
+      // La montagne et le canon, là où le corps du tir est posé au départ.
+      const d = departs[TIR.corps];
+      const angle = Math.atan2(TIR.dy, TIR.dx);
+      ctx.fillStyle = COULEURS.gris; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(d.x - 14, d.y + 8); ctx.lineTo(d.x, d.y - 2 + 8); ctx.lineTo(d.x + 14, d.y + 8); ctx.lineTo(d.x + 6, ASTRE.y - ASTRE.r + 6); ctx.lineTo(d.x - 6, ASTRE.y - ASTRE.r + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(angle);
+      ctx.fillStyle = ENCRE; ctx.fillRect(-8, -3, 18, 6);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  // Le compteur de pesanteur : la distance du premier corps au centre, en rayons, et « g ÷ … ».
+  function dessinerLaPesanteur(ctx) {
+    const b = corps[figure.corps[0].id];
+    const { rapport, d, ux, uy } = pesanteurDeLAstre(ASTRE, b.position);
+    ctx.save();
+    ctx.textAlign = "right"; ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+    const lignes = ["distance au centre : " + virgule(d / ASTRE.r, 1) + " R", "pesanteur : g ÷ " + virgule(rapport, 1)];
+    lignes.forEach((ligne, rang) => { ctx.strokeText(ligne, LARGEUR - 10, 18 + 17 * rang); ctx.fillText(ligne, LARGEUR - 10, 18 + 17 * rang); });
+    ctx.restore();
+    // La flèche de la force : 40 pixels à la surface, plus courte en 1/d².
+    const L = 40 / rapport;
+    if (L > 3) fleche(ctx, b.position.x, b.position.y, b.position.x + ux * L, b.position.y + uy * L, "#1d5fbf", 2.5);
+  }
   // Le compteur de la trace, en haut à droite : le temps, les écarts, les vitesses.
   function dessinerLeCompteur(ctx) {
     const ecarts = ecartsDeLaTrace(trace).slice(0, 6);
@@ -452,6 +538,7 @@
     ctx.font = "12px system-ui, sans-serif";
     ctx.textAlign = "center";
     if (COTE) dessinerLeSol(ctx);
+    if (ASTRE !== null) dessinerLAstre(ctx);
     // Les cibles : un cercle en pointillés, plein quand l'objectif est atteint.
     for (const cible of figure.cibles ?? []) {
       const ici = positionDeLaCible(cible);
@@ -479,6 +566,7 @@
       ctx.save();
       ctx.translate(b.position.x, b.position.y);
       ctx.rotate(COTE && c.forme === "disque" ? (roulis[c.id] ?? 0) : b.angle);
+      if (ASTRE !== null && c.id === TIR?.corps && tenus.has(c.id)) { ctx.restore(); continue; }   // le boulet attend dans le canon
       ctx.fillStyle = couleur(c.classe ?? (c.fixe ? "gris" : "p"), accent);
       ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
       ctx.beginPath();
@@ -547,7 +635,8 @@
       const { vx, vy } = vitesseDuLancer(tenu.passages);
       if (Math.hypot(vx, vy) > 0.05) fleche(ctx, b.position.x, b.position.y, b.position.x + vx * 60, b.position.y + vy * 60, "#1d5fbf", 2.5);
     }
-    if (figure.compteur) dessinerLeCompteur(ctx);
+    if (figure.compteur === "pesanteur") dessinerLaPesanteur(ctx);
+    else if (figure.compteur) dessinerLeCompteur(ctx);
   }
 
   // ---- La boucle --------------------------------------------------------------------------
@@ -561,7 +650,7 @@
       if (!vivant) return;
       reste += Math.min(100, maintenant - avant);
       avant = maintenant;
-      while (reste >= PAS_MOTEUR) { avantLImage(); avancer(PAS_MOTEUR); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); reste -= PAS_MOTEUR; }
+      while (reste >= PAS_MOTEUR) { avantLImage(); avancer(PAS_MOTEUR); attirer(); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); reste -= PAS_MOTEUR; }
       dessiner();
       requestAnimationFrame(image);
     };
@@ -585,6 +674,9 @@
         {/each}
       </div>
     {/each}
+    {#if TIR !== null}
+      <button type="button" class="principal" disabled={!tirPret} onclick={tirer}>Tirer</button>
+    {/if}
     {#if figure.corps.some((c) => c.tenu === true)}
       <button type="button" class="principal" disabled={tenus.size === 0} onclick={lacherTout}>Lâcher</button>
     {/if}

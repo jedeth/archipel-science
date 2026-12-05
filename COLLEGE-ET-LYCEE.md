@@ -723,3 +723,57 @@ refaire, 112 validables ; 2 892 essais (le flottant du dépôt du journal passe 
 
 **Pas en ligne** : à construire sur l'accord de Jérôme. Îles suivantes proposées, dans le
 même monde de côté : Le ciel (orbites : il faudra une attraction centrale), L'air, Le chaud.
+
+## 28. Le 7 décembre 2026, suite : « Le ciel » au collège, le monde d'un astre
+
+Jérôme : « passe à la prochaine île, on mettra en ligne la prochaine fois ». L'île suivante
+de l'ordre proposé est **Le ciel** : quatre étapes du collège, ciel5 « Le canon sur la
+montagne », ciel6 « La pomme et la Lune », ciel7 « La mer qui monte », ciel8 « Les lunes en
+retard » (ref Star Wars). Les étapes 9 à 11 sont du lycée.
+
+**L'atelier a appris le monde d'un astre** (`monde: "astre"`, ATELIER.md § 3 quater) : une
+Terre ronde au milieu, sans bords, qui attire tout corps libre vers son centre en 1/d²
+(`pesanteurDeLAstre`, force appliquée à chaque image, pas moteur 1/240 s : une orbite basse
+tient trois tours à 0,3 pixel près) ; un **canon** (`tir`, bouton « Tirer », réglage `tir`
+dont les valeurs sont étiquetées en km/s à l'échelle de la vraie Terre : la vitesse d'orbite
+à 80 pixels du centre, 71,2 px/s, vaut 7,9 km/s) ; un réglage **`distance`** qui pose un
+corps à tant de rayons du centre ; un compteur **`pesanteur`** (« distance au centre : 2,0 R »,
+« pesanteur : g ÷ 4,0 », et la force en flèche). Ce qui touche l'astre s'y arrête net :
+mesuré avant d'écrire, un boulet à 7,5 km/s retombait à 111° puis glissait autour de la Terre
+jusqu'à la cible du défi. Deux pièges rencontrés : le frottement de l'air par défaut de la
+patinoire (0,02) s'appliquait aussi à l'astre et faisait retomber tous les tirs (trouvé dans
+Chrome, corrigé : zéro de côté et autour d'un astre) ; les pictos ne connaissent que les
+classes t, p, e, c.
+
+**Les quatre fiches** (`contenus/ciel.js`, `FICHES_DU_COLLEGE` passe à 15) :
+
+- **ciel5** : le canon réglable (3, 6, 8, 11 km/s) et sa trace ; geste 2 le tir à 11,2 km/s
+  sans réglage (la libération) ; geste 3 la Lune qui tombe de 1,4 mm par seconde. Défi
+  d'atelier : la cible derrière la Terre, atteinte à 8 km/s seulement (vérifié par
+  simulation : 7,5 retombe à 111°, 9 passe à 148 px) ; 1 440 ÷ 90 = 16 tours ; piège des
+  astronautes qui flottent.
+- **ciel6** : la pomme à 1, 2, 3 ou 4 R avec le compteur (g ÷ 4, ÷ 9, ÷ 16) et « Lâcher » ;
+  la droite jusqu'à la Lune à 60 R (÷ 3 600, 1,4 mm/s) ; F = G m₁ m₂ ÷ d². Défi 9,8 ÷ 9 ≈ 1,1 ;
+  cocher ; piège de la Lune deux fois plus lourde.
+- **ciel7** : des dessins (`marees()`) et un **film** de 25 images : la Terre vue du pôle Nord
+  tourne en 24 h sous deux bosses tournées vers la Lune, « nous » passons dans une bosse
+  toutes les 12 h ; les trois flèches (eau proche, Terre, eau loin) ; le Soleil aligné
+  (vives-eaux). Défi 6 h + 12 h 25 ≈ 18 h ; cocher ; piège de la Bretagne à l'opposé de la
+  Lune (marée haute).
+- **ciel8** : Rømer et Io (`jupiter()`), le chemin de lumière en plus (300 millions de km, 22
+  min mesurées, 16 min 40 s aujourd'hui), un **tableau** (Lune 1,3 s, Soleil 8 min 20 s,
+  Neptune 4 h, l'étoile voisine 4 ans), regarder dans le passé (Véga 25 ans, Andromède 2,5
+  millions d'années). Défis 384 000 ÷ 300 000 = 1,3 s ; 500 s ≈ 8 min ; piège du Soleil
+  éteint. La ref Star Wars est dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev ciel` joue les huit étapes sans erreur ;
+`/home/molina/essai-college/ateliers-ciel.py` fait les vrais gestes : 3 km/s retombe à 15
+px du canon, 6 km/s à 42 px, 8 km/s est encore à 81 px du centre après 6,5 s (orbite), 11
+km/s à 258 px et s'éloigne ; le défi rate à 6 et 11 km/s et réussit à 8 ; la pomme se pose à
+40, 80, 120, 160 px du centre pour 1 à 4 R (son centre, exactement) et, lâchée de 4 R, tombe
+de 22 px en 2,5 s (½ × 6,2 × 2,5² = 19 au départ, puis la pesanteur grandit en approchant). Photos `essais/vues/atelier-ciel5-*`, `atelier-ciel6-*`. Comptes : 115
+étapes du moule, 121 construites, 177 jouables, 78, 113 à refaire, 116 validables ; 2 901
+essais. Objet « pèse-personne » ajouté au matériel.
+
+**Pas en ligne** : Jérôme a dit qu'on mettrait en ligne la prochaine fois (La chute et Le
+ciel attendent ensemble). Îles suivantes dans l'ordre proposé : L'air, Le chaud.

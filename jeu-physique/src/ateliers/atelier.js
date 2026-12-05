@@ -68,6 +68,29 @@
   pas bien) : elle est seulement DESSINÉE qui tourne. Son mouvement est celui du plan incliné
   sans frottement : d = ½ a t², a = g sin(angle).
 
+  LE MONDE D'UN ASTRE (7 décembre 2026, pour « Le ciel ») : monde: "astre". Un astre rond au
+  milieu attire tout vers son centre, en 1/d² : à la distance d de son centre, la pesanteur
+  vaut g × (r/d)². Pas de bords : un boulet lancé trop fort s'en va pour de bon.
+
+    {
+      type: "atelier", monde: "astre", vue: [320, 280],
+      astre: { x: 160, y: 150, r: 64, g: 99, nom: "la Terre" },   // g : la pesanteur à la surface, en
+                                            // pixels par seconde carrée (99 : une orbite basse en 6 s)
+      corps: [{ id: "boulet", forme: "disque", x: 160, y: 70, r: 5, tenu: true, classe: "e", nom: "le boulet" }],
+      tir: { corps: "boulet", dx: 1, dy: 0, vitesse: 54 },   // le bouton « Tirer » lance ce corps dans cette
+                                            // direction, à « vitesse » pixels par seconde ; un canon
+                                            // est dessiné là où il part
+      reglages: [{ cle: "tir", nom: "Le tir", valeurs: [{ nom: "3 km/s", valeur: 27 }, …] }],   // la vitesse du tir
+                                            // (les noms disent l'échelle de la vraie Terre) ;
+                                            // "distance" avec « corps » : à combien de rayons du
+                                            // centre le corps est posé (tout est remis en place)
+      compteur: "pesanteur",                // en haut à droite : la distance du premier corps au centre
+                                            // en rayons, et la pesanteur « g ÷ … » ; une flèche sur
+                                            // le corps montre la force
+      trace: { chaque: 200 },
+      alt: "…",
+    }
+
   Une poussée est une force pendant un court instant : elle donne au corps un élan dx, dy
   DIVISÉ PAR SA MASSE (une masse de 2 part deux fois moins vite). Deux poussées sur deux
   corps différents (Nour pousse Elias, Elias pousse Nour) se dessinent chacune sur son corps.
@@ -96,8 +119,10 @@ export const PESANTEURS = [
 // Les valeurs qu'un réglage prend s'il ne donne pas les siennes.
 export const VALEURS_PAR_DEFAUT = { frottement: SOLS, pesanteur: PESANTEURS };
 // Les clés de réglage, et ce qu'elles touchent : le monde entier, ou un corps.
-export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse"];
-const REGLAGES_D_UN_CORPS = ["angle", "vitesse"];
+export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance"];
+const REGLAGES_D_UN_CORPS = ["angle", "vitesse", "distance"];
+const REGLAGES_DE_COTE = ["pesanteur", "angle", "vitesse"];
+const REGLAGES_D_UN_ASTRE = ["tir", "distance"];
 // Les sols dessinés du monde de côté.
 export const DECORS = ["gris", "herbe", "eau"];
 
@@ -171,6 +196,28 @@ export function poseSurLaPlanche(disque, planche) {
   const theta = ((planche.angle ?? 0) * Math.PI) / 180;
   const dessus = planche.y + (disque.x - planche.x) * Math.tan(theta) - planche.hauteur / 2 / Math.cos(theta);
   return dessus - disque.r / Math.cos(theta);
+}
+
+/**
+ * La pesanteur d'un astre à une distance de son centre, et la direction vers le centre.
+ * Reçoit : astre, { x, y, r, g } ; position, { x, y } du corps.
+ * Renvoie : { a, ux, uy, rapport } : l'accélération en pixels par seconde carrée, le vecteur
+ *           unitaire vers le centre, et « rapport » = (d / r)², ce par quoi g est divisé.
+ */
+export function pesanteurDeLAstre(astre, position) {
+  const dx = astre.x - position.x, dy = astre.y - position.y;
+  const d = Math.max(1e-6, Math.hypot(dx, dy));
+  const rapport = (d / astre.r) ** 2;
+  return { a: astre.g / rapport, ux: dx / d, uy: dy / d, rapport, d };
+}
+
+/**
+ * La vitesse qu'il faut, à une distance du centre, pour tourner en rond sans tomber ni s'éloigner.
+ * Reçoit : astre, { r, g } ; d, la distance au centre.
+ * Renvoie : des pixels par seconde.
+ */
+export function vitesseDOrbite(astre, d) {
+  return Math.sqrt((astre.g * astre.r * astre.r) / d);
 }
 
 /**
@@ -254,10 +301,16 @@ export function controlerLAtelier(figure) {
   if (!(largeur >= 200 && largeur <= 360 && hauteur >= 120 && hauteur <= 280)) dire("« vue » doit être [largeur de 200 à 360, hauteur de 120 à 280]");
   if (!estUnTexte(figure.alt, 200)) dire("il manque « alt », la description de l'atelier en une phrase");
   if (figure.sol !== undefined && !(estUnNombre(figure.sol.frottement) && figure.sol.frottement >= 0 && figure.sol.frottement <= 0.3)) dire("« sol.frottement » : un nombre de 0 à 0,3");
-  const cote = figure.monde === "cote";
-  if (figure.monde !== undefined && !["dessus", "cote"].includes(figure.monde)) dire("« monde » : « dessus » (rien) ou « cote »");
+  const cote = figure.monde === "cote", astre = figure.monde === "astre";
+  if (figure.monde !== undefined && !["dessus", "cote", "astre"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote » ou « astre »");
   if (figure.pesanteur !== undefined && (!cote || !(estUnNombre(figure.pesanteur) && figure.pesanteur >= 0 && figure.pesanteur <= 30))) dire("« pesanteur » : de 0 à 30 m/s², dans un monde vu de côté");
   if (figure.decor !== undefined && (!cote || !DECORS.includes(figure.decor))) dire("« decor » : « gris », « herbe » ou « eau », dans un monde vu de côté");
+  if (astre !== (figure.astre !== undefined)) dire("« astre » va avec monde: \"astre\", et réciproquement");
+  if (figure.astre !== undefined) {
+    const a = figure.astre;
+    if (!(estUnNombre(a.x) && estUnNombre(a.y) && a.r >= 20 && a.r <= 120 && a.g > 0 && a.g <= 2000)) dire("« astre » : x, y, un rayon de 20 à 120 et une pesanteur g de 0 à 2 000 pixels par seconde carrée");
+    if (a.nom !== undefined && !estUnTexte(a.nom, 24)) dire("« astre.nom » : 24 caractères au plus");
+  }
   const dedans = (x, y) => x >= 0 && x <= largeur && y >= 0 && y <= hauteur;
 
   const corps = figure.corps;
@@ -280,7 +333,7 @@ export function controlerLAtelier(figure) {
       if (c.attrapable !== undefined && typeof c.attrapable !== "boolean") dire("corps « " + c.id + " » : « attrapable » est vrai ou faux");
       // Le monde de côté : la planche penchée, le corps posé ou tenu, le corps qui avance ou qui suit.
       if (c.angle !== undefined && !(c.forme === "boite" && estUnNombre(c.angle) && Math.abs(c.angle) <= 60)) dire("corps « " + c.id + " » : « angle » de −60 à 60 degrés, sur une boîte");
-      if (c.tenu !== undefined && (!cote || typeof c.tenu !== "boolean" || c.fixe === true)) dire("corps « " + c.id + " » : « tenu » est vrai ou faux, sur un corps libre d'un monde vu de côté");
+      if (c.tenu !== undefined && (!(cote || astre) || typeof c.tenu !== "boolean" || c.fixe === true)) dire("corps « " + c.id + " » : « tenu » est vrai ou faux, sur un corps libre d'un monde vu de côté ou d'un astre");
       if (c.vitesse !== undefined && (!cote || c.fixe !== true || !(estUnNombre(c.vitesse) && Math.abs(c.vitesse) <= 300))) dire("corps « " + c.id + " » : « vitesse » de −300 à 300 pixels par seconde, sur un corps fixe d'un monde vu de côté");
     }
     // Ce qui désigne un autre corps se vérifie une fois tous les ids connus.
@@ -311,12 +364,15 @@ export function controlerLAtelier(figure) {
   if (!Array.isArray(reglages) || reglages.length > 2) dire("« reglages » : 2 au plus");
   else for (const r of reglages) {
     if (!REGLAGES.includes(r.cle)) dire("réglage « " + r.cle + " » inconnu (" + REGLAGES.join(", ") + ")");
-    else if (r.cle !== "frottement" && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
+    else if (REGLAGES_DE_COTE.includes(r.cle) && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
+    else if (REGLAGES_D_UN_ASTRE.includes(r.cle) && !astre) dire("réglage « " + r.cle + " » : seulement dans le monde d'un astre");
     if (REGLAGES_D_UN_CORPS.includes(r.cle)) {
       const vise = corps?.find?.((c) => c.id === r.corps);
-      if (!vise || vise.fixe !== true || vise.forme !== "boite") dire("réglage « " + r.cle + " » : « corps » désigne une boîte fixe de l'atelier");
+      if (r.cle === "distance") { if (!vise || vise.fixe === true) dire("réglage « distance » : « corps » désigne un corps libre de l'atelier"); }
+      else if (!vise || vise.fixe !== true || vise.forme !== "boite") dire("réglage « " + r.cle + " » : « corps » désigne une boîte fixe de l'atelier");
       if (r.valeurs === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
     }
+    if (r.cle === "tir" && (figure.tir === undefined || r.valeurs === undefined)) dire("réglage « tir » : il faut un « tir » dans la figure, et ses valeurs");
     if (reglages.filter((autre) => autre.cle === r.cle).length > 1) dire("deux réglages ont la clé « " + r.cle + " »");
     if (!estUnTexte(r.nom, 24)) dire("un réglage n'a pas de nom");
     const valeurs = r.valeurs ?? VALEURS_PAR_DEFAUT[r.cle] ?? [];
@@ -333,8 +389,18 @@ export function controlerLAtelier(figure) {
     }
   }
   if (figure.compteur !== undefined) {
-    if (!["ecarts", "vitesses"].includes(figure.compteur)) dire("« compteur » : « ecarts » ou « vitesses »");
-    if (!trace) dire("« compteur » demande une trace");
+    if (!["ecarts", "vitesses", "pesanteur"].includes(figure.compteur)) dire("« compteur » : « ecarts », « vitesses » ou « pesanteur »");
+    if (figure.compteur === "pesanteur" ? !astre : !trace) dire(figure.compteur === "pesanteur" ? "« compteur: pesanteur » demande un astre" : "« compteur » demande une trace");
+  }
+  // Le tir : un corps libre, une direction, une vitesse (sauf si un réglage la donne).
+  const tir = figure.tir;
+  if (tir !== undefined) {
+    if (!astre) dire("« tir » : seulement dans le monde d'un astre");
+    const vise = corps?.find?.((c) => c.id === tir.corps);
+    if (!vise || vise.fixe === true) dire("« tir.corps » désigne un corps libre de l'atelier");
+    if (!(estUnNombre(tir.dx) && estUnNombre(tir.dy) && Math.hypot(tir.dx, tir.dy) > 0)) dire("« tir » : une direction dx, dy");
+    const regle = reglages.some?.((r) => r.cle === "tir");
+    if (!regle && !(estUnNombre(tir.vitesse) && tir.vitesse > 0 && tir.vitesse <= 1000)) dire("« tir.vitesse » : de 0 à 1 000 pixels par seconde, ou un réglage « tir »");
   }
   const objectif = figure.objectif;
   if (objectif !== undefined) {

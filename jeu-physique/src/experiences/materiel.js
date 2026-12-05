@@ -7,7 +7,7 @@
   arrivant sur l'étape.
 
   Une entrée par étape qui porte un « aRefaire » (98 au 4 décembre 2026, dont 14 avec un
-  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 109 le 7) :
+  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 113 le 7) :
     objets   les clés d'objets.js, dans l'ordre où on les prend ; vide si l'expérience ne
              demande rien qu'on ne porte sur soi ;
     adulte   false, ou la raison en deux mots (« les ciseaux », « l'eau très chaude ») ;
@@ -50,6 +50,10 @@ export const MATERIEL = {
   ciel2: { objets: ["lampe-de-poche", "balle", "piece-sombre"], adulte: false, cadre: "dans le noir" },
   ciel3: { objets: ["lampe-de-poche", "balle", "feutres", "piece-sombre"], adulte: false, cadre: "dans le noir" },
   ciel4: { objets: [], adulte: "107 grands pas dehors", cadre: "dehors" },
+  ciel5: { objets: ["balle", "ficelle"], adulte: false, cadre: "dehors" },
+  ciel6: { objets: ["pese-personne"], adulte: false },
+  ciel7: { objets: ["ecran"], adulte: false, cadre: "sur internet, les horaires d'un port" },
+  ciel8: { objets: [], adulte: false, cadre: "dehors, une nuit d'été sans nuages" },
   circuit1: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques"], adulte: false },
   circuit2: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques", "objets-de-la-maison"], adulte: false },
   circuit3: { objets: ["pile-plate", "deux-ampoules", "fils-electriques"], adulte: false },

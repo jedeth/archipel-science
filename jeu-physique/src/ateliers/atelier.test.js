@@ -1,7 +1,7 @@
 // Les essais de la logique de l'atelier (atelier.js) : les calculs, et le contrôle d'une fiche.
 import { describe, it, expect } from "vitest";
 import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS, PESANTEURS,
-         echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace } from "./atelier.js";
+         echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre, vitesseDOrbite } from "./atelier.js";
 import { controlerLaFigure, controlerLeDefi, jugerLeDefi } from "../episodes/moule/moule.js";
 
 const PATINOIRE = {
@@ -221,5 +221,73 @@ describe("le contrôle d'un atelier vu de côté", () => {
     expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "angle", nom: "La pente", valeurs: PENTE.reglages[0].valeurs }] })).toContainEqual(expect.stringContaining("corps"));
     expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "angle", corps: "planche", nom: "La pente" }] })).toContainEqual(expect.stringContaining("valeurs"));
     expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "pesanteur", nom: "A" }, { cle: "pesanteur", nom: "B" }] })).toContainEqual(expect.stringContaining("deux réglages"));
+  });
+});
+
+// ---- Le monde d'un astre (7 décembre 2026, « Le ciel ») -----------------------------------
+const TERRE = { x: 160, y: 150, r: 64, g: 99, nom: "la Terre" };
+const CANON = {
+  type: "atelier", monde: "astre", vue: [320, 280], astre: TERRE,
+  corps: [{ id: "boulet", forme: "disque", x: 160, y: 70, r: 6, classe: "e", nom: "le boulet" }],
+  cibles: [{ id: "arriere", x: 160, y: 230, r: 14, nom: "la cible" }],
+  tir: { corps: "boulet", dx: 1, dy: 0 },
+  reglages: [{ cle: "tir", nom: "Le tir", valeurs: [{ nom: "3 km/s", valeur: 27 }, { nom: "8 km/s", valeur: 72 }] }],
+  trace: { chaque: 200 },
+  objectif: { corps: "boulet", cible: "arriere", mode: "passer" },
+  alt: "Le canon de Newton.",
+};
+const POMME = {
+  type: "atelier", monde: "astre", vue: [320, 280], astre: { x: 160, y: 232, r: 40, g: 99 },
+  corps: [{ id: "pomme", forme: "disque", x: 160, y: 186, r: 6, tenu: true, classe: "rouge" }],
+  reglages: [{ cle: "distance", corps: "pomme", nom: "Distance", valeurs: [{ nom: "1 R", valeur: 1 }, { nom: "2 R", valeur: 2 }] }],
+  compteur: "pesanteur",
+  alt: "La pomme qu'on éloigne.",
+};
+
+describe("les calculs du monde d'un astre", () => {
+  it("attire vers le centre en un sur d²", () => {
+    const surface = pesanteurDeLAstre(TERRE, { x: 160, y: 150 - 64 });
+    expect(surface.a).toBeCloseTo(99, 5);
+    expect(surface.rapport).toBeCloseTo(1, 5);
+    expect(surface.ux).toBeCloseTo(0, 5);
+    expect(surface.uy).toBeCloseTo(1, 5);      // vers le bas, donc vers le centre
+    const double = pesanteurDeLAstre(TERRE, { x: 160 + 128, y: 150 });
+    expect(double.a).toBeCloseTo(99 / 4, 5);
+    expect(double.rapport).toBeCloseTo(4, 5);
+    expect(double.ux).toBeCloseTo(-1, 5);
+    expect(pesanteurDeLAstre(TERRE, { x: 160, y: 150 }).a).toBeLessThan(Infinity);   // au centre même, rien n'explose
+  });
+
+  it("connaît la vitesse d'orbite : plus loin, plus lent", () => {
+    // v² = g r² / d : à la surface, v = √(g r).
+    expect(vitesseDOrbite(TERRE, 64)).toBeCloseTo(Math.sqrt(99 * 64), 5);
+    expect(vitesseDOrbite(TERRE, 80)).toBeCloseTo(71.2, 1);
+    expect(vitesseDOrbite(TERRE, 256)).toBeCloseTo(vitesseDOrbite(TERRE, 64) / 2, 5);
+  });
+});
+
+describe("le contrôle d'un atelier autour d'un astre", () => {
+  it("accepte le canon de Newton et la pomme qu'on éloigne", () => {
+    expect(controlerLAtelier(CANON)).toEqual([]);
+    expect(controlerLaFigure(CANON)).toEqual([]);
+    expect(controlerLAtelier(POMME)).toEqual([]);
+    expect(controlerLAtelier({ ...CANON, reglages: undefined, tir: { ...CANON.tir, vitesse: 54 } })).toEqual([]);
+  });
+
+  it("refuse un astre sans monde, un monde sans astre, un tir ou un compteur hors d'un astre", () => {
+    expect(controlerLAtelier({ ...PATINOIRE, astre: TERRE })).toContainEqual(expect.stringContaining("astre"));
+    expect(controlerLAtelier({ ...CANON, astre: undefined })).toContainEqual(expect.stringContaining("astre"));
+    expect(controlerLAtelier({ ...CANON, astre: { ...TERRE, r: 500 } })).toContainEqual(expect.stringContaining("rayon"));
+    expect(controlerLAtelier({ ...PATINOIRE, tir: { corps: "palet", dx: 1, dy: 0, vitesse: 10 } })).toContainEqual(expect.stringContaining("tir"));
+    expect(controlerLAtelier({ ...PATINOIRE, compteur: "pesanteur" })).toContainEqual(expect.stringContaining("pesanteur"));
+    expect(controlerLAtelier({ ...PATINOIRE, reglages: [{ cle: "tir", nom: "T", valeurs: [{ nom: "a", valeur: 1 }, { nom: "b", valeur: 2 }] }] })).toContainEqual(expect.stringContaining("astre"));
+  });
+
+  it("refuse un tir mal écrit et un réglage de distance sur un corps fixe", () => {
+    expect(controlerLAtelier({ ...CANON, tir: { corps: "fantome", dx: 1, dy: 0 } })).toContainEqual(expect.stringContaining("tir.corps"));
+    expect(controlerLAtelier({ ...CANON, tir: { corps: "boulet", dx: 0, dy: 0 } })).toContainEqual(expect.stringContaining("direction"));
+    expect(controlerLAtelier({ ...CANON, reglages: undefined, tir: { corps: "boulet", dx: 1, dy: 0 } })).toContainEqual(expect.stringContaining("tir.vitesse"));
+    expect(controlerLAtelier({ ...CANON, reglages: [{ cle: "tir", nom: "Le tir" }] })).toContainEqual(expect.stringContaining("valeurs"));
+    expect(controlerLAtelier({ ...POMME, reglages: [{ ...POMME.reglages[0], corps: "nulle-part" }] })).toContainEqual(expect.stringContaining("distance"));
   });
 });

@@ -106,6 +106,7 @@ export const OBJETS = {
   "mousquetons-ou-poulies": ["deux mousquetons ou deux poulies de bricolage", "outils"],
   "sac-de-courses": ["un sac de courses rempli", "cuisine"],
   "pese-personne": ["un pèse-personne", "bain"],
+  "pese-personne": ["le pèse-personne", "bain"],
   "ascenseur": ["un ascenseur", "dehors"],
   "fil": ["un fil", "outils"],
   "pile-plate": ["une pile plate de 4,5 V", "magasin"],
