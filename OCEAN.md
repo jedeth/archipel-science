@@ -6,6 +6,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
 Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
+Note du 5 décembre 2026, après-midi : **les 9 cartes du collège de l'archipel « L'Étincelle »** sont écrites au cran 2 (`outils/ocean/sources/college-3.js`), les Formes ayant été validées entre-temps. L'océan compte 150 cartes, dont 44 du collège. Trois refs de plus : Jurassic Park, Minecraft, Retour vers le futur. Voir `COLLEGE-ET-LYCEE.md`, § 10.
 Note du 5 décembre 2026 : **les 12 cartes du collège de l'archipel « Les Formes » sont écrites au cran 2** (`outils/ocean/sources/college-2.js`), en attente de la relecture de Jérôme. L'océan compte 141 cartes. Quatre d'entre elles portent une **ref** de culture populaire (Tetris, Indiana Jones, Jules Verne, le code Konami) : première application de la règle du § 5. Voir `COLLEGE-ET-LYCEE.md`, § 9.
 Note du 4 décembre 2026 : **les 38 îles préparées sont dessinées sur la carte et on joue sur chacune.** Les 106 cartes du primaire peuvent toutes se gagner. Cent étapes sont jouées par un écran commun, le moule : voir `MOULE.md` et `CARTE-MAQUETTE.md`, section 16. Les étapes du collège et du lycée restent en construction.
 
@@ -117,7 +118,7 @@ Chaque carte du primaire a un recto et un verso.
 
 Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
 
-**Pour relire toutes les cartes d'un coup** (141 au 5 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Pour relire toutes les cartes d'un coup** (150 au 5 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
 
 ## 6. Comment c'est fait
 
@@ -159,7 +160,7 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
 
 - **Deux cartes pour « Le verre retourné ».** L'épisode offre déjà une « carte souvenir » à sa dernière page. L'océan a la sienne, dessinée autrement. Il faudra n'en garder qu'une, ou dire ce qui les distingue.
 - **Les faits des cartes** viennent de l'ébauche. Les anecdotes d'histoire et les chiffres sont à recouper avant toute impression.
-- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres et les 12 des Formes le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
+- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres, les 12 des Formes et les 9 de L'Étincelle le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
 
 ## 9. La suite
 

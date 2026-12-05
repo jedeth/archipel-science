@@ -175,3 +175,27 @@ Ce qui a changé dans le jeu :
 
 **Reste** : la relecture de Jérôme (planche publiée le jour même), puis l'archipel suivant
 de l'ordre du § 4 (L'Étincelle, 9 cartes), et toujours la forme des fiches du collège.
+
+## 10. Le 5 décembre 2026, l'après-midi : les cartes du collège de L'Étincelle
+
+Jérôme a validé les Formes (« ok pour les cartes ») et demandé L'Étincelle dans la foulée.
+Les 9 cartes de ses étapes du collège sont écrites au cran 2 dans
+`jeu-physique/outils/ocean/sources/college-3.js` : 7 nouvelles, 2 reprises de l'ébauche
+(« Le frein », « Bouger pour allumer », redessinées). Six sur « Le circuit » (intensité,
+tension, loi d'Ohm, puissance et énergie, effet Joule, la pile), trois sur « L'aimant »
+(Ørsted, le moteur, l'induction). L'océan compte 150 cartes, 44 du collège. Rien en ligne.
+
+Trois refs, toutes dans la liste cochée par Jérôme : Jurassic Park (la clôture de 10 000 V,
+« La hauteur de chute »), Minecraft (le signal de redstone qui perd 1 par bloc, « Le
+frein »), Retour vers le futur (1,21 gigawatt, puissance contre énergie, « La facture »).
+Les univers que les enfants ne connaissent pas, d'après sa liste : Hunger Games, Phinéas et
+Ferb / Gravity Falls, Tour de France / F1, Panini. Jules Verne n'y figurait pas : la carte
+« Le tour du monde » tient sans lui, Tintin et son méridien de Paris restent en réserve.
+
+Comptes : `ocean.test.js` (150, 44, les deux îles dans « attendu », les trois refs dans la
+liste, 72 cartes sur les vingt-deux dernières îles), `moule.test.js`, `registre.test.js`,
+`planches.test.js` (« Le circuit » passe à neuf cartes, deux feuilles), `essais/jouer_ocean.py`.
+Photos : `/home/molina/essai-college/photographier-etincelle.py`.
+
+**Reste** : la relecture de Jérôme, puis L'Inconnue (8 cartes : balance 5, robot 3), et
+toujours la forme des fiches du collège, qui conditionne le registre.
