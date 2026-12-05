@@ -270,3 +270,34 @@ des îles, 97 cartes sur les vingt-deux dernières îles), `moule.test.js`,
 **Reste** : la relecture de Jérôme, puis Le Hasard et Les Courbes en une fois (4 + 4
 cartes), La Matière (7), Les Réactions (5), Les Ondes (3), la mer des machines (30) ; et
 toujours la forme des fiches du collège.
+
+## 14. Le 5 décembre 2026, dans la nuit : les cartes du collège du Hasard et des Courbes
+
+Le Mouvement validé, deux petits archipels en une fois. Les 8 cartes de leurs étapes du
+collège sont dans `jeu-physique/outils/ocean/sources/college-7.js` : deux sur « Les dés »
+(l'arbre des possibles, la pièce sans mémoire), deux sur « Le sondage » (l'écart-type,
+corrélation et cause), une sur « Les escaliers » (la suite géométrique), trois sur « La
+boule de neige » (la croissance exponentielle, le temps de doublement, la demi-vie) ;
+7 nouvelles, 1 reprise de l'ébauche redessinée (« Les intérêts des intérêts », l'échiquier
+du riz). 189 cartes, 83 du collège, huit archipels sur neuf. Rien en ligne.
+
+**Deux îles restent dans la brume** : « La pente » (deux étapes du collège, « Le compteur de
+vitesse » et « Le zoom qui redresse ») et « La grande roue » (« La nacelle ») n'ont aucune
+carte du primaire, donc pas de place dans le jeu aujourd'hui. Leurs trois cartes du collège
+sont à écrire le jour où l'on décide qu'une île peut s'ouvrir directement au collège.
+
+Deux refs, dans la liste de Jérôme : Pokémon (une chance sur 4 096 d'un Pokémon chromatique,
+la même à chaque rencontre, « La pièce sans mémoire »), Marvel (Thanos qui claque des doigts
+toutes les cinq heures et ne vide jamais la Terre, « La moitié, toujours la moitié »). Deux
+pour 8 cartes. Les chiffres vérifiés : la feuille pliée 42 fois (0,1 mm × 2⁴² ≈ 440 000 km,
+record de douze plis), les 2⁶⁴ − 1 grains de l'échiquier (≈ 1,8 × 10¹⁹, des siècles de
+récoltes), la règle de 70 (ln 2 ≈ 0,69), la demi-vie de la caféine (≈ 5 h), 8 milliards ÷ 2³⁰ ≈ 7.
+
+Comptes : `ocean.test.js` (189, 83, les quatre îles dans « attendu », les refs dans l'ordre
+des îles, 105 cartes sur les vingt-deux dernières îles), `moule.test.js`,
+`registre.test.js`, `essais/jouer_ocean.py`. Photos :
+`/home/molina/essai-college/photographier-hasard.py`.
+
+**Reste** : la relecture de Jérôme, puis La Matière (7), Les Réactions (5), Les Ondes (3),
+la mer des machines (30) ; les trois cartes de « La pente » et « La grande roue » ; et
+toujours la forme des fiches du collège.
