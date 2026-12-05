@@ -364,3 +364,30 @@ Comptes : `ocean.test.js` (201, 95, « attendu » avec chou et vite, les refs da
 
 **Reste** : la relecture de Jérôme, puis Les Ondes (3), la mer des machines (30) ; les
 cartes des six îles sans primaire ; et toujours la forme des fiches du collège.
+
+## 17. Le 5 décembre 2026, dans la nuit, pour finir : les cartes du collège des Ondes
+
+Les Réactions validées, Les Ondes et la Lumière pour clore la mer d'école. Les 3 cartes de
+ses étapes du collège sont dans `jeu-physique/outils/ocean/sources/college-10.js`, toutes
+sur « Le rayon » (le foyer d'une lentille, l'image renversée, la vitesse de la lumière).
+Toutes nouvelles. 204 cartes, 98 du collège. Rien en ligne.
+
+**La mer d'école est couverte** : ses onze archipels ont leurs cartes du collège, une par
+étape « C » de chaque île qui a une carte du primaire. Six îles n'en ont pas et gardent leurs
+étapes du collège sans carte : La pente (2), La grande roue (1), Le grand tableau (6), La
+douzaine du chimiste (1), La rouille et la pile (4), Les chaînes de carbone (à compter).
+Reste la mer des machines (machine 3, python 5, mbot 4, « on attend » pour mBot).
+
+Une ref, dans la liste de Jérôme : Lucky Luke (son ombre va à 300 000 km/s, « Huit minutes
+de retard »). Une pour 3 cartes. Chiffres vérifiés : 1,3 s de la Lune, 8 min du Soleil,
+4 ans de Proxima ; Fizeau en 1849, Montmartre–Suresnes, 8,6 km ; sept tours et demi de Terre
+par seconde. Le tracé de « L'image à l'envers » est construit pour de vrai : distance focale
+50, objet à 110, image à 90 de l'autre côté, un peu plus petite.
+
+Comptes : `ocean.test.js` (204, 98, « attendu » avec rayon, les refs dans l'ordre des îles,
+120 cartes sur les vingt-deux dernières îles), `moule.test.js`, `registre.test.js`,
+`essais/jouer_ocean.py`. Photos : `/home/molina/essai-college/photographier-ondes.py`.
+
+**Reste** : la relecture de Jérôme ; la mer des machines (30) ; les cartes des six îles sans
+primaire, si l'on décide qu'une île peut s'ouvrir au collège ; et toujours la forme des
+fiches du collège, qui conditionne le registre et les 98 fiches.
