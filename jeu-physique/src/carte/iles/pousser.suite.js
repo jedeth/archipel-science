@@ -4,7 +4,6 @@
 */
 export const RESUMES = {
   // Étape 2, « Les flèches »
-  pousser2: "Deux enfants poussent le même palet sur la glace : l'un vers le nord, l'autre vers l'est, aussi fort l'un que l'autre. Dessine chaque poussée par une flèche. De quel côté le palet part-il ?",
   // Étape 3, « Poids n'est pas masse »
   pousser3: "Tu emportes sur la Lune un sac de 1 kg de farine, une balance à plateaux et une balance à ressort. Le sac contient toujours autant de farine. Pourtant, un des deux appareils ne dit plus la même chose. Lequel, et pourquoi ?",
   // Étape 4, « Plus lourd, plus dur à lancer »

@@ -42,7 +42,7 @@ for (const ile of iles) {
         for (const erreur of erreurs) dire(nom + " : " + erreur);
         if (erreurs.length === 0) {
           fiche.defis.forEach((defi, rang) => {
-            const bonne = { choix: defi.bonne, nombre: String(defi.attendu), ranger: defi.ordre, cocher: defi.bonnes }[defi.type];
+            const bonne = { choix: defi.bonne, nombre: String(defi.attendu), ranger: defi.ordre, cocher: defi.bonnes, atelier: { atteint: true } }[defi.type];
             if (!jugerLeDefi(defi, bonne).juste) dire(nom + ", défi " + (rang + 1) + " : la bonne réponse n'est pas jugée juste");
           });
         }

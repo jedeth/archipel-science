@@ -14,13 +14,13 @@ describe("les étapes en construction", () => {
   });
 
 
-  it("une étape se joue dès qu'elle a une carte du primaire, ou une carte du collège et sa fiche : cent neuf étapes, et treize îles sans rien à jouer", () => {
+  it("une étape se joue dès qu'elle a une carte du primaire, ou une carte du collège et sa fiche : cent dix étapes, et treize îles sans rien à jouer", () => {
     // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape. Le 6, six îles
     // sans étape du primaire sont entrées sur la carte : leur liste est vide. Le même jour, les
-    // deux étapes du collège des dés et la quatrième de la chute ont reçu leur fiche : 106 + 3.
+    // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(109);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(110);
   });
 
   it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
@@ -53,18 +53,19 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("deux îles ont un trou : « Pousser, tirer » joue la 1 et la 7, « Le cœur de l'atome » la 2 seulement", () => {
-    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser7"]);
+  it("deux îles ont un trou : « Pousser, tirer » joue la 1, la 2 et la 7, « Le cœur de l'atome » la 2 seulement", () => {
+    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser2", "pousser7"]);
     expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur2"]);
-    expect(estEnConstruction("pousser2")).toBe(true);
+    expect(estEnConstruction("pousser2")).toBe(false);
+    expect(estEnConstruction("pousser3")).toBe(true);
     expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 165 étapes à jouer sur 507 dessinées", () => {
+  it("le jeu compte 166 étapes à jouer sur 507 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
-    // et les 3 du collège qui ont leur fiche.
+    // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(165);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(166);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {
@@ -96,12 +97,12 @@ describe("les étapes en construction", () => {
     expect(apresCinq.air6).toBe("envue");
   });
 
-  it("une étape construite s'ouvre par-dessus un chantier : la 7 de « Pousser, tirer » après la 1", () => {
+  it("une étape construite s'ouvre par-dessus un chantier : la 7 de « Pousser, tirer » après la 2", () => {
     const auDebut = etatsDuJeu([]);
     expect(auDebut.pousser1).toBe("ouvert");
     expect(auDebut.pousser7).toBe("envue");
-    const apres = etatsDuJeu(["pousser1"]);
-    expect(apres.pousser2).toBe("envue");
+    const apres = etatsDuJeu(["pousser1", "pousser2"]);
+    expect(apres.pousser3).toBe("envue");
     expect(apres.pousser7).toBe("ouvert");
     // Sur « Le cœur de l'atome », la seule étape à jouer est la deuxième : elle est ouverte d'emblée.
     expect(auDebut.coeur1).toBe("envue");

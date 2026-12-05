@@ -12,7 +12,9 @@
     "film"    : une suite de dessins libres, qu'on fait défiler (6 décembre 2026, pour le
                 collège) : un bouton lit le film, un curseur le fait avancer image par
                 image. Il ne démarre jamais seul : la première image est une figure comme
-                les autres, et le joueur décide.
+                les autres, et le joueur décide ;
+    "atelier" : une scène qu'on manipule du doigt, dans un moteur physique (src/ateliers,
+                6 décembre 2026 au soir). Dessinée par Atelier.svelte, pas ici.
 
   LES COULEURS ne sont jamais écrites dans la fiche. Elle donne des CLASSES ("p" : plein,
   de la couleur de l'île ; "t" : un trait ; "rouge"…), et c'est ici qu'elles prennent leur
@@ -27,10 +29,12 @@
 -->
 <script>
   import { ecrireLeNombre } from "./moule.js";
+  import Atelier from "../../ateliers/Atelier.svelte";
 
   let {
     figure,                      // la figure de la fiche, ou null : rien n'est dessiné
-    accent = "var(--action)"     // la couleur de l'île
+    accent = "var(--action)",    // la couleur de l'île
+    auObjectif = null            // pour un atelier : appelée quand son objectif est atteint
   } = $props();
 
   // Un nombre calculé peut traîner des miettes (0,30000000004) : on les balaie.
@@ -282,6 +286,9 @@
           {/each}
         </tbody>
       </table>
+
+    {:else if figure.type === "atelier"}
+      <Atelier {figure} accent={accent.startsWith("var(") ? "#1d5fbf" : accent} {auObjectif} />
 
     {:else if figure.type === "film"}
       <div class="film">

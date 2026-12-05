@@ -102,12 +102,16 @@ Place la bonne réponse du pari tantôt en a, tantôt en b, tantôt en c.
 
 // Cocher les bons éléments parmi 3 à 6. Au moins un bon, et pas tous.
 { type: "cocher", consigne: "…", elements: [{ id: "a", texte: "…" }, …], bonnes: ["a", "c"], reussi: "…", rate: "…" }
+
+// Jouer dans un atelier (6 décembre 2026 au soir) : la figure est un atelier avec un objectif ;
+// réussi quand l'objectif est atteint ; « rate » est le coup de pouce. Voir ATELIER.md.
+{ type: "atelier", consigne: "…", figure: { type: "atelier", …, objectif: { corps: "palet", cible: "but" } }, reussi: "…", rate: "…" }
 ```
 
 `figure` est facultatif dans un défi. `rate` donne un coup de pouce sans donner la réponse.
 Varie les sortes de défi dans une même étape quand la notion s'y prête.
 
-### Les six sortes de figure
+### Les sept sortes de figure
 
 Toutes portent un `alt` : la description du dessin pour qui ne le voit pas.
 
@@ -139,6 +143,12 @@ Toutes portent un `alt` : la description du dessin pour qui ne le voit pas.
 //    seul : la première image est une figure comme les autres. Écris les images avec une petite
 //    fonction (voir imageDeChute() dans chute.js), jamais à la main.
 { type: "film", vue: [300, 250], duree: 4000, images: ["<circle …/>", "<circle …/>", …], legendes: ["t = 0,00 s", …], alt: "…" }
+```
+
+```js
+// 7. Un atelier (6 décembre 2026 au soir) : une scène qu'on manipule du doigt, dans un moteur
+//    physique. Voir ATELIER.md, à la racine du dépôt.
+{ type: "atelier", vue: [320, 220], sol: { frottement: 0.002 }, corps: [{ id: "palet", forme: "disque", x: 160, y: 110, r: 16, classe: "p", nom: "le palet" }], alt: "…" }
 ```
 
 Le film sert à montrer un **mouvement** (une chute, une onde, une orbite) ou une **grandeur
@@ -295,7 +305,15 @@ et le curseur la fait avancer image par image.
   `carte.test.js`, `ocean.test.js`, `defis-du-moule.test.js`, `experiences.test.js`.
 - Le vérificateur et `jouer_moule.py` n'ont rien à apprendre : ils lisent `ETAPES_DU_MOULE`.
 
-### Ce que Jérôme a décidé (6 décembre 2026)
+### Le soir du 6 décembre : le cran 3 devient la règle, et l'atelier arrive
+
+En voyant ces prototypes, Jérôme a demandé où étaient passées les animations 2D et 3D des
+premières îles, et a tranché : **la physique et la chimie du collège se jouent dans des
+ateliers** (`ATELIER.md`). Le troisième prototype, « Les flèches » (pousser 2), est le
+premier : un palet qu'on lance du doigt sur la glace. Un atelier est une figure de plus
+(§ 3, figure 7) et une sorte de défi de plus (le défi « atelier »).
+
+### Ce que Jérôme a décidé (6 décembre 2026, l'après-midi)
 
 1. **Un deuxième prototype** sur une étape de physique avec un calcul : oui. Et **une
    capacité d'animation des graphiques et schémas** : c'est le film (§ 3, figure 6), essayé

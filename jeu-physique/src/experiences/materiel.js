@@ -81,6 +81,7 @@ export const MATERIEL = {
   plein4: { objets: ["feuille", "bol", "crayon", "ciseaux"], adulte: "les ciseaux" },
   plein5: { objets: ["sucre-en-morceaux"], adulte: false },
   plein6: { objets: ["bouteille-un-litre", "saladier", "casserole"], adulte: false, cadre: "au-dessus de l'évier" },
+  pousser2: { objets: ["boite", "ficelle"], adulte: false },
   pousser1: { objets: ["pieces-de-monnaie", "tapis-et-table", "regle", "feuille"], adulte: false },
   pousser7: { objets: ["regle-plate", "crayon", "pieces-de-monnaie"], adulte: false },
   python1: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },

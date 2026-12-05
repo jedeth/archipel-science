@@ -3,10 +3,12 @@
   ==================
   Un des trois défis de « À toi ». La fiche dit de quelle sorte il est :
 
-    "choix"  : une question, quelques réponses, une seule est juste ;
-    "nombre" : le joueur écrit un nombre ;
-    "ranger" : il touche des éléments dans le bon ordre ;
-    "cocher" : il coche tous ceux qui conviennent.
+    "choix"   : une question, quelques réponses, une seule est juste ;
+    "nombre"  : le joueur écrit un nombre ;
+    "ranger"  : il touche des éléments dans le bon ordre ;
+    "cocher"  : il coche tous ceux qui conviennent ;
+    "atelier" : il joue (lance un palet dans une cible) ; l'atelier dit quand c'est réussi,
+                et un bouton donne un coup de pouce (6 décembre 2026).
 
   Ce composant montre le défi et recueille la réponse. Il ne décide pas si elle est juste :
   c'est jugerLeDefi (moule.js), une fonction sans écran, donc facile à vérifier.
@@ -57,6 +59,15 @@
     verdict = null;
   }
 
+  // ---- « atelier » ----------------------------------------------------------------------
+  function objectifAtteint() {
+    verdict = jugerLeDefi(defi, { atteint: true });
+  }
+  function coupDePouce() {
+    if (reussi) return;
+    verdict = jugerLeDefi(defi, { atteint: false });
+  }
+
   // ---- « ranger » -----------------------------------------------------------------------
   function toucherPourRanger(id) {
     if (reussi || touches.includes(id)) return;
@@ -80,7 +91,7 @@
 </script>
 
 <CadreDeDefi {rang} consigne={defi.consigne} {verdict} {auSuivant}>
-  <Figure figure={defi.figure ?? null} {accent} />
+  <Figure figure={defi.figure ?? null} {accent} auObjectif={defi.type === "atelier" ? objectifAtteint : null} />
 
   {#if defi.type === "choix"}
     <Choix reponses={defi.reponses} choisie={choisi === null ? null : { id: choisi }} bloque={reussi}
@@ -112,6 +123,11 @@
     </div>
     {#if touches.length > 0 && !reussi}
       <button class="bouton-secondaire effacer" onclick={effacer}>Effacer</button>
+    {/if}
+
+  {:else if defi.type === "atelier"}
+    {#if !reussi}
+      <button class="bouton-secondaire effacer" onclick={coupDePouce}>Un coup de pouce</button>
     {/if}
 
   {:else if defi.type === "cocher"}

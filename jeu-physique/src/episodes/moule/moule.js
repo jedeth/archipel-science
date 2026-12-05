@@ -1,6 +1,10 @@
 /*
   LE MOULE — LES RÈGLES D'UNE ÉTAPE ÉCRITE EN DONNÉES
   ===================================================
+  Depuis le 6 décembre 2026 au soir, une figure peut être un ATELIER (src/ateliers) : un
+  corps qu'on lance du doigt dans un moteur physique. Un défi « atelier » est réussi quand
+  l'objectif de l'atelier est atteint.
+
   Les cinq premières étapes de l'île « Les parts du gâteau » ont été codées à la main, écran
   par écran. Pour ouvrir les cent autres étapes du primaire (4 décembre 2026), on a gardé le
   même déroulé, mais on l'a rendu GÉNÉRIQUE : une étape n'est plus un programme, c'est une
@@ -23,6 +27,7 @@
     - si une fiche est bien écrite (controlerLEtape), ce que vérifie contenus.test.js.
 */
 import { CARTES } from "../../ocean/cartes.js";
+import { controlerLAtelier } from "../../ateliers/atelier.js";
 
 // Les cartes « dès le primaire » : chacune fait jouer son étape.
 const DU_PRIMAIRE = CARTES.filter((carte) => carte.niveau === "P");
@@ -37,7 +42,7 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // Les trois premières (6 décembre 2026) sont les prototypes montrés à Jérôme : la forme des
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
 // sept », essaie la figure animée (le « film »).
-export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4"];
+export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.
@@ -143,6 +148,12 @@ export function jugerLeDefi(defi, reponse) {
   }
   if (defi.type === "cocher") {
     const juste = memeListe([...reponse].sort(), [...defi.bonnes].sort());
+    return { juste, texte: juste ? defi.reussi : defi.rate };
+  }
+  if (defi.type === "atelier") {
+    // L'atelier lui-même dit si l'objectif est atteint ({ atteint: true }) ; sinon c'est le
+    // joueur qui demande un coup de pouce.
+    const juste = reponse?.atteint === true;
     return { juste, texte: juste ? defi.reussi : defi.rate };
   }
   throw new Error("Type de défi inconnu : " + defi.type);
@@ -257,6 +268,8 @@ export function controlerLaFigure(figure) {
     if (figure.duree !== undefined && !(figure.duree >= 300 && figure.duree <= 30000)) dire("« duree » : de 300 à 30 000 millisecondes");
   } else if (figure.type === "dessin") {
     // déjà contrôlé ci-dessus
+  } else if (figure.type === "atelier") {
+    for (const erreur of controlerLAtelier(figure)) dire(erreur);
   } else if (figure.type === "droite") {
     if (!(figure.de < figure.a) || !(figure.pas > 0)) dire("il faut de < a et pas > 0");
     else if ((figure.a - figure.de) / figure.pas > 24) dire("trop de graduations (24 au plus)");
@@ -374,6 +387,12 @@ export function controlerLeDefi(defi, rang) {
     else if (memeListe(defi.ordre, ids)) dire("les éléments sont déjà affichés dans le bon ordre : mélange-les");
     if (!estUnTexte(defi.reussi, LONGUEURS.relecture)) dire("il manque « reussi »");
     if (!estUnTexte(defi.rate, LONGUEURS.relecture)) dire("il manque « rate »");
+  } else if (defi.type === "atelier") {
+    // Un défi qu'on joue : la figure est un atelier avec un objectif, et deux phrases.
+    if (defi.figure?.type !== "atelier") dire("un défi « atelier » a pour figure un atelier");
+    else if (defi.figure.objectif === undefined) dire("l'atelier du défi n'a pas d'objectif");
+    if (!estUnTexte(defi.reussi, LONGUEURS.relecture)) dire("il manque « reussi »");
+    if (!estUnTexte(defi.rate, LONGUEURS.relecture)) dire("il manque « rate » (le coup de pouce)");
   } else if (defi.type === "cocher") {
     const ids = controlerLesReponses(defi.elements, 3, 6, dire);
     const bonnes = defi.bonnes;

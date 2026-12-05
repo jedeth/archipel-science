@@ -123,6 +123,13 @@ try:
                         bouton("Effacer")
                         for i in defi["ordre"]: toucher_element(ids.index(i))
                         verifier(etiquette + " réussite", propre(defi["reussi"]) in texte())
+                    elif genre == "atelier":
+                        # Le script ne sait pas lancer un palet du doigt : il demande d'abord le coup de
+                        # pouce, puis tient l'objectif pour atteint par l'événement prévu pour les essais.
+                        bouton("Un coup de pouce")
+                        verifier(etiquette + " coup de pouce", propre(defi["rate"]) in texte() and not present(suite))
+                        page.locator("main [data-atelier]").first.dispatch_event("atelier-reussir"); page.wait_for_timeout(200)
+                        verifier(etiquette + " réussite", propre(defi["reussi"]) in texte())
                     elif genre == "cocher":
                         ids = [e["id"] for e in defi["elements"]]
                         for rang_e in range(len(ids)): toucher_element(rang_e)        # tout coché : faux

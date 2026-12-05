@@ -17,9 +17,9 @@ describe("le défi des étapes du moule", () => {
     expect(Object.hasOwn(DEFIS_DU_MOULE, "air1")).toBe(false);
   });
 
-  it("les cent trois étapes du moule et le verre retourné peuvent être validés", () => {
+  it("les cent quatre étapes du moule et le verre retourné peuvent être validés", () => {
     const pretes = fondsDesCartes().filter((carte) => carte.famille === "ocean" && carte.manque === null);
-    expect(pretes).toHaveLength(104);
+    expect(pretes).toHaveLength(105);
   });
 
   it("un défi ne garde que des données : ni dessin, ni couleur", () => {

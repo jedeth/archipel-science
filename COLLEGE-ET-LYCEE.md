@@ -588,3 +588,40 @@ scénario 150 k. Scénarios chiffrés : A (sa règle) ≈ 26 M, 18 séances ; A+
 **En attente** : son choix de scénario, l'ordre des ateliers, le rythme.
 
 **Mise en ligne, le 6 décembre au soir**, à la demande de Jérôme : jeu reconstruit dans le clone servi sur main `8c54052`, sha256 identiques dans le conteneur. Les trois fiches du collège et le film sont en ligne.
+
+## 25. Le 6 décembre 2026, soir, suite : l'essai « Pousser, tirer », l'atelier générique et Blender sur le serveur
+
+Jérôme a demandé pourquoi ne pas prendre un moteur de jeu (Unity) pour un toucher plus
+« sensuel », ce qui pouvait se réutiliser des ateliers 2D et 3D déjà codés, et comment
+Blender pourrait fournir des animations manipulables. Réponse : pas de moteur à part (paquet
+lourd, deux programmes, pas pilotable sans écran) ; le jeu est déjà une application tactile
+(28 écrans au doigt, 22 simulations, three.js) ; ce qui manque, c'est un moteur physique en
+JavaScript, la vibration, et des modèles Blender en glTF que three.js fait tourner. Il a dit :
+« ok pars sur l'essai avec Pousser, tirer ».
+
+**Fait** : la couche générique `src/ateliers/` (`ATELIER.md`) : `atelier.js` (logique pure,
+contrôle, vitesse du lancer, somme des poussées) et `Atelier.svelte` (canevas, matter.js
+0.20, doigt avec capture du pointeur, vibration au choc, bouton « Pousser » avec la somme
+des flèches, réglage du sol, trace, cible et objectif). Une figure de plus dans le moule
+(`type: "atelier"`) et un défi de plus (`type: "atelier"`, réussi quand l'objectif est
+atteint, « Un coup de pouce » sinon). Première fiche : **« Les flèches » (pousser 2)**, la
+patinoire : on lance le palet du doigt dans la scène, deux poussées nord et est s'ajoutent
+(geste 1, trace et flèche somme), bout à bout (dessin), deux poussées opposées (rien ne
+bouge) ; défi 1 : lancer le palet dans la cible en passant au-dessus d'un mur ; défi 2 : 3 N
++ 3 N ; piège : 4 N contre 3 N. `pousser2` inscrite dans `FICHES_DU_COLLEGE` ; la porte de
+« La patinoire » mène à « Les flèches », puis au levier.
+
+**Essayé dans Chrome** : un vrai glissé de souris lance le palet (position lue dans
+`data-position`), « Pousser » trace la diagonale et le rebond, les poussées opposées
+n'avancent pas, et le défi d'atelier se réussit par le jeu (un premier mur, trop haut,
+renvoyait le palet : raccourci). Scripts : `/home/molina/essai-college/atelier-pousser2.py`,
+`debug-flick.py`. 2 874 essais verts, `atelier.test.js` ajouté. Comptes : 104 étapes du
+moule, 110 construites, 166 jouables, 67, 102 à refaire, 105 validables.
+
+**Blender sur le serveur** : Blender 4.5.17 déballé dans `/home/molina/blender/` (pas de
+paquet, l'archive officielle), lancé sans écran : `blender -b --python
+essai/bille-et-regle.py -- sortie.glb` exporte une bille et une règle de 5 m en glTF en
+6 secondes, 35 Ko. La chaîne tient sans le PC de Jérôme. Reste à afficher ce modèle dans
+three.js sous le doigt.
+
+**Pas en ligne** : à construire sur son accord.

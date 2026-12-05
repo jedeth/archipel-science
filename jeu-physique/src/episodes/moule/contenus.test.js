@@ -37,7 +37,7 @@ describe("les fiches du moule", () => {
     for (const etapes of Object.values(FICHES)) {
       for (const [nom, fiche] of Object.entries(etapes)) {
         fiche.defis.forEach((defi, rang) => {
-          const bonne = { choix: defi.bonne, nombre: String(defi.attendu), ranger: defi.ordre, cocher: defi.bonnes }[defi.type];
+          const bonne = { choix: defi.bonne, nombre: String(defi.attendu), ranger: defi.ordre, cocher: defi.bonnes, atelier: { atteint: true } }[defi.type];
           expect(jugerLeDefi(defi, bonne).juste, nom + ", défi " + (rang + 1)).toBe(true);
         });
       }
