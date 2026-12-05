@@ -227,15 +227,24 @@
       if (c.forme === "disque") { ctx.arc(0, 0, c.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c.r * 0.6, 0); ctx.lineWidth = 1.5; ctx.strokeStyle = ENCRE_DOUCE; ctx.stroke(); }
       else { ctx.rect(-c.largeur / 2, -c.hauteur / 2, c.largeur, c.hauteur); ctx.fill(); ctx.stroke(); }
       ctx.restore();
-      if (c.nom) { ctx.fillStyle = ENCRE; ctx.fillText(c.nom, b.position.x, b.position.y + (c.forme === "disque" ? c.r : c.hauteur / 2) + 15); }
+      // Le nom du corps s'efface pendant que ses flèches de poussée sont dessinées : elles ont leurs noms.
+      const flechesDessus = figure.poussees?.some((p) => p.corps === c.id) && (poussePrete || sommeVisible);
+      if (c.nom && !flechesDessus) { ctx.fillStyle = ENCRE; ctx.fillText(c.nom, b.position.x, b.position.y + (c.forme === "disque" ? c.r : c.hauteur / 2) + 15); }
     }
     // Les poussées toutes prêtes : des flèches posées sur le corps, puis leur somme en pointillés.
     if (figure.poussees && (poussePrete || sommeVisible)) {
-      const K = 11;    // pixels de flèche par unité de poussée
+      const K = 18;    // pixels de flèche par unité de poussée
       for (const p of figure.poussees) {
         const b = corps[p.corps];
+        const longueur = Math.hypot(p.dx, p.dy) * K;
         fleche(ctx, b.position.x, b.position.y, b.position.x + p.dx * K, b.position.y + p.dy * K, "#1d5fbf");
-        if (p.nom) { ctx.fillStyle = "#1d5fbf"; ctx.fillText(p.nom, b.position.x + p.dx * K * 1.25, b.position.y + p.dy * K * 1.25 + 4); }
+        if (p.nom) {
+          // Le nom, 16 pixels au-delà de la pointe, dans le prolongement de la flèche.
+          const ux = p.dx * K / longueur, uy = p.dy * K / longueur;
+          ctx.fillStyle = "#1d5fbf"; ctx.font = "bold 12px system-ui, sans-serif";
+          ctx.fillText(p.nom, b.position.x + p.dx * K + ux * 16, b.position.y + p.dy * K + uy * 16 + 4);
+          ctx.font = "12px system-ui, sans-serif";
+        }
       }
       if (sommeVisible) {
         const b = corps[figure.poussees[0].corps];
