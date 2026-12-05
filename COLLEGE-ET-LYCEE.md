@@ -668,3 +668,58 @@ construites, 171 jouables, 72, 107 à refaire, 110 validables ; 2 883 essais (un
 
 **Pas en ligne** : à construire sur l'accord de Jérôme. Les étapes 4, 9 et 11 de l'île sont du
 lycée, sans carte encore.
+
+## 27. Le 7 décembre 2026 : « La chute » au collège, le monde vu de côté
+
+Jérôme a mis « Pousser, tirer » en ligne (main `fce8d58`) et a demandé la suite : La chute,
+scénario B, « chute5, chute6 » d'après mon propre point de reprise. **Rectification** : chute6
+« De plus en plus vite » (l'accélération) est une étape du **lycée** au catalogue, sans carte ;
+le collège de l'île, c'est **chute5 « La pente qui ralentit le temps »** et **chute7 « Le
+boulet et le mât »** (ref Pirates des Caraïbes). Ce sont ces deux-là qui ont été écrites.
+
+**L'atelier a appris le monde vu de côté** (`monde: "cote"`, ATELIER.md § 3 ter) : la
+pesanteur (`pesanteur` en m/s², 100 pixels par mètre, donc 1 pixel par centimètre), un sol
+dessiné (`decor` : gris, herbe, eau), une boîte fixe penchée (`angle`), un disque `pose` sur
+elle à sa hauteur exacte, un corps `tenu` en l'air jusqu'au bouton **« Lâcher »**, une boîte
+fixe qui avance toute seule (`vitesse`) et ce qui la `suit` (le mât, la cible, la bouteille
+tenue, qui part avec la vitesse du bateau), la trace réglable (`{ chaque, repere }`) et son
+**compteur** (`ecarts` / `vitesses`, numéros sur les marques), trois réglages de plus
+(`pesanteur`, `angle` et `vitesse` d'un corps). Deux choix à retenir :
+
+- **La bille glisse sans frotter.** Mesuré avant d'écrire : avec du frottement, le décagone
+  que matter.js fait d'un cercle de 9 pixels se bloque sur une pente de 1 pour 10 (écarts
+  0,8 · 0,2 · 1,0) ; sans frottement, la glisse donne 12,6 · 37 · 61 · 86 cm, soit
+  1 : 2,9 : 4,9 : 6,8. La bille est seulement dessinée qui tourne, et la doc le dit.
+- **Le moteur avance par pas de 1/240 s de côté.** À 1/60 s, l'intégration de Verlet décale
+  tout d'une demi-image : la chute libre donnait 6 · 16 · 25 · 35 au lieu de 5 · 15 · 25 · 35.
+  matter 0.20 normalise les vitesses sur 1/60 s quel que soit le pas, les lancers de la
+  patinoire ne changent pas ; les lectures de vitesse passent par `Body.getVelocity`.
+
+**Les deux fiches** (`contenus/chute.js`, `FICHES_DU_COLLEGE` passe à 11) :
+
+- **chute5** : la scène lâche une bille en chute libre au compteur (5 · 15 · 25 · 35 · 44 · 54
+  cm tous les dixièmes de seconde, la chronophotographie de l'étape 4 en direct) ; geste 1,
+  la planche de 1 pour 10 (12 · 36 · 61 · 85 cm toutes les demi-secondes, 1 : 3 : 5 : 7 à un
+  centimètre près) ; geste 2, la pente réglable (moyenne 24 · 72 · 120, raide 38 · 114) ;
+  geste 3, l'horloge à eau de Galilée. Défi d'atelier : régler la pente pour passer dans le
+  cerceau (position trouvée par balayage : seule la pente moyenne passe, la douce tombe
+  trop court, la raide saute par-dessus) ; 3 s sur la planche : 90 cm ; piège de la planche
+  deux fois moins penchée.
+- **chute7** : le bateau avance, la bouteille tenue en haut du mât tombe au pied du mât ;
+  geste 1 la trace vue du quai (une courbe), geste 2 la même vue du bateau (`repere`, une
+  verticale le long du mât), geste 3 la vitesse du bateau réglable (arrêté, lent, rapide).
+  Défi d'atelier : la bouée, qu'on n'atteint qu'en lâchant **avant** d'être au-dessus ; 4 m/s
+  pendant 1 s ; piège du bateau qui freine. La ref de la carte est dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev chute` joue les six étapes de l'île sans
+erreur ; `/home/molina/essai-college/ateliers-chute.py` fait les vrais gestes et lit le
+compteur (`data-chrono`) : chute libre 5 · 15 · 25 · 35 · 44 · 54 au bouton comme du doigt,
+planche 12 · 36 · 61 · 85, cerceau traversé par la seule pente moyenne, bouteille posée en
+y = 198 sur le pont et qui avance avec le bateau, bouée ratée en lâchant au-dessus (coup de
+pouce), atteinte en lâchant 1,45 s après le départ. Photos `essais/vues/atelier-chute5-*`,
+`atelier-chute7-*`. Comptes : 111 étapes du moule, 117 construites, 173 jouables, 74, 109 à
+refaire, 112 validables ; 2 892 essais (le flottant du dépôt du journal passe seul). Objet
+« planche » ajouté au matériel.
+
+**Pas en ligne** : à construire sur l'accord de Jérôme. Îles suivantes proposées, dans le
+même monde de côté : Le ciel (orbites : il faudra une attraction centrale), L'air, Le chaud.

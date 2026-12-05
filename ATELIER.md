@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté le 7. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -19,7 +19,9 @@ ou un film ; il se place dans la scène, dans un geste, ou dans un défi.
 
 Le premier essai est « Les flèches » (pousser 2) : la patinoire. Dans la nuit du 6 au 7
 décembre, Jérôme a choisi le scénario B (tout au cran 3) et les cinq autres étapes du collège
-de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis).
+de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis). Le 7 décembre, l'île
+« La chute » a apporté le **monde vu de côté** (§ 3 ter) : la pesanteur, la planche de
+Galilée, le bateau qui avance.
 
 ## 2. Ce que l'enfant fait
 
@@ -34,7 +36,10 @@ de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis).
 - Dans un **défi d'atelier**, l'enfant doit amener un corps dans une **cible** : l'atelier
   le dit tout seul quand c'est réussi, et un bouton « Un coup de pouce » donne l'aide.
 
-Vu de dessus, sans pesanteur : c'est une table, une patinoire, une piste.
+Vu de dessus, sans pesanteur : c'est une table, une patinoire, une piste. Vu de côté
+(§ 3 ter), la pesanteur tire vers le bas : un corps retenu en l'air attend le bouton
+**« Lâcher »**, une bille posée sur une planche penchée roule, un compteur lit les écarts
+de la trace en centimètres.
 
 ## 3. La figure « atelier »
 
@@ -87,6 +92,53 @@ lui-même, au bout de la corde ; l'élément racine expose `data-corde` pour les
 Une petite fonction en tête du fichier de l'île évite de répéter la scène : voir
 `patinoire()` dans `contenus/pousser.js`.
 
+### 3 ter. Le monde vu de côté
+
+```js
+{
+  type: "atelier", monde: "cote", vue: [320, 280],
+  pesanteur: 9.8,                       // en m/s² ; 9,8 si rien. 100 pixels valent 1 m
+  decor: "herbe",                       // le sol dessiné en bas : "gris", "herbe", "eau"
+  corps: [
+    { id: "bille", forme: "disque", x: 22, pose: "planche", r: 9, tenu: true, classe: "rouge", nom: "la bille" },
+    { id: "planche", forme: "boite", x: 160, y: 236, largeur: 300, hauteur: 10, angle: 5.7, fixe: true, classe: "jaune" },
+  ],
+  trace: { chaque: 500 },               // une marque toutes les 500 ms (100 si « true »)
+  compteur: "ecarts",                   // t et les écarts en cm ; "vitesses" : et l'écart ÷ le temps, en cm/s
+  reglages: [{ cle: "angle", corps: "planche", nom: "La pente", valeurs: [{ nom: "douce", valeur: 5.7 }, { nom: "moyenne", valeur: 11.3 }, { nom: "raide", valeur: 18 }] }],
+  alt: "…",
+}
+```
+
+- **La pesanteur** : `monde: "cote"` la met en marche, `pesanteur` la règle (9,8 la Terre,
+  1,6 la Lune ; un réglage `pesanteur` propose les deux si on ne lui donne pas ses valeurs).
+  Le sol ferme la vue en bas (12 pixels dessinés) ; le plafond est une vue plus haut, pour
+  qu'une balle lancée en l'air sorte et revienne. De côté, `sol.frottement` est l'air (0 si
+  rien).
+- **La planche** : une boîte fixe avec un `angle` en degrés (le bout droit descend si
+  positif). Un disque `pose: "planche"` est posé dessus, à sa hauteur exacte (`y` ne s'écrit
+  pas). La bille **glisse sans frotter** (le moteur fait des polygones à dix côtés, qui ne
+  roulent pas sur une pente douce) : son mouvement est celui du plan incliné sans
+  frottement, d = ½ a t² avec a = g sin(angle), et elle est seulement dessinée qui tourne.
+- **« Lâcher »** : un corps `tenu: true` est retenu en l'air (anneau en pointillés) jusqu'au
+  bouton, qui lâche tous les corps retenus en même temps. On peut aussi l'attraper du doigt.
+- **La trace et le compteur** : la première marque est là où le premier corps se met en route,
+  puis une toutes les `chaque` millisecondes. `compteur: "ecarts"` écrit en haut à droite le
+  temps et les écarts entre marques (les six premiers), en centimètres ; `"vitesses"` ajoute
+  l'écart divisé par le temps, en cm/s. Les marques sont numérotées. De côté, le moteur avance
+  par pas de 1/240 s : la chute libre donne alors 5 · 15 · 25 · 35 · 44 · 54 cm tous les
+  dixièmes de seconde (à 1/60 s, l'intégration décalait tout d'une demi-image : 6 au lieu de 5).
+- **Le bateau** : une boîte fixe avec une `vitesse` (pixels par seconde) avance toute seule,
+  sans physique, et s'arrête au bord de la vue. Un corps ou une cible qui la `suit` avance
+  du même déplacement ; un corps tenu qui la suit **part avec sa vitesse** quand on le lâche
+  (« Le boulet et le mât »). `trace.repere: "bateau"` garde les marques par rapport au
+  bateau : la même chute se dessine en courbe vue du quai, en verticale vue du bateau.
+- **Les réglages** de côté : `pesanteur` (agit tout de suite), `angle` et `vitesse` d'un
+  corps (donnés avec `corps` et leurs `valeurs` ; tout est remis en place au changement).
+- Pour les essais, la racine expose `data-chrono` : les écarts de la trace, en cm, séparés
+  par des virgules. Les scénarios de « La chute » sont dans `contenus/chute.js` (`deCote()`,
+  `planchDouce()`, `plancheReglable()`, `bateau()`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -106,18 +158,22 @@ objectif, et les deux phrases.
 | `src/episodes/moule/Figure.svelte` | donne la main à l'atelier quand la figure est de ce type |
 | `src/episodes/moule/DefiDuMoule.svelte` | le défi d'atelier, et son coup de pouce |
 | `src/episodes/moule/contenus/pousser.js` | les six fiches-ateliers de « Pousser, tirer » : `patinoire()`, `poulies()`, `balances()` |
+| `src/episodes/moule/contenus/chute.js` | les deux fiches-ateliers vues de côté de « La chute » : `deCote()`, `planchDouce()`, `plancheReglable()`, `bateau()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
 `atelier-reussir` (le script `jouer_moule.py` s'en sert : il ne sait pas lancer un palet du
 doigt) et affiche la position du premier corps dans `data-position`. Un vrai lancer est essayé
 par `/home/molina/essai-college/atelier-pousser2.py` ; les cinq autres ateliers de l'île par
-`ateliers-pousser.py` (le mur qui renvoie, l'arrêt sur la moquette, la corde, le choc).
+`ateliers-pousser.py` (le mur qui renvoie, l'arrêt sur la moquette, la corde, le choc) ; ceux
+de « La chute » par `ateliers-chute.py` (le compteur, les pentes, le cerceau, le bateau, la
+bouée).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
-- Pas de pesanteur ni de vue de côté (une chute, un plan incliné) : à ajouter quand une
-  île en aura besoin, par un `monde: "cote"`.
+- De côté, pas de vraie bille qui roule (elle glisse, § 3 ter), pas de résistance de l'air
+  réglée pour un parachutiste (`sol.frottement` freine, mais sans vitesse limite calibrée),
+  pas de corps qui freine ou accélère (le bateau va à vitesse constante).
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)
   sont un mécanisme à part, sans physique ; une vraie liaison viendra quand une île en aura
   besoin.

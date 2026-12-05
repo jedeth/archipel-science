@@ -123,6 +123,7 @@ export const OBJETS = {
   "pull-en-laine": ["un pull en laine", "placard"],
   "carreau-de-carrelage": ["un carreau de carrelage, ou une feuille carrée", "bain"],
   "ecran": ["un écran de télévision ou d'ordinateur", "placard"],
+  "planche": ["une planche ou une étagère, posée sur un livre", "placard"],
   "tapis-et-table": ["un tapis et une table lisse", "placard"],
   "piece-sombre": ["une pièce qu'on peut rendre sombre", "placard"],
   "jeu-de-societe": ["un jeu de société en cours", "jeux"],

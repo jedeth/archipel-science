@@ -20,7 +20,7 @@ describe("les étapes en construction", () => {
     // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(115);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(117);
   });
 
   it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
@@ -61,11 +61,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 171 étapes à jouer sur 507 dessinées", () => {
+  it("le jeu compte 173 étapes à jouer sur 507 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(171);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(173);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

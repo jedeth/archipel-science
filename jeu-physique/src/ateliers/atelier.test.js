@@ -1,6 +1,7 @@
 // Les essais de la logique de l'atelier (atelier.js) : les calculs, et le contrôle d'une fiche.
 import { describe, it, expect } from "vitest";
-import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS } from "./atelier.js";
+import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS, PESANTEURS,
+         echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace } from "./atelier.js";
 import { controlerLaFigure, controlerLeDefi, jugerLeDefi } from "../episodes/moule/moule.js";
 
 const PATINOIRE = {
@@ -128,5 +129,97 @@ describe("un défi d'atelier", () => {
     expect(jugerLeDefi(defi, { atteint: true })).toEqual({ juste: true, texte: "Oui." });
     expect(jugerLeDefi(defi, { atteint: false })).toEqual({ juste: false, texte: "Vise." });
     expect(jugerLeDefi(defi, undefined).juste).toBe(false);
+  });
+});
+
+// ---- Le monde vu de côté (7 décembre 2026, « La chute ») ------------------------------------
+const PLANCHE = { id: "planche", forme: "boite", x: 160, y: 236, largeur: 300, hauteur: 10, angle: 5.7, fixe: true, classe: "jaune" };
+const BILLE = { id: "bille", forme: "disque", x: 22, pose: "planche", r: 9, tenu: true, classe: "rouge", nom: "la bille" };
+const PENTE = {
+  type: "atelier", monde: "cote", vue: [320, 280], decor: "herbe",
+  corps: [BILLE, PLANCHE],
+  trace: { chaque: 500 }, compteur: "ecarts",
+  reglages: [{ cle: "angle", corps: "planche", nom: "La pente", valeurs: [{ nom: "douce", valeur: 5.7 }, { nom: "raide", valeur: 18 }] }],
+  alt: "Une planche penchée.",
+};
+const BATEAU = {
+  type: "atelier", monde: "cote", vue: [320, 240], decor: "eau",
+  corps: [
+    { id: "bouteille", forme: "disque", x: 84, y: 76, r: 8, tenu: true, suit: "bateau", classe: "vert" },
+    { id: "bateau", forme: "boite", x: 70, y: 217, largeur: 110, hauteur: 22, fixe: true, vitesse: 60 },
+    { id: "mat", forme: "boite", x: 70, y: 146, largeur: 6, hauteur: 120, fixe: true, suit: "bateau" },
+  ],
+  cibles: [{ id: "pied", x: 84, y: 198, r: 14, suit: "bateau", nom: "le pied du mât" }],
+  trace: { chaque: 100, repere: "bateau" },
+  alt: "Un bateau.",
+};
+
+describe("les calculs du monde vu de côté", () => {
+  it("donne au moteur l'échelle de pesanteur de la vraie vie, à 100 pixels par mètre", () => {
+    // 9,8 m/s², soit 980 pixels par seconde carrée : 0,00098 pixel par milliseconde carrée.
+    expect(echelleDeLaPesanteur(9.8)).toBeCloseTo(0.00098, 7);
+    expect(echelleDeLaPesanteur(0)).toBe(0);
+    expect(PESANTEURS.map((p) => p.nom)).toEqual(["Terre", "Lune"]);
+  });
+
+  it("pose un disque sur le dessus d'une planche penchée", () => {
+    // À plat : le dessus est à y − 5, le centre du disque 9 plus haut.
+    expect(poseSurLaPlanche({ x: 100, r: 9 }, { x: 160, y: 236, largeur: 300, hauteur: 10, angle: 0 })).toBeCloseTo(222, 5);
+    // Penchée de 5,7° (le bout droit descend) : à gauche du centre, le dessus est plus haut.
+    const y = poseSurLaPlanche({ x: 22, r: 9 }, PLANCHE);
+    expect(y).toBeLessThan(222);
+    expect(y).toBeCloseTo(236 - 138 * Math.tan((5.7 * Math.PI) / 180) - 5 / Math.cos((5.7 * Math.PI) / 180) - 9 / Math.cos((5.7 * Math.PI) / 180), 5);
+    // À droite du centre, plus bas.
+    expect(poseSurLaPlanche({ x: 300, r: 9 }, PLANCHE)).toBeGreaterThan(222);
+  });
+
+  it("lit l'intervalle de la trace, et les écarts et vitesses entre ses marques", () => {
+    expect(intervalleDeLaTrace(true)).toBe(100);
+    expect(intervalleDeLaTrace({ chaque: 500 })).toBe(500);
+    expect(intervalleDeLaTrace({ repere: "bateau" })).toBe(100);
+    const marques = [{ x: 0, y: 0 }, { x: 0, y: 5 }, { x: 0, y: 20 }, { x: 3, y: 24 }];
+    expect(ecartsDeLaTrace(marques)).toEqual([5, 15, 5]);
+    expect(ecartsDeLaTrace([])).toEqual([]);
+    // 5 cm en 100 ms : 50 cm/s.
+    expect(vitessesDeLaTrace(marques, 100)).toEqual([50, 150, 50]);
+  });
+});
+
+describe("le contrôle d'un atelier vu de côté", () => {
+  it("accepte la planche de Galilée et le bateau", () => {
+    expect(controlerLAtelier(PENTE)).toEqual([]);
+    expect(controlerLaFigure(PENTE)).toEqual([]);
+    expect(controlerLAtelier(BATEAU)).toEqual([]);
+    expect(controlerLAtelier({ ...PENTE, pesanteur: 1.6, reglages: [{ cle: "pesanteur", nom: "Où ?" }] })).toEqual([]);
+  });
+
+  it("refuse ce qui n'a de sens que de côté quand on est vu de dessus", () => {
+    expect(controlerLAtelier({ ...PATINOIRE, pesanteur: 9.8 })).toContainEqual(expect.stringContaining("pesanteur"));
+    expect(controlerLAtelier({ ...PATINOIRE, decor: "eau" })).toContainEqual(expect.stringContaining("decor"));
+    expect(controlerLAtelier({ ...PATINOIRE, monde: "profil" })).toContainEqual(expect.stringContaining("monde"));
+    expect(controlerLAtelier({ ...PATINOIRE, corps: [{ ...PATINOIRE.corps[0], tenu: true }, PATINOIRE.corps[1]] })).toContainEqual(expect.stringContaining("tenu"));
+    expect(controlerLAtelier({ ...PATINOIRE, reglages: [{ cle: "pesanteur", nom: "Où ?" }] })).toContainEqual(expect.stringContaining("vu de côté"));
+  });
+
+  it("refuse une planche, une pose, un bateau ou une trace mal écrits", () => {
+    expect(controlerLAtelier({ ...PENTE, corps: [BILLE, { ...PLANCHE, angle: 80 }] })).toContainEqual(expect.stringContaining("angle"));
+    expect(controlerLAtelier({ ...PENTE, corps: [{ ...BILLE, forme: "boite", largeur: 10, hauteur: 10 }, PLANCHE] })).toContainEqual(expect.stringContaining("pose"));
+    expect(controlerLAtelier({ ...PENTE, corps: [{ ...BILLE, pose: "fantome" }, PLANCHE] })).toContainEqual(expect.stringContaining("pose"));
+    expect(controlerLAtelier({ ...PENTE, corps: [{ ...BILLE, pose: undefined, y: 100, tenu: "oui" }, PLANCHE] })).toContainEqual(expect.stringContaining("tenu"));
+    expect(controlerLAtelier({ ...PENTE, corps: [{ ...BILLE, pose: undefined, x: 500, y: 100 }, PLANCHE] })).toContainEqual(expect.stringContaining("hors de la vue"));
+    // Une vitesse sur un corps libre, un corps qui suit un corps sans vitesse, une cible qui suit un inconnu.
+    expect(controlerLAtelier({ ...BATEAU, corps: [{ ...BATEAU.corps[0], vitesse: 10 }, BATEAU.corps[1], BATEAU.corps[2]] })).toContainEqual(expect.stringContaining("vitesse"));
+    expect(controlerLAtelier({ ...BATEAU, corps: [{ ...BATEAU.corps[0], suit: "mat" }, BATEAU.corps[1], BATEAU.corps[2]] })).toContainEqual(expect.stringContaining("suit"));
+    expect(controlerLAtelier({ ...BATEAU, cibles: [{ ...BATEAU.cibles[0], suit: "mat" }] })).toContainEqual(expect.stringContaining("suit"));
+    expect(controlerLAtelier({ ...BATEAU, trace: { chaque: 100, repere: "mat" } })).toContainEqual(expect.stringContaining("repere"));
+    expect(controlerLAtelier({ ...PENTE, trace: { chaque: 5 } })).toContainEqual(expect.stringContaining("chaque"));
+    expect(controlerLAtelier({ ...PENTE, trace: false, compteur: "ecarts" })).toContainEqual(expect.stringContaining("compteur"));
+    expect(controlerLAtelier({ ...PENTE, compteur: "tout" })).toContainEqual(expect.stringContaining("compteur"));
+  });
+
+  it("refuse un réglage d'angle sans corps ni valeurs, et deux réglages de même clé", () => {
+    expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "angle", nom: "La pente", valeurs: PENTE.reglages[0].valeurs }] })).toContainEqual(expect.stringContaining("corps"));
+    expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "angle", corps: "planche", nom: "La pente" }] })).toContainEqual(expect.stringContaining("valeurs"));
+    expect(controlerLAtelier({ ...PENTE, reglages: [{ cle: "pesanteur", nom: "A" }, { cle: "pesanteur", nom: "B" }] })).toContainEqual(expect.stringContaining("deux réglages"));
   });
 });

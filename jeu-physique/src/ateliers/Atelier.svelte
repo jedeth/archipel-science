@@ -3,24 +3,32 @@
   ====================================
   Un canevas, un moteur physique (matter.js), et le doigt. Le joueur attrape un corps, le
   traîne, le lâche : le corps garde la vitesse du geste, glisse, rebondit sur les bords et
-  sur les autres corps, et le téléphone vibre au choc. Vu de dessus : pas de pesanteur ;
-  seul le frottement du sol freine.
+  sur les autres corps, et le téléphone vibre au choc.
+
+  DEUX MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
+  freine. Vu de côté (monde: "cote", 7 décembre 2026, pour « La chute ») : la pesanteur tire
+  vers le bas, un sol ferme la vue, une planche peut être penchée, un corps peut être tenu en
+  l'air jusqu'au bouton « Lâcher », un corps fixe peut avancer tout seul (le bateau) et
+  d'autres le suivre (le mât, la cible, la bouteille tenue).
 
   CE QUE LA FICHE DÉCIDE (voir atelier.js) : les corps, les cibles, les poussées toutes
-  prêtes (bouton « Pousser »), le réglage du sol, la trace, l'objectif.
+  prêtes (bouton « Pousser »), les réglages, la trace et son compteur, l'objectif.
 
   L'OBJECTIF : quand il est atteint (le corps visé passe dans la cible, ou s'y arrête),
   auObjectif() est appelée une fois. DefiDuMoule s'en sert pour juger un défi d'atelier.
 
   POUR LES ESSAIS : l'élément racine écoute l'événement « atelier-reussir » et tient alors
-  l'objectif pour atteint ; jouer_moule.py ne sait pas lancer un palet du doigt.
+  l'objectif pour atteint ; jouer_moule.py ne sait pas lancer un palet du doigt. Il expose
+  aussi data-position (le premier corps), data-corde (les poulies) et data-chrono (les
+  écarts de la trace, en cm).
 
   Utilisation :
     <Atelier figure={…} accent="#1f9d6b" auObjectif={() => …} />
 -->
 <script>
   import Matter from "matter-js";
-  import { couleur, ENCRE, ENCRE_DOUCE, SOMME, SOLS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer } from "./atelier.js";
+  import { couleur, ENCRE, ENCRE_DOUCE, SOMME, VALEURS_PAR_DEFAUT, COULEURS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer,
+           echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace } from "./atelier.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -29,67 +37,113 @@
   } = $props();
 
   const { Engine, Bodies, Body, Composite, Events } = Matter;
+  // La vitesse d'un corps en pixels par 1/60 s, quel que soit le pas du moteur.
+  const vitesse = (b) => Body.getVelocity(b);
   // La figure est lue une fois, à la création : Figure.svelte recrée l'atelier si elle change.
   // svelte-ignore state_referenced_locally
   const [LARGEUR, HAUTEUR] = figure.vue;
-  const PAS = 1000 / 60;         // une image du moteur, en millisecondes
-  const trace = [];              // les positions du premier corps, tous les dixièmes de seconde
+  const PAS = 1000 / 60;         // l'unité de temps des vitesses de matter.js (pixels par 1/60 s)
+  // svelte-ignore state_referenced_locally
+  const COTE = figure.monde === "cote";      // vu de côté : la pesanteur, un sol en bas
+  // De côté, le moteur avance par pas de 1/240 s : la chute mesurée au compteur colle alors à
+  // d = ½ g t² à 1 cm près (à 1/60 s, l'intégration décale tout d'une demi-image : 6 cm au
+  // lieu de 5 pour le premier dixième de seconde).
+  const PAS_MOTEUR = COTE ? 1000 / 240 : PAS;
+  const trace = [];              // les marques du premier corps, une toutes les CHAQUE millisecondes
   // svelte-ignore state_referenced_locally
   const POULIES = figure.poulies ?? null;    // le mécanisme à corde, s'il y en a un (atelier.js)
   const RAYON_DE_POULIE = 12;
+  const SOL = COTE ? 12 : 0;                 // l'épaisseur du sol dessiné, en bas de la vue
+  // svelte-ignore state_referenced_locally
+  const CHAQUE = intervalleDeLaTrace(figure.trace);
+  // svelte-ignore state_referenced_locally
+  const REPERE = (COTE && figure.trace?.repere) || null;   // la trace est gardée par rapport à ce corps
   // Un corps tenu par la corde ne connaît pas le moteur : il suit la main.
   const parLaCorde = (id) => POULIES !== null && (id === POULIES.main || id === POULIES.charge);
+  // Un corps qui avance tout seul, ou qui en suit un : posé plus loin à chaque image, hors du moteur.
+  const donnees = (id) => figure.corps.find((c) => c.id === id);
+  const meneur = (c) => (c.suit !== undefined ? donnees(c.suit) : c.vitesse !== undefined ? c : null);
   let departs = {};              // id -> { x, y } : où chaque corps est posé au départ
   let corde = $state({ tiree: 0, montee: 0 });   // la corde tirée et la montée de la charge, en mètres
+  let tenus = $state(new Set()); // les corps retenus en l'air, jusqu'au bouton « Lâcher »
+  let horloge = null;            // ms depuis que le premier corps s'est mis en route (null : pas encore)
+  let prochaineMarque = 0;       // l'horloge de la prochaine marque de la trace
+  let precedente = null;         // où était le premier corps avant l'image en cours (la première marque)
+  const roulis = {};             // id -> l'angle dessiné d'un disque qui roule (de côté : il glisse, on le dessine qui tourne)
+  const avances = {};            // id -> de combien un corps qui avance s'est déplacé (il s'arrête au bord)
 
   let canevas = $state();        // l'élément <canvas>
   let racine = $state();         // l'élément racine, pour l'événement des essais
   // svelte-ignore state_referenced_locally
-  let reglage = $state(figure.reglages?.[0] ? 0 : null);   // la valeur de réglage choisie (rang)
+  let choix = $state((figure.reglages ?? []).map(() => 0));   // par réglage, le rang de la valeur choisie
   let atteint = $state(false);   // l'objectif est-il atteint ?
   // svelte-ignore state_referenced_locally
   let poussePrete = $state((figure.poussees ?? []).length > 0);   // le bouton « Pousser » est-il à prendre ?
   let sommeVisible = $state(false);
 
-  // svelte-ignore state_referenced_locally
-  const valeursDuSol = figure.reglages?.[0]?.valeurs ?? SOLS;
-  let frottement = $derived(reglage === null ? (figure.sol?.frottement ?? 0.02) : valeursDuSol[reglage].valeur);
+  // ---- Les réglages ------------------------------------------------------------------------
+  const valeursDe = (r) => r.valeurs ?? VALEURS_PAR_DEFAUT[r.cle];
+  function valeurChoisie(cle, corps) {
+    const rang = (figure.reglages ?? []).findIndex((r) => r.cle === cle && (corps === undefined || r.corps === corps));
+    return rang === -1 ? undefined : valeursDe(figure.reglages[rang])[choix[rang]].valeur;
+  }
+  let frottement = $derived(valeurChoisie("frottement") ?? figure.sol?.frottement ?? (COTE ? 0 : 0.02));
+  let pesanteur = $derived(valeurChoisie("pesanteur") ?? figure.pesanteur ?? 9.8);
+  const angleDe = (c) => valeurChoisie("angle", c.id) ?? c.angle ?? 0;
+  const vitesseDe = (c) => valeurChoisie("vitesse", c.id) ?? c.vitesse ?? 0;
 
   // ---- Le monde ---------------------------------------------------------------------------
-  const engine = Engine.create({ gravity: { x: 0, y: 0 } });
+  // svelte-ignore state_referenced_locally
+  const engine = Engine.create({ gravity: COTE ? { x: 0, y: 1, scale: echelleDeLaPesanteur(pesanteur) } : { x: 0, y: 0 } });
   const corps = {};              // id -> corps de matter.js
   function construireLeMonde() {
     Composite.clear(engine.world, false);
     const epaisseur = 40;
-    const options = { isStatic: true, restitution: 0.7, friction: 0 };
+    // De côté, le plafond est une vue plus haut : une balle lancée en l'air sort et revient.
+    const haut = COTE ? -HAUTEUR : 0, bas = HAUTEUR - SOL;
+    const options = { isStatic: true, restitution: COTE ? 0.5 : 0.7, friction: 0 };
     Composite.add(engine.world, [
-      Bodies.rectangle(LARGEUR / 2, -epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
-      Bodies.rectangle(LARGEUR / 2, HAUTEUR + epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
-      Bodies.rectangle(-epaisseur / 2, HAUTEUR / 2, epaisseur, HAUTEUR + 2 * epaisseur, options),
-      Bodies.rectangle(LARGEUR + epaisseur / 2, HAUTEUR / 2, epaisseur, HAUTEUR + 2 * epaisseur, options),
+      Bodies.rectangle(LARGEUR / 2, haut - epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
+      Bodies.rectangle(LARGEUR / 2, bas + epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
+      Bodies.rectangle(-epaisseur / 2, (haut + bas) / 2, epaisseur, bas - haut + 2 * epaisseur, options),
+      Bodies.rectangle(LARGEUR + epaisseur / 2, (haut + bas) / 2, epaisseur, bas - haut + 2 * epaisseur, options),
     ]);
     departs = {};
+    for (const id of Object.keys(corps)) delete corps[id];
+    for (const id of Object.keys(roulis)) delete roulis[id];
+    for (const id of Object.keys(avances)) delete avances[id];
+    const retenus = new Set();
     for (const c of figure.corps) {
       // La main des poulies se place au bout de la corde, à droite de la poulie fixe.
       const x = POULIES !== null && c.id === POULIES.main ? positionDeLaMain() : c.x;
-      const commun = { isStatic: c.fixe === true || parLaCorde(c.id), restitution: 0.75, friction: 0.02, frictionStatic: 0, frictionAir: frottement, label: c.id };
+      // Un disque posé sur une planche prend la hauteur qui le fait toucher.
+      const y = c.pose !== undefined ? poseSurLaPlanche({ x, r: c.r }, { ...donnees(c.pose), angle: angleDe(donnees(c.pose)) }) : c.y;
+      const commun = {
+        isStatic: c.fixe === true || parLaCorde(c.id),
+        restitution: COTE ? 0.35 : 0.75, friction: COTE ? 0 : 0.02, frictionStatic: 0, frictionAir: frottement,
+        angle: (angleDe(c) * Math.PI) / 180, label: c.id,
+      };
       const corpsMatter = c.forme === "disque"
-        ? Bodies.circle(x, c.y, c.r, commun)
-        : Bodies.rectangle(x, c.y, c.largeur, c.hauteur, { ...commun, chamfer: { radius: 3 } });
+        ? Bodies.circle(x, y, c.r, commun)
+        : Bodies.rectangle(x, y, c.largeur, c.hauteur, { ...commun, chamfer: { radius: 3 } });
       if (c.masse !== undefined && c.fixe !== true) Body.setMass(corpsMatter, c.masse);
+      if (c.tenu === true) { Body.setStatic(corpsMatter, true); retenus.add(c.id); }
       corps[c.id] = corpsMatter;
-      departs[c.id] = { x, y: c.y };
+      departs[c.id] = { x, y };
       Composite.add(engine.world, corpsMatter);
     }
+    tenus = retenus;
     corde = { tiree: 0, montee: 0 };
     trace.length = 0;
+    horloge = null;
+    prochaineMarque = 0;
     atteint = false;
     poussePrete = (figure.poussees ?? []).length > 0;
     sommeVisible = false;
   }
   // La géométrie des poulies : la poulie fixe pend du plafond, à droite de la charge ; la
   // corde en descend à la verticale jusqu'à la main.
-  function donneesDeLaCharge() { return figure.corps.find((c) => c.id === POULIES.charge); }
+  function donneesDeLaCharge() { return donnees(POULIES.charge); }
   function hautDeLaCharge(c) { return c.forme === "disque" ? c.r : c.hauteur / 2; }
   function pouliesFixes() {
     const charge = donneesDeLaCharge();
@@ -100,22 +154,61 @@
   function positionDeLaMain() { return pouliesFixes().x + RAYON_DE_POULIE; }
   construireLeMonde();
 
-  // Le frottement suit le réglage.
+  // Le frottement et la pesanteur suivent leur réglage.
   $effect(() => {
     for (const c of figure.corps) if (corps[c.id] && c.fixe !== true) corps[c.id].frictionAir = frottement;
   });
+  $effect(() => {
+    if (COTE) engine.gravity.scale = echelleDeLaPesanteur(pesanteur);
+  });
+  // Un réglage d'angle ou de vitesse remet tout en place.
+  function regler(rang, valeur) {
+    choix[rang] = valeur;
+    if (["angle", "vitesse"].includes(figure.reglages[rang].cle)) construireLeMonde();
+  }
 
   // Le choc : une petite vibration, si le téléphone sait le faire.
   Events.on(engine, "collisionStart", (evenement) => {
     for (const paire of evenement.pairs) {
-      const a = paire.bodyA.velocity, b = paire.bodyB.velocity;
-      const vitesse = Math.hypot(a.x - b.x, a.y - b.y);
-      if (vitesse > 1.5) { try { navigator.vibrate?.(vitesse > 6 ? 25 : 10); } catch { /* pas de vibreur */ } }
+      const a = vitesse(paire.bodyA), b = vitesse(paire.bodyB);
+      const choc = Math.hypot(a.x - b.x, a.y - b.y);
+      if (choc > 1.5) { try { navigator.vibrate?.(choc > 6 ? 25 : 10); } catch { /* pas de vibreur */ } }
     }
   });
 
+  // ---- Les corps qui avancent tout seuls ----------------------------------------------
+  // Le bateau avance de sa vitesse à chaque image et s'arrête au bord de la vue ; le mât, la
+  // cible et la bouteille tenue le suivent, du même déplacement.
+  function avancer(dt) {
+    for (const c of figure.corps) {
+      if (c.vitesse === undefined) continue;
+      const b = corps[c.id];
+      const demi = c.largeur / 2;
+      const voulu = (avances[c.id] ?? 0) + (vitesseDe(c) * dt) / 1000;
+      const borne = Math.min(LARGEUR - demi - c.x, Math.max(-c.x + demi, voulu));
+      avances[c.id] = borne;
+      Body.setPosition(b, { x: c.x + borne, y: c.y }, true);
+    }
+    for (const c of figure.corps) {
+      if (c.suit === undefined || (!tenus.has(c.id) && c.fixe !== true)) continue;   // un corps lâché vole de ses propres ailes
+      const d = avances[c.suit] ?? 0;
+      Body.setPosition(corps[c.id], { x: departs[c.id].x + d, y: departs[c.id].y }, true);
+    }
+  }
+  // Où est une cible maintenant (elle peut suivre le bateau).
+  function positionDeLaCible(cible) {
+    const d = cible.suit !== undefined ? (avances[cible.suit] ?? 0) : 0;
+    return { x: cible.x + d, y: cible.y, r: cible.r };
+  }
+  // La vitesse (en pixels par image) qu'un corps tenu emporte quand on le lâche : celle du corps qu'il suit.
+  function vitesseEmportee(id) {
+    const c = donnees(id);
+    const m = meneur(c);
+    return { x: m === null || m === c ? 0 : (vitesseDe(m) * PAS) / 1000, y: 0 };
+  }
+
   // ---- Le doigt ---------------------------------------------------------------------------
-  let tenu = null;               // { id, dx, dy, passages } tant qu'un corps est tenu
+  let tenu = null;               // { id, dx, dy, passages, x, y } tant qu'un corps est tenu du doigt
   function pointDuDoigt(evenement) {
     const boite = canevas.getBoundingClientRect();
     return { x: (evenement.clientX - boite.left) * (LARGEUR / boite.width), y: (evenement.clientY - boite.top) * (HAUTEUR / boite.height), t: performance.now() };
@@ -134,17 +227,19 @@
     if (choisi === null) return;
     canevas.setPointerCapture(evenement.pointerId);
     const b = corps[choisi];
+    if (tenus.has(choisi)) { Body.setStatic(b, false); tenus = new Set([...tenus].filter((id) => id !== choisi)); }
     Body.setVelocity(b, { x: 0, y: 0 });
     Body.setAngularVelocity(b, 0);
-    tenu = { id: choisi, dx: b.position.x - p.x, dy: b.position.y - p.y, passages: [p] };
+    tenu = { id: choisi, dx: b.position.x - p.x, dy: b.position.y - p.y, passages: [p], x: b.position.x, y: b.position.y };
   }
   function trainer(evenement) {
     if (tenu === null) return;
     const p = pointDuDoigt(evenement);
     const b = corps[tenu.id];
     if (parLaCorde(tenu.id)) { tirerLaCorde(p.y + tenu.dy); return; }
-    const x = Math.min(LARGEUR, Math.max(0, p.x + tenu.dx)), y = Math.min(HAUTEUR, Math.max(0, p.y + tenu.dy));
-    Body.setPosition(b, { x, y });
+    tenu.x = Math.min(LARGEUR, Math.max(0, p.x + tenu.dx));
+    tenu.y = Math.min(HAUTEUR, Math.max(0, p.y + tenu.dy));
+    Body.setPosition(b, { x: tenu.x, y: tenu.y });
     Body.setVelocity(b, { x: 0, y: 0 });
     tenu.passages.push(p);
     if (tenu.passages.length > 12) tenu.passages.shift();
@@ -157,6 +252,16 @@
     }
     tenu = null;
   }
+  // Avant chaque image : où est le premier corps (sa première marque, s'il se met en route), et
+  // le corps tenu du doigt reste sous le doigt (entre deux passages, la pesanteur le tirerait).
+  function avantLImage() {
+    const b = corps[figure.corps[0].id];
+    precedente = { x: b.position.x, y: b.position.y };
+    if (tenu === null || parLaCorde(tenu.id)) return;
+    const sousLeDoigt = corps[tenu.id];
+    Body.setPosition(sousLeDoigt, { x: tenu.x, y: tenu.y });
+    Body.setVelocity(sousLeDoigt, { x: 0, y: 0 });
+  }
   // La corde : la main descend dans sa course, la charge monte d'autant ou de moitié.
   function tirerLaCorde(yVoulu) {
     const main = corps[POULIES.main], charge = corps[POULIES.charge];
@@ -166,41 +271,62 @@
     corde = { tiree: etat.tiree, montee: etat.montee };
   }
 
-  // ---- Les poussées toutes prêtes -----------------------------------------------------
+  // ---- Les boutons ------------------------------------------------------------------------
   function pousser() {
     if (!poussePrete) return;
     for (const p of figure.poussees) {
       const b = corps[p.corps];
-      const { vx, vy } = elanDUnePoussee(p, figure.corps.find((c) => c.id === p.corps)?.masse ?? 1);
-      Body.setVelocity(b, { x: b.velocity.x + vx, y: b.velocity.y + vy });
+      const { vx, vy } = elanDUnePoussee(p, donnees(p.corps)?.masse ?? 1);
+      const v = vitesse(b);
+      Body.setVelocity(b, { x: v.x + vx, y: v.y + vy });
     }
     poussePrete = false;
     sommeVisible = true;
     setTimeout(() => { sommeVisible = false; }, 2500);
   }
-
+  // « Lâcher » : tous les corps retenus partent en même temps, avec la vitesse de ce qu'ils suivaient.
+  function lacherTout() {
+    for (const id of tenus) {
+      Body.setStatic(corps[id], false);
+      Body.setVelocity(corps[id], vitesseEmportee(id));
+    }
+    tenus = new Set();
+  }
   function recommencer() {
     construireLeMonde();
   }
 
   // ---- La trace et l'objectif ---------------------------------------------------------
-  let depuisLaTrace = 0;
+  // La trace : une marque là où le premier corps se met en route, puis une toutes les CHAQUE ms
+  // tant qu'il bouge. Avec un repère, la marque est gardée par rapport à lui (vue du bateau).
+  function marquer(position) {
+    const d = REPERE !== null ? (avances[REPERE] ?? 0) : 0;
+    trace.push({ x: position.x - d, y: position.y });
+    if (trace.length > 60) trace.shift();
+  }
   function surveiller(dt) {
     if (figure.trace) {
-      depuisLaTrace += dt;
-      if (depuisLaTrace >= 100) {
-        depuisLaTrace = 0;
-        const b = corps[figure.corps[0].id];
-        if (Math.hypot(b.velocity.x, b.velocity.y) > 0.05) trace.push({ x: b.position.x, y: b.position.y });
-        if (trace.length > 60) trace.shift();
+      const b = corps[figure.corps[0].id];
+      const v = vitesse(b);
+      // Retenu en l'air ou sous le doigt, il ne bouge pas (même si la pesanteur le fait frémir d'un centième de pixel).
+      const bouge = !tenus.has(figure.corps[0].id) && tenu?.id !== figure.corps[0].id && Math.hypot(v.x, v.y) > 0.05;
+      if (horloge === null) {
+        // Il vient de partir : la première marque est là où il était avant cette image.
+        if (bouge) { horloge = dt; prochaineMarque = CHAQUE; marquer(precedente); }
+      } else {
+        horloge += dt;
+        if (horloge >= prochaineMarque - 1e-6) { prochaineMarque += CHAQUE; if (bouge) marquer(b.position); }
       }
     }
+    // De côté, un disque est dessiné qui roule : son angle suit le chemin fait.
+    if (COTE) for (const c of figure.corps) if (c.forme === "disque" && c.fixe !== true && !tenus.has(c.id) && tenu?.id !== c.id) roulis[c.id] = (roulis[c.id] ?? 0) + corps[c.id].velocity.x / c.r;
     const objectif = figure.objectif;
     if (objectif && !atteint) {
       const b = corps[objectif.corps];
-      const cible = figure.cibles.find((c) => c.id === objectif.cible);
+      const cible = positionDeLaCible(figure.cibles.find((c) => c.id === objectif.cible));
       const dedans = estDansLaCible(b.position, cible);
-      const arrete = Math.hypot(b.velocity.x, b.velocity.y) < 0.08;
+      const v = vitesse(b);
+      const arrete = Math.hypot(v.x, v.y) < 0.08;
       if (dedans && (objectif.mode !== "arreter" || arrete)) reussir();
     }
   }
@@ -212,6 +338,7 @@
   }
 
   // ---- Le dessin --------------------------------------------------------------------------
+  const virgule = (x, decimales = 0) => x.toFixed(decimales).replace(".", ",");
   function fleche(ctx, x1, y1, x2, y2, teinte, epaisseur = 3, pointilles = false) {
     const angle = Math.atan2(y2 - y1, x2 - x1);
     ctx.save();
@@ -271,8 +398,8 @@
     ctx.restore();
     ctx.save();
     ctx.textAlign = "right"; ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif";
-    ctx.fillText("corde tirée : " + corde.tiree.toFixed(2).replace(".", ",") + " m", LARGEUR - 12, plafond + 24);
-    ctx.fillText("montée : " + corde.montee.toFixed(2).replace(".", ",") + " m", LARGEUR - 12, plafond + 42);
+    ctx.fillText("corde tirée : " + virgule(corde.tiree, 2) + " m", LARGEUR - 12, plafond + 24);
+    ctx.fillText("montée : " + virgule(corde.montee, 2) + " m", LARGEUR - 12, plafond + 42);
     ctx.restore();
   }
   function dessinerUnePoulie(ctx, x, y, R) {
@@ -282,50 +409,101 @@
     ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = ENCRE; ctx.fill();
     ctx.restore();
   }
+  // Le sol du monde de côté : une bande en bas, de la terre, de l'herbe ou de l'eau.
+  function dessinerLeSol(ctx) {
+    const y = HAUTEUR - SOL;
+    ctx.save();
+    const decor = figure.decor ?? "gris";
+    ctx.fillStyle = decor === "eau" ? COULEURS.eau : decor === "herbe" ? "#bfe3a8" : COULEURS.gris;
+    ctx.fillRect(0, y, LARGEUR, SOL);
+    ctx.strokeStyle = decor === "eau" ? "#4a90d9" : ENCRE; ctx.lineWidth = 2; ctx.lineCap = "round";
+    ctx.beginPath();
+    if (decor === "eau") for (let x = 0; x <= LARGEUR; x += 16) { ctx.moveTo(x, y + 3); ctx.quadraticCurveTo(x + 4, y - 2, x + 8, y + 3); ctx.quadraticCurveTo(x + 12, y + 8, x + 16, y + 3); }
+    else { ctx.moveTo(0, y); ctx.lineTo(LARGEUR, y); }
+    ctx.stroke();
+    if (decor !== "eau") { ctx.lineWidth = 1.2; for (let x = 8; x < LARGEUR; x += 12) { ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 5, y + SOL - 2); ctx.stroke(); } }
+    ctx.restore();
+  }
+  // Le compteur de la trace, en haut à droite : le temps, les écarts, les vitesses.
+  function dessinerLeCompteur(ctx) {
+    const ecarts = ecartsDeLaTrace(trace).slice(0, 6);
+    const vitesses = vitessesDeLaTrace(trace, CHAQUE).slice(0, 6);
+    ctx.save();
+    ctx.textAlign = "right"; ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+    const lignes = [
+      "t = " + virgule(((trace.length > 0 ? trace.length - 1 : 0) * CHAQUE) / 1000, 1) + " s",
+      "écarts (cm) : " + (ecarts.length > 0 ? ecarts.map((e) => virgule(e)).join(" · ") : "…"),
+    ];
+    if (figure.compteur === "vitesses") lignes.push("vitesses (cm/s) : " + (vitesses.length > 0 ? vitesses.map((v) => virgule(v)).join(" · ") : "…"));
+    lignes.forEach((ligne, rang) => { ctx.strokeText(ligne, LARGEUR - 10, 18 + 17 * rang); ctx.fillText(ligne, LARGEUR - 10, 18 + 17 * rang); });
+    ctx.restore();
+  }
   function dessiner() {
     // Pour les essais : la position du premier corps, lisible dans la page.
     const premier = corps[figure.corps[0].id];
     racine.dataset.position = Math.round(premier.position.x) + "," + Math.round(premier.position.y);
     if (POULIES !== null) racine.dataset.corde = corde.tiree.toFixed(2) + "," + corde.montee.toFixed(2);
+    if (figure.trace) racine.dataset.chrono = ecartsDeLaTrace(trace).map((e) => Math.round(e)).join(",");
     const ctx = canevas.getContext("2d");
     const echelle = canevas.width / LARGEUR;
     ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
     ctx.clearRect(0, 0, LARGEUR, HAUTEUR);
     ctx.font = "12px system-ui, sans-serif";
     ctx.textAlign = "center";
+    if (COTE) dessinerLeSol(ctx);
     // Les cibles : un cercle en pointillés, plein quand l'objectif est atteint.
     for (const cible of figure.cibles ?? []) {
+      const ici = positionDeLaCible(cible);
       ctx.save();
-      ctx.beginPath(); ctx.arc(cible.x, cible.y, cible.r, 0, 2 * Math.PI);
+      ctx.beginPath(); ctx.arc(ici.x, ici.y, cible.r, 0, 2 * Math.PI);
       ctx.fillStyle = couleur(cible.classe ?? "jaune", accent);
       ctx.globalAlpha = atteint && figure.objectif?.cible === cible.id ? 0.85 : 0.35;
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.setLineDash([5, 4]); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.restore();
-      if (cible.nom) { ctx.fillStyle = ENCRE_DOUCE; ctx.fillText(cible.nom, cible.x, cible.y + cible.r + 14); }
+      if (cible.nom) { ctx.fillStyle = ENCRE_DOUCE; ctx.fillText(cible.nom, ici.x, ici.y + cible.r + 14); }
     }
     // La corde et ses poulies, derrière les corps.
     if (POULIES !== null) dessinerLesPoulies(ctx);
-    // La trace.
-    for (const p of trace) { ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI); ctx.fillStyle = "#b9b4a8"; ctx.fill(); }
+    // La trace (ramenée au repère qui bouge, s'il y en a un), numérotée quand il y a un compteur.
+    const decalage = REPERE !== null ? (avances[REPERE] ?? 0) : 0;
+    trace.forEach((p, rang) => {
+      ctx.beginPath(); ctx.arc(p.x + decalage, p.y, 3, 0, 2 * Math.PI); ctx.fillStyle = "#b9b4a8"; ctx.fill();
+      if (figure.compteur && rang < 9) { ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText(String(rang + 1), p.x + decalage + 6, p.y - 5); ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "center"; }
+    });
     // Les corps.
     for (const c of figure.corps) {
       const b = corps[c.id];
       ctx.save();
       ctx.translate(b.position.x, b.position.y);
-      ctx.rotate(b.angle);
+      ctx.rotate(COTE && c.forme === "disque" ? (roulis[c.id] ?? 0) : b.angle);
       ctx.fillStyle = couleur(c.classe ?? (c.fixe ? "gris" : "p"), accent);
       ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
       ctx.beginPath();
       if (c.forme === "disque") { ctx.arc(0, 0, c.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c.r * 0.6, 0); ctx.lineWidth = 1.5; ctx.strokeStyle = ENCRE_DOUCE; ctx.stroke(); }
       else { ctx.rect(-c.largeur / 2, -c.hauteur / 2, c.largeur, c.hauteur); ctx.fill(); ctx.stroke(); }
       ctx.restore();
+      // Un corps retenu : un anneau en pointillés, le temps qu'on le lâche.
+      if (tenus.has(c.id)) {
+        ctx.save();
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(b.position.x, b.position.y, (c.forme === "disque" ? c.r : Math.max(c.largeur, c.hauteur) / 2) + 6, 0, 2 * Math.PI); ctx.stroke();
+        ctx.restore();
+      }
       // Le nom du corps s'efface pendant que ses flèches de poussée sont dessinées : elles ont leurs noms.
       const flechesDessus = figure.poussees?.some((p) => p.corps === c.id) && (poussePrete || sommeVisible);
       // Et il s'efface dans une cible, qui porte le sien.
-      const dansUneCible = (figure.cibles ?? []).some((cible) => cible.nom && estDansLaCible(b.position, cible));
-      if (c.nom && !flechesDessus && !dansUneCible) { ctx.fillStyle = ENCRE; ctx.fillText(c.nom, b.position.x, b.position.y + (c.forme === "disque" ? c.r : c.hauteur / 2) + 15); }
+      const dansUneCible = (figure.cibles ?? []).some((cible) => cible.nom && estDansLaCible(b.position, positionDeLaCible(cible)));
+      if (c.nom && !flechesDessus && !dansUneCible) {
+        // Le nom, sous le corps ; au-dessus s'il toucherait le sol, et jamais coupé par un bord.
+        const rayon = c.forme === "disque" ? c.r : c.hauteur / 2;
+        const demi = ctx.measureText(c.nom).width / 2 + 4;
+        let yNom = b.position.y + rayon + 15;
+        if (yNom > HAUTEUR - SOL - 2) yNom = b.position.y - rayon - 7;
+        ctx.fillStyle = ENCRE; ctx.fillText(c.nom, Math.min(LARGEUR - demi, Math.max(demi, b.position.x)), yNom);
+      }
     }
     // Les poussées toutes prêtes : des flèches posées sur le corps, puis leur somme en pointillés.
     if (figure.poussees && (poussePrete || sommeVisible)) {
@@ -338,7 +516,7 @@
           // Le nom : au-dessus du milieu d'une flèche couchée, 16 pixels au-delà de la pointe
           // d'une flèche debout. Avec un halo blanc, pour rester lisible sur un mur ou une trace.
           const ux = p.dx * K / longueur, uy = p.dy * K / longueur;
-          const c = figure.corps.find((corpsDeLaFiche) => corpsDeLaFiche.id === p.corps);
+          const c = donnees(p.corps);
           const rayon = c.forme === "disque" ? c.r : c.hauteur / 2;
           let [x, y] = Math.abs(uy) < 0.5
             ? [b.position.x + p.dx * K / 2, b.position.y - rayon - 8]
@@ -369,6 +547,7 @@
       const { vx, vy } = vitesseDuLancer(tenu.passages);
       if (Math.hypot(vx, vy) > 0.05) fleche(ctx, b.position.x, b.position.y, b.position.x + vx * 60, b.position.y + vy * 60, "#1d5fbf", 2.5);
     }
+    if (figure.compteur) dessinerLeCompteur(ctx);
   }
 
   // ---- La boucle --------------------------------------------------------------------------
@@ -382,7 +561,7 @@
       if (!vivant) return;
       reste += Math.min(100, maintenant - avant);
       avant = maintenant;
-      while (reste >= PAS) { Engine.update(engine, PAS); surveiller(PAS); reste -= PAS; }
+      while (reste >= PAS_MOTEUR) { avantLImage(); avancer(PAS_MOTEUR); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); reste -= PAS_MOTEUR; }
       dessiner();
       requestAnimationFrame(image);
     };
@@ -398,13 +577,16 @@
   <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR} style:max-width={Math.round(LARGEUR * 1.2) + "px"}
           onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
   <div class="commandes">
-    {#if figure.reglages?.[0]}
-      <div class="reglage" role="group" aria-label={figure.reglages[0].nom}>
-        <span class="nom">{figure.reglages[0].nom}</span>
-        {#each valeursDuSol as v, rang (v.nom)}
-          <button type="button" class:choisi={reglage === rang} aria-pressed={reglage === rang} onclick={() => { reglage = rang; }}>{v.nom}</button>
+    {#each figure.reglages ?? [] as r, rang (r.cle)}
+      <div class="reglage" role="group" aria-label={r.nom}>
+        <span class="nom">{r.nom}</span>
+        {#each valeursDe(r) as v, valeur (v.nom)}
+          <button type="button" class:choisi={choix[rang] === valeur} aria-pressed={choix[rang] === valeur} onclick={() => regler(rang, valeur)}>{v.nom}</button>
         {/each}
       </div>
+    {/each}
+    {#if figure.corps.some((c) => c.tenu === true)}
+      <button type="button" class="principal" disabled={tenus.size === 0} onclick={lacherTout}>Lâcher</button>
     {/if}
     {#if figure.poussees?.length > 0}
       <button type="button" class="principal" disabled={!poussePrete} onclick={pousser}>Pousser</button>

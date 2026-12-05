@@ -30,6 +30,44 @@
       alt: "…",                             // la description, pour qui ne voit pas
     }
 
+  LE MONDE VU DE CÔTÉ (7 décembre 2026, pour « La chute ») : monde: "cote". La pesanteur tire
+  vers le bas, un sol ferme la vue en bas, le plafond est une vue plus haut (une balle lancée
+  en l'air sort et revient). 100 pixels valent 1 m (PIXELS_PAR_METRE) : 1 pixel, 1 cm.
+
+    {
+      type: "atelier", monde: "cote", vue: [320, 280],
+      pesanteur: 9.8,                       // en m/s² (9,8 la Terre, 1,6 la Lune) ; 9,8 si rien
+      decor: "herbe",                       // le sol dessiné : "gris" (rien), "herbe", "eau"
+      sol: { frottement: 0 },               // de côté, c'est l'AIR qui freine (0 si rien)
+      corps: [
+        { id: "planche", forme: "boite", x: 160, y: 236, largeur: 300, hauteur: 10, angle: 5.7, fixe: true, classe: "jaune" },
+                                            // angle : en degrés, le bout droit descend si positif
+        { id: "bille", forme: "disque", x: 22, pose: "planche", r: 9, tenu: true, classe: "rouge", nom: "la bille" },
+                                            // pose : posée sur le dessus de cette boîte fixe (y se calcule) ;
+                                            // tenu : retenue en l'air jusqu'au bouton « Lâcher »
+        { id: "bateau", forme: "boite", x: 80, y: 217, largeur: 110, hauteur: 22, fixe: true, vitesse: 80 },
+                                            // vitesse : en pixels par seconde, le corps avance tout seul
+                                            // (sans physique : il est posé plus loin à chaque image, et
+                                            // s'arrête au bord de la vue)
+        { id: "mat", forme: "boite", x: 80, y: 146, largeur: 6, hauteur: 120, fixe: true, suit: "bateau" },
+                                            // suit : avance avec ce corps ; un corps tenu qui suit part
+                                            // avec sa vitesse quand on le lâche
+      ],
+      cibles: [{ id: "pied", x: 94, y: 198, r: 14, suit: "bateau", nom: "le pied du mât" }],   // suit : idem
+      trace: { chaque: 500, repere: "bateau" },   // une marque toutes les 500 ms ; « repere » : les marques
+                                            // sont gardées PAR RAPPORT à ce corps (vue du bateau)
+      compteur: "ecarts",                   // en haut à droite : t, et les écarts entre marques en cm ;
+                                            // "vitesses" : et l'écart divisé par le temps, en cm/s
+      reglages: [{ cle: "angle", corps: "planche", nom: "La pente", valeurs: [{ nom: "douce", valeur: 5.7 }, …] }],
+                                            // de côté : "pesanteur" (Terre / Lune si rien), "angle" et
+                                            // "vitesse" d'un corps (tout est remis en place au changement)
+      alt: "…",
+    }
+
+  La bille glisse sans frotter sur la planche (le moteur fait des polygones, qui ne roulent
+  pas bien) : elle est seulement DESSINÉE qui tourne. Son mouvement est celui du plan incliné
+  sans frottement : d = ½ a t², a = g sin(angle).
+
   Une poussée est une force pendant un court instant : elle donne au corps un élan dx, dy
   DIVISÉ PAR SA MASSE (une masse de 2 part deux fois moins vite). Deux poussées sur deux
   corps différents (Nour pousse Elias, Elias pousse Nour) se dessinent chacune sur son corps.
@@ -50,6 +88,18 @@ export const SOLS = [
   { nom: "parquet", valeur: 0.02 },
   { nom: "moquette", valeur: 0.08 },
 ];
+// Les pesanteurs proposées par défaut par un réglage « pesanteur », en m/s².
+export const PESANTEURS = [
+  { nom: "Terre", valeur: 9.8 },
+  { nom: "Lune", valeur: 1.6 },
+];
+// Les valeurs qu'un réglage prend s'il ne donne pas les siennes.
+export const VALEURS_PAR_DEFAUT = { frottement: SOLS, pesanteur: PESANTEURS };
+// Les clés de réglage, et ce qu'elles touchent : le monde entier, ou un corps.
+export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse"];
+const REGLAGES_D_UN_CORPS = ["angle", "vitesse"];
+// Les sols dessinés du monde de côté.
+export const DECORS = ["gris", "herbe", "eau"];
 
 // Les couleurs des classes d'une forme, les mêmes que dans Figure.svelte (le canevas ne lit
 // pas les feuilles de style). « p » et « q » prennent la couleur de l'île, donnée à part.
@@ -99,8 +149,56 @@ export function elanDUnePoussee(poussee, masse = 1) {
   return { vx: poussee.dx / masse, vy: poussee.dy / masse };
 }
 
-// L'échelle des poulies : 100 pixels pour un mètre.
+// L'échelle des poulies et du monde de côté : 100 pixels pour un mètre, donc 1 pixel par centimètre.
 export const PIXELS_PAR_METRE = 100;
+
+/**
+ * L'échelle de pesanteur à donner au moteur pour qu'un corps tombe comme dans la vraie vie.
+ * Reçoit : pesanteur, en m/s² (9,8 sur Terre).
+ * Renvoie : « gravity.scale » de matter.js (l'accélération en pixels par milliseconde carrée).
+ */
+export function echelleDeLaPesanteur(pesanteur) {
+  return (pesanteur * PIXELS_PAR_METRE) / 1e6;
+}
+
+/**
+ * Où poser un disque sur le dessus d'une boîte penchée, pour qu'il la touche sans s'y enfoncer.
+ * Reçoit : disque, { x, r } ; planche, { x, y, largeur, hauteur, angle } (angle en degrés,
+ *          le bout droit descend si positif).
+ * Renvoie : y, le centre du disque.
+ */
+export function poseSurLaPlanche(disque, planche) {
+  const theta = ((planche.angle ?? 0) * Math.PI) / 180;
+  const dessus = planche.y + (disque.x - planche.x) * Math.tan(theta) - planche.hauteur / 2 / Math.cos(theta);
+  return dessus - disque.r / Math.cos(theta);
+}
+
+/**
+ * L'intervalle entre deux marques de la trace.
+ * Reçoit : trace, true ou { chaque } (en millisecondes).
+ * Renvoie : des millisecondes (100 si la fiche ne dit rien).
+ */
+export function intervalleDeLaTrace(trace) {
+  return trace && typeof trace === "object" && trace.chaque !== undefined ? trace.chaque : 100;
+}
+
+/**
+ * Les écarts entre marques successives de la trace : le chemin fait d'une image à l'autre.
+ * Reçoit : marques, [{ x, y }, …].
+ * Renvoie : des pixels, donc des centimètres (une liste plus courte d'un).
+ */
+export function ecartsDeLaTrace(marques) {
+  return marques.slice(1).map((m, i) => Math.hypot(m.x - marques[i].x, m.y - marques[i].y));
+}
+
+/**
+ * Les vitesses d'une image à l'autre : l'écart divisé par le temps.
+ * Reçoit : marques, [{ x, y }, …] ; chaque, l'intervalle en millisecondes.
+ * Renvoie : des centimètres par seconde.
+ */
+export function vitessesDeLaTrace(marques, chaque) {
+  return ecartsDeLaTrace(marques).map((ecart) => (ecart * 1000) / chaque);
+}
 
 /**
  * Où en sont la corde et la charge, pour une main tirée vers le bas.
@@ -156,6 +254,10 @@ export function controlerLAtelier(figure) {
   if (!(largeur >= 200 && largeur <= 360 && hauteur >= 120 && hauteur <= 280)) dire("« vue » doit être [largeur de 200 à 360, hauteur de 120 à 280]");
   if (!estUnTexte(figure.alt, 200)) dire("il manque « alt », la description de l'atelier en une phrase");
   if (figure.sol !== undefined && !(estUnNombre(figure.sol.frottement) && figure.sol.frottement >= 0 && figure.sol.frottement <= 0.3)) dire("« sol.frottement » : un nombre de 0 à 0,3");
+  const cote = figure.monde === "cote";
+  if (figure.monde !== undefined && !["dessus", "cote"].includes(figure.monde)) dire("« monde » : « dessus » (rien) ou « cote »");
+  if (figure.pesanteur !== undefined && (!cote || !(estUnNombre(figure.pesanteur) && figure.pesanteur >= 0 && figure.pesanteur <= 30))) dire("« pesanteur » : de 0 à 30 m/s², dans un monde vu de côté");
+  if (figure.decor !== undefined && (!cote || !DECORS.includes(figure.decor))) dire("« decor » : « gris », « herbe » ou « eau », dans un monde vu de côté");
   const dedans = (x, y) => x >= 0 && x <= largeur && y >= 0 && y <= hauteur;
 
   const corps = figure.corps;
@@ -171,11 +273,21 @@ export function controlerLAtelier(figure) {
       } else if (c.forme === "boite") {
         if (!(c.largeur >= 6 && c.largeur <= largeur && c.hauteur >= 6 && c.hauteur <= hauteur)) dire("corps « " + c.id + " » : largeur et hauteur de 6 au plus la vue");
       } else dire("corps « " + c.id + " » : forme « disque » ou « boite »");
-      if (!dedans(c.x, c.y)) dire("corps « " + c.id + " » : hors de la vue");
+      if (c.pose !== undefined ? !(c.x >= 0 && c.x <= largeur) : !dedans(c.x, c.y)) dire("corps « " + c.id + " » : hors de la vue");
       if (c.masse !== undefined && !(c.masse > 0 && c.masse <= 100)) dire("corps « " + c.id + " » : masse de 0 à 100");
       if (c.classe !== undefined && !CLASSES.includes(c.classe)) dire("corps « " + c.id + " » : classe « " + c.classe + " » inconnue");
       if (c.nom !== undefined && !estUnTexte(c.nom, 24)) dire("corps « " + c.id + " » : nom trop long (24 caractères)");
       if (c.attrapable !== undefined && typeof c.attrapable !== "boolean") dire("corps « " + c.id + " » : « attrapable » est vrai ou faux");
+      // Le monde de côté : la planche penchée, le corps posé ou tenu, le corps qui avance ou qui suit.
+      if (c.angle !== undefined && !(c.forme === "boite" && estUnNombre(c.angle) && Math.abs(c.angle) <= 60)) dire("corps « " + c.id + " » : « angle » de −60 à 60 degrés, sur une boîte");
+      if (c.tenu !== undefined && (!cote || typeof c.tenu !== "boolean" || c.fixe === true)) dire("corps « " + c.id + " » : « tenu » est vrai ou faux, sur un corps libre d'un monde vu de côté");
+      if (c.vitesse !== undefined && (!cote || c.fixe !== true || !(estUnNombre(c.vitesse) && Math.abs(c.vitesse) <= 300))) dire("corps « " + c.id + " » : « vitesse » de −300 à 300 pixels par seconde, sur un corps fixe d'un monde vu de côté");
+    }
+    // Ce qui désigne un autre corps se vérifie une fois tous les ids connus.
+    const boiteFixe = (id) => corps.find((autre) => autre.id === id && autre.forme === "boite" && autre.fixe === true);
+    for (const c of corps) {
+      if (c.pose !== undefined && !(cote && c.forme === "disque" && c.fixe !== true && boiteFixe(c.pose) && c.pose !== c.id)) dire("corps « " + c.id + " » : « pose » désigne une boîte fixe du monde vu de côté, et le corps posé est un disque libre");
+      if (c.suit !== undefined && !(cote && c.suit !== c.id && boiteFixe(c.suit)?.vitesse !== undefined)) dire("corps « " + c.id + " » : « suit » désigne une boîte fixe qui a une vitesse");
     }
   }
   const cibles = figure.cibles ?? [];
@@ -186,6 +298,7 @@ export function controlerLAtelier(figure) {
     else idsCibles.push(cible.id);
     if (!(cible.r >= 10 && cible.r <= 80) || !dedans(cible.x, cible.y)) dire("cible « " + cible.id + " » : rayon de 10 à 80, dans la vue");
     if (cible.classe !== undefined && !CLASSES.includes(cible.classe)) dire("cible « " + cible.id + " » : classe inconnue");
+    if (cible.suit !== undefined && !(cote && corps?.find?.((c) => c.id === cible.suit && c.fixe === true && c.vitesse !== undefined))) dire("cible « " + cible.id + " » : « suit » désigne une boîte fixe qui a une vitesse");
   }
   const poussees = figure.poussees ?? [];
   if (!Array.isArray(poussees) || poussees.length > 3) dire("« poussees » : 3 au plus");
@@ -197,11 +310,31 @@ export function controlerLAtelier(figure) {
   const reglages = figure.reglages ?? [];
   if (!Array.isArray(reglages) || reglages.length > 2) dire("« reglages » : 2 au plus");
   else for (const r of reglages) {
-    if (r.cle !== "frottement") dire("réglage « " + r.cle + " » inconnu (seulement « frottement »)");
+    if (!REGLAGES.includes(r.cle)) dire("réglage « " + r.cle + " » inconnu (" + REGLAGES.join(", ") + ")");
+    else if (r.cle !== "frottement" && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
+    if (REGLAGES_D_UN_CORPS.includes(r.cle)) {
+      const vise = corps?.find?.((c) => c.id === r.corps);
+      if (!vise || vise.fixe !== true || vise.forme !== "boite") dire("réglage « " + r.cle + " » : « corps » désigne une boîte fixe de l'atelier");
+      if (r.valeurs === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
+    }
+    if (reglages.filter((autre) => autre.cle === r.cle).length > 1) dire("deux réglages ont la clé « " + r.cle + " »");
     if (!estUnTexte(r.nom, 24)) dire("un réglage n'a pas de nom");
-    const valeurs = r.valeurs ?? SOLS;
+    const valeurs = r.valeurs ?? VALEURS_PAR_DEFAUT[r.cle] ?? [];
     if (!Array.isArray(valeurs) || valeurs.length < 2 || valeurs.length > 4) dire("un réglage a de 2 à 4 valeurs");
     else for (const v of valeurs) if (!estUnTexte(v.nom, 14) || !estUnNombre(v.valeur)) dire("une valeur de réglage est mal écrite");
+  }
+  // La trace : vrai, ou { chaque, repere }.
+  const trace = figure.trace;
+  if (trace !== undefined && typeof trace !== "boolean") {
+    if (typeof trace !== "object" || trace === null) dire("« trace » : vrai, faux, ou { chaque, repere }");
+    else {
+      if (trace.chaque !== undefined && !(estUnNombre(trace.chaque) && trace.chaque >= 50 && trace.chaque <= 2000)) dire("« trace.chaque » : de 50 à 2 000 millisecondes");
+      if (trace.repere !== undefined && !corps?.find?.((c) => c.id === trace.repere && c.vitesse !== undefined)) dire("« trace.repere » désigne un corps qui a une vitesse");
+    }
+  }
+  if (figure.compteur !== undefined) {
+    if (!["ecarts", "vitesses"].includes(figure.compteur)) dire("« compteur » : « ecarts » ou « vitesses »");
+    if (!trace) dire("« compteur » demande une trace");
   }
   const objectif = figure.objectif;
   if (objectif !== undefined) {
