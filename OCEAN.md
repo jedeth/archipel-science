@@ -6,6 +6,7 @@ Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
 Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
 Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
+Note du 6 décembre 2026 : **les 9 cartes du collège de l'archipel du Fil** (`college-12.js` : paquet 5, cadenas 4), oubliées du lot de la mer des machines. 225 cartes, 119 du collège. Ref : Among Us. Décision de Jérôme le même jour : **une île peut s'ouvrir au collège sans carte du primaire** (« ce jeu n'interdit pas des découvertes hors niveau ») ; les treize îles concernées arrivent ensuite. Voir `COLLEGE-ET-LYCEE.md`, § 19.
 Note du 6 décembre 2026, dans la nuit : **les 12 cartes du collège de la mer des machines** (`college-11.js` : machine 3, python 5, mbot 4), les Ondes validées entre-temps. 216 cartes, 110 du collège : **toutes les îles du jeu ont leurs cartes du collège**. Refs : Minecraft, Mario Kart, Space Invaders. Les autres îles de la mer des machines restent dans la brume. Voir `COLLEGE-ET-LYCEE.md`, § 18.
 Note du 5 décembre 2026, dans la nuit, pour finir : **les 3 cartes du collège de l'archipel « Les Ondes et la Lumière »** (`college-10.js`), les Réactions validées entre-temps. 204 cartes, 98 du collège : **les onze archipels de la mer d'école ont leurs cartes du collège**, sauf six îles sans carte du primaire (pente, roue, tableau, douzaine, rouille, carbone). Ref : Lucky Luke. Reste la mer des machines. Voir `COLLEGE-ET-LYCEE.md`, § 17.
 Note du 5 décembre 2026, dans la nuit, encore : **les 5 cartes du collège de l'archipel « Les Réactions »** (`college-9.js`), la Matière validée entre-temps. 201 cartes, 95 du collège. Ref : Alien. Trois îles de l'archipel sans carte du primaire (douzaine, rouille, carbone) restent dans la brume. Voir `COLLEGE-ET-LYCEE.md`, § 16.
@@ -126,7 +127,7 @@ Chaque carte du primaire a un recto et un verso.
 
 Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
 
-**Pour relire toutes les cartes d'un coup** (216 au 6 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Pour relire toutes les cartes d'un coup** (225 au 6 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
 
 ## 6. Comment c'est fait
 

@@ -426,3 +426,24 @@ l'ordre des îles, 132 cartes sur les vingt-deux dernières îles), `moule.test.
 machines dans le même cas (paquet, cadenas, serveur, chemin, ia…), si l'on décide qu'une
 île peut s'ouvrir au collège ; et surtout la forme des fiches du collège, qui conditionne le
 registre et les 110 fiches.
+
+## 19. Le 6 décembre 2026 : le Fil rattrapé, et la règle des îles sans primaire
+
+Le lot de la mer des machines avait oublié l'archipel du Fil, dont les deux îles sont sur la
+carte avec leur carte du primaire. Les 9 cartes de leurs étapes du collège sont dans
+`jeu-physique/outils/ocean/sources/college-12.js` : cinq sur « La lettre en morceaux »
+(l'adresse IP, les paquets, le routeur, le DNS, les câbles sous la mer), quatre sur « Le
+cadenas » (l'analyse des fréquences, le mot de passe, l'hameçonnage, les sauvegardes). Une ref,
+Among Us (l'imposteur qui ressemble aux autres, « Le faux message »). 225 cartes, 119 du collège.
+
+**La règle change** (décision de Jérôme, le 6 décembre) : une île peut apparaître sur la carte
+sans carte du primaire, avec seulement ses étapes du collège, toutes en construction. Lélio
+verra des îles où il n'a rien à jouer avant le collège, et pourra y aller : « ce jeu n'interdit
+pas des découvertes hors niveau ». Treize îles sont concernées, avec 34 étapes du collège :
+six dans la mer d'école (La pente 2, La grande roue 1, Le grand tableau 6, La douzaine du
+chimiste 1, La rouille et la pile 5, Les chaînes de carbone 1) et sept dans la mer des
+machines (La cuisine du restaurant 3, La vitrine 3, Le grand classeur 2, Le carnet de clients
+2, La colonne vertébrale 2, Le plus court chemin 2, Le perroquet savant 4). Chacune demande
+ses cartes, son dessin sur la carte, et un résumé par étape, lycée compris.
+
+**Reste** : la relecture de Jérôme ; les treize îles ; puis la forme des fiches du collège.
