@@ -479,3 +479,30 @@ régions dans la planche.
 
 **Reste** : la relecture de Jérôme ; les sept îles de la mer des machines (18 cartes,
 71 résumés, et une région nouvelle, Les Applications) ; puis la forme des fiches du collège.
+
+## 21. Le 6 décembre 2026, fin : la mer des machines complète, le chantier des cartes du collège fermé
+
+Seconde moitié des treize îles. Les 18 cartes de leurs étapes du collège sont dans
+`jeu-physique/outils/ocean/sources/college-14.js` : La cuisine du restaurant (le serveur, la
+requête et la réponse, les codes 200 404 500), La vitrine (HTML, le lien, CSS), Le grand
+classeur (la table, la clé primaire), Le carnet de clients (le carnet propre, l'historique),
+La colonne vertébrale (le chemin d'une commande, le stock), Le plus court chemin (chercher un
+par un, couper en deux), Le perroquet savant (apprendre par l'exemple, le plus proche voisin,
+les erreurs avec aplomb, bien demander). Une reprise de l'ébauche, dix-sept nouvelles. Trois
+refs : Pokémon (le Pokédex, numéro 25 pour toujours, « Le numéro unique »), Animal Crossing
+(Tom Nook, « Le chemin d'une commande »), Qui est-ce ? (« Couper en deux »).
+
+Même mécanique que la mer d'école (§ 20) : sept dessins d'île, quatorze fichiers dans
+`src/carte/iles/`, 71 résumés, notions passées dans `etapes.js`, et une **région nouvelle**
+dans `monde.js`, « Les Applications » (site, donnees, crm, erp), entre Les Machines et
+L'Atelier du code. Une faute à retenir : un texte de dessin qui contient des balises
+(« <h1> ») doit les écrire en entités, sinon le SVG casse et l'essai des dessins entiers le
+voit. La carte compte 51 îles, 507 étapes, 162 jouables ; l'océan 259 cartes, 153 du collège.
+
+**Le chantier des cartes du collège est fermé** : chaque étape « C » de l'océan a sa carte,
+sur les 45 îles qui ont des cartes. Il ne reste dans la brume que « Les grains de lumière »
+(lycée seulement) et les mers du lycée et du supérieur.
+
+**Reste** : la relecture de Jérôme (deux planches : mer d'école, mer des machines, avec les
+photos des régions) ; puis la forme des fiches du collège, qui conditionne le registre et les
+153 fiches ; et, un jour, les cartes du lycée.

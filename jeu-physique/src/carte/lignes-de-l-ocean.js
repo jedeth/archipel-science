@@ -1,7 +1,7 @@
 /*
   LES LIGNES ET LES PICTOGRAMMES DES ÎLES POSÉES SUR LA CARTE LE 4 DÉCEMBRE 2026
   ==============================================================================
-  Vingt-deux îles de l'océan (src/ocean), 229 étapes, puis six îles de plus le 6 décembre 2026
+  Vingt-deux îles de l'océan (src/ocean), 229 étapes, puis treize îles de plus le 6 décembre 2026
   (sans étape du primaire : une île peut s'ouvrir au collège, décision de Jérôme). Leur dessin
   est dans iles-de-l-ocean.js ; ici, on rassemble ce que la carte écrit et montre de chaque étape.
 
@@ -75,10 +75,24 @@ import * as cadenas from "./iles/cadenas.js";
 import * as cadenasSuite from "./iles/cadenas.suite.js";
 import * as machine from "./iles/machine.js";
 import * as machineSuite from "./iles/machine.suite.js";
+import * as serveur from "./iles/serveur.js";
+import * as serveurSuite from "./iles/serveur.suite.js";
+import * as site from "./iles/site.js";
+import * as siteSuite from "./iles/site.suite.js";
+import * as donnees from "./iles/donnees.js";
+import * as donneesSuite from "./iles/donnees.suite.js";
+import * as crm from "./iles/crm.js";
+import * as crmSuite from "./iles/crm.suite.js";
+import * as erp from "./iles/erp.js";
+import * as erpSuite from "./iles/erp.suite.js";
 import * as python from "./iles/python.js";
 import * as pythonSuite from "./iles/python.suite.js";
+import * as chemin from "./iles/chemin.js";
+import * as cheminSuite from "./iles/chemin.suite.js";
 import * as mbot from "./iles/mbot.js";
 import * as mbotSuite from "./iles/mbot.suite.js";
+import * as ia from "./iles/ia.js";
+import * as iaSuite from "./iles/ia.suite.js";
 
 // Pour chaque île, dans l'ordre de la carte : ses deux fichiers.
 const FICHIERS = {
@@ -108,8 +122,15 @@ const FICHIERS = {
   paquet: [paquet, paquetSuite],
   cadenas: [cadenas, cadenasSuite],
   machine: [machine, machineSuite],
+  serveur: [serveur, serveurSuite],
+  site: [site, siteSuite],
+  donnees: [donnees, donneesSuite],
+  crm: [crm, crmSuite],
+  erp: [erp, erpSuite],
   python: [python, pythonSuite],
+  chemin: [chemin, cheminSuite],
   mbot: [mbot, mbotSuite],
+  ia: [ia, iaSuite],
 };
 
 // Le pictogramme des étapes en construction : une barrière de chantier.

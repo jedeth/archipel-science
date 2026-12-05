@@ -7,7 +7,7 @@
   déduisent (notions.js, voisinesDeLEtape).
 
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
-  4 décembre 2026, 436 depuis le 6 décembre (six îles sans étape du primaire). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -487,4 +487,27 @@ export const ETAPES = {
   carbone1: ["carbone-quatre-liaisons"], carbone2: ["alcanes"], carbone3: ["isomeres"], carbone4: ["formules-semi-developpee-topologique"],
   carbone5: ["groupes-caracteristiques"], carbone6: ["esters"], carbone7: ["savon-amphiphile"], carbone8: ["polymeres"],
   carbone9: ["distillation-fractionnee"], carbone10: ["rendement"], carbone11: ["chiralite"],
+
+  // ---- Sept îles de la mer des machines sans étape du primaire, entrées sur la carte le 6 décembre 2026
+  // ---- La cuisine du restaurant
+  serveur1: ["serveur"], serveur2: ["http"], serveur3: ["codes-de-reponse"], serveur4: ["ligne-de-commande"], serveur5: ["proxy-inverse"],
+  serveur6: ["conteneurs"], serveur7: ["preproduction-production"], serveur8: ["deploiement-automatique"], serveur9: ["supervision"], serveur10: ["restaurer"],
+  // ---- La vitrine
+  site1: ["html"], site2: ["hypertexte"], site3: ["css"], site4: ["javascript"], site5: ["page-adaptative"], site6: ["formulaire"],
+  site7: ["client-et-serveur-web"], site8: ["api-json"], site9: ["sessions-cookies"], site10: ["accessibilite"],
+  // ---- Le grand classeur
+  donnees1: ["table"], donnees2: ["cle-primaire"], donnees3: ["cle-etrangere"], donnees4: ["requete"], donnees5: ["jointure"],
+  donnees6: ["agregats"], donnees7: ["sauvegarde-base"], donnees8: ["transactions"], donnees9: ["index"], donnees10: ["modeliser"],
+  // ---- Le carnet de clients
+  crm1: ["contacts-societes"], crm2: ["historique-des-echanges"], crm3: ["piste-prospect-client"], crm4: ["entonnoir"], crm5: ["relances"],
+  crm6: ["segmentation"], crm7: ["service-apres-vente"], crm8: ["indicateurs"], crm9: ["rgpd"], crm10: ["integration-des-outils"],
+  // ---- La colonne vertébrale
+  erp1: ["chemin-d-une-commande"], erp2: ["stock"], erp3: ["achats"], erp4: ["prix-de-revient"], erp5: ["ventes-tva"], erp6: ["partie-double"],
+  erp7: ["base-partagee-modules"], erp8: ["roles-et-droits"], erp9: ["marge-tableaux-de-bord"], erp10: ["changer-d-outil"],
+  // ---- Le plus court chemin
+  chemin1: ["recherche-sequentielle"], chemin2: ["dichotomie"], chemin3: ["tri"], chemin4: ["diviser-pour-regner"], chemin5: ["complexite"],
+  chemin6: ["recursivite"], chemin7: ["graphes"], chemin8: ["parcours-de-graphe"], chemin9: ["dijkstra"], chemin10: ["problemes-np"],
+  // ---- Le perroquet savant
+  ia1: ["apprendre-par-l-exemple"], ia2: ["plus-proche-voisin"], ia3: ["erreurs-biais"], ia4: ["ecrire-une-consigne"], ia5: ["predire-avec-une-droite"],
+  ia6: ["neurone"], ia7: ["reduire-l-erreur"], ia8: ["reseau-de-neurones"], ia9: ["mots-en-vecteurs"], ia10: ["modeles-de-langage"], ia11: ["cout-de-l-ia"],
 };

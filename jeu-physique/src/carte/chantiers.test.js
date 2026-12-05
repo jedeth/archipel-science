@@ -14,11 +14,11 @@ describe("les étapes en construction", () => {
   });
 
 
-  it("une étape se joue dès qu'elle a une carte du primaire : cent six étapes, sur trente-deux îles, et six îles sans rien à jouer", () => {
+  it("une étape se joue dès qu'elle a une carte du primaire : cent six étapes, sur trente-deux îles, et treize îles sans rien à jouer", () => {
     // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape. Le 6, six îles
     // sans étape du primaire sont entrées sur la carte : leur liste est vide.
-    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(38);
-    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(6);
+    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
+    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
     expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(106);
   });
 
@@ -54,9 +54,9 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 162 étapes à jouer sur 436 dessinées", () => {
+  it("le jeu compte 162 étapes à jouer sur 507 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan) et les 106 du primaire.
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(436);
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
     expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(162);
   });
 

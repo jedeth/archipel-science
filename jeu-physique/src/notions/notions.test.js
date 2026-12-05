@@ -35,12 +35,12 @@ describe("la carte des notions", () => {
     const fantomes = Object.keys(ETAPES).filter((e) => !etapesDuJeu.includes(e));
     expect(manquantes).toEqual([]);
     expect(fantomes).toEqual([]);
-    expect(etapesDuJeu.length).toBe(436);   // 374 le 4 décembre 2026, six îles de plus le 6
+    expect(etapesDuJeu.length).toBe(507);   // 374 le 4 décembre 2026, treize îles de plus le 6
   });
 
   it("déclare les notions de chaque étape de l'ébauche encore dans la brume, et d'aucune autre", () => {
     const brume = Object.keys(etapesDeLEbauche()).filter((e) => !etapesDuJeu.includes(e));
-    expect(brume.length).toBe(368);
+    expect(brume.length).toBe(297);
     expect(brume.filter((e) => !ETAPES_EN_BRUME[e])).toEqual([]);
     expect(Object.keys(ETAPES_EN_BRUME).filter((e) => !brume.includes(e))).toEqual([]);
   });

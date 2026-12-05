@@ -37,7 +37,8 @@ for (const carte of CARTES.filter((c) => c.niveau === "P").sort((a, b) => a.nume
 }
 // Une île de l'océan sans carte du primaire (depuis le 6 décembre 2026 : La pente, La grande
 // roue, Le grand tableau, La douzaine du chimiste, La rouille et la pile, Les chaînes de
-// carbone) est sur la carte avec toutes ses étapes en construction : sa liste est vide.
+// carbone, puis les sept îles de la mer des machines sans étape du primaire) est sur la carte
+// avec toutes ses étapes en construction : sa liste est vide.
 for (const ligne of LIGNES_DE_L_OCEAN) ETAPES_CONSTRUITES[ligne.cle] ??= [];
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.

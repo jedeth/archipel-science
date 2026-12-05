@@ -1,8 +1,8 @@
 /*
   CE QUE TOUCHENT LES ÉTAPES ENCORE DANS LA BRUME
   ===============================================
-  Les 38 îles de l'océan qui ne sont pas encore dessinées sur la carte du jeu (44 avant le
-  6 décembre 2026 : six îles sans étape du primaire sont sorties de la brume ce jour-là) ont déjà leurs
+  Les 31 îles de l'océan qui ne sont pas encore dessinées sur la carte du jeu (44 avant le
+  6 décembre 2026 : treize îles sans étape du primaire sont sorties de la brume ce jour-là) ont déjà leurs
   étapes dans l'ébauche (outils/ocean/sources, lues par etapesDeLEbauche()). Voici ce que
   chacune touche, dans la même forme qu'etapes.js. Le jour où une île sort de la brume, ses
   lignes passent dans etapes.js telles quelles.
@@ -126,25 +126,4 @@ export const ETAPES_EN_BRUME = {
   empreinte1: ["beer-lambert"], empreinte2: ["spectroscopie-infrarouge"], empreinte3: ["rmn"], empreinte4: ["rmn"], empreinte5: ["rmn"],
   empreinte6: ["spectrometrie-de-masse"], empreinte7: ["chromatographie"], empreinte8: ["enquete-structurale"], empreinte9: ["diffraction-rayons-x"],
   empreinte10: ["irm"],
-  // ---- La cuisine du restaurant
-  serveur1: ["serveur"], serveur2: ["http"], serveur3: ["codes-de-reponse"], serveur4: ["ligne-de-commande"], serveur5: ["proxy-inverse"],
-  serveur6: ["conteneurs"], serveur7: ["preproduction-production"], serveur8: ["deploiement-automatique"], serveur9: ["supervision"], serveur10: ["restaurer"],
-  // ---- La vitrine
-  site1: ["html"], site2: ["hypertexte"], site3: ["css"], site4: ["javascript"], site5: ["page-adaptative"], site6: ["formulaire"],
-  site7: ["client-et-serveur-web"], site8: ["api-json"], site9: ["sessions-cookies"], site10: ["accessibilite"],
-  // ---- Le grand classeur
-  donnees1: ["table"], donnees2: ["cle-primaire"], donnees3: ["cle-etrangere"], donnees4: ["requete"], donnees5: ["jointure"],
-  donnees6: ["agregats"], donnees7: ["sauvegarde-base"], donnees8: ["transactions"], donnees9: ["index"], donnees10: ["modeliser"],
-  // ---- Le carnet de clients
-  crm1: ["contacts-societes"], crm2: ["historique-des-echanges"], crm3: ["piste-prospect-client"], crm4: ["entonnoir"], crm5: ["relances"],
-  crm6: ["segmentation"], crm7: ["service-apres-vente"], crm8: ["indicateurs"], crm9: ["rgpd"], crm10: ["integration-des-outils"],
-  // ---- La colonne vertébrale
-  erp1: ["chemin-d-une-commande"], erp2: ["stock"], erp3: ["achats"], erp4: ["prix-de-revient"], erp5: ["ventes-tva"], erp6: ["partie-double"],
-  erp7: ["base-partagee-modules"], erp8: ["roles-et-droits"], erp9: ["marge-tableaux-de-bord"], erp10: ["changer-d-outil"],
-  // ---- Le plus court chemin
-  chemin1: ["recherche-sequentielle"], chemin2: ["dichotomie"], chemin3: ["tri"], chemin4: ["diviser-pour-regner"], chemin5: ["complexite"],
-  chemin6: ["recursivite"], chemin7: ["graphes"], chemin8: ["parcours-de-graphe"], chemin9: ["dijkstra"], chemin10: ["problemes-np"],
-  // ---- Le perroquet savant
-  ia1: ["apprendre-par-l-exemple"], ia2: ["plus-proche-voisin"], ia3: ["erreurs-biais"], ia4: ["ecrire-une-consigne"], ia5: ["predire-avec-une-droite"],
-  ia6: ["neurone"], ia7: ["reduire-l-erreur"], ia8: ["reseau-de-neurones"], ia9: ["mots-en-vecteurs"], ia10: ["modeles-de-langage"], ia11: ["cout-de-l-ia"],
 };

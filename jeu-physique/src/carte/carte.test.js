@@ -116,7 +116,8 @@ describe("le monde du jeu", () => {
     // l'archipel « Les Nombres », les 30 des trois îles de l'archipel « Les Formes », et
     // les 229 des vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js).
     // Et, depuis le 6 décembre 2026, les 62 des six îles sans étape du primaire.
-    expect(tous).toHaveLength(436);
+    // Puis les 71 des sept îles de la mer des machines sans étape du primaire, le même jour.
+    expect(tous).toHaveLength(507);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -184,13 +185,13 @@ describe("le monde du jeu", () => {
 });
 
 describe("les régions de la carte", () => {
-  it("quinze régions : les neuf premières îles, les Nombres, les Formes, puis douze régions pour vingt-deux îles", () => {
-    expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres", "formes", "inconnue", "hasard", "courbes", "mouvement", "souffle", "etincelle", "ondes", "matiere", "reactions", "fil", "machines", "atelier"]);
+  it("seize régions : les neuf premières îles, les Nombres, les Formes, puis treize régions pour trente-cinq îles", () => {
+    expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres", "formes", "inconnue", "hasard", "courbes", "mouvement", "souffle", "etincelle", "ondes", "matiere", "reactions", "fil", "machines", "applications", "atelier"]);
     // Les douze régions du 4 décembre 2026 : chacune porte les îles nouvelles de son archipel.
     const nouvelles = REGIONS.slice(3).map((region) => ilesDeLaRegion(region.cle).map((ile) => ile.cle));
     expect(nouvelles).toEqual([
       ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
-      ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine"], ["python", "mbot"],
+      ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
@@ -541,10 +542,10 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   const NOUVELLES = REGIONS.slice(3).map((region) => region.cle);
   const cles = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
 
-  it("vingt-huit îles, 291 étapes, chaque île porte le nom de sa ligne et sa région", () => {
+  it("trente-cinq îles, 362 étapes, chaque île porte le nom de sa ligne et sa région", () => {
     // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire).
-    expect(LIGNES_DE_L_OCEAN).toHaveLength(28);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(291);
+    expect(LIGNES_DE_L_OCEAN).toHaveLength(35);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(362);
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -569,7 +570,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
 
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
-    const SANS_PRIMAIRE = ["pente", "roue", "tableau", "douzaine", "rouille", "carbone"];
+    const SANS_PRIMAIRE = ["pente", "roue", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {

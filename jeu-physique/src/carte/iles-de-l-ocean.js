@@ -532,6 +532,102 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LA CUISINE DU RESTAURANT : une île sans étape du primaire (6 décembre 2026). Un sentier en
+    // allers-retours, comme un service qui n'en finit pas. Une usine pour la machine, une horloge pour la nuit.
+    cle: "serveur",
+    region: "machines",
+    nom: "La cuisine du restaurant",
+    couleur: "#7b6fa3",
+    couleurDuTexte: "#5a5080",
+    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*",
+    sol: "pave",
+    graine: 221,
+    arbres: ["arbre", "rocher"],
+    bosquet: 0.2,
+    collines: 0.08,
+    reperes: [
+      { dessin: "usine", ancre: [0, 3], cases: [[0, 3], [0, 2]] },
+      { dessin: "horloge", ancre: [-15, -18], cases: [[-15, -18]] },
+    ],
+  },
+  {
+    // LA VITRINE : première île de la région « Les Applications » (6 décembre 2026), sans étape du
+    // primaire. Un sentier qui tourne autour d'une cabane : la boutique, sa vitrine, son arrière-boutique.
+    cle: "site",
+    region: "applications",
+    nom: "La vitrine",
+    couleur: "#e76f51",
+    couleurDuTexte: "#b5441f",
+    chemin: "*ddd*ggg*ddd*ggd*ggd*ddd*ggg*ddg*ddg*",
+    sol: "herbe",
+    graine: 223,
+    arbres: ["arbre", "saule"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "cabane", ancre: [3, -4], cases: [[3, -4]] },
+      { dessin: "barque", ancre: [0, 3], cases: [[0, 3]] },
+      { dessin: "phare", ancre: [-15, -18], cases: [[-15, -18]] },
+    ],
+  },
+  {
+    // LE GRAND CLASSEUR : une île sans étape du primaire (6 décembre 2026). Deux rangées de cinq,
+    // comme les lignes d'un tableau. Un puits pour les données, une serre pour les faire pousser.
+    cle: "donnees",
+    region: "applications",
+    nom: "Le grand classeur",
+    couleur: "#e76f51",
+    couleurDuTexte: "#b5441f",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*Gg*",
+    sol: "prairie",
+    graine: 225,
+    arbres: ["arbre"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "puits", ancre: [9, 2], cases: [[9, 2]] },
+      { dessin: "cabane", ancre: [-3, -3], cases: [[-3, -3]] },
+    ],
+  },
+  {
+    // LE CARNET DE CLIENTS : une île sans étape du primaire (6 décembre 2026). Un sentier en
+    // créneaux, comme des fiches rangées. Une tour pour voir venir les clients, des colonnes pour l'accueil.
+    cle: "crm",
+    region: "applications",
+    nom: "Le carnet de clients",
+    couleur: "#e76f51",
+    couleurDuTexte: "#b5441f",
+    chemin: "*DGDG*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*",
+    sol: "sable",
+    graine: 227,
+    arbres: ["palmier", "rocher"],
+    bosquet: 0.2,
+    collines: 0.06,
+    reperes: [
+      { dessin: "tour", ancre: [2, -4], cases: [[2, -4]] },
+      { dessin: "colonnes", ancre: [7, 9], cases: [[7, 9]] },
+    ],
+  },
+  {
+    // LA COLONNE VERTÉBRALE : une île sans étape du primaire (6 décembre 2026). Un sentier droit avec
+    // des demi-tours, comme une commande qui passe de service en service. Une usine, une tour.
+    cle: "erp",
+    region: "applications",
+    nom: "La colonne vertébrale",
+    couleur: "#e76f51",
+    couleurDuTexte: "#b5441f",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*",
+    sol: "pave",
+    graine: 229,
+    arbres: ["arbre", "rocher"],
+    bosquet: 0.2,
+    collines: 0.08,
+    reperes: [
+      { dessin: "usine", ancre: [0, -5], cases: [[0, -5], [0, -6]] },
+      { dessin: "tour", ancre: [5, 7], cases: [[5, 7]] },
+    ],
+  },
+  {
     // LE PYTHON : une île touffue, où le sentier ondule comme un serpent. Une mare, un arbre
     // géant, une cabane où l'on écrit ses programmes.
     cle: "python",
@@ -552,6 +648,25 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LE PLUS COURT CHEMIN : une île sans étape du primaire (6 décembre 2026). Un sentier qui cherche
+    // sa route entre des bosquets. Un séquoia pour se repérer, une cabane au bout du chemin.
+    cle: "chemin",
+    region: "atelier",
+    nom: "Le plus court chemin",
+    couleur: "#278f5c",
+    couleurDuTexte: "#1b6b44",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*",
+    sol: "herbe",
+    graine: 231,
+    arbres: ["arbre", "conifere"],
+    bosquet: 0.35,
+    collines: 0.12,
+    reperes: [
+      { dessin: "sequoia", ancre: [0, 3], cases: [[0, 3]] },
+      { dessin: "cabane", ancre: [-11, -13], cases: [[-11, -13]] },
+    ],
+  },
+  {
     // LE ROBOT QUI SORT DE L'ÉCRAN : une piste pavée, en zigzag. Un portique marque le départ,
     // une tour l'arrivée.
     cle: "mbot",
@@ -568,6 +683,25 @@ export const ILES_DE_L_OCEAN = [
     reperes: [
       { dessin: "portique", ancre: [0, 3], cases: [[0, 3]] },
       { dessin: "tour", ancre: [-11, -13], cases: [[-11, -13]] },
+    ],
+  },
+  {
+    // LE PERROQUET SAVANT : une île sans étape du primaire (6 décembre 2026). Onze lacets réguliers,
+    // comme les couches d'un réseau. Une fusée pour ce qui décolle, un observatoire pour ce qu'on vérifie.
+    cle: "ia",
+    region: "atelier",
+    nom: "Le perroquet savant",
+    couleur: "#278f5c",
+    couleurDuTexte: "#1b6b44",
+    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*",
+    sol: "prairie",
+    graine: 233,
+    arbres: ["palmier", "saule", "arbre"],
+    bosquet: 0.3,
+    collines: 0.1,
+    reperes: [
+      { dessin: "fusee", ancre: [0, 3], cases: [[0, 3]] },
+      { dessin: "observatoire", ancre: [-17, -19], cases: [[-17, -19]] },
     ],
   },
 ];

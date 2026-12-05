@@ -22,10 +22,10 @@ describe("les jeux à imprimer", () => {
   const jeux = jeuxAImprimer();
   const iles = jeux.flatMap((archipel) => archipel.iles);
 
-  it("un jeu par île qui a des cartes : 38 îles, et toutes les cartes de l'océan", () => {
-    expect(iles).toHaveLength(38);
+  it("un jeu par île qui a des cartes : 45 îles, et toutes les cartes de l'océan", () => {
+    expect(iles).toHaveLength(45);
     expect(iles.reduce((somme, ile) => somme + ile.cartes, 0)).toBe(NOMBRE_DE_CARTES);
-    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(38);
+    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(45);
   });
 
   it("aucun archipel vide, aucune île sans carte", () => {

@@ -10,7 +10,7 @@ import { ETAPES } from "./contenus/zero.js";
 
 describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles", () => {
-    expect(CARTES).toHaveLength(241);   // 106 du primaire et 135 du collège (la mer d'école et la mer des machines)
+    expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
     expect(ETAPES_DU_MOULE).toHaveLength(100);
     expect(estDuMoule("zero1")).toBe(true);

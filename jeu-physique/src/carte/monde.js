@@ -450,6 +450,8 @@ export const REGIONS = [
   { cle: "reactions", nom: "Les Réactions", archipel: "reactions" },
   { cle: "fil", nom: "Le Fil", archipel: "fil" },
   { cle: "machines", nom: "Les Machines", archipel: "machines" },
+  // Une treizième région le 6 décembre 2026 : les quatre îles des Applications, sans étape du primaire.
+  { cle: "applications", nom: "Les Applications", archipel: "applications" },
   { cle: "atelier", nom: "L'Atelier du code", archipel: "atelier" },
 ];
 
