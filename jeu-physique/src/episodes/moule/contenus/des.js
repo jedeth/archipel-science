@@ -1,14 +1,18 @@
 /*
-  ÎLE « LES DÉS » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ===================================================
-  Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+  ÎLE « LES DÉS » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  =================================================================
+  Quatre étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     des1 « Possible, probable, certain » : dire si une chose peut arriver ;
     des2 « Le dé honnête »               : donner la chance de chaque face ;
     des3 « Mille lancers »               : voir le hasard se calmer ;
     des4 « Le sept gagne »               : compter les cas avec deux dés.
+  Et deux étapes du collège (6 décembre 2026, le prototype des fiches du collège, MOULE.md § 8) :
+    des5 « L'arbre des possibles »       : dessiner un arbre et multiplier le long des branches ;
+    des6 « La pièce sans mémoire »       : reconnaître deux événements indépendants.
 
   Le fil de l'île : on parie d'abord, on regarde ensuite. Un sac de billes, un dé, puis
-  deux dés : le hasard a des règles, et elles se trouvent en comptant les cas.
+  deux dés : le hasard a des règles, et elles se trouvent en comptant les cas. Au collège,
+  on compte les cas avec un arbre, et on apprend que la pièce ne se souvient de rien.
 
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
@@ -95,6 +99,64 @@ function collineDesTotaux() {
     alt: "Onze barres, pour les totaux de 2 à 12. Elles montent de 1 case pour le total 2 jusqu'à 6 cases pour le total 7, puis redescendent jusqu'à 1 case pour le total 12.",
     svg,
   };
+}
+
+
+// L'arbre des lancers d'une pièce : « niveaux » lancers, et à chaque nœud deux branches,
+// P (pile) en haut, F (face) en bas. L'arbre se lit de gauche à droite.
+//   chemin    : une suite de lettres ("PP") : les branches de ce chemin sont en rouge ;
+//   surligner : les feuilles à marquer en jaune (["PPF", "PFP"]) ;
+//   probas    : écrit ½ sur chaque branche ;
+//   feuilles  : ce qui s'écrit à droite de chaque feuille, d'après son chemin, ou null.
+function arbre(niveaux, { chemin = "", surligner = [], probas = false, feuilles = null, alt }) {
+  const marge = 12, x0 = 16;
+  const rang = niveaux === 3 ? 26 : 42;          // la hauteur d'une feuille
+  const dx = niveaux === 3 ? 76 : 92;            // la largeur d'un lancer
+  const nbFeuilles = 2 ** niveaux;
+  const hauteur = nbFeuilles * rang + 2 * marge;
+  const y = (k, i) => n(marge + (i + 0.5) * (nbFeuilles * rang) / 2 ** k);
+  const lettres = (k, i) => (k === 0 ? "" : i.toString(2).padStart(k, "0").replace(/0/g, "P").replace(/1/g, "F"));
+  let svg = `<circle class="e" cx="${x0}" cy="${y(0, 0)}" r="4"/>`;
+  for (let k = 0; k < niveaux; k++) {
+    for (let i = 0; i < 2 ** k; i++) {
+      const xa = x0 + k * dx, ya = y(k, i), xb = xa + dx;
+      for (const [b, lettre] of [[0, "P"], [1, "F"]]) {
+        const yb = y(k + 1, 2 * i + b);
+        const suite = lettres(k, i) + lettre;
+        const dessus = chemin.startsWith(suite);
+        svg += `<line class="${dessus ? "t t-rouge epais" : "t"}" x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}"/>`;
+        // La lettre, près du départ de la branche, du côté extérieur ; ½, près de l'arrivée.
+        const pente = (yb - ya) / dx;
+        const haut = lettre === "P";
+        svg += `<text class="${dessus ? "gras rouge" : "gras"}" x="${xa + 16}" y="${n(ya + pente * 16 + (haut ? -5 : 14))}" text-anchor="middle">${lettre}</text>`;
+        if (probas) svg += `<text class="petit doux" x="${xb - 18}" y="${n(yb - pente * 18 + (haut ? -4 : 13))}" text-anchor="middle">½</text>`;
+        svg += `<circle class="${dessus ? "rouge" : "e"}" cx="${xb}" cy="${yb}" r="3"/>`;
+      }
+    }
+  }
+  if (feuilles !== null) {
+    const xf = x0 + niveaux * dx + 9;
+    for (let i = 0; i < nbFeuilles; i++) {
+      const mot = lettres(niveaux, i);
+      const yf = y(niveaux, i);
+      if (surligner.includes(mot)) svg += `<rect class="jaune" x="${xf - 4}" y="${yf - 10}" width="${niveaux === 3 ? 62 : 52}" height="20" rx="5"/>`;
+      svg += `<text class="gras" x="${xf}" y="${yf + 4.5}">${feuilles(mot)}</text>`;
+    }
+  }
+  return { type: "dessin", vue: [niveaux === 3 ? 320 : 300, hauteur], alt, svg };
+}
+
+// Une rangée de pièces : chaque lettre donne une face (P ou F), et « ? » une pièce à lancer.
+function piecesLancees(lettres, legende) {
+  const cote = 34, ecart = 10, x0 = 14;
+  let svg = "";
+  lettres.split("").forEach((lettre, rang) => {
+    const cx = x0 + cote / 2 + rang * (cote + ecart);
+    svg += `<circle class="${lettre === "?" ? "c" : "jaune"}" cx="${cx}" cy="30" r="${cote / 2}"/>`;
+    svg += `<text class="${lettre === "?" ? "gras rouge" : "gras"}" x="${cx}" y="36" text-anchor="middle" font-size="17">${lettre}</text>`;
+  });
+  svg += `<text class="petit doux" x="150" y="76" text-anchor="middle">${legende}</text>`;
+  return { type: "dessin", vue: [300, 86], svg, alt: "" };
 }
 
 export const ETAPES = {
@@ -507,6 +569,191 @@ export const ETAPES = {
       { mot: "36 résultats", texte: "Avec deux dés, chaque face du premier peut tomber avec chaque face du second : 6 × 6 = 36 résultats possibles, tous avec la même chance." },
       { mot: "Compter les cas", texte: "Pour connaître la chance d'un total, on compte les cases qui le donnent. « 5 et 6 » et « 6 et 5 » sont deux cases." },
       { mot: "Le 7", texte: "Six cases sur 36 donnent 7 : c'est le total le plus fréquent. Il sort une fois sur six." },
+    ],
+  },
+
+  // =====================================================================================
+  // LE COLLÈGE
+  // =====================================================================================
+  des5: {
+    accroche: [
+      "Tu lances une pièce trois fois de suite, et tu notes à chaque lancer : P pour pile, F pour face.",
+      "À chaque lancer, le chemin se sépare en deux branches. À la fin, il y a plusieurs chemins possibles, comme PFP ou FFF.",
+      "Sur combien de ces chemins vois-tu exactement deux fois pile ?",
+    ],
+    figure: {
+      ...piecesLancees("???", "trois lancers, trois lettres à noter"),
+      alt: "Trois pièces à lancer, marquées d'un point d'interrogation.",
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Sur un seul : pile, pile, face" },
+        { id: "b", texte: "Sur trois chemins" },
+        { id: "c", texte: "Sur la moitié des chemins" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "PPF en est un. Mais le face peut tomber au premier lancer, ou au deuxième : FPP et PFP ont eux aussi exactement deux piles. Cela fait trois chemins.",
+        b: "Gagné. Le face peut arriver au premier, au deuxième ou au troisième lancer : FPP, PFP et PPF. Trois chemins sur les huit possibles.",
+        c: "Il y a huit chemins en tout, et trois seulement portent exactement deux piles. C'est moins de la moitié : un peu plus d'un tiers.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dessiner un lancer, puis deux",
+        figure: arbre(2, { probas: true, feuilles: (mot) => mot, alt: "Un arbre lu de gauche à droite : un point, deux branches P et F, puis chacune se sépare encore en P et F. Au bout, quatre feuilles : PP, PF, FP, FF. Chaque branche porte ½." }),
+        texte: "Un lancer : deux branches, pile ou face, une chance sur deux chacune. On écrit ½ sur chaque branche. Un deuxième lancer : chaque branche se sépare encore en deux. Quatre feuilles, PP, PF, FP et FF, qui ont toutes la même chance.",
+      },
+      {
+        bouton: "Multiplier le long d'un chemin",
+        figure: arbre(2, { chemin: "PP", surligner: ["PF", "FP"], feuilles: (mot) => mot + "  ¼", alt: "Le même arbre. Le chemin P puis P est tracé en rouge. Chaque feuille porte ¼. Les feuilles PF et FP sont surlignées en jaune." }),
+        texte: "Pour arriver à PP, il faut pile au premier lancer, puis pile au deuxième : la moitié de la moitié, ½ × ½ = ¼. Le long d'un chemin, on multiplie. Et exactement un pile ? Deux feuilles conviennent, PF et FP : ¼ + ¼ = ½. Entre plusieurs chemins, on additionne.",
+      },
+      {
+        bouton: "Ajouter le troisième lancer",
+        figure: arbre(3, { surligner: ["PPF", "PFP", "FPP"], feuilles: (mot) => mot + "  ⅛", alt: "L'arbre à trois lancers : huit feuilles, de PPP à FFF, chacune avec ⅛. Les trois feuilles PPF, PFP et FPP sont surlignées en jaune." }),
+        texte: "Huit feuilles, chacune à ½ × ½ × ½ = ⅛. Trois d'entre elles ont exactement deux piles : PPF, PFP et FPP. Leur chance en tout : ⅛ + ⅛ + ⅛ = ⅜. Et les huit feuilles ensemble : 8 × ⅛ = 1. L'arbre est complet, il n'oublie aucun cas.",
+      },
+    ],
+    aRefaire: "Lance une pièce trois fois de suite et note le chemin, par exemple PFP. Recommence 40 fois. Compte les chemins qui ont exactement deux piles : trois huitièmes de 40, cela fait 15. Tu devrais en trouver autour de 15.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Tu lances une pièce quatre fois de suite. Combien de feuilles a l'arbre, c'est-à-dire combien de chemins différents sont possibles ?",
+        attendu: 16,
+        unite: "chemins",
+        reussi: "Oui : 2 × 2 × 2 × 2 = 16. Chaque lancer double le nombre de chemins : 2, puis 4, puis 8, puis 16.",
+        rate: "Compte les feuilles lancer après lancer : 2 après un lancer, 4 après deux, 8 après trois…",
+        indices: {
+          "8": "C'est le nombre de chemins pour trois lancers. Le quatrième lancer sépare encore chacun d'eux en deux.",
+          "12": "Tu as ajouté 4 à 8. Mais un lancer n'ajoute pas des chemins : il double leur nombre.",
+          "4": "Quatre, c'est le nombre de lancers. Chaque lancer sépare chaque chemin en deux : 2, puis 4, puis 8, puis 16.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Tu lances une pièce deux fois. Quelle est la probabilité d'obtenir face aux deux lancers ?",
+        figure: arbre(2, { feuilles: (mot) => mot, alt: "L'arbre à deux lancers, avec ses quatre feuilles : PP, PF, FP, FF." }),
+        reponses: [{ id: "a", texte: "½" }, { id: "b", texte: "¼" }, { id: "c", texte: "⅓" }],
+        bonne: "b",
+        relectures: {
+          a: "½, c'est la chance d'un seul face. Pour en avoir deux de suite, on multiplie le long du chemin : ½ × ½ = ¼.",
+          b: "Oui : face au premier lancer, puis face au deuxième, ½ × ½ = ¼. Une feuille sur quatre.",
+          c: "Il n'y a pas trois résultats à égalité. « Un de chaque » se fait de deux façons, PF et FP : il compte double. Les quatre feuilles sont PP, PF, FP et FF, et FF est une sur quatre.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu lances une pièce deux fois. Quelle est la probabilité d'obtenir exactement un pile, ni zéro, ni deux ?",
+        reponses: [
+          { id: "a", texte: "¼ : c'est une feuille, pile puis face" },
+          { id: "b", texte: "½ : deux feuilles sur quatre" },
+          { id: "c", texte: "¾ : tout sauf deux faces" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pile puis face est une feuille, mais face puis pile en est une autre, et elle aussi a exactement un pile. ¼ + ¼ = ½.",
+          b: "Oui. PF et FP conviennent toutes les deux : ¼ + ¼ = ½. Entre plusieurs chemins qui conviennent, on additionne.",
+          c: "« Tout sauf deux faces », c'est PP, PF et FP : trois feuilles. Mais PP a deux piles, pas exactement un. Il reste PF et FP : ½.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'arbre", texte: "Un dessin où chaque lancer sépare le chemin en branches, une par résultat. Au bout, les feuilles : tous les résultats possibles de l'expérience entière." },
+      { mot: "Multiplier, additionner", texte: "Le long d'un chemin, on multiplie les probabilités des branches : ½ × ½ = ¼. Entre plusieurs chemins qui conviennent, on additionne : ¼ + ¼ = ½." },
+      { mot: "Les feuilles font 1", texte: "Toutes les feuilles ensemble font 1 : c'est tous les cas réunis. Si ton total ne fait pas 1, l'arbre a une branche de trop ou de moins." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des6: {
+    accroche: [
+      "La pièce vient de tomber cinq fois de suite sur pile.",
+      "Ton voisin jure que face « doit sortir » au prochain lancer : « Ça fait cinq fois, c'est son tour ! »",
+      "Au sixième lancer, face a-t-il plus de chances que pile ?",
+    ],
+    figure: {
+      ...piecesLancees("PPPPP?", "cinq piles, et le sixième lancer"),
+      alt: "Cinq pièces marquées P, pour pile, et une sixième marquée d'un point d'interrogation.",
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : face est en retard, il doit rattraper" },
+        { id: "b", texte: "Non : c'est pile qui est lancé, il a plus de chances" },
+        { id: "c", texte: "Non : une chance sur deux, comme à chaque lancer" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "La pièce ne sait pas qu'elle a fait cinq piles. Rien en elle n'a changé : deux faces, le même poids. Au sixième lancer, face a une chance sur deux, pas plus. Il n'a aucun retard à rattraper.",
+        b: "Une pièce n'a pas de forme du jour. Cinq piles de suite, c'est rare mais ça arrive, et ça ne change rien à la suite : le sixième lancer est un lancer comme les autres, une chance sur deux.",
+        c: "Gagné. La pièce n'a pas de mémoire : chaque lancer repart de zéro, une chance sur deux pour face, une sur deux pour pile, quoi qu'il se soit passé avant.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder la pièce",
+        figure: null,
+        texte: "Retourne la pièce : deux faces, le même métal, le même poids qu'avant les cinq lancers. Rien n'y est écrit. Ce qui décide du sixième lancer, c'est la main, la hauteur, les rebonds : pas ce que la pièce a fait avant.",
+      },
+      {
+        bouton: "Simuler mille sixièmes lancers",
+        figure: { type: "barres", barres: [{ nom: "pile", valeur: 503, classe: "p" }, { nom: "face", valeur: 497 }], unite: "fois", alt: "Deux barres presque égales : pile 503 fois, face 497 fois, sur mille sixièmes lancers." },
+        texte: "Un ordinateur a simulé mille séries qui commencent par cinq piles, et a noté leur sixième lancer : 503 piles, 497 faces. À peu près moitié-moitié. Les cinq piles n'ont ni freiné pile, ni poussé face.",
+      },
+      {
+        bouton: "Calculer la chance d'une série",
+        figure: { type: "tableau", entetes: ["Série de dix lancers", "Sa chance"], lignes: [["PPPPPPPPPP", "1 sur 1 024"], ["PFPPFFPFFP", "1 sur 1 024"]], alt: "Un tableau : la série de dix piles et la série PFPPFFPFFP ont toutes deux une chance sur 1 024." },
+        texte: "Chaque lancer est indépendant des autres : la chance d'une série précise, c'est ½ multiplié à chaque lancer. Dix lancers : ½ × ½ × … × ½, dix fois, soit 1 sur 1 024. Dix piles de suite, ou un mélange précis comme PFPPFFPFFP : exactement la même chance.",
+      },
+    ],
+    aRefaire: "Lance une pièce et note les résultats jusqu'à voir trois fois la même face de suite. Note bien le lancer d'après, puis recommence vingt fois. Combien de fois la série a-t-elle continué ? Autour d'une fois sur deux.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Un dé équilibré vient de donner trois 6 de suite. Quelle est la chance d'un 6 au quatrième lancer ?",
+        reponses: [
+          { id: "a", texte: "Une chance sur six, comme toujours" },
+          { id: "b", texte: "Moins d'une chance sur six : trois 6, ça suffit" },
+          { id: "c", texte: "Plus d'une chance sur six : le dé est lancé" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Le dé n'a pas de mémoire : ses six faces ont toujours la même chance, quoi qu'il ait donné avant.",
+          b: "Le dé ne tient pas les comptes. Trois 6 de suite ne lui retirent rien : au quatrième lancer, le 6 a une chance sur six, comme chaque face.",
+          c: "Un dé n'est pas « lancé » comme un joueur en forme. Rien ne pousse la face 6 : une chance sur six, comme les cinq autres.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Tu lances une pièce trois fois. La série PPP, trois piles de suite, a une chance sur combien ?",
+        attendu: 8,
+        reussi: "Oui : ½ × ½ × ½ = ⅛, une chance sur huit. Comme n'importe quelle série précise de trois lancers, PFP ou FFP par exemple.",
+        rate: "Chaque lancer a une chance sur deux, et les lancers sont indépendants : multiplie, 2 × 2 × 2 chemins possibles.",
+        indices: {
+          "2": "Une chance sur deux, c'est pour un seul lancer. Il y en a trois : multiplie.",
+          "6": "Tu as additionné 2 + 2 + 2. Chaque lancer multiplie par deux : 2 × 2 × 2.",
+          "3": "Trois lancers, oui, mais chacun a deux résultats : 2 × 2 × 2 chemins.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège : coche seulement les situations où le deuxième résultat ne dépend pas du premier.",
+        elements: [
+          { id: "a", texte: "Lancer une pièce, puis la relancer" },
+          { id: "b", texte: "Piocher une bille, la garder, puis en piocher une autre" },
+          { id: "c", texte: "Lancer un dé, puis lancer une pièce" },
+          { id: "d", texte: "Tirer une carte, la remettre, mélanger, puis en tirer une" },
+          { id: "e", texte: "Il pleut aujourd'hui, et il pleuvra ou non demain" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui. Une bille gardée manque dans le sac pour la suite, et le temps de demain dépend de celui d'aujourd'hui. La pièce, le dé, la carte remise : chacun repart de zéro.",
+        rate: "Pour chaque situation, demande-toi : le premier résultat change-t-il ce qui peut arriver au second ? Une bille gardée manque dans le sac pour la suite.",
+      },
+    ],
+    mots: [
+      { mot: "Indépendants", texte: "Deux événements sont indépendants quand le premier ne change pas la probabilité du second. Lancer une pièce deux fois : le second lancer ne sait rien du premier." },
+      { mot: "Pas de mémoire", texte: "Après dix piles de suite, le onzième lancer a toujours une chance sur deux de donner face. Rien n'est « en retard », rien n'est « en forme »." },
+      { mot: "La chance d'une série", texte: "Pour des lancers indépendants, on multiplie : dix lancers, ½ dix fois, soit 1 sur 1 024, que la série soit PPPPPPPPPP ou PFPPFFPFFP. Dans Pokémon, la 4 097e rencontre a la même chance d'être chromatique que la première." },
     ],
   },
 };

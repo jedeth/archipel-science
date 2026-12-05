@@ -14,24 +14,30 @@
   MOULE.md et src/episodes/moule/). La liste se calcule donc toute seule à partir des
   cartes : écrire la carte d'une étape et sa fiche suffit à l'ouvrir.
 
-  LES ÉTAPES DU COLLÈGE ET DU LYCÉE restent en construction, même quand leur carte est
-  déjà écrite (les 23 du collège de l'archipel des Nombres, depuis le 4 décembre 2026) :
-  tant qu'une étape n'a pas sa fiche, sa carte attend, de dos. Sur deux îles, elles se
-  glissent ENTRE deux étapes du primaire (« Pousser, tirer » : la 1 puis la 7 ; « Le cœur
-  de l'atome » : la 2 seulement). Le sentier les enjambe : voir sansLesChantiers(), en bas.
+  LES ÉTAPES DU COLLÈGE (6 décembre 2026) se jouent une par une, dès que leur fiche est
+  écrite et inscrite dans FICHES_DU_COLLEGE (moule.js). Les autres, et celles du lycée,
+  restent en construction même quand leur carte est écrite : leur carte attend, de dos.
+  Sur deux îles, elles se glissent ENTRE deux étapes qui se jouent (« Pousser, tirer » : la
+  1 puis la 7 ; « Le cœur de l'atome » : la 2 seulement). Le sentier les enjambe : voir
+  sansLesChantiers(), en bas.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
 import { LIGNES } from "./episodes.js";
 import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 import { CARTES } from "../ocean/cartes.js";
+import { SUR_MESURE, ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
+
+// Les étapes qui se jouent : celles qui ont leur épisode à elles, et celles que le moule
+// joue (toutes les cartes du primaire, plus les étapes du collège qui ont leur fiche).
+const JOUABLES = new Set([...SUR_MESURE, ...ETAPES_DU_MOULE]);
 
 // Pour chaque île en chantier (la clé de sa ligne dans episodes.js) : les étapes qui se
 // jouent déjà, dans l'ordre du sentier. Une île absente de ce dictionnaire est entièrement
 // construite (les six îles d'origine : le ressort, l'eau, la mesure, la vague, le
 // laboratoire, les parenthèses).
 export const ETAPES_CONSTRUITES = {};
-for (const carte of CARTES.filter((c) => c.niveau === "P").sort((a, b) => a.numero - b.numero)) {
+for (const carte of CARTES.filter((c) => JOUABLES.has(c.etape)).sort((a, b) => a.numero - b.numero)) {
   // « ??= » : crée la liste de l'île la première fois qu'on la rencontre.
   (ETAPES_CONSTRUITES[carte.ile] ??= []).push(carte.etape);
 }

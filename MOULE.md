@@ -1,6 +1,7 @@
 # Le moule : une étape du primaire, écrite comme une fiche
 
 > 4 décembre 2026. Ce document sert à qui écrit ou relit une étape du primaire.
+> 6 décembre 2026 : § 8, les fiches du collège, un prototype de deux fiches à valider.
 
 Le jeu compte 106 cartes « dès le primaire ». Six d'entre elles ont un épisode fait à la main
 (les cinq des parts du gâteau, et la première de l'air). Les **100 autres** sont jouées par un
@@ -231,3 +232,57 @@ pas un texte qui déborde ni un dessin illisible.
 - Deux étapes ont une version simple au moule en attendant mieux : « Le bidon qui se froisse »
   (air 2), dont l'épisode riche reste à écrire, et la première du robot mBot2, qui attend le
   vrai robot.
+
+## 8. Les fiches du collège (6 décembre 2026, prototype à valider par Jérôme)
+
+Les 153 étapes du collège ont leur carte. Pour qu'elles se jouent, il leur faut une fiche.
+**Proposition : le même moule, sans nouvel écran.** Un collégien suit le même déroulé que
+l'enfant du primaire (scène, pari, gestes, trois défis, trouvaille, carte, porte) : ce qui
+change, c'est ce qu'on y met. Le prototype est sur l'île « Les dés », étapes 5 et 6
+(`contenus/des.js`, après les quatre fiches du primaire ; photos dans `essais/vues/`).
+
+### Ce qui change dans l'écriture
+
+- **Le lecteur a de 11 à 15 ans.** On le tutoie toujours. Les phrases peuvent être un peu
+  plus longues et le vocabulaire un peu plus riche, mais **les maximums du § 3 ne bougent
+  pas** : l'écran est le même téléphone.
+- **Le nom savant peut venir plus tôt**, dans un geste (« indépendant », « probabilité »),
+  si la découverte l'a précédé dans la scène. La trouvaille le reprend et le fixe.
+- **Un défi au moins est un calcul** (type `nombre`), avec les erreurs prévisibles en
+  `indices` : l'addition au lieu de la multiplication, le nombre de lancers au lieu du
+  nombre de chemins.
+- **Les fractions s'écrivent avec leurs caractères** : ½, ¼, ⅓, ⅛, ⅜. Une réponse en fraction
+  se demande en `choix` (« ½, ¼ ou ⅓ ? ») ou sous la forme « une chance sur combien ? »
+  (réponse 8) : le clavier décimal du téléphone n'a pas de barre de fraction.
+- **Un geste peut être une simulation**, dite comme telle (« un ordinateur a simulé mille
+  séries »). On ne fait pas croire à une expérience qu'on n'a pas faite.
+- **La ref de la carte** (OCEAN.md § 5) peut revenir **une fois** dans la fiche, dans la
+  trouvaille ou dans « à refaire », jamais dans la scène ni dans un défi.
+- Le reste du § 4 tient tel quel : exactitude, aucune histoire inventée, aucune expérience
+  dangereuse, de vraies idées fausses dans le pari (ici, « face est en retard » et « pile
+  est lancé », les deux erreurs que tout le monde fait).
+
+### Ce qui change dans la mécanique
+
+- `moule.js` tient la liste `FICHES_DU_COLLEGE` : une étape du collège se joue **dès qu'elle
+  y est inscrite et que sa fiche est écrite**. `contenus.test.js` vérifie les deux sens.
+- La fiche va dans `contenus/<île>.js`, à la suite des fiches du primaire. Son résumé et son
+  pictogramme passent de `carte/iles/<île>.suite.js` à `carte/iles/<île>.js`. Si elle a un
+  « à refaire », une ligne s'ajoute dans `src/experiences/materiel.js`.
+- **La porte** mène à la prochaine étape qui se joue, du primaire ou du collège ; quand
+  c'est une étape du collège, elle l'écrit (« Étape 5 · L'arbre des possibles · collège »),
+  pour que l'enfant du primaire sache qu'il passe une marche. Il peut y aller ou revenir
+  à l'accueil.
+- Les comptes à mettre à jour à chaque lot : `moule.test.js`, `chantiers.test.js`,
+  `carte.test.js`, `ocean.test.js`, `defis-du-moule.test.js`, `experiences.test.js`.
+- Le vérificateur et `jouer_moule.py` n'ont rien à apprendre : ils lisent `ETAPES_DU_MOULE`.
+
+### Ce qui reste à décider
+
+1. Le moule suffit-il pour un collégien, ou certaines étapes du collège demandent-elles une
+   figure qu'on manipule (un curseur, un arbre qu'on complète) ? Le prototype dit que le
+   moule tient pour les probabilités ; à voir sur une étape de physique avec un calcul.
+2. Faut-il que l'enfant du primaire voie la porte du collège s'ouvrir juste après sa dernière
+   étape (c'est le cas aujourd'hui), ou qu'elle attende qu'il ait fini tout le primaire ?
+3. L'ordre d'écriture : un archipel par conversation, comme pour les cartes, en commençant
+   par les Nombres (23 fiches, pour Saul) ?

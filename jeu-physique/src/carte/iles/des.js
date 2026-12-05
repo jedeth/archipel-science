@@ -1,10 +1,14 @@
-// ÎLE « LES DÉS » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// ÎLE « LES DÉS » : sur la carte, le résumé et le pictogramme des étapes qui se jouent : les
+// quatre du primaire et, depuis le 6 décembre 2026, les deux du collège qui ont leur fiche.
 // Le résumé pose la scène de la fiche (contenus/des.js) et sa question, sans la réponse.
 export const RESUMES = {
   des1: "Dans un sac, neuf billes rouges et une seule bleue. Tu pioches les yeux fermés. Es-tu sûr de tomber sur une rouge ? Et une bille verte, peut-elle sortir ?",
   des2: "Aux petits chevaux, il faut un 6 pour sortir son pion. Huit lancers, et toujours rien. Le 6 est-il plus difficile à obtenir que les autres faces du dé ?",
   des3: "Douze lancers de dé : une face sort quatre fois, une autre jamais. Les barres sont toutes de travers. Que deviennent-elles si on lance le dé 1 200 fois ?",
   des4: "On lance deux dés et on additionne leurs points. Avant le lancer, chacun parie sur un total, de 2 à 12. Tous les totaux se valent-ils, ou l'un d'eux est-il meilleur ?",
+  // Le collège (6 décembre 2026).
+  des5: "Tu lances une pièce trois fois de suite. À chaque lancer, le chemin se sépare en deux branches : pile ou face. Dessine tous les chemins. Sur combien d'entre eux vois-tu exactement deux fois pile ?",
+  des6: "La pièce vient de tomber cinq fois de suite sur pile. Ton voisin jure que face « doit sortir » au prochain lancer. Parie avec lui, puis lance mille séries pour voir. La pièce se souvient-elle de ce qu'elle a fait ?",
 };
 
 export const PICTOS = {
@@ -16,4 +20,8 @@ export const PICTOS = {
   des3: '<rect class="c" x="2.5" y="12" width="8" height="8" rx="1.5"/><rect class="p" x="9" y="3" width="8" height="8" rx="1.5" transform="rotate(15 13 7)"/><rect class="c" x="13.5" y="13" width="8" height="8" rx="1.5" transform="rotate(-12 17.5 17)"/><circle class="e" cx="6.5" cy="16" r="1.3"/><circle class="e" cx="13" cy="7" r="1.3"/><circle class="e" cx="17.5" cy="17" r="1.3"/>',
   // Deux dés côte à côte.
   des4: '<rect class="p" x="2" y="8.5" width="11" height="11" rx="2"/><rect class="c" x="11.5" y="4" width="11" height="11" rx="2"/><circle class="e" cx="5" cy="11.5" r="1.3"/><circle class="e" cx="10" cy="16.5" r="1.3"/><circle class="e" cx="14.5" cy="7" r="1.3"/><circle class="e" cx="17" cy="9.5" r="1.3"/><circle class="e" cx="19.5" cy="12" r="1.3"/>',
+  // Un arbre couché : un point, deux branches, puis quatre.
+  des5: '<circle class="e" cx="3.5" cy="12" r="2"/><path class="t" d="M3.5 12 11 6M3.5 12 11 18"/><path class="t" d="M11 6l7-3.5M11 6l7 3M11 18l7-3M11 18l7 3.5"/><circle class="p" cx="19.5" cy="2.5" r="1.8"/><circle class="p" cx="19.5" cy="9" r="1.8"/><circle class="p" cx="19.5" cy="15" r="1.8"/><circle class="p" cx="19.5" cy="21.5" r="1.8"/>',
+  // Une pièce qui tourne en l'air, et une posée.
+  des6: '<ellipse class="c" cx="12" cy="18.5" rx="8" ry="3"/><circle class="p" cx="12" cy="8" r="5.5"/><path class="t" d="M4 4q-2.5 4 0 8M20 4q2.5 4 0 8"/>',
 };

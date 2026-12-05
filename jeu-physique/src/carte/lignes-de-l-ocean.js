@@ -6,7 +6,8 @@
   est dans iles-de-l-ocean.js ; ici, on rassemble ce que la carte écrit et montre de chaque étape.
 
   UN DOSSIER, DEUX FICHIERS PAR ÎLE (src/carte/iles/)
-    <île>.js        : RESUMES et PICTOS des étapes « dès le primaire », celles qui se jouent
+    <île>.js        : RESUMES et PICTOS des étapes qui se jouent : celles « dès le primaire »
+                      et, depuis le 6 décembre 2026, celles du collège qui ont leur fiche
                       (voir src/episodes/moule) ;
     <île>.suite.js  : RESUMES des autres étapes, encore en construction.
   Le titre d'une étape n'est écrit qu'à un endroit, dans l'océan (src/ocean/catalogue.js) :

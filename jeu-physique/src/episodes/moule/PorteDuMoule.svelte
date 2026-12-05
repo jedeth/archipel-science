@@ -4,18 +4,20 @@
   Le dernier écran d'une étape. Il ne récapitule pas : il ouvre la suite, en posant la
   question de l'étape d'après (la même accroche que celle qui ouvrira cette étape).
 
-  L'ÉTAPE D'APRÈS est la prochaine étape DU PRIMAIRE de l'île. Sur certaines îles elle n'est
-  pas la voisine : sur « Pousser, tirer », après l'étape 1 vient l'étape 7.
+  L'ÉTAPE D'APRÈS est la prochaine étape de l'île QUI SE JOUE. Sur certaines îles elle n'est
+  pas la voisine : sur « Pousser, tirer », après l'étape 1 vient l'étape 7. Depuis le
+  6 décembre 2026, elle peut être du collège : on l'écrit alors à côté de son titre, pour
+  que l'enfant du primaire sache qu'il passe une marche.
 
-  QUAND IL N'Y EN A PLUS, la suite se joue au collège : les autres étapes de l'île sont
-  dessinées sur la carte, pas encore jouables. On le dit, avec leurs titres.
+  QUAND IL N'Y EN A PLUS, les autres étapes de l'île sont dessinées sur la carte, pas
+  encore jouables. On le dit, avec leurs titres.
 
   Utilisation :
     <PorteDuMoule nom="zero1" {etapes} auRecommencer={…} auQuitter={…} auOuvrir={…} />
 -->
 <script>
-  import { carteDeLEtape, etapesDeLIle, ILE } from "../../ocean/ocean.js";
-  import { suivanteDuPrimaire } from "./moule.js";
+  import { carteDeLEtape, etapesDeLIle, ILE, NIVEAUX } from "../../ocean/ocean.js";
+  import { etapeSuivante } from "./moule.js";
 
   let {
     nom,                  // le nom de l'étape qui s'achève : « zero1 »
@@ -26,18 +28,19 @@
   } = $props();
 
   let carte = $derived(carteDeLEtape(nom));
-  let suivante = $derived(suivanteDuPrimaire(nom));
+  let suivante = $derived(etapeSuivante(nom));
   let accroche = $derived(suivante === null ? [] : etapes[suivante.etape]?.accroche ?? []);
 
-  // Les étapes de l'île qui ne se jouent pas encore.
+  // Les étapes de l'île qui ne se jouent pas encore, et le niveau où l'île continue.
   let aVenir = $derived(etapesDeLIle(carte.ile).filter((etape) => !etape.construite));
+  let ouContinue = $derived(aVenir.some((etape) => etape.niveau === "C") ? "au collège" : aVenir.some((etape) => etape.niveau === "L") ? "au lycée" : "plus loin");
 </script>
 
 <div class="ecran">
   {#if suivante !== null}
     <h2>Une porte s'ouvre</h2>
     <div class="ecran-encadre">
-      <p class="vers">Étape {suivante.numero} · {suivante.titre}</p>
+      <p class="vers">Étape {suivante.numero} · {suivante.titre}{suivante.niveau === "C" ? " · " + NIVEAUX.C : ""}</p>
       {#each accroche as phrase (phrase)}
         <p>{phrase}</p>
       {/each}
@@ -45,9 +48,9 @@
   {:else}
     <h2>Tu as fait le tour de l'île</h2>
     <div class="ecran-encadre">
-      <p>Tu as gagné toutes les cartes de l'île « {ILE[carte.ile].nom} » qui se jouent dès l'école.</p>
+      <p>Tu as gagné toutes les cartes de l'île « {ILE[carte.ile].nom} » qui se jouent aujourd'hui.</p>
       {#if aVenir.length > 0}
-        <p>L'île continue au collège. {aVenir.length > 1 ? "Ces étapes sont" : "Cette étape est"} encore en construction :</p>
+        <p>L'île continue {ouContinue}. {aVenir.length > 1 ? "Ces étapes sont" : "Cette étape est"} encore en construction :</p>
         <ul>
           {#each aVenir as etape (etape.nom)}
             <li>{etape.titre}</li>

@@ -1,12 +1,9 @@
 /*
   ÎLE « LES DÉS » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du lycée, encore en construction : seulement leur résumé. Les deux du collège
+  (5 et 6) se jouent depuis le 6 décembre 2026 : leur résumé est passé dans des.js.
 */
 export const RESUMES = {
-  // Étape 5, « L'arbre des possibles »
-  des5: "Tu lances une pièce trois fois de suite. À chaque lancer, le chemin se sépare en deux branches : pile ou face. Dessine tous les chemins. Sur combien d'entre eux vois-tu exactement deux fois pile ?",
-  // Étape 6, « La pièce sans mémoire »
-  des6: "La pièce vient de tomber cinq fois de suite sur pile. Ton voisin jure que face « doit sortir » au prochain lancer. Parie avec lui, puis lance mille séries pour voir. La pièce se souvient-elle de ce qu'elle a fait ?",
   // Étape 7, « Les trois portes »
   des7: "Trois portes fermées : un trésor derrière l'une, rien derrière les deux autres. Tu en choisis une. Le meneur du jeu, qui sait tout, ouvre une des deux autres : vide. Il te propose de changer. Tu gardes ta porte ou tu changes ?",
   // Étape 8, « Les poignées de main »

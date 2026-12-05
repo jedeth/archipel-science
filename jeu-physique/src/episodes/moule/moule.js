@@ -5,6 +5,8 @@
   par écran. Pour ouvrir les cent autres étapes du primaire (4 décembre 2026), on a gardé le
   même déroulé, mais on l'a rendu GÉNÉRIQUE : une étape n'est plus un programme, c'est une
   fiche de données, rangée dans contenus/<île>.js. Les écrans de ce dossier la jouent.
+  Depuis le 6 décembre 2026, le même moule joue aussi les étapes du collège qui ont leur
+  fiche (FICHES_DU_COLLEGE, ci-dessous) : même déroulé, ton pour un élève de 11 à 15 ans.
 
   LE DÉROULÉ, le même que sur les parts (voir MOULE.md, à la racine du dépôt) :
     1. la scène      : une situation, une question, un PARI ; puis un à trois GESTES qui
@@ -16,21 +18,35 @@
 
   CE FICHIER NE DESSINE RIEN. Il range ce qui se calcule sans écran :
     - quelles étapes sont jouées par le moule (ETAPES_DU_MOULE) ;
-    - quelle étape du primaire suit une étape (suivanteDuPrimaire) ;
+    - quelle étape suit une étape, parmi celles qui se jouent (etapeSuivante) ;
     - si une réponse à un défi est juste (jugerLeDefi) ;
     - si une fiche est bien écrite (controlerLEtape), ce que vérifie contenus.test.js.
 */
 import { CARTES } from "../../ocean/cartes.js";
 
-// Les cartes « dès le primaire ». Les cartes du collège (depuis le 4 décembre 2026) ne font
-// pas jouer leur étape : elle attend sa fiche (voir carte/chantiers.js).
+// Les cartes « dès le primaire » : chacune fait jouer son étape.
 const DU_PRIMAIRE = CARTES.filter((carte) => carte.niveau === "P");
 
 // Les étapes du primaire qui ont leur épisode à elles, codé à la main.
 export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "parts5"];
 
-// Toutes les autres étapes du primaire sont jouées par le moule : une par carte du primaire.
-export const ETAPES_DU_MOULE = DU_PRIMAIRE.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom));
+// LES ÉTAPES DU COLLÈGE (6 décembre 2026) : leur carte est écrite, mais une carte du collège
+// ne fait pas jouer son étape toute seule. L'étape se joue dès que sa fiche est écrite ET
+// qu'elle est inscrite ici. contenus.test.js vérifie les deux sens : chaque nom de cette
+// liste a sa fiche, et aucune fiche du collège n'est écrite sans y être inscrite.
+// Les deux premières (6 décembre 2026) sont le prototype montré à Jérôme : la forme des
+// fiches du collège se décide dessus (MOULE.md, § 8).
+export const FICHES_DU_COLLEGE = ["des5", "des6"];
+
+// Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
+// épisode à elles), et les étapes du collège qui ont leur fiche.
+export const ETAPES_DU_MOULE = [
+  ...DU_PRIMAIRE.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom)),
+  ...FICHES_DU_COLLEGE,
+];
+
+// Les étapes qui se jouent, par le moule ou par un épisode à elles.
+const JOUABLES = new Set([...SUR_MESURE, ...ETAPES_DU_MOULE]);
 
 /**
  * Dit si une étape est jouée par le moule.
@@ -42,25 +58,29 @@ export function estDuMoule(nom) {
 }
 
 /**
- * Rend la clé de l'île d'une étape du primaire.
+ * Rend la clé de l'île d'une étape qui se joue.
  * Reçoit : nom, le nom d'une étape ("zero1").
- * Renvoie : la clé de son île ("zero"), ou null si l'étape n'a pas de carte.
+ * Renvoie : la clé de son île ("zero"), ou null si l'étape n'a pas de carte, ou si sa
+ *           carte ne fait pas encore jouer son étape (une carte du collège sans fiche).
  */
 export function ileDeLEtape(nom) {
-  return DU_PRIMAIRE.find((carte) => carte.etape === nom)?.ile ?? null;
+  if (!JOUABLES.has(nom)) return null;
+  return CARTES.find((carte) => carte.etape === nom)?.ile ?? null;
 }
 
 /**
- * Rend l'étape du primaire qui suit une étape, sur la même île.
- * Sur certaines îles les étapes du primaire ne se suivent pas : sur « Pousser, tirer »,
- * après l'étape 1 vient l'étape 7. On cherche donc la carte de numéro juste au-dessus.
+ * Rend l'étape qui suit une étape sur la même île, parmi celles qui se jouent.
+ * Les étapes qui se jouent ne se suivent pas toujours : sur « Pousser, tirer », après
+ * l'étape 1 vient la 7 (les étapes 2 à 6 sont du collège, sans fiche). On cherche donc la
+ * carte jouable de numéro juste au-dessus. Depuis le 6 décembre 2026, elle peut être du
+ * collège : sur « Les dés », après la 4 vient la 5.
  * Reçoit : nom, le nom d'une étape ("pousser1").
  * Renvoie : la carte de l'étape suivante, ou null s'il n'y en a plus sur cette île.
  */
-export function suivanteDuPrimaire(nom) {
-  const carte = DU_PRIMAIRE.find((c) => c.etape === nom);
-  if (carte === undefined) return null;
-  const apres = DU_PRIMAIRE.filter((c) => c.ile === carte.ile && c.numero > carte.numero);
+export function etapeSuivante(nom) {
+  const carte = CARTES.find((c) => c.etape === nom);
+  if (carte === undefined || !JOUABLES.has(nom)) return null;
+  const apres = CARTES.filter((c) => c.ile === carte.ile && c.numero > carte.numero && JOUABLES.has(c.etape));
   apres.sort((a, b) => a.numero - b.numero);
   return apres[0] ?? null;
 }

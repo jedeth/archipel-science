@@ -6,6 +6,7 @@ import { FIGURES, DEGRADES } from "./figures.js";
 import { LIGNES, EPISODE } from "../carte/episodes.js";
 import { REGIONS, ilesDeLaRegion } from "../carte/monde.js";
 import { LIGNES_DE_L_OCEAN } from "../carte/lignes-de-l-ocean.js";
+import { FICHES_DU_COLLEGE } from "../episodes/moule/moule.js";
 import {
   ILE, ARCHIPEL, NIVEAUX, NOMBRE_DE_CARTES, NOMS_DES_ETATS, estDansLeJeu, onYJoue, etatDeLIle, etapesDeLIle, cartesDeLIle, carteDeLEtape,
   formeDeLaCarte, cartesGagnees, bilanDesIles, archipelsDeLaMer, mersDeLOcean, compter, melanger,
@@ -119,16 +120,17 @@ describe("le catalogue", () => {
 });
 
 describe("les étapes", () => {
-  it("compte 229 étapes sur les vingt-deux dernières îles, dont 63 se jouent", () => {
+  it("compte 362 étapes sur les dernières îles, dont 65 se jouent", () => {
     const dernieres = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
-    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 35, dansLeJeu: 35, etapes: 362, construites: 63, cartes: 175 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
+    // 65 : 63 du primaire, et les 2 du collège des dés qui ont leur fiche (6 décembre 2026).
+    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 35, dansLeJeu: 35, etapes: 362, construites: 65, cartes: 175 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
   });
 
-  it("compte 374 étapes sur les îles du jeu, dont 162 se jouent", () => {
-    // 162 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, et les 106
-    // étapes « dès le primaire », une par carte.
+  it("compte 507 étapes sur les îles du jeu, dont 164 se jouent", () => {
+    // 164 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
+    // étapes « dès le primaire », une par carte, et les 2 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 51, dansLeJeu: 51, etapes: 507, construites: 162, cartes: 259 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 51, dansLeJeu: 51, etapes: 507, construites: 164, cartes: 259 });
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
@@ -214,8 +216,8 @@ describe("les cartes", () => {
       const numeros = cartesDeLIle(cle).map((c) => c.numero);
       expect(numeros, cle).toEqual([...numeros].sort((a, b) => a - b));
     }
-    // Une carte du collège ne fait pas jouer son étape : elle attend sa fiche.
-    for (const carte of duCollege) expect(etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape).construite, carte.etape).toBe(false);
+    // Une carte du collège ne fait jouer son étape que si sa fiche est écrite (FICHES_DU_COLLEGE).
+    for (const carte of duCollege) expect(etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape).construite, carte.etape).toBe(FICHES_DU_COLLEGE.includes(carte.etape));
   });
 
   it("accroche chaque carte à une étape qui porte son titre et son niveau", () => {

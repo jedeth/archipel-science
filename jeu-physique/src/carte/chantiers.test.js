@@ -14,12 +14,18 @@ describe("les étapes en construction", () => {
   });
 
 
-  it("une étape se joue dès qu'elle a une carte du primaire : cent six étapes, sur trente-deux îles, et treize îles sans rien à jouer", () => {
+  it("une étape se joue dès qu'elle a une carte du primaire, ou une carte du collège et sa fiche : cent huit étapes, et treize îles sans rien à jouer", () => {
     // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape. Le 6, six îles
-    // sans étape du primaire sont entrées sur la carte : leur liste est vide.
+    // sans étape du primaire sont entrées sur la carte : leur liste est vide. Le même jour, les
+    // deux étapes du collège des dés ont reçu leur fiche : 106 + 2.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(106);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(108);
+  });
+
+  it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
+    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6"]);
+    for (let numero = 7; numero <= 10; numero++) expect(estEnConstruction("des" + numero), "des" + numero).toBe(true);
   });
 
   it("sur l'île de l'air, les cinq étapes du primaire se jouent, les sept autres attendent", () => {
@@ -54,10 +60,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 162 étapes à jouer sur 507 dessinées", () => {
-    // 56 étapes des premières îles (elles n'ont pas de carte de l'océan) et les 106 du primaire.
+  it("le jeu compte 164 étapes à jouer sur 507 dessinées", () => {
+    // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
+    // et les 2 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(162);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(164);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

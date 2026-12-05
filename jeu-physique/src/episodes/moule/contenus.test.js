@@ -1,20 +1,29 @@
-// Essais des fiches : chaque étape du primaire jouée par le moule a sa fiche, bien écrite.
+// Essais des fiches : chaque étape jouée par le moule a sa fiche, bien écrite.
 import { describe, it, expect } from "vitest";
-import { ETAPES_DU_MOULE, ileDeLEtape, controlerLEtape, jugerLeDefi } from "./moule.js";
+import { ETAPES_DU_MOULE, FICHES_DU_COLLEGE, ileDeLEtape, controlerLEtape, jugerLeDefi } from "./moule.js";
+import { CARTES } from "../../ocean/cartes.js";
 
 // Tous les fichiers du dossier contenus/, chargés d'un coup (eager) : île -> ses fiches.
 const MODULES = import.meta.glob("./contenus/*.js", { eager: true });
 const FICHES = Object.fromEntries(Object.entries(MODULES).map(([chemin, module]) => [chemin.slice("./contenus/".length, -".js".length), module.ETAPES]));
 
 describe("les fiches du moule", () => {
-  it("chaque fichier porte le nom d'une île, et ne parle que de ses étapes du primaire", () => {
+  it("chaque fichier porte le nom d'une île, et ne parle que de ses étapes jouées par le moule", () => {
     for (const [ile, etapes] of Object.entries(FICHES)) {
       expect(etapes, ile + ".js doit exporter ETAPES").toBeTypeOf("object");
       for (const nom of Object.keys(etapes)) {
-        expect(ETAPES_DU_MOULE, nom + " n'est pas une étape du moule").toContain(nom);
+        // Une fiche du collège écrite sans être inscrite dans FICHES_DU_COLLEGE tombe ici.
+        expect(ETAPES_DU_MOULE, nom + " n'est pas une étape du moule (une fiche du collège s'inscrit dans FICHES_DU_COLLEGE)").toContain(nom);
         expect(ileDeLEtape(nom), nom + " n'est pas rangée dans le fichier de son île").toBe(ile);
       }
     }
+  });
+
+  it("chaque étape inscrite dans FICHES_DU_COLLEGE porte une carte du collège", () => {
+    for (const nom of FICHES_DU_COLLEGE) {
+      expect(CARTES.find((carte) => carte.etape === nom)?.niveau, nom).toBe("C");
+    }
+    expect(new Set(FICHES_DU_COLLEGE).size).toBe(FICHES_DU_COLLEGE.length);
   });
 
   // Une ligne par étape : quand une fiche est fautive, l'essai dit laquelle, et pourquoi.

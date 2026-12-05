@@ -1,7 +1,7 @@
 // Essais du moule : les règles d'une étape écrite en données (moule.js).
 import { describe, it, expect } from "vitest";
 import {
-  SUR_MESURE, ETAPES_DU_MOULE, estDuMoule, ileDeLEtape, suivanteDuPrimaire,
+  SUR_MESURE, ETAPES_DU_MOULE, FICHES_DU_COLLEGE, estDuMoule, ileDeLEtape, etapeSuivante,
   lireLeNombre, ecrireLeNombre, jugerLeDefi,
   controlerLeDessin, controlerLaFigure, controlerLeDefi, controlerLEtape,
 } from "./moule.js";
@@ -9,33 +9,42 @@ import { CARTES } from "../../ocean/cartes.js";
 import { ETAPES } from "./contenus/zero.js";
 
 describe("les étapes du moule", () => {
-  it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles", () => {
+  it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(ETAPES_DU_MOULE).toHaveLength(100);
+    expect(FICHES_DU_COLLEGE).toHaveLength(2);     // des5 et des6, le prototype du 6 décembre 2026
+    expect(ETAPES_DU_MOULE).toHaveLength(102);
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
     expect(estDuMoule("air2")).toBe(true);
-    expect(estDuMoule("zero5")).toBe(false);       // une étape du collège
+    expect(estDuMoule("zero5")).toBe(false);       // une étape du collège sans fiche
+    expect(estDuMoule("des5")).toBe(true);         // une étape du collège avec sa fiche
     expect(estDuMoule("ep1")).toBe(false);
   });
 
   it("chaque étape connaît son île", () => {
     expect(ileDeLEtape("zero3")).toBe("zero");
     expect(ileDeLEtape("pousser7")).toBe("pousser");
+    expect(ileDeLEtape("des6")).toBe("des");
+    expect(ileDeLEtape("zero5")).toBeNull();       // une carte du collège sans fiche ne se joue pas
     expect(ileDeLEtape("ep1")).toBeNull();
   });
 
-  it("l'étape suivante est la prochaine étape du primaire de l'île", () => {
-    expect(suivanteDuPrimaire("zero1").etape).toBe("zero2");
-    expect(suivanteDuPrimaire("zero4")).toBeNull();
+  it("l'étape suivante est la prochaine étape de l'île qui se joue", () => {
+    expect(etapeSuivante("zero1").etape).toBe("zero2");
+    expect(etapeSuivante("zero4")).toBeNull();     // zero5 est du collège, sans fiche
     // Sur « Pousser, tirer », les étapes 2 à 6 sont du collège : après la 1 vient la 7.
-    expect(suivanteDuPrimaire("pousser1").etape).toBe("pousser7");
-    expect(suivanteDuPrimaire("pousser7")).toBeNull();
-    expect(suivanteDuPrimaire("coeur2")).toBeNull();
-    expect(suivanteDuPrimaire("air1").etape).toBe("air2");
-    expect(suivanteDuPrimaire("inconnue")).toBeNull();
+    expect(etapeSuivante("pousser1").etape).toBe("pousser7");
+    expect(etapeSuivante("pousser7")).toBeNull();
+    expect(etapeSuivante("coeur2")).toBeNull();
+    expect(etapeSuivante("air1").etape).toBe("air2");
+    expect(etapeSuivante("inconnue")).toBeNull();
+    // Sur « Les dés », les étapes 5 et 6 du collège ont leur fiche : la porte de la 4 y mène.
+    expect(etapeSuivante("des4").etape).toBe("des5");
+    expect(etapeSuivante("des5").etape).toBe("des6");
+    expect(etapeSuivante("des6")).toBeNull();      // des7 est du lycée
+    expect(etapeSuivante("zero5")).toBeNull();     // une étape qui ne se joue pas n'a pas de suite
   });
 });
 

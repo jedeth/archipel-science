@@ -506,3 +506,28 @@ sur les 45 îles qui ont des cartes. Il ne reste dans la brume que « Les grains
 **Reste** : la relecture de Jérôme (deux planches : mer d'école, mer des machines, avec les
 photos des régions) ; puis la forme des fiches du collège, qui conditionne le registre et les
 153 fiches ; et, un jour, les cartes du lycée.
+
+## 22. Le 6 décembre 2026 : les deux premières fiches du collège, un prototype pour décider la forme
+
+Jérôme a validé toutes les cartes du collège (« ok pour les cartes ») et dit « on passe aux
+fiches du collège ». Avant d'en écrire 153, **un prototype de deux fiches**, pour décider la
+forme avec lui : les étapes 5 et 6 de « Les dés », « L'arbre des possibles » et « La pièce
+sans mémoire » (`jeu-physique/src/episodes/moule/contenus/des.js`). Elles se jouent de bout
+en bout dans Chrome (`essais/jouer_moule.py --dev des5 des6`, photos dans `essais/vues/`).
+
+**La proposition** est écrite dans `MOULE.md`, § 8 : le même moule, sans nouvel écran ; un
+ton pour 11 à 15 ans, les mêmes longueurs ; le nom savant un peu plus tôt ; un défi de calcul
+avec ses erreurs prévisibles ; les fractions en caractères (½, ¼, ⅛), demandées en choix ou
+« une chance sur combien » ; une simulation dite comme telle ; la ref de la carte une fois
+au plus, hors scène et défis.
+
+**La mécanique** : `FICHES_DU_COLLEGE` dans `moule.js` (une étape du collège se joue dès
+qu'elle y est inscrite et que sa fiche est écrite) ; `chantiers.js` lit cette liste ; la
+porte mène à la prochaine étape qui se joue et écrit « · collège » quand c'en est une ;
+résumé et pictogramme passent de `des.suite.js` à `des.js` ; deux lignes de matériel. Les
+comptes : 102 étapes du moule, 108 construites, 164 jouables, 65 sur les dernières îles, 100
+expériences à refaire, 103 cartes validables. 2 864 essais verts. **Pas en ligne.**
+
+**Trois questions à Jérôme** (MOULE.md § 8, « Ce qui reste à décider ») : le moule suffit-il
+au collège ; la porte du collège doit-elle s'ouvrir juste après la dernière étape du primaire
+de l'île ; l'ordre des 151 fiches restantes (proposition : les Nombres d'abord, 23 fiches).
