@@ -558,3 +558,31 @@ Mécanique : `chute4` inscrite dans `FICHES_DU_COLLEGE` ; résumé et pictogramm
 `chute.suite.js` à `chute.js` ; deux objets de plus dans `objets.js` (une bille, un téléphone
 qui filme) ; comptes 103 / 109 / 165 / 66 / 101 / 104 ; 2 865 essais verts. **Pas en ligne.**
 Reste : la validation de Jérôme sur ce prototype et sur le film, puis les Nombres.
+
+## 24. Le 6 décembre 2026, soir : le cran 3 devient la règle pour la physique et la chimie
+
+En voyant le deuxième prototype, Jérôme a demandé pourquoi les animations 2D et 3D des
+premières îles n'étaient pas dans le moule. Réponse donnée : le moule a été écrit le
+4 décembre comme un écran qui ne lit que des données, « volontairement plus simple qu'un
+épisode fait à la main », pour ouvrir cent étapes en une journée ; les épisodes à la main
+(seize scènes 2D, trois composants 3D) jouent toujours ; la liste SUR_MESURE de `moule.js`
+permet à toute étape d'avoir son épisode à elle. Ce choix ne lui avait pas été soumis.
+
+**Décision de Jérôme : le cran 3 est la règle pour la physique et la chimie du collège.**
+Trois crans : 1, fiche à dessins fixes ; 2, fiche avec film ou figure réglable ; 3, atelier
+d'île codé à la main, en 2D ou 3D, que toutes les étapes de l'île se partagent (le ressort
+pour sept épisodes, la cuve pour six), chaque étape devenant un scénario sur cet atelier.
+Le « jeu » de chaque île, dans `catalogue.js`, dit déjà quel atelier construire.
+
+Il a demandé des estimations détaillées, en temps et en jetons, pour choisir où mettre la
+qualité visuelle et l'interactivité sans amoindrir l'humour, l'interdisciplinarité, la
+ludification ni l'olympiade. Page de chiffrage : voir le point de reprise (artifact « Coût
+des crans du collège »). Bases mesurées : 30 épisodes à la main de 900 à 3 900 lignes
+(2 000 en médiane, écrits du 17 au 22 novembre) ; 103 fiches de 130 lignes, cent en un jour
+pour 2,5 à 3 M de jetons ; une séance de cinq heures vaut environ 1,5 M de jetons de travail.
+Unités estimées : fiche 25 k ; fiche animée 50 à 80 k ; atelier 2D 700 k, 3D 1,1 M ;
+scénario 150 k. Scénarios chiffrés : A (sa règle) ≈ 28 M, 19 séances ; A+ (maths aussi)
+≈ 39 M ; B (tout au cran 3) ≈ 57 M ; C (tout au cran 2) ≈ 9 M. Proposition : A+ sur les îles
+« atelier » de maths, cran 2 sur les îles « série », la chute d'abord.
+
+**En attente** : son choix de scénario, l'ordre des ateliers, le rythme.
