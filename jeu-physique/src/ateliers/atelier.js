@@ -15,6 +15,7 @@
       corps: [                              // ce qu'on peut attraper (1 à 8)
         { id: "palet", forme: "disque", x: 80, y: 110, r: 16, masse: 1, classe: "p", nom: "le palet" },
         { id: "mur", forme: "boite", x: 300, y: 110, largeur: 10, hauteur: 80, fixe: true, classe: "gris" },
+        { id: "balle", forme: "disque", x: 200, y: 110, r: 11, masse: 1, attrapable: false },   // bouge, mais ne se prend pas au doigt
       ],
       cibles: [{ id: "but", x: 260, y: 110, r: 28, classe: "jaune", nom: "la cible" }],   // 0 à 3
       poussees: [{ corps: "palet", dx: 0, dy: -3, nom: "vers le nord" }],   // des forces toutes prêtes,
@@ -22,8 +23,21 @@
       reglages: [{ cle: "frottement", nom: "Le sol", valeurs: [{ nom: "glace", valeur: 0.002 }, …] }],  // 0 à 2
       trace: true,                          // garder la trace du premier corps, tous les dixièmes de seconde
       objectif: { corps: "palet", cible: "but", mode: "passer" },   // facultatif : ce qu'il faut réussir
+      poulies: { main: "main", charge: "seau", mobile: true, course: 200, plafond: 20 },   // facultatif :
+                                            // une corde qui va de la charge à la main, par une poulie fixe
+                                            // (et une poulie mobile sur la charge si « mobile ») ; on tire
+                                            // la main vers le bas, la charge monte (voir § poulies)
       alt: "…",                             // la description, pour qui ne voit pas
     }
+
+  Une poussée est une force pendant un court instant : elle donne au corps un élan dx, dy
+  DIVISÉ PAR SA MASSE (une masse de 2 part deux fois moins vite). Deux poussées sur deux
+  corps différents (Nour pousse Elias, Elias pousse Nour) se dessinent chacune sur son corps.
+
+  Les poulies : la main (un corps non fixe) ne bouge que de haut en bas, sur « course »
+  pixels sous son point de départ ; la charge monte d'autant (une poulie fixe) ou de moitié
+  (une poulie mobile en plus). 100 pixels valent 1 m : l'atelier affiche la corde tirée et la
+  montée de la charge. Aucune physique : la charge suit la main.
 
   Ce fichier ne dessine rien et ne connaît pas matter.js : il range ce qui se calcule et se
   vérifie sans écran. Atelier.svelte fait le reste. Vérifié par atelier.test.js.
@@ -66,11 +80,44 @@ export function estDansLaCible(corps, cible) {
 
 /**
  * La somme de plusieurs poussées.
- * Reçoit : poussees, [{ dx, dy }, …].
+ * Reçoit : poussees, [{ corps, dx, dy }, …] ; corps, facultatif : ne compter que les poussées sur ce corps.
  * Renvoie : { dx, dy }.
  */
-export function sommeDesPoussees(poussees) {
-  return poussees.reduce((somme, p) => ({ dx: somme.dx + p.dx, dy: somme.dy + p.dy }), { dx: 0, dy: 0 });
+export function sommeDesPoussees(poussees, corps) {
+  return poussees
+    .filter((p) => corps === undefined || p.corps === corps)
+    .reduce((somme, p) => ({ dx: somme.dx + p.dx, dy: somme.dy + p.dy }), { dx: 0, dy: 0 });
+}
+
+/**
+ * L'élan qu'une poussée donne à un corps : la même poussée fait partir une masse double
+ * deux fois moins vite.
+ * Reçoit : poussee, { dx, dy } ; masse, celle du corps (1 si la fiche n'en donne pas).
+ * Renvoie : { vx, vy }, la vitesse gagnée.
+ */
+export function elanDUnePoussee(poussee, masse = 1) {
+  return { vx: poussee.dx / masse, vy: poussee.dy / masse };
+}
+
+// L'échelle des poulies : 100 pixels pour un mètre.
+export const PIXELS_PAR_METRE = 100;
+
+/**
+ * Où en sont la corde et la charge, pour une main tirée vers le bas.
+ * Reçoit : poulies, { mobile, course } ; yMain, où est la main ; departMain, où elle était ;
+ *          departCharge, où était la charge.
+ * Renvoie : { yMain, yCharge, tiree, montee } : la main remise dans sa course, la charge qui
+ *           la suit (de moitié avec une poulie mobile), la corde tirée et la montée, en mètres.
+ */
+export function chargeDesPoulies(poulies, yMain, departMain, departCharge) {
+  const course = Math.min(poulies.course, Math.max(0, yMain - departMain));
+  const rapport = poulies.mobile ? 2 : 1;
+  return {
+    yMain: departMain + course,
+    yCharge: departCharge - course / rapport,
+    tiree: course / PIXELS_PAR_METRE,
+    montee: course / rapport / PIXELS_PAR_METRE,
+  };
 }
 
 /**
@@ -128,6 +175,7 @@ export function controlerLAtelier(figure) {
       if (c.masse !== undefined && !(c.masse > 0 && c.masse <= 100)) dire("corps « " + c.id + " » : masse de 0 à 100");
       if (c.classe !== undefined && !CLASSES.includes(c.classe)) dire("corps « " + c.id + " » : classe « " + c.classe + " » inconnue");
       if (c.nom !== undefined && !estUnTexte(c.nom, 24)) dire("corps « " + c.id + " » : nom trop long (24 caractères)");
+      if (c.attrapable !== undefined && typeof c.attrapable !== "boolean") dire("corps « " + c.id + " » : « attrapable » est vrai ou faux");
     }
   }
   const cibles = figure.cibles ?? [];
@@ -160,6 +208,19 @@ export function controlerLAtelier(figure) {
     if (!ids.includes(objectif.corps)) dire("l'objectif vise un corps inconnu");
     if (!idsCibles.includes(objectif.cible)) dire("l'objectif vise une cible inconnue");
     if (objectif.mode !== undefined && !["passer", "arreter"].includes(objectif.mode)) dire("objectif.mode : « passer » ou « arreter »");
+  }
+  const poulies = figure.poulies;
+  if (poulies !== undefined) {
+    const main = corps?.find?.((c) => c.id === poulies.main), charge = corps?.find?.((c) => c.id === poulies.charge);
+    if (!main || !charge || main === charge) dire("« poulies » : « main » et « charge » sont deux corps de l'atelier");
+    else {
+      if (main.fixe || charge.fixe) dire("« poulies » : la main et la charge ne sont pas fixes");
+      if (!(main.y < charge.y)) dire("« poulies » : la main part plus haut que la charge");
+    }
+    if (typeof poulies.mobile !== "boolean") dire("« poulies.mobile » : vrai (une poulie mobile en plus) ou faux");
+    if (!(estUnNombre(poulies.course) && poulies.course >= 60 && poulies.course <= 240)) dire("« poulies.course » : de 60 à 240 pixels");
+    if (poulies.plafond !== undefined && !(estUnNombre(poulies.plafond) && poulies.plafond >= 8 && poulies.plafond <= 60)) dire("« poulies.plafond » : de 8 à 60");
+    if (main && main.y + (poulies.course ?? 0) > hauteur) dire("« poulies » : la main sortirait de la vue en bas de sa course");
   }
   return erreurs;
 }

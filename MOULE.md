@@ -310,7 +310,9 @@ et le curseur la fait avancer image par image.
 En voyant ces prototypes, Jérôme a demandé où étaient passées les animations 2D et 3D des
 premières îles, et a tranché : **la physique et la chimie du collège se jouent dans des
 ateliers** (`ATELIER.md`). Le troisième prototype, « Les flèches » (pousser 2), est le
-premier : un palet qu'on lance du doigt sur la glace. Un atelier est une figure de plus
+premier : un palet qu'on lance du doigt sur la glace. Dans la nuit, Jérôme a choisi le
+scénario B et les cinq autres étapes du collège de l'île ont suivi (3, 5, 6, 8, 10) : neuf
+fiches du collège au 7 décembre au matin. Un atelier est une figure de plus
 (§ 3, figure 7) et une sorte de défi de plus (le défi « atelier »).
 
 ### Ce que Jérôme a décidé (6 décembre 2026, l'après-midi)

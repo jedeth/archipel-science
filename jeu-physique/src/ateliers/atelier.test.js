@@ -1,6 +1,6 @@
 // Les essais de la logique de l'atelier (atelier.js) : les calculs, et le contrôle d'une fiche.
 import { describe, it, expect } from "vitest";
-import { couleur, estDansLaCible, sommeDesPoussees, vitesseDuLancer, controlerLAtelier, SOLS } from "./atelier.js";
+import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS } from "./atelier.js";
 import { controlerLaFigure, controlerLeDefi, jugerLeDefi } from "../episodes/moule/moule.js";
 
 const PATINOIRE = {
@@ -22,6 +22,29 @@ describe("les calculs de l'atelier", () => {
     expect(sommeDesPoussees([{ dx: 0, dy: -3 }, { dx: 3, dy: 0 }])).toEqual({ dx: 3, dy: -3 });
     expect(sommeDesPoussees([{ dx: 0, dy: -3 }, { dx: 0, dy: 3 }])).toEqual({ dx: 0, dy: 0 });
     expect(sommeDesPoussees([])).toEqual({ dx: 0, dy: 0 });
+  });
+
+  it("additionne les poussées d'un seul corps quand on le lui demande", () => {
+    const paire = [{ corps: "nour", dx: 3, dy: 0 }, { corps: "toi", dx: -3, dy: 0 }];
+    expect(sommeDesPoussees(paire)).toEqual({ dx: 0, dy: 0 });
+    expect(sommeDesPoussees(paire, "nour")).toEqual({ dx: 3, dy: 0 });
+    expect(sommeDesPoussees(paire, "toi")).toEqual({ dx: -3, dy: 0 });
+  });
+
+  it("donne moins d'élan à une masse plus grande", () => {
+    expect(elanDUnePoussee({ dx: 3, dy: 0 })).toEqual({ vx: 3, vy: 0 });
+    expect(elanDUnePoussee({ dx: 3, dy: -3 }, 3)).toEqual({ vx: 1, vy: -1 });
+  });
+
+  it("fait monter la charge quand on tire la main, de moitié avec une poulie mobile", () => {
+    const simple = { mobile: false, course: 200 };
+    expect(chargeDesPoulies(simple, 170, 70, 236)).toEqual({ yMain: 170, yCharge: 136, tiree: 1, montee: 1 });
+    const mobile = { mobile: true, course: 200 };
+    expect(chargeDesPoulies(mobile, 170, 70, 236)).toEqual({ yMain: 170, yCharge: 186, tiree: 1, montee: 0.5 });
+    expect(chargeDesPoulies(mobile, 270, 70, 236)).toEqual({ yMain: 270, yCharge: 136, tiree: 2, montee: 1 });
+    // La main ne remonte pas plus haut que son départ, et ne descend pas plus bas que sa course.
+    expect(chargeDesPoulies(mobile, 10, 70, 236)).toEqual({ yMain: 70, yCharge: 236, tiree: 0, montee: 0 });
+    expect(chargeDesPoulies(mobile, 500, 70, 236).yMain).toBe(270);
   });
 
   it("sait si un corps est dans sa cible", () => {
@@ -71,6 +94,24 @@ describe("le contrôle d'un atelier", () => {
     expect(controlerLAtelier({ ...PATINOIRE, objectif: { corps: "palet", cible: "nulle-part" } })).toContainEqual(expect.stringContaining("cible inconnue"));
     expect(controlerLAtelier({ ...PATINOIRE, reglages: [{ cle: "gravite", nom: "G" }] })).toContainEqual(expect.stringContaining("inconnu"));
     expect(controlerLAtelier({ ...PATINOIRE, sol: { frottement: 2 } })).toContainEqual(expect.stringContaining("frottement"));
+    expect(controlerLAtelier({ ...PATINOIRE, corps: [{ ...PATINOIRE.corps[0], attrapable: "non" }] })).toContainEqual(expect.stringContaining("attrapable"));
+  });
+
+  it("accepte des poulies bien accrochées, et refuse les autres", () => {
+    const POULIES = {
+      type: "atelier", vue: [320, 280], alt: "Un seau et sa corde.",
+      corps: [
+        { id: "seau", forme: "boite", x: 110, y: 236, largeur: 40, hauteur: 44, masse: 10, classe: "jaune" },
+        { id: "main", forme: "disque", x: 158, y: 70, r: 13, classe: "rouge" },
+      ],
+      poulies: { main: "main", charge: "seau", mobile: true, course: 200, plafond: 20 },
+    };
+    expect(controlerLAtelier(POULIES)).toEqual([]);
+    expect(controlerLAtelier({ ...POULIES, poulies: { ...POULIES.poulies, main: "pied" } })).toContainEqual(expect.stringContaining("deux corps"));
+    expect(controlerLAtelier({ ...POULIES, poulies: { ...POULIES.poulies, mobile: "oui" } })).toContainEqual(expect.stringContaining("mobile"));
+    expect(controlerLAtelier({ ...POULIES, poulies: { ...POULIES.poulies, course: 240 } })).toContainEqual(expect.stringContaining("sortirait"));
+    expect(controlerLAtelier({ ...POULIES, poulies: { ...POULIES.poulies, course: 20 } })).toContainEqual(expect.stringContaining("course"));
+    expect(controlerLAtelier({ ...POULIES, corps: [{ ...POULIES.corps[0], y: 60 }, POULIES.corps[1]] })).toContainEqual(expect.stringContaining("plus haut"));
   });
 });
 

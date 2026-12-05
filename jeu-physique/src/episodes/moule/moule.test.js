@@ -12,8 +12,8 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(4);     // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026
-    expect(ETAPES_DU_MOULE).toHaveLength(104);
+    expect(FICHES_DU_COLLEGE).toHaveLength(9);     // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer »
+    expect(ETAPES_DU_MOULE).toHaveLength(109);
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
@@ -34,10 +34,14 @@ describe("les étapes du moule", () => {
   it("l'étape suivante est la prochaine étape de l'île qui se joue", () => {
     expect(etapeSuivante("zero1").etape).toBe("zero2");
     expect(etapeSuivante("zero4")).toBeNull();     // zero5 est du collège, sans fiche
-    // Sur « Pousser, tirer », la 2 (collège) a sa fiche depuis le 6 décembre : 1, puis 2, puis 7.
+    // Sur « Pousser, tirer », les six étapes du collège ont leur fiche : 1, 2, 3, 5, 6, 7, 8, 10 ; 4, 9 et 11 sont du lycée.
     expect(etapeSuivante("pousser1").etape).toBe("pousser2");
-    expect(etapeSuivante("pousser2").etape).toBe("pousser7");
-    expect(etapeSuivante("pousser7")).toBeNull();
+    expect(etapeSuivante("pousser2").etape).toBe("pousser3");
+    expect(etapeSuivante("pousser3").etape).toBe("pousser5");
+    expect(etapeSuivante("pousser6").etape).toBe("pousser7");
+    expect(etapeSuivante("pousser7").etape).toBe("pousser8");
+    expect(etapeSuivante("pousser8").etape).toBe("pousser10");
+    expect(etapeSuivante("pousser10")).toBeNull();
     expect(etapeSuivante("coeur2")).toBeNull();
     expect(etapeSuivante("air1").etape).toBe("air2");
     expect(etapeSuivante("inconnue")).toBeNull();

@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(102);   // 98 du primaire, et les 4 du collège (6 décembre 2026 : des5, des6, chute4, pousser2)
+    expect(avecExperience.length).toBe(107);   // 98 du primaire, et les 9 du collège (6 décembre 2026 : des5, des6, chute4, et les six de « Pousser, tirer »)
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });

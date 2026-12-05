@@ -120,17 +120,17 @@ describe("le catalogue", () => {
 });
 
 describe("les étapes", () => {
-  it("compte 362 étapes sur les dernières îles, dont 67 se jouent", () => {
+  it("compte 362 étapes sur les dernières îles, dont 72 se jouent", () => {
     const dernieres = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
-    // 67 : 63 du primaire, et les 4 du collège qui ont leur fiche (6 décembre 2026).
-    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 35, dansLeJeu: 35, etapes: 362, construites: 67, cartes: 175 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
+    // 72 : 63 du primaire, et les 9 du collège qui ont leur fiche (6 décembre 2026).
+    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 35, dansLeJeu: 35, etapes: 362, construites: 72, cartes: 175 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
   });
 
-  it("compte 507 étapes sur les îles du jeu, dont 166 se jouent", () => {
+  it("compte 507 étapes sur les îles du jeu, dont 171 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 51, dansLeJeu: 51, etapes: 507, construites: 166, cartes: 259 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 51, dansLeJeu: 51, etapes: 507, construites: 171, cartes: 259 });
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {

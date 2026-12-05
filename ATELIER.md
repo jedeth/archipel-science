@@ -17,7 +17,9 @@ fait pour les ateliers ce que le moule avait fait pour les fiches : **une couche
 `src/ateliers/`, qui lit des données. Un atelier est une figure de la fiche, comme un dessin
 ou un film ; il se place dans la scène, dans un geste, ou dans un défi.
 
-Le premier essai est « Les flèches » (pousser 2) : la patinoire.
+Le premier essai est « Les flèches » (pousser 2) : la patinoire. Dans la nuit du 6 au 7
+décembre, Jérôme a choisi le scénario B (tout au cran 3) et les cinq autres étapes du collège
+de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis).
 
 ## 2. Ce que l'enfant fait
 
@@ -54,6 +56,34 @@ Vu de dessus, sans pesanteur : c'est une table, une patinoire, une piste.
 }
 ```
 
+Un corps peut porter `masse` (1 par défaut) : une poussée lui donne un élan divisé par sa
+masse, et les chocs en tiennent compte (un ballon de masse 4 lance une balle de masse 1
+plus vite que lui n'allait). `attrapable: false` : le corps bouge mais ne se prend pas au
+doigt (la balle du défi de « La petite balle qui s'envole »). Deux poussées sur deux corps
+différents (Nour sur toi, toi sur Nour) se dessinent chacune sur son corps ; la somme en
+pointillés n'apparaît que sur un corps qui reçoit plusieurs poussées.
+
+### 3 bis. Les poulies
+
+```js
+{
+  type: "atelier", vue: [320, 280],
+  corps: [
+    { id: "seau", forme: "boite", x: 110, y: 236, largeur: 40, hauteur: 44, classe: "jaune", nom: "le seau" },
+    { id: "main", forme: "disque", x: 158, y: 70, r: 13, classe: "rouge", nom: "ta main" },
+  ],
+  poulies: { main: "main", charge: "seau", mobile: true, course: 200, plafond: 20 },
+  alt: "…",
+}
+```
+
+Une poutre au plafond, une poulie fixe, la corde, et une poulie mobile sur la charge si
+`mobile`. On tire la main vers le bas, de `course` pixels au plus : la charge monte d'autant
+(poulie fixe seule) ou de moitié (poulie mobile). 100 pixels valent 1 m ; le compteur en haut
+à droite dit la corde tirée et la montée. Aucune physique : la charge suit la main, les deux
+corps sont hors du moteur (`chargeDesPoulies` dans `atelier.js`). L'atelier place la main
+lui-même, au bout de la corde ; l'élément racine expose `data-corde` pour les essais.
+
 Une petite fonction en tête du fichier de l'île évite de répéter la scène : voir
 `patinoire()` dans `contenus/pousser.js`.
 
@@ -75,19 +105,22 @@ objectif, et les deux phrases.
 | `src/ateliers/Atelier.svelte` | le canevas, le moteur physique, le doigt, les boutons |
 | `src/episodes/moule/Figure.svelte` | donne la main à l'atelier quand la figure est de ce type |
 | `src/episodes/moule/DefiDuMoule.svelte` | le défi d'atelier, et son coup de pouce |
+| `src/episodes/moule/contenus/pousser.js` | les six fiches-ateliers de « Pousser, tirer » : `patinoire()`, `poulies()`, `balances()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
 `atelier-reussir` (le script `jouer_moule.py` s'en sert : il ne sait pas lancer un palet du
 doigt) et affiche la position du premier corps dans `data-position`. Un vrai lancer est essayé
-par `/home/molina/essai-college/atelier-pousser2.py`.
+par `/home/molina/essai-college/atelier-pousser2.py` ; les cinq autres ateliers de l'île par
+`ateliers-pousser.py` (le mur qui renvoie, l'arrêt sur la moquette, la corde, le choc).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
 - Pas de pesanteur ni de vue de côté (une chute, un plan incliné) : à ajouter quand une
   île en aura besoin, par un `monde: "cote"`.
-- Pas de ressort ni de corde entre deux corps, pas de levier : les liaisons viendront avec
-  « Soulever le monde » et « La corde et les poulies ».
+- Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)
+  sont un mécanisme à part, sans physique ; une vraie liaison viendra quand une île en aura
+  besoin.
 - Pas de 3D : pour une molécule ou une orbite, Blender fabrique le modèle (glTF, voir
   `/home/molina/blender/essai/`) et three.js le fait tourner sous le doigt. Blender 4.5
   tourne sur le serveur sans écran : 6 secondes pour exporter une bille et une règle.

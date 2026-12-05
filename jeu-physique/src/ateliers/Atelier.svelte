@@ -20,7 +20,7 @@
 -->
 <script>
   import Matter from "matter-js";
-  import { couleur, ENCRE, ENCRE_DOUCE, SOMME, SOLS, estDansLaCible, sommeDesPoussees, vitesseDuLancer } from "./atelier.js";
+  import { couleur, ENCRE, ENCRE_DOUCE, SOMME, SOLS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer } from "./atelier.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -34,6 +34,13 @@
   const [LARGEUR, HAUTEUR] = figure.vue;
   const PAS = 1000 / 60;         // une image du moteur, en millisecondes
   const trace = [];              // les positions du premier corps, tous les dixièmes de seconde
+  // svelte-ignore state_referenced_locally
+  const POULIES = figure.poulies ?? null;    // le mécanisme à corde, s'il y en a un (atelier.js)
+  const RAYON_DE_POULIE = 12;
+  // Un corps tenu par la corde ne connaît pas le moteur : il suit la main.
+  const parLaCorde = (id) => POULIES !== null && (id === POULIES.main || id === POULIES.charge);
+  let departs = {};              // id -> { x, y } : où chaque corps est posé au départ
+  let corde = $state({ tiree: 0, montee: 0 });   // la corde tirée et la montée de la charge, en mètres
 
   let canevas = $state();        // l'élément <canvas>
   let racine = $state();         // l'élément racine, pour l'événement des essais
@@ -61,20 +68,36 @@
       Bodies.rectangle(-epaisseur / 2, HAUTEUR / 2, epaisseur, HAUTEUR + 2 * epaisseur, options),
       Bodies.rectangle(LARGEUR + epaisseur / 2, HAUTEUR / 2, epaisseur, HAUTEUR + 2 * epaisseur, options),
     ]);
+    departs = {};
     for (const c of figure.corps) {
-      const commun = { isStatic: c.fixe === true, restitution: 0.75, friction: 0.02, frictionStatic: 0, frictionAir: frottement, label: c.id };
+      // La main des poulies se place au bout de la corde, à droite de la poulie fixe.
+      const x = POULIES !== null && c.id === POULIES.main ? positionDeLaMain() : c.x;
+      const commun = { isStatic: c.fixe === true || parLaCorde(c.id), restitution: 0.75, friction: 0.02, frictionStatic: 0, frictionAir: frottement, label: c.id };
       const corpsMatter = c.forme === "disque"
-        ? Bodies.circle(c.x, c.y, c.r, commun)
-        : Bodies.rectangle(c.x, c.y, c.largeur, c.hauteur, { ...commun, chamfer: { radius: 3 } });
+        ? Bodies.circle(x, c.y, c.r, commun)
+        : Bodies.rectangle(x, c.y, c.largeur, c.hauteur, { ...commun, chamfer: { radius: 3 } });
       if (c.masse !== undefined && c.fixe !== true) Body.setMass(corpsMatter, c.masse);
       corps[c.id] = corpsMatter;
+      departs[c.id] = { x, y: c.y };
       Composite.add(engine.world, corpsMatter);
     }
+    corde = { tiree: 0, montee: 0 };
     trace.length = 0;
     atteint = false;
     poussePrete = (figure.poussees ?? []).length > 0;
     sommeVisible = false;
   }
+  // La géométrie des poulies : la poulie fixe pend du plafond, à droite de la charge ; la
+  // corde en descend à la verticale jusqu'à la main.
+  function donneesDeLaCharge() { return figure.corps.find((c) => c.id === POULIES.charge); }
+  function hautDeLaCharge(c) { return c.forme === "disque" ? c.r : c.hauteur / 2; }
+  function pouliesFixes() {
+    const charge = donneesDeLaCharge();
+    const R = RAYON_DE_POULIE;
+    const y = (POULIES.plafond ?? 20) + R + 2;
+    return { x: charge.x + (POULIES.mobile ? 2 * R : R), y, R };
+  }
+  function positionDeLaMain() { return pouliesFixes().x + RAYON_DE_POULIE; }
   construireLeMonde();
 
   // Le frottement suit le réglage.
@@ -102,7 +125,7 @@
     // Le corps le plus proche sous le doigt (avec une marge, pour les petits disques).
     let choisi = null, plusPres = Infinity;
     for (const c of figure.corps) {
-      if (c.fixe) continue;
+      if (c.fixe || c.attrapable === false || (POULIES !== null && c.id === POULIES.charge)) continue;   // la charge se tire par la corde
       const b = corps[c.id];
       const d = Math.hypot(b.position.x - p.x, b.position.y - p.y);
       const rayon = c.forme === "disque" ? c.r : Math.max(c.largeur, c.hauteur) / 2;
@@ -119,6 +142,7 @@
     if (tenu === null) return;
     const p = pointDuDoigt(evenement);
     const b = corps[tenu.id];
+    if (parLaCorde(tenu.id)) { tirerLaCorde(p.y + tenu.dy); return; }
     const x = Math.min(LARGEUR, Math.max(0, p.x + tenu.dx)), y = Math.min(HAUTEUR, Math.max(0, p.y + tenu.dy));
     Body.setPosition(b, { x, y });
     Body.setVelocity(b, { x: 0, y: 0 });
@@ -127,9 +151,19 @@
   }
   function lacher() {
     if (tenu === null) return;
-    const { vx, vy } = vitesseDuLancer(tenu.passages);     // en pixels par milliseconde
-    Body.setVelocity(corps[tenu.id], { x: vx * PAS, y: vy * PAS });   // matter compte en pixels par image
+    if (!parLaCorde(tenu.id)) {
+      const { vx, vy } = vitesseDuLancer(tenu.passages);     // en pixels par milliseconde
+      Body.setVelocity(corps[tenu.id], { x: vx * PAS, y: vy * PAS });   // matter compte en pixels par image
+    }
     tenu = null;
+  }
+  // La corde : la main descend dans sa course, la charge monte d'autant ou de moitié.
+  function tirerLaCorde(yVoulu) {
+    const main = corps[POULIES.main], charge = corps[POULIES.charge];
+    const etat = chargeDesPoulies(POULIES, yVoulu, departs[POULIES.main].y, departs[POULIES.charge].y);
+    Body.setPosition(main, { x: departs[POULIES.main].x, y: etat.yMain });
+    Body.setPosition(charge, { x: departs[POULIES.charge].x, y: etat.yCharge });
+    corde = { tiree: etat.tiree, montee: etat.montee };
   }
 
   // ---- Les poussées toutes prêtes -----------------------------------------------------
@@ -137,7 +171,8 @@
     if (!poussePrete) return;
     for (const p of figure.poussees) {
       const b = corps[p.corps];
-      Body.setVelocity(b, { x: b.velocity.x + p.dx, y: b.velocity.y + p.dy });
+      const { vx, vy } = elanDUnePoussee(p, figure.corps.find((c) => c.id === p.corps)?.masse ?? 1);
+      Body.setVelocity(b, { x: b.velocity.x + vx, y: b.velocity.y + vy });
     }
     poussePrete = false;
     sommeVisible = true;
@@ -191,10 +226,67 @@
     ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  // Le plafond, la poulie fixe, la poulie mobile sur la charge, la corde d'un bout à l'autre,
+  // et le compteur : la corde tirée, la montée.
+  function dessinerLesPoulies(ctx) {
+    const charge = donneesDeLaCharge();
+    const bCharge = corps[POULIES.charge], bMain = corps[POULIES.main];
+    const F = pouliesFixes();
+    const R = F.R;
+    const plafond = POULIES.plafond ?? 20;
+    ctx.save();
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 3; ctx.lineCap = "round";
+    // Le plafond : une poutre, hachurée au-dessus.
+    ctx.beginPath(); ctx.moveTo(12, plafond); ctx.lineTo(LARGEUR - 12, plafond); ctx.stroke();
+    ctx.lineWidth = 1.5;
+    for (let x = 16; x < LARGEUR - 12; x += 12) { ctx.beginPath(); ctx.moveTo(x, plafond); ctx.lineTo(x - 6, plafond - 8); ctx.stroke(); }
+    // L'attache de la poulie fixe.
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(F.x, plafond); ctx.lineTo(F.x, F.y); ctx.stroke();
+    // La corde.
+    const hautCharge = bCharge.position.y - hautDeLaCharge(charge);
+    ctx.strokeStyle = "#8d6e3f"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (POULIES.mobile) {
+      // Du plafond, à gauche de la charge, en bas autour de la poulie mobile, en haut par la poulie fixe, jusqu'à la main.
+      const M = { x: bCharge.position.x, y: hautCharge - R - 4 };
+      ctx.moveTo(M.x - R, plafond);
+      ctx.lineTo(M.x - R, M.y);
+      ctx.arc(M.x, M.y, R, Math.PI, 0, true);
+      ctx.lineTo(M.x + R, F.y);
+      ctx.arc(F.x, F.y, R, Math.PI, 0, false);
+      ctx.lineTo(F.x + R, bMain.position.y);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(M.x, M.y); ctx.lineTo(M.x, hautCharge); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.stroke();
+      dessinerUnePoulie(ctx, M.x, M.y, R);
+    } else {
+      ctx.moveTo(bCharge.position.x, hautCharge);
+      ctx.lineTo(F.x - R, F.y);
+      ctx.arc(F.x, F.y, R, Math.PI, 0, false);
+      ctx.lineTo(F.x + R, bMain.position.y);
+      ctx.stroke();
+    }
+    dessinerUnePoulie(ctx, F.x, F.y, R);
+    // Le compteur, en haut à droite, loin de la corde.
+    ctx.restore();
+    ctx.save();
+    ctx.textAlign = "right"; ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.fillText("corde tirée : " + corde.tiree.toFixed(2).replace(".", ",") + " m", LARGEUR - 12, plafond + 24);
+    ctx.fillText("montée : " + corde.montee.toFixed(2).replace(".", ",") + " m", LARGEUR - 12, plafond + 42);
+    ctx.restore();
+  }
+  function dessinerUnePoulie(ctx, x, y, R) {
+    ctx.save();
+    ctx.fillStyle = "#d9d5cb"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = ENCRE; ctx.fill();
+    ctx.restore();
+  }
   function dessiner() {
     // Pour les essais : la position du premier corps, lisible dans la page.
     const premier = corps[figure.corps[0].id];
     racine.dataset.position = Math.round(premier.position.x) + "," + Math.round(premier.position.y);
+    if (POULIES !== null) racine.dataset.corde = corde.tiree.toFixed(2) + "," + corde.montee.toFixed(2);
     const ctx = canevas.getContext("2d");
     const echelle = canevas.width / LARGEUR;
     ctx.setTransform(echelle, 0, 0, echelle, 0, 0);
@@ -213,6 +305,8 @@
       ctx.restore();
       if (cible.nom) { ctx.fillStyle = ENCRE_DOUCE; ctx.fillText(cible.nom, cible.x, cible.y + cible.r + 14); }
     }
+    // La corde et ses poulies, derrière les corps.
+    if (POULIES !== null) dessinerLesPoulies(ctx);
     // La trace.
     for (const p of trace) { ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI); ctx.fillStyle = "#b9b4a8"; ctx.fill(); }
     // Les corps.
@@ -229,7 +323,9 @@
       ctx.restore();
       // Le nom du corps s'efface pendant que ses flèches de poussée sont dessinées : elles ont leurs noms.
       const flechesDessus = figure.poussees?.some((p) => p.corps === c.id) && (poussePrete || sommeVisible);
-      if (c.nom && !flechesDessus) { ctx.fillStyle = ENCRE; ctx.fillText(c.nom, b.position.x, b.position.y + (c.forme === "disque" ? c.r : c.hauteur / 2) + 15); }
+      // Et il s'efface dans une cible, qui porte le sien.
+      const dansUneCible = (figure.cibles ?? []).some((cible) => cible.nom && estDansLaCible(b.position, cible));
+      if (c.nom && !flechesDessus && !dansUneCible) { ctx.fillStyle = ENCRE; ctx.fillText(c.nom, b.position.x, b.position.y + (c.forme === "disque" ? c.r : c.hauteur / 2) + 15); }
     }
     // Les poussées toutes prêtes : des flèches posées sur le corps, puis leur somme en pointillés.
     if (figure.poussees && (poussePrete || sommeVisible)) {
@@ -239,17 +335,32 @@
         const longueur = Math.hypot(p.dx, p.dy) * K;
         fleche(ctx, b.position.x, b.position.y, b.position.x + p.dx * K, b.position.y + p.dy * K, "#1d5fbf");
         if (p.nom) {
-          // Le nom, 16 pixels au-delà de la pointe, dans le prolongement de la flèche.
+          // Le nom : au-dessus du milieu d'une flèche couchée, 16 pixels au-delà de la pointe
+          // d'une flèche debout. Avec un halo blanc, pour rester lisible sur un mur ou une trace.
           const ux = p.dx * K / longueur, uy = p.dy * K / longueur;
-          ctx.fillStyle = "#1d5fbf"; ctx.font = "bold 12px system-ui, sans-serif";
-          ctx.fillText(p.nom, b.position.x + p.dx * K + ux * 16, b.position.y + p.dy * K + uy * 16 + 4);
+          const c = figure.corps.find((corpsDeLaFiche) => corpsDeLaFiche.id === p.corps);
+          const rayon = c.forme === "disque" ? c.r : c.hauteur / 2;
+          let [x, y] = Math.abs(uy) < 0.5
+            ? [b.position.x + p.dx * K / 2, b.position.y - rayon - 8]
+            : [b.position.x + p.dx * K + ux * 16, b.position.y + p.dy * K + uy * 16 + 4];
+          ctx.font = "bold 12px system-ui, sans-serif";
+          // Le nom reste dans la vue, même quand le corps part vers un bord.
+          const demi = ctx.measureText(p.nom).width / 2 + 4;
+          x = Math.min(LARGEUR - demi, Math.max(demi, x));
+          y = Math.min(HAUTEUR - 4, Math.max(12, y));
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(p.nom, x, y);
+          ctx.fillStyle = "#1d5fbf"; ctx.fillText(p.nom, x, y);
           ctx.font = "12px system-ui, sans-serif";
         }
       }
       if (sommeVisible) {
-        const b = corps[figure.poussees[0].corps];
-        const s = sommeDesPoussees(figure.poussees);
-        if (Math.hypot(s.dx, s.dy) > 0.01) fleche(ctx, b.position.x, b.position.y, b.position.x + s.dx * K, b.position.y + s.dy * K, SOMME, 3, true);
+        // La somme, corps par corps, quand un corps reçoit plusieurs poussées.
+        for (const id of new Set(figure.poussees.map((p) => p.corps))) {
+          if (figure.poussees.filter((p) => p.corps === id).length < 2) continue;
+          const b = corps[id];
+          const s = sommeDesPoussees(figure.poussees, id);
+          if (Math.hypot(s.dx, s.dy) > 0.01) fleche(ctx, b.position.x, b.position.y, b.position.x + s.dx * K, b.position.y + s.dy * K, SOMME, 3, true);
+        }
       }
     }
     // Le doigt : la vitesse du geste, en flèche, pendant qu'on tient le corps.

@@ -42,7 +42,7 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // Les trois premières (6 décembre 2026) sont les prototypes montrés à Jérôme : la forme des
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
 // sept », essaie la figure animée (le « film »).
-export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2"];
+export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.

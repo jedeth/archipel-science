@@ -625,3 +625,46 @@ essai/bille-et-regle.py -- sortie.glb` exporte une bille et une règle de 5 m en
 three.js sous le doigt.
 
 **Pas en ligne** : à construire sur son accord.
+
+## 26. La nuit du 6 au 7 décembre 2026 : « Pousser, tirer » complète au collège, scénario B
+
+Jérôme a mis « Les flèches » en ligne (« ok mets en ligne », build de main `40383d6`), puis :
+« continue avec les autres étapes de Pousser, tirer, je choisis le scénario B ». Il demande
+aussi les prochaines îles envisagées.
+
+**Fait** : les cinq autres étapes du collège de l'île, toutes dans un atelier, dans
+`contenus/pousser.js` (`FICHES_DU_COLLEGE` passe à 9) :
+
+- **pousser3 « Poids n'est pas masse »** : les deux balances (dessin `balances()`, à plateaux
+  et à ressort, Terre et Lune), puis la patinoire simulée avec deux sacs, l'un « sur la Terre »,
+  l'autre « sur la Lune », même poussée, même départ ; défi 60 × 1,6 = 96 N ; piège de la
+  station spatiale. Ref Dragon Ball dans la trouvaille.
+- **pousser5 « Le skate et le mur »** : la poussée sur le mur (le mur renvoie), le dessin des
+  deux forces, Nour poussée (paire de poussées sur deux corps), un adulte de masse 3 ; défi
+  d'atelier : pousser le mur pour aller dans la cible derrière soi ; la fusée ; piège 500 N.
+- **pousser6 « Ça frotte »** : réglage du sol glace / parquet / moquette avec la trace, le
+  dessin du frottement, le pied qui marche ; défi d'atelier « arrêter dans la cible » (mode
+  `arreter`, impossible sur la glace) ; piège de la vitesse constante (2 N).
+- **pousser8 « La corde et les poulies »** : nouveau mécanisme `poulies` (ATELIER.md § 3 bis) :
+  on tire la main vers le bas, le compteur dit la corde tirée et la montée ; poulie fixe (1 m
+  pour 1 m), poulie mobile (2 m pour 1 m) ; défi : monter le seau de 1 m ; 40 N × 6 m ; piège
+  de la publicité du palan.
+- **pousser10 « La petite balle qui s'envole »** : ballon de masse 4 et balle de masse 1 sur
+  la patinoire, le gros sur le petit, le petit sur le gros, le dessin des hauteurs ; défi
+  d'atelier : envoyer la balle dans la cible avec le ballon (la balle n'est pas attrapable) ;
+  ½ × 0,1 × 10² = 5 J ; piège de l'énergie « créée ».
+
+**L'atelier a appris** : l'élan d'une poussée est divisé par la masse ; la somme se dessine
+par corps ; les noms des flèches couchées vont au-dessus du milieu, avec un halo blanc, et
+restent dans la vue ; le nom d'un corps s'efface dans une cible ; `attrapable: false` ;
+le mécanisme des poulies (`chargeDesPoulies`, corps hors moteur, compteur).
+
+**Essayé dans Chrome** : `jouer_moule.py --dev pousser` joue les huit étapes de l'île sans
+erreur ; `ateliers-pousser.py` fait les vrais gestes : le mur renvoie dans la cible, l'arrêt
+sur la moquette en 2 ou 3 lancers, la corde tirée de 2,00 m monte le seau de 1,00 m, le
+ballon envoie la balle dans la cible au premier ou deuxième lancer. Photos dans
+`essais/vues/` (`moule-pousser*`, `atelier-pousser*`). Comptes : 109 étapes du moule, 115
+construites, 171 jouables, 72, 107 à refaire, 110 validables ; 2 883 essais (un essai du dépôt du journal, sans rapport, dépasse parfois ses 5 s quand toute la suite tourne ; il passe seul).
+
+**Pas en ligne** : à construire sur l'accord de Jérôme. Les étapes 4, 9 et 11 de l'île sont du
+lycée, sans carte encore.
