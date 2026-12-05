@@ -586,3 +586,5 @@ scénario 150 k. Scénarios chiffrés : A (sa règle) ≈ 26 M, 18 séances ; A+
 « atelier » de maths, cran 2 sur les îles « série », la chute d'abord.
 
 **En attente** : son choix de scénario, l'ordre des ateliers, le rythme.
+
+**Mise en ligne, le 6 décembre au soir**, à la demande de Jérôme : jeu reconstruit dans le clone servi sur main `8c54052`, sha256 identiques dans le conteneur. Les trois fiches du collège et le film sont en ligne.
