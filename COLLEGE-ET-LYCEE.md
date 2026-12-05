@@ -199,3 +199,25 @@ Photos : `/home/molina/essai-college/photographier-etincelle.py`.
 
 **Reste** : la relecture de Jérôme, puis L'Inconnue (8 cartes : balance 5, robot 3), et
 toujours la forme des fiches du collège, qui conditionne le registre.
+
+## 11. Le 5 décembre 2026, fin d'après-midi : les cartes du collège de L'Inconnue
+
+L'Étincelle validée (« ok pour les cartes »), L'Inconnue dans la foulée. Les 8 cartes de
+ses étapes du collège sont dans `jeu-physique/outils/ocean/sources/college-4.js` : cinq sur
+« La balance » (l'inconnue des deux côtés, la mise en équation, les inéquations, les
+systèmes, le système par le dessin), trois sur « Le robot » (le tri, le binaire,
+l'implication et sa réciproque) ; 6 nouvelles, 2 reprises de l'ébauche redessinées. L'île
+des parenthèses a ses propres cartes, hors océan : rien n'y change. 158 cartes, 52 du
+collège. Rien en ligne.
+
+Trois refs : Fort Boyard (une énigme d'âge du Père Fouras, « L'énigme en phrases »),
+Pac-Man (le niveau 256 et l'octet, « Zéro et un »), Kaamelott (« c'est pas faux » et la
+réciproque, « Si… alors… »). Sur l'archipel, 3 refs pour 15 cartes.
+
+Comptes : `ocean.test.js` (158, 52, les deux îles dans « attendu », les refs dans l'ordre
+des îles, 80 cartes sur les vingt-deux dernières îles, 12 cartes air + balance),
+`moule.test.js`, `registre.test.js`, `essais/jouer_ocean.py`. Photos :
+`/home/molina/essai-college/photographier-inconnue.py`.
+
+**Reste** : la relecture de Jérôme, puis Le Souffle et la Braise (10 cartes : air 6,
+chaud 4), et toujours la forme des fiches du collège.
