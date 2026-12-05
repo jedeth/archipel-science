@@ -34,9 +34,10 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // ne fait pas jouer son étape toute seule. L'étape se joue dès que sa fiche est écrite ET
 // qu'elle est inscrite ici. contenus.test.js vérifie les deux sens : chaque nom de cette
 // liste a sa fiche, et aucune fiche du collège n'est écrite sans y être inscrite.
-// Les deux premières (6 décembre 2026) sont le prototype montré à Jérôme : la forme des
-// fiches du collège se décide dessus (MOULE.md, § 8).
-export const FICHES_DU_COLLEGE = ["des5", "des6"];
+// Les trois premières (6 décembre 2026) sont les prototypes montrés à Jérôme : la forme des
+// fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
+// sept », essaie la figure animée (le « film »).
+export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.
@@ -237,10 +238,25 @@ export function controlerLaFigure(figure) {
   const erreurs = [];
   const dire = (texte) => erreurs.push("figure " + figure.type + " : " + texte);
   if (!estUnTexte(figure.alt, LONGUEURS.alt)) dire("il manque « alt », la description du dessin en une phrase");
-  if (figure.type === "dessin") {
+  if (figure.type === "dessin" || figure.type === "film") {
     const [largeur, hauteur] = figure.vue ?? [];
     if (!(largeur >= 200 && largeur <= 360 && hauteur >= 60 && hauteur <= 280)) dire("« vue » doit être [largeur de 200 à 360, hauteur de 60 à 280]");
-    for (const erreur of controlerLeDessin(figure.svg)) dire(erreur);
+    if (figure.type === "dessin") for (const erreur of controlerLeDessin(figure.svg)) dire(erreur);
+  }
+  if (figure.type === "film") {
+    // Un film : de 2 à 80 images, chacune un dessin libre ; une légende courte par image, si on en donne.
+    const images = figure.images;
+    if (!Array.isArray(images) || images.length < 2 || images.length > 80) dire("« images » : de 2 à 80 dessins");
+    else {
+      images.forEach((svg, rang) => { for (const erreur of controlerLeDessin(svg)) dire("image " + (rang + 1) + " : " + erreur); });
+      if (figure.legendes !== undefined) {
+        if (!Array.isArray(figure.legendes) || figure.legendes.length !== images.length) dire("« legendes » : une par image");
+        else for (const legende of figure.legendes) if (!estUnTexte(legende, 40)) dire("une légende est vide ou dépasse 40 caractères");
+      }
+    }
+    if (figure.duree !== undefined && !(figure.duree >= 300 && figure.duree <= 30000)) dire("« duree » : de 300 à 30 000 millisecondes");
+  } else if (figure.type === "dessin") {
+    // déjà contrôlé ci-dessus
   } else if (figure.type === "droite") {
     if (!(figure.de < figure.a) || !(figure.pas > 0)) dire("il faut de < a et pas > 0");
     else if ((figure.a - figure.de) / figure.pas > 24) dire("trop de graduations (24 au plus)");
@@ -377,7 +393,7 @@ function tousLesTextes(valeur, textes = []) {
   else if (Array.isArray(valeur)) valeur.forEach((element) => tousLesTextes(element, textes));
   else if (valeur !== null && typeof valeur === "object") {
     for (const [cle, element] of Object.entries(valeur)) {
-      if (cle !== "svg") tousLesTextes(element, textes);   // le dessin a son contrôle à lui
+      if (cle !== "svg" && cle !== "images") tousLesTextes(element, textes);   // le dessin et les images d'un film ont leur contrôle à eux
     }
   }
   return textes;

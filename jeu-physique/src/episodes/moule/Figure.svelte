@@ -2,13 +2,17 @@
   LE MOULE — COMPOSANT « FIGURE »
   ===============================
   Dessine la figure d'une fiche. Une figure est une DONNÉE, pas un programme : la fiche dit
-  quoi montrer, ce composant sait comment. Cinq sortes de figures (voir MOULE.md) :
+  quoi montrer, ce composant sait comment. Six sortes de figures (voir MOULE.md) :
 
     "dessin"  : un dessin libre, écrit en SVG dans la fiche ;
     "droite"  : une droite graduée, avec des points et des sauts (couchée ou debout) ;
     "grille"  : un quadrillage, avec des zones, des formes, des traits et des points ;
     "tableau" : un tableau de quelques lignes ;
-    "barres"  : un diagramme en barres.
+    "barres"  : un diagramme en barres ;
+    "film"    : une suite de dessins libres, qu'on fait défiler (6 décembre 2026, pour le
+                collège) : un bouton lit le film, un curseur le fait avancer image par
+                image. Il ne démarre jamais seul : la première image est une figure comme
+                les autres, et le joueur décide.
 
   LES COULEURS ne sont jamais écrites dans la fiche. Elle donne des CLASSES ("p" : plein,
   de la couleur de l'île ; "t" : un trait ; "rouge"…), et c'est ici qu'elles prennent leur
@@ -150,6 +154,34 @@
 
   // Les cases du tableau à surligner : "ligne,colonne".
   let surlignees = $derived(new Set((figure?.surligner ?? []).map(([l, c]) => l + "," + c)));
+
+  // ---- Le film --------------------------------------------------------------------------
+  let image = $state(0);              // l'image affichée
+  let enLecture = $state(false);      // le film défile-t-il ?
+  let minuteur = null;                // ce qui fait avancer le film (setInterval)
+  let derniere = $derived(figure?.type === "film" ? figure.images.length - 1 : 0);
+  let legende = $derived(figure?.type === "film" ? (figure.legendes?.[image] ?? (image + 1) + " / " + figure.images.length) : "");
+
+  function arreter() {
+    if (minuteur !== null) clearInterval(minuteur);
+    minuteur = null;
+    enLecture = false;
+  }
+  // Lit le film : une image à la fois, sur « duree » millisecondes en tout (3 s par défaut).
+  // Arrivé à la fin, il s'arrête (ou repart au début si la fiche dit « boucle »).
+  function lireOuPauser() {
+    if (enLecture) { arreter(); return; }
+    if (image >= derniere) image = 0;
+    enLecture = true;
+    const pas = (figure.duree ?? 3000) / derniere;
+    minuteur = setInterval(() => {
+      if (image < derniere) image += 1;
+      else if (figure.boucle) image = 0;
+      else arreter();
+    }, pas);
+  }
+  // Quand le composant disparaît, le minuteur aussi.
+  $effect(() => () => arreter());
 </script>
 
 {#if figure}
@@ -251,6 +283,17 @@
         </tbody>
       </table>
 
+    {:else if figure.type === "film"}
+      <div class="film">
+        <svg viewBox={`0 0 ${figure.vue[0]} ${figure.vue[1]}`} style:max-width={Math.round(figure.vue[0] * 1.2) + "px"}
+             role="img" aria-label={figure.alt}>{@html figure.images[image]}</svg>
+        <div class="commandes">
+          <button type="button" class="lecture" onclick={lireOuPauser} aria-label={enLecture ? "Mettre le film en pause" : "Lire le film"}>{enLecture ? "❚❚" : "▶"}</button>
+          <input type="range" min="0" max={derniere} step="1" bind:value={image} oninput={arreter} aria-label="Image du film" />
+          <span class="legende">{legende}</span>
+        </div>
+      </div>
+
     {:else if barres !== null}
       <svg viewBox="0 0 320 162" role="img" aria-label={figure.alt}>
         <line class="t" x1="6" y1="136" x2="314" y2="136" />
@@ -313,6 +356,14 @@
   .figure :global(text.blanc), .figure :global(tspan.blanc) { fill: #ffffff; stroke: none; }
 
   .trame { stroke: var(--trait); stroke-width: 1; }
+
+  /* Le film : le dessin, puis une ligne de commandes. */
+  .film { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .commandes { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 420px; }
+  .lecture { flex: none; width: 44px; height: 40px; border-radius: 10px; border: 2px solid var(--action); background: var(--carte); color: var(--action); font-size: 16px; font-weight: 700; cursor: pointer; }
+  .lecture:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .commandes input { flex: 1; min-width: 0; accent-color: var(--action); }
+  .legende { flex: none; min-width: 72px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--encre-douce); }
 
   table { border-collapse: collapse; font-size: 15px; }
   th, td { border: 1px solid var(--trait); padding: 6px 10px; text-align: center; }

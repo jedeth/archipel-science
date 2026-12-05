@@ -64,12 +64,12 @@ const FICHES = Object.assign({},
 /**
  * Ôte d'une figure ce qui est de l'habillage.
  * Reçoit : une figure d'une fiche (voir MOULE.md, § 3), ou null, ou rien.
- * Renvoie : null s'il n'y a pas de figure ; pour un dessin libre, { type, alt } ; pour les
- *           autres figures, la même figure sans ses « classe » (les couleurs).
+ * Renvoie : null s'il n'y a pas de figure ; pour un dessin libre ou un film, { type, alt } ;
+ *           pour les autres figures, la même figure sans ses « classe » (les couleurs).
  */
 export function fondDeLaFigure(figure) {
   if (figure === null || figure === undefined) return null;
-  if (figure.type === "dessin") return { type: "dessin", alt: figure.alt };
+  if (figure.type === "dessin" || figure.type === "film") return { type: figure.type, alt: figure.alt };
   return sansLesClasses(figure);
 }
 

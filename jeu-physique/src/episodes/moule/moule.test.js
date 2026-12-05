@@ -12,8 +12,8 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(2);     // des5 et des6, le prototype du 6 décembre 2026
-    expect(ETAPES_DU_MOULE).toHaveLength(102);
+    expect(FICHES_DU_COLLEGE).toHaveLength(3);     // des5, des6 et chute4, les prototypes du 6 décembre 2026
+    expect(ETAPES_DU_MOULE).toHaveLength(103);
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
@@ -44,6 +44,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("des4").etape).toBe("des5");
     expect(etapeSuivante("des5").etape).toBe("des6");
     expect(etapeSuivante("des6")).toBeNull();      // des7 est du lycée
+    expect(etapeSuivante("chute3").etape).toBe("chute4");
+    expect(etapeSuivante("chute4")).toBeNull();    // chute5 est du collège, sans fiche
     expect(etapeSuivante("zero5")).toBeNull();     // une étape qui ne se joue pas n'a pas de suite
   });
 });

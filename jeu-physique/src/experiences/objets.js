@@ -88,6 +88,8 @@ export const OBJETS = {
   "boutons": ["dix boutons, neuf d'une couleur et un d'une autre", "jeux"],
   "sac-opaque": ["un sac opaque", "jeux"],
   "balle": ["une balle", "jeux"],
+  "bille": ["une bille", "jeux"],
+  "telephone-qui-filme": ["un téléphone qui filme au ralenti", "jeux"],
   "ballon-de-baudruche": ["un ballon de baudruche", "jeux"],
   "crayons-de-longueurs-differentes": ["cinq crayons de longueurs différentes", "bureau"],
   "petits-objets": ["dix petits objets pareils : cubes, cailloux, crayons", "jeux"],

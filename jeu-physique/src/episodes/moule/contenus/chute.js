@@ -1,13 +1,17 @@
 /*
-  ÎLE « LA CHUTE » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ====================================================
-  Trois étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+  ÎLE « LA CHUTE » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==================================================================
+  Trois étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     chute1 « Qui bouge, au juste ? »    : dire par rapport à quoi on bouge ;
     chute2 « Image par image »          : lire la vitesse sur une série d'images ;
     chute3 « Le marteau et la plume »   : comparer deux chutes sans air.
+  Et une étape du collège (6 décembre 2026, prototype des fiches du collège, MOULE.md § 8,
+  avec la première figure animée, le « film ») :
+    chute4 « Un, trois, cinq, sept »    : lire la loi de la chute dans les écarts.
 
   Le fil de l'île : avant de parler de chute, on apprend à regarder un mouvement. D'abord
-  depuis où on le regarde, ensuite image par image, enfin sans l'air qui brouille tout.
+  depuis où on le regarde, ensuite image par image, enfin sans l'air qui brouille tout. Au
+  collège, on mesure enfin la chute elle-même : les écarts font 1, 3, 5, 7.
 
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
@@ -57,6 +61,59 @@ function chute(sol, legende, corps, alt) {
       <text class="doux" x="150" y="182" text-anchor="middle">${legende}</text>`,
   };
 }
+
+
+// Arrondit une coordonnée au dixième, pour des dessins courts à relire.
+const n = (x) => Math.round(x * 10) / 10;
+// Écrit un nombre à la française, avec « decimales » chiffres après la virgule.
+const fr = (x, decimales = 2) => x.toFixed(decimales).replace(".", ",");
+
+// La chronophotographie d'une bille qui tombe : une image tous les dixièmes de seconde,
+// aux distances 0, 1, 4, 9, 16 (en « longueurs », la première valant 5 cm). « ecarts » :
+// ce qui s'écrit à droite entre deux images ; « totaux » : ce qui s'écrit à gauche, en face
+// de chaque image, sous son numéro.
+function chrono(ecarts, totaux = null, alt) {
+  const u = 12.5, x = 150, y0 = 20;
+  const d = [0, 1, 4, 9, 16];
+  let svg = `<line class="d" x1="${x}" y1="${y0}" x2="${x}" y2="${n(y0 + 16 * u + 10)}"/>`;
+  d.forEach((dist, i) => {
+    const y = n(y0 + dist * u);
+    svg += `<circle class="${i === 4 ? "rouge" : "c"}" cx="${x}" cy="${y}" r="5.5"/>`;
+    // Les deux premières images se touchent presque : leurs noms s'écartent un peu.
+    svg += `<text class="petit doux" x="${x - 16}" y="${y + (i === 0 ? -1 : i === 1 ? 9 : 4)}" text-anchor="end">image ${i + 1}</text>`;
+    if (totaux !== null && i > 0) svg += `<text class="gras" x="${x - 76}" y="${y + 4}" text-anchor="end">${totaux[i - 1]}</text>`;
+    if (i < 4 && ecarts[i] !== undefined) {
+      const ym = n(y0 + ((dist + d[i + 1]) / 2) * u);
+      svg += `<line class="t fin" x1="${x + 14}" y1="${y + 8}" x2="${x + 14}" y2="${n(y0 + d[i + 1] * u - 8)}"/>`;
+      svg += `<text class="${i === 3 && ecarts[i] === "?" ? "gras rouge" : "gras"}" x="${x + 22}" y="${ym + 4}">${ecarts[i]}</text>`;
+    }
+  });
+  if (totaux !== null) svg += `<text class="petit doux" x="8" y="${y0 - 8}">depuis le départ</text>`;
+  return { type: "dessin", vue: [300, 236], alt, svg };
+}
+
+// Une image du film de la chute, à l'instant t (en secondes) : une règle de 0 à 5 m, la bille,
+// et la trace qu'elle a laissée tous les dixièmes de seconde.
+const G = 9.8;
+function imageDeChute(t) {
+  const y = (m) => n(22 + m * 44);
+  const d = 0.5 * G * t * t;
+  let svg = `<line class="t" x1="70" y1="${y(0)}" x2="70" y2="${y(5)}"/>`;
+  for (let m = 0; m <= 5; m++) svg += `<line class="t fin" x1="64" y1="${y(m)}" x2="76" y2="${y(m)}"/><text class="petit" x="56" y="${y(m) + 4}" text-anchor="end">${m} m</text>`;
+  for (let k = 0; k * 0.1 <= t + 1e-9; k++) svg += `<circle class="gris" cx="180" cy="${y(0.5 * G * (k * 0.1) ** 2)}" r="4"/>`;
+  svg += `<circle class="rouge" cx="180" cy="${y(d)}" r="9"/>`;
+  svg += `<text class="gras" x="292" y="34" text-anchor="end">t = ${fr(t)} s</text><text x="292" y="54" text-anchor="end">${fr(d)} m</text>`;
+  return svg;
+}
+const INSTANTS = Array.from({ length: 26 }, (_, i) => i * 0.04);
+const FILM_DE_LA_CHUTE = {
+  type: "film",
+  vue: [300, 250],
+  duree: 4000,
+  images: INSTANTS.map(imageDeChute),
+  legendes: INSTANTS.map((t) => "t = " + fr(t) + " s"),
+  alt: "Une bille tombe le long d'une règle de 5 mètres pendant une seconde, lentement d'abord, puis de plus en plus vite. Ses marques, tous les dixièmes de seconde, sont de plus en plus écartées.",
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -403,6 +460,100 @@ export const ETAPES = {
       { mot: "La résistance de l'air", texte: "L'air freine tout ce qui le traverse. Il gêne beaucoup un objet léger et large, comme une plume, et très peu un objet lourd et ramassé." },
       { mot: "Le vide", texte: "Un endroit sans air. À la surface de la Lune, c'est le vide." },
       { mot: "La chute libre", texte: "Une chute que rien ne freine. Sans air, tout tombe à la même vitesse : sur la Lune, en 1971, un marteau et une plume lâchés ensemble touchent le sol ensemble." },
+    ],
+  },
+
+  // =====================================================================================
+  // LE COLLÈGE
+  // =====================================================================================
+  chute4: {
+    accroche: [
+      "Une bille est lâchée. L'écran garde une image tous les dixièmes de seconde, et on les réunit sur une seule photo.",
+      "Entre la première image et la deuxième, la bille est descendue de 5 cm. Les écarts suivants grandissent.",
+      "De combien descend-elle entre la quatrième image et la cinquième ?",
+    ],
+    figure: chrono(["5 cm", "", "", "?"], null, "Cinq positions d'une bille le long d'une ligne verticale, de plus en plus écartées. Entre la première et la deuxième : 5 cm. Entre la quatrième et la cinquième : un point d'interrogation."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "De 35 cm : chaque écart gagne 10 cm" },
+        { id: "b", texte: "De 5 cm : elle tombe à vitesse constante" },
+        { id: "c", texte: "De 20 cm : chaque écart gagne 5 cm" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Les écarts font 5, 15, 25, 35 cm : chacun dépasse le précédent de 10 cm. En longueurs de 5 cm, cela donne 1, 3, 5, 7.",
+        b: "Si la bille tombait à vitesse constante, les images seraient toutes à 5 cm les unes des autres. Mais elles s'écartent : la bille va de plus en plus vite. Le dernier écart fait 35 cm.",
+        c: "Les écarts grandissent, c'est juste, mais pas de 5 cm à chaque fois : à la règle, on lit 5, 15, 25, 35 cm. Chaque écart gagne 10 cm.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer chaque écart",
+        figure: chrono(["5 cm", "15 cm", "25 cm", "35 cm"], null, "La même chronophotographie, avec les quatre écarts mesurés : 5, 15, 25 et 35 cm."),
+        texte: "À la règle : 5 cm, puis 15, puis 25, puis 35. Chaque écart dépasse le précédent de 10 cm. Si on prend le premier écart comme unité, les écarts font 1, 3, 5, 7 longueurs : les nombres impairs, dans l'ordre.",
+      },
+      {
+        bouton: "Compter depuis le départ",
+        figure: chrono(["1", "3", "5", "7"], ["1", "4", "9", "16"], "La chronophotographie, avec à droite les écarts 1, 3, 5, 7 et à gauche la distance depuis le départ : 1, 4, 9, 16."),
+        texte: "Depuis le départ : 1, puis 1 + 3 = 4, puis 4 + 5 = 9, puis 9 + 7 = 16. Ce sont les carrés : 1 × 1, 2 × 2, 3 × 3, 4 × 4. En deux dixièmes de seconde, la bille a fait quatre fois le chemin d'un dixième. La distance depuis le lâcher grandit comme le carré du temps.",
+      },
+      {
+        bouton: "Lancer le film",
+        figure: FILM_DE_LA_CHUTE,
+        texte: "Lis le film, puis fais-le défiler avec le curseur : au début la bille avance à peine, à la fin elle file. La distance depuis le lâcher s'écrit d = ½ × g × t², avec g ≈ 9,8 m/s² sur Terre. En 1 s : ½ × 9,8 × 1 = 4,9 m, à peu près 5 m. En 2 s : ½ × 9,8 × 4 = 19,6 m, à peu près 20 m.",
+      },
+    ],
+    aRefaire: "Une règle graduée contre un mur, un téléphone qui filme au ralenti, et une bille lâchée en haut de la règle. Fais défiler la vidéo image par image et relève la hauteur de la bille tous les dixièmes de seconde : retrouves-tu à peu près 5, 20 et 45 cm ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Pendant le premier dixième de seconde, la bille fait 1 longueur. Combien de longueurs a-t-elle parcourues depuis le départ au bout de 5 dixièmes de seconde ?",
+        attendu: 25,
+        unite: "longueurs",
+        reussi: "Oui : 5 × 5 = 25. Ou bien, en additionnant les écarts : 1 + 3 + 5 + 7 + 9 = 25. Les deux calculs disent la même chose.",
+        rate: "La distance depuis le départ grandit comme le carré du temps : au bout de 2 dixièmes, 4 longueurs ; au bout de 3, 9 longueurs…",
+        indices: {
+          "5": "5, c'est le nombre de dixièmes de seconde. La distance grandit comme le carré du temps : 5 × 5.",
+          "9": "9, c'est le chemin pendant le cinquième dixième seul, le cinquième écart. Depuis le départ, on additionne : 1 + 3 + 5 + 7 + 9.",
+          "16": "16, c'est au bout de 4 dixièmes de seconde. Il reste un écart à ajouter, le cinquième : 9.",
+          "10": "Tu as doublé 5. Le carré de 5, c'est 5 × 5.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Près du sol, d = ½ × g × t², avec g ≈ 9,8 m/s². Une pierre tombe d'une falaise pendant 3 s avant de toucher l'eau. De quelle hauteur est-elle tombée ? Arrondis au mètre.",
+        attendu: 44,
+        tolerance: 1,
+        unite: "m",
+        reussi: "Oui : ½ × 9,8 × 3 × 3 = 44,1 m, environ 44 m. Trois secondes de chute, c'est déjà un immeuble de quinze étages.",
+        rate: "Calcule d'abord t² = 3 × 3, puis multiplie par 9,8, puis prends la moitié.",
+        indices: {
+          "15": "Tu as fait 5 × 3, comme si la pierre tombait de 5 m à chaque seconde. Mais elle accélère : c'est t² dans la formule, 3 × 3 = 9.",
+          "88": "Tu as oublié le ½ : 9,8 × 9 = 88,2. La hauteur est la moitié.",
+          "29": "Tu as fait 9,8 × 3. Il manque le carré du temps, 3 × 3 = 9, et le ½.",
+          "30": "Tu as fait 9,8 × 3. Il manque le carré du temps, 3 × 3 = 9, et le ½.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une bille tombe pendant 2 s, une autre pendant 4 s, deux fois plus longtemps. La deuxième est tombée de combien de fois plus haut ?",
+        reponses: [
+          { id: "a", texte: "Deux fois plus haut" },
+          { id: "b", texte: "Quatre fois plus haut" },
+          { id: "c", texte: "Huit fois plus haut" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Deux fois plus de temps ne fait pas deux fois plus de chemin : la bille va de plus en plus vite. La distance grandit comme le carré du temps : 2 × 2 = 4 et 4 × 4 = 16, quatre fois plus. Environ 20 m, puis 78 m.",
+          b: "Oui. Le carré du temps : 2 × 2 = 4 et 4 × 4 = 16, quatre fois plus de chemin. Environ 20 m en 2 s, 78 m en 4 s.",
+          c: "Huit, ce serait le cube. La distance grandit comme le carré du temps : 4 × 4 divisé par 2 × 2, cela fait 16 ÷ 4 = 4. Quatre fois plus haut.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le carré du temps", texte: "Depuis le lâcher, la distance parcourue est proportionnelle à t² : 1, 4, 9, 16. Deux fois plus de temps, quatre fois plus de chemin." },
+      { mot: "Les nombres impairs", texte: "D'une image à la suivante, la bille fait 1, puis 3, puis 5, puis 7 longueurs. C'est la trace que laisse le carré : 1, 1 + 3 = 4, 4 + 5 = 9, 9 + 7 = 16." },
+      { mot: "d = ½ g t²", texte: "Près du sol, g ≈ 9,8 m/s². En 1 s, une bille tombe de 4,9 m, environ 5 m ; en 2 s, de 19,6 m, environ 20 m. Galilée a trouvé cette loi sans chronomètre, en pesant l'eau d'un seau percé." },
     ],
   },
 };

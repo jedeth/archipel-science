@@ -107,7 +107,7 @@ Place la bonne réponse du pari tantôt en a, tantôt en b, tantôt en c.
 `figure` est facultatif dans un défi. `rate` donne un coup de pouce sans donner la réponse.
 Varie les sortes de défi dans une même étape quand la notion s'y prête.
 
-### Les cinq sortes de figure
+### Les six sortes de figure
 
 Toutes portent un `alt` : la description du dessin pour qui ne le voit pas.
 
@@ -131,7 +131,21 @@ Toutes portent un `alt` : la description du dessin pour qui ne le voit pas.
 
 // 5. Des barres (2 à 8).
 { type: "barres", barres: [{ nom: "Chat", valeur: 12, classe: "p" }, { nom: "Chien", valeur: 8 }], unite: "élèves", alt: "…" }
+
+// 6. Un film (6 décembre 2026, pour le collège) : de 2 à 80 dessins libres qui se suivent, même
+//    « vue » pour tous. Un bouton lit le film sur « duree » millisecondes (3 000 par défaut), un
+//    curseur le fait avancer image par image. « legendes » : un texte court (40 caractères) par
+//    image, écrit à côté du curseur. « boucle: true » le fait recommencer. Il ne démarre jamais
+//    seul : la première image est une figure comme les autres. Écris les images avec une petite
+//    fonction (voir imageDeChute() dans chute.js), jamais à la main.
+{ type: "film", vue: [300, 250], duree: 4000, images: ["<circle …/>", "<circle …/>", …], legendes: ["t = 0,00 s", …], alt: "…" }
 ```
+
+Le film sert à montrer un **mouvement** (une chute, une onde, une orbite) ou une **grandeur
+qui varie** (un niveau qui monte, une aiguille qui tourne). Le curseur compte autant que la
+lecture : fait défiler image par image, c'est la chronophotographie que l'île de la chute
+enseigne. Pour le registre, un film est de l'habillage, comme un dessin libre : on n'en garde
+que la description.
 
 **Le dessin libre.** Balises permises : `g`, `path`, `rect`, `circle`, `ellipse`, `line`,
 `polyline`, `polygon`, `text`, `tspan`. Attributs permis : `class`, `d`, `x`, `y`, `x1`,
@@ -238,8 +252,12 @@ pas un texte qui déborde ni un dessin illisible.
 Les 153 étapes du collège ont leur carte. Pour qu'elles se jouent, il leur faut une fiche.
 **Proposition : le même moule, sans nouvel écran.** Un collégien suit le même déroulé que
 l'enfant du primaire (scène, pari, gestes, trois défis, trouvaille, carte, porte) : ce qui
-change, c'est ce qu'on y met. Le prototype est sur l'île « Les dés », étapes 5 et 6
-(`contenus/des.js`, après les quatre fiches du primaire ; photos dans `essais/vues/`).
+change, c'est ce qu'on y met. Le premier prototype est sur l'île « Les dés », étapes 5 et 6
+(`contenus/des.js`, après les quatre fiches du primaire ; photos dans `essais/vues/`). Le
+second, demandé par Jérôme le 6 décembre, est une étape de physique avec un calcul : « Un,
+trois, cinq, sept » (chute 4, `contenus/chute.js`), qui essaie aussi la **figure animée**
+(le « film », § 3, figure 6) : la bille tombe le long d'une règle de 5 m pendant une seconde,
+et le curseur la fait avancer image par image.
 
 ### Ce qui change dans l'écriture
 
@@ -277,12 +295,11 @@ change, c'est ce qu'on y met. Le prototype est sur l'île « Les dés », étape
   `carte.test.js`, `ocean.test.js`, `defis-du-moule.test.js`, `experiences.test.js`.
 - Le vérificateur et `jouer_moule.py` n'ont rien à apprendre : ils lisent `ETAPES_DU_MOULE`.
 
-### Ce qui reste à décider
+### Ce que Jérôme a décidé (6 décembre 2026)
 
-1. Le moule suffit-il pour un collégien, ou certaines étapes du collège demandent-elles une
-   figure qu'on manipule (un curseur, un arbre qu'on complète) ? Le prototype dit que le
-   moule tient pour les probabilités ; à voir sur une étape de physique avec un calcul.
-2. Faut-il que l'enfant du primaire voie la porte du collège s'ouvrir juste après sa dernière
-   étape (c'est le cas aujourd'hui), ou qu'elle attende qu'il ait fini tout le primaire ?
-3. L'ordre d'écriture : un archipel par conversation, comme pour les cartes, en commençant
-   par les Nombres (23 fiches, pour Saul) ?
+1. **Un deuxième prototype** sur une étape de physique avec un calcul : oui. Et **une
+   capacité d'animation des graphiques et schémas** : c'est le film (§ 3, figure 6), essayé
+   sur « Un, trois, cinq, sept ». À valider sur les photos.
+2. **La porte du collège s'ouvre juste après la dernière étape du primaire** de l'île : on
+   garde ce qui est fait.
+3. **L'ordre** : un archipel par conversation, les Nombres d'abord (23 fiches).

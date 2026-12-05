@@ -7,7 +7,7 @@
   arrivant sur l'étape.
 
   Une entrée par étape qui porte un « aRefaire » (98 au 4 décembre 2026, dont 14 avec un
-  adulte ; 100 le 6 décembre, avec les deux premières fiches du collège, sur « Les dés ») :
+  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège) :
     objets   les clés d'objets.js, dans l'ordre où on les prend ; vide si l'expérience ne
              demande rien qu'on ne porte sur soi ;
     adulte   false, ou la raison en deux mots (« les ciseaux », « l'eau très chaude ») ;
@@ -43,6 +43,7 @@ export const MATERIEL = {
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
   chute2: { objets: ["craie", "quelqu-un"], adulte: false, cadre: "dehors" },
   chute3: { objets: ["feuille", "gros-livre"], adulte: false },
+  chute4: { objets: ["regle", "bille", "telephone-qui-filme"], adulte: false },
   ciel1: { objets: ["crayon", "pate-a-modeler", "feuille", "soleil"], adulte: false, cadre: "dehors, un jour de soleil" },
   ciel2: { objets: ["lampe-de-poche", "balle", "piece-sombre"], adulte: false, cadre: "dans le noir" },
   ciel3: { objets: ["lampe-de-poche", "balle", "feutres", "piece-sombre"], adulte: false, cadre: "dans le noir" },

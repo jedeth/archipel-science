@@ -531,3 +531,30 @@ expériences à refaire, 103 cartes validables. 2 864 essais verts. **Pas en lig
 **Trois questions à Jérôme** (MOULE.md § 8, « Ce qui reste à décider ») : le moule suffit-il
 au collège ; la porte du collège doit-elle s'ouvrir juste après la dernière étape du primaire
 de l'île ; l'ordre des 151 fiches restantes (proposition : les Nombres d'abord, 23 fiches).
+
+## 23. Le 6 décembre 2026, suite : les réponses de Jérôme, et le deuxième prototype avec un film
+
+Jérôme a répondu aux trois questions du § 22 : **oui** à un deuxième prototype sur une étape
+de physique avec un calcul, en demandant en plus « une capacité d'animation des graphiques
+et schémas » ; **oui**, la porte du collège s'ouvre juste après la dernière étape du
+primaire ; **ok** pour l'ordre (les Nombres d'abord, un archipel par conversation).
+
+**Le deuxième prototype** : « Un, trois, cinq, sept » (chute 4, `contenus/chute.js`). La
+scène est la chronophotographie d'une bille ; le pari porte sur le dernier écart ; les gestes
+mesurent les écarts (5, 15, 25, 35 cm, soit 1, 3, 5, 7 longueurs), comptent depuis le départ
+(1, 4, 9, 16, les carrés), puis **lancent un film** ; les défis demandent 5² longueurs, la
+hauteur d'une chute de 3 s avec d = ½ g t² (44 m, tolérance 1 m, les erreurs « 5 × 3 », « sans
+le ½ » et « sans le carré » reconnues), et le piège « deux fois plus de temps, combien de fois
+plus haut ? » (quatre).
+
+**La figure animée, le « film »** (`Figure.svelte`, `moule.js`, MOULE.md § 3 figure 6) : une
+suite de 2 à 80 dessins libres, même vue, un bouton de lecture, un curseur image par image,
+une légende par image. Il ne démarre jamais seul. Pour le registre, c'est de l'habillage :
+on n'en garde que la description. Les images s'écrivent par une fonction (26 images de la
+bille sur une seconde, avec la trace tous les dixièmes de seconde). Essayé dans Chrome :
+lecture, pause, curseur, fin à 1,00 s, aucune erreur (`/home/molina/essai-college/film-chute4.py`).
+
+Mécanique : `chute4` inscrite dans `FICHES_DU_COLLEGE` ; résumé et pictogramme passés de
+`chute.suite.js` à `chute.js` ; deux objets de plus dans `objets.js` (une bille, un téléphone
+qui filme) ; comptes 103 / 109 / 165 / 66 / 101 / 104 ; 2 865 essais verts. **Pas en ligne.**
+Reste : la validation de Jérôme sur ce prototype et sur le film, puis les Nombres.

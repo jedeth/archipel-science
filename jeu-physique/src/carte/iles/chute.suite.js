@@ -1,10 +1,9 @@
 /*
   ÎLE « LA CHUTE » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du collège et du lycée, encore en construction : seulement leur résumé. La 4,
+  du collège, se joue depuis le 6 décembre 2026 : son résumé est passé dans chute.js.
 */
 export const RESUMES = {
-  // Étape 4, « Un, trois, cinq, sept »
-  chute4: "Une bille tombe, et l'écran garde une image tous les dixièmes de seconde. Mesure le chemin parcouru d'une image à la suivante. Les écarts grandissent, mais pas n'importe comment : quelle suite de nombres vois-tu apparaître ?",
   // Étape 5, « La pente qui ralentit le temps »
   chute5: "Une chute va trop vite pour tes yeux et pour ton chronomètre. Fais plutôt rouler la bille sur une longue planche à peine penchée : tout se passe au ralenti. Est-ce encore la même loi que pour la chute, ou une autre ?",
   // Étape 6, « De plus en plus vite »

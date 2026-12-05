@@ -584,9 +584,9 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
         if (episode.id !== aJouer[0].id) expect(etats[episode.id], episode.id).toBe("envue");
       }
     }
-    // 65 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
-    // des Formes et de l'île de l'air, plus les 2 du collège des dés qui ont leur fiche.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(65);
+    // 66 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
+    // des Formes et de l'île de l'air, plus les 3 du collège qui ont leur fiche.
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(66);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {
