@@ -33,9 +33,9 @@ describe("les jeux à imprimer", () => {
     for (const ile of iles) expect(ile.cartes).toBeGreaterThan(0);
   });
 
-  it("chaque jeu tient sur une feuille, recto et verso, sauf quatre îles qui en prennent deux", () => {
-    // Depuis le 5 décembre 2026 : « Règle et compas » et « Le poids de l'air » ont onze cartes, « Le plein et le creux » et « Le circuit » neuf.
-    const DEUX_FEUILLES = { compas: 11, plein: 9, circuit: 9, air: 11 };
+  it("chaque jeu tient sur une feuille, recto et verso, sauf cinq îles qui en prennent deux", () => {
+    // Depuis le 5 décembre 2026 : « Règle et compas » et « Le poids de l'air » ont onze cartes, « Le plein et le creux » et « Le circuit » neuf ; « Le grand tri » onze depuis la Matière.
+    const DEUX_FEUILLES = { compas: 11, plein: 9, circuit: 9, air: 11, tri: 11 };
     for (const ile of iles) {
       if (DEUX_FEUILLES[ile.cle]) expect(ile.cartes, ile.cle).toBe(DEUX_FEUILLES[ile.cle]);
       else expect(ile.cartes, ile.cle).toBeLessThanOrEqual(PAR_FEUILLE);

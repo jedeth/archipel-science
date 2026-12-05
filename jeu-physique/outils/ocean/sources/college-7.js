@@ -2,7 +2,7 @@
 // quatre îles déjà dans le jeu : « Les dés » 2, « Le sondage » 2, « Les escaliers » 1, « La boule de neige » 3. « La pente » et
 // « La grande roue » n'ont pas de carte du primaire : elles restent dans la brume, leurs trois étapes du collège attendent.
 // Une existait au cran 1 (iles-maths.js, « Les intérêts des intérêts ») : réécrite en entier, elle remplace l'ancienne.
-// Kit de dessin du primaire (P). Deux refs (Pokémon, Marvel), règle d'OCEAN.md § 5.
+// Kit de dessin du primaire (P). Deux refs (Pokémon, Astérix ; Thanos écarté par Jérôme, trop morbide), règle d'OCEAN.md § 5.
 const COLLEGE_7 = {};
 {
   // Une pièce de monnaie vue de face, sa lettre
@@ -60,11 +60,11 @@ const COLLEGE_7 = {};
           [92, 156, 220].map((x) => T(x, 184, "10 ans", "s")).join("") + `<path class="e" d="M30 164H290"/>` + T(96, 36, "+ 7 % par an", "s") + T(100, 62, "70 ÷ 7 = 10", "s"),
         r: "Une croissance de p % par période double en 70 ÷ p périodes, à peu près : c'est la règle de 70, et elle marche parce que ln 2 ≈ 0,69. + 7 % par an : la somme double tous les 10 ans. + 2 % : tous les 35 ans. + 1 % par jour : en 70 jours. Le temps de doublement est le même à chaque étape : passer de 100 à 200 prend autant de temps que de 200 à 400.",
         p: "Des bactéries dans une boîte grossissent de 10 % toutes les dix minutes. Sans calculatrice, trouve en combien de temps elles seront mille fois plus nombreuses. Indices : 70 ÷ 10, puis mille, c'est à peu près dix doublements. Ensuite, compte les heures." },
-      { t: "La moitié, toujours la moitié", c: "Reconnaître une décroissance exponentielle", v: "absurde", ref: "Marvel",
+      { t: "La moitié, toujours la moitié", c: "Reconnaître une décroissance exponentielle", v: "absurde", ref: "Astérix",
         f: P.fond() + F.barres([128, 64, 32, 16, 8, 4], 30, 46, 32, 164) + F.trace((t) => [46 + 230 * t, 164 - 128 * 0.5 ** (5 * t)], 0, 1, 30, "d") + `<path class="e" d="M20 164H300"/>` +
           [[46, "16 h"], [92, "21 h"], [138, "2 h"], [184, "7 h"], [230, "midi"], [276, "17 h"]].map(([x, s]) => T(x, 184, s, "s")).join("") + T(176, 30, "la moitié toutes les 5 heures", "s") + T(200, 60, "jamais zéro", "s"),
         r: "Une grandeur décroît exponentiellement quand elle est multipliée à chaque période par le même nombre plus petit que 1. Elle perd la moitié en un temps fixe, la demi-vie, et ne tombe jamais tout à fait à zéro. La caféine d'un café se divise par deux en cinq heures environ : un café à 16 h, la moitié reste à 21 h, le quart à 2 h du matin.",
-        p: "Thanos claque des doigts : la moitié des vivants disparaît. Il attend cinq heures, il recommence. La moitié de la moitié de la moitié… Au bout de trente claquements, il resterait encore sept personnes sur Terre, et une courbe qui ne touche toujours pas zéro." },
+        p: "Si la potion magique perdait la moitié de son effet toutes les cinq minutes, il resterait à Obélix, tombé dedans tout petit, un milliardième de milliardième de goutte. Il n'est jamais redescendu. Panoramix refuse de commenter." },
     ],
   });
 }

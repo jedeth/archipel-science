@@ -287,9 +287,10 @@ carte du primaire, donc pas de place dans le jeu aujourd'hui. Leurs trois cartes
 sont à écrire le jour où l'on décide qu'une île peut s'ouvrir directement au collège.
 
 Deux refs, dans la liste de Jérôme : Pokémon (une chance sur 4 096 d'un Pokémon chromatique,
-la même à chaque rencontre, « La pièce sans mémoire »), Marvel (Thanos qui claque des doigts
-toutes les cinq heures et ne vide jamais la Terre, « La moitié, toujours la moitié »). Deux
-pour 8 cartes. Les chiffres vérifiés : la feuille pliée 42 fois (0,1 mm × 2⁴² ≈ 440 000 km,
+la même à chaque rencontre, « La pièce sans mémoire »), Astérix (la potion magique d'Obélix
+qui ne perdrait jamais sa dernière goutte, « La moitié, toujours la moitié »). Deux pour 8
+cartes. La première version citait Thanos, qui fait disparaître la moitié des vivants toutes
+les cinq heures : Jérôme l'a trouvée trop morbide, remplacée le soir même. Les chiffres vérifiés : la feuille pliée 42 fois (0,1 mm × 2⁴² ≈ 440 000 km,
 record de douze plis), les 2⁶⁴ − 1 grains de l'échiquier (≈ 1,8 × 10¹⁹, des siècles de
 récoltes), la règle de 70 (ln 2 ≈ 0,69), la demi-vie de la caféine (≈ 5 h), 8 milliards ÷ 2³⁰ ≈ 7.
 
@@ -300,4 +301,39 @@ des îles, 105 cartes sur les vingt-deux dernières îles), `moule.test.js`,
 
 **Reste** : la relecture de Jérôme, puis La Matière (7), Les Réactions (5), Les Ondes (3),
 la mer des machines (30) ; les trois cartes de « La pente » et « La grande roue » ; et
+toujours la forme des fiches du collège.
+
+## 15. Le 5 décembre 2026, dans la nuit, suite : les cartes du collège de la Matière
+
+Le Hasard et les Courbes validés (« ok pour les cartes », avec la ref Thanos à remplacer),
+La Matière dans la foulée. Les 7 cartes de ses étapes du collège sont dans
+`jeu-physique/outils/ocean/sources/college-8.js` : cinq sur « Le grand tri » (la
+distillation, la solubilité, la concentration en masse, la conservation de la masse, la
+composition de l'air), deux sur « Le cœur de l'atome » (la plaque de Becquerel, les atomes
+nés dans les étoiles). Toutes nouvelles. 196 cartes, 90 du collège, les neuf archipels de la
+mer d'école ont leurs cartes. Rien en ligne.
+
+**Une île reste dans la brume** : « Le grand tableau » (six étapes du collège, le tableau
+périodique) n'a aucune carte du primaire, comme « La pente » et « La grande roue ». Neuf
+cartes du collège attendent donc la décision « une île peut-elle s'ouvrir au collège ? ».
+
+Le récit historique de « La plaque dans le tiroir » a été écrit après relecture des comptes
+rendus (APS News, Universalis, Futura) : sels d'uranium sur une plaque sous papier noir, ciel
+couvert fin février 1896, plaque développée le 1ᵉʳ mars, note à l'Académie le 2 mars, mot
+« radioactivité » de Marie Curie, prix Nobel 1903 à trois. Les sources divergent d'un jour
+ou deux sur les dates : la carte ne cite que le 1ᵉʳ mars.
+
+Deux refs, dans la liste de Jérôme : Harry Potter (la loi de Gamp, on ne crée pas de
+nourriture à partir de rien, sur la carte de Lavoisier), Apollo 13 (le filtre carré dans le
+trou rond, le CO₂ qui monte avant que l'oxygène manque, « L'air n'est pas un seul gaz »).
+Deux pour 7 cartes. Chiffres vérifiés : 360 g/L de sel, près de 5 kg/L de sucre à 100 °C,
+mer Morte dix fois plus salée que l'océan, air 78 / 21 / 1 / 0,04.
+
+Comptes : `ocean.test.js` (196, 90, « attendu » avec tri et coeur, les refs dans l'ordre des
+îles, 112 cartes sur les vingt-deux dernières îles), `moule.test.js`, `registre.test.js`,
+`planches.test.js` (« Le grand tri » prend deux feuilles : onze cartes),
+`essais/jouer_ocean.py`. Photos : `/home/molina/essai-college/photographier-matiere.py`.
+
+**Reste** : la relecture de Jérôme, puis Les Réactions (5), Les Ondes (3), la mer des
+machines (30) ; les neuf cartes des îles sans primaire (pente 2, roue 1, tableau 6) ; et
 toujours la forme des fiches du collège.
