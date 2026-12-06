@@ -1,7 +1,8 @@
 // Les essais de la logique de l'atelier (atelier.js) : les calculs, et le contrôle d'une fiche.
 import { describe, it, expect } from "vitest";
 import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS, PESANTEURS,
-         echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre, vitesseDOrbite } from "./atelier.js";
+         echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre, vitesseDOrbite,
+         nombre, pressionDeLAir, pressionSousLeLiquide, hauteurDeLaColonne, pressionDUnGaz, pressionSurLeSol, reglagesDeLaPression, mesuresDeLaPression } from "./atelier.js";
 import { controlerLaFigure, controlerLeDefi, jugerLeDefi } from "../episodes/moule/moule.js";
 
 const PATINOIRE = {
@@ -289,5 +290,136 @@ describe("le contrôle d'un atelier autour d'un astre", () => {
     expect(controlerLAtelier({ ...CANON, reglages: undefined, tir: { corps: "boulet", dx: 1, dy: 0 } })).toContainEqual(expect.stringContaining("tir.vitesse"));
     expect(controlerLAtelier({ ...CANON, reglages: [{ cle: "tir", nom: "Le tir" }] })).toContainEqual(expect.stringContaining("valeurs"));
     expect(controlerLAtelier({ ...POMME, reglages: [{ ...POMME.reglages[0], corps: "nulle-part" }] })).toContainEqual(expect.stringContaining("distance"));
+  });
+});
+
+// ---- Le monde de la pression (8 décembre 2026, « Le poids de l'air ») ---------------------
+const SONDE = {
+  type: "atelier", monde: "pression", vue: [320, 280], pression: { mode: "profondeur", profondeur: 40 },
+  corps: [{ id: "sonde", forme: "disque", x: 160, y: 28, r: 10, classe: "jaune", nom: "la sonde" }],
+  reglages: [{ cle: "liquide", nom: "Le liquide" }],
+  alt: "La sonde dans l'eau.",
+};
+const VERIN = {
+  type: "atelier", monde: "pression", vue: [320, 280], pression: { mode: "verin", rapport: 4, charge: 2000, bras: 500, course: 120 },
+  corps: [
+    { id: "petit", forme: "boite", x: 70, y: 60, largeur: 16, hauteur: 12, nom: "ton piston" },
+    { id: "grand", forme: "boite", x: 210, y: 190, largeur: 60, hauteur: 12 },
+    { id: "moto", forme: "boite", x: 210, y: 164, largeur: 50, hauteur: 40, suit: "grand", nom: "la moto" },
+  ],
+  reglages: [{ cle: "rapport", nom: "Le grand piston", valeurs: [{ nom: "même taille", valeur: 1 }, { nom: "4 fois plus", valeur: 4 }, { nom: "10 fois plus", valeur: 10 }] }],
+  cibles: [{ id: "marque", x: 210, y: 134, r: 10 }],
+  objectif: { corps: "moto", cible: "marque", mode: "passer" },
+  alt: "Le vérin.",
+};
+const SERINGUE = {
+  type: "atelier", monde: "pression", vue: [320, 280], pression: { mode: "seringue", volume: 60, rapport: 4, course: 160 },
+  corps: [{ id: "piston", forme: "boite", x: 160, y: 40, largeur: 20, hauteur: 12, nom: "le piston" }],
+  reglages: [{ cle: "bouchon", nom: "Le bout", valeurs: [{ nom: "ouverte", valeur: 0 }, { nom: "bouchée", valeur: 1 }] }],
+  cibles: [{ id: "trois", x: 160, y: 147, r: 10 }],
+  objectif: { corps: "piston", cible: "trois", mode: "passer", reglages: { bouchon: 1 } },
+  alt: "La seringue.",
+};
+
+describe("le monde de la pression : les formules", () => {
+  it("écrit les nombres à la française", () => {
+    expect(nombre(9800)).toBe("9 800");
+    expect(nombre(1013.25, 1)).toBe("1 013,3");
+    expect(nombre(76)).toBe("76");
+    expect(nombre(-3.5, 1)).toBe("−3,5");
+  });
+
+  it("connaît l'atmosphère standard : 1 013 hPa en bas, la moitié à 5 500 m, le tiers à l'Everest", () => {
+    expect(pressionDeLAir(0)).toBeCloseTo(1013.25, 1);
+    expect(pressionDeLAir(5500)).toBeCloseTo(505, 0);
+    expect(pressionDeLAir(8849)).toBeCloseTo(314, 0);
+    expect(pressionDeLAir(4808)).toBeCloseTo(554, 0);
+    expect(1013.25 - pressionDeLAir(8)).toBeCloseTo(1, 0);     // 1 hPa tous les 8 m près du sol
+  });
+
+  it("ajoute un bar tous les dix mètres d'eau, et porte 76 cm de mercure ou 10,3 m d'eau", () => {
+    expect(pressionSousLeLiquide(10) / 1e5).toBeCloseTo(2.0, 1);
+    expect(pressionSousLeLiquide(40) / 1e5).toBeCloseTo(4.9, 1);
+    expect(pressionSousLeLiquide(10, 13600) / 1e5).toBeCloseTo(14.3, 1);
+    expect(hauteurDeLaColonne(1013, 13600)).toBeCloseTo(0.76, 2);
+    expect(hauteurDeLaColonne(1013, 1000)).toBeCloseTo(10.3, 1);
+    expect(hauteurDeLaColonne(980, 13600) * 100).toBeCloseTo(73.5, 1);
+  });
+
+  it("garde p × V, et divise la force par la surface", () => {
+    expect(pressionDUnGaz(60, 30)).toBe(2);
+    expect(pressionDUnGaz(60, 15)).toBe(4);
+    expect(pressionSurLeSol(40, 400)).toBeCloseTo(9800, 0);
+    expect(pressionSurLeSol(80, 2000)).toBeCloseTo(3920, 0);
+    expect(pressionSurLeSol(60, 1)).toBeCloseTo(5.88e6, -4);
+  });
+
+  it("mesure chaque mode : les défauts, la fiche, puis les réglages", () => {
+    expect(reglagesDeLaPression({ mode: "verin", charge: 2000 }, { rapport: 10 })).toMatchObject({ rapport: 10, charge: 2000, bras: 500, course: 120 });
+    const neige = mesuresDeLaPression({ mode: "surface", seuil: 8000 }, 0.5, { appui: 400, masse: 40 });
+    expect(neige).toMatchObject({ poids: 392, surface: 400, enfonce: true, jauge: null });
+    expect(neige.lignes).toEqual(["poids : 392 N", "surface : 400 cm²", "pression : 9 800 Pa", "la neige cède (jusqu'à 8 000 Pa)"]);
+    expect(mesuresDeLaPression({ mode: "surface", seuil: 8000 }, 0.5, { appui: 2000, masse: 80 }).enfonce).toBe(false);
+    const baro = mesuresDeLaPression({ mode: "barometre" }, 0, { air: 1040 });
+    expect(baro.mercure).toBe(true);
+    expect(baro.lignes).toEqual(["air : 1 040 hPa", "colonne : 78,0 cm"]);
+    expect(mesuresDeLaPression({ mode: "barometre" }, 0, { liquide: 1000 }).lignes[1]).toBe("colonne : 10,3 m");
+    const sonde = mesuresDeLaPression({ mode: "profondeur", profondeur: 40 }, 0.25);
+    expect(sonde.profondeur).toBe(10);
+    expect(sonde.lignes).toEqual(["profondeur : 10,0 m", "pression : 2,0 bar"]);
+    expect(sonde.jauge).toMatchObject({ min: 0, max: 5, unite: "bar" });
+    const verin = mesuresDeLaPression(VERIN.pression, 1, { rapport: 10 });
+    expect(verin).toMatchObject({ pousse: 200, bloque: false, descente: 1.2, montee: 0.12 });
+    expect(verin.lignes[3]).toBe("la charge : + 12 cm");
+    expect(mesuresDeLaPression(VERIN.pression, 1, { rapport: 1 })).toMatchObject({ pousse: 2000, bloque: true, descente: 0, montee: 0 });
+    expect(mesuresDeLaPression(VERIN.pression, 1, { rapport: 4 }).lignes[3]).toBe("la charge : + 30 cm");
+    const seringue = mesuresDeLaPression(SERINGUE.pression, 1, { bouchon: 1 });
+    expect(seringue).toMatchObject({ volume: 15, bar: 4 });
+    expect(seringue.lignes).toEqual(["volume : 15 mL", "pression : 4,0 bar", "p × V = 60"]);
+    expect(mesuresDeLaPression(SERINGUE.pression, 1, { bouchon: 0 }).lignes).toEqual(["volume : 15 mL", "pression : 1,0 bar", "l'air s'échappe"]);
+    expect(mesuresDeLaPression(SERINGUE.pression, 1, { contenu: 0 }).lignes).toEqual(["volume : 60 mL", "pression : 1,0 bar", "l'eau ne se serre pas"]);
+    const ballon = mesuresDeLaPression({ mode: "altitude", sommet: 10000 }, 0.55);
+    expect(ballon.altitude).toBe(5500);
+    expect(ballon.gonfle).toBeCloseTo(2.0, 1);
+    expect(ballon.lignes[0]).toBe("altitude : 5 500 m");
+  });
+});
+
+describe("le monde de la pression : le contrôle", () => {
+  it("accepte la sonde, le vérin et la seringue de « Le poids de l'air »", () => {
+    expect(controlerLAtelier(SONDE)).toEqual([]);
+    expect(controlerLAtelier(VERIN)).toEqual([]);
+    expect(controlerLAtelier(SERINGUE)).toEqual([]);
+    expect(controlerLaFigure(SONDE)).toEqual([]);
+  });
+
+  it("exige un mode connu, des nombres dans leurs bornes, et rien du moteur physique", () => {
+    expect(controlerLAtelier({ ...SONDE, pression: { mode: "vapeur" } })).toContainEqual(expect.stringContaining("pression.mode"));
+    expect(controlerLAtelier({ ...SONDE, pression: { mode: "profondeur", profondeur: 1000 } })).toContainEqual(expect.stringContaining("pression.profondeur"));
+    expect(controlerLAtelier({ ...SONDE, pression: { mode: "profondeur", bidule: 3 } })).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    expect(controlerLAtelier({ ...SONDE, pression: undefined })).toContainEqual(expect.stringContaining("monde: \"pression\""));
+    expect(controlerLAtelier({ ...SONDE, monde: undefined })).toContainEqual(expect.stringContaining("monde: \"pression\""));
+    expect(controlerLAtelier({ ...SONDE, trace: true })).toContainEqual(expect.stringContaining("trace"));
+    expect(controlerLAtelier({ ...SONDE, decor: "eau" })).toContainEqual(expect.stringContaining("decor"));
+  });
+
+  it("veut le curseur de la forme du mode, et le grand piston du vérin", () => {
+    expect(controlerLAtelier({ ...SONDE, corps: [{ id: "s", forme: "boite", x: 160, y: 28, largeur: 10, hauteur: 10 }] })).toContainEqual(expect.stringContaining("un disque"));
+    expect(controlerLAtelier({ ...VERIN, corps: [VERIN.corps[0]] })).toContainEqual(expect.stringContaining("grand piston"));
+    expect(controlerLAtelier({ ...VERIN, corps: [VERIN.corps[0], VERIN.corps[1], { ...VERIN.corps[2], suit: "petit" }] })).toContainEqual(expect.stringContaining("suit"));
+    expect(controlerLAtelier({ ...SERINGUE, corps: [{ ...SERINGUE.corps[0], angle: 10 }] })).toContainEqual(expect.stringContaining("angle"));
+  });
+
+  it("n'accepte que les réglages du mode, avec leurs valeurs dans les bornes", () => {
+    expect(controlerLAtelier({ ...SONDE, reglages: [{ cle: "bouchon", nom: "Le bout" }] })).toContainEqual(expect.stringContaining("mode seringue"));
+    expect(controlerLAtelier({ ...SONDE, reglages: [{ cle: "frottement", nom: "Le sol" }] })).toContainEqual(expect.stringContaining("pas dans le monde de la pression"));
+    expect(controlerLAtelier({ ...VERIN, reglages: [{ cle: "rapport", nom: "R" }] })).toContainEqual(expect.stringContaining("valeurs"));
+    expect(controlerLAtelier({ ...VERIN, reglages: [{ cle: "rapport", nom: "R", valeurs: [{ nom: "a", valeur: 1 }, { nom: "b", valeur: 500 }] }] })).toContainEqual(expect.stringContaining("bornes"));
+    expect(controlerLAtelier({ ...PATINOIRE, reglages: [{ cle: "liquide", nom: "L" }] })).toContainEqual(expect.stringContaining("monde de la pression"));
+  });
+
+  it("vérifie les réglages qu'un objectif exige", () => {
+    expect(controlerLAtelier({ ...SERINGUE, objectif: { ...SERINGUE.objectif, reglages: { contenu: 1 } } })).toContainEqual(expect.stringContaining("n'est pas un réglage"));
+    expect(controlerLAtelier({ ...SERINGUE, objectif: { ...SERINGUE.objectif, reglages: { bouchon: 2 } } })).toContainEqual(expect.stringContaining("ne prend pas la valeur"));
   });
 });

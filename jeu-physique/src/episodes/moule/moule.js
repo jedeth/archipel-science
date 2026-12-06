@@ -43,7 +43,7 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
 // sept », essaie la figure animée (le « film »). Puis les six de « Pousser, tirer » (atelier
 // vu de dessus) et les deux autres de « La chute » (atelier vu de côté, 7 décembre 2026).
-export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8"];
+export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.

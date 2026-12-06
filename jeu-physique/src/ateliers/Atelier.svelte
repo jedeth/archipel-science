@@ -5,11 +5,15 @@
   traîne, le lâche : le corps garde la vitesse du geste, glisse, rebondit sur les bords et
   sur les autres corps, et le téléphone vibre au choc.
 
-  DEUX MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
+  QUATRE MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
   freine. Vu de côté (monde: "cote", 7 décembre 2026, pour « La chute ») : la pesanteur tire
   vers le bas, un sol ferme la vue, une planche peut être penchée, un corps peut être tenu en
   l'air jusqu'au bouton « Lâcher », un corps fixe peut avancer tout seul (le bateau) et
-  d'autres le suivre (le mât, la cible, la bouteille tenue).
+  d'autres le suivre (le mât, la cible, la bouteille tenue). Autour d'un astre (monde:
+  "astre", pour « Le ciel ») : une Terre ronde attire tout en 1/d², un canon tire. Et le monde
+  de la pression (monde: "pression", 8 décembre 2026, pour « Le poids de l'air ») : pas de
+  moteur du tout, un curseur qu'on traîne sur un axe (le tube du baromètre, la sonde, le
+  piston, le ballon, le marcheur sur la neige) et un manomètre qui écrit les mesures.
 
   CE QUE LA FICHE DÉCIDE (voir atelier.js) : les corps, les cibles, les poussées toutes
   prêtes (bouton « Pousser »), les réglages, la trace et son compteur, l'objectif.
@@ -28,7 +32,8 @@
 <script>
   import Matter from "matter-js";
   import { couleur, ENCRE, ENCRE_DOUCE, SOMME, VALEURS_PAR_DEFAUT, COULEURS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer,
-           echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre } from "./atelier.js";
+           echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre,
+           reglagesDeLaPression, mesuresDeLaPression, nombre, PIXELS_PAR_METRE } from "./atelier.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -52,6 +57,9 @@
   // demi-image : 6 cm au lieu de 5 pour le premier dixième de seconde), et l'orbite tient.
   const PAS_MOTEUR = COTE || ASTRE !== null ? 1000 / 240 : PAS;
   // svelte-ignore state_referenced_locally
+  const PRESSION = figure.monde === "pression" ? figure.pression : null;   // le manomètre et son curseur, sans moteur
+  const MODE = PRESSION?.mode ?? null;
+  // svelte-ignore state_referenced_locally
   const TIR = ASTRE !== null ? (figure.tir ?? null) : null;   // le canon : un corps, une direction
   const trace = [];              // les marques du premier corps, une toutes les CHAQUE millisecondes
   // svelte-ignore state_referenced_locally
@@ -70,6 +78,7 @@
   let departs = {};              // id -> { x, y } : où chaque corps est posé au départ
   let corde = $state({ tiree: 0, montee: 0 });   // la corde tirée et la montée de la charge, en mètres
   let tenus = $state(new Set()); // les corps retenus en l'air, jusqu'au bouton « Lâcher »
+  let curseur = 0;               // le monde de la pression : où en est le curseur, de 0 à 1
   let horloge = null;            // ms depuis que le premier corps s'est mis en route (null : pas encore)
   let prochaineMarque = 0;       // l'horloge de la prochaine marque de la trace
   let precedente = null;         // où était le premier corps avant l'image en cours (la première marque)
@@ -118,7 +127,7 @@
     const options = { isStatic: true, restitution: COTE ? 0.5 : 0.7, friction: 0 };
     // Autour d'un astre, pas de bords : l'astre lui-même, rond, est le seul sol.
     if (ASTRE !== null) Composite.add(engine.world, Bodies.circle(ASTRE.x, ASTRE.y, ASTRE.r, { isStatic: true, restitution: 0.1, friction: 0.5, label: "astre" }, 60));
-    else Composite.add(engine.world, [
+    else if (PRESSION === null) Composite.add(engine.world, [
       Bodies.rectangle(LARGEUR / 2, haut - epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(LARGEUR / 2, bas + epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(-epaisseur / 2, (haut + bas) / 2, epaisseur, bas - haut + 2 * epaisseur, options),
@@ -136,7 +145,7 @@
       // Un disque posé sur une planche prend la hauteur qui le fait toucher.
       const y = c.pose !== undefined ? poseSurLaPlanche({ x, r: c.r }, { ...donnees(c.pose), angle: angleDe(donnees(c.pose)) }) : depart.y;
       const commun = {
-        isStatic: c.fixe === true || parLaCorde(c.id),
+        isStatic: c.fixe === true || parLaCorde(c.id) || PRESSION !== null,
         restitution: COTE ? 0.35 : ASTRE !== null ? 0.1 : 0.75, friction: COTE ? 0 : ASTRE !== null ? 0.3 : 0.02, frictionStatic: 0, frictionAir: frottement,
         angle: (angleDe(c) * Math.PI) / 180, label: c.id,
       };
@@ -152,6 +161,8 @@
     }
     tenus = retenus;
     corde = { tiree: 0, montee: 0 };
+    curseur = 0;
+    if (PRESSION !== null) placerLaPression();
     trace.length = 0;
     horloge = null;
     prochaineMarque = 0;
@@ -265,6 +276,7 @@
     let choisi = null, plusPres = Infinity;
     for (const c of figure.corps) {
       if (c.fixe || c.attrapable === false || (POULIES !== null && c.id === POULIES.charge)) continue;   // la charge se tire par la corde
+      if (PRESSION !== null && c !== figure.corps[0]) continue;   // seul le curseur se prend
       const b = corps[c.id];
       const d = Math.hypot(b.position.x - p.x, b.position.y - p.y);
       const rayon = c.forme === "disque" ? c.r : Math.max(c.largeur, c.hauteur) / 2;
@@ -283,6 +295,7 @@
     const p = pointDuDoigt(evenement);
     const b = corps[tenu.id];
     if (parLaCorde(tenu.id)) { tirerLaCorde(p.y + tenu.dy); return; }
+    if (PRESSION !== null) { deplacerLeCurseur(p); return; }
     tenu.x = Math.min(LARGEUR, Math.max(0, p.x + tenu.dx));
     tenu.y = Math.min(HAUTEUR, Math.max(0, p.y + tenu.dy));
     Body.setPosition(b, { x: tenu.x, y: tenu.y });
@@ -292,7 +305,7 @@
   }
   function lacher() {
     if (tenu === null) return;
-    if (!parLaCorde(tenu.id)) {
+    if (!parLaCorde(tenu.id) && PRESSION === null) {
       const { vx, vy } = vitesseDuLancer(tenu.passages);     // en pixels par milliseconde
       Body.setVelocity(corps[tenu.id], { x: vx * PAS, y: vy * PAS });   // matter compte en pixels par image
     }
@@ -303,7 +316,7 @@
   function avantLImage() {
     const b = corps[figure.corps[0].id];
     precedente = { x: b.position.x, y: b.position.y };
-    if (tenu === null || parLaCorde(tenu.id)) return;
+    if (tenu === null || parLaCorde(tenu.id) || PRESSION !== null) return;
     const sousLeDoigt = corps[tenu.id];
     Body.setPosition(sousLeDoigt, { x: tenu.x, y: tenu.y });
     Body.setVelocity(sousLeDoigt, { x: 0, y: 0 });
@@ -315,6 +328,65 @@
     Body.setPosition(main, { x: departs[POULIES.main].x, y: etat.yMain });
     Body.setPosition(charge, { x: departs[POULIES.charge].x, y: etat.yCharge });
     corde = { tiree: etat.tiree, montee: etat.montee };
+  }
+
+  // ---- Le monde de la pression ---------------------------------------------------------
+  // Pas de moteur : le curseur (le premier corps) va de « depart » (s = 0) à « fin » (s = 1)
+  // sur son axe, les autres corps sont posés d'après lui, et le manomètre écrit les mesures
+  // (mesuresDeLaPression, dans atelier.js).
+  // Les réglages choisis, { cle: valeur }, et les nombres du mode une fois réglés.
+  // (Des fonctions déclarées, pas des constantes : construireLeMonde() les appelle avant cette ligne.)
+  function choisis() { return Object.fromEntries((figure.reglages ?? []).map((r, rang) => [r.cle, valeursDe(r)[choix[rang]].valeur])); }
+  function regle() { return reglagesDeLaPression(PRESSION, choisis()); }
+  function mesures() { return mesuresDeLaPression(PRESSION, curseur, choisis()); }
+  // L'axe du curseur et les repères du dessin, pour le mode de la figure.
+  function geometrieDeLaPression() {
+    const c0 = figure.corps[0], r = regle();
+    switch (MODE) {
+      case "surface": { const neige = HAUTEUR - 24, y = neige - c0.hauteur / 2; return { depart: { x: c0.x, y }, fin: { x: LARGEUR - c0.largeur / 2 - 6, y }, neige }; }
+      case "barometre": { const niveau = HAUTEUR - 46, fond = HAUTEUR - 8; return { depart: { x: c0.x, y: fond - 6 - c0.hauteur / 2 }, fin: { x: c0.x, y: niveau - 8 - c0.hauteur / 2 }, niveau, fond, pxParMetre: r.liquide >= 5000 ? 150 : 11 }; }
+      case "profondeur": { const surface = 28, fond = HAUTEUR - 12; return { depart: { x: c0.x, y: surface }, fin: { x: c0.x, y: fond - c0.r }, surface, fond, pxParMetre: (fond - c0.r - surface) / r.profondeur }; }
+      case "verin": return { depart: { x: c0.x, y: c0.y }, fin: { x: c0.x, y: c0.y + r.course }, base: c0.y + r.course + c0.hauteur / 2 + 10 };
+      case "seringue": return { depart: { x: c0.x, y: c0.y }, fin: { x: c0.x, y: c0.y + r.course * (1 - 1 / r.rapport) }, fond: c0.y + c0.hauteur / 2 + r.course };
+      default: { const sol = HAUTEUR - 12; return { depart: { x: c0.x, y: sol - c0.r }, fin: { x: c0.x, y: c0.r + 6 }, sol, pxParMetre: (sol - 2 * c0.r - 6) / r.sommet }; }
+    }
+  }
+  // Jusqu'où le curseur peut aller : nulle part si le vérin est bloqué, si la seringue est
+  // pleine d'eau, ou si le marcheur s'est enfoncé dans la neige.
+  function bornesDuCurseur() {
+    const m = mesures();
+    if (MODE === "verin" && m.bloque) return 0;
+    if (MODE === "seringue" && regle().contenu <= 0) return 0;
+    if (MODE === "surface" && m.enfonce) return curseur;
+    return 1;
+  }
+  // Le doigt traîne le curseur : sa position se projette sur l'axe.
+  function deplacerLeCurseur(p) {
+    const g = geometrieDeLaPression();
+    const ax = g.fin.x - g.depart.x, ay = g.fin.y - g.depart.y, L2 = ax * ax + ay * ay;
+    const x = p.x + tenu.dx, y = p.y + tenu.dy;
+    const s = L2 > 0 ? ((x - g.depart.x) * ax + (y - g.depart.y) * ay) / L2 : 0;
+    curseur = Math.min(bornesDuCurseur(), Math.max(0, s));
+  }
+  // Entre deux images : la seringue bouchée repousse son piston quand on le lâche (0,4 s pour revenir).
+  function avancerLaPression(dt) {
+    if (MODE === "seringue" && tenu === null && regle().bouchon > 0 && curseur > 0) curseur = Math.max(0, curseur - dt / 400);
+    curseur = Math.min(bornesDuCurseur(), curseur);
+  }
+  // Pose le curseur sur son axe, et ce qui dépend de lui : le grand piston et ce qui le suit.
+  function placerLaPression() {
+    const g = geometrieDeLaPression(), m = mesures();
+    const c0 = figure.corps[0];
+    const ici = { x: g.depart.x + curseur * (g.fin.x - g.depart.x), y: g.depart.y + curseur * (g.fin.y - g.depart.y) };
+    // Dans la neige qui cède, le marcheur descend d'autant plus que la pression dépasse ce qu'elle porte.
+    if (MODE === "surface" && m.enfonce) ici.y += Math.min(40, 10 + 30 * Math.log10(m.pression / regle().seuil));
+    Body.setPosition(corps[c0.id], ici);
+    if (MODE === "verin") {
+      const montee = m.montee * PIXELS_PAR_METRE;
+      const c1 = figure.corps[1];
+      Body.setPosition(corps[c1.id], { x: c1.x, y: c1.y - montee });
+      for (const c of figure.corps) if (c.suit === c1.id) Body.setPosition(corps[c.id], { x: departs[c.id].x, y: departs[c.id].y - montee });
+    }
   }
 
   // ---- Les boutons ------------------------------------------------------------------------
@@ -373,8 +445,10 @@
       const cible = positionDeLaCible(figure.cibles.find((c) => c.id === objectif.cible));
       const dedans = estDansLaCible(b.position, cible);
       const v = vitesse(b);
-      const arrete = Math.hypot(v.x, v.y) < 0.08;
-      if (dedans && (objectif.mode !== "arreter" || arrete)) reussir();
+      const arrete = PRESSION !== null ? tenu === null : Math.hypot(v.x, v.y) < 0.08;
+      // Et les réglages qu'il faut avoir choisis (la seringue bouchée), s'il en exige.
+      const regles = Object.entries(objectif.reglages ?? {}).every(([cle, valeur]) => valeurChoisie(cle) === valeur);
+      if (dedans && regles && (objectif.mode !== "arreter" || arrete)) reussir();
     }
   }
   function reussir() {
@@ -525,6 +599,228 @@
     lignes.forEach((ligne, rang) => { ctx.strokeText(ligne, LARGEUR - 10, 18 + 17 * rang); ctx.fillText(ligne, LARGEUR - 10, 18 + 17 * rang); });
     ctx.restore();
   }
+  // ---- Le dessin du monde de la pression -------------------------------------------------
+  // Les lignes du manomètre, en haut à droite, avec un halo blanc.
+  function ecrireLesLignes(ctx, lignes) {
+    ctx.save();
+    ctx.textAlign = "right"; ctx.fillStyle = ENCRE; ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+    lignes.forEach((ligne, rang) => { ctx.strokeText(ligne, LARGEUR - 10, 18 + 17 * rang); ctx.fillText(ligne, LARGEUR - 10, 18 + 17 * rang); });
+    ctx.restore();
+  }
+  // Le cadran du manomètre, en haut à gauche : un arc, des graduations, une aiguille.
+  function dessinerLaJauge(ctx, jauge) {
+    const x = 38, y = 40, R = 28, de = 0.75 * Math.PI, a = 1.5 * Math.PI;
+    const part = Math.min(1, Math.max(0, (jauge.valeur - jauge.min) / (jauge.max - jauge.min)));
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, R, 0, 2 * Math.PI); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, R - 5, de, de + a); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; ctx.stroke();
+    for (let k = 0; k <= 10; k++) {
+      const t = de + (a * k) / 10, long = k % 5 === 0 ? 7 : 4;
+      ctx.beginPath(); ctx.moveTo(x + (R - 5) * Math.cos(t), y + (R - 5) * Math.sin(t)); ctx.lineTo(x + (R - 5 - long) * Math.cos(t), y + (R - 5 - long) * Math.sin(t)); ctx.stroke();
+    }
+    const t = de + a * part;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (R - 8) * Math.cos(t), y + (R - 8) * Math.sin(t)); ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = ENCRE; ctx.fill();
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(jauge.unite, x, y + R - 9);
+    ctx.fillText(String(jauge.min), x - R + 4, y + R + 10); ctx.fillText(String(jauge.max), x + R - 4, y + R + 10);
+    ctx.restore();
+  }
+  // Une règle graduée verticale : « pas » pixels par graduation, une étiquette toutes les « toutes » graduations.
+  function regleVerticale(ctx, x, y0, sens, pas, nombreDeTraits, toutes, etiquette) {
+    ctx.save();
+    ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "right";
+    ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + sens * pas * nombreDeTraits); ctx.stroke();
+    for (let k = 0; k <= nombreDeTraits; k++) {
+      const y = y0 + sens * pas * k;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - (k % toutes === 0 ? 6 : 3), y); ctx.stroke();
+      if (k % toutes === 0) ctx.fillText(etiquette(k), x - 8, y + 3);
+    }
+    ctx.restore();
+  }
+  // Le nom d'un corps, sous lui (au-dessus s'il toucherait le bas), jamais coupé par un bord.
+  function ecrireLeNom(ctx, nom, x, y, rayon, bas = HAUTEUR - SOL - 2) {
+    const demi = ctx.measureText(nom).width / 2 + 4;
+    let yNom = y + rayon + 15;
+    if (yNom > bas) yNom = y - rayon - 7;
+    ctx.fillStyle = ENCRE; ctx.textAlign = "center"; ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(nom, Math.min(LARGEUR - demi, Math.max(demi, x)), yNom);
+  }
+  // Le marcheur sur la neige : raquettes, bottes, talons ou clou sous ses pieds, selon la surface.
+  function dessinerLaSurface(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regle();
+    const x = b.position.x, y = b.position.y, demi = c0.largeur / 2, bas = y + c0.hauteur / 2;
+    ctx.save();
+    // Le corps, la tête, les jambes.
+    ctx.fillStyle = couleur(c0.classe ?? "p", accent); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - demi, y - c0.hauteur / 2, c0.largeur, c0.hauteur, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y - c0.hauteur / 2 - demi + 1, demi - 2, 0, 2 * Math.PI); ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - 6, bas); ctx.lineTo(x - 8, bas + 14); ctx.moveTo(x + 6, bas); ctx.lineTo(x + 8, bas + 14); ctx.stroke();
+    // Ce qu'il a sous les pieds.
+    const pieds = bas + 14;
+    ctx.fillStyle = COULEURS.jaune; ctx.lineWidth = 1.5;
+    if (r.appui >= 1000) { for (const dx of [-9, 9]) { ctx.beginPath(); ctx.ellipse(x + dx, pieds + 2, 17, 4, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); } }
+    else if (r.appui >= 100) { for (const dx of [-13, 3]) { ctx.beginPath(); ctx.roundRect(x + dx, pieds - 2, 11, 6, 2); ctx.fill(); ctx.stroke(); } }
+    else if (r.appui >= 5) { ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, pieds); ctx.lineTo(x - 8, pieds + 8); ctx.moveTo(x + 8, pieds); ctx.lineTo(x + 8, pieds + 8); ctx.stroke(); }
+    else { ctx.fillStyle = ENCRE; ctx.beginPath(); ctx.moveTo(x - 3, pieds); ctx.lineTo(x + 3, pieds); ctx.lineTo(x, pieds + 12); ctx.closePath(); ctx.fill(); }
+    // La neige, par-dessus : ce qui s'y enfonce disparaît à moitié.
+    ctx.globalAlpha = 0.85; ctx.fillStyle = "#eef3f9"; ctx.fillRect(0, g.neige, LARGEUR, HAUTEUR - g.neige); ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#9fb3c8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, g.neige); ctx.lineTo(LARGEUR, g.neige); ctx.stroke();
+    if (m.enfonce) { ctx.fillStyle = COULEURS.rouge; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("ça cède !", x, y - c0.hauteur / 2 - 2 * demi - 4); }
+    ctx.restore();
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, x, y, c0.hauteur / 2 + 16, HAUTEUR - 4);
+  }
+  // Le baromètre : la cuve, le tube qu'on soulève, la colonne qui reste à sa hauteur, le vide au-dessus.
+  function dessinerLeBarometre(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id];
+    const x = b.position.x, demi = c0.largeur / 2, haut = b.position.y - c0.hauteur / 2, bas = b.position.y + c0.hauteur / 2;
+    const teinte = m.mercure ? "#b8bcc4" : COULEURS.eau;
+    const sommet = Math.max(haut, g.niveau - m.hauteur * g.pxParMetre);   // le haut de la colonne, jamais au-dessus du tube
+    ctx.save();
+    // La cuve et son liquide.
+    ctx.fillStyle = teinte; ctx.fillRect(x - 72, g.niveau, 144, g.fond - g.niveau);
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 72, g.niveau - 14); ctx.lineTo(x - 72, g.fond); ctx.lineTo(x + 72, g.fond); ctx.lineTo(x + 72, g.niveau - 14); ctx.stroke();
+    // Le tube : du verre, ouvert en bas, fermé en haut ; dedans, la colonne, puis le vide.
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(x - demi, haut, c0.largeur, c0.hauteur);
+    ctx.fillStyle = teinte; ctx.fillRect(x - demi, sommet, c0.largeur, bas - sommet);
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - demi, bas); ctx.lineTo(x - demi, haut); ctx.lineTo(x + demi, haut); ctx.lineTo(x + demi, bas); ctx.stroke();
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
+    if (sommet - haut >= 12) ctx.fillText("vide", x + demi + 4, (haut + sommet) / 2 + 4);
+    else ctx.fillText("plein", x + demi + 4, haut + 12);
+    // La hauteur de la colonne, en pointillés depuis la cuve, et la règle à gauche.
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 60, g.niveau); ctx.lineTo(x - 60, sommet); ctx.moveTo(x - 64, sommet); ctx.lineTo(x - demi, sommet); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+    if (m.mercure) regleVerticale(ctx, x - 60, g.niveau, -1, 15, 10, 5, (k) => (k === 0 ? "0" : k * 10 + " cm"));
+    else regleVerticale(ctx, x - 60, g.niveau, -1, 11, 14, 5, (k) => (k === 0 ? "0" : k + " m"));
+    const vide = Math.max(0, sommet - haut) / g.pxParMetre;
+    ecrireLesLignes(ctx, [...m.lignes, "vide au-dessus : " + (m.mercure ? nombre(vide * 100) + " cm" : nombre(vide, 1) + " m")]);
+    if (m.jauge) dessinerLaJauge(ctx, m.jauge);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, x, haut - 24, 0, HAUTEUR);
+  }
+  // La sonde dans l'eau : l'eau de plus en plus sombre, la règle des profondeurs, le câble.
+  function dessinerLaProfondeur(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regle();
+    ctx.save();
+    const fond = ctx.createLinearGradient(0, g.surface, 0, g.fond);
+    fond.addColorStop(0, r.liquide >= 5000 ? "#c9ccd2" : COULEURS.eau); fond.addColorStop(1, r.liquide >= 5000 ? "#7d828c" : "#2f6fb0");
+    ctx.fillStyle = fond; ctx.fillRect(0, g.surface, LARGEUR, g.fond - g.surface);
+    ctx.strokeStyle = "#4a90d9"; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = 0; x <= LARGEUR; x += 16) { ctx.moveTo(x, g.surface); ctx.quadraticCurveTo(x + 4, g.surface - 4, x + 8, g.surface); ctx.quadraticCurveTo(x + 12, g.surface + 4, x + 16, g.surface); }
+    ctx.stroke();
+    // Le câble, depuis la bouée.
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.position.x, g.surface - 4); ctx.lineTo(b.position.x, b.position.y); ctx.stroke();
+    ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(b.position.x, g.surface - 4, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    // La sonde.
+    ctx.fillStyle = couleur(c0.classe ?? "jaune", accent); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, c0.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const pas = 5 * g.pxParMetre;
+    regleVerticale(ctx, LARGEUR - 14, g.surface, 1, pas, Math.floor(r.profondeur / 5), 2, (k) => (k === 0 ? "" : k * 5 + " m"));
+    ecrireLesLignes(ctx, m.lignes);
+    if (m.jauge) dessinerLaJauge(ctx, m.jauge);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, b.position.x, b.position.y, c0.r, HAUTEUR);
+  }
+  // Le vérin : deux cylindres reliés par le bas, de l'huile, le petit piston qu'on pousse, le grand qui monte.
+  function dessinerLeVerin(ctx, g, m) {
+    const c0 = figure.corps[0], c1 = figure.corps[1], b0 = corps[c0.id], b1 = corps[c1.id], r = regle();
+    const w1 = c0.largeur + 4, w2 = Math.min(150, c0.largeur * Math.sqrt(r.rapport)) + 4;
+    const hautGrand = Math.max(8, c1.y - c1.hauteur / 2 - r.course / r.rapport - 8);
+    ctx.save();
+    // L'huile : sous chaque piston, et dans le conduit du bas.
+    ctx.fillStyle = "#f0d58a";
+    ctx.fillRect(c0.x - w1 / 2, b0.position.y, w1, g.base - b0.position.y);
+    ctx.fillRect(c1.x - w2 / 2, b1.position.y, w2, g.base - b1.position.y);
+    ctx.fillRect(Math.min(c0.x, c1.x), g.base - 10, Math.abs(c1.x - c0.x), 10);
+    // Les parois.
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(c0.x - w1 / 2, c0.y - c0.hauteur / 2 - 8); ctx.lineTo(c0.x - w1 / 2, g.base); ctx.lineTo(c1.x - w2 / 2, g.base); ctx.lineTo(c1.x - w2 / 2, hautGrand);
+    ctx.moveTo(c1.x + w2 / 2, hautGrand); ctx.lineTo(c1.x + w2 / 2, g.base); ctx.lineTo(c1.x + w2 / 2, g.base);
+    ctx.moveTo(c0.x + w1 / 2, c0.y - c0.hauteur / 2 - 8); ctx.lineTo(c0.x + w1 / 2, g.base - 10); ctx.lineTo(c1.x - w2 / 2, g.base - 10);
+    ctx.stroke();
+    // Les pistons : le petit avec sa tige, le grand aussi large que son cylindre.
+    ctx.fillStyle = couleur(c0.classe ?? "p", accent);
+    ctx.beginPath(); ctx.rect(c0.x - c0.largeur / 2, b0.position.y - c0.hauteur / 2, c0.largeur, c0.hauteur); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(c0.x, b0.position.y - c0.hauteur / 2); ctx.lineTo(c0.x, Math.max(4, b0.position.y - c0.hauteur / 2 - 30)); ctx.stroke(); ctx.lineWidth = 2;
+    ctx.fillStyle = couleur(c1.classe ?? "gris", accent);
+    ctx.beginPath(); ctx.rect(c1.x - w2 / 2 + 2, b1.position.y - c1.hauteur / 2, w2 - 4, c1.hauteur); ctx.fill(); ctx.stroke();
+    if (m.bloque) { ctx.fillStyle = COULEURS.rouge; ctx.font = "bold 12px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("bloqué", c0.x, b0.position.y - c0.hauteur / 2 - 36); }
+    ctx.restore();
+    ecrireLesLignes(ctx, m.lignes);
+    if (c0.nom) { ctx.save(); ctx.fillStyle = ENCRE; ctx.textAlign = "left"; ctx.font = "12px system-ui, sans-serif"; ctx.fillText(c0.nom, c0.x + w1 / 2 + 8, b0.position.y + 4); ctx.restore(); }
+    if (c1.nom) ecrireLeNom(ctx, c1.nom, c1.x, b1.position.y, c1.hauteur / 2, HAUTEUR);
+  }
+  // La seringue debout : le corps gradué, l'air (des points qui se serrent) ou l'eau, le piston et sa tige, le bout bouché ou ouvert.
+  const GRAINS = Array.from({ length: 28 }, (_, k) => ({ u: ((k * 37) % 23) / 23, v: ((k * 53) % 29) / 29 }));
+  function dessinerLaSeringue(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regle();
+    const x = c0.x, w = c0.largeur + 4, haut = c0.y - c0.hauteur / 2 - 6, basPiston = b.position.y + c0.hauteur / 2;
+    ctx.save();
+    // Le contenu, entre le piston et le fond.
+    if (r.contenu > 0) {
+      ctx.fillStyle = "#eef3f8"; ctx.fillRect(x - w / 2, basPiston, w, g.fond - basPiston);
+      ctx.fillStyle = "#4a90d9";
+      for (const grain of GRAINS) { ctx.beginPath(); ctx.arc(x - w / 2 + 3 + grain.u * (w - 6), basPiston + 3 + grain.v * (g.fond - basPiston - 6), 1.6, 0, 2 * Math.PI); ctx.fill(); }
+    } else { ctx.fillStyle = COULEURS.eau; ctx.fillRect(x - w / 2, basPiston, w, g.fond - basPiston); }
+    // Le corps de la seringue et son bout.
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(x - w / 2 - 8, haut); ctx.lineTo(x - w / 2, haut); ctx.lineTo(x - w / 2, g.fond); ctx.lineTo(x - 5, g.fond + 6); ctx.lineTo(x - 5, g.fond + 20); ctx.lineTo(x + 5, g.fond + 20); ctx.lineTo(x + 5, g.fond + 6); ctx.lineTo(x + w / 2, g.fond); ctx.lineTo(x + w / 2, haut); ctx.lineTo(x + w / 2 + 8, haut); ctx.stroke();
+    if (r.bouchon > 0) { ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.roundRect(x - 11, g.fond + 20, 22, 14, 6); ctx.fill(); ctx.stroke(); }
+    else { ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; for (const dx of [-8, 0, 8]) { ctx.beginPath(); ctx.moveTo(x + dx, g.fond + 24); ctx.lineTo(x + dx, g.fond + 34); ctx.stroke(); } }
+    // Les graduations, en millilitres, à gauche.
+    const pxParMl = r.course / r.volume;
+    regleVerticale(ctx, x - w / 2 - 4, g.fond, -1, 10 * pxParMl, Math.floor(r.volume / 10), 2, (k) => (k === 0 ? "0" : k * 10 + " mL"));
+    // Le piston et sa tige.
+    ctx.fillStyle = couleur(c0.classe ?? "p", accent); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.rect(x - c0.largeur / 2, b.position.y - c0.hauteur / 2, c0.largeur, c0.hauteur); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, b.position.y - c0.hauteur / 2); ctx.lineTo(x, Math.max(6, haut - 24)); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 14, Math.max(6, haut - 24)); ctx.lineTo(x + 14, Math.max(6, haut - 24)); ctx.stroke();
+    ctx.restore();
+    ecrireLesLignes(ctx, m.lignes);
+    if (m.jauge) dessinerLaJauge(ctx, m.jauge);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, x + w / 2 + 34, b.position.y, -8, HAUTEUR);
+  }
+  // Le ballon devant la montagne : deux sommets connus, la règle des altitudes, le ballon qui gonfle.
+  function dessinerLAltitude(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id];
+    // Les altitudes se comptent depuis le centre du ballon posé au sol (g.depart.y), comme son compteur.
+    const y = (altitude) => g.depart.y - altitude * g.pxParMetre;
+    ctx.save();
+    // La montagne : le mont Blanc devant, l'Everest derrière.
+    ctx.fillStyle = "#d9d5cb"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(120, g.sol); ctx.lineTo(200, y(8849)); ctx.lineTo(LARGEUR - 50, g.sol); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8e4dc";
+    ctx.beginPath(); ctx.moveTo(100, g.sol); ctx.lineTo(150, y(4808)); ctx.lineTo(210, g.sol); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.fillText("Everest 8 849 m", 194, y(8849) + 18);   // sous les lignes du manomètre, à gauche de la pente
+    ctx.textAlign = "left"; ctx.fillText("mont Blanc 4 808 m", 156, y(4808) + 4);
+    // Le sol.
+    ctx.fillStyle = "#bfe3a8"; ctx.fillRect(0, g.sol, LARGEUR, HAUTEUR - g.sol);
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, g.sol); ctx.lineTo(LARGEUR, g.sol); ctx.stroke();
+    // Le ballon : son rayon grandit comme la racine cubique du volume ; sa nacelle.
+    const R = c0.r * Math.cbrt(m.gonfle);
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y + R); ctx.lineTo(b.position.x, b.position.y + R + 10); ctx.stroke();
+    ctx.fillStyle = couleur(c0.classe ?? "rouge", accent); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(b.position.x, b.position.y, R, R * 1.1, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const km = Math.floor(regle().sommet / 1000);
+    regleVerticale(ctx, LARGEUR - 14, g.depart.y, -1, 1000 * g.pxParMetre, km, 2, (k) => (k === 0 ? "0" : k === km ? "" : k + " km"));
+    ecrireLesLignes(ctx, m.lignes);
+    if (m.jauge) dessinerLaJauge(ctx, m.jauge);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, b.position.x, b.position.y, R + 10, HAUTEUR);
+  }
+  function dessinerLaPression(ctx) {
+    const g = geometrieDeLaPression(), m = mesures();
+    racine.dataset.mesure = m.lignes.join("|");
+    if (MODE === "surface") { dessinerLaSurface(ctx, g, m); ecrireLesLignes(ctx, m.lignes); }
+    else if (MODE === "barometre") dessinerLeBarometre(ctx, g, m);
+    else if (MODE === "profondeur") dessinerLaProfondeur(ctx, g, m);
+    else if (MODE === "verin") dessinerLeVerin(ctx, g, m);
+    else if (MODE === "seringue") dessinerLaSeringue(ctx, g, m);
+    else dessinerLAltitude(ctx, g, m);
+  }
   function dessiner() {
     // Pour les essais : la position du premier corps, lisible dans la page.
     const premier = corps[figure.corps[0].id];
@@ -539,6 +835,7 @@
     ctx.textAlign = "center";
     if (COTE) dessinerLeSol(ctx);
     if (ASTRE !== null) dessinerLAstre(ctx);
+    if (PRESSION !== null) dessinerLaPression(ctx);
     // Les cibles : un cercle en pointillés, plein quand l'objectif est atteint.
     for (const cible of figure.cibles ?? []) {
       const ici = positionDeLaCible(cible);
@@ -562,6 +859,7 @@
     });
     // Les corps.
     for (const c of figure.corps) {
+      if (PRESSION !== null && (c === figure.corps[0] || (MODE === "verin" && c === figure.corps[1]))) continue;   // dessinés par le mode
       const b = corps[c.id];
       ctx.save();
       ctx.translate(b.position.x, b.position.y);
@@ -589,7 +887,7 @@
         const rayon = c.forme === "disque" ? c.r : c.hauteur / 2;
         const demi = ctx.measureText(c.nom).width / 2 + 4;
         let yNom = b.position.y + rayon + 15;
-        if (yNom > HAUTEUR - SOL - 2) yNom = b.position.y - rayon - 7;
+        if (yNom > HAUTEUR - SOL - 2 || PRESSION !== null) yNom = b.position.y - rayon - 7;   // dans le monde de la pression, au-dessus (la moto sur son piston)
         ctx.fillStyle = ENCRE; ctx.fillText(c.nom, Math.min(LARGEUR - demi, Math.max(demi, b.position.x)), yNom);
       }
     }
@@ -650,7 +948,11 @@
       if (!vivant) return;
       reste += Math.min(100, maintenant - avant);
       avant = maintenant;
-      while (reste >= PAS_MOTEUR) { avantLImage(); avancer(PAS_MOTEUR); attirer(); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); reste -= PAS_MOTEUR; }
+      while (reste >= PAS_MOTEUR) {
+        if (PRESSION !== null) { avancerLaPression(PAS_MOTEUR); placerLaPression(); surveiller(PAS_MOTEUR); }
+        else { avantLImage(); avancer(PAS_MOTEUR); attirer(); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); }
+        reste -= PAS_MOTEUR;
+      }
       dessiner();
       requestAnimationFrame(image);
     };

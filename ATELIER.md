@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -22,7 +22,9 @@ décembre, Jérôme a choisi le scénario B (tout au cran 3) et les cinq autres 
 de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis). Le 7 décembre, l'île
 « La chute » a apporté le **monde vu de côté** (§ 3 ter) : la pesanteur, la planche de
 Galilée, le bateau qui avance ; puis « Le ciel » le **monde d'un astre** (§ 3 quater) : la
-Terre ronde qui attire en 1/d², le canon de Newton.
+Terre ronde qui attire en 1/d², le canon de Newton. Le 8 décembre, « Le poids de l'air » a
+apporté le **monde de la pression** (§ 3 quinquies) : plus de moteur du tout, un curseur
+qu'on traîne et un manomètre qui mesure.
 
 ## 2. Ce que l'enfant fait
 
@@ -40,7 +42,8 @@ Terre ronde qui attire en 1/d², le canon de Newton.
 Vu de dessus, sans pesanteur : c'est une table, une patinoire, une piste. Vu de côté
 (§ 3 ter), la pesanteur tire vers le bas : un corps retenu en l'air attend le bouton
 **« Lâcher »**, une bille posée sur une planche penchée roule, un compteur lit les écarts
-de la trace en centimètres.
+de la trace en centimètres. Dans le monde de la pression (§ 3 quinquies), il traîne un
+curseur (le tube, la sonde, le piston, le ballon, le marcheur) et lit le manomètre.
 
 ## 3. La figure « atelier »
 
@@ -174,6 +177,43 @@ Une petite fonction en tête du fichier de l'île évite de répéter la scène 
 - Les scénarios de « Le ciel » sont dans `contenus/ciel.js` (`autourDeLaTerre()`, `canon()`,
   `pommeEloignee()`) ; les marées y sont un film, la lumière des dessins.
 
+### 3 quinquies. Le monde de la pression
+
+```js
+{
+  type: "atelier", monde: "pression", vue: [320, 280],
+  pression: { mode: "profondeur", profondeur: 40 },   // le mode, et ses nombres
+  corps: [{ id: "sonde", forme: "disque", x: 160, y: 28, r: 10, classe: "jaune", nom: "la sonde" }],   // le curseur d'abord
+  reglages: [{ cle: "liquide", nom: "Le liquide" }],  // mercure / eau si on ne donne pas les valeurs
+  cibles: [{ id: "ici", x: 160, y: 147, r: 10 }],
+  objectif: { corps: "piston", cible: "ici", mode: "passer", reglages: { bouchon: 1 } },   // et le réglage exigé
+  alt: "…",
+}
+```
+
+Pas de moteur physique du tout (8 décembre 2026, pour « Le poids de l'air ») : le **curseur**,
+le premier corps, se traîne du doigt sur un axe entre deux bornes, les autres corps sont posés
+d'après lui, et un **manomètre** écrit les mesures en haut à droite (un cadran à aiguille en
+haut à gauche quand il y a une pression à lire). Six modes, un par étape de l'île
+(`MODES_DE_PRESSION`, `DEFAUTS_DE_PRESSION`, `REGLAGES_DE_PRESSION` dans `atelier.js`) :
+
+| mode | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|
+| `surface` | le marcheur (une boîte), de gauche à droite sur la neige | `appui` (cm²), `masse` (kg) | poids, surface, p = F ÷ S en Pa ; au-delà de `seuil` (8 000 Pa dans l'île), la neige cède : il s'enfonce et n'avance plus |
+| `barometre` | le tube de Torricelli (une boîte), soulevé dans sa cuve | `liquide` (kg/m³), `air` (hPa) | la colonne à p ÷ (ρ g), 76 cm de mercure ou 10,3 m d'eau, quoi que fasse le tube ; le vide au-dessus |
+| `profondeur` | la sonde (un disque), descendue dans le liquide | `liquide` | p = p₀ + ρ g h en bars ; `profondeur` : celle du bas de la vue |
+| `verin` | le petit piston (une boîte), poussé vers le bas ; le grand piston (la deuxième boîte) monte de `rapport` fois moins, et ce qui le `suit` avec lui | `rapport`, `charge` (N) | la force à pousser, charge ÷ rapport ; au-delà de `bras` (500 N), bloqué ; les deux déplacements |
+| `seringue` | le piston (une boîte), enfoncé | `contenu` (1 l'air, 0 l'eau), `bouchon` (1 bouchée, 0 ouverte) | V et p avec p × V constant (`volume` mL, pas plus serré que `rapport`) ; bouchée, le piston revient quand on le lâche ; ouverte, 1 bar ; l'eau ne bouge pas |
+| `altitude` | le ballon (un disque), monté le long de la montagne | — | la pression de l'atmosphère standard (505 hPa à 5 500 m, 314 à l'Everest), le ballon qui gonfle en racine cubique du volume |
+
+Toutes les fonctions sont pures et essayées sans écran (`pressionDeLAir`,
+`pressionSousLeLiquide`, `hauteurDeLaColonne`, `pressionDUnGaz`, `pressionSurLeSol`,
+`mesuresDeLaPression`). Un objectif peut exiger des **réglages** (`objectif.reglages`) :
+dans « La seringue bouchée », amener le piston au cercle ne suffit pas, il faut d'abord
+boucher. Pour les essais, la racine expose `data-mesure` : les lignes du manomètre, séparées
+par « | ». Les scénarios sont dans `contenus/air.js` (`manometre()`, `neige()`,
+`barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -195,6 +235,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/pousser.js` | les six fiches-ateliers de « Pousser, tirer » : `patinoire()`, `poulies()`, `balances()` |
 | `src/episodes/moule/contenus/chute.js` | les deux fiches-ateliers vues de côté de « La chute » : `deCote()`, `planchDouce()`, `plancheReglable()`, `bateau()` |
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
+| `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -204,13 +245,19 @@ par `/home/molina/essai-college/atelier-pousser2.py` ; les cinq autres ateliers 
 `ateliers-pousser.py` (le mur qui renvoie, l'arrêt sur la moquette, la corde, le choc) ; ceux
 de « La chute » par `ateliers-chute.py` (le compteur, les pentes, le cerceau, le bateau, la
 bouée) ; ceux de « Le ciel » par `ateliers-ciel.py` (les quatre tirs, la cible derrière la
-Terre, la pomme éloignée et son compteur).
+Terre, la pomme éloignée et son compteur) ; ceux de « Le poids de l'air » par
+`ateliers-air.py` (le marcheur qui s'enfonce ou passe, le tube soulevé, la sonde à 10 m, le
+piston bloqué ou poussé, la seringue qui revient, le ballon à l'Everest, et les trois défis).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
 - De côté, pas de vraie bille qui roule (elle glisse, § 3 ter), pas de résistance de l'air
   réglée pour un parachutiste (`sol.frottement` freine, mais sans vitesse limite calibrée),
   pas de corps qui freine ou accélère (le bateau va à vitesse constante).
+- Dans le monde de la pression, rien ne coule pour de vrai : le curseur ne va que sur son
+  axe, les nombres sortent des formules (pas de fluide simulé), et le marcheur qui s'enfonce
+  ne remonte pas (« Recommencer »). Pas de température : la seringue est à température
+  constante, le ballon aussi.
 - Autour d'un astre, un seul astre : pas de Soleil et de Terre à la fois (les orbites de
   Kepler, au lycée, le demanderont), pas de deux corps qui s'attirent entre eux.
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)

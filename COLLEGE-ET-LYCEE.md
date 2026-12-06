@@ -777,3 +777,72 @@ essais. Objet « pèse-personne » ajouté au matériel.
 
 **Pas en ligne** : Jérôme a dit qu'on mettrait en ligne la prochaine fois (La chute et Le
 ciel attendent ensemble). Îles suivantes dans l'ordre proposé : L'air, Le chaud.
+
+## 29. Le 8 décembre 2026 : « Le poids de l'air » au collège, le monde de la pression
+
+Jérôme : « passe à L'air, mise en ligne la prochaine fois ». L'île est une île d'avant
+l'océan (ses résumés sont dans `carte/episodes.js`, ses pictos dans `carte/pictos.js`, déjà
+écrits) : six étapes du collège, air6 « Le clou et la raquette », air7 « La colonne de dix
+mètres », air8 « Plus profond, plus fort » (ref One Piece), air9 « Le fond qui tombe », air10
+« La seringue bouchée », air11 « La montagne et le ballon » (ref Inoxtag). L'étape 12 est du
+lycée.
+
+**L'atelier a appris le monde de la pression** (`monde: "pression"`, ATELIER.md § 3
+quinquies) : plus de moteur physique, un **curseur** (le premier corps) qu'on traîne sur un
+axe entre deux bornes, et un **manomètre** qui écrit les mesures (un cadran à aiguille quand
+il y a une pression à lire). Six modes, un par étape, avec leurs réglages : `surface` (le
+marcheur sur la neige, `appui` en cm² et `masse` en kg ; au-delà du `seuil` la neige cède et
+il n'avance plus), `barometre` (le tube de Torricelli qu'on soulève : la colonne reste à
+p ÷ ρ g, le vide grandit ; `liquide`, `air`), `profondeur` (la sonde, p = p₀ + ρ g h),
+`verin` (le petit piston, le grand qui monte `rapport` fois moins avec la moto qui le `suit`,
+bloqué au-delà de `bras`), `seringue` (p × V constant, le piston revient ; `contenu` l'eau ne
+bouge pas, `bouchon` ouvert 1 bar), `altitude` (le ballon le long de la montagne, atmosphère
+standard, le ballon gonfle). Tout se calcule dans `atelier.js` sans écran
+(`mesuresDeLaPression`, essais dans `atelier.test.js`). Un objectif peut maintenant exiger
+des réglages (`objectif.reglages`) : dans la seringue, le cercle ne suffit pas, il faut
+boucher. Pièges rencontrés : des constantes déclarées après `construireLeMonde()` (zone
+morte temporelle : « Cannot access 'regle' before initialization », trouvé dans Chrome, remis
+en fonctions déclarées) ; l'échelle des altitudes du ballon décalée d'un rayon par rapport
+aux montagnes (4 290 m lu au sommet du mont Blanc, corrigé : tout se compte depuis le centre
+du ballon posé) ; mon script d'essai lisait le premier atelier de la page au lieu du dernier.
+
+**Les six fiches** (`contenus/air.js`, `FICHES_DU_COLLEGE` passe à 21) :
+
+- **air6** : l'enfant en bottes (9 800 Pa) s'enfonce, l'adulte en raquettes (3 920 Pa) passe,
+  la neige portant 8 000 Pa ; les talons (392 000 Pa), l'éléphant (83 000 Pa), l'air sur la
+  main (1 000 N). Défi d'atelier : faire traverser l'adulte jusqu'au chalet (raquettes) ;
+  600 ÷ 0,3 = 2 000 Pa ; piège de l'éléphant et du talon aiguille (6 millions de Pa).
+- **air7** : soulever le tube, la colonne reste à 76 cm ; beau temps 78 cm, tempête 73,5 cm ;
+  l'eau 10,3 m et les fontainiers de Florence ; 76 cm = 1 013 hPa. Défis 1 030 ÷ 13,6 ≈ 76
+  (tolérance 1) ; cocher ; piège du mont Blanc (42 cm, puy de Dôme 1648).
+- **air8** : la sonde, 1 bar tous les 10 m ; le mercure (14 bars à 10 m) ; le tonneau de
+  Pascal en dessin (« on raconte »). Défis 3 bars à 20 m ; ranger (verre, piscine, tube) ;
+  piège de la piscine et de la baignoire. One Piece dans la trouvaille.
+- **air9** : le fond qui tombe quand l'eau versée atteint le niveau du bassin (dessins
+  `tubeAuFond()`), puis le vérin : 500 N soulèvent la moto de 2 000 N, même taille bloqué,
+  dix fois plus large 12 cm pour 120 cm. Défi d'atelier : la marque à 30 cm, seul « 4 fois
+  plus » passe (même taille bloqué, 10 fois plus 12 cm) ; 100 N × 50 = 5 000 N ; piège du
+  piston qui monte de 2 cm.
+- **air10** : p × V = 60 ; l'eau ne se serre pas ; ouverte, l'air s'échappe. Défi d'atelier :
+  3 bars en commençant bout ouvert (il faut boucher : `objectif.reglages`) ; 60 ÷ 3 = 20 mL ;
+  piège du plongeur qui bloque sa respiration (6 L → 18 L).
+- **air11** : 554 hPa au mont Blanc, 505 à 5 500 m, 314 à l'Everest ; le ballon triple ; dix
+  tonnes d'air par mètre carré, la cabine d'avion. Défis 800 ÷ 8 = 100 hPa (tolérance 5) ;
+  cocher ; piège des chips en avion (cabine à 800 hPa). Inoxtag dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev air` joue les dix étapes sans erreur ;
+`/home/molina/essai-college/ateliers-air.py` fait les vrais gestes : l'enfant en bottes
+s'enfonce de 13 px et n'avance pas, en raquettes il traverse ; le tube soulevé de 40 px
+garde sa colonne à 76,0 cm (vide 36 cm) ; tempête 73,5 cm, beau temps 78,0 cm, eau 10,6 m ;
+la sonde à 10 m lit 2,0 bar, au fond 4,9 bar, dans le mercure 14,5 bar ; le piston « même
+taille » reste en (70, 60) avec « 2 000 N, trop lourd », « 10 fois plus » descend de 120 cm
+pour 12 cm ; la seringue revient en 0,7 s, tenue à fond 15 mL et 4,0 bar, pleine d'eau ne
+bouge pas, ouverte reste enfoncée à 1 bar ; le ballon lit 556 hPa au mont Blanc et 314 à
+l'Everest (volume × 3,2) ; les trois défis ratent avec le mauvais réglage et réussissent avec
+le bon. Photos `essais/vues/atelier-air6-*` à `atelier-air11-*`. Comptes : 121 étapes du
+moule, 127 construites, 183 jouables, 78, 119 à refaire, 122 validables ; 2 917 essais.
+Objets ajoutés au matériel : seringue, deux seringues, tuyau souple, téléphone baromètre ;
+doublon « pèse-personne » retiré d'`objets.js`.
+
+**Pas en ligne** : La chute, Le ciel et L'air attendent ensemble la mise en ligne, sur
+l'accord de Jérôme. Île suivante dans l'ordre proposé : Le chaud.

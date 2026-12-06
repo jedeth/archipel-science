@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(113);   // 98 du primaire, et les 15 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7 et les quatre du Ciel)
+    expect(avecExperience.length).toBe(119);   // 98 du primaire, et les 21 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel et les six de L'air)
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });
@@ -30,7 +30,7 @@ describe("le catalogue du matériel", () => {
   it("dit « avec un adulte » exactement quand la fiche le dit", () => {
     const fichesAvecAdulte = avecExperience.filter((e) => /adulte/i.test(fiches[e].aRefaire));
     const catalogueAvecAdulte = Object.entries(MATERIEL).filter(([, m]) => m.adulte !== false).map(([e]) => e);
-    expect(fichesAvecAdulte.length).toBe(14);
+    expect(fichesAvecAdulte.length).toBe(15);   // air8 (percer la bouteille) depuis le 8 décembre 2026
     expect(catalogueAvecAdulte.sort()).toEqual(fichesAvecAdulte.sort());
   });
 

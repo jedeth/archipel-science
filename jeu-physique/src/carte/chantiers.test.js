@@ -20,7 +20,7 @@ describe("les étapes en construction", () => {
     // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(121);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(127);
   });
 
   it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
@@ -28,9 +28,9 @@ describe("les étapes en construction", () => {
     for (let numero = 7; numero <= 10; numero++) expect(estEnConstruction("des" + numero), "des" + numero).toBe(true);
   });
 
-  it("sur l'île de l'air, les cinq étapes du primaire se jouent, les sept autres attendent", () => {
-    for (let numero = 1; numero <= 5; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(false);
-    for (let numero = 6; numero <= 12; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(true);
+  it("sur l'île de l'air, les cinq étapes du primaire et les six du collège se jouent, celle du lycée attend", () => {
+    for (let numero = 1; numero <= 11; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(false);
+    expect(estEnConstruction("air12")).toBe(true);
   });
 
   it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, les trois du collège attendent", () => {
@@ -61,11 +61,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur1")).toBe(true);
   });
 
-  it("le jeu compte 177 étapes à jouer sur 507 dessinées", () => {
+  it("le jeu compte 183 étapes à jouer sur 507 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(177);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(183);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {
@@ -82,8 +82,9 @@ describe("les étapes en construction", () => {
   });
 
   it("sansLesChantiers : une étape en construction n'est jamais ouverte", () => {
-    const corriges = sansLesChantiers({ air5: "traverse", air6: "ouvert", air7: "envue", ep1: "ouvert" });
-    expect(corriges).toEqual({ air5: "traverse", air6: "envue", air7: "envue", ep1: "ouvert" });
+    // air12, « Le souffle qui aspire », est du lycée : toujours en construction (8 décembre 2026).
+    const corriges = sansLesChantiers({ air11: "traverse", air12: "ouvert", ep1: "ouvert" });
+    expect(corriges).toEqual({ air11: "traverse", air12: "envue", ep1: "ouvert" });
   });
 
   it("sur la carte, traverser une étape ouvre la suivante, sauf si elle est en construction", () => {
@@ -94,7 +95,9 @@ describe("les étapes en construction", () => {
     expect(apresUne.air2).toBe("ouvert");
     const apresCinq = etatsDuJeu(["air1", "air2", "air3", "air4", "air5"]);
     expect(apresCinq.air5).toBe("traverse");
-    expect(apresCinq.air6).toBe("envue");
+    expect(apresCinq.air6).toBe("ouvert");    // air6 se joue depuis le 8 décembre 2026
+    const apresOnze = etatsDuJeu(["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "air10", "air11"]);
+    expect(apresOnze.air12).toBe("envue");    // le lycée reste en construction
   });
 
   it("une étape construite s'ouvre par-dessus un chantier : la 5 de « Pousser, tirer » après la 3", () => {

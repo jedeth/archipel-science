@@ -22,7 +22,8 @@
                                             // appliquées ensemble par le bouton « Pousser » (0 à 3)
       reglages: [{ cle: "frottement", nom: "Le sol", valeurs: [{ nom: "glace", valeur: 0.002 }, …] }],  // 0 à 2
       trace: true,                          // garder la trace du premier corps, tous les dixièmes de seconde
-      objectif: { corps: "palet", cible: "but", mode: "passer" },   // facultatif : ce qu'il faut réussir
+      objectif: { corps: "palet", cible: "but", mode: "passer", reglages: { bouchon: 1 } },   // facultatif : ce qu'il
+                                            // faut réussir ; « reglages » : et les réglages qu'il faut avoir choisis
       poulies: { main: "main", charge: "seau", mobile: true, course: 200, plafond: 20 },   // facultatif :
                                             // une corde qui va de la charge à la main, par une poulie fixe
                                             // (et une poulie mobile sur la charge si « mobile ») ; on tire
@@ -91,6 +92,38 @@
       alt: "…",
     }
 
+  LE MONDE DE LA PRESSION (8 décembre 2026, pour « Le poids de l'air ») : monde: "pression".
+  Pas de moteur physique : un CURSEUR (le premier corps) qu'on traîne sur un axe, entre deux
+  bornes, et un MANOMÈTRE qui écrit ce qui se passe. Six modes, un par étape de l'île :
+
+    {
+      type: "atelier", monde: "pression", vue: [320, 280],
+      pression: { mode: "profondeur", profondeur: 40 },   // le mode, et ses nombres (voir DEFAUTS_DE_PRESSION)
+      corps: [{ id: "sonde", forme: "disque", x: 200, y: 60, r: 10, classe: "jaune", nom: "la sonde" }],
+      reglages: [{ cle: "liquide", nom: "Le liquide" }],  // les réglages du mode (REGLAGES_DE_PRESSION)
+      alt: "…",
+    }
+
+    surface     le marcheur (une boîte) traîné sur la neige, de gauche à droite ; « appui » (la
+                surface sous ses pieds, en cm²) et « masse » (en kg) ; la neige cède au-delà de
+                « seuil » pascals : il s'enfonce et n'avance plus ;
+    barometre   le tube de Torricelli (une boîte) qu'on soulève dans sa cuve ; « liquide » (kg/m³)
+                et « air » (hPa) : la colonne monte à p ÷ (ρ g), quoi que fasse le tube ;
+    profondeur  la sonde (un disque) qu'on descend dans l'eau ; « profondeur » : celle du bas
+                de la vue, en mètres ; p = p₀ + ρ g h ;
+    verin       le petit piston (une boîte) qu'on pousse en bas, le grand piston (la deuxième
+                boîte) monte de « rapport » fois moins ; ce qui « suit » le grand piston monte
+                avec lui ; « charge » (N) et « bras » (N, ce qu'on sait pousser : au-delà, le
+                piston est bloqué) ; « course » en pixels ;
+    seringue    le piston (une boîte) qu'on enfonce ; « volume » (mL), « rapport » (on ne serre
+                pas plus que ça), « contenu » (1 l'air, 0 l'eau : rien ne bouge), « bouchon »
+                (1 bouchée : p × V constant, le piston revient ; 0 ouverte : 1 bar) ;
+    altitude    le ballon (un disque) qu'on monte le long de la montagne ; « sommet » : l'altitude
+                du haut de la vue ; la pression suit l'atmosphère standard, le ballon gonfle.
+
+  Les cibles et l'objectif marchent comme ailleurs (le curseur, ou ce qui suit le grand
+  piston). L'élément racine expose data-mesure : les lignes du manomètre, séparées par « | ».
+
   Une poussée est une force pendant un court instant : elle donne au corps un élan dx, dy
   DIVISÉ PAR SA MASSE (une masse de 2 part deux fois moins vite). Deux poussées sur deux
   corps différents (Nour pousse Elias, Elias pousse Nour) se dessinent chacune sur son corps.
@@ -117,14 +150,46 @@ export const PESANTEURS = [
   { nom: "Lune", valeur: 1.6 },
 ];
 // Les valeurs qu'un réglage prend s'il ne donne pas les siennes.
-export const VALEURS_PAR_DEFAUT = { frottement: SOLS, pesanteur: PESANTEURS };
+export const VALEURS_PAR_DEFAUT = {
+  frottement: SOLS, pesanteur: PESANTEURS,
+  // Le monde de la pression : les liquides du baromètre, le temps qu'il fait, ce qu'il y a dans la seringue, son bouchon.
+  liquide: [{ nom: "mercure", valeur: 13600 }, { nom: "eau", valeur: 1000 }],
+  air: [{ nom: "beau temps", valeur: 1040 }, { nom: "temps moyen", valeur: 1013 }, { nom: "tempête", valeur: 980 }],
+  contenu: [{ nom: "de l'air", valeur: 1 }, { nom: "de l'eau", valeur: 0 }],
+  bouchon: [{ nom: "bouchée", valeur: 1 }, { nom: "ouverte", valeur: 0 }],
+};
 // Les clés de réglage, et ce qu'elles touchent : le monde entier, ou un corps.
-export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance"];
+export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance", "appui", "masse", "liquide", "air", "rapport", "charge", "contenu", "bouchon"];
 const REGLAGES_D_UN_CORPS = ["angle", "vitesse", "distance"];
 const REGLAGES_DE_COTE = ["pesanteur", "angle", "vitesse"];
 const REGLAGES_D_UN_ASTRE = ["tir", "distance"];
 // Les sols dessinés du monde de côté.
 export const DECORS = ["gris", "herbe", "eau"];
+
+// ---- Le monde de la pression (8 décembre 2026, pour « Le poids de l'air ») ---------------
+// Les six modes du manomètre : ce que le curseur fait, et ce qui se mesure.
+export const MODES_DE_PRESSION = ["surface", "barometre", "profondeur", "verin", "seringue", "altitude"];
+// Les réglages que chaque mode accepte.
+export const REGLAGES_DE_PRESSION = {
+  surface: ["appui", "masse"], barometre: ["liquide", "air"], profondeur: ["liquide"],
+  verin: ["rapport", "charge"], seringue: ["contenu", "bouchon"], altitude: [],
+};
+// Ce que chaque mode prend si la fiche et les réglages ne disent rien.
+export const DEFAUTS_DE_PRESSION = {
+  surface: { masse: 40, appui: 400, seuil: 15000 },                      // kg, cm², Pa
+  barometre: { liquide: 13600, air: 1013 },                              // kg/m³, hPa
+  profondeur: { liquide: 1000, profondeur: 40 },                         // kg/m³, m (le bas de la vue)
+  verin: { rapport: 4, charge: 2000, bras: 500, course: 120 },           // S₂ ÷ S₁, N, N, pixels
+  seringue: { contenu: 1, bouchon: 1, volume: 60, rapport: 4, course: 160 },   // 1 l'air, 1 bouchée, mL, V₀ ÷ V au plus, pixels
+  altitude: { sommet: 10000 },                                           // m (le haut de la vue)
+};
+// Les bornes des nombres d'un atelier de pression, dans la fiche comme dans les valeurs d'un réglage.
+export const BORNES_DE_PRESSION = {
+  masse: [1, 1000], appui: [0.5, 1e5], seuil: [1000, 1e7], liquide: [500, 20000], air: [500, 1100], profondeur: [5, 200],
+  rapport: [1, 100], charge: [10, 1e5], bras: [10, 1e4], course: [40, 240], contenu: [0, 1], bouchon: [0, 1], volume: [5, 1000], sommet: [1000, 11000],
+};
+export const PRESSION_DE_L_AIR = 1013.25;   // hPa au niveau de la mer
+export const G = 9.8;                       // m/s²
 
 // Les couleurs des classes d'une forme, les mêmes que dans Figure.svelte (le canevas ne lit
 // pas les feuilles de style). « p » et « q » prennent la couleur de l'île, donnée à part.
@@ -285,6 +350,128 @@ export function vitesseDuLancer(passages, plafond = 1.6) {
   return { vx, vy };
 }
 
+// Écrit un nombre à la française : la virgule, et une espace fine tous les trois chiffres.
+export function nombre(x, decimales = 0) {
+  const [entier, fraction] = Math.abs(x).toFixed(decimales).split(".");
+  const groupe = entier.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (x < 0 ? "−" : "") + groupe + (fraction !== undefined ? "," + fraction : "");
+}
+
+/**
+ * La pression de l'air à une altitude, dans l'atmosphère standard.
+ * Reçoit : altitude, en mètres (de 0 à 11 000).
+ * Renvoie : des hectopascals (1 013 au niveau de la mer, 505 à 5 500 m, 314 au sommet de l'Everest).
+ */
+export function pressionDeLAir(altitude) {
+  return PRESSION_DE_L_AIR * Math.pow(1 - 2.25577e-5 * Math.min(11000, altitude), 5.25588);
+}
+
+/**
+ * La pression au fond d'un liquide : celle de l'air, plus le poids de la colonne de liquide.
+ * Reçoit : profondeur, en mètres ; liquide, sa masse volumique en kg/m³ (1 000 l'eau).
+ * Renvoie : des pascals (201 000 à 10 m sous l'eau : le double de la surface).
+ */
+export function pressionSousLeLiquide(profondeur, liquide = 1000) {
+  return PRESSION_DE_L_AIR * 100 + liquide * G * profondeur;
+}
+
+/**
+ * La hauteur de liquide que l'air peut porter : le baromètre de Torricelli.
+ * Reçoit : air, en hectopascals ; liquide, en kg/m³.
+ * Renvoie : des mètres (0,76 de mercure, 10,3 d'eau, à 1 013 hPa).
+ */
+export function hauteurDeLaColonne(air, liquide) {
+  return (air * 100) / (liquide * G);
+}
+
+/**
+ * La pression d'un gaz qu'on serre sans le chauffer : p × V ne change pas (Boyle-Mariotte).
+ * Reçoit : volume0 et pression0 au départ ; volume, maintenant.
+ * Renvoie : la pression maintenant, dans l'unité de pression0.
+ */
+export function pressionDUnGaz(volume0, volume, pression0 = 1) {
+  return (pression0 * volume0) / volume;
+}
+
+/**
+ * La pression d'un poids sur le sol : la force divisée par la surface.
+ * Reçoit : masse, en kg ; appui, la surface en cm².
+ * Renvoie : des pascals (9 800 pour 40 kg sur 400 cm²).
+ */
+export function pressionSurLeSol(masse, appui) {
+  return (masse * G) / (appui / 1e4);
+}
+
+/**
+ * Les nombres d'un atelier de pression, une fois les réglages choisis.
+ * Reçoit : pression, la donnée de la fiche ({ mode, … }) ; choisis, { cle: valeur } des réglages.
+ * Renvoie : les défauts du mode, recouverts par la fiche, recouverts par les réglages.
+ */
+export function reglagesDeLaPression(pression, choisis = {}) {
+  return { ...DEFAUTS_DE_PRESSION[pression.mode], ...pression, ...choisis };
+}
+
+/**
+ * Ce que le manomètre écrit, et les nombres dont le dessin a besoin.
+ * Reçoit : pression, la donnée de la fiche ; s, où en est le curseur, de 0 (au départ) à 1
+ *          (au bout de sa course) ; choisis, les réglages choisis ({ cle: valeur }).
+ * Renvoie : { lignes, jauge, … } : les lignes du manomètre ; la jauge { valeur, min, max,
+ *           unite } ou null ; et, selon le mode : poids, surface, pression (Pa), enfonce ;
+ *           air, hauteur (m) ; profondeur, bar ; pousse, bloque, descente, montee (m) ;
+ *           volume, bar ; altitude, hPa, gonfle (le rapport des volumes).
+ */
+export function mesuresDeLaPression(pression, s, choisis = {}) {
+  const r = reglagesDeLaPression(pression, choisis);
+  const mode = pression.mode;
+  if (mode === "surface") {
+    const poids = r.masse * G, p = pressionSurLeSol(r.masse, r.appui), enfonce = p > r.seuil;
+    return {
+      poids, surface: r.appui, pression: p, enfonce, jauge: null,
+      lignes: ["poids : " + nombre(poids) + " N", "surface : " + nombre(r.appui) + " cm²", "pression : " + nombre(p) + " Pa",
+        (enfonce ? "la neige cède" : "la neige porte") + " (jusqu'à " + nombre(r.seuil) + " Pa)"],
+    };
+  }
+  if (mode === "barometre") {
+    const hauteur = hauteurDeLaColonne(r.air, r.liquide);
+    const mercure = r.liquide >= 5000;
+    return {
+      air: r.air, hauteur, mercure, jauge: { valeur: r.air, min: 950, max: 1050, unite: "hPa" },
+      lignes: ["air : " + nombre(r.air) + " hPa", "colonne : " + (mercure ? nombre(hauteur * 100, 1) + " cm" : nombre(hauteur, 1) + " m")],
+    };
+  }
+  if (mode === "profondeur") {
+    const profondeur = s * r.profondeur, bar = pressionSousLeLiquide(profondeur, r.liquide) / 1e5;
+    return {
+      profondeur, bar, jauge: { valeur: bar, min: 0, max: Math.max(2, Math.ceil(pressionSousLeLiquide(r.profondeur, r.liquide) / 1e5)), unite: "bar" },
+      lignes: ["profondeur : " + nombre(profondeur, 1) + " m", "pression : " + nombre(bar, 1) + " bar"],
+    };
+  }
+  if (mode === "verin") {
+    const pousse = r.charge / r.rapport, bloque = pousse > r.bras;
+    const descente = bloque ? 0 : (s * r.course) / PIXELS_PAR_METRE, montee = descente / r.rapport;
+    return {
+      pousse, bloque, descente, montee, jauge: null,
+      lignes: ["la charge : " + nombre(r.charge) + " N", "tu pousses : " + nombre(pousse) + " N" + (bloque ? ", trop lourd" : ""),
+        "ton piston : − " + nombre(descente * 100) + " cm", "la charge : + " + nombre(montee * 100, montee > 0 && montee * 100 < 10 ? 1 : 0) + " cm"],
+    };
+  }
+  if (mode === "seringue") {
+    const serre = r.contenu > 0 ? s * (1 - 1 / r.rapport) : 0;
+    const volume = r.volume * (1 - serre), bar = r.bouchon > 0 ? pressionDUnGaz(r.volume, volume) : 1;
+    const lignes = ["volume : " + nombre(volume) + " mL", "pression : " + nombre(bar, 1) + " bar"];
+    if (r.contenu <= 0) lignes.push("l'eau ne se serre pas");
+    else if (r.bouchon > 0) lignes.push("p × V = " + nombre(bar * volume));
+    else lignes.push("l'air s'échappe");
+    return { volume, bar, jauge: { valeur: bar, min: 0, max: r.rapport + 1, unite: "bar" }, lignes };
+  }
+  // altitude
+  const altitude = s * r.sommet, hPa = pressionDeLAir(altitude), gonfle = PRESSION_DE_L_AIR / hPa;
+  return {
+    altitude, hPa, gonfle, jauge: { valeur: hPa, min: 0, max: 1100, unite: "hPa" },
+    lignes: ["altitude : " + nombre(Math.round(altitude / 10) * 10) + " m", "pression : " + nombre(hPa) + " hPa", "le ballon : volume × " + nombre(gonfle, 1)],
+  };
+}
+
 // Dit si une valeur est un texte non vide d'au plus « max » caractères.
 const estUnTexte = (valeur, max) => typeof valeur === "string" && valeur.trim().length > 0 && valeur.length <= max;
 const estUnNombre = (valeur) => typeof valeur === "number" && Number.isFinite(valeur);
@@ -301,8 +488,8 @@ export function controlerLAtelier(figure) {
   if (!(largeur >= 200 && largeur <= 360 && hauteur >= 120 && hauteur <= 280)) dire("« vue » doit être [largeur de 200 à 360, hauteur de 120 à 280]");
   if (!estUnTexte(figure.alt, 200)) dire("il manque « alt », la description de l'atelier en une phrase");
   if (figure.sol !== undefined && !(estUnNombre(figure.sol.frottement) && figure.sol.frottement >= 0 && figure.sol.frottement <= 0.3)) dire("« sol.frottement » : un nombre de 0 à 0,3");
-  const cote = figure.monde === "cote", astre = figure.monde === "astre";
-  if (figure.monde !== undefined && !["dessus", "cote", "astre"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote » ou « astre »");
+  const cote = figure.monde === "cote", astre = figure.monde === "astre", pression = figure.monde === "pression";
+  if (figure.monde !== undefined && !["dessus", "cote", "astre", "pression"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote », « astre » ou « pression »");
   if (figure.pesanteur !== undefined && (!cote || !(estUnNombre(figure.pesanteur) && figure.pesanteur >= 0 && figure.pesanteur <= 30))) dire("« pesanteur » : de 0 à 30 m/s², dans un monde vu de côté");
   if (figure.decor !== undefined && (!cote || !DECORS.includes(figure.decor))) dire("« decor » : « gris », « herbe » ou « eau », dans un monde vu de côté");
   if (astre !== (figure.astre !== undefined)) dire("« astre » va avec monde: \"astre\", et réciproquement");
@@ -310,6 +497,21 @@ export function controlerLAtelier(figure) {
     const a = figure.astre;
     if (!(estUnNombre(a.x) && estUnNombre(a.y) && a.r >= 20 && a.r <= 120 && a.g > 0 && a.g <= 2000)) dire("« astre » : x, y, un rayon de 20 à 120 et une pesanteur g de 0 à 2 000 pixels par seconde carrée");
     if (a.nom !== undefined && !estUnTexte(a.nom, 24)) dire("« astre.nom » : 24 caractères au plus");
+  }
+  // Le monde de la pression : un mode, ses nombres, et rien du moteur physique.
+  if (pression !== (figure.pression !== undefined)) dire("« pression » va avec monde: \"pression\", et réciproquement");
+  const mode = figure.pression?.mode;
+  if (figure.pression !== undefined) {
+    if (!MODES_DE_PRESSION.includes(mode)) dire("« pression.mode » : " + MODES_DE_PRESSION.join(", "));
+    else {
+      const permis = [...Object.keys(DEFAUTS_DE_PRESSION[mode]), ...REGLAGES_DE_PRESSION[mode]];
+      for (const [cle, valeur] of Object.entries(figure.pression)) {
+        if (cle === "mode") continue;
+        if (!permis.includes(cle)) dire("« pression." + cle + " » : inconnu pour le mode « " + mode + " »");
+        else if (!(estUnNombre(valeur) && valeur >= BORNES_DE_PRESSION[cle][0] && valeur <= BORNES_DE_PRESSION[cle][1])) dire("« pression." + cle + " » : de " + BORNES_DE_PRESSION[cle][0] + " à " + BORNES_DE_PRESSION[cle][1]);
+      }
+    }
+    for (const cle of ["sol", "pesanteur", "decor", "poussees", "poulies", "tir", "trace", "compteur"]) if (figure[cle] !== undefined) dire("« " + cle + " » : pas dans le monde de la pression");
   }
   const dedans = (x, y) => x >= 0 && x <= largeur && y >= 0 && y <= hauteur;
 
@@ -336,11 +538,19 @@ export function controlerLAtelier(figure) {
       if (c.tenu !== undefined && (!(cote || astre) || typeof c.tenu !== "boolean" || c.fixe === true)) dire("corps « " + c.id + " » : « tenu » est vrai ou faux, sur un corps libre d'un monde vu de côté ou d'un astre");
       if (c.vitesse !== undefined && (!cote || c.fixe !== true || !(estUnNombre(c.vitesse) && Math.abs(c.vitesse) <= 300))) dire("corps « " + c.id + " » : « vitesse » de −300 à 300 pixels par seconde, sur un corps fixe d'un monde vu de côté");
     }
+    // Le monde de la pression : le curseur est le premier corps, de la forme que le mode attend.
+    if (pression && MODES_DE_PRESSION.includes(mode)) {
+      const formes = { surface: ["boite"], barometre: ["boite"], profondeur: ["disque"], verin: ["boite", "boite"], seringue: ["boite"], altitude: ["disque"] }[mode];
+      formes.forEach((forme, rang) => { if (corps[rang]?.forme !== forme) dire("mode « " + mode + " » : le corps " + (rang + 1) + " (" + ["le curseur", "le grand piston"][rang] + ") est " + (forme === "boite" ? "une boîte" : "un disque")); });
+      for (const c of corps) if (c.angle !== undefined) dire("corps « " + c.id + " » : pas d'angle dans le monde de la pression");
+    }
     // Ce qui désigne un autre corps se vérifie une fois tous les ids connus.
     const boiteFixe = (id) => corps.find((autre) => autre.id === id && autre.forme === "boite" && autre.fixe === true);
     for (const c of corps) {
       if (c.pose !== undefined && !(cote && c.forme === "disque" && c.fixe !== true && boiteFixe(c.pose) && c.pose !== c.id)) dire("corps « " + c.id + " » : « pose » désigne une boîte fixe du monde vu de côté, et le corps posé est un disque libre");
-      if (c.suit !== undefined && !(cote && c.suit !== c.id && boiteFixe(c.suit)?.vitesse !== undefined)) dire("corps « " + c.id + " » : « suit » désigne une boîte fixe qui a une vitesse");
+      // Dans un vérin, ce qui suit le grand piston (le deuxième corps) monte avec lui.
+      const suitLeGrandPiston = pression && mode === "verin" && c !== corps[0] && c !== corps[1] && c.suit === corps[1]?.id;
+      if (c.suit !== undefined && !suitLeGrandPiston && !(cote && c.suit !== c.id && boiteFixe(c.suit)?.vitesse !== undefined)) dire("corps « " + c.id + " » : « suit » désigne une boîte fixe qui a une vitesse (ou le grand piston d'un vérin)");
     }
   }
   const cibles = figure.cibles ?? [];
@@ -363,9 +573,13 @@ export function controlerLAtelier(figure) {
   const reglages = figure.reglages ?? [];
   if (!Array.isArray(reglages) || reglages.length > 2) dire("« reglages » : 2 au plus");
   else for (const r of reglages) {
+    const dePression = Object.values(REGLAGES_DE_PRESSION).flat().includes(r.cle);
     if (!REGLAGES.includes(r.cle)) dire("réglage « " + r.cle + " » inconnu (" + REGLAGES.join(", ") + ")");
     else if (REGLAGES_DE_COTE.includes(r.cle) && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
     else if (REGLAGES_D_UN_ASTRE.includes(r.cle) && !astre) dire("réglage « " + r.cle + " » : seulement dans le monde d'un astre");
+    else if (dePression && !(pression && REGLAGES_DE_PRESSION[mode]?.includes(r.cle))) dire("réglage « " + r.cle + " » : seulement dans le monde de la pression, mode " + Object.keys(REGLAGES_DE_PRESSION).filter((m) => REGLAGES_DE_PRESSION[m].includes(r.cle)).join(" ou "));
+    else if (pression && !dePression) dire("réglage « " + r.cle + " » : pas dans le monde de la pression");
+    if (dePression && r.valeurs === undefined && VALEURS_PAR_DEFAUT[r.cle] === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
     if (REGLAGES_D_UN_CORPS.includes(r.cle)) {
       const vise = corps?.find?.((c) => c.id === r.corps);
       if (r.cle === "distance") { if (!vise || vise.fixe === true) dire("réglage « distance » : « corps » désigne un corps libre de l'atelier"); }
@@ -377,7 +591,10 @@ export function controlerLAtelier(figure) {
     if (!estUnTexte(r.nom, 24)) dire("un réglage n'a pas de nom");
     const valeurs = r.valeurs ?? VALEURS_PAR_DEFAUT[r.cle] ?? [];
     if (!Array.isArray(valeurs) || valeurs.length < 2 || valeurs.length > 4) dire("un réglage a de 2 à 4 valeurs");
-    else for (const v of valeurs) if (!estUnTexte(v.nom, 14) || !estUnNombre(v.valeur)) dire("une valeur de réglage est mal écrite");
+    else for (const v of valeurs) {
+      if (!estUnTexte(v.nom, 14) || !estUnNombre(v.valeur)) dire("une valeur de réglage est mal écrite");
+      else if (dePression && !(v.valeur >= BORNES_DE_PRESSION[r.cle][0] && v.valeur <= BORNES_DE_PRESSION[r.cle][1])) dire("réglage « " + r.cle + " » : la valeur « " + v.nom + " » sort des bornes " + BORNES_DE_PRESSION[r.cle].join(" à "));
+    }
   }
   // La trace : vrai, ou { chaque, repere }.
   const trace = figure.trace;
@@ -407,6 +624,12 @@ export function controlerLAtelier(figure) {
     if (!ids.includes(objectif.corps)) dire("l'objectif vise un corps inconnu");
     if (!idsCibles.includes(objectif.cible)) dire("l'objectif vise une cible inconnue");
     if (objectif.mode !== undefined && !["passer", "arreter"].includes(objectif.mode)) dire("objectif.mode : « passer » ou « arreter »");
+    // Les réglages exigés : des clés de réglages de la figure, et une de leurs valeurs.
+    for (const [cle, valeur] of Object.entries(objectif.reglages ?? {})) {
+      const r = Array.isArray(reglages) ? reglages.find((autre) => autre.cle === cle) : undefined;
+      if (!r) dire("objectif.reglages : « " + cle + " » n'est pas un réglage de l'atelier");
+      else if (!(r.valeurs ?? VALEURS_PAR_DEFAUT[r.cle] ?? []).some((v) => v.valeur === valeur)) dire("objectif.reglages : « " + cle + " » ne prend pas la valeur " + valeur);
+    }
   }
   const poulies = figure.poulies;
   if (poulies !== undefined) {
