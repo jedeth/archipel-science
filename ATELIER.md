@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9, mondes du circuit, de l'aimant et de l'optique le 10. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -26,7 +26,10 @@ Terre ronde qui attire en 1/d², le canon de Newton. Le 8 décembre, « Le poids
 apporté le **monde de la pression** (§ 3 quinquies) : plus de moteur du tout, un curseur
 qu'on traîne et un manomètre qui mesure. Le 9 décembre, « Le chaud et le froid » a fait pareil
 avec un thermomètre : le **monde de la chaleur** (§ 3 sexies), la barre chauffée, les bacs sous
-le soleil, la boîte de molécules.
+le soleil, la boîte de molécules. Le 10 décembre, L'étincelle et Le rayon ont apporté trois
+mondes d'un coup (§ 3 septies) : le **circuit**, l'**aimant** et l'**optique**. Pour ne pas
+alourdir encore `Atelier.svelte`, chacun vit dans son fichier de `src/ateliers/mondes/`, branché
+par une seule porte.
 
 ## 2. Ce que l'enfant fait
 
@@ -48,6 +51,10 @@ de la trace en centimètres. Dans le monde de la pression (§ 3 quinquies), il t
 curseur (le tube, la sonde, le piston, le ballon, le marcheur) et lit le manomètre. Dans le
 monde de la chaleur (§ 3 sexies), le curseur est une sonde le long d'une barre chauffée, le
 soleil au-dessus de deux bacs, ou la molette d'un thermomètre qui agite une boîte de molécules.
+Dans les mondes du 10 décembre (§ 3 septies), il traîne un ampèremètre tout le long d'une
+boucle, le bouton d'un générateur, une durée, un nombre de citrons, une boussole sous un fil,
+un aimant vers une bobine (vite !), un écran derrière une lentille, une bougie, un voyage
+jusqu'au Soleil.
 
 ## 3. La figure « atelier »
 
@@ -251,6 +258,56 @@ fonctions sont pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `
 neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `contenus/chaud.js`
 (`thermometreAtelier()`, `barre()`, `soleil()`, `grains()`, `yDeLaMolette()`).
 
+### 3 septies. Les mondes du circuit, de l'aimant et de l'optique
+
+```js
+{
+  type: "atelier", monde: "circuit", vue: [320, 280],
+  circuit: { mode: "ohm" },                                   // le mode, et ses nombres
+  corps: [{ id: "b", forme: "disque", x: 40, y: 246, r: 11, classe: "p", nom: "le bouton" }],   // le curseur, posé où il part
+  reglages: [{ cle: "frein", nom: "Le frein" }],             // 3, 6, 12 Ω si on ne donne pas les valeurs
+  objectif: { corps: "b", mode: "arreter", reglages: { frein: 6 }, mesure: { cle: "intensite", min: 1.99, max: 2.01 } },
+  alt: "…",
+}
+```
+
+Le même principe que la pression et la chaleur (10 décembre 2026, pour « Le circuit », « L'aimant »
+et « Le rayon ») : pas de moteur, un **curseur** (le premier corps, toujours un disque) et un
+compteur en haut à droite. Mais chaque monde est **un fichier à lui** dans `src/ateliers/mondes/`
+(`circuit.js`, `aimant.js`, `optique.js`), qui dit tout ce que l'atelier doit savoir : ses modes,
+ses réglages, ses nombres et leurs bornes, ses mesures, son axe, ses crans, ce qui vit entre deux
+images, et son dessin. `mondes/index.js` les range dans `MONDES_A_CURSEUR` et décrit l'interface ;
+`atelier.js` les contrôle et `Atelier.svelte` les fait vivre par une seule porte. Un quatrième
+monde, demain, s'écrit sans toucher à ces deux fichiers. Trois nouveautés pour tous ces mondes :
+
+- **Le curseur part de là où la fiche le pose** : sa position est ramenée sur son axe.
+- **Un axe peut être un chemin** (`{ chemin: [points] }`) : l'ampèremètre fait le tour de la boucle.
+- **Un objectif peut porter sur une mesure** (`objectif.mesure: { cle, min, max }`, ou une liste de
+  deux ou trois mesures toutes exigées) ; la cible devient facultative. « Fais passer 2 A »,
+  « allume la LED avec deux citrons », « une image deux fois plus grande » : l'enfant cherche
+  lui-même où lâcher le curseur. Avec `mode: "arreter"`, il faut lâcher au bon endroit.
+
+| monde | mode | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `circuit` | `boucle` | l'ampèremètre, tout le long de la boucle (pile, une ou deux lampes de 15 Ω en série) | `lampes`, `piles` (4,5 ou 9 V) | I = U ÷ (n R), la même partout : 0,30 A, 0,15 A avec deux lampes ; les tirets jaunes du courant |
+| | `tension` | la pointe rouge du voltmètre (la noire sur la borne −) | `lampes`, `piles` | le potentiel : 4,5 V avant la lampe, 0 après, 2,25 V entre deux lampes ; le fil coloré, le profil des hauteurs dessous |
+| | `ohm` | le bouton d'un générateur, de 0 à 12 V par demi-volts | `frein` (3, 6, 12 Ω) | I = U ÷ R, et le point sur la droite du graphique |
+| | `facture` | la durée, de 1 min à 24 h (puissances de dix, 22 crans) | `appareil` (bouilloire 2 000 W, lampe LED 10 W, télévision 100 W, radiateur 1 500 W) | E = P × t en kWh, le coût à 0,25 € le kWh ; le disque du compteur tourne |
+| | `joule` | l'intensité dans une ampoule à filament, de 0 à 3 A | `filament` (fil fin 2 Ω, moyen 0,5, gros 0,05) | P = R × I² dans le filament et dans les fils ; sa température (20 + 120 × P), sa couleur du gris au blanc |
+| | `citron` | le nombre de citrons en série, de 1 à 6 | `metaux` (zinc 0,9 V, cuivre 0, magnésium 1,6 V, chacun avec le cuivre) | la tension, et la LED, allumée à 3 V |
+| `aimant` | `fil` | la boussole, d'ouest en est sous un fil tendu du sud au nord, à 1 cm au-dessus | `courant` (coupé, vers le nord, vers le sud), `position` (sous le fil, sur le fil) | le champ du fil 20 × I × h ÷ r² en µT, l'angle de l'aiguille avec la Terre (20 µT) : 79° vers l'ouest sous le fil, 27° à 3 cm |
+| | `moteur` | le courant, de 0 à 2 A | `collecteur` (avec, sans), `sens` (la pile) | la bobine tourne, ses pôles changent de côté à chaque demi-tour ; 60 tours par minute à 1 A ; sans collecteur, elle oscille et s'aligne |
+| | `bobine` | l'aimant, traîné vers une bobine reliée à une lampe | `spires` (100, 500, 1 000) | U = N × dΦ/dt, d'après la **vitesse du doigt** : l'aiguille part d'un côté quand l'aimant entre, de l'autre quand il sort ; la lampe s'allume à 1,5 V (1 000 spires et un geste vif) |
+| `optique` | `foyer` | l'écran de papier, derrière la lentille, par demi-centimètres | `lentille` (très bombée 20 δ, peu bombée 8 δ, une vitre) | la tache, qui se resserre au foyer (5 cm, 12,5 cm) où le papier noircit |
+| | `image` | la bougie, sur l'axe d'une lentille de 4 cm | — | 1 ÷ OA′ − 1 ÷ OA = 1 ÷ f′ ; les deux rayons, l'image renversée ou, en deçà du foyer, la loupe et ses prolongements en pointillés |
+| | `lumiere` | la distance du voyage, de mille à un milliard de km (puissances de dix), accrochée aux repères | `messager` (la lumière, une fusée à 11 km/s, un avion) | le temps du voyage (1,3 s la Lune, 8 min 20 s le Soleil) ; un éclair part de la Terre |
+
+Toutes les formules sont pures et essayées sans écran (`mondes/mondes.test.js`). Le moteur et la
+bobine ont un **état** qui vit entre deux images (`etatDeDepart`, `avancer`) : l'angle et la vitesse
+de la bobine ; la vitesse de l'aimant lissée sur 50 ms, la tension tirée de la variation du flux entre deux images (un geste vif peut sauter par-dessus la zone où il change le plus), lissée sur 12 ms, et sa crête, qui retombe en
+0,4 s pour qu'on ait le temps de la lire. Les scénarios sont dans `contenus/circuit.js`
+(`etabli()`), `contenus/aimant.js` (`tableDAimants()`) et `contenus/rayon.js` (`banc()`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -274,6 +331,8 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
+| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
+| `src/episodes/moule/contenus/circuit.js`, `aimant.js`, `rayon.js` | les douze fiches-ateliers de L'étincelle et du Rayon : `etabli()`, `tableDAimants()`, `banc()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -288,7 +347,10 @@ Terre, la pomme éloignée et son compteur) ; ceux de « Le poids de l'air » pa
 piston bloqué ou poussé, la seringue qui revient, le ballon à l'Everest, et les trois défis) ;
 ceux de « Le chaud et le froid » par `ateliers-chaud.py` (la sonde à 5 cm après cinq minutes,
 le cuivre et le bois, le soleil au soir avec le fer et les 100 kg d'eau, la molette à 120 °C,
-−30 °C et −200 °C, la butée du fond, et les quatre défis).
+−30 °C et −200 °C, la butée du fond, et les quatre défis) ; ceux du circuit, de l'aimant et de
+l'optique par `ateliers-etincelle.py` (l'ampèremètre et la pointe rouge promenés tout autour de
+la boucle, les douze défis réussis avec le bon réglage et ratés avec le mauvais, l'aimant poussé
+lentement puis vite).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
@@ -304,6 +366,14 @@ le cuivre et le bois, le soleil au soir avec le fer et les 100 kg d'eau, la mole
   par l'autre côté, et rien ne refroidit par l'air), les bacs ne perdent rien la nuit, et les
   molécules ne se cognent pas entre elles : elles traversent leurs voisines, seule leur
   vitesse dit la température.
+- Dans le circuit, une seule boucle : pas d'embranchement (la loi des nœuds viendra avec un
+  vrai établi à brancher soi-même), des lampes qui suivent la loi d'Ohm (une vraie lampe à
+  filament freine plus quand elle chauffe), et la LED s'allume à 3 V tout rond (une vraie
+  diode demande moins, mais un citron s'effondre dès qu'on lui demande du courant).
+- Dans l'aimant, la boussole ne glisse que d'ouest en est ; le moteur est vu de dessus, sans
+  balais ni bobinage dessinés ; la lampe de la bobine n'oppose aucune résistance au geste.
+- Dans l'optique, une lentille mince parfaite (pas d'aberration, pas de couleurs) ; la loupe
+  montre l'image vue par l'œil, pas l'œil lui-même.
 - Autour d'un astre, un seul astre : pas de Soleil et de Terre à la fois (les orbites de
   Kepler, au lycée, le demanderont), pas de deux corps qui s'attirent entre eux.
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)

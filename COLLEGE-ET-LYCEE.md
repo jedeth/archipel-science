@@ -907,3 +907,65 @@ Objets ajoutés au matériel : cuillère en bois, congélateur.
 **Pas en ligne** : La chute, Le ciel, L'air et Le chaud attendent ensemble la mise en ligne,
 sur l'accord de Jérôme. Îles suivantes dans l'ordre proposé : L'étincelle (circuit, aimant,
 rayon), la matière, puis les Nombres.
+
+## 31. Le 10 décembre 2026 : L'étincelle et Le rayon au collège, trois mondes d'un coup
+
+Jérôme : « passe à l'étincelle puis la matière puis les nombres et la mise en ligne ensuite ».
+L'étincelle, c'est « Le circuit » (six étapes du collège, circuit4 à circuit9) et « L'aimant »
+(trois, aimant6 à aimant8) ; « Le rayon » (trois, rayon6 à rayon8, archipel des Ondes) avait
+été annoncé avec elle. Douze fiches, toutes à l'atelier.
+
+**L'atelier a appris trois mondes, et une façon de les ranger.** `Atelier.svelte` dépassait
+1 200 lignes avec la pression et la chaleur écrites dedans. Les mondes du 10 décembre vivent
+chacun dans son fichier de `src/ateliers/mondes/` (`circuit.js`, `aimant.js`, `optique.js`),
+qui dit tout : modes, réglages, nombres et bornes, mesures, axe, crans, état entre deux
+images, dessin. `mondes/index.js` les range dans `MONDES_A_CURSEUR` ; `atelier.js` les
+contrôle, `Atelier.svelte` les fait vivre par une seule porte. Le suivant s'écrira sans
+toucher à ces deux fichiers. Trois nouveautés : le curseur part de là où la fiche le pose ;
+un axe peut être un **chemin** (l'ampèremètre fait le tour de la boucle) ; un objectif peut
+porter sur une **mesure** ou deux (`objectif.mesure`), la cible devenant facultative : « fais
+passer 2 A », « allume la LED avec deux citrons », « une image deux fois plus grande ».
+ATELIER.md § 3 septies.
+
+- **Le circuit** (six modes) : `boucle` (0,30 A partout, 0,15 A avec deux lampes, les tirets
+  jaunes du courant), `tension` (4,5 V avant la lampe, 0 après, 2,25 V entre deux lampes ; le
+  fil coloré et le profil des hauteurs), `ohm` (0 à 12 V par demi-volts, freins de 3, 6, 12 Ω,
+  la droite du graphique), `facture` (1 min à 24 h en puissances de dix ; bouilloire, LED,
+  télévision, radiateur ; kWh et centimes), `joule` (P = R I², le filament du gris au blanc),
+  `citron` (zinc 0,9 V, cuivre 0, magnésium 1,6 V ; la LED à 3 V).
+- **L'aimant** (trois modes) : `fil` (la boussole sous un fil tendu du sud au nord ; 20 I h ÷
+  r² µT contre 20 µT pour la Terre ; 79° sous le fil, 27° à 3 cm, de l'autre côté sur le fil
+  ou courant retourné), `moteur` (la bobine-aimant et ses pôles qui changent de côté, 60 tours
+  par minute à 1 A ; sans collecteur elle s'aligne), `bobine` (la tension naît de la vitesse
+  du doigt ; 1 000 spires et un geste vif allument la lampe, 100 jamais).
+- **L'optique** (trois modes) : `foyer` (l'écran derrière une lentille de 20 ou 8 dioptries,
+  ou une vitre ; le papier noircit au foyer), `image` (la bougie et les deux rayons ; la loupe
+  et ses prolongements en pointillés), `lumiere` (de mille à un milliard de km : 1,3 s la Lune,
+  8 min 20 s le Soleil, 35 min Jupiter ; une fusée, un avion).
+
+**Les douze fiches** (`FICHES_DU_COLLEGE` passe à 37) : circuit4 (l'ampèremètre avant et
+après, le tuyau plein de billes ; 1,8 milliard de milliards d'électrons par seconde ; piège
+de la guirlande de dix ampoules), circuit5 (la pointe rouge, deux piles, deux marches ;
+1,5 × 3 = 4,5 V ; piège de l'oiseau sur la ligne), circuit6 (la droite d'Ohm, 2 A sous 12 V
+avec 6 Ω ; R = 15 Ω ; piège du fil coupé en deux), circuit7 (la bouilloire contre la lampe, la
+LED dix heures ; 6 kWh ; piège 60 W × 4 h = 10 W × 24 h ; Doc Brown dans la trouvaille),
+circuit8 (le filament au-dessus de 2 000 °C ; 18 W ; piège des lignes à haute tension),
+circuit9 (deux cuivres : rien ; quatre citrons ; la pile de Volta ; deux citrons au magnésium ;
+5 citrons ; piège de la pomme de terre), aimant6 (Ørsted ; 200 µT ; piège du fil sans courant),
+aimant7 (le collecteur ; 100 tours par seconde ; piège du courant coupé), aimant8 (l'aimant
+vif, les spires, l'alternateur en dessin ; 1,6 V ; piège de l'aimant immobile), rayon6 (le
+foyer à 5 et 12,5 cm ; 10 dioptries, 10 cm ; piège de la loupe à moitié cachée), rayon7 (deux
+rayons, la loupe ; 8 cm ; piège de l'écran qu'on enlève), rayon8 (la Lune, le Soleil, l'avion
+19 ans, Jupiter ; 150 millions de km ; piège de l'étoile à cent années-lumière ; Lucky Luke
+dans la trouvaille).
+
+**Essayé dans Chrome** : `/home/molina/essai-college/ateliers-etincelle.py` fait les vrais
+gestes, et les douze défis d'atelier ratent avec le mauvais réglage et réussissent avec le
+bon. Un vrai défaut trouvé ainsi : un geste très vif faisait sauter l'aimant, d'une image à
+l'autre, par-dessus la zone où le flux change, et la lampe restait éteinte ; la tension se
+calcule maintenant sur la variation du flux entre deux images (− N ΔΦ ÷ Δt), lissée sur 12 ms.
+Deux réglages de la scène et du geste portant le même nom, le script clique désormais dans le
+dernier atelier. Objets ajoutés au matériel : multimètre, clou galvanisé, chargeur de
+téléphone, aimant rond, fil de cuivre, lampe à manivelle. Comptes : 137 étapes du moule,
+143 construites, 199 jouables, 94 sur les dernières îles, 135 à refaire, 138 validables ;
+2 960 essais.

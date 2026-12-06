@@ -1,0 +1,435 @@
+/*
+  LE MONDE DU CIRCUIT (10 décembre 2026, pour « Le circuit » au collège)
+  =====================================================================
+  Un monde sans moteur, comme la pression et la chaleur : le premier corps est un CURSEUR (un
+  disque) qu'on traîne, et un compteur écrit les mesures en haut à droite. Six modes, un par
+  étape de l'île :
+
+    boucle  : l'ampèremètre traîné tout le long de la boucle (pile, une ou deux lampes en
+              série) : l'intensité est la même partout ;
+    tension : la pointe rouge du voltmètre traînée le long de la boucle, la noire sur la borne
+              − : la « hauteur » électrique, qui ne descend que dans les lampes ; un profil des
+              hauteurs est dessiné sous le circuit ;
+    ohm     : le bouton d'un générateur réglable (0 à 12 V, par demi-volts) ; un frein de 3, 6
+              ou 12 Ω ; I = U ÷ R, et le point qui se pose sur la droite du graphique ;
+    facture : la durée de marche d'un appareil, de 1 min à 24 h (échelle des puissances de
+              dix) ; P en watts, E = P × t en kWh, et ce que ça coûte ;
+    joule   : l'intensité dans une petite ampoule à filament (0 à 3 A) ; P = R × I² dans le
+              filament et dans les fils, la couleur du filament qui chauffe ;
+    citron  : le nombre de citrons en série (1 à 6), deux métaux plantés dans chacun ; la
+              tension s'ajoute, la LED s'allume vers 3 V.
+
+  Les nombres sont réels (une lampe de poche de 15 Ω, une pile plate de 4,5 V, 230 V au
+  secteur, 0,25 € le kWh). Les fonctions de calcul sont pures, essayées par atelier.test.js ;
+  le dessin reçoit le contexte du canevas et les outils d'Atelier.svelte.
+*/
+import { ENCRE, ENCRE_DOUCE, CUIVRE, COURANT, COULEURS, nombre, dureeLisible, pointDuChemin, projeterSurLeChemin, longueurDuChemin, auCran, texteAuHalo } from "./commun.js";
+
+const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron"];
+const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"] };
+const DEFAUTS = {
+  boucle: { lampes: 1, piles: 4.5, lampe: 15 },            // lampes en série, V, Ω par lampe
+  tension: { lampes: 1, piles: 4.5, lampe: 15 },
+  ohm: { frein: 3, max: 12 },                              // Ω, V au plus
+  facture: { appareil: 2000, secteur: 230, prix: 0.25 },   // W, V, € le kWh
+  joule: { filament: 2, fils: 0.02, max: 3 },              // Ω, Ω, A au plus
+  citron: { metaux: 0.9, citrons: 6, seuil: 3 },           // V par citron, citrons au plus, V pour la LED
+};
+const BORNES = {
+  lampes: [1, 2], piles: [1.5, 12], lampe: [1, 100], frein: [1, 100], max: [1, 24], appareil: [1, 5000], secteur: [100, 240], prix: [0.05, 1],
+  filament: [0.01, 10], fils: [0.001, 1], metaux: [0, 3], citrons: [2, 8], seuil: [0.5, 6],
+};
+const VALEURS = {
+  lampes: [{ nom: "une lampe", valeur: 1 }, { nom: "deux lampes", valeur: 2 }],
+  piles: [{ nom: "une pile", valeur: 4.5 }, { nom: "deux piles", valeur: 9 }],
+  frein: [{ nom: "3 Ω", valeur: 3 }, { nom: "6 Ω", valeur: 6 }, { nom: "12 Ω", valeur: 12 }],
+  appareil: [{ nom: "bouilloire", valeur: 2000 }, { nom: "lampe LED", valeur: 10 }, { nom: "télévision", valeur: 100 }, { nom: "radiateur", valeur: 1500 }],
+  filament: [{ nom: "fil fin", valeur: 2 }, { nom: "fil moyen", valeur: 0.5 }, { nom: "fil gros", valeur: 0.05 }],
+  metaux: [{ nom: "zinc", valeur: 0.9 }, { nom: "cuivre", valeur: 0 }, { nom: "magnésium", valeur: 1.6 }],
+};
+// Ce qu'un objectif peut exiger d'une mesure, par mode (objectif.mesure).
+const MESURABLES = { boucle: ["intensite"], tension: ["tension"], ohm: ["intensite", "tension"], facture: ["energie", "duree"], joule: ["intensite", "puissance", "temperature"], citron: ["tension", "allumee", "citrons"] };
+
+// ---- Les calculs ----------------------------------------------------------------------
+// La boucle : où sont les fils, en pixels. Le chemin part de la borne + et finit à la borne −.
+export const BOUCLE = { haut: 100, bas: 214, gauche: 30, droite: 290, moins: 130, plus: 190 };
+const BOUCLE_DE_LA_TENSION = { haut: 96, bas: 196, gauche: 30, droite: 290, moins: 130, plus: 190 };
+export function cheminDeLaBoucle(b = BOUCLE) {
+  return [{ x: b.plus, y: b.bas }, { x: b.droite, y: b.bas }, { x: b.droite, y: b.haut }, { x: b.gauche, y: b.haut }, { x: b.gauche, y: b.bas }, { x: b.moins, y: b.bas }];
+}
+// Où sont les lampes sur le fil du haut (leur centre), et leur demi-largeur.
+export const lampesDeLaBoucle = (n) => (n >= 2 ? [205, 115] : [160]);
+const DEMI_LAMPE = 13;
+// La fraction du chemin où commence et finit chaque lampe (le chemin va de droite à gauche en haut).
+function segmentsDesLampes(b, n) {
+  const L = longueurDuChemin(cheminDeLaBoucle(b)), avant = (b.droite - b.plus) + (b.bas - b.haut);
+  return lampesDeLaBoucle(n).map((x) => [(avant + b.droite - x - DEMI_LAMPE) / L, (avant + b.droite - x + DEMI_LAMPE) / L]);
+}
+/**
+ * La hauteur électrique (le potentiel, en volts, la borne − à 0) au point s de la boucle.
+ * Elle reste celle de la borne + jusqu'à la première lampe, descend dans chaque lampe d'une
+ * part égale, et vaut 0 après la dernière.
+ */
+export function potentielDeLaBoucle(s, piles, lampes, b = BOUCLE) {
+  const segments = segmentsDesLampes(b, lampes);
+  let v = piles;
+  for (const [a, z] of segments) {
+    if (s <= a) return v;
+    const marche = piles / segments.length;
+    if (s < z) return v - marche * (s - a) / (z - a);
+    v -= marche;
+  }
+  return Math.max(0, v);
+}
+// Ce qu'il y a au point s de la boucle, pour le dire : avant, entre, dans, après les lampes.
+function endroitDeLaBoucle(s, lampes, b) {
+  const segments = segmentsDesLampes(b, lampes);
+  const mot = lampes >= 2 ? "les lampes" : "la lampe";
+  if (s < segments[0][0]) return "avant " + mot;
+  for (let k = 0; k < segments.length; k++) {
+    if (s <= segments[k][1]) return lampes >= 2 ? (k === 0 ? "dans la première lampe" : "dans la deuxième lampe") : "dans la lampe";
+    if (k + 1 < segments.length && s < segments[k + 1][0]) return "entre les deux lampes";
+  }
+  return "après " + mot;
+}
+// La facture : les durées proposées, en minutes, de 1 min à 24 h ; et l'échelle (puissances de dix).
+export const DUREES = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480, 600, 720, 960, 1200, 1440];
+export const sDeLaDuree = (minutes) => Math.log(minutes) / Math.log(1440);
+const dureeDeS = (s) => Math.exp(Math.min(1, Math.max(0, s)) * Math.log(1440));
+// Le filament : sa température quand il chauffe de P watts (et celle des gros fils de cuivre, qui se refroidissent mieux).
+export const temperatureDuFilament = (watts) => Math.min(3000, 20 + 120 * watts);
+const temperatureDesFils = (watts) => 20 + 30 * watts;
+
+function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
+
+function mesures(r, mode, s) {
+  if (mode === "boucle" || mode === "tension") {
+    const b = mode === "tension" ? BOUCLE_DE_LA_TENSION : BOUCLE;
+    const intensite = r.piles / (r.lampes * r.lampe);
+    const endroit = endroitDeLaBoucle(s, r.lampes, b);
+    const quoi = (r.piles >= 9 ? "deux piles" : "une pile") + " de " + nombre(r.piles, 1) + " V, " + (r.lampes >= 2 ? "deux lampes" : "une lampe");
+    if (mode === "boucle") return { intensite, endroit, jauge: { valeur: intensite, min: 0, max: 1, unite: "A" }, lignes: ["l'ampèremètre : " + nombre(intensite, 2) + " A", "branché " + endroit, quoi] };
+    const tension = potentielDeLaBoucle(s, r.piles, r.lampes, b);
+    return { intensite, tension, endroit, jauge: { valeur: tension, min: 0, max: 10, unite: "V" }, lignes: ["le voltmètre : " + nombre(tension, 2) + " V", "la pointe rouge " + endroit, quoi] };
+  }
+  if (mode === "ohm") {
+    const tension = Math.round(s * r.max * 2) / 2, intensite = tension / r.frein;
+    return { tension, intensite, jauge: { valeur: intensite, min: 0, max: 4, unite: "A" }, lignes: ["tension : " + nombre(tension, 1) + " V", "frein : " + nombre(r.frein) + " Ω", "intensité : " + nombre(intensite, 2) + " A"] };
+  }
+  if (mode === "facture") {
+    const minutes = dureeDeS(s), heures = minutes / 60, energie = (r.appareil * heures) / 1000, euros = energie * r.prix;
+    const cout = euros < 1 ? nombre(euros * 100, euros * 100 < 10 ? 1 : 0) + " centimes" : nombre(euros, 2) + " €";
+    return { duree: heures, energie, puissance: r.appareil, intensite: r.appareil / r.secteur, jauge: null,
+      lignes: ["puissance : " + nombre(r.appareil) + " W", "durée : " + dureeLisible(minutes * 60), "énergie : " + nombre(energie, energie < 10 ? 2 : 1) + " kWh", "coût : " + cout] };
+  }
+  if (mode === "joule") {
+    const intensite = Math.round(s * r.max * 10) / 10, puissance = r.filament * intensite * intensite, fils = r.fils * intensite * intensite;
+    const temperature = temperatureDuFilament(puissance), tFils = temperatureDesFils(fils);
+    return { intensite, puissance, temperature, fils, tFils, jauge: null,
+      lignes: ["intensité : " + nombre(intensite, 1) + " A", "le filament : " + nombre(puissance, puissance < 10 ? 2 : 1) + " W, " + nombre(temperature) + " °C", "les fils : " + nombre(fils, 2) + " W, " + nombre(tFils) + " °C"] };
+  }
+  // citron
+  const citrons = 1 + Math.round(Math.min(1, Math.max(0, s)) * (r.citrons - 1)), tension = citrons * r.metaux, allumee = tension >= r.seuil - 1e-9 ? 1 : 0;
+  const lignes = ["citrons en série : " + citrons, "tension : " + nombre(tension, 1) + " V", "la LED : " + (allumee ? "allumée" : "éteinte")];
+  if (r.metaux === 0) lignes[2] = "deux métaux pareils : rien";
+  return { citrons, tension, allumee, jauge: null, lignes };
+}
+
+// ---- La géométrie ---------------------------------------------------------------------
+// L'axe du curseur : un chemin (la boucle) ou un segment (le bouton d'un générateur, la durée…).
+function geometrie(r, mode) {
+  switch (mode) {
+    case "boucle": return { chemin: cheminDeLaBoucle(BOUCLE), boucle: BOUCLE };
+    case "tension": return { chemin: cheminDeLaBoucle(BOUCLE_DE_LA_TENSION), boucle: BOUCLE_DE_LA_TENSION, profil: { x0: 40, x1: 300, bas: 272, haut: 248 } };
+    case "ohm": return { depart: { x: 40, y: 246 }, fin: { x: 40, y: 110 }, graphe: { x0: 186, x1: 276, y0: 250, y1: 120 } };
+    case "facture": return { depart: { x: 30, y: 246 }, fin: { x: 290, y: 246 } };
+    case "joule": return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
+    default: return { depart: { x: 40, y: 246 }, fin: { x: 270, y: 246 } };
+  }
+}
+// Les crans : un demi-volt, un dixième d'ampère, un citron ; les durées de la liste.
+function ajuster(r, mode, s) {
+  if (mode === "ohm") return auCran(s, r.max * 2);
+  if (mode === "joule") return auCran(s, r.max * 10);
+  if (mode === "citron") return auCran(s, r.citrons - 1);
+  if (mode === "facture") { const m = dureeDeS(s); const proche = DUREES.reduce((a, b) => (Math.abs(Math.log(b / m)) < Math.abs(Math.log(a / m)) ? b : a)); return sDeLaDuree(proche); }
+  return s;
+}
+
+// ---- Ce qui bouge ---------------------------------------------------------------------
+// Les tirets du courant avancent d'autant plus vite que l'intensité est grande ; le disque du compteur tourne.
+function avancer(etat, dt, { r, mode, m }) {
+  const I = m.intensite ?? 0;
+  etat.tirets = ((etat.tirets ?? 0) + (dt / 1000) * Math.min(160, 40 + 60 * I) * (I > 0 ? 1 : 0)) % 1600;
+  if (mode === "facture") etat.disque = ((etat.disque ?? 0) + (dt / 1000) * 0.9 * Math.log10(1 + r.appareil)) % (2 * Math.PI);
+}
+
+// ---- Le dessin ------------------------------------------------------------------------
+function fil(ctx, points, { epaisseur = 3, teinte = ENCRE } = {}) {
+  ctx.save(); ctx.strokeStyle = teinte; ctx.lineWidth = epaisseur; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath(); points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.stroke(); ctx.restore();
+}
+// Le courant : des tirets jaunes qui courent le long du fil, de la borne + vers la borne −.
+function tiretsDuCourant(ctx, points, phase, intensite) {
+  if (intensite <= 0) return;
+  ctx.save(); ctx.strokeStyle = COURANT; ctx.lineWidth = 3; ctx.setLineDash([6, 12]); ctx.lineDashOffset = -phase; ctx.lineCap = "round";
+  ctx.beginPath(); points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.stroke(); ctx.restore();
+}
+// Une pile couchée sur le fil du bas : la borne − à gauche, la + à droite.
+function pile(ctx, x0, x1, y, etiquette) {
+  ctx.save();
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(x0 - 2, y - 14, x1 - x0 + 4, 28);
+  ctx.fillStyle = COULEURS.jaune; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x0 + 4, y - 11, x1 - x0 - 8, 22, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.fillRect(x1 - 6, y - 5, 5, 10);
+  ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("−", x0 + 13, y + 4); ctx.fillText("+", x1 - 15, y + 4);
+  if (etiquette) { ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = ENCRE_DOUCE; ctx.fillText(etiquette, (x0 + x1) / 2, y + 26); }
+  ctx.restore();
+}
+// Une lampe sur son fil : le verre, le filament, et une lueur qui suit la puissance (1 : celle d'une lampe à 4,5 V).
+function lampe(ctx, x, y, eclat) {
+  ctx.save();
+  if (eclat > 0.02) {
+    const halo = ctx.createRadialGradient(x, y, 4, x, y, 14 + 22 * Math.sqrt(eclat));
+    halo.addColorStop(0, `rgba(255, 214, 80, ${Math.min(0.95, 0.35 + 0.5 * eclat)})`); halo.addColorStop(1, "rgba(255, 214, 80, 0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, 14 + 22 * Math.sqrt(eclat), 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.fillStyle = eclat > 0.02 ? "#fff3c4" : "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, DEMI_LAMPE, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = eclat > 0.02 ? "#e65100" : ENCRE_DOUCE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x - 9, y + 9); ctx.lineTo(x + 9, y - 9); ctx.moveTo(x - 9, y - 9); ctx.lineTo(x + 9, y + 9); ctx.stroke();
+  ctx.restore();
+}
+// Un appareil de mesure rond, à la lettre A ou V : c'est aussi le curseur.
+function appareil(ctx, x, y, lettre, teinte) {
+  ctx.save();
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = teinte; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 13, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = teinte; ctx.font = "bold 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(lettre, x, y + 5);
+  ctx.restore();
+}
+// Un curseur sur sa glissière : le rail, les étiquettes, le bouton.
+function glissiere(ctx, g, s, etiquettes, accent) {
+  const { depart: a, fin: b } = g;
+  ctx.save();
+  ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  ctx.strokeStyle = accent; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + s * (b.x - a.x), a.y + s * (b.y - a.y)); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif";
+  const verticale = Math.abs(b.x - a.x) < 1;
+  for (const [t, texte] of etiquettes) {
+    const x = a.x + t * (b.x - a.x), y = a.y + t * (b.y - a.y);
+    ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2;
+    ctx.beginPath(); if (verticale) { ctx.moveTo(x + 7, y); ctx.lineTo(x + 12, y); } else { ctx.moveTo(x, y + 7); ctx.lineTo(x, y + 12); } ctx.stroke();
+    ctx.textAlign = verticale ? "left" : "center"; ctx.fillText(texte, verticale ? x + 15 : x, verticale ? y + 3 : y + 23);
+  }
+  const x = a.x + s * (b.x - a.x), y = a.y + s * (b.y - a.y);
+  ctx.fillStyle = accent; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, 11, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function dessinerLaBoucle(ctx, g, m, o) {
+  const b = g.boucle, r = o.r, chemin = g.chemin;
+  const eclat = (r.lampe * m.intensite * m.intensite) / 1.35;
+  // Le fil, coloré du rouge (la hauteur de la borne +) au bleu (0 V) dans le mode « tension ».
+  if (o.mode === "tension") {
+    const N = 120;
+    for (let k = 0; k < N; k++) {
+      const p = pointDuChemin(chemin, k / N), q = pointDuChemin(chemin, (k + 1) / N);
+      const v = potentielDeLaBoucle((k + 0.5) / N, r.piles, r.lampes, b) / r.piles;   // rouge à la borne +, bleu à 0 V
+      fil(ctx, [p, q], { teinte: `rgb(${Math.round(70 + 170 * v)}, ${Math.round(110 - 40 * v)}, ${Math.round(200 - 140 * v)})`, epaisseur: 4 });
+    }
+  } else fil(ctx, chemin);
+  tiretsDuCourant(ctx, chemin, o.etat.tirets ?? 0, m.intensite);
+  pile(ctx, b.moins, b.plus, b.bas, r.piles >= 9 ? "deux piles : 9 V" : "la pile : " + nombre(r.piles, 1) + " V");
+  for (const x of lampesDeLaBoucle(r.lampes)) lampe(ctx, x, b.haut, eclat);
+  const ici = pointDuChemin(chemin, o.s);
+  if (o.mode === "boucle") { appareil(ctx, ici.x, ici.y, "A", o.accent); o.outils.ecrireLeNom(ctx, o.nom ?? "l'ampèremètre", ici.x, ici.y, 13); }
+  else {
+    // Le voltmètre : ses deux fils, la pointe noire sur la borne −, la pointe rouge qu'on traîne.
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = ENCRE; ctx.beginPath(); ctx.moveTo(38, 68); ctx.quadraticCurveTo(70, 160, b.moins - 4, b.bas - 6); ctx.stroke();
+    ctx.strokeStyle = COULEURS.rouge; ctx.beginPath(); ctx.moveTo(42, 68); ctx.quadraticCurveTo((42 + ici.x) / 2, Math.min(ici.y, 80) - 10, ici.x, ici.y); ctx.stroke();
+    ctx.restore();
+    ctx.save(); ctx.fillStyle = ENCRE; ctx.beginPath(); ctx.arc(b.moins - 4, b.bas - 6, 4, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+    appareil(ctx, ici.x, ici.y, "V", COULEURS.rouge);
+    o.outils.ecrireLeNom(ctx, o.nom ?? "la pointe rouge", ici.x, ici.y, 13);
+    // Le profil des hauteurs : le potentiel le long du fil, de la borne + à la borne −.
+    const p = g.profil, N = 80, y = (v) => p.bas - (v / 9) * (p.bas - p.haut);   // 9 V tout en haut
+    ctx.save();
+    ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x0, p.bas); ctx.lineTo(p.x1, p.bas); ctx.stroke();
+    ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let k = 0; k <= N; k++) { const x = p.x0 + (k / N) * (p.x1 - p.x0), v = potentielDeLaBoucle(k / N, r.piles, r.lampes, b); if (k === 0) ctx.moveTo(x, y(v)); else ctx.lineTo(x, y(v)); }
+    ctx.stroke();
+    const xi = p.x0 + o.s * (p.x1 - p.x0);
+    ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(xi, y(m.tension), 4, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("la hauteur, de la borne + à la borne −", p.x0, p.haut - 8);
+    ctx.textAlign = "right"; ctx.fillText("0 V", p.x0 - 3, p.bas + 3);
+    ctx.restore();
+  }
+  o.outils.jauge(ctx, m.jauge);
+}
+
+function dessinerOhm(ctx, g, m, o) {
+  const r = o.r, gr = g.graphe;
+  // Le petit circuit : le générateur (la glissière), l'ampèremètre, le frein.
+  fil(ctx, [{ x: 40, y: 100 }, { x: 150, y: 100 }, { x: 150, y: 256 }, { x: 40, y: 256 }]);
+  tiretsDuCourant(ctx, [{ x: 40, y: 100 }, { x: 150, y: 100 }, { x: 150, y: 256 }, { x: 40, y: 256 }], o.etat.tirets ?? 0, m.intensite);
+  ctx.save();
+  ctx.fillStyle = "#e6d6b4"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.fillRect(138, 150, 24, 56); ctx.strokeRect(138, 150, 24, 56);
+  for (const y of [164, 178, 192]) { ctx.beginPath(); ctx.moveTo(138, y); ctx.lineTo(162, y); ctx.stroke(); }
+  ctx.restore();
+  texteAuHalo(ctx, nombre(r.frein) + " Ω", 150, 222, { gras: true });
+  texteAuHalo(ctx, "le frein", 150, 140, { taille: 11, teinte: ENCRE_DOUCE });
+  appareil(ctx, 95, 100, "A", o.accent);
+  glissiere(ctx, g, o.s, [[0, "0 V"], [0.5, "6 V"], [1, "12 V"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "le bouton", 40, 270, { taille: 11 });
+  // Le graphique : I en fonction de U, une droite par frein ; le point de la mesure.
+  const X = (u) => gr.x0 + (u / 12) * (gr.x1 - gr.x0), Y = (i) => gr.y0 - (i / 4) * (gr.y0 - gr.y1);
+  ctx.save();
+  ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(gr.x0, gr.y1 - 6); ctx.lineTo(gr.x0, gr.y0); ctx.lineTo(gr.x1 + 6, gr.y0); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+  for (const u of [0, 6, 12]) ctx.fillText(String(u), X(u), gr.y0 + 12);
+  ctx.textAlign = "right"; for (const i of [0, 2, 4]) ctx.fillText(String(i), gr.x0 - 4, Y(i) + 3);
+  ctx.textAlign = "left"; ctx.fillText("I (A)", gr.x0 + 4, gr.y1 - 2);
+  ctx.textAlign = "right"; ctx.fillText("U (V)", gr.x1 + 6, gr.y0 - 5);
+  for (const R of [3, 6, 12]) {
+    const choisi = R === r.frein;
+    ctx.strokeStyle = choisi ? o.accent : "#d9d5cb"; ctx.lineWidth = choisi ? 2.5 : 1.5;
+    const uMax = Math.min(12, 4 * R);
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(uMax), Y(uMax / R)); ctx.stroke();
+    ctx.fillStyle = choisi ? ENCRE : ENCRE_DOUCE; ctx.textAlign = "left"; ctx.fillText(R + " Ω", X(uMax) + 3, Y(uMax / R) + (R === 3 ? 10 : 3));
+  }
+  ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(X(m.tension), Y(m.intensite), 5, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  o.outils.jauge(ctx, m.jauge);
+}
+
+// L'appareil branché au secteur, dessiné d'après sa puissance.
+function dessinerLAppareil(ctx, P, x, y) {
+  ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  if (P >= 1800) {                         // la bouilloire
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(x - 30, y + 40); ctx.lineTo(x - 26, y - 20); ctx.quadraticCurveTo(x, y - 34, x + 26, y - 20); ctx.lineTo(x + 30, y + 40); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 28, y - 8); ctx.quadraticCurveTo(x + 50, y, x + 30, y + 24); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 26, y - 14); ctx.lineTo(x - 44, y - 26); ctx.stroke();
+    ctx.strokeStyle = "#c9c4b8"; for (const d of [-10, 0, 10]) { ctx.beginPath(); ctx.moveTo(x + d, y - 40); ctx.quadraticCurveTo(x + d + 6, y - 50, x + d, y - 60); ctx.stroke(); }
+  } else if (P >= 1000) {                  // le radiateur
+    ctx.fillStyle = "#f2efe8"; ctx.fillRect(x - 36, y - 24, 72, 56); ctx.strokeRect(x - 36, y - 24, 72, 56);
+    for (let k = -24; k <= 24; k += 12) { ctx.beginPath(); ctx.moveTo(x + k, y - 20); ctx.lineTo(x + k, y + 28); ctx.stroke(); }
+  } else if (P >= 50) {                    // la télévision
+    ctx.fillStyle = ENCRE; ctx.fillRect(x - 38, y - 26, 76, 48); ctx.fillStyle = "#7fb8e6"; ctx.fillRect(x - 33, y - 21, 66, 38);
+    ctx.beginPath(); ctx.moveTo(x, y + 22); ctx.lineTo(x, y + 34); ctx.moveTo(x - 16, y + 34); ctx.lineTo(x + 16, y + 34); ctx.stroke();
+  } else {                                 // la lampe LED
+    const halo = ctx.createRadialGradient(x, y - 6, 4, x, y - 6, 34); halo.addColorStop(0, "rgba(255, 220, 110, .9)"); halo.addColorStop(1, "rgba(255, 220, 110, 0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y - 6, 34, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#fff6d6"; ctx.beginPath(); ctx.arc(x, y - 6, 16, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#c9c4b8"; ctx.fillRect(x - 8, y + 10, 16, 14); ctx.strokeRect(x - 8, y + 10, 16, 14);
+  }
+  ctx.restore();
+}
+function dessinerLaFacture(ctx, g, m, o) {
+  const r = o.r;
+  const noms = { 2000: "la bouilloire", 10: "la lampe LED", 100: "la télévision", 1500: "le radiateur" };
+  dessinerLAppareil(ctx, r.appareil, 70, 150);
+  texteAuHalo(ctx, (noms[r.appareil] ?? "l'appareil") + ", " + nombre(r.appareil) + " W", 76, 206, { taille: 11 });
+  // Le câble, la prise, le compteur et son disque qui tourne.
+  fil(ctx, [{ x: 106, y: 170 }, { x: 150, y: 170 }, { x: 150, y: 150 }, { x: 196, y: 150 }], { epaisseur: 2.5 });
+  ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.fillStyle = "#f2efe8";
+  ctx.beginPath(); ctx.roundRect(196, 96, 96, 108, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.fillRect(206, 108, 76, 26);
+  ctx.fillStyle = "#9be7a8"; ctx.font = "bold 13px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.fillText(nombre(m.energie, m.energie < 10 ? 2 : 1) + " kWh", 244, 126);
+  const a = o.etat.disque ?? 0;
+  ctx.fillStyle = "#c9c4b8"; ctx.beginPath(); ctx.ellipse(244, 168, 30, 9, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.ellipse(244 + 26 * Math.cos(a), 168 + 7 * Math.sin(a), 4, 2.5, 0, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  texteAuHalo(ctx, "le compteur", 244, 220, { taille: 11, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, [[0, "1 min"], [sDeLaDuree(10), "10 min"], [sDeLaDuree(60), "1 h"], [sDeLaDuree(600), "10 h"], [1, "24 h"]], o.accent);
+}
+
+// La couleur d'un filament à T °C : noir, rouge sombre, orange, jaune, blanc.
+export function couleurDuFilament(T) {
+  const etapes = [[20, [90, 90, 90]], [450, [90, 60, 60]], [700, [150, 30, 20]], [1000, [225, 80, 30]], [1500, [255, 150, 40]], [2200, [255, 220, 90]], [3000, [255, 250, 225]]];
+  for (let k = 1; k < etapes.length; k++) {
+    const [t0, c0] = etapes[k - 1], [t1, c1] = etapes[k];
+    if (T <= t1) { const f = Math.max(0, (T - t0) / (t1 - t0)); return `rgb(${c0.map((c, i) => Math.round(c + f * (c1[i] - c))).join(", ")})`; }
+  }
+  return "rgb(255, 250, 225)";
+}
+function dessinerJoule(ctx, g, m, o) {
+  const haut = 112, bas = 214;
+  // Les gros fils de cuivre, l'ampoule de verre, le filament fin au milieu.
+  const gauche = [{ x: 132, y: haut }, { x: 40, y: haut }, { x: 40, y: bas }, { x: 130, y: bas }], droite = [{ x: 190, y: bas }, { x: 280, y: bas }, { x: 280, y: haut }, { x: 188, y: haut }];
+  fil(ctx, gauche, { epaisseur: 7, teinte: CUIVRE }); fil(ctx, droite, { epaisseur: 7, teinte: CUIVRE });
+  tiretsDuCourant(ctx, [...droite, ...gauche.slice()], o.etat.tirets ?? 0, m.intensite);
+  const T = m.temperature, teinte = couleurDuFilament(T);
+  ctx.save();
+  if (T > 450) {
+    const k = Math.min(1, (T - 450) / 1800), halo = ctx.createRadialGradient(160, haut, 6, 160, haut, 30 + 40 * k);
+    halo.addColorStop(0, `rgba(255, ${Math.round(120 + 110 * k)}, 60, ${0.25 + 0.6 * k})`); halo.addColorStop(1, "rgba(255, 200, 80, 0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(160, haut, 30 + 40 * k, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.beginPath(); ctx.arc(160, haut - 4, 40, 0.15 * Math.PI, 0.85 * Math.PI, true); ctx.stroke();
+  ctx.strokeStyle = teinte; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(132, haut);
+  for (let k = 1; k <= 12; k++) ctx.lineTo(132 + k * (56 / 12), haut + (k % 2 === 0 ? 0 : -7));
+  ctx.stroke();
+  ctx.restore();
+  texteAuHalo(ctx, "le filament", 160, haut + 30, { taille: 11, teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, "les fils de cuivre", 52, 170, { taille: 11, teinte: ENCRE_DOUCE, alignement: "left" });
+  pile(ctx, 130, 190, bas, "générateur réglable");
+  glissiere(ctx, g, o.s, [[0, "0 A"], [1 / 3, "1 A"], [2 / 3, "2 A"], [1, "3 A"]], o.accent);
+}
+
+function dessinerLesCitrons(ctx, g, m, o) {
+  const r = o.r, n = m.citrons, pas = 46, y = 160;
+  const zinc = r.metaux >= 1.2 ? "#dfe3e8" : r.metaux > 0 ? "#9aa0a6" : CUIVRE;
+  const xDe = (k) => 50 + k * pas;
+  // Les fils : du cuivre d'un citron au métal du suivant, et des deux bouts à la LED.
+  ctx.save();
+  for (let k = 0; k < r.citrons; k++) {
+    const actif = k < n, x = xDe(k);
+    ctx.globalAlpha = actif ? 1 : 0.3;
+    ctx.fillStyle = "#f2d93b"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, 21, 15, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = zinc; ctx.fillRect(x - 11, y - 30, 5, 24); ctx.strokeRect(x - 11, y - 30, 5, 24);
+    ctx.fillStyle = CUIVRE; ctx.fillRect(x + 5, y - 30, 7, 24); ctx.strokeRect(x + 5, y - 30, 7, 24);
+    if (actif && k + 1 < n) { ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 8, y - 30); ctx.quadraticCurveTo(x + pas / 2, y - 48, x + pas - 9, y - 30); ctx.stroke(); }
+  }
+  ctx.restore();
+  // La LED, en haut, reliée au premier et au dernier citron.
+  const lx = 160, ly = 70, allumee = m.allumee === 1;
+  // Deux fils qui ne se croisent pas : celui du zinc passe plus haut que celui du cuivre.
+  fil(ctx, [{ x: xDe(0) - 9, y: y - 30 }, { x: xDe(0) - 9, y: 92 }, { x: lx - 5, y: 92 }, { x: lx - 5, y: ly + 8 }], { epaisseur: 2 });
+  fil(ctx, [{ x: xDe(n - 1) + 8, y: y - 30 }, { x: xDe(n - 1) + 8, y: 104 }, { x: lx + 5, y: 104 }, { x: lx + 5, y: ly + 8 }], { epaisseur: 2 });
+  ctx.save();
+  if (allumee) { const halo = ctx.createRadialGradient(lx, ly, 3, lx, ly, 30); halo.addColorStop(0, "rgba(255, 60, 60, .9)"); halo.addColorStop(1, "rgba(255, 60, 60, 0)"); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(lx, ly, 30, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.fillStyle = allumee ? "#ff4040" : "#f4c2c2"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(lx, ly - 2, 9, Math.PI, 0); ctx.lineTo(lx + 9, ly + 8); ctx.lineTo(lx - 9, ly + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  texteAuHalo(ctx, "la LED", lx, ly - 18, { taille: 11, teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, r.metaux >= 1.2 ? "magnésium et cuivre" : r.metaux > 0 ? "zinc et cuivre" : "cuivre et cuivre", 160, y + 34, { taille: 11, teinte: ENCRE_DOUCE });
+  const etiquettes = Array.from({ length: r.citrons }, (_, k) => [k / (r.citrons - 1), String(k + 1)]);
+  glissiere(ctx, g, o.s, etiquettes, o.accent);
+  o.outils.jauge(ctx, m.jauge);
+}
+
+function dessiner(ctx, g, m, o) {
+  if (o.mode === "boucle" || o.mode === "tension") dessinerLaBoucle(ctx, g, m, o);
+  else if (o.mode === "ohm") dessinerOhm(ctx, g, m, o);
+  else if (o.mode === "facture") dessinerLaFacture(ctx, g, m, o);
+  else if (o.mode === "joule") dessinerJoule(ctx, g, m, o);
+  else dessinerLesCitrons(ctx, g, m, o);
+  o.outils.ecrireLesLignes(ctx, m.lignes);
+}
+
+export const CIRCUIT = {
+  monde: "circuit", nom: "le monde du circuit",
+  modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
+  regler: reglages, mesures, geometrie, ajuster, avancer, dessiner,
+};

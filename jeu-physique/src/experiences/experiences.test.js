@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(123);   // 98 du primaire, et les 25 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air et les quatre du Chaud)
+    expect(avecExperience.length).toBe(135);   // 98 du primaire, et les 37 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant et les trois du Rayon)
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });
@@ -30,7 +30,7 @@ describe("le catalogue du matériel", () => {
   it("dit « avec un adulte » exactement quand la fiche le dit", () => {
     const fichesAvecAdulte = avecExperience.filter((e) => /adulte/i.test(fiches[e].aRefaire));
     const catalogueAvecAdulte = Object.entries(MATERIEL).filter(([, m]) => m.adulte !== false).map(([e]) => e);
-    expect(fichesAvecAdulte.length).toBe(17);   // air8 (percer la bouteille) depuis le 8 décembre 2026, chaud5 et chaud7 (l'eau chaude) depuis le 9
+    expect(fichesAvecAdulte.length).toBe(19);   // air8 (percer la bouteille) depuis le 8 décembre 2026, chaud5 et chaud7 (l'eau chaude) depuis le 9, aimant6 et aimant7 (le fil qui chauffe) depuis le 10
     expect(catalogueAvecAdulte.sort()).toEqual(fichesAvecAdulte.sort());
   });
 

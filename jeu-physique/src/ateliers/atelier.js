@@ -162,6 +162,9 @@
   vérifie sans écran. Atelier.svelte fait le reste. Vérifié par atelier.test.js.
 */
 import { CLASSES } from "../episodes/moule/moule.js";
+import { COULEURS, ENCRE, ENCRE_DOUCE, nombre } from "./mondes/commun.js";
+import { MONDES_A_CURSEUR } from "./mondes/index.js";
+export { COULEURS, ENCRE, ENCRE_DOUCE, nombre, MONDES_A_CURSEUR };
 
 // Les sols proposés par défaut quand un réglage « frottement » ne donne pas ses valeurs.
 export const SOLS = [
@@ -189,9 +192,12 @@ export const VALEURS_PAR_DEFAUT = {
   bac: [{ nom: "de l'eau", valeur: 4185 }, { nom: "de l'huile", valeur: 2000 }, { nom: "du fer", valeur: 450 }],
   molecules: [{ nom: "d'eau", valeur: 18 }, { nom: "d'air", valeur: 29 }],
   pollen: [{ nom: "rien", valeur: 0 }, { nom: "du pollen", valeur: 1 }],
+  // Les mondes à curseur du 10 décembre (circuit, aimant, optique) : leurs valeurs, dans leurs fichiers.
+  ...Object.assign({}, ...Object.values(MONDES_A_CURSEUR).map((m) => m.valeurs)),
 };
 // Les clés de réglage, et ce qu'elles touchent : le monde entier, ou un corps.
-export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance", "appui", "masse", "liquide", "air", "rapport", "charge", "contenu", "bouchon", "matiere", "bac", "molecules", "pollen"];
+export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance", "appui", "masse", "liquide", "air", "rapport", "charge", "contenu", "bouchon", "matiere", "bac", "molecules", "pollen",
+  ...new Set(Object.values(MONDES_A_CURSEUR).flatMap((m) => Object.values(m.reglages).flat()))];
 const REGLAGES_D_UN_CORPS = ["angle", "vitesse", "distance"];
 const REGLAGES_DE_COTE = ["pesanteur", "angle", "vitesse"];
 const REGLAGES_D_UN_ASTRE = ["tir", "distance"];
@@ -252,12 +258,7 @@ const NOMS_DES_BACS = { 4185: "l'eau", 2000: "l'huile", 450: "le fer" };
 
 // Les couleurs des classes d'une forme, les mêmes que dans Figure.svelte (le canevas ne lit
 // pas les feuilles de style). « p » et « q » prennent la couleur de l'île, donnée à part.
-export const COULEURS = {
-  rouge: "#d1495b", bleu: "#4a90d9", vert: "#3fae7c", jaune: "#f2c14e", gris: "#d9d5cb", eau: "#a9d8ea",
-  c: "#ffffff", e: "#1f2430",
-};
-export const ENCRE = "#1f2430";
-export const ENCRE_DOUCE = "#5c6370";
+// (COULEURS, ENCRE et ENCRE_DOUCE sont dans mondes/commun.js, et réexportées ici.)
 export const SOMME = "#e65100";          // la flèche somme, comme sur le ressort (--fleche-somme)
 
 /**
@@ -409,12 +410,7 @@ export function vitesseDuLancer(passages, plafond = 1.6) {
   return { vx, vy };
 }
 
-// Écrit un nombre à la française : la virgule, et une espace fine tous les trois chiffres.
-export function nombre(x, decimales = 0) {
-  const [entier, fraction] = Math.abs(x).toFixed(decimales).split(".");
-  const groupe = entier.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return (x < 0 ? "−" : "") + groupe + (fraction !== undefined ? "," + fraction : "");
-}
+// (nombre(), qui écrit un nombre à la française, est dans mondes/commun.js, et réexporté ici.)
 
 /**
  * La pression de l'air à une altitude, dans l'atmosphère standard.
@@ -676,7 +672,9 @@ export function controlerLAtelier(figure) {
   if (!estUnTexte(figure.alt, 200)) dire("il manque « alt », la description de l'atelier en une phrase");
   if (figure.sol !== undefined && !(estUnNombre(figure.sol.frottement) && figure.sol.frottement >= 0 && figure.sol.frottement <= 0.3)) dire("« sol.frottement » : un nombre de 0 à 0,3");
   const cote = figure.monde === "cote", astre = figure.monde === "astre", pression = figure.monde === "pression", chaleur = figure.monde === "chaleur";
-  if (figure.monde !== undefined && !["dessus", "cote", "astre", "pression", "chaleur"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote », « astre », « pression » ou « chaleur »");
+  const MONDE = MONDES_A_CURSEUR[figure.monde] ?? null;    // un monde à curseur du 10 décembre (mondes/)
+  const tousLesMondes = ["dessus", "cote", "astre", "pression", "chaleur", ...Object.keys(MONDES_A_CURSEUR)];
+  if (figure.monde !== undefined && !tousLesMondes.includes(figure.monde)) dire("« monde » : « dessus » (rien), " + tousLesMondes.slice(1).map((m) => "« " + m + " »").join(", "));
   if (figure.pesanteur !== undefined && (!cote || !(estUnNombre(figure.pesanteur) && figure.pesanteur >= 0 && figure.pesanteur <= 30))) dire("« pesanteur » : de 0 à 30 m/s², dans un monde vu de côté");
   if (figure.decor !== undefined && (!cote || !DECORS.includes(figure.decor))) dire("« decor » : « gris », « herbe » ou « eau », dans un monde vu de côté");
   if (astre !== (figure.astre !== undefined)) dire("« astre » va avec monde: \"astre\", et réciproquement");
@@ -718,6 +716,23 @@ export function controlerLAtelier(figure) {
     }
     for (const cle of ["sol", "pesanteur", "decor", "poussees", "poulies", "tir", "trace", "compteur"]) if (figure[cle] !== undefined) dire("« " + cle + " » : pas dans le monde de la chaleur");
   }
+  // Les mondes à curseur du 10 décembre : la donnée figure[monde] = { mode, … }, ses nombres, rien du moteur.
+  for (const cle of Object.keys(MONDES_A_CURSEUR)) if (cle !== figure.monde && figure[cle] !== undefined) dire("« " + cle + " » va avec monde: \"" + cle + "\"");
+  const modeDuMonde = MONDE !== null ? figure[MONDE.monde]?.mode : undefined;
+  if (MONDE !== null) {
+    const donnee = figure[MONDE.monde];
+    if (donnee === undefined) dire("monde « " + MONDE.monde + " » : il faut « " + MONDE.monde + ": { mode, … } »");
+    else if (!MONDE.modes.includes(modeDuMonde)) dire("« " + MONDE.monde + ".mode » : " + MONDE.modes.join(", "));
+    else {
+      const permis = [...Object.keys(MONDE.defauts[modeDuMonde]), ...MONDE.reglages[modeDuMonde]];
+      for (const [cle, valeur] of Object.entries(donnee)) {
+        if (cle === "mode") continue;
+        if (!permis.includes(cle)) dire("« " + MONDE.monde + "." + cle + " » : inconnu pour le mode « " + modeDuMonde + " »");
+        else if (!(estUnNombre(valeur) && valeur >= MONDE.bornes[cle][0] && valeur <= MONDE.bornes[cle][1])) dire("« " + MONDE.monde + "." + cle + " » : de " + MONDE.bornes[cle][0] + " à " + MONDE.bornes[cle][1]);
+      }
+    }
+    for (const cle of ["sol", "pesanteur", "decor", "poussees", "poulies", "tir", "trace", "compteur"]) if (figure[cle] !== undefined) dire("« " + cle + " » : pas dans " + MONDE.nom);
+  }
   const dedans = (x, y) => x >= 0 && x <= largeur && y >= 0 && y <= hauteur;
 
   const corps = figure.corps;
@@ -754,6 +769,11 @@ export function controlerLAtelier(figure) {
       if (corps[0]?.forme !== "disque") dire("monde de la chaleur : le premier corps (le curseur) est un disque");
       for (const c of corps) if (c.angle !== undefined) dire("corps « " + c.id + " » : pas d'angle dans le monde de la chaleur");
     }
+    // Les mondes à curseur du 10 décembre : le curseur est le premier corps, un disque.
+    if (MONDE !== null) {
+      if (corps[0]?.forme !== "disque") dire(MONDE.nom + " : le premier corps (le curseur) est un disque");
+      for (const c of corps) if (c.angle !== undefined) dire("corps « " + c.id + " » : pas d'angle dans " + MONDE.nom);
+    }
     // Ce qui désigne un autre corps se vérifie une fois tous les ids connus.
     const boiteFixe = (id) => corps.find((autre) => autre.id === id && autre.forme === "boite" && autre.fixe === true);
     for (const c of corps) {
@@ -784,6 +804,7 @@ export function controlerLAtelier(figure) {
   if (!Array.isArray(reglages) || reglages.length > 2) dire("« reglages » : 2 au plus");
   else for (const r of reglages) {
     const dePression = Object.values(REGLAGES_DE_PRESSION).flat().includes(r.cle), deChaleur = Object.values(REGLAGES_DE_CHALEUR).flat().includes(r.cle);
+    const desMondes = Object.values(MONDES_A_CURSEUR).filter((m) => Object.values(m.reglages).flat().includes(r.cle));
     const modesDe = (table) => Object.keys(table).filter((m) => table[m].includes(r.cle)).join(" ou ");
     if (!REGLAGES.includes(r.cle)) dire("réglage « " + r.cle + " » inconnu (" + REGLAGES.join(", ") + ")");
     else if (REGLAGES_DE_COTE.includes(r.cle) && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
@@ -792,6 +813,8 @@ export function controlerLAtelier(figure) {
       const ou = [dePression ? "le monde de la pression, mode " + modesDe(REGLAGES_DE_PRESSION) : "", deChaleur ? "le monde de la chaleur, mode " + modesDe(REGLAGES_DE_CHALEUR) : ""].filter(Boolean).join(", ou ");
       dire("réglage « " + r.cle + " » : seulement dans " + ou);
     }
+    else if (desMondes.length > 0 && !(MONDE !== null && MONDE.reglages[modeDuMonde]?.includes(r.cle))) dire("réglage « " + r.cle + " » : seulement dans " + desMondes.map((m) => m.nom + ", mode " + Object.keys(m.reglages).filter((mode) => m.reglages[mode].includes(r.cle)).join(" ou ")).join(", ou "));
+    else if (MONDE !== null && !MONDE.reglages[modeDuMonde]?.includes(r.cle)) dire("réglage « " + r.cle + " » : pas dans " + MONDE.nom + ", mode « " + modeDuMonde + " »");
     else if (pression && !dePression) dire("réglage « " + r.cle + " » : pas dans le monde de la pression");
     else if (chaleur && !deChaleur) dire("réglage « " + r.cle + " » : pas dans le monde de la chaleur");
     if ((dePression || deChaleur) && r.valeurs === undefined && VALEURS_PAR_DEFAUT[r.cle] === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
@@ -809,7 +832,7 @@ export function controlerLAtelier(figure) {
     else for (const v of valeurs) {
       if (!estUnTexte(v.nom, 14) || !estUnNombre(v.valeur)) dire("une valeur de réglage est mal écrite");
       else {
-        const bornes = pression ? BORNES_DE_PRESSION[r.cle] : chaleur ? BORNES_DE_CHALEUR[r.cle] : undefined;
+        const bornes = pression ? BORNES_DE_PRESSION[r.cle] : chaleur ? BORNES_DE_CHALEUR[r.cle] : MONDE !== null ? MONDE.bornes[r.cle] : undefined;
         if (bornes && !(v.valeur >= bornes[0] && v.valeur <= bornes[1])) dire("réglage « " + r.cle + " » : la valeur « " + v.nom + " » sort des bornes " + bornes.join(" à "));
       }
     }
@@ -840,7 +863,21 @@ export function controlerLAtelier(figure) {
   const objectif = figure.objectif;
   if (objectif !== undefined) {
     if (!ids.includes(objectif.corps)) dire("l'objectif vise un corps inconnu");
-    if (!idsCibles.includes(objectif.cible)) dire("l'objectif vise une cible inconnue");
+    // Une mesure exigée (les mondes à curseur du 10 décembre) : { cle, min, max } ; la cible devient facultative.
+    // Une mesure, ou une liste de mesures toutes exigées à la fois (la LED allumée ET deux citrons au plus).
+    const mesure = objectif.mesure;
+    if (mesure !== undefined) {
+      const liste = Array.isArray(mesure) ? mesure : [mesure];
+      if (MONDE === null) dire("objectif.mesure : seulement dans un monde à curseur (" + Object.keys(MONDES_A_CURSEUR).join(", ") + ")");
+      if (liste.length < 1 || liste.length > 3) dire("objectif.mesure : de une à trois mesures");
+      for (const m of liste) {
+        if (MONDE !== null && !MONDE.mesurables[modeDuMonde]?.includes(m?.cle)) dire("objectif.mesure.cle : " + (MONDE.mesurables[modeDuMonde] ?? []).join(", "));
+        if (m?.min === undefined && m?.max === undefined) dire("objectif.mesure : un « min », un « max », ou les deux");
+        for (const borne of ["min", "max"]) if (m?.[borne] !== undefined && !estUnNombre(m[borne])) dire("objectif.mesure." + borne + " : un nombre");
+        if (estUnNombre(m?.min) && estUnNombre(m?.max) && !(m.min <= m.max)) dire("objectif.mesure : min ≤ max");
+      }
+    }
+    if (objectif.cible !== undefined || mesure === undefined) { if (!idsCibles.includes(objectif.cible)) dire("l'objectif vise une cible inconnue"); }
     if (objectif.mode !== undefined && !["passer", "arreter"].includes(objectif.mode)) dire("objectif.mode : « passer » ou « arreter »");
     // Les réglages exigés : des clés de réglages de la figure, et une de leurs valeurs.
     for (const [cle, valeur] of Object.entries(objectif.reglages ?? {})) {

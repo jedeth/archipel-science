@@ -1,0 +1,221 @@
+// Les essais des mondes à curseur du 10 décembre 2026 : le circuit, l'aimant, l'optique.
+// Les formules (sans écran), le contrôle d'une fiche, et ce que le compteur écrit.
+import { describe, it, expect } from "vitest";
+import { CIRCUIT, potentielDeLaBoucle, sDeLaDuree, temperatureDuFilament, couleurDuFilament } from "./circuit.js";
+import { AIMANT, champDuFil, angleDeLAiguille, pasDuMoteur, toursParMinute, tensionDeLaBobine, BOBINE } from "./aimant.js";
+import { OPTIQUE, largeurDeLaTache, imageParLaLentille, sDeLaDistance } from "./optique.js";
+import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./commun.js";
+import { pointDeLAxe, projeterSurLAxe } from "./index.js";
+import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
+import { controlerLaFigure } from "../../episodes/moule/moule.js";
+
+const mesurer = (MONDE, donnee, s, choisis = {}, etat = {}) => MONDE.mesures(MONDE.regler(donnee, choisis), donnee.mode, s, etat);
+const atelier = (monde, donnee, extra = {}) => ({ type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x: 40, y: 246, r: 11, nom: "le curseur" }], alt: "Un atelier.", ...extra });
+
+describe("les outils communs", () => {
+  it("écrit les durées comme on les dit", () => {
+    expect(dureeLisible(0.128)).toBe("0,13 s");
+    expect(dureeLisible(1.28)).toBe("1,3 s");
+    expect(dureeLisible(500)).toBe("8 min 20 s");
+    expect(dureeLisible(180)).toBe("3 min");
+    expect(dureeLisible(34920)).toBe("9 h 42 min");
+    expect(dureeLisible(18 * 86400)).toBe("18 jours");
+    expect(dureeLisible(4.2 * 365.25 * 86400)).toBe("4,2 ans");
+  });
+  it("écrit les nombres à la française, sans « −0 »", () => {
+    expect(nombre(384000)).toBe("384 000");
+    expect(nombre(-0.001, 1)).toBe("0,0");
+    expect(nombre(-2.5, 1)).toBe("−2,5");
+  });
+  it("suit un chemin et y ramène un point", () => {
+    const chemin = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }];
+    expect(pointDuChemin(chemin, 0.75)).toEqual({ x: 100, y: 50 });
+    expect(projeterSurLeChemin(chemin, 120, 50)).toBeCloseTo(0.75, 6);
+    expect(projeterSurLAxe({ depart: { x: 0, y: 0 }, fin: { x: 100, y: 0 } }, 30, 40)).toBeCloseTo(0.3, 6);
+    expect(pointDeLAxe({ chemin }, 0.25)).toEqual({ x: 50, y: 0 });
+  });
+});
+
+describe("le monde du circuit", () => {
+  it("garde la même intensité partout dans la boucle, et la divise par deux avec deux lampes", () => {
+    const boucle = { mode: "boucle" };
+    expect(mesurer(CIRCUIT, boucle, 0.1).intensite).toBeCloseTo(0.3, 9);
+    expect(mesurer(CIRCUIT, boucle, 0.9).intensite).toBeCloseTo(0.3, 9);
+    expect(mesurer(CIRCUIT, boucle, 0.1).lignes[0]).toBe("l'ampèremètre : 0,30 A");
+    expect(mesurer(CIRCUIT, boucle, 0.1).lignes[1]).toBe("branché avant la lampe");
+    expect(mesurer(CIRCUIT, boucle, 0.9).lignes[1]).toBe("branché après la lampe");
+    expect(mesurer(CIRCUIT, boucle, 0.5, { lampes: 2 }).intensite).toBeCloseTo(0.15, 9);
+    expect(mesurer(CIRCUIT, boucle, 0.5, { lampes: 1, piles: 9 }).intensite).toBeCloseTo(0.6, 9);
+  });
+  it("fait descendre la hauteur électrique dans les lampes seulement", () => {
+    expect(potentielDeLaBoucle(0.05, 4.5, 1)).toBe(4.5);
+    expect(potentielDeLaBoucle(0.95, 4.5, 1)).toBe(0);
+    expect(potentielDeLaBoucle(0.5, 4.5, 2)).toBeCloseTo(2.25, 9);   // entre les deux lampes
+    const tension = { mode: "tension" };
+    expect(mesurer(CIRCUIT, tension, 0.5, { lampes: 2 }).lignes).toEqual(["le voltmètre : 2,25 V", "la pointe rouge entre les deux lampes", "une pile de 4,5 V, deux lampes"]);
+    expect(mesurer(CIRCUIT, tension, 0.1, { piles: 9 }).tension).toBe(9);
+  });
+  it("suit la loi d'Ohm, par demi-volts", () => {
+    const ohm = { mode: "ohm" };
+    expect(mesurer(CIRCUIT, ohm, 0.5).tension).toBe(6);
+    expect(mesurer(CIRCUIT, ohm, 0.5).intensite).toBe(2);
+    expect(mesurer(CIRCUIT, ohm, 0.5, { frein: 6 }).intensite).toBe(1);
+    expect(mesurer(CIRCUIT, ohm, 1, { frein: 12 }).lignes).toEqual(["tension : 12,0 V", "frein : 12 Ω", "intensité : 1,00 A"]);
+    expect(CIRCUIT.ajuster(CIRCUIT.regler(ohm), "ohm", 0.51)).toBeCloseTo(0.5, 9);
+  });
+  it("fait la facture : une bouilloire trois minutes, une lampe LED dix heures", () => {
+    const facture = { mode: "facture" };
+    const r = CIRCUIT.regler(facture);
+    expect(CIRCUIT.ajuster(r, "facture", sDeLaDuree(3) + 0.01)).toBeCloseTo(sDeLaDuree(3), 9);
+    expect(mesurer(CIRCUIT, facture, sDeLaDuree(3)).lignes).toEqual(["puissance : 2 000 W", "durée : 3 min", "énergie : 0,10 kWh", "coût : 2,5 centimes"]);
+    expect(mesurer(CIRCUIT, facture, sDeLaDuree(600), { appareil: 10 }).energie).toBeCloseTo(0.1, 9);
+    expect(mesurer(CIRCUIT, facture, sDeLaDuree(1440), { appareil: 1500 }).lignes[3]).toBe("coût : 9,00 €");
+  });
+  it("chauffe le filament en R × I² : deux fois plus de courant, quatre fois plus de chaleur", () => {
+    const joule = { mode: "joule" };
+    const un = mesurer(CIRCUIT, joule, 1 / 3), deux = mesurer(CIRCUIT, joule, 2 / 3);
+    expect(un.puissance).toBeCloseTo(2, 9);
+    expect(deux.puissance / un.puissance).toBeCloseTo(4, 9);
+    expect(un.temperature).toBe(260);
+    expect(deux.lignes).toEqual(["intensité : 2,0 A", "le filament : 8,00 W, 980 °C", "les fils : 0,08 W, 22 °C"]);
+    expect(temperatureDuFilament(1000)).toBe(3000);
+    expect(couleurDuFilament(20)).toBe("rgb(90, 90, 90)");
+  });
+  it("ajoute la tension des citrons en série ; la LED s'allume vers 3 V", () => {
+    const citron = { mode: "citron" };
+    expect(mesurer(CIRCUIT, citron, 0.6).citrons).toBe(4);
+    expect(mesurer(CIRCUIT, citron, 0.6).lignes).toEqual(["citrons en série : 4", "tension : 3,6 V", "la LED : allumée"]);
+    expect(mesurer(CIRCUIT, citron, 0.4).allumee).toBe(0);
+    expect(mesurer(CIRCUIT, citron, 0.2, { metaux: 1.6 }).allumee).toBe(1);
+    expect(mesurer(CIRCUIT, citron, 1, { metaux: 0 }).lignes[2]).toBe("deux métaux pareils : rien");
+  });
+});
+
+describe("le monde de l'aimant", () => {
+  it("calcule le champ du fil et l'angle de l'aiguille", () => {
+    expect(champDuFil(5, 1, 0)).toBe(100);
+    expect(champDuFil(5, 1, 3)).toBeCloseTo(10, 9);
+    expect(angleDeLAiguille(20, 20)).toBeCloseTo(45, 9);
+    const fil = { mode: "fil" };
+    const sous = (150 / 260);   // la boussole juste sous le fil (x = 190)
+    expect(mesurer(AIMANT, fil, sous).lignes).toEqual(["courant : 5 A vers le nord", "juste sous le fil", "champ du fil : 100 µT", "l'aiguille : 79° vers l'ouest"]);
+    expect(mesurer(AIMANT, fil, sous, { position: -1 }).angle).toBeCloseTo(78.69, 1);
+    expect(mesurer(AIMANT, fil, sous, { courant: -1 }).angle).toBeCloseTo(78.69, 1);
+    expect(mesurer(AIMANT, fil, sous, { courant: 0 }).lignes[3]).toBe("l'aiguille : vers le nord");
+    expect(Math.abs(mesurer(AIMANT, fil, 0).angle)).toBeLessThan(2);
+  });
+  it("fait tourner le moteur avec le collecteur, et l'aligne sans lui", () => {
+    const r = AIMANT.regler({ mode: "moteur" });
+    const tourner = (choisis, I, secondes) => { const rr = { ...r, ...choisis }, etat = AIMANT.etatDeDepart(rr, "moteur"); for (let k = 0; k < secondes * 240; k++) pasDuMoteur(etat, I, rr, 1 / 240); return etat; };
+    expect(toursParMinute(tourner({}, 1, 6).vitesse)).toBeGreaterThan(55);
+    expect(toursParMinute(tourner({}, 1, 6).vitesse)).toBeLessThan(65);
+    expect(toursParMinute(tourner({}, 2, 6).vitesse)).toBeGreaterThan(110);
+    expect(toursParMinute(tourner({ sens: -1 }, 1, 6).vitesse)).toBeLessThan(-55);
+    const bloque = tourner({ collecteur: 0 }, 1, 12);
+    expect(Math.abs(bloque.omega)).toBeLessThan(0.01);
+    expect(Math.abs(Math.sin(bloque.angle))).toBeLessThan(0.01);
+    expect(toursParMinute(tourner({}, 0, 3).vitesse)).toBe(0);
+  });
+  it("ne donne de tension que si l'aimant bouge, d'autant plus vite et avec plus de spires", () => {
+    expect(tensionDeLaBobine(1000, 207, 0)).toBeCloseTo(0, 12);
+    expect(Math.abs(tensionDeLaBobine(1000, BOBINE.centre - 15, 500))).toBeCloseTo(1.5, 1);
+    expect(Math.abs(tensionDeLaBobine(100, BOBINE.centre - 15, 500))).toBeCloseTo(0.15, 2);
+    expect(Math.sign(tensionDeLaBobine(1000, 207, 500))).toBe(-Math.sign(tensionDeLaBobine(1000, 207, -500)));
+    const r = AIMANT.regler({ mode: "bobine" });
+    expect(AIMANT.mesures(r, "bobine", 0.5, { vitesse: 0, crete: 0 }).lignes).toEqual(["l'aimant : immobile", "spires : 500", "tension : 0,0 V", "la lampe : éteinte"]);
+    expect(AIMANT.mesures(r, "bobine", 0.5, { vitesse: 900, crete: 1.8 }).lampe).toBe(1);
+  });
+  it("fait vivre l'aimant traîné : la tension naît du mouvement", () => {
+    const r = AIMANT.regler({ mode: "bobine", spires: 1000 }), g = AIMANT.geometrie(r, "bobine"), etat = AIMANT.etatDeDepart(r, "bobine");
+    // L'aimant avance de 800 pixels par seconde vers la bobine, de s = 0,3 (x = 102) à x = 302.
+    let s = 0.3;
+    for (let k = 0; k < 60; k++) { AIMANT.avancer(etat, 1000 / 240, { r, mode: "bobine", s, g }); s += (800 / 240) / (g.fin.x - g.depart.x); }
+    expect(etat.crete).toBeGreaterThan(1.5);
+    // Un geste très vif, d'un seul saut d'image, de x = 60 au creux de la bobine : la tension l'a vu passer.
+    const vif = AIMANT.etatDeDepart(r, "bobine"), s60 = (60 - g.depart.x) / (g.fin.x - g.depart.x);
+    AIMANT.avancer(vif, 1000 / 60, { r, mode: "bobine", s: s60, g });
+    AIMANT.avancer(vif, 1000 / 60, { r, mode: "bobine", s: 1, g });
+    expect(vif.crete).toBeGreaterThan(1.5);
+    // Lent, avec 1 000 spires : 200 pixels par seconde ne suffisent pas.
+    const lent = AIMANT.etatDeDepart(r, "bobine");
+    for (let t = 0, x = 60; x < g.fin.x; t++, x += 200 / 240) AIMANT.avancer(lent, 1000 / 240, { r, mode: "bobine", s: (x - g.depart.x) / (g.fin.x - g.depart.x), g });
+    expect(lent.crete).toBeLessThan(1.5);
+    for (let k = 0; k < 480; k++) AIMANT.avancer(etat, 1000 / 240, { r, mode: "bobine", s, g });
+    expect(etat.crete).toBeLessThan(0.05);
+  });
+});
+
+describe("le monde de l'optique", () => {
+  it("resserre la tache au foyer, et une vitre ne rassemble rien", () => {
+    expect(largeurDeLaTache(5, 20)).toBe(0);
+    expect(largeurDeLaTache(10, 20)).toBeCloseTo(8.8, 9);
+    expect(largeurDeLaTache(10, 0)).toBeCloseTo(8.8, 9);
+    const foyer = { mode: "foyer" };
+    const auFoyer = (5 * 10 + 100 - 115) / 190;
+    expect(mesurer(OPTIQUE, foyer, auFoyer).lignes).toEqual(["l'écran à 5,0 cm de la lentille", "la tache : 0,0 cm de large", "au foyer : le papier noircit"]);
+    expect(mesurer(OPTIQUE, foyer, auFoyer, { lentille: 8 }).auFoyer).toBe(false);
+    expect(mesurer(OPTIQUE, foyer, (12.5 * 10 + 100 - 115) / 190, { lentille: 8 }).auFoyer).toBe(true);
+  });
+  it("construit l'image : renversée au-delà du foyer, droite et agrandie en deçà", () => {
+    expect(imageParLaLentille(-8, 4)).toEqual({ image: 8, grandissement: -1 });
+    expect(imageParLaLentille(-6, 4)).toEqual({ image: 12, grandissement: -2 });
+    expect(imageParLaLentille(-2, 4)).toEqual({ image: -4, grandissement: 2 });
+    expect(imageParLaLentille(-4, 4).image).toBe(Infinity);
+    const image = { mode: "image" }, sDeLObjet = (cm) => (170 - cm * 10 - 20) / 135;
+    expect(mesurer(OPTIQUE, image, sDeLObjet(6)).lignes).toEqual(["la bougie à 6,0 cm de la lentille", "son image à 12,0 cm derrière", "renversée, 2,0 fois plus grande"]);
+    expect(mesurer(OPTIQUE, image, sDeLObjet(2)).lignes).toEqual(["la bougie à 2,0 cm de la lentille", "image droite, du côté de la bougie", "agrandie 2,0 fois : une loupe"]);
+    expect(mesurer(OPTIQUE, image, sDeLObjet(8)).lignes[2]).toBe("renversée, de la même taille");
+    expect(mesurer(OPTIQUE, image, sDeLObjet(4)).lignes[1]).toBe("pas d'image : la bougie est au foyer");
+  });
+  it("compte le temps du voyage de la lumière, de la fusée et de l'avion", () => {
+    const lumiere = { mode: "lumiere" };
+    expect(mesurer(OPTIQUE, lumiere, sDeLaDistance(3.84e5)).lignes).toEqual(["distance : 384 000 km, la Lune", "la lumière met 1,3 s", "à 300 000 km par seconde"]);
+    expect(mesurer(OPTIQUE, lumiere, sDeLaDistance(1.5e8)).lignes[1]).toBe("la lumière met 8 min 20 s");
+    expect(mesurer(OPTIQUE, lumiere, sDeLaDistance(3.84e5), { messager: 11 }).lignes[1]).toBe("la fusée met 9 h 42 min");
+    expect(mesurer(OPTIQUE, lumiere, sDeLaDistance(3.84e5), { messager: 0.25 }).lignes[1]).toBe("l'avion met 18 jours");
+    const r = OPTIQUE.regler(lumiere);
+    expect(OPTIQUE.ajuster(r, "lumiere", sDeLaDistance(3.84e5) + 0.006)).toBeCloseTo(sDeLaDistance(3.84e5), 9);
+    expect(OPTIQUE.ajuster(r, "lumiere", sDeLaDistance(3e5))).toBeCloseTo(sDeLaDistance(3e5), 9);   // une seconde : pas happée par la Lune
+  });
+});
+
+describe("le contrôle des mondes à curseur", () => {
+  it("accepte un atelier bien écrit dans chacun des trois mondes", () => {
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "frein", nom: "Le frein" }] }))).toEqual([]);
+    expect(controlerLAtelier(atelier("aimant", { mode: "fil", intensite: 5 }, { reglages: [{ cle: "courant", nom: "Le courant" }, { cle: "position", nom: "La boussole" }] }))).toEqual([]);
+    expect(controlerLaFigure(atelier("optique", { mode: "image" }))).toEqual([]);
+    expect(REGLAGES).toContain("spires");
+    expect(VALEURS_PAR_DEFAUT.frein).toHaveLength(3);
+  });
+  it("refuse un mode inconnu, un nombre hors bornes, une donnée d'un autre monde, un curseur carré", () => {
+    expect(controlerLAtelier(atelier("circuit", { mode: "pile" }))).toContainEqual(expect.stringContaining("circuit.mode"));
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm", frein: 1000 }))).toContainEqual(expect.stringContaining("circuit.frein"));
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm", bidule: 1 }))).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    expect(controlerLAtelier({ ...atelier("circuit", { mode: "ohm" }), optique: { mode: "foyer" } })).toContainEqual(expect.stringContaining("monde: \"optique\""));
+    expect(controlerLAtelier({ ...atelier("circuit", { mode: "ohm" }), circuit: undefined })).toContainEqual(expect.stringContaining("il faut « circuit"));
+    expect(controlerLAtelier(atelier("aimant", { mode: "fil" }, { corps: [{ id: "b", forme: "boite", x: 40, y: 170, largeur: 20, hauteur: 20 }] }))).toContainEqual(expect.stringContaining("un disque"));
+    expect(controlerLAtelier(atelier("aimant", { mode: "fil" }, { trace: true }))).toContainEqual(expect.stringContaining("pas dans le monde de l'aimant"));
+  });
+  it("n'accepte que les réglages du mode", () => {
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "lampes", nom: "Les lampes" }] }))).toContainEqual(expect.stringContaining("mode boucle ou tension"));
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "spires", nom: "Les spires" }] }))).toContainEqual(expect.stringContaining("le monde de l'aimant, mode bobine"));
+    expect(controlerLAtelier(atelier("optique", { mode: "foyer" }, { reglages: [{ cle: "matiere", nom: "M" }] }))).toContainEqual(expect.stringContaining("monde de la chaleur"));
+    expect(controlerLAtelier({ type: "atelier", vue: [320, 220], corps: [{ id: "p", forme: "disque", x: 50, y: 50, r: 10 }], reglages: [{ cle: "frein", nom: "F" }], alt: "Une patinoire." })).toContainEqual(expect.stringContaining("seulement dans le monde du circuit"));
+    expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "frein", nom: "F", valeurs: [{ nom: "a", valeur: 3 }, { nom: "b", valeur: 500 }] }] }))).toContainEqual(expect.stringContaining("bornes"));
+  });
+  it("vérifie un objectif sur une mesure, sans cible ou avec", () => {
+    const ohm = (objectif, extra = {}) => controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "frein", nom: "Le frein" }], objectif, ...extra }));
+    expect(ohm({ corps: "c", mode: "arreter", mesure: { cle: "intensite", min: 1.95, max: 2.05 } })).toEqual([]);
+    expect(ohm({ corps: "c", mode: "arreter", mesure: { cle: "intensite", min: 2 }, reglages: { frein: 3 } })).toEqual([]);
+    expect(ohm({ corps: "c", mesure: { cle: "temperature", min: 2 } })).toContainEqual(expect.stringContaining("objectif.mesure.cle"));
+    expect(ohm({ corps: "c", mesure: { cle: "intensite" } })).toContainEqual(expect.stringContaining("un « min »"));
+    expect(ohm({ corps: "c", mesure: { cle: "intensite", min: 3, max: 2 } })).toContainEqual(expect.stringContaining("min ≤ max"));
+    expect(ohm({ corps: "c", cible: "nulle", mesure: { cle: "intensite", min: 2 } })).toContainEqual(expect.stringContaining("cible inconnue"));
+    expect(ohm({ corps: "c" })).toContainEqual(expect.stringContaining("cible inconnue"));
+    expect(ohm({ corps: "c", mesure: [{ cle: "intensite", min: 2 }, { cle: "tension", max: 6 }] })).toEqual([]);
+    expect(ohm({ corps: "c", mesure: [{ cle: "intensite", min: 2 }, { cle: "lampe", max: 6 }] })).toContainEqual(expect.stringContaining("objectif.mesure.cle"));
+    expect(ohm({ corps: "c", mesure: [] })).toContainEqual(expect.stringContaining("de une à trois"));
+    expect(controlerLAtelier({ type: "atelier", vue: [320, 220], corps: [{ id: "p", forme: "disque", x: 50, y: 50, r: 10 }], cibles: [{ id: "b", x: 200, y: 50, r: 20 }], objectif: { corps: "p", cible: "b", mesure: { cle: "x", min: 1 } }, alt: "Une patinoire." }))
+      .toContainEqual(expect.stringContaining("seulement dans un monde à curseur"));
+  });
+});

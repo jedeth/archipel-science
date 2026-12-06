@@ -5,7 +5,7 @@
   traîne, le lâche : le corps garde la vitesse du geste, glisse, rebondit sur les bords et
   sur les autres corps, et le téléphone vibre au choc.
 
-  CINQ MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
+  HUIT MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
   freine. Vu de côté (monde: "cote", 7 décembre 2026, pour « La chute ») : la pesanteur tire
   vers le bas, un sol ferme la vue, une planche peut être penchée, un corps peut être tenu en
   l'air jusqu'au bouton « Lâcher », un corps fixe peut avancer tout seul (le bateau) et
@@ -16,7 +16,10 @@
   piston, le ballon, le marcheur sur la neige) et un manomètre qui écrit les mesures. Le monde
   de la chaleur (monde: "chaleur", 9 décembre 2026, pour « Le chaud et le froid ») fait pareil
   avec un thermomètre : la sonde le long d'une barre chauffée, le soleil au-dessus de deux
-  bacs, la molette d'une boîte de molécules qui s'agitent.
+  bacs, la molette d'une boîte de molécules qui s'agitent. Le 10 décembre, trois mondes de plus,
+  chacun dans son fichier de mondes/ et branchés par la même porte : le circuit (l'ampèremètre
+  traîné le long de la boucle, la loi d'Ohm, la facture, le filament, les citrons), l'aimant (la
+  boussole sous le fil, le moteur, la bobine) et l'optique (le foyer, l'image, la lumière).
 
   CE QUE LA FICHE DÉCIDE (voir atelier.js) : les corps, les cibles, les poussées toutes
   prêtes (bouton « Pousser »), les réglages, la trace et son compteur, l'objectif.
@@ -38,6 +41,7 @@
            echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre,
            reglagesDeLaPression, mesuresDeLaPression, nombre, PIXELS_PAR_METRE,
            reglagesDeLaChaleur, mesuresDeLaChaleur, departDuCurseur, plancherDuCurseur, temperatureDeLaBarre, ZERO_ABSOLU } from "./atelier.js";
+  import { MONDES_A_CURSEUR, pointDeLAxe, projeterSurLAxe } from "./mondes/index.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -66,7 +70,13 @@
   // svelte-ignore state_referenced_locally
   const CHALEUR = figure.monde === "chaleur" ? figure.chaleur : null;   // le thermomètre et son curseur, sans moteur non plus
   const MODE_DE_CHALEUR = CHALEUR?.mode ?? null;
-  const CURSEUR = PRESSION !== null || CHALEUR !== null;   // un monde sans moteur : le premier corps est un curseur sur un axe
+  // Les mondes à curseur du 10 décembre (circuit, aimant, optique) : chacun dans son fichier de mondes/,
+  // qui dit ses modes, ses mesures, son axe et son dessin (voir mondes/index.js).
+  const MONDE = MONDES_A_CURSEUR[figure.monde] ?? null;
+  const DONNEE = MONDE !== null ? figure[MONDE.monde] : null;
+  const MODE_DU_MONDE = DONNEE?.mode ?? null;
+  let etatDuMonde = {};          // ce qui y vit entre deux images (l'angle du moteur, la vitesse de l'aimant…), déclaré avant construireLeMonde()
+  const CURSEUR = PRESSION !== null || CHALEUR !== null || MONDE !== null;   // un monde sans moteur : le premier corps est un curseur sur un axe
   let temps = 0;                 // la barre chauffée : les secondes écoulées (le temps y passe plus vite)
   let molecules = [];            // la boîte des grains : { x, y, vx, vy, cx, cy } par molécule
   let pollen = null;             // le grain de pollen : { x, y, vx, vy }
@@ -174,6 +184,11 @@
     tenus = retenus;
     corde = { tiree: 0, montee: 0 };
     curseur = CHALEUR !== null ? departDuCurseur(CHALEUR, choisis()) : 0;
+    // Dans un monde de mondes/, le curseur part de là où la fiche l'a posé, ramené sur son axe.
+    if (MONDE !== null) {
+      etatDuMonde = MONDE.etatDeDepart?.(regleDuMonde(), MODE_DU_MONDE) ?? {};
+      curseur = ajusterLeCurseur(projeterSurLAxe(geometrieDuMonde(), figure.corps[0].x, figure.corps[0].y));
+    }
     temps = 0;
     if (CHALEUR !== null) semerLesMolecules();
     if (CURSEUR) placerLeCurseur();
@@ -208,6 +223,7 @@
   // Un réglage d'angle, de vitesse ou de distance remet tout en place.
   function regler(rang, valeur) {
     choix[rang] = valeur;
+    if (MONDE !== null) curseur = ajusterLeCurseur(curseur);
     if (["angle", "vitesse", "distance"].includes(figure.reglages[rang].cle)) construireLeMonde();
   }
 
@@ -353,9 +369,17 @@
   function choisis() { return Object.fromEntries((figure.reglages ?? []).map((r, rang) => [r.cle, valeursDe(r)[choix[rang]].valeur])); }
   function regle() { return reglagesDeLaPression(PRESSION, choisis()); }
   function regleDeChaleur() { return reglagesDeLaChaleur(CHALEUR, choisis()); }
-  function mesures() { return PRESSION !== null ? mesuresDeLaPression(PRESSION, curseur, choisis()) : mesuresDeLaChaleur(CHALEUR, curseur, choisis(), temps); }
+  function mesures() {
+    if (MONDE !== null) return MONDE.mesures(regleDuMonde(), MODE_DU_MONDE, curseur, etatDuMonde);
+    return PRESSION !== null ? mesuresDeLaPression(PRESSION, curseur, choisis()) : mesuresDeLaChaleur(CHALEUR, curseur, choisis(), temps);
+  }
+  // Un monde de mondes/ : ses nombres réglés, son axe, ses crans.
+  function regleDuMonde() { return MONDE.regler(DONNEE, choisis()); }
+  function geometrieDuMonde() { return MONDE.geometrie(regleDuMonde(), MODE_DU_MONDE); }
+  function ajusterLeCurseur(s) { return MONDE.ajuster ? MONDE.ajuster(regleDuMonde(), MODE_DU_MONDE, s) : s; }
   // L'axe du curseur et les repères du dessin, pour le mode de la figure.
   function geometrieDuCurseur() {
+    if (MONDE !== null) return geometrieDuMonde();
     if (CHALEUR !== null) return geometrieDeLaChaleur();
     const c0 = figure.corps[0], r = regle();
     switch (MODE) {
@@ -379,6 +403,7 @@
   // Jusqu'où le curseur peut aller : nulle part si le vérin est bloqué, si la seringue est
   // pleine d'eau, ou si le marcheur s'est enfoncé dans la neige.
   function bornesDuCurseur() {
+    if (MONDE !== null) return 1;
     const m = mesures();
     if (MODE === "verin" && m.bloque) return 0;
     if (MODE === "seringue" && regle().contenu <= 0) return 0;
@@ -390,8 +415,9 @@
   // Le doigt traîne le curseur : sa position se projette sur l'axe.
   function deplacerLeCurseur(p) {
     const g = geometrieDuCurseur();
-    const ax = g.fin.x - g.depart.x, ay = g.fin.y - g.depart.y, L2 = ax * ax + ay * ay;
     const x = p.x + tenu.dx, y = p.y + tenu.dy;
+    if (MONDE !== null) { curseur = ajusterLeCurseur(projeterSurLAxe(g, x, y)); return; }   // sur un axe ou le long d'un chemin
+    const ax = g.fin.x - g.depart.x, ay = g.fin.y - g.depart.y, L2 = ax * ax + ay * ay;
     const s = L2 > 0 ? ((x - g.depart.x) * ax + (y - g.depart.y) * ay) / L2 : 0;
     curseur = Math.min(bornesDuCurseur(), Math.max(plancher(), s));
   }
@@ -401,6 +427,7 @@
     if (MODE === "seringue" && tenu === null && regle().bouchon > 0 && curseur > 0) curseur = Math.max(0, curseur - dt / 400);
     if (MODE_DE_CHALEUR === "barre") { const r = regleDeChaleur(); temps = Math.min(r.duree, temps + (dt / 1000) * r.vitesse); }
     if (MODE_DE_CHALEUR === "grains") agiterLesMolecules(dt);
+    if (MONDE !== null) MONDE.avancer?.(etatDuMonde, dt, { r: regleDuMonde(), mode: MODE_DU_MONDE, s: curseur, tenu: tenu !== null, g: geometrieDuMonde(), m: mesures() });
     curseur = Math.min(bornesDuCurseur(), Math.max(plancher(), curseur));
   }
   // La boîte des grains : 36 molécules rangées en bas au départ, et le grain de pollen au milieu.
@@ -455,7 +482,8 @@
   function placerLeCurseur() {
     const g = geometrieDuCurseur(), m = mesures();
     const c0 = figure.corps[0];
-    const ici = { x: g.depart.x + curseur * (g.fin.x - g.depart.x), y: g.depart.y + curseur * (g.fin.y - g.depart.y) };
+    const ici = MONDE !== null ? (MONDE.positionDuCurseur?.(g, curseur, MODE_DU_MONDE) ?? pointDeLAxe(g, curseur))
+      : { x: g.depart.x + curseur * (g.fin.x - g.depart.x), y: g.depart.y + curseur * (g.fin.y - g.depart.y) };
     // Dans la neige qui cède, le marcheur descend d'autant plus que la pression dépasse ce qu'elle porte.
     if (MODE === "surface" && m.enfonce) ici.y += Math.min(40, 10 + 30 * Math.log10(m.pression / regle().seuil));
     Body.setPosition(corps[c0.id], ici);
@@ -520,13 +548,17 @@
     const objectif = figure.objectif;
     if (objectif && !atteint) {
       const b = corps[objectif.corps];
-      const cible = positionDeLaCible(figure.cibles.find((c) => c.id === objectif.cible));
-      const dedans = estDansLaCible(b.position, cible);
+      // La cible (facultative quand l'objectif porte sur une mesure), et la mesure exigée.
+      const cibleVisee = objectif.cible !== undefined ? figure.cibles.find((c) => c.id === objectif.cible) : null;
+      const dedans = cibleVisee ? estDansLaCible(b.position, positionDeLaCible(cibleVisee)) : true;
+      const exigees = objectif.mesure === undefined ? [] : Array.isArray(objectif.mesure) ? objectif.mesure : [objectif.mesure];
+      const lu = exigees.length > 0 ? mesures() : null;
+      const mesureTenue = exigees.every((e) => { const v = lu[e.cle]; return typeof v === "number" && (e.min === undefined || v >= e.min - 1e-9) && (e.max === undefined || v <= e.max + 1e-9); });
       const v = vitesse(b);
       const arrete = CURSEUR ? tenu === null : Math.hypot(v.x, v.y) < 0.08;
       // Et les réglages qu'il faut avoir choisis (la seringue bouchée), s'il en exige.
       const regles = Object.entries(objectif.reglages ?? {}).every(([cle, valeur]) => valeurChoisie(cle) === valeur);
-      if (dedans && regles && (objectif.mode !== "arreter" || arrete)) reussir();
+      if (dedans && regles && mesureTenue && (objectif.mode !== "arreter" || arrete)) reussir();
     }
   }
   function reussir() {
@@ -702,7 +734,7 @@
     ctx.beginPath(); ctx.arc(x, y, 3, 0, 2 * Math.PI); ctx.fillStyle = ENCRE; ctx.fill();
     ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
     ctx.fillText(jauge.unite, x, y + R - 9);
-    ctx.fillText(String(jauge.min), x - R + 4, y + R + 10); ctx.fillText(String(jauge.max), x + R - 4, y + R + 10);
+    ctx.fillText(nombre(jauge.min), x - R + 4, y + R + 10); ctx.fillText(nombre(jauge.max), x + R - 4, y + R + 10);
     ctx.restore();
   }
   // Une règle graduée verticale : « pas » pixels par graduation, une étiquette toutes les « toutes » graduations.
@@ -1013,6 +1045,13 @@
   function dessinerLeCurseur(ctx) {
     const g = geometrieDuCurseur(), m = mesures();
     racine.dataset.mesure = m.lignes.join("|");
+    if (MONDE !== null) {
+      MONDE.dessiner(ctx, g, m, {
+        r: regleDuMonde(), mode: MODE_DU_MONDE, s: curseur, etat: etatDuMonde, accent, LARGEUR, HAUTEUR, nom: figure.corps[0].nom,
+        outils: { ecrireLesLignes, ecrireLeNom, fleche, jauge: (contexte, j) => { if (j) dessinerLaJauge(contexte, j); } },
+      });
+      return;
+    }
     if (MODE_DE_CHALEUR === "barre") dessinerLaBarre(ctx, g, m);
     else if (MODE_DE_CHALEUR === "soleil") dessinerLeSoleil(ctx, g, m);
     else if (MODE_DE_CHALEUR === "grains") dessinerLesGrains(ctx, g, m);
