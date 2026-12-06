@@ -40,6 +40,8 @@ import * as boule from "./iles/boule.js";
 import * as bouleSuite from "./iles/boule.suite.js";
 import * as roue from "./iles/roue.js";
 import * as roueSuite from "./iles/roue.suite.js";
+import * as boite from "./iles/boite.js";
+import * as boiteSuite from "./iles/boite.suite.js";
 import * as chute from "./iles/chute.js";
 import * as chuteSuite from "./iles/chute.suite.js";
 import * as pousser from "./iles/pousser.js";
@@ -105,6 +107,7 @@ const FICHIERS = {
   pente: [pente, penteSuite],
   boule: [boule, bouleSuite],
   roue: [roue, roueSuite],
+  boite: [boite, boiteSuite],
   chute: [chute, chuteSuite],
   pousser: [pousser, pousserSuite],
   ciel: [ciel, cielSuite],

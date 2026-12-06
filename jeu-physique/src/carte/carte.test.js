@@ -10,6 +10,7 @@ import { LIGNES, EPISODE, accroche } from "./episodes.js";
 import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
 import { LIGNES_DES_FORMES } from "./lignes-des-formes.js";
 import { LIGNES_DE_L_OCEAN, PICTO_A_VENIR } from "./lignes-de-l-ocean.js";
+import { ILE } from "../ocean/ocean.js";
 import { estEnConstruction, etapesJouables } from "./chantiers.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
@@ -117,7 +118,8 @@ describe("le monde du jeu", () => {
     // les 229 des vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js).
     // Et, depuis le 6 décembre 2026, les 62 des six îles sans étape du primaire.
     // Puis les 71 des sept îles de la mer des machines sans étape du primaire, le même jour.
-    expect(tous).toHaveLength(507);
+    // Et, le 11 décembre 2026, les 21 de la seconde : douze au bout de neuf îles, neuf sur « La boîte noire ».
+    expect(tous).toHaveLength(528);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -185,12 +187,12 @@ describe("le monde du jeu", () => {
 });
 
 describe("les régions de la carte", () => {
-  it("seize régions : les neuf premières îles, les Nombres, les Formes, puis treize régions pour trente-cinq îles", () => {
+  it("seize régions : les neuf premières îles, les Nombres, les Formes, puis treize régions pour trente-six îles", () => {
     expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres", "formes", "inconnue", "hasard", "courbes", "mouvement", "souffle", "etincelle", "ondes", "matiere", "reactions", "fil", "machines", "applications", "atelier"]);
     // Les douze régions du 4 décembre 2026 : chacune porte les îles nouvelles de son archipel.
     const nouvelles = REGIONS.slice(3).map((region) => ilesDeLaRegion(region.cle).map((ile) => ile.cle));
     expect(nouvelles).toEqual([
-      ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
+      ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue", "boite"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
       ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
@@ -230,11 +232,11 @@ describe("les régions de la carte", () => {
     expect(Object.keys(placerLeMonde("portrait").stations)).toHaveLength(68);
     const nombres = placerLeMonde("portrait", "nombres");
     expect(nombres.iles.map((ile) => ile.cle)).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
-    expect(Object.keys(nombres.stations)).toHaveLength(47);
+    expect(Object.keys(nombres.stations)).toHaveLength(51);   // 47, puis quatre étapes de seconde le 11 décembre 2026
     expect("ep1" in nombres.stations).toBe(false);
     const formes = placerLeMonde("portrait", "formes");
     expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(Object.keys(formes.stations)).toHaveLength(30);
+    expect(Object.keys(formes.stations)).toHaveLength(33);    // 30, puis trois étapes de seconde le 11 décembre 2026
     expect("parts1" in formes.stations).toBe(false);
   });
 
@@ -276,8 +278,9 @@ describe("l'archipel « Les Nombres »", () => {
   const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
   const ppcm = (a, b) => (a * b) / pgcd(a, b);
 
-  it("six îles, quarante-sept étapes, chaque île porte le nom de sa ligne", () => {
-    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 7, 8, 8, 8, 8]);
+  it("six îles, cinquante et une étapes, chaque île porte le nom de sa ligne", () => {
+    // 47 étapes, puis quatre de la seconde le 11 décembre 2026 : zero8, zero9, recette9, racine9.
+    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 9, 9, 8, 8, 9]);
     for (const ligne of LIGNES_DES_NOMBRES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -297,8 +300,12 @@ describe("l'archipel « Les Nombres »", () => {
       expect(estEnConstruction(ligne.episodes[0].id), ligne.cle).toBe(false);
       expect(etats[ligne.episodes[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes.slice(1)) expect(etats[episode.id], episode.id).toBe("envue");
-      // Depuis le 10 décembre 2026, les étapes du collège aussi : les six îles se jouent jusqu'au bout.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(false);
+      // Depuis le 10 décembre 2026, les étapes du collège aussi : les six îles se jouent jusqu'à la
+      // dernière étape du collège. Celles de la seconde (11 décembre 2026) attendent.
+      const niveau = (episode) => ILE[ligne.cle].etapes[Number(episode.id.replace(ligne.cle, "")) - 1].niveau;
+      const duCollege = ligne.episodes.filter((episode) => niveau(episode) === "C");
+      expect(estEnConstruction(duCollege.at(-1).id), ligne.cle).toBe(false);
+      for (const episode of ligne.episodes.filter((e) => niveau(e) === "L")) expect(estEnConstruction(episode.id), episode.id).toBe(true);
     }
   });
 
@@ -421,9 +428,10 @@ describe("l'archipel « Les Nombres »", () => {
 describe("l'archipel « Les Formes »", () => {
   const resume = (nom) => EPISODE[nom].resume;
 
-  it("trois îles, trente étapes, chaque île porte le nom de sa ligne", () => {
+  it("trois îles, trente-trois étapes, chaque île porte le nom de sa ligne", () => {
+    // 30 étapes, puis trois de la seconde le 11 décembre 2026 : compas12, tresor11, tresor12.
     expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([11, 9, 10]);
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([12, 9, 12]);
     for (const ligne of LIGNES_DES_FORMES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -543,10 +551,11 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   const NOUVELLES = REGIONS.slice(3).map((region) => region.cle);
   const cles = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
 
-  it("trente-cinq îles, 362 étapes, chaque île porte le nom de sa ligne et sa région", () => {
-    // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire).
-    expect(LIGNES_DE_L_OCEAN).toHaveLength(35);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(362);
+  it("trente-six îles, 376 étapes, chaque île porte le nom de sa ligne et sa région", () => {
+    // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire) ;
+    // « La boîte noire » et ses neuf étapes le 11, avec cinq étapes de seconde au bout du robot, des dés, du sondage et du python.
+    expect(LIGNES_DE_L_OCEAN).toHaveLength(36);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(376);
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -571,7 +580,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
 
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
-    const SANS_PRIMAIRE = ["pente", "roue", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    const SANS_PRIMAIRE = ["pente", "roue", "boite", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {

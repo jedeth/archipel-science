@@ -85,7 +85,7 @@ try:
         barre.locator("button", has_text="Océan").click()
         page.wait_for_timeout(600)
         print("  l'océan s'ouvre sur les quatre mers :", "Les quatre mers" in texte() and page.locator("button.mer").count() == 4)
-        print("  le compte des îles :", "82 îles sont prévues. 38 ont déjà leur nom, leurs étapes et leurs cartes. 16 sont dessinées sur la carte du jeu, et on joue déjà sur 8." in texte())
+        print("  le compte des îles :", "83 îles sont prévues. 52 ont déjà leur nom, leurs étapes et leurs cartes. 52 sont dessinées sur la carte du jeu, et on joue déjà sur 38." in texte())
         print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 259" in texte())
         print("  deux mers ouvertes, deux dans la brume :", page.locator("button.mer.fermee").count() == 2)
         print("  pas de fil d'Ariane tout en haut :", page.locator("nav.fil").count() == 0)

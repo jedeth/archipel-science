@@ -21,7 +21,9 @@
   trois fichiers enregistrés sont bien ceux que la fabrique écrirait aujourd'hui.
 
   QUELLES ÎLES ? Celles qui ont au moins une carte prête (toutes celles du primaire, et
-  celles du collège écrites au cran 2), et celles qui sont déjà dans le jeu. Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
+  celles du collège écrites au cran 2), celles qui sont déjà dans le jeu, et celles que la
+  source marque « preparee » (une île du lycée sans carte encore : « La boîte noire », 11 décembre
+  2026). Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
   sont des îles « dans la brume ».
 */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -105,7 +107,7 @@ export function fabriquer() {
         pretes.push([i + 1, carte, niveau]);
       });
     }
-    if (!ile.deja && pretes.length === 0) {
+    if (!ile.deja && pretes.length === 0 && !ile.preparee) {
       brume[ile.arch] = (brume[ile.arch] ?? 0) + 1;
       continue;
     }

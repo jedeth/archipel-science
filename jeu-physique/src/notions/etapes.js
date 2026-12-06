@@ -7,7 +7,8 @@
   déduisent (notions.js, voisinesDeLEtape).
 
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
-  4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire), 528 depuis le 11 (la seconde en
+  maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -96,6 +97,8 @@ export const ETAPES = {
   zero5: ["soustraction-relatifs"],
   zero6: ["oppose-distance-zero"],
   zero7: ["regle-des-signes"],
+  zero8: ["intervalles", "nombres-reels"],
+  zero9: ["valeur-absolue", "oppose-distance-zero"],
 
   // ---- La même recette
   recette1: ["proportionnalite"],
@@ -106,6 +109,7 @@ export const ETAPES = {
   recette6: ["evolutions-successives"],
   recette7: ["grandeur-quotient", "vitesse-positions"],
   recette8: ["fonction-lineaire", "courbe-d-une-fonction"],
+  recette9: ["taux-d-evolution", "evolutions-successives"],
 
   // ---- Les briques
   briques1: ["multiples-diviseurs", "multiplication"],
@@ -136,6 +140,7 @@ export const ETAPES = {
   racine6: ["simplifier-racine"],
   racine7: ["racine-d-une-somme"],
   racine8: ["construire-racines", "theoreme-pythagore"],
+  racine9: ["ensembles-de-nombres", "nombres-reels", "decimaux"],
 
   // ---- La balance
   balance1: ["nombre-inconnu"],
@@ -145,7 +150,7 @@ export const ETAPES = {
   balance5: ["inequations"],
   balance6: ["systeme-deux-equations"],
   balance7: ["systeme-graphique"],
-  balance8: ["second-degre"],
+  balance8: ["equation-x2-egal-a", "second-degre"],   // en seconde, x² = a ; en première, le trinôme
   balance9: ["somme-produit-racines"],
 
   // ---- Le robot
@@ -159,6 +164,8 @@ export const ETAPES = {
   robot8: ["implication-reciproque", "contraposee"],
   robot9: ["recurrence"],
   robot10: ["fonctions-programmation"],
+  robot11: ["ensembles"],
+  robot12: ["quantificateurs", "implication-reciproque"],
 
   // ---- Règle et compas
   compas1: ["cercle-report-longueur"],
@@ -172,6 +179,7 @@ export const ETAPES = {
   compas9: ["pavages"],
   compas10: ["triangle-rectangle-cercle"],
   compas11: ["triangles-semblables"],
+  compas12: ["projete-orthogonal", "theoreme-pythagore"],
 
   // ---- Le plein et le creux
   plein1: ["perimetre-aire", "unites-longueur"],
@@ -195,6 +203,8 @@ export const ETAPES = {
   tresor8: ["produit-scalaire"],
   tresor9: ["equation-cercle"],
   tresor10: ["droites-plans-espace"],
+  tresor11: ["coordonnees-vecteur", "produit-vecteur-reel", "theoreme-pythagore"],
+  tresor12: ["equation-cartesienne-droite", "colinearite"],
 
   // ---- Les dés
   des1: ["vocabulaire-hasard"],
@@ -207,6 +217,7 @@ export const ETAPES = {
   des8: ["denombrement"],
   des9: ["loi-binomiale"],
   des10: ["esperance", "variance-ecart-type-aleatoire"],
+  des11: ["evenements-union-intersection", "compter-les-cas"],
 
   // ---- Le sondage
   sondage1: ["recueillir-donnees"],
@@ -217,6 +228,7 @@ export const ETAPES = {
   sondage6: ["dispersion"],
   sondage7: ["correlation-causalite"],
   sondage8: ["echantillon-marge-erreur"],
+  sondage9: ["fluctuation-echantillonnage", "frequences-stabilisation"],
 
   // ---- Les escaliers
   escaliers1: ["regle-d-une-suite"],
@@ -449,6 +461,7 @@ export const ETAPES = {
   python9: ["modules-bibliotheques"],
   python10: ["tests-logiciels"],
   python11: ["relire-le-code-d-une-ia"],
+  python12: ["simulation-aleatoire", "listes", "boucles"],
 
   // ---- Le robot qui sort de l'écran
   mbot1: ["moteurs-duree-vitesse"],
@@ -471,6 +484,17 @@ export const ETAPES = {
   roue1: ["sinus-hauteur", "cosinus-sinus-triangle"], roue2: ["radian"], roue3: ["cercle-trigonometrique"], roue4: ["valeurs-remarquables"],
   roue5: ["cos2-sin2"], roue6: ["fonction-periodique"], roue7: ["amplitude-periode-phase"], roue8: ["derivee-sin-cos"],
   roue9: ["nombre-i", "multiplier-c-est-tourner"],
+
+  // ---- La boîte noire (les fonctions, une île de la seconde, 11 décembre 2026)
+  boite1: ["image-antecedent", "notion-fonction"],
+  boite2: ["courbe-d-une-fonction", "image-antecedent"],
+  boite3: ["resolution-graphique", "fonction-affine", "dichotomie-numerique"],   // le point de croisement s'encadre en coupant en deux
+  boite4: ["variations"],
+  boite5: ["fonction-carre-inverse"],
+  boite6: ["fonction-cube-racine", "racine-carree"],
+  boite7: ["parite-fonction"],
+  boite8: ["tableau-de-signes", "fonction-affine", "equation-produit-nul"],
+  boite9: ["modeliser-par-une-fonction", "notion-fonction"],
   // ---- Le grand tableau
   tableau1: ["atome-presque-vide"], tableau2: ["numero-atomique"], tableau3: ["classification-periodique"], tableau4: ["elements-predits"],
   tableau5: ["familles-d-elements"], tableau6: ["test-de-flamme"], tableau7: ["couches-electroniques"], tableau8: ["regle-de-l-octet-ions"],

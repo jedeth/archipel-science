@@ -41,7 +41,7 @@ const ARCHIPELS = {
   inconnue:  { nom: "L'Inconnue", k: "#d1495b", boite: [30, 358, 400, 498], champ: "maths" },
   hasard:    { nom: "Le Hasard", k: "#c2408c", boite: [440, 358, 675, 498], champ: "maths" },
   ondes:     { nom: "Les Ondes et la Lumière", k: "#2b78c5", boite: [720, 358, 1090, 498], champ: "physique" },
-  courbes:   { nom: "Les Courbes", k: "#5b6ee1", boite: [30, 516, 520, 656], champ: "maths" },
+  courbes:   { nom: "Les Courbes", k: "#5b6ee1", boite: [30, 516, 580, 656], champ: "maths" },
   matiere:   { nom: "La Matière", k: "#0e9aa7", boite: [600, 516, 1090, 656], champ: "chimie" },
   reactions: { nom: "Les Réactions", k: "#8e3fb5", boite: [600, 674, 1250, 814], champ: "chimie" },
 };
@@ -54,7 +54,7 @@ const POS = {
   parentheses: [95, 426], balance: [215, 426], robot: [335, 426],
   des: [500, 426], sondage: [615, 426],
   vague: [785, 426], rayon: [905, 426], grains: [1025, 426],
-  escaliers: [95, 584], pente: [215, 584], boule: [335, 584], roue: [455, 584],
+  escaliers: [85, 584], pente: [195, 584], boule: [305, 584], roue: [415, 584], boite: [525, 584],
   eau: [665, 584], tri: [785, 584], tableau: [905, 584], coeur: [1025, 584],
   labo: [660, 742], douzaine: [768, 742], chou: [876, 742], rouille: [984, 742], carbone: [1092, 742], vite: [1200, 742],
 };

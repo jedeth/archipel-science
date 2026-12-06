@@ -254,7 +254,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("zero"),
-    chemin: "*DGDG*DGDG*DGDG*DGDG*DGDG*DGDG*",
+    chemin: "*DGDG*DGDG*DGDG*DGDG*DGDG*DGDG*DGDG*DGDG*",
     sol: "banquise",
     graine: 43,
     arbres: ["conifere", "rocher"],
@@ -276,7 +276,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("recette"),
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*",
     sol: "prairie",
     graine: 47,
     arbres: ["arbre", "saule"],
@@ -335,13 +335,15 @@ const DESCRIPTIONS = [
   {
     // LE CÔTÉ DU CARRÉ : une île de sable. Le sentier s'enroule en spirale carrée et finit au
     // centre. Un bassin carré, dont on cherche le côté, et une corde tendue en triangle.
+    // La neuvième étape (la seconde, 11 décembre 2026) part de la sixième, hors de la spirale :
+    // il n'y avait plus de place au centre.
     cle: "racine",
     region: "nombres",
     nom: "Le côté du carré",
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("racine"),
-    chemin: "*dd*DD*DD*GG*GG*gg*dd*",
+    chemin: "*dd*DD*DD*GG*GG*(gg*dd*)DD*",
     sol: "sable",
     graine: 61,
     arbres: ["palmier"],
@@ -365,7 +367,7 @@ const DESCRIPTIONS = [
     couleur: "#a9522a",          // la terre cuite de l'archipel, plus sombre que l'orangé des Nombres
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("compas"),
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*",
     sol: "prairie",
     graine: 84,
     arbres: ["arbre"],
@@ -407,7 +409,7 @@ const DESCRIPTIONS = [
     couleur: "#a9522a",
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("tresor"),
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*",
     sol: "herbe",
     plage: true,
     graine: 73,
@@ -601,17 +603,19 @@ export const DISPOSITIONS = {
   nombres: {
     portrait: {
       largeur: 384,
-      hauteur: 2600,
-      places: { parts: [36, 44], zero: [84, 366], recette: [48, 858], briques: [72, 1326], geants: [60, 1734], racine: [24, 2262] },
-      etiquettes: { parts: [192, 322], zero: [192, 812], recette: [192, 1280], briques: [192, 1688], geants: [192, 2216], racine: [192, 2564] },
-      nuages: [[60, 40, 0.8], [330, 420, 0.75], [44, 900, 0.8], [338, 1380, 0.75], [40, 1800, 0.8], [340, 2300, 0.7]],
-      bateaux: [[352, 330], [40, 700], [350, 1250], [36, 1640], [352, 2180]],
+      // Recalculée le 11 décembre 2026 : « Sous zéro », « La même recette » et « Le côté du carré »
+      // ont reçu leurs étapes de seconde, et grandi.
+      hauteur: 2700,
+      places: { parts: [36, 44], zero: [84, 362], recette: [48, 956], briques: [72, 1454], geants: [60, 1856], racine: [24, 2378] },
+      etiquettes: { parts: [192, 318], zero: [192, 912], recette: [192, 1410], briques: [192, 1812], geants: [192, 2334], racine: [192, 2664] },
+      nuages: [[60, 40, 0.8], [330, 416, 0.75], [44, 1000, 0.8], [338, 1510, 0.75], [40, 1920, 0.8], [340, 2420, 0.7]],
+      bateaux: [[352, 326], [40, 800], [350, 1380], [36, 1760], [352, 2300]],
     },
     paysage: {
       largeur: 1500,
-      hauteur: 660,
+      hauteur: 710,
       places: { parts: [24, 30], racine: [12, 334], zero: [372, 110], recette: [620, 120], briques: [940, 150], geants: [1212, 80] },
-      etiquettes: { parts: [180, 304], racine: [180, 632], zero: [480, 554], recette: [764, 540], briques: [1060, 510], geants: [1344, 560] },
+      etiquettes: { parts: [180, 304], racine: [180, 620], zero: [480, 660], recette: [764, 574], briques: [1060, 508], geants: [1344, 558] },
       nuages: [[440, 50, 1.0], [860, 70, 0.8], [1140, 40, 0.8]],
       bateaux: [[610, 600], [930, 590], [1200, 620]],
     },
@@ -621,17 +625,19 @@ export const DISPOSITIONS = {
   formes: {
     portrait: {
       largeur: 384,
-      hauteur: 1110,
-      places: { compas: [24, 44], plein: [24, 450], tresor: [36, 784] },
-      etiquettes: { compas: [192, 406], plein: [192, 740], tresor: [192, 1074] },
-      nuages: [[60, 40, 0.8], [336, 440, 0.75], [44, 790, 0.8]],
-      bateaux: [[352, 410], [36, 744], [352, 1078]],
+      // Recalculée le 11 décembre 2026 : « Règle et compas » et « La carte au trésor » ont reçu
+      // leurs étapes de seconde, et grandi.
+      hauteur: 1170,
+      places: { compas: [24, 44], plein: [24, 458], tresor: [36, 788] },
+      etiquettes: { compas: [192, 414], plein: [192, 744], tresor: [192, 1134] },
+      nuages: [[60, 40, 0.8], [336, 448, 0.75], [44, 794, 0.8]],
+      bateaux: [[352, 418], [36, 748], [352, 1138]],
     },
     paysage: {
       largeur: 1100,
       hauteur: 470,
-      places: { compas: [24, 50], plein: [384, 122], tresor: [752, 122] },
-      etiquettes: { compas: [192, 410], plein: [552, 410], tresor: [908, 410] },
+      places: { compas: [24, 44], plein: [384, 128], tresor: [752, 68] },
+      etiquettes: { compas: [192, 414], plein: [552, 414], tresor: [908, 414] },
       nuages: [[470, 60, 1.0], [900, 50, 0.8]],
       bateaux: [[372, 440], [738, 436]],
     },

@@ -23,4 +23,6 @@ export const RESUMES = {
   python10: "Ta fonction calcule un prix après réduction. Elle a l'air juste : tu l'as essayée une fois. Et si le prix vaut 0, ou la réduction 100 % ? Écris d'avance les réponses attendues, et laisse le programme se vérifier tout seul.",
   // Étape 11, « Relire le code d'une IA »
   python11: "Une IA t'a écrit vingt lignes en trois secondes. Elles sont propres, bien rangées, et le programme tourne. Est-ce pour autant qu'il fait ce que tu voulais ? Lis chaque ligne, cherche l'erreur qui s'y est glissée, et corrige-la.",
+  // Étape 12, « Le dé dans la machine » (la seconde, 11 décembre 2026)
+  python12: "Personne n'a mille dés sous la main. En Python, une ligne en lance mille, une autre compte les six. Écris le programme, lance-le dix fois : trouves-tu toujours le même nombre de six ? Autour de quelle valeur les résultats se rangent-ils ?",
 };

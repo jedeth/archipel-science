@@ -1108,3 +1108,32 @@ maintenant bleue), et les points posés sur l'axe étaient coupés par le bord d
 Comptes : 172 étapes du moule, 178 construites, 234 jouables, 106 sur les dernières îles de
 l'océan, 170 à refaire, 173 validables ; 3 016 essais. **Pas en ligne** : la mise en ligne
 attend l'accord de Jérôme.
+
+## 35. Le 11 décembre 2026, soir : la seconde, en maths d'abord
+
+**Demande de Jérôme** : « Laisse le robot de côté et prépare toutes les routes, îles et parcours du
+niveau lycée pour la seconde en commençant par les maths. Je regarderai demain matin. » Fait et
+poussé, **pas en ligne**. Le détail est dans `SECONDE.md`, à la racine. En bref :
+
+- **Les îles.** Une île nouvelle, « La boîte noire » (les fonctions, archipel Les Courbes, clé
+  `boite`, neuf étapes du lycée) : aucune île ne portait le plus gros chapitre de seconde. Douze
+  étapes du lycée au bout du sentier de neuf îles (zero8, zero9, racine9, recette9, tresor11,
+  tresor12, compas12, des11, sondage9, robot11, robot12, python12). Une île sans carte reste sur la
+  carte si sa source dit `preparee: true` (la fabrique la mettait dans la brume). 528 étapes, 52
+  îles, 36 lignes de l'océan ; les dispositions à la main des Nombres et des Formes recalculées.
+- **Les routes.** Treize liens entre îles écrits dans le parcours avec leur phrase, à verser dans
+  `LIENS` quand les deux étapes se joueront.
+- **Le parcours.** `src/parcours/seconde-maths.js` : onze chapitres dans l'ordre du programme de
+  2019, 75 étapes sur seize îles (38 se jouent, 13 attendent leur fiche du collège, 24 sont à
+  construire pour le lycée). `parcours.js` : `classeDeLEtape` (le cycle de la notion principale),
+  `notionsNonCouvertes`, `controlerLesParcours`. L'essai exige que toute notion de seconde en maths
+  soit touchée. Rien dans le jeu ne lit encore le parcours.
+- **La carte des notions.** Dix-huit notions de seconde ajoutées, trois cycles corrigés
+  (`ensembles` et `quantificateurs` en seconde, `tangente` en première), `balance8` vise x² = a.
+- **La physique-chimie et la SNT** : inventaire seulement (`SECONDE.md` § 6) : trois étapes de
+  physique à créer (vecteur vitesse, énergie de changement d'état, décibels), trois thèmes de SNT
+  sans île (réseaux sociaux, localisation, photographie numérique).
+
+Comptes : 3 050 essais. Photos : `essais/vues/seconde-*.png`. **À décider par Jérôme** : la forme
+des étapes du lycée, l'affichage de la classe, l'ordre des chantiers (cartes de seconde, fiches du
+collège manquantes, physique-chimie), et le nom de l'île.

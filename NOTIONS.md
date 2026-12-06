@@ -103,6 +103,10 @@ se vide) : même courbe.
 
 ## 6. Ce qui vient ensuite
 
+Note du 11 décembre 2026 : la **troisième couche** a son premier fichier, `jeu-physique/src/parcours/`
+(le parcours de la seconde en maths, `SECONDE.md`). Dix-huit notions de seconde ajoutées à `maths.js`,
+trois cycles corrigés (`ensembles`, `quantificateurs` en seconde ; `tangente` en première).
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. **Le jeu lit la carte** : sur la fiche d'une île, les étapes voisines déduites ; sur la

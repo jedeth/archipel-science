@@ -8,6 +8,9 @@
   Le grand tableau, La douzaine du chimiste, La rouille et la pile, Les chaînes de carbone) :
   une île peut s'ouvrir au collège, a décidé Jérôme, « ce jeu n'interdit pas des découvertes
   hors niveau ». Toutes leurs étapes sont en construction (voir chantiers.js).
+  UNE ÎLE DE PLUS LE 11 DÉCEMBRE 2026, pour la seconde : La boîte noire (les fonctions), toutes
+  ses étapes du lycée en construction. Le même jour, douze étapes du lycée s'ajoutent au bout du
+  sentier de neuf îles (voir SECONDE.md).
 
   Ce fichier ne contient que des descriptions, lues par monde.js qui fabrique les îles.
   Mêmes champs que les descriptions de monde.js, sauf « episodes » : monde.js l'ajoute,
@@ -56,7 +59,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le robot",
     couleur: "#d1495b",
     couleurDuTexte: "#a12c3d",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*",
     sol: "pave",
     graine: 103,
     arbres: ["arbre", "rocher"],
@@ -69,13 +72,14 @@ export const ILES_DE_L_OCEAN = [
   },
   {
     // LES DÉS : deux rangées de cinq étapes, comme deux lancers posés sur la table.
-    // Une cabane où l'on joue, un puits.
+    // Une cabane où l'on joue, un puits. La onzième étape (la seconde, 11 décembre 2026) part
+    // de la sixième, au bout de la première rangée : l'île ne devait pas s'élargir.
     cle: "des",
     region: "hasard",
     nom: "Les dés",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*Gg*",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*(Gg*Gg*Gg*Gg*)DGG*",
     sol: "prairie",
     graine: 107,
     arbres: ["arbre", "saule"],
@@ -94,7 +98,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le sondage",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*",
     sol: "herbe",
     graine: 109,
     arbres: ["arbre", "conifere"],
@@ -181,6 +185,26 @@ export const ILES_DE_L_OCEAN = [
     reperes: [
       { dessin: "rose", ancre: [0, 3], cases: [[0, 3]] },
       { dessin: "ballon", ancre: [-15, -18], cases: [[-15, -18]] },
+    ],
+  },
+  {
+    // LA BOÎTE NOIRE : une île de la seconde (11 décembre 2026), sans étape du primaire ni du
+    // collège. Le sentier entre et sort en lacets inégaux, comme des nombres qui passent dans la
+    // machine. Une usine pour la machine, une tour d'où l'on voit la courbe entière.
+    cle: "boite",
+    region: "courbes",
+    nom: "La boîte noire",
+    couleur: "#5262cf",
+    couleurDuTexte: "#3b47a3",
+    chemin: "*ddd*ggg*dd*gg*ddd*ggg*dd*gg*",
+    sol: "prairie",
+    graine: 211,
+    arbres: ["arbre", "conifere"],
+    bosquet: 0.25,
+    collines: 0.12,
+    reperes: [
+      { dessin: "usine", ancre: [2, -2], cases: [[2, -2], [2, -3]] },
+      { dessin: "tour", ancre: [-12, -12], cases: [[-12, -12]] },
     ],
   },
   {
@@ -635,7 +659,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le python",
     couleur: "#278f5c",
     couleurDuTexte: "#1b6b44",
-    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*ddg*",
+    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*ddg*ggd*",
     sol: "prairie",
     graine: 199,
     arbres: ["palmier", "saule", "arbre"],

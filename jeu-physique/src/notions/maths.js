@@ -50,6 +50,10 @@ export const MATHS = [
   ["simplifier-racine", "Simplifier une racine : √50 = 5√2", "nombres", "C4", ["racine-carree"]],
   ["racine-d-une-somme", "√(a + b) n'est pas √a + √b", "nombres", "C4", ["racine-carree"]],
   ["nombres-reels", "Les nombres réels : la droite sans trou", "nombres", "2de", ["irrationalite-racine-2"]],
+  // La seconde (11 décembre 2026) : les familles de nombres, les intervalles, la valeur absolue.
+  ["ensembles-de-nombres", "Les familles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ, emboîtées", "nombres", "2de", ["nombres-reels", "fraction-part"]],
+  ["intervalles", "Les intervalles : tous les nombres entre deux crochets", "nombres", "2de", ["nombres-reels"]],
+  ["valeur-absolue", "La valeur absolue : la distance, sans le signe", "nombres", "2de", ["oppose-distance-zero"]],
 
   // ---- La proportionnalité
   ["proportionnalite", "Reconnaître une situation de proportionnalité", "proportionnalite", "C3", ["multiplication"]],
@@ -58,6 +62,7 @@ export const MATHS = [
   ["produit-en-croix", "La quatrième proportionnelle, le produit en croix", "proportionnalite", "C4", ["coefficient-proportionnalite"]],
   ["pourcentage", "Appliquer un pourcentage", "proportionnalite", "C4", ["fraction-d-une-quantite"]],
   ["evolutions-successives", "Enchaîner deux évolutions : les soldes qui mentent", "proportionnalite", "C4", ["pourcentage"]],
+  ["taux-d-evolution", "Taux d'évolution, coefficient multiplicateur, évolution réciproque", "proportionnalite", "2de", ["evolutions-successives"]],
   ["grandeur-quotient", "Les grandeurs quotients : vitesse moyenne, débit, prix au kilo", "proportionnalite", "C4", ["proportionnalite"]],
   ["fonction-lineaire", "La fonction linéaire : une droite qui passe par zéro", "proportionnalite", "C4", ["coefficient-proportionnalite", "courbe-d-une-fonction"]],
 
@@ -98,6 +103,7 @@ export const MATHS = [
   ["inconnue-des-deux-cotes", "L'inconnue des deux côtés de la balance", "equations", "C4", ["equation-premier-degre"]],
   ["mise-en-equation", "Mettre un problème en équation", "equations", "C4", ["equation-premier-degre"]],
   ["inequations", "Les inéquations : la balance penchée", "equations", "C4", ["equation-premier-degre"]],
+  ["equation-x2-egal-a", "x² = a : deux solutions, une ou zéro", "equations", "2de", ["racine-carree", "equation-produit-nul"]],
   ["systeme-deux-equations", "Deux inconnues, deux équations", "equations", "2de", ["inconnue-des-deux-cotes"]],
   ["systeme-graphique", "Résoudre un système par le dessin : deux droites se croisent", "equations", "2de", ["systeme-deux-equations", "equation-droite"]],
   ["second-degre", "L'équation du second degré : deux solutions, une ou zéro", "equations", "1re", ["forme-canonique"]],
@@ -116,6 +122,7 @@ export const MATHS = [
   ["pavages", "Les pavages : le sol sans trou", "geometrie", "C4", ["translation-rotation"]],
   ["theoreme-pythagore", "Le théorème de Pythagore : le carré de la diagonale", "geometrie", "C4", ["carres-parfaits", "racine-carree"]],
   ["triangle-rectangle-cercle", "Le triangle rectangle et son cercle", "geometrie", "C4", ["mediatrice"]],
+  ["projete-orthogonal", "Le projeté orthogonal : l'ombre au pied du mur", "geometrie", "2de", ["theoreme-pythagore"]],
   ["theoreme-thales", "Le théorème de Thalès : l'ombre de la pyramide", "geometrie", "C4", ["proportionnalite"]],
   ["triangles-semblables", "Triangles semblables et homothéties : la photocopieuse", "geometrie", "C4", ["theoreme-thales"]],
   ["demonstration-geometrique", "Prouver avec une figure : un million d'essais ne font pas une preuve", "geometrie", "C4", ["somme-angles-triangle"]],
@@ -144,6 +151,9 @@ export const MATHS = [
   ["milieu-distance-repere", "Le milieu et la distance dans un repère", "reperes", "2de", ["reperage-plan", "theoreme-pythagore"]],
   ["equation-droite", "L'équation d'une droite : la pente du toit", "reperes", "2de", ["fonction-affine"]],
   ["colinearite", "Colinéarité et droites parallèles : les rails", "reperes", "2de", ["somme-vecteurs"]],
+  ["coordonnees-vecteur", "Les coordonnées d'un vecteur, et sa longueur", "reperes", "2de", ["vecteur-deplacement", "theoreme-pythagore"]],
+  ["produit-vecteur-reel", "Multiplier un vecteur par un nombre : la flèche étirée", "reperes", "2de", ["somme-vecteurs"]],
+  ["equation-cartesienne-droite", "L'équation cartésienne d'une droite, et son vecteur directeur", "reperes", "2de", ["equation-droite", "colinearite"]],
   ["produit-scalaire", "Le produit scalaire : l'équerre invisible", "reperes", "1re", ["somme-vecteurs", "cosinus-sinus-triangle"]],
   ["equation-cercle", "L'équation d'un cercle", "reperes", "1re", ["milieu-distance-repere"]],
   ["droites-plans-espace", "Droites et plans de l'espace : un étage de plus", "reperes", "Tle", ["colinearite"]],
@@ -154,6 +164,13 @@ export const MATHS = [
   ["fonction-affine", "La fonction affine : une droite qui ne passe pas par zéro", "fonctions", "C4", ["fonction-lineaire"]],
   ["fonction-carre-inverse", "Les fonctions carré et inverse", "fonctions", "2de", ["courbe-d-une-fonction"]],
   ["variations", "Croissante, décroissante : le tableau de variations", "fonctions", "2de", ["courbe-d-une-fonction"]],
+  // La seconde (11 décembre 2026) : l'île « La boîte noire ».
+  ["image-antecedent", "Image et antécédent : ce qui sort, ce qui est entré", "fonctions", "2de", ["notion-fonction"]],
+  ["resolution-graphique", "Résoudre avec la courbe : f(x) = k, f(x) < g(x)", "fonctions", "2de", ["courbe-d-une-fonction"]],
+  ["fonction-cube-racine", "Les fonctions cube et racine carrée", "fonctions", "2de", ["fonction-carre-inverse"]],
+  ["parite-fonction", "Fonction paire, fonction impaire : la courbe dans le miroir", "fonctions", "2de", ["courbe-d-une-fonction"]],
+  ["tableau-de-signes", "Le tableau de signes : le signe d'un produit, d'un quotient", "fonctions", "2de", ["fonction-affine", "equation-produit-nul"]],
+  ["modeliser-par-une-fonction", "Modéliser une situation par une fonction : la courbe qui raconte", "fonctions", "2de", ["notion-fonction"]],
   ["croissance-explosive", "Une croissance qui s'emballe : la rumeur, les plis de la feuille", "fonctions", "C3", ["doublement"]],
   ["croissance-exponentielle", "La croissance exponentielle : les intérêts des intérêts", "fonctions", "C4", ["croissance-explosive", "pourcentage"]],
   ["temps-de-doublement", "Le temps de doublement", "fonctions", "C4", ["croissance-exponentielle"]],
@@ -176,7 +193,7 @@ export const MATHS = [
 
   // ---- L'analyse
   ["vitesse-instantanee", "Vitesse moyenne et vitesse à un instant : le compteur", "analyse", "C4", ["grandeur-quotient"]],
-  ["tangente", "La tangente : le zoom qui redresse", "analyse", "2de", ["courbe-d-une-fonction"]],
+  ["tangente", "La tangente : le zoom qui redresse", "analyse", "1re", ["courbe-d-une-fonction"]],   // le programme la nomme en première, avec le nombre dérivé (cycle corrigé le 11 décembre 2026)
   ["nombre-derive", "Le nombre dérivé : le nombre de la pente", "analyse", "1re", ["tangente", "vitesse-instantanee"]],
   ["fonction-derivee", "La fonction dérivée : la courbe des pentes", "analyse", "1re", ["nombre-derive"]],
   ["signe-derivee", "Le signe de la dérivée et les variations", "analyse", "1re", ["fonction-derivee", "variations"]],
@@ -211,6 +228,8 @@ export const MATHS = [
   ["frequences-stabilisation", "Mille lancers : les fréquences se stabilisent", "probabilites", "C4", ["equiprobabilite"]],
   ["compter-les-cas", "Compter les cas : le sept gagne avec deux dés", "probabilites", "C4", ["equiprobabilite"]],
   ["arbres-probabilites", "Les arbres de probabilités", "probabilites", "2de", ["compter-les-cas", "multiplication-fractions"]],
+  ["evenements-union-intersection", "Événements : le contraire, « ou bien », « et aussi »", "probabilites", "2de", ["compter-les-cas"]],
+  ["simulation-aleatoire", "Simuler le hasard : mille lancers sans dé", "probabilites", "2de", ["frequences-stabilisation", "boucles"]],
   ["independance", "L'indépendance : la pièce sans mémoire", "probabilites", "1re", ["arbres-probabilites"]],
   ["probabilites-conditionnelles", "Les probabilités conditionnelles : les trois portes", "probabilites", "1re", ["arbres-probabilites"]],
   ["formule-de-bayes", "La formule de Bayes : ce que je sais change tout", "probabilites", "Tle", ["probabilites-conditionnelles"]],
@@ -228,6 +247,7 @@ export const MATHS = [
   ["moyenne-ou-mediane", "Moyenne ou médiane : le milliardaire entre dans le café", "statistiques", "C4", ["moyenne", "mediane"]],
   ["lire-un-graphique", "Lire un graphique avec méfiance", "statistiques", "C3", ["recueillir-donnees"]],
   ["dispersion", "Étendue, quartiles, écart-type : serrés ou éparpillés", "statistiques", "2de", ["mediane"]],
+  ["fluctuation-echantillonnage", "La fluctuation d'échantillonnage : cent pièces, cent résultats", "statistiques", "2de", ["frequences-stabilisation", "dispersion"]],
   ["correlation-causalite", "Une corrélation n'est pas une cause", "statistiques", "2de", ["lire-un-graphique"]],
   ["echantillon-marge-erreur", "Échantillon et marge d'erreur : mille personnes pour un pays", "statistiques", "Tle", ["frequences-stabilisation", "loi-binomiale"]],
 
@@ -237,8 +257,8 @@ export const MATHS = [
   ["contraposee", "La contraposée", "logique", "2de", ["implication-reciproque"]],
   ["recurrence", "Le raisonnement par récurrence : les dominos", "logique", "Tle", ["implication-reciproque", "suite-recurrence"]],
   ["connecteurs-logiques", "Et, ou, non, si… alors : les tables de vérité", "logique", "U1", ["implication-reciproque"]],
-  ["quantificateurs", "Pour tout, il existe, et leur négation", "logique", "U1", ["connecteurs-logiques"]],
-  ["ensembles", "Ensembles, parties, produit cartésien", "logique", "U1"],
+  ["quantificateurs", "Pour tout, il existe : un exemple prouve, un contre-exemple démolit", "logique", "2de", ["implication-reciproque"]],
+  ["ensembles", "Ensembles : appartenir, être inclus, l'intersection et la réunion", "logique", "2de"],
   ["injection-bijection", "Injection, surjection, bijection : chacun sa chambre", "logique", "U1", ["ensembles"]],
   ["denombrable", "Les ensembles dénombrables : l'hôtel infini", "logique", "U1", ["injection-bijection"]],
   ["diagonale-cantor", "L'argument diagonal de Cantor : ℝ n'est pas dénombrable", "logique", "U2", ["denombrable", "nombres-reels"]],

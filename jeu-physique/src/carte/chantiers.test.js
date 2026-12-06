@@ -18,8 +18,9 @@ describe("les étapes en construction", () => {
     // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape. Le 6, six îles
     // sans étape du primaire sont entrées sur la carte : leur liste est vide. Le même jour, les
     // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
-    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
-    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
+    // Le 11 décembre 2026, « La boîte noire » (la seconde) : une île de plus, sans rien à jouer.
+    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(46);
+    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(14);
     expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(178);
   });
 
@@ -62,10 +63,10 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 234 étapes à jouer sur 507 dessinées", () => {
+  it("le jeu compte 234 étapes à jouer sur 528 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(528);   // 507, puis les 21 étapes de la seconde le 11 décembre 2026
     expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(234);
   });
 

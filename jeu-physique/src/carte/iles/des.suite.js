@@ -12,4 +12,6 @@ export const RESUMES = {
   des9: "Une bille tombe sur une planche plantée de clous. À chaque clou, elle part à gauche ou à droite, au hasard. En bas, des cases l'attendent. Lâche mille billes : quelle forme le tas va-t-il dessiner ?",
   // Étape 10, « Le jeu qui rapporte »
   des10: "À la fête foraine, tu paies 1 € pour lancer un dé. Si le 6 sort, on te donne 5 €. Sinon, rien. Une partie, c'est de la chance. Mais après mille parties, qui s'est enrichi : toi ou le forain ?",
+  // Étape 11, « Ou bien, et aussi » (la seconde, 11 décembre 2026)
+  des11: "Un dé. « Obtenir un nombre pair » et « obtenir plus de 4 » sont deux événements. Combien de faces réussissent l'un ou l'autre ? Compte les faces paires, ajoute les faces au-dessus de 4 : tu trouves 5, mais il n'y en a que 4. Où est passée la face en trop ?",
 };

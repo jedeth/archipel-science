@@ -1,4 +1,4 @@
-// Les dix-sept îles de mathématiques. Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
+// Les dix-huit îles de mathématiques (dix-sept, puis « La boîte noire » le 11 décembre 2026). Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
 Object.assign(F, {
   // Un disque coupé en n parts, dont k sont coloriées.
   part(cx, cy, r, n, k, cls = "f") {
@@ -49,7 +49,8 @@ const MATHS = {
     jeu: "Un ascenseur à piloter le long d'une droite. Chaque calcul est un trajet : on part d'un étage, on monte ou on descend, on regarde où l'on arrive.",
     fais: ["serie", "Des séries courtes dans algebre, avec l'ascenseur dessiné au-dessus du calcul."],
     etapes: [["Le parking du sous-sol", "rencontrer les nombres négatifs", "P"], ["Plus froid que froid", "comparer deux nombres relatifs", "P"], ["L'ascenseur", "additionner deux relatifs", "P"],
-      ["La bataille navale", "se repérer dans les quatre quadrants", "P"], ["Rendre une dette", "soustraire, c'est ajouter l'opposé", "C"], ["Le miroir du zéro", "opposé et distance à zéro", "C"], ["Moins par moins", "la règle des signes", "C"]],
+      ["La bataille navale", "se repérer dans les quatre quadrants", "P"], ["Rendre une dette", "soustraire, c'est ajouter l'opposé", "C"], ["Le miroir du zéro", "opposé et distance à zéro", "C"], ["Moins par moins", "la règle des signes", "C"],
+      ["Entre deux crochets", "les intervalles", "L"], ["La distance, sans le signe", "la valeur absolue", "L"]],
     cartes: [
       { t: "L'ascenseur", c: "Additionner deux nombres relatifs",
         f: `<path class="e" d="M20 120H300"/>` + [-4, -3, -2, -1, 0, 1, 2, 3].map((n) => `<path class="e" d="M${176 + 36 * n} 110v20"/>` + T(176 + 36 * n, 156, String(n).replace("-", "−"), "s")).join("") +
@@ -69,7 +70,8 @@ const MATHS = {
     fais: ["serie", "Des séries dans algebre. L'exercice type est simple à fabriquer : un tableau, une case vide."],
     etapes: [["Des crêpes pour douze", "reconnaître une situation de proportionnalité", "P"], ["Le nombre caché", "le coefficient de proportionnalité", "P"], ["La carte au 1/25 000", "les échelles", "P"],
       ["La quatrième case", "le produit en croix", "C"], ["Vingt pour cent de plus", "appliquer un pourcentage", "C"], ["Les soldes qui mentent", "enchaîner deux évolutions", "C"],
-      ["Le lièvre et le chronomètre", "vitesse moyenne et grandeurs quotients", "C"], ["La droite qui passe par zéro", "la fonction linéaire", "C"]],
+      ["Le lièvre et le chronomètre", "vitesse moyenne et grandeurs quotients", "C"], ["La droite qui passe par zéro", "la fonction linéaire", "C"],
+      ["Le chemin du retour", "taux d'évolution et évolution réciproque", "L"]],
     cartes: [
       { t: "Le nombre caché", c: "Trouver le coefficient de proportionnalité",
         f: F.cases(16, 34, 1, 104, 50, "g") + F.cases(120, 34, 3, 52, 50, "w") + F.cases(16, 84, 1, 104, 50, "g") + F.cases(120, 84, 3, 52, 50, "o") +
@@ -123,7 +125,8 @@ const MATHS = {
     jeu: "Un géoplan : des clous, un élastique. On construit des carrés droits, puis des carrés penchés, et on compte leurs carreaux.",
     fais: ["atelier", "Un atelier sur quadrillage. C'est une des trois îles que je construirais en premier."],
     etapes: [["La corde à treize nœuds", "le triangle 3-4-5", "P"], ["Le chemin à l'envers", "carrés parfaits et racines entières", "P"], ["Le carré penché", "un carré d'aire 2", "P"], ["Entre 1,4 et 1,5", "encadrer une racine", "P"],
-      ["Le nombre qui ne finit pas", "√2 n'est pas une fraction", "C"], ["Sortir du carré", "simplifier : √50 = 5√2", "C"], ["Le piège de l'addition", "√(a + b) n'est pas √a + √b", "C"], ["L'escargot", "construire √3, √4, √5 à la règle", "C"]],
+      ["Le nombre qui ne finit pas", "√2 n'est pas une fraction", "C"], ["Sortir du carré", "simplifier : √50 = 5√2", "C"], ["Le piège de l'addition", "√(a + b) n'est pas √a + √b", "C"], ["L'escargot", "construire √3, √4, √5 à la règle", "C"],
+      ["Un tiers n'a pas de virgule", "les familles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ", "L"]],
     cartes: [
       { t: "La corde à treize nœuds", c: "Fabriquer un angle droit avec 3, 4 et 5",
         f: `<path class="a" d="M70 160H230L70 40Z"/><path class="e" d="M70 144h16v16"/>` +
@@ -162,7 +165,8 @@ const MATHS = {
     fais: ["mini", "Un petit jeu nouveau, le robot à cartes. Pas de clavier, pas de code à taper avant le lycée."],
     etapes: [["La tartine", "écrire une suite d'ordres sans trou", "P"], ["Encore, encore, encore", "les boucles", "P"], ["Si le mur, alors tourne", "les conditions", "P"], ["La boîte à étiquette", "les variables", "P"],
       ["Devine mon nombre", "la recherche par dichotomie", "P"], ["Ranger les cartes", "les algorithmes de tri", "C"], ["Zéro et un", "l'écriture binaire", "C"], ["Si… alors…", "implication, réciproque, contre-exemple", "C"],
-      ["Les dominos", "le raisonnement par récurrence", "L"], ["La recette nommée", "les fonctions en Python", "L"]],
+      ["Les dominos", "le raisonnement par récurrence", "L"], ["La recette nommée", "les fonctions en Python", "L"],
+      ["Dedans ou dehors", "les ensembles : appartenir, être inclus", "L"], ["Pour tous, ou pour un seul", "les quantificateurs et le contre-exemple", "L"]],
     cartes: [
       { t: "Devine mon nombre", c: "Chercher en coupant en deux",
         f: `<rect class="f" x="20" y="22" width="280" height="28"/><rect class="f" x="20" y="62" width="140" height="28"/><rect class="f" x="20" y="102" width="70" height="28"/><rect class="f" x="20" y="142" width="35" height="28"/>` +
@@ -182,7 +186,8 @@ const MATHS = {
     fais: ["mini", "Un petit jeu nouveau, le compas. C'est le plus long à construire des cinq, et sans doute le plus beau."],
     etapes: [["La fleur à six pétales", "le cercle et le report de longueur", "P"], ["Le milieu sans mesurer", "la médiatrice", "P"], ["Le pliage", "la symétrie axiale", "P"], ["Le coin partagé", "la bissectrice", "P"],
       ["Les trois coins déchirés", "la somme des angles d'un triangle", "P"], ["Trois baguettes", "l'inégalité triangulaire", "P"], ["Demi-tour", "la symétrie centrale", "C"], ["Glisser, tourner", "translations et rotations", "C"],
-      ["Le sol sans trou", "les pavages", "C"], ["Le cercle voit tout", "le triangle rectangle et son cercle", "C"], ["La photocopieuse", "triangles semblables et homothéties", "C"]],
+      ["Le sol sans trou", "les pavages", "C"], ["Le cercle voit tout", "le triangle rectangle et son cercle", "C"], ["La photocopieuse", "triangles semblables et homothéties", "C"],
+      ["L'ombre au pied du mur", "le projeté orthogonal", "L"]],
     cartes: [
       { t: "Les trois coins déchirés", c: "Trouver la somme des angles d'un triangle",
         f: `<path class="w" d="M20 150H130L60 40Z"/><path class="f" d="M20 150L44 150A24 24 0 0 0 28.2 127.4Z"/><path class="o" d="M130 150L106 150A24 24 0 0 1 117.1 129.8Z"/><path class="b" d="M60 40L51.8 62.6A24 24 0 0 0 72.9 60.2Z"/>` +
@@ -220,7 +225,8 @@ const MATHS = {
     fais: ["atelier", "Un atelier sur quadrillage pour les premières étapes, des séries pour les dernières."],
     etapes: [["Touché, coulé", "se repérer avec deux nombres", "P"], ["Trois pas à l'est, deux au nord", "le vecteur comme déplacement", "P"], ["Le tour du monde", "latitude et longitude sur la sphère", "C"],
       ["Bout à bout", "la somme de deux vecteurs", "C"], ["Le milieu du pont", "milieu et distance dans un repère", "C"], ["La pente du toit", "l'équation d'une droite", "C"], ["Les rails", "colinéarité et droites parallèles", "L"],
-      ["L'équerre invisible", "le produit scalaire", "L"], ["Le rond sur la carte", "l'équation d'un cercle", "L"], ["Un étage de plus", "droites et plans de l'espace", "L"]],
+      ["L'équerre invisible", "le produit scalaire", "L"], ["Le rond sur la carte", "l'équation d'un cercle", "L"], ["Un étage de plus", "droites et plans de l'espace", "L"],
+      ["La flèche étirée", "coordonnées d'un vecteur, produit par un nombre", "L"], ["La droite en trois nombres", "l'équation cartésienne d'une droite", "L"]],
     cartes: [
       { t: "Trois pas à l'est, deux au nord", c: "Lire et tracer un vecteur",
         f: F.ronds([0, 1, 2, 3, 4, 5, 6].flatMap((i) => [0, 1, 2, 3].map((j) => [40 + 40 * i, 30 + 40 * j])), 3, "n") + `<path class="d" d="M60 150H180V70"/>` + F.fl(60, 150, 180, 70) +
@@ -239,7 +245,8 @@ const MATHS = {
     fais: ["atelier", "Un atelier avec un lanceur. Facile à construire, très rejouable. Une des trois îles que je construirais en premier."],
     etapes: [["Possible, probable, certain", "le vocabulaire du hasard", "P"], ["Le dé honnête", "l'équiprobabilité", "P"], ["Mille lancers", "les fréquences se stabilisent", "P"], ["Le sept gagne", "compter les cas avec deux dés", "P"],
       ["L'arbre des possibles", "les arbres de probabilités", "C"], ["La pièce sans mémoire", "l'indépendance", "C"], ["Les trois portes", "les probabilités conditionnelles", "L"], ["Les poignées de main", "dénombrer : arrangements, combinaisons", "L"],
-      ["La planche à clous", "la loi binomiale", "L"], ["Le jeu qui rapporte", "l'espérance d'un gain", "L"]],
+      ["La planche à clous", "la loi binomiale", "L"], ["Le jeu qui rapporte", "l'espérance d'un gain", "L"],
+      ["Ou bien, et aussi", "événements : contraire, réunion, intersection", "L"]],
     cartes: [
       { t: "Le sept gagne", c: "Compter les cas avec deux dés",
         f: F.car(84, 22, 6, 6, 26, (i, j) => i + j === 5 ? "o" : "w") + T(42, 96, "6", "X") + T(42, 122, "sur 36", "s") + T(280, 108, "7", "X"),
@@ -257,7 +264,8 @@ const MATHS = {
     jeu: "Des enquêtes. On reçoit des données, un journal veut un titre : quel nombre le mérite ? Puis le jeu inverse : repérer la tricherie dans un graphique.",
     fais: ["atelier", "Un atelier d'enquêtes, plus des séries de calcul de moyennes et de médianes."],
     etapes: [["Le sondage de la cantine", "recueillir et ranger des données", "P"], ["Le partage équitable", "la moyenne", "P"], ["Celui du milieu", "la médiane", "P"], ["Le milliardaire entre dans le café", "moyenne ou médiane ?", "P"],
-      ["Le graphique menteur", "lire un graphique avec méfiance", "P"], ["Serrés ou éparpillés", "étendue, quartiles, écart-type", "C"], ["Les deux courbes qui montent", "une corrélation n'est pas une cause", "C"], ["Mille personnes pour un pays", "échantillon et marge d'erreur", "L"]],
+      ["Le graphique menteur", "lire un graphique avec méfiance", "P"], ["Serrés ou éparpillés", "étendue, quartiles, écart-type", "C"], ["Les deux courbes qui montent", "une corrélation n'est pas une cause", "C"], ["Mille personnes pour un pays", "échantillon et marge d'erreur", "L"],
+      ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"]],
     cartes: [
       { t: "Le milliardaire entre dans le café", c: "Choisir entre moyenne et médiane",
         f: F.barres([24, 27, 25, 28, 25, 27, 24, 26, 25], 22, 25, 17, 172, "g") + `<path class="f" d="M254 172V6h30v166Z"/><path class="d" d="M14 142H300M14 58H300"/>` + T(96, 50, "moyenne", "s") + T(96, 134, "médiane", "s"),
@@ -346,4 +354,16 @@ const MATHS = {
         r: "Un radian est l'angle qui découpe sur le cercle un arc long comme le rayon. Un tour complet en contient 2π, soit environ 6,28.",
         p: "360 est un choix des Babyloniens. 2π est un choix du cercle." },
     ], hp: [["trig.html", "la trigonométrie"], ["trid.html", "les identités trigonométriques"], ["cplxcon.html", "les nombres complexes"]] },
+
+  // Une île de la seconde (11 décembre 2026) : les fonctions n'avaient pas d'île. Pas encore de carte :
+  // « preparee » la garde sur la carte du jeu, toutes ses étapes en construction.
+  boite: { nom: "La boîte noire", arch: "courbes", sym: "f(x)", sous: "Les fonctions", preparee: true,
+    idee: "Une fonction est une machine : un nombre entre, un nombre sort, toujours le même pour la même entrée. Sa courbe est son portrait. On apprend à lire le portrait avant d'ouvrir la machine, et à reconnaître de loin les cinq machines que tout le lycée réutilise.",
+    jeu: "Une boîte à deux fentes. On y glisse des nombres, on note ce qui sort, on pose les points, et la courbe se dessine. Ensuite on ouvre la boîte, on règle ses rouages, et on regarde le portrait changer.",
+    fais: ["atelier", "Un atelier avec une boîte et un repère : la machine à gauche, sa courbe à droite."],
+    etapes: [["La machine à nombres", "une fonction : un nombre entre, un nombre sort ; image, antécédent", "L"], ["Le portrait de la machine", "la courbe d'une fonction : lire, tracer", "L"],
+      ["Là où les courbes se croisent", "résoudre avec la courbe : f(x) = k, f(x) < g(x)", "L"], ["Ça monte, ça descend", "variations, maximum, minimum, tableau de variations", "L"],
+      ["La parabole et l'hyperbole", "les fonctions carré et inverse", "L"], ["Le cube et la racine", "les fonctions cube et racine carrée", "L"], ["La courbe dans le miroir", "fonction paire, fonction impaire", "L"],
+      ["Le tableau des signes", "le signe d'une fonction affine, d'un produit, d'un quotient", "L"], ["La courbe qui raconte", "modéliser une situation par une fonction", "L"]],
+    cartes: [], hp: [] },
 };
