@@ -1,11 +1,17 @@
 /*
-  ÎLE « LES BRIQUES » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  =======================================================
+  ÎLE « LES BRIQUES » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  =====================================================================
   Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     briques1 « Les tablettes de chocolat » : chercher les diviseurs d'un nombre ;
     briques2 « Les nombres têtus »         : reconnaître un nombre premier ;
     briques3 « La passoire »               : trouver les nombres premiers jusqu'à 100 ;
     briques4 « Coup d'œil »                : reconnaître un multiple sans calculer.
+  Et quatre étapes du collège (10 décembre 2026), jouées dans l'ATELIER DES PUISSANCES
+  (src/ateliers/mondes/puissances.js) :
+    briques5 « Casser jusqu'au bout »      : la décomposition en facteurs premiers ;
+    briques6 « Le plus grand carreau »     : le PGCD ;
+    briques7 « Les deux phares »           : le PPCM ;
+    briques8 « Jamais deux sans trois »    : démontrer avec pair et impair.
 
   Le fil de l'île : un nombre, c'est un tas de carrés de chocolat. Le ranger en rectangle,
   c'est l'écrire comme une multiplication. Certains nombres ne se rangent qu'en une ligne.
@@ -63,6 +69,19 @@ function passoire(faits, alt, fini = false) {
   };
   return grilleDesNombres(100, classeDe, alt);
 }
+
+// ---- L'atelier des puissances (briques5 à briques8) --------------------------------------
+// Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul : voir
+// src/ateliers/mondes/puissances.js (« monde: "puissances" »).
+function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "puissances", vue: [320, 280], puissances, corps: [{ id: "g", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const PIECES = { cle: "piece", nom: "La pièce" };
+const RYTHMES = { cle: "rythmes", nom: "Les phares" };
+const SECONDS = { cle: "second", nom: "Le second" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -500,6 +519,318 @@ export const ETAPES = {
       { mot: "Divisible", texte: "Un nombre est divisible par 3 quand le partage en 3 tombe juste, sans reste. Autrement dit : il est dans la table de 3." },
       { mot: "Le dernier chiffre", texte: "Il suffit pour 2 et pour 5. Divisible par 2 : le nombre finit par 0, 2, 4, 6 ou 8. Divisible par 5 : il finit par 0 ou 5." },
       { mot: "La somme des chiffres", texte: "Pour 3, on additionne tous les chiffres. Si la somme est divisible par 3, le nombre l'est aussi : 5 + 1 + 7 + 2 = 15." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier des puissances, les briques et les multiples
+  // =====================================================================================
+  briques5: {
+    accroche: [
+      "Casse 60 en deux nombres qui se multiplient : 6 × 10.",
+      "Recasse chaque morceau, 6 = 2 × 3 et 10 = 2 × 5, et encore, jusqu'à ne plus pouvoir.",
+      "Si tu commences par 4 × 15, trouves-tu d'autres briques à la fin ?",
+    ],
+    figure: ardoise({ mode: "facteurs" }, { x: 158, nom: "le nombre", alt: "Un arbre : le nombre en haut, cassé en une brique première et un reste, encore et encore. Une glissière choisit le nombre, de 2 à 120." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Les mêmes briques : 2, 2, 3 et 5" },
+        { id: "b", texte: "D'autres briques" },
+        { id: "c", texte: "Ça dépend du premier coup" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 4 × 15 donne 2 × 2 × 3 × 5, comme 6 × 10. Quel que soit le premier coup, on finit par les mêmes briques. Casse d'autres nombres pour le voir.",
+        b: "Essaie : 4 = 2 × 2 et 15 = 3 × 5. Ce sont exactement les mêmes briques que par 6 × 10. Casse d'autres nombres pour vérifier.",
+        c: "Le premier coup change le chemin, pas l'arrivée : 2 × 2 × 3 × 5 à tous les coups. Casse d'autres nombres pour vérifier.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Casser un nombre",
+        figure: ardoise({ mode: "facteurs" }, { x: 158, nom: "le nombre", alt: "L'arbre de 60 : 2, puis 30 ; 2, puis 15 ; 3, puis 5." }),
+        texte: "Traîne le nombre : chacun se casse en briques qu'on ne peut plus casser, les nombres premiers. 60 = 2 × 2 × 3 × 5 = 2² × 3 × 5. Qu'on commence par 6 × 10 ou par 4 × 15, on trouve les mêmes briques : la décomposition est unique.",
+      },
+      {
+        bouton: "Trouver les premiers",
+        figure: ardoise({ mode: "facteurs" }, { x: 40 + (59 / 118) * 240, nom: "le nombre", alt: "Le nombre 61 : il ne se casse pas, c'est une brique première à lui tout seul." }),
+        texte: "Certains nombres ne se cassent pas : 2, 3, 5, 7, 11, 13… et 61. Ce sont les nombres premiers, divisibles seulement par 1 et par eux-mêmes ; 1 n'en est pas un. Ils sont les briques de tous les autres, comme les atomes de la matière.",
+      },
+    ],
+    aRefaire: "Décompose ton année de naissance en facteurs premiers : divise-la par 2 tant que tu peux, puis par 3, par 5, par 7… jusqu'à ce qu'il reste 1. Vérifie en remultipliant toutes les briques.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve le plus petit nombre fait de trois briques premières différentes. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "facteurs" }, { x: 158, nom: "le nombre", objectif: { corps: "g", mode: "arreter", mesure: [{ cle: "distincts", min: 3 }, { cle: "n", max: 30 }] }, alt: "L'arbre des briques et la glissière du nombre." }),
+        reussi: "Oui : 30 = 2 × 3 × 5, le produit des trois plus petits nombres premiers. Le suivant est 42 = 2 × 3 × 7.",
+        rate: "Multiplie les trois plus petits nombres premiers.",
+      },
+      {
+        type: "nombre",
+        consigne: "84 = 2² × 3 × ? Quelle est la brique manquante ?",
+        attendu: 7,
+        reussi: "Oui : 84 = 2 × 2 × 3 × 7. 4 × 3 = 12, et 12 × 7 = 84.",
+        rate: "2² × 3 = 12. Combien de fois 12 dans 84 ? Et ce nombre est-il premier ?",
+        indices: {
+          "21": "21 se casse encore : 3 × 7. Le 3 est déjà là.",
+          "14": "14 se casse encore : 2 × 7. Les deux 2 sont déjà là.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 91 est-il un nombre premier ?",
+        reponses: [
+          { id: "a", texte: "Oui : il n'est ni pair, ni dans la table de 3 ou de 5" },
+          { id: "b", texte: "Non : 91 = 7 × 13" },
+          { id: "c", texte: "Oui, comme beaucoup de nombres qui finissent par 1" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il faut essayer tous les premiers jusqu'à la racine de 91, environ 9,5 : 2, 3, 5, et 7. Et 91 = 7 × 13.",
+          b: "Oui : 7 × 13 = 91. Il a l'air premier, mais il ne l'est pas : il fallait essayer 7.",
+          c: "Le dernier chiffre ne dit rien, sauf pour 2 et 5. 91 = 7 × 13 : il n'est pas premier.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les nombres premiers", texte: "Divisibles seulement par 1 et par eux-mêmes : 2, 3, 5, 7, 11, 13… Le 1 n'en fait pas partie." },
+      { mot: "La décomposition", texte: "Tout nombre entier se casse en un produit de nombres premiers : 60 = 2² × 3 × 5." },
+      { mot: "Une seule façon", texte: "Quel que soit l'ordre des coups, on trouve toujours les mêmes briques." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  briques6: {
+    accroche: [
+      "Un sol de 240 cm sur 180 cm, à couvrir de carreaux carrés tous pareils.",
+      "Interdiction d'en couper un seul.",
+      "Quel est le plus grand carreau possible ?",
+    ],
+    figure: ardoise({ mode: "carreaux" }, { x: 58, nom: "le carreau", alt: "Le plan d'une pièce de 240 sur 180 centimètres, quadrillé par les carreaux. Une glissière choisit leur côté, de 1 à 120 cm." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "60 cm" },
+        { id: "b", texte: "180 cm : la largeur" },
+        { id: "c", texte: "20 cm" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 60 cm, quatre carreaux sur trois. Essaie des carreaux plus grands : aucun ne tombe juste.",
+        b: "180 tombe juste dans la largeur, pas dans la longueur : 240 ÷ 180 ne fait pas un entier. Essaie des carreaux.",
+        c: "20 cm tombe juste, oui, mais il y a plus grand. Essaie des carreaux jusqu'à trouver le plus grand.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Essayer des carreaux",
+        figure: ardoise({ mode: "carreaux" }, { x: 58, nom: "le carreau", alt: "La pièce. Un carreau qui ne tombe pas juste laisse des bandes rouges à couper." }),
+        texte: "Traîne la taille du carreau : 20 cm tombe juste, 50 cm non. Un carreau convient quand sa taille divise 240 et 180 : un diviseur commun. Le plus grand, 60 cm, donne 4 × 3 = 12 carreaux : c'est le PGCD de 240 et 180.",
+      },
+      {
+        bouton: "Changer de pièce",
+        figure: ardoise({ mode: "carreaux" }, { x: 58, nom: "le carreau", reglages: [PIECES], alt: "La pièce, avec un réglage : 240 × 180, 150 × 90 ou 84 × 60." }),
+        texte: "150 × 90 : le plus grand carreau fait 30 cm. 84 × 60 : 12 cm. Les diviseurs communs de deux nombres sont exactement les diviseurs de leur PGCD : 1, 2, 3, 4, 6 et 12 pour 84 et 60.",
+      },
+    ],
+    aRefaire: "Sur du papier à carreaux, découpe aux ciseaux un rectangle de 12 carreaux sur 18. Quels carrés tous pareils peuvent le paver sans être coupés ? Cherche le plus grand, puis vérifie qu'il divise 12 et 18.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Pour la pièce de 84 × 60, pose le plus grand carreau possible. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "carreaux", piece: 3 }, { x: 58, nom: "le carreau", objectif: { corps: "g", mode: "arreter", mesure: [{ cle: "juste", min: 1 }, { cle: "cote", min: 12 }] }, alt: "La pièce de 84 sur 60 et la glissière du carreau." }),
+        reussi: "Oui : 12 cm divise 84 (sept fois) et 60 (cinq fois) : 35 carreaux. Aucun plus grand ne tombe juste.",
+        rate: "Cherche le plus grand nombre qui divise à la fois 84 et 60.",
+      },
+      {
+        type: "nombre",
+        consigne: "Quel est le PGCD de 24 et 36 ?",
+        attendu: 12,
+        reussi: "Oui : 12 divise 24 et 36, et aucun plus grand. 24 = 2 × 12, 36 = 3 × 12.",
+        rate: "Écris les diviseurs de 24 et ceux de 36, et cherche le plus grand qu'ils ont en commun.",
+        indices: {
+          "6": "6 divise les deux, mais il y a plus grand.",
+          "72": "72 est le plus petit multiple commun. On cherche le plus grand diviseur commun.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 14 et 15 ont-ils un diviseur commun ?",
+        reponses: [
+          { id: "a", texte: "Non, aucun" },
+          { id: "b", texte: "Oui : 1, et seulement 1" },
+          { id: "c", texte: "Oui : 7" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "1 divise tous les nombres : c'est toujours un diviseur commun. Ici, c'est le seul.",
+          b: "Oui : 14 et 15 sont premiers entre eux. Pour les carreaux, il faudrait des carreaux d'un centimètre.",
+          c: "7 divise 14, mais pas 15. Leur seul diviseur commun est 1.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un diviseur commun", texte: "Un nombre qui divise deux nombres à la fois : 20 divise 240 et 180." },
+      { mot: "Le PGCD", texte: "Le plus grand diviseur commun : 60 pour 240 et 180. C'est le plus grand carreau qui pave sans couper." },
+      { mot: "Premiers entre eux", texte: "Deux nombres dont le seul diviseur commun est 1 : 14 et 15." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  briques7: {
+    accroche: [
+      "Un phare clignote toutes les 6 secondes, un autre toutes les 8 secondes.",
+      "Ils viennent de s'allumer ensemble.",
+      "Dans combien de secondes cela se reproduira-t-il ?",
+    ],
+    figure: ardoise({ mode: "phares" }, { nom: "le temps", alt: "Deux lignes de temps, de 0 à 60 secondes : des points rouges toutes les 6 s, des points bleus toutes les 8 s, et un trait pour le temps qu'on fait passer." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "24 secondes" },
+        { id: "b", texte: "48 secondes : 6 × 8" },
+        { id: "c", texte: "14 secondes : 6 + 8" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : à 24 s, ils clignotent ensemble. Fais passer le temps pour le voir.",
+        b: "À 48 s, ils clignotent bien ensemble, mais ils l'ont déjà fait avant. Fais passer le temps pour trouver la première fois.",
+        c: "14 n'est ni dans la table de 6, ni dans celle de 8. Fais passer le temps pour trouver la première fois où ils se retrouvent.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire passer le temps",
+        figure: ardoise({ mode: "phares" }, { nom: "le temps", alt: "Les deux lignes. À 24 secondes, les deux phares ont un point jaune : ensemble." }),
+        texte: "Traîne le temps : le phare A clignote à 6, 12, 18, 24 s, le phare B à 8, 16, 24 s. À 24 s, ensemble ! 24 est le plus petit multiple commun de 6 et de 8, leur PPCM. 48 marche aussi, mais plus tard.",
+      },
+      {
+        bouton: "Changer de phares",
+        figure: ardoise({ mode: "phares" }, { nom: "le temps", reglages: [RYTHMES], alt: "Les lignes de temps, avec un réglage : 6 et 8 s, 4 et 6 s, 9 et 12 s." }),
+        texte: "4 et 6 s : ensemble toutes les 12 s. 9 et 12 s : toutes les 36 s. Le PPCM, c'est le produit divisé par le PGCD : 6 × 8 = 48, divisé par 2, ce que 6 et 8 ont en commun, donne 24.",
+      },
+    ],
+    aRefaire: "À deux : l'un tape dans ses mains tous les 3 temps, l'autre tous les 4, pendant que vous comptez les temps à voix haute. À quel temps tapez-vous ensemble pour la première fois ? Et la deuxième ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec des phares de 9 s et 12 s, trouve leur premier clignotement commun. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "phares", rythmes: 912 }, { nom: "le temps", objectif: { corps: "g", mode: "arreter", mesure: [{ cle: "ensemble", min: 1 }, { cle: "t", max: 36 }] }, alt: "Les lignes de temps des phares de 9 et 12 secondes, et la glissière du temps." }),
+        reussi: "Oui : 36 s. Les multiples de 9, 9, 18, 27, 36, et ceux de 12, 12, 24, 36, se rencontrent d'abord à 36.",
+        rate: "Écris les multiples de 9 et de 12, et cherche le premier qui est dans les deux listes.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un bus passe toutes les 10 minutes, un tramway toutes les 15 minutes. Ils partent ensemble à 8 h. Dans combien de minutes repartiront-ils ensemble ?",
+        attendu: 30,
+        unite: "minutes",
+        reussi: "Oui : 30 est le premier multiple commun de 10 et de 15. Ils repartent ensemble à 8 h 30.",
+        rate: "Cherche le premier nombre qui est à la fois dans la table de 10 et dans celle de 15.",
+        indices: {
+          "150": "150 est un multiple commun, mais pas le premier.",
+          "25": "On n'additionne pas : on cherche un multiple commun.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le PPCM de 5 et de 10, c'est…",
+        reponses: [
+          { id: "a", texte: "50 : 5 × 10" },
+          { id: "b", texte: "10" },
+          { id: "c", texte: "5" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "50 est un multiple commun, mais 10 en est déjà un : 10 est dans la table de 5. Le PPCM est 10.",
+          b: "Oui : 10 est lui-même un multiple de 5. Quand un nombre divise l'autre, le PPCM est le plus grand des deux.",
+          c: "5 n'est pas un multiple de 10. Le plus petit multiple commun est 10.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un multiple commun", texte: "Un nombre qui est dans la table des deux : 24, 48, 72 pour 6 et 8." },
+      { mot: "Le PPCM", texte: "Le plus petit multiple commun : 24 pour 6 et 8. C'est là que les phares se retrouvent." },
+      { mot: "PGCD et PPCM", texte: "Leur produit est celui des deux nombres : 2 × 24 = 48 = 6 × 8." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  briques8: {
+    accroche: [
+      "7 + 5 = 12, 3 + 9 = 12, 11 + 1 = 12 : deux impairs ajoutés donnent un pair.",
+      "Cent essais réussis ne prouvent pourtant rien : le cent-unième pourrait rater.",
+      "Comment en être sûr, pour tous les nombres à la fois ?",
+    ],
+    figure: ardoise({ mode: "impairs" }, { x: 120, nom: "le premier nombre", alt: "Deux nombres dessinés en paires de points : 7 en bleu, 5 en jaune ; un point reste seul au bout de chaque nombre. Une glissière choisit le premier nombre impair." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Avec une raison qui marche pour tous" },
+        { id: "b", texte: "En essayant jusqu'à mille" },
+        { id: "c", texte: "On ne peut jamais en être sûr" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : une raison qui marche pour tous les nombres à la fois, c'est une démonstration. Range les nombres en paires pour la trouver.",
+        b: "Mille essais, c'est mieux que cent, mais le mille-unième pourrait rater. Il faut une raison qui marche pour tous. Range les nombres en paires.",
+        c: "On peut, avec une raison qui marche pour tous les nombres. Range-les en paires de points pour la trouver.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mettre en paires",
+        figure: ardoise({ mode: "impairs" }, { x: 120, nom: "le premier nombre", alt: "Les deux nombres en paires de points ; les deux points seuls vont ensemble." }),
+        texte: "Range chaque nombre en paires de points : un impair, ce sont des paires et un point seul. Deux impairs ensemble : les deux points seuls forment une paire, et tout est en paires. C'est vrai quels que soient les nombres.",
+      },
+      {
+        bouton: "L'écrire avec des lettres",
+        figure: ardoise({ mode: "impairs" }, { x: 120, nom: "le premier nombre", alt: "Les mêmes points ; chaque impair s'écrit 2 fois un nombre, plus 1." }),
+        texte: "Un impair s'écrit 2k + 1, un autre 2m + 1. Leur somme : 2k + 2m + 2 = 2(k + m + 1), un multiple de 2, donc un pair, à tous les coups. Une écriture qui marche pour tous les nombres, c'est une démonstration.",
+      },
+      {
+        bouton: "Ajouter un pair",
+        figure: ardoise({ mode: "impairs" }, { x: 120, nom: "le premier nombre", reglages: [SECONDS], alt: "Les points, avec un réglage : le second nombre est 5, 9 ou 6." }),
+        texte: "Un impair plus un pair : le point seul reste seul, la somme est impaire, 2k + 1 + 2m = 2(k + m) + 1. Et trois nombres qui se suivent, n, n + 1 et n + 2 : leur somme, 3n + 3, est toujours dans la table de 3.",
+      },
+    ],
+    aRefaire: "Écris trois nombres entiers qui se suivent, et additionne-les. Recommence trois fois : que remarques-tu ? Écris-les ensuite n, n + 1 et n + 2, et additionne : pourquoi la somme est-elle toujours dans la table de 3 ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Ajoute 9 à un nombre impair pour obtenir 20. Lâche le curseur sur le bon nombre.",
+        figure: ardoise({ mode: "impairs", second: 9 }, { x: 120, nom: "le premier nombre", objectif: { corps: "g", mode: "arreter", mesure: { cle: "somme", min: 20, max: 20 } }, alt: "Les paires de points du premier nombre et de 9, et la glissière." }),
+        reussi: "Oui : 11 + 9 = 20. Deux impairs : les deux points seuls font une paire, la somme est paire.",
+        rate: "20 − 9 = ? C'est le nombre impair cherché.",
+      },
+      {
+        type: "nombre",
+        consigne: "n, n + 1 et n + 2 sont trois nombres qui se suivent. Leur somme s'écrit 3n + ? Quel nombre ?",
+        attendu: 3,
+        reussi: "Oui : n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1). Toujours dans la table de 3.",
+        rate: "Additionne les n entre eux, puis les nombres tout seuls : 1 et 2.",
+        indices: {
+          "2": "Il y a un 1 et un 2 : 1 + 2 = 3.",
+          "0": "Les 1 et 2 ne disparaissent pas : ils s'ajoutent.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. n² + n + 41 est un nombre premier pour n = 0, 1, 2… et ainsi de suite jusqu'à 39. Est-ce vrai pour tous les nombres n ?",
+        reponses: [
+          { id: "a", texte: "Oui : quarante essais suffisent" },
+          { id: "b", texte: "Non : pour n = 40, on trouve 41 × 41" },
+          { id: "c", texte: "On ne pourra jamais le savoir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Quarante essais ne prouvent rien : pour n = 40, 1 600 + 40 + 41 = 1 681 = 41 × 41, pas premier.",
+          b: "Oui : 40² + 40 + 41 = 1 681 = 41². Un seul contre-exemple suffit à montrer que la règle est fausse. Euler l'avait remarqué.",
+          c: "On le sait : un seul contre-exemple suffit, et n = 40 en est un, 1 681 = 41 × 41.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Pair et impair", texte: "Un pair s'écrit 2k, un impair 2k + 1 : des paires, et un point seul pour l'impair." },
+      { mot: "Une démonstration", texte: "Un raisonnement qui marche pour tous les nombres à la fois, grâce aux lettres. Cent essais n'en sont pas une." },
+      { mot: "Le contre-exemple", texte: "Un seul cas qui rate suffit à montrer qu'une règle est fausse : n² + n + 41 pour n = 40." },
     ],
   },
 };

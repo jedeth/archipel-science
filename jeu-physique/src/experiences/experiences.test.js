@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(142);   // 98 du primaire, et les 44 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri et les deux du Cœur de l'atome)
+    expect(avecExperience.length).toBe(165);   // 98 du primaire, et les 67 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri, les deux du Cœur de l'atome et les vingt-trois des Nombres)
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });

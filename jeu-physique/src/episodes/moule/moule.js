@@ -46,7 +46,12 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
   "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
   "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
-  "tri7", "tri8", "tri9", "tri10", "tri11", "coeur1", "coeur3"];
+  "tri7", "tri8", "tri9", "tri10", "tri11", "coeur1", "coeur3",
+  "parts6", "parts7", "parts8", "zero5", "zero6", "zero7",
+  "recette4", "recette5", "recette6", "recette7", "recette8",
+  "briques5", "briques6", "briques7", "briques8",
+  "geants5", "geants6", "geants7", "geants8",
+  "racine5", "racine6", "racine7", "racine8"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.

@@ -1,11 +1,17 @@
 /*
-  ÎLE « LE CÔTÉ DU CARRÉ » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ============================================================
+  ÎLE « LE CÔTÉ DU CARRÉ » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==========================================================================
   Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     racine1 « La corde à treize nœuds » : fabriquer un angle droit avec 3, 4 et 5 ;
     racine2 « Le chemin à l'envers »    : retrouver le côté d'un carré ;
     racine3 « Le carré penché »         : trouver un côté dont le carré vaut 2 ;
     racine4 « Entre 1,4 et 1,5 »        : encadrer un nombre qui ne tombe pas juste.
+  Et quatre étapes du collège (10 décembre 2026), jouées dans l'ATELIER DES PUISSANCES
+  (src/ateliers/mondes/puissances.js) :
+    racine5 « Le nombre qui ne finit pas » : √2 n'est pas une fraction ;
+    racine6 « Sortir du carré »            : simplifier une racine carrée ;
+    racine7 « Le piège de l'addition »     : la racine d'une somme, et Pythagore ;
+    racine8 « L'escargot »                 : construire √2, √3, √5 (la spirale de Théodore).
 
   Le fil de l'île : on compte les carreaux d'un carré, puis on fait le chemin à l'envers,
   des carreaux vers le côté. Tant que le compte tombe juste, tout va bien. Avec le carré
@@ -72,6 +78,28 @@ const PENCHE = [[1, 0], [2, 1], [1, 2], [0, 1]];
 function essais(lignes, alt, surligner = []) {
   return { type: "tableau", entetes: ["Côté essayé", "Côté × côté", "Par rapport à 2"], lignes, surligner, alt };
 }
+
+// ---- L'atelier des puissances (racine5 à racine8) ----------------------------------------
+// Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul : voir
+// src/ateliers/mondes/puissances.js (« monde: "puissances" »).
+function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "puissances", vue: [320, 280], puissances, corps: [{ id: "g", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const CATHETES = { cle: "cathete", nom: "Le premier côté" };
+// Le raisonnement par l'absurde (racine5), en cinq lignes.
+const PREUVE = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Cinq lignes l'une sous l'autre : la racine de 2 égale p sur q, fraction simplifiée ; p au carré égale 2 q au carré ; p est pair ; q au carré égale 2 n au carré ; q est pair aussi, impossible.",
+  svg: `<text class="gras" x="20" y="28">Si √2 = p/q, fraction simplifiée,</text>
+      <text x="20" y="62">alors p² = 2q² : p² est pair, donc p aussi.</text>
+      <text x="20" y="94">On écrit p = 2n : 4n² = 2q², donc q² = 2n².</text>
+      <text x="20" y="126">Alors q² est pair, donc q aussi.</text>
+      <text class="gras rouge" x="20" y="164">p et q pairs : pas simplifiée. Impossible !</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -540,6 +568,313 @@ export const ETAPES = {
       { mot: "Encadrer", texte: "Coincer un nombre entre deux autres : un trop petit et un trop grand. Le côté du carré de 2 carreaux est entre 1,4 et 1,5." },
       { mot: "Resserrer", texte: "Ajouter un chiffre après la virgule pour rapprocher les deux bords : entre 1,41 et 1,42, puis entre 1,414 et 1,415." },
       { mot: "Jamais pile", texte: "Aucun nombre à virgule, multiplié par lui-même, ne donne exactement 2. On s'approche autant qu'on veut, sans y arriver." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier des puissances, les racines
+  // =====================================================================================
+  racine5: {
+    accroche: [
+      "√2 ≈ 1,414 213 562… et les décimales continuent, sans jamais se répéter.",
+      "Peut-être existe-t-il une fraction qui tombe pile, avec un très grand dénominateur ?",
+      "Une fraction p/q peut-elle avoir un carré égal à 2 ?",
+    ],
+    figure: ardoise({ mode: "racine2" }, { nom: "q, le dénominateur", alt: "Une loupe sur la droite graduée autour de 1,41 : la vraie racine de 2 en rouge, et la meilleure fraction p sur q en bleu. Une glissière choisit q, de 1 à 50." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non, aucune, et on peut le prouver" },
+        { id: "b", texte: "Oui, avec un dénominateur assez grand" },
+        { id: "c", texte: "On ne pourra jamais le savoir" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Aucune fraction n'a pour carré exactement 2, et un raisonnement de quelques lignes le prouve. Resserre d'abord l'étau.",
+        b: "Les fractions s'approchent de plus en plus, mais aucune ne tombe pile, et on peut le prouver pour toutes. Resserre l'étau, puis suis le raisonnement.",
+        c: "On le sait depuis l'Antiquité : aucune fraction ne tombe pile. Resserre l'étau, puis suis le raisonnement.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Resserrer l'étau",
+        figure: ardoise({ mode: "racine2" }, { nom: "q, le dénominateur", alt: "La loupe sur la droite. Quand q grandit, le point bleu se colle au trait rouge, sans jamais tomber dessus." }),
+        texte: "Traîne q : pour chaque dénominateur, la meilleure fraction p/q tombe tout près de √2. 17/12 a pour carré 2,007 ; 41/29, 1,9988 ; et 99/70, 2,0002. De plus en plus près, jamais pile.",
+      },
+      {
+        bouton: "Suivre le raisonnement",
+        figure: PREUVE,
+        texte: "Suppose √2 = p/q, une fraction simplifiée. Alors p² = 2q² : p² est pair, donc p aussi, p = 2n. Alors 4n² = 2q², donc q² = 2n² : q est pair aussi. Deux nombres pairs, la fraction n'était pas simplifiée. Impossible : √2 n'est pas une fraction.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice, cherche la fraction p/q dont le carré s'approche le plus de 2, avec q plus petit que 100. 99/70 n'est pas loin : peux-tu faire mieux ? Écris chaque essai et son carré.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve une fraction dont le carré est à moins de 0,002 de 2. Lâche le curseur sur son dénominateur.",
+        figure: ardoise({ mode: "racine2" }, { nom: "q, le dénominateur", objectif: { corps: "g", mode: "arreter", mesure: { cle: "ecart", max: 0.002 } }, alt: "La loupe sur la racine de 2, et la glissière du dénominateur." }),
+        reussi: "Oui : 41/29 ou 58/41, à un millième près. Si près de 2, et jamais égal : √2 est irrationnel.",
+        rate: "Les meilleurs dénominateurs avant 50 sont 29 et 41. Essaie-les.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le carré de 7/5 vaut 49/25. Écris-le en nombre décimal.",
+        attendu: 1.96,
+        reussi: "Oui : 49 ÷ 25 = 1,96. Tout près de 2, mais il manque 0,04 : 7/5 = 1,4 est un peu trop petit pour être √2.",
+        rate: "Divise 49 par 25. Un indice : 50 ÷ 25 = 2.",
+        indices: {
+          "2": "Presque : 50 ÷ 25 ferait 2, mais 49 ÷ 25 = 1,96.",
+          "1.4": "C'est 7/5. On demande son carré, 49/25.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. √9 est-il, lui aussi, un nombre dont les décimales ne finissent pas ?",
+        reponses: [
+          { id: "a", texte: "Oui, comme toutes les racines" },
+          { id: "b", texte: "Non : √9 = 3, tout rond" },
+          { id: "c", texte: "Oui : 3,000… sans fin" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pas toutes : la racine d'un carré parfait tombe juste. √9 = 3, puisque 3 × 3 = 9.",
+          b: "Oui : 3 × 3 = 9. Les racines des carrés parfaits, 4, 9, 16, 25…, tombent juste ; les autres, comme √2, jamais.",
+          c: "3,000… c'est 3, un entier : il n'y a rien après la virgule. √9 = 3 tombe juste.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un nombre irrationnel", texte: "Un nombre qui n'est le quotient d'aucun couple d'entiers : √2, π. Ses décimales ne s'arrêtent pas et ne se répètent pas." },
+      { mot: "Le raisonnement par l'absurde", texte: "On suppose le contraire de ce qu'on veut prouver, et on arrive à une impossibilité : la supposition était fausse." },
+      { mot: "Les carrés parfaits", texte: "√4, √9, √16… tombent juste ; √2, √3, √5 ne tomberont jamais." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  racine6: {
+    accroche: [
+      "Un carré de 50 carreaux : son côté mesure √50, qui n'est pas un nombre entier.",
+      "Mais ces 50 carreaux, ce sont aussi 25 petits carrés de 2 carreaux.",
+      "Que dit ce découpage sur le côté du grand carré ?",
+    ],
+    figure: ardoise({ mode: "simplifier" }, { x: 158, nom: "le nombre", alt: "Des carrés colorés, tous pareils : le plus grand carré caché dans le nombre, répété. Une glissière choisit le nombre, de 2 à 100." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "√50 = 5√2 : cinq fois le côté d'un petit carré" },
+        { id: "b", texte: "√50 = 25√2" },
+        { id: "c", texte: "√50 = √25 + √25 = 10" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : √50 = √(25 × 2) = 5√2. Le 25 sort de la racine en devenant 5. Cherche le carré caché pour le voir.",
+        b: "25 sort de la racine, mais en devenant sa racine, 5 : √50 = 5√2. Cherche le carré caché pour le voir.",
+        c: "La racine d'une somme n'est pas la somme des racines : 10 × 10 = 100, pas 50. Cherche le carré caché dans 50.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chercher le carré caché",
+        figure: ardoise({ mode: "simplifier" }, { x: 158, nom: "le nombre", alt: "Le nombre 50 : deux carrés de 5 sur 5." }),
+        texte: "Traîne le nombre : 50 = 25 × 2, et 25 est un carré parfait. √50 = √25 × √2 = 5√2. On cherche le plus grand carré caché dans le nombre, et on le sort de la racine : il devient sa racine, ici 5.",
+      },
+      {
+        bouton: "Essayer d'autres nombres",
+        figure: ardoise({ mode: "simplifier" }, { x: 40 + (10 / 98) * 240, nom: "le nombre", alt: "Le nombre 12 : trois carrés de 2 sur 2." }),
+        texte: "√12 = √(4 × 3) = 2√3 ; √18 = √(9 × 2) = 3√2 ; √36 = 6, un carré parfait ; √7 ne se simplifie pas. Le produit et le quotient passent sous la racine, √(a × b) = √a × √b ; la somme, jamais.",
+      },
+    ],
+    aRefaire: "Vérifie à la calculatrice que √50 et 5 × √2 donnent bien le même nombre. Puis écris toi-même √72 et √200 sous la forme a√b, et vérifie-les de la même façon.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve le nombre dont la racine se simplifie en 3√2. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "simplifier" }, { x: 158, nom: "le nombre", objectif: { corps: "g", mode: "arreter", mesure: [{ cle: "a", min: 3, max: 3 }, { cle: "b", min: 2, max: 2 }] }, alt: "Les carrés cachés et la glissière du nombre." }),
+        reussi: "Oui : √18 = √(9 × 2) = 3√2. Deux carrés de 3 sur 3.",
+        rate: "3√2 = √9 × √2 = √(9 × 2). Que vaut 9 × 2 ?",
+      },
+      {
+        type: "nombre",
+        consigne: "√75 = a√3. Que vaut a ?",
+        attendu: 5,
+        reussi: "Oui : 75 = 25 × 3, et √75 = 5√3. Le 25 sort en devenant 5.",
+        rate: "Cherche le carré caché dans 75 : 75 = ? × 3.",
+        indices: {
+          "25": "25 est le carré caché ; il sort de la racine en devenant sa racine, 5.",
+          "3": "Le 3 reste sous la racine : 75 = 25 × 3.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. √8 se simplifie-t-il en 4√2 ?",
+        reponses: [
+          { id: "a", texte: "Oui : 8 = 4 × 2" },
+          { id: "b", texte: "Non : le 4 sort en devenant 2, √8 = 2√2" },
+          { id: "c", texte: "Non : √8 ne se simplifie pas" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "8 = 4 × 2, oui, mais le 4 sort de la racine en devenant √4 = 2 : √8 = 2√2.",
+          b: "Oui : √8 = √4 × √2 = 2√2. On sort la racine du carré, pas le carré lui-même.",
+          c: "Il se simplifie : 8 cache le carré 4. √8 = 2√2.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Simplifier une racine", texte: "On sort le plus grand carré caché : √50 = √(25 × 2) = 5√2." },
+      { mot: "Ce qui passe sous la racine", texte: "Le produit et le quotient : √(a × b) = √a × √b. Pas la somme." },
+      { mot: "Un carré parfait", texte: "Le carré d'un entier : 4, 9, 16, 25, 36… Sa racine tombe juste." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  racine7: {
+    accroche: [
+      "Un carré de 9 carreaux, et un carré de 16 carreaux.",
+      "On réunit tous leurs carreaux en un seul grand carré de 25 carreaux.",
+      "Son côté mesure-t-il 3 + 4 = 7 ?",
+    ],
+    figure: ardoise({ mode: "pythagore" }, { nom: "b, le second côté", alt: "Un triangle rectangle de côtés 3 et b ; son grand côté, l'hypoténuse, en couleur. Une glissière choisit b, de 1 à 12." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : il mesure 5" },
+        { id: "b", texte: "Oui : 7" },
+        { id: "c", texte: "Non : il mesure 12" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 5 × 5 = 25. La racine de la somme, √25 = 5, n'est pas la somme des racines, 3 + 4 = 7. Allonge le côté pour le voir.",
+        b: "Un carré de côté 7 aurait 49 carreaux, pas 25. Son côté est √25 = 5. Allonge le côté pour le voir.",
+        c: "12, c'est 3 × 4. Le côté d'un carré de 25 carreaux est 5. Allonge le côté pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Allonger le côté",
+        figure: ardoise({ mode: "pythagore" }, { nom: "b, le second côté", alt: "Le triangle. Avec b = 4, l'hypoténuse mesure 5." }),
+        texte: "Traîne b jusqu'à 4 : √9 + √16 = 3 + 4 = 7, mais √(9 + 16) = √25 = 5. Les deux carrés sont posés sur les petits côtés d'un triangle rectangle : leurs aires s'ajoutent sur le grand côté. C'est le théorème de Pythagore.",
+      },
+      {
+        bouton: "Chercher les nombres ronds",
+        figure: ardoise({ mode: "pythagore" }, { nom: "b, le second côté", reglages: [CATHETES], alt: "Le triangle, avec un réglage : le premier côté vaut 3, 5 ou 6." }),
+        texte: "Avec 3 et 4, l'hypoténuse fait 5 ; avec 5 et 12, 13 ; avec 6 et 8, 10. Ce sont des triplets de Pythagore. Et la racine d'une somme n'est jamais la somme des racines, sauf si l'un des deux nombres vaut zéro.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace un triangle rectangle dont les petits côtés font 6 et 8 carreaux. Mesure le grand côté à la règle, en carreaux : en trouves-tu 10 ? Recommence avec 2 et 3, et compare à √13.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec un côté de 6, trouve l'autre côté qui donne une hypoténuse entière. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "pythagore", cathete: 6 }, { nom: "b, le second côté", objectif: { corps: "g", mode: "arreter", mesure: { cle: "entier", min: 1 } }, alt: "Le triangle de côté 6, et la glissière du second côté." }),
+        reussi: "Oui : 6² + 8² = 36 + 64 = 100, et √100 = 10. C'est le triangle 3, 4, 5, agrandi deux fois.",
+        rate: "Cherche b pour que 36 + b² soit un carré parfait : 49, 64, 81, 100…",
+      },
+      {
+        type: "nombre",
+        consigne: "Combien fait √(36 + 64) ?",
+        attendu: 10,
+        reussi: "Oui : 36 + 64 = 100, et √100 = 10. Pas 6 + 8 = 14.",
+        rate: "Calcule d'abord ce qui est sous la racine, puis prends sa racine.",
+        indices: {
+          "14": "Tu as fait √36 + √64 = 6 + 8. On additionne d'abord sous la racine : 36 + 64 = 100.",
+          "100": "C'est la somme sous la racine. Il reste à prendre sa racine.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On sait que √(a × b) = √a × √b. Alors √(a + b) = √a + √b ?",
+        reponses: [
+          { id: "a", texte: "Oui, c'est la même règle" },
+          { id: "b", texte: "Non : seuls le produit et le quotient passent" },
+          { id: "c", texte: "Oui, si a et b sont des carrés" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La règle ne marche que pour le produit : √(9 + 16) = 5, alors que √9 + √16 = 7.",
+          b: "Oui. √(9 + 16) = 5 et √9 + √16 = 7 : la somme ne passe pas sous la racine.",
+          c: "Même avec des carrés : 9 et 16 en sont, et √(9 + 16) = 5, pas 7.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La racine d'une somme", texte: "√(9 + 16) = 5, alors que √9 + √16 = 7 : la racine d'une somme n'est pas la somme des racines." },
+      { mot: "Pythagore", texte: "Dans un triangle rectangle, le carré de l'hypoténuse égale la somme des carrés des deux autres côtés : 3² + 4² = 5²." },
+      { mot: "Les triplets", texte: "3, 4, 5 ; 5, 12, 13 ; 6, 8, 10 : des triangles rectangles aux côtés entiers." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  racine8: {
+    accroche: [
+      "Un triangle rectangle de petits côtés 1 et 1 : son grand côté mesure √2.",
+      "Sur ce grand côté, on pose un nouveau côté de 1, à angle droit : un deuxième triangle.",
+      "Que mesure son grand côté à lui ?",
+    ],
+    figure: ardoise({ mode: "escargot" }, { nom: "les triangles", alt: "Une spirale de triangles rectangles posés les uns sur les autres, la dernière hypoténuse en couleur. Une glissière choisit le nombre de triangles, de 1 à 16." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "√3" },
+        { id: "b", texte: "2" },
+        { id: "c", texte: "√2 + 1" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : √(2 + 1) = √3, d'après Pythagore. Ajoute des triangles pour voir la suite.",
+        b: "2, ce sera au triangle suivant, √4. Ici, Pythagore donne √(2 + 1) = √3. Ajoute des triangles.",
+        c: "On n'ajoute pas les côtés : on ajoute leurs carrés. √(2 + 1) = √3. Ajoute des triangles.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ajouter des triangles",
+        figure: ardoise({ mode: "escargot" }, { nom: "les triangles", alt: "La spirale. À chaque triangle de plus, la dernière hypoténuse grandit et s'enroule." }),
+        texte: "Traîne le nombre de triangles : chacun s'appuie sur l'hypoténuse du précédent. D'après Pythagore, la nouvelle vaut √(2 + 1) = √3, puis √4 = 2, √5, √6… Chaque tour ajoute 1 sous la racine.",
+      },
+      {
+        bouton: "Les carrés au passage",
+        figure: ardoise({ mode: "escargot" }, { x: 40 + (8 / 15) * 240, nom: "les triangles", alt: "La spirale à 9 triangles : la dernière hypoténuse vaut la racine de 10." }),
+        texte: "À 3 triangles, √4 = 2 ; à 8, √9 = 3 ; à 15, √16 = 4. Avec une règle et une équerre, on construit ainsi √2, √3, √5, des longueurs qu'aucune graduation ne donne. C'est la spirale de Théodore.",
+      },
+    ],
+    aRefaire: "Sur une feuille, avec une règle et une équerre, construis l'escargot avec des côtés de 3 cm : chaque nouveau côté de 3 cm se pose à angle droit au bout de l'hypoténuse précédente. Mesure la cinquième : trouves-tu 3√6, environ 7,3 cm ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Construis la longueur √10. Lâche le curseur au bon nombre de triangles.",
+        figure: ardoise({ mode: "escargot" }, { nom: "les triangles", objectif: { corps: "g", mode: "arreter", mesure: { cle: "n", min: 9, max: 9 } }, alt: "La spirale de Théodore et la glissière du nombre de triangles." }),
+        reussi: "Oui : neuf triangles, et la dernière hypoténuse vaut √10, environ 3,16.",
+        rate: "Le premier triangle donne √2 ; chaque triangle ajoute 1 sous la racine. Combien pour arriver à √10 ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Combien de triangles faut-il pour que la dernière hypoténuse mesure exactement 5 ?",
+        attendu: 24,
+        unite: "triangles",
+        reussi: "Oui : 5 = √25, et le n-ième triangle donne √(n + 1). Il en faut 24.",
+        rate: "5 = √25. Le premier triangle donne √2, le deuxième √3 : lequel donne √25 ?",
+        indices: {
+          "25": "Le premier triangle donne déjà √2 : il en faut un de moins, 25 − 1.",
+          "4": "√5 n'est pas 5. Il faut atteindre √25.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un triangle rectangle a des petits côtés de 1 et 2. Son grand côté mesure-t-il √3 ?",
+        reponses: [
+          { id: "a", texte: "Oui : 1 + 2 = 3" },
+          { id: "b", texte: "Non : √(1 + 4) = √5" },
+          { id: "c", texte: "Non : il mesure 3" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pythagore additionne les carrés des côtés, pas les côtés : 1² + 2² = 1 + 4 = 5. Le grand côté mesure √5.",
+          b: "Oui : 1² + 2² = 5, donc √5, environ 2,24. On additionne les carrés.",
+          c: "3 serait plus long que la somme des deux autres côtés : impossible pour un triangle. C'est √5.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La spirale de Théodore", texte: "Des triangles rectangles posés les uns sur les autres : leurs hypoténuses valent √2, √3, √4…" },
+      { mot: "Construire une racine", texte: "Avec une règle et une équerre, Pythagore donne des longueurs exactes comme √2 ou √5, qu'aucune graduation n'atteint." },
+      { mot: "Un tour, un de plus", texte: "Chaque triangle ajoute 1 sous la racine : √n devient √(n + 1)." },
     ],
   },
 };

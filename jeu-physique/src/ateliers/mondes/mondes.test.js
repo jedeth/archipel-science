@@ -6,6 +6,8 @@ import { AIMANT, champDuFil, angleDeLAiguille, pasDuMoteur, toursParMinute, tens
 import { OPTIQUE, largeurDeLaTache, imageParLaLentille, sDeLaDistance } from "./optique.js";
 import { MATIERE, pasDeDistillation, solubilite, consomme, noircissement, sDeLaTemperature, plafondDeLEtoile, GAZ_PAR_GRAMME } from "./matiere.js";
 import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./commun.js";
+import { NOMBRES, sDeLaDuree as sDeLaCourse, ecrire } from "./nombres.js";
+import { PUISSANCES, decomposer, ecrireLesFacteurs, exposant } from "./puissances.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
@@ -237,6 +239,75 @@ describe("le monde de la matière", () => {
     expect(MATIERE.ajuster(MATIERE.regler(e), "etoile", 1)).toBeCloseTo(plafondDeLEtoile(1), 9);
     expect(mesurer(MATIERE, e, plafondDeLEtoile(1)).lignes).toEqual(["au cœur : 100 millions de °C", "on y fabrique du carbone et de l'oxygène", "le Soleil ne chauffera pas plus"]);
     expect(mesurer(MATIERE, e, 1, { etoile: 20 }).lignes).toEqual(["au cœur : 3,0 milliards de °C", "on y fabrique du fer", "puis l'étoile explose : supernova"]);
+  });
+});
+
+describe("le monde des nombres", () => {
+  const cran = (de, a, v) => (v - de) / (a - de);
+  it("additionne les fractions quand les parts tombent juste", () => {
+    expect(mesurer(NOMBRES, { mode: "somme" }, cran(1, 12, 6)).lignes).toEqual(["en parts de 1/6", "1/2 = 3/6 et 1/3 = 2/6", "1/2 + 1/3 = 5/6"]);
+    expect(mesurer(NOMBRES, { mode: "somme" }, cran(1, 12, 4)).juste).toBe(0);
+    expect(mesurer(NOMBRES, { mode: "somme" }, cran(1, 12, 12), { paire: 2 }).lignes[2]).toBe("1/4 + 2/3 = 11/12");
+    expect(mesurer(NOMBRES, { mode: "somme" }, cran(1, 12, 10), { paire: 3 }).lignes[2]).toBe("2/5 + 1/2 = 9/10");
+  });
+  it("multiplie et divise les fractions", () => {
+    expect(mesurer(NOMBRES, { mode: "produit" }, 0.5).lignes[2]).toBe("1/2 × 1/3 = 1/6 du carré");
+    expect(mesurer(NOMBRES, { mode: "produit" }, 0.75, { fraction: 4 }).produit).toBeCloseTo(3 / 16, 12);
+    expect(mesurer(NOMBRES, { mode: "division" }, 3 / 6).lignes[2]).toBe("2 ÷ 1/4 = 2 × 4 = 8 verres");
+    expect(ecrire(6, 8)).toBe("3/4");
+  });
+  it("calcule avec les relatifs", () => {
+    expect(mesurer(NOMBRES, { mode: "soustraction" }, cran(-6, 6, -3)).lignes).toEqual(["5 − (−3)", "= 5 + 3", "= 8"]);
+    expect(mesurer(NOMBRES, { mode: "oppose" }, cran(-10, 10, 4)).lignes).toEqual(["le nombre : 4", "son opposé : −4", "4 + (−4) = 0"]);
+    expect(mesurer(NOMBRES, { mode: "signes" }, cran(-5, 5, -2)).lignes).toEqual(["(−3) × (−2)", "deux signes pareils : plus", "= 6"]);
+    expect(mesurer(NOMBRES, { mode: "signes" }, cran(-5, 5, 2), { facteur: 3 }).resultat).toBe(6);
+  });
+  it("calcule les prix, les pourcentages, les soldes, les vitesses", () => {
+    expect(mesurer(NOMBRES, { mode: "prix" }, 0.5).lignes).toEqual(["masse : 5 kg", "prix : 12,00 €", "le prix d'un kilo : 2,40 €"]);
+    expect(mesurer(NOMBRES, { mode: "prix" }, 0, { forfait: 5 }).lignes[2]).toBe("0 kg coûte 5 € : pas proportionnel");
+    expect(mesurer(NOMBRES, { mode: "pourcentage" }, 0.7).lignes).toEqual(["+ 20 % de 500 g", "= 500 × 1,2", "= 600 g"]);
+    expect(mesurer(NOMBRES, { mode: "soldes" }, 0.4).lignes).toEqual(["100 € + 20 % = 120 €", "120 € − 20 % = 96,00 €", "plus bas qu'au départ"]);
+    expect(mesurer(NOMBRES, { mode: "soldes" }, 0.4, { hausse: 25 }).lignes[2]).toBe("revenu pile à 100 €");
+    expect(mesurer(NOMBRES, { mode: "course" }, sDeLaCourse(10)).lignes).toEqual(["100 m en 10 s", "vitesse : 10,0 m/s", "= 36 km/h"]);
+    expect(mesurer(NOMBRES, { mode: "course" }, sDeLaCourse(7560), { parcours: 42195 }).kmh).toBeCloseTo(20.09, 1);
+  });
+});
+
+describe("le monde des puissances", () => {
+  const cran = (de, a, v) => (v - de) / (a - de);
+  it("casse un nombre en briques premières", () => {
+    expect(decomposer(60)).toEqual([2, 2, 3, 5]);
+    expect(ecrireLesFacteurs([2, 2, 3, 5])).toBe("2² × 3 × 5");
+    expect(mesurer(PUISSANCES, { mode: "facteurs" }, cran(2, 120, 60)).lignes).toEqual(["60", "= 2 × 2 × 3 × 5", "= 2² × 3 × 5"]);
+    expect(mesurer(PUISSANCES, { mode: "facteurs" }, cran(2, 120, 61)).premier).toBe(1);
+  });
+  it("trouve le plus grand carreau et le premier clignotement commun", () => {
+    expect(mesurer(PUISSANCES, { mode: "carreaux" }, cran(1, 120, 60)).lignes[2]).toBe("4 × 3 = 12 carreaux, sans couper");
+    expect(mesurer(PUISSANCES, { mode: "carreaux" }, cran(1, 120, 70)).juste).toBe(0);
+    expect(mesurer(PUISSANCES, { mode: "phares" }, cran(0, 60, 24)).ensemble).toBe(1);
+    expect(mesurer(PUISSANCES, { mode: "phares" }, cran(0, 60, 12)).ensemble).toBe(0);
+    expect(mesurer(PUISSANCES, { mode: "impairs" }, cran(0, 9, 3)).lignes).toEqual(["7 + 5 = 12", "7 = 2 × 3 + 1 ; 5 = 2 × 2 + 1", "pair : les points seuls font une paire"]);
+    expect(mesurer(PUISSANCES, { mode: "impairs" }, cran(0, 9, 3), { second: 6 }).pair).toBe(0);
+  });
+  it("écrit les puissances de dix, les petites et les grandes", () => {
+    expect(exposant(-3)).toBe("⁻³");
+    expect(mesurer(PUISSANCES, { mode: "echelle" }, cran(-10, 3, -3)).lignes).toEqual(["10⁻³ m", "= 0,001 m", "une fourmi, un millimètre"]);
+    expect(mesurer(PUISSANCES, { mode: "exposants" }, cran(-4, 6, 4)).lignes).toEqual(["10³ × 10⁴", "= 10³⁺⁴", "= 10⁷ = 10 000 000"]);
+    expect(mesurer(PUISSANCES, { mode: "exposants" }, cran(-4, 6, -4)).lignes[1]).toBe("= 10³⁻⁴");
+    expect(mesurer(PUISSANCES, { mode: "valise" }, cran(-10, 10, 8)).lignes).toEqual(["la distance du Soleil : 150 000 000 km", "= 1,5 × 10⁸", "écriture scientifique : oui"]);
+    expect(mesurer(PUISSANCES, { mode: "valise" }, cran(-10, 10, -6), { grandeur: 2 }).scientifique).toBe(1);
+    expect(mesurer(PUISSANCES, { mode: "valise" }, cran(-10, 10, 7)).scientifique).toBe(0);
+    expect(mesurer(PUISSANCES, { mode: "louche" }, 7 / 12).lignes).toEqual(["en 1 an", "36 792 000 battements de cœur", "≈ 4 × 10⁷"]);
+    expect(mesurer(PUISSANCES, { mode: "louche" }, 10 / 12).ordre).toBe(9);   // 30 ans : 1 × 10⁹
+    expect(mesurer(PUISSANCES, { mode: "louche" }, 9 / 12).ordre).toBe(8);    // 20 ans : 7 × 10⁸
+  });
+  it("approche √2 sans jamais l'atteindre, simplifie les racines, construit l'escargot", () => {
+    expect(mesurer(PUISSANCES, { mode: "racine2" }, cran(1, 50, 12)).lignes[0]).toBe("17/12 = 1,41667");
+    expect(mesurer(PUISSANCES, { mode: "racine2" }, cran(1, 50, 29)).ecart).toBeLessThan(0.002);
+    expect(mesurer(PUISSANCES, { mode: "simplifier" }, cran(2, 100, 50)).lignes).toEqual(["√50", "= √(25 × 2)", "= 5√2"]);
+    expect(mesurer(PUISSANCES, { mode: "simplifier" }, cran(2, 100, 36)).lignes[2]).toBe("= 6 : un carré parfait");
+    expect(mesurer(PUISSANCES, { mode: "pythagore" }, cran(1, 12, 4)).lignes.slice(0, 2)).toEqual(["√9 + √16 = 3 + 4 = 7", "√(9 + 16) = √25 = 5"]);
+    expect(mesurer(PUISSANCES, { mode: "escargot" }, cran(1, 16, 4)).lignes[1]).toBe("la dernière hypoténuse : √5 ≈ 2,24");
   });
 });
 

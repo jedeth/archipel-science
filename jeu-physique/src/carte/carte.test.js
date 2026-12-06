@@ -297,8 +297,8 @@ describe("l'archipel « Les Nombres »", () => {
       expect(estEnConstruction(ligne.episodes[0].id), ligne.cle).toBe(false);
       expect(etats[ligne.episodes[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes.slice(1)) expect(etats[episode.id], episode.id).toBe("envue");
-      // La dernière étape de chaque île est du collège ou du lycée : elle reste en construction.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(true);
+      // Depuis le 10 décembre 2026, les étapes du collège aussi : les six îles se jouent jusqu'au bout.
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(false);
     }
   });
 
@@ -312,10 +312,11 @@ describe("l'archipel « Les Nombres »", () => {
     expect(apresDeux.parts2).toBe("traverse");
     expect(apresDeux.parts3).toBe("ouvert");
     expect(apresDeux.parts4).toBe("envue");
-    // Après la cinquième, la sixième reste fermée : elle est en construction.
+    // Après la cinquième, la sixième s'ouvre : depuis le 10 décembre 2026, elle a sa fiche du collège.
     const apresCinq = etatsDuJeu(["parts1", "parts2", "parts3", "parts4", "parts5"]);
     expect(apresCinq.parts5).toBe("traverse");
-    for (let numero = 6; numero <= 8; numero++) expect(apresCinq["parts" + numero], "parts" + numero).toBe("envue");
+    expect(apresCinq.parts6).toBe("ouvert");
+    for (let numero = 7; numero <= 8; numero++) expect(apresCinq["parts" + numero], "parts" + numero).toBe("envue");
   });
 
   it("les six îles ont la même couleur, lisible à côté du cerne orange des étapes ouvertes", () => {

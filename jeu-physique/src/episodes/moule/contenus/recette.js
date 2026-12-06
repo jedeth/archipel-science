@@ -1,10 +1,17 @@
 /*
-  ÎLE « LA MÊME RECETTE » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ===========================================================
+  ÎLE « LA MÊME RECETTE » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  =========================================================================
   Trois étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     recette1 « Des crêpes pour douze » : adapter une recette au nombre d'invités ;
     recette2 « Le nombre caché »       : trouver le nombre qui remplit toute une ligne ;
     recette3 « La carte au 1/25 000 »  : passer d'une longueur sur la carte à une distance.
+  Et cinq étapes du collège (10 décembre 2026), jouées dans l'ATELIER DES NOMBRES
+  (src/ateliers/mondes/nombres.js) :
+    recette4 « La quatrième case »            : la quatrième proportionnelle (le prix des pommes) ;
+    recette5 « Vingt pour cent de plus »      : appliquer un pourcentage ;
+    recette6 « Les soldes qui mentent »       : enchaîner deux pourcentages ;
+    recette7 « Le lièvre et le chronomètre »  : la vitesse moyenne ;
+    recette8 « La droite qui passe par zéro » : la fonction linéaire (et l'affine, pour comparer).
 
   Le fil de l'île : deux quantités qui avancent ensemble se rangent dans un tableau de deux
   lignes. On passe d'une ligne à l'autre en multipliant, toujours par le même nombre.
@@ -54,6 +61,20 @@ function regle(y) {
         <rect class="jaune" x="46" y="${y}" width="212" height="30" rx="3"/>${traits}
         <text class="petit doux" x="243" y="${y + 25}" text-anchor="middle">cm</text>`;
 }
+
+// ---- L'atelier des nombres (recette4 à recette8) ----------------------------------------
+// Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul, un graphique ou
+// des barres : voir src/ateliers/mondes/nombres.js (« monde: "nombres" »).
+function etalage(nombres, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "nombres", vue: [320, 280], nombres, corps: [{ id: "g", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const TARIFS = { cle: "tarif", nom: "Le kilo" };
+const FORFAITS = { cle: "forfait", nom: "L'entrée" };
+const HAUSSES = { cle: "hausse", nom: "La hausse" };
+const PARCOURS = { cle: "parcours", nom: "La course" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -355,6 +376,397 @@ export const ETAPES = {
       { mot: "L'échelle", texte: "Elle dit combien de fois la carte est plus petite que le terrain. Au 1/25 000, tout est dessiné 25 000 fois plus petit." },
       { mot: "La même unité, puis on change", texte: "L'échelle compare deux longueurs dans la même unité : 1 cm pour 25 000 cm. Ensuite on passe aux mètres : 25 000 cm = 250 m." },
       { mot: "À chaque carte la sienne", texte: "Sur une autre carte, l'échelle change : au 1/50 000, 1 cm vaut 500 m. On lit toujours l'échelle avant de mesurer." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier des nombres, les tableaux et les pourcentages
+  // =====================================================================================
+  recette4: {
+    accroche: [
+      "Au marché, 3 kg de pommes coûtent 7,20 €. Tu en veux 5 kg.",
+      "5 n'est ni le double ni le triple de 3 : impossible de compter de tête.",
+      "Quel calcul remplit la case vide à tous les coups ?",
+    ],
+    figure: etalage({ mode: "prix" }, { nom: "la masse", alt: "Un graphique du prix selon la masse des pommes, une droite qui part de zéro, et un point rouge. Une glissière choisit la masse, de 0 à 10 kg." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "5 × 7,20 ÷ 3" },
+        { id: "b", texte: "7,20 + 5 − 3" },
+        { id: "c", texte: "7,20 × 5" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 5 × 7,20 ÷ 3 = 12 €. On peut aussi passer par le prix d'un kilo. Pèse les pommes pour le voir.",
+        b: "On n'ajoute pas des kilos à des euros : le prix est proportionnel à la masse. Pèse les pommes pour trouver le calcul.",
+        c: "7,20 €, c'est le prix de 3 kg, pas d'un seul : 7,20 × 5 serait le prix de 15 kg. Pèse les pommes.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Peser les pommes",
+        figure: etalage({ mode: "prix" }, { nom: "la masse", alt: "Le graphique. Quand la masse monte, le point glisse sur la droite et le prix suit." }),
+        texte: "Traîne la masse : 3 kg font 7,20 €, donc 1 kg fait 7,20 ÷ 3 = 2,40 €, et 5 kg font 5 × 2,40 = 12 €. Le prix est proportionnel à la masse : passer par le prix d'un kilo marche à tous les coups.",
+      },
+      {
+        bouton: "Croiser les produits",
+        figure: etalage({ mode: "prix" }, { x: 160, nom: "la masse", alt: "Le graphique, le point posé sur 5 kg et 12 €." }),
+        texte: "Dans le tableau, 3 kg pour 7,20 €, et 5 kg pour une case vide : elle vaut 5 × 7,20 ÷ 3 = 12. Et les produits en croix sont égaux : 3 × 12 = 5 × 7,20 = 36. C'est la quatrième proportionnelle.",
+      },
+    ],
+    aRefaire: "Sur un ticket de caisse ou une étiquette du marché, trouve un prix au kilo. Calcule le prix de 250 g, puis de 1,5 kg. Vérifie chaque fois avec les produits en croix.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "À 2,40 € le kilo, achète exactement 18 € de pommes. Lâche le curseur sur la bonne masse.",
+        figure: etalage({ mode: "prix" }, { nom: "la masse", objectif: { corps: "g", mode: "arreter", mesure: { cle: "prix", min: 17.99, max: 18.01 } }, alt: "Le graphique du prix des pommes et la glissière de la masse." }),
+        reussi: "Oui : 18 ÷ 2,40 = 7,5 kg. Ou par les produits en croix : 7,5 × 7,20 ÷ 3 = 18.",
+        rate: "Combien de fois 2,40 € dans 18 € ? C'est le nombre de kilos.",
+      },
+      {
+        type: "nombre",
+        consigne: "4 cahiers coûtent 6 €. Combien coûtent 10 cahiers ?",
+        attendu: 15,
+        unite: "€",
+        reussi: "Oui : un cahier coûte 6 ÷ 4 = 1,50 €, et 10 cahiers 15 €. Ou bien 10 × 6 ÷ 4 = 15.",
+        rate: "Passe par le prix d'un cahier : 6 ÷ 4. Puis multiplie par 10.",
+        indices: {
+          "12": "Tu as ajouté 6 à 6. Le prix est proportionnel : passe par un cahier, 6 ÷ 4 = 1,50 €.",
+          "24": "Tu as fait 6 × 4. Le prix d'un cahier, c'est 6 ÷ 4.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. À 10 ans, on mesure environ 1,40 m. À 20 ans, mesurera-t-on 2,80 m ?",
+        reponses: [
+          { id: "a", texte: "Oui : deux fois plus vieux, deux fois plus grand" },
+          { id: "b", texte: "Non : la taille n'est pas proportionnelle à l'âge" },
+          { id: "c", texte: "Oui, si on grandit régulièrement" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "On grandit vite, puis on s'arrête : à 20 ans, on mesure plutôt 1,70 m. Deux grandeurs qui augmentent ensemble ne sont pas forcément proportionnelles.",
+          b: "Oui. La croissance ralentit et s'arrête. Avant d'utiliser la quatrième proportionnelle, il faut être sûr que les deux grandeurs sont proportionnelles.",
+          c: "On ne grandit pas régulièrement toute sa vie : la croissance s'arrête vers 18 ans. La taille n'est pas proportionnelle à l'âge.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La proportionnalité", texte: "Deux grandeurs proportionnelles : quand l'une est multipliée par un nombre, l'autre aussi. Le prix des pommes et leur masse." },
+      { mot: "La quatrième proportionnelle", texte: "3 kg pour 7,20 €, 5 kg pour combien ? On calcule 5 × 7,20 ÷ 3 = 12. Les produits en croix sont égaux." },
+      { mot: "Passer par l'unité", texte: "Le prix d'un kilo, puis celui de 5 kilos : la méthode la plus sûre, quand on hésite." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  recette5: {
+    accroche: [
+      "Le paquet de céréales annonce : « 20 % de produit en plus ! »",
+      "L'ancien paquet pesait 500 g.",
+      "Combien pèse le nouveau ?",
+    ],
+    figure: etalage({ mode: "pourcentage" }, { x: 160, nom: "le pourcentage", alt: "Une barre jaune, l'ancien paquet de 500 g ; dessous, une barre bleue qui s'allonge ou raccourcit. Une glissière choisit le pourcentage, de moins 50 à plus 50." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "600 g" },
+        { id: "b", texte: "520 g : 500 + 20" },
+        { id: "c", texte: "1 000 g" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 20 % de 500 g, c'est 100 g, et le paquet pèse 600 g. Monte le pourcentage pour le voir.",
+        b: "20 %, ce n'est pas 20 g : c'est 20 grammes pour 100 grammes, donc 100 g pour 500. Le paquet pèse 600 g.",
+        c: "1 000 g, ce serait 100 % de plus, le double. 20 % de 500 g, c'est 100 g : 600 g en tout.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ajouter un pourcentage",
+        figure: etalage({ mode: "pourcentage" }, { x: 160, nom: "le pourcentage", alt: "Les deux barres. À plus 20 %, la barre bleue dépasse la jaune d'un cinquième." }),
+        texte: "Traîne jusqu'à + 20 % : 20 % de 500 g, c'est 20/100 × 500 = 100 g, et le nouveau paquet pèse 600 g. On peut le faire d'un coup : 500 × 1,2 = 600. Ajouter 20 %, c'est multiplier par 1,2.",
+      },
+      {
+        bouton: "Enlever un pourcentage",
+        figure: etalage({ mode: "pourcentage" }, { x: 160, nom: "le pourcentage", alt: "Les deux barres. À moins 30 %, la barre bleue ne fait plus que les sept dixièmes de la jaune." }),
+        texte: "Une baisse de 30 % : 500 × 0,7 = 350 g. Enlever 30 %, c'est garder 70 %, donc multiplier par 0,7. Chaque pourcentage a son coefficient : + 5 %, c'est × 1,05 ; − 50 %, c'est × 0,5.",
+      },
+    ],
+    aRefaire: "Sur un emballage ou une publicité, trouve une promotion en pourcentage (« + 25 % gratuit », « − 30 % »). Calcule la nouvelle masse ou le nouveau prix, puis le coefficient qui fait le calcul d'un seul coup.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve le pourcentage qui fait passer le paquet de 500 g à 400 g. Lâche le curseur au bon endroit.",
+        figure: etalage({ mode: "pourcentage" }, { x: 160, nom: "le pourcentage", objectif: { corps: "g", mode: "arreter", mesure: { cle: "resultat", min: 400, max: 400 } }, alt: "Les deux barres et la glissière du pourcentage." }),
+        reussi: "Oui : − 20 %. 500 × 0,8 = 400 : une baisse de 20 %, c'est garder 80 %.",
+        rate: "On perd 100 g sur 500 : quelle part de 500 cela fait-il, sur cent ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Un vélo coûte 250 €. Son prix augmente de 10 %. Quel est le nouveau prix ?",
+        attendu: 275,
+        unite: "€",
+        reussi: "Oui : 10 % de 250, c'est 25 €, et 250 + 25 = 275. Ou d'un coup : 250 × 1,1 = 275.",
+        rate: "Calcule d'abord 10 % de 250, un dixième. Puis ajoute-le au prix.",
+        indices: {
+          "260": "Tu as ajouté 10 €. 10 % de 250, c'est un dixième de 250 : 25 €.",
+          "25": "C'est l'augmentation. Le nouveau prix, c'est 250 + 25.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un village de 1 000 habitants grandit de 10 % chaque année. Combien d'habitants au bout de deux ans ?",
+        reponses: [
+          { id: "a", texte: "1 200 : deux fois 10 %" },
+          { id: "b", texte: "1 210 : la deuxième année se calcule sur 1 100" },
+          { id: "c", texte: "1 020" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La deuxième année, les 10 % se prennent sur 1 100 habitants : 110 de plus, pas 100. 1 100 + 110 = 1 210.",
+          b: "Oui : 1 000 × 1,1 = 1 100, puis 1 100 × 1,1 = 1 210. Chaque année, le pourcentage se prend sur la nouvelle population.",
+          c: "10 % de 1 000, c'est 100 habitants la première année, pas 10. Puis 110 la deuxième : 1 210.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un pourcentage", texte: "20 % de 500, c'est 20/100 × 500 = 100 : une part sur cent." },
+      { mot: "Le coefficient", texte: "Ajouter 20 %, c'est multiplier par 1,2 ; enlever 30 %, c'est multiplier par 0,7." },
+      { mot: "Sur quoi ?", texte: "Un pourcentage se prend toujours sur une quantité : 10 % de 1 100 n'est pas 10 % de 1 000." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  recette6: {
+    accroche: [
+      "Un jean coûte 100 €. En septembre, son prix monte de 20 %.",
+      "En janvier, ce sont les soldes : il baisse de 20 %.",
+      "Est-il revenu à 100 € ?",
+    ],
+    figure: etalage({ mode: "soldes" }, { nom: "la baisse", alt: "Trois colonnes : 100 €, puis le prix monté de 20 %, puis le prix après la baisse. Une glissière choisit la baisse, de 0 à 50 %." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : + 20 puis − 20, ça s'annule" },
+        { id: "b", texte: "Non : il coûte moins que 100 €" },
+        { id: "c", texte: "Non : il coûte plus que 100 €" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "C'est le piège : les deux 20 % ne se prennent pas sur le même prix. Le jean finit à 96 €. Fais les soldes pour le voir.",
+        b: "Gagné : 96 €. La baisse se prend sur 120 €, elle est donc plus grosse que la hausse. Fais les soldes pour le voir.",
+        c: "La baisse de 20 % se prend sur 120 €, elle enlève 24 € : le jean finit à 96 €, moins qu'au départ. Fais les soldes.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire les soldes",
+        figure: etalage({ mode: "soldes" }, { nom: "la baisse", alt: "Les trois colonnes. À moins 20 %, la troisième colonne s'arrête sous le trait des 100 €." }),
+        texte: "Traîne la baisse jusqu'à 20 % : 100 € deviennent 120 €, puis 96 €. Les 20 % de la baisse se prennent sur 120 €, pas sur 100 : ils font 24 €, plus que les 20 € de la hausse. 100 × 1,2 × 0,8 = 96.",
+      },
+      {
+        bouton: "Changer la hausse",
+        figure: etalage({ mode: "soldes" }, { nom: "la baisse", reglages: [HAUSSES], alt: "Les colonnes, avec un réglage : une hausse de 20 %, 25 % ou 50 %." }),
+        texte: "Après une hausse de 25 %, une baisse de 20 % ramène pile à 100 € : 1,25 × 0,8 = 1. Après une hausse de 50 %, il faudrait baisser d'un tiers. Pour enchaîner deux pourcentages, on multiplie leurs coefficients.",
+      },
+    ],
+    aRefaire: "Prends un prix de 50 €. Augmente-le de 10 %, puis baisse le résultat de 10 %. Recommence avec 50 % puis 50 %. Plus les pourcentages sont grands, plus on s'éloigne du départ : vérifie-le à la calculatrice.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Après une hausse de 25 %, trouve la baisse qui ramène le prix à 100 € pile. Lâche le curseur au bon endroit.",
+        figure: etalage({ mode: "soldes", hausse: 25 }, { nom: "la baisse", objectif: { corps: "g", mode: "arreter", mesure: { cle: "final", min: 99.995, max: 100.005 } }, alt: "Les trois colonnes, la hausse de 25 %, et la glissière de la baisse." }),
+        reussi: "Oui : 100 × 1,25 = 125, et 125 × 0,8 = 100. Une baisse de 20 % efface une hausse de 25 %, pas une de 20 %.",
+        rate: "125 € doivent perdre 25 € : quelle part de 125 cela fait-il, sur cent ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Un prix de 200 € baisse de 10 %, puis encore de 10 %. Quel est le prix final ?",
+        attendu: 162,
+        unite: "€",
+        reussi: "Oui : 200 × 0,9 = 180, puis 180 × 0,9 = 162. Deux baisses de 10 % font moins qu'une baisse de 20 % : 160 €.",
+        rate: "La deuxième baisse se calcule sur le prix déjà baissé : 200 × 0,9, puis encore × 0,9.",
+        indices: {
+          "160": "Tu as enlevé 20 % d'un coup. La deuxième baisse se prend sur 180 € : 180 × 0,9.",
+          "180": "C'est après la première baisse seulement. Il en reste une.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une baisse de 50 %, puis une autre baisse de 50 %. L'article est-il gratuit ?",
+        reponses: [
+          { id: "a", texte: "Oui : 50 % + 50 % = 100 %" },
+          { id: "b", texte: "Non : il reste le quart du prix" },
+          { id: "c", texte: "Non : il reste la moitié du prix" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La deuxième moitié se prend sur ce qui reste : la moitié de la moitié. × 0,5 × 0,5 = × 0,25 : il reste un quart du prix.",
+          b: "Oui : × 0,5 puis × 0,5, c'est × 0,25. Un article à 80 € passe à 40 €, puis à 20 €.",
+          c: "La moitié, c'est après la première baisse. La deuxième prend encore la moitié : il reste le quart.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Enchaîner deux pourcentages", texte: "On multiplie les coefficients : + 20 % puis − 20 %, c'est × 1,2 × 0,8 = × 0,96." },
+      { mot: "Une base qui change", texte: "La baisse se prend sur le prix déjà monté : 20 % de 120 € font 24 €, pas 20 €." },
+      { mot: "Revenir au départ", texte: "Après + 25 %, il faut − 20 % pour revenir au prix de départ : 1,25 × 0,8 = 1." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  recette7: {
+    accroche: [
+      "Le lièvre court 100 m en 10 secondes. La tortue marche 300 m en une heure.",
+      "La tortue va plus loin ; le lièvre va plus vite… ou l'inverse ?",
+      "Quel nombre les départage ?",
+    ],
+    figure: etalage({ mode: "course" }, { nom: "la durée", alt: "Une piste de 100 m, du départ à l'arrivée, et un cadran de vitesse en km/h. Une glissière choisit la durée de la course, de 5 secondes à 4 heures." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La vitesse : la distance divisée par la durée" },
+        { id: "b", texte: "La distance parcourue" },
+        { id: "c", texte: "La durée de la course" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : la vitesse moyenne, distance divisée par durée. Chronomètre le lièvre pour la calculer.",
+        b: "La tortue va plus loin, mais elle a mis une heure. La distance seule ne dit pas qui est le plus rapide : il faut la diviser par la durée.",
+        c: "Le lièvre court moins longtemps, mais aussi moins loin. La durée seule ne suffit pas : il faut la vitesse, distance divisée par durée.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chronométrer le lièvre",
+        figure: etalage({ mode: "course" }, { nom: "la durée", alt: "La piste de 100 m. À 10 secondes, le cadran montre 36 km/h." }),
+        texte: "Traîne la durée jusqu'à 10 s : 100 m en 10 s, c'est 10 m par seconde. La vitesse moyenne, c'est la distance divisée par la durée. En km/h, on multiplie par 3,6 : 10 m/s font 36 km/h.",
+      },
+      {
+        bouton: "Changer de course",
+        figure: etalage({ mode: "course" }, { nom: "la durée", reglages: [PARCOURS], alt: "La piste, avec un réglage : 100 m, 400 m ou un marathon." }),
+        texte: "Un marathon de 42 km couru en 2 h 06 min : à peine plus de 20 km/h, de bout en bout. Le record du 100 m, 9,58 s : plus de 37 km/h. La tortue, 300 m en une heure : 0,3 km/h. Pour comparer, une seule unité.",
+      },
+    ],
+    aRefaire: "Avec le chronomètre d'un téléphone, mesure le temps que tu mets à marcher 50 m, puis à les courir. Calcule tes deux vitesses en mètres par seconde, puis en km/h, en multipliant par 3,6.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Sur 400 m, cours à plus de 30 km/h, avec la durée la plus longue possible. Lâche le curseur au bon endroit.",
+        figure: etalage({ mode: "course" }, { nom: "la durée", reglages: [PARCOURS], objectif: { corps: "g", mode: "arreter", reglages: { parcours: 400 }, mesure: [{ cle: "kmh", min: 30 }, { cle: "duree", min: 45 }] }, alt: "La piste, le cadran de vitesse, la glissière de la durée et le réglage du parcours." }),
+        reussi: "Oui : 400 m en 45 s, c'est 400 ÷ 45 ≈ 8,9 m/s, soit 32 km/h. En une minute, ce ne serait plus que 24 km/h.",
+        rate: "Choisis 400 m, puis cherche la plus longue durée qui garde le cadran au-dessus de 30 km/h.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un train parcourt 300 km en 2 heures. Quelle est sa vitesse moyenne, en km/h ?",
+        attendu: 150,
+        unite: "km/h",
+        reussi: "Oui : 300 ÷ 2 = 150 km/h. En une heure, il parcourt la moitié du trajet.",
+        rate: "La vitesse moyenne, c'est la distance divisée par la durée : 300 km divisés par 2 h.",
+        indices: {
+          "600": "Tu as multiplié. La vitesse, c'est la distance divisée par la durée.",
+          "302": "On ne mélange pas les kilomètres et les heures par une addition : on divise.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu fais l'aller à 60 km/h, et le retour, sur la même route, à 30 km/h. Ta vitesse moyenne sur tout le trajet…",
+        reponses: [
+          { id: "a", texte: "45 km/h : la moyenne des deux" },
+          { id: "b", texte: "40 km/h : le retour dure plus longtemps" },
+          { id: "c", texte: "60 km/h" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pour 60 km de route : l'aller dure 1 h, le retour 2 h. 120 km en 3 h, c'est 40 km/h. Le retour, plus lent, compte plus longtemps.",
+          b: "Oui : sur 60 km, l'aller dure 1 h, le retour 2 h ; 120 km en 3 h font 40 km/h. On divise la distance totale par la durée totale.",
+          c: "60 km/h, c'est seulement à l'aller. Le retour plus lent fait baisser la moyenne : 120 km en 3 h, 40 km/h.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La vitesse moyenne", texte: "La distance divisée par la durée : 100 m en 10 s, c'est 10 m/s." },
+      { mot: "Changer d'unité", texte: "Des m/s en km/h, on multiplie par 3,6 : une heure fait 3 600 secondes et un kilomètre 1 000 mètres." },
+      { mot: "Distance totale, durée totale", texte: "Pour un trajet en plusieurs morceaux, on divise la distance totale par la durée totale, jamais la moyenne des vitesses." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  recette8: {
+    accroche: [
+      "Les pommes sont à 2,50 € le kilo.",
+      "On place sur un graphique le prix de 1, 2, 3 et 5 kg : les points s'alignent.",
+      "Par quel point passe cette droite, et pourquoi ?",
+    ],
+    figure: etalage({ mode: "prix", tarif: 2.5 }, { nom: "la masse", alt: "Un graphique du prix selon la masse des pommes à 2,50 € le kilo : une droite, et un point rouge qui glisse dessus." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Par zéro : 0 kg coûte 0 €" },
+        { id: "b", texte: "Par 2,50 : le prix d'un kilo" },
+        { id: "c", texte: "Par aucun point particulier" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : sans pommes, on ne paie rien. La droite passe par l'origine du graphique. Trace-la pour le voir.",
+        b: "Elle passe bien par le point 1 kg, 2,50 €, mais aussi par un point plus remarquable : 0 kg, 0 €. Trace-la.",
+        c: "Elle passe par un point très particulier : sans pommes, 0 €. La droite part de l'origine. Trace-la pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer la droite",
+        figure: etalage({ mode: "prix", tarif: 2.5 }, { nom: "la masse", alt: "Le graphique. Le point glisse sur une droite qui part du coin, à 0 kg et 0 €." }),
+        texte: "Traîne la masse : chaque point se pose sur la même droite, qui passe par l'origine, car 0 kg coûte 0 €. Le prix est une fonction linéaire de la masse : prix = 2,5 × masse, f(x) = 2,5x. Le nombre 2,5 est le coefficient.",
+      },
+      {
+        bouton: "Payer l'entrée",
+        figure: etalage({ mode: "prix", tarif: 2.5 }, { nom: "la masse", reglages: [FORFAITS], alt: "Le graphique, avec un réglage : sans entrée, ou 5 € d'entrée. Avec l'entrée, la droite part de 5 €." }),
+        texte: "Au verger, on paie 5 € d'entrée, puis 2,50 € le kilo : la droite part de 5 €, plus de zéro. Le prix n'est plus proportionnel : 2 kg ne coûtent pas le double d'un kilo. C'est une fonction affine, f(x) = 2,5x + 5.",
+      },
+      {
+        bouton: "Changer le prix du kilo",
+        figure: etalage({ mode: "prix" }, { nom: "la masse", reglages: [TARIFS], alt: "Le graphique, avec un réglage : 2,40 €, 2,50 € ou 4 € le kilo." }),
+        texte: "À 4 € le kilo, la droite monte plus vite. Le coefficient dit de combien le prix monte pour chaque kilo de plus : plus il est grand, plus la droite est raide. On l'appelle aussi sa pente.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace deux axes : les kilos vers la droite, les euros vers le haut. Place le prix de 0, 1, 2 et 3 kg de pommes à 2 € le kilo. Les points sont-ils alignés avec le coin ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Au verger, 5 € d'entrée et 2,50 € le kilo : dépense exactement 20 €. Lâche le curseur sur la bonne masse.",
+        figure: etalage({ mode: "prix", tarif: 2.5 }, { nom: "la masse", reglages: [FORFAITS], objectif: { corps: "g", mode: "arreter", reglages: { forfait: 5 }, mesure: { cle: "prix", min: 19.99, max: 20.01 } }, alt: "Le graphique du verger, la glissière de la masse et le réglage de l'entrée." }),
+        reussi: "Oui : 5 + 2,5 × 6 = 20 €. Sans l'entrée, 20 € auraient payé 8 kg.",
+        rate: "Choisis l'entrée à 5 € : il reste 15 € pour les pommes. Combien de kilos à 2,50 € ?",
+      },
+      {
+        type: "nombre",
+        consigne: "f(x) = 3x. Que vaut f(4) ?",
+        attendu: 12,
+        reussi: "Oui : f(4) = 3 × 4 = 12. On remplace x par 4.",
+        rate: "f(4), c'est 3x quand x vaut 4 : remplace x par 4.",
+        indices: {
+          "7": "3x veut dire 3 × x, pas 3 + x.",
+          "3": "C'est le coefficient. Remplace x par 4 : 3 × 4.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un taxi compte 4 € de prise en charge, puis 2 € par kilomètre. 10 km coûtent-ils deux fois plus que 5 km ?",
+        reponses: [
+          { id: "a", texte: "Oui : deux fois plus de kilomètres" },
+          { id: "b", texte: "Non : 24 € contre 14 €" },
+          { id: "c", texte: "Oui, s'il roule à la même vitesse" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les 4 € de prise en charge ne doublent pas : 5 km coûtent 14 €, 10 km 24 €. Le prix est affine, pas proportionnel.",
+          b: "Oui : 4 + 2 × 5 = 14 € et 4 + 2 × 10 = 24 €. Avec une prise en charge, le prix n'est pas proportionnel à la distance.",
+          c: "La vitesse ne change rien au tarif. C'est la prise en charge qui casse la proportionnalité : 14 € contre 24 €.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fonction linéaire", texte: "f(x) = a × x : la sortie est proportionnelle à l'entrée. Sa courbe est une droite qui passe par l'origine." },
+      { mot: "Le coefficient", texte: "Le nombre a de f(x) = ax : de combien monte la sortie quand l'entrée augmente de 1. Plus il est grand, plus la droite est raide." },
+      { mot: "Affine n'est pas linéaire", texte: "f(x) = ax + b avec b non nul : une droite qui ne passe pas par zéro, et plus de proportionnalité." },
     ],
   },
 };

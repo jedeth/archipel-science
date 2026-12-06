@@ -1,11 +1,16 @@
 /*
-  ÎLE « SOUS ZÉRO » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  =====================================================
+  ÎLE « SOUS ZÉRO » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ===================================================================
   Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     zero1 « Le parking du sous-sol » : lire un nombre plus petit que zéro ;
     zero2 « Plus froid que froid »   : comparer deux nombres négatifs ;
     zero3 « L'ascenseur »            : additionner deux nombres relatifs ;
     zero4 « La bataille navale »     : repérer un point avec deux nombres.
+  Et trois étapes du collège (10 décembre 2026), jouées dans l'ATELIER DES NOMBRES (la droite
+  des relatifs, src/ateliers/mondes/nombres.js) :
+    zero5 « Rendre une dette »       : soustraire un nombre relatif ;
+    zero6 « Le miroir du zéro »      : l'opposé d'un nombre ;
+    zero7 « Moins par moins »        : multiplier deux nombres relatifs.
 
   Le fil de l'île : un nombre négatif, c'est un étage sous le rez-de-chaussée. Tout se lit
   sur une droite debout, celle de l'ascenseur ou du thermomètre.
@@ -23,6 +28,18 @@ function ascenseur(de, a, marques = [], sauts = [], alt = "Les étages d'un imme
 function grille(points, segments = [], alt = "Une grille avec deux axes gradués qui se croisent en zéro") {
   return { type: "grille", de: [-4, -3], colonnes: 8, lignes: 6, graduations: true, points, segments, alt };
 }
+
+// ---- L'atelier des nombres (zero5 à zero7) ----------------------------------------------
+// Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul, la droite des
+// relatifs : voir src/ateliers/mondes/nombres.js (« monde: "nombres" »).
+function ardoise(nombres, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "nombres", vue: [320, 280], nombres, corps: [{ id: "g", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const DEPARTS = { cle: "depart", nom: "On part de" };
+const FACTEURS = { cle: "facteur", nom: "Les sauts" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -374,6 +391,242 @@ export const ETAPES = {
       { mot: "Les coordonnées", texte: "Les deux nombres qui repèrent un point. On les écrit entre parenthèses, séparés par un point-virgule : (3 ; 2)." },
       { mot: "L'ordre compte", texte: "Le premier nombre se lit sur l'axe horizontal, le second sur l'axe vertical. (3 ; 2) et (2 ; 3) sont deux points différents." },
       { mot: "L'origine", texte: "Le point (0 ; 0), là où les deux axes se croisent. On part toujours de lui." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier des nombres, la droite des relatifs
+  // =====================================================================================
+  zero5: {
+    accroche: [
+      "Tu as 5 billes, mais tu en dois 3 à une amie : on peut écrire ton compte 5 et ta dette −3.",
+      "Elle te dit : « Je t'enlève ta dette. » Tu n'as rien reçu, et pourtant te voilà plus riche.",
+      "Enlever une dette, est-ce gagner ?",
+    ],
+    figure: ardoise({ mode: "soustraction" }, { x: 160, nom: "b, ce qu'on enlève", alt: "Une droite graduée de −10 à 10, un point de départ sur 5. Une glissière choisit le nombre b qu'on soustrait ; une flèche montre le saut." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : enlever −3, c'est ajouter 3" },
+        { id: "b", texte: "Non : enlever, c'est toujours perdre" },
+        { id: "c", texte: "Ça ne change rien" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 5 − (−3) = 5 + 3 = 8. Soustraire une dette, c'est gagner. Traîne b jusqu'à −3 pour voir le saut.",
+        b: "Enlever un gain fait perdre ; enlever une dette fait gagner. 5 − (−3) = 8. Traîne b jusqu'à −3 pour le voir.",
+        c: "Ça change tout : sans la dette, ton compte passe de 5 à 8. Traîne b jusqu'à −3 pour voir le saut.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Enlever une dette",
+        figure: ardoise({ mode: "soustraction" }, { x: 160, nom: "b, ce qu'on enlève", alt: "La droite. Avec b = −3, la flèche part de 5 et va de trois vers la droite, jusqu'à 8." }),
+        texte: "Traîne b jusqu'à −3 : 5 − (−3), c'est 5 + 3 = 8. Sur la droite, soustraire −3 fait aller de trois vers la droite. Soustraire un nombre, c'est ajouter son opposé.",
+      },
+      {
+        bouton: "Enlever un gain",
+        figure: ardoise({ mode: "soustraction" }, { x: 160, nom: "b, ce qu'on enlève", alt: "La droite. Avec b = 3, la flèche va de trois vers la gauche, jusqu'à 2." }),
+        texte: "Avec b = 3, on va de trois vers la gauche : 5 − 3 = 2, comme d'habitude. Avec b = −6 : 5 + 6 = 11. Le signe moins de la soustraction et celui du nombre se combinent : moins un moins, c'est un plus.",
+      },
+      {
+        bouton: "Partir d'ailleurs",
+        figure: ardoise({ mode: "soustraction" }, { x: 160, nom: "b, ce qu'on enlève", reglages: [DEPARTS], alt: "La droite, avec un réglage : partir de 5, de −2 ou de 0." }),
+        texte: "Depuis −2 : −2 − (−5) = −2 + 5 = 3. Depuis 0 : 0 − 4 = −4. La règle ne dépend pas du départ : on remplace « − b » par « + l'opposé de b », puis on ajoute.",
+      },
+    ],
+    aRefaire: "Mets un thermomètre de cuisine au congélateur, et note la température. Sors-le, et note-la dans la cuisine au bout de cinq minutes. De combien de degrés est-elle montée ? Calcule : arrivée moins départ.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "En partant de −2, trouve le nombre b à soustraire pour arriver à 3. Lâche le curseur au bon endroit.",
+        figure: ardoise({ mode: "soustraction", depart: -2 }, { x: 160, nom: "b, ce qu'on enlève", objectif: { corps: "g", mode: "arreter", mesure: { cle: "resultat", min: 3, max: 3 } }, alt: "La droite des relatifs, le départ sur −2, et la glissière de b." }),
+        reussi: "Oui : −2 − (−5) = −2 + 5 = 3. Soustraire −5, c'est monter de 5.",
+        rate: "Pour aller de −2 à 3, il faut monter de 5. Quel nombre faut-il soustraire pour monter ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Il fait −4 °C le matin, et 7 °C l'après-midi. De combien de degrés la température a-t-elle monté ?",
+        attendu: 11,
+        unite: "°C",
+        reussi: "Oui : arrivée moins départ, 7 − (−4) = 7 + 4 = 11 degrés.",
+        rate: "L'écart, c'est l'arrivée moins le départ : 7 − (−4). Soustraire −4, c'est ajouter 4.",
+        indices: {
+          "3": "Tu as fait 7 − 4. Mais le départ est −4 : 7 − (−4) = 7 + 4.",
+          "-11": "C'est l'écart à l'envers. Arrivée moins départ : 7 − (−4).",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Combien font 0 − (−6) ?",
+        reponses: [
+          { id: "a", texte: "−6" },
+          { id: "b", texte: "6" },
+          { id: "c", texte: "0" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Soustraire −6, c'est ajouter 6 : 0 + 6 = 6. Le moins de la soustraction et celui du nombre se combinent.",
+          b: "Oui : 0 − (−6) = 0 + 6 = 6. Effacer une dette de 6 quand on n'a rien, c'est se retrouver avec 6.",
+          c: "On enlève quelque chose : le résultat change. Soustraire −6, c'est ajouter 6.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Soustraire un relatif", texte: "Soustraire un nombre, c'est ajouter son opposé : 5 − (−3) = 5 + 3 = 8." },
+      { mot: "Un écart", texte: "Arrivée moins départ : de −4 °C à 7 °C, 7 − (−4) = 11 degrés de plus." },
+      { mot: "Moins un moins", texte: "Le signe de la soustraction et celui du nombre se combinent : − (−3) devient + 3." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  zero6: {
+    accroche: [
+      "Un miroir est posé sur le zéro de la droite graduée.",
+      "Le 4 y voit son reflet, de l'autre côté, aussi loin du zéro que lui.",
+      "Que vaut un nombre ajouté à son reflet ?",
+    ],
+    figure: ardoise({ mode: "oppose" }, { x: 208, nom: "le nombre", alt: "Une droite graduée de −10 à 10, un miroir en pointillés sur le zéro. Un nombre, et son reflet de l'autre côté." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Zéro, toujours" },
+        { id: "b", texte: "Le double du nombre" },
+        { id: "c", texte: "Ça dépend du nombre" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 4 + (−4) = 0. Un pas à droite, puis le même pas à gauche : retour au zéro. Promène le nombre pour vérifier.",
+        b: "Le reflet de 4 est −4, pas 4 : 4 + (−4) = 0. Promène le nombre pour vérifier sur d'autres.",
+        c: "Ça marche pour tous : un nombre et son reflet font toujours 0. Promène le nombre pour vérifier.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener le nombre",
+        figure: ardoise({ mode: "oppose" }, { x: 208, nom: "le nombre", alt: "La droite et son miroir. Quand le nombre se déplace, son reflet se déplace à l'opposé." }),
+        texte: "Traîne le nombre : son reflet, l'opposé, est de l'autre côté du zéro, à la même distance. L'opposé de 4 est −4, celui de −7 est 7. Et 4 + (−4) = 0 : un nombre plus son opposé fait toujours zéro.",
+      },
+      {
+        bouton: "Aller au zéro",
+        figure: ardoise({ mode: "oppose" }, { x: 160, nom: "le nombre", alt: "Le nombre posé sur le zéro : il se confond avec son reflet." }),
+        texte: "Au zéro, le nombre et son reflet se confondent : l'opposé de 0, c'est 0, le seul nombre qui soit son propre opposé. La distance au zéro, sans le signe, s'appelle la distance à zéro : 4 pour 4 comme pour −4.",
+      },
+    ],
+    aRefaire: "Sur une règle, pose un doigt sur la graduation 10 : c'est ton zéro. Pour chaque nombre de 1 à 5, montre de l'autre main son opposé, de l'autre côté du 10. Vérifie que tes deux doigts restent à la même distance du 10.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve le nombre dont l'opposé est 7. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "oppose" }, { x: 208, nom: "le nombre", objectif: { corps: "g", mode: "arreter", mesure: { cle: "nombre", min: -7, max: -7 } }, alt: "La droite des relatifs, le miroir sur le zéro et la glissière du nombre." }),
+        reussi: "Oui : l'opposé de −7 est 7, et −7 + 7 = 0.",
+        rate: "Son reflet doit tomber sur 7 : cherche-le de l'autre côté du zéro.",
+      },
+      {
+        type: "nombre",
+        consigne: "Quel nombre faut-il ajouter à −9 pour obtenir 0 ?",
+        attendu: 9,
+        reussi: "Oui : −9 + 9 = 0. On ajoute l'opposé.",
+        rate: "Pour revenir au zéro, il faut ajouter l'opposé de −9 : son reflet de l'autre côté.",
+        indices: {
+          "-9": "−9 + (−9) = −18 : on s'éloigne encore. Il faut le reflet, de l'autre côté du zéro.",
+          "0": "−9 + 0 = −9 : on n'a pas bougé. Il faut remonter jusqu'au zéro.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. L'opposé d'un nombre est-il toujours négatif ?",
+        reponses: [
+          { id: "a", texte: "Oui : opposé veut dire moins" },
+          { id: "b", texte: "Non : l'opposé de −5 est 5" },
+          { id: "c", texte: "Oui, sauf pour zéro" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'opposé est le reflet de l'autre côté du zéro : l'opposé d'un négatif est positif. Celui de −5 est 5.",
+          b: "Oui. L'opposé change le côté, pas toujours vers le négatif : l'opposé de −5 est 5, positif.",
+          c: "Pour les nombres négatifs, l'opposé est positif : celui de −5 est 5.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'opposé", texte: "Le reflet d'un nombre de l'autre côté du zéro, à la même distance : 4 et −4, −7 et 7." },
+      { mot: "Un nombre et son opposé", texte: "Leur somme fait toujours zéro : 4 + (−4) = 0." },
+      { mot: "La distance à zéro", texte: "Le nombre sans son signe : 4 pour 4 comme pour −4. Deux opposés ont la même." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  zero7: {
+    accroche: [
+      "Un film montre un ascenseur qui descend de 3 étages à chaque minute.",
+      "On passe le film à l'envers, et on remonte 2 minutes dans le temps.",
+      "À l'écran, l'ascenseur monte-t-il ou descend-il ?",
+    ],
+    figure: ardoise({ mode: "signes" }, { x: 160, nom: "b, le nombre de sauts", alt: "Une droite graduée de −15 à 15. Des sauts de −3 partent du zéro ; une glissière choisit leur nombre b, négatif pour les faire à reculons." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il monte : moins par moins, ça fait plus" },
+        { id: "b", texte: "Il descend, encore plus vite" },
+        { id: "c", texte: "Il ne bouge pas" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Un ascenseur qui descend, filmé à l'envers, monte : (−3) × (−2) = 6. Fais les sauts pour le voir.",
+        b: "Passer un film à l'envers renverse le mouvement : la descente devient une montée. (−3) × (−2) = 6. Fais les sauts.",
+        c: "Il bouge, à l'envers : la descente de 6 étages devient une montée de 6. Fais les sauts pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire des sauts",
+        figure: ardoise({ mode: "signes" }, { x: 160, nom: "b, le nombre de sauts", alt: "La droite. Deux sauts de −3 descendent à −6 ; deux sauts à reculons montent à 6." }),
+        texte: "Le premier nombre est la taille du saut, le second le nombre de sauts. (−3) × 2 : deux sauts de 3 vers le bas, −6. (−3) × (−2) : deux sauts à reculons, donc vers le haut, 6. Deux signes pareils donnent plus, deux signes contraires donnent moins.",
+      },
+      {
+        bouton: "Changer de saut",
+        figure: ardoise({ mode: "signes" }, { x: 160, nom: "b, le nombre de sauts", reglages: [FACTEURS], alt: "La droite, avec un réglage : des sauts de −3, de 3 ou de −2." }),
+        texte: "Avec des sauts de 3 vers le haut : 3 × (−2) = −6, à reculons, donc vers le bas. Avec −2 : (−2) × (−4) = 8. On calcule d'abord le produit sans les signes, puis on règle le signe.",
+      },
+    ],
+    aRefaire: "Écris la table de −3 en descendant : (−3) × 3 = −9, (−3) × 2 = −6, (−3) × 1 = −3, (−3) × 0 = 0. De combien augmente le résultat à chaque ligne ? Continue la table : que vaut donc (−3) × (−1) ? Et (−3) × (−2) ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec des sauts de −3, arrive à 12. Lâche le curseur au bon endroit.",
+        figure: ardoise({ mode: "signes" }, { x: 160, nom: "b, le nombre de sauts", objectif: { corps: "g", mode: "arreter", mesure: { cle: "resultat", min: 12, max: 12 } }, alt: "La droite des relatifs, les sauts de −3 et la glissière de b." }),
+        reussi: "Oui : (−3) × (−4) = 12. Quatre sauts vers le bas, faits à reculons, montent de 12.",
+        rate: "Pour monter avec des sauts vers le bas, il faut les faire à reculons : un nombre de sauts négatif.",
+      },
+      {
+        type: "nombre",
+        consigne: "Combien font (−5) × (−4) ?",
+        attendu: 20,
+        reussi: "Oui : 5 × 4 = 20, et deux signes pareils donnent plus.",
+        rate: "Calcule 5 × 4 sans les signes, puis règle le signe : deux signes pareils donnent plus.",
+        indices: {
+          "-20": "Deux signes pareils donnent un produit positif.",
+          "-9": "C'est une multiplication, pas une addition.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Combien font (−2) × (−2) × (−2) ?",
+        reponses: [
+          { id: "a", texte: "8 : moins par moins fait plus" },
+          { id: "b", texte: "−8" },
+          { id: "c", texte: "−6" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "(−2) × (−2) = 4, oui ; mais il reste un troisième −2 : 4 × (−2) = −8. Trois signes moins, un nombre impair : le produit est négatif.",
+          b: "Oui : (−2) × (−2) = 4, puis 4 × (−2) = −8. Un nombre impair de facteurs négatifs donne un produit négatif.",
+          c: "C'est une multiplication : 2 × 2 × 2 = 8, pas 6. Et trois signes moins donnent un produit négatif : −8.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La règle des signes", texte: "Deux signes pareils donnent un produit positif, deux signes contraires un produit négatif : (−3) × (−2) = 6." },
+      { mot: "Le film à l'envers", texte: "Un ascenseur qui descend, filmé puis passé à l'envers, monte : renverser deux fois, c'est remettre à l'endroit." },
+      { mot: "Compter les moins", texte: "Un nombre pair de facteurs négatifs donne un produit positif ; un nombre impair, un produit négatif." },
     ],
   },
 };

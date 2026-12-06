@@ -1013,3 +1013,40 @@ que coeur2 s'ouvre la première, il suffira d'une exception pour cette île.
 **Essayé** : `ateliers-matiere.py` (les sept défis ratent avec le mauvais réglage, réussissent
 avec le bon), `jouer_moule.py --dev tri coeur`. Comptes : 144 étapes du moule, 150 construites,
 206 jouables, 101 sur les dernières îles, 142 à refaire, 145 validables.
+
+## 33. Le 10 décembre 2026, fin : les Nombres au collège, les mathématiques à l'atelier
+
+Troisième et dernier archipel de la commande. Six îles, vingt-trois étapes du collège : « Les
+parts du gâteau » (parts6 à 8), « Sous zéro » (zero5 à 7), « La même recette » (recette4 à 8),
+« Les briques » (briques5 à 8), « Géants et minuscules » (geants5 à 8), « Le côté du carré »
+(racine5 à 8). Aucune étape du lycée sur ces îles : elles se jouent désormais en entier.
+
+**Deux mondes de mathématiques** (`src/ateliers/mondes/nombres.js`, `puissances.js`, ATELIER.md
+§ 3 septies), sur le principe de tous les mondes à curseur : une glissière, un compteur qui écrit
+le calcul, un dessin qui le montre. Les nombres : `somme` (les barres recoupées jusqu'à ce que
+les parts tombent juste), `produit` (une fraction d'une bande du carré), `division` (les verres
+dans la bouteille), `soustraction`, `oppose`, `signes` (la droite des relatifs, les sauts à
+reculons), `prix` (la droite qui passe, ou non, par zéro), `pourcentage`, `soldes`, `course`.
+Les puissances : `facteurs` (l'arbre des briques premières), `carreaux` (le PGCD), `phares` (le
+PPCM), `impairs` (les paires de points), `echelle`, `exposants`, `valise` (l'écriture
+scientifique), `louche` (l'ordre de grandeur), `racine2` (√2 approchée sans jamais l'atteindre),
+`simplifier`, `pythagore`, `escargot` (la spirale de Théodore). Presque tous les défis d'atelier
+portent sur une mesure (`objectif.mesure`) : l'enfant cherche lui-même où lâcher le curseur.
+
+**Les vingt-trois fiches** (`FICHES_DU_COLLEGE` passe à 67). Les résumés et les pictos des
+Nombres étaient déjà dans `lignes-des-nombres.js` et `pictos-des-nombres.js` : rien à déplacer.
+« Les parts du gâteau » reçoit son premier fichier de contenus, `contenus/parts.js` (ses cinq
+étapes du primaire sont des épisodes écrits à la main), inscrit aussi dans le registre des défis
+(`registre/defis-du-moule.js`). Dans `recette.js`, l'aide s'appelle `etalage()` : `ardoise()`
+y désignait déjà l'ardoise du marchand. Chaque fiche garde le déroulé : un pari, deux ou trois
+gestes, un défi d'atelier, un défi de calcul avec ses erreurs attendues, un piège (2/5 pour
+1/2 + 1/3, 12 × 1/2 plus grand que 12 ?, 0 − (−6), (−2)³, la taille proportionnelle à l'âge,
+les intérêts composés, deux baisses de 50 %, l'aller-retour à 45 km/h, le taxi, 91 premier ?,
+14 et 15, PPCM de 5 et 10, n² + n + 41 d'Euler, 10⁻² négatif ?, 10² + 10³, 25 × 10³, le milliard
+de secondes, √9, √8 = 4√2 ?, √(a + b), le triangle 1, 2).
+
+**Essayé** : `/home/molina/essai-college/ateliers-nombres.py` ouvre les vingt-trois fiches, fait
+le pari et les gestes, puis rate chaque défi d'atelier au mauvais endroit et le réussit au bon :
+23 sur 23. `jouer_moule.py --dev` sur les six îles. Comptes : 167 étapes du moule, 173
+construites, 229 jouables, 101 sur les dernières îles de l'océan (les Nombres n'en font pas
+partie), 165 à refaire, 168 validables ; 3 005 essais.

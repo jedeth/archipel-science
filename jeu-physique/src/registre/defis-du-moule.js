@@ -21,6 +21,7 @@
 
   Logique pure. Vérifié par defis-du-moule.test.js.
 */
+import { ETAPES as parts } from "../episodes/moule/contenus/parts.js";
 import { ETAPES as zero } from "../episodes/moule/contenus/zero.js";
 import { ETAPES as recette } from "../episodes/moule/contenus/recette.js";
 import { ETAPES as briques } from "../episodes/moule/contenus/briques.js";
@@ -55,7 +56,7 @@ import { ETAPES as mbot } from "../episodes/moule/contenus/mbot.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
-  zero, recette, briques, geants, racine, balance, robot, compas,
+  parts, zero, recette, briques, geants, racine, balance, robot, compas,
   plein, tresor, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot,

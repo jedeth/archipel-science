@@ -20,7 +20,7 @@ describe("les étapes en construction", () => {
     // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(45);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(13);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(150);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(173);
   });
 
   it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
@@ -33,17 +33,18 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("air12")).toBe(true);
   });
 
-  it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, les trois du collège attendent", () => {
+  it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, et les trois du collège depuis le 10 décembre 2026", () => {
     const ligne = LIGNES.find((l) => l.cle === "parts");
-    expect(ETAPES_CONSTRUITES.parts).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
-    expect(etapesJouables(ligne).map((episode) => episode.id)).toEqual(["parts1", "parts2", "parts3", "parts4", "parts5"]);
-    for (let numero = 1; numero <= 5; numero++) expect(estEnConstruction("parts" + numero), "parts" + numero).toBe(false);
-    for (let numero = 6; numero <= 8; numero++) expect(estEnConstruction("parts" + numero), "parts" + numero).toBe(true);
+    const toutes = ["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8"];
+    expect(ETAPES_CONSTRUITES.parts).toEqual(toutes);
+    expect(etapesJouables(ligne).map((episode) => episode.id)).toEqual(toutes);
+    for (const nom of toutes) expect(estEnConstruction(nom), nom).toBe(false);
   });
 
   it("sur les îles des Nombres et des Formes, les étapes du primaire se jouent, dans l'ordre du sentier", () => {
     // Le nombre d'étapes du primaire de chaque île : ses premières étapes, sans trou.
-    const duPrimaire = { zero: 4, recette: 3, briques: 4, geants: 4, racine: 4, compas: 6, plein: 6, tresor: 2 };
+    // Sur les Nombres, depuis le 10 décembre 2026, les étapes du collège aussi : les îles entières.
+    const duPrimaire = { zero: 7, recette: 8, briques: 8, geants: 8, racine: 8, compas: 6, plein: 6, tresor: 2 };
     for (const [cle, combien] of Object.entries(duPrimaire)) {
       const ligne = LIGNES.find((l) => l.cle === cle);
       const attendues = ligne.episodes.slice(0, combien).map((episode) => episode.id);
@@ -61,11 +62,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 206 étapes à jouer sur 507 dessinées", () => {
+  it("le jeu compte 229 étapes à jouer sur 507 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(507);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(206);
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(229);
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

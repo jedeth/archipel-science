@@ -12,13 +12,14 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(44);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome
-    expect(ETAPES_DU_MOULE).toHaveLength(144);
+    expect(FICHES_DU_COLLEGE).toHaveLength(67);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres
+    expect(ETAPES_DU_MOULE).toHaveLength(167);
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
     expect(estDuMoule("air2")).toBe(true);
-    expect(estDuMoule("zero5")).toBe(false);       // une étape du collège sans fiche
+    expect(estDuMoule("zero5")).toBe(true);        // une étape du collège qui a sa fiche (10 décembre 2026)
+    expect(estDuMoule("balance3")).toBe(false);    // une étape du collège sans fiche
     expect(estDuMoule("des5")).toBe(true);         // une étape du collège avec sa fiche
     expect(estDuMoule("ep1")).toBe(false);
   });
@@ -27,13 +28,13 @@ describe("les étapes du moule", () => {
     expect(ileDeLEtape("zero3")).toBe("zero");
     expect(ileDeLEtape("pousser7")).toBe("pousser");
     expect(ileDeLEtape("des6")).toBe("des");
-    expect(ileDeLEtape("zero5")).toBeNull();       // une carte du collège sans fiche ne se joue pas
+    expect(ileDeLEtape("balance3")).toBeNull();    // une carte du collège sans fiche ne se joue pas
     expect(ileDeLEtape("ep1")).toBeNull();
   });
 
   it("l'étape suivante est la prochaine étape de l'île qui se joue", () => {
     expect(etapeSuivante("zero1").etape).toBe("zero2");
-    expect(etapeSuivante("zero4")).toBeNull();     // zero5 est du collège, sans fiche
+    expect(etapeSuivante("balance2")).toBeNull();  // balance3 est du collège, sans fiche
     // Sur « Pousser, tirer », les six étapes du collège ont leur fiche : 1, 2, 3, 5, 6, 7, 8, 10 ; 4, 9 et 11 sont du lycée.
     expect(etapeSuivante("pousser1").etape).toBe("pousser2");
     expect(etapeSuivante("pousser2").etape).toBe("pousser3");
@@ -71,7 +72,10 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("rayon8")).toBeNull();
     expect(etapeSuivante("tri6").etape).toBe("tri7");   // la matière au collège
     expect(etapeSuivante("tri11")).toBeNull();
-    expect(etapeSuivante("zero5")).toBeNull();     // une étape qui ne se joue pas n'a pas de suite
+    expect(etapeSuivante("parts5").etape).toBe("parts6");   // les Nombres au collège
+    expect(etapeSuivante("zero4").etape).toBe("zero5");
+    expect(etapeSuivante("racine8")).toBeNull();
+    expect(etapeSuivante("balance3")).toBeNull();  // une étape qui ne se joue pas n'a pas de suite
   });
 });
 

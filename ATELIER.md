@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9, mondes du circuit, de l'aimant, de l'optique et de la matière le 10. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9, mondes du circuit, de l'aimant, de l'optique, de la matière, des nombres et des puissances le 10. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -28,7 +28,9 @@ qu'on traîne et un manomètre qui mesure. Le 9 décembre, « Le chaud et le fro
 avec un thermomètre : le **monde de la chaleur** (§ 3 sexies), la barre chauffée, les bacs sous
 le soleil, la boîte de molécules. Le 10 décembre, L'étincelle et Le rayon ont apporté trois
 mondes d'un coup (§ 3 septies) : le **circuit**, l'**aimant** et l'**optique** ; la matière a
-suivi le même jour, avec la **paillasse** du monde de la matière. Pour ne pas
+suivi le même jour, avec la **paillasse** du monde de la matière, puis les Nombres, les
+mathématiques du collège à l'atelier : le monde des **nombres** (fractions, relatifs,
+proportionnalité) et celui des **puissances** (briques premières, puissances de dix, racines). Pour ne pas
 alourdir encore `Atelier.svelte`, chacun vit dans son fichier de `src/ateliers/mondes/`, branché
 par une seule porte.
 
@@ -259,7 +261,7 @@ fonctions sont pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `
 neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `contenus/chaud.js`
 (`thermometreAtelier()`, `barre()`, `soleil()`, `grains()`, `yDeLaMolette()`).
 
-### 3 septies. Les mondes du circuit, de l'aimant, de l'optique et de la matière
+### 3 septies. Les mondes du circuit, de l'aimant, de l'optique, de la matière, des nombres et des puissances
 
 ```js
 {
@@ -309,13 +311,37 @@ monde, demain, s'écrit sans toucher à ces deux fichiers. Trois nouveautés pou
 | | `air` | les jours, pour un tube retourné sur l'eau | `dedans` (laine de fer, rien) | la laine rouille et prend le dioxygène : l'eau monte d'un cinquième en quatre jours ; diazote, dioxygène, argon dessinés |
 | | `plaque` | les jours d'une plaque photo sous un sel | `sel` (d'uranium, de cuisine), `lumiere` (dans le noir, au soleil) | le noircissement, pareil au soleil et dans le noir, nul avec le sel de cuisine ; l'ombre de la croix de cuivre (Becquerel, 1896) |
 | | `etoile` | la température au cœur d'une étoile, de 10 millions à 3 milliards de degrés | `etoile` (le Soleil, une géante) | les paliers de la fusion (hélium, carbone et oxygène, néon, silicium, fer) en couches d'oignon ; le Soleil bute à 100 millions ; la géante explose |
+| `nombres` | `somme` | la taille des parts, de 1 à 1/12 | `paire` (1/2 + 1/3, 1/4 + 2/3, 2/5 + 1/2) | les barres recoupées ; quand les parts tombent juste pour les deux, la somme se compte (`juste`) |
+| | `produit` | une fraction de la bande, en douzièmes | `fraction` (une bande de 1/3, 1/2, 1/4 du carré) | la part du carré : 1/2 × 1/3 = 1/6 |
+| | `division` | la taille des verres, de 1/8 L à 1 L | `bouteille` (2 L, 1 L, 3 L) | le nombre de verres : 2 ÷ 1/4 = 2 × 4 = 8 |
+| | `soustraction` | b, de −6 à 6, sur la droite des relatifs | `depart` (5, −2, 0) | a − b = a + (−b), et le saut dessiné |
+| | `oppose` | un nombre, de −10 à 10 | — | son reflet de l'autre côté du zéro, et leur somme nulle |
+| | `signes` | b, le nombre de sauts, de −5 à 5 | `facteur` (−3, 3, −2) | b sauts de la taille du facteur, à reculons si b est négatif : la règle des signes |
+| | `prix` | la masse, de 0 à 10 kg, par demi-kilos | `tarif` (2,40, 2,50, 4 € le kilo), `forfait` (aucun, 5 € d'entrée) | le prix, la droite qui passe (ou non) par zéro : quatrième proportionnelle, linéaire, affine |
+| | `pourcentage` | le taux, de − 50 % à + 50 % | — | 500 g × (1 + p/100), le coefficient |
+| | `soldes` | la baisse, de 0 à 50 % | `hausse` (+ 20, + 25, + 50 %) | 100 € monté puis baissé : on ne revient pas au départ, sauf + 25 % puis − 20 % |
+| | `course` | la durée, de 5 s à 4 h (puissances, 9,58 s comprise) | `parcours` (100 m, 400 m, un marathon) | la vitesse moyenne, en m/s et en km/h, un cadran |
+| `puissances` | `facteurs` | un nombre de 2 à 120 | — | l'arbre des briques premières, 60 = 2² × 3 × 5 |
+| | `carreaux` | le côté du carreau, de 1 à 120 cm | `piece` (240 × 180, 150 × 90, 84 × 60) | les carreaux qui tombent juste (diviseurs communs), le plus grand : le PGCD |
+| | `phares` | le temps, de 0 à 60 s | `rythmes` (6 et 8 s, 4 et 6 s, 9 et 12 s) | les deux lignes de clignotements ; ensemble au PPCM |
+| | `impairs` | un nombre impair, de 1 à 19 | `second` (5, 9, 6) | les paires de points : deux impairs font un pair, un impair et un pair un impair |
+| | `echelle` | l'exposant, de −10 à 3 (mètres) | — | 10ⁿ m en écriture décimale, et ce qui a cette taille (la fourmi, la bactérie, l'atome) |
+| | `exposants` | b, de −4 à 6 | `puissance` (10³, 10², 10⁵) | 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ, les zéros écrits |
+| | `valise` | l'exposant, de −10 à 10 | `grandeur` (le Soleil, une bactérie, les humains) | a × 10ⁿ, et l'écriture scientifique quand 1 ≤ a < 10 |
+| | `louche` | la durée, d'une minute à cent ans | `battement` (le cœur, la respiration) | le compte, et son ordre de grandeur « un chiffre × 10ⁿ » |
+| | `racine2` | q, de 1 à 50 | — | la meilleure fraction p/q près de √2, son carré qui n'atteint jamais 2 |
+| | `simplifier` | un nombre de 2 à 100 | — | √n = a√b, les b carrés de a × a |
+| | `pythagore` | b, de 1 à 12 | `cathete` (3, 5, 6) | √a² + √b² contre √(a² + b²), le triangle rectangle et son hypoténuse |
+| | `escargot` | le nombre de triangles, de 1 à 16 | — | la spirale de Théodore, la dernière hypoténuse √(n + 1) |
 
 Toutes les formules sont pures et essayées sans écran (`mondes/mondes.test.js`). Le moteur et la
 bobine ont un **état** qui vit entre deux images (`etatDeDepart`, `avancer`) : l'angle et la vitesse
 de la bobine ; ce qui a bouilli dans le ballon ; le gaz qui se forme puis s'échappe ; la vitesse de l'aimant lissée sur 50 ms, la tension tirée de la variation du flux entre deux images (un geste vif peut sauter par-dessus la zone où il change le plus), lissée sur 12 ms, et sa crête, qui retombe en
 0,4 s pour qu'on ait le temps de la lire. Les scénarios sont dans `contenus/circuit.js`
 (`etabli()`), `contenus/aimant.js` (`tableDAimants()`), `contenus/rayon.js` (`banc()`),
-`contenus/tri.js` et `contenus/coeur.js` (`paillasse()`). Un monde peut dire quels réglages
+`contenus/tri.js` et `contenus/coeur.js` (`paillasse()`), et pour les Nombres `contenus/parts.js`,
+`zero.js`, `recette.js` (`etalage()`, le nom `ardoise` y était déjà pris), `briques.js`,
+`geants.js`, `racine.js` (`ardoise()`). Un monde peut dire quels réglages
 remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre).
 
 ## 4. Le défi « atelier »
@@ -341,9 +367,10 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
-| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
+| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js`, `nombres.js`, `puissances.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
 | `src/episodes/moule/contenus/circuit.js`, `aimant.js`, `rayon.js` | les douze fiches-ateliers de L'étincelle et du Rayon : `etabli()`, `tableDAimants()`, `banc()` |
 | `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
+| `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -363,7 +390,8 @@ l'optique par `ateliers-etincelle.py` (l'ampèremètre et la pointe rouge promen
 la boucle, les douze défis réussis avec le bon réglage et ratés avec le mauvais, l'aimant poussé
 lentement puis vite) ; ceux de la matière par `ateliers-matiere.py` (l'eau douce, l'alcool à
 78 °C, le sel au fond, le soda, le ballon de Lavoisier, le cinquième de l'air, la croix de
-Becquerel, la supernova, et les sept défis).
+Becquerel, la supernova, et les sept défis) ; ceux des Nombres par `ateliers-nombres.py` (les
+vingt-trois défis, chacun raté au mauvais endroit puis réussi au bon).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
