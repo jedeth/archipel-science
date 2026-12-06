@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -24,7 +24,9 @@ de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis). Le 7 d
 Galilée, le bateau qui avance ; puis « Le ciel » le **monde d'un astre** (§ 3 quater) : la
 Terre ronde qui attire en 1/d², le canon de Newton. Le 8 décembre, « Le poids de l'air » a
 apporté le **monde de la pression** (§ 3 quinquies) : plus de moteur du tout, un curseur
-qu'on traîne et un manomètre qui mesure.
+qu'on traîne et un manomètre qui mesure. Le 9 décembre, « Le chaud et le froid » a fait pareil
+avec un thermomètre : le **monde de la chaleur** (§ 3 sexies), la barre chauffée, les bacs sous
+le soleil, la boîte de molécules.
 
 ## 2. Ce que l'enfant fait
 
@@ -43,7 +45,9 @@ Vu de dessus, sans pesanteur : c'est une table, une patinoire, une piste. Vu de 
 (§ 3 ter), la pesanteur tire vers le bas : un corps retenu en l'air attend le bouton
 **« Lâcher »**, une bille posée sur une planche penchée roule, un compteur lit les écarts
 de la trace en centimètres. Dans le monde de la pression (§ 3 quinquies), il traîne un
-curseur (le tube, la sonde, le piston, le ballon, le marcheur) et lit le manomètre.
+curseur (le tube, la sonde, le piston, le ballon, le marcheur) et lit le manomètre. Dans le
+monde de la chaleur (§ 3 sexies), le curseur est une sonde le long d'une barre chauffée, le
+soleil au-dessus de deux bacs, ou la molette d'un thermomètre qui agite une boîte de molécules.
 
 ## 3. La figure « atelier »
 
@@ -214,6 +218,39 @@ boucher. Pour les essais, la racine expose `data-mesure` : les lignes du manomè
 par « | ». Les scénarios sont dans `contenus/air.js` (`manometre()`, `neige()`,
 `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()`).
 
+### 3 sexies. Le monde de la chaleur
+
+```js
+{
+  type: "atelier", monde: "chaleur", vue: [320, 280],
+  chaleur: { mode: "grains", min: -300, max: 100, depart: 20, molecules: 29, kelvin: 1 },   // le mode, et ses nombres
+  corps: [{ id: "molette", forme: "disque", x: 40, y: 74, r: 9, classe: "p", nom: "la molette" }],   // le curseur, un disque
+  reglages: [{ cle: "pollen", nom: "Dans l'eau" }],   // rien / du pollen si on ne donne pas les valeurs
+  cibles: [{ id: "fond", x: 40, y: 235, r: 10, nom: "0 K" }],
+  objectif: { corps: "molette", cible: "fond", mode: "passer" },
+  alt: "…",
+}
+```
+
+Le même principe que la pression (9 décembre 2026, pour « Le chaud et le froid ») : pas de
+moteur, le **curseur** (le premier corps, toujours un disque) se traîne sur un axe, et un
+**thermomètre** écrit les mesures en haut à droite. Trois modes, pour quatre étapes
+(`MODES_DE_CHALEUR`, `DEFAUTS_DE_CHALEUR`, `REGLAGES_DE_CHALEUR` dans `atelier.js`) :
+
+| mode | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|
+| `barre` | la sonde, le long d'une barre dont le bout gauche trempe dans la soupe à `chaud` °C (80), le reste à `froid` (20) ; le temps passe `vitesse` fois plus vite (10), jusqu'à `duree` (30 min) | `matiere` : la diffusivité en mm²/s (inox 4, cuivre 111, bois 0,15) | T(x, t) = froid + (chaud − froid) erfc(x ÷ 2√(a t)) : la conduction dans une barre semi-infinie (`temperatureDeLaBarre`) ; l'inox à 5 cm après 5 min, 38 °C ; le cuivre au bout, 46 °C ; le bois à 2 cm, 22 °C ; un cadran en haut à gauche, la barre colorée du rouge au bleu |
+| `soleil` | le soleil, du matin au soir au-dessus de deux bacs : un kilo de sable (`sable` J/(kg·°C), 800) et `masse` kg de ce qu'on veut ; chaque bac reçoit `chaleur` kJ au bout du jour (24) | `bac` (eau 4 185, huile 2 000, fer 450), `masse` (avec ses valeurs) | ΔT = Q ÷ (m c) (`echauffement`) : le sable à 50 °C, l'eau à 25,7, le fer à 73,3, 100 kg d'eau à 20,1 ; un thermomètre par bac |
+| `grains` | la molette d'un thermomètre gradué de `min` à `max` °C, posée à `depart` ; à droite, 36 molécules qui s'agitent d'autant plus que c'est chaud : rangées et vibrant sur place dans un solide, serrées en bas dans un liquide, partout dans un gaz | `molecules` : la masse d'une mole en grammes (18 l'eau : fond à 0, bout à 100 ; 29 l'air : −213, −194), `pollen` (1 : un gros grain bousculé) | la température, la vitesse moyenne √(3RT ÷ M) (`vitesseDesMolecules`, 502 m/s pour l'air à 20 °C), l'état (`etatDeLaMatiere`) ; `kelvin: 1` ajoute la ligne en K ; la molette **bute au zéro absolu** (`plancherDuCurseur`), −273,15 °C, marqué en rouge si l'échelle descend plus bas |
+
+En pixels, la vitesse des molécules suit les kelvins (et non leur racine carrée, comme dans
+le vrai gaz) pour qu'on la voie changer ; le compteur, lui, dit la vraie vitesse. Toutes les
+fonctions sont pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `echauffement`,
+`kelvins`, `vitesseDesMolecules`, `etatDeLaMatiere`, `mesuresDeLaChaleur`, `departDuCurseur`,
+`plancherDuCurseur`). Le réglage `masse` existe dans les deux mondes sans moteur : sur la
+neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `contenus/chaud.js`
+(`thermometreAtelier()`, `barre()`, `soleil()`, `grains()`, `yDeLaMolette()`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -236,6 +273,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/chute.js` | les deux fiches-ateliers vues de côté de « La chute » : `deCote()`, `planchDouce()`, `plancheReglable()`, `bateau()` |
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
+| `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -247,7 +285,10 @@ de « La chute » par `ateliers-chute.py` (le compteur, les pentes, le cerceau, 
 bouée) ; ceux de « Le ciel » par `ateliers-ciel.py` (les quatre tirs, la cible derrière la
 Terre, la pomme éloignée et son compteur) ; ceux de « Le poids de l'air » par
 `ateliers-air.py` (le marcheur qui s'enfonce ou passe, le tube soulevé, la sonde à 10 m, le
-piston bloqué ou poussé, la seringue qui revient, le ballon à l'Everest, et les trois défis).
+piston bloqué ou poussé, la seringue qui revient, le ballon à l'Everest, et les trois défis) ;
+ceux de « Le chaud et le froid » par `ateliers-chaud.py` (la sonde à 5 cm après cinq minutes,
+le cuivre et le bois, le soleil au soir avec le fer et les 100 kg d'eau, la molette à 120 °C,
+−30 °C et −200 °C, la butée du fond, et les quatre défis).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
@@ -256,8 +297,13 @@ piston bloqué ou poussé, la seringue qui revient, le ballon à l'Everest, et l
   pas de corps qui freine ou accélère (le bateau va à vitesse constante).
 - Dans le monde de la pression, rien ne coule pour de vrai : le curseur ne va que sur son
   axe, les nombres sortent des formules (pas de fluide simulé), et le marcheur qui s'enfonce
-  ne remonte pas (« Recommencer »). Pas de température : la seringue est à température
-  constante, le ballon aussi.
+  ne remonte pas (« Recommencer »). Pas de température dans la pression (la seringue et le
+  ballon sont à température constante), pas de pression dans la chaleur : les deux mondes ne
+  se parlent pas encore (la loi des gaz, au lycée, le demandera).
+- Dans le monde de la chaleur, la barre est semi-infinie (le bout froid ne se réchauffe jamais
+  par l'autre côté, et rien ne refroidit par l'air), les bacs ne perdent rien la nuit, et les
+  molécules ne se cognent pas entre elles : elles traversent leurs voisines, seule leur
+  vitesse dit la température.
 - Autour d'un astre, un seul astre : pas de Soleil et de Terre à la fois (les orbites de
   Kepler, au lycée, le demanderont), pas de deux corps qui s'attirent entre eux.
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)

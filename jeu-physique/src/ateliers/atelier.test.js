@@ -2,7 +2,8 @@
 import { describe, it, expect } from "vitest";
 import { couleur, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer, controlerLAtelier, SOLS, PESANTEURS,
          echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre, vitesseDOrbite,
-         nombre, pressionDeLAir, pressionSousLeLiquide, hauteurDeLaColonne, pressionDUnGaz, pressionSurLeSol, reglagesDeLaPression, mesuresDeLaPression } from "./atelier.js";
+         nombre, pressionDeLAir, pressionSousLeLiquide, hauteurDeLaColonne, pressionDUnGaz, pressionSurLeSol, reglagesDeLaPression, mesuresDeLaPression,
+         erfc, temperatureDeLaBarre, echauffement, kelvins, vitesseDesMolecules, etatDeLaMatiere, reglagesDeLaChaleur, departDuCurseur, plancherDuCurseur, duree, mesuresDeLaChaleur, ZERO_ABSOLU } from "./atelier.js";
 import { controlerLaFigure, controlerLeDefi, jugerLeDefi } from "../episodes/moule/moule.js";
 
 const PATINOIRE = {
@@ -421,5 +422,130 @@ describe("le monde de la pression : le contrôle", () => {
   it("vérifie les réglages qu'un objectif exige", () => {
     expect(controlerLAtelier({ ...SERINGUE, objectif: { ...SERINGUE.objectif, reglages: { contenu: 1 } } })).toContainEqual(expect.stringContaining("n'est pas un réglage"));
     expect(controlerLAtelier({ ...SERINGUE, objectif: { ...SERINGUE.objectif, reglages: { bouchon: 2 } } })).toContainEqual(expect.stringContaining("ne prend pas la valeur"));
+  });
+});
+
+// ---- Le monde de la chaleur (9 décembre 2026, pour « Le chaud et le froid ») -------------
+const BARRE = {
+  type: "atelier", monde: "chaleur", vue: [320, 280], chaleur: { mode: "barre" },
+  corps: [{ id: "sonde", forme: "disque", x: 80, y: 131, r: 8, classe: "jaune", nom: "la sonde" }],
+  reglages: [{ cle: "matiere", nom: "La matière" }],
+  cibles: [{ id: "bout", x: 290, y: 131, r: 12 }],
+  objectif: { corps: "sonde", cible: "bout", mode: "passer", reglages: { matiere: 0.15 } },
+  alt: "La barre chauffée.",
+};
+const SOLEIL = {
+  type: "atelier", monde: "chaleur", vue: [320, 280], chaleur: { mode: "soleil", chaleur: 24 },
+  corps: [{ id: "soleil", forme: "disque", x: 40, y: 76, r: 14, classe: "jaune", nom: "le soleil" }],
+  reglages: [{ cle: "bac", nom: "Dans le bac" }, { cle: "masse", nom: "Combien", valeurs: [{ nom: "1 kg", valeur: 1 }, { nom: "100 kg", valeur: 100 }] }],
+  alt: "Le sable et l'eau sous le soleil.",
+};
+const GRAINS = {
+  type: "atelier", monde: "chaleur", vue: [320, 280], chaleur: { mode: "grains", molecules: 29, min: -300, max: 100, depart: 20, kelvin: 1 },
+  corps: [{ id: "molette", forme: "disque", x: 40, y: 74, r: 9, classe: "p", nom: "la molette" }],
+  alt: "La boîte de molécules.",
+};
+
+describe("le monde de la chaleur : les formules", () => {
+  it("connaît erfc, et la conduction le long d'une barre", () => {
+    expect(erfc(0)).toBeCloseTo(1, 6);
+    expect(erfc(1)).toBeCloseTo(0.1573, 4);
+    expect(erfc(-1)).toBeCloseTo(1.8427, 4);
+    expect(erfc(4)).toBeCloseTo(0, 6);
+    // Au bout chaud, 80 °C ; loin, 20 °C ; l'inox à 5 cm après 5 min : 38 °C ; le cuivre y est presque chaud ; le bois, froid.
+    expect(temperatureDeLaBarre(0, 300, 4)).toBeCloseTo(80, 6);
+    expect(temperatureDeLaBarre(20, 0, 4)).toBe(20);
+    expect(temperatureDeLaBarre(5, 300, 4)).toBeCloseTo(38.4, 0);
+    expect(temperatureDeLaBarre(5, 300, 111)).toBeGreaterThan(65);
+    expect(temperatureDeLaBarre(5, 300, 0.15)).toBeLessThan(20.01);
+    expect(temperatureDeLaBarre(2, 300, 0.15)).toBeLessThan(23);
+  });
+
+  it("chauffe le sable cinq fois plus que l'eau, et compte depuis le fond", () => {
+    expect(echauffement(24000, 1, 800)).toBeCloseTo(30, 6);
+    expect(echauffement(24000, 1, 4185)).toBeCloseTo(5.73, 2);
+    expect(echauffement(24000, 100, 4185)).toBeCloseTo(0.057, 3);
+    expect(kelvins(0)).toBeCloseTo(273.15, 6);
+    expect(kelvins(ZERO_ABSOLU)).toBe(0);
+    expect(vitesseDesMolecules(20, 29)).toBeCloseTo(502, 0);
+    expect(vitesseDesMolecules(ZERO_ABSOLU, 29)).toBe(0);
+    expect(vitesseDesMolecules(-300, 18)).toBe(0);
+    expect(etatDeLaMatiere(-5, 18)).toBe("solide");
+    expect(etatDeLaMatiere(20, 18)).toBe("liquide");
+    expect(etatDeLaMatiere(120, 18)).toBe("gaz");
+    expect(etatDeLaMatiere(-200, 29)).toBe("liquide");
+    expect(etatDeLaMatiere(20, 44)).toBe("gaz");
+    expect(duree(42)).toBe("42 s");
+    expect(duree(300)).toBe("5 min 00 s");
+    expect(duree(1805.4)).toBe("30 min 05 s");
+  });
+
+  it("fait partir la molette à la température de départ, et la bloque au zéro absolu", () => {
+    expect(departDuCurseur(BARRE.chaleur)).toBe(0);
+    expect(departDuCurseur(GRAINS.chaleur)).toBeCloseTo(0.8, 6);
+    expect(plancherDuCurseur(GRAINS.chaleur)).toBeCloseTo(26.85 / 400, 6);
+    expect(plancherDuCurseur({ mode: "grains", min: -50, max: 150 })).toBe(0);
+    expect(reglagesDeLaChaleur(BARRE.chaleur, { matiere: 111 })).toMatchObject({ matiere: 111, chaud: 80, froid: 20, longueur: 20, vitesse: 10 });
+  });
+
+  it("mesure chaque mode : la barre, le soleil, les grains", () => {
+    const b = mesuresDeLaChaleur(BARRE.chaleur, 0.25, {}, 300);
+    expect(b.x).toBe(5);
+    expect(b.temperature).toBeCloseTo(38.4, 0);
+    expect(b.lignes).toEqual(["temps : 5 min 00 s", "à 5,0 cm du bout chaud", "ici : 38 °C"]);
+    expect(b.jauge).toEqual({ valeur: b.temperature, min: 20, max: 80, unite: "°C" });
+    expect(mesuresDeLaChaleur(BARRE.chaleur, 0.25, { matiere: 0.15 }, 300).temperature).toBeCloseTo(20, 1);
+    expect(mesuresDeLaChaleur(BARRE.chaleur, 0.25, {}, 1e6).temps).toBe(1800);   // le temps s'arrête à « duree »
+    const s = mesuresDeLaChaleur(SOLEIL.chaleur, 1, { bac: 4185, masse: 1 });
+    expect(s.chaleur).toBe(24);
+    expect(s.sable).toBeCloseTo(50, 6);
+    expect(s.bac).toBeCloseTo(25.73, 2);
+    expect(s.lignes).toEqual(["chaleur reçue : 24 kJ par bac", "le sable, 1 kg : 50,0 °C", "l'eau, 1 kg : 25,7 °C"]);
+    expect(mesuresDeLaChaleur(SOLEIL.chaleur, 1, { bac: 450, masse: 1 }).lignes[2]).toBe("le fer, 1 kg : 73,3 °C");
+    expect(mesuresDeLaChaleur(SOLEIL.chaleur, 1, { bac: 4185, masse: 100 }).lignes[2]).toBe("l'eau, 100 kg : 20,1 °C");
+    expect(mesuresDeLaChaleur(SOLEIL.chaleur, 0, {}).lignes[1]).toBe("le sable, 1 kg : 20,0 °C");
+    const g = mesuresDeLaChaleur(GRAINS.chaleur, 0.8);
+    expect(g.celsius).toBeCloseTo(20, 6);
+    expect(g.lignes).toEqual(["température : 20 °C", "agitation : 502 m/s", "l'air : gaz", "en kelvins : 293 K"]);
+    const fond = mesuresDeLaChaleur(GRAINS.chaleur, 0);
+    expect(fond.celsius).toBe(ZERO_ABSOLU);
+    expect(fond.auFond).toBe(true);
+    expect(fond.lignes).toEqual(["température : −273,15 °C", "agitation : 0 m/s", "l'air : solide", "en kelvins : 0 K", "le fond : plus rien ne bouge"]);
+    const eau = mesuresDeLaChaleur({ mode: "grains" }, 0.65);   // −50 à 150 : 80 °C
+    expect(eau.celsius).toBeCloseTo(80, 6);
+    expect(eau.lignes).toEqual(["température : 80 °C", "agitation : 700 m/s", "l'eau : liquide"]);
+  });
+});
+
+describe("le monde de la chaleur : le contrôle", () => {
+  it("accepte la barre, le soleil et les grains de « Le chaud et le froid »", () => {
+    expect(controlerLAtelier(BARRE)).toEqual([]);
+    expect(controlerLAtelier(SOLEIL)).toEqual([]);
+    expect(controlerLAtelier(GRAINS)).toEqual([]);
+    expect(controlerLaFigure(GRAINS)).toEqual([]);
+  });
+
+  it("exige un mode connu, des nombres dans leurs bornes, un curseur rond, et rien du moteur physique", () => {
+    expect(controlerLAtelier({ ...BARRE, chaleur: { mode: "four" } })).toContainEqual(expect.stringContaining("chaleur.mode"));
+    expect(controlerLAtelier({ ...BARRE, chaleur: { mode: "barre", matiere: 1000 } })).toContainEqual(expect.stringContaining("chaleur.matiere"));
+    expect(controlerLAtelier({ ...BARRE, chaleur: { mode: "barre", bidule: 3 } })).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    expect(controlerLAtelier({ ...BARRE, chaleur: { mode: "barre", chaud: 30, froid: 40 } })).toContainEqual(expect.stringContaining("plus chaud"));
+    expect(controlerLAtelier({ ...GRAINS, chaleur: { mode: "grains", min: 0, max: 100, depart: 200 } })).toContainEqual(expect.stringContaining("le départ"));
+    expect(controlerLAtelier({ ...BARRE, chaleur: undefined })).toContainEqual(expect.stringContaining("monde: \"chaleur\""));
+    expect(controlerLAtelier({ ...BARRE, monde: undefined })).toContainEqual(expect.stringContaining("monde: \"chaleur\""));
+    expect(controlerLAtelier({ ...BARRE, trace: true })).toContainEqual(expect.stringContaining("trace"));
+    expect(controlerLAtelier({ ...BARRE, corps: [{ id: "s", forme: "boite", x: 80, y: 131, largeur: 10, hauteur: 10 }] })).toContainEqual(expect.stringContaining("un disque"));
+  });
+
+  it("n'accepte que les réglages du mode, avec leurs valeurs dans les bornes, et vérifie ceux que l'objectif exige", () => {
+    expect(controlerLAtelier({ ...BARRE, reglages: [{ cle: "bac", nom: "Le bac" }] })).toContainEqual(expect.stringContaining("mode soleil"));
+    expect(controlerLAtelier({ ...BARRE, reglages: [{ cle: "liquide", nom: "Le liquide" }] })).toContainEqual(expect.stringContaining("monde de la pression, mode barometre ou profondeur"));
+    expect(controlerLAtelier({ ...BARRE, reglages: [{ cle: "frottement", nom: "Le sol" }] })).toContainEqual(expect.stringContaining("pas dans le monde de la chaleur"));
+    expect(controlerLAtelier({ ...SOLEIL, reglages: [{ cle: "masse", nom: "M" }] })).toContainEqual(expect.stringContaining("valeurs"));
+    expect(controlerLAtelier({ ...SOLEIL, reglages: [{ cle: "masse", nom: "M", valeurs: [{ nom: "a", valeur: 1 }, { nom: "b", valeur: 1e7 }] }] })).toContainEqual(expect.stringContaining("bornes"));
+    expect(controlerLAtelier({ ...PATINOIRE, reglages: [{ cle: "matiere", nom: "M" }] })).toContainEqual(expect.stringContaining("monde de la chaleur"));
+    expect(controlerLAtelier({ ...BARRE, objectif: { ...BARRE.objectif, reglages: { matiere: 3 } } })).toContainEqual(expect.stringContaining("ne prend pas la valeur"));
+    // « masse » vit dans les deux mondes : sur la neige de la pression, dans le bac de la chaleur.
+    expect(controlerLAtelier({ ...SOLEIL, reglages: [SOLEIL.reglages[1]] })).toEqual([]);
   });
 });

@@ -124,6 +124,31 @@
   Les cibles et l'objectif marchent comme ailleurs (le curseur, ou ce qui suit le grand
   piston). L'élément racine expose data-mesure : les lignes du manomètre, séparées par « | ».
 
+  LE MONDE DE LA CHALEUR (9 décembre 2026, pour « Le chaud et le froid ») : monde: "chaleur".
+  Comme la pression : pas de moteur, un CURSEUR (le premier corps, un disque) traîné sur un
+  axe, et un THERMOMÈTRE qui écrit ce qui se passe. Trois modes :
+
+    {
+      type: "atelier", monde: "chaleur", vue: [320, 280],
+      chaleur: { mode: "barre", matiere: 4 },      // le mode, et ses nombres (voir DEFAUTS_DE_CHALEUR)
+      corps: [{ id: "sonde", forme: "disque", x: 80, y: 131, r: 8, classe: "jaune", nom: "la sonde" }],
+      reglages: [{ cle: "matiere", nom: "La matière" }],   // les réglages du mode (REGLAGES_DE_CHALEUR)
+      alt: "…",
+    }
+
+    barre     la sonde traînée le long d'une barre dont le bout gauche trempe dans la soupe à
+              « chaud » °C, le reste à « froid » ; le temps passe « vitesse » fois plus vite
+              (jusqu'à « duree » secondes) ; « matiere » : la diffusivité en mm²/s (inox 4,
+              cuivre 111, bois 0,15) ; T(x, t) = froid + (chaud − froid) erfc(x ÷ 2√(a t)) ;
+    soleil    le soleil traîné du matin au soir au-dessus de deux bacs qui reçoivent la même
+              chaleur (« chaleur » kJ au bout du jour) : un kilo de sable (« sable » J/(kg·°C))
+              et « masse » kg de « bac » (eau 4 185, huile 2 000, fer 450) ; ΔT = Q ÷ (m c) ;
+    grains    la molette d'un thermomètre, de « min » à « max » °C, et une boîte de
+              molécules qui s'agitent d'autant plus que c'est chaud ; « molecules » : la masse
+              d'une mole en grammes (18 l'eau, 29 l'air), qui dit la vitesse √(3RT ÷ M) et où ça
+              fond et bout ; « pollen » (1 : un grain bousculé) ; « kelvin » (1 : la ligne en K) ;
+              la molette bute au zéro absolu, −273,15 °C.
+
   Une poussée est une force pendant un court instant : elle donne au corps un élan dx, dy
   DIVISÉ PAR SA MASSE (une masse de 2 part deux fois moins vite). Deux poussées sur deux
   corps différents (Nour pousse Elias, Elias pousse Nour) se dessinent chacune sur son corps.
@@ -157,9 +182,16 @@ export const VALEURS_PAR_DEFAUT = {
   air: [{ nom: "beau temps", valeur: 1040 }, { nom: "temps moyen", valeur: 1013 }, { nom: "tempête", valeur: 980 }],
   contenu: [{ nom: "de l'air", valeur: 1 }, { nom: "de l'eau", valeur: 0 }],
   bouchon: [{ nom: "bouchée", valeur: 1 }, { nom: "ouverte", valeur: 0 }],
+  // Le monde de la chaleur : la matière de la barre (sa diffusivité en mm²/s), ce qu'il y a
+  // dans le bac (sa capacité thermique en J/(kg·°C)), les molécules de la boîte (la masse
+  // d'une mole en grammes), le grain de pollen.
+  matiere: [{ nom: "inox", valeur: 4 }, { nom: "cuivre", valeur: 111 }, { nom: "bois", valeur: 0.15 }],
+  bac: [{ nom: "de l'eau", valeur: 4185 }, { nom: "de l'huile", valeur: 2000 }, { nom: "du fer", valeur: 450 }],
+  molecules: [{ nom: "d'eau", valeur: 18 }, { nom: "d'air", valeur: 29 }],
+  pollen: [{ nom: "rien", valeur: 0 }, { nom: "du pollen", valeur: 1 }],
 };
 // Les clés de réglage, et ce qu'elles touchent : le monde entier, ou un corps.
-export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance", "appui", "masse", "liquide", "air", "rapport", "charge", "contenu", "bouchon"];
+export const REGLAGES = ["frottement", "pesanteur", "angle", "vitesse", "tir", "distance", "appui", "masse", "liquide", "air", "rapport", "charge", "contenu", "bouchon", "matiere", "bac", "molecules", "pollen"];
 const REGLAGES_D_UN_CORPS = ["angle", "vitesse", "distance"];
 const REGLAGES_DE_COTE = ["pesanteur", "angle", "vitesse"];
 const REGLAGES_D_UN_ASTRE = ["tir", "distance"];
@@ -190,6 +222,33 @@ export const BORNES_DE_PRESSION = {
 };
 export const PRESSION_DE_L_AIR = 1013.25;   // hPa au niveau de la mer
 export const G = 9.8;                       // m/s²
+
+// ---- Le monde de la chaleur (9 décembre 2026, pour « Le chaud et le froid ») -------------
+// Les trois modes du thermomètre : la barre chauffée au bout, les bacs sous le soleil, la boîte de molécules.
+export const MODES_DE_CHALEUR = ["barre", "soleil", "grains"];
+// Les réglages que chaque mode accepte.
+export const REGLAGES_DE_CHALEUR = { barre: ["matiere"], soleil: ["bac", "masse"], grains: ["molecules", "pollen"] };
+// Ce que chaque mode prend si la fiche et les réglages ne disent rien.
+export const DEFAUTS_DE_CHALEUR = {
+  barre: { matiere: 4, chaud: 80, froid: 20, longueur: 20, vitesse: 10, duree: 1800 },   // mm²/s, °C, °C, cm, fois plus vite, s au plus
+  soleil: { bac: 4185, masse: 1, chaleur: 24, depart: 20, sable: 800 },                 // J/(kg·°C), kg, kJ par bac au bout du jour, °C, J/(kg·°C)
+  grains: { molecules: 18, pollen: 0, min: -50, max: 150, depart: 20, kelvin: 0 },      // g/mol, 0 ou 1, °C, °C, °C au départ, 0 ou 1
+};
+// Les bornes des nombres d'un atelier de chaleur, dans la fiche comme dans les valeurs d'un réglage.
+export const BORNES_DE_CHALEUR = {
+  matiere: [0.05, 200], chaud: [30, 300], froid: [-50, 40], longueur: [5, 100], vitesse: [1, 100], duree: [60, 7200],
+  bac: [100, 5000], masse: [0.1, 1e6], chaleur: [1, 1000], depart: [-273.15, 1000], sable: [100, 5000],
+  molecules: [2, 200], pollen: [0, 1], min: [-300, 500], max: [-200, 1000], kelvin: [0, 1],
+};
+export const ZERO_ABSOLU = -273.15;         // °C : le fond
+export const R_DES_GAZ = 8.314;             // J/(mol·K)
+// Ce qu'on met dans la boîte des grains, par masse d'une mole en grammes : son nom, où ça fond et où ça bout (°C).
+export const MOLECULES = {
+  18: { nom: "l'eau", fusion: 0, ebullition: 100 },
+  29: { nom: "l'air", fusion: -213, ebullition: -194 },
+};
+// Ce qu'il y a dans le bac du soleil, par capacité thermique.
+const NOMS_DES_BACS = { 4185: "l'eau", 2000: "l'huile", 450: "le fer" };
 
 // Les couleurs des classes d'une forme, les mêmes que dans Figure.svelte (le canevas ne lit
 // pas les feuilles de style). « p » et « q » prennent la couleur de l'île, donnée à part.
@@ -472,6 +531,134 @@ export function mesuresDeLaPression(pression, s, choisis = {}) {
   };
 }
 
+/**
+ * La fonction d'erreur complémentaire, erfc(x), à 1,5 × 10⁻⁷ près (Abramowitz et Stegun, 7.1.26).
+ * Reçoit : x. Renvoie : de 2 (x très négatif) à 0 (x très positif) ; 1 en 0.
+ */
+export function erfc(x) {
+  const t = 1 / (1 + 0.3275911 * Math.abs(x));
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return x >= 0 ? 1 - y : 1 + y;
+}
+
+/**
+ * La température le long d'une barre dont un bout est tenu chaud : la conduction.
+ * Reçoit : x, la distance au bout chaud en cm ; t, le temps en secondes depuis qu'on chauffe ;
+ *          matiere, la diffusivité en mm²/s (inox 4, cuivre 111, bois 0,15) ; chaud et froid, en °C.
+ * Renvoie : des °C (l'inox, à 5 cm après 5 min : 38 °C ; le bois : 20 °C).
+ */
+export function temperatureDeLaBarre(x, t, matiere, chaud = 80, froid = 20) {
+  if (t <= 0) return x <= 0 ? chaud : froid;
+  return froid + (chaud - froid) * erfc((x * 10) / (2 * Math.sqrt(matiere * t)));
+}
+
+/**
+ * De combien monte ce qui reçoit de la chaleur.
+ * Reçoit : chaleur, en joules ; masse, en kg ; capacite, en J/(kg·°C) (4 185 l'eau, 800 le sable).
+ * Renvoie : des °C (24 000 J sur 1 kg d'eau : 5,7 °C ; sur 1 kg de sable : 30 °C).
+ */
+export function echauffement(chaleur, masse, capacite) {
+  return chaleur / (masse * capacite);
+}
+
+// Des °C aux kelvins : on compte depuis le fond.
+export function kelvins(celsius) {
+  return celsius - ZERO_ABSOLU;
+}
+
+/**
+ * La vitesse moyenne des molécules d'un gaz : √(3 R T ÷ M).
+ * Reçoit : celsius ; molecules, la masse d'une mole en grammes (29 l'air, 18 l'eau).
+ * Renvoie : des m/s (l'air à 20 °C : 502 ; 0 au zéro absolu).
+ */
+export function vitesseDesMolecules(celsius, molecules = 29) {
+  return Math.sqrt((3 * R_DES_GAZ * Math.max(0, kelvins(celsius))) / (molecules / 1000));
+}
+
+/**
+ * L'état de ce qu'il y a dans la boîte : solide sous la fusion, gaz au-dessus de l'ébullition.
+ * Reçoit : celsius ; molecules (18 ou 29 ; autre chose : toujours un gaz).
+ * Renvoie : "solide", "liquide" ou "gaz".
+ */
+export function etatDeLaMatiere(celsius, molecules) {
+  const m = MOLECULES[molecules];
+  if (!m) return "gaz";
+  return celsius < m.fusion ? "solide" : celsius < m.ebullition ? "liquide" : "gaz";
+}
+
+/**
+ * Les nombres d'un atelier de chaleur, une fois les réglages choisis.
+ * Reçoit : chaleur, la donnée de la fiche ({ mode, … }) ; choisis, { cle: valeur } des réglages.
+ * Renvoie : les défauts du mode, recouverts par la fiche, recouverts par les réglages.
+ */
+export function reglagesDeLaChaleur(chaleur, choisis = {}) {
+  return { ...DEFAUTS_DE_CHALEUR[chaleur.mode], ...chaleur, ...choisis };
+}
+
+/**
+ * Où le curseur part, de 0 à 1 : au bout chaud de la barre, au matin, à la température de départ.
+ * Reçoit : chaleur, la donnée de la fiche ; choisis, les réglages choisis.
+ * Renvoie : s, de 0 à 1.
+ */
+export function departDuCurseur(chaleur, choisis = {}) {
+  if (chaleur.mode !== "grains") return 0;
+  const r = reglagesDeLaChaleur(chaleur, choisis);
+  return Math.min(1, Math.max(0, (r.depart - r.min) / (r.max - r.min)));
+}
+
+/**
+ * Jusqu'où le curseur peut descendre : la molette bute au zéro absolu.
+ * Reçoit : chaleur ; choisis. Renvoie : le plus petit s permis (0 sauf dans la boîte des grains).
+ */
+export function plancherDuCurseur(chaleur, choisis = {}) {
+  if (chaleur.mode !== "grains") return 0;
+  const r = reglagesDeLaChaleur(chaleur, choisis);
+  return Math.min(1, Math.max(0, (ZERO_ABSOLU - r.min) / (r.max - r.min)));
+}
+
+// Un temps en secondes, écrit en minutes et secondes.
+export function duree(secondes) {
+  const s = Math.round(secondes);
+  return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s";
+}
+
+/**
+ * Ce que le thermomètre écrit, et les nombres dont le dessin a besoin.
+ * Reçoit : chaleur, la donnée de la fiche ; s, où en est le curseur (0 à 1) ; choisis, les
+ *          réglages choisis ; temps, les secondes écoulées (la barre).
+ * Renvoie : { lignes, jauge, … } : les lignes du thermomètre ; la jauge { valeur, min, max,
+ *           unite } ou null ; et, selon le mode : x (cm), temperature, temps ; chaleur (kJ),
+ *           sable, bac (°C), nomDuBac ; celsius, kelvin, vitesse (m/s), etat, nom, auFond.
+ */
+export function mesuresDeLaChaleur(chaleur, s, choisis = {}, temps = 0) {
+  const r = reglagesDeLaChaleur(chaleur, choisis);
+  const mode = chaleur.mode;
+  if (mode === "barre") {
+    const x = s * r.longueur, t = Math.min(r.duree, temps);
+    const temperature = temperatureDeLaBarre(x, t, r.matiere, r.chaud, r.froid);
+    return {
+      x, temperature, temps: t, jauge: { valeur: temperature, min: r.froid, max: r.chaud, unite: "°C" },
+      lignes: ["temps : " + duree(t), "à " + nombre(x, 1) + " cm du bout chaud", "ici : " + nombre(temperature) + " °C"],
+    };
+  }
+  if (mode === "soleil") {
+    const q = s * r.chaleur, sable = r.depart + echauffement(q * 1000, 1, r.sable), bac = r.depart + echauffement(q * 1000, r.masse, r.bac);
+    const nomDuBac = NOMS_DES_BACS[r.bac] ?? "le bac";
+    return {
+      chaleur: q, sable, bac, nomDuBac, jauge: null,
+      lignes: ["chaleur reçue : " + nombre(q) + " kJ par bac", "le sable, 1 kg : " + nombre(sable, 1) + " °C", nomDuBac + ", " + nombre(r.masse) + " kg : " + nombre(bac, 1) + " °C"],
+    };
+  }
+  // grains
+  const celsius = Math.max(ZERO_ABSOLU, r.min + s * (r.max - r.min)), auFond = celsius <= ZERO_ABSOLU + 1e-9;
+  const kelvin = kelvins(celsius), vitesse = vitesseDesMolecules(celsius, r.molecules), etat = etatDeLaMatiere(celsius, r.molecules);
+  const nom = MOLECULES[r.molecules]?.nom ?? "la matière";
+  const lignes = ["température : " + nombre(celsius, auFond ? 2 : 0) + " °C", "agitation : " + nombre(vitesse) + " m/s", nom + " : " + etat];
+  if (r.kelvin > 0) lignes.push("en kelvins : " + nombre(kelvin) + " K");
+  if (auFond) lignes.push("le fond : plus rien ne bouge");
+  return { celsius, kelvin, vitesse, etat, nom, auFond, jauge: null, lignes };
+}
+
 // Dit si une valeur est un texte non vide d'au plus « max » caractères.
 const estUnTexte = (valeur, max) => typeof valeur === "string" && valeur.trim().length > 0 && valeur.length <= max;
 const estUnNombre = (valeur) => typeof valeur === "number" && Number.isFinite(valeur);
@@ -488,8 +675,8 @@ export function controlerLAtelier(figure) {
   if (!(largeur >= 200 && largeur <= 360 && hauteur >= 120 && hauteur <= 280)) dire("« vue » doit être [largeur de 200 à 360, hauteur de 120 à 280]");
   if (!estUnTexte(figure.alt, 200)) dire("il manque « alt », la description de l'atelier en une phrase");
   if (figure.sol !== undefined && !(estUnNombre(figure.sol.frottement) && figure.sol.frottement >= 0 && figure.sol.frottement <= 0.3)) dire("« sol.frottement » : un nombre de 0 à 0,3");
-  const cote = figure.monde === "cote", astre = figure.monde === "astre", pression = figure.monde === "pression";
-  if (figure.monde !== undefined && !["dessus", "cote", "astre", "pression"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote », « astre » ou « pression »");
+  const cote = figure.monde === "cote", astre = figure.monde === "astre", pression = figure.monde === "pression", chaleur = figure.monde === "chaleur";
+  if (figure.monde !== undefined && !["dessus", "cote", "astre", "pression", "chaleur"].includes(figure.monde)) dire("« monde » : « dessus » (rien), « cote », « astre », « pression » ou « chaleur »");
   if (figure.pesanteur !== undefined && (!cote || !(estUnNombre(figure.pesanteur) && figure.pesanteur >= 0 && figure.pesanteur <= 30))) dire("« pesanteur » : de 0 à 30 m/s², dans un monde vu de côté");
   if (figure.decor !== undefined && (!cote || !DECORS.includes(figure.decor))) dire("« decor » : « gris », « herbe » ou « eau », dans un monde vu de côté");
   if (astre !== (figure.astre !== undefined)) dire("« astre » va avec monde: \"astre\", et réciproquement");
@@ -512,6 +699,24 @@ export function controlerLAtelier(figure) {
       }
     }
     for (const cle of ["sol", "pesanteur", "decor", "poussees", "poulies", "tir", "trace", "compteur"]) if (figure[cle] !== undefined) dire("« " + cle + " » : pas dans le monde de la pression");
+  }
+  // Le monde de la chaleur : pareil, un mode et ses nombres.
+  if (chaleur !== (figure.chaleur !== undefined)) dire("« chaleur » va avec monde: \"chaleur\", et réciproquement");
+  const modeDeChaleur = figure.chaleur?.mode;
+  if (figure.chaleur !== undefined) {
+    if (!MODES_DE_CHALEUR.includes(modeDeChaleur)) dire("« chaleur.mode » : " + MODES_DE_CHALEUR.join(", "));
+    else {
+      const permis = [...Object.keys(DEFAUTS_DE_CHALEUR[modeDeChaleur]), ...REGLAGES_DE_CHALEUR[modeDeChaleur]];
+      for (const [cle, valeur] of Object.entries(figure.chaleur)) {
+        if (cle === "mode") continue;
+        if (!permis.includes(cle)) dire("« chaleur." + cle + " » : inconnu pour le mode « " + modeDeChaleur + " »");
+        else if (!(estUnNombre(valeur) && valeur >= BORNES_DE_CHALEUR[cle][0] && valeur <= BORNES_DE_CHALEUR[cle][1])) dire("« chaleur." + cle + " » : de " + BORNES_DE_CHALEUR[cle][0] + " à " + BORNES_DE_CHALEUR[cle][1]);
+      }
+      const r = reglagesDeLaChaleur(figure.chaleur);
+      if (modeDeChaleur === "barre" && !(r.chaud > r.froid)) dire("« chaleur » : le bout chaud doit être plus chaud que le reste");
+      if (modeDeChaleur === "grains" && !(r.max > r.min && r.depart >= r.min && r.depart <= r.max)) dire("« chaleur » : min < max, et le départ entre les deux");
+    }
+    for (const cle of ["sol", "pesanteur", "decor", "poussees", "poulies", "tir", "trace", "compteur"]) if (figure[cle] !== undefined) dire("« " + cle + " » : pas dans le monde de la chaleur");
   }
   const dedans = (x, y) => x >= 0 && x <= largeur && y >= 0 && y <= hauteur;
 
@@ -544,6 +749,11 @@ export function controlerLAtelier(figure) {
       formes.forEach((forme, rang) => { if (corps[rang]?.forme !== forme) dire("mode « " + mode + " » : le corps " + (rang + 1) + " (" + ["le curseur", "le grand piston"][rang] + ") est " + (forme === "boite" ? "une boîte" : "un disque")); });
       for (const c of corps) if (c.angle !== undefined) dire("corps « " + c.id + " » : pas d'angle dans le monde de la pression");
     }
+    // Le monde de la chaleur : le curseur est le premier corps, un disque (la sonde, le soleil, la molette).
+    if (chaleur) {
+      if (corps[0]?.forme !== "disque") dire("monde de la chaleur : le premier corps (le curseur) est un disque");
+      for (const c of corps) if (c.angle !== undefined) dire("corps « " + c.id + " » : pas d'angle dans le monde de la chaleur");
+    }
     // Ce qui désigne un autre corps se vérifie une fois tous les ids connus.
     const boiteFixe = (id) => corps.find((autre) => autre.id === id && autre.forme === "boite" && autre.fixe === true);
     for (const c of corps) {
@@ -573,13 +783,18 @@ export function controlerLAtelier(figure) {
   const reglages = figure.reglages ?? [];
   if (!Array.isArray(reglages) || reglages.length > 2) dire("« reglages » : 2 au plus");
   else for (const r of reglages) {
-    const dePression = Object.values(REGLAGES_DE_PRESSION).flat().includes(r.cle);
+    const dePression = Object.values(REGLAGES_DE_PRESSION).flat().includes(r.cle), deChaleur = Object.values(REGLAGES_DE_CHALEUR).flat().includes(r.cle);
+    const modesDe = (table) => Object.keys(table).filter((m) => table[m].includes(r.cle)).join(" ou ");
     if (!REGLAGES.includes(r.cle)) dire("réglage « " + r.cle + " » inconnu (" + REGLAGES.join(", ") + ")");
     else if (REGLAGES_DE_COTE.includes(r.cle) && !cote) dire("réglage « " + r.cle + " » : seulement dans un monde vu de côté");
     else if (REGLAGES_D_UN_ASTRE.includes(r.cle) && !astre) dire("réglage « " + r.cle + " » : seulement dans le monde d'un astre");
-    else if (dePression && !(pression && REGLAGES_DE_PRESSION[mode]?.includes(r.cle))) dire("réglage « " + r.cle + " » : seulement dans le monde de la pression, mode " + Object.keys(REGLAGES_DE_PRESSION).filter((m) => REGLAGES_DE_PRESSION[m].includes(r.cle)).join(" ou "));
+    else if ((dePression || deChaleur) && !((pression && REGLAGES_DE_PRESSION[mode]?.includes(r.cle)) || (chaleur && REGLAGES_DE_CHALEUR[modeDeChaleur]?.includes(r.cle)))) {
+      const ou = [dePression ? "le monde de la pression, mode " + modesDe(REGLAGES_DE_PRESSION) : "", deChaleur ? "le monde de la chaleur, mode " + modesDe(REGLAGES_DE_CHALEUR) : ""].filter(Boolean).join(", ou ");
+      dire("réglage « " + r.cle + " » : seulement dans " + ou);
+    }
     else if (pression && !dePression) dire("réglage « " + r.cle + " » : pas dans le monde de la pression");
-    if (dePression && r.valeurs === undefined && VALEURS_PAR_DEFAUT[r.cle] === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
+    else if (chaleur && !deChaleur) dire("réglage « " + r.cle + " » : pas dans le monde de la chaleur");
+    if ((dePression || deChaleur) && r.valeurs === undefined && VALEURS_PAR_DEFAUT[r.cle] === undefined) dire("réglage « " + r.cle + " » : il faut donner ses valeurs");
     if (REGLAGES_D_UN_CORPS.includes(r.cle)) {
       const vise = corps?.find?.((c) => c.id === r.corps);
       if (r.cle === "distance") { if (!vise || vise.fixe === true) dire("réglage « distance » : « corps » désigne un corps libre de l'atelier"); }
@@ -593,7 +808,10 @@ export function controlerLAtelier(figure) {
     if (!Array.isArray(valeurs) || valeurs.length < 2 || valeurs.length > 4) dire("un réglage a de 2 à 4 valeurs");
     else for (const v of valeurs) {
       if (!estUnTexte(v.nom, 14) || !estUnNombre(v.valeur)) dire("une valeur de réglage est mal écrite");
-      else if (dePression && !(v.valeur >= BORNES_DE_PRESSION[r.cle][0] && v.valeur <= BORNES_DE_PRESSION[r.cle][1])) dire("réglage « " + r.cle + " » : la valeur « " + v.nom + " » sort des bornes " + BORNES_DE_PRESSION[r.cle].join(" à "));
+      else {
+        const bornes = pression ? BORNES_DE_PRESSION[r.cle] : chaleur ? BORNES_DE_CHALEUR[r.cle] : undefined;
+        if (bornes && !(v.valeur >= bornes[0] && v.valeur <= bornes[1])) dire("réglage « " + r.cle + " » : la valeur « " + v.nom + " » sort des bornes " + bornes.join(" à "));
+      }
     }
   }
   // La trace : vrai, ou { chaque, repere }.

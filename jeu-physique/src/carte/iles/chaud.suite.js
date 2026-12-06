@@ -1,16 +1,9 @@
 /*
   ÎLE « LE CHAUD ET LE FROID » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du lycée, encore en construction : seulement leur résumé. Les quatre du collège
+  (chaud5 à chaud8) ont leur fiche depuis le 9 décembre 2026 : elles sont dans chaud.js.
 */
 export const RESUMES = {
-  // Étape 5, « La cuillère brûlante »
-  chaud5: "Une cuillère en métal oubliée dans la soupe chaude : son manche brûle, alors qu'il ne trempe pas. La chaleur a voyagé dans le métal. Est-ce sa seule façon de se déplacer ? Pense au radiateur, puis au soleil sur ta joue.",
-  // Étape 6, « Le sable et la mer »
-  chaud6: "Midi, à la plage. Le sable te brûle les pieds, la mer est fraîche. Pourtant le même soleil chauffe les deux depuis le matin. Pourquoi l'eau a-t-elle si peu chauffé ?",
-  // Étape 7, « Les grains qui gigotent »
-  chaud7: "Zoome dans une goutte d'eau, encore et encore, jusqu'à voir ses grains minuscules. Ils ne tiennent pas en place. Chauffe la goutte et regarde-les faire. Que mesure donc un thermomètre, au fond ?",
-  // Étape 8, « Le froid a un fond »
-  chaud8: "Tu peux toujours chauffer plus : mille degrés, un million. Dans l'autre sens, refroidis, refroidis encore, et la matière se calme peu à peu. Peut-on descendre aussi bas qu'on veut ?",
   // Étape 9, « Le fouet qui chauffe l'eau »
   chaud9: "Pas de plaque, pas de bouilloire : seulement un fouet de cuisine qui tourne dans un bol d'eau bien isolé. Tu fouettes longtemps, et le thermomètre monte un tout petit peu. D'où vient cette chaleur ?",
   // Étape 10, « Le ballon dans le congélateur »

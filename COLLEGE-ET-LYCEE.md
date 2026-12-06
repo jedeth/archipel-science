@@ -846,3 +846,64 @@ doublon « pèse-personne » retiré d'`objets.js`.
 
 **Pas en ligne** : La chute, Le ciel et L'air attendent ensemble la mise en ligne, sur
 l'accord de Jérôme. Île suivante dans l'ordre proposé : Le chaud.
+
+## 30. Le 9 décembre 2026 : « Le chaud et le froid » au collège, le monde de la chaleur
+
+Jérôme : « passe au Chaud, mise en ligne la prochaine fois ». L'île a ses quatre fiches du
+primaire dans `contenus/chaud.js` et ses résumés dans `carte/iles/chaud.js` et
+`chaud.suite.js` : quatre étapes du collège, chaud5 « La cuillère brûlante », chaud6 « Le
+sable et la mer », chaud7 « Les grains qui gigotent », chaud8 « Le froid a un fond » (ref La
+Reine des neiges). Les étapes 9 à 12 sont du lycée.
+
+**L'atelier a appris le monde de la chaleur** (`monde: "chaleur"`, ATELIER.md § 3 sexies),
+bâti comme celui de la pression : pas de moteur, un **curseur** (le premier corps, un disque)
+traîné sur un axe, et un **thermomètre** qui écrit les mesures. Trois modes : `barre` (la
+sonde le long d'une barre dont le bout trempe dans la soupe à 80 °C ; le temps passe dix fois
+plus vite ; T(x, t) = froid + (chaud − froid) erfc(x ÷ 2√(a t)), `matiere` inox 4, cuivre 111,
+bois 0,15 mm²/s ; la barre est colorée du rouge au bleu, un cadran en haut à gauche),
+`soleil` (le soleil traîné du matin au soir au-dessus d'un kilo de sable et d'un bac au choix,
+24 kJ chacun au bout du jour ; ΔT = Q ÷ m c ; `bac` eau 4 185, huile 2 000, fer 450 ; `masse`
+1, 10, 100 kg ; un thermomètre par bac), `grains` (la molette d'un thermomètre de `min` à
+`max` °C et une boîte de 36 molécules qui s'agitent d'autant plus que c'est chaud : rangées
+et vibrant dans un solide, serrées en bas dans un liquide, partout dans un gaz ; `molecules`
+18 l'eau, 29 l'air, avec leurs points de fusion et d'ébullition ; `pollen` : un gros grain
+bousculé ; `kelvin` : la ligne en K ; la molette **bute au zéro absolu**). Les formules sont
+pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `echauffement`,
+`vitesseDesMolecules`, `etatDeLaMatiere`, `mesuresDeLaChaleur`, `plancherDuCurseur`). Le
+curseur peut maintenant partir ailleurs qu'en 0 (`departDuCurseur`) et avoir un plancher.
+Dans `Atelier.svelte`, ce qui était « pression » est devenu « curseur » (`CURSEUR`,
+`geometrieDuCurseur`, `placerLeCurseur`, `avancerLeCurseur`, `dessinerLeCurseur`). Même
+piège que la veille : une constante (`N_MOLECULES`) déclarée après `construireLeMonde()`,
+trouvée dans Chrome, remontée en tête.
+
+**Les quatre fiches** (`FICHES_DU_COLLEGE` passe à 25) :
+
+- **chaud5** : l'inox brûle, le bois non ; la sonde à 5 cm après 5 min lit 38 °C ; le cuivre
+  chauffe tout le manche, le bois reste tiède à 2 cm ; le radiateur et le Soleil en dessin
+  (convection, rayonnement). Défi d'atelier : le manche de la poêle, seul le bois passe
+  (`objectif.reglages`) ; cocher conduction (manche, carrelage) ; piège des deux cuillères du
+  tiroir (même température, la joue sent la chaleur qui part).
+- **chaud6** : 24 kJ par bac, le sable à 50 °C, l'eau à 25,7 ; le fer à 73,3, 100 kg d'eau
+  à 20,1 ; la nuit en tableau (15 °C contre 19,5). Défis 4 185 × 2 × 10 = 83 700 J ; atelier
+  « plus vite que le sable » (le fer) ; piège de la chaleur reçue (autant l'un que l'autre).
+- **chaud7** : glace, eau, vapeur en montant la molette ; l'air à 502 m/s ; le pollen de
+  Brown et Einstein. Défis atelier (le pollen à 80 °C, `objectif.reglages`) ; 500 × 60 =
+  30 km ; piège du verre immobile.
+- **chaud8** : l'air liquide vers −194 °C, gelé vers −213, la butée à −273,15 °C ; le
+  tableau °C / K ; 283 K contre 293 K. Défis 27 + 273 = 300 K (tolérance 1) ; atelier « au
+  fond » ; piège du double de 10 °C. Elsa dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev chaud` joue les huit étapes sans erreur ;
+`/home/molina/essai-college/ateliers-chaud.py` fait les vrais gestes : la sonde à 5 cm lit
+22 °C après 1 min, 40 °C après 5 min 35 s ; le cuivre au bout 47 °C, le bois à 2 cm 23 °C ;
+le soleil au soir 24 kJ, 50,0 °C et 25,7 °C, le fer 73,3 °C, 100 kg d'eau 20,1 °C ; la
+molette à 120 °C donne un gaz, à −30 °C un solide, l'air à 20 °C 502 m/s ; à −200 °C l'air
+est liquide (73 K) ; tout en bas, la molette s'arrête en y = 235 à −273,15 °C, 0 K, « plus
+rien ne bouge » ; les quatre défis d'atelier ratent avec le mauvais réglage et réussissent
+avec le bon. Photos `essais/vues/atelier-chaud5-*` à `atelier-chaud8-*`. Comptes : 125 étapes
+du moule, 131 construites, 187 jouables, 82, 123 à refaire, 126 validables ; 2 928 essais.
+Objets ajoutés au matériel : cuillère en bois, congélateur.
+
+**Pas en ligne** : La chute, Le ciel, L'air et Le chaud attendent ensemble la mise en ligne,
+sur l'accord de Jérôme. Îles suivantes dans l'ordre proposé : L'étincelle (circuit, aimant,
+rayon), la matière, puis les Nombres.

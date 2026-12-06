@@ -27,6 +27,8 @@ export const OBJETS = {
   "saladier": ["un saladier", "cuisine"],
   "casserole": ["une casserole", "cuisine"],
   "cuillere": ["une cuillère", "cuisine"],
+  "cuillere-en-bois": ["une cuillère en bois", "cuisine"],
+  "congelateur": ["un congélateur", "cuisine"],
   "couvercle-rond": ["un couvercle rond", "cuisine"],
   "bocal": ["un bocal qui se ferme", "cuisine"],
   "bouteille-plastique": ["une petite bouteille en plastique vide, avec son bouchon", "cuisine"],

@@ -5,7 +5,7 @@
   traîne, le lâche : le corps garde la vitesse du geste, glisse, rebondit sur les bords et
   sur les autres corps, et le téléphone vibre au choc.
 
-  QUATRE MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
+  CINQ MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
   freine. Vu de côté (monde: "cote", 7 décembre 2026, pour « La chute ») : la pesanteur tire
   vers le bas, un sol ferme la vue, une planche peut être penchée, un corps peut être tenu en
   l'air jusqu'au bouton « Lâcher », un corps fixe peut avancer tout seul (le bateau) et
@@ -13,7 +13,10 @@
   "astre", pour « Le ciel ») : une Terre ronde attire tout en 1/d², un canon tire. Et le monde
   de la pression (monde: "pression", 8 décembre 2026, pour « Le poids de l'air ») : pas de
   moteur du tout, un curseur qu'on traîne sur un axe (le tube du baromètre, la sonde, le
-  piston, le ballon, le marcheur sur la neige) et un manomètre qui écrit les mesures.
+  piston, le ballon, le marcheur sur la neige) et un manomètre qui écrit les mesures. Le monde
+  de la chaleur (monde: "chaleur", 9 décembre 2026, pour « Le chaud et le froid ») fait pareil
+  avec un thermomètre : la sonde le long d'une barre chauffée, le soleil au-dessus de deux
+  bacs, la molette d'une boîte de molécules qui s'agitent.
 
   CE QUE LA FICHE DÉCIDE (voir atelier.js) : les corps, les cibles, les poussées toutes
   prêtes (bouton « Pousser »), les réglages, la trace et son compteur, l'objectif.
@@ -33,7 +36,8 @@
   import Matter from "matter-js";
   import { couleur, ENCRE, ENCRE_DOUCE, SOMME, VALEURS_PAR_DEFAUT, COULEURS, estDansLaCible, sommeDesPoussees, elanDUnePoussee, chargeDesPoulies, vitesseDuLancer,
            echelleDeLaPesanteur, poseSurLaPlanche, intervalleDeLaTrace, ecartsDeLaTrace, vitessesDeLaTrace, pesanteurDeLAstre,
-           reglagesDeLaPression, mesuresDeLaPression, nombre, PIXELS_PAR_METRE } from "./atelier.js";
+           reglagesDeLaPression, mesuresDeLaPression, nombre, PIXELS_PAR_METRE,
+           reglagesDeLaChaleur, mesuresDeLaChaleur, departDuCurseur, plancherDuCurseur, temperatureDeLaBarre, ZERO_ABSOLU } from "./atelier.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -59,6 +63,14 @@
   // svelte-ignore state_referenced_locally
   const PRESSION = figure.monde === "pression" ? figure.pression : null;   // le manomètre et son curseur, sans moteur
   const MODE = PRESSION?.mode ?? null;
+  // svelte-ignore state_referenced_locally
+  const CHALEUR = figure.monde === "chaleur" ? figure.chaleur : null;   // le thermomètre et son curseur, sans moteur non plus
+  const MODE_DE_CHALEUR = CHALEUR?.mode ?? null;
+  const CURSEUR = PRESSION !== null || CHALEUR !== null;   // un monde sans moteur : le premier corps est un curseur sur un axe
+  let temps = 0;                 // la barre chauffée : les secondes écoulées (le temps y passe plus vite)
+  let molecules = [];            // la boîte des grains : { x, y, vx, vy, cx, cy } par molécule
+  let pollen = null;             // le grain de pollen : { x, y, vx, vy }
+  const N_MOLECULES = 36;        // (déclaré ici, avant construireLeMonde() : la zone morte temporelle)
   // svelte-ignore state_referenced_locally
   const TIR = ASTRE !== null ? (figure.tir ?? null) : null;   // le canon : un corps, une direction
   const trace = [];              // les marques du premier corps, une toutes les CHAQUE millisecondes
@@ -127,7 +139,7 @@
     const options = { isStatic: true, restitution: COTE ? 0.5 : 0.7, friction: 0 };
     // Autour d'un astre, pas de bords : l'astre lui-même, rond, est le seul sol.
     if (ASTRE !== null) Composite.add(engine.world, Bodies.circle(ASTRE.x, ASTRE.y, ASTRE.r, { isStatic: true, restitution: 0.1, friction: 0.5, label: "astre" }, 60));
-    else if (PRESSION === null) Composite.add(engine.world, [
+    else if (!CURSEUR) Composite.add(engine.world, [
       Bodies.rectangle(LARGEUR / 2, haut - epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(LARGEUR / 2, bas + epaisseur / 2, LARGEUR + 2 * epaisseur, epaisseur, options),
       Bodies.rectangle(-epaisseur / 2, (haut + bas) / 2, epaisseur, bas - haut + 2 * epaisseur, options),
@@ -145,7 +157,7 @@
       // Un disque posé sur une planche prend la hauteur qui le fait toucher.
       const y = c.pose !== undefined ? poseSurLaPlanche({ x, r: c.r }, { ...donnees(c.pose), angle: angleDe(donnees(c.pose)) }) : depart.y;
       const commun = {
-        isStatic: c.fixe === true || parLaCorde(c.id) || PRESSION !== null,
+        isStatic: c.fixe === true || parLaCorde(c.id) || CURSEUR,
         restitution: COTE ? 0.35 : ASTRE !== null ? 0.1 : 0.75, friction: COTE ? 0 : ASTRE !== null ? 0.3 : 0.02, frictionStatic: 0, frictionAir: frottement,
         angle: (angleDe(c) * Math.PI) / 180, label: c.id,
       };
@@ -161,8 +173,10 @@
     }
     tenus = retenus;
     corde = { tiree: 0, montee: 0 };
-    curseur = 0;
-    if (PRESSION !== null) placerLaPression();
+    curseur = CHALEUR !== null ? departDuCurseur(CHALEUR, choisis()) : 0;
+    temps = 0;
+    if (CHALEUR !== null) semerLesMolecules();
+    if (CURSEUR) placerLeCurseur();
     trace.length = 0;
     horloge = null;
     prochaineMarque = 0;
@@ -276,7 +290,7 @@
     let choisi = null, plusPres = Infinity;
     for (const c of figure.corps) {
       if (c.fixe || c.attrapable === false || (POULIES !== null && c.id === POULIES.charge)) continue;   // la charge se tire par la corde
-      if (PRESSION !== null && c !== figure.corps[0]) continue;   // seul le curseur se prend
+      if (CURSEUR && c !== figure.corps[0]) continue;   // seul le curseur se prend
       const b = corps[c.id];
       const d = Math.hypot(b.position.x - p.x, b.position.y - p.y);
       const rayon = c.forme === "disque" ? c.r : Math.max(c.largeur, c.hauteur) / 2;
@@ -295,7 +309,7 @@
     const p = pointDuDoigt(evenement);
     const b = corps[tenu.id];
     if (parLaCorde(tenu.id)) { tirerLaCorde(p.y + tenu.dy); return; }
-    if (PRESSION !== null) { deplacerLeCurseur(p); return; }
+    if (CURSEUR) { deplacerLeCurseur(p); return; }
     tenu.x = Math.min(LARGEUR, Math.max(0, p.x + tenu.dx));
     tenu.y = Math.min(HAUTEUR, Math.max(0, p.y + tenu.dy));
     Body.setPosition(b, { x: tenu.x, y: tenu.y });
@@ -305,7 +319,7 @@
   }
   function lacher() {
     if (tenu === null) return;
-    if (!parLaCorde(tenu.id) && PRESSION === null) {
+    if (!parLaCorde(tenu.id) && !CURSEUR) {
       const { vx, vy } = vitesseDuLancer(tenu.passages);     // en pixels par milliseconde
       Body.setVelocity(corps[tenu.id], { x: vx * PAS, y: vy * PAS });   // matter compte en pixels par image
     }
@@ -316,7 +330,7 @@
   function avantLImage() {
     const b = corps[figure.corps[0].id];
     precedente = { x: b.position.x, y: b.position.y };
-    if (tenu === null || parLaCorde(tenu.id) || PRESSION !== null) return;
+    if (tenu === null || parLaCorde(tenu.id) || CURSEUR) return;
     const sousLeDoigt = corps[tenu.id];
     Body.setPosition(sousLeDoigt, { x: tenu.x, y: tenu.y });
     Body.setVelocity(sousLeDoigt, { x: 0, y: 0 });
@@ -330,17 +344,19 @@
     corde = { tiree: etat.tiree, montee: etat.montee };
   }
 
-  // ---- Le monde de la pression ---------------------------------------------------------
-  // Pas de moteur : le curseur (le premier corps) va de « depart » (s = 0) à « fin » (s = 1)
-  // sur son axe, les autres corps sont posés d'après lui, et le manomètre écrit les mesures
-  // (mesuresDeLaPression, dans atelier.js).
+  // ---- Les mondes sans moteur : la pression, la chaleur -------------------------------
+  // Le curseur (le premier corps) va de « depart » (s = 0) à « fin » (s = 1) sur son axe, les
+  // autres corps sont posés d'après lui, et le manomètre ou le thermomètre écrit les mesures
+  // (mesuresDeLaPression, mesuresDeLaChaleur, dans atelier.js).
   // Les réglages choisis, { cle: valeur }, et les nombres du mode une fois réglés.
   // (Des fonctions déclarées, pas des constantes : construireLeMonde() les appelle avant cette ligne.)
   function choisis() { return Object.fromEntries((figure.reglages ?? []).map((r, rang) => [r.cle, valeursDe(r)[choix[rang]].valeur])); }
   function regle() { return reglagesDeLaPression(PRESSION, choisis()); }
-  function mesures() { return mesuresDeLaPression(PRESSION, curseur, choisis()); }
+  function regleDeChaleur() { return reglagesDeLaChaleur(CHALEUR, choisis()); }
+  function mesures() { return PRESSION !== null ? mesuresDeLaPression(PRESSION, curseur, choisis()) : mesuresDeLaChaleur(CHALEUR, curseur, choisis(), temps); }
   // L'axe du curseur et les repères du dessin, pour le mode de la figure.
-  function geometrieDeLaPression() {
+  function geometrieDuCurseur() {
+    if (CHALEUR !== null) return geometrieDeLaChaleur();
     const c0 = figure.corps[0], r = regle();
     switch (MODE) {
       case "surface": { const neige = HAUTEUR - 24, y = neige - c0.hauteur / 2; return { depart: { x: c0.x, y }, fin: { x: LARGEUR - c0.largeur / 2 - 6, y }, neige }; }
@@ -349,6 +365,15 @@
       case "verin": return { depart: { x: c0.x, y: c0.y }, fin: { x: c0.x, y: c0.y + r.course }, base: c0.y + r.course + c0.hauteur / 2 + 10 };
       case "seringue": return { depart: { x: c0.x, y: c0.y }, fin: { x: c0.x, y: c0.y + r.course * (1 - 1 / r.rapport) }, fond: c0.y + c0.hauteur / 2 + r.course };
       default: { const sol = HAUTEUR - 12; return { depart: { x: c0.x, y: sol - c0.r }, fin: { x: c0.x, y: c0.r + 6 }, sol, pxParMetre: (sol - 2 * c0.r - 6) / r.sommet }; }
+    }
+  }
+  // La chaleur : la sonde au-dessus de la barre, le soleil au-dessus des bacs, la molette le long du thermomètre.
+  function geometrieDeLaChaleur() {
+    const c0 = figure.corps[0];
+    switch (MODE_DE_CHALEUR) {
+      case "barre": { const bout = LARGEUR - 30, y = c0.y + c0.r + 19; return { depart: { x: c0.x, y: c0.y }, fin: { x: bout, y: c0.y }, barre: { x0: c0.x, x1: bout, y, epaisseur: 14 }, pxParCm: (bout - c0.x) / regleDeChaleur().longueur }; }
+      case "soleil": return { depart: { x: c0.x, y: c0.y }, fin: { x: LARGEUR - c0.x, y: c0.y }, bacs: [{ x: 40, y: 150, largeur: 80, hauteur: 86 }, { x: 196, y: 150, largeur: 80, hauteur: 86 }] };
+      default: { const haut = 30, bas = HAUTEUR - 30; return { depart: { x: c0.x, y: bas }, fin: { x: c0.x, y: haut }, haut, bas, boite: { x0: 100, y0: 92, x1: LARGEUR - 10, y1: HAUTEUR - 14 } }; }
     }
   }
   // Jusqu'où le curseur peut aller : nulle part si le vérin est bloqué, si la seringue est
@@ -360,22 +385,75 @@
     if (MODE === "surface" && m.enfonce) return curseur;
     return 1;
   }
+  // Et d'où il ne descend pas : la molette bute au zéro absolu.
+  function plancher() { return CHALEUR !== null ? plancherDuCurseur(CHALEUR, choisis()) : 0; }
   // Le doigt traîne le curseur : sa position se projette sur l'axe.
   function deplacerLeCurseur(p) {
-    const g = geometrieDeLaPression();
+    const g = geometrieDuCurseur();
     const ax = g.fin.x - g.depart.x, ay = g.fin.y - g.depart.y, L2 = ax * ax + ay * ay;
     const x = p.x + tenu.dx, y = p.y + tenu.dy;
     const s = L2 > 0 ? ((x - g.depart.x) * ax + (y - g.depart.y) * ay) / L2 : 0;
-    curseur = Math.min(bornesDuCurseur(), Math.max(0, s));
+    curseur = Math.min(bornesDuCurseur(), Math.max(plancher(), s));
   }
-  // Entre deux images : la seringue bouchée repousse son piston quand on le lâche (0,4 s pour revenir).
-  function avancerLaPression(dt) {
+  // Entre deux images : la seringue bouchée repousse son piston quand on le lâche (0,4 s pour
+  // revenir) ; le temps passe le long de la barre chauffée ; les molécules s'agitent.
+  function avancerLeCurseur(dt) {
     if (MODE === "seringue" && tenu === null && regle().bouchon > 0 && curseur > 0) curseur = Math.max(0, curseur - dt / 400);
-    curseur = Math.min(bornesDuCurseur(), curseur);
+    if (MODE_DE_CHALEUR === "barre") { const r = regleDeChaleur(); temps = Math.min(r.duree, temps + (dt / 1000) * r.vitesse); }
+    if (MODE_DE_CHALEUR === "grains") agiterLesMolecules(dt);
+    curseur = Math.min(bornesDuCurseur(), Math.max(plancher(), curseur));
+  }
+  // La boîte des grains : 36 molécules rangées en bas au départ, et le grain de pollen au milieu.
+  function semerLesMolecules() {
+    if (MODE_DE_CHALEUR !== "grains") return;
+    const b = geometrieDeLaChaleur().boite;
+    const colonnes = 9, pas = (b.x1 - b.x0 - 24) / (colonnes - 1);
+    molecules = Array.from({ length: N_MOLECULES }, (_, k) => {
+      const cx = b.x0 + 12 + (k % colonnes) * pas, cy = b.y1 - 10 - Math.floor(k / colonnes) * 14;
+      return { x: cx, y: cy, vx: 0, vy: 0, cx, cy };
+    });
+    pollen = { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 + 24, vx: 0, vy: 0 };
+  }
+  // À chaque pas, les molécules s'agitent d'autant plus que c'est chaud : en pixels, la vitesse
+  // suit les kelvins (exagérée par rapport à la racine carrée du vrai gaz, pour qu'on la voie).
+  // Rangées et vibrant sur place dans un solide ; serrées en bas, se bousculant, dans un
+  // liquide ; partout, en ligne droite d'un mur à l'autre, dans un gaz.
+  function agiterLesMolecules(dt) {
+    const m = mesures(), b = geometrieDeLaChaleur().boite, r = regleDeChaleur();
+    const K = m.kelvin, v = 0.45 * K, h = dt / 1000;
+    const hasard = () => Math.random() * 2 * Math.PI;
+    const yLiquide = b.y1 - (b.y1 - b.y0) * 0.42;
+    for (const g of molecules) {
+      if (m.etat === "solide") {
+        const amp = (3.5 * K) / 300;
+        g.x += (g.cx + (Math.random() - 0.5) * 2 * amp - g.x) * 0.35;
+        g.y += (g.cy + (Math.random() - 0.5) * 2 * amp - g.y) * 0.35;
+        g.vx = 0; g.vy = 0;
+      } else if (m.etat === "liquide") {
+        const a = hasard();
+        g.x += Math.cos(a) * v * 0.6 * h; g.y += Math.sin(a) * v * 0.6 * h;
+        if (g.y < yLiquide) g.y += (yLiquide - g.y) * 0.1 + 0.5;   // ce qui monte trop retombe
+        g.x = Math.min(b.x1 - 6, Math.max(b.x0 + 6, g.x)); g.y = Math.min(b.y1 - 6, g.y);
+      } else {
+        const n = Math.hypot(g.vx, g.vy);
+        if (n < 1e-6) { const a = hasard(); g.vx = Math.cos(a); g.vy = Math.sin(a); } else { g.vx /= n; g.vy /= n; }
+        g.x += g.vx * v * h; g.y += g.vy * v * h;
+        if (g.x < b.x0 + 5) { g.x = b.x0 + 5; g.vx = Math.abs(g.vx); } else if (g.x > b.x1 - 5) { g.x = b.x1 - 5; g.vx = -Math.abs(g.vx); }
+        if (g.y < b.y0 + 5) { g.y = b.y0 + 5; g.vy = Math.abs(g.vy); } else if (g.y > b.y1 - 5) { g.y = b.y1 - 5; g.vy = -Math.abs(g.vy); }
+      }
+    }
+    // Le grain de pollen, bien plus gros : bousculé de tous côtés, il danse d'autant plus que c'est chaud.
+    if (r.pollen > 0 && pollen !== null && m.etat !== "solide") {
+      const a = hasard(), coup = 0.5 * K * h;
+      pollen.vx = pollen.vx * 0.85 + Math.cos(a) * coup; pollen.vy = pollen.vy * 0.85 + Math.sin(a) * coup;
+      pollen.x += pollen.vx * h * 6; pollen.y += pollen.vy * h * 6;
+      const yMin = m.etat === "liquide" ? yLiquide : b.y0 + 10;
+      pollen.x = Math.min(b.x1 - 10, Math.max(b.x0 + 10, pollen.x)); pollen.y = Math.min(b.y1 - 10, Math.max(yMin, pollen.y));
+    }
   }
   // Pose le curseur sur son axe, et ce qui dépend de lui : le grand piston et ce qui le suit.
-  function placerLaPression() {
-    const g = geometrieDeLaPression(), m = mesures();
+  function placerLeCurseur() {
+    const g = geometrieDuCurseur(), m = mesures();
     const c0 = figure.corps[0];
     const ici = { x: g.depart.x + curseur * (g.fin.x - g.depart.x), y: g.depart.y + curseur * (g.fin.y - g.depart.y) };
     // Dans la neige qui cède, le marcheur descend d'autant plus que la pression dépasse ce qu'elle porte.
@@ -445,7 +523,7 @@
       const cible = positionDeLaCible(figure.cibles.find((c) => c.id === objectif.cible));
       const dedans = estDansLaCible(b.position, cible);
       const v = vitesse(b);
-      const arrete = PRESSION !== null ? tenu === null : Math.hypot(v.x, v.y) < 0.08;
+      const arrete = CURSEUR ? tenu === null : Math.hypot(v.x, v.y) < 0.08;
       // Et les réglages qu'il faut avoir choisis (la seringue bouchée), s'il en exige.
       const regles = Object.entries(objectif.reglages ?? {}).every(([cle, valeur]) => valeurChoisie(cle) === valeur);
       if (dedans && regles && (objectif.mode !== "arreter" || arrete)) reussir();
@@ -811,10 +889,134 @@
     if (m.jauge) dessinerLaJauge(ctx, m.jauge);
     if (c0.nom) ecrireLeNom(ctx, c0.nom, b.position.x, b.position.y, R + 10, HAUTEUR);
   }
-  function dessinerLaPression(ctx) {
-    const g = geometrieDeLaPression(), m = mesures();
+  // ---- Le dessin du monde de la chaleur --------------------------------------------------
+  // La couleur d'une température, du bleu (froid) au rouge (chaud).
+  function teinteDeLaTemperature(t, froid, chaud) {
+    const k = Math.min(1, Math.max(0, (t - froid) / (chaud - froid)));
+    const de = [74, 144, 217], a = [209, 73, 91];
+    return "rgb(" + de.map((c, i) => Math.round(c + (a[i] - c) * k)).join(",") + ")";
+  }
+  // Un thermomètre debout : le tube, la colonne rouge, la boule, et ses deux bornes à droite si on les veut.
+  function dessinerUnThermometre(ctx, x, bas, hauteur, valeur, min, max, etiquettes = true) {
+    const part = Math.min(1, Math.max(0, (valeur - min) / (max - min)));
+    ctx.save();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x - 5, bas - hauteur, 10, hauteur, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = COULEURS.rouge;
+    ctx.beginPath(); ctx.roundRect(x - 2.5, bas - 6 - part * (hauteur - 14), 5, part * (hauteur - 14) + 4, 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, bas + 2, 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (etiquettes) { ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText(nombre(max) + " °C", x + 9, bas - hauteur + 10); ctx.fillText(nombre(min) + " °C", x + 9, bas - 4); }
+    ctx.restore();
+  }
+  // La barre chauffée : la soupe à gauche, la barre colorée par sa température, la règle en cm, la sonde.
+  function dessinerLaBarre(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regleDeChaleur(), B = g.barre;
+    const haut = B.y - B.epaisseur / 2, bas = B.y + B.epaisseur / 2;
+    ctx.save();
+    // Le bol de soupe, et sa vapeur.
+    const rebord = haut - 6;
+    ctx.fillStyle = "#f3b26b"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(16, rebord); ctx.lineTo(24, rebord + 46); ctx.quadraticCurveTo(52, rebord + 60, 82, rebord + 46); ctx.lineTo(90, rebord); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; ctx.lineCap = "round";
+    for (const dx of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(52 + dx, rebord - 10); ctx.quadraticCurveTo(46 + dx, rebord - 20, 52 + dx, rebord - 30); ctx.quadraticCurveTo(58 + dx, rebord - 40, 52 + dx, rebord - 48); ctx.stroke(); }
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("la soupe, " + nombre(r.chaud) + " °C", 53, rebord + 74);
+    // La barre, colorée tous les deux pixels par la température qu'elle a là.
+    for (let x = B.x0; x < B.x1; x += 2) {
+      ctx.fillStyle = teinteDeLaTemperature(temperatureDeLaBarre((x + 1 - B.x0) / g.pxParCm, m.temps, r.matiere, r.chaud, r.froid), r.froid, r.chaud);
+      ctx.fillRect(x, haut, 2, B.epaisseur);
+    }
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.strokeRect(B.x0, haut, B.x1 - B.x0, B.epaisseur);
+    // La règle des centimètres, sous la barre.
+    ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.fillStyle = ENCRE_DOUCE; ctx.textAlign = "center";
+    for (let k = 0; k * 5 <= r.longueur; k++) {
+      const x = B.x0 + k * 5 * g.pxParCm;
+      ctx.beginPath(); ctx.moveTo(x, bas + 2); ctx.lineTo(x, bas + 8); ctx.stroke();
+      if (k > 0) ctx.fillText(k * 5 + " cm", x, bas + 20);
+    }
+    // La sonde : son aiguille jusqu'à la barre, et sa couleur, celle de ce qu'elle lit.
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y + c0.r); ctx.lineTo(b.position.x, haut); ctx.stroke();
+    ctx.fillStyle = teinteDeLaTemperature(m.temperature, r.froid, r.chaud);
+    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, c0.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ecrireLesLignes(ctx, m.lignes);
+    if (m.jauge) dessinerLaJauge(ctx, m.jauge);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, b.position.x, b.position.y, c0.r, b.position.y);
+  }
+  // Les deux bacs sous le soleil : le sable à gauche, ce qu'on a choisi à droite, un thermomètre pour chacun.
+  function dessinerLeSoleil(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regleDeChaleur();
+    const teintes = { 4185: COULEURS.eau, 2000: "#f2d16b", 450: "#b8bcc4" };
+    ctx.save();
+    // Le chemin du soleil, du matin au soir.
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.depart.x, g.depart.y); ctx.lineTo(g.fin.x, g.fin.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("matin", g.depart.x, g.depart.y + 30); ctx.fillText("soir", g.fin.x, g.fin.y + 30);
+    // Les rayons : les mêmes sur les deux bacs.
+    ctx.strokeStyle = "#f2c14e"; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.7;
+    for (const bac of g.bacs) for (const dx of [-24, 0, 24]) { ctx.beginPath(); ctx.moveTo(b.position.x, b.position.y); ctx.lineTo(bac.x + bac.largeur / 2 + dx, bac.y + 4); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    // Les bacs et leur contenu.
+    g.bacs.forEach((bac, rang) => {
+      const t = rang === 0 ? m.sable : m.bac;
+      ctx.fillStyle = rang === 0 ? "#f2d98a" : (teintes[r.bac] ?? "#dcd6c8");
+      ctx.fillRect(bac.x + 2, bac.y + 12, bac.largeur - 4, bac.hauteur - 14);
+      if (rang === 0) { ctx.fillStyle = "#c9a85a"; for (let k = 0; k < 24; k++) { ctx.beginPath(); ctx.arc(bac.x + 8 + ((k * 37) % 64), bac.y + 18 + ((k * 53) % 64), 1.5, 0, 2 * Math.PI); ctx.fill(); } }
+      ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(bac.x, bac.y); ctx.lineTo(bac.x + 2, bac.y + bac.hauteur); ctx.lineTo(bac.x + bac.largeur - 2, bac.y + bac.hauteur); ctx.lineTo(bac.x + bac.largeur, bac.y); ctx.stroke();
+      dessinerUnThermometre(ctx, bac.x + bac.largeur + 16, bac.y + bac.hauteur - 10, bac.hauteur - 16, t, 0, 100, rang === 0);
+      ctx.fillStyle = ENCRE; ctx.font = "12px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(rang === 0 ? "le sable, 1 kg" : m.nomDuBac + ", " + nombre(r.masse) + " kg", bac.x + bac.largeur / 2, bac.y + bac.hauteur + 18);
+      ctx.font = "bold 12px system-ui, sans-serif"; ctx.fillText(nombre(t, 1) + " °C", bac.x + bac.largeur / 2, bac.y + bac.hauteur + 34);
+    });
+    // Le soleil.
+    ctx.strokeStyle = "#e0a400"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(b.position.x + Math.cos(a) * (c0.r + 4), b.position.y + Math.sin(a) * (c0.r + 4)); ctx.lineTo(b.position.x + Math.cos(a) * (c0.r + 10), b.position.y + Math.sin(a) * (c0.r + 10)); ctx.stroke(); }
+    ctx.fillStyle = couleur(c0.classe ?? "jaune", accent); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, c0.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ecrireLesLignes(ctx, m.lignes);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, b.position.x, b.position.y, c0.r + 6, b.position.y);
+  }
+  // La boîte des grains : le thermomètre et sa molette à gauche, les molécules à droite, le pollen s'il y en a.
+  function dessinerLesGrains(ctx, g, m) {
+    const c0 = figure.corps[0], b = corps[c0.id], r = regleDeChaleur(), B = g.boite;
+    const y = (celsius) => g.bas - ((celsius - r.min) / (r.max - r.min)) * (g.bas - g.haut);
+    ctx.save();
+    // La boîte et ses molécules.
+    ctx.fillStyle = "#f5f7fa"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = teinteDeLaTemperature(m.celsius, ZERO_ABSOLU, 150); ctx.lineWidth = 1.2;
+    for (const grain of molecules) { ctx.beginPath(); ctx.arc(grain.x, grain.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    if (r.pollen > 0 && pollen !== null) { ctx.fillStyle = COULEURS.jaune; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pollen.x, pollen.y, 9, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    // Le thermomètre : le tube, la colonne jusqu'à la molette, les graduations tous les 50 °C.
+    const x = c0.x;
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(x - 6, g.haut - 10, 12, g.bas - g.haut + 20, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = COULEURS.rouge; ctx.fillRect(x - 3, b.position.y, 6, g.bas + 6 - b.position.y);
+    ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "right";
+    for (let t = Math.ceil(r.min / 50) * 50; t <= r.max; t += 50) { ctx.beginPath(); ctx.moveTo(x - 6, y(t)); ctx.lineTo(x - 11, y(t)); ctx.stroke(); ctx.fillText(nombre(t), x - 13, y(t) + 3); }
+    ctx.textAlign = "left"; ctx.fillText("°C", x + 11, g.bas + 9);
+    // Le fond, s'il est sur l'échelle : la molette ne descend pas plus bas.
+    if (r.min < ZERO_ABSOLU) {
+      ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 10, y(ZERO_ABSOLU)); ctx.lineTo(x + 10, y(ZERO_ABSOLU)); ctx.stroke();
+      ctx.fillStyle = COULEURS.rouge; ctx.textAlign = "left"; ctx.fillText("le fond", x + 13, y(ZERO_ABSOLU) + 3);
+    }
+    // La molette.
+    ctx.fillStyle = couleur(c0.classe ?? "p", accent); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.position.x, b.position.y, c0.r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.position.x - c0.r + 3, b.position.y); ctx.lineTo(b.position.x + c0.r - 3, b.position.y); ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+    ctx.restore();
+    ecrireLesLignes(ctx, m.lignes);
+    if (c0.nom) ecrireLeNom(ctx, c0.nom, x, g.haut - 27, 0, HAUTEUR);
+  }
+  function dessinerLeCurseur(ctx) {
+    const g = geometrieDuCurseur(), m = mesures();
     racine.dataset.mesure = m.lignes.join("|");
-    if (MODE === "surface") { dessinerLaSurface(ctx, g, m); ecrireLesLignes(ctx, m.lignes); }
+    if (MODE_DE_CHALEUR === "barre") dessinerLaBarre(ctx, g, m);
+    else if (MODE_DE_CHALEUR === "soleil") dessinerLeSoleil(ctx, g, m);
+    else if (MODE_DE_CHALEUR === "grains") dessinerLesGrains(ctx, g, m);
+    else if (MODE === "surface") { dessinerLaSurface(ctx, g, m); ecrireLesLignes(ctx, m.lignes); }
     else if (MODE === "barometre") dessinerLeBarometre(ctx, g, m);
     else if (MODE === "profondeur") dessinerLaProfondeur(ctx, g, m);
     else if (MODE === "verin") dessinerLeVerin(ctx, g, m);
@@ -835,7 +1037,7 @@
     ctx.textAlign = "center";
     if (COTE) dessinerLeSol(ctx);
     if (ASTRE !== null) dessinerLAstre(ctx);
-    if (PRESSION !== null) dessinerLaPression(ctx);
+    if (CURSEUR) dessinerLeCurseur(ctx);
     // Les cibles : un cercle en pointillés, plein quand l'objectif est atteint.
     for (const cible of figure.cibles ?? []) {
       const ici = positionDeLaCible(cible);
@@ -859,7 +1061,7 @@
     });
     // Les corps.
     for (const c of figure.corps) {
-      if (PRESSION !== null && (c === figure.corps[0] || (MODE === "verin" && c === figure.corps[1]))) continue;   // dessinés par le mode
+      if (CURSEUR && (c === figure.corps[0] || (MODE === "verin" && c === figure.corps[1]))) continue;   // dessinés par le mode
       const b = corps[c.id];
       ctx.save();
       ctx.translate(b.position.x, b.position.y);
@@ -887,7 +1089,7 @@
         const rayon = c.forme === "disque" ? c.r : c.hauteur / 2;
         const demi = ctx.measureText(c.nom).width / 2 + 4;
         let yNom = b.position.y + rayon + 15;
-        if (yNom > HAUTEUR - SOL - 2 || PRESSION !== null) yNom = b.position.y - rayon - 7;   // dans le monde de la pression, au-dessus (la moto sur son piston)
+        if (yNom > HAUTEUR - SOL - 2 || CURSEUR) yNom = b.position.y - rayon - 7;   // dans le monde de la pression, au-dessus (la moto sur son piston)
         ctx.fillStyle = ENCRE; ctx.fillText(c.nom, Math.min(LARGEUR - demi, Math.max(demi, b.position.x)), yNom);
       }
     }
@@ -949,7 +1151,7 @@
       reste += Math.min(100, maintenant - avant);
       avant = maintenant;
       while (reste >= PAS_MOTEUR) {
-        if (PRESSION !== null) { avancerLaPression(PAS_MOTEUR); placerLaPression(); surveiller(PAS_MOTEUR); }
+        if (CURSEUR) { avancerLeCurseur(PAS_MOTEUR); placerLeCurseur(); surveiller(PAS_MOTEUR); }
         else { avantLImage(); avancer(PAS_MOTEUR); attirer(); Engine.update(engine, PAS_MOTEUR); surveiller(PAS_MOTEUR); }
         reste -= PAS_MOTEUR;
       }
