@@ -8,6 +8,7 @@ import { MATIERE, pasDeDistillation, solubilite, consomme, noircissement, sDeLaT
 import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./commun.js";
 import { NOMBRES, sDeLaDuree as sDeLaCourse, ecrire } from "./nombres.js";
 import { PUISSANCES, decomposer, ecrireLesFacteurs, exposant } from "./puissances.js";
+import { BALANCE, membre, sDeLaValeur, valeurDuCurseur, inclinaison } from "./balance.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
@@ -311,12 +312,72 @@ describe("le monde des puissances", () => {
   });
 });
 
+describe("le monde de la balance", () => {
+  const s = (donnee, v, choisis = {}) => sDeLaValeur(BALANCE.regler(donnee, choisis), donnee.mode, v);
+  const essai = (donnee, v, choisis = {}, etat = {}) => mesurer(BALANCE, donnee, s(donnee, v, choisis), choisis, etat);
+  it("écrit les deux côtés, et ne redresse la balance qu'à la solution", () => {
+    expect([membre(3, 2), membre(1, 10), membre(0, 10), membre(2, 0), membre(1, 0)]).toEqual(["3x + 2", "x + 10", "10", "2x", "x"]);
+    expect(essai({ mode: "equation" }, 4).lignes).toEqual(["3x + 2 = x + 10", "x = 4 : 14 et 14", "la balance est droite"]);
+    expect(essai({ mode: "equation" }, 2).lignes[2]).toBe("la droite descend");
+    expect(essai({ mode: "equation" }, 6).ecart).toBe(4);
+    expect(inclinaison(4)).toBeCloseTo(0.2, 9);
+  });
+  it("garde la solution à chaque ligne du calcul", () => {
+    for (const pesee of [1, 2, 3, 4]) {
+      expect(essai({ mode: "equation" }, 4, { pesee }).equilibre).toBe(1);
+      expect(essai({ mode: "equation" }, 5, { pesee }).equilibre).toBe(0);
+    }
+    expect(essai({ mode: "equation", pesee: 5 }, 3).equilibre).toBe(1);
+    expect(essai({ mode: "equation", pesee: 6 }, 5).equilibre).toBe(1);
+    expect(essai({ mode: "equation", pesee: 7 }, 2).lignes[0]).toBe("2x + 9 = 5x + 3");
+    expect(essai({ mode: "equation", pesee: 7 }, 2).equilibre).toBe(1);
+  });
+  it("compare les deux programmes de calcul d'une énigme", () => {
+    expect(essai({ mode: "phrases" }, 9).lignes).toEqual(["2x + 7 = 25", "x = 9 : 25 = 25", "c'est la solution"]);
+    expect(essai({ mode: "phrases" }, 5).lignes[1]).toBe("x = 5 : 17 < 25");
+    expect(essai({ mode: "phrases", enigme: 2 }, 30).egal).toBe(1);
+    expect(essai({ mode: "phrases", enigme: 2 }, 20).lignes[1]).toBe("x = 20 : 30 > 20");
+    expect(essai({ mode: "phrases", enigme: 3 }, 7).egal).toBe(1);
+    expect(valeurDuCurseur(BALANCE.regler({ mode: "phrases", enigme: 2 }), "phrases", 0)).toBe(10);
+  });
+  it("marque les essais de la balance penchée, et retourne le sens avec un nombre négatif", () => {
+    expect(essai({ mode: "penchee" }, 3).lignes).toEqual(["2x + 3 < 11", "x = 3 : 9 < 11 ?", "oui : penche côté billes"]);
+    expect(essai({ mode: "penchee" }, 4).lignes[2]).toBe("non : la balance est droite");
+    expect(essai({ mode: "penchee" }, 5).lignes[2]).toBe("non : penche côté sacs");
+    expect(essai({ mode: "penchee", inegalite: 3 }, -4).lignes).toEqual(["−2x < 6", "x = −4 : 8 < 6 ?", "non"]);
+    expect(essai({ mode: "penchee", inegalite: 3 }, -2).vrai).toBe(1);
+    // L'état garde les essais : ceux qui conviennent se comptent.
+    const r = BALANCE.regler({ mode: "penchee", inegalite: 2 }), etat = BALANCE.etatDeDepart(r, "penchee");
+    for (const v of [0, 1, 2, 3, 4, 5]) { const sv = sDeLaValeur(r, "penchee", v); BALANCE.avancer(etat, 16, { r, mode: "penchee", s: sv, m: BALANCE.mesures(r, "penchee", sv, etat) }); }
+    expect(BALANCE.mesures(r, "penchee", sDeLaValeur(r, "penchee", 4), etat).trouvees).toBe(5);
+    expect(etat.vus[5]).toBe(false);
+  });
+  it("ne choisit qu'avec le second indice : les sacs, les têtes et les pattes", () => {
+    expect(essai({ mode: "systeme" }, 4).lignes).toEqual(["r + b = 10 et r = b + 2", "bleu 4, rouge 6", "les deux balances sont droites"]);
+    expect(essai({ mode: "systeme" }, 5).second).toBe(0);
+    expect(essai({ mode: "systeme", enquete: 2 }, 4).lignes).toEqual(["10 têtes, 28 pattes", "4 lapins, 6 poules", "28 pattes : c'est ça"]);
+    expect(essai({ mode: "systeme", enquete: 2 }, 1).lignes.slice(1)).toEqual(["1 lapin, 9 poules", "22 pattes : pas assez"]);
+    expect(essai({ mode: "systeme", enquete: 3 }, 5).second).toBe(1);
+  });
+  it("fait se croiser les droites, ou jamais, ou partout", () => {
+    expect(essai({ mode: "droites" }, 1).lignes).toEqual(["y = x + 1 et y = 3 − x", "x = 1 : y = 2 et 2", "le point commun : (1 ; 2)"]);
+    expect(essai({ mode: "droites" }, 0.5).lignes.slice(1)).toEqual(["x = 0,5 : y = 1,5 et 2,5", "écart 1"]);
+    expect(essai({ mode: "droites", croisement: 2 }, 3).lignes[2]).toBe("écart 2 partout : jamais");
+    expect(essai({ mode: "droites", croisement: 3 }, 2.5).lignes[2]).toBe("la même droite : une infinité");
+    expect(essai({ mode: "droites", croisement: 4 }, 4).croise).toBe(1);
+    expect(essai({ mode: "droites", croisement: 5 }, 2).lignes[2]).toBe("le point commun : (2 ; 4)");
+    expect(BALANCE.ajuster(BALANCE.regler({ mode: "droites" }), "droites", 0.3)).toBeCloseTo(4 / 12, 9);
+  });
+});
+
 describe("le contrôle des mondes à curseur", () => {
   it("accepte un atelier bien écrit dans chacun des trois mondes", () => {
     expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "frein", nom: "Le frein" }] }))).toEqual([]);
     expect(controlerLAtelier(atelier("aimant", { mode: "fil", intensite: 5 }, { reglages: [{ cle: "courant", nom: "Le courant" }, { cle: "position", nom: "La boussole" }] }))).toEqual([]);
     expect(controlerLaFigure(atelier("optique", { mode: "image" }))).toEqual([]);
     expect(controlerLAtelier(atelier("matiere", { mode: "masse" }, { reglages: [{ cle: "ballon", nom: "Le goulot" }], objectif: { corps: "c", mesure: [{ cle: "gaz", min: 2.5 }, { cle: "balance", min: 264.95 }] } }))).toEqual([]);
+    expect(controlerLAtelier(atelier("balance", { mode: "penchee" }, { reglages: [{ cle: "inegalite", nom: "La balance" }], objectif: { corps: "c", mode: "arreter", mesure: [{ cle: "trouvees", min: 5 }, { cle: "x", min: 4, max: 4 }] } }))).toEqual([]);
+    expect(controlerLAtelier(atelier("balance", { mode: "droites", croisement: 6 }))).toContainEqual(expect.stringContaining("balance.croisement"));
     expect(REGLAGES).toContain("spires");
     expect(VALEURS_PAR_DEFAUT.frein).toHaveLength(3);
   });

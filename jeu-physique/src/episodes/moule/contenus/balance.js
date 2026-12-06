@@ -4,6 +4,12 @@
   Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     balance1 « Le sac mystère »                : trouver un nombre caché ;
     balance2 « La même chose des deux côtés »  : résoudre une équation du premier degré.
+  Et cinq étapes du collège, à l'atelier (le monde de la balance, src/ateliers/mondes/balance.js) :
+    balance3 « Des sacs sur les deux plateaux » : l'inconnue des deux côtés ;
+    balance4 « L'énigme en phrases »            : mettre un problème en équation ;
+    balance5 « La balance penchée »             : résoudre une inéquation ;
+    balance6 « Deux inconnues, deux indices »   : un système de deux équations ;
+    balance7 « Deux droites se croisent »       : le résoudre par le dessin.
 
   Le fil de l'île : une balance à deux plateaux, des sacs fermés et des billes toutes
   pareilles. Tant qu'on fait la même chose des deux côtés, la balance reste droite. On
@@ -56,6 +62,22 @@ function balance(gauche, droite, alt) {
       + `<line class="t epais" x1="82" y1="130" x2="238" y2="130"/><polygon class="e" points="160,130 146,158 174,158"/><line class="t" x1="126" y1="158" x2="194" y2="158"/></g>`,
   };
 }
+
+// ---- L'atelier de la balance (balance3 à balance7) -----------------------------------------
+// Un curseur sur une glissière : ce que contient chaque sac, le nombre pensé, le sac bleu, x.
+function atelier(donnee, { x = 40, nom = "x", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "balance", vue: [320, 280], balance: donnee, corps: [{ id: "x", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LE_CALCUL = { cle: "pesee", nom: "Le calcul" };
+const L_ENIGME = { cle: "enigme", nom: "L'énigme" };
+const LA_BALANCE = { cle: "inegalite", nom: "La balance" };
+const L_ENQUETE = { cle: "enquete", nom: "L'enquête" };
+const LES_DROITES = { cle: "croisement", nom: "Les droites" };
+// Le quadrillage commence à x = 44 : le curseur y part de zéro.
+const ZERO_DU_QUADRILLAGE = 44;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -244,6 +266,432 @@ export const ETAPES = {
       { mot: "Équation", texte: "Une égalité où se cache un nombre inconnu, comme 3x + 2 = 14. C'est une balance bien droite, écrite avec des signes." },
       { mot: "La lettre x", texte: "Le nom qu'on donne au nombre caché. 3x veut dire 3 fois x : trois sacs qui contiennent chacun x billes." },
       { mot: "La même chose des deux côtés", texte: "3x + 2 = 14. On retire 2 de chaque côté : 3x = 12. On partage en trois : x = 4." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance3: {
+    accroche: [
+      "Sur un plateau, trois sacs et 2 billes. Sur l'autre, un sac et 10 billes. La balance est bien droite.",
+      "Tous les sacs cachent le même nombre de billes. Mais il y en a des deux côtés : impossible de vider un plateau d'un seul geste.",
+      "Combien de billes dans chaque sac ?",
+    ],
+    figure: atelier({ mode: "equation" }, { nom: "x, dans chaque sac", alt: "Une balance : trois sacs et 2 billes à gauche, un sac et 10 billes à droite. Une glissière remplit chaque sac de 0 à 12 billes, et la balance penche ou se redresse." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "4 billes" },
+        { id: "b", texte: "2 billes" },
+        { id: "c", texte: "8 billes" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. On ôte un sac de chaque côté : deux sacs et 2 billes pèsent 10 billes. Puis 2 billes de chaque côté : deux sacs pour 8 billes, donc 4 par sac. Mets la glissière sur 4 : la balance se redresse.",
+        b: "2, c'est 8 partagé en quatre : tu as ajouté le sac de droite à ceux de gauche. Mais ôter un sac à droite oblige à en ôter un à gauche : il en reste deux, pas quatre. Chaque sac contient 4 billes.",
+        c: "8, c'est ce que pèsent deux sacs, une fois ôtés un sac et 2 billes de chaque côté. Il reste à partager entre les deux sacs : 4 billes chacun.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Remplir les sacs",
+        figure: atelier({ mode: "equation" }, { nom: "x, dans chaque sac", alt: "La balance. Avec 2 billes par sac, la droite descend ; avec 6, la gauche ; avec 4, elle est droite." }),
+        texte: "Traîne la glissière : elle met le même nombre de billes dans chaque sac. Avec 2, la gauche pèse 8 et la droite 12 : la droite descend. Avec 6, c'est la gauche. À 4, 14 contre 14 : la balance est droite. 4 est la solution de l'équation.",
+      },
+      {
+        bouton: "Ôter la même chose des deux côtés",
+        figure: atelier({ mode: "equation" }, { nom: "x, dans chaque sac", reglages: [LE_CALCUL], alt: "La balance, avec un réglage : au départ, un sac de moins de chaque côté, deux billes de moins, puis partagé en deux." }),
+        texte: "Choisis les lignes du calcul une à une. Un sac de moins de chaque côté : 2x + 2 = 10. Deux billes de moins : 2x = 8. Partager en deux : x = 4. À chaque ligne, la balance ne se redresse qu'à 4 : les gestes gardent la solution.",
+      },
+      {
+        bouton: "L'écrire avec x",
+        figure: {
+          type: "tableau",
+          entetes: ["Le geste", "L'équation"],
+          lignes: [["au départ", "3x + 2 = x + 10"], ["ôter 1 sac", "2x + 2 = 10"], ["ôter 2 billes", "2x = 8"], ["partager en deux", "x = 4"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. Au départ, 3x + 2 = x + 10. On ôte un sac : 2x + 2 = 10. On ôte 2 billes : 2x = 8. On partage en deux : x = 4.",
+        },
+        texte: "Chaque geste devient une ligne. On ôte d'abord les sacs du plateau qui en a le moins, puis les billes du côté des sacs, et on partage. On vérifie sur la balance du départ : 3 × 4 + 2 = 14 et 4 + 10 = 14.",
+      },
+    ],
+    aRefaire: "Cache le même nombre de haricots secs sous quatre gobelets retournés : trois d'un côté de la table, un de l'autre. Ajoute des haricots visibles pour que les deux côtés en comptent autant, et dis combien tu en as mis de chaque côté. À quelqu'un de trouver ce que cache un gobelet.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Cinq sacs et 2 billes à gauche, trois sacs et 8 billes à droite. Remplis les sacs pour que la balance soit droite, puis lâche la glissière.",
+        figure: atelier({ mode: "equation", pesee: 5 }, { nom: "x, dans chaque sac", objectif: { corps: "x", mode: "arreter", mesure: { cle: "equilibre", min: 1 } }, alt: "La balance : cinq sacs et 2 billes à gauche, trois sacs et 8 billes à droite, et la glissière qui remplit les sacs." }),
+        reussi: "Oui : 3 billes par sac. 5 × 3 + 2 = 17 et 3 × 3 + 8 = 17. En calcul, on ôte trois sacs de chaque côté : 2x + 2 = 8, puis 2x = 6, et x = 3.",
+        rate: "Ôte de tête trois sacs de chaque côté : il reste deux sacs et 2 billes contre 8 billes. Combien par sac ?",
+      },
+      {
+        type: "nombre",
+        consigne: "4x + 1 = x + 16. Combien vaut x ?",
+        attendu: 5,
+        reussi: "Oui : on ôte x de chaque côté, 3x + 1 = 16 ; puis 1, 3x = 15 ; on partage en trois, x = 5. Vérifie : 21 et 21.",
+        rate: "Ôte d'abord un x de chaque côté, puis le 1, puis partage.",
+        indices: {
+          "3": "3, c'est 15 partagé en cinq : tu as ajouté le x de droite au lieu de l'ôter. 4x − x = 3x : il faut partager en trois.",
+          "15": "15, c'est ce que valent trois x. Il reste à partager en trois.",
+          "3.75": "Tu as partagé 15 en quatre, comme si le x de droite n'existait pas. Ôte-le des deux côtés : il reste 3x.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 2x + 9 = 5x + 3 : il y a plus de sacs à droite. Que vaut x ?",
+        reponses: [
+          { id: "a", texte: "x = 2" },
+          { id: "b", texte: "x = 4" },
+          { id: "c", texte: "Pas de solution" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. On ôte 2 sacs de chaque côté, ceux du plateau qui en a le moins : 9 = 3x + 3. Puis 3 billes : 6 = 3x. Donc x = 2. Vérifie : 13 et 13.",
+          b: "4, c'est (9 + 3) ÷ 3 : tu as ajouté les 3 billes au lieu de les ôter. On ôte 2 sacs de chaque côté, 9 = 3x + 3, puis 3 billes, 6 = 3x : x = 2.",
+          c: "Rien n'oblige l'inconnue à finir à gauche. On ôte les 2 sacs du plateau qui en a le moins : 9 = 3x + 3, donc 3x = 6 et x = 2.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une équation", texte: "Une égalité qui cache un nombre, une balance droite écrite avec des signes. 3x + 2 = x + 10 : trois sacs et 2 billes pèsent autant qu'un sac et 10 billes." },
+      { mot: "La solution", texte: "Le nombre qui rend l'égalité vraie, celui qui redresse la balance : ici 4, car 3 × 4 + 2 = 14 et 4 + 10 = 14." },
+      { mot: "Ôter des sacs", texte: "On peut ôter la même chose des deux côtés, même des sacs : la balance reste droite, la solution ne change pas. On ôte ceux du plateau qui en a le moins." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance4: {
+    accroche: [
+      "« Je pense à un nombre. Je le double, j'ajoute 7, et je trouve 25. »",
+      "Pas de balance, pas de sac : seulement des phrases. Tu pourrais essayer des nombres au hasard, jusqu'à tomber juste.",
+      "Comment écrire l'énigme pour la résoudre à coup sûr ?",
+    ],
+    figure: atelier({ mode: "phrases" }, { nom: "le nombre pensé", alt: "Deux programmes de calcul : d'un côté, le nombre est doublé puis augmenté de 7 ; de l'autre, 25. Une glissière choisit le nombre pensé, de 0 à 20." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "2x + 7 = 25, donc x = 9" },
+        { id: "b", texte: "2 × (x + 7) = 25" },
+        { id: "c", texte: "25 − 7 − 2 = 16" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le nombre, x ; doublé, 2x ; plus 7, 2x + 7. On ôte 7 des deux côtés : 2x = 18, puis on partage, x = 9. Vérifie avec les phrases : 9, puis 18, puis 25.",
+        b: "2 × (x + 7) voudrait dire : j'ajoute 7, puis je double. L'énigme double d'abord. L'ordre des phrases compte : 2x + 7 = 25, et x = 9.",
+        c: "Le 2 ne s'ôte pas, il double. On défait les gestes à l'envers : on ôte 7 (25 − 7 = 18), puis on partage en deux (18 ÷ 2 = 9).",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Essayer des nombres",
+        figure: atelier({ mode: "phrases" }, { nom: "le nombre pensé", alt: "Les deux programmes de calcul. Avec 5, on trouve 17 ; avec 12, 31 ; avec 9, 25." }),
+        texte: "Traîne la glissière. Avec 5 : 10, puis 17, trop petit. Avec 12 : 24, puis 31, trop grand. À 9 : 18, puis 25. Tâtonner marche ici parce que la réponse est un petit nombre entier. Et si c'était 9,5 ?",
+      },
+      {
+        bouton: "Mettre en équation",
+        figure: {
+          type: "tableau",
+          entetes: ["La phrase", "Le calcul"],
+          lignes: [["je pense à un nombre", "x"], ["je le double", "2x"], ["j'ajoute 7", "2x + 7"], ["je trouve 25", "2x + 7 = 25"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. Je pense à un nombre : x. Je le double : 2x. J'ajoute 7 : 2x + 7. Je trouve 25 : 2x + 7 = 25.",
+        },
+        texte: "On choisit l'inconnue, x, le nombre pensé. Chaque phrase devient un morceau de calcul, dans l'ordre. L'équation n'est que l'énigme écrite plus court : deux sacs et 7 billes pèsent autant que 25 billes. On résout, puis on vérifie dans les phrases.",
+      },
+      {
+        bouton: "Une énigme avec x des deux côtés",
+        figure: atelier({ mode: "phrases" }, { nom: "le nombre pensé", reglages: [L_ENIGME], alt: "Les deux programmes de calcul, avec un réglage : double + 7, triple + 5, ou dans dix ans." }),
+        texte: "Choisis « triple + 5 » : le triple de mon nombre plus 5 égale son double plus 12. 3x + 5 = 2x + 12, des sacs des deux côtés : on ôte 2x, x + 5 = 12, donc x = 7. Puis essaie « dans dix ans », une énigme d'âge.",
+      },
+    ],
+    aRefaire: "Invente une énigme « je pense à un nombre » en trois phrases, et pose-la à quelqu'un de ta famille. Regarde s'il tâtonne ou s'il écrit une équation, et combien de temps il met. Puis échangez les rôles.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Une énigme d'âge : « Dans dix ans, j'aurai le double de l'âge que j'avais il y a dix ans. » Lâche la glissière sur cet âge.",
+        figure: atelier({ mode: "phrases", enigme: 2 }, { nom: "l'âge", objectif: { corps: "x", mode: "arreter", mesure: { cle: "egal", min: 1 } }, alt: "Deux programmes de calcul : l'âge plus 10, et l'âge moins 10 puis doublé. Une glissière choisit l'âge, de 10 à 50 ans." }),
+        reussi: "Oui : 30 ans. Dans dix ans, 40 ; il y a dix ans, 20 ; et 40 est bien le double de 20. En équation : x + 10 = 2(x − 10), donc x + 10 = 2x − 20, et x = 30.",
+        rate: "L'âge, x. Dans dix ans : x + 10. Il y a dix ans : x − 10. Les deux côtés doivent donner le même nombre.",
+      },
+      {
+        type: "nombre",
+        consigne: "« Je pense à un nombre. Je lui ajoute 4, puis je triple le résultat, et je trouve 27. » À quel nombre est-ce que je pense ?",
+        attendu: 5,
+        reussi: "Oui : 3 × (x + 4) = 27. On défait à l'envers : on partage en trois, x + 4 = 9, puis on ôte 4, x = 5. Vérifie : 5, puis 9, puis 27.",
+        rate: "Défais les gestes à l'envers : le dernier fait, le triple, se défait en premier.",
+        indices: {
+          "9": "9, c'est le nombre avant de tripler. Il reste à défaire « je lui ajoute 4 ».",
+          "23": "23, c'est 27 − 4. Mais on défait à l'envers : d'abord le triple (27 ÷ 3 = 9), ensuite l'ajout (9 − 4).",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. « J'ai le triple de l'âge de ma sœur, et à nous deux nous avons 24 ans. » Si ma sœur a x ans, quelle équation ?",
+        reponses: [
+          { id: "a", texte: "3x = 24" },
+          { id: "b", texte: "x + 3x = 24" },
+          { id: "c", texte: "x + 3 = 24" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "3x, c'est ton âge seulement. « À nous deux » compte aussi celui de ta sœur : x + 3x = 24, donc 4x = 24, et x = 6.",
+          b: "Oui : ta sœur a x ans, toi 3x, et à vous deux x + 3x = 4x = 24. Elle a 6 ans, toi 18. Vérifie : 18, c'est bien le triple de 6.",
+          c: "« Le triple », c'est 3 fois, pas 3 de plus. Toi, 3x ; à vous deux, x + 3x = 24 : ta sœur a 6 ans.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Mettre en équation", texte: "Choisir l'inconnue, traduire chaque phrase en calcul, résoudre, puis vérifier dans l'énoncé. « Je double et j'ajoute 7, je trouve 25 » : 2x + 7 = 25." },
+      { mot: "Vérifier dans les phrases", texte: "Une équation mal écrite a quand même une solution, mais pour une autre énigme. On remet donc la réponse dans les phrases, pas seulement dans l'équation." },
+      { mot: "L'énigme du Père Fouras", texte: "« Dans dix ans, j'aurai le double de l'âge que j'avais il y a dix ans. » Au pied de sa tour de Fort Boyard, on écrit x + 10 = 2(x − 10) : 30 ans, avant la fin du sablier." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance5: {
+    accroche: [
+      "Deux sacs pareils et 3 billes d'un côté, 11 billes de l'autre. Cette fois, la balance penche : le côté des sacs est le plus léger.",
+      "Les deux sacs cachent le même nombre de billes, peut-être aucune.",
+      "Combien de billes peut-il y avoir dans un sac ?",
+    ],
+    figure: atelier({ mode: "penchee" }, { nom: "x, dans chaque sac", alt: "Une balance penchée : deux sacs et 3 billes à gauche, plus légers que 11 billes à droite. Une glissière remplit les sacs ; chaque essai se marque au-dessus d'elle." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "4 billes, pas une de plus" },
+        { id: "b", texte: "0, 1, 2 ou 3 billes" },
+        { id: "c", texte: "Moins de 8 billes" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Avec 4 billes par sac, 2 × 4 + 3 = 11 : la balance serait droite, pas penchée. Il en faut moins : 0, 1, 2 ou 3. Traîne la glissière pour les essayer.",
+        b: "Gagné. On ôte 3 billes de chaque côté : 2x < 8. On partage en deux : x < 4. Les nombres de billes qui conviennent sont 0, 1, 2 et 3. Essaie-les tous sur la glissière.",
+        c: "8, ce sont les billes en face des deux sacs, une fois les 3 ôtées : 2x < 8. Il reste à partager en deux : x < 4, donc 0, 1, 2 ou 3 billes par sac.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Essayer chaque nombre",
+        figure: atelier({ mode: "penchee" }, { nom: "x, dans chaque sac", alt: "La balance penchée. Les essais de 0 à 3 se marquent en vert ; à 4, elle est droite ; au-delà, elle penche de l'autre côté." }),
+        texte: "Traîne la glissière d'un nombre à l'autre. Chaque essai se marque : vert si la balance penche encore du côté des billes, rouge sinon. 0, 1, 2, 3 : vert. À 4, elle est droite : rouge. Au-delà, elle penche de l'autre côté. Il y a quatre solutions, pas une.",
+      },
+      {
+        bouton: "Résoudre comme une équation",
+        figure: {
+          type: "tableau",
+          entetes: ["Le geste", "L'inéquation"],
+          lignes: [["au départ", "2x + 3 < 11"], ["ôter 3 billes", "2x < 8"], ["partager en deux", "x < 4"], ["avec des billes", "0, 1, 2 ou 3"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. Au départ : 2x + 3 < 11. On ôte 3 billes : 2x < 8. On partage en deux : x < 4. Avec des billes : 0, 1, 2 ou 3.",
+        },
+        texte: "Ôter ou partager la même chose des deux côtés ne redresse pas une balance penchée : le signe < reste. 2x + 3 < 11 devient 2x < 8, puis x < 4. Avec des billes : 0, 1, 2 ou 3. Avec tous les nombres, une infinité : 3,9 ou 0,5 aussi.",
+      },
+      {
+        bouton: "Et avec un nombre négatif ?",
+        figure: atelier({ mode: "penchee" }, { nom: "x", reglages: [LA_BALANCE], alt: "La balance penchée, avec un réglage : 2x + 3 < 11, 3x + 1 < 14, ou −2x < 6, où deux barres remplacent la balance." }),
+        texte: "Choisis −2x < 6. Plus de sacs : x peut être négatif. x = −4 donne 8, trop grand ; x = −2 donne 4, ça va. Les solutions sont x > −3, et non x < −3 : partager par −2, un nombre négatif, retourne le sens.",
+      },
+    ],
+    aRefaire: "Au marché, avec 10 € : un pain à 1,50 €, puis des croissants à 1,20 €. Combien de croissants peux-tu prendre ? Écris 1,2x + 1,5 ≤ 10 (le signe ≤ veut dire « plus petit ou égal »), résous, puis note toutes les solutions, zéro compris.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "3x + 1 < 14. Essaie tous les nombres de billes qui conviennent, pour qu'ils se marquent en vert, puis lâche la glissière sur le plus grand.",
+        figure: atelier({ mode: "penchee", inegalite: 2 }, { nom: "x, dans chaque sac", objectif: { corps: "x", mode: "arreter", mesure: [{ cle: "trouvees", min: 5 }, { cle: "x", min: 4, max: 4 }] }, alt: "La balance penchée : trois sacs et 1 bille à gauche, 14 billes à droite. Chaque essai de la glissière se marque." }),
+        reussi: "Oui : 0, 1, 2, 3 et 4. Le plus grand, 4 : 3 × 4 + 1 = 13, plus léger que 14 ; avec 5, 16, trop lourd. En calcul : 3x < 13, et x < 13 ÷ 3, à peu près 4,3.",
+        rate: "Passe sur chaque nombre de 0 à 4 : les cinq doivent être verts. Puis lâche la glissière sur le plus grand.",
+      },
+      {
+        type: "nombre",
+        consigne: "5x + 2 < 30. Combien de nombres entiers, zéro compris, conviennent pour x ?",
+        attendu: 6,
+        unite: "solutions",
+        reussi: "Oui : 5x < 28, donc x < 5,6. Les entiers 0, 1, 2, 3, 4 et 5 conviennent : six solutions.",
+        rate: "Ôte 2 des deux côtés, puis partage par 5. Compte ensuite les entiers sous la limite, sans oublier zéro.",
+        indices: {
+          "5": "Tu as oublié zéro : 5 × 0 + 2 = 2, bien plus petit que 30.",
+          "5.6": "5,6 est la limite : x < 5,6. La question demande combien d'entiers sont dessous, zéro compris.",
+          "28": "28, c'est la limite de 5x. Partage par 5 : x < 5,6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Quelles sont les solutions de −2x < 6 ?",
+        reponses: [
+          { id: "a", texte: "x < −3" },
+          { id: "b", texte: "x > −3" },
+          { id: "c", texte: "x < 3" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Essaie x = −4 : −2 × (−4) = 8, et 8 n'est pas plus petit que 6. En partageant par −2, un nombre négatif, il faut retourner le sens : x > −3.",
+          b: "Oui. Partager par un nombre négatif retourne le sens : x > −3. Vérifie : avec x = 0, 0 < 6, vrai ; avec x = −4, 8 < 6, faux.",
+          c: "Le signe moins de −2 ne disparaît pas. On partage par −2 : 6 ÷ (−2) = −3, et le sens se retourne : x > −3.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une inéquation", texte: "Une balance penchée écrite avec des signes : 2x + 3 < 11. Le signe < se lit « plus petit que ». Elle a souvent beaucoup de solutions, parfois une infinité." },
+      { mot: "Garder le sens", texte: "Ajouter, ôter, multiplier ou partager par un nombre positif des deux côtés : la balance penche toujours du même côté. 2x + 3 < 11 devient x < 4." },
+      { mot: "Retourner le sens", texte: "Multiplier ou partager par un nombre négatif retourne l'inégalité : −2x < 6 devient x > −3. Vérifie toujours avec un nombre." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance6: {
+    accroche: [
+      "Un sac rouge et un sac bleu contiennent 10 billes à eux deux.",
+      "Le rouge en a 2 de plus que le bleu. Deux sacs différents : deux nombres inconnus.",
+      "Un seul indice suffit-il pour dire ce que cache chaque sac ?",
+    ],
+    figure: atelier({ mode: "systeme" }, { nom: "le sac bleu", alt: "Deux balances. La première : les deux sacs contre 10 billes. La seconde : le sac rouge contre le sac bleu et 2 billes. Une glissière remplit le sac bleu, le rouge prend le reste." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le premier suffit : 5 et 5" },
+        { id: "b", texte: "Il faut les deux : rouge 6, bleu 4" },
+        { id: "c", texte: "Rouge 7, bleu 5" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "5 et 5 font bien 10, mais le rouge n'a pas 2 de plus. Le premier indice laisse beaucoup de choix : 9 et 1, 7 et 3, 6 et 4. Seul 6 et 4 obéit aussi au second.",
+        b: "Gagné. Le premier indice permet onze partages, de 10 et 0 à 0 et 10. Le second choisit : rouge 6, bleu 4. Deux inconnues demandent deux indices.",
+        c: "7 et 5, c'est bien 2 d'écart, mais 12 billes en tout, pas 10. Ce qu'on donne au rouge, il faut le prendre au bleu : 6 et 4.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Le premier indice seul",
+        figure: atelier({ mode: "systeme" }, { nom: "le sac bleu", alt: "Les deux balances. Quel que soit le sac bleu, la première reste droite." }),
+        texte: "Traîne la glissière : elle remplit le sac bleu, et le rouge prend le reste des 10 billes. La première balance reste droite partout : 1 et 9, 3 et 7, 5 et 5. Un seul indice laisse onze partages possibles.",
+      },
+      {
+        bouton: "Le second indice choisit",
+        figure: atelier({ mode: "systeme" }, { nom: "le sac bleu", alt: "Les deux balances. La seconde ne se redresse que pour bleu 4, rouge 6." }),
+        texte: "Regarde la seconde balance : le rouge contre le bleu et 2 billes. Elle ne se redresse qu'à un seul endroit : bleu 4, rouge 6. Les deux balances droites en même temps, c'est la solution du système : r + b = 10 et r = b + 2.",
+      },
+      {
+        bouton: "Des têtes et des pattes",
+        figure: atelier({ mode: "systeme" }, { nom: "le sac bleu", reglages: [L_ENQUETE], alt: "L'enquête, avec un réglage : les deux sacs, ou une cour de 10 ou 12 têtes, poules et lapins. La glissière compte alors les lapins." }),
+        texte: "Choisis « 10 têtes » : des poules et des lapins dans une cour, 10 têtes et 28 pattes. La glissière compte les lapins. Les têtes font toujours 10 ; les pattes, 2 par poule et 4 par lapin, ne font 28 qu'avec 4 lapins et 6 poules.",
+      },
+    ],
+    aRefaire: "Prépare dans ta main 7 pièces de 1 € et de 2 €, pour 10 € en tout. Donne à quelqu'un les deux indices, « 7 pièces » et « 10 € », et fais-lui chercher combien il y a de pièces de chaque sorte. Puis essaie avec un seul indice : combien de réponses possibles ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Dans une cour, 12 têtes et 34 pattes : des poules et des lapins. Lâche la glissière sur le bon nombre de lapins.",
+        figure: atelier({ mode: "systeme", enquete: 3 }, { nom: "les lapins", objectif: { corps: "x", mode: "arreter", mesure: { cle: "second", min: 1 } }, alt: "Une cour de 12 têtes, poules et lapins. Une glissière compte les lapins, et les pattes se comptent." }),
+        reussi: "Oui : 5 lapins et 7 poules. 12 têtes, et 5 × 4 + 7 × 2 = 20 + 14 = 34 pattes.",
+        rate: "Si tout le monde était poule : 24 pattes. Chaque lapin en ajoute 2. Combien de lapins pour les 10 pattes de plus ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Deux nombres ont pour somme 30, et le premier vaut le double du second. Combien vaut le second ?",
+        attendu: 10,
+        reussi: "Oui : le second, x ; le premier, 2x ; et x + 2x = 3x = 30. Le second vaut 10, le premier 20.",
+        rate: "Appelle le second x : le premier vaut 2x. Écris leur somme.",
+        indices: {
+          "15": "15 et 15 font bien 30, mais le premier doit valoir le double du second.",
+          "20": "20, c'est le premier. On demande le second, deux fois plus petit.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un sac rouge et un sac bleu font 12 billes à eux deux. Avec ce seul indice, que peut-on dire ?",
+        reponses: [
+          { id: "a", texte: "Chacun contient 6 billes" },
+          { id: "b", texte: "Il y a plusieurs réponses possibles" },
+          { id: "c", texte: "On ne peut rien savoir du tout" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "6 et 6 marche, mais aussi 7 et 5, ou 12 et 0. Rien ne dit que les sacs sont pareils. Pour choisir, il faut un second indice.",
+          b: "Oui : treize partages, de 12 et 0 à 0 et 12. Deux inconnues demandent deux indices : un seul ne suffit jamais à choisir.",
+          c: "On sait quelque chose : connaître un sac donne l'autre. Mais il reste treize partages possibles : il faut un second indice pour choisir.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un système", texte: "Deux équations à deux inconnues, vraies en même temps : r + b = 10 et r = b + 2. Sa solution est un couple de nombres : rouge 6, bleu 4." },
+      { mot: "Remplacer", texte: "Le second indice dit r = b + 2. On le met à la place de r dans le premier : b + 2 + b = 10, donc 2b = 8 et b = 4. Il ne reste qu'une inconnue." },
+      { mot: "Têtes et pattes", texte: "Si tout le monde était poule : 20 pattes pour 10 têtes. Les 8 pattes de trop sont celles des lapins, 2 de plus chacun : 4 lapins et 6 poules." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance7: {
+    accroche: [
+      "Deux nombres cachés, x et y. Premier indice : y vaut x + 1. Second indice : y vaut 3 − x.",
+      "Chaque indice, à lui seul, accepte une infinité de couples. On peut tous les dessiner sur un quadrillage.",
+      "Que veut dire le point où les deux dessins se croisent ?",
+    ],
+    figure: atelier({ mode: "droites" }, { x: ZERO_DU_QUADRILLAGE, alt: "Un quadrillage et deux droites, y = x + 1 et y = 3 − x. Une glissière sous l'axe choisit x ; un point monte sur chaque droite." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le seul couple qui obéit aux deux" },
+        { id: "b", texte: "Rien : seul le calcul compte" },
+        { id: "c", texte: "L'endroit où x et y sont égaux" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Un point de la première droite obéit au premier indice, un point de la seconde au second. Le point commun obéit aux deux : (1 ; 2), x = 1 et y = 2. Traîne x pour voir les deux points se rejoindre.",
+        b: "Le dessin calcule pour toi : chaque point d'une droite est un couple qui obéit à son indice. Là où elles se croisent, le couple obéit aux deux : x = 1, y = 2.",
+        c: "Au croisement, ce sont les deux y qui sont égaux, pas x et y : les deux droites passent par le même point. Ici x = 1 et y = 2.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire monter les deux points",
+        figure: atelier({ mode: "droites" }, { x: ZERO_DU_QUADRILLAGE, alt: "Le quadrillage. Pour chaque x, un point sur chaque droite ; à x = 1, ils n'en font plus qu'un, en (1 ; 2)." }),
+        texte: "Traîne x. Sur chaque droite, un point donne le y qui obéit à son indice : pour x = 0, 1 d'un côté, 3 de l'autre. L'écart diminue, et à x = 1 les deux points n'en font plus qu'un : (1 ; 2). C'est la solution du système.",
+      },
+      {
+        bouton: "Des droites parallèles",
+        figure: atelier({ mode: "droites" }, { x: ZERO_DU_QUADRILLAGE, reglages: [LES_DROITES], alt: "Le quadrillage, avec un réglage : deux droites qui se croisent, deux droites parallèles, ou deux écritures de la même droite." }),
+        texte: "Choisis « parallèles » : y = x + 1 et y = x + 3. L'écart reste 2 partout : jamais de point commun, aucune solution. Choisis « confondues » : y = 2x + 2 et y = 2(x + 1) sont la même droite, et chacun de ses points est une solution.",
+      },
+      {
+        bouton: "Les sacs de l'étape d'avant",
+        figure: atelier({ mode: "droites", croisement: 4 }, { x: ZERO_DU_QUADRILLAGE, alt: "Le quadrillage de 0 à 10, et les droites y = 10 − x et y = x + 2 : les deux sacs de l'étape d'avant." }),
+        texte: "Le sac bleu, x ; le rouge, y. Les deux indices de l'étape d'avant deviennent y = 10 − x et y = x + 2. Les droites se croisent en (4 ; 6) : bleu 4, rouge 6, la réponse des balances. Le dessin et le calcul disent la même chose.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace à la règle la droite des couples dont la somme vaut 8 (0 et 8, 1 et 7, 2 et 6…) et celle des couples où le second vaut le triple du premier. Lis leur point de croisement, puis vérifie-le par le calcul.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Les droites y = 2x et y = 6 − x se croisent. Lâche la glissière juste sous leur point commun.",
+        figure: atelier({ mode: "droites", croisement: 5 }, { x: ZERO_DU_QUADRILLAGE, objectif: { corps: "x", mode: "arreter", mesure: { cle: "croise", min: 1 } }, alt: "Le quadrillage et les droites y = 2x et y = 6 − x, avec la glissière de x." }),
+        reussi: "Oui : (2 ; 4). 2 × 2 = 4 et 6 − 2 = 4 : le couple x = 2, y = 4 obéit aux deux indices.",
+        rate: "Regarde les deux points sur la même verticale : l'écart entre eux doit tomber à zéro.",
+      },
+      {
+        type: "nombre",
+        consigne: "Les droites y = 2x + 1 et y = x + 4 se croisent. Pour quelle valeur de x ?",
+        attendu: 3,
+        reussi: "Oui : au croisement, les deux y sont égaux. 2x + 1 = x + 4, donc x = 3, et y = 7.",
+        rate: "Au croisement, les deux y sont égaux : écris 2x + 1 = x + 4.",
+        indices: {
+          "7": "7, c'est y, la hauteur du point. On demande x : 2x + 1 = x + 4, donc x = 3.",
+          "1": "Tu as ajouté les x au lieu de les ôter. On ôte x des deux côtés : x + 1 = 4, donc x = 3.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Combien de solutions a le système y = 3x + 1 et y = 3x − 2 ?",
+        reponses: [
+          { id: "a", texte: "Une seule" },
+          { id: "b", texte: "Aucune" },
+          { id: "c", texte: "Une infinité" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Deux droites qui ont le même 3x montent pareil : elles sont parallèles, avec un écart de 3 partout. Pas de point commun : aucune solution.",
+          b: "Oui : même pente, 3, mais pas le même départ. Les droites sont parallèles, l'écart reste 3 : 3x + 1 = 3x − 2 donnerait 1 = −2, impossible.",
+          c: "Une infinité, ce serait la même droite. Ici, au même x, l'une est toujours 3 au-dessus de l'autre : aucune solution.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La droite d'un indice", texte: "Tous les couples (x ; y) qui obéissent à y = x + 1 forment une droite : (0 ; 1), (1 ; 2), (2 ; 3) et une infinité d'autres. Un indice, une droite." },
+      { mot: "Le point de croisement", texte: "Il obéit aux deux indices à la fois : c'est la solution du système. y = x + 1 et y = 3 − x se croisent en (1 ; 2)." },
+      { mot: "Une, aucune, une infinité", texte: "Deux droites se croisent en un point (une solution), sont parallèles (aucune), ou n'en font qu'une (une infinité). Il n'y a pas d'autre cas." },
     ],
   },
 };

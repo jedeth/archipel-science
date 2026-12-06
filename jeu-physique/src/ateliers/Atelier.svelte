@@ -5,7 +5,7 @@
   traîne, le lâche : le corps garde la vitesse du geste, glisse, rebondit sur les bords et
   sur les autres corps, et le téléphone vibre au choc.
 
-  HUIT MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
+  DOUZE MONDES. Vu de dessus (une patinoire) : pas de pesanteur, seul le frottement du sol
   freine. Vu de côté (monde: "cote", 7 décembre 2026, pour « La chute ») : la pesanteur tire
   vers le bas, un sol ferme la vue, une planche peut être penchée, un corps peut être tenu en
   l'air jusqu'au bouton « Lâcher », un corps fixe peut avancer tout seul (le bateau) et
@@ -19,7 +19,9 @@
   bacs, la molette d'une boîte de molécules qui s'agitent. Le 10 décembre, trois mondes de plus,
   chacun dans son fichier de mondes/ et branchés par la même porte : le circuit (l'ampèremètre
   traîné le long de la boucle, la loi d'Ohm, la facture, le filament, les citrons), l'aimant (la
-  boussole sous le fil, le moteur, la bobine) et l'optique (le foyer, l'image, la lumière).
+  boussole sous le fil, le moteur, la bobine) et l'optique (le foyer, l'image, la lumière) ; puis
+  la matière, les nombres et les puissances, et le 11 décembre la balance (sacs, énigmes, balance
+  penchée, deux inconnues, deux droites).
 
   CE QUE LA FICHE DÉCIDE (voir atelier.js) : les corps, les cibles, les poussées toutes
   prêtes (bouton « Pousser »), les réglages, la trace et son compteur, l'objectif.

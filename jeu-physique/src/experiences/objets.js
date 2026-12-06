@@ -46,6 +46,7 @@ export const OBJETS = {
   "bicarbonate": ["du bicarbonate alimentaire", "cuisine"],
   "chou-rouge": ["trois feuilles de chou rouge", "cuisine"],
   "haricots-secs": ["des haricots secs", "cuisine"],
+  "gobelets": ["quatre gobelets", "cuisine"],
   "pates-crues": ["des pâtes crues", "cuisine"],
   "spaghettis": ["des spaghettis crus", "cuisine"],
   "riz-ou-lentilles": ["du riz ou des lentilles", "cuisine"],

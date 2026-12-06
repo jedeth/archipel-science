@@ -585,11 +585,11 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
         if (episode.id !== aJouer[0].id) expect(etats[episode.id], episode.id).toBe("envue");
       }
     }
-    // 101 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
-    // des Formes et de l'île de l'air, plus les 38 du collège qui ont leur fiche (dont les quatre
+    // 106 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
+    // des Formes et de l'île de l'air, plus les 43 du collège qui ont leur fiche (dont les quatre
     // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
-    // Rayon et les sept de la Matière depuis le 10).
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(101);
+    // Rayon et les sept de la Matière depuis le 10, les cinq de « La balance » depuis le 11).
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(106);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

@@ -1058,3 +1058,53 @@ commande : `npm run build` dans le clone servi, sur main `e8672c1` ; l'empreinte
 ligne d'un coup : La chute, Le ciel, L'air, Le chaud (§ 27 à 30), L'étincelle et Le rayon
 (§ 31), la Matière (§ 32) et les Nombres (§ 33). Reste à trancher avec Jérôme : « Le cœur de
 l'atome » qui s'ouvre sur coeur1 (§ 32).
+
+## 34. Le 11 décembre 2026 : « La balance » au collège, le monde de la balance
+
+**Décision de Jérôme** sur le point laissé ouvert au § 32 : « garde coeur1 en premier ». « Le cœur
+de l'atome » continue de s'ouvrir sur coeur1 (Becquerel, collège), avant coeur2 (les dés,
+primaire) : l'ordre des numéros reste la seule règle, sans exception par île. Puis : « passe à la
+balance ».
+
+Cinq étapes du collège sur l'île (balance3 à 7), première île de L'Inconnue ; balance8 et 9 sont
+du lycée et attendent. **Un monde de plus**, `src/ateliers/mondes/balance.js` (ATELIER.md § 3
+septies), branché par la même porte que les six autres : une glissière, un compteur, un dessin.
+Cinq modes, un par étape :
+
+- `equation` : des sacs et des billes sur les deux plateaux, la balance qui bascule doucement
+  vers le côté le plus lourd ; le curseur remplit les sacs. Le réglage `pesee` fait défiler les
+  lignes du calcul (3x + 2 = x + 10, puis 2x + 2 = 10, 2x = 8, x = 4) : la balance se redresse
+  toujours à 4, ce qui montre, mieux qu'une phrase, que les gestes gardent la solution ;
+- `phrases` : l'énigme en deux programmes de calcul (x, × 2, + 7 d'un côté, 25 de l'autre),
+  le signe =, < ou > entre les deux résultats ;
+- `penchee` : la balance penchée, et **chaque essai marqué sur la glissière**, vert s'il convient,
+  rouge sinon. C'est un état du monde (`etatDeDepart`, `avancer`), effacé quand on change
+  d'inéquation (`refaire`). Le défi demande toutes les solutions puis la plus grande
+  (`objectif.mesure` à deux mesures, `trouvees` et `x`) : sauter d'un coup jusqu'à 4 rate,
+  il faut passer sur chaque nombre. Avec −2x < 6, plus de sacs (un sac ne contient pas −3
+  billes) : deux barres posées sur le zéro comparent les deux côtés ;
+- `systeme` : deux petites balances. Le sac bleu suit la glissière, le rouge prend le reste des
+  dix billes : la première balance est donc droite partout (un indice ne suffit pas), la
+  seconde une seule fois. Ou une cour de poules et de lapins : les têtes, puis les pattes ;
+- `droites` : le quadrillage, deux droites, x traîné sous l'axe ; un point sur chaque droite,
+  l'écart entre eux, le point commun entouré. Parallèles : jamais ; confondues (y = 2x + 2 et
+  y = 2(x + 1), en tirets) : partout. Les sacs du § précédent y deviennent y = 10 − x et
+  y = x + 2, qui se croisent en (4 ; 6) : le lien entre les étapes 6 et 7.
+
+**Les cinq fiches** (`contenus/balance.js`, aide `atelier()`, `FICHES_DU_COLLEGE` passe à 72) ;
+résumés et pictos passés de `carte/iles/balance.suite.js` à `balance.js`. Les pièges : 2x + 9 =
+5x + 3 (l'inconnue finit à droite), « le triple de l'âge de ma sœur, à nous deux 24 ans », −2x
+< 6, un seul indice pour deux sacs, deux droites de même pente. La ref de la carte (Fort Boyard)
+revient une fois, dans la trouvaille de balance4 : l'énigme du Père Fouras, qui est aussi le défi
+d'atelier, sans son nom. Matériel : un objet nouveau, quatre gobelets (balance3, les haricots
+cachés dessous) ; les pièces de 1 et 2 € de balance6 (7 pièces, 10 €).
+
+**Essayé** : `/home/molina/essai-college/apercu-balance.py` et `apercu-balance-reglages.py`
+(chaque mode, chaque valeur de réglage, photographiés après un geste) ; `ateliers-balance.py`
+rate chaque défi au mauvais endroit et le réussit au bon : 5 sur 5 ; `jouer_moule.py --dev
+balance` : les sept étapes de l'île, sans erreur. Deux défauts vus sur les photos et corrigés :
+les deux droites prenaient la même couleur (celle de l'île est rouge, la seconde droite est
+maintenant bleue), et les points posés sur l'axe étaient coupés par le bord du quadrillage.
+Comptes : 172 étapes du moule, 178 construites, 234 jouables, 106 sur les dernières îles de
+l'océan, 170 à refaire, 173 validables ; 3 016 essais. **Pas en ligne** : la mise en ligne
+attend l'accord de Jérôme.

@@ -261,7 +261,7 @@ fonctions sont pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `
 neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `contenus/chaud.js`
 (`thermometreAtelier()`, `barre()`, `soleil()`, `grains()`, `yDeLaMolette()`).
 
-### 3 septies. Les mondes du circuit, de l'aimant, de l'optique, de la matière, des nombres et des puissances
+### 3 septies. Les mondes du circuit, de l'aimant, de l'optique, de la matière, des nombres, des puissances et de la balance
 
 ```js
 {
@@ -333,6 +333,11 @@ monde, demain, s'écrit sans toucher à ces deux fichiers. Trois nouveautés pou
 | | `simplifier` | un nombre de 2 à 100 | — | √n = a√b, les b carrés de a × a |
 | | `pythagore` | b, de 1 à 12 | `cathete` (3, 5, 6) | √a² + √b² contre √(a² + b²), le triangle rectangle et son hypoténuse |
 | | `escargot` | le nombre de triangles, de 1 à 16 | — | la spirale de Théodore, la dernière hypoténuse √(n + 1) |
+| `balance` | `equation` | ce que contient chaque sac, de 0 à 12 billes | `pesee` (les lignes du calcul de 3x + 2 = x + 10 : au départ, − 1 sac, − 2 billes, ÷ 2 ; d'autres pesées fixées par la fiche) | les deux plateaux ; la balance penche ou se redresse (`equilibre`), toujours au même nombre d'une ligne à l'autre |
+| | `phrases` | le nombre pensé (de 0 à 20, de 10 à 50 pour l'âge) | `enigme` (double + 7, triple + 5, dans dix ans) | deux programmes de calcul, un par côté du signe = ; `egal` quand ils donnent le même nombre |
+| | `penchee` | ce que contient chaque sac, de 0 à 8 (x de −6 à 6 pour −2x < 6) | `inegalite` (2x + 3 < 11, 3x + 1 < 14, −2x < 6) | chaque essai **marqué sur la glissière**, vert ou rouge (l'état les garde ; `trouvees` compte les verts) ; deux barres remplacent la balance avec un nombre négatif |
+| | `systeme` | le sac bleu (le rouge prend le reste), ou le nombre de lapins | `enquete` (deux sacs, 10 têtes, 12 têtes) | deux balances : la première droite partout, la seconde une seule fois (`second`) ; ou les pattes comptées |
+| | `droites` | x, par demis, sous le quadrillage | `croisement` (se croisent, parallèles, confondues ; les sacs, y = 2x et y = 6 − x fixés par la fiche) | un point sur chaque droite, leur écart ; `croise` au point commun, jamais pour des parallèles, partout pour la même droite |
 
 Toutes les formules sont pures et essayées sans écran (`mondes/mondes.test.js`). Le moteur et la
 bobine ont un **état** qui vit entre deux images (`etatDeDepart`, `avancer`) : l'angle et la vitesse
@@ -341,8 +346,8 @@ de la bobine ; ce qui a bouilli dans le ballon ; le gaz qui se forme puis s'éch
 (`etabli()`), `contenus/aimant.js` (`tableDAimants()`), `contenus/rayon.js` (`banc()`),
 `contenus/tri.js` et `contenus/coeur.js` (`paillasse()`), et pour les Nombres `contenus/parts.js`,
 `zero.js`, `recette.js` (`etalage()`, le nom `ardoise` y était déjà pris), `briques.js`,
-`geants.js`, `racine.js` (`ardoise()`). Un monde peut dire quels réglages
-remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre).
+`geants.js`, `racine.js` (`ardoise()`), et `contenus/balance.js` (`atelier()`) pour « La balance ». Un monde peut dire quels réglages
+remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre, changer d'inéquation efface les essais marqués).
 
 ## 4. Le défi « atelier »
 
@@ -367,10 +372,11 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
-| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js`, `nombres.js`, `puissances.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
+| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js`, `nombres.js`, `puissances.js`, et `balance.js` (11 décembre) ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
 | `src/episodes/moule/contenus/circuit.js`, `aimant.js`, `rayon.js` | les douze fiches-ateliers de L'étincelle et du Rayon : `etabli()`, `tableDAimants()`, `banc()` |
 | `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
 | `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |
+| `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -391,7 +397,9 @@ la boucle, les douze défis réussis avec le bon réglage et ratés avec le mauv
 lentement puis vite) ; ceux de la matière par `ateliers-matiere.py` (l'eau douce, l'alcool à
 78 °C, le sel au fond, le soda, le ballon de Lavoisier, le cinquième de l'air, la croix de
 Becquerel, la supernova, et les sept défis) ; ceux des Nombres par `ateliers-nombres.py` (les
-vingt-trois défis, chacun raté au mauvais endroit puis réussi au bon).
+vingt-trois défis, chacun raté au mauvais endroit puis réussi au bon) ; ceux de « La balance »
+par `ateliers-balance.py` (les cinq défis ; pour la balance penchée, sauter d'un coup jusqu'à 4
+sans passer sur 1, 2 et 3 rate, les essais n'étant pas marqués).
 
 ## 6. Ce que l'atelier ne fait pas encore
 

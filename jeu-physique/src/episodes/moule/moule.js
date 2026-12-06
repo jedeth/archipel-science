@@ -51,7 +51,8 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "recette4", "recette5", "recette6", "recette7", "recette8",
   "briques5", "briques6", "briques7", "briques8",
   "geants5", "geants6", "geants7", "geants8",
-  "racine5", "racine6", "racine7", "racine8"];
+  "racine5", "racine6", "racine7", "racine8",
+  "balance3", "balance4", "balance5", "balance6", "balance7"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège qui ont leur fiche.
