@@ -1050,3 +1050,11 @@ le pari et les gestes, puis rate chaque défi d'atelier au mauvais endroit et le
 23 sur 23. `jouer_moule.py --dev` sur les six îles. Comptes : 167 étapes du moule, 173
 construites, 229 jouables, 101 sur les dernières îles de l'océan (les Nombres n'en font pas
 partie), 165 à refaire, 168 validables ; 3 005 essais.
+
+**Mise en ligne, le 6 décembre 2026 à 17 h 18** (heure du serveur), sur l'accord donné dans la
+commande : `npm run build` dans le clone servi, sur main `e8672c1` ; l'empreinte sha256 de
+`dist/index.html` est la même dans le conteneur `algebre`, et les morceaux de chaque île
+(`parts-*.js`, `circuit-*.js`, `racine-*.js`…) y contiennent les nouvelles fiches. Sont donc en
+ligne d'un coup : La chute, Le ciel, L'air, Le chaud (§ 27 à 30), L'étincelle et Le rayon
+(§ 31), la Matière (§ 32) et les Nombres (§ 33). Reste à trancher avec Jérôme : « Le cœur de
+l'atome » qui s'ouvre sur coeur1 (§ 32).
