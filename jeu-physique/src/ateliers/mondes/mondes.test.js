@@ -4,6 +4,7 @@ import { describe, it, expect } from "vitest";
 import { CIRCUIT, potentielDeLaBoucle, sDeLaDuree, temperatureDuFilament, couleurDuFilament } from "./circuit.js";
 import { AIMANT, champDuFil, angleDeLAiguille, pasDuMoteur, toursParMinute, tensionDeLaBobine, BOBINE } from "./aimant.js";
 import { OPTIQUE, largeurDeLaTache, imageParLaLentille, sDeLaDistance } from "./optique.js";
+import { MATIERE, pasDeDistillation, solubilite, consomme, noircissement, sDeLaTemperature, plafondDeLEtoile, GAZ_PAR_GRAMME } from "./matiere.js";
 import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./commun.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
@@ -179,11 +180,72 @@ describe("le monde de l'optique", () => {
   });
 });
 
+describe("le monde de la matière", () => {
+  const faireVivre = (donnee, choisis, s, secondes) => {
+    const r = MATIERE.regler(donnee, choisis), etat = MATIERE.etatDeDepart(r, donnee.mode);
+    for (let k = 0; k < secondes * 60; k++) MATIERE.avancer(etat, 1000 / 60, { r, mode: donnee.mode, s });
+    return MATIERE.mesures(r, donnee.mode, s, etat);
+  };
+  it("distille : l'eau salée donne de l'eau douce à 100 °C, le vin de l'alcool à 78 °C", () => {
+    const sale = faireVivre({ mode: "distillation" }, {}, 1, 20);
+    expect(sale.temperature).toBeCloseTo(100, 0);
+    expect(sale.recueilli).toBeGreaterThan(15);
+    expect(sale.lignes[3]).toContain("sans sel");
+    const vin = faireVivre({ mode: "distillation" }, { melange: 1 }, 0.75, 10);
+    expect(vin.temperature).toBeCloseTo(78, 0);
+    expect(vin.bout).toBe("l'alcool");
+    expect(vin.degre).toBeGreaterThan(85);
+    expect(faireVivre({ mode: "distillation" }, { melange: 1 }, 0.5, 20).recueilli).toBe(0);   // 70 °C : rien ne bout
+    // Le palier : une plaque plus forte fait bouillir plus vite, pas plus chaud.
+    expect(faireVivre({ mode: "distillation" }, {}, 1, 10).temperature).toBeLessThan(100.5);
+  });
+  it("sature : 36 g de sel dans 100 mL d'eau froide, à peine plus à chaud ; le sucre, bien plus", () => {
+    expect(solubilite(1, 20)).toBe(36);
+    expect(solubilite(1, 100)).toBe(39);
+    expect(solubilite(2, 100)).toBe(480);
+    const sel = { mode: "saturation" };
+    expect(mesurer(MATIERE, sel, 40 / 60).lignes).toEqual(["versé : 40 g de sel", "dissous : 36 g", "au fond : 4 g : c'est saturé"]);
+    expect(mesurer(MATIERE, sel, 40 / 60, { solute: 2 }).lignes[2]).toBe("tout est dissous");
+    expect(mesurer(MATIERE, sel, 40 / 60, { eau: 100 }).depot).toBe(1);
+  });
+  it("calcule la concentration en masse : C = m ÷ V", () => {
+    const c = { mode: "concentration" };
+    expect(mesurer(MATIERE, c, 0.2).lignes).toEqual(["sucre : 20 g", "volume : 0,5 L", "concentration : 40 g/L", "au goût : sucré comme un soda"]);
+    expect(mesurer(MATIERE, c, 0.25, { volume: 0.25 }).concentration).toBe(100);
+    expect(mesurer(MATIERE, c, 0.25, { volume: 1 }).lignes[1]).toBe("volume : 1 L");
+  });
+  it("garde la masse dans le flacon fermé, la perd quand le gaz s'en va", () => {
+    const ferme = faireVivre({ mode: "masse" }, {}, 1, 5), ouvert = faireVivre({ mode: "masse" }, { ballon: 0 }, 1, 5);
+    expect(ferme.gaz).toBeCloseTo(5 * GAZ_PAR_GRAMME, 2);
+    expect(ferme.balance).toBe(265);
+    expect(ouvert.balance).toBeCloseTo(265 - 5 * GAZ_PAR_GRAMME, 1);
+    expect(ferme.lignes).toEqual(["bicarbonate versé : 5,0 g", "gaz formé : 2,6 g", "la balance : 265,0 g"]);
+  });
+  it("fait monter l'eau d'un cinquième quand la laine de fer a pris le dioxygène", () => {
+    expect(consomme(7, 1)).toBeCloseTo(21, 0);
+    expect(consomme(7, 0)).toBe(0);
+    expect(mesurer(MATIERE, { mode: "air" }, 1).lignes).toEqual(["jours : 7", "l'eau est montée de 21 %", "le dioxygène restant : 0 %"]);
+  });
+  it("noircit la plaque sous l'uranium, au soleil comme dans le noir, jamais sous le sel de cuisine", () => {
+    expect(noircissement(6, 1)).toBeCloseTo(95, 0);
+    expect(noircissement(6, 0)).toBe(0);
+    expect(mesurer(MATIERE, { mode: "plaque" }, 0.5, { lumiere: 1 }).noirci).toBeCloseTo(mesurer(MATIERE, { mode: "plaque" }, 0.5).noirci, 9);
+  });
+  it("fabrique les noyaux palier par palier ; le Soleil s'arrête au carbone, la géante va jusqu'au fer et explose", () => {
+    const e = { mode: "etoile" };
+    expect(mesurer(MATIERE, e, sDeLaTemperature(15)).lignes[1]).toBe("on y fabrique de l'hélium");
+    expect(MATIERE.ajuster(MATIERE.regler(e), "etoile", 1)).toBeCloseTo(plafondDeLEtoile(1), 9);
+    expect(mesurer(MATIERE, e, plafondDeLEtoile(1)).lignes).toEqual(["au cœur : 100 millions de °C", "on y fabrique du carbone et de l'oxygène", "le Soleil ne chauffera pas plus"]);
+    expect(mesurer(MATIERE, e, 1, { etoile: 20 }).lignes).toEqual(["au cœur : 3,0 milliards de °C", "on y fabrique du fer", "puis l'étoile explose : supernova"]);
+  });
+});
+
 describe("le contrôle des mondes à curseur", () => {
   it("accepte un atelier bien écrit dans chacun des trois mondes", () => {
     expect(controlerLAtelier(atelier("circuit", { mode: "ohm" }, { reglages: [{ cle: "frein", nom: "Le frein" }] }))).toEqual([]);
     expect(controlerLAtelier(atelier("aimant", { mode: "fil", intensite: 5 }, { reglages: [{ cle: "courant", nom: "Le courant" }, { cle: "position", nom: "La boussole" }] }))).toEqual([]);
     expect(controlerLaFigure(atelier("optique", { mode: "image" }))).toEqual([]);
+    expect(controlerLAtelier(atelier("matiere", { mode: "masse" }, { reglages: [{ cle: "ballon", nom: "Le goulot" }], objectif: { corps: "c", mesure: [{ cle: "gaz", min: 2.5 }, { cle: "balance", min: 264.95 }] } }))).toEqual([]);
     expect(REGLAGES).toContain("spires");
     expect(VALEURS_PAR_DEFAUT.frein).toHaveLength(3);
   });

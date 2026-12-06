@@ -1,6 +1,6 @@
 # L'atelier : une figure qu'on manipule
 
-> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9, mondes du circuit, de l'aimant et de l'optique le 10. Ce document sert à qui écrit ou relit une étape jouée dans un
+> 6 décembre 2026, au soir ; monde de côté et monde d'un astre le 7, monde de la pression le 8, monde de la chaleur le 9, mondes du circuit, de l'aimant, de l'optique et de la matière le 10. Ce document sert à qui écrit ou relit une étape jouée dans un
 > atelier. Il complète `MOULE.md`, qui décrit la fiche d'une étape.
 
 ## 1. D'où ça vient
@@ -27,7 +27,8 @@ apporté le **monde de la pression** (§ 3 quinquies) : plus de moteur du tout, 
 qu'on traîne et un manomètre qui mesure. Le 9 décembre, « Le chaud et le froid » a fait pareil
 avec un thermomètre : le **monde de la chaleur** (§ 3 sexies), la barre chauffée, les bacs sous
 le soleil, la boîte de molécules. Le 10 décembre, L'étincelle et Le rayon ont apporté trois
-mondes d'un coup (§ 3 septies) : le **circuit**, l'**aimant** et l'**optique**. Pour ne pas
+mondes d'un coup (§ 3 septies) : le **circuit**, l'**aimant** et l'**optique** ; la matière a
+suivi le même jour, avec la **paillasse** du monde de la matière. Pour ne pas
 alourdir encore `Atelier.svelte`, chacun vit dans son fichier de `src/ateliers/mondes/`, branché
 par une seule porte.
 
@@ -258,7 +259,7 @@ fonctions sont pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `
 neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `contenus/chaud.js`
 (`thermometreAtelier()`, `barre()`, `soleil()`, `grains()`, `yDeLaMolette()`).
 
-### 3 septies. Les mondes du circuit, de l'aimant et de l'optique
+### 3 septies. Les mondes du circuit, de l'aimant, de l'optique et de la matière
 
 ```js
 {
@@ -301,12 +302,21 @@ monde, demain, s'écrit sans toucher à ces deux fichiers. Trois nouveautés pou
 | `optique` | `foyer` | l'écran de papier, derrière la lentille, par demi-centimètres | `lentille` (très bombée 20 δ, peu bombée 8 δ, une vitre) | la tache, qui se resserre au foyer (5 cm, 12,5 cm) où le papier noircit |
 | | `image` | la bougie, sur l'axe d'une lentille de 4 cm | — | 1 ÷ OA′ − 1 ÷ OA = 1 ÷ f′ ; les deux rayons, l'image renversée ou, en deçà du foyer, la loupe et ses prolongements en pointillés |
 | | `lumiere` | la distance du voyage, de mille à un milliard de km (puissances de dix), accrochée aux repères | `messager` (la lumière, une fusée à 11 km/s, un avion) | le temps du voyage (1,3 s la Lune, 8 min 20 s le Soleil) ; un éclair part de la Terre |
+| `matiere` | `distillation` | le bouton d'une plaque chauffante sous un ballon | `melange` (eau salée, vin à 12 %) | la température monte vers ce que demande la plaque mais **s'arrête au palier** de ce qui bout (78 °C l'alcool, 100 °C l'eau) ; ce qui coule dans le verre, son degré d'alcool, « sans sel » |
+| | `saturation` | les grammes versés dans 100 mL d'eau (0 à 60) | `solute` (sel, sucre), `eau` (froide, bouillante) | dissous et déposé : 36 g de sel, 39 à chaud ; 200 g de sucre, 480 à chaud |
+| | `concentration` | les grammes de sucre (0 à 100) | `volume` (0,5 L, 0,25 L, 1 L) | C = m ÷ V, et le goût (« sucré comme un soda » vers 100 g/L) |
+| | `masse` | le bicarbonate versé dans le vinaigre, sur une balance | `ballon` (un ballon au goulot, rien) | le gaz formé (44 g pour 84 g de poudre) ; la balance ne bouge pas si le ballon le garde, baisse s'il s'en va : Lavoisier |
+| | `air` | les jours, pour un tube retourné sur l'eau | `dedans` (laine de fer, rien) | la laine rouille et prend le dioxygène : l'eau monte d'un cinquième en quatre jours ; diazote, dioxygène, argon dessinés |
+| | `plaque` | les jours d'une plaque photo sous un sel | `sel` (d'uranium, de cuisine), `lumiere` (dans le noir, au soleil) | le noircissement, pareil au soleil et dans le noir, nul avec le sel de cuisine ; l'ombre de la croix de cuivre (Becquerel, 1896) |
+| | `etoile` | la température au cœur d'une étoile, de 10 millions à 3 milliards de degrés | `etoile` (le Soleil, une géante) | les paliers de la fusion (hélium, carbone et oxygène, néon, silicium, fer) en couches d'oignon ; le Soleil bute à 100 millions ; la géante explose |
 
 Toutes les formules sont pures et essayées sans écran (`mondes/mondes.test.js`). Le moteur et la
 bobine ont un **état** qui vit entre deux images (`etatDeDepart`, `avancer`) : l'angle et la vitesse
-de la bobine ; la vitesse de l'aimant lissée sur 50 ms, la tension tirée de la variation du flux entre deux images (un geste vif peut sauter par-dessus la zone où il change le plus), lissée sur 12 ms, et sa crête, qui retombe en
+de la bobine ; ce qui a bouilli dans le ballon ; le gaz qui se forme puis s'échappe ; la vitesse de l'aimant lissée sur 50 ms, la tension tirée de la variation du flux entre deux images (un geste vif peut sauter par-dessus la zone où il change le plus), lissée sur 12 ms, et sa crête, qui retombe en
 0,4 s pour qu'on ait le temps de la lire. Les scénarios sont dans `contenus/circuit.js`
-(`etabli()`), `contenus/aimant.js` (`tableDAimants()`) et `contenus/rayon.js` (`banc()`).
+(`etabli()`), `contenus/aimant.js` (`tableDAimants()`), `contenus/rayon.js` (`banc()`),
+`contenus/tri.js` et `contenus/coeur.js` (`paillasse()`). Un monde peut dire quels réglages
+remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre).
 
 ## 4. Le défi « atelier »
 
@@ -331,8 +341,9 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
-| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
+| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js` ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
 | `src/episodes/moule/contenus/circuit.js`, `aimant.js`, `rayon.js` | les douze fiches-ateliers de L'étincelle et du Rayon : `etabli()`, `tableDAimants()`, `banc()` |
+| `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
@@ -350,7 +361,9 @@ le cuivre et le bois, le soleil au soir avec le fer et les 100 kg d'eau, la mole
 −30 °C et −200 °C, la butée du fond, et les quatre défis) ; ceux du circuit, de l'aimant et de
 l'optique par `ateliers-etincelle.py` (l'ampèremètre et la pointe rouge promenés tout autour de
 la boucle, les douze défis réussis avec le bon réglage et ratés avec le mauvais, l'aimant poussé
-lentement puis vite).
+lentement puis vite) ; ceux de la matière par `ateliers-matiere.py` (l'eau douce, l'alcool à
+78 °C, le sel au fond, le soda, le ballon de Lavoisier, le cinquième de l'air, la croix de
+Becquerel, la supernova, et les sept défis).
 
 ## 6. Ce que l'atelier ne fait pas encore
 
@@ -374,6 +387,10 @@ lentement puis vite).
   balais ni bobinage dessinés ; la lampe de la bobine n'oppose aucune résistance au geste.
 - Dans l'optique, une lentille mince parfaite (pas d'aberration, pas de couleurs) ; la loupe
   montre l'image vue par l'œil, pas l'œil lui-même.
+- Dans la paillasse, la plaque règle une température qui suit son palier sans inertie de chauffe
+  réaliste ; le vin est de l'eau et de l'alcool seulement ; la balance ignore la poussée de l'air
+  sur le ballon gonflé (un gramme ou deux, en vrai) ; l'étoile monte d'un palier à l'autre sans
+  durée de vie.
 - Autour d'un astre, un seul astre : pas de Soleil et de Terre à la fois (les orbites de
   Kepler, au lycée, le demanderont), pas de deux corps qui s'attirent entre eux.
 - Pas de ressort ni de corde libre entre deux corps, pas de levier : les poulies (§ 3 bis)

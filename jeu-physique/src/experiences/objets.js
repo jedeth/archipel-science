@@ -122,6 +122,8 @@ export const OBJETS = {
   "aimant-rond": ["un aimant rond puissant (néodyme)", "magasin"],
   "fil-de-cuivre": ["un fil de cuivre dénudé", "magasin"],
   "lampe-a-manivelle": ["une lampe de poche à manivelle, ou une dynamo de vélo", "magasin"],
+  "laine-de-fer": ["un peu de laine de fer (paille de fer)", "outils"],
+  "papier-de-couleur": ["une feuille de papier de couleur", "bureau"],
   "clou": ["un clou", "outils"],
   "lampe-de-poche": ["une lampe de poche", "outils"],
   "trois-lampes-de-poche": ["trois lampes de poche", "outils"],

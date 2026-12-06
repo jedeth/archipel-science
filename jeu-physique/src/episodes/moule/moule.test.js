@@ -12,8 +12,8 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(37);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre)
-    expect(ETAPES_DU_MOULE).toHaveLength(137);
+    expect(FICHES_DU_COLLEGE).toHaveLength(44);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome
+    expect(ETAPES_DU_MOULE).toHaveLength(144);
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
@@ -42,7 +42,9 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("pousser7").etape).toBe("pousser8");
     expect(etapeSuivante("pousser8").etape).toBe("pousser10");
     expect(etapeSuivante("pousser10")).toBeNull();
-    expect(etapeSuivante("coeur2")).toBeNull();
+    expect(etapeSuivante("coeur1").etape).toBe("coeur2");   // la 1 et la 3, du collège, depuis le 10 décembre 2026
+    expect(etapeSuivante("coeur2").etape).toBe("coeur3");
+    expect(etapeSuivante("coeur3")).toBeNull();
     expect(etapeSuivante("air1").etape).toBe("air2");
     expect(etapeSuivante("inconnue")).toBeNull();
     // Sur « Les dés », les étapes 5 et 6 du collège ont leur fiche : la porte de la 4 y mène.
@@ -67,6 +69,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("aimant8")).toBeNull();
     expect(etapeSuivante("rayon5").etape).toBe("rayon6");
     expect(etapeSuivante("rayon8")).toBeNull();
+    expect(etapeSuivante("tri6").etape).toBe("tri7");   // la matière au collège
+    expect(etapeSuivante("tri11")).toBeNull();
     expect(etapeSuivante("zero5")).toBeNull();     // une étape qui ne se joue pas n'a pas de suite
   });
 });

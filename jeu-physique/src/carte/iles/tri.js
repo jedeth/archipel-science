@@ -1,4 +1,4 @@
-// ÎLE « LE GRAND TRI » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// ÎLE « LE GRAND TRI » : sur la carte, le résumé et le pictogramme des étapes du primaire et du collège.
 // Le résumé pose la scène de la fiche (contenus/tri.js) et sa question, sans la réponse.
 export const RESUMES = {
   tri1: "Sur la table, un caillou, une seringue pleine d'eau et une seringue pleine d'air, sans aiguille, le bout bouché. Tu serres le caillou, tu pousses sur les pistons. Lequel des trois se laisse tasser dans moins de place ?",
@@ -7,6 +7,11 @@ export const RESUMES = {
   tri4: "Un bocal d'eau marron, pleine de terre. Tu la verses dans un filtre à café en papier, posé dans un entonnoir au-dessus d'un verre. Qu'est-ce qui coule dans le verre ?",
   tri5: "Un gros point de feutre noir sur une bande de papier, dont le bas trempe dans un fond d'eau. L'eau se met à grimper dans le papier. Que verra-t-on sur la bande dix minutes plus tard ?",
   tri6: "Du sirop de grenadine, de l'eau, de l'huile. Tu les verses l'un après l'autre dans un grand verre, tout doucement, sans remuer. Que verra-t-on dans le grand verre ?",
+  tri7: "De l'eau salée, et aucun filtre n'arrête le sel. Reste une idée : la faire bouillir. La vapeur qui s'échappe emporte-t-elle le sel avec elle ? Refroidis-la pour la rattraper en gouttes, et vérifie ce qu'il y a dedans.",
+  tri8: "Une cuillère de sel dans un verre d'eau : elle disparaît. Une deuxième, une troisième… Peut-on continuer comme ça sans fin ? Compte les cuillères jusqu'à ce qu'il se passe quelque chose au fond du verre.",
+  tri9: "Deux verres de sirop : un petit bien foncé, un grand tout pâle. Lequel contient le plus de sucre, et lequel est le plus sucré au goût ? Ce n'est pas forcément le même. Cherche le nombre qui dit la force d'un sirop.",
+  tri10: "Fais comme un percepteur, qui compte tout ce qui entre et tout ce qui sort. Sur la balance, un flacon de vinaigre ; au goulot, un ballon plein de bicarbonate. Tu fais tomber la poudre : ça mousse, ça pétille. Que marque la balance à la fin ? Parie, puis pèse.",
+  tri11: "L'air a l'air d'une seule chose : invisible, sans odeur, partout pareil. Pourtant, une partie seulement te sert à respirer. Combien de gaz s'y cachent, et lequel prend le plus de place ? Trie l'air comme tu as trié le reste.",
 };
 
 export const PICTOS = {
@@ -22,4 +27,14 @@ export const PICTOS = {
   tri5: '<rect class="c" x="8.5" y="2" width="7" height="20"/><circle class="e" cx="12" cy="17.5" r="2"/><ellipse class="p" cx="12" cy="11.5" rx="2.4" ry="1.6"/><ellipse class="p" cx="12" cy="6" rx="2.4" ry="1.6"/>',
   // Le grand verre et ses trois étages.
   tri6: '<rect class="e" x="6.5" y="15.5" width="11" height="5.5"/><rect class="p" x="6.5" y="9.5" width="11" height="6"/><rect class="c" x="6.5" y="5.5" width="11" height="4"/><path class="t" d="M6 2.5V21.5H18V2.5"/>',
+  // Un ballon qui bout, et la goutte qui tombe au bout du tube.
+  tri7: '<circle class="p" cx="7" cy="15" r="5.5"/><path class="t" d="M7 9.5V5L20 13"/><path class="c" d="M20 16.5q2 3 0 4q-2-1 0-4Z"/>',
+  // Un verre d'eau, et le sel qui reste au fond.
+  tri8: '<path class="t" d="M5 4l1.5 17h11L19 4"/><path class="p" d="M7.5 21q4.5-4 9 0Z"/><path class="t" d="M9 7h1M13 9h1M11 12h1"/>',
+  // Deux verres, un pâle et un foncé.
+  tri9: '<path class="c" d="M2 8l1 13h6l1-13Z"/><path class="p" d="M14 11l1 10h6l1-10Z"/>',
+  // Une balance, et le flacon coiffé de son ballon.
+  tri10: '<rect class="e" x="3" y="19" width="18" height="3" rx="1"/><path class="c" d="M9 18V12h6v6Z"/><ellipse class="p" cx="12" cy="6.5" rx="4" ry="5"/>',
+  // Un tube retourné sur l'eau, l'eau montée d'un cinquième.
+  tri11: '<path class="t" d="M8 22V5q4-4 8 0V22"/><path class="c" d="M8 22V18h8V22Z"/><path class="t" d="M3 18h18"/>',
 };

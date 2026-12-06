@@ -1,6 +1,6 @@
 /*
-  ÎLE « LE GRAND TRI » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ========================================================
+  ÎLE « LE GRAND TRI » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ======================================================================
   Six étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     tri1 « Solide, liquide, gaz »         : reconnaître les trois états de la matière ;
     tri2 « Le glaçon ne pèse pas moins »  : vérifier que la masse ne change pas ;
@@ -8,6 +8,15 @@
     tri4 « Le café et le filtre »         : séparer un liquide de ses morceaux ;
     tri5 « L'encre qui grimpe »           : séparer les colorants d'une encre ;
     tri6 « Le verre à étages »            : ranger des liquides par densité.
+  Et cinq étapes du collège (10 décembre 2026), jouées dans l'ATELIER DE LA MATIÈRE, la
+  paillasse (ATELIER.md § 3 septies, src/ateliers/mondes/matiere.js) :
+    tri7  « Faire bouillir pour trier »   : la distillation (le bouton de la plaque) ;
+    tri8  « Trop, c'est trop »            : la saturation et la solubilité (la cuillère) ;
+    tri9  « Sirop léger, sirop corsé »    : la concentration en masse ;
+    tri10 « La balance du percepteur »    : la conservation de la masse (Lavoisier) ;
+    tri11 « L'air n'est pas un seul gaz » : la composition de l'air (la laine de fer qui rouille).
+  Au collège, une seule flamme, celle d'une plaque chauffante dessinée ; à la maison, l'eau qui
+  bout se fait avec un adulte.
 
   Le fil de l'île : la matière est faite de grains trop petits pour être vus. On ne les
   voit pas, mais la balance les compte, le filtre les arrête ou non, l'eau les emporte.
@@ -182,6 +191,24 @@ function grandVerre(etages, alt) {
     svg: `<path class="c" d="M100 20v136h90v-136"/>${etages.map((nom) => couches[nom]).join("")}`,
   };
 }
+
+// ---- L'atelier de la matière (tri7 à tri11) ---------------------------------------------
+// La paillasse : un curseur qu'on traîne (le bouton de la plaque, la cuillère, les jours), un
+// compteur qui écrit les mesures : voir ATELIER.md § 3 septies et src/ateliers/mondes/matiere.js.
+function paillasse({ matiere, curseur, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "matiere", vue: [320, 280], matiere, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const BOUTON_DE_PLAQUE = { id: "b", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "la plaque" };
+const MELANGES = { cle: "melange", nom: "Dans le ballon" };
+const CUILLERE = { id: "c", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "la cuillère" };
+const SOLUTES = { cle: "solute", nom: "On verse" };
+const EAUX = { cle: "eau", nom: "L'eau" };
+const VOLUMES = { cle: "volume", nom: "L'eau" };
+const GOULOTS = { cle: "ballon", nom: "Au goulot" };
+const DEDANS = { cle: "dedans", nom: "Dans le tube" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -847,6 +874,419 @@ export const ETAPES = {
       { mot: "Dense", texte: "Un liquide est plus dense qu'un autre s'il pèse plus lourd à volume égal. Le sirop est plus dense que l'eau, et l'eau plus dense que l'huile." },
       { mot: "Le verre à étages", texte: "Versés doucement, les liquides se rangent tout seuls : le plus dense va au fond, le moins dense reste en haut." },
       { mot: "À volume égal", texte: "Pour comparer deux liquides, on en pèse la même quantité, par exemple 100 mL. La quantité versée dans le verre ne change pas l'étage." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : la paillasse
+  // =====================================================================================
+  tri7: {
+    accroche: [
+      "De l'eau salée dans un ballon de verre. Aucun filtre n'arrête le sel : il est dissous, mêlé à l'eau grain à grain.",
+      "Reste une idée : la faire bouillir, et refroidir la vapeur pour la rattraper en gouttes.",
+      "La vapeur emporte-t-elle le sel avec elle ?",
+    ],
+    figure: paillasse({ matiere: { mode: "distillation" }, curseur: BOUTON_DE_PLAQUE, alt: "Un ballon d'eau salée sur une plaque chauffante, un thermomètre ; la vapeur file dans un tube refroidi vers un verre. En bas, le bouton de la plaque." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : la vapeur est salée" },
+        { id: "b", texte: "Non : le sel reste au fond" },
+        { id: "c", texte: "Un peu : la moitié du sel part" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La vapeur ne garde que l'eau : le sel ne s'évapore pas, il reste au fond du ballon. Chauffe pour voir ce qui coule dans le verre.",
+        b: "Gagné. Seule l'eau s'évapore ; le sel reste au fond, et ce qui coule dans le verre est de l'eau douce. Chauffe pour le voir.",
+        c: "Pas même un peu : le sel ne s'évapore pas du tout. Tout le sel reste au fond, et l'eau du verre est douce. Chauffe pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chauffer l'eau salée",
+        figure: paillasse({ matiere: { mode: "distillation" }, curseur: BOUTON_DE_PLAQUE, alt: "La même paillasse. Quand la plaque chauffe fort, l'eau bout à 100 °C et des gouttes tombent dans le verre." }),
+        texte: "Tourne le bouton : la température monte jusqu'à 100 °C et s'y arrête tant qu'il reste de l'eau. La vapeur file dans le réfrigérant, un tube refroidi, et retombe en gouttes dans le verre : de l'eau sans sel. Le sel, lui, ne s'évapore pas : il reste au fond du ballon.",
+      },
+      {
+        bouton: "Distiller du vin",
+        figure: paillasse({ matiere: { mode: "distillation" }, curseur: BOUTON_DE_PLAQUE, reglages: [MELANGES], alt: "La paillasse, avec un réglage : de l'eau salée ou du vin. Avec du vin, le thermomètre s'arrête d'abord à 78 °C." }),
+        texte: "Avec du vin, le thermomètre s'arrête d'abord à 78 °C : c'est l'alcool qui bout, et ce qui coule dans le verre est presque de l'alcool pur. Quand il n'y en a plus, la température repart jusqu'au palier de l'eau. Chaque liquide pur bout à sa température : c'est la distillation.",
+      },
+    ],
+    aRefaire: "Avec un adulte : fais bouillir un fond d'eau très salée dans une casserole, et tiens au-dessus un couvercle froid, penché, pour que les gouttes coulent dans un bol. Laisse-les refroidir et goûte-les : sont-elles salées ? Et ce qui reste dans la casserole ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec du vin, recueille au moins 10 mL d'un liquide qui contient plus de 85 % d'alcool.",
+        figure: paillasse({
+          matiere: { mode: "distillation" }, curseur: BOUTON_DE_PLAQUE, reglages: [MELANGES],
+          objectif: { corps: "b", mode: "passer", reglages: { melange: 1 }, mesure: [{ cle: "recueilli", min: 10 }, { cle: "degre", min: 85 }] },
+          alt: "La paillasse de distillation et son réglage de mélange.",
+        }),
+        reussi: "Oui : à 78 °C, l'alcool bout bien avant l'eau ; ce qui coule en premier est presque de l'alcool pur. C'est ainsi qu'on fabrique les alcools forts, et qu'on raffine le pétrole.",
+        rate: "Choisis le vin, puis chauffe assez pour dépasser 78 °C, et laisse couler le temps qu'il faut.",
+      },
+      {
+        type: "nombre",
+        consigne: "L'eau de mer contient environ 35 g de sel par litre. On en distille 2 litres jusqu'à la dernière goutte. Combien de grammes de sel restent au fond ?",
+        attendu: 70,
+        unite: "g",
+        reussi: "Oui : 2 × 35 = 70 g. Tout le sel reste au fond, et les deux litres d'eau sont passés dans le verre, douce. C'est ainsi qu'on dessale l'eau de mer.",
+        rate: "Le sel ne part pas avec la vapeur : tout celui des deux litres reste au fond. Combien y en a-t-il dans deux litres ?",
+        indices: {
+          "35": "C'est le sel d'un seul litre. On en a distillé deux.",
+          "0": "Le sel ne s'évapore pas : il reste au fond du ballon, tout entier.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. De l'eau bout déjà dans une casserole. On met le feu deux fois plus fort. Sa température…",
+        reponses: [
+          { id: "a", texte: "monte vers 200 °C" },
+          { id: "b", texte: "reste à 100 °C : elle bout plus vite" },
+          { id: "c", texte: "monte un peu, vers 110 °C" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Tant qu'il reste de l'eau, elle ne dépasse pas 100 °C : la chaleur en plus sert à la faire bouillir plus vite, pas à la chauffer davantage.",
+          b: "Oui. C'est un palier : toute la chaleur sert à transformer l'eau en vapeur. Plus de feu, plus de vapeur, mais toujours 100 °C.",
+          c: "Même pas : l'eau qui bout reste à 100 °C, au niveau de la mer. La chaleur en plus fait plus de vapeur, c'est tout.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La distillation", texte: "On chauffe un mélange : ce qui bout en premier part en vapeur, un tube froid la condense, on le recueille pur. Ce qui ne bout pas, comme le sel, reste au fond." },
+      { mot: "Le palier", texte: "Un liquide pur bout à sa température, et n'en bouge plus tant qu'il en reste : l'eau à 100 °C, l'alcool à 78 °C." },
+      { mot: "L'eau de mer douce", texte: "Distillée, l'eau de mer devient douce : c'est ainsi que les bateaux et certains pays sans rivière font leur eau à boire." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tri8: {
+    accroche: [
+      "Une cuillère de sel dans un verre de 100 mL d'eau froide : elle disparaît. Une deuxième, une troisième…",
+      "Tu remues, et le sel se cache à chaque fois dans l'eau.",
+      "Peut-on continuer comme ça sans fin ?",
+    ],
+    figure: paillasse({ matiere: { mode: "saturation" }, curseur: { ...CUILLERE, nom: "le sel" }, alt: "Un bécher de 100 mL d'eau, une cuillère au-dessus. En bas, une glissière : les grammes de sel versés, de 0 à 60." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : l'eau fait toujours de la place" },
+        { id: "b", texte: "Non : un jour, le sel reste au fond" },
+        { id: "c", texte: "Non : l'eau finit par déborder" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "L'eau ne fait pas de la place sans limite : au-delà d'une certaine masse, le sel reste au fond, même en remuant. Verse pour trouver où.",
+        b: "Gagné. Au-delà d'une certaine masse, le sel ne se dissout plus et tombe au fond. Verse pour trouver cette limite.",
+        c: "Le sel dissous ne prend presque pas de place : l'eau ne déborde pas. Mais à un moment, il ne se dissout plus, et reste au fond. Verse pour voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser le sel",
+        figure: paillasse({ matiere: { mode: "saturation" }, curseur: { ...CUILLERE, nom: "le sel" }, alt: "Le bécher. Jusqu'à 36 grammes, tout disparaît ; au-delà, un tas blanc grandit au fond." }),
+        texte: "Verse le sel deux grammes par deux grammes : jusqu'à 36 g, tout se dissout. Au-delà, le reste tombe au fond et y reste, même en remuant : la solution est saturée. Cette limite s'appelle la solubilité : 36 g de sel pour 100 mL d'eau, 360 g par litre.",
+      },
+      {
+        bouton: "Essayer le sucre",
+        figure: paillasse({ matiere: { mode: "saturation" }, curseur: CUILLERE, reglages: [SOLUTES], alt: "Le bécher, avec un réglage : du sel ou du sucre. Avec le sucre, 60 grammes disparaissent sans laisser de trace." }),
+        texte: "Le sucre se dissout bien mieux : 60 g disparaissent sans peine, et il en faudrait 200 pour saturer 100 mL d'eau froide. Chaque solide a sa solubilité, et elle ne dit rien de la taille de ses grains.",
+      },
+      {
+        bouton: "Chauffer l'eau",
+        figure: paillasse({ matiere: { mode: "saturation" }, curseur: CUILLERE, reglages: [SOLUTES, EAUX], alt: "Le bécher, avec deux réglages : le sel ou le sucre, l'eau froide ou bouillante." }),
+        texte: "Dans l'eau bouillante, le sucre se dissout plus de deux fois mieux : 480 g pour 100 mL. Le sel, presque pas : 39 g au lieu de 36. Presque tout se dissout mieux à chaud, mais pas pareil. Pour un gaz, c'est l'inverse : un soda froid garde mieux ses bulles.",
+      },
+    ],
+    aRefaire: "Dans un verre de 100 mL d'eau froide, verse du sel cuillère à café par cuillère à café (environ 6 g chacune), en remuant bien à chaque fois. À la combien de cuillères le sel commence-t-il à rester au fond ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Prépare une eau salée saturée, avec le moins de sel possible au fond : un ou deux grammes, pas plus. Lâche la cuillère au bon endroit.",
+        figure: paillasse({
+          matiere: { mode: "saturation" }, curseur: CUILLERE, reglages: [SOLUTES, EAUX],
+          objectif: { corps: "c", mode: "arreter", reglages: { solute: 1 }, mesure: { cle: "depot", min: 1, max: 2 } },
+          alt: "Le bécher, la cuillère, et les réglages du soluté et de l'eau.",
+        }),
+        reussi: "Oui : un ou deux grammes au fond, c'est le signe que l'eau ne peut plus en prendre. Juste au-dessus de 36 g dans l'eau froide, de 39 g dans l'eau bouillante.",
+        rate: "Garde le sel, et verse un tout petit peu plus que ce que l'eau peut dissoudre : 36 g dans l'eau froide.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un litre d'eau froide dissout au plus 360 g de sel. Combien de grammes en dissout un demi-litre ?",
+        attendu: 180,
+        unite: "g",
+        reussi: "Oui : deux fois moins d'eau, deux fois moins de sel, 180 g. La solubilité se donne pour un volume d'eau, et suit ce volume.",
+        rate: "Un demi-litre, c'est la moitié d'un litre. Il dissout la moitié du sel.",
+        indices: {
+          "720": "Tu as multiplié par deux. Un demi-litre, c'est deux fois moins d'eau : deux fois moins de sel.",
+          "360": "C'est pour un litre entier. Un demi-litre en dissout la moitié.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un verre d'eau salée saturée, avec du sel au fond. Tu y ajoutes un grand verre d'eau pure, et tu remues. Le sel du fond…",
+        reponses: [
+          { id: "a", texte: "reste au fond : c'est saturé pour toujours" },
+          { id: "b", texte: "se dissout, au moins en partie" },
+          { id: "c", texte: "grossit : l'eau en apporte" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Saturé, c'est pour cette quantité d'eau. Avec plus d'eau, il y a de la place pour plus de sel : celui du fond se dissout.",
+          b: "Oui. La limite dépend de la quantité d'eau : avec plus d'eau, la solution peut prendre plus de sel, et celui du fond se dissout.",
+          c: "L'eau pure n'apporte pas de sel. Au contraire, elle offre de la place : le sel du fond se dissout.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La solubilité", texte: "La masse qu'un liquide peut dissoudre au plus : 36 g de sel, 200 g de sucre, pour 100 mL d'eau froide. Elle dépend du solide et de la température." },
+      { mot: "Saturée", texte: "Une solution qui ne peut plus rien dissoudre : ce qu'on ajoute reste au fond. La mer Morte est presque saturée en sel." },
+      { mot: "Le chaud et le froid", texte: "Presque tous les solides se dissolvent mieux à chaud, le sucre beaucoup, le sel à peine. Les gaz, eux, restent mieux dans un liquide froid." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tri9: {
+    accroche: [
+      "Deux verres de sirop : un petit, bien foncé, et un grand, tout pâle.",
+      "Le grand contient peut-être plus de sucre ; le petit est sûrement plus sucré au goût.",
+      "Quel nombre dit la force d'un sirop ?",
+    ],
+    figure: paillasse({ matiere: { mode: "concentration" }, curseur: { ...CUILLERE, nom: "le sucre" }, alt: "Un bécher d'un demi-litre d'eau, des morceaux de sucre à côté. En bas, une glissière : les grammes de sucre, de 0 à 100." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La masse de sucre dans le verre" },
+        { id: "b", texte: "La masse de sucre dans chaque litre" },
+        { id: "c", texte: "La taille du verre" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un grand verre pâle peut contenir plus de sucre qu'un petit verre foncé. Ce qui dit la force, c'est le sucre rapporté au volume : par litre.",
+        b: "Gagné : les grammes de sucre par litre. C'est la concentration en masse. Sucre l'eau pour la calculer.",
+        c: "La taille du verre ne dit rien du goût : un grand verre de sirop pur est très sucré. Ce qui compte, c'est le sucre par litre.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Sucrer l'eau",
+        figure: paillasse({ matiere: { mode: "concentration" }, curseur: { ...CUILLERE, nom: "le sucre" }, alt: "Le bécher. Plus il y a de sucre, plus l'eau se colore." }),
+        texte: "Ajoute du sucre dans 0,5 L d'eau : 20 g, c'est 40 g/L. La concentration en masse, c'est la masse dissoute divisée par le volume de la solution : C = m ÷ V, en grammes par litre. Un soda en contient environ 100 g/L.",
+      },
+      {
+        bouton: "Changer le volume",
+        figure: paillasse({ matiere: { mode: "concentration" }, curseur: { ...CUILLERE, nom: "le sucre" }, reglages: [VOLUMES], alt: "Le bécher, avec un réglage : 0,25 L, 0,5 L ou 1 L d'eau." }),
+        texte: "Les mêmes 25 g de sucre dans 0,25 L : 100 g/L ; dans 1 L : 25 g/L. Plus d'eau pour la même masse, la concentration baisse : c'est diluer. Deux verres du même sirop ont la même concentration, pas la même quantité de sucre.",
+      },
+    ],
+    aRefaire: "Dissous un morceau de sucre (environ 5 g) dans un verre de 0,25 L d'eau, et deux morceaux dans un bol de 0,5 L. Goûte les deux : lequel est le plus sucré ? Calcule leurs deux concentrations pour vérifier.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Prépare 0,25 L d'eau sucrée aussi sucrée qu'un soda : 100 g/L. Lâche la cuillère au bon endroit.",
+        figure: paillasse({
+          matiere: { mode: "concentration" }, curseur: { ...CUILLERE, nom: "le sucre" }, reglages: [VOLUMES],
+          objectif: { corps: "c", mode: "arreter", reglages: { volume: 0.25 }, mesure: { cle: "concentration", min: 99, max: 101 } },
+          alt: "Le bécher, la glissière du sucre et le réglage du volume.",
+        }),
+        reussi: "Oui : 25 g dans 0,25 L, c'est 25 ÷ 0,25 = 100 g/L. Un quart de litre de soda contient donc cinq morceaux de sucre.",
+        rate: "Choisis 0,25 L. Pour 100 g par litre, il faut le quart de 100 g dans un quart de litre.",
+      },
+      {
+        type: "nombre",
+        consigne: "On dissout 20 g de sucre dans 0,5 L d'eau. Quelle est la concentration, en grammes par litre ?",
+        attendu: 40,
+        unite: "g/L",
+        reussi: "Oui : 20 ÷ 0,5 = 40 g/L. Dans un litre entier de la même eau sucrée, il y aurait 40 g de sucre.",
+        rate: "La concentration, c'est la masse divisée par le volume : 20 g divisés par 0,5 L.",
+        indices: {
+          "10": "Tu as multiplié 20 par 0,5. La concentration, c'est la masse divisée par le volume : 20 ÷ 0,5.",
+          "20": "C'est la masse de sucre, pour un demi-litre. Pour un litre entier, il y en aurait deux fois plus.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On verse la moitié d'un verre de sirop à 200 g/L dans un autre verre vide. La concentration dans ce deuxième verre…",
+        reponses: [
+          { id: "a", texte: "est de 100 g/L : on n'en a versé que la moitié" },
+          { id: "b", texte: "est toujours de 200 g/L" },
+          { id: "c", texte: "dépend de la taille du verre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il y a deux fois moins de sucre, mais aussi deux fois moins de liquide : le rapport ne change pas. Toujours 200 g/L.",
+          b: "Oui. Moitié moins de sucre dans moitié moins de liquide : la concentration ne bouge pas. Seule l'eau ajoutée la ferait baisser.",
+          c: "Le verre ne change rien au sirop qu'on y verse : même sucre par litre, 200 g/L. Seule l'eau ajoutée dilue.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La concentration en masse", texte: "La masse de ce qui est dissous divisée par le volume de la solution : C = m ÷ V, en grammes par litre." },
+      { mot: "Diluer", texte: "Ajouter de l'eau : la masse dissoute ne change pas, le volume grandit, la concentration baisse." },
+      { mot: "Même sirop, même concentration", texte: "Une goutte ou un seau du même sirop ont la même concentration : c'est la quantité de sucre qui change, pas sa force." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tri10: {
+    accroche: [
+      "Sur la balance, un flacon de vinaigre ; fixé au goulot, un ballon de baudruche plein de poudre de bicarbonate.",
+      "Tu fais tomber la poudre : ça mousse, ça pétille, et le ballon se gonfle.",
+      "Que marque la balance à la fin ?",
+    ],
+    figure: paillasse({ matiere: { mode: "masse" }, curseur: { ...CUILLERE, nom: "le bicarbonate" }, alt: "Une balance de cuisine, un flacon de vinaigre dessus, un ballon au goulot. En bas, une glissière : les grammes de bicarbonate versés, de 0 à 5." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Moins : la poudre a disparu" },
+        { id: "b", texte: "Pareil : rien ne s'est perdu" },
+        { id: "c", texte: "Plus : il y a du gaz en plus" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La poudre n'a pas disparu : elle s'est transformée, en partie en gaz, et ce gaz est dans le ballon. La balance ne bouge pas.",
+        b: "Gagné : 265 g avant, 265 g après. La poudre s'est transformée, mais tous ses atomes sont encore là, dans le flacon et le ballon.",
+        c: "Le gaz n'arrive pas de nulle part : il est fait des atomes de la poudre et du vinaigre. Rien en plus, rien en moins.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser la poudre",
+        figure: paillasse({ matiere: { mode: "masse" }, curseur: { ...CUILLERE, nom: "le bicarbonate" }, alt: "La balance. Quand la poudre tombe, la mousse monte et le ballon gonfle ; l'écran de la balance ne change pas." }),
+        texte: "Traîne le bicarbonate : il réagit avec le vinaigre, un gaz se forme et gonfle le ballon ; 5 g de poudre en donnent 2,6 g. La balance, elle, reste à 265 g. Rien ne s'est créé, rien ne s'est perdu : les atomes ont seulement changé de partenaires.",
+      },
+      {
+        bouton: "Enlever le ballon",
+        figure: paillasse({ matiere: { mode: "masse" }, curseur: { ...CUILLERE, nom: "le bicarbonate" }, reglages: [GOULOTS], alt: "La balance, avec un réglage : un ballon au goulot, ou rien. Sans ballon, le gaz s'échappe et l'écran baisse." }),
+        texte: "Sans ballon, le gaz s'échappe dans la pièce et la balance baisse de 2,6 g : on croirait que de la matière a disparu. Elle est seulement partie dans l'air. Lavoisier pesait tout, bocaux fermés, et l'a écrit en 1789 : rien ne se perd, rien ne se crée.",
+      },
+    ],
+    aRefaire: "Dans une bouteille, un fond de vinaigre ; dans un ballon de baudruche, deux cuillères de bicarbonate. Fixe le ballon au goulot, pose le tout sur la balance de cuisine, note la masse, puis redresse le ballon. Note la masse quand plus rien ne pétille.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fais réagir tout le bicarbonate, sans que la balance perde le moindre gramme.",
+        figure: paillasse({
+          matiere: { mode: "masse" }, curseur: { ...CUILLERE, nom: "le bicarbonate" }, reglages: [GOULOTS],
+          objectif: { corps: "c", mode: "passer", reglages: { ballon: 1 }, mesure: [{ cle: "gaz", min: 2.5 }, { cle: "balance", min: 264.95 }] },
+          alt: "La balance, le flacon, la glissière du bicarbonate et le réglage du goulot.",
+        }),
+        reussi: "Oui : le ballon garde le gaz, et la balance reste à 265 g. C'est l'expérience de Lavoisier : dans un récipient fermé, la masse ne change pas.",
+        rate: "Verse tout le bicarbonate, mais garde d'abord le gaz prisonnier : il faut le ballon au goulot.",
+      },
+      {
+        type: "nombre",
+        consigne: "On brûle 12 g de charbon, du carbone pur, avec 32 g de dioxygène. Il ne reste que du dioxyde de carbone. Combien en grammes ?",
+        attendu: 44,
+        unite: "g",
+        reussi: "Oui : 12 + 32 = 44 g. Tout ce qui entre dans la transformation en ressort, sous une autre forme. Le charbon semblait disparaître : il est dans le gaz.",
+        rate: "Rien ne se perd, rien ne se crée : la masse du gaz qui sort égale la masse de tout ce qui est entré.",
+        indices: {
+          "12": "Le carbone n'est pas seul : il s'est combiné au dioxygène. Additionne tout ce qui entre.",
+          "20": "Tu as soustrait. Rien ne se perd : tout ce qui entre se retrouve à la sortie, 12 + 32.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une bougie posée sur une balance brûle pendant une heure. La balance baisse de plusieurs grammes. Que s'est-il passé ?",
+        reponses: [
+          { id: "a", texte: "La flamme a détruit de la cire" },
+          { id: "b", texte: "La cire est devenue des gaz, partis dans l'air" },
+          { id: "c", texte: "La bougie pèse moins quand elle est chaude" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Rien ne se détruit : la cire s'est combinée au dioxygène de l'air, et elle est partie en dioxyde de carbone et en vapeur d'eau. Sous une cloche fermée, la balance ne bougerait pas.",
+          b: "Oui : de la vapeur d'eau et du dioxyde de carbone, invisibles. En comptant le dioxygène consommé et les gaz produits, le compte y est. Sous un bocal fermé, la balance ne bougerait pas.",
+          c: "La chaleur ne change pas la masse. La cire est partie dans l'air, transformée en gaz invisibles avec le dioxygène qu'elle a pris.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La conservation de la masse", texte: "Dans une transformation chimique, les atomes changent de partenaires, mais aucun n'apparaît ni ne disparaît : la masse totale ne change pas." },
+      { mot: "Lavoisier", texte: "Percepteur d'impôts avant d'être chimiste, il pesait tout, avant et après. En 1789, il écrit la règle : rien ne se perd, rien ne se crée, tout se transforme." },
+      { mot: "La loi de Gamp", texte: "Chez Harry Potter aussi, la magie s'y plie : elle ne peut pas faire apparaître de la nourriture à partir de rien. Lavoisier aurait approuvé." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tri11: {
+    accroche: [
+      "L'air a l'air d'une seule chose : invisible, sans odeur, partout pareil.",
+      "Dans un tube retourné sur une cuve d'eau, on a coincé un peu de laine de fer mouillée, et on attend.",
+      "Que va-t-il arriver à l'air du tube ?",
+    ],
+    figure: paillasse({ matiere: { mode: "air" }, curseur: { ...CUILLERE, nom: "les jours" }, alt: "Un tube retourné sur une cuve d'eau, de la laine de fer en haut, des molécules d'air dedans : bleues, rouges, une grise. En bas, une glissière : les jours, de 0 à 7." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Rien : l'air reste de l'air" },
+        { id: "b", texte: "L'eau monte : la laine prend une partie de l'air" },
+        { id: "c", texte: "L'air chasse l'eau hors du tube" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Quelque chose se passe : la laine de fer rouille, et en rouillant elle prend un des gaz de l'air. L'eau monte prendre sa place. Laisse passer les jours.",
+        b: "Gagné. En rouillant, la laine de fer prend un des gaz de l'air, et l'eau monte prendre sa place. Mais elle s'arrête bien avant le haut : laisse passer les jours.",
+        c: "L'air ne pousse pas plus fort qu'avant. Au contraire, la laine de fer en prend une partie en rouillant, et l'eau monte. Laisse passer les jours.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Laisser passer les jours",
+        figure: paillasse({ matiere: { mode: "air" }, curseur: { ...CUILLERE, nom: "les jours" }, alt: "Le tube. Jour après jour, la laine de fer rougit, les molécules rouges disparaissent, l'eau monte jusqu'au trait d'un cinquième." }),
+        texte: "Traîne les jours : la laine de fer rouille, et l'eau monte dans le tube. Au bout de quatre ou cinq jours, elle s'arrête au cinquième. La rouille a pris un seul gaz de l'air, le dioxygène ; les quatre cinquièmes restants ne bougent plus.",
+      },
+      {
+        bouton: "Sans laine de fer",
+        figure: paillasse({ matiere: { mode: "air" }, curseur: { ...CUILLERE, nom: "les jours" }, reglages: [DEDANS], alt: "Le tube, avec un réglage : de la laine de fer, ou rien. Sans laine de fer, l'eau ne monte pas." }),
+        texte: "Sans laine de fer, l'eau ne monte pas : c'est bien la rouille qui prend le dioxygène. L'air est un mélange : environ 78 % de diazote, 21 % de dioxygène, 1 % d'argon, un peu de dioxyde de carbone et de vapeur d'eau. Seul le dioxygène sert à respirer et à brûler.",
+      },
+    ],
+    aRefaire: "Coince un peu de laine de fer mouillée, sans savon, au fond d'un verre étroit ; retourne-le dans un bol d'eau et marque le niveau de l'eau dans le verre. Regarde-le chaque jour pendant une semaine : de combien est-il monté ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fais monter l'eau d'un cinquième du tube, et lâche la glissière.",
+        figure: paillasse({
+          matiere: { mode: "air" }, curseur: { ...CUILLERE, nom: "les jours" }, reglages: [DEDANS],
+          objectif: { corps: "c", mode: "arreter", reglages: { dedans: 1 }, mesure: { cle: "montee", min: 20 } },
+          alt: "Le tube retourné, la glissière des jours et le réglage de ce qu'il y a dedans.",
+        }),
+        reussi: "Oui : en quatre jours, la laine de fer a pris presque tout le dioxygène, un cinquième de l'air, et l'eau a pris sa place. Le reste, surtout du diazote, ne réagit pas.",
+        rate: "Il faut de la laine de fer dans le tube, et laisser passer assez de jours pour qu'elle rouille.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une chambre contient 50 m³ d'air. Combien de mètres cubes de dioxygène, s'il fait 21 % de l'air ?",
+        attendu: 10.5,
+        tolerance: 0.05,
+        unite: "m³",
+        reussi: "Oui : 21 centièmes de 50, c'est 0,21 × 50 = 10,5 m³. Le reste, presque 40 m³, est surtout du diazote.",
+        rate: "21 %, c'est 21 centièmes. Prends 21 centièmes de 50.",
+        indices: {
+          "21": "21, c'est le pourcentage. Pour 50 m³, prends 21 centièmes de 50.",
+          "39": "C'est le diazote, ou presque : 78 % de 50 font 39. Le dioxygène n'en fait que 21 %.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans une chambre fermée toute une nuit, à deux, qu'est-ce qui devient gênant en premier ?",
+        reponses: [
+          { id: "a", texte: "Le manque de dioxygène" },
+          { id: "b", texte: "Le dioxyde de carbone qu'on expire" },
+          { id: "c", texte: "Le diazote, qui prend toute la place" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il y a tant de dioxygène dans une chambre qu'on n'en manque pas en une nuit. C'est le dioxyde de carbone qu'on expire qui s'accumule et donne mal à la tête bien avant.",
+          b: "Oui. Le dioxygène baisse à peine ; le dioxyde de carbone, presque absent de l'air, monte vite et alourdit la tête. D'où l'air frais du matin, fenêtre ouverte.",
+          c: "Le diazote ne bouge pas : on ne le respire que pour le rejeter. C'est le dioxyde de carbone expiré qui s'accumule et gêne en premier.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'air, un mélange", texte: "Environ 78 % de diazote, 21 % de dioxygène, 1 % d'argon, un peu de dioxyde de carbone et de vapeur d'eau." },
+      { mot: "Le dioxygène", texte: "Le seul gaz de l'air qui sert à respirer et à brûler. La rouille le prend aussi, lentement : c'est une combustion sans flamme." },
+      { mot: "Apollo 13", texte: "Dans Apollo 13, l'oxygène ne manquait pas : c'est le CO₂ des trois astronautes qui montait. Ils ont réparé le filtre avec du carton et du ruban adhésif." },
     ],
   },
 };

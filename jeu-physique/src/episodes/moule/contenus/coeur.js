@@ -1,8 +1,13 @@
 /*
-  ÎLE « LE CŒUR DE L'ATOME » — LA FICHE DE L'ÉTAPE DU PRIMAIRE
-  ============================================================
+  ÎLE « LE CŒUR DE L'ATOME » — LES FICHES DU PRIMAIRE ET DU COLLÈGE
+  =================================================================
   Une étape, jouée par le moule (voir MOULE.md, à la racine du dépôt) :
     coeur2 « Mille dés » : lire une demi-vie.
+  Et deux étapes du collège (10 décembre 2026), jouées dans l'ATELIER DE LA MATIÈRE (ATELIER.md
+  § 3 septies, src/ateliers/mondes/matiere.js) :
+    coeur1 « La plaque dans le tiroir » : la découverte de la radioactivité (Becquerel, 1896) ;
+    coeur3 « Poussières d'étoiles »     : où les atomes ont été fabriqués (le cœur d'une étoile).
+  Les étapes 4 à 10 sont du lycée : pas de fiche.
 
   Le fil de l'étape : un jeu de dés où, à chaque tour, la moitié de ce qui reste s'en va.
   Personne ne peut dire quand un dé sortira, mais on sait prévoir ce que fait le tas entier.
@@ -29,6 +34,37 @@ function table(marque, legende, alt) {
     svg: `${des}<text class="gras${marque < 0 ? "" : " rouge"}" x="160" y="124" text-anchor="middle">${legende}</text>`,
   };
 }
+
+// ---- L'atelier de la matière (coeur1, coeur3) --------------------------------------------
+// Un curseur qu'on traîne (les jours dans le tiroir, la chaleur au cœur d'une étoile), un
+// compteur qui écrit les mesures : voir ATELIER.md § 3 septies et src/ateliers/mondes/matiere.js.
+function paillasse({ matiere, curseur, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "matiere", vue: [320, 280], matiere, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const JOURS = { id: "j", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "les jours" };
+const SELS = { cle: "sel", nom: "Le sel" };
+const LUMIERES = { cle: "lumiere", nom: "La plaque" };
+const ETOILES = { cle: "etoile", nom: "L'étoile" };
+// De la supernova à la Terre (coeur3) : une étoile qui explose, un nuage de poussière, le Soleil et la Terre.
+const POUSSIERES = {
+  type: "dessin",
+  vue: [320, 170],
+  alt: "À gauche, une étoile qui explose en rayons ; au milieu, un nuage de poussières ; à droite, le Soleil et la petite Terre. Des flèches vont de l'un à l'autre.",
+  svg: `<circle class="jaune" cx="48" cy="78" r="15"/>
+      <path class="t t-rouge" d="M48 54V40M48 102V116M24 78H10M72 78H86M31 61L22 52M65 61L74 52M31 95L22 104M65 95L74 104"/>
+      <path class="t epais" d="M96 78H122M114 70L122 78L114 86"/>
+      ${[[150, 66], [162, 84], [176, 70], [186, 90], [170, 100], [196, 74], [146, 92], [182, 58]].map(([x, y]) => `<circle class="gris" cx="${x}" cy="${y}" r="4"/>`).join("")}
+      <path class="t epais" d="M210 78H236M228 70L236 78L228 86"/>
+      <circle class="jaune" cx="262" cy="70" r="13"/>
+      <circle class="bleu" cx="294" cy="94" r="6"/>
+      <text class="petit doux" x="48" y="142" text-anchor="middle">une supernova</text>
+      <text class="petit doux" x="170" y="142" text-anchor="middle">un nuage</text>
+      <text class="petit doux" x="276" y="142" text-anchor="middle">le Soleil, la Terre</text>
+      <text class="gras" x="160" y="24" text-anchor="middle">il y a 4,6 milliards d'années</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -139,6 +175,176 @@ export const ETAPES = {
       { mot: "Le noyau", texte: "Le centre d'un atome. Certains noyaux, comme celui du carbone 14, finissent par se désintégrer : ils se transforment." },
       { mot: "La demi-vie", texte: "Le temps fixe au bout duquel la moitié des noyaux a disparu. Pour le carbone 14 : 5 730 ans." },
       { mot: "Le hasard et le grand nombre", texte: "Personne ne peut dire quand un noyau va se désintégrer. Mais sur des milliards, la moitié disparaît en un temps fixe." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : la paillasse et l'étoile
+  // =====================================================================================
+  coeur1: {
+    accroche: [
+      "Une plaque photo emballée dans du papier noir, un cristal de sel d'uranium posé dessus, le tout au fond d'un tiroir.",
+      "Aucune lumière n'entre. Quand on la développe, elle porte pourtant une tache.",
+      "Qui a dessiné dans le noir ?",
+    ],
+    figure: paillasse({ matiere: { mode: "plaque" }, curseur: JOURS, alt: "À gauche, dans un tiroir sombre, une plaque emballée de noir, un sel jaune et une croix de cuivre posés dessus. À droite, la plaque développée. En bas, une glissière : les jours." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le sel lui-même : il envoie des rayons" },
+        { id: "b", texte: "Un peu de lumière glissée dans le tiroir" },
+        { id: "c", texte: "Le soleil de la veille, gardé dans le cristal" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le sel d'uranium envoie des rayons invisibles, tout seul, dans le noir, et ils traversent le papier. Laisse passer les jours pour le voir.",
+        b: "Le tiroir est noir, le papier aussi : aucune lumière n'arrive à la plaque. Quelque chose d'autre la traverse. Laisse passer les jours.",
+        c: "C'est ce que Becquerel croyait d'abord ! Mais la plaque noircit pareil sans aucun soleil. Laisse passer les jours, puis compare.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Attendre dans le noir",
+        figure: paillasse({ matiere: { mode: "plaque" }, curseur: JOURS, alt: "La même paillasse. Jour après jour, la plaque développée noircit, sauf sous la croix de cuivre, qui reste blanche." }),
+        texte: "Traîne les jours : la plaque noircit sous le sel d'uranium, dans le noir complet, et la croix de cuivre posée entre les deux y laisse son ombre blanche. Quelque chose sort du sel, traverse le papier noir, mais pas le cuivre. En 1896, Henri Becquerel développe ainsi une plaque oubliée dans un tiroir.",
+      },
+      {
+        bouton: "Comparer",
+        figure: paillasse({ matiere: { mode: "plaque" }, curseur: JOURS, reglages: [SELS, LUMIERES], alt: "La paillasse, avec deux réglages : le sel d'uranium ou de cuisine, le tiroir ou le soleil." }),
+        texte: "Au soleil ou dans le noir, la plaque noircit pareil : ce n'est pas la lumière du jour que le sel aurait gardée. Avec du sel de cuisine, rien. C'est l'uranium qui rayonne, tout seul, sans arrêt. Marie Curie appellera cela la radioactivité.",
+      },
+    ],
+    aRefaire: "Pas d'uranium à la maison, et c'est tant mieux. Refais plutôt le principe avec la lumière : pose une clé sur une feuille de papier de couleur, au soleil derrière une fenêtre, pendant une semaine. Enlève la clé : son ombre est restée dessinée.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Noircis la plaque à plus de 75 %, sans une seule minute de soleil. Lâche la glissière.",
+        figure: paillasse({
+          matiere: { mode: "plaque" }, curseur: JOURS, reglages: [SELS, LUMIERES],
+          objectif: { corps: "j", mode: "arreter", reglages: { sel: 1, lumiere: 0 }, mesure: { cle: "noirci", min: 75 } },
+          alt: "La paillasse de la plaque, la glissière des jours et les deux réglages.",
+        }),
+        reussi: "Oui : trois jours de tiroir sous l'uranium suffisent. Pas besoin de soleil : l'uranium rayonne tout seul, c'est ce que Becquerel a compris le 1ᵉʳ mars 1896.",
+        rate: "Il faut le sel d'uranium, le tiroir, et assez de jours.",
+      },
+      {
+        type: "nombre",
+        consigne: "Becquerel range sa plaque le 26 février 1896 et la développe le 1ᵉʳ mars. Combien de jours est-elle restée dans le tiroir ? Attention, 1896 est bissextile.",
+        attendu: 4,
+        unite: "jours",
+        reussi: "Oui : du 26 février au 1ᵉʳ mars, il y a le 27, le 28, le 29, puis le 1ᵉʳ : quatre jours. Une année bissextile a un 29 février.",
+        rate: "Compte les nuits une à une : du 26 au 27, au 28, au 29 février (1896 est bissextile), puis au 1ᵉʳ mars.",
+        indices: {
+          "3": "Tu as oublié le 29 février : 1896 est une année bissextile.",
+          "5": "Compte les nuits plutôt que les jours écrits : du 26 au 27, au 28, au 29, au 1ᵉʳ mars.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On chauffe le sel d'uranium, on le dissout dans l'eau, on le broie en poudre. Rayonne-t-il encore ?",
+        reponses: [
+          { id: "a", texte: "Non : on a détruit ce qui rayonnait" },
+          { id: "b", texte: "Oui, autant qu'avant" },
+          { id: "c", texte: "Seulement si on le remet au soleil" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Rien de tout cela ne touche ce qui rayonne : le cœur des atomes d'uranium. Chauffé, dissous ou broyé, il rayonne autant.",
+          b: "Oui. C'est ce que Marie Curie a montré : le rayonnement vient du cœur de chaque atome d'uranium, que ni la chaleur, ni l'eau, ni le pilon ne touchent.",
+          c: "Le soleil n'y est pour rien : l'uranium rayonne dans le noir le plus complet. Et chauffé, dissous ou broyé, il rayonne autant.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La radioactivité", texte: "Certains atomes, comme l'uranium, envoient des rayons tout seuls, sans arrêt. La chaleur, l'eau, la lumière n'y changent rien." },
+      { mot: "Becquerel et les Curie", texte: "1896 : Becquerel découvre les rayons de l'uranium. 1898 : Marie et Pierre Curie trouvent le polonium et le radium, et le mot. Prix Nobel 1903, pour eux trois." },
+      { mot: "Un rayon qui traverse", texte: "Le papier noir ne l'arrête pas, le cuivre si. Ce rayon invisible passe là où la lumière est arrêtée." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  coeur3: {
+    accroche: [
+      "Le fer de ton sang, le calcium de tes os, l'or d'une bague : ces atomes sont bien plus vieux que la Terre.",
+      "Ils n'ont pas toujours existé : au tout début, l'univers n'avait presque que de l'hydrogène et de l'hélium.",
+      "Où les autres ont-ils été fabriqués ?",
+    ],
+    figure: paillasse({ matiere: { mode: "etoile" }, curseur: { ...JOURS, nom: "la chaleur" }, alt: "Dans le ciel noir, une étoile vue en coupe, comme un oignon ; à côté, la liste de ses couches. En bas, une glissière : la température au cœur, de 10 millions à 3 milliards de degrés." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Au cœur des étoiles, qui collent les petits noyaux" },
+        { id: "b", texte: "Dans le sol de la Terre, sous la pression" },
+        { id: "c", texte: "Ils ont toujours existé" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Au cœur des étoiles, il fait assez chaud pour coller des petits noyaux en plus gros. Chauffe le cœur pour voir naître les atomes.",
+        b: "La Terre n'est pas assez chaude pour fabriquer des atomes : il faut des millions de degrés. C'est au cœur des étoiles que ça se passe. Chauffe-le.",
+        c: "Seuls l'hydrogène et l'hélium datent du début. Les autres ont été fabriqués plus tard, au cœur des étoiles. Chauffe-le pour voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chauffer le cœur",
+        figure: paillasse({ matiere: { mode: "etoile" }, curseur: { ...JOURS, nom: "la chaleur" }, alt: "Le Soleil en coupe. À 15 millions de degrés, une couche d'hélium apparaît au centre ; vers 100 millions, du carbone et de l'oxygène." }),
+        texte: "Traîne la température du cœur : à 15 millions de degrés, l'hydrogène se colle en hélium, ce que fait le Soleil aujourd'hui. Vers 100 millions, l'hélium se colle en carbone et en oxygène. Le Soleil n'ira jamais plus loin : il finira en naine blanche de carbone.",
+      },
+      {
+        bouton: "Prendre une géante",
+        figure: paillasse({ matiere: { mode: "etoile" }, curseur: { ...JOURS, nom: "la chaleur" }, reglages: [ETOILES], alt: "L'étoile, avec un réglage : le Soleil ou une géante. La géante empile ses couches jusqu'au fer, puis explose." }),
+        texte: "Une étoile vingt fois plus lourde que le Soleil chauffe bien plus : néon, magnésium, silicium, et enfin du fer au cœur, à 3 milliards de degrés. Le fer ne donne plus d'énergie en fusionnant : le cœur s'effondre, et l'étoile explose en supernova, semant ses atomes dans l'espace.",
+      },
+      {
+        bouton: "Remonter jusqu'à toi",
+        figure: POUSSIERES,
+        texte: "Ces poussières ont formé de nouveaux nuages, puis le Soleil et la Terre, il y a 4,6 milliards d'années. Le carbone de tes cellules et le fer de ton sang viennent d'étoiles mortes avant le Soleil. L'or vient de collisions d'étoiles éteintes, plus rares encore.",
+      },
+    ],
+    aRefaire: "Sur un paquet de lentilles ou de riz, cherche dans le tableau des valeurs nutritives le fer, le calcium ou le magnésium. Chacun de ces atomes a été fabriqué au cœur d'une étoile, il y a plus de cinq milliards d'années.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fabrique du fer.",
+        figure: paillasse({
+          matiere: { mode: "etoile" }, curseur: { ...JOURS, nom: "la chaleur" }, reglages: [ETOILES],
+          objectif: { corps: "j", mode: "passer", mesure: { cle: "paliers", min: 5 } },
+          alt: "L'étoile en coupe, la glissière de la température et le réglage de l'étoile.",
+        }),
+        reussi: "Oui : seule une géante chauffe assez son cœur pour aller jusqu'au fer, à 3 milliards de degrés. Après le fer, plus rien à gagner : elle explose, et ses atomes partent dans l'espace.",
+        rate: "Le Soleil ne chauffe pas assez. Prends une géante, et monte la température jusqu'au bout.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le Soleil a 4,6 milliards d'années ; l'univers, 13,8 milliards. Quel âge avait l'univers à la naissance du Soleil, en milliards d'années ?",
+        attendu: 9.2,
+        tolerance: 0.05,
+        unite: "milliards",
+        reussi: "Oui : 13,8 − 4,6 = 9,2 milliards d'années. Bien des étoiles avaient eu le temps de naître, de fabriquer leurs atomes et d'exploser avant lui.",
+        rate: "Le Soleil est né longtemps après le début de l'univers : cherche l'écart entre les deux âges.",
+        indices: {
+          "18.4": "Tu as additionné. Le Soleil est né après le début de l'univers : soustrais son âge.",
+          "3": "Tu as divisé. Cherche l'écart entre les deux âges : une soustraction.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. À la fin de sa vie, quand il aura brûlé tout son hydrogène, le Soleil fabriquera-t-il de l'or ?",
+        reponses: [
+          { id: "a", texte: "Oui, tout au bout de sa vie" },
+          { id: "b", texte: "Non : il s'arrêtera au carbone et à l'oxygène" },
+          { id: "c", texte: "Oui, en explosant" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le Soleil n'est pas assez lourd : son cœur ne dépassera jamais 100 millions de degrés. Il s'arrêtera au carbone et à l'oxygène. Pour l'or, il faut des étoiles éteintes qui se percutent.",
+          b: "Oui. Trop léger pour chauffer davantage, il finira en naine blanche de carbone et d'oxygène, sans exploser. L'or naît de collisions d'étoiles éteintes, bien plus violentes.",
+          c: "Le Soleil n'explosera pas : il est trop léger pour une supernova. Il finira doucement, en naine blanche de carbone et d'oxygène.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fusion", texte: "Au cœur des étoiles, des petits noyaux se collent en plus gros : l'hydrogène en hélium, l'hélium en carbone… jusqu'au fer pour les plus grosses." },
+      { mot: "La supernova", texte: "Une étoile géante dont le cœur de fer s'effondre explose, et disperse dans l'espace les atomes qu'elle a fabriqués." },
+      { mot: "Poussières d'étoiles", texte: "L'hydrogène et l'hélium datent des premières minutes de l'univers. Tous les autres atomes de ton corps ont été fabriqués dans des étoiles mortes avant le Soleil." },
     ],
   },
 };

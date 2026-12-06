@@ -17,9 +17,11 @@
   LES ÉTAPES DU COLLÈGE (6 décembre 2026) se jouent une par une, dès que leur fiche est
   écrite et inscrite dans FICHES_DU_COLLEGE (moule.js). Les autres, et celles du lycée,
   restent en construction même quand leur carte est écrite : leur carte attend, de dos.
-  Sur deux îles, elles se glissent ENTRE deux étapes qui se jouent (« Pousser, tirer » : la
-  1 puis la 7 ; « Le cœur de l'atome » : la 2 seulement). Le sentier les enjambe : voir
-  sansLesChantiers(), en bas.
+  Sur une île, elles se glissent ENTRE deux étapes qui se jouent (« Pousser, tirer » : la 4 et
+  la 9, du lycée). Le sentier les enjambe : voir sansLesChantiers(), en bas. L'ordre de jeu est
+  celui des numéros : sur « Le cœur de l'atome », la 1 (Becquerel, du collège) s'ouvre la
+  première depuis le 10 décembre 2026, avant la 2 (les dés, du primaire), comme la 2 de
+  « Pousser, tirer » vient avant sa 7.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */

@@ -1,12 +1,9 @@
 /*
   ÎLE « LE CŒUR DE L'ATOME » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du lycée, encore en construction : seulement leur résumé. Les deux du collège
+  (coeur1, coeur3) ont leur fiche depuis le 10 décembre 2026 : elles sont dans coeur.js.
 */
 export const RESUMES = {
-  // Étape 1, « La plaque dans le tiroir »
-  coeur1: "Une plaque photo emballée dans du papier noir, rangée au fond d'un tiroir, un cristal posé dessus. Aucune lumière n'entre. Quand on la développe, elle porte pourtant une tache. Qui a dessiné dans le noir ?",
-  // Étape 3, « Poussières d'étoiles »
-  coeur3: "Le fer de ton sang, le calcium de tes os, l'or d'une bague : ces atomes sont bien plus vieux que la Terre. Où ont-ils été fabriqués ? Remonte leur piste, du plus léger au plus lourd.",
   // Étape 4, « Le noyau trop gros »
   coeur4: "Empile des protons et des neutrons pour bâtir un noyau. Certains tiennent pour toujours, d'autres finissent par se défaire. Trop de l'un, trop de l'autre, ou simplement trop gros ? Cherche où passe la frontière sur la carte des noyaux.",
   // Étape 5, « Trois façons de partir »

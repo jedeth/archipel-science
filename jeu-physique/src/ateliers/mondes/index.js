@@ -2,7 +2,7 @@
   LES MONDES À CURSEUR, BRANCHÉS PAR UNE SEULE PORTE (10 décembre 2026)
   =====================================================================
   La pression et la chaleur (8 et 9 décembre) sont écrites dans atelier.js et Atelier.svelte.
-  Les mondes suivants ont chacun leur fichier, qui dit tout ce que l'atelier doit savoir :
+  Les mondes suivants (le circuit, l'aimant, l'optique, puis la matière) ont chacun leur fichier, qui dit tout ce que l'atelier doit savoir :
 
     monde, nom           : la clé (figure.monde, et la donnée figure[monde] = { mode, … }) ;
     modes                : les modes du monde ;
@@ -17,6 +17,7 @@
     etatDeDepart(r, mode)      (option) : ce qui vit entre deux images ;
     avancer(etat, dt, contexte)(option) : le faire vivre ;
     positionDuCurseur(g, s, mode) (option) : où se prend le curseur, s'il n'est pas sur l'axe ;
+    refaire                    (option) : les réglages qui remettent tout à neuf (un autre mélange) ;
     dessiner(ctx, g, m, o)              : le dessin, avec les outils d'Atelier.svelte.
 
   Le curseur est toujours le premier corps, un disque ; les autres corps ne servent pas.
@@ -24,9 +25,10 @@
 import { CIRCUIT } from "./circuit.js";
 import { AIMANT } from "./aimant.js";
 import { OPTIQUE } from "./optique.js";
+import { MATIERE } from "./matiere.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

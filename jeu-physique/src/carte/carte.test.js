@@ -146,8 +146,8 @@ describe("le monde du jeu", () => {
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
-    for (const nom of ["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1", "zero1", "compas1", "balance1", "coeur2", "mbot1"]) expect(ouvertes, nom).toContain(nom);
-    expect(ouvertes).not.toContain("coeur1");
+    for (const nom of ["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1", "zero1", "compas1", "balance1", "coeur1", "mbot1"]) expect(ouvertes, nom).toContain(nom);
+    expect(ouvertes).not.toContain("coeur2");   // depuis le 10 décembre 2026, l'île s'ouvre sur la 1 (Becquerel, du collège)
   });
 
   it("sur l'île des parenthèses, la forme canonique est un embranchement après la huitième étape", () => {
@@ -584,11 +584,11 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
         if (episode.id !== aJouer[0].id) expect(etats[episode.id], episode.id).toBe("envue");
       }
     }
-    // 94 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
-    // des Formes et de l'île de l'air, plus les 31 du collège qui ont leur fiche (dont les quatre
+    // 101 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
+    // des Formes et de l'île de l'air, plus les 38 du collège qui ont leur fiche (dont les quatre
     // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
-    // Rayon depuis le 10).
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(94);
+    // Rayon et les sept de la Matière depuis le 10).
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(101);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

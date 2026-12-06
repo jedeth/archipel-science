@@ -224,6 +224,7 @@
   function regler(rang, valeur) {
     choix[rang] = valeur;
     if (MONDE !== null) curseur = ajusterLeCurseur(curseur);
+    if (MONDE?.refaire?.includes(figure.reglages[rang].cle)) { construireLeMonde(); return; }
     if (["angle", "vitesse", "distance"].includes(figure.reglages[rang].cle)) construireLeMonde();
   }
 

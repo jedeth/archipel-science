@@ -969,3 +969,47 @@ dernier atelier. Objets ajoutés au matériel : multimètre, clou galvanisé, ch
 téléphone, aimant rond, fil de cuivre, lampe à manivelle. Comptes : 137 étapes du moule,
 143 construites, 199 jouables, 94 sur les dernières îles, 135 à refaire, 138 validables ;
 2 960 essais.
+
+## 32. Le 10 décembre 2026, suite : la Matière au collège, la paillasse
+
+Deuxième île de la commande du jour. « Le grand tri » a cinq étapes du collège (tri7 à tri11,
+pas de lycée) et « Le cœur de l'atome » deux (coeur1, coeur3 ; la 4 et les suivantes sont du
+lycée). Sept fiches, à l'atelier.
+
+**Le monde de la matière** (`src/ateliers/mondes/matiere.js`, ATELIER.md § 3 septies), branché
+par la porte de la veille, sans toucher au reste : sept modes. `distillation` (le bouton de la
+plaque ; la température **s'arrête au palier** de ce qui bout, 78 °C tant qu'il reste de
+l'alcool, 100 °C tant qu'il reste de l'eau ; l'eau salée donne de l'eau douce, le vin de
+l'alcool à 91 %), `saturation` (36 g de sel, 39 à chaud ; 200 g de sucre, 480 à chaud),
+`concentration` (C = m ÷ V, le goût du soda à 100 g/L), `masse` (le bicarbonate dans le
+vinaigre sur la balance : 265,0 g avec le ballon au goulot, 262,4 g sans), `air` (la laine de
+fer qui rouille prend le dioxygène, l'eau monte d'un cinquième en quatre jours), `plaque`
+(Becquerel : la plaque noircit sous l'uranium, au soleil comme dans le noir, avec l'ombre de la
+croix de cuivre ; rien sous le sel de cuisine), `etoile` (la température au cœur, de 10 millions
+à 3 milliards de degrés, et les couches de la fusion ; le Soleil bute à 100 millions et finit
+au carbone, la géante va jusqu'au fer et explose). Nouveauté de la porte : un monde peut dire
+quels réglages remettent tout à neuf (`refaire`) ; changer l'eau salée pour du vin vide le
+verre. Trouvé par les gestes dans Chrome : sans cela, le vin distillait… de l'eau salée.
+
+**Les sept fiches** (`FICHES_DU_COLLEGE` passe à 44) : tri7 (l'eau douce, le vin à 78 °C ;
+2 × 35 = 70 g ; piège du feu deux fois plus fort, 100 °C quand même), tri8 (36 g, le sucre,
+l'eau bouillante ; 180 g ; piège de l'eau ajoutée à une solution saturée), tri9 (40 g/L, le
+volume qui dilue ; défi du soda, 25 g dans 0,25 L ; 20 ÷ 0,5 = 40 ; piège du demi-verre de
+sirop), tri10 (Lavoisier ; 12 + 32 = 44 g ; piège de la bougie ; la loi de Gamp de Harry Potter
+dans la trouvaille ; le résumé de la carte passe du comprimé effervescent au bicarbonate, pour
+coller à l'atelier), tri11 (un cinquième ; 0,21 × 50 = 10,5 m³ ; piège de la chambre fermée,
+le CO₂ avant le manque d'oxygène ; Apollo 13 dans la trouvaille), coeur1 (le tiroir, la croix ;
+du 26 février au 1ᵉʳ mars 1896, bissextile, quatre jours ; piège du sel chauffé, broyé, dissous),
+coeur3 (les paliers, la géante, la poussière jusqu'à la Terre en dessin ; 13,8 − 4,6 = 9,2 ;
+piège de l'or du Soleil). Objets ajoutés : laine de fer, papier de couleur.
+
+**Un point à trancher par Jérôme** : sur « Le cœur de l'atome », l'étape du collège coeur1
+(Becquerel) porte le numéro 1, avant l'étape du primaire coeur2 (les dés). Le jeu suit l'ordre
+des numéros, comme sur « Pousser, tirer » (1, puis 2 du collège, puis 7 du primaire) : l'île
+s'ouvre donc maintenant sur coeur1. Essayé : faire passer le primaire d'abord sur toutes les
+îles changeait aussi l'ordre déjà validé de « Pousser, tirer » ; abandonné. Si Jérôme préfère
+que coeur2 s'ouvre la première, il suffira d'une exception pour cette île.
+
+**Essayé** : `ateliers-matiere.py` (les sept défis ratent avec le mauvais réglage, réussissent
+avec le bon), `jouer_moule.py --dev tri coeur`. Comptes : 144 étapes du moule, 150 construites,
+206 jouables, 101 sur les dernières îles, 142 à refaire, 145 validables.
