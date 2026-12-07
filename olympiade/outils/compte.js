@@ -344,15 +344,15 @@ async function principal() {
     const { date, progression, ajoutAuJournal } = remettreANeuf({ comptes, identifiant, ...fichiers });
     // 1. L'ancienne progression est gardée à côté, telle quelle.
     if (fichiers.progression !== null) {
-      fs.mkdirSync(path.dirname(cheminAvantRemise(identifiant, date)), { recursive: true });
-      fs.writeFileSync(cheminAvantRemise(identifiant, date), fichiers.progression);
+      fs.mkdirSync(path.dirname(cheminAvantRemise(identifiant, date)), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(cheminAvantRemise(identifiant, date), fichiers.progression, { mode: 0o600 });
     }
     // 2. Le journal du jeu : on n'écrit qu'à la fin du fichier, comme le serveur.
-    fs.mkdirSync(path.dirname(cheminJournal(identifiant)), { recursive: true });
-    fs.appendFileSync(cheminJournal(identifiant), ajoutAuJournal);
+    fs.mkdirSync(path.dirname(cheminJournal(identifiant)), { recursive: true, mode: 0o700 });
+    fs.appendFileSync(cheminJournal(identifiant), ajoutAuJournal, { mode: 0o600 });
     // 3. La progression neuve. (Si cette écriture échouait, le jeu serait effacé et
     //    pas l'appli : il suffirait de relancer la commande.)
-    fs.mkdirSync(path.dirname(cheminProgression(identifiant)), { recursive: true });
+    fs.mkdirSync(path.dirname(cheminProgression(identifiant)), { recursive: true, mode: 0o700 });
     ecrireAtomique(cheminProgression(identifiant), JSON.stringify(progression, null, 2));
     console.log(`Le compte ${identifiant} est remis à neuf (${date}).`);
     if (fichiers.progression !== null) console.log(`L’ancienne progression est gardée dans ${cheminAvantRemise(identifiant, date)}.`);

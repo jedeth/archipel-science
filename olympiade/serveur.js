@@ -155,7 +155,10 @@ export function lireComptes(chemin) {
  */
 export function ecrireAtomique(chemin, contenu) {
   const temporaire = `${chemin}.${process.pid}.tmp`;
-  fs.writeFileSync(temporaire, contenu);
+  // 600 : ces fichiers portent des mots de passe hachés, le secret du parent et
+  // les données des enfants. Le chmod couvre un temporaire resté d'un arrêt brutal.
+  fs.writeFileSync(temporaire, contenu, { mode: 0o600 });
+  fs.chmodSync(temporaire, 0o600);
   fs.renameSync(temporaire, chemin);
 }
 
@@ -169,7 +172,7 @@ export function ecrireAtomique(chemin, contenu) {
 export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null }) {
   const cheminComptes = path.join(dossierData, 'comptes.json');
   const dossierProgression = path.join(dossierData, 'progression');
-  fs.mkdirSync(dossierProgression, { recursive: true });
+  fs.mkdirSync(dossierProgression, { recursive: true, mode: 0o700 });
   const cheminProgression = (identifiant) => path.join(dossierProgression, `${identifiant}.json`);
   /** Répond la progression d'un compte telle qu'elle est sur le disque ; un objet vide s'il n'en a pas encore. */
   const envoyerLaProgression = (res, identifiant) => {
@@ -178,11 +181,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.type('json').send(fs.readFileSync(chemin, 'utf8'));
   };
   const dossierDevoirs = path.join(dossierData, 'devoirs');
-  fs.mkdirSync(dossierDevoirs, { recursive: true });
+  fs.mkdirSync(dossierDevoirs, { recursive: true, mode: 0o700 });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
   // Le journal du jeu de sciences (chantier 3) : un fichier par enfant, une ligne par fait.
   const dossierJournal = path.join(dossierData, 'journal');
-  fs.mkdirSync(dossierJournal, { recursive: true });
+  fs.mkdirSync(dossierJournal, { recursive: true, mode: 0o700 });
   const cheminJournal = (compte) => path.join(dossierJournal, `${compte}.jsonl`);
   const lireJournal = (compte) => (fs.existsSync(cheminJournal(compte)) ? fs.readFileSync(cheminJournal(compte), 'utf8') : '');
   const cheminAppareils = path.join(dossierData, 'appareils.json');
@@ -692,7 +695,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (erreur) return res.status(400).json({ erreur });
     const avant = lireJournal(compte);
     const depot = deposer(avant, req.body.faits, compte, new Date(horloge()).toISOString());
-    if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout);
+    if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout, { mode: 0o600 });
     const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
     res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
   });
