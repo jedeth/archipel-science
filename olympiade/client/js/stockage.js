@@ -25,7 +25,7 @@
 // `fetch` et `localStorage` sont injectables : les tests tournent en Node,
 // sans navigateur, avec des versions factices.
 
-import { creerProgression, reunirValidees } from './adaptatif.js';
+import { creerProgression, reunirValidees, neuveDepuis } from './adaptatif.js';
 import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
 import { ENTETE_DU_COMPTE, COMPTE_INCONNU } from './compte-de-la-page.js';
 
@@ -198,6 +198,11 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
    * deux copies qu'on écarte ne les emporte pas avec elle. Si le serveur est
    * le plus récent et qu'il lui en manque (validées sans réseau), on les lui
    * envoie tout de suite, parce que la carte du jeu les lit chez lui.
+   * Une exception, la remise à neuf d'un compte (outils/compte.js, 04/12/2026) :
+   * si le serveur porte une remise à neuf que la copie locale ignore, la copie
+   * locale date d'AVANT. Elle ne gagne pas, même plus récente : poussée, elle
+   * réécrirait sur le serveur tout ce qui vient d'être effacé. Les comptes des
+   * enfants n'ont pas de remise à neuf : pour eux, cette règle ne joue jamais.
    */
   async function charger() {
     const local = lireLocal();
@@ -205,7 +210,8 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     if (!local && !serveur) return creerProgression();
     if (!serveur) return local;
     if (!local) return serveur;
-    if ((local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
+    const localDAvantLaRemise = neuveDepuis(serveur) > neuveDepuis(local);
+    if (!localDAvantLaRemise && (local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
       reunirValidees(local, serveur); // avant l'envoi : le local ne doit pas effacer une étape validée ailleurs
       try { await envoyerEnOrdre(local); } catch { reunirValidees(serveur, local); return serveur; }
       return local;

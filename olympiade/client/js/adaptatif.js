@@ -204,6 +204,26 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
  * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
  * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
  */
+// Un instant comme le langage les écrit : « 2026-12-04T15:00:00.000Z ».
+const FORME_D_UN_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/**
+ * La date de la REMISE À NEUF d'une progression, s'il y en a eu une (04/12/2026).
+ * `outils/compte.js remettre-a-neuf` écrit sur le serveur une progression de premier
+ * lancement et y inscrit sa date, dans le champ `neuveDepuis`. Ce champ dit aux pages :
+ * « ce qui a été validé avant cette date ne compte plus ». Il est fait pour le compte
+ * d'essai ; les comptes des enfants ne l'ont pas, et sans lui rien ne change.
+ * Reçoit : une progression, ou n'importe quoi.
+ * Renvoie : la date (texte ISO), ou '' s'il n'y a pas eu de remise à neuf. Un champ
+ *           abîmé (fichier retouché à la main) vaut '' : on ne retire rien sur la foi
+ *           d'une valeur qu'on ne sait pas lire.
+ */
+export function neuveDepuis(progression) {
+  const date = progression && typeof progression === 'object' ? progression.neuveDepuis : undefined;
+  if (typeof date !== 'string' || !FORME_D_UN_INSTANT.test(date)) return '';
+  return Number.isNaN(Date.parse(date)) ? '' : date; // « 2099-13-45T… » a la forme, mais ce n'est pas une date
+}
+
 /**
  * Réunit les étapes dorées de deux copies de la progression d'un même élève.
  * Pourquoi : la page ne garde qu'UNE progression, et il arrive qu'elle en
@@ -212,6 +232,18 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
  * la copie écartée redevenait grise sur la carte. Avec elle, `validees` ne
  * rétrécit jamais, même d'un appareil à l'autre (relecture de la tranche 18).
  * Une étape présente des deux côtés garde sa date la plus ancienne.
+ *
+ * Une seule exception, la REMISE À NEUF (voir neuveDepuis, juste au-dessus) : si
+ * l'une des deux copies en porte la date, les étapes validées AVANT cette date
+ * ne sont ni reprises ni gardées, et la copie qu'on garde reçoit cette date
+ * (la plus récente des deux). Sans cela, un appareil resté sur une copie d'avant
+ * ramènerait tout ce que la remise à neuf vient d'effacer. Sans date de remise à
+ * neuf, d'un côté comme de l'autre, cette fonction fait exactement ce qu'elle
+ * faisait avant : c'est le cas de tous les comptes des enfants.
+ * (Les dates des étapes viennent de l'horloge de l'appareil, celle de la remise
+ * à neuf de l'horloge du serveur : un appareil qui retarde de quelques minutes
+ * peut perdre une étape validée juste après. C'est accepté pour un compte d'essai.)
+ *
  * Reçoit : progression — celle qu'on garde, modifiée sur place ;
  *          autre — celle qu'on écarte (elle n'est pas modifiée ; n'importe
  *          quoi d'illisible est simplement ignoré).
@@ -222,9 +254,19 @@ export function reunirValidees(progression, autre) {
   if (!estObjet(progression.validees)) progression.validees = {}; // champ absent ou abîmé : on repart d'un objet vide
   const validees = progression.validees;
   const rendues = [];
+  // La remise à neuf la plus récente des deux copies ('' : aucune). Les dates ISO se
+  // comparent comme du texte.
+  const seuil = neuveDepuis(progression) > neuveDepuis(autre) ? neuveDepuis(progression) : neuveDepuis(autre);
+  if (seuil !== '') {
+    progression.neuveDepuis = seuil;
+    for (const [code, date] of Object.entries(validees)) {
+      if (typeof date === 'string' && date < seuil) delete validees[code];
+    }
+  }
   if (!estObjet(autre) || !estObjet(autre.validees)) return rendues;
   for (const [code, date] of Object.entries(autre.validees)) {
     if (typeof date !== 'string') continue; // une date est un texte ISO : le reste ne vient pas de l'appli
+    if (date < seuil) continue; // validée avant la remise à neuf (sans remise à neuf, seuil vaut '' : rien n'est écarté)
     if (!Object.hasOwn(validees, code)) {
       validees[code] = date;
       rendues.push(code);

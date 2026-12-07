@@ -465,3 +465,69 @@ test('un autre 403 reste une panne ordinaire : l’envoi attend', async () => {
   assert.equal(prevenue, 0);
   assert.equal(ls.getItem(CLE_ATTENTE), '1');
 });
+
+// ── La remise à neuf d'un compte (04/12/2026) ───────────────────────────────
+// outils/compte.js écrit sur le serveur une progression neuve, datée dans « neuveDepuis ».
+// Un appareil qui garde une copie d'avant ne doit ni ramener ses étapes dorées, ni
+// réécrire le serveur avec.
+
+/** Ce que l'outil écrit : une progression neuve, remise à neuf à cette date. */
+async function remiseANeuf(date) {
+  const neuve = await creerStockage({ fetch: faireFetch({ serveur: {} }), localStorage: faireLocalStorage(), identifiant: 'eleve' }).charger();
+  return { ...structuredClone(neuve), modifieLe: date, neuveDepuis: date };
+}
+
+test('remise à neuf : une copie locale d’avant ne ramène pas ses étapes dorées', async () => {
+  const etat = { serveur: await remiseANeuf('2026-12-04T15:00:00.000Z') };
+  const ls = faireLocalStorage();
+  ls.setItem(CLE_LOCALE, JSON.stringify({ ...structuredClone(etat.serveur), neuveDepuis: undefined, serie: 7, modifieLe: '2026-12-03T10:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z' } }));
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const chargee = await s.charger();
+  assert.equal(chargee.serie, 0);
+  assert.deepEqual(chargee.validees, {}, 'l’étape dorée d’avant ne revient pas');
+  assert.equal(chargee.neuveDepuis, '2026-12-04T15:00:00.000Z');
+  assert.deepEqual(etat.appels.map((a) => a.methode), ['GET'], 'rien n’est renvoyé au serveur');
+});
+
+test('remise à neuf : une copie locale plus récente, mais qui ignore la remise à neuf, n’écrase pas le serveur', async () => {
+  // La page est restée ouverte sans réseau et a enregistré APRÈS la remise à neuf : son
+  // « modifieLe » est le plus récent. Sans la règle, elle réécrirait tout le serveur.
+  const etat = { serveur: await remiseANeuf('2026-12-04T15:00:00.000Z') };
+  const ls = faireLocalStorage();
+  ls.setItem(CLE_LOCALE, JSON.stringify({ ...structuredClone(etat.serveur), neuveDepuis: undefined, serie: 9, modifieLe: '2099-01-01T00:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z' } }));
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const chargee = await s.charger();
+  assert.equal(chargee.serie, 0, 'c’est la progression neuve du serveur qu’on rend');
+  assert.deepEqual(chargee.validees, {});
+  assert.equal(etat.serveur.serie, 0, 'le serveur n’a pas été réécrit');
+  assert.deepEqual(etat.appels.map((a) => a.methode), ['GET']);
+});
+
+test('remise à neuf : la copie locale qui la connaît garde ses droits (le plus récent gagne, comme avant)', async () => {
+  const etat = { serveur: await remiseANeuf('2026-12-04T15:00:00.000Z') };
+  const ls = faireLocalStorage();
+  // On a rejoué après la remise à neuf, sans réseau : la copie locale porte la même date de remise à neuf.
+  ls.setItem(CLE_LOCALE, JSON.stringify({ ...structuredClone(etat.serveur), serie: 3, modifieLe: '2026-12-04T18:00:00.000Z', validees: { DIST: '2026-12-04T17:30:00.000Z' } }));
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const chargee = await s.charger();
+  assert.equal(chargee.serie, 3);
+  assert.deepEqual(chargee.validees, { DIST: '2026-12-04T17:30:00.000Z' });
+  assert.equal(etat.serveur.serie, 3, 'et elle est poussée au serveur');
+  assert.equal(etat.serveur.neuveDepuis, '2026-12-04T15:00:00.000Z', 'la date de la remise à neuf reste dans le fichier');
+});
+
+test('remise à neuf : la page restée ouverte reprend la progression neuve, sans y reporter ses anciennes étapes', async () => {
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve' });
+  const p = await s.charger();
+  p.validees = { DIST: '2026-11-20T10:00:00.000Z' };
+  await s.enregistrer(p);
+  // L'outil remet le compte à neuf pendant que la page est ouverte.
+  etat.serveur = await remiseANeuf('2099-01-01T00:00:00.000Z');
+  let conflit = null;
+  await s.enregistrer(p).catch((e) => { conflit = e; });
+  assert.ok(conflit instanceof ConflitProgression);
+  assert.deepEqual(conflit.progressionServeur.validees, {});
+  assert.deepEqual(conflit.valideesRendues, [], 'rien à renvoyer : l’étape datait d’avant');
+  assert.equal(conflit.progressionServeur.neuveDepuis, '2099-01-01T00:00:00.000Z');
+});
