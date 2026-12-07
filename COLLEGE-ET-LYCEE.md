@@ -1229,3 +1229,29 @@ Onze essais (3 092 au total), photos `essais/vues/recherche-*.png`, Chrome sans 
 Le frein ; « tambour » dans l'océan → la fiche de l'île ; « frein » depuis l'océan → la carte sur
 L'Étincelle). Suite : « La boîte noire », neuf cartes, le premier lot du lycée.
 
+## 40. Le 12 décembre 2026, nuit : « La boîte noire », les neuf premières cartes du lycée
+
+**Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
+ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même soir) :
+
+- **Neuf cartes** dans `outils/ocean/sources/lycee-1.js`, une par étape « L » de l'île, rangées par
+  `rangerAuLycee` (comme `rangerAuCollege`, niveau « L »), le kit de dessin du primaire, les neuf formes
+  d'humour une fois chacune, deux refs (Animal Crossing sur le portrait, Super Mario sur la parabole ;
+  l'archipel des Courbes en a trois sur vingt-deux cartes). **Deux lignes de plus au verso**, en plus
+  petit, comme il l'a décidé : la **pastille** (une anecdote datée, 190 signes au plus, « à vérifier »
+  quand ce n'est pas recoupé : Dirichlet 1837, Descartes 1637, Archimède, Leibniz 1684, Apollonius et
+  Boyle, Rudolff 1525, Brahmagupta 628, Émilie du Châtelet 1740) et le **pont** (mot pour mot la phrase
+  d'une lanterne de l'étape : les cinq routes du parcours de seconde qui partent de l'île ; quatre cartes
+  n'ont que la pastille). La fabrique recopie `pastille` et `pont` ; `CarteDeLOcean.svelte` les pose
+  dans une case de plus, qui suit la taille du texte.
+- **Les essais** : `ocean.test.js` (268 cartes sur 46 îles, 106 P + 153 C + 9 L ; le niveau « L » admis
+  partout ; un essai pour le lot : l'île entière, la pastille datée, le pont égal à une lanterne de
+  l'étape, l'étape qui reste en construction, jamais de pastille sur une carte d'avant), les comptes dans
+  `registre.test.js`, `moule.test.js`, `planches.test.js` (La boîte noire : deux feuilles), `recherche.test.js`,
+  `jouer_ocean.py`. 3 093 essais.
+- **Ce que le lot ne fait pas encore** (CARTES-POKEMON.md § 2 à 4) : le bandeau de lignée au recto, les
+  étoiles et l'album par rangées, la question de verso qui allume la route, l'image sourcée de la
+  pastille (les pistes : les Institutions de physique d'Émilie du Châtelet, 1740, Internet Archive, pour
+  « La courbe qui raconte »). Ce sont des chantiers d'écran, à faire une fois le lot relu.
+- Photos : `essais/vues/boite-planche.png` (les neuf cartes recto et verso), `boite-carte-*.png`.
+

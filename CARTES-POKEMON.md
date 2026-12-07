@@ -149,6 +149,16 @@ pour le collège :
 Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon premier essai : une
 île entière, neuf lignées, et la boîte noire parle à Côme tout de suite.
 
+## 6 bis. Où l'on en est
+
+- **12 décembre 2026, nuit : le lot 1 est écrit**, `outils/ocean/sources/lycee-1.js`, les neuf cartes de
+  « La boîte noire », avec leur pastille et leur pont au verso (journal § 40). La fabrique et le
+  composant de carte savent les porter ; les essais vérifient le lot. Pas en ligne.
+- Pas encore fait : le bandeau de lignée, les étoiles, l'album par rangées, la question de verso qui
+  allume la route, l'image sourcée. Les images proposées pour ce lot, à choisir par Jérôme : la page de
+  titre des *Institutions de physique* (1740, Internet Archive, `institutionsdeph00duch`), une page de
+  l'*Introductio in analysin infinitorum* d'Euler (1748, Commons ou archive.org, licence à lire).
+
 ## 7. Ce que je demande à Jérôme
 
 1. **Le nom des quatre niveaux** : Base, Niveau 1, Niveau 2, Légendaire, comme le Chimiodex ; ou

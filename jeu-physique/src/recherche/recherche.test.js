@@ -85,6 +85,6 @@ describe("chercher", () => {
     expect(etapes).toHaveLength(Object.keys(EPISODE).length);
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
-    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(259);
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(268);
   });
 });

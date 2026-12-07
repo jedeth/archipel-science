@@ -580,6 +580,9 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 
 ## 9. Les cartes de type Pokémon
 
+Note du 12 décembre 2026, nuit : **le lot 1 est écrit** (`lycee-1.js`, les neuf cartes de « La boîte noire »,
+journal § 40), la proposition ayant été validée point par point par Jérôme le soir même.
+
 La proposition est dans **`CARTES-POKEMON.md`**, à la racine : une notion est une lignée (Base,
 Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calcule depuis la carte
 des notions, la carte du lycée garde le format et les règles des cartes de l'océan et reçoit un

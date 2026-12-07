@@ -42,6 +42,7 @@ const FICHIERS = [
   "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
   "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
   "college-1.js", "college-2.js", "college-3.js", "college-4.js", "college-5.js", "college-6.js", "college-7.js", "college-8.js", "college-9.js", "college-10.js", "college-11.js", "college-12.js", "college-13.js", "college-14.js",
+  "lycee-1.js",   // les cartes du lycée (12 décembre 2026, CARTES-POKEMON.md) : « La boîte noire »
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
@@ -131,6 +132,8 @@ export function fabriquer() {
       const nom = cle + numero;   // le nom de l'étape, comme dans le jeu : « air1 », « parts3 »
       const carte = { etape: nom, ile: cle, numero, niveau, titre: c.t, competence: c.c, forme: c.v, regle: c.r, phrase: c.p };
       if (c.ref) carte.ref = c.ref;   // la référence de culture populaire de la phrase, s'il y en a une (college-2.js, 5 décembre 2026)
+      if (c.pastille) carte.pastille = c.pastille;   // les deux lignes de plus des cartes du lycée (lycee-1.js, 12 décembre 2026) :
+      if (c.pont) carte.pont = c.pont;               // l'anecdote d'histoire datée, et le lien interdisciplinaire, mot pour mot une route
       cartes.push(carte);
       figures.push([nom, c.f]);
     }
@@ -159,7 +162,7 @@ export function fabriquer() {
 
   const textes =
     entete("LES CARTES DE L'OCÉAN : ce que chaque carte dit. Son dessin est dans figures.js.") +
-    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », les Nombres depuis le 4 décembre 2026, les Formes depuis le 5). « forme » : la forme d'humour de sa phrase (voir FORMES).\n// « ref » : l'univers de culture populaire que la phrase convoque, quand elle en convoque un.\n" + liste("CARTES", cartes) +
+    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », les Nombres depuis le 4 décembre 2026, les Formes depuis le 5), et celles du lycée (niveau « L », La boîte noire depuis le 12).\n// « forme » : la forme d'humour de sa phrase (voir FORMES). « pastille » et « pont » : les deux lignes de plus des cartes du lycée.\n// « ref » : l'univers de culture populaire que la phrase convoque, quand elle en convoque un.\n" + liste("CARTES", cartes) +
     "\n// Les formes d'humour : le titre de la case du verso, et sa couleur.\n" +
     `export const FORMES = {\n${Object.entries(formes).map(([k, v]) => `  ${k}: ${ecrire(v)},\n`).join("")}};\n`;
 

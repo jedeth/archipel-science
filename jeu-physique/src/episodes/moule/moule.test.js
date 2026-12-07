@@ -10,7 +10,7 @@ import { ETAPES } from "./contenus/zero.js";
 
 describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
-    expect(CARTES).toHaveLength(259);   // 106 du primaire et 153 du collège (la mer d'école et la mer des machines)
+    expect(CARTES).toHaveLength(268);   // 106 du primaire, 153 du collège (la mer d'école et la mer des machines), 9 du lycée (La boîte noire, 12 décembre 2026)
     expect(SUR_MESURE).toHaveLength(6);
     expect(FICHES_DU_COLLEGE).toHaveLength(72);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre)
     expect(ETAPES_DU_MOULE).toHaveLength(172);

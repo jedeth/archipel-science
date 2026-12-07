@@ -161,6 +161,14 @@
                 <div class="etiquette">{forme.rubrique}</div>
                 <div class="phrase">{carte.phrase}</div>
               </div>
+              <!-- Les cartes du lycée (12 décembre 2026, CARTES-POKEMON.md) : deux lignes de plus, en plus petit.
+                   La pastille, une anecdote d'histoire des sciences datée ; le pont, le lien avec une autre île. -->
+              {#if carte.pastille || carte.pont}
+                <div class="case plus">
+                  {#if carte.pastille}<div class="petite-ligne"><span class="etiquette">Pastille</span><span class="petit">{carte.pastille}</span></div>{/if}
+                  {#if carte.pont}<div class="petite-ligne"><span class="etiquette">Pont</span><span class="petit">{carte.pont}</span></div>{/if}
+                </div>
+              {/if}
               {@render pied()}
             </div>
           </article>
@@ -351,6 +359,11 @@
     border-radius: calc(14 * var(--u));
   }
   .case.sourire { flex: 1; }     /* la case du bas prend la place qui reste */
+  /* Les deux lignes du lycée : plus petites que la règle et la phrase, et elles suivent --corps. */
+  .case.plus { gap: calc(8 * var(--u)); padding-top: calc(10 * var(--u)); padding-bottom: calc(12 * var(--u)); background: #f6efe0; }
+  .petite-ligne { display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+  .petite-ligne .etiquette { font-size: calc(19 * var(--u)); }
+  .petit { font-size: calc(var(--corps, 46) * 0.74 * var(--u)); line-height: 1.25; }
   .case.annonce { border-style: dashed; }
   .etiquette {
     font-size: calc(24 * var(--u));
