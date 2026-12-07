@@ -175,10 +175,9 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | Branche | Contenu | Proposition |
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
-| `origin/conception-claude-web` | `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, absent de main | récupérer le document ou abandonner (gardée en attendant) |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
-Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées.
+Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Aucun worktree ouvert : seul le clone servi existe.
 
@@ -243,7 +242,6 @@ Aucun worktree ouvert : seul le clone servi existe.
 
 **Exploitation**, rapide :
 - ~~sauvegarde planifiée~~, ~~droits 600~~, ~~fusions de `remise-a-neuf` et `tranche-18-l3-registre`~~, ~~ménage des branches sur GitHub~~, ~~écriture en 600 dans `serveur.js`~~ : faits le 07/12 ;
-- `conception-claude-web` : récupérer son document ou l'abandonner ;
 - sort de `/opt/algebre` ;
 - renommage du dépôt en `archipel-science` et archivage de l'ancien dépôt `algebre` sur GitHub ;
 - nom visible (`NOM_APP_PROVISOIRE`).
