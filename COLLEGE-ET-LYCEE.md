@@ -1336,3 +1336,13 @@ stockage local). Entrée « olympiade » dans App.svelte et dans la liste « À 
 (3 117 au total). Une série entière jouée dans Chrome, portrait et paysage, sans erreur. Reste : la
 saisie avec des tuiles sur le téléphone (le clavier suffit pour l'instant), le journal (étape 4).
 
+## 46. Le 14 décembre 2026 : l'Olympiade, les exercices de fonctions
+
+**Jérôme** : « on fera la mise en ligne après l'étape 3, vas-y ». L'étape 3, **faite** : `src/olympiade/fonctions.js`,
+douze gabarits (image, antécédent, lecture d'une image et des antécédents sur la courbe, variations, sommet,
+parité, signe d'une affine, signe d'un produit, fonction de référence, nombre de solutions, le modèle de
+freinage), chacun avec sa courbe dessinée par le petit repère (`MiniRepere.svelte` sait maintenant tracer
+des fonctions JavaScript et des droites y = k), ses erreurs connues, sa notion. L'écran de l'Olympiade
+choisit le domaine d'après le nom de l'écran (`olympiade-fonctions`) ; entrée dans la liste. Quatre
+essais de plus (`latexDuTrinome`, cent graines par gabarit, les calculs, une série). `OLYMPIADE.md` § 2 bis.
+

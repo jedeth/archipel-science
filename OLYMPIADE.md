@@ -44,13 +44,39 @@ Les coordonnées tirées sont des entiers entre −6 et 6 : les réponses sont d
 des tiers ou des racines, toujours exactes. Chaque gabarit porte la clé de la notion de la carte des
 notions qu'il entraîne (`coordonnees-vecteur`, `colinearite`, `milieu-distance-repere`…).
 
+## 2 bis. Les douze gabarits de fonctions (étape 3, 13 décembre 2026)
+
+« L'Olympiade · les fonctions », ou `#olympiade-fonctions`. La figure de chaque exercice dessine la
+courbe (une fonction JavaScript échantillonnée par le petit repère, sans Giac), parfois une droite
+horizontale y = k en pointillés et les points à lire.
+
+| Gabarit | Ce qu'on demande | Réponse | Erreurs connues |
+|---|---|---|---|
+| fct-image | f(x0) pour f(x) = ax² + bx + c | nombre | (−3)² pris pour −9 ; (ax)² au lieu de ax² |
+| fct-antecedent | le nombre d'image k par une affine | nombre (fraction) | le signe de b en isolant x ; f(k) calculé à la place |
+| fct-lecture-image | f(x0) lu sur la courbe | nombre | l'abscisse donnée pour l'image |
+| fct-lecture-antecedents | les antécédents de k lus sur la courbe et la droite y = k | choix | l'image, le sommet, un seul des deux |
+| fct-variations | sur quel intervalle la parabole est croissante | choix | le sens inversé ; un intervalle lu sur l'axe des y |
+| fct-extremum | les coordonnées du sommet | couple | x et y échangés ; le signe de l'abscisse |
+| fct-parite | paire, impaire, ni l'une ni l'autre (x², x³, 1/x, x² + x, |x|, x³ + x) | choix | f(−x) expliqué |
+| fct-signe-affine | où f(x) ≥ 0 pour une affine | choix | le sens selon le signe de a ; le signe du zéro |
+| fct-tableau-signes | où (x − p)(x − q) ≤ 0 | choix | l'extérieur ; les zéros pris pour leurs opposés |
+| fct-reference | de quelle fonction est cette courbe (x², x³, 1/x, √x, |x|) | choix | les cinq courbes rappelées |
+| fct-nombre-de-solutions | combien de solutions à f(x) = k, sur la courbe | nombre (0, 1, 2) | la position de la droite expliquée |
+| fct-modele | la distance de freinage d(v) = v²/100 | nombre | le carré oublié ; la division par 10 |
+
+Les notions de la carte touchées : `image-antecedent`, `courbe-d-une-fonction`, `resolution-graphique`,
+`variations`, `parite-fonction`, `tableau-de-signes`, `fonction-carre-inverse`, `modeliser-par-une-fonction`.
+Le même moule, les mêmes essais (cent graines par gabarit), le même écran : `Olympiade.svelte` choisit
+le domaine d'après le nom de l'écran (`olympiade`, `olympiade-fonctions`).
+
 ## 3. Comment c'est fait
 
 | Fichier | Rôle |
 |---|---|
 | `jeu-physique/src/olympiade/hasard.js` | le générateur à graine de l'exerciseur (mulberry32), avec `point()` pour un point entier |
 | `src/olympiade/gabarits.js` | le moule : `fabriquerItem(gabarit, graine, mode)`, les choix d'un QCM, le jugement sans Giac (QCM, oui/non), la commande de l'écart pour Giac, la série de dix (`fabriquerUneSerie`), le bilan |
-| `src/olympiade/vecteurs.js` | les douze gabarits |
+| `src/olympiade/vecteurs.js`, `fonctions.js` | les douze gabarits de vecteurs, les douze de fonctions (`latexDuTrinome` écrit ax² + bx + c proprement) |
 | `src/olympiade/gabarits.test.js` | treize essais : cent graines par gabarit, les erreurs différentes de l'attendu, les séries reproductibles |
 | `src/olympiade/MiniRepere.svelte` | la figure d'un exercice (points, vecteurs, segments), image seule |
 | `src/olympiade/Olympiade.svelte` | l'écran de la série |
@@ -66,7 +92,7 @@ scratchpad de la session (une série entière, QCM et saisie, portrait et paysag
 
 ## 4. La suite
 
-L'étape 3, les gabarits de fonctions (sur le repère) ; l'étape 4, les trois portes et la page de
+L'étape 4, les trois portes et la page de
 chapitre, où le journal note les séries ; puis les droites, les nombres réels, et le portage de
 l'algèbre du collège. Plus tard, le chantier que Jérôme a demandé le 13 décembre : une génération
 d'exercices plus réflexive, puis interdisciplinaire, au-delà du QCM.

@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
 import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
+import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
 
 describe("le hasard à graine", () => {
@@ -135,5 +136,59 @@ describe("une série", () => {
   it("fait son bilan", () => {
     const bilan = bilanDUneSerie([{ gabarit: "a", nom: "A", juste: true }, { gabarit: "a", nom: "A", juste: false }, { gabarit: "b", nom: "B", juste: true }]);
     expect(bilan).toEqual({ justes: 2, total: 3, parGabarit: { a: { nom: "A", justes: 1, total: 2 }, b: { nom: "B", justes: 1, total: 1 } } });
+  });
+});
+
+describe("les gabarits de fonctions", () => {
+  it("écrivent un trinôme en LaTeX sans 1x ni + −3", () => {
+    expect(latexDuTrinome(1, -3, 1)).toBe("x^2-3x+1");
+    expect(latexDuTrinome(-2, 0, 5)).toBe("-2x^2+5");
+    expect(latexDuTrinome(0, 1, -4)).toBe("x-4");
+    expect(latexDuTrinome(0, -1, 0)).toBe("-x");
+    expect(latexDuTrinome(0, 0, 0)).toBe("0");
+  });
+
+  it("sont douze, avec une notion connue, et fabriquent cent items bien formés chacun, avec une courbe à dessiner", () => {
+    expect(GABARITS_FONCTIONS).toHaveLength(12);
+    expect(new Set(GABARITS_FONCTIONS.map((g) => g.id)).size).toBe(12);
+    for (const g of GABARITS_FONCTIONS) {
+      expect(NOTIONS[g.notion], g.id).toBeDefined();
+      for (let graine = 1; graine <= 100; graine++) {
+        const item = fabriquerItem(g, graine);
+        expect(item.enonce, g.id).toMatch(/[?.]$/);   // une question, ou une consigne (« Calcule f(3). »)
+        expect(item.figure.courbes.length, g.id).toBeGreaterThanOrEqual(1);
+        expect(typeof item.figure.courbes[0].f, g.id).toBe("function");
+        expect(Number.isFinite(item.figure.courbes[0].f(2)), g.id).toBe(true);
+        for (const e of item.erreurs) expect(texteDe(e.valeur), g.id + " " + e.code).not.toBe(texteDe(item.attendu));
+        if (item.mode === "qcm") {
+          expect(item.choix.filter((c) => c.juste), g.id).toHaveLength(1);
+          expect(new Set(item.choix.map((c) => texteDe(c.reponse))).size, g.id).toBe(item.choix.length);
+        }
+      }
+    }
+  });
+
+  it("calculent juste : image, antécédent, sommet, signe, modèle", () => {
+    const image = GABARIT_FONCTION["fct-image"].construire({ a: 2, b: -3, c: 1, x0: -3 });
+    expect(image.attendu).toEqual(nombre(28));
+    expect(texteDe(image.erreurs[0].valeur)).toBe("-8");          // (−3)² pris pour −9
+    const ant = GABARIT_FONCTION["fct-antecedent"].construire({ a: 2, b: 1, k: 6 });
+    expect(ant.attendu).toEqual(nombre("5/2"));
+    expect(GABARIT_FONCTION["fct-extremum"].construire({ a: 1, s: 2, v: -3 }).attendu).toEqual(couple(2, -3));
+    const signe = GABARIT_FONCTION["fct-signe-affine"].construire({ a: -2, b: 3 });
+    expect(signe.attendu.texte).toBe("]−∞ ; 3/2]");
+    const produit = GABARIT_FONCTION["fct-tableau-signes"].construire({ p: -3, q: 2 });
+    expect(produit.attendu.texte).toBe("[-3 ; 2]");
+    expect(produit.enonce).toContain("(x + 3)(x - 2)");
+    expect(GABARIT_FONCTION["fct-modele"].construire({ v: 130 }).attendu).toEqual(nombre(169));
+    expect(GABARIT_FONCTION["fct-nombre-de-solutions"].construire({ s: 0, v: 1, k: -1 }).attendu).toEqual(nombre(0));
+    const lecture = GABARIT_FONCTION["fct-lecture-antecedents"].construire({ s: 1, d: 2, v: -1 });
+    expect(lecture.attendu.texte).toBe("-1 et 3");
+  });
+
+  it("une série de fonctions se fabrique comme une série de vecteurs", () => {
+    const serie = fabriquerUneSerie(GABARITS_FONCTIONS, 31);
+    expect(serie).toHaveLength(10);
+    expect(new Set(serie.map((i) => i.gabarit)).size).toBe(10);
   });
 });

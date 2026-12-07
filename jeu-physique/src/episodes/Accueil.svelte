@@ -164,6 +164,12 @@
     <span class="resume">Coordonnées, somme, produit par un nombre, milieu, distance, centre de gravité, alignement, parallélogramme. En QCM ou en tapant la réponse ; Giac corrige exactement et nomme l'erreur quand il la connaît.</span>
     <span class="jouer">S'entraîner</span>
   </button>
+  <button class="carte" onclick={() => auChoisir("olympiade-fonctions")}>
+    <span class="numero">L'Olympiade · les fonctions</span>
+    <span class="titre">Une série de dix exercices</span>
+    <span class="resume">Image, antécédent, lecture sur la courbe, variations, sommet, parité, signe d'une affine et d'un produit, les cinq fonctions de référence, un modèle. La courbe est dessinée ; Giac corrige.</span>
+    <span class="jouer">S'entraîner</span>
+  </button>
   <button class="carte" onclick={() => auChoisir("a1")}>
     <span class="numero">Station A1 · prototype</span>
     <span class="titre">Le film image par image</span>

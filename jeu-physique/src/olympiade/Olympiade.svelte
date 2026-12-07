@@ -6,7 +6,8 @@
   figure dans un petit repère, une réponse en QCM ou tapée, une correction exacte par Giac, le
   nom de l'erreur quand elle est connue, et le bilan à la fin.
 
-      <Olympiade auQuitter={…} />
+      <Olympiade auQuitter={…} nom="olympiade" />           (les vecteurs)
+      <Olympiade auQuitter={…} nom="olympiade-fonctions" /> (les fonctions, 13 décembre 2026, étape 3)
 
   RÉPONDRE
     qcm     : on touche un choix ;
@@ -26,11 +27,19 @@
   import MiniRepere from "./MiniRepere.svelte";
   import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, messageDe, texteDe, latexDe, ecart, ecartNul, enEcritureGiac } from "./gabarits.js";
   import { GABARITS_VECTEURS } from "./vecteurs.js";
+  import { GABARITS_FONCTIONS } from "./fonctions.js";
 
-  let { auQuitter } = $props();
+  // nom : l'écran demandé (« olympiade » pour les vecteurs, « olympiade-fonctions » pour les fonctions).
+  // etapeDeDepart : ce qui suit le tiret dans l'adresse (« #olympiade-fonctions » donne « fonctions »).
+  let { auQuitter, nom = "olympiade", etapeDeDepart = null } = $props();
 
   const CLE = "jeu-physique:olympiade:v1";
-  const DOMAINE = { cle: "vecteurs", nom: "Les vecteurs", gabarits: GABARITS_VECTEURS };
+  const DOMAINES = {
+    olympiade: { cle: "vecteurs", nom: "Les vecteurs", gabarits: GABARITS_VECTEURS },
+    "olympiade-fonctions": { cle: "fonctions", nom: "Les fonctions", gabarits: GABARITS_FONCTIONS },
+  };
+  const CLE_DU_DOMAINE = nom === "olympiade" && etapeDeDepart ? "olympiade-" + etapeDeDepart : nom;
+  const DOMAINE = DOMAINES[CLE_DU_DOMAINE] ?? DOMAINES.olympiade;
 
   // ---- L'état d'une série ----
   let graine = $state(Math.floor(Math.random() * 4294967295));
