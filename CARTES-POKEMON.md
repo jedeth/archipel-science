@@ -72,6 +72,25 @@ Une seule ligne, parce qu'un verso de 70 × 98 mm porte déjà la règle (jusqu'
 phrase (jusqu'à 200) : les deux à la fois ne tiendraient qu'en corps minuscule. La pastille et
 le pont alternent sur une île, comme les formes d'humour alternent : un essai le vérifie.
 
+**L'image sourcée.** Les premières îles l'avaient, l'océan l'a perdue : la carte souvenir des
+épisodes du ressort porte une image d'histoire des sciences, sourcée (la planche des ressorts de
+Hooke, 1678 ; l'horloge de Huygens, 1673, Gallica ; Alan Bean sur la chaise oscillante de Skylab,
+NASA, 1973 ; la page du *Sidereus Nuncius* où Galilée voit les quatre lunes, Smithsonian ; le
+paragraphe où Young nomme l'énergie, Wellcome, 1807 ; le pendule au clou des *Discorsi*, 1638).
+La règle du cadrage (`CADRAGE.md` § 2) : **sources libres seulement** (Wikimedia Commons, Gallica,
+Science Museum Group, Arts et Métiers, Wellcome Collection, Smithsonian, Museo Galileo, NASA), un
+registre des crédits tenu avant toute intégration (`jeu-physique/CREDITS-IMAGES.md` : auteur,
+source, licence, adresse), et **c'est la licence de la numérisation qui compte, pas l'âge de
+l'œuvre**. Les cartes du primaire et du collège n'ont que des dessins. Pour le lycée, ajouté le
+12 décembre sur la demande de Jérôme : **quand la pastille a son image, la carte la porte**. Sur
+l'écran, l'image avec sa légende et son crédit, au verso, sous la pastille, comme la carte
+souvenir du ressort. En carton, une petite reproduction au verso ; le dessin du recto reste le
+dessin. Les scénarios des lignes gardent des pistes non intégrées à reprendre : le spectre de
+HCl d'Imes (1919), les *Institutions de physique* d'Émilie du Châtelet (1740), la tablette
+Plimpton 322, le plan incliné à clochettes du musée Galilée, la planche de 's Gravesande.
+Chaque image a sa ligne dans le registre avant d'entrer ; une pastille sans image reste une
+pastille. L'essai vérifie que toute image citée par une carte a sa ligne au registre.
+
 **Les étoiles.** Le Chimiodex a des points (les doublets liants) parce que la chimie les compte.
 Ici, une carte porte des étoiles, une par niveau : une pour une carte de base, quatre pour une
 légendaire. L'album compte les étoiles par archipel, pas de score, pas de note (les deux
@@ -143,3 +162,7 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
 6. **Ce que la carte du lycée ne fait pas** : pas de « condition » ni de « coût » comme dans le
    Chimiodex (on ne verrouille rien, règle absolue), pas de combat, pas d'échange. Si Jérôme veut
    du jeu entre cartes (une partie à deux avec les lignées), c'est un chantier à part, après.
+7. **Les images sourcées** (ajouté le 12 décembre) : la pastille porte son image quand il y en a
+   une, au verso avec sa légende et son crédit, sous la règle du registre des crédits ; d'accord ?
+   Et qui cherche : je propose les images, Jérôme choisit, comme pour la planche de Hooke le
+   18 novembre (trois numérisations proposées, une retenue).

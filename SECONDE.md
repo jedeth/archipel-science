@@ -585,4 +585,7 @@ Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calc
 des notions, la carte du lycée garde le format et les règles des cartes de l'océan et reçoit un
 bandeau de lignée au recto et une ligne de plus au verso, la **pastille** (l'anecdote du chapitre,
 l'étymologie) ou le **pont** (la route, le lien interdisciplinaire), jamais les deux. Des étoiles,
-pas de score. 49 cartes du lycée pour la seconde, en six lots. Six décisions pour Jérôme, § 7.
+pas de score ; et, depuis la demande de Jérôme du 12 décembre, **l'image sourcée** d'histoire des
+sciences quand la pastille en a une, sous la règle des premières îles (sources libres, registre des
+crédits `CREDITS-IMAGES.md`). 49 cartes du lycée pour la seconde, en six lots. Sept décisions pour
+Jérôme, § 7.
