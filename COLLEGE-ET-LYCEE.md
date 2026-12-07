@@ -1201,3 +1201,18 @@ lanternes sur les îles de l'océan ». **Fait et poussé, PAS en ligne** (il vo
   coeur2) ne fait pas de lanterne. **Reste** : la fiche d'une île qui montre ses voisines (NOTIONS.md
   § 6), et des ponts à écrire pour les îles à une seule lanterne.
 
+## 38. Le 12 décembre 2026, soir : les lanternes en ligne, les réponses de Jérôme
+
+**Mise en ligne des lanternes** sur son accord (« ok mets les lanternes en ligne ») : `npm run build`
+dans le clone servi sur main `f370d4e`, empreinte de `dist/index.html` identique dans le conteneur.
+Tout ce qui est sur main est en ligne.
+
+**Ses réponses aux questions de `CARTES-POKEMON.md` § 7** (écrites sous chaque question) : les niveaux
+comme le Chimiodex ; pastille **et** pont au verso, en plus petit ; les étoiles, oui, et la question
+de verso réussie allume la route ; la lignée calculée, oui ; premier lot « La boîte noire », la
+seconde en maths d'abord ; la SNT en attente, moins prioritaire ; les images sourcées, oui, il
+choisit parmi mes propositions ; il ne connaît pas la source des anecdotes « à vérifier », à moi de
+les recouper. **Demande nouvelle : un moteur de recherche interne à l'application** (`NOTIONS.md`
+§ 6, point 4). Reste à placer dans l'ordre : les fiches du collège manquantes et le moteur de
+recherche, par rapport aux cartes de « La boîte noire ».
+

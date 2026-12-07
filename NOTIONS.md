@@ -126,6 +126,9 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
    troisième couche.
 4. **L'outil « on arrive avec une question, un parcours est proposé »** : une recherche dans
    la carte (`cherche`, puis `avantTout`), avec ou sans IA pour lire la question. Plus tard.
+   **12 décembre 2026, Jérôme : « il faut un moteur de recherche interne à cette appli ».** Premier
+   pas : une recherche dans l'application même (titres, résumés, notions, cartes, îles), sans
+   serveur ni IA ; l'outil de la question en sera la suite. Chantier à placer dans l'ordre.
 5. Les cartes du **collège** : archipel par archipel, un par semaine, en commençant par celui
    que Jérôme choisit. Les étapes du collège ont maintenant leurs notions : c'est ce qui dit
    lesquelles vont ensemble.

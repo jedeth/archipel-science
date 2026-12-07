@@ -2,7 +2,8 @@
 
 > 12 décembre 2026. Proposition pour les cartes du lycée, écrite après la préparation de la seconde
 > (`SECONDE.md`), sur la demande de Jérôme (« tu passeras à la conception des parcours en détail et
-> des cartes de type Pokémon »). **État : proposition, à valider. Aucun code.** Ce document dit d'où
+> des cartes de type Pokémon »). **État : validée par Jérôme le 12 décembre au soir, point par point
+> (§ 7, les réponses sont écrites sous chaque question). Aucun code encore.** Ce document dit d'où
 > l'idée vient, ce qu'une carte de lycée porterait, comment elle se joue, et ce qu'il reste à
 > décider. Les références qu'il réunit sont toutes déjà notées ailleurs (§ 1) : il ne les redit
 > pas, il les branche.
@@ -60,17 +61,18 @@ lignée, trois petits ronds (la carte d'avant, celle-ci, celle d'après), avec l
 lettres. Pas de personnage de fiction dessiné : la ref reste dans le texte, c'est la règle.
 
 **Au verso** : la règle (avec sa formule : KaTeX est déjà dans le jeu, et l'imprimé la porte
-aussi), puis la phrase d'humour, comme aujourd'hui ; puis **une ligne de plus, et une seule**, au
-choix dans la source :
+aussi), puis la phrase d'humour, comme aujourd'hui ; puis **deux lignes de plus, en plus petit**
+(décision de Jérôme du 12 décembre : les deux, pas l'une ou l'autre) :
 
 | La ligne | Ce qu'elle dit | D'où elle vient | Exemple |
 |---|---|---|---|
 | **la pastille** | une date, un nom, un calcul ou une idée ; ou l'étymologie du mot | le champ `histoire` du chapitre du parcours, les pastilles étymologiques ; rien sans vérification, « à vérifier » reste écrit tant que ce n'est pas recoupé | « 1761 : Joseph Black nomme chaleur latente ce que la glace absorbe en silence. 334 kJ par kilogramme : 80 fois un degré. » |
 | **le pont** | le lien interdisciplinaire, en une ligne : la même idée vue d'une autre île | une route du parcours ou un pont de `ponts.js`, mot pour mot | « Vu de la carte au trésor : la vitesse est une flèche, et doubler la vitesse, c'est multiplier le vecteur par 2. » |
 
-Une seule ligne, parce qu'un verso de 70 × 98 mm porte déjà la règle (jusqu'à 330 signes) et la
-phrase (jusqu'à 200) : les deux à la fois ne tiendraient qu'en corps minuscule. La pastille et
-le pont alternent sur une île, comme les formes d'humour alternent : un essai le vérifie.
+Un verso de 70 × 98 mm porte déjà la règle (jusqu'à 330 signes) et la phrase (jusqu'à 200) :
+les deux lignes de plus seront en corps plus petit, et chacune courte (140 signes au plus, un
+essai le vérifie). Une carte peut n'avoir que l'une des deux quand l'autre n'existe pas (pas de
+route pour cette étape, pas d'anecdote datée) ; jamais aucune.
 
 **L'image sourcée.** Les premières îles l'avaient, l'océan l'a perdue : la carte souvenir des
 épisodes du ressort porte une image d'histoire des sciences, sourcée (la planche des ressorts de
@@ -152,13 +154,20 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
 1. **Le nom des quatre niveaux** : Base, Niveau 1, Niveau 2, Légendaire, comme le Chimiodex ; ou
    primaire, collège, lycée, au large, comme l'océan. Je penche pour les mots du Chimiodex sur la
    carte (c'est la ref du jeu) et ceux de l'océan dans l'album.
+   **Réponse : comme le Chimiodex.**
 2. **Une ligne de plus au verso, pastille ou pont, jamais les deux** : d'accord, ou les deux en
    plus petit ?
+   **Réponse : les deux, en plus petit** (§ 3 corrigé).
 3. **Les étoiles** : oui ou non ; et la question de verso réussie allume-t-elle la route ?
+   **Réponse : oui, et oui** : une question de verso réussie allume la lanterne de la carte, même
+   si l'autre étape n'est pas traversée.
 4. **La lignée calculée** depuis la carte des notions, avec une clé à la main seulement là où elle
    hésite : d'accord ?
+   **Réponse : oui.**
 5. **Le premier lot** : « La boîte noire » (9 cartes, Côme), ou « Le tambour » (une île de
    physique, pour voir la pastille d'histoire à l'œuvre : Galilée et le canon de Montlhéry) ?
+   **Réponse : La boîte noire.** Et « la seconde en maths d'abord » : les lots de maths avant ceux
+   de physique-chimie.
 6. **Ce que la carte du lycée ne fait pas** : pas de « condition » ni de « coût » comme dans le
    Chimiodex (on ne verrouille rien, règle absolue), pas de combat, pas d'échange. Si Jérôme veut
    du jeu entre cartes (une partie à deux avec les lignées), c'est un chantier à part, après.
@@ -166,3 +175,9 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
    une, au verso avec sa légende et son crédit, sous la règle du registre des crédits ; d'accord ?
    Et qui cherche : je propose les images, Jérôme choisit, comme pour la planche de Hooke le
    18 novembre (trois numérisations proposées, une retenue).
+   **Réponse : oui.** Les anecdotes marquées « à vérifier » : Jérôme n'en connaît pas la source,
+   c'est à moi de les recouper avant qu'elles entrent dans une carte.
+8. **L'ordre des chantiers** (réponse du 12 décembre) : la SNT attend, moins prioritaire ; les
+   cartes du lycée commencent par les maths ; les 22 fiches du collège que les parcours traversent
+   restent à placer dans l'ordre. Et une demande nouvelle : **un moteur de recherche interne à
+   l'application** (voir `NOTIONS.md` § 6, point 4).
