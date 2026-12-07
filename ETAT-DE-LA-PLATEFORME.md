@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 07/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ».
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -11,7 +11,7 @@ Il **remplace `VUE-D-ENSEMBLE.md`** (arrêté au 19/11) comme carte d'entrée du
 
 Tous les chiffres sont **recalculés depuis le code** de `main` (`9abe1a4`) ou relevés sur le serveur le 07/12/2026. Ils ne sont pas recopiés des journaux.
 
-> ⚠️ **Dates.** Le journal `COLLEGE-ET-LYCEE.md`, ainsi que `OLYMPIADE.md`, `REPERE.md`, `CARTES-POKEMON.md`, `olympiade/docs/routes.md` et des commentaires du code parlent du « 8 au 14 décembre ». Ces dates sont fausses : tout ce travail a eu lieu du **05 au 07/12/2026**. Seul `git log` fait foi pour les dates.
+> ⚠️ **Dates.** Les documents parlaient du « 8 au 14 décembre » pour du travail fait du **05 au 07/12/2026**. Ils ont été corrigés le 07/12 (date du commit de chaque ligne). Restent fausses : 163 mentions dans les **commentaires du code** et les messages de commit. Seul `git log` fait foi pour les dates.
 
 ---
 
@@ -174,13 +174,14 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 
 | Branche | Contenu | Proposition |
 |---|---|---|
-| `remise-a-neuf` (+ `bascule-faite`, qu'elle contient) | la commande `compte.js remettre-a-neuf test`, et la mise à jour de `UN-SEUL-DEPOT.md` et `REPRISE.md` (« la bascule est faite ») | **fusionner** (65 commits de retard, conflits possibles) ou abandonner, sur décision |
+| `remise-a-neuf` | la commande `compte.js remettre-a-neuf test` (et le commit de `bascule-faite`, déjà repris sur main le 07/12) | **fusionner** (65 commits de retard, conflits possibles) ou abandonner, sur décision |
+| `bascule-faite` | sa mise à jour de `UN-SEUL-DEPOT.md` et `REPRISE.md` est **reprise sur main** le 07/12 (cherry-pick) | supprimer |
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `tranche-18-l3-registre` (dans `/opt/algebre`, ancien dépôt) | 2 commits de documentation | fusionner par `git merge -X subtree=olympiade`, ou abandonner |
 | `origin/conception-claude-web` | `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, absent de main | récupérer le document ou abandonner |
 | `origin/essai-3d` | ancien essai three.js, remplacé depuis | supprimer |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
-| 17 branches locales et ≈ 40 distantes **déjà fusionnées** | épisodes, lignes, îles, Chimiodex… | **supprimer** (ménage sans risque) |
+| ≈ 40 branches distantes **déjà fusionnées** | épisodes, lignes, îles, Chimiodex… | **supprimer** sur GitHub (sans risque). Les 17 locales sont supprimées depuis le 07/12 |
 
 Aucun worktree ouvert : seul le clone servi existe.
 
@@ -196,10 +197,10 @@ Aucun worktree ouvert : seul le clone servi existe.
    Le dossier `journal/` du serveur est **vide** : aucun dépôt du jeu n'a eu lieu depuis la mise en service du 04/12. Les 234 étapes et les 286 cartes n'ont donc été parcourues par aucun enfant.
 2. **Rien n'est validé.** Le registre des cartes validées est vide. Les contenus du moule, des ateliers et des cartes du lycée sont tous « à valider par Jérôme ».
 3. **La production de contenu a pris de l'avance sur la validation**, d'environ 300 cartes et 200 étapes en une semaine. Chaque nouvelle séance ajoute du contenu non relu.
-4. **Les données des enfants n'ont qu'un exemplaire.** `outils/sauvegarde.sh` existe, mais **aucune tâche planifiée ne le lance**. `/opt/algebre/data` n'a **aucune copie hors du serveur** : les sauvegardes S3 de Molina ne le prennent pas, seul le snapshot disque hebdomadaire de Scaleway le contient.
-5. **Sécurité.** `comptes.json` et `appareils.json` sont lisibles par tous les comptes du serveur (644). Le premier contient le **secret TOTP du parent en clair**. Passer en 600 est un geste d'une minute.
+4. ✅ **Sauvegarde : réglé le 07/12.** `/opt/molina/scripts/backup.sh` archive chaque nuit à 2 h `/opt/algebre/data` (`/opt/molina/backups/archipel_*.tar.gz`, en 600, 30 gardées) et l'envoie sur Object Storage (`scw-s3:molina-backups/archipel/`, 30 jours). Un échec déclenche l'alerte critique ; `check-backups.sh` vérifie chaque matin que la dernière a moins de 25 h. Essayé le 07/12 : restauration depuis S3 identique aux données. `outils/sauvegarde.sh` reste inutilisé.
+5. ✅ **Droits : réglé le 07/12.** `/opt/algebre/data` est passé en 750 (molina et root seuls), `comptes.json` et `appareils.json` en 600. Le serveur réécrit ces fichiers par renommage et ils repassent en 644 à chaque écriture, mais le dossier en 750 les protège. Pour que les fichiers eux-mêmes restent en 600, il faudrait corriger l'écriture dans `olympiade/serveur.js` (l. 157) puis reconstruire le conteneur, sur accord de Jérôme. Le secret TOTP du parent reste en clair dans `comptes.json`.
 6. **Pas d'intégration continue.** Les ≈ 3 800 essais ne tournent qu'à la main.
-7. **Documentation en retard.** Plusieurs en-têtes disent encore « pas en ligne » ou « proposition » : `UN-SEUL-DEPOT.md`, `olympiade/REPRISE.md`, `OLYMPIADE.md`, `REPERE.md`, `CARTE.md`, `EPISODES-*.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`. Les dates des journaux sont décalées (voir l'avertissement en tête).
+7. ✅ **Documentation : remise d'aplomb le 07/12.** Les dates des documents sont corrigées, `UN-SEUL-DEPOT.md` et `REPRISE.md` disent que la bascule est faite, et les en-têtes périmés (`OLYMPIADE.md`, `REPERE.md`, `CARTE.md`, `EPISODES-*.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`, `PARCOURS-OSCILLATEUR.md`, `EPISODE-6-PENDULE.md`, `VUE-D-ENSEMBLE.md`) portent une note datée. Reste `olympiade/REPRISE.md`, en retard sur le reste (tranche 11, chiffres d'essais).
 8. **Routes de l'appli à auditer** (`olympiade/docs/routes.md`) :
    - `client/` est servi en entier ;
    - `/index.html` est une seconde adresse de la page des exercices ;
@@ -244,10 +245,10 @@ Aucun worktree ouvert : seul le clone servi existe.
 ## 8. Décisions qui attendent Jérôme
 
 **Exploitation**, rapide :
-- sauvegarde planifiée des données ;
-- `comptes.json` et `appareils.json` en 600 ;
+- ~~sauvegarde planifiée~~ et ~~droits 600~~ : faits le 07/12 ;
 - fusionner ou abandonner `remise-a-neuf` et `tranche-18-l3-registre` ;
-- ménage des branches fusionnées ;
+- supprimer les branches déjà fusionnées sur GitHub, et `bascule-faite`, `essai-3d`, `conception-claude-web` ;
+- correctif d'écriture en 600 dans `serveur.js` (reconstruction du conteneur) ;
 - sort de `/opt/algebre` ;
 - renommage du dépôt en `archipel-science` et archivage de l'ancien dépôt `algebre` sur GitHub ;
 - nom visible (`NOM_APP_PROVISOIRE`).
@@ -282,11 +283,7 @@ Aucun worktree ouvert : seul le clone servi existe.
 
 Par ordre de priorité :
 
-1. **Mettre l'existant à l'abri.** Moins d'une heure en tout :
-   - sauvegarde de nuit de `/opt/algebre/data`, vers S3 comme Molina ;
-   - droits 600 ;
-   - fusionner ou abandonner les branches en suspens, puis faire le ménage ;
-   - corriger les en-têtes et les dates des documents.
+1. **Mettre l'existant à l'abri.** Fait le 07/12 : sauvegarde de nuit, droits, branches locales, documents. Restent les décisions de Jérôme sur les branches non fusionnées et le ménage sur GitHub.
 2. **Faire jouer les enfants avant d'ajouter du contenu.**
    - Rattacher l'appareil de Lélio et ceux de Côme et Saul, vérifier qu'un dépôt du journal arrive bien sur le serveur.
    - Faire travailler Côme sur S'entraîner et Réviser (vecteurs).

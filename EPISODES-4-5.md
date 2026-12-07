@@ -3,6 +3,9 @@
 Rédigé le 19 novembre 2026, pendant que Jérôme était hors ligne.
 État : **proposition, à valider par Jérôme.** Ce document ne contient aucun code et n'en autorise aucun (règle du cadrage : « aucun code sans feu vert de Jérôme »).
 
+> **Note du 07/12/2026** : les épisodes 4, 5a et 5b sont codés et en ligne (île « Le ressort ») ; plusieurs valeurs restent marquées « à valider » dans le code. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ## Résumé en dix lignes
 
 1. **Épisode 4, « Les lunes de Jupiter »** : le ressort vertical de 4 N/m, 100 g, lâché à 4 cm ; à côté, un disque vertical de rayon 4 cm dont l'ombre tombe sur un mur. À 1,007 tour par seconde, ombre et masse restent ensemble.

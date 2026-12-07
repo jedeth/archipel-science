@@ -2,7 +2,7 @@
 
 > 7 décembre 2026. L'étape 1 du plan de l'Olympiade de seconde (page
 > https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp, sept réponses « oui » de Jérôme le même jour), et le
-> « mini GeoGebra maison » demandé le 2 décembre. **Fait, pas en ligne.** Un outil, pas une étape :
+> « mini GeoGebra maison » demandé le 2 décembre. **Fait, en ligne depuis le 7 décembre 2026.** Un outil, pas une étape :
 > rien n'est noté dans le journal du joueur.
 
 ## 1. Ce que le joueur voit

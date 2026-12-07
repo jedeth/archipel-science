@@ -2,7 +2,7 @@
 
 > 7 décembre 2026. L'étape 2 du plan de l'Olympiade de seconde (page
 > https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp, validé par Jérôme) : les exercices de vecteurs,
-> dans le jeu, corrigés par Giac. **Fait, pas en ligne.** Le brief de l'exerciseur de l'appli de la
+> dans le jeu, corrigés par Giac. **Fait, en ligne depuis le 7 décembre 2026.** Le brief de l'exerciseur de l'appli de la
 > famille (`olympiade/docs/brief-exerciseur-algebre.md`) est amendé sur deux points, décidés le
 > 7 décembre : Giac devient le moteur exact, et la saisie au clavier est permise puisqu'il la lit.
 
