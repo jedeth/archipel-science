@@ -778,7 +778,7 @@ essais. Objet « pèse-personne » ajouté au matériel.
 **Pas en ligne** : Jérôme a dit qu'on mettrait en ligne la prochaine fois (La chute et Le
 ciel attendent ensemble). Îles suivantes dans l'ordre proposé : L'air, Le chaud.
 
-## 29. Le 8 décembre 2026 : « Le poids de l'air » au collège, le monde de la pression
+## 29. Le 6 décembre 2026 : « Le poids de l'air » au collège, le monde de la pression
 
 Jérôme : « passe à L'air, mise en ligne la prochaine fois ». L'île est une île d'avant
 l'océan (ses résumés sont dans `carte/episodes.js`, ses pictos dans `carte/pictos.js`, déjà
@@ -847,7 +847,7 @@ doublon « pèse-personne » retiré d'`objets.js`.
 **Pas en ligne** : La chute, Le ciel et L'air attendent ensemble la mise en ligne, sur
 l'accord de Jérôme. Île suivante dans l'ordre proposé : Le chaud.
 
-## 30. Le 9 décembre 2026 : « Le chaud et le froid » au collège, le monde de la chaleur
+## 30. Le 6 décembre 2026 : « Le chaud et le froid » au collège, le monde de la chaleur
 
 Jérôme : « passe au Chaud, mise en ligne la prochaine fois ». L'île a ses quatre fiches du
 primaire dans `contenus/chaud.js` et ses résumés dans `carte/iles/chaud.js` et
@@ -908,7 +908,7 @@ Objets ajoutés au matériel : cuillère en bois, congélateur.
 sur l'accord de Jérôme. Îles suivantes dans l'ordre proposé : L'étincelle (circuit, aimant,
 rayon), la matière, puis les Nombres.
 
-## 31. Le 10 décembre 2026 : L'étincelle et Le rayon au collège, trois mondes d'un coup
+## 31. Le 6 décembre 2026 : L'étincelle et Le rayon au collège, trois mondes d'un coup
 
 Jérôme : « passe à l'étincelle puis la matière puis les nombres et la mise en ligne ensuite ».
 L'étincelle, c'est « Le circuit » (six étapes du collège, circuit4 à circuit9) et « L'aimant »
@@ -916,7 +916,7 @@ L'étincelle, c'est « Le circuit » (six étapes du collège, circuit4 à circu
 été annoncé avec elle. Douze fiches, toutes à l'atelier.
 
 **L'atelier a appris trois mondes, et une façon de les ranger.** `Atelier.svelte` dépassait
-1 200 lignes avec la pression et la chaleur écrites dedans. Les mondes du 10 décembre vivent
+1 200 lignes avec la pression et la chaleur écrites dedans. Les mondes du 6 décembre vivent
 chacun dans son fichier de `src/ateliers/mondes/` (`circuit.js`, `aimant.js`, `optique.js`),
 qui dit tout : modes, réglages, nombres et bornes, mesures, axe, crans, état entre deux
 images, dessin. `mondes/index.js` les range dans `MONDES_A_CURSEUR` ; `atelier.js` les
@@ -970,7 +970,7 @@ téléphone, aimant rond, fil de cuivre, lampe à manivelle. Comptes : 137 étap
 143 construites, 199 jouables, 94 sur les dernières îles, 135 à refaire, 138 validables ;
 2 960 essais.
 
-## 32. Le 10 décembre 2026, suite : la Matière au collège, la paillasse
+## 32. Le 6 décembre 2026, suite : la Matière au collège, la paillasse
 
 Deuxième île de la commande du jour. « Le grand tri » a cinq étapes du collège (tri7 à tri11,
 pas de lycée) et « Le cœur de l'atome » deux (coeur1, coeur3 ; la 4 et les suivantes sont du
@@ -1014,7 +1014,7 @@ que coeur2 s'ouvre la première, il suffira d'une exception pour cette île.
 avec le bon), `jouer_moule.py --dev tri coeur`. Comptes : 144 étapes du moule, 150 construites,
 206 jouables, 101 sur les dernières îles, 142 à refaire, 145 validables.
 
-## 33. Le 10 décembre 2026, fin : les Nombres au collège, les mathématiques à l'atelier
+## 33. Le 6 décembre 2026, fin : les Nombres au collège, les mathématiques à l'atelier
 
 Troisième et dernier archipel de la commande. Six îles, vingt-trois étapes du collège : « Les
 parts du gâteau » (parts6 à 8), « Sous zéro » (zero5 à 7), « La même recette » (recette4 à 8),
@@ -1059,7 +1059,7 @@ ligne d'un coup : La chute, Le ciel, L'air, Le chaud (§ 27 à 30), L'étincelle
 (§ 31), la Matière (§ 32) et les Nombres (§ 33). Reste à trancher avec Jérôme : « Le cœur de
 l'atome » qui s'ouvre sur coeur1 (§ 32).
 
-## 34. Le 11 décembre 2026 : « La balance » au collège, le monde de la balance
+## 34. Le 6 décembre 2026 : « La balance » au collège, le monde de la balance
 
 **Décision de Jérôme** sur le point laissé ouvert au § 32 : « garde coeur1 en premier ». « Le cœur
 de l'atome » continue de s'ouvrir sur coeur1 (Becquerel, collège), avant coeur2 (les dés,
@@ -1109,7 +1109,7 @@ Comptes : 172 étapes du moule, 178 construites, 234 jouables, 106 sur les derni
 l'océan, 170 à refaire, 173 validables ; 3 016 essais. **Pas en ligne** : la mise en ligne
 attend l'accord de Jérôme.
 
-## 35. Le 11 décembre 2026, soir : la seconde, en maths d'abord
+## 35. Le 6 décembre 2026, soir : la seconde, en maths d'abord
 
 **Demande de Jérôme** : « Laisse le robot de côté et prépare toutes les routes, îles et parcours du
 niveau lycée pour la seconde en commençant par les maths. Je regarderai demain matin. » Fait et
@@ -1138,7 +1138,7 @@ Comptes : 3 050 essais. Photos : `essais/vues/seconde-*.png`. **À décider par 
 des étapes du lycée, l'affichage de la classe, l'ordre des chantiers (cartes de seconde, fiches du
 collège manquantes, physique-chimie), et le nom de l'île.
 
-## 36. Le 12 décembre 2026 : la seconde en physique-chimie, les parcours en détail, les cartes de type Pokémon
+## 36. Le 7 décembre 2026 : la seconde en physique-chimie, les parcours en détail, les cartes de type Pokémon
 
 **Demande de Jérôme** : « continue avec la physique-chimie de seconde. Tu passeras à la conception des
 parcours en détail et des cartes de type Pokémon. N'oublie pas les références dont on a parlé à
@@ -1174,7 +1174,7 @@ sentier le contourne par deux coudes (`GDG*GDG*`). **À décider par Jérôme** 
 `CARTES-POKEMON.md` § 7, l'ordre des lots de cartes du lycée, la SNT (trois îles sans île), et
 toujours la mise en ligne des lots de la balance et de la seconde.
 
-## 37. Le 12 décembre 2026, suite : les lanternes des îles de l'océan
+## 37. Le 7 décembre 2026, suite : les lanternes des îles de l'océan
 
 **Jérôme** a remarqué que les ponts entre étapes, visibles sur les premières îles, avaient disparu
 depuis le primaire. Exact : les 28 liens écrits à la main n'avaient pas bougé, mais aucune des 46
@@ -1201,7 +1201,7 @@ lanternes sur les îles de l'océan ». **Fait et poussé, PAS en ligne** (il vo
   coeur2) ne fait pas de lanterne. **Reste** : la fiche d'une île qui montre ses voisines (NOTIONS.md
   § 6), et des ponts à écrire pour les îles à une seule lanterne.
 
-## 38. Le 12 décembre 2026, soir : les lanternes en ligne, les réponses de Jérôme
+## 38. Le 7 décembre 2026, soir : les lanternes en ligne, les réponses de Jérôme
 
 **Mise en ligne des lanternes** sur son accord (« ok mets les lanternes en ligne ») : `npm run build`
 dans le clone servi sur main `f370d4e`, empreinte de `dist/index.html` identique dans le conteneur.
@@ -1216,7 +1216,7 @@ les recouper. **Demande nouvelle : un moteur de recherche interne à l'applicati
 § 6, point 4). Reste à placer dans l'ordre : les fiches du collège manquantes et le moteur de
 recherche, par rapport aux cartes de « La boîte noire ».
 
-## 39. Le 12 décembre 2026, soir : le moteur de recherche
+## 39. Le 7 décembre 2026, soir : le moteur de recherche
 
 **Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
 ligne** : `RECHERCHE.md` à la racine. Un bouton « Chercher » sur la carte et dans l'océan, un panneau,
@@ -1229,7 +1229,7 @@ Onze essais (3 092 au total), photos `essais/vues/recherche-*.png`, Chrome sans 
 Le frein ; « tambour » dans l'océan → la fiche de l'île ; « frein » depuis l'océan → la carte sur
 L'Étincelle). Suite : « La boîte noire », neuf cartes, le premier lot du lycée.
 
-## 40. Le 12 décembre 2026, nuit : « La boîte noire », les neuf premières cartes du lycée
+## 40. Le 7 décembre 2026, nuit : « La boîte noire », les neuf premières cartes du lycée
 
 **Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
 ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même soir) :
@@ -1255,9 +1255,9 @@ ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même
   « La courbe qui raconte »). Ce sont des chantiers d'écran, à faire une fois le lot relu.
 - Photos : `essais/vues/boite-planche.png` (les neuf cartes recto et verso), `boite-carte-*.png`.
 
-**Mise en ligne du 12 décembre 2026, fin de soirée**, sur l'accord de Jérôme (« ok mets en ligne le moteur de recherche et la boîte noire ») : `npm run build` dans le clone servi sur main `3e338de`, empreinte de `dist/index.html` identique dans le conteneur. Le moteur de recherche, les neuf cartes de « La boîte noire » et les lanternes de l'océan sont en ligne sous https://algebre.etabl-ia.fr/jeu-physique/.
+**Mise en ligne du 7 décembre 2026, fin de soirée**, sur l'accord de Jérôme (« ok mets en ligne le moteur de recherche et la boîte noire ») : `npm run build` dans le clone servi sur main `3e338de`, empreinte de `dist/index.html` identique dans le conteneur. Le moteur de recherche, les neuf cartes de « La boîte noire » et les lanternes de l'océan sont en ligne sous https://algebre.etabl-ia.fr/jeu-physique/.
 
-## 41. Le 13 décembre 2026 : lot 2 des cartes du lycée, Les Ondes et la Lumière
+## 41. Le 7 décembre 2026 : lot 2 des cartes du lycée, Les Ondes et la Lumière
 
 **Jérôme** : « ok passe au lot 2 des cartes, Les Ondes ». Fait et poussé, **pas en ligne**.
 `outils/ocean/sources/lycee-2.js` : les neuf cartes du lycée de l'archipel (Le tambour 5 : le tic-tac, le
@@ -1274,10 +1274,10 @@ sin 50° ÷ 1,5 = sin 31°, l'angle limite du verre 42°, 170 m aller-retour en 
 Comptes : 279 cartes sur 47 îles (106 P, 155 C, 18 L) ; `planches.test.js` : Le rayon a douze cartes, deux
 feuilles. 3 093 essais. Photos : `essais/vues/ondes-*.png`. Reste : les mêmes chantiers d'écran qu'au § 40.
 
-**Mise en ligne du lot 2, le 13 décembre 2026**, sur l'accord de Jérôme (« ok mets le lot 2 en ligne et passe au
+**Mise en ligne du lot 2, le 7 décembre 2026**, sur l'accord de Jérôme (« ok mets le lot 2 en ligne et passe au
 lot 3 ») : `npm run build` dans le clone servi sur main `159d04c`, empreinte identique dans le conteneur.
 
-## 42. Le 13 décembre 2026, suite : lot 3 des cartes du lycée, Les Nombres et L'Inconnue
+## 42. Le 7 décembre 2026, suite : lot 3 des cartes du lycée, Les Nombres et L'Inconnue
 
 Fait et poussé, **pas en ligne**. `outils/ocean/sources/lycee-3.js` : les sept étapes du lycée que le parcours
 de seconde en maths traverse sur ces deux archipels : Sous zéro (« Entre deux crochets », les intervalles ;
@@ -1294,10 +1294,10 @@ et Euler 1768, Frege 1879. Quatre ponts (les routes), trois cartes n'ont que la 
 cartes (106 P, 155 C, 25 L) ; Sous zéro, Le côté du carré, La même recette et Le robot passent à deux feuilles
 à imprimer. 3 093 essais. Photos : `essais/vues/lot3-*.png`.
 
-**Mise en ligne du lot 3, le 13 décembre 2026**, sur l'accord de Jérôme : `npm run build` dans le clone servi sur main
+**Mise en ligne du lot 3, le 7 décembre 2026**, sur l'accord de Jérôme : `npm run build` dans le clone servi sur main
 `7175745`, empreinte identique dans le conteneur. Les 286 cartes sont en ligne.
 
-## 43. Le 13 décembre 2026 : retour à l'exerciseur, la direction suivante
+## 43. Le 7 décembre 2026 : retour à l'exerciseur, la direction suivante
 
 **Jérôme**, après la mise en ligne du lot 3 : Côme doit pouvoir **s'entraîner et réviser le cours**. On a
 divergé vers les parcours et les contenus ; maintenant qu'il y a beaucoup de contenus, on reprend le
@@ -1307,7 +1307,7 @@ application (les calculs de factorisation, `olympiade/`, `docs/brief-exerciseur-
 programme de maths de seconde**, en commençant par les fonctions ; un exerciseur qui génère des exercices
 et s'enrichit des contenus de l'océan. Rien n'est commencé : il revient pour en discuter l'usage normal.
 
-## 44. Le 13 décembre 2026 : le plan de l'Olympiade de seconde, et le repère
+## 44. Le 7 décembre 2026 : le plan de l'Olympiade de seconde, et le repère
 
 **Le plan** (page https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp) : reprendre l'entraînement au calcul
 et l'étendre à la seconde. Faits lus : l'exerciseur `olympiade/` ne corrige pas avec Giac (moteur maison,
@@ -1325,7 +1325,7 @@ Vecteurs : A, B, C posés sur la grille, AB, longueur, milieu, droite (AB) en ca
 AB + AC, colinéarité, centre de gravité. Tout vérifié dans Chrome, sans erreur, en portrait et en paysage.
 3 104 essais.
 
-## 45. Le 13 décembre 2026, nuit : l'Olympiade, les exercices de vecteurs
+## 45. Le 7 décembre 2026, nuit : l'Olympiade, les exercices de vecteurs
 
 **Jérôme** : « c'est bon, continue ». L'étape 2 du plan, **faite et poussée, pas en ligne** :
 `OLYMPIADE.md`, `src/olympiade/` : le hasard à graine repris de l'exerciseur, le moule des gabarits
@@ -1336,7 +1336,7 @@ stockage local). Entrée « olympiade » dans App.svelte et dans la liste « À 
 (3 117 au total). Une série entière jouée dans Chrome, portrait et paysage, sans erreur. Reste : la
 saisie avec des tuiles sur le téléphone (le clavier suffit pour l'instant), le journal (étape 4).
 
-## 46. Le 14 décembre 2026 : l'Olympiade, les exercices de fonctions
+## 46. Le 7 décembre 2026 : l'Olympiade, les exercices de fonctions
 
 **Jérôme** : « on fera la mise en ligne après l'étape 3, vas-y ». L'étape 3, **faite** : `src/olympiade/fonctions.js`,
 douze gabarits (image, antécédent, lecture d'une image et des antécédents sur la courbe, variations, sommet,
@@ -1346,7 +1346,7 @@ des fonctions JavaScript et des droites y = k), ses erreurs connues, sa notion. 
 choisit le domaine d'après le nom de l'écran (`olympiade-fonctions`) ; entrée dans la liste. Quatre
 essais de plus (`latexDuTrinome`, cent graines par gabarit, les calculs, une série). `OLYMPIADE.md` § 2 bis.
 
-## 47. Le 14 décembre 2026 : les trois portes et la page de chapitre
+## 47. Le 7 décembre 2026 : les trois portes et la page de chapitre
 
 **Jérôme** : « étape 4 ok ». **Faite** : l'application s'ouvre sur trois portes, Explorer, S'entraîner,
 Réviser (`src/portes/Portes.svelte`), avec « reprendre la carte » et le repère en raccourcis. Derrière
@@ -1356,10 +1356,10 @@ de l'Olympiade, le repère), réviser (les règles des cartes du chapitre dans l
 pont, la petite histoire, les séries jouées). Le journal note chaque série finie (`serie-olympiade`,
 `sur = vecteurs:7/10`), et la page du chapitre les relit. La carte a un bouton « Accueil » ; un outil
 ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **En ligne** le
-14 décembre : Jérôme a lancé lui-même le `npm run build` dans le clone servi (commit `d678780`), les
+7 décembre : Jérôme a lancé lui-même le `npm run build` dans le clone servi (commit `d678780`), les
 étapes 1 à 4 sont en ligne, le conteneur sert le même `index.html` que le build.
 
-## 48. Le 14 décembre 2026 : les enfants arrivent sur l'Archipel-science
+## 48. Le 7 décembre 2026 : les enfants arrivent sur l'Archipel-science
 
 **Jérôme** : après la connexion, ses enfants doivent arriver sur l'Archipel-science (les trois
 portes), pas sur l'ancienne page des exercices ; idem quand il regarde leur écran depuis sa page ;
@@ -1374,5 +1374,5 @@ retour. Essayé de bout en bout dans Chrome sur un serveur d'essai (élève : co
 carte → ← Exercices → `/exercices` ; parent : `/parent` → voir son écran → portes avec la
 progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 essais côté appli (deux
 nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
-**En ligne côté appli** : Jérôme a reconstruit le conteneur le 14 décembre (sain, nouvelles routes
+**En ligne côté appli** : Jérôme a reconstruit le conteneur le 7 décembre (sain, nouvelles routes
 servies), puis lancé le `npm run build` du jeu : tout est en ligne, raccourci des portes compris.

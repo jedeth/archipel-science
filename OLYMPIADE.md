@@ -1,10 +1,10 @@
 # L'Olympiade : s'entraîner, dans le jeu
 
-> 13 décembre 2026. L'étape 2 du plan de l'Olympiade de seconde (page
+> 7 décembre 2026. L'étape 2 du plan de l'Olympiade de seconde (page
 > https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp, validé par Jérôme) : les exercices de vecteurs,
 > dans le jeu, corrigés par Giac. **Fait, pas en ligne.** Le brief de l'exerciseur de l'appli de la
 > famille (`olympiade/docs/brief-exerciseur-algebre.md`) est amendé sur deux points, décidés le
-> 13 décembre : Giac devient le moteur exact, et la saisie au clavier est permise puisqu'il la lit.
+> 7 décembre : Giac devient le moteur exact, et la saisie au clavier est permise puisqu'il la lit.
 
 ## 1. Ce que le joueur voit
 
@@ -44,7 +44,7 @@ Les coordonnées tirées sont des entiers entre −6 et 6 : les réponses sont d
 des tiers ou des racines, toujours exactes. Chaque gabarit porte la clé de la notion de la carte des
 notions qu'il entraîne (`coordonnees-vecteur`, `colinearite`, `milieu-distance-repere`…).
 
-## 2 bis. Les douze gabarits de fonctions (étape 3, 13 décembre 2026)
+## 2 bis. Les douze gabarits de fonctions (étape 3, 7 décembre 2026)
 
 « L'Olympiade · les fonctions », ou `#olympiade-fonctions`. La figure de chaque exercice dessine la
 courbe (une fonction JavaScript échantillonnée par le petit repère, sans Giac), parfois une droite
@@ -94,7 +94,7 @@ chapitre relit pour montrer les séries jouées.
 Photos : `jeu-physique/essais/vues/olympiade-*.png`. Essai Chrome : `olympiade-essai.py` dans le
 scratchpad de la session (une série entière, QCM et saisie, portrait et paysage, sans erreur).
 
-## 4. Les trois portes et la page de chapitre (étape 4, 14 décembre 2026)
+## 4. Les trois portes et la page de chapitre (étape 4, 7 décembre 2026)
 
 L'application s'ouvre désormais sur **trois portes** (`src/portes/Portes.svelte`) : **Explorer** (la
 carte, l'océan, la recherche : ce qui existait), **S'entraîner** et **Réviser** (les chapitres). En
@@ -111,7 +111,7 @@ a trois zones, dans l'ordre de la porte par laquelle on est venu :
 |---|---|
 | Comprendre | les étapes du chapitre dans l'ordre du parcours, avec leur île et leur état (en construction, grisée) ; toucher une étape ouvre la carte dessus |
 | S'entraîner | les séries de l'Olympiade du chapitre (`ENTRAINEMENTS` : vecteurs → `olympiade`, repères et droites → `olympiade` aussi, fonctions → `olympiade-fonctions`), les derniers scores, et le repère pour les chapitres de géométrie et de fonctions |
-| Réviser | le cours : **la règle de chaque carte du chapitre**, dans l'ordre, avec sa pastille et son pont (décision de Jérôme du 13 décembre : le cours, ce sont les règles des cartes) ; la petite histoire du chapitre ; les séries jouées (date et score) |
+| Réviser | le cours : **la règle de chaque carte du chapitre**, dans l'ordre, avec sa pastille et son pont (décision de Jérôme du 7 décembre : le cours, ce sont les règles des cartes) ; la petite histoire du chapitre ; les séries jouées (date et score) |
 
 Quand on quitte une série, on revient sur la page du chapitre d'où on l'avait lancée. Ouvrir un
 outil (le repère, l'Olympiade) ne déplace plus le pion de la carte.
@@ -123,5 +123,5 @@ le bouton Accueil, la page des fonctions par Réviser ; portrait et paysage, san
 ## 5. La suite
 
 Les droites, les nombres réels, les statistiques et les probabilités (des gabarits par chapitre,
-chacun inscrit dans `ENTRAINEMENTS`), et le portage de l'algèbre du collège. Plus tard, le chantier que Jérôme a demandé le 13 décembre : une génération
+chacun inscrit dans `ENTRAINEMENTS`), et le portage de l'algèbre du collège. Plus tard, le chantier que Jérôme a demandé le 7 décembre : une génération
 d'exercices plus réflexive, puis interdisciplinaire, au-delà du QCM.

@@ -1,8 +1,8 @@
 # Les cartes de type Pokémon : des lignées, du primaire au grand large
 
-> 12 décembre 2026. Proposition pour les cartes du lycée, écrite après la préparation de la seconde
+> 7 décembre 2026. Proposition pour les cartes du lycée, écrite après la préparation de la seconde
 > (`SECONDE.md`), sur la demande de Jérôme (« tu passeras à la conception des parcours en détail et
-> des cartes de type Pokémon »). **État : validée par Jérôme le 12 décembre au soir, point par point
+> des cartes de type Pokémon »). **État : validée par Jérôme le 7 décembre au soir, point par point
 > (§ 7, les réponses sont écrites sous chaque question). Aucun code encore.** Ce document dit d'où
 > l'idée vient, ce qu'une carte de lycée porterait, comment elle se joue, et ce qu'il reste à
 > décider. Les références qu'il réunit sont toutes déjà notées ailleurs (§ 1) : il ne les redit
@@ -16,7 +16,7 @@
 | **Les cartes de l'océan** : 259 cartes (106 du primaire, 153 du collège), recto et verso, neuf formes d'humour, une ref de culture populaire sur une carte au plus sur trois, 70 × 98 mm, huit par feuille A4 | `OCEAN.md` § 5, `COLLEGE-ET-LYCEE.md` § 9, page « Cartes à imprimer », catalogue des refs : https://claude.ai/artifact/ThcWisutMtp312h329fpPX | le format, la règle, la phrase, la ref, le dessin au cran 2 |
 | **La boîte à cartes** : revoir à intervalles croissants, trois sortes de cartes (formule, mot, convention), sans pression, en carton et sur écran | `CONNAISSANCES-ET-MEMOIRE.md` § 5.5 | le verso qui sert à réviser, la question de verso |
 | **Les pastilles** : tout terme introduit reçoit son étymologie, vérifiée ; l'anecdote d'histoire des sciences porte toujours un calcul ou une idée ; « vrai ou légende ? » | `PASTILLES-ETYMOLOGIQUES.md`, `CADRAGE.md` § 4, `CARTE.md` (les six épisodes de la mesure et leurs dates) | la **pastille** d'une carte : une date, un nom, un calcul |
-| **Les trois couches** : notions, étapes, parcours ; les **ponts** entre disciplines ; depuis le 12 décembre, chaque chapitre d'un parcours porte son anecdote d'histoire (`histoire`) et ses refs en réserve (`refs`), et chaque parcours ses **routes** | `NOTIONS.md`, `src/notions/ponts.js`, `src/parcours/` (`SECONDE.md` § 8) | le **pont** d'une carte : le lien interdisciplinaire en une ligne ; l'anecdote et la ref viennent du chapitre |
+| **Les trois couches** : notions, étapes, parcours ; les **ponts** entre disciplines ; depuis le 7 décembre, chaque chapitre d'un parcours porte son anecdote d'histoire (`histoire`) et ses refs en réserve (`refs`), et chaque parcours ses **routes** | `NOTIONS.md`, `src/notions/ponts.js`, `src/parcours/` (`SECONDE.md` § 8) | le **pont** d'une carte : le lien interdisciplinaire en une ligne ; l'anecdote et la ref viennent du chapitre |
 
 Rien de ce qui suit ne demande une sixième source : la carte du lycée est le point où ces cinq
 fils se nouent.
@@ -62,7 +62,7 @@ lettres. Pas de personnage de fiction dessiné : la ref reste dans le texte, c'e
 
 **Au verso** : la règle (avec sa formule : KaTeX est déjà dans le jeu, et l'imprimé la porte
 aussi), puis la phrase d'humour, comme aujourd'hui ; puis **deux lignes de plus, en plus petit**
-(décision de Jérôme du 12 décembre : les deux, pas l'une ou l'autre) :
+(décision de Jérôme du 7 décembre : les deux, pas l'une ou l'autre) :
 
 | La ligne | Ce qu'elle dit | D'où elle vient | Exemple |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Science Museum Group, Arts et Métiers, Wellcome Collection, Smithsonian, Museo 
 registre des crédits tenu avant toute intégration (`jeu-physique/CREDITS-IMAGES.md` : auteur,
 source, licence, adresse), et **c'est la licence de la numérisation qui compte, pas l'âge de
 l'œuvre**. Les cartes du primaire et du collège n'ont que des dessins. Pour le lycée, ajouté le
-12 décembre sur la demande de Jérôme : **quand la pastille a son image, la carte la porte**. Sur
+7 décembre sur la demande de Jérôme : **quand la pastille a son image, la carte la porte**. Sur
 l'écran, l'image avec sa légende et son crédit, au verso, sous la pastille, comme la carte
 souvenir du ressort. En carton, une petite reproduction au verso ; le dessin du recto reste le
 dessin. Les scénarios des lignes gardent des pistes non intégrées à reprendre : le spectre de
@@ -133,7 +133,7 @@ leur niveau (base, niveau 1) se lit dans leur `niveau` (P, C). Rien à écrire.
 ## 6. Combien de cartes, et par où commencer
 
 Pour la seconde, le parcours de maths traverse 24 étapes du lycée, celui de physique-chimie 25
-(15 qui existaient, 10 créées le 12 décembre ; les deux autres étapes créées ce jour-là, tambour1 et
+(15 qui existaient, 10 créées le 7 décembre ; les deux autres étapes créées ce jour-là, tambour1 et
 tambour6, sont du collège). **49 cartes du lycée à écrire**, un archipel par conversation, comme
 pour le collège :
 
@@ -151,12 +151,12 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
 
 ## 6 bis. Où l'on en est
 
-- **12 décembre 2026, nuit : le lot 1 est écrit**, `outils/ocean/sources/lycee-1.js`, les neuf cartes de
+- **7 décembre 2026, nuit : le lot 1 est écrit**, `outils/ocean/sources/lycee-1.js`, les neuf cartes de
   « La boîte noire », avec leur pastille et leur pont au verso (journal § 40). La fabrique et le
   composant de carte savent les porter ; les essais vérifient le lot. Pas en ligne.
-- **13 décembre 2026 : le lot 2 est écrit**, `lycee-2.js`, Les Ondes et la Lumière : neuf cartes du lycée (Le
+- **7 décembre 2026 : le lot 2 est écrit**, `lycee-2.js`, Les Ondes et la Lumière : neuf cartes du lycée (Le
   tambour 5, Le rayon 4) et les deux cartes du collège du tambour (journal § 41). Pas en ligne.
-- **13 décembre 2026, suite : le lot 3 est écrit**, `lycee-3.js`, Les Nombres et L'Inconnue, sept cartes (journal
+- **7 décembre 2026, suite : le lot 3 est écrit**, `lycee-3.js`, Les Nombres et L'Inconnue, sept cartes (journal
   § 42). Le lot 2 est en ligne depuis le même jour.
 - Pas encore fait : le bandeau de lignée, les étoiles, l'album par rangées, la question de verso qui
   allume la route, l'image sourcée. Les images proposées pour ce lot, à choisir par Jérôme : la page de
@@ -185,13 +185,13 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
 6. **Ce que la carte du lycée ne fait pas** : pas de « condition » ni de « coût » comme dans le
    Chimiodex (on ne verrouille rien, règle absolue), pas de combat, pas d'échange. Si Jérôme veut
    du jeu entre cartes (une partie à deux avec les lignées), c'est un chantier à part, après.
-7. **Les images sourcées** (ajouté le 12 décembre) : la pastille porte son image quand il y en a
+7. **Les images sourcées** (ajouté le 7 décembre) : la pastille porte son image quand il y en a
    une, au verso avec sa légende et son crédit, sous la règle du registre des crédits ; d'accord ?
    Et qui cherche : je propose les images, Jérôme choisit, comme pour la planche de Hooke le
    18 novembre (trois numérisations proposées, une retenue).
    **Réponse : oui.** Les anecdotes marquées « à vérifier » : Jérôme n'en connaît pas la source,
    c'est à moi de les recouper avant qu'elles entrent dans une carte.
-8. **L'ordre des chantiers** (réponse du 12 décembre) : la SNT attend, moins prioritaire ; les
+8. **L'ordre des chantiers** (réponse du 7 décembre) : la SNT attend, moins prioritaire ; les
    cartes du lycée commencent par les maths ; les 22 fiches du collège que les parcours traversent
    restent à placer dans l'ordre. Et une demande nouvelle : **un moteur de recherche interne à
    l'application** (voir `NOTIONS.md` § 6, point 4).

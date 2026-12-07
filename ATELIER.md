@@ -22,11 +22,11 @@ décembre, Jérôme a choisi le scénario B (tout au cran 3) et les cinq autres 
 de l'île ont suivi, sur la même patinoire, plus les poulies (§ 3 bis). Le 7 décembre, l'île
 « La chute » a apporté le **monde vu de côté** (§ 3 ter) : la pesanteur, la planche de
 Galilée, le bateau qui avance ; puis « Le ciel » le **monde d'un astre** (§ 3 quater) : la
-Terre ronde qui attire en 1/d², le canon de Newton. Le 8 décembre, « Le poids de l'air » a
+Terre ronde qui attire en 1/d², le canon de Newton. Le 6 décembre, « Le poids de l'air » a
 apporté le **monde de la pression** (§ 3 quinquies) : plus de moteur du tout, un curseur
-qu'on traîne et un manomètre qui mesure. Le 9 décembre, « Le chaud et le froid » a fait pareil
+qu'on traîne et un manomètre qui mesure. Le 6 décembre, « Le chaud et le froid » a fait pareil
 avec un thermomètre : le **monde de la chaleur** (§ 3 sexies), la barre chauffée, les bacs sous
-le soleil, la boîte de molécules. Le 10 décembre, L'étincelle et Le rayon ont apporté trois
+le soleil, la boîte de molécules. Le 6 décembre, L'étincelle et Le rayon ont apporté trois
 mondes d'un coup (§ 3 septies) : le **circuit**, l'**aimant** et l'**optique** ; la matière a
 suivi le même jour, avec la **paillasse** du monde de la matière, puis les Nombres, les
 mathématiques du collège à l'atelier : le monde des **nombres** (fractions, relatifs,
@@ -54,7 +54,7 @@ de la trace en centimètres. Dans le monde de la pression (§ 3 quinquies), il t
 curseur (le tube, la sonde, le piston, le ballon, le marcheur) et lit le manomètre. Dans le
 monde de la chaleur (§ 3 sexies), le curseur est une sonde le long d'une barre chauffée, le
 soleil au-dessus de deux bacs, ou la molette d'un thermomètre qui agite une boîte de molécules.
-Dans les mondes du 10 décembre (§ 3 septies), il traîne un ampèremètre tout le long d'une
+Dans les mondes du 6 décembre (§ 3 septies), il traîne un ampèremètre tout le long d'une
 boucle, le bouton d'un générateur, une durée, un nombre de citrons, une boussole sous un fil,
 un aimant vers une bobine (vite !), un écran derrière une lentille, une bougie, un voyage
 jusqu'au Soleil.
@@ -205,7 +205,7 @@ Une petite fonction en tête du fichier de l'île évite de répéter la scène 
 }
 ```
 
-Pas de moteur physique du tout (8 décembre 2026, pour « Le poids de l'air ») : le **curseur**,
+Pas de moteur physique du tout (6 décembre 2026, pour « Le poids de l'air ») : le **curseur**,
 le premier corps, se traîne du doigt sur un axe entre deux bornes, les autres corps sont posés
 d'après lui, et un **manomètre** écrit les mesures en haut à droite (un cadran à aiguille en
 haut à gauche quand il y a une pression à lire). Six modes, un par étape de l'île
@@ -242,7 +242,7 @@ par « | ». Les scénarios sont dans `contenus/air.js` (`manometre()`, `neige()
 }
 ```
 
-Le même principe que la pression (9 décembre 2026, pour « Le chaud et le froid ») : pas de
+Le même principe que la pression (6 décembre 2026, pour « Le chaud et le froid ») : pas de
 moteur, le **curseur** (le premier corps, toujours un disque) se traîne sur un axe, et un
 **thermomètre** écrit les mesures en haut à droite. Trois modes, pour quatre étapes
 (`MODES_DE_CHALEUR`, `DEFAUTS_DE_CHALEUR`, `REGLAGES_DE_CHALEUR` dans `atelier.js`) :
@@ -274,7 +274,7 @@ neige de la pression, dans le bac de la chaleur. Les scénarios sont dans `conte
 }
 ```
 
-Le même principe que la pression et la chaleur (10 décembre 2026, pour « Le circuit », « L'aimant »
+Le même principe que la pression et la chaleur (6 décembre 2026, pour « Le circuit », « L'aimant »
 et « Le rayon ») : pas de moteur, un **curseur** (le premier corps, toujours un disque) et un
 compteur en haut à droite. Mais chaque monde est **un fichier à lui** dans `src/ateliers/mondes/`
 (`circuit.js`, `aimant.js`, `optique.js`), qui dit tout ce que l'atelier doit savoir : ses modes,
@@ -372,7 +372,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/ciel.js` | les deux fiches-ateliers du monde d'un astre de « Le ciel » : `canon()`, `pommeEloignee()` |
 | `src/episodes/moule/contenus/air.js` | les six fiches-ateliers du monde de la pression de « Le poids de l'air » : `neige()`, `barometre()`, `sonde()`, `verin()`, `seringue()`, `ballon()` |
 | `src/episodes/moule/contenus/chaud.js` | les quatre fiches-ateliers du monde de la chaleur de « Le chaud et le froid » : `barre()`, `soleil()`, `grains()` |
-| `src/ateliers/mondes/` | les mondes du 10 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js`, `nombres.js`, `puissances.js`, et `balance.js` (11 décembre) ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
+| `src/ateliers/mondes/` | les mondes du 6 décembre, un fichier chacun : `circuit.js`, `aimant.js`, `optique.js`, `matiere.js`, `nombres.js`, `puissances.js`, et `balance.js` (6 décembre) ; `index.js` (la porte, `MONDES_A_CURSEUR`), `commun.js` (couleurs, nombres, chemins), `mondes.test.js` |
 | `src/episodes/moule/contenus/circuit.js`, `aimant.js`, `rayon.js` | les douze fiches-ateliers de L'étincelle et du Rayon : `etabli()`, `tableDAimants()`, `banc()` |
 | `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
 | `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |

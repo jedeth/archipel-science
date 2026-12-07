@@ -1,6 +1,6 @@
 # Le moteur de recherche du jeu
 
-> 12 décembre 2026. Demandé par Jérôme le même jour (« il faut un moteur de recherche interne à
+> 7 décembre 2026. Demandé par Jérôme le même jour (« il faut un moteur de recherche interne à
 > cette appli »), fait avant les cartes de « La boîte noire », sur sa décision. Tout se passe
 > dans l'application : pas de serveur, pas d'IA, rien ne part sur le réseau.
 

@@ -1,6 +1,6 @@
 # Le repère : courbes, points et vecteurs, calculs exacts par Giac
 
-> 13 décembre 2026. L'étape 1 du plan de l'Olympiade de seconde (page
+> 7 décembre 2026. L'étape 1 du plan de l'Olympiade de seconde (page
 > https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp, sept réponses « oui » de Jérôme le même jour), et le
 > « mini GeoGebra maison » demandé le 2 décembre. **Fait, pas en ligne.** Un outil, pas une étape :
 > rien n'est noté dans le journal du joueur.
@@ -34,7 +34,7 @@ des boutons pour zoomer et glisser, « Recentrer ». Deux modes :
 | `src/App.svelte`, `src/episodes/Accueil.svelte` | l'entrée « repere » dans les écrans, la carte « Le repère · outil » dans la liste |
 
 Giac (`src/lib/giac.js`, chargé au démarrage du jeu) reçoit du texte et rend du texte. Les commandes
-employées et ce qu'elles rendent, relevé le 13 décembre : `seq(evalf(subst(f,x,t)),t,a,b,pas)` pour les
+employées et ce qu'elles rendent, relevé le 7 décembre : `seq(evalf(subst(f,x,t)),t,a,b,pas)` pour les
 points d'une courbe (un trou à l'infini, rien pour un complexe : la courbe lève le crayon) ;
 `solve(f=0,x)`, `solve(diff(f,x)=0,x)`, `solve(f=g,x)`, `solve(f=k,x)` ; `normal(subst(f,x,a))` ;
 `tabvar(f,x)` et `tabsign(f,x)` (des listes de listes, lues par `lireTableau`) ; `latex(…)` ;
@@ -50,5 +50,5 @@ paysage). Essai Chrome : `repere-essai.py` dans le scratchpad de la session.
 
 Les gabarits de vecteurs (étape 2) poseront leur figure dans ce repère et corrigeront par Giac ; les
 gabarits de fonctions (étape 3) de même ; puis les trois portes et la page de chapitre (étape 4). Un
-chantier ultérieur, noté le 13 décembre : une génération d'exercices plus réflexive, puis
+chantier ultérieur, noté le 7 décembre : une génération d'exercices plus réflexive, puis
 interdisciplinaire, au-delà du QCM.

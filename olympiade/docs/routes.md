@@ -1,6 +1,6 @@
 # Les adresses de l'appli : qui entre où
 
-> Premier état des lieux, 14 décembre 2026, écrit avec le changement d'accueil (les enfants
+> Premier état des lieux, 7 décembre 2026, écrit avec le changement d'accueil (les enfants
 > arrivent sur l'Archipel-science). Jérôme a demandé un **audit complet des routes** : ce
 > tableau en est la base. Chaque ligne vient de `serveur.js` ; les numéros de ligne changent,
 > les noms de routes non. À compléter à chaque route nouvelle.

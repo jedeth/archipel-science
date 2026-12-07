@@ -83,7 +83,7 @@ l'onglet « Jeu de sciences », montré à toutes les classes, l'ouvre dans sa p
 relancer `npm run build` dans `../jeu-physique/`, sans reconstruire l'appli.
 
 Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
-sa page ouvre l'Archipel-science comme l'enfant le voit (`/jeu-physique/?retour=/apercu/come/`, depuis le 14/12/2026), puis « ← Exercices » mène à `/exercices?apercu=come`, la page des exercices avec la progression de l'enfant
+sa page ouvre l'Archipel-science comme l'enfant le voit (`/jeu-physique/?retour=/apercu/come/`, depuis le 07/12/2026), puis « ← Exercices » mène à `/exercices?apercu=come`, la page des exercices avec la progression de l'enfant
 et un bandeau jaune. On peut tout essayer : rien n'est enregistré, ni sur le
 serveur ni dans le navigateur, et la progression de l'enfant ne bouge pas.
 

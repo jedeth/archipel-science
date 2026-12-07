@@ -1,12 +1,12 @@
 # La seconde : routes, îles et parcours
 
-> 11 décembre 2026. Préparation du niveau lycée pour la classe de seconde, en commençant par
+> 6 décembre 2026. Préparation du niveau lycée pour la classe de seconde, en commençant par
 > les mathématiques, sur la demande de Jérôme (« prépare toutes les routes, îles et parcours du
 > niveau lycée pour la seconde en commençant par les maths »). **Rien n'est en ligne.** Tout est
 > poussé sur main du clone servi, à relire. Les photos des régions changées sont dans
 > `jeu-physique/essais/vues/seconde-*.png`.
 >
-> **12 décembre 2026 : la physique-chimie** (§ 6, photos `physique-*.png`), **les parcours en
+> **7 décembre 2026 : la physique-chimie** (§ 6, photos `physique-*.png`), **les parcours en
 > détail** (§ 8 : l'histoire des sciences, les refs, les routes) et **les cartes de type Pokémon**
 > (§ 9, et `CARTES-POKEMON.md`). Toujours rien en ligne.
 
@@ -18,7 +18,7 @@ Trois choses, les trois mots de Jérôme :
 |---|---|---|
 | **Les îles** | le catalogue de l'océan (`src/ocean/catalogue.js`, fabriqué depuis `outils/ocean/sources/`) : chaque île, ses étapes, leur niveau, leur résumé sur la carte, leur sentier | une île nouvelle, « La boîte noire » (les fonctions), et douze étapes du lycée au bout du sentier de neuf îles. Toutes en construction, sans carte encore |
 | **Les routes** | les liens entre îles (`LIENS` dans `src/carte/monde.js`), qui s'allument quand les deux étapes sont traversées | treize routes écrites dans le parcours, à verser dans `LIENS` le jour où les deux étapes se jouent |
-| **Le parcours** | la troisième couche de la décision du 4 décembre (`NOTIONS.md` § 1) : l'ordre de lecture des étapes pour une classe et un champ | `src/parcours/seconde-maths.js` : onze chapitres, 75 étapes sur seize îles, dans l'ordre du programme officiel de 2019 ; un essai vérifie que toute notion de seconde en maths y est touchée. Le 12 décembre : `seconde-physique-chimie.js`, treize chapitres, 84 étapes sur dix-sept îles (§ 6) ; et chaque chapitre des deux parcours porte son anecdote d'histoire des sciences et ses refs (§ 8) |
+| **Le parcours** | la troisième couche de la décision du 4 décembre (`NOTIONS.md` § 1) : l'ordre de lecture des étapes pour une classe et un champ | `src/parcours/seconde-maths.js` : onze chapitres, 75 étapes sur seize îles, dans l'ordre du programme officiel de 2019 ; un essai vérifie que toute notion de seconde en maths y est touchée. Le 7 décembre : `seconde-physique-chimie.js`, treize chapitres, 84 étapes sur dix-sept îles (§ 6) ; et chaque chapitre des deux parcours porte son anecdote d'histoire des sciences et ses refs (§ 8) |
 
 Le niveau d'une étape (P, C, L) reste ce qu'il était : le catalogue ne distingue pas seconde,
 première et terminale. **La classe d'une étape se déduit de sa notion principale**
@@ -30,7 +30,7 @@ troisième couche qui dit la classe, pas l'île.
 
 États : *se joue* (en ligne ou poussé) ; *carte écrite, fiche à écrire* (une étape du collège
 dont la fiche n'est pas faite : Les Formes, Le Hasard, Le python, Le robot) ; *à construire*
-(une étape du lycée qui existait déjà) ; *nouvelle* (créée le 11 décembre). Compte : 38 se
+(une étape du lycée qui existait déjà) ; *nouvelle* (créée le 6 décembre). Compte : 38 se
 jouent, 13 attendent leur fiche, 24 sont à construire pour le lycée dont 21 nouvelles.
 
 
@@ -267,13 +267,13 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
    Le python (python2 à python6), Le robot (robot8).
 4. **Le jeu lit le parcours** : un écran « la seconde » qui suit les chapitres, et le mot
    « seconde » sur la fiche d'une étape (déduit de sa notion). Rien de cela n'est codé.
-5. **En physique-chimie** (12 décembre) : les 25 cartes du lycée du parcours (15 qui existaient,
+5. **En physique-chimie** (7 décembre) : les 25 cartes du lycée du parcours (15 qui existaient,
    10 nouvelles), les deux cartes du collège du tambour (tambour1, tambour6), les neuf fiches du
    collège qu'il traverse sans qu'elles existent (Le grand tableau 1 à 6, carbone1, douzaine1,
    vite2), et la forme des étapes du lycée (le tambour sera un atelier avec le micro du téléphone).
    Au total, pour la seconde : **49 cartes du lycée**, réparties en six lots dans `CARTES-POKEMON.md` § 6.
 
-## 6. La physique-chimie de seconde : fait le 12 décembre
+## 6. La physique-chimie de seconde : fait le 7 décembre
 
 Sur la demande de Jérôme (« continue avec la physique-chimie de seconde »), le même travail que
 pour les maths, à partir de l'inventaire de la veille. Le programme de physique-chimie de seconde
@@ -530,11 +530,11 @@ puis un parcours `seconde-snt` sur le même modèle. À faire quand Jérôme le 
 
 ## 8. Les parcours en détail : l'histoire des sciences, les refs, les routes
 
-Jérôme, le 12 décembre : « n'oublie pas les références à l'histoire des sciences, à
+Jérôme, le 7 décembre : « n'oublie pas les références à l'histoire des sciences, à
 l'interdisciplinarité, les liens interdisciplinaires, et les références à la pop culture ». Tout
 cela est déjà noté dans les documents de conception ; ce qui manquait, c'est que le **parcours**
 les porte, chapitre par chapitre, pour que les cartes et les fiches du lycée les trouvent sans
-chercher. Depuis le 12 décembre, chaque chapitre des deux parcours a trois choses de plus, et
+chercher. Depuis le 7 décembre, chaque chapitre des deux parcours a trois choses de plus, et
 l'essai `parcours.test.js` refuse un chapitre qui en manque une :
 
 | Champ | Ce que c'est | La règle | D'où ça vient |
@@ -580,7 +580,7 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 
 ## 9. Les cartes de type Pokémon
 
-Note du 12 décembre 2026, nuit : **le lot 1 est écrit** (`lycee-1.js`, les neuf cartes de « La boîte noire »,
+Note du 7 décembre 2026, nuit : **le lot 1 est écrit** (`lycee-1.js`, les neuf cartes de « La boîte noire »,
 journal § 40), la proposition ayant été validée point par point par Jérôme le soir même.
 
 La proposition est dans **`CARTES-POKEMON.md`**, à la racine : une notion est une lignée (Base,
@@ -588,7 +588,7 @@ Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calc
 des notions, la carte du lycée garde le format et les règles des cartes de l'océan et reçoit un
 bandeau de lignée au recto et une ligne de plus au verso, la **pastille** (l'anecdote du chapitre,
 l'étymologie) ou le **pont** (la route, le lien interdisciplinaire), jamais les deux. Des étoiles,
-pas de score ; et, depuis la demande de Jérôme du 12 décembre, **l'image sourcée** d'histoire des
+pas de score ; et, depuis la demande de Jérôme du 7 décembre, **l'image sourcée** d'histoire des
 sciences quand la pastille en a une, sous la règle des premières îles (sources libres, registre des
 crédits `CREDITS-IMAGES.md`). 49 cartes du lycée pour la seconde, en six lots. Sept décisions pour
 Jérôme, § 7.

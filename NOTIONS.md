@@ -103,11 +103,11 @@ se vide) : même courbe.
 
 ## 6. Ce qui vient ensuite
 
-Note du 11 décembre 2026 : la **troisième couche** a son premier fichier, `jeu-physique/src/parcours/`
+Note du 6 décembre 2026 : la **troisième couche** a son premier fichier, `jeu-physique/src/parcours/`
 (le parcours de la seconde en maths, `SECONDE.md`). Dix-huit notions de seconde ajoutées à `maths.js`,
 trois cycles corrigés (`ensembles`, `quantificateurs` en seconde ; `tangente` en première).
 
-Note du 12 décembre 2026 : deuxième parcours, la seconde en physique-chimie (deux disciplines pour un
+Note du 7 décembre 2026 : deuxième parcours, la seconde en physique-chimie (deux disciplines pour un
 programme : `disciplines`). Treize notions de physique ajoutées (le vecteur vitesse, l'énergie de
 changement d'état, le son en six notions, l'œil, les lois des nœuds et des mailles, la caractéristique),
 quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-image`, `dosage-par-la-couleur`,
@@ -117,7 +117,7 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des
-   liens écrits à la main~~ : **fait le 12 décembre 2026**, `src/carte/liens-de-l-ocean.js` :
+   liens écrits à la main~~ : **fait le 7 décembre 2026**, `src/carte/liens-de-l-ocean.js` :
    les lanternes des îles de l'océan se déduisent (les routes des parcours, puis les ponts, puis
    les voisines pour les îles oubliées ; 91 liens déduits, les 28 écrits à la main gardés ; au
    plus quatre lanternes par étape ; aucune île de l'océan sans lanterne, un essai l'exige).
@@ -126,7 +126,7 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
    troisième couche.
 4. **L'outil « on arrive avec une question, un parcours est proposé »** : une recherche dans
    la carte (`cherche`, puis `avantTout`), avec ou sans IA pour lire la question. Plus tard.
-   **12 décembre 2026, Jérôme : « il faut un moteur de recherche interne à cette appli ».** Premier
+   **7 décembre 2026, Jérôme : « il faut un moteur de recherche interne à cette appli ».** Premier
    pas **fait le soir même** : `RECHERCHE.md`, `src/recherche/` (titres, résumés, notions, cartes,
    îles, archipels ; sans serveur ni IA). L'outil de la question en sera la suite.
 5. Les cartes du **collège** : archipel par archipel, un par semaine, en commençant par celui
