@@ -1216,3 +1216,16 @@ les recouper. **Demande nouvelle : un moteur de recherche interne à l'applicati
 § 6, point 4). Reste à placer dans l'ordre : les fiches du collège manquantes et le moteur de
 recherche, par rapport aux cartes de « La boîte noire ».
 
+## 39. Le 12 décembre 2026, soir : le moteur de recherche
+
+**Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
+ligne** : `RECHERCHE.md` à la racine. Un bouton « Chercher » sur la carte et dans l'océan, un panneau,
+un index fabriqué à l'ouverture (toutes les étapes de la carte, les 53 îles, les notions touchées par
+une étape, les 259 cartes, les archipels), une recherche sans accent ni casse où chaque mot tapé est
+le début d'un mot, un classement (titre 9, notion de l'étape 6, ligne 2, texte 1 ; étape et île + 3,
+étape jouable + 1). Un résultat mène à l'étape sur la carte, ou à l'île dans l'océan ; depuis
+l'océan, une étape ouvre la carte droit dessus (`etapeAMontrer`). « #chercher » pour les essais.
+Onze essais (3 092 au total), photos `essais/vues/recherche-*.png`, Chrome sans erreur (« ohm » →
+Le frein ; « tambour » dans l'océan → la fiche de l'île ; « frein » depuis l'océan → la carte sur
+L'Étincelle). Suite : « La boîte noire », neuf cartes, le premier lot du lycée.
+

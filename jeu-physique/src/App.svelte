@@ -133,12 +133,17 @@
   // suite de l'adresse dit où : « #ocean-mer-ecole », « #ocean-archipel-nombres »,
   // « #ocean-ile-parts », « #ocean-cartes » (la planche de relecture de toutes les cartes).
   let vue = $state(demande[0] === "liste" || demande[0] === "ocean" ? demande[0] : "carte");
+  // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
+  const rechercheAuDepart = demande[0] === "chercher";
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
   // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
   let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
   // L'île que la carte doit montrer en s'ouvrant, quand on arrive de l'océan par le bouton
   // « Voir l'île sur la carte ». null : la carte s'ouvre sur le dernier épisode du joueur.
   let ileAMontrer = $state(null);
+  // L'étape que la carte doit montrer en s'ouvrant, quand on arrive d'une recherche faite dans
+  // l'océan. null : rien de particulier.
+  let etapeAMontrer = $state(null);
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES || estDuMoule(demande[0])) {
     ecran = demande[0];
@@ -158,8 +163,9 @@
   }
   // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
   // Sans elle, la carte s'ouvre où le joueur l'avait laissée.
-  function voirLaCarte(ile = null) {
+  function voirLaCarte(ile = null, etape = null) {
     ileAMontrer = ile;
+    etapeAMontrer = etape;
     vue = "carte";
     window.scrollTo(0, 0);
   }
@@ -329,7 +335,7 @@
 {:else if vue === "ocean"}
   <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
 {/if}
 
 <footer>{messageGiac}</footer>

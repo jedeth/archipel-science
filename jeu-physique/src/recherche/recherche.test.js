@@ -1,0 +1,90 @@
+// Les essais du moteur de recherche (12 décembre 2026) : voir recherche.js.
+import { describe, it, expect } from "vitest";
+import { normaliser, chercher, INDEX, SORTES } from "./recherche.js";
+import { EPISODE } from "../carte/episodes.js";
+import { ILE_DE } from "../carte/monde.js";
+
+describe("normaliser", () => {
+  it("oublie les accents, les majuscules et la ponctuation", () => {
+    expect(normaliser("L'équation d'Ohm : U = R × I")).toBe("l equation d ohm u r i");
+    expect(normaliser("Géants et minuscules")).toBe("geants et minuscules");
+    expect(normaliser("  ")).toBe("");
+  });
+});
+
+describe("chercher", () => {
+  it("ne répond rien à moins de deux lettres", () => {
+    expect(chercher("")).toEqual([]);
+    expect(chercher("a")).toEqual([]);
+    expect(chercher("  ")).toEqual([]);
+  });
+
+  it("trouve une étape par son titre, sans les accents", () => {
+    const [premier] = chercher("Geants");
+    expect(premier.type).toBe("ile");          // « Géants et minuscules » est une île : elle passe en tête
+    expect(premier.titre).toBe("Géants et minuscules");
+    expect(chercher("pizzas")[0]).toMatchObject({ type: "etape", cle: "parts2", titre: "Deux pizzas, la même faim", ile: "parts", etape: "parts2" });
+  });
+
+  it("trouve une étape par la notion qu'elle touche : « ohm » mène au frein", () => {
+    const resultats = chercher("ohm");
+    const frein = resultats.find((r) => r.type === "etape" && r.cle === "circuit6");
+    expect(resultats[0]).toBe(frein);           // l'étape avant la notion qui la nomme
+    expect(frein.titre).toBe("Le frein");
+    const notion = resultats.find((r) => r.type === "notion" && r.cle === "loi-d-ohm");
+    expect(notion.etape).toBe("circuit6");
+    expect(notion.sous).toContain("Physique");
+  });
+
+  it("trouve une île et ses étapes : « tambour »", () => {
+    const resultats = chercher("tambour");
+    expect(resultats[0]).toMatchObject({ type: "ile", cle: "tambour", etape: "tambour1" });
+    expect(resultats.filter((r) => r.type === "etape").map((r) => r.ile)).toContain("tambour");
+    // Une étape en construction est trouvée, et le dit.
+    expect(resultats.find((r) => r.cle === "tambour4").sous).toContain("en construction");
+  });
+
+  it("exige tous les mots tapés, dans n'importe quel ordre", () => {
+    const resultats = chercher("vitesse flèche");
+    expect(resultats.some((r) => r.cle === "chute11")).toBe(true);
+    expect(chercher("flèche vitesse").map((r) => r.cle)).toEqual(resultats.map((r) => r.cle));
+    expect(chercher("tambour pizza")).toEqual([]);
+  });
+
+  it("trouve une carte par sa phrase, et une ref", () => {
+    const carte = chercher("Tetris").find((r) => r.type === "carte");
+    expect(carte).toBeDefined();
+    expect(carte.titre).toBe("Le sol sans trou");
+    expect(EPISODE[carte.etape].titre).toBe("Le sol sans trou");
+  });
+
+  it("chaque résultat mène à une étape de la carte, sur son île", () => {
+    for (const texte of ["eau", "fraction", "vecteur", "chaleur", "python", "ciel"]) {
+      const resultats = chercher(texte);
+      expect(resultats.length, texte).toBeGreaterThan(0);
+      for (const r of resultats) {
+        expect(EPISODE[r.etape], texte + " → " + r.cle).toBeDefined();
+        expect(ILE_DE[r.etape].cle, texte + " → " + r.cle).toBe(r.ile);
+        expect(Object.keys(SORTES)).toContain(r.type);
+      }
+    }
+  });
+
+  it("classe une étape qui se joue avant une étape en construction, à titre égal", () => {
+    const [premier, second] = chercher("La boucle").filter((r) => r.type === "etape" && r.titre === "La boucle");
+    if (second) expect(premier.sous).not.toContain("en construction");
+  });
+
+  it("limite le nombre de résultats", () => {
+    expect(chercher("le", 5)).toHaveLength(5);
+    expect(chercher("le").length).toBeLessThanOrEqual(40);
+  });
+
+  it("indexe toutes les étapes de la carte, toutes les îles, et les notions touchées", () => {
+    const etapes = INDEX.filter((d) => d.type === "etape");
+    expect(etapes).toHaveLength(Object.keys(EPISODE).length);
+    expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
+    expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(259);
+  });
+});

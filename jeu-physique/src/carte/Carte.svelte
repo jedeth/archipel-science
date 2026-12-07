@@ -63,6 +63,7 @@
   import { decrireLeDragon } from "./dragon.js";
   import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
   import AlbumDesParentheses from "./AlbumDesParentheses.svelte";
+  import Recherche from "../recherche/Recherche.svelte";
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
@@ -70,7 +71,10 @@
   // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes ;
   // ileDeDepart         : la clé d'une île ("parts") quand on arrive de sa fiche de l'océan :
   //                       la carte s'ouvre sur elle. Sinon null.
-  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex, ileDeDepart = null } = $props();
+  // etapeAMontrer       : le nom d'une étape ("circuit6") quand on arrive d'une recherche faite
+  //                       dans l'océan : la carte s'ouvre dessus. Sinon null.
+  // rechercheAuDepart   : true pour ouvrir le panneau de recherche tout de suite (« #chercher »).
+  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -88,6 +92,7 @@
   // voir une autre île : alors on choisit la première étape de cette île.
   // (« ileDeDepart » n'est lu qu'ici, une fois, à l'ouverture de la carte.)
   function etapeDeDepart() {
+    if (etapeAMontrer !== null && etapeAMontrer in EPISODE) return etapeAMontrer;
     const ile = ILES.find((uneIle) => uneIle.cle === ileDeDepart);
     if (ile === undefined || ile.episodes.length === 0 || ILE_DE[dernier] === ile) return dernier;
     return ile.episodes[0];
@@ -227,6 +232,19 @@
   // null : ce dernier épisode est dans une autre région, le pion n'est pas sur l'image.
   let pion = $derived(placeDuPion(dernier, monde));
 
+  // ---- La recherche (12 décembre 2026, src/recherche/) ----
+  // Le panneau est ouvert ou non ; un résultat choisi mène à son étape, dans sa région.
+  let recherche = $state(rechercheAuDepart);
+  async function ouvrirLeResultat(resultat) {
+    recherche = false;
+    if (!(resultat.etape in EPISODE)) return;
+    if (region !== ILE_DE[resultat.etape].region) souvenirs[region] = choix;
+    choix = resultat.etape;
+    await tick();
+    defilerJusquAuChoix();
+    montrerLOngletChoisi();
+  }
+
   // ---- Passer d'une région à l'autre ----
   // Ce qu'on regardait dans chaque région, pour le retrouver en y revenant. Un simple
   // carnet : rien à l'écran ne dépend de lui, il n'a pas besoin de $state.
@@ -295,9 +313,13 @@
     {/if}
     <h1>La carte</h1>
     <!-- L'océan : les mers, les archipels et les îles à venir (src/ocean/Ocean.svelte). -->
+    <button class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>
     <button class="petit-bouton" onclick={auVoirLOcean}>Océan</button>
     <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
   </header>
+  {#if recherche}
+    <Recherche auFermer={() => (recherche = false)} auOuvrir={ouvrirLeResultat} />
+  {/if}
 
   <!-- Le bassin : la place réservée à la carte. Sur un écran large, il est plus haut que
        l'image ; la mer continue en dessous. -->
