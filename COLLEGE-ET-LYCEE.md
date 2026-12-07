@@ -1325,3 +1325,14 @@ Vecteurs : A, B, C posés sur la grille, AB, longueur, milieu, droite (AB) en ca
 AB + AC, colinéarité, centre de gravité. Tout vérifié dans Chrome, sans erreur, en portrait et en paysage.
 3 104 essais.
 
+## 45. Le 13 décembre 2026, nuit : l'Olympiade, les exercices de vecteurs
+
+**Jérôme** : « c'est bon, continue ». L'étape 2 du plan, **faite et poussée, pas en ligne** :
+`OLYMPIADE.md`, `src/olympiade/` : le hasard à graine repris de l'exerciseur, le moule des gabarits
+(`fabriquerItem`, les choix d'un QCM, les séries de dix, le bilan), douze gabarits de vecteurs avec
+leurs erreurs connues nommées, la figure dans un petit repère, l'écran de la série (QCM ou saisie,
+correction exacte par Giac par l'écart `evalf((a)-(b))`, l'erreur nommée, le bilan par geste, le
+stockage local). Entrée « olympiade » dans App.svelte et dans la liste « À l'essai ». Treize essais
+(3 117 au total). Une série entière jouée dans Chrome, portrait et paysage, sans erreur. Reste : la
+saisie avec des tuiles sur le téléphone (le clavier suffit pour l'instant), le journal (étape 4).
+

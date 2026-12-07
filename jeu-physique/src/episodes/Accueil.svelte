@@ -157,6 +157,13 @@
     <span class="resume">Trace f(x), glisse un point sur la courbe, demande les zéros, les extremums, le tableau de variations. Pose A, B et C : le milieu, le centre de gravité, la droite (AB), la somme des vecteurs. Giac répond exactement.</span>
     <span class="jouer">Ouvrir</span>
   </button>
+  <!-- L'Olympiade (13 décembre 2026) : une série de dix exercices de vecteurs, corrigés par Giac. -->
+  <button class="carte" onclick={() => auChoisir("olympiade")}>
+    <span class="numero">L'Olympiade · les vecteurs</span>
+    <span class="titre">Une série de dix exercices</span>
+    <span class="resume">Coordonnées, somme, produit par un nombre, milieu, distance, centre de gravité, alignement, parallélogramme. En QCM ou en tapant la réponse ; Giac corrige exactement et nomme l'erreur quand il la connaît.</span>
+    <span class="jouer">S'entraîner</span>
+  </button>
   <button class="carte" onclick={() => auChoisir("a1")}>
     <span class="numero">Station A1 · prototype</span>
     <span class="titre">Le film image par image</span>
