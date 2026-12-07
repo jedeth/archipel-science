@@ -1355,5 +1355,6 @@ les deux dernières, la liste des chapitres des deux parcours de seconde et la p
 de l'Olympiade, le repère), réviser (les règles des cartes du chapitre dans l'ordre, avec pastille et
 pont, la petite histoire, les séries jouées). Le journal note chaque série finie (`serie-olympiade`,
 `sur = vecteurs:7/10`), et la page du chapitre les relit. La carte a un bouton « Accueil » ; un outil
-ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **Pas en ligne** :
-les étapes 1 à 4 attendent le `npm run build` que Jérôme doit lancer lui-même.
+ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **En ligne** le
+14 décembre : Jérôme a lancé lui-même le `npm run build` dans le clone servi (commit `d678780`), les
+étapes 1 à 4 sont en ligne, le conteneur sert le même `index.html` que le build.
