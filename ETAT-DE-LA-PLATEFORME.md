@@ -131,7 +131,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | ≈ 3 800 | jeu 3 126, appli 665, commun 8 (derniers chiffres consignés) |
+| Essais automatiques | ≈ 3 800 | jeu 3 126, appli 681, commun 8 (derniers chiffres consignés) |
 
 Les 234 étapes jouables se répartissent ainsi :
 
@@ -148,7 +148,7 @@ Les 234 étapes jouables se répartissent ainsi :
 
 | Dates (git) | Projet | Où on en est |
 |---|---|---|
-| 09/10 → 28/11 | **Appli « algèbre »** : exerciseur de calcul, tranches 1 à 18 (TOTP, appareils, gestes de physique, dragon, devoirs, île des parenthèses) | ✅ en ligne (aujourd'hui `olympiade/`). Branche `tranche-18-l3-registre` (2 commits de documentation, 29/11) **jamais fusionnée**, dans `/opt/algebre` |
+| 09/10 → 28/11 | **Appli « algèbre »** : exerciseur de calcul, tranches 1 à 18 (TOTP, appareils, gestes de physique, dragon, devoirs, île des parenthèses) | ✅ en ligne (aujourd'hui `olympiade/`). Branche `tranche-18-l3-registre` (2 commits de documentation, 29/11) fusionnée le 07/12 |
 | 17 → 22/11 | **Épisodes sur mesure** : le ressort (ep1 à ep7b), l'eau (C1 à C4), la mesure (M1 à M6), la vague (V1 à V6) | ✅ en ligne, mais la plupart marqués « à essayer sur le téléphone » et pleins de « proposition de Claude, à valider » |
 | 20 → 22/11 | **Lignes rêvées** : chaleur, mouvement, optique, arts du feu, courant (É1 à É6) | 💤 **jamais codées** en épisodes. Leurs thèmes vivent maintenant dans les îles du moule (chaud, chute, rayon, circuit…) |
 | 22 → 23/11 | **Parcours analytique** (« du ressort à Hamilton ») | ⏸️ **en suspens depuis le 23/11** : A1, A2, B3 codés « à l'essai », hors carte ; C1 à E3 non faits |
@@ -157,7 +157,7 @@ Les 234 étapes jouables se répartissent ainsi :
 | 30/11 → 02/12 | **Océan des notions** : mers, archipels, îles ; archipels Nombres et Formes ; île de l'air ; Parts du gâteau | ✅ en ligne |
 | 02 → 03/12 | **Figures Blender** | ⏸️ **en pause** (branche `figures-blender`, non fusionnée) |
 | 03 → 04/12 | **Chantiers de la plateforme 1 à 4** : registre des cartes validées, journal par enfant, dépôt du journal sur le serveur, un seul dépôt | ✅ en ligne ; bascule du serveur faite le 04/12 |
-| 04/12 | **Remise à neuf du compte `test`** | ⏸️ codée, **branche `remise-a-neuf` non fusionnée** |
+| 04/12 | **Remise à neuf du compte `test`** | ✅ fusionnée et en ligne le 07/12 (`compte.js remettre-a-neuf test`) |
 | 04/12 | **Tout le primaire** : 106 cartes jouables par le moule, cartes à imprimer, catalogue du matériel | ✅ en ligne ; **aucun contenu validé par Jérôme** |
 | 04 → 06/12 | **Collège** : 155 cartes, moule du collège, **ateliers** (pousser, chute, ciel, air, chaud, étincelle, rayon, matière, nombres, balance) | ✅ en ligne (72 étapes jouables) ; « un archipel par semaine » pour la validation, scénario de coût A/B/C en attente |
 | 06 → 07/12 | **Seconde** : parcours de maths et de physique-chimie, cartes du lycée façon Pokémon (lots 1 à 3 sur 6) | ✅ données en ligne ; écrans de la seconde et lots 4 à 6 à faire |
@@ -174,14 +174,11 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 
 | Branche | Contenu | Proposition |
 |---|---|---|
-| `remise-a-neuf` | la commande `compte.js remettre-a-neuf test` (et le commit de `bascule-faite`, déjà repris sur main le 07/12) | **fusionner** (65 commits de retard, conflits possibles) ou abandonner, sur décision |
-| `bascule-faite` | sa mise à jour de `UN-SEUL-DEPOT.md` et `REPRISE.md` est **reprise sur main** le 07/12 (cherry-pick) | supprimer |
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
-| `tranche-18-l3-registre` (dans `/opt/algebre`, ancien dépôt) | 2 commits de documentation | fusionner par `git merge -X subtree=olympiade`, ou abandonner |
-| `origin/conception-claude-web` | `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, absent de main | récupérer le document ou abandonner |
-| `origin/essai-3d` | ancien essai three.js, remplacé depuis | supprimer |
+| `origin/conception-claude-web` | `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, absent de main | récupérer le document ou abandonner (gardée en attendant) |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
-| ≈ 40 branches distantes **déjà fusionnées** | épisodes, lignes, îles, Chimiodex… | **supprimer** sur GitHub (sans risque). Les 17 locales sont supprimées depuis le 07/12 |
+
+Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées.
 
 Aucun worktree ouvert : seul le clone servi existe.
 
@@ -198,7 +195,7 @@ Aucun worktree ouvert : seul le clone servi existe.
 2. **Rien n'est validé.** Le registre des cartes validées est vide. Les contenus du moule, des ateliers et des cartes du lycée sont tous « à valider par Jérôme ».
 3. **La production de contenu a pris de l'avance sur la validation**, d'environ 300 cartes et 200 étapes en une semaine. Chaque nouvelle séance ajoute du contenu non relu.
 4. ✅ **Sauvegarde : réglé le 07/12.** `/opt/molina/scripts/backup.sh` archive chaque nuit à 2 h `/opt/algebre/data` (`/opt/molina/backups/archipel_*.tar.gz`, en 600, 30 gardées) et l'envoie sur Object Storage (`scw-s3:molina-backups/archipel/`, 30 jours). Un échec déclenche l'alerte critique ; `check-backups.sh` vérifie chaque matin que la dernière a moins de 25 h. Essayé le 07/12 : restauration depuis S3 identique aux données. `outils/sauvegarde.sh` reste inutilisé.
-5. ✅ **Droits : réglé le 07/12.** `/opt/algebre/data` est passé en 750 (molina et root seuls), `comptes.json` et `appareils.json` en 600. Le serveur réécrit ces fichiers par renommage et ils repassent en 644 à chaque écriture, mais le dossier en 750 les protège. Pour que les fichiers eux-mêmes restent en 600, il faudrait corriger l'écriture dans `olympiade/serveur.js` (l. 157) puis reconstruire le conteneur, sur accord de Jérôme. Le secret TOTP du parent reste en clair dans `comptes.json`.
+5. ✅ **Droits : réglé le 07/12.** `/opt/algebre/data` est en 750 (molina et root seuls), ses sous-dossiers en 700, tous les fichiers en 600. Depuis la reconstruction du 07/12 au soir, le serveur et `compte.js` écrivent eux-mêmes en 600 et créent les dossiers en 700 (`test/droits-des-fichiers.test.js`). Les dumps de Molina dans `/opt/molina/backups` sont passés en 600 le même jour. Le secret TOTP du parent reste en clair dans `comptes.json`.
 6. **Pas d'intégration continue.** Les ≈ 3 800 essais ne tournent qu'à la main.
 7. ✅ **Documentation : remise d'aplomb le 07/12.** Les dates des documents sont corrigées, `UN-SEUL-DEPOT.md` et `REPRISE.md` disent que la bascule est faite, et les en-têtes périmés (`OLYMPIADE.md`, `REPERE.md`, `CARTE.md`, `EPISODES-*.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`, `PARCOURS-OSCILLATEUR.md`, `EPISODE-6-PENDULE.md`, `VUE-D-ENSEMBLE.md`) portent une note datée. Reste `olympiade/REPRISE.md`, en retard sur le reste (tranche 11, chiffres d'essais).
 8. **Routes de l'appli à auditer** (`olympiade/docs/routes.md`) :
@@ -245,10 +242,8 @@ Aucun worktree ouvert : seul le clone servi existe.
 ## 8. Décisions qui attendent Jérôme
 
 **Exploitation**, rapide :
-- ~~sauvegarde planifiée~~ et ~~droits 600~~ : faits le 07/12 ;
-- fusionner ou abandonner `remise-a-neuf` et `tranche-18-l3-registre` ;
-- supprimer les branches déjà fusionnées sur GitHub, et `bascule-faite`, `essai-3d`, `conception-claude-web` ;
-- correctif d'écriture en 600 dans `serveur.js` (reconstruction du conteneur) ;
+- ~~sauvegarde planifiée~~, ~~droits 600~~, ~~fusions de `remise-a-neuf` et `tranche-18-l3-registre`~~, ~~ménage des branches sur GitHub~~, ~~écriture en 600 dans `serveur.js`~~ : faits le 07/12 ;
+- `conception-claude-web` : récupérer son document ou l'abandonner ;
 - sort de `/opt/algebre` ;
 - renommage du dépôt en `archipel-science` et archivage de l'ancien dépôt `algebre` sur GitHub ;
 - nom visible (`NOM_APP_PROVISOIRE`).
@@ -283,7 +278,7 @@ Aucun worktree ouvert : seul le clone servi existe.
 
 Par ordre de priorité :
 
-1. **Mettre l'existant à l'abri.** Fait le 07/12 : sauvegarde de nuit, droits, branches locales, documents. Restent les décisions de Jérôme sur les branches non fusionnées et le ménage sur GitHub.
+1. **Mettre l'existant à l'abri.** Fait le 07/12 : sauvegarde de nuit, droits, branches locales, documents. Branches fusionnées et ménage GitHub faits le même soir, conteneur reconstruit.
 2. **Faire jouer les enfants avant d'ajouter du contenu.**
    - Rattacher l'appareil de Lélio et ceux de Côme et Saul, vérifier qu'un dépôt du journal arrive bien sur le serveur.
    - Faire travailler Côme sur S'entraîner et Réviser (vecteurs).
