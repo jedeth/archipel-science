@@ -22,10 +22,10 @@ describe("les jeux à imprimer", () => {
   const jeux = jeuxAImprimer();
   const iles = jeux.flatMap((archipel) => archipel.iles);
 
-  it("un jeu par île qui a des cartes : 46 îles, et toutes les cartes de l'océan", () => {
-    expect(iles).toHaveLength(46);
+  it("un jeu par île qui a des cartes : 47 îles, et toutes les cartes de l'océan", () => {
+    expect(iles).toHaveLength(47);
     expect(iles.reduce((somme, ile) => somme + ile.cartes, 0)).toBe(NOMBRE_DE_CARTES);
-    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(46);
+    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(47);
   });
 
   it("aucun archipel vide, aucune île sans carte", () => {
@@ -35,7 +35,7 @@ describe("les jeux à imprimer", () => {
 
   it("chaque jeu tient sur une feuille, recto et verso, sauf cinq îles qui en prennent deux", () => {
     // Depuis le 5 décembre 2026 : « Règle et compas » et « Le poids de l'air » ont onze cartes, « Le plein et le creux » et « Le circuit » neuf ; « Le grand tri » onze depuis la Matière.
-    const DEUX_FEUILLES = { compas: 11, plein: 9, circuit: 9, air: 11, tri: 11, boite: 9 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026)
+    const DEUX_FEUILLES = { compas: 11, plein: 9, circuit: 9, air: 11, tri: 11, boite: 9, rayon: 12 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026)
     for (const ile of iles) {
       if (DEUX_FEUILLES[ile.cle]) expect(ile.cartes, ile.cle).toBe(DEUX_FEUILLES[ile.cle]);
       else expect(ile.cartes, ile.cle).toBeLessThanOrEqual(PAR_FEUILLE);

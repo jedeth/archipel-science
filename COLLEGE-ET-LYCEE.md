@@ -1256,3 +1256,21 @@ ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même
 - Photos : `essais/vues/boite-planche.png` (les neuf cartes recto et verso), `boite-carte-*.png`.
 
 **Mise en ligne du 12 décembre 2026, fin de soirée**, sur l'accord de Jérôme (« ok mets en ligne le moteur de recherche et la boîte noire ») : `npm run build` dans le clone servi sur main `3e338de`, empreinte de `dist/index.html` identique dans le conteneur. Le moteur de recherche, les neuf cartes de « La boîte noire » et les lanternes de l'océan sont en ligne sous https://algebre.etabl-ia.fr/jeu-physique/.
+
+## 41. Le 13 décembre 2026 : lot 2 des cartes du lycée, Les Ondes et la Lumière
+
+**Jérôme** : « ok passe au lot 2 des cartes, Les Ondes ». Fait et poussé, **pas en ligne**.
+`outils/ocean/sources/lycee-2.js` : les neuf cartes du lycée de l'archipel (Le tambour 5 : le tic-tac, le
+coup de pistolet, le mur du bruit, la même note deux voix, ce que l'oreille n'entend pas ; Le rayon 4 : la
+loi du verre, le rayon prisonnier, le code-barres des étoiles, l'œil), et, en plus du lot, **les deux cartes
+du collège du tambour** (le riz qui saute, l'écho de la falaise) : l'île n'en avait aucune, elle a ainsi
+ses sept cartes, une par étape, sept formes d'humour. Refs : Les Dents de la mer (mi et fa, 82 et 87 Hz),
+Pink Floyd (le prisme et les 574 raies de Fraunhofer), The dress (la couleur est dans le cerveau) ; avec
+Lucky Luke, quatre sur dix-neuf cartes de l'archipel. Pastilles : Chladni 1787, Mersenne 1636, le canon de
+Montlhéry 1738, les Bell Labs 1924, Helmholtz 1863, Spallanzani 1794 et Griffin 1938, Galton 1876, Snell
+1621 et Ibn Sahl 984, Colladon 1841 et Kao 1966, Fraunhofer 1814, Kepler 1604 et Scheiner 1625 ; six
+ponts (les routes des parcours), cinq cartes sans lanterne n'ont que la pastille. Nombres vérifiés :
+sin 50° ÷ 1,5 = sin 31°, l'angle limite du verre 42°, 170 m aller-retour en 1 s, 60 + 60 dB = 63 dB.
+Comptes : 279 cartes sur 47 îles (106 P, 155 C, 18 L) ; `planches.test.js` : Le rayon a douze cartes, deux
+feuilles. 3 093 essais. Photos : `essais/vues/ondes-*.png`. Reste : les mêmes chantiers d'écran qu'au § 40.
+
