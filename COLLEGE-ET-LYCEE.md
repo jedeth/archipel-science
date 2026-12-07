@@ -1375,4 +1375,4 @@ carte → ← Exercices → `/exercices` ; parent : `/parent` → voir son écra
 progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 essais côté appli (deux
 nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
 **En ligne côté appli** : Jérôme a reconstruit le conteneur le 14 décembre (sain, nouvelles routes
-servies). Reste le `npm run build` du jeu pour le raccourci des portes.
+servies), puis lancé le `npm run build` du jeu : tout est en ligne, raccourci des portes compris.
