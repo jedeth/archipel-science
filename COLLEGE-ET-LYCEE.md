@@ -1374,5 +1374,5 @@ retour. Essayé de bout en bout dans Chrome sur un serveur d'essai (élève : co
 carte → ← Exercices → `/exercices` ; parent : `/parent` → voir son écran → portes avec la
 progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 essais côté appli (deux
 nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
-**Pas en ligne** : il faut reconstruire le conteneur de l'appli (`docker compose up --build -d`
-dans `olympiade/`) et relancer le `npm run build` du jeu, sur l'accord de Jérôme.
+**En ligne côté appli** : Jérôme a reconstruit le conteneur le 14 décembre (sain, nouvelles routes
+servies). Reste le `npm run build` du jeu pour le raccourci des portes.
