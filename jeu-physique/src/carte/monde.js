@@ -10,7 +10,9 @@
   Pour changer la carte, c'est ici qu'il faut venir :
     - le dessin d'un sentier : la ligne « chemin » d'une île (lettres expliquées dans
       geometrie.js, fonction lireLeChemin) ;
-    - un lien entre deux épisodes : la liste LIENS ;
+    - un lien entre deux épisodes : la liste LIENS (écrits à la main, les premières îles), et
+      depuis le 12 décembre 2026 LIENS_DEDUITS (les îles de l'océan, déduits de la carte des
+      notions : liens-de-l-ocean.js) ; TOUS_LES_LIENS les réunit ;
     - la place des îles : les DISPOSITIONS, en bas du fichier.
 
   LA CARTE A PLUSIEURS RÉGIONS (2 décembre 2026). Toutes les îles ne tiennent plus sur une
@@ -43,6 +45,7 @@ import { cr, cle, decle, ecran, fabriquerLIle, cadreDeLIle, etatsDeLIle } from "
 import { LIGNES } from "./episodes.js";
 import { sansLesChantiers } from "./chantiers.js";
 import { ILES_DE_L_OCEAN } from "./iles-de-l-ocean.js";
+import { deduireLesLiens } from "./liens-de-l-ocean.js";
 
 // Les noms des épisodes d'une ligne, dans l'ordre du sentier.
 function episodesDe(ligne) {
@@ -536,8 +539,13 @@ export const LIENS = [
     traverses : la liste des épisodes traversés.
   Chaque lien rendu dit : avec quel autre épisode, sa phrase, et s'il est allumé.
 */
+// Les liens déduits de la carte des notions, pour les îles de l'océan (12 décembre 2026 : voir
+// liens-de-l-ocean.js), et tous les liens ensemble. C'est TOUS_LES_LIENS que la carte dessine.
+export const LIENS_DEDUITS = deduireLesLiens(LIENS);
+export const TOUS_LES_LIENS = [...LIENS, ...LIENS_DEDUITS];
+
 export function liensDe(nom, traverses) {
-  return LIENS.filter((lien) => lien.entre.includes(nom)).map((lien) => {
+  return TOUS_LES_LIENS.filter((lien) => lien.entre.includes(nom)).map((lien) => {
     const autre = lien.entre[0] === nom ? lien.entre[1] : lien.entre[0];
     return {
       autre,

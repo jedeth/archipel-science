@@ -116,9 +116,12 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
 
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
-2. **Le jeu lit la carte** : sur la fiche d'une île, les étapes voisines déduites ; sur la
-   carte, les liens entre îles tirés des ponts à la place des 31 liens écrits à la main dans
-   `src/carte/monde.js` (gardés en attendant).
+2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des
+   liens écrits à la main~~ : **fait le 12 décembre 2026**, `src/carte/liens-de-l-ocean.js` :
+   les lanternes des îles de l'océan se déduisent (les routes des parcours, puis les ponts, puis
+   les voisines pour les îles oubliées ; 91 liens déduits, les 28 écrits à la main gardés ; au
+   plus quatre lanternes par étape ; aucune île de l'océan sans lanterne, un essai l'exige).
+   Reste : la fiche d'une île qui montre ses étapes voisines.
 3. **Le journal de l'enfant** note les notions rencontrées, pas seulement les étapes : la
    troisième couche.
 4. **L'outil « on arrive avec une question, un parcours est proposé »** : une recherche dans

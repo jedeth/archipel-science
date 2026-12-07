@@ -1174,3 +1174,30 @@ sentier le contourne par deux coudes (`GDG*GDG*`). **À décider par Jérôme** 
 `CARTES-POKEMON.md` § 7, l'ordre des lots de cartes du lycée, la SNT (trois îles sans île), et
 toujours la mise en ligne des lots de la balance et de la seconde.
 
+## 37. Le 12 décembre 2026, suite : les lanternes des îles de l'océan
+
+**Jérôme** a remarqué que les ponts entre étapes, visibles sur les premières îles, avaient disparu
+depuis le primaire. Exact : les 28 liens écrits à la main n'avaient pas bougé, mais aucune des 46
+îles de l'océan n'avait de lanterne, parce que la décision du 4 décembre (les liens se déduisent,
+on ne les écrit plus) n'avait que sa première moitié, la carte des notions. Sa demande : « fais les
+lanternes sur les îles de l'océan ». **Fait et poussé, PAS en ligne** (il voit la photo d'abord).
+
+- `src/carte/liens-de-l-ocean.js`, `deduireLesLiens(liensEcrits)` : trois sources dans l'ordre, les
+  **routes** des parcours (29, avec leur phrase), les **ponts** entre disciplines (56 des 92 ont deux
+  étapes sur deux îles différentes ; parmi les paires possibles, celle dont les îles ont le moins de
+  lanternes, pour répartir), les **voisines** déduites pour les îles que rien n'a touchées (6, avec
+  une phrase qui nomme la notion partagée). Règles : deux îles différentes, jamais deux fois la
+  même paire, au plus **quatre lanternes par étape** (ep1 et v3 en avaient trois à la main), les
+  étapes en construction en ont comme les autres. 91 liens déduits, 28 écrits gardés ;
+  `TOUS_LES_LIENS` dans `monde.js`, lus par `dessin.js` et `liensDe`.
+- Essais : `liens-de-l-ocean.test.js` (aucune île de l'océan sans lanterne, paires uniques, quatre
+  au plus, les routes d'abord avec leur phrase, les comptes) ; `carte.test.js` : m2 a une lanterne
+  de plus, vers l'ombre du bâton (Thalès et Ératosthène). 3 081 essais.
+- Photos : `essais/vues/lanternes-*.png` (Les Nombres, Les Courbes, La Matière, Le Souffle ; la fiche
+  de « Le sable et la mer » : « 1 lien à allumer, avec Ça monte, ça descend »).
+- Répartition : le ressort 24 lanternes, la mesure 18, la vague 14, le circuit 12 ; seize îles n'en
+  ont qu'une (le python, le zéro, les briques, le plein, l'aimant, le cadenas, le serveur…). Un pont
+  dont les deux notions ne sont touchées que par la même étape (la demi-vie des dés et des noyaux,
+  coeur2) ne fait pas de lanterne. **Reste** : la fiche d'une île qui montre ses voisines (NOTIONS.md
+  § 6), et des ponts à écrire pour les îles à une seule lanterne.
+

@@ -17,7 +17,7 @@
 */
 import { A, B, H, ecran, decle, cle, creerHasard, etatDeLaCase } from "./geometrie.js";
 import { habiller } from "./pictos.js";
-import { LIENS } from "./monde.js";
+import { TOUS_LES_LIENS } from "./monde.js";
 import { dessinerLeNidSurLaCarte } from "./dragon.js";
 
 // ---------------------------------------------------------------------------------------
@@ -404,7 +404,7 @@ function dessinerLesEtapes(ile, monde, etats, traverses) {
       sortie += `<path transform="translate(${n(x + 12)} ${n(y - 12)})" d="M0-6 1.8-1.9 6.2-1.6 2.8 1.2 3.9 5.6 0 3.2-3.9 5.6-2.8 1.2-6.2-1.6-1.8-1.9Z" fill="#ffc93c" stroke="#9a6412" stroke-width="1"/>`;
     }
     // Les lanternes : une par lien de cet épisode avec une autre ligne.
-    const mesLiens = LIENS.filter((lien) => lien.entre.includes(nom));
+    const mesLiens = TOUS_LES_LIENS.filter((lien) => lien.entre.includes(nom));
     mesLiens.forEach((lien, i) => {
       const lx = x + (i - (mesLiens.length - 1) / 2) * 8;
       const ly = y + 18.5;

@@ -178,7 +178,8 @@ describe("le monde du jeu", () => {
   it("un lien ne s'allume que si ses deux épisodes sont traversés", () => {
     expect(liensDe("m2", ["m2"]).every((lien) => !lien.allume)).toBe(true);
     const liens = liensDe("m2", ["m2", "ep1"]);
-    expect(liens.map((lien) => lien.autre).sort()).toEqual(["c1", "ep1", "v6"]);
+    // Depuis le 12 décembre 2026, un lien déduit de plus : Thalès et Ératosthène (le pont vers ciel1).
+    expect(liens.map((lien) => lien.autre).sort()).toEqual(["c1", "ciel1", "ep1", "v6"]);
     expect(liens.find((lien) => lien.autre === "ep1").allume).toBe(true);
     expect(liens.find((lien) => lien.autre === "c1").allume).toBe(false);
     // Vu de l'autre bout, c'est le même lien.
