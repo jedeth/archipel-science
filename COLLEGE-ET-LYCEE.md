@@ -1294,3 +1294,16 @@ et Euler 1768, Frege 1879. Quatre ponts (les routes), trois cartes n'ont que la 
 cartes (106 P, 155 C, 25 L) ; Sous zéro, Le côté du carré, La même recette et Le robot passent à deux feuilles
 à imprimer. 3 093 essais. Photos : `essais/vues/lot3-*.png`.
 
+**Mise en ligne du lot 3, le 13 décembre 2026**, sur l'accord de Jérôme : `npm run build` dans le clone servi sur main
+`7175745`, empreinte identique dans le conteneur. Les 286 cartes sont en ligne.
+
+## 43. Le 13 décembre 2026 : retour à l'exerciseur, la direction suivante
+
+**Jérôme**, après la mise en ligne du lot 3 : Côme doit pouvoir **s'entraîner et réviser le cours**. On a
+divergé vers les parcours et les contenus ; maintenant qu'il y a beaucoup de contenus, on reprend le
+**premier objectif, une application d'entraînement au calcul** : le module algèbre de la première
+application (les calculs de factorisation, `olympiade/`, `docs/brief-exerciseur-algebre.md`,
+`client/js/moteur.js`, `gabarits.js`, `trous.js`, `distracteurs.js`), **généralisé aux autres domaines du
+programme de maths de seconde**, en commençant par les fonctions ; un exerciseur qui génère des exercices
+et s'enrichit des contenus de l'océan. Rien n'est commencé : il revient pour en discuter l'usage normal.
+
