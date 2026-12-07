@@ -1307,3 +1307,21 @@ application (les calculs de factorisation, `olympiade/`, `docs/brief-exerciseur-
 programme de maths de seconde**, en commençant par les fonctions ; un exerciseur qui génère des exercices
 et s'enrichit des contenus de l'océan. Rien n'est commencé : il revient pour en discuter l'usage normal.
 
+## 44. Le 13 décembre 2026 : le plan de l'Olympiade de seconde, et le repère
+
+**Le plan** (page https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp) : reprendre l'entraînement au calcul
+et l'étendre à la seconde. Faits lus : l'exerciseur `olympiade/` ne corrige pas avec Giac (moteur maison,
+entiers, degré 2, saisie par trous et tuiles) ; Giac est dans le jeu, sans grapheur ; le « parcours
+analytique » est la mécanique, les vecteurs sont sur « La carte au trésor ». Proposé : le repère (mini
+GeoGebra sur Giac), puis les gabarits de vecteurs, puis de fonctions, puis trois portes (Explorer,
+S'entraîner, Réviser) et une page par chapitre du parcours ; construire dans le jeu. **Sept oui de
+Jérôme**, avec une réserve : le QCM est un début, il faudra plus tard une génération d'exercices plus
+réflexive, puis interdisciplinaire (chantier ultérieur).
+
+**Le repère, fait et poussé, pas en ligne** : `REPERE.md`, `src/repere/` (repere.js testé, Repere.svelte,
+entrée « repere » dans App.svelte et dans la liste « À l'essai »). Courbes : f et g, point glissé avec
+valeur exacte, zéros, extremums, croisements, tableaux de variations et de signes, image, antécédents.
+Vecteurs : A, B, C posés sur la grille, AB, longueur, milieu, droite (AB) en cartésienne et réduite,
+AB + AC, colinéarité, centre de gravité. Tout vérifié dans Chrome, sans erreur, en portrait et en paysage.
+3 104 essais.
+

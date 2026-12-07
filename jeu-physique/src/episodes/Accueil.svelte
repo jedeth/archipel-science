@@ -150,6 +150,13 @@
        Hamilton ». Trois stations. Elles ne sont ni sur la carte ni dans le compte des
        épisodes traversés : c'est un essai de forme (page de calcul, tableur, témoin). -->
   <p class="zone ligne">À l'essai</p>
+  <!-- Le repère (13 décembre 2026) : le mini GeoGebra maison, courbes et vecteurs, calculs exacts par Giac. -->
+  <button class="carte" onclick={() => auChoisir("repere")}>
+    <span class="numero">Le repère · outil</span>
+    <span class="titre">Courbes, points et vecteurs, calculs exacts</span>
+    <span class="resume">Trace f(x), glisse un point sur la courbe, demande les zéros, les extremums, le tableau de variations. Pose A, B et C : le milieu, le centre de gravité, la droite (AB), la somme des vecteurs. Giac répond exactement.</span>
+    <span class="jouer">Ouvrir</span>
+  </button>
   <button class="carte" onclick={() => auChoisir("a1")}>
     <span class="numero">Station A1 · prototype</span>
     <span class="titre">Le film image par image</span>
