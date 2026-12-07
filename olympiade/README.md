@@ -83,7 +83,7 @@ l'onglet « Jeu de sciences », montré à toutes les classes, l'ouvre dans sa p
 relancer `npm run build` dans `../jeu-physique/`, sans reconstruire l'appli.
 
 Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
-sa page ouvre `/?apercu=come`, la page de jeu avec la progression de l'enfant
+sa page ouvre l'Archipel-science comme l'enfant le voit (`/jeu-physique/?retour=/apercu/come/`, depuis le 14/12/2026), puis « ← Exercices » mène à `/exercices?apercu=come`, la page des exercices avec la progression de l'enfant
 et un bandeau jaune. On peut tout essayer : rien n'est enregistré, ni sur le
 serveur ni dans le navigateur, et la progression de l'enfant ne bouge pas.
 
@@ -110,7 +110,7 @@ un conflit entre deux onglets, un fichier importé), leurs étapes dorées sont 
 commun (`reunirValidees`) : aucune ne se perd.
 
 **La porte de la carte** (`client/js/porte.js`). L'adresse
-`/?geste=DIST&retour=/jeu-physique/%23carte` ouvre une série sur cette seule compétence,
+`/exercices?geste=DIST&retour=/jeu-physique/%23carte` ouvre une série sur cette seule compétence,
 avec un bandeau « Étape de la carte » et un bouton « Revenir à la carte ». Le bouton
 attend la fin de la sauvegarde avant de partir. L'adresse de retour n'est gardée que si
 elle reste sous `/jeu-physique/`, sur ce site ; sinon la série s'ouvre sans retour. Un

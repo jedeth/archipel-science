@@ -132,7 +132,7 @@
     <!-- Le jeu de sciences (27/11/2026) : un autre projet de Jérôme (le dépôt APK_math_physique), que le
          serveur sert sous /jeu-physique/. Cet écran n'est qu'une porte : il dit ce qu'on trouve sur la carte
          du jeu et il y mène par un lien. Le jeu s'ouvre dans sa propre page (pas de cadre intégré), et
-         « ?retour=/ » lui dit où revenir : il affiche alors « ← Exercices » en haut de sa carte.
+         « ?retour=/exercices » lui dit où revenir : il affiche alors « ← Exercices » en haut de sa carte.
          La liste des îles recopie celle du jeu (src/carte/monde.js) : la tenir à jour quand une île arrive
          (test/onglets.test.js la compte). La sixième, « Les parenthèses », est le calcul algébrique de
          l'appli posé sur la carte : ses étapes se jouent ICI, par la porte de js/porte.js. -->
@@ -140,7 +140,7 @@
       <h2>Le jeu de sciences</h2>
       <p class="note">Une carte, des îles, et sur chaque île un sentier d’épisodes : on y mesure, on y calcule, on y assemble, avant de découvrir les lois.</p>
       <!-- Le bouton avant la liste : sur un téléphone, il doit se voir sans faire défiler la page. -->
-      <div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/">Ouvrir la carte des îles</a></div>
+      <div class="actions"><a class="principal bouton-jeu" href="/jeu-physique/?retour=/exercices">Ouvrir la carte des îles</a></div>
       <ul class="iles">
         <li><strong>Le ressort</strong> Un ressort, des masses, un chronomètre : de Londres en 1676 à la station Skylab.</li>
         <li><strong>La mesure</strong> Des ombres, des carrés, des cordes : mesurer ce qu’on ne peut pas atteindre.</li>

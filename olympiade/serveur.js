@@ -170,6 +170,12 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierProgression = path.join(dossierData, 'progression');
   fs.mkdirSync(dossierProgression, { recursive: true });
   const cheminProgression = (identifiant) => path.join(dossierProgression, `${identifiant}.json`);
+  /** Répond la progression d'un compte telle qu'elle est sur le disque ; un objet vide s'il n'en a pas encore. */
+  const envoyerLaProgression = (res, identifiant) => {
+    const chemin = cheminProgression(identifiant);
+    if (!fs.existsSync(chemin)) return res.json({});
+    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
+  };
   const dossierDevoirs = path.join(dossierData, 'devoirs');
   fs.mkdirSync(dossierDevoirs, { recursive: true });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
@@ -378,6 +384,23 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   // ── Derrière la garde ─────────────────────────────────────────────────────
 
+  // ── L'accueil (14/12/2026) ────────────────────────────────────────────────
+  // L'adresse du site, « / », est le point d'entrée. Sans session, la garde mène à
+  // la connexion. Un ÉLÈVE arrive sur l'Archipel-science : le jeu, qui s'ouvre sur ses
+  // trois portes (Explorer, S'entraîner, Réviser), avec « /exercices » pour adresse de
+  // retour. Un parent arrive sur sa page. La page des exercices (l'atelier de calcul,
+  // les devoirs, le suivi) garde une adresse à elle, « /exercices » : c'est là que le
+  // jeu renvoie (« ← Exercices »), que les gestes de l'île des parenthèses s'ouvrent
+  // (« /exercices?geste=DIST&retour=… », lu par js/porte.js) et que le parent regarde
+  // l'écran d'un enfant (« /exercices?apercu=come »). « / » suivi d'une question (une
+  // adresse ancienne gardée par un navigateur, « /?geste=… ») reste la page des exercices.
+  const ACCUEIL_DU_JEU = '/jeu-physique/?retour=/exercices';
+  app.get('/', (req, res, next) => {
+    if (Object.keys(req.query).length > 0) return next();
+    res.redirect(req.session.role === 'parent' ? '/parent' : ACCUEIL_DU_JEU);
+  });
+  app.get('/exercices', (req, res) => res.sendFile(path.join(CLIENT, 'index.html')));
+
   // ── La page parent et ses routes (rôle parent) ────────────────────────────
   const estParent = (req) => req.session.role === 'parent';
   // La page : un élève qui tape l'adresse retourne au jeu. Le fichier n'étant
@@ -393,6 +416,20 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (!compte) return res.status(404).json({ erreur: 'Élève inconnu.' });
     next();
   });
+
+  // « Voir l'écran de Côme » (14/12/2026) : le parent ouvre l'Archipel-science comme
+  // l'enfant, avec « /apercu/come/ » pour adresse de retour. Le jeu lit son hôte À CÔTÉ
+  // de cette adresse (api/progression, api/compte, api/journal : voir
+  // jeu-physique/src/lib/hote.js et depot.js) : ici, c'est la progression de l'enfant
+  // qu'il reçoit (ses étapes dorées), et un parent, qui ne dépose jamais de journal. Le
+  // bouton « ← Exercices » du jeu mène à « /apercu/come/ », qui renvoie sur l'aperçu de
+  // la page des exercices. Rien n'est en session : l'adresse dit tout, et un élève qui
+  // la tape retourne à l'accueil.
+  app.use('/apercu', (req, res, next) => (estParent(req) ? next() : res.redirect('/')));
+  app.get('/apercu/:eleve/', (req, res) => res.redirect(`/exercices?apercu=${encodeURIComponent(req.params.eleve)}`));
+  app.get('/apercu/:eleve/api/progression', (req, res) => envoyerLaProgression(res, req.params.eleve));
+  app.get('/apercu/:eleve/api/compte', (req, res) => res.json({ identifiant: req.session.identifiant, role: 'parent', nomAppProvisoire, apercu: req.params.eleve }));
+  app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
 
   app.get('/api/parent/eleves', (req, res) => {
     // La classe aussi : l'aperçu montre au parent l'écran de l'enfant, onglets compris.
@@ -428,11 +465,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.json({ code, expireLe });
   });
 
-  app.get('/api/parent/progression/:eleve', (req, res) => {
-    const chemin = cheminProgression(req.params.eleve);
-    if (!fs.existsSync(chemin)) return res.json({});
-    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
-  });
+  app.get('/api/parent/progression/:eleve', (req, res) => envoyerLaProgression(res, req.params.eleve));
 
   // Le journal du jeu de sciences d'un enfant, en entier : la page du parent en tire
   // les étapes traversées, les cartes gagnées et la date du dernier dépôt.
@@ -552,6 +585,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // projet du jeu suffit à le mettre à jour, sans reconstruire l'appli.
   // express.static renvoie « /jeu-physique » vers « /jeu-physique/ » : les adresses
   // relatives du jeu (« ./assets/… ») se lisent alors au bon endroit.
+  // Le jeu ouvert sans adresse de retour (tapée à la main, ou un signet) ne saurait pas
+  // qui est connecté : on lui donne la sienne (14/12/2026). Le « #… » survit à la redirection.
+  // (« /jeu-physique » sans barre passe d'abord par le 301 d'express.static : req.path le dit.)
+  if (dossierJeu) app.get('/jeu-physique/', (req, res, next) => (req.path === '/jeu-physique/' && req.query.retour === undefined ? res.redirect(ACCUEIL_DU_JEU) : next()));
   if (dossierJeu) app.use('/jeu-physique', express.static(dossierJeu));
   app.use('/jeu-physique', (req, res) => res.status(404).type('html').send(
     '<!doctype html><meta charset="utf-8"><title>Jeu de physique</title><p>Le jeu de physique n’est pas encore installé sur ce serveur. <a href="/">Revenir à l’appli</a></p>',
@@ -572,11 +609,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.json(reponse);
   });
 
-  app.get('/api/progression', (req, res) => {
-    const chemin = cheminProgression(req.session.identifiant);
-    if (!fs.existsSync(chemin)) return res.json({});
-    res.type('json').send(fs.readFileSync(chemin, 'utf8'));
-  });
+  app.get('/api/progression', (req, res) => envoyerLaProgression(res, req.session.identifiant));
 
   app.put('/api/progression', (req, res) => {
     const corps = req.body;

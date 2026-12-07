@@ -150,11 +150,47 @@ test('PUT refuse ce qui n’est pas un objet JSON', async () => {
   assert.equal(r.status, 400);
 });
 
-test('la page d’accueil est servie derrière la garde', async () => {
+test('l’accueil (14/12/2026) : « / » envoie l’élève sur l’Archipel-science, le parent sur sa page ; « /exercices » est la page des exercices', async () => {
   const { cookies } = await connexion('eleve', 'secret123');
-  const r = await fetch(`${base}/`, { headers: { cookie: cookies } });
-  assert.equal(r.status, 200);
-  assert.ok((await r.text()).includes('<html'));
+  const racine = await fetch(`${base}/`, { headers: { cookie: cookies }, redirect: 'manual' });
+  assert.equal(racine.status, 302);
+  assert.equal(racine.headers.get('location'), '/jeu-physique/?retour=/exercices');
+  // Une adresse ancienne avec une question (« /?geste=… ») reste la page des exercices.
+  const ancienne = await fetch(`${base}/?geste=DIST`, { headers: { cookie: cookies }, redirect: 'manual' });
+  assert.equal(ancienne.status, 200);
+  assert.ok((await ancienne.text()).includes('<html'));
+  const exercices = await fetch(`${base}/exercices`, { headers: { cookie: cookies } });
+  assert.equal(exercices.status, 200);
+  assert.ok((await exercices.text()).includes('<html'));
+  // Le jeu sans adresse de retour reçoit la sienne.
+  const jeu = await fetch(`${base}/jeu-physique/`, { headers: { cookie: cookies }, redirect: 'manual' });
+  assert.equal(jeu.status, 302);
+  assert.equal(jeu.headers.get('location'), '/jeu-physique/?retour=/exercices');
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const racineParent = await fetch(`${base}/`, { headers: { cookie: parent }, redirect: 'manual' });
+  assert.equal(racineParent.status, 302);
+  assert.equal(racineParent.headers.get('location'), '/parent');
+});
+
+test('l’aperçu d’un enfant dans le jeu (14/12/2026) : « /apercu/come/… » sert sa progression au parent, et à lui seul', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  fs.writeFileSync(path.join(dossier, 'progression', 'eleve2.json'), JSON.stringify({ version: 1, validees: { DIST: '2026-10-10T10:00:00.000Z' } }));
+  const progression = await fetch(`${base}/apercu/eleve2/api/progression`, { headers: { cookie: parent } });
+  assert.equal(progression.status, 200);
+  assert.deepEqual((await progression.json()).validees, { DIST: '2026-10-10T10:00:00.000Z' });
+  const compte = await (await fetch(`${base}/apercu/eleve2/api/compte`, { headers: { cookie: parent } })).json();
+  assert.equal(compte.role, 'parent');
+  assert.equal(compte.apercu, 'eleve2');
+  assert.equal((await fetch(`${base}/apercu/eleve2/api/journal`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
+  const retour = await fetch(`${base}/apercu/eleve2/`, { headers: { cookie: parent }, redirect: 'manual' });
+  assert.equal(retour.status, 302);
+  assert.equal(retour.headers.get('location'), '/exercices?apercu=eleve2');
+  assert.equal((await fetch(`${base}/apercu/inconnu/api/progression`, { headers: { cookie: parent } })).status, 404);
+  // Un élève n'y a pas accès : retour à l'accueil.
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  const refus = await fetch(`${base}/apercu/eleve2/api/progression`, { headers: { cookie: eleve }, redirect: 'manual' });
+  assert.equal(refus.status, 302);
+  assert.equal(refus.headers.get('location'), '/');
 });
 
 test('déconnexion : la session ne vaut plus rien', async () => {

@@ -97,8 +97,10 @@ function rendreResume() {
   const r = resumeEleve(etat.progression);
   rendreCreature($('resume-dessin'), r.stade, { nom: nomPropre(r.nom) });
   $('resume-titre').textContent = `${etat.eleve} · ${nomPropre(r.nom)}, ${NOMS_STADES[r.stade]}`;
-  // L'aperçu : la page de jeu, avec la progression de cet enfant, sans rien enregistrer (stockage.js).
-  $('voir-ecran').href = `/?apercu=${encodeURIComponent(etat.eleve)}`;
+  // L'aperçu (14/12/2026) : l'Archipel-science comme l'enfant le voit, avec sa progression,
+  // sans rien enregistrer ; « ← Exercices » y mène ensuite à l'aperçu de la page des exercices
+  // (« /exercices?apercu=come »). Les adresses « /apercu/… » sont dans serveur.js.
+  $('voir-ecran').href = `/jeu-physique/?retour=${encodeURIComponent(`/apercu/${etat.eleve}/`)}`;
   $('voir-ecran').textContent = `Voir l’écran de ${etat.eleve}`;
   $('resume-texte').textContent = `${r.maitrisees} compétence${r.maitrisees > 1 ? 's' : ''} maîtrisée${r.maitrisees > 1 ? 's' : ''} sur ${r.total} · niveaux ouverts : ${r.niveauxOuverts.join(', ')}`;
   $('resume-session').textContent = r.derniereSession

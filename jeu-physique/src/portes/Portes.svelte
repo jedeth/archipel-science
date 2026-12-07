@@ -6,12 +6,15 @@
   chapitre par chapitre, et le repère), Réviser (le cours de chaque chapitre, tiré des cartes).
   Et, en dessous, le chemin le plus court : reprendre la carte où on l'avait laissée.
 
-      <Portes auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} />
+      <Portes auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
+
+  « retour » : l'adresse de l'appli qui a ouvert le jeu (src/lib/retour.js), ou null. Avec elle,
+  un raccourci de plus : les exercices de calcul et les devoirs, qui vivent chez l'hôte.
 -->
 <script>
   import { EPISODE } from "../carte/episodes.js";
 
-  let { auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null } = $props();
+  let { auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
 </script>
 
@@ -41,6 +44,9 @@
       <button type="button" class="raccourci" onclick={auExplorer}>Reprendre la carte : « {titreDuDernier} »</button>
     {/if}
     <button type="button" class="raccourci" onclick={() => auOuvrir("repere")}>Le repère : courbes, points et vecteurs</button>
+    {#if retour !== null}
+      <a class="raccourci" href={retour}>Les exercices de calcul et les devoirs</a>
+    {/if}
   </section>
 </div>
 
@@ -59,5 +65,5 @@
   .porte.reviser { border-color: #1d5fbf; } .porte.reviser .grand { color: #1d5fbf; }
   .porte:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
   .raccourcis { display: grid; gap: 8px; }
-  .raccourci { min-height: 44px; padding: 8px 14px; border: 2px solid var(--trait); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; text-align: left; }
+  .raccourci { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 2px solid var(--trait); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; text-align: left; text-decoration: none; }
 </style>

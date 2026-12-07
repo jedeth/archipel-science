@@ -1358,3 +1358,21 @@ pont, la petite histoire, les séries jouées). Le journal note chaque série fi
 ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **En ligne** le
 14 décembre : Jérôme a lancé lui-même le `npm run build` dans le clone servi (commit `d678780`), les
 étapes 1 à 4 sont en ligne, le conteneur sert le même `index.html` que le build.
+
+## 48. Le 14 décembre 2026 : les enfants arrivent sur l'Archipel-science
+
+**Jérôme** : après la connexion, ses enfants doivent arriver sur l'Archipel-science (les trois
+portes), pas sur l'ancienne page des exercices ; idem quand il regarde leur écran depuis sa page ;
+et il faudra un audit complet des routes. **Fait, côté appli** (`olympiade/serveur.js`) : `/` est
+le point d'entrée, un élève y est envoyé sur `/jeu-physique/?retour=/exercices`, le parent sur
+`/parent` ; la page des exercices a son adresse, `/exercices` (le jeu y renvoie, les gestes s'y
+ouvrent, l'aperçu s'y regarde) ; `/jeu-physique/` sans retour reçoit le sien. « Voir son écran »
+ouvre le jeu comme l'enfant, avec `?retour=/apercu/come/` : le serveur sert à côté de cette adresse
+la progression de l'enfant (`/apercu/come/api/progression`), un compte parent, et refuse le journal.
+Côté jeu, les portes ont un raccourci « Les exercices de calcul et les devoirs » vers l'adresse de
+retour. Essayé de bout en bout dans Chrome sur un serveur d'essai (élève : connexion → portes →
+carte → ← Exercices → `/exercices` ; parent : `/parent` → voir son écran → portes avec la
+progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 essais côté appli (deux
+nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
+**Pas en ligne** : il faut reconstruire le conteneur de l'appli (`docker compose up --build -d`
+dans `olympiade/`) et relancer le `npm run build` du jeu, sur l'accord de Jérôme.
