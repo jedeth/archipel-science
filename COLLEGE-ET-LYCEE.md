@@ -1255,3 +1255,4 @@ ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même
   « La courbe qui raconte »). Ce sont des chantiers d'écran, à faire une fois le lot relu.
 - Photos : `essais/vues/boite-planche.png` (les neuf cartes recto et verso), `boite-carte-*.png`.
 
+**Mise en ligne du 12 décembre 2026, fin de soirée**, sur l'accord de Jérôme (« ok mets en ligne le moteur de recherche et la boîte noire ») : `npm run build` dans le clone servi sur main `3e338de`, empreinte de `dist/index.html` identique dans le conteneur. Le moteur de recherche, les neuf cartes de « La boîte noire » et les lanternes de l'océan sont en ligne sous https://algebre.etabl-ia.fr/jeu-physique/.
