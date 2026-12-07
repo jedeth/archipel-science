@@ -69,7 +69,7 @@ export const CHIMIE = [
   ["concentration-molaire", "Paquets par litre : la concentration en quantité de matière", "quantites", "2de", ["mole", "concentration-en-masse"]],
   ["volume-molaire", "Le volume molaire d'un gaz", "quantites", "1re", ["mole", "thermique-gaz-parfait"]],
   ["titrage", "La goutte de trop : le titrage", "quantites", "1re", ["concentration-molaire", "proportions-reaction"]],
-  ["dosage-par-la-couleur", "Doser par la couleur", "quantites", "1re", ["concentration-molaire"]],
+  ["dosage-par-la-couleur", "Doser par la couleur", "quantites", "2de", ["concentration-molaire"]],
   ["beer-lambert", "La couleur dosée : la loi de Beer-Lambert", "analyse", "1re", ["dosage-par-la-couleur", "fonction-lineaire"]],
 
   // ---- Les acides et les bases
@@ -131,8 +131,8 @@ export const CHIMIE = [
   ["datation-carbone-14", "L'âge du mammouth : dater au carbone 14", "noyau", "Tle", ["demi-vie", "decroissance-exponentielle", "logarithme"]],
   ["activite-radioprotection", "Le compteur qui crépite : l'activité, et comment s'en protéger", "noyau", "Tle", ["demi-vie", "alpha-beta-gamma"]],
   ["energie-de-liaison", "La masse qui manque : E = mc² et l'énergie de liaison", "noyau", "Tle", ["stabilite-des-noyaux", "energie-relativiste"]],
-  ["fission", "Casser les gros : la fission", "noyau", "Tle", ["energie-de-liaison"]],
-  ["fusion", "Coller les petits : la fusion", "noyau", "Tle", ["energie-de-liaison", "nucleosynthese"]],
+  ["fission", "Casser les gros : la fission", "noyau", "2de", ["energie-de-liaison"]],
+  ["fusion", "Coller les petits : la fusion", "noyau", "2de", ["energie-de-liaison", "nucleosynthese"]],
 
   // ---- L'énergie des réactions et les équilibres
   ["facteurs-cinetiques", "Ce qui accélère une réaction : la course des comprimés", "cinetique", "C3", ["dissolution"]],

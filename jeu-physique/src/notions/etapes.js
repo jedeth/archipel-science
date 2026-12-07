@@ -8,7 +8,8 @@
 
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
   4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire), 528 depuis le 11 (la seconde en
-  maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »), 540 depuis le 12 (la seconde en
+  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -266,6 +267,7 @@ export const ETAPES = {
   chute8: ["trajectoire-parabolique"],
   chute9: ["independance-des-mouvements", "trajectoire-parabolique"],
   chute10: ["chute-resistance-air"],
+  chute11: ["vecteur-vitesse", "variation-vitesse-force", "vitesse-positions"],
 
   // ---- Pousser, tirer
   pousser1: ["inertie"],
@@ -320,6 +322,7 @@ export const ETAPES = {
   chaud10: ["thermique-gaz-parfait"],
   chaud11: ["premier-principe", "irreversibilite"],
   chaud12: ["bilan-radiatif"],
+  chaud13: ["energie-changement-d-etat", "paliers-changement-d-etat"],
 
   // ---- Le circuit
   circuit1: ["circuit-ferme"],
@@ -333,6 +336,8 @@ export const ETAPES = {
   circuit9: ["pile-deux-metaux"],
   circuit10: ["condensateur"],
   circuit11: ["pont-diviseur-capteur"],
+  circuit12: ["loi-des-noeuds-mailles", "intensite", "tension"],
+  circuit13: ["caracteristique-dipole", "loi-d-ohm", "pont-diviseur-capteur"],
 
   // ---- L'aimant
   aimant1: ["electricite-statique"],
@@ -362,6 +367,16 @@ export const ETAPES = {
   rayon11: ["spectres-de-raies"],
   rayon12: ["effet-doppler"],
   rayon13: ["lunette-astronomique"],
+  rayon14: ["oeil-modele-reduit", "construire-une-image"],
+
+  // ---- Le tambour (le son, une île de la seconde, 12 décembre 2026)
+  tambour1: ["son-vibration"],
+  tambour2: ["signal-periodique", "periode-oscillation"],
+  tambour3: ["mesure-vitesse-du-son", "son-milieu"],
+  tambour4: ["niveau-sonore-decibels"],
+  tambour5: ["timbre-spectre", "frequence-hauteur", "harmoniques"],
+  tambour6: ["echo-sonar", "mesure-vitesse-du-son"],
+  tambour7: ["domaine-audible", "frequence-hauteur"],
 
   // ---- Le grand tri
   tri1: ["etats-de-la-matiere"],

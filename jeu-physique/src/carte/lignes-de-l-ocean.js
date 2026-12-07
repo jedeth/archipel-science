@@ -56,6 +56,8 @@ import * as aimant from "./iles/aimant.js";
 import * as aimantSuite from "./iles/aimant.suite.js";
 import * as rayon from "./iles/rayon.js";
 import * as rayonSuite from "./iles/rayon.suite.js";
+import * as tambour from "./iles/tambour.js";
+import * as tambourSuite from "./iles/tambour.suite.js";
 import * as tri from "./iles/tri.js";
 import * as triSuite from "./iles/tri.suite.js";
 import * as tableau from "./iles/tableau.js";
@@ -115,6 +117,7 @@ const FICHIERS = {
   circuit: [circuit, circuitSuite],
   aimant: [aimant, aimantSuite],
   rayon: [rayon, rayonSuite],
+  tambour: [tambour, tambourSuite],
   tri: [tri, triSuite],
   tableau: [tableau, tableauSuite],
   coeur: [coeur, coeurSuite],

@@ -23,6 +23,7 @@
   QUELLES ÎLES ? Celles qui ont au moins une carte prête (toutes celles du primaire, et
   celles du collège écrites au cran 2), celles qui sont déjà dans le jeu, et celles que la
   source marque « preparee » (une île du lycée sans carte encore : « La boîte noire », 11 décembre
+  2026, puis « Le tambour », le 12 ; voir SECONDE.md). Précisément, « La boîte noire » le 11 décembre
   2026). Les autres îles de l'ébauche ne sont que comptées : sur l'écran, ce
   sont des îles « dans la brume ».
 */

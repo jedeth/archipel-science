@@ -35,7 +35,7 @@ describe("la carte des notions", () => {
     const fantomes = Object.keys(ETAPES).filter((e) => !etapesDuJeu.includes(e));
     expect(manquantes).toEqual([]);
     expect(fantomes).toEqual([]);
-    expect(etapesDuJeu.length).toBe(528);   // 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde le 11
+    expect(etapesDuJeu.length).toBe(540);   // 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde en maths le 11, les 12 de la physique-chimie le 12
   });
 
   it("déclare les notions de chaque étape de l'ébauche encore dans la brume, et d'aucune autre", () => {

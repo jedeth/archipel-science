@@ -107,6 +107,13 @@ Note du 11 décembre 2026 : la **troisième couche** a son premier fichier, `jeu
 (le parcours de la seconde en maths, `SECONDE.md`). Dix-huit notions de seconde ajoutées à `maths.js`,
 trois cycles corrigés (`ensembles`, `quantificateurs` en seconde ; `tangente` en première).
 
+Note du 12 décembre 2026 : deuxième parcours, la seconde en physique-chimie (deux disciplines pour un
+programme : `disciplines`). Treize notions de physique ajoutées (le vecteur vitesse, l'énergie de
+changement d'état, le son en six notions, l'œil, les lois des nœuds et des mailles, la caractéristique),
+quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-image`, `dosage-par-la-couleur`,
+`fission`, `fusion`), quatre ponts. Chaque chapitre d'un parcours porte désormais `histoire` et `refs`
+(`SECONDE.md` § 8).
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. **Le jeu lit la carte** : sur la fiche d'une île, les étapes voisines déduites ; sur la

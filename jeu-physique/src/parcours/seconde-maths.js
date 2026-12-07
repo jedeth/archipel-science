@@ -22,6 +22,12 @@
   (carte/monde.js) le jour où les deux étapes seront codées, avec la même phrase. Chaque nombre
   cité est vérifié dans parcours.test.js.
 
+  DEPUIS LE 12 DÉCEMBRE, chaque chapitre porte sa conception en détail : « histoire » (une anecdote
+  d'histoire des sciences datée, avec le calcul ou l'idée qu'elle porte ; ce qui n'est pas recoupé
+  est marqué « à vérifier ») et « refs » (les univers de culture populaire en réserve pour ses
+  cartes, pris dans le catalogue du 5 décembre, hors des univers écartés par Jérôme et de ceux
+  déjà pris sur l'archipel). Le détail de la règle est en tête de seconde-physique-chimie.js.
+
   Logique pure : des listes, et c'est tout. Rien dans le jeu ne lit encore ce fichier.
 */
 export const SECONDE_MATHS = {
@@ -34,56 +40,78 @@ export const SECONDE_MATHS = {
       titre: "Les nombres réels",
       programme: "Nombres et calculs : manipuler les nombres réels",
       etapes: ["racine5", "racine9", "zero8", "zero9", "racine6", "racine7", "geants6", "geants7", "geants8"],
+      histoire: "Vers 500 av. J.-C., l'école de Pythagore découvre que la diagonale du carré de côté 1 n'est pas une fraction : √2 est irrationnel, et la preuve par l'absurde tient en dix lignes. 1872 : Dedekind définit les réels par des coupures, et la droite n'a plus de trou.",
+      refs: ["Toy Story (« vers l'infini et au-delà » : la droite des réels n'a pas de bord)", "Les Simpson (3987¹² + 4365¹² = 4472¹² au tableau : faux de très peu, un piège à calculatrice)"],
     },
     {
       titre: "L'arithmétique",
       programme: "Nombres et calculs : utiliser les notions de multiple, de diviseur et de nombre premier",
       etapes: ["briques5", "briques6", "briques7", "briques8"],
+      histoire: "Vers 300 av. J.-C., Euclide démontre qu'il y a une infinité de nombres premiers : multiplie tous ceux qu'on connaît, ajoute 1, et le résultat n'est divisible par aucun d'eux. 2024 : le plus grand premier connu a 41 millions de chiffres (à vérifier).",
+      refs: ["Des chiffres et des lettres (le compte est bon : 25, 50, 75, 100 et quatre opérations)", "Les Schtroumpfs (hauts de trois pommes : une unité qui divise tout)"],
     },
     {
       titre: "Le calcul littéral, les équations et les inéquations",
       programme: "Nombres et calculs : utiliser le calcul littéral",
       etapes: ["p3", "p4", "p5", "p6", "p7", "p8", "p10", "balance3", "balance5", "balance8"],
+      histoire: "1591 : François Viète écrit pour la première fois des lettres à la place des nombres, les voyelles pour les inconnues. 1637 : Descartes choisit x, y, z pour les inconnues, a, b, c pour ce qu'on connaît, et on fait encore comme lui.",
+      refs: ["Les Schtroumpfs (« schtroumpfer » remplace n'importe quel verbe, comme x n'importe quel nombre)", "Indiana Jones (le sac de sable contre l'idole : une balance à tromper)"],
     },
     {
       titre: "Les vecteurs",
       programme: "Géométrie : manipuler les vecteurs du plan",
       etapes: ["tresor2", "tresor4", "tresor11", "tresor7"],
+      histoire: "1843 : William Hamilton, en promenade à Dublin, grave sur le pont de Broom la formule de ses quaternions. Les vecteurs d'aujourd'hui, avec leurs coordonnées, sortent de là dans les années 1880, chez Gibbs et Heaviside, parce que les physiciens voulaient plus simple.",
+      refs: ["Le Monde de Nemo (le courant est-australien : une direction, un sens, une vitesse)", "Pac-Man (le fantôme rose vise quatre cases devant Pac-Man : un vecteur ajouté à une position)"],
     },
     {
       titre: "Les repères et les droites",
       programme: "Géométrie : résoudre des problèmes de géométrie repérée",
       etapes: ["tresor1", "tresor5", "tresor6", "tresor12", "balance6", "balance7"],
+      histoire: "1637 : Descartes, dans la Géométrie, repère un point par deux nombres, et une droite devient une équation. La légende dit qu'il a eu l'idée en regardant une mouche au plafond, depuis son lit : jolie, et sans source (à vérifier, carte « vrai ou légende ? »).",
+      refs: ["Minecraft (l'écran F3 : le milieu de deux bases est la moyenne des coordonnées)", "Stonks (le graphique qui monte, et sa pente qui ne veut rien dire)"],
     },
     {
       titre: "La géométrie plane",
       programme: "Géométrie : résoudre des problèmes de géométrie plane",
       etapes: ["m1", "m2", "compas10", "compas12", "m5", "roue1"],
+      histoire: "Vers 600 av. J.-C., Thalès mesure la pyramide à son ombre. Vers 300 av. J.-C., Euclide démontre que l'angle inscrit dans un demi-cercle est droit (Éléments, III, 31). Le projeté orthogonal est l'ombre au pied du mur quand le soleil est au zénith : la même idée, 2 600 ans après.",
+      refs: ["Zelda (la Triforce : trois copies au rapport ½, à l'infini)", "Star Fox (« do a barrel roll » : 360°, et l'on revient où l'on était)"],
     },
     {
       titre: "Les fonctions",
       programme: "Fonctions : représenter, étudier les variations, se constituer un répertoire de fonctions de référence",
       etapes: ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"],
+      histoire: "1748 : Euler définit une fonction comme une expression en x. 1747 à 1750 : d'Alembert et lui se disputent sur la corde vibrante, dont la forme n'a pas de formule : la physique oblige les mathématiques à élargir le mot. 1837 : Dirichlet dit « une valeur pour chaque entrée », et c'est la machine à nombres.",
+      refs: ["Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer)", "Super Mario (chaque saut est une parabole : la fonction carré, tête en bas)"],
     },
     {
       titre: "Les statistiques",
       programme: "Statistiques et probabilités : utiliser des proportions et des pourcentages, décrire une série statistique",
       etapes: ["recette5", "recette6", "recette9", "sondage2", "sondage3", "sondage4", "sondage6", "sondage5", "sondage7"],
+      histoire: "1854 : John Snow pose sur un plan de Londres chaque cas de choléra et trouve la pompe de Broad Street au milieu des points. 1835 : Quetelet invente « l'homme moyen », et la moyenne devient un portrait. Le graphique peut prouver, et il peut mentir.",
+      refs: ["Mbappé et Wembanyama (une vitesse de pointe, une taille : moyenne et étendue d'une équipe)", "Squeezie, le GP Explorer (des temps au tour à ranger, une médiane à trouver)"],
     },
     {
       titre: "Les probabilités et l'échantillonnage",
       programme: "Statistiques et probabilités : modéliser le hasard, calculer des probabilités, échantillonner",
       etapes: ["des2", "des4", "des11", "des5", "des3", "sondage9", "python12"],
+      histoire: "1654 : Pascal et Fermat s'écrivent pour partager la mise d'une partie interrompue, et les probabilités naissent dans des lettres. 1713 : Jacques Bernoulli, dans l'Ars conjectandi, démontre que les fréquences se stabilisent : la loi des grands nombres.",
+      refs: ["Catan (le 7 sort le plus souvent, 6 chances sur 36 : le jeu est construit dessus)", "Brawl Stars (1 % de chance par caisse : cent tirages en moyenne, parfois trois cents)", "Star Wars (3 720 contre 1 : « ne me dites jamais les probabilités »)"],
     },
     {
       titre: "L'algorithmique et la programmation",
       programme: "Algorithmique et programmation : variables, instructions conditionnelles, boucles, fonctions, listes",
       etapes: ["python2", "python3", "python4", "python5", "python6", "python7", "robot5"],
+      histoire: "1843 : Ada Lovelace publie le premier programme, pour une machine de Babbage qui n'a jamais été construite ; il calcule les nombres de Bernoulli. 1991 : Guido van Rossum publie Python, nommé d'après les Monty Python, pas le serpent.",
+      refs: ["Seul sur Mars (Watney parle au rover en hexadécimal, seize symboles sur un cercle)", "Human Resource Machine (une boucle, une variable, un « si » : la mer des machines commence là)"],
     },
     {
       titre: "La logique et le raisonnement",
       programme: "Vocabulaire ensembliste et logique : ensembles, quantificateurs, implication, réciproque, contraposée, absurde, contre-exemple",
       etapes: ["robot11", "robot12", "robot8", "m3"],
+      histoire: "1847 : George Boole écrit la logique avec des 0 et des 1, et des opérations ET, OU, NON ; un siècle plus tard, elle est gravée dans les circuits. 1874 : Cantor montre qu'il y a plus de réels que d'entiers, et que « pour tout » et « il existe » ne pèsent pas le même poids.",
+      refs: ["Chuck Norris facts (« a compté jusqu'à l'infini, deux fois » : un contre-exemple suffit)", "Vice-Versa (la salle de la pensée abstraite : les personnages perdent une dimension)"],
     },
   ],
   routes: [

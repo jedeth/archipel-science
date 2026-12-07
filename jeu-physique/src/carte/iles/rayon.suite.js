@@ -14,4 +14,6 @@ export const RESUMES = {
   rayon12: "L'ambulance arrive : sa sirène est aiguë. Elle te dépasse, et la voilà plus grave. Le conducteur, lui, entend toujours la même note. Qui a changé le son ? Fais rouler la sirène et compte les vagues qui t'atteignent.",
   // Étape 13, « La lunette »
   rayon13: "Deux lentilles dans un tube, et la Lune paraît toute proche. Laquelle mettre devant, laquelle contre l'œil, et à quelle distance l'une de l'autre ? Glisse-les sur le banc jusqu'à voir les cratères nets et grossis.",
+  // Étape 14, « L'œil, un appareil photo » (la seconde, 12 décembre 2026)
+  rayon14: "Dans l'œil, une lentille, un diaphragme, un écran : le cristallin, la pupille, la rétine. L'image d'un arbre s'y forme à l'envers, comme sur le banc d'optique. L'arbre s'approche, et l'écran ne recule pas : que fait le cristallin pour garder l'image nette ?",
 };

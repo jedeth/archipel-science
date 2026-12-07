@@ -1137,3 +1137,40 @@ poussé, **pas en ligne**. Le détail est dans `SECONDE.md`, à la racine. En br
 Comptes : 3 050 essais. Photos : `essais/vues/seconde-*.png`. **À décider par Jérôme** : la forme
 des étapes du lycée, l'affichage de la classe, l'ordre des chantiers (cartes de seconde, fiches du
 collège manquantes, physique-chimie), et le nom de l'île.
+
+## 36. Le 12 décembre 2026 : la seconde en physique-chimie, les parcours en détail, les cartes de type Pokémon
+
+**Demande de Jérôme** : « continue avec la physique-chimie de seconde. Tu passeras à la conception des
+parcours en détail et des cartes de type Pokémon. N'oublie pas les références dont on a parlé à
+l'histoire des sciences, à l'interdisciplinarité, les liens interdisciplinaires, et les références à la
+pop culture » (le catalogue du 5 décembre, § 9). Fait et poussé, **pas en ligne**. Le détail est dans
+`SECONDE.md` § 6, 8 et 9, et dans `CARTES-POKEMON.md`. En bref :
+
+- **La physique-chimie.** Une île nouvelle, « Le tambour » (le son, archipel Les Ondes et la
+  Lumière, clé `tambour`, sept étapes dont deux du collège) : le son n'avait pas d'île et le programme
+  de seconde lui consacre un chapitre. Cinq étapes du lycée au bout de quatre îles (chute11 le vecteur
+  vitesse, chaud13 l'énergie de changement d'état, circuit12 les lois des nœuds et des mailles,
+  circuit13 la caractéristique d'un dipôle, rayon14 l'œil). Treize notions ajoutées, quatre cycles
+  corrigés (`construire-une-image`, `dosage-par-la-couleur`, `fission`, `fusion` en seconde), quatre
+  ponts. 540 étapes, 53 îles, 37 lignes de l'océan ; la région des Ondes élargie.
+- **Le parcours** `src/parcours/seconde-physique-chimie.js` : treize chapitres dans l'ordre des trois
+  thèmes du programme de 2019, 84 étapes sur dix-sept îles (48 se jouent, 9 attendent leur fiche du
+  collège, 15 sont à construire, 12 nouvelles), seize routes. Deux disciplines pour un programme :
+  `disciplines: ["physique", "chimie"]`, l'essai exige toutes les notions de seconde des deux.
+- **Les parcours en détail.** Chaque chapitre des deux parcours porte maintenant `histoire` (une
+  anecdote d'histoire des sciences datée, avec son calcul ; « à vérifier » quand ce n'est pas
+  recoupé) et `refs` (les univers de culture populaire en réserve, hors des quatre écartés : l'essai
+  les refuse). Les routes sont les liens interdisciplinaires. Vingt-quatre chapitres, aucun vide.
+- **Les cartes de type Pokémon** : `CARTES-POKEMON.md`, proposition. Une notion est une lignée
+  (Base, Niveau 1, Niveau 2, Légendaire), calculée depuis la carte des notions ; la carte du lycée
+  garde le format de l'océan, reçoit un bandeau de lignée et une ligne de plus au verso, pastille ou
+  pont ; des étoiles, pas de score ; 49 cartes du lycée pour la seconde, six lots ; six décisions.
+
+Comptes : 3 076 essais, contrôle des notions sans défaut. Photos : `essais/vues/physique-*.png`
+(les quatre régions de physique, l'île du tambour dans l'océan). Pièges du jour : la fiche de
+l'océan exige sept étapes par île (le tambour en a eu cinq, puis sept : l'écho et le domaine
+audible, qui est au programme) ; le phare du circuit était sur le chemin du nouveau tronçon, le
+sentier le contourne par deux coudes (`GDG*GDG*`). **À décider par Jérôme** : les six points de
+`CARTES-POKEMON.md` § 7, l'ordre des lots de cartes du lycée, la SNT (trois îles sans île), et
+toujours la mise en ligne des lots de la balance et de la seconde.
+

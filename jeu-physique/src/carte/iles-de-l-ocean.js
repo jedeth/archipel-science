@@ -10,7 +10,8 @@
   hors niveau ». Toutes leurs étapes sont en construction (voir chantiers.js).
   UNE ÎLE DE PLUS LE 11 DÉCEMBRE 2026, pour la seconde : La boîte noire (les fonctions), toutes
   ses étapes du lycée en construction. Le même jour, douze étapes du lycée s'ajoutent au bout du
-  sentier de neuf îles (voir SECONDE.md).
+  sentier de neuf îles (voir SECONDE.md). LE 12 DÉCEMBRE, la physique-chimie : l'île « Le tambour » (le
+  son), et cinq étapes du lycée au bout de quatre îles (chute11, chaud13, circuit12, circuit13, rayon14).
 
   Ce fichier ne contient que des descriptions, lues par monde.js qui fabrique les îles.
   Mêmes champs que les descriptions de monde.js, sauf « episodes » : monde.js l'ajoute,
@@ -215,7 +216,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "La chute",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*DD*GG*DD*GG*DD*GG*DD*GG*DD*",
+    chemin: "*DD*GG*DD*GG*DD*GG*DD*GG*DD*GG*",
     sol: "herbe",
     graine: 131,
     arbres: ["arbre", "rocher"],
@@ -274,7 +275,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chaud et le froid",
     couleur: "#4d7f96",
     couleurDuTexte: "#386177",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*",
     sol: "sable",
     graine: 149,
     arbres: ["palmier", "rocher"],
@@ -293,7 +294,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le circuit",
     couleur: "#a87c00",
     couleurDuTexte: "#7d5c00",
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GDG*GDG*",
     sol: "pave",
     graine: 151,
     arbres: ["arbre", "rocher"],
@@ -331,7 +332,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le rayon",
     couleur: "#2b78c5",
     couleurDuTexte: "#1e5c9e",
-    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*",
     sol: "sable",
     plage: true,
     graine: 163,
@@ -341,6 +342,27 @@ export const ILES_DE_L_OCEAN = [
     reperes: [
       { dessin: "phare", ancre: [1, -7], cases: [[1, -7]] },
       { dessin: "observatoire", ancre: [5, 6], cases: [[5, 6]] },
+    ],
+  },
+  {
+    // LE TAMBOUR : une île de la seconde (12 décembre 2026), le son. Une plage, parce que le bruit
+    // des vagues est le premier son qu'on écoute. Le sentier monte, tourne et redescend vers la
+    // mer, comme un son qui part et dont l'écho revient. Une cabane où l'on répète, une tour qui porte la cloche.
+    cle: "tambour",
+    region: "ondes",
+    nom: "Le tambour",
+    couleur: "#2b78c5",
+    couleurDuTexte: "#1e5c9e",
+    chemin: "*Dd*Dd*DGDG*Gg*Gg*Gg*",
+    sol: "sable",
+    plage: true,
+    graine: 223,
+    arbres: ["palmier", "rocher"],
+    bosquet: 0.25,
+    collines: 0.08,
+    reperes: [
+      { dessin: "cabane", ancre: [-3, -2], cases: [[-3, -2]] },
+      { dessin: "tour", ancre: [6, -4], cases: [[6, -4]] },
     ],
   },
   {

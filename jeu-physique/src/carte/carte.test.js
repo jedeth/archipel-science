@@ -119,7 +119,7 @@ describe("le monde du jeu", () => {
     // Et, depuis le 6 décembre 2026, les 62 des six îles sans étape du primaire.
     // Puis les 71 des sept îles de la mer des machines sans étape du primaire, le même jour.
     // Et, le 11 décembre 2026, les 21 de la seconde : douze au bout de neuf îles, neuf sur « La boîte noire ».
-    expect(tous).toHaveLength(528);
+    expect(tous).toHaveLength(540);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -193,7 +193,7 @@ describe("les régions de la carte", () => {
     const nouvelles = REGIONS.slice(3).map((region) => ilesDeLaRegion(region.cle).map((ile) => ile.cle));
     expect(nouvelles).toEqual([
       ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue", "boite"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
-      ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
+      ["rayon", "tambour"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
@@ -551,11 +551,11 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   const NOUVELLES = REGIONS.slice(3).map((region) => region.cle);
   const cles = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
 
-  it("trente-six îles, 376 étapes, chaque île porte le nom de sa ligne et sa région", () => {
+  it("trente-sept îles, 388 étapes, chaque île porte le nom de sa ligne et sa région", () => {
     // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire) ;
     // « La boîte noire » et ses neuf étapes le 11, avec cinq étapes de seconde au bout du robot, des dés, du sondage et du python.
-    expect(LIGNES_DE_L_OCEAN).toHaveLength(36);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(376);
+    expect(LIGNES_DE_L_OCEAN).toHaveLength(37);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(388);
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -580,7 +580,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
 
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
-    const SANS_PRIMAIRE = ["pente", "roue", "boite", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    const SANS_PRIMAIRE = ["pente", "roue", "boite", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {

@@ -5,6 +5,10 @@
 > niveau lycée pour la seconde en commençant par les maths »). **Rien n'est en ligne.** Tout est
 > poussé sur main du clone servi, à relire. Les photos des régions changées sont dans
 > `jeu-physique/essais/vues/seconde-*.png`.
+>
+> **12 décembre 2026 : la physique-chimie** (§ 6, photos `physique-*.png`), **les parcours en
+> détail** (§ 8 : l'histoire des sciences, les refs, les routes) et **les cartes de type Pokémon**
+> (§ 9, et `CARTES-POKEMON.md`). Toujours rien en ligne.
 
 ## 1. Ce que « préparer » veut dire ici
 
@@ -14,7 +18,7 @@ Trois choses, les trois mots de Jérôme :
 |---|---|---|
 | **Les îles** | le catalogue de l'océan (`src/ocean/catalogue.js`, fabriqué depuis `outils/ocean/sources/`) : chaque île, ses étapes, leur niveau, leur résumé sur la carte, leur sentier | une île nouvelle, « La boîte noire » (les fonctions), et douze étapes du lycée au bout du sentier de neuf îles. Toutes en construction, sans carte encore |
 | **Les routes** | les liens entre îles (`LIENS` dans `src/carte/monde.js`), qui s'allument quand les deux étapes sont traversées | treize routes écrites dans le parcours, à verser dans `LIENS` le jour où les deux étapes se jouent |
-| **Le parcours** | la troisième couche de la décision du 4 décembre (`NOTIONS.md` § 1) : l'ordre de lecture des étapes pour une classe et un champ | `src/parcours/seconde-maths.js` : onze chapitres, 75 étapes sur seize îles, dans l'ordre du programme officiel de 2019 ; un essai vérifie que toute notion de seconde en maths y est touchée |
+| **Le parcours** | la troisième couche de la décision du 4 décembre (`NOTIONS.md` § 1) : l'ordre de lecture des étapes pour une classe et un champ | `src/parcours/seconde-maths.js` : onze chapitres, 75 étapes sur seize îles, dans l'ordre du programme officiel de 2019 ; un essai vérifie que toute notion de seconde en maths y est touchée. Le 12 décembre : `seconde-physique-chimie.js`, treize chapitres, 84 étapes sur dix-sept îles (§ 6) ; et chaque chapitre des deux parcours porte son anecdote d'histoire des sciences et ses refs (§ 8) |
 
 Le niveau d'une étape (P, C, L) reste ce qu'il était : le catalogue ne distingue pas seconde,
 première et terminale. **La classe d'une étape se déduit de sa notion principale**
@@ -263,31 +267,252 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
    Le python (python2 à python6), Le robot (robot8).
 4. **Le jeu lit le parcours** : un écran « la seconde » qui suit les chapitres, et le mot
    « seconde » sur la fiche d'une étape (déduit de sa notion). Rien de cela n'est codé.
+5. **En physique-chimie** (12 décembre) : les 25 cartes du lycée du parcours (15 qui existaient,
+   10 nouvelles), les deux cartes du collège du tambour (tambour1, tambour6), les neuf fiches du
+   collège qu'il traverse sans qu'elles existent (Le grand tableau 1 à 6, carbone1, douzaine1,
+   vite2), et la forme des étapes du lycée (le tambour sera un atelier avec le micro du téléphone).
+   Au total, pour la seconde : **49 cartes du lycée**, réparties en six lots dans `CARTES-POKEMON.md` § 6.
 
-## 6. La physique-chimie et la SNT de seconde : l'inventaire, pas encore préparé
+## 6. La physique-chimie de seconde : fait le 12 décembre
 
-Fait seulement sur le papier, pour que Jérôme choisisse. Le programme de physique-chimie de
-seconde contre les îles :
+Sur la demande de Jérôme (« continue avec la physique-chimie de seconde »), le même travail que
+pour les maths, à partir de l'inventaire de la veille. Le programme de physique-chimie de seconde
+(2019) a trois thèmes : la matière, le mouvement et les interactions, les ondes et les signaux.
+Contre les îles, il manquait quatre choses : le vecteur vitesse, l'énergie de changement d'état,
+tout le chapitre du son (il n'y avait pas d'île), l'œil, et les lois des nœuds et des mailles.
 
-| Thème du programme | Ce que les îles portent déjà | Ce qui manque |
+### L'île nouvelle : « Le tambour » (le son)
+
+Archipel Les Ondes et la Lumière, clé `tambour`, symbole dB, sept étapes : 1. Le riz qui saute
+(le son est une vibration, collège) ; 2. Le tic-tac (signal périodique, période, fréquence) ;
+3. Le coup de pistolet (mesurer la vitesse du son) ; 4. Le mur du bruit (le niveau sonore en
+décibels) ; 5. La même note, deux voix (le timbre et le spectre) ; 6. L'écho de la falaise (l'écho
+et le sonar, collège) ; 7. Ce que l'oreille n'entend pas (de 20 à 20 000 hertz, infrasons et
+ultrasons). Sans carte encore (`preparee: true`), toutes ses étapes en construction. Sur la carte :
+une plage, une cabane, une tour ; la région des Ondes a été élargie pour elle.
+
+### Cinq étapes au bout de quatre îles
+
+| Île | Étape | Notion | Pourquoi |
+|---|---|---|---|
+| La chute | chute11 « La flèche de la vitesse » | le vecteur vitesse, sa variation, la force | le cœur du thème « mouvement » de seconde ; chute6 (l'accélération) est de première |
+| Le chaud et le froid | chaud13 « Le prix du glaçon » | l'énergie de changement d'état | chaud3 (les paliers) est du primaire, l'énergie n'était nulle part |
+| Le circuit | circuit12 « Ce qui entre ressort » | lois des nœuds et des mailles | aucune étape |
+| Le circuit | circuit13 « La carte d'identité du dipôle » | la caractéristique tension-courant | circuit6 donne la loi d'Ohm, pas la courbe |
+| Le rayon | rayon14 « L'œil, un appareil photo » | l'œil, modèle réduit | aucune étape |
+
+Chaque étape a son résumé (80 à 260 signes, une question, nombres vérifiés dans
+`parcours.test.js`), sa ligne dans `etapes.js`, une étoile de plus sur le sentier (le circuit
+contourne son phare par deux coudes), la barrière de chantier pour pictogramme.
+
+### La carte des notions
+
+Treize notions ajoutées (`vecteur-vitesse`, `variation-vitesse-force`, `energie-changement-d-etat`,
+`son-vibration`, `signal-periodique`, `mesure-vitesse-du-son`, `niveau-sonore-decibels`,
+`timbre-spectre`, `echo-sonar`, `domaine-audible`, `oeil-modele-reduit`, `loi-des-noeuds-mailles`,
+`caracteristique-dipole`), quatre cycles corrigés vers la seconde parce que le programme les y
+nomme (`construire-une-image`, `dosage-par-la-couleur`, `fission`, `fusion`), quatre ponts de plus
+(`ponts.js` : les décibels et l'échelle logarithmique, le vecteur vitesse et les coordonnées, la
+fusion de la glace et la proportionnalité, la caractéristique et la courbe d'une fonction).
+Contrôle : aucun défaut.
+
+### Le parcours : treize chapitres, 84 étapes sur dix-sept îles
+
+`src/parcours/seconde-physique-chimie.js`. Deux disciplines pour un programme : le parcours
+déclare `disciplines: ["physique", "chimie"]`, et l'essai exige que toute notion de seconde des deux
+soit touchée. Compte : 48 étapes se jouent, 9 attendent leur fiche du collège (Le grand tableau
+1 à 6, carbone1, douzaine1, vite2), 15 sont à construire pour le lycée, 12 sont nouvelles (dont deux
+du collège, tambour1 et tambour6). Les étapes des premières îles (le ressort, l'eau, la vague, le
+laboratoire) y sont : le lustre de Pise ouvre le chapitre du son.
+### Corps purs et mélanges
+_Constitution et transformations de la matière : identifier une espèce chimique, une solution, une concentration en masse_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| tri1 | Le grand tri | Solide, liquide, gaz | primaire | se joue |
+| tri6 | Le grand tri | Le verre à étages | primaire | se joue |
+| tri5 | Le grand tri | L'encre qui grimpe | primaire | se joue |
+| tri7 | Le grand tri | Faire bouillir pour trier | collège | se joue |
+| tri8 | Le grand tri | Trop, c'est trop | collège | se joue |
+| tri9 | Le grand tri | Sirop léger, sirop corsé | collège | se joue |
+| douzaine9 | La douzaine du chimiste | La couleur qui dose | lycée | à construire |
+| tri11 | Le grand tri | L'air n'est pas un seul gaz | collège | se joue |
+
+### L'atome, l'élément et le tableau
+_Constitution de la matière : noyau, électrons, numéro atomique, isotopes, couches, familles, règle de l'octet, ions_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| tableau1 | Le grand tableau | Presque rien dedans | collège | carte écrite, fiche à écrire |
+| tableau2 | Le grand tableau | Le numéro de la maison | collège | carte écrite, fiche à écrire |
+| tableau10 | Le grand tableau | Les faux jumeaux | lycée | à construire |
+| tableau3 | Le grand tableau | La réussite du chimiste | collège | carte écrite, fiche à écrire |
+| tableau4 | Le grand tableau | Les cases vides | collège | carte écrite, fiche à écrire |
+| tableau5 | Le grand tableau | Les cousins | collège | carte écrite, fiche à écrire |
+| tableau7 | Le grand tableau | Les pelures de l'oignon | lycée | à construire |
+| tableau8 | Le grand tableau | Huit, le nombre du bonheur | lycée | à construire |
+| tableau9 | Le grand tableau | Le sel de table | lycée | à construire |
+| tableau6 | Le grand tableau | La flamme qui signe | collège | carte écrite, fiche à écrire |
+
+### Les molécules
+_Constitution de la matière : molécules, formules, schéma de Lewis, liaisons simples, doubles et triples_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| x1 | Le laboratoire | Les jumeaux | première île | se joue |
+| x2 | Le laboratoire | La braqueuse | première île | se joue |
+| x3 | Le laboratoire | Le colosse | première île | se joue |
+| x5 | Le laboratoire | Le coup double | première île | se joue |
+| carbone1 | Les chaînes de carbone | Quatre bras | collège | carte écrite, fiche à écrire |
+| x4 | Le laboratoire | Le parrain | première île | se joue |
+
+### La mole
+_Constitution de la matière : quantité de matière, mole, masse molaire, concentration en quantité de matière_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| douzaine1 | La douzaine du chimiste | Compter en pesant | collège | carte écrite, fiche à écrire |
+| douzaine2 | La douzaine du chimiste | Le paquet géant | lycée | à construire |
+| douzaine3 | La douzaine du chimiste | Le poids du paquet | lycée | à construire |
+| douzaine4 | La douzaine du chimiste | Paquets par litre | lycée | à construire |
+
+### Les transformations physiques
+_Transformations de la matière : changements d'état, énergie de changement d'état_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| tri2 | Le grand tri | Le glaçon ne pèse pas moins | primaire | se joue |
+| chaud3 | Le chaud et le froid | L'eau qui refuse de chauffer | primaire | se joue |
+| chaud13 | Le chaud et le froid | Le prix du glaçon | lycée | nouvelle, à construire |
+
+### Les transformations chimiques
+_Transformations de la matière : équation de réaction, proportions, réactif limitant, effet thermique_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| c2 | L'eau | Deux gaz qui font de l'eau | première île | se joue |
+| c4 | L'eau | L'enquête de l'eau | première île | se joue |
+| x6 | Le laboratoire | Le décollage | première île | se joue |
+| x8 | Le laboratoire | La gazinière | première île | se joue |
+| tri10 | Le grand tri | La balance du percepteur | collège | se joue |
+| douzaine5 | La douzaine du chimiste | La recette exacte | lycée | à construire |
+| douzaine6 | La douzaine du chimiste | Le pain qui manque | lycée | à construire |
+| vite2 | Vite ou jamais | Chaud ou froid dans la main | collège | carte écrite, fiche à écrire |
+| x18 | Le laboratoire | La légendaire | première île | se joue |
+| x10 | Le laboratoire | Mission Mars | première île | se joue |
+
+### Les transformations nucléaires
+_Transformations de la matière : isotopes, équation d'une réaction nucléaire, fusion dans le Soleil, fission_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| coeur1 | Le cœur de l'atome | La plaque dans le tiroir | collège | se joue |
+| coeur2 | Le cœur de l'atome | Mille dés | primaire | se joue |
+| coeur3 | Le cœur de l'atome | Poussières d'étoiles | collège | se joue |
+| coeur9 | Le cœur de l'atome | Casser les gros | lycée | à construire |
+| coeur10 | Le cœur de l'atome | Coller les petits | lycée | à construire |
+
+### Décrire un mouvement
+_Mouvement et interactions : système, référentiel, trajectoire, vecteur vitesse et sa variation_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| chute1 | La chute | Qui bouge, au juste ? | primaire | se joue |
+| chute2 | La chute | Image par image | primaire | se joue |
+| chute11 | La chute | La flèche de la vitesse | lycée | nouvelle, à construire |
+| chute7 | La chute | Le boulet et le mât | collège | se joue |
+
+### Modéliser une action sur un système
+_Mouvement et interactions : forces, interaction gravitationnelle, poids, loi de gravitation universelle_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| pousser2 | Pousser, tirer | Les flèches | collège | se joue |
+| pousser3 | Pousser, tirer | Poids n'est pas masse | collège | se joue |
+| ciel6 | Le ciel | La pomme et la Lune | collège | se joue |
+| pousser5 | Pousser, tirer | Le skate et le mur | collège | se joue |
+| pousser6 | Pousser, tirer | Ça frotte | collège | se joue |
+
+### Le principe d'inertie
+_Mouvement et interactions : principe d'inertie, lien entre variation du vecteur vitesse et forces_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| pousser1 | Pousser, tirer | La patinoire | primaire | se joue |
+| chute3 | La chute | Le marteau et la plume | primaire | se joue |
+| chute4 | La chute | Un, trois, cinq, sept | collège | se joue |
+| ciel5 | Le ciel | Le canon sur la montagne | collège | se joue |
+
+### Le son
+_Ondes et signaux : signal sonore, période, fréquence, domaine audible, vitesse du son, niveau d'intensité sonore, hauteur et timbre_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| tambour1 | Le tambour | Le riz qui saute | collège | nouvelle, à construire |
+| ep2 | Le ressort | Le lustre de Pise | première île | se joue |
+| tambour2 | Le tambour | Le tic-tac | lycée | nouvelle, à construire |
+| tambour7 | Le tambour | Ce que l'oreille n'entend pas | lycée | nouvelle, à construire |
+| v2 | La vague | La file de ressorts | première île | se joue |
+| tambour3 | Le tambour | Le coup de pistolet | lycée | nouvelle, à construire |
+| tambour6 | Le tambour | L'écho de la falaise | collège | nouvelle, à construire |
+| v4 | La vague | Le son a besoin d'air | première île | se joue |
+| tambour5 | Le tambour | La même note, deux voix | lycée | nouvelle, à construire |
+| tambour4 | Le tambour | Le mur du bruit | lycée | nouvelle, à construire |
+
+### La lumière et la vision
+_Ondes et signaux : propagation rectiligne, réfraction, réflexion totale, dispersion, spectres, lentille convergente, œil_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| rayon1 | Le rayon | Le théâtre d'ombres | primaire | se joue |
+| rayon3 | Le rayon | La paille cassée | primaire | se joue |
+| rayon9 | Le rayon | La loi du verre | lycée | à construire |
+| rayon10 | Le rayon | Le rayon prisonnier | lycée | à construire |
+| rayon4 | Le rayon | Sept couleurs dans le blanc | primaire | se joue |
+| rayon11 | Le rayon | Le code-barres des étoiles | lycée | à construire |
+| rayon6 | Le rayon | Le verre qui rassemble | collège | se joue |
+| rayon7 | Le rayon | L'image à l'envers | collège | se joue |
+| rayon14 | Le rayon | L'œil, un appareil photo | lycée | nouvelle, à construire |
+
+### Signaux et capteurs
+_Ondes et signaux : loi des nœuds, loi des mailles, caractéristique d'un dipôle, loi d'Ohm, capteurs_
+
+| Étape | Île | Titre | Niveau | État |
+|---|---|---|---|---|
+| circuit3 | Le circuit | La guirlande de Noël | primaire | se joue |
+| circuit4 | Le circuit | Le débit | collège | se joue |
+| circuit5 | Le circuit | La hauteur de chute | collège | se joue |
+| circuit12 | Le circuit | Ce qui entre ressort | lycée | nouvelle, à construire |
+| circuit6 | Le circuit | Le frein | collège | se joue |
+| circuit13 | Le circuit | La carte d'identité du dipôle | lycée | nouvelle, à construire |
+
+### Les seize routes
+
+| Entre | Et | La phrase, en bref |
 |---|---|---|
-| Constitution de la matière : mélanges, solutions, concentration en masse | tri7 à tri11 (collège, se jouent) | l'énergie d'un changement d'état |
-| L'atome, l'élément, les couches, les ions, le tableau | tableau1 à tableau6 (collège, cartes), tableau7 à tableau10 (lycée) | rien |
-| Les molécules, les formules, les liaisons | le laboratoire x1 à x5, tableau9 | rien |
-| La mole, la masse molaire, la concentration molaire, le réactif limitant | douzaine1 (collège), douzaine2 à douzaine6 (lycée) | rien |
-| Transformations nucléaires | coeur1 à coeur3, coeur4 à coeur10 (lycée) | rien |
-| Mouvement : référentiel, trajectoire, vecteur vitesse et sa variation | chute2, chute5, chute7 (collège), chute6 (accélération, première) | **le vecteur vitesse** et sa variation : une étape à créer sur La chute |
-| Forces, principe d'inertie, gravitation | pousser1 (inertie, primaire), pousser2, pousser3, ciel6 | rien : la seconde reprend le collège |
-| Le son : période, fréquence, niveau sonore | v3 (la note de la corde) | **le niveau sonore en décibels** : une étape à créer sur La vague ou Le rayon |
-| La lumière : spectres, réfraction, réflexion totale, lentilles | rayon6, rayon7 (collège), rayon9, rayon10, rayon11 (lycée) | l'œil comme un appareil (petite) |
-| Signaux et capteurs : loi d'Ohm, caractéristique, capteurs | circuit4 à circuit9 (collège, se jouent), circuit11 (lycée) | rien |
+| chute11 (la flèche de la vitesse) | tresor11 (la flèche étirée) | doubler la vitesse, c'est multiplier le vecteur par 2 |
+| tambour4 (décibels) | chou7 (le pH est un logarithme) | deux échelles qui comptent les zéros |
+| tambour2 (période) | roue6 (fonction périodique) | le la à 440 Hz : une période de 1/440 s |
+| tambour3 (vitesse du son) | mbot3 (capteur à ultrasons) | 340 m/s aller et retour : le robot voit |
+| chaud13 (le prix du glaçon) | recette1 (des crêpes pour douze) | l'énergie de fusion proportionnelle à la masse |
+| rayon9 (loi du verre) | m5 (la table des cordes) | n₁ sin i₁ = n₂ sin i₂ |
+| circuit13 (caractéristique) | boite2 (le portrait de la machine) | la caractéristique est la courbe d'une fonction |
+| douzaine2 (la mole) | geants7 (le nombre en valise) | 6,02 × 10²³ |
+| douzaine6 (réactif limitant) | balance1 (le sac mystère) | l'ingrédient qui manque est une inconnue |
+| tableau10 (isotopes) | ep7b (l'hydrogène lourd) | même case, autre masse |
+| coeur3 (poussières d'étoiles) | rayon11 (le code-barres des étoiles) | les raies disent les atomes |
+| ciel6 (gravitation) | geants6 (empiler les exposants) | G = 6,67 × 10⁻¹¹ |
+| x18 (photosynthèse) | chaud12 (la couverture de la Terre) | le CO₂ des deux côtés |
+| tambour5 (timbre) | v3 (la note de la corde) | les harmoniques font le timbre |
+| tri9 (concentration en masse) | recette7 (grandeur quotient) | des grammes par litre |
+| circuit12 (loi des nœuds) | paquet4 (le routeur) | ce qui entre ressort |
 
-Trois étapes à créer (vecteur vitesse, changement d'état, décibels), puis un parcours
-`seconde-physique-chimie` sur le même modèle. La SNT (sciences numériques et technologie) a ses
-sept thèmes : internet (La lettre en morceaux), le web (La vitrine), les données structurées
-(Le grand classeur), l'informatique embarquée (Le robot qui sort de l'écran), Python (Le python)
-sont couverts ; **les réseaux sociaux, la localisation et la photographie numérique** n'ont
-aucune île : trois îles à ajouter à l'ébauche, ou un seul archipel « Le quotidien numérique ».
+### La SNT : toujours l'inventaire
+
+Rien de codé : les sept thèmes de la SNT (sciences numériques et technologie) sont couverts par la
+mer des machines sauf trois, **les réseaux sociaux, la localisation et la photographie numérique**,
+qui n'ont aucune île. Trois îles à ajouter à l'ébauche, ou un archipel « Le quotidien numérique » ;
+puis un parcours `seconde-snt` sur le même modèle. À faire quand Jérôme le demandera.
 
 ## 7. Comment c'est fait, pour la prochaine île ou la prochaine classe
 
@@ -302,3 +527,62 @@ aucune île : trois îles à ajouter à l'ébauche, ou un seul archipel « Le qu
 - Un parcours : un fichier dans `src/parcours/`, ajouté à `PARCOURS` ; l'essai refuse une étape
   inconnue, une étape citée deux fois, une route sur une même île, et une notion de la classe
   oubliée.
+
+## 8. Les parcours en détail : l'histoire des sciences, les refs, les routes
+
+Jérôme, le 12 décembre : « n'oublie pas les références à l'histoire des sciences, à
+l'interdisciplinarité, les liens interdisciplinaires, et les références à la pop culture ». Tout
+cela est déjà noté dans les documents de conception ; ce qui manquait, c'est que le **parcours**
+les porte, chapitre par chapitre, pour que les cartes et les fiches du lycée les trouvent sans
+chercher. Depuis le 12 décembre, chaque chapitre des deux parcours a trois choses de plus, et
+l'essai `parcours.test.js` refuse un chapitre qui en manque une :
+
+| Champ | Ce que c'est | La règle | D'où ça vient |
+|---|---|---|---|
+| `histoire` | une anecdote d'histoire des sciences, datée, avec le calcul ou l'idée qu'elle porte | 80 à 420 signes, un nombre au moins (la date) ; ce qui n'est pas recoupé reste marqué « à vérifier » et n'entre dans aucune carte avant vérification | `CADRAGE.md` § 4 (« une anecdote porte toujours un calcul ou une idée », « vérifier chaque anecdote sur une source »), `PASTILLES-ETYMOLOGIQUES.md`, les dates de `CARTE.md` |
+| `refs` | les univers de culture populaire en réserve pour les cartes du chapitre | une à trois ; hors des quatre univers que Jérôme a écartés (Hunger Games, Phinéas et Ferb / Gravity Falls, Tour de France / F1, Panini : l'essai les refuse) ; hors des univers déjà pris sur l'archipel ; une ref porte un vrai bout de science ; une carte sur trois au plus | le catalogue du 5 décembre : https://claude.ai/artifact/ThcWisutMtp312h329fpPX, la règle dans `OCEAN.md` § 5 et le journal § 9 |
+| `routes` | les liens interdisciplinaires entre deux îles, avec leur phrase | 20 à 220 signes, deux îles différentes, jamais un lien déjà dessiné, jamais deux fois la même route d'un parcours à l'autre ; les nombres cités sont vérifiés dans l'essai | les ponts de `NOTIONS.md` § 5 et les liens de `monde.js` ; 13 routes en maths, 16 en physique-chimie |
+
+Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`) :
+### La seconde, en mathématiques
+
+| Chapitre | L'anecdote d'histoire des sciences | Les refs en réserve |
+|---|---|---|
+| **Les nombres réels** | Vers 500 av. J.-C., l'école de Pythagore découvre que la diagonale du carré de côté 1 n'est pas une fraction : √2 est irrationnel, et la preuve par l'absurde tient en dix lignes. 1872 : Dedekind définit les réels par des coupures, et la droite n'a plus de trou. | Toy Story (« vers l'infini et au-delà » : la droite des réels n'a pas de bord) · Les Simpson (3987¹² + 4365¹² = 4472¹² au tableau : faux de très peu, un piège à calculatrice) |
+| **L'arithmétique** | Vers 300 av. J.-C., Euclide démontre qu'il y a une infinité de nombres premiers : multiplie tous ceux qu'on connaît, ajoute 1, et le résultat n'est divisible par aucun d'eux. 2024 : le plus grand premier connu a 41 millions de chiffres (à vérifier). | Des chiffres et des lettres (le compte est bon : 25, 50, 75, 100 et quatre opérations) · Les Schtroumpfs (hauts de trois pommes : une unité qui divise tout) |
+| **Le calcul littéral, les équations et les inéquations** | 1591 : François Viète écrit pour la première fois des lettres à la place des nombres, les voyelles pour les inconnues. 1637 : Descartes choisit x, y, z pour les inconnues, a, b, c pour ce qu'on connaît, et on fait encore comme lui. | Les Schtroumpfs (« schtroumpfer » remplace n'importe quel verbe, comme x n'importe quel nombre) · Indiana Jones (le sac de sable contre l'idole : une balance à tromper) |
+| **Les vecteurs** | 1843 : William Hamilton, en promenade à Dublin, grave sur le pont de Broom la formule de ses quaternions. Les vecteurs d'aujourd'hui, avec leurs coordonnées, sortent de là dans les années 1880, chez Gibbs et Heaviside, parce que les physiciens voulaient plus simple. | Le Monde de Nemo (le courant est-australien : une direction, un sens, une vitesse) · Pac-Man (le fantôme rose vise quatre cases devant Pac-Man : un vecteur ajouté à une position) |
+| **Les repères et les droites** | 1637 : Descartes, dans la Géométrie, repère un point par deux nombres, et une droite devient une équation. La légende dit qu'il a eu l'idée en regardant une mouche au plafond, depuis son lit : jolie, et sans source (à vérifier, carte « vrai ou légende ? »). | Minecraft (l'écran F3 : le milieu de deux bases est la moyenne des coordonnées) · Stonks (le graphique qui monte, et sa pente qui ne veut rien dire) |
+| **La géométrie plane** | Vers 600 av. J.-C., Thalès mesure la pyramide à son ombre. Vers 300 av. J.-C., Euclide démontre que l'angle inscrit dans un demi-cercle est droit (Éléments, III, 31). Le projeté orthogonal est l'ombre au pied du mur quand le soleil est au zénith : la même idée, 2 600 ans après. | Zelda (la Triforce : trois copies au rapport ½, à l'infini) · Star Fox (« do a barrel roll » : 360°, et l'on revient où l'on était) |
+| **Les fonctions** | 1748 : Euler définit une fonction comme une expression en x. 1747 à 1750 : d'Alembert et lui se disputent sur la corde vibrante, dont la forme n'a pas de formule : la physique oblige les mathématiques à élargir le mot. 1837 : Dirichlet dit « une valeur pour chaque entrée », et c'est la machine à nombres. | Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer) · Super Mario (chaque saut est une parabole : la fonction carré, tête en bas) |
+| **Les statistiques** | 1854 : John Snow pose sur un plan de Londres chaque cas de choléra et trouve la pompe de Broad Street au milieu des points. 1835 : Quetelet invente « l'homme moyen », et la moyenne devient un portrait. Le graphique peut prouver, et il peut mentir. | Mbappé et Wembanyama (une vitesse de pointe, une taille : moyenne et étendue d'une équipe) · Squeezie, le GP Explorer (des temps au tour à ranger, une médiane à trouver) |
+| **Les probabilités et l'échantillonnage** | 1654 : Pascal et Fermat s'écrivent pour partager la mise d'une partie interrompue, et les probabilités naissent dans des lettres. 1713 : Jacques Bernoulli, dans l'Ars conjectandi, démontre que les fréquences se stabilisent : la loi des grands nombres. | Catan (le 7 sort le plus souvent, 6 chances sur 36 : le jeu est construit dessus) · Brawl Stars (1 % de chance par caisse : cent tirages en moyenne, parfois trois cents) · Star Wars (3 720 contre 1 : « ne me dites jamais les probabilités ») |
+| **L'algorithmique et la programmation** | 1843 : Ada Lovelace publie le premier programme, pour une machine de Babbage qui n'a jamais été construite ; il calcule les nombres de Bernoulli. 1991 : Guido van Rossum publie Python, nommé d'après les Monty Python, pas le serpent. | Seul sur Mars (Watney parle au rover en hexadécimal, seize symboles sur un cercle) · Human Resource Machine (une boucle, une variable, un « si » : la mer des machines commence là) |
+| **La logique et le raisonnement** | 1847 : George Boole écrit la logique avec des 0 et des 1, et des opérations ET, OU, NON ; un siècle plus tard, elle est gravée dans les circuits. 1874 : Cantor montre qu'il y a plus de réels que d'entiers, et que « pour tout » et « il existe » ne pèsent pas le même poids. | Chuck Norris facts (« a compté jusqu'à l'infini, deux fois » : un contre-exemple suffit) · Vice-Versa (la salle de la pensée abstraite : les personnages perdent une dimension) |
+
+### La seconde, en physique-chimie
+
+| Chapitre | L'anecdote d'histoire des sciences | Les refs en réserve |
+|---|---|---|
+| **Corps purs et mélanges** | 1906 : le botaniste Mikhaïl Tswett verse un extrait de feuilles sur une colonne de craie en poudre. Les pigments se séparent en bandes de couleur : il nomme la méthode chromatographie, « l'écriture des couleurs ». L'encre qui grimpe refait sa colonne avec un filtre à café. | Dr. Stone (Senku refait le savon, le verre et les médicaments, et l'explique) · Bob l'éponge (Plankton : 1 % de méchanceté, 99 % de gaz chaud, une composition) |
+| **L'atome, l'élément et le tableau** | 1869 : Mendeleïev range les 63 éléments connus par masse croissante et laisse des cases vides. Il annonce un « éka-aluminium » de masse 68 et de densité 5,9 ; le gallium, trouvé en 1875, a une masse de 69,7 et une densité de 5,9. Une prédiction chiffrée, vérifiée six ans plus tard (chiffres à vérifier). | Avatar, le dernier maître de l'air (quatre éléments à maîtriser ; le tableau en compte 118) · Dragon Ball (« plus de 9 000 » ; le nombre de masse ne dépasse pas 300) |
+| **Les molécules** | 1916 : Gilbert Lewis dessine les électrons comme des points aux coins d'un cube, puis par paires entre deux atomes : la liaison est une paire partagée. Les gants des cartes du Chimiodex (H en a un, O deux, N trois, C quatre) sont ses points, cent dix ans plus tard. | Mortelle Adèle (ses expériences sur le chat Ajax : la chimie du côté de Lélio) · LEGO (les mêmes briques font tous les meubles : quatre atomes, des milliers de molécules) |
+| **La mole** | 1811 : Avogadro affirme qu'à même volume, deux gaz contiennent le même nombre de molécules ; personne ne le croit pendant cinquante ans. Depuis 2019, la mole est définie par un nombre fixé une fois pour toutes : 6,02214076 × 10²³, sans plus aucune pesée. | No Man's Sky (2⁶⁴ planètes, 1,8 × 10¹⁹ : trente mille fois moins qu'une mole) · Rubik's Cube (4,3 × 10¹⁹ positions : encore moins qu'une mole de molécules) |
+| **Les transformations physiques** | 1761 : Joseph Black remarque que la glace fond lentement sans se réchauffer, et nomme « chaleur latente » ce qu'elle absorbe en silence. Fondre un kilogramme de glace demande 334 kJ : 80 fois ce qu'il faut pour élever un kilogramme d'eau d'un degré (334 ÷ 4,18 = 80). | Les Indestructibles (Frozone : un changement d'état à volonté) · Élémentaire (le feu et l'eau qui ne se mélangent pas) |
+| **Les transformations chimiques** | 1789 : Lavoisier pèse tout, avant et après, et écrit que « rien ne se perd, rien ne se crée ». Sa balance pesait au demi-milligramme (à vérifier). L'équation de réaction est cette pesée mise en lettres : autant d'atomes de chaque sorte à droite qu'à gauche. | Dragons (Krokmou crache un mélange qui s'enflamme au contact de l'air) · Bob l'éponge (un feu de camp au fond de l'océan : la réaction qui ne devrait pas marcher) |
+| **Les transformations nucléaires** | 1896 : Becquerel range une plaque photo avec un sel d'uranium dans un tiroir, et la plaque est voilée sans soleil. 1938 : Lise Meitner et Otto Frisch, en promenade dans la neige, calculent qu'un noyau d'uranium qui se coupe en deux libère 200 MeV, par E = mc². Le calcul tient sur un bout de papier. | Les Simpson (Homer à la centrale : les barres et le réacteur) · Retour vers le futur (1,21 gigawatt, le plutonium du Doc : une puissance, pas une énergie) |
+| **Décrire un mouvement** | 1632 : dans le Dialogue, Galilée fait lâcher un boulet du haut du mât d'un navire qui avance : il tombe au pied du mât, pas en arrière. Le mouvement se décrit depuis celui qui regarde, et le marin et le quai n'ont pas la même flèche de vitesse. | Super Mario (chaque saut est une parabole, chaque image une flèche) · Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail) |
+| **Modéliser une action sur un système** | 1687 : Newton écrit que la pomme et la Lune tombent de la même façon, avec une force en 1/d². 1798 : Cavendish mesure cette force entre deux boules de plomb avec une balance de torsion, et en déduit la masse de la Terre : 6 × 10²⁴ kg, à 1 % près de la valeur d'aujourd'hui. | Super Mario Galaxy (chaque petite planète a sa gravité qui tire vers son centre) · Kerbal Space Program (des orbites qu'on fait soi-même, en ratant le sol) |
+| **Le principe d'inertie** | 1632 : Galilée imagine une bille sur un plan parfaitement lisse : rien ne la ralentit, elle roule sans fin. 1687 : Newton en fait sa première loi. 1971 : sur la Lune, David Scott lâche un marteau et une plume ; ils touchent le sol ensemble, filmés. | Hot Wheels (le looping orange : il faut une vitesse minimale en haut) · Portal (le gâteau est un mensonge, pas la conservation de la vitesse) |
+| **Le son** | 1583 : Galilée chronomètre un lustre de la cathédrale de Pise avec son pouls : la durée d'un balancement ne dépend pas de son ampleur. 1738 : des académiciens de Paris tirent au canon entre Montmartre et Montlhéry et chronomètrent l'éclair et le bruit : 337 m/s (à vérifier). | Alien (« dans l'espace, personne ne vous entend crier » : le son a besoin d'air) · Les Dents de la mer (deux notes qui montent d'un demi-ton : la peur en hertz) |
+| **La lumière et la vision** | 1621 : Snell trouve la loi des sinus de la réfraction et ne la publie pas ; Descartes la publie en 1637. 1666 : Newton achète un prisme à la foire de Stourbridge et étale le blanc en couleurs sur le mur de sa chambre ; il en compte sept pour faire comme les notes de la gamme. | Pink Floyd (le prisme de la pochette : sept couleurs dans le blanc) · The dress (bleue et noire ou blanche et dorée : la couleur n'est pas dans l'objet) |
+| **Signaux et capteurs** | 1827 : Georg Ohm publie sa loi, et le ministère prussien de l'Instruction la juge indigne d'un physicien ; il est reconnu vingt ans plus tard. 1845 : Gustav Kirchhoff, étudiant de 21 ans, énonce les lois des nœuds et des mailles : ce qui entre ressort, ce qui monte descend. | Docteur Maboul (la pince qui touche le bord ferme un circuit : voilà le buzzer) · AC/DC (courant alternatif, courant continu : le nom du groupe est un schéma) |
+
+## 9. Les cartes de type Pokémon
+
+La proposition est dans **`CARTES-POKEMON.md`**, à la racine : une notion est une lignée (Base,
+Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calcule depuis la carte
+des notions, la carte du lycée garde le format et les règles des cartes de l'océan et reçoit un
+bandeau de lignée au recto et une ligne de plus au verso, la **pastille** (l'anecdote du chapitre,
+l'étymologie) ou le **pont** (la route, le lien interdisciplinaire), jamais les deux. Des étoiles,
+pas de score. 49 cartes du lycée pour la seconde, en six lots. Six décisions pour Jérôme, § 7.

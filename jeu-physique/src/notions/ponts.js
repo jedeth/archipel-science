@@ -25,6 +25,7 @@ export const PONTS = [
   ["ecriture-scientifique", "mole", "Une mole, c'est 6,02 × 10²³ : la première raison d'exister de l'écriture scientifique, c'est de pouvoir écrire ce nombre."],
   ["ecriture-scientifique", "vitesse-de-la-lumiere", "3 × 10⁸ mètres par seconde : la vitesse de la lumière est le premier grand nombre qu'on écrit en notation scientifique."],
   ["echelle-logarithmique", "ph", "Le pH est une échelle logarithmique : une marche de plus, c'est dix fois plus d'ions. Les décibels font pareil pour le son."],
+  ["echelle-logarithmique", "niveau-sonore-decibels", "Dix décibels de plus, dix fois plus de puissance : le niveau sonore compte les zéros, comme le pH. Un logarithme avant la lettre."],
   ["echelle-logarithmique", "decibels-bode", "Les décibels tassent l'échelle des gains comme le pH tasse celle des acides : un logarithme, pour voir petit et grand sur le même dessin."],
 
   // ---- L'exponentielle, la même courbe dans six îles
@@ -39,6 +40,9 @@ export const PONTS = [
   ["suite-geometrique", "croissance-exponentielle", "Une suite géométrique est une exponentielle qui avance par pas entiers : les intérêts composés, année après année."],
 
   // ---- Les vecteurs et les forces
+  ["coordonnees-vecteur", "vecteur-vitesse", "Le vecteur vitesse a deux coordonnées et une longueur : la flèche de la carte au trésor, posée sur une chronophotographie."],
+  ["proportionnalite", "energie-changement-d-etat", "Deux fois plus de glace, deux fois plus d'énergie pour la fondre : l'énergie de fusion est proportionnelle à la masse, 334 kJ par kilogramme."],
+  ["courbe-d-une-fonction", "caracteristique-dipole", "La caractéristique d'un dipôle est la courbe d'une fonction : la tension entre, le courant sort. Une droite pour la résistance, une courbe pour la lampe."],
   ["somme-vecteurs", "force-vecteur", "Deux forces s'ajoutent comme deux vecteurs : bout à bout. La règle du parallélogramme est la même en physique et en maths."],
   ["produit-scalaire", "travail-force", "Le travail d'une force est un produit scalaire : seule compte la part de la force dans la direction du déplacement."],
   ["vecteur-deplacement", "odometrie", "Un robot qui compte ses tours de roue additionne des vecteurs déplacement : c'est ainsi qu'il sait où il est."],
