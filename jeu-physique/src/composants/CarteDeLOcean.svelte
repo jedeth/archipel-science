@@ -72,6 +72,9 @@
   // ---- Le verso bavard --------------------------------------------------------
   const CORPS_LE_PLUS_GROS = 46;   // la taille du texte du verso, en unités de la carte
   const CORPS_LE_PLUS_PETIT = 34;
+  // Une carte du lycée porte deux lignes de plus (la pastille, le pont) : son verso a le droit de
+  // descendre plus bas, jusqu'à 24, pour que tout tienne (12 décembre 2026).
+  const CORPS_LE_PLUS_PETIT_DU_LYCEE = 24;
   let panneauDuVerso = $state();   // la boîte du panneau du verso, quand il existe
 
   /**
@@ -82,7 +85,8 @@
   function ajusterLeVerso(panneau) {
     let corps = CORPS_LE_PLUS_GROS;
     panneau.style.setProperty("--corps", corps);
-    while (corps > CORPS_LE_PLUS_PETIT && panneau.scrollHeight > panneau.clientHeight + 1) {
+    const plancher = carte.pastille || carte.pont ? CORPS_LE_PLUS_PETIT_DU_LYCEE : CORPS_LE_PLUS_PETIT;
+    while (corps > plancher && panneau.scrollHeight > panneau.clientHeight + 1) {
       corps -= 2;
       panneau.style.setProperty("--corps", corps);
     }
@@ -360,10 +364,10 @@
   }
   .case.sourire { flex: 1; }     /* la case du bas prend la place qui reste */
   /* Les deux lignes du lycée : plus petites que la règle et la phrase, et elles suivent --corps. */
-  .case.plus { gap: calc(8 * var(--u)); padding-top: calc(10 * var(--u)); padding-bottom: calc(12 * var(--u)); background: #f6efe0; }
+  .case.plus { gap: calc(6 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(10 * var(--u)); background: #f6efe0; }
   .petite-ligne { display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
   .petite-ligne .etiquette { font-size: calc(19 * var(--u)); }
-  .petit { font-size: calc(var(--corps, 46) * 0.74 * var(--u)); line-height: 1.25; }
+  .petit { font-size: calc(var(--corps, 46) * 0.78 * var(--u)); line-height: 1.22; }
   .case.annonce { border-style: dashed; }
   .etiquette {
     font-size: calc(24 * var(--u));
