@@ -156,6 +156,8 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
   composant de carte savent les porter ; les essais vérifient le lot. Pas en ligne.
 - **13 décembre 2026 : le lot 2 est écrit**, `lycee-2.js`, Les Ondes et la Lumière : neuf cartes du lycée (Le
   tambour 5, Le rayon 4) et les deux cartes du collège du tambour (journal § 41). Pas en ligne.
+- **13 décembre 2026, suite : le lot 3 est écrit**, `lycee-3.js`, Les Nombres et L'Inconnue, sept cartes (journal
+  § 42). Le lot 2 est en ligne depuis le même jour.
 - Pas encore fait : le bandeau de lignée, les étoiles, l'album par rangées, la question de verso qui
   allume la route, l'image sourcée. Les images proposées pour ce lot, à choisir par Jérôme : la page de
   titre des *Institutions de physique* (1740, Internet Archive, `institutionsdeph00duch`), une page de

@@ -1274,3 +1274,23 @@ sin 50° ÷ 1,5 = sin 31°, l'angle limite du verre 42°, 170 m aller-retour en 
 Comptes : 279 cartes sur 47 îles (106 P, 155 C, 18 L) ; `planches.test.js` : Le rayon a douze cartes, deux
 feuilles. 3 093 essais. Photos : `essais/vues/ondes-*.png`. Reste : les mêmes chantiers d'écran qu'au § 40.
 
+**Mise en ligne du lot 2, le 13 décembre 2026**, sur l'accord de Jérôme (« ok mets le lot 2 en ligne et passe au
+lot 3 ») : `npm run build` dans le clone servi sur main `159d04c`, empreinte identique dans le conteneur.
+
+## 42. Le 13 décembre 2026, suite : lot 3 des cartes du lycée, Les Nombres et L'Inconnue
+
+Fait et poussé, **pas en ligne**. `outils/ocean/sources/lycee-3.js` : les sept étapes du lycée que le parcours
+de seconde en maths traverse sur ces deux archipels : Sous zéro (« Entre deux crochets », les intervalles ;
+« La distance, sans le signe », la valeur absolue), Le côté du carré (« Un tiers n'a pas de virgule », ℕ, ℤ,
+𝔻, ℚ, ℝ emboîtés), La même recette (« Le chemin du retour », + 20 % puis − 20 % font 96, le retour est
+− 16,7 %), La balance (« Deux solutions, une ou zéro », x² = a sur la parabole), Le robot (« Dedans ou
+dehors », les ronds de Venn ; « Pour tous, ou pour un seul », ∀ et ∃, prouver et réfuter). Les formes : Sous
+zéro, Le côté du carré et La même recette arrivent à neuf cartes, les formes qui restaient (question et
+annonce, pince, annonce). Refs : Toy Story (le crochet de l'infini), Daft Punk (+ 20 % par mesure, 2,07 au
+bout de quatre, − 52 % pour revenir), Chuck Norris (« a compté jusqu'à l'infini, deux fois » : un « il
+existe ») ; les Nombres n'en avaient aucune, L'Inconnue en a quatre sur dix-huit. Pastilles : Bourbaki 1939,
+Weierstrass 1841, Dedekind 1872 et Peano 1895, Fibonacci 1202, Babylone et la tablette YBC 7289, Venn 1880
+et Euler 1768, Frege 1879. Quatre ponts (les routes), trois cartes n'ont que la pastille. Comptes : 286
+cartes (106 P, 155 C, 25 L) ; Sous zéro, Le côté du carré, La même recette et Le robot passent à deux feuilles
+à imprimer. 3 093 essais. Photos : `essais/vues/lot3-*.png`.
+

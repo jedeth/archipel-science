@@ -125,14 +125,14 @@ describe("les étapes", () => {
   it("compte 388 étapes sur les dernières îles, dont 106 se jouent", () => {
     const dernieres = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
     // 106 : 63 du primaire, et les 43 du collège qui ont leur fiche (6, 7, 9 et 10 décembre 2026 : les quatre de « Le chaud et le froid », les douze du circuit, de l'aimant et du rayon, les sept du tri et du cœur de l'atome ; 11 décembre : les cinq de la balance).
-    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 388, construites: 106, cartes: 195 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
+    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 388, construites: 106, cartes: 198 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
   });
 
   it("compte 540 étapes sur les îles du jeu, dont 234 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 234, cartes: 279 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 234, cartes: 286 });
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
@@ -195,10 +195,10 @@ describe("les étapes", () => {
 });
 
 describe("les cartes", () => {
-  it("compte 279 cartes sur quarante-sept îles : 106 du primaire, 155 du collège, 18 du lycée", () => {
-    expect(NOMBRE_DE_CARTES).toBe(279);
+  it("compte 286 cartes sur quarante-sept îles : 106 du primaire, 155 du collège, 25 du lycée", () => {
+    expect(NOMBRE_DE_CARTES).toBe(286);
     expect(new Set(CARTES.map((c) => c.ile)).size).toBe(47);
-    expect(CARTES.filter((c) => c.niveau === "L")).toHaveLength(18);
+    expect(CARTES.filter((c) => c.niveau === "L")).toHaveLength(25);
     expect(CARTES.filter((c) => c.niveau === "P")).toHaveLength(106);
     expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(155);   // 153, puis les deux du tambour le 13 décembre 2026
     expect(cartesDeLIle("parts")).toHaveLength(8);
@@ -262,7 +262,7 @@ describe("les cartes", () => {
     // Depuis le 5 décembre 2026 (college-2.js à college-14.js). La ref est une clé « ref » sur la carte ; la phrase doit rester
     // drôle sans connaître la source, ce qu'aucun essai ne vérifie.
     const avecRef = CARTES.filter((c) => c.ref);
-    expect(avecRef.map((c) => c.etape)).toEqual(["balance4", "robot7", "robot8", "compas9", "plein8", "tresor3", "tresor4", "des6", "boule4", "boite2", "boite5", "chute7", "pousser3", "pousser5", "ciel8", "air8", "air11", "chaud8", "circuit5", "circuit6", "circuit7", "rayon8", "rayon11", "rayon14", "tambour2", "tri10", "tri11", "chou6", "rouille4", "carbone1", "cadenas4", "machine4", "donnees2", "erp1", "python3", "python4", "chemin2"]);
+    expect(avecRef.map((c) => c.etape)).toEqual(["zero8", "recette9", "balance4", "robot7", "robot8", "robot12", "compas9", "plein8", "tresor3", "tresor4", "des6", "boule4", "boite2", "boite5", "chute7", "pousser3", "pousser5", "ciel8", "air8", "air11", "chaud8", "circuit5", "circuit6", "circuit7", "rayon8", "rayon11", "rayon14", "tambour2", "tri10", "tri11", "chou6", "rouille4", "carbone1", "cadenas4", "machine4", "donnees2", "erp1", "python3", "python4", "chemin2"]);
     for (const archipel of ARCHIPELS) {
       const cartes = CARTES.filter((c) => ARCHIPEL[archipel.cle].iles.includes(c.ile));
       const refs = cartes.filter((c) => c.ref).map((c) => c.ref);
@@ -275,7 +275,8 @@ describe("les cartes", () => {
     // Le premier lot du lycée (12 décembre 2026, CARTES-POKEMON.md validé par Jérôme) : neuf cartes, une par étape « L ».
     const duLycee = CARTES.filter((c) => c.niveau === "L");
     // Lot 1, La boîte noire (12 décembre) ; lot 2, Les Ondes (13 décembre) : Le rayon 4, Le tambour 5.
-    expect(duLycee.map((c) => c.etape)).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+    // Lot 3 (13 décembre) : Les Nombres et L'Inconnue, sept cartes, avant les Courbes dans l'ordre de l'ébauche.
+    expect(duLycee.map((c) => c.etape)).toEqual(["zero8", "zero9", "recette9", "racine9", "balance8", "robot11", "robot12", "boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
       "rayon9", "rayon10", "rayon11", "rayon14", "tambour2", "tambour3", "tambour4", "tambour5", "tambour7"]);
     // Sur La boîte noire, les neuf formes d'humour, une fois chacune ; sur le tambour, sept cartes, sept formes.
     expect(new Set(duLycee.filter((c) => c.ile === "boite").map((c) => c.forme)).size).toBe(9);
@@ -289,8 +290,8 @@ describe("les cartes", () => {
       // Le pont, quand il y en a un : mot pour mot la phrase d'une lanterne de cette étape.
       if (carte.pont) expect(TOUS_LES_LIENS.filter((l) => l.entre.includes(carte.etape)).map((l) => l.phrase), carte.etape).toContain(carte.pont);
     }
-    // Onze cartes ont leur pont (les routes des parcours de seconde), sept n'ont que la pastille.
-    expect(duLycee.filter((c) => c.pont)).toHaveLength(11);
+    // Quinze cartes ont leur pont (les routes des parcours de seconde), dix n'ont que la pastille.
+    expect(duLycee.filter((c) => c.pont)).toHaveLength(15);
     // Une carte d'avant le lycée n'a ni pastille ni pont, sauf les deux du collège du tambour, écrites avec le lot 2 (13 décembre 2026) : une pastille, pas de pont.
     for (const carte of CARTES.filter((c) => c.niveau !== "L" && c.ile !== "tambour")) expect(carte.pastille ?? carte.pont, carte.etape).toBeUndefined();
     for (const carte of CARTES.filter((c) => c.niveau === "C" && c.ile === "tambour")) { expect(carte.pastille, carte.etape).toMatch(/\d/); expect(carte.pont, carte.etape).toBeUndefined(); }
@@ -312,7 +313,7 @@ describe("les cartes", () => {
     expect(cartesGagnees([])).toEqual([]);
     expect(cartesGagnees(["ep1", "air1", "parts2"])).toEqual(["parts2", "air1"]);
     expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 20, construites: 19, cartes: 19, gagnees: 1 });   // 11 cartes sur l'air depuis le 5 décembre 2026, 11 étapes jouables depuis le 8, les 8 des parts depuis le 10
-    expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 21, construites: 18, cartes: 18, gagnees: 1 });   // 2 cartes du primaire et 5 du collège sur la balance, toutes jouables depuis le 11 décembre 2026
+    expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 21, construites: 18, cartes: 19, gagnees: 1 });   // 2 cartes du primaire et 5 du collège sur la balance, toutes jouables depuis le 11 décembre 2026
   });
 });
 
