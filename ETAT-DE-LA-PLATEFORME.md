@@ -1,0 +1,316 @@
+# État de la plateforme Archipel-science, au 07/12/2026
+
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ».
+Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
+
+Ce document sert deux lecteurs :
+- **Jérôme**, pour décider des prochaines activités ;
+- **Claude**, pour repartir d'une base juste à chaque nouvelle séance.
+
+Il **remplace `VUE-D-ENSEMBLE.md`** (arrêté au 19/11) comme carte d'entrée du dépôt.
+
+Tous les chiffres sont **recalculés depuis le code** de `main` (`9abe1a4`) ou relevés sur le serveur le 07/12/2026. Ils ne sont pas recopiés des journaux.
+
+> ⚠️ **Dates.** Le journal `COLLEGE-ET-LYCEE.md`, ainsi que `OLYMPIADE.md`, `REPERE.md`, `CARTES-POKEMON.md`, `olympiade/docs/routes.md` et des commentaires du code parlent du « 8 au 14 décembre ». Ces dates sont fausses : tout ce travail a eu lieu du **05 au 07/12/2026**. Seul `git log` fait foi pour les dates.
+
+---
+
+## 1. La plateforme en une image
+
+```
+                    https://algebre.etabl-ia.fr   (Traefik → conteneur « algebre »)
+                                     │
+                ┌────────────────────┴────────────────────┐
+                │  L'APPLI (olympiade/serveur.js, Node)    │   données : /opt/algebre/data
+                │  connexion · comptes · appareils · TOTP  │◄──── comptes.json, appareils.json
+                │  page du parent · exercices de calcul    │◄──── progression/<compte>.json
+                │  devoirs · réception du journal du jeu   │◄──── devoirs/<élève>.json
+                └───────┬───────────────────────┬──────────┘◄──── journal/<élève>.jsonl
+                        │ sert /jeu-physique/   │ sert /exercices, /parent
+                        ▼                       ▼
+     ┌──────────────────────────────┐   ┌─────────────────────────────┐
+     │ LE JEU (jeu-physique/dist)   │   │ Ancienne appli « algèbre »  │
+     │ Svelte, Giac (calcul exact)  │──►│ exercices de calcul, gestes,│
+     │ trois portes · carte · océan │   │ dragon, devoirs, problèmes  │
+     │ épisodes · moule · labo      │   └─────────────────────────────┘
+     │ repère · Olympiade · recherche│
+     └──────────────┬───────────────┘
+                    │ commun/ (règles du journal, titres des étapes) lu par les deux
+                    ▼
+        stockage du navigateur de l'appareil (journal, carnet, Chimiodex…)
+        → dépôt du journal vers le serveur quand un élève est connecté
+```
+
+Un **seul dépôt** depuis le 04/12 : `jedeth/APK_math_physique`, cloné dans `/home/molina/APK_math_physique`. Ce clone **est** la production :
+- le conteneur est construit depuis `olympiade/` ;
+- le jeu est servi directement depuis `jeu-physique/dist` du clone, en lecture seule.
+
+`/opt/algebre` n'est plus que le **dossier des données** et le **retour arrière** de la bascule.
+
+| Dossier | Rôle | Mode d'emploi |
+|---|---|---|
+| `olympiade/` | l'appli : serveur Node, comptes, page du parent, exercices de calcul | `olympiade/README.md`, `olympiade/docs/routes.md` |
+| `jeu-physique/` | le jeu : Svelte + Vite ; APK par Capacitor, fabriqué sur le PC | `jeu-physique/LISEZ-MOI.md` |
+| `commun/` | ce que les deux lisent : règles du journal, titres des étapes | `commun/LISEZ-MOI.md` |
+| `chimiodex/` | données YAML des 49 cartes du Chimiodex | `chimiodex/LISEZ-MOI.md` |
+| `.md` de la racine | conception et journaux, voir § 7 | ce document |
+
+---
+
+## 2. Les flux
+
+### 2.1 Un enfant se connecte
+
+1. Il ouvre `algebre.etabl-ia.fr`, puis tape son identifiant et son mot de passe (`/connexion`).
+2. Si l'appareil est inconnu, il doit saisir un **code à 6 chiffres** donné par le parent. Le parent l'obtient depuis la section « Appareils » de sa page, ou par `compte.js code <élève>`. L'appareil est alors mémorisé 400 jours.
+3. Il arrive sur `/jeu-physique/?retour=/exercices`, c'est-à-dire **les trois portes** :
+
+| Porte | Ce qu'elle ouvre |
+|---|---|
+| **Explorer** | la carte des îles, et de là l'océan, la recherche et les étapes |
+| **S'entraîner** | les chapitres de seconde, avec les séries de l'Olympiade |
+| **Réviser** | les chapitres de seconde, avec le cours (règles des cartes) |
+
+4. Le raccourci « Les exercices de calcul » mène à l'ancienne appli, sur `/exercices` : onglets Jouer, Problèmes, Carte, Jeu de sciences, Gestes, Réglages ; c'est là qu'apparaissent les devoirs.
+5. La session dure **une heure sans activité**.
+
+### 2.2 Le parent
+
+- `/` envoie le parent sur `/parent`, protégé par TOTP. La page contient :
+  - un onglet par enfant : résumé, suivi, dernières sessions ;
+  - les **cartes à imprimer** ;
+  - le **jeu de sciences** : étapes, cartes, dernier dépôt du journal ;
+  - les devoirs, la remise à zéro et les appareils.
+- « **Voir son écran** » ouvre le jeu comme l'enfant le voit, en lecture seule (`/apercu/<élève>/…`).
+
+### 2.3 Ce que le jeu enregistre, et où
+
+| Donnée | Où elle vit | Remonte au serveur ? |
+|---|---|---|
+| Journal de faits : étape traversée, carte gagnée, parcours effacé, série de l'Olympiade | appareil (`jeu-physique:journal:v1`) | **oui**, déposé dans `journal/<élève>.jsonl` quand un **élève** est connecté |
+| Carnet des étapes (copie du journal) | appareil (`jeu-physique:parcours:v1`) | non |
+| Collection du Chimiodex, détail des séries de l'Olympiade, pages A1/A2/B3 | appareil | non (seuls les faits du journal partent) |
+| Progression des exercices de calcul : dragon, compétences, étapes dorées `validees` | serveur, `progression/<compte>.json` | c'est l'appli qui l'écrit ; le jeu la **lit** seulement |
+
+- Dans l'**APK**, il n'y a pas d'adresse de retour : tout reste sur le téléphone.
+- Le **registre des cartes validées** (`jeu-physique/src/registre/cartes-validees.json`) est **vide** : aucune carte n'est encore validée par Jérôme.
+
+### 2.4 Comment un contenu arrive en ligne
+
+```
+outils/ocean/sources/*.js ──node outils/ocean/fabriquer.mjs──► src/ocean/catalogue.js, cartes.js, figures.js  (FABRIQUÉS, ne pas éditer)
+src/episodes/moule/contenus/<île>.js  (fiches du moule, écrites à la main)
+src/episodes/<épisode>/               (épisodes sur mesure)
+src/carte/monde.js, iles/, episodes.js (dessin de la carte)
+src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
+        │
+        ▼  npm test (vitest) → npm run build dans jeu-physique/ → en ligne AUSSITÔT (dist monté dans le conteneur)
+```
+
+- Le **jeu** se met à jour par un simple `npm run build` dans le clone. Ce build est refusé à Claude : Jérôme le lance avec `!`, puis Claude compare le sha256 de `dist/index.html` dans le conteneur.
+- L'**appli** se met à jour par `sudo docker compose up --build -d` dans `olympiade/`.
+- Il n'y a **pas d'intégration continue** : les essais ne tournent qu'à la main (`npm test` à la racine).
+
+---
+
+## 3. Le contenu en chiffres (calculés le 07/12/2026)
+
+| Quoi | Nombre | Détail |
+|---|---|---|
+| Mers | 4 | école, barre du bac, grand large, machines |
+| Archipels | 24 | 11 école, 1 barre, 8 grand large, 4 machines |
+| Îles prévues | 84 | 53 dessinées + 31 « dans la brume » |
+| Îles où l'on joue | **38** | 15 îles dessinées sont entièrement en chantier |
+| Étapes dessinées | 540 | |
+| Étapes **jouables** | **234** | voir le détail ci-dessous |
+| Cartes de l'océan | 286 | primaire 106 (toutes gagnables), collège 155 (**72** gagnables), lycée 25 (**aucune** gagnable) |
+| Cartes du Chimiodex | 49 | 18 se gagnent sur le sentier du labo |
+| Cartes des parenthèses | 11 | jouables seulement depuis l'appli, pas dans l'APK |
+| Notions | 790 | maths 321, physique 204, chimie 144, informatique 121 ; 92 ponts |
+| Lanternes (liens entre étapes) | 119 | 28 à la main, 91 déduites |
+| Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
+| Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
+| Cartes **validées par Jérôme** | **0** | registre vide |
+| Essais automatiques | ≈ 3 800 | jeu 3 126, appli 665, commun 8 (derniers chiffres consignés) |
+
+Les 234 étapes jouables se répartissent ainsi :
+
+| Sorte | Nombre | Détail |
+|---|---|---|
+| Moule | 172 | 100 du primaire, 72 du collège |
+| Épisodes sur mesure | 33 | ressort 11, eau 4, mesure 6, vague 6, air1, parts1 à 5 |
+| Labo du Chimiodex | 18 | |
+| Parenthèses | 11 | |
+
+---
+
+## 4. Les projets, du premier au dernier
+
+| Dates (git) | Projet | Où on en est |
+|---|---|---|
+| 09/10 → 28/11 | **Appli « algèbre »** : exerciseur de calcul, tranches 1 à 18 (TOTP, appareils, gestes de physique, dragon, devoirs, île des parenthèses) | ✅ en ligne (aujourd'hui `olympiade/`). Branche `tranche-18-l3-registre` (2 commits de documentation, 29/11) **jamais fusionnée**, dans `/opt/algebre` |
+| 17 → 22/11 | **Épisodes sur mesure** : le ressort (ep1 à ep7b), l'eau (C1 à C4), la mesure (M1 à M6), la vague (V1 à V6) | ✅ en ligne, mais la plupart marqués « à essayer sur le téléphone » et pleins de « proposition de Claude, à valider » |
+| 20 → 22/11 | **Lignes rêvées** : chaleur, mouvement, optique, arts du feu, courant (É1 à É6) | 💤 **jamais codées** en épisodes. Leurs thèmes vivent maintenant dans les îles du moule (chaud, chute, rayon, circuit…) |
+| 22 → 23/11 | **Parcours analytique** (« du ressort à Hamilton ») | ⏸️ **en suspens depuis le 23/11** : A1, A2, B3 codés « à l'essai », hors carte ; C1 à E3 non faits |
+| 25 → 27/11 | **Chimiodex** : données, saisie, île du labo, 3D, paillasse | ✅ en ligne ; 6 questions de conception ouvertes (`ZONE-CHIMIODEX.md` § 9) |
+| 28 → 29/11 | **Pont jeu ↔ appli** : île des parenthèses, onglet « Jeu de sciences » | ✅ en ligne |
+| 30/11 → 02/12 | **Océan des notions** : mers, archipels, îles ; archipels Nombres et Formes ; île de l'air ; Parts du gâteau | ✅ en ligne |
+| 02 → 03/12 | **Figures Blender** | ⏸️ **en pause** (branche `figures-blender`, non fusionnée) |
+| 03 → 04/12 | **Chantiers de la plateforme 1 à 4** : registre des cartes validées, journal par enfant, dépôt du journal sur le serveur, un seul dépôt | ✅ en ligne ; bascule du serveur faite le 04/12 |
+| 04/12 | **Remise à neuf du compte `test`** | ⏸️ codée, **branche `remise-a-neuf` non fusionnée** |
+| 04/12 | **Tout le primaire** : 106 cartes jouables par le moule, cartes à imprimer, catalogue du matériel | ✅ en ligne ; **aucun contenu validé par Jérôme** |
+| 04 → 06/12 | **Collège** : 155 cartes, moule du collège, **ateliers** (pousser, chute, ciel, air, chaud, étincelle, rayon, matière, nombres, balance) | ✅ en ligne (72 étapes jouables) ; « un archipel par semaine » pour la validation, scénario de coût A/B/C en attente |
+| 06 → 07/12 | **Seconde** : parcours de maths et de physique-chimie, cartes du lycée façon Pokémon (lots 1 à 3 sur 6) | ✅ données en ligne ; écrans de la seconde et lots 4 à 6 à faire |
+| 07/12 | **Lanternes, moteur de recherche** | ✅ en ligne |
+| 07/12 | **Exerciseur de seconde** : le repère (mini GeoGebra), l'Olympiade (vecteurs, fonctions), trois portes, accueil des enfants sur l'Archipel | ✅ en ligne ; suite (droites, réels, stats/probas, algèbre du collège) à faire |
+
+Légende : ✅ fait et en ligne · ⏸️ commencé puis arrêté · 💤 resté à l'état d'idée.
+
+---
+
+## 5. Branches qui ne sont pas dans `main`
+
+Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
+
+| Branche | Contenu | Proposition |
+|---|---|---|
+| `remise-a-neuf` (+ `bascule-faite`, qu'elle contient) | la commande `compte.js remettre-a-neuf test`, et la mise à jour de `UN-SEUL-DEPOT.md` et `REPRISE.md` (« la bascule est faite ») | **fusionner** (65 commits de retard, conflits possibles) ou abandonner, sur décision |
+| `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
+| `tranche-18-l3-registre` (dans `/opt/algebre`, ancien dépôt) | 2 commits de documentation | fusionner par `git merge -X subtree=olympiade`, ou abandonner |
+| `origin/conception-claude-web` | `PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md`, absent de main | récupérer le document ou abandonner |
+| `origin/essai-3d` | ancien essai three.js, remplacé depuis | supprimer |
+| 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
+| 17 branches locales et ≈ 40 distantes **déjà fusionnées** | épisodes, lignes, îles, Chimiodex… | **supprimer** (ménage sans risque) |
+
+Aucun worktree ouvert : seul le clone servi existe.
+
+---
+
+## 6. Constats qui comptent pour décider
+
+1. **Les enfants n'utilisent pas encore la plateforme.** D'après `appareils.json` (dernière connexion de chaque appareil) :
+   - Côme ne s'est pas connecté depuis le **09/11** ;
+   - Saul pas depuis le **16/11** ;
+   - Lélio **jamais** : son compte existe, mais aucun appareil n'est rattaché.
+
+   Le dossier `journal/` du serveur est **vide** : aucun dépôt du jeu n'a eu lieu depuis la mise en service du 04/12. Les 234 étapes et les 286 cartes n'ont donc été parcourues par aucun enfant.
+2. **Rien n'est validé.** Le registre des cartes validées est vide. Les contenus du moule, des ateliers et des cartes du lycée sont tous « à valider par Jérôme ».
+3. **La production de contenu a pris de l'avance sur la validation**, d'environ 300 cartes et 200 étapes en une semaine. Chaque nouvelle séance ajoute du contenu non relu.
+4. **Les données des enfants n'ont qu'un exemplaire.** `outils/sauvegarde.sh` existe, mais **aucune tâche planifiée ne le lance**. `/opt/algebre/data` n'a **aucune copie hors du serveur** : les sauvegardes S3 de Molina ne le prennent pas, seul le snapshot disque hebdomadaire de Scaleway le contient.
+5. **Sécurité.** `comptes.json` et `appareils.json` sont lisibles par tous les comptes du serveur (644). Le premier contient le **secret TOTP du parent en clair**. Passer en 600 est un geste d'une minute.
+6. **Pas d'intégration continue.** Les ≈ 3 800 essais ne tournent qu'à la main.
+7. **Documentation en retard.** Plusieurs en-têtes disent encore « pas en ligne » ou « proposition » : `UN-SEUL-DEPOT.md`, `olympiade/REPRISE.md`, `OLYMPIADE.md`, `REPERE.md`, `CARTE.md`, `EPISODES-*.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`. Les dates des journaux sont décalées (voir l'avertissement en tête).
+8. **Routes de l'appli à auditer** (`olympiade/docs/routes.md`) :
+   - `client/` est servi en entier ;
+   - `/index.html` est une seconde adresse de la page des exercices ;
+   - `/?…` mène encore à l'ancienne page ;
+   - `/parent` et `/parent.html` sont des doublons ;
+   - le parent peut retirer n'importe quel appareil ;
+   - retirer un appareil ne ferme pas la session ouverte.
+9. **Restes visibles dans le jeu** :
+   - le titre de l'onglet dit « Jeu de physique » ;
+   - l'identifiant Android est encore `fr.jeuphysique.essaigiac`, avec un versionCode à 1 ;
+   - `public/maquettes/` est livré dans le build ;
+   - les stations A1, A2 et B3 sont « à l'essai », hors carte ;
+   - aucune PWA, alors que l'appli installable sous Windows était le choix du 02/12.
+
+---
+
+## 7. Quels documents font foi
+
+**Vivants**, à lire et à tenir à jour :
+
+| Document | Rôle |
+|---|---|
+| `ETAT-DE-LA-PLATEFORME.md` | ce document : la carte d'entrée |
+| `LISEZ-MOI.md` | les tiroirs du dépôt |
+| `COLLEGE-ET-LYCEE.md` | **journal principal** depuis le 04/12 ; son dernier paragraphe donne le point de reprise |
+| `OCEAN.md`, `NOTIONS.md` | l'océan et la carte des notions |
+| `MOULE.md`, `ATELIER.md` | les étapes du primaire et du collège, les ateliers |
+| `SECONDE.md`, `CARTES-POKEMON.md` | la seconde et les cartes du lycée |
+| `OLYMPIADE.md`, `REPERE.md`, `RECHERCHE.md` | l'exerciseur, le repère, la recherche |
+| `REGISTRE-ET-JOURNAL.md`, `UN-SEUL-DEPOT.md` | la plateforme |
+| `MATERIEL.md`, `PASTILLES-ETYMOLOGIQUES.md`, `jeu-physique/CREDITS-IMAGES.md` | références transversales |
+| `olympiade/docs/routes.md`, `olympiade/docs/brief-exerciseur-algebre.md` | l'appli |
+
+**Conception réalisée**, archives utiles : `CADRAGE.md` (ses règles valent toujours), `PARCOURS-OSCILLATEUR.md`, `EPISODES-4-5.md`, `EPISODES-6-7.md`, `LIGNE-MESURE.md`, `LIGNE-CHIMIE-EAU.md`, `LIGNE-ONDES.md`, `LIGNE-VAGUE-CODE.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`, `LIGNE-PARTS.md`, `CARTE.md`, `CARTE-MAQUETTE.md`, `JOUR-1-*.md`, `MISE-EN-LIGNE-*.md`.
+
+**Idées jamais réalisées**, réservoir de scénarios : `LIGNE-CHALEUR*.md`, `LIGNE-MOUVEMENT.md`, `LIGNE-OPTIQUE.md`, `LIGNE-ARTS-DU-FEU.md`, `ZONE-ELECTRICITE.md`, la partie É de `LIGNES-COURANT-EAU-SCENARIOS.md`, F2 et F5 de `LIGNES-VAGUE-FEU-SCENARIOS.md`, `PARCOURS-ANALYTIQUE-*.md` (sauf A1, A2, B3), `ATELIER-ET-IDEE.md`, `MATHS-FIL-CHANGEMENT.md`, `SIX-SYSTEMES-GEOMETRIE-ALGEBRE.md`, `CONNAISSANCES-ET-MEMOIRE.md` (en partie réalisé).
+
+**Périmés** : `VUE-D-ENSEMBLE.md` (remplacé par ce document), `EPISODE-6-PENDULE.md` (remplacé par `EPISODES-6-7.md`).
+
+---
+
+## 8. Décisions qui attendent Jérôme
+
+**Exploitation**, rapide :
+- sauvegarde planifiée des données ;
+- `comptes.json` et `appareils.json` en 600 ;
+- fusionner ou abandonner `remise-a-neuf` et `tranche-18-l3-registre` ;
+- ménage des branches fusionnées ;
+- sort de `/opt/algebre` ;
+- renommage du dépôt en `archipel-science` et archivage de l'ancien dépôt `algebre` sur GitHub ;
+- nom visible (`NOM_APP_PROVISOIRE`).
+
+**Validation des contenus** :
+- rythme de validation (« un archipel par semaine » ?) ;
+- scénario de coût A / A+ / B / C et ordre des ateliers (`COLLEGE-ET-LYCEE.md`) ;
+- film du moule ;
+- questions du moule (`MOULE.md` § 8) ;
+- relecture de la carte des notions (87 ponts, cycles, disciplines vides : le vivant, la Terre) ;
+- îles restées dans « Les premières îles » ;
+- doublon « Le verre retourné ».
+
+**Seconde** :
+- forme des étapes du lycée ;
+- affichage de la classe ;
+- six points de `CARTES-POKEMON.md` § 7 ;
+- images sourcées à choisir ;
+- « Le cœur de l'atome » ;
+- ordre des lots 4 à 6.
+
+**Anciennes zones** :
+- 6 questions du Chimiodex (`ZONE-CHIMIODEX.md` § 9) ;
+- valeurs « à valider » des épisodes 1 à 7 et M1 à M5 ;
+- sort du parcours analytique (reprendre, ou ranger dans le réservoir).
+
+**Mis de côté par Jérôme**, ne pas relancer sans lui : SNT, mBot2, micro:bit et Arduino, jeu de cartes à deux, étape « air2 », génération d'exercices réflexive ou interdisciplinaire, figures Blender.
+
+---
+
+## 9. Prochaines activités possibles (avis de Claude)
+
+Par ordre de priorité :
+
+1. **Mettre l'existant à l'abri.** Moins d'une heure en tout :
+   - sauvegarde de nuit de `/opt/algebre/data`, vers S3 comme Molina ;
+   - droits 600 ;
+   - fusionner ou abandonner les branches en suspens, puis faire le ménage ;
+   - corriger les en-têtes et les dates des documents.
+2. **Faire jouer les enfants avant d'ajouter du contenu.**
+   - Rattacher l'appareil de Lélio et ceux de Côme et Saul, vérifier qu'un dépôt du journal arrive bien sur le serveur.
+   - Faire travailler Côme sur S'entraîner et Réviser (vecteurs).
+   - Leurs retours diront si le moule, les portes et l'Olympiade tiennent.
+3. **Valider un petit bloc** (par exemple l'archipel du primaire de Lélio) et remplir pour la première fois le registre des cartes validées : c'est ce qui rend le contenu stable.
+4. **Audit des routes** de l'appli (§ 6, point 8), annoncé par Jérôme.
+5. Ensuite seulement, reprendre le contenu :
+   - Olympiade : droites, réels, stats/probas ;
+   - écrans de la seconde ;
+   - lots 4 à 6 des cartes du lycée ;
+   - archipels du collège à rendre jouables.
+
+---
+
+## 10. Pour Claude, à chaque nouvelle séance
+
+- Lire ce document, puis le **dernier paragraphe** de `COLLEGE-ET-LYCEE.md`.
+- Vérifier les chiffres avant de les citer : ils vieillissent vite.
+- **Dater avec `date` ou `git log`**, jamais en ajoutant un jour au dernier point de reprise.
+- Rien en ligne sans l'accord de Jérôme. Le build du jeu dans le clone servi le met en ligne aussitôt.
+- Git via `sudo -u molina`, Node 24 :
+  ```
+  PATH=/home/molina/.nvm/versions/node/v24.12.0/bin:$PATH
+  ```
+- Les fichiers fabriqués (`src/ocean/catalogue.js`, `cartes.js`, `figures.js`, `commun/titres-du-jeu.js`) ne se modifient jamais à la main.
+- Clés de notions et identifiants d'étapes : **on ajoute, on ne renomme jamais**.
+- **Tenir ce document à jour** à la fin d'un chantier qui change un chiffre du § 3, une ligne du § 4 ou une branche du § 5. Le dater en tête.
