@@ -74,7 +74,8 @@
   // etapeAMontrer       : le nom d'une étape ("circuit6") quand on arrive d'une recherche faite
   //                       dans l'océan : la carte s'ouvre dessus. Sinon null.
   // rechercheAuDepart   : true pour ouvrir le panneau de recherche tout de suite (« #chercher »).
-  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
+  // auVoirLesPortes     : la fonction à appeler pour revenir aux trois portes (l'accueil, 14 décembre 2026).
+  let { auChoisir, auVoirLaListe, auVoirLOcean, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -311,6 +312,7 @@
       <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
       <a class="petit-bouton" href={retour}>← Exercices</a>
     {/if}
+    {#if auVoirLesPortes !== null}<button class="petit-bouton" onclick={auVoirLesPortes} aria-label="Revenir à l'accueil">Accueil</button>{/if}
     <h1>La carte</h1>
     <!-- L'océan : les mers, les archipels et les îles à venir (src/ocean/Ocean.svelte). -->
     <button class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>

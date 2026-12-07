@@ -23,6 +23,7 @@
 -->
 <script>
   import { demanderAGiac } from "../lib/giac.js";
+  import { journal } from "../lib/journal.svelte.js";
   import Formule from "../composants/Formule.svelte";
   import MiniRepere from "./MiniRepere.svelte";
   import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, messageDe, texteDe, latexDe, ecart, ecartNul, enEcritureGiac } from "./gabarits.js";
@@ -115,6 +116,7 @@
   }
   function terminer() {
     fini = true;
+    journal.noterUneSerie(DOMAINE.cle, bilan.justes, bilan.total);
     try {
       const anciens = JSON.parse(localStorage.getItem(CLE) ?? "[]");
       anciens.push({ quand: new Date().toISOString(), domaine: DOMAINE.cle, graine, justes: bilan.justes, total: bilan.total, parGabarit: bilan.parGabarit });

@@ -1,0 +1,63 @@
+<!--
+  LES TROIS PORTES
+  ================
+  La première page de l'application (14 décembre 2026, étape 4 du plan de l'Olympiade de
+  seconde) : trois portes, Explorer (la carte, l'océan, la recherche), S'entraîner (l'Olympiade,
+  chapitre par chapitre, et le repère), Réviser (le cours de chaque chapitre, tiré des cartes).
+  Et, en dessous, le chemin le plus court : reprendre la carte où on l'avait laissée.
+
+      <Portes auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} />
+-->
+<script>
+  import { EPISODE } from "../carte/episodes.js";
+
+  let { auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null } = $props();
+  let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
+</script>
+
+<div class="portes">
+  <header>
+    <h1>Archipel-science</h1>
+    <p>Des îles pour comprendre, des séries pour s'entraîner, des cartes pour retenir.</p>
+  </header>
+
+  <nav class="trois" aria-label="Les trois portes">
+    <button type="button" class="porte explorer" onclick={auExplorer}>
+      <span class="grand">Explorer</span>
+      <span class="sous">La carte, les îles, l'océan. Les étapes se jouent, les lanternes s'allument.</span>
+    </button>
+    <button type="button" class="porte entrainer" onclick={auEntrainer}>
+      <span class="grand">S'entraîner</span>
+      <span class="sous">L'Olympiade : des séries de dix, chapitre par chapitre, corrigées exactement. Et le repère.</span>
+    </button>
+    <button type="button" class="porte reviser" onclick={auReviser}>
+      <span class="grand">Réviser</span>
+      <span class="sous">Le cours de chaque chapitre, tiré des cartes, et les séries déjà jouées.</span>
+    </button>
+  </nav>
+
+  <section class="raccourcis">
+    {#if titreDuDernier !== null}
+      <button type="button" class="raccourci" onclick={auExplorer}>Reprendre la carte : « {titreDuDernier} »</button>
+    {/if}
+    <button type="button" class="raccourci" onclick={() => auOuvrir("repere")}>Le repère : courbes, points et vecteurs</button>
+  </section>
+</div>
+
+<style>
+  .portes { min-height: 100vh; display: flex; flex-direction: column; gap: 22px; padding: calc(24px + env(safe-area-inset-top)) 16px 32px; max-width: 760px; margin: 0 auto; width: 100%; }
+  header { display: grid; gap: 6px; }
+  h1 { margin: 0; font-size: 30px; }
+  header p { margin: 0; color: var(--encre-douce); font-size: 16px; }
+  .trois { display: grid; gap: 12px; }
+  @media (min-width: 720px) { .trois { grid-template-columns: repeat(3, 1fr); } }
+  .porte { display: grid; gap: 6px; align-content: start; text-align: left; min-height: 120px; padding: 18px 18px 20px; border: 2px solid var(--trait); border-radius: 18px; background: var(--carte); color: var(--encre); font: inherit; cursor: pointer; }
+  .porte .grand { font-size: 24px; font-weight: 800; }
+  .porte .sous { font-size: 14px; color: var(--encre-douce); line-height: 1.4; }
+  .porte.explorer { border-color: #1f9d6b; } .porte.explorer .grand { color: #136f4b; }
+  .porte.entrainer { border-color: #b8612a; } .porte.entrainer .grand { color: #8a4518; }
+  .porte.reviser { border-color: #1d5fbf; } .porte.reviser .grand { color: #1d5fbf; }
+  .porte:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .raccourcis { display: grid; gap: 8px; }
+  .raccourci { min-height: 44px; padding: 8px 14px; border: 2px solid var(--trait); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; text-align: left; }
+</style>

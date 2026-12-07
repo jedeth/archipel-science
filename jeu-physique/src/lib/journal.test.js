@@ -7,7 +7,7 @@ import {
   tirerUnIdentifiant, identifiantDeLAppareil, lireLeJoueur, nouveauFait,
   instantDUnNouveauFait, depuisLeDernierEffacement, etapesTraversees, cartesGagnees,
   faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
-  faitsARecevoir,
+  faitsARecevoir, faitsDUneSerie, SERIE_OLYMPIADE,
 } from "./journal.js";
 
 // Un faux stockage, pour essayer sans navigateur : il garde ses pages dans un dictionnaire.
@@ -393,5 +393,16 @@ describe("recevoir des faits venus d'ailleurs", () => {
   it("rend une liste vide pour autre chose qu'une liste", () => {
     expect(faitsARecevoir(ici, null)).toEqual([]);
     expect(faitsARecevoir(ici, { faits: [] })).toEqual([]);
+  });
+});
+
+describe("une série de l'Olympiade (14 décembre 2026)", () => {
+  it("fabrique un fait bien formé qui porte le domaine et le score, à chaque série", () => {
+    const contexte = { quand: "2026-12-14T10:00:00.000Z", qui: "come", appareil: "appareil-1", tirer: () => "fait-1" };
+    const faits = faitsDUneSerie([], "vecteurs", 7, 10, contexte);
+    expect(faits).toHaveLength(1);
+    expect(faits[0]).toMatchObject({ fait: SERIE_OLYMPIADE, sur: "vecteurs:7/10", qui: "come", quand: contexte.quand });
+    expect(estUnFait(faits[0])).toBe(true);
+    expect(faitsDUneSerie(faits, "vecteurs", 7, 10, { ...contexte, tirer: () => "fait-2" })).toHaveLength(1);
   });
 });

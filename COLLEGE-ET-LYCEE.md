@@ -1346,3 +1346,14 @@ des fonctions JavaScript et des droites y = k), ses erreurs connues, sa notion. 
 choisit le domaine d'après le nom de l'écran (`olympiade-fonctions`) ; entrée dans la liste. Quatre
 essais de plus (`latexDuTrinome`, cent graines par gabarit, les calculs, une série). `OLYMPIADE.md` § 2 bis.
 
+## 47. Le 14 décembre 2026 : les trois portes et la page de chapitre
+
+**Jérôme** : « étape 4 ok ». **Faite** : l'application s'ouvre sur trois portes, Explorer, S'entraîner,
+Réviser (`src/portes/Portes.svelte`), avec « reprendre la carte » et le repère en raccourcis. Derrière
+les deux dernières, la liste des chapitres des deux parcours de seconde et la page d'un chapitre
+(`Chapitres.svelte`, `chapitres.js`) : comprendre (les étapes sur la carte), s'entraîner (les séries
+de l'Olympiade, le repère), réviser (les règles des cartes du chapitre dans l'ordre, avec pastille et
+pont, la petite histoire, les séries jouées). Le journal note chaque série finie (`serie-olympiade`,
+`sur = vecteurs:7/10`), et la page du chapitre les relit. La carte a un bouton « Accueil » ; un outil
+ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **Pas en ligne** :
+les étapes 1 à 4 attendent le `npm run build` que Jérôme doit lancer lui-même.

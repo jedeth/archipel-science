@@ -79,20 +79,49 @@ le domaine d'après le nom de l'écran (`olympiade`, `olympiade-fonctions`).
 | `src/olympiade/vecteurs.js`, `fonctions.js` | les douze gabarits de vecteurs, les douze de fonctions (`latexDuTrinome` écrit ax² + bx + c proprement) |
 | `src/olympiade/gabarits.test.js` | treize essais : cent graines par gabarit, les erreurs différentes de l'attendu, les séries reproductibles |
 | `src/olympiade/MiniRepere.svelte` | la figure d'un exercice (points, vecteurs, segments), image seule |
-| `src/olympiade/Olympiade.svelte` | l'écran de la série |
+| `src/olympiade/Olympiade.svelte` | l'écran de la série ; à la fin, `journal.noterUneSerie` |
+| `src/portes/chapitres.js`, `chapitres.test.js` | les chapitres d'un parcours prêts pour la page (étapes, état, cours tiré des cartes, entraînements, séries lues dans le journal), quatre essais |
+| `src/portes/Portes.svelte`, `Chapitres.svelte` | les trois portes ; la liste des chapitres et la page d'un chapitre |
 
 **La correction.** Un couple ou un nombre tapé est comparé à l'attendu par Giac : `evalf((réponse)-(attendu))`,
 nul quand les deux sont égaux, pour une fraction, une racine ou un décimal ; puis à chaque erreur
 connue de la même façon, pour la nommer. Un QCM et un oui/non se jugent sans Giac. Le bilan d'une
-série va dans le stockage local (`jeu-physique:olympiade:v1`, les cinquante derniers), en attendant
-la page du chapitre et le journal (étape 4).
+série va dans le stockage local (`jeu-physique:olympiade:v1`, les cinquante derniers) **et dans le
+journal du joueur** depuis l'étape 4 : un fait `serie-olympiade` dont `sur` vaut `vecteurs:7/10`
+(`faitsDUneSerie` dans `src/lib/journal.js`, `journal.noterUneSerie`). C'est ce fait que la page du
+chapitre relit pour montrer les séries jouées.
 
 Photos : `jeu-physique/essais/vues/olympiade-*.png`. Essai Chrome : `olympiade-essai.py` dans le
 scratchpad de la session (une série entière, QCM et saisie, portrait et paysage, sans erreur).
 
-## 4. La suite
+## 4. Les trois portes et la page de chapitre (étape 4, 14 décembre 2026)
 
-L'étape 4, les trois portes et la page de
-chapitre, où le journal note les séries ; puis les droites, les nombres réels, et le portage de
-l'algèbre du collège. Plus tard, le chantier que Jérôme a demandé le 13 décembre : une génération
+L'application s'ouvre désormais sur **trois portes** (`src/portes/Portes.svelte`) : **Explorer** (la
+carte, l'océan, la recherche : ce qui existait), **S'entraîner** et **Réviser** (les chapitres). En
+dessous, deux raccourcis : reprendre la carte à la dernière étape ouverte, ouvrir le repère. La
+carte a un bouton « Accueil » qui ramène aux portes ; `#carte` ouvre la carte directement,
+`#chapitres` la liste des chapitres, `#chapitre-seconde-maths/les-vecteurs` un chapitre.
+
+La **liste des chapitres** vient des parcours (`src/parcours/`) : les deux parcours de seconde, leurs
+onze et treize chapitres, et pour chacun combien d'étapes se jouent, combien de cartes existent,
+s'il y a des exercices. La **page d'un chapitre** (`Chapitres.svelte`, données dans `chapitres.js`)
+a trois zones, dans l'ordre de la porte par laquelle on est venu :
+
+| Zone | Contenu |
+|---|---|
+| Comprendre | les étapes du chapitre dans l'ordre du parcours, avec leur île et leur état (en construction, grisée) ; toucher une étape ouvre la carte dessus |
+| S'entraîner | les séries de l'Olympiade du chapitre (`ENTRAINEMENTS` : vecteurs → `olympiade`, repères et droites → `olympiade` aussi, fonctions → `olympiade-fonctions`), les derniers scores, et le repère pour les chapitres de géométrie et de fonctions |
+| Réviser | le cours : **la règle de chaque carte du chapitre**, dans l'ordre, avec sa pastille et son pont (décision de Jérôme du 13 décembre : le cours, ce sont les règles des cartes) ; la petite histoire du chapitre ; les séries jouées (date et score) |
+
+Quand on quitte une série, on revient sur la page du chapitre d'où on l'avait lancée. Ouvrir un
+outil (le repère, l'Olympiade) ne déplace plus le pion de la carte.
+
+Photos : `jeu-physique/essais/vues/portes-*.png`. Essai Chrome : `portes-essai.py` (les portes, la
+liste, la page des vecteurs, une série de dix inscrite au journal, le retour, l'étape sur la carte,
+le bouton Accueil, la page des fonctions par Réviser ; portrait et paysage, sans erreur).
+
+## 5. La suite
+
+Les droites, les nombres réels, les statistiques et les probabilités (des gabarits par chapitre,
+chacun inscrit dans `ENTRAINEMENTS`), et le portage de l'algèbre du collège. Plus tard, le chantier que Jérôme a demandé le 13 décembre : une génération
 d'exercices plus réflexive, puis interdisciplinaire, au-delà du QCM.

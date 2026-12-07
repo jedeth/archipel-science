@@ -1,0 +1,57 @@
+// Les essais des chapitres (14 décembre 2026) : voir chapitres.js.
+import { describe, it, expect } from "vitest";
+import { cleDe, chapitresDe, PARCOURS_ET_CHAPITRES, trouverChapitre, seriesJouees, ENTRAINEMENTS, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
+import { SECONDE_MATHS } from "../parcours/index.js";
+
+describe("les chapitres d'un parcours", () => {
+  it("fabrique une clé lisible pour un titre", () => {
+    expect(cleDe("Les vecteurs")).toBe("les-vecteurs");
+    expect(cleDe("Le calcul littéral, les équations et les inéquations")).toBe("le-calcul-litteral-les-equations-et-les-inequations");
+  });
+
+  it("donne à chaque chapitre ses étapes, leur île, leur état, et le cours tiré des cartes", () => {
+    const chapitres = chapitresDe(SECONDE_MATHS);
+    expect(chapitres).toHaveLength(11);
+    const vecteurs = chapitres.find((c) => c.titre === "Les vecteurs");
+    expect(vecteurs.cle).toBe("seconde-maths/les-vecteurs");
+    expect(vecteurs.etapes.map((e) => e.nom)).toEqual(["tresor2", "tresor4", "tresor11", "tresor7"]);
+    expect(vecteurs.etapes[0]).toMatchObject({ titre: "Trois pas à l'est, deux au nord", ile: "tresor", ileNom: "La carte au trésor", construite: true });
+    expect(vecteurs.etapes[2].construite).toBe(false);
+    // Le cours : les règles des cartes des étapes qui en ont une (tresor2 et tresor4 ; tresor11 et tresor7 n'ont pas encore de carte).
+    expect(vecteurs.cours.map((c) => c.nom)).toEqual(["tresor2", "tresor4"]);
+    expect(vecteurs.cours[0].regle.length).toBeGreaterThan(40);
+    expect(vecteurs.entrainements[0].ecran).toBe("olympiade");
+    expect(vecteurs.avecLeRepere).toBe(true);
+    expect(vecteurs.histoire).toContain("Hamilton");
+    // Les fonctions : neuf cartes du lot 1, toutes avec leur pastille.
+    const fonctions = chapitres.find((c) => c.titre === "Les fonctions");
+    expect(fonctions.cours).toHaveLength(9);
+    expect(fonctions.cours.every((c) => c.pastille)).toBe(true);
+    expect(fonctions.entrainements[0].ecran).toBe("olympiade-fonctions");
+    expect(fonctions.jouables).toBe(0);
+  });
+
+  it("connaît les deux parcours de seconde et retrouve un chapitre par sa clé", () => {
+    expect(PARCOURS_ET_CHAPITRES.map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie"]);
+    expect(trouverChapitre("seconde-maths/les-fonctions").titre).toBe("Les fonctions");
+    expect(trouverChapitre("seconde-physique-chimie/le-son").etapes.map((e) => e.ile)).toContain("tambour");
+    expect(trouverChapitre("rien")).toBeNull();
+    for (const ecran of Object.values(ENTRAINEMENTS).flat().map((e) => e.ecran)) expect(DOMAINE_DE_L_ECRAN[ecran]).toBeDefined();
+  });
+
+  it("lit les séries jouées dans les faits du journal, les plus récentes d'abord", () => {
+    const faits = [
+      { fait: "serie-olympiade", sur: "vecteurs:7/10", quand: "2026-12-14T10:00:00.000Z" },
+      { fait: "etape-traversee", sur: "tresor2", quand: "2026-12-14T10:01:00.000Z" },
+      { fait: "serie-olympiade", sur: "fonctions:3/10", quand: "2026-12-14T11:00:00.000Z" },
+      { fait: "serie-olympiade", sur: "vecteurs:9/10", quand: "2026-12-14T12:00:00.000Z" },
+      { fait: "serie-olympiade", sur: "n'importe quoi", quand: "2026-12-14T13:00:00.000Z" },
+    ];
+    expect(seriesJouees(faits).map((s) => s.sur ?? s.justes)).toEqual([9, 3, 7]);
+    expect(seriesJouees(faits, "vecteurs")).toEqual([
+      { quand: "2026-12-14T12:00:00.000Z", domaine: "vecteurs", justes: 9, total: 10 },
+      { quand: "2026-12-14T10:00:00.000Z", domaine: "vecteurs", justes: 7, total: 10 },
+    ]);
+    expect(seriesJouees([], "vecteurs")).toEqual([]);
+  });
+});

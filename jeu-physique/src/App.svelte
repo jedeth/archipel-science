@@ -63,6 +63,8 @@
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
   import Repere from "./repere/Repere.svelte";
   import Olympiade from "./olympiade/Olympiade.svelte";
+  import Portes from "./portes/Portes.svelte";
+  import Chapitres from "./portes/Chapitres.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
   // L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) : douze étapes sont dessinées sur la
   // carte (« air1 » à « air12 »), une seule a son écran pour l'instant. Les autres sont
@@ -101,6 +103,7 @@
   // dans le raccourci de développement, plus bas.
   // « repere » : le repère (src/repere/, 13 décembre 2026), un outil, pas un épisode : rien n'est noté.
   // « olympiade » : une série de dix exercices (src/olympiade/, 13 décembre 2026) : les vecteurs pour commencer.
+  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions"]);
   const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
 
   // ---- L'écran affiché --------------------------------------------------------
@@ -136,7 +139,13 @@
   // On y vient par le bouton « Océan » de la carte. « #ocean » l'ouvre directement, et la
   // suite de l'adresse dit où : « #ocean-mer-ecole », « #ocean-archipel-nombres »,
   // « #ocean-ile-parts », « #ocean-cartes » (la planche de relecture de toutes les cartes).
-  let vue = $state(demande[0] === "liste" || demande[0] === "ocean" ? demande[0] : "carte");
+  // DEPUIS LE 14 DÉCEMBRE 2026, L'ACCUEIL EST « LES TROIS PORTES » (src/portes/) : Explorer (la
+  // carte), S'entraîner et Réviser (les chapitres). « #carte » ouvre la carte directement, « #chapitres »
+  // la liste des chapitres, « #chapitre-seconde-maths/les-vecteurs » un chapitre.
+  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : demande[0] === "chapitre" ? "chapitres" : "portes");
+  // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
+  let chapitreOuvert = $state(demande[0] === "chapitre" ? demande.slice(1).join("-") : null);
+  let porte = $state("entrainer");
   // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
   const rechercheAuDepart = demande[0] === "chercher";
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
@@ -167,6 +176,16 @@
   }
   // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
   // Sans elle, la carte s'ouvre où le joueur l'avait laissée.
+  function voirLesPortes() {
+    vue = "portes";
+    window.scrollTo(0, 0);
+  }
+  function voirLesChapitres(laPorte) {
+    chapitreOuvert = null;
+    porte = laPorte;
+    vue = "chapitres";
+    window.scrollTo(0, 0);
+  }
   function voirLaCarte(ile = null, etape = null) {
     ileAMontrer = ile;
     etapeAMontrer = etape;
@@ -201,8 +220,9 @@
       etapeDeDepart = null;
       ecran = episode;
     }
-    // La carte posera le pion près de cet épisode à la prochaine ouverture.
-    progression.noterLeDernier(episode);
+    // La carte posera le pion près de cet épisode à la prochaine ouverture. Sauf pour un
+    // outil (le repère, l'Olympiade) : le pion reste où il était (14 décembre 2026).
+    if (!OUTILS.has(episode)) progression.noterLeDernier(episode);
     window.scrollTo(0, 0);
   }
 
@@ -221,7 +241,7 @@
   // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
   $effect(() => {
     // L'océan aussi est dessiné pour toute la largeur.
-    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean");
+    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean" || vue === "portes" || vue === "chapitres");
     document.getElementById("app").classList.toggle("large", surLaCarte);
   });
 
@@ -334,12 +354,16 @@
   {#key ecran}
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
+{:else if vue === "portes"}
+  <Portes auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} />
+{:else if vue === "chapitres"}
+  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}
   <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auVoirLesPortes={voirLesPortes} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
 {/if}
 
 <footer>{messageGiac}</footer>
