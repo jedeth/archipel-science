@@ -2,7 +2,7 @@
 
 > Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
 > Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
-> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 04/12/2026. **Depuis le chantier 4, ce dossier est `olympiade/` dans le dépôt du jeu : lire `../UN-SEUL-DEPOT.md`.**
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 08/12/2026. **Depuis le chantier 4, ce dossier est `olympiade/` dans le dépôt `archipel-science` (ex-`APK_math_physique`) : lire `../UN-SEUL-DEPOT.md`.**
 
 ## Objectif
 
@@ -23,7 +23,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
   `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
-  Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu.
+  Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu. Ses routes : `docs/routes.md`.
 - `outils/compte.js` — créer un compte, changer un mot de passe, lister, remettre un élève à neuf. `outils/sauvegarde.sh`.
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json`, `devoirs/<compte>.json`, `journal/<compte>.jsonl` (le journal du jeu de sciences, une ligne par fait, 2 Mo au plus), `avant-remise-a-neuf/` (hors git).
 - `test/` — un fichier par module. `docs/` — brief, conceptions, plans, registres d'exécution.
@@ -32,7 +32,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis ce dossier ; sur le serveur, `/home/molina/APK_math_physique/olympiade` : la production se pilote d'ici depuis la bascule du 04/12/2026 ; `npm ci` une fois avant les essais) :
 
-    npm test                                      # 678 tests (node --test) ; à la racine du dépôt : les trois suites
+    npm test                                      # 700 tests (node --test) ; à la racine du dépôt : les trois suites
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -87,12 +87,14 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
   `creerApplication` (port 3456, données jetables, comptes d'essai bcrypt coût 4), Playwright
   (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs `/home/molina/.cache/ms-playwright`),
   captures à 390 px clair et sombre, **chaque capture lue** ; `fuser -k 3456/tcp` pour arrêter.
+  Playwright 1.63 attend chromium 1243, absent : forcer `executablePath` vers `chromium_headless_shell-1255`.
 - **`[hidden]` battu par un `display: flex`** → `[hidden] { display: none !important; }`.
 - **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
   à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
 - **Échéance d'un minuteur rearmée à chaque bonne réponse** (défi) : échéance **absolue**.
-- **Supprimer un compte ne coupe pas une session ouverte** (la garde lit le cookie, pas le
-  compte) : renouveler `SESSION_SECRET` dans `.env` et recréer le conteneur.
+- **La session est vérifiée à chaque requête** (08/12) : compte supprimé, rôle changé, appareil
+  retiré ou une heure sans activité la coupent. **Changer un mot de passe ne la coupe pas.**
+  Avant le 08/12, la garde ne lisait que le cookie.
 - **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
   `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
 - **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
@@ -106,10 +108,9 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation), registre de seize gestes et progression v2. Session d'une heure.
 
-**En cours** : **chute libre, étape 4** — tranche 11 (branche `tranche-11-routage`) : le
-détour par l'atelier et le retour (`routage.js`, `routage_en_cours`, bandeau « Reprendre »,
-page parent minimale). Exécutée en TDD, relue (trois Important corrigés), captures lues, fusionnée ;
-**conteneur à reconstruire par Jérôme**. Étapes 2 et 3 (tranches 8 à 10) en production.
+**En cours** : **tranche « sessions et en-têtes »** (branche `sessions-et-en-tetes`, worktree
+`/home/molina/archipel-audit-routes`), d'après l'audit des routes du 08/12 (`docs/audit-routes.md`).
+Faite, relue, registre écrit ; **ni poussée ni en ligne**. Chute libre : étapes 2 à 4 en production.
 
 **Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
 les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
@@ -121,7 +122,7 @@ passe forts, dans `/root/algebre-comptes-enfants.txt`). `come` reprend son ancie
 (code lu sur la page parent pour un enfant, TOTP pour le parent), appareils de confiance
 révocables. **En production depuis le 05/11** : TOTP de `jerome` activé, son ordinateur de
 confiance ; reste un code par enfant depuis la page parent, à leur première connexion.
-Proposition 2 (limite d'essais, journal, en-têtes) attend.
+Proposition 2 (limite d'essais, en-têtes) : faite sur la branche `sessions-et-en-tetes`.
 
 ## Prochaines étapes, par priorité
 
@@ -139,12 +140,9 @@ Proposition 2 (limite d'essais, journal, en-têtes) attend.
 
 ## Journal
 
-- **09-15/10/2026** — Tranches 1 à 6 : moteur, engin, trois modes, dragon, défi, page parent, devoirs ; session d'une heure ; incident des comptes de test corrigé, `SESSION_SECRET` renouvelé.
-- **03-08/11/2026** — Étape 0 validée ; tranches 7, 8, 9 et sécurité (TOTP, appareils) fusionnées, tranche 9 en production le 08/11. Comptes `come` et `saul` ; radical dessiné en CSS. PC de Côme appareil de confiance.
-- **09/11/2026** — Tranche 10 conçue, validée (cinquième onglet ; calcul de t et v sous « isoler sous un carré »), exécutée, relue, fusionnée, en production : onglet Physique, E1-E4, fiche. Aperçu du parent (« Voir l'écran de come », rien n'enregistré), en production le jour même. Saul mis de côté. Tranche 11 (détour et retour) conçue, validée, exécutée, relue, fusionnée.
-- **16/11/2026** — Saul de retour (progression de 4e). Tranche 12, 1re livraison (géométrie : carrés, hypoténuse ; classe ; Physique masquée en 4e). Tranches 13-14 : astéroïdes, vaisseau. Tranche 12 bis : côté, réciproque, arrondis. Relecture 12-14 faite (4 Important corrigés). Tranche 15 : onglet Problèmes, problèmes rédigés de Pythagore, relue (3 Important corrigés).
-- **19/11/2026** — Jeu de physique (APK_math_physique) cloné sur le serveur, Node 24 pour molina, essai par tunnel ; tranche 16 : servi par l'appli sous /jeu-physique/, carte dans Problèmes (?retour=/ → bouton « Revenir aux exercices »), compression Traefik ; jeu en colonne centrée sur grand écran. Mettre le jeu à jour : npm run build (Node 24) dans le clone, en ligne aussitôt.
+- **10-11/2026** — Tranches 1 à 6 (09-15/10) : moteur, engin, trois modes, dragon, défi, page parent, devoirs. Tranches 7 à 11 et sécurité (TOTP, appareils), 03-09/11 : chute libre étapes 0 à 4, onglet Physique, aperçu du parent. Tranches 12 à 15 (16/11) : Saul, géométrie de 4e, Problèmes. Tranche 16 (19/11) : le jeu servi sous `/jeu-physique/` (mise à jour du jeu : `npm run build`, Node 24, en ligne aussitôt).
 - **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu). **Nouveau cap le même jour** : l'appli devient celle des trois enfants, et la carte du jeu le monde de toutes les activités. Tranche 18, l'île « Les parenthèses » (le calcul algébrique sur la carte, plus de verrou) : conception, plan et six choix validés. **Livraison 1, côté appli** : la porte `/?geste=CODE&retour=/jeu-physique/…` (`porte.js`) ouvre une série sur une compétence, avec « Revenir à la carte » ; plus de verrou dans Gestes ni dans Carte ; champ `validees` (les étapes dorées, tenu par `noterValidees`, gardé par la réinitialisation, mis en commun entre les copies par `reunirValidees`). Exécutée en TDD, relue, 589 tests, captures lues ; registre `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`. **Fusionnée (`main` 16916b2), conteneur reconstruit : en ligne depuis le 28/11.**
 - **28/11/2026** — Tranche 18, livraison 2. **Dans le jeu** (dépôt `APK_math_physique`, fusion `07d5129`, en ligne le 28/11) : l'île « Les parenthèses », onze étapes qui ouvrent la porte de l'appli, dorées d'après `validees`. **Dans l'appli, tâche 12** (branche `tranche-18-l2-ile-nommee`) : l'écran « Jeu de sciences » nomme la sixième île ; l'appli efface la note du jeu (`jeu-physique:hote:…`) à chaque connexion et déconnexion (`note-du-jeu.js`) ; et, demandé par la relecture, **une page, un compte** (`compte-de-la-page.js`) : chaque enregistrement annonce son compte, le serveur refuse celui d'un autre (403 `autre-compte`), la page se recharge si le compte a changé. 619 tests, deux bancs Playwright, captures lues ; registre à la suite de celui de la livraison 1. **Branche à fusionner par Jérôme, puis `git pull` et conteneur à reconstruire avec son accord.** Proposé, non fait : dans le jeu, relire le compte quand on revient sur un onglet resté ouvert. Ensuite, sur feu vert : L3 (cartes à collectionner et nid, ébauche d'abord).
 - **04/12/2026** — **Chantier 3 de la plateforme archipel-science** (plan d'ensemble : https://claude.ai/artifact/Hj26TXbfmGkgNFUvjz9BG9) : l'appli garde **la vérité** du jeu de sciences. `POST /api/journal` (élève, en-tête `X-Journal-Compte`) range les faits du jeu dans `data/journal/<compte>.jsonl` et rend ceux des autres appareils ; `GET /api/parent/journal/:eleve` les donne à la page du parent, section « Jeu de sciences ». Code dans `outils/journal-du-jeu.js` et `client/js/journal-du-jeu.js`. Côté jeu (branche `depot-du-journal`) : le dépôt et la question « Cet appareil est-il à toi ? ». TDD, relecture neuve (4 Important corrigés, dont un plafond de 2 Mo par journal), 652 tests ici et 1733 dans le jeu, banc de bout en bout 18 sur 18 ; registre `docs/superpowers/plans/2026-12-04-chantier-3-registre-execution.md`. **Branche `chantier-3-journal-du-jeu` poussée, à fusionner par Jérôme ; rien en ligne.** À décider : `outils/sauvegarde.sh` n'est lancé par aucune tâche planifiée.
 - **04/12/2026** — **Chantier 4 : un seul dépôt.** L'appli entre dans le dépôt du jeu, sous `olympiade/`, par une fusion de sous-arbre (histoire gardée ; `git log -- serveur.js olympiade/serveur.js`). Règles du journal écrites une fois dans `../commun/journal.js` ; la page du parent nomme étapes et cartes par leur titre (`../commun/titres-du-jeu.js`) et signale un nom inconnu. Image Docker construite depuis la racine, données désignées par `OLYMPIADE_DATA`, `sauvegarde.sh` refuse un dossier vide et a ses essais. 664 tests. Fusionné (PR #45, `main` 0df5b0c). **Bascule du serveur faite le 04/12 : la production tourne depuis ce dossier**, données toujours dans `/opt/algebre/data`, retour arrière par `/opt/algebre` (`../UN-SEUL-DEPOT.md` § 6 et fin du § 10). Compte `test` (élève sans classe, mot de passe dans `/root/algebre-compte-test.txt`) pour les essais de Jérôme : ne jamais essayer avec les comptes des enfants. **Remise à neuf** (`compte.js remettre-a-neuf test`, 678 tests) : progression de premier lancement datée par `neuveDepuis`, que `reunirValidees` et `charger()` respectent (une copie d'avant ne ramène rien) ; fait « parcours effacé » ajouté au journal du jeu ; ancienne progression gardée dans `data/avant-remise-a-neuf/`.
+- **08/12/2026** — Dépôt renommé `archipel-science`. **Audit des routes** (`docs/audit-routes.md`, tableau `docs/routes.md`) : les portes tiennent, mais le serveur ne vérifiait pas les sessions. **Tranche « sessions et en-têtes »** (branche `sessions-et-en-tetes`) : session vérifiée à chaque requête (âge, compte, appareil), limite de 10 échecs en 15 min par adresse (429, avant bcrypt ; un succès n'efface que les échecs de son compte), en-têtes de sécurité, corps lu après la garde, adresses anciennes redirigées, `X-Progression-Compte` obligatoire. TDD, relecture neuve (1 Important corrigé, 13 mineurs dont 7 corrigés), 700 tests, banc Playwright ; registre `docs/superpowers/plans/2026-12-08-sessions-et-en-tetes-registre-execution.md`. **Rien poussé ni en ligne.** À la mise en ligne : chacun retape son mot de passe, puis vérifier `req.ip` dans le journal.

@@ -61,6 +61,30 @@ const DUREE_PRE_SESSION = 10 * MINUTE;
 /** Un code d'autorisation d'appareil vit dix minutes, et meurt au cinquième mauvais essai. */
 const DUREE_CODE = 10 * MINUTE;
 const ESSAIS_MAX = 5;
+// ── La limite d'essais à la connexion (tranche « sessions et en-têtes », 08/12/2026) ──
+// On compte les échecs (mauvais mot de passe, mauvais second facteur) par adresse IP.
+// Une famille partage la même box : dix échecs en un quart d'heure, c'est large pour
+// des humains, et c'est assez pour arrêter un programme qui essaie des mots de passe.
+/** Au-delà de ce nombre d'échecs depuis une même adresse… */
+const ECHECS_PAR_ADRESSE = 10;
+/** … dans ce quart d'heure glissant, la connexion répond 429 à cette adresse. */
+const FENETRE_DES_ECHECS = 15 * MINUTE;
+/** Le compteur vit en mémoire : au-delà de tant d'adresses suivies, on y fait le ménage. */
+const ADRESSES_SUIVIES_MAX = 10000;
+
+/**
+ * Une date de devoir : « AAAA-MM-JJ », et un jour qui existe dans ce mois-là.
+ * Reçoit : n'importe quoi. Renvoie : un booléen. Sert à la création ET à la
+ * modification d'un devoir (avant le 08/12, la modification oubliait le calendrier).
+ * On fabrique la date, puis on relit année, mois et jour : le moteur de dates reporte
+ * sans rien dire un « 31 février » au 3 mars, et la relecture le voit.
+ */
+function dateValide(texte) {
+  if (typeof texte !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texte)) return false;
+  const [annee, mois, jour] = texte.split('-').map(Number);
+  const date = new Date(Date.UTC(annee, mois - 1, jour));
+  return date.getUTCFullYear() === annee && date.getUTCMonth() === mois - 1 && date.getUTCDate() === jour;
+}
 
 /**
  * Lit data/appareils.json : { appareils: [...], codes: [...] }. Absent ou
@@ -131,7 +155,7 @@ function erreurDevoir(corps) {
     if (!Array.isArray(competences) || competences.length === 0 || !competences.every((c) => admises.includes(c))) return 'Les compétences doivent être celles des niveaux choisis.';
   }
   if (!Number.isInteger(nombre) || nombre < 1 || nombre > 100) return 'Le nombre d’exercices va de 1 à 100.';
-  if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance) || Number.isNaN(Date.parse(`${echeance}T12:00:00`))) return 'La date doit être AAAA-MM-JJ.';
+  if (!dateValide(echeance)) return 'La date doit être AAAA-MM-JJ.';
   return null;
 }
 
@@ -166,10 +190,13 @@ export function ecrireAtomique(chemin, contenu) {
  * Construit l'application Express, sans l'écouter : les tests la lancent
  * sur un port libre, le démarrage en bas de ce fichier sur le port voulu.
  * Reçoit : { dossierData, secret, nomAppProvisoire, enProduction, delaiEchecMs,
- *           horloge } (horloge : l'heure courante en ms, injectable par les tests).
+ *           horloge, dossierJeu, limiteEssais } (horloge : l'heure courante en ms,
+ *           injectable par les tests ; limiteEssais : { echecs, fenetreMs, adressesMax },
+ *           la limite d'essais à la connexion, que les tests resserrent pour l'essayer
+ *           vite ; adressesMax, facultatif, plafonne la mémoire du compteur).
  * Renvoie : l'application.
  */
-export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null }) {
+export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null, limiteEssais = { echecs: ECHECS_PAR_ADRESSE, fenetreMs: FENETRE_DES_ECHECS } }) {
   const cheminComptes = path.join(dossierData, 'comptes.json');
   const dossierProgression = path.join(dossierData, 'progression');
   fs.mkdirSync(dossierProgression, { recursive: true, mode: 0o700 });
@@ -192,9 +219,38 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
 
   const app = express();
   app.set('trust proxy', 1); // derrière Traefik : adresse source et cookie Secure corrects
-  app.use(express.json({ limit: '1mb' }));
-  // La session est un cookie signé qui porte { identifiant, role } : aucun
-  // magasin côté serveur, les connexions survivent aux redémarrages. Elle
+  app.disable('x-powered-by'); // inutile d'annoncer à tous que le serveur est Express
+
+  // ── Les en-têtes de sécurité (audit des routes, B2) : sur TOUTES les réponses ──
+  // Posés en premier, ils accompagnent aussi les redirections, les 401 et les fichiers du jeu.
+  app.use((req, res, next) => {
+    res.set({
+      // Un fichier n'est lu que pour ce qu'il dit être : un texte ne devient jamais un script.
+      'X-Content-Type-Options': 'nosniff',
+      // Aucune page ne peut être mise dans un cadre d'un autre site (aucune page d'ici n'en utilise).
+      'X-Frame-Options': 'DENY',
+      // Les adresses d'ici (« ?apercu=come »…) ne partent pas vers d'autres sites.
+      'Referrer-Policy': 'same-origin',
+      // Un an durant, le navigateur ne vient plus ici qu'en HTTPS. Sans « includeSubDomains » :
+      // les autres sous-domaines d'etabl-ia.fr ne sont pas à nous.
+      'Strict-Transport-Security': 'max-age=31536000',
+    });
+    next();
+  });
+  // Ce que l'API répond (progression, journal, devoirs, comptes) ne reste pas dans le cache
+  // du navigateur : sur un appareil partagé, rien d'un enfant ne doit y traîner (audit, C2).
+  app.use(['/api', '/apercu'], (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+
+  // Le corps d'une requête (du JSON) n'est PAS lu ici, avant la garde : un inconnu pourrait
+  // faire lire un mégaoctet au serveur à chaque requête (audit, C1). Les deux routes publiques
+  // qui en ont besoin lisent au plus 10 Ko ; le reste, après la garde, jusqu'à 1 Mo.
+  const lirePetitCorps = express.json({ limit: '10kb' });
+
+  // La session est un cookie signé qui porte { identifiant, role, vu, appareil } :
+  // aucun magasin côté serveur, les connexions survivent aux redémarrages. Elle
   // dure UNE HEURE sans activité : une adresse restée dans le navigateur ne
   // rouvre pas le jeu le lendemain sans mot de passe (demande de Jérôme).
   app.use(cookieSession({
@@ -209,21 +265,153 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // ne renvoie le cookie que si la session change, d'où cette minute courante
   // qui change… une fois par minute. Le cookie repart alors pour une heure.
   const marquerVu = (req) => { req.session.vu = Math.floor(horloge() / MINUTE); };
+
+  /** Un parent a-t-il activé son code d'application ? */
+  const totpConfigure = (compte) => compte.role === 'parent' && typeof compte.totp?.secret === 'string';
+  /** Un compte qui n'entre que par un appareil de confiance : un élève, ou un parent qui a activé son TOTP. */
+  const exigeUnAppareil = (compte) => compte.role === 'eleve' || totpConfigure(compte);
+
+  // ── La session vérifiée (audit des routes, A1 à A3 ; 08/12/2026) ──────────
+  // Le cookie est signé : le serveur sait qu'il l'a émis, mais avant cette tranche il
+  // ne regardait rien d'autre. Un cookie copié valait alors pour toujours, et ni retirer
+  // un appareil ni supprimer un compte ne coupait rien. Désormais, À CHAQUE REQUÊTE qui
+  // présente une session, trois vérifications ; si l'une échoue, la session est vidée et
+  // la requête continue comme celle d'un inconnu (la garde, plus bas, fera le reste).
+  /**
+   * La session de cette requête vaut-elle encore ?
+   * Reçoit : la requête, dont la session porte un identifiant. Renvoie : un booléen.
+   */
+  const sessionValable = (req) => {
+    const { identifiant, role, vu, appareil } = req.session;
+    // 1. L'âge : la dernière minute d'activité date de moins d'une heure. Plus une minute
+    //    de marge : « vu » est arrondie à la minute, et le navigateur compte son heure
+    //    depuis le dernier cookie reçu ; sans cette marge, le serveur couperait avant lui.
+    if (!Number.isInteger(vu) || horloge() - vu * MINUTE > DUREE_SESSION + MINUTE) return false;
+    // 2. Le compte : il existe toujours, avec le même rôle. Relu à chaque fois, comme à la
+    //    connexion : outils/compte.js le change sans redémarrer le serveur.
+    const compte = lireComptes(cheminComptes).find((c) => c.identifiant === identifiant);
+    if (!compte || compte.role !== role) return false;
+    // 3. L'appareil : s'il en faut un, la session dit lequel (posé par ouvrirSession), et
+    //    il est toujours connu pour ce compte. La page du parent peut l'avoir retiré.
+    if (!exigeUnAppareil(compte)) return true;
+    return typeof appareil === 'string' && lireAppareils(cheminAppareils).appareils.some((a) => a.id === appareil && a.compte === compte.identifiant);
+  };
+  /**
+   * Vide la session, champ par champ. Pas « req.session = null » : la requête continue, et
+   * la connexion doit pouvoir y écrire une session neuve. Le navigateur reçoit en retour
+   * un cookie vide, et cesse de présenter l'ancien.
+   */
+  const viderLaSession = (req) => {
+    for (const cle of Object.keys(req.session)) delete req.session[cle];
+  };
+  // La vérification passe AVANT la minute d'activité : marquer d'abord, c'était rajeunir
+  // n'importe quel vieux cookie (c'est ainsi qu'un cookie d'un mois valait encore).
+  // Un fichier des comptes illisible (abîmé à la main : les écritures du serveur et de
+  // compte.js sont atomiques) ne fait pas tomber toutes les pages en erreur 500, pas même
+  // la connexion ou la déconnexion : la session ne vaut pas, elle est vidée, comme quand
+  // le fichier des appareils est illisible (lireAppareils le lit alors comme vide). Le
+  // journal le signale, une fois par minute au plus.
+  let dernierSignalement = -Infinity;
   app.use((req, res, next) => {
-    if (req.session.identifiant) marquerVu(req);
+    if (req.session.identifiant) {
+      let valable = false;
+      try {
+        valable = sessionValable(req);
+      } catch (erreur) {
+        if (horloge() - dernierSignalement > MINUTE) {
+          dernierSignalement = horloge();
+          console.error(`Session refusée : ${cheminComptes} est illisible (${erreur.message}).`);
+        }
+      }
+      if (valable) marquerVu(req);
+      else viderLaSession(req);
+    }
     next();
   });
+
+  // ── La limite d'essais à la connexion (audit, B1) ─────────────────────────
+  // En mémoire : pour chaque adresse IP, ses échecs récents, du plus ancien au plus récent,
+  // chacun avec son instant et l'identifiant visé. L'identifiant sert à une seule chose :
+  // une connexion réussie efface les échecs de SON compte, et seulement ceux-là (relecture,
+  // I1 : effacer tous ceux de l'adresse laissait un enfant qui a un compte essayer sans fin
+  // les mots de passe des autres, en se connectant au sien entre deux salves). Un redémarrage
+  // efface tout, et c'est assumé : le second facteur reste.
+  const echecsParAdresse = new Map();
+  const adressesMax = limiteEssais.adressesMax ?? ADRESSES_SUIVIES_MAX;
+  /** Les échecs de cette adresse encore dans la fenêtre ; une adresse sans échec récent sort de la carte. */
+  const echecsRecents = (adresse) => {
+    const depuis = horloge() - limiteEssais.fenetreMs;
+    const recents = (echecsParAdresse.get(adresse) ?? []).filter((e) => e.instant > depuis);
+    if (recents.length > 0) echecsParAdresse.set(adresse, recents);
+    else echecsParAdresse.delete(adresse);
+    return recents;
+  };
+  /** Note un échec pour l'adresse de la requête, avec l'identifiant visé. */
+  const noterUnEchec = (req, identifiant) => {
+    const recents = [...echecsRecents(req.ip), { instant: horloge(), identifiant: String(identifiant ?? '') }];
+    // Retirer puis remettre : l'adresse passe en dernière place, la carte reste rangée de
+    // la moins récemment active à la plus récente (voir le plafond, ci-dessous).
+    echecsParAdresse.delete(req.ip);
+    echecsParAdresse.set(req.ip, recents);
+    // Une seule ligne de journal par blocage, au moment où il commence : les refus qui
+    // suivent ne coûtent rien au serveur, ils ne doivent pas non plus remplir son journal.
+    if (recents.length === limiteEssais.echecs) {
+      console.warn(`Adresse ${req.ip} bloquée : trop d'essais (${recents.length} échecs en ${Math.round(limiteEssais.fenetreMs / MINUTE)} min).`);
+    }
+    // Le plafond de la mémoire : au-delà de dix mille adresses, on retire d'abord celles dont
+    // les échecs sont périmés, puis, s'il en reste trop, les moins récemment actives.
+    if (echecsParAdresse.size > adressesMax) {
+      for (const adresse of [...echecsParAdresse.keys()]) echecsRecents(adresse);
+      for (const adresse of echecsParAdresse.keys()) {
+        if (echecsParAdresse.size <= adressesMax) break;
+        echecsParAdresse.delete(adresse);
+      }
+    }
+  };
+  /** Une connexion réussie : les échecs de CE compte, depuis cette adresse, sont effacés. */
+  const oublierLesEchecsDe = (req, identifiant) => {
+    const restants = echecsRecents(req.ip).filter((e) => e.identifiant !== identifiant);
+    if (restants.length > 0) echecsParAdresse.set(req.ip, restants);
+    else echecsParAdresse.delete(req.ip);
+  };
+  /**
+   * Si l'adresse de la requête a épuisé ses essais : répond 429 et renvoie true. Sinon :
+   * ne répond rien et renvoie false. Appelée en TÊTE des deux routes de connexion, avant
+   * bcrypt : une rafale d'essais ne coûte plus de calcul au serveur. (Des requêtes lancées
+   * toutes en même temps passent la vérification avant que la première ait échoué : la
+   * limite peut déborder d'un ou deux essais. Relecture, consigné.)
+   */
+  const tropDEssais = (req, res) => {
+    const recents = echecsRecents(req.ip);
+    if (recents.length < limiteEssais.echecs) return false;
+    // L'adresse retrouve un essai quand assez d'échecs sont sortis de la fenêtre glissante :
+    // ce sera à l'expiration de celui-ci (le plus ancien, s'il y en a juste assez).
+    const libere = recents[recents.length - limiteEssais.echecs].instant + limiteEssais.fenetreMs;
+    res.set('Retry-After', String(Math.max(1, Math.ceil((libere - horloge()) / 1000))));
+    res.status(429).json({ erreur: 'Trop d’essais depuis cette connexion : attends un quart d’heure.' });
+    return true;
+  };
 
   // ── Public ────────────────────────────────────────────────────────────────
   app.get('/connexion', (req, res) => res.sendFile(path.join(CLIENT, 'connexion.html')));
   app.get('/style.css', (req, res) => res.sendFile(path.join(CLIENT, 'style.css')));
 
-  /** Ouvre la session d'un compte : c'est la seule porte. */
-  const ouvrirSession = (req, compte) => {
+  /**
+   * Ouvre la session d'un compte : c'est la seule porte.
+   * Reçoit : la requête, le compte, et l'id de l'appareil de confiance par lequel il entre
+   * (null pour un parent sans TOTP, qui n'en a pas). La garde vérifiera à chaque requête
+   * que cet appareil est toujours connu.
+   */
+  const ouvrirSession = (req, compte, idAppareil = null) => {
     delete req.session.enAttente;
     req.session.identifiant = compte.identifiant;
     req.session.role = compte.role;
+    if (idAppareil) req.session.appareil = idAppareil;
+    else delete req.session.appareil;
     marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
+    // Une connexion réussie efface les échecs de SON compte : un enfant qui s'est trompé
+    // quelques fois, puis a réussi, ne bloque pas son frère derrière la même box.
+    oublierLesEchecsDe(req, compte.identifiant);
   };
   /** Pose (ou repose) le cookie d'appareil du compte : signé, quatre cents jours, aux mêmes drapeaux que la session. */
   const poserCookieAppareil = (res, identifiant, id) => {
@@ -231,16 +419,20 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   };
   /** L'id d'appareil que ce navigateur présente pour un compte, s'il est signé juste. */
   const idAppareilPour = (req, identifiant) => lireCookieAppareil(cookieDe(req, nomCookieAppareil(identifiant)), secret);
-  /** Un échec attend un peu et se note dans le journal : fail2ban peut s'en servir. */
+  /**
+   * Un échec compte pour la limite d'essais de son adresse, attend un peu, et se note dans
+   * le journal du conteneur (« docker compose logs »). Rien ne lit ce journal aujourd'hui :
+   * fail2ban ne surveille que SSH sur ce serveur ; c'est la limite d'essais qui arrête.
+   */
   const echec = async (req, res, message, quoi, qui, complement = {}) => {
+    noterUnEchec(req, qui);
     console.warn(`${quoi} pour « ${pourJournal(qui)} » depuis ${req.ip}`);
     await new Promise((r) => setTimeout(r, delaiEchecMs));
     res.status(401).json({ erreur: message, ...complement });
   };
-  /** Un parent a-t-il activé son code d'application ? */
-  const totpConfigure = (compte) => compte.role === 'parent' && typeof compte.totp?.secret === 'string';
 
-  app.post('/api/connexion', async (req, res) => {
+  app.post('/api/connexion', lirePetitCorps, async (req, res) => {
+    if (tropDEssais(req, res)) return; // avant bcrypt : une rafale ne coûte rien
     const { identifiant, motDePasse } = req.body ?? {};
     // On ne relit les comptes que si l'identifiant a une forme acceptable, et
     // on les relit à chaque fois : le script outils/compte.js agit sans redémarrage.
@@ -261,7 +453,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       appareil.dernierUsage = new Date(maintenant).toISOString();
       ecrireAppareils(cheminAppareils, fichier, maintenant);
       poserCookieAppareil(res, compte.identifiant, appareil.id);
-      ouvrirSession(req, compte);
+      ouvrirSession(req, compte, appareil.id);
       return res.json({ identifiant: compte.identifiant, role: compte.role });
     }
     if (compte.role === 'parent' && !totpConfigure(compte)) {
@@ -283,7 +475,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
    * secours (parent). Réussi : l'appareil est créé et devient de confiance,
    * la session s'ouvre. Cinq échecs : on recommence depuis le mot de passe.
    */
-  app.post('/api/connexion/second-facteur', async (req, res) => {
+  app.post('/api/connexion/second-facteur', lirePetitCorps, async (req, res) => {
+    if (tropDEssais(req, res)) return; // la limite vaut pour les codes aussi
     const maintenant = horloge();
     const attente = req.session.enAttente;
     if (!attente) {
@@ -370,7 +563,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     fichier.appareils.push({ id, compte: compte.identifiant, nom: nomAppareil(req.get('user-agent')), creeLe: date, dernierUsage: date });
     ecrireAppareils(cheminAppareils, fichier, maintenant);
     poserCookieAppareil(res, compte.identifiant, id);
-    ouvrirSession(req, compte);
+    ouvrirSession(req, compte, id);
     res.json({ identifiant: compte.identifiant, role: compte.role });
   });
 
@@ -380,6 +573,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   // ── La garde ──────────────────────────────────────────────────────────────
+  // Une session vidée plus haut (trop vieille, compte ou appareil disparu) n'a plus
+  // d'identifiant : elle s'arrête ici, comme une absence de session.
   app.use((req, res, next) => {
     if (req.session.identifiant) return next();
     if (req.path.startsWith('/api/')) return res.status(401).json({ erreur: 'Non connecté.' });
@@ -387,6 +582,19 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   // ── Derrière la garde ─────────────────────────────────────────────────────
+
+  // Le corps des requêtes, lu seulement maintenant (audit, C1) : la progression et le journal
+  // peuvent peser lourd, un mégaoctet au plus.
+  app.use(express.json({ limit: '1mb' }));
+
+  /**
+   * La question d'une adresse, telle qu'elle a été tapée : « ?geste=DIST&retour=… », ou ''.
+   * Sert aux redirections des adresses anciennes, qui doivent la garder intacte.
+   */
+  const laQuestion = (req) => {
+    const i = req.originalUrl.indexOf('?');
+    return i === -1 ? '' : req.originalUrl.slice(i);
+  };
 
   // ── L'accueil (14/12/2026) ────────────────────────────────────────────────
   // L'adresse du site, « / », est le point d'entrée. Sans session, la garde mène à
@@ -396,22 +604,25 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // les devoirs, le suivi) garde une adresse à elle, « /exercices » : c'est là que le
   // jeu renvoie (« ← Exercices »), que les gestes de l'île des parenthèses s'ouvrent
   // (« /exercices?geste=DIST&retour=… », lu par js/porte.js) et que le parent regarde
-  // l'écran d'un enfant (« /exercices?apercu=come »). « / » suivi d'une question (une
-  // adresse ancienne gardée par un navigateur, « /?geste=… ») reste la page des exercices.
+  // l'écran d'un enfant (« /exercices?apercu=come »).
+  // Une page, UNE adresse (audit, C3, 08/12/2026) : « / » suivi d'une question (une adresse
+  // ancienne gardée par un navigateur, « /?geste=… ») et « /index.html » renvoient sur
+  // « /exercices », question comprise ; les anciens favoris marchent encore.
   const ACCUEIL_DU_JEU = '/jeu-physique/?retour=/exercices';
-  app.get('/', (req, res, next) => {
-    if (Object.keys(req.query).length > 0) return next();
+  app.get('/', (req, res) => {
+    if (Object.keys(req.query).length > 0) return res.redirect(`/exercices${laQuestion(req)}`);
     res.redirect(req.session.role === 'parent' ? '/parent' : ACCUEIL_DU_JEU);
   });
+  app.get('/index.html', (req, res) => res.redirect(`/exercices${laQuestion(req)}`));
   app.get('/exercices', (req, res) => res.sendFile(path.join(CLIENT, 'index.html')));
 
   // ── La page parent et ses routes (rôle parent) ────────────────────────────
   const estParent = (req) => req.session.role === 'parent';
   // La page : un élève qui tape l'adresse retourne au jeu. Le fichier n'étant
-  // pas dans client/, aucun autre chemin ne peut l'atteindre.
-  for (const chemin of ['/parent', '/parent.html']) {
-    app.get(chemin, (req, res) => (estParent(req) ? res.sendFile(path.join(PRIVE, 'parent.html')) : res.redirect('/')));
-  }
+  // pas dans client/, aucun autre chemin ne peut l'atteindre. « /parent.html »,
+  // l'adresse d'avant, renvoie sur « /parent » (audit, C3).
+  app.get('/parent', (req, res) => (estParent(req) ? res.sendFile(path.join(PRIVE, 'parent.html')) : res.redirect('/')));
+  app.get('/parent.html', (req, res) => res.redirect(`/parent${laQuestion(req)}`));
   app.use('/api/parent', (req, res, next) => (estParent(req) ? next() : res.status(403).json({ erreur: 'Réservé au parent.' })));
   // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève.
   // Vaut pour toute route qui porte :eleve, donc jamais pour /api/devoirs.
@@ -500,7 +711,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       devoir.nombre = nombre;
     }
     if (echeance !== undefined) {
-      if (typeof echeance !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(echeance)) return res.status(400).json({ erreur: 'La date doit être AAAA-MM-JJ.' });
+      // La même vérification qu'à la création (audit, C5) : « 2026-13-45 » est refusée.
+      if (!dateValide(echeance)) return res.status(400).json({ erreur: 'La date doit être AAAA-MM-JJ.' });
       devoir.echeance = echeance;
     }
     if (clos !== undefined) devoir.clos = clos === true;
@@ -568,7 +780,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
   app.get('/api/devoirs', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.session.identifiant))));
 
-  app.use(express.static(CLIENT));
+  // Le dossier client, servi tel quel. Sans sa page d'index : la page des exercices n'a
+  // qu'une adresse, « /exercices » (audit, C3). Un essai veille à ce que ce dossier ne
+  // contienne que des pages, des styles, des modules, des données et des images.
+  app.use(express.static(CLIENT, { index: false }));
 
   // ── Le dossier commun au jeu et à l'appli (réunion des deux dépôts, 04/12/2026) ──
   // Le serveur importe lui-même commun/journal.js (outils/journal-du-jeu.js). La
@@ -633,10 +848,16 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // sans ce contrôle, son enregistrement atterrissait dans le fichier de
     // l'autre. On refuse AVANT de regarder la base : un 409 rendrait à cette
     // page la progression du compte connecté, et elle y mêlerait la sienne.
-    // Une page chargée avant cette mise à jour n'envoie pas l'en-tête : elle
-    // passe, comme avant. Le détail est dans client/js/compte-de-la-page.js.
+    // L'en-tête est OBLIGATOIRE depuis le 08/12/2026 (audit, C4) : les pages d'avant
+    // le 28/11, qui ne l'envoyaient pas, n'ont plus de session valable. Reste un cas
+    // rare : une page qui n'a pas su qui est connecté (/api/compte a échoué, et rien de
+    // noté dans le navigateur) n'envoie pas l'en-tête et reçoit 400. Ce qu'elle a joué
+    // reste dans le navigateur, sous la clé « inconnu », que rien ne pousse ensuite
+    // (relecture, consigné ; avant, c'était déjà presque perdu, par un 409). Le détail
+    // est dans client/js/compte-de-la-page.js.
     const annonce = req.get(ENTETE_DU_COMPTE);
-    if (annonce !== undefined && annonce !== req.session.identifiant) {
+    if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DU_COMPTE} manque.` });
+    if (annonce !== req.session.identifiant) {
       return res.status(403).json({ erreur: 'autre-compte' });
     }
     // Garde-fou contre l'écrasement : le client dit, dans X-Progression-Base,
@@ -699,6 +920,20 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout, { mode: 0o600 });
     const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
     res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
+  });
+
+  // ── Un envoi refusé par le lecteur de JSON (08/12/2026) ──
+  // express.json signale par une erreur un corps trop gros, illisible, ou d'un jeu de
+  // caractères inconnu. Sans ce gestionnaire, Express répondrait par sa page d'erreur et
+  // écrirait toute la pile dans le journal à chaque envoi refusé (audit, C1). Ici : une
+  // réponse JSON, comme le reste de l'API, que la page de connexion sait afficher. On
+  // reconnaît ces erreurs à leur statut 4xx « à montrer » (expose) ; toute autre erreur
+  // suit son cours (next) : Express répond 500, sans détail en production.
+  app.use((erreur, req, res, next) => {
+    if (erreur?.type === 'entity.too.large') return res.status(413).json({ erreur: 'Envoi trop gros.' });
+    if (erreur?.type === 'entity.parse.failed') return res.status(400).json({ erreur: 'Envoi illisible : ce n’est pas du JSON.' });
+    if (erreur?.expose === true && erreur.status >= 400 && erreur.status < 500) return res.status(erreur.status).json({ erreur: 'Envoi refusé.' });
+    next(erreur);
   });
 
   return app;

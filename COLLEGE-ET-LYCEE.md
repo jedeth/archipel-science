@@ -1403,3 +1403,37 @@ dossier.
 Une tranche « sessions et en-têtes » est proposée. Elle attend trois décisions de Jérôme :
 plafond absolu de session, mot de passe à retaper une fois, limite d'essais dans l'appli ou par
 fail2ban.
+
+## 50. Le 8 décembre 2026 : la tranche « sessions et en-têtes »
+
+**Jérôme** : « non, d'accord, dans l'appli », puis « oui, valide, vas-y ». Les trois décisions :
+pas de plafond absolu de session ; chacun retape son mot de passe une fois à la mise en ligne ;
+la limite d'essais vit dans l'appli, pas dans fail2ban.
+
+**La tranche est faite**, sur la branche `sessions-et-en-tetes` (qui contient `audit-routes`),
+dans le même dossier de travail. Conception, plan et registre d'exécution sont dans
+`olympiade/docs/superpowers/`. Seul `olympiade/serveur.js` change, avec ses essais et sa
+documentation : le jeu n'est pas touché.
+
+- **La session est vérifiée à chaque requête** : une heure sans activité (plus une minute de
+  marge), un compte qui existe toujours avec le même rôle, un appareil toujours connu quand il en
+  faut un. Un cookie copié ne vaut plus que tant que la vraie session vit. Retirer un appareil
+  coupe la session ouverte dessus. Changer un mot de passe, en revanche, ne coupe rien : c'est
+  écrit dans le README.
+- **La limite d'essais** : 10 échecs en 15 minutes depuis une même adresse, puis 429 pendant
+  le reste du quart d'heure, avant tout calcul de bcrypt. Un succès n'efface que les échecs de
+  son propre compte. La règle « toute la box bloquée ensemble, parent compris » est gardée.
+- **Les en-têtes de sécurité**, le corps lu seulement après la garde, les adresses anciennes
+  (`/?geste=…`, `/index.html`, `/parent.html`) redirigées, l'en-tête du compte obligatoire sur la
+  progression, la date d'un devoir vérifiée au jour près.
+
+**Relecture neuve** : un « Important ». Un enfant qui a un compte pouvait remettre le compteur à
+zéro en se connectant au sien entre deux salves. Reproduit, puis corrigé. Sur treize mineurs,
+sept sont corrigés, les autres sont consignés. 700 essais, banc Playwright en clair et en sombre,
+captures lues.
+
+**Rien n'est poussé ni en ligne.** Pour la mise en ligne, sur accord : fusionner, `git pull` dans
+le clone servi, reconstruire le conteneur. Chacun retape alors son mot de passe ; les appareils
+restent de confiance. Puis taper exprès un mot de passe faux depuis un téléphone, et vérifier
+dans le journal que l'adresse notée est la sienne. Si c'était celle de Docker, la limite serait
+commune à tout Internet.
