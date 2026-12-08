@@ -324,12 +324,13 @@ fiches du collège au 7 décembre au matin. Un atelier est une figure de plus
    garde ce qui est fait.
 3. **L'ordre** : un archipel par conversation, les Nombres d'abord (23 fiches).
 
-## 9. Les fiches du lycée (8 décembre 2026, prototype à valider par Jérôme)
+## 9. Les fiches du lycée (8 décembre 2026, à faire essayer à Côme)
 
 Jérôme a décidé le 8 décembre que **toutes les étapes du lycée sont des ateliers** : la
-seconde se joue en manipulant, comme la physique du collège. Le prototype est « La boîte
-noire », étapes 1 et 2 (`contenus/boite.js`), dans le premier monde du lycée, le monde des
-fonctions (`ATELIER.md`, § 3 octies) :
+seconde se joue en manipulant, comme la physique du collège. La première île est « La boîte
+noire », ses neuf étapes (`contenus/boite.js`), dans le premier monde du lycée, le monde des
+fonctions (`ATELIER.md`, § 3 octies). Les deux premières ont servi de prototype le matin, les
+sept autres ont suivi le soir, sur le feu vert de Jérôme :
 
 - **boite1, « La machine à nombres »** : une boîte fermée rend 7 pour 3 et 11 pour 5 ; que
   faut-il y glisser pour qu'elle rende 21 ? On essaie, on ouvre la boîte, puis une boîte
@@ -337,6 +338,30 @@ fonctions (`ATELIER.md`, § 3 octies) :
 - **boite2, « Le portrait de la machine »** : chaque essai est un point ; posés tous, ils
   dessinent la courbe. On lit une image et des antécédents sur une machine sans recette
   (le piège : aucun point d'ordonnée −1 sur la courbe du carré).
+- **boite3, « Là où les courbes se croisent »** (mode `croisement`) : deux forfaits, le
+  croisement à 40 minutes ; les deux solutions de x² = x + 2 ; le piège : 1,4 n'est pas une
+  solution de x² = 2 (1,4² = 1,96), les deux loupes le montrent.
+- **boite4, « Ça monte, ça descend »** (`variations`) : la balle cesse de monter à 1,5 s, son
+  maximum est 13,25 m, le tableau de flèches ; le piège : la randonnée arrive plus haut
+  qu'elle n'est partie, sans être croissante.
+- **boite5, « La parabole et l'hyperbole »** (`portrait`, machines 2 et 4) : un rectangle
+  d'aire 1, de longueur 4 pour une largeur de 0,25 ; 10 m pour 0,1 m ; le piège : aucun
+  nombre n'a pour image 0 par 1/x.
+- **boite6, « Le cube et la racine »** (`course`) : √x devant avant 1, x³ après, les trois
+  à égalité en 1 ; le côté d'un cube de 27 cm³ ; le piège : √(−4) n'existe pas.
+- **boite7, « La courbe dans le miroir »** (`miroir`) : le pli pour une paire, le demi-tour
+  pour une impaire ; f paire et f(3) = 7 donnent f(−3) = 7 ; le piège : x³ − 4x a
+  g(2) = g(−2) = 0 et n'est pas paire pour autant.
+- **boite8, « Le tableau des signes »** (`signes`) : remplir les cinq cases de
+  (x − 2)(x + 3) ; quatre entiers le rendent négatif ; le piège : le quotient, où −3 est
+  interdit, ]−3 ; 2] et non [−3 ; 2].
+- **boite9, « La courbe qui raconte »** (`modele`) : choisir le modèle qui colle aux quatre
+  relevés de freinage (le carré, d = v² ÷ 100), la vitesse pour s'arrêter en 50 m (70 km/h
+  sur la glissière, environ 71 au calcul) ; le piège : à 250 km/h, hors des mesures, le modèle ne
+  promet plus rien.
+
+Chaque étape a un défi d'atelier au moins, un calcul ou un choix, et son troisième défi est
+le piège. Chaque « À refaire chez toi » se fait avec du matériel de maison (`materiel.js`).
 
 Dans la mécanique, une seule chose change : `moule.js` tient une troisième liste,
 `FICHES_DU_LYCEE`, sur le modèle de `FICHES_DU_COLLEGE`. Une carte du lycée ne rend pas

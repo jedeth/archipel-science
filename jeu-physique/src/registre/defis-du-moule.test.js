@@ -19,7 +19,7 @@ describe("le défi des étapes du moule", () => {
 
   it("les cent quatre étapes du moule et le verre retourné peuvent être validés", () => {
     const pretes = fondsDesCartes().filter((carte) => carte.famille === "ocean" && carte.manque === null);
-    expect(pretes).toHaveLength(175);   // 173, puis boite1 et boite2, les premières du lycée (8 décembre 2026)
+    expect(pretes).toHaveLength(182);   // 173, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis les sept autres
   });
 
   it("un défi ne garde que des données : ni dessin, ni couleur", () => {

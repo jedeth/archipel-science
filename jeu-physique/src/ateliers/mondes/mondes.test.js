@@ -9,7 +9,7 @@ import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./comm
 import { NOMBRES, sDeLaDuree as sDeLaCourse, ecrire } from "./nombres.js";
 import { PUISSANCES, decomposer, ecrireLesFacteurs, exposant } from "./puissances.js";
 import { BALANCE, membre, sDeLaValeur, valeurDuCurseur, inclinaison } from "./balance.js";
-import { FONCTIONS, TABLEAU_SANS_RECETTE, valeurDuPortrait, ecrire as ecrireUnNombre, sDeLaValeur as sDeLaFonction, valeurDuCurseur as valeurDuFonctions, echelles, CADRE } from "./fonctions.js";
+import { FONCTIONS, TABLEAU_SANS_RECETTE, valeurDuPortrait, ecrire as ecrireUnNombre, sDeLaValeur as sDeLaFonction, valeurDuCurseur as valeurDuFonctions, echelles, CADRE, TABLEAU, RANDONNEE, altitude, PROFILS, sensDeVariation, departDuCurseur, fenetre as fenetreDesFonctions } from "./fonctions.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
@@ -434,9 +434,155 @@ describe("le monde des fonctions", () => {
   it("le contrôle accepte un atelier bien écrit, et refuse une machine qui n'existe pas", () => {
     expect(controlerLAtelier(atelier("fonctions", { mode: "machine", cherche: 21 }, { reglages: [{ cle: "boite", nom: "La boîte" }], objectif: { corps: "c", mode: "arreter", mesure: { cle: "image", min: 21, max: 21 } } }))).toEqual([]);
     expect(controlerLAtelier(atelier("fonctions", { mode: "portrait", machine: 3, cherche: 2 }, { reglages: [{ cle: "courbe", nom: "Le portrait" }], objectif: { corps: "c", mesure: { cle: "trouves", min: 4 } } }))).toEqual([]);
-    expect(controlerLAtelier(atelier("fonctions", { mode: "machine", machine: 4 }))).toContainEqual(expect.stringContaining("fonctions.machine"));
+    // Six machines depuis le 8 décembre au soir (1/x, x³ et √x en plus) : la septième n'existe pas.
+    expect(controlerLAtelier(atelier("fonctions", { mode: "machine", machine: 7 }))).toContainEqual(expect.stringContaining("fonctions.machine"));
     expect(controlerLAtelier(atelier("fonctions", { mode: "machine" }, { reglages: [{ cle: "courbe", nom: "La courbe" }] }))).toContainEqual(expect.stringContaining("des fonctions, mode portrait"));
     expect(VALEURS_PAR_DEFAUT.machine.map((v) => v.nom)).toEqual(["la boîte A", "la boîte B", "la boîte C"]);
+  });
+});
+
+// Les six modes du 8 décembre au soir : les étapes 3 à 9 de « La boîte noire ».
+describe("le monde des fonctions, les étapes 3 à 9", () => {
+  // Lit le compteur d'un mode pour la valeur v du curseur (et un état, s'il y a des essais).
+  const lire = (donnee, v, etat) => { const r = FONCTIONS.regler(donnee); return FONCTIONS.mesures(r, donnee.mode, sDeLaFonction(r, donnee.mode, v), etat); };
+  // Lâche le curseur sur chaque valeur, comme un doigt qui le pose puis le relève.
+  const lacher = (donnee, etat, valeurs) => {
+    const r = FONCTIONS.regler(donnee);
+    for (const v of valeurs) {
+      const m = FONCTIONS.mesures(r, donnee.mode, sDeLaFonction(r, donnee.mode, v), etat);
+      FONCTIONS.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: true });
+      FONCTIONS.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: false });
+    }
+    return etat;
+  };
+
+  it("le portrait connaît 1/x, x³ et √x, et ne pose pas de point là où il n'y a pas d'image", () => {
+    expect(lire({ mode: "portrait", machine: 4 }, 0.25).image).toBe(4);
+    expect(lire({ mode: "portrait", machine: 4 }, 0).lignes[1]).toBe("x = 0 : on ne divise pas par 0");
+    expect(lire({ mode: "portrait", machine: 5 }, -2).image).toBe(-8);
+    expect(lire({ mode: "portrait", machine: 6 }, 6.25).image).toBe(2.5);
+    expect(lire({ mode: "portrait", machine: 6 }, -1).lignes[1]).toBe("x = −1 : pas de racine d'un négatif");
+    const etat = lacher({ mode: "portrait", machine: 4 }, FONCTIONS.etatDeDepart(), [0, 0.5, 2]);
+    expect(lire({ mode: "portrait", machine: 4 }, 1, etat).points).toBe(2);
+  });
+
+  it("le croisement : les forfaits se croisent en 40 minutes, x² et x + 2 en −1 et en 2", () => {
+    const forfaits = { mode: "croisement", duo: 1 };
+    expect(lire(forfaits, 40)).toMatchObject({ ecart: 0, f: 30, g: 30 });
+    expect(lire(forfaits, 40).lignes).toEqual(["f(x) = 10 + 0,5x · g(x) = 0,75x", "x = 40 : f(x) = 30 · g(x) = 30", "f(x) = g(x) · 0 croisement trouvé"]);
+    expect(lire(forfaits, 20).lignes[2]).toBe("f(x) > g(x) · 0 croisement trouvé");
+    expect(lire(forfaits, 60).lignes[2]).toBe("f(x) < g(x) · 0 croisement trouvé");
+    const etat = lacher({ mode: "croisement", duo: 2 }, FONCTIONS.etatDeDepart(), [-2, -1, 0, 2]);
+    expect(lire({ mode: "croisement", duo: 2 }, 1, etat)).toMatchObject({ trouves: 2, points: 4 });
+  });
+
+  it("le croisement : x² = 2 ne tombe sur aucun cran, la loupe l'encadre entre 1,414 et 1,415", () => {
+    const r = FONCTIONS.regler({ mode: "croisement", duo: 3 }), n = 40;
+    for (let k = 0; k <= n; k++) expect(FONCTIONS.mesures(r, "croisement", k / n).ecart).not.toBe(0);
+    const loupe = { mode: "croisement", duo: 3, loupe: 2 };
+    expect(lire(loupe, 1.414).ecart).toBeLessThan(0);
+    expect(lire(loupe, 1.415).ecart).toBeGreaterThan(0);
+    expect(lire(loupe, 1.414).lignes[1]).toBe("x = 1,414 : f(x) = 1,999396 · g(x) = 2");
+    // Le curseur tombe juste sur ses crans, sans traîne d'arrondi : 1,43 et pas 1,430 000 000 000 000 2.
+    expect(valeurDuFonctions(FONCTIONS.regler({ mode: "croisement", duo: 3, loupe: 1 }), "croisement", 0.3)).toBe(1.43);
+    expect(fenetreDesFonctions(FONCTIONS.regler({ mode: "croisement", duo: 1, loupe: 2 }), "croisement").a).toBe(80);   // pas de loupe pour les forfaits
+  });
+
+  it("les variations : la balle monte jusqu'à 1,5 s et 13,25 m, la randonnée change trois fois de sens", () => {
+    const balle = { mode: "variations", profil: 1 };
+    expect([1.4, 1.5, 1.6, 3].map((t) => lire(balle, t).sens)).toEqual([1, 0, -1, -1]);
+    expect(lire(balle, 1.5).lignes).toEqual(["h(t) = 2 + 15t − 5t²", "t = 1,5 s : h(t) = 13,25 m", "au sommet : ça cesse de monter"]);
+    expect(lire(balle, 0).image).toBe(2);
+    expect(PROFILS[1].f(3)).toBe(2);
+    // La randonnée passe par ses points, monte ou descend sans hésiter entre eux.
+    for (const [x, y] of RANDONNEE) expect(altitude(x)).toBe(y);
+    for (let k = 0; k < RANDONNEE.length - 1; k++) {
+      const [x0, y0] = RANDONNEE[k], [x1, y1] = RANDONNEE[k + 1];
+      for (let i = 0; i < 20; i++) {
+        const a = altitude(x0 + ((x1 - x0) * i) / 20), b = altitude(x0 + ((x1 - x0) * (i + 1)) / 20);
+        expect(Math.sign(b - a)).toBe(Math.sign(y1 - y0));
+      }
+    }
+    const rando = { mode: "variations", profil: 2 };
+    expect([1, 3, 4, 5, 6].map((x) => sensDeVariation(PROFILS[2], x))).toEqual([1, 0, -1, 0, 1]);
+    expect(lire(rando, 5).lignes.slice(1)).toEqual(["x = 5 km : f(x) = 800 m", "au plus bas : ça cesse de descendre"]);
+    expect(lire(rando, 3).lignes[1]).toBe("x = 3 km : f(x) = 1\u202f200 m");
+  });
+
+  it("la course : √x devant avant 1, x³ après, les trois à égalité en 0 et en 1", () => {
+    expect(lire({ mode: "course" }, 0.5)).toMatchObject({ devant: 1 });
+    expect(lire({ mode: "course" }, 0.5).lignes).toEqual(["x = 0,5", "√x = 0,7071 · x² = 0,25 · x³ = 0,125", "devant : √x, derrière : x³"]);
+    expect(lire({ mode: "course" }, 1)).toMatchObject({ ecart: 0, devant: 0 });
+    expect(lire({ mode: "course" }, 0)).toMatchObject({ ecart: 0, devant: 0 });
+    expect(lire({ mode: "course" }, 1.5).devant).toBe(3);
+  });
+
+  it("le miroir : le pli remet x² en place, le demi-tour x³, 1/x et x³ − 4x, rien ne remet x² + x", () => {
+    const remet = (reflet, pli) => lire({ mode: "miroir", reflet, pli }, 1).coincide;
+    expect([1, 2, 3, 4, 5].map((k) => remet(k, 1))).toEqual([1, 0, 0, 0, 0]);
+    expect([1, 2, 3, 4, 5].map((k) => remet(k, 2))).toEqual([0, 1, 1, 0, 1]);
+    expect([1, 2, 3, 4, 5].map((k) => remet(k, 0))).toEqual([0, 0, 0, 0, 0]);
+    expect(lire({ mode: "miroir", reflet: 4 }, 1).lignes).toEqual(["f(x) = x² + x", "f(1) = 2 · f(−1) = 0", "ici, f(−x) n'est ni f(x) ni −f(x)"]);
+    // Le piège de l'étape : x³ − 4x vaut 0 en 2 et en −2, et elle est pourtant impaire.
+    expect(lire({ mode: "miroir", reflet: 5 }, 2).lignes[2]).toBe("f(−x) = f(x) = −f(x) = 0");
+    expect(lire({ mode: "miroir", reflet: 5 }, 1).lignes[2]).toBe("ici, f(−x) = −f(x)");
+    expect(lire({ mode: "miroir", reflet: 3, pli: 2 }, 0).lignes[1]).toBe("f(0) : on ne divise pas par 0");
+    expect(lire({ mode: "miroir", reflet: 1, pli: 1 }, 2).lignes[2]).toBe("plié : la courbe retombe sur elle-même");
+  });
+
+  it("le tableau de signes se remplit case par case ; le quotient n'a pas de valeur en −3", () => {
+    const produit = { mode: "signes", ecriture: 1 };
+    expect(lire(produit, 0)).toMatchObject({ valeur: -6, signe: -1 });
+    expect(lire(produit, 0).lignes).toEqual(["x = 0", "x − 2 = −2 · x + 3 = 3", "(x − 2)(x + 3) = −6 : négatif"]);
+    expect([-5, -3, 2, 4].map((x) => lire(produit, x).signe)).toEqual([1, 0, 0, 1]);
+    const etat = lacher(produit, FONCTIONS.etatDeDepart(), [-5, 0, 1]);
+    expect(lire(produit, 0, etat).cases).toBe(2);              // deux morceaux, aucun zéro
+    lacher(produit, etat, [-3, 2, 5.5]);
+    expect(lire(produit, 0, etat).cases).toBe(5);
+    const quotient = { mode: "signes", ecriture: 2 };
+    expect(lire(quotient, -3).lignes[2]).toBe("(x − 2)/(x + 3) : interdit en −3");
+    expect(Number.isNaN(lire(quotient, -3).signe)).toBe(true);
+    expect(lire(quotient, 2).signe).toBe(0);
+    expect(lacher(quotient, FONCTIONS.etatDeDepart(), [-3]) && lire(quotient, 0, lacher(quotient, FONCTIONS.etatDeDepart(), [-3])).cases).toBe(1);
+  });
+
+  it("le modèle du carré colle aux quatre relevés, la droite à deux, la proportion à un", () => {
+    expect([1, 2, 3].map((modele) => lire({ mode: "modele", modele }, 0).colle)).toEqual([2, 1, 4]);
+    expect([1, 2, 3].map((modele) => lire({ mode: "modele", modele, releves: 2 }, 0).colle)).toEqual([2, 1, 2]);
+    expect(lire({ mode: "modele", modele: 3 }, 130).lignes).toEqual(["d = v² ÷ 100", "v = 130 km/h : d = 169 m", "colle à 4 relevés sur 4"]);
+    expect(lire({ mode: "modele", modele: 1 }, 20).lignes[1]).toBe("v = 20 km/h : d = −20 m, absurde");
+    expect([20, 30, 70, 100, 130].map((v) => lire({ mode: "modele", modele: 3 }, v).dedans)).toEqual([0, 1, 1, 1, 0]);
+    expect(lire({ mode: "modele", modele: 3 }, 70).distance).toBe(49);
+  });
+
+  it("pose le curseur d'une fiche sur sa glissière, mode par mode", () => {
+    expect(departDuCurseur({ mode: "machine", machine: 1 }, 0)).toEqual({ x: 80, y: 256 });
+    expect(departDuCurseur({ mode: "portrait", machine: 2 }, 0)).toEqual({ x: 170, y: 252 });
+    expect(departDuCurseur({ mode: "signes" }, 0)).toEqual({ x: (TABLEAU.gauche + TABLEAU.droite) / 2, y: 232 });
+    expect(departDuCurseur({ mode: "variations", profil: 1 }, 0)).toEqual({ x: CADRE.gauche, y: 261 });
+    expect(departDuCurseur({ mode: "modele" }, 150)).toEqual({ x: CADRE.droite, y: 252 });
+    // Avec le tableau de flèches, le repère rétrécit pour lui laisser la place.
+    expect(echelles(FONCTIONS.regler({ mode: "variations", fleches: 1 }), "variations").Y(0)).toBe(172);
+  });
+
+  it("le contrôle accepte les ateliers des six modes du soir, et refuse un réglage d'un autre mode", () => {
+    const ok = (donnee, extra) => expect(controlerLAtelier(atelier("fonctions", donnee, extra))).toEqual([]);
+    ok({ mode: "croisement", duo: 3 }, { reglages: [{ cle: "loupe", nom: "La loupe" }] });
+    ok({ mode: "croisement", duo: 1 }, { objectif: { corps: "c", mode: "arreter", mesure: { cle: "ecart", min: 0, max: 0 } } });
+    ok({ mode: "variations", profil: 2, fleches: 1 }, { reglages: [{ cle: "profil", nom: "La courbe" }] });
+    ok({ mode: "course" }, { objectif: { corps: "c", mode: "arreter", mesure: [{ cle: "ecart", max: 0 }, { cle: "x", min: 0.5 }] } });
+    ok({ mode: "miroir", reflet: 1, pli: 2 }, { reglages: [{ cle: "reflet", nom: "La courbe", valeurs: [{ nom: "x²", valeur: 1 }, { nom: "1/x", valeur: 3 }] }], objectif: { corps: "c", mesure: { cle: "coincide", min: 1 } } });
+    ok({ mode: "signes", ecriture: 2 }, { objectif: { corps: "c", mesure: { cle: "cases", min: 5 } } });
+    ok({ mode: "modele", releves: 2 }, { reglages: [{ cle: "modele", nom: "Le modèle" }], objectif: { corps: "c", reglages: { modele: 3 }, mesure: { cle: "colle", min: 2 } } });
+    expect(controlerLAtelier(atelier("fonctions", { mode: "course", machine: 1 }))).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    expect(controlerLAtelier(atelier("fonctions", { mode: "signes" }, { reglages: [{ cle: "pli", nom: "Le pli" }] }))).toContainEqual(expect.stringContaining("mode miroir"));
+    expect(controlerLAtelier(atelier("fonctions", { mode: "modele", releves: 5 }))).toContainEqual(expect.stringContaining("fonctions.releves"));
+    expect(controlerLAtelier(atelier("fonctions", { mode: "miroir" }, { objectif: { corps: "c", mesure: { cle: "trouves", min: 1 } } }))).toContainEqual(expect.stringContaining("objectif.mesure.cle"));
+    for (const cle of ["duo", "loupe", "profil", "fleches", "reflet", "pli", "ecriture", "modele"]) expect(VALEURS_PAR_DEFAUT[cle].length).toBeGreaterThanOrEqual(2);
+    // Chaque réglage du monde, avec ses valeurs par défaut, passe le contrôle (un nom tient en 14 signes).
+    for (const [mode, cles] of Object.entries(FONCTIONS.reglages)) for (const cle of cles) {
+      expect(controlerLAtelier(atelier("fonctions", { mode }, { reglages: [{ cle, nom: "Un réglage" }] }))).toEqual([]);
+    }
   });
 });
 

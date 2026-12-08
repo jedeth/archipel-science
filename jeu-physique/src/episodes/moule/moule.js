@@ -59,10 +59,10 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
 // les étapes du lycée se jouent dans un ATELIER (ATELIER.md). Les deux premières sont le
-// prototype de « La boîte noire », dans le monde des fonctions (src/ateliers/mondes/fonctions.js) :
-// la forme se valide sur elles avant le reste de l'île. contenus.test.js vérifie, comme pour le
-// collège, que chaque nom a sa fiche et sa carte du lycée.
-export const FICHES_DU_LYCEE = ["boite1", "boite2"];
+// prototype de « La boîte noire », dans le monde des fonctions (src/ateliers/mondes/fonctions.js) ;
+// Jérôme a validé la forme et les sept autres ont suivi le soir même : l'île entière se joue.
+// contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
+export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

@@ -602,8 +602,8 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // des Formes et de l'île de l'air, plus les 43 du collège qui ont leur fiche (dont les quatre
     // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
     // Rayon et les sept de la Matière depuis le 10, les cinq de « La balance » depuis le 11).
-    // Et les deux du lycée de « La boîte noire », le 8 décembre 2026.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(108);
+    // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même.
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(115);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

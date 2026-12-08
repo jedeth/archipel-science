@@ -114,15 +114,15 @@ _Fonctions : représenter, étudier les variations, se constituer un répertoire
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| boite1 | La boîte noire | La machine à nombres | lycée | nouvelle, à construire |
-| boite2 | La boîte noire | Le portrait de la machine | lycée | nouvelle, à construire |
-| boite3 | La boîte noire | Là où les courbes se croisent | lycée | nouvelle, à construire |
-| boite4 | La boîte noire | Ça monte, ça descend | lycée | nouvelle, à construire |
-| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | nouvelle, à construire |
-| boite6 | La boîte noire | Le cube et la racine | lycée | nouvelle, à construire |
-| boite7 | La boîte noire | La courbe dans le miroir | lycée | nouvelle, à construire |
-| boite8 | La boîte noire | Le tableau des signes | lycée | nouvelle, à construire |
-| boite9 | La boîte noire | La courbe qui raconte | lycée | nouvelle, à construire |
+| boite1 | La boîte noire | La machine à nombres | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite2 | La boîte noire | Le portrait de la machine | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite3 | La boîte noire | Là où les courbes se croisent | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite4 | La boîte noire | Ça monte, ça descend | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite6 | La boîte noire | Le cube et la racine | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite7 | La boîte noire | La courbe dans le miroir | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite8 | La boîte noire | Le tableau des signes | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite9 | La boîte noire | La courbe qui raconte | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
 
 ### Les statistiques
 _Statistiques et probabilités : utiliser des proportions et des pourcentages, décrire une série statistique_
@@ -260,9 +260,11 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
    refs), comme pour le collège : un lot par archipel.
 2. **La forme des étapes du lycée** : décidée par Jérôme le 8 décembre, **un atelier partout**,
    en maths comme en physique-chimie. L'entraînement au calcul (tableau de signes, calcul
-   littéral) se fera dans un second temps, une fois les îles complètes. Prototype le même jour :
-   « La boîte noire », étapes 1 et 2, dans le monde des fonctions (`ATELIER.md` § 3 octies,
-   `MOULE.md` § 9), à valider sur photos avant les sept autres étapes de l'île.
+   littéral) se fera dans un second temps, une fois les îles complètes. Le même jour, « La boîte
+   noire » entière, neuf étapes en ateliers dans le monde des fonctions (`ATELIER.md` § 3 octies,
+   `MOULE.md` § 9) : les étapes 1 et 2 en prototype le matin, les sept autres le soir, sur la
+   branche `boite-noire-ateliers`, rien en ligne. Suivent les autres îles de seconde, les maths
+   d'abord, puis la physique-chimie.
 3. **Les treize fiches du collège** que le parcours traverse et qui n'existent pas : Les Formes
    (tresor4, tresor5, tresor6, compas10), Le Hasard (sondage6, sondage7), La grande roue (roue1),
    Le python (python2 à python6), Le robot (robot8).

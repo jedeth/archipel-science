@@ -1462,3 +1462,28 @@ Le vérificateur dit « Tout est bon », et `jouer_moule.py` joue les deux étap
 Un banc Playwright traîne la vraie glissière : trois essais lâchés font trois colonnes, 9 rate
 et 10 réussit. Dix points dessinent le bol. Les photos sont lues ; une étiquette qui mordait
 sur le compteur a été corrigée. Rien n'est en ligne.
+
+## 52. Le 8 décembre 2026, le soir : les sept autres étapes de « La boîte noire »
+
+Jérôme a validé le prototype : « oui, commite et pousse, puis fais les sept autres étapes ». Le
+prototype est poussé (`7dc2a02`), et l'île entière se joue maintenant sur la branche
+`boite-noire-ateliers` : neuf étapes, toutes des ateliers (`MOULE.md` § 9).
+
+Le monde des fonctions passe de deux modes à huit, et de trois machines à six (1/x, x³, √x,
+avec leur valeur interdite) : `croisement` (deux courbes, deux forfaits, et deux loupes pour voir
+que 1,4 n'est pas √2), `variations` (la balle, la randonnée, le tableau de flèches),
+`course` (√x, x², x³ de 0 à 2), `miroir` (le pli et le demi-tour), `signes` (le tableau de
+(x − 2)(x + 3), qui se remplit case par case, et la double barre du quotient), `modele` (des
+relevés de freinage et trois modèles à leur faire coller). Tout est dans `ATELIER.md` § 3 octies.
+Chaque « À refaire chez toi » se fait à la maison : des rectangles d'aire 12 découpés aux
+ciseaux, une feuille pliée au feutre, une balle de tennis filmée au ralenti contre un mur.
+
+Vérifié : 3 152 essais passent, le vérificateur dit « Tout est bon », `jouer_moule.py` joue les
+neuf étapes jusqu'au bout sans erreur. Un banc Playwright joue boite3 à boite9 comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (35 minutes au lieu
+de 40, 1,4 s au lieu de 1,5, x² + x au lieu de 1/x, la proportion au lieu du carré, 75 km/h au
+lieu de 70) et accepte la bonne. Les photos sont lues. Corrigé en les lisant : la seconde courbe
+passe en cuivre (f et g se confondaient), l'étiquette d'une courbe se place selon laquelle est
+au-dessus, le tableau de flèches descend sous les nombres de l'axe, une étiquette de point évite
+l'axe vertical et les nombres de l'axe horizontal, une distance s'écrit avec deux décimales au
+plus. Rien n'est en ligne ; la branche est à fusionner par Jérôme.
