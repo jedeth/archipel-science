@@ -7,6 +7,7 @@ import {
   ilesDeLaRegion, premiereEtapeDeLaRegion,
 } from "./monde.js";
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
+import { FICHES_DU_LYCEE } from "../episodes/moule/moule.js";
 import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
 import { LIGNES_DES_FORMES } from "./lignes-des-formes.js";
 import { LIGNES_DE_L_OCEAN, PICTO_A_VENIR } from "./lignes-de-l-ocean.js";
@@ -138,13 +139,13 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : trente-huit étapes ouvertes, une par île qui a quelque chose à jouer", () => {
+  it("au tout début : trente-neuf étapes ouvertes, une par île qui a quelque chose à jouer", () => {
     // Chaque île a au moins une étape à jouer. La première étape À JOUER d'une île est
     // ouverte d'emblée : c'est presque toujours la première du sentier. Sur « Le cœur de
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
-    expect(ouvertes).toHaveLength(38);
+    expect(ouvertes).toHaveLength(39);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026)
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
@@ -306,7 +307,8 @@ describe("l'archipel « Les Nombres »", () => {
       const niveau = (episode) => ILE[ligne.cle].etapes[Number(episode.id.replace(ligne.cle, "")) - 1].niveau;
       const duCollege = ligne.episodes.filter((episode) => niveau(episode) === "C");
       expect(estEnConstruction(duCollege.at(-1).id), ligne.cle).toBe(false);
-      for (const episode of ligne.episodes.filter((e) => niveau(e) === "L")) expect(estEnConstruction(episode.id), episode.id).toBe(true);
+      // Une étape du lycée attend sa fiche (FICHES_DU_LYCEE, depuis le 8 décembre 2026).
+      for (const episode of ligne.episodes.filter((e) => niveau(e) === "L")) expect(estEnConstruction(episode.id), episode.id).toBe(!FICHES_DU_LYCEE.includes(episode.id));
     }
   });
 
@@ -581,7 +583,8 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
 
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
-    const SANS_PRIMAIRE = ["pente", "roue", "boite", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    // « La boîte noire » n'en est plus : ses deux premières étapes du lycée se jouent depuis le 8 décembre 2026.
+    const SANS_PRIMAIRE = ["pente", "roue", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {
@@ -599,7 +602,8 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // des Formes et de l'île de l'air, plus les 43 du collège qui ont leur fiche (dont les quatre
     // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
     // Rayon et les sept de la Matière depuis le 10, les cinq de « La balance » depuis le 11).
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(106);
+    // Et les deux du lycée de « La boîte noire », le 8 décembre 2026.
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(108);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

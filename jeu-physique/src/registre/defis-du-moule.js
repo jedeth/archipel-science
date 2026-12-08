@@ -53,13 +53,14 @@ import { ETAPES as cadenas } from "../episodes/moule/contenus/cadenas.js";
 import { ETAPES as machine } from "../episodes/moule/contenus/machine.js";
 import { ETAPES as python } from "../episodes/moule/contenus/python.js";
 import { ETAPES as mbot } from "../episodes/moule/contenus/mbot.js";
+import { ETAPES as boite } from "../episodes/moule/contenus/boite.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
   parts, zero, recette, briques, geants, racine, balance, robot, compas,
   plein, tresor, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
-  chou, vite, paquet, cadenas, machine, python, mbot,
+  chou, vite, paquet, cadenas, machine, python, mbot, boite,
 );
 
 /**

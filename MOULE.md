@@ -323,3 +323,23 @@ fiches du collège au 7 décembre au matin. Un atelier est une figure de plus
 2. **La porte du collège s'ouvre juste après la dernière étape du primaire** de l'île : on
    garde ce qui est fait.
 3. **L'ordre** : un archipel par conversation, les Nombres d'abord (23 fiches).
+
+## 9. Les fiches du lycée (8 décembre 2026, prototype à valider par Jérôme)
+
+Jérôme a décidé le 8 décembre que **toutes les étapes du lycée sont des ateliers** : la
+seconde se joue en manipulant, comme la physique du collège. Le prototype est « La boîte
+noire », étapes 1 et 2 (`contenus/boite.js`), dans le premier monde du lycée, le monde des
+fonctions (`ATELIER.md`, § 3 octies) :
+
+- **boite1, « La machine à nombres »** : une boîte fermée rend 7 pour 3 et 11 pour 5 ; que
+  faut-il y glisser pour qu'elle rende 21 ? On essaie, on ouvre la boîte, puis une boîte
+  qui rend deux fois 9 (l'antécédent n'est pas unique). Mots : fonction, image, antécédent.
+- **boite2, « Le portrait de la machine »** : chaque essai est un point ; posés tous, ils
+  dessinent la courbe. On lit une image et des antécédents sur une machine sans recette
+  (le piège : aucun point d'ordonnée −1 sur la courbe du carré).
+
+Dans la mécanique, une seule chose change : `moule.js` tient une troisième liste,
+`FICHES_DU_LYCEE`, sur le modèle de `FICHES_DU_COLLEGE`. Une carte du lycée ne rend pas
+l'étape jouable ; il faut que l'étape soit inscrite dans cette liste et que sa fiche soit
+écrite. `contenus.test.js` exige qu'une fiche du lycée ait au moins une figure atelier et
+un défi atelier. La porte écrit « · lycée » comme elle écrit « · collège ».

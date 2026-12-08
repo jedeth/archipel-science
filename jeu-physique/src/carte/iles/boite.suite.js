@@ -1,13 +1,10 @@
 /*
   ÎLE « LA BOÎTE NOIRE » — LES LIGNES DE LA CARTE, SUITE
-  Neuf étapes du lycée, toutes en construction. L'île est entrée sur la carte le 11 décembre 2026,
-  sans carte encore : c'est la première île préparée pour la seconde (voir SECONDE.md).
+  Les étapes du lycée encore en construction. L'île est entrée sur la carte le 11 décembre 2026,
+  sans carte encore : c'est la première île préparée pour la seconde (voir SECONDE.md). Le
+  8 décembre 2026, les étapes 1 et 2 se jouent (à l'atelier) : leurs résumés passent dans boite.js.
 */
 export const RESUMES = {
-  // Étape 1, « La machine à nombres »
-  boite1: "Une boîte fermée. Tu glisses 3 dans la fente, il sort 7. Tu glisses 5, il sort 11. Que sortira-t-il pour 10 ? Et que faut-il glisser pour obtenir 21 ? Devine la règle de la machine, puis trouve une entrée qui donne 0.",
-  // Étape 2, « Le portrait de la machine »
-  boite2: "Chaque nombre entré et sa sortie forment un point. Pose-les tous : une courbe apparaît, le portrait de la machine. Sur ce portrait, comment lire la sortie de 4 sans calculer ? Et comment retrouver toutes les entrées qui donnent 2 ?",
   // Étape 3, « Là où les courbes se croisent »
   boite3: "Deux forfaits : 10 € puis 0,50 € la minute, ou 0,75 € la minute sans abonnement. Trace les deux courbes sur le même dessin. Où se croisent-elles ? À partir de combien de minutes le forfait à 10 € devient-il le moins cher ? Le dessin répond avant le calcul.",
   // Étape 4, « Ça monte, ça descend »

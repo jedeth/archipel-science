@@ -1,6 +1,6 @@
 // Essais des fiches : chaque étape jouée par le moule a sa fiche, bien écrite.
 import { describe, it, expect } from "vitest";
-import { ETAPES_DU_MOULE, FICHES_DU_COLLEGE, ileDeLEtape, controlerLEtape, jugerLeDefi } from "./moule.js";
+import { ETAPES_DU_MOULE, FICHES_DU_COLLEGE, FICHES_DU_LYCEE, ileDeLEtape, controlerLEtape, jugerLeDefi } from "./moule.js";
 import { CARTES } from "../../ocean/cartes.js";
 
 // Tous les fichiers du dossier contenus/, chargés d'un coup (eager) : île -> ses fiches.
@@ -13,7 +13,7 @@ describe("les fiches du moule", () => {
       expect(etapes, ile + ".js doit exporter ETAPES").toBeTypeOf("object");
       for (const nom of Object.keys(etapes)) {
         // Une fiche du collège écrite sans être inscrite dans FICHES_DU_COLLEGE tombe ici.
-        expect(ETAPES_DU_MOULE, nom + " n'est pas une étape du moule (une fiche du collège s'inscrit dans FICHES_DU_COLLEGE)").toContain(nom);
+        expect(ETAPES_DU_MOULE, nom + " n'est pas une étape du moule (une fiche du collège s'inscrit dans FICHES_DU_COLLEGE, du lycée dans FICHES_DU_LYCEE)").toContain(nom);
         expect(ileDeLEtape(nom), nom + " n'est pas rangée dans le fichier de son île").toBe(ile);
       }
     }
@@ -24,6 +24,18 @@ describe("les fiches du moule", () => {
       expect(CARTES.find((carte) => carte.etape === nom)?.niveau, nom).toBe("C");
     }
     expect(new Set(FICHES_DU_COLLEGE).size).toBe(FICHES_DU_COLLEGE.length);
+  });
+
+  it("chaque étape inscrite dans FICHES_DU_LYCEE porte une carte du lycée, et se joue à l'atelier", () => {
+    for (const nom of FICHES_DU_LYCEE) {
+      expect(CARTES.find((carte) => carte.etape === nom)?.niveau, nom).toBe("L");
+      // Décision de Jérôme du 8 décembre 2026 : une étape du lycée se joue dans un atelier.
+      const fiche = FICHES[ileDeLEtape(nom)]?.[nom];
+      const figures = [fiche?.figure, ...(fiche?.gestes ?? []).map((g) => g.figure), ...(fiche?.defis ?? []).map((d) => d.figure)];
+      expect(figures.some((f) => f?.type === "atelier"), nom + " : au moins un atelier").toBe(true);
+      expect(fiche?.defis.some((d) => d.type === "atelier"), nom + " : au moins un défi à l'atelier").toBe(true);
+    }
+    expect(new Set(FICHES_DU_LYCEE).size).toBe(FICHES_DU_LYCEE.length);
   });
 
   // Une ligne par étape : quand une fiche est fautive, l'essai dit laquelle, et pourquoi.

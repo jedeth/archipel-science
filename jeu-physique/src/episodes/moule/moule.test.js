@@ -1,7 +1,7 @@
 // Essais du moule : les règles d'une étape écrite en données (moule.js).
 import { describe, it, expect } from "vitest";
 import {
-  SUR_MESURE, ETAPES_DU_MOULE, FICHES_DU_COLLEGE, estDuMoule, ileDeLEtape, etapeSuivante,
+  SUR_MESURE, ETAPES_DU_MOULE, FICHES_DU_COLLEGE, FICHES_DU_LYCEE, estDuMoule, ileDeLEtape, etapeSuivante,
   lireLeNombre, ecrireLeNombre, jugerLeDefi,
   controlerLeDessin, controlerLaFigure, controlerLeDefi, controlerLEtape,
 } from "./moule.js";
@@ -13,7 +13,12 @@ describe("les étapes du moule", () => {
     expect(CARTES).toHaveLength(286);   // 106 du primaire, 155 du collège, 25 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13)
     expect(SUR_MESURE).toHaveLength(6);
     expect(FICHES_DU_COLLEGE).toHaveLength(72);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre)
-    expect(ETAPES_DU_MOULE).toHaveLength(172);
+    expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2"]);   // le prototype du lycée, à l'atelier (8 décembre 2026)
+    expect(ETAPES_DU_MOULE).toHaveLength(174);
+    expect(estDuMoule("boite1")).toBe(true);
+    expect(estDuMoule("boite3")).toBe(false);      // une étape du lycée sans fiche
+    expect(etapeSuivante("boite1").etape).toBe("boite2");
+    expect(etapeSuivante("boite2")).toBeNull();
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);

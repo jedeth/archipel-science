@@ -349,6 +349,31 @@ de la bobine ; ce qui a bouilli dans le ballon ; le gaz qui se forme puis s'éch
 `geants.js`, `racine.js` (`ardoise()`), et `contenus/balance.js` (`atelier()`) pour « La balance ». Un monde peut dire quels réglages
 remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre, changer d'inéquation efface les essais marqués).
 
+### 3 octies. Le monde des fonctions, le premier du lycée
+
+Le 8 décembre 2026, Jérôme a décidé que **toutes les étapes du lycée seraient des ateliers**. Le
+premier monde du lycée est `fonctions.js` (« le monde des fonctions »), pour l'île « La boîte
+noire ». Il a deux modes et trois machines (`machine` : 1, 2, 3), au nom neutre, « la boîte A,
+B, C », pour que la boîte reste noire :
+
+| machine | recette | glissière (mode `machine`) | glissière (mode `portrait`) | hauteur du repère |
+|---|---|---|---|---|
+| 1 | f(x) = 2x + 1 | −2 à 10, par demis | −2 à 4, par demis | −3 à 9 |
+| 2 | f(x) = x² | −4 à 4 | −3 à 3, par demis | −1 à 9 |
+| 3 | aucune : un tableau (`TABLEAU_SANS_RECETTE`, 4, 2, 0, 1, 2, 3, 2, 1, 2 pour x de 0 à 8), relié en courbe douce (`valeurDuPortrait`) | 0 à 8 | 0 à 8 | −1 à 5 |
+
+| mode | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|
+| `machine` | le nombre qui entre, sur une glissière | `machine`, `boite` (0 fermée : on voit « f » ; 1 ouverte : on voit la recette, ou « pas de recette : un tableau ») ; `cherche`, fixé par la fiche | `x`, `image`, `essais` ; avec `cherche`, `trouves` : les antécédents trouvés. Le carnet garde les sept derniers essais, la colonne en vert quand la sortie vaut `cherche` |
+| `portrait` | x, sous un repère | `machine`, `courbe` (0 les points, 1 la courbe entière) ; `cherche` | `x`, `image`, `points` ; avec `cherche` (une droite bleue en tirets, y = …), `trouves`. Le point du curseur porte ses deux lectures en pointillés et son étiquette (x ; y) |
+
+**Un essai ne compte qu'au lâcher** (`avancer` : l'état note `vus[x] = image` quand le doigt se
+lève, après l'avoir posé une fois) : traîner la glissière de 0 à 10 ne remplit pas le carnet de
+vingt essais. Changer de machine efface tout (`refaire: ["machine"]`). L'étiquette du point passe
+sous lui quand il touche le haut du cadre, pour ne pas mordre sur le compteur. Les fiches sont dans
+`contenus/boite.js` (`atelier()`, qui pose le curseur au bon endroit de la glissière d'après la
+machine et le mode).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -377,6 +402,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
 | `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |
 | `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
+| `src/ateliers/mondes/fonctions.js`, `src/episodes/moule/contenus/boite.js` | le monde des fonctions et les fiches du lycée de « La boîte noire » (boite1 et boite2, 8 décembre 2026) : `atelier()` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement

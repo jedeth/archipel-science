@@ -28,7 +28,7 @@ describe("les chapitres d'un parcours", () => {
     expect(fonctions.cours).toHaveLength(9);
     expect(fonctions.cours.every((c) => c.pastille)).toBe(true);
     expect(fonctions.entrainements[0].ecran).toBe("olympiade-fonctions");
-    expect(fonctions.jouables).toBe(0);
+    expect(fonctions.jouables).toBe(2);   // boite1 et boite2, à l'atelier (8 décembre 2026)
   });
 
   it("connaît les deux parcours de seconde et retrouve un chapitre par sa clé", () => {

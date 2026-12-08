@@ -42,6 +42,8 @@ export const MATERIEL = {
   balance5: { objets: ["feuille", "crayon"], adulte: false },
   balance6: { objets: ["pieces-de-monnaie", "quelqu-un"], adulte: false },
   balance7: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
+  boite1: { objets: ["feuille", "crayon"], adulte: false },
+  boite2: { objets: ["feuille-a-carreaux", "crayon"], adulte: false, cadre: "une semaine, à la même heure" },
   boule1: { objets: ["feuille"], adulte: false },
   briques1: { objets: ["jetons"], adulte: false },
   briques2: { objets: ["jetons"], adulte: false },

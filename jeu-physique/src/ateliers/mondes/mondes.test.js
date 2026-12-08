@@ -1,4 +1,4 @@
-// Les essais des mondes à curseur du 10 décembre 2026 : le circuit, l'aimant, l'optique.
+// Les essais des mondes à curseur du 10 décembre 2026 : le circuit, l'aimant, l'optique (puis les autres, et le 8 décembre les fonctions).
 // Les formules (sans écran), le contrôle d'une fiche, et ce que le compteur écrit.
 import { describe, it, expect } from "vitest";
 import { CIRCUIT, potentielDeLaBoucle, sDeLaDuree, temperatureDuFilament, couleurDuFilament } from "./circuit.js";
@@ -9,6 +9,7 @@ import { dureeLisible, nombre, pointDuChemin, projeterSurLeChemin } from "./comm
 import { NOMBRES, sDeLaDuree as sDeLaCourse, ecrire } from "./nombres.js";
 import { PUISSANCES, decomposer, ecrireLesFacteurs, exposant } from "./puissances.js";
 import { BALANCE, membre, sDeLaValeur, valeurDuCurseur, inclinaison } from "./balance.js";
+import { FONCTIONS, TABLEAU_SANS_RECETTE, valeurDuPortrait, ecrire as ecrireUnNombre, sDeLaValeur as sDeLaFonction, valeurDuCurseur as valeurDuFonctions, echelles, CADRE } from "./fonctions.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
@@ -367,6 +368,75 @@ describe("le monde de la balance", () => {
     expect(essai({ mode: "droites", croisement: 4 }, 4).croise).toBe(1);
     expect(essai({ mode: "droites", croisement: 5 }, 2).lignes[2]).toBe("le point commun : (2 ; 4)");
     expect(BALANCE.ajuster(BALANCE.regler({ mode: "droites" }), "droites", 0.3)).toBeCloseTo(4 / 12, 9);
+  });
+});
+
+describe("le monde des fonctions", () => {
+  it("la machine sans recette rend son tableau aux entiers, et ne repasse par 2 qu'en 1, 4, 6 et 8", () => {
+    TABLEAU_SANS_RECETTE.forEach((y, x) => expect(valeurDuPortrait(x)).toBeCloseTo(y, 9));
+    // Sur une grille fine, la courbe ne touche 2 qu'aux quatre entiers du tableau.
+    const touches = [];
+    for (let k = 0; k < 8000; k++) {
+      const a = valeurDuPortrait(k / 1000) - 2, b = valeurDuPortrait((k + 1) / 1000) - 2;
+      if (a === 0 || a * b < 0) touches.push(Math.round(k / 1000));
+    }
+    if (Math.abs(valeurDuPortrait(8) - 2) < 1e-9) touches.push(8);
+    expect([...new Set(touches)]).toEqual([1, 4, 6, 8]);
+  });
+  it("écrit les nombres sans zéro inutile", () => {
+    expect(ecrireUnNombre(7)).toBe("7");
+    expect(ecrireUnNombre(-0.5)).toBe("−0,5");
+    expect(ecrireUnNombre(0.25)).toBe("0,25");
+    expect(ecrireUnNombre(4 / 3)).toBe("1,33");
+  });
+  it("la boîte rend l'image de ce qu'on glisse : 3 donne 7, 10 donne 21, −½ donne 0", () => {
+    const r = FONCTIONS.regler({ mode: "machine" });
+    for (const [x, y] of [[3, 7], [5, 11], [10, 21], [-0.5, 0]]) {
+      const m = FONCTIONS.mesures(r, "machine", sDeLaFonction(r, "machine", x));
+      expect([m.x, m.image]).toEqual([x, y]);
+    }
+    expect(mesurer(FONCTIONS, { mode: "machine" }, sDeLaFonction(r, "machine", 3)).lignes).toEqual(["la boîte est fermée", "f(3) = 7", "0 essai"]);
+    expect(mesurer(FONCTIONS, { mode: "machine", boite: 1 }, 0).lignes[0]).toBe("f(x) = 2x + 1");
+    expect(mesurer(FONCTIONS, { mode: "machine", machine: 3, boite: 1 }, 0).lignes[0]).toBe("pas de recette : un tableau");
+    // Le curseur reste sur ses crans : des demis pour 2x + 1.
+    expect(valeurDuFonctions(r, "machine", 0.51)).toBe(4);
+  });
+  it("un essai s'inscrit quand on lâche le curseur, pas pendant qu'on le traîne", () => {
+    const r = FONCTIONS.regler({ mode: "machine", machine: 2, cherche: 9 }), etat = FONCTIONS.etatDeDepart(r, "machine");
+    const lacher = (x, tenu) => { const m = FONCTIONS.mesures(r, "machine", sDeLaFonction(r, "machine", x), etat); FONCTIONS.avancer(etat, 16, { r, mode: "machine", m, tenu }); };
+    lacher(0, false);                                   // la position de départ : pas un essai
+    expect(FONCTIONS.mesures(r, "machine", 0, etat).essais).toBe(0);
+    for (const x of [-4, -3, -2, -1, 0, 1, 2, 3, 4]) lacher(x, true);   // traîné d'un bout à l'autre
+    expect(FONCTIONS.mesures(r, "machine", 0, etat).trouves).toBe(0);
+    lacher(3, false);
+    let m = FONCTIONS.mesures(r, "machine", sDeLaFonction(r, "machine", 3), etat);
+    expect([m.essais, m.trouves, m.lignes[2]]).toEqual([1, 1, "antécédents de 9 : 1"]);
+    lacher(-3, true); lacher(-3, false);
+    m = FONCTIONS.mesures(r, "machine", 0, etat);
+    expect([m.essais, m.trouves]).toEqual([2, 2]);
+  });
+  it("le portrait pose un point par x lâché, et compte les antécédents de la sortie cherchée", () => {
+    const r = FONCTIONS.regler({ mode: "portrait", machine: 3, cherche: 2 }), etat = FONCTIONS.etatDeDepart(r, "portrait");
+    expect(FONCTIONS.mesures(r, "portrait", sDeLaFonction(r, "portrait", 4)).lignes).toEqual(["une machine sans recette", "x = 4 : f(x) = 2", "f(x) = 2 : 0 trouvé"]);
+    for (const x of [1, 2, 4]) {
+      const m = FONCTIONS.mesures(r, "portrait", sDeLaFonction(r, "portrait", x), etat);
+      FONCTIONS.avancer(etat, 16, { r, mode: "portrait", m, tenu: true });
+      FONCTIONS.avancer(etat, 16, { r, mode: "portrait", m, tenu: false });
+    }
+    const m = FONCTIONS.mesures(r, "portrait", 0, etat);
+    expect([m.points, m.trouves, m.lignes[2]]).toEqual([3, 2, "f(x) = 2 : 2 trouvés"]);
+    expect(mesurer(FONCTIONS, { mode: "portrait", machine: 2 }, 0).lignes).toEqual(["f(x) = x²", "x = −3 : f(x) = 9", "0 point posé"]);
+    // Le repère tient dans son cadre, la glissière court sous l'axe des x.
+    const E = echelles(r);
+    expect([E.X(0), E.X(8), E.Y(-1), E.Y(5)]).toEqual([CADRE.gauche, CADRE.droite, CADRE.bas, CADRE.haut]);
+    expect(FONCTIONS.geometrie(r, "portrait")).toEqual({ depart: { x: CADRE.gauche, y: 252 }, fin: { x: CADRE.droite, y: 252 } });
+  });
+  it("le contrôle accepte un atelier bien écrit, et refuse une machine qui n'existe pas", () => {
+    expect(controlerLAtelier(atelier("fonctions", { mode: "machine", cherche: 21 }, { reglages: [{ cle: "boite", nom: "La boîte" }], objectif: { corps: "c", mode: "arreter", mesure: { cle: "image", min: 21, max: 21 } } }))).toEqual([]);
+    expect(controlerLAtelier(atelier("fonctions", { mode: "portrait", machine: 3, cherche: 2 }, { reglages: [{ cle: "courbe", nom: "Le portrait" }], objectif: { corps: "c", mesure: { cle: "trouves", min: 4 } } }))).toEqual([]);
+    expect(controlerLAtelier(atelier("fonctions", { mode: "machine", machine: 4 }))).toContainEqual(expect.stringContaining("fonctions.machine"));
+    expect(controlerLAtelier(atelier("fonctions", { mode: "machine" }, { reglages: [{ cle: "courbe", nom: "La courbe" }] }))).toContainEqual(expect.stringContaining("des fonctions, mode portrait"));
+    expect(VALEURS_PAR_DEFAUT.machine.map((v) => v.nom)).toEqual(["la boîte A", "la boîte B", "la boîte C"]);
   });
 });
 

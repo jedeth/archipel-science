@@ -2,7 +2,7 @@
   LES MONDES À CURSEUR, BRANCHÉS PAR UNE SEULE PORTE (10 décembre 2026)
   =====================================================================
   La pression et la chaleur (8 et 9 décembre) sont écrites dans atelier.js et Atelier.svelte.
-  Les mondes suivants (le circuit, l'aimant, l'optique, la matière, puis les nombres et les puissances, et la balance le 11) ont chacun leur fichier, qui dit tout ce que l'atelier doit savoir :
+  Les mondes suivants (le circuit, l'aimant, l'optique, la matière, puis les nombres et les puissances, et la balance le 11, puis le 8 décembre les fonctions, le premier monde du lycée) ont chacun leur fichier, qui dit tout ce que l'atelier doit savoir :
 
     monde, nom           : la clé (figure.monde, et la donnée figure[monde] = { mode, … }) ;
     modes                : les modes du monde ;
@@ -29,9 +29,10 @@ import { MATIERE } from "./matiere.js";
 import { NOMBRES } from "./nombres.js";
 import { PUISSANCES } from "./puissances.js";
 import { BALANCE } from "./balance.js";
+import { FONCTIONS } from "./fonctions.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

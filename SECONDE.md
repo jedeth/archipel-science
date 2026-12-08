@@ -258,10 +258,11 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
 
 1. **Les cartes** des 24 étapes du lycée du parcours (cran 2, une planche à relire, la règle des
    refs), comme pour le collège : un lot par archipel.
-2. **La forme des étapes du lycée** : à décider. Le cran 3 (atelier) est la règle de la physique
-   et de la chimie du collège ; les Nombres et la balance sont des ateliers aussi. Pour « La boîte
-   noire », l'atelier s'impose (la boîte à gauche, la courbe à droite, un curseur). Les séries de
-   calcul (tableau de signes, calcul littéral) iraient plutôt à l'Olympiade.
+2. **La forme des étapes du lycée** : décidée par Jérôme le 8 décembre, **un atelier partout**,
+   en maths comme en physique-chimie. L'entraînement au calcul (tableau de signes, calcul
+   littéral) se fera dans un second temps, une fois les îles complètes. Prototype le même jour :
+   « La boîte noire », étapes 1 et 2, dans le monde des fonctions (`ATELIER.md` § 3 octies,
+   `MOULE.md` § 9), à valider sur photos avant les sept autres étapes de l'île.
 3. **Les treize fiches du collège** que le parcours traverse et qui n'existent pas : Les Formes
    (tresor4, tresor5, tresor6, compas10), Le Hasard (sondage6, sondage7), La grande roue (roue1),
    Le python (python2 à python6), Le robot (robot8).

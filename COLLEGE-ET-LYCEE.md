@@ -1438,3 +1438,27 @@ fusionnée dans `main` (`abf44eb`), les 700 essais passent, le conteneur est rec
 site en ligne porte les en-têtes. Un essai raté, fait exprès depuis le serveur, est noté avec une
 adresse publique : la limite vise bien chaque visiteur, pas l'adresse de Docker. Chacun retape
 son mot de passe une fois ; les appareils restent de confiance.
+
+## 51. Le 8 décembre 2026 : compléter les îles de seconde, le prototype de « La boîte noire »
+
+Jérôme a demandé de comparer la seconde au programme officiel. La comparaison est faite, en
+maths (programme de 2026) et en physique-chimie (2019) : `COUVERTURE-SECONDE.md` (branche
+`couverture-seconde`) et une page à part. Jérôme a précisé le cap : « suivre la logique que l'on
+construira ensemble avec un **lien souple** aux programmes ». Le programme est donc une liste de
+contrôle : une notion oubliée devient une étape à proposer, pas une obligation. Le but :
+**compléter les îles de seconde** en maths, physique et chimie, pour entraîner Côme dans un
+second temps.
+
+Trois choix de Jérôme : **un atelier partout** au lycée ; commencer par **« La boîte noire »**,
+avec un prototype de deux étapes à valider sur photos avant le reste de l'île ; garder la
+comparaison comme référence dans le dépôt.
+
+**Le prototype** (branche `boite-noire-ateliers`) : un monde neuf, le monde des fonctions
+(`ATELIER.md` § 3 octies), et les deux premières fiches du lycée (`MOULE.md` § 9).
+« La machine à nombres » fait chercher l'antécédent de 21 à une boîte fermée, puis montre une
+boîte qui rend deux fois 9. « Le portrait de la machine » fait poser les points jusqu'à voir la
+courbe, puis lire une image et des antécédents sur une machine sans recette (Dirichlet, 1837).
+Le vérificateur dit « Tout est bon », et `jouer_moule.py` joue les deux étapes jusqu'au bout.
+Un banc Playwright traîne la vraie glissière : trois essais lâchés font trois colonnes, 9 rate
+et 10 réussit. Dix points dessinent le bol. Les photos sont lues ; une étiquette qui mordait
+sur le compteur a été corrigée. Rien n'est en ligne.
