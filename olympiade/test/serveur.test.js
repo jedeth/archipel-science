@@ -86,7 +86,11 @@ before(async () => {
   fs.mkdirSync(path.join(dossierJeu, 'assets'));
   fs.writeFileSync(path.join(dossierJeu, 'index.html'), '<!doctype html><title>Jeu de physique</title><script src="./assets/jeu.js"></script>');
   fs.writeFileSync(path.join(dossierJeu, 'assets', 'jeu.js'), 'console.log("jeu");');
-  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant, dossierJeu });
+  // La limite d'essais (08/12/2026) est HAUTE ici : ces essais enchaînent exprès des échecs
+  // (codes faux, TOTP faux), tous depuis 127.0.0.1, sur un même serveur. Avec la vraie limite,
+  // les premiers bloqueraient les suivants. Elle a ses propres essais, sur un serveur à elle
+  // (test/sessions-et-en-tetes.test.js).
+  const app = creerApplication({ dossierData: dossier, secret: 'test', nomAppProvisoire: 'Test', delaiEchecMs: 0, horloge: () => maintenant, dossierJeu, limiteEssais: { echecs: 1000, fenetreMs: 15 * 60 * 1000 } });
   await new Promise((ok) => { serveur = app.listen(0, ok); });
   base = `http://127.0.0.1:${serveur.address().port}`;
 });
@@ -134,7 +138,7 @@ test('connexion réussie, compte, progression vide, écriture puis relecture', a
 
   const put = await fetch(`${base}/api/progression`, {
     method: 'PUT',
-    headers: { cookie: cookies, 'Content-Type': 'application/json' },
+    headers: { cookie: cookies, 'Content-Type': 'application/json', 'X-Progression-Compte': 'eleve' },
     body: JSON.stringify({ version: 1, serie: 3, competences: {}, historique: [], sessions: [] }),
   });
   assert.equal(put.status, 200);
@@ -155,10 +159,11 @@ test('l’accueil (14/12/2026) : « / » envoie l’élève sur l’Archipel-sci
   const racine = await fetch(`${base}/`, { headers: { cookie: cookies }, redirect: 'manual' });
   assert.equal(racine.status, 302);
   assert.equal(racine.headers.get('location'), '/jeu-physique/?retour=/exercices');
-  // Une adresse ancienne avec une question (« /?geste=… ») reste la page des exercices.
+  // Une adresse ancienne avec une question (« /?geste=… ») mène à la page des exercices,
+  // par une redirection qui garde la question (une adresse par page depuis le 08/12/2026).
   const ancienne = await fetch(`${base}/?geste=DIST`, { headers: { cookie: cookies }, redirect: 'manual' });
-  assert.equal(ancienne.status, 200);
-  assert.ok((await ancienne.text()).includes('<html'));
+  assert.equal(ancienne.status, 302);
+  assert.equal(ancienne.headers.get('location'), '/exercices?geste=DIST');
   const exercices = await fetch(`${base}/exercices`, { headers: { cookie: cookies } });
   assert.equal(exercices.status, 200);
   assert.ok((await exercices.text()).includes('<html'));
@@ -216,7 +221,7 @@ test('comptes.json est relu à chaque connexion', async () => {
 // ailleurs, et un chargement raté ne peut plus écraser le fichier réel.
 test('PUT refuse une base périmée et renvoie la version du serveur', async () => {
   const { cookies } = await connexion('parent', 'papa1234');
-  const entetes = (base) => ({ cookie: cookies, 'Content-Type': 'application/json', 'X-Progression-Base': base });
+  const entetes = (base) => ({ cookie: cookies, 'Content-Type': 'application/json', 'X-Progression-Base': base, 'X-Progression-Compte': 'parent' });
   // Première écriture : pas de fichier, n'importe quelle base passe.
   let r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes(''), body: JSON.stringify({ version: 1, modifieLe: 'T1', serie: 1, competences: {}, historique: [], sessions: [] }) });
   assert.equal(r.status, 200);
@@ -262,9 +267,11 @@ test('PUT refuse une progression annoncée pour un autre compte, et n’écrit r
   // Un en-tête vide n'est pas « rien d'annoncé » : il ne désigne pas le compte de la session.
   r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes('', 'T1'), body: corps('T2') });
   assert.equal(r.status, 403);
-  // Une page chargée avant cette mise à jour n'annonce rien : elle enregistre comme avant.
+  // Rien d'annoncé : refusé depuis le 08/12/2026 (audit, C4). Avant, les pages d'avant le
+  // 28/11, qui n'annonçaient rien, enregistraient encore ; elles n'ont plus de session valable.
   r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes(null, 'T1'), body: corps('T2') });
-  assert.equal(r.status, 200);
+  assert.equal(r.status, 400);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).modifieLe, 'T1', 'rien d’écrit');
   fs.rmSync(chemin, { force: true });
 });
 
@@ -305,11 +312,12 @@ function progressionDemo() {
 test('rôles : /parent et /api/parent/* sont réservés au parent (Review Focus 1)', async () => {
   const eleve = (await connexion('eleve', 'secret123')).cookies;
   const parent = (await connexion('parent', 'papa1234')).cookies;
-  for (const chemin of ['/parent', '/parent.html']) {
-    const r = await fetch(`${base}${chemin}`, { headers: { cookie: eleve }, redirect: 'manual' });
-    assert.equal(r.status, 302, chemin);
-    assert.equal(r.headers.get('location'), '/');
-  }
+  const r = await fetch(`${base}/parent`, { headers: { cookie: eleve }, redirect: 'manual' });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), '/');
+  // L'ancienne adresse mène à « /parent » (une adresse par page, 08/12/2026), qui renvoie l'élève.
+  const ancienne = await fetch(`${base}/parent.html`, { headers: { cookie: eleve }, redirect: 'manual' });
+  assert.equal(ancienne.headers.get('location'), '/parent');
   assert.equal((await fetch(`${base}/parent`, { headers: { cookie: parent } })).status, 200);
   assert.equal((await fetch(`${base}/api/parent/eleves`, { headers: { cookie: eleve } })).status, 403);
   assert.equal((await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: eleve } })).status, 403);
@@ -556,11 +564,13 @@ test('la page parent liste les appareils (sans code), les retire ; un appareil r
   assert.ok(mien && mien.nom && mien.creeLe && mien.dernierUsage);
   assert.equal(mien.courant, false);
   assert.ok(!('code' in liste) && !('codes' in liste));
+  // Un élève n'a pas ces routes (vérifié AVANT le retrait : après, sa session est morte).
+  assert.equal((await fetch(`${base}/api/parent/appareils`, { headers: { cookie: eleveCookies } })).status, 403);
   assert.equal((await fetch(`${base}/api/parent/appareils/inconnu`, { method: 'DELETE', headers: { cookie: parent.cookies } })).status, 404);
   assert.equal((await fetch(`${base}/api/parent/appareils/${mien.id}`, { method: 'DELETE', headers: { cookie: parent.cookies } })).status, 200);
+  // Depuis le 08/12/2026, retirer l'appareil coupe aussi la session ouverte dessus (audit, A2).
+  assert.equal((await fetch(`${base}/api/compte`, { headers: { cookie: eleveCookies } })).status, 401);
   assert.deepEqual(await (await motDePasse('eleve', 'secret123', cookieAppareil)).r.json(), { secondFacteur: 'code' });
-  // Un élève n'a pas ces routes.
-  assert.equal((await fetch(`${base}/api/parent/appareils`, { headers: { cookie: eleveCookies } })).status, 403);
 });
 
 test('parent sans TOTP : entre comme avant, avec l’avertissement ; parent avec TOTP : code juste, rejeu refusé, code de secours consommé (Review Focus 1)', async () => {
