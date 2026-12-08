@@ -586,9 +586,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   // ── Le jeu de physique (tranche 16) ──
-  // Un autre projet de Jérôme (le dépôt APK_math_physique, l'oscillateur harmonique),
-  // assemblé par Vite dans son dossier dist/. On le sert tel quel sous /jeu-physique/,
-  // DERRIÈRE la garde : seuls les comptes de l'appli l'ouvrent (décision du 19/11).
+  // Le jeu de Jérôme (dossier jeu-physique/ de ce même dépôt, archipel-science,
+  // autrefois APK_math_physique), assemblé par Vite dans son dossier dist/. On le
+  // sert tel quel sous /jeu-physique/, DERRIÈRE la garde : seuls les comptes de
+  // l'appli l'ouvrent (décision du 19/11).
   // Le dossier vient de la variable JEU_PHYSIQUE (docker-compose.yml le relie, en
   // lecture seule, au dist/ du projet du jeu) : relancer « npm run build » dans le
   // projet du jeu suffit à le mettre à jour, sans reconstruire l'appli.

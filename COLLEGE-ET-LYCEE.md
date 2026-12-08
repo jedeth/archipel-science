@@ -1376,3 +1376,30 @@ progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 ess
 nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
 **En ligne côté appli** : Jérôme a reconstruit le conteneur le 7 décembre (sain, nouvelles routes
 servies), puis lancé le `npm run build` du jeu : tout est en ligne, raccourci des portes compris.
+
+## 49. Le 8 décembre 2026 : le dépôt s'appelle archipel-science, l'audit des routes
+
+**Jérôme** : « l'audit des routes et le renommage en archipel-science ».
+
+**Le renommage est fait.** Jérôme a renommé le dépôt sur GitHub : `jedeth/APK_math_physique` est
+devenu `jedeth/archipel-science`. Le clone servi pointe sur la nouvelle adresse et la récupération
+marche. Le dossier garde son nom, `/home/molina/APK_math_physique`, parce que le conteneur y lit
+le jeu : le renommer sans recréer le conteneur laisserait le jeu vide au prochain redémarrage. Les
+mentions actuelles du nom sont à jour : `ETAT-DE-LA-PLATEFORME.md`, `UN-SEUL-DEPOT.md`, deux
+commentaires de l'appli. Les journaux gardent l'ancien nom, puisqu'ils racontent le passé. Restent
+à décider : l'archivage de l'ancien dépôt de l'appli (`assistant-pedago-famille`) et le nom du
+dossier.
+
+**L'audit des routes est écrit**, sur la branche `audit-routes`, dans le dossier de travail
+`/home/molina/archipel-audit-routes` : `olympiade/docs/audit-routes.md`.
+
+- **Les portes tiennent** : 23 adresses tordues essayées par un élève, aucune ne mène chez le
+  parent.
+- **Le défaut** : le serveur ne vérifie pas les sessions. Un cookie copié marche encore
+  30 jours après. Retirer un appareil ou supprimer un compte ne coupe rien (constats A1 à A3).
+- S'y ajoutent deux points moyens (aucune limite d'essais, aucun en-tête de sécurité) et sept
+  mineurs.
+
+Une tranche « sessions et en-têtes » est proposée. Elle attend trois décisions de Jérôme :
+plafond absolu de session, mot de passe à retaper une fois, limite d'essais dans l'appli ou par
+fail2ban.

@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 07/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -41,7 +41,7 @@ Tous les chiffres sont **recalculés depuis le code** de `main` (`9abe1a4`) ou r
         → dépôt du journal vers le serveur quand un élève est connecté
 ```
 
-Un **seul dépôt** depuis le 04/12 : `jedeth/APK_math_physique`, cloné dans `/home/molina/APK_math_physique`. Ce clone **est** la production :
+Un **seul dépôt** depuis le 04/12 : `jedeth/archipel-science` (renommé le 08/12 ; il s'appelait `APK_math_physique`, et GitHub redirige l'ancienne adresse). Il est cloné dans `/home/molina/APK_math_physique` : le dossier garde son ancien nom, parce que le conteneur y lit le jeu. Ce clone **est** la production :
 - le conteneur est construit depuis `olympiade/` ;
 - le jeu est servi directement depuis `jeu-physique/dist` du clone, en lecture seule.
 
@@ -243,7 +243,9 @@ Aucun worktree ouvert : seul le clone servi existe.
 **Exploitation**, rapide :
 - ~~sauvegarde planifiée~~, ~~droits 600~~, ~~fusions de `remise-a-neuf` et `tranche-18-l3-registre`~~, ~~ménage des branches sur GitHub~~, ~~écriture en 600 dans `serveur.js`~~ : faits le 07/12 ;
 - sort de `/opt/algebre` ;
-- renommage du dépôt en `archipel-science` et archivage de l'ancien dépôt `algebre` sur GitHub ;
+- ~~renommage du dépôt en `archipel-science`~~ : fait le 08/12 par Jérôme sur GitHub, clone repointé le même jour ;
+- archivage de l'ancien dépôt de l'appli sur GitHub (`assistant-pedago-famille`, cloné dans `/opt/algebre`) ;
+- renommage du dossier du clone (`/home/molina/APK_math_physique`) : à faire en même temps qu'une reconstruction du conteneur, qui y lit le jeu ;
 - nom visible (`NOM_APP_PROVISOIRE`).
 
 **Validation des contenus** :

@@ -5,6 +5,8 @@ Plan d'ensemble : https://claude.ai/artifact/Hj26TXbfmGkgNFUvjz9BG9
 
 **État : en ligne depuis le 4 décembre 2026.** La branche a été fusionnée (PR #45), puis la bascule du § 6 a été faite le même jour, avec l'accord de Jérôme : le serveur tourne depuis `olympiade/`, sur les mêmes données. L'ancienne disposition, dans `/opt/algebre`, ne sert plus que de retour arrière. Le compte rendu de la bascule est à la fin du § 10.
 
+**Le 8 décembre 2026**, le dépôt a été renommé sur GitHub : `jedeth/APK_math_physique` s'appelle désormais `jedeth/archipel-science`. GitHub redirige l'ancienne adresse. Le clone du serveur pointe sur la nouvelle et garde son dossier, `/home/molina/APK_math_physique`. Plus bas, « le dépôt `APK_math_physique` » désigne ce même dépôt.
+
 ---
 
 ## 1. Ce qui change, en une page
