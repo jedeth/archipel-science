@@ -1,5 +1,7 @@
 # Les adresses de l'appli : qui entre où
 
+> **Audit fait le 8 décembre 2026 : `audit-routes.md`.**
+>
 > Premier état des lieux, 7 décembre 2026, écrit avec le changement d'accueil (les enfants
 > arrivent sur l'Archipel-science). Jérôme a demandé un **audit complet des routes** : ce
 > tableau en est la base. Chaque ligne vient de `serveur.js` ; les numéros de ligne changent,
@@ -7,10 +9,12 @@
 
 ## Le principe
 
-Le point d'entrée est **https://algebre.etabl-ia.fr**. Trois pages seulement sont publiques :
-la connexion, sa feuille de style, et les deux appels de connexion. **Tout le reste est derrière
-la garde** : sans session, une page renvoie vers `/connexion` et un appel d'API répond 401.
-La session dure une heure sans activité et glisse à chaque visite.
+Le point d'entrée est **https://algebre.etabl-ia.fr**. Seuls sont publics la page de connexion,
+sa feuille de style, les deux appels de connexion et celui de déconnexion. **Tout le reste est
+derrière la garde** : sans session, une page renvoie vers `/connexion` et un appel d'API répond 401.
+La session dure une heure sans activité et glisse à chaque visite. **Au 08/12, seul le navigateur
+fait respecter cette heure** : le serveur ne vérifie ni l'âge du cookie, ni le compte, ni
+l'appareil (audit, constats A1 à A3).
 
 | Qui | Après la connexion | Tapé à la main : `/` |
 |---|---|---|
@@ -61,12 +65,13 @@ lit **à côté** de cette adresse : `api/compte`, `api/progression`, `api/journ
 `/api/…` du compte connecté ; avec `?retour=/apercu/come/`, les routes `/apercu/come/api/…`,
 celles de l'enfant que le parent regarde. Le jeu n'écrit jamais la progression.
 
-## Points à regarder pour l'audit
+## L'audit
 
-- `client/` est servi en entier derrière la garde : vérifier qu'il n'y a rien dans ce dossier
-  qui ne devrait pas être lisible par un enfant connecté (les essais sont dans `test/`, pas là).
-- `/index.html` reste une seconde adresse de la page des exercices (statique) : à garder en tête.
+Fait le 08/12/2026 : **`audit-routes.md`**, à côté de ce fichier. Les portes tiennent. Le
+défaut à corriger est que le serveur ne vérifie pas les sessions. S'y ajoutent deux points
+moyens (limite d'essais, en-têtes) et sept mineurs. Les six points relevés ici le 07/12 y sont
+repris un par un (§ 3).
+
 - La page des exercices a des liens vers `/parent` (bandeau d'aperçu) et vers le jeu ; le jeu
   vers `retour`. Aucune page ne pointe plus vers `/` à part la déconnexion, qui va sur `/connexion`.
-- Les adresses anciennes (`/?geste=…`, `/?apercu=…`) marchent encore ; les retirer un jour, quand
-  plus aucun navigateur n'en garde.
+- Les adresses anciennes (`/?geste=…`, `/?apercu=…`) marchent encore : audit, constat C3.
