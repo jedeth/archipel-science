@@ -1432,8 +1432,9 @@ zéro en se connectant au sien entre deux salves. Reproduit, puis corrigé. Sur 
 sept sont corrigés, les autres sont consignés. 700 essais, banc Playwright en clair et en sombre,
 captures lues.
 
-**Rien n'est poussé ni en ligne.** Pour la mise en ligne, sur accord : fusionner, `git pull` dans
-le clone servi, reconstruire le conteneur. Chacun retape alors son mot de passe ; les appareils
-restent de confiance. Puis taper exprès un mot de passe faux depuis un téléphone, et vérifier
-dans le journal que l'adresse notée est la sienne. Si c'était celle de Docker, la limite serait
-commune à tout Internet.
+**En ligne le même jour.** Jérôme : « oui, pousse, fusionne et reconstruis ». La branche est
+fusionnée dans `main` (`abf44eb`), les 700 essais passent, le conteneur est reconstruit et
+« healthy ». L'image d'avant est gardée sous l'étiquette `algebre-algebre:avant-sessions`. Le
+site en ligne porte les en-têtes. Un essai raté, fait exprès depuis le serveur, est noté avec une
+adresse publique : la limite vise bien chaque visiteur, pas l'adresse de Docker. Chacun retape
+son mot de passe une fois ; les appareils restent de confiance.

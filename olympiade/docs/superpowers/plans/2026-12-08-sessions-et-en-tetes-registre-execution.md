@@ -6,7 +6,8 @@
 > `docs/audit-routes.md`. Branche `sessions-et-en-tetes` (depuis `main` `d9d3ac8`, avec la
 > branche `audit-routes` fusionnée dedans), dossier de travail `/home/molina/archipel-audit-routes`.
 > TDD, puis relecture neuve du code. Seul `olympiade/` change : le jeu n'est pas touché.
-> **Rien n'est en ligne, rien n'est fusionné ni poussé. Aucune donnée d'enfant touchée.**
+> Aucune donnée d'enfant touchée. **Fusionnée dans `main` (`abf44eb`) et en ligne le 08/12/2026**
+> (dernière section).
 
 ## Les chiffres
 
@@ -141,12 +142,28 @@ et un succès n'efface que les échecs de **son** compte. Commit `53130ee`.
   l'adresse). Cosmétique.
 - **M12 (le reste) — l'essai « signée d'un autre secret » passait déjà avant la tranche.**
   Il est gardé comme garde-fou ; son commentaire le dit.
-- **M13 — `req.ip` en production n'a pas pu être vérifié** : les journaux actuels ne
-  contiennent aucune ligne « depuis ». Si Traefik transmettait l'adresse de la passerelle
+- **M13 — `req.ip` en production ne pouvait pas être vérifié avant** : les journaux ne
+  contenaient aucune ligne « depuis ». Si Traefik transmettait l'adresse de la passerelle
   Docker, la limite serait commune à tout Internet, et n'importe qui pourrait bloquer la
-  famille. **À vérifier juste après la mise en ligne** (plus bas).
+  famille. **Vérifié juste après la mise en ligne : c'est bien l'adresse du client** (plus bas).
 
-## Pour mettre en ligne (sur accord)
+## La mise en ligne, le 08/12/2026 (accord de Jérôme)
+
+- Branche poussée, fusionnée dans `main` (`abf44eb`) dans le clone servi, `main` poussée.
+  700 essais verts sur `main` avant la reconstruction.
+- L'image d'avant est gardée sous l'étiquette `algebre-algebre:avant-sessions`. Pour revenir
+  en arrière tout de suite : `sudo docker tag algebre-algebre:avant-sessions algebre-algebre`,
+  puis `sudo docker compose up -d --no-build` ; ensuite `git revert -m 1 abf44eb` dans le dépôt.
+- Conteneur reconstruit, « healthy ». Sur https://algebre.etabl-ia.fr : `nosniff`, `DENY`,
+  `same-origin` et HSTS sur `/connexion`, `no-store` et 401 en JSON sur `/api/compte` sans
+  session, `/index.html` renvoyé vers la connexion.
+- **M13 vérifié.** Le journal de Traefik montre une adresse publique pour les 128 requêtes
+  vers l'appli des dernières 24 heures. Un essai raté, fait exprès depuis le serveur avec un
+  identifiant qui n'existe pas (`verification-adresse`), est noté dans le journal de l'appli
+  avec une adresse publique, et non celle de Docker. La limite vise donc chaque visiteur.
+- Reste : chacun retape son mot de passe à sa prochaine visite.
+
+## Pour mettre en ligne (le plan suivi)
 
 1. Jérôme pousse la branche `sessions-et-en-tetes` (elle contient `audit-routes`) et la
    fusionne dans `main`, par une PR ou directement.

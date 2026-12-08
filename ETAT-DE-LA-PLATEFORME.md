@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 07/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait et corrigé sur une branche (§ 5, § 6 point 8, § 9 point 4).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -176,12 +176,11 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
-| `audit-routes` (poussée) | l'audit des routes du 08/12 (`olympiade/docs/audit-routes.md`) | contenue dans la suivante |
-| `sessions-et-en-tetes` (locale) | la tranche qui corrige l'audit, relue, registre écrit | **pousser, fusionner, reconstruire le conteneur**, sur accord |
+| `audit-routes`, `sessions-et-en-tetes` | l'audit des routes et sa tranche, **fusionnées dans `main` le 08/12** (`abf44eb`) | supprimer sur GitHub |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
-Un worktree ouvert depuis le 08/12 : `/home/molina/archipel-audit-routes` (branche `sessions-et-en-tetes`), à retirer après la fusion.
+Un worktree reste ouvert : `/home/molina/archipel-audit-routes` (branche `sessions-et-en-tetes`, fusionnée), à retirer.
 
 ---
 
@@ -199,12 +198,12 @@ Un worktree ouvert depuis le 08/12 : `/home/molina/archipel-audit-routes` (branc
 5. ✅ **Droits : réglé le 07/12.** `/opt/algebre/data` est en 750 (molina et root seuls), ses sous-dossiers en 700, tous les fichiers en 600. Depuis la reconstruction du 07/12 au soir, le serveur et `compte.js` écrivent eux-mêmes en 600 et créent les dossiers en 700 (`test/droits-des-fichiers.test.js`). Les dumps de Molina dans `/opt/molina/backups` sont passés en 600 le même jour. Le secret TOTP du parent reste en clair dans `comptes.json`.
 6. **Pas d'intégration continue.** Les ≈ 3 800 essais ne tournent qu'à la main.
 7. ✅ **Documentation : remise d'aplomb le 07/12.** Les dates des documents sont corrigées, `UN-SEUL-DEPOT.md` et `REPRISE.md` disent que la bascule est faite, et les en-têtes périmés (`OLYMPIADE.md`, `REPERE.md`, `CARTE.md`, `EPISODES-*.md`, `ZONE-CHIMIODEX.md`, `LIGNE-AIR.md`, `PARCOURS-OSCILLATEUR.md`, `EPISODE-6-PENDULE.md`, `VUE-D-ENSEMBLE.md`) portent une note datée. `olympiade/REPRISE.md` est remis à jour le 08/12, sur la branche `sessions-et-en-tetes`.
-8. ✅ **Routes de l'appli : auditées et corrigées le 08/12, sur une branche.** L'audit (`olympiade/docs/audit-routes.md`) : les portes tiennent, mais le serveur ne vérifiait pas les sessions (un cookie copié valait 30 jours ; retirer un appareil ne coupait rien). La tranche « sessions et en-têtes » corrige cela et les autres constats, sauf C6, C7 et la CSP :
+8. ✅ **Routes de l'appli : auditées, corrigées et en ligne le 08/12.** L'audit (`olympiade/docs/audit-routes.md`) : les portes tiennent, mais le serveur ne vérifiait pas les sessions (un cookie copié valait 30 jours ; retirer un appareil ne coupait rien). La tranche « sessions et en-têtes » corrige cela et les autres constats, sauf C6, C7 et la CSP :
    - session vérifiée à chaque requête (âge, compte, appareil) ;
    - 10 échecs de connexion en 15 minutes par adresse, puis 429 ;
    - en-têtes de sécurité, corps lu après la garde, adresses anciennes redirigées.
 
-   Registre : `olympiade/docs/superpowers/plans/2026-12-08-sessions-et-en-tetes-registre-execution.md`. **Pas encore en ligne.** À la mise en ligne, chacun retape son mot de passe, et il faut vérifier que le journal note la vraie adresse du client.
+   Registre : `olympiade/docs/superpowers/plans/2026-12-08-sessions-et-en-tetes-registre-execution.md`. **En ligne depuis le 08/12** (`main` `abf44eb`). L'adresse notée par la limite est bien celle du client (vérifié). Chacun retape son mot de passe une fois.
 9. **Restes visibles dans le jeu** :
    - le titre de l'onglet dit « Jeu de physique » ;
    - l'identifiant Android est encore `fr.jeuphysique.essaigiac`, avec un versionCode à 1 ;
@@ -285,7 +284,7 @@ Par ordre de priorité :
    - Faire travailler Côme sur S'entraîner et Réviser (vecteurs).
    - Leurs retours diront si le moule, les portes et l'Olympiade tiennent.
 3. **Valider un petit bloc** (par exemple l'archipel du primaire de Lélio) et remplir pour la première fois le registre des cartes validées : c'est ce qui rend le contenu stable.
-4. ~~**Audit des routes** de l'appli~~ : fait et corrigé le 08/12 sur la branche `sessions-et-en-tetes` (§ 6, point 8). Reste la mise en ligne, sur accord.
+4. ~~**Audit des routes** de l'appli~~ : fait, corrigé et en ligne le 08/12 (§ 6, point 8).
 5. Ensuite seulement, reprendre le contenu :
    - Olympiade : droites, réels, stats/probas ;
    - écrans de la seconde ;
