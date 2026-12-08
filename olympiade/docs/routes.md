@@ -26,7 +26,8 @@ connu. Sinon, elle est vidée et la requête continue comme celle d'un inconnu.
 
 **La limite d'essais** : 10 échecs (mot de passe ou second facteur) en 15 minutes depuis une
 même adresse IP, et les deux routes de connexion lui répondent 429 (`Retry-After`) jusqu'à ce
-que les échecs sortent de la fenêtre. Un succès efface le compteur. En mémoire.
+que les échecs sortent de la fenêtre. Un succès efface les échecs de son propre compte, et
+eux seuls. En mémoire, plafonnée à dix mille adresses ; une ligne de journal par blocage.
 
 **Le corps** (JSON) n'est lu qu'après la garde, 1 Mo au plus ; les deux routes de connexion
 le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSON.

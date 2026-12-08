@@ -76,6 +76,9 @@ d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
 Depuis le 08/12/2026, le serveur le vérifie lui-même à chaque requête (âge de la
 session, compte, appareil) : un cookie copié ne vaut pas plus d'une heure après son
 dernier usage, et retirer un appareil ou supprimer un compte coupe sa session.
+**Changer un mot de passe, en revanche, ne coupe rien** : pour fermer un accès tout de
+suite, retirer l'appareil (page du parent, ou `compte.js revoquer`). `compte.js` n'a pas de
+commande pour supprimer un compte : cela se fait à la main dans `data/comptes.json`.
 
 **Le jeu de sciences** (tranches 16 et 17) : le dossier voisin, `../jeu-physique/`
 (une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire, les parenthèses ;
@@ -254,9 +257,12 @@ expiration) et le mot de passe suffit.
   aussi la session ouverte dessus, à la requête suivante (08/12/2026).
 - **La limite d'essais** (08/12/2026) : dix échecs (mot de passe ou code) en un
   quart d'heure depuis une même adresse, et cette adresse attend la fin du quart
-  d'heure (« Trop d'essais depuis cette connexion »). Une connexion réussie remet
-  le compteur à zéro. Le compteur vit en mémoire : redémarrer le conteneur l'efface,
-  ce qui débloque aussi une famille qui se serait enfermée dehors.
+  d'heure (« Trop d'essais depuis cette connexion »). Une connexion réussie efface
+  les échecs de SON compte, pas ceux visant les autres : se connecter au sien entre
+  deux salves ne permet pas d'essayer sans fin le mot de passe d'un frère. Toute la
+  box est bloquée ensemble, parent compris (règle gardée le 08/12, malgré ce défaut,
+  pour fermer cette porte-là). Le compteur vit en mémoire : redémarrer le conteneur
+  l'efface, ce qui débloque aussi une famille qui se serait enfermée dehors.
 
 ## Sauvegarder
 

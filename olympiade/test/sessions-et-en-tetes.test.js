@@ -131,6 +131,42 @@ test('A1 : une session meurt une heure après sa dernière activité, côté ser
   }
 });
 
+test('A1 : la minute de marge, à sa limite (relecture)', async () => {
+  const s = await monterServeur();
+  try {
+    const { cookies: copie } = await s.connexion('come', 'come-mdp'); // à 10 h 00 pile : la minute d'activité tombe juste
+    s.avancer(61 * MINUTE);
+    assert.equal((await s.demander('/api/compte', { cookies: copie })).status, 200, 'une heure et une minute : encore bonne');
+    s.avancer(1);
+    assert.equal((await s.demander('/api/compte', { cookies: copie })).status, 401, 'une milliseconde de plus : morte');
+  } finally {
+    s.fermer();
+  }
+});
+
+test('relecture : un fichier de comptes ou d’appareils illisible vide la session, sans faire tomber les pages', async () => {
+  const s = await monterServeur();
+  const signaler = console.error;
+  console.error = () => {}; // le serveur signale le fichier illisible : on ne veut pas le voir ici
+  try {
+    const { cookies: come } = await s.connexion('come', 'come-mdp');
+    const cheminComptes = path.join(s.dossier, 'comptes.json');
+    const comptes = fs.readFileSync(cheminComptes, 'utf8');
+    fs.writeFileSync(cheminComptes, '{ abîmé à la main');
+    assert.equal((await s.demander('/connexion', { cookies: come })).status, 200, 'la page de connexion reste servie');
+    assert.equal((await s.demander('/api/deconnexion', { methode: 'POST', cookies: come })).status, 200, 'on peut se déconnecter');
+    assert.equal((await s.demander('/api/compte', { cookies: come })).status, 401);
+    fs.writeFileSync(cheminComptes, comptes);
+    // Le fichier des appareils abîmé : même règle (lireAppareils le lit comme vide).
+    const { cookies: saul } = await s.connexion('saul', 'saul-mdp');
+    fs.writeFileSync(path.join(s.dossier, 'appareils.json'), 'pas du json');
+    assert.equal((await s.demander('/api/compte', { cookies: saul })).status, 401);
+  } finally {
+    console.error = signaler;
+    s.fermer();
+  }
+});
+
 test('A1 : une session morte ne gêne pas la connexion suivante, et son cookie est vidé', async () => {
   const s = await monterServeur();
   try {
@@ -248,21 +284,77 @@ test('B1 : trop d’échecs depuis une adresse : 429, même avec le bon mot de p
   }
 });
 
-test('B1 : le second facteur compte aussi, et un succès remet le compteur à zéro', async () => {
+test('B1 : le second facteur compte aussi, et un succès efface les échecs de SON compte', async () => {
   const s = await monterServeur(PETITE_LIMITE);
   try {
-    assert.equal((await s.motDePasse('come', 'faux')).r.status, 401);
-    assert.equal((await s.motDePasse('come', 'faux')).r.status, 401);
-    const code = await s.codePour('come'); // « papa » entre : un succès, le compteur repart de zéro
-    assert.equal((await s.motDePasse('come', 'faux')).r.status, 401);
-    assert.equal((await s.motDePasse('come', 'faux')).r.status, 401); // sans la remise à zéro : 429 (quatrième échec)
-    // Le mot de passe juste n'est pas un échec : deux au compteur. Un code faux fait le troisième…
+    // « papa » se trompe deux fois, puis entre : ses deux échecs s'effacent.
+    assert.equal((await s.motDePasse('papa', 'faux')).r.status, 401);
+    assert.equal((await s.motDePasse('papa', 'faux')).r.status, 401);
+    const code = await s.codePour('come'); // « papa » entre
+    assert.equal((await s.motDePasse('papa', 'faux')).r.status, 401);
+    assert.equal((await s.motDePasse('papa', 'faux')).r.status, 401); // sans l'effacement : 429 (quatrième échec)
+    // Le mot de passe juste de Côme n'est pas un échec : deux au compteur. Un code faux fait le troisième…
     const { r, cookies } = await s.motDePasse('come', 'come-mdp');
     assert.equal(r.status, 200);
     const faux = code === '000000' ? '111111' : '000000';
     assert.equal((await s.secondFacteur(faux, cookies)).r.status, 401);
     // … et la suite est refusée avant d'être regardée, même le bon code.
     assert.equal((await s.secondFacteur(code, cookies)).r.status, 429);
+  } finally {
+    s.fermer();
+  }
+});
+
+test('relecture I1 : réussir avec son propre compte n’efface pas les échecs sur le compte d’un autre', async () => {
+  const s = await monterServeur(PETITE_LIMITE);
+  try {
+    // Côme essaie deux mots de passe pour Saul…
+    assert.equal((await s.motDePasse('saul', 'essai-1')).r.status, 401);
+    assert.equal((await s.motDePasse('saul', 'essai-2')).r.status, 401);
+    // … entre avec le sien (« papa » ici : un compte qui entre sans second facteur)…
+    assert.equal((await s.motDePasse('papa', 'papa-mdp')).r.status, 200);
+    // … et recommence : ses essais sur Saul comptent toujours.
+    assert.equal((await s.motDePasse('saul', 'essai-3')).r.status, 401);
+    assert.equal((await s.motDePasse('saul', 'saul-mdp')).r.status, 429, 'avant la correction : 200, et l’alternance permettait d’essayer sans fin');
+  } finally {
+    s.fermer();
+  }
+});
+
+test('relecture : une adresse bloquée ne fait plus calculer bcrypt, et ne remplit pas le journal', async () => {
+  const s = await monterServeur(PETITE_LIMITE);
+  const compare = bcrypt.compare;
+  const avertir = console.warn;
+  let calculs = 0;
+  const lignes = [];
+  bcrypt.compare = (...args) => { calculs += 1; return compare(...args); };
+  console.warn = (texte) => lignes.push(String(texte));
+  try {
+    for (let i = 0; i < 3; i++) await s.motDePasse('come', 'faux');
+    assert.equal(calculs, 3);
+    for (let i = 0; i < 5; i++) assert.equal((await s.motDePasse('come', 'come-mdp')).r.status, 429);
+    assert.equal(calculs, 3, 'aucun bcrypt pour une adresse bloquée');
+    // Trois lignes pour les trois échecs, UNE pour le blocage, aucune pour les cinq refus.
+    assert.equal(lignes.filter((l) => /trop d.essais/i.test(l)).length, 1, lignes.join('\n'));
+    assert.equal(lignes.length, 4, lignes.join('\n'));
+  } finally {
+    bcrypt.compare = compare;
+    console.warn = avertir;
+    s.fermer();
+  }
+});
+
+test('relecture : la mémoire du compteur est plafonnée, les adresses les plus anciennes sont oubliées', async () => {
+  const s = await monterServeur({ limiteEssais: { echecs: 2, fenetreMs: 15 * MINUTE, adressesMax: 3 } });
+  try {
+    const depuis = (ip) => ({ 'X-Forwarded-For': ip });
+    // La première adresse se bloque…
+    await s.motDePasse('come', 'faux', '', depuis('198.51.100.1'));
+    await s.motDePasse('come', 'faux', '', depuis('198.51.100.1'));
+    assert.equal((await s.motDePasse('come', 'faux', '', depuis('198.51.100.1'))).r.status, 429);
+    // … trois autres adresses échouent une fois : la carte dépasse trois, la plus ancienne en sort.
+    for (const ip of ['198.51.100.2', '198.51.100.3', '198.51.100.4']) await s.motDePasse('come', 'faux', '', depuis(ip));
+    assert.equal((await s.motDePasse('come', 'faux', '', depuis('198.51.100.1'))).r.status, 401, 'oubliée : la carte ne grossit pas sans fin');
   } finally {
     s.fermer();
   }
@@ -313,6 +405,11 @@ test('C1 : 10 Ko au plus avant la garde, et un corps n’est pas lu pour un inco
     const illisible = await s.demander('/api/connexion', { methode: 'POST', corps: '{pas du json' });
     assert.equal(illisible.status, 400);
     assert.match((await illisible.json()).erreur, /illisible/);
+    // Tout autre envoi refusé par le lecteur (ici un jeu de caractères inconnu : 415) répond en JSON aussi (relecture).
+    const charset = await fetch(`${s.base}/api/connexion`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=klingon' }, body: '{}' });
+    assert.equal(charset.status, 415);
+    assert.match(charset.headers.get('content-type'), /json/);
+    assert.ok((await charset.json()).erreur);
     assert.equal((await s.demander('/api/connexion/second-facteur', { methode: 'POST', corps: { code: 'x'.repeat(20 * 1024) } })).status, 413);
     // Deux mégaoctets sans session : la garde répond avant toute lecture (avant la tranche : 413, lu).
     const deuxMo = { serie: 'x'.repeat(2 * 1024 * 1024) };
@@ -379,6 +476,12 @@ test('C5 : modifier un devoir refuse une date impossible, comme la création', a
     assert.equal((await s.demander('/api/parent/devoirs/come', { methode: 'POST', cookies: papa, corps: { niveaux: [1], nombre: 10, echeance: '2026-13-45' } })).status, 400, 'la création refusait déjà');
     assert.equal((await s.demander(`/api/parent/devoirs/come/${id}`, { methode: 'PUT', cookies: papa, corps: { echeance: '2026-13-45' } })).status, 400);
     assert.equal((await s.demander(`/api/parent/devoirs/come/${id}`, { methode: 'PUT', cookies: papa, corps: { echeance: '2026-12-21' } })).status, 200);
+    // Un jour qui n'existe pas dans ce mois-là (relecture) : le moteur de dates le reportait au mois suivant.
+    for (const date of ['2026-02-31', '2026-04-31', '2026-02-29']) {
+      assert.equal((await s.demander('/api/parent/devoirs/come', { methode: 'POST', cookies: papa, corps: { niveaux: [1], nombre: 10, echeance: date } })).status, 400, `création ${date}`);
+      assert.equal((await s.demander(`/api/parent/devoirs/come/${id}`, { methode: 'PUT', cookies: papa, corps: { echeance: date } })).status, 400, `modification ${date}`);
+    }
+    assert.equal((await s.demander(`/api/parent/devoirs/come/${id}`, { methode: 'PUT', cookies: papa, corps: { echeance: '2028-02-29' } })).status, 200, 'un 29 février bissextile');
   } finally {
     s.fermer();
   }

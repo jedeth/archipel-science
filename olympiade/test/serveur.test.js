@@ -98,6 +98,7 @@ before(async () => {
 after(() => {
   serveur.close();
   fs.rmSync(dossier, { recursive: true, force: true });
+  fs.rmSync(dossierJeu, { recursive: true, force: true }); // oublié jusqu'au 08/12 : un /tmp/jeu-* par lancement
 });
 
 test('la page de connexion et la feuille de style sont publiques', async () => {

@@ -73,11 +73,18 @@ const FENETRE_DES_ECHECS = 15 * MINUTE;
 const ADRESSES_SUIVIES_MAX = 10000;
 
 /**
- * Une date de devoir : « AAAA-MM-JJ », et une date que le calendrier connaît.
+ * Une date de devoir : « AAAA-MM-JJ », et un jour qui existe dans ce mois-là.
  * Reçoit : n'importe quoi. Renvoie : un booléen. Sert à la création ET à la
  * modification d'un devoir (avant le 08/12, la modification oubliait le calendrier).
+ * On fabrique la date, puis on relit année, mois et jour : le moteur de dates reporte
+ * sans rien dire un « 31 février » au 3 mars, et la relecture le voit.
  */
-const dateValide = (texte) => typeof texte === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(texte) && !Number.isNaN(Date.parse(`${texte}T12:00:00`));
+function dateValide(texte) {
+  if (typeof texte !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texte)) return false;
+  const [annee, mois, jour] = texte.split('-').map(Number);
+  const date = new Date(Date.UTC(annee, mois - 1, jour));
+  return date.getUTCFullYear() === annee && date.getUTCMonth() === mois - 1 && date.getUTCDate() === jour;
+}
 
 /**
  * Lit data/appareils.json : { appareils: [...], codes: [...] }. Absent ou
@@ -184,8 +191,9 @@ export function ecrireAtomique(chemin, contenu) {
  * sur un port libre, le démarrage en bas de ce fichier sur le port voulu.
  * Reçoit : { dossierData, secret, nomAppProvisoire, enProduction, delaiEchecMs,
  *           horloge, dossierJeu, limiteEssais } (horloge : l'heure courante en ms,
- *           injectable par les tests ; limiteEssais : { echecs, fenetreMs }, la limite
- *           d'essais à la connexion, que les tests resserrent pour l'essayer vite).
+ *           injectable par les tests ; limiteEssais : { echecs, fenetreMs, adressesMax },
+ *           la limite d'essais à la connexion, que les tests resserrent pour l'essayer
+ *           vite ; adressesMax, facultatif, plafonne la mémoire du compteur).
  * Renvoie : l'application.
  */
 export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Algèbre', enProduction = false, delaiEchecMs = 500, horloge = Date.now, dossierJeu = null, limiteEssais = { echecs: ECHECS_PAR_ADRESSE, fenetreMs: FENETRE_DES_ECHECS } }) {
@@ -298,47 +306,87 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   };
   // La vérification passe AVANT la minute d'activité : marquer d'abord, c'était rajeunir
   // n'importe quel vieux cookie (c'est ainsi qu'un cookie d'un mois valait encore).
+  // Un fichier des comptes illisible (abîmé à la main : les écritures du serveur et de
+  // compte.js sont atomiques) ne fait pas tomber toutes les pages en erreur 500, pas même
+  // la connexion ou la déconnexion : la session ne vaut pas, elle est vidée, comme quand
+  // le fichier des appareils est illisible (lireAppareils le lit alors comme vide). Le
+  // journal le signale, une fois par minute au plus.
+  let dernierSignalement = -Infinity;
   app.use((req, res, next) => {
     if (req.session.identifiant) {
-      if (sessionValable(req)) marquerVu(req);
+      let valable = false;
+      try {
+        valable = sessionValable(req);
+      } catch (erreur) {
+        if (horloge() - dernierSignalement > MINUTE) {
+          dernierSignalement = horloge();
+          console.error(`Session refusée : ${cheminComptes} est illisible (${erreur.message}).`);
+        }
+      }
+      if (valable) marquerVu(req);
       else viderLaSession(req);
     }
     next();
   });
 
   // ── La limite d'essais à la connexion (audit, B1) ─────────────────────────
-  // En mémoire : pour chaque adresse IP, les instants de ses échecs récents (du plus ancien
-  // au plus récent). Un redémarrage efface tout, et c'est assumé : le second facteur reste.
+  // En mémoire : pour chaque adresse IP, ses échecs récents, du plus ancien au plus récent,
+  // chacun avec son instant et l'identifiant visé. L'identifiant sert à une seule chose :
+  // une connexion réussie efface les échecs de SON compte, et seulement ceux-là (relecture,
+  // I1 : effacer tous ceux de l'adresse laissait un enfant qui a un compte essayer sans fin
+  // les mots de passe des autres, en se connectant au sien entre deux salves). Un redémarrage
+  // efface tout, et c'est assumé : le second facteur reste.
   const echecsParAdresse = new Map();
+  const adressesMax = limiteEssais.adressesMax ?? ADRESSES_SUIVIES_MAX;
   /** Les échecs de cette adresse encore dans la fenêtre ; une adresse sans échec récent sort de la carte. */
   const echecsRecents = (adresse) => {
     const depuis = horloge() - limiteEssais.fenetreMs;
-    const recents = (echecsParAdresse.get(adresse) ?? []).filter((instant) => instant > depuis);
+    const recents = (echecsParAdresse.get(adresse) ?? []).filter((e) => e.instant > depuis);
     if (recents.length > 0) echecsParAdresse.set(adresse, recents);
     else echecsParAdresse.delete(adresse);
     return recents;
   };
-  /** Note un échec pour l'adresse de la requête. */
-  const noterUnEchec = (req) => {
-    echecsParAdresse.set(req.ip, [...echecsRecents(req.ip), horloge()]);
-    // Le ménage, pour que la carte ne grossisse pas sans fin : au-delà de dix mille
-    // adresses, on relit chacune, ce qui retire celles dont les échecs sont périmés.
-    if (echecsParAdresse.size > ADRESSES_SUIVIES_MAX) {
-      for (const adresse of [...echecsParAdresse.keys()]) echecsRecents(adresse);
+  /** Note un échec pour l'adresse de la requête, avec l'identifiant visé. */
+  const noterUnEchec = (req, identifiant) => {
+    const recents = [...echecsRecents(req.ip), { instant: horloge(), identifiant: String(identifiant ?? '') }];
+    // Retirer puis remettre : l'adresse passe en dernière place, la carte reste rangée de
+    // la moins récemment active à la plus récente (voir le plafond, ci-dessous).
+    echecsParAdresse.delete(req.ip);
+    echecsParAdresse.set(req.ip, recents);
+    // Une seule ligne de journal par blocage, au moment où il commence : les refus qui
+    // suivent ne coûtent rien au serveur, ils ne doivent pas non plus remplir son journal.
+    if (recents.length === limiteEssais.echecs) {
+      console.warn(`Adresse ${req.ip} bloquée : trop d'essais (${recents.length} échecs en ${Math.round(limiteEssais.fenetreMs / MINUTE)} min).`);
     }
+    // Le plafond de la mémoire : au-delà de dix mille adresses, on retire d'abord celles dont
+    // les échecs sont périmés, puis, s'il en reste trop, les moins récemment actives.
+    if (echecsParAdresse.size > adressesMax) {
+      for (const adresse of [...echecsParAdresse.keys()]) echecsRecents(adresse);
+      for (const adresse of echecsParAdresse.keys()) {
+        if (echecsParAdresse.size <= adressesMax) break;
+        echecsParAdresse.delete(adresse);
+      }
+    }
+  };
+  /** Une connexion réussie : les échecs de CE compte, depuis cette adresse, sont effacés. */
+  const oublierLesEchecsDe = (req, identifiant) => {
+    const restants = echecsRecents(req.ip).filter((e) => e.identifiant !== identifiant);
+    if (restants.length > 0) echecsParAdresse.set(req.ip, restants);
+    else echecsParAdresse.delete(req.ip);
   };
   /**
    * Si l'adresse de la requête a épuisé ses essais : répond 429 et renvoie true. Sinon :
    * ne répond rien et renvoie false. Appelée en TÊTE des deux routes de connexion, avant
-   * bcrypt : une rafale d'essais ne coûte plus de calcul au serveur.
+   * bcrypt : une rafale d'essais ne coûte plus de calcul au serveur. (Des requêtes lancées
+   * toutes en même temps passent la vérification avant que la première ait échoué : la
+   * limite peut déborder d'un ou deux essais. Relecture, consigné.)
    */
   const tropDEssais = (req, res) => {
     const recents = echecsRecents(req.ip);
     if (recents.length < limiteEssais.echecs) return false;
     // L'adresse retrouve un essai quand assez d'échecs sont sortis de la fenêtre glissante :
     // ce sera à l'expiration de celui-ci (le plus ancien, s'il y en a juste assez).
-    const libere = recents[recents.length - limiteEssais.echecs] + limiteEssais.fenetreMs;
-    console.warn(`Connexion refusée (trop d'essais) depuis ${req.ip}`);
+    const libere = recents[recents.length - limiteEssais.echecs].instant + limiteEssais.fenetreMs;
     res.set('Retry-After', String(Math.max(1, Math.ceil((libere - horloge()) / 1000))));
     res.status(429).json({ erreur: 'Trop d’essais depuis cette connexion : attends un quart d’heure.' });
     return true;
@@ -361,9 +409,9 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (idAppareil) req.session.appareil = idAppareil;
     else delete req.session.appareil;
     marquerVu(req); // la minute de connexion, pour que la session glisse dès maintenant
-    // Une connexion réussie efface les échecs de son adresse : un enfant qui s'est trompé
+    // Une connexion réussie efface les échecs de SON compte : un enfant qui s'est trompé
     // quelques fois, puis a réussi, ne bloque pas son frère derrière la même box.
-    echecsParAdresse.delete(req.ip);
+    oublierLesEchecsDe(req, compte.identifiant);
   };
   /** Pose (ou repose) le cookie d'appareil du compte : signé, quatre cents jours, aux mêmes drapeaux que la session. */
   const poserCookieAppareil = (res, identifiant, id) => {
@@ -377,7 +425,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
    * fail2ban ne surveille que SSH sur ce serveur ; c'est la limite d'essais qui arrête.
    */
   const echec = async (req, res, message, quoi, qui, complement = {}) => {
-    noterUnEchec(req);
+    noterUnEchec(req, qui);
     console.warn(`${quoi} pour « ${pourJournal(qui)} » depuis ${req.ip}`);
     await new Promise((r) => setTimeout(r, delaiEchecMs));
     res.status(401).json({ erreur: message, ...complement });
@@ -801,9 +849,12 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // l'autre. On refuse AVANT de regarder la base : un 409 rendrait à cette
     // page la progression du compte connecté, et elle y mêlerait la sienne.
     // L'en-tête est OBLIGATOIRE depuis le 08/12/2026 (audit, C4) : les pages d'avant
-    // le 28/11, qui ne l'envoyaient pas, n'ont plus de session valable. Une page qui
-    // ne sait pas qui est connecté garde sa copie locale, « en attente » (stockage.js) :
-    // rien ne se perd. Le détail est dans client/js/compte-de-la-page.js.
+    // le 28/11, qui ne l'envoyaient pas, n'ont plus de session valable. Reste un cas
+    // rare : une page qui n'a pas su qui est connecté (/api/compte a échoué, et rien de
+    // noté dans le navigateur) n'envoie pas l'en-tête et reçoit 400. Ce qu'elle a joué
+    // reste dans le navigateur, sous la clé « inconnu », que rien ne pousse ensuite
+    // (relecture, consigné ; avant, c'était déjà presque perdu, par un 409). Le détail
+    // est dans client/js/compte-de-la-page.js.
     const annonce = req.get(ENTETE_DU_COMPTE);
     if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DU_COMPTE} manque.` });
     if (annonce !== req.session.identifiant) {
@@ -871,15 +922,17 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
   });
 
-  // ── Un corps trop gros ou illisible (08/12/2026) ──
-  // Le lecteur de JSON (express.json) signale ces deux cas par une erreur. Sans ce
-  // gestionnaire, Express répondrait par sa page d'erreur et écrirait toute la pile dans
-  // le journal à chaque envoi trop gros (audit, C1). Ici : une réponse JSON, comme le
-  // reste de l'API, que la page de connexion sait afficher. Toute autre erreur suit son
-  // cours (next) : Express répond 500, sans détail en production.
+  // ── Un envoi refusé par le lecteur de JSON (08/12/2026) ──
+  // express.json signale par une erreur un corps trop gros, illisible, ou d'un jeu de
+  // caractères inconnu. Sans ce gestionnaire, Express répondrait par sa page d'erreur et
+  // écrirait toute la pile dans le journal à chaque envoi refusé (audit, C1). Ici : une
+  // réponse JSON, comme le reste de l'API, que la page de connexion sait afficher. On
+  // reconnaît ces erreurs à leur statut 4xx « à montrer » (expose) ; toute autre erreur
+  // suit son cours (next) : Express répond 500, sans détail en production.
   app.use((erreur, req, res, next) => {
     if (erreur?.type === 'entity.too.large') return res.status(413).json({ erreur: 'Envoi trop gros.' });
     if (erreur?.type === 'entity.parse.failed') return res.status(400).json({ erreur: 'Envoi illisible : ce n’est pas du JSON.' });
+    if (erreur?.expose === true && erreur.status >= 400 && erreur.status < 500) return res.status(erreur.status).json({ erreur: 'Envoi refusé.' });
     next(erreur);
   });
 
