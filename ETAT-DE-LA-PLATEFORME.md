@@ -176,11 +176,10 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
-| `audit-routes`, `sessions-et-en-tetes` | l'audit des routes et sa tranche, **fusionnées dans `main` le 08/12** (`abf44eb`) | supprimer sur GitHub |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
-Un worktree reste ouvert : `/home/molina/archipel-audit-routes` (branche `sessions-et-en-tetes`, fusionnée), à retirer.
+Aucun worktree ouvert : seul le clone servi existe. Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail.
 
 ---
 
