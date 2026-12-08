@@ -73,6 +73,9 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
+Depuis le 08/12/2026, le serveur le vérifie lui-même à chaque requête (âge de la
+session, compte, appareil) : un cookie copié ne vaut pas plus d'une heure après son
+dernier usage, et retirer un appareil ou supprimer un compte coupe sa session.
 
 **Le jeu de sciences** (tranches 16 et 17) : le dossier voisin, `../jeu-physique/`
 (une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire, les parenthèses ;
@@ -132,7 +135,8 @@ restent sur l'appareil et ne sont jamais touchés.
 d'un enfant peut rester affiché alors qu'un autre s'est connecté : deux onglets, ou la
 « page précédente » du navigateur. Cet écran enregistrait alors dans le compte de l'autre.
 Deux gardes l'empêchent. Chaque enregistrement annonce son compte (en-tête
-`X-Progression-Compte`) et le serveur refuse celui qui n'est pas le compte connecté
+`X-Progression-Compte`, obligatoire depuis le 08/12/2026 : 400 sans lui) et le serveur
+refuse celui qui n'est pas le compte connecté
 (403, `autre-compte`) sans rien écrire. Et la page, dès qu'on y revient, demande au serveur
 qui est connecté : si ce n'est plus son compte, elle se recharge. La dernière réponse
 donnée sur l'écran périmé reste sur l'appareil, sous la clé de son propre compte.
@@ -246,7 +250,13 @@ expiration) et le mot de passe suffit.
   En ligne de commande : `compte.js appareils [identifiant]`,
   `compte.js revoquer <id-court|tout> [identifiant]`, et `compte.js code <eleve>`
   pour un code sans passer par la page. `data/appareils.json` (hors git) garde
-  les appareils et les hachages des codes vivants.
+  les appareils et les hachages des codes vivants. Retirer un appareil coupe
+  aussi la session ouverte dessus, à la requête suivante (08/12/2026).
+- **La limite d'essais** (08/12/2026) : dix échecs (mot de passe ou code) en un
+  quart d'heure depuis une même adresse, et cette adresse attend la fin du quart
+  d'heure (« Trop d'essais depuis cette connexion »). Une connexion réussie remet
+  le compteur à zéro. Le compteur vit en mémoire : redémarrer le conteneur l'efface,
+  ce qui débloque aussi une famille qui se serait enfermée dehors.
 
 ## Sauvegarder
 
