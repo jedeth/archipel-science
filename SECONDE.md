@@ -9,6 +9,10 @@
 > **7 décembre 2026 : la physique-chimie** (§ 6, photos `physique-*.png`), **les parcours en
 > détail** (§ 8 : l'histoire des sciences, les refs, les routes) et **les cartes de type Pokémon**
 > (§ 9, et `CARTES-POKEMON.md`). Toujours rien en ligne.
+>
+> **8 décembre 2026 : la comparaison au programme officiel**, ligne par ligne, dans
+> `COUVERTURE-SECONDE.md`. Un nouveau programme de maths entre en seconde à cette rentrée
+> (2026) : ce document-ci suit encore celui de 2019.
 
 ## 1. Ce que « préparer » veut dire ici
 
