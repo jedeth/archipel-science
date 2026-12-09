@@ -1546,3 +1546,26 @@ fiches ; et quatorze étapes du collège que le parcours de seconde traverse san
 niveaux, la porte mène à la prochaine étape jouable : après robot5 (primaire), robot11.
 Cinq des sept cartes du lot 3 portent encore « (à vérifier) » dans leur pastille, que l'enfant
 lira en gagnant la carte. Rien n'est en ligne.
+
+## 54. Le 9 décembre 2026 : la boîte noire et la seconde en ligne
+
+Jérôme a fusionné `seconde-maths-ateliers` (PR #46, `e523359`), qui contenait
+`boite-noire-ateliers`, puis : « oui, mets en ligne, corrige la doc et supprime ». L'arbre de
+`main` est celui qui avait été essayé (3 169 essais, vérificateur, banc des 21 défis).
+
+Le premier build, dans le clone servi, a échoué : `dist/` appartenait à root depuis le build du
+7 décembre, lancé avec `!` (qui tourne en root), et molina ne pouvait plus le vider (`EACCES`).
+Rien n'avait changé en ligne. `dist/` est rendu à molina, et le build passe.
+`ETAT-DE-LA-PLATEFORME.md` § 2.4 donne la commande à lancer avec `!` pour que cela ne se
+reproduise pas. Vérifié : `jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les
+six îles touchées (boîte noire, zéro, racine, recette, balance, robot) : les 51 étapes passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune ». Le
+`dist/index.html` que sert le conteneur a la même empreinte que celui du clone. Les deux
+branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-boite-noire`.
+
+En ligne désormais : 250 étapes jouables, 39 îles où l'on joue, 16 cartes du lycée gagnables
+sur 25. Huit d'entre elles portent encore « (à vérifier) » dans leur pastille (zero8, zero9,
+racine9, recette9, robot12, boite2, boite4, boite7) : à recouper. Suite : les cartes du lot 5 et
+leurs fiches, les quatorze fiches du collège que le parcours de seconde traverse, puis la
+physique-chimie ; et faire essayer la boîte noire à Côme. `couverture-seconde` attend toujours.

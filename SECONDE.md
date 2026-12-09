@@ -9,6 +9,9 @@
 > **7 décembre 2026 : la physique-chimie** (§ 6, photos `physique-*.png`), **les parcours en
 > détail** (§ 8 : l'histoire des sciences, les refs, les routes) et **les cartes de type Pokémon**
 > (§ 9, et `CARTES-POKEMON.md`). Toujours rien en ligne.
+>
+> **8 décembre 2026 : « La boîte noire » et sept étapes de seconde d'autres îles, en ateliers**
+> (§ 5 point 2). Fusionnées par Jérôme et **en ligne le 9 décembre**.
 
 ## 1. Ce que « préparer » veut dire ici
 
@@ -40,9 +43,9 @@ _Nombres et calculs : manipuler les nombres réels_
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
 | racine5 | Le côté du carré | Le nombre qui ne finit pas | collège | se joue |
-| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
-| zero8 | Sous zéro | Entre deux crochets | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
-| zero9 | Sous zéro | La distance, sans le signe | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
+| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
+| zero8 | Sous zéro | Entre deux crochets | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
+| zero9 | Sous zéro | La distance, sans le signe | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
 | racine6 | Le côté du carré | Sortir du carré | collège | se joue |
 | racine7 | Le côté du carré | Le piège de l'addition | collège | se joue |
 | geants6 | Géants et minuscules | Empiler les exposants | collège | se joue |
@@ -73,7 +76,7 @@ _Nombres et calculs : utiliser le calcul littéral_
 | p10 | Les parenthèses | Le zéro caché | première île | se joue |
 | balance3 | La balance | Des sacs sur les deux plateaux | collège | se joue |
 | balance5 | La balance | La balance penchée | collège | se joue |
-| balance8 | La balance | Deux solutions, une ou zéro | lycée | atelier construit le 8/12 (la balance, mode `carre`), branche `seconde-maths-ateliers` |
+| balance8 | La balance | Deux solutions, une ou zéro | lycée | atelier construit le 8/12 (la balance, mode `carre`), en ligne le 9/12 |
 
 ### Les vecteurs
 _Géométrie : manipuler les vecteurs du plan_
@@ -114,15 +117,15 @@ _Fonctions : représenter, étudier les variations, se constituer un répertoire
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| boite1 | La boîte noire | La machine à nombres | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite2 | La boîte noire | Le portrait de la machine | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite3 | La boîte noire | Là où les courbes se croisent | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite4 | La boîte noire | Ça monte, ça descend | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite6 | La boîte noire | Le cube et la racine | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite7 | La boîte noire | La courbe dans le miroir | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite8 | La boîte noire | Le tableau des signes | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
-| boite9 | La boîte noire | La courbe qui raconte | lycée | atelier construit le 8/12, branche `boite-noire-ateliers` |
+| boite1 | La boîte noire | La machine à nombres | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite2 | La boîte noire | Le portrait de la machine | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite3 | La boîte noire | Là où les courbes se croisent | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite4 | La boîte noire | Ça monte, ça descend | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite6 | La boîte noire | Le cube et la racine | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite7 | La boîte noire | La courbe dans le miroir | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite8 | La boîte noire | Le tableau des signes | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite9 | La boîte noire | La courbe qui raconte | lycée | atelier construit le 8/12, en ligne le 9/12 |
 
 ### Les statistiques
 _Statistiques et probabilités : utiliser des proportions et des pourcentages, décrire une série statistique_
@@ -131,7 +134,7 @@ _Statistiques et probabilités : utiliser des proportions et des pourcentages, d
 |---|---|---|---|---|
 | recette5 | La même recette | Vingt pour cent de plus | collège | se joue |
 | recette6 | La même recette | Les soldes qui mentent | collège | se joue |
-| recette9 | La même recette | Le chemin du retour | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
+| recette9 | La même recette | Le chemin du retour | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
 | sondage2 | Le sondage | Le partage équitable | primaire | se joue |
 | sondage3 | Le sondage | Celui du milieu | primaire | se joue |
 | sondage4 | Le sondage | Le milliardaire entre dans le café | primaire | se joue |
@@ -170,8 +173,8 @@ _Vocabulaire ensembliste et logique : ensembles, quantificateurs, implication, r
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| robot11 | Le robot | Dedans ou dehors | lycée | atelier construit le 8/12 (monde de la logique), branche `seconde-maths-ateliers` |
-| robot12 | Le robot | Pour tous, ou pour un seul | lycée | atelier construit le 8/12 (monde de la logique), branche `seconde-maths-ateliers` |
+| robot11 | Le robot | Dedans ou dehors | lycée | atelier construit le 8/12 (monde de la logique), en ligne le 9/12 |
+| robot12 | Le robot | Pour tous, ou pour un seul | lycée | atelier construit le 8/12 (monde de la logique), en ligne le 9/12 |
 | robot8 | Le robot | Si… alors… | collège | carte écrite, fiche à écrire |
 | m3 | La mesure | La figure qui prouve | première île | se joue |
 
@@ -263,8 +266,10 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
    littéral) se fera dans un second temps, une fois les îles complètes. Le même jour, « La boîte
    noire » entière, neuf étapes en ateliers dans le monde des fonctions (`ATELIER.md` § 3 octies,
    `MOULE.md` § 9) : les étapes 1 et 2 en prototype le matin, les sept autres le soir, sur la
-   branche `boite-noire-ateliers`, rien en ligne. Suivent les autres îles de seconde, les maths
-   d'abord, puis la physique-chimie.
+   branche `boite-noire-ateliers`. Le soir encore, sept étapes de seconde d'autres îles (zero8,
+   zero9, racine9, recette9, balance8, robot11, robot12), sur `seconde-maths-ateliers`. Les deux
+   branches sont fusionnées par Jérôme et en ligne le 9 décembre. Suivent les cartes du lot 5 et
+   leurs fiches, puis la physique-chimie.
 3. **Les treize fiches du collège** que le parcours traverse et qui n'existent pas : Les Formes
    (tresor4, tresor5, tresor6, compas10), Le Hasard (sondage6, sondage7), La grande roue (roue1),
    Le python (python2 à python6), Le robot (robot8).
