@@ -1,5 +1,6 @@
 // ÎLE « LA BALANCE » : sur la carte, le résumé et le pictogramme des étapes qui se jouent,
-// celles du primaire et, depuis le 11 décembre 2026, celles du collège (3 à 7, à l'atelier).
+// celles du primaire et, depuis le 11 décembre 2026, celles du collège (3 à 7, à l'atelier) ;
+// depuis le 8 décembre 2026, aussi celle de la seconde (8, à l'atelier).
 // Le résumé pose la scène de la fiche (contenus/balance.js) et sa question, sans la réponse.
 export const RESUMES = {
   balance1: "Sur un plateau de la balance, un sac fermé et trois billes. Sur l'autre, huit billes. La balance ne penche pas. Combien de billes dans le sac ? Trouve-le sans l'ouvrir.",
@@ -9,6 +10,7 @@ export const RESUMES = {
   balance5: "La balance penche : deux sacs identiques et trois billes pèsent moins que onze billes. Combien de billes peut-il y avoir dans un sac ? Attention, il y a plus d'une bonne réponse, et il te les faut toutes.",
   balance6: "Un sac rouge et un sac bleu contiennent dix billes à eux deux. Le rouge en a deux de plus que le bleu. Un seul de ces indices ne suffit pas. Avec les deux, peux-tu dire ce que cache chaque sac ?",
   balance7: "Deux nombres cachés, deux indices. Sur le quadrillage, chaque indice devient une droite : tous les couples de nombres qui lui obéissent. Que te dit le point où les deux droites se croisent ?",
+  balance8: "Un nombre multiplié par lui-même donne 9. Tu penses à 3, mais un autre nombre marche aussi. Et quand le résultat vaut 0, ou −4, combien de nombres font l'affaire ? Mène l'enquête.",
 };
 
 export const PICTOS = {
@@ -26,4 +28,6 @@ export const PICTOS = {
   balance6: '<path class="p" d="M2 20.5q-1.5-7 3.5-10.5h1q5 3.5 3.5 10.5Z"/><path class="t" d="M4.5 10 3.8 7.5h4.4L7.5 10"/><path class="c" d="M14 20.5q-1.5-7 3.5-10.5h1q5 3.5 3.5 10.5Z"/><path class="t" d="M16.5 10l-.7-2.5h4.4l-.7 2.5"/>',
   // Deux droites qui se croisent, et leur point commun.
   balance7: '<path class="t" d="M2.5 2.5v19h19"/><path class="t" d="M3 19 21 5M3 7l18 12"/><circle class="p" cx="12" cy="12" r="2.8"/>',
+  // Le fléau sur son pied : un carré quadrillé d'un côté, un carré de même taille de l'autre.
+  balance8: '<path class="t" d="M1.5 15h21"/><path class="e" d="M12 15l-3.5 6h7Z"/><rect class="p" x="3" y="8" width="7" height="7"/><path class="t" d="M6.5 8v7M3 11.5h7"/><rect class="c" x="14" y="8" width="7" height="7"/>',
 };

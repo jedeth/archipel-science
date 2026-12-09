@@ -7,7 +7,7 @@ import { FIGURES, DEGRADES } from "./figures.js";
 import { LIGNES, EPISODE } from "../carte/episodes.js";
 import { REGIONS, ilesDeLaRegion } from "../carte/monde.js";
 import { LIGNES_DE_L_OCEAN } from "../carte/lignes-de-l-ocean.js";
-import { FICHES_DU_COLLEGE } from "../episodes/moule/moule.js";
+import { FICHES_DU_COLLEGE, FICHES_DU_LYCEE } from "../episodes/moule/moule.js";
 import {
   ILE, ARCHIPEL, NIVEAUX, NOMBRE_DE_CARTES, NOMS_DES_ETATS, estDansLeJeu, onYJoue, etatDeLIle, etapesDeLIle, cartesDeLIle, carteDeLEtape,
   formeDeLaCarte, cartesGagnees, bilanDesIles, archipelsDeLaMer, mersDeLOcean, compter, melanger,
@@ -57,13 +57,13 @@ describe("le catalogue", () => {
     for (const ile of ilesDeLaRegion("formes")) expect(ile.nom, ile.cle).toBe(ILE[ile.cle].nom);
   });
 
-  it("l'étoile de l'océan suit les étapes qui se jouent : on joue sur les trente-huit îles", () => {
+  it("l'étoile de l'océan suit les étapes qui se jouent : on joue sur les trente-neuf îles", () => {
     // Depuis le 4 décembre 2026, toutes les îles sont sur la carte, et chacune a au moins
     // une étape à jouer : ses étapes « dès le primaire ». Les deux autres états (dessinée
     // sans rien à jouer, en préparation) restent prévus pour les îles encore dans la brume.
-    expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(38);
+    expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(39);   // 38, puis « La boîte noire » (8 décembre 2026)
     // Les six îles sans étape du primaire (6 décembre 2026) sont dessinées, rien à y jouer.
-    expect(ILES.filter((i) => etatDeLIle(i.cle) === "dessinee").map((i) => i.cle)).toEqual(["pente", "roue", "boite", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"]);
+    expect(ILES.filter((i) => etatDeLIle(i.cle) === "dessinee").map((i) => i.cle)).toEqual(["pente", "roue", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"]);
     expect(ILES.filter((i) => etatDeLIle(i.cle) === "preparation")).toHaveLength(0);
     // Quelques cas.
     expect(etatDeLIle("air")).toBe("jouable");       // onze étapes sur douze
@@ -82,8 +82,9 @@ describe("le catalogue", () => {
       expect(ligne.episodes.map((e) => e.titre), cle).toEqual(ILE[cle].etapes.map((e) => e.titre));
       // Et l'océan dit bien lesquelles se jouent : les étapes du primaire, celles qui ont une
       // carte, et sur les Nombres celles du collège aussi depuis le 10 décembre 2026. Ce sont
-      // toujours les premières du sentier de ces îles-là.
-      const duPrimaire = { zero: 7, recette: 8, briques: 8, geants: 8, racine: 8, parts: 8, compas: 6, plein: 6, tresor: 2 }[cle];
+      // toujours les premières du sentier de ces îles-là. Depuis le 8 décembre 2026, celles de seconde
+      // qui ont leur fiche suivent : zero8, zero9, racine9 et recette9, à l'atelier des réels.
+      const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 8, racine: 9, parts: 8, compas: 6, plein: 6, tresor: 2 }[cle];
       const construites = Array.from({ length: duPrimaire }, (_, i) => cle + (i + 1));
       expect(etapesDeLIle(cle).filter((e) => e.construite).map((e) => e.nom), cle).toEqual(construites);
       expect(bilanDesIles([cle])).toMatchObject({ iles: 1, dansLeJeu: 1, construites: construites.length });
@@ -122,24 +123,26 @@ describe("le catalogue", () => {
 });
 
 describe("les étapes", () => {
-  it("compte 388 étapes sur les dernières îles, dont 106 se jouent", () => {
+  it("compte 388 étapes sur les dernières îles, dont 118 se jouent", () => {
     const dernieres = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
     // 106 : 63 du primaire, et les 43 du collège qui ont leur fiche (6, 7, 9 et 10 décembre 2026 : les quatre de « Le chaud et le froid », les douze du circuit, de l'aimant et du rayon, les sept du tri et du cœur de l'atome ; 11 décembre : les cinq de la balance).
-    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 388, construites: 106, cartes: 198 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
+    // 108 depuis le 8 décembre 2026 : boite1 et boite2, les deux premières étapes du lycée, à l'atelier ;
+    // 115 le soir même, avec les sept autres de l'île ; 118 avec balance8, robot11 et robot12, de seconde.
+    expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 388, construites: 118, cartes: 198 });   // « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
   });
 
-  it("compte 540 étapes sur les îles du jeu, dont 234 se jouent", () => {
+  it("compte 540 étapes sur les îles du jeu, dont 250 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 234, cartes: 286 });
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 250, cartes: 286 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
     const etapes = etapesDeLIle("balance");
     expect(etapes.map((e) => e.nom)).toEqual(["balance1", "balance2", "balance3", "balance4", "balance5", "balance6", "balance7", "balance8", "balance9"]);
     expect(etapes[1]).toMatchObject({ nom: "balance2", titre: "La même chose des deux côtés", notion: "résoudre ax + b = c", niveau: "P", construite: true });
-    expect(etapes.filter((e) => e.construite).map((e) => e.nom)).toEqual(["balance1", "balance2", "balance3", "balance4", "balance5", "balance6", "balance7"]);   // le collège depuis le 11 décembre 2026
+    expect(etapes.filter((e) => e.construite).map((e) => e.nom)).toEqual(["balance1", "balance2", "balance3", "balance4", "balance5", "balance6", "balance7", "balance8"]);   // le collège depuis le 11 décembre 2026, balance8 (seconde) depuis le 8
   });
 
   it("une île passée de l'océan à la carte garde les mêmes noms d'étapes, la notion et le niveau", () => {
@@ -282,8 +285,8 @@ describe("les cartes", () => {
     expect(new Set(duLycee.filter((c) => c.ile === "boite").map((c) => c.forme)).size).toBe(9);
     expect(new Set(cartesDeLIle("tambour").map((c) => c.forme)).size).toBe(7);
     for (const carte of duLycee) {
-      // L'étape reste en construction : une carte du lycée ne fait pas jouer son étape.
-      expect(etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape).construite, carte.etape).toBe(false);
+      // Une carte du lycée ne fait pas jouer son étape : il faut sa fiche, inscrite dans FICHES_DU_LYCEE (8 décembre 2026).
+      expect(etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape).construite, carte.etape).toBe(FICHES_DU_LYCEE.includes(carte.etape));
       // La pastille : toujours, datée (un nombre), ou marquée « à vérifier » ; 180 signes au plus.
       expect(carte.pastille, carte.etape).toMatch(/\d|à vérifier/);
       expect(carte.pastille.length, carte.etape).toBeLessThanOrEqual(190);
@@ -313,7 +316,7 @@ describe("les cartes", () => {
     expect(cartesGagnees([])).toEqual([]);
     expect(cartesGagnees(["ep1", "air1", "parts2"])).toEqual(["parts2", "air1"]);
     expect(bilanDesIles(["air", "parts"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 20, construites: 19, cartes: 19, gagnees: 1 });   // 11 cartes sur l'air depuis le 5 décembre 2026, 11 étapes jouables depuis le 8, les 8 des parts depuis le 10
-    expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 21, construites: 18, cartes: 19, gagnees: 1 });   // 2 cartes du primaire et 5 du collège sur la balance, toutes jouables depuis le 11 décembre 2026
+    expect(bilanDesIles(["air", "balance"], ["air1"])).toEqual({ iles: 2, dansLeJeu: 2, etapes: 21, construites: 19, cartes: 19, gagnees: 1 });   // 2 cartes du primaire et 5 du collège sur la balance, toutes jouables depuis le 11 décembre 2026 ; et balance8, de seconde, depuis le 8
   });
 });
 

@@ -21,22 +21,29 @@
     droites  : deux droites sur un quadrillage ; le curseur choisit x, un point monte sur
                chacune. Elles se croisent (une solution), sont parallèles (aucune), ou n'en
                font qu'une (une infinité).
+  Et un sixième mode, pour l'étape du lycée (balance8, 8 décembre 2026) :
+    carre    : x² = a. Sur un plateau, un carré de côté x, quadrillé : son aire est x² ; sur
+               l'autre, un carré d'aire a. Le curseur choisit x, de −4 à 4 : le côté d'un carré
+               se mesure sans signe, son aire est la même pour 3 et pour −3. Chaque x LÂCHÉ où la
+               balance est droite est une solution trouvée. Pour a = −4, l'autre plateau attend un
+               poids négatif, qui n'existe pas : la balance ne se redresse jamais.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, auCran, texteAuHalo } from "./commun.js";
 import { relatif } from "./nombres.js";
 
-const MODES = ["equation", "phrases", "penchee", "systeme", "droites"];
-const REGLAGES = { equation: ["pesee"], phrases: ["enigme"], penchee: ["inegalite"], systeme: ["enquete"], droites: ["croisement"] };
-const DEFAUTS = { equation: { pesee: 1 }, phrases: { enigme: 1 }, penchee: { inegalite: 1 }, systeme: { enquete: 1 }, droites: { croisement: 1 } };
-const BORNES = { pesee: [1, 7], enigme: [1, 3], inegalite: [1, 3], enquete: [1, 3], croisement: [1, 5] };
+const MODES = ["equation", "phrases", "penchee", "systeme", "droites", "carre"];
+const REGLAGES = { equation: ["pesee"], phrases: ["enigme"], penchee: ["inegalite"], systeme: ["enquete"], droites: ["croisement"], carre: ["carre"] };
+const DEFAUTS = { equation: { pesee: 1 }, phrases: { enigme: 1 }, penchee: { inegalite: 1 }, systeme: { enquete: 1 }, droites: { croisement: 1 }, carre: { carre: 9 } };
+const BORNES = { pesee: [1, 7], enigme: [1, 3], inegalite: [1, 3], enquete: [1, 3], croisement: [1, 5], carre: [-9, 16] };
 const VALEURS = {
   pesee: [{ nom: "au départ", valeur: 1 }, { nom: "− 1 sac", valeur: 2 }, { nom: "− 2 billes", valeur: 3 }, { nom: "÷ 2", valeur: 4 }],
   enigme: [{ nom: "double + 7", valeur: 1 }, { nom: "triple + 5", valeur: 3 }, { nom: "dans dix ans", valeur: 2 }],
   inegalite: [{ nom: "2x + 3 < 11", valeur: 1 }, { nom: "3x + 1 < 14", valeur: 2 }, { nom: "−2x < 6", valeur: 3 }],
   enquete: [{ nom: "deux sacs", valeur: 1 }, { nom: "10 têtes", valeur: 2 }, { nom: "12 têtes", valeur: 3 }],
   croisement: [{ nom: "se croisent", valeur: 1 }, { nom: "parallèles", valeur: 2 }, { nom: "confondues", valeur: 3 }],
+  carre: [{ nom: "x² = 9", valeur: 9 }, { nom: "x² = 0", valeur: 0 }, { nom: "x² = −4", valeur: -4 }, { nom: "x² = 2", valeur: 2 }],
 };
-const MESURABLES = { equation: ["x", "ecart", "equilibre"], phrases: ["x", "egal"], penchee: ["x", "vrai", "trouvees"], systeme: ["inconnue", "second"], droites: ["x", "ecart", "croise"] };
+const MESURABLES = { equation: ["x", "ecart", "equilibre"], phrases: ["x", "egal"], penchee: ["x", "vrai", "trouvees"], systeme: ["inconnue", "second"], droites: ["x", "ecart", "croise"], carre: ["x", "ecart", "equilibre", "trouvees"] };
 
 // ---- Les données des modes ------------------------------------------------------------
 // Les pesées : [sacs, billes] à gauche, [sacs, billes] à droite. 1 à 4 : les lignes du calcul
@@ -79,6 +86,7 @@ function etendue(r, mode) {
   if (mode === "phrases") return { de: ENIGMES[r.enigme].min, a: ENIGMES[r.enigme].max, pas: 1 };
   if (mode === "penchee") return { de: INEGALITES[r.inegalite].min, a: INEGALITES[r.inegalite].max, pas: 1 };
   if (mode === "systeme") { const E = ENQUETES[r.enquete]; return { de: 0, a: E.sacs ? E.total : E.tetes, pas: 1 }; }
+  if (mode === "carre") return { de: -4, a: 4, pas: 0.5 };
   return { de: 0, a: CROISEMENTS[r.croisement].max, pas: 0.5 };
 }
 const crans = ({ de, a, pas }) => Math.round((a - de) / pas);
@@ -88,6 +96,8 @@ export function valeurDuCurseur(r, mode, s) {
 }
 export const sDeLaValeur = (r, mode, v) => { const e = etendue(r, mode); return (v - e.de) / (e.a - e.de); };
 const nb = (v) => relatif(v, Number.isInteger(v) ? 0 : 1);
+// Un nombre avec ses décimales utiles, deux au plus : 6,25 reste 6,25.
+const nb2 = (v) => relatif(v, Number.isInteger(v) ? 0 : Number.isInteger(Math.round(v * 1e6) / 1e5) ? 1 : 2);
 const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
 // L'inclinaison du fléau : positive quand la gauche est la plus lourde (elle descend).
 export const inclinaison = (ecart) => Math.max(-0.2, Math.min(0.2, ecart * 0.05));
@@ -120,6 +130,16 @@ function mesures(r, mode, s, etat = {}) {
     return { inconnue: lapins, autre: poules, pattes, second, jauge: null,
       lignes: [E.tetes + " têtes, " + E.pattes + " pattes", pluriel(lapins, "lapin") + ", " + pluriel(poules, "poule"), pattes + " pattes" + (second ? " : c'est ça" : pattes < E.pattes ? " : pas assez" : " : trop")] };
   }
+  if (mode === "carre") {
+    // x² = a : la balance compare l'aire du carré de côté x et le nombre a.
+    const a = r.carre, carre = x * x, ecart = carre - a, equilibre = ecart === 0 ? 1 : 0;
+    const trouvees = Object.values(etat.vus ?? {}).filter(Boolean).length;
+    const ecrit = (x < 0 ? "(" + nb2(x) + ")" : nb2(x)) + "² = " + nb2(carre);
+    let verdict = equilibre ? "la balance est droite" : ecart > 0 ? "trop lourd : x² > " + nb2(a) : "trop léger : x² < " + nb2(a);
+    if (a < 0) verdict = "x² ≥ 0 > " + nb2(a) + " : jamais droite";
+    if (trouvees > 0) verdict += " · " + pluriel(trouvees, "trouvée");
+    return { x, carre, ecart, equilibre, trouvees, jauge: null, lignes: ["x² = " + nb2(a), "x = " + nb2(x) + " : " + ecrit, verdict] };
+  }
   // droites
   const C = CROISEMENTS[r.croisement], [[m1, p1], [m2, p2]] = C.d, y1 = m1 * x + p1, y2 = m2 * x + p2, ecart = Math.abs(y1 - y2), croise = ecart < 1e-9 ? 1 : 0;
   const memes = m1 === m2 && p1 === p2, paralleles = m1 === m2 && !memes;
@@ -136,15 +156,18 @@ function geometrie(r, mode) {
 function ajuster(r, mode, s) { return auCran(s, crans(etendue(r, mode))); }
 
 // ---- Ce qui vit entre deux images : les essais marqués, le fléau qui bascule doucement ----
-function etatDeDepart() { return { vus: {}, angle: null, angle2: null }; }
+function etatDeDepart() { return { vus: {}, angle: null, angle2: null, touche: false }; }
 function ciblesDuFleau(r, mode, m) {
-  if (mode === "equation") return [inclinaison(m.ecart), 0];
+  if (mode === "equation" || mode === "carre") return [inclinaison(m.ecart), 0];
   if (mode === "penchee") return [inclinaison(m.gauche - INEGALITES[r.inegalite].c), 0];
   if (mode === "systeme" && ENQUETES[r.enquete].sacs) return [0, inclinaison(m.autre - m.inconnue - ENQUETES[r.enquete].ecart)];
   return [0, 0];
 }
-function avancer(etat, dt, { r, mode, m }) {
+function avancer(etat, dt, { r, mode, m, tenu }) {
   if (mode === "penchee") etat.vus[m.x] = m.vrai === 1;
+  // Le carré : une solution ne compte qu'au LÂCHER du curseur, après l'avoir touché une fois,
+  // pour que traîner de −4 à 4 ne trouve pas tout d'un coup.
+  if (mode === "carre") { if (tenu) etat.touche = true; else if (etat.touche) etat.vus[m.x] = m.equilibre === 1; }
   const [a, b] = ciblesDuFleau(r, mode, m), k = Math.min(1, dt / 120);
   etat.angle = etat.angle === null || etat.angle === undefined ? a : etat.angle + (a - etat.angle) * k;
   etat.angle2 = etat.angle2 === null || etat.angle2 === undefined ? b : etat.angle2 + (b - etat.angle2) * k;
@@ -183,8 +206,26 @@ function sac(ctx, x, y, teinte, texte) {
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 10px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(texte, x, y - 6);
   ctx.restore();
 }
-// Ce qu'il y a sur un plateau : les sacs d'abord, puis les billes en rangées égales.
-function garnir(ctx, cx, y, largeur, { sacs = [], billes = 0 }) {
+// Un carré posé sur un plateau (le mode carre) : « cote » en pixels, quadrillé d'un trait par
+// unité (13 pixels), pour qu'on voie son aire ; ou, « negatif », une place vide en tirets rouges.
+const UNITE = 13;
+function tuile(ctx, cx, y, { cote = 0, teinte, texte = "", negatif = false }) {
+  ctx.save();
+  if (negatif) {
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 2; ctx.strokeRect(cx - 17, y - 34, 34, 34); ctx.setLineDash([]);
+    ctx.fillStyle = COULEURS.rouge; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(texte, cx, y - 12);
+  } else if (cote > 0) {
+    ctx.fillStyle = teinte; ctx.fillRect(cx - cote / 2, y - cote, cote, cote);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.7)"; ctx.lineWidth = 1;
+    for (let k = UNITE; k < cote - 0.5; k += UNITE) { ctx.beginPath(); ctx.moveTo(cx - cote / 2 + k, y - cote); ctx.lineTo(cx - cote / 2 + k, y); ctx.moveTo(cx - cote / 2, y - k); ctx.lineTo(cx + cote / 2, y - k); ctx.stroke(); }
+    ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.6; ctx.strokeRect(cx - cote / 2, y - cote, cote, cote);
+  }
+  ctx.restore();
+  if (!negatif && texte) texteAuHalo(ctx, texte, cx, y - cote - 6, { gras: true, taille: 11 });
+}
+// Ce qu'il y a sur un plateau : un carré (mode carre), ou les sacs d'abord, puis les billes en rangées égales.
+function garnir(ctx, cx, y, largeur, { sacs = [], billes = 0, carre = null }) {
+  if (carre) { tuile(ctx, cx, y, carre); return; }
   const place = 22, pas = 10.5, ecart = sacs.length > 0 && billes > 0 ? 4 : 0;
   const parRangeeMax = Math.max(1, Math.floor((largeur - 8 - sacs.length * place - ecart) / pas));
   const rangees = Math.max(1, Math.ceil(billes / parRangeeMax)), parRangee = billes > 0 ? Math.ceil(billes / rangees) : 0;
@@ -199,7 +240,8 @@ function garnir(ctx, cx, y, largeur, { sacs = [], billes = 0 }) {
   ctx.restore();
 }
 // La balance : le pied, deux plateaux suspendus qui restent à plat, le fléau penché de « angle ».
-function balance(ctx, cx, cy, demi, largeur, angle, gauche, droite, pied = 76) {
+// « suspente » : la hauteur des ficelles, du bout du fléau au plateau (plus longue pour les carrés).
+function balance(ctx, cx, cy, demi, largeur, angle, gauche, droite, pied = 76, suspente = 30) {
   const dx = Math.cos(angle) * demi, dy = Math.sin(angle) * demi;
   const bouts = [[{ x: cx - dx, y: cy + dy }, gauche], [{ x: cx + dx, y: cy - dy }, droite]];
   ctx.save();
@@ -207,7 +249,7 @@ function balance(ctx, cx, cy, demi, largeur, angle, gauche, droite, pied = 76) {
   ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + pied); ctx.stroke();
   ctx.fillStyle = "#d9d5cb"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 26, cy + pied + 8); ctx.lineTo(cx - 16, cy + pied); ctx.lineTo(cx + 16, cy + pied); ctx.lineTo(cx + 26, cy + pied + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
   for (const [bout, contenu] of bouts) {
-    const py = bout.y + 30;
+    const py = bout.y + suspente;
     ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bout.x - largeur / 2 + 6, py); ctx.lineTo(bout.x, bout.y); ctx.lineTo(bout.x + largeur / 2 - 6, py); ctx.stroke();
     ctx.strokeStyle = ENCRE; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bout.x - largeur / 2, py); ctx.lineTo(bout.x + largeur / 2, py); ctx.stroke();
     garnir(ctx, bout.x, py - 2, largeur, contenu);
@@ -305,7 +347,7 @@ function dessiner(ctx, g, m, o) {
       texteAuHalo(ctx, "il en faut " + E.pattes, 160, 208, { taille: 11, teinte: ENCRE_DOUCE });
     }
     glissiere(ctx, g, o.s, accent, e);
-  } else {
+  } else if (mode === "droites") {
     const C = CROISEMENTS[r.croisement], Q = QUADRILLAGE, n = C.max, c = Q.taille / n, X = (v) => Q.x + v * c, Y = (v) => Q.y - v * c;
     const [[m1, p1], [m2, p2]] = C.d, memes = m1 === m2 && p1 === p2;
     ctx.save();
@@ -331,6 +373,16 @@ function dessiner(ctx, g, m, o) {
     texteAuHalo(ctx, C.ecrits[0], Q.x + Q.taille + 8, 112, { gras: true, alignement: "left", teinte: accent });
     texteAuHalo(ctx, C.ecrits[1], Q.x + Q.taille + 8, 134, { gras: true, alignement: "left", teinte: SECONDE });
     glissiere(ctx, g, o.s, accent, { ...e, etiquettes: false });
+  } else if (mode === "carre") {
+    // À gauche, le carré de côté x (le côté se mesure sans signe) ; à droite, un carré d'aire a.
+    // Les aires s'écrivent dans les légendes, pas au-dessus des carrés : elles s'y mêlaient aux ficelles.
+    const a = r.carre, gauche = { carre: { cote: UNITE * Math.abs(m.x), teinte: accent } };
+    const droite = { carre: a < 0 ? { negatif: true, texte: nb2(a) } : { cote: UNITE * Math.sqrt(a), teinte: BILLE } };
+    // Des suspentes de 60 pixels : un carré de côté 4 en mesure 52, il ne doit pas toucher le fléau.
+    balance(ctx, 160, 92, 88, 130, angle, gauche, droite, 94, 60);
+    texteAuHalo(ctx, "côté " + nb2(Math.abs(m.x)) + " : aire " + nb2(m.carre), 72, 214, { taille: 10, teinte: ENCRE_DOUCE });
+    texteAuHalo(ctx, a < 0 ? "un poids négatif ?" : "un carré d'aire " + nb2(a), 248, 214, { taille: 10, teinte: a < 0 ? COULEURS.rouge : ENCRE_DOUCE });
+    glissiere(ctx, g, o.s, accent, { ...e, marques: etat.vus });
   }
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
@@ -338,5 +390,6 @@ function dessiner(ctx, g, m, o) {
 export const BALANCE = {
   monde: "balance", nom: "le monde de la balance",
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
-  regler: reglages, mesures, geometrie, ajuster, etatDeDepart, avancer, refaire: ["inegalite"], dessiner,
+  // Changer d'inéquation ou de carré efface les essais marqués.
+  regler: reglages, mesures, geometrie, ajuster, etatDeDepart, avancer, refaire: ["inegalite", "carre"], dessiner,
 };

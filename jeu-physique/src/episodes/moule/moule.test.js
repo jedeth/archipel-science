@@ -1,7 +1,7 @@
 // Essais du moule : les règles d'une étape écrite en données (moule.js).
 import { describe, it, expect } from "vitest";
 import {
-  SUR_MESURE, ETAPES_DU_MOULE, FICHES_DU_COLLEGE, estDuMoule, ileDeLEtape, etapeSuivante,
+  SUR_MESURE, ETAPES_DU_MOULE, FICHES_DU_COLLEGE, FICHES_DU_LYCEE, estDuMoule, ileDeLEtape, etapeSuivante,
   lireLeNombre, ecrireLeNombre, jugerLeDefi,
   controlerLeDessin, controlerLaFigure, controlerLeDefi, controlerLEtape,
 } from "./moule.js";
@@ -13,7 +13,18 @@ describe("les étapes du moule", () => {
     expect(CARTES).toHaveLength(286);   // 106 du primaire, 155 du collège, 25 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13)
     expect(SUR_MESURE).toHaveLength(6);
     expect(FICHES_DU_COLLEGE).toHaveLength(72);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre)
-    expect(ETAPES_DU_MOULE).toHaveLength(172);
+    // Le prototype du lycée (boite1, boite2), puis toute l'île le soir même (8 décembre 2026), puis
+    // sept étapes de seconde d'autres îles : les réels, la balance, la logique.
+    expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+      "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(188);
+    expect(estDuMoule("boite1")).toBe(true);
+    expect(estDuMoule("boite9")).toBe(true);
+    expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
+    expect(estDuMoule("balance9")).toBe(false);    // une étape du lycée sans fiche
+    expect(etapeSuivante("boite1").etape).toBe("boite2");
+    expect(etapeSuivante("boite2").etape).toBe("boite3");
+    expect(etapeSuivante("boite9")).toBeNull();
     expect(estDuMoule("zero1")).toBe(true);
     expect(estDuMoule("parts1")).toBe(false);
     expect(estDuMoule("air1")).toBe(false);
@@ -36,9 +47,10 @@ describe("les étapes du moule", () => {
 
   it("l'étape suivante est la prochaine étape de l'île qui se joue", () => {
     expect(etapeSuivante("zero1").etape).toBe("zero2");
-    expect(etapeSuivante("robot5")).toBeNull();    // robot6 est du collège, sans fiche
+    expect(etapeSuivante("robot5").etape).toBe("robot11");   // robot6 à robot10, du collège, sans fiche ; robot11 (seconde) se joue
     expect(etapeSuivante("balance2").etape).toBe("balance3");   // la balance au collège (11 décembre 2026)
-    expect(etapeSuivante("balance7")).toBeNull();  // balance8 et balance9 sont du lycée
+    expect(etapeSuivante("balance7").etape).toBe("balance8");   // balance8, de seconde, depuis le 8 décembre 2026
+    expect(etapeSuivante("balance8")).toBeNull();  // balance9, du lycée, sans fiche
     // Sur « Pousser, tirer », les six étapes du collège ont leur fiche : 1, 2, 3, 5, 6, 7, 8, 10 ; 4, 9 et 11 sont du lycée.
     expect(etapeSuivante("pousser1").etape).toBe("pousser2");
     expect(etapeSuivante("pousser2").etape).toBe("pousser3");
@@ -78,7 +90,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("tri11")).toBeNull();
     expect(etapeSuivante("parts5").etape).toBe("parts6");   // les Nombres au collège
     expect(etapeSuivante("zero4").etape).toBe("zero5");
-    expect(etapeSuivante("racine8")).toBeNull();
+    expect(etapeSuivante("racine8").etape).toBe("racine9");   // racine9, de seconde, depuis le 8 décembre 2026
+    expect(etapeSuivante("racine9")).toBeNull();
     expect(etapeSuivante("robot6")).toBeNull();    // une étape qui ne se joue pas n'a pas de suite
   });
 });

@@ -11,6 +11,8 @@
   fiche de données, rangée dans contenus/<île>.js. Les écrans de ce dossier la jouent.
   Depuis le 6 décembre 2026, le même moule joue aussi les étapes du collège qui ont leur
   fiche (FICHES_DU_COLLEGE, ci-dessous) : même déroulé, ton pour un élève de 11 à 15 ans.
+  Depuis le 8 décembre 2026, il joue aussi les étapes du lycée qui ont leur fiche
+  (FICHES_DU_LYCEE) : toutes à l'atelier, sur décision de Jérôme.
 
   LE DÉROULÉ, le même que sur les parts (voir MOULE.md, à la racine du dépôt) :
     1. la scène      : une situation, une question, un PARI ; puis un à trois GESTES qui
@@ -54,11 +56,24 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "racine5", "racine6", "racine7", "racine8",
   "balance3", "balance4", "balance5", "balance6", "balance7"];
 
+// LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
+// dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
+// les étapes du lycée se jouent dans un ATELIER (ATELIER.md). Les deux premières sont le
+// prototype de « La boîte noire », dans le monde des fonctions (src/ateliers/mondes/fonctions.js) ;
+// Jérôme a validé la forme et les sept autres ont suivi le soir même : l'île entière se joue.
+// Le même jour, sept étapes de seconde d'autres îles ont suivi, dans deux mondes neufs : celui des
+// réels (src/ateliers/mondes/reels.js : zero8, zero9, racine9, recette9) et celui de la logique
+// (src/ateliers/mondes/logique.js : robot11, robot12) ; balance8 se joue dans le monde de la balance.
+// contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
+export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"];
+
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
-// épisode à elles), et les étapes du collège qui ont leur fiche.
+// épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.
 export const ETAPES_DU_MOULE = [
   ...DU_PRIMAIRE.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom)),
   ...FICHES_DU_COLLEGE,
+  ...FICHES_DU_LYCEE,
 ];
 
 // Les étapes qui se jouent, par le moule ou par un épisode à elles.

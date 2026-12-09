@@ -1438,3 +1438,111 @@ fusionnée dans `main` (`abf44eb`), les 700 essais passent, le conteneur est rec
 site en ligne porte les en-têtes. Un essai raté, fait exprès depuis le serveur, est noté avec une
 adresse publique : la limite vise bien chaque visiteur, pas l'adresse de Docker. Chacun retape
 son mot de passe une fois ; les appareils restent de confiance.
+
+## 51. Le 8 décembre 2026 : compléter les îles de seconde, le prototype de « La boîte noire »
+
+Jérôme a demandé de comparer la seconde au programme officiel. La comparaison est faite, en
+maths (programme de 2026) et en physique-chimie (2019) : `COUVERTURE-SECONDE.md` (branche
+`couverture-seconde`) et une page à part. Jérôme a précisé le cap : « suivre la logique que l'on
+construira ensemble avec un **lien souple** aux programmes ». Le programme est donc une liste de
+contrôle : une notion oubliée devient une étape à proposer, pas une obligation. Le but :
+**compléter les îles de seconde** en maths, physique et chimie, pour entraîner Côme dans un
+second temps.
+
+Trois choix de Jérôme : **un atelier partout** au lycée ; commencer par **« La boîte noire »**,
+avec un prototype de deux étapes à valider sur photos avant le reste de l'île ; garder la
+comparaison comme référence dans le dépôt.
+
+**Le prototype** (branche `boite-noire-ateliers`) : un monde neuf, le monde des fonctions
+(`ATELIER.md` § 3 octies), et les deux premières fiches du lycée (`MOULE.md` § 9).
+« La machine à nombres » fait chercher l'antécédent de 21 à une boîte fermée, puis montre une
+boîte qui rend deux fois 9. « Le portrait de la machine » fait poser les points jusqu'à voir la
+courbe, puis lire une image et des antécédents sur une machine sans recette (Dirichlet, 1837).
+Le vérificateur dit « Tout est bon », et `jouer_moule.py` joue les deux étapes jusqu'au bout.
+Un banc Playwright traîne la vraie glissière : trois essais lâchés font trois colonnes, 9 rate
+et 10 réussit. Dix points dessinent le bol. Les photos sont lues ; une étiquette qui mordait
+sur le compteur a été corrigée. Rien n'est en ligne.
+
+## 52. Le 8 décembre 2026, le soir : les sept autres étapes de « La boîte noire »
+
+Jérôme a validé le prototype : « oui, commite et pousse, puis fais les sept autres étapes ». Le
+prototype est poussé (`7dc2a02`), et l'île entière se joue maintenant sur la branche
+`boite-noire-ateliers` : neuf étapes, toutes des ateliers (`MOULE.md` § 9).
+
+Le monde des fonctions passe de deux modes à huit, et de trois machines à six (1/x, x³, √x,
+avec leur valeur interdite) : `croisement` (deux courbes, deux forfaits, et deux loupes pour voir
+que 1,4 n'est pas √2), `variations` (la balle, la randonnée, le tableau de flèches),
+`course` (√x, x², x³ de 0 à 2), `miroir` (le pli et le demi-tour), `signes` (le tableau de
+(x − 2)(x + 3), qui se remplit case par case, et la double barre du quotient), `modele` (des
+relevés de freinage et trois modèles à leur faire coller). Tout est dans `ATELIER.md` § 3 octies.
+Chaque « À refaire chez toi » se fait à la maison : des rectangles d'aire 12 découpés aux
+ciseaux, une feuille pliée au feutre, une balle de tennis filmée au ralenti contre un mur.
+
+Vérifié : 3 152 essais passent, le vérificateur dit « Tout est bon », `jouer_moule.py` joue les
+neuf étapes jusqu'au bout sans erreur. Un banc Playwright joue boite3 à boite9 comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (35 minutes au lieu
+de 40, 1,4 s au lieu de 1,5, x² + x au lieu de 1/x, la proportion au lieu du carré, 75 km/h au
+lieu de 70) et accepte la bonne. Les photos sont lues. Corrigé en les lisant : la seconde courbe
+passe en cuivre (f et g se confondaient), l'étiquette d'une courbe se place selon laquelle est
+au-dessus, le tableau de flèches descend sous les nombres de l'axe, une étiquette de point évite
+l'axe vertical et les nombres de l'axe horizontal, une distance s'écrit avec deux décimales au
+plus. Rien n'est en ligne ; la branche est à fusionner par Jérôme.
+
+## 53. Le 8 décembre 2026, plus tard : sept étapes de seconde sur d'autres îles
+
+Jérôme : « oui, passe aux autres îles de seconde en maths ». Sept étapes de seconde avaient
+déjà leur carte (lot 3) : elles ont maintenant leur fiche et se jouent, toutes à l'atelier, sur
+la branche `seconde-maths-ateliers` (partie de `boite-noire-ateliers`). `MOULE.md` § 9 les
+raconte ; `ATELIER.md` § 3 nonies décrit les mondes.
+
+Deux mondes neufs, sans moteur ni courbe. **Le monde des réels** (`reels.js`) : la droite des
+nombres et ses intervalles, avec une loupe sur le bord exclu (zero8) ; la distance |x − 5| et
+ses deux bords (zero9) ; la division de 1 par q posée chiffre après chiffre, avec la rangée des
+restes possibles, puis douze nombres à ranger dans ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ (racine9) ; trois barres
+pour une hausse puis une remise, et treize pour des hausses à la suite (recette9). **Le monde de
+la logique** (`logique.js`) : une classe de vingt et deux ronds de Venn où chaque élève lâché
+prend sa place (robot11) ; des phrases « pour tout » et « il existe », et des cases qui
+deviennent vertes ou rouges, jusqu'au 41 × 41 d'Euler (robot12). Et un mode de plus pour **la
+balance** : `carre`, un carré quadrillé de côté x contre un carré d'aire a (balance8 : x² = 9,
+0, −4, 2).
+
+Vérifié : 3 169 essais passent (les mondes, chacun de leurs réglages, les fiches), le
+vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées jusqu'au bout
+sans étape fautive. Un banc Playwright joue les sept étapes comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (−1,5 au lieu de
+−2, 4 et 6 au lieu de 3 et 7, cinq q sur six, 25 % au lieu de 20 %, 3 sans −3, quatre élèves sur
+cinq, 8 et 12 qui ne démolissent rien) et accepte la bonne ; les calculs et les choix sont
+justes ; aucune erreur dans la page. Les photos sont lues. Corrigé en les lisant :
+
+- **un réglage s'ouvre toujours sur sa première valeur**, quelle que soit la donnée de la fiche :
+  le geste 2 de zero8 annonçait [−2 ; 3[ et montrait [18 ; 22]. Les valeurs sont rangées pour que
+  la première soit celle de la fiche (zero8, zero9, balance8, robot11), et `contenus.test.js`
+  l'exige désormais pour le lycée. boite7 et boite8 disaient aussi une valeur que l'atelier
+  ne montrait pas (leur texte demande de la choisir) : la donnée et la description lue par un
+  lecteur d'écran (`alt`) disent maintenant ce qui s'affiche. air9 (collège, en ligne) a le même écart, sans gêne : son
+  texte part bien de « même taille » ; laissé tel quel ;
+- le crochet d'un intervalle barrait les nombres 18 et 22 : il descend moins ; « +∞ » tombait
+  sur le 5 : il passe au-dessus de la pointe ;
+- la glissière de la remise (0 à 60 %) écrivait un nombre tous les 2 : au-delà de 40 crans sur
+  plus de 20 unités, un nombre tous les 10 et un trait tous les 5 ;
+- la loupe garde la place du curseur, pas son nombre : partie de 2,5, elle montrait 3,5 puis
+  3,05, hors de l'intervalle. Ses fenêtres font maintenant tomber ce départ sur 2,9 puis 2,999 ;
+- « 1/1 = 1, » gardait une virgule sans chiffre derrière ;
+- la pastille « × 1,25 » mordait sur les barres : barres plus fines, plus écartées ;
+- les aires écrites au-dessus des carrés se mêlaient aux ficelles des plateaux : elles passent
+  dans la légende (« côté 2 : aire 4 ») ; et la place « −4 » en tirets traversait le fléau : les
+  ficelles du mode `carre` passent de 30 à 60 pixels ;
+- un nombre « ni pair ni multiple de 3 » se posait sur le nom du rond A : les places du dehors
+  évitent les noms.
+
+En passant : `depot-vivant.test.js` échouait une fois sur trois quand toute la suite tournait
+(le premier essai paie seul le chargement à froid du jeu, près de 4 s, plus de 5 sous charge) ;
+ce chargement se fait maintenant une fois avant les essais, avec un délai large.
+
+Restent, pour finir la seconde en maths : huit cartes à écrire (lot 5 : tresor7, tresor11,
+tresor12, compas12, des11, sondage9, python7, python12), leurs anecdotes à recouper, puis leurs
+fiches ; et quatorze étapes du collège que le parcours de seconde traverse sans fiche (tresor4 à
+6, compas10, roue1, sondage6 et 7, python2 à 6, robot8, pente1). Sur une île qui mêle les
+niveaux, la porte mène à la prochaine étape jouable : après robot5 (primaire), robot11.
+Cinq des sept cartes du lot 3 portent encore « (à vérifier) » dans leur pastille, que l'enfant
+lira en gagnant la carte. Rien n'est en ligne.

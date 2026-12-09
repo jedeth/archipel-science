@@ -10,6 +10,8 @@
     balance5 « La balance penchée »             : résoudre une inéquation ;
     balance6 « Deux inconnues, deux indices »   : un système de deux équations ;
     balance7 « Deux droites se croisent »       : le résoudre par le dessin.
+  Et une étape de la seconde (8 décembre 2026), au même atelier :
+    balance8 « Deux solutions, une ou zéro »    : l'équation x² = a.
 
   Le fil de l'île : une balance à deux plateaux, des sacs fermés et des billes toutes
   pareilles. Tant qu'on fait la même chose des deux côtés, la balance reste droite. On
@@ -78,6 +80,12 @@ const L_ENQUETE = { cle: "enquete", nom: "L'enquête" };
 const LES_DROITES = { cle: "croisement", nom: "Les droites" };
 // Le quadrillage commence à x = 44 : le curseur y part de zéro.
 const ZERO_DU_QUADRILLAGE = 44;
+
+// La glissière du carré (balance8) va de x = −4, à 40 pixels, à x = 4, à 280 pixels : 30 pixels
+// par unité. xDuCarre dit où poser le curseur pour une valeur de x.
+const xDuCarre = (v) => 40 + (v + 4) * 30;
+// Le réglage de l'équation s'ouvre sur x² = 0 (un réglage s'ouvre sur sa première valeur).
+const LE_CARRE = { cle: "carre", nom: "Le carré", valeurs: [["x² = 0", 0], ["x² = −4", -4], ["x² = 2", 2], ["x² = 9", 9]].map(([nom, valeur]) => ({ nom, valeur })) };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -692,6 +700,91 @@ export const ETAPES = {
       { mot: "La droite d'un indice", texte: "Tous les couples (x ; y) qui obéissent à y = x + 1 forment une droite : (0 ; 1), (1 ; 2), (2 ; 3) et une infinité d'autres. Un indice, une droite." },
       { mot: "Le point de croisement", texte: "Il obéit aux deux indices à la fois : c'est la solution du système. y = x + 1 et y = 3 − x se croisent en (1 ; 2)." },
       { mot: "Une, aucune, une infinité", texte: "Deux droites se croisent en un point (une solution), sont parallèles (aucune), ou n'en font qu'une (une infinité). Il n'y a pas d'autre cas." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance8: {
+    accroche: [
+      "Un nombre multiplié par lui-même donne 9. Tu penses à 3 : 3 × 3 = 9.",
+      "Sur la balance, un carré de côté x pèse x², son aire. En face, un carré d'aire 9.",
+      "Combien de nombres x redressent la balance ?",
+    ],
+    figure: atelier({ mode: "carre", carre: 9 }, { x: xDuCarre(1), alt: "Une balance : sur un plateau, un carré de côté x, quadrillé, d'aire x² ; sur l'autre, un carré d'aire 9. Une glissière choisit x, de −4 à 4." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un seul : 3" },
+        { id: "b", texte: "Deux : 3 et −3" },
+        { id: "c", texte: "Une infinité, avec les décimaux" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "(−3) × (−3) = 9 aussi : moins par moins donne plus. Glisse x jusqu'à −3 : le carré a le même côté, 3, et la même aire, 9. Deux nombres redressent la balance : 3 et −3.",
+        b: "Oui. 3 × 3 = 9 et (−3) × (−3) = 9. Le côté d'un carré se mesure sans signe : pour 3 comme pour −3, c'est un carré de 3 sur 3, d'aire 9. Deux solutions.",
+        c: "Les décimaux voisins ne marchent pas : 2,5² = 6,25 et 3,5² = 12,25. De chaque côté de zéro, le carré grandit avec son côté : il ne passe qu'une fois par 9. Deux solutions, 3 et −3.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Deux côtés pour 9",
+        figure: atelier({ mode: "carre", carre: 9 }, { x: xDuCarre(-2), alt: "La balance du carré, x = −2 : un carré de 2 sur 2, d'aire 4, face au carré d'aire 9." }),
+        texte: "Traîne x de −4 à 4 : le carré rétrécit jusqu'à rien, puis regrandit. Il pèse 9 deux fois, pour x = −3 et pour x = 3. On écrit : x² = 9 donne x = 3 ou x = −3, c'est-à-dire √9 ou −√9.",
+      },
+      {
+        bouton: "Et pour 0, et pour −4 ?",
+        figure: atelier({ mode: "carre", carre: 0 }, { x: xDuCarre(1), reglages: [LE_CARRE], alt: "La balance du carré, avec un réglage de l'équation : x² = 9, x² = 0, x² = −4 ou x² = 2." }),
+        texte: "x² = 0 : une seule solution, 0, car seul un carré de côté nul a une aire nulle. x² = −4 : aucune. Un carré n'est jamais négatif, et l'autre plateau attend un poids qui n'existe pas : la balance ne se redresse jamais.",
+      },
+      {
+        bouton: "Et pour 2 ?",
+        figure: atelier({ mode: "carre", carre: 2 }, { x: xDuCarre(1), alt: "La balance du carré face à un carré d'aire 2." }),
+        texte: "x² = 2 : la balance passe de « trop léger » à 1 à « trop lourd » à 1,5, sans se redresser sur un cran. La solution est entre les deux : √2 ≈ 1,414, et −√2 de l'autre côté. Elle existe, mais son écriture à virgule ne s'arrête pas.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice, cherche √2 sans la touche √, comme à Babylone : pars de 1,5, puis fais la moyenne de 1,5 et de 2 ÷ 1,5. Recommence avec le résultat. Au troisième tour, multiplie ton nombre par lui-même : tu dois trouver presque 2.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve toutes les solutions de x² = 9 : lâche la glissière sur chaque x qui redresse la balance.",
+        figure: atelier({ mode: "carre", carre: 9 }, { x: xDuCarre(0), objectif: { corps: "x", mesure: { cle: "trouvees", min: 2 } }, alt: "La balance du carré face au carré d'aire 9, et la glissière de x." }),
+        reussi: "Oui : 3 et −3. (−3)² = 9 comme 3² = 9 : deux solutions, √9 et −√9.",
+        rate: "Cherche le côté d'un carré d'aire 9, puis pense à son opposé.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une pierre tombe d'une falaise de 44 m. La durée t de sa chute, en secondes, vérifie t² = 2 × 44 ÷ 9,8, soit environ 9. Combien dure la chute ?",
+        attendu: 3,
+        unite: "s",
+        signe: true,
+        reussi: "Oui : t² = 9 donne t = 3 ou t = −3. Une durée n'est pas négative : on garde 3 s.",
+        rate: "Résous t² = 9, puis garde la solution qui a un sens pour une durée.",
+        indices: {
+          "-3": "−3 est bien une solution de t² = 9, mais une durée n'est jamais négative. On garde 3 s.",
+          "4.5": "Tu as divisé 9 par 2. On cherche le nombre qui, multiplié par lui-même, donne 9 : c'est 3.",
+          "9": "9, c'est t². La durée est le nombre dont le carré vaut 9 : 3 s.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Combien de solutions a l'équation x² = −4 ?",
+        figure: atelier({ mode: "carre", carre: -4 }, { x: xDuCarre(2), alt: "La balance du carré : en face, une place vide en tirets rouges, marquée −4." }),
+        reponses: [
+          { id: "a", texte: "Deux : 2 et −2" },
+          { id: "b", texte: "Une : −2" },
+          { id: "c", texte: "Aucune" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "2² = 4 et (−2)² = 4 aussi : jamais −4. Un nombre multiplié par lui-même donne un résultat positif ou nul. x² = −4 n'a aucune solution.",
+          b: "(−2)² = (−2) × (−2) = 4 : moins par moins donne plus. Aucun nombre n'a un carré négatif : x² = −4 n'a pas de solution.",
+          c: "Oui. Un carré n'est jamais négatif : x² ≥ 0 pour tout x. L'équation x² = −4 n'a aucune solution, et la balance ne se redresse jamais.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'équation x² = a", texte: "Deux solutions si a > 0, √a et −√a ; une seule si a = 0, x = 0 ; aucune si a < 0." },
+      { mot: "La racine carrée", texte: "Pour a positif, √a est le nombre positif dont le carré vaut a : √9 = 3, √2 ≈ 1,414. C'est le côté d'un carré d'aire a." },
+      { mot: "Un carré n'est jamais négatif", texte: "x² ≥ 0 pour tout nombre x : (−3)² = 9, 0² = 0. C'est pourquoi x² = −4 n'a pas de solution." },
     ],
   },
 };

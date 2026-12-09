@@ -7,6 +7,10 @@
     robot3 « Si le mur, alors tourne »  : faire choisir le robot ;
     robot4 « La boîte à étiquette »     : ranger une valeur dans une variable ;
     robot5 « Devine mon nombre »        : chercher en coupant en deux.
+  Et deux étapes de la seconde (8 décembre 2026), jouées dans l'ATELIER DE LA LOGIQUE
+  (src/ateliers/mondes/logique.js) :
+    robot11 « Dedans ou dehors »           : les ensembles, « et », « ou », le complémentaire ;
+    robot12 « Pour tous, ou pour un seul » : « pour tout », « il existe », le contre-exemple.
 
   Le fil de l'île : un robot fait exactement ce qui est écrit, rien de plus. On lui apprend
   donc, une idée à la fois, à suivre une liste, à recommencer, à choisir, à se souvenir, et
@@ -15,6 +19,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur } from "../../../ateliers/mondes/logique.js";
 
 // La table de la cuisine (robot1) : le pain, le pot, le couteau, et la liste d'ordres dessous.
 //   ouvert  : le couvercle est-il enlevé (posé sur la table) ?
@@ -127,6 +132,22 @@ function bandes(rangs, alt) {
       ${lignes}`,
   };
 }
+
+// ---- L'atelier de la logique (robot11, robot12) ---------------------------------------------
+// Un curseur sur une glissière : l'élève (ou le nombre) à ranger dans les ronds (mode
+// « ensembles »), ou le nombre qu'on essaie dans la phrase (mode « quantificateurs »).
+// « depart » : la valeur où le curseur part ; departDuCurseur (dans logique.js) la place.
+function ensembles(donnee, { depart = 1, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseur(donnee, depart);
+  const nom = donnee.mode === "ensembles" && (donnee.univers ?? 1) === 1 ? "l'élève" : "n";
+  const figure = { type: "atelier", monde: "logique", vue: [320, 280], logique: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LA_ZONE = { cle: "zone", nom: "La zone" };
+// La même, ouverte sur « ni A ni B » (un réglage s'ouvre sur sa première valeur).
+const LA_ZONE_DEHORS = { cle: "zone", nom: "La zone", valeurs: [["ni A ni B", 3], ["A privé de B", 4], ["A ∩ B", 1], ["A ∪ B", 2]].map(([nom, valeur]) => ({ nom, valeur })) };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -589,6 +610,171 @@ export const ETAPES = {
       { mot: "Couper en deux", texte: "Proposer le milieu, garder la bonne moitié, recommencer." },
       { mot: "Sept questions", texte: "Sept questions suffisent pour un nombre entre 1 et 100. Après chacune, il reste au plus 50 nombres, puis 25, 12, 6, 3, 1." },
       { mot: "Dichotomie", texte: "Le nom savant de cette façon de chercher : on coupe en deux, encore et encore." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  robot11: {
+    accroche: [
+      "Une classe de vingt élèves. Douze font du foot, neuf jouent de la musique.",
+      "On dessine deux sacs dans la classe : celui du foot, celui de la musique. Certains élèves sont dans les deux.",
+      "Combien d'élèves ne font ni foot ni musique ?",
+    ],
+    figure: ensembles({ mode: "ensembles", univers: 1 }, { depart: 1, alt: "Un cadre pour la classe et deux ronds qui se chevauchent, A pour le foot, B pour la musique. Une glissière choisit un élève, de 1 à 20 ; lâché, il est rangé dans sa zone." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Aucun : 12 + 9 = 21, c'est plus que 20" },
+        { id: "b", texte: "On ne peut pas le dire sans savoir combien font les deux" },
+        { id: "c", texte: "Huit : 20 − 12" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "12 + 9 compte deux fois ceux qui font les deux. Ici, ils sont cinq : 12 + 9 − 5 = 16 font l'un ou l'autre, et 4 ne font ni l'un ni l'autre. Il fallait savoir combien font les deux.",
+        b: "Oui. Ceux qui font les deux sont dans les deux sacs : il ne faut pas les compter deux fois. Ici, cinq font les deux : 12 + 9 − 5 = 16, et 20 − 16 = 4 ne font ni l'un ni l'autre.",
+        c: "20 − 12 = 8 ne font pas de foot, mais certains d'entre eux font de la musique. Range les élèves : cinq font les deux, et seulement quatre ne font ni foot ni musique.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger les élèves",
+        figure: ensembles({ mode: "ensembles", univers: 1 }, { depart: 2, alt: "Les deux ronds dans la classe ; chaque élève lâché prend sa place." }),
+        texte: "Chaque élève lâché est rangé dans sa zone : dans le rond du foot (A), dans celui de la musique (B), dans les deux à la fois, ou dehors. Celui qui fait les deux va là où les ronds se chevauchent.",
+      },
+      {
+        bouton: "« Et », « ou »",
+        figure: ensembles({ mode: "ensembles", univers: 1, zone: 1 }, { depart: 4, reglages: [LA_ZONE], alt: "Les deux ronds, avec un réglage qui colore une zone : A ∩ B, A ∪ B, ni A ni B, ou A privé de B." }),
+        texte: "A ∩ B, l'intersection : les élèves dans A et dans B, la zone commune. A ∪ B, la réunion : ceux qui sont dans A ou dans B, ou dans les deux. En maths, « ou » n'exclut jamais « les deux ».",
+      },
+      {
+        bouton: "Ni l'un ni l'autre",
+        figure: ensembles({ mode: "ensembles", univers: 2, zone: 3 }, { depart: 1, reglages: [LA_ZONE_DEHORS], alt: "Les nombres de 1 à 20, A pour les pairs, B pour les multiples de 3 ; tout ce qui est hors des deux ronds est coloré." }),
+        texte: "De 1 à 20, A : les pairs, B : les multiples de 3. Ce qui n'est ni dans A ni dans B est le complémentaire de A ∪ B : 1, 5, 7, 11, 13, 17 et 19. Et A privé de B : les pairs qui ne sont pas des multiples de 3.",
+      },
+    ],
+    aRefaire: "Pose deux questions à quelqu'un de ta famille, puis à d'autres : « Aimes-tu le chocolat ? », « Aimes-tu la vanille ? ». Sur une feuille, dessine deux ronds qui se chevauchent et écris chaque prénom dans sa zone. Vérifie : chocolat, plus vanille, moins les deux, donne ceux qui aiment au moins l'un.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Range tous les élèves qui font à la fois du foot et de la musique. Ils sont cinq.",
+        figure: ensembles({ mode: "ensembles", univers: 1, zone: 1 }, { depart: 1, objectif: { corps: "x", mesure: { cle: "trouves", min: 5 } }, alt: "Les deux ronds, la zone commune colorée, et la glissière des élèves." }),
+        reussi: "Oui : les élèves 2, 4, 9, 14 et 19, dans la zone commune, A ∩ B. Ils sont à la fois dans A et dans B.",
+        rate: "Lâche la glissière sur un élève après l'autre : ceux qui tombent dans la zone commune comptent.",
+      },
+      {
+        type: "nombre",
+        consigne: "Dans une autre classe de 25 élèves, 15 font du foot, 11 de la musique, et 6 les deux. Combien ne font ni l'un ni l'autre ?",
+        attendu: 5,
+        signe: true,
+        reussi: "Oui : 15 + 11 − 6 = 20 font du foot ou de la musique, et 25 − 20 = 5 ne font ni l'un ni l'autre.",
+        rate: "Compte d'abord ceux qui font l'un ou l'autre, sans compter deux fois ceux qui font les deux.",
+        indices: {
+          "-1": "Tu as compté deux fois les six qui font les deux. 15 + 11 − 6 = 20 font au moins l'un des deux, et 25 − 20 = 5.",
+          "20": "20 font au moins l'un des deux. La question demande ceux qui ne font ni l'un ni l'autre : 25 − 20 = 5.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On cherche les élèves qui font « du foot ou de la musique ». Un élève qui fait les deux en fait-il partie ?",
+        figure: ensembles({ mode: "ensembles", univers: 1, zone: 2 }, { depart: 2, alt: "Les deux ronds, la réunion A ∪ B colorée, et l'élève 2, qui fait les deux." }),
+        reponses: [
+          { id: "a", texte: "Non : « ou », c'est l'un ou l'autre, pas les deux" },
+          { id: "b", texte: "Oui : en maths, « ou » compte aussi les deux" },
+          { id: "c", texte: "Seulement s'il préfère le foot" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Au restaurant, « fromage ou dessert » interdit souvent les deux. En maths, non : A ∪ B, « A ou B », contient la zone commune. Regarde l'élève 2, dans les deux ronds : il est coloré.",
+          b: "Oui. Le « ou » des maths est inclusif : A ∪ B contient ceux qui sont dans A, ceux qui sont dans B, et ceux qui sont dans les deux. Seize élèves en tout.",
+          c: "Les ensembles ne demandent pas de préférence : l'élève 2 est dans A et dans B. Le « ou » des maths compte aussi les deux : il fait partie de A ∪ B.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un ensemble", texte: "Une collection d'éléments. x ∈ A se lit « x appartient à A ». A ⊂ B, « A est inclus dans B » : tout élément de A est dans B." },
+      { mot: "L'intersection et la réunion", texte: "A ∩ B : les éléments qui sont dans A et dans B. A ∪ B : ceux qui sont dans A ou dans B, les deux compris." },
+      { mot: "Le complémentaire", texte: "Ce qui est dans l'univers sans être dans A. Sur vingt élèves, si seize sont dans A ∪ B, le complémentaire de A ∪ B en compte quatre." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  robot12: {
+    accroche: [
+      "« Tous les nombres pairs sont divisibles par 4. » On essaie 4, 8, 12 et 16 : ça marche à chaque fois.",
+      "« Il existe un nombre pair divisible par 4. » On essaie 8 : ça marche.",
+      "Combien d'exemples faut-il pour démolir la première phrase ?",
+    ],
+    figure: ensembles({ mode: "quantificateurs", enonce: 1 }, { depart: 4, alt: "Une phrase sur les nombres pairs, et des cases pour les pairs de 2 à 40. Une glissière choisit un nombre ; lâché, sa case devient verte si la phrase marche pour lui, rouge sinon." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un seul, s'il ne marche pas" },
+        { id: "b", texte: "Autant que d'exemples qui marchent" },
+        { id: "c", texte: "Une infinité : il faut tout vérifier" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Oui. « Tous » ne supporte aucune exception : un seul pair qui n'est pas divisible par 4 suffit. 6 = 4 × 1 + 2 : la phrase est fausse. 6 est un contre-exemple.",
+        b: "Il n'y a pas de match nul : « tous » tombe dès la première exception. 6 n'est pas divisible par 4 : un seul contre-exemple démolit la phrase.",
+        c: "Pour prouver un « tous », il faudrait un raisonnement, car on ne peut pas tout essayer. Mais pour le démolir, un seul contre-exemple suffit : 6.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Un seul 6 démolit",
+        figure: ensembles({ mode: "quantificateurs", enonce: 1 }, { depart: 2, alt: "La phrase « tous les pairs sont divisibles par 4 » et ses cases, vertes ou rouges." }),
+        texte: "Essaie les pairs : 4, 8 et 12 marchent, mais 2, 6 et 10 non. Le premier rouge suffit : « tous les pairs sont divisibles par 4 » est faux. 6 est un contre-exemple.",
+      },
+      {
+        bouton: "Un seul 8 suffit",
+        figure: ensembles({ mode: "quantificateurs", enonce: 2 }, { depart: 2, alt: "La phrase « il existe un pair divisible par 4 » et ses cases." }),
+        texte: "« Il existe un pair divisible par 4 » ne demande qu'un exemple : 8 = 4 × 2, et la phrase est prouvée. Les rouges ne la démolissent pas : il fallait seulement trouver un vert.",
+      },
+      {
+        bouton: "Quarante essais réussis",
+        figure: ensembles({ mode: "quantificateurs", enonce: 3 }, { depart: 0, alt: "La phrase « n² + n + 41 est premier » et les cases des entiers de 0 à 45." }),
+        texte: "n² + n + 41 donne 41, 43, 47, 53… tous premiers. Essaie jusqu'à 39 : toujours premier. Puis essaie 40 : 1 681 = 41 × 41. Quarante essais réussis ne prouvaient rien.",
+      },
+    ],
+    aRefaire: "Avec deux dés, quelqu'un affirme : « On fait toujours au moins 3. » Lance jusqu'à trouver le lancer qui démolit la phrase. Puis : « Il existe un lancer qui fait 12. » Lance jusqu'à le prouver. Note sur une feuille, pour chaque phrase, combien de lancers il t'a fallu.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Démolis la phrase « tous les pairs sont divisibles par 4 » : lâche la glissière sur un contre-exemple.",
+        figure: ensembles({ mode: "quantificateurs", enonce: 1 }, { depart: 4, objectif: { corps: "x", mesure: { cle: "verdict", min: -1, max: -1 } }, alt: "La phrase et les cases des pairs de 2 à 40, et la glissière." }),
+        reussi: "Oui : un pair qui n'est pas divisible par 4, comme 2, 6 ou 10, suffit. Un seul contre-exemple démolit un « pour tout ».",
+        rate: "Cherche un nombre pair qui, divisé par 4, laisse un reste.",
+      },
+      {
+        type: "nombre",
+        consigne: "Pour prouver « il existe un multiple de 7 entre 50 et 60 », donne cet exemple.",
+        attendu: 56,
+        reussi: "Oui : 56 = 7 × 8. Un seul exemple prouve un « il existe ».",
+        rate: "Récite la table de 7 jusqu'à dépasser 50.",
+        indices: {
+          "49": "49 = 7 × 7, mais il est sous 50. Le suivant, 7 × 8 = 56, est entre 50 et 60.",
+          "63": "63 = 7 × 9 dépasse 60. Juste avant : 7 × 8 = 56.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. n² + n + 41 est premier pour n = 0, 1, 2… jusqu'à 39. Est-il premier pour tout entier n ?",
+        figure: ensembles({ mode: "quantificateurs", enonce: 3 }, { depart: 0, alt: "La phrase « n² + n + 41 est premier » et les cases des entiers de 0 à 45." }),
+        reponses: [
+          { id: "a", texte: "Oui : quarante essais réussis, c'est une preuve" },
+          { id: "b", texte: "Non : pour n = 40, il vaut 41 × 41" },
+          { id: "c", texte: "On ne pourra jamais le savoir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Des essais ne prouvent pas un « pour tout ». Pour n = 40 : 40² + 40 + 41 = 1 681 = 41 × 41, qui n'est pas premier. Un seul contre-exemple, et la phrase tombe.",
+          b: "Oui. 40² + 40 + 41 = 1 681 = 41 × 41. Euler connaissait ce nombre en 1772 : quarante nombres premiers d'affilée, puis plus. Quarante essais ne prouvent rien.",
+          c: "On le sait : il suffit d'essayer n = 40. 40² + 40 + 41 = 1 681 = 41 × 41, qui n'est pas premier. Un contre-exemple tranche pour de bon.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Pour tout, ∀", texte: "Une phrase sur chaque élément. Un seul contre-exemple suffit à la démolir ; pour la prouver, il faut un raisonnement." },
+      { mot: "Il existe, ∃", texte: "Une phrase qui dit qu'au moins un élément convient. Un seul exemple suffit à la prouver." },
+      { mot: "Un contre-exemple", texte: "Un cas qui ne vérifie pas une phrase « pour tout » : 6, pour « tous les pairs sont divisibles par 4 »." },
     ],
   },
 };

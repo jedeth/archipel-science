@@ -40,7 +40,7 @@
   {#if suivante !== null}
     <h2>Une porte s'ouvre</h2>
     <div class="ecran-encadre">
-      <p class="vers">Étape {suivante.numero} · {suivante.titre}{suivante.niveau === "C" ? " · " + NIVEAUX.C : ""}</p>
+      <p class="vers">Étape {suivante.numero} · {suivante.titre}{suivante.niveau === "C" || suivante.niveau === "L" ? " · " + NIVEAUX[suivante.niveau] : ""}</p>
       {#each accroche as phrase (phrase)}
         <p>{phrase}</p>
       {/each}

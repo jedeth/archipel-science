@@ -7,7 +7,7 @@
 //
 // Chaque essai recharge les fichiers de zéro (vi.resetModules) : c'est comme fermer le
 // jeu et le rouvrir.
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { CLE_DU_CARNET } from "./progression.js";
 import { CARTES_DE_DEPART, lireLaCollection } from "./chimiodex-collection.js";
 import {
@@ -134,6 +134,11 @@ const SAUL = { identifiant: "saul", role: "eleve" };
 const PAPA = { identifiant: "papa", role: "parent" };
 
 describe("le dépôt du journal, branché sur le jeu", () => {
+  // Le premier chargement transforme tous les fichiers du jeu : près de quatre secondes, plus de
+  // cinq quand toute la suite tourne en même temps. On le fait une fois ici, avec un délai large,
+  // pour que le premier essai ne paie pas ce prix sur ses cinq secondes (il échouait parfois,
+  // 8 décembre 2026). Les essais rechargent ensuite les fichiers, déjà transformés.
+  beforeAll(async () => { await ouvrirLeJeu(fauxStockage(), fauxHote({ connecte: LELIO }), ""); delete globalThis.window; }, 30000);
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-07T16:00:00.000Z")); });
   afterEach(() => { vi.useRealTimers(); delete globalThis.window; });
 

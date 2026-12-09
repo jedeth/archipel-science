@@ -12,6 +12,9 @@
     racine6 « Sortir du carré »            : simplifier une racine carrée ;
     racine7 « Le piège de l'addition »     : la racine d'une somme, et Pythagore ;
     racine8 « L'escargot »                 : construire √2, √3, √5 (la spirale de Théodore).
+  Et une étape de la seconde (8 décembre 2026), jouée dans l'ATELIER DES RÉELS
+  (src/ateliers/mondes/reels.js) :
+    racine9 « Un tiers n'a pas de virgule » : décimal ou pas, et les familles ℕ, ℤ, 𝔻, ℚ, ℝ.
 
   Le fil de l'île : on compte les carreaux d'un carré, puis on fait le chemin à l'envers,
   des carreaux vers le côté. Tant que le compte tombe juste, tout va bien. Avec le carré
@@ -20,6 +23,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departSurLaGlissiere } from "../../../ateliers/mondes/reels.js";
 
 // Le triangle de la corde : côtés de 3, 4 et 5 intervalles, un nœud à chaque intervalle.
 // « plus » : ce qu'on ajoute au dessin (l'équerre dans le coin).
@@ -100,6 +104,19 @@ const PREUVE = {
       <text x="20" y="126">Alors q² est pair, donc q aussi.</text>
       <text class="gras rouge" x="20" y="164">p et q pairs : pas simplifiée. Impossible !</text>`,
 };
+
+// ---- L'atelier des réels (racine9) ---------------------------------------------------------
+// Un curseur sur une glissière : le nombre q de la division 1 ÷ q (mode « decimal »), ou le
+// nombre à ranger dans sa famille (mode « familles », le rang dans la liste des douze).
+// « depart » : la valeur où le curseur part ; departSurLaGlissiere (dans reels.js) la place.
+function division(donnee, { depart = 0, reglages, objectif, alt }) {
+  const { x, y } = departSurLaGlissiere(donnee, depart);
+  const nom = donnee.mode === "decimal" ? "q" : "le nombre";
+  const figure = { type: "atelier", monde: "reels", vue: [320, 280], reels: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -875,6 +892,89 @@ export const ETAPES = {
       { mot: "La spirale de Théodore", texte: "Des triangles rectangles posés les uns sur les autres : leurs hypoténuses valent √2, √3, √4…" },
       { mot: "Construire une racine", texte: "Avec une règle et une équerre, Pythagore donne des longueurs exactes comme √2 ou √5, qu'aucune graduation n'atteint." },
       { mot: "Un tour, un de plus", texte: "Chaque triangle ajoute 1 sous la racine : √n devient √(n + 1)." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  racine9: {
+    accroche: [
+      "Un quart, c'est 0,25 : la division s'arrête. Un tiers, c'est 0,333… et ça ne s'arrête jamais.",
+      "Aucun nombre à virgule fini ne vaut exactement un tiers. Pourtant, un tiers d'heure dure pile vingt minutes.",
+      "Pour quels nombres q la division de 1 par q s'arrête-t-elle ?",
+    ],
+    figure: division({ mode: "decimal" }, { depart: 3, alt: "La division de 1 par q posée chiffre après chiffre, avec ses restes, et la rangée de tous les restes possibles. Une glissière choisit q, de 1 à 12." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Quand q est pair" },
+        { id: "b", texte: "Quand q n'est fait que de 2 et de 5 : 2, 4, 5, 8, 10…" },
+        { id: "c", texte: "Quand q est plus petit que 10" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "6 est pair, et 1/6 = 0,1666… ne s'arrête pas. Ce qui compte, c'est que q ne contienne que des 2 et des 5 : 1/8 = 0,125 s'arrête, 1/6 non, à cause du 3 de 6 = 2 × 3.",
+        b: "Oui. Notre écriture compte par dix, et 10 = 2 × 5. 1/2, 1/4, 1/5, 1/8 et 1/10 s'arrêtent. Dès que q contient un 3, un 7 ou un 11, les chiffres recommencent sans fin.",
+        c: "1/3, 1/6, 1/7 et 1/9 ont un q sous 10, et pourtant leurs chiffres ne s'arrêtent pas. Ce qui compte, c'est que q ne soit fait que de 2 et de 5, comme 10 = 2 × 5.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Poser 1 ÷ 7",
+        figure: division({ mode: "decimal" }, { depart: 7, alt: "La division de 1 par 7 : les chiffres 142857, leurs restes, et les six restes possibles, tous rencontrés." }),
+        texte: "On divise comme à la main : 10 ÷ 7 = 1, reste 3 ; 30 ÷ 7 = 4, reste 2… Les restes possibles sont 1, 2, 3, 4, 5 et 6 : au septième chiffre, un reste revient forcément, et les mêmes chiffres recommencent, 142857, 142857…",
+      },
+      {
+        bouton: "Quand la division s'arrête",
+        figure: division({ mode: "decimal" }, { depart: 8, alt: "La division de 1 par 8 : les chiffres 1, 2, 5, et les restes 2, 4, puis 0." }),
+        texte: "1 ÷ 8 : restes 2, 4, puis 0. Un reste nul, et c'est fini : 1/8 = 0,125, un nombre décimal. Il s'écrit aussi 125/1 000, une fraction dont le dénominateur est une puissance de 10.",
+      },
+      {
+        bouton: "Les familles emboîtées",
+        figure: division({ mode: "familles" }, { depart: 0, alt: "Cinq cadres emboîtés, ℝ, ℚ, 𝔻, ℤ et ℕ, et douze nombres à ranger, choisis sur une glissière." }),
+        texte: "Chaque famille contient la précédente. ℕ : 0 et 7. ℤ : −3 aussi. 𝔻, les décimaux : 0,5. ℚ, les fractions : 1/3. ℝ, toute la droite : √2 et π, qui ne sont pas des fractions. Range les douze nombres.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice, divise 1 par 7, puis 2 par 7, puis 3 par 7, jusqu'à 6 par 7. Écris les six résultats l'un sous l'autre : ce sont toujours les mêmes six chiffres, 1, 4, 2, 8, 5 et 7, qui tournent. Pourquoi six, et pas plus ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve toutes les valeurs de q, de 1 à 12, pour lesquelles l'écriture à virgule de 1/q s'arrête : lâche la glissière sur chacune.",
+        figure: division({ mode: "decimal" }, { depart: 3, objectif: { corps: "x", mesure: { cle: "trouves", min: 6 } }, alt: "La division de 1 par q et la glissière de q ; chaque q lâché est marqué, vert si la division s'arrête." }),
+        reussi: "Oui : 1, 2, 4, 5, 8 et 10, six nombres faits seulement de 2 et de 5. Avec 3, 6, 7, 9, 11 ou 12, un reste revient et les chiffres tournent sans fin.",
+        rate: "Essaie chaque q : vert quand un reste vaut 0. Regarde ce que les verts ont en commun.",
+      },
+      {
+        type: "nombre",
+        consigne: "1/7 = 0,142857142857… Quel est le dixième chiffre après la virgule ?",
+        attendu: 8,
+        reussi: "Oui. Les six chiffres 142857 reviennent : le dixième est le quatrième du deuxième tour, 1, 4, 2, 8. C'est 8.",
+        rate: "Les six chiffres 1, 4, 2, 8, 5, 7 reviennent dans le même ordre : compte-les.",
+        indices: {
+          "7": "7 est le sixième chiffre, le dernier du premier tour. Le dixième vient quatre chiffres plus loin : 1, 4, 2, 8.",
+          "2": "2 est le neuvième chiffre. Le dixième est juste après : 8.",
+          "1": "Recompte : 1, 4, 2, 8, 5, 7 font six chiffres, puis 1, 4, 2, 8. Le dixième est 8.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans quelle famille, la plus petite possible, faut-il ranger −12/4 ?",
+        figure: division({ mode: "familles" }, { depart: 0, alt: "Les cinq familles emboîtées et la glissière des douze nombres à ranger." }),
+        reponses: [
+          { id: "a", texte: "ℚ : c'est une fraction" },
+          { id: "b", texte: "𝔻 : c'est un décimal" },
+          { id: "c", texte: "ℤ : c'est −3, un entier" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Une fraction, oui, mais elle tombe juste : 12 ÷ 4 = 3, donc −12/4 = −3. Un entier relatif, rangé dans ℤ, la plus petite famille qui le contient.",
+          b: "−12/4 = −3 est un décimal, mais pas seulement : il est déjà entier. Sa plus petite famille est ℤ. L'écriture ne dit pas la famille : c'est la valeur qui compte.",
+          c: "Oui. −12/4 = −3 : l'écriture en fraction cache un entier relatif. Sa plus petite famille est ℤ, et il est aussi dans 𝔻, ℚ et ℝ, qui contiennent ℤ.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "ℕ, ℤ, 𝔻, ℚ, ℝ", texte: "Les entiers naturels, les entiers relatifs, les décimaux, les rationnels, les réels. Chaque famille contient la précédente : ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ." },
+      { mot: "Un nombre décimal", texte: "Un nombre qui s'écrit avec un nombre fini de chiffres après la virgule : 0,25 = 25/100. Un tiers n'en est pas un." },
+      { mot: "Un nombre rationnel", texte: "Un quotient de deux entiers, a/b avec b non nul. Son écriture à virgule s'arrête, ou se répète sans fin : 1/7 = 0,142857 142857…" },
     ],
   },
 };
