@@ -85,8 +85,8 @@ _Géométrie : manipuler les vecteurs du plan_
 |---|---|---|---|---|
 | tresor2 | La carte au trésor | Trois pas à l'est, deux au nord | primaire | se joue |
 | tresor4 | La carte au trésor | Bout à bout | collège | carte écrite, fiche à écrire |
-| tresor11 | La carte au trésor | La flèche étirée | lycée | nouvelle, à construire |
-| tresor7 | La carte au trésor | Les rails | lycée | à construire |
+| tresor11 | La carte au trésor | La flèche étirée | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| tresor7 | La carte au trésor | Les rails | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 
 ### Les repères et les droites
 _Géométrie : résoudre des problèmes de géométrie repérée_
@@ -96,7 +96,7 @@ _Géométrie : résoudre des problèmes de géométrie repérée_
 | tresor1 | La carte au trésor | Touché, coulé | primaire | se joue |
 | tresor5 | La carte au trésor | Le milieu du pont | collège | carte écrite, fiche à écrire |
 | tresor6 | La carte au trésor | La pente du toit | collège | carte écrite, fiche à écrire |
-| tresor12 | La carte au trésor | La droite en trois nombres | lycée | nouvelle, à construire |
+| tresor12 | La carte au trésor | La droite en trois nombres | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 | balance6 | La balance | Deux inconnues, deux indices | collège | se joue |
 | balance7 | La balance | Deux droites se croisent | collège | se joue |
 
@@ -108,7 +108,7 @@ _Géométrie : résoudre des problèmes de géométrie plane_
 | m1 | La mesure | Le carré de la diagonale | première île | se joue |
 | m2 | La mesure | L'ombre de la pyramide | première île | se joue |
 | compas10 | Règle et compas | Le cercle voit tout | collège | carte écrite, fiche à écrire |
-| compas12 | Règle et compas | L'ombre au pied du mur | lycée | nouvelle, à construire |
+| compas12 | Règle et compas | L'ombre au pied du mur | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 | m5 | La mesure | La table des cordes | première île | se joue |
 | roue1 | La grande roue | La nacelle | collège | carte écrite, fiche à écrire |
 
@@ -149,11 +149,11 @@ _Statistiques et probabilités : modéliser le hasard, calculer des probabilité
 |---|---|---|---|---|
 | des2 | Les dés | Le dé honnête | primaire | se joue |
 | des4 | Les dés | Le sept gagne | primaire | se joue |
-| des11 | Les dés | Ou bien, et aussi | lycée | nouvelle, à construire |
+| des11 | Les dés | Ou bien, et aussi | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 | des5 | Les dés | L'arbre des possibles | collège | se joue |
 | des3 | Les dés | Mille lancers | primaire | se joue |
-| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | nouvelle, à construire |
-| python12 | Le python | Le dé dans la machine | lycée | nouvelle, à construire |
+| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| python12 | Le python | Le dé dans la machine | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 
 ### L'algorithmique et la programmation
 _Algorithmique et programmation : variables, instructions conditionnelles, boucles, fonctions, listes_
@@ -165,7 +165,7 @@ _Algorithmique et programmation : variables, instructions conditionnelles, boucl
 | python4 | Le python | Recommencer | collège | carte écrite, fiche à écrire |
 | python5 | Le python | La recette qu'on nomme | collège | carte écrite, fiche à écrire |
 | python6 | Le python | Le message d'erreur est un ami | collège | carte écrite, fiche à écrire |
-| python7 | Le python | La liste | lycée | à construire |
+| python7 | Le python | La liste | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
 | robot5 | Le robot | Devine mon nombre | primaire | se joue |
 
 ### La logique et le raisonnement
@@ -589,7 +589,9 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 ## 9. Les cartes de type Pokémon
 
 Note du 7 décembre 2026, nuit : **le lot 1 est écrit** (`lycee-1.js`, les neuf cartes de « La boîte noire »,
-journal § 40), la proposition ayant été validée point par point par Jérôme le soir même.
+journal § 40), la proposition ayant été validée point par point par Jérôme le soir même. Lots 2 et 3 le
+7 décembre ; **lot 5 le 9 décembre** (`lycee-5.js`, Les Formes, Le Hasard, Le python : huit cartes aux anecdotes
+recoupées, journal § 55, branche `cartes-lot-5`). Restent les lots 4 et 6.
 
 La proposition est dans **`CARTES-POKEMON.md`**, à la racine : une notion est une lignée (Base,
 Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calcule depuis la carte

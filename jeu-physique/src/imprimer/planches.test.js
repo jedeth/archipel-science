@@ -35,7 +35,7 @@ describe("les jeux à imprimer", () => {
 
   it("chaque jeu tient sur une feuille, recto et verso, sauf cinq îles qui en prennent deux", () => {
     // Depuis le 5 décembre 2026 : « Règle et compas » et « Le poids de l'air » ont onze cartes, « Le plein et le creux » et « Le circuit » neuf ; « Le grand tri » onze depuis la Matière.
-    const DEUX_FEUILLES = { compas: 11, plein: 9, circuit: 9, air: 11, tri: 11, boite: 9, rayon: 12, zero: 9, racine: 9, recette: 9, robot: 10 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026)
+    const DEUX_FEUILLES = { compas: 12, tresor: 9, plein: 9, circuit: 9, air: 11, tri: 11, boite: 9, rayon: 12, zero: 9, racine: 9, recette: 9, robot: 10 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026) ; Règle et compas 12 et La carte au trésor 9 avec le lot 5 (9 décembre 2026)
     for (const ile of iles) {
       if (DEUX_FEUILLES[ile.cle]) expect(ile.cartes, ile.cle).toBe(DEUX_FEUILLES[ile.cle]);
       else expect(ile.cartes, ile.cle).toBeLessThanOrEqual(PAR_FEUILLE);

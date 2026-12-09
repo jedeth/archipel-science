@@ -1569,3 +1569,54 @@ sur 25. Huit d'entre elles portent encore « (à vérifier) » dans leur pastill
 racine9, recette9, robot12, boite2, boite4, boite7) : à recouper. Suite : les cartes du lot 5 et
 leurs fiches, les quatorze fiches du collège que le parcours de seconde traverse, puis la
 physique-chimie ; et faire essayer la boîte noire à Côme. `couverture-seconde` attend toujours.
+
+## 55. Le 9 décembre 2026, suite : lot 5 des cartes du lycée, Les Formes, Le Hasard, Le python
+
+Jérôme : « passe aux cartes du lot 5 ». Fait sur la branche `cartes-lot-5`, **pas en ligne**.
+`outils/ocean/sources/lycee-5.js` : les huit étapes du lycée que le parcours de seconde en maths traverse sur
+ces îles. La carte au trésor : « Les rails » (deux vecteurs colinéaires, le déterminant xy′ − x′y), « La flèche
+étirée » (un vecteur multiplié par un nombre, sa norme √13), « La droite en trois nombres » (l'équation
+cartésienne, le vecteur directeur (−b ; a)). Règle et compas : « L'ombre au pied du mur » (le projeté
+orthogonal, la plus courte distance). Les dés : « Ou bien, et aussi » (réunion, intersection, contraire). Le
+sondage : « Cent pièces, cent résultats » (la fluctuation, 1/√n). Le python : « La liste » (l'indice qui
+commence à 0) et « Le dé dans la machine » (randint, mille lancers autour de 167).
+
+Les formes d'humour : La carte au trésor arrive à neuf cartes, les trois qui restaient (voix, annonce, pique) ;
+Les dés, Le sondage et Le python prennent parmi les leurs ; Règle et compas passe à douze cartes (la règle n'y
+vaut que niveau par niveau). Refs : Pac-Man (le fantôme rose vise quatre cases devant, et quatre à gauche en
+plus quand Pac-Man monte : un bug), Star Wars (3 720 contre 1, et le contraire), Human Resource Machine (la
+première case du sol porte le numéro 0). Trois ponts, mot pour mot les lanternes (tresor11 et chute11,
+sondage9 et coeur2, python12 et des3) ; les cinq autres cartes n'ont que la pastille.
+
+**Les anecdotes sont recoupées avant d'entrer** : aucune pastille du lot ne dit « à vérifier », et un essai
+de `ocean.test.js` l'exige. Les sources :
+
+| Carte | La pastille | Recoupée sur |
+|---|---|---|
+| tresor7 | Seki 1683, Leibniz 1693 : le déterminant | MacTutor, « Matrices and determinants » ; Wikipedia, « Seki Takakazu » |
+| tresor11 | Hamilton, 1844 à Dublin : « vecteur » (vehere), « scalaire » (scala) | MacTutor, « Earliest Known Uses » (V) : le mémoire « On quaternions », lu à l'Académie royale d'Irlande le 11 novembre 1844 ; vehĕre, porter |
+| tresor12 | Fermat vers 1636, publié en 1679 | Britannica (Ad Locos Planos et Solidos Isagoge) ; Wikisource, Œuvres de Fermat ; encyclopedia.com |
+| compas12 | Euclide, Éléments I, 12 | Heath 1908 (Trinity College Dublin) ; D. Joyce (Clark University) |
+| des11 | Méré et Pascal, 1654 ; 0,5177 et 0,4914 | MathWorld, « de Méré's Problem » ; lettre de Pascal à Fermat du 29 juillet 1654 |
+| sondage9 | Buffon, 4 040 lancers et 2 048 faces, 1777 | Poisson (1837, traduction Pulskamp) ; JSTOR Daily ; l'Essai d'arithmétique morale, Supplément à l'Histoire naturelle, tome IV, 1777 |
+| python7 | Dijkstra, 11 août 1982 | EWD831, archives Dijkstra de l'université du Texas |
+| python12 | RAND, 1955 : un million de chiffres au hasard, tirés en 1947 | rand.org (MR1418) ; Wikipedia |
+
+Deux nuances, pour Jérôme. Les 2 048 « faces » de Buffon sont les 2 048 parties de son jeu de Saint-Pétersbourg,
+chacune arrêtée au premier « face » : 4 040 lancers en tout (Poisson). Et la phrase de C-3PO se lit dans les
+deux sens : la carte la prend comme « 3 720 contre 1 » (3 720 chances de s'écraser pour une de passer) ; le
+magazine Astronomy lit « 1 sur 3 720 ». Les refs sont recoupées aussi : le bug de Pinky dans The Pac-Man Dossier
+et The Cutting Room Floor ; la case 0 de Human Resource Machine dans les solutions et les données des niveaux
+publiées par des joueurs, pas sur une page de l'éditeur.
+
+La typographie : dans ces huit cartes, une espace fine insécable (U+202F) tient les guillemets et les
+coordonnées, (3 ; 2) ne se coupe plus en fin de ligne ; 1/√n reste d'un seul tenant (U+2060). Le pont n'est
+pas touché : il reste la phrase de sa lanterne.
+
+Vérifié : 3 169 essais passent (294 cartes dont 33 du lycée, 18 ponts ; La carte au trésor et Règle et compas
+prennent deux feuilles à imprimer), le vérificateur dit « Tout est bon ». `imprimer_cartes.py` attendait une
+seule feuille par île : il compte maintenant une feuille de rectos et une de versos par paquet de huit cartes,
+et passe sur les cinq îles (aucun verso ne déborde). Les rectos et versos des huit cartes sont photographiés et
+lus (`essais/vues/lot5-*.png`). Corrigé en les lisant : l'équation de « La droite en trois nombres » couvrait
+« (3 ; 3) » et sa flèche finissait sur le point (6 ; 4) ; les points des 10 000 lancers faisaient une tache ;
+un « » » commençait une ligne. Restent les fiches de ces huit étapes, puis le lot 4 et le lot 6.

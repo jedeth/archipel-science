@@ -85,6 +85,6 @@ describe("chercher", () => {
     expect(etapes).toHaveLength(Object.keys(EPISODE).length);
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
-    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(286);
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(294);   // 286, puis le lot 5 du lycée (9 décembre 2026)
   });
 });

@@ -165,6 +165,7 @@ Les 250 étapes jouables se répartissent ainsi :
 | 07/12 | **Lanternes, moteur de recherche** | ✅ en ligne |
 | 07/12 | **Exerciseur de seconde** : le repère (mini GeoGebra), l'Olympiade (vecteurs, fonctions), trois portes, accueil des enfants sur l'Archipel | ✅ en ligne ; suite (droites, réels, stats/probas, algèbre du collège) à faire |
 | 08/12 | **Compléter les îles de seconde** : comparaison au programme (`COUVERTURE-SECONDE.md`, une liste de contrôle, « lien souple »), décision « un atelier partout » au lycée, « La boîte noire » en ateliers : le prototype (boite1, boite2, monde des fonctions) le matin, les sept autres étapes le soir ; puis sept étapes de seconde d'autres îles (zero8, zero9, racine9, recette9, balance8, robot11, robot12 ; mondes des réels et de la logique) | ✅ fusionnées (PR #46) et en ligne le 09/12, sauf `couverture-seconde`, pas dans `main` ; à faire essayer à Côme |
+| 09/12 | **Cartes du lycée, lot 5** : Les Formes, Le Hasard, Le python (tresor7, 11, 12, compas12, des11, sondage9, python7, python12), anecdotes recoupées sur des sources avant d'entrer | ⏸️ branche `cartes-lot-5`, pas dans `main` ; leurs fiches restent à écrire |
 
 Légende : ✅ fait et en ligne · ⏸️ commencé puis arrêté · 💤 resté à l'état d'idée.
 
@@ -178,13 +179,14 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
+| `cartes-lot-5` | les huit cartes du lycée du lot 5 (`lycee-5.js`), 294 cartes en tout dont 33 du lycée ; `imprimer_cartes.py` compte les feuilles d'une île de plus de huit cartes (09/12) | à fusionner par Jérôme ; ensuite, les fiches de ces huit étapes |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même.
 
-Un seul dossier de travail reste ouvert à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`.
+Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-lot5`, pour `cartes-lot-5`.
 
 ---
 
@@ -292,7 +294,7 @@ Par ordre de priorité :
 5. Ensuite seulement, reprendre le contenu :
    - Olympiade : droites, réels, stats/probas ;
    - écrans de la seconde ;
-   - lots 4 à 6 des cartes du lycée ;
+   - lots 4 et 6 des cartes du lycée (le 5 est écrit le 09/12, branche `cartes-lot-5`) ;
    - archipels du collège à rendre jouables.
 
 ---
