@@ -40,9 +40,9 @@ _Nombres et calculs : manipuler les nombres réels_
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
 | racine5 | Le côté du carré | Le nombre qui ne finit pas | collège | se joue |
-| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | nouvelle, à construire |
-| zero8 | Sous zéro | Entre deux crochets | lycée | nouvelle, à construire |
-| zero9 | Sous zéro | La distance, sans le signe | lycée | nouvelle, à construire |
+| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
+| zero8 | Sous zéro | Entre deux crochets | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
+| zero9 | Sous zéro | La distance, sans le signe | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
 | racine6 | Le côté du carré | Sortir du carré | collège | se joue |
 | racine7 | Le côté du carré | Le piège de l'addition | collège | se joue |
 | geants6 | Géants et minuscules | Empiler les exposants | collège | se joue |
@@ -73,7 +73,7 @@ _Nombres et calculs : utiliser le calcul littéral_
 | p10 | Les parenthèses | Le zéro caché | première île | se joue |
 | balance3 | La balance | Des sacs sur les deux plateaux | collège | se joue |
 | balance5 | La balance | La balance penchée | collège | se joue |
-| balance8 | La balance | Deux solutions, une ou zéro | lycée | à construire |
+| balance8 | La balance | Deux solutions, une ou zéro | lycée | atelier construit le 8/12 (la balance, mode `carre`), branche `seconde-maths-ateliers` |
 
 ### Les vecteurs
 _Géométrie : manipuler les vecteurs du plan_
@@ -131,7 +131,7 @@ _Statistiques et probabilités : utiliser des proportions et des pourcentages, d
 |---|---|---|---|---|
 | recette5 | La même recette | Vingt pour cent de plus | collège | se joue |
 | recette6 | La même recette | Les soldes qui mentent | collège | se joue |
-| recette9 | La même recette | Le chemin du retour | lycée | nouvelle, à construire |
+| recette9 | La même recette | Le chemin du retour | lycée | atelier construit le 8/12 (monde des réels), branche `seconde-maths-ateliers` |
 | sondage2 | Le sondage | Le partage équitable | primaire | se joue |
 | sondage3 | Le sondage | Celui du milieu | primaire | se joue |
 | sondage4 | Le sondage | Le milliardaire entre dans le café | primaire | se joue |
@@ -170,8 +170,8 @@ _Vocabulaire ensembliste et logique : ensembles, quantificateurs, implication, r
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| robot11 | Le robot | Dedans ou dehors | lycée | nouvelle, à construire |
-| robot12 | Le robot | Pour tous, ou pour un seul | lycée | nouvelle, à construire |
+| robot11 | Le robot | Dedans ou dehors | lycée | atelier construit le 8/12 (monde de la logique), branche `seconde-maths-ateliers` |
+| robot12 | Le robot | Pour tous, ou pour un seul | lycée | atelier construit le 8/12 (monde de la logique), branche `seconde-maths-ateliers` |
 | robot8 | Le robot | Si… alors… | collège | carte écrite, fiche à écrire |
 | m3 | La mesure | La figure qui prouve | première île | se joue |
 

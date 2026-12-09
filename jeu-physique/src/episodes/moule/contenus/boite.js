@@ -554,7 +554,7 @@ export const ETAPES = {
     gestes: [
       {
         bouton: "Plier le long de l'axe",
-        figure: atelier({ mode: "miroir", reflet: 1, pli: 1 }, { depart: 2, reglages: [LE_PLI], alt: "La courbe de x², l'axe vertical en pointillés orange, et le reflet de la courbe, qui tombe exactement sur elle." }),
+        figure: atelier({ mode: "miroir", reflet: 1 }, { depart: 2, reglages: [LE_PLI], alt: "La courbe de x², et un réglage qui la plie le long de l'axe vertical, en pointillés orange : son reflet tombe exactement sur elle." }),
         texte: "Avec le pli, le point (2 ; 4) va en (−2 ; 4), qui est sur la courbe : (−2)² = 4. Pour tous les x, f(−x) = f(x). La fonction carré est paire : sa courbe est symétrique par rapport à l'axe vertical.",
       },
       {
@@ -647,7 +647,7 @@ export const ETAPES = {
       },
       {
         bouton: "La double barre",
-        figure: atelier({ mode: "signes", ecriture: 2 }, { depart: -3, reglages: [L_ECRITURE], alt: "Le tableau de signes du quotient (x − 2)/(x + 3), avec une double barre en −3." }),
+        figure: atelier({ mode: "signes" }, { depart: -3, reglages: [L_ECRITURE], alt: "Le tableau de signes du produit (x − 2)(x + 3), et un réglage pour passer au quotient (x − 2)/(x + 3), avec sa double barre en −3." }),
         texte: "Choisis le quotient (x − 2)/(x + 3). Mêmes signes, même règle. Mais en −3, le dénominateur est nul : on ne divise pas par 0. Le tableau porte une double barre : −3 est une valeur interdite, ni positive, ni négative, ni nulle.",
       },
     ],

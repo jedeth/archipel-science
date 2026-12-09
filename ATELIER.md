@@ -386,6 +386,31 @@ hauteur quand elle mordrait sur les nombres de l'axe horizontal. Les fiches sont
 `contenus/boite.js` (`atelier()`, qui pose le curseur au bon endroit de la glissière avec
 `departDuCurseur`).
 
+### 3 nonies. Les mondes des réels et de la logique, et le carré de la balance (la seconde)
+
+Le soir du 8 décembre 2026, sept étapes de seconde d'autres îles ont suivi « La boîte noire ».
+Deux mondes neufs, sans moteur ni courbe, et un mode de plus pour la balance :
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `reels` | `intervalle` (zero8) | un nombre (une température pour [18 ; 22]), sous la droite des nombres | `intervalle` (1 [18 ; 22], 2 [−2 ; 3[, 3 ]−∞ ; 1], 4 [0 ; +∞[), `zoom` (0, de près, de très près : la loupe sur le bord 3 de [−2 ; 3[) | `x`, `dedans` ; le compteur dit « le bord est compris » ou « exclu » |
+| | `distance` (zero9) | x de −10 à 10, par demis | `centre` (5 ou −5), `bande` (cachée ou montrée : les nombres à 2 de moins du centre) ; `rayon`, 2, fixé par la fiche | `x`, `ecart` (\|x − c\|), `dedans`, `trouves` (les essais pile à la distance `rayon` : les deux bords) |
+| | `decimal` (racine9) | q, de 1 à 12 | aucun | la division de 1 par q posée chiffre après chiffre (`divisionPosee`), ses restes, la rangée des restes possibles ; `decimal`, `periode`, `trouves` (les q lâchés dont la division s'arrête) |
+| | `familles` (racine9) | le rang d'un des douze nombres de `A_RANGER` (7, −3, 0,5, 1/3, √2, −12/4…) | aucun | les cinq cadres emboîtés ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ ; `famille` (la plus petite qui le contient), `ranges` |
+| | `evolution` (recette9) | la remise, de 0 à 60 % | `montee` (+ 25 %, + 100 %, + 20 %) ; `prix`, 80 €, fixé par la fiche | trois barres (départ, après la hausse, après la remise) ; `final`, `ecart` (au prix de départ, au centime) |
+| | `suite` (recette9) | n, de 0 à 12 hausses | `taux` (+ 10 %, + 20 %) | treize barres et la ligne du double ; `coefficient`, `double` (1 quand le prix a doublé) |
+| `logique` | `ensembles` (robot11) | un élève de 1 à 20 (ou un nombre) | `univers` (la classe : douze au foot, neuf en musique, cinq dans les deux ; ou les nombres de 1 à 20, pairs et multiples de 3), `zone` (A ∩ B, A ∪ B, ni A ni B, A privé de B ; la zone 0, « aucune », est celle du départ) | les deux ronds de Venn ; chaque élève lâché prend sa place ; `dans`, `ranges`, `trouves` (les rangés dans la zone choisie) |
+| | `quantificateurs` (robot12) | n | `enonce` (1 « tous les pairs sont divisibles par 4 », 2 « il existe un pair divisible par 4 », 3 « n² + n + 41 est premier » pour tout n) | une case par nombre, verte ou rouge ; `vrai`, `essayes`, `verdict` (−1 démolie par un contre-exemple, 1 prouvée par un exemple, 0 pas tranchée) |
+| `balance` | `carre` (balance8) | x de −4 à 4, par demis | `carre` (x² = 9, 0, −4, 2) | un carré quadrillé de côté x sur un plateau, un carré d'aire a sur l'autre (une place vide en tirets rouges quand a < 0) ; `ecart`, `equilibre`, `trouvees` (les x lâchés qui redressent la balance) |
+
+Comme dans le monde des fonctions, **un essai ne compte qu'au lâcher**. Changer d'intervalle,
+de centre, de hausse, de taux, d'univers ou de phrase efface les essais (`refaire`). Les clés des
+réglages sont propres à chaque monde (VALEURS_PAR_DEFAUT les met toutes ensemble). Un réglage
+n'a que quatre valeurs au plus : c'est pourquoi la zone « aucune » n'est pas proposée. Les
+fiches sont dans `contenus/zero.js` (`surLaDroite()`), `racine.js` (`division()`), `recette.js`
+(`evolution()`), `robot.js` (`ensembles()`), qui posent le curseur avec le `departDuCurseur` du
+monde, et `balance.js` (`atelier()`, avec `xDuCarre`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -415,6 +440,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |
 | `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
 | `src/ateliers/mondes/fonctions.js`, `src/episodes/moule/contenus/boite.js` | le monde des fonctions et les neuf fiches du lycée de « La boîte noire » (boite1 à boite9, 8 décembre 2026) : `atelier()` |
+| `src/ateliers/mondes/reels.js`, `logique.js` | les mondes des réels et de la logique (8 décembre 2026) : zero8, zero9, racine9, recette9, robot11 et robot12 ; balance8 joue dans `balance.js`, mode `carre` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement

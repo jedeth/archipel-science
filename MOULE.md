@@ -360,8 +360,35 @@ sept autres ont suivi le soir, sur le feu vert de Jérôme :
   sur la glissière, environ 71 au calcul) ; le piège : à 250 km/h, hors des mesures, le modèle ne
   promet plus rien.
 
+Le même soir, sur la demande de Jérôme (« passe aux autres îles de seconde en maths »), les
+sept étapes de seconde dont la carte était écrite (lot 3) ont suivi, dans deux mondes neufs
+(`ATELIER.md`, § 3 nonies) :
+
+- **zero8, « Entre deux crochets »** (`reels`, mode `intervalle`) : le thermostat de 18 à
+  22 °C ; [−2 ; 3[ et sa loupe sur le bord exclu ; ]−∞ ; 1] ; le piège : [−2 ; 3[ n'a pas de
+  plus grand nombre.
+- **zero9, « La distance, sans le signe »** (`distance`) : |x − 5| ≤ 2, les deux bords 3 et 7 ;
+  |−3 − 4| = 7 ; le piège : |x + 5| ≤ 2 parle des nombres autour de −5.
+- **racine9, « Un tiers n'a pas de virgule »** (`decimal`, puis `familles`) : 1 ÷ 7 posée,
+  un reste revient forcément ; les six q de 1 à 12 qui donnent un décimal (faits de 2 et de
+  5) ; le dixième chiffre de 1/7 ; le piège : −12/4 = −3 se range dans ℤ.
+- **recette9, « Le chemin du retour »** (`evolution`, `suite`) : après + 25 %, − 20 % ramène
+  au départ ; le taux d'évolution de 50 à 65 € ; le piège : trois hausses de 10 % font
+  + 33,1 %.
+- **balance8, « Deux solutions, une ou zéro »** (`balance`, mode `carre`) : x² = 9 a deux
+  solutions, x² = 0 une, x² = −4 aucune ; la chute de 44 m dure 3 s (la solution négative
+  ne sert à rien) ; le piège : x² = −4.
+- **robot11, « Dedans ou dehors »** (`logique`, `ensembles`) : la classe de vingt, cinq dans
+  les deux sacs ; ni l'un ni l'autre dans une autre classe ; le piège : le « ou » des maths
+  compte aussi les deux.
+- **robot12, « Pour tous, ou pour un seul »** (`quantificateurs`) : 6 démolit « tous les
+  pairs sont divisibles par 4 », 8 prouve « il en existe un » ; 56 pour un multiple de 7 ;
+  le piège : n² + n + 41, premier jusqu'à 39, vaut 41 × 41 pour n = 40.
+
 Chaque étape a un défi d'atelier au moins, un calcul ou un choix, et son troisième défi est
 le piège. Chaque « À refaire chez toi » se fait avec du matériel de maison (`materiel.js`).
+Sur une île qui mêle les niveaux, la porte mène à la prochaine étape qui se joue : après
+robot5 (primaire), c'est robot11 (seconde), les étapes 6 à 10 n'ayant pas encore de fiche.
 
 Dans la mécanique, une seule chose change : `moule.js` tient une troisième liste,
 `FICHES_DU_LYCEE`, sur le modèle de `FICHES_DU_COLLEGE`. Une carte du lycée ne rend pas

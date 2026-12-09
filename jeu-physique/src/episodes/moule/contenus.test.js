@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { ETAPES_DU_MOULE, FICHES_DU_COLLEGE, FICHES_DU_LYCEE, ileDeLEtape, controlerLEtape, jugerLeDefi } from "./moule.js";
 import { CARTES } from "../../ocean/cartes.js";
+import { VALEURS_PAR_DEFAUT } from "../../ateliers/atelier.js";
 
 // Tous les fichiers du dossier contenus/, chargés d'un coup (eager) : île -> ses fiches.
 const MODULES = import.meta.glob("./contenus/*.js", { eager: true });
@@ -36,6 +37,25 @@ describe("les fiches du moule", () => {
       expect(fiche?.defis.some((d) => d.type === "atelier"), nom + " : au moins un défi à l'atelier").toBe(true);
     }
     expect(new Set(FICHES_DU_LYCEE).size).toBe(FICHES_DU_LYCEE.length);
+  });
+
+  it("dans une fiche du lycée, un réglage part de la valeur que dit la donnée de l'atelier", () => {
+    // L'atelier ouvre chaque réglage sur sa PREMIÈRE valeur, et ce choix l'emporte sur la donnée
+    // de la fiche. Une donnée qui dit autre chose ment : le 8 décembre 2026, le geste 2 de zero8
+    // annonçait [−2 ; 3[ et montrait [18 ; 22]. On range donc les valeurs du réglage pour que la
+    // première soit celle de la donnée (ou on ne donne pas la clé).
+    for (const nom of FICHES_DU_LYCEE) {
+      const fiche = FICHES[ileDeLEtape(nom)][nom];
+      const figures = [["la scène", fiche.figure], ...fiche.gestes.map((g, i) => ["le geste " + (i + 1), g.figure]), ...fiche.defis.map((d, i) => ["le défi " + (i + 1), d.figure])];
+      for (const [ou, figure] of figures) {
+        if (figure?.type !== "atelier" || !figure.reglages) continue;
+        const donnee = figure[figure.monde] ?? {};
+        for (const reglage of figure.reglages) {
+          const premiere = (reglage.valeurs ?? VALEURS_PAR_DEFAUT[reglage.cle])[0].valeur;
+          if (donnee[reglage.cle] !== undefined) expect(donnee[reglage.cle], nom + ", " + ou + ", " + reglage.cle).toBe(premiere);
+        }
+      }
+    }
   });
 
   // Une ligne par étape : quand une fiche est fautive, l'essai dit laquelle, et pourquoi.

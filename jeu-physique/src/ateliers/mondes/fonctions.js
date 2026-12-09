@@ -431,17 +431,25 @@ const DOUX = "#e6e2d8";             // le quadrillage
 const GRIS = "#a9a49a";             // les lectures en pointillés
 
 // La glissière : un trait à crans, les essais marqués d'un point au-dessus, le bouton.
-function glissiere(ctx, g, s, accent, { de, a, pas }, { etiquettes = true, essais = [] } = {}) {
+// Exportée : les mondes du lycée qui suivent (reels.js, logique.js) s'en servent aussi.
+export function glissiere(ctx, g, s, accent, { de, a, pas }, { etiquettes = true, essais = [] } = {}) {
   const { depart: p, fin: q } = g, n = Math.round((a - de) / pas), X = (v) => p.x + ((v - de) / (a - de)) * (q.x - p.x);
   ctx.save();
   ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
   ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
   // Trop de crans pour les marquer tous (la loupe, la course) : on ne marque que les entiers.
   const tous = n <= 40, saut = a - de > 10 ? 2 : 1;
+  // Une glissière longue, de plus de 40 crans sur plus de 20 unités (la remise, de 0 à 60 %) : un
+  // nombre tous les 10 (ou 5, ou 20, selon graduations) et un trait tous les 5, sinon les nombres
+  // se marchent dessus. Avec 40 crans ou moins, chaque cran garde son trait.
+  const large = n > 40 && a - de > 20, g2 = graduations(de, a);
+  const multipleDe = (v, m) => Math.abs(v / m - Math.round(v / m)) < 1e-9;
   for (let k = 0; k <= n; k++) {
     const v = Number((de + k * pas).toFixed(6)), x = X(v), entier = Number.isInteger(v);
-    if (tous || entier) { ctx.beginPath(); ctx.moveTo(x, p.y + 7); ctx.lineTo(x, p.y + (entier ? 12 : 10)); ctx.stroke(); }
-    if (etiquettes && entier && (v - de) % saut === 0) ctx.fillText(relatif(v), x, p.y + 23);
+    const trait = large ? multipleDe(v, g2.fin) : tous || entier;
+    if (trait) { ctx.beginPath(); ctx.moveTo(x, p.y + 7); ctx.lineTo(x, p.y + (entier ? 12 : 10)); ctx.stroke(); }
+    const nombre = large ? multipleDe(v, g2.etiquette) : entier && (v - de) % saut === 0;
+    if (etiquettes && nombre) ctx.fillText(relatif(v), x, p.y + 23);
   }
   ctx.fillStyle = accent;
   for (const [v] of essais) { ctx.beginPath(); ctx.arc(X(v), p.y - 15, 3.5, 0, 2 * Math.PI); ctx.fill(); }
@@ -451,14 +459,15 @@ function glissiere(ctx, g, s, accent, { de, a, pas }, { etiquettes = true, essai
 }
 
 // Les graduations d'un axe : des étiquettes tous les « etiquette » (8 au plus), le quadrillage
-// deux fois plus serré s'il reste lisible (12 lignes au plus).
+// deux fois plus serré s'il reste lisible (12 lignes au plus). Exportée, comme multiples, pour
+// la droite graduée du monde des réels.
 const PAS_POSSIBLES = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
-function graduations(de, a) {
+export function graduations(de, a) {
   const etendue = a - de, etiquette = PAS_POSSIBLES.find((p) => etendue / p <= 8 + 1e-9) ?? 1000;
   return { etiquette, fin: etendue / (etiquette / 2) <= 12 + 1e-9 ? etiquette / 2 : etiquette };
 }
 // Les multiples de p entre de et a, sans erreur d'arrondi.
-function multiples(de, a, p) {
+export function multiples(de, a, p) {
   const liste = [];
   for (let k = Math.ceil(de / p - 1e-9); k <= Math.floor(a / p + 1e-9); k++) liste.push(Number((k * p).toFixed(6)) + 0);
   return liste;

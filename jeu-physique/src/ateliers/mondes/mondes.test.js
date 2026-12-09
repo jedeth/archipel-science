@@ -11,6 +11,8 @@ import { PUISSANCES, decomposer, ecrireLesFacteurs, exposant } from "./puissance
 import { BALANCE, membre, sDeLaValeur, valeurDuCurseur, inclinaison } from "./balance.js";
 import { FONCTIONS, TABLEAU_SANS_RECETTE, valeurDuPortrait, ecrire as ecrireUnNombre, sDeLaValeur as sDeLaFonction, valeurDuCurseur as valeurDuFonctions, echelles, CADRE, TABLEAU, RANDONNEE, altitude, PROFILS, sensDeVariation, departDuCurseur, fenetre as fenetreDesFonctions } from "./fonctions.js";
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
+import { REELS, divisionPosee, A_RANGER, departDuCurseur as departSurLaDroite, sDeLaValeur as sDuReel, valeurDuCurseur as valeurDuReel } from "./reels.js";
+import { LOGIQUE, UNIVERS, zoneDe, dansLEnsemble, estPremier, departDuCurseur as departDeLaLogique, sDeLaValeur as sDeLaLogique } from "./logique.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
 
@@ -583,6 +585,120 @@ describe("le monde des fonctions, les étapes 3 à 9", () => {
     for (const [mode, cles] of Object.entries(FONCTIONS.reglages)) for (const cle of cles) {
       expect(controlerLAtelier(atelier("fonctions", { mode }, { reglages: [{ cle, nom: "Un réglage" }] }))).toEqual([]);
     }
+  });
+});
+
+describe("les mondes de la seconde : les réels, la logique, le carré de la balance", () => {
+  // Lit le compteur d'un monde pour la valeur v du curseur (et un état, s'il y a des essais).
+  const lire = (MONDE, sDe, donnee, v, etat) => { const r = MONDE.regler(donnee); return MONDE.mesures(r, donnee.mode, sDe(r, donnee.mode, v), etat); };
+  // Lâche le curseur sur chaque valeur, comme un doigt qui le pose puis le relève.
+  const lacher = (MONDE, sDe, donnee, valeurs) => {
+    const r = MONDE.regler(donnee), etat = MONDE.etatDeDepart(r, donnee.mode);
+    for (const v of valeurs) {
+      const m = MONDE.mesures(r, donnee.mode, sDe(r, donnee.mode, v), etat);
+      MONDE.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: true });
+      MONDE.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: false });
+    }
+    return etat;
+  };
+
+  it("l'intervalle : le crochet tourné vers l'extérieur exclut le bord, même vu de très près (zero8)", () => {
+    const i2 = { mode: "intervalle", intervalle: 2 };   // [−2 ; 3[
+    expect(lire(REELS, sDuReel, i2, -2)).toMatchObject({ dedans: 1, lignes: ["[−2 ; 3[ : −2 ≤ x < 3", "x = −2", "dans [−2 ; 3[ : le bord est compris"] });
+    expect(lire(REELS, sDuReel, i2, 3)).toMatchObject({ dedans: 0, lignes: [expect.anything(), "x = 3", "hors de [−2 ; 3[ : le bord est exclu"] });
+    // À la loupe la plus forte, 2,995 est encore dedans : il n'y a pas de « dernier nombre » avant 3.
+    expect(lire(REELS, sDuReel, { ...i2, zoom: 2 }, 2.995).dedans).toBe(1);
+    expect(lire(REELS, sDuReel, { mode: "intervalle", intervalle: 1 }, 18.5).lignes[1]).toBe("t = 18,5 °C");
+    expect(departSurLaDroite({ mode: "intervalle", intervalle: 1 }, 20)).toEqual({ x: 160, y: 252 });
+  });
+
+  it("la distance oublie le signe, et compte les deux bords trouvés (zero9)", () => {
+    expect(lire(REELS, sDuReel, { mode: "distance", centre: 5 }, 3).lignes[1]).toBe("|3 − 5| = |−2| = 2");
+    expect(lire(REELS, sDuReel, { mode: "distance", centre: -5 }, -4).lignes[1]).toBe("|−4 + 5| = 1");
+    // 3 et 7 sont pile à 2 de 5 ; 5 et 8 non.
+    const etat = lacher(REELS, sDuReel, { mode: "distance", centre: 5 }, [3, 7, 8, 5]);
+    expect(lire(REELS, sDuReel, { mode: "distance", centre: 5 }, 4, etat)).toMatchObject({ ecart: 1, dedans: 1, trouves: 2 });
+  });
+
+  it("la division posée : 1/8 s'arrête, 1/7 tourne sur six chiffres, 1/6 et 1/12 tournent sur un (racine9)", () => {
+    expect(divisionPosee(8)).toMatchObject({ chiffres: [1, 2, 5], arret: true });
+    expect(divisionPosee(7)).toMatchObject({ chiffres: [1, 4, 2, 8, 5, 7], arret: false, debut: 0 });
+    expect(divisionPosee(6)).toMatchObject({ chiffres: [1, 6], arret: false, debut: 1 });
+    expect(divisionPosee(12)).toMatchObject({ chiffres: [0, 8, 3], arret: false, debut: 2 });
+    // Les q qui donnent un décimal, de 1 à 12 : ceux qui ne sont faits que de 2 et de 5.
+    const decimaux = Array.from({ length: 12 }, (_, i) => i + 1).filter((q) => divisionPosee(q).arret || q === 1);
+    expect(decimaux).toEqual([1, 2, 4, 5, 8, 10]);
+    const etat = lacher(REELS, sDuReel, { mode: "decimal" }, [1, 2, 3, 4, 5, 8, 10, 7]);
+    expect(lire(REELS, sDuReel, { mode: "decimal" }, 7, etat)).toMatchObject({ decimal: 0, periode: 6, trouves: 6, lignes: ["1/7 = 0,142857…", "le reste 1 revient : ça recommence", "pas décimal : dans ℚ, pas dans 𝔻"] });
+  });
+
+  it("les familles : douze nombres, chacun dans la plus petite qui le contient (racine9)", () => {
+    expect(A_RANGER).toHaveLength(12);
+    const famille = (ecrit) => A_RANGER.find((n) => n.ecrit === ecrit).famille;
+    expect([famille("7"), famille("−3"), famille("0,5"), famille("1/3"), famille("√2")]).toEqual([1, 2, 3, 4, 5]);
+    expect([famille("−12/4"), famille("√9"), famille("−1/4"), famille("22/7"), famille("π")]).toEqual([2, 1, 3, 4, 5]);
+    const etat = lacher(REELS, sDuReel, { mode: "familles" }, [0, 1, 2]);
+    expect(lire(REELS, sDuReel, { mode: "familles" }, 3, etat)).toMatchObject({ famille: 4, ranges: 3 });
+  });
+
+  it("l'évolution : après + 25 %, − 20 % ramène au départ ; après + 20 %, aucun cran entier (recette9)", () => {
+    expect(lire(REELS, sDuReel, { mode: "evolution", prix: 80, montee: 25 }, 20)).toMatchObject({ final: 80, ecart: 0, lignes: [expect.anything(), "80 € × 1,25 × 0,8 = 80 €", expect.anything()] });
+    expect(lire(REELS, sDuReel, { mode: "evolution", prix: 80, montee: 25 }, 25).final).toBe(75);
+    expect(lire(REELS, sDuReel, { mode: "evolution", prix: 80, montee: 100 }, 50).ecart).toBe(0);
+    for (let remise = 0; remise <= 60; remise++) expect(lire(REELS, sDuReel, { mode: "evolution", prix: 80, montee: 20 }, remise).ecart, remise).not.toBe(0);
+    // Trois hausses de 10 % : × 1,331 ; il en faut huit pour dépasser le double.
+    expect(lire(REELS, sDuReel, { mode: "suite", taux: 10 }, 3).valeur).toBe(133.1);
+    expect(lire(REELS, sDuReel, { mode: "suite", taux: 10 }, 7).double).toBe(0);
+    expect(lire(REELS, sDuReel, { mode: "suite", taux: 10 }, 8).double).toBe(1);
+    expect(valeurDuReel(REELS.regler({ mode: "suite" }), "suite", 1)).toBe(12);
+  });
+
+  it("les ensembles : la classe de vingt, cinq dans les deux, quatre dans aucun (robot11)", () => {
+    const U = UNIVERS[1], classe = Array.from({ length: 20 }, (_, i) => i + 1);
+    expect(classe.filter((n) => zoneDe(U, n) === 2)).toEqual([2, 4, 9, 14, 19]);
+    expect(classe.filter((n) => zoneDe(U, n) === 4)).toEqual([8, 15, 17, 20]);
+    expect(classe.filter((n) => dansLEnsemble(2, zoneDe(U, n)))).toHaveLength(16);   // 12 + 9 − 5
+    // De 1 à 20, ni pair ni multiple de 3 : 1, 5, 7, 11, 13, 17, 19.
+    expect(classe.filter((n) => dansLEnsemble(3, zoneDe(UNIVERS[2], n)))).toEqual([1, 5, 7, 11, 13, 17, 19]);
+    const etat = lacher(LOGIQUE, sDeLaLogique, { mode: "ensembles", univers: 1, zone: 1 }, [2, 4, 9, 14, 19, 8]);
+    expect(lire(LOGIQUE, sDeLaLogique, { mode: "ensembles", univers: 1, zone: 1 }, 3, etat)).toMatchObject({ dans: 0, ranges: 6, trouves: 5 });
+    expect(departDeLaLogique({ mode: "ensembles", univers: 1 }, 1)).toEqual({ x: 40, y: 252 });
+  });
+
+  it("pour tout, il existe : un contre-exemple démolit, un exemple prouve, quarante essais ne prouvent rien (robot12)", () => {
+    const tous = { mode: "quantificateurs", enonce: 1 }, existe = { mode: "quantificateurs", enonce: 2 }, euler = { mode: "quantificateurs", enonce: 3 };
+    expect(lire(LOGIQUE, sDeLaLogique, tous, 12, lacher(LOGIQUE, sDeLaLogique, tous, [4, 8]))).toMatchObject({ verdict: 0, lignes: [expect.anything(), "12 = 4 × 3", "vraie pour 2 essais : pas une preuve"] });
+    expect(lire(LOGIQUE, sDeLaLogique, tous, 12, lacher(LOGIQUE, sDeLaLogique, tous, [4, 6])).verdict).toBe(-1);
+    expect(lire(LOGIQUE, sDeLaLogique, existe, 12, lacher(LOGIQUE, sDeLaLogique, existe, [6, 8])).lignes[2]).toBe("exemple 8 : la phrase est vraie");
+    // n² + n + 41 : premier pour n de 0 à 39, et 1 681 = 41 × 41 pour n = 40.
+    for (let n = 0; n <= 39; n++) expect(estPremier(n * n + n + 41), n).toBe(true);
+    expect(estPremier(1681)).toBe(false);
+    const etat = lacher(LOGIQUE, sDeLaLogique, euler, Array.from({ length: 40 }, (_, n) => n));
+    expect(lire(LOGIQUE, sDeLaLogique, euler, 0, etat).verdict).toBe(0);
+    expect(lire(LOGIQUE, sDeLaLogique, euler, 40, lacher(LOGIQUE, sDeLaLogique, euler, [40]))).toMatchObject({ vrai: 0, verdict: -1, lignes: [expect.anything(), expect.stringMatching(/^40² \+ 40 \+ 41 = 1.681 = 41 × 41$/), "contre-exemple 40 : la phrase est fausse"] });
+  });
+
+  it("le carré de la balance : deux solutions pour 9, une pour 0, aucune pour −4 (balance8)", () => {
+    const etat = lacher(BALANCE, sDeLaValeur, { mode: "carre", carre: 9 }, [3, -3, 2]);
+    expect(lire(BALANCE, sDeLaValeur, { mode: "carre", carre: 9 }, -3, etat)).toMatchObject({ equilibre: 1, trouvees: 2, lignes: ["x² = 9", "x = −3 : (−3)² = 9", expect.anything()] });
+    expect(lire(BALANCE, sDeLaValeur, { mode: "carre", carre: 0 }, 0).equilibre).toBe(1);
+    for (let v = -4; v <= 4; v += 0.5) expect(lire(BALANCE, sDeLaValeur, { mode: "carre", carre: -4 }, v).equilibre, v).toBe(0);
+    for (let v = -4; v <= 4; v += 0.5) expect(lire(BALANCE, sDeLaValeur, { mode: "carre", carre: 2 }, v).equilibre, v).toBe(0);
+  });
+
+  it("le contrôle accepte chaque réglage des trois mondes, et refuse une donnée hors bornes", () => {
+    for (const [monde, MONDE] of [["reels", REELS], ["logique", LOGIQUE]]) {
+      for (const [mode, cles] of Object.entries(MONDE.reglages)) {
+        expect(controlerLAtelier(atelier(monde, { mode })), monde + " " + mode).toEqual([]);
+        for (const cle of cles) expect(controlerLAtelier(atelier(monde, { mode }, { reglages: [{ cle, nom: "Un réglage" }] })), monde + " " + cle).toEqual([]);
+      }
+    }
+    expect(controlerLAtelier(atelier("balance", { mode: "carre", carre: -4 }, { reglages: [{ cle: "carre", nom: "Le carré" }], objectif: { corps: "c", mesure: { cle: "trouvees", min: 2 } } }))).toEqual([]);
+    expect(controlerLAtelier(atelier("reels", { mode: "intervalle", intervalle: 7 }))).toContainEqual(expect.stringContaining("reels.intervalle"));
+    expect(controlerLAtelier(atelier("logique", { mode: "ensembles", enonce: 1 }))).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    expect(controlerLAtelier(atelier("reels", { mode: "decimal" }, { objectif: { corps: "c", mesure: { cle: "verdict", min: 1 } } }))).toContainEqual(expect.stringContaining("objectif.mesure.cle"));
+    // Les clés des réglages sont propres à chaque monde : VALEURS_PAR_DEFAUT les met toutes ensemble.
+    for (const cle of ["intervalle", "zoom", "centre", "bande", "montee", "taux", "univers", "zone", "enonce", "carre"]) expect(VALEURS_PAR_DEFAUT[cle].length, cle).toBeGreaterThanOrEqual(2);
   });
 });
 

@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(179);   // 98 du primaire, les 9 du lycée de « La boîte noire » (8 décembre 2026), et les 72 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri, les deux du Cœur de l'atome et les vingt-trois des Nombres, et les cinq de « La balance »)
+    expect(avecExperience.length).toBe(186);   // 98 du primaire, les 9 du lycée de « La boîte noire » (8 décembre 2026), les 7 de seconde d'autres îles (le même jour), et les 72 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri, les deux du Cœur de l'atome et les vingt-trois des Nombres, et les cinq de « La balance »)
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });

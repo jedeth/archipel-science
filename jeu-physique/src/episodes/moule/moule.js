@@ -61,8 +61,12 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
 // les étapes du lycée se jouent dans un ATELIER (ATELIER.md). Les deux premières sont le
 // prototype de « La boîte noire », dans le monde des fonctions (src/ateliers/mondes/fonctions.js) ;
 // Jérôme a validé la forme et les sept autres ont suivi le soir même : l'île entière se joue.
+// Le même jour, sept étapes de seconde d'autres îles ont suivi, dans deux mondes neufs : celui des
+// réels (src/ateliers/mondes/reels.js : zero8, zero9, racine9, recette9) et celui de la logique
+// (src/ateliers/mondes/logique.js : robot11, robot12) ; balance8 se joue dans le monde de la balance.
 // contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
-export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"];
+export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

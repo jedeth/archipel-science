@@ -163,7 +163,7 @@ Les 234 étapes jouables se répartissent ainsi :
 | 06 → 07/12 | **Seconde** : parcours de maths et de physique-chimie, cartes du lycée façon Pokémon (lots 1 à 3 sur 6) | ✅ données en ligne ; écrans de la seconde et lots 4 à 6 à faire |
 | 07/12 | **Lanternes, moteur de recherche** | ✅ en ligne |
 | 07/12 | **Exerciseur de seconde** : le repère (mini GeoGebra), l'Olympiade (vecteurs, fonctions), trois portes, accueil des enfants sur l'Archipel | ✅ en ligne ; suite (droites, réels, stats/probas, algèbre du collège) à faire |
-| 08/12 | **Compléter les îles de seconde** : comparaison au programme (`COUVERTURE-SECONDE.md`, une liste de contrôle, « lien souple »), décision « un atelier partout » au lycée, « La boîte noire » en ateliers : le prototype (boite1, boite2, monde des fonctions) le matin, les sept autres étapes le soir | ⏸️ branches `couverture-seconde` et `boite-noire-ateliers`, pas dans `main` ; l'île entière se joue sur la branche, à faire essayer à Côme |
+| 08/12 | **Compléter les îles de seconde** : comparaison au programme (`COUVERTURE-SECONDE.md`, une liste de contrôle, « lien souple »), décision « un atelier partout » au lycée, « La boîte noire » en ateliers : le prototype (boite1, boite2, monde des fonctions) le matin, les sept autres étapes le soir ; puis sept étapes de seconde d'autres îles (zero8, zero9, racine9, recette9, balance8, robot11, robot12 ; mondes des réels et de la logique) | ⏸️ branches `couverture-seconde`, `boite-noire-ateliers` et `seconde-maths-ateliers`, pas dans `main` ; à faire essayer à Côme |
 
 Légende : ✅ fait et en ligne · ⏸️ commencé puis arrêté · 💤 resté à l'état d'idée.
 
@@ -178,6 +178,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
 | `boite-noire-ateliers` | le monde des fonctions (huit modes, six machines) et les neuf étapes de « La boîte noire », les premières fiches du lycée (08/12) ; avec elles, 243 étapes jouables et 39 îles où l'on joue | à fusionner par Jérôme ; ensuite, les autres îles de seconde |
+| `seconde-maths-ateliers` | partie de `boite-noire-ateliers` : les mondes des réels et de la logique, le carré de la balance, et sept étapes de seconde (zero8, zero9, racine9, recette9, balance8, robot11, robot12) ; 250 étapes jouables | à fusionner par Jérôme (elle contient `boite-noire-ateliers`) ; ensuite, les cartes du lot 5 et leurs fiches |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).

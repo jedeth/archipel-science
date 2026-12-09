@@ -34,13 +34,13 @@ export const PICTOS = {
   // Le vol d'une balle : une arche, et la balle au sommet.
   boite4: '<path class="t" d="M2.5 21.5h19"/><path class="t" d="M3.5 21Q12-9 20.5 21"/><circle class="p" cx="12" cy="6" r="2.4"/>',
   // Un bol, et une branche d'hyperbole qui frôle les axes.
-  boite5: '<path class="t" d="M2 3Q6.5 25 11 3"/><path class="t" d="M14.5 2.5v19h7"/><path class="e" d="M15.5 4Q16.5 18 21.5 19.5"/>',
+  boite5: '<path class="t" d="M2 3Q6.5 25 11 3"/><path class="t" d="M14.5 2.5v19h7"/><path class="t" d="M15.5 4Q16.5 18 21.5 19.5"/>',
   // Le signe racine, et un petit cube.
   boite6: '<path class="t" d="M1.5 13h2.5l3 7.5L12.5 3.5h9"/><rect class="p" x="15" y="9" width="6.5" height="6.5" rx="1"/>',
   // Un bol plié en deux le long de son axe, deux points en miroir.
-  boite7: '<path class="e" d="M12 2v20"/><path class="t" d="M3 4Q12 30 21 4"/><circle class="p" cx="5.5" cy="10.5" r="2"/><circle class="p" cx="18.5" cy="10.5" r="2"/>',
+  boite7: '<path class="t" d="M12 2v20"/><path class="t" d="M3 4Q12 30 21 4"/><circle class="p" cx="5.5" cy="10.5" r="2"/><circle class="p" cx="18.5" cy="10.5" r="2"/>',
   // Un tableau de signes : trois colonnes, un plus, un moins, un plus.
-  boite8: '<rect class="e" x="2" y="4" width="20" height="16" rx="1.5"/><path class="t" d="M2 11h20M9 11v9M15 11v9M3.5 7.5h17"/><path class="t" d="M4 15.5h3.5M5.75 13.75v3.5M10.5 15.5h3M16.5 15.5h3.5M18.25 13.75v3.5"/>',
+  boite8: '<rect class="c" x="2" y="4" width="20" height="16" rx="1.5"/><path class="t" d="M2 11h20M9 11v9M15 11v9M3.5 7.5h17"/><path class="t" d="M4 15.5h3.5M5.75 13.75v3.5M10.5 15.5h3M16.5 15.5h3.5M18.25 13.75v3.5"/>',
   // Deux axes, une courbe qui grimpe, et deux relevés.
   boite9: '<path class="t" d="M2.5 2.5v19h19"/><path class="t" d="M3 21Q14 20 20 4"/><rect class="p" x="9" y="16" width="3.5" height="3.5"/><rect class="p" x="15" y="9" width="3.5" height="3.5"/>',
 };
