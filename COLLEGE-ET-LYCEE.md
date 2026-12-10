@@ -1823,3 +1823,18 @@ journal (pas de 30 février).
 Suite : fusionner `e1-engin-commun` quand Jérôme le dira, puis reconstruire le conteneur de l'appli
 (le jeu n'est pas concerné). Puis la conception de E2, la séance de vecteurs : le nom des
 compétences, la forme de la saisie, le code d'une réponse fausse qu'aucune erreur connue n'explique.
+
+## 61. Le 10 décembre 2026, suite : la tranche E1 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #49, `92a53dd`) : « j'ai mergé de mon coté, mets en
+ligne ». Les essais de `commun/` et de l'appli (42 et 707) passent sur `main` dans le clone servi.
+L'image en ligne est gardée sous l'étiquette `algebre-algebre:avant-e1` pour un retour arrière
+immédiat, puis le conteneur de l'appli est reconstruit : « healthy ». Vérifié depuis l'adresse
+publique (la connexion répond, le cœur n'est servi qu'aux comptes connectés) et dans le conteneur
+(les fichiers de l'engin identiques à ceux du dépôt, le module qui se charge, les progressions et le
+jeu toujours branchés, aucune erreur au journal). Le jeu n'est pas reconstruit : il n'est pas
+concerné. Branche et dossier de travail `archipel-e1` supprimés ensuite (« oui, corrige la doc et
+supprime »).
+
+Suite : la conception de E2, la séance de vecteurs (recadrage § 4.3), avec ses trois questions
+(§ 59) ; la relecture du lot 5 ; la fusion de `ci-essais` quand Jérôme le dira.

@@ -5,7 +5,8 @@
 > ses trois points compris) et le plan `2026-12-10-e1-engin-adaptatif-commun-plan.md`.
 > Branche `e1-engin-commun` (depuis `main` `04bf832`), dossier de travail `/home/molina/archipel-e1`.
 > TDD, banc d'équivalence, banc dans le navigateur, image Docker d'essai, puis relecture neuve.
-> Le jeu n'est pas touché. Aucune donnée d'enfant touchée. **Rien en ligne.**
+> Le jeu n'est pas touché. Aucune donnée d'enfant touchée. **Fusionnée dans `main` (PR #49,
+> `92a53dd`) et en ligne le 10/12/2026** (dernière section).
 
 ## Les chiffres
 
@@ -20,8 +21,8 @@
 Aucun essai existant n'a été modifié : les 49 essais de l'engin (`test/adaptatif.test.js`) et
 tous les autres passent tels quels, en important les mêmes noms au même endroit.
 
-Commits : `225657e` (conception), `2eb4e75` (le cœur, le branchement, les essais, le plan), puis
-un commit pour les correctifs de la relecture et les documents.
+Commits : `225657e` (conception), `2eb4e75` (le cœur, le branchement, les essais, le plan),
+`ed9d8bf` (correctifs de la relecture, documents, registre). Fusion : `92a53dd` (PR #49).
 
 ## Ce qui a été fait
 
@@ -132,9 +133,20 @@ Les trois suites passent (42 + 707 + 3 186) ; les 90 essais de l'engin passent a
 le banc d'équivalence ne trouve aucun écart (300 graines × 80 pas, 1 632 602 comparaisons) ; le banc
 du navigateur rejoue sa série sans une erreur.
 
-## Pour mettre en ligne (avec l'accord de Jérôme)
+## La mise en ligne, le 10/12/2026 (accord de Jérôme)
 
-1. Fusionner la branche dans `main` (demande de fusion sur GitHub, ou par Jérôme).
-2. Dans le clone servi : `git pull`, puis, dans `olympiade/`, `sudo docker compose up -d --build`,
-   et vérifier « healthy ».
-3. Le jeu n'est pas concerné : pas de `npm run build`.
+- Branche poussée, fusionnée par Jérôme sur GitHub (PR #49, `92a53dd`, identique à `ed9d8bf`),
+  `main` avancée dans le clone servi. 42 + 707 essais verts sur `main` avant la reconstruction.
+- L'image d'avant est gardée sous l'étiquette `algebre-algebre:avant-e1`. Pour revenir en arrière
+  tout de suite : `sudo docker tag algebre-algebre:avant-e1 algebre-algebre`, puis, dans
+  `olympiade/`, `sudo docker compose up -d --no-build` ; ensuite `git revert -m 1 92a53dd`.
+- Conteneur de l'appli reconstruit (`sudo docker compose up -d --build` dans `olympiade/`),
+  « healthy ». Sur https://algebre.etabl-ia.fr : `/connexion` répond 200, `/commun/adaptatif.js`
+  et `/js/adaptatif.js` renvoient vers la connexion sans session. Dans le conteneur : les deux
+  fichiers de l'engin ont la même empreinte que dans le dépôt, le module se charge (`CONFIG`
+  gelé), l'essai du cœur n'est pas dans l'image, les progressions et le jeu sont toujours
+  branchés, le journal du serveur est sans erreur.
+- Non fait : une connexion d'élève en production (pas de compte d'essai) ; la même série a été
+  jouée le même jour sur le serveur d'essai, avec le même code.
+- Le jeu n'est pas concerné : pas de `npm run build`.
+- Ménage : branche supprimée sur GitHub et en local, dossier de travail `archipel-e1` supprimé.
