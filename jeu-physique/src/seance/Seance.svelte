@@ -145,7 +145,8 @@
 <div class="seance">
   <header class="barre">
     <button type="button" class="petit-bouton" onclick={auQuitter}>← Quitter</button>
-    <h1>Ma séance · Les vecteurs</h1>
+    <!-- Court : à 390 px, le bouton et le compte laissent peu de place (la porte dit « vecteurs »). -->
+    <h1>Ma séance</h1>
     {#if item && !fini}<span class="compte">{rang + 1} / {EXERCICES_PAR_SEANCE}</span>{/if}
   </header>
 
@@ -252,5 +253,7 @@
   .par-gabarit { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .par-gabarit li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--carte); border: 1px solid var(--trait); border-radius: 8px; }
   .par-gabarit li.rate { border-left: 4px solid #c62828; }
+  /* Le compte (« 1 / 1 ») ne se casse jamais sur deux lignes, même à côté d'un nom long. */
+  .par-gabarit li span:last-child { white-space: nowrap; }
   .secondaire { min-height: 44px; border: 2px solid var(--action); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; }
 </style>
