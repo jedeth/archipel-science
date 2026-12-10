@@ -1838,3 +1838,41 @@ supprime »).
 
 Suite : la conception de E2, la séance de vecteurs (recadrage § 4.3), avec ses trois questions
 (§ 59) ; la relecture du lot 5 ; la fusion de `ci-essais` quand Jérôme le dira.
+
+## 62. Le 10 décembre 2026, suite : la tranche E2, « Ma séance »
+
+La conception (`olympiade/docs/superpowers/specs/2026-12-10-e2-seance-vecteurs-design.md`) est
+validée par Jérôme avec ses cinq points : « oui, valide les cinq points, commite et exécute ». Une
+quatrième porte, en premier sur l'accueil du jeu : « Ma séance », dix exercices de vecteurs en
+saisie, choisis par l'engin adaptatif du cœur commun (ce qui est fragile revient, ce qui est su se
+repose), corrigés par Giac. Les neuf compétences portent le nom du gabarit (`vec-milieu`…) ; une
+erreur qu'aucune erreur connue n'explique s'appelle `CALCUL` ; une réponse illisible ou une panne de
+Giac ne comptent pas. Les réponses vont dans la progression de l'appli, par sa route et avec ses
+précautions (le compte annoncé, la base, le 409 qui rend la version du serveur, où la séance range
+de nouveau ses réponses) ; sans réseau, elles attendent sur l'appareil, au nom du compte.
+
+Exécutée en TDD sur la branche `e2-seance-vecteurs`. Quinze mutants, deux survivants, chacun devenu
+un essai. Un banc dans le navigateur, hors du dépôt : le vrai serveur de la branche devant le jeu
+assemblé dans le dossier de travail, une séance entière jouée par la porte (les dix exercices sont
+ceux que le banc a prévus), puis l'appli, la page du parent, un conflit, un parent, le jeu seul,
+l'écran large ; captures lues, deux défauts d'affichage corrigés.
+
+La relecture neuve ne trouve rien d'important côté jeu, mais deux défauts dans l'appli, d'avant E2,
+que E2 rend courants : quand la copie de l'appli et celle du serveur divergeaient, la plus récente
+gagnait tout. Trois pertes reproduites (l'onglet de l'appli qui a reçu un conflit, fermé puis
+rouvert ; un conflit non traité au retour du réseau ; l'appli jouée hors ligne). **Jérôme choisit
+de réunir les réponses** : chaque copie reçoit celles de l'autre (`reunirReponses`), au chargement,
+sur un conflit et avant chaque envoi, et la réinitialisation du parent laisse une marque datée pour
+que rien d'effacé ne revienne. Sur un conflit, l'appli ne perd plus la réponse qu'on vient de
+donner. **Et pas de séance avant la 2nde** : la classe donnée par l'appli masque la porte à Saul
+(4e) et à Lélio. Les mineurs : la saisie vérifiée avant Giac (le vrai Giac gardait « x:=3 »), Giac
+qui réessaie après un chargement raté, l'hôte injoignable qu'on redemande, deux séances sur un
+appareil, des messages exacts. Banc rejoué, avec deux scénarios de plus (le conflit vu de l'appli,
+l'accueil de Saul).
+
+Essais : 42 dans `commun/`, 727 dans l'appli (20 de plus), 3 252 dans le jeu (66 de plus). Registre :
+`olympiade/docs/superpowers/plans/2026-12-10-e2-seance-vecteurs-registre-execution.md`.
+
+Suite : fusionner quand Jérôme le dira, puis, avec son accord, le build du jeu dans le clone servi
+**et** la reconstruction du conteneur de l'appli (son code a changé). Puis l'arrêt du recadrage :
+Jérôme essaie la séance, et Côme commence quand il le dit.

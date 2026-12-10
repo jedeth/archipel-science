@@ -9,6 +9,9 @@
 > **Rien en ligne** sans son accord : pour le jeu, c'est le build dans le clone servi qui met en ligne.
 > **Validée par Jérôme le 10/12/2026**, les cinq points du § 10 compris (« oui, valide les cinq
 > points, commite et exécute »).
+> **Après la relecture (même jour)**, deux décisions de Jérôme changent les § 5, 6 et 8 : l'appli
+> réunit les réponses de deux copies qui ont divergé (son code change, son conteneur est à
+> reconstruire), et « Ma séance » n'apparaît pas avant la 2nde. Voir le § 11.
 
 ## 1. Ce que voit Côme
 
@@ -17,8 +20,9 @@ Sur l'écran d'accueil du jeu, une **quatrième porte, « Ma séance »**, en pr
 
 Une séance, c'est **dix exercices de vecteurs**, choisis par l'engin selon ce que Côme sait déjà.
 Pour chacun : l'énoncé et la figure dans le petit repère, comme dans l'Olympiade, et **des cases
-à remplir** : deux pour un couple (x ; y), une pour un nombre. On tape 7/2, √2, 3√2 ou 4,24 :
-Giac lit tout. Pas de QCM dans la séance. Pas de chronomètre visible.
+à remplir** : deux pour un couple (x ; y), une pour un nombre. On tape 7/2, √2, 3√2 ou 2,5 :
+Giac lit tout (4,24 aussi, mais une valeur approchée n'est pas la valeur exacte : elle est
+fausse). Pas de QCM dans la séance. Pas de chronomètre visible.
 
 Après « Valider » : « Juste. », ou la bonne réponse et, quand l'erreur est connue, **son nom en
 une phrase** (« Tu as calculé A − B… »). À la fin, le bilan : le nombre de justes, et le geste à
@@ -155,7 +159,8 @@ Ce n'est plus vrai pour la progression : son en-tête sera mis à jour.
 | `jeu-physique/src/lib/hote.js` | l'en-tête seulement (§ 5) |
 | `olympiade/test/…` | **un essai de l'appli** : une progression écrite par le jeu (minimale, ou avec des compétences `vec-…`) s'ouvre sans erreur, et le suivi du parent l'ignore proprement |
 
-Côté appli, aucun code ne change : le conteneur n'est pas à reconstruire.
+Côté appli, aucun code ne change : le conteneur n'est pas à reconstruire. **Changé après la
+relecture** : voir le § 11.
 
 ## 7. Les essais et les vérifications
 
@@ -174,7 +179,8 @@ Côté appli, aucun code ne change : le conteneur n'est pas à reconstruire.
 ## 8. La mise en ligne, et l'arrêt pour Jérôme
 
 Avec ton accord : fusion de la branche, puis `npm run build` dans `jeu-physique/` du clone servi,
-ce qui met le jeu en ligne aussitôt. L'appli ne change pas. Ensuite, **tu essaies la séance**
+ce qui met le jeu en ligne aussitôt. L'appli ne change pas (**changé après la relecture** : `git
+pull` dans `/opt/algebre` et reconstruction du conteneur, voir le § 11). Ensuite, **tu essaies la séance**
 (recadrage, arrêt de E2) ; Côme commence quand tu le dis.
 
 ## 9. Ce que E2 ne fait pas
@@ -195,3 +201,29 @@ ce qui met le jeu en ligne aussitôt. L'appli ne change pas. Ensuite, **tu essai
 4. L'enregistrement par la voie A : la progression entière, comme l'appli, avec la reprise sans
    perte sur un 409 et les réponses gardées sur l'appareil en cas de panne (§ 5).
 5. L'historique et la série partagés avec l'appli (§ 5, dernier paragraphe).
+
+## 11. Après la relecture (10/12/2026)
+
+La relecture neuve a trouvé deux défauts « Important », tous deux dans le code d'enregistrement
+de l'appli, antérieur à E2, mais que E2 rend courants : quand la copie de l'appli et celle du
+serveur divergeaient, la plus récente gagnait tout. Trois pertes reproduites : l'onglet de l'appli
+qui a reçu un conflit, fermé puis rouvert, effaçait « Ma séance » ; un conflit que personne ne
+traite (au retour du réseau) laissait l'envoi suivant l'effacer ; l'appli jouée hors ligne perdait
+ses réponses si la séance avait écrit entre-temps.
+
+**Décision de Jérôme : réunir les réponses.** Comme pour les étapes dorées (`reunirValidees`),
+chaque copie reçoit les réponses de l'autre (`reunirReponses`, `client/js/adaptatif.js`) : au
+chargement, sur un conflit, et avant chaque envoi (`stockage.js`). Ce qui n'est pas une réponse
+(sessions, défis, physique, dragon) garde la règle d'avant. Pour qu'une vieille copie ne ramène
+pas ce que le parent a effacé, la réinitialisation laisse une marque datée dans la progression
+(`effacements`, `serveur.js`) ; la séance du jeu la respecte aussi. Effet de bord heureux : sur
+un conflit, l'appli ne perd plus la réponse qu'on vient de donner (« au pire une réponse est
+perdue » ne vaut plus). **L'appli change : son conteneur est à reconstruire à la mise en ligne.**
+
+**Décision de Jérôme : pas de séance avant la 2nde.** La classe que l'appli donne passe par le
+dépôt du jeu ; la porte « Ma séance » n'apparaît pas du CM1 à la 3e (Saul, en 4e ; Lélio, en
+CM2). Sans classe connue, elle reste.
+
+Les points mineurs corrigés (la saisie vérifiée avant Giac, Giac qui réessaie, la date qui ne
+recule pas, l'hôte injoignable qu'on redemande, deux séances sur un appareil, des messages
+exacts) et ceux qui restent sont dans le registre d'exécution.
