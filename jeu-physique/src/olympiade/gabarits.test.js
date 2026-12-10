@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -273,6 +273,41 @@ describe("la correction d'une réponse tapée", () => {
     expect(await jugerUneSaisie(itemCouple, { x: "abc", y: "-1" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
     expect(await jugerUneSaisie(itemCouple, { x: "7/2", y: "(1" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
     expect(await jugerUneSaisie(itemNombre, { n: "" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
+  });
+
+  it("illisible sans demander à Giac : ce qui n'est pas l'écriture d'un nombre ne lui est jamais envoyé (relecture de E2)", async () => {
+    // Le vrai Giac est indulgent : il ferme une parenthèse oubliée (« (1 » vaut 1), s'arrête à
+    // une parenthèse en trop (« 1)+(2 » vaut 3), connaît e et pi, et GARDE une affectation
+    // (« x:=3 », puis « x » vaut 3 pour toutes les questions suivantes). Le faux Giac de ces
+    // essais ne fait rien de tout cela : on vérifie donc que ces textes ne lui arrivent pas.
+    for (const tape of ["x:=3", "x", "1)+(2", "3/2)", "((3/2", "(1", ")1(", "e", "pi", "1e3", "3x", "2√", "√", "3;4", "i", "abc", "sqrt2", "sqrt", "  "]) {
+      const giac = fauxGiac();
+      expect(await jugerUneSaisie(itemNombre, { n: tape }, giac.interroger), tape).toEqual({ verdict: "illisible", erreur: null });
+      expect(giac.commandes, tape).toEqual([]);
+    }
+    // Dans un couple, une case mal écrite suffit, même si l'autre est juste.
+    const giac = fauxGiac();
+    expect(await jugerUneSaisie(itemCouple, { x: "7/2", y: "x:=-1" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null });
+    expect(giac.commandes).toEqual([]);
+  });
+
+  it("une écriture de nombre passe, avec les signes du clavier d'un téléphone", async () => {
+    expect(await jugerUneSaisie(itemCouple, { x: "7÷2", y: "−1" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemCouple, { x: "(7)/(2)", y: "-(1)" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemCouple, { x: "3 , 5", y: "+(-1)" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemNombre, { n: "√(18)" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemNombre, { n: "sqrt(18)" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemNombre, { n: "3 × √2" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+  });
+
+  it("la garde laisse toujours passer la bonne réponse, écrite comme le jeu l'écrit (cent graines, tous les gabarits tapés)", () => {
+    for (const gabarit of [...GABARITS_VECTEURS, ...GABARITS_FONCTIONS].filter((g) => g.modes.includes("saisie"))) {
+      for (let graine = 1; graine <= 100; graine++) {
+        const { attendu } = fabriquerItem(gabarit, graine, "saisie");
+        const valeurs = attendu.sorte === "couple" ? [attendu.x, attendu.y] : attendu.sorte === "nombre" ? [attendu.valeur] : [];
+        for (const v of valeurs) expect(estUneEcritureDeNombre(enEcritureGiac(v)), `${gabarit.id} ${graine} ${v}`).toBe(true);
+      }
+    }
   });
 
   it("panne : Giac ne répond pas", async () => {

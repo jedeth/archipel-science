@@ -60,9 +60,39 @@ export function latexDe(reponse) {
 
 // Les commandes Giac de la correction : l'écart entre deux valeurs, nul si elles sont égales.
 export const ecart = (a, b) => `evalf((${a})-(${b}))`;
-// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ², √).
+// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ÷, ², √).
 export function enEcritureGiac(texte) {
-  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+}
+
+/*
+  Une réponse tapée, une fois nettoyée (enEcritureGiac), est-elle l'écriture d'un nombre ?
+  Reçoit : le texte nettoyé (« 3*sqrt(2) », « 7/2 »).
+  Renvoie : vrai s'il n'est fait que de chiffres, du point décimal, des quatre opérations, de la
+            puissance (^), de racines (sqrt) et de parenthèses bien fermées ; faux sinon (vide
+            compris).
+  Pourquoi (relecture de E2) : le vrai Giac est indulgent. Il ferme une parenthèse oubliée
+  (« (1 » vaut 1), s'arrête à une parenthèse en trop (« 1)+(2 » vaut 3), connaît e et pi, et
+  GARDE une affectation : après « x:=3 », « x » vaut 3 pour toutes les questions suivantes. Ce
+  qui ne passe pas cette porte ne lui est jamais envoyé : la réponse est « illisible ».
+  Une écriture qui passe peut encore être mal formée (« 7/ ») : Giac le dit, et elle est
+  illisible aussi.
+*/
+export function estUneEcritureDeNombre(ecriture) {
+  if (ecriture === "") return false;
+  // Une racine compte comme une parenthèse ouvrante : « sqrt(2) » devient « (2) ».
+  const sansRacines = ecriture.replace(/sqrt\(/g, "(");
+  // Une lettre restée (« x », « e », « sqrt » sans parenthèse), « := », « ; », « √ » seul : non.
+  if (!/^[0-9.+\-*/^()]+$/.test(sansRacines)) return false;
+  // Les parenthèses : jamais plus de fermantes que d'ouvrantes en lisant de gauche à droite,
+  // et autant des deux à la fin.
+  let profondeur = 0;
+  for (const signe of sansRacines) {
+    if (signe === "(") profondeur += 1;
+    if (signe === ")") profondeur -= 1;
+    if (profondeur < 0) return false;
+  }
+  return profondeur === 0;
 }
 // En dessous de cet écart, deux valeurs sont égales : evalf calcule avec des nombres à virgule,
 // et 3√2 − √18 peut donner 1e-15 au lieu de 0.
@@ -169,12 +199,15 @@ export function messageDe(item, code) {
                            donne cette réponse, ou null si aucune ne la donne ;
              « illisible » Giac n'a pas su la lire comme un nombre, dans une case au moins ;
              « panne »     Giac n'a pas répondu (il n'a pas pu se charger, par exemple).
-  Une réponse illisible n'est comparée à aucune erreur : on ne sait pas ce qu'elle vaut.
+  Une réponse illisible n'est comparée à aucune erreur : on ne sait pas ce qu'elle vaut. Une case
+  qui n'est pas l'écriture d'un nombre (estUneEcritureDeNombre) n'est même pas envoyée à Giac.
 */
 export async function jugerUneSaisie(item, saisie, interroger) {
   const attendu = item.attendu;
   // Les cases tapées, écrites comme Giac les lit : deux pour un couple, une pour un nombre.
   const tapees = attendu.sorte === "couple" ? [enEcritureGiac(saisie.x), enEcritureGiac(saisie.y)] : [enEcritureGiac(saisie.n)];
+  // Une case qui n'est pas l'écriture d'un nombre : illisible, sans rien demander à Giac.
+  if (!tapees.every(estUneEcritureDeNombre)) return { verdict: "illisible", erreur: null };
   // Les valeurs d'une réponse, dans le même ordre que les cases.
   const valeursDe = (reponse) => (reponse.sorte === "couple" ? [reponse.x, reponse.y] : [reponse.valeur]);
   // Les écarts entre les cases tapées et une réponse : une liste de nombres, ou de null.
