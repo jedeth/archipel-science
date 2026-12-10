@@ -15,6 +15,8 @@ import {
   etatCompetence, poidsCompetence, tirerPondere,
   modeSouhaite, modeAdmis, gabaritsEspaces, dejaTire, enregistrerTentative,
 } from './adaptatif.js';
+// Les essais, eux, ont le droit d'importer : on compare la règle d'un instant à celle du journal.
+import { estUnInstant } from './journal.js';
 
 const JOUR_MS = 86400000;
 const LUNDI = '2026-12-07T08:00:00.000Z';
@@ -179,6 +181,19 @@ test('modeSouhaite : la compétence la plus faible de l’item décide', () => {
   assert.equal(modeSouhaite(p, ['FORT', 'FAIBLE'], hasardDEssai()), 'tuiles');
 });
 
+test('modeSouhaite : à taux égal, la PREMIÈRE compétence de la liste décide (et donc si le hasard sert)', () => {
+  // A est maîtrisée (10 sur 10), B ne l'est pas (5 sur 5) : même taux, 1.
+  const p = progressionAvec({ A: justes(10), B: justes(5) });
+  const h = hasardDEssai([0]);
+  assert.equal(modeSouhaite(p, ['A', 'B'], h), 'trous'); // A décide : maîtrisée, mode tiré au hasard (0 → trous)
+  assert.equal(h.appels, 1);
+  const h2 = hasardDEssai();
+  assert.equal(modeSouhaite(p, ['B', 'A'], h2), 'chasse'); // B décide : taux 1, pas maîtrisée → chasse
+  assert.equal(h2.appels, 0);
+  // Cette règle (« < » strict, pas « <= ») vient de l'ancien choisirMode de l'appli : la changer
+  // changerait l'ordre des tirages, et tous les exercices tirés ensuite.
+});
+
 test('modeSouhaite : une compétence maîtrisée tire son mode au hasard, et elle seule consomme le hasard', () => {
   const h = hasardDEssai([2]);
   assert.equal(modeSouhaite(progressionAvec({ X: justes(10) }), ['X'], h), 'chasse');
@@ -270,23 +285,91 @@ test('enregistrerTentative : la fenêtre garde les dix dernières, l’historiqu
 
 test('enregistrerTentative : sans date écrite comme le langage les écrit, le cœur s’arrête', () => {
   const item = { gabarit: 'g', coefficients: {}, competences: ['X'], mode: 'trous' };
-  for (const mauvaise of [undefined, null, 1765094400000, 'lundi', '2026-12-07']) {
+  for (const mauvaise of [undefined, null, 1765094400000, 'lundi', '2026-12-07', '2026-02-30T08:00:00.000Z', '2026-13-45T08:00:00.000Z', '2026-12-07T24:00:00.000Z']) {
     const p = progressionAvec();
     assert.throws(() => enregistrerTentative(p, item, { juste: true }, 1, mauvaise), { name: 'TypeError', message: /date/ }, String(mauvaise));
     assert.deepEqual(p, progressionAvec(), 'rien n’est écrit avant l’erreur');
   }
 });
 
+test('enregistrerTentative : une date qui existe passe, même un 29 février d’année bissextile', () => {
+  const item = { gabarit: 'g', coefficients: {}, competences: ['X'], mode: 'trous' };
+  for (const bonne of ['2028-02-29T23:59:59.999Z', '2000-02-29T00:00:00.000Z', '2026-12-31T00:00:00.000Z']) {
+    enregistrerTentative(progressionAvec(), item, { juste: true }, 1, bonne);
+  }
+});
+
+test('la date d’une réponse suit la même règle que l’instant d’un fait du journal (commun/journal.js)', () => {
+  const item = { gabarit: 'g', coefficients: {}, competences: ['X'], mode: 'trous' };
+  // Vrai si enregistrerTentative accepte la date (elle lève une TypeError sinon).
+  const accepte = (date) => { try { enregistrerTentative(progressionAvec(), item, { juste: true }, 1, date); return true; } catch { return false; } };
+  const exemples = [
+    LUNDI, '2026-02-28T00:00:00.000Z', '2026-02-29T00:00:00.000Z', '2028-02-29T12:00:00.000Z',
+    '1900-02-29T00:00:00.000Z', '2000-02-29T00:00:00.000Z', '2026-04-30T00:00:00.000Z', '2026-04-31T00:00:00.000Z',
+    '2026-00-10T00:00:00.000Z', '2026-12-00T00:00:00.000Z', '2026-12-07T23:59:59.999Z', '2026-12-07T23:60:00.000Z',
+    '2026-12-07T08:00:00Z', '2026-12-07T08:00:00.000+01:00', ' 2026-12-07T08:00:00.000Z', 42, null,
+  ];
+  for (const date of exemples) assert.equal(accepte(date), estUnInstant(date), String(date));
+});
+
 // ── Les règles du dossier commun, lues sur le texte du fichier ────────────────
 
+/**
+ * Le texte d'un fichier JavaScript sans ses commentaires ni le contenu de ses chaînes, qui ont
+ * le droit de parler de ces choses-là (« ce fichier ne lit pas Date.now() »). On lit le texte
+ * signe par signe, en sachant à chaque instant si l'on est dans du code, une chaîne ('…', "…",
+ * `…`), un commentaire d'une ligne (// …) ou un commentaire long (/* … *\/). Une chaîne devient
+ * '' : elle reste visible comme chaîne, sans ses mots. Limite assumée : une expression régulière
+ * écrite dans le code (/…/) est lue comme du code ; le cœur n'en a qu'une, sans guillemet ni //.
+ * Reçoit : le texte du fichier. Renvoie : le texte nettoyé.
+ */
+function sansCommentairesNiChaines(source) {
+  let sortie = '';
+  let i = 0;
+  while (i < source.length) {
+    const c = source[i], suivant = source[i + 1];
+    if (c === '/' && suivant === '/') {                    // commentaire jusqu'à la fin de la ligne
+      while (i < source.length && source[i] !== '\n') i++;
+    } else if (c === '/' && suivant === '*') {             // commentaire long jusqu'à « */ »
+      const fin = source.indexOf('*/', i + 2);
+      i = fin === -1 ? source.length : fin + 2;
+      sortie += ' ';
+    } else if (c === "'" || c === '"' || c === '`') {      // une chaîne : on saute jusqu'au même guillemet
+      i++;
+      while (i < source.length && source[i] !== c) i += source[i] === '\\' ? 2 : 1; // « \' » ne ferme pas
+      i++;
+      sortie += "''";
+    } else {
+      sortie += c;
+      i++;
+    }
+  }
+  return sortie;
+}
+
+test('le nettoyeur des essais garde le code et retire commentaires et chaînes', () => {
+  const exemple = [
+    "const a = 1; // Date.now() ici est un commentaire",
+    "// commun/*.test.js : un « /* » dans un commentaire d'une ligne",
+    "const b = Date.now(); /* fin */",
+    "const c = 'voir le document' + \"l'heure\" + `fetch`;",
+    "const d = 'il dit \\'Date.now\\'';",
+  ].join('\n');
+  const nettoye = sansCommentairesNiChaines(exemple);
+  assert.match(nettoye, /const b = Date\.now\(\);/); // le vrai appel reste visible, même après un « /* » commenté
+  assert.doesNotMatch(nettoye, /document|heure|fetch|commentaire/);
+  assert.equal((nettoye.match(/Date\.now/g) ?? []).length, 1);
+});
+
 test('le cœur suit les règles de commun/ : aucun import, aucune horloge, ni navigateur ni Node', () => {
-  const source = readFileSync(new URL('./adaptatif.js', import.meta.url), 'utf8');
-  // On retire les commentaires, qui ont le droit de parler de ces choses-là.
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const code = sansCommentairesNiChaines(readFileSync(new URL('./adaptatif.js', import.meta.url), 'utf8'));
   const interdits = [
-    [/^\s*import\b|\bimport\s*\(|\brequire\s*\(/m, 'un import (règle 2)'],
-    [/Date\.now|new Date|Math\.random|performance\.now/, 'l’horloge ou le hasard de la machine (règle 3)'],
-    [/\b(window|document|globalThis|process|localStorage|fetch)\b/, 'le navigateur ou Node (règle 2)'],
+    [/\bimport\b|\brequire\s*\(|\bexport\b[^;]*\bfrom\b/, 'un import (règle 2)'],
+    // Date n'a droit qu'à Date.parse, qui lit une date écrite : ni Date.now(), ni Date(), ni new Date.
+    [/\bDate\b(?!\.parse\b)|Math\s*\.\s*random|\bperformance\b|\bcrypto\b/, 'l’horloge ou le hasard de la machine (règle 3)'],
+    [/\b(window|document|globalThis|self|navigator|process|Buffer|localStorage|sessionStorage|fetch|XMLHttpRequest|setTimeout|setInterval)\b/, 'le navigateur ou Node (règle 2)'],
   ];
   for (const [motif, regle] of interdits) assert.doesNotMatch(code, motif, `commun/adaptatif.js emploie ${regle}`);
+  // Garde contre un nettoyeur trop zélé : le code des fonctions est bien encore là.
+  for (const nom of ['etatCompetence', 'poidsCompetence', 'enregistrerTentative', 'Date.parse']) assert.ok(code.includes(nom), nom);
 });

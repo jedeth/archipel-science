@@ -76,8 +76,34 @@ export const MODES = Object.freeze(['trous', 'tuiles', 'chasse']);
 /** Un jour, en millisecondes (les instants se comptent en millisecondes). */
 const JOUR_MS = 86400000;
 
-/** Un instant écrit comme le langage les écrit (toISOString) : « 2026-12-07T08:00:00.000Z ». */
-const FORME_D_UN_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+/**
+ * Un instant écrit comme le langage les écrit (toISOString) : « 2026-12-07T08:00:00.000Z ».
+ * Les parenthèses de l'expression capturent l'année, le mois, le jour, l'heure, les minutes et
+ * les secondes, pour que estUnInstant puisse les vérifier une à une.
+ */
+const FORME_D_UN_INSTANT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.\d{3}Z$/;
+
+/**
+ * Vrai si le texte est un instant qui EXISTE, écrit comme le langage les écrit.
+ * C'est la même règle que estUnInstant dans commun/journal.js (un essai le vérifie) ; elle est
+ * recopiée ici parce qu'un fichier de ce dossier n'importe rien (règle 2 de commun/LISEZ-MOI.md).
+ * Le 30 février a la bonne forme et n'existe pas : Date.parse l'accepterait (il le lit comme le
+ * 2 mars). On vérifie donc le calendrier à la main, avec des nombres : le cœur ne fabrique aucun
+ * objet Date (règle 3).
+ * Reçoit : n'importe quoi. Renvoie : vrai ou faux.
+ */
+function estUnInstant(texte) {
+  if (typeof texte !== 'string') return false;
+  const morceaux = FORME_D_UN_INSTANT.exec(texte); // null si la forme ne va pas
+  if (!morceaux) return false;
+  // morceaux[0] est le texte entier ; morceaux[1] à [6] sont les nombres capturés, en texte.
+  const [annee, mois, jour, heure, minute, seconde] = morceaux.slice(1).map(Number);
+  // Une année bissextile : divisible par 4, sauf les siècles, sauf tous les 400 ans (2000 l'était).
+  const bissextile = (annee % 4 === 0 && annee % 100 !== 0) || annee % 400 === 0;
+  // Les jours de chaque mois, de janvier à décembre ; [mois - 1] parce qu'une liste commence à 0.
+  const joursDuMois = [31, bissextile ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mois - 1];
+  return mois >= 1 && mois <= 12 && jour >= 1 && jour <= joursDuMois && heure <= 23 && minute <= 59 && seconde <= 59;
+}
 
 /**
  * L'état d'une compétence.
@@ -111,14 +137,19 @@ function joursSansPratique(progression, code, maintenant) {
     .map((t) => Date.parse(t.date))     // lire une date écrite n'est pas lire l'horloge
     .filter(Number.isFinite);           // une date illisible donne NaN : on l'écarte
   if (dates.length === 0) return 0;
+  // Math.max(...dates) : `...` étale la liste en autant d'arguments, Math.max en garde le plus
+  // grand, c'est-à-dire la date la plus récente. Math.max(0, …) : jamais moins de zéro jour.
   return Math.max(0, (maintenant - Math.max(...dates)) / JOUR_MS);
 }
 
 /**
  * Le poids d'une compétence dans le tirage : fort si elle est fragile ; léger si elle est
  * maîtrisée, mais croissant avec le temps sans pratique (rappel espacé, brief § 7), plafonné.
- * Reçoit : la progression, le code, et l'instant présent en millisecondes. C'est l'appelant qui
- *          le donne (dans l'appli : Date.now()) : le cœur ne lit pas l'horloge.
+ * Reçoit : la progression, le code, et l'instant présent : un NOMBRE de millisecondes (ce que
+ *          rend Date.now()), pas un objet Date. C'est l'appelant qui le donne : le cœur ne lit pas
+ *          l'horloge. Il est exigé même pour une compétence fragile, qui ne s'en sert pas : une
+ *          erreur d'appel se voit ainsi tout de suite, et pas seulement le jour où la compétence
+ *          est maîtrisée.
  * Renvoie : un nombre strictement positif.
  * Exemple : maîtrisée, pratiquée il y a 7 jours → 2 paliers de 3 jours → 0,1 + 2 × 0,1 = 0,3.
  */
@@ -224,8 +255,9 @@ export function dejaTire(historique, item) {
  *            `modele` et `exercice` ;
  *          le diagnostic : { juste, code } (le code de l'erreur nommée, s'il y en a une) ;
  *          le temps de réponse, en millisecondes ;
- *          la date de la réponse, écrite comme le langage les écrit (« 2026-12-07T08:00:00.000Z ») :
- *            c'est l'appelant qui la donne (dans l'appli : new Date().toISOString()).
+ *          la date de la réponse, écrite comme le langage les écrit (« 2026-12-07T08:00:00.000Z »),
+ *            et qui existe (pas de 30 février) : c'est l'appelant qui la donne (dans l'appli :
+ *            new Date().toISOString()).
  * Renvoie : la progression.
  * Ce qu'il fait : ajoute la réponse à la fenêtre de CHAQUE compétence de l'item (en gardant les
  * TAILLE_FENETRE dernières), à l'historique (en gardant les TAILLE_HISTORIQUE derniers), et met
@@ -233,7 +265,7 @@ export function dejaTire(historique, item) {
  */
 export function enregistrerTentative(progression, item, diagnostic, tempsMs, date) {
   // On vérifie AVANT d'écrire quoi que ce soit : une date absente ne doit rien laisser à moitié.
-  if (typeof date !== 'string' || !FORME_D_UN_INSTANT.test(date)) {
+  if (!estUnInstant(date)) {
     throw new TypeError("enregistrerTentative : il faut la date de la réponse, écrite comme « 2026-12-07T08:00:00.000Z », donnée par celui qui appelle");
   }
   // La FORME du geste, nue (lettres : x, k, a…) ou habillée (grandeurs physiques : z, g, t…), et,

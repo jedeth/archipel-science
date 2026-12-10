@@ -1783,3 +1783,43 @@ par Jérôme avant d'écrire la tranche.
 Suite : la conception de E1, à valider ; E1 en TDD, dans un dossier de travail à part ; puis la
 conception de E2, les vecteurs. Rien en ligne : E1 touche l'ancienne appli, que seule une
 reconstruction du conteneur met en ligne, avec l'accord de Jérôme.
+
+## 60. Le 10 décembre 2026, suite : la tranche E1, l'engin adaptatif dans `commun/`
+
+Jérôme a validé la conception de E1 et ses trois points (« oui, valide les trois points, commite et
+exécute ») : le cœur de l'engin dans `commun/`, le reste dans l'appli qui le réexporte ; les
+réglages coupés en deux, avec un essai qui les garde d'accord ; les étapes dorées laissées dans
+l'appli. Conception, plan et registre d'exécution dans `olympiade/docs/superpowers/`
+(`2026-12-10-e1-engin-adaptatif-commun-…`). Branche `e1-engin-commun`, dossier de travail
+`/home/molina/archipel-e1`.
+
+`commun/adaptatif.js` contient maintenant l'état d'une compétence, son poids avec le rappel espacé,
+le tirage pondéré, l'échelle des modes (`modeSouhaite`, `modeAdmis`), l'espacement des exercices
+(`gabaritsEspaces`, `dejaTire`, que l'appli écrivait deux fois) et l'enregistrement d'une réponse.
+L'instant et la date y sont des paramètres obligatoires ; `CONFIG`, `MODES` et `CODES_GENERIQUES`
+sont gelés ; un essai relit le fichier pour vérifier qu'il n'importe rien et ne lit pas l'horloge.
+`olympiade/client/js/adaptatif.js` réexporte le cœur sous les mêmes noms, et lit l'horloge pour lui.
+Essais : 42 dans `commun/` (34 nouveaux), 707 dans l'appli (700 inchangés, 7 nouveaux), 3 186 dans
+le jeu.
+
+Vérifié sans changement de comportement. Un banc d'équivalence, hors du dépôt, a fait jouer l'ancien
+et le nouvel engin côte à côte, à graine égale, avec une horloge qu'il fait avancer lui-même :
+1 000 graines × 80 items, 5 442 002 comparaisons, aucun écart. Le seul écart vu en route était
+l'ordre des clés de `CONFIG`, que rien ne lit. Une contre-épreuve (un appel au hasard de trop glissé
+dans une copie du cœur) est repérée au deuxième item. Dans le navigateur, sur un serveur d'essai,
+une série de dix va jusqu'au bilan sans erreur dans la console, et la page du parent s'ouvre.
+L'image Docker d'essai démarre en Node 20 et charge le cœur depuis `/app/commun/` ; elle est
+supprimée ensuite, et le conteneur en ligne n'a pas été touché.
+
+La relecture neuve ne trouve aucun défaut important ; son propre banc, ancien contre nouveau, ne
+voit aucun écart sur 2,29 millions de comparaisons. Sept mineurs, tous corrigés (registre). Le plus
+utile : rien dans le dépôt ne gardait la règle « à taux égal, la première compétence décide », qui
+dit si le hasard est consommé ; un essai de référence la garde maintenant, avec l'empreinte de 150
+exercices tirés à graine fixe par l'engin d'avant E1. Aussi : la vérification des règles de
+`commun/` lit le fichier signe par signe au lieu d'expressions régulières, le `CONFIG` de l'appli
+est gelé comme celui du cœur, et la date d'une réponse suit la même règle que l'instant d'un fait du
+journal (pas de 30 février).
+
+Suite : fusionner `e1-engin-commun` quand Jérôme le dira, puis reconstruire le conteneur de l'appli
+(le jeu n'est pas concerné). Puis la conception de E2, la séance de vecteurs : le nom des
+compétences, la forme de la saisie, le code d'une réponse fausse qu'aucune erreur connue n'explique.

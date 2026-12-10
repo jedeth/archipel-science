@@ -8,7 +8,8 @@
 // chasse l'erreur) et fait remonter les compétences maîtrisées qu'on n'a pas
 // revues depuis longtemps (rappel espacé).
 //
-// Tous les réglages sont dans CONFIG, en tête : c'est là qu'on ajuste le jeu.
+// Les réglages sont dans CONFIG, en tête : ceux de l'appli (défi, astéroïdes, dragon…) s'ajustent
+// ici ; ceux de l'engin (maîtrise, rappel, modes) dans commun/adaptatif.js (voir juste dessous).
 //
 // DEPUIS LA TRANCHE E1 (10/12/2026), le CŒUR de l'engin n'est plus écrit ici : il vit dans
 // commun/adaptatif.js, à la racine du dépôt, pour que le jeu puisse le lire aussi (recadrage
@@ -26,6 +27,9 @@
 //     dépôt, puis entre dans commun/ (dans l'image Docker, /app/olympiade/ et /app/commun/) ;
 //   - le navigateur ne remonte pas plus haut que la racine du site : il demande
 //     /commun/adaptatif.js, que serveur.js sert à qui est connecté.
+// « X as Y » importe X sous un autre nom, Y : le CONFIG du cœur devient CONFIG_DE_L_ENGIN (ce
+// fichier a son propre CONFIG), et deux fonctions du cœur prennent un autre nom parce que ce
+// fichier garde des fonctions du même nom qui les enrobent (poidsCompetence, enregistrerTentative).
 import {
   CONFIG as CONFIG_DE_L_ENGIN, MODES, etatCompetence,
   poidsCompetence as poidsDuCoeur, tirerPondere, modeSouhaite, modeAdmis,
@@ -40,8 +44,10 @@ import { tirerItemPhysique } from './gabarits-physique.js';
 // Le CONFIG de l'appli : d'abord les réglages de l'ENGIN, recopiés du cœur (`...` recopie tous les
 // champs d'un objet dans celui qu'on fabrique), puis ceux qui ne regardent que l'appli. Un essai
 // (test/adaptatif-commun.test.js) vérifie que personne n'a réécrit ici un réglage du cœur : le
-// cœur ne le verrait pas.
-export const CONFIG = {
+// cœur ne le verrait pas. L'objet est GELÉ (Object.freeze, à la fin), comme celui du cœur : une
+// écriture en marche (« CONFIG.TAILLE_FENETRE = 3 ») changerait ce que lit l'appli, mais pas ce
+// que lit le cœur, sans rien dire ; gelé, elle lève une erreur.
+export const CONFIG = Object.freeze({
   ...CONFIG_DE_L_ENGIN,
   PALIER_2_DES: 0.5,           // taux à partir duquel le niveau 4 propose a = 2x, 3x
   PALIER_3_DES: 0.8,           // taux à partir duquel il propose la seconde lettre
@@ -78,7 +84,7 @@ export const CONFIG = {
   VAISSEAU_TIRS_MAX: 3,           // tirs à l'écran en même temps, au plus
   VAISSEAU_CADENCE_MS: 250,       // temps minimal entre deux tirs
   VAISSEAU_VITESSE_TIR: 420,      // vitesse d'un tir, en pixels par seconde
-};
+});
 
 // Réexportés tels quels : les trois modes de saisie (trous, tuiles, chasse), et l'état d'une
 // compétence (taux, maîtrise, nombre de tentatives). Voir commun/adaptatif.js.
@@ -264,7 +270,8 @@ export function reunirValidees(progression, autre) {
  * Le poids d'une compétence dans le tirage (rappel espacé compris) : voir poidsCompetence dans
  * commun/adaptatif.js. Le cœur exige l'instant présent ; ici, faute d'instant donné, on lit
  * l'horloge de l'appareil, comme avant la tranche E1.
- * Reçoit : la progression, le code, l'instant présent en millisecondes (facultatif).
+ * Reçoit : la progression, le code, l'instant présent (facultatif) : un NOMBRE de millisecondes,
+ *          comme Date.now() ou Date.parse(…), pas un objet Date (le cœur le refuserait).
  * Renvoie : un nombre strictement positif.
  */
 export function poidsCompetence(progression, code, maintenant = Date.now()) {
@@ -313,7 +320,7 @@ export function choisirMode(progression, item, hasard, modeForce = null) {
 /**
  * Choisit l'exercice suivant.
  * Reçoit : la progression, un générateur, et des options
- *   { modeForce: mode imposé ou null, maintenant: instant courant en ms,
+ *   { modeForce: mode imposé ou null, maintenant: instant courant en ms (un nombre, pas un objet Date),
  *     niveaux: numéros de niveaux où tirer (le défi, un devoir), ou null pour
  *     tous les niveaux ouverts, competences: codes où se restreindre dans ces
  *     niveaux (un devoir), ou null, historique: liste de { gabarit,

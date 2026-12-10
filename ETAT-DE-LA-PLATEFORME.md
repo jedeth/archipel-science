@@ -132,7 +132,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | 3 894 | jeu 3 186, appli 700, commun 8 (comptés le 10/12 sur une machine neuve, `COLLEGE-ET-LYCEE.md` § 58) |
+| Essais automatiques | 3 894 | jeu 3 186, appli 700, commun 8 (comptés le 10/12 sur une machine neuve, `COLLEGE-ET-LYCEE.md` § 58). Avec la tranche E1 (branche `e1-engin-commun`) : 3 935, dont appli 707 et commun 42 |
 
 Les 258 étapes jouables se répartissent ainsi :
 
@@ -181,13 +181,14 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
 | `ci-essais` | l'intégration continue : `.github/workflows/essais.yml`, les trois suites d'essais lancées par GitHub sur une machine neuve, en Node 24.12.0 (10/12) | à fusionner quand Jérôme le dira |
+| `e1-engin-commun` | tranche E1 du recadrage : le cœur de l'engin adaptatif dans `commun/adaptatif.js`, l'appli branchée dessus, sans changement de comportement (10/12) | à fusionner quand Jérôme le dira, puis reconstruire le conteneur de l'appli (le jeu n'est pas concerné) |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même. Le 10/12, `seconde-lot5-ateliers`, qui contenait `cartes-lot-5`, fusionnée par Jérôme (PR #48, `2d7ee0e`), a été mise en ligne, puis les deux branches supprimées de même, avec le dossier de travail `archipel-lot5` (ses feuilles de cartes et ses photos, hors git, sont copiées dans `jeu-physique/essais/vues/` du clone servi).
 
-Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-ci`, pour `ci-essais`.
+Trois dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, `/home/molina/archipel-ci`, pour `ci-essais`, et `/home/molina/archipel-e1`, pour `e1-engin-commun`.
 
 ---
 
@@ -288,7 +289,7 @@ Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/a
 
 - le lot 5 est fini et en ligne : le faire relire par Jérôme. Plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du recadrage ; les corrections des cartes existantes restent permises (les huit pastilles « à vérifier ») ;
 - l'intégration continue, sur la branche `ci-essais` : à fusionner quand Jérôme le dira ;
-- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (l'engin adaptatif dans `commun/`) d'abord, puis E2, une séance de vecteurs en saisie. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
+- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (l'engin adaptatif dans `commun/`) est faite sur la branche `e1-engin-commun`, à fusionner quand Jérôme le dira ; puis E2, une séance de vecteurs en saisie, à concevoir. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
 
 La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 

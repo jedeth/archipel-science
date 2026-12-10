@@ -27,8 +27,8 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 - `outils/compte.js` — créer un compte, changer un mot de passe, lister, remettre un élève à neuf. `outils/sauvegarde.sh`.
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json`, `devoirs/<compte>.json`, `journal/<compte>.jsonl` (le journal du jeu de sciences, une ligne par fait, 2 Mo au plus), `avant-remise-a-neuf/` (hors git).
 - `test/` — un fichier par module. `docs/` — brief, conceptions, plans, registres d'exécution.
-- Les seuils de l'engin sont tous dans `CONFIG`, en haut de `client/js/adaptatif.js`.
-- `../commun/` — ce que l'appli et le jeu partagent : les règles du journal, les titres du jeu (`../commun/LISEZ-MOI.md`). Servi sous `/commun`, derrière la connexion.
+- Les seuils de l'engin (maîtrise, rappel espacé, modes de saisie) sont dans `CONFIG`, en haut de `../commun/adaptatif.js`, le cœur de l'engin, partagé avec le jeu depuis la tranche E1 (10/12/2026). Ceux du défi, des astéroïdes, du dragon, de l'atelier et du détour restent dans `CONFIG`, en haut de `client/js/adaptatif.js`, qui recopie les premiers.
+- `../commun/` — ce que l'appli et le jeu partagent : le cœur de l'engin adaptatif, les règles du journal, les titres du jeu (`../commun/LISEZ-MOI.md`). Servi sous `/commun`, derrière la connexion.
 
 Commandes (depuis ce dossier ; sur le serveur, `/home/molina/APK_math_physique/olympiade` : la production se pilote d'ici depuis la bascule du 04/12/2026 ; `npm ci` une fois avant les essais) :
 
