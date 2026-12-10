@@ -5,8 +5,10 @@
   seconde) : trois portes, Explorer (la carte, l'océan, la recherche), S'entraîner (l'Olympiade,
   chapitre par chapitre, et le repère), Réviser (le cours de chaque chapitre, tiré des cartes).
   Et, en dessous, le chemin le plus court : reprendre la carte où on l'avait laissée.
+  Depuis le 10 décembre 2026 (tranche E2), une quatrième porte, en premier : « Ma séance », dix
+  exercices de vecteurs choisis par l'engin d'après ce que l'élève sait déjà (src/seance/).
 
-      <Portes auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
+      <Portes auSeance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
 
   « retour » : l'adresse de l'appli qui a ouvert le jeu (src/lib/retour.js), ou null. Avec elle,
   un raccourci de plus : les exercices de calcul et les devoirs, qui vivent chez l'hôte.
@@ -14,7 +16,7 @@
 <script>
   import { EPISODE } from "../carte/episodes.js";
 
-  let { auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
+  let { auSeance, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
 </script>
 
@@ -24,7 +26,11 @@
     <p>Des îles pour comprendre, des séries pour s'entraîner, des cartes pour retenir.</p>
   </header>
 
-  <nav class="trois" aria-label="Les trois portes">
+  <nav class="trois" aria-label="Les portes">
+    <button type="button" class="porte seance" onclick={auSeance}>
+      <span class="grand">Ma séance</span>
+      <span class="sous">Dix exercices de vecteurs, choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
+    </button>
     <button type="button" class="porte explorer" onclick={auExplorer}>
       <span class="grand">Explorer</span>
       <span class="sous">La carte, les îles, l'océan. Les étapes se jouent, les lanternes s'allument.</span>
@@ -60,6 +66,9 @@
   .porte { display: grid; gap: 6px; align-content: start; text-align: left; min-height: 120px; padding: 18px 18px 20px; border: 2px solid var(--trait); border-radius: 18px; background: var(--carte); color: var(--encre); font: inherit; cursor: pointer; }
   .porte .grand { font-size: 24px; font-weight: 800; }
   .porte .sous { font-size: 14px; color: var(--encre-douce); line-height: 1.4; }
+  /* « Ma séance » prend toute la largeur de la rangée sur un grand écran : c'est la porte du jour. */
+  @media (min-width: 720px) { .porte.seance { grid-column: 1 / -1; min-height: 0; } }
+  .porte.seance { border-color: #6a3fb5; } .porte.seance .grand { color: #55309a; }
   .porte.explorer { border-color: #1f9d6b; } .porte.explorer .grand { color: #136f4b; }
   .porte.entrainer { border-color: #b8612a; } .porte.entrainer .grand { color: #8a4518; }
   .porte.reviser { border-color: #1d5fbf; } .porte.reviser .grand { color: #1d5fbf; }
