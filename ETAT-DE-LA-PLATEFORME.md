@@ -1,6 +1,6 @@
-# État de la plateforme Archipel-science, au 09/12/2026
+# État de la plateforme Archipel-science, au 10/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les huit fiches du lot 5 sur une branche, pas encore dans `main` (§ 4, § 5).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les cartes et les huit fiches du lot 5 ; le 10/12, elles sont fusionnées et en ligne (§ 3, § 4, § 5, § 9).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -9,7 +9,7 @@ Ce document sert deux lecteurs :
 
 Il **remplace `VUE-D-ENSEMBLE.md`** (arrêté au 19/11) comme carte d'entrée du dépôt.
 
-Tous les chiffres sont **recalculés depuis le code** de `main` (`9abe1a4`) ou relevés sur le serveur le 07/12/2026. Ils ne sont pas recopiés des journaux. Ceux que la fusion du 09/12 change (îles où l'on joue, étapes jouables, moule, cartes du lycée, essais du jeu) sont relus dans les essais de `main` (`e523359`).
+Tous les chiffres sont **recalculés depuis le code** de `main` (`9abe1a4`) ou relevés sur le serveur le 07/12/2026. Ils ne sont pas recopiés des journaux. Ceux que les fusions du 09/12 et du 10/12 changent (îles où l'on joue, étapes jouables, moule, cartes du lycée, essais du jeu) sont relus dans les essais de `main` (`e523359`, puis `2d7ee0e`).
 
 > ⚠️ **Dates.** Les documents parlaient du « 8 au 14 décembre » pour du travail fait du **05 au 07/12/2026**. Ils ont été corrigés le 07/12 (date du commit de chaque ligne). Restent fausses : 163 mentions dans les **commentaires du code** et les messages de commit. Seul `git log` fait foi pour les dates.
 
@@ -114,17 +114,17 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 
 ---
 
-## 3. Le contenu en chiffres (calculés le 07/12/2026, mis à jour le 09/12)
+## 3. Le contenu en chiffres (calculés le 07/12/2026, mis à jour le 10/12)
 
 | Quoi | Nombre | Détail |
 |---|---|---|
 | Mers | 4 | école, barre du bac, grand large, machines |
 | Archipels | 24 | 11 école, 1 barre, 8 grand large, 4 machines |
 | Îles prévues | 84 | 53 dessinées + 31 « dans la brume » |
-| Îles où l'on joue | **39** | 14 îles dessinées sont entièrement en chantier (« La boîte noire » se joue depuis le 09/12) |
+| Îles où l'on joue | **39** | 14 îles dessinées sont entièrement en chantier (« La boîte noire » se joue depuis le 09/12 ; le lot 5 du 10/12 n'ouvre pas d'île : ses étapes sont sur des îles où l'on jouait déjà) |
 | Étapes dessinées | 540 | |
-| Étapes **jouables** | **250** | voir le détail ci-dessous |
-| Cartes de l'océan | 286 | primaire 106 (toutes gagnables), collège 155 (**72** gagnables), lycée 25 (**16** gagnables depuis le 09/12) |
+| Étapes **jouables** | **258** | voir le détail ci-dessous |
+| Cartes de l'océan | 294 | primaire 106 (toutes gagnables), collège 155 (**72** gagnables), lycée 33 (**24** gagnables depuis le 10/12) |
 | Cartes du Chimiodex | 49 | 18 se gagnent sur le sentier du labo |
 | Cartes des parenthèses | 11 | jouables seulement depuis l'appli, pas dans l'APK |
 | Notions | 790 | maths 321, physique 204, chimie 144, informatique 121 ; 92 ponts |
@@ -132,13 +132,13 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | ≈ 3 850 | jeu 3 169 (09/12), appli 681, commun 8 (derniers chiffres consignés) |
+| Essais automatiques | ≈ 3 875 | jeu 3 186 (10/12), appli 681, commun 8 (derniers chiffres consignés) |
 
-Les 250 étapes jouables se répartissent ainsi :
+Les 258 étapes jouables se répartissent ainsi :
 
 | Sorte | Nombre | Détail |
 |---|---|---|
-| Moule | 188 | 100 du primaire, 72 du collège, 16 du lycée |
+| Moule | 196 | 100 du primaire, 72 du collège, 24 du lycée |
 | Épisodes sur mesure | 33 | ressort 11, eau 4, mesure 6, vague 6, air1, parts1 à 5 |
 | Labo du Chimiodex | 18 | |
 | Parenthèses | 11 | |
@@ -165,8 +165,8 @@ Les 250 étapes jouables se répartissent ainsi :
 | 07/12 | **Lanternes, moteur de recherche** | ✅ en ligne |
 | 07/12 | **Exerciseur de seconde** : le repère (mini GeoGebra), l'Olympiade (vecteurs, fonctions), trois portes, accueil des enfants sur l'Archipel | ✅ en ligne ; suite (droites, réels, stats/probas, algèbre du collège) à faire |
 | 08/12 | **Compléter les îles de seconde** : comparaison au programme (`COUVERTURE-SECONDE.md`, une liste de contrôle, « lien souple »), décision « un atelier partout » au lycée, « La boîte noire » en ateliers : le prototype (boite1, boite2, monde des fonctions) le matin, les sept autres étapes le soir ; puis sept étapes de seconde d'autres îles (zero8, zero9, racine9, recette9, balance8, robot11, robot12 ; mondes des réels et de la logique) | ✅ fusionnées (PR #46) et en ligne le 09/12, sauf `couverture-seconde`, pas dans `main` ; à faire essayer à Côme |
-| 09/12 | **Cartes du lycée, lot 5** : Les Formes, Le Hasard, Le python (tresor7, 11, 12, compas12, des11, sondage9, python7, python12), anecdotes recoupées sur des sources avant d'entrer | ⏸️ branche `cartes-lot-5`, pas dans `main` |
-| 09/12 | **Les huit fiches du lot 5**, en ateliers, dans trois mondes neufs : le repère (les rails, la flèche étirée, la droite, le projeté), le hasard (les événements d'un dé, les échantillons), le python (la liste, la boucle, le dé simulé) | ⏸️ branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`, pas dans `main` ; 258 étapes jouables une fois fusionnée |
+| 09/12 | **Cartes du lycée, lot 5** : Les Formes, Le Hasard, Le python (tresor7, 11, 12, compas12, des11, sondage9, python7, python12), anecdotes recoupées sur des sources avant d'entrer | ✅ fusionnées (PR #48) et en ligne le 10/12 |
+| 09/12 | **Les huit fiches du lot 5**, en ateliers, dans trois mondes neufs : le repère (les rails, la flèche étirée, la droite, le projeté), le hasard (les événements d'un dé, les échantillons), le python (la liste, la boucle, le dé simulé) | ✅ fusionnées (PR #48, `2d7ee0e`) et en ligne le 10/12 : 258 étapes jouables ; à faire essayer à Côme |
 
 Légende : ✅ fait et en ligne · ⏸️ commencé puis arrêté · 💤 resté à l'état d'idée.
 
@@ -180,15 +180,13 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
-| `cartes-lot-5` | les huit cartes du lycée du lot 5 (`lycee-5.js`), 294 cartes en tout dont 33 du lycée ; `imprimer_cartes.py` compte les feuilles d'une île de plus de huit cartes (09/12) | à fusionner par Jérôme, ou d'un coup avec la suivante, qui la contient |
-| `seconde-lot5-ateliers` | les fiches des huit étapes du lot 5 et les mondes `repere`, `hasard`, `python` (09/12) ; elle part de `cartes-lot-5` | à fusionner par Jérôme ; puis faire essayer à Côme |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
-Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même.
+Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même. Le 10/12, `seconde-lot5-ateliers`, qui contenait `cartes-lot-5`, fusionnée par Jérôme (PR #48, `2d7ee0e`), a été mise en ligne, puis les deux branches supprimées de même, avec le dossier de travail `archipel-lot5` (ses feuilles de cartes et ses photos, hors git, sont copiées dans `jeu-physique/essais/vues/` du clone servi).
 
-Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-lot5`, pour `cartes-lot-5` puis `seconde-lot5-ateliers`.
+Un seul dossier de travail reste ouvert à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`.
 
 ---
 
@@ -296,7 +294,7 @@ Par ordre de priorité :
 5. Ensuite seulement, reprendre le contenu :
    - Olympiade : droites, réels, stats/probas ;
    - écrans de la seconde ;
-   - lots 4 et 6 des cartes du lycée (le 5 est écrit le 09/12, branche `cartes-lot-5`) ;
+   - lots 4 et 6 des cartes du lycée (le 5 est écrit le 09/12, en ligne le 10/12) ;
    - archipels du collège à rendre jouables.
 
 ---

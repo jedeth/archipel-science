@@ -1676,3 +1676,38 @@ passe).
 Rien n'est en ligne : la branche attend Jérôme. Restent les quatorze fiches du collège que le
 parcours de seconde traverse, les huit pastilles « à vérifier », les lots 4 et 6, la
 physique-chimie de seconde.
+
+## 57. Le 10 décembre 2026 : le lot 5 en ligne
+
+Jérôme a fusionné `seconde-lot5-ateliers` (PR #48, `2d7ee0e`), qui contenait `cartes-lot-5`, puis :
+« mets en ligne », et « oui, corrige la doc et supprime ». L'arbre de `main` est exactement celui du
+commit essayé (`44e3a20` : aucune différence), avec ses 3 186 essais, le vérificateur et le banc des
+huit défis d'atelier.
+
+Le build est fait dans le clone servi, par molina (`dist/` lui appartient toujours). Vérifié :
+`jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les cinq îles touchées (La carte
+au trésor, Règle et compas, Les dés, Le sondage, Le python) : les 28 étapes jouables passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune » (la carte de compas1, manquée une fois hier au
+premier chargement de Vite, passe cette fois du premier coup). Le `dist/index.html` que sert le
+conteneur a la même empreinte que celui du clone, et les textes des trois mondes neufs sont dans la
+construction. Le jeu étant derrière la connexion de l'appli, aucune étape n'a été jouée sur le site
+lui-même : à Jérôme ou à Côme de l'ouvrir.
+
+Les deux branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-lot5`. Ses 26 fichiers hors git (les feuilles de cartes à imprimer des cinq îles et les
+photos des huit cartes, `cartes-*.pdf`, `cartes-*-ecran.png`, `lot5-*.png`) sont copiés d'abord
+dans `jeu-physique/essais/vues/` du clone servi, avec les autres photos.
+
+En ligne désormais : 258 étapes jouables, 39 îles où l'on joue (le lot 5 n'en ouvre pas de
+nouvelle : ses étapes sont sur des îles où l'on jouait déjà), 24 cartes du lycée gagnables sur 33.
+Les 24 étapes du lycée du parcours de seconde en maths se jouent toutes, en ateliers.
+
+Suite : un recadrage écrit le 9 décembre avec Jérôme sur claude.ai (« Deux chantiers : la découverte
+et l'entraînement », posé ce matin dans `/opt/algebre/docs/brainstorming/`, pas encore dans ce
+dépôt) passe avant les suites écrites plus haut. Il rapporte une décision de Jérôme de ce jour-là :
+plus de nouvelles cartes ni de nouvelles îles après le lot en cours, qui est ce lot 5. Les lots 4 et
+6, les quatorze fiches du collège et la physique-chimie de seconde attendent ; les corrections des
+cartes existantes restent permises (les huit pastilles « à vérifier »). À faire d'abord, une fois le
+document accepté par Jérôme : faire relire les huit cartes du lot 5 (photos `lot5-*.png`), poser
+l'intégration continue (branche `ci-essais`), puis l'entraînement avec Côme. `couverture-seconde`
+attend toujours.
