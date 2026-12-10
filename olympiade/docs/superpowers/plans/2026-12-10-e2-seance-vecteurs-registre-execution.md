@@ -157,6 +157,16 @@ Après le correctif, les trois scripts du relecteur gardent tout (3, 3, 4).
 9. Un essai et une conception en disaient trop (l'en-tête de l'essai de l'appli citait un banc
    hors du dépôt ; la conception, « 4,24 » lu par Giac comme une bonne réponse) : **corrigés**.
 
+## La mise en ligne
+
+Le 10/12, après la fusion par Jérôme (PR #50, `38d73cd`, « j'ai mergé de mon côté, mets en
+ligne ») : le clone servi avancé, les essais rejoués sur `main` (42, 727, 104 fichiers du jeu) ;
+l'image en ligne gardée sous `algebre-algebre:avant-e2`, le conteneur de l'appli reconstruit
+(« healthy », son `stockage.js` identique au dépôt) ; le build du jeu dans le clone servi (le
+`dist/index.html` vu par le conteneur identique à celui du clone). L'adresse publique répond, le
+jeu et `commun/` restent derrière la connexion, aucune erreur au journal du conteneur. Aucune
+séance jouée en ligne : on n'essaie pas avec les comptes des enfants.
+
 ## Points mineurs consignés
 
 Assumés, rien qui gêne un enfant :

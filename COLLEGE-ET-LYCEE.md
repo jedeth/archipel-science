@@ -1876,3 +1876,17 @@ Essais : 42 dans `commun/`, 727 dans l'appli (20 de plus), 3 252 dans le jeu (66
 Suite : fusionner quand Jérôme le dira, puis, avec son accord, le build du jeu dans le clone servi
 **et** la reconstruction du conteneur de l'appli (son code a changé). Puis l'arrêt du recadrage :
 Jérôme essaie la séance, et Côme commence quand il le dit.
+
+## 63. Le 10 décembre 2026, suite : la tranche E2 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #50, `38d73cd`) : « j'ai mergé de mon côté, mets en
+ligne ». Dans le clone servi, les essais repassent sur `main` (42 dans `commun/`, 727 dans
+l'appli, les 104 fichiers du jeu). Cette fois, l'appli change aussi : l'image en ligne est gardée
+sous l'étiquette `algebre-algebre:avant-e2`, puis le conteneur est reconstruit (« healthy », son
+code de stockage identique au dépôt) ; enfin le build du jeu met « Ma séance » en ligne (le
+`dist/index.html` vu par le conteneur est celui du clone). L'adresse publique répond, le jeu et
+`commun/` restent derrière la connexion, aucune erreur au journal. Branche et dossier de travail
+`archipel-e2` supprimés ensuite (« oui, corrige la doc et supprime »).
+
+Suite : l'arrêt du recadrage. Jérôme essaie la séance avec le compte `test` (jamais avec ceux des
+enfants) ; Côme commence quand il le dit ; puis E3 (les tuiles et la chasse à l'erreur).
