@@ -5,10 +5,12 @@
 // forme minimale, pour un élève qui n'en avait pas. Ces essais vérifient que l'appli :
 //   · ouvre ces deux progressions sans erreur, et complète la minimale ;
 //   · n'en tire rien pour son dragon, ses niveaux, ses étapes dorées, ses devoirs ;
-//   · garde les réponses du jeu quand elle réécrit la progression.
+//   · garde les réponses du jeu quand elle réécrit la progression ;
+//   · ne perd plus de réponses quand sa copie et celle du jeu ont divergé (relecture de E2).
 // La forme des réponses du jeu est écrite ici à la main, comme le jeu l'écrit (ses propres
-// essais, seance.test.js, vérifient qu'il l'écrit ainsi). Le banc de bout en bout de la
-// tranche E2 fait le même chemin avec le vrai jeu et le vrai serveur.
+// essais, seance.test.js, vérifient qu'il l'écrit ainsi). Le même chemin a été fait avec le
+// vrai jeu et le vrai serveur par le banc de bout en bout de la tranche E2 (un script hors du
+// dépôt, dont le registre d'exécution donne les résultats).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { creerStockage, cleLocale } from '../client/js/stockage.js';
@@ -18,6 +20,8 @@ import { resumeEleve, bilanCompetence } from '../client/js/suivi.js';
 import { avancement } from '../client/js/devoirs.js';
 import { creerHasard } from '../client/js/hasard.js';
 import { GABARITS } from '../client/js/gabarits.js';
+// Le cœur, pour ranger une réponse à une date choisie (l'appli date toujours « maintenant »).
+import { enregistrerTentative as rangerALaDate } from '../../commun/adaptatif.js';
 
 // Les neuf compétences de « Ma séance » (jeu-physique/src/seance/seance.js).
 const DU_JEU = ['vec-coordonnees', 'vec-somme', 'vec-difference', 'vec-produit', 'vec-milieu', 'vec-distance', 'vec-gravite', 'vec-point', 'vec-parallelogramme'];
@@ -141,4 +145,118 @@ test('une progression complète de l\'appli, où le jeu a rangé ses réponses, 
   assert.equal(p.validees.DIST, '2026-12-01T10:00:00.000Z');
   assert.equal(p.competences['vec-milieu'].tentatives.length, 2);
   assert.equal(p.serie, 1);
+});
+
+// ── Relecture de E2 (I1, I2) : deux copies qui ont divergé ne perdent plus de réponses ─────────
+// L'appli et « Ma séance » écrivent la même progression. Avant le correctif, quand leurs copies
+// divergeaient, la plus récente gagnait tout. Trois scénarios, reproduits par le relecteur :
+//   I1 : un onglet de l'appli reçoit un conflit, l'enfant le ferme, le rouvre plus tard ;
+//   I2 : au retour du réseau, un conflit que personne ne traite (l'écouteur « online ») ;
+//   (c) : l'appli jouée hors ligne pendant que la séance écrit.
+// Et ce que réunir ne doit jamais faire : ramener des réponses effacées par le parent.
+
+// Un serveur factice qui peut tomber en panne, et un navigateur (un localStorage pour tous ses onglets).
+function faireServeurEnPanne(progression) {
+  const etat = faireServeur(progression);
+  const fetchServeur = etat.fetch;
+  etat.panne = false;
+  etat.fetch = async (url, options) => {
+    if (etat.panne) throw new TypeError('Failed to fetch');
+    return fetchServeur(url, options);
+  };
+  return etat;
+}
+// Ce que fait « Ma séance » (jeu-physique/src/seance/chez-l-hote.js) : elle lit la progression du
+// serveur, y range ses réponses, l'envoie avec la date de son horloge.
+function laSeanceRange(serveur, code, combien, dateDeLaSeance) {
+  const p = structuredClone(serveur.serveur);
+  for (let i = 0; i < combien; i += 1) rangerCommeLeJeu(p, code, true, 40 + i);
+  p.modifieLe = dateDeLaSeance;
+  serveur.serveur = p;
+}
+const vecMilieu = (p) => p.competences['vec-milieu']?.tentatives.length ?? 0;
+const reponsesDeLAppli = (p) => p.historique.filter((t) => GABARITS.some((g) => g.id === t.gabarit)).length;
+// Une date juste après maintenant : la séance écrit après l'appli.
+const dansUneMinute = () => new Date(Date.now() + 60_000).toISOString();
+// Une progression de l'appli d'hier, avec une réponse.
+function progressionDHier() {
+  const p = creerProgression();
+  rangerALaDate(p, choisirItem(p, creerHasard(5)), { juste: true, code: null }, 4000, '2026-12-09T18:00:00.000Z');
+  p.modifieLe = '2026-12-09T18:00:01.000Z';
+  return p;
+}
+
+test('relecture E2, I1 : l’onglet de l’appli qui a reçu un conflit, fermé puis rouvert, n’efface pas la séance', async () => {
+  const serveur = faireServeurEnPanne(progressionDHier());
+  const navigateur = faireLocalStorage();
+  const appli = creerStockage({ fetch: serveur.fetch, localStorage: navigateur, identifiant: 'come' });
+  const p = await appli.charger();
+  laSeanceRange(serveur, 'vec-milieu', 3, '2026-12-10T08:00:00.000Z'); // dans un autre onglet
+  enregistrerTentative(p, choisirItem(p, creerHasard(6)), { juste: true, code: null }, 3000);
+  const conflit = await appli.enregistrer(p).catch((e) => e);
+  assert.ok(conflit instanceof Error, 'la page reçoit le conflit');
+  assert.equal(vecMilieu(conflit.progressionServeur), 3);
+  assert.equal(reponsesDeLAppli(conflit.progressionServeur), 2, 'la reprise garde aussi la réponse que la page venait de donner');
+  // L'enfant ferme l'onglet. Plus tard, l'appli se rouvre dans le même navigateur.
+  const rouverte = await creerStockage({ fetch: serveur.fetch, localStorage: navigateur, identifiant: 'come' }).charger();
+  assert.equal(vecMilieu(rouverte), 3);
+  assert.equal(vecMilieu(serveur.serveur), 3, 'le serveur garde la séance');
+  assert.equal(reponsesDeLAppli(serveur.serveur), 2, 'et reçoit la réponse de l’appli');
+});
+
+test('relecture E2, I2 : un conflit que personne ne traite (retour du réseau) ne laisse pas l’envoi suivant effacer la séance', async () => {
+  const serveur = faireServeurEnPanne(progressionDHier());
+  const appli = creerStockage({ fetch: serveur.fetch, localStorage: faireLocalStorage(), identifiant: 'come' });
+  const p = await appli.charger();
+  serveur.panne = true;
+  enregistrerTentative(p, choisirItem(p, creerHasard(7)), { juste: true, code: null }, 3000);
+  assert.equal(await appli.enregistrer(p), false, 'hors ligne : l’envoi attend');
+  serveur.panne = false;
+  laSeanceRange(serveur, 'vec-point', 3, dansUneMinute());
+  // Le réseau revient : interface.js appelle renvoyerSiAttente, et n'attrape pas le conflit.
+  await appli.renvoyerSiAttente().catch(() => {});
+  // La page continue avec SA progression, qui n'a pas la séance.
+  enregistrerTentative(p, choisirItem(p, creerHasard(8)), { juste: true, code: null }, 3000);
+  await appli.enregistrer(p).catch(async (e) => appli.enregistrer(e.progressionServeur)); // ce que fait la page sur un conflit
+  assert.equal(serveur.serveur.competences['vec-point']?.tentatives.length, 3, 'la séance est toujours chez le serveur');
+  assert.equal(reponsesDeLAppli(serveur.serveur), 3, 'les deux réponses de l’appli aussi');
+});
+
+test('relecture E2, (c) : l’appli jouée hors ligne pendant que la séance écrit garde ses réponses', async () => {
+  const serveur = faireServeurEnPanne(progressionDHier());
+  const navigateur = faireLocalStorage();
+  const appli = creerStockage({ fetch: serveur.fetch, localStorage: navigateur, identifiant: 'come' });
+  const p = await appli.charger();
+  serveur.panne = true;
+  for (let i = 0; i < 4; i += 1) {
+    enregistrerTentative(p, choisirItem(p, creerHasard(10 + i)), { juste: true, code: null }, 3000);
+    await appli.enregistrer(p);
+  }
+  serveur.panne = false;
+  laSeanceRange(serveur, 'vec-milieu', 2, dansUneMinute()); // sur un autre appareil, en ligne
+  const rouverte = await creerStockage({ fetch: serveur.fetch, localStorage: navigateur, identifiant: 'come' }).charger();
+  assert.equal(reponsesDeLAppli(rouverte), 5, 'les quatre réponses hors ligne, et celle d’hier');
+  assert.equal(vecMilieu(rouverte), 2);
+  assert.equal(reponsesDeLAppli(serveur.serveur), 5, 'envoyées au serveur au chargement');
+  assert.equal(vecMilieu(serveur.serveur), 2);
+});
+
+test('relecture E2 : une copie restée ouverte ne ramène pas ce que le parent a effacé', async () => {
+  const serveur = faireServeurEnPanne(progressionDHier());
+  const appli = creerStockage({ fetch: serveur.fetch, localStorage: faireLocalStorage(), identifiant: 'come' });
+  const p = await appli.charger();
+  // Le parent réinitialise tout (comme la route du serveur : une progression vidée, une marque).
+  const reinitialisee = { ...structuredClone(serveur.serveur), competences: {}, historique: [], serie: 0 };
+  reinitialisee.modifieLe = dansUneMinute();
+  reinitialisee.effacements = { tout: reinitialisee.modifieLe };
+  serveur.serveur = reinitialisee;
+  // L'onglet resté ouvert enregistre sa vieille copie (une réponse d'hier, et une de maintenant).
+  rangerALaDate(p, choisirItem(p, creerHasard(9)), { juste: true, code: null }, 3000, new Date(Date.now() + 120_000).toISOString());
+  const conflit = await appli.enregistrer(p).catch((e) => e);
+  assert.equal(reponsesDeLAppli(conflit.progressionServeur), 1, 'seule la réponse d’après la réinitialisation reste');
+  assert.ok(conflit.progressionServeur.historique.every((t) => t.date >= reinitialisee.effacements.tout));
+  // Et l'envoi suivant de la vieille copie, sans reprise (personne ne traite le conflit), non plus.
+  rangerALaDate(p, choisirItem(p, creerHasard(11)), { juste: true, code: null }, 3000, new Date(Date.now() + 180_000).toISOString());
+  await appli.enregistrer(p).catch(() => {});
+  assert.ok(serveur.serveur.historique.every((t) => t.date >= reinitialisee.effacements.tout), 'rien d’avant la réinitialisation chez le serveur');
 });
