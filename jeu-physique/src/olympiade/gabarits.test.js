@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -78,6 +78,14 @@ describe("les gabarits de vecteurs", () => {
   it("redonnent le même item pour la même graine", () => {
     const a = fabriquerItem(GABARIT_VECTEUR["vec-coordonnees"], 123), b = fabriquerItem(GABARIT_VECTEUR["vec-coordonnees"], 123);
     expect(a).toEqual(b);
+  });
+
+  it("gardent les nombres tirés (coefficients), pour que l'engin ne redonne pas le même exercice", () => {
+    const a = fabriquerItem(GABARIT_VECTEUR["vec-coordonnees"], 123);
+    expect(Object.keys(a.coefficients).sort()).toEqual(["A", "B"]);
+    // Les coefficients s'écrivent en JSON et se relisent pareils : c'est ainsi que l'engin les compare.
+    expect(JSON.parse(JSON.stringify(a.coefficients))).toEqual(a.coefficients);
+    expect(fabriquerItem(GABARIT_VECTEUR["vec-coordonnees"], 124).coefficients).not.toEqual(a.coefficients);
   });
 
   it("les coordonnées d'un vecteur : B − A, et les trois erreurs nommées", () => {
@@ -190,5 +198,93 @@ describe("les gabarits de fonctions", () => {
     const serie = fabriquerUneSerie(GABARITS_FONCTIONS, 31);
     expect(serie).toHaveLength(10);
     expect(new Set(serie.map((i) => i.gabarit)).size).toBe(10);
+  });
+});
+
+/*
+  UN FAUX GIAC, pour les essais de la correction. Il reçoit la commande « evalf((a)-(b)) » et
+  calcule l'écart comme le ferait Giac pour des nombres, des fractions et des racines. Une
+  lettre dans la réponse donne un résultat qui n'est pas un nombre (Giac garde le symbole) ;
+  une parenthèse qui manque donne un message d'erreur (comme Giac).
+*/
+function fauxGiac() {
+  const commandes = [];
+  const interroger = async (commande) => {
+    commandes.push(commande);
+    const morceaux = /^evalf\(\((.*)\)-\((.*)\)\)$/.exec(commande);
+    if (morceaux === null) throw new Error("commande inattendue : " + commande);
+    const [, a, b] = morceaux;
+    if (/[a-rt-z]/i.test(a.replace(/sqrt/g, ""))) return `${a}-${b}`;
+    const enJs = (texte) => texte.replace(/(\d)sqrt/g, "$1*sqrt").replace(/sqrt\(/g, "Math.sqrt(");
+    try {
+      // Les textes viennent des essais eux-mêmes : les évaluer ainsi est sans danger ici.
+      const valeur = Function(`"use strict"; return (${enJs(a)}) - (${enJs(b)});`)();
+      return String(valeur);
+    } catch {
+      return "GIAC_ERROR: syntax error";
+    }
+  };
+  return { interroger, commandes };
+}
+
+describe("la correction d'une réponse tapée", () => {
+  // Un item fait à la main : un couple, une erreur connue de la même sorte, une d'une autre sorte.
+  const itemCouple = {
+    attendu: couple("7/2", "-1"),
+    erreurs: [
+      { code: "SIGNE", valeur: couple("-7/2", "1"), message: "Le signe." },
+      { code: "AUTRE", valeur: nombre("5"), message: "Une autre sorte." },
+    ],
+  };
+  const itemNombre = { attendu: nombre("sqrt(18)"), erreurs: [{ code: "RACINE", valeur: nombre("18"), message: "La racine oubliée." }] };
+
+  it("lit l'écart que Giac rend, ou rien s'il n'a pas rendu un nombre", () => {
+    expect(lireUnEcart("0.0")).toBe(0);
+    expect(lireUnEcart(" 1e-12 ")).toBe(1e-12);
+    expect(lireUnEcart("-0.5")).toBe(-0.5);
+    expect(lireUnEcart("")).toBe(null);
+    expect(lireUnEcart("abc-3.0")).toBe(null);
+    expect(lireUnEcart("undef")).toBe(null);
+    expect(lireUnEcart("infinity")).toBe(null);
+    expect(lireUnEcart("GIAC_ERROR: syntax error")).toBe(null);
+    // Un texte vide n'est plus un écart nul (Number("") vaut 0).
+    expect(ecartNul("")).toBe(false);
+  });
+
+  it("juste : la réponse vaut l'attendu, écrite autrement", async () => {
+    expect(await jugerUneSaisie(itemCouple, { x: "3,5", y: "−1" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerUneSaisie(itemNombre, { n: "3√2" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+  });
+
+  it("faux, et l'erreur nommée quand elle est connue", async () => {
+    expect(await jugerUneSaisie(itemCouple, { x: "-7/2", y: "1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "SIGNE" });
+    expect(await jugerUneSaisie(itemNombre, { n: "18" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "RACINE" });
+  });
+
+  it("faux sans erreur nommée, et une erreur d'une autre sorte n'est pas essayée", async () => {
+    const giac = fauxGiac();
+    expect(await jugerUneSaisie(itemCouple, { x: "1", y: "1" }, giac.interroger)).toEqual({ verdict: "faux", erreur: null });
+    expect(giac.commandes.some((c) => c.includes("(5)"))).toBe(false);
+    // Une valeur approchée n'est pas la valeur exacte.
+    expect(await jugerUneSaisie(itemNombre, { n: "4,24" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
+  });
+
+  it("illisible : une lettre, une parenthèse qui manque, une case vide, même si l'autre case est juste", async () => {
+    expect(await jugerUneSaisie(itemCouple, { x: "abc", y: "-1" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
+    expect(await jugerUneSaisie(itemCouple, { x: "7/2", y: "(1" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
+    expect(await jugerUneSaisie(itemNombre, { n: "" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null });
+  });
+
+  it("panne : Giac ne répond pas", async () => {
+    const enPanne = async () => { throw new Error("Giac n'a pas pu se charger"); };
+    expect(await jugerUneSaisie(itemCouple, { x: "7/2", y: "-1" }, enPanne)).toEqual({ verdict: "panne", erreur: null });
+  });
+
+  it("corrige les neuf gabarits de la séance avec leur propre attendu", async () => {
+    for (const id of ["vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-milieu", "vec-distance", "vec-gravite", "vec-point", "vec-parallelogramme"]) {
+      const item = fabriquerItem(GABARIT_VECTEUR[id], 77, "saisie");
+      const saisie = item.attendu.sorte === "couple" ? { x: item.attendu.x, y: item.attendu.y } : { n: item.attendu.valeur };
+      expect((await jugerUneSaisie(item, saisie, fauxGiac().interroger)).verdict, id).toBe("juste");
+    }
   });
 });
