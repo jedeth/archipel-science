@@ -11,12 +11,15 @@
 
   RÉPONDRE
     qcm     : on touche un choix ;
-    saisie  : deux cases pour un couple (x ; y), une case pour un nombre (3√2, 7/2, 4,24 sont
-              tous lus par Giac), deux boutons pour oui ou non.
+    saisie  : deux cases pour un couple (x ; y), une case pour un nombre, écrites avec le clavier
+              mathématique (../clavier/SaisieMath.svelte, tranche E2 bis du 10 décembre 2026) :
+              une vraie fraction, une vraie racine, un pavé de touches dessous ; deux boutons
+              pour oui ou non.
   CORRIGER
     Pour un couple ou un nombre, on demande à Giac l'écart entre la réponse et l'attendu
     (evalf((a)-(b))) ; nul, c'est juste. Sinon on cherche l'écart avec chaque erreur connue :
-    si l'un est nul, l'erreur est nommée. Un QCM et un oui/non se jugent sans Giac.
+    si l'un est nul, l'erreur est nommée (jugerDesChamps, dans gabarits.js). Un QCM et un
+    oui/non se jugent sans Giac.
   RETENIR
     Le bilan de chaque série va dans le stockage local (CLE), en attendant la page du chapitre
     (étape 4) et le journal.
@@ -26,7 +29,8 @@
   import { journal } from "../lib/journal.svelte.js";
   import Formule from "../composants/Formule.svelte";
   import MiniRepere from "./MiniRepere.svelte";
-  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, jugerUneSaisie, messageDe, latexDe } from "./gabarits.js";
+  import SaisieMath from "../clavier/SaisieMath.svelte";
+  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, jugerDesChamps, messageDIllisible, messageDe, latexDe } from "./gabarits.js";
   import { GABARITS_VECTEURS } from "./vecteurs.js";
   import { GABARITS_FONCTIONS } from "./fonctions.js";
 
@@ -72,12 +76,18 @@
   }
 
   // Une réponse tapée est-elle celle qu'on attend ? Sinon, est-ce une erreur connue ?
-  // La correction est dans gabarits.js (jugerUneSaisie), partagée avec « Ma séance » depuis le
+  // La correction est dans gabarits.js (jugerDesChamps), partagée avec « Ma séance » depuis le
   // 10 décembre 2026. Ici, une réponse illisible ou une panne de Giac comptent comme une réponse
-  // fausse sans erreur nommée, comme avant : l'Olympiade ne change pas.
+  // fausse sans erreur nommée, comme avant : l'Olympiade ne change pas sa façon de compter.
+  // Depuis le clavier mathématique, une réponse illisible dit pourquoi (une case vide, une
+  // lettre) : « pourquoi » porte ce message jusqu'au verdict.
   async function jugerLaSaisie() {
-    const { verdict, erreur } = await jugerUneSaisie(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
-    return { juste: verdict === "juste", erreur: verdict === "faux" ? erreur : null };
+    const { verdict, erreur, raison } = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
+    return {
+      juste: verdict === "juste",
+      erreur: verdict === "faux" ? erreur : null,
+      pourquoi: verdict === "illisible" ? messageDIllisible(raison) : null,
+    };
   }
 
   let peutValider = $derived.by(() => {
@@ -89,13 +99,15 @@
   });
 
   async function valider() {
-    if (!peutValider) return;
+    // « occupe » : Giac corrige encore. Sans cette garde, Entrée dans une case pendant la
+    // correction relancerait la correction, et la réponse compterait deux fois.
+    if (!peutValider || occupe) return;
     occupe = true;
     let j;
     if (item.mode === "qcm") j = jugerLeChoix(item, choixFait);
     else if (item.attendu.sorte === "ouinon") j = jugerOuiNon(item, ouiNonFait);
     else j = await jugerLaSaisie();
-    verdict = { ...j, message: j.erreur ? messageDe(item, j.erreur) : null };
+    verdict = { ...j, message: j.erreur ? messageDe(item, j.erreur) : (j.pourquoi ?? null) };
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste: j.juste, erreur: j.erreur }];
     occupe = false;
   }
@@ -159,21 +171,20 @@
                   onclick={() => { if (verdict === null) ouiNonFait = v; }} disabled={verdict !== null}>{v ? "Oui" : "Non"}</button>
               {/each}
             </div>
-          {:else if item.attendu.sorte === "couple"}
-            <div class="couple">
-              <span>(</span><input type="text" bind:value={saisieX} aria-label="L'abscisse" disabled={verdict !== null} inputmode="text" autocomplete="off" />
-              <span>;</span><input type="text" bind:value={saisieY} aria-label="L'ordonnée" disabled={verdict !== null} inputmode="text" autocomplete="off" onkeydown={(ev) => ev.key === "Enter" && valider()} /><span>)</span>
-            </div>
-            <p class="aide">Une fraction s'écrit 7/2, une racine √2 ou sqrt(2).</p>
           {:else}
-            <div class="couple">
-              <input type="text" bind:value={saisieN} aria-label="La réponse" disabled={verdict !== null} autocomplete="off" onkeydown={(ev) => ev.key === "Enter" && valider()} />
-            </div>
-            <p class="aide">La valeur exacte : 3√2 ou sqrt(18), pas 4,24.</p>
+            <!-- Un couple ou un nombre : les cases du clavier mathématique et leur pavé, dont
+                 Valider. {#key item} : un exercice neuf a des cases neuves. -->
+            {#key item}
+              <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} />
+            {/key}
           {/if}
 
           {#if verdict === null}
-            <button type="button" class="bouton-principal" onclick={valider} disabled={!peutValider || occupe}>{occupe ? "Giac vérifie…" : "Valider"}</button>
+            <!-- Le QCM et le oui/non gardent leur bouton Valider ; les cases ont le leur, dans le pavé. -->
+            {#if item.mode === "qcm" || item.attendu.sorte === "ouinon"}
+              <button type="button" class="bouton-principal" onclick={valider} disabled={!peutValider || occupe}>{occupe ? "Giac vérifie…" : "Valider"}</button>
+            {/if}
           {:else}
             <div class="verdict" class:bon={verdict.juste} class:mauvais={!verdict.juste}>
               {#if verdict.juste}
@@ -213,11 +224,6 @@
   .un-choix.retenu { border-color: var(--action); background: #e4edf9; }
   .un-choix.juste { border-color: #0b6e4f; background: #e1f3ea; }
   .un-choix.faux { border-color: #c62828; background: #fbe7ea; }
-  .couple { display: flex; align-items: center; gap: 6px; font-size: 20px; }
-  .couple input { width: 6em; min-width: 0; min-height: 44px; padding: 0 10px; border: 2px solid var(--trait); border-radius: 10px; font: inherit; font-size: 18px; background: var(--carte); color: var(--encre); }
-  .couple input:focus { outline: none; border-color: var(--action); }
-  .couple input:only-child { width: 100%; max-width: 16em; }
-  .aide { margin: 0; color: var(--encre-douce); font-size: 13px; }
   .verdict { padding: 10px 12px; border-radius: 10px; border-left: 4px solid; display: grid; gap: 4px; }
   .verdict.bon { border-color: #0b6e4f; background: #e1f3ea; }
   .verdict.mauvais { border-color: #c62828; background: #fbe7ea; }

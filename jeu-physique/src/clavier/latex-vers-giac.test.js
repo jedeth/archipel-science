@@ -7,9 +7,10 @@
     2. les refus : une case vide, une lettre, et tout ce qui n'est pas sur nos touches ;
     3. toute écriture rendue passe la garde d'E2 (estUneEcritureDeNombre) : elle pourra être
        envoyée à Giac ;
-    4. les neuf exercices de « Ma séance », cent tirages chacun : chaque réponse attendue, et
-       chaque erreur nommée, écrite en LaTeX comme MathLive l'écrirait, se traduit en une
-       écriture de même valeur. Sans cela, une bonne réponse pourrait être jugée fausse.
+    4. les neuf exercices de « Ma séance », et les exercices tapés des fonctions de l'Olympiade,
+       cent tirages chacun : chaque réponse attendue, et chaque erreur nommée, écrite en LaTeX
+       comme MathLive l'écrirait, se traduit en une écriture de même valeur. Sans cela, une
+       bonne réponse pourrait être jugée fausse.
 
   Il n'y a pas de Giac dans les essais (il vit dans le navigateur). Les valeurs sont donc
   calculées ici par un petit évaluateur, qui ne lit que les écritures déjà passées par la garde :
@@ -19,6 +20,7 @@ import { describe, it, expect } from "vitest";
 import { latexVersGiac } from "./latex-vers-giac.js";
 import { estUneEcritureDeNombre, fabriquerItem } from "../olympiade/gabarits.js";
 import { GABARITS_DE_LA_SEANCE } from "../seance/seance.js";
+import { GABARITS_FONCTIONS } from "../olympiade/fonctions.js";
 
 /*
   Calcule la valeur d'une écriture pour Giac, comme Giac le ferait.
@@ -208,23 +210,40 @@ function enLatexMathLive(texte, courte) {
 // Les valeurs d'une réponse : deux pour un couple, une pour un nombre.
 const valeursDe = (reponse) => (reponse.sorte === "couple" ? [reponse.x, reponse.y] : [reponse.valeur]);
 
+/*
+  Cent tirages d'un gabarit tapé : chaque réponse attendue, et chaque erreur nommée de la même
+  sorte (un couple, un nombre), écrite sous les deux formes de MathLive, se traduit en une
+  valeur égale.
+*/
+function centTirages(gabarit) {
+  let essais = 0;
+  for (let graine = 1; graine <= 100; graine++) {
+    const item = fabriquerItem(gabarit, graine, "saisie");
+    const valeurs = [item.attendu, ...(item.erreurs ?? []).map((e) => e.valeur)]
+      .filter((reponse) => reponse.sorte === "couple" || reponse.sorte === "nombre")
+      .flatMap(valeursDe);
+    for (const texte of valeurs) {
+      for (const courte of [true, false]) {
+        const latex = enLatexMathLive(texte, courte);
+        expect(egales(valeurDe(latex), evaluer(texte)), `${gabarit.id}, graine ${graine} : ${texte} écrit ${latex}`).toBe(true);
+        essais += 1;
+      }
+    }
+  }
+  // Au moins une réponse par tirage, sous ses deux formes.
+  expect(essais).toBeGreaterThanOrEqual(200);
+}
+
 describe("les neuf exercices de « Ma séance », cent tirages chacun", () => {
   for (const gabarit of GABARITS_DE_LA_SEANCE) {
-    it(`${gabarit.id} : chaque réponse attendue, et chaque erreur nommée, se traduit en une valeur égale`, () => {
-      let essais = 0;
-      for (let graine = 1; graine <= 100; graine++) {
-        const item = fabriquerItem(gabarit, graine, "saisie");
-        const valeurs = [...valeursDe(item.attendu), ...(item.erreurs ?? []).flatMap((e) => valeursDe(e.valeur))];
-        for (const texte of valeurs) {
-          for (const courte of [true, false]) {
-            const latex = enLatexMathLive(texte, courte);
-            expect(egales(valeurDe(latex), evaluer(texte)), `${gabarit.id}, graine ${graine} : ${texte} écrit ${latex}`).toBe(true);
-            essais += 1;
-          }
-        }
-      }
-      // Au moins une réponse par tirage, sous ses deux formes.
-      expect(essais).toBeGreaterThanOrEqual(200);
-    });
+    it(`${gabarit.id} : chaque réponse attendue, et chaque erreur nommée, se traduit en une valeur égale`, () => centTirages(gabarit));
+  }
+});
+
+describe("les exercices tapés des fonctions, dans l'Olympiade, cent tirages chacun", () => {
+  const tapes = GABARITS_FONCTIONS.filter((g) => g.modes.includes("saisie"));
+  it("il y en a", () => expect(tapes.length).toBeGreaterThan(0));
+  for (const gabarit of tapes) {
+    it(`${gabarit.id} : chaque réponse attendue, et chaque erreur nommée, se traduit en une valeur égale`, () => centTirages(gabarit));
   }
 });

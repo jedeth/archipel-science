@@ -38,11 +38,14 @@
                    en cours) : Valider n'est grisé que s'il est faux ;
       occupe       vrai pendant que Giac corrige ;
       onvalider    appelé par la touche Valider, ou par Entrée dans la dernière case ;
+      avertissement un message à montrer juste sous les cases (« Une case est restée vide. »),
+                   ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
+                   pavé est souvent le bas de l'écran ;
       touches      le jeu de touches (le seul, pour l'instant : « nombres exacts »).
   */
   let {
     sorte, x = $bindable(""), y = $bindable(""), n = $bindable(""),
-    lectureSeule = false, peutValider = false, occupe = false, onvalider,
+    lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null,
     touches = PAVE_NOMBRES_EXACTS,
   } = $props();
 
@@ -119,6 +122,8 @@
         </span>
       {/if}
     </div>
+
+    {#if avertissement}<p class="avertissement" role="alert">{avertissement}</p>{/if}
 
     {#if !lectureSeule}
       <!-- Seulement avec une souris : sur un téléphone, « ton clavier » ferait chercher celui du
