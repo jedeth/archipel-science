@@ -1711,3 +1711,43 @@ cartes existantes restent permises (les huit pastilles « à vérifier »). À f
 document accepté par Jérôme : faire relire les huit cartes du lot 5 (photos `lot5-*.png`), poser
 l'intégration continue (branche `ci-essais`), puis l'entraînement avec Côme. `couverture-seconde`
 attend toujours.
+
+## 58. Le 10 décembre 2026, suite : le recadrage accepté, l'intégration continue
+
+Jérôme a lu le recadrage écrit avec lui sur claude.ai le 9 décembre : « oui, range-le et pose
+l'intégration continue ». Le document est maintenant à la racine du dépôt,
+`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, avec une note datée en tête : il est accepté, et voici
+où en était son § 3 ce jour-là. **Il passe avant les « Suite : » de ce journal.** Il est cité dans
+`ETAT-DE-LA-PLATEFORME.md` (§ 7, § 9). Plus de nouvelles cartes ni de nouvelles îles avant sa
+phase 3. Le lot 5, le dernier, est en ligne (§ 57) et attend la relecture de Jérôme.
+
+Jérôme a aussi répondu à la question 3 du § 8 : Côme travaille **les vecteurs** en classe, pas le
+calcul littéral que le document prenait par défaut. Les vecteurs n'ont pas de gabarits dans
+l'ancien exerciseur, mais douze dans l'Olympiade du jeu, dont neuf se répondent déjà en saisie,
+corrigée par Giac. Reste à trancher avant la tranche E2 : partir du calcul littéral, comme
+prévu, ou des vecteurs (noté dans le document, § 8).
+
+L'intégration continue est posée sur la branche `ci-essais` (dossier de travail
+`/home/molina/archipel-ci`) : `.github/workflows/essais.yml`, tout commenté, et une ligne dans
+`LISEZ-MOI.md`. Le dépôt est déjà privé (GitHub répond 404 à une visite anonyme) : les minutes
+comptent, d'où un plafond de 20 minutes par lancement et l'arrêt des lancements dépassés.
+
+Essayé avant de pousser, sur une machine neuve imitée : un conteneur Node vierge, un clone propre
+du dépôt (rien que ce que git enregistre), un utilisateur sans droits root, 2 processeurs et 7 Go
+comme la machine gratuite de GitHub pour un dépôt privé. Un premier essai avec la dernière Node 24
+(24.24.0, npm 11.21.3) a trouvé un vrai défaut : `npm ci` refuse le `package-lock.json` du jeu. Il
+y manque `@emnapi/core` et `@emnapi/runtime` 2.0.0-beta.2, que demande
+`@rolldown/binding-wasm32-wasi`, un morceau facultatif de Vite pour les seules machines « wasm32 »,
+jamais installé ici ; le npm du serveur (11.6.2) ne le regarde pas. Le workflow fixe donc la version
+exacte du serveur, 24.12.0, et son commentaire dit quoi faire le jour où le serveur change de Node
+(refaire le `package-lock.json` du jeu). Le `package-lock.json` n'est pas touché : le build en ligne
+en dépend. En 24.12.0, les trois suites passent : 8 essais de `commun`, 700 de l'appli, 3 186 du
+jeu ; installation 29 s, essais 157 s, soit environ trois minutes par lancement, et un peu plus sur
+GitHub, qui prépare sa machine. Giac, rangé dans `jeu-physique/public/vendor/giac/`, n'a rien
+demandé de plus ; aucun essai ne lit un chemin propre au serveur.
+
+Suite : fusionner `ci-essais` quand Jérôme le dira ; à la première demande de fusion, GitHub
+lancera les essais lui-même, et la durée réelle se lira dans l'onglet « Actions ». Puis le
+recadrage : faire relire le lot 5 ; la tranche E1 (déplacer l'engin adaptatif dans `commun/`)
+ne dépend pas du chapitre ; trancher le point de départ de l'entraînement (calcul littéral ou
+vecteurs) avant la tranche E2.

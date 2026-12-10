@@ -1,0 +1,157 @@
+# Deux chantiers : la découverte et l'entraînement
+
+Rédigé le 09/12/2026 par Claude (claude.ai, projet « Archipel science »), après une relecture du dépôt avec Jérôme.
+**À lire par l'instance de Claude Code avant toute nouvelle séance.** Ce document recadre le travail : il passe avant le « Suite : » du dernier paragraphe de `COLLEGE-ET-LYCEE.md`.
+
+Tableau qui va avec : https://claude.ai/artifact/JV8TVcVW2RddXiMAwToZDj
+
+> **Accepté par Jérôme le 10/12/2026** (« oui, range-le et pose l'intégration continue »), et rangé
+> ici, à la racine du dépôt, depuis `/opt/algebre/docs/brainstorming/`. Où en était le § 3 ce jour-là :
+>
+> - le lot de cartes en cours, le lot 5 (huit cartes du lycée et leurs fiches), est fini, fusionné
+>   et en ligne le 10/12 (`COLLEGE-ET-LYCEE.md` § 57). Reste à le faire relire par Jérôme. Plus
+>   de nouvelles cartes ni de nouvelles îles depuis ;
+> - l'intégration continue est posée sur la branche `ci-essais` (§ 3, point 2), à fusionner quand
+>   Jérôme le dira ;
+> - Côme travaille **les vecteurs** en classe : la réponse à la question 3 du § 8, qui change le
+>   point de départ du pilote (voir là).
+
+---
+
+## 1. Ce que Jérôme a décidé le 09/12/2026
+
+1. **Archipel science reste un labo familial.** Pas de produit public pour l'instant. Le dépôt repasse en privé.
+2. **Deux chantiers en parallèle :**
+   - **la découverte** : l'intention de départ, telle que les premières îles l'ont réalisée. Faire découvrir des notions élaborées avec les outils les plus simples ;
+   - **l'entraînement** : un usage utilitaire, pour que les enfants s'entraînent, révisent et progressent.
+3. **On commence l'entraînement avec Côme** (seconde).
+4. **Moteur d'entraînement** : la rigueur du brief (`olympiade/docs/brief-exerciseur-algebre.md`), c'est-à-dire des erreurs typées, la saisie à trous, les tuiles, la chasse à l'erreur, pas de mécanique de perte et le rappel espacé. **Giac** sert de correcteur.
+5. **La progression d'entraînement vit sur le serveur.**
+
+## 2. Pourquoi ce recadrage
+
+Ces constats viennent de `ETAT-DE-LA-PLATEFORME.md` § 6 :
+
+- Aucune carte n'est validée : le registre est vide.
+- Le dossier `journal/` du serveur est vide.
+- Les enfants ne se connectent pas.
+
+La production de contenu a plusieurs centaines de cartes d'avance sur la validation. Chaque séance qui ajoute des cartes augmente la dette au lieu de la valeur.
+
+Deux autres constats, faits dans le code :
+
+- **L'entraînement existe déjà deux fois, et les deux versions divergent :**
+  - l'ancien exerciseur (`olympiade/client/js/adaptatif.js`, `gabarits.js`, `chasse.js`, `tuiles.js`, `trous.js`, `erreurs.js`) applique le brief : fenêtre de maîtrise, choix du mode de saisie, rappel espacé ;
+  - l'Olympiade du jeu (`jeu-physique/src/olympiade/`) corrige avec Giac, mais pose des QCM à quatre choix, que le brief interdit hors de la chasse à l'erreur. Sa progression reste sur l'appareil.
+- **La porte « Réviser » montre le cours.** Relire est la façon la moins efficace de réviser. Ce qui marche : se forcer à retrouver la réponse, espacer les rappels dans le temps, et mélanger les chapitres.
+
+## 3. Ce qu'il faut faire tout de suite
+
+1. **Finir le lot de cartes en cours**, le committer et le faire relire, **puis s'arrêter là.** On ne crée plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du § 5. Les corrections des cartes existantes restent permises, par exemple les pastilles « (à vérifier) ».
+2. **Poser l'intégration continue**, sur une branche `ci-essais`. Le fichier :
+
+   ```yaml
+   # .github/workflows/essais.yml
+   # À chaque push sur main et à chaque pull request, GitHub démarre une machine
+   # neuve, installe le projet et lance les trois suites d'essais.
+   name: Essais
+   on:
+     push:
+       branches: [main]
+     pull_request:
+   jobs:
+     essais:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: actions/setup-node@v4
+           with:
+             node-version: 24
+         - run: npm ci --prefix jeu-physique
+         - run: npm ci --prefix olympiade
+         - run: npm test
+   ```
+
+   - Vérifier que les trois suites passent sur une machine neuve : Giac en WebAssembly, chemins absolus, fichiers de `data/`. Corriger ce qui dépend du serveur de Jérôme.
+   - Noter la durée de la suite. En privé, l'offre gratuite donne 2 000 minutes par mois.
+   - Fusion quand Jérôme le dit.
+
+## 4. Le chantier « Entraînement » : le pilote avec Côme
+
+### 4.1 Ce que voit Côme
+
+Il voit une porte **« Ma séance »**. Une séance dure **10 minutes** et contient environ dix items, tirés par le moteur adaptatif :
+
+- les rappels qui arrivent à échéance (rappel espacé) ;
+- le chapitre en cours en classe (au départ, le calcul littéral de seconde, niveaux 1 à 6 du brief) ;
+- et plus tard, une notion venue de la découverte (§ 6).
+
+Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction et **le nom de l'erreur**.
+
+### 4.2 Ce qu'on réutilise, et ce qu'on change
+
+| Pièce | Où elle est | Ce qu'on en fait |
+|---|---|---|
+| L'engin adaptatif : fenêtre de maîtrise, poids, rappel espacé, choix du mode | `olympiade/client/js/adaptatif.js` (`CONFIG`) | **déplacé dans `commun/`**, en logique pure, avec ses essais. Le jeu et l'ancienne appli l'importent tous les deux, comme `commun/journal.js` |
+| Les gabarits du calcul littéral, avec leurs tables d'erreurs | `olympiade/client/js/gabarits.js` | gardés ; la réponse est vérifiée par Giac en plus de la comparaison existante |
+| Les modes trous, tuiles et chasse à l'erreur | `olympiade/client/js/` | repris dans le jeu (Svelte), même comportement |
+| Les gabarits de l'Olympiade (vecteurs, fonctions) | `jeu-physique/src/olympiade/` | phase 2 : passés aux trous et à la saisie ; le QCM ne sert plus qu'à la chasse à l'erreur |
+| La progression | serveur, `progression/<compte>.json`, routes `GET` et `PUT /api/progression` (avec la garde du `409`) | le jeu **lit et écrit** par ces routes. Aucune nouvelle route n'est nécessaire au départ |
+
+**Proposition à valider : garder la même structure `competences`** que l'ancien exerciseur. Ainsi, une compétence travaillée dans l'ancienne appli compte aussi dans le jeu, et inversement. Pour changer la forme, il faut une version de plus dans `migration.js` (`VERSION_PROGRESSION`), avec ses essais.
+
+### 4.3 Les tranches, chacune testée et commitée
+
+| Tranche | Contenu | Arrêt pour Jérôme |
+|---|---|---|
+| E1 | `adaptatif.js` déplacé dans `commun/`, ses essais déplacés avec lui. L'ancienne appli l'importe de là. Aucun changement de comportement : les essais existants passent tels quels | — |
+| E2 | La porte « Ma séance » dans le jeu : une séance de calcul littéral avec le mode à trous, Giac qui vérifie, la progression lue puis écrite sur le serveur. Hors connexion (APK) : on peut jouer, mais rien n'est enregistré, et un message le dit | **oui** : Jérôme l'essaie |
+| E3 | Les tuiles et la chasse à l'erreur, choisies par le moteur selon le taux de réussite (réglages existants de `CONFIG`) | — |
+| E4 | Page parent : pour chaque compétence de Côme, son état (jamais vue, en cours, acquise, à revoir) et la date du dernier rappel réussi | **oui** : Côme joue une semaine |
+
+**Le critère de réussite du pilote** est simple : une compétence acquise doit encore être réussie **sur un item neuf**, plusieurs jours plus tard. C'est ce que montre la page parent.
+
+## 5. Le chantier « Découverte »
+
+| Phase | Contenu |
+|---|---|
+| 0 | Finir le lot de cartes en cours, puis geler les créations (§ 3) |
+| 1 | **Valider en jouant.** Une île par semaine, jouée par Côme, en commençant par « La boîte noire ». Jérôme valide, et le registre `jeu-physique/src/registre/cartes-validees.json` se remplit pour la première fois. Claude Code prépare chaque semaine la liste de ce qui reste « à vérifier » sur l'île choisie |
+| 2 | **Revenir à l'intention des premières îles** (le ressort, l'eau, la mesure) : une notion élaborée, atteinte avec l'outil le plus simple possible (une règle, un chronomètre, une balance, un tableur, Giac). Écrire avec Jérôme une **grille de critères** pour une étape de découverte, puis relire les îles existantes avec cette grille avant d'en créer d'autres |
+| 3 | Reprendre la création d'îles, **au rythme de la validation**, pas plus vite |
+
+## 6. Le pont entre les deux chantiers (phase 2)
+
+Quand un enfant traverse une étape de découverte, les notions que cette étape établit (`jeu-physique/src/notions/etapes.js`) **entrent dans sa boîte de révision.** La séance suivante les lui reproposera, par des gabarits quand il en existe pour ces notions.
+
+Les deux chantiers restent indépendants, et la découverte nourrit l'entraînement. À terme, l'enfant n'a plus que deux portes : « Ma séance » et « Explorer ». « S'entraîner » et « Réviser » se fondent dans « Ma séance ».
+
+## 7. Ensuite (phase 3)
+
+- **Saul** (4e) : les niveaux 1 à 3 du brief existent déjà.
+- **Lélio** (primaire) : le calcul du primaire, à concevoir.
+- Le chapitre de la classe est fixé par le parent, à partir des devoirs qui existent déjà.
+
+## 8. Questions ouvertes, avec la réponse proposée
+
+1. On gèle les cartes juste après le lot en cours ? → *Oui.*
+2. Combien de séances par semaine pour Côme ? → *4 séances de 10 minutes.*
+3. Quel chapitre Côme travaille-t-il en classe en ce moment ? → *À demander à Jérôme. Par défaut, le calcul littéral.*
+   **Réponse de Jérôme, le 10/12/2026 : les vecteurs.** Conséquence, à trancher avant la tranche E2 :
+   les vecteurs n'ont pas de gabarits dans l'ancien exerciseur, mais douze dans l'Olympiade du jeu
+   (`jeu-physique/src/olympiade/vecteurs.js`), dont neuf se répondent déjà en saisie, corrigée par
+   Giac ; les trois autres ne sont qu'en QCM. Deux voies : E2 part du calcul littéral comme prévu,
+   et les vecteurs viennent ensuite ; ou E2 part des vecteurs, avec les neuf gabarits en saisie,
+   ce qui avance une partie de la phase 2 du § 4.2.
+4. La séance vit dans le jeu ou dans l'ancienne appli ? → *Dans le jeu, puisque Giac y est déjà.*
+5. Le QCM est-il réservé à la chasse à l'erreur ? → *Oui, comme le dit le brief.*
+6. Même structure `competences` pour l'ancienne appli et le jeu ? → *Oui (§ 4.2).*
+
+## 9. Règles qui ne changent pas
+
+- Les règles de `ETAT-DE-LA-PLATEFORME.md` § 10 s'appliquent toujours.
+- Rien en ligne sans l'accord de Jérôme.
+- Clés et identifiants : on ajoute, on ne renomme jamais.
+- Commentaires en français, pour un lecteur débutant.
+- Dater avec `git log`.
+- Une fois ce document lu et accepté par Jérôme : le citer dans `ETAT-DE-LA-PLATEFORME.md` (§ 7, documents vivants, et § 9, prochaines activités). Fait le 10/12/2026.

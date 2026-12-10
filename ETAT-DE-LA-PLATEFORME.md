@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 10/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les cartes et les huit fiches du lot 5 ; le 10/12, elles sont fusionnées et en ligne (§ 3, § 4, § 5, § 9).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les cartes et les huit fiches du lot 5 ; le 10/12, elles sont fusionnées et en ligne (§ 3, § 4, § 5, § 9). Le même jour, Jérôme accepte le recadrage « découverte et entraînement » (`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, § 7 et § 9), et l'intégration continue est posée sur une branche (§ 5).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -132,7 +132,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | ≈ 3 875 | jeu 3 186 (10/12), appli 681, commun 8 (derniers chiffres consignés) |
+| Essais automatiques | 3 894 | jeu 3 186, appli 700, commun 8 (comptés le 10/12 sur une machine neuve, `COLLEGE-ET-LYCEE.md` § 58) |
 
 Les 258 étapes jouables se répartissent ainsi :
 
@@ -180,13 +180,14 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
+| `ci-essais` | l'intégration continue : `.github/workflows/essais.yml`, les trois suites d'essais lancées par GitHub sur une machine neuve, en Node 24.12.0 (10/12) | à fusionner quand Jérôme le dira |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même. Le 10/12, `seconde-lot5-ateliers`, qui contenait `cartes-lot-5`, fusionnée par Jérôme (PR #48, `2d7ee0e`), a été mise en ligne, puis les deux branches supprimées de même, avec le dossier de travail `archipel-lot5` (ses feuilles de cartes et ses photos, hors git, sont copiées dans `jeu-physique/essais/vues/` du clone servi).
 
-Un seul dossier de travail reste ouvert à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`.
+Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-ci`, pour `ci-essais`.
 
 ---
 
@@ -226,6 +227,7 @@ Un seul dossier de travail reste ouvert à côté du clone servi : `/home/molina
 | Document | Rôle |
 |---|---|
 | `ETAT-DE-LA-PLATEFORME.md` | ce document : la carte d'entrée |
+| `CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md` | **le recadrage du 09/12, accepté le 10/12** : deux chantiers, la découverte et l'entraînement ; plus de nouvelles cartes ni de nouvelles îles avant sa phase 3 ; il passe avant le « Suite : » du journal |
 | `LISEZ-MOI.md` | les tiroirs du dépôt |
 | `COLLEGE-ET-LYCEE.md` | **journal principal** depuis le 04/12 ; son dernier paragraphe donne le point de reprise |
 | `OCEAN.md`, `NOTIONS.md` | l'océan et la carte des notions |
@@ -282,7 +284,13 @@ Un seul dossier de travail reste ouvert à côté du clone servi : `/home/molina
 
 ## 9. Prochaines activités possibles (avis de Claude)
 
-Par ordre de priorité :
+**Depuis le 10/12, l'ordre est celui de `CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`**, accepté par Jérôme :
+
+- le lot 5 est fini et en ligne : le faire relire par Jérôme. Plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du recadrage ; les corrections des cartes existantes restent permises (les huit pastilles « à vérifier ») ;
+- l'intégration continue, sur la branche `ci-essais` : à fusionner quand Jérôme le dira ;
+- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe ; le point de départ (calcul littéral ou vecteurs) est à trancher avant la tranche E2 (recadrage, § 8, question 3). **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
+
+La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 
 1. **Mettre l'existant à l'abri.** Fait le 07/12 : sauvegarde de nuit, droits, branches locales, documents. Branches fusionnées et ménage GitHub faits le même soir, conteneur reconstruit.
 2. **Faire jouer les enfants avant d'ajouter du contenu.**
@@ -294,7 +302,7 @@ Par ordre de priorité :
 5. Ensuite seulement, reprendre le contenu :
    - Olympiade : droites, réels, stats/probas ;
    - écrans de la seconde ;
-   - lots 4 et 6 des cartes du lycée (le 5 est écrit le 09/12, en ligne le 10/12) ;
+   - lots 4 et 6 des cartes du lycée (le 5 est écrit le 09/12, en ligne le 10/12 ; la suite est gelée par le recadrage jusqu'à sa phase 3) ;
    - archipels du collège à rendre jouables.
 
 ---
