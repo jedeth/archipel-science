@@ -1,0 +1,116 @@
+/*
+  LE CLAVIER MATHÉMATIQUE : LES TOUCHES
+  =====================================
+  Tranche E2 bis (10 décembre 2026, conception dans
+  olympiade/docs/superpowers/specs/2026-12-10-clavier-mathematique-design.md, § 2).
+
+  Ce fichier dit QUELLES touches a le pavé, OÙ elles sont, et CE QUE FAIT chacune. Il ne dessine
+  rien (c'est Pave.svelte) et ne touche pas au champ (c'est ChampMath.svelte, avec MathLive) :
+  il ne contient que des données et une petite décision, faciles à vérifier sans navigateur
+  (touches.test.js).
+
+  CE QUE FAIT UNE TOUCHE (son « action ») :
+    { sorte: "taper", texte }     frapper un signe, comme au clavier de l'ordinateur (« 7 », « , ») :
+                                  MathLive le reçoit comme une vraie frappe ;
+    { sorte: "poser", latex }     poser un morceau de formule écrit en LaTeX. Trois signes
+                                  spéciaux de MathLive y disent où vont les choses :
+                                    #@  ce qui précède le curseur (le nombre déjà tapé) ;
+                                    #?  une case vide, où va le curseur ;
+                                    #0  ce qui est sélectionné, ou une case vide où va le curseur ;
+    { sorte: "commande", nom }    lancer une commande de MathLive (avancer, reculer, effacer) ;
+    { sorte: "valider" }          valider la réponse.
+
+  LES JEUX DE TOUCHES. Il n'y en a qu'un pour l'instant, « nombres exacts » : ce qu'il faut pour
+  écrire 7/2, 3√2, 2³ ou (1 + 2) × 5. π et les puissances de 10 viendront, en rangée de plus,
+  avec le premier exercice qui en a besoin (la physique, les puissances de 10 de Saul).
+*/
+
+/*
+  Fabrique une touche, figée (Object.freeze) pour qu'aucun écran ne la modifie par mégarde.
+  Reçoit : id        : son identifiant, unique dans le pavé (« 7 », « fraction ») ;
+           etiquette : ce qui est écrit dessus (« a/b ») ;
+           nom       : ce que dit un lecteur d'écran (« fraction ») ;
+           action    : ce qu'elle fait (voir plus haut) ;
+           largeur   : le nombre de colonnes qu'elle prend (1, ou 2 pour le 0 et Valider).
+  Renvoie : la touche { id, etiquette, nom, action, largeur }.
+*/
+function touche(id, etiquette, nom, action, largeur = 1) {
+  return Object.freeze({ id, etiquette, nom, action: Object.freeze(action), largeur });
+}
+
+// Une touche de chiffre : elle frappe son chiffre, et son nom est le chiffre lui-même.
+const chiffre = (c) => touche(c, c, c, { sorte: "taper", texte: c });
+
+/*
+  LE PAVÉ « NOMBRES EXACTS » : cinq rangées de cinq colonnes, validées par Jérôme le 10/12.
+
+    [ 7 ][ 8 ][ 9 ][ ÷ ][ a/b ]
+    [ 4 ][ 5 ][ 6 ][ × ][  √  ]
+    [ 1 ][ 2 ][ 3 ][ − ][ aⁿ  ]
+    [    0   ][ , ][ + ][ ( ) ]
+    [ ← ][ → ][ ⌫ ][  Valider ]
+
+  a/b prend le nombre qui précède comme numérateur et met le curseur au dénominateur, comme une
+  calculatrice. √ pose une racine, le curseur dedans. aⁿ met le nombre qui précède à une
+  puissance, le curseur dans l'exposant. ( ) pose deux parenthèses, le curseur entre elles.
+*/
+export const PAVE_NOMBRES_EXACTS = Object.freeze([
+  Object.freeze([
+    chiffre("7"), chiffre("8"), chiffre("9"),
+    touche("diviser", "÷", "divisé par", { sorte: "poser", latex: "\\div" }),
+    touche("fraction", "a/b", "fraction", { sorte: "poser", latex: "\\frac{#@}{#?}" }),
+  ]),
+  Object.freeze([
+    chiffre("4"), chiffre("5"), chiffre("6"),
+    touche("multiplier", "×", "fois", { sorte: "poser", latex: "\\times" }),
+    touche("racine", "√", "racine carrée", { sorte: "poser", latex: "\\sqrt{#0}" }),
+  ]),
+  Object.freeze([
+    chiffre("1"), chiffre("2"), chiffre("3"),
+    // Le signe « - » du clavier : MathLive le lit comme un moins, et l'affiche « − ».
+    touche("moins", "−", "moins", { sorte: "taper", texte: "-" }),
+    touche("puissance", "aⁿ", "puissance", { sorte: "poser", latex: "#@^{#?}" }),
+  ]),
+  Object.freeze([
+    touche("0", "0", "0", { sorte: "taper", texte: "0" }, 2),
+    // La virgule : MathLive, réglé sur la virgule décimale, l'écrit « {,} » en LaTeX.
+    touche("virgule", ",", "virgule", { sorte: "taper", texte: "," }),
+    touche("plus", "+", "plus", { sorte: "taper", texte: "+" }),
+    touche("parentheses", "( )", "parenthèses", { sorte: "poser", latex: "\\left(#0\\right)" }),
+  ]),
+  Object.freeze([
+    touche("reculer", "←", "reculer", { sorte: "commande", nom: "moveToPreviousChar" }),
+    touche("avancer", "→", "avancer", { sorte: "commande", nom: "moveToNextChar" }),
+    touche("effacer", "⌫", "effacer", { sorte: "commande", nom: "deleteBackward" }),
+    touche("valider", "Valider", "valider", { sorte: "valider" }, 2),
+  ]),
+]);
+
+/*
+  Une flèche du pavé doit-elle faire changer de case ?
+  Pour un couple (x ; y), il y a deux cases. Au bout de la case x, → passe à la case y : le
+  pouce n'a pas à quitter le pavé pour toucher l'autre case (validé par Jérôme). Au début de la
+  case y, ← revient à la case x (le pendant, ajouté au plan).
+  Reçoit : action         : l'action de la touche ;
+           curseur        : { position, dernier } : où est le curseur dans la case, et la
+                            position tout au bout (0 et 0 pour une case vide) ;
+           rang           : le rang de la case active (0 pour x, 1 pour y) ;
+           nombreDeChamps : le nombre de cases de la réponse (1 ou 2).
+  Renvoie : { sorte: "champ", rang, bout } : aller dans la case de ce rang, au « debut » ou à
+            la « fin » ;
+            { sorte: "dans-le-champ" } : sinon, la touche agit dans la case active (MathLive
+            avance d'un cran, sort d'une fraction, efface…).
+*/
+export function ouVaLaFleche(action, curseur, rang, nombreDeChamps) {
+  const dansLeChamp = { sorte: "dans-le-champ" };
+  if (action.sorte !== "commande") return dansLeChamp;
+  // → tout au bout d'une case qui n'est pas la dernière : la case suivante, à son début.
+  if (action.nom === "moveToNextChar" && curseur.position >= curseur.dernier && rang < nombreDeChamps - 1) {
+    return { sorte: "champ", rang: rang + 1, bout: "debut" };
+  }
+  // ← tout au début d'une case qui n'est pas la première : la case précédente, à sa fin.
+  if (action.nom === "moveToPreviousChar" && curseur.position <= 0 && rang > 0) {
+    return { sorte: "champ", rang: rang - 1, bout: "fin" };
+  }
+  return dansLeChamp;
+}
