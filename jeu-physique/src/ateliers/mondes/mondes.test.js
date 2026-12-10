@@ -13,6 +13,10 @@ import { FONCTIONS, TABLEAU_SANS_RECETTE, valeurDuPortrait, ecrire as ecrireUnNo
 import { pointDeLAxe, projeterSurLAxe } from "./index.js";
 import { REELS, divisionPosee, A_RANGER, departDuCurseur as departSurLaDroite, sDeLaValeur as sDuReel, valeurDuCurseur as valeurDuReel } from "./reels.js";
 import { LOGIQUE, UNIVERS, zoneDe, dansLEnsemble, estPremier, departDuCurseur as departDeLaLogique, sDeLaValeur as sDeLaLogique } from "./logique.js";
+import { REPERE, sDeLaValeur as sDuRepere, departDuCurseur as departDansLeRepere, projete, TERRAINS, calculPose, EQUATIONS, versLaVue, QUADRILLAGES } from "./repere.js";
+import { HASARD, sDeLaValeur as sDuHasard, departDuCurseur as departDuHasard, realise, zoneDeLaFace, frequences, TAILLES, PLACES, VENN } from "./hasard.js";
+import { PYTHON, sDeLaValeur as sDuPython, comptes, LANCERS } from "./python.js";
+import { suiteAuHasard } from "./commun.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT, REGLAGES } from "../atelier.js";
 import { controlerLaFigure } from "../../episodes/moule/moule.js";
 
@@ -699,6 +703,143 @@ describe("les mondes de la seconde : les réels, la logique, le carré de la bal
     expect(controlerLAtelier(atelier("reels", { mode: "decimal" }, { objectif: { corps: "c", mesure: { cle: "verdict", min: 1 } } }))).toContainEqual(expect.stringContaining("objectif.mesure.cle"));
     // Les clés des réglages sont propres à chaque monde : VALEURS_PAR_DEFAUT les met toutes ensemble.
     for (const cle of ["intervalle", "zoom", "centre", "bande", "montee", "taux", "univers", "zone", "enonce", "carre"]) expect(VALEURS_PAR_DEFAUT[cle].length, cle).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("les mondes de la seconde du 9 décembre 2026 : le repère, le hasard, le python", () => {
+  // Les mêmes aides que pour les réels et la logique : lire le compteur, lâcher le curseur.
+  const lire = (MONDE, sDe, donnee, v, etat) => { const r = MONDE.regler(donnee); return MONDE.mesures(r, donnee.mode, sDe(r, donnee.mode, v), etat); };
+  const lacher = (MONDE, sDe, donnee, valeurs) => {
+    const r = MONDE.regler(donnee), etat = MONDE.etatDeDepart(r, donnee.mode);
+    for (const v of valeurs) {
+      const m = MONDE.mesures(r, donnee.mode, sDe(r, donnee.mode, v), etat);
+      MONDE.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: true });
+      MONDE.avancer(etat, 16, { r, mode: donnee.mode, m, tenu: false });
+    }
+    return etat;
+  };
+
+  it("les rails : le déterminant s'annule pile quand v est un multiple de u (tresor7)", () => {
+    expect(lire(REPERE, sDuRepere, { mode: "rails", rail: 1 }, 9)).toMatchObject({ det: 0, paralleles: 1, lignes: ["u (2 ; 3)   v (6 ; 9)", "2 × 9 − 6 × 3 = 0", "parallèles : v = 3 u"] });
+    expect(lire(REPERE, sDuRepere, { mode: "rails", rail: 1 }, 7)).toMatchObject({ det: -4, paralleles: 0, lignes: [expect.anything(), "2 × 7 − 6 × 3 = −4", "ils se croisent en (−21 ; −31,5)"] });
+    // Un seul cran parallèle par premier rail : 9 pour (2 ; 3), 2 pour (3 ; 1), 4,5 pour (4 ; 3).
+    for (const [rail, seul] of [[1, 9], [2, 2], [3, 4.5]]) {
+      const paralleles = [];
+      for (let y = 0; y <= 10; y += 0.5) if (lire(REPERE, sDuRepere, { mode: "rails", rail }, y).paralleles) paralleles.push(y);
+      expect(paralleles, "rail " + rail).toEqual([seul]);
+    }
+    // La pointe de v monte sur la verticale x = 12 du quadrillage.
+    expect(departDansLeRepere({ mode: "rails" }, 0)).toEqual(versLaVue(QUADRILLAGES.rails, 12, 0));
+    expect(departDansLeRepere({ mode: "rails" }, 10)).toEqual(versLaVue(QUADRILLAGES.rails, 12, 10));
+  });
+
+  it("la flèche étirée : ku = (3k ; 2k), de longueur |k| √13 (tresor11)", () => {
+    expect(lire(REPERE, sDuRepere, { mode: "etirer" }, 1.5)).toMatchObject({ vx: 4.5, vy: 3, lignes: ["k = 1,5", "1,5 × (3 ; 2) = (4,5 ; 3)", "longueur √(4,5² + 3²) ≈ 5,41"] });
+    expect(lire(REPERE, sDuRepere, { mode: "etirer" }, -2)).toMatchObject({ vx: -6, vy: -4 });
+    expect(lire(REPERE, sDuRepere, { mode: "etirer" }, -2).longueur).toBeCloseTo(2 * Math.sqrt(13), 9);
+    expect(lire(REPERE, sDuRepere, { mode: "etirer" }, 0).lignes[2]).toBe("longueur 0 : la flèche nulle");
+    // La pointe de ku glisse sur la droite de u : le départ de k = 1 est le bout de u.
+    expect(departDansLeRepere({ mode: "etirer" }, 1)).toEqual(versLaVue(QUADRILLAGES.etirer, 3, 2));
+  });
+
+  it("la droite : M(6 ; 5) est sur 2x − 3y + 3 = 0, M(6 ; 4) n'y est pas, x − 3 = 0 jamais (tresor12)", () => {
+    expect(lire(REPERE, sDuRepere, { mode: "droite", equation: 1 }, 4)).toMatchObject({ valeur: 3, dessus: 0, lignes: ["2x − 3y + 3 = 0", "M(6 ; 4) : 2 × 6 − 3 × 4 + 3 = 3", "M n'est pas sur la droite"] });
+    expect(lire(REPERE, sDuRepere, { mode: "droite", equation: 1 }, 5).dessus).toBe(1);
+    expect(lire(REPERE, sDuRepere, { mode: "droite", equation: 2 }, 5).dessus).toBe(1);   // la même droite
+    for (let y = 0; y <= 8; y += 0.5) expect(lire(REPERE, sDuRepere, { mode: "droite", equation: 3 }, y).dessus, y).toBe(0);
+    expect(calculPose(EQUATIONS[3], 6, 4)).toBe("6 − 3");
+    // Les nombres des fiches : (3 ; 3) est sur le rail, (9 ; 7) aussi.
+    for (const [x, y] of [[3, 3], [9, 7], [0, 1]]) expect(2 * x - 3 * y + 3).toBe(0);
+  });
+
+  it("le projeté : le plus court est à angle droit, et sur la pente ce n'est pas le point juste dessous (compas12)", () => {
+    expect(projete(TERRAINS[1])).toEqual({ tH: 3, AH: 4, tV: 3 });
+    const pente = projete(TERRAINS[2]);
+    expect(pente.tH).toBeCloseTo(5, 9); expect(pente.AH).toBeCloseTo(5, 9); expect(pente.tV).toBeCloseTo(1.25, 9);
+    expect(lire(REPERE, sDuRepere, { mode: "projete", terrain: 1 }, 6)).toMatchObject({ am: 5, angle: 53, pied: 0, lignes: ["AM = 5", "angle en M : 53°"] });
+    expect(lire(REPERE, sDuRepere, { mode: "projete", terrain: 1 }, 3)).toMatchObject({ am: 4, angle: 90, pied: 1 });
+    expect(lire(REPERE, sDuRepere, { mode: "projete", terrain: 1 }, 5).am).toBeCloseTo(Math.sqrt(20), 9);
+    // Le plus court, cran par cran : un seul, H.
+    for (const terrain of [1, 2]) {
+      const r = REPERE.regler({ mode: "projete", terrain }), longueurs = [];
+      for (let t = 0; t <= (terrain === 1 ? 9 : 10); t += 0.5) longueurs.push([t, REPERE.mesures(r, "projete", sDuRepere(r, "projete", t)).am]);
+      const plusCourt = longueurs.reduce((a, b) => (b[1] < a[1] ? b : a));
+      expect(plusCourt[0], "terrain " + terrain).toBe(terrain === 1 ? 3 : 5);
+    }
+    // L'ombre de la pente : AV = 7 − 0,75 = 6,25, l'hypoténuse du triangle AHV.
+    expect(Math.hypot(5, 5 - 1.25)).toBeCloseTo(6.25, 9);
+  });
+
+  it("les événements d'un dé : 4 faces pour A ∪ B, 1 pour A ∩ B, 3 pour le contraire de A (des11)", () => {
+    const faces = [1, 2, 3, 4, 5, 6];
+    expect(faces.map(zoneDeLaFace)).toEqual([4, 1, 4, 1, 3, 2]);
+    expect([1, 2, 3, 4].map((choix) => faces.filter((f) => realise(choix, f)))).toEqual([[2, 4, 5, 6], [6], [1, 3, 5], [1, 3]]);
+    const etat = lacher(HASARD, sDuHasard, { mode: "evenements", evenement: 1 }, faces);
+    expect(lire(HASARD, sDuHasard, { mode: "evenements", evenement: 1 }, 5, etat)).toMatchObject({ ranges: 6, trouves: 4, lignes: ["face 5 : pair non, plus de 4 oui", "dans A ∪ B", "4 faces sur 6 : P(A ∪ B) = 4/6"] });
+    expect(lire(HASARD, sDuHasard, { mode: "evenements", evenement: 3 }, 5, etat).lignes[2]).toBe("3 faces sur 6 : P(Ā) = 3/6");
+    // Une face posée sans avoir touché le curseur n'est pas rangée.
+    expect(lire(HASARD, sDuHasard, { mode: "evenements", evenement: 1 }, 2, HASARD.etatDeDepart()).ranges).toBe(0);
+    // Chaque face a sa place dans sa zone : dans A si elle est paire, dans B si elle dépasse 4.
+    const dans = (p, c) => Math.hypot(p.x - c.x, p.y - c.y) < VENN.rayon - 12, dehors = (p, c) => Math.hypot(p.x - c.x, p.y - c.y) > VENN.rayon + 12;
+    for (const f of faces) {
+      expect(f % 2 === 0 ? dans(PLACES[f], VENN.A) : dehors(PLACES[f], VENN.A), "face " + f + " et A").toBe(true);
+      expect(f > 4 ? dans(PLACES[f], VENN.B) : dehors(PLACES[f], VENN.B), "face " + f + " et B").toBe(true);
+    }
+  });
+
+  it("les échantillons : la fourchette 1/√n garde à peu près 95 % des points, et se resserre (sondage9)", () => {
+    expect(suiteAuHasard(7)()).toBe(suiteAuHasard(7)());   // la même graine, les mêmes lancers
+    expect(lire(HASARD, sDuHasard, { mode: "echantillons" }, 100).lignes).toEqual(["40 échantillons de 100 lancers", "fourchette 0,5 ± 0,1", expect.stringMatching(/^\d+ sur 40 dans la fourchette$/)]);
+    let dedans = 0, total = 0;
+    for (const proportion of [1, 2]) for (const serie of [1, 2, 3]) for (const n of TAILLES) {
+      const m = lire(HASARD, sDuHasard, { mode: "echantillons", proportion, serie }, n);
+      expect(m.dedans, proportion + "/" + serie + "/" + n).toBeGreaterThanOrEqual(34);
+      dedans += m.dedans; total += 40;
+    }
+    expect(dedans / total).toBeGreaterThan(0.93);
+    // Les nuages de la fiche (1re série) : de 0,2 à 0,9 pour 10 lancers, dans un trait pour 10 000.
+    const dix = frequences(1, 1, 10), dixMille = frequences(1, 1, 10000);
+    expect(Math.min(...dix)).toBe(0.2); expect(Math.max(...dix)).toBe(0.9);
+    expect(Math.max(...dixMille) - Math.min(...dixMille)).toBeLessThan(0.04);
+    // Le défi de la fiche : 1/√n ≤ 0,02 à partir de 5 000, pas à 2 000.
+    expect(lire(HASARD, sDuHasard, { mode: "echantillons" }, 2000).demi).toBeGreaterThan(0.02);
+    // Et le compteur l'écrit à trois décimales : « 0,02 » ferait croire la fourchette assez serrée.
+    expect(lire(HASARD, sDuHasard, { mode: "echantillons" }, 2000).lignes[1]).toBe("fourchette 0,5 ± 0,022");
+    expect(lire(HASARD, sDuHasard, { mode: "echantillons" }, 5000).demi).toBeLessThan(0.02);
+    expect(departDuHasard({ mode: "echantillons" }, 10)).toEqual({ x: 40, y: 252 });
+    expect(departDuHasard({ mode: "echantillons" }, 10000)).toEqual({ x: 280, y: 252 });
+  });
+
+  it("la liste : les indices partent de 0, le dernier est len − 1, au-delà IndexError (python7)", () => {
+    expect(lire(PYTHON, sDuPython, { mode: "liste", liste: 1 }, 2)).toMatchObject({ existe: 1, lignes: ["len(classe) vaut 5", "indices de 0 à 4", "classe[2] : le 3e prénom"] });
+    expect(lire(PYTHON, sDuPython, { mode: "liste", liste: 1 }, 0).lignes[2]).toBe("classe[0] : le 1er prénom");
+    expect(lire(PYTHON, sDuPython, { mode: "liste", liste: 1 }, 5)).toMatchObject({ existe: 0, lignes: [expect.anything(), expect.anything(), "classe[5] : il n'existe pas"] });
+    expect(lire(PYTHON, sDuPython, { mode: "liste", liste: 2 }, 5).existe).toBe(1);   // après append('Farid')
+    expect(lire(PYTHON, sDuPython, { mode: "boucle", liste: 1 }, 3).lignes[1]).toBe("tour 3 : prenom vaut 'Chloé'");
+    expect(lire(PYTHON, sDuPython, { mode: "boucle", liste: 1 }, 5)).toMatchObject({ fini: 1, lignes: [expect.anything(), expect.anything(), "fin : 5 tours, un par prénom"] });
+  });
+
+  it("le dé dans la machine : les comptes font n, fluctuent d'une exécution à l'autre, et se stabilisent (python12)", () => {
+    for (const execution of [1, 2, 3]) for (const n of LANCERS) expect(comptes(execution, n).reduce((a, b) => a + b, 0)).toBe(n);
+    // Les nombres que disent les fiches : 179, 169 et 164 six sur 1 000 ; aucun six sur 10 à la 1re exécution.
+    expect([1, 2, 3].map((e) => comptes(e, 1000)[5])).toEqual([179, 169, 164]);
+    expect(comptes(1, 10)[5]).toBe(0);
+    // L'écart à 1/6 : plus de 6 points à 100 lancers, plus de 2 à 1 000, moins de 1 à 5 000 et 10 000.
+    const ecart = (n) => lire(PYTHON, sDuPython, { mode: "de", execution: 1 }, n).ecart;
+    expect(ecart(100)).toBeGreaterThan(6); expect(ecart(1000)).toBeGreaterThan(2);
+    expect(ecart(5000)).toBeLessThan(1); expect(ecart(10000)).toBeLessThan(1);
+    expect(lire(PYTHON, sDuPython, { mode: "de", execution: 1 }, 1000).lignes).toEqual(["1\u202f000 lancers", "six : 179 fois, 17,9 %", "écart à 1/6 : 2,8 points au plus"]);
+  });
+
+  it("le contrôle accepte chaque réglage des trois mondes", () => {
+    for (const [monde, MONDE] of [["repere", REPERE], ["hasard", HASARD], ["python", PYTHON]]) {
+      for (const [mode, cles] of Object.entries(MONDE.reglages)) {
+        expect(controlerLAtelier(atelier(monde, { mode })), monde + " " + mode).toEqual([]);
+        for (const cle of cles) expect(controlerLAtelier(atelier(monde, { mode }, { reglages: [{ cle, nom: "Un réglage" }] })), monde + " " + cle).toEqual([]);
+      }
+    }
+    expect(controlerLAtelier(atelier("repere", { mode: "droite", terrain: 1 }))).toContainEqual(expect.stringContaining("inconnu pour le mode"));
+    for (const cle of ["rail", "equation", "terrain", "evenement", "proportion", "serie", "liste", "execution"]) expect(VALEURS_PAR_DEFAUT[cle].length, cle).toBeGreaterThanOrEqual(2);
   });
 });
 

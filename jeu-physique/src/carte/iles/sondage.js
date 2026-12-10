@@ -1,4 +1,5 @@
-// ÎLE « LE SONDAGE » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// ÎLE « LE SONDAGE » : sur la carte, le résumé et le pictogramme des étapes qui se jouent, celles
+// du primaire et, depuis le 9 décembre 2026, une de la seconde (9, à l'atelier du hasard).
 // Le résumé pose la scène de la fiche (contenus/sondage.js) et sa question, sans la réponse.
 export const RESUMES = {
   sondage1: "La cantine veut connaître le dessert préféré de la classe : fruit, yaourt ou compote. Au fond, six élèves crient « Compote ! » très fort. Les dix-huit autres ne disent rien. Alors, quel dessert la classe préfère-t-elle ?",
@@ -6,6 +7,8 @@ export const RESUMES = {
   sondage3: "Cinq amis lancent le ballon. Sur la feuille, dans l'ordre de passage : 7 m, 3 m, 13 m, 5 m et 2 m. On cherche le lancer du milieu, ni parmi les plus longs, ni parmi les plus courts. Lequel est-ce ?",
   sondage4: "Dans un café, neuf clients ont chacun 2 000 € à la banque. Un milliardaire pousse la porte et s'installe. Un journaliste calcule alors ce que possède un client du café, en moyenne. Quel nombre va-t-il trouver ?",
   sondage5: "Cent élèves ont voté pour la sortie de fin d'année : zoo ou piscine. Le journal de l'école publie un graphique où une barre est trois fois plus haute que l'autre. La piscine a-t-elle vraiment écrasé le zoo ?",
+  // La seconde (9 décembre 2026), à l'atelier.
+  sondage9: "Lance une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51. Qui a raison ? Recommence avec 1 000 lancers, puis 10 000. Entre quelles valeurs la proportion de faces se promène-t-elle, et comment l'écart se resserre-t-il ?",
 };
 
 export const PICTOS = {
@@ -19,4 +22,6 @@ export const PICTOS = {
   sondage4: '<path class="c" d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path class="t" d="M16 12h1.5a2.3 2.3 0 0 1 0 4.6H16"/><path class="t" d="M8 4v3M12 4v3"/><circle class="p" cx="19.5" cy="5" r="2.5"/>',
   // Un diagramme en barres et ses deux axes.
   sondage5: '<path class="t" d="M4 3v18h17.5"/><rect class="c" x="7" y="15" width="5" height="6"/><rect class="p" x="14.5" y="5" width="5" height="16"/>',
+  // Un nuage de points serré dans sa fourchette, et deux qui s'en échappent.
+  sondage9: '<rect class="p" x="8.5" y="3" width="7" height="16"/><path class="t" d="M2 19h20"/><circle class="e" cx="10.5" cy="16.5" r="1.3"/><circle class="e" cx="13.5" cy="16.5" r="1.3"/><circle class="e" cx="12" cy="13.5" r="1.3"/><circle class="e" cx="10" cy="11" r="1.3"/><circle class="e" cx="14" cy="11" r="1.3"/><circle class="e" cx="4.5" cy="16.5" r="1.3"/><circle class="e" cx="19.5" cy="16.5" r="1.3"/>',
 };

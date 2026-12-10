@@ -1,12 +1,16 @@
 /*
-  ÎLE « LE SONDAGE » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ======================================================
+  ÎLE « LE SONDAGE » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
+  =======================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     sondage1 « Le sondage de la cantine »            : compter et ranger des réponses ;
     sondage2 « Le partage équitable »                : calculer une moyenne ;
     sondage3 « Celui du milieu »                     : trouver la médiane ;
     sondage4 « Le milliardaire entre dans le café »  : choisir entre moyenne et médiane ;
     sondage5 « Le graphique menteur »                : lire l'axe avant de lire les barres.
+
+  Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU HASARD (quarante
+  échantillons et leur fourchette, src/ateliers/mondes/hasard.js) :
+    sondage9 « Cent pièces, cent résultats »        : la fluctuation d'échantillonnage, 1/√n.
 
   Le fil de l'île : un groupe, des nombres, et un seul nombre ou un seul dessin pour le
   raconter. On compte d'abord, on résume ensuite, et on apprend à se méfier du résumé.
@@ -16,6 +20,20 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departDesEchantillons } from "../../../ateliers/mondes/hasard.js";
+
+// L'ATELIER DU HASARD (la seconde) : les quarante échantillons, la glissière de leur taille.
+// « depart » : la valeur où le curseur part ; departDesEchantillons (dans hasard.js) la place dans la vue.
+function auxEchantillons(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departDesEchantillons(donnee, depart);
+  const nom = { echantillons: "la taille n" }[donnee.mode];
+  const figure = { type: "atelier", monde: "hasard", vue: [320, 280], hasard: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LA_SERIE = { cle: "serie", nom: "La série" };
+const LA_PROPORTION = { cle: "proportion", nom: "On compte" };
 
 // Arrondit une coordonnée au dixième, pour des dessins courts à relire.
 const n = (x) => Math.round(x * 10) / 10;
@@ -614,6 +632,88 @@ export const ETAPES = {
       { mot: "L'axe", texte: "La ligne graduée sur le côté du graphique. C'est elle qui donne la valeur de chaque barre : on la lit en premier." },
       { mot: "L'axe tronqué", texte: "Un axe coupé : il ne commence pas à 0. Les barres perdent leur bas, et un petit écart paraît énorme. Avec un axe qui commence à 46, 52 semble le triple de 48." },
       { mot: "Les nombres avant les barres", texte: "Avant de croire la hauteur des barres, on compare les nombres : 52 contre 48, c'est quatre de plus, pas trois fois plus." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  sondage9: {
+    accroche: [
+      "Tu lances une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51.",
+      "Chacun a son résultat, et personne ne s'est trompé : c'est la fluctuation.",
+      "Avec 10 000 lancers chacun, à quoi faut-il s'attendre ?",
+    ],
+    figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Quarante échantillons de lancers d'une pièce, un point chacun, placé à sa fréquence de faces, et une bande colorée autour de 0,5. Une glissière choisit la taille des échantillons." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des fréquences plus dispersées : plus de lancers, plus de hasard" },
+        { id: "b", texte: "Des fréquences toutes proches de 0,5, à 0,01 près le plus souvent" },
+        { id: "c", texte: "Exactement 5 000 faces chacun" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "C'est l'inverse : le nombre de faces s'écarte davantage de la moitié, mais la fréquence se resserre autour de 0,5. Avec 10 000 lancers, elle reste presque toujours entre 0,49 et 0,51.",
+        b: "Oui. Pour des échantillons de taille n, la fréquence reste à moins de 1/√n de 0,5 dans environ 95 % des cas. Pour n = 10 000, 1/√n = 0,01 : de 0,49 à 0,51.",
+        c: "Pile 5 000, c'est très rare : la fréquence fluctue toujours un peu. Mais de moins en moins : avec 10 000 lancers, elle reste presque toujours à 0,01 de 0,5.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Agrandir les échantillons",
+        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 10, alt: "Les quarante échantillons de dix lancers, très étalés autour de 0,5." }),
+        texte: "Chaque point est un échantillon : quarante personnes lancent chacune n fois la pièce. Fais grandir n : le nuage se resserre autour de 0,5. Avec 10 lancers, il s'étale de 0,2 à 0,9 ; avec 10 000, il tient dans un trait.",
+      },
+      {
+        bouton: "La fourchette",
+        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Les échantillons de cent lancers et la fourchette de 0,4 à 0,6." }),
+        texte: "La bande colorée va de 0,5 − 1/√n à 0,5 + 1/√n. Pour 100 lancers, de 0,4 à 0,6 ; pour 10 000, de 0,49 à 0,51. Presque tous les points y tombent, environ 95 sur 100. Les rares qui en sortent sont en rouge.",
+      },
+      {
+        bouton: "Relancer",
+        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 1000, reglages: [LA_SERIE, LA_PROPORTION], alt: "Les échantillons de mille lancers, avec deux réglages : la série (on relance tout) et ce qu'on compte (les faces d'une pièce, ou les six d'un dé)." }),
+        texte: "Change de série : quarante autres personnes refont l'expérience. Les points bougent, la fourchette ne bouge pas : elle ne dépend que de n, même pour les six d'un dé. Pour diviser l'écart par 10, il faut 100 fois plus de lancers.",
+      },
+    ],
+    aRefaire: "Lance une pièce 20 fois et note le nombre de faces. Recommence quatre fois. Tes cinq fréquences restent-elles entre 0,5 − 1/√20 ≈ 0,28 et 0,72 ? Mets ensuite tes 100 lancers ensemble : la fréquence s'approche-t-elle de 0,5 ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis une taille d'échantillon qui serre la fourchette à 0,02 près, au plus.",
+        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, objectif: { corps: "x", mode: "arreter", mesure: { cle: "demi", max: 0.02 } }, alt: "Les quarante échantillons et leur fourchette ; la glissière choisit leur taille, de 10 à 10 000 lancers." }),
+        reussi: "Oui. 1/√n ≤ 0,02 demande au moins 2 500 lancers : à 2 000, 1/√2 000 ≈ 0,022, pas encore ; à 5 000, 1/√5 000 ≈ 0,014.",
+        rate: "Fais grandir n et lis la deuxième ligne du compteur : le nombre après « ± » doit passer sous 0,02.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un sondage interroge 1 000 personnes. À combien près sa fréquence est-elle fiable, dans 95 % des cas ? Réponds au centième.",
+        attendu: 0.03,
+        tolerance: 0.005,
+        reussi: "Oui : 1/√1 000 ≈ 0,03, soit 3 points. Un sondage de 1 000 personnes qui annonce 52 % veut dire : entre 49 % et 55 %.",
+        rate: "Calcule 1/√n, avec n = 1 000.",
+        indices: {
+          "0.001": "1/1 000 oublie la racine : la fourchette, c'est 1/√1 000 ≈ 0,03.",
+          "0.1": "0,1, c'est pour 100 personnes. Pour 1 000 : 1/√1 000 ≈ 0,03.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ta pièce donne 58 faces sur 100 lancers. Est-elle truquée ?",
+        reponses: [
+          { id: "a", texte: "Oui : 0,58, c'est loin de 0,5" },
+          { id: "b", texte: "On ne peut pas le dire : 0,58 est dans [0,4 ; 0,6]" },
+          { id: "c", texte: "Non : une pièce ne peut pas être truquée" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pour 100 lancers, la fourchette va de 0,4 à 0,6 : une pièce honnête y tombe environ 95 fois sur 100. 0,58 y est. Rien ne permet de l'accuser ; il faudrait beaucoup plus de lancers.",
+          b: "Oui. 1/√100 = 0,1 : une pièce honnête donne une fréquence entre 0,4 et 0,6 dans environ 95 % des cas. 0,58 y est. Sur 10 000 lancers, 0,58 serait très suspect : la fourchette serait [0,49 ; 0,51].",
+          c: "Une pièce peut être truquée, mais ces 100 lancers ne le prouvent pas : 0,58 reste dans la fourchette [0,4 ; 0,6]. Sur 10 000 lancers, 0,58 serait un vrai signal.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fluctuation d'échantillonnage", texte: "D'un échantillon à l'autre, la fréquence observée change, même quand rien ne change dans l'expérience." },
+      { mot: "La fourchette", texte: "Pour des échantillons de taille n, la fréquence reste à moins de 1/√n de la proportion p dans environ 95 % des cas." },
+      { mot: "Cent fois plus", texte: "Diviser l'écart par 10 demande 100 fois plus de lancers, car √100 = 10." },
     ],
   },
 };

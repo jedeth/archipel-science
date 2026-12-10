@@ -85,8 +85,8 @@ _Géométrie : manipuler les vecteurs du plan_
 |---|---|---|---|---|
 | tresor2 | La carte au trésor | Trois pas à l'est, deux au nord | primaire | se joue |
 | tresor4 | La carte au trésor | Bout à bout | collège | carte écrite, fiche à écrire |
-| tresor11 | La carte au trésor | La flèche étirée | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
-| tresor7 | La carte au trésor | Les rails | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| tresor11 | La carte au trésor | La flèche étirée | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
+| tresor7 | La carte au trésor | Les rails | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 
 ### Les repères et les droites
 _Géométrie : résoudre des problèmes de géométrie repérée_
@@ -96,7 +96,7 @@ _Géométrie : résoudre des problèmes de géométrie repérée_
 | tresor1 | La carte au trésor | Touché, coulé | primaire | se joue |
 | tresor5 | La carte au trésor | Le milieu du pont | collège | carte écrite, fiche à écrire |
 | tresor6 | La carte au trésor | La pente du toit | collège | carte écrite, fiche à écrire |
-| tresor12 | La carte au trésor | La droite en trois nombres | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| tresor12 | La carte au trésor | La droite en trois nombres | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 | balance6 | La balance | Deux inconnues, deux indices | collège | se joue |
 | balance7 | La balance | Deux droites se croisent | collège | se joue |
 
@@ -108,7 +108,7 @@ _Géométrie : résoudre des problèmes de géométrie plane_
 | m1 | La mesure | Le carré de la diagonale | première île | se joue |
 | m2 | La mesure | L'ombre de la pyramide | première île | se joue |
 | compas10 | Règle et compas | Le cercle voit tout | collège | carte écrite, fiche à écrire |
-| compas12 | Règle et compas | L'ombre au pied du mur | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| compas12 | Règle et compas | L'ombre au pied du mur | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 | m5 | La mesure | La table des cordes | première île | se joue |
 | roue1 | La grande roue | La nacelle | collège | carte écrite, fiche à écrire |
 
@@ -149,11 +149,11 @@ _Statistiques et probabilités : modéliser le hasard, calculer des probabilité
 |---|---|---|---|---|
 | des2 | Les dés | Le dé honnête | primaire | se joue |
 | des4 | Les dés | Le sept gagne | primaire | se joue |
-| des11 | Les dés | Ou bien, et aussi | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| des11 | Les dés | Ou bien, et aussi | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 | des5 | Les dés | L'arbre des possibles | collège | se joue |
 | des3 | Les dés | Mille lancers | primaire | se joue |
-| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
-| python12 | Le python | Le dé dans la machine | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
+| python12 | Le python | Le dé dans la machine | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 
 ### L'algorithmique et la programmation
 _Algorithmique et programmation : variables, instructions conditionnelles, boucles, fonctions, listes_
@@ -165,7 +165,7 @@ _Algorithmique et programmation : variables, instructions conditionnelles, boucl
 | python4 | Le python | Recommencer | collège | carte écrite, fiche à écrire |
 | python5 | Le python | La recette qu'on nomme | collège | carte écrite, fiche à écrire |
 | python6 | Le python | Le message d'erreur est un ami | collège | carte écrite, fiche à écrire |
-| python7 | Le python | La liste | lycée | carte écrite (lot 5, 9/12), fiche à écrire |
+| python7 | Le python | La liste | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), pas encore en ligne |
 | robot5 | Le robot | Devine mon nombre | primaire | se joue |
 
 ### La logique et le raisonnement
@@ -268,8 +268,10 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
    `MOULE.md` § 9) : les étapes 1 et 2 en prototype le matin, les sept autres le soir, sur la
    branche `boite-noire-ateliers`. Le soir encore, sept étapes de seconde d'autres îles (zero8,
    zero9, racine9, recette9, balance8, robot11, robot12), sur `seconde-maths-ateliers`. Les deux
-   branches sont fusionnées par Jérôme et en ligne le 9 décembre. Suivent les cartes du lot 5 et
-   leurs fiches, puis la physique-chimie.
+   branches sont fusionnées par Jérôme et en ligne le 9 décembre. Le 9 décembre aussi, les huit
+   cartes du lot 5 (`cartes-lot-5`) et leurs huit fiches, dans les mondes du repère, du hasard et
+   du python (`ATELIER.md` § 3 decies, `MOULE.md` § 9), sur `seconde-lot5-ateliers` : pas
+   encore en ligne. Suit la physique-chimie.
 3. **Les treize fiches du collège** que le parcours traverse et qui n'existent pas : Les Formes
    (tresor4, tresor5, tresor6, compas10), Le Hasard (sondage6, sondage7), La grande roue (roue1),
    Le python (python2 à python6), Le robot (robot8).

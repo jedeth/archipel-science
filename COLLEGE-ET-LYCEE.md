@@ -1620,3 +1620,59 @@ et passe sur les cinq îles (aucun verso ne déborde). Les rectos et versos des 
 lus (`essais/vues/lot5-*.png`). Corrigé en les lisant : l'équation de « La droite en trois nombres » couvrait
 « (3 ; 3) » et sa flèche finissait sur le point (6 ; 4) ; les points des 10 000 lancers faisaient une tache ;
 un « » » commençait une ligne. Restent les fiches de ces huit étapes, puis le lot 4 et le lot 6.
+
+## 56. Le 9 décembre 2026, le soir : les fiches du lot 5, à l'atelier
+
+Jérôme : « oui, commite et pousse, puis écris les fiches ». Les huit étapes du lot 5 ont leur fiche
+et se jouent, toutes à l'atelier, sur la branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`.
+`MOULE.md` § 9 les raconte ; `ATELIER.md` § 3 decies décrit les mondes.
+
+Trois mondes neufs. **Le monde du repère** (`repere.js`) : le curseur entre dans le quadrillage, il
+est la pointe d'une flèche ou un point M. Deux rails et leur déterminant, qui s'annule pile quand v
+est un multiple de u (tresor7) ; la flèche ku et son petit escalier 3k, 2k (tresor11) ; une droite
+ax + by + c = 0 et le calcul posé au point M (tresor12) ; un poteau penché, le soleil au-dessus, et
+le fil de A au sol, à angle droit en H, sur un sol plat ou en pente (compas12). **Le monde du
+hasard** (`hasard.js`) : les faces d'un dé à ranger dans deux ronds, A « pair » et B « plus de 4 »
+(des11) ; quarante échantillons, un point chacun, et la fourchette p ± 1/√n (sondage9). **Le monde
+du python** (`python.js`) : une liste numérotée à partir de 0, une console qui répond le prénom ou
+IndexError, la boucle for qui visite les cases (python7) ; randint(1, 6) lancé n fois, six barres
+et le pointillé n ÷ 6 (python12). Les lancers sont tirés d'une graine (`suiteAuHasard`, dans
+`commun.js`) : les nombres que les fiches citent (179, 169 et 164 six sur 1 000) sont ceux que
+l'enfant verra, et `mondes.test.js` les vérifie.
+
+Sur la carte, ces étapes se jouent plus loin sur le sentier que les premières : tresor7 vient après
+tresor2, sans les étapes 3 à 6 du collège, qui n'ont pas de fiche. Les essais qui disaient « les
+étapes du primaire, sans trou » (Formes, chapitres de la seconde) le savent maintenant.
+
+Vérifié : 3 186 essais passent (les trois mondes, chacun de leurs réglages, les nombres que citent
+les fiches), le vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées
+jusqu'au bout. Un banc Playwright joue les huit étapes comme un enfant, glissière traînée au doigt
+(en biais ou à la verticale dans le repère) : chaque défi d'atelier refuse la mauvaise réponse (v(6 ; 3) au lieu de v(6 ; 2), k = −1
+au lieu de −2, M(6 ; 4) au lieu de (6 ; 5), M à 2 au lieu de H, cinq faces sans le 6, 2 000 lancers
+au lieu de 5 000, classe[2] au lieu de classe[3], 1 000 lancers au lieu de 5 000) et accepte la
+bonne ; les calculs et les choix sont justes ; aucune erreur dans la page. Les photos sont lues
+(le jeu n'a pas de thème sombre : les photos « sombres » sont les claires). Corrigé en les lisant :
+
+- **sondage9 écrivait 1/√n à deux décimales** : à 2 000 lancers, le compteur disait « ± 0,02 »
+  et le défi « à 0,02 près au plus » refusait, à raison (0,022). Trois décimales, et un essai ;
+- au-delà de 1 000 lancers, la pile de points montait à travers le compteur et sortait du cadre :
+  les piles se serrent pour tenir sous la fourchette, le nuage devient un trait ;
+- la fiche disait « de 0,2 à 0,8 » pour les échantillons de 10 lancers : la première série va
+  jusqu'à 0,9, l'essai l'a trouvé ; la fiche est corrigée ;
+- tresor11 : les longueurs de l'escalier (3, 2) tombaient sur les graduations des axes ; dans ce
+  mode, les graduations passent au bord du quadrillage ;
+- « les rails ne se croisent jamais » touchait les nombres de l'axe ; le nom du vecteur directeur
+  (3 ; 2) couvrait l'axe des y ;
+- compas12 : le poteau et le fil avaient presque la même couleur (le poteau est brun sombre et
+  plus épais, le fil plus fin) ; l'ombre se voyait mal ; sur la pente, le A tombait sur l'axe ;
+- python12 : le pointillé n ÷ 6 barrait les comptes au-dessus des barres (écrits après, sur un
+  halo blanc) ; il s'appelle maintenant « n ÷ 6 » et non « ÷ 6 ».
+
+Deux échecs passagers, sans lien avec ces fiches : l'essai des molécules 3D dépasse parfois son délai
+de 5 secondes quand la machine est chargée (il passe seul et à la relance) ; `jouer_moule.py` a
+manqué une fois la carte de compas1, au tout premier chargement de la page par Vite (rejouée, elle
+passe).
+
+Rien n'est en ligne : la branche attend Jérôme. Restent les quatorze fiches du collège que le
+parcours de seconde traverse, les huit pastilles « à vérifier », les lots 4 et 6, la
+physique-chimie de seconde.

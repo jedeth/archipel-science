@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 09/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les huit fiches du lot 5 sur une branche, pas encore dans `main` (§ 4, § 5).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -165,7 +165,8 @@ Les 250 étapes jouables se répartissent ainsi :
 | 07/12 | **Lanternes, moteur de recherche** | ✅ en ligne |
 | 07/12 | **Exerciseur de seconde** : le repère (mini GeoGebra), l'Olympiade (vecteurs, fonctions), trois portes, accueil des enfants sur l'Archipel | ✅ en ligne ; suite (droites, réels, stats/probas, algèbre du collège) à faire |
 | 08/12 | **Compléter les îles de seconde** : comparaison au programme (`COUVERTURE-SECONDE.md`, une liste de contrôle, « lien souple »), décision « un atelier partout » au lycée, « La boîte noire » en ateliers : le prototype (boite1, boite2, monde des fonctions) le matin, les sept autres étapes le soir ; puis sept étapes de seconde d'autres îles (zero8, zero9, racine9, recette9, balance8, robot11, robot12 ; mondes des réels et de la logique) | ✅ fusionnées (PR #46) et en ligne le 09/12, sauf `couverture-seconde`, pas dans `main` ; à faire essayer à Côme |
-| 09/12 | **Cartes du lycée, lot 5** : Les Formes, Le Hasard, Le python (tresor7, 11, 12, compas12, des11, sondage9, python7, python12), anecdotes recoupées sur des sources avant d'entrer | ⏸️ branche `cartes-lot-5`, pas dans `main` ; leurs fiches restent à écrire |
+| 09/12 | **Cartes du lycée, lot 5** : Les Formes, Le Hasard, Le python (tresor7, 11, 12, compas12, des11, sondage9, python7, python12), anecdotes recoupées sur des sources avant d'entrer | ⏸️ branche `cartes-lot-5`, pas dans `main` |
+| 09/12 | **Les huit fiches du lot 5**, en ateliers, dans trois mondes neufs : le repère (les rails, la flèche étirée, la droite, le projeté), le hasard (les événements d'un dé, les échantillons), le python (la liste, la boucle, le dé simulé) | ⏸️ branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`, pas dans `main` ; 258 étapes jouables une fois fusionnée |
 
 Légende : ✅ fait et en ligne · ⏸️ commencé puis arrêté · 💤 resté à l'état d'idée.
 
@@ -179,14 +180,15 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
-| `cartes-lot-5` | les huit cartes du lycée du lot 5 (`lycee-5.js`), 294 cartes en tout dont 33 du lycée ; `imprimer_cartes.py` compte les feuilles d'une île de plus de huit cartes (09/12) | à fusionner par Jérôme ; ensuite, les fiches de ces huit étapes |
+| `cartes-lot-5` | les huit cartes du lycée du lot 5 (`lycee-5.js`), 294 cartes en tout dont 33 du lycée ; `imprimer_cartes.py` compte les feuilles d'une île de plus de huit cartes (09/12) | à fusionner par Jérôme, ou d'un coup avec la suivante, qui la contient |
+| `seconde-lot5-ateliers` | les fiches des huit étapes du lot 5 et les mondes `repere`, `hasard`, `python` (09/12) ; elle part de `cartes-lot-5` | à fusionner par Jérôme ; puis faire essayer à Côme |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même.
 
-Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-lot5`, pour `cartes-lot-5`.
+Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-lot5`, pour `cartes-lot-5` puis `seconde-lot5-ateliers`.
 
 ---
 
