@@ -1664,4 +1664,5 @@ Le code de ce projet est publié sous licence GPL, version 3 ou ultérieure, com
 
 - Giac / Xcas : B. Parisse et R. De Graeve, Institut Fourier, Université Grenoble Alpes. GPL3. Version embarquée : `giac 1.9.0`, fichier `giacwasm.js` de l'archive https://www-fourier.univ-grenoble-alpes.fr/~parisse/giacjs.tar.gz (datée du 22 octobre 2025). Texte de la licence : `LICENCES/Giac-GPL-3.0.txt`.
 - KaTeX : licence MIT, `LICENCES/KaTeX-MIT.txt`.
+- MathLive (le champ où l'on écrit une formule, Arno Gourdol) : licence MIT, version épinglée `0.111.4`, `LICENCES/MathLive-MIT.txt`.
 - Svelte, Vite, Capacitor : licence MIT.
