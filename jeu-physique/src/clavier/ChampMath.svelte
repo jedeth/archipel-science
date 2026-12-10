@@ -31,11 +31,13 @@
       valeur         le LaTeX de la case, lu et écrit (bind:valeur) ;
       etiquette      ce que dit un lecteur d'écran (« L'abscisse ») ;
       lectureSeule   vrai après la correction : la réponse reste affichée, on ne la change plus ;
+      fige           vrai pendant que Giac corrige : on ne peut plus écrire, mais la case garde le
+                     curseur (si la réponse est illisible, on reprend là où l'on était) ;
       prendLeCurseur vrai pour la première case : le curseur y est dès qu'elle apparaît ;
       onactif        appelé quand la case reçoit le curseur (les touches écrivent alors dedans) ;
       onentree       appelé quand on appuie sur Entrée, au clavier de l'ordinateur.
   */
-  let { valeur = $bindable(""), etiquette, lectureSeule = false, prendLeCurseur = false, onactif, onentree } = $props();
+  let { valeur = $bindable(""), etiquette, lectureSeule = false, fige = false, prendLeCurseur = false, onactif, onentree } = $props();
 
   // L'élément <math-field>, donné par bind:this.
   let champ;
@@ -47,6 +49,10 @@
     champ.menuItems = [];
     // Taper « ( » pose aussi « ) », en pâle, jusqu'à ce qu'on la tape à son tour.
     champ.smartFence = true;
+    // Pas d'exposant « intelligent » : sans ce réglage, MathLive sort le curseur de l'exposant
+    // après un chiffre, et « 2^10 » donnait 2¹ suivi de 0 (constat de la relecture). L'exposant
+    // s'arrête quand on le quitte soi-même (→).
+    champ.smartSuperscript = false;
     champ.value = valeur;
     // preventScroll : prendre le curseur ne fait pas défiler la page (l'énoncé reste en vue).
     if (prendLeCurseur) champ.focus({ preventScroll: true });
@@ -54,8 +60,10 @@
 
   // Après la correction, la case passe en lecture seule (et redevient modifiable si besoin).
   // Elle rend aussi le curseur : sans cela, elle garderait l'allure de la case active.
+  // Pendant la correction (fige), elle est aussi en lecture seule, mais garde le curseur : ce
+  // qu'on taperait alors ne serait pas jugé, et la case montrerait autre chose que le verdict.
   $effect(() => {
-    champ.readOnly = lectureSeule;
+    champ.readOnly = lectureSeule || fige;
     if (lectureSeule) champ.blur();
   });
 
@@ -89,14 +97,28 @@
   const EFFACER = { sorte: "commande", nom: "deleteBackward" };
 
   /*
-    ⌫ n'a rien changé, et il ne reste que des formes vides (une fraction sans rien dedans,
-    après a/b puis ⌫ : MathLive met le curseur devant, et ⌫ n'y peut plus rien) : la case se vide.
+    ⌫ n'a rien changé, et il ne reste que des formes vides : la case se vide. Par exemple
+    a/b, 7, ⌫, ⌫ : le 7 s'efface, puis MathLive met le curseur devant la fraction vide, et ⌫ n'y
+    peut plus rien (de même après a/b, ←, ⌫).
     Reçoit : action : l'action de la touche ; avant : le LaTeX de la case avant elle.
   */
   function viderSiEffacementBloque(action, avant) {
     if (!effacementBloque(action, avant, champ.value)) return;
     champ.value = "";
     valeur = "";
+  }
+
+  /*
+    Recopie dans « valeur » ce que la case contient en ce moment.
+    Pourquoi : MathLive annonce un changement (l'événement « input ») un peu après la frappe,
+    pas tout de suite. Une Entrée tapée juste après la dernière touche faisait juger la valeur
+    d'avant cette touche : « sqrt117 » était lu « sqrt » (une lettre !) alors que la case montrait
+    √117 (constat de la relecture, reproduit au banc). L'écran appelle donc relire() juste avant
+    de valider.
+    Renvoie : rien.
+  */
+  export function relire() {
+    if (champ && valeur !== champ.value) valeur = champ.value;
   }
 
   /*

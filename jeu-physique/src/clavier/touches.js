@@ -52,7 +52,8 @@ const chiffre = (c) => touche(c, c, c, { sorte: "taper", texte: c });
 
   a/b prend le nombre qui précède comme numérateur et met le curseur au dénominateur, comme une
   calculatrice. √ pose une racine, le curseur dedans. aⁿ met le nombre qui précède à une
-  puissance, le curseur dans l'exposant. ( ) pose deux parenthèses, le curseur entre elles.
+  puissance, le curseur dans l'exposant (il y reste : ChampMath coupe l'exposant « intelligent » de
+  MathLive, qui le faisait sortir après un chiffre). ( ) pose deux parenthèses, le curseur entre elles.
 */
 export const PAVE_NOMBRES_EXACTS = Object.freeze([
   Object.freeze([
@@ -117,8 +118,9 @@ export function ouVaLaFleche(action, curseur, rang, nombreDeChamps) {
 
 /*
   ⌫ est-il bloqué ? (constat du banc, 10 décembre 2026)
-  Après a/b dans une case vide, puis ⌫, MathLive sort le curseur devant la fraction ; ⌫ n'efface
-  alors plus rien, et la fraction vide reste dans la case : l'élève ne peut plus la retirer.
+  Après a/b, 7, ⌫, ⌫ dans une case vide (le 7 s'efface, puis MathLive sort le curseur devant la
+  fraction), ou après a/b, ←, ⌫ : ⌫ n'efface plus rien, et la fraction vide reste dans la case :
+  l'élève ne peut plus la retirer.
   Reçoit : action : l'action de la touche ;
            avant  : le LaTeX de la case avant la touche ;
            apres  : le LaTeX de la case après.

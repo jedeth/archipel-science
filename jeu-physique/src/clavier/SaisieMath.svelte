@@ -10,8 +10,8 @@
 
   CE QU'IL FAIT
     - Il charge MathLive (mathlive.js) et, en attendant, montre des cases vides de même taille :
-      rien ne saute quand les vraies arrivent. Si le chargement rate, il le dit, avec un bouton
-      pour recharger la page.
+      rien ne saute quand les vraies arrivent. Si le chargement rate, il le dit, avec deux
+      boutons : réessayer (on garde l'exercice) ou recharger la page.
     - Il sait quelle case a le curseur (la « case active ») : c'est là qu'écrit une touche.
     - Il applique les flèches (ouVaLaFleche, dans touches.js) : au bout de la case x, → passe à
       la case y ; au début de la case y, ← revient à la case x.
@@ -34,9 +34,10 @@
       sorte        « couple » (deux cases) ou « nombre » (une case) : la sorte de l'attendu ;
       x, y, n      le LaTeX des cases, lus et écrits (bind:x, bind:y pour un couple, bind:n) ;
       lectureSeule vrai après la correction ;
-      peutValider  vrai quand la réponse peut être validée (les cases remplies, pas de correction
-                   en cours) : Valider n'est grisé que s'il est faux ;
-      occupe       vrai pendant que Giac corrige ;
+      peutValider  vrai quand la réponse peut être validée (les cases remplies ; dans la séance,
+                   aussi : pas de correction en cours) ;
+      occupe       vrai pendant que Giac corrige : Valider est grisé, et les cases sont figées.
+                   (Valider est grisé quand peutValider est faux OU qu'occupe est vrai.) ;
       onvalider    appelé par la touche Valider, ou par Entrée dans la dernière case ;
       avertissement un message à montrer juste sous les cases (« Une case est restée vide. »),
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
@@ -59,25 +60,35 @@
   // Le nombre de cases de la réponse.
   let nombreDeCases = $derived(sorte === "couple" ? 2 : 1);
 
-  onMount(async () => {
+  /*
+    Charge MathLive (une seule fois pour tout le jeu : mathlive.js le garde), puis montre les cases.
+    Appelée à l'arrivée de la réponse, et par le bouton « Réessayer » si le chargement a raté :
+    mathlive.js oublie un échec, et l'essai suivant refait la demande. Réessayer garde l'exercice
+    et la série en cours ; recharger la page les perdrait.
+  */
+  async function charger() {
+    etat = "charge";
     try {
       await chargerMathLive();
       etat = "pret";
     } catch {
       etat = "rate";
     }
-  });
+  }
+
+  onMount(charger);
 
   /*
     Une touche du pavé a été touchée.
     Reçoit : action : son action (touches.js).
     Valider valide ; une flèche au bout d'une case change de case ; le reste écrit dans la case
-    active. Avant que MathLive ne soit chargé, ou après la correction, rien ne se passe.
+    active. Avant que MathLive ne soit chargé, pendant la correction ou après elle, rien ne se
+    passe.
   */
   function agir(action) {
-    if (action.sorte === "valider") { onvalider?.(); return; }
+    if (action.sorte === "valider") { valider(); return; }
     const champ = champs[actif];
-    if (!champ || lectureSeule) return;
+    if (!champ || lectureSeule || occupe) return;
     const but = ouVaLaFleche(action, champ.curseur(), actif, nombreDeCases);
     if (but.sorte === "champ") champs[but.rang]?.prendreLeCurseurAu(but.bout);
     else champ.ecrire(action);
@@ -90,13 +101,24 @@
   */
   function entree(rang) {
     if (rang < nombreDeCases - 1) champs[rang + 1]?.prendreLeCurseurAu("debut");
-    else onvalider?.();
+    else valider();
+  }
+
+  /*
+    Valider : chaque case recopie d'abord ce qu'elle contient (relire, dans ChampMath), puis
+    l'écran juge. Sans cela, une Entrée tapée juste après la dernière touche ferait juger la
+    valeur d'avant cette touche.
+  */
+  function valider() {
+    for (const champ of champs) champ?.relire();
+    onvalider?.();
   }
 </script>
 
 <div class="saisie">
   {#if etat === "rate"}
     <p class="avertissement" role="alert">Le clavier n'a pas pu se charger.</p>
+    <button type="button" class="bouton-principal" onclick={charger}>Réessayer</button>
     <button type="button" class="bouton-secondaire" onclick={() => location.reload()}>Recharger la page</button>
   {:else}
     <div class="cases">
@@ -104,20 +126,20 @@
         <span class="signe">(</span>
         <span class="case">
           {#if etat === "pret"}
-            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="L'abscisse" {lectureSeule} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="L'abscisse" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
           {:else}<span class="attente"></span>{/if}
         </span>
         <span class="signe">;</span>
         <span class="case">
           {#if etat === "pret"}
-            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'ordonnée" {lectureSeule} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'ordonnée" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
           {:else}<span class="attente"></span>{/if}
         </span>
         <span class="signe">)</span>
       {:else}
         <span class="case">
           {#if etat === "pret"}
-            <ChampMath bind:this={champs[0]} bind:valeur={n} etiquette="La réponse" {lectureSeule} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+            <ChampMath bind:this={champs[0]} bind:valeur={n} etiquette="La réponse" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
           {:else}<span class="attente"></span>{/if}
         </span>
       {/if}

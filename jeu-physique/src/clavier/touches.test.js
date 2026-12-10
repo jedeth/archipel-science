@@ -119,8 +119,8 @@ describe("les flèches, d'une case à l'autre (ouVaLaFleche)", () => {
 });
 
 /*
-  ⌫ BLOQUÉ (constat du banc, 10 décembre 2026). Après a/b dans une case vide, puis ⌫ : MathLive
-  sort le curseur devant la fraction, et ⌫ n'efface plus rien. Il reste une fraction vide, que
+  ⌫ BLOQUÉ (constat du banc, 10 décembre 2026). Après a/b, 7, ⌫, ⌫ dans une case vide (ou a/b,
+  ←, ⌫) : MathLive sort le curseur devant la fraction, et ⌫ n'efface plus rien. Il reste une fraction vide, que
   l'élève ne peut plus retirer. La règle : quand ⌫ ne change plus rien et qu'il ne reste aucun
   chiffre, la case se vide.
 */
