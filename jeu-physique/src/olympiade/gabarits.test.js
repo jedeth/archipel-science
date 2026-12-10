@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -321,5 +321,93 @@ describe("la correction d'une réponse tapée", () => {
       const saisie = item.attendu.sorte === "couple" ? { x: item.attendu.x, y: item.attendu.y } : { n: item.attendu.valeur };
       expect((await jugerUneSaisie(item, saisie, fauxGiac().interroger)).verdict, id).toBe("juste");
     }
+  });
+});
+
+/*
+  LA CORRECTION DES CHAMPS DU CLAVIER MATHÉMATIQUE (tranche E2 bis, 10 décembre 2026).
+  Les cases sont des champs MathLive : ce qu'elles donnent est du LaTeX (« \frac72 »). Il est
+  traduit (../clavier/latex-vers-giac.js), puis corrigé par jugerUneSaisie, inchangée. Une case
+  vide, une lettre ou une écriture que la traduction refuse ne vont jamais jusqu'à Giac, et le
+  verdict dit pourquoi (raison), pour que l'écran le dise à l'élève.
+*/
+describe("la correction des champs du clavier mathématique", () => {
+  const itemCouple = {
+    attendu: couple("7/2", "-1"),
+    erreurs: [{ code: "SIGNE", valeur: couple("-7/2", "1"), message: "Le signe." }],
+  };
+  const itemNombre = { attendu: nombre("sqrt(18)"), erreurs: [{ code: "RACINE", valeur: nombre("18"), message: "La racine oubliée." }] };
+
+  it("juste : le LaTeX de MathLive, sous sa forme courte ou longue", async () => {
+    expect(await jugerDesChamps(itemCouple, { x: "\\frac72", y: "-1" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerDesChamps(itemCouple, { x: "3{,}5", y: "\\left(-1\\right)" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerDesChamps(itemNombre, { n: "3\\sqrt2" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerDesChamps(itemNombre, { n: "\\sqrt{18}" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+  });
+
+  it("faux, avec l'erreur nommée quand elle est connue, ou sans", async () => {
+    expect(await jugerDesChamps(itemCouple, { x: "-\\frac72", y: "1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "SIGNE" });
+    expect(await jugerDesChamps(itemNombre, { n: "18" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "RACINE" });
+    expect(await jugerDesChamps(itemCouple, { x: "1", y: "1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
+  });
+
+  it("une case vide : illisible, raison « case-vide », sans rien demander à Giac", async () => {
+    const giac = fauxGiac();
+    expect(await jugerDesChamps(itemCouple, { x: "\\frac{7}{\\placeholder{}}", y: "-1" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "case-vide" });
+    expect(await jugerDesChamps(itemNombre, { n: "" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "case-vide" });
+    expect(giac.commandes).toEqual([]);
+  });
+
+  it("une lettre : illisible, raison « lettre », sans rien demander à Giac, même si l'autre case est juste", async () => {
+    const giac = fauxGiac();
+    expect(await jugerDesChamps(itemCouple, { x: "\\frac72", y: "x" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "lettre" });
+    expect(giac.commandes).toEqual([]);
+  });
+
+  it("d'une case à l'autre aussi, une case vide passe avant une lettre, et une lettre avant le reste", async () => {
+    expect(await jugerDesChamps(itemCouple, { x: "x", y: "\\placeholder{}" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "case-vide" });
+    expect(await jugerDesChamps(itemCouple, { x: "\\pi", y: "3a" }, fauxGiac().interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "lettre" });
+  });
+
+  it("une écriture que la traduction refuse (π, racine cubique) : raison « illisible », sans Giac", async () => {
+    const giac = fauxGiac();
+    expect(await jugerDesChamps(itemNombre, { n: "\\pi" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "illisible" });
+    expect(await jugerDesChamps(itemNombre, { n: "\\sqrt[3]{8}" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "illisible" });
+    expect(giac.commandes).toEqual([]);
+  });
+
+  it("une écriture que Giac ne sait pas calculer (une division par zéro) : raison « illisible »", async () => {
+    const giac = fauxGiac();
+    expect(await jugerDesChamps(itemNombre, { n: "\\frac{7}{0}" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "illisible" });
+    expect(giac.commandes.length).toBeGreaterThan(0);
+  });
+
+  it("panne : Giac ne répond pas", async () => {
+    const enPanne = async () => { throw new Error("Giac n'a pas pu se charger"); };
+    expect(await jugerDesChamps(itemCouple, { x: "\\frac72", y: "-1" }, enPanne)).toEqual({ verdict: "panne", erreur: null });
+  });
+
+  it("ne lit que les cases de la réponse : la case y d'un nombre est ignorée", async () => {
+    expect(await jugerDesChamps(itemNombre, { n: "3\\sqrt2", x: "x", y: "" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+  });
+
+  it("corrige les neuf gabarits de la séance, chaque valeur écrite en LaTeX comme l'écran l'écrit (latexDe)", async () => {
+    for (const id of ["vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-milieu", "vec-distance", "vec-gravite", "vec-point", "vec-parallelogramme"]) {
+      for (let graine = 1; graine <= 20; graine++) {
+        const item = fabriquerItem(GABARIT_VECTEUR[id], graine, "saisie");
+        const enLatex = (v) => latexDe(nombre(v));
+        const champs = item.attendu.sorte === "couple" ? { x: enLatex(item.attendu.x), y: enLatex(item.attendu.y) } : { n: enLatex(item.attendu.valeur) };
+        expect((await jugerDesChamps(item, champs, fauxGiac().interroger)).verdict, `${id}, graine ${graine}`).toBe("juste");
+      }
+    }
+  });
+
+  it("dit pourquoi une réponse est illisible, en mots d'élève", () => {
+    expect(messageDIllisible("case-vide")).toBe("Une case est restée vide.");
+    expect(messageDIllisible("lettre")).toBe("Écris un nombre : pas de lettre ici.");
+    expect(messageDIllisible("illisible")).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    // Une raison inconnue (ou absente) : le message général.
+    expect(messageDIllisible(undefined)).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(messageDIllisible("toString")).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
   });
 });
