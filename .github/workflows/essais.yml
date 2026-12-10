@@ -1,0 +1,79 @@
+# .github/workflows/essais.yml
+#
+# L'INTÉGRATION CONTINUE : les essais lancés par GitHub, sur une machine neuve.
+#
+# À chaque push sur main et à chaque demande de fusion (pull request), GitHub
+# démarre une machine neuve (Ubuntu), y copie le dépôt, installe les bibliothèques
+# et lance les trois suites d'essais : commun/, olympiade/ (l'appli) et
+# jeu-physique/ (le jeu). Si un seul essai échoue, la demande de fusion affiche
+# une croix rouge ; s'ils passent tous, une coche verte.
+#
+# Pourquoi c'est utile : les essais tournent aujourd'hui sur le serveur de Jérôme,
+# qui a des fichiers en plus (data/, les photos, node_modules installés à la main).
+# Une machine neuve n'a que ce que git enregistre : si les essais y passent, le
+# dépôt se suffit à lui-même, et une demande de fusion se juge avant d'être fusionnée.
+#
+# Décidé le 09/12/2026 (CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md, § 3).
+# Ce fichier ne met RIEN en ligne : il ne fait que lancer des essais.
+
+# Le nom qui s'affiche dans l'onglet « Actions » de GitHub.
+name: Essais
+
+# Quand lancer les essais.
+on:
+  # À chaque push sur la branche main.
+  push:
+    branches: [main]
+  # À chaque demande de fusion, ouverte ou mise à jour, quelle que soit sa branche.
+  pull_request:
+
+# Si un nouveau push arrive pendant que les essais de la même branche tournent
+# encore, GitHub arrête les anciens : seuls comptent les essais du dernier commit.
+# C'est autant de minutes économisées (en privé, l'offre gratuite en donne 2 000
+# par mois).
+concurrency:
+  group: essais-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Un seul travail, qui s'appelle « essais ».
+  essais:
+    # La machine : la dernière version d'Ubuntu que GitHub propose.
+    runs-on: ubuntu-latest
+    # Garde-fou : au-delà de 20 minutes, GitHub arrête tout (un essai bloqué ne
+    # doit pas manger les minutes du mois). La suite dure quelques minutes.
+    timeout-minutes: 20
+    steps:
+      # 1. Copier le dépôt sur la machine (le commit à essayer).
+      - uses: actions/checkout@v4
+
+      # 2. Installer Node, EXACTEMENT la version du serveur (24.12.0, avec npm
+      #    11.6.2), pas « la dernière 24 ». Pourquoi, constaté le 10/12/2026 sur
+      #    une machine neuve : avec la dernière Node 24 (npm 11.21.3), « npm ci »
+      #    refuse le package-lock.json du jeu. Il y manque @emnapi/core et
+      #    @emnapi/runtime 2.0.0-beta.2, que demande un morceau facultatif de Vite
+      #    (@rolldown/binding-wasm32-wasi, pour les machines « wasm32 » seulement,
+      #    jamais installé ici). Le npm du serveur ne regarde pas ce morceau ; le
+      #    plus récent, si. Le jour où le serveur passe à une Node plus récente, il
+      #    faudra refaire le package-lock.json du jeu (« npm install » dans
+      #    jeu-physique/), puis changer ce numéro.
+      #    « cache: npm » garde les bibliothèques téléchargées d'une fois sur
+      #    l'autre : l'installation va plus vite tant que les deux
+      #    package-lock.json ne changent pas.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+          cache-dependency-path: |
+            jeu-physique/package-lock.json
+            olympiade/package-lock.json
+
+      # 3. Installer les bibliothèques du jeu et de l'appli, exactement celles
+      #    que notent leurs package-lock.json (« npm ci » ne change rien à ces
+      #    fichiers, contrairement à « npm install »).
+      - run: npm ci --prefix jeu-physique
+      - run: npm ci --prefix olympiade
+
+      # 4. Lancer les trois suites : « npm test » à la racine les enchaîne
+      #    (voir package.json) et s'arrête à la première qui échoue.
+      - run: npm test
