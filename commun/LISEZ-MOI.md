@@ -9,6 +9,8 @@ Créé le 4 décembre 2026, quand les deux dépôts sont devenus un seul (voir `
 |---|---|---|
 | `journal.js` | Les règles du journal : ce qu'est un fait bien formé, dans quel ordre on range les faits, ce qui compte après un « Tout effacer ». | à la main |
 | `journal.test.js` | Les essais de ces règles. | à la main |
+| `adaptatif.js` | Le cœur de l'engin adaptatif : où en est une compétence, son poids dans le tirage (avec le rappel espacé), le tirage au sort pondéré, l'échelle des modes de saisie (trous, tuiles, chasse à l'erreur), l'espacement des exercices, l'enregistrement d'une réponse. Sorti de l'appli le 10/12/2026 (tranche E1 du recadrage), pour que le jeu s'en serve aussi. Ses réglages (`CONFIG`) se changent ici. | à la main |
+| `adaptatif.test.js` | Les essais du cœur, dont un qui relit le fichier pour vérifier les règles 2 et 3 ci-dessous. | à la main |
 | `titres-du-jeu.js` | Le titre de chaque étape et de chaque carte du jeu : `air1` s'appelle « Le verre retourné ». | **un outil** : `npm run titres`, dans `jeu-physique/` |
 | `package.json` | Une seule information utile : `"type": "module"`. Elle dit à Node que les fichiers d'ici s'écrivent avec `import` et `export`. | à la main |
 
@@ -26,13 +28,16 @@ Pourquoi pas dans `jeu-physique/src/` ? Parce que, sur le serveur, le dossier du
 | Le serveur (`olympiade/outils/journal-du-jeu.js`) | `'../../commun/journal.js'` | Node, sur le disque. Dans l'image Docker, le dossier est à `/app/commun`, à côté de `/app/olympiade`. |
 | La page du parent (`olympiade/client/js/…`) | `'../../../commun/journal.js'` | Le navigateur. Il ne peut pas remonter plus haut que la racine du site : il demande `/commun/journal.js`, et `serveur.js` sert à cette adresse les fichiers `.js` de ce dossier, sauf les essais, **seulement à qui est connecté**. |
 
+**Le cœur de l'engin** (`adaptatif.js`) suit les mêmes chemins. L'appli l'importe dans `olympiade/client/js/adaptatif.js` (`'../../../commun/adaptatif.js'`), qui le réexporte au reste de l'appli : le navigateur le demande à `/commun/adaptatif.js` (page de l'élève, page du parent), et Node le lit sur le disque (le serveur, `outils/compte.js`, les essais). Le jeu l'importera à la tranche E2, par Vite.
+
 ## Les règles à tenir ici
 
 1. **Rien de secret.** Les fichiers `.js` de ce dossier sont envoyés au navigateur de quiconque est connecté à l'appli. Ni mot de passe, ni clé, ni nom d'enfant.
 2. **Aucun `import`.** Un fichier d'ici ne dépend de rien : ni d'une bibliothèque, ni du navigateur, ni de Node. C'est ce qui permet aux trois lecteurs de le lire.
 3. **Du calcul pur.** Une fonction reçoit des valeurs et en rend d'autres. Pas d'horloge, pas de fichier, pas de réseau : ces choses-là restent chez celui qui appelle.
 4. **Chaque côté garde ses propres limites.** Le serveur ajoute ses plafonds à lui (longueur d'un nom, poids d'un fait) dans `olympiade/outils/journal-du-jeu.js`. La règle commune dit ce qu'est un fait ; elle ne dit pas ce qu'un serveur accepte de ranger.
-5. **`titres-du-jeu.js` ne se modifie pas à la main.** On change un titre dans le jeu, puis on lance `npm run titres` dans `jeu-physique/`. Un essai du jeu (`src/lib/titres.test.js`) échoue tant que ce n'est pas fait.
+5. **Les réglages de l'engin ne s'écrivent qu'une fois, ici.** Le `CONFIG` de l'appli recopie celui de `adaptatif.js` puis ajoute les siens (défi, astéroïdes, dragon…). Un essai de l'appli (`olympiade/test/adaptatif-commun.test.js`) échoue si l'un de ces réglages a été réécrit de son côté avec une autre valeur.
+6. **`titres-du-jeu.js` ne se modifie pas à la main.** On change un titre dans le jeu, puis on lance `npm run titres` dans `jeu-physique/`. Un essai du jeu (`src/lib/titres.test.js`) échoue tant que ce n'est pas fait.
 
 ## Lancer les essais
 

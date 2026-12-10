@@ -8,35 +8,51 @@
 // chasse l'erreur) et fait remonter les compétences maîtrisées qu'on n'a pas
 // revues depuis longtemps (rappel espacé).
 //
-// Tous les réglages sont dans CONFIG, en tête : c'est là qu'on ajuste le jeu.
+// Les réglages sont dans CONFIG, en tête : ceux de l'appli (défi, astéroïdes, dragon…) s'ajustent
+// ici ; ceux de l'engin (maîtrise, rappel, modes) dans commun/adaptatif.js (voir juste dessous).
+//
+// DEPUIS LA TRANCHE E1 (10/12/2026), le CŒUR de l'engin n'est plus écrit ici : il vit dans
+// commun/adaptatif.js, à la racine du dépôt, pour que le jeu puisse le lire aussi (recadrage
+// CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md, § 4). Le cœur, c'est ce qui ne connaît aucun
+// exercice : l'état d'une compétence, son poids et le rappel espacé, le tirage pondéré,
+// l'échelle des modes, l'espacement des exercices, l'enregistrement d'une réponse. Ce fichier
+// garde ce qui a besoin des gabarits, des niveaux et des gestes de l'appli, et il RÉEXPORTE le
+// cœur sous les mêmes noms : le reste de l'appli importe toujours tout d'ici.
+// Le cœur ne lit pas l'horloge (règle du dossier commun) : les deux fonctions qui en ont besoin,
+// poidsCompetence et enregistrerTentative, sont donc enrobées plus bas, et lisent l'heure pour lui.
+// Les réglages de l'engin (maîtrise, rappel, modes) se changent dans commun/adaptatif.js.
 
+// L'adresse « ../../../commun/… » se lit de deux façons, et tombe juste les deux fois :
+//   - Node (le serveur, outils/compte.js, les essais) remonte de client/js/ jusqu'à la racine du
+//     dépôt, puis entre dans commun/ (dans l'image Docker, /app/olympiade/ et /app/commun/) ;
+//   - le navigateur ne remonte pas plus haut que la racine du site : il demande
+//     /commun/adaptatif.js, que serveur.js sert à qui est connecté.
+// « X as Y » importe X sous un autre nom, Y : le CONFIG du cœur devient CONFIG_DE_L_ENGIN (ce
+// fichier a son propre CONFIG), et deux fonctions du cœur prennent un autre nom parce que ce
+// fichier garde des fonctions du même nom qui les enrobent (poidsCompetence, enregistrerTentative).
+import {
+  CONFIG as CONFIG_DE_L_ENGIN, MODES, etatCompetence,
+  poidsCompetence as poidsDuCoeur, tirerPondere, modeSouhaite, modeAdmis,
+  gabaritsEspaces, dejaTire, enregistrerTentative as enregistrerDansLeCoeur,
+} from '../../../commun/adaptatif.js';
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
 import { VERSION_PROGRESSION } from './migration.js';
 import { CODES_GESTES, gesteParCode, gabaritsDuGeste } from './graphe.js';
 import { tirerItemPhysique } from './gabarits-physique.js';
 
-export const CONFIG = {
-  TAILLE_FENETRE: 10,          // tentatives gardées par compétence (fenêtre glissante)
-  SEUIL_MAITRISE: 8,           // réussites sur la fenêtre pleine pour être maîtrisée
-  FENETRE_SANS_ERREUR: 5,      // dernières tentatives sans erreur nommée pour être maîtrisée
-  POIDS_PLANCHER: 0.1,         // ajouté à (1 − taux) : aucune compétence ne tombe à 0
-  POIDS_RAPPEL: 0.1,           // poids d'une compétence maîtrisée (rappel léger)
-  ITEMS_PAR_SESSION: 10,       // une session courte
-  ESPACEMENT_GABARIT: 5,       // pas le même gabarit dans les N derniers items
-  ESPACEMENT_COEFFICIENTS: 20, // pas les mêmes coefficients dans les N derniers
-  TAILLE_HISTORIQUE: 200,      // items gardés dans l'historique
+// Le CONFIG de l'appli : d'abord les réglages de l'ENGIN, recopiés du cœur (`...` recopie tous les
+// champs d'un objet dans celui qu'on fabrique), puis ceux qui ne regardent que l'appli. Un essai
+// (test/adaptatif-commun.test.js) vérifie que personne n'a réécrit ici un réglage du cœur : le
+// cœur ne le verrait pas. L'objet est GELÉ (Object.freeze, à la fin), comme celui du cœur : une
+// écriture en marche (« CONFIG.TAILLE_FENETRE = 3 ») changerait ce que lit l'appli, mais pas ce
+// que lit le cœur, sans rien dire ; gelé, elle lève une erreur.
+export const CONFIG = Object.freeze({
+  ...CONFIG_DE_L_ENGIN,
   PALIER_2_DES: 0.5,           // taux à partir duquel le niveau 4 propose a = 2x, 3x
   PALIER_3_DES: 0.8,           // taux à partir duquel il propose la seconde lettre
-  // ── Tranche 2 ──
+  // ── Tranche 2 ── (les réglages des modes et du rappel sont dans le cœur)
   TUILES_DISTRACTEURS_MAX: 4,     // distracteurs au plus dans un jeu de tuiles
-  CHASSE_MIN_ERREURS_NOMMEES: 2,  // erreurs nommées distinctes pour proposer la chasse
-  MODE_MIN_TENTATIVES: 3,         // en dessous, toujours les trous
-  MODE_TUILES_DES: 0.5,           // taux à partir duquel l'engin propose les tuiles
-  MODE_CHASSE_DES: 0.8,           // taux à partir duquel il propose la chasse l'erreur
-  RAPPEL_JOURS: 3,                // tranche de jours sans pratique
-  RAPPEL_PAR_PALIER: 0.1,         // poids ajouté par tranche à une compétence maîtrisée
-  RAPPEL_MAX: 0.5,                // plafond du poids de rappel
   // ── Tranche 3 ──
   // La part des compétences du catalogue à maîtriser pour chaque stade de la
   // créature (6 stades). Des parts plutôt que des nombres : le catalogue grandit.
@@ -68,14 +84,11 @@ export const CONFIG = {
   VAISSEAU_TIRS_MAX: 3,           // tirs à l'écran en même temps, au plus
   VAISSEAU_CADENCE_MS: 250,       // temps minimal entre deux tirs
   VAISSEAU_VITESSE_TIR: 420,      // vitesse d'un tir, en pixels par seconde
-};
+});
 
-/** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
-const CODES_GENERIQUES = ['CALCUL', null, undefined];
-
-/** Les trois modes de saisie, dans l'ordre de l'échelle (du plus guidé au plus rapide). */
-export const MODES = ['trous', 'tuiles', 'chasse'];
-const JOUR_MS = 86400000;
+// Réexportés tels quels : les trois modes de saisie (trous, tuiles, chasse), et l'état d'une
+// compétence (taux, maîtrise, nombre de tentatives). Voir commun/adaptatif.js.
+export { MODES, etatCompetence };
 
 /**
  * Une progression neuve : la structure décrite dans la conception, §6, plus
@@ -103,24 +116,6 @@ export function creerProgression() {
     routage_en_cours: null,
     validees: {},
   };
-}
-
-/**
- * L'état d'une compétence.
- * Reçoit : la progression et un code de compétence.
- * Renvoie : { taux, maitrisee, nbTentatives }. Maîtrisée = fenêtre pleine,
- * au moins SEUIL_MAITRISE réussites, et aucune erreur nommée dans les
- * FENETRE_SANS_ERREUR dernières tentatives.
- */
-export function etatCompetence(progression, code) {
-  const tentatives = progression.competences[code]?.tentatives ?? [];
-  const nb = tentatives.length;
-  const reussites = tentatives.filter((t) => t.juste).length;
-  const taux = nb === 0 ? 0 : reussites / nb;
-  const recentes = tentatives.slice(-CONFIG.FENETRE_SANS_ERREUR);
-  const erreurNommee = recentes.some((t) => !t.juste && !CODES_GENERIQUES.includes(t.code));
-  const maitrisee = nb >= CONFIG.TAILLE_FENETRE && reussites >= CONFIG.SEUIL_MAITRISE && !erreurNommee;
-  return { taux, maitrisee, nbTentatives: nb };
 }
 
 /**
@@ -198,12 +193,6 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
   return nouvelles;
 }
 
-/**
- * Le nombre de jours écoulés depuis la dernière tentative de la fenêtre.
- * Reçoit : la progression, le code, l'instant courant (ms).
- * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
- * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
- */
 // Un instant comme le langage les écrit : « 2026-12-04T15:00:00.000Z ».
 const FORME_D_UN_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
@@ -277,40 +266,16 @@ export function reunirValidees(progression, autre) {
   return rendues;
 }
 
-function joursSansPratique(progression, code, maintenant) {
-  const dates = (progression.competences[code]?.tentatives ?? [])
-    .map((t) => Date.parse(t.date))
-    .filter(Number.isFinite);
-  if (dates.length === 0) return 0;
-  return Math.max(0, (maintenant - Math.max(...dates)) / JOUR_MS);
-}
-
 /**
- * Le poids d'une compétence dans le tirage : fort si fragile ; léger si
- * maîtrisée, mais croissant avec le temps sans pratique (rappel espacé,
- * brief §7), plafonné. Reçoit : la progression, le code, l'instant courant.
+ * Le poids d'une compétence dans le tirage (rappel espacé compris) : voir poidsCompetence dans
+ * commun/adaptatif.js. Le cœur exige l'instant présent ; ici, faute d'instant donné, on lit
+ * l'horloge de l'appareil, comme avant la tranche E1.
+ * Reçoit : la progression, le code, l'instant présent (facultatif) : un NOMBRE de millisecondes,
+ *          comme Date.now() ou Date.parse(…), pas un objet Date (le cœur le refuserait).
  * Renvoie : un nombre strictement positif.
  */
 export function poidsCompetence(progression, code, maintenant = Date.now()) {
-  const { taux, maitrisee } = etatCompetence(progression, code);
-  if (!maitrisee) return 1 - taux + CONFIG.POIDS_PLANCHER;
-  const paliers = Math.floor(joursSansPratique(progression, code, maintenant) / CONFIG.RAPPEL_JOURS);
-  return Math.min(CONFIG.RAPPEL_MAX, CONFIG.POIDS_RAPPEL + CONFIG.RAPPEL_PAR_PALIER * paliers);
-}
-
-/**
- * Tire un élément d'une liste pondérée [{ valeur, poids }] : on place un
- * curseur au hasard entre 0 et la somme des poids, et on avance jusqu'à
- * l'élément qui le contient.
- */
-function tirerPondere(hasard, liste) {
-  const total = liste.reduce((s, e) => s + e.poids, 0);
-  let curseur = (hasard.entier(0, 1000000) / 1000000) * total;
-  for (const e of liste) {
-    curseur -= e.poids;
-    if (curseur <= 0) return e.valeur;
-  }
-  return liste.at(-1).valeur;
+  return poidsDuCoeur(progression, code, maintenant);
 }
 
 /** Le palier le plus haut qu'une compétence du niveau 4 autorise, selon son taux. */
@@ -332,49 +297,30 @@ export function chasseEligible(item, hasard) {
 }
 
 /**
- * Le mode le plus proche, vers le bas, parmi ceux que l'item admet : chasse
- * → tuiles → trous. Un gabarit qui n'admet pas les tuiles (équation, forme
- * canonique, reconnaissance) reçoit des trous à leur place.
- * Reçoit : l'item et un mode souhaité. Renvoie : un mode admis.
- */
-function modeAdmis(item, mode) {
-  const admis = item.modes ?? MODES;
-  let i = MODES.indexOf(mode);
-  while (i > 0 && !admis.includes(MODES[i])) i--; // on descend l'échelle jusqu'à un mode admis
-  return admis.includes(MODES[i]) ? MODES[i] : admis[0];
-}
-
-/**
  * Choisit le mode de saisie d'un item (brief §7) : compétence faible → trous ;
  * en progrès → tuiles ; proche de la maîtrise → chasse ; maîtrisée → au
- * hasard. La compétence la plus faible de l'item décide. Un mode forcé
- * court-circuite l'échelle, pas la garde de la chasse ni les modes admis
- * par le gabarit (modeAdmis).
+ * hasard. La compétence la plus faible de l'item décide (modeSouhaite, dans le
+ * cœur). Un mode forcé court-circuite l'échelle, pas la garde de la chasse ni
+ * les modes admis par le gabarit (modeAdmis, dans le cœur : un gabarit qui
+ * n'admet pas les tuiles reçoit des trous à leur place).
  * Reçoit : la progression, l'item, un générateur, et le mode forcé
  * ('trous' | 'tuiles' | 'chasse', autre chose = l'engin choisit).
  * Renvoie : 'trous' | 'tuiles' | 'chasse'.
  */
 export function choisirMode(progression, item, hasard, modeForce = null) {
-  let mode;
-  if (MODES.includes(modeForce)) {
-    mode = modeForce;
-  } else {
-    const etats = item.competences.map((c) => etatCompetence(progression, c));
-    const faible = etats.reduce((a, b) => (b.taux < a.taux ? b : a));
-    if (faible.maitrisee) mode = hasard.choisir(MODES);
-    else if (faible.nbTentatives < CONFIG.MODE_MIN_TENTATIVES || faible.taux < CONFIG.MODE_TUILES_DES) mode = 'trous';
-    else if (faible.taux < CONFIG.MODE_CHASSE_DES) mode = 'tuiles';
-    else mode = 'chasse';
-  }
-  mode = modeAdmis(item, mode);
-  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = modeAdmis(item, 'tuiles');
+  // Le mode forcé passe devant ; sinon, l'échelle (qui ne tire au hasard que pour une compétence maîtrisée).
+  let mode = MODES.includes(modeForce) ? modeForce : modeSouhaite(progression, item.competences, hasard);
+  const admis = item.modes ?? MODES; // un gabarit qui ne dit rien admet les trois modes
+  mode = modeAdmis(admis, mode);
+  // La chasse demande assez d'erreurs nommées dans la table de l'item (chasse.js, propre à l'appli).
+  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = modeAdmis(admis, 'tuiles');
   return mode;
 }
 
 /**
  * Choisit l'exercice suivant.
  * Reçoit : la progression, un générateur, et des options
- *   { modeForce: mode imposé ou null, maintenant: instant courant en ms,
+ *   { modeForce: mode imposé ou null, maintenant: instant courant en ms (un nombre, pas un objet Date),
  *     niveaux: numéros de niveaux où tirer (le défi, un devoir), ou null pour
  *     tous les niveaux ouverts, competences: codes où se restreindre dans ces
  *     niveaux (un devoir), ou null, historique: liste de { gabarit,
@@ -409,11 +355,10 @@ export function choisirItem(progression, hasard, options = {}) {
   const candidates = retenues.length > 0 ? retenues : competences;
   const competence = tirerPondere(hasard, candidates.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
-  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
-  let candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));
-  const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
-  if (espaces.length > 0) candidats = espaces; // sinon on accepte une répétition plutôt que rien
-  const gabarit = hasard.choisir(candidats);
+  // Un gabarit qui entraîne la compétence, en écartant les derniers joués (gabaritsEspaces, dans
+  // le cœur : s'il n'en reste aucun, il accepte une répétition plutôt que rien).
+  const candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));
+  const gabarit = hasard.choisir(gabaritsEspaces(candidats, historique));
 
   // Palier du niveau 4 : il monte avec le taux, et on laisse un peu de hasard
   // pour que les paliers bas restent visités.
@@ -421,11 +366,10 @@ export function choisirItem(progression, hasard, options = {}) {
   const optionsTirage = { palier: hasard.entier(1, palierMax) };
   const avecMode = (item) => { item.mode = choisirMode(progression, item, hasard, modeForce); return item; };
 
-  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
+  // Des coefficients absents des derniers items (dejaTire, dans le cœur) : on retire jusqu'à 30 fois.
   for (let essai = 0; essai < 30; essai++) {
     const item = tirerItem(gabarit, hasard, optionsTirage);
-    const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
-    if (!deja) return avecMode(item);
+    if (!dejaTire(historique, item)) return avecMode(item);
   }
   return avecMode(tirerItem(gabarit, hasard, optionsTirage));
 }
@@ -505,15 +449,12 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
   if (candidats.length === 0) candidats = habille ? nus : habilles; // pas de gabarit de cette forme : l'autre
   if (candidats.length === 0) throw new Error(`Le geste ${code} n’a pas encore de gabarit`);
 
-  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
-  const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
-  const gabarit = hasard.choisir(espaces.length > 0 ? espaces : candidats);
+  // Comme choisirItem : un gabarit pas trop récent, puis des coefficients neufs (le cœur, encore).
+  const gabarit = hasard.choisir(gabaritsEspaces(candidats, historique));
 
-  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
   let item = tirerItemPhysique(gabarit, hasard);
   for (let essai = 0; essai < 30; essai++) {
-    const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
-    if (!deja) break;
+    if (!dejaTire(historique, item)) break;
     item = tirerItemPhysique(gabarit, hasard);
   }
   item.mode = choisirMode(progression, item, hasard, modeForce);
@@ -521,31 +462,15 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
 }
 
 /**
- * Enregistre une tentative dans la progression (mutation en place).
+ * Enregistre une tentative dans la progression (mutation en place) : voir enregistrerTentative
+ * dans commun/adaptatif.js. Le cœur exige la date de la réponse ; ici, c'est l'heure de
+ * l'appareil, comme avant la tranche E1.
  * Reçoit : la progression, l'item, le diagnostic, le temps de réponse en ms.
  * Met à jour la fenêtre de chaque compétence de l'item, l'historique, la série.
+ * Renvoie : la progression.
  */
 export function enregistrerTentative(progression, item, diagnostic, tempsMs) {
-  const date = new Date().toISOString();
-  // Depuis la version 2 : la FORME du geste, nue (lettres : x, k, a…) ou
-  // habillée (grandeurs physiques : z, g, t…), et, pour un item joué dans un
-  // exercice de physique, le modèle et l'exercice. L'algèbre est toujours nue.
-  const contexte = { forme: item.habille ? 'habillee' : 'nue' };
-  if (item.modele) contexte.modele = item.modele;
-  if (item.exercice) contexte.exercice = item.exercice;
-  const tentative = { juste: diagnostic.juste, code: diagnostic.juste ? null : diagnostic.code, temps: tempsMs, mode: item.mode, date, ...contexte };
-  for (const code of item.competences) {
-    progression.competences[code] ??= { tentatives: [] };
-    const liste = progression.competences[code].tentatives;
-    liste.push(tentative);
-    if (liste.length > CONFIG.TAILLE_FENETRE) liste.splice(0, liste.length - CONFIG.TAILLE_FENETRE);
-  }
-  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date, ...contexte });
-  if (progression.historique.length > CONFIG.TAILLE_HISTORIQUE) {
-    progression.historique.splice(0, progression.historique.length - CONFIG.TAILLE_HISTORIQUE);
-  }
-  progression.serie = diagnostic.juste ? progression.serie + 1 : 0;
-  return progression;
+  return enregistrerDansLeCoeur(progression, item, diagnostic, tempsMs, new Date().toISOString());
 }
 
 /**

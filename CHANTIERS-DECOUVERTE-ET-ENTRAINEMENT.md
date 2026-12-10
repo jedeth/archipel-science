@@ -105,7 +105,7 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 
 | Tranche | Contenu | Arrêt pour Jérôme |
 |---|---|---|
-| E1 | `adaptatif.js` déplacé dans `commun/`, ses essais déplacés avec lui. L'ancienne appli l'importe de là. Aucun changement de comportement : les essais existants passent tels quels | — |
+| E1 | `adaptatif.js` déplacé dans `commun/`, ses essais déplacés avec lui. L'ancienne appli l'importe de là. Aucun changement de comportement : les essais existants passent tels quels. **Faite le 10/12 autrement** (branche `e1-engin-commun`) : le fichier importait cinq modules de l'appli et lisait l'horloge, ce que `commun/` interdit. Seul son cœur, qui ne connaît aucun exercice, est passé dans `commun/adaptatif.js`, avec de nouveaux essais ; l'appli le réexporte, et ses essais n'ont pas bougé (conception : `olympiade/docs/superpowers/specs/2026-12-10-e1-engin-adaptatif-commun-design.md`) | — |
 | E2 | La porte « Ma séance » dans le jeu : une séance de **vecteurs** (décidé le 10/12 ; prévu d'abord : le calcul littéral) en saisie, avec les neuf gabarits de l'Olympiade qui l'admettent, Giac qui vérifie, la progression lue puis écrite sur le serveur. Hors connexion (APK) : on peut jouer, mais rien n'est enregistré, et un message le dit | **oui** : Jérôme l'essaie |
 | E3 | Les tuiles et la chasse à l'erreur, choisies par le moteur selon le taux de réussite (réglages existants de `CONFIG`) | — |
 | E4 | Page parent : pour chaque compétence de Côme, son état (jamais vue, en cours, acquise, à revoir) et la date du dernier rappel réussi | **oui** : Côme joue une semaine |
