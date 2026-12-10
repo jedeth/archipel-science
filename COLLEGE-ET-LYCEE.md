@@ -1751,3 +1751,35 @@ lancera les essais lui-même, et la durée réelle se lira dans l'onglet « Acti
 recadrage : faire relire le lot 5 ; la tranche E1 (déplacer l'engin adaptatif dans `commun/`)
 ne dépend pas du chapitre ; trancher le point de départ de l'entraînement (calcul littéral ou
 vecteurs) avant la tranche E2.
+
+## 59. Le 10 décembre 2026, suite : on part des vecteurs
+
+Jérôme a tranché la question laissée ouverte au § 58 : « on part des vecteurs ». La tranche E2 du
+recadrage sera une séance de vecteurs, pas de calcul littéral. Le recadrage le dit maintenant
+(§ 4.1, 4.2, 4.3 et 8), et `ETAT-DE-LA-PLATEFORME.md` aussi (§ 9).
+
+Ce qu'on a déjà pour elle, dans `jeu-physique/src/olympiade/vecteurs.js` : douze gabarits, un par
+geste du chapitre. Chacun porte déjà ses erreurs connues, avec un code et un message qui la nomme
+(A − B au lieu de B − A, x et y échangés, la racine oubliée…) : c'est l'« erreur nommée » du brief.
+Neuf admettent la saisie. Les trois autres (deux vecteurs égaux, deux vecteurs colinéaires, trois
+points alignés) sont des questions à choix ou à oui/non : ils restent hors de E2, puisque le brief
+réserve le QCM à la chasse à l'erreur. Deux choix attendent la conception de E2 : le nom des
+compétences des vecteurs dans `competences` (un par gabarit, ou un par notion ; on ajoute, on ne
+renomme jamais, donc on choisit une fois pour toutes), et la forme de la saisie (les deux
+coordonnées d'un couple sont déjà deux trous).
+
+Constat en préparant E1. Le recadrage dit que l'engin `olympiade/client/js/adaptatif.js` se déplace
+dans `commun/` et que ses essais passent tels quels. Il ne peut pas se déplacer tel quel : il
+importe cinq modules de l'ancienne appli (`gabarits.js`, `chasse.js`, `migration.js`, `graphe.js`,
+`gabarits-physique.js`) et il lit l'horloge (`new Date()`, `Date.now()`), deux choses que les règles
+de `commun/` interdisent (`commun/LISEZ-MOI.md`, règles 2 et 3). La voie proposée :
+`commun/adaptatif.js` ne reçoit que le cœur, qui ne connaît aucun catalogue (les réglages de
+`CONFIG`, l'état d'une compétence, son poids avec le rappel espacé, le tirage pondéré, l'échelle des
+modes, l'enregistrement d'une tentative, à qui on donne la date). `olympiade/client/js/adaptatif.js`
+garde ce qui dépend de ses gabarits (les niveaux, les étapes dorées, le choix d'un item, l'atelier
+d'un geste, le bilan) et réexporte le reste : ses essais passent sans changer une ligne. À valider
+par Jérôme avant d'écrire la tranche.
+
+Suite : la conception de E1, à valider ; E1 en TDD, dans un dossier de travail à part ; puis la
+conception de E2, les vecteurs. Rien en ligne : E1 touche l'ancienne appli, que seule une
+reconstruction du conteneur met en ligne, avec l'accord de Jérôme.

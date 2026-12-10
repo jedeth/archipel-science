@@ -288,7 +288,7 @@ Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/a
 
 - le lot 5 est fini et en ligne : le faire relire par Jérôme. Plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du recadrage ; les corrections des cartes existantes restent permises (les huit pastilles « à vérifier ») ;
 - l'intégration continue, sur la branche `ci-essais` : à fusionner quand Jérôme le dira ;
-- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe ; le point de départ (calcul littéral ou vecteurs) est à trancher avant la tranche E2 (recadrage, § 8, question 3). **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
+- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (l'engin adaptatif dans `commun/`) d'abord, puis E2, une séance de vecteurs en saisie. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
 
 La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 

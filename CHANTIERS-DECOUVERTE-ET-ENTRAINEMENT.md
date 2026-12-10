@@ -14,7 +14,8 @@ Tableau qui va avec : https://claude.ai/artifact/JV8TVcVW2RddXiMAwToZDj
 > - l'intégration continue est posée sur la branche `ci-essais` (§ 3, point 2), à fusionner quand
 >   Jérôme le dira ;
 > - Côme travaille **les vecteurs** en classe : la réponse à la question 3 du § 8, qui change le
->   point de départ du pilote (voir là).
+>   point de départ du pilote (voir là). Jérôme a tranché le même jour : **on part des vecteurs**
+>   (« on part des vecteurs »). Les § 4.1, 4.2 et 4.3 le disent maintenant.
 
 ---
 
@@ -83,7 +84,7 @@ Deux autres constats, faits dans le code :
 Il voit une porte **« Ma séance »**. Une séance dure **10 minutes** et contient environ dix items, tirés par le moteur adaptatif :
 
 - les rappels qui arrivent à échéance (rappel espacé) ;
-- le chapitre en cours en classe (au départ, le calcul littéral de seconde, niveaux 1 à 6 du brief) ;
+- le chapitre en cours en classe (au départ, **les vecteurs de seconde**, décidé le 10/12 : voir § 8, question 3 ; le calcul littéral, niveaux 1 à 6 du brief, vient ensuite) ;
 - et plus tard, une notion venue de la découverte (§ 6).
 
 Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction et **le nom de l'erreur**.
@@ -95,7 +96,7 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 | L'engin adaptatif : fenêtre de maîtrise, poids, rappel espacé, choix du mode | `olympiade/client/js/adaptatif.js` (`CONFIG`) | **déplacé dans `commun/`**, en logique pure, avec ses essais. Le jeu et l'ancienne appli l'importent tous les deux, comme `commun/journal.js` |
 | Les gabarits du calcul littéral, avec leurs tables d'erreurs | `olympiade/client/js/gabarits.js` | gardés ; la réponse est vérifiée par Giac en plus de la comparaison existante |
 | Les modes trous, tuiles et chasse à l'erreur | `olympiade/client/js/` | repris dans le jeu (Svelte), même comportement |
-| Les gabarits de l'Olympiade (vecteurs, fonctions) | `jeu-physique/src/olympiade/` | phase 2 : passés aux trous et à la saisie ; le QCM ne sert plus qu'à la chasse à l'erreur |
+| Les gabarits de l'Olympiade (vecteurs, fonctions) | `jeu-physique/src/olympiade/` | phase 2 : passés aux trous et à la saisie ; le QCM ne sert plus qu'à la chasse à l'erreur. **Les vecteurs passent devant, dès la tranche E2** (décidé le 10/12) |
 | La progression | serveur, `progression/<compte>.json`, routes `GET` et `PUT /api/progression` (avec la garde du `409`) | le jeu **lit et écrit** par ces routes. Aucune nouvelle route n'est nécessaire au départ |
 
 **Proposition à valider : garder la même structure `competences`** que l'ancien exerciseur. Ainsi, une compétence travaillée dans l'ancienne appli compte aussi dans le jeu, et inversement. Pour changer la forme, il faut une version de plus dans `migration.js` (`VERSION_PROGRESSION`), avec ses essais.
@@ -105,7 +106,7 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 | Tranche | Contenu | Arrêt pour Jérôme |
 |---|---|---|
 | E1 | `adaptatif.js` déplacé dans `commun/`, ses essais déplacés avec lui. L'ancienne appli l'importe de là. Aucun changement de comportement : les essais existants passent tels quels | — |
-| E2 | La porte « Ma séance » dans le jeu : une séance de calcul littéral avec le mode à trous, Giac qui vérifie, la progression lue puis écrite sur le serveur. Hors connexion (APK) : on peut jouer, mais rien n'est enregistré, et un message le dit | **oui** : Jérôme l'essaie |
+| E2 | La porte « Ma séance » dans le jeu : une séance de **vecteurs** (décidé le 10/12 ; prévu d'abord : le calcul littéral) en saisie, avec les neuf gabarits de l'Olympiade qui l'admettent, Giac qui vérifie, la progression lue puis écrite sur le serveur. Hors connexion (APK) : on peut jouer, mais rien n'est enregistré, et un message le dit | **oui** : Jérôme l'essaie |
 | E3 | Les tuiles et la chasse à l'erreur, choisies par le moteur selon le taux de réussite (réglages existants de `CONFIG`) | — |
 | E4 | Page parent : pour chaque compétence de Côme, son état (jamais vue, en cours, acquise, à revoir) et la date du dernier rappel réussi | **oui** : Côme joue une semaine |
 
@@ -143,6 +144,7 @@ Les deux chantiers restent indépendants, et la découverte nourrit l'entraînem
    Giac ; les trois autres ne sont qu'en QCM. Deux voies : E2 part du calcul littéral comme prévu,
    et les vecteurs viennent ensuite ; ou E2 part des vecteurs, avec les neuf gabarits en saisie,
    ce qui avance une partie de la phase 2 du § 4.2.
+   **Décision de Jérôme, le 10/12/2026 : on part des vecteurs.**
 4. La séance vit dans le jeu ou dans l'ancienne appli ? → *Dans le jeu, puisque Giac y est déjà.*
 5. Le QCM est-il réservé à la chasse à l'erreur ? → *Oui, comme le dit le brief.*
 6. Même structure `competences` pour l'ancienne appli et le jeu ? → *Oui (§ 4.2).*
