@@ -64,6 +64,8 @@
   import Repere from "./repere/Repere.svelte";
   import Olympiade from "./olympiade/Olympiade.svelte";
   import Seance from "./seance/Seance.svelte";
+  // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
+  import { seanceConvient } from "./seance/seance.js";
   import Portes from "./portes/Portes.svelte";
   import { adresseDeRetour } from "./lib/retour.js";
   import Chapitres from "./portes/Chapitres.svelte";
@@ -359,7 +361,7 @@
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
 {:else if vue === "portes"}
-  <Portes auSeance={() => ouvrir("seance")} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
+  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
 {:else if vue === "chapitres"}
   <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} />
 {:else if vue === "liste"}

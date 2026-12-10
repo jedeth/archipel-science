@@ -7,8 +7,10 @@
   Et, en dessous, le chemin le plus court : reprendre la carte où on l'avait laissée.
   Depuis le 10 décembre 2026 (tranche E2), une quatrième porte, en premier : « Ma séance », dix
   exercices de vecteurs choisis par l'engin d'après ce que l'élève sait déjà (src/seance/).
+  « seance » (vrai par défaut) dit si elle apparaît : pas pour une classe d'avant la 2nde
+  (seanceConvient, dans src/seance/seance.js ; Saul est en 4e).
 
-      <Portes auSeance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
+      <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
 
   « retour » : l'adresse de l'appli qui a ouvert le jeu (src/lib/retour.js), ou null. Avec elle,
   un raccourci de plus : les exercices de calcul et les devoirs, qui vivent chez l'hôte.
@@ -16,7 +18,7 @@
 <script>
   import { EPISODE } from "../carte/episodes.js";
 
-  let { auSeance, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
+  let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
 </script>
 
@@ -27,10 +29,12 @@
   </header>
 
   <nav class="trois" aria-label="Les portes">
-    <button type="button" class="porte seance" onclick={auSeance}>
-      <span class="grand">Ma séance</span>
-      <span class="sous">Dix exercices de vecteurs, choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
-    </button>
+    {#if seance}
+      <button type="button" class="porte seance" onclick={auSeance}>
+        <span class="grand">Ma séance</span>
+        <span class="sous">Dix exercices de vecteurs, choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
+      </button>
+    {/if}
     <button type="button" class="porte explorer" onclick={auExplorer}>
       <span class="grand">Explorer</span>
       <span class="sous">La carte, les îles, l'océan. Les étapes se jouent, les lanternes s'allument.</span>

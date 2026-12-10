@@ -7,7 +7,7 @@ import { fabriquerItem } from "../olympiade/gabarits.js";
 import { CONFIG, etatCompetence } from "../../../commun/adaptatif.js";
 import {
   COMPETENCES_DE_LA_SEANCE, GABARITS_DE_LA_SEANCE, progressionNeuve, estLisible,
-  tirerUnItem, itemNeuf, ranger, gesteARetravailler,
+  tirerUnItem, itemNeuf, ranger, gesteARetravailler, seanceConvient,
 } from "./seance.js";
 
 // Un instant fixe, pour que les essais ne dépendent pas de l'horloge.
@@ -220,5 +220,12 @@ describe("le geste à retravailler", () => {
   it("n'existe pas quand tout est juste", () => {
     expect(gesteARetravailler([{ gabarit: "vec-somme", nom: "x", juste: true, erreur: null }], progressionNeuve(), MAINTENANT)).toBe(null);
     expect(gesteARetravailler([], progressionNeuve(), MAINTENANT)).toBe(null);
+  });
+});
+
+describe("à qui la séance s'ouvre (tranche E2, relecture)", () => {
+  it("aux classes à partir de la 2nde, et quand la classe n'est pas connue ; pas avant", () => {
+    for (const classe of [null, undefined, "2nde", "1re", "Tle", "BTS"]) expect(seanceConvient(classe), String(classe)).toBe(true);
+    for (const classe of ["CM1", "CM2", "6e", "5e", "4e", "3e"]) expect(seanceConvient(classe), classe).toBe(false);
   });
 });

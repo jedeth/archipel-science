@@ -55,6 +55,22 @@ export const EXERCICES_PAR_SEANCE = CONFIG.ITEMS_PAR_SESSION;
 // Combien d'exercices on fabrique, au plus, pour en trouver un aux nombres neufs (comme l'appli).
 export const ESSAIS_POUR_DES_NOMBRES_NEUFS = 30;
 
+// Les classes d'avant la 2nde (tranche E2, relecture) : les vecteurs y sont hors programme, et
+// « Ma séance » ne s'y ouvre pas (la porte n'apparaît pas). Saul est en 4e, Lélio en CM2. Même
+// règle que l'onglet Physique de l'appli (olympiade/client/js/classes.js : la chute libre
+// commence en 2nde). Une classe inconnue ne cache rien : on ne devine pas.
+const CLASSES_AVANT_LES_VECTEURS = new Set(["CM1", "CM2", "6e", "5e", "4e", "3e"]);
+
+/*
+  « Ma séance » convient-elle à cette classe ?
+  Reçoit : la classe de l'élève, telle que l'appli la donne (« 4e », « 2nde »), ou null si on ne
+           la connaît pas (le jeu sans l'appli, un compte sans classe, l'appli qui ne répond pas).
+  Renvoie : faux pour une classe d'avant la 2nde, vrai sinon.
+*/
+export function seanceConvient(classe) {
+  return !CLASSES_AVANT_LES_VECTEURS.has(classe);
+}
+
 // Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
 function estUnObjet(valeur) {
   return typeof valeur === "object" && valeur !== null && !Array.isArray(valeur);
