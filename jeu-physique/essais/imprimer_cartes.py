@@ -9,10 +9,11 @@ une île, contrôle la page, puis fait écrire au navigateur le PDF qu'aurait ob
     python3 imprimer_cartes.py tri aimant      # les îles demandées
 
 Ce que l'on vérifie, île par île :
-  - le bouton de l'île existe et le jeu s'affiche : une feuille de rectos, une de versos ;
-  - chaque feuille mesure 297 × 210 mm et porte autant de cartes que l'île en a ;
+  - le bouton de l'île existe et le jeu s'affiche : pour chaque paquet de huit cartes, une feuille de
+    rectos puis une de versos (une île de neuf cartes ou plus en a donc quatre, 9 décembre 2026) ;
+  - chaque feuille mesure 297 × 210 mm et porte les cartes de son paquet, huit au plus ;
   - aucun verso ne déborde de sa carte ;
-  - le PDF a deux pages, au format A4 couché (842 × 595 points, lu par pdfinfo).
+  - le PDF a une page par feuille, au format A4 couché (842 × 595 points, lu par pdfinfo).
 """
 import re
 import subprocess
@@ -59,9 +60,13 @@ try:
             })""")
             choisi = page.locator("button.ile.choisie").inner_text()
             nombre = int(re.search(r"(\d+) carte", choisi).group(1))
-            verifier(ile, "deux feuilles, rectos puis versos", len(mesures) == 2)
+            # Huit cartes par feuille : une île de 9 cartes fait deux paquets, 8 puis 1. Chaque paquet a sa feuille de
+            # rectos puis sa feuille de versos (planches.js, feuillesDuJeu).
+            paquets = (nombre + 7) // 8
+            attendu = [min(8, nombre - 8 * (i // 2)) for i in range(2 * paquets)]
+            verifier(ile, f"{2 * paquets} feuilles, rectos puis versos", len(mesures) == 2 * paquets)
             verifier(ile, "297 × 210 mm", all(m["l"] == 297 and m["h"] == 210 for m in mesures))
-            verifier(ile, f"{nombre} cartes sur chaque feuille", all(m["cartes"] == nombre for m in mesures))
+            verifier(ile, f"{nombre} cartes, huit au plus par feuille", [m["cartes"] for m in mesures] == attendu)
             verifier(ile, "aucun verso ne déborde", not any(m["deborde"] for m in mesures))
             page.screenshot(path=f"{VUES}/cartes-{ile}-ecran.png", full_page=True)
             page.emulate_media(media="print")
@@ -69,7 +74,7 @@ try:
             page.pdf(path=pdf, prefer_css_page_size=True, print_background=True)
             page.emulate_media(media="screen")
             infos = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout
-            verifier(ile, "le PDF a deux pages", re.search(r"^Pages:\s+2$", infos, re.M) is not None)
+            verifier(ile, f"le PDF a {2 * paquets} pages", re.search(rf"^Pages:\s+{2 * paquets}$", infos, re.M) is not None)
             verifier(ile, "A4 couché", re.search(r"Page size:\s+84[12]\.\d+ x 59[45]\.\d+ pts \(A4\)", infos) is not None)
         verifier("page", "aucune erreur", erreurs == [])
         nav.close()

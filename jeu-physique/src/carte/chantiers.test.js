@@ -21,14 +21,16 @@ describe("les étapes en construction", () => {
     // Le 11 décembre 2026, « La boîte noire » (la seconde) : une île de plus, sans rien à jouer.
     // Le 12 décembre, « Le tambour » (la seconde en physique-chimie) : une île de plus, sans rien à jouer.
     // Le 8 décembre 2026 (la vraie date), les deux premières étapes du lycée de « La boîte noire » se jouent,
-    // et les sept autres le soir même : 180 + 7 ; puis sept étapes de seconde d'autres îles : 187 + 7.
+    // et les sept autres le soir même : 180 + 7 ; puis sept étapes de seconde d'autres îles : 187 + 7 ;
+    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(47);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(14);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(194);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(202);
   });
 
-  it("sur « Les dés », les quatre étapes du primaire et les deux du collège se jouent, les quatre du lycée attendent", () => {
-    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6"]);
+  it("sur « Les dés », les quatre étapes du primaire, les deux du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
+    // des11, de seconde, se joue depuis le 9 décembre 2026, à l'atelier du hasard.
+    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6", "des11"]);
     for (let numero = 7; numero <= 10; numero++) expect(estEnConstruction("des" + numero), "des" + numero).toBe(true);
   });
 
@@ -48,14 +50,16 @@ describe("les étapes en construction", () => {
   it("sur les îles des Nombres et des Formes, les étapes du primaire se jouent, dans l'ordre du sentier", () => {
     // Le nombre d'étapes du primaire de chaque île : ses premières étapes, sans trou.
     // Sur les Nombres, depuis le 10 décembre 2026, les étapes du collège aussi : les îles entières.
-    // Depuis le 8 décembre 2026, zero8, zero9, racine9 et recette9, de seconde, à la suite.
+    // Depuis le 8 décembre 2026, zero8, zero9, racine9 et recette9, de seconde, à la suite. Et depuis
+    // le 9 décembre, sur les Formes, quatre de seconde plus loin sur le sentier, à l'atelier du repère.
     const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 8, racine: 9, compas: 6, plein: 6, tresor: 2 };
+    const deSeconde = { compas: ["compas12"], tresor: ["tresor7", "tresor11", "tresor12"] };
     for (const [cle, combien] of Object.entries(duPrimaire)) {
-      const ligne = LIGNES.find((l) => l.cle === cle);
-      const attendues = ligne.episodes.slice(0, combien).map((episode) => episode.id);
+      const ligne = LIGNES.find((l) => l.cle === cle), plusLoin = deSeconde[cle] ?? [];
+      const attendues = [...ligne.episodes.slice(0, combien).map((episode) => episode.id), ...plusLoin];
       expect(ETAPES_CONSTRUITES[cle], cle).toEqual(attendues);
       expect(etapesJouables(ligne).map((episode) => episode.id), cle).toEqual(attendues);
-      for (const episode of ligne.episodes.slice(combien)) expect(estEnConstruction(episode.id), episode.id).toBe(true);
+      for (const episode of ligne.episodes.slice(combien)) expect(estEnConstruction(episode.id), episode.id).toBe(!plusLoin.includes(episode.id));
     }
   });
 
@@ -67,11 +71,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 250 étapes à jouer sur 540 dessinées", () => {
+  it("le jeu compte 258 étapes à jouer sur 540 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(540);   // 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(250);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(258);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre)
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

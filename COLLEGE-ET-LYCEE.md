@@ -1569,3 +1569,110 @@ sur 25. Huit d'entre elles portent encore « (à vérifier) » dans leur pastill
 racine9, recette9, robot12, boite2, boite4, boite7) : à recouper. Suite : les cartes du lot 5 et
 leurs fiches, les quatorze fiches du collège que le parcours de seconde traverse, puis la
 physique-chimie ; et faire essayer la boîte noire à Côme. `couverture-seconde` attend toujours.
+
+## 55. Le 9 décembre 2026, suite : lot 5 des cartes du lycée, Les Formes, Le Hasard, Le python
+
+Jérôme : « passe aux cartes du lot 5 ». Fait sur la branche `cartes-lot-5`, **pas en ligne**.
+`outils/ocean/sources/lycee-5.js` : les huit étapes du lycée que le parcours de seconde en maths traverse sur
+ces îles. La carte au trésor : « Les rails » (deux vecteurs colinéaires, le déterminant xy′ − x′y), « La flèche
+étirée » (un vecteur multiplié par un nombre, sa norme √13), « La droite en trois nombres » (l'équation
+cartésienne, le vecteur directeur (−b ; a)). Règle et compas : « L'ombre au pied du mur » (le projeté
+orthogonal, la plus courte distance). Les dés : « Ou bien, et aussi » (réunion, intersection, contraire). Le
+sondage : « Cent pièces, cent résultats » (la fluctuation, 1/√n). Le python : « La liste » (l'indice qui
+commence à 0) et « Le dé dans la machine » (randint, mille lancers autour de 167).
+
+Les formes d'humour : La carte au trésor arrive à neuf cartes, les trois qui restaient (voix, annonce, pique) ;
+Les dés, Le sondage et Le python prennent parmi les leurs ; Règle et compas passe à douze cartes (la règle n'y
+vaut que niveau par niveau). Refs : Pac-Man (le fantôme rose vise quatre cases devant, et quatre à gauche en
+plus quand Pac-Man monte : un bug), Star Wars (3 720 contre 1, et le contraire), Human Resource Machine (la
+première case du sol porte le numéro 0). Trois ponts, mot pour mot les lanternes (tresor11 et chute11,
+sondage9 et coeur2, python12 et des3) ; les cinq autres cartes n'ont que la pastille.
+
+**Les anecdotes sont recoupées avant d'entrer** : aucune pastille du lot ne dit « à vérifier », et un essai
+de `ocean.test.js` l'exige. Les sources :
+
+| Carte | La pastille | Recoupée sur |
+|---|---|---|
+| tresor7 | Seki 1683, Leibniz 1693 : le déterminant | MacTutor, « Matrices and determinants » ; Wikipedia, « Seki Takakazu » |
+| tresor11 | Hamilton, 1844 à Dublin : « vecteur » (vehere), « scalaire » (scala) | MacTutor, « Earliest Known Uses » (V) : le mémoire « On quaternions », lu à l'Académie royale d'Irlande le 11 novembre 1844 ; vehĕre, porter |
+| tresor12 | Fermat vers 1636, publié en 1679 | Britannica (Ad Locos Planos et Solidos Isagoge) ; Wikisource, Œuvres de Fermat ; encyclopedia.com |
+| compas12 | Euclide, Éléments I, 12 | Heath 1908 (Trinity College Dublin) ; D. Joyce (Clark University) |
+| des11 | Méré et Pascal, 1654 ; 0,5177 et 0,4914 | MathWorld, « de Méré's Problem » ; lettre de Pascal à Fermat du 29 juillet 1654 |
+| sondage9 | Buffon, 4 040 lancers et 2 048 faces, 1777 | Poisson (1837, traduction Pulskamp) ; JSTOR Daily ; l'Essai d'arithmétique morale, Supplément à l'Histoire naturelle, tome IV, 1777 |
+| python7 | Dijkstra, 11 août 1982 | EWD831, archives Dijkstra de l'université du Texas |
+| python12 | RAND, 1955 : un million de chiffres au hasard, tirés en 1947 | rand.org (MR1418) ; Wikipedia |
+
+Deux nuances, pour Jérôme. Les 2 048 « faces » de Buffon sont les 2 048 parties de son jeu de Saint-Pétersbourg,
+chacune arrêtée au premier « face » : 4 040 lancers en tout (Poisson). Et la phrase de C-3PO se lit dans les
+deux sens : la carte la prend comme « 3 720 contre 1 » (3 720 chances de s'écraser pour une de passer) ; le
+magazine Astronomy lit « 1 sur 3 720 ». Les refs sont recoupées aussi : le bug de Pinky dans The Pac-Man Dossier
+et The Cutting Room Floor ; la case 0 de Human Resource Machine dans les solutions et les données des niveaux
+publiées par des joueurs, pas sur une page de l'éditeur.
+
+La typographie : dans ces huit cartes, une espace fine insécable (U+202F) tient les guillemets et les
+coordonnées, (3 ; 2) ne se coupe plus en fin de ligne ; 1/√n reste d'un seul tenant (U+2060). Le pont n'est
+pas touché : il reste la phrase de sa lanterne.
+
+Vérifié : 3 169 essais passent (294 cartes dont 33 du lycée, 18 ponts ; La carte au trésor et Règle et compas
+prennent deux feuilles à imprimer), le vérificateur dit « Tout est bon ». `imprimer_cartes.py` attendait une
+seule feuille par île : il compte maintenant une feuille de rectos et une de versos par paquet de huit cartes,
+et passe sur les cinq îles (aucun verso ne déborde). Les rectos et versos des huit cartes sont photographiés et
+lus (`essais/vues/lot5-*.png`). Corrigé en les lisant : l'équation de « La droite en trois nombres » couvrait
+« (3 ; 3) » et sa flèche finissait sur le point (6 ; 4) ; les points des 10 000 lancers faisaient une tache ;
+un « » » commençait une ligne. Restent les fiches de ces huit étapes, puis le lot 4 et le lot 6.
+
+## 56. Le 9 décembre 2026, le soir : les fiches du lot 5, à l'atelier
+
+Jérôme : « oui, commite et pousse, puis écris les fiches ». Les huit étapes du lot 5 ont leur fiche
+et se jouent, toutes à l'atelier, sur la branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`.
+`MOULE.md` § 9 les raconte ; `ATELIER.md` § 3 decies décrit les mondes.
+
+Trois mondes neufs. **Le monde du repère** (`repere.js`) : le curseur entre dans le quadrillage, il
+est la pointe d'une flèche ou un point M. Deux rails et leur déterminant, qui s'annule pile quand v
+est un multiple de u (tresor7) ; la flèche ku et son petit escalier 3k, 2k (tresor11) ; une droite
+ax + by + c = 0 et le calcul posé au point M (tresor12) ; un poteau penché, le soleil au-dessus, et
+le fil de A au sol, à angle droit en H, sur un sol plat ou en pente (compas12). **Le monde du
+hasard** (`hasard.js`) : les faces d'un dé à ranger dans deux ronds, A « pair » et B « plus de 4 »
+(des11) ; quarante échantillons, un point chacun, et la fourchette p ± 1/√n (sondage9). **Le monde
+du python** (`python.js`) : une liste numérotée à partir de 0, une console qui répond le prénom ou
+IndexError, la boucle for qui visite les cases (python7) ; randint(1, 6) lancé n fois, six barres
+et le pointillé n ÷ 6 (python12). Les lancers sont tirés d'une graine (`suiteAuHasard`, dans
+`commun.js`) : les nombres que les fiches citent (179, 169 et 164 six sur 1 000) sont ceux que
+l'enfant verra, et `mondes.test.js` les vérifie.
+
+Sur la carte, ces étapes se jouent plus loin sur le sentier que les premières : tresor7 vient après
+tresor2, sans les étapes 3 à 6 du collège, qui n'ont pas de fiche. Les essais qui disaient « les
+étapes du primaire, sans trou » (Formes, chapitres de la seconde) le savent maintenant.
+
+Vérifié : 3 186 essais passent (les trois mondes, chacun de leurs réglages, les nombres que citent
+les fiches), le vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées
+jusqu'au bout. Un banc Playwright joue les huit étapes comme un enfant, glissière traînée au doigt
+(en biais ou à la verticale dans le repère) : chaque défi d'atelier refuse la mauvaise réponse (v(6 ; 3) au lieu de v(6 ; 2), k = −1
+au lieu de −2, M(6 ; 4) au lieu de (6 ; 5), M à 2 au lieu de H, cinq faces sans le 6, 2 000 lancers
+au lieu de 5 000, classe[2] au lieu de classe[3], 1 000 lancers au lieu de 5 000) et accepte la
+bonne ; les calculs et les choix sont justes ; aucune erreur dans la page. Les photos sont lues
+(le jeu n'a pas de thème sombre : les photos « sombres » sont les claires). Corrigé en les lisant :
+
+- **sondage9 écrivait 1/√n à deux décimales** : à 2 000 lancers, le compteur disait « ± 0,02 »
+  et le défi « à 0,02 près au plus » refusait, à raison (0,022). Trois décimales, et un essai ;
+- au-delà de 1 000 lancers, la pile de points montait à travers le compteur et sortait du cadre :
+  les piles se serrent pour tenir sous la fourchette, le nuage devient un trait ;
+- la fiche disait « de 0,2 à 0,8 » pour les échantillons de 10 lancers : la première série va
+  jusqu'à 0,9, l'essai l'a trouvé ; la fiche est corrigée ;
+- tresor11 : les longueurs de l'escalier (3, 2) tombaient sur les graduations des axes ; dans ce
+  mode, les graduations passent au bord du quadrillage ;
+- « les rails ne se croisent jamais » touchait les nombres de l'axe ; le nom du vecteur directeur
+  (3 ; 2) couvrait l'axe des y ;
+- compas12 : le poteau et le fil avaient presque la même couleur (le poteau est brun sombre et
+  plus épais, le fil plus fin) ; l'ombre se voyait mal ; sur la pente, le A tombait sur l'axe ;
+- python12 : le pointillé n ÷ 6 barrait les comptes au-dessus des barres (écrits après, sur un
+  halo blanc) ; il s'appelle maintenant « n ÷ 6 » et non « ÷ 6 ».
+
+Deux échecs passagers, sans lien avec ces fiches : l'essai des molécules 3D dépasse parfois son délai
+de 5 secondes quand la machine est chargée (il passe seul et à la relance) ; `jouer_moule.py` a
+manqué une fois la carte de compas1, au tout premier chargement de la page par Vite (rejouée, elle
+passe).
+
+Rien n'est en ligne : la branche attend Jérôme. Restent les quatorze fiches du collège que le
+parcours de seconde traverse, les huit pastilles « à vérifier », les lots 4 et 6, la
+physique-chimie de seconde.

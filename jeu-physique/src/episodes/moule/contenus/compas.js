@@ -1,6 +1,6 @@
 /*
-  ÎLE « RÈGLE ET COMPAS » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ===========================================================
+  ÎLE « RÈGLE ET COMPAS » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
+  ============================================================================
   Six étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     compas1 « La fleur à six pétales »  : reporter une longueur au compas ;
     compas2 « Le milieu sans mesurer »  : tracer la médiatrice d'un segment ;
@@ -8,6 +8,10 @@
     compas4 « Le coin partagé »         : couper un angle en deux angles égaux ;
     compas5 « Les trois coins déchirés » : trouver la somme des angles d'un triangle ;
     compas6 « Trois baguettes »         : savoir si trois longueurs font un triangle.
+
+  Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU REPÈRE (un quadrillage,
+  un sol et un poteau, src/ateliers/mondes/repere.js) :
+    compas12 « L'ombre au pied du mur » : le projeté orthogonal, le point le plus proche.
 
   Le fil de l'île : on construit d'abord, sans lire un seul nombre sur la règle, et on
   regarde ensuite ce que le dessin a d'exact. Les arcs de compas sont de la couleur de
@@ -19,6 +23,19 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departSurLeSol } from "../../../ateliers/mondes/repere.js";
+
+// L'ATELIER DU REPÈRE (la seconde) : le sol, le poteau, et le point M qu'on promène sur le sol.
+// « depart » : la valeur où le curseur part ; departSurLeSol (dans repere.js) la place dans la vue.
+function auSol(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departSurLeSol(donnee, depart);
+  const nom = { projete: "le point M" }[donnee.mode];
+  const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LE_TERRAIN = { cle: "terrain", nom: "Le sol" };
 
 // ---------------------------------------------------------------------------------------
 // De quoi dessiner
@@ -858,6 +875,89 @@ export const ETAPES = {
       { mot: "Bout à bout", texte: "Mettre deux longueurs à la suite l'une de l'autre, c'est les additionner : 3 cm et 4 cm bout à bout font 7 cm." },
       { mot: "L'inégalité triangulaire", texte: "Un triangle ne se ferme que si son plus long côté est plus court que les deux autres mis bout à bout. Avec 3, 4 et 8, c'est raté." },
       { mot: "Quand ça tombe juste", texte: "Si les deux petits côtés font exactement la longueur du grand, ils se couchent sur lui : on obtient un trait, pas un triangle." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  compas12: {
+    accroche: [
+      "Le soleil est juste au-dessus d'un sol plat. Un poteau penché projette son ombre.",
+      "Ses rayons tombent tout droit : l'ombre du sommet A tombe juste en dessous de lui.",
+      "Le point du sol le plus proche de A est-il cette ombre, ou le pied du poteau ?",
+    ],
+    figure: auSol({ mode: "projete", terrain: 1 }, { depart: 6, alt: "Un sol plat, un poteau penché de sommet A, le soleil au-dessus et l'ombre au sol. Un point M glisse sur le sol, relié à A par un fil." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le pied du poteau : le poteau touche le sol là" },
+        { id: "b", texte: "L'ombre du sommet : le fil y tombe à angle droit" },
+        { id: "c", texte: "Un point entre les deux" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Au pied du poteau, AM = 5, la longueur du poteau penché. Glisse M vers l'ombre : AM raccourcit jusqu'à 4, quand le fil tombe à angle droit sur le sol. Le plus court, c'est la perpendiculaire.",
+        b: "Oui. Le point H où la perpendiculaire au sol passant par A touche le sol est le plus proche : AH = 4. Pour tout autre point M, le triangle AHM est rectangle en H, et AM, son hypoténuse, est plus long.",
+        c: "Entre les deux, AM vaut encore plus que 4. Le plus court est pile à l'ombre H, là où l'angle en M est droit : AH = 4.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener M",
+        figure: auSol({ mode: "projete", terrain: 1 }, { depart: 8, alt: "Le sol plat, le poteau, et le point M relié au sommet A ; le compteur donne AM et l'angle en M." }),
+        texte: "Glisse M sur le sol et regarde AM. Il raccourcit, puis rallonge : son plus petit, 4, tombe en H, pile sous A, là où le fil fait un angle droit avec le sol. H est le projeté orthogonal de A sur le sol.",
+      },
+      {
+        bouton: "Pythagore le prouve",
+        figure: auSol({ mode: "projete", terrain: 1 }, { depart: 5, alt: "Le point M à deux carreaux de H : le triangle AHM est rectangle en H." }),
+        texte: "Pour M à 2 de H, le triangle AHM est rectangle en H : AM² = AH² + HM² = 16 + 4 = 20, et AM ≈ 4,47. Dès que M quitte H, HM² s'ajoute : AM est plus long que AH. La distance de A au sol, c'est AH = 4.",
+      },
+      {
+        bouton: "Sur une pente",
+        figure: auSol({ mode: "projete", terrain: 2 }, { depart: 1.5, reglages: [{ ...LE_TERRAIN, valeurs: [{ nom: "en pente", valeur: 2 }, { nom: "plat", valeur: 1 }] }], alt: "Un sol en pente : l'ombre du sommet tombe juste en dessous de A, mais le point le plus proche est ailleurs." }),
+        texte: "Sur une pente, le soleil met encore l'ombre juste en dessous de A. Mais le point le plus proche n'y est plus : c'est H, au pied de la perpendiculaire à la pente. Le projeté orthogonal se fait toujours à angle droit avec la droite.",
+      },
+    ],
+    aRefaire: "Le soir, pose une lampe juste au-dessus d'une table. Tiens un crayon penché, la pointe sur la table, et regarde l'ombre de son autre bout. Redresse-le, penche-le : l'ombre du crayon est-elle jamais plus longue que le crayon ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le poteau est maintenant sur une pente. Trouve le point M du sol le plus proche du sommet A.",
+        figure: auSol({ mode: "projete", terrain: 2 }, { depart: 1, objectif: { corps: "x", mode: "arreter", mesure: { cle: "pied", min: 1 } }, alt: "Le sol en pente, le poteau, le sommet A et le point M qu'on glisse sur la pente." }),
+        reussi: "Oui : M est en H, AM = 5, et l'angle en M est droit. Ce n'est pas le point juste sous A : sur une pente, la perpendiculaire penche avec le sol.",
+        rate: "Fais grandir l'angle en M jusqu'à 90° : c'est là que AM est le plus court.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le sommet d'un mât est à 12 m d'un sol plat. Un câble tendu va du sommet à un point du sol situé à 5 m du pied H de la perpendiculaire. Quelle est la longueur du câble, en mètres ?",
+        attendu: 13,
+        unite: "m",
+        reussi: "Oui : le triangle est rectangle en H. AM² = 12² + 5² = 144 + 25 = 169, et AM = 13 m, plus long que les 12 m de AH.",
+        rate: "Le câble est l'hypoténuse du triangle rectangle en H : AM² = AH² + HM².",
+        indices: {
+          "17": "12 + 5 = 17 serait le chemin qui descend, puis longe le sol. Le câble coupe tout droit : √(12² + 5²) = 13.",
+          "12": "12 m, c'est la distance la plus courte, AH. Le câble arrive 5 m plus loin : il est plus long, √(144 + 25) = 13.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sur la pente, l'ombre du sommet tombe en V, juste en dessous de A, et AV = 6,25. La distance de A à la pente vaut-elle 6,25 ?",
+        figure: auSol({ mode: "projete", terrain: 2 }, { depart: 1.5, alt: "Le sol en pente : l'ombre V, juste sous A, et le point M posé tout près." }),
+        reponses: [
+          { id: "a", texte: "Oui : l'ombre tombe tout droit, c'est le plus court" },
+          { id: "b", texte: "Non : elle se mesure à angle droit avec la pente, AH = 5" },
+          { id: "c", texte: "Oui : une distance au sol se mesure à la verticale" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Tout droit vers le bas n'est pas à angle droit avec une pente. Le triangle AHV est rectangle en H : AV est son hypoténuse, plus longue que AH = 5. La distance de A à la pente, c'est AH.",
+          b: "Oui. La distance d'un point à une droite se mesure sur la perpendiculaire : AH = 5. AV = 6,25 est l'hypoténuse du triangle AHV, rectangle en H. Sur un sol plat, H et l'ombre se confondent ; sur une pente, non.",
+          c: "À la verticale, seulement quand le sol est horizontal. Sur la pente, la perpendiculaire penche avec le sol : AH = 5, plus court que AV = 6,25.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le projeté orthogonal", texte: "Le projeté orthogonal du point A sur la droite d est le point H de d tel que (AH) est perpendiculaire à d." },
+      { mot: "Le point le plus proche", texte: "Pour tout autre point M de d, le triangle AHM est rectangle en H : AM² = AH² + HM², donc AM est plus long que AH." },
+      { mot: "La distance à une droite", texte: "La distance du point A à la droite d, c'est la longueur AH, mesurée sur la perpendiculaire, jamais en biais." },
     ],
   },
 };

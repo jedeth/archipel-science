@@ -64,9 +64,13 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
 // Le même jour, sept étapes de seconde d'autres îles ont suivi, dans deux mondes neufs : celui des
 // réels (src/ateliers/mondes/reels.js : zero8, zero9, racine9, recette9) et celui de la logique
 // (src/ateliers/mondes/logique.js : robot11, robot12) ; balance8 se joue dans le monde de la balance.
+// Le 9 décembre, les huit étapes de seconde des cartes du lot 5 ont suivi, dans trois mondes neufs :
+// celui du repère (src/ateliers/mondes/repere.js : tresor7, tresor11, tresor12, compas12), celui du
+// hasard (hasard.js : des11, sondage9) et celui du python (python.js : python7, python12).
 // contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
 export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
-  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"];
+  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
+  "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

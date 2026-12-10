@@ -16,9 +16,10 @@ describe("les chapitres d'un parcours", () => {
     expect(vecteurs.cle).toBe("seconde-maths/les-vecteurs");
     expect(vecteurs.etapes.map((e) => e.nom)).toEqual(["tresor2", "tresor4", "tresor11", "tresor7"]);
     expect(vecteurs.etapes[0]).toMatchObject({ titre: "Trois pas à l'est, deux au nord", ile: "tresor", ileNom: "La carte au trésor", construite: true });
-    expect(vecteurs.etapes[2].construite).toBe(false);
-    // Le cours : les règles des cartes des étapes qui en ont une (tresor2 et tresor4 ; tresor11 et tresor7 n'ont pas encore de carte).
-    expect(vecteurs.cours.map((c) => c.nom)).toEqual(["tresor2", "tresor4"]);
+    expect(vecteurs.etapes[1].construite).toBe(false);   // tresor4, du collège, sans fiche
+    expect(vecteurs.etapes[2].construite).toBe(true);    // tresor11, de seconde, se joue depuis le 9 décembre 2026
+    // Le cours : les règles des cartes des étapes qui en ont une (tresor2 et tresor4 ; tresor11 et tresor7 depuis le lot 5 des cartes du lycée, le 9 décembre 2026).
+    expect(vecteurs.cours.map((c) => c.nom)).toEqual(["tresor2", "tresor4", "tresor11", "tresor7"]);
     expect(vecteurs.cours[0].regle.length).toBeGreaterThan(40);
     expect(vecteurs.entrainements[0].ecran).toBe("olympiade");
     expect(vecteurs.avecLeRepere).toBe(true);

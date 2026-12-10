@@ -458,7 +458,9 @@ describe("l'archipel « Les Formes »", () => {
       expect(estEnConstruction(ligne.episodes[0].id), ligne.cle).toBe(false);
       expect(etats[ligne.episodes[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes.slice(1)) expect(etats[episode.id], episode.id).toBe("envue");
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(true);
+      // Depuis le 9 décembre 2026, la dernière étape de « Règle et compas » et de « La carte au trésor »,
+      // de seconde, se joue aussi (à l'atelier du repère) ; celle de la troisième île attend encore.
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas12", "tresor12"].includes(ligne.episodes.at(-1).id));
     }
   });
 
@@ -603,8 +605,9 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
     // Rayon et les sept de la Matière depuis le 10, les cinq de « La balance » depuis le 11).
     // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
-    // puis trois de seconde sur ces îles : balance8, robot11 et robot12.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(118);
+    // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
+    // sondage9, python7 et python12.
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(122);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

@@ -385,6 +385,40 @@ sept étapes de seconde dont la carte était écrite (lot 3) ont suivi, dans deu
   pairs sont divisibles par 4 », 8 prouve « il en existe un » ; 56 pour un multiple de 7 ;
   le piège : n² + n + 41, premier jusqu'à 39, vaut 41 × 41 pour n = 40.
 
+Le 9 décembre, sur la demande de Jérôme (« écris les fiches »), les huit étapes de seconde des
+cartes du lot 5 ont suivi, dans trois mondes neufs (`ATELIER.md`, § 3 decies) :
+
+- **tresor7, « Les rails »** (`repere`, mode `rails`) : v(6 ; 9) vaut trois fois u(2 ; 3), le
+  déterminant 2 × 9 − 6 × 3 s'annule, les rails ne se croisent jamais ; avec u(3 ; 1), v(6 ; 2) ;
+  y = 9 pour u(4 ; 6) ; le piège : trois points alignés, A(1 ; 2), B(3 ; 5), C(7 ; 11).
+- **tresor11, « La flèche étirée »** (`etirer`) : 1,5 u = (4,5 ; 3) ; k = −2 retourne la
+  flèche, (−6 ; −4) ; la norme √52 ≈ 7,2 ; le piège : −2u est longue de 2√13, pas de −2√13.
+- **tresor12, « La droite en trois nombres »** (`droite`) : (6 ; 4) donne 3, pas 0, et (6 ; 5)
+  est sur la droite ; 4x − 6y + 6 = 0 est la même droite ; x = 9 donne y = 7 ; le piège : la
+  verticale x − 3 = 0 n'a pas d'équation y = mx + p.
+- **compas12, « L'ombre au pied du mur »** (`projete`) : le point du sol le plus proche de A est
+  H, où le fil fait un angle droit, AH = 4 ; sur la pente, H n'est plus sous A ; le câble de
+  13 m ; le piège : sur la pente, l'ombre de A est à 6,25 et AH = 5.
+- **des11, « Ou bien, et aussi »** (`hasard`, mode `evenements`) : P(A ∪ B) = 4/6, le 6 compté
+  une seule fois ; le contraire et « ni A ni B » ; le pari du chevalier de Méré, 1 − (5/6)⁴ ≈
+  0,52 ; le piège : six lancers ne donnent pas un six à coup sûr, 1 − (5/6)⁶ ≈ 0,67.
+- **sondage9, « Cent pièces, cent résultats »** (`echantillons`) : quarante échantillons, la
+  fourchette 0,5 ± 1/√n, à 0,01 près pour 10 000 lancers ; la taille pour 0,02 (au moins 2 500,
+  le défi refuse 2 000) ; 0,03 pour 1 000 personnes ; le piège : 58 faces sur 100 ne prouvent
+  pas qu'une pièce est truquée.
+- **python7, « La liste »** (`python`, modes `liste` et `boucle`) : classe[2] est 'Chloé', les
+  indices partent de 0 ; classe[5] répond IndexError, jusqu'à un append ; le dernier indice
+  est len(classe) − 1 ; le piège : classe[len(classe)] n'existe pas.
+- **python12, « Le dé dans la machine »** (`de`) : randint(1, 6) mille fois, 179, 169 puis 164
+  six aux trois exécutions, autour de 1 000 ÷ 6 ≈ 167 ; l'écart sous un point à 5 000
+  lancers ; 6 000 dés donnent environ 1 000 six ; le piège : aucun six sur 10 lancers arrive
+  une fois sur six environ, (5/6)¹⁰ ≈ 0,16.
+
+Les lancers de ces deux mondes du hasard sont tirés d'une graine (`suiteAuHasard`) : les
+nombres que citent les fiches sont ceux que l'enfant verra, et `mondes.test.js` les vérifie.
+Ce sont aussi les premières étapes de seconde sur les Formes qui se jouent plus loin que
+les premières du sentier : tresor7 suit tresor2, sans les étapes 3 à 6 du collège.
+
 Chaque étape a un défi d'atelier au moins, un calcul ou un choix, et son troisième défi est
 le piège. Chaque « À refaire chez toi » se fait avec du matériel de maison (`materiel.js`).
 Sur une île qui mêle les niveaux, la porte mène à la prochaine étape qui se joue : après

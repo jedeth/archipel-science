@@ -81,3 +81,22 @@ export function texteAuHalo(ctx, texte, x, y, { gras = false, taille = 12, align
   ctx.fillStyle = teinte; ctx.fillText(texte, x, y);
   ctx.restore();
 }
+
+/**
+ * Une suite de nombres au hasard, entre 0 et 1, qui est TOUJOURS la même pour la même graine
+ * (le générateur « mulberry32 »). Les mondes du hasard et du python (9 décembre 2026) s'en
+ * servent : une fiche, une photo ou un essai revoient exactement les mêmes lancers, et changer
+ * de graine, c'est relancer. Math.random(), lui, change à chaque fois : impossible à vérifier.
+ * Reçoit : graine, un entier.
+ * Renvoie : une fonction ; chaque appel rend le nombre suivant de la suite, de 0 (compris) à 1 (exclu).
+ */
+export function suiteAuHasard(graine) {
+  let etat = graine >>> 0;                              // un entier de 32 bits, sans signe
+  return () => {
+    etat = (etat + 0x6d2b79f5) >>> 0;                   // on avance d'un pas fixe…
+    let t = etat;
+    t = Math.imul(t ^ (t >>> 15), t | 1);               // …puis on mélange les bits, trois fois
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;       // 4 294 967 296 = 2³² : un nombre de [0 ; 1[
+  };
+}
