@@ -234,7 +234,11 @@
   .gabarit { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--action); }
   .enonce { margin: 0; font-size: 17px; line-height: 1.5; }
   .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  @media (min-width: 720px) { .corps { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  /* Deux colonnes (la figure, la réponse) quand l'EXERCICE a la place, pas la fenêtre : sur un
+     ordinateur, le jeu tient dans une colonne de la largeur d'un téléphone (app.css), où la
+     réponse n'aurait que 160 px et le pavé s'écraserait (constat du banc du clavier, 10/12). */
+  .exercice { container-type: inline-size; }
+  @container (min-width: 720px) { .corps { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
   .figure { max-width: 320px; }
   .reponse { display: grid; gap: 10px; align-content: start; min-width: 0; }
   .verdict { padding: 10px 12px; border-radius: 10px; border-left: 4px solid; display: grid; gap: 4px; }

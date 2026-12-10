@@ -8,7 +8,7 @@
     3. les flèches passent d'une case à l'autre quand le curseur est au bout (ouVaLaFleche).
 */
 import { describe, it, expect } from "vitest";
-import { PAVE_NOMBRES_EXACTS, ouVaLaFleche } from "./touches.js";
+import { PAVE_NOMBRES_EXACTS, ouVaLaFleche, effacementBloque } from "./touches.js";
 
 // Toutes les touches du pavé, rangée après rangée.
 const toutes = PAVE_NOMBRES_EXACTS.flat();
@@ -115,5 +115,34 @@ describe("les flèches, d'une case à l'autre (ouVaLaFleche)", () => {
       expect(ouVaLaFleche(touche(id).action, { position: 0, dernier: 0 }, 1, 2), id).toEqual({ sorte: "dans-le-champ" });
       expect(ouVaLaFleche(touche(id).action, { position: 3, dernier: 3 }, 0, 2), id).toEqual({ sorte: "dans-le-champ" });
     }
+  });
+});
+
+/*
+  ⌫ BLOQUÉ (constat du banc, 10 décembre 2026). Après a/b dans une case vide, puis ⌫ : MathLive
+  sort le curseur devant la fraction, et ⌫ n'efface plus rien. Il reste une fraction vide, que
+  l'élève ne peut plus retirer. La règle : quand ⌫ ne change plus rien et qu'il ne reste aucun
+  chiffre, la case se vide.
+*/
+describe("⌫ qui ne peut plus rien effacer (effacementBloque)", () => {
+  const effacer = touche("effacer").action;
+  it("une fraction ou une racine vide, que ⌫ ne change plus : la case se vide", () => {
+    expect(effacementBloque(effacer, "\\frac{}{\\placeholder{}}", "\\frac{}{\\placeholder{}}")).toBe(true);
+    expect(effacementBloque(effacer, "\\frac{\\placeholder{}}{\\placeholder{}}", "\\frac{\\placeholder{}}{\\placeholder{}}")).toBe(true);
+    expect(effacementBloque(effacer, "\\left(\\right)", "\\left(\\right)")).toBe(true);
+  });
+  it("⌫ qui a effacé quelque chose : rien de plus", () => {
+    expect(effacementBloque(effacer, "\\frac{7}{\\placeholder{}}", "\\frac{}{\\placeholder{}}")).toBe(false);
+    // Sans chiffre non plus : ⌫ a retiré le « + », la fraction vide reste à remplir.
+    expect(effacementBloque(effacer, "\\frac{}{}+", "\\frac{}{}")).toBe(false);
+  });
+  it("un chiffre reste : on ne vide pas (⌫ a peut-être seulement déplacé le curseur)", () => {
+    expect(effacementBloque(effacer, "\\frac{7}{}", "\\frac{7}{}")).toBe(false);
+    expect(effacementBloque(effacer, "72", "72")).toBe(false);
+  });
+  it("une case déjà vide, ou une autre touche : rien", () => {
+    expect(effacementBloque(effacer, "", "")).toBe(false);
+    expect(effacementBloque(touche("avancer").action, "\\frac{}{}", "\\frac{}{}")).toBe(false);
+    expect(effacementBloque(touche("7").action, "\\frac{}{}", "\\frac{}{}")).toBe(false);
   });
 });

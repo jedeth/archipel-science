@@ -114,3 +114,19 @@ export function ouVaLaFleche(action, curseur, rang, nombreDeChamps) {
   }
   return dansLeChamp;
 }
+
+/*
+  ⌫ est-il bloqué ? (constat du banc, 10 décembre 2026)
+  Après a/b dans une case vide, puis ⌫, MathLive sort le curseur devant la fraction ; ⌫ n'efface
+  alors plus rien, et la fraction vide reste dans la case : l'élève ne peut plus la retirer.
+  Reçoit : action : l'action de la touche ;
+           avant  : le LaTeX de la case avant la touche ;
+           apres  : le LaTeX de la case après.
+  Renvoie : vrai si c'est ⌫, qu'il n'a rien changé, et qu'il ne reste aucun chiffre dans la case
+            (seulement des formes vides) : l'écran vide alors la case. Faux sinon : si un
+            chiffre reste, ⌫ a peut-être seulement déplacé le curseur, et la touche suivante
+            l'effacera.
+*/
+export function effacementBloque(action, avant, apres) {
+  return action.sorte === "commande" && action.nom === "deleteBackward" && avant === apres && avant !== "" && !/[0-9]/.test(avant);
+}

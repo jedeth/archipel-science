@@ -24,6 +24,7 @@
 -->
 <script>
   import { onMount } from "svelte";
+  import { effacementBloque } from "./touches.js";
 
   /*
     Ce que donne l'écran qui utilise la case :
@@ -52,8 +53,10 @@
   });
 
   // Après la correction, la case passe en lecture seule (et redevient modifiable si besoin).
+  // Elle rend aussi le curseur : sans cela, elle garderait l'allure de la case active.
   $effect(() => {
     champ.readOnly = lectureSeule;
+    if (lectureSeule) champ.blur();
   });
 
   // Si l'écran change la valeur lui-même (il la vide, par exemple), la case la suit. Sans
@@ -75,9 +78,25 @@
       // Un morceau de LaTeX : « placeholder » met le curseur dans la première case vide (#? ou #0).
       champ.insert(action.latex, { focus: true, selectionMode: "placeholder", format: "latex" });
     } else if (action.sorte === "commande") {
+      const avant = champ.value;
       champ.executeCommand(action.nom);
+      viderSiEffacementBloque(action, avant);
     }
     champ.focus({ preventScroll: true });
+  }
+
+  // Le ⌫ du pavé ou du clavier, pour effacementBloque (touches.js).
+  const EFFACER = { sorte: "commande", nom: "deleteBackward" };
+
+  /*
+    ⌫ n'a rien changé, et il ne reste que des formes vides (une fraction sans rien dedans,
+    après a/b puis ⌫ : MathLive met le curseur devant, et ⌫ n'y peut plus rien) : la case se vide.
+    Reçoit : action : l'action de la touche ; avant : le LaTeX de la case avant elle.
+  */
+  function viderSiEffacementBloque(action, avant) {
+    if (!effacementBloque(action, avant, champ.value)) return;
+    champ.value = "";
+    valeur = "";
   }
 
   /*
@@ -98,9 +117,17 @@
     champ.position = bout === "debut" ? 0 : champ.lastOffset;
   }
 
-  // Entrée, au clavier de l'ordinateur. Écoutée « en capture » (avant que MathLive ne la
-  // traite) : MathLive n'en fait rien d'autre, et elle ne remonte pas plus haut.
+  // Le clavier de l'ordinateur, écouté « en capture » (avant que MathLive ne traite la touche).
+  //   Entrée : MathLive n'en fait rien, elle ne remonte pas plus haut, et l'écran décide
+  //            (passer à la case y, ou valider) ;
+  //   ⌫     : MathLive l'applique ; juste après (setTimeout), la même règle que pour le ⌫ du
+  //            pavé : s'il n'a rien changé devant une forme vide, la case se vide.
   function auClavier(evenement) {
+    if (evenement.key === "Backspace" && !lectureSeule) {
+      const avant = champ.value;
+      setTimeout(() => viderSiEffacementBloque(EFFACER, avant));
+      return;
+    }
     if (evenement.key !== "Enter") return;
     evenement.preventDefault();
     evenement.stopPropagation();
