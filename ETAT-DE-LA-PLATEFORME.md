@@ -90,7 +90,7 @@ Un **seul dépôt** depuis le 04/12 : `jedeth/archipel-science` (renommé le 08/
 | Journal de faits : étape traversée, carte gagnée, parcours effacé, série de l'Olympiade | appareil (`jeu-physique:journal:v1`) | **oui**, déposé dans `journal/<élève>.jsonl` quand un **élève** est connecté |
 | Carnet des étapes (copie du journal) | appareil (`jeu-physique:parcours:v1`) | non |
 | Collection du Chimiodex, détail des séries de l'Olympiade, pages A1/A2/B3 | appareil | non (seuls les faits du journal partent) |
-| Progression des exercices de calcul : dragon, compétences, étapes dorées `validees` | serveur, `progression/<compte>.json` | c'est l'appli qui l'écrit ; le jeu la **lit** seulement |
+| Progression des exercices de calcul : dragon, compétences, étapes dorées `validees` | serveur, `progression/<compte>.json` | c'est l'appli qui l'écrit ; le jeu la **lit** seulement. **Sur la branche `e2-seance-vecteurs`** (pas en ligne) : « Ma séance » y range aussi ses réponses de vecteurs, et l'appli réunit les réponses quand les deux copies ont divergé |
 
 - Dans l'**APK**, il n'y a pas d'adresse de retour : tout reste sur le téléphone.
 - Le **registre des cartes validées** (`jeu-physique/src/registre/cartes-validees.json`) est **vide** : aucune carte n'est encore validée par Jérôme.
@@ -132,7 +132,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | 3 935 | jeu 3 186, appli 707, commun 42 (comptés le 10/12 après la tranche E1, `COLLEGE-ET-LYCEE.md` § 60 ; 3 894 avant elle, sur une machine neuve, § 58) |
+| Essais automatiques | 3 935 | jeu 3 186, appli 707, commun 42 (comptés le 10/12 après la tranche E1, `COLLEGE-ET-LYCEE.md` § 60 ; 3 894 avant elle, sur une machine neuve, § 58). Sur la branche `e2-seance-vecteurs` : 4 021 (jeu 3 252, appli 727, commun 42), § 62 |
 
 Les 258 étapes jouables se répartissent ainsi :
 
@@ -181,13 +181,14 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
 | `ci-essais` | l'intégration continue : `.github/workflows/essais.yml`, les trois suites d'essais lancées par GitHub sur une machine neuve, en Node 24.12.0 (10/12) | à fusionner quand Jérôme le dira |
+| `e2-seance-vecteurs` | la tranche E2 du recadrage : « Ma séance », dix exercices de vecteurs en saisie, choisis par l'engin, rangés dans la progression de l'appli ; et, après la relecture, l'appli qui réunit les réponses de deux copies (10/12, `COLLEGE-ET-LYCEE.md` § 62) | à fusionner quand Jérôme le dira ; mise en ligne : build du jeu **et** reconstruction du conteneur de l'appli |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
 Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44eb`), puis supprimées sur GitHub et en local avec leur dossier de travail. Le 09/12, `boite-noire-ateliers` et `seconde-maths-ateliers`, fusionnées par Jérôme (PR #46, `e523359`), ont été mises en ligne, puis supprimées de même. Le 10/12, `seconde-lot5-ateliers`, qui contenait `cartes-lot-5`, fusionnée par Jérôme (PR #48, `2d7ee0e`), a été mise en ligne, puis les deux branches supprimées de même, avec le dossier de travail `archipel-lot5` (ses feuilles de cartes et ses photos, hors git, sont copiées dans `jeu-physique/essais/vues/` du clone servi). Le même jour, `e1-engin-commun` (la tranche E1 du recadrage, le cœur de l'engin adaptatif dans `commun/`), fusionnée par Jérôme (PR #49, `92a53dd`), a été mise en ligne (conteneur de l'appli reconstruit ; l'image d'avant gardée sous `algebre-algebre:avant-e1`), puis supprimée de même, avec le dossier de travail `archipel-e1`.
 
-Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, et `/home/molina/archipel-ci`, pour `ci-essais`.
+Trois dossiers de travail sont ouverts à côté du clone servi : `/home/molina/archipel-couverture`, pour `couverture-seconde`, `/home/molina/archipel-ci`, pour `ci-essais`, et `/home/molina/archipel-e2`, pour `e2-seance-vecteurs`.
 
 ---
 
@@ -288,7 +289,7 @@ Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/a
 
 - le lot 5 est fini et en ligne : le faire relire par Jérôme. Plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du recadrage ; les corrections des cartes existantes restent permises (les huit pastilles « à vérifier ») ;
 - l'intégration continue, sur la branche `ci-essais` : à fusionner quand Jérôme le dira ;
-- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (le cœur de l'engin adaptatif dans `commun/`) est en ligne depuis le 10/12 ; la suivante, E2, une séance de vecteurs en saisie, est à concevoir. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
+- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (le cœur de l'engin adaptatif dans `commun/`) est en ligne depuis le 10/12 ; la suivante, E2, une séance de vecteurs en saisie, est faite le 10/12 sur la branche `e2-seance-vecteurs` (conçue, exécutée, relue, corrigée) : à fusionner et mettre en ligne avec l'accord de Jérôme, puis **Jérôme l'essaie** (arrêt du recadrage). **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
 
 La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 

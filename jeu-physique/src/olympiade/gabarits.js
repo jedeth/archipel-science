@@ -21,9 +21,11 @@
   seulement). En QCM, les choix sont l'attendu et trois réponses fausses, tirées des erreurs
   connues puis complétées au hasard, mélangés.
 
-  LA CORRECTION est faite par Giac, dans l'écran (Olympiade.svelte) : ecart(a, b) écrit la
-  commande evalf((a)-(b)), nulle quand les deux valeurs sont égales, pour une fraction, une
-  racine ou un nombre à virgule. Ici, tout est pur et testé (gabarits.test.js).
+  LA CORRECTION est faite par Giac : ecart(a, b) écrit la commande evalf((a)-(b)), nulle quand
+  les deux valeurs sont égales, pour une fraction, une racine ou un nombre à virgule. Depuis le
+  10 décembre 2026 (tranche E2), la correction d'une réponse tapée est ici, dans jugerUneSaisie :
+  l'Olympiade et « Ma séance » s'en servent toutes les deux. Elle reçoit la façon d'interroger
+  Giac, pour que les essais lui donnent un faux Giac. Ici, tout est pur et testé (gabarits.test.js).
 */
 import { creerHasard } from "./hasard.js";
 
@@ -58,14 +60,63 @@ export function latexDe(reponse) {
 
 // Les commandes Giac de la correction : l'écart entre deux valeurs, nul si elles sont égales.
 export const ecart = (a, b) => `evalf((${a})-(${b}))`;
-// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ², √).
+// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ÷, ², √).
 export function enEcritureGiac(texte) {
-  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
 }
+
+/*
+  Une réponse tapée, une fois nettoyée (enEcritureGiac), est-elle l'écriture d'un nombre ?
+  Reçoit : le texte nettoyé (« 3*sqrt(2) », « 7/2 »).
+  Renvoie : vrai s'il n'est fait que de chiffres, du point décimal, des quatre opérations, de la
+            puissance (^), de racines (sqrt) et de parenthèses bien fermées ; faux sinon (vide
+            compris).
+  Pourquoi (relecture de E2) : le vrai Giac est indulgent. Il ferme une parenthèse oubliée
+  (« (1 » vaut 1), s'arrête à une parenthèse en trop (« 1)+(2 » vaut 3), connaît e et pi, et
+  GARDE une affectation : après « x:=3 », « x » vaut 3 pour toutes les questions suivantes. Ce
+  qui ne passe pas cette porte ne lui est jamais envoyé : la réponse est « illisible ».
+  Une écriture qui passe peut encore être mal formée (« 7/ ») : Giac le dit, et elle est
+  illisible aussi.
+*/
+export function estUneEcritureDeNombre(ecriture) {
+  if (ecriture === "") return false;
+  // Une racine compte comme une parenthèse ouvrante : « sqrt(2) » devient « (2) ».
+  const sansRacines = ecriture.replace(/sqrt\(/g, "(");
+  // Une lettre restée (« x », « e », « sqrt » sans parenthèse), « := », « ; », « √ » seul : non.
+  if (!/^[0-9.+\-*/^()]+$/.test(sansRacines)) return false;
+  // Les parenthèses : jamais plus de fermantes que d'ouvrantes en lisant de gauche à droite,
+  // et autant des deux à la fin.
+  let profondeur = 0;
+  for (const signe of sansRacines) {
+    if (signe === "(") profondeur += 1;
+    if (signe === ")") profondeur -= 1;
+    if (profondeur < 0) return false;
+  }
+  return profondeur === 0;
+}
+// En dessous de cet écart, deux valeurs sont égales : evalf calcule avec des nombres à virgule,
+// et 3√2 − √18 peut donner 1e-15 au lieu de 0.
+const TOLERANCE = 1e-9;
+
+/*
+  Lit l'écart que Giac a rendu.
+  Reçoit : le texte de Giac (« 0.0 », « -0.5 », « abc-3.0 », « GIAC_ERROR: … »).
+  Renvoie : le nombre, ou null si Giac n'a pas rendu un nombre : la réponse tapée contenait une
+            lettre (Giac garde le symbole), une parenthèse en trop ou en moins (un message
+            d'erreur), une division par zéro (« infinity »)… Un texte vide n'est pas un nombre
+            (sans cette garde, Number("") vaudrait 0, un écart nul).
+*/
+export function lireUnEcart(reponse) {
+  const texte = String(reponse ?? "").trim();
+  if (texte === "") return null;
+  const v = Number(texte);
+  return Number.isFinite(v) ? v : null;
+}
+
 // Giac a rendu l'écart : est-il nul ?
 export function ecartNul(reponse) {
-  const v = Number(String(reponse).trim());
-  return Number.isFinite(v) && Math.abs(v) < 1e-9;
+  const v = lireUnEcart(reponse);
+  return v !== null && Math.abs(v) < TOLERANCE;
 }
 
 // ---- Les items ----
@@ -78,7 +129,9 @@ export function ecartNul(reponse) {
 export function fabriquerItem(gabarit, graine, mode = null) {
   const h = creerHasard(graine);
   const c = gabarit.tirer(h);
-  const item = { gabarit: gabarit.id, nom: gabarit.nom, notion: gabarit.notion, graine, ...gabarit.construire(c) };
+  // « coefficients » : les nombres tirés, gardés tels quels (10 décembre 2026, tranche E2). L'engin
+  // de « Ma séance » les range dans l'historique, et ne redonne pas un exercice aux mêmes nombres.
+  const item = { gabarit: gabarit.id, nom: gabarit.nom, notion: gabarit.notion, graine, coefficients: c, ...gabarit.construire(c) };
   // Une erreur connue qui donnerait la bonne réponse (x et y échangés quand x = y) ne se distingue
   // pas : on la retire, ainsi que les doublons entre erreurs.
   const vues = new Set([texteDe(item.attendu)]);
@@ -132,6 +185,52 @@ export function jugerOuiNon(item, valeur) {
 // Le message d'une erreur connue, par son code.
 export function messageDe(item, code) {
   return (item.erreurs ?? []).find((e) => e.code === code)?.message ?? null;
+}
+
+/*
+  Corrige une réponse tapée (un couple ou un nombre), avec Giac.
+  Reçoit : item       : l'item, avec son attendu (sorte « couple » ou « nombre ») et ses erreurs ;
+           saisie     : ce que le joueur a tapé, { x, y } pour un couple, { n } pour un nombre ;
+           interroger : une fonction async qui envoie une commande à Giac et rend son texte
+                        (demanderAGiac, dans le jeu ; un faux Giac, dans les essais).
+  Renvoie : { verdict, erreur }, où verdict vaut
+             « juste »     la réponse vaut l'attendu ;
+             « faux »      elle ne le vaut pas ; erreur est le code de l'erreur connue qui
+                           donne cette réponse, ou null si aucune ne la donne ;
+             « illisible » Giac n'a pas su la lire comme un nombre, dans une case au moins ;
+             « panne »     Giac n'a pas répondu (il n'a pas pu se charger, par exemple).
+  Une réponse illisible n'est comparée à aucune erreur : on ne sait pas ce qu'elle vaut. Une case
+  qui n'est pas l'écriture d'un nombre (estUneEcritureDeNombre) n'est même pas envoyée à Giac.
+*/
+export async function jugerUneSaisie(item, saisie, interroger) {
+  const attendu = item.attendu;
+  // Les cases tapées, écrites comme Giac les lit : deux pour un couple, une pour un nombre.
+  const tapees = attendu.sorte === "couple" ? [enEcritureGiac(saisie.x), enEcritureGiac(saisie.y)] : [enEcritureGiac(saisie.n)];
+  // Une case qui n'est pas l'écriture d'un nombre : illisible, sans rien demander à Giac.
+  if (!tapees.every(estUneEcritureDeNombre)) return { verdict: "illisible", erreur: null };
+  // Les valeurs d'une réponse, dans le même ordre que les cases.
+  const valeursDe = (reponse) => (reponse.sorte === "couple" ? [reponse.x, reponse.y] : [reponse.valeur]);
+  // Les écarts entre les cases tapées et une réponse : une liste de nombres, ou de null.
+  const ecartsAvec = async (reponse) => {
+    const ecarts = [];
+    const valeurs = valeursDe(reponse);
+    for (let i = 0; i < tapees.length; i++) ecarts.push(lireUnEcart(await interroger(ecart(tapees[i], valeurs[i]))));
+    return ecarts;
+  };
+  const tousNuls = (ecarts) => ecarts.every((e) => e !== null && Math.abs(e) < TOLERANCE);
+  try {
+    const avecLAttendu = await ecartsAvec(attendu);
+    if (avecLAttendu.some((e) => e === null)) return { verdict: "illisible", erreur: null };
+    if (tousNuls(avecLAttendu)) return { verdict: "juste", erreur: null };
+    for (const e of item.erreurs ?? []) {
+      // Une erreur d'une autre sorte (un nombre pour un couple) ne peut pas être la bonne.
+      if (e.valeur.sorte !== attendu.sorte) continue;
+      if (tousNuls(await ecartsAvec(e.valeur))) return { verdict: "faux", erreur: e.code };
+    }
+    return { verdict: "faux", erreur: null };
+  } catch {
+    return { verdict: "panne", erreur: null };
+  }
 }
 
 // ---- Les séries ----

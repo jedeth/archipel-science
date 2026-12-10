@@ -169,8 +169,10 @@ function sauvegarder() {
 
 /**
  * L'envoi lui-même. Si le serveur a une progression plus récente (autre
- * appareil, onglet resté ouvert, chargement raté), on reprend la sienne et on
- * repart sur un nouvel item : au pire une réponse est perdue, jamais le reste.
+ * appareil, onglet resté ouvert, « Ma séance » du jeu, chargement raté), on
+ * reprend la sienne et on repart sur un nouvel item. Depuis la tranche E2, la
+ * version reprise contient aussi les réponses de la page (stockage.js les y a
+ * réunies) : aucune réponse n'est perdue, même celle qu'on vient de donner.
  */
 async function envoyerProgression() {
   try {
@@ -179,21 +181,20 @@ async function envoyerProgression() {
     if (!(e instanceof ConflitProgression)) throw e;
     // Déjà migrée par stockage.js (une réinitialisation peut la laisser en version 1).
     etat.progression = e.progressionServeur;
-    const acquis = mettreAJourAcquis(etat.progression); // une version sans champ creature ou sans validees reste lisible
+    mettreAJourAcquis(etat.progression); // une version sans champ creature ou sans validees reste lisible
     etat.session = [];
     rendreEntete();
     afficherRetour({ juste: false, message: 'Ta progression a avancé sur un autre appareil : on reprend à partir de là.' }, false);
     $('valider').hidden = true;
     $('suivant').hidden = false;
-    // Une étape dorée ne redevient jamais grise (relecture de la tranche 18) :
-    // stockage.js a reporté dans la version reprise celles que la page avait
-    // (valideesRendues). Le serveur ne les a pas encore, et c'est chez lui que
-    // la carte du jeu les lit : on lui renvoie donc la version reprise, tout de
-    // suite. Le retour à la carte attend cet envoi (sauvegardeEnCours le couvre).
-    // Un second conflit : la version du serveur reste, le prochain envoi réglera.
-    if (e.valideesRendues.length > 0 || acquis.validees.length > 0) {
-      await stockage.enregistrer(etat.progression).catch(() => {});
-    }
+    // La version reprise contient ce que le serveur n'a pas encore : les étapes
+    // dorées que la page avait (relecture de la tranche 18 : une étape dorée ne
+    // redevient jamais grise, et c'est chez le serveur que la carte du jeu les
+    // lit), et, depuis la tranche E2, la réponse que la page vient de donner. On
+    // la renvoie donc tout de suite. Le retour à la carte attend cet envoi
+    // (sauvegardeEnCours le couvre). Un second conflit : stockage.js réunit de
+    // nouveau, la page garde cette version, le prochain envoi réglera.
+    await stockage.enregistrer(etat.progression).catch(() => {});
   }
 }
 

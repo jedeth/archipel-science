@@ -53,13 +53,14 @@ function stockage() {
 // (dans l'APK, ou le jeu ouvert seul), il n'y a pas d'hôte : rien ne sera déposé.
 const retour = adresseDeRetour(window.location.search);
 
-// Ce que la dernière synchronisation a appris : { etat, compte, role, joueur, question }
+// Ce que la dernière synchronisation a appris : { etat, compte, role, classe, joueur, question }
 // (voir synchroniser, dans depot.js). Avant la première réponse : « attente ».
 // $state.raw : on remplace l'objet entier à chaque fois, Svelte n'a qu'à surveiller cela.
 let vue = $state.raw({
   etat: retour === null ? "sans-hote" : "attente",
   compte: null,
   role: null,
+  classe: null,
   joueur: lireLeJoueur(stockage()),
   question: false,
 });
@@ -125,13 +126,13 @@ async function unTour(complet) {
       });
       if (resultat.etat !== "autre-compte") break;
     }
-    const { etat, compte, role, joueur, question } = resultat;
+    const { etat, compte, role, classe = null, joueur, question } = resultat;
     if (etat === "injoignable" && compte === null) {
       // L'hôte n'a même pas dit qui joue. Une panne ne dit pas que le joueur est parti :
       // on garde le compte et la question que l'on connaissait.
       vue = { ...vue, etat, joueur, question: vue.question && joueur === null };
     } else {
-      vue = { etat, compte, role, joueur, question: question && !refusDeLaVisite.has(compte) };
+      vue = { etat, compte, role, classe, joueur, question: question && !refusDeLaVisite.has(compte) };
     }
   } catch {
     // Une surprise ne doit ni casser le jeu, ni bloquer la file des synchronisations.

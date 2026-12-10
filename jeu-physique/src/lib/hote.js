@@ -16,7 +16,11 @@
          - « creature » : le dragon du joueur, son stade (de 0, l'œuf, à 5) et son nom.
            Il se dessine dans le nid de l'île (depuis le 29 novembre 2026). C'est l'hôte
            qui le fait grandir : le jeu ne connaît pas ses règles, il lit le résultat.
-       Tout le reste de la réponse est ignoré. Le jeu n'écrit jamais chez l'hôte.
+       Tout le reste de la réponse est ignoré : les compétences de « Ma séance »
+       (« vec-milieu »…, en minuscules) ne passent pas NOM_DE_COMPETENCE, plus bas.
+       Ce fichier n'écrit jamais chez l'hôte. Depuis le 10 décembre 2026 (tranche E2),
+       « Ma séance » y écrit la progression, avec les précautions de l'appli : c'est
+       src/seance/chez-l-hote.js, et lui seul.
 
     2. OUVRIR une étape. Une étape de l'île se joue chez l'hôte, à l'adresse
        « /?geste=IR_CARRE_PLUS&retour=… », où « retour » est l'adresse du jeu lui-même :

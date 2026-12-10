@@ -63,6 +63,9 @@
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
   import Repere from "./repere/Repere.svelte";
   import Olympiade from "./olympiade/Olympiade.svelte";
+  import Seance from "./seance/Seance.svelte";
+  // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
+  import { seanceConvient } from "./seance/seance.js";
   import Portes from "./portes/Portes.svelte";
   import { adresseDeRetour } from "./lib/retour.js";
   import Chapitres from "./portes/Chapitres.svelte";
@@ -104,8 +107,10 @@
   // dans le raccourci de développement, plus bas.
   // « repere » : le repère (src/repere/, 13 décembre 2026), un outil, pas un épisode : rien n'est noté.
   // « olympiade » : une série de dix exercices (src/olympiade/, 13 décembre 2026) : les vecteurs pour commencer.
-  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions"]);
-  const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
+  // « seance » : « Ma séance » (src/seance/, 10 décembre 2026, tranche E2), dix exercices choisis
+  // par l'engin, rangés dans la progression de l'appli. « #seance » l'ouvre directement.
+  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions", "seance"]);
+  const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, seance: Seance, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.
@@ -356,7 +361,7 @@
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
 {:else if vue === "portes"}
-  <Portes auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
+  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
 {:else if vue === "chapitres"}
   <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} />
 {:else if vue === "liste"}

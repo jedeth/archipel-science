@@ -38,7 +38,7 @@ import {
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
 import { VERSION_PROGRESSION } from './migration.js';
-import { CODES_GESTES, gesteParCode, gabaritsDuGeste } from './graphe.js';
+import { CODES_GESTES, gesteParCode, gabaritsDuGeste, competencesDuGabarit } from './graphe.js';
 import { tirerItemPhysique } from './gabarits-physique.js';
 
 // Le CONFIG de l'appli : d'abord les réglages de l'ENGIN, recopiés du cœur (`...` recopie tous les
@@ -264,6 +264,161 @@ export function reunirValidees(progression, autre) {
     }
   }
   return rendues;
+}
+
+// ── Réunir les réponses de deux copies (tranche E2, relecture, 10/12/2026) ────────────────
+// Depuis la tranche E2, « Ma séance », dans le jeu de sciences, range aussi des réponses dans
+// cette progression. Deux copies divergent alors couramment : l'appli et le jeu ouverts dans
+// deux onglets, une copie restée hors ligne, deux appareils. Avant, la copie la plus récente
+// gagnait TOUT, et les réponses de l'autre étaient perdues (relecture de E2 : trois scénarios
+// reproduits). Désormais, comme pour les étapes dorées (reunirValidees), chaque copie reçoit
+// les réponses que l'autre a de plus. Une réponse est reconnue à sa date : deux réponses ne
+// sont jamais données à la même milliseconde.
+// Ce qui n'est pas une réponse (les sessions, les défis, la physique, le dragon) suit toujours
+// la règle d'avant : la copie retenue l'emporte.
+//
+// LES EFFACEMENTS. Réunir ne doit pas faire revenir ce que le parent a effacé : sinon, une
+// copie restée ouverte rapporterait tout ce qu'une réinitialisation vient de retirer. Le serveur
+// laisse donc une marque datée à chaque réinitialisation (`effacements`, voir la route
+// /api/parent/reinitialiser de serveur.js) : { tout: date } pour « tout réinitialiser »,
+// { competences: { DIST: date } } pour une compétence. Une réponse plus ancienne que la marque
+// ne revient pas, et une copie périmée la perd en apprenant la marque. Une remise à neuf
+// (`neuveDepuis`) vaut une marque « tout ».
+
+// Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
+function estUnObjet(valeur) {
+  return Boolean(valeur) && typeof valeur === 'object' && !Array.isArray(valeur);
+}
+
+// Les noms qu'on ne recopie jamais d'un objet à l'autre : ils toucheraient à la mécanique du
+// langage (le « prototype » des objets) au lieu d'ajouter une compétence.
+const NOMS_INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * Les marques d'effacement de plusieurs copies, réunies.
+ * Reçoit : les champs `effacements` des copies (n'importe quoi : une marque abîmée est ignorée).
+ * Renvoie : { tout?, competences } avec, pour chaque clé, la date la plus récente. Les dates
+ * ISO se comparent comme du texte.
+ */
+function reunirEffacements(...marques) {
+  const reunies = { competences: {} };
+  for (const marque of marques) {
+    if (!estUnObjet(marque)) continue;
+    if (typeof marque.tout === 'string' && (reunies.tout === undefined || marque.tout > reunies.tout)) reunies.tout = marque.tout;
+    if (!estUnObjet(marque.competences)) continue;
+    for (const [code, date] of Object.entries(marque.competences)) {
+      if (typeof date !== 'string' || NOMS_INTERDITS.has(code)) continue;
+      if (!Object.hasOwn(reunies.competences, code) || date > reunies.competences[code]) reunies.competences[code] = date;
+    }
+  }
+  return reunies;
+}
+
+// Trie une liste de réponses par date, sur place, sans changer l'ordre de deux réponses de même
+// date (le tri du langage est « stable »). Une réponse sans date (très ancienne) passe devant.
+function trierParDate(liste) {
+  const dateDe = (t) => (estUnObjet(t) && typeof t.date === 'string' ? t.date : '');
+  liste.sort((a, b) => (dateDe(a) < dateDe(b) ? -1 : dateDe(a) > dateDe(b) ? 1 : 0));
+}
+
+/**
+ * Réunit dans une progression les réponses d'une autre copie.
+ * Reçoit : progression : la copie qu'on garde (modifiée sur place) ;
+ *          autre       : l'autre copie (n'importe quoi : une copie abîmée n'apporte rien).
+ * Renvoie : le nombre de réponses ajoutées (0 : rien de neuf).
+ * Ce qu'elle fait, dans l'ordre :
+ *   1. réunit les marques d'effacement des deux copies, et retire de la progression ce qui est
+ *      plus ancien qu'une marque (une copie périmée apprend la réinitialisation) ;
+ *   2. ajoute les réponses de l'autre copie qui manquent : dans la fenêtre de chaque compétence
+ *      (les TAILLE_FENETRE plus récentes restent) et dans l'historique (les TAILLE_HISTORIQUE
+ *      plus récentes restent), rangées par date ;
+ *   3. recalcule la série (les justes d'affilée à la fin de l'historique réuni) ;
+ *   4. garde les marques réunies, pour les prochaines réunions.
+ * Une réponse sans date ne passe jamais d'une copie à l'autre : on ne saurait pas la reconnaître.
+ * Idempotente : une seconde réunion avec la même copie ne change rien.
+ */
+export function reunirReponses(progression, autre) {
+  const aLaForme = (p) => estUnObjet(p) && estUnObjet(p.competences) && Array.isArray(p.historique);
+  if (!aLaForme(progression)) return 0;
+  const lisible = aLaForme(autre);
+
+  // 1. Les effacements : la date avant laquelle tout est effacé, et celle de chaque compétence.
+  const effacements = reunirEffacements(progression.effacements, lisible ? autre.effacements : undefined);
+  const plusTard = (a, b) => (a > b ? a : b);
+  const seuilTout = [effacements.tout ?? '', neuveDepuis(progression), lisible ? neuveDepuis(autre) : ''].reduce(plusTard, '');
+  const seuilDe = (code) => plusTard(seuilTout, Object.hasOwn(effacements.competences, code) ? effacements.competences[code] : '');
+  const aUneDate = (t) => estUnObjet(t) && typeof t.date === 'string';
+  const tentativeEffacee = (code, t) => aUneDate(t) && t.date < seuilDe(code);
+  // Une ligne d'historique est effacée avec n'importe laquelle des compétences de son gabarit.
+  // Un gabarit que l'appli ne connaît pas (ceux du jeu, « vec-milieu ») est sa propre compétence.
+  const ligneEffacee = (t) => {
+    if (!aUneDate(t)) return false;
+    const codes = competencesDuGabarit(t.gabarit);
+    return (codes.length > 0 ? codes : [t.gabarit]).some((code) => t.date < seuilDe(code));
+  };
+  for (const code of Object.keys(progression.competences)) {
+    const competence = progression.competences[code];
+    if (estUnObjet(competence) && Array.isArray(competence.tentatives)) {
+      competence.tentatives = competence.tentatives.filter((t) => !tentativeEffacee(code, t));
+    }
+  }
+  progression.historique = progression.historique.filter((t) => !ligneEffacee(t));
+
+  // 2. Les réponses de l'autre copie qui manquent ici. On note la date de chacune : une même
+  // réponse est dans la fenêtre de chaque compétence de son item ET dans l'historique.
+  const ajoutees = new Set();
+  if (lisible) {
+    // Une tentative est reconnue à sa date, à son verdict, à son code et à son temps.
+    const cleTentative = (t) => `${t.date}|${t.juste}|${t.code}|${t.temps}`;
+    for (const code of Object.keys(autre.competences)) {
+      const venue = autre.competences[code];
+      if (NOMS_INTERDITS.has(code) || !estUnObjet(venue) || !Array.isArray(venue.tentatives)) continue;
+      const ici = Object.hasOwn(progression.competences, code) ? progression.competences[code] : undefined;
+      // Une compétence abîmée ici : on n'y touche pas (on ne répare pas ce qu'on ne comprend pas).
+      if (ici !== undefined && !(estUnObjet(ici) && Array.isArray(ici.tentatives))) continue;
+      const liste = ici?.tentatives ?? [];
+      const vues = new Set(liste.filter(aUneDate).map(cleTentative));
+      const manquantes = [];
+      for (const t of venue.tentatives) {
+        if (!aUneDate(t) || tentativeEffacee(code, t) || vues.has(cleTentative(t))) continue;
+        vues.add(cleTentative(t));
+        manquantes.push({ ...t });
+        ajoutees.add(t.date);
+      }
+      if (manquantes.length === 0) continue;
+      const reunie = [...liste, ...manquantes];
+      trierParDate(reunie);
+      progression.competences[code] = { ...(ici ?? {}), tentatives: reunie.slice(-CONFIG.TAILLE_FENETRE) };
+    }
+    // Une ligne d'historique est reconnue à sa date et à son gabarit.
+    const cleLigne = (t) => `${t.date}|${t.gabarit}`;
+    const vues = new Set(progression.historique.filter(aUneDate).map(cleLigne));
+    const lignes = [];
+    for (const t of autre.historique) {
+      if (!aUneDate(t) || typeof t.gabarit !== 'string' || ligneEffacee(t) || vues.has(cleLigne(t))) continue;
+      vues.add(cleLigne(t));
+      lignes.push(JSON.parse(JSON.stringify(t))); // une copie : les deux copies ne partagent rien
+      ajoutees.add(t.date);
+    }
+    if (lignes.length > 0) {
+      const reuni = [...progression.historique, ...lignes];
+      trierParDate(reuni);
+      progression.historique = reuni.slice(-CONFIG.TAILLE_HISTORIQUE);
+    }
+  }
+
+  // 3. La série : les justes d'affilée à la fin de l'historique réuni. Si tout l'historique est
+  // juste, la série a pu commencer avant lui : la plus longue des deux copies reste.
+  if (ajoutees.size > 0) {
+    let fin = 0;
+    for (let i = progression.historique.length - 1; i >= 0 && progression.historique[i]?.juste === true; i -= 1) fin += 1;
+    const series = [progression.serie, lisible ? autre.serie : 0].filter(Number.isInteger);
+    progression.serie = fin === progression.historique.length ? Math.max(fin, ...series) : fin;
+  }
+
+  // 4. Les marques, gardées pour la prochaine réunion (pas de champ s'il n'y en a aucune).
+  if (effacements.tout !== undefined || Object.keys(effacements.competences).length > 0) progression.effacements = effacements;
+  return ajoutees.size;
 }
 
 /**

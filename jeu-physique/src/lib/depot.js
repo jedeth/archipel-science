@@ -207,13 +207,19 @@ export function aDeposer(faits, compte, joueur, deposes) {
 /**
   Lit la réponse de « api/compte ».
   Reçoit : le corps de la réponse, tel que le réseau le rend.
-  Renvoie : { identifiant, role } ; null si le corps n'a pas cette forme.
+  Renvoie : { identifiant, role }, et aussi { classe } quand l'hôte la donne (« 4e », « 2nde ») ;
+            null si le corps n'a pas cette forme.
+  La classe (tranche E2) : « Ma séance », des vecteurs de 2nde, ne s'ouvre pas aux classes
+  d'avant (seanceConvient, dans ../seance/seance.js). Elle n'est gardée que si elle a une
+  forme sage : quelques lettres et chiffres, sans espace.
 */
 export function lireLeCompte(corps) {
   if (!estUnObjet(corps)) return null;
   if (typeof corps.identifiant !== "string" || !NOM_DE_COMPTE.test(corps.identifiant)) return null;
   if (corps.role !== "eleve" && corps.role !== "parent") return null;
-  return { identifiant: corps.identifiant, role: corps.role };
+  const compte = { identifiant: corps.identifiant, role: corps.role };
+  if (typeof corps.classe === "string" && /^[A-Za-z0-9]{1,8}$/.test(corps.classe)) compte.classe = corps.classe;
+  return compte;
 }
 
 /**
@@ -308,7 +314,7 @@ export function leLaboRepart(faits, recus) {
     complet  : true (l'ordinaire) pour tout faire ; false pour s'arrêter après « qui
                joue », quand le joueur est au milieu d'un épisode ;
     delaiMs  : combien de temps attendre une réponse (DELAI_DU_RESEAU_MS par défaut).
-  Renvoie : { etat, compte, role, joueur, question, recus }
+  Renvoie : { etat, compte, role, classe, joueur, question, recus }
     etat : "sans-hote"    : pas d'hôte, rien n'a été tenté ;
            "injoignable"  : pas de réseau, ou une réponse illisible ; rien n'a changé ;
            "personne"     : personne n'est connecté ;
@@ -317,6 +323,7 @@ export function leLaboRepart(faits, recus) {
            "autre-compte" : l'hôte dit qu'un autre compte est connecté maintenant ;
            "depose"       : tout est déposé, et reçu si l'appareil est rattaché.
     compte, role : le compte connecté et son rôle, ou null ;
+    classe       : la classe de l'élève connecté (« 4e »), si l'hôte l'a dite, ou null ;
     joueur       : l'enfant à qui l'appareil est rattaché, ou null, RELU À LA FIN : le
                    joueur a pu toucher un bouton pendant que l'hôte répondait ;
     question     : true s'il faut demander « Cet appareil est-il à toi ? » (relu de même) ;
@@ -331,8 +338,10 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
   // Fabrique le résultat : ce qui change d'un cas à l'autre, sur un fond commun. Le joueur
   // de l'appareil est relu AU MOMENT DE RENDRE, pas au début : entre les deux, l'hôte a
   // pris son temps, et le joueur a pu toucher « Ce n'est pas mon appareil ».
+  // La classe de l'élève connecté, quand l'hôte l'a dite (tranche E2), ou null.
+  let classe = null;
   const rendre = (etat, plus = {}) => ({
-    etat, compte: null, role: null, joueur: lireLeJoueur(stockage), question: false, recus, ...plus,
+    etat, compte: null, role: null, classe, joueur: lireLeJoueur(stockage), question: false, recus, ...plus,
   });
   // Le même, pour un élève dont on connaît le compte : la question est relue elle aussi.
   const rendreEleve = (etat, compte, role) => rendre(etat, { compte, role, question: faitQuestion(compte) });
@@ -363,6 +372,7 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
   if (connecte === null) return rendre("injoignable");
 
   const { identifiant: compte, role } = connecte;
+  classe = connecte.classe ?? null;
   journal.direQuiJoue(compte);
   if (role === "parent") return rendre("parent", { compte, role });
 

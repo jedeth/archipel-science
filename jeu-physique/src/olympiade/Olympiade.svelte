@@ -26,7 +26,7 @@
   import { journal } from "../lib/journal.svelte.js";
   import Formule from "../composants/Formule.svelte";
   import MiniRepere from "./MiniRepere.svelte";
-  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, messageDe, texteDe, latexDe, ecart, ecartNul, enEcritureGiac } from "./gabarits.js";
+  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, jugerUneSaisie, messageDe, latexDe } from "./gabarits.js";
   import { GABARITS_VECTEURS } from "./vecteurs.js";
   import { GABARITS_FONCTIONS } from "./fonctions.js";
 
@@ -71,24 +71,13 @@
     return enonce.split("$").map((m, i) => ({ latex: i % 2 === 1, texte: m })).filter((m) => m.texte !== "");
   }
 
-  // Giac rend-il un écart nul entre deux valeurs ?
-  async function memesValeurs(a, b) {
-    return ecartNul(await demanderAGiac(ecart(a, b)));
-  }
   // Une réponse tapée est-elle celle qu'on attend ? Sinon, est-ce une erreur connue ?
+  // La correction est dans gabarits.js (jugerUneSaisie), partagée avec « Ma séance » depuis le
+  // 10 décembre 2026. Ici, une réponse illisible ou une panne de Giac comptent comme une réponse
+  // fausse sans erreur nommée, comme avant : l'Olympiade ne change pas.
   async function jugerLaSaisie() {
-    const attendu = item.attendu;
-    const memeReponse = async (reponse) => {
-      if (reponse.sorte === "couple") return (await memesValeurs(enEcritureGiac(saisieX), reponse.x)) && (await memesValeurs(enEcritureGiac(saisieY), reponse.y));
-      return memesValeurs(enEcritureGiac(saisieN), reponse.valeur);
-    };
-    try {
-      if (await memeReponse(attendu)) return { juste: true, erreur: null };
-      for (const e of item.erreurs) if (e.valeur.sorte === attendu.sorte && (await memeReponse(e.valeur))) return { juste: false, erreur: e.code };
-      return { juste: false, erreur: null };
-    } catch {
-      return { juste: false, erreur: null };
-    }
+    const { verdict, erreur } = await jugerUneSaisie(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
+    return { juste: verdict === "juste", erreur: verdict === "faux" ? erreur : null };
   }
 
   let peutValider = $derived.by(() => {

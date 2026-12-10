@@ -737,6 +737,12 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
    * daté maintenant, et strictement après l'ancien, pour que l'appareil de
    * l'enfant reprenne la version du serveur à son prochain enregistrement.
    * `confirme: true` est exigé : la page confirme deux fois avant d'appeler.
+   * Depuis la tranche E2 (10/12/2026), une marque datée dit ce qui a été effacé :
+   * `effacements` = { tout: date } ou { competences: { CODE: date, … } }. L'appli
+   * réunit les réponses de deux copies qui ont divergé (reunirReponses, dans
+   * client/js/adaptatif.js) : sans cette marque, une copie restée ouverte
+   * rapporterait au serveur les réponses que le parent vient d'effacer. Le
+   * serveur l'écrit ; il ne la lit que pour y ajouter la suivante.
    */
   app.post('/api/parent/reinitialiser/:eleve', (req, res) => {
     const { competence, tout, confirme } = req.body ?? {};
@@ -747,6 +753,14 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     let p;
     try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
     const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : ''; // lu avant d'être remplacé
+    // Les marques d'effacement des compétences déjà réinitialisées, lues avant que p soit
+    // remplacé. Seules les dates (des textes) sont gardées : une marque abîmée n'est pas recopiée.
+    const toutEfface = typeof p.effacements?.tout === 'string' ? p.effacements.tout : null;
+    const marques = p.effacements?.competences;
+    const marquesDesCompetences = {};
+    if (marques && typeof marques === 'object' && !Array.isArray(marques)) {
+      for (const [code, date] of Object.entries(marques)) if (typeof date === 'string') marquesDesCompetences[code] = date;
+    }
     if (tout === true) {
       // Version 2 (tranche 7) : la physique repart de zéro elle aussi, et aucun
       // détour vers l'atelier n'est en attente. Ce qui a été gagné reste,
@@ -773,6 +787,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     let date = new Date().toISOString();
     if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
     p.modifieLe = date;
+    // La marque de cette réinitialisation. « Tout » couvre toutes les précédentes : une seule
+    // marque suffit. Une compétence s'ajoute à celles déjà réinitialisées, et à la marque
+    // « tout » s'il y en a une (elle protège encore de ce qui datait d'avant elle).
+    const marqueDeLaCompetence = { competences: { ...marquesDesCompetences, [competence]: date } };
+    p.effacements = tout === true ? { tout: date } : toutEfface ? { tout: toutEfface, ...marqueDeLaCompetence } : marqueDeLaCompetence;
     ecrireAtomique(chemin, JSON.stringify(p, null, 2));
     res.json({ ok: true, modifieLe: date });
   });

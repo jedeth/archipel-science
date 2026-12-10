@@ -28,7 +28,7 @@ Pourquoi pas dans `jeu-physique/src/` ? Parce que, sur le serveur, le dossier du
 | Le serveur (`olympiade/outils/journal-du-jeu.js`) | `'../../commun/journal.js'` | Node, sur le disque. Dans l'image Docker, le dossier est à `/app/commun`, à côté de `/app/olympiade`. |
 | La page du parent (`olympiade/client/js/…`) | `'../../../commun/journal.js'` | Le navigateur. Il ne peut pas remonter plus haut que la racine du site : il demande `/commun/journal.js`, et `serveur.js` sert à cette adresse les fichiers `.js` de ce dossier, sauf les essais, **seulement à qui est connecté**. |
 
-**Le cœur de l'engin** (`adaptatif.js`) suit les mêmes chemins. L'appli l'importe dans `olympiade/client/js/adaptatif.js` (`'../../../commun/adaptatif.js'`), qui le réexporte au reste de l'appli : le navigateur le demande à `/commun/adaptatif.js` (page de l'élève, page du parent), et Node le lit sur le disque (le serveur, `outils/compte.js`, les essais). Le jeu l'importera à la tranche E2, par Vite.
+**Le cœur de l'engin** (`adaptatif.js`) suit les mêmes chemins. L'appli l'importe dans `olympiade/client/js/adaptatif.js` (`'../../../commun/adaptatif.js'`), qui le réexporte au reste de l'appli : le navigateur le demande à `/commun/adaptatif.js` (page de l'élève, page du parent), et Node le lit sur le disque (le serveur, `outils/compte.js`, les essais). Depuis la tranche E2 (10/12/2026), le jeu l'importe aussi, par Vite : « Ma séance » (`jeu-physique/src/seance/seance.js` et `chez-l-hote.js`) tire ses exercices de vecteurs avec lui, et range les réponses dans la progression de l'appli au même format.
 
 ## Les règles à tenir ici
 
