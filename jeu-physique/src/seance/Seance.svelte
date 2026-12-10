@@ -136,8 +136,13 @@
     tirer();
   }
 
-  function encore() {
-    chezLHote.relancer().catch(() => {});
+  // « Encore une séance » : on renvoie ce qui attend, et si l'hôte ne répondait pas ou que la
+  // session a changé, on lui redemande qui joue (chez-l-hote.js). On attend sa réponse avant de
+  // tirer : la nouvelle séance part de la bonne progression. Pendant ce temps, l'écran d'attente.
+  async function encore() {
+    item = null;
+    fini = false;
+    await chezLHote.relancer().catch(() => {});
     commencer();
   }
 </script>

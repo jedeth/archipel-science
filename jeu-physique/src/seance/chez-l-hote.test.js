@@ -150,13 +150,43 @@ describe("quand rien ne s'enregistre", () => {
     expect(hote.fichiers.jerome).toEqual(avant);
   });
 
-  it("l'hôte ne répond pas : on joue sans rien enregistrer", async () => {
-    const hote = fauxHote();
+  it("l'hôte ne répond pas : on joue, et on lui redemande à chaque réponse ; s'il revient, les réponses partent (relecture de E2)", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 2; // l'ouverture, et le nouvel essai de la première réponse
+    const carnet = fauxCarnet();
+    const seance = await ouvrir(hote, { carnet });
+    expect(seance.etat).toBe(ETATS.INJOIGNABLE);
+    await seance.ranger(reponse("vec-milieu"));
+    expect(seance.etat).toBe(ETATS.INJOIGNABLE);
+    expect(ecritures(hote)).toEqual([]);
+    expect(carnet.donnees).toEqual({}, "le compte n'est pas connu : rien dans le carnet");
+    expect(seance.vue().competences["vec-milieu"].tentatives).toHaveLength(1);
+    // L'hôte répond de nouveau : la réponse suivante emporte aussi la première.
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+  });
+
+  it("l'hôte ne répond pas, puis « Encore une séance » : on lui redemande", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
     hote.pannes = 1;
     const seance = await ouvrir(hote);
     expect(seance.etat).toBe(ETATS.INJOIGNABLE);
-    await seance.ranger(reponse());
-    expect(ecritures(hote)).toEqual([]);
+    await seance.relancer();
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(seance.compte).toBe("come");
+  });
+
+  it("les réponses jouées sans personne de connecté, ou par un parent, ne sont jamais données à un enfant ensuite", async () => {
+    for (const connecte of [null, { identifiant: "jerome", role: "parent" }]) {
+      const hote = fauxHote({ connecte, fichiers: { come: progressionDeLAppli() } });
+      const seance = await ouvrir(hote);
+      await seance.ranger(reponse("vec-milieu"));
+      hote.connecte = { identifiant: "come", role: "eleve" };
+      await seance.relancer();
+      await seance.ranger(reponse("vec-somme"));
+      expect(hote.fichiers.come.historique.map((t) => t.gabarit), JSON.stringify(connecte)).toEqual(connecte === null ? ["dist-1", "vec-somme"] : ["dist-1"]);
+    }
   });
 
   it("une progression d'une forme inconnue n'est jamais écrite", async () => {
@@ -365,6 +395,64 @@ describe("le réseau tombe", () => {
   });
 });
 
+describe("la date et les effacements (relecture de E2)", () => {
+  it("la date envoyée ne recule jamais derrière celle de la version lue, même avec une horloge en retard", async () => {
+    const enAvance = { ...progressionDeLAppli(), modifieLe: "2099-01-01T00:00:00.000Z" };
+    const hote = fauxHote({ fichiers: { come: enAvance } });
+    const seance = await ouvrir(hote);
+    await seance.ranger(reponse("vec-milieu"));
+    await seance.ranger(reponse("vec-somme"));
+    const dates = ecritures(hote).map((e) => e.corps.modifieLe);
+    expect(dates[0] > "2099-01-01T00:00:00.000Z").toBe(true);
+    expect(dates[1] > dates[0]).toBe(true);
+  });
+
+  it("une réponse gardée, plus ancienne qu'une réinitialisation du parent, ne repart pas", async () => {
+    const carnet = fauxCarnet();
+    const vieilles = [reponse("vec-milieu"), reponse("vec-somme")].map(({ item, ...reste }) => ({ item: { gabarit: item.gabarit, coefficients: item.coefficients }, ...reste }));
+    carnet.setItem(cleDesReponses("come"), JSON.stringify(vieilles));
+    // Le parent a tout réinitialisé après ces réponses (le serveur laisse une marque datée).
+    const reinitialisee = { ...progressionDeLAppli(), competences: {}, historique: [], serie: 0, effacements: { tout: "2026-12-10T08:30:00.000Z" } };
+    const hote = fauxHote({ fichiers: { come: reinitialisee } });
+    const seance = await ouvrir(hote, { carnet });
+    expect(ecritures(hote)).toEqual([]);
+    expect(cleDesReponses("come") in carnet.donnees).toBe(false);
+    // Une réponse d'après la réinitialisation part, elle.
+    const neuve = { ...reponse("vec-point"), date: "2026-12-10T09:00:00.000Z" };
+    await seance.ranger(neuve);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["vec-point"]);
+    expect(hote.fichiers.come.effacements).toEqual({ tout: "2026-12-10T08:30:00.000Z" });
+  });
+
+  it("une compétence réinitialisée par le parent, ou une remise à neuf, écarte aussi ses vieilles réponses", async () => {
+    const vieilles = [reponse("vec-milieu"), reponse("vec-somme")].map(({ item, ...reste }) => ({ item: { gabarit: item.gabarit, coefficients: item.coefficients }, ...reste }));
+    for (const [marque, restent] of [[{ effacements: { competences: { "vec-milieu": "2026-12-10T08:30:00.000Z" } } }, ["dist-1", "vec-somme"]], [{ neuveDepuis: "2026-12-10T08:30:00.000Z" }, ["dist-1"]]]) {
+      const carnet = fauxCarnet({ [cleDesReponses("come")]: JSON.stringify(vieilles) });
+      const hote = fauxHote({ fichiers: { come: { ...progressionDeLAppli(), ...marque } } });
+      await ouvrir(hote, { carnet });
+      expect(hote.fichiers.come.historique.map((t) => t.gabarit), JSON.stringify(marque)).toEqual(restent);
+    }
+  });
+});
+
+describe("deux séances ouvertes sur le même appareil (relecture de E2)", () => {
+  it("l'une n'efface pas du carnet les réponses que l'autre n'a pas encore envoyées", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = fauxCarnet();
+    const premiere = await ouvrir(hote, { carnet });
+    const seconde = await ouvrir(hote, { carnet });
+    hote.pannes = 1;
+    await premiere.ranger(reponse("vec-milieu")); // pas de réseau : elle attend dans le carnet
+    expect(premiere.etat).toBe(ETATS.EN_ATTENTE);
+    await seconde.ranger(reponse("vec-somme")); // en ligne : elle part, et la seconde écrit le carnet
+    expect(JSON.parse(carnet.donnees[cleDesReponses("come")]).map((r) => r.item.gabarit)).toEqual(["vec-milieu"]);
+    // La première séance est fermée sans avoir renvoyé. La suivante emporte sa réponse.
+    await ouvrir(hote, { carnet });
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit).sort()).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+    expect(cleDesReponses("come") in carnet.donnees).toBe(false);
+  });
+});
+
 describe("la session change en cours de séance", () => {
   it("un autre enfant s'est connecté (403) : rien n'est écrit chez lui, les réponses restent gardées au nom du premier", async () => {
     const hote = fauxHote({ fichiers: { come: progressionDeLAppli(), saul: progressionDeLAppli() } });
@@ -446,6 +534,35 @@ describe("ce que l'écran dit", () => {
     }
     expect(messageDeLEtat(ETATS.SANS_HOTE)).toBe("Hors de l'appli de la famille, la séance se joue, mais rien n'est enregistré.");
     expect(messageDeLEtat(ETATS.PARENT)).toBe("Tu es connecté en parent : la séance se joue, rien n'est enregistré.");
+    // Relecture de E2 : chaque phrase dit vrai. Une réponse qui attend ne part pas « quand tu te
+    // reconnecteras », mais quand « Ma séance » s'ouvre de nouveau ; une attente n'est pas
+    // toujours un manque de réseau (un conflit, une panne de l'appli).
+    expect(messageDeLEtat(ETATS.EN_ATTENTE)).not.toMatch(/réseau/);
+    for (const etat of [ETATS.AUTRE_COMPTE, ETATS.DECONNECTE]) expect(messageDeLEtat(etat), etat).toMatch(/Ma séance/);
+    expect(messageDeLEtat(ETATS.INJOIGNABLE)).not.toMatch(/rien n'est enregistré/);
+  });
+
+  it("« Encore une séance » après une session expirée ou un autre compte : on redemande qui est connecté", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli(), saul: progressionDeLAppli() } });
+    const carnet = fauxCarnet();
+    const seance = await ouvrir(hote, { carnet });
+    hote.connecte = null;
+    await seance.ranger(reponse("vec-milieu"));
+    expect(seance.etat).toBe(ETATS.DECONNECTE);
+    hote.connecte = { identifiant: "come", role: "eleve" }; // Côme s'est reconnecté
+    await seance.relancer();
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu"]);
+    // Puis c'est Saul qui se connecte : la séance devient la sienne, celles de Côme restent à Côme.
+    hote.connecte = { identifiant: "saul", role: "eleve" };
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.AUTRE_COMPTE);
+    await seance.relancer();
+    expect(seance.compte).toBe("saul");
+    expect(seance.vue().historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+    await seance.ranger(reponse("vec-point"));
+    expect(hote.fichiers.saul.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-point"]);
+    expect(JSON.parse(carnet.donnees[cleDesReponses("come")]).map((r) => r.item.gabarit)).toEqual(["vec-somme"]);
   });
 
   it("prévient l'écran à chaque changement d'état", async () => {

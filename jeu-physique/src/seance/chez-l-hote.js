@@ -20,11 +20,25 @@
   RIEN NE SE PERD. Une réponse que l'hôte n'a pas encore acceptée attend dans une liste, écrite
   aussi dans le carnet du navigateur, AU NOM DU COMPTE (cleDesReponses). Elle repart à la réponse
   suivante, ou à la séance suivante. Une réponse déjà rangée chez l'hôte (son accusé s'est perdu
-  en route) se reconnaît à sa date et à son gabarit : elle n'est pas rangée deux fois.
+  en route) se reconnaît à sa date et à son gabarit : elle n'est pas rangée deux fois. Deux
+  séances ouvertes sur le même appareil n'effacent pas du carnet les réponses l'une de l'autre.
+  De son côté, l'appli réunit les réponses des deux copies quand elles ont divergé
+  (reunirReponses, dans olympiade/client/js/adaptatif.js, depuis la relecture de E2).
+
+  CE QUE LE PARENT A EFFACÉ NE REVIENT PAS. Quand le parent réinitialise tout ou une compétence,
+  le serveur laisse une marque datée dans la progression (« effacements ») ; une remise à neuf
+  du compte en laisse une aussi (« neuveDepuis »). Une réponse qui attendait, plus ancienne que
+  la marque, n'est pas envoyée : elle a été effacée avec les autres.
+
+  L'HÔTE NE RÉPOND PAS au moment d'ouvrir : on ne sait pas qui joue. La séance se joue, ses
+  réponses attendent en mémoire, et on redemande à l'hôte à chaque réponse : dès qu'il nomme un
+  élève, elles partent chez lui. « Encore une séance » redemande aussi, après une session
+  expirée ou un changement de compte.
 
   QUAND RIEN NE S'ENREGISTRE, la séance se joue quand même, et l'écran le dit (messageDeLEtat) :
-  sans hôte (l'APK), personne de connecté, un parent, un hôte qui ne répond pas, une progression
-  d'une forme que la séance ne connaît pas (mieux vaut ne rien écrire que l'abîmer).
+  sans hôte (l'APK), personne de connecté, un parent, une progression d'une forme que la séance
+  ne connaît pas (mieux vaut ne rien écrire que l'abîmer). Ces réponses ne sont données à
+  personne ensuite, même si un enfant se connecte.
 
   Logique pure : le réseau (chercher), le carnet, l'horloge sont passés en argument. La partie
   vivante est dans Seance.svelte. Vérifié par chez-l-hote.test.js.
@@ -42,7 +56,7 @@ export const ETATS = Object.freeze({
   SANS_HOTE: "sans-hote",       // le jeu tourne seul (l'APK) : rien n'est enregistré
   PERSONNE: "personne",         // personne n'est connecté chez l'hôte : rien n'est enregistré
   PARENT: "parent",             // un parent est connecté : rien n'est enregistré
-  INJOIGNABLE: "injoignable",   // l'hôte ne dit pas qui est connecté : rien n'est enregistré
+  INJOIGNABLE: "injoignable",   // l'hôte ne dit pas qui est connecté : on lui redemande à chaque réponse
   ILLISIBLE: "illisible",       // la progression a une forme inconnue : on n'y écrit pas
   AUTRE_COMPTE: "autre-compte", // la session est passée à un autre enfant : on n'écrit plus
   DECONNECTE: "deconnecte",     // la session a pris fin : on n'écrit plus
@@ -52,6 +66,9 @@ export const ETATS = Object.freeze({
 const GARDE = new Set([ETATS.ENREGISTRE, ETATS.EN_ATTENTE, ETATS.AUTRE_COMPTE, ETATS.DECONNECTE]);
 // Les états où l'on envoie à l'hôte.
 const ENVOIE = new Set([ETATS.ENREGISTRE, ETATS.EN_ATTENTE]);
+// Les états où « Encore une séance » redemande à l'hôte qui est connecté : ce qu'il répond a pu
+// changer (le réseau est revenu, l'enfant s'est reconnecté, un autre enfant s'est connecté).
+const REDEMANDE = new Set([ETATS.INJOIGNABLE, ETATS.PERSONNE, ETATS.DECONNECTE, ETATS.AUTRE_COMPTE, ETATS.ILLISIBLE]);
 
 // Les deux en-têtes de l'appli (olympiade/client/js/compte-de-la-page.js et stockage.js). Un
 // essai vérifie que le premier est bien le même des deux côtés.
@@ -79,11 +96,11 @@ const MESSAGES = Object.freeze({
   [ETATS.SANS_HOTE]: "Hors de l'appli de la famille, la séance se joue, mais rien n'est enregistré.",
   [ETATS.PERSONNE]: "Personne n'est connecté : la séance se joue, mais rien n'est enregistré.",
   [ETATS.PARENT]: "Tu es connecté en parent : la séance se joue, rien n'est enregistré.",
-  [ETATS.INJOIGNABLE]: "L'appli ne répond pas : la séance se joue, mais rien n'est enregistré.",
+  [ETATS.INJOIGNABLE]: "L'appli ne répond pas pour l'instant : la séance se joue, et tes réponses partiront si elle répond avant que tu quittes la page.",
   [ETATS.ILLISIBLE]: "Ta progression a une forme que le jeu ne connaît pas : la séance se joue, mais rien n'est enregistré.",
-  [ETATS.EN_ATTENTE]: "Pas de réseau pour l'instant : tes réponses sont gardées sur cet appareil, elles partiront plus tard.",
-  [ETATS.AUTRE_COMPTE]: "Un autre compte s'est connecté sur cet appareil : tes réponses sont gardées pour toi, elles partiront à ta prochaine séance.",
-  [ETATS.DECONNECTE]: "Ta session a pris fin : tes réponses sont gardées sur cet appareil, elles partiront quand tu te reconnecteras.",
+  [ETATS.EN_ATTENTE]: "Tes réponses n'ont pas encore pu partir : elles sont gardées sur cet appareil, et partiront plus tard.",
+  [ETATS.AUTRE_COMPTE]: "Un autre compte s'est connecté sur cet appareil : tes réponses sont gardées ici, à ton nom. Elles partiront quand tu rouvriras « Ma séance » sous ton nom.",
+  [ETATS.DECONNECTE]: "Ta session a pris fin : tes réponses sont gardées sur cet appareil. Elles partiront quand tu rouvriras « Ma séance » après t'être reconnecté.",
 });
 
 /*
@@ -133,11 +150,64 @@ function dejaRangee(p, r) {
 }
 
 /*
+  Cette réponse a-t-elle été effacée par le parent, ou par une remise à neuf du compte ?
+  Reçoit : la progression (telle que l'hôte l'a rendue), la réponse gardée.
+  Renvoie : vrai si la réponse est plus ancienne qu'une marque de la progression : « tout »
+            ou sa compétence dans « effacements » (écrits par la réinitialisation du serveur),
+            ou « neuveDepuis » (la remise à neuf). Les dates ISO se comparent comme du texte.
+            Une marque abîmée (pas un texte) ne compte pas.
+*/
+function effacee(p, r) {
+  const marques = estUnObjet(p.effacements) ? p.effacements : {};
+  const parCompetence = estUnObjet(marques.competences) && Object.hasOwn(marques.competences, r.item.gabarit) ? marques.competences[r.item.gabarit] : null;
+  return [marques.tout, parCompetence, p.neuveDepuis].some((marque) => typeof marque === "string" && r.date < marque);
+}
+
+// Vrai si la réponse n'a plus à partir : déjà rangée chez l'hôte, ou effacée depuis.
+function plusAEnvoyer(p, r) {
+  return dejaRangee(p, r) || effacee(p, r);
+}
+
+/*
   Range dans la progression les réponses qui n'y sont pas encore (elle est modifiée sur place).
   Reçoit : la progression, la liste des réponses gardées. Renvoie : rien.
 */
 function appliquer(p, reponses) {
-  for (const r of reponses) if (!dejaRangee(p, r)) rangerDans(p, r.item, r.jugement, r.tempsMs, r.date);
+  for (const r of reponses) if (!plusAEnvoyer(p, r)) rangerDans(p, r.item, r.jugement, r.tempsMs, r.date);
+}
+
+/*
+  Réunit deux listes de réponses gardées, sans doublon.
+  Reçoit : deux listes. Renvoie : une liste neuve, triée par date, où une réponse (même date,
+           même gabarit) n'apparaît qu'une fois, et qui en garde au plus REPONSES_GARDEES_AU_PLUS
+           (les plus récentes).
+*/
+function reunirLesListes(une, autre) {
+  const vues = new Set();
+  const reunie = [];
+  for (const r of [...une, ...autre]) {
+    const cle = `${r.date}|${r.item.gabarit}`;
+    if (vues.has(cle)) continue;
+    vues.add(cle);
+    reunie.push(r);
+  }
+  // Le tri du langage est « stable » : deux réponses de même date gardent leur ordre.
+  reunie.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return reunie.slice(-REPONSES_GARDEES_AU_PLUS);
+}
+
+/*
+  La date d'un envoi : l'instant présent, mais jamais avant la version qu'on remplace.
+  Reçoit : instant : l'heure de l'appareil, écrite en texte ; avant : la date de la version lue
+           ("" s'il n'y en a pas).
+  Renvoie : instant s'il est plus récent ; sinon, une milliseconde après « avant ». L'horloge
+            d'un téléphone peut retarder sur celle du serveur, qui date ses réinitialisations : la
+            progression ne doit jamais paraître plus vieille après une réponse qu'avant.
+*/
+function dateApres(instant, avant) {
+  const avantEnMs = Date.parse(avant);
+  if (!Number.isFinite(avantEnMs) || instant > avant) return instant;
+  return new Date(avantEnMs + 1).toISOString();
 }
 
 /*
@@ -153,7 +223,8 @@ function appliquer(p, reponses) {
                tirage de l'exercice suivant (une copie : la modifier ne change rien) ;
     ranger(r)  range une réponse { item, jugement, tempsMs, date } et l'envoie ; renvoie une
                promesse, tenue quand l'envoi est fini (réussi ou non) ;
-    relancer() renvoie ce qui attend (pour « Encore une séance ») ;
+    relancer() renvoie ce qui attend (pour « Encore une séance ») ; si l'hôte ne répondait pas,
+               si la session a pris fin ou changé de compte, lui redemande d'abord qui joue ;
     etat, compte : l'état, et le compte de l'élève (null s'il n'est pas connu).
   }
 */
@@ -196,12 +267,16 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     }
   }
 
-  // Écrit dans le carnet les réponses qui attendent, si cet état les garde.
+  // Écrit dans le carnet les réponses qui attendent, si cet état les garde. Celles qu'une autre
+  // séance ouverte sur cet appareil y a laissées restent, tant qu'elles ne sont pas chez l'hôte
+  // (d'après la dernière version lue) : on ne les efface pas en écrivant les nôtres.
   function ecrireLeCarnet() {
     if (compte === null || !GARDE.has(etat)) return;
+    const dAilleurs = lireLeCarnet(compte).filter((r) => base === null || !plusAEnvoyer(base, r));
+    const liste = reunirLesListes(dAilleurs, enAttente);
     try {
-      if (enAttente.length === 0) carnet.removeItem(cleDesReponses(compte));
-      else carnet.setItem(cleDesReponses(compte), JSON.stringify(enAttente));
+      if (liste.length === 0) carnet.removeItem(cleDesReponses(compte));
+      else carnet.setItem(cleDesReponses(compte), JSON.stringify(liste));
     } catch {
       // Un carnet plein ou refusé : les réponses restent en mémoire, et partiront quand même.
     }
@@ -249,7 +324,7 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
       // Les réponses qui partent : celles qui arriveront pendant l'envoi attendront le suivant.
       const parties = new Set(enAttente);
       const corps = vue();
-      corps.modifieLe = horloge();
+      corps.modifieLe = dateApres(horloge(), dateDeLaBase);
       let reponse;
       try {
         reponse = await demander(chercher, adresseProgression, {
@@ -278,8 +353,9 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
         }
         base = reponse.corps;
         dateDeLaBase = base.modifieLe ?? "";
-        // Une réponse déjà rangée chez l'hôte (son accusé s'était perdu) n'attend plus.
-        enAttente = enAttente.filter((r) => !dejaRangee(base, r));
+        // Une réponse déjà rangée chez l'hôte (son accusé s'était perdu), ou effacée depuis par le
+        // parent, n'attend plus.
+        enAttente = enAttente.filter((r) => !plusAEnvoyer(base, r));
         ecrireLeCarnet();
         conflits += 1;
         if (conflits >= ESSAIS_SUR_UN_CONFLIT) {
@@ -316,7 +392,17 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
   }
 
   // Demande qui est connecté, lit sa progression, et renvoie ce qui attendait dans le carnet.
+  // Sert aussi à redemander (voir REDEMANDE et ranger) : tout ce qu'on savait de l'hôte est oublié.
   async function ouvrirMaintenant() {
+    // Les réponses jouées avant qu'on sache qui joue (l'hôte ne répondait pas, ou ne s'était pas
+    // encore prononcé) : c'était bien le joueur de cette page, elles iront au compte que l'hôte
+    // nommera. Celles d'un compte connu sont déjà dans son carnet ; celles jouées sans personne
+    // de connecté, ou dans une progression illisible, ne vont à personne.
+    const sansCompte = compte === null && (etat === ETATS.INJOIGNABLE || etat === ETATS.OUVERTURE);
+    enAttente = sansCompte ? enAttente : [];
+    compte = null;
+    base = null;
+    dateDeLaBase = "";
     if (adresseCompte === null || adresseProgression === null) {
       changer(ETATS.SANS_HOTE);
       return etat;
@@ -341,17 +427,21 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
       return etat;
     }
     compte = qui.identifiant;
-    enAttente = lireLeCarnet(compte);
+    enAttente = reunirLesListes(lireLeCarnet(compte), enAttente);
     const lu = await lireLaBase();
     if (lu === "illisible") changer(ETATS.ILLISIBLE);
     else if (lu === "deconnecte") changer(ETATS.DECONNECTE);
     else if (lu === "panne") changer(ETATS.EN_ATTENTE);
     else {
+      // Ce qui est déjà chez l'hôte, ou que le parent a effacé depuis, ne part pas.
+      enAttente = enAttente.filter((r) => !plusAEnvoyer(base, r));
       // L'état d'abord : c'est lui qui dit que les réponses se gardent dans le carnet, et l'envoi
       // doit pouvoir effacer celles qui sont parties.
       changer(enAttente.length > 0 ? ETATS.EN_ATTENTE : ETATS.ENREGISTRE);
-      await envoyer();
     }
+    // Les réponses ont désormais un compte : elles vont dans son carnet (si cet état les garde).
+    ecrireLeCarnet();
+    if (lu === "lue") await envoyer();
     return etat;
   }
 
@@ -374,14 +464,15 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     enAttente.push(gardee);
     if (enAttente.length > REPONSES_GARDEES_AU_PLUS) enAttente.splice(0, enAttente.length - REPONSES_GARDEES_AU_PLUS);
     ecrireLeCarnet();
-    return enFile(synchroniser);
+    // Si l'hôte ne répondait pas, on lui redemande qui joue : s'il répond, tout part.
+    return enFile(() => (etat === ETATS.INJOIGNABLE ? ouvrirMaintenant() : synchroniser()));
   }
 
   return {
     ouvrir: () => enFile(ouvrirMaintenant),
     vue,
     ranger,
-    relancer: () => enFile(synchroniser),
+    relancer: () => enFile(() => (REDEMANDE.has(etat) ? ouvrirMaintenant() : synchroniser())),
     get etat() { return etat; },
     get compte() { return compte; },
   };
