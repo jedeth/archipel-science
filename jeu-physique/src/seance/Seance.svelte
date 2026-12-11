@@ -8,9 +8,15 @@
 
       <Seance auQuitter={…} />
 
-  TAPER : avec le clavier mathématique (../clavier/SaisieMath.svelte, tranche E2 bis du
-  10 décembre 2026) : les cases s'écrivent comme dans le cahier, avec un pavé de touches dessous.
-  CORRIGER : jugerDesChamps (../olympiade/gabarits.js), avec Giac. Une réponse illisible, une
+  RÉPONDRE, de l'une de trois façons que l'engin choisit d'après la compétence (item.facon,
+  tranche E3 du 11 décembre 2026, voir modes.js) :
+    les trous  on tape la réponse avec le clavier mathématique (../clavier/SaisieMath.svelte,
+               tranche E2 bis) : les cases s'écrivent comme dans le cahier, un pavé dessous ;
+    les tuiles on pose la réponse avec des tuiles (Tuiles.svelte) ;
+    la chasse  on choisit le calcul juste parmi quatre (Chasse.svelte).
+  Une ligne sous l'énoncé dit quoi faire pour les tuiles et la chasse.
+  CORRIGER : jugerDesChamps (../olympiade/gabarits.js), avec Giac, pour les trous ; jugerTuiles
+  et jugerChasse (modes.js), sans Giac, pour les tuiles et la chasse. Une réponse illisible, une
   valeur approchée (4,24 pour √18, depuis la tranche E2 ter du 11 décembre 2026) ou une panne de
   Giac ne sont pas enregistrées : l'élève corrige sa réponse, ou réessaie ; la phrase qui dit
   pourquoi vient de messageAReprendre (une case vide, une lettre, la valeur exacte à écrire).
@@ -25,6 +31,9 @@
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
+  import Tuiles from "./Tuiles.svelte";
+  import Chasse from "./Chasse.svelte";
+  import { jugerTuiles, jugerChasse } from "./modes.js";
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
@@ -71,6 +80,8 @@
   let fini = $state(false);
   let geste = $state(null);           // le geste à retravailler, au bilan
   let saisieX = $state(""), saisieY = $state(""), saisieN = $state("");
+  let poses = $state([null, null]);   // les tuiles posées dans les cases (leurs rangs), tranche E3
+  let choisie = $state(null);         // le calcul choisi dans la chasse (son rang), tranche E3
 
   let bilan = $derived(bilanDUneSerie(resultats));
 
@@ -90,6 +101,8 @@
     verdict = null;
     avertissement = null;
     saisieX = ""; saisieY = ""; saisieN = "";
+    poses = [null, null];
+    choisie = null;
     debut = Date.now();
   }
 
@@ -105,6 +118,8 @@
 
   let peutValider = $derived.by(() => {
     if (!item || verdict !== null || occupe) return false;
+    if (item.facon === "tuiles") return poses.every((p) => p !== null);
+    if (item.facon === "chasse") return choisie !== null;
     if (item.attendu.sorte === "couple") return saisieX.trim() !== "" && saisieY.trim() !== "";
     return saisieN.trim() !== "";
   });
@@ -117,8 +132,12 @@
     // de nouveau (role="alert"). Sans cela, la même phrase deux fois de suite ne se voyait pas
     // (relecture d'E2 ter, 11 décembre 2026).
     avertissement = null;
-    // Les cases donnent du LaTeX (« \frac72 ») : jugerDesChamps le traduit pour Giac.
-    const jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
+    // Les tuiles et la chasse se corrigent sans Giac (leurs réponses viennent des gabarits). Les
+    // cases donnent du LaTeX (« \frac72 ») : jugerDesChamps le traduit pour Giac.
+    let jugement;
+    if (item.facon === "tuiles") jugement = jugerTuiles(item, poses.map((rang) => item.tuiles[rang]));
+    else if (item.facon === "chasse") jugement = jugerChasse(item, choisie);
+    else jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
     occupe = false;
     // Ni une réponse illisible, ni une valeur approchée, ni une panne de Giac ne comptent : on dit
     // pourquoi (messageAReprendre rend la phrase, ou null pour une réponse juste ou fausse), et
@@ -130,7 +149,8 @@
     }
     avertissement = null;
     const juste = jugement.verdict === "juste";
-    verdict = { juste, erreur: jugement.erreur, message: jugement.erreur ? messageDe(item, jugement.erreur) : null };
+    // Le message : celui que la correction donne (la recopie de la chasse), sinon celui de l'erreur.
+    verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null) };
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste, erreur: jugement.erreur }];
     // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué.
     chezLHote.ranger({ item, jugement, tempsMs: Date.now() - debut, date: new Date().toISOString() }).catch(() => {});
@@ -196,14 +216,26 @@
       <p class="enonce">
         {#each morceaux(item.enonce) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}
       </p>
+      {#if item.facon === "tuiles"}
+        <p class="consigne">Touche les nombres de la réponse, dans l'ordre.</p>
+      {:else if item.facon === "chasse"}
+        <p class="consigne">Un seul de ces calculs est juste. Lequel ?</p>
+      {/if}
       <div class="corps">
         <div class="figure"><MiniRepere figure={item.figure} /></div>
         <div class="reponse">
-          <!-- Les cases, la ligne d'aide et le pavé (dont Valider). {#key item} : un exercice neuf a
-               des cases neuves (vides, modifiables, le curseur dans la première). -->
+          <!-- La façon de répondre : les tuiles, la chasse, ou les cases, la ligne d'aide et le pavé
+               (dont Valider). {#key item} : un exercice neuf a des cases neuves (vides,
+               modifiables, le curseur dans la première). -->
           {#key item}
-            <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
-              lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
+            {#if item.facon === "tuiles"}
+              <Tuiles tuiles={item.tuiles} bind:poses lectureSeule={verdict !== null} {peutValider} onvalider={valider} />
+            {:else if item.facon === "chasse"}
+              <Chasse propositions={item.propositions} bind:choisie apres={verdict !== null} {peutValider} onvalider={valider} />
+            {:else}
+              <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
+            {/if}
           {/key}
 
           {#if verdict !== null}
@@ -238,6 +270,7 @@
   .exercice, .bilan { max-width: 900px; width: 100%; margin: 0 auto; padding: 14px 16px 28px; box-sizing: border-box; display: grid; gap: 10px; }
   .gabarit { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--action); }
   .enonce { margin: 0; font-size: 17px; line-height: 1.5; }
+  .consigne { margin: 0; font-size: 15px; font-weight: 600; color: var(--encre-douce); }
   .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   /* Deux colonnes (la figure, la réponse) quand l'EXERCICE a la place, pas la fenêtre : sur un
      ordinateur, le jeu tient dans une colonne de la largeur d'un téléphone (app.css), où la
