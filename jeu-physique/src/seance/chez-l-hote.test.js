@@ -495,6 +495,44 @@ describe("la session change en cours de séance", () => {
   });
 });
 
+describe("la façon de répondre (tranche E3)", () => {
+  it("est gardée avec la réponse sur l'appareil, et rangée dans le mode de la réponse", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = fauxCarnet();
+    const seance = await ouvrir(hote, { carnet });
+    hote.pannes = 1;
+    const chasse = reponse("vec-milieu", "faux", "DEMI-VECTEUR");
+    chasse.item.facon = "chasse";
+    await seance.ranger(chasse);
+    const [gardee] = JSON.parse(carnet.donnees[cleDesReponses("come")]);
+    expect(gardee.item).toEqual({ gabarit: "vec-milieu", coefficients: chasse.item.coefficients, facon: "chasse" });
+    const tuiles = reponse("vec-somme");
+    tuiles.item.facon = "tuiles";
+    await seance.ranger(tuiles);
+    expect(hote.fichiers.come.competences["vec-milieu"].tentatives.map((t) => t.mode)).toEqual(["chasse"]);
+    expect(hote.fichiers.come.competences["vec-somme"].tentatives.map((t) => t.mode)).toEqual(["tuiles"]);
+  });
+
+  it("une réponse gardée par E2, sans façon, se range dans les trous : rien ne se perd au passage", async () => {
+    const ancienne = reponse("vec-milieu");
+    const gardees = [{ item: { gabarit: "vec-milieu", coefficients: ancienne.item.coefficients }, jugement: ancienne.jugement, tempsMs: 7000, date: ancienne.date }];
+    const carnet = fauxCarnet({ [cleDesReponses("come")]: JSON.stringify(gardees) });
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    await ouvrir(hote, { carnet });
+    expect(hote.fichiers.come.competences["vec-milieu"].tentatives.map((t) => t.mode)).toEqual(["trous"]);
+    expect(carnet.donnees).toEqual({});
+  });
+
+  it("une réponse gardée avec une façon inconnue est laissée de côté", async () => {
+    const abimee = reponse("vec-milieu");
+    const gardees = [{ item: { gabarit: "vec-milieu", coefficients: abimee.item.coefficients, facon: "qcm" }, jugement: abimee.jugement, tempsMs: 7000, date: abimee.date }];
+    const carnet = fauxCarnet({ [cleDesReponses("come")]: JSON.stringify(gardees) });
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    await ouvrir(hote, { carnet });
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+  });
+});
+
 describe("le carnet", () => {
   it("laisse de côté les réponses gardées abîmées, et envoie les bonnes", async () => {
     const bonne = reponse("vec-milieu");

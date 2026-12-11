@@ -15,8 +15,15 @@
   compétence a la même forme que chez l'appli (une fenêtre des dix dernières réponses), et elle
   est rangée dans la même progression : ce qui est travaillé ici compte là-bas, et l'inverse.
 
+  LA FAÇON DE RÉPONDRE (tranche E3, 11 décembre 2026). Chaque exercice tiré porte « facon » :
+  « trous » (les cases et le clavier), « tuiles » ou « chasse » (la chasse à l'erreur), choisie
+  par l'engin d'après la compétence (choisirLaFacon, dans modes.js), avec ses tuiles ou ses
+  quatre démarches déjà prêtes. Elle est écrite avec la réponse, dans le champ « mode » de
+  l'appli.
+
   CE QUI N'EST PAS ICI : la lecture et l'écriture chez l'hôte (chez-l-hote.js), l'écran
-  (Seance.svelte), la correction par Giac (jugerUneSaisie, dans ../olympiade/gabarits.js).
+  (Seance.svelte), la correction par Giac (jugerUneSaisie, dans ../olympiade/gabarits.js), les
+  tuiles et la chasse (modes.js).
 
   Logique pure : l'heure est passée en argument (« maintenant », « date »), le hasard aussi.
   Vérifié par seance.test.js.
@@ -24,10 +31,12 @@
 import { CONFIG, poidsCompetence, tirerPondere, gabaritsEspaces, dejaTire, enregistrerTentative } from "../../../commun/adaptatif.js";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
+import { FACONS, choisirLaFacon, preparerTuiles, preparerChasse } from "./modes.js";
 
 // Les neuf compétences de la séance : les gabarits de vecteurs qui admettent la saisie, dans
 // l'ordre du chapitre. Les trois autres (deux vecteurs égaux, colinéaires, points alignés) ne
-// se jouent qu'en QCM : ils viendront avec la chasse à l'erreur (tranche E3).
+// se jouent qu'en QCM : ils demandent une autre forme de réponse (taper le déterminant, écrire
+// le vecteur égal), dans une tranche à part (décidé par Jérôme le 11 décembre 2026, E3 § 9).
 // Object.freeze : la liste ne peut plus être changée, même par erreur.
 export const COMPETENCES_DE_LA_SEANCE = Object.freeze([
   "vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-milieu",
@@ -40,8 +49,9 @@ export const GABARITS_DE_LA_SEANCE = Object.freeze(COMPETENCES_DE_LA_SEANCE.map(
 // La version de la progression que la séance sait lire et écrire : celle de l'appli.
 export const VERSION_DE_LA_PROGRESSION = 2;
 
-// Le mode écrit dans la progression. L'appli appelle « trous » les exercices où l'on tape la
-// réponse : c'est ce que fait la séance. Les tuiles et la chasse à l'erreur viendront en E3.
+// Le mode écrit dans la progression quand l'exercice ne dit pas sa façon de répondre : « trous »,
+// le nom que l'appli donne aux exercices où l'on tape la réponse. C'est le cas des réponses
+// gardées sur l'appareil par la tranche E2, d'avant les tuiles et la chasse (tranche E3).
 export const MODE_ENREGISTRE = "trous";
 
 // Le code d'une réponse fausse dont l'erreur n'est pas connue, le même que chez l'appli. Il
@@ -134,17 +144,23 @@ export function itemNeuf(gabarit, p, hasard) {
   Reçoit : p          : la progression (elle n'est pas modifiée) ;
            hasard     : le hasard à graine de la séance ;
            maintenant : l'instant présent, en millisecondes (Date.now(), dans l'écran).
-  Renvoie : l'item. Trois temps :
+  Renvoie : l'item. Quatre temps :
     1. on écarte les gestes joués dans les cinq derniers exercices, s'il en reste (la séance
        MÉLANGE les gestes au lieu d'en répéter un) ;
     2. parmi ceux qui restent, on en tire un au poids : fragile, il pèse lourd ; maîtrisé, il
        pèse peu, puis de plus en plus avec les jours sans pratique (le rappel espacé) ;
-    3. on fabrique un exercice de ce geste, aux nombres neufs.
+    3. on fabrique un exercice de ce geste, aux nombres neufs ;
+    4. l'engin choisit la façon d'y répondre (item.facon), et on prépare ses tuiles
+       (item.tuiles) ou ses quatre démarches (item.propositions) (tranche E3).
 */
 export function tirerUnItem(p, hasard, maintenant) {
   const candidats = gabaritsEspaces(GABARITS_DE_LA_SEANCE, p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));
-  return itemNeuf(gabarit, p, hasard);
+  const item = itemNeuf(gabarit, p, hasard);
+  item.facon = choisirLaFacon(p, item, hasard);
+  if (item.facon === "tuiles") item.tuiles = preparerTuiles(item);
+  if (item.facon === "chasse") item.propositions = preparerChasse(item).propositions;
+  return item;
 }
 
 /*
@@ -156,8 +172,10 @@ export function tirerUnItem(p, hasard, maintenant) {
            date      : la date de la réponse, « 2026-12-10T08:00:00.000Z ».
   Renvoie : la progression.
   Lève une erreur, sans rien écrire, pour une réponse illisible ou une panne de Giac (on ne
-  compte pas contre l'élève une faute qui n'est pas la sienne), ou pour un exercice qui n'est
-  pas d'un des neuf gabarits.
+  compte pas contre l'élève une faute qui n'est pas la sienne), pour un exercice qui n'est pas
+  d'un des neuf gabarits, ou pour une façon de répondre inconnue.
+  La façon de répondre (item.facon) est écrite dans le champ « mode » de la réponse ; un
+  exercice qui n'en dit rien (une réponse gardée par la tranche E2) compte comme « trous ».
 */
 export function ranger(p, item, jugement, tempsMs, date) {
   if (jugement.verdict !== "juste" && jugement.verdict !== "faux") {
@@ -166,12 +184,16 @@ export function ranger(p, item, jugement, tempsMs, date) {
   if (!COMPETENCES_DE_LA_SEANCE.includes(item.gabarit)) {
     throw new TypeError(`ranger : « ${item.gabarit} » n'est pas une compétence de la séance`);
   }
+  const facon = item.facon ?? MODE_ENREGISTRE;
+  if (!FACONS.includes(facon)) {
+    throw new TypeError(`ranger : « ${facon} » n'est pas une façon de répondre de la séance`);
+  }
   // L'engin écrit « série + 1 » : sans série, cela ferait NaN.
   if (!Number.isInteger(p.serie)) p.serie = 0;
   const juste = jugement.verdict === "juste";
   return enregistrerTentative(
     p,
-    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit], mode: MODE_ENREGISTRE },
+    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit], mode: facon },
     { juste, code: juste ? null : jugement.erreur ?? CODE_INCONNU },
     // Un temps entier et jamais négatif, comme ceux de l'appli.
     Math.max(0, Math.round(tempsMs)),

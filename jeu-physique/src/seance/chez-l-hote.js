@@ -124,9 +124,10 @@ function copie(valeur) {
 /*
   Une réponse gardée peut-elle être rangée ?
   Reçoit : n'importe quoi (une entrée du carnet, ou ce que l'écran donne).
-  Renvoie : vrai si elle a la forme { item: { gabarit, coefficients }, jugement, tempsMs, date }
-            et si la ranger dans une progression neuve réussit (gabarit de la séance, verdict
-            juste ou faux, date qui existe). Une entrée abîmée du carnet est laissée de côté.
+  Renvoie : vrai si elle a la forme { item: { gabarit, coefficients, facon }, jugement, tempsMs,
+            date } (« facon » peut manquer : une réponse gardée par la tranche E2) et si la ranger
+            dans une progression neuve réussit (gabarit de la séance, verdict juste ou faux, date
+            qui existe, façon de répondre connue). Une entrée abîmée du carnet est laissée de côté.
 */
 function estUneReponseValable(r) {
   if (!estUnObjet(r) || !estUnObjet(r.item) || !estUnObjet(r.jugement) || !Number.isFinite(r.tempsMs)) return false;
@@ -447,15 +448,17 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
 
   /*
     Range une réponse, la garde, et l'envoie.
-    Reçoit : { item, jugement, tempsMs, date } : l'exercice joué (on n'en garde que le gabarit
-             et les nombres tirés), ce que la correction a rendu, le temps de réponse, la date.
+    Reçoit : { item, jugement, tempsMs, date } : l'exercice joué (on n'en garde que le gabarit,
+             les nombres tirés et la façon d'y répondre, « facon », depuis la tranche E3), ce
+             que la correction a rendu, le temps de réponse, la date.
     Renvoie : une promesse, tenue quand l'envoi est fini.
     Lève une erreur pour une réponse qui ne s'enregistre pas (illisible, panne de Giac) : l'écran
     ne doit pas en donner.
   */
   function ranger({ item, jugement, tempsMs, date }) {
     const gardee = {
-      item: { gabarit: item.gabarit, coefficients: item.coefficients },
+      // La façon de répondre n'est gardée que si l'exercice la dit (toujours, depuis E3).
+      item: { gabarit: item.gabarit, coefficients: item.coefficients, ...(item.facon === undefined ? {} : { facon: item.facon }) },
       jugement: { verdict: jugement.verdict, erreur: jugement.erreur ?? null },
       tempsMs,
       date,
