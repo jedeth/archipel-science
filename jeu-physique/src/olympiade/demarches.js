@@ -1,0 +1,181 @@
+/*
+  LES DÉMARCHES : UN CALCUL ÉCRIT, ET CE QU'IL VAUT
+  ================================================
+  La tranche E3 du recadrage (11 décembre 2026, conception dans
+  olympiade/docs/superpowers/specs/2026-12-10-e3-tuiles-chasse-design.md, § 4).
+
+  Dans « Ma séance », la chasse à l'erreur montre quatre CALCULS écrits avec les nombres de
+  l'énoncé, sans leur résultat : « (2 − 5 ; −3 − 1) », « (5 − 2 ; 1 − (−3)) »… L'élève juge la
+  méthode, pas l'arithmétique. Un seul de ces calculs est juste.
+
+  Un calcul montré qui ne vaudrait pas ce qu'on dit serait pire que rien. Alors chaque démarche
+  est écrite UNE SEULE FOIS, comme un petit arbre de calcul :
+
+      moins(nb(2), nb(5))          se lit « 2 − 5 »  et vaut −3
+      sur(plus(nb(5), nb(2)), nb(2))  « (5 + 2) / 2 »  et vaut 7/2
+
+  et ce même arbre donne à la fois ce qu'on montre (latexDUneExpression) et ce que ça vaut
+  (valeurDUneExpression). Les essais vérifient, sur cent exercices de chaque gabarit, que la
+  démarche juste vaut la bonne réponse et que chaque démarche fausse vaut l'erreur qu'elle
+  illustre (vecteurs.test.js) : l'écran ne peut pas mentir.
+
+  LES VALEURS sont calculées exactement, en fractions d'entiers (jamais en nombres à virgule),
+  et écrites comme les gabarits écrivent leurs réponses : « 7/2 », « −1 », « 3 », « sqrt(18) ».
+  On peut donc les comparer telles quelles aux réponses des gabarits.
+
+  Logique pure, sans écran : vérifiée par demarches.test.js.
+*/
+import { fraction, couple, nombre } from "./gabarits.js";
+
+// ---- Les briques d'une expression ----
+// Chacune est un petit objet : son opération (« op ») et ce sur quoi elle porte.
+export const nb = (n) => ({ op: "nb", n });                   // un nombre entier : 5, −3
+export const plus = (a, b) => ({ op: "plus", a, b });         // a + b
+export const moins = (a, b) => ({ op: "moins", a, b });       // a − b
+export const fois = (a, b) => ({ op: "fois", a, b });         // a × b
+export const sur = (a, b) => ({ op: "sur", a, b });           // a divisé par b, écrit en fraction
+export const racine = (a) => ({ op: "racine", a });           // √a
+export const carre = (a) => ({ op: "carre", a });             // a²
+export const absolu = (a) => ({ op: "absolu", a });           // |a|, la valeur absolue
+
+// Vrai pour une somme ou une différence : celles qu'il faut parfois mettre entre parenthèses.
+const estUneSomme = (e) => e.op === "plus" || e.op === "moins";
+
+/*
+  Écrit une expression en LaTeX (KaTeX la dessine).
+  Reçoit : e : l'expression ;
+           apresUnSigne : vrai quand l'expression suit une opération (« 1 − … », « 2 × … ») :
+                          un nombre négatif s'y écrit entre parenthèses, « 1 − (−3) ».
+  Renvoie : le texte LaTeX. En tête, un nombre négatif s'écrit sans parenthèses : « −3 − 1 ».
+*/
+function ecrire(e, apresUnSigne) {
+  switch (e.op) {
+    case "nb":
+      return e.n < 0 && apresUnSigne ? `(${e.n})` : `${e.n}`;
+    case "plus":
+      // La partie gauche garde la place de la somme ; la droite suit le signe +.
+      return `${ecrire(e.a, apresUnSigne)} + ${ecrire(e.b, true)}`;
+    case "moins":
+      // Ce qu'on soustrait est entre parenthèses si c'est une somme : 1 − (2 + 3).
+      return `${ecrire(e.a, apresUnSigne)} - ${estUneSomme(e.b) ? `(${ecrire(e.b, false)})` : ecrire(e.b, true)}`;
+    case "fois":
+      // Une somme multipliée est entre parenthèses, des deux côtés : 2 × (1 + 3), (1 − 3) × 2.
+      return `${estUneSomme(e.a) ? `(${ecrire(e.a, false)})` : ecrire(e.a, apresUnSigne)} \\times ${estUneSomme(e.b) ? `(${ecrire(e.b, false)})` : ecrire(e.b, true)}`;
+    case "sur":
+      // Le haut et le bas d'une fraction sont chacun « en tête ».
+      return `\\frac{${ecrire(e.a, false)}}{${ecrire(e.b, false)}}`;
+    case "racine":
+      return `\\sqrt{${ecrire(e.a, false)}}`;
+    case "carre":
+      // Seul un nombre positif s'élève au carré sans parenthèses : 3², mais (−3)² et (2 − 5)².
+      return e.a.op === "nb" && e.a.n >= 0 ? `${e.a.n}^{2}` : `(${ecrire(e.a, false)})^{2}`;
+    case "absolu":
+      return `\\left\\lvert ${ecrire(e.a, false)} \\right\\rvert`;
+    default:
+      throw new TypeError(`démarche : l'opération « ${e.op} » n'existe pas`);
+  }
+}
+
+/*
+  Le LaTeX d'une expression.
+  Reçoit : une expression. Renvoie : son texte LaTeX, « 1 - (-3) », « \frac{5 + 2}{2} ».
+*/
+export function latexDUneExpression(e) {
+  return ecrire(e, false);
+}
+
+// ---- Le calcul exact ----
+// Une valeur est une fraction { n, d } (d > 0, réduite), ou { racineDe: m } pour √m quand m
+// n'est pas un carré parfait. Avec une racine, on ne calcule plus rien : elle ne peut être que
+// tout en haut d'une démarche (la distance).
+
+// Le plus grand diviseur commun de deux entiers (algorithme d'Euclide).
+const pgcd = (a, b) => (b === 0 ? Math.abs(a) : pgcd(b, a % b));
+
+// Une fraction réduite, le signe en haut : rationnel(3, −6) → { n: −1, d: 2 }.
+function rationnel(n, d) {
+  if (d === 0) throw new TypeError("démarche : une division par zéro");
+  if (d < 0) { n = -n; d = -d; }
+  const g = pgcd(n, d) || 1;
+  // « + 0 » change un éventuel −0 en 0.
+  return { n: n / g + 0, d: d / g };
+}
+
+// Refuse une racine au milieu d'un calcul : on ne sait l'écrire exactement qu'en haut.
+function exigerUnRationnel(v) {
+  if (v.racineDe !== undefined) throw new TypeError("démarche : une racine ne peut pas entrer dans un calcul");
+  return v;
+}
+
+/*
+  Calcule une expression exactement.
+  Reçoit : une expression.
+  Renvoie : { n, d } (une fraction réduite) ou { racineDe: m } (une racine qui ne tombe pas juste).
+  Lève une TypeError pour ce qui ne se calcule pas exactement ici : un nombre qui n'est pas
+  entier, une division par zéro, la racine d'un nombre négatif ou d'une fraction, une racine
+  dans un calcul, une opération inconnue.
+*/
+function calculer(e) {
+  switch (e.op) {
+    case "nb":
+      if (!Number.isInteger(e.n)) throw new TypeError(`démarche : ${e.n} n'est pas un entier`);
+      return rationnel(e.n, 1);
+    case "plus": case "moins": case "fois": case "sur": {
+      const a = exigerUnRationnel(calculer(e.a)), b = exigerUnRationnel(calculer(e.b));
+      if (e.op === "plus") return rationnel(a.n * b.d + b.n * a.d, a.d * b.d);
+      if (e.op === "moins") return rationnel(a.n * b.d - b.n * a.d, a.d * b.d);
+      if (e.op === "fois") return rationnel(a.n * b.n, a.d * b.d);
+      return rationnel(a.n * b.d, a.d * b.n); // diviser, c'est multiplier par l'inverse
+    }
+    case "carre": {
+      const a = exigerUnRationnel(calculer(e.a));
+      return rationnel(a.n * a.n, a.d * a.d);
+    }
+    case "absolu": {
+      const a = exigerUnRationnel(calculer(e.a));
+      return rationnel(Math.abs(a.n), a.d);
+    }
+    case "racine": {
+      const a = exigerUnRationnel(calculer(e.a));
+      if (a.d !== 1 || a.n < 0) throw new TypeError("démarche : seule la racine d'un entier positif se calcule ici");
+      const r = Math.round(Math.sqrt(a.n));
+      return r * r === a.n ? rationnel(r, 1) : { racineDe: a.n };
+    }
+    default:
+      throw new TypeError(`démarche : l'opération « ${e.op} » n'existe pas`);
+  }
+}
+
+/*
+  La valeur exacte d'une expression, écrite comme les gabarits l'écrivent.
+  Reçoit : une expression.
+  Renvoie : « 7/2 », « -3 », « 0 », « sqrt(18) ».
+*/
+export function valeurDUneExpression(e) {
+  const v = calculer(e);
+  return v.racineDe !== undefined ? `sqrt(${v.racineDe})` : fraction(v.n, v.d);
+}
+
+// ---- Une démarche entière ----
+// Une démarche est la réponse d'un exercice écrite en calcul : { sorte: "couple", x, y } (deux
+// expressions) ou { sorte: "nombre", valeur } (une expression).
+
+/*
+  Le LaTeX d'une démarche.
+  Reçoit : une démarche. Renvoie : « \left(2 - 5\ ;\ -3 - 1\right) », ou le LaTeX du nombre.
+*/
+export function latexDUneDemarche(d) {
+  if (d.sorte === "couple") return `\\left(${latexDUneExpression(d.x)}\\ ;\\ ${latexDUneExpression(d.y)}\\right)`;
+  return latexDUneExpression(d.valeur);
+}
+
+/*
+  Ce que vaut une démarche.
+  Reçoit : une démarche.
+  Renvoie : une réponse de la forme de celles des gabarits, couple(…) ou nombre(…), qu'on
+            compare à l'attendu ou à une erreur par texteDe (gabarits.js).
+*/
+export function valeurDUneDemarche(d) {
+  if (d.sorte === "couple") return couple(valeurDUneExpression(d.x), valeurDUneExpression(d.y));
+  return nombre(valeurDUneExpression(d.valeur));
+}
