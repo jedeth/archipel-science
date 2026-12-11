@@ -157,7 +157,8 @@
     }
     avertissement = null;
     const juste = jugement.verdict === "juste";
-    // Le message : celui que la correction donne (la recopie de la chasse), sinon celui de l'erreur.
+    // Le message : celui que la correction donne (dans la chasse : la recopie, ou le message de chasse
+    // de l'erreur choisie, « Ce calcul fait… », tranche E4), sinon celui de l'erreur (« Tu as calculé… »).
     verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null) };
     verdictLe = performance.now();
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste, erreur: jugement.erreur }];

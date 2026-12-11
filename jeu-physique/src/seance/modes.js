@@ -239,16 +239,24 @@ export function chasseEligible(item) {
   Corrige le choix d'une démarche.
   Reçoit : item   : l'exercice, avec ses propositions (item.propositions, posées au tirage) ;
            indice : le rang de la démarche choisie.
-  Renvoie : { verdict: "juste", erreur: null } ; { verdict: "faux", erreur: code } pour une
-            erreur nommée ; { verdict: "faux", erreur: null, message: MESSAGE_RECOPIE } pour la
-            recopie (rangée « CALCUL »).
+  Renvoie : { verdict: "juste", erreur: null } ;
+            { verdict: "faux", erreur: code, message } pour une erreur nommée ;
+            { verdict: "faux", erreur: null, message: MESSAGE_RECOPIE } pour la recopie (rangée
+            « CALCUL »).
+  Le message d'une erreur nommée (tranche E4, point M4 laissé par E3) : l'élève a CHOISI ce
+  calcul, il ne l'a pas fait. Le message habituel lui dirait « Tu as calculé A − B » ; on prend
+  donc le message de chasse de l'erreur (« Ce calcul fait A − B… », écrit dans vecteurs.js) quand
+  elle en a un, et son message habituel sinon (il ne dit pas « tu »). La séance affiche ce
+  message en priorité (Seance.svelte) ; les cases et les tuiles gardent le leur (messageDe).
 */
 export function jugerChasse(item, indice) {
   const p = item.propositions?.[indice];
   if (!p) throw new TypeError(`chasse : pas de démarche n° ${indice}`);
   if (p.juste) return { verdict: "juste", erreur: null };
   if (p.recopie) return { verdict: "faux", erreur: null, message: MESSAGE_RECOPIE };
-  return { verdict: "faux", erreur: p.code };
+  // L'erreur de l'exercice qui porte ce code ; `?.` et `??` : sans elle, pas de message.
+  const erreur = (item.erreurs ?? []).find((e) => e.code === p.code);
+  return { verdict: "faux", erreur: p.code, message: erreur?.chasse ?? erreur?.message ?? null };
 }
 
 // ---- Le choix ----
