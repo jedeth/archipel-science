@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { enregistrerTentative } from '../../commun/adaptatif.js';
 import { creerProgression } from '../client/js/adaptatif.js';
-import { competencesDuGabarit, suiviDUneCompetence, faconVisee } from '../client/js/suivi.js';
+import { competencesDuGabarit, suiviDUneCompetence, faconVisee, jourEtMois, phrasesDuSuivi, bilanDesEtats, htmlDUneCompetence, bilanCompetence, courbeMaitrise } from '../client/js/suivi.js';
 
 const JOUR = 24 * 3600 * 1000;
 const HEURE = 3600 * 1000;
@@ -248,4 +248,82 @@ test('faconVisee : la règle de l’engin, puis une façon que la compétence ad
   const r = creerProgression();
   repondre(r, 'vec-milieu', [true, 'CALCUL', 'CALCUL'], 0);
   assert.equal(faconVisee(r, 'vec-milieu'), 'trous');                   // 1 sur 3 : sous la moitié
+});
+
+// ── Les phrases de la page (tâche 5) ─────────────────────────────────────────
+
+test('jourEtMois : le jour et le mois, à l’heure de Paris', () => {
+  assert.equal(jourEtMois('2026-12-12T08:00:00.000Z'), '12/12');
+  // 23 h 30 à Londres le 11, déjà le 12 à Paris : c'est Paris qui compte.
+  assert.equal(jourEtMois('2026-12-11T23:30:00.000Z'), '12/12');
+  assert.equal(jourEtMois('hier'), null);
+  assert.equal(jourEtMois(null), null);
+});
+
+test('phrasesDuSuivi : le mot de l’état et la phrase qui l’explique', () => {
+  const libelleDe = (code) => ({ SIGNE: 'A − B au lieu de B − A' })[code] ?? code;
+  const rappel = { date: '2026-12-18T08:00:00.000Z', jours: 5, reussi: true };
+  assert.deepEqual(phrasesDuSuivi({ etat: 'jamais-vue', raison: null, acquiseLe: null, dernierRappel: null }, libelleDe), { mot: 'jamais vue', classe: 'etat-jamais-vue', detail: '' });
+  assert.deepEqual(phrasesDuSuivi({ etat: 'en-cours', raison: null, acquiseLe: null, dernierRappel: null }, libelleDe), { mot: 'en cours', classe: 'etat-en-cours', detail: '' });
+  assert.deepEqual(phrasesDuSuivi({ etat: 'acquise', raison: null, acquiseLe: '2026-12-12T08:00:00.000Z', dernierRappel: rappel }, libelleDe),
+    { mot: 'acquise', classe: 'etat-acquise', detail: 'Acquise le 12/12. Dernier rappel : réussi le 18/12, après 5 jours sans la pratiquer.' });
+  // Acquise avant les 200 derniers exercices : pas de date, pas de phrase.
+  assert.equal(phrasesDuSuivi({ etat: 'acquise', raison: null, acquiseLe: null, dernierRappel: null }, libelleDe).detail, '');
+  assert.deepEqual(phrasesDuSuivi({ etat: 'a-revoir', raison: { sorte: 'sans-pratique', jours: 6 }, acquiseLe: '2026-12-12T08:00:00.000Z', dernierRappel: null }, libelleDe),
+    { mot: 'à revoir', classe: 'etat-a-revoir', detail: 'Pas pratiquée depuis 6 jours (acquise le 12/12).' });
+  assert.equal(phrasesDuSuivi({ etat: 'a-revoir', raison: { sorte: 'sans-pratique', jours: 4 }, acquiseLe: null, dernierRappel: null }, libelleDe).detail, 'Pas pratiquée depuis 4 jours.');
+  assert.equal(phrasesDuSuivi({ etat: 'a-revoir', raison: { sorte: 'maitrise-perdue', justes: 6, sur: 10, erreur: null }, acquiseLe: '2026-12-12T08:00:00.000Z', dernierRappel: { ...rappel, reussi: false } }, libelleDe).detail,
+    '6 justes sur les 10 dernières : la maîtrise s’est perdue (acquise le 12/12). Dernier rappel : raté le 18/12, après 5 jours sans la pratiquer.');
+  assert.equal(phrasesDuSuivi({ etat: 'a-revoir', raison: { sorte: 'maitrise-perdue', justes: 9, sur: 10, erreur: 'SIGNE' }, acquiseLe: null, dernierRappel: null }, libelleDe).detail,
+    'Une erreur nommée parmi les 5 dernières (A − B au lieu de B − A) : la maîtrise s’est perdue.');
+  assert.equal(phrasesDuSuivi({ etat: 'a-revoir', raison: { sorte: 'maitrise-perdue', justes: 1, sur: 10, erreur: null }, acquiseLe: null, dernierRappel: null }, libelleDe).detail,
+    '1 juste sur les 10 dernières : la maîtrise s’est perdue.');
+});
+
+test('bilanDesEtats : combien de compétences dans chaque état, avec les accords', () => {
+  const s = (etat) => ({ etat });
+  assert.equal(bilanDesEtats([s('acquise'), s('acquise'), s('acquise'), s('en-cours'), s('a-revoir'), s('jamais-vue')]), '3 acquises · 1 en cours · 1 à revoir · 1 jamais vue');
+  assert.equal(bilanDesEtats([s('acquise'), s('jamais-vue'), s('jamais-vue')]), '1 acquise · 0 en cours · 0 à revoir · 2 jamais vues');
+});
+
+test('htmlDUneCompetence : nom, état, chiffres, façon, phrase, erreurs, courbe ; rien du fichier ne devient une balise', () => {
+  const html = htmlDUneCompetence({
+    nom: 'Les coordonnées d’un vecteur',
+    suivi: { etat: 'acquise', raison: null, acquiseLe: '2026-12-12T08:00:00.000Z', dernierRappel: null },
+    bilan: { taux: 0.9, nbTentatives: 10, tempsMedian: 14, erreurs: { '<b>': 1, ECHANGE: 2 } }, // la moins fréquente d'abord : la page doit les trier
+    libelleDe: (code) => ({ ECHANGE: 'x et y échangés' })[code] ?? code,
+    facon: 'hasard',
+    courbe: '<svg class="courbe"></svg>',
+  });
+  assert.match(html, /class="competence-parent etat-acquise"/);
+  assert.match(html, /<span class="nom">Les coordonnées d’un vecteur<\/span><span class="mot-etat">acquise<\/span>/);
+  assert.match(html, /9 \/ 10 · 14 s en médiane · en ce moment : au hasard/);
+  assert.match(html, /Acquise le 12\/12\./);
+  // Les plus fréquentes d'abord ; le code inconnu, échappé.
+  assert.match(html, /x et y échangés × 2, &lt;b&gt; × 1/);
+  assert.doesNotMatch(html, /<b>/);
+  assert.match(html, /<svg class="courbe"><\/svg>/);
+  // Jamais vue : ni chiffres, ni courbe ; la façon n'est montrée que si on la donne.
+  const vide = htmlDUneCompetence({ nom: 'Le milieu', suivi: { etat: 'jamais-vue', raison: null, acquiseLe: null, dernierRappel: null }, bilan: { taux: 0, nbTentatives: 0, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, courbe: '<svg></svg>' });
+  assert.match(vide, /<span class="mot-etat">jamais vue<\/span>/);
+  assert.doesNotMatch(vide, /svg|en ce moment|chiffres/);
+  const algebre = htmlDUneCompetence({ nom: 'La distributivité', suivi: { etat: 'en-cours', raison: null, acquiseLe: null, dernierRappel: null }, bilan: { taux: 0.5, nbTentatives: 4, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, courbe: '' });
+  assert.match(algebre, /<p class="chiffres">2 \/ 4<\/p>/);
+  assert.doesNotMatch(algebre, /class="detail"|class="erreurs"/);
+  // Les noms des façons.
+  for (const [facon, nom] of [['trous', 'les cases'], ['tuiles', 'les tuiles'], ['chasse', 'la chasse']]) {
+    assert.match(htmlDUneCompetence({ nom: 'x', suivi: { etat: 'en-cours' }, bilan: { taux: 1, nbTentatives: 1, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, facon, courbe: '' }), new RegExp(`en ce moment : ${nom}<`));
+  }
+});
+
+test('bilanCompetence et courbeMaitrise : les exercices d’une autre famille, par la fonction des compétences', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', [true, 'DIFFERENCE', true], 0);
+  // Sans la fonction des vecteurs, le graphe de l'algèbre ne connaît pas « vec-somme » : rien.
+  assert.equal(bilanCompetence(p, 'vec-somme').nbItems, 0);
+  const b = bilanCompetence(p, 'vec-somme', VECTEURS);
+  assert.equal(b.nbItems, 3);
+  assert.deepEqual(b.erreurs, { DIFFERENCE: 1 });
+  assert.equal(b.nbTentatives, 3);
+  assert.equal(courbeMaitrise(p, 'vec-somme', undefined, VECTEURS).length, 3);
 });

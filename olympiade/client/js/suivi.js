@@ -65,22 +65,27 @@ export function mediane(valeurs) {
   return triees.length % 2 === 1 ? triees[milieu] : (triees[milieu - 1] + triees[milieu]) / 2;
 }
 
-/** Les items de l'historique qui entraînent une compétence, dans l'ordre où ils ont été joués. */
-function itemsDe(progression, code) {
-  return (progression.historique ?? []).filter((t) => competencesDuGabarit(t.gabarit).includes(code));
+/**
+ * Les items de l'historique qui entraînent une compétence, dans l'ordre où ils ont été joués.
+ * competencesDe dit quelles compétences un exercice fait travailler : le graphe de l'algèbre par
+ * défaut ; pour les vecteurs de « Ma séance » (tranche E4), l'exercice est sa propre compétence.
+ */
+function itemsDe(progression, code, competencesDe = competencesDuGabarit) {
+  return (progression.historique ?? []).filter((t) => typeof t?.gabarit === 'string' && competencesDe(t.gabarit).includes(code));
 }
 
 /**
  * Le bilan d'une compétence.
- * Reçoit : la progression et le code de la compétence.
+ * Reçoit : la progression, le code de la compétence, et (tranche E4) la fonction des compétences
+ * d'un exercice (celle du graphe de l'algèbre si on ne la donne pas).
  * Renvoie : { taux, maitrisee, nbTentatives } tels que l'engin les voit (sur
  * la fenêtre glissante), plus, sur l'historique : nbItems, la répartition des
  * erreurs par code (une erreur sans code compte comme CALCUL) et le temps
  * médian en secondes entières (null s'il n'y a aucun item).
  */
-export function bilanCompetence(progression, code) {
+export function bilanCompetence(progression, code, competencesDe = competencesDuGabarit) {
   const { taux, maitrisee, nbTentatives } = etatCompetence(progression, code);
-  const items = itemsDe(progression, code);
+  const items = itemsDe(progression, code, competencesDe);
   const erreurs = {};
   for (const t of items) {
     if (t.juste) continue;
@@ -95,11 +100,12 @@ export function bilanCompetence(progression, code) {
  * La courbe de maîtrise : pour chaque item de la compétence, le taux de
  * réussite sur les dix derniers (la taille de la fenêtre de l'engin). C'est
  * ce que la page parent dessine pour voir si ça monte.
- * Reçoit : la progression, le code, et la taille de fenêtre.
+ * Reçoit : la progression, le code, la taille de fenêtre, et (tranche E4) la fonction des
+ *          compétences d'un exercice (celle du graphe de l'algèbre si on ne la donne pas).
  * Renvoie : [{ date, taux }], dans l'ordre des dates.
  */
-export function courbeMaitrise(progression, code, fenetre = CONFIG.TAILLE_FENETRE) {
-  const items = itemsDe(progression, code).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+export function courbeMaitrise(progression, code, fenetre = CONFIG.TAILLE_FENETRE, competencesDe = competencesDuGabarit) {
+  const items = itemsDe(progression, code, competencesDe).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
   return items.map((t, i) => {
     const tranche = items.slice(Math.max(0, i - fenetre + 1), i + 1);
     return { date: t.date, taux: tranche.filter((x) => x.juste).length / tranche.length };
@@ -248,6 +254,104 @@ const HASARD_INUTILE = { choisir() { throw new Error('faconVisee : le hasard ne 
 export function faconVisee(progression, code, admises = MODES) {
   if (etatCompetence(progression, code).maitrisee) return 'hasard';
   return modeAdmis(admises, modeSouhaite(progression, [code], HASARD_INUTILE));
+}
+
+// ── Les phrases de la page (tranche E4) ──────────────────────────────────────
+
+// Le mot de chaque état, tel que la page l'écrit.
+const MOTS_DES_ETATS = { 'jamais-vue': 'jamais vue', 'en-cours': 'en cours', acquise: 'acquise', 'a-revoir': 'à revoir' };
+// Le nom de chaque façon de répondre, tel que la page l'écrit après « en ce moment : ».
+export const NOMS_DES_FACONS = { trous: 'les cases', tuiles: 'les tuiles', chasse: 'la chasse', hasard: 'au hasard' };
+
+// Le jour et le mois d'une date, toujours à l'heure de Paris (là où vit la famille), quelle que
+// soit l'heure de la machine qui calcule.
+const JOUR_ET_MOIS = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Paris' });
+
+/**
+ * Le jour et le mois d'une date : « 12/12 ».
+ * Reçoit : une date écrite (« 2026-12-12T08:00:00.000Z »). Renvoie : « 12/12 », ou null si elle
+ * ne se lit pas.
+ */
+export function jourEtMois(iso) {
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? JOUR_ET_MOIS.format(new Date(ms)) : null;
+}
+
+/** « 1 jour », « 5 jours » : le nombre et le mot, accordé. */
+function nombreEt(n, singulier, pluriel) {
+  return `${n} ${n > 1 ? pluriel : singulier}`;
+}
+
+/**
+ * Ce que la page écrit d'un suivi (conception E4, § 1).
+ * Reçoit : un suivi (ce que rend suiviDUneCompetence), et la fonction qui donne le libellé d'une
+ *          erreur à partir de son code.
+ * Renvoie : { mot, classe, detail } : le mot de l'état (« à revoir »), la classe CSS qui le
+ * colore (« etat-a-revoir »), et la phrase qui l'explique, en texte simple (vide s'il n'y a rien
+ * à dire). C'est à celui qui l'écrit dans la page de l'échapper.
+ */
+export function phrasesDuSuivi(suivi, libelleDe) {
+  const date = jourEtMois(suivi.acquiseLe);
+  const morceaux = [];
+  if (suivi.etat === 'acquise' && date) morceaux.push(`Acquise le ${date}.`);
+  if (suivi.etat === 'a-revoir') {
+    const r = suivi.raison;
+    const pourquoi = r.sorte === 'sans-pratique'
+      ? `Pas pratiquée depuis ${nombreEt(r.jours, 'jour', 'jours')}`
+      : r.erreur
+        ? `Une erreur nommée parmi les ${CONFIG.FENETRE_SANS_ERREUR} dernières (${libelleDe(r.erreur)}) : la maîtrise s’est perdue`
+        : `${nombreEt(r.justes, 'juste', 'justes')} sur les ${r.sur} dernières : la maîtrise s’est perdue`;
+    morceaux.push(`${pourquoi}${date ? ` (acquise le ${date})` : ''}.`);
+  }
+  const rappel = suivi.dernierRappel;
+  if (rappel) {
+    morceaux.push(`Dernier rappel : ${rappel.reussi ? 'réussi' : 'raté'} le ${jourEtMois(rappel.date)}, après ${nombreEt(rappel.jours, 'jour', 'jours')} sans la pratiquer.`);
+  }
+  return { mot: MOTS_DES_ETATS[suivi.etat], classe: `etat-${suivi.etat}`, detail: morceaux.join(' ') };
+}
+
+/**
+ * Le bilan d'une liste de compétences, en haut de la section : combien dans chaque état.
+ * Reçoit : des suivis. Renvoie : « 3 acquises · 4 en cours · 1 à revoir · 1 jamais vue ».
+ */
+export function bilanDesEtats(suivis) {
+  const combien = (etat) => suivis.filter((s) => s.etat === etat).length;
+  return [
+    nombreEt(combien('acquise'), 'acquise', 'acquises'),
+    `${combien('en-cours')} en cours`,
+    `${combien('a-revoir')} à revoir`,
+    nombreEt(combien('jamais-vue'), 'jamais vue', 'jamais vues'),
+  ].join(' · ');
+}
+
+/**
+ * Le HTML d'une compétence dans la page du parent : son nom et son état, ses chiffres (justes
+ * sur la fenêtre, temps médian, façon visée), la phrase de son état, ses erreurs nommées (les
+ * plus fréquentes d'abord) et sa courbe.
+ * Reçoit : { nom, suivi, bilan, libelleDe, facon, courbe } : le nom de la compétence ; son suivi
+ *          (suiviDUneCompetence) ; son bilan (bilanCompetence) ; la fonction des libellés
+ *          d'erreurs ; la façon visée (faconVisee), ou rien pour ne pas la montrer ; la courbe,
+ *          déjà en SVG (dessinerCourbe).
+ * Renvoie : une chaîne HTML. Tout texte qui peut venir d'un fichier (un code d'erreur inconnu,
+ * par exemple) est échappé : rien de ce qui est dans la progression ne devient une balise.
+ * Une compétence jamais vue n'a ni chiffres ni courbe.
+ */
+export function htmlDUneCompetence({ nom, suivi, bilan, libelleDe, facon = null, courbe = '' }) {
+  const p = phrasesDuSuivi(suivi, libelleDe);
+  let html = `<div class="competence-parent ${p.classe}"><div class="ligne"><span class="nom">${echapperHtml(nom)}</span><span class="mot-etat">${p.mot}</span></div>`;
+  if (suivi.etat !== 'jamais-vue') {
+    // Les réussites sur la fenêtre de l'engin, pas un pourcentage abstrait.
+    const chiffres = [bilan.nbTentatives === 0 ? 'pas encore' : `${Math.round(bilan.taux * bilan.nbTentatives)} / ${bilan.nbTentatives}`];
+    if (bilan.tempsMedian !== null) chiffres.push(`${bilan.tempsMedian} s en médiane`);
+    if (facon) chiffres.push(`en ce moment : ${NOMS_DES_FACONS[facon]}`);
+    html += `<p class="chiffres">${chiffres.join(' · ')}</p>`;
+  }
+  if (p.detail) html += `<p class="detail">${echapperHtml(p.detail)}</p>`;
+  // Les erreurs les plus fréquentes d'abord : c'est ce qu'on travaille.
+  const erreurs = Object.entries(bilan.erreurs).sort((a, b) => b[1] - a[1]).map(([code, n]) => `${echapperHtml(libelleDe(code))} × ${n}`).join(', ');
+  if (erreurs) html += `<p class="erreurs">${erreurs}</p>`;
+  if (suivi.etat !== 'jamais-vue') html += courbe;
+  return `${html}</div>`;
 }
 
 /**
