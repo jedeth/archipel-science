@@ -151,13 +151,13 @@ reste un script du banc.
 
 ## Points mineurs consignés
 
-1. **À trancher avec Jérôme — l'Olympiade et la case vide (M2).** Un appui sur a/b allume Valider ;
+1. **Tranché le 11/12 (tranche E2 ter, son registre) — l'Olympiade et la case vide (M2).** Un appui sur a/b allume Valider ;
    valider une fraction vide donne « Non » et « Une case est restée vide. », et le point est perdu.
    Avant le clavier, une case vide ne se validait pas. Conforme au plan, mais contraire à l'esprit
    « l'élève ne perd rien ». Piste : dans l'Olympiade, une case vide (seulement elle) ne compte pas
    et laisse corriger, comme dans la séance. De même, « Écris-la autrement. » invite à réessayer
    alors que le verdict de l'Olympiade est définitif.
-2. **À trancher avec Jérôme — la tolérance (M9, d'avant E2 bis).** `jugerUneSaisie` admet un écart de
+2. **Tranché le 11/12 (tranche E2 ter, son registre) — la tolérance (M9, d'avant E2 bis).** `jugerUneSaisie` admet un écart de
    10⁻⁹ : « 4,242640687 » (dix chiffres de calculatrice) est jugé juste pour √18, alors que l'énoncé
    demande la valeur exacte. Le pavé a une touche « , » et l'ancienne aide « pas 4,24 » est partie.
 3. M7 : le signe √ tapé comme un caractère (Option+V sur un Mac, ou collé) donne `\surd41`,

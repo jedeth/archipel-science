@@ -10,9 +10,10 @@
 
   TAPER : avec le clavier mathématique (../clavier/SaisieMath.svelte, tranche E2 bis du
   10 décembre 2026) : les cases s'écrivent comme dans le cahier, avec un pavé de touches dessous.
-  CORRIGER : jugerDesChamps (../olympiade/gabarits.js), avec Giac. Une réponse illisible ou une
-  panne de Giac ne sont pas enregistrées : l'élève corrige sa réponse, ou réessaie ; une réponse
-  illisible dit pourquoi (une case vide, une lettre).
+  CORRIGER : jugerDesChamps (../olympiade/gabarits.js), avec Giac. Une réponse illisible, une
+  valeur approchée (4,24 pour √18, depuis la tranche E2 ter du 11 décembre 2026) ou une panne de
+  Giac ne sont pas enregistrées : l'élève corrige sa réponse, ou réessaie ; la phrase qui dit
+  pourquoi vient de messageAReprendre (une case vide, une lettre, la valeur exacte à écrire).
   RETENIR : chaque réponse est rangée dans la progression de l'appli de la famille, quand elle a
   ouvert le jeu (chez-l-hote.js). Sinon, la séance se joue quand même, et un bandeau le dit.
 -->
@@ -24,7 +25,7 @@
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
-  import { jugerDesChamps, messageDIllisible, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
+  import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
 
@@ -111,16 +112,20 @@
   async function valider() {
     if (!peutValider) return;
     occupe = true;
+    // La phrase d'avant s'efface pendant la correction, puis revient si la réponse est encore à
+    // reprendre : l'élève voit que Valider a bien relu sa réponse, et un lecteur d'écran la lit
+    // de nouveau (role="alert"). Sans cela, la même phrase deux fois de suite ne se voyait pas
+    // (relecture d'E2 ter, 11 décembre 2026).
+    avertissement = null;
     // Les cases donnent du LaTeX (« \frac72 ») : jugerDesChamps le traduit pour Giac.
     const jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
     occupe = false;
-    // Ni une réponse illisible ni une panne de Giac ne comptent : on le dit, et l'élève reprend.
-    if (jugement.verdict === "illisible") {
-      avertissement = messageDIllisible(jugement.raison);
-      return;
-    }
-    if (jugement.verdict === "panne") {
-      avertissement = "Je n'arrive pas à corriger pour l'instant. Réessaie dans un moment.";
+    // Ni une réponse illisible, ni une valeur approchée, ni une panne de Giac ne comptent : on dit
+    // pourquoi (messageAReprendre rend la phrase, ou null pour une réponse juste ou fausse), et
+    // l'élève reprend.
+    const aReprendre = messageAReprendre(jugement);
+    if (aReprendre !== null) {
+      avertissement = aReprendre;
       return;
     }
     avertissement = null;
