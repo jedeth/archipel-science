@@ -7,7 +7,9 @@
       d'autre : pas d'étape fantôme dans etapes.js ;
     - les fonctions de lecture font ce qu'elles disent, sur des exemples qu'on peut relire ;
     - les talons (talons.js, 11/12/2026) entrent dans la carte, marqués, et aucune étape de la
-      carte du jeu ne les touche ; le contrôle voit un talon qu'une étape toucherait.
+      carte du jeu ne les touche ; le contrôle voit un talon qu'une étape toucherait ;
+    - les 27 niveaux changés par les audits (11/12/2026) ;
+    - les avertissements : la liste EXACTE des inversions de niveau connues.
 */
 import { describe, it, expect } from "vitest";
 import { LIGNES } from "../carte/episodes.js";
@@ -19,7 +21,7 @@ import { TALONS_MATHS, TALONS_PHYSIQUE, TALONS_CHIMIE } from "./talons.js";
 import { DOMAINES } from "./vocabulaire.js";
 import {
   LISTE, NOTIONS, notion, notionsDeLEtape, etapesDeLaNotion, voisinesDeLEtape, avantTout,
-  pontsDeLaNotion, controler,
+  pontsDeLaNotion, controler, avertir,
 } from "./notions.js";
 
 const etapesDuJeu = LIGNES.flatMap((l) => l.episodes.map((e) => e.id));
@@ -147,5 +149,111 @@ describe("les talons", () => {
       delete ETAPES["etape-factice"];
     }
     expect(controler()).toEqual([]);
+  });
+});
+
+describe("les niveaux changés par les audits (11/12/2026)", () => {
+  // Les déplacements proposés par les trois audits et acceptés par Jérôme : seul le cycle
+  // change, jamais la clé. 3 en maths du lycée, 8 en physique-chimie du lycée, 16 en prépa.
+  const DEPLACEMENTS = {
+    "somme-suite-geometrique": "1re", "integration-numerique": "Tle", regression: "Tle",
+    "savon-amphiphile": "1re", rendement: "1re", "distillation-fractionnee": "1re",
+    "geometrie-des-molecules": "1re", "loi-de-vitesse": "Tle", "mecanisme-reactionnel": "Tle",
+    "conservation-du-debit": "Tle", bernoulli: "Tle",
+    permutations: "U1", "espace-euclidien": "U1", series: "U1", "convergence-absolue": "U1",
+    "theoreme-spectral-svd": "U2", "diagramme-de-phases": "U1", "facteur-de-boltzmann": "U1",
+    "entropie-statistique": "U1", "loi-de-faraday": "U1", laser: "U2", "corps-noir": "U2",
+    "eliminations-additions": "U1", "carbonyle-organomagnesiens": "U1",
+    "strategie-de-synthese": "U1", "orbitales-frontieres": "U2", "courbes-courant-potentiel": "U2",
+  };
+
+  it("les 27 notions déplacées ont leur nouveau cycle", () => {
+    expect(Object.keys(DEPLACEMENTS)).toHaveLength(27);
+    const ecarts = Object.entries(DEPLACEMENTS).filter(([cle, cycle]) => notion(cle)?.cycle !== cycle);
+    expect(ecarts).toEqual([]);
+  });
+
+  it("les niveaux d'énergie restent en terminale, avec le photon qu'ils supposent", () => {
+    // L'audit proposait la première ; Jérôme a gardé la terminale (le photon y est).
+    expect(notion("niveaux-d-energie").cycle).toBe("Tle");
+    expect(notion("niveaux-d-energie").avant).toContain("photon");
+    expect(notion("photon").cycle).toBe("Tle");
+  });
+});
+
+describe("les avertissements : les inversions de niveau", () => {
+  /*
+    Une inversion : une notion qui suppose (« avant ») une notion d'un cycle plus avancé
+    qu'elle. Ce n'est pas un défaut (le jeu fait jouer tôt des notions tardives, et c'est
+    voulu), mais l'idée « le niveau, c'est l'endroit où l'on coupe » les rend gênantes.
+    Décision de Jérôme du 11/12/2026 : on ne change pas la carte maintenant ; on les corrige
+    en phase 3 du chantier de cartographie (les liens), chacune avec lui.
+
+    Cette liste est EXACTE, dans l'ordre de la carte. Si l'essai échoue :
+      - une ligne en plus dans avertir() : une inversion NOUVELLE vient d'entrer. La corriger,
+        ou, si Jérôme la garde, l'ajouter ici ;
+      - une ligne en moins : une inversion a été corrigée. La rayer d'ici.
+  */
+  const INVERSIONS_CONNUES = [
+    "somme-1-a-n (C4) suppose suite-arithmetique (1re)",
+    "dichotomie-numerique (2de) suppose continuite-tvi (Tle)",
+    "force-vecteur (C4) suppose somme-vecteurs (2de)",
+    "son-milieu (C3) suppose onde-propagation (2de)",
+    "systeme-solaire-echelle (C3) suppose ordres-de-grandeur (C4)",
+    "masse-volumique (C3) suppose grandeur-quotient (C4)",
+    "temperature (C2) suppose nombres-negatifs (C3)",
+    "effet-joule (C4) suppose travail-chaleur (1re)",
+    "theoreme-de-gauss (U1) suppose green-stokes (U3)",
+    "theoreme-d-ampere (U1) suppose integrale-curviligne (U2)",
+    "lumiere-sort-des-equations (U2) suppose edp (U3)",
+    "equation-de-schrodinger (U2) suppose edp (U3)",
+    "heisenberg (U2) suppose transformee-fourier (U3)",
+    "analyse-spectrale (U2) suppose transformee-fourier (U3)",
+    "test-de-flamme (C4) suppose spectres-de-raies (2de)",
+    "orbitales-atomiques (U1) suppose fonction-d-onde (U2)",
+    "volume-molaire (1re) suppose thermique-gaz-parfait (Tle)",
+    "precipitation (U1) suppose constante-d-equilibre (U2)",
+    "complexes (U1) suppose constante-d-equilibre (U2)",
+    "aromaticite (U2) suppose mesomerie-huckel (U3)",
+    "energie-de-liaison (Tle) suppose energie-relativiste (U2)",
+    "fission (2de) suppose energie-de-liaison (Tle)",
+    "fusion (2de) suppose energie-de-liaison (Tle)",
+    "rmn (U1) suppose spin (U3)",
+    "empilements-compacts (U1) suppose reseau-cristallin (U2)",
+    "diviser-pour-regner (1re) suppose recursivite (Tle)",
+    "du-transistor-a-la-puce (Tle) suppose transistor (U3)",
+    "ligne-de-commande (2de) suppose systeme-d-exploitation (1re)",
+    "routage (C4) suppose graphes (Tle)",
+    "http (C4) suppose client-serveur-ports (2de)",
+    "plus-proche-voisin (C4) suppose milieu-distance-repere (2de)",
+    "capteur-ultrasons (C4) suppose vitesse-du-son (Tle)",
+    "indicateurs (1re) suppose agregats (Tle)",
+  ];
+
+  it("avertir() rend exactement les 33 inversions connues, dans l'ordre de la carte", () => {
+    expect(avertir()).toEqual(INVERSIONS_CONNUES);
+  });
+
+  it("une inversion n'est pas un défaut : le contrôle reste vide", () => {
+    expect(avertir().length).toBeGreaterThan(0);
+    expect(controler()).toEqual([]);
+  });
+
+  it("voit aussitôt une inversion nouvelle, talons compris", () => {
+    // Le temps de l'essai, un talon de seconde suppose les primitives (terminale).
+    const avant = notion("isoler-une-variable").avant;
+    try {
+      avant.push("primitives");
+      expect(avertir()).toContain("isoler-une-variable (2de) suppose primitives (Tle)");
+      expect(avertir()).toHaveLength(34);
+    } finally {
+      avant.pop();
+    }
+    expect(avertir()).toEqual(INVERSIONS_CONNUES);
+  });
+
+  it("une notion qui suppose une notion du même cycle n'est pas une inversion", () => {
+    // Les niveaux d'énergie (Tle) supposent le photon (Tle) : rien à signaler.
+    expect(avertir().filter((l) => l.startsWith("niveaux-d-energie "))).toEqual([]);
   });
 });

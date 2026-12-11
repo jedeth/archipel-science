@@ -13,7 +13,9 @@
                               (décision du 4 décembre 2026, COLLEGE-ET-LYCEE.md § 6) ;
     avantTout(cle)            toutes les notions à avoir rencontrées avant, de proche en proche ;
     pontsDeLaNotion(cle)      les ponts qui partent d'une notion ;
-    controler()               la liste des défauts de la carte, vide si tout va bien.
+    controler()               la liste des défauts de la carte, vide si tout va bien ;
+    avertir()                 la liste des avertissements : ce qui n'est pas un défaut, mais
+                              qu'il faut voir (les inversions de niveau, 11/12/2026).
   Chaque notion porte sa SORTE de brique (objet, operation, loi, instrument), lue dans la table
   à part sortes.js (phase 0 de CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md, décidée le 11/12/2026).
   Les TALONS (talons.js) sont des notions des programmes qui n'ont pas encore d'étape : ils
@@ -224,4 +226,28 @@ export function controler() {
   }
 
   return defauts;
+}
+
+/*
+  Les avertissements de la carte : ce qui n'est pas un défaut, mais qu'il faut voir.
+  Une seule sorte pour l'instant, les INVERSIONS DE NIVEAU : une notion qui suppose (« avant »)
+  une notion d'un cycle plus avancé qu'elle, dans l'ordre de CYCLES (vocabulaire.js). Exemple :
+  la température (C2) suppose les nombres négatifs (C3), à cause de −5 °C.
+  Ce n'est pas un défaut : le cycle vise le programme, il ne ferme rien (NOTIONS.md § 3). Mais
+  l'idée « le niveau, c'est l'endroit où l'on coupe » (CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md)
+  les rend gênantes. Décision de Jérôme du 11/12/2026 : les voir toutes, ne pas en laisser
+  entrer de nouvelle sans le savoir (notions.test.js connaît la liste exacte), et les corriger
+  au fil de la phase 3 (les liens), chacune avec lui.
+  Renvoie : ["clé (cycle) suppose clé (cycle)", …], dans l'ordre de la carte, talons compris.
+*/
+export function avertir() {
+  const rang = Object.fromEntries(CYCLES.map((c, i) => [c.cle, i]));   // C2 → 0, C3 → 1, …, U3 → 9
+  const avertissements = [];
+  for (const n of LISTE) {
+    for (const a of n.avant) {
+      const prealable = NOTIONS[a];
+      if (prealable && rang[prealable.cycle] > rang[n.cycle]) avertissements.push(`${n.cle} (${n.cycle}) suppose ${a} (${prealable.cycle})`);
+    }
+  }
+  return avertissements;
 }
