@@ -9,6 +9,7 @@ import {
   COMPETENCES_DE_LA_SEANCE, GABARITS_DE_LA_SEANCE, progressionNeuve, estLisible,
   tirerUnItem, itemNeuf, ranger, gesteARetravailler, seanceConvient,
 } from "./seance.js";
+import { FACONS, preparerTuiles, preparerChasse, tuilesEligibles, chasseEligible } from "./modes.js";
 
 // Un instant fixe, pour que les essais ne dépendent pas de l'horloge.
 const MAINTENANT = Date.parse("2026-12-10T08:00:00.000Z");
@@ -88,6 +89,10 @@ describe("le tirage d'un exercice", () => {
       expect(COMPETENCES_DE_LA_SEANCE).toContain(item.gabarit);
       expect(item.mode).toBe("saisie");
       expect(item.coefficients).toBeTruthy();
+      // Une progression neuve : on répond dans les cases (tranche E3).
+      expect(item.facon).toBe("trous");
+      expect(item.tuiles).toBeUndefined();
+      expect(item.propositions).toBeUndefined();
     }
   });
 
@@ -160,6 +165,54 @@ describe("le tirage d'un exercice", () => {
   });
 });
 
+describe("la façon de répondre (tranche E3)", () => {
+  // Une progression où chacune des neuf compétences a ces réponses.
+  const partout = (reponses) => {
+    const p = progressionNeuve();
+    for (const code of COMPETENCES_DE_LA_SEANCE) p.competences[code] = { tentatives: reponses.map((r) => tentative(r === true, DATE, r === true ? null : r)) };
+    return p;
+  };
+
+  it("une compétence en progrès (60 %) : les tuiles, prêtes ; la distance, les trous", () => {
+    const h = creerHasard(7), p = partout([true, true, true, "ERREUR", "ERREUR"]);
+    const vues = new Set();
+    for (let i = 0; i < 60; i++) {
+      const item = tirerUnItem(p, h, MAINTENANT);
+      const attendue = tuilesEligibles(item) ? "tuiles" : "trous";
+      expect(item.facon, item.gabarit).toBe(attendue);
+      if (attendue === "tuiles") expect(item.tuiles).toEqual(preparerTuiles(item));
+      else expect(item.tuiles).toBeUndefined();
+      expect(item.propositions).toBeUndefined();
+      vues.add(item.facon);
+    }
+    expect([...vues].sort()).toEqual(["trous", "tuiles"]);
+  });
+
+  it("proche de la maîtrise (80 %) : la chasse, ses quatre démarches prêtes", () => {
+    const h = creerHasard(8), p = partout([true, true, true, true, "ERREUR"]);
+    let chasses = 0;
+    for (let i = 0; i < 60; i++) {
+      const item = tirerUnItem(p, h, MAINTENANT);
+      if (chasseEligible(item)) {
+        chasses++;
+        expect(item.facon).toBe("chasse");
+        expect(item.propositions).toEqual(preparerChasse(item).propositions);
+        expect(item.tuiles).toBeUndefined();
+      } else {
+        expect(["tuiles", "trous"]).toContain(item.facon);
+      }
+    }
+    expect(chasses).toBeGreaterThan(40);
+  });
+
+  it("maîtrisée : l'une des trois, au hasard de la séance, et la même séance pour la même graine", () => {
+    const maitrisee = Array.from({ length: 10 }, () => true);
+    const jouer = (graine) => { const h = creerHasard(graine), p = partout(maitrisee); return Array.from({ length: 30 }, () => tirerUnItem(p, h, MAINTENANT).facon); };
+    expect(new Set(jouer(3))).toEqual(new Set(FACONS));
+    expect(jouer(3)).toEqual(jouer(3));
+  });
+});
+
 describe("le rangement d'une réponse", () => {
   const item = fabriquerItem(GABARIT_VECTEUR["vec-milieu"], 12, "saisie");
 
@@ -169,6 +222,21 @@ describe("le rangement d'une réponse", () => {
     expect(p.competences["vec-milieu"].tentatives).toEqual([{ juste: true, code: null, temps: 8123, mode: "trous", date: DATE, forme: "nue" }]);
     expect(p.historique).toEqual([{ gabarit: "vec-milieu", coefficients: item.coefficients, juste: true, code: null, temps: 8123, date: DATE, forme: "nue" }]);
     expect(p.serie).toBe(1);
+  });
+
+  it("écrit la façon de répondre dans le mode de la réponse ; « trous » quand elle manque (tranche E3)", () => {
+    const p = progressionNeuve();
+    ranger(p, { ...item, facon: "tuiles" }, { verdict: "juste", erreur: null }, 5000, DATE);
+    ranger(p, { ...item, facon: "chasse" }, { verdict: "faux", erreur: "DEMI-VECTEUR" }, 5000, DATE);
+    ranger(p, { ...item, facon: "trous" }, { verdict: "juste", erreur: null }, 5000, DATE);
+    ranger(p, item, { verdict: "juste", erreur: null }, 5000, DATE);
+    expect(p.competences["vec-milieu"].tentatives.map((t) => t.mode)).toEqual(["tuiles", "chasse", "trous", "trous"]);
+  });
+
+  it("refuse une façon de répondre inconnue, sans rien écrire", () => {
+    const p = progressionNeuve();
+    expect(() => ranger(p, { ...item, facon: "qcm" }, { verdict: "juste", erreur: null }, 5000, DATE)).toThrow(TypeError);
+    expect(p.historique).toEqual([]);
   });
 
   it("garde le nom d'une erreur connue, et écrit CALCUL pour une erreur inconnue", () => {
