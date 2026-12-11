@@ -17,7 +17,7 @@
   et ce même arbre donne à la fois ce qu'on montre (latexDUneExpression) et ce que ça vaut
   (valeurDUneExpression). Les essais vérifient, sur cent exercices de chaque gabarit, que la
   démarche juste vaut la bonne réponse et que chaque démarche fausse vaut l'erreur qu'elle
-  illustre (vecteurs.test.js) : l'écran ne peut pas mentir.
+  illustre (vecteurs-demarches.test.js) : l'écran ne peut pas mentir.
 
   LES VALEURS sont calculées exactement, en fractions d'entiers (jamais en nombres à virgule),
   et écrites comme les gabarits écrivent leurs réponses : « 7/2 », « −1 », « 3 », « sqrt(18) ».
@@ -38,7 +38,9 @@ export const racine = (a) => ({ op: "racine", a });           // √a
 export const carre = (a) => ({ op: "carre", a });             // a²
 export const absolu = (a) => ({ op: "absolu", a });           // |a|, la valeur absolue
 
-// Vrai pour une somme ou une différence : celles qu'il faut parfois mettre entre parenthèses.
+// estUneSomme(e)
+// Reçoit : une expression. Renvoie : vrai pour une somme ou une différence, celles qu'il faut
+// mettre entre parenthèses sous un moins ou dans un produit (« 2 × (1 + 3) »).
 const estUneSomme = (e) => e.op === "plus" || e.op === "moins";
 
 /*
@@ -89,10 +91,17 @@ export function latexDUneExpression(e) {
 // n'est pas un carré parfait. Avec une racine, on ne calcule plus rien : elle ne peut être que
 // tout en haut d'une démarche (la distance).
 
-// Le plus grand diviseur commun de deux entiers (algorithme d'Euclide).
+// pgcd(a, b)
+// Reçoit : deux entiers. Renvoie : leur plus grand diviseur commun, positif (algorithme
+// d'Euclide : on remplace (a, b) par (b, reste de a par b) jusqu'à un reste nul).
 const pgcd = (a, b) => (b === 0 ? Math.abs(a) : pgcd(b, a % b));
 
-// Une fraction réduite, le signe en haut : rationnel(3, −6) → { n: −1, d: 2 }.
+/*
+  rationnel(n, d)
+  Reçoit : un numérateur et un dénominateur entiers.
+  Renvoie : la fraction réduite { n, d }, le signe en haut et d > 0 : rationnel(3, −6) →
+            { n: −1, d: 2 }. Lève une erreur pour un dénominateur nul.
+*/
 function rationnel(n, d) {
   if (d === 0) throw new TypeError("démarche : une division par zéro");
   if (d < 0) { n = -n; d = -d; }
@@ -101,7 +110,12 @@ function rationnel(n, d) {
   return { n: n / g + 0, d: d / g };
 }
 
-// Refuse une racine au milieu d'un calcul : on ne sait l'écrire exactement qu'en haut.
+/*
+  exigerUnRationnel(v)
+  Reçoit : une valeur, fraction { n, d } ou racine { racineDe }.
+  Renvoie : la même valeur si c'est une fraction ; lève une erreur pour une racine, qu'on ne
+            sait écrire exactement qu'en haut d'une démarche, pas au milieu d'un calcul.
+*/
 function exigerUnRationnel(v) {
   if (v.racineDe !== undefined) throw new TypeError("démarche : une racine ne peut pas entrer dans un calcul");
   return v;

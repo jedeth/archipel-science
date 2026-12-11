@@ -35,6 +35,19 @@ describe("les démarches des neuf gabarits de la séance", () => {
     });
   }
 
+  it("les phrases sous les calculs écrivent un nombre négatif avec le signe moins (−2), jamais le trait d'union (-2)", () => {
+    // Relecture d'E3 (M5) : le produit disait « -2 ajouté au lieu d'être multiplié. ».
+    for (const id of COMPETENCES_DE_LA_SEANCE) {
+      const g = GABARIT_VECTEUR[id];
+      for (let i = 1; i <= 100; i++) {
+        const d = g.demarches(fabriquerItem(g, i * 7919, "saisie").coefficients);
+        for (const [code, demarche] of Object.entries(d)) {
+          expect(demarche.pourquoi ?? demarche.nom, `${id} ${i} ${code}`).not.toMatch(/-\d/);
+        }
+      }
+    }
+  });
+
   it("l'exemple de la conception (§ 4) : AB avec A(5 ; 1) et B(2 ; −3)", () => {
     const d = GABARIT_VECTEUR["vec-coordonnees"].demarches({ A: { x: 5, y: 1 }, B: { x: 2, y: -3 } });
     expect(latexDUneDemarche(d.juste.expression)).toBe("\\left(2 - 5\\ ;\\ -3 - 1\\right)");

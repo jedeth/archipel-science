@@ -124,6 +124,14 @@
     return saisieN.trim() !== "";
   });
 
+  // LE DOUBLE APPUI (relecture d'E3, constat I2). Aux tuiles, « Suivant » apparaît presque à la
+  // place de Valider : deux touchers rapides validaient puis passaient aussitôt à l'exercice
+  // suivant, et l'élève ne voyait jamais la correction d'une réponse fausse (reproduit au banc).
+  // « Suivant » ne répond donc qu'un peu après le verdict : 600 millisecondes, moins qu'il n'en
+  // faut pour lire le premier mot.
+  const DELAI_AVANT_SUIVANT_MS = 600;
+  let verdictLe = 0;   // l'instant du dernier verdict (performance.now(), en millisecondes)
+
   async function valider() {
     if (!peutValider) return;
     occupe = true;
@@ -151,12 +159,15 @@
     const juste = jugement.verdict === "juste";
     // Le message : celui que la correction donne (la recopie de la chasse), sinon celui de l'erreur.
     verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null) };
+    verdictLe = performance.now();
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste, erreur: jugement.erreur }];
     // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué.
     chezLHote.ranger({ item, jugement, tempsMs: Date.now() - debut, date: new Date().toISOString() }).catch(() => {});
   }
 
   function suivant() {
+    // Un toucher arrivé trop tôt après le verdict est le second d'un double appui : ignoré.
+    if (performance.now() - verdictLe < DELAI_AVANT_SUIVANT_MS) return;
     if (rang + 1 >= EXERCICES_PAR_SEANCE) {
       fini = true;
       geste = gesteARetravailler(resultats, chezLHote.vue(), Date.now());

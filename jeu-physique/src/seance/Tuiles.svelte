@@ -28,12 +28,23 @@
   */
   let { tuiles, poses = $bindable([null, null]), lectureSeule = false, peutValider = false, onvalider } = $props();
 
-  // Le LaTeX d'une valeur, comme dans une case du clavier (« -7/2 » → −7/2 en fraction).
+  // latexDeLaValeur(valeur)
+  // Reçoit : une valeur écrite comme les gabarits l'écrivent (« -7/2 »).
+  // Renvoie : son LaTeX, comme dans une case du clavier (−7/2 en vraie fraction).
   const latexDeLaValeur = (valeur) => latexDe(nombre(valeur));
-  // Ce qu'un lecteur d'écran dit d'une valeur : « -7/2 » → « moins 7 sur 2 ».
+  // dire(valeur)
+  // Reçoit : une valeur (« -7/2 »). Renvoie : ce qu'un lecteur d'écran en dit (« moins 7 sur 2 »).
   const dire = (valeur) => valeur.replace(/^-/, "moins ").replace("/", " sur ");
+  // La case que remplira la prochaine tuile : la première vide (-1 si les deux sont pleines).
+  // Elle a la bordure des boutons : l'élève voit où va son prochain toucher.
+  let prochaine = $derived(poses.indexOf(null));
 
-  // Pose une tuile dans la première case vide (rien si les deux sont pleines).
+  /*
+    poser(rang)
+    Reçoit : le rang d'une tuile dans le paquet.
+    Renvoie : rien ; pose la tuile dans la première case vide. Rien ne se passe après la
+              correction, pour une tuile déjà posée, ou si les deux cases sont pleines.
+  */
   function poser(rang) {
     if (lectureSeule || poses.includes(rang)) return;
     const libre = poses.indexOf(null);
@@ -41,7 +52,11 @@
     poses = poses.map((p, k) => (k === libre ? rang : p));
   }
 
-  // Vide une case : sa tuile redevient libre.
+  /*
+    vider(k)
+    Reçoit : le rang de la case (0 pour x, 1 pour y).
+    Renvoie : rien ; vide la case, et sa tuile redevient libre (sauf après la correction).
+  */
   function vider(k) {
     if (lectureSeule) return;
     poses = poses.map((p, j) => (j === k ? null : p));
@@ -53,8 +68,9 @@
     <span class="signe">(</span>
     {#each [0, 1] as k (k)}
       {#if k === 1}<span class="signe">;</span>{/if}
-      <button type="button" class="case" class:pleine={poses[k] !== null} class:lecture-seule={lectureSeule}
-        aria-label={`${k === 0 ? "L'abscisse" : "L'ordonnée"} : ${poses[k] === null ? "vide" : dire(tuiles[poses[k]]) + (lectureSeule ? "" : ", toucher pour l'enlever")}`}
+      <button type="button" class="case" class:pleine={poses[k] !== null} class:prochaine={!lectureSeule && k === prochaine}
+        class:lecture-seule={lectureSeule}
+        aria-label={`${k === 0 ? "L'abscisse" : "L'ordonnée"} : ${poses[k] === null ? (!lectureSeule && k === prochaine ? "vide, la prochaine tuile s'y pose" : "vide") : dire(tuiles[poses[k]]) + (lectureSeule ? "" : ", toucher pour l'enlever")}`}
         disabled={lectureSeule || poses[k] === null} onclick={() => vider(k)}>
         {#if poses[k] !== null}<Formule latex={latexDeLaValeur(tuiles[poses[k]])} />{/if}
       </button>
@@ -86,6 +102,8 @@
   }
   .case:disabled { color: var(--encre); opacity: 1; }
   .case.pleine:not(:disabled) { border-color: var(--action); }
+  /* La case qui recevra la prochaine tuile : bordure des boutons, en pointillés. */
+  .case.prochaine { border-color: var(--action); border-style: dashed; }
   .case.lecture-seule { border-style: dashed; }
   /* Trois tuiles par rangée, de la taille des touches du pavé. */
   .paquet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

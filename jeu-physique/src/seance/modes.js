@@ -143,8 +143,11 @@ export function jugerTuiles(item, [x, y]) {
 
 // ---- La chasse à l'erreur ----
 
-// Les nombres de l'énoncé, là où ils sont rangés dans les coefficients d'un exercice :
-// { A: { x: 5, y: 1 }, k: 2 } → [["A", "x"], ["A", "y"], ["k"]].
+/*
+  nombresDeLEnonce(coefficients)
+  Reçoit : les coefficients d'un exercice (les nombres tirés), { A: { x: 5, y: 1 }, k: 2 }.
+  Renvoie : le chemin de chacun de ses nombres, dans l'ordre : [["A", "x"], ["A", "y"], ["k"]].
+*/
 function nombresDeLEnonce(coefficients) {
   const chemins = [];
   for (const [cle, valeur] of Object.entries(coefficients)) {
@@ -154,7 +157,12 @@ function nombresDeLEnonce(coefficients) {
   return chemins;
 }
 
-// Une copie des coefficients où un nombre (désigné par son chemin) est décalé de « pas ».
+/*
+  avecUnNombreDecale(coefficients, chemin, pas)
+  Reçoit : les coefficients d'un exercice, le chemin d'un de ses nombres (["A", "y"]) et un
+           décalage (+1 ou −1).
+  Renvoie : une copie des coefficients où ce nombre est décalé ; l'original ne change pas.
+*/
 function avecUnNombreDecale(coefficients, chemin, pas) {
   const copie = structuredClone(coefficients);
   if (chemin.length === 1) copie[chemin[0]] += pas;
@@ -168,7 +176,7 @@ function avecUnNombreDecale(coefficients, chemin, pas) {
   Renvoie : { propositions, nbNommees }. Chaque proposition est
               { latex, valeur, juste, code, recopie, note } :
               latex   le calcul montré, sans son résultat ;
-              valeur  ce qu'il vaut (pour les essais : jamais montré avant la réponse) ;
+              valeur  ce qu'il vaut (pour les essais et le tri des doublons : jamais montré) ;
               juste   vrai pour la bonne démarche ;
               code    le code de l'erreur qu'elle illustre, ou null ;
               recopie vrai pour la bonne démarche avec un nombre de l'énoncé mal recopié ;

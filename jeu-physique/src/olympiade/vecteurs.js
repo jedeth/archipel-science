@@ -112,8 +112,9 @@ export const GABARITS_VECTEURS = [
     id: "vec-produit", nom: "Le produit d'un vecteur par un nombre", notion: "produit-vecteur-reel", modes: ["qcm", "saisie"],
     demarches({ u, k }) {
       return {
-        juste: { expression: enCouple(fois(nb(k), nb(u.x)), fois(nb(k), nb(u.y))), pourquoi: `chaque coordonnée multipliée par ${k}.` },
-        AJOUT: { expression: enCouple(plus(nb(u.x), nb(k)), plus(nb(u.y), nb(k))), nom: `${k} ajouté au lieu d'être multiplié.` },
+        // String(k).replace : « −2 » avec le vrai signe moins, pas le trait d'union « -2 ».
+        juste: { expression: enCouple(fois(nb(k), nb(u.x)), fois(nb(k), nb(u.y))), pourquoi: `chaque coordonnée multipliée par ${String(k).replace("-", "−")}.` },
+        AJOUT: { expression: enCouple(plus(nb(u.x), nb(k)), plus(nb(u.y), nb(k))), nom: `${String(k).replace("-", "−")} ajouté au lieu d'être multiplié.` },
         "UNE-SEULE": { expression: enCouple(fois(nb(k), nb(u.x)), nb(u.y)), nom: "seule la première coordonnée multipliée." },
         SIGNE: { expression: enCouple(fois(nb(-k), nb(u.x)), fois(nb(-k), nb(u.y))), nom: "le signe du nombre oublié." },
       };
