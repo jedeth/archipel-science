@@ -31,8 +31,11 @@ test('la page du parent porte la section « Ma séance », sous le résumé et a
 });
 
 test('parent.js ne lit que ce qui est servi : ses voisins et commun/, jamais les fichiers du jeu', () => {
-  const imports = [...lire('../client/js/parent.js').matchAll(/^import .* from '([^']+)';/gm)].map((m) => m[1]);
+  // [\s\S]*? : n'importe quels caractères, retours à la ligne compris, le moins possible. Un import
+  // écrit sur plusieurs lignes (celui de suivi.js) doit être vu lui aussi (relecture d'E4, M2).
+  const imports = [...lire('../client/js/parent.js').matchAll(/^import\s[\s\S]*?\sfrom\s+'([^']+)';/gm)].map((m) => m[1]);
   assert.ok(imports.length > 5);
+  assert.ok(imports.includes('./suivi.js'), 'l’import de suivi.js, écrit sur plusieurs lignes, est vu');
   for (const chemin of imports) assert.match(chemin, /^\.\/[a-z-]+\.js$|^\.\.\/\.\.\/\.\.\/commun\/[a-z-]+\.js$/, chemin);
 });
 
@@ -56,4 +59,17 @@ test('libelleDansLesTables : la première table qui a ce code en propre, sinon l
   assert.equal(libelleDansLesTables('constructor', vecteurs, appli), 'constructor');
   assert.equal(libelleDansLesTables('__proto__', vecteurs), '__proto__');
   assert.equal(libelleDansLesTables(null, vecteurs), 'null');
+});
+
+test('les deux notes disent les limites qui les concernent (relecture d’E4, M6)', () => {
+  const html = lire('../prive/parent.html');
+  // Le texte de la note qui suit un titre donné.
+  const noteApres = (titre) => html.slice(html.indexOf(titre)).match(/<p class="note">([^<]*)<\/p>/)[1];
+  const seance = noteApres('Ma séance — les vecteurs');
+  const suivi = noteApres('<h2>Suivi');
+  for (const note of [seance, suivi]) assert.match(note, /200 derniers exercices/);
+  // Une compétence d'algèbre se réinitialise seule ; un vecteur, seulement avec « Tout réinitialiser ».
+  assert.match(suivi, /Une compétence réinitialisée repart de zéro/);
+  assert.doesNotMatch(seance, /Une compétence réinitialisée/);
+  assert.match(seance, /« Tout réinitialiser »/);
 });

@@ -56,7 +56,7 @@ describe("les libellés des erreurs, pour le parent", () => {
 
 describe("les messages de la chasse", () => {
   it("une erreur dont le message dit « tu » a un message pour la chasse, qui ne le dit pas", () => {
-    let avecChasse = 0;
+    const vues = new Set(); // les erreurs à message de chasse rencontrées, « gabarit code »
     for (const g of GABARITS_VECTEURS) {
       for (const e of erreursTirees(g)) {
         if (e.message === undefined) continue; // un code de démarche seul : pas de message
@@ -64,13 +64,14 @@ describe("les messages de la chasse", () => {
           expect(e.chasse, `${g.id} ${e.code} : « ${e.message} » sans message de chasse`).toMatch(/\S/);
         }
         if (e.chasse !== undefined) {
-          avecChasse++;
+          vues.add(`${g.id} ${e.code}`);
           expect(e.chasse, `${g.id} ${e.code}`).not.toMatch(DIT_TU);
         }
       }
     }
-    // Les treize de la conception, deux cents fois chacune (moins celles qu'un tirage retire).
-    expect(avecChasse).toBeGreaterThan(13);
+    // Les treize de la conception, chacune rencontrée au moins une fois dans les tirages : l'essai a
+    // bien regardé chacune d'elles (une boucle qui ne verrait rien passerait sans rien vérifier).
+    expect(vues.size).toBe(13);
   });
 
   it("les treize messages de la conception", () => {

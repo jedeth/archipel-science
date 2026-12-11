@@ -67,8 +67,11 @@ export function mediane(valeurs) {
 
 /**
  * Les items de l'historique qui entraînent une compétence, dans l'ordre où ils ont été joués.
- * competencesDe dit quelles compétences un exercice fait travailler : le graphe de l'algèbre par
- * défaut ; pour les vecteurs de « Ma séance » (tranche E4), l'exercice est sa propre compétence.
+ * Reçoit : la progression ; le code de la compétence ; competencesDe, la fonction qui dit quelles
+ *          compétences un exercice fait travailler (le graphe de l'algèbre par défaut ; pour les
+ *          vecteurs de « Ma séance », tranche E4, l'exercice est sa propre compétence).
+ * Renvoie : la liste de ces exercices. Une ligne sans gabarit lisible (un fichier retouché) n'y
+ * entre pas.
  */
 function itemsDe(progression, code, competencesDe = competencesDuGabarit) {
   return (progression.historique ?? []).filter((t) => typeof t?.gabarit === 'string' && competencesDe(t.gabarit).includes(code));
@@ -84,14 +87,19 @@ function itemsDe(progression, code, competencesDe = competencesDuGabarit) {
  * médian en secondes entières (null s'il n'y a aucun item).
  */
 export function bilanCompetence(progression, code, competencesDe = competencesDuGabarit) {
-  const { taux, maitrisee, nbTentatives } = etatCompetence(progression, code);
+  const { taux, maitrisee, nbTentatives } = etatCompetence(progressionLisible(progression, code), code);
   const items = itemsDe(progression, code, competencesDe);
-  const erreurs = {};
+  // On compte dans une Map, pas dans un objet : un code venu du fichier qui porte le nom d'une
+  // propriété que tout objet possède déjà (« constructor », « toString ») y serait lu comme une
+  // fonction, et le compte deviendrait absurde (relecture d'E4, M7).
+  const compte = new Map();
   for (const t of items) {
     if (t.juste) continue;
     const c = t.code ?? 'CALCUL';
-    erreurs[c] = (erreurs[c] ?? 0) + 1;
+    compte.set(c, (compte.get(c) ?? 0) + 1);
   }
+  // Object.fromEntries : de la Map, un objet { code: nombre }, dans l'ordre où les codes sont apparus.
+  const erreurs = Object.fromEntries(compte);
   const m = mediane(items.map((t) => t.temps).filter(Number.isFinite));
   return { taux, maitrisee, nbTentatives, nbItems: items.length, erreurs, tempsMedian: m === null ? null : Math.round(m / 1000) };
 }
@@ -132,32 +140,96 @@ function joursDepuisLaDerniere(fenetre, maintenant) {
 }
 
 /**
+ * La progression telle que la page du parent la lit pour une compétence : la même, sauf que la
+ * fenêtre de cette compétence perd ses réponses illisibles (une entrée qui n'est pas un objet,
+ * dans un fichier retouché). Sans cela, la règle de l'engin (etatCompetence) s'arrêterait sur
+ * elle, et toute la page du parent avec (relecture d'E4, M8).
+ * Reçoit : la progression et le code.
+ * Renvoie : la même progression si la fenêtre est propre ; sinon une copie dont seule cette
+ * fenêtre change (la progression reçue n'est jamais modifiée).
+ */
+function progressionLisible(progression, code) {
+  const fenetre = progression.competences?.[code]?.tentatives;
+  if (!Array.isArray(fenetre)) return progression;
+  const propres = fenetre.filter((t) => t !== null && typeof t === 'object');
+  if (propres.length === fenetre.length) return progression;
+  // Les « ... » recopient les autres champs : seule la liste des tentatives est remplacée.
+  return { ...progression, competences: { ...progression.competences, [code]: { ...progression.competences[code], tentatives: propres } } };
+}
+
+// Ce que rend le rejeu quand l'historique ne raconte pas la fenêtre : on n'en tire rien.
+const REJEU_MUET = Object.freeze({ aEteAcquise: false, finitAcquise: false, acquiseLe: null, dernierRappel: null });
+
+/**
+ * L'historique est-il sûrement complet pour cette compétence, depuis sa toute première réponse ?
+ * Il ne l'est plus si l'historique a déjà atteint sa taille (CONFIG.TAILLE_HISTORIQUE : les
+ * plus anciennes réponses en sont sorties), ou si le parent a réinitialisé une AUTRE compétence
+ * (le serveur retire alors de l'historique les exercices qu'elle partage avec celle-ci).
+ * Reçoit : la progression et le code. Renvoie : vrai ou faux.
+ */
+function historiqueComplet(progression, code) {
+  if ((progression.historique ?? []).length >= CONFIG.TAILLE_HISTORIQUE) return false;
+  const marques = progression.effacements?.competences;
+  if (marques === null || typeof marques !== 'object') return true;
+  return Object.keys(marques).every((c) => c === code);
+}
+
+/**
  * Rejoue l'historique d'une compétence, réponse après réponse, avec une fenêtre qui glisse comme
  * celle de l'engin, pour savoir ce que la fenêtre actuelle a oublié : la compétence a-t-elle été
  * acquise, quand, et où sont les rappels.
- * Reçoit : la progression, le code, et la fonction qui dit quelles compétences un exercice de
- *          l'historique fait travailler (competencesDe(gabarit) → liste de codes).
+ * Reçoit : la progression, le code, la fonction qui dit quelles compétences un exercice de
+ *          l'historique fait travailler (competencesDe(gabarit) → liste de codes), et la vraie
+ *          fenêtre de la compétence (ses dix dernières réponses, celles que l'engin regarde).
  * Renvoie : { aEteAcquise, finitAcquise, acquiseLe, dernierRappel } :
  *   aEteAcquise  : vrai si la règle de l'engin l'a dite acquise à un moment du rejeu ;
  *   finitAcquise : vrai si elle l'est encore après la dernière réponse rejouée ;
  *   acquiseLe    : la date de la réponse qui l'a fait passer à « acquise », la DERNIÈRE fois
- *                  (null si cette réponse n'a pas de date lisible, ou si cela n'est jamais arrivé) ;
+ *                  (null si cette réponse n'a pas de date lisible, si on ne peut pas savoir
+ *                  qu'elle ne l'était pas déjà avant, ou si cela n'est jamais arrivé) ;
  *   dernierRappel : { date, jours, reussi } pour la dernière réponse donnée au moins
  *                  CONFIG.RAPPEL_JOURS jours après la précédente, la compétence étant acquise
  *                  juste avant elle ; null s'il n'y en a pas.
  * L'historique est dans l'ordre où les réponses ont été données : l'engin ajoute à la fin, et la
  * réunion de deux copies d'un même compte le retrie par date (reunirReponses, adaptatif.js).
+ *
+ * Trois précautions, trouvées par la relecture d'E4 :
+ *  · Un exercice de l'historique n'a pas toujours compté pour toutes les compétences de son
+ *    gabarit : joué « hors du sentier » (choisirItemGeste, adaptatif.js), il ne compte que pour
+ *    le geste choisi. L'historique ne le dit pas ; la vraie fenêtre, si : depuis sa plus ancienne
+ *    réponse, une ligne qui n'y est pas n'a pas compté pour cette compétence, on l'écarte.
+ *  · La fin du rejeu doit retrouver la vraie fenêtre. Sinon (le parent a réinitialisé une
+ *    compétence voisine, et le serveur a retiré des lignes que la fenêtre garde), l'historique ne
+ *    raconte pas cette compétence : on n'en tire rien (REJEU_MUET).
+ *  · Quand l'historique n'est pas complet (historiqueComplet), le rejeu part d'une fenêtre vide
+ *    alors que la vraie ne l'était pas : la PREMIÈRE fois que sa fenêtre est pleine, il ne sait
+ *    pas si la compétence était déjà acquise avant. Une acquisition trouvée à ce moment-là n'a
+ *    donc pas de date. Les suivantes, si : sa fenêtre est alors la vraie.
  */
-function rejouer(progression, code, competencesDe) {
-  // Les exercices de l'historique qui font travailler cette compétence, et eux seuls.
-  const items = (progression.historique ?? []).filter((t) => typeof t?.gabarit === 'string' && competencesDe(t.gabarit).includes(code));
+function rejouer(progression, code, competencesDe, fenetre) {
+  // Les exercices de l'historique qui font travailler cette compétence, d'après leur gabarit.
+  const duGabarit = (progression.historique ?? []).filter((t) => typeof t?.gabarit === 'string' && competencesDe(t.gabarit).includes(code));
+  // Depuis la plus ancienne réponse datée de la vraie fenêtre, seules comptent celles qui y sont.
+  // (Math.min d'une liste vide vaut Infinity : sans date lisible, on ne peut rien écarter.)
+  const datesDeLaFenetre = new Set(fenetre.map((t) => t?.date));
+  const debut = Math.min(...fenetre.map((t) => Date.parse(t?.date)).filter(Number.isFinite));
+  const items = duGabarit.filter((t) => !(Date.parse(t.date) >= debut) || datesDeLaFenetre.has(t.date));
+  // Le garde-fou : les dernières lignes rejouées sont-elles les dernières réponses de la fenêtre ?
+  const n = Math.min(items.length, fenetre.length);
+  const fin = items.slice(items.length - n);
+  const coherent = fin.every((t, i) => {
+    const vraie = fenetre[fenetre.length - n + i];
+    return vraie?.date === t.date && vraie?.juste === t.juste;
+  });
+  if (!coherent) return REJEU_MUET;
+  const complet = historiqueComplet(progression, code);
   const glissante = [];
   let avant = false;             // acquise juste avant la réponse qu'on rejoue ?
   let aEteAcquise = false;
   let acquiseLe = null;
   let dernierRappel = null;
   let datePrecedente = NaN;      // NaN : pas de réponse précédente (ou une date illisible)
-  for (const t of items) {
+  items.forEach((t, rang) => {
     const date = Date.parse(t.date);
     // L'écart avec la réponse précédente, en jours ; NaN si l'une des deux dates ne se lit pas,
     // et une comparaison avec NaN est toujours fausse : pas de rappel.
@@ -170,11 +242,16 @@ function rejouer(progression, code, competencesDe) {
     if (glissante.length > CONFIG.TAILLE_FENETRE) glissante.shift();
     // La règle de l'engin, appelée telle quelle sur une progression réduite à cette fenêtre.
     const acquise = etatCompetence({ competences: { [code]: { tentatives: glissante } } }, code).maitrisee;
-    if (acquise && !avant) acquiseLe = Number.isFinite(date) ? t.date : null;
+    if (acquise && !avant) {
+      // La première fenêtre pleine d'un historique incomplet : acquise, oui ; depuis quand, on ne
+      // sait pas (voir plus haut).
+      const datable = Number.isFinite(date) && (rang !== CONFIG.TAILLE_FENETRE - 1 || complet);
+      acquiseLe = datable ? t.date : null;
+    }
     if (acquise) aEteAcquise = true;
     avant = acquise;
     datePrecedente = date;
-  }
+  });
   return { aEteAcquise, finitAcquise: avant, acquiseLe, dernierRappel };
 }
 
@@ -211,8 +288,8 @@ function raisonDeLaPerte(fenetre) {
  *   raison, pour « à revoir » seulement : { sorte: 'sans-pratique', jours } (acquise, mais pas
  *     pratiquée depuis CONFIG.RAPPEL_JOURS jours ou plus) ou { sorte: 'maitrise-perdue', justes,
  *     sur, erreur } (acquise un jour, plus aujourd'hui) ;
- *   acquiseLe : la date de la dernière acquisition, ou null (jamais acquise, ou plus ancienne
- *     que l'historique) ;
+ *   acquiseLe : la date de la dernière acquisition, ou null (jamais acquise ; ou on ne peut pas
+ *     la dater : plus ancienne que l'historique, ou un historique qui ne raconte pas la fenêtre) ;
  *   dernierRappel : voir rejouer ;
  *   joursSansPratique : jours entiers depuis la dernière réponse (null si jamais vue).
  * Ce qui décide d'« acquise aujourd'hui », c'est la fenêtre de l'engin, pas le rejeu : c'est elle
@@ -222,12 +299,13 @@ export function suiviDUneCompetence(progression, code, competencesDe, maintenant
   if (!Number.isFinite(maintenant)) {
     throw new TypeError("suiviDUneCompetence : il faut l'instant présent, en millisecondes, donné par celui qui appelle");
   }
-  const fenetre = progression.competences?.[code]?.tentatives ?? [];
+  const lisible = progressionLisible(progression, code);   // sans les réponses illisibles
+  const fenetre = lisible.competences?.[code]?.tentatives ?? [];
   if (fenetre.length === 0) return { etat: 'jamais-vue', raison: null, acquiseLe: null, dernierRappel: null, joursSansPratique: null };
-  const rejeu = rejouer(progression, code, competencesDe);
+  const rejeu = rejouer(lisible, code, competencesDe, fenetre);
   const joursSansPratique = joursDepuisLaDerniere(fenetre, maintenant);
   const commun = { dernierRappel: rejeu.dernierRappel, joursSansPratique };
-  if (etatCompetence(progression, code).maitrisee) {
+  if (etatCompetence(lisible, code).maitrisee) {
     // La date n'est sûre que si le rejeu finit, lui aussi, sur une compétence acquise : sinon
     // l'historique ne remonte plus jusqu'au moment où elle l'est devenue.
     const acquiseLe = rejeu.finitAcquise ? rejeu.acquiseLe : null;
@@ -252,8 +330,9 @@ const HASARD_INUTILE = { choisir() { throw new Error('faconVisee : le hasard ne 
  * tire alors l'une des façons admises au hasard, à chaque exercice).
  */
 export function faconVisee(progression, code, admises = MODES) {
-  if (etatCompetence(progression, code).maitrisee) return 'hasard';
-  return modeAdmis(admises, modeSouhaite(progression, [code], HASARD_INUTILE));
+  const lisible = progressionLisible(progression, code);   // sans les réponses illisibles
+  if (etatCompetence(lisible, code).maitrisee) return 'hasard';
+  return modeAdmis(admises, modeSouhaite(lisible, [code], HASARD_INUTILE));
 }
 
 // ── Les phrases de la page (tranche E4) ──────────────────────────────────────
@@ -277,7 +356,11 @@ export function jourEtMois(iso) {
   return Number.isFinite(ms) ? JOUR_ET_MOIS.format(new Date(ms)) : null;
 }
 
-/** « 1 jour », « 5 jours » : le nombre et le mot, accordé. */
+/**
+ * Le nombre et le mot, accordé : « 1 jour », « 5 jours ».
+ * Reçoit : le nombre, le mot au singulier et le mot au pluriel.
+ * Renvoie : le texte ; le pluriel à partir de 2, comme le veut le français (« 0 juste », « 1 jour »).
+ */
 function nombreEt(n, singulier, pluriel) {
   return `${n} ${n > 1 ? pluriel : singulier}`;
 }

@@ -29,9 +29,13 @@
 /**
  * Tire des catalogues du jeu les titres que l'appli de la famille affiche.
  * Reçoit : episodes : le dictionnaire EPISODE de src/carte/episodes.js ({ ep1: { titre }, … }) ;
- *          cartes   : la liste CARTES du Chimiodex ([{ id, nom }, …]).
- * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … } },
- *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas.
+ *          cartes   : la liste CARTES du Chimiodex ([{ id, nom }, …]) ;
+ *          seance   : ce que rend seanceDuJeu (plus bas), les compétences de « Ma séance » avec
+ *                     leur nom, leurs façons et les libellés de leurs erreurs ; {} si on ne la donne pas.
+ * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … },
+ *             seance: { "vec-somme": { nom, facons, erreurs }, … } },
+ *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas ; la
+ *           séance est recopiée telle quelle.
  */
 export function titresDuJeu(episodes, cartes, seance = {}) {
   const estUnTitre = (texte) => typeof texte === "string" && texte !== "";

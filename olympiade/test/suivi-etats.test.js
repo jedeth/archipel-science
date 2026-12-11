@@ -155,10 +155,9 @@ test('pas un rappel : une réponse tardive sur une compétence acquise un jour, 
 test('la fenêtre et l’historique ne disent pas la même chose : pas de date, plutôt qu’une date fausse', () => {
   const p = creerProgression();
   repondre(p, 'vec-somme', justes(10), 0);
-  repondre(p, 'vec-somme', ['CALCUL', 'CALCUL', 'CALCUL'], 1);
-  // La fenêtre dit « acquise » (dix justes), l'historique finit sur une maîtrise perdue : la date
-  // qu'il connaît est celle d'une acquisition d'avant, pas de celle que la fenêtre montre.
-  p.competences['vec-somme'].tentatives = p.historique.slice(0, 10).map((h) => ({ ...h, mode: 'trous' }));
+  // Des lignes de la fenêtre manquent à l'historique (comme quand le serveur en retire en
+  // réinitialisant une compétence voisine) : l'historique ne raconte plus cette fenêtre.
+  p.historique = p.historique.filter((_, i) => i % 2 === 0);
   const s = suivi(p, 'vec-somme', T0 + 1.1 * JOUR);
   assert.equal(s.etat, 'acquise');
   assert.equal(s.acquiseLe, null);
@@ -330,4 +329,131 @@ test('bilanCompetence et courbeMaitrise : les exercices d’une autre famille, p
   assert.deepEqual(b.erreurs, { DIFFERENCE: 1 });
   assert.equal(b.nbTentatives, 3);
   assert.equal(courbeMaitrise(p, 'vec-somme', undefined, VECTEURS).length, 3);
+});
+
+// ── La relecture (11/12/2026) : chaque constat Important, reproduit avant d'être corrigé ──────
+
+test('I1 — historique tronqué à 200 : une acquisition d’avant n’est pas redatée à chaque séance', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', justes(10), 0);   // acquise le 01/12, jamais perdue
+  for (let j = 1; j <= 30; j++) { repondre(p, 'vec-milieu', justes(9), j); repondre(p, 'vec-somme', [true], j + 0.5); }
+  assert.equal(p.historique.length, 200);     // les premières réponses sont sorties de l'historique
+  const s = suivi(p, 'vec-somme', T0 + 31 * JOUR);
+  assert.equal(s.etat, 'acquise');
+  assert.equal(s.acquiseLe, null);            // on ne sait plus quand : pas de date, plutôt qu'une fausse
+});
+
+test('I1 — historique tronqué : une acquisition vue en entier dans l’historique garde sa date', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', justes(10), 0);
+  for (let j = 1; j <= 30; j++) { repondre(p, 'vec-milieu', justes(9), j); repondre(p, 'vec-somme', [true], j + 0.5); }
+  repondre(p, 'vec-somme', ['CALCUL', 'CALCUL', 'CALCUL'], 31);  // la maîtrise se perd…
+  const regagnee = repondre(p, 'vec-somme', justes(8), 32);       // …et se regagne, sous nos yeux
+  const s = suivi(p, 'vec-somme', T0 + 32.1 * JOUR);
+  assert.equal(s.etat, 'acquise');
+  assert.equal(s.acquiseLe, regagnee);
+});
+
+test('I2 a — un exercice joué « hors du sentier » ne compte pas pour la compétence qu’il n’a pas créditée', () => {
+  const p = creerProgression();
+  repondre(p, 'N1_SIGNE_DEV', [...Array(3).fill('CALCUL'), ...justes(7)], 0, competencesDuGabarit);
+  // choisirItemGeste, hors du sentier : la double distributivité ne compte que pour DOUBLE.
+  repondre(p, 'N2_DOUBLE_DEV', justes(10), 1, () => ['DOUBLE']);
+  const s = suivi(p, 'SIGNE', T0 + 1.1 * JOUR, competencesDuGabarit);
+  assert.equal(s.etat, 'en-cours');
+  assert.equal(s.acquiseLe, null);
+});
+
+test('I2 a — ni un faux rappel : la compétence n’a pas été pratiquée, ce n’est pas un rappel réussi', () => {
+  const p = creerProgression();
+  repondre(p, 'N1_SIGNE_DEV', justes(10), 0, competencesDuGabarit);     // SIGNE acquise
+  repondre(p, 'N2_DOUBLE_DEV', [true], 4, () => ['DOUBLE']);              // hors du sentier, 4 jours après
+  const s = suivi(p, 'SIGNE', T0 + 4.1 * JOUR, competencesDuGabarit);
+  assert.equal(s.dernierRappel, null);
+  assert.equal(s.etat, 'a-revoir');
+  assert.deepEqual(s.raison, { sorte: 'sans-pratique', jours: 4 });
+});
+
+test('I2 b — le parent réinitialise une compétence voisine : pas de « maîtrise perdue » inventée', () => {
+  const p = creerProgression();
+  for (let i = 0; i < 10; i++) {
+    repondre(p, 'N2_DOUBLE_DEV', [true], i * 0.01, competencesDuGabarit);
+    repondre(p, 'N1_SIGNE_DEV', ['CROISE_SIGNE'], i * 0.01 + 0.001, competencesDuGabarit);
+  }
+  assert.equal(suivi(p, 'SIGNE', T0 + JOUR, competencesDuGabarit).etat, 'en-cours');
+  // Ce que fait la route du serveur (serveur.js, /api/parent/reinitialiser) pour DIST.
+  delete p.competences.DIST;
+  p.historique = p.historique.filter((t) => !competencesDuGabarit(t.gabarit).includes('DIST'));
+  p.effacements = { competences: { DIST: new Date(T0 + JOUR).toISOString() } };
+  const s = suivi(p, 'SIGNE', T0 + JOUR, competencesDuGabarit);
+  assert.equal(s.etat, 'en-cours');
+  assert.equal(s.acquiseLe, null);
+});
+
+test('I2 a — des exercices hors du sentier glissés entre les réponses n’empêchent pas de dater', () => {
+  const p = creerProgression();
+  for (let i = 0; i < 10; i++) {
+    repondre(p, 'N1_SIGNE_DEV', [true], i * 0.01, competencesDuGabarit);
+    repondre(p, 'N2_DOUBLE_DEV', ['CALCUL'], i * 0.01 + 0.001, () => ['DOUBLE']);   // ne compte pas pour SIGNE
+  }
+  const s = suivi(p, 'SIGNE', T0 + JOUR, competencesDuGabarit);
+  assert.equal(s.etat, 'acquise');
+  assert.equal(s.acquiseLe, new Date(T0 + 9 * 0.01 * JOUR).toISOString());
+});
+
+test('I1 — une compétence voisine réinitialisée a emporté des lignes anciennes : la première acquisition n’a plus de date', () => {
+  const p = creerProgression();
+  repondre(p, 'N1_SIGNE_DEV', justes(10), 0, competencesDuGabarit);     // SIGNE (et DIST) acquises le 01/12
+  repondre(p, 'N2_DOUBLE_DEV', justes(10), 2, competencesDuGabarit);    // SIGNE pratiquée par la double
+  // Le parent réinitialise DIST : les lignes N1 partent, la fenêtre de SIGNE (dix N2) reste.
+  delete p.competences.DIST;
+  p.historique = p.historique.filter((t) => !competencesDuGabarit(t.gabarit).includes('DIST'));
+  p.effacements = { competences: { DIST: new Date(T0 + 3 * JOUR).toISOString() } };
+  const s = suivi(p, 'SIGNE', T0 + 3 * JOUR, competencesDuGabarit);
+  assert.equal(s.etat, 'acquise');
+  assert.equal(s.acquiseLe, null);      // pas le 03/12 : elle l'était depuis le 01/12, on ne le voit plus
+  // La compétence réinitialisée elle-même repart d'un historique complet : ses dates restent sûres.
+  const q = creerProgression();
+  q.effacements = { competences: { 'vec-somme': new Date(T0).toISOString() } };
+  const dixieme = repondre(q, 'vec-somme', justes(10), 1);
+  assert.equal(suivi(q, 'vec-somme', T0 + 2 * JOUR).acquiseLe, dixieme);
+});
+
+test('une réponse que la fenêtre et l’historique ne disent pas de la même façon : on ne tire rien de l’historique', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', justes(10), 0);
+  p.historique[9].juste = false;   // un fichier retouché : l'historique dit faux, la fenêtre juste
+  const s = suivi(p, 'vec-somme', T0 + JOUR);
+  assert.equal(s.etat, 'acquise');
+  assert.equal(s.acquiseLe, null);
+});
+
+// ── Les points mineurs de la relecture que l'on corrige (M1, M7, M8) ─────────────────────────────
+
+test('M1 — le détail échappe un code d’erreur venu du fichier : rien ne devient une balise', () => {
+  const html = htmlDUneCompetence({
+    nom: 'x',
+    suivi: { etat: 'a-revoir', raison: { sorte: 'maitrise-perdue', justes: 9, sur: 10, erreur: '<img src=x onerror=alert(1)>' }, acquiseLe: null, dernierRappel: null },
+    bilan: { taux: 0.9, nbTentatives: 10, nbItems: 10, tempsMedian: null, erreurs: {} },
+    libelleDe: (c) => String(c),
+  });
+  assert.doesNotMatch(html, /<img/);
+  assert.match(html, /&lt;img/);
+});
+
+test('M7 — un code d’erreur qui porte le nom d’une propriété d’objet se compte comme les autres', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', ['constructor', 'toString', 'toString'], 0);
+  assert.deepEqual({ ...bilanCompetence(p, 'vec-somme', VECTEURS).erreurs }, { constructor: 1, toString: 2 });
+});
+
+test('M8 — une réponse illisible dans la fenêtre (un fichier retouché) ne bloque pas la page', () => {
+  const p = creerProgression();
+  repondre(p, 'vec-somme', justes(10), 0);
+  p.competences['vec-somme'].tentatives[3] = null;
+  assert.doesNotThrow(() => suivi(p, 'vec-somme', T0 + JOUR));
+  // Les trois lectures de la page passent : l'état, la façon visée, les chiffres.
+  assert.equal(faconVisee(p, 'vec-somme'), 'chasse');            // 9 réponses lisibles, toutes justes
+  assert.equal(bilanCompetence(p, 'vec-somme', VECTEURS).nbTentatives, 9);
+  assert.equal(p.competences['vec-somme'].tentatives.length, 10); // la progression n'est pas touchée
 });
