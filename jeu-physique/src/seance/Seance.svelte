@@ -8,8 +8,11 @@
 
       <Seance auQuitter={…} />
 
-  CORRIGER : jugerUneSaisie (../olympiade/gabarits.js), avec Giac. Une réponse illisible ou une
-  panne de Giac ne sont pas enregistrées : l'élève corrige sa réponse, ou réessaie.
+  TAPER : avec le clavier mathématique (../clavier/SaisieMath.svelte, tranche E2 bis du
+  10 décembre 2026) : les cases s'écrivent comme dans le cahier, avec un pavé de touches dessous.
+  CORRIGER : jugerDesChamps (../olympiade/gabarits.js), avec Giac. Une réponse illisible ou une
+  panne de Giac ne sont pas enregistrées : l'élève corrige sa réponse, ou réessaie ; une réponse
+  illisible dit pourquoi (une case vide, une lettre).
   RETENIR : chaque réponse est rangée dans la progression de l'appli de la famille, quand elle a
   ouvert le jeu (chez-l-hote.js). Sinon, la séance se joue quand même, et un bandeau le dit.
 -->
@@ -20,7 +23,8 @@
   import Formule from "../composants/Formule.svelte";
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
-  import { jugerUneSaisie, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
+  import SaisieMath from "../clavier/SaisieMath.svelte";
+  import { jugerDesChamps, messageDIllisible, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
 
@@ -107,11 +111,12 @@
   async function valider() {
     if (!peutValider) return;
     occupe = true;
-    const jugement = await jugerUneSaisie(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
+    // Les cases donnent du LaTeX (« \frac72 ») : jugerDesChamps le traduit pour Giac.
+    const jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
     occupe = false;
     // Ni une réponse illisible ni une panne de Giac ne comptent : on le dit, et l'élève reprend.
     if (jugement.verdict === "illisible") {
-      avertissement = "Je n'ai pas su lire ta réponse. Écris-la autrement.";
+      avertissement = messageDIllisible(jugement.raison);
       return;
     }
     if (jugement.verdict === "panne") {
@@ -189,24 +194,14 @@
       <div class="corps">
         <div class="figure"><MiniRepere figure={item.figure} /></div>
         <div class="reponse">
-          {#if item.attendu.sorte === "couple"}
-            <div class="cases">
-              <span>(</span><input type="text" bind:value={saisieX} aria-label="L'abscisse" disabled={verdict !== null} autocomplete="off" />
-              <span>;</span><input type="text" bind:value={saisieY} aria-label="L'ordonnée" disabled={verdict !== null} autocomplete="off" onkeydown={(ev) => ev.key === "Enter" && valider()} /><span>)</span>
-            </div>
-            <p class="aide">Une fraction s'écrit 7/2, une racine √2 ou sqrt(2).</p>
-          {:else}
-            <div class="cases">
-              <input type="text" bind:value={saisieN} aria-label="La réponse" disabled={verdict !== null} autocomplete="off" onkeydown={(ev) => ev.key === "Enter" && valider()} />
-            </div>
-            <p class="aide">La valeur exacte : 3√2 ou sqrt(18), pas 4,24.</p>
-          {/if}
+          <!-- Les cases, la ligne d'aide et le pavé (dont Valider). {#key item} : un exercice neuf a
+               des cases neuves (vides, modifiables, le curseur dans la première). -->
+          {#key item}
+            <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+              lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
+          {/key}
 
-          {#if avertissement}<p class="avertissement" role="alert">{avertissement}</p>{/if}
-
-          {#if verdict === null}
-            <button type="button" class="bouton-principal" onclick={valider} disabled={!peutValider}>{occupe ? "Giac vérifie…" : "Valider"}</button>
-          {:else}
+          {#if verdict !== null}
             <div class="verdict" class:bon={verdict.juste} class:mauvais={!verdict.juste}>
               {#if verdict.juste}
                 <p class="titre">Juste.</p>
@@ -239,15 +234,13 @@
   .gabarit { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--action); }
   .enonce { margin: 0; font-size: 17px; line-height: 1.5; }
   .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  @media (min-width: 720px) { .corps { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  /* Deux colonnes (la figure, la réponse) quand l'EXERCICE a la place, pas la fenêtre : sur un
+     ordinateur, le jeu tient dans une colonne de la largeur d'un téléphone (app.css), où la
+     réponse n'aurait que 160 px et le pavé s'écraserait (constat du banc du clavier, 10/12). */
+  .exercice { container-type: inline-size; }
+  @container (min-width: 720px) { .corps { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
   .figure { max-width: 320px; }
   .reponse { display: grid; gap: 10px; align-content: start; min-width: 0; }
-  .cases { display: flex; align-items: center; gap: 6px; font-size: 20px; }
-  .cases input { width: 6em; min-width: 0; min-height: 44px; padding: 0 10px; border: 2px solid var(--trait); border-radius: 10px; font: inherit; font-size: 18px; background: var(--carte); color: var(--encre); }
-  .cases input:focus { outline: none; border-color: var(--action); }
-  .cases input:only-child { width: 100%; max-width: 16em; }
-  .aide { margin: 0; color: var(--encre-douce); font-size: 13px; }
-  .avertissement { margin: 0; padding: 8px 12px; border-radius: 10px; border-left: 4px solid #b8612a; background: #fbefe4; font-size: 15px; }
   .verdict { padding: 10px 12px; border-radius: 10px; border-left: 4px solid; display: grid; gap: 4px; }
   .verdict.bon { border-color: #0b6e4f; background: #e1f3ea; }
   .verdict.mauvais { border-color: #c62828; background: #fbe7ea; }

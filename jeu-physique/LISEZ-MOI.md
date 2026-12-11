@@ -1183,6 +1183,7 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - **Svelte 5** dessine l'écran, **Vite 8** assemble les fichiers, **Capacitor 8** emballe le tout dans une application Android.
 - **Giac** (le moteur de calcul de Xcas, GPL3) fait les calculs avec unités. Il est embarqué : `public/vendor/giac/giacwasm.js`.
 - **KaTeX** dessine les formules.
+- **MathLive** 0.111.4 (licence MIT, version épinglée) est la case où l'élève écrit une formule, dans « Ma séance » et l'Olympiade, avec un pavé de touches à l'écran (`src/clavier/`, depuis le 10/12/2026). Comme three.js pour la paillasse, il est chargé **seulement** quand une réponse est à taper : un morceau à part de 216 Ko compressés (792 Ko sans compression), que les autres écrans ne téléchargent pas. Ni polices ni sons de plus : il prend les polices de KaTeX, que le jeu déclare déjà pour ses énoncés. Le clavier du téléphone ne s'ouvre pas (le pavé le remplace) ; sur un ordinateur, on tape aussi au clavier (`/` fait une fraction, `sqrt` une racine, `^` une puissance, Entrée passe à la case suivante puis valide). S'il ne se charge pas, l'écran le dit et propose de recharger la page.
 - Rien n'est chargé depuis Internet pendant l'utilisation.
 
 ## Décisions de conception (Jérôme, 17 novembre 2026)
@@ -1561,6 +1562,18 @@ src/episodes/ep1/          l'épisode 1
   Accroche.svelte, Echauffement.svelte, Trouvaille.svelte, CarteSouvenir.svelte, Porte.svelte
                              les étapes qui encadrent les scènes
   histoire.js                l'anecdote, les pastilles étymologiques et leurs sources
+src/clavier/                LE CLAVIER MATHÉMATIQUE (10/12/2026) : là où l'on tape une réponse dans
+                             « Ma séance » et l'Olympiade, au doigt ou au clavier, sans jamais écrire sqrt
+  latex-vers-giac.js         le LaTeX de la case → l'écriture de Giac, ou la raison du refus
+                             (case vide, lettre, illisible) (latex-vers-giac.test.js)
+  touches.js                 les 23 touches du pavé, où vont les flèches, ⌫ bloqué (touches.test.js)
+  mathlive.js                MathLive chargé à la demande, une seule fois (mathlive.test.js)
+  ChampMath.svelte           une case où l'on écrit (un champ MathLive)
+  Pave.svelte                le pavé de touches à l'écran
+  SaisieMath.svelte          la réponse entière : une ou deux cases, le pavé, l'attente, l'échec
+src/olympiade/gabarits.js    les exercices de l'Olympiade et leur correction (jugerDesChamps : les
+                             cases du clavier, traduites, puis jugées par Giac)
+src/seance/                  « Ma séance » : dix exercices de vecteurs choisis par l'engin adaptatif
 public/vendor/giac/        Giac, copié tel quel dans l'application
 android/                   le projet Android, créé par Capacitor
 essai-jour-1/              l'écran d'essai du jour 1, gardé pour mémoire (hors application)
@@ -1664,4 +1677,5 @@ Le code de ce projet est publié sous licence GPL, version 3 ou ultérieure, com
 
 - Giac / Xcas : B. Parisse et R. De Graeve, Institut Fourier, Université Grenoble Alpes. GPL3. Version embarquée : `giac 1.9.0`, fichier `giacwasm.js` de l'archive https://www-fourier.univ-grenoble-alpes.fr/~parisse/giacjs.tar.gz (datée du 22 octobre 2025). Texte de la licence : `LICENCES/Giac-GPL-3.0.txt`.
 - KaTeX : licence MIT, `LICENCES/KaTeX-MIT.txt`.
+- MathLive (le champ où l'on écrit une formule, Arno Gourdol) : licence MIT, version épinglée `0.111.4`, `LICENCES/MathLive-MIT.txt`.
 - Svelte, Vite, Capacitor : licence MIT.
