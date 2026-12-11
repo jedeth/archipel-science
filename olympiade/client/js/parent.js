@@ -151,7 +151,9 @@ function rendreSeance(maintenant) {
   const suivis = codes.map((code) => suiviDUneCompetence(etat.progression, code, competencesDeLaSeance, maintenant));
   const conteneur = $('seance-competences');
   conteneur.innerHTML = '';
-  if (suivis.every((s) => s.etat === 'jamais-vue')) {
+  // La carte des compétences ne s'affiche que s'il y a quelque chose à y mettre.
+  conteneur.hidden = suivis.every((s) => s.etat === 'jamais-vue');
+  if (conteneur.hidden) {
     $('seance-bilan').textContent = 'Pas encore de séance de vecteurs.';
     return;
   }

@@ -348,7 +348,8 @@ export function bilanDesEtats(suivis) {
  *          déjà en SVG (dessinerCourbe).
  * Renvoie : une chaîne HTML. Tout texte qui peut venir d'un fichier (un code d'erreur inconnu,
  * par exemple) est échappé : rien de ce qui est dans la progression ne devient une balise.
- * Une compétence jamais vue n'a ni chiffres ni courbe.
+ * Une compétence jamais vue n'a ni chiffres ni courbe ; une compétence sans exercice dans
+ * l'historique (bilan.nbItems à 0) n'a pas de courbe.
  */
 export function htmlDUneCompetence({ nom, suivi, bilan, libelleDe, facon = null, courbe = '' }) {
   const p = phrasesDuSuivi(suivi, libelleDe);
@@ -364,7 +365,9 @@ export function htmlDUneCompetence({ nom, suivi, bilan, libelleDe, facon = null,
   // Les erreurs les plus fréquentes d'abord : c'est ce qu'on travaille.
   const erreurs = Object.entries(bilan.erreurs).sort((a, b) => b[1] - a[1]).map(([code, n]) => `${echapperHtml(libelleDe(code))} × ${n}`).join(', ');
   if (erreurs) html += `<p class="erreurs">${erreurs}</p>`;
-  if (suivi.etat !== 'jamais-vue') html += courbe;
+  // La courbe se dessine avec l'historique : sans exercice dedans (jamais vue, ou acquise avant
+  // les 200 derniers), elle serait vide ; on ne la montre pas.
+  if (suivi.etat !== 'jamais-vue' && bilan.nbItems !== 0) html += courbe;
   return `${html}</div>`;
 }
 

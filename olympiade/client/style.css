@@ -248,6 +248,7 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 /* Tranche E4 : le mot de l'état d'une compétence, dans une pastille de sa couleur ; dessous, ses
    chiffres et la phrase qui explique l'état. */
 .competence-parent .nom { min-width: 0; }
+.competence-parent:first-child { border-top: 0; padding-top: 0; }  /* la première d'une carte sans titre */
 .competence-parent .mot-etat { flex: none; align-self: flex-start; font-size: 0.85rem; font-weight: 600; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
 .competence-parent.etat-acquise .mot-etat { color: var(--juste); }
 .competence-parent.etat-a-revoir .mot-etat { color: var(--faux); }

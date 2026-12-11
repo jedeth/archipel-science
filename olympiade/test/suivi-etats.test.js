@@ -310,6 +310,10 @@ test('htmlDUneCompetence : nom, état, chiffres, façon, phrase, erreurs, courbe
   const algebre = htmlDUneCompetence({ nom: 'La distributivité', suivi: { etat: 'en-cours', raison: null, acquiseLe: null, dernierRappel: null }, bilan: { taux: 0.5, nbTentatives: 4, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, courbe: '' });
   assert.match(algebre, /<p class="chiffres">2 \/ 4<\/p>/);
   assert.doesNotMatch(algebre, /class="detail"|class="erreurs"/);
+  // Une compétence sans exercice dans l'historique (acquise avant les 200 derniers) : pas de courbe vide.
+  const sansHistorique = htmlDUneCompetence({ nom: 'Le point', suivi: { etat: 'acquise', raison: null, acquiseLe: null, dernierRappel: null }, bilan: { taux: 1, nbTentatives: 10, nbItems: 0, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, courbe: '<svg class="courbe"></svg>' });
+  assert.doesNotMatch(sansHistorique, /svg/);
+  assert.match(sansHistorique, /10 \/ 10/);
   // Les noms des façons.
   for (const [facon, nom] of [['trous', 'les cases'], ['tuiles', 'les tuiles'], ['chasse', 'la chasse']]) {
     assert.match(htmlDUneCompetence({ nom: 'x', suivi: { etat: 'en-cours' }, bilan: { taux: 1, nbTentatives: 1, tempsMedian: null, erreurs: {} }, libelleDe: (c) => c, facon, courbe: '' }), new RegExp(`en ce moment : ${nom}<`));
