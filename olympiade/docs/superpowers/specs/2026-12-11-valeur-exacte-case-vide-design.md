@@ -47,10 +47,14 @@ Pour chaque case, on la range dans l'une de trois sortes :
   `simplify((tapé en fractions)-(attendu))` : la case est exacte si et seulement s'il rend `0`.
   (La fonction `exact()` de Giac ne convient pas : elle change 0,333333333 en une fraction
   *approchée*, 333332121/999996364.)
-- **approchée** : la case a une virgule, n'est pas exacte, et son écart avec l'attendu ne dépasse
-  pas une unité de son dernier chiffre : 10⁻ᵏ, où k est le plus grand nombre de chiffres après la
-  virgule dans la case. 4,2 et 4,3 (k = 1, écarts 0,04 et 0,06), 4,24 (k = 2), 4,242640687
-  (k = 9) sont des valeurs approchées de √18 ; 4,5 ne l'est pas, elle est fausse.
+- **approchée** : la case a une virgule, n'est pas exacte, et son écart avec l'attendu est
+  **strictement** plus petit qu'une unité de son dernier chiffre : 10⁻ᵏ, où k est le plus grand
+  nombre de chiffres après la virgule dans la case. 4,2 et 4,3 (k = 1, écarts 0,04 et 0,06), 4,24
+  (k = 2), 4,242640687 (k = 9) sont des valeurs approchées de √18 ; 4,5 ne l'est pas, elle est
+  fausse. *Aligné après la relecture (Important I1)* : « strictement », avec une marge contre
+  l'arrondi de Giac (× (1 − 10⁻⁶)), parce qu'un décimal faux d'une unité (3,6 pour 3,5) n'est pas
+  une valeur approchée mais un autre nombre ; au-delà de neuf chiffres après la virgule, une case
+  à moins de 10⁻⁹ sans être exacte est approchée (registre).
 - **fausse** : tout le reste.
 
 Le verdict de la réponse :
@@ -74,7 +78,7 @@ la réponse se compte (juste ou fausse) :
 | illisible, case vide | « Une case est restée vide. » (inchangé) |
 | illisible, lettre | « Écris un nombre : pas de lettre ici. » (inchangé) |
 | illisible, autre | « Je n'ai pas su lire ta réponse. Écris-la autrement. » (inchangé) |
-| approchée | « C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine. » |
+| approchée | « C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine. » (`MESSAGE_APPROCHEE`) |
 | panne | « Je n'arrive pas à corriger pour l'instant. Réessaie dans un moment. » (repris de la séance) |
 
 - **« Ma séance »** s'en sert à la place de ses deux tests actuels : rien ne change pour elle,
