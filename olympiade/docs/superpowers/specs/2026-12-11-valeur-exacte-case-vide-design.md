@@ -87,6 +87,9 @@ la réponse se compte (juste ou fausse) :
 - **L'Olympiade** fait de même : le message s'affiche sous les cases (`avertissement` de
   `SaisieMath`), aucun résultat n'est ajouté, la question reste ouverte ; le message s'efface à
   la question suivante ou quand une réponse est comptée. Le QCM et oui / non ne changent pas.
+- *Ajouté après la relecture, à la demande de Jérôme* : après une panne de Giac, le bouton
+  « Passer cette question » ; la question passée ne compte pas et le bilan dit combien ont été
+  passées. Sans lui, une panne durable bloquait la série (registre).
 
 ## 5. Ce qui ne change pas
 

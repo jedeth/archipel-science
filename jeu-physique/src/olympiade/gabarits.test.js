@@ -143,7 +143,17 @@ describe("une série", () => {
   });
   it("fait son bilan", () => {
     const bilan = bilanDUneSerie([{ gabarit: "a", nom: "A", juste: true }, { gabarit: "a", nom: "A", juste: false }, { gabarit: "b", nom: "B", juste: true }]);
-    expect(bilan).toEqual({ justes: 2, total: 3, parGabarit: { a: { nom: "A", justes: 1, total: 2 }, b: { nom: "B", justes: 1, total: 1 } } });
+    expect(bilan).toEqual({ justes: 2, total: 3, passees: 0, parGabarit: { a: { nom: "A", justes: 1, total: 2 }, b: { nom: "B", justes: 1, total: 1 } } });
+  });
+  it("une question passée (Giac en panne) ne compte pas dans le bilan, mais se compte à part", () => {
+    const bilan = bilanDUneSerie([
+      { gabarit: "a", nom: "A", juste: true },
+      { gabarit: "a", nom: "A", passee: true },
+      { gabarit: "b", nom: "B", passee: true },
+      { gabarit: "c", nom: "C", juste: false },
+    ]);
+    expect(bilan).toEqual({ justes: 1, total: 2, passees: 2, parGabarit: { a: { nom: "A", justes: 1, total: 1 }, c: { nom: "C", justes: 0, total: 1 } } });
+    expect(bilanDUneSerie([{ gabarit: "a", nom: "A", passee: true }])).toEqual({ justes: 0, total: 0, passees: 1, parGabarit: {} });
   });
 });
 

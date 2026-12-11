@@ -25,9 +25,14 @@
     compter (une case vide, une lettre, une écriture illisible, une valeur approchée, une panne
     de Giac) ne compte pas : la phrase s'affiche sous les cases et la question reste ouverte,
     comme dans « Ma séance ». Avant, elle coûtait le point.
+  PASSER
+    Si Giac est en panne (réseau coupé, Giac pas chargé), une réponse tapée ne peut pas être
+    corrigée. Après une panne, le bouton « Passer cette question » permet d'aller plus loin :
+    la question passée ne compte pas, ni juste ni fausse ; le bilan dit combien ont été passées
+    (tranche E2 ter, 11 décembre 2026, demandé par Jérôme). Sans lui, la série restait bloquée.
   RETENIR
     Le bilan de chaque série va dans le stockage local (CLE), en attendant la page du chapitre
-    (étape 4) et le journal.
+    (étape 4) et le journal. Une série où rien n'a pu être corrigé ne va pas dans le journal.
 -->
 <script>
   import { demanderAGiac } from "../lib/giac.js";
@@ -62,6 +67,9 @@
   // null quand il n'y a rien à dire. Elle s'efface à la question suivante, ou quand une réponse
   // est comptée.
   let avertissement = $state(null);
+  // Vrai quand Giac a été en panne sur la question en cours : le bouton « Passer cette
+  // question » apparaît alors, et reste jusqu'à la question suivante.
+  let panneVue = $state(false);
   let fini = $state(false);
   // La réponse en cours de saisie.
   let choixFait = $state(null);
@@ -76,7 +84,7 @@
     rang = 0; resultats = []; fini = false;
     preparer();
   }
-  function preparer() { verdict = null; avertissement = null; choixFait = null; saisieX = ""; saisieY = ""; saisieN = ""; ouiNonFait = null; }
+  function preparer() { verdict = null; avertissement = null; panneVue = false; choixFait = null; saisieX = ""; saisieY = ""; saisieN = ""; ouiNonFait = null; }
   commencer();
 
   // L'énoncé : du texte avec des bouts de LaTeX entre « $ ».
@@ -88,15 +96,16 @@
     Une réponse tapée est-elle celle qu'on attend ? Sinon, est-ce une erreur connue ?
     La correction est dans gabarits.js (jugerDesChamps), partagée avec « Ma séance » depuis le
     10 décembre 2026.
-    Renvoie : { aReprendre } quand la réponse ne se compte pas (une case vide, une lettre, une
-              écriture illisible, une valeur approchée, une panne de Giac : la phrase vient de
-              messageAReprendre, tranche E2 ter du 11 décembre 2026) ; sinon { juste, erreur },
-              l'erreur nommée quand elle est connue.
+    Renvoie : { aReprendre, panne } quand la réponse ne se compte pas (une case vide, une lettre,
+              une écriture illisible, une valeur approchée, une panne de Giac : la phrase vient
+              de messageAReprendre, tranche E2 ter du 11 décembre 2026) ; « panne » est vrai
+              quand c'est Giac qui n'a pas répondu. Sinon { juste, erreur }, l'erreur nommée
+              quand elle est connue.
   */
   async function jugerLaSaisie() {
     const jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
     const aReprendre = messageAReprendre(jugement);
-    if (aReprendre !== null) return { aReprendre };
+    if (aReprendre !== null) return { aReprendre, panne: jugement.verdict === "panne" };
     return { juste: jugement.verdict === "juste", erreur: jugement.verdict === "faux" ? jugement.erreur : null };
   }
 
@@ -126,6 +135,7 @@
     // (« occupe » retombe d'abord : sans cela, Valider resterait grisé pour toujours.)
     if (j.aReprendre) {
       avertissement = j.aReprendre;
+      if (j.panne) panneVue = true;
       occupe = false;
       return;
     }
@@ -134,16 +144,29 @@
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste: j.juste, erreur: j.erreur }];
     occupe = false;
   }
+  /*
+    PASSER LA QUESTION EN COURS, après une panne de Giac (voir PASSER, en tête du fichier).
+    Elle entre dans les résultats marquée « passee » : bilanDUneSerie la compte à part, ni juste
+    ni fausse. Puis la question suivante, ou le bilan. La garde refuse un double appui, et un
+    appui pendant que Giac corrige encore.
+  */
+  function passer() {
+    if (occupe || verdict !== null || !item) return;
+    resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, passee: true }];
+    suivant();
+  }
   function suivant() {
     if (rang + 1 >= serie.length) { terminer(); return; }
     rang += 1; preparer();
   }
   function terminer() {
     fini = true;
-    journal.noterUneSerie(DOMAINE.cle, bilan.justes, bilan.total);
+    // Une série où tout a été passé n'a rien corrigé : le journal n'en garde pas un « 0/0 »,
+    // que la page du chapitre afficherait parmi les dernières séries.
+    if (bilan.total > 0) journal.noterUneSerie(DOMAINE.cle, bilan.justes, bilan.total);
     try {
       const anciens = JSON.parse(localStorage.getItem(CLE) ?? "[]");
-      anciens.push({ quand: new Date().toISOString(), domaine: DOMAINE.cle, graine, justes: bilan.justes, total: bilan.total, parGabarit: bilan.parGabarit });
+      anciens.push({ quand: new Date().toISOString(), domaine: DOMAINE.cle, graine, justes: bilan.justes, total: bilan.total, passees: bilan.passees, parGabarit: bilan.parGabarit });
       localStorage.setItem(CLE, JSON.stringify(anciens.slice(-50)));
     } catch { /* un stockage absent ne doit rien casser */ }
   }
@@ -159,8 +182,16 @@
 
   {#if fini}
     <section class="bilan">
-      <h2>{bilan.justes} sur {bilan.total}</h2>
-      <p class="mot">{bilan.justes === bilan.total ? "Sans faute." : bilan.justes >= 7 ? "Bien. Les erreurs sont nommées ci-dessous : c'est là qu'on gagne." : "Une série de plus, et ça rentre."}</p>
+      {#if bilan.total > 0}
+        <h2>{bilan.justes} sur {bilan.total}</h2>
+        <p class="mot">{bilan.justes === bilan.total ? "Sans faute." : bilan.justes >= 7 ? "Bien. Les erreurs sont nommées ci-dessous : c'est là qu'on gagne." : "Une série de plus, et ça rentre."}</p>
+      {:else}
+        <p class="mot">Giac ne répondait pas : aucune réponse n'a pu être corrigée. Réessaie dans un moment.</p>
+      {/if}
+      {#if bilan.passees > 0}
+        <!-- Les questions passées pendant une panne de Giac : elles ne comptent pas. -->
+        <p class="mot">{bilan.passees === 1 ? "Une question passée : Giac ne répondait pas, elle ne compte pas." : `${bilan.passees} questions passées : Giac ne répondait pas, elles ne comptent pas.`}</p>
+      {/if}
       <ul class="par-gabarit">
         {#each Object.values(bilan.parGabarit) as g (g.nom)}
           <li class:rate={g.justes < g.total}><span>{g.nom}</span><span>{g.justes} / {g.total}</span></li>
@@ -207,6 +238,10 @@
             <!-- Le QCM et le oui/non gardent leur bouton Valider ; les cases ont le leur, dans le pavé. -->
             {#if item.mode === "qcm" || item.attendu.sorte === "ouinon"}
               <button type="button" class="bouton-principal" onclick={valider} disabled={!peutValider || occupe}>{occupe ? "Giac vérifie…" : "Valider"}</button>
+            {/if}
+            {#if panneVue}
+              <!-- Seulement après une panne de Giac : la question ne compte pas (passer). -->
+              <button type="button" class="secondaire" onclick={passer} disabled={occupe}>Passer cette question</button>
             {/if}
           {:else}
             <div class="verdict" class:bon={verdict.juste} class:mauvais={!verdict.juste}>

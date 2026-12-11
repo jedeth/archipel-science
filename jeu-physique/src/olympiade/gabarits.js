@@ -418,13 +418,23 @@ export function fabriquerUneSerie(gabarits, graine, n = 10) {
   return serie;
 }
 
-// Le bilan d'une série : les justes, le total, et par gabarit.
+/*
+  Le bilan d'une série : les justes, le total, et par gabarit.
+  Reçoit : resultats : [{ gabarit, nom, juste, erreur }, …], une entrée par question. Une
+           question PASSÉE porte { passee: true } à la place de « juste » : Giac était en panne
+           et l'élève l'a passée (« Passer cette question », dans l'Olympiade, tranche E2 ter
+           du 11 décembre 2026).
+  Renvoie : { justes, total, passees, parGabarit }. Une question passée n'est ni juste ni
+           fausse : elle n'entre ni dans le total ni dans parGabarit, elle se compte dans
+           « passees ». Huit questions corrigées et deux passées donnent un bilan « sur 8 ».
+*/
 export function bilanDUneSerie(resultats) {
+  const comptees = resultats.filter((r) => !r.passee);
   const parGabarit = {};
-  for (const r of resultats) {
+  for (const r of comptees) {
     parGabarit[r.gabarit] ??= { nom: r.nom, justes: 0, total: 0 };
     parGabarit[r.gabarit].total++;
     if (r.juste) parGabarit[r.gabarit].justes++;
   }
-  return { justes: resultats.filter((r) => r.juste).length, total: resultats.length, parGabarit };
+  return { justes: comptees.filter((r) => r.juste).length, total: comptees.length, passees: resultats.length - comptees.length, parGabarit };
 }
