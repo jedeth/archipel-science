@@ -307,13 +307,20 @@ export async function jugerUneSaisie(item, saisie, interroger) {
 
 /*
   POURQUOI UNE RÉPONSE EST ILLISIBLE, dit à l'élève (tranche E2 bis, 10 décembre 2026). Les
-  raisons sont celles de latexVersGiac (../clavier/latex-vers-giac.js).
+  raisons sont celles de latexVersGiac (../clavier/latex-vers-giac.js). Depuis la tranche E2 ter
+  (11 décembre 2026), « approchee » dit aussi pourquoi une réponse est à réécrire : elle n'est
+  pas illisible, mais elle ne se compte pas non plus (messageAReprendre, plus bas).
 */
 export const MESSAGES_ILLISIBLE = Object.freeze({
   "case-vide": "Une case est restée vide.",
   lettre: "Écris un nombre : pas de lettre ici.",
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
+  approchee: "C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.",
 });
+
+// Quand Giac ne répond pas (il n'a pas pu se charger, par exemple) : la réponse n'est pas
+// corrigée, et l'élève réessaie. La phrase était dans Seance.svelte jusqu'à la tranche E2 ter.
+export const MESSAGE_PANNE = "Je n'arrive pas à corriger pour l'instant. Réessaie dans un moment.";
 
 /*
   Le message d'une réponse illisible.
@@ -323,6 +330,23 @@ export const MESSAGES_ILLISIBLE = Object.freeze({
 */
 export function messageDIllisible(raison) {
   return Object.hasOwn(MESSAGES_ILLISIBLE, raison ?? "") ? MESSAGES_ILLISIBLE[raison] : MESSAGES_ILLISIBLE.illisible;
+}
+
+/*
+  Une réponse est-elle à reprendre, et que dire à l'élève ? (Tranche E2 ter, 11 décembre 2026.)
+  Reçoit : le jugement rendu par jugerDesChamps ou jugerUneSaisie : { verdict, erreur, raison? }.
+  Renvoie : null quand la réponse se compte (« juste » ou « faux ») ; sinon la phrase à montrer
+            sous les cases : la raison d'une réponse illisible, la valeur approchée, la panne de
+            Giac, et, pour un verdict inconnu, le message général (une réponse qu'on ne sait pas
+            juger ne doit jamais compter).
+  « Ma séance » et l'Olympiade s'en servent toutes les deux : la question reste ouverte, rien
+  n'est perdu.
+*/
+export function messageAReprendre(jugement) {
+  if (jugement.verdict === "juste" || jugement.verdict === "faux") return null;
+  if (jugement.verdict === "panne") return MESSAGE_PANNE;
+  if (jugement.verdict === "approchee") return MESSAGES_ILLISIBLE.approchee;
+  return messageDIllisible(jugement.verdict === "illisible" ? jugement.raison : undefined);
 }
 
 // Quand plusieurs cases sont illisibles, la raison montrée est la plus utile : une case vide
@@ -336,7 +360,8 @@ const ORDRE_DES_RAISONS = ["case-vide", "lettre", "illisible"];
                         (« \frac72 », « 3\sqrt2 ») ; les autres clés sont ignorées ;
            interroger : la façon d'interroger Giac (comme pour jugerUneSaisie).
   Renvoie : le verdict de jugerUneSaisie ({ verdict, erreur }) ; quand il est « illisible », il
-            dit aussi pourquoi : { verdict: "illisible", erreur: null, raison }.
+            dit aussi pourquoi : { verdict: "illisible", erreur: null, raison } ; une valeur
+            approchée porte la raison « approchee » (tranche E2 ter).
   Une case que la traduction refuse (case vide, lettre, écriture illisible) n'est pas envoyée à
   Giac : la réponse est illisible, et aucune case n'est corrigée.
 */
@@ -353,7 +378,10 @@ export async function jugerDesChamps(item, champs, interroger) {
   const saisie = Object.fromEntries(cles.map((cle, rang) => [cle, traductions[rang].ecriture]));
   const jugement = await jugerUneSaisie(item, saisie, interroger);
   // Une écriture traduite que Giac ne sait pas calculer (une division par zéro) : illisible aussi.
-  return jugement.verdict === "illisible" ? { ...jugement, raison: "illisible" } : jugement;
+  if (jugement.verdict === "illisible") return { ...jugement, raison: "illisible" };
+  // Une valeur approchée (tranche E2 ter) : sa raison, pour que l'écran dise quoi réécrire.
+  if (jugement.verdict === "approchee") return { ...jugement, raison: "approchee" };
+  return jugement;
 }
 
 // ---- Les séries ----

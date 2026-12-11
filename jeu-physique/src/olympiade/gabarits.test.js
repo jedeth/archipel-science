@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, messageAReprendre, MESSAGE_PANNE, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -494,6 +494,13 @@ describe("la correction des champs du clavier mathématique", () => {
     }
   });
 
+  it("une valeur approchée : verdict « approchee », raison « approchee » ; une décimale exacte, juste", async () => {
+    expect(await jugerDesChamps(itemNombre, { n: "4{,}24" }, fauxGiac().interroger)).toEqual({ verdict: "approchee", erreur: null, raison: "approchee" });
+    expect(await jugerDesChamps(itemNombre, { n: "4{,}242640687" }, fauxGiac().interroger)).toEqual({ verdict: "approchee", erreur: null, raison: "approchee" });
+    expect(await jugerDesChamps({ attendu: nombre("5/4"), erreurs: [] }, { n: "1{,}25" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerDesChamps(itemCouple, { x: "3{,}5", y: "-1" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
+  });
+
   it("dit pourquoi une réponse est illisible, en mots d'élève", () => {
     expect(messageDIllisible("case-vide")).toBe("Une case est restée vide.");
     expect(messageDIllisible("lettre")).toBe("Écris un nombre : pas de lettre ici.");
@@ -501,5 +508,34 @@ describe("la correction des champs du clavier mathématique", () => {
     // Une raison inconnue (ou absente) : le message général.
     expect(messageDIllisible(undefined)).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
     expect(messageDIllisible("toString")).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(messageDIllisible("approchee")).toBe("C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.");
+  });
+
+  /*
+    CE QUI EST À REPRENDRE (tranche E2 bis puis E2 ter, 11 décembre 2026). Une réponse juste ou
+    fausse se compte ; toute autre (illisible, approchée, panne de Giac) ne compte pas : l'écran
+    montre la phrase, et la question reste ouverte. « Ma séance » et l'Olympiade s'en servent.
+  */
+  it("une réponse juste ou fausse se compte : rien à reprendre", () => {
+    expect(messageAReprendre({ verdict: "juste", erreur: null })).toBe(null);
+    expect(messageAReprendre({ verdict: "faux", erreur: "SIGNE" })).toBe(null);
+    expect(messageAReprendre({ verdict: "faux", erreur: null })).toBe(null);
+  });
+
+  it("une réponse illisible, approchée, ou une panne : la phrase à montrer", () => {
+    expect(messageAReprendre({ verdict: "illisible", erreur: null, raison: "case-vide" })).toBe("Une case est restée vide.");
+    expect(messageAReprendre({ verdict: "illisible", erreur: null, raison: "lettre" })).toBe("Écris un nombre : pas de lettre ici.");
+    expect(messageAReprendre({ verdict: "illisible", erreur: null, raison: "illisible" })).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(messageAReprendre({ verdict: "illisible", erreur: null })).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(messageAReprendre({ verdict: "approchee", erreur: null, raison: "approchee" })).toBe("C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.");
+    // Venue de jugerUneSaisie, sans raison : la même phrase.
+    expect(messageAReprendre({ verdict: "approchee", erreur: null })).toBe("C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.");
+    expect(messageAReprendre({ verdict: "panne", erreur: null })).toBe(MESSAGE_PANNE);
+    expect(MESSAGE_PANNE).toBe("Je n'arrive pas à corriger pour l'instant. Réessaie dans un moment.");
+  });
+
+  it("un verdict inconnu ne se compte pas non plus : le message général", () => {
+    expect(messageAReprendre({ verdict: "bizarre", erreur: null })).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(messageAReprendre({ verdict: "toString", erreur: null })).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
   });
 });
