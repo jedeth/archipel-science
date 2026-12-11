@@ -4,11 +4,11 @@
 > `docs/superpowers/specs/2026-12-10-clavier-mathematique-design.md` (validée le jour même) et le
 > plan `2026-12-10-clavier-mathematique-plan.md`.
 > Branche `clavier-mathematique` (depuis `main` `bbff608`), dossier de travail
-> `/home/molina/archipel-clavier`, **pas encore poussée**.
+> `/home/molina/archipel-clavier` (supprimés après la fusion).
 > TDD, mutants, banc dans le navigateur avec le vrai serveur et le vrai Giac, puis relecture neuve.
 > **Seul le jeu change** : l'appli et `commun/` ne bougent pas, pas de conteneur à reconstruire.
-> **Rien en ligne** : l'essai sur le téléphone de Jérôme, la fusion et le build dans le clone servi
-> attendent son accord (tâche 9).
+> **En ligne depuis le 11/12/2026** : essayée par Jérôme, fusionnée par lui (PR #52), build du jeu
+> dans le clone servi avec son accord (dernière partie, « La mise en ligne »).
 
 ## Les chiffres
 
@@ -173,8 +173,34 @@ reste un script du banc.
 
 ## La mise en ligne
 
-Pas encore. Tâche 9 : Jérôme essaie le clavier sur son téléphone (comment rendre la page joignable
-se décide avec lui : un tunnel depuis son ordinateur, ou la branche servie à part derrière la
-connexion, qui serait une mise en ligne). Puis, sur sa demande, la branche poussée et la demande de
-fusion ; la fusion par lui ; la mise en ligne avec son accord : `npm run build` dans `jeu-physique/`
-du clone servi. L'appli ne change pas.
+Tâche 9, le 11/12/2026, chaque pas avec l'accord de Jérôme :
+
+1. **L'essai, par un tunnel** (choisi par Jérôme ; rien en ligne). Un serveur d'essai de l'appli,
+   lancé sous `molina` et n'écoutant que sur `127.0.0.1:3456`, servait le jeu de la branche,
+   reconstruit dans le dossier de travail, sur des données jetables et deux comptes d'essai
+   (jamais ceux des enfants). Jérôme l'ouvre par `ssh -L 0.0.0.0:3456:127.0.0.1:3456 …` depuis
+   son ordinateur, son téléphone passant par l'ordinateur sur le même Wi-Fi.
+   - Vérifié avant de le lui passer, au format du téléphone : connexion avec le code donné par
+     la page parent, √17 tapé au pavé dans « Ma séance », l'Olympiade ouverte, Giac prêt, aucune
+     erreur ; refait depuis une adresse « non sûre » (`http://…`, comme celle que voit le
+     téléphone : `isSecureContext` faux), sans erreur. Captures lues.
+   - Écart : au premier lancement, les mots de passe d'essai n'arrivaient pas au serveur (une
+     variable lue avant d'être posée, dans la ligne de lancement) ; vu par la vérification,
+     corrigé (le lanceur lit son fichier de mots de passe) avant de passer la main.
+   - Jérôme a dit l'avoir essayé ; le serveur, arrêté et supprimé à sa demande, n'avait vu se
+     connecter au compte élève d'essai que les vérifications de Claude. Ses retours sont à venir.
+2. **La fusion** : branche poussée à sa demande, demande de fusion ouverte et fusionnée par lui
+   (PR #52, `main` `f58e884`, identique à `51972ab`).
+3. **La mise en ligne**, avec son accord, dans le clone servi : `git pull`, puis dans
+   `jeu-physique/` `npm ci` (MathLive est une nouvelle dépendance : sans lui, le build échoue) et
+   `npm run build`. Le `dist/` obtenu est identique, fichier par fichier, à celui de la branche
+   passée au banc ; le conteneur `algebre` le voit (MathLive et le nouveau `jeu-*.js`).
+   L'appli n'a pas changé : pas de conteneur à reconstruire.
+   - `npm audit` signale trois alertes (cross-spawn, minimatch, tar) : elles existaient avant la
+     tranche, aux mêmes versions, et viennent de `@capacitor/cli`, l'outil qui fabrique l'APK,
+     absent du jeu servi. Non traitées ici.
+4. **Le ménage** : dossier de travail `archipel-clavier`, branche locale et branche sur GitHub
+   supprimés.
+
+Restent les deux questions des points mineurs 1 et 2 (une case vide dans l'Olympiade, la tolérance
+qui admet les décimales de calculatrice), à trancher avec Jérôme.
