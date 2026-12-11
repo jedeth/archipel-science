@@ -112,6 +112,11 @@
   async function valider() {
     if (!peutValider) return;
     occupe = true;
+    // La phrase d'avant s'efface pendant la correction, puis revient si la réponse est encore à
+    // reprendre : l'élève voit que Valider a bien relu sa réponse, et un lecteur d'écran la lit
+    // de nouveau (role="alert"). Sans cela, la même phrase deux fois de suite ne se voyait pas
+    // (relecture d'E2 ter, 11 décembre 2026).
+    avertissement = null;
     // Les cases donnent du LaTeX (« \frac72 ») : jugerDesChamps le traduit pour Giac.
     const jugement = await jugerDesChamps(item, { x: saisieX, y: saisieY, n: saisieN }, demanderAGiac);
     occupe = false;

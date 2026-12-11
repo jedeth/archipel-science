@@ -69,8 +69,10 @@ export function latexDe(reponse) {
 // Les commandes Giac de la correction : l'écart entre deux valeurs, nul si elles sont égales.
 export const ecart = (a, b) => `evalf((${a})-(${b}))`;
 // La comparaison EXACTE (tranche E2 ter, 11 décembre 2026) : « simplify » calcule avec des
-// fractions et des racines, sans nombre à virgule ; Giac rend « 0 » si et seulement si les deux
-// valeurs sont égales. Les nombres à virgule doivent d'abord être écrits en fractions (enFractions).
+// fractions et des racines, sans nombre à virgule. Pour les écritures du jeu (des fractions, des
+// racines carrées, des puissances), Giac rend « 0 » quand les deux valeurs sont égales, et une
+// autre réponse sinon (essayé le 11 décembre 2026). Les nombres à virgule doivent d'abord être
+// écrits en fractions (enFractions) : sinon Giac calcule en nombres à virgule, et rend « 0.0 ».
 export const exacte = (a, b) => `simplify((${a})-(${b}))`;
 
 /*
@@ -80,9 +82,9 @@ export const exacte = (a, b) => `simplify((${a})-(${b}))`;
             « 4.24 » → « (424/100) », « 0.05 » → « (5/100) ».
   Pourquoi pas la fonction exact() de Giac ? Elle change 0,333333333 en une fraction PROCHE,
   333332121/999996364, et non en 333333333/1000000000 (essayé le 11 décembre 2026).
-  Les zéros de tête sont retirés (« 005 » → « 5 ») : Giac pourrait lire un nombre qui commence
-  par 0 comme écrit en base huit. BigInt (un entier aussi long qu'on veut) les retire, sans
-  arrondir, même pour un nombre de vingt chiffres.
+  Les zéros de tête sont retirés (« 005 » → « 5 »), par prudence : certains logiciels lisent un
+  nombre qui commence par 0 comme écrit en base huit (le Giac du jeu lit bien « 010 » comme 10).
+  BigInt (un entier aussi long qu'on veut) les retire sans arrondir, même pour vingt chiffres.
 */
 export function enFractions(ecriture) {
   return ecriture.replace(/(\d+)\.(\d+)/g, (_, entiere, decimales) => `(${BigInt(entiere + decimales)}/1${"0".repeat(decimales.length)})`);
@@ -94,7 +96,7 @@ export function enFractions(ecriture) {
   Renvoie : le plus grand nombre de chiffres après la virgule parmi ses nombres (2, puis 3) ;
             0 s'il n'y a aucun nombre à virgule.
   Il dit à quelle précision l'élève a écrit sa réponse : une valeur approchée « à 10⁻ᵏ près »
-  est à moins de 10⁻ᵏ de la valeur exacte (k = 2 pour 4,24).
+  est à moins de 10⁻ᵏ de la valeur exacte (k = 2 pour 4,24 ; voir jugerUneSaisie).
 */
 export function chiffresApresLaVirgule(ecriture) {
   const decimales = [...ecriture.matchAll(/\d\.(\d+)/g)].map((m) => m[1].length);
@@ -250,14 +252,23 @@ export function messageDe(item, code) {
   CHAQUE CASE EST RANGÉE (tranche E2 ter, 11 décembre 2026) dans l'une de trois sortes :
     « exacte »   son écart avec l'attendu est nul (moins de 10⁻⁹) et, si elle est écrite avec
                  une virgule, Giac confirme sans arrondi qu'elle vaut l'attendu (1,25 pour 5/4) ;
-    « approchee » elle est écrite avec une virgule, n'est pas exacte, et son écart ne dépasse pas
-                 une unité de son dernier chiffre, 10⁻ᵏ pour k chiffres après la virgule : c'est
-                 une « valeur approchée à 10⁻ᵏ près » : 4,24 et 4,25 encadrent √18 ≈ 4,2426, ce
-                 sont ses valeurs approchées à 0,01 près, par défaut et par excès ; 4,5 n'en est
-                 pas une (à 0,26, plus que 0,1) ;
+    « approchee » elle est écrite avec une virgule, n'est pas exacte, et son écart est STRICTEMENT
+                 plus petit qu'une unité de son dernier chiffre, 10⁻ᵏ pour k chiffres après la
+                 virgule : 4,24 et 4,25 encadrent √18 ≈ 4,2426, ce sont ses valeurs approchées à
+                 0,01 près ; 4,5 n'en est pas une (à 0,26 de √18, plus que 0,1).
+                 Pourquoi strictement (relecture d'E2 ter) : un nombre décimal faux d'une unité,
+                 3,6 pour 3,5, est à 0,1 tout juste ; ce n'est pas une valeur approchée mais un
+                 autre nombre, puisque la valeur exacte s'écrivait avec autant de chiffres. La
+                 marge (1 − 10⁻⁶) protège de l'arrondi de Giac, qui rend 0.000999999999998
+                 pour 1,251 − 1,25.
+                 Au-delà de neuf chiffres après la virgule, un nombre à moins de 10⁻⁹ de l'attendu
+                 sans l'égaler est rangé « approchee » sans plus de calcul : les nombres à virgule
+                 de l'ordinateur ne savent pas mesurer un écart plus fin ;
     « fausse »   tout le reste.
   Toutes exactes : juste. Exactes ou approchées, avec au moins une approchée : approchee. Sinon,
-  on cherche l'erreur connue, comme avant. Une réponse sans virgule est jugée comme avant E2 ter.
+  on cherche l'erreur connue, comme avant. Une réponse sans virgule est jugée comme avant E2 ter
+  (une fraction aux grands nombres, 4242640687/1000000000, passe donc encore pour √18 : voulu,
+  personne ne l'écrit).
 */
 export async function jugerUneSaisie(item, saisie, interroger) {
   const attendu = item.attendu;
@@ -281,11 +292,14 @@ export async function jugerUneSaisie(item, saisie, interroger) {
     if (Math.abs(ecartDeLaCase) < TOLERANCE) {
       // Sans virgule : comme avant E2 ter, l'écart nul suffit.
       if (k === 0) return "exacte";
-      // Avec une virgule : Giac compare sans arrondi, les nombres à virgule écrits en fractions.
-      const reponse = await interroger(exacte(enFractions(tapees[rang]), valeursDe(attendu)[rang]));
+      // Avec une virgule : Giac compare sans arrondi, les nombres à virgule écrits en fractions,
+      // ceux de la case comme ceux de l'attendu (un attendu « 2.5 » rendrait sinon « 0.0 »).
+      // Toute autre réponse que « 0 », même un message d'erreur de Giac, range la case parmi
+      // les approchées : elle ne compte pas, rien n'est perdu.
+      const reponse = await interroger(exacte(enFractions(tapees[rang]), enFractions(valeursDe(attendu)[rang])));
       return String(reponse ?? "").trim() === "0" ? "exacte" : "approchee";
     }
-    return k > 0 && Math.abs(ecartDeLaCase) <= 10 ** -k ? "approchee" : "fausse";
+    return k > 0 && Math.abs(ecartDeLaCase) < 10 ** -k * (1 - 1e-6) ? "approchee" : "fausse";
   };
   try {
     const avecLAttendu = await ecartsAvec(attendu);
@@ -307,16 +321,17 @@ export async function jugerUneSaisie(item, saisie, interroger) {
 
 /*
   POURQUOI UNE RÉPONSE EST ILLISIBLE, dit à l'élève (tranche E2 bis, 10 décembre 2026). Les
-  raisons sont celles de latexVersGiac (../clavier/latex-vers-giac.js). Depuis la tranche E2 ter
-  (11 décembre 2026), « approchee » dit aussi pourquoi une réponse est à réécrire : elle n'est
-  pas illisible, mais elle ne se compte pas non plus (messageAReprendre, plus bas).
+  raisons sont celles de latexVersGiac (../clavier/latex-vers-giac.js).
 */
 export const MESSAGES_ILLISIBLE = Object.freeze({
   "case-vide": "Une case est restée vide.",
   lettre: "Écris un nombre : pas de lettre ici.",
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
-  approchee: "C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.",
 });
+
+// Une valeur approchée (tranche E2 ter, 11 décembre 2026) : la réponse n'est pas illisible, mais
+// elle ne se compte pas non plus ; l'élève la réécrit en valeur exacte.
+export const MESSAGE_APPROCHEE = "C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.";
 
 // Quand Giac ne répond pas (il n'a pas pu se charger, par exemple) : la réponse n'est pas
 // corrigée, et l'élève réessaie. La phrase était dans Seance.svelte jusqu'à la tranche E2 ter.
@@ -345,7 +360,7 @@ export function messageDIllisible(raison) {
 export function messageAReprendre(jugement) {
   if (jugement.verdict === "juste" || jugement.verdict === "faux") return null;
   if (jugement.verdict === "panne") return MESSAGE_PANNE;
-  if (jugement.verdict === "approchee") return MESSAGES_ILLISIBLE.approchee;
+  if (jugement.verdict === "approchee") return MESSAGE_APPROCHEE;
   return messageDIllisible(jugement.verdict === "illisible" ? jugement.raison : undefined);
 }
 

@@ -113,6 +113,11 @@
     // correction relancerait la correction, et la réponse compterait deux fois.
     if (!peutValider || occupe) return;
     occupe = true;
+    // La phrase d'avant s'efface pendant la correction, puis revient si la réponse est encore à
+    // reprendre : l'élève voit que Valider a bien relu sa réponse, et un lecteur d'écran la lit
+    // de nouveau (role="alert"). Sans cela, la même phrase deux fois de suite ne se voyait pas
+    // (relecture d'E2 ter, 11 décembre 2026).
+    avertissement = null;
     let j;
     if (item.mode === "qcm") j = jugerLeChoix(item, choixFait);
     else if (item.attendu.sorte === "ouinon") j = jugerOuiNon(item, ouiNonFait);

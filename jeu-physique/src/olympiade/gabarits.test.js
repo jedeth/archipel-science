@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, messageAReprendre, MESSAGE_PANNE, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, messageAReprendre, MESSAGE_PANNE, MESSAGE_APPROCHEE, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -210,6 +210,8 @@ describe("les gabarits de fonctions", () => {
   comparaison exacte : il rend « 0 » quand l'écart calculé ici est nul (à 10⁻¹⁵ près, l'erreur
   d'arrondi de JavaScript), et sinon l'écart écrit comme le vrai Giac l'écrit, « expression=valeur ».
   Le vrai Giac calcule exactement ; il a été essayé à part, sur les mêmes commandes (registre).
+  Limite : ce faux Giac calcule en nombres à virgule ; un nombre de seize chiffres après la
+  virgule (3,3333333333333333 pour 10/3) lui paraîtrait exact, pas au vrai. Aucun essai n'en a.
 */
 function fauxGiac() {
   const commandes = [];
@@ -224,7 +226,9 @@ function fauxGiac() {
       // Les textes viennent des essais eux-mêmes : les évaluer ainsi est sans danger ici.
       const valeur = Function(`"use strict"; return (${enJs(a)}) - (${enJs(b)});`)();
       if (sorte === "simplify") return Math.abs(valeur) < 1e-15 ? "0" : `(${a})-(${b})=${valeur}`;
-      return String(valeur);
+      // Le vrai Giac écrit un nombre à virgule avec douze chiffres significatifs : 3,6 − 3,5 lui
+      // donne « 0.1 » tout rond, quand JavaScript calcule 0.10000000000000009 (relecture d'E2 ter).
+      return String(Number(valeur.toPrecision(12)));
     } catch {
       return "GIAC_ERROR: syntax error";
     }
@@ -354,10 +358,10 @@ describe("la correction d'une réponse tapée", () => {
     for (const n of ["4,24", "4,25", "4,2", "4,3", "4,2426", "4,242640687"]) {
       expect(await jugerUneSaisie(itemNombre, { n }, fauxGiac().interroger), n).toEqual({ verdict: "approchee", erreur: null });
     }
-    for (const n of ["1,2", "1,3", "1,251"]) {
+    for (const n of ["1,2", "1,3"]) {
       expect(await jugerUneSaisie(itemCinqQuarts, { n }, fauxGiac().interroger), n).toEqual({ verdict: "approchee", erreur: null });
     }
-    // 0,333333333 est à moins de 10⁻⁹ de 1/3 : l'ancienne règle la jugeait juste.
+    // 3,333333333 est à moins de 10⁻⁹ de 10/3 : l'ancienne règle la jugeait juste.
     for (const x of ["3,333333333", "3,33", "3,3", "3,4"]) {
       expect(await jugerUneSaisie(itemTiers, { x, y: "-1" }, fauxGiac().interroger), x).toEqual({ verdict: "approchee", erreur: null });
     }
@@ -367,6 +371,31 @@ describe("la correction d'une réponse tapée", () => {
     for (const n of ["4,5", "4,1", "4,23"]) expect(await jugerUneSaisie(itemNombre, { n }, fauxGiac().interroger), n).toEqual({ verdict: "faux", erreur: null });
     expect(await jugerUneSaisie(itemCinqQuarts, { n: "1,5" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
     expect(await jugerUneSaisie(itemTiers, { x: "3,2", y: "-1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
+  });
+
+  /*
+    RELECTURE D'E2 TER (Important) : un nombre décimal faux d'une unité sur son dernier chiffre
+    n'est pas une valeur approchée, c'est un autre nombre. 3,6 pour 3,5 : la valeur exacte
+    s'écrivait avec autant de chiffres. Le vrai Giac rend « 0.1 » tout rond pour 3,6 − 3,5, et
+    « 0.000999999999998 » pour 1,251 − 1,25 : jugés « approchee » au hasard des arrondis.
+  */
+  it("un décimal faux d'une unité sur le dernier chiffre est faux, dans les deux sens (relecture d'E2 ter)", async () => {
+    for (const [x, y] of [["3,6", "-1"], ["3,4", "-1"], ["3,51", "-1"], ["3,49", "-1"], ["7/2", "-0,9"], ["7/2", "-1,1"]]) {
+      expect(await jugerUneSaisie(itemCouple, { x, y }, fauxGiac().interroger), `${x} ; ${y}`).toEqual({ verdict: "faux", erreur: null });
+    }
+    for (const n of ["3,1", "2,9", "3,0001", "2,9999", "3,00001", "2,99999"]) {
+      expect(await jugerUneSaisie({ attendu: nombre("3"), erreurs: [] }, { n }, fauxGiac().interroger), n).toEqual({ verdict: "faux", erreur: null });
+    }
+    expect(await jugerUneSaisie({ attendu: nombre("0"), erreurs: [] }, { n: "0,1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
+    for (const n of ["1,251", "1,249", "1,24999", "1,25001"]) {
+      expect(await jugerUneSaisie(itemCinqQuarts, { n }, fauxGiac().interroger), n).toEqual({ verdict: "faux", erreur: null });
+    }
+  });
+
+  it("la marge protège de l'arrondi du vrai Giac : 1,251 − 1,25 lui donne 0.000999999999998", async () => {
+    // Ce que le vrai Giac rend vraiment pour cette commande (essayé le 11 décembre 2026).
+    const commeLeVrai = async (commande) => (commande.startsWith("evalf") ? "0.000999999999998" : "(1251/1000)-(5/4)=0.001");
+    expect(await jugerUneSaisie(itemCinqQuarts, { n: "1,251" }, commeLeVrai)).toEqual({ verdict: "faux", erreur: null });
   });
 
   it("dans un couple : une case approchée et l'autre juste, approchée ; l'autre fausse, faux", async () => {
@@ -384,6 +413,12 @@ describe("la correction d'une réponse tapée", () => {
     giac = fauxGiac();
     await jugerUneSaisie(itemCouple, { x: "3,5", y: "-1" }, giac.interroger);
     expect(giac.commandes.filter((c) => c.startsWith("simplify"))).toEqual(["simplify(((35/10))-(7/2))"]);
+  });
+
+  it("un attendu écrit avec une virgule passe lui aussi en fractions : 2,5 juste pour « 2.5 » (relecture d'E2 ter)", async () => {
+    const giac = fauxGiac();
+    expect(await jugerUneSaisie({ attendu: nombre("2.5"), erreurs: [] }, { n: "2,5" }, giac.interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(giac.commandes.filter((c) => c.startsWith("simplify"))).toEqual(["simplify(((25/10))-((25/10)))"]);
   });
 
   it("panne pendant la comparaison exacte : panne", async () => {
@@ -508,7 +543,9 @@ describe("la correction des champs du clavier mathématique", () => {
     // Une raison inconnue (ou absente) : le message général.
     expect(messageDIllisible(undefined)).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
     expect(messageDIllisible("toString")).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
-    expect(messageDIllisible("approchee")).toBe("C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.");
+    // Une valeur approchée n'est pas une raison d'illisible : elle a son message à elle.
+    expect(messageDIllisible("approchee")).toBe("Je n'ai pas su lire ta réponse. Écris-la autrement.");
+    expect(MESSAGE_APPROCHEE).toBe("C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.");
   });
 
   /*
