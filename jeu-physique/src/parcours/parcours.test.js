@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsNonCouvertes, controlerLesParcours } from "./index.js";
+import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
 import { ILE_DE } from "../carte/monde.js";
 import { LIENS } from "../carte/monde.js";
 
@@ -100,5 +100,28 @@ describe("les parcours", () => {
     expect(2 ** 64 / 6.02e23).toBeLessThan(1 / 30000);   // No Man's Sky : trente mille fois moins qu'une mole
     expect(6 / 36).toBeCloseTo(1 / 6, 10);               // Catan : le 7, 6 chances sur 36
     expect(2 * 170 / 340).toBe(1);                       // l'écho de la falaise : 170 m aller, 170 m retour, une seconde
+  });
+});
+
+describe("les trous des parcours (les talons, 11/12/2026)", () => {
+  // Un talon est une notion des programmes qui n'a pas encore d'étape (src/notions/talons.js).
+  // Décision de Jérôme : la promesse « toute notion de seconde est jouée » excepte les talons,
+  // qui sont listés à part comme trous à combler.
+  it("la seconde en maths : six trous, dans l'ordre de la carte", () => {
+    expect(trousDuParcours(SECONDE_MATHS)).toEqual([
+      "operations-sur-inegalites", "arrondir-chiffres-significatifs", "moyenne-ponderee",
+      "isoler-une-variable", "disjonction-des-cas", "determinant-deux-vecteurs",
+    ]);
+  });
+
+  it("la seconde en physique-chimie : quatre trous, deux de physique, deux de chimie", () => {
+    expect(trousDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual(["variabilite-mesure", "capteur-etalonnage", "dilution", "schema-de-lewis"]);
+  });
+
+  it("un trou n'est jamais compté parmi les notions non couvertes", () => {
+    for (const parcours of PARCOURS) {
+      const nonCouvertes = new Set(notionsNonCouvertes(parcours));
+      for (const trou of trousDuParcours(parcours)) expect(nonCouvertes.has(trou), trou).toBe(false);
+    }
   });
 });

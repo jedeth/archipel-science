@@ -75,7 +75,7 @@ export const PHYSIQUE = [
   ["interferometre", "L'interféromètre de Michelson : le miroir qui mesure tout", "ondes", "U2", ["interferences"]],
   ["reseaux", "Réseaux et spectroscopie : le peigne à lumière", "ondes", "U2", ["diffraction", "spectres-de-raies"]],
   ["polarisation", "La polarisation : les lunettes de soleil", "ondes", "U2", ["ondes-electromagnetiques"]],
-  ["laser", "Le laser : cohérence, émission stimulée", "ondes", "U3", ["niveaux-d-energie", "interferences"]],
+  ["laser", "Le laser : cohérence, émission stimulée", "ondes", "U2", ["niveaux-d-energie", "interferences"]],
   ["ondes-gravitationnelles", "Écouter l'espace : les ondes gravitationnelles", "ondes", "U3", ["interferometre", "relativite-generale-apercu"]],
 
   // ---- La gravitation et l'astronomie
@@ -105,8 +105,8 @@ export const PHYSIQUE = [
   ["loi-de-boyle", "Pression et volume d'un gaz : la seringue bouchée", "fluides", "1re", ["pression-force-surface", "fonction-carre-inverse"]],
   ["pression-altitude", "La pression baisse avec l'altitude", "fluides", "C4", ["pression-de-l-air"]],
   ["effet-venturi", "L'effet Venturi : le souffle qui aspire", "fluides", "Tle", ["pression-force-surface"]],
-  ["conservation-du-debit", "Ce qui entre sort : la conservation du débit", "fluides", "U1", ["grandeur-quotient"]],
-  ["bernoulli", "Plus vite, moins de pression : la relation de Bernoulli", "fluides", "U1", ["effet-venturi", "conservation-energie"]],
+  ["conservation-du-debit", "Ce qui entre sort : la conservation du débit", "fluides", "Tle", ["grandeur-quotient"]],
+  ["bernoulli", "Plus vite, moins de pression : la relation de Bernoulli", "fluides", "Tle", ["effet-venturi", "conservation-energie"]],
   ["viscosite", "Le miel et l'eau : la viscosité", "fluides", "U2", ["frottements"]],
   ["nombre-de-reynolds", "Le nombre qui décide : laminaire ou turbulent", "fluides", "U2", ["viscosite"]],
   ["navier-stokes", "L'équation de Navier-Stokes", "fluides", "U3", ["nombre-de-reynolds", "edp"]],
@@ -129,10 +129,10 @@ export const PHYSIQUE = [
   ["bilan-radiatif", "Le bilan radiatif et l'effet de serre : la couverture de la Terre", "thermique", "Tle", ["conduction-convection-rayonnement"]],
   ["moteur-thermique", "Moteurs thermiques et rendement de Carnot : la machine qui ne peut pas tout", "thermique", "U1", ["irreversibilite"]],
   ["pompe-a-chaleur", "Le frigo et la pompe à chaleur", "thermique", "U1", ["moteur-thermique"]],
-  ["diagramme-de-phases", "Changements d'état et diagrammes de phases", "thermique", "U2", ["paliers-changement-d-etat", "premier-principe"]],
-  ["entropie-statistique", "Compter les façons : S = k ln W", "thermique", "U3", ["irreversibilite", "denombrement", "logarithme"]],
-  ["facteur-de-boltzmann", "Le prix de l'énergie : le facteur de Boltzmann", "thermique", "U3", ["entropie-statistique", "fonction-exponentielle"]],
-  ["corps-noir", "La couleur du four : le rayonnement du corps noir", "thermique", "U3", ["bilan-radiatif", "photon"]],
+  ["diagramme-de-phases", "Changements d'état et diagrammes de phases", "thermique", "U1", ["paliers-changement-d-etat", "premier-principe"]],
+  ["entropie-statistique", "Compter les façons : S = k ln W", "thermique", "U1", ["irreversibilite", "denombrement", "logarithme"]],
+  ["facteur-de-boltzmann", "Le prix de l'énergie : le facteur de Boltzmann", "thermique", "U1", ["entropie-statistique", "fonction-exponentielle"]],
+  ["corps-noir", "La couleur du four : le rayonnement du corps noir", "thermique", "U2", ["bilan-radiatif", "photon"]],
   ["couleur-des-etoiles", "Température et couleur des étoiles", "thermique", "U3", ["corps-noir"]],
 
   // ---- L'électricité
@@ -167,7 +167,7 @@ export const PHYSIQUE = [
   ["ondes-electromagnetiques", "Les ondes électromagnétiques : l'étincelle à distance", "magnetisme", "Tle", ["induction", "onde-propagation"]],
   ["theoreme-d-ampere", "Le courant et sa boucle : le théorème d'Ampère", "magnetisme", "U1", ["champ-magnetique", "integrale-curviligne"]],
   ["force-de-laplace", "Le fil qui saute : la force de Laplace", "magnetisme", "U1", ["moteur-electrique"]],
-  ["loi-de-faraday", "L'induction en équation : la loi de Faraday", "magnetisme", "U2", ["induction", "derivees-partielles"]],
+  ["loi-de-faraday", "L'induction en équation : la loi de Faraday", "magnetisme", "U1", ["induction", "derivees-partielles"]],
   ["equations-de-maxwell", "Les quatre phrases : les équations de Maxwell", "magnetisme", "U2", ["theoreme-de-gauss", "theoreme-d-ampere", "loi-de-faraday"]],
   ["lumiere-sort-des-equations", "La lumière sort des équations : les ondes dans le vide", "magnetisme", "U2", ["equations-de-maxwell", "edp"]],
   ["vecteur-de-poynting", "L'énergie voyage : le vecteur de Poynting", "magnetisme", "U2", ["lumiere-sort-des-equations"]],

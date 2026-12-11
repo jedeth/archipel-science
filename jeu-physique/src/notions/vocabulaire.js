@@ -4,8 +4,9 @@
   La carte des notions (voir NOTIONS.md à la racine du dépôt) range chaque notion dans une
   discipline, un domaine et un cycle. Ce fichier dit quels mots ont le droit d'être
   employés. Les notions elles-mêmes sont dans maths.js, physique.js, chimie.js et
-  informatique.js ; les ponts entre disciplines dans ponts.js ; ce que chaque étape du jeu
-  touche dans etapes.js. Tout est rassemblé et vérifié par notions.js.
+  informatique.js, et les talons (les notions des programmes sans étape) dans talons.js ; leur
+  sorte de brique dans sortes.js ; les ponts entre disciplines dans ponts.js ; ce que chaque
+  étape du jeu touche dans etapes.js. Tout est rassemblé et vérifié par notions.js.
 
   Rien ici ne touche à l'écran : des listes, et c'est tout.
 */
@@ -57,6 +58,10 @@ export const DOMAINES = {
     ondes: "Les ondes : vibrations, son, interférences",
     moderne: "La physique moderne : quanta, relativité, solide",
     signal: "Le signal : capteurs, filtres, numérisation",
+    // Créé le 11/12/2026 pour le fil de la mesure, que les programmes du lycée suivent de la
+    // seconde à la terminale (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md) : il donnera leur précision
+    // à toutes les briques « instrument ».
+    mesure: "La mesure : incertitudes, étalonnage, comparaison à une référence",
   },
   chimie: {
     matiere: "La matière : états, mélanges, séparations",
