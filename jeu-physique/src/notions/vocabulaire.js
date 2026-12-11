@@ -4,8 +4,9 @@
   La carte des notions (voir NOTIONS.md à la racine du dépôt) range chaque notion dans une
   discipline, un domaine et un cycle. Ce fichier dit quels mots ont le droit d'être
   employés. Les notions elles-mêmes sont dans maths.js, physique.js, chimie.js et
-  informatique.js ; les ponts entre disciplines dans ponts.js ; ce que chaque étape du jeu
-  touche dans etapes.js. Tout est rassemblé et vérifié par notions.js.
+  informatique.js, et les talons (les notions des programmes sans étape) dans talons.js ; leur
+  sorte de brique dans sortes.js ; les ponts entre disciplines dans ponts.js ; ce que chaque
+  étape du jeu touche dans etapes.js. Tout est rassemblé et vérifié par notions.js.
 
   Rien ici ne touche à l'écran : des listes, et c'est tout.
 */

@@ -13,10 +13,11 @@
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
   Leur sorte est aussi dans sortes.js, comme celle de toutes les notions.
 
-  LES RÈGLES D'UN TALON (vérifiées par controler(), dans notions.js)
+  LES RÈGLES D'UN TALON (vérifiées par controler() dans notions.js, et par les essais de la
+  recherche, des parcours et des gabarits de l'Olympiade)
     - Être dans ce fichier, c'est être un talon : notions.js lui donne `talon: true`.
     - Un talon n'est jamais montré à un enfant : aucune étape de la carte du jeu ne le touche,
-      et la recherche ne le propose pas.
+      aucun gabarit de l'Olympiade ou de « Ma séance » ne le vise, et la recherche ne le propose pas.
     - Il est dispensé de la règle « toute notion du collège et du lycée a une étape » et de la
       promesse des parcours (« toute notion de seconde est jouée ») : il est listé à part, comme
       un trou à combler (trousDuParcours dans src/parcours/parcours.js ; npm run notions -- talons).
@@ -235,7 +236,7 @@ export const TALONS_PHYSIQUE = [
   ["triangulation-meridien", "Mesurer le méridien : la triangulation de Delambre et Méchain, et le mètre", "gravitation", "1re", ["tour-de-la-terre", "cosinus-sinus-triangle"]],
   //   instrument · ES 1re « triangulation de Delambre et Méchain »
   ["age-de-la-terre", "L'âge de la Terre : Kelvin, les sédiments, puis la radioactivité", "gravitation", "1re", ["demi-vie", "equilibre-thermique"]],
-  //   instrument ? · ES 1re « arguments historiques sur l'âge de la Terre ; 4,57 milliards d'années » — un savant entêté tout trouvé : Kelvin
+  //   instrument (une expérience historique, décision du 11/12) · ES 1re « arguments historiques sur l'âge de la Terre ; 4,57 milliards d'années » — un savant entêté tout trouvé : Kelvin
 
   // ======== LA PRÉPA — audit de la prépa (audits/AUDIT-PREPA.md), PCSI et PC, programmes de 2021 ========
   // ---- PCSI : la mesure

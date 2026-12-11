@@ -48,6 +48,9 @@ describe("les gabarits de vecteurs", () => {
       expect(g.id).toMatch(/^vec-[a-z-]+$/);
       expect(g.nom.length).toBeGreaterThan(8);
       expect(NOTIONS[g.notion], g.id).toBeDefined();
+      // Un gabarit joue sa notion : elle ne peut pas être un talon (src/notions/talons.js). Si
+      // c'en est un, sa ligne doit passer de talons.js dans le fichier de sa discipline.
+      expect(NOTIONS[g.notion].talon, `${g.id} vise un talon`).toBe(false);
       expect(g.modes.length).toBeGreaterThanOrEqual(1);
     }
     expect(new Set(GABARITS_VECTEURS.map((g) => g.id)).size).toBe(12);
@@ -171,6 +174,9 @@ describe("les gabarits de fonctions", () => {
     expect(new Set(GABARITS_FONCTIONS.map((g) => g.id)).size).toBe(12);
     for (const g of GABARITS_FONCTIONS) {
       expect(NOTIONS[g.notion], g.id).toBeDefined();
+      // Un gabarit joue sa notion : elle ne peut pas être un talon (src/notions/talons.js). Si
+      // c'en est un, sa ligne doit passer de talons.js dans le fichier de sa discipline.
+      expect(NOTIONS[g.notion].talon, `${g.id} vise un talon`).toBe(false);
       for (let graine = 1; graine <= 100; graine++) {
         const item = fabriquerItem(g, graine);
         expect(item.enonce, g.id).toMatch(/[?.]$/);   // une question, ou une consigne (« Calcule f(3). »)

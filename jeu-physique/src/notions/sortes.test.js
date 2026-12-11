@@ -47,6 +47,9 @@ describe("la sorte des briques", () => {
     expect(sorteDeLaNotion("barometre")).toBe("instrument");
     // une expérience historique est rangée avec les instruments (décision du 11/12)
     expect(sorteDeLaNotion("hemispheres-de-magdebourg")).toBe("instrument");
+    // les talons (talons.js) ont leur sorte aussi
+    expect(sorteDeLaNotion("incertitude-type")).toBe("objet");
+    expect(sorteDeLaNotion("age-de-la-terre")).toBe("instrument");
     expect(sorteDeLaNotion("clé-qui-n-existe-pas")).toBeUndefined();
   });
 

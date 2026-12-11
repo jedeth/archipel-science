@@ -5,7 +5,10 @@
 > sortes dans `sortes.js`. **Le § 4 est tranché : un domaine « mesure »** est créé en physique, et les talons de la
 > mesure y sont rangés (pas dans « signal »). Huit des neuf déplacements du § 3 sont faits ; **`niveaux-d-energie`
 > reste en terminale**, parce que le photon, qu'il suppose, y est (le déplacer créait une notion de 1re qui suppose
-> une notion de terminale). Les déplacements refusés le restent.
+> une notion de terminale). Les déplacements refusés le restent pour le lycée ; `strategie-de-synthese`, que le
+> § 3 garde hors du lycée, est descendue de U3 en U1 par l'audit de la prépa. Le fichier
+> `talons-physique-chimie-lycee.js` de la livraison n'est pas copié dans le dépôt : ses lignes sont dans `talons.js`,
+> et non « collées dans physique.js et chimie.js » comme le disent le corps du rapport et son § 6.
 
 Fait le 10/12/2026 par Claude (claude.ai), sur le dépôt à `bbff608`. Programmes lus à la source :
 - physique-chimie de seconde : BO spécial n° 1 du 22 janvier 2019 (`education.gouv.fr/media/11237`) ;

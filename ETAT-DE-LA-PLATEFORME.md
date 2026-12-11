@@ -127,7 +127,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 | Cartes de l'océan | 294 | primaire 106 (toutes gagnables), collège 155 (**72** gagnables), lycée 33 (**24** gagnables depuis le 10/12) |
 | Cartes du Chimiodex | 49 | 18 se gagnent sur le sentier du labo |
 | Cartes des parenthèses | 11 | jouables seulement depuis l'appli, pas dans l'APK |
-| Notions | 790 | maths 321, physique 204, chimie 144, informatique 121 ; 92 ponts |
+| Notions | 947 | dont 157 **talons** (des notions des programmes sans étape, invisibles aux enfants, 11/12) ; maths 377, physique 266, chimie 183, informatique 121 ; 92 ponts ; chaque notion a sa sorte de brique |
 | Lanternes (liens entre étapes) | 119 | 28 à la main, 91 déduites |
 | Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
 | Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |

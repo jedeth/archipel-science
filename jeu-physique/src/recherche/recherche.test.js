@@ -92,7 +92,7 @@ describe("chercher", () => {
 
 describe("les talons restent invisibles (11/12/2026)", () => {
   // Un talon (src/notions/talons.js) n'a pas d'étape jouable : la recherche ne doit jamais le
-  // proposer à un enfant, ni par sa clé ni par son nom.
+  // proposer à un enfant : il n'est pas dans l'index, et taper son nom ne le fait pas venir.
   it("aucune fiche de l'index n'est un talon", () => {
     expect(INDEX.filter((d) => d.type === "notion" && NOTIONS[d.cle]?.talon)).toEqual([]);
   });

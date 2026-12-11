@@ -184,7 +184,7 @@ Même chemin, autre mise en scène : le conférencier raconte, sans questions. C
 
 Le trou noir (l'horizon de la Terre, du Soleil, de Sagittarius A*) · pourquoi le ciel est noir la nuit · l'âge de l'univers · la température au cœur du Soleil · pourquoi le ciel est bleu · combien pèse la Terre · la distance de la Lune · pourquoi la glace flotte · d'où vient l'oxygène de l'air · combien de positions a un Rubik's Cube · pourquoi on ne peut pas tourner un seul coin · le code génétique, 4 lettres et 64 mots · pourquoi 0,999… = 1 · combien y a-t-il de nombres premiers · peut-on tout calculer (la machine de Turing) · pourquoi le courant ne s'use pas dans l'ampoule · pourquoi une liaison chimique est un ressort · qu'est-ce qui fait tic-tac dans une horloge atomique · pourquoi le message de la reine Victoria a mis seize heures · l'intrication, et pourquoi compter des cartes dans trois tiroirs ne donne pas le résultat attendu.
 
-Chaque question : ses briques cibles, ses coupes par niveau (P, C, L, S), les briques admises à chaque coupe, et le nombre que Giac calcule à la fin.
+Chaque question : ses briques cibles, ses coupes par niveau (P, C, L, U), les briques admises à chaque coupe, et le nombre que Giac calcule à la fin.
 
 ## 5. L'ordre
 

@@ -3,7 +3,8 @@
 > **Suite donnée le 11/12/2026** (décisions de Jérôme, tranche « carte des notions ») : les 74 talons sont dans la
 > carte, `jeu-physique/src/notions/talons.js` (parties prépa des trois tableaux), avec leurs sortes dans
 > `sortes.js` ; `monte-carlo-incertitudes` est rangé dans le nouveau domaine « mesure ». Les seize déplacements du
-> § 4 sont faits ; les refusés le restent.
+> § 4 sont faits ; les refusés le restent. Le fichier `talons-prepa.js` de la livraison n'est pas copié dans le
+> dépôt : ses lignes sont dans `talons.js`, et non collées dans les fichiers des disciplines comme le dit le § 6.
 
 Fait le 10/12/2026 par Claude (claude.ai), sur le dépôt à `bbff608`. Programmes lus à la source (réforme de 2021) :
 - mathématiques de MPSI-MP2I, 1re année : BO spécial n° 1 du 11 février 2021, annexe 1 (`cache.media.education.gouv.fr/…/spe779_annexe_1373648.pdf`) ;

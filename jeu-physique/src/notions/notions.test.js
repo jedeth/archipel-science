@@ -150,6 +150,15 @@ describe("les talons", () => {
     }
     expect(controler()).toEqual([]);
   });
+
+  it("une étape encore dans la brume peut toucher un talon : elle n'est pas jouable", () => {
+    try {
+      ETAPES_EN_BRUME["etape-factice-brume"] = ["incertitude-type"];
+      expect(controler()).toEqual([]);
+    } finally {
+      delete ETAPES_EN_BRUME["etape-factice-brume"];
+    }
+  });
 });
 
 describe("les niveaux changés par les audits (11/12/2026)", () => {
@@ -246,6 +255,18 @@ describe("les avertissements : les inversions de niveau", () => {
       avant.push("primitives");
       expect(avertir()).toContain("isoler-une-variable (2de) suppose primitives (Tle)");
       expect(avertir()).toHaveLength(34);
+    } finally {
+      avant.pop();
+    }
+    expect(avertir()).toEqual(INVERSIONS_CONNUES);
+  });
+
+  it("un talon plus avancé, pris comme préalable, fait aussi une inversion", () => {
+    // Le temps de l'essai, la température (C2) suppose l'incertitude-type (talon de première).
+    const avant = notion("temperature").avant;
+    try {
+      avant.push("incertitude-type");
+      expect(avertir()).toContain("temperature (C2) suppose incertitude-type (1re)");
     } finally {
       avant.pop();
     }

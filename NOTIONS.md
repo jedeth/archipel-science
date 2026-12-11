@@ -27,8 +27,10 @@ physique moderne. Elle s'écrit **en anneaux** :
 | 2 | 2de, 1re, Tle, maths expertes | complet, accroché aux étapes du jeu ou de l'ébauche | **fait** : 270 notions, toutes touchées par une étape sur la carte ou dans la brume |
 | 3 | bac + 1 à bac + 3 | un horizon : les grandes idées, peu de détail, pour que les ponts existent déjà | **esquissé** : 216 notions, une par étape du grand large de l'ébauche |
 
-Au total : **759 notions**, **87 ponts**, **374 étapes** sur la carte du jeu et **430** dans la
-brume de l'ébauche, toutes accrochées. L'outil donne le compte à jour (§ 4).
+Au total, le 4 décembre : 759 notions, 87 ponts, 374 étapes sur la carte du jeu et 430 dans la
+brume de l'ébauche, toutes accrochées. **Le 11 décembre : 947 notions, dont 157 talons** (des notions
+des programmes sans étape, § 3 règle 8), 92 ponts, 540 étapes sur la carte et 297 dans la brume ; les
+anneaux 1 et 2 sont accrochés, talons exceptés. L'outil donne le compte à jour (§ 4).
 
 ## 2. Où c'est écrit
 
@@ -39,8 +41,8 @@ Tout est dans `jeu-physique/src/notions/`. Rien n'y touche à l'écran.
 | `vocabulaire.js` | Les mots permis : six disciplines (dont le vivant et la Terre, **réservées, vides**), les domaines de chacune, les dix cycles, les anneaux. |
 | `maths.js`, `physique.js`, `chimie.js`, `informatique.js` | Les notions, une par ligne : `[clé, nom, domaine, cycle, avant]`. |
 | `ponts.js` | Les ponts entre disciplines : `[clé, clé, phrase]`. La phrase dit pourquoi c'est la même idée vue d'une autre île. |
-| `etapes.js` | Les 374 étapes dessinées sur la carte du jeu, et les notions que chacune touche (une à quatre, la principale d'abord). |
-| `etapes-en-brume.js` | Les 430 étapes des 44 îles encore dans la brume (lues dans l'ébauche par `etapesDeLEbauche()` de `outils/ocean/fabriquer.mjs`). Le jour où une île sort de la brume, ses lignes passent dans `etapes.js` telles quelles. |
+| `etapes.js` | Les étapes dessinées sur la carte du jeu (540 le 11 décembre), et les notions que chacune touche (une à quatre, la principale d'abord). |
+| `etapes-en-brume.js` | Les étapes des îles encore dans la brume (297 le 11 décembre) (lues dans l'ébauche par `etapesDeLEbauche()` de `outils/ocean/fabriquer.mjs`). Le jour où une île sort de la brume, ses lignes passent dans `etapes.js` telles quelles. |
 | `talons.js` | Les **talons** (11/12/2026) : 157 notions des programmes qui n'ont pas encore d'étape, trouvées par les audits (`audits/`), au même format que les fichiers de disciplines. Y être, c'est être un talon. |
 | `sortes.js` | La **sorte** de brique de chaque notion, talons compris (11/12/2026) : objet, opération, loi ou instrument (`CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md`, phase 0). Une table à part : aucune ligne des autres fichiers n'en porte. |
 | `notions.js` | L'assemblage et les fonctions : `notionsDeLEtape`, `etapesDeLaNotion`, `voisinesDeLEtape`, `avantTout`, `pontsDeLaNotion`, `controler`, `avertir`. Chaque notion porte `sorte` et `talon`. |

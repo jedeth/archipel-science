@@ -336,6 +336,7 @@ export const PAR_SORTE = {
     // ---- Informatique : le robot qui mesure, le serveur qu'on surveille
     "capteur-ultrasons", "odometrie", "supervision",
     // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
+    // triangulation-meridien et age-de-la-terre : des expériences historiques (décision 1, en bas)
     "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "tests-chimiques",
     "conductimetrie",
     // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
