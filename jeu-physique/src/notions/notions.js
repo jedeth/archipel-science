@@ -14,6 +14,8 @@
     avantTout(cle)            toutes les notions à avoir rencontrées avant, de proche en proche ;
     pontsDeLaNotion(cle)      les ponts qui partent d'une notion ;
     controler()               la liste des défauts de la carte, vide si tout va bien.
+  Chaque notion porte sa SORTE de brique (objet, operation, loi, instrument), lue dans la table
+  à part sortes.js (phase 0 de CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md, décidée le 11/12/2026).
 
   Logique pure : rien ici ne touche à l'écran ni au disque. Vérifié par notions.test.js.
   Le document de référence est NOTIONS.md, à la racine du dépôt.
@@ -26,6 +28,7 @@ import { INFORMATIQUE } from "./informatique.js";
 import { PONTS } from "./ponts.js";
 import { ETAPES } from "./etapes.js";
 import { ETAPES_EN_BRUME } from "./etapes-en-brume.js";
+import { SORTES, SORTE_DE } from "./sortes.js";
 
 // Les lignes des quatre fichiers, avec leur discipline.
 const LIGNES = [
@@ -37,10 +40,12 @@ const LIGNES = [
 
 /*
   Fabrique une notion à partir d'une ligne [clé, nom, domaine, cycle, avant].
-  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant }.
+  Reçoit : la discipline et la ligne.
+  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant, sorte }. La sorte (objet,
+  operation, loi ou instrument) vient de la table à part sortes.js (décision du 11/12/2026).
 */
 function fabriquer(discipline, [cle, nom, domaine, cycle, avant = []]) {
-  return { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant };
+  return { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant, sorte: SORTE_DE[cle] };
 }
 
 // Toutes les notions, dans l'ordre des fichiers, et par clé.
@@ -141,6 +146,16 @@ export function controler() {
       else if (a === n.cle) defauts.push(`${n.cle} : se cite elle-même en « avant »`);
     }
   }
+
+  // Chaque notion a sa sorte dans sortes.js, l'une des quatre permises ; et sortes.js ne range
+  // aucune clé que la carte ne connaît pas (une faute de frappe s'y verrait). On lit la table
+  // elle-même, pas le champ `sorte` posé à la fabrication, pour qu'un essai puisse l'abîmer.
+  for (const n of LISTE) {
+    const sorte = SORTE_DE[n.cle];
+    if (sorte === undefined) defauts.push(`${n.cle} : aucune sorte dans sortes.js`);
+    else if (!SORTES.includes(sorte)) defauts.push(`${n.cle} : sorte inconnue « ${sorte} »`);
+  }
+  for (const cle of Object.keys(SORTE_DE)) if (!NOTIONS[cle]) defauts.push(`sortes.js : clé inconnue « ${cle} »`);
 
   // Pas de cycle dans les « avant » : on ne peut pas avoir à connaître A avant B et B avant A.
   const etat = {};   // clé → 1 en cours de visite, 2 visitée
