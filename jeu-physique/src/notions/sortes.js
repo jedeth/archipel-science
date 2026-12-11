@@ -137,6 +137,23 @@ export const PAR_SORTE = {
     "mots-en-vecteurs", "modeles-de-langage", "contacts-societes", "historique-des-echanges",
     "piste-prospect-client", "entonnoir", "service-apres-vente", "indicateurs", "stock",
     "prix-de-revient", "base-partagee-modules", "roles-et-droits", "marge-tableaux-de-bord",
+    // ---- Talons (talons.js, 11/12/2026) : les talons des maths du lycée
+    "vecteur-normal", "equation-de-plan", "variable-aleatoire", "coefficients-binomiaux",
+    "suite-arithmetico-geometrique", "limite-fonction-asymptote", "valeur-moyenne",
+    "loi-geometrique-exponentielle", "courbe-de-lorenz-gini", "matrice-transformation",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
+    "incertitude-type", "referentiel-galileen", "centre-de-masse", "repere-de-frenet",
+    "champ-de-gravitation", "energies-stocks-flux", "alternateur", "longueur-d-onde",
+    "gamme-musicale", "spectre-electromagnetique", "energie-interne", "corps-pur-melange",
+    "schema-de-lewis", "liaison-hydrogene", "etat-cristallin", "taux-d-avancement-final",
+    "constante-d-acidite", "diagramme-de-predominance", "amines-amides",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
+    "fonctions-hyperboliques", "fonctions-trigonometriques-reciproques", "comparaison-asymptotique",
+    "polynomes", "covariance", "exponentielle-de-matrice", "isometries-rotations",
+    "integrales-generalisees", "loi-de-poisson", "fonction-generatrice", "arqs",
+    "bobine-inductance", "coordonnees-polaires", "enthalpie-physique", "moment-magnetique",
+    "derivee-particulaire", "dipole-electrostatique", "activite-chimique", "conformations",
+    "nombre-d-oxydation", "reacteurs-continus",
   ],
 
   operation: [
@@ -190,6 +207,17 @@ export const PAR_SORTE = {
     "reduire-l-erreur", "moteurs-duree-vitesse", "angles-et-boucles-robot", "suivre-la-ligne",
     "robot-communique", "apprentissage-embarque", "relances", "segmentation", "chemin-d-une-commande",
     "achats", "ventes-tva", "integration-des-outils", "changer-d-outil",
+    // ---- Talons (talons.js, 11/12/2026) : les talons des maths du lycée
+    "arrondir-chiffres-significatifs", "isoler-une-variable", "disjonction-des-cas",
+    "integration-par-parties", "factoriser-un-polynome", "equation-diophantienne",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
+    "incertitude-composee", "comparer-a-la-reference", "dilution", "extraction-liquide-liquide",
+    "etapes-d-une-synthese", "categories-de-reactions",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
+    "changement-de-variable", "variation-de-la-constante", "fractions-rationnelles",
+    "changement-de-base", "integrales-a-parametre", "monte-carlo-incertitudes",
+    "impedance-complexe", "stereodescripteurs", "etat-quasi-stationnaire", "oxydation-des-alcools",
+    "protection-acetalisation", "diels-alder", "enolates-aldolisation", "esters-amides-peptides",
   ],
 
   loi: [
@@ -264,6 +292,31 @@ export const PAR_SORTE = {
     "problemes-np", "congruences-intuition", "mot-de-passe", "sauvegardes-3-2-1", "accessibilite",
     "transactions", "erreurs-biais", "cout-de-l-ia", "erreurs-de-mesure", "boucle-de-retroaction",
     "rgpd", "partie-double",
+    // ---- Talons (talons.js, 11/12/2026) : les talons des maths du lycée
+    "operations-sur-inegalites", "moyenne-ponderee", "determinant-deux-vecteurs", "al-kashi",
+    "signe-du-trinome", "derivees-de-reference", "derivee-produit-quotient",
+    "proprietes-exponentielle", "probabilites-totales", "theoreme-des-gendarmes",
+    "suite-monotone-bornee", "croissances-comparees", "somme-variables-aleatoires",
+    "bienayme-tchebychev", "formules-d-addition",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
+    "variabilite-mesure", "loi-de-coulomb", "theoreme-energie-cinetique", "rendement-energetique",
+    "generateur-reel", "transport-haute-tension", "relation-de-conjugaison",
+    "synthese-soustractive", "loi-de-wien", "loi-de-stefan-boltzmann", "resistance-thermique",
+    "loi-de-newton-refroidissement", "rechauffement-climatique", "heliocentrisme",
+    "couleur-complementaire", "cohesion-interactions", "solvatation", "energie-de-liaison-chimique",
+    "chimie-verte", "loi-de-decroissance-radioactive", "cycle-du-carbone", "ozone",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
+    "bolzano-weierstrass", "continuite-uniforme-heine", "inegalite-de-jensen",
+    "formule-de-stirling", "familles-sommables", "theoreme-chinois", "indicatrice-d-euler",
+    "cayley-hamilton", "normes-equivalentes", "convergence-dominee", "modele-de-thevenin",
+    "circuit-rlc", "resonance", "frottement-solide-coulomb", "energie-potentielle-stabilite",
+    "force-de-lorentz-cyclotron", "theoreme-moment-cinetique", "vitesse-de-liberation",
+    "theorie-cinetique", "entropie-second-principe", "loi-de-laplace-adiabatique",
+    "courants-de-foucault", "modele-de-bohr", "coherence-temporelle", "diffusion-fick",
+    "marche-au-hasard", "diffusion-thermique", "effet-hall", "equation-de-d-alembert",
+    "dispersion-vitesse-de-groupe", "effet-de-peau", "reflexion-transmission-impedance",
+    "van-der-waals", "controle-cinetique-thermodynamique", "relation-de-van-t-hoff",
+    "pression-osmotique", "catalyse-organometallique",
   ],
 
   instrument: [
@@ -282,6 +335,11 @@ export const PAR_SORTE = {
     "diffraction-rayons-x", "irm", "courbes-courant-potentiel",
     // ---- Informatique : le robot qui mesure, le serveur qu'on surveille
     "capteur-ultrasons", "odometrie", "supervision",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
+    "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "tests-chimiques",
+    "conductimetrie",
+    // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
+    "calorimetrie", "pouvoir-rotatoire",
   ],
 };
 

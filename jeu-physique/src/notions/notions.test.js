@@ -5,7 +5,9 @@
     - la carte n'a aucun défaut (controler() rend une liste vide) ;
     - toutes les étapes dessinées sur la carte du jeu déclarent leurs notions, et rien
       d'autre : pas d'étape fantôme dans etapes.js ;
-    - les fonctions de lecture font ce qu'elles disent, sur des exemples qu'on peut relire.
+    - les fonctions de lecture font ce qu'elles disent, sur des exemples qu'on peut relire ;
+    - les talons (talons.js, 11/12/2026) entrent dans la carte, marqués, et aucune étape de la
+      carte du jeu ne les touche ; le contrôle voit un talon qu'une étape toucherait.
 */
 import { describe, it, expect } from "vitest";
 import { LIGNES } from "../carte/episodes.js";
@@ -13,6 +15,8 @@ import { etapesDeLEbauche } from "../../outils/ocean/fabriquer.mjs";
 import { ETAPES } from "./etapes.js";
 import { ETAPES_EN_BRUME } from "./etapes-en-brume.js";
 import { PONTS } from "./ponts.js";
+import { TALONS_MATHS, TALONS_PHYSIQUE, TALONS_CHIMIE } from "./talons.js";
+import { DOMAINES } from "./vocabulaire.js";
 import {
   LISTE, NOTIONS, notion, notionsDeLEtape, etapesDeLaNotion, voisinesDeLEtape, avantTout,
   pontsDeLaNotion, controler,
@@ -106,5 +110,42 @@ describe("lire la carte", () => {
     const ponts = pontsDeLaNotion("loi-de-hooke");
     expect(ponts.map((p) => p.autre)).toContain("proportionnalite");
     expect(ponts[0].phrase.length).toBeGreaterThan(20);
+  });
+});
+
+describe("les talons", () => {
+  // Les six talons du fil de la mesure, rangés dans le domaine « mesure » (décision du 11/12).
+  const MESURE = ["variabilite-mesure", "incertitude-type", "incertitude-composee", "comparer-a-la-reference", "capteur-etalonnage", "monte-carlo-incertitudes"];
+
+  it("157 talons : 56 en maths, 62 en physique, 39 en chimie, tous marqués, et eux seuls", () => {
+    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([56, 62, 39]);
+    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(157);
+    expect(LISTE.filter((n) => n.talon === false)).toHaveLength(790);
+    expect(notion("incertitude-type")).toMatchObject({ talon: true, discipline: "physique", cycle: "1re", sorte: "objet" });
+    expect(notion("isoler-une-variable")).toMatchObject({ talon: true, discipline: "maths", cycle: "2de", sorte: "operation" });
+    expect(notion("esters-amides-peptides")).toMatchObject({ talon: true, discipline: "chimie", cycle: "U2" });
+    expect(notion("loi-de-hooke").talon).toBe(false);
+  });
+
+  it("aucune étape de la carte du jeu ne touche un talon", () => {
+    const touches = Object.entries(ETAPES).filter(([, notions]) => notions.some((c) => NOTIONS[c]?.talon));
+    expect(touches).toEqual([]);
+  });
+
+  it("le domaine « mesure » de la physique porte les six talons de la mesure, et rien d'autre", () => {
+    expect(DOMAINES.physique.mesure).toMatch(/incertitude/);
+    expect(LISTE.filter((n) => n.domaine === "mesure").map((n) => n.cle).sort()).toEqual([...MESURE].sort());
+    for (const cle of MESURE) expect(notion(cle)).toMatchObject({ discipline: "physique", talon: true });
+  });
+
+  it("le contrôle voit un talon qu'une étape de la carte toucherait", () => {
+    // Une étape factice, le temps de l'essai : le talon devrait alors quitter talons.js.
+    try {
+      ETAPES["etape-factice"] = ["incertitude-type"];
+      expect(controler()).toContain("incertitude-type : talon touché par l'étape etape-factice de la carte : déplacer sa ligne de talons.js dans physique.js");
+    } finally {
+      delete ETAPES["etape-factice"];
+    }
+    expect(controler()).toEqual([]);
   });
 });

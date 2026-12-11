@@ -57,6 +57,10 @@ export const DOMAINES = {
     ondes: "Les ondes : vibrations, son, interférences",
     moderne: "La physique moderne : quanta, relativité, solide",
     signal: "Le signal : capteurs, filtres, numérisation",
+    // Créé le 11/12/2026 pour le fil de la mesure, que les programmes du lycée suivent de la
+    // seconde à la terminale (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md) : il donnera leur précision
+    // à toutes les briques « instrument ».
+    mesure: "La mesure : incertitudes, étalonnage, comparaison à une référence",
   },
   chimie: {
     matiere: "La matière : états, mélanges, séparations",

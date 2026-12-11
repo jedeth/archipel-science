@@ -16,6 +16,8 @@
     controler()               la liste des défauts de la carte, vide si tout va bien.
   Chaque notion porte sa SORTE de brique (objet, operation, loi, instrument), lue dans la table
   à part sortes.js (phase 0 de CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md, décidée le 11/12/2026).
+  Les TALONS (talons.js) sont des notions des programmes qui n'ont pas encore d'étape : ils
+  entrent dans la carte avec `talon: true`, et le contrôle leur applique leurs propres règles.
 
   Logique pure : rien ici ne touche à l'écran ni au disque. Vérifié par notions.test.js.
   Le document de référence est NOTIONS.md, à la racine du dépôt.
@@ -29,27 +31,36 @@ import { PONTS } from "./ponts.js";
 import { ETAPES } from "./etapes.js";
 import { ETAPES_EN_BRUME } from "./etapes-en-brume.js";
 import { SORTES, SORTE_DE } from "./sortes.js";
+import { TALONS_MATHS, TALONS_PHYSIQUE, TALONS_CHIMIE } from "./talons.js";
 
-// Les lignes des quatre fichiers, avec leur discipline.
+// Les lignes des quatre fichiers, avec leur discipline ; puis celles des talons (talons.js),
+// avec un troisième élément, vrai : ce sont des talons.
 const LIGNES = [
   ...MATHS.map((l) => ["maths", l]),
   ...PHYSIQUE.map((l) => ["physique", l]),
   ...CHIMIE.map((l) => ["chimie", l]),
   ...INFORMATIQUE.map((l) => ["info", l]),
+  ...TALONS_MATHS.map((l) => ["maths", l, true]),
+  ...TALONS_PHYSIQUE.map((l) => ["physique", l, true]),
+  ...TALONS_CHIMIE.map((l) => ["chimie", l, true]),
 ];
+
+// Le fichier où vit chaque discipline : un talon qui reçoit son étape y déménage.
+const FICHIER_DE_LA_DISCIPLINE = { maths: "maths.js", physique: "physique.js", chimie: "chimie.js", info: "informatique.js" };
 
 /*
   Fabrique une notion à partir d'une ligne [clé, nom, domaine, cycle, avant].
-  Reçoit : la discipline et la ligne.
-  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant, sorte }. La sorte (objet,
-  operation, loi ou instrument) vient de la table à part sortes.js (décision du 11/12/2026).
+  Reçoit : la discipline, la ligne, et vrai si la ligne vient de talons.js.
+  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant, sorte, talon }. La sorte
+  (objet, operation, loi ou instrument) vient de la table à part sortes.js ; `talon` est vrai
+  pour une notion des programmes qui n'a pas encore d'étape (décisions du 11/12/2026).
 */
-function fabriquer(discipline, [cle, nom, domaine, cycle, avant = []]) {
-  return { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant, sorte: SORTE_DE[cle] };
+function fabriquer(discipline, [cle, nom, domaine, cycle, avant = []], talon = false) {
+  return { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant, sorte: SORTE_DE[cle], talon };
 }
 
-// Toutes les notions, dans l'ordre des fichiers, et par clé.
-export const LISTE = LIGNES.map(([d, l]) => fabriquer(d, l));
+// Toutes les notions, dans l'ordre des fichiers (les talons à la fin), et par clé.
+export const LISTE = LIGNES.map(([d, l, talon]) => fabriquer(d, l, talon));
 export const NOTIONS = Object.fromEntries(LISTE.map((n) => [n.cle, n]));
 
 // Une notion par sa clé, ou undefined.
@@ -193,11 +204,23 @@ export function controler() {
   }
 
   // Les anneaux 1 et 2 sont accrochés à l'océan : chaque notion y est touchée par une étape,
-  // sur la carte ou dans la brume. Deux exceptions : le socle (cycle 2, le jeu commence
-  // après), et l'anneau 3, qui est un horizon et peut attendre ses étapes.
+  // sur la carte ou dans la brume. Trois exceptions : le socle (cycle 2, le jeu commence
+  // après), l'anneau 3, qui est un horizon et peut attendre ses étapes, et les talons, qui
+  // attendent la leur par définition (décision du 11/12/2026).
   const touchees = new Set([...Object.values(ETAPES), ...Object.values(ETAPES_EN_BRUME)].flat());
   for (const n of LISTE) {
-    if (n.anneau <= 2 && n.cycle !== "C2" && !touchees.has(n.cle)) defauts.push(`${n.cle} (${n.cycle}) : aucune étape de l'océan ne la touche`);
+    if (n.anneau <= 2 && n.cycle !== "C2" && !n.talon && !touchees.has(n.cle)) defauts.push(`${n.cle} (${n.cycle}) : aucune étape de l'océan ne la touche`);
+  }
+
+  // Un talon n'est jamais montré à un enfant : si une étape de la carte du jeu le touche, il
+  // n'est plus un talon, et sa ligne doit quitter talons.js pour le fichier de sa discipline.
+  // (Une étape encore dans la brume peut le toucher : elle n'est pas jouable.)
+  for (const [etape, notions] of Object.entries(ETAPES)) {
+    if (!Array.isArray(notions)) continue;
+    for (const c of notions) {
+      const n = NOTIONS[c];
+      if (n?.talon) defauts.push(`${c} : talon touché par l'étape ${etape} de la carte : déplacer sa ligne de talons.js dans ${FICHIER_DE_LA_DISCIPLINE[n.discipline]}`);
+    }
   }
 
   return defauts;
