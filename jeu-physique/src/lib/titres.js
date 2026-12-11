@@ -16,8 +16,14 @@
   jour (titres.test.js) : si une étape change de titre et qu'on oublie de relancer l'outil,
   le test échoue et le dit.
 
-  Ce fichier-ci ne contient que les deux calculs, en fonctions pures : il ne lit et n'écrit
-  aucun fichier. C'est l'outil qui lit le jeu et écrit le résultat.
+  Ce fichier-ci ne contient que les calculs, en fonctions pures : il ne lit et n'écrit aucun
+  fichier. C'est l'outil qui lit le jeu et écrit le résultat.
+
+  LA SÉANCE (tranche E4, 11 décembre 2026). La page du parent montre aussi les vecteurs de
+  « Ma séance » : leur nom (« Les coordonnées d'un vecteur »), les façons de répondre que chacun
+  admet (la distance n'a pas de tuiles) et le libellé de chaque erreur (« x et y échangés »).
+  Ils sont écrits dans le jeu (src/olympiade/vecteurs.js et src/seance/modes.js) ; le même
+  fichier commun les lui apporte, dans une troisième partie, « seance ».
 */
 
 /**
@@ -27,7 +33,7 @@
  * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … } },
  *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas.
  */
-export function titresDuJeu(episodes, cartes) {
+export function titresDuJeu(episodes, cartes, seance = {}) {
   const estUnTitre = (texte) => typeof texte === "string" && texte !== "";
   const etapes = {};
   for (const [id, episode] of Object.entries(episodes)) {
@@ -37,7 +43,31 @@ export function titresDuJeu(episodes, cartes) {
   for (const carte of cartes) {
     if (estUnTitre(carte.nom)) nomsDesCartes[carte.id] = carte.nom;
   }
-  return { etapes, cartes: nomsDesCartes };
+  return { etapes, cartes: nomsDesCartes, seance };
+}
+
+/**
+ * Tire des gabarits de la séance ce que la page du parent en affiche (tranche E4).
+ * Reçoit : ids           : les compétences de la séance, dans l'ordre du chapitre
+ *                          (COMPETENCES_DE_LA_SEANCE, de src/seance/seance.js) ;
+ *          gabarits      : le dictionnaire des gabarits (GABARIT_VECTEUR, de vecteurs.js) ;
+ *          faconsAdmises : la fonction qui dit les façons de répondre qu'une compétence admet
+ *                          (celle de src/seance/modes.js).
+ * Renvoie : { "vec-coordonnees": { nom, facons, erreurs: { SIGNE: "A − B au lieu de B − A", … } },
+ *           … }, dans l'ordre des ids. Rien d'autre ne sort du gabarit.
+ * Lève une erreur pour une compétence sans gabarit, ou un gabarit sans libellés : l'outil
+ * s'arrête plutôt que d'écrire un fichier où il manquerait des noms.
+ */
+export function seanceDuJeu(ids, gabarits, faconsAdmises) {
+  const seance = {};
+  for (const id of ids) {
+    const g = gabarits[id];
+    if (!g) throw new Error(`seanceDuJeu : pas de gabarit « ${id} »`);
+    if (typeof g.libelles !== "object" || g.libelles === null) throw new Error(`seanceDuJeu : le gabarit « ${id} » n'a pas de libellés`);
+    // { ...g.libelles } : une copie, pour que le fichier écrit ne partage rien avec le jeu.
+    seance[id] = { nom: g.nom, facons: [...faconsAdmises(id)], erreurs: { ...g.libelles } };
+  }
+  return seance;
 }
 
 // Ce que l'outil écrit en tête du fichier, pour qui l'ouvrirait.
@@ -48,9 +78,10 @@ const EN_TETE = `/*
 
   Il donne le titre de chaque étape du jeu et le nom de chaque carte du Chimiodex. La page
   du parent, dans l'appli de la famille, s'en sert pour écrire « Le verre retourné » là où
-  le journal de l'enfant dit « air1 ».
+  le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
+  « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
 
-  Pour le refaire après avoir ajouté une étape ou changé un titre, depuis jeu-physique :
+  Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 
       npm run titres
 
