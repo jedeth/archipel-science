@@ -7,10 +7,17 @@
 // est pur et testé en Node ; la seule sortie « visuelle » est une chaîne SVG.
 // L'historique étant borné (CONFIG.TAILLE_HISTORIQUE), erreurs, temps et
 // courbe portent sur ces derniers items, et la page le dit.
+// Depuis la tranche E4 (11/12/2026, conception
+// docs/superpowers/specs/2026-12-11-e4-page-parent-design.md) : les quatre
+// états d'une compétence (jamais vue, en cours, acquise, à revoir), la date où
+// elle a été acquise, le dernier rappel et la façon de répondre visée.
 // À lire après defi.js.
 
 import { TOUS_GABARITS, competencesDuGabarit } from './graphe.js';
-import { CONFIG, etatCompetence } from './adaptatif.js';
+import { CONFIG, MODES, etatCompetence } from './adaptatif.js';
+// Le choix de la façon de répondre, tel que l'engin le fait : dans le cœur commun à l'appli et
+// au jeu (l'appli ne les réexporte pas, elle les enrobe).
+import { CODES_GENERIQUES, modeSouhaite, modeAdmis } from '../../../commun/adaptatif.js';
 import { nombreMaitrisees, TOTAL_CATALOGUE } from './creature.js';
 import { defisDe } from './defi.js';
 
@@ -97,6 +104,150 @@ export function courbeMaitrise(progression, code, fenetre = CONFIG.TAILLE_FENETR
     const tranche = items.slice(Math.max(0, i - fenetre + 1), i + 1);
     return { date: t.date, taux: tranche.filter((x) => x.juste).length / tranche.length };
   });
+}
+
+// ── Les quatre états (tranche E4) ────────────────────────────────────────────
+
+// Un jour, en millisecondes.
+const JOUR_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Le nombre de jours entiers depuis la dernière réponse de la fenêtre.
+ * Reçoit : les réponses de la fenêtre, et l'instant présent (en millisecondes).
+ * Renvoie : un entier ≥ 0, arrondi vers le bas (2 jours et 23 heures : 2) ; 0 si aucune date ne
+ * se lit (comme l'engin : on ne sait pas, on ne compte pas) ou si la dernière est dans le futur
+ * (l'horloge d'un appareil en avance).
+ */
+function joursDepuisLaDerniere(fenetre, maintenant) {
+  const dates = fenetre.map((t) => Date.parse(t.date)).filter(Number.isFinite);
+  if (dates.length === 0) return 0;
+  // Math.max(...dates) : la plus récente ; Math.max(0, …) : jamais moins de zéro.
+  return Math.max(0, Math.floor((maintenant - Math.max(...dates)) / JOUR_MS));
+}
+
+/**
+ * Rejoue l'historique d'une compétence, réponse après réponse, avec une fenêtre qui glisse comme
+ * celle de l'engin, pour savoir ce que la fenêtre actuelle a oublié : la compétence a-t-elle été
+ * acquise, quand, et où sont les rappels.
+ * Reçoit : la progression, le code, et la fonction qui dit quelles compétences un exercice de
+ *          l'historique fait travailler (competencesDe(gabarit) → liste de codes).
+ * Renvoie : { aEteAcquise, finitAcquise, acquiseLe, dernierRappel } :
+ *   aEteAcquise  : vrai si la règle de l'engin l'a dite acquise à un moment du rejeu ;
+ *   finitAcquise : vrai si elle l'est encore après la dernière réponse rejouée ;
+ *   acquiseLe    : la date de la réponse qui l'a fait passer à « acquise », la DERNIÈRE fois
+ *                  (null si cette réponse n'a pas de date lisible, ou si cela n'est jamais arrivé) ;
+ *   dernierRappel : { date, jours, reussi } pour la dernière réponse donnée au moins
+ *                  CONFIG.RAPPEL_JOURS jours après la précédente, la compétence étant acquise
+ *                  juste avant elle ; null s'il n'y en a pas.
+ * L'historique est dans l'ordre où les réponses ont été données : l'engin ajoute à la fin, et la
+ * réunion de deux copies d'un même compte le retrie par date (reunirReponses, adaptatif.js).
+ */
+function rejouer(progression, code, competencesDe) {
+  // Les exercices de l'historique qui font travailler cette compétence, et eux seuls.
+  const items = (progression.historique ?? []).filter((t) => typeof t?.gabarit === 'string' && competencesDe(t.gabarit).includes(code));
+  const glissante = [];
+  let avant = false;             // acquise juste avant la réponse qu'on rejoue ?
+  let aEteAcquise = false;
+  let acquiseLe = null;
+  let dernierRappel = null;
+  let datePrecedente = NaN;      // NaN : pas de réponse précédente (ou une date illisible)
+  for (const t of items) {
+    const date = Date.parse(t.date);
+    // L'écart avec la réponse précédente, en jours ; NaN si l'une des deux dates ne se lit pas,
+    // et une comparaison avec NaN est toujours fausse : pas de rappel.
+    const ecart = (date - datePrecedente) / JOUR_MS;
+    if (avant && ecart >= CONFIG.RAPPEL_JOURS) {
+      dernierRappel = { date: t.date, jours: Math.floor(ecart), reussi: t.juste === true };
+    }
+    // La fenêtre qui glisse : on ajoute la réponse, on retire la plus ancienne au-delà de la taille.
+    glissante.push({ juste: t.juste, code: t.code });
+    if (glissante.length > CONFIG.TAILLE_FENETRE) glissante.shift();
+    // La règle de l'engin, appelée telle quelle sur une progression réduite à cette fenêtre.
+    const acquise = etatCompetence({ competences: { [code]: { tentatives: glissante } } }, code).maitrisee;
+    if (acquise && !avant) acquiseLe = Number.isFinite(date) ? t.date : null;
+    if (acquise) aEteAcquise = true;
+    avant = acquise;
+    datePrecedente = date;
+  }
+  return { aEteAcquise, finitAcquise: avant, acquiseLe, dernierRappel };
+}
+
+/**
+ * Pourquoi une compétence acquise un jour ne l'est plus : la règle de l'engin dit « au moins
+ * SEUIL_MAITRISE justes sur la fenêtre, et aucune erreur nommée dans les FENETRE_SANS_ERREUR
+ * dernières » ; c'est l'une des deux moitiés qui manque.
+ * Reçoit : les réponses de la fenêtre.
+ * Renvoie : { sorte: 'maitrise-perdue', justes, sur, erreur } : erreur est le code de l'erreur
+ * nommée la plus récente parmi les dernières si les justes suffisent, null sinon.
+ */
+function raisonDeLaPerte(fenetre) {
+  const justes = fenetre.filter((t) => t.juste).length;
+  let erreur = null;
+  if (justes >= CONFIG.SEUIL_MAITRISE) {
+    // .slice(-n) : les n dernières ; .reverse() pour trouver la plus récente d'abord.
+    const nommee = fenetre.slice(-CONFIG.FENETRE_SANS_ERREUR).reverse().find((t) => !t.juste && !CODES_GENERIQUES.includes(t.code));
+    erreur = nommee?.code ?? null;
+  }
+  return { sorte: 'maitrise-perdue', justes, sur: fenetre.length, erreur };
+}
+
+/**
+ * Le suivi d'une compétence, pour la page du parent (conception E4, § 2).
+ * Reçoit : la progression ;
+ *          le code de la compétence (« DIST », « vec-somme ») ;
+ *          competencesDe : la fonction qui dit quelles compétences un exercice de l'historique
+ *            fait travailler (l'algèbre : competencesDuGabarit ; les vecteurs : l'exercice est
+ *            sa propre compétence) ;
+ *          maintenant : l'instant présent, un NOMBRE de millisecondes (Date.now()), donné par la
+ *            page : cette fonction ne lit pas l'horloge, ce qui permet de l'essayer à toute date.
+ * Renvoie : { etat, raison, acquiseLe, dernierRappel, joursSansPratique } :
+ *   etat : 'jamais-vue' (fenêtre vide) | 'acquise' | 'a-revoir' | 'en-cours' ;
+ *   raison, pour « à revoir » seulement : { sorte: 'sans-pratique', jours } (acquise, mais pas
+ *     pratiquée depuis CONFIG.RAPPEL_JOURS jours ou plus) ou { sorte: 'maitrise-perdue', justes,
+ *     sur, erreur } (acquise un jour, plus aujourd'hui) ;
+ *   acquiseLe : la date de la dernière acquisition, ou null (jamais acquise, ou plus ancienne
+ *     que l'historique) ;
+ *   dernierRappel : voir rejouer ;
+ *   joursSansPratique : jours entiers depuis la dernière réponse (null si jamais vue).
+ * Ce qui décide d'« acquise aujourd'hui », c'est la fenêtre de l'engin, pas le rejeu : c'est elle
+ * qu'il regarde pour choisir les exercices.
+ */
+export function suiviDUneCompetence(progression, code, competencesDe, maintenant) {
+  if (!Number.isFinite(maintenant)) {
+    throw new TypeError("suiviDUneCompetence : il faut l'instant présent, en millisecondes, donné par celui qui appelle");
+  }
+  const fenetre = progression.competences?.[code]?.tentatives ?? [];
+  if (fenetre.length === 0) return { etat: 'jamais-vue', raison: null, acquiseLe: null, dernierRappel: null, joursSansPratique: null };
+  const rejeu = rejouer(progression, code, competencesDe);
+  const joursSansPratique = joursDepuisLaDerniere(fenetre, maintenant);
+  const commun = { dernierRappel: rejeu.dernierRappel, joursSansPratique };
+  if (etatCompetence(progression, code).maitrisee) {
+    // La date n'est sûre que si le rejeu finit, lui aussi, sur une compétence acquise : sinon
+    // l'historique ne remonte plus jusqu'au moment où elle l'est devenue.
+    const acquiseLe = rejeu.finitAcquise ? rejeu.acquiseLe : null;
+    if (joursSansPratique >= CONFIG.RAPPEL_JOURS) {
+      return { etat: 'a-revoir', raison: { sorte: 'sans-pratique', jours: joursSansPratique }, acquiseLe, ...commun };
+    }
+    return { etat: 'acquise', raison: null, acquiseLe, ...commun };
+  }
+  if (rejeu.aEteAcquise) return { etat: 'a-revoir', raison: raisonDeLaPerte(fenetre), acquiseLe: rejeu.acquiseLe, ...commun };
+  return { etat: 'en-cours', raison: null, acquiseLe: null, ...commun };
+}
+
+// Un hasard qui refuse de servir : modeSouhaite ne l'appelle que pour une compétence acquise, et
+// faconVisee répond « hasard » avant d'en arriver là.
+const HASARD_INUTILE = { choisir() { throw new Error('faconVisee : le hasard ne devait pas être appelé'); } };
+
+/**
+ * La façon de répondre que l'engin vise en ce moment pour une compétence (conception E4, § 1).
+ * Reçoit : la progression, le code, et les façons que la compétence admet (toutes par défaut ;
+ *          la distance de « Ma séance » n'admet pas les tuiles).
+ * Renvoie : 'trous' | 'tuiles' | 'chasse', ou 'hasard' pour une compétence acquise (l'engin
+ * tire alors l'une des façons admises au hasard, à chaque exercice).
+ */
+export function faconVisee(progression, code, admises = MODES) {
+  if (etatCompetence(progression, code).maitrisee) return 'hasard';
+  return modeAdmis(admises, modeSouhaite(progression, [code], HASARD_INUTILE));
 }
 
 /**
