@@ -457,3 +457,22 @@ test('M8 — une réponse illisible dans la fenêtre (un fichier retouché) ne b
   assert.equal(bilanCompetence(p, 'vec-somme', VECTEURS).nbTentatives, 9);
   assert.equal(p.competences['vec-somme'].tentatives.length, 10); // la progression n'est pas touchée
 });
+
+test('I1 — une compétence réinitialisée qui ne partage aucun exercice avec celle-ci ne lui retire pas sa date', () => {
+  const marque = { competences: { DIST: new Date(T0).toISOString() } };
+  // Un vecteur : aucun exercice d'algèbre ne le fait travailler.
+  const p = creerProgression();
+  p.effacements = marque;
+  const dixieme = repondre(p, 'vec-somme', justes(10), 1);
+  assert.equal(suivi(p, 'vec-somme', T0 + 2 * JOUR).acquiseLe, dixieme);
+  // La double distributivité : elle partage ses exercices avec le signe, pas avec la distributivité.
+  const q = creerProgression();
+  q.effacements = marque;
+  const dixiemeDouble = repondre(q, 'N2_DOUBLE_DEV', justes(10), 1, competencesDuGabarit);
+  assert.equal(suivi(q, 'DOUBLE', T0 + 2 * JOUR, competencesDuGabarit).acquiseLe, dixiemeDouble);
+  // La compétence réinitialisée elle-même repart d'un historique complet : sa date reste sûre.
+  const r = creerProgression();
+  r.effacements = marque;
+  const dixiemeDist = repondre(r, 'N1_SIGNE_DEV', justes(10), 1, competencesDuGabarit);
+  assert.equal(suivi(r, 'DIST', T0 + 2 * JOUR, competencesDuGabarit).acquiseLe, dixiemeDist);
+});

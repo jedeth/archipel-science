@@ -161,17 +161,31 @@ function progressionLisible(progression, code) {
 const REJEU_MUET = Object.freeze({ aEteAcquise: false, finitAcquise: false, acquiseLe: null, dernierRappel: null });
 
 /**
+ * Deux compétences ont-elles un exercice en commun (un gabarit de l'appli qui les fait travailler
+ * toutes les deux, comme la double distributivité pour DOUBLE et SIGNE) ?
+ * Reçoit : deux codes. Renvoie : vrai ou faux. Un vecteur n'en partage jamais : aucun gabarit de
+ * l'appli ne le fait travailler.
+ */
+function partagentUnExercice(a, b) {
+  return TOUS_GABARITS.some((g) => {
+    const codes = competencesDuGabarit(g.id);
+    return codes.includes(a) && codes.includes(b);
+  });
+}
+
+/**
  * L'historique est-il sûrement complet pour cette compétence, depuis sa toute première réponse ?
  * Il ne l'est plus si l'historique a déjà atteint sa taille (CONFIG.TAILLE_HISTORIQUE : les
  * plus anciennes réponses en sont sorties), ou si le parent a réinitialisé une AUTRE compétence
- * (le serveur retire alors de l'historique les exercices qu'elle partage avec celle-ci).
+ * qui partage des exercices avec celle-ci (le serveur a alors retiré ces exercices de
+ * l'historique, alors qu'ils avaient compté pour elle aussi).
  * Reçoit : la progression et le code. Renvoie : vrai ou faux.
  */
 function historiqueComplet(progression, code) {
   if ((progression.historique ?? []).length >= CONFIG.TAILLE_HISTORIQUE) return false;
   const marques = progression.effacements?.competences;
   if (marques === null || typeof marques !== 'object') return true;
-  return Object.keys(marques).every((c) => c === code);
+  return Object.keys(marques).every((c) => c === code || !partagentUnExercice(c, code));
 }
 
 /**
