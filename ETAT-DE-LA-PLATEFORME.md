@@ -1,6 +1,6 @@
 # État de la plateforme Archipel-science, au 10/12/2026
 
-Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les cartes et les huit fiches du lot 5 ; le 10/12, elles sont fusionnées et en ligne (§ 3, § 4, § 5, § 9). Le même jour, Jérôme accepte le recadrage « découverte et entraînement » (`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, § 7 et § 9), et l'intégration continue est posée sur une branche (§ 5). Le soir, la tranche E2 bis (le clavier mathématique) est faite et relue ; le 11/12, Jérôme l'a fusionnée (PR #52) et elle est en ligne (§ 5 et § 9). Le même jour, ses deux questions ont donné la tranche E2 ter (la valeur exacte, la case vide), fusionnée (PR #54) et en ligne le 11/12 (§ 9). Puis la tranche E3 (les tuiles et la chasse à l'erreur dans « Ma séance ») : conçue, validée, faite et relue le 11/12, fusionnée par Jérôme (PR #55) et en ligne le même jour (§ 5 et § 9).
+Rédigé le 07/12/2026 par Claude, à la demande de Jérôme : « j'ai besoin d'y voir plus clair ». Mis à jour le même soir après la mise à l'abri (§ 6 et § 9), puis le 08/12 : le dépôt s'appelle désormais `archipel-science` (§ 1 et § 8), l'audit des routes est fait, corrigé et en ligne (§ 5, § 6 point 8, § 9 point 4) ; puis le 09/12 : « La boîte noire » et sept étapes de seconde d'autres îles sont fusionnées et en ligne (§ 2.4, § 3, § 4, § 5) ; le soir, les cartes et les huit fiches du lot 5 ; le 10/12, elles sont fusionnées et en ligne (§ 3, § 4, § 5, § 9). Le même jour, Jérôme accepte le recadrage « découverte et entraînement » (`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, § 7 et § 9), et l'intégration continue est posée sur une branche (§ 5). Le soir, la tranche E2 bis (le clavier mathématique) est faite et relue ; le 11/12, Jérôme l'a fusionnée (PR #52) et elle est en ligne (§ 5 et § 9). Le même jour, ses deux questions ont donné la tranche E2 ter (la valeur exacte, la case vide), fusionnée (PR #54) et en ligne le 11/12 (§ 9). Puis la tranche E3 (les tuiles et la chasse à l'erreur dans « Ma séance ») : conçue, validée, faite et relue le 11/12, fusionnée par Jérôme (PR #55) et en ligne le même jour (§ 5 et § 9). Le soir, la tranche « carte des notions » (la phase 0 de `CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md` et les trois audits des programmes) : décidée, faite et relue, sur sa branche (§ 3, § 5, § 8 et § 9).
 Plusieurs projets se sont succédé, des branches sont restées en suspens, beaucoup de cartes et de zones ont été créées.
 
 Ce document sert deux lecteurs :
@@ -114,7 +114,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 
 ---
 
-## 3. Le contenu en chiffres (calculés le 07/12/2026, mis à jour le 10/12)
+## 3. Le contenu en chiffres (calculés le 07/12/2026, mis à jour le 10/12, les notions le 11/12)
 
 | Quoi | Nombre | Détail |
 |---|---|---|
@@ -180,6 +180,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
 | `couverture-seconde` | `COUVERTURE-SECONDE.md` : la seconde comparée au programme (08/12) | à fusionner quand Jérôme le dira |
+| `carte-des-notions` | **la tranche « carte des notions »** (11/12) : la sorte de brique de chaque notion (`sortes.js`), 157 talons (`talons.js`, des notions des programmes sans étape, invisibles aux enfants), un domaine « mesure », 27 niveaux corrigés, 33 inversions de niveau listées comme avertissements, les trous des parcours de seconde ; `NOTIONS.md`, les deux briefs de claude.ai à la racine, `audits/`. Relue (aucun Important). Rien ne change pour les enfants. Registre `olympiade/docs/superpowers/plans/2026-12-11-carte-des-notions-registre-execution.md` ; dossier de travail `archipel-carte` | Jérôme lit ; puis poussée, PR, fusion, chacun avec son accord. Pas de build nécessaire |
 | `ci-essais` | l'intégration continue : `.github/workflows/essais.yml`, les trois suites d'essais lancées par GitHub sur une machine neuve, en Node 24.12.0 (10/12) | à fusionner quand Jérôme le dira |
 | 3 branches `dependabot/…` | mises à jour mineures de Svelte, Vite, Capacitor | traiter d'un coup, ou laisser |
 
@@ -257,6 +258,7 @@ Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/a
 - nom visible (`NOM_APP_PROVISOIRE`).
 
 **Validation des contenus** :
+- la cartographie (`CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md`) : les 33 inversions de niveau, une par une, en phase 3 (`npm run notions -- controle`) ; l'audit de l'informatique, pas fait ; les dix trous de seconde (`npm run notions -- talons`), dont `isoler-une-variable`, à jouer un jour sans nouvelle île ;
 - rythme de validation (« un archipel par semaine » ?) ;
 - scénario de coût A / A+ / B / C et ordre des ateliers (`COLLEGE-ET-LYCEE.md`) ;
 - film du moule ;
@@ -288,7 +290,7 @@ Deux dossiers de travail sont ouverts à côté du clone servi : `/home/molina/a
 
 - le lot 5 est fini et en ligne : le faire relire par Jérôme. Plus de nouvelles cartes ni de nouvelles îles avant la phase 3 du recadrage ; les corrections des cartes existantes restent permises (les huit pastilles « à vérifier ») ;
 - l'intégration continue, sur la branche `ci-essais` : à fusionner quand Jérôme le dira ;
-- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (le cœur de l'engin adaptatif dans `commun/`) est en ligne depuis le 10/12 ; la suivante, E2, une séance de vecteurs en saisie (« Ma séance »), est en ligne depuis le 10/12 : **arrêt du recadrage, Jérôme l'essaie** (avec le compte `test`, jamais ceux des enfants), puis Côme commence quand il le dit. Son essai a donné, le même jour, **E2 bis : le clavier mathématique** (« plus jamais tapez sqrt »), en ligne depuis le 11/12 (PR #52) ; ses deux questions (une case vide dans l'Olympiade, les décimales de calculatrice) ont donné **E2 ter**, en ligne le 11/12 (PR #54) ; restent ses retours d'essai. **E3** (les tuiles et la chasse dans « Ma séance », choisies par l'engin selon la réussite) est en ligne depuis le 11/12 (PR #55) : Jérôme l'essaie, puis Côme. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
+- puis deux chantiers en parallèle. **L'entraînement**, avec Côme d'abord : il travaille les vecteurs en classe, et **l'entraînement part des vecteurs** (décidé par Jérôme le 10/12, recadrage § 8, question 3) : la tranche E1 (le cœur de l'engin adaptatif dans `commun/`) est en ligne depuis le 10/12 ; la suivante, E2, une séance de vecteurs en saisie (« Ma séance »), est en ligne depuis le 10/12 : **arrêt du recadrage, Jérôme l'essaie** (avec le compte `test`, jamais ceux des enfants), puis Côme commence quand il le dit. Son essai a donné, le même jour, **E2 bis : le clavier mathématique** (« plus jamais tapez sqrt »), en ligne depuis le 11/12 (PR #52) ; ses deux questions (une case vide dans l'Olympiade, les décimales de calculatrice) ont donné **E2 ter**, en ligne le 11/12 (PR #54) ; restent ses retours d'essai. **E3** (les tuiles et la chasse dans « Ma séance », choisies par l'engin selon la réussite) est en ligne depuis le 11/12 (PR #55) : Jérôme l'essaie, puis Côme. **E4** (la page du parent) attend : le 11/12, Jérôme a fait passer avant elle la tranche « carte des notions » (la phase 0 de `CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md` et les trois audits des programmes, `audits/`), faite et relue sur sa branche ; l'arcade de Saul (`JEUX-DE-CALCUL-CUBE-ET-ECHECS.md`) aura sa propre porte. **La découverte** : valider en jouant, une île par semaine, en commençant par « La boîte noire ».
 
 La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 

@@ -112,6 +112,11 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 | E3 | Les tuiles et la chasse à l'erreur, choisies par le moteur selon le taux de réussite (réglages existants de `CONFIG`). Conception validée par Jérôme le 11/12 : les tuiles (pas pour la distance), la chasse en quatre démarches sans résultat (jamais quatre couples de nombres), les réglages tels quels, les trois gabarits oui/non et « égaux » dans une tranche à part. `olympiade/docs/superpowers/specs/2026-12-10-e3-tuiles-chasse-design.md`. **Faite le 11/12, fusionnée (PR #55) et en ligne le même jour** (seul le jeu change) : TDD, mutants, banc (les trois façons au doigt, ce que le serveur enregistre), relecture neuve (30 000 graines par gabarit, aucun calcul faux ; deux Important corrigés : des calculs coupés à 390 px, qui rapetissent maintenant ensemble, et un double appui qui passait la correction) ; 3 410 essais dans le jeu ; registre `olympiade/docs/superpowers/plans/2026-12-11-e3-tuiles-chasse-registre-execution.md` | **oui** : Jérôme essaie (compte `test`), puis Côme |
 | E4 | Page parent : pour chaque compétence de Côme, son état (jamais vue, en cours, acquise, à revoir) et la date du dernier rappel réussi | **oui** : Côme joue une semaine |
 
+> **11/12/2026** : avant E4, Jérôme a fait passer la tranche « carte des notions » (la phase 0 de
+> `CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md` et les trois audits des programmes : sortes, 157 talons, 27 niveaux).
+> Elle ne change rien pour les enfants et n'ajoute ni carte ni île : le gel du § 3 tient, un talon est une
+> notion, pas une étape. L'arcade de Saul (`JEUX-DE-CALCUL-CUBE-ET-ECHECS.md`) aura sa propre porte.
+
 **Le critère de réussite du pilote** est simple : une compétence acquise doit encore être réussie **sur un item neuf**, plusieurs jours plus tard. C'est ce que montre la page parent.
 
 ## 5. Le chantier « Découverte »
