@@ -245,8 +245,16 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .note { color: var(--texte-doux); font-size: 0.9rem; margin: 0 0 8px; }
 .competence-parent { padding: 8px 0; border-top: 1px solid var(--bord); }
 .competence-parent .ligne { display: flex; justify-content: space-between; gap: 8px; }
-.competence-parent .etat { color: var(--texte-doux); font-variant-numeric: tabular-nums; text-align: right; }
-.competence-parent.maitrisee .etat { color: var(--juste); font-weight: 600; }
+/* Tranche E4 : le mot de l'état d'une compétence, dans une pastille de sa couleur ; dessous, ses
+   chiffres et la phrase qui explique l'état. */
+.competence-parent .nom { min-width: 0; }
+.competence-parent .mot-etat { flex: none; align-self: flex-start; font-size: 0.85rem; font-weight: 600; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; white-space: nowrap; }
+.competence-parent.etat-acquise .mot-etat { color: var(--juste); }
+.competence-parent.etat-a-revoir .mot-etat { color: var(--faux); }
+.competence-parent.etat-en-cours .mot-etat { color: var(--accent); }
+.competence-parent.etat-jamais-vue .mot-etat { color: var(--texte-doux); }
+.competence-parent .chiffres { margin: 4px 0 0; color: var(--texte-doux); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.competence-parent .detail { margin: 4px 0 0; font-size: 0.9rem; }
 .competence-parent .erreurs, .devoir .erreurs { margin: 4px 0 0; font-size: 0.9rem; color: var(--faux); }
 .courbe { display: block; width: 100%; height: 56px; margin-top: 6px; }
 .courbe .trace { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }

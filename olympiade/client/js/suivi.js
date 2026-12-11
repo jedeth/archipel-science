@@ -311,6 +311,20 @@ export function phrasesDuSuivi(suivi, libelleDe) {
 }
 
 /**
+ * Le libellé d'une erreur, cherché dans plusieurs tables, la première d'abord.
+ * Reçoit : le code (il vient de la progression de l'enfant : il peut être n'importe quoi), puis
+ *          les tables { CODE: libellé }.
+ * Renvoie : le libellé de la première table qui a ce code EN PROPRE (Object.hasOwn : pas ce que
+ * tout objet hérite, comme « constructor »), sinon le code lui-même, écrit en texte.
+ */
+export function libelleDansLesTables(code, ...tables) {
+  for (const table of tables) {
+    if (typeof code === 'string' && Object.hasOwn(table, code)) return table[code];
+  }
+  return String(code);
+}
+
+/**
  * Le bilan d'une liste de compétences, en haut de la section : combien dans chaque état.
  * Reçoit : des suivis. Renvoie : « 3 acquises · 4 en cours · 1 à revoir · 1 jamais vue ».
  */
