@@ -41,8 +41,10 @@ Tout est dans `jeu-physique/src/notions/`. Rien n'y touche à l'écran.
 | `ponts.js` | Les ponts entre disciplines : `[clé, clé, phrase]`. La phrase dit pourquoi c'est la même idée vue d'une autre île. |
 | `etapes.js` | Les 374 étapes dessinées sur la carte du jeu, et les notions que chacune touche (une à quatre, la principale d'abord). |
 | `etapes-en-brume.js` | Les 430 étapes des 44 îles encore dans la brume (lues dans l'ébauche par `etapesDeLEbauche()` de `outils/ocean/fabriquer.mjs`). Le jour où une île sort de la brume, ses lignes passent dans `etapes.js` telles quelles. |
-| `notions.js` | L'assemblage et les fonctions : `notionsDeLEtape`, `etapesDeLaNotion`, `voisinesDeLEtape`, `avantTout`, `pontsDeLaNotion`, `controler`. |
-| `notions.test.js` | Les essais : aucun défaut, toutes les étapes déclarées et aucune en trop, les fonctions sur des exemples relisibles. |
+| `talons.js` | Les **talons** (11/12/2026) : 157 notions des programmes qui n'ont pas encore d'étape, trouvées par les audits (`audits/`), au même format que les fichiers de disciplines. Y être, c'est être un talon. |
+| `sortes.js` | La **sorte** de brique de chaque notion, talons compris (11/12/2026) : objet, opération, loi ou instrument (`CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md`, phase 0). Une table à part : aucune ligne des autres fichiers n'en porte. |
+| `notions.js` | L'assemblage et les fonctions : `notionsDeLEtape`, `etapesDeLaNotion`, `voisinesDeLEtape`, `avantTout`, `pontsDeLaNotion`, `controler`, `avertir`. Chaque notion porte `sorte` et `talon`. |
+| `notions.test.js`, `sortes.test.js` | Les essais : aucun défaut, toutes les étapes déclarées et aucune en trop, les talons, les niveaux changés le 11/12, la liste exacte des inversions de niveau, les sortes, les fonctions sur des exemples relisibles. |
 
 Et l'outil : `jeu-physique/outils/notions/notions.mjs`, lancé par `npm run notions`.
 
@@ -65,13 +67,27 @@ Et l'outil : `jeu-physique/outils/notions/notions.mjs`, lancé par `npm run noti
 5. **Une étape touche une à quatre notions**, la principale d'abord. Elle ne redit pas les
    « avant » de ses notions.
 6. **Les anneaux 1 et 2 sont accrochés** : chaque notion y est touchée par une étape, sur la
-   carte ou dans la brume. Seul le socle du cycle 2 en est dispensé. L'anneau 3 est un
-   horizon : ses notions peuvent attendre.
+   carte ou dans la brume. Le socle du cycle 2 en est dispensé, et les talons aussi. L'anneau 3
+   est un horizon : ses notions peuvent attendre.
 7. **Le contrôle est la règle.** `controler()` rend la liste des défauts ; l'essai exige
    qu'elle soit vide. Ce qu'il vérifie : clés bien formées et uniques, domaine et cycle du
    vocabulaire, « avant » connus et sans boucle, ponts bien formés et jamais doublés, étapes
    avec des notions connues, aucune étape à la fois sur la carte et dans la brume, anneaux 1
-   et 2 accrochés.
+   et 2 accrochés ; depuis le 11/12 : une sorte permise pour chaque notion et aucune clé
+   inconnue dans `sortes.js`, aucun talon touché par une étape de la carte.
+8. **Un talon n'est jamais montré à un enfant** (11/12/2026). C'est une notion des programmes
+   sans étape jouable, écrite dans `talons.js`. La recherche du jeu ne le propose pas ; les
+   parcours ne le comptent pas parmi les notions promises, ils le listent à part comme un trou
+   à combler (`trousDuParcours`). Le jour où une étape de la carte le touche, sa ligne passe
+   dans le fichier de sa discipline (le contrôle le rappelle).
+9. **Chaque notion a sa sorte** dans `sortes.js` : objet (une chose qu'on manipule), opération
+   (un geste qui transforme), loi (une relation, un théorème, un phénomène) ou instrument (ce
+   qui produit une valeur lue, et les expériences historiques qui tranchent).
+10. **Les avertissements ne bloquent rien, mais se voient** (11/12/2026). `avertir()` rend les
+   inversions de niveau : une notion qui suppose une notion d'un cycle plus avancé qu'elle (la
+   température, C2, suppose les nombres négatifs, C3). Il en reste 33 ; l'essai connaît leur
+   liste exacte, si bien qu'une nouvelle se voit aussitôt. Elles seront corrigées en phase 3 de
+   la cartographie (les liens), chacune avec Jérôme.
 
 ## 4. Lire la carte depuis le terminal
 
@@ -81,7 +97,10 @@ Depuis `jeu-physique/` (Node 24, comme pour les essais) :
     npm run notions -- etape air1          ce qu'une étape touche, et ses voisines déduites
     npm run notions -- notion logarithme   une notion : ses « avant », ce qu'elle ouvre, ses étapes, ses ponts
     npm run notions -- cherche pression    les notions dont le nom ou la clé contient un mot
-    npm run notions -- controle            les défauts (rien = tout va bien)
+    npm run notions -- controle            les défauts (rien = tout va bien), puis les avertissements
+    npm run notions -- talons              les talons, trous à combler, par cycle ; et ceux des parcours
+
+Chaque notion s'affiche avec sa sorte et, si c'en est un, la marque `[talon]`.
 
 Les voisines d'une étape disent pourquoi elles le sont : *même notion*, *ouvre sur* (une
 notion de l'étape prépare une notion de l'autre), *s'appuie sur* (l'inverse), *pont vers*.
@@ -114,6 +133,12 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
 `fission`, `fusion`), quatre ponts. Chaque chapitre d'un parcours porte désormais `histoire` et `refs`
 (`SECONDE.md` § 8).
 
+Note du 11 décembre 2026 : **la carte devient la boîte de briques** (`CARTOGRAPHIE-BRIQUES-ET-ASSISTANT.md`,
+phase 0, et les trois audits des programmes, `audits/`). Chaque notion a sa sorte (`sortes.js`) ; 157 talons
+entrent (`talons.js`), dont dix de seconde (six en maths, quatre en physique-chimie) ; un domaine « mesure »
+en physique ; 27 niveaux corrigés ; les inversions de niveau deviennent des avertissements (33). La carte
+compte **947 notions**, dont 157 talons. Rien ne change pour les enfants.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des
@@ -136,7 +161,13 @@ quatre cycles de chimie et d'optique corrigés vers la seconde (`construire-une-
 ## 7. Comment ajouter
 
 - **Une notion** : une ligne dans le fichier de sa discipline, dans le bon rayon ; une clé
-  neuve ; au plus trois « avant » ; puis `npm run notions -- controle`.
+  neuve ; au plus trois « avant », pas plus avancés qu'elle ; **sa sorte dans `sortes.js`** ;
+  puis `npm run notions -- controle` (aucun défaut, aucun avertissement nouveau).
+- **Un talon** : la même ligne, mais dans `talons.js`, avec en commentaire sa sorte et la ligne
+  du programme qui la justifie.
+- **Un talon qui reçoit son étape** : déplacer sa ligne (et son commentaire) de `talons.js` vers
+  le fichier de sa discipline, puis déclarer l'étape dans `etapes.js`. La clé ne change pas.
+  S'il était un trou d'un parcours, l'essai des parcours le rappellera.
 - **Une étape** : sa ligne dans `etapes.js` dès qu'elle est dessinée sur la carte (l'essai
   échoue tant qu'elle manque). Si elle sort de la brume, déplacer sa ligne depuis
   `etapes-en-brume.js`.
