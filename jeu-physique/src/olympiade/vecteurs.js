@@ -15,18 +15,40 @@
   la racine oubliée, diviser par 2 au lieu de 3.
 
   Les énoncés sont en français avec des bouts de LaTeX entre « $ » (Olympiade.svelte les rend).
+
+  LES DÉMARCHES (tranche E3, 11 décembre 2026). Les neuf gabarits de « Ma séance » disent aussi
+  comment on calcule leur réponse, juste ou fausse : demarches(c) rend la démarche juste
+  { expression, pourquoi } et une démarche par erreur connue { expression, nom }, rangée sous le
+  code de l'erreur. La chasse à l'erreur de la séance les montre, avec les nombres de l'énoncé et
+  sans le résultat (../seance/modes.js). Chaque expression est un petit arbre de calcul
+  (demarches.js) : le même arbre donne ce qu'on montre et ce que ça vaut, et un essai vérifie sur
+  cent exercices que chaque démarche vaut bien ce qu'elle prétend (vecteurs-demarches.test.js).
+  « pourquoi » dit la règle en quelques mots ; « nom » dit l'erreur à la troisième personne (le
+  message de l'erreur, lui, parle à l'élève). L'Olympiade ne lit pas ce champ.
 */
 import { couple, nombre, ouinon, fraction } from "./gabarits.js";
+import { nb, plus, moins, fois, sur, racine, carre, absolu } from "./demarches.js";
 
 const P = (p) => `(${p.x}\\ ;\\ ${p.y})`;                       // un point écrit en LaTeX
 const V = (nom) => `\\overrightarrow{${nom}}`;                   // un vecteur fléché
 const vec = (A, B) => ({ x: B.x - A.x, y: B.y - A.y });
 const det = (u, v) => u.x * v.y - u.y * v.x;
 const figure = (points, vecteurs = []) => ({ points, vecteurs });
+// Une démarche qui répond par un couple, ou par un nombre (demarches.js).
+const enCouple = (x, y) => ({ sorte: "couple", x, y });
+const enNombre = (valeur) => ({ sorte: "nombre", valeur });
 
 export const GABARITS_VECTEURS = [
   {
     id: "vec-coordonnees", nom: "Les coordonnées d'un vecteur", notion: "coordonnees-vecteur", modes: ["qcm", "saisie"],
+    demarches({ A, B }) {
+      return {
+        juste: { expression: enCouple(moins(nb(B.x), nb(A.x)), moins(nb(B.y), nb(A.y))), pourquoi: "arrivée moins départ, B − A." },
+        SIGNE: { expression: enCouple(moins(nb(A.x), nb(B.x)), moins(nb(A.y), nb(B.y))), nom: "A − B, départ moins arrivée : le vecteur retourné." },
+        ECHANGE: { expression: enCouple(moins(nb(B.y), nb(A.y)), moins(nb(B.x), nb(A.x))), nom: "x et y échangés." },
+        SOMME: { expression: enCouple(plus(nb(A.x), nb(B.x)), plus(nb(A.y), nb(B.y))), nom: "les coordonnées additionnées au lieu d'être soustraites." },
+      };
+    },
     tirer(h) { const A = h.point(); return { A, B: h.point([A]) }; },
     construire({ A, B }) {
       const u = vec(A, B);
@@ -44,6 +66,13 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-somme", nom: "La somme de deux vecteurs", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    demarches({ u, v }) {
+      return {
+        juste: { expression: enCouple(plus(nb(u.x), nb(v.x)), plus(nb(u.y), nb(v.y))), pourquoi: "on ajoute les coordonnées une à une." },
+        DIFFERENCE: { expression: enCouple(moins(nb(u.x), nb(v.x)), moins(nb(u.y), nb(v.y))), nom: "une soustraction au lieu d'une somme." },
+        PRODUIT: { expression: enCouple(fois(nb(u.x), nb(v.x)), fois(nb(u.y), nb(v.y))), nom: "les coordonnées multipliées au lieu d'être ajoutées." },
+      };
+    },
     tirer(h) { return { u: h.point([{ x: 0, y: 0 }]), v: h.point([{ x: 0, y: 0 }]) }; },
     construire({ u, v }) {
       return {
@@ -59,6 +88,13 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-difference", nom: "La différence de deux vecteurs", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    demarches({ u, v }) {
+      return {
+        juste: { expression: enCouple(moins(nb(u.x), nb(v.x)), moins(nb(u.y), nb(v.y))), pourquoi: "on soustrait les coordonnées une à une, dans l'ordre u − v." },
+        INVERSE: { expression: enCouple(moins(nb(v.x), nb(u.x)), moins(nb(v.y), nb(u.y))), nom: "v − u au lieu de u − v." },
+        SOMME: { expression: enCouple(plus(nb(u.x), nb(v.x)), plus(nb(u.y), nb(v.y))), nom: "une somme au lieu d'une différence." },
+      };
+    },
     tirer(h) { const u = h.point([{ x: 0, y: 0 }]); return { u, v: h.point([{ x: 0, y: 0 }, u]) }; },
     construire({ u, v }) {
       return {
@@ -74,6 +110,14 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-produit", nom: "Le produit d'un vecteur par un nombre", notion: "produit-vecteur-reel", modes: ["qcm", "saisie"],
+    demarches({ u, k }) {
+      return {
+        juste: { expression: enCouple(fois(nb(k), nb(u.x)), fois(nb(k), nb(u.y))), pourquoi: `chaque coordonnée multipliée par ${k}.` },
+        AJOUT: { expression: enCouple(plus(nb(u.x), nb(k)), plus(nb(u.y), nb(k))), nom: `${k} ajouté au lieu d'être multiplié.` },
+        "UNE-SEULE": { expression: enCouple(fois(nb(k), nb(u.x)), nb(u.y)), nom: "seule la première coordonnée multipliée." },
+        SIGNE: { expression: enCouple(fois(nb(-k), nb(u.x)), fois(nb(-k), nb(u.y))), nom: "le signe du nombre oublié." },
+      };
+    },
     tirer(h) { return { u: h.point([{ x: 0, y: 0 }]), k: h.entierSauf(-3, 3, [0, 1]) }; },
     construire({ u, k }) {
       return {
@@ -131,6 +175,13 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-milieu", nom: "Le milieu d'un segment", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    demarches({ A, B }) {
+      return {
+        juste: { expression: enCouple(sur(plus(nb(A.x), nb(B.x)), nb(2)), sur(plus(nb(A.y), nb(B.y)), nb(2))), pourquoi: "la moyenne des deux points : on additionne, puis on divise par 2." },
+        "DEMI-VECTEUR": { expression: enCouple(sur(moins(nb(B.x), nb(A.x)), nb(2)), sur(moins(nb(B.y), nb(A.y)), nb(2))), nom: "la moitié du vecteur AB, pas le milieu." },
+        "SANS-DIVISION": { expression: enCouple(plus(nb(A.x), nb(B.x)), plus(nb(A.y), nb(B.y))), nom: "la somme, sans diviser par 2." },
+      };
+    },
     tirer(h) { const A = h.point(); return { A, B: h.point([A]) }; },
     construire({ A, B }) {
       return {
@@ -146,6 +197,14 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-distance", nom: "La distance entre deux points", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    demarches({ A, B }) {
+      const carres = plus(carre(moins(nb(B.x), nb(A.x))), carre(moins(nb(B.y), nb(A.y))));
+      return {
+        juste: { expression: enNombre(racine(carres)), pourquoi: "Pythagore : la racine de la somme des carrés des écarts." },
+        "SANS-RACINE": { expression: enNombre(carres), nom: "la racine oubliée : c'est AB², pas AB." },
+        "SOMME-DES-ECARTS": { expression: enNombre(plus(absolu(moins(nb(B.x), nb(A.x))), absolu(moins(nb(B.y), nb(A.y))))), nom: "la somme des écarts, pas Pythagore." },
+      };
+    },
     tirer(h) { const A = h.point(); return { A, B: h.point([A]) }; },
     construire({ A, B }) {
       const dx = B.x - A.x, dy = B.y - A.y, n = dx * dx + dy * dy;
@@ -162,6 +221,14 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-gravite", nom: "Le centre de gravité d'un triangle", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    demarches({ A, B, C }) {
+      const somme = (P, Q, R, c) => plus(plus(nb(P[c]), nb(Q[c])), nb(R[c]));
+      return {
+        juste: { expression: enCouple(sur(somme(A, B, C, "x"), nb(3)), sur(somme(A, B, C, "y"), nb(3))), pourquoi: "la moyenne des trois sommets : on divise par 3." },
+        "DIVISE-PAR-2": { expression: enCouple(sur(somme(A, B, C, "x"), nb(2)), sur(somme(A, B, C, "y"), nb(2))), nom: "divisé par 2 au lieu de 3." },
+        "MILIEU-AB": { expression: enCouple(sur(plus(nb(A.x), nb(B.x)), nb(2)), sur(plus(nb(A.y), nb(B.y)), nb(2))), nom: "le milieu de [AB] : le sommet C est oublié." },
+      };
+    },
     tirer(h) { const A = h.point(), B = h.point([A]); let C; do C = h.point([A, B]); while (det(vec(A, B), vec(A, C)) === 0); return { A, B, C }; },
     construire({ A, B, C }) {
       return {
@@ -177,6 +244,13 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-point", nom: "Le point défini par un vecteur", notion: "vecteur-deplacement", modes: ["qcm", "saisie"],
+    demarches({ A, u }) {
+      return {
+        juste: { expression: enCouple(plus(nb(A.x), nb(u.x)), plus(nb(A.y), nb(u.y))), pourquoi: "on part de A et on avance de u : D = A + u." },
+        SOUSTRAIT: { expression: enCouple(moins(nb(A.x), nb(u.x)), moins(nb(A.y), nb(u.y))), nom: "u soustrait au lieu d'être ajouté." },
+        ECHANGE: { expression: enCouple(plus(nb(A.x), nb(u.y)), plus(nb(A.y), nb(u.x))), nom: "les coordonnées de u échangées." },
+      };
+    },
     tirer(h) { return { A: h.point(), u: h.point([{ x: 0, y: 0 }]) }; },
     construire({ A, u }) {
       return {
@@ -215,6 +289,13 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-parallelogramme", nom: "Le quatrième sommet d'un parallélogramme", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    demarches({ A, B, C }) {
+      return {
+        juste: { expression: enCouple(moins(plus(nb(A.x), nb(C.x)), nb(B.x)), moins(plus(nb(A.y), nb(C.y)), nb(B.y))), pourquoi: "AB = DC, donc D = A + C − B." },
+        "SOMMET-OPPOSE": { expression: enCouple(moins(plus(nb(A.x), nb(B.x)), nb(C.x)), moins(plus(nb(A.y), nb(B.y)), nb(C.y))), nom: "le point qui ferait ACBD, pas ABCD." },
+        SOMME: { expression: enCouple(moins(plus(nb(B.x), nb(C.x)), nb(A.x)), moins(plus(nb(B.y), nb(C.y)), nb(A.y))), nom: "le point qui ferait ABDC, pas ABCD." },
+      };
+    },
     tirer(h) { const A = h.point(), B = h.point([A]); let C; do C = h.point([A, B]); while (det(vec(A, B), vec(A, C)) === 0); return { A, B, C }; },
     construire({ A, B, C }) {
       const D = { x: A.x + C.x - B.x, y: A.y + C.y - B.y };
