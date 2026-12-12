@@ -125,6 +125,11 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 
 ## 5. Le chantier « Découverte »
 
+> **12/12/2026** : la phase 1 commence avec « La boîte noire », en même temps que l'arrêt du pilote
+> (décision de Jérôme). La liste de ce qui reste « à vérifier » sur l'île est dans
+> `decouverte/la-boite-noire.md` (un fichier par île). Avant la première validation, le registre
+> gèle aussi la scène des ateliers du monde des fonctions (`REGISTRE-ET-JOURNAL.md`).
+
 | Phase | Contenu |
 |---|---|
 | 0 | Finir le lot de cartes en cours, puis geler les créations (§ 3) |
