@@ -71,7 +71,27 @@ jeu-physique/outils/registre/
 
 `registre.js` n'est jamais chargé par l'application : il sert aux tests et à l'outil.
 
+### La scène d'un atelier (12 décembre 2026)
+
+Une figure d'atelier ne porte pas ses nombres : elle nomme une scène (« la machine 1 » du monde des
+fonctions), et c'est le fichier du monde qui dit ce qu'elle fait (la recette 2x + 1, une glissière
+de −2 à 10). Geler la figure seule laisserait la machine changer sans que le registre le voie.
+
+Pour les mondes **gelés** (`MONDES_GELES`, dans `src/registre/defis-du-moule.js`), le fond d'une
+figure d'atelier contient donc aussi sa **scène** : ce que le compteur affiche à chaque cran de la
+glissière, pour chaque combinaison des réglages proposés. Les lignes qui ne changent pas sont
+écrites une fois (« la boîte est fermée ») ; les autres, une par cran (« f(10) = 21 »). Si une
+recette, un tableau ou une glissière change, le test dit quelle carte et quel cran.
+
+Au 12 décembre 2026, seul le monde des fonctions est gelé (La boîte noire, la première île à
+valider). Un monde entre dans la liste quand sa première île vient à la validation, une fois
+vérifié que son compteur ne dépend pas du hasard et que son curseur va par crans.
+
 ### Ce que le registre ne voit pas
+
+- **Les ateliers des mondes pas encore gelés** (tous sauf celui des fonctions, au 12 décembre
+  2026) : seule leur figure est gelée, pas ce que fait leur monde. Le geler au moment de valider
+  leur île (voir plus haut).
 
 - Si quelqu'un retouche à la main, dans le JSON, **le fond et l'empreinte ensemble**, le test ne voit rien. Seul le diff git le montre. C'est pourquoi le registre se relit à chaque commit qui le touche.
 - Les cartes du Chimiodex ne sont pas encore branchées au registre.
