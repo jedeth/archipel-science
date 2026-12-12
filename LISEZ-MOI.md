@@ -15,6 +15,7 @@ Le jeu de sciences et l'appli de la famille, dans **un seul dépôt** depuis le 
 | `maquette-carte/` | La maquette de la carte des îles. | `maquette-carte/LISEZ-MOI.md` |
 | `essai-scripts/`, `calculs-parcours-analytique/` | Des calculs en Python qui vérifient les nombres des scénarios. | les documents de conception qui les citent |
 | `veille/` | Les rapports de la veille mensuelle sur les outils. | `OUTILS.md` |
+| `.github/workflows/` | L'intégration continue : GitHub lance les trois suites d'essais sur une machine neuve, à chaque push sur `main` et à chaque demande de fusion. | les commentaires de `essais.yml` |
 
 Comment les deux dépôts sont devenus un seul, et comment passer le serveur à cette nouvelle disposition : **`UN-SEUL-DEPOT.md`**.
 
@@ -26,6 +27,8 @@ Comment les deux dépôts sont devenus un seul, et comment passer le serveur à 
     npm run test:jeu        # le jeu
 
 Ces commandes ne font qu'appeler celles de chaque dossier. Les bibliothèques s'installent toujours **dans** chaque dossier : `npm install` dans `jeu-physique/`, puis dans `olympiade/`. La racine n'en installe aucune.
+
+GitHub lance lui-même `npm test`, sur une machine neuve, à chaque push sur `main` et à chaque demande de fusion (`.github/workflows/essais.yml`, depuis le 10 décembre 2026). Le résultat s'affiche dans l'onglet « Actions » du dépôt, et sur chaque demande de fusion : une coche verte si tous les essais passent, une croix rouge sinon. Il ne met rien en ligne.
 
 ## Licence
 
