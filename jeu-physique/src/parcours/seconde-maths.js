@@ -83,7 +83,7 @@ export const SECONDE_MATHS = {
       programme: "Fonctions : représenter, étudier les variations, se constituer un répertoire de fonctions de référence",
       etapes: ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"],
       histoire: "1748 : Euler définit une fonction comme une expression en x. 1747 à 1750 : d'Alembert et lui se disputent sur la corde vibrante, dont la forme n'a pas de formule : la physique oblige les mathématiques à élargir le mot. 1837 : Dirichlet dit « une valeur pour chaque entrée », et c'est la machine à nombres.",
-      refs: ["Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer)", "Super Mario (chaque saut est une parabole : la fonction carré, tête en bas)"],
+      refs: ["Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer)", "Super Mario (chaque saut, deux morceaux de parabole : la fonction carré, tête en bas)"],
     },
     {
       titre: "Les statistiques",
