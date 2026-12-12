@@ -129,6 +129,9 @@ Pas de chronomètre visible, et rien ne se perd. Une erreur montre la correction
 > (décision de Jérôme). La liste de ce qui reste « à vérifier » sur l'île est dans
 > `decouverte/la-boite-noire.md` (un fichier par île). Avant la première validation, le registre
 > gèle aussi la scène des ateliers du monde des fonctions (`REGISTRE-ET-JOURNAL.md`).
+> Semaine 2, choisie par Jérôme le même jour : aucune autre île n'étant entièrement de seconde, Côme
+> jouera les sept étapes de maths de seconde ajoutées le 09/12 à d'anciennes îles
+> (`decouverte/les-sept-de-seconde.md`).
 
 | Phase | Contenu |
 |---|---|

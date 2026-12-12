@@ -1,0 +1,53 @@
+# L'intégration continue fusionnée ; la semaine 2 de la découverte préparée — 12/12/2026
+
+**Statut :** réalisé pour l'intégration continue (PR #59, `1978af1`) ; proposé pour les corrections
+de la semaine 2 (treize points, en attente de Jérôme) ; réalisé pour le gel des trois mondes
+(branche locale `apres-boite-noire`, pas encore poussée)
+**Participants :** Jérôme (décisions), Claude (relecture, propositions)
+
+## Le besoin
+
+En attendant que Côme joue La boîte noire, Jérôme demande « fusionne ci-essais puis prépare la
+semaine 2 ». Après la boîte noire, aucune île n'est entièrement de seconde : il faut choisir ce que
+Côme jouera la semaine suivante, et le préparer comme la boîte noire.
+
+## Ce qui est décidé
+
+- **L'intégration continue est en place.** `ci-essais` a d'abord reçu `main` (93 commits de retard,
+  sans conflit), puis la PR #59 a été ouverte. Les trois suites ont passé sur GitHub (42 + 771 +
+  3 459 essais), et Claude l'a fusionnée à la demande de Jérôme. **Pourquoi** : décidé le 09/12, prêt
+  depuis le 10/12 ; désormais chaque PR montre si le dépôt se suffit à lui-même. La fusion ne met rien
+  en ligne : le `dist` du jeu n'est pas suivi par git.
+- **La semaine 2 : les sept étapes de maths de seconde du 09/12** (zero8, zero9, racine9,
+  recette9, balance8, robot11, robot12), choisies par Jérôme. **Pourquoi** : notées « à faire essayer
+  à Côme » quand elles ont été écrites ; elles sont de son niveau.
+- **Les réels, la balance et la logique sont gelés dans le registre**, comme les fonctions.
+  **Pourquoi** : c'est la règle du 12/12 (un monde se gèle quand sa première île vient à la
+  validation) ; leurs compteurs n'ont ni hasard ni horloge et leur curseur va par crans, vérifié sur
+  toutes leurs fiches (deux calculs identiques, 39 Ko de scènes). Trois essais de plus ; les trois
+  suites passent (4 275). Le registre n'entre pas dans le jeu construit : le gel ne coûte rien à Côme.
+
+## Ce qui a été écarté
+
+- **Le lot 5 pour la semaine 2** (huit étapes, sa relecture faite en même temps). **Pourquoi** :
+  Jérôme a préféré les sept étapes du 09/12.
+- **Une île du collège entière** (par exemple La balance). **Pourquoi** : en dessous du niveau de
+  Côme ; elle ne dirait pas si un élève de collège comprend les accroches.
+- **Garder une date pour Bourbaki et ]a ; b[.** **Pourquoi** : aucune source consultée ne la donne ;
+  mieux vaut une pastille sans année qu'une date fausse.
+
+## Questions ouvertes
+
+- **Les treize points de la relecture** (`decouverte/les-sept-de-seconde.md` § 4 : quatre dans le
+  fond, neuf hors du fond) **et le rythme** proposé (trois séances : 3, 2, 2 étapes). — Jérôme.
+- **Supprimer les branches fusionnées** `ci-essais`, `couverture-seconde` et
+  `decouverte-boite-noire`, avec leurs dossiers de travail. — Jérôme.
+
+## Suite
+
+- Sur la réponse de Jérôme : corriger les sept cartes (`outils/ocean/sources/lycee-3.js`, puis la
+  fabrique), les fiches et la lanterne de balance8 ; relancer les essais et le script de jeu ; pousser
+  `apres-boite-noire` (renommée) et ouvrir la PR. La semaine 2 commence quand Côme a fini la boîte
+  noire.
+- À la prochaine mise en ligne : `npm ci` dans `jeu-physique/` du clone servi avant le build (la
+  mise à jour de Svelte et Vite, PR #39, y a changé `package.json`).

@@ -8,6 +8,7 @@ registres d'exécution (`olympiade/docs/superpowers/plans/*-registre-execution.m
 
 ## Entrées
 
+- **12/12/2026** — [L'intégration continue fusionnée ; la semaine 2 préparée](2026-12-12-semaine-2-et-integration-continue.md) — réalisé : PR #59 fusionnée (les trois suites passent sur GitHub). Décidé : la semaine 2 de la découverte, ce sont les sept étapes de maths de seconde du 09/12. Relecture faite (`decouverte/les-sept-de-seconde.md`), treize points proposés ; les réels, la balance et la logique gelés dans le registre (branche locale `apres-boite-noire`).
 - **12/12/2026** — [La découverte commence : la boîte noire](2026-12-12-la-boite-noire-lancee.md) — décidé : Côme joue « La boîte noire » cette semaine, en même temps que le pilote. Relecture de Claude (`decouverte/la-boite-noire.md`) ; les dix corrections, acceptées par Jérôme (option A pour le freinage), et la scène gelée des ateliers dans le registre (proposée par Claude, gardée par Jérôme) : PR #58, fusionnée et en ligne le 12/12. Côme peut jouer l'île. La branche `apres-e4` devient `decouverte-boite-noire`.
 - **12/12/2026** — [E4 en ligne, documents à jour, comment reprendre](2026-12-12-e4-en-ligne-et-reprise.md) — réalisé. E4 est en ligne (PR #57, image `avant-e4`). Les documents et ce journal sont sur la branche locale `apres-e4` (devenue `decouverte-boite-noire` le 12/12). Prochaine étape : l'arrêt du pilote.
 - **11/12/2026** — [La tranche E4 : la page du parent](2026-12-11-e4-page-du-parent.md) — réalisé : quatre états, date d'acquisition, dernier rappel, « Ma séance » sur la page ; approche A (le rejeu dans l'appli) ; M4, la chasse dit « Ce calcul… ».
@@ -18,7 +19,7 @@ registres d'exécution (`olympiade/docs/superpowers/plans/*-registre-execution.m
 - **La boîte noire jouée par Côme** (trois séances de trois étapes), la grille remplie, puis la validation carte par carte (`decouverte/la-boite-noire.md` § 5 et § 6). — Jérôme.
 - **Les retours du pilote** : Côme joue une semaine « Ma séance » ; ce que montre la page du parent décidera de la phase 2. — Jérôme.
 - **Les retours d'essai d'E2, E2 bis et E3** (compte `test`). — Jérôme.
-- **Supprimer la branche `decouverte-boite-noire` sur GitHub** (fusionnée, en ligne). — Jérôme.
-- **Fusionner `ci-essais` (l'intégration continue) et `couverture-seconde`.** — Jérôme.
+- **La semaine 2 : les treize points de la relecture et le rythme** (`decouverte/les-sept-de-seconde.md` § 2 et § 4). — Jérôme.
+- **Supprimer les branches fusionnées** `decouverte-boite-noire`, `ci-essais` et `couverture-seconde`, sur GitHub et en local, avec leurs dossiers de travail. — Jérôme.
 - **Relire le lot 5** (huit cartes du lycée). — Jérôme.
 - **Le sort de `/opt/algebre`, l'archivage du dépôt `assistant-pedago-famille`, le nom du dossier du clone.** — Jérôme.
