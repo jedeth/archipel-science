@@ -35,7 +35,9 @@ troisième couche qui dit la classe, pas l'île.
 États : *se joue* (en ligne ou poussé) ; *carte écrite, fiche à écrire* (une étape du collège
 dont la fiche n'est pas faite : Les Formes, Le Hasard, Le python, Le robot) ; *à construire*
 (une étape du lycée qui existait déjà) ; *nouvelle* (créée le 6 décembre). Compte : 38 se
-jouent, 13 attendent leur fiche, 24 sont à construire pour le lycée dont 21 nouvelles.
+jouent, 13 attendent leur fiche, 24 sont à construire pour le lycée dont 21 nouvelles. Au
+10 décembre : les 24 du lycée sont construites, en ateliers, et en ligne (16 le 9, 8 le 10) ;
+62 se jouent, 13 attendent toujours leur fiche du collège.
 
 
 ### Les nombres réels
@@ -44,9 +46,9 @@ _Nombres et calculs : manipuler les nombres réels_
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
 | racine5 | Le côté du carré | Le nombre qui ne finit pas | collège | se joue |
-| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | nouvelle, à construire |
-| zero8 | Sous zéro | Entre deux crochets | lycée | nouvelle, à construire |
-| zero9 | Sous zéro | La distance, sans le signe | lycée | nouvelle, à construire |
+| racine9 | Le côté du carré | Un tiers n'a pas de virgule | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
+| zero8 | Sous zéro | Entre deux crochets | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
+| zero9 | Sous zéro | La distance, sans le signe | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
 | racine6 | Le côté du carré | Sortir du carré | collège | se joue |
 | racine7 | Le côté du carré | Le piège de l'addition | collège | se joue |
 | geants6 | Géants et minuscules | Empiler les exposants | collège | se joue |
@@ -77,7 +79,7 @@ _Nombres et calculs : utiliser le calcul littéral_
 | p10 | Les parenthèses | Le zéro caché | première île | se joue |
 | balance3 | La balance | Des sacs sur les deux plateaux | collège | se joue |
 | balance5 | La balance | La balance penchée | collège | se joue |
-| balance8 | La balance | Deux solutions, une ou zéro | lycée | à construire |
+| balance8 | La balance | Deux solutions, une ou zéro | lycée | atelier construit le 8/12 (la balance, mode `carre`), en ligne le 9/12 |
 
 ### Les vecteurs
 _Géométrie : manipuler les vecteurs du plan_
@@ -86,8 +88,8 @@ _Géométrie : manipuler les vecteurs du plan_
 |---|---|---|---|---|
 | tresor2 | La carte au trésor | Trois pas à l'est, deux au nord | primaire | se joue |
 | tresor4 | La carte au trésor | Bout à bout | collège | carte écrite, fiche à écrire |
-| tresor11 | La carte au trésor | La flèche étirée | lycée | nouvelle, à construire |
-| tresor7 | La carte au trésor | Les rails | lycée | à construire |
+| tresor11 | La carte au trésor | La flèche étirée | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
+| tresor7 | La carte au trésor | Les rails | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 
 ### Les repères et les droites
 _Géométrie : résoudre des problèmes de géométrie repérée_
@@ -97,7 +99,7 @@ _Géométrie : résoudre des problèmes de géométrie repérée_
 | tresor1 | La carte au trésor | Touché, coulé | primaire | se joue |
 | tresor5 | La carte au trésor | Le milieu du pont | collège | carte écrite, fiche à écrire |
 | tresor6 | La carte au trésor | La pente du toit | collège | carte écrite, fiche à écrire |
-| tresor12 | La carte au trésor | La droite en trois nombres | lycée | nouvelle, à construire |
+| tresor12 | La carte au trésor | La droite en trois nombres | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 | balance6 | La balance | Deux inconnues, deux indices | collège | se joue |
 | balance7 | La balance | Deux droites se croisent | collège | se joue |
 
@@ -109,7 +111,7 @@ _Géométrie : résoudre des problèmes de géométrie plane_
 | m1 | La mesure | Le carré de la diagonale | première île | se joue |
 | m2 | La mesure | L'ombre de la pyramide | première île | se joue |
 | compas10 | Règle et compas | Le cercle voit tout | collège | carte écrite, fiche à écrire |
-| compas12 | Règle et compas | L'ombre au pied du mur | lycée | nouvelle, à construire |
+| compas12 | Règle et compas | L'ombre au pied du mur | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 | m5 | La mesure | La table des cordes | première île | se joue |
 | roue1 | La grande roue | La nacelle | collège | carte écrite, fiche à écrire |
 
@@ -118,15 +120,15 @@ _Fonctions : représenter, étudier les variations, se constituer un répertoire
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| boite1 | La boîte noire | La machine à nombres | lycée | nouvelle, à construire |
-| boite2 | La boîte noire | Le portrait de la machine | lycée | nouvelle, à construire |
-| boite3 | La boîte noire | Là où les courbes se croisent | lycée | nouvelle, à construire |
-| boite4 | La boîte noire | Ça monte, ça descend | lycée | nouvelle, à construire |
-| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | nouvelle, à construire |
-| boite6 | La boîte noire | Le cube et la racine | lycée | nouvelle, à construire |
-| boite7 | La boîte noire | La courbe dans le miroir | lycée | nouvelle, à construire |
-| boite8 | La boîte noire | Le tableau des signes | lycée | nouvelle, à construire |
-| boite9 | La boîte noire | La courbe qui raconte | lycée | nouvelle, à construire |
+| boite1 | La boîte noire | La machine à nombres | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite2 | La boîte noire | Le portrait de la machine | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite3 | La boîte noire | Là où les courbes se croisent | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite4 | La boîte noire | Ça monte, ça descend | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite5 | La boîte noire | La parabole et l'hyperbole | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite6 | La boîte noire | Le cube et la racine | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite7 | La boîte noire | La courbe dans le miroir | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite8 | La boîte noire | Le tableau des signes | lycée | atelier construit le 8/12, en ligne le 9/12 |
+| boite9 | La boîte noire | La courbe qui raconte | lycée | atelier construit le 8/12, en ligne le 9/12 |
 
 ### Les statistiques
 _Statistiques et probabilités : utiliser des proportions et des pourcentages, décrire une série statistique_
@@ -135,7 +137,7 @@ _Statistiques et probabilités : utiliser des proportions et des pourcentages, d
 |---|---|---|---|---|
 | recette5 | La même recette | Vingt pour cent de plus | collège | se joue |
 | recette6 | La même recette | Les soldes qui mentent | collège | se joue |
-| recette9 | La même recette | Le chemin du retour | lycée | nouvelle, à construire |
+| recette9 | La même recette | Le chemin du retour | lycée | atelier construit le 8/12 (monde des réels), en ligne le 9/12 |
 | sondage2 | Le sondage | Le partage équitable | primaire | se joue |
 | sondage3 | Le sondage | Celui du milieu | primaire | se joue |
 | sondage4 | Le sondage | Le milliardaire entre dans le café | primaire | se joue |
@@ -150,11 +152,11 @@ _Statistiques et probabilités : modéliser le hasard, calculer des probabilité
 |---|---|---|---|---|
 | des2 | Les dés | Le dé honnête | primaire | se joue |
 | des4 | Les dés | Le sept gagne | primaire | se joue |
-| des11 | Les dés | Ou bien, et aussi | lycée | nouvelle, à construire |
+| des11 | Les dés | Ou bien, et aussi | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 | des5 | Les dés | L'arbre des possibles | collège | se joue |
 | des3 | Les dés | Mille lancers | primaire | se joue |
-| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | nouvelle, à construire |
-| python12 | Le python | Le dé dans la machine | lycée | nouvelle, à construire |
+| sondage9 | Le sondage | Cent pièces, cent résultats | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
+| python12 | Le python | Le dé dans la machine | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 
 ### L'algorithmique et la programmation
 _Algorithmique et programmation : variables, instructions conditionnelles, boucles, fonctions, listes_
@@ -166,7 +168,7 @@ _Algorithmique et programmation : variables, instructions conditionnelles, boucl
 | python4 | Le python | Recommencer | collège | carte écrite, fiche à écrire |
 | python5 | Le python | La recette qu'on nomme | collège | carte écrite, fiche à écrire |
 | python6 | Le python | Le message d'erreur est un ami | collège | carte écrite, fiche à écrire |
-| python7 | Le python | La liste | lycée | à construire |
+| python7 | Le python | La liste | lycée | carte écrite (lot 5, 9/12), atelier construit le 9/12 (mondes du repère, du hasard, du python), en ligne le 10/12 |
 | robot5 | Le robot | Devine mon nombre | primaire | se joue |
 
 ### La logique et le raisonnement
@@ -174,8 +176,8 @@ _Vocabulaire ensembliste et logique : ensembles, quantificateurs, implication, r
 
 | Étape | Île | Titre | Niveau | État |
 |---|---|---|---|---|
-| robot11 | Le robot | Dedans ou dehors | lycée | nouvelle, à construire |
-| robot12 | Le robot | Pour tous, ou pour un seul | lycée | nouvelle, à construire |
+| robot11 | Le robot | Dedans ou dehors | lycée | atelier construit le 8/12 (monde de la logique), en ligne le 9/12 |
+| robot12 | Le robot | Pour tous, ou pour un seul | lycée | atelier construit le 8/12 (monde de la logique), en ligne le 9/12 |
 | robot8 | Le robot | Si… alors… | collège | carte écrite, fiche à écrire |
 | m3 | La mesure | La figure qui prouve | première île | se joue |
 
@@ -262,10 +264,17 @@ qu'ils partent du parcours, qu'ils ne doublent aucun lien existant, et les nombr
 
 1. **Les cartes** des 24 étapes du lycée du parcours (cran 2, une planche à relire, la règle des
    refs), comme pour le collège : un lot par archipel.
-2. **La forme des étapes du lycée** : à décider. Le cran 3 (atelier) est la règle de la physique
-   et de la chimie du collège ; les Nombres et la balance sont des ateliers aussi. Pour « La boîte
-   noire », l'atelier s'impose (la boîte à gauche, la courbe à droite, un curseur). Les séries de
-   calcul (tableau de signes, calcul littéral) iraient plutôt à l'Olympiade.
+2. **La forme des étapes du lycée** : décidée par Jérôme le 8 décembre, **un atelier partout**,
+   en maths comme en physique-chimie. L'entraînement au calcul (tableau de signes, calcul
+   littéral) se fera dans un second temps, une fois les îles complètes. Le même jour, « La boîte
+   noire » entière, neuf étapes en ateliers dans le monde des fonctions (`ATELIER.md` § 3 octies,
+   `MOULE.md` § 9) : les étapes 1 et 2 en prototype le matin, les sept autres le soir, sur la
+   branche `boite-noire-ateliers`. Le soir encore, sept étapes de seconde d'autres îles (zero8,
+   zero9, racine9, recette9, balance8, robot11, robot12), sur `seconde-maths-ateliers`. Les deux
+   branches sont fusionnées par Jérôme et en ligne le 9 décembre. Le 9 décembre aussi, les huit
+   cartes du lot 5 (`cartes-lot-5`) et leurs huit fiches, dans les mondes du repère, du hasard et
+   du python (`ATELIER.md` § 3 decies, `MOULE.md` § 9), sur `seconde-lot5-ateliers` : fusionnés
+   par Jérôme et en ligne le 10 décembre. Suit la physique-chimie.
 3. **Les treize fiches du collège** que le parcours traverse et qui n'existent pas : Les Formes
    (tresor4, tresor5, tresor6, compas10), Le Hasard (sondage6, sondage7), La grande roue (roue1),
    Le python (python2 à python6), Le robot (robot8).
@@ -558,7 +567,7 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 | **Les vecteurs** | 1843 : William Hamilton, en promenade à Dublin, grave sur le pont de Broom la formule de ses quaternions. Les vecteurs d'aujourd'hui, avec leurs coordonnées, sortent de là dans les années 1880, chez Gibbs et Heaviside, parce que les physiciens voulaient plus simple. | Le Monde de Nemo (le courant est-australien : une direction, un sens, une vitesse) · Pac-Man (le fantôme rose vise quatre cases devant Pac-Man : un vecteur ajouté à une position) |
 | **Les repères et les droites** | 1637 : Descartes, dans la Géométrie, repère un point par deux nombres, et une droite devient une équation. La légende dit qu'il a eu l'idée en regardant une mouche au plafond, depuis son lit : jolie, et sans source (à vérifier, carte « vrai ou légende ? »). | Minecraft (l'écran F3 : le milieu de deux bases est la moyenne des coordonnées) · Stonks (le graphique qui monte, et sa pente qui ne veut rien dire) |
 | **La géométrie plane** | Vers 600 av. J.-C., Thalès mesure la pyramide à son ombre. Vers 300 av. J.-C., Euclide démontre que l'angle inscrit dans un demi-cercle est droit (Éléments, III, 31). Le projeté orthogonal est l'ombre au pied du mur quand le soleil est au zénith : la même idée, 2 600 ans après. | Zelda (la Triforce : trois copies au rapport ½, à l'infini) · Star Fox (« do a barrel roll » : 360°, et l'on revient où l'on était) |
-| **Les fonctions** | 1748 : Euler définit une fonction comme une expression en x. 1747 à 1750 : d'Alembert et lui se disputent sur la corde vibrante, dont la forme n'a pas de formule : la physique oblige les mathématiques à élargir le mot. 1837 : Dirichlet dit « une valeur pour chaque entrée », et c'est la machine à nombres. | Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer) · Super Mario (chaque saut est une parabole : la fonction carré, tête en bas) |
+| **Les fonctions** | 1748 : Euler définit une fonction comme une expression en x. 1747 à 1750 : d'Alembert et lui se disputent sur la corde vibrante, dont la forme n'a pas de formule : la physique oblige les mathématiques à élargir le mot. 1837 : Dirichlet dit « une valeur pour chaque entrée », et c'est la machine à nombres. | Animal Crossing (le cours des navets : un prix qui change deux fois par jour, à relever et à tracer) · Super Mario (chaque saut, deux morceaux de parabole : la fonction carré, tête en bas) |
 | **Les statistiques** | 1854 : John Snow pose sur un plan de Londres chaque cas de choléra et trouve la pompe de Broad Street au milieu des points. 1835 : Quetelet invente « l'homme moyen », et la moyenne devient un portrait. Le graphique peut prouver, et il peut mentir. | Mbappé et Wembanyama (une vitesse de pointe, une taille : moyenne et étendue d'une équipe) · Squeezie, le GP Explorer (des temps au tour à ranger, une médiane à trouver) |
 | **Les probabilités et l'échantillonnage** | 1654 : Pascal et Fermat s'écrivent pour partager la mise d'une partie interrompue, et les probabilités naissent dans des lettres. 1713 : Jacques Bernoulli, dans l'Ars conjectandi, démontre que les fréquences se stabilisent : la loi des grands nombres. | Catan (le 7 sort le plus souvent, 6 chances sur 36 : le jeu est construit dessus) · Brawl Stars (1 % de chance par caisse : cent tirages en moyenne, parfois trois cents) · Star Wars (3 720 contre 1 : « ne me dites jamais les probabilités ») |
 | **L'algorithmique et la programmation** | 1843 : Ada Lovelace publie le premier programme, pour une machine de Babbage qui n'a jamais été construite ; il calcule les nombres de Bernoulli. 1991 : Guido van Rossum publie Python, nommé d'après les Monty Python, pas le serpent. | Seul sur Mars (Watney parle au rover en hexadécimal, seize symboles sur un cercle) · Human Resource Machine (une boucle, une variable, un « si » : la mer des machines commence là) |
@@ -575,7 +584,7 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 | **Les transformations physiques** | 1761 : Joseph Black remarque que la glace fond lentement sans se réchauffer, et nomme « chaleur latente » ce qu'elle absorbe en silence. Fondre un kilogramme de glace demande 334 kJ : 80 fois ce qu'il faut pour élever un kilogramme d'eau d'un degré (334 ÷ 4,18 = 80). | Les Indestructibles (Frozone : un changement d'état à volonté) · Élémentaire (le feu et l'eau qui ne se mélangent pas) |
 | **Les transformations chimiques** | 1789 : Lavoisier pèse tout, avant et après, et écrit que « rien ne se perd, rien ne se crée ». Sa balance pesait au demi-milligramme (à vérifier). L'équation de réaction est cette pesée mise en lettres : autant d'atomes de chaque sorte à droite qu'à gauche. | Dragons (Krokmou crache un mélange qui s'enflamme au contact de l'air) · Bob l'éponge (un feu de camp au fond de l'océan : la réaction qui ne devrait pas marcher) |
 | **Les transformations nucléaires** | 1896 : Becquerel range une plaque photo avec un sel d'uranium dans un tiroir, et la plaque est voilée sans soleil. 1938 : Lise Meitner et Otto Frisch, en promenade dans la neige, calculent qu'un noyau d'uranium qui se coupe en deux libère 200 MeV, par E = mc². Le calcul tient sur un bout de papier. | Les Simpson (Homer à la centrale : les barres et le réacteur) · Retour vers le futur (1,21 gigawatt, le plutonium du Doc : une puissance, pas une énergie) |
-| **Décrire un mouvement** | 1632 : dans le Dialogue, Galilée fait lâcher un boulet du haut du mât d'un navire qui avance : il tombe au pied du mât, pas en arrière. Le mouvement se décrit depuis celui qui regarde, et le marin et le quai n'ont pas la même flèche de vitesse. | Super Mario (chaque saut est une parabole, chaque image une flèche) · Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail) |
+| **Décrire un mouvement** | 1632 : dans le Dialogue, Galilée fait lâcher un boulet du haut du mât d'un navire qui avance : il tombe au pied du mât, pas en arrière. Le mouvement se décrit depuis celui qui regarde, et le marin et le quai n'ont pas la même flèche de vitesse. | Super Mario (chaque saut, deux morceaux de parabole ; chaque image, une flèche) · Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail) |
 | **Modéliser une action sur un système** | 1687 : Newton écrit que la pomme et la Lune tombent de la même façon, avec une force en 1/d². 1798 : Cavendish mesure cette force entre deux boules de plomb avec une balance de torsion, et en déduit la masse de la Terre : 6 × 10²⁴ kg, à 1 % près de la valeur d'aujourd'hui. | Super Mario Galaxy (chaque petite planète a sa gravité qui tire vers son centre) · Kerbal Space Program (des orbites qu'on fait soi-même, en ratant le sol) |
 | **Le principe d'inertie** | 1632 : Galilée imagine une bille sur un plan parfaitement lisse : rien ne la ralentit, elle roule sans fin. 1687 : Newton en fait sa première loi. 1971 : sur la Lune, David Scott lâche un marteau et une plume ; ils touchent le sol ensemble, filmés. | Hot Wheels (le looping orange : il faut une vitesse minimale en haut) · Portal (le gâteau est un mensonge, pas la conservation de la vitesse) |
 | **Le son** | 1583 : Galilée chronomètre un lustre de la cathédrale de Pise avec son pouls : la durée d'un balancement ne dépend pas de son ampleur. 1738 : des académiciens de Paris tirent au canon entre Montmartre et Montlhéry et chronomètrent l'éclair et le bruit : 337 m/s (à vérifier). | Alien (« dans l'espace, personne ne vous entend crier » : le son a besoin d'air) · Les Dents de la mer (deux notes qui montent d'un demi-ton : la peur en hertz) |
@@ -585,7 +594,9 @@ Les deux parcours, chapitre par chapitre (lu dans les fichiers, `src/parcours/`)
 ## 9. Les cartes de type Pokémon
 
 Note du 7 décembre 2026, nuit : **le lot 1 est écrit** (`lycee-1.js`, les neuf cartes de « La boîte noire »,
-journal § 40), la proposition ayant été validée point par point par Jérôme le soir même.
+journal § 40), la proposition ayant été validée point par point par Jérôme le soir même. Lots 2 et 3 le
+7 décembre ; **lot 5 le 9 décembre** (`lycee-5.js`, Les Formes, Le Hasard, Le python : huit cartes aux anecdotes
+recoupées, journal § 55, en ligne le 10 décembre, journal § 57). Restent les lots 4 et 6.
 
 La proposition est dans **`CARTES-POKEMON.md`**, à la racine : une notion est une lignée (Base,
 Niveau 1, Niveau 2, Légendaire, du primaire au grand large), la lignée se calcule depuis la carte

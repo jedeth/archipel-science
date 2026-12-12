@@ -21,7 +21,9 @@
     chapitreDeLEtape(parcours, etape)  le chapitre où une étape se joue, ou null ;
     classeDeLEtape(etape)       la classe que vise une étape : le cycle de sa notion principale ;
     disciplinesDuParcours(parcours)  ses disciplines : « disciplines » si le champ en réunit plusieurs, sinon le champ ;
-    notionsNonCouvertes(parcours)  les notions de sa classe et de ses disciplines qu'aucune étape ne touche ;
+    notionsNonCouvertes(parcours)  les notions de sa classe et de ses disciplines qu'aucune étape ne touche,
+                                talons exceptés ;
+    trousDuParcours(parcours)   les talons de sa classe et de ses disciplines : les trous à combler ;
     controlerLesParcours()      la liste des défauts, vide si tout va bien.
 
   Logique pure : rien ici ne touche à l'écran.
@@ -58,10 +60,27 @@ export function disciplinesDuParcours(parcours) {
   return parcours.disciplines ?? [parcours.champ];
 }
 
+/*
+  Les notions que le parcours promet et ne tient pas encore.
+  Reçoit : un parcours. Renvoie : les clés des notions de sa classe et de ses disciplines
+  qu'aucune étape du parcours ne touche. Les talons (src/notions/talons.js) n'en sont pas : ils
+  n'ont pas d'étape par définition, et la promesse « toute notion de seconde est jouée » les
+  excepte (décision de Jérôme du 11/12/2026). Ils sont listés à part par trousDuParcours.
+*/
 export function notionsNonCouvertes(parcours) {
   const touchees = new Set(etapesDuParcours(parcours).flatMap((etape) => ETAPES[etape] ?? []));
   const disciplines = disciplinesDuParcours(parcours);
-  return LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === parcours.classe && !touchees.has(n.cle)).map((n) => n.cle);
+  return LISTE.filter((n) => !n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe && !touchees.has(n.cle)).map((n) => n.cle);
+}
+
+/*
+  Les trous du parcours : ce que le programme demande et que la carte n'a pas encore de quoi
+  jouer. Reçoit : un parcours. Renvoie : les clés des talons de sa classe et de ses
+  disciplines, dans l'ordre de la carte. C'est la liste des étapes à imaginer un jour.
+*/
+export function trousDuParcours(parcours) {
+  const disciplines = disciplinesDuParcours(parcours);
+  return LISTE.filter((n) => n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe).map((n) => n.cle);
 }
 
 // Les quatre univers que Jérôme a écartés le 5 décembre 2026 (journal § 9) : jamais dans une ref.

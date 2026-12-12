@@ -34,7 +34,8 @@ export const etatDeGiac = {
 
 // Charge Giac. Rend une promesse, tenue quand Giac est prêt à calculer.
 export function chargerGiac() {
-  // Si le chargement a déjà été lancé, on rend la même promesse.
+  // Si le chargement a déjà été lancé (ou a réussi), on rend la même promesse. S'il a échoué,
+  // elle a été oubliée : on recommence.
   if (promesseDeChargement !== null) {
     return promesseDeChargement;
   }
@@ -51,6 +52,7 @@ export function chargerGiac() {
         // on lui donne un texte ("string"), elle rend un texte ("string").
         caseval = window.Module.cwrap("caseval", "string", ["string"]);
         etatDeGiac.pret = true;
+        etatDeGiac.erreur = null; // un chargement raté avant celui-ci ne compte plus
         etatDeGiac.dureeEnMs = Math.round(performance.now() - debut);
         tenir();
       },
@@ -65,6 +67,11 @@ export function chargerGiac() {
     balise.src = FICHIER_GIAC;
     balise.onerror = function () {
       etatDeGiac.erreur = "Impossible de charger " + FICHIER_GIAC;
+      // Le chargement raté n'est pas gardé (relecture de la tranche E2) : la prochaine
+      // question relancera le chargement (le réseau est peut-être revenu). On retire aussi la
+      // balise ratée de la page.
+      promesseDeChargement = null;
+      balise.remove?.();
       rompre(new Error(etatDeGiac.erreur));
     };
     document.body.appendChild(balise);

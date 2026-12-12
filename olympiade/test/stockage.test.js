@@ -19,7 +19,10 @@ function faireFetch(etat) {
     if (etat.panne) throw new TypeError('Failed to fetch');
     if (etat.deconnecte) return { ok: false, status: 401, json: async () => ({ erreur: 'Non connecté.' }) };
     if (url === '/api/progression' && (options.method ?? 'GET') === 'GET') {
-      return { ok: true, json: async () => etat.serveur, text: async () => JSON.stringify(etat.serveur) };
+      // Une copie, comme sur le vrai réseau (voir le 409, plus bas). Depuis la tranche E2, une
+      // page rouverte après un conflit reprend la version du serveur : sans copie, elle
+      // modifierait le « serveur » du test en se redatant.
+      return { ok: true, json: async () => structuredClone(etat.serveur), text: async () => JSON.stringify(etat.serveur) };
     }
     if (url === '/api/progression' && options.method === 'PUT') {
       etat.comptesAnnonces = [...(etat.comptesAnnonces ?? []), options.headers?.['X-Progression-Compte']];

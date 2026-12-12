@@ -45,6 +45,7 @@ const FICHIERS = [
   "lycee-1.js",   // les cartes du lycée (12 décembre 2026, CARTES-POKEMON.md) : « La boîte noire »
   "lycee-2.js",   // lot 2 (13 décembre 2026) : Les Ondes, Le tambour et Le rayon, et les deux cartes du collège du tambour
   "lycee-3.js",   // lot 3 (13 décembre 2026) : Les Nombres et L'Inconnue, sept cartes
+  "lycee-5.js",   // lot 5 (9 décembre 2026) : Les Formes, Le Hasard, Le python, huit cartes (le lot 4 n'est pas encore écrit)
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de

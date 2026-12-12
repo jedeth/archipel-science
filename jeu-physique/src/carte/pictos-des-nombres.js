@@ -14,8 +14,6 @@
   carrelage a trois rangées de quatre carreaux, le carré penché couvre deux carreaux.
 */
 
-import { PICTO_A_VENIR } from "./lignes-de-l-ocean.js";
-
 export const PICTOS_DES_NOMBRES = {
   // ---- les parts du gâteau ----
   // La dernière part : une part de gâteau sur son plat.
@@ -117,10 +115,13 @@ export const PICTOS_DES_NOMBRES = {
   racine7: '<rect class="p" x="2" y="11.6" width="8.1" height="8.1"/><rect class="c" x="11.2" y="8.9" width="10.8" height="10.8"/><path class="t" d="M1 21.5h22"/>',
   // L'escargot : un escargot et sa coquille enroulée.
   racine8: '<path class="t" d="M2.5 20.5H19q3 0 3-3.5M22 17l1-3M20.5 16.5 20 13.5"/><circle class="p" cx="10.5" cy="12" r="7.5"/><path class="t" d="M10.5 12q1.8-1.6 3.2.2 1.2 2.4-1.2 3.8-3.6 1.4-5.4-2-1-4.6 3.2-6.2"/>',
-  // ---- les étapes de la seconde (11 décembre 2026), en construction : la barrière de chantier,
-  // comme sur les îles de l'océan. Leur dessin viendra avec leur fiche.
-  zero8: PICTO_A_VENIR,
-  zero9: PICTO_A_VENIR,
-  racine9: PICTO_A_VENIR,
-  recette9: PICTO_A_VENIR,
+  // ---- les étapes de la seconde (8 décembre 2026), jouées à l'atelier des réels ----
+  // Entre deux crochets : un thermomètre, et un crochet qui serre la plage permise.
+  zero8: '<rect class="c" x="6.5" y="2" width="6" height="15" rx="3"/><rect class="p" x="8.3" y="8" width="2.4" height="9"/><circle class="p" cx="9.5" cy="18.5" r="3.5"/><path class="t" d="M16 5h3.5v9H16"/>',
+  // La distance, sans le signe : une ficelle tenue au milieu de la droite, rabattue des deux côtés.
+  zero9: '<path class="t" d="M1.5 17h21M12 15v4"/><path class="t" d="M12 17Q7.5 8 3 17M12 17q4.5-9 9 0"/><circle class="p" cx="3" cy="17" r="2"/><circle class="p" cx="21" cy="17" r="2"/><circle class="e" cx="12" cy="17" r="1.5"/>',
+  // Un tiers n'a pas de virgule : une horloge, un tiers d'heure colorié.
+  racine9: '<circle class="c" cx="12" cy="12" r="9.5"/><path class="p" d="M12 12V2.5A9.5 9.5 0 0 1 20.23 16.75Z"/><circle class="e" cx="12" cy="12" r="1.2"/>',
+  // Le chemin du retour : une étiquette de prix, et sa ficelle.
+  recette9: '<path class="p" d="M2.5 13.5 12.5 3.5H20.5V11.5L10.5 21.5Z"/><circle class="c" cx="16.5" cy="7.5" r="1.8"/><path class="t" d="M16.5 7.5Q19.5 2 22.5 2.5"/>',
 };

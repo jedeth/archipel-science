@@ -42,10 +42,10 @@ export const CHIMIE = [
   ["liaison-double-triple", "Une seule liaison ne suffit pas : doubles et triples", "liaison", "2de", ["liaison-covalente"]],
   ["liaison-ionique", "Le sel de table : la liaison ionique", "liaison", "2de", ["regle-de-l-octet-ions"]],
   ["liaison-ressort", "La liaison vibre comme un ressort", "liaison", "Tle", ["liaison-covalente", "periode-masse-ressort"]],
-  ["geometrie-des-molecules", "La forme des molécules : répulsion des paires d'électrons", "liaison", "U1", ["liaison-covalente"]],
+  ["geometrie-des-molecules", "La forme des molécules : répulsion des paires d'électrons", "liaison", "1re", ["liaison-covalente"]],
   ["orbitales-moleculaires", "Mettre en commun : orbitales liantes et antiliantes", "liaison", "U2", ["orbitales-atomiques"]],
   ["mesomerie-huckel", "Les électrons qui se promènent : mésomérie, Hückel, benzène", "liaison", "U3", ["orbitales-moleculaires"]],
-  ["orbitales-frontieres", "Les orbitales qui décident : orbitales frontières et réactivité", "liaison", "U3", ["orbitales-moleculaires"]],
+  ["orbitales-frontieres", "Les orbitales qui décident : orbitales frontières et réactivité", "liaison", "U2", ["orbitales-moleculaires"]],
   ["conjugaison-couleur", "La couleur des carottes : conjugaison et absorption", "liaison", "U3", ["mesomerie-huckel", "niveaux-d-energie"]],
 
   // ---- Les transformations chimiques et leurs bilans
@@ -100,7 +100,7 @@ export const CHIMIE = [
   ["potentiel-nernst", "Donner, prendre un électron : potentiel d'électrode, loi de Nernst", "oxydoreduction", "U1", ["pile-pont-salin", "logarithme"]],
   ["diagramme-potentiel-ph", "La carte des domaines : diagrammes potentiel-pH", "oxydoreduction", "U2", ["potentiel-nernst", "ph-logarithme"]],
   ["batteries", "La pile et la batterie : les générateurs électrochimiques", "oxydoreduction", "U2", ["capacite-d-une-pile", "potentiel-nernst"]],
-  ["courbes-courant-potentiel", "La rouille, chronométrée : courbes courant-potentiel", "oxydoreduction", "U3", ["potentiel-nernst", "corrosion"]],
+  ["courbes-courant-potentiel", "La rouille, chronométrée : courbes courant-potentiel", "oxydoreduction", "U2", ["potentiel-nernst", "corrosion"]],
 
   // ---- La chimie organique
   ["carbone-quatre-liaisons", "Le carbone fait quatre liaisons : quatre bras", "organique", "C4", ["liaison-covalente"]],
@@ -109,18 +109,18 @@ export const CHIMIE = [
   ["formules-semi-developpee-topologique", "L'écriture rapide : formules semi-développée et topologique", "organique", "1re", ["alcanes"]],
   ["groupes-caracteristiques", "Le petit bout qui change tout : les groupes caractéristiques", "organique", "1re", ["formules-semi-developpee-topologique"]],
   ["esters", "L'odeur de banane : les esters", "organique", "Tle", ["groupes-caracteristiques"]],
-  ["savon-amphiphile", "Le savon : une molécule à deux goûts", "organique", "Tle", ["groupes-caracteristiques", "electronegativite"]],
+  ["savon-amphiphile", "Le savon : une molécule à deux goûts", "organique", "1re", ["groupes-caracteristiques", "electronegativite"]],
   ["polymeres", "Le collier de perles : les polymères", "organique", "Tle", ["liaison-double-triple"]],
-  ["distillation-fractionnee", "La colonne à trier : la distillation fractionnée", "organique", "Tle", ["distillation", "alcanes"]],
-  ["rendement", "Ce qui reste dans le ballon : le rendement d'une synthèse", "organique", "Tle", ["reactif-limitant", "pourcentage"]],
+  ["distillation-fractionnee", "La colonne à trier : la distillation fractionnée", "organique", "1re", ["distillation", "alcanes"]],
+  ["rendement", "Ce qui reste dans le ballon : le rendement d'une synthèse", "organique", "1re", ["reactif-limitant", "pourcentage"]],
   ["chiralite", "La main gauche : les molécules en miroir", "organique", "Tle", ["isomeres", "symetrie-axiale"]],
   ["mecanisme-fleche-courbe", "La flèche courbe : écrire un mécanisme", "organique", "Tle", ["electronegativite", "groupes-caracteristiques"]],
   ["nucleophile-electrophile", "Riche et pauvre : nucléophile, électrophile", "organique", "U1", ["mecanisme-fleche-courbe"]],
   ["substitutions", "SN2, le parapluie qui se retourne ; SN1, en deux temps", "organique", "U1", ["nucleophile-electrophile", "chiralite"]],
-  ["eliminations-additions", "Partir à deux, la double liaison attaque : éliminations et additions", "organique", "U2", ["substitutions"]],
-  ["carbonyle-organomagnesiens", "Le carbone convoité : additions sur le carbonyle, organomagnésiens", "organique", "U2", ["nucleophile-electrophile"]],
+  ["eliminations-additions", "Partir à deux, la double liaison attaque : éliminations et additions", "organique", "U1", ["substitutions"]],
+  ["carbonyle-organomagnesiens", "Le carbone convoité : additions sur le carbonyle, organomagnésiens", "organique", "U1", ["nucleophile-electrophile"]],
   ["aromaticite", "L'anneau qui résiste : aromaticité, substitution sur le benzène", "organique", "U2", ["mesomerie-huckel"]],
-  ["strategie-de-synthese", "Cacher, puis montrer ; remonter le film : groupes protecteurs, rétrosynthèse", "organique", "U3", ["eliminations-additions", "carbonyle-organomagnesiens"]],
+  ["strategie-de-synthese", "Cacher, puis montrer ; remonter le film : groupes protecteurs, rétrosynthèse", "organique", "U1", ["eliminations-additions", "carbonyle-organomagnesiens"]],
 
   // ---- Le noyau
   ["decouverte-radioactivite", "La plaque dans le tiroir : la découverte de la radioactivité", "noyau", "C4", ["atome-presque-vide"]],
@@ -152,9 +152,9 @@ export const CHIMIE = [
   ["potentiel-chimique", "Qui veut partir : le potentiel chimique", "thermochimie", "U2", ["enthalpie-libre", "derivees-partielles"]],
   ["melanges-binaires", "Le liquide et sa vapeur : mélanges binaires, distillation", "thermochimie", "U2", ["diagramme-de-phases", "distillation-fractionnee"]],
   ["ellingham", "Sortir le métal de la pierre : les diagrammes d'Ellingham", "thermochimie", "U3", ["enthalpie-libre", "oxydant-reducteur"]],
-  ["loi-de-vitesse", "La vitesse, proprement : loi de vitesse, ordre d'une réaction", "cinetique", "U1", ["temps-de-demi-reaction", "equation-differentielle"]],
+  ["loi-de-vitesse", "La vitesse, proprement : loi de vitesse, ordre d'une réaction", "cinetique", "Tle", ["temps-de-demi-reaction", "equation-differentielle"]],
   ["arrhenius", "La loi d'Arrhenius", "cinetique", "U1", ["energie-d-activation", "facteur-de-boltzmann"]],
-  ["mecanisme-reactionnel", "Le film image par image : actes élémentaires, étape limitante", "cinetique", "U2", ["loi-de-vitesse"]],
+  ["mecanisme-reactionnel", "Le film image par image : actes élémentaires, étape limitante", "cinetique", "Tle", ["loi-de-vitesse"]],
   ["catalyse-enzymes", "Le guide et la serrure : catalyse, enzymes", "cinetique", "U3", ["catalyseur", "mecanisme-reactionnel"]],
   ["reactions-oscillantes", "La réaction qui bat : les réactions oscillantes", "cinetique", "U3", ["mecanisme-reactionnel", "lotka-volterra"]],
 

@@ -1,6 +1,6 @@
 /*
-  ÎLE « LES DÉS » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
-  =================================================================
+  ÎLE « LES DÉS » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ================================================================================
   Quatre étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     des1 « Possible, probable, certain » : dire si une chose peut arriver ;
     des2 « Le dé honnête »               : donner la chance de chaque face ;
@@ -10,6 +10,10 @@
     des5 « L'arbre des possibles »       : dessiner un arbre et multiplier le long des branches ;
     des6 « La pièce sans mémoire »       : reconnaître deux événements indépendants.
 
+  Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU HASARD (les six faces
+  d'un dé rangées dans deux ronds, src/ateliers/mondes/hasard.js) :
+    des11 « Ou bien, et aussi »          : la réunion, l'intersection, le contraire.
+
   Le fil de l'île : on parie d'abord, on regarde ensuite. Un sac de billes, un dé, puis
   deux dés : le hasard a des règles, et elles se trouvent en comptant les cas. Au collège,
   on compte les cas avec un arbre, et on apprend que la pièce ne se souvient de rien.
@@ -17,6 +21,19 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departDesFaces } from "../../../ateliers/mondes/hasard.js";
+
+// L'ATELIER DU HASARD (la seconde) : les six faces et les deux événements, la glissière des faces.
+// « depart » : la valeur où le curseur part ; departDesFaces (dans hasard.js) la place dans la vue.
+function auxFaces(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departDesFaces(donnee, depart);
+  const nom = { evenements: "la face" }[donnee.mode];
+  const figure = { type: "atelier", monde: "hasard", vue: [320, 280], hasard: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const L_EVENEMENT = { cle: "evenement", nom: "L'événement" };
 
 // Arrondit une coordonnée au dixième, pour des dessins courts à relire.
 const n = (x) => Math.round(x * 10) / 10;
@@ -754,6 +771,88 @@ export const ETAPES = {
       { mot: "Indépendants", texte: "Deux événements sont indépendants quand le premier ne change pas la probabilité du second. Lancer une pièce deux fois : le second lancer ne sait rien du premier." },
       { mot: "Pas de mémoire", texte: "Après dix piles de suite, le onzième lancer a toujours une chance sur deux de donner face. Rien n'est « en retard », rien n'est « en forme »." },
       { mot: "La chance d'une série", texte: "Pour des lancers indépendants, on multiplie : dix lancers, ½ dix fois, soit 1 sur 1 024, que la série soit PPPPPPPPPP ou PFPPFFPFFP. Dans Pokémon, la 4 097e rencontre a la même chance d'être chromatique que la première." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des11: {
+    accroche: [
+      "On lance un dé. A : « le nombre est pair ». B : « le nombre est plus grand que 4 ».",
+      "A réussit avec 3 faces sur 6, B avec 2 faces sur 6.",
+      "Quelle est la probabilité d'obtenir A ou B ?",
+    ],
+    figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 1, alt: "Un cadre pour les six faces du dé et deux ronds qui se chevauchent, A pour pair, B pour plus de 4. Une glissière choisit une face ; lâchée, elle se range dans sa zone." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "5/6 : 3/6 + 2/6" },
+        { id: "b", texte: "4/6 : la face 6 est à la fois dans A et dans B" },
+        { id: "c", texte: "1/6 : seule la face 6 réussit les deux" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "3/6 + 2/6 compte deux fois la face 6, paire ET plus grande que 4. Les faces qui réussissent A ou B sont 2, 4, 5 et 6 : quatre, pas cinq. P(A ∪ B) = 3/6 + 2/6 − 1/6 = 4/6.",
+        b: "Oui. Les faces 2, 4, 5 et 6 réussissent A ou B. Le 6 a été compté deux fois : on le retire une fois. P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 3/6 + 2/6 − 1/6 = 4/6.",
+        c: "1/6, c'est « A et B » : la seule face paire et plus grande que 4, le 6. « A ou B » réussit dès que l'un des deux réussit : 2, 4, 5 et 6, soit 4/6.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger les faces",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 2, alt: "Les deux ronds dans le cadre des six faces ; chaque face lâchée prend sa place." }),
+        texte: "Choisis une face et lâche-la : elle se range dans sa zone. Le 6 est pair et plus grand que 4 : il va là où les ronds se chevauchent. Le 1 et le 3 ne réussissent ni A ni B : ils restent dehors.",
+      },
+      {
+        bouton: "« Ou », « et »",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 6, reglages: [L_EVENEMENT], alt: "Les deux ronds, avec un réglage qui colore un événement : A ∪ B, A ∩ B, le contraire de A, ou ni A ni B." }),
+        texte: "A ∪ B, « A ou B », réussit si l'un des deux au moins réussit : 4 faces. A ∩ B, « A et B », si les deux réussissent ensemble : 1 face. P(A ∪ B) = P(A) + P(B) − P(A ∩ B) : on retire ce qu'on a compté deux fois.",
+      },
+      {
+        bouton: "Le contraire",
+        figure: auxFaces({ mode: "evenements", evenement: 3 }, { depart: 1, reglages: [{ ...L_EVENEMENT, valeurs: [{ nom: "contraire de A", valeur: 3 }, { nom: "ni A ni B", valeur: 4 }, { nom: "A ∪ B", valeur: 1 }] }], alt: "Les deux ronds, et tout ce qui est hors de A coloré : le contraire de A." }),
+        texte: "Le contraire de A, noté Ā, réussit quand A rate : les faces 1, 3 et 5. P(Ā) = 1 − P(A) = 1 − 3/6 = 3/6. Et « ni A ni B » est le contraire de A ∪ B : 1 − 4/6 = 2/6, les faces 1 et 3.",
+      },
+    ],
+    aRefaire: "Lance un dé trente fois et note chaque résultat. Compte les lancers pairs, puis ceux au-dessus de 4, puis ceux qui sont l'un ou l'autre. Pourquoi le troisième compte est-il plus petit que la somme des deux premiers ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Range toutes les faces qui réussissent A ∪ B, et lis leur nombre.",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 1, objectif: { corps: "x", mesure: { cle: "trouves", min: 4 } }, alt: "Les deux ronds, la réunion A ∪ B colorée, et la glissière des six faces." }),
+        reussi: "Oui : 2, 4, 5 et 6. Quatre faces sur six : P(A ∪ B) = 4/6, et pas 5/6. Le 6 n'est compté qu'une fois.",
+        rate: "Lâche le curseur sur chaque face, l'une après l'autre : celles qui tombent dans la zone colorée comptent.",
+      },
+      {
+        type: "nombre",
+        consigne: "On lance un dé quatre fois. La probabilité de n'avoir aucun six vaut (5/6)⁴ ≈ 0,48. Quelle est la probabilité d'avoir au moins un six, au centième près ?",
+        attendu: 0.52,
+        tolerance: 0.005,
+        reussi: "Oui : « au moins un six » est le contraire de « aucun six ». 1 − 0,48 = 0,52 : un peu plus d'une chance sur deux. Le chevalier de Méré gagnait à ce pari.",
+        rate: "« Au moins un six » est le contraire de « aucun six » : 1 − 0,48.",
+        indices: {
+          "0.48": "0,48, c'est « aucun six ». Le contraire, « au moins un six », vaut 1 − 0,48 = 0,52.",
+          "0.67": "4 × 1/6 ≈ 0,67 compte plusieurs fois les parties à deux six ou plus. Passe par le contraire : 1 − (5/6)⁴ ≈ 0,52.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un joueur raisonne : un six en un lancer, c'est 1/6 ; en six lancers, c'est 6 × 1/6 = 1. Un six est donc certain en six lancers. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : 6 × 1/6 = 1, c'est certain" },
+          { id: "b", texte: "Non : on peut lancer six fois sans aucun six" },
+          { id: "c", texte: "Oui, mais seulement avec un dé bien équilibré" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "On peut lancer six fois sans voir de six : ce n'est donc pas certain. Additionner 1/6 six fois compte plusieurs fois les parties à plusieurs six. Le contraire donne la vraie réponse : 1 − (5/6)⁶ ≈ 0,67.",
+          b: "Oui. Aucun six en six lancers arrive avec la probabilité (5/6)⁶ ≈ 0,33. Au moins un six : 1 − 0,33 ≈ 0,67, pas 1. Additionner les 1/6 compte deux fois les parties à plusieurs six.",
+          c: "Même parfait, le dé peut donner six lancers sans six : (5/6)⁶ ≈ 0,33. La probabilité d'au moins un six vaut 1 − 0,33 ≈ 0,67. L'addition compte plusieurs fois les parties à plusieurs six.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La réunion et l'intersection", texte: "A ∪ B, « A ou B » : l'un des deux au moins se produit. A ∩ B, « A et B » : les deux se produisent ensemble." },
+      { mot: "Compter sans doublon", texte: "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) : on retire ce qu'on a compté deux fois. Si A et B ne peuvent pas arriver ensemble, on additionne simplement." },
+      { mot: "Le contraire", texte: "Ā se produit quand A ne se produit pas : P(Ā) = 1 − P(A). « Au moins un six » est le contraire de « aucun six »." },
     ],
   },
 };

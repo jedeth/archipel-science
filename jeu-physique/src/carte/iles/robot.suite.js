@@ -1,6 +1,7 @@
 /*
   ÎLE « LE ROBOT » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  (Les étapes 11 et 12, de la seconde, se jouent depuis le 8 décembre 2026 : leur résumé est dans robot.js.)
 */
 export const RESUMES = {
   // Étape 6, « Ranger les cartes »
@@ -13,8 +14,4 @@ export const RESUMES = {
   robot9: "Une file de dominos debout, si longue qu'on n'en voit pas le bout. Tu n'as le droit de vérifier que deux choses. Lesquelles choisir pour être sûr que tous tomberont, sans en oublier un seul ?",
   // Étape 10, « La recette nommée »
   robot10: "Ton robot trace un carré en huit ordres. Dix carrés, quatre-vingts ordres à recopier, et des erreurs à coup sûr. Comment lui apprendre le mot « carré » une fois pour toutes, puis changer la taille d'un seul geste ?",
-  // Étape 11, « Dedans ou dehors » (la seconde, 11 décembre 2026)
-  robot11: "Les élèves de la classe forment un sac. Ceux qui font du foot, un autre. Ceux qui jouent de la musique, un troisième. Où ranger quelqu'un qui fait les deux ? Dessine les sacs qui se chevauchent, puis réponds : « ni foot ni musique », c'est quelle zone ?",
-  // Étape 12, « Pour tous, ou pour un seul » (la seconde, 11 décembre 2026)
-  robot12: "« Tous les nombres pairs sont divisibles par 4. » Faux : 6 suffit à le prouver. « Il existe un nombre pair divisible par 4. » Vrai : 8 suffit. Un seul exemple peut-il prouver une phrase ? Un seul peut-il la démolir ? Pourquoi ce n'est pas le même cas ?",
 };

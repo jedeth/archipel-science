@@ -158,6 +158,10 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
   tambour 5, Le rayon 4) et les deux cartes du collège du tambour (journal § 41). Pas en ligne.
 - **7 décembre 2026, suite : le lot 3 est écrit**, `lycee-3.js`, Les Nombres et L'Inconnue, sept cartes (journal
   § 42). Le lot 2 est en ligne depuis le même jour.
+- **9 décembre 2026 : le lot 5 est écrit**, `lycee-5.js`, Les Formes, Le Hasard et Le python, huit cartes (journal
+  § 55). Ses huit anecdotes sont recoupées sur des sources avant d'entrer : aucune pastille ne dit « à vérifier », et un
+  essai l'exige. Trois cartes ont un pont, cinq n'ont que la pastille. Le lot 4 (La Matière et Les Réactions) reste à
+  écrire. Branche `cartes-lot-5`, pas en ligne.
 - Pas encore fait : le bandeau de lignée, les étoiles, l'album par rangées, la question de verso qui
   allume la route, l'image sourcée. Les images proposées pour ce lot, à choisir par Jérôme : la page de
   titre des *Institutions de physique* (1740, Internet Archive, `institutionsdeph00duch`), une page de

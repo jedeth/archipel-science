@@ -349,6 +349,96 @@ de la bobine ; ce qui a bouilli dans le ballon ; le gaz qui se forme puis s'éch
 `geants.js`, `racine.js` (`ardoise()`), et `contenus/balance.js` (`atelier()`) pour « La balance ». Un monde peut dire quels réglages
 remettent tout à neuf (`refaire` : changer le mélange du ballon vide le verre, changer d'inéquation efface les essais marqués).
 
+### 3 octies. Le monde des fonctions, le premier du lycée
+
+Le 8 décembre 2026, Jérôme a décidé que **toutes les étapes du lycée seraient des ateliers**. Le
+premier monde du lycée est `fonctions.js` (« le monde des fonctions »), pour l'île « La boîte
+noire » : ses **neuf étapes** s'y jouent (boite1 et boite2 le matin, boite3 à boite9 le soir).
+Huit modes, et six machines (`machine` : 1 à 6) au nom neutre, « la boîte A, B, C… », pour que
+la boîte reste noire :
+
+| machine | recette | glissière (mode `machine`) | glissière (mode `portrait`) | hauteur du repère |
+|---|---|---|---|---|
+| 1 | f(x) = 2x + 1 | −2 à 10, par demis | −2 à 4, par demis | −3 à 9 |
+| 2 | f(x) = x² | −4 à 4 | −3 à 3, par demis | −1 à 9 |
+| 3 | aucune : un tableau (`TABLEAU_SANS_RECETTE`, 4, 2, 0, 1, 2, 3, 2, 1, 2 pour x de 0 à 8), relié en courbe douce (`valeurDuPortrait`) | 0 à 8 | 0 à 8 | −1 à 5 |
+| 4 | f(x) = 1/x (`interdit` : « on ne divise pas par 0 ») | −4 à 4, par quarts | −4 à 4, par quarts | −4 à 4 |
+| 5 | f(x) = x³ | −3 à 3, par demis | −2 à 2, par quarts | −8 à 8 |
+| 6 | f(x) = √x (`interdit` : « pas de racine d'un négatif ») | −4 à 16 | −1 à 9, par quarts | −1 à 3 |
+
+| mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|
+| `machine` (1) | le nombre qui entre, sur une glissière | `machine`, `boite` (0 fermée : on voit « f » ; 1 ouverte : on voit la recette, ou « pas de recette : un tableau ») ; `cherche`, fixé par la fiche | `x`, `image`, `essais` ; avec `cherche`, `trouves` : les antécédents trouvés. Le carnet garde les sept derniers essais, la colonne en vert quand la sortie vaut `cherche` |
+| `portrait` (2, 5, 6) | x, sous un repère | `machine`, `courbe` (0 les points, 1 la courbe entière) ; `cherche` | `x`, `image`, `points` ; avec `cherche` (une droite bleue en tirets, y = …), `trouves`. Le point du curseur porte ses deux lectures en pointillés et son étiquette (x ; y) ; là où la machine n'a pas d'image, le compteur écrit son `interdit` et le crayon se lève |
+| `croisement` (3) | x, sous deux courbes f (couleur de l'île) et g (cuivre) | `duo` (1 les forfaits 10 + 0,5x et 0,75x, en minutes et en euros ; 2 x² et x + 2 ; 3 x² et 2), `loupe` (0, ×10 sur [1,4 ; 1,5], ×100 sur [1,41 ; 1,42], pour le duo 3 : √2 ne tombe sur aucun cran) | `x`, `ecart` (f(x) − g(x)), `trouves` (les x lâchés où f = g), `points` |
+| `variations` (4) | t ou x, sous une courbe qui monte et descend | `profil` (1 la balle, h(t) = 2 + 15t − 5t² ; 2 la randonnée, `RANDONNEE` lissée par `altitude`), `fleches` (0 ou 1 : le tableau de variations sous la courbe, colonnes alignées sur elle) | `x`, `image`, `sens` (1 ça monte, −1 ça descend, 0 au sommet ou au creux, `sensDeVariation`) |
+| `course` (6) | x de 0 à 2, sous √x, x² et x³ | aucun | `x`, `ecart` (le plus haut moins le plus bas), `devant` (1 √x devant, avant 1 ; 3 x³ devant, après 1 ; 0 les trois à égalité) |
+| `miroir` (7) | x, sous une courbe et son reflet (cuivre, en tirets) | `reflet` (1 x², 2 x³, 3 1/x, 4 x² + x, 5 x³ − 4x, chacune avec sa `parite`), `pli` (0 rien, 1 plier le long de l'axe vertical, 2 le demi-tour autour de l'origine) | `x`, `image`, `coincide` (1 quand le geste remet la courbe en place : le pli pour une paire, le demi-tour pour une impaire) |
+| `signes` (8) | x de −6 à 6, sous le tableau de signes de (x − 2)(x + 3) | `ecriture` (1 le produit, 2 le quotient, et sa double barre en −3) | `x`, `valeur`, `signe`, `cases` : les cases montrées (trois intervalles et deux zéros, `CASES`). Une case se montre quand on y lâche le curseur ; avant, un « ? » |
+| `modele` (9) | la vitesse v, de 0 à 150 km/h | `modele` (1 la droite d = 1,5v − 50, 2 la proportion d = 0,5v, 3 le carré d = v² ÷ 100), `releves` (2 à 4 des `RELEVES`, fixé par la fiche) | `x`, `distance` (« absurde » quand elle est négative), `colle` (les relevés que le modèle touche, en vert), `dedans` (1 quand v est dans la zone mesurée ; hors d'elle, le repère est grisé, « pas mesuré ») |
+
+**Un essai ne compte qu'au lâcher** (`avancer` : l'état note `vus[x] = image` quand le doigt se
+lève, après l'avoir posé une fois) : traîner la glissière de 0 à 10 ne remplit pas le carnet de
+vingt essais. Changer de machine, de duo, de loupe ou d'écriture efface tout
+(`refaire: ["machine", "duo", "loupe", "ecriture"]`). L'étiquette d'un point (`etiquette`) se met
+du côté qui ne croise pas l'axe vertical, passe sous le point en haut du cadre, et se met à sa
+hauteur quand elle mordrait sur les nombres de l'axe horizontal. Les fiches sont dans
+`contenus/boite.js` (`atelier()`, qui pose le curseur au bon endroit de la glissière avec
+`departDuCurseur`).
+
+### 3 nonies. Les mondes des réels et de la logique, et le carré de la balance (la seconde)
+
+Le soir du 8 décembre 2026, sept étapes de seconde d'autres îles ont suivi « La boîte noire ».
+Deux mondes neufs, sans moteur ni courbe, et un mode de plus pour la balance :
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `reels` | `intervalle` (zero8) | un nombre (une température pour [18 ; 22]), sous la droite des nombres | `intervalle` (1 [18 ; 22], 2 [−2 ; 3[, 3 ]−∞ ; 1], 4 [0 ; +∞[), `zoom` (0, de près, de très près : la loupe sur le bord 3 de [−2 ; 3[) | `x`, `dedans` ; le compteur dit « le bord est compris » ou « exclu » |
+| | `distance` (zero9) | x de −10 à 10, par demis | `centre` (5 ou −5), `bande` (cachée ou montrée : les nombres à 2 de moins du centre) ; `rayon`, 2, fixé par la fiche | `x`, `ecart` (\|x − c\|), `dedans`, `trouves` (les essais pile à la distance `rayon` : les deux bords) |
+| | `decimal` (racine9) | q, de 1 à 12 | aucun | la division de 1 par q posée chiffre après chiffre (`divisionPosee`), ses restes, la rangée des restes possibles ; `decimal`, `periode`, `trouves` (les q lâchés dont la division s'arrête) |
+| | `familles` (racine9) | le rang d'un des douze nombres de `A_RANGER` (7, −3, 0,5, 1/3, √2, −12/4…) | aucun | les cinq cadres emboîtés ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ ; `famille` (la plus petite qui le contient), `ranges` |
+| | `evolution` (recette9) | la remise, de 0 à 60 % | `montee` (+ 25 %, + 100 %, + 20 %) ; `prix`, 80 €, fixé par la fiche | trois barres (départ, après la hausse, après la remise) ; `final`, `ecart` (au prix de départ, au centime) |
+| | `suite` (recette9) | n, de 0 à 12 hausses | `taux` (+ 10 %, + 20 %) | treize barres et la ligne du double ; `coefficient`, `double` (1 quand le prix a doublé) |
+| `logique` | `ensembles` (robot11) | un élève de 1 à 20 (ou un nombre) | `univers` (la classe : douze au foot, neuf en musique, cinq dans les deux ; ou les nombres de 1 à 20, pairs et multiples de 3), `zone` (A ∩ B, A ∪ B, ni A ni B, A privé de B ; la zone 0, « aucune », est celle du départ) | les deux ronds de Venn ; chaque élève lâché prend sa place ; `dans`, `ranges`, `trouves` (les rangés dans la zone choisie) |
+| | `quantificateurs` (robot12) | n | `enonce` (1 « tous les pairs sont divisibles par 4 », 2 « il existe un pair divisible par 4 », 3 « n² + n + 41 est premier » pour tout n) | une case par nombre, verte ou rouge ; `vrai`, `essayes`, `verdict` (−1 démolie par un contre-exemple, 1 prouvée par un exemple, 0 pas tranchée) |
+| `balance` | `carre` (balance8) | x de −4 à 4, par demis | `carre` (x² = 9, 0, −4, 2) | un carré quadrillé de côté x sur un plateau, un carré d'aire a sur l'autre (une place vide en tirets rouges quand a < 0) ; `ecart`, `equilibre`, `trouvees` (les x lâchés qui redressent la balance) |
+
+Comme dans le monde des fonctions, **un essai ne compte qu'au lâcher**. Changer d'intervalle,
+de centre, de hausse, de taux, d'univers ou de phrase efface les essais (`refaire`). Les clés des
+réglages sont propres à chaque monde (VALEURS_PAR_DEFAUT les met toutes ensemble). Un réglage
+n'a que quatre valeurs au plus : c'est pourquoi la zone « aucune » n'est pas proposée. Les
+fiches sont dans `contenus/zero.js` (`surLaDroite()`), `racine.js` (`division()`), `recette.js`
+(`evolution()`), `robot.js` (`ensembles()`), qui posent le curseur avec le `departDuCurseur` du
+monde, et `balance.js` (`atelier()`, avec `xDuCarre`).
+
+### 3 decies. Les mondes du repère, du hasard et du python (la seconde, lot 5)
+
+Le 9 décembre 2026, les huit étapes de seconde dont la carte venait d'être écrite (lot 5) ont
+reçu leur fiche, dans trois mondes neufs. Nouveauté du monde du repère : le curseur n'est plus
+sous le dessin, il est **dans** le quadrillage (la pointe d'une flèche, un point M) ; son axe
+peut monter tout droit ou filer en biais, et `departDuCurseur` rend un point du quadrillage.
+Les mondes du hasard et du python tirent leurs lancers par `suiteAuHasard` (`commun.js`, le
+générateur « mulberry32 ») : la même graine redonne toujours les mêmes lancers, une photo ou un
+essai les revoient à l'identique, et le réglage « série » ou « exécution » relance.
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `repere` | `rails` (tresor7) | la pointe de v = (6 ; y), y de 0 à 10 par demis, sur la verticale x = 12 | `rail` (u (2 ; 3), (3 ; 1), (4 ; 3)) | les deux rails en pointillés et leurs traverses ; `det` (xy′ − x′y), `paralleles` ; sinon, le compteur dit où les rails se croisent, même hors du quadrillage |
+| | `etirer` (tresor11) | la pointe de ku, k de −2 à 3 par demis, sur la droite de u = (3 ; 2) | aucun | le petit escalier 3k, 2k ; les nombres des axes passent au bord du quadrillage (`auBord`), pour laisser la place à ceux de l'escalier ; `vx`, `vy`, `longueur` (\|k\| √13) ; k = 0, la flèche nulle |
+| | `droite` (tresor12) | M(6 ; y), y de 0 à 8 par demis | `equation` (2x − 3y + 3, 4x − 6y + 6, x − 3 ; « = 0 ») | la droite et son vecteur directeur (−b ; a) ; le calcul posé de ax + by + c au point M ; `valeur`, `dessus` |
+| | `projete` (compas12) | M sur le sol, t de 0 à 9 (plat) ou à 10 (pente) | `terrain` (plat, en pente ; change l'axe : `refaire`) | le poteau penché, le soleil, l'ombre ; `am`, `angle` (en M), `pied` (1 en H, l'angle droit dessiné). Sur la pente, H = (4 ; 3), AH = 5, et l'ombre V, juste sous A, est à 6,25 |
+| `hasard` | `evenements` (des11) | une face, de 1 à 6 | `evenement` (A ∪ B, A ∩ B, contraire de A, ni A ni B) | les deux ronds A « pair » et B « plus de 4 », chaque face lâchée rangée dans sa zone ; `dans`, `ranges`, `trouves` ; les six rangées, P(événement) = k/6 |
+| | `echantillons` (sondage9) | n, de 10 à 10 000 (dix crans, `TAILLES`) | `proportion` (pièce : face, dé : le six), `serie` (trois séries de lancers) | quarante échantillons, un point chacun à sa fréquence, empilés ; la fourchette p ± 1/√n colorée, les points hors fourchette en rouge ; quand les lancers sont nombreux, les piles se serrent pour tenir sous la fourchette ; `dedans`, `demi` (1/√n, écrit à trois décimales : à deux, 1/√2 000 ≈ 0,022 se lirait 0,02, et le défi « à 0,02 près » semblerait refuser une bonne réponse) |
+| `python` | `liste` (python7) | l'indice i, de 0 à len(classe) | `liste` (la classe, ou après `append('Farid')` ; `refaire`) | les cases numérotées à partir de 0 et une case fantôme ; la console tape classe[i] et répond le prénom, ou IndexError ; `existe` |
+| | `boucle` (python7) | les tours de `for prenom in classe:`, de 0 à len(classe) | `liste` | les cases visitées voilées, la console qui écrit les prénoms ; `ecrits`, `fini` |
+| | `de` (python12) | n, de 10 à 10 000 (`LANCERS`) | `execution` (1re, 2e, 3e) | le programme avec `randint(1, 6)` et `compte[face - 1] += 1`, six barres et le pointillé n ÷ 6 ; `six`, `ecart` (la plus grande distance d'une fréquence à 1/6, en points) |
+
+Les nombres que disent les fiches sont vérifiés par `mondes.test.js` : 179, 169 et 164 six sur
+1 000 lancers aux trois exécutions, aucun six sur 10 à la première, l'écart sous 1 point dès
+5 000 lancers ; les échantillons de 10 lancers de la première série entre 0,2 et 0,9. Les
+fiches sont dans `contenus/tresor.js` (`auRepere()`), `compas.js` (`auSol()`), `des.js`
+(`auxFaces()`), `sondage.js` (`auxEchantillons()`) et `python.js` (`enPython()`).
+
 ## 4. Le défi « atelier »
 
 ```js
@@ -377,6 +467,9 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/tri.js`, `coeur.js` | les sept fiches-ateliers de la Matière : `paillasse()` |
 | `src/episodes/moule/contenus/parts.js`, `zero.js`, `recette.js`, `briques.js`, `geants.js`, `racine.js` | les vingt-trois fiches-ateliers des Nombres (`parts.js` est neuf : les cinq étapes du primaire de l'île ont leurs épisodes à elles) |
 | `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
+| `src/ateliers/mondes/fonctions.js`, `src/episodes/moule/contenus/boite.js` | le monde des fonctions et les neuf fiches du lycée de « La boîte noire » (boite1 à boite9, 8 décembre 2026) : `atelier()` |
+| `src/ateliers/mondes/reels.js`, `logique.js` | les mondes des réels et de la logique (8 décembre 2026) : zero8, zero9, racine9, recette9, robot11 et robot12 ; balance8 joue dans `balance.js`, mode `carre` |
+| `src/ateliers/mondes/repere.js`, `hasard.js`, `python.js` | les mondes du repère, du hasard et du python (9 décembre 2026) : tresor7, tresor11, tresor12, compas12, des11, sondage9, python7 et python12 ; `suiteAuHasard` est dans `commun.js` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement

@@ -1438,3 +1438,455 @@ fusionnée dans `main` (`abf44eb`), les 700 essais passent, le conteneur est rec
 site en ligne porte les en-têtes. Un essai raté, fait exprès depuis le serveur, est noté avec une
 adresse publique : la limite vise bien chaque visiteur, pas l'adresse de Docker. Chacun retape
 son mot de passe une fois ; les appareils restent de confiance.
+
+## 51. Le 8 décembre 2026 : compléter les îles de seconde, le prototype de « La boîte noire »
+
+Jérôme a demandé de comparer la seconde au programme officiel. La comparaison est faite, en
+maths (programme de 2026) et en physique-chimie (2019) : `COUVERTURE-SECONDE.md` (branche
+`couverture-seconde`) et une page à part. Jérôme a précisé le cap : « suivre la logique que l'on
+construira ensemble avec un **lien souple** aux programmes ». Le programme est donc une liste de
+contrôle : une notion oubliée devient une étape à proposer, pas une obligation. Le but :
+**compléter les îles de seconde** en maths, physique et chimie, pour entraîner Côme dans un
+second temps.
+
+Trois choix de Jérôme : **un atelier partout** au lycée ; commencer par **« La boîte noire »**,
+avec un prototype de deux étapes à valider sur photos avant le reste de l'île ; garder la
+comparaison comme référence dans le dépôt.
+
+**Le prototype** (branche `boite-noire-ateliers`) : un monde neuf, le monde des fonctions
+(`ATELIER.md` § 3 octies), et les deux premières fiches du lycée (`MOULE.md` § 9).
+« La machine à nombres » fait chercher l'antécédent de 21 à une boîte fermée, puis montre une
+boîte qui rend deux fois 9. « Le portrait de la machine » fait poser les points jusqu'à voir la
+courbe, puis lire une image et des antécédents sur une machine sans recette (Dirichlet, 1837).
+Le vérificateur dit « Tout est bon », et `jouer_moule.py` joue les deux étapes jusqu'au bout.
+Un banc Playwright traîne la vraie glissière : trois essais lâchés font trois colonnes, 9 rate
+et 10 réussit. Dix points dessinent le bol. Les photos sont lues ; une étiquette qui mordait
+sur le compteur a été corrigée. Rien n'est en ligne.
+
+## 52. Le 8 décembre 2026, le soir : les sept autres étapes de « La boîte noire »
+
+Jérôme a validé le prototype : « oui, commite et pousse, puis fais les sept autres étapes ». Le
+prototype est poussé (`7dc2a02`), et l'île entière se joue maintenant sur la branche
+`boite-noire-ateliers` : neuf étapes, toutes des ateliers (`MOULE.md` § 9).
+
+Le monde des fonctions passe de deux modes à huit, et de trois machines à six (1/x, x³, √x,
+avec leur valeur interdite) : `croisement` (deux courbes, deux forfaits, et deux loupes pour voir
+que 1,4 n'est pas √2), `variations` (la balle, la randonnée, le tableau de flèches),
+`course` (√x, x², x³ de 0 à 2), `miroir` (le pli et le demi-tour), `signes` (le tableau de
+(x − 2)(x + 3), qui se remplit case par case, et la double barre du quotient), `modele` (des
+relevés de freinage et trois modèles à leur faire coller). Tout est dans `ATELIER.md` § 3 octies.
+Chaque « À refaire chez toi » se fait à la maison : des rectangles d'aire 12 découpés aux
+ciseaux, une feuille pliée au feutre, une balle de tennis filmée au ralenti contre un mur.
+
+Vérifié : 3 152 essais passent, le vérificateur dit « Tout est bon », `jouer_moule.py` joue les
+neuf étapes jusqu'au bout sans erreur. Un banc Playwright joue boite3 à boite9 comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (35 minutes au lieu
+de 40, 1,4 s au lieu de 1,5, x² + x au lieu de 1/x, la proportion au lieu du carré, 75 km/h au
+lieu de 70) et accepte la bonne. Les photos sont lues. Corrigé en les lisant : la seconde courbe
+passe en cuivre (f et g se confondaient), l'étiquette d'une courbe se place selon laquelle est
+au-dessus, le tableau de flèches descend sous les nombres de l'axe, une étiquette de point évite
+l'axe vertical et les nombres de l'axe horizontal, une distance s'écrit avec deux décimales au
+plus. Rien n'est en ligne ; la branche est à fusionner par Jérôme.
+
+## 53. Le 8 décembre 2026, plus tard : sept étapes de seconde sur d'autres îles
+
+Jérôme : « oui, passe aux autres îles de seconde en maths ». Sept étapes de seconde avaient
+déjà leur carte (lot 3) : elles ont maintenant leur fiche et se jouent, toutes à l'atelier, sur
+la branche `seconde-maths-ateliers` (partie de `boite-noire-ateliers`). `MOULE.md` § 9 les
+raconte ; `ATELIER.md` § 3 nonies décrit les mondes.
+
+Deux mondes neufs, sans moteur ni courbe. **Le monde des réels** (`reels.js`) : la droite des
+nombres et ses intervalles, avec une loupe sur le bord exclu (zero8) ; la distance |x − 5| et
+ses deux bords (zero9) ; la division de 1 par q posée chiffre après chiffre, avec la rangée des
+restes possibles, puis douze nombres à ranger dans ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ (racine9) ; trois barres
+pour une hausse puis une remise, et treize pour des hausses à la suite (recette9). **Le monde de
+la logique** (`logique.js`) : une classe de vingt et deux ronds de Venn où chaque élève lâché
+prend sa place (robot11) ; des phrases « pour tout » et « il existe », et des cases qui
+deviennent vertes ou rouges, jusqu'au 41 × 41 d'Euler (robot12). Et un mode de plus pour **la
+balance** : `carre`, un carré quadrillé de côté x contre un carré d'aire a (balance8 : x² = 9,
+0, −4, 2).
+
+Vérifié : 3 169 essais passent (les mondes, chacun de leurs réglages, les fiches), le
+vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées jusqu'au bout
+sans étape fautive. Un banc Playwright joue les sept étapes comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (−1,5 au lieu de
+−2, 4 et 6 au lieu de 3 et 7, cinq q sur six, 25 % au lieu de 20 %, 3 sans −3, quatre élèves sur
+cinq, 8 et 12 qui ne démolissent rien) et accepte la bonne ; les calculs et les choix sont
+justes ; aucune erreur dans la page. Les photos sont lues. Corrigé en les lisant :
+
+- **un réglage s'ouvre toujours sur sa première valeur**, quelle que soit la donnée de la fiche :
+  le geste 2 de zero8 annonçait [−2 ; 3[ et montrait [18 ; 22]. Les valeurs sont rangées pour que
+  la première soit celle de la fiche (zero8, zero9, balance8, robot11), et `contenus.test.js`
+  l'exige désormais pour le lycée. boite7 et boite8 disaient aussi une valeur que l'atelier
+  ne montrait pas (leur texte demande de la choisir) : la donnée et la description lue par un
+  lecteur d'écran (`alt`) disent maintenant ce qui s'affiche. air9 (collège, en ligne) a le même écart, sans gêne : son
+  texte part bien de « même taille » ; laissé tel quel ;
+- le crochet d'un intervalle barrait les nombres 18 et 22 : il descend moins ; « +∞ » tombait
+  sur le 5 : il passe au-dessus de la pointe ;
+- la glissière de la remise (0 à 60 %) écrivait un nombre tous les 2 : au-delà de 40 crans sur
+  plus de 20 unités, un nombre tous les 10 et un trait tous les 5 ;
+- la loupe garde la place du curseur, pas son nombre : partie de 2,5, elle montrait 3,5 puis
+  3,05, hors de l'intervalle. Ses fenêtres font maintenant tomber ce départ sur 2,9 puis 2,999 ;
+- « 1/1 = 1, » gardait une virgule sans chiffre derrière ;
+- la pastille « × 1,25 » mordait sur les barres : barres plus fines, plus écartées ;
+- les aires écrites au-dessus des carrés se mêlaient aux ficelles des plateaux : elles passent
+  dans la légende (« côté 2 : aire 4 ») ; et la place « −4 » en tirets traversait le fléau : les
+  ficelles du mode `carre` passent de 30 à 60 pixels ;
+- un nombre « ni pair ni multiple de 3 » se posait sur le nom du rond A : les places du dehors
+  évitent les noms.
+
+En passant : `depot-vivant.test.js` échouait une fois sur trois quand toute la suite tournait
+(le premier essai paie seul le chargement à froid du jeu, près de 4 s, plus de 5 sous charge) ;
+ce chargement se fait maintenant une fois avant les essais, avec un délai large.
+
+Restent, pour finir la seconde en maths : huit cartes à écrire (lot 5 : tresor7, tresor11,
+tresor12, compas12, des11, sondage9, python7, python12), leurs anecdotes à recouper, puis leurs
+fiches ; et quatorze étapes du collège que le parcours de seconde traverse sans fiche (tresor4 à
+6, compas10, roue1, sondage6 et 7, python2 à 6, robot8, pente1). Sur une île qui mêle les
+niveaux, la porte mène à la prochaine étape jouable : après robot5 (primaire), robot11.
+Cinq des sept cartes du lot 3 portent encore « (à vérifier) » dans leur pastille, que l'enfant
+lira en gagnant la carte. Rien n'est en ligne.
+
+## 54. Le 9 décembre 2026 : la boîte noire et la seconde en ligne
+
+Jérôme a fusionné `seconde-maths-ateliers` (PR #46, `e523359`), qui contenait
+`boite-noire-ateliers`, puis : « oui, mets en ligne, corrige la doc et supprime ». L'arbre de
+`main` est celui qui avait été essayé (3 169 essais, vérificateur, banc des 21 défis).
+
+Le premier build, dans le clone servi, a échoué : `dist/` appartenait à root depuis le build du
+7 décembre, lancé avec `!` (qui tourne en root), et molina ne pouvait plus le vider (`EACCES`).
+Rien n'avait changé en ligne. `dist/` est rendu à molina, et le build passe.
+`ETAT-DE-LA-PLATEFORME.md` § 2.4 donne la commande à lancer avec `!` pour que cela ne se
+reproduise pas. Vérifié : `jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les
+six îles touchées (boîte noire, zéro, racine, recette, balance, robot) : les 51 étapes passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune ». Le
+`dist/index.html` que sert le conteneur a la même empreinte que celui du clone. Les deux
+branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-boite-noire`.
+
+En ligne désormais : 250 étapes jouables, 39 îles où l'on joue, 16 cartes du lycée gagnables
+sur 25. Huit d'entre elles portent encore « (à vérifier) » dans leur pastille (zero8, zero9,
+racine9, recette9, robot12, boite2, boite4, boite7) : à recouper. Suite : les cartes du lot 5 et
+leurs fiches, les quatorze fiches du collège que le parcours de seconde traverse, puis la
+physique-chimie ; et faire essayer la boîte noire à Côme. `couverture-seconde` attend toujours.
+
+## 55. Le 9 décembre 2026, suite : lot 5 des cartes du lycée, Les Formes, Le Hasard, Le python
+
+Jérôme : « passe aux cartes du lot 5 ». Fait sur la branche `cartes-lot-5`, **pas en ligne**.
+`outils/ocean/sources/lycee-5.js` : les huit étapes du lycée que le parcours de seconde en maths traverse sur
+ces îles. La carte au trésor : « Les rails » (deux vecteurs colinéaires, le déterminant xy′ − x′y), « La flèche
+étirée » (un vecteur multiplié par un nombre, sa norme √13), « La droite en trois nombres » (l'équation
+cartésienne, le vecteur directeur (−b ; a)). Règle et compas : « L'ombre au pied du mur » (le projeté
+orthogonal, la plus courte distance). Les dés : « Ou bien, et aussi » (réunion, intersection, contraire). Le
+sondage : « Cent pièces, cent résultats » (la fluctuation, 1/√n). Le python : « La liste » (l'indice qui
+commence à 0) et « Le dé dans la machine » (randint, mille lancers autour de 167).
+
+Les formes d'humour : La carte au trésor arrive à neuf cartes, les trois qui restaient (voix, annonce, pique) ;
+Les dés, Le sondage et Le python prennent parmi les leurs ; Règle et compas passe à douze cartes (la règle n'y
+vaut que niveau par niveau). Refs : Pac-Man (le fantôme rose vise quatre cases devant, et quatre à gauche en
+plus quand Pac-Man monte : un bug), Star Wars (3 720 contre 1, et le contraire), Human Resource Machine (la
+première case du sol porte le numéro 0). Trois ponts, mot pour mot les lanternes (tresor11 et chute11,
+sondage9 et coeur2, python12 et des3) ; les cinq autres cartes n'ont que la pastille.
+
+**Les anecdotes sont recoupées avant d'entrer** : aucune pastille du lot ne dit « à vérifier », et un essai
+de `ocean.test.js` l'exige. Les sources :
+
+| Carte | La pastille | Recoupée sur |
+|---|---|---|
+| tresor7 | Seki 1683, Leibniz 1693 : le déterminant | MacTutor, « Matrices and determinants » ; Wikipedia, « Seki Takakazu » |
+| tresor11 | Hamilton, 1844 à Dublin : « vecteur » (vehere), « scalaire » (scala) | MacTutor, « Earliest Known Uses » (V) : le mémoire « On quaternions », lu à l'Académie royale d'Irlande le 11 novembre 1844 ; vehĕre, porter |
+| tresor12 | Fermat vers 1636, publié en 1679 | Britannica (Ad Locos Planos et Solidos Isagoge) ; Wikisource, Œuvres de Fermat ; encyclopedia.com |
+| compas12 | Euclide, Éléments I, 12 | Heath 1908 (Trinity College Dublin) ; D. Joyce (Clark University) |
+| des11 | Méré et Pascal, 1654 ; 0,5177 et 0,4914 | MathWorld, « de Méré's Problem » ; lettre de Pascal à Fermat du 29 juillet 1654 |
+| sondage9 | Buffon, 4 040 lancers et 2 048 faces, 1777 | Poisson (1837, traduction Pulskamp) ; JSTOR Daily ; l'Essai d'arithmétique morale, Supplément à l'Histoire naturelle, tome IV, 1777 |
+| python7 | Dijkstra, 11 août 1982 | EWD831, archives Dijkstra de l'université du Texas |
+| python12 | RAND, 1955 : un million de chiffres au hasard, tirés en 1947 | rand.org (MR1418) ; Wikipedia |
+
+Deux nuances, pour Jérôme. Les 2 048 « faces » de Buffon sont les 2 048 parties de son jeu de Saint-Pétersbourg,
+chacune arrêtée au premier « face » : 4 040 lancers en tout (Poisson). Et la phrase de C-3PO se lit dans les
+deux sens : la carte la prend comme « 3 720 contre 1 » (3 720 chances de s'écraser pour une de passer) ; le
+magazine Astronomy lit « 1 sur 3 720 ». Les refs sont recoupées aussi : le bug de Pinky dans The Pac-Man Dossier
+et The Cutting Room Floor ; la case 0 de Human Resource Machine dans les solutions et les données des niveaux
+publiées par des joueurs, pas sur une page de l'éditeur.
+
+La typographie : dans ces huit cartes, une espace fine insécable (U+202F) tient les guillemets et les
+coordonnées, (3 ; 2) ne se coupe plus en fin de ligne ; 1/√n reste d'un seul tenant (U+2060). Le pont n'est
+pas touché : il reste la phrase de sa lanterne.
+
+Vérifié : 3 169 essais passent (294 cartes dont 33 du lycée, 18 ponts ; La carte au trésor et Règle et compas
+prennent deux feuilles à imprimer), le vérificateur dit « Tout est bon ». `imprimer_cartes.py` attendait une
+seule feuille par île : il compte maintenant une feuille de rectos et une de versos par paquet de huit cartes,
+et passe sur les cinq îles (aucun verso ne déborde). Les rectos et versos des huit cartes sont photographiés et
+lus (`essais/vues/lot5-*.png`). Corrigé en les lisant : l'équation de « La droite en trois nombres » couvrait
+« (3 ; 3) » et sa flèche finissait sur le point (6 ; 4) ; les points des 10 000 lancers faisaient une tache ;
+un « » » commençait une ligne. Restent les fiches de ces huit étapes, puis le lot 4 et le lot 6.
+
+## 56. Le 9 décembre 2026, le soir : les fiches du lot 5, à l'atelier
+
+Jérôme : « oui, commite et pousse, puis écris les fiches ». Les huit étapes du lot 5 ont leur fiche
+et se jouent, toutes à l'atelier, sur la branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`.
+`MOULE.md` § 9 les raconte ; `ATELIER.md` § 3 decies décrit les mondes.
+
+Trois mondes neufs. **Le monde du repère** (`repere.js`) : le curseur entre dans le quadrillage, il
+est la pointe d'une flèche ou un point M. Deux rails et leur déterminant, qui s'annule pile quand v
+est un multiple de u (tresor7) ; la flèche ku et son petit escalier 3k, 2k (tresor11) ; une droite
+ax + by + c = 0 et le calcul posé au point M (tresor12) ; un poteau penché, le soleil au-dessus, et
+le fil de A au sol, à angle droit en H, sur un sol plat ou en pente (compas12). **Le monde du
+hasard** (`hasard.js`) : les faces d'un dé à ranger dans deux ronds, A « pair » et B « plus de 4 »
+(des11) ; quarante échantillons, un point chacun, et la fourchette p ± 1/√n (sondage9). **Le monde
+du python** (`python.js`) : une liste numérotée à partir de 0, une console qui répond le prénom ou
+IndexError, la boucle for qui visite les cases (python7) ; randint(1, 6) lancé n fois, six barres
+et le pointillé n ÷ 6 (python12). Les lancers sont tirés d'une graine (`suiteAuHasard`, dans
+`commun.js`) : les nombres que les fiches citent (179, 169 et 164 six sur 1 000) sont ceux que
+l'enfant verra, et `mondes.test.js` les vérifie.
+
+Sur la carte, ces étapes se jouent plus loin sur le sentier que les premières : tresor7 vient après
+tresor2, sans les étapes 3 à 6 du collège, qui n'ont pas de fiche. Les essais qui disaient « les
+étapes du primaire, sans trou » (Formes, chapitres de la seconde) le savent maintenant.
+
+Vérifié : 3 186 essais passent (les trois mondes, chacun de leurs réglages, les nombres que citent
+les fiches), le vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées
+jusqu'au bout. Un banc Playwright joue les huit étapes comme un enfant, glissière traînée au doigt
+(en biais ou à la verticale dans le repère) : chaque défi d'atelier refuse la mauvaise réponse (v(6 ; 3) au lieu de v(6 ; 2), k = −1
+au lieu de −2, M(6 ; 4) au lieu de (6 ; 5), M à 2 au lieu de H, cinq faces sans le 6, 2 000 lancers
+au lieu de 5 000, classe[2] au lieu de classe[3], 1 000 lancers au lieu de 5 000) et accepte la
+bonne ; les calculs et les choix sont justes ; aucune erreur dans la page. Les photos sont lues
+(le jeu n'a pas de thème sombre : les photos « sombres » sont les claires). Corrigé en les lisant :
+
+- **sondage9 écrivait 1/√n à deux décimales** : à 2 000 lancers, le compteur disait « ± 0,02 »
+  et le défi « à 0,02 près au plus » refusait, à raison (0,022). Trois décimales, et un essai ;
+- au-delà de 1 000 lancers, la pile de points montait à travers le compteur et sortait du cadre :
+  les piles se serrent pour tenir sous la fourchette, le nuage devient un trait ;
+- la fiche disait « de 0,2 à 0,8 » pour les échantillons de 10 lancers : la première série va
+  jusqu'à 0,9, l'essai l'a trouvé ; la fiche est corrigée ;
+- tresor11 : les longueurs de l'escalier (3, 2) tombaient sur les graduations des axes ; dans ce
+  mode, les graduations passent au bord du quadrillage ;
+- « les rails ne se croisent jamais » touchait les nombres de l'axe ; le nom du vecteur directeur
+  (3 ; 2) couvrait l'axe des y ;
+- compas12 : le poteau et le fil avaient presque la même couleur (le poteau est brun sombre et
+  plus épais, le fil plus fin) ; l'ombre se voyait mal ; sur la pente, le A tombait sur l'axe ;
+- python12 : le pointillé n ÷ 6 barrait les comptes au-dessus des barres (écrits après, sur un
+  halo blanc) ; il s'appelle maintenant « n ÷ 6 » et non « ÷ 6 ».
+
+Deux échecs passagers, sans lien avec ces fiches : l'essai des molécules 3D dépasse parfois son délai
+de 5 secondes quand la machine est chargée (il passe seul et à la relance) ; `jouer_moule.py` a
+manqué une fois la carte de compas1, au tout premier chargement de la page par Vite (rejouée, elle
+passe).
+
+Rien n'est en ligne : la branche attend Jérôme. Restent les quatorze fiches du collège que le
+parcours de seconde traverse, les huit pastilles « à vérifier », les lots 4 et 6, la
+physique-chimie de seconde.
+
+## 57. Le 10 décembre 2026 : le lot 5 en ligne
+
+Jérôme a fusionné `seconde-lot5-ateliers` (PR #48, `2d7ee0e`), qui contenait `cartes-lot-5`, puis :
+« mets en ligne », et « oui, corrige la doc et supprime ». L'arbre de `main` est exactement celui du
+commit essayé (`44e3a20` : aucune différence), avec ses 3 186 essais, le vérificateur et le banc des
+huit défis d'atelier.
+
+Le build est fait dans le clone servi, par molina (`dist/` lui appartient toujours). Vérifié :
+`jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les cinq îles touchées (La carte
+au trésor, Règle et compas, Les dés, Le sondage, Le python) : les 28 étapes jouables passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune » (la carte de compas1, manquée une fois hier au
+premier chargement de Vite, passe cette fois du premier coup). Le `dist/index.html` que sert le
+conteneur a la même empreinte que celui du clone, et les textes des trois mondes neufs sont dans la
+construction. Le jeu étant derrière la connexion de l'appli, aucune étape n'a été jouée sur le site
+lui-même : à Jérôme ou à Côme de l'ouvrir.
+
+Les deux branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-lot5`. Ses 26 fichiers hors git (les feuilles de cartes à imprimer des cinq îles et les
+photos des huit cartes, `cartes-*.pdf`, `cartes-*-ecran.png`, `lot5-*.png`) sont copiés d'abord
+dans `jeu-physique/essais/vues/` du clone servi, avec les autres photos.
+
+En ligne désormais : 258 étapes jouables, 39 îles où l'on joue (le lot 5 n'en ouvre pas de
+nouvelle : ses étapes sont sur des îles où l'on jouait déjà), 24 cartes du lycée gagnables sur 33.
+Les 24 étapes du lycée du parcours de seconde en maths se jouent toutes, en ateliers.
+
+Suite : un recadrage écrit le 9 décembre avec Jérôme sur claude.ai (« Deux chantiers : la découverte
+et l'entraînement », posé ce matin dans `/opt/algebre/docs/brainstorming/`, pas encore dans ce
+dépôt) passe avant les suites écrites plus haut. Il rapporte une décision de Jérôme de ce jour-là :
+plus de nouvelles cartes ni de nouvelles îles après le lot en cours, qui est ce lot 5. Les lots 4 et
+6, les quatorze fiches du collège et la physique-chimie de seconde attendent ; les corrections des
+cartes existantes restent permises (les huit pastilles « à vérifier »). À faire d'abord, une fois le
+document accepté par Jérôme : faire relire les huit cartes du lot 5 (photos `lot5-*.png`), poser
+l'intégration continue (branche `ci-essais`), puis l'entraînement avec Côme. `couverture-seconde`
+attend toujours.
+
+## 58. Le 10 décembre 2026, suite : le recadrage accepté, l'intégration continue
+
+Jérôme a lu le recadrage écrit avec lui sur claude.ai le 9 décembre : « oui, range-le et pose
+l'intégration continue ». Le document est maintenant à la racine du dépôt,
+`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, avec une note datée en tête : il est accepté, et voici
+où en était son § 3 ce jour-là. **Il passe avant les « Suite : » de ce journal.** Il est cité dans
+`ETAT-DE-LA-PLATEFORME.md` (§ 7, § 9). Plus de nouvelles cartes ni de nouvelles îles avant sa
+phase 3. Le lot 5, le dernier, est en ligne (§ 57) et attend la relecture de Jérôme.
+
+Jérôme a aussi répondu à la question 3 du § 8 : Côme travaille **les vecteurs** en classe, pas le
+calcul littéral que le document prenait par défaut. Les vecteurs n'ont pas de gabarits dans
+l'ancien exerciseur, mais douze dans l'Olympiade du jeu, dont neuf se répondent déjà en saisie,
+corrigée par Giac. Reste à trancher avant la tranche E2 : partir du calcul littéral, comme
+prévu, ou des vecteurs (noté dans le document, § 8).
+
+L'intégration continue est posée sur la branche `ci-essais` (dossier de travail
+`/home/molina/archipel-ci`) : `.github/workflows/essais.yml`, tout commenté, et une ligne dans
+`LISEZ-MOI.md`. Le dépôt est déjà privé (GitHub répond 404 à une visite anonyme) : les minutes
+comptent, d'où un plafond de 20 minutes par lancement et l'arrêt des lancements dépassés.
+
+Essayé avant de pousser, sur une machine neuve imitée : un conteneur Node vierge, un clone propre
+du dépôt (rien que ce que git enregistre), un utilisateur sans droits root, 2 processeurs et 7 Go
+comme la machine gratuite de GitHub pour un dépôt privé. Un premier essai avec la dernière Node 24
+(24.24.0, npm 11.21.3) a trouvé un vrai défaut : `npm ci` refuse le `package-lock.json` du jeu. Il
+y manque `@emnapi/core` et `@emnapi/runtime` 2.0.0-beta.2, que demande
+`@rolldown/binding-wasm32-wasi`, un morceau facultatif de Vite pour les seules machines « wasm32 »,
+jamais installé ici ; le npm du serveur (11.6.2) ne le regarde pas. Le workflow fixe donc la version
+exacte du serveur, 24.12.0, et son commentaire dit quoi faire le jour où le serveur change de Node
+(refaire le `package-lock.json` du jeu). Le `package-lock.json` n'est pas touché : le build en ligne
+en dépend. En 24.12.0, les trois suites passent : 8 essais de `commun`, 700 de l'appli, 3 186 du
+jeu ; installation 29 s, essais 157 s, soit environ trois minutes par lancement, et un peu plus sur
+GitHub, qui prépare sa machine. Giac, rangé dans `jeu-physique/public/vendor/giac/`, n'a rien
+demandé de plus ; aucun essai ne lit un chemin propre au serveur.
+
+Suite : fusionner `ci-essais` quand Jérôme le dira ; à la première demande de fusion, GitHub
+lancera les essais lui-même, et la durée réelle se lira dans l'onglet « Actions ». Puis le
+recadrage : faire relire le lot 5 ; la tranche E1 (déplacer l'engin adaptatif dans `commun/`)
+ne dépend pas du chapitre ; trancher le point de départ de l'entraînement (calcul littéral ou
+vecteurs) avant la tranche E2.
+
+## 59. Le 10 décembre 2026, suite : on part des vecteurs
+
+Jérôme a tranché la question laissée ouverte au § 58 : « on part des vecteurs ». La tranche E2 du
+recadrage sera une séance de vecteurs, pas de calcul littéral. Le recadrage le dit maintenant
+(§ 4.1, 4.2, 4.3 et 8), et `ETAT-DE-LA-PLATEFORME.md` aussi (§ 9).
+
+Ce qu'on a déjà pour elle, dans `jeu-physique/src/olympiade/vecteurs.js` : douze gabarits, un par
+geste du chapitre. Chacun porte déjà ses erreurs connues, avec un code et un message qui la nomme
+(A − B au lieu de B − A, x et y échangés, la racine oubliée…) : c'est l'« erreur nommée » du brief.
+Neuf admettent la saisie. Les trois autres (deux vecteurs égaux, deux vecteurs colinéaires, trois
+points alignés) sont des questions à choix ou à oui/non : ils restent hors de E2, puisque le brief
+réserve le QCM à la chasse à l'erreur. Deux choix attendent la conception de E2 : le nom des
+compétences des vecteurs dans `competences` (un par gabarit, ou un par notion ; on ajoute, on ne
+renomme jamais, donc on choisit une fois pour toutes), et la forme de la saisie (les deux
+coordonnées d'un couple sont déjà deux trous).
+
+Constat en préparant E1. Le recadrage dit que l'engin `olympiade/client/js/adaptatif.js` se déplace
+dans `commun/` et que ses essais passent tels quels. Il ne peut pas se déplacer tel quel : il
+importe cinq modules de l'ancienne appli (`gabarits.js`, `chasse.js`, `migration.js`, `graphe.js`,
+`gabarits-physique.js`) et il lit l'horloge (`new Date()`, `Date.now()`), deux choses que les règles
+de `commun/` interdisent (`commun/LISEZ-MOI.md`, règles 2 et 3). La voie proposée :
+`commun/adaptatif.js` ne reçoit que le cœur, qui ne connaît aucun catalogue (les réglages de
+`CONFIG`, l'état d'une compétence, son poids avec le rappel espacé, le tirage pondéré, l'échelle des
+modes, l'enregistrement d'une tentative, à qui on donne la date). `olympiade/client/js/adaptatif.js`
+garde ce qui dépend de ses gabarits (les niveaux, les étapes dorées, le choix d'un item, l'atelier
+d'un geste, le bilan) et réexporte le reste : ses essais passent sans changer une ligne. À valider
+par Jérôme avant d'écrire la tranche.
+
+Suite : la conception de E1, à valider ; E1 en TDD, dans un dossier de travail à part ; puis la
+conception de E2, les vecteurs. Rien en ligne : E1 touche l'ancienne appli, que seule une
+reconstruction du conteneur met en ligne, avec l'accord de Jérôme.
+
+## 60. Le 10 décembre 2026, suite : la tranche E1, l'engin adaptatif dans `commun/`
+
+Jérôme a validé la conception de E1 et ses trois points (« oui, valide les trois points, commite et
+exécute ») : le cœur de l'engin dans `commun/`, le reste dans l'appli qui le réexporte ; les
+réglages coupés en deux, avec un essai qui les garde d'accord ; les étapes dorées laissées dans
+l'appli. Conception, plan et registre d'exécution dans `olympiade/docs/superpowers/`
+(`2026-12-10-e1-engin-adaptatif-commun-…`). Branche `e1-engin-commun`, dossier de travail
+`/home/molina/archipel-e1`.
+
+`commun/adaptatif.js` contient maintenant l'état d'une compétence, son poids avec le rappel espacé,
+le tirage pondéré, l'échelle des modes (`modeSouhaite`, `modeAdmis`), l'espacement des exercices
+(`gabaritsEspaces`, `dejaTire`, que l'appli écrivait deux fois) et l'enregistrement d'une réponse.
+L'instant et la date y sont des paramètres obligatoires ; `CONFIG`, `MODES` et `CODES_GENERIQUES`
+sont gelés ; un essai relit le fichier pour vérifier qu'il n'importe rien et ne lit pas l'horloge.
+`olympiade/client/js/adaptatif.js` réexporte le cœur sous les mêmes noms, et lit l'horloge pour lui.
+Essais : 42 dans `commun/` (34 nouveaux), 707 dans l'appli (700 inchangés, 7 nouveaux), 3 186 dans
+le jeu.
+
+Vérifié sans changement de comportement. Un banc d'équivalence, hors du dépôt, a fait jouer l'ancien
+et le nouvel engin côte à côte, à graine égale, avec une horloge qu'il fait avancer lui-même :
+1 000 graines × 80 items, 5 442 002 comparaisons, aucun écart. Le seul écart vu en route était
+l'ordre des clés de `CONFIG`, que rien ne lit. Une contre-épreuve (un appel au hasard de trop glissé
+dans une copie du cœur) est repérée au deuxième item. Dans le navigateur, sur un serveur d'essai,
+une série de dix va jusqu'au bilan sans erreur dans la console, et la page du parent s'ouvre.
+L'image Docker d'essai démarre en Node 20 et charge le cœur depuis `/app/commun/` ; elle est
+supprimée ensuite, et le conteneur en ligne n'a pas été touché.
+
+La relecture neuve ne trouve aucun défaut important ; son propre banc, ancien contre nouveau, ne
+voit aucun écart sur 2,29 millions de comparaisons. Sept mineurs, tous corrigés (registre). Le plus
+utile : rien dans le dépôt ne gardait la règle « à taux égal, la première compétence décide », qui
+dit si le hasard est consommé ; un essai de référence la garde maintenant, avec l'empreinte de 150
+exercices tirés à graine fixe par l'engin d'avant E1. Aussi : la vérification des règles de
+`commun/` lit le fichier signe par signe au lieu d'expressions régulières, le `CONFIG` de l'appli
+est gelé comme celui du cœur, et la date d'une réponse suit la même règle que l'instant d'un fait du
+journal (pas de 30 février).
+
+Suite : fusionner `e1-engin-commun` quand Jérôme le dira, puis reconstruire le conteneur de l'appli
+(le jeu n'est pas concerné). Puis la conception de E2, la séance de vecteurs : le nom des
+compétences, la forme de la saisie, le code d'une réponse fausse qu'aucune erreur connue n'explique.
+
+## 61. Le 10 décembre 2026, suite : la tranche E1 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #49, `92a53dd`) : « j'ai mergé de mon coté, mets en
+ligne ». Les essais de `commun/` et de l'appli (42 et 707) passent sur `main` dans le clone servi.
+L'image en ligne est gardée sous l'étiquette `algebre-algebre:avant-e1` pour un retour arrière
+immédiat, puis le conteneur de l'appli est reconstruit : « healthy ». Vérifié depuis l'adresse
+publique (la connexion répond, le cœur n'est servi qu'aux comptes connectés) et dans le conteneur
+(les fichiers de l'engin identiques à ceux du dépôt, le module qui se charge, les progressions et le
+jeu toujours branchés, aucune erreur au journal). Le jeu n'est pas reconstruit : il n'est pas
+concerné. Branche et dossier de travail `archipel-e1` supprimés ensuite (« oui, corrige la doc et
+supprime »).
+
+Suite : la conception de E2, la séance de vecteurs (recadrage § 4.3), avec ses trois questions
+(§ 59) ; la relecture du lot 5 ; la fusion de `ci-essais` quand Jérôme le dira.
+
+## 62. Le 10 décembre 2026, suite : la tranche E2, « Ma séance »
+
+La conception (`olympiade/docs/superpowers/specs/2026-12-10-e2-seance-vecteurs-design.md`) est
+validée par Jérôme avec ses cinq points : « oui, valide les cinq points, commite et exécute ». Une
+quatrième porte, en premier sur l'accueil du jeu : « Ma séance », dix exercices de vecteurs en
+saisie, choisis par l'engin adaptatif du cœur commun (ce qui est fragile revient, ce qui est su se
+repose), corrigés par Giac. Les neuf compétences portent le nom du gabarit (`vec-milieu`…) ; une
+erreur qu'aucune erreur connue n'explique s'appelle `CALCUL` ; une réponse illisible ou une panne de
+Giac ne comptent pas. Les réponses vont dans la progression de l'appli, par sa route et avec ses
+précautions (le compte annoncé, la base, le 409 qui rend la version du serveur, où la séance range
+de nouveau ses réponses) ; sans réseau, elles attendent sur l'appareil, au nom du compte.
+
+Exécutée en TDD sur la branche `e2-seance-vecteurs`. Quinze mutants, deux survivants, chacun devenu
+un essai. Un banc dans le navigateur, hors du dépôt : le vrai serveur de la branche devant le jeu
+assemblé dans le dossier de travail, une séance entière jouée par la porte (les dix exercices sont
+ceux que le banc a prévus), puis l'appli, la page du parent, un conflit, un parent, le jeu seul,
+l'écran large ; captures lues, deux défauts d'affichage corrigés.
+
+La relecture neuve ne trouve rien d'important côté jeu, mais deux défauts dans l'appli, d'avant E2,
+que E2 rend courants : quand la copie de l'appli et celle du serveur divergeaient, la plus récente
+gagnait tout. Trois pertes reproduites (l'onglet de l'appli qui a reçu un conflit, fermé puis
+rouvert ; un conflit non traité au retour du réseau ; l'appli jouée hors ligne). **Jérôme choisit
+de réunir les réponses** : chaque copie reçoit celles de l'autre (`reunirReponses`), au chargement,
+sur un conflit et avant chaque envoi, et la réinitialisation du parent laisse une marque datée pour
+que rien d'effacé ne revienne. Sur un conflit, l'appli ne perd plus la réponse qu'on vient de
+donner. **Et pas de séance avant la 2nde** : la classe donnée par l'appli masque la porte à Saul
+(4e) et à Lélio. Les mineurs : la saisie vérifiée avant Giac (le vrai Giac gardait « x:=3 »), Giac
+qui réessaie après un chargement raté, l'hôte injoignable qu'on redemande, deux séances sur un
+appareil, des messages exacts. Banc rejoué, avec deux scénarios de plus (le conflit vu de l'appli,
+l'accueil de Saul).
+
+Essais : 42 dans `commun/`, 727 dans l'appli (20 de plus), 3 252 dans le jeu (66 de plus). Registre :
+`olympiade/docs/superpowers/plans/2026-12-10-e2-seance-vecteurs-registre-execution.md`.
+
+Suite : fusionner quand Jérôme le dira, puis, avec son accord, le build du jeu dans le clone servi
+**et** la reconstruction du conteneur de l'appli (son code a changé). Puis l'arrêt du recadrage :
+Jérôme essaie la séance, et Côme commence quand il le dit.
+
+## 63. Le 10 décembre 2026, suite : la tranche E2 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #50, `38d73cd`) : « j'ai mergé de mon côté, mets en
+ligne ». Dans le clone servi, les essais repassent sur `main` (42 dans `commun/`, 727 dans
+l'appli, les 104 fichiers du jeu). Cette fois, l'appli change aussi : l'image en ligne est gardée
+sous l'étiquette `algebre-algebre:avant-e2`, puis le conteneur est reconstruit (« healthy », son
+code de stockage identique au dépôt) ; enfin le build du jeu met « Ma séance » en ligne (le
+`dist/index.html` vu par le conteneur est celui du clone). L'adresse publique répond, le jeu et
+`commun/` restent derrière la connexion, aucune erreur au journal. Branche et dossier de travail
+`archipel-e2` supprimés ensuite (« oui, corrige la doc et supprime »).
+
+Suite : l'arrêt du recadrage. Jérôme essaie la séance avec le compte `test` (jamais avec ceux des
+enfants) ; Côme commence quand il le dit ; puis E3 (les tuiles et la chasse à l'erreur).

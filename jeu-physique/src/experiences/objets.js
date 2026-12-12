@@ -74,6 +74,7 @@ export const OBJETS = {
   "ciseaux": ["des ciseaux", "bureau"],
   "ruban-adhesif": ["du ruban adhésif", "bureau"],
   "calculatrice": ["une calculatrice", "bureau"],
+  "ordinateur-avec-python": ["un ordinateur ou une calculatrice qui a Python", "bureau"],   // python12 (9 décembre 2026)
   "pate-a-modeler": ["de la pâte à modeler", "jeux"],
   "trombone": ["un trombone", "bureau"],
   "aimants-de-tableau": ["deux aimants de tableau ou de frigo", "bureau"],

@@ -12,6 +12,10 @@
     recette6 « Les soldes qui mentent »       : enchaîner deux pourcentages ;
     recette7 « Le lièvre et le chronomètre »  : la vitesse moyenne ;
     recette8 « La droite qui passe par zéro » : la fonction linéaire (et l'affine, pour comparer).
+  Et une étape de la seconde (8 décembre 2026), jouée dans l'ATELIER DES RÉELS
+  (src/ateliers/mondes/reels.js) :
+    recette9 « Le chemin du retour » : le taux d'évolution, l'évolution réciproque, les hausses
+                                       qui se suivent.
 
   Le fil de l'île : deux quantités qui avancent ensemble se rangent dans un tableau de deux
   lignes. On passe d'une ligne à l'autre en multipliant, toujours par le même nombre.
@@ -19,6 +23,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departSurLaGlissiere } from "../../../ateliers/mondes/reels.js";
 
 // Le tableau de la recette des crêpes : ce qu'il faut pour 4, et ce qu'on sait déjà pour 12.
 function recette(pour12, surligner = [], alt = "La recette des crêpes, pour 4 personnes et pour 12") {
@@ -75,6 +80,20 @@ const TARIFS = { cle: "tarif", nom: "Le kilo" };
 const FORFAITS = { cle: "forfait", nom: "L'entrée" };
 const HAUSSES = { cle: "hausse", nom: "La hausse" };
 const PARCOURS = { cle: "parcours", nom: "La course" };
+
+// ---- L'atelier des réels (recette9) --------------------------------------------------------
+// Un curseur sur une glissière : la remise, en pourcentage (mode « evolution »), ou le nombre de
+// hausses à la suite (mode « suite »). « depart » : la valeur où le curseur part ;
+// departSurLaGlissiere (dans reels.js) la place.
+function evolution(donnee, { depart = 0, reglages, objectif, alt }) {
+  const { x, y } = departSurLaGlissiere(donnee, depart);
+  const nom = donnee.mode === "evolution" ? "la remise" : "n";
+  const figure = { type: "atelier", monde: "reels", vue: [320, 280], reels: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LA_MONTEE = { cle: "montee", nom: "La hausse" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -767,6 +786,90 @@ export const ETAPES = {
       { mot: "La fonction linéaire", texte: "f(x) = a × x : la sortie est proportionnelle à l'entrée. Sa courbe est une droite qui passe par l'origine." },
       { mot: "Le coefficient", texte: "Le nombre a de f(x) = ax : de combien monte la sortie quand l'entrée augmente de 1. Plus il est grand, plus la droite est raide." },
       { mot: "Affine n'est pas linéaire", texte: "f(x) = ax + b avec b non nul : une droite qui ne passe pas par zéro, et plus de proportionnalité." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  recette9: {
+    accroche: [
+      "Un jean coûte 80 €. Son prix augmente de 25 %. Le vendeur promet ensuite une remise qui le ramènera à 80 €.",
+      "Il propose une remise de 25 %, puisque la hausse était de 25 %.",
+      "Est-ce le bon chiffre ?",
+    ],
+    figure: evolution({ mode: "evolution", prix: 80, montee: 25 }, { depart: 25, alt: "Trois barres : 80 € au départ, 100 € après la hausse, et le prix après la remise, choisie sur une glissière. Une ligne en pointillés marque le prix de départ." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : 25 % de plus, puis 25 % de moins" },
+        { id: "b", texte: "Non : il faut une remise plus petite" },
+        { id: "c", texte: "Non : il faut une remise plus grande" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "80 € plus 25 % font 100 €. Puis 100 € moins 25 % font 75 € : on retombe trop bas. La remise porte sur 100 €, pas sur 80 € : il suffit de 20 %, car 100 × 0,8 = 80.",
+        b: "Oui. La hausse se calcule sur 80 €, la remise sur 100 € : 20 % de 100 € font 20 €, autant que les 25 % de 80 €. Une remise de 20 % ramène à 80 €.",
+        c: "Une remise plus grande ferait tomber sous 80 € : 25 % de 100 € font déjà 25 €, et 100 − 25 = 75. Il faut moins : 20 %, car 100 × 0,8 = 80.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter, c'est multiplier",
+        figure: evolution({ mode: "evolution", prix: 80, montee: 25 }, { depart: 0, alt: "Les trois barres, sans remise : 80 €, puis 100 €, puis 100 €. Une pastille écrit chaque coefficient." }),
+        texte: "Augmenter de 25 %, c'est multiplier par 1 + 25/100 = 1,25 : 80 × 1,25 = 100. Baisser de 20 %, c'est multiplier par 1 − 20/100 = 0,8. Le taux d'évolution de 80 à 100 : (100 − 80) ÷ 80 = 0,25, soit + 25 %.",
+      },
+      {
+        bouton: "Le chemin du retour",
+        figure: evolution({ mode: "evolution", prix: 80, montee: 25 }, { depart: 20, reglages: [LA_MONTEE], alt: "Les trois barres, avec un réglage de la hausse : + 25 %, + 100 % ou + 20 %." }),
+        texte: "Pour revenir, on divise par 1,25 : 100 ÷ 1,25 = 80. Diviser par 1,25, c'est multiplier par 0,8 : une remise de 20 %. Change la hausse : après + 100 %, il faut − 50 %. Après + 20 %, aucun cran ne tombe juste : il faudrait − 16,67 %.",
+      },
+      {
+        bouton: "Des hausses à la suite",
+        figure: evolution({ mode: "suite", taux: 10 }, { depart: 2, alt: "Treize barres de plus en plus hautes : 100, puis la même hausse répétée. Une ligne marque le double, 200." }),
+        texte: "Deux hausses de 10 % font × 1,1 × 1,1 = × 1,21 : + 21 %, pas + 20 %. La seconde hausse porte sur un prix déjà monté. Les coefficients se multiplient ; les pourcentages ne s'ajoutent pas.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice, pars de 100 et multiplie par 1,1, encore et encore : une hausse de 10 % à chaque fois. Combien de hausses pour dépasser 200 ? Recommence avec 1,2. Les banquiers disent : 72 divisé par le taux donne à peu près le nombre de hausses pour doubler. Vérifie.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le jean est passé de 80 € à 100 €. Trouve la remise, en pourcentage, qui le ramène exactement à 80 €, et lâche la glissière dessus.",
+        figure: evolution({ mode: "evolution", prix: 80, montee: 25 }, { depart: 0, objectif: { corps: "x", mode: "arreter", mesure: { cle: "ecart", min: 0, max: 0 } }, alt: "Les trois barres et la glissière de la remise." }),
+        reussi: "Oui : 20 %, car 100 × 0,8 = 80. La remise porte sur 100 €, pas sur 80 € : 20 % de 100 € font bien les 20 € à retirer.",
+        rate: "Il faut retirer 20 € à 100 € : quel pourcentage de 100 € font 20 € ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Un abonnement passe de 50 € à 65 €. Quel est son taux d'évolution, en pourcentage ?",
+        attendu: 30,
+        unite: "%",
+        reussi: "Oui : (65 − 50) ÷ 50 = 15 ÷ 50 = 0,3, soit + 30 %. Le coefficient multiplicateur est 1,3 : 50 × 1,3 = 65.",
+        rate: "Calcule la hausse, 65 − 50, puis divise-la par le prix de départ.",
+        indices: {
+          "15": "15 €, c'est la hausse en euros. En pourcentage du départ : 15 ÷ 50 = 0,3, soit 30 %.",
+          "1.3": "1,3 est le coefficient multiplicateur : 50 × 1,3 = 65. Le taux, c'est 1,3 − 1 = 0,3, soit 30 %.",
+          "23": "Tu as divisé par 65, le prix d'arrivée. Le taux se calcule sur le départ : 15 ÷ 50 = 30 %.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un prix augmente de 10 %, trois fois de suite. De combien a-t-il augmenté en tout ?",
+        figure: evolution({ mode: "suite", taux: 10 }, { depart: 0, alt: "Les barres d'un prix qui augmente de 10 % à chaque cran de la glissière." }),
+        reponses: [
+          { id: "a", texte: "30 %" },
+          { id: "b", texte: "33,1 %" },
+          { id: "c", texte: "31 %" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les pourcentages ne s'ajoutent pas : chaque hausse porte sur un prix déjà monté. 1,1 × 1,1 × 1,1 = 1,331, soit + 33,1 %. Fais avancer la glissière jusqu'à 3.",
+          b: "Oui. 1,1³ = 1,331 : le prix est multiplié par 1,331, une hausse de 33,1 %. Les coefficients se multiplient, les pourcentages ne s'ajoutent pas.",
+          c: "Presque : deux hausses font + 21 %. Mais la troisième porte sur 121, pas sur 100 : 121 × 1,1 = 133,1. En tout, + 33,1 %.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le coefficient multiplicateur", texte: "Augmenter de t %, c'est multiplier par 1 + t/100 ; baisser de t %, multiplier par 1 − t/100. + 25 % : × 1,25 ; − 20 % : × 0,8." },
+      { mot: "Le taux d'évolution", texte: "D'une valeur de départ D à une valeur d'arrivée A : (A − D) ÷ D. De 80 à 100 : 20 ÷ 80 = 0,25, soit + 25 %." },
+      { mot: "L'évolution réciproque", texte: "Celle qui ramène au départ : on divise par le coefficient. Après × 1,25, il faut × 0,8, une baisse de 20 %, pas de 25 %." },
     ],
   },
 };

@@ -410,9 +410,11 @@ test('réinitialiser : une compétence vide sa fenêtre et son historique ; tout
   assert.equal((await poster({ competence: 'G_ISOLER_CARRE', confirme: true })).status, 200);
   {
     // Rien ne casse : le fichier entier est celui de départ, à la date près.
-    const { modifieLe, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    // (Tranche E2 : la marque d'effacement datée, voir l'essai « réinitialiser : une marque ».)
+    const { modifieLe, effacements, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
     const { modifieLe: _, ...avant } = progressionDemo();
     assert.deepEqual(apres, avant, 'aucun item retiré, rien d’autre touché');
+    assert.deepEqual(effacements, { competences: { G_ISOLER_CARRE: modifieLe } });
   }
   assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
   let p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
@@ -469,6 +471,43 @@ test('réinitialiser : « tout » garde la date de la remise à neuf, et n’en 
   fs.writeFileSync(chemin, JSON.stringify({ ...progressionDemo(), neuveDepuis: 'zzz' }));
   assert.equal((await poster({ tout: true, confirme: true })).status, 200);
   assert.equal('neuveDepuis' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
+  fs.rmSync(chemin);
+});
+
+test('réinitialiser : une marque datée dit ce qui a été effacé, pour qu’une vieille copie ne le ramène pas (tranche E2)', async () => {
+  // Depuis la tranche E2, l'appli réunit les réponses de deux copies qui ont divergé
+  // (reunirReponses, client/js/adaptatif.js). Sans marque, une copie restée ouverte
+  // rapporterait au serveur les réponses que le parent vient d'effacer.
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  const poster = (corps) => fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  const lire = () => JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  // Une compétence : sa marque, à la date de la réinitialisation.
+  assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
+  let p = lire();
+  assert.deepEqual(p.effacements, { competences: { FACT_COMMUN: p.modifieLe } });
+  const premiere = p.modifieLe;
+  // Une seconde compétence : les deux marques restent.
+  assert.equal((await poster({ competence: 'DIST', confirme: true })).status, 200);
+  p = lire();
+  assert.deepEqual(p.effacements, { competences: { FACT_COMMUN: premiere, DIST: p.modifieLe } });
+  // Tout : une seule marque, « tout », qui couvre les précédentes.
+  assert.equal((await poster({ tout: true, confirme: true })).status, 200);
+  p = lire();
+  assert.deepEqual(p.effacements, { tout: p.modifieLe });
+  // Une compétence après « tout » : la marque « tout » reste.
+  const toutLe = p.modifieLe;
+  assert.equal((await poster({ competence: 'DIST', confirme: true })).status, 200);
+  p = lire();
+  assert.deepEqual(p.effacements, { tout: toutLe, competences: { DIST: p.modifieLe } });
+  // Une marque abîmée dans le fichier n'est pas recopiée : la nouvelle repart d'un objet propre.
+  for (const abime of ['oui', 3, [], { competences: 'x' }, { tout: 42, competences: [] }]) {
+    fs.writeFileSync(chemin, JSON.stringify({ ...progressionDemo(), effacements: abime }));
+    assert.equal((await poster({ competence: 'FACT_COMMUN', confirme: true })).status, 200);
+    p = lire();
+    assert.deepEqual(p.effacements, { competences: { FACT_COMMUN: p.modifieLe } }, JSON.stringify(abime));
+  }
   fs.rmSync(chemin);
 });
 
