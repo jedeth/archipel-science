@@ -1,6 +1,6 @@
 # La découverte commence : la boîte noire — 12/12/2026
 
-**Statut :** décidé (le lancement) ; réalisé (les dix corrections et la scène gelée, branche `decouverte-boite-noire`, PR ouverte le 12/12)
+**Statut :** réalisé : les dix corrections et la scène gelée, PR #58 fusionnée par Jérôme (`520b339`) et en ligne le 12/12 (build du jeu)
 **Participants :** Jérôme (décision), Claude Code (relecture, propositions)
 
 ## Le besoin
@@ -74,11 +74,11 @@ se remplit pour la première fois.
 
 ## Questions ouvertes
 
-- Fusionner la PR, puis mettre en ligne (build du jeu) : de préférence **avant** que Côme joue,
-  pour qu'il voie et valide les textes corrigés. — Jérôme.
+- Supprimer la branche `decouverte-boite-noire` sur GitHub (fusionnée). — Jérôme.
 
 ## Suite
 
-- Une PR de la branche `decouverte-boite-noire` (les corrections, les documents d'après E4 et le
-  journal), puis la mise en ligne (build du jeu).
+- Fait le 12/12 : PR #58 ouverte, fusionnée par Jérôme, mise en ligne (`git pull` et `npm run build`
+  dans le clone servi ; l'appli n'a pas changé). Les documents qui le disent sont sur la branche
+  locale `apres-boite-noire` (dossier `/home/molina/archipel-suite`), départ de la tranche suivante.
 - Côme joue, Jérôme remplit la grille (§ 5 du fichier de l'île), puis valide carte par carte.
