@@ -310,7 +310,9 @@ et le curseur la fait avancer image par image.
 En voyant ces prototypes, Jérôme a demandé où étaient passées les animations 2D et 3D des
 premières îles, et a tranché : **la physique et la chimie du collège se jouent dans des
 ateliers** (`ATELIER.md`). Le troisième prototype, « Les flèches » (pousser 2), est le
-premier : un palet qu'on lance du doigt sur la glace. Un atelier est une figure de plus
+premier : un palet qu'on lance du doigt sur la glace. Dans la nuit, Jérôme a choisi le
+scénario B et les cinq autres étapes du collège de l'île ont suivi (3, 5, 6, 8, 10) : neuf
+fiches du collège au 7 décembre au matin. Un atelier est une figure de plus
 (§ 3, figure 7) et une sorte de défi de plus (le défi « atelier »).
 
 ### Ce que Jérôme a décidé (6 décembre 2026, l'après-midi)
@@ -321,3 +323,109 @@ premier : un palet qu'on lance du doigt sur la glace. Un atelier est une figure 
 2. **La porte du collège s'ouvre juste après la dernière étape du primaire** de l'île : on
    garde ce qui est fait.
 3. **L'ordre** : un archipel par conversation, les Nombres d'abord (23 fiches).
+
+## 9. Les fiches du lycée (8 décembre 2026, à faire essayer à Côme)
+
+Jérôme a décidé le 8 décembre que **toutes les étapes du lycée sont des ateliers** : la
+seconde se joue en manipulant, comme la physique du collège. La première île est « La boîte
+noire », ses neuf étapes (`contenus/boite.js`), dans le premier monde du lycée, le monde des
+fonctions (`ATELIER.md`, § 3 octies). Les deux premières ont servi de prototype le matin, les
+sept autres ont suivi le soir, sur le feu vert de Jérôme :
+
+- **boite1, « La machine à nombres »** : une boîte fermée rend 7 pour 3 et 11 pour 5 ; que
+  faut-il y glisser pour qu'elle rende 21 ? On essaie, on ouvre la boîte, puis une boîte
+  qui rend deux fois 9 (l'antécédent n'est pas unique). Mots : fonction, image, antécédent.
+- **boite2, « Le portrait de la machine »** : chaque essai est un point ; posés tous, ils
+  dessinent la courbe. On lit une image et des antécédents sur une machine sans recette
+  (le piège : aucun point d'ordonnée −1 sur la courbe du carré).
+- **boite3, « Là où les courbes se croisent »** (mode `croisement`) : deux forfaits, le
+  croisement à 40 minutes ; les deux solutions de x² = x + 2 ; le piège : 1,4 n'est pas une
+  solution de x² = 2 (1,4² = 1,96), les deux loupes le montrent.
+- **boite4, « Ça monte, ça descend »** (`variations`) : la balle cesse de monter à 1,5 s, son
+  maximum est 13,25 m, le tableau de flèches ; le piège : la randonnée arrive plus haut
+  qu'elle n'est partie, sans être croissante.
+- **boite5, « La parabole et l'hyperbole »** (`portrait`, machines 2 et 4) : un rectangle
+  d'aire 1, de longueur 4 pour une largeur de 0,25 ; 10 m pour 0,1 m ; le piège : aucun
+  nombre n'a pour image 0 par 1/x.
+- **boite6, « Le cube et la racine »** (`course`) : √x devant avant 1, x³ après, les trois
+  à égalité en 1 ; le côté d'un cube de 27 cm³ ; le piège : √(−4) n'existe pas.
+- **boite7, « La courbe dans le miroir »** (`miroir`) : le pli pour une paire, le demi-tour
+  pour une impaire ; f paire et f(3) = 7 donnent f(−3) = 7 ; le piège : x³ − 4x a
+  g(2) = g(−2) = 0 et n'est pas paire pour autant.
+- **boite8, « Le tableau des signes »** (`signes`) : remplir les cinq cases de
+  (x − 2)(x + 3) ; quatre entiers le rendent négatif ; le piège : le quotient, où −3 est
+  interdit, ]−3 ; 2] et non [−3 ; 2].
+- **boite9, « La courbe qui raconte »** (`modele`) : choisir le modèle qui colle aux quatre
+  relevés de freinage (le carré, d = v² ÷ 100), la vitesse pour s'arrêter en 50 m (70 km/h
+  sur la glissière, environ 71 au calcul) ; le piège : à 250 km/h, hors des mesures, le modèle ne
+  promet plus rien.
+
+Le même soir, sur la demande de Jérôme (« passe aux autres îles de seconde en maths »), les
+sept étapes de seconde dont la carte était écrite (lot 3) ont suivi, dans deux mondes neufs
+(`ATELIER.md`, § 3 nonies) :
+
+- **zero8, « Entre deux crochets »** (`reels`, mode `intervalle`) : le thermostat de 18 à
+  22 °C ; [−2 ; 3[ et sa loupe sur le bord exclu ; ]−∞ ; 1] ; le piège : [−2 ; 3[ n'a pas de
+  plus grand nombre.
+- **zero9, « La distance, sans le signe »** (`distance`) : |x − 5| ≤ 2, les deux bords 3 et 7 ;
+  |−3 − 4| = 7 ; le piège : |x + 5| ≤ 2 parle des nombres autour de −5.
+- **racine9, « Un tiers n'a pas de virgule »** (`decimal`, puis `familles`) : 1 ÷ 7 posée,
+  un reste revient forcément ; les six q de 1 à 12 qui donnent un décimal (faits de 2 et de
+  5) ; le dixième chiffre de 1/7 ; le piège : −12/4 = −3 se range dans ℤ.
+- **recette9, « Le chemin du retour »** (`evolution`, `suite`) : après + 25 %, − 20 % ramène
+  au départ ; le taux d'évolution de 50 à 65 € ; le piège : trois hausses de 10 % font
+  + 33,1 %.
+- **balance8, « Deux solutions, une ou zéro »** (`balance`, mode `carre`) : x² = 9 a deux
+  solutions, x² = 0 une, x² = −4 aucune ; la chute de 44 m dure 3 s (la solution négative
+  ne sert à rien) ; le piège : x² = −4.
+- **robot11, « Dedans ou dehors »** (`logique`, `ensembles`) : la classe de vingt, cinq dans
+  les deux sacs ; ni l'un ni l'autre dans une autre classe ; le piège : le « ou » des maths
+  compte aussi les deux.
+- **robot12, « Pour tous, ou pour un seul »** (`quantificateurs`) : 6 démolit « tous les
+  pairs sont divisibles par 4 », 8 prouve « il en existe un » ; 56 pour un multiple de 7 ;
+  le piège : n² + n + 41, premier jusqu'à 39, vaut 41 × 41 pour n = 40.
+
+Le 9 décembre, sur la demande de Jérôme (« écris les fiches »), les huit étapes de seconde des
+cartes du lot 5 ont suivi, dans trois mondes neufs (`ATELIER.md`, § 3 decies) :
+
+- **tresor7, « Les rails »** (`repere`, mode `rails`) : v(6 ; 9) vaut trois fois u(2 ; 3), le
+  déterminant 2 × 9 − 6 × 3 s'annule, les rails ne se croisent jamais ; avec u(3 ; 1), v(6 ; 2) ;
+  y = 9 pour u(4 ; 6) ; le piège : trois points alignés, A(1 ; 2), B(3 ; 5), C(7 ; 11).
+- **tresor11, « La flèche étirée »** (`etirer`) : 1,5 u = (4,5 ; 3) ; k = −2 retourne la
+  flèche, (−6 ; −4) ; la norme √52 ≈ 7,2 ; le piège : −2u est longue de 2√13, pas de −2√13.
+- **tresor12, « La droite en trois nombres »** (`droite`) : (6 ; 4) donne 3, pas 0, et (6 ; 5)
+  est sur la droite ; 4x − 6y + 6 = 0 est la même droite ; x = 9 donne y = 7 ; le piège : la
+  verticale x − 3 = 0 n'a pas d'équation y = mx + p.
+- **compas12, « L'ombre au pied du mur »** (`projete`) : le point du sol le plus proche de A est
+  H, où le fil fait un angle droit, AH = 4 ; sur la pente, H n'est plus sous A ; le câble de
+  13 m ; le piège : sur la pente, l'ombre de A est à 6,25 et AH = 5.
+- **des11, « Ou bien, et aussi »** (`hasard`, mode `evenements`) : P(A ∪ B) = 4/6, le 6 compté
+  une seule fois ; le contraire et « ni A ni B » ; le pari du chevalier de Méré, 1 − (5/6)⁴ ≈
+  0,52 ; le piège : six lancers ne donnent pas un six à coup sûr, 1 − (5/6)⁶ ≈ 0,67.
+- **sondage9, « Cent pièces, cent résultats »** (`echantillons`) : quarante échantillons, la
+  fourchette 0,5 ± 1/√n, à 0,01 près pour 10 000 lancers ; la taille pour 0,02 (au moins 2 500,
+  le défi refuse 2 000) ; 0,03 pour 1 000 personnes ; le piège : 58 faces sur 100 ne prouvent
+  pas qu'une pièce est truquée.
+- **python7, « La liste »** (`python`, modes `liste` et `boucle`) : classe[2] est 'Chloé', les
+  indices partent de 0 ; classe[5] répond IndexError, jusqu'à un append ; le dernier indice
+  est len(classe) − 1 ; le piège : classe[len(classe)] n'existe pas.
+- **python12, « Le dé dans la machine »** (`de`) : randint(1, 6) mille fois, 179, 169 puis 164
+  six aux trois exécutions, autour de 1 000 ÷ 6 ≈ 167 ; l'écart sous un point à 5 000
+  lancers ; 6 000 dés donnent environ 1 000 six ; le piège : aucun six sur 10 lancers arrive
+  une fois sur six environ, (5/6)¹⁰ ≈ 0,16.
+
+Les lancers de ces deux mondes du hasard sont tirés d'une graine (`suiteAuHasard`) : les
+nombres que citent les fiches sont ceux que l'enfant verra, et `mondes.test.js` les vérifie.
+Ce sont aussi les premières étapes de seconde sur les Formes qui se jouent plus loin que
+les premières du sentier : tresor7 suit tresor2, sans les étapes 3 à 6 du collège.
+
+Chaque étape a un défi d'atelier au moins, un calcul ou un choix, et son troisième défi est
+le piège. Chaque « À refaire chez toi » se fait avec du matériel de maison (`materiel.js`).
+Sur une île qui mêle les niveaux, la porte mène à la prochaine étape qui se joue : après
+robot5 (primaire), c'est robot11 (seconde), les étapes 6 à 10 n'ayant pas encore de fiche.
+
+Dans la mécanique, une seule chose change : `moule.js` tient une troisième liste,
+`FICHES_DU_LYCEE`, sur le modèle de `FICHES_DU_COLLEGE`. Une carte du lycée ne rend pas
+l'étape jouable ; il faut que l'étape soit inscrite dans cette liste et que sa fiche soit
+écrite. `contenus.test.js` exige qu'une fiche du lycée ait au moins une figure atelier et
+un défi atelier. La porte écrit « · lycée » comme elle écrit « · collège ».

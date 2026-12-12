@@ -8,7 +8,7 @@ const PHYSIQUE = {
     etapes: [["Qui bouge, au juste ?", "le mouvement dépend de celui qui regarde", "P"], ["Image par image", "la vitesse, lue sur des positions successives", "P"], ["Le marteau et la plume", "sans air, tout tombe ensemble", "P"],
       ["Un, trois, cinq, sept", "la distance de chute grandit comme le carré du temps", "C"], ["La pente qui ralentit le temps", "le plan incliné de Galilée", "C"], ["De plus en plus vite", "l'accélération", "L"],
       ["Le boulet et le mât", "avancer n'empêche pas de tomber", "C"], ["La courbe du jet d'eau", "la trajectoire parabolique", "L"], ["Le singe et le chasseur", "la balle et la cible tombent ensemble", "L"],
-      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"]],
+      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"], ["La flèche de la vitesse", "le vecteur vitesse et sa variation", "L"]],
     cartes: [
       { t: "Le marteau et la plume", c: "Comparer deux chutes sans air",
         f: `<path class="g" d="M-4 164H324V204H-4Z"/><rect class="w" x="96" y="56" width="9" height="46"/><rect class="g" x="80" y="42" width="41" height="18" rx="3"/><path class="o" d="M220 44Q242 72 220 102Q198 72 220 44Z"/><path class="t" d="M220 44V112"/>` +
@@ -98,7 +98,7 @@ const PHYSIQUE = {
     etapes: [["Tiède, c'est combien ?", "repérer une température", "P"], ["Le rail trop long", "la dilatation", "P"], ["L'eau qui refuse de chauffer", "les paliers de changement d'état", "P"], ["Le mélange", "l'équilibre thermique", "P"],
       ["La cuillère brûlante", "conduction, convection, rayonnement", "C"], ["Le sable et la mer", "la capacité thermique", "C"], ["Les grains qui gigotent", "la température est une agitation", "C"], ["Le froid a un fond", "le zéro absolu", "C"],
       ["Le fouet qui chauffe l'eau", "le travail devient chaleur", "L"], ["Le ballon dans le congélateur", "la loi des gaz parfaits", "L"], ["Rien ne se perd, tout s'éparpille", "le premier principe, et ce qui ne revient pas", "L"],
-      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"]],
+      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"]],
     cartes: [
       { t: "L'eau qui refuse de chauffer", c: "Lire un palier de changement d'état",
         f: `<path class="e" d="M40 16V170H304"/><path class="a" d="M40 122L49 110H119L207 50H296"/>` + F.car(64, 122, 2, 1, 22, "b") + T(86, 98, "0 °C", "s") + T(252, 38, "100 °C", "s") + T(172, 192, "temps de chauffe", "s"),
@@ -118,7 +118,8 @@ const PHYSIQUE = {
     fais: ["mini", "Un petit jeu nouveau, l'établi de circuits. Construit une fois, il sert onze étapes."],
     etapes: [["La boucle", "le circuit fermé", "P"], ["Ça passe ou ça ne passe pas", "conducteurs et isolants", "P"], ["La guirlande de Noël", "série et dérivation", "P"], ["Le débit", "l'intensité du courant", "C"],
       ["La hauteur de chute", "la tension", "C"], ["Le frein", "la résistance et la loi d'Ohm", "C"], ["La facture", "puissance et énergie électriques", "C"], ["Le fil qui chauffe", "l'effet Joule", "C"],
-      ["Le citron", "une pile : deux métaux et un acide", "C"], ["Le réservoir qui se vide", "le condensateur et sa décharge", "L"], ["Le capteur", "le pont diviseur et les capteurs", "L"]],
+      ["Le citron", "une pile : deux métaux et un acide", "C"], ["Le réservoir qui se vide", "le condensateur et sa décharge", "L"], ["Le capteur", "le pont diviseur et les capteurs", "L"],
+      ["Ce qui entre ressort", "les lois des nœuds et des mailles", "L"], ["La carte d'identité du dipôle", "la caractéristique tension-courant", "L"]],
     cartes: [
       { t: "La guirlande de Noël", c: "Distinguer série et dérivation",
         f: `<path class="e" d="M20 80V40H140V130H20V92M8 80h24M13 92h14M180 80V40H286V130H180V92M168 80h24M173 92h14M215 40V130M250 40V130"/>` + F.ronds([[50, 40], [110, 40]], 11, "w") + F.ronds([[80, 40], [250, 85]], 11, "g") + F.ronds([[215, 85], [286, 85]], 11, "o") +
@@ -160,7 +161,7 @@ const PHYSIQUE = {
     etapes: [["Le théâtre d'ombres", "la lumière va en ligne droite", "P"], ["Le billard", "la réflexion", "P"], ["La paille cassée", "la réfraction", "P"], ["Sept couleurs dans le blanc", "la dispersion et le spectre", "P"],
       ["Rouge plus vert", "additionner des lumières colorées", "P"], ["Le verre qui rassemble", "la lentille convergente et son foyer", "C"], ["L'image à l'envers", "construire une image", "C"], ["Huit minutes de retard", "la vitesse de la lumière", "C"],
       ["La loi du verre", "la loi de Snell-Descartes", "L"], ["Le rayon prisonnier", "la réflexion totale et la fibre optique", "L"], ["Le code-barres des étoiles", "les spectres de raies", "L"], ["La sirène qui passe", "l'effet Doppler", "L"],
-      ["La lunette", "la lunette astronomique", "L"]],
+      ["La lunette", "la lunette astronomique", "L"], ["L'œil, un appareil photo", "l'œil : une lentille, un diaphragme, un écran", "L"]],
     cartes: [
       { t: "La paille cassée", c: "Voir un rayon changer de direction",
         f: `<rect class="b" x="92" y="82" width="136" height="88"/><path class="e" d="M92 30V170H228V30"/><path class="a" d="M208 8L178 82M152 82L104 164"/>` + T(274, 60, "air", "s") + T(274, 134, "eau", "s"),
@@ -173,6 +174,17 @@ const PHYSIQUE = {
         p: "Newton en a compté sept, pour faire comme les sept notes de la gamme. L'indigo est là pour faire le compte." },
     ], hp: [["geoopt/refr.html", "la réfraction"], ["geoopt/mirray.html", "les rayons sur un miroir"], ["geoopt/lenscon.html", "la carte des lentilles"], ["geoopt/raydiag.html", "les tracés de rayons"], ["geoopt/prism.html", "le prisme"],
       ["atmos/rainbowcon.html", "la carte de l'arc-en-ciel"], ["vision/colcon.html", "la carte de la couleur"]] },
+
+  // Une île de la seconde (12 décembre 2026) : le son n'avait pas d'île, et le programme de seconde lui
+  // consacre un chapitre entier. Pas encore de carte : « preparee » la garde sur la carte du jeu.
+  tambour: { nom: "Le tambour", arch: "ondes", sym: "dB", sous: "Le son", preparee: true,
+    idee: "Un son, c'est quelque chose qui tremble et de l'air qui porte le tremblement. Avec un micro et un écran, on voit la vague du son, on la chronomètre, on la compare. La corde de la vague chante déjà ; ici on mesure.",
+    jeu: "Un studio de poche : un micro, un écran qui dessine la vague, un diapason, une sirène. On frappe, on parle, on siffle, et l'écran montre la période, la hauteur, la force et le timbre.",
+    fais: ["atelier", "Un atelier avec un micro et un oscilloscope dessiné : le vrai micro du téléphone peut servir."],
+    etapes: [["Le riz qui saute", "le son est une vibration", "C"], ["Le tic-tac", "un signal périodique : période et fréquence", "L"], ["Le coup de pistolet", "mesurer la vitesse du son", "L"],
+      ["Le mur du bruit", "le niveau sonore en décibels", "L"], ["La même note, deux voix", "le timbre et le spectre", "L"],
+      ["L'écho de la falaise", "le son rebondit : l'écho et le sonar", "C"], ["Ce que l'oreille n'entend pas", "de 20 à 20 000 hertz : infrasons et ultrasons", "L"]],
+    cartes: [], hp: [["Sound/sound.html", "le son"], ["Sound/db.html", "les décibels"], ["Sound/souspe.html", "la vitesse du son"], ["Sound/timbre.html", "le timbre"]] },
 
   grains: { nom: "Les grains de lumière", arch: "ondes", sym: "hν", sous: "Quantique et relativité, en horizon",
     idee: "Ici la carte prévient : terrain étrange. La lumière arrive par grains, les atomes ont des marches, et le temps ne coule pas pareil pour tout le monde. Sept étapes de lycée, pour savoir que ça existe.",

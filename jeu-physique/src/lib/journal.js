@@ -71,6 +71,10 @@ import {
   estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
 } from "../../../commun/journal.js";
 
+// Une sorte de fait de plus, écrite par le jeu depuis le 14 décembre 2026 : une série de
+// l'Olympiade finie. « sur » porte le domaine et le score : « vecteurs:7/10 ».
+export const SERIE_OLYMPIADE = "serie-olympiade";
+
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
   estUnInstant, estUnFait, depuisLeDernierEffacement,
@@ -289,6 +293,14 @@ export function faitsDUneTraversee(faits, etape, contexte) {
       && fait.quand.slice(0, 10) === jour,
   );
   return dejaNote ? [] : [nouveauFait(ETAPE_TRAVERSEE, etape, contexte)];
+}
+
+/**
+ * Le joueur finit une série de l'Olympiade (14 décembre 2026). Chaque série compte : rien
+ * n'est dédoublonné. Reçoit : le domaine (« vecteurs »), les justes, le total, le contexte.
+ */
+export function faitsDUneSerie(faits, domaine, justes, total, contexte) {
+  return [nouveauFait(SERIE_OLYMPIADE, `${domaine}:${justes}/${total}`, contexte)];
 }
 
 /**

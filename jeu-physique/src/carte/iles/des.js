@@ -1,5 +1,6 @@
 // ÎLE « LES DÉS » : sur la carte, le résumé et le pictogramme des étapes qui se jouent : les
-// quatre du primaire et, depuis le 6 décembre 2026, les deux du collège qui ont leur fiche.
+// quatre du primaire, depuis le 6 décembre 2026 les deux du collège qui ont leur fiche, et
+// depuis le 9 décembre une de la seconde (11, à l'atelier du hasard).
 // Le résumé pose la scène de la fiche (contenus/des.js) et sa question, sans la réponse.
 export const RESUMES = {
   des1: "Dans un sac, neuf billes rouges et une seule bleue. Tu pioches les yeux fermés. Es-tu sûr de tomber sur une rouge ? Et une bille verte, peut-elle sortir ?",
@@ -9,6 +10,8 @@ export const RESUMES = {
   // Le collège (6 décembre 2026).
   des5: "Tu lances une pièce trois fois de suite. À chaque lancer, le chemin se sépare en deux branches : pile ou face. Dessine tous les chemins. Sur combien d'entre eux vois-tu exactement deux fois pile ?",
   des6: "La pièce vient de tomber cinq fois de suite sur pile. Ton voisin jure que face « doit sortir » au prochain lancer. Parie avec lui, puis lance mille séries pour voir. La pièce se souvient-elle de ce qu'elle a fait ?",
+  // La seconde (9 décembre 2026), à l'atelier.
+  des11: "Un dé. « Obtenir un nombre pair » et « obtenir plus de 4 » sont deux événements. Combien de faces réussissent l'un ou l'autre ? Compte les faces paires, ajoute les faces au-dessus de 4 : tu trouves 5, mais il n'y en a que 4. Où est passée la face en trop ?",
 };
 
 export const PICTOS = {
@@ -24,4 +27,6 @@ export const PICTOS = {
   des5: '<circle class="e" cx="3.5" cy="12" r="2"/><path class="t" d="M3.5 12 11 6M3.5 12 11 18"/><path class="t" d="M11 6l7-3.5M11 6l7 3M11 18l7-3M11 18l7 3.5"/><circle class="p" cx="19.5" cy="2.5" r="1.8"/><circle class="p" cx="19.5" cy="9" r="1.8"/><circle class="p" cx="19.5" cy="15" r="1.8"/><circle class="p" cx="19.5" cy="21.5" r="1.8"/>',
   // Une pièce qui tourne en l'air, et une posée.
   des6: '<ellipse class="c" cx="12" cy="18.5" rx="8" ry="3"/><circle class="p" cx="12" cy="8" r="5.5"/><path class="t" d="M4 4q-2.5 4 0 8M20 4q2.5 4 0 8"/>',
+  // Les deux ronds qui se chevauchent, et un dé dans la part commune.
+  des11: '<circle class="t" cx="8.5" cy="12" r="7"/><circle class="t" cx="15.5" cy="12" r="7"/><rect class="p" x="9.5" y="9" width="5" height="6" rx="1.2"/><circle class="c" cx="12" cy="10.7" r="0.9"/><circle class="c" cx="12" cy="13.3" r="0.9"/>',
 };

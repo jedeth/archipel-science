@@ -1,6 +1,7 @@
 /*
   ÎLE « LE ROBOT » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  (Les étapes 11 et 12, de la seconde, se jouent depuis le 8 décembre 2026 : leur résumé est dans robot.js.)
 */
 export const RESUMES = {
   // Étape 6, « Ranger les cartes »

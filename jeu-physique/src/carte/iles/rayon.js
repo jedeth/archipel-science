@@ -1,4 +1,4 @@
-// ÎLE « LE RAYON » : sur la carte, le résumé et le pictogramme des étapes du primaire.
+// ÎLE « LE RAYON » : sur la carte, le résumé et le pictogramme des étapes du primaire et du collège.
 // Le résumé pose la scène de la fiche (contenus/rayon.js) et sa question, sans la réponse.
 export const RESUMES = {
   rayon1: "Le soir, une lampe de poche éclaire le mur. Tu mets ta main entre les deux : son ombre apparaît sur le mur. Tu approches ta main de la lampe, sans rien bouger d'autre. Que fait l'ombre ?",
@@ -6,6 +6,9 @@ export const RESUMES = {
   rayon3: "Une paille trempe dans un récipient plein d'eau. Vue d'en haut, un peu de côté, elle a l'air cassée en deux, juste à la surface de l'eau. Que lui est-il arrivé ?",
   rayon4: "Dans une pièce sombre, un fin rayon de lumière blanche traverse un prisme, un bloc de verre taillé en triangle. De l'autre côté, il y a un mur blanc. Que voit-on sur le mur ?",
   rayon5: "Dans le noir, deux lampes de poche éclairent un mur blanc. L'une fait une tache rouge, l'autre une tache verte. De quelle couleur est le mur, là où les deux taches se recouvrent ?",
+  rayon6: "Des rayons bien parallèles arrivent sur un verre bombé. À la sortie, ils se serrent et se croisent tous au même endroit. Où se trouve ce point de rendez-vous ? Glisse l'écran pour l'attraper, puis change de verre.",
+  rayon7: "Une flèche lumineuse, une loupe, un écran. Sur l'écran, la flèche apparaît nette, mais la tête en bas. Peux-tu prévoir où elle se forme et quelle taille elle aura ? Deux rayons bien choisis suffisent pour la dessiner.",
+  rayon8: "Tu allumes la lampe, et la pièce s'éclaire aussitôt, semble-t-il. Pourtant la lumière du Soleil met environ huit minutes pour arriver jusqu'à nous. À quelle allure voyage-t-elle donc ? Fais le calcul avec la distance du Soleil.",
 };
 
 export const PICTOS = {
@@ -19,4 +22,10 @@ export const PICTOS = {
   rayon4: '<path class="c" d="M12 4l8 15h-16Z"/><path class="t" d="M2 14l6.5-2"/><path class="t" d="M16 11.5l6-1.5M16.5 12.5l5.5 1.5M17 13.5l5 4.5"/>',
   // Deux taches de lumière qui se recouvrent.
   rayon5: '<circle class="p" cx="9" cy="12" r="6.5"/><circle class="t" cx="15" cy="12" r="6.5"/>',
+  // Des rayons parallèles qui se rassemblent au foyer.
+  rayon6: '<path class="t" d="M1 6h8l12 6M1 18h8l12-6M1 12h20"/><path class="c" d="M9 3Q12 12 9 21Q6 12 9 3Z"/>',
+  // Une flèche et son image renversée, de part et d'autre d'une lentille.
+  rayon7: '<path class="t" d="M1 12h22"/><path class="p" d="M4 12V4l-2 3M4 4l2 3"/><path class="c" d="M12 4Q14.5 12 12 20Q9.5 12 12 4Z"/><path class="t" d="M20 12v7"/>',
+  // Le Soleil et la Terre, et la lumière en route entre les deux.
+  rayon8: '<circle class="p" cx="4" cy="12" r="3.5"/><path class="t" d="M9 12h3M14 12h3"/><circle class="c" cx="21" cy="12" r="2"/>',
 };

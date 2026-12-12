@@ -120,6 +120,18 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 7",
         titre: "Moins par moins",
         resume: "Un film montre un ascenseur qui descend. Passe le film à l'envers : que fait l'ascenseur ? Avec des trajets et des films, cherche le signe d'un produit."
+      },
+      {
+        id: "zero8",
+        numero: "Étape 8",
+        titre: "Entre deux crochets",
+        resume: "Le thermostat accepte toutes les températures de 18 à 22 °C, bornes comprises. Comment écrire d'un coup tous ces nombres, décimales incluses, sans en oublier un ? Deux crochets suffisent, à condition de savoir dans quel sens les tourner."
+      },
+      {
+        id: "zero9",
+        numero: "Étape 9",
+        titre: "La distance, sans le signe",
+        resume: "Sur la droite graduée, −7 et 7 sont tous deux à 7 pas du zéro : la distance ignore le signe. Quels nombres sont à moins de 2 pas de 5 ? Et à moins de 2 pas de −5 ? Cherche une écriture qui dise une distance sans savoir d'avance de quel côté on est."
       }
     ],
   },
@@ -174,6 +186,12 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "La droite qui passe par zéro",
         resume: "Place sur un graphique le prix de 1, 2, 3 et 5 kg de pommes. Les points s'alignent, et la ligne passe par un point bien précis. Cherche pourquoi, et ce que sa pente raconte."
+      },
+      {
+        id: "recette9",
+        numero: "Étape 9",
+        titre: "Le chemin du retour",
+        resume: "Un jean augmente de 25 %, puis le vendeur promet une remise qui ramène au prix de départ. Il propose 25 % : est-ce le bon chiffre ? Trouve par quel nombre on multiplie pour monter, puis par lequel il faut multiplier pour redescendre exactement."
       }
     ],
   },
@@ -336,6 +354,12 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "L'escargot",
         resume: "Un triangle rectangle, puis un autre posé sur le premier, puis un autre encore : la figure s'enroule comme une coquille. Avec une règle et une équerre, construis des longueurs qu'aucune graduation ne donne."
+      },
+      {
+        id: "racine9",
+        numero: "Étape 9",
+        titre: "Un tiers n'a pas de virgule",
+        resume: "Un tiers, c'est 0,333… et ça ne s'arrête jamais : aucun nombre à virgule ne vaut exactement un tiers. Pourtant un quart, lui, s'écrit 0,25. Range les nombres en familles emboîtées, des entiers jusqu'à √2 : où chacun s'arrête-t-il ?"
       }
     ],
   },

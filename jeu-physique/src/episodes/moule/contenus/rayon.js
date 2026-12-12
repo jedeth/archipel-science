@@ -1,12 +1,18 @@
 /*
-  ÎLE « LE RAYON » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ====================================================
+  ÎLE « LE RAYON » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     rayon1 « Le théâtre d'ombres »         : comprendre comment se forme une ombre ;
     rayon2 « Le billard »                  : prévoir où repart un rayon sur un miroir ;
     rayon3 « La paille cassée »            : voir un rayon changer de direction ;
     rayon4 « Sept couleurs dans le blanc » : décomposer la lumière blanche ;
     rayon5 « Rouge plus vert »             : mélanger des lumières colorées.
+  Et trois étapes du collège (10 décembre 2026), jouées dans l'ATELIER DE L'OPTIQUE (ATELIER.md
+  § 3 septies, src/ateliers/mondes/optique.js) :
+    rayon6 « Le verre qui rassemble »      : la lentille convergente et son foyer (l'écran qu'on glisse) ;
+    rayon7 « L'image à l'envers »          : construire une image avec deux rayons (la bougie qu'on glisse) ;
+    rayon8 « Huit minutes de retard »      : la vitesse de la lumière (le voyage qu'on allonge).
+  Les étapes 9 à 13 sont du lycée : pas de fiche.
 
   Le fil de l'île : la lumière va tout droit, et on la suit en traçant un trait, le rayon.
   Elle ne quitte la ligne droite que pour rebondir (le miroir), tourner (l'eau) ou
@@ -125,6 +131,22 @@ function deuxTaches(milieu, alt) {
       ${milieu === "c" ? `<text class="gras" x="150" y="95" text-anchor="middle">?</text>` : ""}`,
   };
 }
+
+// ---- L'atelier de l'optique (rayon6 à rayon8) -------------------------------------------
+// Un curseur qu'on traîne (l'écran, la bougie, le voyage), un compteur qui écrit les mesures :
+// voir ATELIER.md § 3 septies et src/ateliers/mondes/optique.js (« monde: "optique" »).
+function banc({ optique, curseur, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "optique", vue: [320, 280], optique, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+// L'écran de papier (rayon6) part à 11,5 cm de la lentille ; la bougie (rayon7) à 12 cm ; le voyage (rayon8) à 1 000 km.
+const ECRAN = { id: "e", forme: "disque", x: 215, y: 236, r: 10, classe: "p", nom: "l'écran" };
+const LENTILLES = { cle: "lentille", nom: "La lentille" };
+const BOUGIE = { id: "b", forme: "disque", x: 50, y: 162, r: 10, classe: "p", nom: "la bougie" };
+const VOYAGE = { id: "v", forme: "disque", x: 44, y: 194, r: 10, classe: "p", nom: "le voyage" };
+const MESSAGERS = { cle: "messager", nom: "Qui voyage" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -669,6 +691,261 @@ export const ETAPES = {
       { mot: "Rouge, vert, bleu", texte: "Les trois lumières avec lesquelles un écran fabrique toutes les couleurs." },
       { mot: "Ajouter des lumières", texte: "Rouge et vert ensemble donnent du jaune. Rouge, vert et bleu ensemble donnent du blanc." },
       { mot: "Lumière n'est pas peinture", texte: "Des peintures mélangées donnent une couleur plus sombre. Des lumières ajoutées donnent une couleur plus claire." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier de l'optique
+  // =====================================================================================
+  rayon6: {
+    accroche: [
+      "Des rayons de soleil bien parallèles traversent une loupe, un verre bombé au milieu.",
+      "Derrière, sur une feuille, une tache de lumière change de taille quand on éloigne la feuille.",
+      "Existe-t-il un endroit où toute la lumière se rassemble ?",
+    ],
+    figure: banc({ optique: { mode: "foyer" }, curseur: ECRAN, alt: "À gauche, le Soleil et cinq rayons parallèles ; au milieu, une lentille bombée ; à droite, un écran de papier qu'on glisse sur un rail gradué en centimètres." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : un point, toujours à la même distance" },
+        { id: "b", texte: "Non : la tache rétrécit sans fin" },
+        { id: "c", texte: "Oui, mais il dépend de la force du soleil" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Les rayons parallèles se croisent tous en un même point, toujours au même endroit pour une lentille donnée. Glisse l'écran pour l'attraper.",
+        b: "Elle rétrécit jusqu'à un point, puis grandit de nouveau : les rayons se croisent et se séparent. Glisse l'écran pour trouver ce point.",
+        c: "Soleil fort ou pâle, les rayons se croisent au même endroit : c'est la forme du verre qui le décide. Glisse l'écran pour le trouver.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Glisser l'écran",
+        figure: banc({ optique: { mode: "foyer" }, curseur: ECRAN, alt: "Le banc. Quand l'écran s'approche de la lentille, la tache jaune rétrécit jusqu'à un point qui noircit le papier, puis grandit de nouveau." }),
+        texte: "Approche l'écran : la tache rétrécit jusqu'à un point brûlant, à 5 cm de la lentille, où le papier noircit. C'est le foyer : les rayons arrivés parallèles s'y croisent tous. Sa distance à la lentille s'appelle la distance focale. Au-delà, ils se séparent.",
+      },
+      {
+        bouton: "Changer de verre",
+        figure: banc({ optique: { mode: "foyer" }, curseur: ECRAN, reglages: [LENTILLES], alt: "Le banc, avec un réglage : une lentille très bombée, peu bombée, ou une vitre plate qui laisse les rayons parallèles." }),
+        texte: "Moins bombée, la lentille rassemble plus loin : son foyer est à 12,5 cm. Une vitre, plate, ne rassemble rien. Plus une lentille est bombée, plus son foyer est près. Sa puissance se compte en dioptries : 1 divisé par la distance focale en mètres, 20 pour 5 cm.",
+      },
+    ],
+    aRefaire: "Dans une pièce, tiens une loupe entre la fenêtre et une feuille blanche, et éloigne-la peu à peu de la feuille : l'image de la fenêtre apparaît, nette et la tête en bas. Mesure la distance de la loupe à la feuille : c'est presque sa distance focale.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec la lentille peu bombée, amène l'écran au foyer : le papier doit noircir.",
+        figure: banc({
+          optique: { mode: "foyer" }, curseur: ECRAN, reglages: [LENTILLES],
+          objectif: { corps: "e", mode: "arreter", reglages: { lentille: 8 }, mesure: { cle: "tache", max: 0.25 } },
+          alt: "Le banc, l'écran sur son rail et le réglage des lentilles.",
+        }),
+        reussi: "Oui : à 12,5 cm, toute la lumière passe par un point. Une lentille moins bombée rassemble aussi bien la lumière, mais plus loin.",
+        rate: "Choisis « peu bombée », puis glisse l'écran jusqu'à ce que la tache devienne un point.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une loupe a une puissance de 10 dioptries. À quelle distance d'elle est son foyer, en centimètres ?",
+        attendu: 10,
+        unite: "cm",
+        reussi: "Oui : la distance focale, c'est 1 divisé par la puissance, en mètres : 1 ÷ 10 = 0,1 m, soit 10 cm.",
+        rate: "La distance focale, en mètres, c'est 1 divisé par le nombre de dioptries. Puis passe aux centimètres.",
+        indices: {
+          "0.1": "C'est juste, en mètres. En centimètres : 0,1 m = 10 cm.",
+          "100": "Tu as multiplié. La distance focale, c'est 1 divisé par la puissance : 1 ÷ 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On cache la moitié du haut d'une loupe avec un carton. Sur l'écran posé au foyer, que devient le point de lumière ?",
+        reponses: [
+          { id: "a", texte: "On n'en voit plus que la moitié" },
+          { id: "b", texte: "C'est toujours un point, moins brillant" },
+          { id: "c", texte: "Il disparaît" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Chaque morceau de la lentille envoie ses rayons au même foyer. La moitié du bas suffit à faire le point entier ; il reçoit seulement deux fois moins de lumière.",
+          b: "Oui. Tous les rayons parallèles, d'où qu'ils traversent la lentille, passent par le foyer. Avec la moitié cachée, le point est entier, simplement moins brillant.",
+          c: "La moitié du bas laisse toujours passer ses rayons, et ils vont tous au foyer : le point reste là, moins brillant.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La lentille convergente", texte: "Un verre plus épais au milieu qu'au bord : il fait tourner les rayons vers l'axe, et les rassemble." },
+      { mot: "Le foyer", texte: "Le point où se croisent les rayons arrivés parallèles. Sa distance à la lentille est la distance focale : quelques centimètres pour une loupe." },
+      { mot: "Jamais vers le Soleil", texte: "Au foyer, la lumière du Soleil enflamme un papier. L'œil a lui aussi une lentille : ne regarde jamais le Soleil à travers une loupe ou des jumelles." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  rayon7: {
+    accroche: [
+      "Une bougie, une loupe, un écran. Sur l'écran, la flamme apparaît, nette, mais la tête en bas.",
+      "Approche la bougie de la loupe : l'image s'éloigne et grandit, puis disparaît.",
+      "Peut-on prévoir où elle se forme, et quelle taille elle aura ?",
+    ],
+    figure: banc({ optique: { mode: "image" }, curseur: BOUGIE, alt: "Une bougie en forme de flèche orange, devant une lentille et ses deux foyers F et F′. Deux rayons partent de la flamme ; de l'autre côté, ils se croisent sur l'image renversée." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, avec deux rayons bien choisis" },
+        { id: "b", texte: "Non : il faut chercher avec l'écran" },
+        { id: "c", texte: "Oui : l'image est toujours au foyer" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Deux rayons suffisent, et on sait d'avance où ils vont. Leur croisement donne l'image. Regarde-les se croiser.",
+        b: "On peut chercher, mais on peut aussi prévoir : deux rayons bien choisis, dont on connaît le trajet, se croisent sur l'image. Regarde-les.",
+        c: "Le foyer, c'est pour un objet très lointain. Une bougie proche donne son image plus loin que le foyer, et elle bouge avec elle. Regarde les deux rayons.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer deux rayons",
+        figure: banc({ optique: { mode: "image" }, curseur: BOUGIE, alt: "La bougie à 12 cm de la lentille. Un rayon traverse le centre sans dévier, l'autre arrive parallèle à l'axe et ressort par F′ ; ils se croisent sur une image renversée, plus petite." }),
+        texte: "Celui qui passe par le centre de la lentille ne dévie pas. Celui qui arrive parallèle à l'axe ressort par le foyer F′. Là où ils se croisent, il y a l'image de la flamme : renversée, à 6 cm derrière la lentille, deux fois plus petite.",
+      },
+      {
+        bouton: "Approcher la bougie",
+        figure: banc({ optique: { mode: "image" }, curseur: BOUGIE, alt: "La même construction. Quand la bougie s'approche du foyer F, l'image s'éloigne et grandit, toujours renversée." }),
+        texte: "Approche la bougie : l'image recule et grandit. À 8 cm, deux fois la distance focale, elle a la même taille que la bougie ; à 6 cm, elle est deux fois plus grande, à 12 cm. Au foyer, à 4 cm, les rayons ressortent parallèles : plus d'image du tout.",
+      },
+      {
+        bouton: "Faire une loupe",
+        figure: banc({ optique: { mode: "image" }, curseur: { ...BOUGIE, x: 150 }, alt: "La bougie plus près que le foyer. Les rayons s'écartent en sortant ; leurs prolongements, en pointillés, se croisent sur une image droite et agrandie, du côté de la bougie." }),
+        texte: "Plus près que le foyer, les rayons s'écartent en sortant : ils ne se croisent plus. Mais l'œil les prolonge en arrière, et voit une image droite et agrandie, du côté de la bougie : c'est la loupe.",
+      },
+    ],
+    aRefaire: "Regarde une phrase d'un journal à travers une loupe tenue tout près de la feuille, puis éloigne peu à peu la loupe de la feuille, ton œil restant à 30 cm : les lettres grandissent, deviennent floues, puis réapparaissent… la tête en bas.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Place la bougie pour que son image soit renversée, et deux fois plus grande qu'elle. Lâche-la au bon endroit.",
+        figure: banc({
+          optique: { mode: "image" }, curseur: BOUGIE,
+          objectif: { corps: "b", mode: "arreter", mesure: { cle: "grandissement", min: -2.05, max: -1.95 } },
+          alt: "La lentille, ses foyers, la bougie qu'on glisse sur l'axe et les deux rayons.",
+        }),
+        reussi: "Oui : à 6 cm de la lentille, entre le foyer et deux fois la distance focale. L'image se forme à 12 cm, deux fois plus loin, deux fois plus grande : c'est le principe du projecteur.",
+        rate: "L'image grandit quand la bougie s'approche du foyer F, sans le dépasser. Cherche entre 4 et 8 cm de la lentille.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une lentille a une distance focale de 4 cm. À quelle distance d'elle faut-il poser la bougie pour que son image ait exactement sa taille ?",
+        attendu: 8,
+        unite: "cm",
+        reussi: "Oui : à deux fois la distance focale, 8 cm, l'image se forme à 8 cm de l'autre côté, renversée, de la même taille.",
+        rate: "L'image a la même taille que l'objet quand ils sont à la même distance de la lentille, chacun d'un côté : à deux fois la distance focale.",
+        indices: {
+          "4": "Au foyer, il n'y a pas d'image du tout : les rayons ressortent parallèles. L'image de même taille est à deux fois la distance focale.",
+          "2": "Plus près que le foyer, c'est une loupe : l'image est droite et agrandie.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. L'image de la bougie est nette sur l'écran. On enlève l'écran. L'image…",
+        reponses: [
+          { id: "a", texte: "disparaît : elle était sur l'écran" },
+          { id: "b", texte: "est toujours là, dans l'air" },
+          { id: "c", texte: "se colle sur le mur du fond" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les rayons continuent de se croiser au même endroit, écran ou pas. L'écran ne fabriquait pas l'image : il la renvoyait vers nos yeux.",
+          b: "Oui : les rayons se croisent toujours au même endroit. Un œil placé plus loin, dans leur direction, verrait l'image flotter dans l'air. L'écran ne servait qu'à la renvoyer partout.",
+          c: "Sur le mur du fond, plus loin, les rayons se sont déjà séparés : ce serait flou. L'image nette reste dans l'air, là où ils se croisent.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Construire une image", texte: "Deux rayons : celui qui passe par le centre ne dévie pas ; celui qui arrive parallèle à l'axe ressort par le foyer. L'image est là où ils se croisent." },
+      { mot: "Renversée ou droite", texte: "Au-delà du foyer, l'image est renversée, et un écran peut la recueillir. En deçà, c'est la loupe : une image droite et agrandie, que seul l'œil voit." },
+      { mot: "L'œil", texte: "Une lentille, le cristallin, et un écran, la rétine : l'image du monde s'y forme renversée. Le cerveau la redresse sans jamais s'en vanter." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  rayon8: {
+    accroche: [
+      "Tu allumes la lampe, et la pièce s'éclaire aussitôt, semble-t-il.",
+      "Pourtant, la lumière du Soleil met environ huit minutes pour arriver jusqu'à nous.",
+      "À quelle allure voyage-t-elle donc ?",
+    ],
+    figure: banc({ optique: { mode: "lumiere" }, curseur: VOYAGE, alt: "Dans le ciel noir, la Terre à gauche, puis la Lune, le Soleil et Jupiter le long d'une échelle de mille à un milliard de kilomètres. Un éclair part de la Terre jusqu'au curseur." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "300 000 km par seconde" },
+        { id: "b", texte: "300 000 km par heure" },
+        { id: "c", texte: "Mille kilomètres par seconde" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 300 000 km par seconde, sept fois le tour de la Terre pendant que tu dis « un ». Et pourtant, il lui faut huit minutes pour venir du Soleil.",
+        b: "À 300 000 km par heure, la lumière du Soleil mettrait trois semaines à nous arriver. C'est par seconde : 300 000 km chaque seconde.",
+        c: "À mille kilomètres par seconde, la lumière du Soleil mettrait près de deux jours. Elle va trois cents fois plus vite : 300 000 km par seconde.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Envoyer un éclair",
+        figure: banc({ optique: { mode: "lumiere" }, curseur: VOYAGE, alt: "L'échelle des distances. On pose le curseur sur la Lune, puis sur le Soleil ; l'éclair part de la Terre, et le compteur dit le temps du voyage." }),
+        texte: "Pose le voyage sur la Lune : l'éclair met 1,3 s. Sur le Soleil : 8 min 20 s. La lumière va à 300 000 km par seconde dans le vide, un peu moins dans l'eau ou le verre. Rien ne va plus vite qu'elle.",
+      },
+      {
+        bouton: "Comparer les voyageurs",
+        figure: banc({ optique: { mode: "lumiere" }, curseur: VOYAGE, reglages: [MESSAGERS], alt: "L'échelle des distances, avec un réglage : la lumière, une fusée ou un avion fait le voyage." }),
+        texte: "Une fusée à 11 km par seconde mettrait près de dix heures pour aller sur la Lune en ligne droite ; un avion, 18 jours, s'il pouvait voler dans le vide. Jusqu'au Soleil, l'avion mettrait 19 ans. La lumière, 8 minutes.",
+      },
+      {
+        bouton: "Regarder dans le passé",
+        figure: banc({ optique: { mode: "lumiere" }, curseur: { ...VOYAGE, x: 291 }, alt: "L'échelle des distances, le curseur sur Jupiter : l'éclair met 35 minutes." }),
+        texte: "Jupiter, au plus près : 35 minutes de voyage. L'étoile la plus proche après le Soleil : plus de 4 ans. Quand tu regardes le ciel, tu vois chaque astre tel qu'il était quand sa lumière est partie : regarder loin, c'est regarder dans le passé.",
+      },
+    ],
+    aRefaire: "Pendant un orage, compte les secondes entre l'éclair et le tonnerre. La lumière arrive presque aussitôt ; le son, lui, fait à peu près un kilomètre toutes les trois secondes. Divise ton compte par trois : c'est la distance de l'orage, en kilomètres.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve un voyage que la lumière fait en moins d'une seconde, mais en plus d'un dixième de seconde. Lâche le curseur là.",
+        figure: banc({
+          optique: { mode: "lumiere" }, curseur: VOYAGE,
+          objectif: { corps: "v", mode: "arreter", mesure: { cle: "temps", min: 0.1, max: 1 } },
+          alt: "L'échelle des distances, de la Terre à Jupiter, et le curseur du voyage.",
+        }),
+        reussi: "Oui : entre 30 000 et 300 000 km, la lumière met moins d'une seconde. Un tour de Terre en fait partie, 0,13 s. La Lune, elle, est juste trop loin : 1,3 s.",
+        rate: "En un dixième de seconde, la lumière fait 30 000 km ; en une seconde, 300 000. Cherche entre les deux, avant la Lune.",
+      },
+      {
+        type: "nombre",
+        consigne: "La lumière, à 300 000 km par seconde, met 500 secondes pour venir du Soleil. À combien de millions de kilomètres est le Soleil ?",
+        attendu: 150,
+        unite: "millions de km",
+        reussi: "Oui : 300 000 × 500 = 150 000 000 km, cent cinquante millions de kilomètres. C'est ainsi qu'on mesure les distances dans l'espace : en temps de lumière.",
+        rate: "La distance, c'est la vitesse multipliée par le temps : 300 000 km chaque seconde, pendant 500 secondes.",
+        indices: {
+          "150000000": "C'est juste, en kilomètres. La question demande des millions de kilomètres : 150.",
+          "600": "Tu as divisé 300 000 par 500. La distance, c'est la vitesse multipliée par le temps.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une étoile est à 100 années-lumière : sa lumière a voyagé cent ans pour arriver ici. Ce soir, tu la vois briller. Existe-t-elle encore ?",
+        reponses: [
+          { id: "a", texte: "Oui, puisque je la vois" },
+          { id: "b", texte: "On ne peut pas le savoir ce soir" },
+          { id: "c", texte: "Non : une étoile qu'on voit est déjà éteinte" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Tu vois la lumière qu'elle a envoyée il y a cent ans. Si elle s'était éteinte depuis, tu ne le saurais que dans des dizaines d'années.",
+          b: "Oui. Ce soir, tu la vois telle qu'elle était il y a cent ans. Si elle a changé depuis, la nouvelle est encore en route, à 300 000 km par seconde.",
+          c: "La plupart des étoiles vivent des milliards d'années : cent ans, ce n'est rien pour elles. Mais on ne peut pas le savoir ce soir : on la voit telle qu'elle était il y a cent ans.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La vitesse de la lumière", texte: "300 000 km par seconde dans le vide, un peu moins dans l'eau ou le verre. Rien ne va plus vite." },
+      { mot: "Regarder loin, c'est regarder avant", texte: "1,3 s pour la Lune, 8 min 20 s pour le Soleil, plus de 4 ans pour l'étoile la plus proche : on voit chaque astre tel qu'il était." },
+      { mot: "Plus vite que son ombre", texte: "Lucky Luke tire plus vite que son ombre, qui file à 300 000 km/s. Pour la battre, sa balle devrait partir avant qu'il ait appuyé." },
     ],
   },
 };

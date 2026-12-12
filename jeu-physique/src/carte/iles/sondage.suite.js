@@ -1,6 +1,7 @@
 /*
   ÎLE « LE SONDAGE » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  (L'étape 9, de la seconde, se joue depuis le 9 décembre 2026 : son résumé est dans sondage.js.)
 */
 export const RESUMES = {
   // Étape 6, « Serrés ou éparpillés »

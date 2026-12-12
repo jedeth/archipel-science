@@ -3,6 +3,9 @@
 Rédigé le 19 novembre 2026 par Claude, pour Jérôme, qui le lira hors ligne.
 État : **proposition, à valider par Jérôme**. Ce document ne contient aucun code et n'en autorise aucun. Il complète `CADRAGE.md`, `EPISODE-6-PENDULE.md`, `PARCOURS-OSCILLATEUR.md`, `CARTE.md`, `LIGNE-CHIMIE-EAU.md` et `PASTILLES-ETYMOLOGIQUES.md`.
 
+> **Note du 07/12/2026** : les épisodes 6a, 6b, 7a et 7b sont codés et en ligne (île « Le ressort ») ; les décisions listées ici n'ont pas toutes été tranchées par Jérôme. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ---
 
 ## Résumé en dix lignes

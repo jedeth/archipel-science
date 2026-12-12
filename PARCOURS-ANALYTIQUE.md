@@ -323,7 +323,7 @@ Cette île se fait avec les forces. La recette de l'île D ne la simplifierait p
 - `desolve(y''+2*y'+5*y=cos(2*x),y)` → `exp(-x)*(c_0*cos(2*x)+c_1*sin(2*x))+(cos(2*x)+4*sin(2*x))/17`
 - sans frottement, au rythme propre, départ au repos : `desolve([y''+y=cos(x),y(0)=0,y'(0)=0],y)`, puis `normal` → `1/2*x*sin(x)`
 
-**Trouvaille.** La réponse est la somme d'un mouvement qui s'éteint et d'un mouvement qui dure, au rythme de la poussée. L'amplitude passe par un maximum près de $\omega_0$ : avec $\alpha = 0{,}1$ kg/s, à $6{,}29$ rad/s, et elle vaut $6{,}3$ fois le déplacement obtenu en poussant très lentement. Sans frottement, elle grandit sans fin, comme $\tfrac12 t\sin t$. Noms : *régime transitoire*, *régime permanent*, *résonance*.
+**Trouvaille.** La réponse est la somme d'un mouvement qui s'éteint et d'un mouvement qui dure, au rythme de la poussée. L'amplitude passe par un maximum près de $\omega_0$ : avec $\alpha = 0{,}1$ kg/s, à $6{,}28$ rad/s, et elle vaut $6{,}3$ fois le déplacement obtenu en poussant très lentement. Sans frottement, elle grandit sans fin, comme $\tfrac12 t\sin t$. Noms : *régime transitoire*, *régime permanent*, *résonance*.
 
 **À dire.** Le maximum d'amplitude n'existe que si $\lambda < \omega_0/\sqrt2$. Et comme l'équation est linéaire, la réponse à deux poussées est la somme des deux réponses.
 

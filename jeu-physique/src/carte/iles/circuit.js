@@ -1,6 +1,6 @@
 /*
   ÎLE « LE CIRCUIT » — LES LIGNES DE LA CARTE
-  Les étapes du primaire : leur résumé et leur pictogramme (voir MOULE.md, § 5).
+  Les étapes du primaire et du collège : leur résumé et leur pictogramme (voir MOULE.md, § 5).
 */
 export const RESUMES = {
   // Étape 1, « La boucle »
@@ -9,6 +9,18 @@ export const RESUMES = {
   circuit2: "L'ampoule est éteinte : il reste un trou entre deux fils. Tu le bouches tour à tour avec une gomme, une règle en plastique et un trombone. Avec lequel l'ampoule s'allume-t-elle ?",
   // Étape 3, « La guirlande de Noël »
   circuit3: "Deux guirlandes à piles de trois ampoules. Dans l'une, les ampoules sont à la file sur un seul fil. Dans l'autre, chacune a ses propres fils. L'ampoule du milieu grille. Que deviennent les deux autres ?",
+  // Étape 4, « Le débit »
+  circuit4: "Imagine le fil comme un tuyau et le courant comme l'eau qui y coule. Dans une boucle avec une pile et une ampoule, passe-t-il autant de courant après l'ampoule qu'avant, ou en garde-t-elle une partie ? Parie, puis mesure aux deux endroits.",
+  // Étape 5, « La hauteur de chute »
+  circuit5: "Une pile allume faiblement ton ampoule. Deux piles mises bout à bout la font briller bien plus. Si le courant est de l'eau qui coule, que change-t-on en ajoutant une pile : le tuyau, la quantité d'eau, ou autre chose ?",
+  // Étape 6, « Le frein »
+  circuit6: "Pince un tuyau d'arrosage : l'eau coule moins. Dans ton circuit, une petite pièce pince le courant de la même façon. Ajoute une pile, puis ajoute un deuxième frein : comment le courant réagit-il à chaque fois ?",
+  // Étape 7, « La facture »
+  circuit7: "Sur chaque appareil de la maison, une étiquette porte un nombre suivi d'un W. Le four en affiche beaucoup, la lampe très peu. Mais la lampe reste allumée toute la soirée. Lequel des deux pèse le plus lourd sur la facture ?",
+  // Étape 8, « Le fil qui chauffe »
+  circuit8: "Dans une petite ampoule à filament, un fil très fin brille, brûlant. Les fils qui lui amènent le courant restent froids. Pourtant c'est le même courant qui traverse toute la boucle. Pourquoi chauffe-t-il l'un et pas les autres ?",
+  // Étape 9, « Le citron »
+  circuit9: "Un citron, un clou, un fil de cuivre. Plante-les dans le fruit sans qu'ils se touchent, relie-les à un appareil de mesure : l'aiguille bouge. Cela marche-t-il encore avec deux clous identiques ?",
 };
 
 export const PICTOS = {
@@ -18,4 +30,16 @@ export const PICTOS = {
   circuit2: '<path class="t" d="M5 8v9a3.5 3.5 0 0 0 7 0V6.5a2.5 2.5 0 0 0-5 0V16"/><rect class="p" x="15" y="11" width="6.5" height="10" rx="1.5"/>',
   // Un fil de guirlande et ses trois ampoules.
   circuit3: '<path class="t" d="M2 6q10 8 20 0"/><circle class="p" cx="6" cy="11.3" r="2.6"/><circle class="c" cx="12" cy="13" r="2.6"/><circle class="p" cx="18" cy="11.3" r="2.6"/>',
+  // Un ampèremètre sur son fil : un cadran rond, la lettre A.
+  circuit4: '<path class="t" d="M1 12h3M20 12h3"/><circle class="c" cx="12" cy="12" r="8"/><path class="t" d="M9 16l3-8 3 8M10.2 13.5h3.6"/>',
+  // Une marche qui descend, et une flèche qui tombe : la hauteur de chute.
+  circuit5: '<path class="t" d="M2 6h8v12h12"/><path class="t" d="M15 4v9M12 10l3 3 3-3"/>',
+  // Une résistance en zigzag sur un fil.
+  circuit6: '<path class="t" d="M1 12h4l2-5 3 10 3-10 3 10 2-5h5"/>',
+  // Un compteur électrique et son éclair.
+  circuit7: '<rect class="c" x="4" y="2.5" width="16" height="19" rx="2"/><path class="p" d="M13.5 5L8 13h4l-1.5 6L16 11h-4z"/>',
+  // Une ampoule à filament, le filament rouge.
+  circuit8: '<circle class="c" cx="12" cy="10" r="7.5"/><path class="t" d="M7.5 10.5l1.5-2.5 1.5 2.5 1.5-2.5 1.5 2.5 1.5-2.5 1.5 2.5"/><rect class="e" x="9.5" y="17.5" width="5" height="4" rx="1"/>',
+  // Un citron et ses deux métaux plantés.
+  circuit9: '<ellipse class="p" cx="12" cy="16" rx="10" ry="6"/><path class="t" d="M8 13V3M16 13V3"/>',
 };

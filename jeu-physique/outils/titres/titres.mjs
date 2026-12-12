@@ -1,8 +1,8 @@
 /*
   L'OUTIL DES TITRES
   ==================
-  Il écrit commun/titres-du-jeu.js, à la racine du dépôt : le titre de chaque étape et le
-  nom de chaque carte, pour la page du parent de l'appli de la famille (voir
+  Il écrit commun/titres-du-jeu.js, à la racine du dépôt : le titre de chaque étape, le
+  nom de chaque carte et les noms de « Ma séance » (compétences, façons, libellés des erreurs), pour la page du parent de l'appli de la famille (voir
   src/lib/titres.js, qui raconte pourquoi).
 
   POUR LE LANCER, depuis le dossier jeu-physique, après avoir ajouté une étape ou changé
@@ -23,7 +23,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { EPISODE } from "../../src/carte/episodes.js";
-import { titresDuJeu, texteDesTitres } from "../../src/lib/titres.js";
+import { titresDuJeu, texteDesTitres, seanceDuJeu } from "../../src/lib/titres.js";
+// La séance (tranche E4) : ses compétences, leurs gabarits, les façons de répondre admises.
+import { COMPETENCES_DE_LA_SEANCE } from "../../src/seance/seance.js";
+import { GABARIT_VECTEUR } from "../../src/olympiade/vecteurs.js";
+import { faconsAdmises } from "../../src/seance/modes.js";
 
 // Les quatre planches du Chimiodex, dans l'ordre de src/lib/chimiodex.js.
 const PLANCHES = ["lignees", "molecules", "molecules-evolution", "systeme"];
@@ -35,8 +39,9 @@ function cartesDeLaPlanche(nom) {
 }
 
 const cartes = PLANCHES.flatMap(cartesDeLaPlanche);
-const titres = titresDuJeu(EPISODE, cartes);
+const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
+const titres = titresDuJeu(EPISODE, cartes, seance);
 const FICHIER = fileURLToPath(new URL("../../../commun/titres-du-jeu.js", import.meta.url));
 
 writeFileSync(FICHIER, texteDesTitres(titres));
-console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes.`);
+console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes, ${Object.keys(titres.seance).length} compétences de la séance.`);

@@ -1,13 +1,24 @@
 /*
-  ÎLE « LE CIRCUIT » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ======================================================
+  ÎLE « LE CIRCUIT » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ====================================================================
   Trois étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     circuit1 « La boucle »                     : fermer un circuit pour allumer une lampe ;
     circuit2 « Ça passe ou ça ne passe pas »   : trier conducteurs et isolants ;
     circuit3 « La guirlande de Noël »          : distinguer série et dérivation.
 
+  Et six étapes du collège (10 décembre 2026), jouées dans l'ATELIER DU CIRCUIT : un curseur
+  qu'on traîne, un compteur qui mesure (ATELIER.md § 3 septies, src/ateliers/mondes/circuit.js) :
+    circuit4 « Le débit »             : l'intensité, la même partout dans la boucle ;
+    circuit5 « La hauteur de chute »  : la tension, qui ne descend que dans les lampes ;
+    circuit6 « Le frein »             : la résistance et la loi d'Ohm ;
+    circuit7 « La facture »           : la puissance et l'énergie, en kWh et en centimes ;
+    circuit8 « Le fil qui chauffe »   : l'effet Joule, P = R × I² ;
+    circuit9 « Le citron »            : une pile, deux métaux et un électrolyte.
+  Les étapes 10 et 11 sont du lycée : pas de fiche.
   Le fil de l'île : une pile, des fils, une ampoule. L'ampoule dit tout de suite si le
   courant passe. Tout se fait avec des PILES : jamais de prise de courant, jamais le secteur.
+  Au collège, l'eau dans les tuyaux devient un débit (les ampères), une hauteur de chute (les
+  volts), un frein (les ohms) ; la prise n'apparaît que dans l'atelier, et sur la facture.
 
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
@@ -123,6 +134,62 @@ function guirlande(sorte, etats, nom, alt) {
 }
 
 const TOUTES = ["allumee", "allumee", "allumee"];
+
+// ---- L'atelier du circuit (circuit4 à circuit9) -----------------------------------------
+// Un curseur qu'on traîne (l'ampèremètre, la pointe du voltmètre, un bouton, une durée, le
+// nombre de citrons), un compteur qui écrit les mesures : voir ATELIER.md § 3 septies et
+// src/ateliers/mondes/circuit.js (« monde: "circuit" »). Le curseur part de là où il est posé.
+function etabli({ circuit, curseur, reglages, cibles, objectif, alt }) {
+  const figure = { type: "atelier", monde: "circuit", vue: [320, 280], circuit, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (cibles !== undefined) figure.cibles = cibles;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+// La boucle (circuit4, circuit5) : l'ampèremètre, ou la pointe rouge, part du fil de droite, avant la lampe.
+const AMPEREMETRE = { id: "a", forme: "disque", x: 290, y: 160, r: 13, classe: "p", nom: "l'ampèremètre" };
+const POINTE_ROUGE = { id: "v", forme: "disque", x: 290, y: 146, r: 13, classe: "rouge", nom: "la pointe rouge" };
+const LAMPES = { cle: "lampes", nom: "À la file" };
+const PILES = { cle: "piles", nom: "La pile" };
+// Le bouton du générateur (circuit6), la durée (circuit7), l'intensité (circuit8), les citrons (circuit9) : en bas, à gauche.
+const BOUTON = { id: "b", forme: "disque", x: 40, y: 246, r: 11, classe: "p", nom: "le bouton" };
+const FREINS = { cle: "frein", nom: "Le frein" };
+const DUREE = { id: "d", forme: "disque", x: 30, y: 246, r: 11, classe: "p", nom: "la durée" };
+const APPAREILS = { cle: "appareil", nom: "L'appareil" };
+const INTENSITE = { id: "i", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'intensité" };
+const FILAMENTS = { cle: "filament", nom: "Le filament" };
+const CITRONS = { id: "n", forme: "disque", x: 40, y: 246, r: 11, classe: "p", nom: "les citrons" };
+const METAUX = { cle: "metaux", nom: "Avec le cuivre" };
+
+// Le tuyau plein de billes (circuit4) : on en pousse une à un bout, une autre sort aussitôt à l'autre.
+const TUYAU_DE_BILLES = {
+  type: "dessin",
+  vue: [320, 150],
+  alt: "Un tuyau rempli de billes d'un bout à l'autre. Une flèche pousse une bille à gauche ; à droite, une autre bille sort au même instant.",
+  svg: `<rect class="c" x="40" y="52" width="240" height="30" rx="8"/>
+      ${Array.from({ length: 16 }, (_, k) => `<circle class="jaune" cx="${52 + k * 14.5}" cy="67" r="7"/>`).join("")}
+      <path class="t t-rouge epais" d="M6 67H30M22 59L30 67L22 75"/>
+      <circle class="jaune" cx="300" cy="67" r="7"/>
+      <path class="t t-rouge epais" d="M286 46L304 40M298 34L304 40L297 45"/>
+      <text class="petit doux" x="18" y="104" text-anchor="middle">on pousse</text>
+      <text class="petit doux" x="300" y="104" text-anchor="middle">ça sort</text>
+      <text class="gras" x="160" y="30" text-anchor="middle">le tuyau est déjà plein</text>
+      <text class="petit doux" x="160" y="130" text-anchor="middle">chaque bille avance à peine : c'est la poussée qui va vite</text>`,
+};
+// La pile de Volta (circuit9) : des disques de zinc et de cuivre, séparés de cartons mouillés.
+const PILE_DE_VOLTA = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Une colonne de disques empilés : zinc gris, carton mouillé bleu, cuivre orangé, et ainsi de suite, six fois. Un fil part du haut, un autre du bas, vers une petite lampe.",
+  svg: `${Array.from({ length: 6 }, (_, k) => { const y = 160 - k * 22; return `<rect class="gris" x="110" y="${y}" width="70" height="6" rx="2"/><rect class="eau" x="110" y="${y - 6}" width="70" height="6" rx="2"/><rect class="rouge" x="110" y="${y - 13}" width="70" height="7" rx="2" opacity="0.7"/>`; }).join("")}
+      <path class="t" d="M180 163H240V120M180 30H240V84"/>
+      <circle class="jaune" cx="240" cy="102" r="16"/>
+      <text class="petit doux" x="60" y="162" text-anchor="middle">zinc</text>
+      <text class="petit doux" x="60" y="146" text-anchor="middle">carton mouillé</text>
+      <text class="petit doux" x="60" y="130" text-anchor="middle">cuivre</text>
+      <text class="gras" x="145" y="186" text-anchor="middle">la pile de Volta, 1800</text>
+      <text class="petit doux" x="280" y="106" text-anchor="middle">la lampe</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -397,6 +464,510 @@ export const ETAPES = {
       { mot: "En série", texte: "Les ampoules sont à la file sur une seule boucle. Le courant n'a qu'un chemin : une ampoule grille, tout s'éteint." },
       { mot: "En dérivation", texte: "Chaque ampoule a son propre chemin, de la pile à la pile. Une ampoule grille : les autres restent allumées." },
       { mot: "Une ampoule grillée", texte: "Son petit fil intérieur est cassé : le courant ne peut plus la traverser. C'est un trou dans le chemin." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier du circuit
+  // =====================================================================================
+  circuit4: {
+    accroche: [
+      "Une pile plate, une ampoule de lampe de poche, des fils qui font une boucle : l'ampoule brille.",
+      "Imagine le courant comme l'eau d'un tuyau. L'ampoule brille en se laissant traverser.",
+      "Après elle, reste-t-il autant de courant qu'avant ?",
+    ],
+    figure: etabli({ circuit: { mode: "boucle" }, curseur: AMPEREMETRE, alt: "Une boucle : une pile en bas, une ampoule en haut, des tirets jaunes qui courent dans le fil. Un ampèremètre rond, qu'on traîne le long du fil, lit le courant." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Moins : l'ampoule en a pris une partie" },
+        { id: "b", texte: "Autant : rien ne se perd en route" },
+        { id: "c", texte: "Plus : l'ampoule le pousse" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "C'est ce que tout le monde croit, et l'ampèremètre dit non : 0,30 A avant l'ampoule, 0,30 A après. Promène-le tout autour de la boucle.",
+        b: "Gagné : 0,30 A avant, 0,30 A après. Le courant ne s'use pas. Ce que l'ampoule prend, il reste à le découvrir.",
+        c: "L'ampoule ne pousse rien : c'est la pile qui pousse. Et l'ampèremètre lit 0,30 A avant comme après. Promène-le tout autour.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener l'ampèremètre",
+        figure: etabli({ circuit: { mode: "boucle" }, curseur: AMPEREMETRE, alt: "La même boucle. L'ampèremètre glisse sur le fil, avant puis après l'ampoule ; son cadran, en haut à gauche, ne bouge pas." }),
+        texte: "Traîne l'ampèremètre tout autour de la boucle : 0,30 A partout. L'intensité, en ampères (A), mesure le débit du courant : combien de charges passent chaque seconde. On branche l'ampèremètre en série, sur le chemin du courant, comme un compteur d'eau sur un tuyau.",
+      },
+      {
+        bouton: "Mettre deux ampoules à la file",
+        figure: etabli({ circuit: { mode: "boucle" }, curseur: AMPEREMETRE, reglages: [LAMPES], alt: "La boucle, avec un réglage : une ou deux ampoules à la file. Avec deux, elles brillent moins, et l'ampèremètre lit moins, partout." }),
+        texte: "Avec deux ampoules à la file, le courant est freiné deux fois : 0,15 A, et elles brillent moins. Mais 0,15 A partout : avant, entre, après. L'ampoule ne mange pas le courant ; elle prend l'énergie qu'il transporte, et la change en lumière et en chaleur.",
+      },
+      {
+        bouton: "Comprendre ce qui va vite",
+        figure: TUYAU_DE_BILLES,
+        texte: "Les électrons avancent moins vite qu'un escargot, quelques centimètres par heure. Mais le fil en est plein d'un bout à l'autre, comme un tuyau plein de billes : dès que la pile pousse, tout le fil se met en marche en même temps. C'est la poussée qui va vite, pas les électrons.",
+      },
+    ],
+    aRefaire: "Avec une pile plate, une ampoule et un multimètre réglé sur les ampères (souvent « mA ») : branche le multimètre à la place d'un fil, d'abord d'un côté de l'ampoule, puis de l'autre. Les deux nombres sont-ils pareils ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mets deux ampoules à la file, puis amène l'ampèremètre sur le fil, entre les deux.",
+        figure: etabli({
+          circuit: { mode: "boucle" }, curseur: AMPEREMETRE, reglages: [LAMPES],
+          cibles: [{ id: "entre", x: 160, y: 100, r: 12, nom: "entre les deux" }],
+          objectif: { corps: "a", cible: "entre", mode: "passer", reglages: { lampes: 2 } },
+          alt: "La boucle et son réglage d'ampoules ; un cercle sur le fil du haut, au milieu.",
+        }),
+        reussi: "Oui : 0,15 A entre les deux, comme avant et après. La première ampoule n'a rien gardé du courant ; il est seulement plus faible partout, parce que la boucle le freine deux fois.",
+        rate: "Choisis d'abord « deux lampes », puis traîne l'ampèremètre sur le fil du haut, jusqu'au cercle entre les deux ampoules.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un ampère, c'est environ six milliards de milliards d'électrons par seconde. Il en passe 0,3 A dans une ampoule de lampe de poche. Combien de milliards de milliards par seconde ?",
+        attendu: 1.8,
+        tolerance: 0.05,
+        reussi: "Oui : trois dixièmes de 6, c'est 0,3 × 6 = 1,8 milliard de milliards d'électrons chaque seconde. Ils sont innombrables, et chacun avance à peine.",
+        rate: "Pour 1 A, il en passe 6 milliards de milliards. Pour 0,3 A, il en passe trois dixièmes : multiplie 6 par 0,3.",
+        indices: {
+          "6": "6, c'est pour un ampère entier. Il n'en passe que 0,3 A : trois dixièmes de 6.",
+          "20": "Tu as divisé 6 par 0,3. Il passe moins d'un ampère, donc moins de 6 milliards de milliards : multiplie plutôt.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une guirlande de dix ampoules à la file. L'ampèremètre lit 0,2 A avant la première. Que lit-il après la dixième ?",
+        reponses: [
+          { id: "a", texte: "0,2 A, comme avant la première" },
+          { id: "b", texte: "0,02 A : chaque ampoule en a pris un dixième" },
+          { id: "c", texte: "Rien : tout a été consommé" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Dans une boucle sans embranchement, l'intensité est la même partout, même après dix ampoules. Elles ont pris de l'énergie, pas du courant.",
+          b: "Non : le courant ne se partage pas entre des ampoules à la file. Il traverse les dix, l'une après l'autre, et reste 0,2 A d'un bout à l'autre.",
+          c: "Si le courant s'arrêtait après la dixième ampoule, il ne pourrait pas revenir à la pile, et rien ne brillerait. Il fait tout le tour : 0,2 A partout.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'intensité", texte: "Le débit du courant, en ampères (A) : combien de charges passent chaque seconde. Dans une boucle sans embranchement, elle est la même partout." },
+      { mot: "L'ampèremètre", texte: "Il se branche en série, sur le chemin du courant, comme un compteur d'eau sur le tuyau : tout le courant doit le traverser." },
+      { mot: "Ce que prend l'ampoule", texte: "Elle ne mange pas le courant : elle prend l'énergie qu'il transporte, et la change en lumière et en chaleur." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  circuit5: {
+    accroche: [
+      "Une pile allume faiblement ton ampoule. Avec deux piles mises bout à bout, elle brille bien plus fort.",
+      "Le fil est le même, l'ampoule aussi.",
+      "Qu'a donc ajouté la deuxième pile ?",
+    ],
+    figure: etabli({ circuit: { mode: "tension" }, curseur: POINTE_ROUGE, alt: "La boucle de la pile et de l'ampoule, le fil coloré du rouge au bleu. Un voltmètre : sa pointe noire sur la borne −, sa pointe rouge qu'on traîne. Dessous, le profil des hauteurs." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "De la poussée : le courant tombe de plus haut" },
+        { id: "b", texte: "Un deuxième courant, qui rejoint le premier" },
+        { id: "c", texte: "Un tuyau plus large pour le courant" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. La deuxième pile ajoute de la hauteur : le courant tombe de plus haut, il passe plus fort. Cette hauteur électrique a un nom, et un appareil pour la mesurer.",
+        b: "Il n'y a qu'une boucle, donc qu'un courant. La deuxième pile le pousse plus fort : elle ajoute de la hauteur de chute. Promène la pointe rouge pour la voir.",
+        c: "Le fil n'a pas changé. Ce qui a changé, c'est la poussée : avec deux piles, le courant tombe de deux fois plus haut. Promène la pointe rouge pour la voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener la pointe rouge",
+        figure: etabli({ circuit: { mode: "tension" }, curseur: POINTE_ROUGE, alt: "La même boucle. La pointe rouge glisse sur le fil ; le profil des hauteurs, dessous, reste en haut jusqu'à l'ampoule et tombe à zéro après." }),
+        texte: "La pointe noire reste sur la borne −, la rouge se promène : 4,5 V avant l'ampoule, 0 V après. La tension, en volts (V), est une différence de hauteur électrique entre deux points. Le courant ne « tombe » que dans l'ampoule, comme l'eau d'une chute.",
+      },
+      {
+        bouton: "Mettre deux piles",
+        figure: etabli({ circuit: { mode: "tension" }, curseur: POINTE_ROUGE, reglages: [PILES], alt: "La boucle, avec un réglage : une ou deux piles. Avec deux, le profil monte deux fois plus haut et l'ampoule brille bien plus." }),
+        texte: "Avec deux piles bout à bout, la chute fait 9 V : leurs hauteurs s'ajoutent. Le courant tombe de deux fois plus haut et passe deux fois plus fort. Le voltmètre se branche en dérivation, une pointe de chaque côté : il compare deux hauteurs.",
+      },
+      {
+        bouton: "Mettre deux ampoules à la file",
+        figure: etabli({ circuit: { mode: "tension" }, curseur: POINTE_ROUGE, reglages: [LAMPES, PILES], alt: "La boucle, avec deux réglages : les ampoules à la file et les piles. Avec deux ampoules, le profil descend en deux marches." }),
+        texte: "Avec deux ampoules à la file, la chute se fait en deux marches de 2,25 V : les tensions des ampoules s'ajoutent pour faire celle de la pile. Une pile plate fait 4,5 V, une prise 230 V, une ligne à haute tension 400 000 V.",
+      },
+    ],
+    aRefaire: "Avec un multimètre réglé sur les volts (V) : pose ses deux pointes sur les bornes d'une pile plate, puis sur celles d'une petite pile ronde, puis aux deux bouts de deux petites piles mises bout à bout. Que lis-tu à chaque fois ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mets deux ampoules à la file, et trouve un endroit du fil où le voltmètre lit 2,25 V. Lâche la pointe rouge à cet endroit.",
+        figure: etabli({
+          circuit: { mode: "tension" }, curseur: POINTE_ROUGE, reglages: [LAMPES],
+          objectif: { corps: "v", mode: "arreter", reglages: { lampes: 2 }, mesure: { cle: "tension", min: 2.2, max: 2.3 } },
+          alt: "La boucle du voltmètre et son réglage d'ampoules.",
+        }),
+        reussi: "Oui : entre les deux ampoules, la hauteur électrique est à mi-chemin. Chacune fait descendre le courant de 2,25 V, et 2,25 + 2,25 = 4,5 V, la tension de la pile.",
+        rate: "Choisis « deux lampes », puis promène la pointe rouge sur le fil du haut, entre les deux ampoules, et lâche-la là.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une lampe de poche contient trois petites piles de 1,5 V, mises bout à bout. Quelle tension reçoit son ampoule ?",
+        attendu: 4.5,
+        unite: "V",
+        reussi: "Oui. Bout à bout, les hauteurs de chute s'ajoutent : 1,5 + 1,5 + 1,5 = 4,5 V, autant qu'une pile plate.",
+        rate: "Des piles bout à bout ajoutent leurs tensions. Combien de piles, de combien de volts chacune ?",
+        indices: {
+          "1.5": "C'est la tension d'une seule pile. Mises bout à bout, les trois ajoutent leurs hauteurs.",
+          "3": "C'est la tension de deux piles. Il y en a trois.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un oiseau se pose sur un fil d'une ligne à haute tension, à 400 000 V. Pourquoi ne lui arrive-t-il rien ?",
+        reponses: [
+          { id: "a", texte: "Ses pattes isolent, comme du caoutchouc" },
+          { id: "b", texte: "Entre ses deux pattes, il n'y a aucune tension" },
+          { id: "c", texte: "Le courant de la ligne est trop faible pour lui" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Non : ses pattes conduisent un peu, comme toute peau. Ce qui le protège, c'est que ses deux pattes sont à la même hauteur électrique : une tension se mesure entre deux points.",
+          b: "Oui. 400 000 V, c'est la hauteur du fil par rapport au sol. Ses deux pattes sont posées sur le même fil : entre elles, rien à descendre. S'il touchait aussi un pylône ou un autre fil, ce serait la chute.",
+          c: "Le courant de la ligne est énorme. Mais pour traverser l'oiseau, il lui faudrait une différence de hauteur entre ses pattes ; sur un seul fil, il n'y en a pas.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La tension", texte: "La différence de hauteur électrique entre deux points, en volts (V). C'est elle qui pousse le courant : plus la chute est haute, plus il passe fort." },
+      { mot: "Le voltmètre", texte: "Il se branche en dérivation, une pointe de chaque côté de ce qu'on mesure : il compare deux hauteurs, sans que le courant ait à le traverser." },
+      { mot: "En série, ça s'ajoute", texte: "Des piles bout à bout ajoutent leurs tensions ; des ampoules à la file se partagent celle de la pile." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  circuit6: {
+    accroche: [
+      "Pince un tuyau d'arrosage : l'eau coule moins. Dans un circuit, une petite pièce rayée pince le courant de la même façon.",
+      "Ici, un générateur dont on tourne le bouton, et un frein qu'on peut changer.",
+      "Si tu doubles la tension, que fait le courant ?",
+    ],
+    figure: etabli({ circuit: { mode: "ohm" }, curseur: BOUTON, alt: "Un petit circuit : un générateur réglable de 0 à 12 V, un frein de 3 ohms, un ampèremètre. À droite, un graphique de l'intensité selon la tension, où se pose un point rouge." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il double aussi" },
+        { id: "b", texte: "Il ne change pas : c'est le frein qui décide" },
+        { id: "c", texte: "Il est multiplié par quatre" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 3 V donnent 1 A, 6 V donnent 2 A. Le courant suit la tension, exactement. Monte le bouton pour voir la règle se dessiner.",
+        b: "Le frein compte, mais la poussée aussi : avec deux fois plus de tension, il passe deux fois plus de courant. Monte le bouton pour le voir.",
+        c: "Quatre, c'est trop : 3 V donnent 1 A, 6 V donnent 2 A. Deux fois plus de poussée, deux fois plus de courant. Monte le bouton pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tourner le bouton",
+        figure: etabli({ circuit: { mode: "ohm" }, curseur: BOUTON, alt: "Le même circuit. Quand le bouton monte, le point rouge glisse sur une droite qui part de zéro." }),
+        texte: "Monte la tension demi-volt par demi-volt : avec le frein de 3 Ω, 3 V donnent 1 A, 6 V donnent 2 A, 12 V donnent 4 A. Les points se posent sur une droite qui part de zéro : l'intensité est proportionnelle à la tension. C'est la loi d'Ohm, U = R × I.",
+      },
+      {
+        bouton: "Changer de frein",
+        figure: etabli({ circuit: { mode: "ohm" }, curseur: BOUTON, reglages: [FREINS], alt: "Le circuit, avec un réglage : 3, 6 ou 12 ohms. Chaque frein a sa droite ; plus il est fort, moins elle monte." }),
+        texte: "Un frein deux fois plus fort, 6 Ω, laisse passer deux fois moins de courant : 1 A sous 6 V. Sa droite monte moins vite. La résistance R, en ohms (Ω), se lit comme la tension qu'il faut pour faire passer un ampère : I = U ÷ R.",
+      },
+    ],
+    aRefaire: "Avec un multimètre réglé sur les ohms (Ω), pose ses deux pointes sur la mine d'un crayon à papier taillé des deux côtés, aux deux bouts, puis plus près l'une de l'autre. La mine courte freine-t-elle moins que la longue ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec le frein de 6 Ω, fais passer exactement 2 A. Lâche le bouton quand l'ampèremètre lit 2,00 A.",
+        figure: etabli({
+          circuit: { mode: "ohm" }, curseur: BOUTON, reglages: [FREINS],
+          objectif: { corps: "b", mode: "arreter", reglages: { frein: 6 }, mesure: { cle: "intensite", min: 1.99, max: 2.01 } },
+          alt: "Le circuit du générateur, son réglage de frein, et le graphique.",
+        }),
+        reussi: "Oui : U = R × I = 6 × 2 = 12 V. Avec un frein deux fois plus fort, il faut pousser deux fois plus pour le même courant.",
+        rate: "Choisis le frein de 6 Ω, puis monte le bouton jusqu'à lire 2,00 A. Combien de volts faut-il, d'après U = R × I ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Une ampoule de lampe de poche laisse passer 0,3 A sous 4,5 V. Quelle est sa résistance, en ohms ?",
+        attendu: 15,
+        unite: "Ω",
+        reussi: "Oui : R = U ÷ I = 4,5 ÷ 0,3 = 15 Ω. C'est la résistance de l'ampoule des étapes précédentes.",
+        rate: "La résistance, c'est la tension divisée par l'intensité : R = U ÷ I.",
+        indices: {
+          "1.35": "Tu as multiplié la tension par l'intensité : ça donne des watts, une puissance. Pour la résistance, divise la tension par l'intensité.",
+          "0.07": "Tu as divisé dans le mauvais sens. R = U ÷ I : la tension, 4,5, divisée par l'intensité, 0,3.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On coupe une résistance faite d'un long fil fin en deux morceaux égaux, et on n'en garde qu'un. Sous la même tension, le courant…",
+        reponses: [
+          { id: "a", texte: "double : le fil est deux fois plus court" },
+          { id: "b", texte: "diminue de moitié : il reste moins de fil" },
+          { id: "c", texte: "ne change pas : c'est le même métal" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. La résistance d'un fil grandit avec sa longueur : deux fois plus court, deux fois moins de frein, deux fois plus de courant sous la même tension.",
+          b: "C'est l'inverse : moins de fil, c'est moins de chemin à freiner. Deux fois plus court, deux fois moins de résistance, et deux fois plus de courant.",
+          c: "Le métal compte, mais la longueur aussi : un tuyau deux fois plus court freine deux fois moins l'eau. Ici, deux fois plus de courant.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La résistance", texte: "Le frein du courant, en ohms (Ω). Un fil long et fin freine plus qu'un fil court et gros, comme un tuyau long et étroit freine l'eau." },
+      { mot: "La loi d'Ohm", texte: "U = R × I : la tension égale la résistance fois l'intensité. Pour un même frein, doubler la tension double le courant." },
+      { mot: "Une droite qui part de zéro", texte: "Quand deux grandeurs sont proportionnelles, leur graphique est une droite qui passe par l'origine : pas de tension, pas de courant." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  circuit7: {
+    accroche: [
+      "Sur l'étiquette de la bouilloire : 2 000 W. Sur la lampe LED du salon : 10 W.",
+      "Ce soir, la lampe reste allumée cinq heures, et la bouilloire chauffe l'eau du thé en trois minutes.",
+      "Laquelle des deux coûte le plus cher ?",
+    ],
+    figure: etabli({ circuit: { mode: "facture" }, curseur: DUREE, alt: "Une bouilloire branchée à un compteur électrique, dont le disque tourne. En bas, une glissière de durée, de 1 minute à 24 heures. Le compteur écrit la puissance, l'énergie et le coût." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La bouilloire" },
+        { id: "b", texte: "La lampe, allumée bien plus longtemps" },
+        { id: "c", texte: "Elles coûtent pareil" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 0,10 kWh pour la bouilloire, 0,05 pour la lampe. Mais ce n'était pas joué d'avance : à dix heures d'allumage, la lampe la rattrape. Le temps compte autant que les watts.",
+        b: "Elle tient longtemps, mais elle consomme si peu : 0,05 kWh en cinq heures, contre 0,10 kWh pour la bouilloire en trois minutes. Traîne la durée pour comparer.",
+        c: "Pas ce soir : 0,10 kWh pour la bouilloire, 0,05 pour la lampe. Il faudrait que la lampe reste allumée dix heures pour faire jeu égal. Traîne la durée pour voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire marcher la bouilloire",
+        figure: etabli({ circuit: { mode: "facture" }, curseur: DUREE, alt: "La bouilloire et le compteur. Plus la durée s'allonge, plus le compteur affiche de kilowattheures." }),
+        texte: "Traîne la durée : en 3 minutes, la bouilloire consomme 0,10 kWh, 2,5 centimes. La puissance, en watts, dit à quelle vitesse un appareil consomme l'énergie ; l'énergie, c'est la puissance multipliée par le temps, E = P × t. 1 kWh, c'est 1 000 W pendant une heure.",
+      },
+      {
+        bouton: "Changer d'appareil",
+        figure: etabli({ circuit: { mode: "facture" }, curseur: DUREE, reglages: [APPAREILS], alt: "Le compteur, avec un réglage : bouilloire, lampe LED, télévision ou radiateur. Le disque tourne vite ou lentement selon la puissance." }),
+        texte: "La lampe LED de 10 W doit rester allumée dix heures pour consommer autant que la bouilloire en trois minutes. Le radiateur de 1 500 W, allumé toute une journée : 36 kWh, 9 €. Ce qui coûte cher, c'est ce qui chauffe longtemps.",
+      },
+    ],
+    aRefaire: "Cherche l'étiquette de trois appareils de la maison (bouilloire, télévision, chargeur…) et note leurs watts. Estime combien de temps chacun marche par jour, puis calcule ses wattheures : watts × heures. Lequel consomme le plus ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis la lampe LED, et fais-lui consommer autant d'énergie que la bouilloire en trois minutes : 0,10 kWh. Lâche la durée au bon endroit.",
+        figure: etabli({
+          circuit: { mode: "facture" }, curseur: DUREE, reglages: [APPAREILS],
+          objectif: { corps: "d", mode: "arreter", reglages: { appareil: 10 }, mesure: { cle: "energie", min: 0.099, max: 0.101 } },
+          alt: "Le compteur, la glissière de durée et le réglage des appareils.",
+        }),
+        reussi: "Oui : 10 W pendant 10 heures, c'est 100 Wh, soit 0,1 kWh, comme 2 000 W pendant 3 minutes. Deux cents fois moins de puissance, deux cents fois plus de temps.",
+        rate: "Choisis « lampe LED », puis allonge la durée jusqu'à ce que le compteur lise 0,10 kWh.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un radiateur de 1 500 W reste allumé 4 heures. Combien de kilowattheures consomme-t-il ?",
+        attendu: 6,
+        unite: "kWh",
+        reussi: "Oui : 1 500 W × 4 h = 6 000 Wh, soit 6 kWh. Un kilowattheure, c'est mille wattheures.",
+        rate: "L'énergie, c'est la puissance multipliée par le temps, en wattheures. Puis divise par 1 000 pour avoir des kilowattheures.",
+        indices: {
+          "6000": "C'est juste, mais en wattheures. Un kilowattheure vaut mille wattheures : divise par 1 000.",
+          "375": "Tu as divisé la puissance par le temps. L'énergie, c'est la puissance multipliée par le temps.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une lampe affiche 60 W et reste allumée 4 heures. Un chargeur affiche 10 W et reste branché 24 heures. Lequel consomme le plus ?",
+        reponses: [
+          { id: "a", texte: "La lampe : six fois plus de watts" },
+          { id: "b", texte: "Le chargeur : branché tout le temps" },
+          { id: "c", texte: "Autant l'un que l'autre" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Six fois plus de watts, mais six fois moins de temps : 60 × 4 = 240 Wh pour la lampe, 10 × 24 = 240 Wh pour le chargeur. Autant.",
+          b: "Il est branché longtemps, mais il consomme peu : 10 × 24 = 240 Wh, exactement comme la lampe, 60 × 4 = 240 Wh.",
+          c: "Oui : 60 × 4 = 240 Wh, et 10 × 24 = 240 Wh. Ni les watts seuls, ni le temps seul : c'est leur produit qui compte.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La puissance", texte: "La vitesse à laquelle un appareil consomme l'énergie, en watts (W). Sur le secteur, P = U × I : la tension fois l'intensité." },
+      { mot: "L'énergie", texte: "La puissance multipliée par le temps : E = P × t. En joules, ou en kilowattheures sur la facture : 1 kWh, c'est 1 000 W pendant une heure." },
+      { mot: "Le gigawatt de Doc Brown", texte: "Dans Retour vers le futur, 1,21 gigawatt : six cent mille bouilloires. Pendant une seconde, cela ne fait que 336 kWh, une soixantaine d'euros." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  circuit8: {
+    accroche: [
+      "Dans une petite ampoule à filament, un fil très fin brille, brûlant. Les gros fils qui lui amènent le courant restent froids.",
+      "Pourtant, c'est le même courant qui traverse toute la boucle.",
+      "Pourquoi chauffe-t-il l'un et pas les autres ?",
+    ],
+    figure: etabli({ circuit: { mode: "joule" }, curseur: INTENSITE, alt: "Une boucle de gros fils de cuivre, un générateur réglable en bas, et en haut une ampoule de verre avec un filament fin. En bas, une glissière d'intensité, de 0 à 3 ampères." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le filament freine bien plus le courant" },
+        { id: "b", texte: "Le courant s'entasse dans le filament" },
+        { id: "c", texte: "Le filament est fait d'une matière qui brûle" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le filament est un frein : long, fin, dans un métal qui résiste. Les gros fils de cuivre freinent cent fois moins. Et un frein, ça chauffe.",
+        b: "Le courant ne s'entasse nulle part : il est le même dans toute la boucle. La différence, c'est le frein : le fil fin résiste beaucoup, le cuivre presque pas.",
+        c: "Rien ne brûle dans une ampoule : il n'y a pas d'air autour du filament. Il chauffe parce qu'il freine fort le courant. Monte l'intensité pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter le courant",
+        figure: etabli({ circuit: { mode: "joule" }, curseur: INTENSITE, alt: "La même boucle. Quand l'intensité monte, le filament passe du gris au rouge, puis à l'orange ; les gros fils restent froids." }),
+        texte: "Traîne l'intensité : à 1 A, le fil fin dégage 2 W et monte à 260 °C ; à 2 A, 8 W et près de 1 000 °C, il rougit. Un courant qui traverse une résistance la chauffe : c'est l'effet Joule. Les gros fils de cuivre freinent cent fois moins ; ils restent tièdes.",
+      },
+      {
+        bouton: "Changer de fil",
+        figure: etabli({ circuit: { mode: "joule" }, curseur: INTENSITE, reglages: [FILAMENTS], alt: "La boucle, avec un réglage : un fil fin, moyen ou gros à la place du filament. Le fil gros ne rougit jamais." }),
+        texte: "Un fil plus gros freine moins et chauffe moins : à 3 A, le fil gros reste vers 70 °C, le fil fin dépasse 2 000 °C et brille presque blanc. La chaleur vaut P = R × I² : deux fois plus de courant, quatre fois plus de chaleur.",
+      },
+    ],
+    aRefaire: "Pose la main sur le chargeur d'un téléphone après une heure de charge, puis sur le câble d'une lampe LED allumée : lequel est tiède ? Puis cherche dans la maison tout ce qui chauffe sans flamme : grille-pain, sèche-cheveux, bouilloire.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec le fil fin, fais monter le filament au-dessus de 2 000 °C : il brille presque blanc, comme dans une vraie ampoule.",
+        figure: etabli({
+          circuit: { mode: "joule" }, curseur: INTENSITE, reglages: [FILAMENTS],
+          objectif: { corps: "i", mode: "passer", reglages: { filament: 2 }, mesure: { cle: "temperature", min: 2000 } },
+          alt: "La boucle du filament, sa glissière d'intensité et le réglage des fils.",
+        }),
+        reussi: "Oui : vers 3 A, le fil fin dégage 18 W et dépasse 2 000 °C. Une ampoule à filament marche ainsi : elle chauffe un fil jusqu'à le faire briller, et perd en chaleur l'essentiel de son énergie.",
+        rate: "Garde le fil fin et monte l'intensité presque au bout : la chaleur grandit comme le carré du courant.",
+      },
+      {
+        type: "nombre",
+        consigne: "À 1 A, un filament dégage 2 W de chaleur. Combien de watts dégage-t-il à 3 A ?",
+        attendu: 18,
+        unite: "W",
+        reussi: "Oui. Trois fois plus de courant, 3 × 3 = 9 fois plus de chaleur : 9 × 2 = 18 W. C'est le carré qui fait chauffer si vite.",
+        rate: "La chaleur suit le carré du courant : P = R × I². Trois fois plus de courant, combien de fois plus de chaleur ?",
+        indices: {
+          "6": "Tu as multiplié par 3. Mais la chaleur suit le carré du courant : trois fois plus de courant, 3 × 3 = 9 fois plus de chaleur.",
+          "9": "9, c'est combien de fois plus de chaleur. À 1 A, il y en avait déjà 2 W : multiplie.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour perdre le moins d'énergie possible en chaleur dans les longues lignes électriques, on transporte le courant…",
+        reponses: [
+          { id: "a", texte: "sous très haute tension, avec peu d'intensité" },
+          { id: "b", texte: "sous faible tension, pour qu'il chauffe moins" },
+          { id: "c", texte: "dans des fils très fins, plus légers" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Pour une même puissance, P = U × I : plus la tension est haute, plus l'intensité est faible. Et la chaleur perdue suit le carré de l'intensité, R × I² : dix fois moins de courant, cent fois moins de pertes.",
+          b: "C'est l'inverse : à faible tension, il faut beaucoup de courant pour la même puissance, et la chaleur perdue suit le carré du courant. On monte la tension à 400 000 V.",
+          c: "Un fil fin freine plus, donc chauffe plus : ce serait pire. Les lignes ont de gros câbles, et une tension très haute pour que le courant reste faible.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'effet Joule", texte: "Un courant qui traverse une résistance la chauffe. La chaleur dégagée vaut P = R × I², en watts : doubler le courant la quadruple." },
+      { mot: "Chauffer exprès", texte: "Le grille-pain, la bouilloire, le radiateur, le sèche-cheveux : des résistances qui ne font que chauffer, exprès." },
+      { mot: "Chauffer pour rien", texte: "Dans un fil ordinaire, c'est une perte. C'est pour ça que les lignes sont à haute tension : moins de courant, beaucoup moins de chaleur perdue." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  circuit9: {
+    accroche: [
+      "Un citron, un clou recouvert de zinc, une pièce de cuivre. Plantés dans le fruit sans se toucher et reliés à un voltmètre, ils font bouger l'aiguille.",
+      "Le citron est devenu une pile.",
+      "Et avec deux métaux identiques, que se passe-t-il ?",
+    ],
+    figure: etabli({ circuit: { mode: "citron" }, curseur: CITRONS, reglages: [METAUX], alt: "Six citrons en rang, chacun avec deux métaux plantés, reliés en série vers une LED. Une glissière choisit combien de citrons on branche ; un réglage, le métal posé à côté du cuivre." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Ça marche pareil : c'est le citron qui fait tout" },
+        { id: "b", texte: "Plus rien : il faut deux métaux différents" },
+        { id: "c", texte: "Ça marche deux fois mieux" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Le citron seul ne fait rien : avec deux bouts de cuivre, le voltmètre lit 0 V. Choisis « cuivre » dans le réglage pour le voir.",
+        b: "Gagné : avec deux bouts de cuivre, 0 V. Une pile, c'est deux métaux différents ; le citron n'est que le liquide qui les relie.",
+        c: "Deux fois rien, c'est rien : avec deux bouts de cuivre, le voltmètre lit 0 V. Choisis « cuivre » dans le réglage pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Changer de métal",
+        figure: etabli({ circuit: { mode: "citron" }, curseur: CITRONS, reglages: [METAUX], alt: "Les citrons, et le réglage du métal : zinc, cuivre ou magnésium à côté du cuivre. La tension d'un citron change avec le couple de métaux." }),
+        texte: "Zinc et cuivre : 0,9 V par citron. Deux cuivres : rien. Magnésium et cuivre : 1,6 V. Une pile, c'est deux métaux différents dans un liquide qui conduit, l'électrolyte : une réaction chimique pousse les électrons d'un métal vers l'autre.",
+      },
+      {
+        bouton: "Ajouter des citrons",
+        figure: etabli({ circuit: { mode: "citron" }, curseur: CITRONS, alt: "Les citrons zinc et cuivre, la glissière du nombre de citrons, et la LED qui s'allume à partir de quatre." }),
+        texte: "Relie les citrons en série, le cuivre de l'un au zinc du suivant : leurs tensions s'ajoutent, comme des piles bout à bout. Un, deux, trois citrons : la LED reste éteinte. Quatre, 3,6 V : elle s'allume.",
+      },
+      {
+        bouton: "Empiler comme Volta",
+        figure: PILE_DE_VOLTA,
+        texte: "En 1800, Volta empile des disques de zinc et de cuivre, séparés de cartons trempés dans l'eau salée : chaque étage est un citron, et les tensions s'ajoutent. C'est la première pile électrique, et c'est de cet empilement que la pile tient son nom.",
+      },
+    ],
+    aRefaire: "Plante dans un citron un clou galvanisé (recouvert de zinc) et une pièce de 5 centimes, sans qu'ils se touchent. Pose sur eux les pointes d'un multimètre réglé sur les volts. Puis remplace le clou par une deuxième pièce. Que lis-tu ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Allume la LED avec deux citrons seulement.",
+        figure: etabli({
+          circuit: { mode: "citron" }, curseur: CITRONS, reglages: [METAUX],
+          objectif: { corps: "n", mode: "arreter", mesure: [{ cle: "allumee", min: 1 }, { cle: "citrons", max: 2 }] },
+          alt: "Les citrons, la glissière et le réglage des métaux.",
+        }),
+        reussi: "Oui : avec le magnésium, chaque citron donne 1,6 V, et deux suffisent, 3,2 V. Le couple de métaux compte autant que le nombre de citrons.",
+        rate: "Avec le zinc, deux citrons ne font que 1,8 V. Essaie un autre métal à côté du cuivre.",
+      },
+      {
+        type: "nombre",
+        consigne: "Combien de citrons zinc-cuivre, à 0,9 V chacun, faut-il mettre en série pour égaler une pile plate de 4,5 V ?",
+        attendu: 5,
+        unite: "citrons",
+        reussi: "Oui : 5 × 0,9 = 4,5 V. Cinq citrons font une pile plate… qui donnerait si peu de courant qu'elle ne ferait briller qu'une LED.",
+        rate: "Chaque citron ajoute 0,9 V. Combien de fois 0,9 dans 4,5 ?",
+        indices: {
+          "4": "4 × 0,9 = 3,6 V : il manque encore 0,9 V. Encore un citron.",
+          "6": "6 × 0,9 = 5,4 V : c'est un citron de trop.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On remplace le citron par une pomme de terre, sans changer ni le clou de zinc ni la pièce de cuivre. Le voltmètre lit…",
+        reponses: [
+          { id: "a", texte: "rien : la pile, c'était le citron" },
+          { id: "b", texte: "à peu près la même tension" },
+          { id: "c", texte: "beaucoup plus : la pomme de terre est plus grosse" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le citron n'était que le liquide qui relie les métaux. La pomme de terre, pleine d'eau et de sels, fait pareil : à peu près 0,9 V, comme avant.",
+          b: "Oui : à peu près 0,9 V. C'est le couple de métaux qui décide de la tension ; le fruit ou le légume ne fait que les relier, et sa taille n'y change rien.",
+          c: "La taille ne change pas la tension : c'est le couple de métaux qui la décide, à peu près 0,9 V pour le zinc et le cuivre. Une grosse pile donne plus longtemps, pas plus fort.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La pile", texte: "Deux métaux différents dans un liquide qui conduit, l'électrolyte. Une réaction chimique pousse les électrons de l'un vers l'autre : c'est la tension." },
+      { mot: "Ce qui décide de la tension", texte: "Le couple de métaux : zinc et cuivre, 0,9 V par cellule, quels que soient le fruit et sa taille. Pour plus de volts, on en met plusieurs en série." },
+      { mot: "Galvani et Volta", texte: "En 1780, Galvani fait bouger des cuisses de grenouille avec deux métaux, et croit à une électricité animale. Volta comprend que ce sont les métaux." },
     ],
   },
 };

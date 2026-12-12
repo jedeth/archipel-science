@@ -5,13 +5,18 @@
     chute1 « Qui bouge, au juste ? »    : dire par rapport à quoi on bouge ;
     chute2 « Image par image »          : lire la vitesse sur une série d'images ;
     chute3 « Le marteau et la plume »   : comparer deux chutes sans air.
-  Et une étape du collège (6 décembre 2026, prototype des fiches du collège, MOULE.md § 8,
-  avec la première figure animée, le « film ») :
-    chute4 « Un, trois, cinq, sept »    : lire la loi de la chute dans les écarts.
+  Et trois étapes du collège. La première (6 décembre 2026, prototype des fiches du collège,
+  MOULE.md § 8) essaie la première figure animée, le « film » ; les deux autres (7 décembre
+  2026) se jouent dans un ATELIER vu de côté, avec la pesanteur (ATELIER.md § 3 ter) :
+    chute4 « Un, trois, cinq, sept »          : lire la loi de la chute dans les écarts ;
+    chute5 « La pente qui ralentit le temps » : retrouver la loi de la chute sur un plan incliné ;
+    chute7 « Le boulet et le mât »            : voir qu'avancer n'empêche pas de tomber.
+  L'étape 6 (« De plus en plus vite ») et les étapes 8 à 10 sont du lycée : pas de fiche.
 
   Le fil de l'île : avant de parler de chute, on apprend à regarder un mouvement. D'abord
   depuis où on le regarde, ensuite image par image, enfin sans l'air qui brouille tout. Au
-  collège, on mesure enfin la chute elle-même : les écarts font 1, 3, 5, 7.
+  collège, on mesure enfin la chute elle-même : les écarts font 1, 3, 5, 7 ; puis on la
+  ralentit sur une planche, comme Galilée ; puis on la fait tomber d'un bateau qui avance.
 
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
@@ -114,6 +119,52 @@ const FILM_DE_LA_CHUTE = {
   legendes: INSTANTS.map((t) => "t = " + fr(t) + " s"),
   alt: "Une bille tombe le long d'une règle de 5 mètres pendant une seconde, lentement d'abord, puis de plus en plus vite. Ses marques, tous les dixièmes de seconde, sont de plus en plus écartées.",
 };
+
+// L'atelier vu de côté (chute5, chute7) : la pesanteur, un sol en bas. « corps » : le premier
+// est celui qu'on suit (la trace, le compteur) ; « trace » : vrai, ou { chaque, repere } ;
+// « compteur » : "ecarts" ou "vitesses" ; le reste : voir src/ateliers/atelier.js.
+function deCote({ vue = [320, 280], decor = "herbe", corps, cibles = [], reglages, trace, compteur, objectif, alt }) {
+  const figure = { type: "atelier", monde: "cote", vue, decor, corps, cibles, alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (trace !== undefined) figure.trace = trace;
+  if (compteur !== undefined) figure.compteur = compteur;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+// La bille de la chute : rouge, tenue en l'air jusqu'au bouton « Lâcher ». Posée sur une
+// planche si « pose » (sa hauteur se calcule alors toute seule).
+const bille = (x, y, pose) => ({ id: "bille", forme: "disque", x, ...(pose ? { pose } : { y }), r: 9, tenu: true, classe: "rouge", nom: "la bille" });
+// La planche de Galilée : centrée en (x, y), longue de « largeur », penchée de « angle »
+// degrés (le bout droit descend). Avec « reglable », le joueur choisit la pente.
+const planche = (x, y, largeur, angle) => ({ id: "planche", forme: "boite", x, y, largeur, hauteur: 10, angle, fixe: true, classe: "jaune" });
+const PENTES = [{ cle: "angle", corps: "planche", nom: "La pente", valeurs: [{ nom: "douce", valeur: 5.7 }, { nom: "moyenne", valeur: 11.3 }, { nom: "raide", valeur: 18 }] }];
+// La planche à peine penchée (1 pour 10) sur toute la largeur, une marque toutes les demi-secondes.
+function planchDouce({ compteur = "ecarts", alt }) {
+  return deCote({ corps: [bille(22, null, "planche"), planche(160, 236, 300, 5.7)], trace: { chaque: 500 }, compteur, alt });
+}
+// Une planche plus courte dont on règle la pente.
+function plancheReglable({ compteur = "ecarts", alt }) {
+  return deCote({ corps: [bille(56, null, "planche"), planche(150, 232, 220, 5.7)], reglages: PENTES, trace: { chaque: 500 }, compteur, alt });
+}
+
+// Le bateau (chute7) : la coque avance toute seule, le mât la suit, et la bouteille, tenue en
+// haut du mât (ou derrière la poupe si « poupe »), part avec la vitesse du bateau quand on la
+// lâche. « vitesse » : en pixels par seconde (100 pixels font 1 m).
+function bateau({ x = 70, vitesse = 60, poupe = false, cibles = [], reglages, trace, objectif, alt }) {
+  const bouteille = { id: "bouteille", forme: "disque", x: poupe ? x - 66 : x + 14, y: poupe ? 110 : 76, r: 8, tenu: true, suit: "bateau", classe: "vert", nom: "la bouteille" };
+  return deCote({
+    vue: [320, 240], decor: "eau",
+    corps: [
+      bouteille,
+      { id: "bateau", forme: "boite", x, y: 217, largeur: 110, hauteur: 22, fixe: true, vitesse, classe: "gris" },
+      { id: "mat", forme: "boite", x, y: 146, largeur: 6, hauteur: 120, fixe: true, suit: "bateau", classe: "e" },
+    ],
+    cibles, reglages, trace, objectif, alt,
+  });
+}
+// La cible au pied du mât, qui avance avec le bateau.
+const PIED_DU_MAT = { id: "pied", x: 84, y: 198, r: 14, suit: "bateau", nom: "le pied du mât" };
+const VITESSES_DU_BATEAU = [{ cle: "vitesse", corps: "bateau", nom: "Le bateau", valeurs: [{ nom: "arrêté", valeur: 0 }, { nom: "lent", valeur: 60 }, { nom: "rapide", valeur: 140 }] }];
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -554,6 +605,205 @@ export const ETAPES = {
       { mot: "Le carré du temps", texte: "Depuis le lâcher, la distance parcourue est proportionnelle à t² : 1, 4, 9, 16. Deux fois plus de temps, quatre fois plus de chemin." },
       { mot: "Les nombres impairs", texte: "D'une image à la suivante, la bille fait 1, puis 3, puis 5, puis 7 longueurs. C'est la trace que laisse le carré : 1, 1 + 3 = 4, 4 + 5 = 9, 9 + 7 = 16." },
       { mot: "d = ½ g t²", texte: "Près du sol, g ≈ 9,8 m/s². En 1 s, une bille tombe de 4,9 m, environ 5 m ; en 2 s, de 19,6 m, environ 20 m. Galilée a trouvé cette loi sans chronomètre, en pesant l'eau d'un seau percé." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  chute5: {
+    accroche: [
+      "Lâche la bille du doigt, ou avec le bouton : en moins d'une seconde, elle est au sol. L'écran garde une marque tous les dixièmes de seconde et mesure les écarts.",
+      "Trop vite pour tes yeux, trop vite pour un chronomètre. Galilée, en 1600, n'avait qu'une horloge à eau. Il a fait rouler sa bille sur une longue planche à peine penchée.",
+      "Sur la planche, la bille descend-elle encore avec la loi de la chute, les écarts 1, 3, 5, 7 ?",
+    ],
+    figure: deCote({
+      corps: [bille(160, 36)],
+      trace: { chaque: 100 }, compteur: "ecarts",
+      alt: "Un monde vu de côté, un sol en bas. Une bille rouge est retenue en l'air. Lâchée, elle tombe en laissant une marque tous les dixièmes de seconde ; un compteur donne les écarts en centimètres.",
+    }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : sur la planche, elle roule à vitesse constante" },
+        { id: "b", texte: "Oui : 1, 3, 5, 7, mais chaque écart est plus petit" },
+        { id: "c", texte: "Non : sur la planche, les écarts font 1, 2, 3, 4" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Fais-la rouler, au geste suivant : les marques s'écartent de plus en plus. Sur la planche aussi, la bille prend de la vitesse. Seulement moins vite : les écarts font 1, 3, 5, 7, chacun plus petit qu'en chute libre.",
+        b: "Gagné. La planche ne change pas la loi, elle la ralentit : les écarts font encore 1, 3, 5, 7, mais en centimètres au lieu de dizaines de centimètres. Et on a le temps de les mesurer.",
+        c: "Les écarts 1, 2, 3, 4 voudraient dire que la vitesse grandit par à-coups irréguliers. Fais rouler la bille, au geste suivant : d'une demi-seconde à la suivante, chaque écart gagne 2, comme en chute libre : 1, 3, 5, 7.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire rouler la bille sur la planche",
+        figure: planchDouce({ alt: "La même scène, avec une longue planche à peine penchée qui descend vers la droite. La bille est retenue en haut, à gauche. Le compteur donne les écarts entre deux marques, toutes les demi-secondes." }),
+        texte: "Sur une planche penchée de 1 pour 10, tout se passe au ralenti : plus de deux secondes pour descendre. Une marque toutes les demi-secondes : 12 cm, puis 36, 61, 85. Trois fois, cinq fois, sept fois le premier écart, à un centimètre près. C'est la loi de la chute, seulement plus lente.",
+      },
+      {
+        bouton: "Pencher plus la planche",
+        figure: plancheReglable({ alt: "Une planche plus courte dont on règle la pente : douce, moyenne ou raide. La bille est retenue en haut. Le compteur donne les écarts." }),
+        texte: "Pente moyenne : 24, 72, 120 cm. Pente raide : 38, 114 cm, et la bille est déjà en bas. Plus la planche est raide, plus les écarts grandissent vite, mais toujours 1, 3, 5. La pente ne change pas la loi d = ½ a t² : elle change le nombre a. Planche verticale : a = g, c'est la chute de l'étape 4.",
+      },
+      {
+        bouton: "Comprendre l'astuce de Galilée",
+        figure: null,
+        texte: "En 1600, ni chronomètre ni caméra. Galilée pesait l'eau coulée d'un seau percé pendant la descente : impossible sur une chute d'une demi-seconde. Sur une planche de sept mètres à peine penchée, la bille met plusieurs secondes, et l'eau pesée donne le temps. Le temps ne ralentit pas. La bille, si.",
+      },
+    ],
+    aRefaire: "Pose une planche ou une étagère sur un gros livre, pour une pente douce, et filme au ralenti une bille lâchée en haut, une règle posée le long de la planche. Relève où est la bille toutes les demi-secondes : les écarts font-ils 1, 3, 5, 7 ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Règle la pente, puis lâche la bille en haut de la planche : elle doit passer dans le cerceau. Plus la pente est raide, plus la bille arrive vite au bout de la planche, et plus elle va loin.",
+        figure: deCote({
+          corps: [bille(26, null, "planche"), planche(100, 160, 180, 5.7)],
+          cibles: [{ id: "cerceau", x: 265, y: 202, r: 15, nom: "le cerceau" }],
+          reglages: PENTES,
+          objectif: { corps: "bille", cible: "cerceau", mode: "passer" },
+          alt: "Une planche courte, posée en hauteur, dont on règle la pente. La bille est retenue en haut. Un cerceau attend en l'air, à droite, à mi-hauteur entre le bout de la planche et le sol.",
+        }),
+        reussi: "Oui. Lâchée du même endroit, la bille arrive au bout de la planche d'autant plus vite que la pente est raide : c'est la même loi, avec un a plus grand. Pente douce, elle tombe trop court ; pente raide, elle saute par-dessus.",
+        rate: "Essaie les trois pentes, avec « Recommencer » entre deux. Sur une pente douce, la bille arrive lentement et tombe près du bout de la planche ; sur une pente raide, elle file trop loin. Il y en a une qui va juste bien.",
+      },
+      {
+        type: "nombre",
+        consigne: "Sur une planche à peine penchée, une bille lâchée fait 10 cm pendant la première seconde. Depuis le départ, combien de centimètres a-t-elle parcourus au bout de 3 secondes ?",
+        attendu: 90,
+        unite: "cm",
+        reussi: "Oui : 3 × 3 = 9, neuf fois 10 cm. Ou bien 10 + 30 + 50 = 90, les écarts 1, 3, 5. Sur la planche comme en chute libre, la distance grandit comme le carré du temps.",
+        rate: "La distance depuis le départ grandit comme le carré du temps : au bout de 2 s, 2 × 2 = 4 fois 10 cm ; au bout de 3 s, 3 × 3 fois 10 cm.",
+        indices: {
+          "30": "Tu as fait 3 × 10, comme si la bille gardait sa vitesse. Elle accélère : c'est le carré du temps, 3 × 3 = 9 fois 10 cm.",
+          "50": "50 cm, c'est le chemin pendant la troisième seconde seule, le troisième écart. Depuis le départ, on additionne : 10 + 30 + 50.",
+          "60": "Tu as ajouté 10, 20 et 30. Les écarts font 1, 3, 5 fois le premier : 10 + 30 + 50.",
+          "40": "40 cm, c'est au bout de 2 s : 2 × 2 = 4 fois 10 cm. Il reste le troisième écart, 50 cm.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Galilée penche sa planche deux fois moins. Il relève, à intervalles réguliers, les écarts entre deux marques. Que deviennent-ils ?",
+        reponses: [
+          { id: "a", texte: "Toujours 1, 3, 5, 7 : chacun à peu près deux fois plus petit" },
+          { id: "b", texte: "1, 2, 3, 4 : une pente douce adoucit la loi" },
+          { id: "c", texte: "Tous égaux : sur une pente douce, la bille garde sa vitesse" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. La pente change le nombre a, pas la loi : les écarts restent 1, 3, 5, 7 fois le premier, et le premier est à peu près deux fois plus petit. Une pente deux fois plus douce, c'est une chute deux fois plus lente à mesurer.",
+          b: "Tu as regardé le réglage de la pente, au deuxième geste : douce, moyenne ou raide, les écarts font toujours 1, 3, 5. Ce qui change, c'est leur taille. La loi reste celle de la chute.",
+          c: "Une bille qui garde sa vitesse laisse des marques à égale distance : c'est le palet sur la glace, pas la bille sur la pente. Même à peine penchée, la planche fait accélérer la bille : les écarts grandissent, 1, 3, 5, 7.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le plan incliné", texte: "Une planche penchée. La bille y descend avec la même loi qu'en chute libre, au ralenti : la distance depuis le départ grandit comme le carré du temps, les écarts font 1, 3, 5, 7." },
+      { mot: "d = ½ a t²", texte: "Le nombre a dit à quel point ça accélère. Pente douce : a petit, descente longue. Pente raide : a grand. Planche verticale : a = g ≈ 9,8 m/s², c'est la chute libre." },
+      { mot: "L'astuce de Galilée", texte: "Ralentir la chute pour pouvoir la mesurer, avec une planche et une horloge à eau. Le temps ne ralentit pas. La bille, si. Ça suffit." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  chute7: {
+    accroche: [
+      "Un bateau file sur l'eau, à vitesse constante. Un marin est monté en haut du mât, une bouteille à la main.",
+      "Il la lâche. Pendant qu'elle tombe, le bateau continue d'avancer. Lâche-la toi-même, quand tu veux, avec le bouton.",
+      "Où la bouteille touche-t-elle le pont ?",
+    ],
+    figure: bateau({
+      cibles: [PIED_DU_MAT],
+      trace: { chaque: 100 },
+      alt: "Un bateau vu de côté avance vers la droite sur l'eau. Une bouteille verte est retenue en haut du mât. Lâchée, elle laisse une marque tous les dixièmes de seconde. Une cible marque le pied du mât.",
+    }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Au pied du mât" },
+        { id: "b", texte: "En arrière du mât : le bateau a avancé pendant la chute" },
+        { id: "c", texte: "En avant du mât : elle est lancée vers l'avant" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. La bouteille avait la vitesse du bateau quand le marin l'a lâchée, et elle la garde en tombant. Elle avance autant que le mât : elle arrive à son pied.",
+        b: "C'est ce que tout le monde attend. Mais lâche-la et regarde : la bouteille n'est pas immobile quand le marin ouvre la main, elle avance déjà avec le bateau. Elle garde cette vitesse en tombant, et arrive au pied du mât.",
+        c: "Personne ne la lance : le marin ouvre la main. La bouteille garde la vitesse qu'elle avait, celle du bateau, ni plus ni moins. Elle avance exactement comme le mât : elle arrive à son pied.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder la chute depuis le quai",
+        figure: bateau({
+          cibles: [PIED_DU_MAT],
+          trace: { chaque: 100 },
+          alt: "Le même bateau. Les marques de la bouteille sont gardées à leur place sur l'écran : vues du quai, elles dessinent une courbe qui part vers l'avant.",
+        }),
+        texte: "Vu du quai, la bouteille ne tombe pas tout droit : elle avance en tombant, et ses marques dessinent une courbe. Entre deux marques, elle avance toujours autant (la vitesse du bateau), et descend de plus en plus (la chute, 1, 3, 5, 7). Les deux mouvements se font en même temps, sans se gêner.",
+      },
+      {
+        bouton: "Regarder la chute depuis le bateau",
+        figure: bateau({
+          cibles: [PIED_DU_MAT],
+          trace: { chaque: 100, repere: "bateau" },
+          alt: "Le même bateau. Cette fois, les marques de la bouteille avancent avec lui : vues du bateau, elles s'alignent le long du mât, à la verticale.",
+        }),
+        texte: "Vu du bateau, les mêmes marques s'alignent le long du mât : la bouteille est tombée tout droit, comme si le bateau était à quai. Le marin du mât et la dame du quai (étape 1) ont tous les deux raison : une verticale pour l'un, une courbe pour l'autre, et le même point d'arrivée.",
+      },
+      {
+        bouton: "Changer la vitesse du bateau",
+        figure: bateau({
+          cibles: [PIED_DU_MAT],
+          reglages: VITESSES_DU_BATEAU,
+          trace: { chaque: 100 },
+          alt: "Le même bateau, dont on règle la vitesse : arrêté, lent ou rapide. La bouteille est retenue en haut du mât.",
+        }),
+        texte: "Arrêté, lent, rapide : la bouteille arrive toujours au pied du mât, et toujours après le même temps de chute. Avancer ne la fait pas tomber plus vite ni plus lentement. Avancer n'empêche pas de tomber, et tomber n'empêche pas d'avancer.",
+      },
+    ],
+    aRefaire: "Dans un bus ou un train qui roule bien droit, lâche une pièce devant toi, à hauteur d'épaule : elle tombe à tes pieds, pas en arrière. Elle avance avec toi, comme la bouteille avec le bateau. Dehors, refais-le en marchant d'un bon pas.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le marin tient la bouteille au bout d'une perche, derrière le bateau. Lâche-la au bon moment pour qu'elle tombe dans la bouée. Attention : en tombant, elle continue d'avancer.",
+        figure: bateau({
+          x: 90, poupe: true,
+          cibles: [{ id: "bouee", x: 150, y: 220, r: 14, classe: "rouge", nom: "la bouée" }],
+          trace: { chaque: 100 },
+          objectif: { corps: "bouteille", cible: "bouee", mode: "passer" },
+          alt: "Le bateau avance vers la droite. La bouteille est retenue derrière sa poupe, au bout d'une perche. Une bouée rouge flotte sur l'eau, devant le bateau.",
+        }),
+        reussi: "Oui. Tu l'as lâchée avant d'arriver au-dessus de la bouée : pendant sa chute, la bouteille a continué d'avancer avec la vitesse du bateau, et c'est là qu'elle est tombée.",
+        rate: "Si tu la lâches juste au-dessus de la bouée, elle tombe plus loin : elle garde la vitesse du bateau pendant sa chute. Lâche-la un peu avant, et recommence autant de fois qu'il faut.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un grand voilier avance à 4 m/s. Du haut du mât, une bouteille met 1 s à tomber sur le pont. Vue du quai, de combien de mètres la bouteille a-t-elle avancé pendant sa chute ?",
+        attendu: 4,
+        unite: "m",
+        reussi: "Oui : elle garde la vitesse du bateau, 4 m/s pendant 1 s, soit 4 m. Le mât aussi a avancé de 4 m : elle tombe à son pied. Vue du bateau, elle n'a pas avancé du tout.",
+        rate: "Vue du quai, la bouteille avance pendant sa chute, à la vitesse du bateau : 4 m chaque seconde.",
+        indices: {
+          "0": "Vue du bateau, oui, zéro : elle tombe le long du mât. Mais vue du quai, elle garde la vitesse du bateau : 4 m en 1 s.",
+          "5": "5 m, c'est à peu près la hauteur de chute en 1 s (½ × 9,8). On demande ce qu'elle a avancé : 4 m/s pendant 1 s.",
+          "8": "Tu as compté 2 s, ou doublé la vitesse. La chute dure 1 s, à 4 m/s.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Juste après que le marin a lâché la bouteille, le bateau freine brusquement. Où tombe-t-elle ?",
+        reponses: [
+          { id: "a", texte: "Au pied du mât, comme toujours" },
+          { id: "b", texte: "En avant du mât : elle garde sa vitesse, le bateau perd la sienne" },
+          { id: "c", texte: "En arrière du mât : le bateau la dépasse" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Au pied du mât, c'est quand le bateau garde sa vitesse. Ici il freine : le mât ralentit, pas la bouteille, qui est déjà en l'air et que rien ne retient. Elle le dépasse.",
+          b: "Oui. En l'air, rien ne freine la bouteille : elle garde la vitesse qu'elle avait. Le bateau, lui, ralentit. Elle tombe en avant du mât. C'est aussi pour ça qu'on est projeté vers l'avant quand une voiture freine.",
+          c: "Pour la dépasser, le bateau devrait aller plus vite qu'elle. Il freine : c'est elle qui va plus vite que lui, et elle tombe en avant du mât.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Deux mouvements à la fois", texte: "Un objet lâché garde la vitesse qu'il avait. La chute s'ajoute à ce mouvement, elle ne le remplace pas : il avance et il tombe en même temps." },
+      { mot: "Vu du quai, vu du bateau", texte: "Vue du bateau, la bouteille tombe tout droit. Vue du quai, elle suit une courbe. Les deux sont vraies : le mouvement dépend de celui qui regarde (étape 1), le point d'arrivée, non." },
+      { mot: "Le pied du mât", texte: "Jack Sparrow lâche sa bouteille de rhum du haut du mât du Black Pearl, toutes voiles dehors : elle tombe au pied du mât, pas derrière. Il peut la rattraper sans bouger." },
     ],
   },
 };

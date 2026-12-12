@@ -625,3 +625,1268 @@ essai/bille-et-regle.py -- sortie.glb` exporte une bille et une règle de 5 m en
 three.js sous le doigt.
 
 **Pas en ligne** : à construire sur son accord.
+
+## 26. La nuit du 6 au 7 décembre 2026 : « Pousser, tirer » complète au collège, scénario B
+
+Jérôme a mis « Les flèches » en ligne (« ok mets en ligne », build de main `40383d6`), puis :
+« continue avec les autres étapes de Pousser, tirer, je choisis le scénario B ». Il demande
+aussi les prochaines îles envisagées.
+
+**Fait** : les cinq autres étapes du collège de l'île, toutes dans un atelier, dans
+`contenus/pousser.js` (`FICHES_DU_COLLEGE` passe à 9) :
+
+- **pousser3 « Poids n'est pas masse »** : les deux balances (dessin `balances()`, à plateaux
+  et à ressort, Terre et Lune), puis la patinoire simulée avec deux sacs, l'un « sur la Terre »,
+  l'autre « sur la Lune », même poussée, même départ ; défi 60 × 1,6 = 96 N ; piège de la
+  station spatiale. Ref Dragon Ball dans la trouvaille.
+- **pousser5 « Le skate et le mur »** : la poussée sur le mur (le mur renvoie), le dessin des
+  deux forces, Nour poussée (paire de poussées sur deux corps), un adulte de masse 3 ; défi
+  d'atelier : pousser le mur pour aller dans la cible derrière soi ; la fusée ; piège 500 N.
+- **pousser6 « Ça frotte »** : réglage du sol glace / parquet / moquette avec la trace, le
+  dessin du frottement, le pied qui marche ; défi d'atelier « arrêter dans la cible » (mode
+  `arreter`, impossible sur la glace) ; piège de la vitesse constante (2 N).
+- **pousser8 « La corde et les poulies »** : nouveau mécanisme `poulies` (ATELIER.md § 3 bis) :
+  on tire la main vers le bas, le compteur dit la corde tirée et la montée ; poulie fixe (1 m
+  pour 1 m), poulie mobile (2 m pour 1 m) ; défi : monter le seau de 1 m ; 40 N × 6 m ; piège
+  de la publicité du palan.
+- **pousser10 « La petite balle qui s'envole »** : ballon de masse 4 et balle de masse 1 sur
+  la patinoire, le gros sur le petit, le petit sur le gros, le dessin des hauteurs ; défi
+  d'atelier : envoyer la balle dans la cible avec le ballon (la balle n'est pas attrapable) ;
+  ½ × 0,1 × 10² = 5 J ; piège de l'énergie « créée ».
+
+**L'atelier a appris** : l'élan d'une poussée est divisé par la masse ; la somme se dessine
+par corps ; les noms des flèches couchées vont au-dessus du milieu, avec un halo blanc, et
+restent dans la vue ; le nom d'un corps s'efface dans une cible ; `attrapable: false` ;
+le mécanisme des poulies (`chargeDesPoulies`, corps hors moteur, compteur).
+
+**Essayé dans Chrome** : `jouer_moule.py --dev pousser` joue les huit étapes de l'île sans
+erreur ; `ateliers-pousser.py` fait les vrais gestes : le mur renvoie dans la cible, l'arrêt
+sur la moquette en 2 ou 3 lancers, la corde tirée de 2,00 m monte le seau de 1,00 m, le
+ballon envoie la balle dans la cible au premier ou deuxième lancer. Photos dans
+`essais/vues/` (`moule-pousser*`, `atelier-pousser*`). Comptes : 109 étapes du moule, 115
+construites, 171 jouables, 72, 107 à refaire, 110 validables ; 2 883 essais (un essai du dépôt du journal, sans rapport, dépasse parfois ses 5 s quand toute la suite tourne ; il passe seul).
+
+**Pas en ligne** : à construire sur l'accord de Jérôme. Les étapes 4, 9 et 11 de l'île sont du
+lycée, sans carte encore.
+
+## 27. Le 7 décembre 2026 : « La chute » au collège, le monde vu de côté
+
+Jérôme a mis « Pousser, tirer » en ligne (main `fce8d58`) et a demandé la suite : La chute,
+scénario B, « chute5, chute6 » d'après mon propre point de reprise. **Rectification** : chute6
+« De plus en plus vite » (l'accélération) est une étape du **lycée** au catalogue, sans carte ;
+le collège de l'île, c'est **chute5 « La pente qui ralentit le temps »** et **chute7 « Le
+boulet et le mât »** (ref Pirates des Caraïbes). Ce sont ces deux-là qui ont été écrites.
+
+**L'atelier a appris le monde vu de côté** (`monde: "cote"`, ATELIER.md § 3 ter) : la
+pesanteur (`pesanteur` en m/s², 100 pixels par mètre, donc 1 pixel par centimètre), un sol
+dessiné (`decor` : gris, herbe, eau), une boîte fixe penchée (`angle`), un disque `pose` sur
+elle à sa hauteur exacte, un corps `tenu` en l'air jusqu'au bouton **« Lâcher »**, une boîte
+fixe qui avance toute seule (`vitesse`) et ce qui la `suit` (le mât, la cible, la bouteille
+tenue, qui part avec la vitesse du bateau), la trace réglable (`{ chaque, repere }`) et son
+**compteur** (`ecarts` / `vitesses`, numéros sur les marques), trois réglages de plus
+(`pesanteur`, `angle` et `vitesse` d'un corps). Deux choix à retenir :
+
+- **La bille glisse sans frotter.** Mesuré avant d'écrire : avec du frottement, le décagone
+  que matter.js fait d'un cercle de 9 pixels se bloque sur une pente de 1 pour 10 (écarts
+  0,8 · 0,2 · 1,0) ; sans frottement, la glisse donne 12,6 · 37 · 61 · 86 cm, soit
+  1 : 2,9 : 4,9 : 6,8. La bille est seulement dessinée qui tourne, et la doc le dit.
+- **Le moteur avance par pas de 1/240 s de côté.** À 1/60 s, l'intégration de Verlet décale
+  tout d'une demi-image : la chute libre donnait 6 · 16 · 25 · 35 au lieu de 5 · 15 · 25 · 35.
+  matter 0.20 normalise les vitesses sur 1/60 s quel que soit le pas, les lancers de la
+  patinoire ne changent pas ; les lectures de vitesse passent par `Body.getVelocity`.
+
+**Les deux fiches** (`contenus/chute.js`, `FICHES_DU_COLLEGE` passe à 11) :
+
+- **chute5** : la scène lâche une bille en chute libre au compteur (5 · 15 · 25 · 35 · 44 · 54
+  cm tous les dixièmes de seconde, la chronophotographie de l'étape 4 en direct) ; geste 1,
+  la planche de 1 pour 10 (12 · 36 · 61 · 85 cm toutes les demi-secondes, 1 : 3 : 5 : 7 à un
+  centimètre près) ; geste 2, la pente réglable (moyenne 24 · 72 · 120, raide 38 · 114) ;
+  geste 3, l'horloge à eau de Galilée. Défi d'atelier : régler la pente pour passer dans le
+  cerceau (position trouvée par balayage : seule la pente moyenne passe, la douce tombe
+  trop court, la raide saute par-dessus) ; 3 s sur la planche : 90 cm ; piège de la planche
+  deux fois moins penchée.
+- **chute7** : le bateau avance, la bouteille tenue en haut du mât tombe au pied du mât ;
+  geste 1 la trace vue du quai (une courbe), geste 2 la même vue du bateau (`repere`, une
+  verticale le long du mât), geste 3 la vitesse du bateau réglable (arrêté, lent, rapide).
+  Défi d'atelier : la bouée, qu'on n'atteint qu'en lâchant **avant** d'être au-dessus ; 4 m/s
+  pendant 1 s ; piège du bateau qui freine. La ref de la carte est dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev chute` joue les six étapes de l'île sans
+erreur ; `/home/molina/essai-college/ateliers-chute.py` fait les vrais gestes et lit le
+compteur (`data-chrono`) : chute libre 5 · 15 · 25 · 35 · 44 · 54 au bouton comme du doigt,
+planche 12 · 36 · 61 · 85, cerceau traversé par la seule pente moyenne, bouteille posée en
+y = 198 sur le pont et qui avance avec le bateau, bouée ratée en lâchant au-dessus (coup de
+pouce), atteinte en lâchant 1,45 s après le départ. Photos `essais/vues/atelier-chute5-*`,
+`atelier-chute7-*`. Comptes : 111 étapes du moule, 117 construites, 173 jouables, 74, 109 à
+refaire, 112 validables ; 2 892 essais (le flottant du dépôt du journal passe seul). Objet
+« planche » ajouté au matériel.
+
+**Pas en ligne** : à construire sur l'accord de Jérôme. Îles suivantes proposées, dans le
+même monde de côté : Le ciel (orbites : il faudra une attraction centrale), L'air, Le chaud.
+
+## 28. Le 7 décembre 2026, suite : « Le ciel » au collège, le monde d'un astre
+
+Jérôme : « passe à la prochaine île, on mettra en ligne la prochaine fois ». L'île suivante
+de l'ordre proposé est **Le ciel** : quatre étapes du collège, ciel5 « Le canon sur la
+montagne », ciel6 « La pomme et la Lune », ciel7 « La mer qui monte », ciel8 « Les lunes en
+retard » (ref Star Wars). Les étapes 9 à 11 sont du lycée.
+
+**L'atelier a appris le monde d'un astre** (`monde: "astre"`, ATELIER.md § 3 quater) : une
+Terre ronde au milieu, sans bords, qui attire tout corps libre vers son centre en 1/d²
+(`pesanteurDeLAstre`, force appliquée à chaque image, pas moteur 1/240 s : une orbite basse
+tient trois tours à 0,3 pixel près) ; un **canon** (`tir`, bouton « Tirer », réglage `tir`
+dont les valeurs sont étiquetées en km/s à l'échelle de la vraie Terre : la vitesse d'orbite
+à 80 pixels du centre, 71,2 px/s, vaut 7,9 km/s) ; un réglage **`distance`** qui pose un
+corps à tant de rayons du centre ; un compteur **`pesanteur`** (« distance au centre : 2,0 R »,
+« pesanteur : g ÷ 4,0 », et la force en flèche). Ce qui touche l'astre s'y arrête net :
+mesuré avant d'écrire, un boulet à 7,5 km/s retombait à 111° puis glissait autour de la Terre
+jusqu'à la cible du défi. Deux pièges rencontrés : le frottement de l'air par défaut de la
+patinoire (0,02) s'appliquait aussi à l'astre et faisait retomber tous les tirs (trouvé dans
+Chrome, corrigé : zéro de côté et autour d'un astre) ; les pictos ne connaissent que les
+classes t, p, e, c.
+
+**Les quatre fiches** (`contenus/ciel.js`, `FICHES_DU_COLLEGE` passe à 15) :
+
+- **ciel5** : le canon réglable (3, 6, 8, 11 km/s) et sa trace ; geste 2 le tir à 11,2 km/s
+  sans réglage (la libération) ; geste 3 la Lune qui tombe de 1,4 mm par seconde. Défi
+  d'atelier : la cible derrière la Terre, atteinte à 8 km/s seulement (vérifié par
+  simulation : 7,5 retombe à 111°, 9 passe à 148 px) ; 1 440 ÷ 90 = 16 tours ; piège des
+  astronautes qui flottent.
+- **ciel6** : la pomme à 1, 2, 3 ou 4 R avec le compteur (g ÷ 4, ÷ 9, ÷ 16) et « Lâcher » ;
+  la droite jusqu'à la Lune à 60 R (÷ 3 600, 1,4 mm/s) ; F = G m₁ m₂ ÷ d². Défi 9,8 ÷ 9 ≈ 1,1 ;
+  cocher ; piège de la Lune deux fois plus lourde.
+- **ciel7** : des dessins (`marees()`) et un **film** de 25 images : la Terre vue du pôle Nord
+  tourne en 24 h sous deux bosses tournées vers la Lune, « nous » passons dans une bosse
+  toutes les 12 h ; les trois flèches (eau proche, Terre, eau loin) ; le Soleil aligné
+  (vives-eaux). Défi 6 h + 12 h 25 ≈ 18 h ; cocher ; piège de la Bretagne à l'opposé de la
+  Lune (marée haute).
+- **ciel8** : Rømer et Io (`jupiter()`), le chemin de lumière en plus (300 millions de km, 22
+  min mesurées, 16 min 40 s aujourd'hui), un **tableau** (Lune 1,3 s, Soleil 8 min 20 s,
+  Neptune 4 h, l'étoile voisine 4 ans), regarder dans le passé (Véga 25 ans, Andromède 2,5
+  millions d'années). Défis 384 000 ÷ 300 000 = 1,3 s ; 500 s ≈ 8 min ; piège du Soleil
+  éteint. La ref Star Wars est dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev ciel` joue les huit étapes sans erreur ;
+`/home/molina/essai-college/ateliers-ciel.py` fait les vrais gestes : 3 km/s retombe à 15
+px du canon, 6 km/s à 42 px, 8 km/s est encore à 81 px du centre après 6,5 s (orbite), 11
+km/s à 258 px et s'éloigne ; le défi rate à 6 et 11 km/s et réussit à 8 ; la pomme se pose à
+40, 80, 120, 160 px du centre pour 1 à 4 R (son centre, exactement) et, lâchée de 4 R, tombe
+de 22 px en 2,5 s (½ × 6,2 × 2,5² = 19 au départ, puis la pesanteur grandit en approchant). Photos `essais/vues/atelier-ciel5-*`, `atelier-ciel6-*`. Comptes : 115
+étapes du moule, 121 construites, 177 jouables, 78, 113 à refaire, 116 validables ; 2 901
+essais. Objet « pèse-personne » ajouté au matériel.
+
+**Pas en ligne** : Jérôme a dit qu'on mettrait en ligne la prochaine fois (La chute et Le
+ciel attendent ensemble). Îles suivantes dans l'ordre proposé : L'air, Le chaud.
+
+## 29. Le 6 décembre 2026 : « Le poids de l'air » au collège, le monde de la pression
+
+Jérôme : « passe à L'air, mise en ligne la prochaine fois ». L'île est une île d'avant
+l'océan (ses résumés sont dans `carte/episodes.js`, ses pictos dans `carte/pictos.js`, déjà
+écrits) : six étapes du collège, air6 « Le clou et la raquette », air7 « La colonne de dix
+mètres », air8 « Plus profond, plus fort » (ref One Piece), air9 « Le fond qui tombe », air10
+« La seringue bouchée », air11 « La montagne et le ballon » (ref Inoxtag). L'étape 12 est du
+lycée.
+
+**L'atelier a appris le monde de la pression** (`monde: "pression"`, ATELIER.md § 3
+quinquies) : plus de moteur physique, un **curseur** (le premier corps) qu'on traîne sur un
+axe entre deux bornes, et un **manomètre** qui écrit les mesures (un cadran à aiguille quand
+il y a une pression à lire). Six modes, un par étape, avec leurs réglages : `surface` (le
+marcheur sur la neige, `appui` en cm² et `masse` en kg ; au-delà du `seuil` la neige cède et
+il n'avance plus), `barometre` (le tube de Torricelli qu'on soulève : la colonne reste à
+p ÷ ρ g, le vide grandit ; `liquide`, `air`), `profondeur` (la sonde, p = p₀ + ρ g h),
+`verin` (le petit piston, le grand qui monte `rapport` fois moins avec la moto qui le `suit`,
+bloqué au-delà de `bras`), `seringue` (p × V constant, le piston revient ; `contenu` l'eau ne
+bouge pas, `bouchon` ouvert 1 bar), `altitude` (le ballon le long de la montagne, atmosphère
+standard, le ballon gonfle). Tout se calcule dans `atelier.js` sans écran
+(`mesuresDeLaPression`, essais dans `atelier.test.js`). Un objectif peut maintenant exiger
+des réglages (`objectif.reglages`) : dans la seringue, le cercle ne suffit pas, il faut
+boucher. Pièges rencontrés : des constantes déclarées après `construireLeMonde()` (zone
+morte temporelle : « Cannot access 'regle' before initialization », trouvé dans Chrome, remis
+en fonctions déclarées) ; l'échelle des altitudes du ballon décalée d'un rayon par rapport
+aux montagnes (4 290 m lu au sommet du mont Blanc, corrigé : tout se compte depuis le centre
+du ballon posé) ; mon script d'essai lisait le premier atelier de la page au lieu du dernier.
+
+**Les six fiches** (`contenus/air.js`, `FICHES_DU_COLLEGE` passe à 21) :
+
+- **air6** : l'enfant en bottes (9 800 Pa) s'enfonce, l'adulte en raquettes (3 920 Pa) passe,
+  la neige portant 8 000 Pa ; les talons (392 000 Pa), l'éléphant (83 000 Pa), l'air sur la
+  main (1 000 N). Défi d'atelier : faire traverser l'adulte jusqu'au chalet (raquettes) ;
+  600 ÷ 0,3 = 2 000 Pa ; piège de l'éléphant et du talon aiguille (6 millions de Pa).
+- **air7** : soulever le tube, la colonne reste à 76 cm ; beau temps 78 cm, tempête 73,5 cm ;
+  l'eau 10,3 m et les fontainiers de Florence ; 76 cm = 1 013 hPa. Défis 1 030 ÷ 13,6 ≈ 76
+  (tolérance 1) ; cocher ; piège du mont Blanc (42 cm, puy de Dôme 1648).
+- **air8** : la sonde, 1 bar tous les 10 m ; le mercure (14 bars à 10 m) ; le tonneau de
+  Pascal en dessin (« on raconte »). Défis 3 bars à 20 m ; ranger (verre, piscine, tube) ;
+  piège de la piscine et de la baignoire. One Piece dans la trouvaille.
+- **air9** : le fond qui tombe quand l'eau versée atteint le niveau du bassin (dessins
+  `tubeAuFond()`), puis le vérin : 500 N soulèvent la moto de 2 000 N, même taille bloqué,
+  dix fois plus large 12 cm pour 120 cm. Défi d'atelier : la marque à 30 cm, seul « 4 fois
+  plus » passe (même taille bloqué, 10 fois plus 12 cm) ; 100 N × 50 = 5 000 N ; piège du
+  piston qui monte de 2 cm.
+- **air10** : p × V = 60 ; l'eau ne se serre pas ; ouverte, l'air s'échappe. Défi d'atelier :
+  3 bars en commençant bout ouvert (il faut boucher : `objectif.reglages`) ; 60 ÷ 3 = 20 mL ;
+  piège du plongeur qui bloque sa respiration (6 L → 18 L).
+- **air11** : 554 hPa au mont Blanc, 505 à 5 500 m, 314 à l'Everest ; le ballon triple ; dix
+  tonnes d'air par mètre carré, la cabine d'avion. Défis 800 ÷ 8 = 100 hPa (tolérance 5) ;
+  cocher ; piège des chips en avion (cabine à 800 hPa). Inoxtag dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev air` joue les dix étapes sans erreur ;
+`/home/molina/essai-college/ateliers-air.py` fait les vrais gestes : l'enfant en bottes
+s'enfonce de 13 px et n'avance pas, en raquettes il traverse ; le tube soulevé de 40 px
+garde sa colonne à 76,0 cm (vide 36 cm) ; tempête 73,5 cm, beau temps 78,0 cm, eau 10,6 m ;
+la sonde à 10 m lit 2,0 bar, au fond 4,9 bar, dans le mercure 14,5 bar ; le piston « même
+taille » reste en (70, 60) avec « 2 000 N, trop lourd », « 10 fois plus » descend de 120 cm
+pour 12 cm ; la seringue revient en 0,7 s, tenue à fond 15 mL et 4,0 bar, pleine d'eau ne
+bouge pas, ouverte reste enfoncée à 1 bar ; le ballon lit 556 hPa au mont Blanc et 314 à
+l'Everest (volume × 3,2) ; les trois défis ratent avec le mauvais réglage et réussissent avec
+le bon. Photos `essais/vues/atelier-air6-*` à `atelier-air11-*`. Comptes : 121 étapes du
+moule, 127 construites, 183 jouables, 78, 119 à refaire, 122 validables ; 2 917 essais.
+Objets ajoutés au matériel : seringue, deux seringues, tuyau souple, téléphone baromètre ;
+doublon « pèse-personne » retiré d'`objets.js`.
+
+**Pas en ligne** : La chute, Le ciel et L'air attendent ensemble la mise en ligne, sur
+l'accord de Jérôme. Île suivante dans l'ordre proposé : Le chaud.
+
+## 30. Le 6 décembre 2026 : « Le chaud et le froid » au collège, le monde de la chaleur
+
+Jérôme : « passe au Chaud, mise en ligne la prochaine fois ». L'île a ses quatre fiches du
+primaire dans `contenus/chaud.js` et ses résumés dans `carte/iles/chaud.js` et
+`chaud.suite.js` : quatre étapes du collège, chaud5 « La cuillère brûlante », chaud6 « Le
+sable et la mer », chaud7 « Les grains qui gigotent », chaud8 « Le froid a un fond » (ref La
+Reine des neiges). Les étapes 9 à 12 sont du lycée.
+
+**L'atelier a appris le monde de la chaleur** (`monde: "chaleur"`, ATELIER.md § 3 sexies),
+bâti comme celui de la pression : pas de moteur, un **curseur** (le premier corps, un disque)
+traîné sur un axe, et un **thermomètre** qui écrit les mesures. Trois modes : `barre` (la
+sonde le long d'une barre dont le bout trempe dans la soupe à 80 °C ; le temps passe dix fois
+plus vite ; T(x, t) = froid + (chaud − froid) erfc(x ÷ 2√(a t)), `matiere` inox 4, cuivre 111,
+bois 0,15 mm²/s ; la barre est colorée du rouge au bleu, un cadran en haut à gauche),
+`soleil` (le soleil traîné du matin au soir au-dessus d'un kilo de sable et d'un bac au choix,
+24 kJ chacun au bout du jour ; ΔT = Q ÷ m c ; `bac` eau 4 185, huile 2 000, fer 450 ; `masse`
+1, 10, 100 kg ; un thermomètre par bac), `grains` (la molette d'un thermomètre de `min` à
+`max` °C et une boîte de 36 molécules qui s'agitent d'autant plus que c'est chaud : rangées
+et vibrant dans un solide, serrées en bas dans un liquide, partout dans un gaz ; `molecules`
+18 l'eau, 29 l'air, avec leurs points de fusion et d'ébullition ; `pollen` : un gros grain
+bousculé ; `kelvin` : la ligne en K ; la molette **bute au zéro absolu**). Les formules sont
+pures et essayées sans écran (`erfc`, `temperatureDeLaBarre`, `echauffement`,
+`vitesseDesMolecules`, `etatDeLaMatiere`, `mesuresDeLaChaleur`, `plancherDuCurseur`). Le
+curseur peut maintenant partir ailleurs qu'en 0 (`departDuCurseur`) et avoir un plancher.
+Dans `Atelier.svelte`, ce qui était « pression » est devenu « curseur » (`CURSEUR`,
+`geometrieDuCurseur`, `placerLeCurseur`, `avancerLeCurseur`, `dessinerLeCurseur`). Même
+piège que la veille : une constante (`N_MOLECULES`) déclarée après `construireLeMonde()`,
+trouvée dans Chrome, remontée en tête.
+
+**Les quatre fiches** (`FICHES_DU_COLLEGE` passe à 25) :
+
+- **chaud5** : l'inox brûle, le bois non ; la sonde à 5 cm après 5 min lit 38 °C ; le cuivre
+  chauffe tout le manche, le bois reste tiède à 2 cm ; le radiateur et le Soleil en dessin
+  (convection, rayonnement). Défi d'atelier : le manche de la poêle, seul le bois passe
+  (`objectif.reglages`) ; cocher conduction (manche, carrelage) ; piège des deux cuillères du
+  tiroir (même température, la joue sent la chaleur qui part).
+- **chaud6** : 24 kJ par bac, le sable à 50 °C, l'eau à 25,7 ; le fer à 73,3, 100 kg d'eau
+  à 20,1 ; la nuit en tableau (15 °C contre 19,5). Défis 4 185 × 2 × 10 = 83 700 J ; atelier
+  « plus vite que le sable » (le fer) ; piège de la chaleur reçue (autant l'un que l'autre).
+- **chaud7** : glace, eau, vapeur en montant la molette ; l'air à 502 m/s ; le pollen de
+  Brown et Einstein. Défis atelier (le pollen à 80 °C, `objectif.reglages`) ; 500 × 60 =
+  30 km ; piège du verre immobile.
+- **chaud8** : l'air liquide vers −194 °C, gelé vers −213, la butée à −273,15 °C ; le
+  tableau °C / K ; 283 K contre 293 K. Défis 27 + 273 = 300 K (tolérance 1) ; atelier « au
+  fond » ; piège du double de 10 °C. Elsa dans la trouvaille.
+
+**Essayé dans Chrome** : `jouer_moule.py --dev chaud` joue les huit étapes sans erreur ;
+`/home/molina/essai-college/ateliers-chaud.py` fait les vrais gestes : la sonde à 5 cm lit
+22 °C après 1 min, 40 °C après 5 min 35 s ; le cuivre au bout 47 °C, le bois à 2 cm 23 °C ;
+le soleil au soir 24 kJ, 50,0 °C et 25,7 °C, le fer 73,3 °C, 100 kg d'eau 20,1 °C ; la
+molette à 120 °C donne un gaz, à −30 °C un solide, l'air à 20 °C 502 m/s ; à −200 °C l'air
+est liquide (73 K) ; tout en bas, la molette s'arrête en y = 235 à −273,15 °C, 0 K, « plus
+rien ne bouge » ; les quatre défis d'atelier ratent avec le mauvais réglage et réussissent
+avec le bon. Photos `essais/vues/atelier-chaud5-*` à `atelier-chaud8-*`. Comptes : 125 étapes
+du moule, 131 construites, 187 jouables, 82, 123 à refaire, 126 validables ; 2 928 essais.
+Objets ajoutés au matériel : cuillère en bois, congélateur.
+
+**Pas en ligne** : La chute, Le ciel, L'air et Le chaud attendent ensemble la mise en ligne,
+sur l'accord de Jérôme. Îles suivantes dans l'ordre proposé : L'étincelle (circuit, aimant,
+rayon), la matière, puis les Nombres.
+
+## 31. Le 6 décembre 2026 : L'étincelle et Le rayon au collège, trois mondes d'un coup
+
+Jérôme : « passe à l'étincelle puis la matière puis les nombres et la mise en ligne ensuite ».
+L'étincelle, c'est « Le circuit » (six étapes du collège, circuit4 à circuit9) et « L'aimant »
+(trois, aimant6 à aimant8) ; « Le rayon » (trois, rayon6 à rayon8, archipel des Ondes) avait
+été annoncé avec elle. Douze fiches, toutes à l'atelier.
+
+**L'atelier a appris trois mondes, et une façon de les ranger.** `Atelier.svelte` dépassait
+1 200 lignes avec la pression et la chaleur écrites dedans. Les mondes du 6 décembre vivent
+chacun dans son fichier de `src/ateliers/mondes/` (`circuit.js`, `aimant.js`, `optique.js`),
+qui dit tout : modes, réglages, nombres et bornes, mesures, axe, crans, état entre deux
+images, dessin. `mondes/index.js` les range dans `MONDES_A_CURSEUR` ; `atelier.js` les
+contrôle, `Atelier.svelte` les fait vivre par une seule porte. Le suivant s'écrira sans
+toucher à ces deux fichiers. Trois nouveautés : le curseur part de là où la fiche le pose ;
+un axe peut être un **chemin** (l'ampèremètre fait le tour de la boucle) ; un objectif peut
+porter sur une **mesure** ou deux (`objectif.mesure`), la cible devenant facultative : « fais
+passer 2 A », « allume la LED avec deux citrons », « une image deux fois plus grande ».
+ATELIER.md § 3 septies.
+
+- **Le circuit** (six modes) : `boucle` (0,30 A partout, 0,15 A avec deux lampes, les tirets
+  jaunes du courant), `tension` (4,5 V avant la lampe, 0 après, 2,25 V entre deux lampes ; le
+  fil coloré et le profil des hauteurs), `ohm` (0 à 12 V par demi-volts, freins de 3, 6, 12 Ω,
+  la droite du graphique), `facture` (1 min à 24 h en puissances de dix ; bouilloire, LED,
+  télévision, radiateur ; kWh et centimes), `joule` (P = R I², le filament du gris au blanc),
+  `citron` (zinc 0,9 V, cuivre 0, magnésium 1,6 V ; la LED à 3 V).
+- **L'aimant** (trois modes) : `fil` (la boussole sous un fil tendu du sud au nord ; 20 I h ÷
+  r² µT contre 20 µT pour la Terre ; 79° sous le fil, 27° à 3 cm, de l'autre côté sur le fil
+  ou courant retourné), `moteur` (la bobine-aimant et ses pôles qui changent de côté, 60 tours
+  par minute à 1 A ; sans collecteur elle s'aligne), `bobine` (la tension naît de la vitesse
+  du doigt ; 1 000 spires et un geste vif allument la lampe, 100 jamais).
+- **L'optique** (trois modes) : `foyer` (l'écran derrière une lentille de 20 ou 8 dioptries,
+  ou une vitre ; le papier noircit au foyer), `image` (la bougie et les deux rayons ; la loupe
+  et ses prolongements en pointillés), `lumiere` (de mille à un milliard de km : 1,3 s la Lune,
+  8 min 20 s le Soleil, 35 min Jupiter ; une fusée, un avion).
+
+**Les douze fiches** (`FICHES_DU_COLLEGE` passe à 37) : circuit4 (l'ampèremètre avant et
+après, le tuyau plein de billes ; 1,8 milliard de milliards d'électrons par seconde ; piège
+de la guirlande de dix ampoules), circuit5 (la pointe rouge, deux piles, deux marches ;
+1,5 × 3 = 4,5 V ; piège de l'oiseau sur la ligne), circuit6 (la droite d'Ohm, 2 A sous 12 V
+avec 6 Ω ; R = 15 Ω ; piège du fil coupé en deux), circuit7 (la bouilloire contre la lampe, la
+LED dix heures ; 6 kWh ; piège 60 W × 4 h = 10 W × 24 h ; Doc Brown dans la trouvaille),
+circuit8 (le filament au-dessus de 2 000 °C ; 18 W ; piège des lignes à haute tension),
+circuit9 (deux cuivres : rien ; quatre citrons ; la pile de Volta ; deux citrons au magnésium ;
+5 citrons ; piège de la pomme de terre), aimant6 (Ørsted ; 200 µT ; piège du fil sans courant),
+aimant7 (le collecteur ; 100 tours par seconde ; piège du courant coupé), aimant8 (l'aimant
+vif, les spires, l'alternateur en dessin ; 1,6 V ; piège de l'aimant immobile), rayon6 (le
+foyer à 5 et 12,5 cm ; 10 dioptries, 10 cm ; piège de la loupe à moitié cachée), rayon7 (deux
+rayons, la loupe ; 8 cm ; piège de l'écran qu'on enlève), rayon8 (la Lune, le Soleil, l'avion
+19 ans, Jupiter ; 150 millions de km ; piège de l'étoile à cent années-lumière ; Lucky Luke
+dans la trouvaille).
+
+**Essayé dans Chrome** : `/home/molina/essai-college/ateliers-etincelle.py` fait les vrais
+gestes, et les douze défis d'atelier ratent avec le mauvais réglage et réussissent avec le
+bon. Un vrai défaut trouvé ainsi : un geste très vif faisait sauter l'aimant, d'une image à
+l'autre, par-dessus la zone où le flux change, et la lampe restait éteinte ; la tension se
+calcule maintenant sur la variation du flux entre deux images (− N ΔΦ ÷ Δt), lissée sur 12 ms.
+Deux réglages de la scène et du geste portant le même nom, le script clique désormais dans le
+dernier atelier. Objets ajoutés au matériel : multimètre, clou galvanisé, chargeur de
+téléphone, aimant rond, fil de cuivre, lampe à manivelle. Comptes : 137 étapes du moule,
+143 construites, 199 jouables, 94 sur les dernières îles, 135 à refaire, 138 validables ;
+2 960 essais.
+
+## 32. Le 6 décembre 2026, suite : la Matière au collège, la paillasse
+
+Deuxième île de la commande du jour. « Le grand tri » a cinq étapes du collège (tri7 à tri11,
+pas de lycée) et « Le cœur de l'atome » deux (coeur1, coeur3 ; la 4 et les suivantes sont du
+lycée). Sept fiches, à l'atelier.
+
+**Le monde de la matière** (`src/ateliers/mondes/matiere.js`, ATELIER.md § 3 septies), branché
+par la porte de la veille, sans toucher au reste : sept modes. `distillation` (le bouton de la
+plaque ; la température **s'arrête au palier** de ce qui bout, 78 °C tant qu'il reste de
+l'alcool, 100 °C tant qu'il reste de l'eau ; l'eau salée donne de l'eau douce, le vin de
+l'alcool à 91 %), `saturation` (36 g de sel, 39 à chaud ; 200 g de sucre, 480 à chaud),
+`concentration` (C = m ÷ V, le goût du soda à 100 g/L), `masse` (le bicarbonate dans le
+vinaigre sur la balance : 265,0 g avec le ballon au goulot, 262,4 g sans), `air` (la laine de
+fer qui rouille prend le dioxygène, l'eau monte d'un cinquième en quatre jours), `plaque`
+(Becquerel : la plaque noircit sous l'uranium, au soleil comme dans le noir, avec l'ombre de la
+croix de cuivre ; rien sous le sel de cuisine), `etoile` (la température au cœur, de 10 millions
+à 3 milliards de degrés, et les couches de la fusion ; le Soleil bute à 100 millions et finit
+au carbone, la géante va jusqu'au fer et explose). Nouveauté de la porte : un monde peut dire
+quels réglages remettent tout à neuf (`refaire`) ; changer l'eau salée pour du vin vide le
+verre. Trouvé par les gestes dans Chrome : sans cela, le vin distillait… de l'eau salée.
+
+**Les sept fiches** (`FICHES_DU_COLLEGE` passe à 44) : tri7 (l'eau douce, le vin à 78 °C ;
+2 × 35 = 70 g ; piège du feu deux fois plus fort, 100 °C quand même), tri8 (36 g, le sucre,
+l'eau bouillante ; 180 g ; piège de l'eau ajoutée à une solution saturée), tri9 (40 g/L, le
+volume qui dilue ; défi du soda, 25 g dans 0,25 L ; 20 ÷ 0,5 = 40 ; piège du demi-verre de
+sirop), tri10 (Lavoisier ; 12 + 32 = 44 g ; piège de la bougie ; la loi de Gamp de Harry Potter
+dans la trouvaille ; le résumé de la carte passe du comprimé effervescent au bicarbonate, pour
+coller à l'atelier), tri11 (un cinquième ; 0,21 × 50 = 10,5 m³ ; piège de la chambre fermée,
+le CO₂ avant le manque d'oxygène ; Apollo 13 dans la trouvaille), coeur1 (le tiroir, la croix ;
+du 26 février au 1ᵉʳ mars 1896, bissextile, quatre jours ; piège du sel chauffé, broyé, dissous),
+coeur3 (les paliers, la géante, la poussière jusqu'à la Terre en dessin ; 13,8 − 4,6 = 9,2 ;
+piège de l'or du Soleil). Objets ajoutés : laine de fer, papier de couleur.
+
+**Un point à trancher par Jérôme** : sur « Le cœur de l'atome », l'étape du collège coeur1
+(Becquerel) porte le numéro 1, avant l'étape du primaire coeur2 (les dés). Le jeu suit l'ordre
+des numéros, comme sur « Pousser, tirer » (1, puis 2 du collège, puis 7 du primaire) : l'île
+s'ouvre donc maintenant sur coeur1. Essayé : faire passer le primaire d'abord sur toutes les
+îles changeait aussi l'ordre déjà validé de « Pousser, tirer » ; abandonné. Si Jérôme préfère
+que coeur2 s'ouvre la première, il suffira d'une exception pour cette île.
+
+**Essayé** : `ateliers-matiere.py` (les sept défis ratent avec le mauvais réglage, réussissent
+avec le bon), `jouer_moule.py --dev tri coeur`. Comptes : 144 étapes du moule, 150 construites,
+206 jouables, 101 sur les dernières îles, 142 à refaire, 145 validables.
+
+## 33. Le 6 décembre 2026, fin : les Nombres au collège, les mathématiques à l'atelier
+
+Troisième et dernier archipel de la commande. Six îles, vingt-trois étapes du collège : « Les
+parts du gâteau » (parts6 à 8), « Sous zéro » (zero5 à 7), « La même recette » (recette4 à 8),
+« Les briques » (briques5 à 8), « Géants et minuscules » (geants5 à 8), « Le côté du carré »
+(racine5 à 8). Aucune étape du lycée sur ces îles : elles se jouent désormais en entier.
+
+**Deux mondes de mathématiques** (`src/ateliers/mondes/nombres.js`, `puissances.js`, ATELIER.md
+§ 3 septies), sur le principe de tous les mondes à curseur : une glissière, un compteur qui écrit
+le calcul, un dessin qui le montre. Les nombres : `somme` (les barres recoupées jusqu'à ce que
+les parts tombent juste), `produit` (une fraction d'une bande du carré), `division` (les verres
+dans la bouteille), `soustraction`, `oppose`, `signes` (la droite des relatifs, les sauts à
+reculons), `prix` (la droite qui passe, ou non, par zéro), `pourcentage`, `soldes`, `course`.
+Les puissances : `facteurs` (l'arbre des briques premières), `carreaux` (le PGCD), `phares` (le
+PPCM), `impairs` (les paires de points), `echelle`, `exposants`, `valise` (l'écriture
+scientifique), `louche` (l'ordre de grandeur), `racine2` (√2 approchée sans jamais l'atteindre),
+`simplifier`, `pythagore`, `escargot` (la spirale de Théodore). Presque tous les défis d'atelier
+portent sur une mesure (`objectif.mesure`) : l'enfant cherche lui-même où lâcher le curseur.
+
+**Les vingt-trois fiches** (`FICHES_DU_COLLEGE` passe à 67). Les résumés et les pictos des
+Nombres étaient déjà dans `lignes-des-nombres.js` et `pictos-des-nombres.js` : rien à déplacer.
+« Les parts du gâteau » reçoit son premier fichier de contenus, `contenus/parts.js` (ses cinq
+étapes du primaire sont des épisodes écrits à la main), inscrit aussi dans le registre des défis
+(`registre/defis-du-moule.js`). Dans `recette.js`, l'aide s'appelle `etalage()` : `ardoise()`
+y désignait déjà l'ardoise du marchand. Chaque fiche garde le déroulé : un pari, deux ou trois
+gestes, un défi d'atelier, un défi de calcul avec ses erreurs attendues, un piège (2/5 pour
+1/2 + 1/3, 12 × 1/2 plus grand que 12 ?, 0 − (−6), (−2)³, la taille proportionnelle à l'âge,
+les intérêts composés, deux baisses de 50 %, l'aller-retour à 45 km/h, le taxi, 91 premier ?,
+14 et 15, PPCM de 5 et 10, n² + n + 41 d'Euler, 10⁻² négatif ?, 10² + 10³, 25 × 10³, le milliard
+de secondes, √9, √8 = 4√2 ?, √(a + b), le triangle 1, 2).
+
+**Essayé** : `/home/molina/essai-college/ateliers-nombres.py` ouvre les vingt-trois fiches, fait
+le pari et les gestes, puis rate chaque défi d'atelier au mauvais endroit et le réussit au bon :
+23 sur 23. `jouer_moule.py --dev` sur les six îles. Comptes : 167 étapes du moule, 173
+construites, 229 jouables, 101 sur les dernières îles de l'océan (les Nombres n'en font pas
+partie), 165 à refaire, 168 validables ; 3 005 essais.
+
+**Mise en ligne, le 6 décembre 2026 à 17 h 18** (heure du serveur), sur l'accord donné dans la
+commande : `npm run build` dans le clone servi, sur main `e8672c1` ; l'empreinte sha256 de
+`dist/index.html` est la même dans le conteneur `algebre`, et les morceaux de chaque île
+(`parts-*.js`, `circuit-*.js`, `racine-*.js`…) y contiennent les nouvelles fiches. Sont donc en
+ligne d'un coup : La chute, Le ciel, L'air, Le chaud (§ 27 à 30), L'étincelle et Le rayon
+(§ 31), la Matière (§ 32) et les Nombres (§ 33). Reste à trancher avec Jérôme : « Le cœur de
+l'atome » qui s'ouvre sur coeur1 (§ 32).
+
+## 34. Le 6 décembre 2026 : « La balance » au collège, le monde de la balance
+
+**Décision de Jérôme** sur le point laissé ouvert au § 32 : « garde coeur1 en premier ». « Le cœur
+de l'atome » continue de s'ouvrir sur coeur1 (Becquerel, collège), avant coeur2 (les dés,
+primaire) : l'ordre des numéros reste la seule règle, sans exception par île. Puis : « passe à la
+balance ».
+
+Cinq étapes du collège sur l'île (balance3 à 7), première île de L'Inconnue ; balance8 et 9 sont
+du lycée et attendent. **Un monde de plus**, `src/ateliers/mondes/balance.js` (ATELIER.md § 3
+septies), branché par la même porte que les six autres : une glissière, un compteur, un dessin.
+Cinq modes, un par étape :
+
+- `equation` : des sacs et des billes sur les deux plateaux, la balance qui bascule doucement
+  vers le côté le plus lourd ; le curseur remplit les sacs. Le réglage `pesee` fait défiler les
+  lignes du calcul (3x + 2 = x + 10, puis 2x + 2 = 10, 2x = 8, x = 4) : la balance se redresse
+  toujours à 4, ce qui montre, mieux qu'une phrase, que les gestes gardent la solution ;
+- `phrases` : l'énigme en deux programmes de calcul (x, × 2, + 7 d'un côté, 25 de l'autre),
+  le signe =, < ou > entre les deux résultats ;
+- `penchee` : la balance penchée, et **chaque essai marqué sur la glissière**, vert s'il convient,
+  rouge sinon. C'est un état du monde (`etatDeDepart`, `avancer`), effacé quand on change
+  d'inéquation (`refaire`). Le défi demande toutes les solutions puis la plus grande
+  (`objectif.mesure` à deux mesures, `trouvees` et `x`) : sauter d'un coup jusqu'à 4 rate,
+  il faut passer sur chaque nombre. Avec −2x < 6, plus de sacs (un sac ne contient pas −3
+  billes) : deux barres posées sur le zéro comparent les deux côtés ;
+- `systeme` : deux petites balances. Le sac bleu suit la glissière, le rouge prend le reste des
+  dix billes : la première balance est donc droite partout (un indice ne suffit pas), la
+  seconde une seule fois. Ou une cour de poules et de lapins : les têtes, puis les pattes ;
+- `droites` : le quadrillage, deux droites, x traîné sous l'axe ; un point sur chaque droite,
+  l'écart entre eux, le point commun entouré. Parallèles : jamais ; confondues (y = 2x + 2 et
+  y = 2(x + 1), en tirets) : partout. Les sacs du § précédent y deviennent y = 10 − x et
+  y = x + 2, qui se croisent en (4 ; 6) : le lien entre les étapes 6 et 7.
+
+**Les cinq fiches** (`contenus/balance.js`, aide `atelier()`, `FICHES_DU_COLLEGE` passe à 72) ;
+résumés et pictos passés de `carte/iles/balance.suite.js` à `balance.js`. Les pièges : 2x + 9 =
+5x + 3 (l'inconnue finit à droite), « le triple de l'âge de ma sœur, à nous deux 24 ans », −2x
+< 6, un seul indice pour deux sacs, deux droites de même pente. La ref de la carte (Fort Boyard)
+revient une fois, dans la trouvaille de balance4 : l'énigme du Père Fouras, qui est aussi le défi
+d'atelier, sans son nom. Matériel : un objet nouveau, quatre gobelets (balance3, les haricots
+cachés dessous) ; les pièces de 1 et 2 € de balance6 (7 pièces, 10 €).
+
+**Essayé** : `/home/molina/essai-college/apercu-balance.py` et `apercu-balance-reglages.py`
+(chaque mode, chaque valeur de réglage, photographiés après un geste) ; `ateliers-balance.py`
+rate chaque défi au mauvais endroit et le réussit au bon : 5 sur 5 ; `jouer_moule.py --dev
+balance` : les sept étapes de l'île, sans erreur. Deux défauts vus sur les photos et corrigés :
+les deux droites prenaient la même couleur (celle de l'île est rouge, la seconde droite est
+maintenant bleue), et les points posés sur l'axe étaient coupés par le bord du quadrillage.
+Comptes : 172 étapes du moule, 178 construites, 234 jouables, 106 sur les dernières îles de
+l'océan, 170 à refaire, 173 validables ; 3 016 essais. **Pas en ligne** : la mise en ligne
+attend l'accord de Jérôme.
+
+## 35. Le 6 décembre 2026, soir : la seconde, en maths d'abord
+
+**Demande de Jérôme** : « Laisse le robot de côté et prépare toutes les routes, îles et parcours du
+niveau lycée pour la seconde en commençant par les maths. Je regarderai demain matin. » Fait et
+poussé, **pas en ligne**. Le détail est dans `SECONDE.md`, à la racine. En bref :
+
+- **Les îles.** Une île nouvelle, « La boîte noire » (les fonctions, archipel Les Courbes, clé
+  `boite`, neuf étapes du lycée) : aucune île ne portait le plus gros chapitre de seconde. Douze
+  étapes du lycée au bout du sentier de neuf îles (zero8, zero9, racine9, recette9, tresor11,
+  tresor12, compas12, des11, sondage9, robot11, robot12, python12). Une île sans carte reste sur la
+  carte si sa source dit `preparee: true` (la fabrique la mettait dans la brume). 528 étapes, 52
+  îles, 36 lignes de l'océan ; les dispositions à la main des Nombres et des Formes recalculées.
+- **Les routes.** Treize liens entre îles écrits dans le parcours avec leur phrase, à verser dans
+  `LIENS` quand les deux étapes se joueront.
+- **Le parcours.** `src/parcours/seconde-maths.js` : onze chapitres dans l'ordre du programme de
+  2019, 75 étapes sur seize îles (38 se jouent, 13 attendent leur fiche du collège, 24 sont à
+  construire pour le lycée). `parcours.js` : `classeDeLEtape` (le cycle de la notion principale),
+  `notionsNonCouvertes`, `controlerLesParcours`. L'essai exige que toute notion de seconde en maths
+  soit touchée. Rien dans le jeu ne lit encore le parcours.
+- **La carte des notions.** Dix-huit notions de seconde ajoutées, trois cycles corrigés
+  (`ensembles` et `quantificateurs` en seconde, `tangente` en première), `balance8` vise x² = a.
+- **La physique-chimie et la SNT** : inventaire seulement (`SECONDE.md` § 6) : trois étapes de
+  physique à créer (vecteur vitesse, énergie de changement d'état, décibels), trois thèmes de SNT
+  sans île (réseaux sociaux, localisation, photographie numérique).
+
+Comptes : 3 050 essais. Photos : `essais/vues/seconde-*.png`. **À décider par Jérôme** : la forme
+des étapes du lycée, l'affichage de la classe, l'ordre des chantiers (cartes de seconde, fiches du
+collège manquantes, physique-chimie), et le nom de l'île.
+
+## 36. Le 7 décembre 2026 : la seconde en physique-chimie, les parcours en détail, les cartes de type Pokémon
+
+**Demande de Jérôme** : « continue avec la physique-chimie de seconde. Tu passeras à la conception des
+parcours en détail et des cartes de type Pokémon. N'oublie pas les références dont on a parlé à
+l'histoire des sciences, à l'interdisciplinarité, les liens interdisciplinaires, et les références à la
+pop culture » (le catalogue du 5 décembre, § 9). Fait et poussé, **pas en ligne**. Le détail est dans
+`SECONDE.md` § 6, 8 et 9, et dans `CARTES-POKEMON.md`. En bref :
+
+- **La physique-chimie.** Une île nouvelle, « Le tambour » (le son, archipel Les Ondes et la
+  Lumière, clé `tambour`, sept étapes dont deux du collège) : le son n'avait pas d'île et le programme
+  de seconde lui consacre un chapitre. Cinq étapes du lycée au bout de quatre îles (chute11 le vecteur
+  vitesse, chaud13 l'énergie de changement d'état, circuit12 les lois des nœuds et des mailles,
+  circuit13 la caractéristique d'un dipôle, rayon14 l'œil). Treize notions ajoutées, quatre cycles
+  corrigés (`construire-une-image`, `dosage-par-la-couleur`, `fission`, `fusion` en seconde), quatre
+  ponts. 540 étapes, 53 îles, 37 lignes de l'océan ; la région des Ondes élargie.
+- **Le parcours** `src/parcours/seconde-physique-chimie.js` : treize chapitres dans l'ordre des trois
+  thèmes du programme de 2019, 84 étapes sur dix-sept îles (48 se jouent, 9 attendent leur fiche du
+  collège, 15 sont à construire, 12 nouvelles), seize routes. Deux disciplines pour un programme :
+  `disciplines: ["physique", "chimie"]`, l'essai exige toutes les notions de seconde des deux.
+- **Les parcours en détail.** Chaque chapitre des deux parcours porte maintenant `histoire` (une
+  anecdote d'histoire des sciences datée, avec son calcul ; « à vérifier » quand ce n'est pas
+  recoupé) et `refs` (les univers de culture populaire en réserve, hors des quatre écartés : l'essai
+  les refuse). Les routes sont les liens interdisciplinaires. Vingt-quatre chapitres, aucun vide.
+- **Les cartes de type Pokémon** : `CARTES-POKEMON.md`, proposition. Une notion est une lignée
+  (Base, Niveau 1, Niveau 2, Légendaire), calculée depuis la carte des notions ; la carte du lycée
+  garde le format de l'océan, reçoit un bandeau de lignée et une ligne de plus au verso, pastille ou
+  pont ; des étoiles, pas de score ; 49 cartes du lycée pour la seconde, six lots ; six décisions.
+
+Comptes : 3 076 essais, contrôle des notions sans défaut. Photos : `essais/vues/physique-*.png`
+(les quatre régions de physique, l'île du tambour dans l'océan). Pièges du jour : la fiche de
+l'océan exige sept étapes par île (le tambour en a eu cinq, puis sept : l'écho et le domaine
+audible, qui est au programme) ; le phare du circuit était sur le chemin du nouveau tronçon, le
+sentier le contourne par deux coudes (`GDG*GDG*`). **À décider par Jérôme** : les six points de
+`CARTES-POKEMON.md` § 7, l'ordre des lots de cartes du lycée, la SNT (trois îles sans île), et
+toujours la mise en ligne des lots de la balance et de la seconde.
+
+## 37. Le 7 décembre 2026, suite : les lanternes des îles de l'océan
+
+**Jérôme** a remarqué que les ponts entre étapes, visibles sur les premières îles, avaient disparu
+depuis le primaire. Exact : les 28 liens écrits à la main n'avaient pas bougé, mais aucune des 46
+îles de l'océan n'avait de lanterne, parce que la décision du 4 décembre (les liens se déduisent,
+on ne les écrit plus) n'avait que sa première moitié, la carte des notions. Sa demande : « fais les
+lanternes sur les îles de l'océan ». **Fait et poussé, PAS en ligne** (il voit la photo d'abord).
+
+- `src/carte/liens-de-l-ocean.js`, `deduireLesLiens(liensEcrits)` : trois sources dans l'ordre, les
+  **routes** des parcours (29, avec leur phrase), les **ponts** entre disciplines (56 des 92 ont deux
+  étapes sur deux îles différentes ; parmi les paires possibles, celle dont les îles ont le moins de
+  lanternes, pour répartir), les **voisines** déduites pour les îles que rien n'a touchées (6, avec
+  une phrase qui nomme la notion partagée). Règles : deux îles différentes, jamais deux fois la
+  même paire, au plus **quatre lanternes par étape** (ep1 et v3 en avaient trois à la main), les
+  étapes en construction en ont comme les autres. 91 liens déduits, 28 écrits gardés ;
+  `TOUS_LES_LIENS` dans `monde.js`, lus par `dessin.js` et `liensDe`.
+- Essais : `liens-de-l-ocean.test.js` (aucune île de l'océan sans lanterne, paires uniques, quatre
+  au plus, les routes d'abord avec leur phrase, les comptes) ; `carte.test.js` : m2 a une lanterne
+  de plus, vers l'ombre du bâton (Thalès et Ératosthène). 3 081 essais.
+- Photos : `essais/vues/lanternes-*.png` (Les Nombres, Les Courbes, La Matière, Le Souffle ; la fiche
+  de « Le sable et la mer » : « 1 lien à allumer, avec Ça monte, ça descend »).
+- Répartition : le ressort 24 lanternes, la mesure 18, la vague 14, le circuit 12 ; seize îles n'en
+  ont qu'une (le python, le zéro, les briques, le plein, l'aimant, le cadenas, le serveur…). Un pont
+  dont les deux notions ne sont touchées que par la même étape (la demi-vie des dés et des noyaux,
+  coeur2) ne fait pas de lanterne. **Reste** : la fiche d'une île qui montre ses voisines (NOTIONS.md
+  § 6), et des ponts à écrire pour les îles à une seule lanterne.
+
+## 38. Le 7 décembre 2026, soir : les lanternes en ligne, les réponses de Jérôme
+
+**Mise en ligne des lanternes** sur son accord (« ok mets les lanternes en ligne ») : `npm run build`
+dans le clone servi sur main `f370d4e`, empreinte de `dist/index.html` identique dans le conteneur.
+Tout ce qui est sur main est en ligne.
+
+**Ses réponses aux questions de `CARTES-POKEMON.md` § 7** (écrites sous chaque question) : les niveaux
+comme le Chimiodex ; pastille **et** pont au verso, en plus petit ; les étoiles, oui, et la question
+de verso réussie allume la route ; la lignée calculée, oui ; premier lot « La boîte noire », la
+seconde en maths d'abord ; la SNT en attente, moins prioritaire ; les images sourcées, oui, il
+choisit parmi mes propositions ; il ne connaît pas la source des anecdotes « à vérifier », à moi de
+les recouper. **Demande nouvelle : un moteur de recherche interne à l'application** (`NOTIONS.md`
+§ 6, point 4). Reste à placer dans l'ordre : les fiches du collège manquantes et le moteur de
+recherche, par rapport aux cartes de « La boîte noire ».
+
+## 39. Le 7 décembre 2026, soir : le moteur de recherche
+
+**Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
+ligne** : `RECHERCHE.md` à la racine. Un bouton « Chercher » sur la carte et dans l'océan, un panneau,
+un index fabriqué à l'ouverture (toutes les étapes de la carte, les 53 îles, les notions touchées par
+une étape, les 259 cartes, les archipels), une recherche sans accent ni casse où chaque mot tapé est
+le début d'un mot, un classement (titre 9, notion de l'étape 6, ligne 2, texte 1 ; étape et île + 3,
+étape jouable + 1). Un résultat mène à l'étape sur la carte, ou à l'île dans l'océan ; depuis
+l'océan, une étape ouvre la carte droit dessus (`etapeAMontrer`). « #chercher » pour les essais.
+Onze essais (3 092 au total), photos `essais/vues/recherche-*.png`, Chrome sans erreur (« ohm » →
+Le frein ; « tambour » dans l'océan → la fiche de l'île ; « frein » depuis l'océan → la carte sur
+L'Étincelle). Suite : « La boîte noire », neuf cartes, le premier lot du lycée.
+
+## 40. Le 7 décembre 2026, nuit : « La boîte noire », les neuf premières cartes du lycée
+
+**Jérôme** : « fais le moteur de recherche d'abord, puis la boîte noire ». Fait et poussé, **pas en
+ligne**. Le premier lot de `CARTES-POKEMON.md` (validé point par point le même soir) :
+
+- **Neuf cartes** dans `outils/ocean/sources/lycee-1.js`, une par étape « L » de l'île, rangées par
+  `rangerAuLycee` (comme `rangerAuCollege`, niveau « L »), le kit de dessin du primaire, les neuf formes
+  d'humour une fois chacune, deux refs (Animal Crossing sur le portrait, Super Mario sur la parabole ;
+  l'archipel des Courbes en a trois sur vingt-deux cartes). **Deux lignes de plus au verso**, en plus
+  petit, comme il l'a décidé : la **pastille** (une anecdote datée, 190 signes au plus, « à vérifier »
+  quand ce n'est pas recoupé : Dirichlet 1837, Descartes 1637, Archimède, Leibniz 1684, Apollonius et
+  Boyle, Rudolff 1525, Brahmagupta 628, Émilie du Châtelet 1740) et le **pont** (mot pour mot la phrase
+  d'une lanterne de l'étape : les cinq routes du parcours de seconde qui partent de l'île ; quatre cartes
+  n'ont que la pastille). La fabrique recopie `pastille` et `pont` ; `CarteDeLOcean.svelte` les pose
+  dans une case de plus, qui suit la taille du texte.
+- **Les essais** : `ocean.test.js` (268 cartes sur 46 îles, 106 P + 153 C + 9 L ; le niveau « L » admis
+  partout ; un essai pour le lot : l'île entière, la pastille datée, le pont égal à une lanterne de
+  l'étape, l'étape qui reste en construction, jamais de pastille sur une carte d'avant), les comptes dans
+  `registre.test.js`, `moule.test.js`, `planches.test.js` (La boîte noire : deux feuilles), `recherche.test.js`,
+  `jouer_ocean.py`. 3 093 essais.
+- **Ce que le lot ne fait pas encore** (CARTES-POKEMON.md § 2 à 4) : le bandeau de lignée au recto, les
+  étoiles et l'album par rangées, la question de verso qui allume la route, l'image sourcée de la
+  pastille (les pistes : les Institutions de physique d'Émilie du Châtelet, 1740, Internet Archive, pour
+  « La courbe qui raconte »). Ce sont des chantiers d'écran, à faire une fois le lot relu.
+- Photos : `essais/vues/boite-planche.png` (les neuf cartes recto et verso), `boite-carte-*.png`.
+
+**Mise en ligne du 7 décembre 2026, fin de soirée**, sur l'accord de Jérôme (« ok mets en ligne le moteur de recherche et la boîte noire ») : `npm run build` dans le clone servi sur main `3e338de`, empreinte de `dist/index.html` identique dans le conteneur. Le moteur de recherche, les neuf cartes de « La boîte noire » et les lanternes de l'océan sont en ligne sous https://algebre.etabl-ia.fr/jeu-physique/.
+
+## 41. Le 7 décembre 2026 : lot 2 des cartes du lycée, Les Ondes et la Lumière
+
+**Jérôme** : « ok passe au lot 2 des cartes, Les Ondes ». Fait et poussé, **pas en ligne**.
+`outils/ocean/sources/lycee-2.js` : les neuf cartes du lycée de l'archipel (Le tambour 5 : le tic-tac, le
+coup de pistolet, le mur du bruit, la même note deux voix, ce que l'oreille n'entend pas ; Le rayon 4 : la
+loi du verre, le rayon prisonnier, le code-barres des étoiles, l'œil), et, en plus du lot, **les deux cartes
+du collège du tambour** (le riz qui saute, l'écho de la falaise) : l'île n'en avait aucune, elle a ainsi
+ses sept cartes, une par étape, sept formes d'humour. Refs : Les Dents de la mer (mi et fa, 82 et 87 Hz),
+Pink Floyd (le prisme et les 574 raies de Fraunhofer), The dress (la couleur est dans le cerveau) ; avec
+Lucky Luke, quatre sur dix-neuf cartes de l'archipel. Pastilles : Chladni 1787, Mersenne 1636, le canon de
+Montlhéry 1738, les Bell Labs 1924, Helmholtz 1863, Spallanzani 1794 et Griffin 1938, Galton 1876, Snell
+1621 et Ibn Sahl 984, Colladon 1841 et Kao 1966, Fraunhofer 1814, Kepler 1604 et Scheiner 1625 ; six
+ponts (les routes des parcours), cinq cartes sans lanterne n'ont que la pastille. Nombres vérifiés :
+sin 50° ÷ 1,5 = sin 31°, l'angle limite du verre 42°, 170 m aller-retour en 1 s, 60 + 60 dB = 63 dB.
+Comptes : 279 cartes sur 47 îles (106 P, 155 C, 18 L) ; `planches.test.js` : Le rayon a douze cartes, deux
+feuilles. 3 093 essais. Photos : `essais/vues/ondes-*.png`. Reste : les mêmes chantiers d'écran qu'au § 40.
+
+**Mise en ligne du lot 2, le 7 décembre 2026**, sur l'accord de Jérôme (« ok mets le lot 2 en ligne et passe au
+lot 3 ») : `npm run build` dans le clone servi sur main `159d04c`, empreinte identique dans le conteneur.
+
+## 42. Le 7 décembre 2026, suite : lot 3 des cartes du lycée, Les Nombres et L'Inconnue
+
+Fait et poussé, **pas en ligne**. `outils/ocean/sources/lycee-3.js` : les sept étapes du lycée que le parcours
+de seconde en maths traverse sur ces deux archipels : Sous zéro (« Entre deux crochets », les intervalles ;
+« La distance, sans le signe », la valeur absolue), Le côté du carré (« Un tiers n'a pas de virgule », ℕ, ℤ,
+𝔻, ℚ, ℝ emboîtés), La même recette (« Le chemin du retour », + 20 % puis − 20 % font 96, le retour est
+− 16,7 %), La balance (« Deux solutions, une ou zéro », x² = a sur la parabole), Le robot (« Dedans ou
+dehors », les ronds de Venn ; « Pour tous, ou pour un seul », ∀ et ∃, prouver et réfuter). Les formes : Sous
+zéro, Le côté du carré et La même recette arrivent à neuf cartes, les formes qui restaient (question et
+annonce, pince, annonce). Refs : Toy Story (le crochet de l'infini), Daft Punk (+ 20 % par mesure, 2,07 au
+bout de quatre, − 52 % pour revenir), Chuck Norris (« a compté jusqu'à l'infini, deux fois » : un « il
+existe ») ; les Nombres n'en avaient aucune, L'Inconnue en a quatre sur dix-huit. Pastilles : Bourbaki 1939,
+Weierstrass 1841, Dedekind 1872 et Peano 1895, Fibonacci 1202, Babylone et la tablette YBC 7289, Venn 1880
+et Euler 1768, Frege 1879. Quatre ponts (les routes), trois cartes n'ont que la pastille. Comptes : 286
+cartes (106 P, 155 C, 25 L) ; Sous zéro, Le côté du carré, La même recette et Le robot passent à deux feuilles
+à imprimer. 3 093 essais. Photos : `essais/vues/lot3-*.png`.
+
+**Mise en ligne du lot 3, le 7 décembre 2026**, sur l'accord de Jérôme : `npm run build` dans le clone servi sur main
+`7175745`, empreinte identique dans le conteneur. Les 286 cartes sont en ligne.
+
+## 43. Le 7 décembre 2026 : retour à l'exerciseur, la direction suivante
+
+**Jérôme**, après la mise en ligne du lot 3 : Côme doit pouvoir **s'entraîner et réviser le cours**. On a
+divergé vers les parcours et les contenus ; maintenant qu'il y a beaucoup de contenus, on reprend le
+**premier objectif, une application d'entraînement au calcul** : le module algèbre de la première
+application (les calculs de factorisation, `olympiade/`, `docs/brief-exerciseur-algebre.md`,
+`client/js/moteur.js`, `gabarits.js`, `trous.js`, `distracteurs.js`), **généralisé aux autres domaines du
+programme de maths de seconde**, en commençant par les fonctions ; un exerciseur qui génère des exercices
+et s'enrichit des contenus de l'océan. Rien n'est commencé : il revient pour en discuter l'usage normal.
+
+## 44. Le 7 décembre 2026 : le plan de l'Olympiade de seconde, et le repère
+
+**Le plan** (page https://claude.ai/artifact/Q98kaEqpkLBLDXckiTvoSp) : reprendre l'entraînement au calcul
+et l'étendre à la seconde. Faits lus : l'exerciseur `olympiade/` ne corrige pas avec Giac (moteur maison,
+entiers, degré 2, saisie par trous et tuiles) ; Giac est dans le jeu, sans grapheur ; le « parcours
+analytique » est la mécanique, les vecteurs sont sur « La carte au trésor ». Proposé : le repère (mini
+GeoGebra sur Giac), puis les gabarits de vecteurs, puis de fonctions, puis trois portes (Explorer,
+S'entraîner, Réviser) et une page par chapitre du parcours ; construire dans le jeu. **Sept oui de
+Jérôme**, avec une réserve : le QCM est un début, il faudra plus tard une génération d'exercices plus
+réflexive, puis interdisciplinaire (chantier ultérieur).
+
+**Le repère, fait et poussé, pas en ligne** : `REPERE.md`, `src/repere/` (repere.js testé, Repere.svelte,
+entrée « repere » dans App.svelte et dans la liste « À l'essai »). Courbes : f et g, point glissé avec
+valeur exacte, zéros, extremums, croisements, tableaux de variations et de signes, image, antécédents.
+Vecteurs : A, B, C posés sur la grille, AB, longueur, milieu, droite (AB) en cartésienne et réduite,
+AB + AC, colinéarité, centre de gravité. Tout vérifié dans Chrome, sans erreur, en portrait et en paysage.
+3 104 essais.
+
+## 45. Le 7 décembre 2026, nuit : l'Olympiade, les exercices de vecteurs
+
+**Jérôme** : « c'est bon, continue ». L'étape 2 du plan, **faite et poussée, pas en ligne** :
+`OLYMPIADE.md`, `src/olympiade/` : le hasard à graine repris de l'exerciseur, le moule des gabarits
+(`fabriquerItem`, les choix d'un QCM, les séries de dix, le bilan), douze gabarits de vecteurs avec
+leurs erreurs connues nommées, la figure dans un petit repère, l'écran de la série (QCM ou saisie,
+correction exacte par Giac par l'écart `evalf((a)-(b))`, l'erreur nommée, le bilan par geste, le
+stockage local). Entrée « olympiade » dans App.svelte et dans la liste « À l'essai ». Treize essais
+(3 117 au total). Une série entière jouée dans Chrome, portrait et paysage, sans erreur. Reste : la
+saisie avec des tuiles sur le téléphone (le clavier suffit pour l'instant), le journal (étape 4).
+
+## 46. Le 7 décembre 2026 : l'Olympiade, les exercices de fonctions
+
+**Jérôme** : « on fera la mise en ligne après l'étape 3, vas-y ». L'étape 3, **faite** : `src/olympiade/fonctions.js`,
+douze gabarits (image, antécédent, lecture d'une image et des antécédents sur la courbe, variations, sommet,
+parité, signe d'une affine, signe d'un produit, fonction de référence, nombre de solutions, le modèle de
+freinage), chacun avec sa courbe dessinée par le petit repère (`MiniRepere.svelte` sait maintenant tracer
+des fonctions JavaScript et des droites y = k), ses erreurs connues, sa notion. L'écran de l'Olympiade
+choisit le domaine d'après le nom de l'écran (`olympiade-fonctions`) ; entrée dans la liste. Quatre
+essais de plus (`latexDuTrinome`, cent graines par gabarit, les calculs, une série). `OLYMPIADE.md` § 2 bis.
+
+## 47. Le 7 décembre 2026 : les trois portes et la page de chapitre
+
+**Jérôme** : « étape 4 ok ». **Faite** : l'application s'ouvre sur trois portes, Explorer, S'entraîner,
+Réviser (`src/portes/Portes.svelte`), avec « reprendre la carte » et le repère en raccourcis. Derrière
+les deux dernières, la liste des chapitres des deux parcours de seconde et la page d'un chapitre
+(`Chapitres.svelte`, `chapitres.js`) : comprendre (les étapes sur la carte), s'entraîner (les séries
+de l'Olympiade, le repère), réviser (les règles des cartes du chapitre dans l'ordre, avec pastille et
+pont, la petite histoire, les séries jouées). Le journal note chaque série finie (`serie-olympiade`,
+`sur = vecteurs:7/10`), et la page du chapitre les relit. La carte a un bouton « Accueil » ; un outil
+ouvert ne déplace plus le pion. Cinq essais de plus (3 126). `OLYMPIADE.md` § 4. **En ligne** le
+7 décembre : Jérôme a lancé lui-même le `npm run build` dans le clone servi (commit `d678780`), les
+étapes 1 à 4 sont en ligne, le conteneur sert le même `index.html` que le build.
+
+## 48. Le 7 décembre 2026 : les enfants arrivent sur l'Archipel-science
+
+**Jérôme** : après la connexion, ses enfants doivent arriver sur l'Archipel-science (les trois
+portes), pas sur l'ancienne page des exercices ; idem quand il regarde leur écran depuis sa page ;
+et il faudra un audit complet des routes. **Fait, côté appli** (`olympiade/serveur.js`) : `/` est
+le point d'entrée, un élève y est envoyé sur `/jeu-physique/?retour=/exercices`, le parent sur
+`/parent` ; la page des exercices a son adresse, `/exercices` (le jeu y renvoie, les gestes s'y
+ouvrent, l'aperçu s'y regarde) ; `/jeu-physique/` sans retour reçoit le sien. « Voir son écran »
+ouvre le jeu comme l'enfant, avec `?retour=/apercu/come/` : le serveur sert à côté de cette adresse
+la progression de l'enfant (`/apercu/come/api/progression`), un compte parent, et refuse le journal.
+Côté jeu, les portes ont un raccourci « Les exercices de calcul et les devoirs » vers l'adresse de
+retour. Essayé de bout en bout dans Chrome sur un serveur d'essai (élève : connexion → portes →
+carte → ← Exercices → `/exercices` ; parent : `/parent` → voir son écran → portes avec la
+progression de l'enfant → ← Exercices → `/exercices?apercu=come`). 665 essais côté appli (deux
+nouveaux), 3 126 côté jeu. Premier état des lieux des routes : `olympiade/docs/routes.md`.
+**En ligne côté appli** : Jérôme a reconstruit le conteneur le 7 décembre (sain, nouvelles routes
+servies), puis lancé le `npm run build` du jeu : tout est en ligne, raccourci des portes compris.
+
+## 49. Le 8 décembre 2026 : le dépôt s'appelle archipel-science, l'audit des routes
+
+**Jérôme** : « l'audit des routes et le renommage en archipel-science ».
+
+**Le renommage est fait.** Jérôme a renommé le dépôt sur GitHub : `jedeth/APK_math_physique` est
+devenu `jedeth/archipel-science`. Le clone servi pointe sur la nouvelle adresse et la récupération
+marche. Le dossier garde son nom, `/home/molina/APK_math_physique`, parce que le conteneur y lit
+le jeu : le renommer sans recréer le conteneur laisserait le jeu vide au prochain redémarrage. Les
+mentions actuelles du nom sont à jour : `ETAT-DE-LA-PLATEFORME.md`, `UN-SEUL-DEPOT.md`, deux
+commentaires de l'appli. Les journaux gardent l'ancien nom, puisqu'ils racontent le passé. Restent
+à décider : l'archivage de l'ancien dépôt de l'appli (`assistant-pedago-famille`) et le nom du
+dossier.
+
+**L'audit des routes est écrit**, sur la branche `audit-routes`, dans le dossier de travail
+`/home/molina/archipel-audit-routes` : `olympiade/docs/audit-routes.md`.
+
+- **Les portes tiennent** : 23 adresses tordues essayées par un élève, aucune ne mène chez le
+  parent.
+- **Le défaut** : le serveur ne vérifie pas les sessions. Un cookie copié marche encore
+  30 jours après. Retirer un appareil ou supprimer un compte ne coupe rien (constats A1 à A3).
+- S'y ajoutent deux points moyens (aucune limite d'essais, aucun en-tête de sécurité) et sept
+  mineurs.
+
+Une tranche « sessions et en-têtes » est proposée. Elle attend trois décisions de Jérôme :
+plafond absolu de session, mot de passe à retaper une fois, limite d'essais dans l'appli ou par
+fail2ban.
+
+## 50. Le 8 décembre 2026 : la tranche « sessions et en-têtes »
+
+**Jérôme** : « non, d'accord, dans l'appli », puis « oui, valide, vas-y ». Les trois décisions :
+pas de plafond absolu de session ; chacun retape son mot de passe une fois à la mise en ligne ;
+la limite d'essais vit dans l'appli, pas dans fail2ban.
+
+**La tranche est faite**, sur la branche `sessions-et-en-tetes` (qui contient `audit-routes`),
+dans le même dossier de travail. Conception, plan et registre d'exécution sont dans
+`olympiade/docs/superpowers/`. Seul `olympiade/serveur.js` change, avec ses essais et sa
+documentation : le jeu n'est pas touché.
+
+- **La session est vérifiée à chaque requête** : une heure sans activité (plus une minute de
+  marge), un compte qui existe toujours avec le même rôle, un appareil toujours connu quand il en
+  faut un. Un cookie copié ne vaut plus que tant que la vraie session vit. Retirer un appareil
+  coupe la session ouverte dessus. Changer un mot de passe, en revanche, ne coupe rien : c'est
+  écrit dans le README.
+- **La limite d'essais** : 10 échecs en 15 minutes depuis une même adresse, puis 429 pendant
+  le reste du quart d'heure, avant tout calcul de bcrypt. Un succès n'efface que les échecs de
+  son propre compte. La règle « toute la box bloquée ensemble, parent compris » est gardée.
+- **Les en-têtes de sécurité**, le corps lu seulement après la garde, les adresses anciennes
+  (`/?geste=…`, `/index.html`, `/parent.html`) redirigées, l'en-tête du compte obligatoire sur la
+  progression, la date d'un devoir vérifiée au jour près.
+
+**Relecture neuve** : un « Important ». Un enfant qui a un compte pouvait remettre le compteur à
+zéro en se connectant au sien entre deux salves. Reproduit, puis corrigé. Sur treize mineurs,
+sept sont corrigés, les autres sont consignés. 700 essais, banc Playwright en clair et en sombre,
+captures lues.
+
+**En ligne le même jour.** Jérôme : « oui, pousse, fusionne et reconstruis ». La branche est
+fusionnée dans `main` (`abf44eb`), les 700 essais passent, le conteneur est reconstruit et
+« healthy ». L'image d'avant est gardée sous l'étiquette `algebre-algebre:avant-sessions`. Le
+site en ligne porte les en-têtes. Un essai raté, fait exprès depuis le serveur, est noté avec une
+adresse publique : la limite vise bien chaque visiteur, pas l'adresse de Docker. Chacun retape
+son mot de passe une fois ; les appareils restent de confiance.
+
+## 51. Le 8 décembre 2026 : compléter les îles de seconde, le prototype de « La boîte noire »
+
+Jérôme a demandé de comparer la seconde au programme officiel. La comparaison est faite, en
+maths (programme de 2026) et en physique-chimie (2019) : `COUVERTURE-SECONDE.md` (branche
+`couverture-seconde`) et une page à part. Jérôme a précisé le cap : « suivre la logique que l'on
+construira ensemble avec un **lien souple** aux programmes ». Le programme est donc une liste de
+contrôle : une notion oubliée devient une étape à proposer, pas une obligation. Le but :
+**compléter les îles de seconde** en maths, physique et chimie, pour entraîner Côme dans un
+second temps.
+
+Trois choix de Jérôme : **un atelier partout** au lycée ; commencer par **« La boîte noire »**,
+avec un prototype de deux étapes à valider sur photos avant le reste de l'île ; garder la
+comparaison comme référence dans le dépôt.
+
+**Le prototype** (branche `boite-noire-ateliers`) : un monde neuf, le monde des fonctions
+(`ATELIER.md` § 3 octies), et les deux premières fiches du lycée (`MOULE.md` § 9).
+« La machine à nombres » fait chercher l'antécédent de 21 à une boîte fermée, puis montre une
+boîte qui rend deux fois 9. « Le portrait de la machine » fait poser les points jusqu'à voir la
+courbe, puis lire une image et des antécédents sur une machine sans recette (Dirichlet, 1837).
+Le vérificateur dit « Tout est bon », et `jouer_moule.py` joue les deux étapes jusqu'au bout.
+Un banc Playwright traîne la vraie glissière : trois essais lâchés font trois colonnes, 9 rate
+et 10 réussit. Dix points dessinent le bol. Les photos sont lues ; une étiquette qui mordait
+sur le compteur a été corrigée. Rien n'est en ligne.
+
+## 52. Le 8 décembre 2026, le soir : les sept autres étapes de « La boîte noire »
+
+Jérôme a validé le prototype : « oui, commite et pousse, puis fais les sept autres étapes ». Le
+prototype est poussé (`7dc2a02`), et l'île entière se joue maintenant sur la branche
+`boite-noire-ateliers` : neuf étapes, toutes des ateliers (`MOULE.md` § 9).
+
+Le monde des fonctions passe de deux modes à huit, et de trois machines à six (1/x, x³, √x,
+avec leur valeur interdite) : `croisement` (deux courbes, deux forfaits, et deux loupes pour voir
+que 1,4 n'est pas √2), `variations` (la balle, la randonnée, le tableau de flèches),
+`course` (√x, x², x³ de 0 à 2), `miroir` (le pli et le demi-tour), `signes` (le tableau de
+(x − 2)(x + 3), qui se remplit case par case, et la double barre du quotient), `modele` (des
+relevés de freinage et trois modèles à leur faire coller). Tout est dans `ATELIER.md` § 3 octies.
+Chaque « À refaire chez toi » se fait à la maison : des rectangles d'aire 12 découpés aux
+ciseaux, une feuille pliée au feutre, une balle de tennis filmée au ralenti contre un mur.
+
+Vérifié : 3 152 essais passent, le vérificateur dit « Tout est bon », `jouer_moule.py` joue les
+neuf étapes jusqu'au bout sans erreur. Un banc Playwright joue boite3 à boite9 comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (35 minutes au lieu
+de 40, 1,4 s au lieu de 1,5, x² + x au lieu de 1/x, la proportion au lieu du carré, 75 km/h au
+lieu de 70) et accepte la bonne. Les photos sont lues. Corrigé en les lisant : la seconde courbe
+passe en cuivre (f et g se confondaient), l'étiquette d'une courbe se place selon laquelle est
+au-dessus, le tableau de flèches descend sous les nombres de l'axe, une étiquette de point évite
+l'axe vertical et les nombres de l'axe horizontal, une distance s'écrit avec deux décimales au
+plus. Rien n'est en ligne ; la branche est à fusionner par Jérôme.
+
+## 53. Le 8 décembre 2026, plus tard : sept étapes de seconde sur d'autres îles
+
+Jérôme : « oui, passe aux autres îles de seconde en maths ». Sept étapes de seconde avaient
+déjà leur carte (lot 3) : elles ont maintenant leur fiche et se jouent, toutes à l'atelier, sur
+la branche `seconde-maths-ateliers` (partie de `boite-noire-ateliers`). `MOULE.md` § 9 les
+raconte ; `ATELIER.md` § 3 nonies décrit les mondes.
+
+Deux mondes neufs, sans moteur ni courbe. **Le monde des réels** (`reels.js`) : la droite des
+nombres et ses intervalles, avec une loupe sur le bord exclu (zero8) ; la distance |x − 5| et
+ses deux bords (zero9) ; la division de 1 par q posée chiffre après chiffre, avec la rangée des
+restes possibles, puis douze nombres à ranger dans ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ (racine9) ; trois barres
+pour une hausse puis une remise, et treize pour des hausses à la suite (recette9). **Le monde de
+la logique** (`logique.js`) : une classe de vingt et deux ronds de Venn où chaque élève lâché
+prend sa place (robot11) ; des phrases « pour tout » et « il existe », et des cases qui
+deviennent vertes ou rouges, jusqu'au 41 × 41 d'Euler (robot12). Et un mode de plus pour **la
+balance** : `carre`, un carré quadrillé de côté x contre un carré d'aire a (balance8 : x² = 9,
+0, −4, 2).
+
+Vérifié : 3 169 essais passent (les mondes, chacun de leurs réglages, les fiches), le
+vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées jusqu'au bout
+sans étape fautive. Un banc Playwright joue les sept étapes comme un enfant,
+glissière traînée au doigt : chaque défi d'atelier refuse la mauvaise réponse (−1,5 au lieu de
+−2, 4 et 6 au lieu de 3 et 7, cinq q sur six, 25 % au lieu de 20 %, 3 sans −3, quatre élèves sur
+cinq, 8 et 12 qui ne démolissent rien) et accepte la bonne ; les calculs et les choix sont
+justes ; aucune erreur dans la page. Les photos sont lues. Corrigé en les lisant :
+
+- **un réglage s'ouvre toujours sur sa première valeur**, quelle que soit la donnée de la fiche :
+  le geste 2 de zero8 annonçait [−2 ; 3[ et montrait [18 ; 22]. Les valeurs sont rangées pour que
+  la première soit celle de la fiche (zero8, zero9, balance8, robot11), et `contenus.test.js`
+  l'exige désormais pour le lycée. boite7 et boite8 disaient aussi une valeur que l'atelier
+  ne montrait pas (leur texte demande de la choisir) : la donnée et la description lue par un
+  lecteur d'écran (`alt`) disent maintenant ce qui s'affiche. air9 (collège, en ligne) a le même écart, sans gêne : son
+  texte part bien de « même taille » ; laissé tel quel ;
+- le crochet d'un intervalle barrait les nombres 18 et 22 : il descend moins ; « +∞ » tombait
+  sur le 5 : il passe au-dessus de la pointe ;
+- la glissière de la remise (0 à 60 %) écrivait un nombre tous les 2 : au-delà de 40 crans sur
+  plus de 20 unités, un nombre tous les 10 et un trait tous les 5 ;
+- la loupe garde la place du curseur, pas son nombre : partie de 2,5, elle montrait 3,5 puis
+  3,05, hors de l'intervalle. Ses fenêtres font maintenant tomber ce départ sur 2,9 puis 2,999 ;
+- « 1/1 = 1, » gardait une virgule sans chiffre derrière ;
+- la pastille « × 1,25 » mordait sur les barres : barres plus fines, plus écartées ;
+- les aires écrites au-dessus des carrés se mêlaient aux ficelles des plateaux : elles passent
+  dans la légende (« côté 2 : aire 4 ») ; et la place « −4 » en tirets traversait le fléau : les
+  ficelles du mode `carre` passent de 30 à 60 pixels ;
+- un nombre « ni pair ni multiple de 3 » se posait sur le nom du rond A : les places du dehors
+  évitent les noms.
+
+En passant : `depot-vivant.test.js` échouait une fois sur trois quand toute la suite tournait
+(le premier essai paie seul le chargement à froid du jeu, près de 4 s, plus de 5 sous charge) ;
+ce chargement se fait maintenant une fois avant les essais, avec un délai large.
+
+Restent, pour finir la seconde en maths : huit cartes à écrire (lot 5 : tresor7, tresor11,
+tresor12, compas12, des11, sondage9, python7, python12), leurs anecdotes à recouper, puis leurs
+fiches ; et quatorze étapes du collège que le parcours de seconde traverse sans fiche (tresor4 à
+6, compas10, roue1, sondage6 et 7, python2 à 6, robot8, pente1). Sur une île qui mêle les
+niveaux, la porte mène à la prochaine étape jouable : après robot5 (primaire), robot11.
+Cinq des sept cartes du lot 3 portent encore « (à vérifier) » dans leur pastille, que l'enfant
+lira en gagnant la carte. Rien n'est en ligne.
+
+## 54. Le 9 décembre 2026 : la boîte noire et la seconde en ligne
+
+Jérôme a fusionné `seconde-maths-ateliers` (PR #46, `e523359`), qui contenait
+`boite-noire-ateliers`, puis : « oui, mets en ligne, corrige la doc et supprime ». L'arbre de
+`main` est celui qui avait été essayé (3 169 essais, vérificateur, banc des 21 défis).
+
+Le premier build, dans le clone servi, a échoué : `dist/` appartenait à root depuis le build du
+7 décembre, lancé avec `!` (qui tourne en root), et molina ne pouvait plus le vider (`EACCES`).
+Rien n'avait changé en ligne. `dist/` est rendu à molina, et le build passe.
+`ETAT-DE-LA-PLATEFORME.md` § 2.4 donne la commande à lancer avec `!` pour que cela ne se
+reproduise pas. Vérifié : `jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les
+six îles touchées (boîte noire, zéro, racine, recette, balance, robot) : les 51 étapes passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune ». Le
+`dist/index.html` que sert le conteneur a la même empreinte que celui du clone. Les deux
+branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-boite-noire`.
+
+En ligne désormais : 250 étapes jouables, 39 îles où l'on joue, 16 cartes du lycée gagnables
+sur 25. Huit d'entre elles portent encore « (à vérifier) » dans leur pastille (zero8, zero9,
+racine9, recette9, robot12, boite2, boite4, boite7) : à recouper. Suite : les cartes du lot 5 et
+leurs fiches, les quatorze fiches du collège que le parcours de seconde traverse, puis la
+physique-chimie ; et faire essayer la boîte noire à Côme. `couverture-seconde` attend toujours.
+
+## 55. Le 9 décembre 2026, suite : lot 5 des cartes du lycée, Les Formes, Le Hasard, Le python
+
+Jérôme : « passe aux cartes du lot 5 ». Fait sur la branche `cartes-lot-5`, **pas en ligne**.
+`outils/ocean/sources/lycee-5.js` : les huit étapes du lycée que le parcours de seconde en maths traverse sur
+ces îles. La carte au trésor : « Les rails » (deux vecteurs colinéaires, le déterminant xy′ − x′y), « La flèche
+étirée » (un vecteur multiplié par un nombre, sa norme √13), « La droite en trois nombres » (l'équation
+cartésienne, le vecteur directeur (−b ; a)). Règle et compas : « L'ombre au pied du mur » (le projeté
+orthogonal, la plus courte distance). Les dés : « Ou bien, et aussi » (réunion, intersection, contraire). Le
+sondage : « Cent pièces, cent résultats » (la fluctuation, 1/√n). Le python : « La liste » (l'indice qui
+commence à 0) et « Le dé dans la machine » (randint, mille lancers autour de 167).
+
+Les formes d'humour : La carte au trésor arrive à neuf cartes, les trois qui restaient (voix, annonce, pique) ;
+Les dés, Le sondage et Le python prennent parmi les leurs ; Règle et compas passe à douze cartes (la règle n'y
+vaut que niveau par niveau). Refs : Pac-Man (le fantôme rose vise quatre cases devant, et quatre à gauche en
+plus quand Pac-Man monte : un bug), Star Wars (3 720 contre 1, et le contraire), Human Resource Machine (la
+première case du sol porte le numéro 0). Trois ponts, mot pour mot les lanternes (tresor11 et chute11,
+sondage9 et coeur2, python12 et des3) ; les cinq autres cartes n'ont que la pastille.
+
+**Les anecdotes sont recoupées avant d'entrer** : aucune pastille du lot ne dit « à vérifier », et un essai
+de `ocean.test.js` l'exige. Les sources :
+
+| Carte | La pastille | Recoupée sur |
+|---|---|---|
+| tresor7 | Seki 1683, Leibniz 1693 : le déterminant | MacTutor, « Matrices and determinants » ; Wikipedia, « Seki Takakazu » |
+| tresor11 | Hamilton, 1844 à Dublin : « vecteur » (vehere), « scalaire » (scala) | MacTutor, « Earliest Known Uses » (V) : le mémoire « On quaternions », lu à l'Académie royale d'Irlande le 11 novembre 1844 ; vehĕre, porter |
+| tresor12 | Fermat vers 1636, publié en 1679 | Britannica (Ad Locos Planos et Solidos Isagoge) ; Wikisource, Œuvres de Fermat ; encyclopedia.com |
+| compas12 | Euclide, Éléments I, 12 | Heath 1908 (Trinity College Dublin) ; D. Joyce (Clark University) |
+| des11 | Méré et Pascal, 1654 ; 0,5177 et 0,4914 | MathWorld, « de Méré's Problem » ; lettre de Pascal à Fermat du 29 juillet 1654 |
+| sondage9 | Buffon, 4 040 lancers et 2 048 faces, 1777 | Poisson (1837, traduction Pulskamp) ; JSTOR Daily ; l'Essai d'arithmétique morale, Supplément à l'Histoire naturelle, tome IV, 1777 |
+| python7 | Dijkstra, 11 août 1982 | EWD831, archives Dijkstra de l'université du Texas |
+| python12 | RAND, 1955 : un million de chiffres au hasard, tirés en 1947 | rand.org (MR1418) ; Wikipedia |
+
+Deux nuances, pour Jérôme. Les 2 048 « faces » de Buffon sont les 2 048 parties de son jeu de Saint-Pétersbourg,
+chacune arrêtée au premier « face » : 4 040 lancers en tout (Poisson). Et la phrase de C-3PO se lit dans les
+deux sens : la carte la prend comme « 3 720 contre 1 » (3 720 chances de s'écraser pour une de passer) ; le
+magazine Astronomy lit « 1 sur 3 720 ». Les refs sont recoupées aussi : le bug de Pinky dans The Pac-Man Dossier
+et The Cutting Room Floor ; la case 0 de Human Resource Machine dans les solutions et les données des niveaux
+publiées par des joueurs, pas sur une page de l'éditeur.
+
+La typographie : dans ces huit cartes, une espace fine insécable (U+202F) tient les guillemets et les
+coordonnées, (3 ; 2) ne se coupe plus en fin de ligne ; 1/√n reste d'un seul tenant (U+2060). Le pont n'est
+pas touché : il reste la phrase de sa lanterne.
+
+Vérifié : 3 169 essais passent (294 cartes dont 33 du lycée, 18 ponts ; La carte au trésor et Règle et compas
+prennent deux feuilles à imprimer), le vérificateur dit « Tout est bon ». `imprimer_cartes.py` attendait une
+seule feuille par île : il compte maintenant une feuille de rectos et une de versos par paquet de huit cartes,
+et passe sur les cinq îles (aucun verso ne déborde). Les rectos et versos des huit cartes sont photographiés et
+lus (`essais/vues/lot5-*.png`). Corrigé en les lisant : l'équation de « La droite en trois nombres » couvrait
+« (3 ; 3) » et sa flèche finissait sur le point (6 ; 4) ; les points des 10 000 lancers faisaient une tache ;
+un « » » commençait une ligne. Restent les fiches de ces huit étapes, puis le lot 4 et le lot 6.
+
+## 56. Le 9 décembre 2026, le soir : les fiches du lot 5, à l'atelier
+
+Jérôme : « oui, commite et pousse, puis écris les fiches ». Les huit étapes du lot 5 ont leur fiche
+et se jouent, toutes à l'atelier, sur la branche `seconde-lot5-ateliers`, partie de `cartes-lot-5`.
+`MOULE.md` § 9 les raconte ; `ATELIER.md` § 3 decies décrit les mondes.
+
+Trois mondes neufs. **Le monde du repère** (`repere.js`) : le curseur entre dans le quadrillage, il
+est la pointe d'une flèche ou un point M. Deux rails et leur déterminant, qui s'annule pile quand v
+est un multiple de u (tresor7) ; la flèche ku et son petit escalier 3k, 2k (tresor11) ; une droite
+ax + by + c = 0 et le calcul posé au point M (tresor12) ; un poteau penché, le soleil au-dessus, et
+le fil de A au sol, à angle droit en H, sur un sol plat ou en pente (compas12). **Le monde du
+hasard** (`hasard.js`) : les faces d'un dé à ranger dans deux ronds, A « pair » et B « plus de 4 »
+(des11) ; quarante échantillons, un point chacun, et la fourchette p ± 1/√n (sondage9). **Le monde
+du python** (`python.js`) : une liste numérotée à partir de 0, une console qui répond le prénom ou
+IndexError, la boucle for qui visite les cases (python7) ; randint(1, 6) lancé n fois, six barres
+et le pointillé n ÷ 6 (python12). Les lancers sont tirés d'une graine (`suiteAuHasard`, dans
+`commun.js`) : les nombres que les fiches citent (179, 169 et 164 six sur 1 000) sont ceux que
+l'enfant verra, et `mondes.test.js` les vérifie.
+
+Sur la carte, ces étapes se jouent plus loin sur le sentier que les premières : tresor7 vient après
+tresor2, sans les étapes 3 à 6 du collège, qui n'ont pas de fiche. Les essais qui disaient « les
+étapes du primaire, sans trou » (Formes, chapitres de la seconde) le savent maintenant.
+
+Vérifié : 3 186 essais passent (les trois mondes, chacun de leurs réglages, les nombres que citent
+les fiches), le vérificateur dit « Tout est bon », `jouer_moule.py` joue les cinq îles touchées
+jusqu'au bout. Un banc Playwright joue les huit étapes comme un enfant, glissière traînée au doigt
+(en biais ou à la verticale dans le repère) : chaque défi d'atelier refuse la mauvaise réponse (v(6 ; 3) au lieu de v(6 ; 2), k = −1
+au lieu de −2, M(6 ; 4) au lieu de (6 ; 5), M à 2 au lieu de H, cinq faces sans le 6, 2 000 lancers
+au lieu de 5 000, classe[2] au lieu de classe[3], 1 000 lancers au lieu de 5 000) et accepte la
+bonne ; les calculs et les choix sont justes ; aucune erreur dans la page. Les photos sont lues
+(le jeu n'a pas de thème sombre : les photos « sombres » sont les claires). Corrigé en les lisant :
+
+- **sondage9 écrivait 1/√n à deux décimales** : à 2 000 lancers, le compteur disait « ± 0,02 »
+  et le défi « à 0,02 près au plus » refusait, à raison (0,022). Trois décimales, et un essai ;
+- au-delà de 1 000 lancers, la pile de points montait à travers le compteur et sortait du cadre :
+  les piles se serrent pour tenir sous la fourchette, le nuage devient un trait ;
+- la fiche disait « de 0,2 à 0,8 » pour les échantillons de 10 lancers : la première série va
+  jusqu'à 0,9, l'essai l'a trouvé ; la fiche est corrigée ;
+- tresor11 : les longueurs de l'escalier (3, 2) tombaient sur les graduations des axes ; dans ce
+  mode, les graduations passent au bord du quadrillage ;
+- « les rails ne se croisent jamais » touchait les nombres de l'axe ; le nom du vecteur directeur
+  (3 ; 2) couvrait l'axe des y ;
+- compas12 : le poteau et le fil avaient presque la même couleur (le poteau est brun sombre et
+  plus épais, le fil plus fin) ; l'ombre se voyait mal ; sur la pente, le A tombait sur l'axe ;
+- python12 : le pointillé n ÷ 6 barrait les comptes au-dessus des barres (écrits après, sur un
+  halo blanc) ; il s'appelle maintenant « n ÷ 6 » et non « ÷ 6 ».
+
+Deux échecs passagers, sans lien avec ces fiches : l'essai des molécules 3D dépasse parfois son délai
+de 5 secondes quand la machine est chargée (il passe seul et à la relance) ; `jouer_moule.py` a
+manqué une fois la carte de compas1, au tout premier chargement de la page par Vite (rejouée, elle
+passe).
+
+Rien n'est en ligne : la branche attend Jérôme. Restent les quatorze fiches du collège que le
+parcours de seconde traverse, les huit pastilles « à vérifier », les lots 4 et 6, la
+physique-chimie de seconde.
+
+## 57. Le 10 décembre 2026 : le lot 5 en ligne
+
+Jérôme a fusionné `seconde-lot5-ateliers` (PR #48, `2d7ee0e`), qui contenait `cartes-lot-5`, puis :
+« mets en ligne », et « oui, corrige la doc et supprime ». L'arbre de `main` est exactement celui du
+commit essayé (`44e3a20` : aucune différence), avec ses 3 186 essais, le vérificateur et le banc des
+huit défis d'atelier.
+
+Le build est fait dans le clone servi, par molina (`dist/` lui appartient toujours). Vérifié :
+`jouer_moule.py`, sans `--dev`, joue la construction elle-même sur les cinq îles touchées (La carte
+au trésor, Règle et compas, Les dés, Le sondage, Le python) : les 28 étapes jouables passent,
+« ÉTAPES FAUTIVES : aucune », « ERREURS : aucune » (la carte de compas1, manquée une fois hier au
+premier chargement de Vite, passe cette fois du premier coup). Le `dist/index.html` que sert le
+conteneur a la même empreinte que celui du clone, et les textes des trois mondes neufs sont dans la
+construction. Le jeu étant derrière la connexion de l'appli, aucune étape n'a été jouée sur le site
+lui-même : à Jérôme ou à Côme de l'ouvrir.
+
+Les deux branches sont supprimées, sur GitHub et en local, avec le dossier de travail
+`archipel-lot5`. Ses 26 fichiers hors git (les feuilles de cartes à imprimer des cinq îles et les
+photos des huit cartes, `cartes-*.pdf`, `cartes-*-ecran.png`, `lot5-*.png`) sont copiés d'abord
+dans `jeu-physique/essais/vues/` du clone servi, avec les autres photos.
+
+En ligne désormais : 258 étapes jouables, 39 îles où l'on joue (le lot 5 n'en ouvre pas de
+nouvelle : ses étapes sont sur des îles où l'on jouait déjà), 24 cartes du lycée gagnables sur 33.
+Les 24 étapes du lycée du parcours de seconde en maths se jouent toutes, en ateliers.
+
+Suite : un recadrage écrit le 9 décembre avec Jérôme sur claude.ai (« Deux chantiers : la découverte
+et l'entraînement », posé ce matin dans `/opt/algebre/docs/brainstorming/`, pas encore dans ce
+dépôt) passe avant les suites écrites plus haut. Il rapporte une décision de Jérôme de ce jour-là :
+plus de nouvelles cartes ni de nouvelles îles après le lot en cours, qui est ce lot 5. Les lots 4 et
+6, les quatorze fiches du collège et la physique-chimie de seconde attendent ; les corrections des
+cartes existantes restent permises (les huit pastilles « à vérifier »). À faire d'abord, une fois le
+document accepté par Jérôme : faire relire les huit cartes du lot 5 (photos `lot5-*.png`), poser
+l'intégration continue (branche `ci-essais`), puis l'entraînement avec Côme. `couverture-seconde`
+attend toujours.
+
+## 58. Le 10 décembre 2026, suite : le recadrage accepté, l'intégration continue
+
+Jérôme a lu le recadrage écrit avec lui sur claude.ai le 9 décembre : « oui, range-le et pose
+l'intégration continue ». Le document est maintenant à la racine du dépôt,
+`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, avec une note datée en tête : il est accepté, et voici
+où en était son § 3 ce jour-là. **Il passe avant les « Suite : » de ce journal.** Il est cité dans
+`ETAT-DE-LA-PLATEFORME.md` (§ 7, § 9). Plus de nouvelles cartes ni de nouvelles îles avant sa
+phase 3. Le lot 5, le dernier, est en ligne (§ 57) et attend la relecture de Jérôme.
+
+Jérôme a aussi répondu à la question 3 du § 8 : Côme travaille **les vecteurs** en classe, pas le
+calcul littéral que le document prenait par défaut. Les vecteurs n'ont pas de gabarits dans
+l'ancien exerciseur, mais douze dans l'Olympiade du jeu, dont neuf se répondent déjà en saisie,
+corrigée par Giac. Reste à trancher avant la tranche E2 : partir du calcul littéral, comme
+prévu, ou des vecteurs (noté dans le document, § 8).
+
+L'intégration continue est posée sur la branche `ci-essais` (dossier de travail
+`/home/molina/archipel-ci`) : `.github/workflows/essais.yml`, tout commenté, et une ligne dans
+`LISEZ-MOI.md`. Le dépôt est déjà privé (GitHub répond 404 à une visite anonyme) : les minutes
+comptent, d'où un plafond de 20 minutes par lancement et l'arrêt des lancements dépassés.
+
+Essayé avant de pousser, sur une machine neuve imitée : un conteneur Node vierge, un clone propre
+du dépôt (rien que ce que git enregistre), un utilisateur sans droits root, 2 processeurs et 7 Go
+comme la machine gratuite de GitHub pour un dépôt privé. Un premier essai avec la dernière Node 24
+(24.24.0, npm 11.21.3) a trouvé un vrai défaut : `npm ci` refuse le `package-lock.json` du jeu. Il
+y manque `@emnapi/core` et `@emnapi/runtime` 2.0.0-beta.2, que demande
+`@rolldown/binding-wasm32-wasi`, un morceau facultatif de Vite pour les seules machines « wasm32 »,
+jamais installé ici ; le npm du serveur (11.6.2) ne le regarde pas. Le workflow fixe donc la version
+exacte du serveur, 24.12.0, et son commentaire dit quoi faire le jour où le serveur change de Node
+(refaire le `package-lock.json` du jeu). Le `package-lock.json` n'est pas touché : le build en ligne
+en dépend. En 24.12.0, les trois suites passent : 8 essais de `commun`, 700 de l'appli, 3 186 du
+jeu ; installation 29 s, essais 157 s, soit environ trois minutes par lancement, et un peu plus sur
+GitHub, qui prépare sa machine. Giac, rangé dans `jeu-physique/public/vendor/giac/`, n'a rien
+demandé de plus ; aucun essai ne lit un chemin propre au serveur.
+
+Suite : fusionner `ci-essais` quand Jérôme le dira ; à la première demande de fusion, GitHub
+lancera les essais lui-même, et la durée réelle se lira dans l'onglet « Actions ». Puis le
+recadrage : faire relire le lot 5 ; la tranche E1 (déplacer l'engin adaptatif dans `commun/`)
+ne dépend pas du chapitre ; trancher le point de départ de l'entraînement (calcul littéral ou
+vecteurs) avant la tranche E2.
+
+## 59. Le 10 décembre 2026, suite : on part des vecteurs
+
+Jérôme a tranché la question laissée ouverte au § 58 : « on part des vecteurs ». La tranche E2 du
+recadrage sera une séance de vecteurs, pas de calcul littéral. Le recadrage le dit maintenant
+(§ 4.1, 4.2, 4.3 et 8), et `ETAT-DE-LA-PLATEFORME.md` aussi (§ 9).
+
+Ce qu'on a déjà pour elle, dans `jeu-physique/src/olympiade/vecteurs.js` : douze gabarits, un par
+geste du chapitre. Chacun porte déjà ses erreurs connues, avec un code et un message qui la nomme
+(A − B au lieu de B − A, x et y échangés, la racine oubliée…) : c'est l'« erreur nommée » du brief.
+Neuf admettent la saisie. Les trois autres (deux vecteurs égaux, deux vecteurs colinéaires, trois
+points alignés) sont des questions à choix ou à oui/non : ils restent hors de E2, puisque le brief
+réserve le QCM à la chasse à l'erreur. Deux choix attendent la conception de E2 : le nom des
+compétences des vecteurs dans `competences` (un par gabarit, ou un par notion ; on ajoute, on ne
+renomme jamais, donc on choisit une fois pour toutes), et la forme de la saisie (les deux
+coordonnées d'un couple sont déjà deux trous).
+
+Constat en préparant E1. Le recadrage dit que l'engin `olympiade/client/js/adaptatif.js` se déplace
+dans `commun/` et que ses essais passent tels quels. Il ne peut pas se déplacer tel quel : il
+importe cinq modules de l'ancienne appli (`gabarits.js`, `chasse.js`, `migration.js`, `graphe.js`,
+`gabarits-physique.js`) et il lit l'horloge (`new Date()`, `Date.now()`), deux choses que les règles
+de `commun/` interdisent (`commun/LISEZ-MOI.md`, règles 2 et 3). La voie proposée :
+`commun/adaptatif.js` ne reçoit que le cœur, qui ne connaît aucun catalogue (les réglages de
+`CONFIG`, l'état d'une compétence, son poids avec le rappel espacé, le tirage pondéré, l'échelle des
+modes, l'enregistrement d'une tentative, à qui on donne la date). `olympiade/client/js/adaptatif.js`
+garde ce qui dépend de ses gabarits (les niveaux, les étapes dorées, le choix d'un item, l'atelier
+d'un geste, le bilan) et réexporte le reste : ses essais passent sans changer une ligne. À valider
+par Jérôme avant d'écrire la tranche.
+
+Suite : la conception de E1, à valider ; E1 en TDD, dans un dossier de travail à part ; puis la
+conception de E2, les vecteurs. Rien en ligne : E1 touche l'ancienne appli, que seule une
+reconstruction du conteneur met en ligne, avec l'accord de Jérôme.
+
+## 60. Le 10 décembre 2026, suite : la tranche E1, l'engin adaptatif dans `commun/`
+
+Jérôme a validé la conception de E1 et ses trois points (« oui, valide les trois points, commite et
+exécute ») : le cœur de l'engin dans `commun/`, le reste dans l'appli qui le réexporte ; les
+réglages coupés en deux, avec un essai qui les garde d'accord ; les étapes dorées laissées dans
+l'appli. Conception, plan et registre d'exécution dans `olympiade/docs/superpowers/`
+(`2026-12-10-e1-engin-adaptatif-commun-…`). Branche `e1-engin-commun`, dossier de travail
+`/home/molina/archipel-e1`.
+
+`commun/adaptatif.js` contient maintenant l'état d'une compétence, son poids avec le rappel espacé,
+le tirage pondéré, l'échelle des modes (`modeSouhaite`, `modeAdmis`), l'espacement des exercices
+(`gabaritsEspaces`, `dejaTire`, que l'appli écrivait deux fois) et l'enregistrement d'une réponse.
+L'instant et la date y sont des paramètres obligatoires ; `CONFIG`, `MODES` et `CODES_GENERIQUES`
+sont gelés ; un essai relit le fichier pour vérifier qu'il n'importe rien et ne lit pas l'horloge.
+`olympiade/client/js/adaptatif.js` réexporte le cœur sous les mêmes noms, et lit l'horloge pour lui.
+Essais : 42 dans `commun/` (34 nouveaux), 707 dans l'appli (700 inchangés, 7 nouveaux), 3 186 dans
+le jeu.
+
+Vérifié sans changement de comportement. Un banc d'équivalence, hors du dépôt, a fait jouer l'ancien
+et le nouvel engin côte à côte, à graine égale, avec une horloge qu'il fait avancer lui-même :
+1 000 graines × 80 items, 5 442 002 comparaisons, aucun écart. Le seul écart vu en route était
+l'ordre des clés de `CONFIG`, que rien ne lit. Une contre-épreuve (un appel au hasard de trop glissé
+dans une copie du cœur) est repérée au deuxième item. Dans le navigateur, sur un serveur d'essai,
+une série de dix va jusqu'au bilan sans erreur dans la console, et la page du parent s'ouvre.
+L'image Docker d'essai démarre en Node 20 et charge le cœur depuis `/app/commun/` ; elle est
+supprimée ensuite, et le conteneur en ligne n'a pas été touché.
+
+La relecture neuve ne trouve aucun défaut important ; son propre banc, ancien contre nouveau, ne
+voit aucun écart sur 2,29 millions de comparaisons. Sept mineurs, tous corrigés (registre). Le plus
+utile : rien dans le dépôt ne gardait la règle « à taux égal, la première compétence décide », qui
+dit si le hasard est consommé ; un essai de référence la garde maintenant, avec l'empreinte de 150
+exercices tirés à graine fixe par l'engin d'avant E1. Aussi : la vérification des règles de
+`commun/` lit le fichier signe par signe au lieu d'expressions régulières, le `CONFIG` de l'appli
+est gelé comme celui du cœur, et la date d'une réponse suit la même règle que l'instant d'un fait du
+journal (pas de 30 février).
+
+Suite : fusionner `e1-engin-commun` quand Jérôme le dira, puis reconstruire le conteneur de l'appli
+(le jeu n'est pas concerné). Puis la conception de E2, la séance de vecteurs : le nom des
+compétences, la forme de la saisie, le code d'une réponse fausse qu'aucune erreur connue n'explique.
+
+## 61. Le 10 décembre 2026, suite : la tranche E1 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #49, `92a53dd`) : « j'ai mergé de mon coté, mets en
+ligne ». Les essais de `commun/` et de l'appli (42 et 707) passent sur `main` dans le clone servi.
+L'image en ligne est gardée sous l'étiquette `algebre-algebre:avant-e1` pour un retour arrière
+immédiat, puis le conteneur de l'appli est reconstruit : « healthy ». Vérifié depuis l'adresse
+publique (la connexion répond, le cœur n'est servi qu'aux comptes connectés) et dans le conteneur
+(les fichiers de l'engin identiques à ceux du dépôt, le module qui se charge, les progressions et le
+jeu toujours branchés, aucune erreur au journal). Le jeu n'est pas reconstruit : il n'est pas
+concerné. Branche et dossier de travail `archipel-e1` supprimés ensuite (« oui, corrige la doc et
+supprime »).
+
+Suite : la conception de E2, la séance de vecteurs (recadrage § 4.3), avec ses trois questions
+(§ 59) ; la relecture du lot 5 ; la fusion de `ci-essais` quand Jérôme le dira.
+
+## 62. Le 10 décembre 2026, suite : la tranche E2, « Ma séance »
+
+La conception (`olympiade/docs/superpowers/specs/2026-12-10-e2-seance-vecteurs-design.md`) est
+validée par Jérôme avec ses cinq points : « oui, valide les cinq points, commite et exécute ». Une
+quatrième porte, en premier sur l'accueil du jeu : « Ma séance », dix exercices de vecteurs en
+saisie, choisis par l'engin adaptatif du cœur commun (ce qui est fragile revient, ce qui est su se
+repose), corrigés par Giac. Les neuf compétences portent le nom du gabarit (`vec-milieu`…) ; une
+erreur qu'aucune erreur connue n'explique s'appelle `CALCUL` ; une réponse illisible ou une panne de
+Giac ne comptent pas. Les réponses vont dans la progression de l'appli, par sa route et avec ses
+précautions (le compte annoncé, la base, le 409 qui rend la version du serveur, où la séance range
+de nouveau ses réponses) ; sans réseau, elles attendent sur l'appareil, au nom du compte.
+
+Exécutée en TDD sur la branche `e2-seance-vecteurs`. Quinze mutants, deux survivants, chacun devenu
+un essai. Un banc dans le navigateur, hors du dépôt : le vrai serveur de la branche devant le jeu
+assemblé dans le dossier de travail, une séance entière jouée par la porte (les dix exercices sont
+ceux que le banc a prévus), puis l'appli, la page du parent, un conflit, un parent, le jeu seul,
+l'écran large ; captures lues, deux défauts d'affichage corrigés.
+
+La relecture neuve ne trouve rien d'important côté jeu, mais deux défauts dans l'appli, d'avant E2,
+que E2 rend courants : quand la copie de l'appli et celle du serveur divergeaient, la plus récente
+gagnait tout. Trois pertes reproduites (l'onglet de l'appli qui a reçu un conflit, fermé puis
+rouvert ; un conflit non traité au retour du réseau ; l'appli jouée hors ligne). **Jérôme choisit
+de réunir les réponses** : chaque copie reçoit celles de l'autre (`reunirReponses`), au chargement,
+sur un conflit et avant chaque envoi, et la réinitialisation du parent laisse une marque datée pour
+que rien d'effacé ne revienne. Sur un conflit, l'appli ne perd plus la réponse qu'on vient de
+donner. **Et pas de séance avant la 2nde** : la classe donnée par l'appli masque la porte à Saul
+(4e) et à Lélio. Les mineurs : la saisie vérifiée avant Giac (le vrai Giac gardait « x:=3 »), Giac
+qui réessaie après un chargement raté, l'hôte injoignable qu'on redemande, deux séances sur un
+appareil, des messages exacts. Banc rejoué, avec deux scénarios de plus (le conflit vu de l'appli,
+l'accueil de Saul).
+
+Essais : 42 dans `commun/`, 727 dans l'appli (20 de plus), 3 252 dans le jeu (66 de plus). Registre :
+`olympiade/docs/superpowers/plans/2026-12-10-e2-seance-vecteurs-registre-execution.md`.
+
+Suite : fusionner quand Jérôme le dira, puis, avec son accord, le build du jeu dans le clone servi
+**et** la reconstruction du conteneur de l'appli (son code a changé). Puis l'arrêt du recadrage :
+Jérôme essaie la séance, et Côme commence quand il le dit.
+
+## 63. Le 10 décembre 2026, suite : la tranche E2 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #50, `38d73cd`) : « j'ai mergé de mon côté, mets en
+ligne ». Dans le clone servi, les essais repassent sur `main` (42 dans `commun/`, 727 dans
+l'appli, les 104 fichiers du jeu). Cette fois, l'appli change aussi : l'image en ligne est gardée
+sous l'étiquette `algebre-algebre:avant-e2`, puis le conteneur est reconstruit (« healthy », son
+code de stockage identique au dépôt) ; enfin le build du jeu met « Ma séance » en ligne (le
+`dist/index.html` vu par le conteneur est celui du clone). L'adresse publique répond, le jeu et
+`commun/` restent derrière la connexion, aucune erreur au journal. Branche et dossier de travail
+`archipel-e2` supprimés ensuite (« oui, corrige la doc et supprime »).
+
+Suite : l'arrêt du recadrage. Jérôme essaie la séance avec le compte `test` (jamais avec ceux des
+enfants) ; Côme commence quand il le dit ; puis E3 (les tuiles et la chasse à l'erreur).

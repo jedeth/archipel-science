@@ -1,9 +1,15 @@
 /*
-  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ==============================================================
+  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
+  ===============================================================================
   Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     tresor1 « Touché, coulé »                        : repérer une case par une lettre et un nombre ;
     tresor2 « Trois pas à l'est, deux au nord »      : lire et tracer un vecteur.
+
+  Et trois étapes de la seconde (9 décembre 2026), jouées dans l'ATELIER DU REPÈRE (un
+  quadrillage où l'on prend la pointe d'une flèche, src/ateliers/mondes/repere.js) :
+    tresor7  « Les rails »                  : deux vecteurs colinéaires, le déterminant ;
+    tresor11 « La flèche étirée »           : multiplier un vecteur par un nombre, sa norme ;
+    tresor12 « La droite en trois nombres » : l'équation cartésienne, le vecteur directeur.
 
   Le fil de l'île : d'abord dire OÙ l'on est (une case, par sa colonne et sa ligne), ensuite
   dire COMMENT on se déplace (tant de pas vers l'est, tant vers le nord), d'où qu'on parte.
@@ -11,6 +17,21 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseur as departDansLeRepere } from "../../../ateliers/mondes/repere.js";
+
+// L'ATELIER DU REPÈRE (la seconde) : une figure « atelier » du monde du repère, son curseur (la pointe
+// d'une flèche, ou le point M) posé dans le quadrillage, ses réglages et son objectif.
+// « depart » : la valeur où le curseur part ; departDansLeRepere (dans repere.js) la place dans la vue.
+function auRepere(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departDansLeRepere(donnee, depart);
+  const nom = { rails: "la pointe de v", etirer: "la pointe de ku", droite: "le point M" }[donnee.mode];
+  const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LE_RAIL = { cle: "rail", nom: "Le premier rail" };
+const L_EQUATION = { cle: "equation", nom: "L'équation" };
 
 const arrondi = (n) => Math.round(n * 10) / 10;
 
@@ -332,6 +353,250 @@ export const ETAPES = {
       { mot: "Vecteur", texte: "Un vecteur est un déplacement. Il dit de combien on avance et dans quelle direction. Il ne dit pas d'où l'on part." },
       { mot: "(3 ; 2)", texte: "3 vers l'est, 2 vers le nord. On écrit d'abord les pas vers l'est, ensuite les pas vers le nord." },
       { mot: "D'où qu'on parte", texte: "Le même vecteur peut se tracer partout sur la carte : la flèche change de place, mais elle garde sa direction et sa longueur." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor7: {
+    accroche: [
+      "Un rail avance de 2 et monte de 3 à chaque traverse : son vecteur est u(2 ; 3).",
+      "Son voisin part un peu plus loin, avec le vecteur v(6 ; y) : tu règles sa pente en montant sa pointe.",
+      "Avec v(6 ; 9), les deux rails se croiseront-ils un jour ?",
+    ],
+    figure: auRepere({ mode: "rails", rail: 1 }, { depart: 6, alt: "Un quadrillage, deux rails en pointillés : le premier porté par u(2 ; 3), le second par v(6 ; y), dont on monte ou descend la pointe." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, très loin : deux droites finissent toujours par se croiser" },
+        { id: "b", texte: "Non : (6 ; 9) vaut trois fois (2 ; 3)" },
+        { id: "c", texte: "On ne peut pas savoir sans les prolonger jusqu'au bout" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Pas toujours : deux droites parallèles ne se croisent jamais. Ici, 6 = 3 × 2 et 9 = 3 × 3 : v = 3u, les deux rails ont la même direction. Monte la pointe de v jusqu'à 9 : le compteur écrit « parallèles ».",
+        b: "Oui. v = 3u : les deux vecteurs sont colinéaires, les rails parallèles. Un calcul le dit sans rien dessiner, le déterminant : 2 × 9 − 6 × 3 = 18 − 18 = 0.",
+        c: "Un calcul suffit, sans rien prolonger : le déterminant xy′ − x′y. Ici, 2 × 9 − 6 × 3 = 0 : les rails sont parallèles, ils ne se croiseront jamais.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter la pointe de v",
+        figure: auRepere({ mode: "rails", rail: 1 }, { depart: 7, alt: "Les deux rails ; la pointe de v monte et descend, le compteur dit où les rails se croisent." }),
+        texte: "Traîne la pointe de v vers le haut ou vers le bas. Tant que les rails penchent différemment, ils se croisent, parfois très loin : le compteur dit où. À v(6 ; 9) seulement, ils restent côte à côte pour toujours.",
+      },
+      {
+        bouton: "Le déterminant",
+        figure: auRepere({ mode: "rails", rail: 1 }, { depart: 9, alt: "Les deux rails parallèles, v(6 ; 9) = 3u, et le déterminant nul au compteur." }),
+        texte: "Le compteur calcule 2 × y′ − 6 × 3 : le déterminant de u et v, xy′ − x′y. Nul, les vecteurs sont colinéaires, l'un est un multiple de l'autre. Pas nul, les rails finissent par se croiser.",
+      },
+      {
+        bouton: "D'autres rails",
+        figure: auRepere({ mode: "rails", rail: 1 }, { depart: 4, reglages: [LE_RAIL], alt: "Les deux rails, avec un réglage qui change le premier vecteur u : (2 ; 3), (3 ; 1) ou (4 ; 3)." }),
+        texte: "Change le premier rail. Avec u(3 ; 1), v doit monter de 2 : (6 ; 2) = 2 × (3 ; 1). Avec u(4 ; 3), de 4,5 : (6 ; 4,5) = 1,5 × (4 ; 3). Chaque fois, le déterminant s'annule pile là.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace deux droites : l'une avance de 2 carreaux et monte de 3, l'autre avance de 4 et monte de 6. Prolonge-les à la règle. Se croisent-elles ? Calcule ensuite 2 × 6 − 4 × 3 : que dit ce nombre ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le premier rail est maintenant u(3 ; 1). Règle la pointe de v pour que les deux rails ne se croisent jamais.",
+        figure: auRepere({ mode: "rails", rail: 2 }, { depart: 5, objectif: { corps: "x", mode: "arreter", mesure: { cle: "det", min: 0, max: 0 } }, alt: "Les deux rails, u(3 ; 1) et v(6 ; y) dont on règle la pointe." }),
+        reussi: "Oui : v(6 ; 2) = 2 × (3 ; 1). Le déterminant 3 × 2 − 6 × 1 = 0 : les rails sont parallèles.",
+        rate: "Cherche le y de v qui fait 3 × y − 6 × 1 = 0, puis lâche la pointe dessus.",
+      },
+      {
+        type: "nombre",
+        consigne: "u(4 ; 6) et v(6 ; y). Quelle valeur de y rend les deux vecteurs colinéaires ?",
+        attendu: 9,
+        signe: true,
+        reussi: "Oui : 4 × 9 − 6 × 6 = 36 − 36 = 0. Et v(6 ; 9) = 1,5 × (4 ; 6).",
+        rate: "Écris le déterminant 4 × y − 6 × 6, et cherche le y qui l'annule.",
+        indices: {
+          "6": "Avec y = 6 : 4 × 6 − 6 × 6 = −12, pas 0. v(6 ; 6) monte autant qu'il avance, u monte plus qu'il n'avance. Il faut 4 × y = 36.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Trois points : A(1 ; 2), B(3 ; 5) et C(7 ; 11). AB(2 ; 3) et AC(6 ; 9) sont colinéaires. Les trois points sont-ils alignés ?",
+        reponses: [
+          { id: "a", texte: "Non : (AB) et (AC) sont parallèles, donc pas confondues" },
+          { id: "b", texte: "Oui : les deux droites parallèles passent par A" },
+          { id: "c", texte: "Impossible à dire sans tracer la figure" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Des vecteurs colinéaires donnent des droites parallèles… ou confondues. Ici, (AB) et (AC) passent toutes deux par A : parallèles avec un point commun, elles sont la même droite. A, B et C sont alignés.",
+          b: "Oui. 2 × 9 − 6 × 3 = 0 : AB et AC sont colinéaires. Deux droites parallèles qui ont le point A en commun n'en font qu'une. A, B et C sont alignés.",
+          c: "Le calcul suffit : AB(2 ; 3), AC(6 ; 9), le déterminant 2 × 9 − 6 × 3 = 0. Colinéaires, avec le point A en commun : A, B et C sont alignés.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Des vecteurs colinéaires", texte: "u et v sont colinéaires quand l'un est un multiple de l'autre : v = ku. Les droites qu'ils dirigent sont parallèles, ou confondues." },
+      { mot: "Le déterminant", texte: "Pour u(x ; y) et v(x′ ; y′), le nombre xy′ − x′y. Il vaut 0 exactement quand u et v sont colinéaires." },
+      { mot: "Trois points alignés", texte: "A, B et C sont alignés quand AB et AC sont colinéaires : les deux droites passent par A, elles n'en font qu'une." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor11: {
+    accroche: [
+      "Le vecteur u(3 ; 2) emmène trois pas à l'est et deux au nord.",
+      "Fais-le deux fois de suite, puis une fois et demie.",
+      "Quel vecteur unique remplace une fois et demie le trajet u ?",
+    ],
+    figure: auRepere({ mode: "etirer" }, { depart: 1, alt: "Un quadrillage, la flèche u(3 ; 2) en noir, et la flèche ku, de la couleur de l'île, dont on traîne la pointe le long de la droite de u." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "(4,5 ; 3) : chaque coordonnée est multipliée par 1,5" },
+        { id: "b", texte: "(4,5 ; 2) : on étire seulement vers l'est" },
+        { id: "c", texte: "(4,5 ; 3,5) : on ajoute 1,5 à chaque coordonnée" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Oui. 1,5 × (3 ; 2) = (1,5 × 3 ; 1,5 × 2) = (4,5 ; 3). Une fois et demie le trajet, c'est une fois et demie chaque pas : vers l'est, et vers le nord.",
+        b: "Une fois et demie le trajet, c'est aussi une fois et demie la montée : 1,5 × 2 = 3. La flèche (4,5 ; 2) n'a plus la même direction. 1,5 × (3 ; 2) = (4,5 ; 3).",
+        c: "Multiplier n'est pas ajouter : 1,5 × (3 ; 2) = (4,5 ; 3). La flèche (4,5 ; 3,5) n'est plus sur la droite de u, elle penche autrement.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Étirer la flèche",
+        figure: auRepere({ mode: "etirer" }, { depart: 2, alt: "La flèche ku sur la droite de u, avec son petit escalier : 3k à droite, 2k en haut." }),
+        texte: "Traîne la pointe de la flèche : elle glisse sur la droite de u, sans jamais la quitter. Pour k = 2, ku = (6 ; 4) : deux fois trois pas, deux fois deux pas. Les deux coordonnées sont multipliées par le même nombre.",
+      },
+      {
+        bouton: "La longueur",
+        figure: auRepere({ mode: "etirer" }, { depart: 1, alt: "La flèche u(3 ; 2) et le triangle rectangle caché dessous : 3 de large, 2 de haut." }),
+        texte: "Sous la flèche se cache un triangle rectangle, 3 de large et 2 de haut. Pythagore donne sa longueur, la norme : √(3² + 2²) = √13 ≈ 3,61. Double la flèche : la norme double aussi, 2√13 ≈ 7,21.",
+      },
+      {
+        bouton: "Un nombre négatif",
+        figure: auRepere({ mode: "etirer" }, { depart: -1, alt: "La flèche −u = (−3 ; −2), retournée, de l'autre côté de l'origine." }),
+        texte: "Avec k = −1, la flèche se retourne : (−3 ; −2), même longueur, sens contraire. Avec k = 0, elle disparaît : c'est le vecteur nul. ku a toujours la direction de u, pas forcément son sens.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace la flèche (3 ; 2) depuis un coin de carreau, et mesure-la à la règle, en carreaux. Trace (6 ; 4) depuis le même point : est-elle deux fois plus longue ? Compare tes mesures avec √13 ≈ 3,6.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Étire ou retourne la flèche jusqu'au vecteur (−6 ; −4).",
+        figure: auRepere({ mode: "etirer" }, { depart: 1, objectif: { corps: "x", mode: "arreter", mesure: { cle: "vx", min: -6, max: -6 } }, alt: "La flèche ku, dont on traîne la pointe sur la droite de u." }),
+        reussi: "Oui : k = −2. −2 × (3 ; 2) = (−6 ; −4) : deux fois plus long que u, et dans l'autre sens.",
+        rate: "Quel nombre k donne 3k = −6 ? Pose la pointe là, de l'autre côté de l'origine.",
+      },
+      {
+        type: "nombre",
+        consigne: "La flèche (6 ; 4), c'est 2u. Quelle est sa longueur, au dixième près ?",
+        attendu: 7.2,
+        tolerance: 0.05,
+        reussi: "Oui : √(6² + 4²) = √52 ≈ 7,2. C'est le double de √13 ≈ 3,6 : doubler la flèche double sa longueur.",
+        rate: "Pythagore, dans le triangle de 6 de large et 4 de haut : √(6² + 4²).",
+        indices: {
+          "10": "6 + 4 = 10 mesure le chemin en escalier, pas la flèche, qui coupe tout droit. √(6² + 4²) = √52 ≈ 7,2.",
+          "52": "52 est le carré de la longueur. Il reste à prendre la racine : √52 ≈ 7,2.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. La flèche −2u a pour coordonnées (−6 ; −4). Quelle est sa longueur ?",
+        reponses: [
+          { id: "a", texte: "−2√13 ≈ −7,2 : k est négatif, la longueur aussi" },
+          { id: "b", texte: "2√13 ≈ 7,2 : une longueur n'est jamais négative" },
+          { id: "c", texte: "√13 ≈ 3,6 : la flèche est juste retournée" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Une longueur se mesure à la règle : elle n'est jamais négative. √((−6)² + (−4)²) = √(36 + 16) = √52 ≈ 7,2. Le signe de k change le sens de la flèche, pas sa longueur.",
+          b: "Oui. √((−6)² + (−4)²) = √52 = 2√13 ≈ 7,2. La longueur de ku, c'est celle de u multipliée par k sans son signe : 2 × √13.",
+          c: "Elle est retournée ET deux fois plus longue : (−6 ; −4) fait deux fois le trajet de u, à l'envers. √52 ≈ 7,2, le double de √13.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Multiplier un vecteur", texte: "k × (x ; y) = (kx ; ky). La flèche garde sa direction ; un k négatif la retourne, k = 0 donne le vecteur nul." },
+      { mot: "La norme", texte: "La longueur du vecteur (x ; y) : √(x² + y²), par Pythagore. La norme de (3 ; 2) vaut √13 ≈ 3,6 ; celle de 2u, le double." },
+      { mot: "Le vecteur nul", texte: "0 × u = (0 ; 0) : une flèche sans longueur, qui n'emmène nulle part." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor12: {
+    accroche: [
+      "Tous les points du rail vérifient 2x − 3y + 3 = 0, et aucun autre point.",
+      "Pour (3 ; 3) : 2 × 3 − 3 × 3 + 3 = 0. Le point est sur le rail.",
+      "Et le point (6 ; 4), est-il sur le rail ?",
+    ],
+    figure: auRepere({ mode: "droite", equation: 1 }, { depart: 2, alt: "Un quadrillage, la droite 2x − 3y + 3 = 0, son vecteur directeur, et un point M qu'on monte sur la verticale x = 6." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : il est tout près de la droite" },
+        { id: "b", texte: "Non : 2 × 6 − 3 × 4 + 3 = 3, et pas 0" },
+        { id: "c", texte: "Oui : 2 × 6 − 3 × 4 = 0" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Tout près ne suffit pas : on remplace x par 6 et y par 4. 12 − 12 + 3 = 3, pas 0. Le point est juste à côté du rail. Monte M sur la verticale x = 6 : il touche le rail en (6 ; 5).",
+        b: "Oui. Un point est sur la droite quand ses coordonnées rendent l'équation vraie. Ici, 12 − 12 + 3 = 3 : (6 ; 4) n'y est pas. Le point du rail d'abscisse 6 est (6 ; 5) : 12 − 15 + 3 = 0.",
+        c: "Il ne faut pas oublier le troisième nombre : 2 × 6 − 3 × 4 + 3 = 3. Le « + 3 » compte. Le point (6 ; 4) n'est pas sur le rail.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter M",
+        figure: auRepere({ mode: "droite", equation: 1 }, { depart: 4, alt: "La droite 2x − 3y + 3 = 0 et le point M(6 ; y) ; le compteur remplace x et y dans l'équation." }),
+        texte: "M monte sur la verticale x = 6. Le compteur remplace x et y dans 2x − 3y + 3. Le résultat ne vaut 0 qu'en (6 ; 5) : M est alors sur la droite. Partout ailleurs, il est au-dessus ou en dessous.",
+      },
+      {
+        bouton: "La direction cachée",
+        figure: auRepere({ mode: "droite", equation: 1 }, { depart: 5, alt: "La droite 2x − 3y + 3 = 0 et la flèche (3 ; 2), qui part de (0 ; 1) et arrive en (3 ; 3), sur la droite." }),
+        texte: "Dans ax + by + c = 0, le vecteur (−b ; a) dirige la droite. Ici, a = 2 et b = −3 : (3 ; 2). Pars de (0 ; 1), sur le rail, avance de 3 et monte de 2 : tu arrives en (3 ; 3), encore sur le rail.",
+      },
+      {
+        bouton: "Une autre équation",
+        figure: auRepere({ mode: "droite", equation: 1 }, { depart: 5, reglages: [L_EQUATION], alt: "La droite, avec un réglage qui change son équation : 2x − 3y + 3, 4x − 6y + 6, ou x − 3." }),
+        texte: "Multiplie tout par 2 : 4x − 6y + 6 = 0 décrit le même rail, avec le vecteur (6 ; 4). Et la verticale x = 3 s'écrit x − 3 = 0 : a = 1, b = 0, c = −3, vecteur (0 ; 1). Elle n'a pas d'équation y = mx + p.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, place les points (0 ; 1) et (3 ; 3), et trace la droite qui les relie. Lis les coordonnées de trois autres points de cette droite. Pour chacun, calcule 2x − 3y + 3 : que trouves-tu ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le rail a maintenant l'équation 4x − 6y + 6 = 0. Pose M sur le rail.",
+        figure: auRepere({ mode: "droite", equation: 2 }, { depart: 0, objectif: { corps: "x", mode: "arreter", mesure: { cle: "dessus", min: 1 } }, alt: "La droite 4x − 6y + 6 = 0 et le point M(6 ; y), qu'on monte sur la verticale x = 6." }),
+        reussi: "Oui : 4 × 6 − 6 × 5 + 6 = 24 − 30 + 6 = 0. Le même point (6 ; 5) qu'avec 2x − 3y + 3 = 0 : les deux équations décrivent le même rail.",
+        rate: "Cherche le y qui fait 24 − 6y + 6 = 0, puis lâche M dessus.",
+      },
+      {
+        type: "nombre",
+        consigne: "La droite 2x − 3y + 3 = 0 passe par un point d'abscisse 9. Quelle est son ordonnée ?",
+        attendu: 7,
+        signe: true,
+        reussi: "Oui : 2 × 9 − 3 × 7 + 3 = 18 − 21 + 3 = 0. Le point (9 ; 7) est sur le rail : c'est (3 ; 3) plus deux fois le vecteur (3 ; 2).",
+        rate: "Remplace x par 9 : 18 − 3y + 3 = 0, donc 3y = 21.",
+        indices: {
+          "6": "Avec y = 6 : 18 − 18 + 3 = 3, pas 0. Le « + 3 » compte : 3y = 21.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une droite verticale passe par (3 ; 0) et (3 ; 5). Quelle est son équation ?",
+        reponses: [
+          { id: "a", texte: "Elle n'en a pas : une verticale n'a pas de pente" },
+          { id: "b", texte: "x − 3 = 0 : a = 1, b = 0 et c = −3" },
+          { id: "c", texte: "y = 3" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Elle n'a pas d'équation y = mx + p, faute de pente. Mais l'équation cartésienne l'accueille : x − 3 = 0, avec a = 1, b = 0 et c = −3. Tous ses points ont 3 pour abscisse.",
+          b: "Oui. Tous ses points ont x = 3 : 1x + 0y − 3 = 0. Son vecteur directeur (−b ; a) vaut (0 ; 1) : il monte tout droit. Aucune droite n'est laissée dehors.",
+          c: "y = 3 est la droite horizontale qui passe par (0 ; 3). La verticale, c'est x = 3 : tous ses points ont 3 pour abscisse, x − 3 = 0.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'équation cartésienne", texte: "Toute droite a une équation ax + by + c = 0, avec a et b qui ne sont pas nuls tous les deux. Un point est sur la droite quand ses coordonnées la rendent vraie." },
+      { mot: "Le vecteur directeur", texte: "Pour ax + by + c = 0, le vecteur (−b ; a) dirige la droite. Pour 2x − 3y + 3 = 0 : (3 ; 2)." },
+      { mot: "Plusieurs équations", texte: "Multiplier a, b et c par un même nombre non nul donne la même droite : 4x − 6y + 6 = 0 et 2x − 3y + 3 = 0." },
     ],
   },
 };

@@ -1,14 +1,9 @@
 /*
   ÎLE « L'AIMANT » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du lycée, encore en construction : seulement leur résumé. Les trois du collège
+  (aimant6 à aimant8) ont leur fiche depuis le 10 décembre 2026 : elles sont dans aimant.js.
 */
 export const RESUMES = {
-  // Étape 6, « L'aiguille qui sursaute »
-  aimant6: "Une boussole posée sous un fil, une pile, un interrupteur. Tu fermes le circuit et l'aiguille sursaute, sans aucun aimant à côté. Qu'est-ce qui l'a poussée ? Retourne la pile, et regarde encore.",
-  // Étape 7, « Ça tourne »
-  aimant7: "Une bobine de fil, un aimant, une pile. Tu branches, et la bobine se met à tourner toute seule. Qui la pousse, et pourquoi ne s'arrête-t-elle pas au bout d'un demi-tour ? Monte-la pièce par pièce.",
-  // Étape 8, « Bouger pour allumer »
-  aimant8: "Pas de pile cette fois : une bobine, un aimant, une petite lampe. L'aimant posé au creux de la bobine, la lampe reste éteinte. Que faut-il faire pour qu'elle brille ? Essaie tout ce qui te vient.",
   // Étape 9, « Monter et descendre la tension »
   aimant9: "Deux bobines enroulées sur le même anneau de fer, et pas un fil entre elles. Pourtant la tension passe de l'une à l'autre, et elle change en route. De quoi dépend ce qu'on récupère ? Compte les tours de fil.",
   // Étape 10, « Les lignes invisibles »

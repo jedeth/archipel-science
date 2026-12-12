@@ -1,11 +1,18 @@
 /*
-  ÎLE « LE CHAUD ET LE FROID » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ================================================================
-  Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
-    chaud1 « Tiède, c'est combien ? »       : lire une température ;
-    chaud2 « Le rail trop long »            : voir qu'un solide s'allonge en chauffant ;
-    chaud3 « L'eau qui refuse de chauffer » : lire un palier de changement d'état ;
-    chaud4 « Le mélange »                   : prévoir la température d'un mélange.
+  ÎLE « LE CHAUD ET LE FROID » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==============================================================================
+  Quatre étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+    chaud1 « Tiède, c'est combien ? »       : lire une température ;
+    chaud2 « Le rail trop long »            : voir qu'un solide s'allonge en chauffant ;
+    chaud3 « L'eau qui refuse de chauffer » : lire un palier de changement d'état ;
+    chaud4 « Le mélange »                   : prévoir la température d'un mélange.
+  Et quatre étapes du collège (9 décembre 2026), jouées dans l'ATELIER DE LA CHALEUR : un
+  curseur qu'on traîne, un thermomètre qui mesure (ATELIER.md § 3 sexies) :
+    chaud5 « La cuillère brûlante »    : conduction, convection, rayonnement (la barre chauffée) ;
+    chaud6 « Le sable et la mer »      : la capacité thermique (les deux bacs sous le soleil) ;
+    chaud7 « Les grains qui gigotent » : la température, c'est l'agitation (la boîte de molécules) ;
+    chaud8 « Le froid a un fond »      : le zéro absolu et les kelvins (la même boîte, plus bas).
+  Les étapes 9 à 12 sont du lycée : pas de fiche.
 
   Le fil de l'île : la main donne une impression, le thermomètre une mesure. Et la chaleur
   n'est pas la température : elle passe du chaud vers le froid, elle allonge les rails,
@@ -73,6 +80,64 @@ function verre(glacons, alt) {
       <text class="petit doux" x="264" y="100" text-anchor="middle">au thermomètre</text>`,
   };
 }
+
+// ---- L'atelier de la chaleur (chaud5 à chaud8) ------------------------------------------
+// Un curseur qu'on traîne sur un axe, un thermomètre qui écrit les mesures, trois modes : voir
+// ATELIER.md § 3 sexies et src/ateliers/atelier.js (« monde: "chaleur" »).
+function thermometreAtelier({ vue = [320, 280], chaleur, corps, cibles = [], reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "chaleur", vue, chaleur, corps, cibles, alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+// La barre chauffée (chaud5) : la sonde traînée le long d'une cuillère dont le bout trempe dans
+// la soupe à 80 °C ; le temps passe dix fois plus vite. La sonde part du bout chaud.
+const MATIERES = { cle: "matiere", nom: "La matière" };
+function barre({ reglages, cibles, objectif, alt }) {
+  return thermometreAtelier({ chaleur: { mode: "barre" }, corps: [{ id: "sonde", forme: "disque", x: 80, y: 131, r: 8, classe: "jaune", nom: "la sonde" }], reglages, cibles, objectif, alt });
+}
+const BOUT_DU_MANCHE = { id: "bout", x: 290, y: 131, r: 12, nom: "le bout" };
+// Les deux bacs sous le soleil (chaud6) : un kilo de sable, et ce qu'on veut ; chacun reçoit 24 kJ au bout du jour.
+const BACS = { cle: "bac", nom: "Dans le bac" };
+const MASSES = { cle: "masse", nom: "Combien", valeurs: [{ nom: "1 kg", valeur: 1 }, { nom: "10 kg", valeur: 10 }, { nom: "100 kg", valeur: 100 }] };
+function soleil({ reglages, cibles, objectif, alt }) {
+  return thermometreAtelier({ chaleur: { mode: "soleil", chaleur: 24 }, corps: [{ id: "soleil", forme: "disque", x: 40, y: 96, r: 14, classe: "jaune", nom: "le soleil" }], reglages, cibles, objectif, alt });
+}
+const LE_SOIR = { id: "soir", x: 280, y: 96, r: 16, nom: "le soir" };
+// La boîte de molécules (chaud7, chaud8) : la molette du thermomètre, de « min » à « max » °C.
+// Où est la molette à une température donnée (l'axe va de y = 250 en bas à y = 30 en haut).
+const yDeLaMolette = (celsius, min, max) => Math.round(250 - ((celsius - min) / (max - min)) * 220);
+const MOLECULES = { cle: "molecules", nom: "Des molécules" };
+const POLLEN = { cle: "pollen", nom: "Dans l'eau" };
+function grains({ min = -50, max = 150, depart = 20, molecules, pollen, kelvin, reglages, cibles, objectif, alt }) {
+  const chaleur = { mode: "grains", min, max, depart };
+  if (molecules !== undefined) chaleur.molecules = molecules;
+  if (pollen !== undefined) chaleur.pollen = pollen;
+  if (kelvin !== undefined) chaleur.kelvin = kelvin;
+  return thermometreAtelier({ chaleur, corps: [{ id: "molette", forme: "disque", x: 40, y: yDeLaMolette(depart, min, max), r: 9, classe: "p", nom: "la molette" }], reglages, cibles, objectif, alt });
+}
+// Le radiateur et le Soleil (chaud5) : la convection et le rayonnement, en un dessin.
+const SANS_TOUCHER = {
+  type: "dessin",
+  vue: [320, 180],
+  alt: "À gauche, un radiateur sous une fenêtre : l'air chaud monte au-dessus, l'air froid redescend plus loin, en boucle. À droite, le Soleil envoie ses rayons sur une joue, à travers le vide.",
+  svg: `<rect class="gris" x="30" y="100" width="70" height="50" rx="4"/>
+      <path class="t" d="M40 100V150M52 100V150M64 100V150M76 100V150M88 100V150"/>
+      <text class="petit doux" x="65" y="170" text-anchor="middle">le radiateur</text>
+      ${fleche(65, 94, 65, 40)}
+      <path class="t t-rouge" d="M65 40Q110 20 130 60"/>
+      ${fleche(130, 60, 130, 150, "t-bleu")}
+      <path class="t t-bleu" d="M130 150Q100 170 100 150"/>
+      <text class="petit rouge" x="82" y="68">air chaud</text>
+      <text class="petit bleu" x="136" y="110">air froid</text>
+      <text class="gras" x="95" y="22" text-anchor="middle">convection</text>
+      <circle class="jaune" cx="270" cy="40" r="18"/>
+      <path class="t t-rouge" d="M258 64L232 112M270 62L262 114M282 64L292 112"/>
+      <path class="c" d="M232 118Q262 100 292 118L296 150Q262 170 228 150Z"/>
+      <text class="petit doux" x="262" y="172" text-anchor="middle">ta joue</text>
+      <text class="gras" x="262" y="92" text-anchor="middle">rayonnement</text>
+      <text class="petit doux" x="200" y="40" text-anchor="end">le vide</text>`,
+};
 
 // Le verre plein de glaçons, puis le même quand la moitié a fondu.
 const HUIT_GLACONS = [[132, 70, 10], [186, 72, -15], [130, 96, -20], [190, 98, 12], [134, 122, 15], [186, 124, -8], [136, 148, -12], [184, 150, 20]];
@@ -497,6 +562,367 @@ export const ETAPES = {
       { mot: "L'équilibre thermique", texte: "Le moment où tout est à la même température. La chaleur n'a plus de raison de passer de l'un à l'autre." },
       { mot: "Du chaud vers le froid", texte: "La chaleur passe toujours de ce qui est plus chaud vers ce qui est plus froid, jusqu'à l'égalité des températures." },
       { mot: "Pile au milieu", texte: "Quand on mélange autant d'eau chaude que d'eau froide, la température finit juste entre les deux : 20 °C et 40 °C donnent 30 °C." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  chaud5: {
+    accroche: [
+      "Une cuillère en inox et une cuillère en bois trempent dans la même soupe brûlante, à 80 °C. Seul le bout de chaque manche dépasse.",
+      "Cinq minutes plus tard, tu veux les sortir, et tu attrapes chaque manche à pleine main.",
+      "Lequel te brûle ?",
+    ],
+    figure: barre({ alt: "Une barre d'inox vue de côté, dont le bout gauche trempe dans un bol de soupe à 80 °C. Une sonde, qu'on traîne le long de la barre, lit la température. Le temps passe en haut à droite." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Les deux : c'est la même soupe" },
+        { id: "b", texte: "L'inox seulement" },
+        { id: "c", texte: "Le bois seulement" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Même soupe, oui, mais la chaleur ne monte pas pareil dans les deux manches. Dans l'inox, elle grimpe vite ; dans le bois, elle reste coincée près de la soupe. Regarde la sonde.",
+        b: "Gagné. Le manche en inox brûle, celui en bois reste tiède. La chaleur a voyagé dans le métal, de proche en proche. Reste à voir comment, et à quelle vitesse.",
+        c: "C'est l'inverse : le bois garde la chaleur près de la soupe, c'est l'inox qui la laisse grimper jusqu'à ta main. Regarde la sonde.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre la chaleur dans l'inox",
+        figure: barre({ alt: "La même barre d'inox et sa sonde. Le bout qui trempe est rouge, le reste bleuit peu à peu vers la droite : la chaleur avance avec le temps." }),
+        texte: "Traîne la sonde le long de la cuillère : l'atelier fait passer le temps dix fois plus vite. La chaleur avance dans le métal de proche en proche, chaque grain de matière secouant son voisin : c'est la conduction. Au bout de cinq minutes, à 5 cm de la soupe, l'inox est déjà à près de 40 °C.",
+      },
+      {
+        bouton: "Changer de matière",
+        figure: barre({ reglages: [MATIERES], alt: "La même barre, avec un réglage : inox, cuivre ou bois. Le cuivre rougit sur toute sa longueur, le bois reste bleu presque jusqu'à la soupe." }),
+        texte: "Le cuivre conduit encore mieux que l'inox : en cinq minutes, le manche entier est chaud. Le bois conduit très mal : à 2 cm de la soupe, il est à peine tiède. Les métaux sont de bons conducteurs ; le bois, la laine, le plastique et l'air immobile sont des isolants.",
+      },
+      {
+        bouton: "Chauffer sans toucher",
+        figure: SANS_TOUCHER,
+        texte: "La chaleur a deux autres chemins. Au-dessus du radiateur, l'air chaud monte et l'air froid prend sa place : elle voyage avec l'air qui circule, c'est la convection. Et le Soleil chauffe ta joue à travers le vide de l'espace, sans rien toucher : c'est le rayonnement, de la lumière, visible ou non.",
+      },
+    ],
+    aRefaire: "Avec un adulte : plonge une cuillère en inox et une cuillère en bois dans un bol d'eau chaude du robinet, le manche en l'air. Toutes les deux minutes, touche le bout de chaque manche. Lequel chauffe en premier, et de combien de minutes ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Une poêle a un manche qui ne doit jamais brûler la main. Choisis la matière qui garde le bout froid, puis amène la sonde au bout du manche.",
+        figure: barre({
+          reglages: [MATIERES], cibles: [BOUT_DU_MANCHE],
+          objectif: { corps: "sonde", cible: "bout", mode: "passer", reglages: { matiere: 0.15 } },
+          alt: "La barre chauffée, son réglage de matière, et une cible au bout droit du manche.",
+        }),
+        reussi: "Oui. Le bois est un isolant : la chaleur y avance si lentement que le bout du manche reste froid, même après dix minutes. Dans l'inox, il aurait fini par brûler ; dans le cuivre, en deux minutes.",
+        rate: "Regarde la sonde au bout du manche avec chaque matière, en laissant passer quelques minutes : il en est une où elle ne monte presque pas.",
+      },
+      {
+        type: "cocher",
+        consigne: "Coche ce qui transporte la chaleur par conduction : de proche en proche, dans la matière, par contact.",
+        elements: [
+          { id: "a", texte: "Le manche de la casserole qui chauffe" },
+          { id: "b", texte: "Le soleil sur ta peau" },
+          { id: "c", texte: "Le carrelage froid sous tes pieds nus" },
+          { id: "d", texte: "L'air chaud qui monte au-dessus d'un radiateur" },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Le manche et le carrelage touchent ce qu'ils chauffent ou refroidissent : conduction. Le soleil chauffe sans toucher : rayonnement. L'air qui monte emporte la chaleur avec lui : convection.",
+        rate: "La conduction demande un contact : la chaleur passe de proche en proche dans la matière. Cherche ce qui touche.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans le tiroir, depuis la veille, une cuillère en inox et une cuillère en bois. Tu les poses l'une après l'autre sur ta joue : l'inox semble froid, le bois non. Que dit un thermomètre ?",
+        reponses: [
+          { id: "a", texte: "L'inox est plus froid que le bois" },
+          { id: "b", texte: "Les deux sont à la même température" },
+          { id: "c", texte: "Le bois est plus froid, mais on ne le sent pas" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ta joue le croit, mais les deux ont passé la nuit dans le même tiroir. L'inox prend la chaleur de ta joue très vite, parce qu'il conduit bien : c'est ça que ta joue sent, pas une température.",
+          b: "Oui. Même tiroir, même température. L'inox conduit bien : il pompe vite la chaleur de ta joue, et ta joue dit « froid ». La peau ne mesure pas la température, elle sent la chaleur qui part.",
+          c: "Non : même tiroir, même température. Ce que ta joue sent, c'est la vitesse à laquelle sa chaleur s'en va, et l'inox la prend vite. Le bois, isolant, la laisse sur place.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La conduction", texte: "La chaleur avance dans la matière de proche en proche, sans que rien ne bouge : le manche de la cuillère. Les métaux conduisent bien ; le bois, la laine et l'air immobile sont des isolants." },
+      { mot: "La convection", texte: "Un liquide ou un gaz chaud monte et emporte sa chaleur avec lui, pendant que le froid descend : l'eau de la casserole, l'air au-dessus du radiateur." },
+      { mot: "Le rayonnement", texte: "La chaleur voyage en lumière, visible ou non, sans rien toucher : le Soleil, la braise, le four à infrarouge. C'est ainsi qu'elle traverse le vide." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  chaud6: {
+    accroche: [
+      "Midi, à la plage. Le sable te brûle les pieds : 50 °C. Tu cours te jeter dans la mer : 20 °C, fraîche.",
+      "Pourtant le même soleil chauffe les deux depuis le matin, avec la même force.",
+      "Pourquoi l'eau a-t-elle si peu chauffé ?",
+    ],
+    figure: soleil({ alt: "Un soleil qu'on traîne du matin au soir, au-dessus de deux bacs : un kilo de sable, un kilo d'eau. Un thermomètre à côté de chaque bac. En haut à droite, la chaleur reçue et les deux températures." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle renvoie le soleil : elle reçoit moins de chaleur" },
+        { id: "b", texte: "Un kilo d'eau demande bien plus de chaleur qu'un kilo de sable" },
+        { id: "c", texte: "Elle a chauffé autant, mais le chaud est parti au fond" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "L'eau renvoie un peu de lumière, le sable clair aussi. Ce n'est pas là que ça se joue : donne la même chaleur à un kilo de chaque, et regarde les thermomètres.",
+        b: "Gagné. L'eau a une grande capacité thermique : pour la faire monter d'un degré, il faut cinq fois plus de chaleur que pour le sable. Et puis la mer est profonde, et lourde.",
+        c: "Le fond de la mer est froid, c'est vrai, et ça compte un peu. Mais même un seau d'eau au soleil reste frais à côté du sable. Donne la même chaleur à un kilo de chaque, et regarde.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire monter le soleil",
+        figure: soleil({ alt: "Le soleil, les deux bacs et leurs thermomètres. Au soir, le sable est à 50 °C, l'eau à 25,7 °C." }),
+        texte: "Traîne le soleil du matin au soir : chaque bac reçoit 24 kJ au bout du jour. Le kilo de sable monte de 30 °C ; le kilo d'eau, de moins de 6 °C. Élever un kilo d'eau d'un degré demande 4 185 J ; un kilo de sable, environ 800 J, cinq fois moins. C'est la capacité thermique.",
+      },
+      {
+        bouton: "Changer ce qu'il y a dans le bac",
+        figure: soleil({ reglages: [BACS, MASSES], alt: "Les mêmes bacs. À droite, deux réglages : eau, huile ou fer, et 1, 10 ou 100 kg." }),
+        texte: "L'huile chauffe deux fois plus vite que l'eau, et le fer plus vite encore que le sable : 53 °C de plus au bout du jour. Mets 100 kg d'eau dans le bac : la même chaleur, partagée entre cent fois plus de kilos, la fait monter de 0,06 °C. La mer, elle, pèse mille milliards de milliards de kilos.",
+      },
+      {
+        bouton: "Attendre la nuit",
+        figure: {
+          type: "tableau",
+          entetes: ["", "À midi", "À minuit"],
+          lignes: [["Le sable", "50 °C", "15 °C"], ["La mer", "20 °C", "19,5 °C"]],
+          surligner: [[1, 2]],
+          alt: "Un tableau : le sable passe de 50 °C à midi à 15 °C à minuit ; la mer, de 20 °C à 19,5 °C.",
+        },
+        texte: "La nuit, tout se renverse : le sable rend vite sa chaleur et tombe à 15 °C, la mer ne perd qu'un demi-degré. Un pays au bord de la mer a des étés moins chauds et des hivers moins froids qu'un pays au milieu des terres : la mer met des mois à se réchauffer, et des mois à se refroidir.",
+      },
+    ],
+    aRefaire: "Un jour de soleil, pose côte à côte deux bols pareils : l'un avec de la terre ou du sable, l'autre avec autant d'eau. Après une heure, mesure chacun avec un thermomètre de cuisine, ou plonge un doigt dans chaque. Refais la mesure le soir, quand le soleil est parti.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Il faut 4 185 J pour élever 1 kg d'eau de 1 °C. Combien de joules faut-il pour chauffer 2 kg d'eau de 10 °C ?",
+        attendu: 83700,
+        unite: "J",
+        reussi: "Oui. 4 185 J par kilo et par degré : × 2 kilos, × 10 degrés, 83 700 J. Près de 84 kJ pour une casserole à peine tiède : une bouilloire de 2 000 W y met 42 secondes.",
+        rate: "Compte par étapes : 4 185 J pour 1 kg et 1 °C. Multiplie par le nombre de kilos, puis par le nombre de degrés.",
+        indices: {
+          "41850": "C'est pour 1 kg seulement. Il y en a deux.",
+          "8370": "C'est pour 1 °C seulement. Il en faut dix.",
+          "4185": "C'est pour 1 kg et 1 °C. Multiplie par 2 kilos, puis par 10 degrés.",
+        },
+      },
+      {
+        type: "atelier",
+        consigne: "Sous le même soleil, trouve ce qui chauffe encore plus vite que le sable. Choisis-le dans le bac de droite, puis amène le soleil jusqu'au soir.",
+        figure: soleil({
+          reglages: [BACS], cibles: [LE_SOIR],
+          objectif: { corps: "soleil", cible: "soir", mode: "passer", reglages: { bac: 450 } },
+          alt: "Les deux bacs sous le soleil, avec un seul réglage : ce qu'il y a dans le bac de droite. Une cible marque le soir, au bout du chemin du soleil.",
+        }),
+        reussi: "Oui. Le fer : 450 J par kilo et par degré, presque deux fois moins que le sable. Au bout du jour, le kilo de fer est à 73 °C, le sable à 50. Un toboggan en métal au soleil, ça brûle.",
+        rate: "Regarde les deux thermomètres au bout du jour, avec chaque réglage : il en est un qui dépasse le sable.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Midi, à la plage : le sable est à 50 °C, la mer à 20 °C. Depuis le matin, un kilo de sable et un kilo d'eau de surface ont reçu la même lumière du soleil. Lequel a reçu le plus de chaleur ?",
+        reponses: [
+          { id: "a", texte: "Le sable : il est bien plus chaud" },
+          { id: "b", texte: "Autant l'un que l'autre" },
+          { id: "c", texte: "L'eau : elle en a pris plus, en silence" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Plus chaud ne veut pas dire plus de chaleur reçue. La même lumière, le même temps : la même chaleur. Le sable la montre tout de suite en degrés, c'est tout.",
+          b: "Oui. Même soleil, même temps : même chaleur reçue. Le sable la transforme en degrés cinq fois plus vite que l'eau. Chaleur et température, ce n'est pas la même chose.",
+          c: "Pas plus, pas moins : la même lumière pendant le même temps. L'eau range la chaleur reçue dans sa grande capacité thermique, et le thermomètre bouge à peine.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La capacité thermique", texte: "La chaleur qu'il faut pour élever un kilo d'un degré. L'eau : 4 185 J. Le sable : environ 800 J. Le fer : 450 J. Plus elle est grande, plus c'est long à chauffer, et long à refroidir." },
+      { mot: "Le joule", texte: "L'unité de la chaleur, et de toute énergie. Il en faut 4 185 pour chauffer un litre d'eau d'un degré : une bouilloire de 2 000 W les fournit en deux secondes." },
+      { mot: "La mer qui tempère", texte: "La mer met des mois à se réchauffer et des mois à se refroidir : au bord de la mer, l'été est moins chaud et l'hiver moins froid qu'au milieu des terres." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  chaud7: {
+    accroche: [
+      "Zoome dans une goutte d'eau, encore et encore, jusqu'à voir ses grains minuscules : les molécules. Elles ne tiennent pas en place.",
+      "Chauffe la goutte. Refroidis-la. Regarde-les faire.",
+      "Que mesure donc un thermomètre, au fond ?",
+    ],
+    figure: grains({ alt: "Un thermomètre de −50 à 150 °C, avec une molette qu'on traîne, et une boîte où des molécules d'eau s'agitent d'autant plus que la molette est haute. En haut à droite, température, vitesse, état." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le nombre de molécules dans la goutte" },
+        { id: "b", texte: "La vitesse à laquelle les molécules s'agitent" },
+        { id: "c", texte: "La chaleur rangée dans la goutte" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Chauffer la goutte ne change pas son nombre de molécules, et pourtant le thermomètre monte. Regarde ce qu'elles font quand ça chauffe.",
+        b: "Gagné. La température mesure l'agitation des molécules : plus elles bougent vite, plus c'est chaud. Reste à les voir faire.",
+        c: "La chaleur reçue dépend aussi de la taille de la goutte et de ce qu'elle est : le sable et la mer te l'ont montré. Le thermomètre mesure autre chose. Regarde les molécules.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chauffer et refroidir",
+        figure: grains({ alt: "La même boîte de molécules d'eau et sa molette. Sous 0 °C, elles sont rangées et vibrent sur place ; au-dessus de 100 °C, elles volent dans toute la boîte." }),
+        texte: "Monte la molette : les molécules filent plus vite. Descends-la : elles ralentissent. Chauffer, c'est les secouer ; refroidir, les calmer. Sous 0 °C, elles se rangent et vibrent : de la glace. Au-dessus de 100 °C, elles s'envolent : de la vapeur. Entre les deux, elles se bousculent : de l'eau.",
+      },
+      {
+        bouton: "Regarder l'air de la pièce",
+        figure: grains({ reglages: [MOLECULES], alt: "La même boîte, avec un réglage : des molécules d'eau ou d'air. À 20 °C, l'air est un gaz : elles volent partout, à 502 m/s." }),
+        texte: "Dans l'air de la pièce, à 20 °C, les molécules filent à 500 m/s, plus vite qu'un avion de ligne, et se cognent des milliards de fois par seconde. Tu ne les sens pas : minuscules, elles poussent de tous les côtés à la fois. L'atelier les montre bien plus grosses et plus lentes qu'elles ne sont.",
+      },
+      {
+        bouton: "Lâcher un grain de pollen",
+        figure: grains({ reglages: [POLLEN], alt: "La boîte de molécules d'eau, avec un réglage : rien, ou un grain de pollen, gros disque jaune bousculé par les molécules, qui danse d'autant plus que c'est chaud." }),
+        texte: "Ajoute un grain de pollen, mille fois plus gros que les molécules : leurs chocs le font danser. En 1827, le botaniste Robert Brown voit cette danse au microscope sans la comprendre. En 1905, Einstein l'explique par les molécules, que personne n'avait jamais vues : il en calcule même le nombre.",
+      },
+    ],
+    aRefaire: "Prépare un verre d'eau froide du robinet et, avec un adulte, un verre d'eau chaude. Laisse-les se calmer une minute, puis dépose une goutte de sirop ou d'encre dans chacun, sans remuer. Dans lequel la couleur se répand-elle le plus vite ? Ce sont les molécules qui la bousculent.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mets un grain de pollen dans l'eau, puis chauffe-la à 80 °C : regarde-le danser.",
+        figure: grains({
+          reglages: [POLLEN], cibles: [{ id: "quatreVingts", x: 40, y: yDeLaMolette(80, -50, 150), r: 10, nom: "80 °C" }],
+          objectif: { corps: "molette", cible: "quatreVingts", mode: "passer", reglages: { pollen: 1 } },
+          alt: "La boîte de molécules d'eau, le réglage du pollen, et une cible sur le thermomètre à 80 °C.",
+        }),
+        reussi: "Oui. À 80 °C, les molécules d'eau filent et le pollen est bousculé sans répit : plus c'est chaud, plus il danse. C'est leur agitation que le thermomètre mesure.",
+        rate: "Choisis « du pollen », puis monte la molette jusqu'à la graduation 80 °C, entre le 50 et le 100.",
+      },
+      {
+        type: "nombre",
+        consigne: "Dans l'air à 20 °C, une molécule file à 500 m/s. Si rien ne l'arrêtait, combien de kilomètres ferait-elle en une minute ?",
+        attendu: 30,
+        unite: "km",
+        reussi: "Oui. 500 m par seconde, 60 secondes : 30 000 m, soit 30 km. En vrai, elle se cogne des milliards de fois par seconde et ne va nulle part : elle gigote sur place.",
+        rate: "500 mètres chaque seconde, pendant 60 secondes. Puis convertis les mètres en kilomètres.",
+        indices: {
+          "30000": "C'est en mètres. On demande des kilomètres : divise par 1 000.",
+          "500": "C'est en une seconde. Une minute en compte 60.",
+          "0.5": "500 m, c'est 0,5 km en une seconde. Et en une minute ?",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un verre d'eau est posé sur la table depuis une heure. Rien ne bouge, l'eau est parfaitement immobile. Et ses molécules ?",
+        reponses: [
+          { id: "a", texte: "Immobiles aussi : l'eau ne bouge pas" },
+          { id: "b", texte: "Elles bougent, mais lentement, comme l'eau" },
+          { id: "c", texte: "Elles filent à des centaines de mètres par seconde" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "L'eau semble immobile parce que les molécules partent dans tous les sens à la fois : leurs mouvements se compensent. Chacune, pourtant, file. Immobiles, elles ne le seraient que par un froid que tu verras à l'étape suivante.",
+          b: "Pas lentement : à des centaines de mètres par seconde, dans tous les sens, en se cognant sans arrêt. L'eau a l'air immobile parce que tout se compense.",
+          c: "Oui. À 20 °C, elles filent à plusieurs centaines de mètres par seconde, dans tous les sens, et se cognent sans arrêt. L'eau a l'air immobile parce que tout se compense. Immobiles, elles ne le seraient que par un froid que tu verras à l'étape suivante.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La molécule", texte: "Le grain le plus petit d'un corps qui soit encore ce corps : une molécule d'eau, c'est encore de l'eau. Dans une goutte, il y en a mille milliards de milliards." },
+      { mot: "L'agitation thermique", texte: "Les molécules bougent sans arrêt, dans tous les sens, même dans un verre d'eau immobile. Plus elles vont vite, plus c'est chaud : c'est cela, la température." },
+      { mot: "Le mouvement brownien", texte: "La danse d'un grain de pollen bousculé par les molécules de l'eau, vue par Brown en 1827, expliquée par Einstein en 1905 : la première preuve que les molécules existent." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  chaud8: {
+    accroche: [
+      "Tu peux toujours chauffer plus : mille degrés dans un four de verrier, quinze millions au cœur du Soleil.",
+      "Dans l'autre sens, refroidis, refroidis encore : les molécules se calment peu à peu.",
+      "Peut-on descendre aussi bas qu'on veut ?",
+    ],
+    figure: grains({ min: -300, max: 100, molecules: 29, kelvin: 1, alt: "Le thermomètre, de −300 à 100 °C, sa molette, et la boîte de molécules d'air. Une marque rouge à −273 °C : le fond. En haut à droite, la température en °C et en kelvins, la vitesse, l'état." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : il y a toujours plus froid que froid" },
+        { id: "b", texte: "Non : il y a un fond, là où plus rien ne bouge" },
+        { id: "c", texte: "Non : la matière casse avant, vers −1 000 °C" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Refroidir, c'est ralentir les molécules. Et ralentir, ça a une fin : l'arrêt. Descends la molette, et cherche le fond.",
+        b: "Gagné. Quand les molécules ont perdu toute leur agitation, il n'y a plus rien à enlever : c'est le fond. Reste à savoir où il est.",
+        c: "Il y a bien un fond, mais pas à −1 000 °C : la matière ne casse pas, elle s'arrête. Descends la molette, et cherche-le.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Descendre la molette",
+        figure: grains({ min: -300, max: 100, molecules: 29, kelvin: 1, alt: "Le même thermomètre et la boîte d'air. La molette bute sur la marque rouge, à −273,15 °C : les molécules sont figées." }),
+        texte: "Descends : vers −194 °C, l'air devient liquide ; vers −213 °C, il gèle. Puis, à −273,15 °C, la molette bute : les molécules ont perdu toute leur agitation, il n'y a plus rien à ralentir. C'est le zéro absolu. Aucun thermomètre n'a jamais lu plus bas, et aucun ne le fera.",
+      },
+      {
+        bouton: "Compter depuis le fond",
+        figure: {
+          type: "tableau",
+          entetes: ["", "en °C", "en kelvins"],
+          lignes: [["Le fond", "−273,15", "0"], ["L'azote liquide", "−196", "77"], ["La glace fond", "0", "273,15"], ["Ta chambre", "20", "293"], ["L'eau bout", "100", "373"]],
+          surligner: [[0, 2]],
+          alt: "Un tableau en °C et en kelvins : le fond, −273,15 °C et 0 K ; l'azote liquide, −196 °C et 77 K ; la glace fond, 0 °C et 273,15 K ; ta chambre, 20 °C et 293 K ; l'eau bout, 100 °C et 373 K.",
+        },
+        texte: "Les physiciens comptent les degrés depuis le fond : c'est l'échelle Kelvin. 0 K, c'est −273,15 °C ; la glace fond à 273,15 K ; ta chambre est à 293 K. Même taille de degré, autre point de départ : pour passer des °C aux kelvins, on ajoute 273,15. Et il n'y a pas de kelvins négatifs.",
+      },
+      {
+        bouton: "Comparer deux agitations",
+        figure: null,
+        texte: "Entre 10 °C le matin et 20 °C l'après-midi, les molécules ne s'agitent pas deux fois plus : 283 K puis 293 K, c'est trois pour cent de plus. Deux fois plus d'agitation, c'est deux fois plus de kelvins : 566 K, soit 293 °C, un four. Les degrés Celsius trompent ; les kelvins disent vrai.",
+      },
+    ],
+    aRefaire: "Mets un thermomètre de cuisine une heure au congélateur et lis-le : −18 °C, d'habitude. Convertis en kelvins, puis fais pareil avec l'air de ta chambre et l'eau froide du robinet. Le congélateur est-il « deux fois plus froid » que la chambre ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Il fait 27 °C dans la serre. Combien de kelvins ?",
+        attendu: 300,
+        tolerance: 1,
+        unite: "K",
+        reussi: "Oui. 27 + 273,15 = 300,15 K, qu'on arrondit à 300 K. Une chambre à 20 °C est à 293 K : les kelvins de la vie courante tournent autour de 300.",
+        rate: "Les kelvins se comptent depuis le fond, à −273,15 °C. Pour passer des °C aux kelvins, ajoute 273,15.",
+        indices: {
+          "246": "Tu as soustrait. Le fond est en dessous de 0 °C : il faut ajouter 273,15.",
+          "27": "27, ce sont les degrés Celsius. Ajoute 273,15 pour compter depuis le fond.",
+        },
+      },
+      {
+        type: "atelier",
+        consigne: "Amène la molette au fond, 0 K. Regarde où elle bute.",
+        figure: grains({
+          min: -300, max: 100, molecules: 29, kelvin: 1,
+          cibles: [{ id: "fond", x: 40, y: yDeLaMolette(-273.15, -300, 100), r: 10, nom: "0 K" }],
+          objectif: { corps: "molette", cible: "fond", mode: "passer" },
+          alt: "Le thermomètre de −300 à 100 °C, sa molette, la boîte d'air, et une cible sur la marque du fond, à −273,15 °C.",
+        }),
+        reussi: "Oui. La molette bute à −273,15 °C, et l'échelle continue en dessous pour rien : il n'y a plus d'agitation à enlever. Les laboratoires s'en approchent à un milliardième de degré, sans jamais l'atteindre.",
+        rate: "Descends la molette tout en bas, jusqu'à ce qu'elle refuse d'aller plus loin : c'est là.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ce matin il faisait 10 °C, cet après-midi 20 °C. Un copain dit : « Les molécules s'agitent deux fois plus. » Qu'en penses-tu ?",
+        reponses: [
+          { id: "a", texte: "Il a raison : 20, c'est le double de 10" },
+          { id: "b", texte: "Non : à peine plus, 283 K puis 293 K" },
+          { id: "c", texte: "Non : elles s'agitent pareil, seul l'air change" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "10 °C, ce n'est pas la moitié de l'agitation de 20 °C : le zéro des degrés Celsius n'est pas le zéro de l'agitation. Compte depuis le fond : 283 K et 293 K.",
+          b: "Oui. Compté depuis le fond, 283 K puis 293 K : trois pour cent de plus. Le double de 283 K, ce serait 566 K, soit 293 °C : un four.",
+          c: "L'air est le même, mais plus chaud, donc plus agité. Pas deux fois plus : 283 K puis 293 K, trois pour cent de plus.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le zéro absolu", texte: "−273,15 °C, le fond du froid, là où les molécules ont perdu toute leur agitation. Même Elsa, qui gèle Arendelle d'un geste, s'y arrête : libérée, délivrée, pas en dessous du plancher." },
+      { mot: "Le kelvin", texte: "L'unité des physiciens, qui compte les degrés depuis le fond : 0 K = −273,15 °C, et la glace fond à 273,15 K. Un kelvin a la taille d'un degré Celsius." },
+      { mot: "L'air liquide", texte: "Refroidi vers −194 °C, l'air devient un liquide bleu pâle. L'azote liquide, à −196 °C, sert à conserver des cellules, et à faire des glaces en dix secondes." },
     ],
   },
 };

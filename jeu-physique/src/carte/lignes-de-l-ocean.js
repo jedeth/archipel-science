@@ -40,6 +40,8 @@ import * as boule from "./iles/boule.js";
 import * as bouleSuite from "./iles/boule.suite.js";
 import * as roue from "./iles/roue.js";
 import * as roueSuite from "./iles/roue.suite.js";
+import * as boite from "./iles/boite.js";
+import * as boiteSuite from "./iles/boite.suite.js";
 import * as chute from "./iles/chute.js";
 import * as chuteSuite from "./iles/chute.suite.js";
 import * as pousser from "./iles/pousser.js";
@@ -54,6 +56,8 @@ import * as aimant from "./iles/aimant.js";
 import * as aimantSuite from "./iles/aimant.suite.js";
 import * as rayon from "./iles/rayon.js";
 import * as rayonSuite from "./iles/rayon.suite.js";
+import * as tambour from "./iles/tambour.js";
+import * as tambourSuite from "./iles/tambour.suite.js";
 import * as tri from "./iles/tri.js";
 import * as triSuite from "./iles/tri.suite.js";
 import * as tableau from "./iles/tableau.js";
@@ -105,6 +109,7 @@ const FICHIERS = {
   pente: [pente, penteSuite],
   boule: [boule, bouleSuite],
   roue: [roue, roueSuite],
+  boite: [boite, boiteSuite],
   chute: [chute, chuteSuite],
   pousser: [pousser, pousserSuite],
   ciel: [ciel, cielSuite],
@@ -112,6 +117,7 @@ const FICHIERS = {
   circuit: [circuit, circuitSuite],
   aimant: [aimant, aimantSuite],
   rayon: [rayon, rayonSuite],
+  tambour: [tambour, tambourSuite],
   tri: [tri, triSuite],
   tableau: [tableau, tableauSuite],
   coeur: [coeur, coeurSuite],

@@ -1,11 +1,17 @@
 /*
-  ÎLE « GÉANTS ET MINUSCULES » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ================================================================
+  ÎLE « GÉANTS ET MINUSCULES » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==============================================================================
   Quatre étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     geants1 « L'échiquier du roi »        : mesurer la force d'un doublement ;
     geants2 « Le petit chiffre en l'air » : lire une puissance ;
     geants3 « Compter les zéros »         : écrire un grand nombre avec une puissance de 10 ;
     geants4 « Le voyage du zoom »         : changer d'ordre de grandeur.
+  Et quatre étapes du collège (10 décembre 2026), jouées dans l'ATELIER DES PUISSANCES
+  (src/ateliers/mondes/puissances.js) :
+    geants5 « Les minuscules »            : lire un exposant négatif ;
+    geants6 « Empiler les exposants »     : calculer avec les puissances ;
+    geants7 « Le nombre en valise »       : l'écriture scientifique ;
+    geants8 « À la louche »               : estimer un ordre de grandeur.
 
   Le fil de l'île : multiplier encore et encore emmène très vite très loin. On le voit sur
   l'échiquier (on double), on apprend à l'écrire (le petit chiffre), on compte les zéros de
@@ -96,6 +102,19 @@ function milliard(alt) {
     svg: `<g transform="translate(0 44) scale(1.6)"><text class="gras" x="25" y="0" text-anchor="middle">1</text>${zeros}</g>${numeros}`,
   };
 }
+
+// ---- L'atelier des puissances (geants5 à geants8) ----------------------------------------
+// Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul : voir
+// src/ateliers/mondes/puissances.js (« monde: "puissances" »).
+function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "puissances", vue: [320, 280], puissances, corps: [{ id: "g", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const PUISSANCES_DE_DEPART = { cle: "puissance", nom: "Au départ" };
+const GRANDEURS = { cle: "grandeur", nom: "Le nombre" };
+const BATTEMENTS = { cle: "battement", nom: "On compte" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -528,6 +547,318 @@ export const ETAPES = {
       { mot: "Ordre de grandeur", texte: "La taille d'une chose, dite en gros : plutôt 1 mm, 1 m ou 1 km ? On ne cherche pas le nombre exact, on cherche la bonne marche." },
       { mot: "Une marche de mille", texte: "Du millimètre au mètre, du mètre au kilomètre : chaque marche multiplie par 1 000." },
       { mot: "Trois marches", texte: "1 000 × 1 000 × 1 000 : un milliard. Les marches se multiplient, elles ne s'additionnent pas." },
+    ],
+  },
+
+  // =====================================================================================
+  // LES ÉTAPES DU COLLÈGE : l'atelier des puissances, les puissances de dix
+  // =====================================================================================
+  geants5: {
+    accroche: [
+      "Le zoom repart dans l'autre sens : dix fois plus près, puis encore dix fois.",
+      "Un cheveu, une cellule, un atome : des tailles avec des zéros sans fin après la virgule.",
+      "Comment les écrire sans aligner tous ces zéros ?",
+    ],
+    figure: ardoise({ mode: "echelle" }, { x: 225, nom: "l'exposant", alt: "Une échelle des puissances de dix de mètres, de 10 puissance moins 10 à 10 puissance 3, et un carré qui grandit d'un cran à l'autre. Une glissière choisit l'exposant." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Avec une puissance de dix négative : 10⁻³" },
+        { id: "b", texte: "Avec des fractions à rallonge" },
+        { id: "c", texte: "On ne peut pas : il faut tous les zéros" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 10⁻³ m, c'est 0,001 m, un millimètre. L'exposant négatif dit combien de fois on divise par dix. Zoome pour le voir.",
+        b: "Une fraction comme 1/1 000 marche, mais 1/10 000 000 000 devient vite illisible. Il y a plus court : une puissance de dix négative. Zoome pour la voir.",
+        c: "On peut : une puissance de dix négative dit où tombe le chiffre, sans écrire les zéros. Zoome pour la voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Zoomer",
+        figure: ardoise({ mode: "echelle" }, { x: 225, nom: "l'exposant", alt: "L'échelle. À chaque cran vers la gauche, l'exposant baisse de un et la taille est divisée par dix." }),
+        texte: "Traîne l'exposant vers la gauche : 10⁻¹ m = 0,1 m, une main ; 10⁻³ m = 0,001 m, une fourmi ; 10⁻⁶ m, une bactérie. Un exposant négatif dit « divisé par » : 10⁻³ = 1/10³ = 0,001. À chaque cran vers le petit, l'exposant baisse de un.",
+      },
+      {
+        bouton: "Jusqu'à l'atome",
+        figure: ardoise({ mode: "echelle" }, { x: 40, nom: "l'exposant", alt: "L'échelle tout à gauche : 10 puissance moins 10 mètre, un atome." }),
+        texte: "10⁻¹⁰ m, un atome : 0,000 000 000 1 m, avec le 1 au dixième chiffre après la virgule. L'exposant dit où il tombe. Un millimètre vaut 10⁻³ m, un micromètre 10⁻⁶ m, un nanomètre 10⁻⁹ m.",
+      },
+    ],
+    aRefaire: "Sur une règle, regarde un millimètre : c'est 10⁻³ m. À la loupe, combien de cheveux posés côte à côte font un millimètre ? Déduis-en l'épaisseur d'un cheveu, en millimètres puis en puissance de dix.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve la taille d'une bactérie sur l'échelle. Lâche le curseur dessus.",
+        figure: ardoise({ mode: "echelle" }, { x: 225, nom: "l'exposant", objectif: { corps: "g", mode: "arreter", mesure: { cle: "exposant", min: -6, max: -6 } }, alt: "L'échelle des puissances de dix et la glissière de l'exposant." }),
+        reussi: "Oui : 10⁻⁶ m, un micromètre, un millième de millimètre. Mille bactéries en file font un millimètre.",
+        rate: "Une bactérie est mille fois plus petite qu'une fourmi : trois crans sous 10⁻³.",
+      },
+      {
+        type: "nombre",
+        consigne: "10⁻² m, c'est combien de centimètres ?",
+        attendu: 1,
+        unite: "cm",
+        reussi: "Oui : 10⁻² m = 0,01 m = 1 cm. Un centimètre, c'est un centième de mètre.",
+        rate: "10⁻² = 1/100 : un centième de mètre. Combien de centimètres ?",
+        indices: {
+          "0.01": "C'est la bonne taille, mais en mètres. En centimètres : 0,01 m = 1 cm.",
+          "100": "10² ferait 100 ; avec l'exposant négatif, on divise par 100.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 10⁻² est-il un nombre négatif ?",
+        reponses: [
+          { id: "a", texte: "Oui : il y a un signe moins" },
+          { id: "b", texte: "Non : c'est 0,01, positif mais petit" },
+          { id: "c", texte: "Oui : il vaut −100" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le moins est dans l'exposant, pas devant le nombre : il dit « divisé par ». 10⁻² = 0,01, un nombre positif.",
+          b: "Oui : 10⁻² = 1/100 = 0,01. Plus petit que 1, mais plus grand que 0.",
+          c: "−100 s'écrirait −10². 10⁻², c'est 1 divisé par 100 : 0,01.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'exposant négatif", texte: "10⁻³ = 1/10³ = 0,001 : le moins dans l'exposant dit « divisé par »." },
+      { mot: "Du mètre à l'atome", texte: "Un millimètre, 10⁻³ m ; une bactérie, 10⁻⁶ m ; un atome, 10⁻¹⁰ m." },
+      { mot: "Petit, pas négatif", texte: "10⁻² est positif : c'est un centième, plus petit que 1 mais plus grand que 0." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  geants6: {
+    accroche: [
+      "Multiplier 10³ par 10⁴ : mille fois dix mille.",
+      "Écrire tous les zéros, c'est long, et on s'y perd vite.",
+      "Existe-t-il un raccourci ?",
+    ],
+    figure: ardoise({ mode: "exposants" }, { x: 136, nom: "b, l'exposant", alt: "Le calcul posé : 1 000 multiplié par une puissance de dix choisie à la glissière, et le résultat écrit en entier." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Additionner les exposants : 10⁷" },
+        { id: "b", texte: "Multiplier les exposants : 10¹²" },
+        { id: "c", texte: "Ajouter les nombres : 11 000" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : les trois zéros de 1 000 et les quatre de 10 000 se mettent bout à bout, sept zéros. Multiplie pour le voir.",
+        b: "Douze zéros, c'est trop : 1 000 × 10 000 = 10 000 000, sept zéros. Les exposants s'additionnent. Multiplie pour le voir.",
+        c: "11 000, c'est 1 000 + 10 000, une addition. Le produit est bien plus grand : 10 000 000. Multiplie pour le voir.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Multiplier",
+        figure: ardoise({ mode: "exposants" }, { x: 136, nom: "b, l'exposant", alt: "Le calcul. Avec b = 4, le résultat a sept zéros." }),
+        texte: "Traîne b jusqu'à 4 : 10³ × 10⁴ = 1 000 × 10 000 = 10 000 000 = 10⁷. Les zéros se mettent bout à bout : 3 + 4 = 7. Pour multiplier deux puissances de dix, on additionne les exposants.",
+      },
+      {
+        bouton: "Avec un exposant négatif",
+        figure: ardoise({ mode: "exposants" }, { x: 136, nom: "b, l'exposant", alt: "Le calcul. Avec b = −2, le résultat n'a plus qu'un zéro : 10." }),
+        texte: "10³ × 10⁻² = 10¹ = 10 : multiplier par 10⁻², c'est diviser par 100. Diviser, c'est soustraire les exposants : 10⁷ ÷ 10² = 10⁵. Et (10²)³ = 10² × 10² × 10² = 10⁶ : on les multiplie.",
+      },
+      {
+        bouton: "Changer de départ",
+        figure: ardoise({ mode: "exposants" }, { x: 136, nom: "b, l'exposant", reglages: [PUISSANCES_DE_DEPART], alt: "Le calcul, avec un réglage : partir de 10³, de 10² ou de 10⁵." }),
+        texte: "10⁵ × 10³ = 10⁸ ; 10² × 10² = 10⁴. La règle marche pour tous les nombres : 2³ × 2⁴ = 2⁷ = 128. L'exposant compte les facteurs ; en multipliant, on les met bout à bout.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice, vérifie que 2³ × 2⁴ donne 2⁷, puis que 3² × 3³ donne 3⁵. Essaie ensuite 2³ + 2⁴ : est-ce aussi 2⁷ ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "En partant de 10⁵, trouve b pour que 10⁵ × 10ᵇ fasse 100. Lâche le curseur au bon endroit.",
+        figure: ardoise({ mode: "exposants", puissance: 5 }, { x: 136, nom: "b, l'exposant", objectif: { corps: "g", mode: "arreter", mesure: { cle: "exposant", min: 2, max: 2 } }, alt: "Le calcul qui part de 10 puissance 5, et la glissière de b." }),
+        reussi: "Oui : 10⁵ × 10⁻³ = 10² = 100. Multiplier par 10⁻³, c'est diviser par mille.",
+        rate: "100 = 10². Il faut 5 + b = 2 : quel nombre b ?",
+      },
+      {
+        type: "nombre",
+        consigne: "10⁸ ÷ 10³ = 10 à la puissance combien ?",
+        attendu: 5,
+        reussi: "Oui : 10⁸ ÷ 10³ = 10⁸⁻³ = 10⁵. Diviser, c'est soustraire les exposants.",
+        rate: "En divisant, on soustrait les exposants : 8 − 3.",
+        indices: {
+          "11": "Tu as additionné : c'est pour la multiplication. En divisant, on soustrait.",
+          "24": "On ne multiplie pas les exposants pour une division : on les soustrait.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 10² + 10³, est-ce 10⁵ ?",
+        reponses: [
+          { id: "a", texte: "Oui : on additionne les exposants" },
+          { id: "b", texte: "Non : c'est 1 100" },
+          { id: "c", texte: "Non : c'est 10⁶" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "On additionne les exposants pour un produit, pas pour une somme. 100 + 1 000 = 1 100, bien loin de 100 000.",
+          b: "Oui : 100 + 1 000 = 1 100. Aucune règle d'exposants pour une addition.",
+          c: "10⁶, c'est un million. 100 + 1 000 = 1 100 : pour une somme, on calcule.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Multiplier des puissances", texte: "10³ × 10⁴ = 10⁷ : pour un produit, les exposants s'additionnent." },
+      { mot: "Diviser, élever", texte: "Diviser, c'est soustraire les exposants : 10⁷ ÷ 10² = 10⁵. Élever au cube, c'est les multiplier : (10²)³ = 10⁶." },
+      { mot: "Pas pour l'addition", texte: "10² + 10³ = 1 100 : aucune règle d'exposants pour une somme." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  geants7: {
+    accroche: [
+      "De la Terre au Soleil : environ 150 000 000 km. Une bactérie : environ 0,000 002 m.",
+      "Des zéros à n'en plus finir, impossibles à comparer d'un coup d'œil.",
+      "Comment ranger ces nombres dans une valise de quelques signes ?",
+    ],
+    figure: ardoise({ mode: "valise" }, { x: 160, nom: "l'exposant", alt: "Un grand nombre écrit sous la forme d'un nombre fois une puissance de dix. Une glissière déplace la virgule en changeant l'exposant." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un chiffre avant la virgule, puis une puissance de dix" },
+        { id: "b", texte: "En enlevant les zéros" },
+        { id: "c", texte: "Avec des lettres, comme M ou G" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 1,5 × 10⁸ km. Un seul chiffre avant la virgule, et la puissance de dix dit la taille. Déplace la virgule pour le voir.",
+        b: "Sans les zéros, 150 000 000 deviendrait 15 : on ne saurait plus sa taille. Il faut garder la puissance de dix. Déplace la virgule.",
+        c: "Les lettres existent (mégamètre, gigamètre), mais il en faut une par taille. La puissance de dix marche pour toutes. Déplace la virgule.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Déplacer la virgule",
+        figure: ardoise({ mode: "valise" }, { x: 160, nom: "l'exposant", alt: "Le nombre du Soleil. Quand l'exposant monte, la virgule recule et le nombre devant rapetisse." }),
+        texte: "Traîne l'exposant : 150 000 000 = 15 × 10⁷ = 1,5 × 10⁸. Quand le nombre devant est entre 1 et 10, c'est l'écriture scientifique : un seul chiffre avant la virgule, et la puissance de dix qui dit la taille.",
+      },
+      {
+        bouton: "Les petits et les grands",
+        figure: ardoise({ mode: "valise" }, { x: 160, nom: "l'exposant", reglages: [GRANDEURS], alt: "La valise, avec un réglage : la distance du Soleil, une bactérie, les humains sur Terre." }),
+        texte: "Une bactérie : 0,000 002 m = 2 × 10⁻⁶ m. Les humains sur Terre : 8 000 000 000 = 8 × 10⁹. Pour comparer, on regarde d'abord l'exposant : 10⁹ dépasse 10⁸, quels que soient les chiffres devant.",
+      },
+    ],
+    aRefaire: "Cherche dans un journal ou un livre un très grand ou un très petit nombre : la population d'un pays, une distance dans l'espace, la taille d'un microbe. Écris-le en écriture scientifique.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Écris en écriture scientifique le nombre des humains sur Terre. Lâche le curseur au bon endroit.",
+        figure: ardoise({ mode: "valise", grandeur: 3 }, { x: 160, nom: "l'exposant", objectif: { corps: "g", mode: "arreter", mesure: { cle: "scientifique", min: 1 } }, alt: "La valise du nombre des humains, et la glissière de l'exposant." }),
+        reussi: "Oui : 8 000 000 000 = 8 × 10⁹. Neuf chiffres derrière le 8 : l'exposant les compte.",
+        rate: "Il faut un seul chiffre avant la virgule : déplace-la jusqu'à 8.",
+      },
+      {
+        type: "nombre",
+        consigne: "3,2 × 10⁴, c'est combien ?",
+        attendu: 32000,
+        reussi: "Oui : la virgule avance de quatre crans, 3,2 devient 32 000.",
+        rate: "× 10⁴, c'est avancer la virgule de quatre crans vers la droite.",
+        indices: {
+          "320000": "Cinq crans, c'est un de trop : × 10⁴ avance la virgule de quatre.",
+          "3200": "Trois crans seulement : il en faut quatre.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. 25 × 10³ est-il écrit en écriture scientifique ?",
+        reponses: [
+          { id: "a", texte: "Oui : il y a une puissance de dix" },
+          { id: "b", texte: "Non : il faut 2,5 × 10⁴" },
+          { id: "c", texte: "Oui, puisqu'il vaut 25 000" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Une puissance de dix ne suffit pas : le nombre devant doit être entre 1 et 10. 25 × 10³ = 2,5 × 10⁴.",
+          b: "Oui : 25 n'est pas entre 1 et 10. On recule la virgule d'un cran, et l'exposant gagne un : 2,5 × 10⁴.",
+          c: "Il vaut bien 25 000, mais l'écriture scientifique veut un seul chiffre avant la virgule : 2,5 × 10⁴.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'écriture scientifique", texte: "Un nombre entre 1 et 10, fois une puissance de dix : 1,5 × 10⁸." },
+      { mot: "Comparer d'un coup d'œil", texte: "On compare d'abord les exposants : 8 × 10⁹ dépasse 9 × 10⁸." },
+      { mot: "La virgule voyage", texte: "Chaque cran de la virgule vers la gauche ajoute 1 à l'exposant ; vers la droite, il en retire 1." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  geants8: {
+    accroche: [
+      "Combien de fois ton cœur bat-il en un an ?",
+      "Pas de calculatrice : seulement des nombres ronds.",
+      "Une puissance de dix suffit-elle pour répondre ?",
+    ],
+    figure: ardoise({ mode: "louche" }, { nom: "la durée", alt: "Un cœur qui bat, et des carrés, un par puissance de dix du nombre de battements. Une glissière choisit la durée, d'une minute à cent ans." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Environ quarante millions : 4 × 10⁷" },
+        { id: "b", texte: "Environ quarante mille" },
+        { id: "c", texte: "Environ quatre milliards" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné : 4 × 10⁷, quarante millions de battements par an. Allonge la durée pour suivre le compte.",
+        b: "Quarante mille, c'est à peine plus de 9 heures de battements. En un an, c'est mille fois plus. Allonge la durée.",
+        c: "Quatre milliards, c'est le compte d'une vie entière, pas d'un an. Allonge la durée pour suivre le compte.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Allonger la durée",
+        figure: ardoise({ mode: "louche" }, { nom: "la durée", alt: "Le cœur et ses carrés. Quand la durée s'allonge, un carré s'ajoute à chaque puissance de dix." }),
+        texte: "Traîne la durée : 70 battements par minute, environ 4 000 par heure, 100 000 par jour, 40 millions par an : 4 × 10⁷. L'ordre de grandeur, c'est la bonne puissance de dix ; on arrondit chaque nombre, et on ne garde qu'un chiffre.",
+      },
+      {
+        bouton: "Respirer",
+        figure: ardoise({ mode: "louche" }, { nom: "la durée", reglages: [BATTEMENTS], alt: "Le compte, avec un réglage : le cœur ou la respiration." }),
+        texte: "La respiration, 15 fois par minute : 8 millions de fois par an, 8 × 10⁶. Arrondir 70 à 100 ou 365 à 400 décale le résultat, mais garde la bonne puissance de dix : c'est elle qui compte.",
+      },
+    ],
+    aRefaire: "Compte tes battements de cœur pendant 15 secondes, deux doigts sur le cou, et multiplie par 4. Estime à la louche combien de fois il a battu depuis ta naissance, puis vérifie à la calculatrice.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve une durée où le cœur a battu environ un milliard de fois : un chiffre, fois 10⁹.",
+        figure: ardoise({ mode: "louche" }, { nom: "la durée", objectif: { corps: "g", mode: "arreter", mesure: { cle: "ordre", min: 9, max: 9 } }, alt: "Le cœur, ses carrés et la glissière de la durée." }),
+        reussi: "Oui : en 30 ans, environ un milliard de battements, 1 × 10⁹ ; en 80 ans, trois milliards. Une vie, c'est deux ou trois milliards de battements.",
+        rate: "Un an, c'est 4 × 10⁷. Pour gagner deux puissances de dix, il faut environ cent fois plus de temps… ou un peu moins.",
+      },
+      {
+        type: "nombre",
+        consigne: "À la louche, combien de secondes dans une journée ? Arrondis 24 à 20 et 3 600 à 4 000, puis donne le résultat.",
+        attendu: 80000,
+        reussi: "Oui : 20 × 4 000 = 80 000, soit 8 × 10⁴. Le vrai compte, 86 400, a la même puissance de dix.",
+        rate: "Multiplie les deux nombres arrondis : 20 × 4 000.",
+        indices: {
+          "86400": "C'est le vrai compte, très bien ! À la louche, avec les nombres arrondis : 20 × 4 000.",
+          "8000": "Il manque un zéro : 20 × 4 000 = 80 000.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une vie humaine dure environ 80 ans. Cela fait-il plus ou moins d'un milliard de secondes ?",
+        reponses: [
+          { id: "a", texte: "Moins : un milliard, c'est énorme" },
+          { id: "b", texte: "Plus : environ deux milliards et demi" },
+          { id: "c", texte: "Pile un milliard" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Un an compte environ 3 × 10⁷ secondes ; 80 ans, 80 fois plus : 2,5 × 10⁹. Un milliard de secondes, c'est seulement 32 ans.",
+          b: "Oui : 80 × 3 × 10⁷ ≈ 2,5 × 10⁹ secondes. On fête son milliardième seconde vers 32 ans.",
+          c: "Un milliard de secondes, c'est environ 32 ans. 80 ans en font deux fois et demie plus.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'ordre de grandeur", texte: "La bonne puissance de dix : 4 × 10⁷ battements par an, et non 10⁶ ou 10⁹." },
+      { mot: "Calculer à la louche", texte: "On arrondit chaque nombre, on compte les puissances de dix, on ne garde qu'un chiffre." },
+      { mot: "Un milliard de secondes", texte: "Environ 32 ans : une vie en compte deux ou trois." },
     ],
   },
 };

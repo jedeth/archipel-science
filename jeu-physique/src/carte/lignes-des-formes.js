@@ -92,6 +92,12 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 11",
         titre: "La photocopieuse",
         resume: "La photocopieuse agrandit ton dessin à 200 %. Toutes les longueurs doublent. Et les angles, que deviennent-ils ? Mesure avant, mesure après, puis cherche ce que l'agrandissement garde et ce qu'il change."
+      },
+      {
+        id: "compas12",
+        numero: "Étape 12",
+        titre: "L'ombre au pied du mur",
+        resume: "Le soleil est à la verticale. Un poteau penché projette son ombre au sol. Où tombe exactement l'ombre de son sommet ? Cherche le point du sol le plus proche du sommet, puis montre que c'est le même. Quelle distance sépare alors le sommet du sol ?"
       }
     ],
   },
@@ -218,6 +224,18 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 10",
         titre: "Un étage de plus",
         resume: "Le trésor n'est pas enterré : il est dans une tour, au troisième étage. Deux nombres ne suffisent plus. Combien en faut-il ? Et deux couloirs qui ne se croisent jamais sont-ils forcément parallèles ?"
+      },
+      {
+        id: "tresor11",
+        numero: "Étape 11",
+        titre: "La flèche étirée",
+        resume: "Le vecteur (3 ; 2) emmène trois pas à l'est et deux au nord. Fais-le deux fois de suite : quel vecteur unique remplace ce double trajet ? Et une fois et demie ? Puis mesure la longueur de la flèche (3 ; 2) : un triangle caché dans le quadrillage te la donne."
+      },
+      {
+        id: "tresor12",
+        numero: "Étape 12",
+        titre: "La droite en trois nombres",
+        resume: "Tous les points du rail vérifient 2x − 3y + 3 = 0. Le point (3 ; 3) est-il sur le rail ? Et (6 ; 4) ? Trois nombres suffisent à décrire la droite, et deux d'entre eux cachent la direction du rail. Lesquels ?"
       }
     ],
   },

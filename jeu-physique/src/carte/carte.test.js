@@ -7,9 +7,11 @@ import {
   ilesDeLaRegion, premiereEtapeDeLaRegion,
 } from "./monde.js";
 import { LIGNES, EPISODE, accroche } from "./episodes.js";
+import { FICHES_DU_LYCEE } from "../episodes/moule/moule.js";
 import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
 import { LIGNES_DES_FORMES } from "./lignes-des-formes.js";
 import { LIGNES_DE_L_OCEAN, PICTO_A_VENIR } from "./lignes-de-l-ocean.js";
+import { ILE } from "../ocean/ocean.js";
 import { estEnConstruction, etapesJouables } from "./chantiers.js";
 import { PICTOS } from "./pictos.js";
 import { dessinerLeMonde, arcEntre } from "./dessin.js";
@@ -117,7 +119,8 @@ describe("le monde du jeu", () => {
     // les 229 des vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js).
     // Et, depuis le 6 décembre 2026, les 62 des six îles sans étape du primaire.
     // Puis les 71 des sept îles de la mer des machines sans étape du primaire, le même jour.
-    expect(tous).toHaveLength(507);
+    // Et, le 11 décembre 2026, les 21 de la seconde : douze au bout de neuf îles, neuf sur « La boîte noire ».
+    expect(tous).toHaveLength(540);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -136,18 +139,18 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : trente-huit étapes ouvertes, une par île qui a quelque chose à jouer", () => {
+  it("au tout début : trente-neuf étapes ouvertes, une par île qui a quelque chose à jouer", () => {
     // Chaque île a au moins une étape à jouer. La première étape À JOUER d'une île est
     // ouverte d'emblée : c'est presque toujours la première du sentier. Sur « Le cœur de
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
-    expect(ouvertes).toHaveLength(38);
+    expect(ouvertes).toHaveLength(39);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026)
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
-    for (const nom of ["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1", "zero1", "compas1", "balance1", "coeur2", "mbot1"]) expect(ouvertes, nom).toContain(nom);
-    expect(ouvertes).not.toContain("coeur1");
+    for (const nom of ["air1", "c1", "ep1", "m1", "p1", "parts1", "v1", "x1", "zero1", "compas1", "balance1", "coeur1", "mbot1"]) expect(ouvertes, nom).toContain(nom);
+    expect(ouvertes).not.toContain("coeur2");   // depuis le 10 décembre 2026, l'île s'ouvre sur la 1 (Becquerel, du collège)
   });
 
   it("sur l'île des parenthèses, la forme canonique est un embranchement après la huitième étape", () => {
@@ -176,7 +179,8 @@ describe("le monde du jeu", () => {
   it("un lien ne s'allume que si ses deux épisodes sont traversés", () => {
     expect(liensDe("m2", ["m2"]).every((lien) => !lien.allume)).toBe(true);
     const liens = liensDe("m2", ["m2", "ep1"]);
-    expect(liens.map((lien) => lien.autre).sort()).toEqual(["c1", "ep1", "v6"]);
+    // Depuis le 12 décembre 2026, un lien déduit de plus : Thalès et Ératosthène (le pont vers ciel1).
+    expect(liens.map((lien) => lien.autre).sort()).toEqual(["c1", "ciel1", "ep1", "v6"]);
     expect(liens.find((lien) => lien.autre === "ep1").allume).toBe(true);
     expect(liens.find((lien) => lien.autre === "c1").allume).toBe(false);
     // Vu de l'autre bout, c'est le même lien.
@@ -185,13 +189,13 @@ describe("le monde du jeu", () => {
 });
 
 describe("les régions de la carte", () => {
-  it("seize régions : les neuf premières îles, les Nombres, les Formes, puis treize régions pour trente-cinq îles", () => {
+  it("seize régions : les neuf premières îles, les Nombres, les Formes, puis treize régions pour trente-six îles", () => {
     expect(REGIONS.map((region) => region.cle)).toEqual(["premieres", "nombres", "formes", "inconnue", "hasard", "courbes", "mouvement", "souffle", "etincelle", "ondes", "matiere", "reactions", "fil", "machines", "applications", "atelier"]);
     // Les douze régions du 4 décembre 2026 : chacune porte les îles nouvelles de son archipel.
     const nouvelles = REGIONS.slice(3).map((region) => ilesDeLaRegion(region.cle).map((ile) => ile.cle));
     expect(nouvelles).toEqual([
-      ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
-      ["rayon"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
+      ["balance", "robot"], ["des", "sondage"], ["escaliers", "pente", "boule", "roue", "boite"], ["chute", "pousser", "ciel"], ["chaud"], ["circuit", "aimant"],
+      ["rayon", "tambour"], ["tri", "tableau", "coeur"], ["douzaine", "chou", "rouille", "carbone", "vite"], ["paquet", "cadenas"], ["machine", "serveur"], ["site", "donnees", "crm", "erp"], ["python", "chemin", "mbot", "ia"],
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
@@ -230,11 +234,11 @@ describe("les régions de la carte", () => {
     expect(Object.keys(placerLeMonde("portrait").stations)).toHaveLength(68);
     const nombres = placerLeMonde("portrait", "nombres");
     expect(nombres.iles.map((ile) => ile.cle)).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
-    expect(Object.keys(nombres.stations)).toHaveLength(47);
+    expect(Object.keys(nombres.stations)).toHaveLength(51);   // 47, puis quatre étapes de seconde le 11 décembre 2026
     expect("ep1" in nombres.stations).toBe(false);
     const formes = placerLeMonde("portrait", "formes");
     expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(Object.keys(formes.stations)).toHaveLength(30);
+    expect(Object.keys(formes.stations)).toHaveLength(33);    // 30, puis trois étapes de seconde le 11 décembre 2026
     expect("parts1" in formes.stations).toBe(false);
   });
 
@@ -276,8 +280,9 @@ describe("l'archipel « Les Nombres »", () => {
   const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
   const ppcm = (a, b) => (a * b) / pgcd(a, b);
 
-  it("six îles, quarante-sept étapes, chaque île porte le nom de sa ligne", () => {
-    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 7, 8, 8, 8, 8]);
+  it("six îles, cinquante et une étapes, chaque île porte le nom de sa ligne", () => {
+    // 47 étapes, puis quatre de la seconde le 11 décembre 2026 : zero8, zero9, recette9, racine9.
+    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 9, 9, 8, 8, 9]);
     for (const ligne of LIGNES_DES_NOMBRES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -297,8 +302,13 @@ describe("l'archipel « Les Nombres »", () => {
       expect(estEnConstruction(ligne.episodes[0].id), ligne.cle).toBe(false);
       expect(etats[ligne.episodes[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes.slice(1)) expect(etats[episode.id], episode.id).toBe("envue");
-      // La dernière étape de chaque île est du collège ou du lycée : elle reste en construction.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(true);
+      // Depuis le 10 décembre 2026, les étapes du collège aussi : les six îles se jouent jusqu'à la
+      // dernière étape du collège. Celles de la seconde (11 décembre 2026) attendent.
+      const niveau = (episode) => ILE[ligne.cle].etapes[Number(episode.id.replace(ligne.cle, "")) - 1].niveau;
+      const duCollege = ligne.episodes.filter((episode) => niveau(episode) === "C");
+      expect(estEnConstruction(duCollege.at(-1).id), ligne.cle).toBe(false);
+      // Une étape du lycée attend sa fiche (FICHES_DU_LYCEE, depuis le 8 décembre 2026).
+      for (const episode of ligne.episodes.filter((e) => niveau(e) === "L")) expect(estEnConstruction(episode.id), episode.id).toBe(!FICHES_DU_LYCEE.includes(episode.id));
     }
   });
 
@@ -312,10 +322,11 @@ describe("l'archipel « Les Nombres »", () => {
     expect(apresDeux.parts2).toBe("traverse");
     expect(apresDeux.parts3).toBe("ouvert");
     expect(apresDeux.parts4).toBe("envue");
-    // Après la cinquième, la sixième reste fermée : elle est en construction.
+    // Après la cinquième, la sixième s'ouvre : depuis le 10 décembre 2026, elle a sa fiche du collège.
     const apresCinq = etatsDuJeu(["parts1", "parts2", "parts3", "parts4", "parts5"]);
     expect(apresCinq.parts5).toBe("traverse");
-    for (let numero = 6; numero <= 8; numero++) expect(apresCinq["parts" + numero], "parts" + numero).toBe("envue");
+    expect(apresCinq.parts6).toBe("ouvert");
+    for (let numero = 7; numero <= 8; numero++) expect(apresCinq["parts" + numero], "parts" + numero).toBe("envue");
   });
 
   it("les six îles ont la même couleur, lisible à côté du cerne orange des étapes ouvertes", () => {
@@ -420,9 +431,10 @@ describe("l'archipel « Les Nombres »", () => {
 describe("l'archipel « Les Formes »", () => {
   const resume = (nom) => EPISODE[nom].resume;
 
-  it("trois îles, trente étapes, chaque île porte le nom de sa ligne", () => {
+  it("trois îles, trente-trois étapes, chaque île porte le nom de sa ligne", () => {
+    // 30 étapes, puis trois de la seconde le 11 décembre 2026 : compas12, tresor11, tresor12.
     expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([11, 9, 10]);
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([12, 9, 12]);
     for (const ligne of LIGNES_DES_FORMES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -446,7 +458,9 @@ describe("l'archipel « Les Formes »", () => {
       expect(estEnConstruction(ligne.episodes[0].id), ligne.cle).toBe(false);
       expect(etats[ligne.episodes[0].id], ligne.cle).toBe("ouvert");
       for (const episode of ligne.episodes.slice(1)) expect(etats[episode.id], episode.id).toBe("envue");
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(true);
+      // Depuis le 9 décembre 2026, la dernière étape de « Règle et compas » et de « La carte au trésor »,
+      // de seconde, se joue aussi (à l'atelier du repère) ; celle de la troisième île attend encore.
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas12", "tresor12"].includes(ligne.episodes.at(-1).id));
     }
   });
 
@@ -542,10 +556,11 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   const NOUVELLES = REGIONS.slice(3).map((region) => region.cle);
   const cles = LIGNES_DE_L_OCEAN.map((ligne) => ligne.cle);
 
-  it("trente-cinq îles, 362 étapes, chaque île porte le nom de sa ligne et sa région", () => {
-    // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire).
-    expect(LIGNES_DE_L_OCEAN).toHaveLength(35);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(362);
+  it("trente-sept îles, 388 étapes, chaque île porte le nom de sa ligne et sa région", () => {
+    // Vingt-deux îles et 229 étapes le 4 décembre 2026 ; six îles et 62 étapes de plus le 6 (sans étape du primaire) ;
+    // « La boîte noire » et ses neuf étapes le 11, avec cinq étapes de seconde au bout du robot, des dés, du sondage et du python.
+    expect(LIGNES_DE_L_OCEAN).toHaveLength(37);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(388);
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -570,7 +585,8 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
 
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
-    const SANS_PRIMAIRE = ["pente", "roue", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    // « La boîte noire » n'en est plus : ses deux premières étapes du lycée se jouent depuis le 8 décembre 2026.
+    const SANS_PRIMAIRE = ["pente", "roue", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {
@@ -584,9 +600,14 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
         if (episode.id !== aJouer[0].id) expect(etats[episode.id], episode.id).toBe("envue");
       }
     }
-    // 67 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
-    // des Formes et de l'île de l'air, plus les 4 du collège qui ont leur fiche.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(67);
+    // 106 étapes à jouer sur ces îles : les 106 cartes du primaire, moins les 43 des Nombres,
+    // des Formes et de l'île de l'air, plus les 43 du collège qui ont leur fiche (dont les quatre
+    // de « Le chaud et le froid » depuis le 9 décembre 2026, et les douze de L'étincelle et du
+    // Rayon et les sept de la Matière depuis le 10, les cinq de « La balance » depuis le 11).
+    // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
+    // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
+    // sondage9, python7 et python12.
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(122);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

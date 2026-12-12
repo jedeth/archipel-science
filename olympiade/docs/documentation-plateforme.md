@@ -667,7 +667,7 @@ sombre ; page parent contrôlée.
 Jérôme voulait voir l'écran de Côme sans emprunter son téléphone. Choix validé :
 un **aperçu sans trace** plutôt qu'une vraie usurpation d'identité, pour que les
 statistiques et le dragon de Côme ne bougent pas. « Voir l'écran de come » sur la
-page parent ouvre `/?apercu=come` : la page de jeu charge la progression de
+page parent ouvre le jeu comme l'enfant (`/jeu-physique/?retour=/apercu/come/`), d'où « ← Exercices » mène à `/exercices?apercu=come` : la page de jeu charge la progression de
 l'enfant par la route réservée au parent, et `creerStockageApercu` (stockage.js)
 n'enregistre jamais rien. Sans lui, la session étant celle du parent, la
 progression de Côme aurait été écrite dans le fichier du parent. Le serveur ne

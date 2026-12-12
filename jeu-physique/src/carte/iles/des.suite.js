@@ -2,6 +2,7 @@
   ÎLE « LES DÉS » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du lycée, encore en construction : seulement leur résumé. Les deux du collège
   (5 et 6) se jouent depuis le 6 décembre 2026 : leur résumé est passé dans des.js.
+  (L'étape 11, de la seconde, se joue depuis le 9 décembre 2026 : son résumé est dans des.js.)
 */
 export const RESUMES = {
   // Étape 7, « Les trois portes »

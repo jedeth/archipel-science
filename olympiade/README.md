@@ -49,7 +49,7 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 - `prive/parent.html` — la page parent, hors du dossier servi : seul le rôle `parent` la reçoit
 - `serveur.js` — connexion, gardes (session et rôle), progression, devoirs, réinitialisation
 - `outils/` — `compte.js` (comptes, second facteur), `securite.js` (TOTP, codes, signatures), `sauvegarde.sh` (copies de `data/`)
-- `data/` — `comptes.json` et `appareils.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`
+- `data/` — `comptes.json` et `appareils.json` (hors git), `progression/<compte>.json` et `devoirs/<compte>.json`, `avant-remise-a-neuf/` (hors git : les progressions gardées par une remise à neuf)
 - `test/` — un fichier par module, `npm test` ; `test/fixtures/` : deux progressions réelles anonymisées, pour la migration
 - `docs/` — le brief, les conceptions, les plans, et
   `documentation-plateforme.md` : où on en est, tranche par tranche
@@ -73,6 +73,12 @@ Depuis la tranche 10, l'onglet Physique propose des exercices de chute libre en 
 
 La session dure une heure sans activité, puis la page de connexion revient
 d'elle-même ; l'en-tête montre le compte connecté et « Se déconnecter ».
+Depuis le 08/12/2026, le serveur le vérifie lui-même à chaque requête (âge de la
+session, compte, appareil) : un cookie copié ne vaut pas plus d'une heure après son
+dernier usage, et retirer un appareil ou supprimer un compte coupe sa session.
+**Changer un mot de passe, en revanche, ne coupe rien** : pour fermer un accès tout de
+suite, retirer l'appareil (page du parent, ou `compte.js revoquer`). `compte.js` n'a pas de
+commande pour supprimer un compte : cela se fait à la main dans `data/comptes.json`.
 
 **Le jeu de sciences** (tranches 16 et 17) : le dossier voisin, `../jeu-physique/`
 (une carte d'îles : le ressort, la mesure, la vague, l'eau, le laboratoire, les parenthèses ;
@@ -83,7 +89,7 @@ l'onglet « Jeu de sciences », montré à toutes les classes, l'ouvre dans sa p
 relancer `npm run build` dans `../jeu-physique/`, sans reconstruire l'appli.
 
 Le compte parent peut voir l'écran d'un enfant : « Voir l'écran de come » sur
-sa page ouvre `/?apercu=come`, la page de jeu avec la progression de l'enfant
+sa page ouvre l'Archipel-science comme l'enfant le voit (`/jeu-physique/?retour=/apercu/come/`, depuis le 07/12/2026), puis « ← Exercices » mène à `/exercices?apercu=come`, la page des exercices avec la progression de l'enfant
 et un bandeau jaune. On peut tout essayer : rien n'est enregistré, ni sur le
 serveur ni dans le navigateur, et la progression de l'enfant ne bouge pas.
 
@@ -110,7 +116,7 @@ un conflit entre deux onglets, un fichier importé), leurs étapes dorées sont 
 commun (`reunirValidees`) : aucune ne se perd.
 
 **La porte de la carte** (`client/js/porte.js`). L'adresse
-`/?geste=DIST&retour=/jeu-physique/%23carte` ouvre une série sur cette seule compétence,
+`/exercices?geste=DIST&retour=/jeu-physique/%23carte` ouvre une série sur cette seule compétence,
 avec un bandeau « Étape de la carte » et un bouton « Revenir à la carte ». Le bouton
 attend la fin de la sauvegarde avant de partir. L'adresse de retour n'est gardée que si
 elle reste sous `/jeu-physique/`, sur ce site ; sinon la série s'ouvre sans retour. Un
@@ -132,7 +138,8 @@ restent sur l'appareil et ne sont jamais touchés.
 d'un enfant peut rester affiché alors qu'un autre s'est connecté : deux onglets, ou la
 « page précédente » du navigateur. Cet écran enregistrait alors dans le compte de l'autre.
 Deux gardes l'empêchent. Chaque enregistrement annonce son compte (en-tête
-`X-Progression-Compte`) et le serveur refuse celui qui n'est pas le compte connecté
+`X-Progression-Compte`, obligatoire depuis le 08/12/2026 : 400 sans lui) et le serveur
+refuse celui qui n'est pas le compte connecté
 (403, `autre-compte`) sans rien écrire. Et la page, dès qu'on y revient, demande au serveur
 qui est connecté : si ce n'est plus son compte, elle se recharge. La dernière réponse
 donnée sur l'écran périmé reste sur l'appareil, sous la clé de son propre compte.
@@ -183,6 +190,48 @@ Chaque élève peut avoir une **classe** : elle décide des modèles physiques m
 
 Mot de passe oublié : `docker compose exec algebre node outils/compte.js mot-de-passe <identifiant>`.
 
+### Remettre un compte à neuf
+
+Le compte `test` sert aux essais de Jérôme, pour ne pas salir les comptes des
+enfants. Après un essai, une commande le fait repartir de zéro :
+
+    docker compose exec algebre node outils/compte.js remettre-a-neuf test
+
+Elle dit ce qu'elle va faire, puis demande de retaper l'identifiant. Une autre
+réponse arrête tout : rien n'est touché.
+
+| Repart de zéro | Ne bouge pas |
+|---|---|
+| les exercices et les niveaux | le mot de passe |
+| les étapes dorées | les appareils de confiance |
+| le compagnon, les défis, le nom donné à l'appli | les devoirs |
+| le parcours du jeu de sciences (étapes, cartes) | tous les autres comptes |
+
+Comment ça tient, alors que chaque appareil garde sa copie :
+
+- la progression neuve porte la date de la remise à neuf, dans le champ
+  `neuveDepuis`. Une page qui a gardé une copie d'avant ne la fait plus gagner,
+  et n'en reprend pas les étapes dorées (`neuveDepuis` et `reunirValidees` dans
+  `client/js/adaptatif.js`, `charger()` dans `client/js/stockage.js`). Un compte
+  sans ce champ, c'est-à-dire tous ceux des enfants, se comporte comme avant ;
+- le journal du jeu n'est pas vidé : la commande y ajoute un fait « parcours
+  effacé », le même que le bouton « Tout effacer » du jeu. Chaque appareil le
+  lit à son prochain dépôt et repart de zéro lui aussi ;
+- l'ancienne progression est gardée dans `data/avant-remise-a-neuf/`, au cas où
+  l'on se serait trompé de compte. Aucune commande ne la remet en place : c'est
+  un geste à la main. Se déconnecter sur les appareils qui ont vu la remise à
+  neuf (la déconnexion efface leur copie), puis recopier ce fichier sur
+  `data/progression/<compte>.json`. Le parcours du jeu se rattrape moins bien :
+  les faits sont toujours dans le journal, mais un appareil qui a déjà lu
+  l'effacement a remis son laboratoire à zéro.
+
+Trois limites. Un compte de parent est refusé. Un appareil qui a répondu « Non »
+à « Cet appareil est-il à toi ? » ne dépose pas son journal : il ne reçoit pas
+l'effacement, il faut y faire « Tout effacer » dans le jeu. Et la date vient de
+l'horloge du serveur, celles des étapes de l'horloge de l'appareil : un appareil
+dont l'heure est fausse de plusieurs minutes peut perdre une étape validée juste
+après la remise à neuf.
+
 ## Le second facteur : appareils de confiance
 
 Un mot de passe ne suffit pas depuis un appareil que le serveur ne connaît
@@ -204,7 +253,16 @@ expiration) et le mot de passe suffit.
   En ligne de commande : `compte.js appareils [identifiant]`,
   `compte.js revoquer <id-court|tout> [identifiant]`, et `compte.js code <eleve>`
   pour un code sans passer par la page. `data/appareils.json` (hors git) garde
-  les appareils et les hachages des codes vivants.
+  les appareils et les hachages des codes vivants. Retirer un appareil coupe
+  aussi la session ouverte dessus, à la requête suivante (08/12/2026).
+- **La limite d'essais** (08/12/2026) : dix échecs (mot de passe ou code) en un
+  quart d'heure depuis une même adresse, et cette adresse attend la fin du quart
+  d'heure (« Trop d'essais depuis cette connexion »). Une connexion réussie efface
+  les échecs de SON compte, pas ceux visant les autres : se connecter au sien entre
+  deux salves ne permet pas d'essayer sans fin le mot de passe d'un frère. Toute la
+  box est bloquée ensemble, parent compris (règle gardée le 08/12, malgré ce défaut,
+  pour fermer cette porte-là). Le compteur vit en mémoire : redémarrer le conteneur
+  l'efface, ce qui débloque aussi une famille qui se serait enfermée dehors.
 
 ## Sauvegarder
 

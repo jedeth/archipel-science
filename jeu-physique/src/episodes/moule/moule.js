@@ -11,6 +11,8 @@
   fiche de données, rangée dans contenus/<île>.js. Les écrans de ce dossier la jouent.
   Depuis le 6 décembre 2026, le même moule joue aussi les étapes du collège qui ont leur
   fiche (FICHES_DU_COLLEGE, ci-dessous) : même déroulé, ton pour un élève de 11 à 15 ans.
+  Depuis le 8 décembre 2026, il joue aussi les étapes du lycée qui ont leur fiche
+  (FICHES_DU_LYCEE) : toutes à l'atelier, sur décision de Jérôme.
 
   LE DÉROULÉ, le même que sur les parts (voir MOULE.md, à la racine du dépôt) :
     1. la scène      : une situation, une question, un PARI ; puis un à trois GESTES qui
@@ -41,14 +43,41 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // liste a sa fiche, et aucune fiche du collège n'est écrite sans y être inscrite.
 // Les trois premières (6 décembre 2026) sont les prototypes montrés à Jérôme : la forme des
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
-// sept », essaie la figure animée (le « film »).
-export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2"];
+// sept », essaie la figure animée (le « film »). Puis les six de « Pousser, tirer » (atelier
+// vu de dessus) et les deux autres de « La chute » (atelier vu de côté, 7 décembre 2026).
+export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
+  "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
+  "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
+  "tri7", "tri8", "tri9", "tri10", "tri11", "coeur1", "coeur3",
+  "parts6", "parts7", "parts8", "zero5", "zero6", "zero7",
+  "recette4", "recette5", "recette6", "recette7", "recette8",
+  "briques5", "briques6", "briques7", "briques8",
+  "geants5", "geants6", "geants7", "geants8",
+  "racine5", "racine6", "racine7", "racine8",
+  "balance3", "balance4", "balance5", "balance6", "balance7"];
+
+// LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
+// dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
+// les étapes du lycée se jouent dans un ATELIER (ATELIER.md). Les deux premières sont le
+// prototype de « La boîte noire », dans le monde des fonctions (src/ateliers/mondes/fonctions.js) ;
+// Jérôme a validé la forme et les sept autres ont suivi le soir même : l'île entière se joue.
+// Le même jour, sept étapes de seconde d'autres îles ont suivi, dans deux mondes neufs : celui des
+// réels (src/ateliers/mondes/reels.js : zero8, zero9, racine9, recette9) et celui de la logique
+// (src/ateliers/mondes/logique.js : robot11, robot12) ; balance8 se joue dans le monde de la balance.
+// Le 9 décembre, les huit étapes de seconde des cartes du lot 5 ont suivi, dans trois mondes neufs :
+// celui du repère (src/ateliers/mondes/repere.js : tresor7, tresor11, tresor12, compas12), celui du
+// hasard (hasard.js : des11, sondage9) et celui du python (python.js : python7, python12).
+// contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
+export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
+  "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
-// épisode à elles), et les étapes du collège qui ont leur fiche.
+// épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.
 export const ETAPES_DU_MOULE = [
   ...DU_PRIMAIRE.map((carte) => carte.etape).filter((nom) => !SUR_MESURE.includes(nom)),
   ...FICHES_DU_COLLEGE,
+  ...FICHES_DU_LYCEE,
 ];
 
 // Les étapes qui se jouent, par le moule ou par un épisode à elles.

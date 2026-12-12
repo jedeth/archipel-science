@@ -1,0 +1,82 @@
+<!--
+  LES TROIS PORTES
+  ================
+  La première page de l'application (14 décembre 2026, étape 4 du plan de l'Olympiade de
+  seconde) : trois portes, Explorer (la carte, l'océan, la recherche), S'entraîner (l'Olympiade,
+  chapitre par chapitre, et le repère), Réviser (le cours de chaque chapitre, tiré des cartes).
+  Et, en dessous, le chemin le plus court : reprendre la carte où on l'avait laissée.
+  Depuis le 10 décembre 2026 (tranche E2), une quatrième porte, en premier : « Ma séance », dix
+  exercices de vecteurs choisis par l'engin d'après ce que l'élève sait déjà (src/seance/).
+  « seance » (vrai par défaut) dit si elle apparaît : pas pour une classe d'avant la 2nde
+  (seanceConvient, dans src/seance/seance.js ; Saul est en 4e).
+
+      <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
+
+  « retour » : l'adresse de l'appli qui a ouvert le jeu (src/lib/retour.js), ou null. Avec elle,
+  un raccourci de plus : les exercices de calcul et les devoirs, qui vivent chez l'hôte.
+-->
+<script>
+  import { EPISODE } from "../carte/episodes.js";
+
+  let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
+  let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
+</script>
+
+<div class="portes">
+  <header>
+    <h1>Archipel-science</h1>
+    <p>Des îles pour comprendre, des séries pour s'entraîner, des cartes pour retenir.</p>
+  </header>
+
+  <nav class="trois" aria-label="Les portes">
+    {#if seance}
+      <button type="button" class="porte seance" onclick={auSeance}>
+        <span class="grand">Ma séance</span>
+        <span class="sous">Dix exercices de vecteurs, choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
+      </button>
+    {/if}
+    <button type="button" class="porte explorer" onclick={auExplorer}>
+      <span class="grand">Explorer</span>
+      <span class="sous">La carte, les îles, l'océan. Les étapes se jouent, les lanternes s'allument.</span>
+    </button>
+    <button type="button" class="porte entrainer" onclick={auEntrainer}>
+      <span class="grand">S'entraîner</span>
+      <span class="sous">L'Olympiade : des séries de dix, chapitre par chapitre, corrigées exactement. Et le repère.</span>
+    </button>
+    <button type="button" class="porte reviser" onclick={auReviser}>
+      <span class="grand">Réviser</span>
+      <span class="sous">Le cours de chaque chapitre, tiré des cartes, et les séries déjà jouées.</span>
+    </button>
+  </nav>
+
+  <section class="raccourcis">
+    {#if titreDuDernier !== null}
+      <button type="button" class="raccourci" onclick={auExplorer}>Reprendre la carte : « {titreDuDernier} »</button>
+    {/if}
+    <button type="button" class="raccourci" onclick={() => auOuvrir("repere")}>Le repère : courbes, points et vecteurs</button>
+    {#if retour !== null}
+      <a class="raccourci" href={retour}>Les exercices de calcul et les devoirs</a>
+    {/if}
+  </section>
+</div>
+
+<style>
+  .portes { min-height: 100vh; display: flex; flex-direction: column; gap: 22px; padding: calc(24px + env(safe-area-inset-top)) 16px 32px; max-width: 760px; margin: 0 auto; width: 100%; }
+  header { display: grid; gap: 6px; }
+  h1 { margin: 0; font-size: 30px; }
+  header p { margin: 0; color: var(--encre-douce); font-size: 16px; }
+  .trois { display: grid; gap: 12px; }
+  @media (min-width: 720px) { .trois { grid-template-columns: repeat(3, 1fr); } }
+  .porte { display: grid; gap: 6px; align-content: start; text-align: left; min-height: 120px; padding: 18px 18px 20px; border: 2px solid var(--trait); border-radius: 18px; background: var(--carte); color: var(--encre); font: inherit; cursor: pointer; }
+  .porte .grand { font-size: 24px; font-weight: 800; }
+  .porte .sous { font-size: 14px; color: var(--encre-douce); line-height: 1.4; }
+  /* « Ma séance » prend toute la largeur de la rangée sur un grand écran : c'est la porte du jour. */
+  @media (min-width: 720px) { .porte.seance { grid-column: 1 / -1; min-height: 0; } }
+  .porte.seance { border-color: #6a3fb5; } .porte.seance .grand { color: #55309a; }
+  .porte.explorer { border-color: #1f9d6b; } .porte.explorer .grand { color: #136f4b; }
+  .porte.entrainer { border-color: #b8612a; } .porte.entrainer .grand { color: #8a4518; }
+  .porte.reviser { border-color: #1d5fbf; } .porte.reviser .grand { color: #1d5fbf; }
+  .porte:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+  .raccourcis { display: grid; gap: 8px; }
+  .raccourci { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 2px solid var(--trait); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; text-align: left; text-decoration: none; }
+</style>

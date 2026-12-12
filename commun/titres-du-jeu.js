@@ -5,9 +5,10 @@
 
   Il donne le titre de chaque étape du jeu et le nom de chaque carte du Chimiodex. La page
   du parent, dans l'appli de la famille, s'en sert pour écrire « Le verre retourné » là où
-  le journal de l'enfant dit « air1 ».
+  le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
+  « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
 
-  Pour le refaire après avoir ajouté une étape ou changé un titre, depuis jeu-physique :
+  Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 
       npm run titres
 
@@ -98,6 +99,8 @@ export const TITRES_DU_JEU = {
     "zero5": "Rendre une dette",
     "zero6": "Le miroir du zéro",
     "zero7": "Moins par moins",
+    "zero8": "Entre deux crochets",
+    "zero9": "La distance, sans le signe",
     "recette1": "Des crêpes pour douze",
     "recette2": "Le nombre caché",
     "recette3": "La carte au 1/25 000",
@@ -106,6 +109,7 @@ export const TITRES_DU_JEU = {
     "recette6": "Les soldes qui mentent",
     "recette7": "Le lièvre et le chronomètre",
     "recette8": "La droite qui passe par zéro",
+    "recette9": "Le chemin du retour",
     "briques1": "Les tablettes de chocolat",
     "briques2": "Les nombres têtus",
     "briques3": "La passoire",
@@ -130,6 +134,7 @@ export const TITRES_DU_JEU = {
     "racine6": "Sortir du carré",
     "racine7": "Le piège de l'addition",
     "racine8": "L'escargot",
+    "racine9": "Un tiers n'a pas de virgule",
     "compas1": "La fleur à six pétales",
     "compas2": "Le milieu sans mesurer",
     "compas3": "Le pliage",
@@ -141,6 +146,7 @@ export const TITRES_DU_JEU = {
     "compas9": "Le sol sans trou",
     "compas10": "Le cercle voit tout",
     "compas11": "La photocopieuse",
+    "compas12": "L'ombre au pied du mur",
     "plein1": "La clôture et le gazon",
     "plein2": "Le triangle est un demi-rectangle",
     "plein3": "Le tour de la roue",
@@ -160,6 +166,8 @@ export const TITRES_DU_JEU = {
     "tresor8": "L'équerre invisible",
     "tresor9": "Le rond sur la carte",
     "tresor10": "Un étage de plus",
+    "tresor11": "La flèche étirée",
+    "tresor12": "La droite en trois nombres",
     "balance1": "Le sac mystère",
     "balance2": "La même chose des deux côtés",
     "balance3": "Des sacs sur les deux plateaux",
@@ -179,6 +187,8 @@ export const TITRES_DU_JEU = {
     "robot8": "Si… alors…",
     "robot9": "Les dominos",
     "robot10": "La recette nommée",
+    "robot11": "Dedans ou dehors",
+    "robot12": "Pour tous, ou pour un seul",
     "des1": "Possible, probable, certain",
     "des2": "Le dé honnête",
     "des3": "Mille lancers",
@@ -189,6 +199,7 @@ export const TITRES_DU_JEU = {
     "des8": "Les poignées de main",
     "des9": "La planche à clous",
     "des10": "Le jeu qui rapporte",
+    "des11": "Ou bien, et aussi",
     "sondage1": "Le sondage de la cantine",
     "sondage2": "Le partage équitable",
     "sondage3": "Celui du milieu",
@@ -197,6 +208,7 @@ export const TITRES_DU_JEU = {
     "sondage6": "Serrés ou éparpillés",
     "sondage7": "Les deux courbes qui montent",
     "sondage8": "Mille personnes pour un pays",
+    "sondage9": "Cent pièces, cent résultats",
     "escaliers1": "La suite logique",
     "escaliers2": "Toujours la même marche",
     "escaliers3": "L'écolier qui additionnait vite",
@@ -236,6 +248,15 @@ export const TITRES_DU_JEU = {
     "roue7": "Plus haut, plus vite, plus tôt",
     "roue8": "La pente de la vague",
     "roue9": "Le nombre qui fait tourner",
+    "boite1": "La machine à nombres",
+    "boite2": "Le portrait de la machine",
+    "boite3": "Là où les courbes se croisent",
+    "boite4": "Ça monte, ça descend",
+    "boite5": "La parabole et l'hyperbole",
+    "boite6": "Le cube et la racine",
+    "boite7": "La courbe dans le miroir",
+    "boite8": "Le tableau des signes",
+    "boite9": "La courbe qui raconte",
     "chute1": "Qui bouge, au juste ?",
     "chute2": "Image par image",
     "chute3": "Le marteau et la plume",
@@ -246,6 +267,7 @@ export const TITRES_DU_JEU = {
     "chute8": "La courbe du jet d'eau",
     "chute9": "Le singe et le chasseur",
     "chute10": "Le saut depuis l'espace",
+    "chute11": "La flèche de la vitesse",
     "pousser1": "La patinoire",
     "pousser2": "Les flèches",
     "pousser3": "Poids n'est pas masse",
@@ -280,6 +302,7 @@ export const TITRES_DU_JEU = {
     "chaud10": "Le ballon dans le congélateur",
     "chaud11": "Rien ne se perd, tout s'éparpille",
     "chaud12": "La couverture de la Terre",
+    "chaud13": "Le prix du glaçon",
     "circuit1": "La boucle",
     "circuit2": "Ça passe ou ça ne passe pas",
     "circuit3": "La guirlande de Noël",
@@ -291,6 +314,8 @@ export const TITRES_DU_JEU = {
     "circuit9": "Le citron",
     "circuit10": "Le réservoir qui se vide",
     "circuit11": "Le capteur",
+    "circuit12": "Ce qui entre ressort",
+    "circuit13": "La carte d'identité du dipôle",
     "aimant1": "Le ballon et les cheveux",
     "aimant2": "Le dessin de la limaille",
     "aimant3": "L'aimant cassé",
@@ -316,6 +341,14 @@ export const TITRES_DU_JEU = {
     "rayon11": "Le code-barres des étoiles",
     "rayon12": "La sirène qui passe",
     "rayon13": "La lunette",
+    "rayon14": "L'œil, un appareil photo",
+    "tambour1": "Le riz qui saute",
+    "tambour2": "Le tic-tac",
+    "tambour3": "Le coup de pistolet",
+    "tambour4": "Le mur du bruit",
+    "tambour5": "La même note, deux voix",
+    "tambour6": "L'écho de la falaise",
+    "tambour7": "Ce que l'oreille n'entend pas",
     "tri1": "Solide, liquide, gaz",
     "tri2": "Le glaçon ne pèse pas moins",
     "tri3": "Où est passé le sucre ?",
@@ -491,6 +524,7 @@ export const TITRES_DU_JEU = {
     "python9": "Les briques des autres",
     "python10": "Essayer avant de croire",
     "python11": "Relire le code d'une IA",
+    "python12": "Le dé dans la machine",
     "chemin1": "Chercher dans le désordre",
     "chemin2": "Couper en deux",
     "chemin3": "Trier des cartes",
@@ -573,5 +607,116 @@ export const TITRES_DU_JEU = {
     "reaction-methanol": "MÉTHANOL VERT",
     "reaction-photosynthese": "PHOTOSYNTHÈSE",
     "reaction-sabatier": "RÉACTION DE SABATIER"
+  },
+  "seance": {
+    "vec-coordonnees": {
+      "nom": "Les coordonnées d'un vecteur",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SIGNE": "A − B au lieu de B − A",
+        "ECHANGE": "x et y échangés",
+        "SOMME": "les coordonnées des points additionnées"
+      }
+    },
+    "vec-somme": {
+      "nom": "La somme de deux vecteurs",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DIFFERENCE": "une soustraction au lieu d'une somme",
+        "PRODUIT": "les coordonnées multipliées"
+      }
+    },
+    "vec-difference": {
+      "nom": "La différence de deux vecteurs",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "INVERSE": "v − u au lieu de u − v",
+        "SOMME": "une somme au lieu d'une différence"
+      }
+    },
+    "vec-produit": {
+      "nom": "Le produit d'un vecteur par un nombre",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "AJOUT": "le nombre ajouté au lieu d'être multiplié",
+        "UNE-SEULE": "seule la première coordonnée multipliée",
+        "SIGNE": "le signe du nombre oublié"
+      }
+    },
+    "vec-milieu": {
+      "nom": "Le milieu d'un segment",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DEMI-VECTEUR": "la moitié du vecteur, pas le milieu",
+        "SANS-DIVISION": "la somme, sans diviser par 2"
+      }
+    },
+    "vec-distance": {
+      "nom": "La distance entre deux points",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "SANS-RACINE": "la racine carrée oubliée",
+        "SOMME-DES-ECARTS": "la somme des écarts au lieu de Pythagore"
+      }
+    },
+    "vec-gravite": {
+      "nom": "Le centre de gravité d'un triangle",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DIVISE-PAR-2": "divisé par 2 au lieu de 3",
+        "MILIEU-AB": "le milieu de [AB], le sommet C oublié"
+      }
+    },
+    "vec-point": {
+      "nom": "Le point défini par un vecteur",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOUSTRAIT": "le vecteur soustrait au lieu d'être ajouté",
+        "ECHANGE": "les coordonnées du vecteur échangées"
+      }
+    },
+    "vec-parallelogramme": {
+      "nom": "Le quatrième sommet d'un parallélogramme",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMMET-OPPOSE": "le sommet qui ferait ACBD",
+        "SOMME": "le sommet qui ferait ABDC"
+      }
+    }
   }
 };
