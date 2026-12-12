@@ -10,11 +10,9 @@
 > détail** (§ 8 : l'histoire des sciences, les refs, les routes) et **les cartes de type Pokémon**
 > (§ 9, et `CARTES-POKEMON.md`). Toujours rien en ligne.
 >
-> **8 décembre 2026 : « La boîte noire » et sept étapes de seconde d'autres îles, en ateliers**
-> (§ 5 point 2). Fusionnées par Jérôme et **en ligne le 9 décembre**.
->
-> **9 décembre 2026 : le lot 5**, les huit cartes des Formes, du Hasard et du python et leurs huit
-> fiches, en ateliers (§ 5 point 2, § 9). Fusionné par Jérôme et **en ligne le 10 décembre**.
+> **8 décembre 2026 : la comparaison au programme officiel**, ligne par ligne, dans
+> `COUVERTURE-SECONDE.md`. Un nouveau programme de maths entre en seconde à cette rentrée
+> (2026) : ce document-ci suit encore celui de 2019.
 
 ## 1. Ce que « préparer » veut dire ici
 
