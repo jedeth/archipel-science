@@ -117,7 +117,7 @@ export const SECONDE_MATHS = {
   routes: [
     { entre: ["boite5", "air10"], phrase: "La seringue bouchée : pression fois volume reste constant. La courbe de Boyle-Mariotte est l'hyperbole de 1/x." },
     { entre: ["boite5", "chute4"], phrase: "Un, trois, cinq, sept : la distance de chute suit le carré du temps. La chronophotographie dessine la parabole de x²." },
-    { entre: ["balance8", "chute4"], phrase: "Combien dure une chute de 44 m ? On résout un carré : t² = 2 × 44 ÷ 9,8, donc t = 3 s. Et la solution négative ne sert à rien." },
+    { entre: ["balance8", "chute4"], phrase: "Combien dure une chute de 44 m ? On résout un carré : t² = 2 × 44 ÷ 9,8, donc t ≈ 3 s. Et la solution négative ne sert à rien." },
     { entre: ["tresor4", "pousser2"], phrase: "Deux poussées s'ajoutent comme deux déplacements, bout à bout : la flèche somme est la même en physique et sur la carte au trésor." },
     { entre: ["tresor6", "circuit6"], phrase: "U = R × I : la caractéristique d'une résistance est une droite qui passe par l'origine, et sa pente est la résistance." },
     { entre: ["boite3", "ep1"], phrase: "Le message codé du ressort : force et allongement font une droite. Lire la courbe, c'est lire le ressort sans le toucher." },

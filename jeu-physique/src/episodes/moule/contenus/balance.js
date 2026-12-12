@@ -741,7 +741,7 @@ export const ETAPES = {
         texte: "x² = 2 : la balance passe de « trop léger » à 1 à « trop lourd » à 1,5, sans se redresser sur un cran. La solution est entre les deux : √2 ≈ 1,414, et −√2 de l'autre côté. Elle existe, mais son écriture à virgule ne s'arrête pas.",
       },
     ],
-    aRefaire: "Avec une calculatrice, cherche √2 sans la touche √, comme à Babylone : pars de 1,5, puis fais la moyenne de 1,5 et de 2 ÷ 1,5. Recommence avec le résultat. Au troisième tour, multiplie ton nombre par lui-même : tu dois trouver presque 2.",
+    aRefaire: "Avec une calculatrice, cherche √2 sans la touche √, par la méthode qu'on prête à Babylone : pars de 1,5, puis fais la moyenne de 1,5 et de 2 ÷ 1,5. Recommence avec le résultat. Au troisième tour, multiplie ton nombre par lui-même : tu dois trouver presque 2.",
     defis: [
       {
         type: "atelier",

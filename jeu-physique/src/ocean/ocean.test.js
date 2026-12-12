@@ -302,6 +302,8 @@ describe("les cartes", () => {
     expect(duLycee.filter((c) => c.pont)).toHaveLength(18);
     // Le lot 5 (9 décembre 2026) : ses anecdotes sont recoupées sur des sources avant d'entrer, aucune pastille ne dit « à vérifier ».
     for (const etape of ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]) expect(carteDeLEtape(etape).pastille, etape).not.toMatch(/à vérifier/);
+    // La semaine 2 de la découverte (12 décembre 2026) : les pastilles des sept étapes de seconde du 9 décembre sont recoupées à leur tour.
+    for (const etape of ["zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"]) expect(carteDeLEtape(etape).pastille, etape).not.toMatch(/à vérifier/);
     // Une carte d'avant le lycée n'a ni pastille ni pont, sauf les deux du collège du tambour, écrites avec le lot 2 (13 décembre 2026) : une pastille, pas de pont.
     for (const carte of CARTES.filter((c) => c.niveau !== "L" && c.ile !== "tambour")) expect(carte.pastille ?? carte.pont, carte.etape).toBeUndefined();
     for (const carte of CARTES.filter((c) => c.niveau === "C" && c.ile === "tambour")) { expect(carte.pastille, carte.etape).toMatch(/\d/); expect(carte.pont, carte.etape).toBeUndefined(); }

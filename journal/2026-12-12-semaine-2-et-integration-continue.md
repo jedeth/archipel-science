@@ -1,8 +1,8 @@
 # L'intégration continue fusionnée ; la semaine 2 de la découverte préparée — 12/12/2026
 
-**Statut :** réalisé pour l'intégration continue (PR #59, `1978af1`) ; proposé pour les corrections
-de la semaine 2 (treize points, en attente de Jérôme) ; réalisé pour le gel des trois mondes
-(branche locale `apres-boite-noire`, pas encore poussée)
+**Statut :** réalisé pour l'intégration continue (PR #59, `1978af1`) ; décidé puis réalisé pour la
+semaine 2 : les treize corrections et le rythme, acceptés par Jérôme, et le gel des trois mondes
+(branche locale `apres-boite-noire`, pas encore poussée ni en ligne)
 **Participants :** Jérôme (décisions), Claude (relecture, propositions)
 
 ## Le besoin
@@ -26,6 +26,11 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
   validation) ; leurs compteurs n'ont ni hasard ni horloge et leur curseur va par crans, vérifié sur
   toutes leurs fiches (deux calculs identiques, 39 Ko de scènes). Trois essais de plus ; les trois
   suites passent (4 275). Le registre n'entre pas dans le jeu construit : le gel ne coûte rien à Côme.
+- **Les treize corrections et le rythme** (trois séances : 3, 2 et 2 étapes), acceptés par Jérôme
+  (« 1 à 13 ok, rythme ok »). **Pourquoi** : le fond d'une carte se gèle à la validation, donc il se
+  corrige avant ; et les pastilles « (à vérifier) » s'affichaient telles quelles. Faites le même jour,
+  mot pour mot comme proposées (`decouverte/les-sept-de-seconde.md` § 4) ; un essai interdit
+  désormais « à vérifier » dans ces sept pastilles.
 
 ## Ce qui a été écarté
 
@@ -38,16 +43,17 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
 
 ## Questions ouvertes
 
-- **Les treize points de la relecture** (`decouverte/les-sept-de-seconde.md` § 4 : quatre dans le
-  fond, neuf hors du fond) **et le rythme** proposé (trois séances : 3, 2, 2 étapes). — Jérôme.
+- **Pousser `apres-boite-noire` et ouvrir sa PR**, puis la mise en ligne. — Jérôme.
+- **Les sept étapes jouées par Côme**, après La boîte noire, la grille remplie, puis la validation
+  carte par carte. — Jérôme.
 - **Supprimer les branches fusionnées** `ci-essais`, `couverture-seconde` et
   `decouverte-boite-noire`, avec leurs dossiers de travail. — Jérôme.
 
 ## Suite
 
-- Sur la réponse de Jérôme : corriger les sept cartes (`outils/ocean/sources/lycee-3.js`, puis la
-  fabrique), les fiches et la lanterne de balance8 ; relancer les essais et le script de jeu ; pousser
-  `apres-boite-noire` (renommée) et ouvrir la PR. La semaine 2 commence quand Côme a fini la boîte
-  noire.
+- Fait le 12/12 : les sept cartes corrigées (`outils/ocean/sources/lycee-3.js`, puis la fabrique),
+  les fiches et la lanterne de balance8 ; essais et script de jeu au vert.
+- Sur la demande de Jérôme : pousser `apres-boite-noire` (renommée) et ouvrir la PR, puis mettre en
+  ligne. La semaine 2 commence quand Côme a fini la boîte noire.
 - À la prochaine mise en ligne : `npm ci` dans `jeu-physique/` du clone servi avant le build (la
   mise à jour de Svelte et Vite, PR #39, y a changé `package.json`).

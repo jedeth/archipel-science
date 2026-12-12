@@ -734,7 +734,7 @@ export const ETAPES = {
         texte: "n² + n + 41 donne 41, 43, 47, 53… tous premiers. Essaie jusqu'à 39 : toujours premier. Puis essaie 40 : 1 681 = 41 × 41. Quarante essais réussis ne prouvaient rien.",
       },
     ],
-    aRefaire: "Avec deux dés, quelqu'un affirme : « On fait toujours au moins 3. » Lance jusqu'à trouver le lancer qui démolit la phrase. Puis : « Il existe un lancer qui fait 12. » Lance jusqu'à le prouver. Note sur une feuille, pour chaque phrase, combien de lancers il t'a fallu.",
+    aRefaire: "Avec deux dés, quelqu'un affirme : « On fait toujours au moins 4. » Lance jusqu'à trouver le lancer qui démolit la phrase. Puis : « Il existe un lancer qui fait 11. » Lance jusqu'à le prouver. Note sur une feuille, pour chaque phrase, combien de lancers il t'a fallu.",
     defis: [
       {
         type: "atelier",

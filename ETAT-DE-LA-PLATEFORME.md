@@ -180,7 +180,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | Branche | Contenu | Proposition |
 |---|---|---|
 | `figures-blender` | kit de 15 figures 3D pour Blender | **garder en pause** |
-| `apres-boite-noire` | locale, jamais poussée : la mise à jour de ces documents après la mise en ligne de la boîte noire (12/12), puis la préparation de la semaine 2 de la découverte (12/12) : le gel des réels, de la balance et de la logique, `decouverte/les-sept-de-seconde.md` | partira avec les corrections des sept cartes, quand Jérôme aura tranché ; à renommer alors |
+| `apres-boite-noire` | locale, jamais poussée : la mise à jour de ces documents après la mise en ligne de la boîte noire (12/12), puis la préparation de la semaine 2 de la découverte (12/12) : le gel des réels, de la balance et de la logique, `decouverte/les-sept-de-seconde.md`, et les treize corrections des sept cartes, acceptées par Jérôme | prête : à pousser, renommée, quand Jérôme demandera la PR |
 | `decouverte-boite-noire` | sur GitHub seulement : fusionnée (PR #58) et en ligne le 12/12 | à supprimer sur GitHub quand Jérôme le dira |
 | `ci-essais`, `couverture-seconde` | sur GitHub et en local : fusionnées le 12/12, la première par Claude à la demande de Jérôme (PR #59, ses essais au vert sur GitHub), la seconde par Jérôme (PR #47) | à supprimer, avec leurs dossiers de travail, quand Jérôme le dira |
 | 1 branche `dependabot/…` | Capacitor, sans PR ouverte (celle de Svelte et Vite, PR #39, fusionnée par Jérôme le 12/12) | laisser |

@@ -36,7 +36,7 @@ son compte, par la porte « Explorer ». Pas depuis l'APK. Deux différences :
 - **Les étapes sont sur cinq îles.** Rien n'est verrouillé sur la carte : Côme touche directement
   l'étape (par exemple l'étape 8 de « Sous zéro »), sans faire les précédentes, qui sont du primaire
   et du collège.
-- **Le rythme proposé** (à accepter par Jérôme) : trois séances, dans l'ordre du tableau. La
+- **Le rythme** (accepté par Jérôme le 12/12) : trois séances, dans l'ordre du tableau. La
   première réunit les nombres (zero9 se sert des intervalles de zero8), la deuxième les calculs
   (balance8 se sert de √), la troisième la logique. Sept étapes de 10 à 15 minutes : trois, deux,
   puis deux par séance, en plus des séances de « Ma séance » du pilote.
@@ -64,11 +64,17 @@ son compte, par la porte « Explorer ». Pas depuis l'APK. Deux différences :
   (`REGISTRE-ET-JOURNAL.md`, « La scène d'un atelier »). Leurs compteurs n'ont ni hasard ni horloge,
   et leur curseur va par crans. Le gel de la balance vaut aussi pour balance3 à balance7.
 
-## 4. Ce que la relecture a trouvé : à trancher par Jérôme
+## 4. Ce que la relecture a trouvé, et ce qui est corrigé
 
-Rien n'est encore corrigé. Les mentions « (à vérifier) » s'affichent telles quelles dans le jeu :
-Côme les lirait dans cinq pastilles sur sept. Le lot 5 a posé la règle : une anecdote est recoupée
-sur des sources avant d'entrer.
+**Corrigé le 12/12**, sur la réponse de Jérôme (« 1 à 13 ok, rythme ok »), sur la branche locale
+`apres-boite-noire`, tel que proposé ci-dessous, mot pour mot. Les cartes sont refabriquées ; un
+essai vérifie désormais qu'aucune des sept pastilles ne dit « à vérifier ». Les trois suites passent
+(4 275 essais), et les sept étapes ont été rejouées par le script dans Chromium, sans faute.
+**Pas encore en ligne** : la correction partira avec la PR de la branche.
+
+Ce qui suit est la relecture telle qu'elle a été proposée. Les mentions « (à vérifier) »
+s'affichaient telles quelles dans le jeu : Côme les aurait lues dans cinq pastilles sur sept. Le lot
+5 a posé la règle : une anecdote est recoupée sur des sources avant d'entrer.
 
 ### 4.1 Dans le fond : à trancher avant de valider la carte
 
@@ -181,3 +187,7 @@ Avec la scène des ateliers, une carte ajoute de 210 à 370 lignes au registre
   balance et la logique sont gelés dans le registre (branche locale `apres-boite-noire`, essais au
   vert). En attente : la réponse de Jérôme aux treize points et au rythme, puis la fin de la
   semaine de La boîte noire.
+- 12/12, ensuite : Jérôme accepte les treize points et le rythme (« 1 à 13 ok, rythme ok ») ;
+  corrections faites le même jour (§ 4), essais au vert, étapes rejouées. Pas encore en ligne :
+  elles partiront avec la PR de `apres-boite-noire`, quand Jérôme la demandera. La semaine commence
+  quand Côme a fini La boîte noire.
