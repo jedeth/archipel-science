@@ -55,12 +55,24 @@ export default defineConfig({
   server: {
     // Pendant le développement, Vite refuse de servir un fichier rangé hors du dossier du
     // jeu. Les données du Chimiodex sont un cran au-dessus (../chimiodex) : on l'autorise.
-    fs: { allow: [".."] }
+    fs: { allow: [".."] },
+    // SANS_RECHARGE=1 coupe le rechargement automatique de la page. Utile quand plusieurs
+    // personnes écrivent en même temps sur un seul serveur de développement : la page de
+    // l'une ne se recharge pas parce que l'autre vient d'enregistrer un fichier.
+    hmr: process.env.SANS_RECHARGE ? false : true
   },
 
   build: {
     // Le dossier de sortie, celui que lit Capacitor (réglage "webDir" de capacitor.config.json).
-    outDir: "dist"
+    outDir: "dist",
+    // Deux pages : le jeu (index.html), et les cartes à imprimer pour le parent
+    // (imprimer-les-cartes.html, voir src/imprimer/planches.js).
+    rollupOptions: {
+      input: {
+        jeu: "index.html",
+        imprimer: "imprimer-les-cartes.html"
+      }
+    }
   },
 
   test: {

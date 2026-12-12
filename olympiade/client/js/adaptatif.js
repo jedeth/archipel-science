@@ -8,35 +8,51 @@
 // chasse l'erreur) et fait remonter les compétences maîtrisées qu'on n'a pas
 // revues depuis longtemps (rappel espacé).
 //
-// Tous les réglages sont dans CONFIG, en tête : c'est là qu'on ajuste le jeu.
+// Les réglages sont dans CONFIG, en tête : ceux de l'appli (défi, astéroïdes, dragon…) s'ajustent
+// ici ; ceux de l'engin (maîtrise, rappel, modes) dans commun/adaptatif.js (voir juste dessous).
+//
+// DEPUIS LA TRANCHE E1 (10/12/2026), le CŒUR de l'engin n'est plus écrit ici : il vit dans
+// commun/adaptatif.js, à la racine du dépôt, pour que le jeu puisse le lire aussi (recadrage
+// CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md, § 4). Le cœur, c'est ce qui ne connaît aucun
+// exercice : l'état d'une compétence, son poids et le rappel espacé, le tirage pondéré,
+// l'échelle des modes, l'espacement des exercices, l'enregistrement d'une réponse. Ce fichier
+// garde ce qui a besoin des gabarits, des niveaux et des gestes de l'appli, et il RÉEXPORTE le
+// cœur sous les mêmes noms : le reste de l'appli importe toujours tout d'ici.
+// Le cœur ne lit pas l'horloge (règle du dossier commun) : les deux fonctions qui en ont besoin,
+// poidsCompetence et enregistrerTentative, sont donc enrobées plus bas, et lisent l'heure pour lui.
+// Les réglages de l'engin (maîtrise, rappel, modes) se changent dans commun/adaptatif.js.
 
+// L'adresse « ../../../commun/… » se lit de deux façons, et tombe juste les deux fois :
+//   - Node (le serveur, outils/compte.js, les essais) remonte de client/js/ jusqu'à la racine du
+//     dépôt, puis entre dans commun/ (dans l'image Docker, /app/olympiade/ et /app/commun/) ;
+//   - le navigateur ne remonte pas plus haut que la racine du site : il demande
+//     /commun/adaptatif.js, que serveur.js sert à qui est connecté.
+// « X as Y » importe X sous un autre nom, Y : le CONFIG du cœur devient CONFIG_DE_L_ENGIN (ce
+// fichier a son propre CONFIG), et deux fonctions du cœur prennent un autre nom parce que ce
+// fichier garde des fonctions du même nom qui les enrobent (poidsCompetence, enregistrerTentative).
+import {
+  CONFIG as CONFIG_DE_L_ENGIN, MODES, etatCompetence,
+  poidsCompetence as poidsDuCoeur, tirerPondere, modeSouhaite, modeAdmis,
+  gabaritsEspaces, dejaTire, enregistrerTentative as enregistrerDansLeCoeur,
+} from '../../../commun/adaptatif.js';
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES, tirerItem } from './gabarits.js';
 import { preparerChasse } from './chasse.js';
 import { VERSION_PROGRESSION } from './migration.js';
-import { CODES_GESTES, gesteParCode, gabaritsDuGeste } from './graphe.js';
+import { CODES_GESTES, gesteParCode, gabaritsDuGeste, competencesDuGabarit } from './graphe.js';
 import { tirerItemPhysique } from './gabarits-physique.js';
 
-export const CONFIG = {
-  TAILLE_FENETRE: 10,          // tentatives gardées par compétence (fenêtre glissante)
-  SEUIL_MAITRISE: 8,           // réussites sur la fenêtre pleine pour être maîtrisée
-  FENETRE_SANS_ERREUR: 5,      // dernières tentatives sans erreur nommée pour être maîtrisée
-  POIDS_PLANCHER: 0.1,         // ajouté à (1 − taux) : aucune compétence ne tombe à 0
-  POIDS_RAPPEL: 0.1,           // poids d'une compétence maîtrisée (rappel léger)
-  ITEMS_PAR_SESSION: 10,       // une session courte
-  ESPACEMENT_GABARIT: 5,       // pas le même gabarit dans les N derniers items
-  ESPACEMENT_COEFFICIENTS: 20, // pas les mêmes coefficients dans les N derniers
-  TAILLE_HISTORIQUE: 200,      // items gardés dans l'historique
+// Le CONFIG de l'appli : d'abord les réglages de l'ENGIN, recopiés du cœur (`...` recopie tous les
+// champs d'un objet dans celui qu'on fabrique), puis ceux qui ne regardent que l'appli. Un essai
+// (test/adaptatif-commun.test.js) vérifie que personne n'a réécrit ici un réglage du cœur : le
+// cœur ne le verrait pas. L'objet est GELÉ (Object.freeze, à la fin), comme celui du cœur : une
+// écriture en marche (« CONFIG.TAILLE_FENETRE = 3 ») changerait ce que lit l'appli, mais pas ce
+// que lit le cœur, sans rien dire ; gelé, elle lève une erreur.
+export const CONFIG = Object.freeze({
+  ...CONFIG_DE_L_ENGIN,
   PALIER_2_DES: 0.5,           // taux à partir duquel le niveau 4 propose a = 2x, 3x
   PALIER_3_DES: 0.8,           // taux à partir duquel il propose la seconde lettre
-  // ── Tranche 2 ──
+  // ── Tranche 2 ── (les réglages des modes et du rappel sont dans le cœur)
   TUILES_DISTRACTEURS_MAX: 4,     // distracteurs au plus dans un jeu de tuiles
-  CHASSE_MIN_ERREURS_NOMMEES: 2,  // erreurs nommées distinctes pour proposer la chasse
-  MODE_MIN_TENTATIVES: 3,         // en dessous, toujours les trous
-  MODE_TUILES_DES: 0.5,           // taux à partir duquel l'engin propose les tuiles
-  MODE_CHASSE_DES: 0.8,           // taux à partir duquel il propose la chasse l'erreur
-  RAPPEL_JOURS: 3,                // tranche de jours sans pratique
-  RAPPEL_PAR_PALIER: 0.1,         // poids ajouté par tranche à une compétence maîtrisée
-  RAPPEL_MAX: 0.5,                // plafond du poids de rappel
   // ── Tranche 3 ──
   // La part des compétences du catalogue à maîtriser pour chaque stade de la
   // créature (6 stades). Des parts plutôt que des nombres : le catalogue grandit.
@@ -68,14 +84,11 @@ export const CONFIG = {
   VAISSEAU_TIRS_MAX: 3,           // tirs à l'écran en même temps, au plus
   VAISSEAU_CADENCE_MS: 250,       // temps minimal entre deux tirs
   VAISSEAU_VITESSE_TIR: 420,      // vitesse d'un tir, en pixels par seconde
-};
+});
 
-/** Les erreurs génériques ne comptent pas comme « erreur nommée » pour la maîtrise. */
-const CODES_GENERIQUES = ['CALCUL', null, undefined];
-
-/** Les trois modes de saisie, dans l'ordre de l'échelle (du plus guidé au plus rapide). */
-export const MODES = ['trous', 'tuiles', 'chasse'];
-const JOUR_MS = 86400000;
+// Réexportés tels quels : les trois modes de saisie (trous, tuiles, chasse), et l'état d'une
+// compétence (taux, maîtrise, nombre de tentatives). Voir commun/adaptatif.js.
+export { MODES, etatCompetence };
 
 /**
  * Une progression neuve : la structure décrite dans la conception, §6, plus
@@ -103,24 +116,6 @@ export function creerProgression() {
     routage_en_cours: null,
     validees: {},
   };
-}
-
-/**
- * L'état d'une compétence.
- * Reçoit : la progression et un code de compétence.
- * Renvoie : { taux, maitrisee, nbTentatives }. Maîtrisée = fenêtre pleine,
- * au moins SEUIL_MAITRISE réussites, et aucune erreur nommée dans les
- * FENETRE_SANS_ERREUR dernières tentatives.
- */
-export function etatCompetence(progression, code) {
-  const tentatives = progression.competences[code]?.tentatives ?? [];
-  const nb = tentatives.length;
-  const reussites = tentatives.filter((t) => t.juste).length;
-  const taux = nb === 0 ? 0 : reussites / nb;
-  const recentes = tentatives.slice(-CONFIG.FENETRE_SANS_ERREUR);
-  const erreurNommee = recentes.some((t) => !t.juste && !CODES_GENERIQUES.includes(t.code));
-  const maitrisee = nb >= CONFIG.TAILLE_FENETRE && reussites >= CONFIG.SEUIL_MAITRISE && !erreurNommee;
-  return { taux, maitrisee, nbTentatives: nb };
 }
 
 /**
@@ -198,12 +193,26 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
   return nouvelles;
 }
 
+// Un instant comme le langage les écrit : « 2026-12-04T15:00:00.000Z ».
+const FORME_D_UN_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
 /**
- * Le nombre de jours écoulés depuis la dernière tentative de la fenêtre.
- * Reçoit : la progression, le code, l'instant courant (ms).
- * Renvoie : un nombre ≥ 0 ; 0 si aucune tentative n'a de date lisible
- * (fichier retouché à la main) : on ne sait pas, on ne pénalise pas.
+ * La date de la REMISE À NEUF d'une progression, s'il y en a eu une (04/12/2026).
+ * `outils/compte.js remettre-a-neuf` écrit sur le serveur une progression de premier
+ * lancement et y inscrit sa date, dans le champ `neuveDepuis`. Ce champ dit aux pages :
+ * « ce qui a été validé avant cette date ne compte plus ». Il est fait pour le compte
+ * d'essai ; les comptes des enfants ne l'ont pas, et sans lui rien ne change.
+ * Reçoit : une progression, ou n'importe quoi.
+ * Renvoie : la date (texte ISO), ou '' s'il n'y a pas eu de remise à neuf. Un champ
+ *           abîmé (fichier retouché à la main) vaut '' : on ne retire rien sur la foi
+ *           d'une valeur qu'on ne sait pas lire.
  */
+export function neuveDepuis(progression) {
+  const date = progression && typeof progression === 'object' ? progression.neuveDepuis : undefined;
+  if (typeof date !== 'string' || !FORME_D_UN_INSTANT.test(date)) return '';
+  return Number.isNaN(Date.parse(date)) ? '' : date; // « 2099-13-45T… » a la forme, mais ce n'est pas une date
+}
+
 /**
  * Réunit les étapes dorées de deux copies de la progression d'un même élève.
  * Pourquoi : la page ne garde qu'UNE progression, et il arrive qu'elle en
@@ -212,6 +221,18 @@ export function noterValidees(progression, maintenant = new Date().toISOString()
  * la copie écartée redevenait grise sur la carte. Avec elle, `validees` ne
  * rétrécit jamais, même d'un appareil à l'autre (relecture de la tranche 18).
  * Une étape présente des deux côtés garde sa date la plus ancienne.
+ *
+ * Une seule exception, la REMISE À NEUF (voir neuveDepuis, juste au-dessus) : si
+ * l'une des deux copies en porte la date, les étapes validées AVANT cette date
+ * ne sont ni reprises ni gardées, et la copie qu'on garde reçoit cette date
+ * (la plus récente des deux). Sans cela, un appareil resté sur une copie d'avant
+ * ramènerait tout ce que la remise à neuf vient d'effacer. Sans date de remise à
+ * neuf, d'un côté comme de l'autre, cette fonction fait exactement ce qu'elle
+ * faisait avant : c'est le cas de tous les comptes des enfants.
+ * (Les dates des étapes viennent de l'horloge de l'appareil, celle de la remise
+ * à neuf de l'horloge du serveur : un appareil qui retarde de quelques minutes
+ * peut perdre une étape validée juste après. C'est accepté pour un compte d'essai.)
+ *
  * Reçoit : progression — celle qu'on garde, modifiée sur place ;
  *          autre — celle qu'on écarte (elle n'est pas modifiée ; n'importe
  *          quoi d'illisible est simplement ignoré).
@@ -222,9 +243,19 @@ export function reunirValidees(progression, autre) {
   if (!estObjet(progression.validees)) progression.validees = {}; // champ absent ou abîmé : on repart d'un objet vide
   const validees = progression.validees;
   const rendues = [];
+  // La remise à neuf la plus récente des deux copies ('' : aucune). Les dates ISO se
+  // comparent comme du texte.
+  const seuil = neuveDepuis(progression) > neuveDepuis(autre) ? neuveDepuis(progression) : neuveDepuis(autre);
+  if (seuil !== '') {
+    progression.neuveDepuis = seuil;
+    for (const [code, date] of Object.entries(validees)) {
+      if (typeof date === 'string' && date < seuil) delete validees[code];
+    }
+  }
   if (!estObjet(autre) || !estObjet(autre.validees)) return rendues;
   for (const [code, date] of Object.entries(autre.validees)) {
     if (typeof date !== 'string') continue; // une date est un texte ISO : le reste ne vient pas de l'appli
+    if (date < seuil) continue; // validée avant la remise à neuf (sans remise à neuf, seuil vaut '' : rien n'est écarté)
     if (!Object.hasOwn(validees, code)) {
       validees[code] = date;
       rendues.push(code);
@@ -235,40 +266,171 @@ export function reunirValidees(progression, autre) {
   return rendues;
 }
 
-function joursSansPratique(progression, code, maintenant) {
-  const dates = (progression.competences[code]?.tentatives ?? [])
-    .map((t) => Date.parse(t.date))
-    .filter(Number.isFinite);
-  if (dates.length === 0) return 0;
-  return Math.max(0, (maintenant - Math.max(...dates)) / JOUR_MS);
+// ── Réunir les réponses de deux copies (tranche E2, relecture, 10/12/2026) ────────────────
+// Depuis la tranche E2, « Ma séance », dans le jeu de sciences, range aussi des réponses dans
+// cette progression. Deux copies divergent alors couramment : l'appli et le jeu ouverts dans
+// deux onglets, une copie restée hors ligne, deux appareils. Avant, la copie la plus récente
+// gagnait TOUT, et les réponses de l'autre étaient perdues (relecture de E2 : trois scénarios
+// reproduits). Désormais, comme pour les étapes dorées (reunirValidees), chaque copie reçoit
+// les réponses que l'autre a de plus. Une réponse est reconnue à sa date : deux réponses ne
+// sont jamais données à la même milliseconde.
+// Ce qui n'est pas une réponse (les sessions, les défis, la physique, le dragon) suit toujours
+// la règle d'avant : la copie retenue l'emporte.
+//
+// LES EFFACEMENTS. Réunir ne doit pas faire revenir ce que le parent a effacé : sinon, une
+// copie restée ouverte rapporterait tout ce qu'une réinitialisation vient de retirer. Le serveur
+// laisse donc une marque datée à chaque réinitialisation (`effacements`, voir la route
+// /api/parent/reinitialiser de serveur.js) : { tout: date } pour « tout réinitialiser »,
+// { competences: { DIST: date } } pour une compétence. Une réponse plus ancienne que la marque
+// ne revient pas, et une copie périmée la perd en apprenant la marque. Une remise à neuf
+// (`neuveDepuis`) vaut une marque « tout ».
+
+// Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
+function estUnObjet(valeur) {
+  return Boolean(valeur) && typeof valeur === 'object' && !Array.isArray(valeur);
+}
+
+// Les noms qu'on ne recopie jamais d'un objet à l'autre : ils toucheraient à la mécanique du
+// langage (le « prototype » des objets) au lieu d'ajouter une compétence.
+const NOMS_INTERDITS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * Les marques d'effacement de plusieurs copies, réunies.
+ * Reçoit : les champs `effacements` des copies (n'importe quoi : une marque abîmée est ignorée).
+ * Renvoie : { tout?, competences } avec, pour chaque clé, la date la plus récente. Les dates
+ * ISO se comparent comme du texte.
+ */
+function reunirEffacements(...marques) {
+  const reunies = { competences: {} };
+  for (const marque of marques) {
+    if (!estUnObjet(marque)) continue;
+    if (typeof marque.tout === 'string' && (reunies.tout === undefined || marque.tout > reunies.tout)) reunies.tout = marque.tout;
+    if (!estUnObjet(marque.competences)) continue;
+    for (const [code, date] of Object.entries(marque.competences)) {
+      if (typeof date !== 'string' || NOMS_INTERDITS.has(code)) continue;
+      if (!Object.hasOwn(reunies.competences, code) || date > reunies.competences[code]) reunies.competences[code] = date;
+    }
+  }
+  return reunies;
+}
+
+// Trie une liste de réponses par date, sur place, sans changer l'ordre de deux réponses de même
+// date (le tri du langage est « stable »). Une réponse sans date (très ancienne) passe devant.
+function trierParDate(liste) {
+  const dateDe = (t) => (estUnObjet(t) && typeof t.date === 'string' ? t.date : '');
+  liste.sort((a, b) => (dateDe(a) < dateDe(b) ? -1 : dateDe(a) > dateDe(b) ? 1 : 0));
 }
 
 /**
- * Le poids d'une compétence dans le tirage : fort si fragile ; léger si
- * maîtrisée, mais croissant avec le temps sans pratique (rappel espacé,
- * brief §7), plafonné. Reçoit : la progression, le code, l'instant courant.
+ * Réunit dans une progression les réponses d'une autre copie.
+ * Reçoit : progression : la copie qu'on garde (modifiée sur place) ;
+ *          autre       : l'autre copie (n'importe quoi : une copie abîmée n'apporte rien).
+ * Renvoie : le nombre de réponses ajoutées (0 : rien de neuf).
+ * Ce qu'elle fait, dans l'ordre :
+ *   1. réunit les marques d'effacement des deux copies, et retire de la progression ce qui est
+ *      plus ancien qu'une marque (une copie périmée apprend la réinitialisation) ;
+ *   2. ajoute les réponses de l'autre copie qui manquent : dans la fenêtre de chaque compétence
+ *      (les TAILLE_FENETRE plus récentes restent) et dans l'historique (les TAILLE_HISTORIQUE
+ *      plus récentes restent), rangées par date ;
+ *   3. recalcule la série (les justes d'affilée à la fin de l'historique réuni) ;
+ *   4. garde les marques réunies, pour les prochaines réunions.
+ * Une réponse sans date ne passe jamais d'une copie à l'autre : on ne saurait pas la reconnaître.
+ * Idempotente : une seconde réunion avec la même copie ne change rien.
+ */
+export function reunirReponses(progression, autre) {
+  const aLaForme = (p) => estUnObjet(p) && estUnObjet(p.competences) && Array.isArray(p.historique);
+  if (!aLaForme(progression)) return 0;
+  const lisible = aLaForme(autre);
+
+  // 1. Les effacements : la date avant laquelle tout est effacé, et celle de chaque compétence.
+  const effacements = reunirEffacements(progression.effacements, lisible ? autre.effacements : undefined);
+  const plusTard = (a, b) => (a > b ? a : b);
+  const seuilTout = [effacements.tout ?? '', neuveDepuis(progression), lisible ? neuveDepuis(autre) : ''].reduce(plusTard, '');
+  const seuilDe = (code) => plusTard(seuilTout, Object.hasOwn(effacements.competences, code) ? effacements.competences[code] : '');
+  const aUneDate = (t) => estUnObjet(t) && typeof t.date === 'string';
+  const tentativeEffacee = (code, t) => aUneDate(t) && t.date < seuilDe(code);
+  // Une ligne d'historique est effacée avec n'importe laquelle des compétences de son gabarit.
+  // Un gabarit que l'appli ne connaît pas (ceux du jeu, « vec-milieu ») est sa propre compétence.
+  const ligneEffacee = (t) => {
+    if (!aUneDate(t)) return false;
+    const codes = competencesDuGabarit(t.gabarit);
+    return (codes.length > 0 ? codes : [t.gabarit]).some((code) => t.date < seuilDe(code));
+  };
+  for (const code of Object.keys(progression.competences)) {
+    const competence = progression.competences[code];
+    if (estUnObjet(competence) && Array.isArray(competence.tentatives)) {
+      competence.tentatives = competence.tentatives.filter((t) => !tentativeEffacee(code, t));
+    }
+  }
+  progression.historique = progression.historique.filter((t) => !ligneEffacee(t));
+
+  // 2. Les réponses de l'autre copie qui manquent ici. On note la date de chacune : une même
+  // réponse est dans la fenêtre de chaque compétence de son item ET dans l'historique.
+  const ajoutees = new Set();
+  if (lisible) {
+    // Une tentative est reconnue à sa date, à son verdict, à son code et à son temps.
+    const cleTentative = (t) => `${t.date}|${t.juste}|${t.code}|${t.temps}`;
+    for (const code of Object.keys(autre.competences)) {
+      const venue = autre.competences[code];
+      if (NOMS_INTERDITS.has(code) || !estUnObjet(venue) || !Array.isArray(venue.tentatives)) continue;
+      const ici = Object.hasOwn(progression.competences, code) ? progression.competences[code] : undefined;
+      // Une compétence abîmée ici : on n'y touche pas (on ne répare pas ce qu'on ne comprend pas).
+      if (ici !== undefined && !(estUnObjet(ici) && Array.isArray(ici.tentatives))) continue;
+      const liste = ici?.tentatives ?? [];
+      const vues = new Set(liste.filter(aUneDate).map(cleTentative));
+      const manquantes = [];
+      for (const t of venue.tentatives) {
+        if (!aUneDate(t) || tentativeEffacee(code, t) || vues.has(cleTentative(t))) continue;
+        vues.add(cleTentative(t));
+        manquantes.push({ ...t });
+        ajoutees.add(t.date);
+      }
+      if (manquantes.length === 0) continue;
+      const reunie = [...liste, ...manquantes];
+      trierParDate(reunie);
+      progression.competences[code] = { ...(ici ?? {}), tentatives: reunie.slice(-CONFIG.TAILLE_FENETRE) };
+    }
+    // Une ligne d'historique est reconnue à sa date et à son gabarit.
+    const cleLigne = (t) => `${t.date}|${t.gabarit}`;
+    const vues = new Set(progression.historique.filter(aUneDate).map(cleLigne));
+    const lignes = [];
+    for (const t of autre.historique) {
+      if (!aUneDate(t) || typeof t.gabarit !== 'string' || ligneEffacee(t) || vues.has(cleLigne(t))) continue;
+      vues.add(cleLigne(t));
+      lignes.push(JSON.parse(JSON.stringify(t))); // une copie : les deux copies ne partagent rien
+      ajoutees.add(t.date);
+    }
+    if (lignes.length > 0) {
+      const reuni = [...progression.historique, ...lignes];
+      trierParDate(reuni);
+      progression.historique = reuni.slice(-CONFIG.TAILLE_HISTORIQUE);
+    }
+  }
+
+  // 3. La série : les justes d'affilée à la fin de l'historique réuni. Si tout l'historique est
+  // juste, la série a pu commencer avant lui : la plus longue des deux copies reste.
+  if (ajoutees.size > 0) {
+    let fin = 0;
+    for (let i = progression.historique.length - 1; i >= 0 && progression.historique[i]?.juste === true; i -= 1) fin += 1;
+    const series = [progression.serie, lisible ? autre.serie : 0].filter(Number.isInteger);
+    progression.serie = fin === progression.historique.length ? Math.max(fin, ...series) : fin;
+  }
+
+  // 4. Les marques, gardées pour la prochaine réunion (pas de champ s'il n'y en a aucune).
+  if (effacements.tout !== undefined || Object.keys(effacements.competences).length > 0) progression.effacements = effacements;
+  return ajoutees.size;
+}
+
+/**
+ * Le poids d'une compétence dans le tirage (rappel espacé compris) : voir poidsCompetence dans
+ * commun/adaptatif.js. Le cœur exige l'instant présent ; ici, faute d'instant donné, on lit
+ * l'horloge de l'appareil, comme avant la tranche E1.
+ * Reçoit : la progression, le code, l'instant présent (facultatif) : un NOMBRE de millisecondes,
+ *          comme Date.now() ou Date.parse(…), pas un objet Date (le cœur le refuserait).
  * Renvoie : un nombre strictement positif.
  */
 export function poidsCompetence(progression, code, maintenant = Date.now()) {
-  const { taux, maitrisee } = etatCompetence(progression, code);
-  if (!maitrisee) return 1 - taux + CONFIG.POIDS_PLANCHER;
-  const paliers = Math.floor(joursSansPratique(progression, code, maintenant) / CONFIG.RAPPEL_JOURS);
-  return Math.min(CONFIG.RAPPEL_MAX, CONFIG.POIDS_RAPPEL + CONFIG.RAPPEL_PAR_PALIER * paliers);
-}
-
-/**
- * Tire un élément d'une liste pondérée [{ valeur, poids }] : on place un
- * curseur au hasard entre 0 et la somme des poids, et on avance jusqu'à
- * l'élément qui le contient.
- */
-function tirerPondere(hasard, liste) {
-  const total = liste.reduce((s, e) => s + e.poids, 0);
-  let curseur = (hasard.entier(0, 1000000) / 1000000) * total;
-  for (const e of liste) {
-    curseur -= e.poids;
-    if (curseur <= 0) return e.valeur;
-  }
-  return liste.at(-1).valeur;
+  return poidsDuCoeur(progression, code, maintenant);
 }
 
 /** Le palier le plus haut qu'une compétence du niveau 4 autorise, selon son taux. */
@@ -290,49 +452,30 @@ export function chasseEligible(item, hasard) {
 }
 
 /**
- * Le mode le plus proche, vers le bas, parmi ceux que l'item admet : chasse
- * → tuiles → trous. Un gabarit qui n'admet pas les tuiles (équation, forme
- * canonique, reconnaissance) reçoit des trous à leur place.
- * Reçoit : l'item et un mode souhaité. Renvoie : un mode admis.
- */
-function modeAdmis(item, mode) {
-  const admis = item.modes ?? MODES;
-  let i = MODES.indexOf(mode);
-  while (i > 0 && !admis.includes(MODES[i])) i--; // on descend l'échelle jusqu'à un mode admis
-  return admis.includes(MODES[i]) ? MODES[i] : admis[0];
-}
-
-/**
  * Choisit le mode de saisie d'un item (brief §7) : compétence faible → trous ;
  * en progrès → tuiles ; proche de la maîtrise → chasse ; maîtrisée → au
- * hasard. La compétence la plus faible de l'item décide. Un mode forcé
- * court-circuite l'échelle, pas la garde de la chasse ni les modes admis
- * par le gabarit (modeAdmis).
+ * hasard. La compétence la plus faible de l'item décide (modeSouhaite, dans le
+ * cœur). Un mode forcé court-circuite l'échelle, pas la garde de la chasse ni
+ * les modes admis par le gabarit (modeAdmis, dans le cœur : un gabarit qui
+ * n'admet pas les tuiles reçoit des trous à leur place).
  * Reçoit : la progression, l'item, un générateur, et le mode forcé
  * ('trous' | 'tuiles' | 'chasse', autre chose = l'engin choisit).
  * Renvoie : 'trous' | 'tuiles' | 'chasse'.
  */
 export function choisirMode(progression, item, hasard, modeForce = null) {
-  let mode;
-  if (MODES.includes(modeForce)) {
-    mode = modeForce;
-  } else {
-    const etats = item.competences.map((c) => etatCompetence(progression, c));
-    const faible = etats.reduce((a, b) => (b.taux < a.taux ? b : a));
-    if (faible.maitrisee) mode = hasard.choisir(MODES);
-    else if (faible.nbTentatives < CONFIG.MODE_MIN_TENTATIVES || faible.taux < CONFIG.MODE_TUILES_DES) mode = 'trous';
-    else if (faible.taux < CONFIG.MODE_CHASSE_DES) mode = 'tuiles';
-    else mode = 'chasse';
-  }
-  mode = modeAdmis(item, mode);
-  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = modeAdmis(item, 'tuiles');
+  // Le mode forcé passe devant ; sinon, l'échelle (qui ne tire au hasard que pour une compétence maîtrisée).
+  let mode = MODES.includes(modeForce) ? modeForce : modeSouhaite(progression, item.competences, hasard);
+  const admis = item.modes ?? MODES; // un gabarit qui ne dit rien admet les trois modes
+  mode = modeAdmis(admis, mode);
+  // La chasse demande assez d'erreurs nommées dans la table de l'item (chasse.js, propre à l'appli).
+  if (mode === 'chasse' && !chasseEligible(item, hasard)) mode = modeAdmis(admis, 'tuiles');
   return mode;
 }
 
 /**
  * Choisit l'exercice suivant.
  * Reçoit : la progression, un générateur, et des options
- *   { modeForce: mode imposé ou null, maintenant: instant courant en ms,
+ *   { modeForce: mode imposé ou null, maintenant: instant courant en ms (un nombre, pas un objet Date),
  *     niveaux: numéros de niveaux où tirer (le défi, un devoir), ou null pour
  *     tous les niveaux ouverts, competences: codes où se restreindre dans ces
  *     niveaux (un devoir), ou null, historique: liste de { gabarit,
@@ -367,11 +510,10 @@ export function choisirItem(progression, hasard, options = {}) {
   const candidates = retenues.length > 0 ? retenues : competences;
   const competence = tirerPondere(hasard, candidates.map((c) => ({ valeur: c, poids: poidsCompetence(progression, c, maintenant) })));
 
-  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
-  let candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));
-  const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
-  if (espaces.length > 0) candidats = espaces; // sinon on accepte une répétition plutôt que rien
-  const gabarit = hasard.choisir(candidats);
+  // Un gabarit qui entraîne la compétence, en écartant les derniers joués (gabaritsEspaces, dans
+  // le cœur : s'il n'en reste aucun, il accepte une répétition plutôt que rien).
+  const candidats = GABARITS.filter((g) => niveauxJoues.includes(g.niveau) && g.competences.includes(competence));
+  const gabarit = hasard.choisir(gabaritsEspaces(candidats, historique));
 
   // Palier du niveau 4 : il monte avec le taux, et on laisse un peu de hasard
   // pour que les paliers bas restent visités.
@@ -379,11 +521,10 @@ export function choisirItem(progression, hasard, options = {}) {
   const optionsTirage = { palier: hasard.entier(1, palierMax) };
   const avecMode = (item) => { item.mode = choisirMode(progression, item, hasard, modeForce); return item; };
 
-  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
+  // Des coefficients absents des derniers items (dejaTire, dans le cœur) : on retire jusqu'à 30 fois.
   for (let essai = 0; essai < 30; essai++) {
     const item = tirerItem(gabarit, hasard, optionsTirage);
-    const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
-    if (!deja) return avecMode(item);
+    if (!dejaTire(historique, item)) return avecMode(item);
   }
   return avecMode(tirerItem(gabarit, hasard, optionsTirage));
 }
@@ -463,15 +604,12 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
   if (candidats.length === 0) candidats = habille ? nus : habilles; // pas de gabarit de cette forme : l'autre
   if (candidats.length === 0) throw new Error(`Le geste ${code} n’a pas encore de gabarit`);
 
-  const recentsGabarits = historique.slice(-CONFIG.ESPACEMENT_GABARIT).map((t) => t.gabarit);
-  const espaces = candidats.filter((g) => !recentsGabarits.includes(g.id));
-  const gabarit = hasard.choisir(espaces.length > 0 ? espaces : candidats);
+  // Comme choisirItem : un gabarit pas trop récent, puis des coefficients neufs (le cœur, encore).
+  const gabarit = hasard.choisir(gabaritsEspaces(candidats, historique));
 
-  const recents = historique.slice(-CONFIG.ESPACEMENT_COEFFICIENTS);
   let item = tirerItemPhysique(gabarit, hasard);
   for (let essai = 0; essai < 30; essai++) {
-    const deja = recents.some((t) => t.gabarit === item.gabarit && JSON.stringify(t.coefficients) === JSON.stringify(item.coefficients));
-    if (!deja) break;
+    if (!dejaTire(historique, item)) break;
     item = tirerItemPhysique(gabarit, hasard);
   }
   item.mode = choisirMode(progression, item, hasard, modeForce);
@@ -479,31 +617,15 @@ export function choisirItemGeste(progression, hasard, code, options = {}) {
 }
 
 /**
- * Enregistre une tentative dans la progression (mutation en place).
+ * Enregistre une tentative dans la progression (mutation en place) : voir enregistrerTentative
+ * dans commun/adaptatif.js. Le cœur exige la date de la réponse ; ici, c'est l'heure de
+ * l'appareil, comme avant la tranche E1.
  * Reçoit : la progression, l'item, le diagnostic, le temps de réponse en ms.
  * Met à jour la fenêtre de chaque compétence de l'item, l'historique, la série.
+ * Renvoie : la progression.
  */
 export function enregistrerTentative(progression, item, diagnostic, tempsMs) {
-  const date = new Date().toISOString();
-  // Depuis la version 2 : la FORME du geste, nue (lettres : x, k, a…) ou
-  // habillée (grandeurs physiques : z, g, t…), et, pour un item joué dans un
-  // exercice de physique, le modèle et l'exercice. L'algèbre est toujours nue.
-  const contexte = { forme: item.habille ? 'habillee' : 'nue' };
-  if (item.modele) contexte.modele = item.modele;
-  if (item.exercice) contexte.exercice = item.exercice;
-  const tentative = { juste: diagnostic.juste, code: diagnostic.juste ? null : diagnostic.code, temps: tempsMs, mode: item.mode, date, ...contexte };
-  for (const code of item.competences) {
-    progression.competences[code] ??= { tentatives: [] };
-    const liste = progression.competences[code].tentatives;
-    liste.push(tentative);
-    if (liste.length > CONFIG.TAILLE_FENETRE) liste.splice(0, liste.length - CONFIG.TAILLE_FENETRE);
-  }
-  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date, ...contexte });
-  if (progression.historique.length > CONFIG.TAILLE_HISTORIQUE) {
-    progression.historique.splice(0, progression.historique.length - CONFIG.TAILLE_HISTORIQUE);
-  }
-  progression.serie = diagnostic.juste ? progression.serie + 1 : 0;
-  return progression;
+  return enregistrerDansLeCoeur(progression, item, diagnostic, tempsMs, new Date().toISOString());
 }
 
 /**

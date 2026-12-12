@@ -3,6 +3,9 @@
 Ce document complète `CADRAGE.md`, `LIGNE-CHIMIE-EAU.md` et `CONNAISSANCES-ET-MEMOIRE.md` (section 5.5, la boîte à cartes). Rédigé le 25 novembre 2026.
 État : **proposition, à valider par Jérôme**. Aucun code.
 
+> **Note du 07/12/2026** : le Chimiodex est codé et en ligne (étapes 1 à 4, île du labo, 49 cartes) ; les questions du § 9 restent ouvertes. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ---
 
 ## 1. D'où vient cette zone

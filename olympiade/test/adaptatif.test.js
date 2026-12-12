@@ -660,3 +660,61 @@ test('relecture T18 (I1) : reunirValidees ajoute, garde la date la plus ancienne
   assert.deepEqual(reunirValidees(abimee, autre).sort(), ['DIST', 'DOUBLE', 'SIGNE']);
   assert.equal(abimee.validees.DIST, '2026-11-25T10:00:00.000Z');
 });
+
+// ── La remise à neuf d'un compte (04/12/2026) ───────────────────────────────
+// outils/compte.js sait remettre un compte à neuf : il date la remise dans le champ
+// « neuveDepuis ». Une étape validée AVANT cette date ne revient plus, d'où qu'elle vienne.
+
+test('remise à neuf : reunirValidees ne ramène pas une étape validée avant « neuveDepuis »', async () => {
+  const { reunirValidees } = await import('../client/js/adaptatif.js');
+  // La copie qu'on garde est celle d'après la remise à neuf ; l'autre vient d'un appareil qui l'ignore.
+  const neuve = creerProgression();
+  neuve.neuveDepuis = '2026-12-04T15:00:00.000Z';
+  const vieille = { validees: { DIST: '2026-11-10T10:00:00.000Z', SIGNE: '2026-12-04T16:00:00.000Z' } };
+  assert.deepEqual(reunirValidees(neuve, vieille), ['SIGNE'], 'seule l’étape validée APRÈS la remise à neuf est reprise');
+  assert.deepEqual(neuve.validees, { SIGNE: '2026-12-04T16:00:00.000Z' });
+  assert.equal(neuve.neuveDepuis, '2026-12-04T15:00:00.000Z');
+  assert.deepEqual(vieille, { validees: { DIST: '2026-11-10T10:00:00.000Z', SIGNE: '2026-12-04T16:00:00.000Z' } }, 'l’autre n’est pas modifiée');
+});
+
+test('remise à neuf : la copie qu’on garde apprend la remise à neuf de l’autre, et perd ses étapes d’avant', async () => {
+  const { reunirValidees } = await import('../client/js/adaptatif.js');
+  // Un fichier importé, par exemple : il ne sait rien de la remise à neuf que la page connaît.
+  const importee = creerProgression();
+  importee.validees = { DIST: '2026-11-10T10:00:00.000Z', DOUBLE: '2026-12-04T17:00:00.000Z' };
+  const page = { neuveDepuis: '2026-12-04T15:00:00.000Z', validees: { SIGNE: '2026-12-04T16:00:00.000Z' } };
+  assert.deepEqual(reunirValidees(importee, page), ['SIGNE']);
+  assert.deepEqual(importee.validees, { DOUBLE: '2026-12-04T17:00:00.000Z', SIGNE: '2026-12-04T16:00:00.000Z' });
+  assert.equal(importee.neuveDepuis, '2026-12-04T15:00:00.000Z', 'la date de la remise à neuf suit la progression');
+  // Deux remises à neuf : la plus récente compte.
+  const p = creerProgression();
+  p.neuveDepuis = '2026-12-01T00:00:00.000Z';
+  p.validees = { DIST: '2026-12-02T10:00:00.000Z' };
+  reunirValidees(p, { neuveDepuis: '2026-12-04T15:00:00.000Z', validees: {} });
+  assert.deepEqual(p.validees, {});
+  assert.equal(p.neuveDepuis, '2026-12-04T15:00:00.000Z');
+  reunirValidees(p, { neuveDepuis: '2026-12-01T00:00:00.000Z', validees: { DIST: '2026-12-02T10:00:00.000Z' } });
+  assert.deepEqual(p.validees, {}, 'une remise à neuf plus ancienne ne fait pas reculer la date');
+  assert.equal(p.neuveDepuis, '2026-12-04T15:00:00.000Z');
+});
+
+test('remise à neuf : SANS « neuveDepuis », rien ne change (les comptes des enfants n’en ont pas)', async () => {
+  const { reunirValidees, neuveDepuis } = await import('../client/js/adaptatif.js');
+  const p = creerProgression();
+  assert.equal('neuveDepuis' in p, false, 'une progression neuve n’a pas ce champ');
+  p.validees = { DIST: '2026-11-10T10:00:00.000Z' };
+  assert.deepEqual(reunirValidees(p, { validees: { SIGNE: '2020-01-01T00:00:00.000Z' } }), ['SIGNE']);
+  assert.deepEqual(p.validees, { DIST: '2026-11-10T10:00:00.000Z', SIGNE: '2020-01-01T00:00:00.000Z' });
+  assert.equal('neuveDepuis' in p, false, 'la réunion ne crée pas le champ');
+  // Un champ abîmé (fichier retouché à la main) ne compte pas : surtout, il n'efface rien.
+  for (const abime of [null, '', 'zzz', 'demain', 3, true, [], {}, '2026-12-04', '2099-13-45T00:00:00.000Z']) {
+    assert.equal(neuveDepuis({ neuveDepuis: abime }), '', JSON.stringify(abime));
+    const q = creerProgression();
+    q.neuveDepuis = abime;
+    q.validees = { DIST: '2026-11-10T10:00:00.000Z' };
+    reunirValidees(q, { neuveDepuis: abime, validees: { SIGNE: '2026-11-11T10:00:00.000Z' } });
+    assert.deepEqual(Object.keys(q.validees).sort(), ['DIST', 'SIGNE'], JSON.stringify(abime));
+  }
+  assert.equal(neuveDepuis({ neuveDepuis: '2026-12-04T15:00:00.000Z' }), '2026-12-04T15:00:00.000Z');
+  for (const rien of [undefined, null, 3, 'oui', []]) assert.equal(neuveDepuis(rien), '');
+});

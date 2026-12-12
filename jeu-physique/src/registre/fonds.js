@@ -15,7 +15,7 @@
   changement du fond d'une carte validée.
 
   LES FAMILLES DE CARTES. Les cartes du jeu ne sont pas toutes écrites de la même façon :
-    - « ocean »       : les 106 cartes « dès le primaire » de l'océan (ocean/cartes.js).
+    - « ocean »       : les cartes de l'océan (ocean/cartes.js) : 106 du primaire, 23 du collège.
                         Leur défi se joue dans le jeu : il doit être déclaré dans defis.js.
     - « parentheses » : les 11 cartes de l'île « Les parenthèses » (carte/cartes-parentheses.js).
                         Leur défi se joue dans l'appli de la famille : il n'est pas ici.

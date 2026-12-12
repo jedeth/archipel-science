@@ -7,7 +7,7 @@
 //
 // Chaque essai recharge les fichiers de zéro (vi.resetModules) : c'est comme fermer le
 // jeu et le rouvrir.
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
 import { CLE_DU_CARNET } from "./progression.js";
 import { CARTES_DE_DEPART, lireLaCollection } from "./chimiodex-collection.js";
 import {
@@ -134,6 +134,11 @@ const SAUL = { identifiant: "saul", role: "eleve" };
 const PAPA = { identifiant: "papa", role: "parent" };
 
 describe("le dépôt du journal, branché sur le jeu", () => {
+  // Le premier chargement transforme tous les fichiers du jeu : près de quatre secondes, plus de
+  // cinq quand toute la suite tourne en même temps. On le fait une fois ici, avec un délai large,
+  // pour que le premier essai ne paie pas ce prix sur ses cinq secondes (il échouait parfois,
+  // 8 décembre 2026). Les essais rechargent ensuite les fichiers, déjà transformés.
+  beforeAll(async () => { await ouvrirLeJeu(fauxStockage(), fauxHote({ connecte: LELIO }), ""); delete globalThis.window; }, 30000);
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-07T16:00:00.000Z")); });
   afterEach(() => { vi.useRealTimers(); delete globalThis.window; });
 
@@ -164,7 +169,7 @@ describe("le dépôt du journal, branché sur le jeu", () => {
     const { progression, depot } = await ouvrirLeJeu(stockage, hote);
     progression.marquerTraverse("air1");                 // avant la réponse de l'hôte : sans nom
     await depot.synchroniser();
-    expect(depot.vue).toEqual({ etat: "depose", compte: "lelio", role: "eleve", joueur: null, question: true });
+    expect(depot.vue).toEqual({ etat: "depose", compte: "lelio", role: "eleve", classe: null, joueur: null, question: true });
     expect(depot.phrase.bouton).toBe("rattacher");
     // Le fait sans nom reste sur l'appareil : on ne sait pas encore à qui il est.
     expect(hote.journaux.lelio ?? []).toEqual([]);
@@ -189,7 +194,7 @@ describe("le dépôt du journal, branché sur le jeu", () => {
 
     await depot.rattacher();
     expect(stockage.pages[CLE_DU_JOUEUR]).toBe("lelio");
-    expect(depot.vue).toEqual({ etat: "depose", compte: "lelio", role: "eleve", joueur: "lelio", question: false });
+    expect(depot.vue).toEqual({ etat: "depose", compte: "lelio", role: "eleve", classe: null, joueur: "lelio", question: false });
     expect(depot.phrase.bouton).toBe("detacher");
     // Chez l'hôte : ses deux faits d'avant, plus celui de cet appareil, à son nom.
     expect(hote.journaux.lelio.map((f) => [f.sur, f.qui])).toEqual([["ep1", "lelio"], ["mol-h2", "lelio"], ["air1", "lelio"]]);
@@ -264,7 +269,7 @@ describe("le dépôt du journal, branché sur le jeu", () => {
     await depot.synchroniser();
     progression.marquerTraverse("air1");
     await depot.synchroniser();
-    expect(depot.vue).toEqual({ etat: "depose", compte: "saul", role: "eleve", joueur: "lelio", question: false });
+    expect(depot.vue).toEqual({ etat: "depose", compte: "saul", role: "eleve", classe: null, joueur: "lelio", question: false });
     expect(depot.phrase.bouton).toBeNull();
     expect(hote.journaux.saul.map((f) => f.sur)).toEqual(["ep1", "air1"]);
     expect(hote.journaux.lelio ?? []).toEqual([]);

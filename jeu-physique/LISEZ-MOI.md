@@ -239,6 +239,9 @@ Depuis le 22 novembre 2026, le jeu s'ouvre sur une carte : une île par ligne d'
 - **L'océan** (1er décembre au soir) : le bouton « Océan » de la barre ouvre un écran à quatre niveaux, les mers, les archipels, les îles, la fiche d'une île. 38 îles y ont leur nom, leurs étapes et leurs cartes ; 22 d'entre elles sont « en préparation » et ne sont pas encore dessinées sur la carte. Les 106 cartes du primaire s'y gagnent en traversant leur étape. Tout est dans `OCEAN.md`.
 - **Les régions et l'archipel « Les Nombres »** (2 décembre) : la carte se range par régions, avec une rangée d'onglets en haut. « Les premières îles » garde les sept îles du jeu. « Les Nombres » montre six îles nouvelles et leurs 47 étapes, toutes « en construction » : on les voit, on lit leur fiche, rien ne s'y joue. La carte dessine alors 115 étapes. Tout est dans `CARTE-MAQUETTE.md`, section 13.
 - **L'archipel « Les Formes »** (2 décembre) : un troisième onglet, trois îles couleur de terre cuite, « Règle et compas », « Le plein et le creux » et « La carte au trésor », et leurs 30 étapes, toutes « en construction ». « La mesure », quatrième île de l'archipel, reste dans « Les premières îles ». Sur un téléphone, la rangée d'onglets glisse et se cale sur l'onglet choisi. La carte dessine donc 145 étapes, dont 57 se jouent. Tout est dans `CARTE-MAQUETTE.md`, section 14.
+- **Les cinq premières étapes de « Les parts du gâteau »** (2 décembre au soir) : les fractions pour le primaire, de « La dernière part » à « Trois quarts de la classe ». Chaque étape suit le même chemin : une scène avec un pari, trois défis dont un piège, la trouvaille, la carte de l'océan gagnée, la porte. C'est le moule des autres îles du primaire. La carte dessine toujours 145 étapes, dont 62 se jouent. Le scénario, les nombres, les sources et les choix sont dans `LIGNE-PARTS.md`.
+- **Toutes les cartes du primaire** (4 décembre) : les 22 îles qui restaient dans l'océan sont dessinées, dans douze régions nouvelles, et les 106 étapes des cartes du primaire se jouent. Cent d'entre elles passent par le moule, un écran commun qui joue une fiche écrite en texte (`MOULE.md`). La carte dessine 374 étapes, dont 162 se jouent. Tout est dans `CARTE-MAQUETTE.md`, section 16.
+- **Les cartes à imprimer** (4 décembre, au soir) : une seconde page, `imprimer-les-cartes.html`, pour le parent. Il choisit une île ; ses cartes se rangent sur une feuille A4 couchée au format du Chimiodex (huit cartes de 70 × 98 mm, la feuille des versos en miroir, traits de coupe), et la fenêtre d'impression du navigateur l'enregistre en PDF. Une île à la fois : chaque jeu garde son unité. La mise en page est dans `src/imprimer/planches.js`, l'écran dans `src/imprimer/ImprimerLesCartes.svelte`. La page parent de l'appli y mène par un lien.
 
 **La mémoire**
 
@@ -1180,6 +1183,7 @@ Propositions de Claude, **à valider par Jérôme** (réglages dans `src/episode
 - **Svelte 5** dessine l'écran, **Vite 8** assemble les fichiers, **Capacitor 8** emballe le tout dans une application Android.
 - **Giac** (le moteur de calcul de Xcas, GPL3) fait les calculs avec unités. Il est embarqué : `public/vendor/giac/giacwasm.js`.
 - **KaTeX** dessine les formules.
+- **MathLive** 0.111.4 (licence MIT, version épinglée) est la case où l'élève écrit une formule, dans « Ma séance » et l'Olympiade, avec un pavé de touches à l'écran (`src/clavier/`, depuis le 10/12/2026). Comme three.js pour la paillasse, il est chargé **seulement** quand une réponse est à taper : un morceau à part de 216 Ko compressés (792 Ko sans compression), que les autres écrans ne téléchargent pas. Ni polices ni sons de plus : il prend les polices de KaTeX, que le jeu déclare déjà pour ses énoncés. Le clavier du téléphone ne s'ouvre pas (le pavé le remplace) ; sur un ordinateur, on tape aussi au clavier (`/` fait une fraction, `sqrt` une racine, `^` une puissance, Entrée passe à la case suivante puis valide). S'il ne se charge pas, l'écran le dit et propose de recharger la page.
 - Rien n'est chargé depuis Internet pendant l'utilisation.
 
 ## Décisions de conception (Jérôme, 17 novembre 2026)
@@ -1313,6 +1317,9 @@ src/carte/                   LA CARTE DE L'ACCUEIL
   dessin.js                  le dessin de la carte (du texte SVG)
   pictos.js                  les pictogrammes, un par étape
   episodes.js                la liste des épisodes, ligne par ligne (titres, résumés)
+  iles/                      les 22 îles nouvelles : résumés et pictogrammes, une île par fichier
+  iles-de-l-ocean.js         ces îles : nom, région, place sur la carte
+  lignes-de-l-ocean.js       leurs lignes, assemblées pour la carte
   carte.test.js              les tests de tout ce dossier (laboratoire.test.js pour l'île du laboratoire,
                              parentheses.test.js pour celle des parenthèses)
 src/ocean/                   L'OCÉAN : les mers, les archipels, les îles, les cartes (voir OCEAN.md)
@@ -1459,6 +1466,18 @@ src/episodes/v5/           l'épisode V5, « Deux ondes au même endroit » (lig
   Battements.svelte          la force du son pendant une seconde
   Accroche, Dispositif, ScenePari, SceneReleves, SceneFleches, SceneFormule,
   Defi, Trouvaille, CarteSouvenir, Porte      une étape par fichier
+src/episodes/parts/        les cinq étapes du primaire de l'île « Les parts du gâteau » (LIGNE-PARTS.md)
+  EpisodeParts1 à 5.svelte   une étape : elle nomme sa scène et ses défis
+  Etape.svelte               les cinq moments d'une étape : scène, défis, trouvaille, carte, porte
+  Scene1 à 5.svelte          la scène de chaque étape : un pari, puis un geste qui tranche
+  Defis1 à 5.svelte          les trois défis de chaque étape, le troisième est un piège
+  CadreDeDefi.svelte         l'habillage commun d'un défi : rang, consigne, verdict, bouton
+  Trouvaille, CarteGagnee, Porte      les trois derniers moments
+  Plat, Disque, Fraction, Coupe, Bande, Partage      les dessins
+  glisser.js                 le geste de glisser, au doigt ou à la souris
+  donnees.js                 tous les textes, les défis, les verdicts
+  histoire.js                l'origine des mots « fraction », « numérateur », « dénominateur », et les sources
+src/lib/parts.js           le calcul des fractions, en nombres entiers
 src/episodes/air1/         l'étape 1 de l'île « Le poids de l'air », « Le verre retourné » (LIGNE-AIR.md)
   EpisodeAir1.svelte         le chef d'orchestre : les sept écrans et le carnet
   donnees.js                 la déclaration du concepteur : le verre, les trois calculs de Giac, les paris
@@ -1543,6 +1562,18 @@ src/episodes/ep1/          l'épisode 1
   Accroche.svelte, Echauffement.svelte, Trouvaille.svelte, CarteSouvenir.svelte, Porte.svelte
                              les étapes qui encadrent les scènes
   histoire.js                l'anecdote, les pastilles étymologiques et leurs sources
+src/clavier/                LE CLAVIER MATHÉMATIQUE (10/12/2026) : là où l'on tape une réponse dans
+                             « Ma séance » et l'Olympiade, au doigt ou au clavier, sans jamais écrire sqrt
+  latex-vers-giac.js         le LaTeX de la case → l'écriture de Giac, ou la raison du refus
+                             (case vide, lettre, illisible) (latex-vers-giac.test.js)
+  touches.js                 les 23 touches du pavé, où vont les flèches, ⌫ bloqué (touches.test.js)
+  mathlive.js                MathLive chargé à la demande, une seule fois (mathlive.test.js)
+  ChampMath.svelte           une case où l'on écrit (un champ MathLive)
+  Pave.svelte                le pavé de touches à l'écran
+  SaisieMath.svelte          la réponse entière : une ou deux cases, le pavé, l'attente, l'échec
+src/olympiade/gabarits.js    les exercices de l'Olympiade et leur correction (jugerDesChamps : les
+                             cases du clavier, traduites, puis jugées par Giac)
+src/seance/                  « Ma séance » : dix exercices de vecteurs choisis par l'engin adaptatif
 public/vendor/giac/        Giac, copié tel quel dans l'application
 android/                   le projet Android, créé par Capacitor
 essai-jour-1/              l'écran d'essai du jour 1, gardé pour mémoire (hors application)
@@ -1646,4 +1677,5 @@ Le code de ce projet est publié sous licence GPL, version 3 ou ultérieure, com
 
 - Giac / Xcas : B. Parisse et R. De Graeve, Institut Fourier, Université Grenoble Alpes. GPL3. Version embarquée : `giac 1.9.0`, fichier `giacwasm.js` de l'archive https://www-fourier.univ-grenoble-alpes.fr/~parisse/giacjs.tar.gz (datée du 22 octobre 2025). Texte de la licence : `LICENCES/Giac-GPL-3.0.txt`.
 - KaTeX : licence MIT, `LICENCES/KaTeX-MIT.txt`.
+- MathLive (le champ où l'on écrit une formule, Arno Gourdol) : licence MIT, version épinglée `0.111.4`, `LICENCES/MathLive-MIT.txt`.
 - Svelte, Vite, Capacitor : licence MIT.

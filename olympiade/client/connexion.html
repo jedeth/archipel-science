@@ -72,6 +72,7 @@
         }
         for (const nom of notes) localStorage.removeItem(nom);
       } catch { /* carnet refusé : tant pis, la carte relira le compte */ }
+      // « / » est le point d'entrée : le serveur y envoie l'élève sur l'Archipel-science (14/12/2026).
       location.href = corps.role === 'parent' ? '/parent' : '/';
     }
 

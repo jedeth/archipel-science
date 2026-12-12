@@ -3,6 +3,9 @@
 Ce document complète `CADRAGE.md` et suit sa matrice. Dernière mise à jour : 11 novembre 2026.
 État : **proposé, pas encore validé**. L'épisode est coupé en deux (règle des dix minutes) : 6a pour la période, 6b pour l'énergie.
 
+> **Note du 07/12/2026** : document remplacé par `EPISODES-6-7.md` ; l'épisode 6 est codé et en ligne. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ---
 
 ## Épisode 6a — Le ressort déguisé

@@ -150,6 +150,26 @@
        Hamilton ». Trois stations. Elles ne sont ni sur la carte ni dans le compte des
        épisodes traversés : c'est un essai de forme (page de calcul, tableur, témoin). -->
   <p class="zone ligne">À l'essai</p>
+  <!-- Le repère (13 décembre 2026) : le mini GeoGebra maison, courbes et vecteurs, calculs exacts par Giac. -->
+  <button class="carte" onclick={() => auChoisir("repere")}>
+    <span class="numero">Le repère · outil</span>
+    <span class="titre">Courbes, points et vecteurs, calculs exacts</span>
+    <span class="resume">Trace f(x), glisse un point sur la courbe, demande les zéros, les extremums, le tableau de variations. Pose A, B et C : le milieu, le centre de gravité, la droite (AB), la somme des vecteurs. Giac répond exactement.</span>
+    <span class="jouer">Ouvrir</span>
+  </button>
+  <!-- L'Olympiade (13 décembre 2026) : une série de dix exercices de vecteurs, corrigés par Giac. -->
+  <button class="carte" onclick={() => auChoisir("olympiade")}>
+    <span class="numero">L'Olympiade · les vecteurs</span>
+    <span class="titre">Une série de dix exercices</span>
+    <span class="resume">Coordonnées, somme, produit par un nombre, milieu, distance, centre de gravité, alignement, parallélogramme. En QCM ou en tapant la réponse ; Giac corrige exactement et nomme l'erreur quand il la connaît.</span>
+    <span class="jouer">S'entraîner</span>
+  </button>
+  <button class="carte" onclick={() => auChoisir("olympiade-fonctions")}>
+    <span class="numero">L'Olympiade · les fonctions</span>
+    <span class="titre">Une série de dix exercices</span>
+    <span class="resume">Image, antécédent, lecture sur la courbe, variations, sommet, parité, signe d'une affine et d'un produit, les cinq fonctions de référence, un modèle. La courbe est dessinée ; Giac corrige.</span>
+    <span class="jouer">S'entraîner</span>
+  </button>
   <button class="carte" onclick={() => auChoisir("a1")}>
     <span class="numero">Station A1 · prototype</span>
     <span class="titre">Le film image par image</span>

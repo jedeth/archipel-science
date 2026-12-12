@@ -1,5 +1,7 @@
 # Vue d'ensemble — le jeu, épisode par épisode
 
+> **Périmé depuis le 07/12/2026.** Ce document décrit l'état du 19/11. La carte d'entrée à jour est `ETAT-DE-LA-PLATEFORME.md`.
+
 Rédigée le 19 novembre 2026 par Claude, à la demande de Jérôme (« j'ai besoin d'avoir une vue d'ensemble dès que possible »). Ce document est une **carte des documents** : il ne remplace aucun d'eux, il dit où chaque chose est écrite et ce qui reste à trancher.
 
 État : l'épisode 3b est **écrit en code** (branche `episode-3b`) ; tout le reste de ce document est **proposition, à valider par Jérôme**. Aucun autre code n'est écrit.

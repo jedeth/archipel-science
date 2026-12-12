@@ -5,8 +5,9 @@
   2026 : les fractions, les nombres relatifs, la proportionnalité, les nombres premiers,
   les puissances, les racines carrées. Quarante-sept étapes en tout.
 
-  AUCUNE DE CES ÉTAPES N'EST ENCORE CODÉE. Elles sont toutes « en construction » (voir
-  chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
+  CINQ DE CES ÉTAPES SE JOUENT : les cinq du primaire de « Les parts du gâteau », depuis
+  le 2 décembre 2026 au soir (src/episodes/parts/). Les 42 autres sont « en construction »
+  (voir chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
 
   D'OÙ VIENNENT LES TEXTES
     - id et titre : ceux de l'océan (src/ocean/catalogue.js). Le nom d'une étape est la
@@ -88,7 +89,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "zero2",
         numero: "Étape 2",
         titre: "Plus froid que froid",
-        resume: "Deux thermomètres dehors, un matin d'hiver. L'un marque −2 °C, l'autre −8 °C. Lequel est à l'endroit le plus froid ? Range les thermomètres du plus froid au plus chaud."
+        resume: "Deux thermomètres dehors, un matin d'hiver. L'un marque −2 °C, l'autre −10 °C. Lequel est à l'endroit le plus froid ? Range les thermomètres du plus froid au plus chaud."
       },
       {
         id: "zero3",
@@ -119,6 +120,18 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 7",
         titre: "Moins par moins",
         resume: "Un film montre un ascenseur qui descend. Passe le film à l'envers : que fait l'ascenseur ? Avec des trajets et des films, cherche le signe d'un produit."
+      },
+      {
+        id: "zero8",
+        numero: "Étape 8",
+        titre: "Entre deux crochets",
+        resume: "Le thermostat accepte toutes les températures de 18 à 22 °C, bornes comprises. Comment écrire d'un coup tous ces nombres, décimales incluses, sans en oublier un ? Deux crochets suffisent, à condition de savoir dans quel sens les tourner."
+      },
+      {
+        id: "zero9",
+        numero: "Étape 9",
+        titre: "La distance, sans le signe",
+        resume: "Sur la droite graduée, −7 et 7 sont tous deux à 7 pas du zéro : la distance ignore le signe. Quels nombres sont à moins de 2 pas de 5 ? Et à moins de 2 pas de −5 ? Cherche une écriture qui dise une distance sans savoir d'avance de quel côté on est."
       }
     ],
   },
@@ -136,7 +149,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "recette2",
         numero: "Étape 2",
         titre: "Le nombre caché",
-        resume: "Au marché, un tableau donne le prix de 2 kg, de 3 kg, de 5 kg de pommes. Un seul nombre suffit pour remplir toute la ligne des prix. Trouve-le."
+        resume: "Au marché, l'ardoise donne le prix de 2 kg, de 3 kg et de 5 kg de pommes. Tu en veux 7 kg, et ce n'est pas écrit. Combien vas-tu payer ? Un seul nombre suffit pour remplir toute la ligne des prix."
       },
       {
         id: "recette3",
@@ -173,6 +186,12 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "La droite qui passe par zéro",
         resume: "Place sur un graphique le prix de 1, 2, 3 et 5 kg de pommes. Les points s'alignent, et la ligne passe par un point bien précis. Cherche pourquoi, et ce que sa pente raconte."
+      },
+      {
+        id: "recette9",
+        numero: "Étape 9",
+        titre: "Le chemin du retour",
+        resume: "Un jean augmente de 25 %, puis le vendeur promet une remise qui ramène au prix de départ. Il propose 25 % : est-ce le bon chiffre ? Trouve par quel nombre on multiplie pour monter, puis par lequel il faut multiplier pour redescendre exactement."
       }
     ],
   },
@@ -238,13 +257,13 @@ export const LIGNES_DES_NOMBRES = [
         id: "geants1",
         numero: "Étape 1",
         titre: "L'échiquier du roi",
-        resume: "Un grain de riz sur la première case, deux sur la deuxième, quatre sur la troisième : on double à chaque case. Parie sur le nombre de grains de la dernière case, puis compte."
+        resume: "Un grain de riz sur la première case, deux sur la deuxième, quatre sur la troisième : on double à chaque case. Combien de grains faut-il pour la 64e, la dernière ? Parie, puis compte."
       },
       {
         id: "geants2",
         numero: "Étape 2",
         titre: "Le petit chiffre en l'air",
-        resume: "2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 : c'est long à écrire, et on se trompe en comptant. Invente une écriture courte, puis découvre celle que tout le monde utilise."
+        resume: "Sur une page de cahier, un 2 de taille normale, avec un petit 5 accroché en haut à droite. Ce n'est pas une faute : c'est un calcul, écrit en raccourci. Combien vaut-il ?"
       },
       {
         id: "geants3",
@@ -256,7 +275,7 @@ export const LIGNES_DES_NOMBRES = [
         id: "geants4",
         numero: "Étape 4",
         titre: "Le voyage du zoom",
-        resume: "Pars de ta main. Recule de dix fois, encore dix fois, encore : la maison, la ville, la Terre. À chaque cran, parie sur ce que tu vas voir."
+        resume: "Colle ton œil sur ta règle : 1 mm entre deux petits traits. Recule : un grand pas, 1 m. Recule encore : 1 km. Combien de millimètres y a-t-il dans 1 km ? Parie, puis monte les marches."
       },
       {
         id: "geants5",
@@ -335,6 +354,12 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "L'escargot",
         resume: "Un triangle rectangle, puis un autre posé sur le premier, puis un autre encore : la figure s'enroule comme une coquille. Avec une règle et une équerre, construis des longueurs qu'aucune graduation ne donne."
+      },
+      {
+        id: "racine9",
+        numero: "Étape 9",
+        titre: "Un tiers n'a pas de virgule",
+        resume: "Un tiers, c'est 0,333… et ça ne s'arrête jamais : aucun nombre à virgule ne vaut exactement un tiers. Pourtant un quart, lui, s'écrit 0,25. Range les nombres en familles emboîtées, des entiers jusqu'à √2 : où chacun s'arrête-t-il ?"
       }
     ],
   },

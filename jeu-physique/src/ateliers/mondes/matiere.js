@@ -1,0 +1,346 @@
+/*
+  LE MONDE DE LA MATIÈRE (10 décembre 2026, pour « Le grand tri » et « Le cœur de l'atome »)
+  =========================================================================================
+  Un monde sans moteur : le premier corps est un CURSEUR (un disque) qu'on traîne, un compteur
+  écrit les mesures en haut à droite. Sept modes, un par étape du collège :
+
+    distillation : le bouton d'une plaque chauffante sous un ballon de vin (ou d'eau salée). La
+                   température monte vers ce que demande la plaque, mais s'arrête au palier de ce
+                   qui bout : 78 °C tant qu'il reste de l'alcool, 100 °C tant qu'il reste de
+                   l'eau. La vapeur se condense dans le tube et coule dans le verre ;
+    saturation   : les grammes de sel (ou de sucre) versés dans 100 mL d'eau ; au-delà de la
+                   solubilité (36 g de sel, 200 g de sucre dans l'eau froide), le reste tombe au
+                   fond. L'eau bouillante dissout à peine plus de sel (39 g), bien plus de sucre ;
+    concentration: les grammes de sucre dans un volume d'eau (0,25 L, 0,5 L ou 1 L) : C = m ÷ V ;
+    masse        : le bicarbonate versé dans le vinaigre, sur une balance. Le gaz formé s'en va
+                   (la balance baisse) ou reste dans un ballon (elle ne bouge pas) : Lavoisier ;
+    air          : les jours qui passent pour un tube retourné sur l'eau, avec de la laine de fer
+                   dedans : elle rouille en prenant le dioxygène, l'eau monte d'un cinquième ;
+    plaque       : les jours qu'une plaque photographique passe dans le noir, sous un sel
+                   d'uranium (ou de cuisine), au soleil ou dans le tiroir : Becquerel, 1896 ;
+    etoile       : la température au cœur d'une étoile (10 millions à 3 milliards de degrés) ;
+                   chaque palier fabrique des noyaux plus lourds. Le Soleil s'arrête au carbone ;
+                   une géante va jusqu'au fer, puis explose.
+
+  La distillation, la balance et l'air ont un état qui vit entre deux images (ce qui a bouilli,
+  le gaz qui s'échappe, la rouille).
+*/
+import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
+
+const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile"];
+const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"] };
+const DEFAUTS = {
+  distillation: { melange: 0, volume: 100 },        // 0 de l'eau salée, 1 du vin à 12 % ; mL dans le ballon
+  saturation: { solute: 1, eau: 20, max: 60 },      // 1 le sel, 2 le sucre ; °C ; g au plus
+  concentration: { volume: 0.5, max: 100 },         // L ; g au plus
+  masse: { ballon: 1, poudre: 5 },                  // 1 fermé par un ballon, 0 ouvert ; g de bicarbonate au plus
+  air: { dedans: 1, jours: 7 },                     // 1 de la laine de fer, 0 rien ; jours au plus
+  plaque: { sel: 1, lumiere: 0, jours: 6 },         // 1 d'uranium, 0 de cuisine ; 1 au soleil, 0 dans le noir ; jours au plus
+  etoile: { etoile: 1 },                            // masses du Soleil (1 le Soleil, 20 une géante)
+};
+const BORNES = { melange: [0, 1], volume: [0.1, 200], solute: [1, 2], eau: [0, 100], max: [10, 500], ballon: [0, 1], poudre: [1, 20], dedans: [0, 1], jours: [1, 30], sel: [0, 1], lumiere: [0, 1], etoile: [0.5, 50] };
+const VALEURS = {
+  melange: [{ nom: "de l'eau salée", valeur: 0 }, { nom: "du vin", valeur: 1 }],
+  solute: [{ nom: "du sel", valeur: 1 }, { nom: "du sucre", valeur: 2 }],
+  eau: [{ nom: "froide", valeur: 20 }, { nom: "bouillante", valeur: 100 }],
+  volume: [{ nom: "0,5 L", valeur: 0.5 }, { nom: "0,25 L", valeur: 0.25 }, { nom: "1 L", valeur: 1 }],
+  ballon: [{ nom: "un ballon", valeur: 1 }, { nom: "rien", valeur: 0 }],
+  dedans: [{ nom: "laine de fer", valeur: 1 }, { nom: "rien", valeur: 0 }],
+  sel: [{ nom: "d'uranium", valeur: 1 }, { nom: "de cuisine", valeur: 0 }],
+  lumiere: [{ nom: "dans le noir", valeur: 0 }, { nom: "au soleil", valeur: 1 }],
+  etoile: [{ nom: "le Soleil", valeur: 1 }, { nom: "une géante", valeur: 20 }],
+};
+const MESURABLES = { distillation: ["recueilli", "degre", "temperature"], saturation: ["depot", "dissous", "ajoute"], concentration: ["concentration", "masse"],
+  masse: ["balance", "gaz", "verse"], air: ["montee", "oxygene"], plaque: ["noirci"], etoile: ["temperature", "paliers"] };
+
+// ---- Les calculs ----------------------------------------------------------------------
+// La distillation : 100 mL de vin, 12 mL d'alcool ; l'alcool bout à 78 °C, l'eau à 100 °C.
+export const BOUT = { alcool: 78, eau: 100 };
+export const temperatureDemandee = (s) => 20 + 100 * Math.min(1, Math.max(0, s));
+export function pasDeDistillation(etat, s, r, h) {
+  const demandee = temperatureDemandee(s);
+  // Le palier : on ne dépasse pas l'ébullition de ce qui reste à faire bouillir.
+  const palier = etat.alcool > 0.01 ? BOUT.alcool : etat.eau > 0.01 ? BOUT.eau : 300;
+  const vise = Math.min(demandee, palier);
+  etat.temperature += (vise - etat.temperature) * (1 - Math.exp(-h / 1));
+  // Ce qui bout : d'autant plus vite que la plaque demande plus que le palier.
+  const exces = Math.max(0, demandee - palier) / 20;
+  if (etat.temperature >= palier - 0.5 && exces > 0) {
+    const debit = Math.min(1, exces) * 1.5 * h;    // mL par pas : 1,5 mL par seconde au plus
+    if (palier === BOUT.alcool) { const a = Math.min(etat.alcool, debit); etat.alcool -= a; etat.recueilliAlcool += a; const e = Math.min(etat.eau, 0.1 * a); etat.eau -= e; etat.recueilliEau += e; }
+    else if (palier === BOUT.eau) { const e = Math.min(etat.eau, debit); etat.eau -= e; etat.recueilliEau += e; }
+  }
+  return etat;
+}
+// La saturation : la solubilité, en grammes pour 100 mL d'eau, selon le soluté et la température.
+export function solubilite(solute, eau) {
+  const t = (Math.min(100, Math.max(20, eau)) - 20) / 80;
+  return solute === 2 ? 200 + 280 * t : 36 + 3 * t;      // le sucre : 200 g à 20 °C… 480 à 100 ; le sel : 36… 39
+}
+// La balance : 200 g de flacon, 60 g de vinaigre, la poudre ; 84 g de bicarbonate donnent 44 g de gaz.
+export const MASSE_DE_DEPART = 260;
+export const GAZ_PAR_GRAMME = 44 / 84;
+// L'air : la laine de fer prend le dioxygène (21 % de l'air) en quelques jours.
+export const DIOXYGENE = 21;
+export const consomme = (jours, dedans) => (dedans > 0 ? DIOXYGENE * (1 - Math.exp(-jours / 1.2)) : 0);
+// La plaque : elle noircit sous l'uranium, au soleil comme dans le noir.
+export const noircissement = (jours, sel) => (sel > 0 ? 100 * (1 - Math.exp(-jours / 2)) : 0);
+// Les étoiles : les paliers de la fusion, en millions de degrés.
+export const PALIERS = [
+  { t: 15, fabrique: "de l'hélium", depuis: "l'hydrogène", teinte: "#f6d365" },
+  { t: 100, fabrique: "du carbone et de l'oxygène", depuis: "l'hélium", teinte: "#f4a261" },
+  { t: 600, fabrique: "du néon et du magnésium", depuis: "le carbone", teinte: "#e76f51" },
+  { t: 1500, fabrique: "du silicium et du soufre", depuis: "l'oxygène", teinte: "#9d4edd" },
+  { t: 3000, fabrique: "du fer", depuis: "le silicium", teinte: "#6c757d" },
+];
+const T_MIN = 10, T_MAX = 3000;
+export const sDeLaTemperature = (millions) => Math.log(millions / T_MIN) / Math.log(T_MAX / T_MIN);
+const temperatureDeS = (s) => T_MIN * Math.pow(T_MAX / T_MIN, Math.min(1, Math.max(0, s)));
+// Le Soleil n'ira jamais plus chaud que 100 millions de degrés : il s'arrête au carbone.
+export const plafondDeLEtoile = (etoile) => (etoile >= 8 ? 1 : sDeLaTemperature(100));
+
+function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
+
+function mesures(r, mode, s, etat = {}) {
+  if (mode === "distillation") {
+    const T = etat.temperature ?? 20, rA = etat.recueilliAlcool ?? 0, rE = etat.recueilliEau ?? 0, recueilli = rA + rE;
+    const degre = recueilli > 0 ? (100 * rA) / recueilli : 0, vin = r.melange > 0;
+    const bout = T >= BOUT.alcool - 0.5 && (etat.alcool ?? 0) > 0.01 && temperatureDemandee(s) > BOUT.alcool ? "l'alcool" : T >= BOUT.eau - 0.5 && temperatureDemandee(s) > BOUT.eau ? "l'eau" : "rien";
+    return { temperature: T, recueilli, degre, bout, jauge: { valeur: T, min: 0, max: 120, unite: "°C" },
+      lignes: ["la plaque : " + nombre(100 * s) + " %", "température : " + nombre(T) + " °C", "ce qui bout : " + bout,
+        "recueilli : " + nombre(recueilli, 1) + " mL" + (recueilli > 0.05 ? (vin ? ", à " + nombre(degre) + " % d'alcool" : ", sans sel") : "")] };
+  }
+  if (mode === "saturation") {
+    const ajoute = Math.round(s * r.max), sol = solubilite(r.solute, r.eau), dissous = Math.min(ajoute, sol), depot = ajoute - dissous;
+    const nom = r.solute === 2 ? "sucre" : "sel";
+    return { ajoute, dissous, depot, solubilite: sol, jauge: null,
+      lignes: ["versé : " + ajoute + " g de " + nom, "dissous : " + nombre(dissous) + " g", depot > 0 ? "au fond : " + nombre(depot) + " g : c'est saturé" : "tout est dissous"] };
+  }
+  if (mode === "concentration") {
+    const masse = Math.round(s * r.max), concentration = masse / r.volume;
+    const gout = concentration < 1 ? "de l'eau" : concentration < 40 ? "à peine sucré" : concentration < 150 ? "sucré comme un soda" : "un sirop";
+    return { masse, concentration, jauge: null, lignes: ["sucre : " + masse + " g", "volume : " + nombre(r.volume, r.volume < 1 ? 2 : 0).replace(/0$/, "").replace(/,$/, "") + " L", "concentration : " + nombre(concentration) + " g/L", "au goût : " + gout] };
+  }
+  if (mode === "masse") {
+    const verse = Math.round(s * r.poudre * 10) / 10, gaz = etat.gaz ?? verse * GAZ_PAR_GRAMME, parti = r.ballon > 0 ? 0 : (etat.parti ?? gaz);
+    const balance = MASSE_DE_DEPART + r.poudre - parti;
+    return { verse, gaz, balance, jauge: null, lignes: ["bicarbonate versé : " + nombre(verse, 1) + " g", "gaz formé : " + nombre(gaz, 1) + " g", "la balance : " + nombre(balance, 1) + " g"] };
+  }
+  if (mode === "air") {
+    const jours = Math.round(s * r.jours * 2) / 2, montee = consomme(jours, r.dedans), oxygene = DIOXYGENE - montee;
+    return { jours, montee, oxygene, jauge: null, lignes: ["jours : " + nombre(jours, jours % 1 ? 1 : 0), "l'eau est montée de " + nombre(montee) + " %", "le dioxygène restant : " + nombre(oxygene) + " %"] };
+  }
+  if (mode === "plaque") {
+    const jours = Math.round(s * r.jours * 2) / 2, noirci = noircissement(jours, r.sel);
+    return { jours, noirci, jauge: null, lignes: ["jours dans le tiroir : " + nombre(jours, jours % 1 ? 1 : 0), "sel " + (r.sel > 0 ? "d'uranium" : "de cuisine") + (r.lumiere > 0 ? ", au soleil" : ", dans le noir"), "la plaque : noircie à " + nombre(noirci) + " %"] };
+  }
+  // etoile
+  const temperature = temperatureDeS(s), atteints = PALIERS.filter((p) => temperature >= p.t * 0.999), dernier = atteints[atteints.length - 1];
+  const explose = r.etoile >= 8 && temperature >= T_MAX * 0.999;
+  const t = temperature >= 1000 ? nombre(temperature / 1000, 1) + " milliards de °C" : nombre(temperature) + " millions de °C";
+  return { temperature, paliers: atteints.length, explose, jauge: null,
+    lignes: ["au cœur : " + t, dernier ? "on y fabrique " + dernier.fabrique : "trop froid : rien ne fusionne", explose ? "puis l'étoile explose : supernova" : r.etoile >= 8 ? "une géante, vingt fois le Soleil" : s >= plafondDeLEtoile(r.etoile) - 1e-9 ? "le Soleil ne chauffera pas plus" : "le Soleil"] };
+}
+
+function geometrie(r, mode) {
+  if (mode === "distillation" || mode === "concentration" || mode === "saturation" || mode === "masse") return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
+  return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
+}
+function ajuster(r, mode, s) {
+  if (mode === "saturation") return auCran(s, r.max / 2);
+  if (mode === "concentration") return auCran(s, r.max / 5);
+  if (mode === "masse") return auCran(s, r.poudre * 2);
+  if (mode === "air" || mode === "plaque") return auCran(s, r.jours * 2);
+  if (mode === "etoile") return Math.min(s, plafondDeLEtoile(r.etoile));
+  return s;
+}
+function etatDeDepart(r, mode) {
+  if (mode === "distillation") return { temperature: 20, alcool: r.melange > 0 ? 0.12 * r.volume : 0, eau: r.melange > 0 ? 0.88 * r.volume : r.volume, recueilliAlcool: 0, recueilliEau: 0 };
+  if (mode === "masse") return { gaz: 0, parti: 0 };
+  return {};
+}
+function avancer(etat, dt, { r, mode, s }) {
+  const h = dt / 1000;
+  etat.temps = (etat.temps ?? 0) + h;
+  if (mode === "distillation") pasDeDistillation(etat, s, r, h);
+  if (mode === "masse") {
+    // Le gaz se forme en une seconde environ ; ouvert, il s'échappe une demi-seconde plus tard.
+    const vise = Math.round(s * r.poudre * 10) / 10 * GAZ_PAR_GRAMME;
+    etat.gaz += (Math.max(etat.gaz, vise) - etat.gaz) * (1 - Math.exp(-h / 0.4));
+    etat.parti += (etat.gaz - etat.parti) * (1 - Math.exp(-h / 0.6));
+  }
+}
+
+// ---- Le dessin ------------------------------------------------------------------------
+function glissiere(ctx, g, s, etiquettes, accent, plafond = 1) {
+  const { depart: a, fin: b } = g;
+  ctx.save();
+  ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 8; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  if (plafond < 1) { ctx.strokeStyle = "#efe9dc"; ctx.setLineDash([3, 4]); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(a.x + plafond * (b.x - a.x), a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.strokeStyle = accent; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + s * (b.x - a.x), a.y); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+  for (const [t, texte] of etiquettes) { const x = a.x + t * (b.x - a.x); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, a.y + 7); ctx.lineTo(x, a.y + 12); ctx.stroke(); ctx.fillText(texte, x, a.y + 23); }
+  const x = a.x + s * (b.x - a.x);
+  ctx.fillStyle = accent; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, a.y, 11, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function becher(ctx, x, haut, largeur, hauteur, niveau, teinte) {
+  ctx.save();
+  if (niveau > 0) { ctx.fillStyle = teinte; ctx.fillRect(x + 2, haut + hauteur * (1 - niveau), largeur - 4, hauteur * niveau - 2); }
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(x - 4, haut); ctx.lineTo(x, haut + 4); ctx.lineTo(x, haut + hauteur); ctx.lineTo(x + largeur, haut + hauteur); ctx.lineTo(x + largeur, haut); ctx.stroke();
+  ctx.restore();
+}
+function dessinerLaDistillation(ctx, g, m, o) {
+  const r = o.r, etat = o.etat, vin = r.melange > 0;
+  const reste = ((etat.alcool ?? 0) + (etat.eau ?? 0)) / r.volume;
+  // Le ballon et son liquide, la plaque, le thermomètre.
+  const bx = 76, by = 150, R = 36;
+  ctx.save();
+  ctx.fillStyle = "#e9e4d8"; ctx.fillRect(30, 196, 92, 14); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.strokeRect(30, 196, 92, 14);
+  const chaleur = Math.min(1, Math.max(0, (temperatureDemandee(o.s) - 20) / 100));
+  if (chaleur > 0.02) { ctx.fillStyle = `rgba(230, 81, 0, ${0.25 + 0.6 * chaleur})`; ctx.fillRect(40, 192, 72, 4); }
+  ctx.beginPath(); ctx.arc(bx, by, R, 0, 2 * Math.PI); ctx.save(); ctx.clip();
+  const surface = by + R - 2 * R * Math.min(0.75, 0.7 * reste);
+  ctx.fillStyle = vin ? "#8c1c3a" : "#a9d8ea"; ctx.fillRect(bx - R, surface, 2 * R, by + R - surface);
+  if (m.bout !== "rien") { ctx.fillStyle = "rgba(255, 255, 255, 0.8)"; for (let k = 0; k < 6; k++) { const t = ((etat.temps ?? 0) * 1.5 + k / 6) % 1; ctx.beginPath(); ctx.arc(bx - 20 + k * 8, by + R - 6 - t * (by + R - surface - 6), 2.2, 0, 2 * Math.PI); ctx.fill(); } }
+  if (!vin && reste < 0.15) { ctx.fillStyle = "#ffffff"; ctx.fillRect(bx - 18, by + R - 8, 36, 8); }
+  ctx.restore();
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(bx, by, R, -Math.PI / 2 + 0.25, 3 * Math.PI / 2 - 0.25); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx - 9, by - R + 1); ctx.lineTo(bx - 9, 84); ctx.moveTo(bx + 9, by - R + 1); ctx.lineTo(bx + 9, 96); ctx.stroke();
+  // Le réfrigérant : un tube qui descend vers le verre, entouré d'eau froide.
+  ctx.fillStyle = "rgba(169, 216, 234, 0.5)"; ctx.beginPath(); ctx.moveTo(bx + 9, 92); ctx.lineTo(236, 142); ctx.lineTo(236, 160); ctx.lineTo(bx + 9, 110); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 9, 96); ctx.lineTo(244, 150); ctx.moveTo(bx + 9, 84); ctx.lineTo(bx - 9, 84); ctx.stroke();
+  ctx.restore();
+  texteAuHalo(ctx, "le réfrigérant", 166, 108, { taille: 11, teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, vin ? "du vin" : "de l'eau salée", bx, 228, { taille: 11, teinte: ENCRE_DOUCE });
+  // La goutte qui tombe, le verre qui se remplit.
+  const recueilli = m.recueilli;
+  if (m.bout !== "rien") { const t = ((etat.temps ?? 0) * 2) % 1; ctx.save(); ctx.fillStyle = vin && m.bout === "l'alcool" ? "#f3eccd" : "#a9d8ea"; ctx.beginPath(); ctx.arc(246, 154 + 30 * t, 3, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+  becher(ctx, 226, 176, 40, 50, Math.min(1, recueilli / 40), vin ? (m.degre > 60 ? "#f3eccd" : "#d9c3b0") : "#a9d8ea");
+  texteAuHalo(ctx, "le verre", 246, 240 - 4, { taille: 11, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, [[0, "éteinte"], [0.58, "78 °C"], [0.8, "100 °C"], [1, "à fond"]], o.accent);
+  o.outils.jauge(ctx, m.jauge);
+}
+function dessinerLaSaturation(ctx, g, m, o) {
+  const r = o.r, sucre = r.solute === 2, chaude = r.eau >= 60;
+  becher(ctx, 110, 96, 100, 110, 0.82, chaude ? "rgba(169, 216, 234, 0.9)" : "rgba(169, 216, 234, 0.7)");
+  if (chaude) { ctx.save(); ctx.strokeStyle = "#c9c4b8"; ctx.lineWidth = 2; for (const d of [-20, 0, 20]) { ctx.beginPath(); ctx.moveTo(160 + d, 90); ctx.quadraticCurveTo(166 + d, 78, 160 + d, 66); ctx.stroke(); } ctx.restore(); }
+  // Le dépôt au fond : un tas d'autant plus haut qu'il en reste.
+  if (m.depot > 0) {
+    const h = Math.min(30, 3 + m.depot * 0.9);
+    ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(116, 204); ctx.quadraticCurveTo(160, 204 - 2 * h, 204, 204); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let k = 0; k < 14; k++) { ctx.fillStyle = "#d9d5cb"; ctx.fillRect(124 + ((k * 37) % 72), 200 - ((k * 13) % Math.max(2, h)), 2.5, 2.5); }
+    ctx.restore();
+  }
+  // La cuillère au-dessus.
+  ctx.save(); ctx.strokeStyle = "#8d8d8d"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(36, 56); ctx.lineTo(102, 84); ctx.stroke();
+  ctx.fillStyle = "#c9c4b8"; ctx.beginPath(); ctx.ellipse(112, 88, 12, 7, 0.4, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  texteAuHalo(ctx, "100 mL d'eau " + (chaude ? "bouillante" : "froide"), 160, 226, { taille: 11, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, [[0, "0 g"], [1 / 3, "20 g"], [2 / 3, "40 g"], [1, "60 g"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? (sucre ? "le sucre" : "le sel"), 40, 238, { taille: 11, alignement: "left" });
+}
+function dessinerLaConcentration(ctx, g, m, o) {
+  const r = o.r, hauteur = 40 + 120 * Math.min(1, r.volume), alpha = Math.min(0.95, 0.08 + m.concentration / 350);
+  becher(ctx, 120, 206 - hauteur - 8, 80, hauteur + 8, hauteur / (hauteur + 8), `rgba(196, 120, 40, ${alpha})`);
+  texteAuHalo(ctx, nombre(r.volume, 2).replace(/0$/, "").replace(/,$/, "") + " L d'eau", 160, 226, { taille: 11, teinte: ENCRE_DOUCE });
+  // Les morceaux de sucre posés à côté, un par 5 g.
+  const n = Math.round(m.masse / 5);
+  ctx.save(); for (let k = 0; k < n; k++) { const x = 22 + (k % 4) * 20, y = 190 - Math.floor(k / 4) * 16; ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.fillRect(x, y, 15, 12); ctx.strokeRect(x, y, 15, 12); } ctx.restore();
+  if (n > 0) texteAuHalo(ctx, "un morceau : 5 g", 60, 210, { taille: 10, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, [[0, "0 g"], [0.25, "25 g"], [0.5, "50 g"], [0.75, "75 g"], [1, "100 g"]], o.accent);
+}
+function dessinerLaBalance(ctx, g, m, o) {
+  const r = o.r, etat = o.etat;
+  // La balance et son écran.
+  ctx.save(); ctx.fillStyle = "#e9e4d8"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(70, 196, 180, 26, 6); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.fillRect(130, 201, 60, 16); ctx.fillStyle = "#9be7a8"; ctx.font = "bold 12px ui-monospace, monospace"; ctx.textAlign = "center"; ctx.fillText(nombre(m.balance, 1) + " g", 160, 213); ctx.restore();
+  // Le flacon, le vinaigre, la mousse ; le ballon qui gonfle, ou le gaz qui s'en va.
+  const fx = 160, haut = 112;
+  ctx.save(); ctx.fillStyle = "rgba(246, 240, 214, 0.9)"; ctx.fillRect(fx - 28, 160, 56, 34);
+  if (m.gaz > 0.05 && m.gaz < 0.98 * m.verse * GAZ_PAR_GRAMME + 0.05) { ctx.fillStyle = "rgba(255, 255, 255, 0.9)"; for (let k = 0; k < 8; k++) { ctx.beginPath(); ctx.arc(fx - 22 + k * 6, 158 - ((k * 7) % 9), 4, 0, 2 * Math.PI); ctx.fill(); } }
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(fx - 9, haut); ctx.lineTo(fx - 9, 140); ctx.lineTo(fx - 30, 156); ctx.lineTo(fx - 30, 194); ctx.lineTo(fx + 30, 194); ctx.lineTo(fx + 30, 156); ctx.lineTo(fx + 9, 140); ctx.lineTo(fx + 9, haut); ctx.stroke();
+  if (r.ballon > 0) {
+    const R = 10 + 22 * Math.sqrt(Math.min(1, (etat.gaz ?? 0) / (r.poudre * GAZ_PAR_GRAMME)));
+    ctx.fillStyle = "rgba(209, 73, 91, 0.85)"; ctx.beginPath(); ctx.ellipse(fx, haut - R + 4, R * 0.9, R, 0, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    texteAuHalo(ctx, "le ballon", fx + 44, haut - 20, { taille: 11, teinte: ENCRE_DOUCE, alignement: "left" });
+  } else if ((etat.gaz ?? 0) - (etat.parti ?? 0) > 0.02 || m.gaz > 0.05) {
+    ctx.strokeStyle = "#c9c4b8"; ctx.lineWidth = 2; for (const d of [-8, 0, 8]) { const t = ((etat.temps ?? 0) * 0.8 + d / 30) % 1; ctx.beginPath(); ctx.moveTo(fx + d, haut - 4 - 40 * t); ctx.quadraticCurveTo(fx + d + 6, haut - 14 - 40 * t, fx + d, haut - 24 - 40 * t); ctx.stroke(); }
+    texteAuHalo(ctx, "le gaz s'en va", fx + 30, haut - 30, { taille: 11, teinte: ENCRE_DOUCE, alignement: "left" });
+  }
+  ctx.restore();
+  texteAuHalo(ctx, "du vinaigre", fx - 40, 180, { taille: 11, teinte: ENCRE_DOUCE, alignement: "right" });
+  glissiere(ctx, g, o.s, [[0, "0 g"], [0.5, nombre(r.poudre / 2, 1) + " g"], [1, nombre(r.poudre) + " g"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "le bicarbonate", 40, 238, { taille: 11, alignement: "left" });
+}
+function dessinerLAir(ctx, g, m, o) {
+  const r = o.r, x0 = 128, x1 = 192, haut = 70, bas = 214;
+  // La cuve d'eau, le tube retourné, l'eau qui monte dedans.
+  ctx.save(); ctx.fillStyle = "rgba(169, 216, 234, 0.7)"; ctx.fillRect(60, 190, 200, 34); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(60, 168); ctx.lineTo(60, 224); ctx.lineTo(260, 224); ctx.lineTo(260, 168); ctx.stroke();
+  const niveau = 190 - (190 - haut) * (m.montee / 100);
+  ctx.fillStyle = "rgba(169, 216, 234, 0.9)"; ctx.fillRect(x0 + 2, niveau, x1 - x0 - 4, bas - niveau);
+  // Les molécules d'air au-dessus de l'eau : diazote en bleu, dioxygène en rouge, qui disparaît.
+  const nO2 = Math.round(10 * m.oxygene / DIOXYGENE);
+  const places = Array.from({ length: 50 }, (_, k) => ({ x: x0 + 8 + ((k * 37) % 48), y: haut + 8 + ((k * 53) % Math.max(10, niveau - haut - 14)) }));
+  places.forEach((p, k) => { const o2 = k % 5 === 2 && Math.floor(k / 5) < nO2, argon = k === 49; if (k % 5 === 2 && !o2) return; ctx.fillStyle = argon ? "#9aa0a6" : o2 ? COULEURS.rouge : "#4a90d9"; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI); ctx.fill(); });
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, bas); ctx.lineTo(x0, haut + 10); ctx.quadraticCurveTo(x0, haut, (x0 + x1) / 2, haut); ctx.quadraticCurveTo(x1, haut, x1, haut + 10); ctx.lineTo(x1, bas); ctx.stroke();
+  // La laine de fer, coincée en haut du tube, qui rouille.
+  if (r.dedans > 0) { const rouille = m.montee / DIOXYGENE; ctx.strokeStyle = `rgb(${Math.round(120 + 70 * rouille)}, ${Math.round(120 - 40 * rouille)}, ${Math.round(125 - 85 * rouille)})`; ctx.lineWidth = 1.5; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(160, haut + 14, 22 - k * 2, 6 + (k % 3), k * 0.5, 0, 2 * Math.PI); ctx.stroke(); } }
+  // Le cinquième, marqué sur le tube.
+  const cinquieme = 190 - (190 - haut) * 0.21; ctx.strokeStyle = COULEURS.rouge; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x1 + 4, cinquieme); ctx.lineTo(x1 + 24, cinquieme); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  texteAuHalo(ctx, "un cinquième", x1 + 28, cinquieme + 4, { taille: 11, teinte: COULEURS.rouge, alignement: "left" });
+  texteAuHalo(ctx, "diazote", 40, 110, { taille: 11, teinte: "#4a90d9", alignement: "left" }); texteAuHalo(ctx, "dioxygène", 40, 126, { taille: 11, teinte: COULEURS.rouge, alignement: "left" }); texteAuHalo(ctx, "argon", 40, 142, { taille: 11, teinte: "#7b8087", alignement: "left" });
+  glissiere(ctx, g, o.s, [[0, "0"], [3 / 7, "3 j"], [1, "7 jours"]], o.accent);
+}
+function dessinerLaPlaque(ctx, g, m, o) {
+  const r = o.r;
+  // Le tiroir (ou le soleil), la plaque enveloppée de papier noir, le sel et la croix de cuivre posés dessus.
+  if (r.lumiere > 0) { ctx.save(); ctx.fillStyle = COULEURS.jaune; ctx.beginPath(); ctx.arc(46, 80, 18, 0, 2 * Math.PI); ctx.fill(); ctx.restore(); }
+  else { ctx.save(); ctx.fillStyle = "#3b3530"; ctx.fillRect(20, 96, 120, 100); ctx.fillStyle = "#5a514a"; ctx.fillRect(20, 96, 120, 10); ctx.restore(); texteAuHalo(ctx, "le tiroir", 80, 214, { taille: 11, teinte: ENCRE_DOUCE }); }
+  ctx.save(); ctx.fillStyle = "#1f2430"; ctx.fillRect(36, 120, 88, 62);
+  ctx.fillStyle = r.sel > 0 ? "#e8d85a" : "#ffffff"; ctx.beginPath(); ctx.ellipse(80, 150, 28, 16, 0, 0, 2 * Math.PI); ctx.fill();
+  ctx.fillStyle = "#c8793a"; ctx.fillRect(74, 136, 12, 28); ctx.fillRect(66, 144, 28, 12);
+  ctx.restore();
+  // La plaque développée, à droite : noircie partout sauf sous la croix.
+  const n = m.noirci / 100;
+  ctx.save(); ctx.fillStyle = "#f2efe8"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.fillRect(176, 100, 110, 90); ctx.strokeRect(176, 100, 110, 90);
+  if (n > 0) {
+    const tache = ctx.createRadialGradient(231, 145, 4, 231, 145, 44); tache.addColorStop(0, `rgba(20, 20, 24, ${0.95 * n})`); tache.addColorStop(1, `rgba(20, 20, 24, ${0.15 * n})`);
+    ctx.fillStyle = tache; ctx.beginPath(); ctx.ellipse(231, 145, 44, 30, 0, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = `rgba(242, 239, 232, ${Math.min(1, 1.2 * n)})`; ctx.fillRect(225, 128, 12, 34); ctx.fillRect(214, 139, 34, 12);
+  }
+  ctx.restore();
+  texteAuHalo(ctx, "la plaque, développée", 231, 208, { taille: 11, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, [[0, "0"], [1 / 3, "2 j"], [2 / 3, "4 j"], [1, "6 jours"]], o.accent);
+}
+function dessinerLEtoile(ctx, g, m, o) {
+  const r = o.r, cx = 112, cy = 140;
+  ctx.save(); ctx.fillStyle = "#14182a"; ctx.fillRect(0, 70, o.LARGEUR, 160); ctx.restore();
+  // Les couches de l'étoile, comme un oignon : chaque palier atteint ajoute la sienne au cœur.
+  const geante = r.etoile >= 8, Rmax = geante ? 70 : 46;
+  ctx.save();
+  ctx.fillStyle = "#ffe08a"; ctx.beginPath(); ctx.arc(cx, cy, Rmax, 0, 2 * Math.PI); ctx.fill();
+  PALIERS.slice(0, m.paliers).forEach((p, k) => { ctx.fillStyle = p.teinte; ctx.beginPath(); ctx.arc(cx, cy, Rmax * (1 - (k + 1) / (PALIERS.length + 1)), 0, 2 * Math.PI); ctx.fill(); });
+  if (m.explose) { ctx.strokeStyle = "rgba(255, 240, 200, 0.9)"; ctx.lineWidth = 2; for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; ctx.beginPath(); ctx.moveTo(cx + (Rmax + 4) * Math.cos(a), cy + (Rmax + 4) * Math.sin(a)); ctx.lineTo(cx + (Rmax + 24) * Math.cos(a), cy + (Rmax + 24) * Math.sin(a)); ctx.stroke(); } }
+  ctx.restore();
+  // La légende des couches.
+  const noms = ["hydrogène", "hélium", "carbone, oxygène", "néon, magnésium", "silicium, soufre", "fer"];
+  const teintes = ["#ffe08a", ...PALIERS.map((p) => p.teinte)];
+  noms.slice(0, m.paliers + 1).forEach((nom, k) => { ctx.save(); ctx.fillStyle = teintes[k]; ctx.fillRect(198, 86 + k * 20, 12, 12); ctx.restore(); texteAuHalo(ctx, nom, 214, 96 + k * 20, { taille: 10, teinte: "#e8ecf8", halo: "#14182a", alignement: "left" }); });
+  texteAuHalo(ctx, geante ? "une géante" : "le Soleil", cx, 222, { taille: 11, teinte: "#e8ecf8", halo: "#14182a" });
+  glissiere(ctx, g, o.s, [[0, "10 M"], [sDeLaTemperature(100), "100 M"], [sDeLaTemperature(1000), "1 Md"], [1, "3 Md °C"]], o.accent, plafondDeLEtoile(r.etoile));
+}
+function dessiner(ctx, g, m, o) {
+  ({ distillation: dessinerLaDistillation, saturation: dessinerLaSaturation, concentration: dessinerLaConcentration, masse: dessinerLaBalance, air: dessinerLAir, plaque: dessinerLaPlaque, etoile: dessinerLEtoile })[o.mode](ctx, g, m, o);
+  o.outils.ecrireLesLignes(ctx, m.lignes);
+}
+
+export const MATIERE = {
+  monde: "matiere", nom: "le monde de la matière",
+  refaire: ["melange"],          // changer ce qu'il y a dans le ballon remet tout à neuf
+  modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
+  regler: reglages, mesures, geometrie, ajuster, avancer, dessiner, etatDeDepart,
+};

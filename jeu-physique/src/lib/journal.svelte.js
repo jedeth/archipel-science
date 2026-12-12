@@ -34,7 +34,7 @@
 import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
-  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise,
+  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDeLaReprise,
   faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
@@ -134,6 +134,11 @@ export const journal = {
   // Le joueur gagne une carte du Chimiodex.
   noterUneCarteGagnee(carte) {
     ajouter((dejaNotes, contexte) => faitsDUneCarteGagnee(dejaNotes, carte, contexte));
+  },
+
+  // Le joueur finit une série de l'Olympiade (14 décembre 2026).
+  noterUneSerie(domaine, justes, total) {
+    ajouter((dejaNotes, contexte) => faitsDUneSerie(dejaNotes, domaine, justes, total, contexte));
   },
 
   // Le joueur appuie sur « Tout effacer ».

@@ -12,7 +12,7 @@
        qui remplit les éléments repérés par leur id. -->
   <header class="entete">
     <h1>Page parent</h1>
-    <p class="compte"><span id="compte-nom"></span><span><a href="/">Jouer</a> · <button type="button" id="deconnexion">Se déconnecter</button></span></p>
+    <p class="compte"><span id="compte-nom"></span><span><a href="/jeu-physique/?retour=/exercices">Jouer</a> · <button type="button" id="deconnexion">Se déconnecter</button></span></p>
     <nav id="onglets-eleves" class="onglets" aria-label="Enfants"></nav>
   </header>
 
@@ -33,15 +33,34 @@
       <a id="voir-ecran" class="bouton-lien" href="/">Voir son écran</a>
     </section>
 
+    <!-- « Ma séance » (tranche E4, 11/12/2026) : les vecteurs que l'enfant travaille dans le jeu,
+         l'état de chaque compétence, ses erreurs et la façon de répondre que l'engin vise.
+         Écrite par rendreSeance (parent.js), avec les calculs de suivi.js. -->
+    <section id="seance" hidden>
+      <h2>Ma séance — les vecteurs</h2>
+      <p class="note">États, erreurs, temps et courbes portent sur les 200 derniers exercices : une acquisition plus ancienne n’est plus datée. « Tout réinitialiser » les remet à zéro.</p>
+      <p id="seance-bilan"></p>
+      <div id="seance-competences" class="niveau" hidden></div>
+    </section>
+
     <section id="suivi" hidden>
       <h2>Suivi</h2>
-      <p class="note">Erreurs, temps et courbes portent sur les 200 derniers exercices.</p>
+      <p class="note">États, erreurs, temps et courbes portent sur les 200 derniers exercices : une acquisition plus ancienne n’est plus datée. Une compétence réinitialisée repart de zéro.</p>
       <div id="niveaux"></div>
     </section>
 
     <section id="sessions" hidden>
       <h2>Dernières sessions</h2>
       <ol id="liste-sessions" class="sessions"></ol>
+    </section>
+
+    <!-- Les cartes à imprimer (4 décembre 2026) : elles ne dépendent d'aucun enfant, la
+         section est donc toujours visible. La page vit dans le jeu, servi sous
+         /jeu-physique/ : voir jeu-physique/src/imprimer/planches.js. -->
+    <section id="cartes-a-imprimer">
+      <h2>Cartes à imprimer</h2>
+      <p class="note">Les cartes du jeu de sciences, une île à la fois, au format du Chimiodex : huit cartes de 70 × 98 mm par feuille A4, la feuille des versos en miroir. On choisit l’île, puis on l’enregistre en PDF.</p>
+      <p><a href="/jeu-physique/imprimer-les-cartes.html" target="_blank" rel="noopener">Ouvrir les cartes à imprimer</a></p>
     </section>
 
     <!-- Le jeu de sciences (chantier 3) : ce que le jeu a déposé dans le compte de l'enfant. -->

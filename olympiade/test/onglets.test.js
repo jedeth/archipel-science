@@ -43,7 +43,7 @@ test('l’écran Jeu de sciences mène au jeu avec une adresse de retour du mêm
   const debut = page.indexOf('<section id="ecran-sciences"');
   const ecran = page.slice(debut, page.indexOf('</section>', debut));
   const liens = [...ecran.matchAll(/href="([^"]+)"/g)].map(([, adresse]) => adresse);
-  assert.deepEqual(liens, ['/jeu-physique/?retour=/']);
+  assert.deepEqual(liens, ['/jeu-physique/?retour=/exercices']);
   // Le jeu n'accepte qu'un chemin du même site : une seule barre au début (src/lib/retour.js, dans son dépôt).
   const retour = new URL(liens[0], 'https://exemple.test').searchParams.get('retour');
   assert.ok(retour.startsWith('/') && !retour.startsWith('//') && !retour.includes('\\'));

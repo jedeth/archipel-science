@@ -61,13 +61,35 @@
   // chimique, les cartes à gagner et leur album. C'est l'écran de l'île « Le laboratoire » :
   // ses dix-huit étapes (« x1 » à « x18 ») l'ouvrent toutes, chacune à son défi.
   import EpisodeLabo from "./episodes/labo/EpisodeLabo.svelte";
+  import Repere from "./repere/Repere.svelte";
+  import Olympiade from "./olympiade/Olympiade.svelte";
+  import Seance from "./seance/Seance.svelte";
+  // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
+  import { seanceConvient } from "./seance/seance.js";
+  import Portes from "./portes/Portes.svelte";
+  import { adresseDeRetour } from "./lib/retour.js";
+  import Chapitres from "./portes/Chapitres.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
   // L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) : douze étapes sont dessinées sur la
   // carte (« air1 » à « air12 »), une seule a son écran pour l'instant. Les autres sont
   // « en construction » : voir carte/chantiers.js.
   import EpisodeAir1 from "./episodes/air1/EpisodeAir1.svelte";
+  // L'ÎLE « LES PARTS DU GÂTEAU » (2 décembre 2026) : huit étapes sont dessinées sur la
+  // carte, les cinq du primaire ont leur écran (« parts1 » à « parts5 »). Les trois du
+  // collège sont « en construction ». Ces cinq étapes s'enchaînent : chacune finit par une
+  // porte qui ouvre la suivante, d'où « auOuvrir » passé à l'écran, plus bas.
+  import EpisodeParts1 from "./episodes/parts/EpisodeParts1.svelte";
+  import EpisodeParts2 from "./episodes/parts/EpisodeParts2.svelte";
+  import EpisodeParts3 from "./episodes/parts/EpisodeParts3.svelte";
+  import EpisodeParts4 from "./episodes/parts/EpisodeParts4.svelte";
+  import EpisodeParts5 from "./episodes/parts/EpisodeParts5.svelte";
   // L'ÎLE « LES PARENTHÈSES » (28 novembre 2026) : ses onze étapes (« p1 » à « p11 ») n'ont
   // pas d'écran dans ce jeu. Elles s'ouvrent dans l'appli qui a ouvert le jeu, l'hôte.
+  // LE MOULE (4 décembre 2026) : les étapes du primaire qui n'ont pas d'épisode écrit à la
+  // main. Un seul composant les joue toutes, à partir d'une fiche de données (le pari, les
+  // gestes, les trois défis). Voir MOULE.md et src/episodes/moule/.
+  import EtapeDuMoule from "./episodes/moule/EtapeDuMoule.svelte";
+  import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape } from "./carte/parentheses.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   import { hote } from "./lib/hote.svelte.js";
@@ -83,14 +105,21 @@
   // suffit d'une ligne ici et d'une carte dans l'écran d'accueil (Accueil.svelte).
   // Un nom d'épisode ne contient pas de tiret : le tiret sépare l'épisode de l'étape
   // dans le raccourci de développement, plus bas.
-  const EPISODES = { a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1 };
+  // « repere » : le repère (src/repere/, 13 décembre 2026), un outil, pas un épisode : rien n'est noté.
+  // « olympiade » : une série de dix exercices (src/olympiade/, 13 décembre 2026) : les vecteurs pour commencer.
+  // « seance » : « Ma séance » (src/seance/, 10 décembre 2026, tranche E2), dix exercices choisis
+  // par l'engin, rangés dans la progression de l'appli. « #seance » l'ouvre directement.
+  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions", "seance"]);
+  const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, seance: Seance, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.
   let ecran = $state("accueil");
 
   // Le composant de l'épisode affiché, ou null sur l'écran d'accueil.
-  let Episode = $derived(EPISODES[ecran] ?? null);
+  // Une étape du moule (« zero1 ») n'est pas dans la liste : elles sont cent, et c'est le
+  // même composant qui les joue toutes. Il reçoit le nom de l'étape (voir le rendu, en bas).
+  let Episode = $derived(EPISODES[ecran] ?? (estDuMoule(ecran) ? EtapeDuMoule : null));
 
   // (Développement) l'étape à ouvrir directement dans l'épisode, ou null.
   let etapeDeDepart = $state(null);
@@ -116,15 +145,26 @@
   // On y vient par le bouton « Océan » de la carte. « #ocean » l'ouvre directement, et la
   // suite de l'adresse dit où : « #ocean-mer-ecole », « #ocean-archipel-nombres »,
   // « #ocean-ile-parts », « #ocean-cartes » (la planche de relecture de toutes les cartes).
-  let vue = $state(demande[0] === "liste" || demande[0] === "ocean" ? demande[0] : "carte");
+  // DEPUIS LE 14 DÉCEMBRE 2026, L'ACCUEIL EST « LES TROIS PORTES » (src/portes/) : Explorer (la
+  // carte), S'entraîner et Réviser (les chapitres). « #carte » ouvre la carte directement, « #chapitres »
+  // la liste des chapitres, « #chapitre-seconde-maths/les-vecteurs » un chapitre.
+  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : demande[0] === "chapitre" ? "chapitres" : "portes");
+  // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
+  let chapitreOuvert = $state(demande[0] === "chapitre" ? demande.slice(1).join("-") : null);
+  let porte = $state("entrainer");
+  // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
+  const rechercheAuDepart = demande[0] === "chercher";
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
   // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
   let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
   // L'île que la carte doit montrer en s'ouvrant, quand on arrive de l'océan par le bouton
   // « Voir l'île sur la carte ». null : la carte s'ouvre sur le dernier épisode du joueur.
   let ileAMontrer = $state(null);
+  // L'étape que la carte doit montrer en s'ouvrant, quand on arrive d'une recherche faite dans
+  // l'océan. null : rien de particulier.
+  let etapeAMontrer = $state(null);
   // « in » : ce nom est-il celui d'un épisode de la liste ?
-  if (demande[0] in EPISODES) {
+  if (demande[0] in EPISODES || estDuMoule(demande[0])) {
     ecran = demande[0];
     // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
     etapeDeDepart = demande[1] ?? null;
@@ -142,8 +182,19 @@
   }
   // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
   // Sans elle, la carte s'ouvre où le joueur l'avait laissée.
-  function voirLaCarte(ile = null) {
+  function voirLesPortes() {
+    vue = "portes";
+    window.scrollTo(0, 0);
+  }
+  function voirLesChapitres(laPorte) {
+    chapitreOuvert = null;
+    porte = laPorte;
+    vue = "chapitres";
+    window.scrollTo(0, 0);
+  }
+  function voirLaCarte(ile = null, etape = null) {
     ileAMontrer = ile;
+    etapeAMontrer = etape;
     vue = "carte";
     window.scrollTo(0, 0);
   }
@@ -175,8 +226,9 @@
       etapeDeDepart = null;
       ecran = episode;
     }
-    // La carte posera le pion près de cet épisode à la prochaine ouverture.
-    progression.noterLeDernier(episode);
+    // La carte posera le pion près de cet épisode à la prochaine ouverture. Sauf pour un
+    // outil (le repère, l'Olympiade) : le pion reste où il était (14 décembre 2026).
+    if (!OUTILS.has(episode)) progression.noterLeDernier(episode);
     window.scrollTo(0, 0);
   }
 
@@ -195,7 +247,7 @@
   // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
   $effect(() => {
     // L'océan aussi est dessiné pour toute la largeur.
-    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean");
+    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean" || vue === "portes" || vue === "chapitres");
     document.getElementById("app").classList.toggle("large", surLaCarte);
   });
 
@@ -302,13 +354,22 @@
 <!-- L'écran choisi. Chaque épisode reçoit la fonction qui ramène à l'accueil.
      L'accueil est la carte, ou la liste si le joueur l'a demandée. -->
 {#if Episode !== null}
-  <Episode {etapeDeDepart} auQuitter={revenirALAccueil} />
+  <!-- « #key » : quand on passe d'une étape du moule à la suivante, le composant reste le
+       même et seul le nom change. La clé le fait repartir de zéro, à la première scène.
+       Les épisodes écrits à la main ne lisent pas « nom » : ils savent qui ils sont. -->
+  {#key ecran}
+    <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
+  {/key}
+{:else if vue === "portes"}
+  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
+{:else if vue === "chapitres"}
+  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}
   <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} />
+  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auVoirLesPortes={voirLesPortes} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
 {/if}
 
 <footer>{messageGiac}</footer>

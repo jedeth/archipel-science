@@ -1,0 +1,35 @@
+/*
+  ÎLE « LA CHUTE » — LES LIGNES DE LA CARTE
+  Les étapes qui se jouent : leur résumé et leur pictogramme (voir MOULE.md, § 5). Les trois
+  du primaire, et les trois du collège (MOULE.md, § 8) : la 4 depuis le 6 décembre 2026, la 5
+  et la 7 depuis le 7 décembre (des ateliers vus de côté, ATELIER.md § 3 ter).
+*/
+export const RESUMES = {
+  // Étape 1, « Qui bouge, au juste ? »
+  chute1: "Tu es assis dans un train qui roule. Ton voisin dit que tu ne bouges pas. Sur le quai, une dame dit que tu files. Qui des deux a raison ?",
+  // Étape 2, « Image par image »
+  chute2: "Deux billes roulent sur une table. Un appareil garde une image tous les dixièmes de seconde. L'une laisse des points serrés, l'autre des points écartés. Laquelle roule le plus vite ?",
+  // Étape 3, « Le marteau et la plume »
+  chute3: "Sur Terre, le marteau tombe avant la plume. Un astronaute refait l'expérience sur la Lune, où il n'y a pas d'air. Qui touche le sol en premier ?",
+  // Étape 4, « Un, trois, cinq, sept » (collège)
+  chute4: "Une bille tombe, et l'écran garde une image tous les dixièmes de seconde. Mesure le chemin parcouru d'une image à la suivante. Les écarts grandissent, mais pas n'importe comment : quelle suite de nombres vois-tu apparaître ?",
+  // Étape 5, « La pente qui ralentit le temps » (collège)
+  chute5: "Une chute va trop vite pour tes yeux et pour ton chronomètre. Fais plutôt rouler la bille sur une longue planche à peine penchée : tout se passe au ralenti. Est-ce encore la même loi que pour la chute, ou une autre ?",
+  // Étape 7, « Le boulet et le mât » (collège)
+  chute7: "Un bateau file sur l'eau. Du haut du mât, un marin lâche une bouteille. Pendant la chute, le bateau continue d'avancer. Où la bouteille touche-t-elle le pont : au pied du mât, ou plus en arrière ? Parie, puis lâche-la.",
+};
+
+export const PICTOS = {
+  // Un wagon sur ses rails.
+  chute1: '<rect class="p" x="2" y="6" width="20" height="10" rx="2"/><rect class="c" x="5" y="8.5" width="5" height="4"/><rect class="c" x="14" y="8.5" width="5" height="4"/><circle class="e" cx="7" cy="18.5" r="2"/><circle class="e" cx="17" cy="18.5" r="2"/><path class="t" d="M1.5 21.5h21"/>',
+  // Une bille photographiée quatre fois, de plus en plus loin.
+  chute2: '<path class="t" d="M1.5 17h21"/><circle class="c" cx="3.8" cy="14.5" r="2"/><circle class="c" cx="8.5" cy="14.5" r="2"/><circle class="c" cx="14" cy="14.5" r="2"/><circle class="p" cx="20" cy="14.5" r="2.2"/>',
+  // Un marteau et une plume.
+  chute3: '<rect class="e" x="2.5" y="3" width="10" height="4.5" rx="1"/><path class="t" d="M7.5 7.5v13.5"/><path class="p" d="M17.5 3q4.5 6 0 13q-4.5-7 0-13Z"/><path class="t" d="M17.5 8v13"/>',
+  // Une bille qui tombe, photographiée image par image : des positions de plus en plus écartées.
+  chute4: '<line class="t" x1="6" y1="2" x2="6" y2="22"/><circle class="c" cx="15" cy="3.5" r="2"/><circle class="c" cx="15" cy="6.5" r="2"/><circle class="c" cx="15" cy="11" r="2"/><circle class="p" cx="15" cy="19.5" r="3"/>',
+  // Une planche à peine penchée, et la bille qui y roule, photographiée trois fois.
+  chute5: '<path class="t" d="M2 13L22 19"/><circle class="c" cx="5" cy="10.5" r="2"/><circle class="c" cx="10" cy="12" r="2"/><circle class="p" cx="18" cy="14.5" r="3"/><path class="t" d="M1.5 22h21"/>',
+  // Un mât sur sa coque, et la bouteille tombée à son pied.
+  chute7: '<path class="t" d="M12 3v13"/><path class="p" d="M3 16h18l-3 5H6Z"/><circle class="c" cx="15" cy="13.5" r="2.2"/><circle class="c" cx="15" cy="7" r="1.5" opacity="0.5"/>',
+};

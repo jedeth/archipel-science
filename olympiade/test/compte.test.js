@@ -121,3 +121,127 @@ test('modeleAccessible : la chute libre est de 2nde ; sans classe, tout est visi
   assert.equal(modeleAccessible(CHUTE_LIBRE, null), true);
   assert.equal(modeleAccessible({}, '4e'), true);
 });
+
+// ── La remise à neuf d'un compte (04/12/2026) ───────────────────────────────
+import fs from 'node:fs';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { remettreANeuf, cheminProgression, cheminJournal, cheminAvantRemise, APPAREIL_DE_L_OUTIL } from '../outils/compte.js';
+import { creerProgression } from '../client/js/adaptatif.js';
+import { pourLeParent, raisonDuRefus, OCTETS_PAR_JOURNAL } from '../outils/journal-du-jeu.js';
+import { depuisLeDernierEffacement, PARCOURS_EFFACE } from '../../commun/journal.js';
+
+const COMPTES_ESSAI = [{ identifiant: 'essai', role: 'eleve', hachage: 'x' }, { identifiant: 'papa', role: 'parent', hachage: 'y' }];
+const MIDI = Date.parse('2026-12-04T12:00:00.000Z');
+/** Une ligne de journal comme le serveur les range. */
+const ligne = (id, fait, sur, quand) => `${JSON.stringify({ id, quand, qui: 'essai', appareil: 'tablette', fait, sur, recu: quand })}\n`;
+
+test('remettreANeuf : une progression de premier lancement, datée ; refuse un parent et un inconnu', () => {
+  const ancienne = JSON.stringify({ ...creerProgression(), serie: 12, nomApp: 'Zéphyr', modifieLe: '2026-12-03T10:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z' } });
+  const r = remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: ancienne, journal: '', maintenant: MIDI, tirer: () => 'id-1' });
+  assert.equal(r.date, '2026-12-04T12:00:00.000Z');
+  assert.deepEqual(r.progression, { ...creerProgression(), modifieLe: r.date, neuveDepuis: r.date }, 'tout repart de zéro, étapes dorées comprises');
+  // Jamais de fichier : la progression est écrite quand même, pour porter la date de la remise à neuf.
+  assert.deepEqual(remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: null, journal: '', maintenant: MIDI }).progression.neuveDepuis, r.date);
+  // Un fichier illisible ne bloque pas : c'est justement ce qu'on remplace.
+  assert.equal(remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: '{pas du json', journal: '', maintenant: MIDI }).date, r.date);
+  assert.throws(() => remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'papa', maintenant: MIDI }), /élève/);
+  assert.throws(() => remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'fantome', maintenant: MIDI }), /inconnu/);
+  assert.throws(() => remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: '../comptes', maintenant: MIDI }), /inconnu/);
+});
+
+test('remettreANeuf : la date est strictement après l’ancienne, même si l’horloge du serveur retarde', () => {
+  // L'appareil de l'enfant avance d'une heure : son dernier enregistrement est « dans le futur ».
+  const ancienne = JSON.stringify({ ...creerProgression(), modifieLe: '2026-12-04T13:00:00.000Z' });
+  const r = remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: ancienne, journal: '', maintenant: MIDI });
+  assert.equal(r.date, '2026-12-04T13:00:00.001Z');
+  assert.equal(r.progression.modifieLe, r.date);
+  assert.equal(r.progression.neuveDepuis, r.date);
+  // Une date illisible dans l'ancien fichier : on prend l'heure du serveur.
+  const bizarre = JSON.stringify({ ...creerProgression(), modifieLe: 'hier' });
+  assert.equal(remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: bizarre, journal: '', maintenant: MIDI }).date, '2026-12-04T12:00:00.000Z');
+});
+
+test('remettreANeuf : le journal du jeu n’est pas coupé, il reçoit un « parcours effacé »', () => {
+  const journal = ligne('a1', 'etape-traversee', 'parts1', '2026-12-04T10:00:00.000Z') + ligne('a2', 'carte-gagnee', 'H', '2026-12-04T10:05:00.000Z');
+  const r = remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', progression: null, journal, maintenant: MIDI, tirer: () => 'id-de-l-effacement' });
+  assert.ok(r.ajoutAuJournal.endsWith('\n'));
+  assert.equal(r.ajoutAuJournal.trim().split('\n').length, 1, 'une seule ligne ajoutée');
+  const fait = JSON.parse(r.ajoutAuJournal);
+  assert.deepEqual(fait, { id: 'id-de-l-effacement', quand: r.date, qui: 'essai', appareil: APPAREIL_DE_L_OUTIL, fait: PARCOURS_EFFACE, sur: null, recu: r.date });
+  // C'est un fait que le serveur aurait accepté d'un appareil : les lecteurs le liront.
+  const { recu, ...sansRecu } = fait;
+  assert.equal(raisonDuRefus(sansRecu, 'essai'), null);
+  // Après lui, plus rien ne compte : la carte du jeu redevient grise, la page du parent repart de zéro.
+  const lu = pourLeParent(journal + r.ajoutAuJournal);
+  assert.equal(lu.faits.length, 3, 'les anciens faits restent dans le fichier');
+  assert.equal(lu.illisibles, 0);
+  assert.deepEqual(depuisLeDernierEffacement(lu.faits), []);
+  // Un journal vide en reçoit un aussi : un appareil peut avoir des faits pas encore déposés.
+  assert.equal(JSON.parse(remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', journal: '', maintenant: MIDI }).ajoutAuJournal).fait, PARCOURS_EFFACE);
+  // Un fichier coupé net (pas de retour à la ligne final) est refermé d'abord.
+  const coupe = remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', journal: journal + '{"id":"a3","qua', maintenant: MIDI });
+  assert.ok(coupe.ajoutAuJournal.startsWith('\n'));
+  assert.equal(pourLeParent(journal + '{"id":"a3","qua' + coupe.ajoutAuJournal).faits.length, 3);
+  // Sans « tirer », l'identifiant est tiré au hasard, et il a la forme d'un identifiant de fait.
+  const auHasard = JSON.parse(remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', journal, maintenant: MIDI }).ajoutAuJournal);
+  assert.match(auHasard.id, /^[A-Za-z0-9_-]{8,64}$/);
+});
+
+test('remettreANeuf : un journal plein arrête tout, plutôt que de remettre à neuf à moitié', () => {
+  const plein = 'x'.repeat(OCTETS_PAR_JOURNAL) + '\n';
+  assert.throws(() => remettreANeuf({ comptes: COMPTES_ESSAI, identifiant: 'essai', journal: plein, maintenant: MIDI }), /plein/);
+});
+
+test('les chemins de la remise à neuf suivent DATA, comme celui des comptes (le piège du 13/10)', () => {
+  assert.equal(cheminProgression('essai', { DATA: '/tmp/x' }), '/tmp/x/progression/essai.json');
+  assert.equal(cheminJournal('essai', { DATA: '/tmp/x' }), '/tmp/x/journal/essai.jsonl');
+  assert.equal(cheminAvantRemise('essai', '2026-12-04T12:00:00.000Z', { DATA: '/tmp/x' }), '/tmp/x/avant-remise-a-neuf/essai-2026-12-04T12-00-00-000Z.json');
+  assert.ok(cheminProgression('essai', {}).endsWith(path.join('data', 'progression', 'essai.json')));
+  assert.ok(cheminJournal('essai', {}).endsWith(path.join('data', 'journal', 'essai.jsonl')));
+});
+
+test('la commande remettre-a-neuf, de bout en bout, dans un dossier jetable', () => {
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'remise-a-neuf-'));
+  const outil = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'outils', 'compte.js');
+  const lancer = (identifiant, saisie) => spawnSync(process.execPath, [outil, 'remettre-a-neuf', identifiant], { env: { ...process.env, DATA: dossier }, input: saisie, encoding: 'utf8' });
+  try {
+    fs.writeFileSync(path.join(dossier, 'comptes.json'), JSON.stringify(COMPTES_ESSAI));
+    fs.mkdirSync(path.join(dossier, 'progression'));
+    fs.mkdirSync(path.join(dossier, 'journal'));
+    const ancienne = JSON.stringify({ ...creerProgression(), serie: 12, modifieLe: '2026-12-03T10:00:00.000Z', validees: { DIST: '2026-11-20T10:00:00.000Z' } });
+    const journal = ligne('a1', 'etape-traversee', 'parts1', '2026-12-04T10:00:00.000Z');
+    fs.writeFileSync(path.join(dossier, 'progression', 'essai.json'), ancienne);
+    fs.writeFileSync(path.join(dossier, 'journal', 'essai.jsonl'), journal);
+    // Une confirmation qui ne redit pas l'identifiant : rien n'est touché.
+    const refus = lancer('essai', 'oui\n');
+    assert.equal(refus.status, 1);
+    assert.match(refus.stderr, /Rien n’a été touché/);
+    assert.equal(fs.readFileSync(path.join(dossier, 'progression', 'essai.json'), 'utf8'), ancienne);
+    assert.equal(fs.readFileSync(path.join(dossier, 'journal', 'essai.jsonl'), 'utf8'), journal);
+    // Un parent, un inconnu : refusés avant même la question.
+    assert.equal(lancer('papa', 'papa\n').status, 1);
+    assert.equal(lancer('fantome', 'fantome\n').status, 1);
+    assert.equal(fs.existsSync(path.join(dossier, 'avant-remise-a-neuf')), false);
+    // La bonne confirmation.
+    const fait = lancer('essai', 'essai\n');
+    assert.equal(fait.status, 0, fait.stderr);
+    const neuve = JSON.parse(fs.readFileSync(path.join(dossier, 'progression', 'essai.json'), 'utf8'));
+    assert.deepEqual(neuve, { ...creerProgression(), modifieLe: neuve.neuveDepuis, neuveDepuis: neuve.neuveDepuis });
+    assert.ok(neuve.neuveDepuis > '2026-12-03T10:00:00.000Z');
+    const lu = pourLeParent(fs.readFileSync(path.join(dossier, 'journal', 'essai.jsonl'), 'utf8'));
+    assert.equal(lu.faits.length, 2);
+    assert.equal(lu.faits[1].fait, PARCOURS_EFFACE);
+    assert.equal(lu.faits[1].quand, neuve.neuveDepuis);
+    // L'ancienne progression est gardée à côté : une erreur de nom se rattrape.
+    const gardes = fs.readdirSync(path.join(dossier, 'avant-remise-a-neuf'));
+    assert.equal(gardes.length, 1);
+    assert.equal(fs.readFileSync(path.join(dossier, 'avant-remise-a-neuf', gardes[0]), 'utf8'), ancienne);
+    // Les comptes n'ont pas bougé : ni mot de passe, ni appareils de confiance.
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8')), COMPTES_ESSAI);
+    assert.equal(fs.existsSync(path.join(dossier, 'appareils.json')), false);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});

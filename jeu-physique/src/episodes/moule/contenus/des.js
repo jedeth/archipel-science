@@ -1,0 +1,858 @@
+/*
+  ÎLE « LES DÉS » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ================================================================================
+  Quatre étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+    des1 « Possible, probable, certain » : dire si une chose peut arriver ;
+    des2 « Le dé honnête »               : donner la chance de chaque face ;
+    des3 « Mille lancers »               : voir le hasard se calmer ;
+    des4 « Le sept gagne »               : compter les cas avec deux dés.
+  Et deux étapes du collège (6 décembre 2026, le prototype des fiches du collège, MOULE.md § 8) :
+    des5 « L'arbre des possibles »       : dessiner un arbre et multiplier le long des branches ;
+    des6 « La pièce sans mémoire »       : reconnaître deux événements indépendants.
+
+  Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU HASARD (les six faces
+  d'un dé rangées dans deux ronds, src/ateliers/mondes/hasard.js) :
+    des11 « Ou bien, et aussi »          : la réunion, l'intersection, le contraire.
+
+  Le fil de l'île : on parie d'abord, on regarde ensuite. Un sac de billes, un dé, puis
+  deux dés : le hasard a des règles, et elles se trouvent en comptant les cas. Au collège,
+  on compte les cas avec un arbre, et on apprend que la pièce ne se souvient de rien.
+
+  Ce fichier ne contient que des données : des textes, des nombres, des listes.
+  contenus.test.js relit chaque fiche.
+*/
+import { departDuCurseur as departDesFaces } from "../../../ateliers/mondes/hasard.js";
+
+// L'ATELIER DU HASARD (la seconde) : les six faces et les deux événements, la glissière des faces.
+// « depart » : la valeur où le curseur part ; departDesFaces (dans hasard.js) la place dans la vue.
+function auxFaces(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departDesFaces(donnee, depart);
+  const nom = { evenements: "la face" }[donnee.mode];
+  const figure = { type: "atelier", monde: "hasard", vue: [320, 280], hasard: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const L_EVENEMENT = { cle: "evenement", nom: "L'événement" };
+
+// Arrondit une coordonnée au dixième, pour des dessins courts à relire.
+const n = (x) => Math.round(x * 10) / 10;
+
+// Une face de dé : un carré de côté « cote », posé en (x, y), avec ses points.
+function faceDeDe(x, y, cote, valeur, classe = "c") {
+  const quart = cote / 4;
+  const places = {
+    1: [[2, 2]],
+    2: [[1, 1], [3, 3]],
+    3: [[1, 1], [2, 2], [3, 3]],
+    4: [[1, 1], [3, 1], [1, 3], [3, 3]],
+    5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]],
+    6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]],
+  }[valeur];
+  const points = places.map(([i, j]) => `<circle class="e" cx="${n(x + i * quart)}" cy="${n(y + j * quart)}" r="${n(cote / 10)}"/>`).join("");
+  return `<rect class="${classe}" x="${x}" y="${y}" width="${cote}" height="${cote}" rx="${n(cote / 6)}"/>` + points;
+}
+
+// Une rangée de faces de dé, de gauche à droite.
+function rangeeDeDes(valeurs, cote, ecart, x0, y0) {
+  return valeurs.map((valeur, rang) => faceDeDe(x0 + rang * (cote + ecart), y0, cote, valeur)).join("");
+}
+
+// Une roue de loterie, partagée en parts égales : chaque part a sa classe, et parfois un texte.
+// Une aiguille noire, en haut, montre la part gagnante.
+function roue(parts, alt) {
+  const cx = 120, cy = 100, r = 62;
+  const pas = (2 * Math.PI) / parts.length;
+  const point = (angle, rayon) => [n(cx + rayon * Math.cos(angle)), n(cy + rayon * Math.sin(angle))];
+  let svg = "";
+  parts.forEach((part, rang) => {
+    const debut = -Math.PI / 2 - pas / 2 + rang * pas;
+    const [x0, y0] = point(debut, r);
+    const [x1, y1] = point(debut + pas, r);
+    svg += `<path class="${part.classe}" d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z"/>`;
+    if (part.texte) {
+      const [tx, ty] = point(debut + pas / 2, r * 0.68);
+      svg += `<text class="gras" x="${tx}" y="${n(ty + 4.5)}" text-anchor="middle">${part.texte}</text>`;
+    }
+  });
+  svg += `<polygon class="e" points="${cx - 8},16 ${cx + 8},16 ${cx},40"/>`;
+  return { type: "dessin", vue: [240, 172], alt, svg };
+}
+
+// Les barres d'un dé : combien de fois chaque face est sortie.
+function barresDuDe(valeurs, alt, unite) {
+  return { type: "barres", barres: valeurs.map((valeur, rang) => ({ nom: "le " + (rang + 1), valeur })), unite, alt };
+}
+
+// Le tableau des deux dés : le rouge en ligne, le bleu en colonne, le total dans chaque case.
+// « couleur » dit la classe d'une case d'après son total.
+function tableauDesTotaux(couleur = () => "c", alt = "Un tableau à double entrée : le dé rouge de 1 à 6 en ligne, le dé bleu de 1 à 6 en colonne, et dans chacune des 36 cases le total des deux dés.") {
+  const zones = [{ x: 0, y: 6, largeur: 1, hauteur: 1, classe: "gris", texte: "+" }];
+  for (let rouge = 1; rouge <= 6; rouge++) {
+    zones.push({ x: rouge, y: 6, largeur: 1, hauteur: 1, classe: "bleu", texte: String(rouge) });
+    zones.push({ x: 0, y: 6 - rouge, largeur: 1, hauteur: 1, classe: "rouge", texte: String(rouge) });
+    for (let bleu = 1; bleu <= 6; bleu++) {
+      zones.push({ x: bleu, y: 6 - rouge, largeur: 1, hauteur: 1, classe: couleur(rouge + bleu), texte: String(rouge + bleu) });
+    }
+  }
+  return { type: "grille", colonnes: 7, lignes: 7, quadrillage: false, zones, alt };
+}
+
+// La colline des totaux : pour chaque total de 2 à 12, le nombre de cases qui le donnent.
+function collineDesTotaux() {
+  let svg = `<line class="t" x1="8" y1="130" x2="312" y2="130"/>`;
+  for (let total = 2; total <= 12; total++) {
+    const cases = 6 - Math.abs(total - 7);
+    const x = 14 + (total - 2) * 27;
+    const haut = 130 - cases * 16;
+    svg += `<rect class="${total === 7 ? "p" : "q"}" x="${x}" y="${haut}" width="21" height="${cases * 16}"/>`;
+    svg += `<text class="gras petit" x="${x + 10.5}" y="${haut - 5}" text-anchor="middle">${cases}</text>`;
+    svg += `<text x="${x + 10.5}" y="146" text-anchor="middle">${total}</text>`;
+  }
+  svg += `<text class="petit doux" x="160" y="163" text-anchor="middle">le total des deux dés</text>`;
+  return {
+    type: "dessin",
+    vue: [320, 172],
+    alt: "Onze barres, pour les totaux de 2 à 12. Elles montent de 1 case pour le total 2 jusqu'à 6 cases pour le total 7, puis redescendent jusqu'à 1 case pour le total 12.",
+    svg,
+  };
+}
+
+
+// L'arbre des lancers d'une pièce : « niveaux » lancers, et à chaque nœud deux branches,
+// P (pile) en haut, F (face) en bas. L'arbre se lit de gauche à droite.
+//   chemin    : une suite de lettres ("PP") : les branches de ce chemin sont en rouge ;
+//   surligner : les feuilles à marquer en jaune (["PPF", "PFP"]) ;
+//   probas    : écrit ½ sur chaque branche ;
+//   feuilles  : ce qui s'écrit à droite de chaque feuille, d'après son chemin, ou null.
+function arbre(niveaux, { chemin = "", surligner = [], probas = false, feuilles = null, alt }) {
+  const marge = 12, x0 = 16;
+  const rang = niveaux === 3 ? 26 : 42;          // la hauteur d'une feuille
+  const dx = niveaux === 3 ? 76 : 92;            // la largeur d'un lancer
+  const nbFeuilles = 2 ** niveaux;
+  const hauteur = nbFeuilles * rang + 2 * marge;
+  const y = (k, i) => n(marge + (i + 0.5) * (nbFeuilles * rang) / 2 ** k);
+  const lettres = (k, i) => (k === 0 ? "" : i.toString(2).padStart(k, "0").replace(/0/g, "P").replace(/1/g, "F"));
+  let svg = `<circle class="e" cx="${x0}" cy="${y(0, 0)}" r="4"/>`;
+  for (let k = 0; k < niveaux; k++) {
+    for (let i = 0; i < 2 ** k; i++) {
+      const xa = x0 + k * dx, ya = y(k, i), xb = xa + dx;
+      for (const [b, lettre] of [[0, "P"], [1, "F"]]) {
+        const yb = y(k + 1, 2 * i + b);
+        const suite = lettres(k, i) + lettre;
+        const dessus = chemin.startsWith(suite);
+        svg += `<line class="${dessus ? "t t-rouge epais" : "t"}" x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}"/>`;
+        // La lettre, près du départ de la branche, du côté extérieur ; ½, près de l'arrivée.
+        const pente = (yb - ya) / dx;
+        const haut = lettre === "P";
+        svg += `<text class="${dessus ? "gras rouge" : "gras"}" x="${xa + 16}" y="${n(ya + pente * 16 + (haut ? -5 : 14))}" text-anchor="middle">${lettre}</text>`;
+        if (probas) svg += `<text class="petit doux" x="${xb - 18}" y="${n(yb - pente * 18 + (haut ? -4 : 13))}" text-anchor="middle">½</text>`;
+        svg += `<circle class="${dessus ? "rouge" : "e"}" cx="${xb}" cy="${yb}" r="3"/>`;
+      }
+    }
+  }
+  if (feuilles !== null) {
+    const xf = x0 + niveaux * dx + 9;
+    for (let i = 0; i < nbFeuilles; i++) {
+      const mot = lettres(niveaux, i);
+      const yf = y(niveaux, i);
+      if (surligner.includes(mot)) svg += `<rect class="jaune" x="${xf - 4}" y="${yf - 10}" width="${niveaux === 3 ? 62 : 52}" height="20" rx="5"/>`;
+      svg += `<text class="gras" x="${xf}" y="${yf + 4.5}">${feuilles(mot)}</text>`;
+    }
+  }
+  return { type: "dessin", vue: [niveaux === 3 ? 320 : 300, hauteur], alt, svg };
+}
+
+// Une rangée de pièces : chaque lettre donne une face (P ou F), et « ? » une pièce à lancer.
+function piecesLancees(lettres, legende) {
+  const cote = 34, ecart = 10, x0 = 14;
+  let svg = "";
+  lettres.split("").forEach((lettre, rang) => {
+    const cx = x0 + cote / 2 + rang * (cote + ecart);
+    svg += `<circle class="${lettre === "?" ? "c" : "jaune"}" cx="${cx}" cy="30" r="${cote / 2}"/>`;
+    svg += `<text class="${lettre === "?" ? "gras rouge" : "gras"}" x="${cx}" y="36" text-anchor="middle" font-size="17">${lettre}</text>`;
+  });
+  svg += `<text class="petit doux" x="150" y="76" text-anchor="middle">${legende}</text>`;
+  return { type: "dessin", vue: [300, 86], svg, alt: "" };
+}
+
+export const ETAPES = {
+  // -------------------------------------------------------------------------------------
+  des1: {
+    accroche: [
+      "Dans un sac, il y a 9 billes rouges et 1 seule bille bleue.",
+      "Tu fermes les yeux et tu pioches une bille.",
+      "Es-tu sûr de piocher une rouge ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 170],
+      alt: "Un sac fermé, marqué d'un point d'interrogation. À gauche, une bille rouge et « × 9 ». À droite, une bille bleue et « × 1 ».",
+      svg: `
+        <path class="q" d="M104 58L94 34Q150 48 206 34L196 58Z"/>
+        <path class="q" d="M104 58Q70 108 88 150Q150 164 212 150Q230 108 196 58Z"/>
+        <path class="t" d="M104 58Q150 68 196 58"/>
+        <text class="gras" x="150" y="122" text-anchor="middle" font-size="32">?</text>
+        <circle class="rouge" cx="28" cy="100" r="10"/>
+        <text class="gras" x="44" y="105">× 9</text>
+        <circle class="bleu" cx="250" cy="100" r="10"/>
+        <text class="gras" x="266" y="105">× 1</text>`,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : il n'y a presque que des rouges" },
+        { id: "b", texte: "Non : la bleue peut sortir, même si c'est rare" },
+        { id: "c", texte: "Une chance sur deux : il y a deux couleurs" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Presque que des rouges, c'est vrai : tu piocheras une rouge très souvent. Mais « très souvent » n'est pas « à tous les coups ». La bleue est dans le sac : elle peut sortir.",
+        b: "Gagné. Tant que la bleue est dans le sac, elle peut sortir. La rouge est très attendue, mais elle n'est pas sûre.",
+        c: "Deux couleurs, oui, mais pas autant de billes de chaque : neuf rouges contre une bleue. La rouge sort bien plus souvent que la bleue, sans être sûre pour autant.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Vider le sac sur la table",
+        figure: {
+          type: "dessin",
+          vue: [300, 84],
+          alt: "Dix billes alignées : neuf rouges et une bleue, la septième.",
+          svg:
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((rang) => `<circle class="${rang === 6 ? "bleu" : "rouge"}" cx="${24 + rang * 28}" cy="32" r="11"/>`).join("") +
+            `<text x="150" y="70" text-anchor="middle">9 rouges, 1 bleue</text>`,
+        },
+        texte: "Dix billes en tout. Neuf sont rouges : en piochant, tu tomberas le plus souvent sur une rouge. Mais la bleue est bien là, au milieu des autres : elle peut sortir.",
+      },
+      {
+        bouton: "Chercher une bille verte",
+        figure: null,
+        texte: "Pas une seule verte dans le sac : piocher une verte n'arrive jamais. Et piocher une bille, n'importe laquelle ? Ça arrive à tous les coups.",
+      },
+      {
+        bouton: "Tout ranger sur une ligne",
+        figure: {
+          type: "dessin",
+          vue: [320, 118],
+          alt: "Une ligne qui va de « jamais » à « toujours ». La bille verte est tout à gauche, la bleue près de la gauche, la rouge près de la droite, et « une bille » tout à droite.",
+          svg: `
+            <text class="gras" x="14" y="24">jamais</text>
+            <text class="doux" x="160" y="24" text-anchor="middle">parfois</text>
+            <text class="gras" x="306" y="24" text-anchor="end">toujours</text>
+            <line class="t epais" x1="30" y1="50" x2="290" y2="50"/>
+            <circle class="vert" cx="30" cy="50" r="8"/>
+            <circle class="bleu" cx="56" cy="50" r="8"/>
+            <circle class="rouge" cx="264" cy="50" r="8"/>
+            <circle class="e" cx="290" cy="50" r="8"/>
+            <text class="petit" x="14" y="76">verte</text>
+            <line class="t fin" x1="56" y1="60" x2="56" y2="84"/>
+            <text class="petit" x="56" y="98" text-anchor="middle">bleue</text>
+            <line class="t fin" x1="264" y1="60" x2="264" y2="84"/>
+            <text class="petit" x="264" y="98" text-anchor="middle">rouge</text>
+            <text class="petit" x="306" y="76" text-anchor="end">une bille</text>`,
+        },
+        texte: "À gauche, ce qui n'arrive jamais. À droite, ce qui arrive toujours. Entre les deux, ce qui peut arriver : la bleue rarement, la rouge souvent. Mais souvent, ce n'est pas toujours.",
+      },
+    ],
+    aRefaire: "Mets dans un sac opaque neuf boutons d'une couleur et un seul d'une autre. Pioche sans regarder, note la couleur, remets le bouton, et recommence trente fois. Le bouton rare est-il sorti ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Tu lances un dé ordinaire : ses six faces portent les nombres de 1 à 6. Peux-tu obtenir un 7 ?",
+        reponses: [
+          { id: "a", texte: "Oui, à tous les coups" },
+          { id: "b", texte: "Oui, de temps en temps" },
+          { id: "c", texte: "Non, jamais" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Regarde les faces : 1, 2, 3, 4, 5, 6. Le 7 n'est écrit nulle part.",
+          b: "Même en lançant mille fois, le 7 ne sortira pas : aucune face ne le porte.",
+          c: "Oui. Aucune face ne porte de 7 : avec un seul dé, cela n'arrive jamais.",
+        },
+      },
+      {
+        type: "ranger",
+        consigne: "Cette roue a 8 parts égales : 5 jaunes, 2 vertes, 1 rouge, et aucune bleue. Range ces résultats, de celui qui a le moins de chances d'arriver à celui qui en a le plus.",
+        figure: roue(
+          ["jaune", "vert", "jaune", "jaune", "rouge", "jaune", "vert", "jaune"].map((classe) => ({ classe })),
+          "Une roue de loterie à huit parts égales : cinq jaunes, deux vertes, une rouge. Une aiguille noire, en haut, montre la part gagnante.",
+        ),
+        elements: [
+          { id: "a", texte: "La roue s'arrête sur du jaune" },
+          { id: "b", texte: "La roue s'arrête sur du bleu" },
+          { id: "c", texte: "La roue s'arrête sur du vert" },
+          { id: "d", texte: "La roue s'arrête sur du rouge" },
+          { id: "e", texte: "La roue s'arrête sur une de ses 8 parts" },
+        ],
+        ordre: ["b", "d", "c", "a", "e"],
+        reussi: "Oui. Le bleu n'arrive jamais. Le rouge arrive rarement (1 part sur 8), le vert un peu plus (2 parts), le jaune souvent (5 parts). Et la roue s'arrête toujours sur une de ses parts.",
+        rate: "Compte les parts de chaque couleur : plus une couleur a de parts, plus elle a de chances. Cherche aussi ce qui n'arrive jamais, et ce qui arrive à tous les coups.",
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège : coche seulement ce qui arrive à tous les coups, sans aucune exception.",
+        elements: [
+          { id: "a", texte: "Lancer un dé et obtenir un nombre plus petit que 7" },
+          { id: "b", texte: "Piocher une rouge dans un sac de 99 rouges et 1 bleue" },
+          { id: "c", texte: "Piocher une rouge dans un sac où toutes les billes sont rouges" },
+          { id: "d", texte: "Obtenir au moins un 6 en lançant un dé vingt fois" },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Avec 99 rouges sur 100, ou vingt lancers pour un seul 6, on a de très grandes chances… mais une exception reste possible. « Presque sûr » n'est pas « sûr ».",
+        rate: "Pour chaque phrase, cherche une exception, même très rare. S'il en existe une seule, ce n'est pas « à tous les coups ».",
+      },
+    ],
+    mots: [
+      { mot: "Impossible", texte: "Un événement, c'est ce qui peut se passer quand on pioche ou qu'on lance. Il est impossible s'il n'arrive jamais : piocher une verte dans un sac sans verte." },
+      { mot: "Certain", texte: "Un événement certain arrive toujours, sans aucune exception : piocher une bille dans un sac de billes." },
+      { mot: "Possible, plus ou moins probable", texte: "Entre les deux, l'événement est possible. Il est très probable s'il arrive souvent (la rouge), peu probable s'il arrive rarement (la bleue)." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des2: {
+    accroche: [
+      "Aux petits chevaux, il faut un 6 pour sortir son pion.",
+      "Tu as déjà lancé le dé huit fois : toujours pas de 6.",
+      "Le 6 est-il plus difficile à obtenir que les autres faces ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 72],
+      alt: "Huit faces de dé alignées, les huit lancers : 3, 1, 5, 2, 2, 4, 1, 5. Aucun 6.",
+      svg: rangeeDeDes([3, 1, 5, 2, 2, 4, 1, 5], 30, 8, 12, 10) + `<text class="petit doux" x="160" y="60" text-anchor="middle">tes huit lancers</text>`,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : le 6 sort moins souvent que les autres" },
+        { id: "b", texte: "Ça dépend de la façon de lancer le dé" },
+        { id: "c", texte: "Non : chaque face a la même chance" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Beaucoup de joueurs le pensent, parce qu'ils attendent le 6 et pas les autres. Mais le dé ne fait aucune différence entre ses faces : le 6 a la même chance que le 1 ou le 4.",
+        b: "Dès qu'un dé roule et rebondit, personne ne peut choisir la face qui s'arrêtera en haut. Quelle que soit la façon de lancer, les six faces gardent la même chance.",
+        c: "Gagné. Les six faces ont la même chance. Huit lancers sans 6, cela n'a rien d'étrange : cela arrive presque une fois sur quatre.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder le dé de près",
+        figure: {
+          type: "dessin",
+          vue: [320, 64],
+          alt: "Les six faces d'un dé, de 1 à 6 points, toutes de la même taille.",
+          svg: rangeeDeDes([1, 2, 3, 4, 5, 6], 40, 10, 15, 12),
+        },
+        texte: "Un dé bien fait est un cube : six faces de même forme et de même taille, sans côté plus lourd. Seuls les points changent. Rien ne pousse le dé à s'arrêter sur une face plutôt que sur une autre.",
+      },
+      {
+        bouton: "Compter les chances",
+        figure: barresDuDe([1, 1, 1, 1, 1, 1], "Six barres de la même hauteur, une par face du dé. Au-dessus de chacune : 1 sur 6.", "sur 6"),
+        texte: "Six faces, toutes avec la même chance : une chance sur six pour chacune, à chaque lancer. Le 6 n'est pas plus rare que le 2. On le remarque plus, parce que c'est lui qu'on attend.",
+      },
+    ],
+    aRefaire: "Lance un dé soixante fois et note chaque résultat par un bâton, dans un tableau à six colonnes. Le 6 est-il vraiment en retard sur les autres faces ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Cette roue est partagée en 8 parts égales, numérotées de 1 à 8. Tu as une chance sur combien de tomber sur le 5 ?",
+        figure: roue(
+          [1, 2, 3, 4, 5, 6, 7, 8].map((numero) => ({ classe: numero % 2 === 1 ? "q" : "c", texte: String(numero) })),
+          "Une roue de loterie à huit parts égales, numérotées de 1 à 8. Une aiguille noire, en haut, montre la part gagnante.",
+        ),
+        attendu: 8,
+        reussi: "Oui : huit parts égales, donc une chance sur huit pour chacune, le 5 comme les autres.",
+        rate: "Compte les parts de la roue. Elles ont toutes la même taille : chacune a la même chance.",
+        indices: {
+          "5": "5, c'est le numéro que tu vises. La question est : une part parmi combien de parts égales ?",
+          "6": "Une chance sur six, c'est pour un dé à six faces. Ici, compte les parts de la roue.",
+          "1": "Une seule part te fait gagner, oui. Mais c'est une part parmi combien ?",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les objets dont tous les résultats ont la même chance de sortir.",
+        elements: [
+          { id: "a", texte: "Une pièce bien plate : pile ou face" },
+          { id: "b", texte: "Une roue avec une grande part rouge et une petite part bleue" },
+          { id: "c", texte: "Une roue coupée en 4 parts égales" },
+          { id: "d", texte: "Un dé avec une boule de pâte à modeler collée sur une face" },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Une grande part sort plus souvent qu'une petite, et un dé alourdi d'un côté ne roule plus comme les autres : leurs résultats n'ont pas tous la même chance.",
+        rate: "Demande-toi, pour chaque objet : est-ce que quelque chose avantage un résultat ? Une part plus grande, un côté plus lourd…",
+      },
+      {
+        type: "choix",
+        consigne: "Lola lance un dé six fois : 2, 5, 5, 1, 3, 5. Trois fois le 5, et pas un seul 6. Son dé est-il truqué ?",
+        reponses: [
+          { id: "a", texte: "Oui : un dé honnête donne chaque face une fois en six lancers" },
+          { id: "b", texte: "On ne peut pas le dire : six lancers, c'est trop peu" },
+          { id: "c", texte: "Oui : il préfère le 5, cela se voit" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "« Une chance sur six » ne veut pas dire « une fois tous les six lancers ». En six lancers, il est même très rare de voir les six faces une fois chacune.",
+          b: "Oui. Sur quelques lancers, le hasard fait des paquets et des trous, même avec un dé honnête. Pour juger un dé, il faut beaucoup de lancers.",
+          c: "Trois 5 en six lancers, cela surprend, mais cela arrive avec un dé tout à fait honnête. Il faudrait lancer bien plus de fois pour savoir si le 5 sort vraiment trop.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Dé équilibré", texte: "Un dé bien fait, ni déformé ni alourdi d'un côté. Aucune de ses six faces n'est avantagée." },
+      { mot: "Une chance sur six", texte: "Six faces, toutes avec la même chance de sortir : chacune a une chance sur six, à chaque lancer." },
+      { mot: "Équiprobables", texte: "Se dit de résultats qui ont tous la même chance. Les six faces d'un dé équilibré sont équiprobables." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des3: {
+    accroche: [
+      "Tu lances un dé 12 fois, et tu comptes combien de fois chaque face est sortie.",
+      "Le 3 est sorti quatre fois, le 4 pas une seule fois : les barres sont très inégales.",
+      "Si on lance ce dé 1 200 fois, les barres seront-elles encore aussi inégales ?",
+    ],
+    figure: barresDuDe([3, 1, 4, 0, 2, 2], "Six barres, une par face du dé, après 12 lancers : 3, 1, 4, 0, 2 et 2. La barre du 3 est la plus haute, celle du 4 est vide."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : elles auront presque la même hauteur" },
+        { id: "b", texte: "Non : exactement la même, 200 chacune" },
+        { id: "c", texte: "Oui : avec le hasard, on ne peut rien prévoir" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Sur 1 200 lancers, chaque face sort environ 200 fois : les barres se ressemblent beaucoup, sans être tout à fait égales.",
+        b: "Tu as la bonne idée : chaque face tourne autour de 200. Mais le hasard ne tombe presque jamais pile : il reste de petits écarts, quelques lancers de plus ici, quelques-uns de moins là.",
+        c: "Sur un seul lancer, on ne peut rien prévoir, c'est vrai. Mais sur 1 200 lancers, le hasard se calme : chaque face sort environ une fois sur six.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Lancer 120 fois",
+        figure: barresDuDe([20, 18, 17, 26, 17, 22], "Six barres après 120 lancers : 20, 18, 17, 26, 17 et 22. Elles sont moins inégales qu'après 12 lancers."),
+        texte: "Avec 120 lancers, on attend 20 pour chaque face. Les barres vont de 17 à 26 : elles se ressemblent déjà plus qu'avec 12 lancers, où une face n'était jamais sortie.",
+      },
+      {
+        bouton: "Lancer 1 200 fois",
+        figure: barresDuDe([190, 198, 204, 214, 183, 211], "Six barres après 1 200 lancers : 190, 198, 204, 214, 183 et 211. Elles ont presque la même hauteur."),
+        texte: "Avec 1 200 lancers, chaque face sort environ 200 fois : un sixième des lancers. Les barres ont presque la même hauteur. Il reste de petits écarts, de 183 à 214 : le hasard se calme, il ne disparaît pas.",
+      },
+    ],
+    aRefaire: "Lance un dé 12 fois et dessine tes six barres. Continue jusqu'à 120 lancers, en te faisant aider pour noter. Compare tes deux dessins.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "On lance 600 fois un dé équilibré. Autour de combien de fois le 4 devrait-il sortir ?",
+        attendu: 100,
+        unite: "fois",
+        reussi: "Oui : un sixième de 600, c'est 100. Le 4 sortira environ 100 fois, peut-être 92, peut-être 108.",
+        rate: "Chaque face prend environ un sixième des lancers. Partage 600 en six parts égales.",
+        indices: {
+          "600": "Le 4 ne sort pas à tous les coups : il partage les 600 lancers avec les cinq autres faces.",
+          "150": "Tu as partagé en quatre. C'est le nombre de faces qui compte : il y en a six.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Une pièce équilibrée tombe sur pile une fois sur deux. Lequel de ces résultats serait vraiment étonnant ?",
+        reponses: [
+          { id: "a", texte: "7 fois pile sur 10 lancers" },
+          { id: "b", texte: "498 fois pile sur 1 000 lancers" },
+          { id: "c", texte: "700 fois pile sur 1 000 lancers" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Sur 10 lancers, tout peut arriver : 7 fois pile n'a rien d'étonnant. Cherche plutôt un écart énorme sur beaucoup de lancers.",
+          b: "498 sur 1 000, c'est presque la moitié : exactement ce qu'on attend d'une pièce équilibrée.",
+          c: "Oui. Sur 1 000 lancers, la part de pile se rapproche de la moitié : environ 500. En trouver 700, ce serait le signe d'une pièce truquée.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège : coche toutes les phrases vraies, pour un dé équilibré.",
+        elements: [
+          { id: "a", texte: "En 6 lancers, on voit forcément chaque face une fois" },
+          { id: "b", texte: "En 6 000 lancers, chaque face sort à peu près 1 000 fois" },
+          { id: "c", texte: "En 6 000 lancers, chaque face sort exactement 1 000 fois" },
+          { id: "d", texte: "En 12 lancers, une face peut ne jamais sortir" },
+        ],
+        bonnes: ["b", "d"],
+        reussi: "Oui. Sur peu de lancers, tout peut arriver. Sur beaucoup, la part de chaque face se rapproche d'un sixième : « à peu près », jamais « exactement » ni « forcément ».",
+        rate: "Méfie-toi des mots « forcément » et « exactement » : le hasard ne promet rien d'aussi précis. Il promet seulement « à peu près », quand les lancers sont très nombreux.",
+      },
+    ],
+    mots: [
+      { mot: "La part d'une face", texte: "Le nombre de fois où elle est sortie, comparé au nombre de lancers. 200 fois sur 1 200, c'est un sixième. On l'appelle aussi sa fréquence." },
+      { mot: "Peu de lancers", texte: "Sur quelques lancers, tout peut arriver : une face sort quatre fois, une autre jamais." },
+      { mot: "Beaucoup de lancers", texte: "La part de chaque face se rapproche de sa chance : un sixième pour chaque face du dé. Elle s'en approche, sans tomber pile dessus." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des4: {
+    accroche: [
+      "On lance deux dés, un rouge et un bleu, et on additionne leurs points. Ici : 2 + 4 = 6.",
+      "Avant chaque lancer, chaque joueur parie sur un total, de 2 à 12.",
+      "Sur quel total vaut-il mieux parier ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [280, 100],
+      alt: "Un dé rouge qui montre 2, un signe plus, un dé bleu qui montre 4, et le total : 6.",
+      svg:
+        faceDeDe(24, 20, 60, 2, "rouge") +
+        `<text class="gras" x="109" y="60" text-anchor="middle" font-size="26">+</text>` +
+        faceDeDe(134, 20, 60, 4, "bleu") +
+        `<text class="gras" x="208" y="60" font-size="26">= 6</text>`,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Peu importe : tous les totaux ont la même chance" },
+        { id: "b", texte: "Sur le 7" },
+        { id: "c", texte: "Sur le 12 : c'est le plus grand total" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Chaque face d'un dé a la même chance, c'est vrai. Mais les totaux, non : certains peuvent se faire de plusieurs façons, d'autres d'une seule. Le 7 est celui qui en a le plus.",
+        b: "Gagné. Le 7 peut se faire de six façons : c'est le total qui sort le plus souvent.",
+        c: "Le 12 est le plus grand, mais aussi l'un des plus rares : il faut un 6 sur chaque dé, et rien d'autre. Le 7, lui, se fait de six façons.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Écrire tous les résultats",
+        figure: tableauDesTotaux(),
+        texte: "Le dé rouge peut faire 6 nombres, le bleu aussi : 6 × 6 = 36 cases. Ce sont les 36 résultats possibles, et ils ont tous la même chance. Dans chaque case, on lit le total des deux dés.",
+      },
+      {
+        bouton: "Colorier les 7",
+        figure: tableauDesTotaux((total) => (total === 7 ? "jaune" : "c"), "Le tableau des deux dés. Les six cases qui valent 7 sont coloriées : elles forment une diagonale.",),
+        texte: "Six cases donnent 7 : 1 + 6, 2 + 5, 3 + 4, 4 + 3, 5 + 2 et 6 + 1. Six cases sur 36, c'est une fois sur six.",
+      },
+      {
+        bouton: "Compter les cases de chaque total",
+        figure: collineDesTotaux(),
+        texte: "Le 2 et le 12 n'ont qu'une case chacun : 1 + 1 et 6 + 6. Plus on va vers le milieu, plus il y a de façons. Le 7 est en haut de la colline : c'est le total le plus fréquent.",
+      },
+    ],
+    aRefaire: "Lance deux dés cinquante fois et note chaque total par un bâton. Quel total a le plus de bâtons : le 7, ou l'un de ses voisins ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Regarde le tableau des deux dés. Combien de cases donnent un total de 4 ?",
+        figure: tableauDesTotaux(),
+        attendu: 3,
+        unite: "cases",
+        reussi: "Oui, trois cases : 1 + 3, 2 + 2 et 3 + 1. Le rouge fait 1 et le bleu 3, ou bien l'inverse : ce sont deux cases différentes.",
+        rate: "Cherche tous les 4 écrits dans le tableau, ligne par ligne.",
+        indices: {
+          "2": "Tu as trouvé 1 + 3 et 2 + 2. Mais « rouge 3, bleu 1 » est une autre case que « rouge 1, bleu 3 ».",
+          "4": "4 est le total cherché. On demande combien de cases le portent : compte-les dans le tableau.",
+        },
+      },
+      {
+        type: "ranger",
+        consigne: "Range ces totaux, du plus rare au plus fréquent. Aide-toi du tableau.",
+        figure: tableauDesTotaux(),
+        elements: [
+          { id: "a", texte: "Un total de 7" },
+          { id: "b", texte: "Un total de 2" },
+          { id: "c", texte: "Un total de 5" },
+          { id: "d", texte: "Un total de 10" },
+        ],
+        ordre: ["b", "d", "c", "a"],
+        reussi: "Oui : le 2 a une seule case, le 10 en a trois, le 5 quatre et le 7 six.",
+        rate: "Compte dans le tableau les cases de chaque total. Plus un total a de cases, plus il est fréquent.",
+      },
+      {
+        type: "choix",
+        consigne: "Sans le tableau, cette fois. Lequel sort le plus souvent : un total de 11 ou un total de 12 ?",
+        reponses: [
+          { id: "a", texte: "Pareil : une seule façon chacun, 5 + 6 et 6 + 6" },
+          { id: "b", texte: "Le 12 : un double 6, c'est plus fort" },
+          { id: "c", texte: "Le 11 : il a deux cases, le 12 une seule" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "5 + 6 compte deux fois : le rouge fait 5 et le bleu 6, ou bien le rouge fait 6 et le bleu 5. Pour le 12, il n'y a que 6 et 6.",
+          b: "Un double 6 fait plaisir, mais il n'a qu'une case sur 36. Le 11 en a deux : rouge 5 et bleu 6, ou rouge 6 et bleu 5.",
+          c: "Oui. Le 11 a deux cases (5 et 6, ou 6 et 5), le 12 une seule : le 11 sort deux fois plus souvent.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "36 résultats", texte: "Avec deux dés, chaque face du premier peut tomber avec chaque face du second : 6 × 6 = 36 résultats possibles, tous avec la même chance." },
+      { mot: "Compter les cas", texte: "Pour connaître la chance d'un total, on compte les cases qui le donnent. « 5 et 6 » et « 6 et 5 » sont deux cases." },
+      { mot: "Le 7", texte: "Six cases sur 36 donnent 7 : c'est le total le plus fréquent. Il sort une fois sur six." },
+    ],
+  },
+
+  // =====================================================================================
+  // LE COLLÈGE
+  // =====================================================================================
+  des5: {
+    accroche: [
+      "Tu lances une pièce trois fois de suite, et tu notes à chaque lancer : P pour pile, F pour face.",
+      "À chaque lancer, le chemin se sépare en deux branches. À la fin, il y a plusieurs chemins possibles, comme PFP ou FFF.",
+      "Sur combien de ces chemins vois-tu exactement deux fois pile ?",
+    ],
+    figure: {
+      ...piecesLancees("???", "trois lancers, trois lettres à noter"),
+      alt: "Trois pièces à lancer, marquées d'un point d'interrogation.",
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Sur un seul : pile, pile, face" },
+        { id: "b", texte: "Sur trois chemins" },
+        { id: "c", texte: "Sur la moitié des chemins" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "PPF en est un. Mais le face peut tomber au premier lancer, ou au deuxième : FPP et PFP ont eux aussi exactement deux piles. Cela fait trois chemins.",
+        b: "Gagné. Le face peut arriver au premier, au deuxième ou au troisième lancer : FPP, PFP et PPF. Trois chemins sur les huit possibles.",
+        c: "Il y a huit chemins en tout, et trois seulement portent exactement deux piles. C'est moins de la moitié : un peu plus d'un tiers.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dessiner un lancer, puis deux",
+        figure: arbre(2, { probas: true, feuilles: (mot) => mot, alt: "Un arbre lu de gauche à droite : un point, deux branches P et F, puis chacune se sépare encore en P et F. Au bout, quatre feuilles : PP, PF, FP, FF. Chaque branche porte ½." }),
+        texte: "Un lancer : deux branches, pile ou face, une chance sur deux chacune. On écrit ½ sur chaque branche. Un deuxième lancer : chaque branche se sépare encore en deux. Quatre feuilles, PP, PF, FP et FF, qui ont toutes la même chance.",
+      },
+      {
+        bouton: "Multiplier le long d'un chemin",
+        figure: arbre(2, { chemin: "PP", surligner: ["PF", "FP"], feuilles: (mot) => mot + "  ¼", alt: "Le même arbre. Le chemin P puis P est tracé en rouge. Chaque feuille porte ¼. Les feuilles PF et FP sont surlignées en jaune." }),
+        texte: "Pour arriver à PP, il faut pile au premier lancer, puis pile au deuxième : la moitié de la moitié, ½ × ½ = ¼. Le long d'un chemin, on multiplie. Et exactement un pile ? Deux feuilles conviennent, PF et FP : ¼ + ¼ = ½. Entre plusieurs chemins, on additionne.",
+      },
+      {
+        bouton: "Ajouter le troisième lancer",
+        figure: arbre(3, { surligner: ["PPF", "PFP", "FPP"], feuilles: (mot) => mot + "  ⅛", alt: "L'arbre à trois lancers : huit feuilles, de PPP à FFF, chacune avec ⅛. Les trois feuilles PPF, PFP et FPP sont surlignées en jaune." }),
+        texte: "Huit feuilles, chacune à ½ × ½ × ½ = ⅛. Trois d'entre elles ont exactement deux piles : PPF, PFP et FPP. Leur chance en tout : ⅛ + ⅛ + ⅛ = ⅜. Et les huit feuilles ensemble : 8 × ⅛ = 1. L'arbre est complet, il n'oublie aucun cas.",
+      },
+    ],
+    aRefaire: "Lance une pièce trois fois de suite et note le chemin, par exemple PFP. Recommence 40 fois. Compte les chemins qui ont exactement deux piles : trois huitièmes de 40, cela fait 15. Tu devrais en trouver autour de 15.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Tu lances une pièce quatre fois de suite. Combien de feuilles a l'arbre, c'est-à-dire combien de chemins différents sont possibles ?",
+        attendu: 16,
+        unite: "chemins",
+        reussi: "Oui : 2 × 2 × 2 × 2 = 16. Chaque lancer double le nombre de chemins : 2, puis 4, puis 8, puis 16.",
+        rate: "Compte les feuilles lancer après lancer : 2 après un lancer, 4 après deux, 8 après trois…",
+        indices: {
+          "8": "C'est le nombre de chemins pour trois lancers. Le quatrième lancer sépare encore chacun d'eux en deux.",
+          "12": "Tu as ajouté 4 à 8. Mais un lancer n'ajoute pas des chemins : il double leur nombre.",
+          "4": "Quatre, c'est le nombre de lancers. Chaque lancer sépare chaque chemin en deux : 2, puis 4, puis 8, puis 16.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Tu lances une pièce deux fois. Quelle est la probabilité d'obtenir face aux deux lancers ?",
+        figure: arbre(2, { feuilles: (mot) => mot, alt: "L'arbre à deux lancers, avec ses quatre feuilles : PP, PF, FP, FF." }),
+        reponses: [{ id: "a", texte: "½" }, { id: "b", texte: "¼" }, { id: "c", texte: "⅓" }],
+        bonne: "b",
+        relectures: {
+          a: "½, c'est la chance d'un seul face. Pour en avoir deux de suite, on multiplie le long du chemin : ½ × ½ = ¼.",
+          b: "Oui : face au premier lancer, puis face au deuxième, ½ × ½ = ¼. Une feuille sur quatre.",
+          c: "Il n'y a pas trois résultats à égalité. « Un de chaque » se fait de deux façons, PF et FP : il compte double. Les quatre feuilles sont PP, PF, FP et FF, et FF est une sur quatre.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu lances une pièce deux fois. Quelle est la probabilité d'obtenir exactement un pile, ni zéro, ni deux ?",
+        reponses: [
+          { id: "a", texte: "¼ : c'est une feuille, pile puis face" },
+          { id: "b", texte: "½ : deux feuilles sur quatre" },
+          { id: "c", texte: "¾ : tout sauf deux faces" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pile puis face est une feuille, mais face puis pile en est une autre, et elle aussi a exactement un pile. ¼ + ¼ = ½.",
+          b: "Oui. PF et FP conviennent toutes les deux : ¼ + ¼ = ½. Entre plusieurs chemins qui conviennent, on additionne.",
+          c: "« Tout sauf deux faces », c'est PP, PF et FP : trois feuilles. Mais PP a deux piles, pas exactement un. Il reste PF et FP : ½.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'arbre", texte: "Un dessin où chaque lancer sépare le chemin en branches, une par résultat. Au bout, les feuilles : tous les résultats possibles de l'expérience entière." },
+      { mot: "Multiplier, additionner", texte: "Le long d'un chemin, on multiplie les probabilités des branches : ½ × ½ = ¼. Entre plusieurs chemins qui conviennent, on additionne : ¼ + ¼ = ½." },
+      { mot: "Les feuilles font 1", texte: "Toutes les feuilles ensemble font 1 : c'est tous les cas réunis. Si ton total ne fait pas 1, l'arbre a une branche de trop ou de moins." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des6: {
+    accroche: [
+      "La pièce vient de tomber cinq fois de suite sur pile.",
+      "Ton voisin jure que face « doit sortir » au prochain lancer : « Ça fait cinq fois, c'est son tour ! »",
+      "Au sixième lancer, face a-t-il plus de chances que pile ?",
+    ],
+    figure: {
+      ...piecesLancees("PPPPP?", "cinq piles, et le sixième lancer"),
+      alt: "Cinq pièces marquées P, pour pile, et une sixième marquée d'un point d'interrogation.",
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : face est en retard, il doit rattraper" },
+        { id: "b", texte: "Non : c'est pile qui est lancé, il a plus de chances" },
+        { id: "c", texte: "Non : une chance sur deux, comme à chaque lancer" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "La pièce ne sait pas qu'elle a fait cinq piles. Rien en elle n'a changé : deux faces, le même poids. Au sixième lancer, face a une chance sur deux, pas plus. Il n'a aucun retard à rattraper.",
+        b: "Une pièce n'a pas de forme du jour. Cinq piles de suite, c'est rare mais ça arrive, et ça ne change rien à la suite : le sixième lancer est un lancer comme les autres, une chance sur deux.",
+        c: "Gagné. La pièce n'a pas de mémoire : chaque lancer repart de zéro, une chance sur deux pour face, une sur deux pour pile, quoi qu'il se soit passé avant.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder la pièce",
+        figure: null,
+        texte: "Retourne la pièce : deux faces, le même métal, le même poids qu'avant les cinq lancers. Rien n'y est écrit. Ce qui décide du sixième lancer, c'est la main, la hauteur, les rebonds : pas ce que la pièce a fait avant.",
+      },
+      {
+        bouton: "Simuler mille sixièmes lancers",
+        figure: { type: "barres", barres: [{ nom: "pile", valeur: 503, classe: "p" }, { nom: "face", valeur: 497 }], unite: "fois", alt: "Deux barres presque égales : pile 503 fois, face 497 fois, sur mille sixièmes lancers." },
+        texte: "Un ordinateur a simulé mille séries qui commencent par cinq piles, et a noté leur sixième lancer : 503 piles, 497 faces. À peu près moitié-moitié. Les cinq piles n'ont ni freiné pile, ni poussé face.",
+      },
+      {
+        bouton: "Calculer la chance d'une série",
+        figure: { type: "tableau", entetes: ["Série de dix lancers", "Sa chance"], lignes: [["PPPPPPPPPP", "1 sur 1 024"], ["PFPPFFPFFP", "1 sur 1 024"]], alt: "Un tableau : la série de dix piles et la série PFPPFFPFFP ont toutes deux une chance sur 1 024." },
+        texte: "Chaque lancer est indépendant des autres : la chance d'une série précise, c'est ½ multiplié à chaque lancer. Dix lancers : ½ × ½ × … × ½, dix fois, soit 1 sur 1 024. Dix piles de suite, ou un mélange précis comme PFPPFFPFFP : exactement la même chance.",
+      },
+    ],
+    aRefaire: "Lance une pièce et note les résultats jusqu'à voir trois fois la même face de suite. Note bien le lancer d'après, puis recommence vingt fois. Combien de fois la série a-t-elle continué ? Autour d'une fois sur deux.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Un dé équilibré vient de donner trois 6 de suite. Quelle est la chance d'un 6 au quatrième lancer ?",
+        reponses: [
+          { id: "a", texte: "Une chance sur six, comme toujours" },
+          { id: "b", texte: "Moins d'une chance sur six : trois 6, ça suffit" },
+          { id: "c", texte: "Plus d'une chance sur six : le dé est lancé" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Le dé n'a pas de mémoire : ses six faces ont toujours la même chance, quoi qu'il ait donné avant.",
+          b: "Le dé ne tient pas les comptes. Trois 6 de suite ne lui retirent rien : au quatrième lancer, le 6 a une chance sur six, comme chaque face.",
+          c: "Un dé n'est pas « lancé » comme un joueur en forme. Rien ne pousse la face 6 : une chance sur six, comme les cinq autres.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Tu lances une pièce trois fois. La série PPP, trois piles de suite, a une chance sur combien ?",
+        attendu: 8,
+        reussi: "Oui : ½ × ½ × ½ = ⅛, une chance sur huit. Comme n'importe quelle série précise de trois lancers, PFP ou FFP par exemple.",
+        rate: "Chaque lancer a une chance sur deux, et les lancers sont indépendants : multiplie, 2 × 2 × 2 chemins possibles.",
+        indices: {
+          "2": "Une chance sur deux, c'est pour un seul lancer. Il y en a trois : multiplie.",
+          "6": "Tu as additionné 2 + 2 + 2. Chaque lancer multiplie par deux : 2 × 2 × 2.",
+          "3": "Trois lancers, oui, mais chacun a deux résultats : 2 × 2 × 2 chemins.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège : coche seulement les situations où le deuxième résultat ne dépend pas du premier.",
+        elements: [
+          { id: "a", texte: "Lancer une pièce, puis la relancer" },
+          { id: "b", texte: "Piocher une bille, la garder, puis en piocher une autre" },
+          { id: "c", texte: "Lancer un dé, puis lancer une pièce" },
+          { id: "d", texte: "Tirer une carte, la remettre, mélanger, puis en tirer une" },
+          { id: "e", texte: "Il pleut aujourd'hui, et il pleuvra ou non demain" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui. Une bille gardée manque dans le sac pour la suite, et le temps de demain dépend de celui d'aujourd'hui. La pièce, le dé, la carte remise : chacun repart de zéro.",
+        rate: "Pour chaque situation, demande-toi : le premier résultat change-t-il ce qui peut arriver au second ? Une bille gardée manque dans le sac pour la suite.",
+      },
+    ],
+    mots: [
+      { mot: "Indépendants", texte: "Deux événements sont indépendants quand le premier ne change pas la probabilité du second. Lancer une pièce deux fois : le second lancer ne sait rien du premier." },
+      { mot: "Pas de mémoire", texte: "Après dix piles de suite, le onzième lancer a toujours une chance sur deux de donner face. Rien n'est « en retard », rien n'est « en forme »." },
+      { mot: "La chance d'une série", texte: "Pour des lancers indépendants, on multiplie : dix lancers, ½ dix fois, soit 1 sur 1 024, que la série soit PPPPPPPPPP ou PFPPFFPFFP. Dans Pokémon, la 4 097e rencontre a la même chance d'être chromatique que la première." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  des11: {
+    accroche: [
+      "On lance un dé. A : « le nombre est pair ». B : « le nombre est plus grand que 4 ».",
+      "A réussit avec 3 faces sur 6, B avec 2 faces sur 6.",
+      "Quelle est la probabilité d'obtenir A ou B ?",
+    ],
+    figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 1, alt: "Un cadre pour les six faces du dé et deux ronds qui se chevauchent, A pour pair, B pour plus de 4. Une glissière choisit une face ; lâchée, elle se range dans sa zone." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "5/6 : 3/6 + 2/6" },
+        { id: "b", texte: "4/6 : la face 6 est à la fois dans A et dans B" },
+        { id: "c", texte: "1/6 : seule la face 6 réussit les deux" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "3/6 + 2/6 compte deux fois la face 6, paire ET plus grande que 4. Les faces qui réussissent A ou B sont 2, 4, 5 et 6 : quatre, pas cinq. P(A ∪ B) = 3/6 + 2/6 − 1/6 = 4/6.",
+        b: "Oui. Les faces 2, 4, 5 et 6 réussissent A ou B. Le 6 a été compté deux fois : on le retire une fois. P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = 3/6 + 2/6 − 1/6 = 4/6.",
+        c: "1/6, c'est « A et B » : la seule face paire et plus grande que 4, le 6. « A ou B » réussit dès que l'un des deux réussit : 2, 4, 5 et 6, soit 4/6.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger les faces",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 2, alt: "Les deux ronds dans le cadre des six faces ; chaque face lâchée prend sa place." }),
+        texte: "Choisis une face et lâche-la : elle se range dans sa zone. Le 6 est pair et plus grand que 4 : il va là où les ronds se chevauchent. Le 1 et le 3 ne réussissent ni A ni B : ils restent dehors.",
+      },
+      {
+        bouton: "« Ou », « et »",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 6, reglages: [L_EVENEMENT], alt: "Les deux ronds, avec un réglage qui colore un événement : A ∪ B, A ∩ B, le contraire de A, ou ni A ni B." }),
+        texte: "A ∪ B, « A ou B », réussit si l'un des deux au moins réussit : 4 faces. A ∩ B, « A et B », si les deux réussissent ensemble : 1 face. P(A ∪ B) = P(A) + P(B) − P(A ∩ B) : on retire ce qu'on a compté deux fois.",
+      },
+      {
+        bouton: "Le contraire",
+        figure: auxFaces({ mode: "evenements", evenement: 3 }, { depart: 1, reglages: [{ ...L_EVENEMENT, valeurs: [{ nom: "contraire de A", valeur: 3 }, { nom: "ni A ni B", valeur: 4 }, { nom: "A ∪ B", valeur: 1 }] }], alt: "Les deux ronds, et tout ce qui est hors de A coloré : le contraire de A." }),
+        texte: "Le contraire de A, noté Ā, réussit quand A rate : les faces 1, 3 et 5. P(Ā) = 1 − P(A) = 1 − 3/6 = 3/6. Et « ni A ni B » est le contraire de A ∪ B : 1 − 4/6 = 2/6, les faces 1 et 3.",
+      },
+    ],
+    aRefaire: "Lance un dé trente fois et note chaque résultat. Compte les lancers pairs, puis ceux au-dessus de 4, puis ceux qui sont l'un ou l'autre. Pourquoi le troisième compte est-il plus petit que la somme des deux premiers ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Range toutes les faces qui réussissent A ∪ B, et lis leur nombre.",
+        figure: auxFaces({ mode: "evenements", evenement: 1 }, { depart: 1, objectif: { corps: "x", mesure: { cle: "trouves", min: 4 } }, alt: "Les deux ronds, la réunion A ∪ B colorée, et la glissière des six faces." }),
+        reussi: "Oui : 2, 4, 5 et 6. Quatre faces sur six : P(A ∪ B) = 4/6, et pas 5/6. Le 6 n'est compté qu'une fois.",
+        rate: "Lâche le curseur sur chaque face, l'une après l'autre : celles qui tombent dans la zone colorée comptent.",
+      },
+      {
+        type: "nombre",
+        consigne: "On lance un dé quatre fois. La probabilité de n'avoir aucun six vaut (5/6)⁴ ≈ 0,48. Quelle est la probabilité d'avoir au moins un six, au centième près ?",
+        attendu: 0.52,
+        tolerance: 0.005,
+        reussi: "Oui : « au moins un six » est le contraire de « aucun six ». 1 − 0,48 = 0,52 : un peu plus d'une chance sur deux. Le chevalier de Méré gagnait à ce pari.",
+        rate: "« Au moins un six » est le contraire de « aucun six » : 1 − 0,48.",
+        indices: {
+          "0.48": "0,48, c'est « aucun six ». Le contraire, « au moins un six », vaut 1 − 0,48 = 0,52.",
+          "0.67": "4 × 1/6 ≈ 0,67 compte plusieurs fois les parties à deux six ou plus. Passe par le contraire : 1 − (5/6)⁴ ≈ 0,52.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un joueur raisonne : un six en un lancer, c'est 1/6 ; en six lancers, c'est 6 × 1/6 = 1. Un six est donc certain en six lancers. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : 6 × 1/6 = 1, c'est certain" },
+          { id: "b", texte: "Non : on peut lancer six fois sans aucun six" },
+          { id: "c", texte: "Oui, mais seulement avec un dé bien équilibré" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "On peut lancer six fois sans voir de six : ce n'est donc pas certain. Additionner 1/6 six fois compte plusieurs fois les parties à plusieurs six. Le contraire donne la vraie réponse : 1 − (5/6)⁶ ≈ 0,67.",
+          b: "Oui. Aucun six en six lancers arrive avec la probabilité (5/6)⁶ ≈ 0,33. Au moins un six : 1 − 0,33 ≈ 0,67, pas 1. Additionner les 1/6 compte deux fois les parties à plusieurs six.",
+          c: "Même parfait, le dé peut donner six lancers sans six : (5/6)⁶ ≈ 0,33. La probabilité d'au moins un six vaut 1 − 0,33 ≈ 0,67. L'addition compte plusieurs fois les parties à plusieurs six.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La réunion et l'intersection", texte: "A ∪ B, « A ou B » : l'un des deux au moins se produit. A ∩ B, « A et B » : les deux se produisent ensemble." },
+      { mot: "Compter sans doublon", texte: "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) : on retire ce qu'on a compté deux fois. Si A et B ne peuvent pas arriver ensemble, on additionne simplement." },
+      { mot: "Le contraire", texte: "Ā se produit quand A ne se produit pas : P(Ā) = 1 − P(A). « Au moins un six » est le contraire de « aucun six »." },
+    ],
+  },
+};

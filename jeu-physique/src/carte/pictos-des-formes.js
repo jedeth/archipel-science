@@ -18,6 +18,8 @@
   tour a bien un troisième étage.
 */
 
+import { PICTO_A_VENIR } from "./lignes-de-l-ocean.js";
+
 export const PICTOS_DES_FORMES = {
   // ---- règle et compas ----
   // La fleur à six pétales : la rosace, six pétales dans un cercle.
@@ -82,4 +84,9 @@ export const PICTOS_DES_FORMES = {
   tresor9: '<circle class="t" cx="12" cy="12" r="9"/><path class="t" d="M12 12 17.4 4.8"/><circle class="c" cx="12" cy="12" r="2.8"/><circle class="e" cx="12" cy="12" r="1"/><circle class="p" cx="17.4" cy="4.8" r="2.6"/>',
   // Un étage de plus : une tour, et quelque chose qui brille au troisième étage.
   tresor10: '<path class="t" d="M2 22h20"/><rect class="c" x="7" y="2" width="10" height="20"/><path class="t" d="M7 7h10M7 12h10M7 17h10"/><rect class="p" x="9.5" y="3.4" width="5" height="2.4"/><rect class="e" x="10.6" y="18.6" width="2.8" height="3.4"/>',
+  // ---- les étapes de la seconde (11 décembre 2026), en construction : la barrière de chantier,
+  // comme sur les îles de l'océan. Leur dessin viendra avec leur fiche.
+  compas12: PICTO_A_VENIR,
+  tresor11: PICTO_A_VENIR,
+  tresor12: PICTO_A_VENIR,
 };

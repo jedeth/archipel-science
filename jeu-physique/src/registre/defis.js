@@ -10,7 +10,10 @@
   l'épisode sont son défi. Ce sont ces données-là que le registre gèle le jour où Jérôme
   valide la carte.
 
-  POUR AJOUTER UNE ÉTAPE : importer ses données, puis ajouter une ligne à DEFIS. On n'y
+  LES ÉTAPES DU MOULE (cent étapes du primaire écrites comme des fiches) n'ont rien à
+  déclarer ici : leur défi est lu dans leur fiche par defis-du-moule.js.
+
+  POUR AJOUTER UNE ÉTAPE FAITE SUR MESURE : importer ses données, puis ajouter une ligne à DEFIS. On n'y
   met que des données (textes, nombres, listes) : jamais une fonction, jamais une couleur,
   jamais un dessin. Les couleurs et les dessins sont l'habillage, qui reste libre.
 
@@ -25,8 +28,11 @@ import {
   REPONSES_DE_LA_PORTE,
   ADMIS_DU_VERRE, ADMIS_DU_TROU, ADMIS_DE_LA_PESEE,
 } from "../episodes/air1/donnees.js";
+import { DEFIS_DU_MOULE } from "./defis-du-moule.js";
 
 export const DEFIS = {
+  // Les cent étapes du primaire écrites comme des fiches : leur défi se lit dans la fiche.
+  ...DEFIS_DU_MOULE,
   // « Le verre retourné » : trois paris, puis la pesée calculée par Giac, puis la porte.
   air1: {
     // Le verre de l'expérience, en centimètres : tous les calculs en découlent.
