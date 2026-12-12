@@ -3,7 +3,7 @@
 */
 import { describe, it, expect } from "vitest";
 import { CARTE_PAR_ID } from "./chimiodex.js";
-import { CLE_DU_CHIMIODEX, CARTES_DE_DEPART, lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "./chimiodex-collection.js";
+import { CLE_DU_CHIMIODEX, CARTES_DE_DEPART, lireLaCollection, ecrireLaCollection, ajouterLaCarte, collectionAvec } from "./chimiodex-collection.js";
 
 // Une fausse mémoire, qui se comporte comme celle du navigateur.
 function fausseMemoire(contenu = {}) {
@@ -66,5 +66,17 @@ describe("ajouter une carte", () => {
   });
   it("une carte inconnue ne s'ajoute pas", () => {
     expect(ajouterLaCarte(CARTES_DE_DEPART, "piege-ho")).toEqual({ ids: CARTES_DE_DEPART, nouvelle: false });
+  });
+});
+
+describe("la collection d'après le journal", () => {
+  it("met les cartes de départ en tête, puis les cartes gagnées", () => {
+    expect(collectionAvec(["mol-h2", "mol-h2o"])).toEqual([...CARTES_DE_DEPART, "mol-h2", "mol-h2o"]);
+    expect(collectionAvec([])).toEqual(CARTES_DE_DEPART);
+  });
+
+  it("écarte les cartes inconnues et les doublons", () => {
+    expect(collectionAvec(["mol-h2", "pas-une-carte", "mol-h2", "hydrogene-0", 7])).toEqual([...CARTES_DE_DEPART, "mol-h2"]);
+    expect(collectionAvec(null)).toEqual(CARTES_DE_DEPART);
   });
 });

@@ -23,10 +23,15 @@
   (2 décembre 2026) : six pour « Les Nombres », trois pour « Les Formes ». Elles sont
   écrites à part, dans lignes-des-nombres.js et lignes-des-formes.js, pour que ce fichier
   reste lisible : chaque archipel de l'océan a ainsi le sien.
+
+  LES VINGT-DEUX SUIVANTES sont les îles posées sur la carte le 4 décembre 2026, pour que
+  toutes les cartes « dès le primaire » puissent se gagner. Leurs textes sont rangés par
+  île, dans le dossier iles/ ; lignes-de-l-ocean.js les rassemble.
 */
 
 import { LIGNES_DES_NOMBRES } from "./lignes-des-nombres.js";
 import { LIGNES_DES_FORMES } from "./lignes-des-formes.js";
+import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 
 export const LIGNES = [
   {
@@ -433,13 +438,13 @@ export const LIGNES = [
         id: "air4",
         numero: "Étape 4",
         titre: "Eurêka",
-        resume: "Une couronne est-elle en or pur ? Il faut le savoir sans la fondre ni la rayer. Plonge-la dans l'eau, et pèse."
+        resume: "Un caillou pendu à un peson indique 500 g. On le plonge tout entier dans un bocal plein d'eau à ras bord. Le peson va-t-il changer ? Pèse aussi l'eau qui déborde."
       },
       {
         id: "air5",
         numero: "Étape 5",
         titre: "Flotte ou coule",
-        resume: "Une boule de pâte à modeler coule. La même pâte, en forme de barque, flotte. Cherche ce qui a changé."
+        resume: "Au bord d'un étang, un tronc d'arbre de 200 kg et un caillou de 20 g. On met les deux à l'eau. Lequel reste à la surface ? Cherche ce qui décide."
       },
       {
         id: "air6",
@@ -491,6 +496,9 @@ export const LIGNES = [
   // Les trois îles de l'archipel « Les Formes » (2 décembre 2026), toutes en construction :
   // leurs trente étapes sont écrites dans lignes-des-formes.js.
   ...LIGNES_DES_FORMES,
+  // Les vingt-deux îles posées le 4 décembre 2026 : leurs 229 étapes sont rassemblées par
+  // lignes-de-l-ocean.js, à partir du dossier iles/.
+  ...LIGNES_DE_L_OCEAN,
 ];
 
 // Tous les épisodes dans un seul dictionnaire, pour retrouver un épisode par son nom :

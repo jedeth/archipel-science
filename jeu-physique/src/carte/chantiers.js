@@ -8,33 +8,46 @@
     - dans la liste, elles ne sont pas affichées, et le compte du parcours les ignore ;
     - l'application refuse de les ouvrir (voir ouvrir() dans App.svelte).
 
-  POUR OUVRIR UNE ÉTAPE DE PLUS : coder son épisode, l'enregistrer dans App.svelte, puis
-  ajouter son nom ici, dans ETAPES_CONSTRUITES. Rien d'autre à changer.
+  QUELLES ÉTAPES SE JOUENT (4 décembre 2026) : celles qui portent une carte de l'océan
+  « dès le primaire » (niveau « P »). Six ont un épisode écrit à la main (la première de
+  l'air et les cinq des parts du gâteau), les cent autres sont jouées par le moule (voir
+  MOULE.md et src/episodes/moule/). La liste se calcule donc toute seule à partir des
+  cartes : écrire la carte d'une étape et sa fiche suffit à l'ouvrir.
 
-  Première île dans ce cas : « Le poids de l'air » (1er décembre 2026). Puis les six îles
-  de l'archipel « Les Nombres » et les trois îles de l'archipel « Les Formes »
-  (2 décembre 2026), dont aucune étape n'est encore codée.
+  LES ÉTAPES DU COLLÈGE (6 décembre 2026) se jouent une par une, dès que leur fiche est
+  écrite et inscrite dans FICHES_DU_COLLEGE (moule.js). Les autres, et celles du lycée,
+  restent en construction même quand leur carte est écrite : leur carte attend, de dos.
+  Sur une île, elles se glissent ENTRE deux étapes qui se jouent (« Pousser, tirer » : la 4 et
+  la 9, du lycée). Le sentier les enjambe : voir sansLesChantiers(), en bas. L'ordre de jeu est
+  celui des numéros : sur « Le cœur de l'atome », la 1 (Becquerel, du collège) s'ouvre la
+  première depuis le 10 décembre 2026, avant la 2 (les dés, du primaire), comme la 2 de
+  « Pousser, tirer » vient avant sa 7.
 
   Logique pure : rien ici ne touche à l'écran. Vérifié par chantiers.test.js.
 */
 import { LIGNES } from "./episodes.js";
+import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
+import { CARTES } from "../ocean/cartes.js";
+import { SUR_MESURE, ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
+
+// Les étapes qui se jouent : celles qui ont leur épisode à elles, et celles que le moule
+// joue (toutes les cartes du primaire, plus les étapes du collège qui ont leur fiche).
+const JOUABLES = new Set([...SUR_MESURE, ...ETAPES_DU_MOULE]);
 
 // Pour chaque île en chantier (la clé de sa ligne dans episodes.js) : les étapes qui se
-// jouent déjà. Une île absente de ce dictionnaire est entièrement construite.
-export const ETAPES_CONSTRUITES = {
-  air: ["air1"],
-  // L'archipel « Les Nombres » (2 décembre 2026) : six îles dessinées, aucune étape codée.
-  parts: [],
-  zero: [],
-  recette: [],
-  briques: [],
-  geants: [],
-  racine: [],
-  // L'archipel « Les Formes » (2 décembre 2026) : trois îles dessinées, aucune étape codée.
-  compas: [],
-  plein: [],
-  tresor: [],
-};
+// jouent déjà, dans l'ordre du sentier. Une île absente de ce dictionnaire est entièrement
+// construite (les six îles d'origine : le ressort, l'eau, la mesure, la vague, le
+// laboratoire, les parenthèses).
+export const ETAPES_CONSTRUITES = {};
+for (const carte of CARTES.filter((c) => JOUABLES.has(c.etape)).sort((a, b) => a.numero - b.numero)) {
+  // « ??= » : crée la liste de l'île la première fois qu'on la rencontre.
+  (ETAPES_CONSTRUITES[carte.ile] ??= []).push(carte.etape);
+}
+// Une île de l'océan sans carte du primaire (depuis le 6 décembre 2026 : La pente, La grande
+// roue, Le grand tableau, La douzaine du chimiste, La rouille et la pile, Les chaînes de
+// carbone, puis les sept îles de la mer des machines sans étape du primaire) est sur la carte
+// avec toutes ses étapes en construction : sa liste est vide.
+for (const ligne of LIGNES_DE_L_OCEAN) ETAPES_CONSTRUITES[ligne.cle] ??= [];
 
 // La liste de toutes les étapes en construction, calculée une fois au chargement.
 const EN_CONSTRUCTION = [];
@@ -66,16 +79,33 @@ export function etapesJouables(ligne) {
 }
 
 /**
- * Corrige les états de la carte : une étape en construction n'est jamais « ouverte ».
- * Sans cela, traverser l'étape 1 allumerait le halo orange de l'étape 2 (« tu peux y
- * aller »), alors qu'il n'y a encore rien à jouer.
+ * Corrige les états de la carte, pour les îles en chantier.
+ *   1. Une étape en construction n'est jamais « ouverte ». Sans cela, traverser l'étape 4
+ *      allumerait le halo orange de l'étape 5 (« tu peux y aller »), alors qu'il n'y a
+ *      encore rien à jouer.
+ *   2. Une étape construite s'ouvre dès que l'étape construite D'AVANT est traversée, même
+ *      si des étapes en construction les séparent. Sans cela, la 7 de « Pousser, tirer »
+ *      attendrait pour toujours la 6, qui n'existe pas encore. La première étape construite
+ *      d'une île est ouverte d'emblée.
  * Reçoit : etats, le dictionnaire nom de l'étape -> "traverse", "ouvert" ou "envue".
- * Renvoie : un nouveau dictionnaire, où les étapes en construction sont "envue".
+ * Renvoie : un nouveau dictionnaire, corrigé.
  */
 export function sansLesChantiers(etats) {
   const corriges = { ...etats };
   for (const id of EN_CONSTRUCTION) {
     if (id in corriges) corriges[id] = "envue";
+  }
+  for (const ligne of LIGNES) {
+    const construites = ETAPES_CONSTRUITES[ligne.cle];
+    if (construites === undefined) continue;
+    let avant = null;        // l'étape construite précédente, sur ce sentier
+    for (const episode of ligne.episodes) {
+      if (!construites.includes(episode.id)) continue;
+      if (episode.id in corriges && corriges[episode.id] !== "traverse") {
+        corriges[episode.id] = avant === null || corriges[avant] === "traverse" ? "ouvert" : "envue";
+      }
+      avant = episode.id;
+    }
   }
   return corriges;
 }

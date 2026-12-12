@@ -13,34 +13,69 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("sur l'île de l'air, seule la première étape se joue", () => {
-    expect(estEnConstruction("air1")).toBe(false);
-    for (let numero = 2; numero <= 12; numero++) {
-      expect(estEnConstruction("air" + numero), "air" + numero).toBe(true);
+
+  it("une étape se joue dès qu'elle a une carte du primaire, ou une carte du collège et sa fiche : cent dix étapes, et treize îles sans rien à jouer", () => {
+    // Le 4 décembre 2026, toutes les cartes « dès le primaire » ont reçu leur étape. Le 6, six îles
+    // sans étape du primaire sont entrées sur la carte : leur liste est vide. Le même jour, les
+    // deux étapes du collège des dés, la quatrième de la chute et la deuxième de « Pousser, tirer » ont reçu leur fiche : 106 + 4.
+    // Le 11 décembre 2026, « La boîte noire » (la seconde) : une île de plus, sans rien à jouer.
+    // Le 12 décembre, « Le tambour » (la seconde en physique-chimie) : une île de plus, sans rien à jouer.
+    // Le 8 décembre 2026 (la vraie date), les deux premières étapes du lycée de « La boîte noire » se jouent,
+    // et les sept autres le soir même : 180 + 7 ; puis sept étapes de seconde d'autres îles : 187 + 7 ;
+    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8.
+    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(47);
+    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(14);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(202);
+  });
+
+  it("sur « Les dés », les quatre étapes du primaire, les deux du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
+    // des11, de seconde, se joue depuis le 9 décembre 2026, à l'atelier du hasard.
+    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6", "des11"]);
+    for (let numero = 7; numero <= 10; numero++) expect(estEnConstruction("des" + numero), "des" + numero).toBe(true);
+  });
+
+  it("sur l'île de l'air, les cinq étapes du primaire et les six du collège se jouent, celle du lycée attend", () => {
+    for (let numero = 1; numero <= 11; numero++) expect(estEnConstruction("air" + numero), "air" + numero).toBe(false);
+    expect(estEnConstruction("air12")).toBe(true);
+  });
+
+  it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, et les trois du collège depuis le 10 décembre 2026", () => {
+    const ligne = LIGNES.find((l) => l.cle === "parts");
+    const toutes = ["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8"];
+    expect(ETAPES_CONSTRUITES.parts).toEqual(toutes);
+    expect(etapesJouables(ligne).map((episode) => episode.id)).toEqual(toutes);
+    for (const nom of toutes) expect(estEnConstruction(nom), nom).toBe(false);
+  });
+
+  it("sur les îles des Nombres et des Formes, les étapes du primaire se jouent, dans l'ordre du sentier", () => {
+    // Le nombre d'étapes du primaire de chaque île : ses premières étapes, sans trou.
+    // Sur les Nombres, depuis le 10 décembre 2026, les étapes du collège aussi : les îles entières.
+    // Depuis le 8 décembre 2026, zero8, zero9, racine9 et recette9, de seconde, à la suite. Et depuis
+    // le 9 décembre, sur les Formes, quatre de seconde plus loin sur le sentier, à l'atelier du repère.
+    const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 8, racine: 9, compas: 6, plein: 6, tresor: 2 };
+    const deSeconde = { compas: ["compas12"], tresor: ["tresor7", "tresor11", "tresor12"] };
+    for (const [cle, combien] of Object.entries(duPrimaire)) {
+      const ligne = LIGNES.find((l) => l.cle === cle), plusLoin = deSeconde[cle] ?? [];
+      const attendues = [...ligne.episodes.slice(0, combien).map((episode) => episode.id), ...plusLoin];
+      expect(ETAPES_CONSTRUITES[cle], cle).toEqual(attendues);
+      expect(etapesJouables(ligne).map((episode) => episode.id), cle).toEqual(attendues);
+      for (const episode of ligne.episodes.slice(combien)) expect(estEnConstruction(episode.id), episode.id).toBe(!plusLoin.includes(episode.id));
     }
   });
 
-  it("les six îles des Nombres sont dessinées, mais aucune de leurs étapes ne se joue", () => {
-    for (const cle of ["parts", "zero", "recette", "briques", "geants", "racine"]) {
-      const ligne = LIGNES.find((l) => l.cle === cle);
-      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
-      expect(etapesJouables(ligne), cle).toEqual([]);
-      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
-    }
+  it("deux îles ont un trou : « Pousser, tirer » saute la 4 et la 9 (lycée), « Le cœur de l'atome » joue la 1, la 2 et la 3", () => {
+    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser2", "pousser3", "pousser5", "pousser6", "pousser7", "pousser8", "pousser10"]);
+    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur1", "coeur2", "coeur3"]);   // la 1 et la 3, du collège, depuis le 10 décembre 2026
+    expect(estEnConstruction("pousser2")).toBe(false);
+    expect(estEnConstruction("pousser4")).toBe(true);
+    expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("les trois îles des Formes sont dessinées, mais aucune de leurs étapes ne se joue", () => {
-    for (const cle of ["compas", "plein", "tresor"]) {
-      const ligne = LIGNES.find((l) => l.cle === cle);
-      expect(ETAPES_CONSTRUITES[cle], cle).toEqual([]);
-      expect(etapesJouables(ligne), cle).toEqual([]);
-      for (const episode of ligne.episodes) expect(estEnConstruction(episode.id), episode.id).toBe(true);
-    }
-  });
-
-  it("le jeu compte 57 étapes à jouer sur 145 dessinées", () => {
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(145);
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(57);
+  it("le jeu compte 258 étapes à jouer sur 540 dessinées", () => {
+    // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
+    // et les 4 du collège qui ont leur fiche.
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(540);   // 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(258);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre)
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {
@@ -57,14 +92,36 @@ describe("les étapes en construction", () => {
   });
 
   it("sansLesChantiers : une étape en construction n'est jamais ouverte", () => {
-    const corriges = sansLesChantiers({ air1: "traverse", air2: "ouvert", air3: "envue", ep1: "ouvert" });
-    expect(corriges).toEqual({ air1: "traverse", air2: "envue", air3: "envue", ep1: "ouvert" });
+    // air12, « Le souffle qui aspire », est du lycée : toujours en construction (8 décembre 2026).
+    const corriges = sansLesChantiers({ air11: "traverse", air12: "ouvert", ep1: "ouvert" });
+    expect(corriges).toEqual({ air11: "traverse", air12: "envue", ep1: "ouvert" });
   });
 
-  it("sur la carte, traverser la première étape n'ouvre pas la deuxième", () => {
+  it("sur la carte, traverser une étape ouvre la suivante, sauf si elle est en construction", () => {
     expect(etatsDuJeu([]).air1).toBe("ouvert");
-    const etats = etatsDuJeu(["air1"]);
-    expect(etats.air1).toBe("traverse");
-    expect(etats.air2).toBe("envue");
+    expect(etatsDuJeu([]).air2).toBe("envue");
+    const apresUne = etatsDuJeu(["air1"]);
+    expect(apresUne.air1).toBe("traverse");
+    expect(apresUne.air2).toBe("ouvert");
+    const apresCinq = etatsDuJeu(["air1", "air2", "air3", "air4", "air5"]);
+    expect(apresCinq.air5).toBe("traverse");
+    expect(apresCinq.air6).toBe("ouvert");    // air6 se joue depuis le 8 décembre 2026
+    const apresOnze = etatsDuJeu(["air1", "air2", "air3", "air4", "air5", "air6", "air7", "air8", "air9", "air10", "air11"]);
+    expect(apresOnze.air12).toBe("envue");    // le lycée reste en construction
+  });
+
+  it("une étape construite s'ouvre par-dessus un chantier : la 5 de « Pousser, tirer » après la 3", () => {
+    const auDebut = etatsDuJeu([]);
+    expect(auDebut.pousser1).toBe("ouvert");
+    expect(auDebut.pousser5).toBe("envue");
+    const apres = etatsDuJeu(["pousser1", "pousser2", "pousser3"]);
+    expect(apres.pousser4).toBe("envue");
+    expect(apres.pousser5).toBe("ouvert");
+    // Sur « Le cœur de l'atome », depuis le 10 décembre 2026, la 1 (Becquerel) s'ouvre d'emblée,
+    // puis la 2 (les dés), puis la 3 : l'ordre des numéros, comme sur « Pousser, tirer ».
+    expect(auDebut.coeur1).toBe("ouvert");
+    expect(auDebut.coeur2).toBe("envue");
+    expect(etatsDuJeu(["coeur1"]).coeur2).toBe("ouvert");
+    expect(etatsDuJeu(["coeur1", "coeur2"]).coeur3).toBe("ouvert");
   });
 });

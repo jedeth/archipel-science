@@ -31,13 +31,15 @@
   import "../polices/polices-chimiodex.css";
   import { progression } from "../lib/progression.svelte.js";
   import { hote } from "../lib/hote.svelte.js";
-  import { lireLaCollection } from "../lib/chimiodex-collection.js";
-  import { traversesAvecLeLabo, memoireDuNavigateur } from "../carte/laboratoire.js";
+  import { collectionAvec } from "../lib/chimiodex-collection.js";
+  import { journal } from "../lib/journal.svelte.js";
+  import { traversesAvecLeLabo } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
   import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, NOMS_DES_ETATS, mersDeLOcean, bilanDesIles, cartesGagnees, estDansLeJeu, onYJoue, etatDeLIle, filDuLieu, compter, melanger } from "./ocean.js";
   import PastilleDIle from "./PastilleDIle.svelte";
   import FicheDeLIle from "./FicheDeLIle.svelte";
   import PlancheDesCartes from "./PlancheDesCartes.svelte";
+  import Recherche from "../recherche/Recherche.svelte";
 
   let {
     lieu = $bindable(L_OCEAN),   // où l'on est dans l'océan (voir ocean.js)
@@ -47,7 +49,8 @@
   // ---- Ce que le joueur a traversé ----
   // Le même calcul que sur la carte du jeu (Carte.svelte) : les épisodes du carnet, les
   // étapes du laboratoire dont on possède la carte, les étapes des parenthèses validées.
-  const collection = lireLaCollection(memoireDuNavigateur());
+  // La collection se lit dans le journal : une carte reçue d'un autre appareil compte aussi.
+  let collection = $derived(collectionAvec(journal.cartes));
   let traverses = $derived(traversesAvecLesParentheses(traversesAvecLeLabo(progression.traverses, collection), hote.lecture));
 
   // ---- Les dessins des cartes ----
@@ -114,6 +117,15 @@
     return morceaux;
   }
 
+  // ---- La recherche (12 décembre 2026, src/recherche/) ----
+  // Une île trouvée s'ouvre ici, dans l'océan ; tout le reste mène à son étape sur la carte.
+  let recherche = $state(false);
+  function ouvrirLeResultat(resultat) {
+    recherche = false;
+    if (resultat.type === "ile" || resultat.type === "archipel") aller({ niveau: resultat.type === "ile" ? "ile" : "archipel", cle: resultat.cle });
+    else auVoirLaCarte(resultat.ile, resultat.etape);
+  }
+
   // La couleur d'un archipel, foncée pour qu'un titre écrit avec elle se lise sur le sable.
   function couleurDuTitre(couleur) {
     return melanger(couleur, "#141210", 0.7);
@@ -124,7 +136,11 @@
   <header class="barre">
     <button type="button" class="petit-bouton" onclick={() => auVoirLaCarte()}>← Carte</button>
     <h1>L'océan</h1>
+    <button type="button" class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>
   </header>
+  {#if recherche}
+    <Recherche auFermer={() => (recherche = false)} auOuvrir={ouvrirLeResultat} />
+  {/if}
 
   <!-- Le fil d'Ariane : absent tout en haut, où il ne dirait que « L'océan ». -->
   {#if fil.length > 1}

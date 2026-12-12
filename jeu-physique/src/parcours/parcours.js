@@ -1,0 +1,117 @@
+/*
+  LES PARCOURS : LA TROISIÈME COUCHE
+  ==================================
+  Les notions (src/notions/) disent ce qu'on apprend ; les étapes (src/notions/etapes.js) disent
+  ce que chacune touche ; un parcours dit DANS QUEL ORDRE les lire, pour une classe et un champ,
+  à travers les îles. Le niveau d'une étape (P, C, L) n'est qu'un point de départ : un parcours
+  de seconde reprend des étapes du collège quand le programme les reprend.
+
+  Le premier parcours : la seconde en mathématiques (seconde-maths.js, 11 décembre 2026) ; le
+  deuxième : la seconde en physique-chimie (seconde-physique-chimie.js, 12 décembre), deux
+  disciplines pour un seul programme (« disciplines »). Rien dans le jeu ne lit encore ces
+  fichiers : c'est la préparation, à relire par Jérôme. Le jour où le jeu proposera un parcours à
+  un enfant, c'est ici qu'il le lira.
+
+  Depuis le 12 décembre, chaque chapitre porte aussi sa conception en détail : « histoire », une
+  anecdote d'histoire des sciences datée qui porte un calcul ou une idée, et « refs », les univers
+  de culture populaire en réserve pour ses cartes (voir seconde-physique-chimie.js, en tête).
+
+    PARCOURS                    la liste des parcours ;
+    etapesDuParcours(parcours)  ses étapes, dans l'ordre ;
+    chapitreDeLEtape(parcours, etape)  le chapitre où une étape se joue, ou null ;
+    classeDeLEtape(etape)       la classe que vise une étape : le cycle de sa notion principale ;
+    disciplinesDuParcours(parcours)  ses disciplines : « disciplines » si le champ en réunit plusieurs, sinon le champ ;
+    notionsNonCouvertes(parcours)  les notions de sa classe et de ses disciplines qu'aucune étape ne touche,
+                                talons exceptés ;
+    trousDuParcours(parcours)   les talons de sa classe et de ses disciplines : les trous à combler ;
+    controlerLesParcours()      la liste des défauts, vide si tout va bien.
+
+  Logique pure : rien ici ne touche à l'écran.
+*/
+import { ETAPES } from "../notions/etapes.js";
+import { LISTE, NOTIONS } from "../notions/notions.js";
+import { SECONDE_MATHS } from "./seconde-maths.js";
+import { SECONDE_PHYSIQUE_CHIMIE } from "./seconde-physique-chimie.js";
+
+export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE];
+
+// L'île d'une étape, d'après son nom : « tresor11 » vient de « tresor », « m3 » de la mesure.
+// Les premières îles n'écrivent pas leur clé dans le nom de leurs étapes.
+const PREMIERES_ILES = { ep: "ressort", c: "eau", m: "mesure", v: "vague", x: "labo", p: "parentheses", a: "analytique", b: "analytique" };
+export function ileDeLEtape(etape) {
+  const lettres = etape.replace(/\d.*$/, "");
+  return PREMIERES_ILES[lettres] ?? lettres;
+}
+
+export function etapesDuParcours(parcours) {
+  return parcours.chapitres.flatMap((chapitre) => chapitre.etapes);
+}
+
+export function chapitreDeLEtape(parcours, etape) {
+  return parcours.chapitres.find((chapitre) => chapitre.etapes.includes(etape)) ?? null;
+}
+
+export function classeDeLEtape(etape) {
+  const principale = NOTIONS[(ETAPES[etape] ?? [])[0]];
+  return principale ? principale.cycle : null;
+}
+
+export function disciplinesDuParcours(parcours) {
+  return parcours.disciplines ?? [parcours.champ];
+}
+
+/*
+  Les notions que le parcours promet et ne tient pas encore.
+  Reçoit : un parcours. Renvoie : les clés des notions de sa classe et de ses disciplines
+  qu'aucune étape du parcours ne touche. Les talons (src/notions/talons.js) n'en sont pas : ils
+  n'ont pas d'étape par définition, et la promesse « toute notion de seconde est jouée » les
+  excepte (décision de Jérôme du 11/12/2026). Ils sont listés à part par trousDuParcours.
+*/
+export function notionsNonCouvertes(parcours) {
+  const touchees = new Set(etapesDuParcours(parcours).flatMap((etape) => ETAPES[etape] ?? []));
+  const disciplines = disciplinesDuParcours(parcours);
+  return LISTE.filter((n) => !n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe && !touchees.has(n.cle)).map((n) => n.cle);
+}
+
+/*
+  Les trous du parcours : ce que le programme demande et que la carte n'a pas encore de quoi
+  jouer. Reçoit : un parcours. Renvoie : les clés des talons de sa classe et de ses
+  disciplines, dans l'ordre de la carte. C'est la liste des étapes à imaginer un jour.
+*/
+export function trousDuParcours(parcours) {
+  const disciplines = disciplinesDuParcours(parcours);
+  return LISTE.filter((n) => n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe).map((n) => n.cle);
+}
+
+// Les quatre univers que Jérôme a écartés le 5 décembre 2026 (journal § 9) : jamais dans une ref.
+const ECARTEES = ["hunger games", "phinéas", "gravity falls", "tour de france", "f1", "panini"];
+
+export function controlerLesParcours() {
+  const defauts = [];
+  for (const parcours of PARCOURS) {
+    const vues = new Set();
+    for (const chapitre of parcours.chapitres) {
+      if (!chapitre.titre || !chapitre.programme || chapitre.etapes.length === 0) defauts.push(`${parcours.cle} : un chapitre vide ou sans titre`);
+      // La conception en détail : une anecdote datée (un nombre, au moins), des refs sobres.
+      if (typeof chapitre.histoire !== "string" || chapitre.histoire.length < 80 || chapitre.histoire.length > 420 || !/\d/.test(chapitre.histoire))
+        defauts.push(`${parcours.cle} : le chapitre « ${chapitre.titre} » n'a pas d'anecdote d'histoire des sciences datée`);
+      if (!Array.isArray(chapitre.refs) || chapitre.refs.length === 0 || chapitre.refs.length > 3 || chapitre.refs.some((r) => typeof r !== "string" || r.length < 10 || r.length > 140))
+        defauts.push(`${parcours.cle} : le chapitre « ${chapitre.titre} » n'a pas ses refs en réserve (une à trois)`);
+      for (const r of chapitre.refs ?? []) if (ECARTEES.some((u) => r.toLowerCase().includes(u))) defauts.push(`${parcours.cle} : la ref « ${r} » est d'un univers que Jérôme a écarté`);
+      for (const etape of chapitre.etapes) {
+        if (!ETAPES[etape]) defauts.push(`${parcours.cle} : l'étape ${etape} n'est pas sur la carte du jeu`);
+        if (vues.has(etape)) defauts.push(`${parcours.cle} : l'étape ${etape} est citée deux fois`);
+        vues.add(etape);
+      }
+    }
+    for (const route of parcours.routes) {
+      const [a, b] = route.entre;
+      if (!ETAPES[a] || !ETAPES[b]) defauts.push(`${parcours.cle} : la route ${a} – ${b} mène hors de la carte`);
+      else if (ileDeLEtape(a) === ileDeLEtape(b)) defauts.push(`${parcours.cle} : la route ${a} – ${b} reste sur la même île`);
+      if (!vues.has(a) && !vues.has(b)) defauts.push(`${parcours.cle} : la route ${a} – ${b} ne part d'aucune étape du parcours`);
+      if (typeof route.phrase !== "string" || route.phrase.length < 20 || route.phrase.length > 220) defauts.push(`${parcours.cle} : la phrase de la route ${a} – ${b} est trop courte ou trop longue`);
+    }
+    for (const cle of notionsNonCouvertes(parcours)) defauts.push(`${parcours.cle} : la notion ${cle} (${parcours.classe}) n'est touchée par aucune étape du parcours`);
+  }
+  return defauts;
+}

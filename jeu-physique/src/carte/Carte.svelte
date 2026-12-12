@@ -52,16 +52,18 @@
   import { EPISODE, accroche } from "./episodes.js";
   import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
-  import { traversesAvecLeLabo, memoireDuNavigateur } from "./laboratoire.js";
+  import { traversesAvecLeLabo } from "./laboratoire.js";
   import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
   import { estEnConstruction } from "./chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
-  import { lireLaCollection } from "../lib/chimiodex-collection.js";
+  import { collectionAvec } from "../lib/chimiodex-collection.js";
+  import { journal } from "../lib/journal.svelte.js";
   import { carteDeLEtape, cartesGagnees, NOMBRE_DE_CARTES } from "./cartes-parentheses.js";
   import { decrireLeDragon } from "./dragon.js";
   import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
   import AlbumDesParentheses from "./AlbumDesParentheses.svelte";
+  import Recherche from "../recherche/Recherche.svelte";
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
@@ -69,7 +71,11 @@
   // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes ;
   // ileDeDepart         : la clé d'une île ("parts") quand on arrive de sa fiche de l'océan :
   //                       la carte s'ouvre sur elle. Sinon null.
-  let { auChoisir, auVoirLaListe, auVoirLOcean, auOuvrirLeChimiodex, ileDeDepart = null } = $props();
+  // etapeAMontrer       : le nom d'une étape ("circuit6") quand on arrive d'une recherche faite
+  //                       dans l'océan : la carte s'ouvre dessus. Sinon null.
+  // rechercheAuDepart   : true pour ouvrir le panneau de recherche tout de suite (« #chercher »).
+  // auVoirLesPortes     : la fonction à appeler pour revenir aux trois portes (l'accueil, 14 décembre 2026).
+  let { auChoisir, auVoirLaListe, auVoirLOcean, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -87,6 +93,7 @@
   // voir une autre île : alors on choisit la première étape de cette île.
   // (« ileDeDepart » n'est lu qu'ici, une fois, à l'ouverture de la carte.)
   function etapeDeDepart() {
+    if (etapeAMontrer !== null && etapeAMontrer in EPISODE) return etapeAMontrer;
     const ile = ILES.find((uneIle) => uneIle.cle === ileDeDepart);
     if (ile === undefined || ile.episodes.length === 0 || ILE_DE[dernier] === ile) return dernier;
     return ile.episodes[0];
@@ -98,9 +105,11 @@
   // ---- Le monde, l'état des épisodes, le dessin ----
   // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
   let monde = $derived(placerLeMonde(paysage ? "paysage" : "portrait", region));
-  // Les cartes du Chimiodex que le joueur possède. On les lit une fois, à l'ouverture de
-  // la carte : elles ne changent que dans l'atelier, et la carte est redessinée au retour.
-  const collection = lireLaCollection(memoireDuNavigateur());
+  // Les cartes du Chimiodex que le joueur possède, d'après son journal : les cartes de
+  // départ, plus celles qu'il a gagnées. Depuis le 4 décembre 2026 on les lit là, et plus
+  // dans la mémoire de l'atelier : si le dépôt apporte une carte gagnée sur un autre
+  // appareil (voir lib/depot.js), l'île du laboratoire se dore sans qu'on recharge la page.
+  let collection = $derived(collectionAvec(journal.cartes));
   // Tout ce qui est traversé : les épisodes du carnet, les étapes du laboratoire dont le
   // joueur possède la carte, et les étapes des parenthèses que l'hôte a validées.
   // hote.lecture change quand la réponse de l'hôte arrive : la carte se redessine seule.
@@ -224,6 +233,19 @@
   // null : ce dernier épisode est dans une autre région, le pion n'est pas sur l'image.
   let pion = $derived(placeDuPion(dernier, monde));
 
+  // ---- La recherche (12 décembre 2026, src/recherche/) ----
+  // Le panneau est ouvert ou non ; un résultat choisi mène à son étape, dans sa région.
+  let recherche = $state(rechercheAuDepart);
+  async function ouvrirLeResultat(resultat) {
+    recherche = false;
+    if (!(resultat.etape in EPISODE)) return;
+    if (region !== ILE_DE[resultat.etape].region) souvenirs[region] = choix;
+    choix = resultat.etape;
+    await tick();
+    defilerJusquAuChoix();
+    montrerLOngletChoisi();
+  }
+
   // ---- Passer d'une région à l'autre ----
   // Ce qu'on regardait dans chaque région, pour le retrouver en y revenant. Un simple
   // carnet : rien à l'écran ne dépend de lui, il n'a pas besoin de $state.
@@ -290,11 +312,16 @@
       <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
       <a class="petit-bouton" href={retour}>← Exercices</a>
     {/if}
+    {#if auVoirLesPortes !== null}<button class="petit-bouton" onclick={auVoirLesPortes} aria-label="Revenir à l'accueil">Accueil</button>{/if}
     <h1>La carte</h1>
     <!-- L'océan : les mers, les archipels et les îles à venir (src/ocean/Ocean.svelte). -->
+    <button class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>
     <button class="petit-bouton" onclick={auVoirLOcean}>Océan</button>
     <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
   </header>
+  {#if recherche}
+    <Recherche auFermer={() => (recherche = false)} auOuvrir={ouvrirLeResultat} />
+  {/if}
 
   <!-- Le bassin : la place réservée à la carte. Sur un écran large, il est plus haut que
        l'image ; la mer continue en dessous. -->

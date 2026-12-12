@@ -66,6 +66,7 @@
   import { jugerAssemblage, jugerBilan, CARTES, CARTE_PAR_ID } from "../../lib/chimiodex.js";
   import { versoDe, modele3DDe } from "../../lib/chimiodex-cartes.js";
   import { lireLaCollection, ecrireLaCollection, ajouterLaCarte } from "../../lib/chimiodex-collection.js";
+  import { journal } from "../../lib/journal.svelte.js";
   import { AUCUNE } from "../../lib/formule-chimique.js";
   import { poserLesAtomes, faireLePoint } from "../../lib/paillasse-gants.js";
   import { DEFIS, PIEGE, questionDe, produitsSansCarte, lireLeRang, ecrireLeRang, rangDemande } from "./defis.js";
@@ -257,6 +258,8 @@
       if (ajout.nouvelle) {
         collection = ajout.ids;
         ecrireLaCollection(memoire(), collection);
+        // Le journal du joueur retient le jour où la carte a été gagnée (lib/journal.js).
+        journal.noterUneCarteGagnee(nouveauGain.carte);
       }
     }
   }

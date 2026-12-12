@@ -3,6 +3,9 @@
 Ce document complète `CADRAGE.md` et `EPISODE-6-PENDULE.md`. Rédigé le 18 novembre 2026.
 État : **proposition, à valider par Jérôme**. Il ne contient aucun code et n'en autorise aucun : hors épisode 1, la règle du cadrage tient toujours (« aucun code sans feu vert de Jérôme »).
 
+> **Note du 07/12/2026** : les épisodes 1 à 7b de ce parcours sont codés et en ligne (île « Le ressort ») ; conception réalisée. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ---
 
 ## 1. À quoi sert ce document

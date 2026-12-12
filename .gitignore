@@ -3,7 +3,10 @@
 # Règle générale : on n'enregistre pas ce qui peut être refabriqué par une commande.
 
 # Les bibliothèques téléchargées par "npm install".
-node_modules/
+# Sans barre à la fin, exprès : avec la barre, Git n'écarte que les DOSSIERS de ce
+# nom, et laisse passer un lien qui porte ce nom (un dossier de travail en a parfois
+# un, vers les bibliothèques d'un autre dossier).
+node_modules
 
 # L'application assemblée par "npm run build".
 dist/

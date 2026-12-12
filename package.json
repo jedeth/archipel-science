@@ -1,0 +1,13 @@
+{
+  "name": "archipel-science",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Le jeu de sciences et l'appli de la famille, dans un seul dépôt. Voir LISEZ-MOI.md.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "npm run test:commun && npm run test:olympiade && npm run test:jeu",
+    "test:commun": "node --test \"commun/*.test.js\"",
+    "test:olympiade": "npm --prefix olympiade test",
+    "test:jeu": "npm --prefix jeu-physique test"
+  }
+}

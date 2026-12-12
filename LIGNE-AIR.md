@@ -4,6 +4,9 @@ Ce document complète `CARTE.md` et `CARTE-MAQUETTE.md` (section 12).
 Version 1 du 1er décembre 2026. Branche `ile-le-poids-de-l-air`.
 État : **l'île est dessinée sur la carte, l'étape 1 se joue. Les onze autres étapes sont en construction.** Les choix de Claude sont listés en section 6, à valider par Jérôme.
 
+> **Note du 07/12/2026** : l'île se joue bien au-delà de l'étape 1 (air1 sur mesure, les autres par le moule et les ateliers du collège) ; « Le bidon qui se froisse » (air2) reste en version simple, mis en attente par Jérôme. État d'ensemble : `ETAT-DE-LA-PLATEFORME.md`.
+
+
 ---
 
 ## 1. D'où vient cette île

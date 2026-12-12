@@ -1,5 +1,7 @@
 # Parcourt la région « Les Nombres » de la carte dans Chrome : ses six îles, ses quarante-sept
-# étapes en construction, et les trois chemins qui y mènent (l'onglet, l'océan, la liste).
+# étapes, et les trois chemins qui y mènent (l'onglet, l'océan, la liste). Cinq étapes se
+# jouent, celles du primaire de « Les parts du gâteau » ; les quarante-deux autres sont en
+# construction.
 #
 # MODE D'EMPLOI (le même pour tous les scripts « jouer_… » ; voir aussi LISEZ-MOI.md, dans ce dossier) :
 #   - avant de lancer le script : « npm run build », dans le dossier jeu-physique ;
@@ -11,7 +13,8 @@
 #   - etape("La dernière part")  touche l'étape qui porte ce titre ;
 #   - fiche()                rend le texte de la fiche, en bas de l'écran, sur une seule ligne ;
 #   - vue("nom")             prend une photo de l'écran, rangée dans le dossier « vues ».
-# CE QUE CE SCRIPT NE FAIT PAS : il ne joue aucune étape. Aucune étape des Nombres n'est codée.
+# CE QUE CE SCRIPT NE FAIT PAS : il ne joue aucune étape. Les cinq étapes qui se jouent, sur
+# « Les parts du gâteau », ont leur propre script : jouer_parts.py.
 from playwright.sync_api import sync_playwright
 from commun import VUES, ADRESSE, lancer_le_serveur, arreter_le_serveur, ouvrir_le_navigateur
 
@@ -59,7 +62,7 @@ try:
         print("  l'onglet des Nombres est choisi :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true"), ("Les Formes", "false")])
         print("  47 étapes dans les Nombres :", etapes() == 47, etapes())
         print("  la fiche s'ouvre sur la première étape :", "La dernière part" in fiche() and "Les parts du gâteau" in fiche().replace("LES PARTS DU GÂTEAU", "Les parts du gâteau"), "|", fiche()[:90])
-        print("  elle est en construction, sans bouton :", "Cette étape est en construction" in fiche() and page.locator("section.fiche button.bouton-principal").count() == 0)
+        print("  elle est ouverte, avec son bouton « Jouer » :", "ouvert" in fiche() and [b.inner_text() for b in page.locator("section.fiche button.bouton-principal").all()] == ["Jouer"])
         print("  ni pion, ni Chimiodex, ni nid dans cette région :", page.locator("svg.dessus g.pion").count() == 0, page.locator("button.vers-le-chimiodex").count() == 0, page.locator("button.vers-le-nid").count() == 0)
         print("  la page ne dépasse pas en largeur :", largeur_de_la_page() == 384, largeur_de_la_page())
         print("  la carte est remontée en haut :", page.evaluate("window.scrollY") < 200, page.evaluate("window.scrollY"))
@@ -75,11 +78,14 @@ try:
         for nom, premiere, combien in ILES:
             etape(premiere)
             t = fiche()
-            print("  " + nom + " :", premiere in t and nom.lower() in t.lower() and "en construction" in t, "| étapes :", page.locator("button.etape[aria-label$=\"en construction\"]").count() == 47)
+            # « Les parts du gâteau » est la seule île des Nombres où l'on joue : sa première étape est ouverte.
+            etat = "ouvert" if nom == "Les parts du gâteau" else "en construction"
+            print("  " + nom + " :", premiere in t and nom.lower() in t.lower() and etat in t, "| étapes en construction :", page.locator("button.etape[aria-label$=\"en construction\"]").count() == 42)
             page.wait_for_timeout(150)
         # Chaque étape dit son état à qui écoute l'écran.
         voix = [b.get_attribute("aria-label") for b in page.locator("button.etape").all()]
-        print("  toutes les étapes disent « en construction » :", all(v.endswith(", en construction") for v in voix))
+        print("  la première étape des parts est ouverte, les quatre suivantes en vue :", voix[:5] == ["La dernière part, ouvert", "Deux pizzas, la même faim, en vue", "Le plus gros morceau, en vue", "Entre zéro et un, en vue", "Trois quarts de la classe, en vue"])
+        print("  les 42 autres étapes disent « en construction » :", len(voix) == 47 and all(v.endswith(", en construction") for v in voix[5:]))
         # Une étape au milieu de l'archipel, pour la photo.
         etape("Les deux phares"); page.locator("button.etape[aria-pressed=true]").scroll_into_view_if_needed(); page.wait_for_timeout(300)
         page.evaluate("window.scrollBy(0, -250)"); page.wait_for_timeout(200)
@@ -103,6 +109,9 @@ try:
         page = ouvrir(384, 750, "#ocean-ile-briques")
         t = " ".join(page.locator("body").inner_text().split())
         print("  la fiche de l'île dit où elle en est :", "Sur la carte du jeu : ses étapes sont en construction." in t)
+        page = ouvrir(384, 750, "#ocean-ile-parts")
+        print("  celle des parts du gâteau aussi :", "Sur la carte du jeu : 5 étapes sur 8 se jouent." in " ".join(page.locator("body").inner_text().split()))
+        page = ouvrir(384, 750, "#ocean-ile-briques")
         page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
         print("  le bouton mène à la région des Nombres :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true"), ("Les Formes", "false")])
         print("  sur la première étape de l'île :", "Les tablettes de chocolat" in fiche())
@@ -122,8 +131,10 @@ try:
         print("== 5. La liste")
         page = ouvrir(384, 750, "#liste")
         t = " ".join(page.locator("body").inner_text().split())
-        print("  les six îles sont nommées en une phrase :", "9 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES))
-        print("  aucune de leurs étapes n'est dans la liste :", "La dernière part" not in t and "La corde à treize nœuds" not in t)
+        print("  cinq îles des Nombres sont nommées en une phrase :", "8 autres îles sont dessinées sur la carte" in t and all("« " + nom + " »" in t for nom, _, _ in ILES[1:]) and "« Les parts du gâteau »" not in t)
+        print("  aucune de leurs étapes n'est dans la liste :", "La corde à treize nœuds" not in t and "Le parking du sous-sol" not in t)
+        print("  les parts du gâteau ont leurs cinq étapes dans la liste :", all(titre in t for titre in ["La dernière part", "Deux pizzas, la même faim", "Le plus gros morceau", "Entre zéro et un", "Trois quarts de la classe"]) and "Les restes du frigo" not in t)
+        print("  et la phrase des trois étapes du collège :", "3 autres étapes de cette île sont en construction" in t)
         print("  l'île de l'air garde sa phrase :", "11 autres étapes de cette île sont en construction" in t)
         page.locator("p.chantier").last.scroll_into_view_if_needed(); page.wait_for_timeout(200); vue("5-liste")
 

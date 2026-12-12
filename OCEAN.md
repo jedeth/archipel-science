@@ -4,6 +4,25 @@ Ce document complète `CARTE.md`, `CARTE-MAQUETTE.md` et `LIGNE-AIR.md`.
 Version 1 du 1er décembre 2026. Branche `ocean-du-primaire`.
 État : **l'océan s'ouvre depuis la carte. On y voit les quatre mers, les archipels, les îles, leurs étapes et leurs cartes. Aucune nouvelle étape ne se joue.** Les choix de Claude sont listés en section 7, à valider par Jérôme.
 Note du 2 décembre 2026 : le premier archipel, « Les Nombres », est dessiné sur la carte du jeu. Six îles, 47 étapes, toutes en construction. Le même jour, le deuxième, « Les Formes » : trois îles, 30 étapes, toutes en construction. Les comptes de ce document sont à jour de cette date. Le détail est dans `CARTE-MAQUETTE.md`, sections 13 et 14.
+Note du 2 décembre 2026, au soir : sur l'île « Les parts du gâteau », les cinq étapes du primaire se jouent. Cinq cartes de plus peuvent se gagner. Voir `LIGNE-PARTS.md`.
+Note du 4 décembre 2026, tard : **les 23 cartes du collège de l'archipel « Les Nombres » sont écrites au cran 2** (`outils/ocean/sources/college-1.js`), en attente de la relecture de Jérôme. L'océan compte 129 cartes. Leurs étapes restent en construction : une carte du collège ne fait pas jouer son étape tant que sa fiche n'est pas écrite (`chantiers.js` ne retient que les cartes « P »). Voir `COLLEGE-ET-LYCEE.md`, § 8.
+Note du 7 décembre 2026, suite : **les lanternes des îles de l'océan** (`src/carte/liens-de-l-ocean.js`, journal § 37) : 91 liens déduits des routes, des ponts et des voisines ; aucune île de l'océan sans lanterne. Pas en ligne.
+Note du 7 décembre 2026 : **la seconde, en physique-chimie** (`SECONDE.md` § 6). Une île nouvelle, « Le tambour » (le son, sept étapes, `preparee`), cinq étapes du lycée au bout de La chute, du Chaud, du Circuit (deux) et du Rayon ; 53 îles, 540 étapes ; la région des Ondes élargie. Et une proposition pour les cartes du lycée, `CARTES-POKEMON.md` : des lignées, une pastille ou un pont au verso.
+Note du 6 décembre 2026 : **la seconde, en maths** (`SECONDE.md`). Une île nouvelle, « La boîte noire » (les fonctions), sans carte encore : la fabrique garde une île marquée `preparee` dans sa source. Douze étapes du lycée au bout de neuf îles. 52 îles, 528 étapes, toujours 259 cartes. Premier parcours écrit : `src/parcours/seconde-maths.js`. Voir `COLLEGE-ET-LYCEE.md`, § 35.
+Note du 6 décembre 2026, fin : **les 18 cartes du collège des sept îles sans primaire de la mer des machines** (`college-14.js` : serveur 3, site 3, donnees 2, crm 2, erp 2, chemin 2, ia 4), et **les sept îles posées sur la carte**, avec une région nouvelle, Les Applications. 259 cartes, 153 du collège, 51 îles sur la carte, 507 étapes. Refs : Pokémon, Animal Crossing, Qui est-ce ?. **Toutes les étapes du collège de l'océan ont leur carte.** Voir `COLLEGE-ET-LYCEE.md`, § 21.
+Note du 6 décembre 2026, suite : **les 16 cartes du collège des six îles sans primaire de la mer d'école** (`college-13.js` : pente 2, roue 1, tableau 6, douzaine 1, rouille 5, carbone 1), et **les six îles posées sur la carte du jeu**, toutes leurs étapes en construction, un résumé par étape (`src/carte/iles/*.suite.js`). 241 cartes, 135 du collège, 44 îles sur la carte. Refs : Titanic, LEGO. Voir `COLLEGE-ET-LYCEE.md`, § 20.
+Note du 6 décembre 2026 : **les 9 cartes du collège de l'archipel du Fil** (`college-12.js` : paquet 5, cadenas 4), oubliées du lot de la mer des machines. 225 cartes, 119 du collège. Ref : Among Us. Décision de Jérôme le même jour : **une île peut s'ouvrir au collège sans carte du primaire** (« ce jeu n'interdit pas des découvertes hors niveau ») ; les treize îles concernées arrivent ensuite. Voir `COLLEGE-ET-LYCEE.md`, § 19.
+Note du 6 décembre 2026, dans la nuit : **les 12 cartes du collège de la mer des machines** (`college-11.js` : machine 3, python 5, mbot 4), les Ondes validées entre-temps. 216 cartes, 110 du collège : **toutes les îles du jeu ont leurs cartes du collège**. Refs : Minecraft, Mario Kart, Space Invaders. Les autres îles de la mer des machines restent dans la brume. Voir `COLLEGE-ET-LYCEE.md`, § 18.
+Note du 5 décembre 2026, dans la nuit, pour finir : **les 3 cartes du collège de l'archipel « Les Ondes et la Lumière »** (`college-10.js`), les Réactions validées entre-temps. 204 cartes, 98 du collège : **les onze archipels de la mer d'école ont leurs cartes du collège**, sauf six îles sans carte du primaire (pente, roue, tableau, douzaine, rouille, carbone). Ref : Lucky Luke. Reste la mer des machines. Voir `COLLEGE-ET-LYCEE.md`, § 17.
+Note du 5 décembre 2026, dans la nuit, encore : **les 5 cartes du collège de l'archipel « Les Réactions »** (`college-9.js`), la Matière validée entre-temps. 201 cartes, 95 du collège. Ref : Alien. Trois îles de l'archipel sans carte du primaire (douzaine, rouille, carbone) restent dans la brume. Voir `COLLEGE-ET-LYCEE.md`, § 16.
+Note du 5 décembre 2026, dans la nuit, suite : **les 7 cartes du collège de l'archipel « La Matière »** (`college-8.js`), le Hasard et les Courbes validés entre-temps (la ref Thanos remplacée par Astérix sur « La moitié, toujours la moitié »). 196 cartes, 90 du collège, les neuf archipels de la mer d'école. Refs : Harry Potter, Apollo 13. « Le grand tableau » n'a pas de carte du primaire : ses six étapes du collège attendent. Voir `COLLEGE-ET-LYCEE.md`, § 15.
+Note du 5 décembre 2026, dans la nuit : **les 8 cartes du collège des archipels « Le Hasard » et « Les Courbes »** (`college-7.js`), le Mouvement validé entre-temps. 189 cartes, 83 du collège, huit archipels sur neuf. Refs : Pokémon, Astérix. « La pente » et « La grande roue » n'ont pas de carte du primaire : leurs trois étapes du collège attendent. Voir `COLLEGE-ET-LYCEE.md`, § 14.
+Note du 5 décembre 2026, tard : **les 13 cartes du collège de l'archipel « Le Mouvement »** (`college-6.js`), le Souffle validé entre-temps. 181 cartes, 75 du collège, six archipels. Refs : Pirates des Caraïbes, Dragon Ball, Wall-E, Star Wars. Voir `COLLEGE-ET-LYCEE.md`, § 13.
+Note du 5 décembre 2026, soir : **les 10 cartes du collège de l'archipel « Le Souffle et la Braise »** (`college-5.js`), L'Inconnue validée entre-temps. 168 cartes, 62 du collège, cinq archipels. Refs : One Piece, Inoxtag, La Reine des neiges. Voir `COLLEGE-ET-LYCEE.md`, § 12.
+Note du 5 décembre 2026, fin d'après-midi : **les 8 cartes du collège de l'archipel « L'Inconnue »** (`college-4.js`), L'Étincelle validée entre-temps. 158 cartes, 52 du collège. Refs : Fort Boyard, Pac-Man, Kaamelott. Voir `COLLEGE-ET-LYCEE.md`, § 11.
+Note du 5 décembre 2026, après-midi : **les 9 cartes du collège de l'archipel « L'Étincelle »** sont écrites au cran 2 (`outils/ocean/sources/college-3.js`), les Formes ayant été validées entre-temps. L'océan compte 150 cartes, dont 44 du collège. Trois refs de plus : Jurassic Park, Minecraft, Retour vers le futur. Voir `COLLEGE-ET-LYCEE.md`, § 10.
+Note du 5 décembre 2026 : **les 12 cartes du collège de l'archipel « Les Formes » sont écrites au cran 2** (`outils/ocean/sources/college-2.js`), en attente de la relecture de Jérôme. L'océan compte 141 cartes. Quatre d'entre elles portent une **ref** de culture populaire (Tetris, Indiana Jones, Jules Verne, le code Konami) : première application de la règle du § 5. Voir `COLLEGE-ET-LYCEE.md`, § 9.
+Note du 4 décembre 2026 : **les 38 îles préparées sont dessinées sur la carte et on joue sur chacune.** Les 106 cartes du primaire peuvent toutes se gagner. Cent étapes sont jouées par un écran commun, le moule : voir `MOULE.md` et `CARTE-MAQUETTE.md`, section 16. Les étapes du collège et du lycée restent en construction.
 
 ---
 
@@ -28,7 +47,7 @@ Un bouton « Océan » s'ajoute dans la barre de la carte. Il ouvre un écran à
 
 Sur la fiche d'une île, une carte gagnée se montre de face. On la touche, elle s'ouvre en grand, on la retourne pour lire la règle. Une carte pas encore gagnée reste de dos : la toucher dit à quelle étape elle se gagne.
 
-Une carte se gagne quand son étape est traversée. Aujourd'hui une seule peut l'être : « Le verre retourné », l'étape 1 de l'île « Le poids de l'air ».
+Une carte se gagne quand son étape est traversée. Aujourd'hui six peuvent l'être : « Le verre retourné », l'étape 1 de l'île « Le poids de l'air », et les cinq cartes du primaire de l'île « Les parts du gâteau ».
 
 ## 3. Les quatre mers
 
@@ -45,9 +64,11 @@ Depuis le 2 décembre, une île préparée est dans l'un de ces trois états :
 
 | État | Ce que ça veut dire | Îles |
 |---|---|---|
-| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 7 |
-| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 6 |
-| En préparation | elle n'existe que dans l'océan | 25 |
+| Sur la carte | elle est dessinée et on y joue ; elle porte une étoile dorée | 38 |
+| Sur la carte, en construction | elle est dessinée, on peut aller la voir, aucune de ses étapes ne se joue | 0 |
+| En préparation | elle n'existe que dans l'océan | 0 |
+
+Depuis le 4 décembre, les 38 îles sont dans le premier état. Les deux autres restent prévus pour les îles encore dans la brume.
 
 L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas.
 
@@ -57,7 +78,7 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 
 | Archipel | Île | Sujet | Étapes | Cartes |
 |---|---|---|---|---|
-| Les Nombres | Les parts du gâteau, **dessinée** | les fractions | 8 | 5 |
+| Les Nombres | Les parts du gâteau, **sur la carte** | les fractions | 8 | 5 |
 | Les Nombres | Sous zéro, **dessinée** | les nombres relatifs | 7 | 4 |
 | Les Nombres | La même recette, **dessinée** | la proportionnalité | 8 | 3 |
 | Les Nombres | Les briques, **dessinée** | multiples, diviseurs, nombres premiers | 8 | 4 |
@@ -96,7 +117,7 @@ L'étoile veut dire « on y joue ». Une île seulement dessinée n'en porte pas
 | L'Atelier du code | Le python | programmer | 11 | 1 |
 | L'Atelier du code | Le robot qui sort de l'écran | la robotique | 10 | 1 |
 
-En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, neuf sont dessinées sur la carte depuis le 2 décembre : les six des Nombres, avec 47 étapes, et les trois des Formes, avec 30 étapes. Il reste 22 îles et 229 étapes en préparation.
+En tout : 306 étapes sur les 31 îles venues de l'ébauche, et 106 cartes sur 32 îles. Parmi ces 31 îles, neuf sont dessinées sur la carte depuis le 2 décembre : les six des Nombres, avec 47 étapes, et les trois des Formes, avec 30 étapes. Le 4 décembre, les 22 dernières îles et leurs 229 étapes ont été dessinées à leur tour, dans douze régions nouvelles : plus rien n'est en préparation.
 
 ## 5. Les cartes
 
@@ -105,9 +126,13 @@ Chaque carte du primaire a un recto et un verso.
 - Le recto : le nom de l'île, un dessin, un titre, la compétence.
 - Le verso : la règle, puis une phrase d'humour. Neuf formes d'humour se relaient, pour ne pas lasser : l'objet qui parle, le pince-sans-rire, la petite pique, la question ouverte, le défi à faire, le chiffre fou, l'absurde tranquille, l'anecdote d'histoire, la petite annonce.
 
-Les 106 dessins sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
+**La même forme ne revient jamais deux fois sur une île** parmi les cartes d'un même niveau (règle assouplie le 5 décembre 2026 : « Règle et compas » a onze cartes pour neuf formes ; sur une île de neuf cartes ou moins, la règle vaut pour toutes).
 
-**Pour relire les 106 cartes d'un coup**, recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Les refs** (depuis le 5 décembre 2026). Une phrase peut convoquer un univers de culture populaire que les enfants connaissent : un jeu vidéo, un film, une BD, un manga, une émission. La ref n'est pas une dixième forme d'humour, c'est un ingrédient que chacune des neuf peut prendre. Quatre règles, tenues par un essai pour les deux premières : au plus **une carte sur trois** par archipel ; **jamais deux fois le même univers** sur un archipel ; la phrase **fait rire sans connaître la source** ; la ref **porte un vrai bout de science** (le code Konami est une somme de vecteurs nulle, le cercle de Fortnite divise l'aire par quatre). Elle vit dans le texte du verso seulement : jamais de personnage dessiné au recto. Les cartes écrites avant cette date ne sont pas retouchées. Dans la source, c'est la clé `ref` de la carte ; dans `cartes.js`, le champ `ref`. Le catalogue des univers et des accroches proposées est sur la page du 5 décembre (voir `COLLEGE-ET-LYCEE.md`, § 9).
+
+Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
+
+**Pour relire toutes les cartes d'un coup** (259 au 6 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
 
 ## 6. Comment c'est fait
 
@@ -149,7 +174,7 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
 
 - **Deux cartes pour « Le verre retourné ».** L'épisode offre déjà une « carte souvenir » à sa dernière page. L'océan a la sienne, dessinée autrement. Il faudra n'en garder qu'une, ou dire ce qui les distingue.
 - **Les faits des cartes** viennent de l'ébauche. Les anecdotes d'histoire et les chiffres sont à recouper avant toute impression.
-- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu : elles ne sont pas encore au cran 2.
+- **Les cartes du collège et du lycée** de l'ébauche, 77 en tout, ne sont pas dans le jeu tant qu'elles ne sont pas au cran 2. Depuis le 4 décembre 2026, la fabrique garde une carte d'une étape « C » si son fichier source l'a marquée de ce niveau (`c.n = "C"`) : les 23 des Nombres, les 12 des Formes, les 9 de L'Étincelle, les 8 de L'Inconnue, les 10 du Souffle et les 13 du Mouvement le sont, les autres attendent. Chaque carte fabriquée porte son `niveau`.
 
 ## 9. La suite
 
@@ -173,5 +198,5 @@ Trois fonctions de `ocean.js` disent où en est une île : `estDansLeJeu` (elle 
    Dans six de ces archipels, une île est déjà sur la carte, dans « Les premières îles ». Il faudra décider si elle rejoint la région de son archipel. Pour Les Formes, « La mesure » est restée avec les premières îles : c'est un choix de Claude, à valider.
 
    Avec trois onglets, la rangée dépasse déjà la largeur d'un téléphone : elle glisse. Avec les quatorze archipels, il faudra autre chose. C'est le moment de construire la carte « en mers, puis archipels, puis îles ».
-2. Construire les étapes, une par une, sur feu vert de Jérôme. L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
+2. Construire les étapes, île par île, sur feu vert de Jérôme. **Les cinq étapes du primaire de « Les parts du gâteau » : faites le 2 décembre**, c'est le moule des suivantes (`LIGNE-PARTS.md`). L'étape 2 de l'île de l'air, « Le bidon qui se froisse », attend.
 3. Amener les 77 autres cartes au cran 2.

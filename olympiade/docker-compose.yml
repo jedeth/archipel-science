@@ -1,0 +1,65 @@
+# docker-compose.yml — un conteneur derrière le Traefik déjà en place.
+# Domaine : algebre.etabl-ia.fr — l'enregistrement DNS doit exister avant le
+# premier démarrage, sinon Let's Encrypt ne délivre pas de certificat.
+#
+# DEPUIS LA RÉUNION DES DEUX DÉPÔTS (chantier 4), ce fichier vit dans olympiade/,
+# à côté de jeu-physique/ et de commun/. Trois choses en découlent, expliquées à
+# l'endroit où elles servent : le nom du projet, le dossier de départ de l'image,
+# et l'emplacement des données. Le mode d'emploi du passage de /opt/algebre à ce
+# dossier est dans UN-SEUL-DEPOT.md, à la racine.
+
+# Le nom du projet, pour Docker. Sans cette ligne, Docker prendrait le nom du
+# dossier (« olympiade ») et croirait avoir affaire à une AUTRE appli que celle
+# lancée depuis /opt/algebre : il refuserait de démarrer, le nom « algebre » du
+# conteneur étant déjà pris. Avec elle, il reconnaît la même appli et remplace
+# l'ancien conteneur par le nouveau, dans un sens comme dans l'autre.
+name: algebre
+
+services:
+  algebre:
+    build:
+      context: ..                        # la racine du dépôt : l'image contient aussi commun/
+      dockerfile: olympiade/Dockerfile   # écrit à partir de cette racine
+    container_name: algebre
+    restart: always
+    volumes:
+      # LES DONNÉES : comptes.json, progression/, journal/. Le dossier est donné par
+      # la variable OLYMPIADE_DATA du fichier .env, et elle est OBLIGATOIRE : si elle
+      # manque, Docker s'arrête avec le message ci-dessous. Un « ./data » par défaut
+      # serait un piège : lancée depuis un dossier tout neuf, l'appli démarrerait sans
+      # aucun compte ni aucune progression, comme si tout avait été perdu.
+      - ${OLYMPIADE_DATA:?Écrire dans olympiade/.env le dossier des données, par exemple OLYMPIADE_DATA=/opt/algebre/data (voir UN-SEUL-DEPOT.md)}:/app/olympiade/data
+      # Le jeu de sciences (tranche 16) : le projet du jeu, en LECTURE SEULE. On relie
+      # le dossier jeu-physique entier, pas dist/ : « npm run build » recrée dist/, et
+      # un lien vers l'ancien dist/ verrait un dossier vide. Par défaut : le dossier
+      # voisin, dans ce même dépôt. Chemin réglable dans .env.
+      - ${JEU_PHYSIQUE_PROJET:-../jeu-physique}:/app/jeu-physique:ro
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - JEU_PHYSIQUE=/app/jeu-physique/dist   # ce que serveur.js sert sous /jeu-physique/
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.algebre.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre.entrypoints=websecure"
+      - "traefik.http.routers.algebre.tls.certresolver=letsencrypt"
+      # La compression (19/11, accord de Jérôme) : Traefik compresse les réponses de
+      # l'appli avant de les envoyer. Surtout pour Giac, le calcul formel du jeu de
+      # physique : 19 Mo bruts, 6,6 Mo compressés. Réglage propre à ce routeur : les
+      # autres sites du serveur n'en sont pas touchés.
+      - "traefik.http.middlewares.algebre-compresse.compress=true"
+      - "traefik.http.routers.algebre.middlewares=algebre-compresse"
+      - "traefik.http.services.algebre.loadbalancer.server.port=3000"
+      - "traefik.http.routers.algebre-http.rule=Host(`algebre.etabl-ia.fr`)"
+      - "traefik.http.routers.algebre-http.entrypoints=web"
+      - "traefik.http.routers.algebre-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+    networks:
+      - traefik-public
+
+networks:
+  traefik-public:
+    external: true

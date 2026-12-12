@@ -1,7 +1,7 @@
 // L'île du laboratoire : le lien entre ses étapes, les cartes du Chimiodex et les défis
 // de l'atelier. Voir laboratoire.js.
 import { describe, it, expect } from "vitest";
-import { ETAPES_DU_LABO, etapesGagnees, traversesAvecLeLabo, defiDeLEtape, etapeDuDefi, effacerLeLaboratoire } from "./laboratoire.js";
+import { ETAPES_DU_LABO, etapesGagnees, traversesAvecLeLabo, defiDeLEtape, etapeDuDefi, effacerLeLaboratoire, accorderLeLaboratoire } from "./laboratoire.js";
 import { LIGNES, EPISODE } from "./episodes.js";
 import { ILE_DE } from "./monde.js";
 import { SENTIER, CARTE_PAR_ID, moleculeDId, reactionDId } from "../lib/chimiodex.js";
@@ -116,5 +116,30 @@ describe("tout effacer", () => {
 
   it("ne casse rien quand la mémoire manque", () => {
     expect(() => effacerLeLaboratoire(undefined)).not.toThrow();
+  });
+});
+
+describe("accorder le laboratoire au journal", () => {
+  it("récrit la collection : les cartes de départ, puis celles que dit le journal", () => {
+    const memoire = fausseMemoire();
+    ecrireLaCollection(memoire, [...CARTES_DE_DEPART, "mol-h2"]);
+    ecrireLeRang(memoire, 1);
+    accorderLeLaboratoire(memoire, ["mol-h2", "mol-h2o"], false);
+    expect(lireLaCollection(memoire)).toEqual([...CARTES_DE_DEPART, "mol-h2", "mol-h2o"]);
+    // Le rang ne bouge pas : l'atelier reprend où cet appareil s'était arrêté.
+    expect(lireLeRang(memoire)).toBe(1);
+  });
+
+  it("un « Tout effacer » venu d'ailleurs remet aussi l'atelier au premier défi", () => {
+    const memoire = fausseMemoire();
+    ecrireLaCollection(memoire, [...CARTES_DE_DEPART, "mol-h2", "mol-h2o"]);
+    ecrireLeRang(memoire, 7);
+    accorderLeLaboratoire(memoire, [], true);
+    expect(lireLaCollection(memoire)).toEqual(CARTES_DE_DEPART);
+    expect(lireLeRang(memoire)).toBe(0);
+  });
+
+  it("ne casse rien quand la mémoire manque", () => {
+    expect(() => accorderLeLaboratoire(undefined, ["mol-h2"], true)).not.toThrow();
   });
 });

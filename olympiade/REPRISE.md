@@ -1,0 +1,149 @@
+# Reprise de session — exerciseur Algèbre
+
+> Pour une session neuve, sans historique. Lire ce fichier en entier avant d'agir.
+> Détail : `docs/documentation-plateforme.md` (journal), `docs/brief-exerciseur-algebre.md`
+> (contrat pédagogique, qui tranche), `README.md` (mode d'emploi). À jour au 08/12/2026. **Depuis le chantier 4, ce dossier est `olympiade/` dans le dépôt `archipel-science` (ex-`APK_math_physique`) : lire `../UN-SEUL-DEPOT.md`.**
+
+## Objectif
+
+Un exerciseur de calcul algébrique gamifié (et, depuis novembre, des gestes de physique), écrit
+par Claude Code pour les fils de Jérôme (professeur, « vibe-coder » : il apprend le code en le
+lisant). Sur téléphone, en séries de 10, avec un dragon qui évolue. https://algebre.etabl-ia.fr.
+Côme (2nde), Saul (4e, son prénom s'écrit sans tréma) ; Lélio (CM2) plus tard. Principe absolu : **l'élève ne perd jamais
+rien**, et chaque erreur est *nommée*, pas seulement comptée.
+
+## Architecture
+
+- `client/` — tout le jeu, servi tel quel. `index.html`, `connexion.html`, `style.css`,
+  et `js/` : un module par couche, dans cet ordre de dépendances —
+  `hasard → moteur → gabarits → natures → formules → graphes → gabarits-physique → graphe →
+  erreurs → distracteurs → tuiles, chasse → migration → adaptatif → creature → saisie → defi →
+  physique → routage → fiche → ecran-physique → suivi, devoirs → interface, parent` (`trous`, `stockage`, `porte`,
+  `note-du-jeu` et `compte-de-la-page` alimentent aussi `interface`). `client/donnees/gestes.js` : le registre des gestes, lu par
+  `graphe.js` seul ; `client/donnees/chute_libre.js` : le modèle, lu par `physique.js` et `fiche.js`.
+- `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
+- `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
+  Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu. Ses routes : `docs/routes.md`.
+- `outils/compte.js` — créer un compte, changer un mot de passe, lister, remettre un élève à neuf. `outils/sauvegarde.sh`.
+- `data/` — `comptes.json` (hors git), `progression/<compte>.json`, `devoirs/<compte>.json`, `journal/<compte>.jsonl` (le journal du jeu de sciences, une ligne par fait, 2 Mo au plus), `avant-remise-a-neuf/` (hors git).
+- `test/` — un fichier par module. `docs/` — brief, conceptions, plans, registres d'exécution.
+- Les seuils de l'engin (maîtrise, rappel espacé, modes de saisie) sont dans `CONFIG`, en haut de `../commun/adaptatif.js`, le cœur de l'engin, partagé avec le jeu depuis la tranche E1 (10/12/2026). Ceux du défi, des astéroïdes, du dragon, de l'atelier et du détour restent dans `CONFIG`, en haut de `client/js/adaptatif.js`, qui recopie les premiers.
+- `../commun/` — ce que l'appli et le jeu partagent : le cœur de l'engin adaptatif, les règles du journal, les titres du jeu (`../commun/LISEZ-MOI.md`). Servi sous `/commun`, derrière la connexion.
+
+Commandes (depuis ce dossier ; sur le serveur, `/home/molina/APK_math_physique/olympiade` : la production se pilote d'ici depuis la bascule du 04/12/2026 ; `npm ci` une fois avant les essais) :
+
+    npm test                                      # 771 tests (node --test) ; à la racine du dépôt : les trois suites
+    SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
+    sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
+    sudo docker compose ps                        # doit afficher « healthy »
+    sudo docker compose exec algebre node outils/compte.js creer <id> <eleve|parent>
+    sudo docker compose exec algebre node outils/compte.js mot-de-passe <id>
+    sudo docker compose exec algebre node outils/compte.js lister
+    sudo docker compose exec algebre node outils/compte.js totp jerome      # second facteur du parent
+    sudo docker compose exec algebre node outils/compte.js appareils        # revoquer <id|tout>, code <eleve>
+    sudo docker compose exec algebre node outils/compte.js remettre-a-neuf test   # le compte d'essai repart de zéro
+
+Secrets : `SESSION_SECRET` dans `.env` (mode 600, hors git ; avec `OLYMPIADE_DATA`, le dossier des données) ; hachages bcrypt
+des mots de passe et secret TOTP du parent dans `data/comptes.json`, appareils de confiance
+et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des enfants :
+`/root/algebre-comptes-enfants.txt` (root seul). Aucun secret dans un fichier suivi ni un commit.
+
+## Décisions à ne pas remettre en cause
+
+- **Rien ne se perd** : niveaux jamais reverrouillés, dragon jamais en arrière, défi arrêté =
+  partie jouée, réinitialisation qui garde nom, dragon, records, niveaux ouverts, étapes dorées (`validees`).
+- **Pas de chrono visible** en mode calme : le temps n'apparaît que sur la page parent et par le monstre du défi.
+- **Pas de QCM simple** : trous, tuiles et chasse l'erreur font écrire ou construire ; la
+  chasse fait *diagnostiquer*, et jamais de chasse sur une valeur calculée.
+- **Zéro dépendance côté navigateur** : pas de CDN, pas de police distante, pas d'analytique,
+  pas de télémétrie. **Aucune IA à l'exécution.** Les formules (exposant, fraction, racine) sont
+  dessinées en CSS à la main, avec les trous dedans : suffisant jusqu'à la 2nde (décidé le
+  05/11). Si l'appli va vers l'analyse (lycée), prévoir une vraie bibliothèque de formules
+  à zones remplissables, étape à part.
+- **Tout en entiers** dans les maths (la physique calcule en décimal, à part) ; `−` à l'affichage.
+- **Mobile d'abord** : 390 px, marge 16 px, pas de défilement horizontal, clair et sombre.
+- **Commentaires exhaustifs en français pour un débutant** : en-tête de fichier et de fonction
+  (Reçoit / Renvoie), chaque ligne non évidente. Jérôme lit le code pour apprendre : une exigence.
+- **Le serveur traite la progression comme opaque** : il ne lit que `modifieLe` (conflits).
+- **Progression en `version: 2`** : les tranches ajoutent des champs, jamais de rupture. **Plus de verrou en algèbre** (27/11) : toute compétence se joue depuis Gestes ou depuis la carte du jeu ; les niveaux ne règlent plus que le mélange de Jouer.
+- **Les devoirs remplacent le « défi du prof » hebdomadaire** du brief (§8), décidé en tranche 6.
+- **Méthode de travail** : une tranche = brainstorming → 2-3 approches → conception
+  section par section validée par Jérôme → conception courte commitée dans
+  `docs/superpowers/specs/` → plan dans `docs/superpowers/plans/` → exécution en TDD →
+  relecture par un relecteur neuf (modèle le plus capable) → correctifs, chaque
+  « Important » reproduit par un test avant d'être corrigé, chaque « Minor » consigné →
+  registre d'exécution archivé → fusion dans `main` et reconstruction du conteneur.
+  Commits en français, `git commit -F` quand le message contient des accents graves.
+
+## Pièges déjà rencontrés
+
+- **`sudo node` ne trouve pas Node** : `/home/molina/.nvm/versions/node/v20.20.2/bin/node`.
+  `sudo -n docker` marche sans mot de passe.
+- **Un nouveau sous-domaine `etabl-ia.fr`** demande un enregistrement A explicite (le joker
+  pointe ailleurs), sinon Let's Encrypt échoue.
+- **Outil qui écrit dans `data/`** : `outils/compte.js` ignorait `DATA` et a écrit des comptes
+  de test en production (13/10). Corrigé, testé. Vérifier ce point pour tout nouvel outil.
+- **Vérification visuelle obligatoire avant d'annoncer un rendu** : serveur de test par
+  `creerApplication` (port 3456, données jetables, comptes d'essai bcrypt coût 4), Playwright
+  (`/home/molina/.npm/_npx/705bc6b22212b352/node_modules`, navigateurs `/home/molina/.cache/ms-playwright`),
+  captures à 390 px clair et sombre, **chaque capture lue** ; `fuser -k 3456/tcp` pour arrêter.
+  Playwright 1.63 attend chromium 1243, absent : forcer `executablePath` vers `chromium_headless_shell-1255`.
+- **`[hidden]` battu par un `display: flex`** → `[hidden] { display: none !important; }`.
+- **Garde de page par comparaison de chemin brut** : `/parent%2Ehtml` servait la page parent
+  à un élève (`express.static` décode). Résolu en sortant la page du dossier servi (`prive/`).
+- **Échéance d'un minuteur rearmée à chaque bonne réponse** (défi) : échéance **absolue**.
+- **La session est vérifiée à chaque requête** (08/12) : compte supprimé, rôle changé, appareil
+  retiré ou une heure sans activité la coupent. **Changer un mot de passe ne la coupe pas.**
+  Avant le 08/12, la garde ne lisait que le cookie.
+- **Porte de `stockage.js` et migration partagent UN prédicat** (`aLaFormeDUneProgression`,
+  `versionLisible` dans `migration.js`) : tout ce qui entre ressort en version 2.
+- **Les tests ajoutent des gabarits factices à `GABARITS` après l'import** : `graphe.gabaritParId`
+  cherche dans les listes vivantes, pas dans la copie `TOUS_GABARITS`. **Dans une zone flex, les
+  espaces d'un texte nu disparaissent** (« y =√ ») : un opérateur se rend en `span.operateur`.
+  **`natures.js` ne peut pas importer `adaptatif.js`** (cycle) : réglages de calcul dans `REGLAGES`.
+
+## État actuel
+
+**Marche, en production** : sept tranches — sept niveaux, onze compétences, trois modes de
+saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
+devoirs, réinitialisation ; depuis le 12/12, l'état de chaque compétence et « Ma séance »), registre de seize gestes et progression v2. Session d'une heure.
+
+**Dernières tranches** : **E2 du recadrage**, en ligne depuis le 10/12 (PR #50). « Ma séance », dans le jeu, range
+ses réponses de vecteurs dans cette progression, et l'appli **réunit les réponses** de deux copies qui ont divergé
+(`reunirReponses`, marque `effacements` posée par la réinitialisation). Image d'avant : `algebre-algebre:avant-e4` (et `avant-e2`).
+Arrêt : Jérôme essaie la séance (compte `test`), puis Côme. Puis **E2 bis, le clavier mathématique, en ligne depuis le 11/12** (PR #52 ; seul le jeu a changé) : ses deux questions ont donné **E2 ter, la valeur exacte et la case vide**, en ligne le 11/12 (PR #54 ; seul le jeu a changé). **E3**, les tuiles et la chasse dans « Ma séance », est en ligne depuis le 11/12 (PR #55 ; seul le jeu a changé) : Jérôme l'essaie (compte `test`), puis Côme. Avant **E4**, la tranche « carte des notions » (jeu seul : sortes, 157 talons invisibles, 27 niveaux ; relue, fusionnée le 11/12, PR #56, sans build). **E4**, la page du parent (quatre états, date d'acquisition, dernier rappel, « Ma séance » ; la chasse dit « Ce calcul… ») : fusionnée (PR #57) et **en ligne le 12/12** (build du jeu, conteneur reconstruit). Registre `docs/superpowers/plans/2026-12-11-e4-page-parent-registre-execution.md`.
+
+**Cassé** : rien de connu. Une cinquantaine de points mineurs sont assumés et consignés dans
+les registres (`docs/superpowers/plans/*-registre-execution.md`) : accessibilité, messages de
+correction qui sautent une étape, `parent.js` sans `try/catch`. Rien qui gêne un enfant.
+
+**Comptes** : `jerome` (parent), `come` et `saul` (élèves, créés le 05/11 avec des mots de
+passe forts, dans `/root/algebre-comptes-enfants.txt`). `come` reprend son ancienne progression.
+**Sécurité** : second facteur sur appareil inconnu
+(code lu sur la page parent pour un enfant, TOTP pour le parent), appareils de confiance
+révocables. **En production depuis le 05/11** : TOTP de `jerome` activé, son ordinateur de
+confiance ; reste un code par enfant depuis la page parent, à leur première connexion.
+Proposition 2 (limite d'essais, en-têtes) : en ligne depuis le 08/12.
+
+## Prochaines étapes, par priorité
+
+1. **Le pilote du recadrage** (`../CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, E1 à E4 en ligne) : Côme joue une semaine « Ma séance » ; Jérôme lit sur la page du parent si une compétence acquise est encore réussie plusieurs jours plus tard. À décider : noter dans l'historique les compétences créditées (registre d'E4, point 1).
+2. **Côme joue la chute libre** : la saisie de `t = √(2z/g)`, une session de physique, un cycle échec → atelier → retour (arrêts des étapes 2 et 4), suivis par l'aperçu de la page parent.
+3. **Module « chute libre »** — brief dans `/opt/dev-aide/docs/prompt_claude_code_chute_libre.md`.
+   Jérôme : « un sujet qui me tient à cœur, que j'ai pas envie de bâcler ».
+   Étapes 0 à 4 faites (tranches 7 à 11). Suite : **étape 5** = la porte mathématiques (depuis
+   l'atelier d'un geste, un exercice qui s'en sert) et E5-E7 (planètes, tableau de mesures,
+   z(t) pas affine) ; puis 6 (engin étendu, page parent nu/habillé), 7 (dragon), 8 (lancer
+   vertical, produit nul), 10 (un seul HTML). Relire les conceptions des tranches 10 et 11 avant.
+4. **Saul revient (16/11)** : il est en 4e. Progression écrite dans `docs/progression-4e-saul.md` (programme 2015/2020 + repères 2019 ; le nouveau programme n'entre en 4e qu'en 2027). Il peut jouer dès maintenant aux niveaux 1-2 ; à construire : Pythagore, fractions, puissances de 10, modèle « puissance et énergie électriques ». Trois questions ouvertes en fin de document. CM2 pour Lélio attend.
+5. Points mineurs des registres, un jour calme ou quand on touche au fichier concerné.
+
+## Journal
+
+- **10-11/2026** — Tranches 1 à 6 (09-15/10) : moteur, engin, trois modes, dragon, défi, page parent, devoirs. Tranches 7 à 11 et sécurité (TOTP, appareils), 03-09/11 : chute libre étapes 0 à 4, onglet Physique, aperçu du parent. Tranches 12 à 15 (16/11) : Saul, géométrie de 4e, Problèmes. Tranche 16 (19/11) : le jeu servi sous `/jeu-physique/` (mise à jour du jeu : `npm run build`, Node 24, en ligne aussitôt).
+- **27/11/2026** — Tranche 17 : sixième onglet « Jeu de sciences », pour toutes les classes, qui ouvre la carte des îles du jeu ; onglets sur deux rangées ; la carte du jeu quitte Problèmes. 551 tests, captures lues. **Fusionnée (PR #1, `main` 1d45ddb), conteneur reconstruit le 27/11 : en ligne.** Suite, côté jeu : des niveaux primaire / collège / lycée (la classe n'est pas encore transmise au jeu). **Nouveau cap le même jour** : l'appli devient celle des trois enfants, et la carte du jeu le monde de toutes les activités. Tranche 18, l'île « Les parenthèses » (le calcul algébrique sur la carte, plus de verrou) : conception, plan et six choix validés. **Livraison 1, côté appli** : la porte `/?geste=CODE&retour=/jeu-physique/…` (`porte.js`) ouvre une série sur une compétence, avec « Revenir à la carte » ; plus de verrou dans Gestes ni dans Carte ; champ `validees` (les étapes dorées, tenu par `noterValidees`, gardé par la réinitialisation, mis en commun entre les copies par `reunirValidees`). Exécutée en TDD, relue, 589 tests, captures lues ; registre `docs/superpowers/plans/2026-11-27-tranche-18-registre-execution.md`. **Fusionnée (`main` 16916b2), conteneur reconstruit : en ligne depuis le 28/11.**
+- **28/11/2026** — Tranche 18, livraison 2. **Dans le jeu** (dépôt `APK_math_physique`, fusion `07d5129`, en ligne le 28/11) : l'île « Les parenthèses », onze étapes qui ouvrent la porte de l'appli, dorées d'après `validees`. **Dans l'appli, tâche 12** (branche `tranche-18-l2-ile-nommee`) : l'écran « Jeu de sciences » nomme la sixième île ; l'appli efface la note du jeu (`jeu-physique:hote:…`) à chaque connexion et déconnexion (`note-du-jeu.js`) ; et, demandé par la relecture, **une page, un compte** (`compte-de-la-page.js`) : chaque enregistrement annonce son compte, le serveur refuse celui d'un autre (403 `autre-compte`), la page se recharge si le compte a changé. 619 tests, deux bancs Playwright, captures lues ; registre à la suite de celui de la livraison 1. **Branche à fusionner par Jérôme, puis `git pull` et conteneur à reconstruire avec son accord.** Proposé, non fait : dans le jeu, relire le compte quand on revient sur un onglet resté ouvert. Ensuite, sur feu vert : L3 (cartes à collectionner et nid, ébauche d'abord).
+- **04/12/2026** — **Chantier 3 de la plateforme archipel-science** (plan d'ensemble : https://claude.ai/artifact/Hj26TXbfmGkgNFUvjz9BG9) : l'appli garde **la vérité** du jeu de sciences. `POST /api/journal` (élève, en-tête `X-Journal-Compte`) range les faits du jeu dans `data/journal/<compte>.jsonl` et rend ceux des autres appareils ; `GET /api/parent/journal/:eleve` les donne à la page du parent, section « Jeu de sciences ». Code dans `outils/journal-du-jeu.js` et `client/js/journal-du-jeu.js`. Côté jeu (branche `depot-du-journal`) : le dépôt et la question « Cet appareil est-il à toi ? ». TDD, relecture neuve (4 Important corrigés, dont un plafond de 2 Mo par journal), 652 tests ici et 1733 dans le jeu, banc de bout en bout 18 sur 18 ; registre `docs/superpowers/plans/2026-12-04-chantier-3-registre-execution.md`. **Branche `chantier-3-journal-du-jeu` poussée, à fusionner par Jérôme ; rien en ligne.** À décider : `outils/sauvegarde.sh` n'est lancé par aucune tâche planifiée.
+- **04/12/2026** — **Chantier 4 : un seul dépôt.** L'appli entre dans le dépôt du jeu, sous `olympiade/`, par une fusion de sous-arbre (histoire gardée ; `git log -- serveur.js olympiade/serveur.js`). Règles du journal écrites une fois dans `../commun/journal.js` ; la page du parent nomme étapes et cartes par leur titre (`../commun/titres-du-jeu.js`) et signale un nom inconnu. Image Docker construite depuis la racine, données désignées par `OLYMPIADE_DATA`, `sauvegarde.sh` refuse un dossier vide et a ses essais. 664 tests. Fusionné (PR #45, `main` 0df5b0c). **Bascule du serveur faite le 04/12 : la production tourne depuis ce dossier**, données toujours dans `/opt/algebre/data`, retour arrière par `/opt/algebre` (`../UN-SEUL-DEPOT.md` § 6 et fin du § 10). Compte `test` (élève sans classe, mot de passe dans `/root/algebre-compte-test.txt`) pour les essais de Jérôme : ne jamais essayer avec les comptes des enfants. **Remise à neuf** (`compte.js remettre-a-neuf test`, 678 tests) : progression de premier lancement datée par `neuveDepuis`, que `reunirValidees` et `charger()` respectent (une copie d'avant ne ramène rien) ; fait « parcours effacé » ajouté au journal du jeu ; ancienne progression gardée dans `data/avant-remise-a-neuf/`.
+- **08/12/2026** — Dépôt renommé `archipel-science`. **Audit des routes** (`docs/audit-routes.md`, tableau `docs/routes.md`) : les portes tiennent, mais le serveur ne vérifiait pas les sessions. **Tranche « sessions et en-têtes »** (branche `sessions-et-en-tetes`) : session vérifiée à chaque requête (âge, compte, appareil), limite de 10 échecs en 15 min par adresse (429, avant bcrypt ; un succès n'efface que les échecs de son compte), en-têtes de sécurité, corps lu après la garde, adresses anciennes redirigées, `X-Progression-Compte` obligatoire. TDD, relecture neuve (1 Important corrigé, 13 mineurs dont 7 corrigés), 700 tests, banc Playwright ; registre `docs/superpowers/plans/2026-12-08-sessions-et-en-tetes-registre-execution.md`. **Fusionnée (`main` `abf44eb`), conteneur reconstruit : en ligne le 08/12.** L'adresse notée est bien celle du client (vérifié). Chacun retape son mot de passe une fois ; image d'avant gardée sous `algebre-algebre:avant-sessions`.
+- **10/12/2026** — **Tranche E2** (« Ma séance », vecteurs, dans le jeu) : conçue, validée, exécutée en TDD, relue. La relecture trouve deux Important ici (la copie la plus récente gagnait tout : trois pertes reproduites) ; sur décision de Jérôme, `reunirReponses` (adaptatif.js), réunion dans `stockage.js` au chargement, sur un 409 et avant chaque envoi, marque `effacements` du serveur ; sur un conflit, plus aucune réponse perdue. Porte masquée avant la 2nde (Saul). 727 tests ici, 3 252 dans le jeu ; registre `docs/superpowers/plans/2026-12-10-e2-seance-vecteurs-registre-execution.md`. **Fusionnée (PR #50, `38d73cd`), en ligne le même jour** : conteneur reconstruit, build du jeu. **Puis E2 bis, le clavier mathématique** (« plus jamais tapez sqrt ») : MathLive 0.111.4 chargé à la demande, pavé de touches, traduction LaTeX → Giac, messages nommés (case vide, lettre, illisible) ; banc (téléphone, ordinateur, les neuf gabarits jugés par le vrai Giac), relecture neuve (un Important corrigé : Entrée jugeait l'avant-dernière frappe) ; 3 342 essais dans le jeu ; registre `docs/superpowers/plans/2026-12-10-clavier-mathematique-registre-execution.md`. **Essayée par Jérôme (tunnel), fusionnée (PR #52, `f58e884`) et en ligne le 11/12** (`npm ci` pour MathLive, build du jeu). **11/12, E2 ter** : une valeur approchée ne compte plus pour juste et se réécrit (Giac compare sans arrondi), une décimale exacte reste juste ; dans l'Olympiade, une réponse qu'on ne peut pas corriger ne coûte plus le point, et « Passer cette question » après une panne de Giac ; relue (un Important corrigé) ; 3 360 essais dans le jeu ; registre `docs/superpowers/plans/2026-12-11-valeur-exacte-case-vide-registre-execution.md`. **Fusionnée (PR #54, `c5ab6b6`) et en ligne le 11/12** (build du jeu). **11/12, E3** : l'engin choisit la façon de répondre selon la réussite (trous, tuiles à 50 %, chasse à 80 %) ; la chasse montre quatre démarches sans résultat, chaque faux nommé (`demarches.js` : un arbre donne le LaTeX et la valeur) ; relue (30 000 graines par gabarit, aucun calcul faux ; deux Important corrigés : calculs coupés à 390 px, double appui) ; 3 410 essais dans le jeu ; registre `docs/superpowers/plans/2026-12-11-e3-tuiles-chasse-registre-execution.md`. **Fusionnée (PR #55, `a86142a`) et en ligne le 11/12** (build du jeu). **11/12, carte des notions** (décisions de Jérôme sur la livraison de claude.ai) : sortes de brique (`sortes.js`), 157 talons (`talons.js`), domaine « mesure », 27 niveaux, 33 inversions en avertissements, trous des parcours ; relue (aucun Important) ; 3 434 essais dans le jeu ; registre `docs/superpowers/plans/2026-12-11-carte-des-notions-registre-execution.md`. **11-12/12, E4** : la page du parent dit l'état de chaque compétence (jamais vue, en cours, acquise, à revoir), sa date d'acquisition et son dernier rappel, en rejouant l'historique avec la règle de l'engin (`client/js/suivi.js`) ; section « Ma séance » ; la chasse dit « Ce calcul… » ; relue (deux Important corrigés : historique tronqué, exercices hors du sentier) ; 771 tests ici, 3 453 dans le jeu ; registre `docs/superpowers/plans/2026-12-11-e4-page-parent-registre-execution.md`. **Fusionnée (PR #57, `deb30ef`) et en ligne le 12/12** (build du jeu, conteneur reconstruit, image d'avant `algebre-algebre:avant-e4`).
