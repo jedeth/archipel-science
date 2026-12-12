@@ -66,8 +66,8 @@ son compte, par la porte « Explorer ». Pas depuis l'APK. Deux différences :
 
 ## 4. Ce que la relecture a trouvé, et ce qui est corrigé
 
-**Corrigé le 12/12**, sur la réponse de Jérôme (« 1 à 13 ok, rythme ok »), sur la branche locale
-`apres-boite-noire`, tel que proposé ci-dessous, mot pour mot. Les cartes sont refabriquées ; un
+**Corrigé le 12/12**, sur la réponse de Jérôme (« 1 à 13 ok, rythme ok »), sur la branche
+`decouverte-semaine-2` (l'ancienne `apres-boite-noire`), tel que proposé ci-dessous, mot pour mot. Les cartes sont refabriquées ; un
 essai vérifie désormais qu'aucune des sept pastilles ne dit « à vérifier ». Les trois suites passent
 (4 275 essais), et les sept étapes ont été rejouées par le script dans Chromium, sans faute.
 **Pas encore en ligne** : la correction partira avec la PR de la branche.
@@ -189,5 +189,7 @@ Avec la scène des ateliers, une carte ajoute de 210 à 370 lignes au registre
   semaine de La boîte noire.
 - 12/12, ensuite : Jérôme accepte les treize points et le rythme (« 1 à 13 ok, rythme ok ») ;
   corrections faites le même jour (§ 4), essais au vert, étapes rejouées. Pas encore en ligne :
-  elles partiront avec la PR de `apres-boite-noire`, quand Jérôme la demandera. La semaine commence
+  elles partiront avec la PR de la branche, quand Jérôme la demandera. La semaine commence
   quand Côme a fini La boîte noire.
+- 12/12 : sur la demande de Jérôme, la branche devient `decouverte-semaine-2`, poussée, et sa PR est
+  ouverte. Reste la fusion (Jérôme), puis la mise en ligne.
