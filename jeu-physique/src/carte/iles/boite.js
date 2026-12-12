@@ -23,7 +23,7 @@ export const RESUMES = {
   // Étape 8, « Le tableau des signes »
   boite8: "Quand (x − 2)(x + 3) est-il négatif ? Chaque parenthèse change de signe une fois, à un endroit précis. Range ces endroits dans un tableau, remplis-le de plus et de moins, et lis la réponse. Avec un quotient, où le tableau porte-t-il une double barre ?",
   // Étape 9, « La courbe qui raconte »
-  boite9: "Une voiture freine : à 50 km/h, elle s'arrête en 25 m ; à 100 km/h, en 100 m. Quelle fonction de la vitesse colle à ces nombres ? Fais-la parler : distance à 130 km/h, vitesse pour s'arrêter en 50 m. Jusqu'où a-t-on le droit de faire confiance à la courbe ?",
+  boite9: "Une voiture freine sur route mouillée : à 50 km/h, elle s'arrête en 25 m ; à 100 km/h, en 100 m. Quelle fonction de la vitesse colle à ces nombres ? Fais-la parler : distance à 130 km/h, vitesse pour s'arrêter en 50 m. Jusqu'où peut-on croire la courbe ?",
 };
 
 export const PICTOS = {
