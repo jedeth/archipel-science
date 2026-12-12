@@ -93,11 +93,13 @@ function corpsDe(declaration) {
 }
 
 test('relecture T18 : après un conflit, la page renvoie les étapes dorées que le serveur n’a pas', () => {
+  // Depuis la tranche E2, la version reprise porte aussi la réponse que la page vient de donner
+  // (stockage.js y réunit les réponses) : elle est renvoyée à chaque conflit, sans condition.
   const envoi = corpsDe('async function envoyerProgression()');
-  assert.match(envoi, /e\.valideesRendues\.length > 0/);
   const reprise = envoi.indexOf('etat.progression = e.progressionServeur');
   const renvoi = envoi.indexOf('await stockage.enregistrer(etat.progression).catch(', reprise);
   assert.ok(reprise > 0 && renvoi > reprise, 'on reprend la version du serveur, PUIS on la lui renvoie complétée');
+  assert.doesNotMatch(envoi.slice(reprise, renvoi), /\bif \(/, 'le renvoi n’attend aucune condition');
 });
 
 test('relecture T18 : un import garde les étapes dorées de la progression qu’il remplace', () => {

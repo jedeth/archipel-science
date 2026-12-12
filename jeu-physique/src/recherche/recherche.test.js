@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import { normaliser, chercher, INDEX, SORTES } from "./recherche.js";
 import { EPISODE } from "../carte/episodes.js";
 import { ILE_DE } from "../carte/monde.js";
+import { LISTE, NOTIONS } from "../notions/notions.js";
 
 describe("normaliser", () => {
   it("oublie les accents, les majuscules et la ponctuation", () => {
@@ -86,5 +87,20 @@ describe("chercher", () => {
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
     expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(294);   // 286, puis le lot 5 du lycée (9 décembre 2026)
+  });
+});
+
+describe("les talons restent invisibles (11/12/2026)", () => {
+  // Un talon (src/notions/talons.js) n'a pas d'étape jouable : la recherche ne doit jamais le
+  // proposer à un enfant : il n'est pas dans l'index, et taper son nom ne le fait pas venir.
+  it("aucune fiche de l'index n'est un talon", () => {
+    expect(INDEX.filter((d) => d.type === "notion" && NOTIONS[d.cle]?.talon)).toEqual([]);
+  });
+
+  it("chercher le nom d'un talon ne le propose pas", () => {
+    for (const talon of LISTE.filter((n) => n.talon)) {
+      const trouves = chercher(talon.nom).filter((r) => r.type === "notion" && r.cle === talon.cle);
+      expect(trouves, talon.cle).toEqual([]);
+    }
   });
 });

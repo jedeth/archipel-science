@@ -21,11 +21,21 @@
   seulement). En QCM, les choix sont l'attendu et trois réponses fausses, tirées des erreurs
   connues puis complétées au hasard, mélangés.
 
-  LA CORRECTION est faite par Giac, dans l'écran (Olympiade.svelte) : ecart(a, b) écrit la
-  commande evalf((a)-(b)), nulle quand les deux valeurs sont égales, pour une fraction, une
-  racine ou un nombre à virgule. Ici, tout est pur et testé (gabarits.test.js).
+  LA CORRECTION est faite par Giac : ecart(a, b) écrit la commande evalf((a)-(b)), nulle quand
+  les deux valeurs sont égales, pour une fraction, une racine ou un nombre à virgule. Depuis le
+  10 décembre 2026 (tranche E2), la correction d'une réponse tapée est ici, dans jugerUneSaisie :
+  l'Olympiade et « Ma séance » s'en servent toutes les deux. Elle reçoit la façon d'interroger
+  Giac, pour que les essais lui donnent un faux Giac. Depuis la tranche E2 bis (10 décembre
+  2026), les cases sont des champs du clavier mathématique, qui donnent du LaTeX : jugerDesChamps
+  le traduit (../clavier/latex-vers-giac.js), puis le confie à jugerUneSaisie.
+  Depuis la tranche E2 ter (11 décembre 2026, décidée par Jérôme), une case écrite avec une
+  virgule n'est juste que si elle vaut l'attendu EXACTEMENT : Giac le vérifie sans arrondi
+  (exacte, enFractions). Une valeur approchée (4,24 pour √18) a son propre verdict, « approchee » :
+  elle ne compte pas, l'élève la réécrit.
+  Ici, tout est pur et testé (gabarits.test.js).
 */
 import { creerHasard } from "./hasard.js";
+import { latexVersGiac } from "../clavier/latex-vers-giac.js";
 
 // Les coordonnées exactes d'un point ou d'un vecteur, écrites pour Giac et pour l'écran.
 // Une fraction entière se simplifie : fraction(7, 2) → "7/2", fraction(4, 2) → "2".
@@ -58,14 +68,99 @@ export function latexDe(reponse) {
 
 // Les commandes Giac de la correction : l'écart entre deux valeurs, nul si elles sont égales.
 export const ecart = (a, b) => `evalf((${a})-(${b}))`;
-// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ², √).
-export function enEcritureGiac(texte) {
-  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+// La comparaison EXACTE (tranche E2 ter, 11 décembre 2026) : « simplify » calcule avec des
+// fractions et des racines, sans nombre à virgule. Pour les écritures du jeu (des fractions, des
+// racines carrées, des puissances), Giac rend « 0 » quand les deux valeurs sont égales, et une
+// autre réponse sinon (essayé le 11 décembre 2026). Les nombres à virgule doivent d'abord être
+// écrits en fractions (enFractions) : sinon Giac calcule en nombres à virgule, et rend « 0.0 ».
+export const exacte = (a, b) => `simplify((${a})-(${b}))`;
+
+/*
+  Réécrit chaque nombre à virgule d'une écriture en fraction, pour que Giac calcule exactement.
+  Reçoit : une écriture pour Giac (« 4.24 », « 1.5*sqrt(2) »), où la virgule est déjà un point.
+  Renvoie : la même écriture, chaque nombre à virgule remplacé par sa fraction entre parenthèses :
+            « 4.24 » → « (424/100) », « 0.05 » → « (5/100) ».
+  Pourquoi pas la fonction exact() de Giac ? Elle change 0,333333333 en une fraction PROCHE,
+  333332121/999996364, et non en 333333333/1000000000 (essayé le 11 décembre 2026).
+  Les zéros de tête sont retirés (« 005 » → « 5 »), par prudence : certains logiciels lisent un
+  nombre qui commence par 0 comme écrit en base huit (le Giac du jeu lit bien « 010 » comme 10).
+  BigInt (un entier aussi long qu'on veut) les retire sans arrondir, même pour vingt chiffres.
+*/
+export function enFractions(ecriture) {
+  return ecriture.replace(/(\d+)\.(\d+)/g, (_, entiere, decimales) => `(${BigInt(entiere + decimales)}/1${"0".repeat(decimales.length)})`);
 }
+
+/*
+  Combien de chiffres après la virgule ?
+  Reçoit : une écriture pour Giac (« 4.24 », « 1.5+2.125 »).
+  Renvoie : le plus grand nombre de chiffres après la virgule parmi ses nombres (2, puis 3) ;
+            0 s'il n'y a aucun nombre à virgule.
+  Il dit à quelle précision l'élève a écrit sa réponse : une valeur approchée « à 10⁻ᵏ près »
+  est à moins de 10⁻ᵏ de la valeur exacte (k = 2 pour 4,24 ; voir jugerUneSaisie).
+*/
+export function chiffresApresLaVirgule(ecriture) {
+  const decimales = [...ecriture.matchAll(/\d\.(\d+)/g)].map((m) => m[1].length);
+  return decimales.length === 0 ? 0 : Math.max(...decimales);
+}
+// Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ÷, ², √).
+export function enEcritureGiac(texte) {
+  return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+}
+
+/*
+  Une réponse tapée, une fois nettoyée (enEcritureGiac), est-elle l'écriture d'un nombre ?
+  Reçoit : le texte nettoyé (« 3*sqrt(2) », « 7/2 »).
+  Renvoie : vrai s'il n'est fait que de chiffres, du point décimal, des quatre opérations, de la
+            puissance (^), de racines (sqrt) et de parenthèses bien fermées ; faux sinon (vide
+            compris).
+  Pourquoi (relecture de E2) : le vrai Giac est indulgent. Il ferme une parenthèse oubliée
+  (« (1 » vaut 1), s'arrête à une parenthèse en trop (« 1)+(2 » vaut 3), connaît e et pi, et
+  GARDE une affectation : après « x:=3 », « x » vaut 3 pour toutes les questions suivantes. Ce
+  qui ne passe pas cette porte ne lui est jamais envoyé : la réponse est « illisible ».
+  Une écriture qui passe peut encore être mal formée (« 7/ ») : Giac le dit, et elle est
+  illisible aussi.
+*/
+export function estUneEcritureDeNombre(ecriture) {
+  if (ecriture === "") return false;
+  // Une racine compte comme une parenthèse ouvrante : « sqrt(2) » devient « (2) ».
+  const sansRacines = ecriture.replace(/sqrt\(/g, "(");
+  // Une lettre restée (« x », « e », « sqrt » sans parenthèse), « := », « ; », « √ » seul : non.
+  if (!/^[0-9.+\-*/^()]+$/.test(sansRacines)) return false;
+  // Les parenthèses : jamais plus de fermantes que d'ouvrantes en lisant de gauche à droite,
+  // et autant des deux à la fin.
+  let profondeur = 0;
+  for (const signe of sansRacines) {
+    if (signe === "(") profondeur += 1;
+    if (signe === ")") profondeur -= 1;
+    if (profondeur < 0) return false;
+  }
+  return profondeur === 0;
+}
+// En dessous de cet écart, deux valeurs sont égales : evalf calcule avec des nombres à virgule,
+// et 3√2 − √18 peut donner 1e-15 au lieu de 0. Depuis la tranche E2 ter (11 décembre 2026), une
+// case écrite avec une virgule ne s'en contente plus : il lui faut la comparaison exacte, sans
+// quoi 4,242640687 (dix chiffres de calculatrice) passait pour √18.
+const TOLERANCE = 1e-9;
+
+/*
+  Lit l'écart que Giac a rendu.
+  Reçoit : le texte de Giac (« 0.0 », « -0.5 », « abc-3.0 », « GIAC_ERROR: … »).
+  Renvoie : le nombre, ou null si Giac n'a pas rendu un nombre : la réponse tapée contenait une
+            lettre (Giac garde le symbole), une parenthèse en trop ou en moins (un message
+            d'erreur), une division par zéro (« infinity »)… Un texte vide n'est pas un nombre
+            (sans cette garde, Number("") vaudrait 0, un écart nul).
+*/
+export function lireUnEcart(reponse) {
+  const texte = String(reponse ?? "").trim();
+  if (texte === "") return null;
+  const v = Number(texte);
+  return Number.isFinite(v) ? v : null;
+}
+
 // Giac a rendu l'écart : est-il nul ?
 export function ecartNul(reponse) {
-  const v = Number(String(reponse).trim());
-  return Number.isFinite(v) && Math.abs(v) < 1e-9;
+  const v = lireUnEcart(reponse);
+  return v !== null && Math.abs(v) < TOLERANCE;
 }
 
 // ---- Les items ----
@@ -78,7 +173,9 @@ export function ecartNul(reponse) {
 export function fabriquerItem(gabarit, graine, mode = null) {
   const h = creerHasard(graine);
   const c = gabarit.tirer(h);
-  const item = { gabarit: gabarit.id, nom: gabarit.nom, notion: gabarit.notion, graine, ...gabarit.construire(c) };
+  // « coefficients » : les nombres tirés, gardés tels quels (10 décembre 2026, tranche E2). L'engin
+  // de « Ma séance » les range dans l'historique, et ne redonne pas un exercice aux mêmes nombres.
+  const item = { gabarit: gabarit.id, nom: gabarit.nom, notion: gabarit.notion, graine, coefficients: c, ...gabarit.construire(c) };
   // Une erreur connue qui donnerait la bonne réponse (x et y échangés quand x = y) ne se distingue
   // pas : on la retire, ainsi que les doublons entre erreurs.
   const vues = new Set([texteDe(item.attendu)]);
@@ -134,6 +231,174 @@ export function messageDe(item, code) {
   return (item.erreurs ?? []).find((e) => e.code === code)?.message ?? null;
 }
 
+/*
+  Corrige une réponse tapée (un couple ou un nombre), avec Giac.
+  Reçoit : item       : l'item, avec son attendu (sorte « couple » ou « nombre ») et ses erreurs ;
+           saisie     : ce que le joueur a tapé, { x, y } pour un couple, { n } pour un nombre ;
+           interroger : une fonction async qui envoie une commande à Giac et rend son texte
+                        (demanderAGiac, dans le jeu ; un faux Giac, dans les essais).
+  Renvoie : { verdict, erreur }, où verdict vaut
+             « juste »     la réponse vaut l'attendu ;
+             « faux »      elle ne le vaut pas ; erreur est le code de l'erreur connue qui
+                           donne cette réponse, ou null si aucune ne la donne ;
+             « approchee » une valeur approchée de l'attendu : une case au moins est écrite
+                           avec une virgule, tout près de l'attendu sans l'égaler, et les autres
+                           sont justes (tranche E2 ter) ;
+             « illisible » Giac n'a pas su la lire comme un nombre, dans une case au moins ;
+             « panne »     Giac n'a pas répondu (il n'a pas pu se charger, par exemple).
+  Une réponse illisible n'est comparée à aucune erreur : on ne sait pas ce qu'elle vaut. Une case
+  qui n'est pas l'écriture d'un nombre (estUneEcritureDeNombre) n'est même pas envoyée à Giac.
+
+  CHAQUE CASE EST RANGÉE (tranche E2 ter, 11 décembre 2026) dans l'une de trois sortes :
+    « exacte »   son écart avec l'attendu est nul (moins de 10⁻⁹) et, si elle est écrite avec
+                 une virgule, Giac confirme sans arrondi qu'elle vaut l'attendu (1,25 pour 5/4) ;
+    « approchee » elle est écrite avec une virgule, n'est pas exacte, et son écart est STRICTEMENT
+                 plus petit qu'une unité de son dernier chiffre, 10⁻ᵏ pour k chiffres après la
+                 virgule : 4,24 et 4,25 encadrent √18 ≈ 4,2426, ce sont ses valeurs approchées à
+                 0,01 près ; 4,5 n'en est pas une (à 0,26 de √18, plus que 0,1).
+                 Pourquoi strictement (relecture d'E2 ter) : un nombre décimal faux d'une unité,
+                 3,6 pour 3,5, est à 0,1 tout juste ; ce n'est pas une valeur approchée mais un
+                 autre nombre, puisque la valeur exacte s'écrivait avec autant de chiffres. La
+                 marge (1 − 10⁻⁶) protège de l'arrondi de Giac, qui rend 0.000999999999998
+                 pour 1,251 − 1,25.
+                 Au-delà de neuf chiffres après la virgule, un nombre à moins de 10⁻⁹ de l'attendu
+                 sans l'égaler est rangé « approchee » sans plus de calcul : les nombres à virgule
+                 de l'ordinateur ne savent pas mesurer un écart plus fin ;
+    « fausse »   tout le reste.
+  Toutes exactes : juste. Exactes ou approchées, avec au moins une approchée : approchee. Sinon,
+  on cherche l'erreur connue, comme avant. Une réponse sans virgule est jugée comme avant E2 ter
+  (une fraction aux grands nombres, 4242640687/1000000000, passe donc encore pour √18 : voulu,
+  personne ne l'écrit).
+*/
+export async function jugerUneSaisie(item, saisie, interroger) {
+  const attendu = item.attendu;
+  // Les cases tapées, écrites comme Giac les lit : deux pour un couple, une pour un nombre.
+  const tapees = attendu.sorte === "couple" ? [enEcritureGiac(saisie.x), enEcritureGiac(saisie.y)] : [enEcritureGiac(saisie.n)];
+  // Une case qui n'est pas l'écriture d'un nombre : illisible, sans rien demander à Giac.
+  if (!tapees.every(estUneEcritureDeNombre)) return { verdict: "illisible", erreur: null };
+  // Les valeurs d'une réponse, dans le même ordre que les cases.
+  const valeursDe = (reponse) => (reponse.sorte === "couple" ? [reponse.x, reponse.y] : [reponse.valeur]);
+  // Les écarts entre les cases tapées et une réponse : une liste de nombres, ou de null.
+  const ecartsAvec = async (reponse) => {
+    const ecarts = [];
+    const valeurs = valeursDe(reponse);
+    for (let i = 0; i < tapees.length; i++) ecarts.push(lireUnEcart(await interroger(ecart(tapees[i], valeurs[i]))));
+    return ecarts;
+  };
+  const tousNuls = (ecarts) => ecarts.every((e) => e !== null && Math.abs(e) < TOLERANCE);
+  // La sorte d'une case : « exacte », « approchee » ou « fausse » (voir plus haut).
+  const sorteDeLaCase = async (rang, ecartDeLaCase) => {
+    const k = chiffresApresLaVirgule(tapees[rang]);
+    if (Math.abs(ecartDeLaCase) < TOLERANCE) {
+      // Sans virgule : comme avant E2 ter, l'écart nul suffit.
+      if (k === 0) return "exacte";
+      // Avec une virgule : Giac compare sans arrondi, les nombres à virgule écrits en fractions,
+      // ceux de la case comme ceux de l'attendu (un attendu « 2.5 » rendrait sinon « 0.0 »).
+      // Toute autre réponse que « 0 », même un message d'erreur de Giac, range la case parmi
+      // les approchées : elle ne compte pas, rien n'est perdu.
+      const reponse = await interroger(exacte(enFractions(tapees[rang]), enFractions(valeursDe(attendu)[rang])));
+      return String(reponse ?? "").trim() === "0" ? "exacte" : "approchee";
+    }
+    return k > 0 && Math.abs(ecartDeLaCase) < 10 ** -k * (1 - 1e-6) ? "approchee" : "fausse";
+  };
+  try {
+    const avecLAttendu = await ecartsAvec(attendu);
+    if (avecLAttendu.some((e) => e === null)) return { verdict: "illisible", erreur: null };
+    const sortes = [];
+    for (let rang = 0; rang < tapees.length; rang++) sortes.push(await sorteDeLaCase(rang, avecLAttendu[rang]));
+    if (sortes.every((s) => s === "exacte")) return { verdict: "juste", erreur: null };
+    if (!sortes.includes("fausse")) return { verdict: "approchee", erreur: null };
+    for (const e of item.erreurs ?? []) {
+      // Une erreur d'une autre sorte (un nombre pour un couple) ne peut pas être la bonne.
+      if (e.valeur.sorte !== attendu.sorte) continue;
+      if (tousNuls(await ecartsAvec(e.valeur))) return { verdict: "faux", erreur: e.code };
+    }
+    return { verdict: "faux", erreur: null };
+  } catch {
+    return { verdict: "panne", erreur: null };
+  }
+}
+
+/*
+  POURQUOI UNE RÉPONSE EST ILLISIBLE, dit à l'élève (tranche E2 bis, 10 décembre 2026). Les
+  raisons sont celles de latexVersGiac (../clavier/latex-vers-giac.js).
+*/
+export const MESSAGES_ILLISIBLE = Object.freeze({
+  "case-vide": "Une case est restée vide.",
+  lettre: "Écris un nombre : pas de lettre ici.",
+  illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
+});
+
+// Une valeur approchée (tranche E2 ter, 11 décembre 2026) : la réponse n'est pas illisible, mais
+// elle ne se compte pas non plus ; l'élève la réécrit en valeur exacte.
+export const MESSAGE_APPROCHEE = "C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.";
+
+// Quand Giac ne répond pas (il n'a pas pu se charger, par exemple) : la réponse n'est pas
+// corrigée, et l'élève réessaie. La phrase était dans Seance.svelte jusqu'à la tranche E2 ter.
+export const MESSAGE_PANNE = "Je n'arrive pas à corriger pour l'instant. Réessaie dans un moment.";
+
+/*
+  Le message d'une réponse illisible.
+  Reçoit : la raison (« case-vide », « lettre », « illisible »).
+  Renvoie : la phrase à montrer. Une raison inconnue ou absente donne le message général
+            (Object.hasOwn : « toString », qu'a tout objet, n'est pas une raison).
+*/
+export function messageDIllisible(raison) {
+  return Object.hasOwn(MESSAGES_ILLISIBLE, raison ?? "") ? MESSAGES_ILLISIBLE[raison] : MESSAGES_ILLISIBLE.illisible;
+}
+
+/*
+  Une réponse est-elle à reprendre, et que dire à l'élève ? (Tranche E2 ter, 11 décembre 2026.)
+  Reçoit : le jugement rendu par jugerDesChamps ou jugerUneSaisie : { verdict, erreur, raison? }.
+  Renvoie : null quand la réponse se compte (« juste » ou « faux ») ; sinon la phrase à montrer
+            sous les cases : la raison d'une réponse illisible, la valeur approchée, la panne de
+            Giac, et, pour un verdict inconnu, le message général (une réponse qu'on ne sait pas
+            juger ne doit jamais compter).
+  « Ma séance » et l'Olympiade s'en servent toutes les deux : la question reste ouverte, rien
+  n'est perdu.
+*/
+export function messageAReprendre(jugement) {
+  if (jugement.verdict === "juste" || jugement.verdict === "faux") return null;
+  if (jugement.verdict === "panne") return MESSAGE_PANNE;
+  if (jugement.verdict === "approchee") return MESSAGE_APPROCHEE;
+  return messageDIllisible(jugement.verdict === "illisible" ? jugement.raison : undefined);
+}
+
+// Quand plusieurs cases sont illisibles, la raison montrée est la plus utile : une case vide
+// d'abord (« il te reste une case »), puis une lettre, puis le reste.
+const ORDRE_DES_RAISONS = ["case-vide", "lettre", "illisible"];
+
+/*
+  Corrige une réponse écrite dans les champs du clavier mathématique.
+  Reçoit : item       : l'item, avec son attendu (« couple » ou « nombre ») et ses erreurs ;
+           champs     : le LaTeX des cases, { x, y } pour un couple, { n } pour un nombre
+                        (« \frac72 », « 3\sqrt2 ») ; les autres clés sont ignorées ;
+           interroger : la façon d'interroger Giac (comme pour jugerUneSaisie).
+  Renvoie : le verdict de jugerUneSaisie ({ verdict, erreur }) ; quand il est « illisible », il
+            dit aussi pourquoi : { verdict: "illisible", erreur: null, raison } ; une valeur
+            approchée porte la raison « approchee » (tranche E2 ter).
+  Une case que la traduction refuse (case vide, lettre, écriture illisible) n'est pas envoyée à
+  Giac : la réponse est illisible, et aucune case n'est corrigée.
+*/
+export async function jugerDesChamps(item, champs, interroger) {
+  // Les cases de la réponse, dans l'ordre : deux pour un couple, une pour un nombre.
+  const cles = item.attendu.sorte === "couple" ? ["x", "y"] : ["n"];
+  const traductions = cles.map((cle) => latexVersGiac(champs[cle]));
+  // Les raisons des cases refusées ; s'il y en a, la plus utile est donnée.
+  const raisons = traductions.filter((t) => "manque" in t).map((t) => t.manque);
+  if (raisons.length > 0) {
+    return { verdict: "illisible", erreur: null, raison: ORDRE_DES_RAISONS.find((r) => raisons.includes(r)) };
+  }
+  // Toutes les cases sont traduites : la correction d'E2, inchangée.
+  const saisie = Object.fromEntries(cles.map((cle, rang) => [cle, traductions[rang].ecriture]));
+  const jugement = await jugerUneSaisie(item, saisie, interroger);
+  // Une écriture traduite que Giac ne sait pas calculer (une division par zéro) : illisible aussi.
+  if (jugement.verdict === "illisible") return { ...jugement, raison: "illisible" };
+  // Une valeur approchée (tranche E2 ter) : sa raison, pour que l'écran dise quoi réécrire.
+  if (jugement.verdict === "approchee") return { ...jugement, raison: "approchee" };
+  return jugement;
+}
+
 // ---- Les séries ----
 /*
   Une série de n items pris dans une liste de gabarits : chaque gabarit au plus une fois tant
@@ -153,13 +418,23 @@ export function fabriquerUneSerie(gabarits, graine, n = 10) {
   return serie;
 }
 
-// Le bilan d'une série : les justes, le total, et par gabarit.
+/*
+  Le bilan d'une série : les justes, le total, et par gabarit.
+  Reçoit : resultats : [{ gabarit, nom, juste, erreur }, …], une entrée par question. Une
+           question PASSÉE porte { passee: true } à la place de « juste » : Giac était en panne
+           et l'élève l'a passée (« Passer cette question », dans l'Olympiade, tranche E2 ter
+           du 11 décembre 2026).
+  Renvoie : { justes, total, passees, parGabarit }. Une question passée n'est ni juste ni
+           fausse : elle n'entre ni dans le total ni dans parGabarit, elle se compte dans
+           « passees ». Huit questions corrigées et deux passées donnent un bilan « sur 8 ».
+*/
 export function bilanDUneSerie(resultats) {
+  const comptees = resultats.filter((r) => !r.passee);
   const parGabarit = {};
-  for (const r of resultats) {
+  for (const r of comptees) {
     parGabarit[r.gabarit] ??= { nom: r.nom, justes: 0, total: 0 };
     parGabarit[r.gabarit].total++;
     if (r.juste) parGabarit[r.gabarit].justes++;
   }
-  return { justes: resultats.filter((r) => r.juste).length, total: resultats.length, parGabarit };
+  return { justes: comptees.filter((r) => r.juste).length, total: comptees.length, passees: resultats.length - comptees.length, parGabarit };
 }

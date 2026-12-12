@@ -1711,3 +1711,182 @@ cartes existantes restent permises (les huit pastilles « à vérifier »). À f
 document accepté par Jérôme : faire relire les huit cartes du lot 5 (photos `lot5-*.png`), poser
 l'intégration continue (branche `ci-essais`), puis l'entraînement avec Côme. `couverture-seconde`
 attend toujours.
+
+## 58. Le 10 décembre 2026, suite : le recadrage accepté, l'intégration continue
+
+Jérôme a lu le recadrage écrit avec lui sur claude.ai le 9 décembre : « oui, range-le et pose
+l'intégration continue ». Le document est maintenant à la racine du dépôt,
+`CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md`, avec une note datée en tête : il est accepté, et voici
+où en était son § 3 ce jour-là. **Il passe avant les « Suite : » de ce journal.** Il est cité dans
+`ETAT-DE-LA-PLATEFORME.md` (§ 7, § 9). Plus de nouvelles cartes ni de nouvelles îles avant sa
+phase 3. Le lot 5, le dernier, est en ligne (§ 57) et attend la relecture de Jérôme.
+
+Jérôme a aussi répondu à la question 3 du § 8 : Côme travaille **les vecteurs** en classe, pas le
+calcul littéral que le document prenait par défaut. Les vecteurs n'ont pas de gabarits dans
+l'ancien exerciseur, mais douze dans l'Olympiade du jeu, dont neuf se répondent déjà en saisie,
+corrigée par Giac. Reste à trancher avant la tranche E2 : partir du calcul littéral, comme
+prévu, ou des vecteurs (noté dans le document, § 8).
+
+L'intégration continue est posée sur la branche `ci-essais` (dossier de travail
+`/home/molina/archipel-ci`) : `.github/workflows/essais.yml`, tout commenté, et une ligne dans
+`LISEZ-MOI.md`. Le dépôt est déjà privé (GitHub répond 404 à une visite anonyme) : les minutes
+comptent, d'où un plafond de 20 minutes par lancement et l'arrêt des lancements dépassés.
+
+Essayé avant de pousser, sur une machine neuve imitée : un conteneur Node vierge, un clone propre
+du dépôt (rien que ce que git enregistre), un utilisateur sans droits root, 2 processeurs et 7 Go
+comme la machine gratuite de GitHub pour un dépôt privé. Un premier essai avec la dernière Node 24
+(24.24.0, npm 11.21.3) a trouvé un vrai défaut : `npm ci` refuse le `package-lock.json` du jeu. Il
+y manque `@emnapi/core` et `@emnapi/runtime` 2.0.0-beta.2, que demande
+`@rolldown/binding-wasm32-wasi`, un morceau facultatif de Vite pour les seules machines « wasm32 »,
+jamais installé ici ; le npm du serveur (11.6.2) ne le regarde pas. Le workflow fixe donc la version
+exacte du serveur, 24.12.0, et son commentaire dit quoi faire le jour où le serveur change de Node
+(refaire le `package-lock.json` du jeu). Le `package-lock.json` n'est pas touché : le build en ligne
+en dépend. En 24.12.0, les trois suites passent : 8 essais de `commun`, 700 de l'appli, 3 186 du
+jeu ; installation 29 s, essais 157 s, soit environ trois minutes par lancement, et un peu plus sur
+GitHub, qui prépare sa machine. Giac, rangé dans `jeu-physique/public/vendor/giac/`, n'a rien
+demandé de plus ; aucun essai ne lit un chemin propre au serveur.
+
+Suite : fusionner `ci-essais` quand Jérôme le dira ; à la première demande de fusion, GitHub
+lancera les essais lui-même, et la durée réelle se lira dans l'onglet « Actions ». Puis le
+recadrage : faire relire le lot 5 ; la tranche E1 (déplacer l'engin adaptatif dans `commun/`)
+ne dépend pas du chapitre ; trancher le point de départ de l'entraînement (calcul littéral ou
+vecteurs) avant la tranche E2.
+
+## 59. Le 10 décembre 2026, suite : on part des vecteurs
+
+Jérôme a tranché la question laissée ouverte au § 58 : « on part des vecteurs ». La tranche E2 du
+recadrage sera une séance de vecteurs, pas de calcul littéral. Le recadrage le dit maintenant
+(§ 4.1, 4.2, 4.3 et 8), et `ETAT-DE-LA-PLATEFORME.md` aussi (§ 9).
+
+Ce qu'on a déjà pour elle, dans `jeu-physique/src/olympiade/vecteurs.js` : douze gabarits, un par
+geste du chapitre. Chacun porte déjà ses erreurs connues, avec un code et un message qui la nomme
+(A − B au lieu de B − A, x et y échangés, la racine oubliée…) : c'est l'« erreur nommée » du brief.
+Neuf admettent la saisie. Les trois autres (deux vecteurs égaux, deux vecteurs colinéaires, trois
+points alignés) sont des questions à choix ou à oui/non : ils restent hors de E2, puisque le brief
+réserve le QCM à la chasse à l'erreur. Deux choix attendent la conception de E2 : le nom des
+compétences des vecteurs dans `competences` (un par gabarit, ou un par notion ; on ajoute, on ne
+renomme jamais, donc on choisit une fois pour toutes), et la forme de la saisie (les deux
+coordonnées d'un couple sont déjà deux trous).
+
+Constat en préparant E1. Le recadrage dit que l'engin `olympiade/client/js/adaptatif.js` se déplace
+dans `commun/` et que ses essais passent tels quels. Il ne peut pas se déplacer tel quel : il
+importe cinq modules de l'ancienne appli (`gabarits.js`, `chasse.js`, `migration.js`, `graphe.js`,
+`gabarits-physique.js`) et il lit l'horloge (`new Date()`, `Date.now()`), deux choses que les règles
+de `commun/` interdisent (`commun/LISEZ-MOI.md`, règles 2 et 3). La voie proposée :
+`commun/adaptatif.js` ne reçoit que le cœur, qui ne connaît aucun catalogue (les réglages de
+`CONFIG`, l'état d'une compétence, son poids avec le rappel espacé, le tirage pondéré, l'échelle des
+modes, l'enregistrement d'une tentative, à qui on donne la date). `olympiade/client/js/adaptatif.js`
+garde ce qui dépend de ses gabarits (les niveaux, les étapes dorées, le choix d'un item, l'atelier
+d'un geste, le bilan) et réexporte le reste : ses essais passent sans changer une ligne. À valider
+par Jérôme avant d'écrire la tranche.
+
+Suite : la conception de E1, à valider ; E1 en TDD, dans un dossier de travail à part ; puis la
+conception de E2, les vecteurs. Rien en ligne : E1 touche l'ancienne appli, que seule une
+reconstruction du conteneur met en ligne, avec l'accord de Jérôme.
+
+## 60. Le 10 décembre 2026, suite : la tranche E1, l'engin adaptatif dans `commun/`
+
+Jérôme a validé la conception de E1 et ses trois points (« oui, valide les trois points, commite et
+exécute ») : le cœur de l'engin dans `commun/`, le reste dans l'appli qui le réexporte ; les
+réglages coupés en deux, avec un essai qui les garde d'accord ; les étapes dorées laissées dans
+l'appli. Conception, plan et registre d'exécution dans `olympiade/docs/superpowers/`
+(`2026-12-10-e1-engin-adaptatif-commun-…`). Branche `e1-engin-commun`, dossier de travail
+`/home/molina/archipel-e1`.
+
+`commun/adaptatif.js` contient maintenant l'état d'une compétence, son poids avec le rappel espacé,
+le tirage pondéré, l'échelle des modes (`modeSouhaite`, `modeAdmis`), l'espacement des exercices
+(`gabaritsEspaces`, `dejaTire`, que l'appli écrivait deux fois) et l'enregistrement d'une réponse.
+L'instant et la date y sont des paramètres obligatoires ; `CONFIG`, `MODES` et `CODES_GENERIQUES`
+sont gelés ; un essai relit le fichier pour vérifier qu'il n'importe rien et ne lit pas l'horloge.
+`olympiade/client/js/adaptatif.js` réexporte le cœur sous les mêmes noms, et lit l'horloge pour lui.
+Essais : 42 dans `commun/` (34 nouveaux), 707 dans l'appli (700 inchangés, 7 nouveaux), 3 186 dans
+le jeu.
+
+Vérifié sans changement de comportement. Un banc d'équivalence, hors du dépôt, a fait jouer l'ancien
+et le nouvel engin côte à côte, à graine égale, avec une horloge qu'il fait avancer lui-même :
+1 000 graines × 80 items, 5 442 002 comparaisons, aucun écart. Le seul écart vu en route était
+l'ordre des clés de `CONFIG`, que rien ne lit. Une contre-épreuve (un appel au hasard de trop glissé
+dans une copie du cœur) est repérée au deuxième item. Dans le navigateur, sur un serveur d'essai,
+une série de dix va jusqu'au bilan sans erreur dans la console, et la page du parent s'ouvre.
+L'image Docker d'essai démarre en Node 20 et charge le cœur depuis `/app/commun/` ; elle est
+supprimée ensuite, et le conteneur en ligne n'a pas été touché.
+
+La relecture neuve ne trouve aucun défaut important ; son propre banc, ancien contre nouveau, ne
+voit aucun écart sur 2,29 millions de comparaisons. Sept mineurs, tous corrigés (registre). Le plus
+utile : rien dans le dépôt ne gardait la règle « à taux égal, la première compétence décide », qui
+dit si le hasard est consommé ; un essai de référence la garde maintenant, avec l'empreinte de 150
+exercices tirés à graine fixe par l'engin d'avant E1. Aussi : la vérification des règles de
+`commun/` lit le fichier signe par signe au lieu d'expressions régulières, le `CONFIG` de l'appli
+est gelé comme celui du cœur, et la date d'une réponse suit la même règle que l'instant d'un fait du
+journal (pas de 30 février).
+
+Suite : fusionner `e1-engin-commun` quand Jérôme le dira, puis reconstruire le conteneur de l'appli
+(le jeu n'est pas concerné). Puis la conception de E2, la séance de vecteurs : le nom des
+compétences, la forme de la saisie, le code d'une réponse fausse qu'aucune erreur connue n'explique.
+
+## 61. Le 10 décembre 2026, suite : la tranche E1 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #49, `92a53dd`) : « j'ai mergé de mon coté, mets en
+ligne ». Les essais de `commun/` et de l'appli (42 et 707) passent sur `main` dans le clone servi.
+L'image en ligne est gardée sous l'étiquette `algebre-algebre:avant-e1` pour un retour arrière
+immédiat, puis le conteneur de l'appli est reconstruit : « healthy ». Vérifié depuis l'adresse
+publique (la connexion répond, le cœur n'est servi qu'aux comptes connectés) et dans le conteneur
+(les fichiers de l'engin identiques à ceux du dépôt, le module qui se charge, les progressions et le
+jeu toujours branchés, aucune erreur au journal). Le jeu n'est pas reconstruit : il n'est pas
+concerné. Branche et dossier de travail `archipel-e1` supprimés ensuite (« oui, corrige la doc et
+supprime »).
+
+Suite : la conception de E2, la séance de vecteurs (recadrage § 4.3), avec ses trois questions
+(§ 59) ; la relecture du lot 5 ; la fusion de `ci-essais` quand Jérôme le dira.
+
+## 62. Le 10 décembre 2026, suite : la tranche E2, « Ma séance »
+
+La conception (`olympiade/docs/superpowers/specs/2026-12-10-e2-seance-vecteurs-design.md`) est
+validée par Jérôme avec ses cinq points : « oui, valide les cinq points, commite et exécute ». Une
+quatrième porte, en premier sur l'accueil du jeu : « Ma séance », dix exercices de vecteurs en
+saisie, choisis par l'engin adaptatif du cœur commun (ce qui est fragile revient, ce qui est su se
+repose), corrigés par Giac. Les neuf compétences portent le nom du gabarit (`vec-milieu`…) ; une
+erreur qu'aucune erreur connue n'explique s'appelle `CALCUL` ; une réponse illisible ou une panne de
+Giac ne comptent pas. Les réponses vont dans la progression de l'appli, par sa route et avec ses
+précautions (le compte annoncé, la base, le 409 qui rend la version du serveur, où la séance range
+de nouveau ses réponses) ; sans réseau, elles attendent sur l'appareil, au nom du compte.
+
+Exécutée en TDD sur la branche `e2-seance-vecteurs`. Quinze mutants, deux survivants, chacun devenu
+un essai. Un banc dans le navigateur, hors du dépôt : le vrai serveur de la branche devant le jeu
+assemblé dans le dossier de travail, une séance entière jouée par la porte (les dix exercices sont
+ceux que le banc a prévus), puis l'appli, la page du parent, un conflit, un parent, le jeu seul,
+l'écran large ; captures lues, deux défauts d'affichage corrigés.
+
+La relecture neuve ne trouve rien d'important côté jeu, mais deux défauts dans l'appli, d'avant E2,
+que E2 rend courants : quand la copie de l'appli et celle du serveur divergeaient, la plus récente
+gagnait tout. Trois pertes reproduites (l'onglet de l'appli qui a reçu un conflit, fermé puis
+rouvert ; un conflit non traité au retour du réseau ; l'appli jouée hors ligne). **Jérôme choisit
+de réunir les réponses** : chaque copie reçoit celles de l'autre (`reunirReponses`), au chargement,
+sur un conflit et avant chaque envoi, et la réinitialisation du parent laisse une marque datée pour
+que rien d'effacé ne revienne. Sur un conflit, l'appli ne perd plus la réponse qu'on vient de
+donner. **Et pas de séance avant la 2nde** : la classe donnée par l'appli masque la porte à Saul
+(4e) et à Lélio. Les mineurs : la saisie vérifiée avant Giac (le vrai Giac gardait « x:=3 »), Giac
+qui réessaie après un chargement raté, l'hôte injoignable qu'on redemande, deux séances sur un
+appareil, des messages exacts. Banc rejoué, avec deux scénarios de plus (le conflit vu de l'appli,
+l'accueil de Saul).
+
+Essais : 42 dans `commun/`, 727 dans l'appli (20 de plus), 3 252 dans le jeu (66 de plus). Registre :
+`olympiade/docs/superpowers/plans/2026-12-10-e2-seance-vecteurs-registre-execution.md`.
+
+Suite : fusionner quand Jérôme le dira, puis, avec son accord, le build du jeu dans le clone servi
+**et** la reconstruction du conteneur de l'appli (son code a changé). Puis l'arrêt du recadrage :
+Jérôme essaie la séance, et Côme commence quand il le dit.
+
+## 63. Le 10 décembre 2026, suite : la tranche E2 en ligne
+
+Jérôme a fusionné la branche sur GitHub (PR #50, `38d73cd`) : « j'ai mergé de mon côté, mets en
+ligne ». Dans le clone servi, les essais repassent sur `main` (42 dans `commun/`, 727 dans
+l'appli, les 104 fichiers du jeu). Cette fois, l'appli change aussi : l'image en ligne est gardée
+sous l'étiquette `algebre-algebre:avant-e2`, puis le conteneur est reconstruit (« healthy », son
+code de stockage identique au dépôt) ; enfin le build du jeu met « Ma séance » en ligne (le
+`dist/index.html` vu par le conteneur est celui du clone). L'adresse publique répond, le jeu et
+`commun/` restent derrière la connexion, aucune erreur au journal. Branche et dossier de travail
+`archipel-e2` supprimés ensuite (« oui, corrige la doc et supprime »).
+
+Suite : l'arrêt du recadrage. Jérôme essaie la séance avec le compte `test` (jamais avec ceux des
+enfants) ; Côme commence quand il le dit ; puis E3 (les tuiles et la chasse à l'erreur).

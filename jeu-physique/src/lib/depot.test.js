@@ -179,8 +179,17 @@ describe("les faits à déposer", () => {
 
 describe("la lecture prudente des réponses", () => {
   it("reconnaît un compte", () => {
-    expect(lireLeCompte({ identifiant: "lelio", role: "eleve", classe: "CM2" })).toEqual(LELIO);
+    expect(lireLeCompte({ identifiant: "lelio", role: "eleve" })).toEqual(LELIO);
     expect(lireLeCompte({ identifiant: "papa", role: "parent" })).toEqual(PAPA);
+  });
+
+  it("garde la classe d'un élève quand l'hôte la donne, et seulement si elle a une forme sage (tranche E2)", () => {
+    // « Ma séance » (des vecteurs de 2nde) ne s'ouvre pas aux classes d'avant : voir seance.js.
+    expect(lireLeCompte({ identifiant: "lelio", role: "eleve", classe: "CM2" })).toEqual({ ...LELIO, classe: "CM2" });
+    expect(lireLeCompte({ identifiant: "come", role: "eleve", classe: "2nde" })).toEqual({ identifiant: "come", role: "eleve", classe: "2nde" });
+    for (const classe of [3, null, "", "une classe beaucoup trop longue", "<b>", ["4e"]]) {
+      expect(lireLeCompte({ identifiant: "lelio", role: "eleve", classe }), JSON.stringify(classe)).toEqual(LELIO);
+    }
   });
 
   it("écarte ce qui n'est pas un compte", () => {
@@ -288,6 +297,17 @@ describe("la synchronisation : qui joue", () => {
     expect(resultat).toMatchObject({ etat: "parent", compte: "papa", role: "parent", question: false });
     expect(journal.etat.quiJoue).toBe("papa");
     expect(hote.depots()).toEqual([]);
+  });
+
+  it("dit la classe de l'élève connecté, ou null (tranche E2)", async () => {
+    const hote = fauxHote({ connecte: { ...LELIO, classe: "4e" } });
+    const journal = fauxJournal([]);
+    expect(await synchroniser({ retour: "/", stockage: fauxStockage(), chercher: hote.chercher, journal, complet: false })).toMatchObject({ etat: "eleve", classe: "4e" });
+    expect(await synchroniser({ retour: "/", stockage: fauxStockage(), chercher: hote.chercher, journal, complet: true })).toMatchObject({ compte: "lelio", classe: "4e" });
+    hote.connecte = LELIO;
+    expect(await synchroniser({ retour: "/", stockage: fauxStockage(), chercher: hote.chercher, journal, complet: false })).toMatchObject({ etat: "eleve", classe: null });
+    hote.connecte = null;
+    expect(await synchroniser({ retour: "/", stockage: fauxStockage(), chercher: hote.chercher, journal, complet: false })).toMatchObject({ etat: "personne", classe: null });
   });
 
   it("s'arrête après « qui joue » quand on ne lui demande pas tout", async () => {

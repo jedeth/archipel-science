@@ -84,7 +84,7 @@ export const SECONDE_PHYSIQUE_CHIMIE = {
       programme: "Mouvement et interactions : système, référentiel, trajectoire, vecteur vitesse et sa variation",
       etapes: ["chute1", "chute2", "chute11", "chute7"],
       histoire: "1632 : dans le Dialogue, Galilée fait lâcher un boulet du haut du mât d'un navire qui avance : il tombe au pied du mât, pas en arrière. Le mouvement se décrit depuis celui qui regarde, et le marin et le quai n'ont pas la même flèche de vitesse.",
-      refs: ["Super Mario (chaque saut est une parabole, chaque image une flèche)", "Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail)"],
+      refs: ["Super Mario (chaque saut, deux morceaux de parabole ; chaque image, une flèche)", "Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail)"],
     },
     {
       titre: "Modéliser une action sur un système",

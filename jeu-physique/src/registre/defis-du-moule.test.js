@@ -1,6 +1,8 @@
 // Vérifie le pont entre les fiches du moule et le registre des cartes validées.
 import { describe, it, expect } from "vitest";
-import { DEFIS_DU_MOULE, defiDeLaFiche, fondDeLaFigure } from "./defis-du-moule.js";
+import { DEFIS_DU_MOULE, MONDES_GELES, defiDeLaFiche, fondDeLaFigure, sceneDeLAtelier } from "./defis-du-moule.js";
+import { MACHINES } from "../ateliers/mondes/fonctions.js";
+import { ETAPES as BOITE } from "../episodes/moule/contenus/boite.js";
 import { DEFIS } from "./defis.js";
 import { ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
 import { fondsDesCartes } from "./fonds.js";
@@ -67,5 +69,51 @@ describe("le défi des étapes du moule", () => {
     expect(empreinteDuFond(defiDeLaFiche(changee))).not.toBe(empreinte);
     const autreAttendu = { ...fiche, defis: [{ ...fiche.defis[0], attendu: 4 }, fiche.defis[1], fiche.defis[2]] };
     expect(empreinteDuFond(defiDeLaFiche(autreAttendu))).not.toBe(empreinte);
+  });
+});
+
+describe("la scène d'un atelier gelé (12 décembre 2026)", () => {
+  it("seul le monde des fonctions est gelé pour l'instant", () => {
+    expect(MONDES_GELES).toEqual(["fonctions"]);
+  });
+
+  it("garde ce que dit le compteur à chaque cran : la boîte A rend 21 pour 10", () => {
+    const scene = DEFIS_DU_MOULE.boite1.defis[0].figure.scene;
+    expect(scene).toHaveLength(1);                          // pas de réglage : une seule combinaison
+    expect(scene[0].choix).toEqual({});
+    expect(scene[0].toujours).toEqual(["la boîte est fermée", "0 essai"]);
+    expect(scene[0].crans).toHaveLength(25);                // de −2 à 10, de demi en demi
+    expect(scene[0].crans[0]).toBe("f(−2) = −3");
+    expect(scene[0].crans).toContain("f(10) = 21");
+  });
+
+  it("une combinaison par valeur de réglage : sans loupe, loupe × 10, loupe × 100", () => {
+    const scene = DEFIS_DU_MOULE.boite3.defis[2].figure.scene;
+    expect(scene.map((c) => c.choix)).toEqual([{ loupe: 0 }, { loupe: 1 }, { loupe: 2 }]);
+    expect(scene.map((c) => c.crans.length)).toEqual([41, 11, 11]);
+  });
+
+  it("changer la recette d'une machine change l'empreinte de la carte", () => {
+    const avant = empreinteDuFond(defiDeLaFiche(BOITE.boite1));
+    const recette = MACHINES[1].f;
+    try {
+      MACHINES[1].f = (x) => 2 * x + 3;
+      expect(empreinteDuFond(defiDeLaFiche(BOITE.boite1))).not.toBe(avant);
+    } finally {
+      MACHINES[1].f = recette;
+    }
+    expect(empreinteDuFond(defiDeLaFiche(BOITE.boite1))).toBe(avant);
+  });
+
+  it("un atelier d'un monde qui n'est pas gelé garde l'ancienne règle : sa figure seule", () => {
+    const balance = Object.values(DEFIS_DU_MOULE).flatMap((d) => [d.figure, ...d.defis.map((x) => x.figure)])
+      .find((f) => f?.type === "atelier" && f.monde === "balance");
+    expect(balance).toBeDefined();
+    expect(Object.hasOwn(balance, "scene")).toBe(false);
+  });
+
+  it("un monde sans crans ne peut pas être gelé", () => {
+    const sansCrans = { essai: { valeurs: {}, regler: (d) => d, mesures: () => ({ lignes: ["?"] }) } };
+    expect(() => sceneDeLAtelier({ type: "atelier", monde: "essai", essai: { mode: "a" } }, sansCrans)).toThrow(/crans/);
   });
 });

@@ -30,7 +30,7 @@ const LYCEE_1 = {};
           F.ronds([[248, 73.3]], 7, "o") + T(248, 190, "4", "s") + T(24, 78, "f(4)", "s") + T(110, 36, "chaque entrée a son point", "s"),
         r: "La courbe d'une fonction est l'ensemble des points (x ; f(x)) : à chaque entrée son point, l'entrée en abscisse, la sortie en ordonnée. Lire f(4) : monter de 4 jusqu'à la courbe, puis lire à gauche. Trouver les antécédents de 2 : partir de 2 sur l'axe vertical, aller jusqu'à la courbe autant de fois qu'elle passe, et redescendre.",
         p: "Dans Animal Crossing, le cours des navets change deux fois par jour. Des joueurs relèvent chaque prix et posent les points. C'est le seul endroit du jeu où un navet devient une fonction, et le portrait est ressemblant.",
-        pastille: "1637 : Descartes, dans la Géométrie, relie une courbe à une équation en x et y. Le mot « fonction » est de Leibniz, 1694 (à vérifier) : la courbe a précédé le mot d'un demi-siècle.",
+        pastille: "1637 : Descartes, dans la Géométrie, relie une courbe à une équation en x et y. Le mot « fonction » vient de Leibniz, dès 1673 ; il se fixe en 1694, dans ses lettres à Jean Bernoulli.",
         pont: "La caractéristique d'un dipôle est le portrait d'une machine : on entre une tension, il sort un courant. Pour la résistance, une droite ; pour la lampe, une courbe qui se couche." },
 
       { t: "Là où les courbes se croisent", c: "Résoudre f(x) = k et f(x) < g(x) avec les courbes", v: "defi",
@@ -46,15 +46,15 @@ const LYCEE_1 = {};
           F.fl(62, 150, 134, 72) + F.fl(186, 72, 258, 150) + T(160, 44, "1,5 s : 5,6 m", "s") + T(160, 190, "1,5", "s") + T(86, 184, "ça monte", "s") + T(238, 184, "ça descend", "s"),
         r: "Une fonction est croissante sur un intervalle quand sa courbe monte en allant vers la droite : plus x est grand, plus f(x) est grand. Décroissante quand elle descend. Le tableau de variations résume la courbe : des flèches qui montent et descendent, les valeurs aux bouts, le maximum, le minimum. Une balle lancée : hauteur croissante jusqu'à 1,5 s, puis décroissante.",
         p: "Un tableau de variations, c'est une randonnée racontée par quelqu'un qui n'a jamais regardé le paysage : « ça monte jusqu'à 1 200, ça descend jusqu'à 800, ça remonte ». On ne sait rien de la forêt. On sait exactement où l'on a eu mal aux jambes.",
-        pastille: "1684 : Leibniz publie six pages, « une nouvelle méthode pour les maxima et les minima » : où une courbe cesse de monter. Le tableau à flèches est une habitude française (à vérifier).",
+        pastille: "1684 : Leibniz publie six pages, « une nouvelle méthode pour les maxima et les minima » : où une courbe cesse de monter. Le tableau à flèches est une habitude française, rare en Allemagne.",
         pont: "Le sable et la mer : la température du sable monte le matin et redescend le soir. Son tableau de variations se lit sur le thermomètre." },
 
       { t: "La parabole et l'hyperbole", c: "Reconnaître les courbes de x² et de 1/x", v: "chiffre", ref: "Super Mario",
         f: P.fond() + `<path class="e" d="M30 160H150M90 170V24"/>` + F.trace((t) => [90 + 28 * t, 160 - 14 * t * t], -2, 2, 30) + `<path class="e" d="M170 100H300M230 170V30"/>` +
           F.trace((t) => [230 + 20 * t, 100 - 20 / t], 0.32, 3.2, 30) + F.trace((t) => [230 - 20 * t, 100 + 20 / t], 0.32, 3.2, 30) + T(60, 44, "x²", "s") + T(292, 50, "1/x", "s") + T(90, 190, "la parabole", "s") + T(230, 190, "l'hyperbole", "s"),
         r: "La fonction carré, x ↦ x², a pour courbe une parabole : un bol posé sur l'origine, symétrique, qui descend puis monte. La fonction inverse, x ↦ 1/x, définie pour x ≠ 0, a pour courbe une hyperbole : deux branches qui s'approchent des axes sans jamais les toucher. x² est décroissante puis croissante ; 1/x est décroissante sur chacun de ses deux morceaux.",
-        p: "Dans Super Mario, chaque saut est une parabole : la même courbe que x², la tête en bas. En quarante ans, des milliards de sauts, et pas un qui ait eu une autre forme. 1/x, lui, fait un million à l'entrée 0,000 001 : aucun jeu ne l'a jamais dessiné en entier.",
-        pastille: "Vers 200 av. J.-C., Apollonius nomme la parabole et l'hyperbole en coupant un cône. 1609 : Kepler les retrouve dans le ciel, les orbites ; 1662 : Boyle, dans une seringue, p × V constant.",
+        p: "Dans Super Mario, un saut, c'est la courbe de x² la tête en bas… en deux morceaux : le jeu tire Mario plus fort vers le bas à la descente qu'à la montée. 1/x, lui, fait un million à l'entrée 0,000 001 : aucun jeu ne l'a jamais dessiné en entier.",
+        pastille: "Vers 200 av. J.-C., Apollonius nomme la parabole et l'hyperbole en coupant un cône. 1609 : Kepler trouve leur sœur, l'ellipse, dans le ciel ; 1662 : Boyle, dans un tube en J, p × V constant.",
         pont: "La seringue bouchée : pression fois volume reste constant. La courbe de Boyle-Mariotte est l'hyperbole de 1/x." },
 
       { t: "Le cube et la racine", c: "Reconnaître les courbes de x³ et de √x", v: "pique",
@@ -70,7 +70,7 @@ const LYCEE_1 = {};
           T(85, 194, "x² : un miroir", "s") + T(235, 194, "x³ : un demi-tour", "s"),
         r: "Une fonction est paire quand f(−x) = f(x) : sa courbe est symétrique par rapport à l'axe vertical, comme x². Elle est impaire quand f(−x) = −f(x) : sa courbe est symétrique par rapport à l'origine, un demi-tour la remet en place, comme x³ et 1/x. La plupart des fonctions ne sont ni l'une ni l'autre : x² + x n'a pas de miroir.",
         p: "x² est paire, x³ impaire, x⁴ paire, x⁵ impaire : les exposants pairs donnent des fonctions paires, le mot vient de là. Et x⁰ ? Et une fonction à la fois paire et impaire : existe-t-elle, et à quoi ressemble sa courbe ?",
-        pastille: "Les Grecs classaient déjà les figures par leurs miroirs. Les mots « paire » et « impaire » pour une fonction datent du XVIIIᵉ siècle, par analogie avec les exposants (à vérifier)." },
+        pastille: "Les Grecs classaient déjà les figures par leurs miroirs. 1727 : Euler appelle ces fonctions « pares » et « impares », d'après les exposants de x² et de x³." },
 
       { t: "Le tableau des signes", c: "Dresser un tableau de signes d'un produit ou d'un quotient", v: "annonce",
         f: P.fond() + `<rect x="141" y="133" width="88" height="34" fill="#f2b705" opacity=".45"/>` + `<path class="e" d="M28 44H300M28 76H300M28 108H300M28 140H300M28 44V170M108 44V170M300 44V170"/>` +
@@ -78,13 +78,13 @@ const LYCEE_1 = {};
           ligne(98, "x + 3", ["−", "0", "+", "+"]) + ligne(130, "x − 2", ["−", "−", "0", "+"]) + ligne(162, "produit", ["+", "0", "−", "+"]) + T(160, 190, "négatif entre −3 et 2", "s"),
         r: "Une fonction affine ax + b change de signe une seule fois, en x = −b/a. Pour le signe d'un produit, on dresse un tableau : une ligne par facteur, le signe de chaque facteur sur chaque intervalle, puis la règle des signes colonne par colonne. (x − 2)(x + 3) est négatif entre −3 et 2. Pour un quotient, une double barre marque la valeur interdite.",
         p: "PETITE ANNONCE. Cherche signe de (x − 2)(x + 3) entre −3 et 2. Perdu dans un tableau. Reconnaissable à son air négatif. Récompense : deux zéros, en −3 et en 2, offerts.",
-        pastille: "Vers 628, Brahmagupta pose la règle des signes avec des dettes et des biens : une dette par une dette fait un bien. La double barre est une habitude française ; ailleurs, des intervalles." },
+        pastille: "Vers 628, Brahmagupta pose la règle des signes avec des dettes et des biens : une dette par une dette fait un bien. La double barre est une habitude de l'école française." },
 
       { t: "La courbe qui raconte", c: "Modéliser une situation par une fonction, et savoir jusqu'où", v: "histoire",
         f: P.fond() + axes(40, 170, 300, 20) + F.trace((v) => [40 + 1.85 * v, 170 - 0.8 * v * v / 100], 0, 135, 40) + F.ronds([[132.5, 150], [225, 90], [280.5, 34.8]], 7, "o") +
           T(132, 190, "50", "s") + T(225, 190, "100", "s") + T(280, 190, "130", "s") + T(96, 40, "d = v² / 100", "s") + T(246, 128, "169 m", "s") + T(74, 150, "25 m", "s"),
-        r: "Modéliser, c'est choisir une fonction qui colle aux mesures, puis la faire parler. Distance de freinage : 25 m à 50 km/h, 100 m à 100 km/h : le carré de la vitesse, d = v²/100, v en km/h, d en mètres. À 130 km/h : 169 m. Pour s'arrêter en 50 m : 71 km/h. Hors des mesures (route mouillée, 300 km/h), le modèle ne promet plus rien.",
-        p: "En 1686, Leibniz soutient que la « force » d'un corps en mouvement vaut m v² ; Descartes tenait pour m v, et la dispute dure cinquante ans. Le carré a gagné : c'est lui qui fait qu'à vitesse double, la distance de freinage quadruple. Les routes en portent la trace, en mètres.",
+        r: "Modéliser, c'est choisir une fonction qui colle aux mesures, puis la faire parler. Distance de freinage sur route mouillée : 25 m à 50 km/h, 100 m à 100 km/h : le carré de la vitesse, d = v²/100, v en km/h, d en mètres. À 130 km/h : 169 m. Pour s'arrêter en 50 m : 71 km/h. Hors des mesures (route verglacée, 300 km/h), le modèle ne promet plus rien.",
+        p: "En 1686, Leibniz soutient que la « force » d'un corps en mouvement vaut m v² ; Descartes tenait pour m v. Cinquante ans de dispute, et les deux avaient raison : m v est la quantité de mouvement, ½ m v² l'énergie. C'est le carré qui fait qu'à vitesse double, la distance de freinage quadruple.",
         pastille: "1740 : Émilie du Châtelet, dans ses Institutions de physique, tranche pour Leibniz avec les billes de 's Gravesande lâchées dans l'argile : deux fois plus vite, quatre fois plus profond.",
         pont: "Le compteur de vitesse : la distance en fonction du temps est une courbe qui raconte le trajet. Sa pente dira la vitesse, l'année d'après." },
     ],

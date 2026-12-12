@@ -203,7 +203,7 @@ const dansLaCase = (c, x) => (c.en !== undefined ? egaux(x, c.en) : x > c.de + 1
 const SIGNES = [-6, 6, 0.5];
 
 // ---- Le freinage (étape 9) --------------------------------------------------------------
-// Les relevés : [vitesse en km/h, distance d'arrêt en m], dans l'ordre où la fiche les montre
+// Les relevés : [vitesse en km/h, distance de freinage sur route mouillée en m], dans l'ordre où la fiche les montre
 // (« releves : 2 » montre les deux premiers). Ils suivent tous d = v² ÷ 100.
 export const RELEVES = [[50, 25], [100, 100], [30, 9], [70, 49]];
 export const MODELES = {

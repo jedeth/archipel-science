@@ -19,13 +19,21 @@
 //     (403 « autre-compte ») et la page est prévenue : rien n'est mêlé au
 //     compte de l'autre. Le pourquoi est dans compte-de-la-page.js.
 //
+// Une cinquième, née de la relecture de la tranche E2 (10/12/2026) :
+//   · « Ma séance », dans le jeu de sciences, écrit aussi cette progression. Quand
+//     deux copies divergent (deux onglets, une copie restée hors ligne, deux
+//     appareils), chacune reçoit les réponses de l'autre (reunirReponses, dans
+//     adaptatif.js) : au chargement, sur un conflit, et avant chaque envoi (avec
+//     la dernière version du serveur que ce module a vue). Avant, la copie la plus
+//     récente gagnait tout, et les réponses de l'autre étaient perdues.
+//
 // Depuis le 09/11, un second stockage, creerStockageApercu : le parent voit
 // l'écran d'un enfant avec sa progression, sans jamais rien enregistrer.
 //
 // `fetch` et `localStorage` sont injectables : les tests tournent en Node,
 // sans navigateur, avec des versions factices.
 
-import { creerProgression, reunirValidees, neuveDepuis } from './adaptatif.js';
+import { creerProgression, reunirValidees, reunirReponses, neuveDepuis } from './adaptatif.js';
 import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
 import { ENTETE_DU_COMPTE, COMPTE_INCONNU } from './compte-de-la-page.js';
 
@@ -82,6 +90,15 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   let base = null;
   // Les envois s'enchaînent sur cette promesse : jamais deux en vol.
   let fileDAttente = Promise.resolve();
+  // La dernière progression du serveur que ce module a vue (au chargement, ou rendue par
+  // un conflit), ou null. Avant chaque envoi, la progression qui part en reçoit les
+  // réponses : une page qui n'a pas repris la version du serveur après un conflit
+  // (l'écouteur du retour du réseau ne la reprend pas) ne peut plus effacer les réponses
+  // rangées ailleurs, par « Ma séance » par exemple (relecture de la tranche E2, I2).
+  let connueDuServeur = null;
+
+  // Une copie indépendante d'une progression (rien de partagé entre les deux).
+  const copie = (p) => JSON.parse(JSON.stringify(p));
 
   // Chaque accès au localStorage est protégé : il peut lever une erreur en
   // navigation privée ou quand le quota est dépassé. On préfère continuer sans.
@@ -111,7 +128,9 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
         return null;
       }
       base = p.modifieLe ?? '';
-      return migrerProgression(p); // le serveur peut encore avoir une version 1 (jamais migré par lui)
+      const lue = migrerProgression(p); // le serveur peut encore avoir une version 1 (jamais migré par lui)
+      connueDuServeur = copie(lue);
+      return lue;
     } catch {
       return null; // injoignable : base reste telle quelle (null si jamais lue)
     }
@@ -130,6 +149,9 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     // serveur une base qu'il n'a jamais reçue, et l'envoi suivant passerait
     // pour un conflit (trouvé par le banc de captures de la tranche 18).
     const dateEnvoyee = p.modifieLe ?? '';
+    // Les réponses que le serveur avait et que cette progression n'a pas : elles partent
+    // avec elle (voir connueDuServeur). La copie locale les reçoit aussi.
+    if (connueDuServeur && reunirReponses(p, connueDuServeur) > 0) ecrireLocal(p);
     let reponse;
     try {
       reponse = await fetch('/api/progression', {
@@ -165,8 +187,17 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       if (!estProgression(serveur)) throw new ConflitProgression(serveur);
       // On reprend la version du serveur, mais une étape dorée ne redevient
       // jamais grise : celles de la progression refusée y sont reportées.
+      // Ses réponses aussi (tranche E2) : la réponse que la page vient de donner
+      // n'est plus perdue, et ce qui a été rangé ailleurs reste.
       const reprise = migrerProgression(serveur);
-      throw new ConflitProgression(reprise, reunirValidees(reprise, p));
+      const rendues = reunirValidees(reprise, p);
+      reunirReponses(reprise, p);
+      connueDuServeur = copie(reprise);
+      // La copie locale devient la reprise : si la page est fermée avant de la
+      // reprendre, ce n'est pas la progression refusée qu'on retrouvera, plus
+      // récente que le serveur, et qui l'aurait écrasé (relecture de E2, I1).
+      ecrireLocal(reprise);
+      throw new ConflitProgression(reprise, rendues);
     }
     if (reponse.status === 401) {
       // Session expirée : ce n'est pas une panne, rien à renvoyer plus tard
@@ -203,6 +234,10 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
    * locale date d'AVANT. Elle ne gagne pas, même plus récente : poussée, elle
    * réécrirait sur le serveur tout ce qui vient d'être effacé. Les comptes des
    * enfants n'ont pas de remise à neuf : pour eux, cette règle ne joue jamais.
+   * Depuis la tranche E2, les réponses sont réunies comme les étapes dorées :
+   * celle des deux copies qu'on garde reçoit les réponses de l'autre (jouées hors
+   * ligne ici, ou rangées par « Ma séance » au serveur), sauf celles qu'une
+   * réinitialisation ou une remise à neuf a effacées depuis.
    */
   async function charger() {
     const local = lireLocal();
@@ -213,10 +248,14 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     const localDAvantLaRemise = neuveDepuis(serveur) > neuveDepuis(local);
     if (!localDAvantLaRemise && (local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
       reunirValidees(local, serveur); // avant l'envoi : le local ne doit pas effacer une étape validée ailleurs
-      try { await envoyerEnOrdre(local); } catch { reunirValidees(serveur, local); return serveur; }
+      reunirReponses(local, serveur); // ni une réponse rangée ailleurs
+      try { await envoyerEnOrdre(local); } catch { reunirValidees(serveur, local); reunirReponses(serveur, local); return serveur; }
       return local;
     }
-    if (reunirValidees(serveur, local).length > 0) {
+    // Les deux réunions sont faites l'une et l'autre (pas de « || », qui sauterait la seconde).
+    const rendues = reunirValidees(serveur, local).length;
+    const ajoutees = reunirReponses(serveur, local);
+    if (rendues + ajoutees > 0) {
       // Un conflit ici est rare (le serveur vient d'être lu) : on rend la
       // progression réunie, et le prochain enregistrement de la page réglera le reste.
       try { await enregistrer(serveur); } catch { /* voir ci-dessus */ }

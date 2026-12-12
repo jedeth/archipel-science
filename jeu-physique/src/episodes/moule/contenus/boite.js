@@ -648,7 +648,7 @@ export const ETAPES = {
       {
         bouton: "La double barre",
         figure: atelier({ mode: "signes" }, { depart: -3, reglages: [L_ECRITURE], alt: "Le tableau de signes du produit (x − 2)(x + 3), et un réglage pour passer au quotient (x − 2)/(x + 3), avec sa double barre en −3." }),
-        texte: "Choisis le quotient (x − 2)/(x + 3). Mêmes signes, même règle. Mais en −3, le dénominateur est nul : on ne divise pas par 0. Le tableau porte une double barre : −3 est une valeur interdite, ni positive, ni négative, ni nulle.",
+        texte: "Choisis le quotient (x − 2)/(x + 3). Mêmes signes, même règle. Mais en −3, le dénominateur est nul, et on ne divise pas par 0 : le quotient n'existe pas, ni positif, ni négatif, ni nul. Le tableau porte une double barre : −3 est une valeur interdite.",
       },
     ],
     aRefaire: "Écris sur des bouts de papier les nombres entiers de −5 à 5. Pour chacun, calcule (x − 2)(x + 3) et range-le dans le tas « positif », « négatif » ou « nul ». Les négatifs se suivent-ils ? Recommence avec (x − 1)(x + 1), en devinant d'abord où seront les négatifs.",
@@ -699,11 +699,11 @@ export const ETAPES = {
   // -------------------------------------------------------------------------------------
   boite9: {
     accroche: [
-      "Une voiture freine sur route sèche : à 50 km/h, elle s'arrête en 25 m ; à 100 km/h, en 100 m.",
+      "Une voiture freine sur route mouillée : à 50 km/h, elle s'arrête en 25 m ; à 100 km/h, en 100 m.",
       "Deux modèles collent à ces deux mesures : la droite d = 1,5v − 50, et le carré d = v² ÷ 100.",
       "Lequel croire pour prévoir l'arrêt à 130 km/h ?",
     ],
-    figure: atelier({ mode: "modele", modele: 1, releves: 2 }, { reglages: [{ ...LE_MODELE, valeurs: [{ nom: "la droite", valeur: 1 }, { nom: "le carré", valeur: 3 }] }], alt: "Un repère : la vitesse en km/h, la distance d'arrêt en m. Deux relevés marqués d'un carré, un modèle à choisir, une glissière pour la vitesse." }),
+    figure: atelier({ mode: "modele", modele: 1, releves: 2 }, { reglages: [{ ...LE_MODELE, valeurs: [{ nom: "la droite", valeur: 1 }, { nom: "le carré", valeur: 3 }] }], alt: "Un repère : la vitesse en km/h, la distance de freinage en m. Deux relevés marqués d'un carré, un modèle à choisir, une glissière pour la vitesse." }),
     pari: {
       reponses: [
         { id: "a", texte: "Le carré : la droite dit qu'à 20 km/h, on s'arrête en −20 m" },
@@ -731,7 +731,7 @@ export const ETAPES = {
       {
         bouton: "Faire parler le modèle",
         figure: atelier({ mode: "modele", modele: 3, releves: 4 }, { depart: 100, alt: "Le modèle du carré et les quatre relevés ; au-delà de 100 km/h, une zone grise où rien n'a été mesuré." }),
-        texte: "Traîne la vitesse jusqu'à 130 : 130² ÷ 100 = 169 m. Au-delà de 100 km/h, la zone grise : rien n'y a été mesuré. Le modèle y promet, il ne prouve pas. Sur route mouillée, ou à 300 km/h, il faudrait de nouvelles mesures.",
+        texte: "Traîne la vitesse jusqu'à 130 : 130² ÷ 100 = 169 m. Au-delà de 100 km/h, la zone grise : rien n'y a été mesuré. Le modèle y promet, il ne prouve pas. Sur route verglacée, ou à 300 km/h, il faudrait de nouvelles mesures.",
       },
     ],
     aRefaire: "Avec une règle, colle des repères de ruban adhésif sur un mur, tous les 25 cm. Lâche une balle de 50 cm, de 1 m, puis de 1,5 m, et filme le rebond au ralenti pour lire sa hauteur. Place les points, cherche la fonction qui colle, prévois le rebond pour 2 m, et vérifie.",
@@ -757,19 +757,19 @@ export const ETAPES = {
         reponses: [
           { id: "a", texte: "Oui : il colle aux quatre relevés" },
           { id: "b", texte: "Non : rien n'a été mesuré si vite, il ne promet plus rien" },
-          { id: "c", texte: "Oui, si la route est sèche" },
+          { id: "c", texte: "Oui, si la route est mouillée" },
         ],
         bonne: "b",
         relectures: {
           a: "Coller aux relevés prouve qu'il marche là où l'on a mesuré, de 30 à 100 km/h. À 250 km/h, les freins chauffent, les pneus glissent autrement : sans mesure, le modèle ne promet rien.",
           b: "Oui. Un modèle est fiable là où on l'a vérifié. Hors des relevés, il faut de nouvelles mesures : à 250 km/h, freins, pneus et air changent la donne. La courbe raconte, elle ne prouve pas.",
-          c: "La route sèche est une condition, mais pas la seule : on n'a rien mesuré au-delà de 100 km/h. Là, le modèle n'est qu'une promesse, à vérifier par de nouvelles mesures.",
+          c: "La route mouillée est une condition, mais pas la seule : on n'a rien mesuré au-delà de 100 km/h. Là, le modèle n'est qu'une promesse, à vérifier par de nouvelles mesures.",
         },
       },
     ],
     mots: [
       { mot: "Modéliser", texte: "Choisir une fonction qui colle aux mesures, puis la faire parler : prévoir, calculer ce qu'on n'a pas mesuré." },
-      { mot: "Le domaine de validité", texte: "Là où le modèle a été vérifié. Pour le freinage, de 30 à 100 km/h, sur route sèche. Au-delà, le modèle n'est qu'une promesse." },
+      { mot: "Le domaine de validité", texte: "Là où le modèle a été vérifié. Pour le freinage, de 30 à 100 km/h, sur route mouillée. Au-delà, le modèle n'est qu'une promesse." },
       { mot: "Deux fois plus vite, quatre fois plus loin", texte: "Quand d = v² ÷ 100, doubler la vitesse multiplie la distance par 2² = 4 : 25 m à 50 km/h, 100 m à 100 km/h." },
     ],
   },
