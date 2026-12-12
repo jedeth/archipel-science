@@ -5,9 +5,10 @@
 
   Il donne le titre de chaque étape du jeu et le nom de chaque carte du Chimiodex. La page
   du parent, dans l'appli de la famille, s'en sert pour écrire « Le verre retourné » là où
-  le journal de l'enfant dit « air1 ».
+  le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
+  « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
 
-  Pour le refaire après avoir ajouté une étape ou changé un titre, depuis jeu-physique :
+  Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 
       npm run titres
 
@@ -606,5 +607,116 @@ export const TITRES_DU_JEU = {
     "reaction-methanol": "MÉTHANOL VERT",
     "reaction-photosynthese": "PHOTOSYNTHÈSE",
     "reaction-sabatier": "RÉACTION DE SABATIER"
+  },
+  "seance": {
+    "vec-coordonnees": {
+      "nom": "Les coordonnées d'un vecteur",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SIGNE": "A − B au lieu de B − A",
+        "ECHANGE": "x et y échangés",
+        "SOMME": "les coordonnées des points additionnées"
+      }
+    },
+    "vec-somme": {
+      "nom": "La somme de deux vecteurs",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DIFFERENCE": "une soustraction au lieu d'une somme",
+        "PRODUIT": "les coordonnées multipliées"
+      }
+    },
+    "vec-difference": {
+      "nom": "La différence de deux vecteurs",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "INVERSE": "v − u au lieu de u − v",
+        "SOMME": "une somme au lieu d'une différence"
+      }
+    },
+    "vec-produit": {
+      "nom": "Le produit d'un vecteur par un nombre",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "AJOUT": "le nombre ajouté au lieu d'être multiplié",
+        "UNE-SEULE": "seule la première coordonnée multipliée",
+        "SIGNE": "le signe du nombre oublié"
+      }
+    },
+    "vec-milieu": {
+      "nom": "Le milieu d'un segment",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DEMI-VECTEUR": "la moitié du vecteur, pas le milieu",
+        "SANS-DIVISION": "la somme, sans diviser par 2"
+      }
+    },
+    "vec-distance": {
+      "nom": "La distance entre deux points",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "SANS-RACINE": "la racine carrée oubliée",
+        "SOMME-DES-ECARTS": "la somme des écarts au lieu de Pythagore"
+      }
+    },
+    "vec-gravite": {
+      "nom": "Le centre de gravité d'un triangle",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DIVISE-PAR-2": "divisé par 2 au lieu de 3",
+        "MILIEU-AB": "le milieu de [AB], le sommet C oublié"
+      }
+    },
+    "vec-point": {
+      "nom": "Le point défini par un vecteur",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOUSTRAIT": "le vecteur soustrait au lieu d'être ajouté",
+        "ECHANGE": "les coordonnées du vecteur échangées"
+      }
+    },
+    "vec-parallelogramme": {
+      "nom": "Le quatrième sommet d'un parallélogramme",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMMET-OPPOSE": "le sommet qui ferait ACBD",
+        "SOMME": "le sommet qui ferait ABDC"
+      }
+    }
   }
 };

@@ -9,7 +9,7 @@ import {
 } from "./modes.js";
 import { COMPETENCES_DE_LA_SEANCE, progressionNeuve } from "./seance.js";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
-import { fabriquerItem, texteDe } from "../olympiade/gabarits.js";
+import { fabriquerItem, texteDe, messageDe } from "../olympiade/gabarits.js";
 import { latexDUneDemarche } from "../olympiade/demarches.js";
 import { CONFIG } from "../../../commun/adaptatif.js";
 
@@ -224,8 +224,34 @@ describe("la chasse à l'erreur : quatre démarches (conception § 4)", () => {
     somme.propositions = preparerChasse(somme).propositions;
     const rang = (f) => somme.propositions.findIndex(f);
     expect(jugerChasse(somme, rang((p) => p.juste))).toEqual({ verdict: "juste", erreur: null });
-    expect(jugerChasse(somme, rang((p) => p.code === "DIFFERENCE"))).toEqual({ verdict: "faux", erreur: "DIFFERENCE" });
+    // Une erreur nommée : son message de chasse (E4), qui ne dit pas « tu » : l'élève a choisi ce calcul.
+    expect(jugerChasse(somme, rang((p) => p.code === "DIFFERENCE"))).toEqual({ verdict: "faux", erreur: "DIFFERENCE", message: "Ce calcul soustrait. La somme ajoute les coordonnées une à une : x + x′, y + y′." });
+    // Une erreur dont le message ne dit pas « tu » n'a pas de message de chasse : on garde le sien.
+    expect(jugerChasse(somme, rang((p) => p.code === "PRODUIT"))).toEqual({ verdict: "faux", erreur: "PRODUIT", message: "Multiplier les coordonnées ne donne pas la somme : on ajoute x + x′ et y + y′." });
     expect(jugerChasse(somme, rang((p) => p.recopie))).toEqual({ verdict: "faux", erreur: null, message: MESSAGE_RECOPIE });
     expect(MESSAGE_RECOPIE).toBe("Un nombre a été mal recopié : compare chaque nombre avec l'énoncé.");
+  });
+
+  it("dans la chasse, aucun verdict ne dit « tu » ; dans les cases, le message reste celui de l'erreur (E4, M4)", () => {
+    // Le mot « tu », seul : ni lettre avant, ni lettre après (\p{L} : une lettre, accentuée ou non).
+    const ditTu = /(^|[^\p{L}])tu([^\p{L}]|$)/iu;
+    let fauxNommes = 0;
+    for (const id of COMPETENCES_DE_LA_SEANCE) {
+      for (let i = 1; i <= 60; i++) {
+        const item = fabriquerItem(GABARIT_VECTEUR[id], i * 7919, "saisie");
+        item.propositions = preparerChasse(item).propositions;
+        item.propositions.forEach((p, rang) => {
+          const jugement = jugerChasse(item, rang);
+          if (p.juste || p.recopie) return;
+          fauxNommes++;
+          const erreur = item.erreurs.find((e) => e.code === p.code);
+          expect(jugement.message, `${id} ${i} ${p.code}`).toBe(erreur.chasse ?? erreur.message);
+          expect(jugement.message, `${id} ${i} ${p.code}`).not.toMatch(ditTu);
+          // Les cases (et les tuiles) passent par messageDe : le message d'avant, inchangé.
+          expect(messageDe(item, p.code)).toBe(erreur.message);
+        });
+      }
+    }
+    expect(fauxNommes).toBeGreaterThan(9 * 60);
   });
 });

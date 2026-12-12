@@ -25,6 +25,18 @@
   cent exercices que chaque démarche vaut bien ce qu'elle prétend (vecteurs-demarches.test.js).
   « pourquoi » dit la règle en quelques mots ; « nom » dit l'erreur à la troisième personne (le
   message de l'erreur, lui, parle à l'élève). L'Olympiade ne lit pas ce champ.
+
+  LES LIBELLÉS ET LES MESSAGES DE LA CHASSE (tranche E4, 11 décembre 2026, conception
+  olympiade/docs/superpowers/specs/2026-12-11-e4-page-parent-design.md, § 3).
+  · « libelles » nomme chaque erreur du gabarit en quelques mots, pour le PARENT : sa page écrit
+    « x et y échangés × 2 » là où la progression dit « ECHANGE ». Chaque gabarit a les siens, car
+    un même code n'a pas le même sens partout (SOMME, dans les coordonnées, n'est pas SOMME dans
+    le parallélogramme). L'outil des titres (npm run titres) les recopie dans
+    commun/titres-du-jeu.js, que lit la page du parent : on les écrit ici, et nulle part ailleurs.
+  · « chasse », sur une erreur, est le message du verdict quand l'élève a CHOISI ce calcul faux
+    dans la chasse : il ne l'a pas fait lui-même, on lui dit donc « Ce calcul fait… » et non
+    « Tu as calculé… ». Seules les erreurs dont le message dit « tu » en ont un ; les autres
+    messages conviennent tels quels. Un essai vérifie les deux (vecteurs-libelles.test.js).
 */
 import { couple, nombre, ouinon, fraction } from "./gabarits.js";
 import { nb, plus, moins, fois, sur, racine, carre, absolu } from "./demarches.js";
@@ -41,6 +53,7 @@ const enNombre = (valeur) => ({ sorte: "nombre", valeur });
 export const GABARITS_VECTEURS = [
   {
     id: "vec-coordonnees", nom: "Les coordonnées d'un vecteur", notion: "coordonnees-vecteur", modes: ["qcm", "saisie"],
+    libelles: { SIGNE: "A − B au lieu de B − A", ECHANGE: "x et y échangés", SOMME: "les coordonnées des points additionnées" },
     demarches({ A, B }) {
       return {
         juste: { expression: enCouple(moins(nb(B.x), nb(A.x)), moins(nb(B.y), nb(A.y))), pourquoi: "arrivée moins départ, B − A." },
@@ -57,15 +70,16 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "A", ...A }, { nom: "B", ...B }]),
         attendu: couple(u.x, u.y),
         erreurs: [
-          { code: "SIGNE", valeur: couple(-u.x, -u.y), message: "Tu as calculé A − B. Les coordonnées de AB sont celles de l'arrivée moins celles du départ : B − A." },
-          { code: "ECHANGE", valeur: couple(u.y, u.x), message: "Tu as échangé x et y : la première coordonnée est xB − xA." },
-          { code: "SOMME", valeur: couple(A.x + B.x, A.y + B.y), message: "Tu as additionné les coordonnées des deux points. Pour un vecteur, on soustrait : B − A." },
+          { code: "SIGNE", valeur: couple(-u.x, -u.y), message: "Tu as calculé A − B. Les coordonnées de AB sont celles de l'arrivée moins celles du départ : B − A.", chasse: "Ce calcul fait A − B. Les coordonnées de AB sont celles de l'arrivée moins celles du départ : B − A." },
+          { code: "ECHANGE", valeur: couple(u.y, u.x), message: "Tu as échangé x et y : la première coordonnée est xB − xA.", chasse: "Ce calcul échange x et y : la première coordonnée est xB − xA." },
+          { code: "SOMME", valeur: couple(A.x + B.x, A.y + B.y), message: "Tu as additionné les coordonnées des deux points. Pour un vecteur, on soustrait : B − A.", chasse: "Ce calcul additionne les coordonnées des deux points. Pour un vecteur, on soustrait : B − A." },
         ],
       };
     },
   },
   {
     id: "vec-somme", nom: "La somme de deux vecteurs", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    libelles: { DIFFERENCE: "une soustraction au lieu d'une somme", PRODUIT: "les coordonnées multipliées" },
     demarches({ u, v }) {
       return {
         juste: { expression: enCouple(plus(nb(u.x), nb(v.x)), plus(nb(u.y), nb(v.y))), pourquoi: "on ajoute les coordonnées une à une." },
@@ -80,7 +94,7 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "O", x: 0, y: 0 }], [{ de: { x: 0, y: 0 }, vers: u, nom: "u" }, { de: { x: 0, y: 0 }, vers: v, nom: "v" }]),
         attendu: couple(u.x + v.x, u.y + v.y),
         erreurs: [
-          { code: "DIFFERENCE", valeur: couple(u.x - v.x, u.y - v.y), message: "Tu as soustrait. La somme ajoute les coordonnées une à une : x + x′, y + y′." },
+          { code: "DIFFERENCE", valeur: couple(u.x - v.x, u.y - v.y), message: "Tu as soustrait. La somme ajoute les coordonnées une à une : x + x′, y + y′.", chasse: "Ce calcul soustrait. La somme ajoute les coordonnées une à une : x + x′, y + y′." },
           { code: "PRODUIT", valeur: couple(u.x * v.x, u.y * v.y), message: "Multiplier les coordonnées ne donne pas la somme : on ajoute x + x′ et y + y′." },
         ],
       };
@@ -88,6 +102,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-difference", nom: "La différence de deux vecteurs", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    libelles: { INVERSE: "v − u au lieu de u − v", SOMME: "une somme au lieu d'une différence" },
     demarches({ u, v }) {
       return {
         juste: { expression: enCouple(moins(nb(u.x), nb(v.x)), moins(nb(u.y), nb(v.y))), pourquoi: "on soustrait les coordonnées une à une, dans l'ordre u − v." },
@@ -102,14 +117,15 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "O", x: 0, y: 0 }], [{ de: { x: 0, y: 0 }, vers: u, nom: "u" }, { de: { x: 0, y: 0 }, vers: v, nom: "v" }]),
         attendu: couple(u.x - v.x, u.y - v.y),
         erreurs: [
-          { code: "INVERSE", valeur: couple(v.x - u.x, v.y - u.y), message: "Tu as calculé v − u : l'ordre compte, c'est u − v." },
-          { code: "SOMME", valeur: couple(u.x + v.x, u.y + v.y), message: "Tu as additionné. Soustraire un vecteur, c'est ajouter son opposé." },
+          { code: "INVERSE", valeur: couple(v.x - u.x, v.y - u.y), message: "Tu as calculé v − u : l'ordre compte, c'est u − v.", chasse: "Ce calcul fait v − u : l'ordre compte, c'est u − v." },
+          { code: "SOMME", valeur: couple(u.x + v.x, u.y + v.y), message: "Tu as additionné. Soustraire un vecteur, c'est ajouter son opposé.", chasse: "Ce calcul additionne. Soustraire un vecteur, c'est ajouter son opposé." },
         ],
       };
     },
   },
   {
     id: "vec-produit", nom: "Le produit d'un vecteur par un nombre", notion: "produit-vecteur-reel", modes: ["qcm", "saisie"],
+    libelles: { AJOUT: "le nombre ajouté au lieu d'être multiplié", "UNE-SEULE": "seule la première coordonnée multipliée", SIGNE: "le signe du nombre oublié" },
     demarches({ u, k }) {
       return {
         // String(k).replace : « −2 » avec le vrai signe moins, pas le trait d'union « -2 ».
@@ -121,12 +137,14 @@ export const GABARITS_VECTEURS = [
     },
     tirer(h) { return { u: h.point([{ x: 0, y: 0 }]), k: h.entierSauf(-3, 3, [0, 1]) }; },
     construire({ u, k }) {
+      // Le nombre écrit pour l'élève, avec le vrai signe moins (« −2 », pas le trait d'union « -2 »).
+      const nombreEcrit = String(k).replace("-", "−");
       return {
         enonce: `$\\vec u${P(u)}$. Quelles sont les coordonnées de $${k}\\,\\vec u$ ?`,
         figure: figure([{ nom: "O", x: 0, y: 0 }], [{ de: { x: 0, y: 0 }, vers: u, nom: "u" }]),
         attendu: couple(k * u.x, k * u.y),
         erreurs: [
-          { code: "AJOUT", valeur: couple(u.x + k, u.y + k), message: `Tu as ajouté ${k} aux coordonnées. Multiplier un vecteur par ${k}, c'est multiplier chacune de ses coordonnées par ${k}.` },
+          { code: "AJOUT", valeur: couple(u.x + k, u.y + k), message: `Tu as ajouté ${nombreEcrit} aux coordonnées. Multiplier un vecteur par ${nombreEcrit}, c'est multiplier chacune de ses coordonnées par ${nombreEcrit}.`, chasse: `Ce calcul ajoute ${nombreEcrit} aux coordonnées. Multiplier un vecteur par ${nombreEcrit}, c'est multiplier chacune de ses coordonnées par ${nombreEcrit}.` },
           { code: "UNE-SEULE", valeur: couple(k * u.x, u.y), message: "Les deux coordonnées se multiplient par le nombre, pas seulement la première." },
           { code: "SIGNE", valeur: couple(-k * u.x, -k * u.y), message: "Le signe du nombre compte : un nombre négatif retourne le vecteur." },
         ],
@@ -135,6 +153,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-egaux", nom: "Deux vecteurs égaux", notion: "vecteur-deplacement", modes: ["qcm"],
+    libelles: { OPPOSE: "l'opposé, DC au lieu de CD" },
     tirer(h) {
       const A = h.point(), B = h.point([A]), C = h.point([A, B]);
       const u = vec(A, B);
@@ -157,6 +176,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-colineaires", nom: "Deux vecteurs colinéaires ?", notion: "colinearite", modes: ["qcm"],
+    libelles: {},
     tirer(h) {
       const u = h.point([{ x: 0, y: 0 }]);
       if (h.entier(0, 1) === 1) { const k = h.entierSauf(-3, 3, [0, 1]); return { u, v: { x: k * u.x, y: k * u.y }, k }; }
@@ -176,6 +196,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-milieu", nom: "Le milieu d'un segment", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    libelles: { "DEMI-VECTEUR": "la moitié du vecteur, pas le milieu", "SANS-DIVISION": "la somme, sans diviser par 2" },
     demarches({ A, B }) {
       return {
         juste: { expression: enCouple(sur(plus(nb(A.x), nb(B.x)), nb(2)), sur(plus(nb(A.y), nb(B.y)), nb(2))), pourquoi: "la moyenne des deux points : on additionne, puis on divise par 2." },
@@ -190,14 +211,15 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "A", ...A }, { nom: "B", ...B }]),
         attendu: couple(fraction(A.x + B.x, 2), fraction(A.y + B.y, 2)),
         erreurs: [
-          { code: "DEMI-VECTEUR", valeur: couple(fraction(B.x - A.x, 2), fraction(B.y - A.y, 2)), message: "Tu as pris la moitié du vecteur AB. Le milieu est la moyenne des deux points : (xA + xB) ÷ 2." },
-          { code: "SANS-DIVISION", valeur: couple(A.x + B.x, A.y + B.y), message: "Tu as additionné sans diviser par 2 : le milieu est la moyenne, pas la somme." },
+          { code: "DEMI-VECTEUR", valeur: couple(fraction(B.x - A.x, 2), fraction(B.y - A.y, 2)), message: "Tu as pris la moitié du vecteur AB. Le milieu est la moyenne des deux points : (xA + xB) ÷ 2.", chasse: "Ce calcul prend la moitié du vecteur AB. Le milieu est la moyenne des deux points : (xA + xB) ÷ 2." },
+          { code: "SANS-DIVISION", valeur: couple(A.x + B.x, A.y + B.y), message: "Tu as additionné sans diviser par 2 : le milieu est la moyenne, pas la somme.", chasse: "Ce calcul additionne sans diviser par 2 : le milieu est la moyenne, pas la somme." },
         ],
       };
     },
   },
   {
     id: "vec-distance", nom: "La distance entre deux points", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    libelles: { "SANS-RACINE": "la racine carrée oubliée", "SOMME-DES-ECARTS": "la somme des écarts au lieu de Pythagore" },
     demarches({ A, B }) {
       const carres = plus(carre(moins(nb(B.x), nb(A.x))), carre(moins(nb(B.y), nb(A.y))));
       return {
@@ -214,7 +236,7 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "A", ...A }, { nom: "B", ...B }], [{ de: A, vers: B, nom: "", segment: true }]),
         attendu: nombre(Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `sqrt(${n})`),
         erreurs: [
-          { code: "SANS-RACINE", valeur: nombre(n), message: `Tu as oublié la racine carrée : AB² = ${n}, donc AB = √${n}.` },
+          { code: "SANS-RACINE", valeur: nombre(n), message: `Tu as oublié la racine carrée : AB² = ${n}, donc AB = √${n}.`, chasse: `Ce calcul donne AB² = ${n}, pas AB : il manque la racine carrée, AB = √${n}.` },
           { code: "SOMME-DES-ECARTS", valeur: nombre(Math.abs(dx) + Math.abs(dy)), message: "Ce n'est pas la somme des écarts : c'est Pythagore, AB² = (xB − xA)² + (yB − yA)²." },
         ],
       };
@@ -222,6 +244,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-gravite", nom: "Le centre de gravité d'un triangle", notion: "milieu-distance-repere", modes: ["qcm", "saisie"],
+    libelles: { "DIVISE-PAR-2": "divisé par 2 au lieu de 3", "MILIEU-AB": "le milieu de [AB], le sommet C oublié" },
     demarches({ A, B, C }) {
       const somme = (P, Q, R, c) => plus(plus(nb(P[c]), nb(Q[c])), nb(R[c]));
       return {
@@ -237,7 +260,7 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "A", ...A }, { nom: "B", ...B }, { nom: "C", ...C }], [{ de: A, vers: B, segment: true }, { de: B, vers: C, segment: true }, { de: C, vers: A, segment: true }]),
         attendu: couple(fraction(A.x + B.x + C.x, 3), fraction(A.y + B.y + C.y, 3)),
         erreurs: [
-          { code: "DIVISE-PAR-2", valeur: couple(fraction(A.x + B.x + C.x, 2), fraction(A.y + B.y + C.y, 2)), message: "Tu as divisé par 2. Le centre de gravité est la moyenne des trois sommets : on divise par 3." },
+          { code: "DIVISE-PAR-2", valeur: couple(fraction(A.x + B.x + C.x, 2), fraction(A.y + B.y + C.y, 2)), message: "Tu as divisé par 2. Le centre de gravité est la moyenne des trois sommets : on divise par 3.", chasse: "Ce calcul divise par 2. Le centre de gravité est la moyenne des trois sommets : on divise par 3." },
           { code: "MILIEU-AB", valeur: couple(fraction(A.x + B.x, 2), fraction(A.y + B.y, 2)), message: "C'est le milieu de [AB]. Le centre de gravité prend les trois sommets : (xA + xB + xC) ÷ 3." },
         ],
       };
@@ -245,6 +268,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-point", nom: "Le point défini par un vecteur", notion: "vecteur-deplacement", modes: ["qcm", "saisie"],
+    libelles: { SOUSTRAIT: "le vecteur soustrait au lieu d'être ajouté", ECHANGE: "les coordonnées du vecteur échangées" },
     demarches({ A, u }) {
       return {
         juste: { expression: enCouple(plus(nb(A.x), nb(u.x)), plus(nb(A.y), nb(u.y))), pourquoi: "on part de A et on avance de u : D = A + u." },
@@ -260,13 +284,14 @@ export const GABARITS_VECTEURS = [
         attendu: couple(A.x + u.x, A.y + u.y),
         erreurs: [
           { code: "SOUSTRAIT", valeur: couple(A.x - u.x, A.y - u.y), message: "AD = u veut dire D = A + u : on part de A et on avance de u, on ajoute." },
-          { code: "ECHANGE", valeur: couple(A.x + u.y, A.y + u.x), message: "Tu as échangé les coordonnées du vecteur : xD = xA + x, yD = yA + y." },
+          { code: "ECHANGE", valeur: couple(A.x + u.y, A.y + u.x), message: "Tu as échangé les coordonnées du vecteur : xD = xA + x, yD = yA + y.", chasse: "Ce calcul échange les coordonnées du vecteur : xD = xA + x, yD = yA + y." },
         ],
       };
     },
   },
   {
     id: "vec-alignes", nom: "Trois points alignés ?", notion: "colinearite", modes: ["qcm"],
+    libelles: {},
     tirer(h) {
       const A = h.point(), B = h.point([A]);
       if (h.entier(0, 1) === 1) {
@@ -290,6 +315,7 @@ export const GABARITS_VECTEURS = [
   },
   {
     id: "vec-parallelogramme", nom: "Le quatrième sommet d'un parallélogramme", notion: "somme-vecteurs", modes: ["qcm", "saisie"],
+    libelles: { "SOMMET-OPPOSE": "le sommet qui ferait ACBD", SOMME: "le sommet qui ferait ABDC" },
     demarches({ A, B, C }) {
       return {
         juste: { expression: enCouple(moins(plus(nb(A.x), nb(C.x)), nb(B.x)), moins(plus(nb(A.y), nb(C.y)), nb(B.y))), pourquoi: "AB = DC, donc D = A + C − B." },
@@ -305,7 +331,7 @@ export const GABARITS_VECTEURS = [
         figure: figure([{ nom: "A", ...A }, { nom: "B", ...B }, { nom: "C", ...C }], [{ de: A, vers: B, segment: true }, { de: B, vers: C, segment: true }]),
         attendu: couple(D.x, D.y),
         erreurs: [
-          { code: "SOMMET-OPPOSE", valeur: couple(A.x + B.x - C.x, A.y + B.y - C.y), message: "Dans ABCD, les côtés sont AB, BC, CD, DA : on a AB = DC, donc D = A + C − B. Le point que tu donnes ferait ACBD." },
+          { code: "SOMMET-OPPOSE", valeur: couple(A.x + B.x - C.x, A.y + B.y - C.y), message: "Dans ABCD, les côtés sont AB, BC, CD, DA : on a AB = DC, donc D = A + C − B. Le point que tu donnes ferait ACBD.", chasse: "Dans ABCD, on a AB = DC, donc D = A + C − B. Ce calcul donne le point qui ferait ACBD." },
           { code: "SOMME", valeur: couple(B.x + C.x - A.x, B.y + C.y - A.y), message: "Ce point fait le parallélogramme ABDC, pas ABCD. Dans ABCD, D = A + C − B." },
         ],
       };

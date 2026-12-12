@@ -2,7 +2,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { titresDuJeu, texteDesTitres } from "./titres.js";
+import { titresDuJeu, texteDesTitres, seanceDuJeu } from "./titres.js";
+import { COMPETENCES_DE_LA_SEANCE } from "../seance/seance.js";
+import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { faconsAdmises } from "../seance/modes.js";
+import { fabriquerItem } from "../olympiade/gabarits.js";
 import { EPISODE } from "../carte/episodes.js";
 import { CARTES } from "./chimiodex.js";
 import { TITRES_DU_JEU } from "../../../commun/titres-du-jeu.js";
@@ -20,6 +24,7 @@ describe("les titres du jeu", () => {
     expect(titresDuJeu(episodes, cartes)).toEqual({
       etapes: { ep1: "Le message codé", air1: "Le verre retourné" },
       cartes: { "mol-h2o": "EAU", "mol-co2": "DIOXYDE DE CARBONE" },
+      seance: {},
     });
     // Rien d'autre ne sort du jeu : ni résumé, ni formule.
     expect(JSON.stringify(titresDuJeu(episodes, cartes))).not.toContain("Londres");
@@ -27,7 +32,41 @@ describe("les titres du jeu", () => {
 
   it("titresDuJeu : une étape ou une carte sans titre n'entre pas dans la liste", () => {
     const titres = titresDuJeu({ a: { titre: "Un titre" }, b: { titre: "" }, c: {} }, [{ id: "x" }, { id: "y", nom: "Y" }]);
-    expect(titres).toEqual({ etapes: { a: "Un titre" }, cartes: { y: "Y" } });
+    expect(titres).toEqual({ etapes: { a: "Un titre" }, cartes: { y: "Y" }, seance: {} });
+  });
+
+  it("seanceDuJeu : pour chaque compétence, dans l'ordre donné, son nom, ses façons et ses libellés (E4)", () => {
+    const gabarits = {
+      b: { nom: "Le B", libelles: { SIGNE: "le signe" }, construire() { return { enonce: "secret" }; } },
+      a: { nom: "Le A", libelles: {} },
+    };
+    const seance = seanceDuJeu(["b", "a"], gabarits, (id) => (id === "a" ? ["trous", "chasse"] : ["trous", "tuiles", "chasse"]));
+    expect(seance).toEqual({
+      b: { nom: "Le B", facons: ["trous", "tuiles", "chasse"], erreurs: { SIGNE: "le signe" } },
+      a: { nom: "Le A", facons: ["trous", "chasse"], erreurs: {} },
+    });
+    expect(Object.keys(seance)).toEqual(["b", "a"]);
+    // Rien d'autre ne sort du gabarit : ni énoncé, ni fonction.
+    expect(JSON.stringify(seance)).not.toContain("secret");
+    // Une compétence inconnue, ou sans libellés, arrête l'outil : mieux vaut que de laisser un trou.
+    expect(() => seanceDuJeu(["z"], gabarits, () => [])).toThrow(/z/);
+    expect(() => seanceDuJeu(["c"], { c: { nom: "Le C" } }, () => [])).toThrow(/c/);
+  });
+
+  it("la séance du jeu : neuf compétences dans l'ordre du chapitre, la distance sans tuiles, chaque erreur nommée (E4)", () => {
+    const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
+    expect(Object.keys(seance)).toEqual([...COMPETENCES_DE_LA_SEANCE]);
+    expect(seance["vec-coordonnees"].nom).toBe("Les coordonnées d'un vecteur");
+    expect(seance["vec-distance"].facons).toEqual(["trous", "chasse"]);
+    expect(seance["vec-milieu"].facons).toEqual(["trous", "tuiles", "chasse"]);
+    expect(seance["vec-coordonnees"].erreurs.ECHANGE).toBe("x et y échangés");
+    for (const id of COMPETENCES_DE_LA_SEANCE) {
+      for (let i = 1; i <= 50; i++) {
+        for (const e of fabriquerItem(GABARIT_VECTEUR[id], i * 7919, "saisie").erreurs) {
+          expect(seance[id].erreurs[e.code], `${id} ${e.code}`).toMatch(/\S/);
+        }
+      }
+    }
   });
 
   it("texteDesTitres : un module JavaScript que l'on peut relire, toujours écrit de la même façon", () => {
@@ -55,8 +94,9 @@ describe("les titres du jeu", () => {
   // un fichier écrit par « npm run titres ». Si une étape change de titre, ou qu'une île
   // arrive, ce test échoue tant que l'outil n'a pas été relancé.
   it("commun/titres-du-jeu.js est à jour (sinon : « npm run titres », depuis jeu-physique)", () => {
-    const attendu = texteDesTitres(titresDuJeu(EPISODE, CARTES));
+    const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
+    const attendu = texteDesTitres(titresDuJeu(EPISODE, CARTES, seance));
     expect(readFileSync(FICHIER, "utf8")).toBe(attendu);
-    expect(TITRES_DU_JEU).toEqual(titresDuJeu(EPISODE, CARTES));
+    expect(TITRES_DU_JEU).toEqual(titresDuJeu(EPISODE, CARTES, seance));
   });
 });

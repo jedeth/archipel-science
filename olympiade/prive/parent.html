@@ -33,9 +33,19 @@
       <a id="voir-ecran" class="bouton-lien" href="/">Voir son écran</a>
     </section>
 
+    <!-- « Ma séance » (tranche E4, 11/12/2026) : les vecteurs que l'enfant travaille dans le jeu,
+         l'état de chaque compétence, ses erreurs et la façon de répondre que l'engin vise.
+         Écrite par rendreSeance (parent.js), avec les calculs de suivi.js. -->
+    <section id="seance" hidden>
+      <h2>Ma séance — les vecteurs</h2>
+      <p class="note">États, erreurs, temps et courbes portent sur les 200 derniers exercices : une acquisition plus ancienne n’est plus datée. « Tout réinitialiser » les remet à zéro.</p>
+      <p id="seance-bilan"></p>
+      <div id="seance-competences" class="niveau" hidden></div>
+    </section>
+
     <section id="suivi" hidden>
       <h2>Suivi</h2>
-      <p class="note">Erreurs, temps et courbes portent sur les 200 derniers exercices.</p>
+      <p class="note">États, erreurs, temps et courbes portent sur les 200 derniers exercices : une acquisition plus ancienne n’est plus datée. Une compétence réinitialisée repart de zéro.</p>
       <div id="niveaux"></div>
     </section>
 

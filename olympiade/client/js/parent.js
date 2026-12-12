@@ -10,7 +10,10 @@
 
 import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
 import { NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
-import { bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, resumePhysique, dessinerCourbe } from './suivi.js';
+import {
+  bilanCompetence, competencesVoisines, courbeMaitrise, echapperHtml, resumeEleve, resumePhysique, dessinerCourbe,
+  competencesDuGabarit, suiviDUneCompetence, faconVisee, bilanDesEtats, htmlDUneCompetence, libelleDansLesTables,
+} from './suivi.js';
 import { GESTES } from './graphe.js';
 import { exerciceParId } from './physique.js';
 import { avancement, libelleDevoir } from './devoirs.js';
@@ -23,6 +26,13 @@ import { resumeDuJournal } from './journal-du-jeu.js';
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Les compétences de « Ma séance » (tranche E4) : la partie « seance » des titres du jeu, dans
+// l'ordre du chapitre, avec leur nom, leurs façons de répondre et les libellés de leurs erreurs.
+const SEANCE = TITRES_DU_JEU.seance ?? {};
+// Dans la séance, un exercice est sa propre compétence (« vec-somme » travaille « vec-somme »).
+// Object.hasOwn : seulement les neuf de la liste, jamais une clé inconnue de la progression.
+const competencesDeLaSeance = (gabarit) => (Object.hasOwn(SEANCE, gabarit) ? [gabarit] : []);
 
 // L'état de la page : l'enfant choisi et ce qu'on a lu pour lui.
 // `journal` : ce que le jeu de sciences a déposé ({ faits, lignes, illisibles, plein }),
@@ -83,9 +93,12 @@ async function recharger() {
   // Un fichier qui existe est migré ici, jamais remplacé : le serveur ne migre
   // rien, et un fichier sans numéro de version est un fichier, pas un vide.
   etat.progression = aLaFormeDUneProgression(etat.progression) ? migrerProgression(etat.progression) : creerProgression();
-  for (const id of ['resume', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
+  for (const id of ['resume', 'seance', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
+  // L'instant présent, lu une seule fois : toute la page compte les jours depuis le même moment.
+  const maintenant = Date.now();
   rendreResume();
-  rendreSuivi();
+  rendreSeance(maintenant);
+  rendreSuivi(maintenant);
   rendreSessions();
   rendreJeuDeSciences();
   rendreDevoirs();
@@ -127,27 +140,61 @@ function rendreResume() {
   }
 }
 
-function rendreSuivi() {
+/**
+ * « Ma séance — les vecteurs » (tranche E4) : le bilan des états, puis une ligne par compétence
+ * de la séance (état, chiffres, façon visée, phrase, erreurs, courbe). Un enfant qui n'a encore
+ * répondu à aucun exercice de vecteurs (Saul, Lélio) voit une phrase seule, pas neuf « jamais vue ».
+ * Reçoit : l'instant présent, en millisecondes (lu une fois par recharger).
+ */
+function rendreSeance(maintenant) {
+  const codes = Object.keys(SEANCE);
+  const suivis = codes.map((code) => suiviDUneCompetence(etat.progression, code, competencesDeLaSeance, maintenant));
+  const conteneur = $('seance-competences');
+  conteneur.innerHTML = '';
+  // La carte des compétences ne s'affiche que s'il y a quelque chose à y mettre.
+  conteneur.hidden = suivis.every((s) => s.etat === 'jamais-vue');
+  if (conteneur.hidden) {
+    $('seance-bilan').textContent = 'Pas encore de séance de vecteurs.';
+    return;
+  }
+  $('seance-bilan').textContent = bilanDesEtats(suivis);
+  codes.forEach((code, i) => {
+    // Le libellé d'une erreur : celui de la compétence (écrit dans le jeu), sinon celui de
+    // l'appli (« erreur de calcul (sans nom) » pour un nombre mal recopié), sinon le code.
+    const libelleDe = (e) => libelleDansLesTables(e, SEANCE[code].erreurs, LIBELLES_ERREURS);
+    // insertAdjacentHTML('beforeend', …) : ajoute le HTML à la fin du conteneur.
+    conteneur.insertAdjacentHTML('beforeend', htmlDUneCompetence({
+      nom: SEANCE[code].nom,
+      suivi: suivis[i],
+      bilan: bilanCompetence(etat.progression, code, competencesDeLaSeance),
+      libelleDe,
+      facon: faconVisee(etat.progression, code, SEANCE[code].facons),
+      courbe: dessinerCourbe(courbeMaitrise(etat.progression, code, undefined, competencesDeLaSeance)),
+    }));
+  });
+}
+
+/**
+ * Le suivi de l'algèbre, niveau par niveau : pour chaque compétence, son état (tranche E4), ses
+ * chiffres, ses erreurs et sa courbe. La façon visée n'y est pas montrée (conception E4, § 1).
+ * Reçoit : l'instant présent, en millisecondes.
+ */
+function rendreSuivi(maintenant) {
   const conteneur = $('niveaux');
   conteneur.innerHTML = '';
+  const libelleDe = (e) => libelleDansLesTables(e, LIBELLES_ERREURS);
   for (const niveau of NIVEAUX) {
     const bloc = document.createElement('section');
     bloc.className = 'niveau';
     bloc.innerHTML = `<h3>${niveau.bonus ? 'Bonus' : `Niveau ${niveau.numero}`} — ${niveau.titre}</h3>`;
     for (const code of niveau.competences) {
-      const b = bilanCompetence(etat.progression, code);
-      const ligne = document.createElement('div');
-      ligne.className = `competence-parent ${b.maitrisee ? 'maitrisee' : ''}`;
-      // Le taux de l'engin : des réussites sur la fenêtre, pas un pourcentage abstrait.
-      const taux = b.nbTentatives === 0 ? 'pas encore' : `${Math.round(b.taux * b.nbTentatives)} / ${b.nbTentatives}${b.maitrisee ? ', maîtrisée' : ''}`;
-      const temps = b.tempsMedian === null ? '' : ` · ${b.tempsMedian} s en médiane`;
-      // Les erreurs les plus fréquentes d'abord : c'est ce qu'on travaille.
-      // Un code inconnu vient du fichier de l'enfant : on l'échappe avant de l'écrire.
-      const erreurs = Object.entries(b.erreurs).sort((a, c) => c[1] - a[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
-      ligne.innerHTML = `<div class="ligne"><span>${LIBELLES_COMPETENCES[code]}</span><span class="etat">${taux}${temps}</span></div>`
-        + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
-        + dessinerCourbe(courbeMaitrise(etat.progression, code));
-      bloc.append(ligne);
+      bloc.insertAdjacentHTML('beforeend', htmlDUneCompetence({
+        nom: LIBELLES_COMPETENCES[code],
+        suivi: suiviDUneCompetence(etat.progression, code, competencesDuGabarit, maintenant),
+        bilan: bilanCompetence(etat.progression, code),
+        libelleDe,
+        courbe: dessinerCourbe(courbeMaitrise(etat.progression, code)),
+      }));
     }
     conteneur.append(bloc);
   }
