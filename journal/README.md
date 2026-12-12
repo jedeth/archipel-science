@@ -8,6 +8,7 @@ registres d'exécution (`olympiade/docs/superpowers/plans/*-registre-execution.m
 
 ## Entrées
 
+- **12/12/2026** — [Le testeur : un élève de 15 ans qui joue les îles avant Côme](2026-12-12-testeur-eleve.md) — décidé par Jérôme : le principe (`/opt/algebre/docs/reflexion/TESTEUR-ELEVE.md`) ; proposé : les tranches T1 à T6, et les ajustements de Claude Code (appareil autorisé une fois, banc interactif, indépendance contrôlée, le distrait des îles, la boîte noire en étalonnage).
 - **12/12/2026** — [L'intégration continue fusionnée ; la semaine 2 préparée](2026-12-12-semaine-2-et-integration-continue.md) — réalisé : PR #59 fusionnée (les trois suites passent sur GitHub). Décidé : la semaine 2 de la découverte, ce sont les sept étapes de maths de seconde du 09/12. Relecture faite (`decouverte/les-sept-de-seconde.md`) ; les treize corrections et le rythme (3, 2, 2), acceptés par Jérôme, faits ; les réels, la balance et la logique gelés dans le registre. Le tout sur la branche `decouverte-semaine-2` (l'ancienne `apres-boite-noire`), poussée et sa PR ouverte le 12/12 ; pas encore en ligne.
 - **12/12/2026** — [La découverte commence : la boîte noire](2026-12-12-la-boite-noire-lancee.md) — décidé : Côme joue « La boîte noire » cette semaine, en même temps que le pilote. Relecture de Claude (`decouverte/la-boite-noire.md`) ; les dix corrections, acceptées par Jérôme (option A pour le freinage), et la scène gelée des ateliers dans le registre (proposée par Claude, gardée par Jérôme) : PR #58, fusionnée et en ligne le 12/12. Côme peut jouer l'île. La branche `apres-e4` devient `decouverte-boite-noire`.
 - **12/12/2026** — [E4 en ligne, documents à jour, comment reprendre](2026-12-12-e4-en-ligne-et-reprise.md) — réalisé. E4 est en ligne (PR #57, image `avant-e4`). Les documents et ce journal sont sur la branche locale `apres-e4` (devenue `decouverte-boite-noire` le 12/12). Prochaine étape : l'arrêt du pilote.
@@ -22,5 +23,7 @@ registres d'exécution (`olympiade/docs/superpowers/plans/*-registre-execution.m
 - **Fusionner la PR de `decouverte-semaine-2`** (les corrections de la semaine 2, le gel des trois mondes, les documents), puis la mise en ligne. — Jérôme.
 - **La semaine 2 jouée par Côme** (les sept étapes de seconde, après La boîte noire), la grille remplie, puis la validation (`decouverte/les-sept-de-seconde.md` § 5 et § 6). — Jérôme.
 - **Supprimer les branches fusionnées** `decouverte-boite-noire`, `ci-essais` et `couverture-seconde`, sur GitHub et en local, avec leurs dossiers de travail. — Jérôme.
+- **Le testeur : valider les tranches T1 à T6 et les ajustements** (`2026-12-12-testeur-eleve.md`). — Jérôme.
+- **Un essai de l'appli échoue au hasard** sur GitHub (`progression-du-jeu.test.js`, « relecture E2, (c) ») : deux réponses dans la même milliseconde se confondent. Le corriger (l'essai, pas l'appli) ? — Jérôme.
 - **Relire le lot 5** (huit cartes du lycée). — Jérôme.
 - **Le sort de `/opt/algebre`, l'archivage du dépôt `assistant-pedago-famille`, le nom du dossier du clone.** — Jérôme.
