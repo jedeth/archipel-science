@@ -194,3 +194,5 @@ relit, puis il est commité. Corriger une carte validée demande ensuite
 - 12/12, ensuite (Jérôme : « continue plutôt », sans pousser) : le registre gèle la scène des
   ateliers du monde des fonctions (proposé par Claude, gardé par Jérôme) ; les neuf étapes
   jouées par le script d'essai ; documents d'état à jour.
+- 12/12 : PR #58 fusionnée par Jérôme (`520b339`) et **en ligne** (build du jeu). Côme peut jouer
+  l'île : les textes corrigés sont ceux qu'il verra et que Jérôme validera.

@@ -939,7 +939,7 @@ export const ETAPES = {
         type: "atelier",
         consigne: "Trouve toutes les valeurs de q, de 1 à 12, pour lesquelles l'écriture à virgule de 1/q s'arrête : lâche la glissière sur chacune.",
         figure: division({ mode: "decimal" }, { depart: 3, objectif: { corps: "x", mesure: { cle: "trouves", min: 6 } }, alt: "La division de 1 par q et la glissière de q ; chaque q lâché est marqué, vert si la division s'arrête." }),
-        reussi: "Oui : 1, 2, 4, 5, 8 et 10, six nombres faits seulement de 2 et de 5. Avec 3, 6, 7, 9, 11 ou 12, un reste revient et les chiffres tournent sans fin.",
+        reussi: "Oui : 1, 2, 4, 5, 8 et 10. 1/1 = 1 s'arrête tout de suite, et les cinq autres ne sont faits que de 2 et de 5. Avec 3, 6, 7, 9, 11 ou 12, un reste revient et les chiffres tournent sans fin.",
         rate: "Essaie chaque q : vert quand un reste vaut 0. Regarde ce que les verts ont en commun.",
       },
       {

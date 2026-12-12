@@ -682,7 +682,7 @@ export const ETAPES = {
       },
       {
         bouton: "Un bord pris, un bord laissé",
-        figure: surLaDroite({ mode: "intervalle", intervalle: 2 }, { reglages: [L_INTERVALLE], alt: "La droite de −5 à 5 et un intervalle. Un réglage en choisit un autre : [18 ; 22], [−2 ; 3[, ]−∞ ; 1] ou [0 ; +∞[." }),
+        figure: surLaDroite({ mode: "intervalle", intervalle: 2 }, { reglages: [L_INTERVALLE], alt: "La droite des nombres et un intervalle. Un réglage en choisit un autre : [18 ; 22], [−2 ; 3[, ]−∞ ; 1] ou [0 ; +∞[." }),
         texte: "[−2 ; 3[ : le crochet de −2 regarde vers l'intérieur, −2 est dedans ; celui de 3 regarde vers l'extérieur, 3 est dehors. C'est −2 ≤ x < 3. Change d'intervalle : ]−∞ ; 1] n'a pas de bord à gauche.",
       },
       {

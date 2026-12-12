@@ -80,8 +80,12 @@ const FICHES = Object.assign({},
   validation, après avoir vérifié deux choses : son compteur ne dépend pas du hasard, et son curseur
   va par crans (le monde a sa fonction « ajuster »). Les autres mondes gardent l'ancienne règle :
   leur figure seule, ce qui est une limite connue (REGISTRE-ET-JOURNAL.md).
+  Les fonctions le 12 décembre 2026, pour La boîte noire. Le même jour, pour la semaine 2 de la
+  découverte (sept étapes de seconde), les réels (zero8, zero9, recette9, racine9), la balance
+  (balance3 à balance8) et la logique (robot11, robot12) : ni hasard ni horloge dans leur compteur,
+  et un curseur à crans.
 */
-export const MONDES_GELES = ["fonctions"];
+export const MONDES_GELES = ["fonctions", "reels", "balance", "logique"];
 
 // Le nombre de positions essayées sur la glissière pour en trouver tous les crans.
 const ESSAIS_DE_CRANS = 2000;
