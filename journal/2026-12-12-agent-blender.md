@@ -1,7 +1,7 @@
 # L'agent Blender : des figures 3D écrites sur le serveur, dessinées sur le PC — 12/12/2026
 
-**Statut :** décidé (le principe, par Jérôme) ; proposé (les tranches B0 à B6, et les ajustements de
-Claude Code ci-dessous)
+**Statut :** décidé (le principe, par Jérôme) ; réalisé (B0, sur la branche `figures-blender`, non
+fusionnée) ; proposé (les tranches B1 à B6, et les ajustements de Claude Code ci-dessous)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -54,16 +54,30 @@ claude.ai après relecture du dépôt à `a86142a`, hors du dépôt pour l'insta
   une copie dans le dépôt. « Seulement `blender/` » reste une consigne : le bâtisseur le vérifie sur le
   diff de chaque branche de l'agent.
 
+## Les réponses de Jérôme (12/12/2026)
+
+- **Le PC n'a ni clone du dépôt, ni git, ni ffmpeg.** Conséquences, proposées par Claude Code :
+  - **le chemin aller passe par le serveur** : le bâtisseur y prépare le dossier `blender/` à
+    télécharger, avec un petit fichier qui dit de quel commit il vient ; le script du PC commence par
+    le récupérer, par la même connexion SSH que l'envoi du colis (la clé à part : lire au départ,
+    déposer à l'arrivée). La fiche du colis prend la version dans ce fichier, pas dans git ;
+  - **ffmpeg s'installe une fois sur le PC en B1** (`winget install ffmpeg`, la réponse du § 9) :
+    Blender sait écrire une vidéo seul (`--video`), mais le kit le dit peu sûr.
+- **B0 tout de suite, à côté du testeur** : décidé. Fait le 12/12 : `main` fusionnée dans
+  `figures-blender` (sans rebase) ; les 54 essais passent, aucun sauté (l'essai des molécules trouve
+  le fichier du jeu) ; un second travail, `figures`, dans `.github/workflows/essais.yml` (Python 3.10,
+  la version du serveur, et PyYAML) ; `AGENT-BLENDER.md` ajouté à la racine du dépôt. Les deux entrées
+  du journal (le testeur, l'agent Blender) partent avec cette branche.
+
 ## Questions ouvertes
 
-- **Valider les tranches B0 à B6 et ces ajustements.** — Jérôme.
-- **Le PC a-t-il un clone du dépôt `archipel-science`** (et git) ? Et ffmpeg (§ 9, question 4) ?
+- **Valider les tranches B1 à B6 et les ajustements.** — Jérôme.
+- **Pousser `figures-blender` et ouvrir sa PR**, pour voir le travail `figures` tourner sur GitHub.
   — Jérôme.
-- **B0 tout de suite, ou après T1 du testeur ?** B0 ne touche qu'à `blender/` et à l'intégration
-  continue. — Jérôme.
 - **Les questions du § 9 du document** : Claude Code est d'accord avec les réponses proposées.
   — Jérôme.
 
 ## Suite
 
-- Sur l'accord de Jérôme : ramener `AGENT-BLENDER.md` dans le dépôt avec B0.
+- B1, quand Jérôme le dira : il installe ffmpeg et lance le rendu des boucles en brouillon sur son
+  PC ; l'agent lit le bilan et les durées.

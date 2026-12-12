@@ -5,8 +5,9 @@
 # À chaque push sur main et à chaque demande de fusion (pull request), GitHub
 # démarre une machine neuve (Ubuntu), y copie le dépôt, installe les bibliothèques
 # et lance les trois suites d'essais : commun/, olympiade/ (l'appli) et
-# jeu-physique/ (le jeu). Si un seul essai échoue, la demande de fusion affiche
-# une croix rouge ; s'ils passent tous, une coche verte.
+# jeu-physique/ (le jeu). En même temps, un second travail lance les essais du
+# kit de figures 3D (blender/), avec Python. Si un seul essai échoue, la demande
+# de fusion affiche une croix rouge ; s'ils passent tous, une coche verte.
 #
 # Pourquoi c'est utile : les essais tournent aujourd'hui sur le serveur de Jérôme,
 # qui a des fichiers en plus (data/, les photos, node_modules installés à la main).
@@ -77,3 +78,38 @@ jobs:
       # 4. Lancer les trois suites : « npm test » à la racine les enchaîne
       #    (voir package.json) et s'arrête à la première qui échoue.
       - run: npm test
+
+  # Un second travail, qui tourne en même temps que le premier : les essais du
+  # kit de figures 3D (dossier blender/). Ajouté le 12/12/2026, tranche B0 de
+  # AGENT-BLENDER.md.
+  #
+  # Ces essais n'ont pas besoin de Blender : un faux Blender (blender/tests/
+  # faux_bpy.py) note ce que les scripts lui demandent. Ils vérifient les calculs,
+  # que chaque figure va jusqu'au bout dans toutes ses variantes, et que la fin
+  # de chaque boucle retombe sur son début. Une quarantaine de secondes.
+  #
+  # Un travail à part plutôt qu'une étape de plus dans « essais » : si l'un
+  # échoue, l'autre va quand même jusqu'au bout, et chaque croix rouge dit où
+  # regarder.
+  figures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 1. Copier le dépôt sur la machine.
+      - uses: actions/checkout@v4
+
+      # 2. Installer Python 3.10, la version du serveur, où l'agent Blender lance
+      #    ces essais. (Blender apporte son propre Python ; ces essais, eux, n'ont
+      #    pas besoin de Blender.)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # 3. PyYAML : un essai relit chimiodex/donnees/molecules.yaml, le fichier des
+      #    molécules que lit le jeu, et vérifie que la copie gardée dans
+      #    blender/commun/ dit la même chose.
+      - run: pip install pyyaml
+
+      # 4. Les essais, lancés depuis blender/, comme le dit son LISEZ-MOI.
+      - run: python -m unittest discover -s tests -t .
+        working-directory: blender
