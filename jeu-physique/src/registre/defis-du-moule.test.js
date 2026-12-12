@@ -73,8 +73,8 @@ describe("le défi des étapes du moule", () => {
 });
 
 describe("la scène d'un atelier gelé (12 décembre 2026)", () => {
-  it("seul le monde des fonctions est gelé pour l'instant", () => {
-    expect(MONDES_GELES).toEqual(["fonctions"]);
+  it("quatre mondes sont gelés : les fonctions, puis les réels, la balance et la logique", () => {
+    expect(MONDES_GELES).toEqual(["fonctions", "reels", "balance", "logique"]);
   });
 
   it("garde ce que dit le compteur à chaque cran : la boîte A rend 21 pour 10", () => {
@@ -106,10 +106,34 @@ describe("la scène d'un atelier gelé (12 décembre 2026)", () => {
   });
 
   it("un atelier d'un monde qui n'est pas gelé garde l'ancienne règle : sa figure seule", () => {
-    const balance = Object.values(DEFIS_DU_MOULE).flatMap((d) => [d.figure, ...d.defis.map((x) => x.figure)])
-      .find((f) => f?.type === "atelier" && f.monde === "balance");
-    expect(balance).toBeDefined();
-    expect(Object.hasOwn(balance, "scene")).toBe(false);
+    const circuit = Object.values(DEFIS_DU_MOULE).flatMap((d) => [d.figure, ...d.defis.map((x) => x.figure)])
+      .find((f) => f?.type === "atelier" && f.monde === "circuit");
+    expect(circuit).toBeDefined();
+    expect(Object.hasOwn(circuit, "scene")).toBe(false);
+  });
+
+  // La semaine 2 de la découverte (12 décembre 2026) : sept étapes de seconde, trois mondes de plus.
+  it("les réels : la loupe du bord 3 a sa scène, de près puis de très près, et 3 reste dehors", () => {
+    const scene = DEFIS_DU_MOULE.zero8.defis[2].figure.scene;
+    expect(scene.map((c) => c.choix)).toEqual([{ zoom: 0 }, { zoom: 1 }, { zoom: 2 }]);
+    expect(scene.map((c) => c.crans.length)).toEqual([21, 25, 26]);
+    expect(scene[0].toujours).toEqual(["[−2 ; 3[ : −2 ≤ x < 3"]);
+    expect(scene[2].crans.at(-1)).toBe("x = 3,005 · hors de [−2 ; 3[");
+  });
+
+  it("la balance : x² = 9 se redresse en −3 et en 3, et nulle part ailleurs", () => {
+    const scene = DEFIS_DU_MOULE.balance8.defis[0].figure.scene;
+    expect(scene[0].toujours).toEqual(["x² = 9"]);
+    expect(scene[0].crans).toHaveLength(17);                // de −4 à 4, de demi en demi
+    expect(scene[0].crans.filter((l) => l.endsWith("la balance est droite"))).toEqual([
+      "x = −3 : (−3)² = 9 · la balance est droite", "x = 3 : 3² = 9 · la balance est droite",
+    ]);
+  });
+
+  it("la logique : n² + n + 41 tombe en n = 40, et la scène le garde", () => {
+    const scene = DEFIS_DU_MOULE.robot12.defis[2].figure.scene;
+    expect(scene[0].crans).toHaveLength(46);                // les entiers de 0 à 45
+    expect(scene[0].crans[40]).toBe("40² + 40 + 41 = 1\u202f681 = 41 × 41");   // une espace fine entre les milliers
   });
 
   it("un monde sans crans ne peut pas être gelé", () => {
