@@ -75,6 +75,7 @@ Un épisode met une à deux minutes à se jouer : le script attend vraiment les 
 | `photographier_regions.py` | photographie chaque région de la carte, en portrait et en paysage, dans `essais/vues` |
 | `planche.py` | colle plusieurs photos d'écran côte à côte, sur une même image |
 | `commun.py` | ce que tous les scripts partagent : les chemins, le serveur, le navigateur |
+| `testeur/` | le **testeur élève** : son banc (un Chrome qui reste ouvert sur le site en ligne, connecté avec le compte `test`, et qu'il pilote commande par commande : lire, toucher, glisser, photographier), la définition de l'agent, son lanceur, sa garde et son contrôle ; voir `testeur/LISEZ-MOI.md` |
 
 Les épisodes 1 à 7 et la ligne de l'eau n'ont pas de script.
 

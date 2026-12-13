@@ -152,6 +152,33 @@ Leibniz 1684, six pages (boite4) ; Apollonius (boite5) ; Rudolff 1525 et la sph�
 (boite6) ; Brahmagupta 628 (boite8) ; Leibniz 1686, Émilie du Châtelet 1740 et les billes de
 's Gravesande (boite9) ; le cours des navets d'Animal Crossing, qui change deux fois par jour (boite2).
 
+### 4.3 Après le premier passage du testeur élève (13/12)
+
+Le testeur (`jeu-physique/essais/testeur/rapports/2026-12-13-la-boite-noire-applique.md`) a joué
+l'île en entier comme un élève qui sort de 3e. Jérôme a demandé le 13/12 « corrige les crochets et
+l'étape 9 ». Fait le même jour ; le reste du rapport (±∞, x ↦ x², l'étape 7) attend.
+
+1. **Les crochets (boite4 et boite8).** Les intervalles et leurs crochets étaient employés sans
+   jamais être expliqués sur le chemin de l'île (ils sont enseignés dans « Sous zéro », étape 8,
+   que rien n'annonce ici), alors que les trois réponses du piège de boite8 ne diffèrent que par
+   eux. Corrigé dans les gestes, que tout joueur voit avant les défis :
+   - boite4, « Suivre la balle » : « h est croissante sur [0 ; 1,5], l'intervalle des nombres de
+     0 à 1,5, bornes comprises […] décroissante sur [1,5 ; 3] » ; la trouvaille le redit ;
+   - boite8, « La règle des signes » : « Négatif sans les bords, où il est nul : ]−3 ; 2[, les
+     crochets tournés vers l'extérieur excluent −3 et 2. Négatif ou nul : [−3 ; 2], les crochets
+     fermés les prennent. » Le piège reste à faire : il faut encore voir que 2 est pris et −3
+     exclu ;
+   - boite8, la bonne réponse du piège et la trouvaille disent aussi quel crochet exclut.
+2. **boite9, jusqu'où croire le modèle.** Le geste disait « le modèle y promet » à 130 km/h, la
+   trouvaille « n'est qu'une promesse », le piège « il ne promet plus rien » à 250 km/h. Un seul
+   vocabulaire désormais : juste au-delà des relevés (130 km/h), **une prévision à vérifier** ;
+   loin au-delà (250, 300 km/h, route verglacée), **il ne garantit plus rien**. Changés : le
+   troisième geste, la réponse « b » du piège (« Non : si loin des relevés, plus rien ne le
+   garantit ») et ses trois relectures, la trouvaille « Le domaine de validité », et la règle de
+   la carte. Les nombres ne changent pas.
+
+Dans le fond, mais aucune carte n'est validée : rien n'est gelé. Essais du jeu au vert (3 484).
+
 ## 5. Pendant que Côme joue : ce que Jérôme note
 
 Une ligne par étape, après la séance. C'est ce qui décide la validation.
@@ -196,3 +223,6 @@ relit, puis il est commité. Corriger une carte validée demande ensuite
   jouées par le script d'essai ; documents d'état à jour.
 - 12/12 : PR #58 fusionnée par Jérôme (`520b339`) et **en ligne** (build du jeu). Côme peut jouer
   l'île : les textes corrigés sont ceux qu'il verra et que Jérôme validera.
+- 13/12 : le testeur élève joue l'île (l'appliqué) ; Jérôme demande de corriger les crochets et
+  l'étape 9 (§ 4.3) ; fait le même jour, sur la branche locale `testeur-sac`, **pas encore en
+  ligne** : Côme voit encore les anciens textes tant que Jérôme n'a pas demandé la mise en ligne.

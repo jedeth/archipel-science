@@ -5,8 +5,9 @@
 # À chaque push sur main et à chaque demande de fusion (pull request), GitHub
 # démarre une machine neuve (Ubuntu), y copie le dépôt, installe les bibliothèques
 # et lance les trois suites d'essais : commun/, olympiade/ (l'appli) et
-# jeu-physique/ (le jeu). En même temps, un second travail lance les essais du
-# kit de figures 3D (blender/), avec Python. Si un seul essai échoue, la demande
+# jeu-physique/ (le jeu). En même temps, un second travail lance les essais
+# écrits en Python : ceux du kit de figures 3D (blender/) et ceux du banc du
+# testeur (jeu-physique/essais/testeur/). Si un seul essai échoue, la demande
 # de fusion affiche une croix rouge ; s'ils passent tous, une coche verte.
 #
 # Pourquoi c'est utile : les essais tournent aujourd'hui sur le serveur de Jérôme,
@@ -113,3 +114,12 @@ jobs:
       # 4. Les essais, lancés depuis blender/, comme le dit son LISEZ-MOI.
       - run: python -m unittest discover -s tests -t .
         working-directory: blender
+
+      # 5. Les essais du testeur élève (ajoutés le 13/12/2026, tranches T2 et T3
+      #    de TESTEUR-ELEVE.md) : le banc (le mot de passe ne passe que par un
+      #    tube ; un code d'autorisation n'est jamais écrit dans son journal), la
+      #    garde et le contrôle (ce qui sort de son dossier est bloqué, puis
+      #    relu), et le lanceur (la séance du testeur refuse tout ce qui n'est pas
+      #    permis). Sans navigateur, sans Playwright, sans Claude : une seconde.
+      - run: python -m unittest discover -s . -p "test_*.py"
+        working-directory: jeu-physique/essais/testeur

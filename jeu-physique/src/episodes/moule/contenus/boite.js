@@ -304,7 +304,7 @@ export const ETAPES = {
       {
         bouton: "Suivre la balle",
         figure: atelier({ mode: "variations", profil: 1 }, { alt: "La courbe de la hauteur de la balle ; la glissière fait avancer le temps, le point suit la courbe." }),
-        texte: "Traîne t de 0 à 3. Jusqu'à 1,5 s, quand t grandit, h grandit : la fonction est croissante. Après, quand t grandit, h diminue : elle est décroissante. Entre les deux, le sommet : 13,25 m en t = 1,5, le maximum.",
+        texte: "Traîne t de 0 à 3. Jusqu'à 1,5 s, quand t grandit, h grandit : h est croissante sur [0 ; 1,5], l'intervalle des nombres de 0 à 1,5, bornes comprises. Après, h diminue : décroissante sur [1,5 ; 3]. Entre les deux, le sommet : 13,25 m en t = 1,5, le maximum.",
       },
       {
         bouton: "Le tableau de flèches",
@@ -357,7 +357,7 @@ export const ETAPES = {
       },
     ],
     mots: [
-      { mot: "Croissante, décroissante", texte: "Croissante sur un intervalle : quand x grandit, f(x) grandit, la courbe monte vers la droite. Décroissante : f(x) diminue, la courbe descend." },
+      { mot: "Croissante, décroissante", texte: "Croissante sur un intervalle, comme [0 ; 1,5], de 0 à 1,5 bornes comprises : quand x grandit, f(x) grandit, la courbe monte vers la droite. Décroissante : f(x) diminue, la courbe descend." },
       { mot: "Le maximum", texte: "La plus grande valeur de f(x) sur l'intervalle. Pour la balle, 13,25 m, atteint en t = 1,5. Le minimum est la plus petite." },
       { mot: "Le tableau de variations", texte: "La courbe résumée en flèches : les valeurs de x où elle change de sens, une flèche qui monte ou qui descend entre elles, et les valeurs aux bouts." },
     ],
@@ -643,7 +643,7 @@ export const ETAPES = {
       {
         bouton: "La règle des signes, colonne par colonne",
         figure: atelier({ mode: "signes", ecriture: 1 }, { depart: -5, alt: "Le tableau de signes de (x − 2)(x + 3), et la glissière de x." }),
-        texte: "Dans chaque colonne, multiplie les signes : moins par moins fait plus, moins par plus fait moins. Avant −3 : plus. Entre −3 et 2 : moins. Après 2 : plus. Le produit est négatif entre −3 et 2, nul en −3 et en 2.",
+        texte: "Multiplie les signes, colonne par colonne : avant −3, plus ; entre −3 et 2, moins ; après 2, plus. Négatif sans les bords, où il est nul : ]−3 ; 2[, les crochets tournés vers l'extérieur excluent −3 et 2. Négatif ou nul : [−3 ; 2], les crochets fermés les prennent.",
       },
       {
         bouton: "La double barre",
@@ -684,7 +684,7 @@ export const ETAPES = {
         bonne: "b",
         relectures: {
           a: "En −3, le quotient n'existe pas : on ne divise pas par 0. −3 est exclu, le crochet se tourne vers l'extérieur. En 2, il vaut 0, et 0 ≤ 0 : 2 est inclus. ]−3 ; 2].",
-          b: "Oui. Entre −3 et 2, le quotient est négatif. En 2, il vaut 0 : inclus, car on demande ≤ 0. En −3, la double barre : valeur interdite, exclue. ]−3 ; 2].",
+          b: "Oui. Entre −3 et 2, le quotient est négatif. En 2, il vaut 0 : inclus, car on demande ≤ 0, crochet fermé. En −3, la double barre : valeur interdite, exclue, crochet tourné vers l'extérieur. ]−3 ; 2].",
           c: "En 2, le quotient vaut 0/5 = 0, et l'inéquation demande ≤ 0 : 2 est une solution, le crochet se ferme sur lui. Seul −3, la valeur interdite, est exclu : ]−3 ; 2].",
         },
       },
@@ -692,7 +692,7 @@ export const ETAPES = {
     mots: [
       { mot: "Le signe de ax + b", texte: "Une fonction affine change de signe une seule fois, là où elle s'annule, en x = −b/a. x − 2 change en 2, x + 3 en −3." },
       { mot: "Le tableau de signes", texte: "Une ligne par facteur, une colonne par intervalle. On y écrit les signes, puis la règle des signes donne celui du produit ou du quotient, colonne par colonne." },
-      { mot: "La valeur interdite", texte: "Le nombre qui annule un dénominateur. Le tableau la marque d'une double barre : le quotient n'y existe pas." },
+      { mot: "La valeur interdite", texte: "Le nombre qui annule un dénominateur. Le tableau la marque d'une double barre : le quotient n'y existe pas. La réponse l'exclut, crochet tourné vers l'extérieur : ]−3 ; 2]." },
     ],
   },
 
@@ -731,7 +731,7 @@ export const ETAPES = {
       {
         bouton: "Faire parler le modèle",
         figure: atelier({ mode: "modele", modele: 3, releves: 4 }, { depart: 100, alt: "Le modèle du carré et les quatre relevés ; au-delà de 100 km/h, une zone grise où rien n'a été mesuré." }),
-        texte: "Traîne la vitesse jusqu'à 130 : 130² ÷ 100 = 169 m. Au-delà de 100 km/h, la zone grise : rien n'y a été mesuré. Le modèle y promet, il ne prouve pas. Sur route verglacée, ou à 300 km/h, il faudrait de nouvelles mesures.",
+        texte: "Traîne la vitesse jusqu'à 130 : 130² ÷ 100 = 169 m. Au-delà de 100 km/h, la zone grise : rien n'y a été mesuré. Si près des relevés, 169 m est une prévision plausible, à vérifier. Plus on s'éloigne, moins elle vaut : à 300 km/h, ou sur route verglacée, il faudrait de nouvelles mesures.",
       },
     ],
     aRefaire: "Avec une règle, colle des repères de ruban adhésif sur un mur, tous les 25 cm. Lâche une balle de 50 cm, de 1 m, puis de 1,5 m, et filme le rebond au ralenti pour lire sa hauteur. Place les points, cherche la fonction qui colle, prévois le rebond pour 2 m, et vérifie.",
@@ -756,20 +756,20 @@ export const ETAPES = {
         figure: atelier({ mode: "modele", modele: 3, releves: 4 }, { depart: 100, alt: "Le modèle du carré ; au-delà des relevés, une zone grise où rien n'a été mesuré." }),
         reponses: [
           { id: "a", texte: "Oui : il colle aux quatre relevés" },
-          { id: "b", texte: "Non : rien n'a été mesuré si vite, il ne promet plus rien" },
+          { id: "b", texte: "Non : si loin des relevés, plus rien ne le garantit" },
           { id: "c", texte: "Oui, si la route est mouillée" },
         ],
         bonne: "b",
         relectures: {
-          a: "Coller aux relevés prouve qu'il marche là où l'on a mesuré, de 30 à 100 km/h. À 250 km/h, les freins chauffent, les pneus glissent autrement : sans mesure, le modèle ne promet rien.",
-          b: "Oui. Un modèle est fiable là où on l'a vérifié. Hors des relevés, il faut de nouvelles mesures : à 250 km/h, freins, pneus et air changent la donne. La courbe raconte, elle ne prouve pas.",
-          c: "La route mouillée est une condition, mais pas la seule : on n'a rien mesuré au-delà de 100 km/h. Là, le modèle n'est qu'une promesse, à vérifier par de nouvelles mesures.",
+          a: "Coller aux relevés prouve qu'il marche là où l'on a mesuré, de 30 à 100 km/h. À 130, sa prévision restait à vérifier ; à 250, bien plus loin, les freins chauffent, les pneus glissent autrement : plus rien ne le garantit.",
+          b: "Oui. Un modèle est fiable là où on l'a vérifié. Juste au-delà, il prévoit, à vérifier ; loin au-delà, il ne garantit plus rien : à 250 km/h, freins, pneus et air changent la donne. La courbe raconte, elle ne prouve pas.",
+          c: "La route mouillée est une condition, mais pas la seule : on n'a rien mesuré au-delà de 100 km/h, et 250 en est très loin. Là, le modèle ne garantit plus rien : il faut de nouvelles mesures.",
         },
       },
     ],
     mots: [
       { mot: "Modéliser", texte: "Choisir une fonction qui colle aux mesures, puis la faire parler : prévoir, calculer ce qu'on n'a pas mesuré." },
-      { mot: "Le domaine de validité", texte: "Là où le modèle a été vérifié. Pour le freinage, de 30 à 100 km/h, sur route mouillée. Au-delà, le modèle n'est qu'une promesse." },
+      { mot: "Le domaine de validité", texte: "Là où le modèle a été vérifié : de 30 à 100 km/h, sur route mouillée. Juste au-delà, comme à 130 km/h, il donne une prévision à vérifier ; loin au-delà, il ne garantit plus rien." },
       { mot: "Deux fois plus vite, quatre fois plus loin", texte: "Quand d = v² ÷ 100, doubler la vitesse multiplie la distance par 2² = 4 : 25 m à 50 km/h, 100 m à 100 km/h." },
     ],
   },

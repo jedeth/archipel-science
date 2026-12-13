@@ -1,7 +1,7 @@
 # L'agent Blender : des figures 3D écrites sur le serveur, dessinées sur le PC — 12/12/2026
 
-**Statut :** décidé (le principe, par Jérôme) ; réalisé (B0, sur la branche `figures-blender`, non
-fusionnée) ; proposé (les tranches B1 à B6, et les ajustements de Claude Code ci-dessous)
+**Statut :** décidé (le principe, par Jérôme) ; réalisé (B0, PR #61, fusionnée par Jérôme le 13/12,
+`00db025`) ; proposé (les tranches B1 à B6, et les ajustements de Claude Code ci-dessous)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -85,7 +85,6 @@ claude.ai après relecture du dépôt à `a86142a`, hors du dépôt pour l'insta
 ## Questions ouvertes
 
 - **Valider les tranches B1 à B6 et les ajustements.** — Jérôme.
-- **Fusionner la PR #61.** — Jérôme.
 - **Les questions du § 9 du document** : Claude Code est d'accord avec les réponses proposées.
   — Jérôme.
 

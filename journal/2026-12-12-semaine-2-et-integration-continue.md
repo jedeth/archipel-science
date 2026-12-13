@@ -2,8 +2,8 @@
 
 **Statut :** réalisé pour l'intégration continue (PR #59, `1978af1`) ; décidé puis réalisé pour la
 semaine 2 : les treize corrections et le rythme, acceptés par Jérôme, et le gel des trois mondes
-(branche `decouverte-semaine-2`, l'ancienne `apres-boite-noire`, poussée le 12/12, sa PR ouverte ;
-pas encore en ligne)
+(branche `decouverte-semaine-2`, l'ancienne `apres-boite-noire`, PR #60 fusionnée par Jérôme le 12/12,
+`55eff86` ; **en ligne le 13/12**)
 **Participants :** Jérôme (décisions), Claude (relecture, propositions)
 
 ## Le besoin
@@ -44,11 +44,8 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
 
 ## Questions ouvertes
 
-- **Fusionner la PR de `decouverte-semaine-2`**, puis la mise en ligne. — Jérôme.
 - **Les sept étapes jouées par Côme**, après La boîte noire, la grille remplie, puis la validation
   carte par carte. — Jérôme.
-- **Supprimer les branches fusionnées** `ci-essais`, `couverture-seconde` et
-  `decouverte-boite-noire`, avec leurs dossiers de travail. — Jérôme.
 
 ## Suite
 
@@ -57,5 +54,13 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
 - Fait le 12/12, sur la demande de Jérôme : `apres-boite-noire` renommée `decouverte-semaine-2`,
   poussée, sa PR ouverte. Reste : la fusion (Jérôme), puis la mise en ligne. La semaine 2 commence
   quand Côme a fini la boîte noire.
-- À la prochaine mise en ligne : `npm ci` dans `jeu-physique/` du clone servi avant le build (la
-  mise à jour de Svelte et Vite, PR #39, y a changé `package.json`).
+- Fait le 13/12, sur la demande de Jérôme : **la semaine 2 en ligne**. Clone servi tiré à `00db025`
+  (avec la PR #61), `npm ci` dans `jeu-physique/` (Svelte 5.59.2 et Vite 8.4.1, la mise à jour de la
+  PR #39), build du jeu seul : l'appli n'a pas changé (seul un de ses essais), son conteneur n'est
+  pas reconstruit. Les sept étapes rejouées dans Chrome sur le jeu construit : aucune fautive.
+  L'ancien jeu est gardé dans `/home/molina/dist-jeu-avant-semaine-2`. La semaine 2 commence quand
+  Côme a fini La boîte noire.
+- Fait le 13/12, sur la demande de Jérôme : les cinq branches fusionnées (`ci-essais`,
+  `couverture-seconde`, `decouverte-boite-noire`, `decouverte-semaine-2`, `figures-blender`)
+  supprimées sur GitHub et en local, avec les dossiers `archipel-ci`, `archipel-couverture` et
+  `archipel-blender`, vérifiés propres avant.
