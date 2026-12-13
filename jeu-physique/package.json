@@ -12,7 +12,8 @@
     "titres": "node outils/titres/titres.mjs",
     "android": "vite build && cap sync android",
     "notions": "node outils/notions/notions.mjs",
-    "materiel": "node outils/experiences/materiel.mjs"
+    "materiel": "node outils/experiences/materiel.mjs",
+    "sac": "node outils/testeur/sac.mjs"
   },
   "keywords": [],
   "author": "",

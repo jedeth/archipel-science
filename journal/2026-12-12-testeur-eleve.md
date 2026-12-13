@@ -1,7 +1,7 @@
 # Le testeur : un élève de 15 ans qui joue les îles avant Côme — 12/12/2026
 
-**Statut :** décidé (le principe, par Jérôme) ; proposé (les tranches T1 à T6, et les ajustements de
-Claude Code ci-dessous)
+**Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
+validés par Jérôme le 13/12) ; réalisé : T1, le sac (branche locale `testeur-sac`)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -22,7 +22,7 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
   rapport est une pré-validation ; il en sait trop pour remplacer un vrai élève.
 - **Jamais un compte d'enfant ; aucun mot de passe dans le dépôt.**
 
-## Ce que la lecture de Claude Code a vérifié ou ajusté (à valider par Jérôme)
+## Ce que la lecture de Claude Code a vérifié ou ajusté (validé par Jérôme le 13/12)
 
 - Vérifié dans le dépôt : `notions.js` porte bien `cycle` (le sac `fin-de-3e` compterait 276
   notions : 7 en C2, 85 en C3, 184 en C4) ; `outils/compte.js remettre-a-neuf test` existe, demande
@@ -49,10 +49,32 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
 
 ## Questions ouvertes
 
-- **Valider les tranches T1 à T6 et ces ajustements**, puis lancer T1 (le sac). — Jérôme.
 - **Les questions du § 11 du document** (serveur ou PC, remise à neuf par élève, rapport commité,
   profil `fin-de-4e`) : Claude Code est d'accord avec les réponses proposées. — Jérôme.
 
+## T1, le sac (13/12/2026)
+
+- **Validé par Jérôme le 13/12** : « valide T1 à T6, commence T1 ».
+- **Fait** : `jeu-physique/src/testeur/sac.js` (la logique, sans disque), l'outil
+  `jeu-physique/outils/testeur/sac.mjs` (`npm run sac -- fin-de-3e <dossier>` écrit
+  `sac-fin-de-3e.json` dans le dossier du testeur), 16 essais (`src/testeur/sac.test.js`).
+  `TESTEUR-ELEVE.md` est à la racine du dépôt.
+- **Ce que contient le sac** : pour chaque notion, son nom, sa discipline et son domaine en toutes
+  lettres, son cycle ; une consigne (la question du § 4). **Jamais** la clé, les liens (« avant »),
+  la sorte de brique ni les étapes : un essai le vérifie. Deux sacs fabriqués à partir de la même
+  carte sont identiques (aucune date dedans).
+- **Les talons entrent dans le sac** (2 au collège). **Pourquoi** : un élève les a apprises en
+  classe, que le jeu en parle ou non.
+- **Deux profils** : `fin-de-3e` (276 notions : 7 en C2, 85 en C3, 184 en C4) et `fin-de-2de` (378,
+  dont 102 de seconde), qui ne coûtait rien de plus. `fin-de-4e` est refusé avec sa raison : la carte
+  ne distingue pas encore la 5e, la 4e et la 3e.
+- **Deux limites à garder en tête pour T4** : le sac vaut ce que vaut la carte (une notion de seconde
+  rangée au cycle 4 serait crue connue) ; et les noms des notions sont écrits dans la voix du jeu,
+  certains reprennent un titre de carte (« le marteau et la plume ») : le testeur sait parfois le nom
+  de ce qu'il va rencontrer, sans la réponse.
+
 ## Suite
 
-- Sur l'accord de Jérôme : ramener `TESTEUR-ELEVE.md` dans le dépôt avec T1, sur une branche à part.
+- T2, le banc en ligne : le dossier du testeur (`/home/molina/testeur-eleve/`, hors du dépôt), son
+  sac, et le banc interactif qui se connecte au site en ligne avec le compte `test`. **Arrêt pour
+  Jérôme** : poser la variable `ARCHIPEL_TEST_MDP` et donner un code d'autorisation d'appareil.
