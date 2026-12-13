@@ -2,8 +2,8 @@
 
 **Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
 validés par Jérôme le 13/12) ; réalisé : T1, le sac ; T2, le banc, ouvert sur le site en ligne
-par Jérôme le 13/12 ; T3, la définition de l'agent, son lanceur, sa garde et son contrôle (branche
-locale `testeur-sac`)
+par Jérôme le 13/12 ; T3, la définition de l'agent, son lanceur, sa garde et son contrôle ; T4, le
+premier passage (La boîte noire, l'appliqué), le 13/12 (branche locale `testeur-sac`)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -129,8 +129,8 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
 - **Vérifié avant d'écrire** : un sous-agent lancé depuis une séance de `/opt/algebre` reçoit le
   `CLAUDE.md` de la séance, `REPRISE.md` et la mémoire du projet (`MEMORY.md`) : vu sur la trace
   d'un sous-agent du 11/12. Le « contexte neuf » proposé n'aurait donc pas été neuf.
-- **Décidé par Claude Code (à confirmer par Jérôme) : le testeur joue dans une séance de Claude
-  Code à lui**, partie de son dossier (`claude -p`, lancée par `jeu-physique/essais/testeur/lancer.py`),
+- **Proposé par Claude Code, confirmé par Jérôme le 13/12 (« oui, séance à part, lance T4 ») : le
+  testeur joue dans une séance de Claude Code à lui**, partie de son dossier (`claude -p`, lancée par `jeu-physique/essais/testeur/lancer.py`),
   et pas comme sous-agent. **Pourquoi** : c'est la seule façon simple de lui donner un contexte
   vraiment neuf ; et on peut, en plus, lui refuser tout ce qui n'est pas permis. La définition reste
   installée dans `/root/.claude/agents/` (comme validé), avec sa copie dans le dépôt
@@ -165,9 +165,63 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
 - **Les essais** : 51 en Python (banc, garde et contrôle, lanceur), tous lancés par GitHub.
 - **Pas encore essayé** : `--neuf` (il touche au compte `test` en ligne : ce sera au début de T4).
 
+## T4, le premier passage (13/12/2026)
+
+- **Demandé par Jérôme le 13/12** : « oui, séance à part, lance T4 ». La boîte noire, l'appliqué
+  seul, en étalonnage : `python3 lancer.py jouer "La boîte noire" applique --neuf`.
+- **Joué le 13/12, de 14:09 à 14:23** : `--neuf` a marché (le compte `test` remis à neuf, le banc
+  vidé). Le testeur a trouvé l'île par « Chercher dans le jeu » et joué les neuf étapes et leurs
+  27 défis jusqu'au bout. **13,8 minutes, 223 tours, 6,95 $** (Opus) ; 154 gestes sur le banc,
+  48 photos. Pour les trois élèves, une île coûterait donc **environ 21 $**.
+- **Le rapport** : `jeu-physique/essais/testeur/rapports/2026-12-13-la-boite-noire-applique.md`,
+  avec son carnet et trois photos ; les autres photos restent dans
+  `/home/molina/testeur-eleve/captures/`. Verdicts : étapes 1, 2, 3, 6 et 9 ✅ ; 4, 5, 7 et 8 🟠 ;
+  aucun 🔴, aucun écran en erreur.
+- **Le contrôle** : rien n'est sorti de son dossier. Deux gestes refusés, tous deux bénins :
+  il a voulu écrire son carnet par une commande Bash (`cat >> carnets/… <<EOF`), que la garde a
+  bloquée (Bash ne sert qu'au banc ; il est passé à Write) ; et filtrer la sortie de `banc.py lire`
+  avec `sed`, que les permissions ont refusé. Le message de la garde pour le premier était
+  trompeur (« commande qui n'est pas le banc (##) » : elle lit le texte du heredoc comme des
+  commandes) ; à améliorer un jour (« pour écrire, utilise Write ou Edit »).
+- **Relecture du bâtisseur (Claude Code), dans le code du jeu, pour aider Jérôme à trier** :
+  1. Les crochets du piège de l'étape 8 : **vrai**. La règle « le crochet se tourne vers
+     l'extérieur » n'est que dans la relecture de la mauvaise réponse « [−3 ; 2] » ; un défi
+     « choix » n'a pas de coup de pouce. Les intervalles sont enseignés ailleurs, dans
+     « Sous zéro », étape 8 « Entre deux crochets » (`zero8`), placée avant les fonctions dans le
+     parcours de seconde ; mais La boîte noire ne déclare pas les intervalles parmi ses notions
+     (`notions/etapes.js` : `boite4` → variations ; `boite8` → tableau de signes, fonction
+     affine, produit nul) : rien n'envoie vers « Entre deux crochets » l'élève qui joue l'île
+     depuis la carte, comme Côme.
+  2. « intervalle », « [0 ; 8] », « −∞ », « +∞ » sans explication (étapes 4 et 8) : **vrai**,
+     même cause ; aucun n'est dans le sac de fin de 3e.
+  3. L'étape 7 : « x² + x n'a pas de miroir » (la règle de la carte, `ocean/cartes.js`) est
+     **vrai** : la courbe est symétrique par rapport à la verticale x = −0,5. L'en-tête du dessin
+     qui donne la réponse avant le pari est **vrai** (vu sur la photo : « ici, f(−x) n'est ni f(x)
+     ni −f(x) », et le réglage « rien / plier / demi-tour » s'essaie avant de parier).
+     L'ambiguïté du pari est **faible** : l'accroche dit « plie la feuille le long de l'axe
+     vertical » juste au-dessus, et le choix dit « le pli, comme x² ».
+  4. L'étape 9, 130 km/h : **vrai**. Le geste dit « le modèle y promet, il ne prouve pas » ; le
+     mot « domaine de validité » dit « au-delà, le modèle n'est qu'une promesse » ; le piège dit
+     « sans mesure, le modèle ne promet rien ». Les trois formules se contredisent.
+  5. « x ↦ x² » dans les trouvailles des étapes 5 et 6 : **vrai** ; le rectangle d'aire 1 dessiné
+     pour x négatif : affaire de goût (géométriquement, ses côtés mesurent |x| et 1/|x|).
+  - L'étape 1, « la fiche annonce “pour 10 ?” et l'étape demande l'inverse » : **à moitié faux** :
+    la fiche (`carte/iles/boite.js`) pose les deux questions (« pour 10 ? » puis « pour obtenir 21 ? »).
+- **Ce que le passage apprend sur le testeur (étalonnage)** :
+  - Il a tenu son rôle : il a joué en entier, depuis l'accueil, sans rien chercher ailleurs que
+    sur la page et dans son sac, et il a cité ses sources pour chaque étape.
+  - Certaines remarques sont celles d'un relecteur de maths, pas d'un élève de 15 ans (l'axe
+    x = −0,5 de l'étape 7) ; il le dit lui-même dans « Ce que je ne peux pas juger ».
+  - L'appliqué a rejoué l'étape 8 à la fin en se trompant exprès, pour voir où la règle des
+    crochets était écrite : c'est un geste du distrait, mais il l'a fait après avoir fini l'île,
+    pour vérifier une remarque. À Jérôme de dire s'il le garde.
+  - Le coût vient surtout de la relecture du contexte à chaque tour (22 millions de jetons lus en
+    cache) ; moins de photos et moins de tours le baisseraient.
+
 ## Suite
 
-- **T4, le premier passage** : La boîte noire, l'appliqué seul, en étalonnage (Côme la joue cette
-  semaine). `python3 lancer.py jouer "La boîte noire" applique --neuf`, puis le rapport à Jérôme.
-  **Arrêt pour Jérôme** : il lit le rapport et dit ce qui était utile, ce qui manquait, ce qui
-  était faux.
+- **Arrêt pour Jérôme** : il lit le rapport et dit ce qui était utile, ce qui manquait, ce qui
+  était faux ; il dit aussi si le coût (environ 7 $ par élève et par île) lui va. Puis T5 (le pressé
+  et le distrait sur La boîte noire), selon ce qu'il dit.
+- Les corrections de l'île (crochets, ±∞, x ↦ x², étape 7, étape 9) ne se font que sur sa demande ;
+  le testeur ne corrige rien.
