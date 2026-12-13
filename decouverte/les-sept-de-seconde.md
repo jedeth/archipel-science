@@ -193,3 +193,6 @@ Avec la scène des ateliers, une carte ajoute de 210 à 370 lignes au registre
   quand Côme a fini La boîte noire.
 - 12/12 : sur la demande de Jérôme, la branche devient `decouverte-semaine-2`, poussée, et sa PR est
   ouverte. Reste la fusion (Jérôme), puis la mise en ligne.
+- 12/12 : Jérôme fusionne la PR (#60, `55eff86`).
+- 13/12 : sur la demande de Jérôme, **les sept étapes sont en ligne** (build du jeu ; rejouées dans
+  Chrome sur le jeu construit, aucune fautive). Côme peut les jouer quand il a fini La boîte noire.
