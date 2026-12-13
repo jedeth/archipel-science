@@ -223,5 +223,9 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
 - **Arrêt pour Jérôme** : il lit le rapport et dit ce qui était utile, ce qui manquait, ce qui
   était faux ; il dit aussi si le coût (environ 7 $ par élève et par île) lui va. Puis T5 (le pressé
   et le distrait sur La boîte noire), selon ce qu'il dit.
-- Les corrections de l'île (crochets, ±∞, x ↦ x², étape 7, étape 9) ne se font que sur sa demande ;
-  le testeur ne corrige rien.
+- Les corrections de l'île ne se font que sur sa demande ; le testeur ne corrige rien.
+- **Révisé le 13/12** : Jérôme demande « corrige les crochets et l'étape 9 ». Fait le même jour
+  (détail dans `decouverte/la-boite-noire.md`, § 4.3) : les crochets expliqués dans les gestes de
+  boite4 et boite8, avant le piège ; à boite9, un seul vocabulaire (« une prévision à vérifier »
+  juste au-delà des relevés, « il ne garantit plus rien » loin au-delà). Pas encore en ligne.
+  Restent en attente : ±∞, x ↦ x², l'étape 7, et sa lecture du rapport.
