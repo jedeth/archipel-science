@@ -5,8 +5,8 @@
   y dépose, d'un seul geste, tout ce dont il a besoin :
 
     - son sac, sac-<profil>.json, fabriqué à partir de la carte des notions (src/testeur/sac.js) ;
-    - le banc (banc.py) et son mode d'emploi (MODE-D-EMPLOI-DU-TESTEUR.md), copiés depuis
-      essais/testeur/ ;
+    - le banc (banc.py), son mode d'emploi (MODE-D-EMPLOI-DU-TESTEUR.md) et le modèle du
+      rapport qu'il rend (MODELE-DE-RAPPORT.md), copiés depuis essais/testeur/ ;
     - trois dossiers vides s'ils n'existent pas : captures/, carnets/, rapports/.
 
   POUR LE LANCER, depuis le dossier jeu-physique, sous l'utilisateur qui lancera Chrome (molina) :
@@ -33,7 +33,7 @@ export const DEPOT = resolve(ICI, "../../..");
 /** Là où sont rangés, dans le dépôt, les fichiers à copier chez le testeur. */
 export const SOURCES = resolve(ICI, "../../essais/testeur");
 /** Les fichiers copiés tels quels chez le testeur. */
-export const FICHIERS_COPIES = ["banc.py", "MODE-D-EMPLOI-DU-TESTEUR.md"];
+export const FICHIERS_COPIES = ["banc.py", "MODE-D-EMPLOI-DU-TESTEUR.md", "MODELE-DE-RAPPORT.md"];
 /** Les dossiers où le testeur écrit (le banc écrit dans captures/). */
 export const DOSSIERS = ["captures", "carnets", "rapports"];
 

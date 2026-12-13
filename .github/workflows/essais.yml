@@ -115,9 +115,11 @@ jobs:
       - run: python -m unittest discover -s tests -t .
         working-directory: blender
 
-      # 5. Les essais du banc du testeur (ajoutés le 13/12/2026, tranche T2 de
-      #    TESTEUR-ELEVE.md) : ses petites fonctions, et ses deux promesses (le mot
-      #    de passe ne passe que par un tube ; un code d'autorisation n'est jamais
-      #    écrit dans son journal). Sans navigateur ni Playwright : une seconde.
-      - run: python -m unittest test_banc
+      # 5. Les essais du testeur élève (ajoutés le 13/12/2026, tranches T2 et T3
+      #    de TESTEUR-ELEVE.md) : le banc (le mot de passe ne passe que par un
+      #    tube ; un code d'autorisation n'est jamais écrit dans son journal), la
+      #    garde et le contrôle (ce qui sort de son dossier est bloqué, puis
+      #    relu), et le lanceur (la séance du testeur refuse tout ce qui n'est pas
+      #    permis). Sans navigateur, sans Playwright, sans Claude : une seconde.
+      - run: python -m unittest discover -s . -p "test_*.py"
         working-directory: jeu-physique/essais/testeur

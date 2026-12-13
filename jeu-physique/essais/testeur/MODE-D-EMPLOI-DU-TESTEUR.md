@@ -12,6 +12,7 @@ Tu travailles dans ce dossier, et seulement dans lui. Tu n'ouvres aucun autre do
 | `carnets/` | **ton carnet** : ce que les pages t'apprennent pendant la partie. Un fichier par partie ; pour chaque chose apprise, la page où tu l'as apprise. |
 | `captures/` | les photos d'écran que prend le banc. |
 | `rapports/` | tes rapports. |
+| `MODELE-DE-RAPPORT.md` | la forme de tes rapports. |
 | `banc.py` | le banc. |
 | `.banc/` | ce que le banc garde pour lui. Tu n'y vas pas. |
 

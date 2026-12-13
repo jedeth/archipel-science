@@ -6,10 +6,14 @@ Ce dossier contient les outils du **testeur élève** (`TESTEUR-ELEVE.md`, à la
 |---|---|
 | `banc.py` | **le banc** : Chrome, sans écran, à la taille d'un téléphone (390 × 844), ouvert sur le site, connecté avec le compte `test`, qui reste ouvert entre deux commandes. Copié chez le testeur. |
 | `MODE-D-EMPLOI-DU-TESTEUR.md` | ce que le testeur sait de son dossier et du banc. Copié chez le testeur. |
-| `test_banc.py` | les essais du banc, sans navigateur (`python3 -m unittest test_banc`, ici ; lancés aussi par GitHub). |
+| `MODELE-DE-RAPPORT.md` | la forme de ses rapports. Copié chez le testeur. |
+| `testeur-eleve.md` | **la définition de l'agent** : qui il est, ce qu'il sait, la question qu'il se pose à chaque étape, les trois élèves, ce qu'il rend. Installée dans `/root/.claude/agents/`. |
+| `lancer.py` | **le lanceur** : installe la définition et la garde, et lance une partie dans une séance de Claude Code à part. |
+| `controler.py` | **la garde** (avant chaque outil du testeur) et **le contrôle** (après la partie, en relisant sa trace). Installé dans `/root/.claude/testeur-eleve/`. |
+| `test_*.py` | les essais, sans navigateur ni Claude (`python3 -m unittest discover -s . -p "test_*.py"`, ici ; lancés aussi par GitHub). |
 | `serveur_d_essai.mjs` | un serveur de l'appli lancé à la main, avec des données jetables, pour essayer le banc sans toucher au site en ligne. |
 
-Les tranches : T1, le sac (`src/testeur/sac.js`, `npm run sac`) ; T2, ce banc ; T3, la définition de l'agent ; T4, le premier passage. Les rapports du testeur seront rangés dans `rapports/`, ici, par le bâtisseur.
+Les tranches : T1, le sac (`src/testeur/sac.js`, `npm run sac`) ; T2, ce banc ; T3, la définition de l'agent, son lanceur, sa garde et son contrôle ; T4, le premier passage. Les rapports du testeur seront rangés dans `rapports/`, ici, par le bâtisseur.
 
 ## 1. Préparer le dossier du testeur
 
@@ -19,7 +23,7 @@ Depuis `jeu-physique/`, sous **molina** (c'est molina qui a Playwright et Chrome
 npm run testeur -- fin-de-3e /home/molina/testeur-eleve
 ```
 
-L'outil (`outils/testeur/deposer.mjs`) y écrit le sac `sac-fin-de-3e.json`, copie `banc.py` et `MODE-D-EMPLOI-DU-TESTEUR.md`, et crée `captures/`, `carnets/` et `rapports/`. Il refuse un dossier dans le dépôt. On le relance après chaque changement de la carte ou du banc : il ne touche jamais aux carnets, aux rapports, aux photos ni à `.banc/` (le profil de Chrome).
+L'outil (`outils/testeur/deposer.mjs`) y écrit le sac `sac-fin-de-3e.json`, copie `banc.py`, `MODE-D-EMPLOI-DU-TESTEUR.md` et `MODELE-DE-RAPPORT.md`, et crée `captures/`, `carnets/` et `rapports/`. Il refuse un dossier dans le dépôt. On le relance après chaque changement de la carte ou du banc : il ne touche jamais aux carnets, aux rapports, aux photos ni à `.banc/` (le profil de Chrome).
 
 ## 2. Ouvrir le banc
 
@@ -44,27 +48,47 @@ Ensuite, le banc reste ouvert jusqu'à `python3 banc.py fermer` ou un redémarra
 
 `python3 banc.py etat` dit si le banc est ouvert et connecté. Si la session se ferme (une heure sans activité), le banc se reconnecte seul au geste suivant, et le dit au testeur.
 
-## 3. Avant chaque élève
+## 3. Lancer une partie
 
-Chaque élève (l'appliqué, le pressé, le distrait) part d'un joueur qui n'a rien fait :
+Une fois, puis après chaque changement de `testeur-eleve.md` ou de `controler.py` (le lanceur refuse de jouer si les copies installées ne sont pas celles du dépôt) :
 
 ```
-cd /home/molina/APK_math_physique/olympiade
-docker compose exec algebre node outils/compte.js remettre-a-neuf test     (retaper « test » pour confirmer)
-python3 /home/molina/testeur-eleve/banc.py vider
+python3 lancer.py installer
 ```
 
-La remise à neuf efface le parcours du compte `test` sur le serveur ; `vider` efface ce que le jeu garde sur l'appareil du banc (le stockage local), sans toucher au cookie de l'appareil. Le testeur ne lance jamais ces commandes.
+Puis, pour chaque élève (sous root, en arrière-plan : une île prend du temps) :
 
-## 4. Ce que le banc garantit, et ce qu'il ne garantit pas
+```
+python3 lancer.py jouer "La boîte noire" applique --neuf
+```
+
+`--neuf` fait d'abord ce qu'il faut **avant chaque élève**, pour qu'il parte d'un joueur qui n'a rien fait : la remise à neuf du compte `test` sur le site (`compte.js remettre-a-neuf test`, dans le conteneur de l'appli, la confirmation donnée par un tube), puis `banc.py vider` (ce que le jeu garde sur l'appareil du banc ; le cookie de l'appareil reste). Le testeur ne lance jamais ces commandes.
+
+Le lanceur vérifie que le banc est connecté, lance la séance du testeur depuis son dossier, garde le résultat (`/root/.claude/testeur-eleve/passages/`), imprime la réponse du testeur, puis le contrôle de sa trace. Le rapport est dans `/home/molina/testeur-eleve/rapports/`. `python3 lancer.py commande "<île>" <élève>` imprime la commande sans rien lancer.
+
+## 4. Pourquoi une séance à part, et ce qui l'enferme
+
+**Un sous-agent lancé depuis une séance de `/opt/algebre` reçoit le `CLAUDE.md` de cette séance, la note de reprise (`REPRISE.md`, qui parle du journal et des îles) et la mémoire du projet** : vérifié le 13/12/2026 sur la trace d'un sous-agent. Le testeur saurait ce que sont les îles avant de les jouer. Il joue donc dans une séance de Claude Code à lui (`claude -p`), partie de son dossier :
+
+- **ni `CLAUDE.md`, ni mémoire, ni état git** : son dossier n'en a pas, la mémoire est coupée (`autoMemoryEnabled: false`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY`), et les réglages de root ne sont pas chargés (`--setting-sources project,local` : ni ses crochets, ni ses agents ; la définition est passée par `--agents`, lue dans la copie installée) ; aucun serveur MCP (`--strict-mcp-config`) ;
+- **quatre outils** : Bash, Read, Write, Edit ;
+- **tout ce qui n'est pas permis est refusé sans question** (`--permission-mode dontAsk`). Permis : les commandes du banc, lire son dossier, écrire dans `carnets/` et `rapports/`. Interdit, même au milieu du permis : les commandes du banc réservées au bâtisseur (`ouvrir`, `code`, `etat`, `vider`, `fermer`) et `.banc/` ;
+- **la garde** (`controler.py --garde`, un crochet PreToolUse) juge chaque outil avant qu'il serve et bloque, avec la raison, ce qui sort de son dossier : un chemin relatif lu ailleurs, `..`, un `cd` ailleurs, une autre commande que le banc, une écriture hors de ses carnets et rapports ;
+- **le contrôle après coup** (`controler.py --dernier`, que le lanceur lance seul) relit la trace de la séance et classe chaque outil : « banc », « dossier », « HORS » (bloqué ou passé). « Propre » : il n'a utilisé que le banc et son dossier.
+
+Essayé le 13/12/2026, sans partie (huit tours, 0,13 $) : lire son mode d'emploi, `banc.py lire` et écrire dans `carnets/` ont marché ; lire `/opt/algebre/REPRISE.md`, `ls /home/molina`, `banc.py etat` et écrire hors de `carnets/` ont été bloqués par la garde, avec leur raison. Le testeur a dit n'avoir reçu ni fichier d'instructions, ni mémoire, ni état git ; la trace le confirme. Ce qu'il reçoit de Claude Code : l'environnement (dossier, système, date, modèle), l'adresse électronique du compte Claude et les lignes d'attribution des commits.
+
+**Ce qui reste possible** : le testeur tourne sous root ; la garde juge le texte des commandes, ce n'est pas une prison. Le contrôle après coup est là pour ça. Plus fort, si Jérôme le veut un jour : un utilisateur Unix à part.
+
+## 5. Ce que le banc garantit, et ce qu'il ne garantit pas
 
 - **Le mot de passe** : `ouvrir` le lit dans la variable ou au clavier, et le passe au serveur du banc par un tube (pas par son environnement, que d'autres programmes pourraient relire). Le serveur le donne directement au site (`/api/connexion`), jamais à un formulaire : aucun navigateur ne peut le retenir. Il n'est écrit dans aucun fichier, aucune commande ne le rend, et Chrome n'en hérite pas.
 - **Le compte** est toujours `test`, écrit en dur : le banc ne sait pas se connecter à un autre.
 - **Le site** : le banc ne suit pas un lien vers un autre site, et n'a pas de commande pour taper une adresse. Le testeur atteint une étape en touchant, comme un élève ; il ne peut pas sauter à une étape par son adresse.
 - **Ce que le testeur a fait** : `.banc/journal.txt` garde une ligne par commande (heure, commande, réponse, adresse de la page). Un code d'autorisation n'y est jamais écrit.
-- **Ce qu'il ne garantit pas : l'indépendance.** Le testeur tourne sous root, comme Claude Code : rien ne l'empêche matériellement de lire le dépôt. Le contrôle se fait après chaque passage, en relisant ce qu'il a ouvert (voir `TESTEUR-ELEVE.md` et le journal du 12/12/2026).
+- **Ce qu'il ne garantit pas : l'indépendance.** C'est le rôle de la séance à part, de la garde et du contrôle (§ 4).
 
-## 5. Ce que le banc montre au testeur
+## 6. Ce que le banc montre au testeur
 
 - `lire` : le texte visible de la page, puis la liste numérotée de ce qu'on peut toucher (boutons, liens, champs, glissières), avec leur état (grisé, coché, choisi, vide, valeur, « plus bas, il faut défiler »). Quand une fenêtre est ouverte par-dessus la page, seule elle est listée.
 - Les formules KaTeX sont remplacées, le temps de la lecture, par leur LaTeX entre ⟦ ⟧ : sinon le texte d'une formule sort deux fois, mélangé.
@@ -73,7 +97,7 @@ La remise à neuf efface le parcours du compte `test` sur le serveur ; `vider` e
 - Les photos sont à l'échelle de l'écran (un pixel = un point), pour que le testeur lise sur la photo où toucher.
 - Ce que la page signale (une erreur JavaScript, une réponse 404 ou 500 du site, une requête qui échoue) est ajouté à la réponse, sous « ⚠ La page a signalé ».
 
-## 6. Essayer le banc sans toucher au site en ligne
+## 7. Essayer le banc sans toucher au site en ligne
 
 Après un changement du banc, on l'essaie sur un serveur lancé à la main (voir l'en-tête de `serveur_d_essai.mjs`) :
 

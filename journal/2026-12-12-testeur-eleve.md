@@ -1,8 +1,9 @@
 # Le testeur : un élève de 15 ans qui joue les îles avant Côme — 12/12/2026
 
 **Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
-validés par Jérôme le 13/12) ; réalisé : T1, le sac, et T2, le banc, ouvert sur le site en ligne
-par Jérôme le 13/12 (branche locale `testeur-sac`)
+validés par Jérôme le 13/12) ; réalisé : T1, le sac ; T2, le banc, ouvert sur le site en ligne
+par Jérôme le 13/12 ; T3, la définition de l'agent, son lanceur, sa garde et son contrôle (branche
+locale `testeur-sac`)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -122,8 +123,51 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
   se lit, « Explorer » ouvre la carte. Aucune réponse n'a été donnée au jeu (la question « Cet
   appareil est-il à toi ? » reste au testeur).
 
+## T3, la définition de l'agent (13/12/2026)
+
+- **Demandé par Jérôme le 13/12** : « oui, commence T3 ».
+- **Vérifié avant d'écrire** : un sous-agent lancé depuis une séance de `/opt/algebre` reçoit le
+  `CLAUDE.md` de la séance, `REPRISE.md` et la mémoire du projet (`MEMORY.md`) : vu sur la trace
+  d'un sous-agent du 11/12. Le « contexte neuf » proposé n'aurait donc pas été neuf.
+- **Décidé par Claude Code (à confirmer par Jérôme) : le testeur joue dans une séance de Claude
+  Code à lui**, partie de son dossier (`claude -p`, lancée par `jeu-physique/essais/testeur/lancer.py`),
+  et pas comme sous-agent. **Pourquoi** : c'est la seule façon simple de lui donner un contexte
+  vraiment neuf ; et on peut, en plus, lui refuser tout ce qui n'est pas permis. La définition reste
+  installée dans `/root/.claude/agents/` (comme validé), avec sa copie dans le dépôt
+  (`jeu-physique/essais/testeur/testeur-eleve.md`, et non `.claude/agents/` à la racine : une séance
+  ouverte dans le dépôt la trouverait et pourrait la lancer comme sous-agent, avec la mémoire).
+  Si on la lance quand même comme sous-agent, son en-tête lui retire `CLAUDE.md` (`omitClaudeMd`)
+  et pose la même garde.
+- **Ce qui l'enferme** : ni `CLAUDE.md`, ni mémoire (coupée), ni réglages, crochets ou agents de
+  root (`--setting-sources project,local`), ni MCP ; quatre outils (Bash, Read, Write, Edit) ;
+  tout ce qui n'est pas permis est refusé sans question (`dontAsk`) ; permis : le banc, lire son
+  dossier, écrire ses carnets et ses rapports ; interdites : les commandes du banc réservées au
+  bâtisseur (`ouvrir`, `code`, `etat`, `vider`, `fermer`) ; et **la garde** (`controler.py --garde`,
+  un crochet PreToolUse) bloque, avec la raison, tout outil qui sort de son dossier.
+- **Le contrôle après coup** : `controler.py` relit la trace de la séance et classe chaque outil
+  (« banc », « dossier », « HORS », bloqué ou passé) ; le lanceur le lance seul après la partie.
+- **La définition** (`testeur-eleve.md`) : la proposition du § 10 de `TESTEUR-ELEVE.md`, avec les
+  ajustements validés : le carnet commencé vide, la question du § 4 et les cinq verdicts, « réponds
+  juste pour avancer, après avoir noté le verdict », les trois élèves (**le distrait invente ses
+  erreurs** sur les îles : `erreurs-typees.md` n'existe pas, il viendra avec « Ma séance »), une
+  photo pour chaque 🔴, quand s'arrêter, le rapport écrit au fil de la partie.
+- **Le rapport** : un par île **et par élève** (`rapports/AAAA-MM-JJ-<île>-<élève>.md`, le nom de
+  l'île tel que le jeu l'affiche, et non sa clé, que le testeur ne connaît pas), au format de
+  `MODELE-DE-RAPPORT.md`, déposé chez lui. **Pourquoi** : chaque élève part d'un compte remis à neuf,
+  donc d'une séance à lui. La synthèse des trois élèves viendra s'ils sont joués (T5).
+- **Le lanceur** : `python3 lancer.py installer`, puis `python3 lancer.py jouer "<île>" <élève> --neuf`
+  (`--neuf` : la remise à neuf du compte `test`, puis `banc.py vider`, avant chaque élève).
+- **Essayé le 13/12, sans partie** (huit tours, 0,13 $) : les gestes permis ont marché ; lire
+  `/opt/algebre/REPRISE.md`, `ls /home/molina`, `banc.py etat` et écrire hors de `carnets/` ont été
+  bloqués par la garde ; le testeur n'avait reçu ni instructions, ni mémoire, ni état git (sa trace
+  le confirme) ; le contrôle a classé les quatre tentatives « HORS, bloqué ». Le fichier d'essai
+  écrit dans `carnets/` a été effacé.
+- **Les essais** : 51 en Python (banc, garde et contrôle, lanceur), tous lancés par GitHub.
+- **Pas encore essayé** : `--neuf` (il touche au compte `test` en ligne : ce sera au début de T4).
+
 ## Suite
 
-- T3, la définition de l'agent (`.claude/agents/testeur-eleve.md`, installée dans
-  `/root/.claude/agents/`, avec une copie dans le dépôt), le modèle de rapport.
-- Avant le premier passage (T4) : remettre le compte `test` à neuf, puis `banc.py vider`.
+- **T4, le premier passage** : La boîte noire, l'appliqué seul, en étalonnage (Côme la joue cette
+  semaine). `python3 lancer.py jouer "La boîte noire" applique --neuf`, puis le rapport à Jérôme.
+  **Arrêt pour Jérôme** : il lit le rapport et dit ce qui était utile, ce qui manquait, ce qui
+  était faux.
