@@ -1,8 +1,8 @@
 # Le testeur : un élève de 15 ans qui joue les îles avant Côme — 12/12/2026
 
 **Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
-validés par Jérôme le 13/12) ; réalisé : T1, le sac, et T2, le banc, sauf son ouverture sur le site
-en ligne, qui attend Jérôme (branche locale `testeur-sac`)
+validés par Jérôme le 13/12) ; réalisé : T1, le sac, et T2, le banc, ouvert sur le site en ligne
+par Jérôme le 13/12 (branche locale `testeur-sac`)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -116,11 +116,14 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
   mauvais mot de passe, un mauvais code, l'ouverture au clavier (mot de passe sans écho, puis code).
   Le mot de passe n'est nulle part dans le profil de Chrome.
 
+- **Ouvert sur le site en ligne par Jérôme le 13/12**, dans son terminal (le mot de passe, puis le
+  code d'appareil tiré par `compte.js code test`) : l'appareil `479d1683`, « Linux · Chrome », est
+  de confiance pour le compte `test`. Vérifié par Claude Code : `etat` dit « connecté », l'accueil
+  se lit, « Explorer » ouvre la carte. Aucune réponse n'a été donnée au jeu (la question « Cet
+  appareil est-il à toi ? » reste au testeur).
+
 ## Suite
 
-- **Arrêt pour Jérôme : ouvrir le banc sur le site en ligne**, dans un terminal à lui :
-  `python3 /home/molina/testeur-eleve/banc.py ouvrir`, le mot de passe du compte `test`, puis le
-  code tiré par `docker compose exec algebre node outils/compte.js code test` (depuis
-  `/home/molina/APK_math_physique/olympiade`). Claude Code vérifie ensuite avec `banc.py etat` et
-  quelques gestes.
-- Puis T3, la définition de l'agent.
+- T3, la définition de l'agent (`.claude/agents/testeur-eleve.md`, installée dans
+  `/root/.claude/agents/`, avec une copie dans le dépôt), le modèle de rapport.
+- Avant le premier passage (T4) : remettre le compte `test` à neuf, puis `banc.py vider`.
