@@ -231,6 +231,13 @@ test('relecture E2, (c) : l’appli jouée hors ligne pendant que la séance éc
   for (let i = 0; i < 4; i += 1) {
     enregistrerTentative(p, choisirItem(p, creerHasard(10 + i)), { juste: true, code: null }, 3000);
     await appli.enregistrer(p);
+    // Deux millisecondes entre deux réponses. Une réponse est reconnue à sa date (à la
+    // milliseconde), son verdict, son code et son temps (reunirReponses, adaptatif.js). Sur une
+    // machine rapide (celle de GitHub), deux réponses de la boucle tombaient dans la même
+    // milliseconde : identiques en tout, elles n'en faisaient plus qu'une (4 au lieu de 5,
+    // constaté les 12 et 13/12/2026, PR #60 et #61). Un enfant ne répond jamais deux fois dans la
+    // même milliseconde : c'est l'essai qu'on corrige, pas l'appli.
+    await new Promise((fini) => setTimeout(fini, 2));
   }
   serveur.panne = false;
   laSeanceRange(serveur, 'vec-milieu', 2, dansUneMinute()); // sur un autre appareil, en ligne

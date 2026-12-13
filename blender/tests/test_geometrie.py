@@ -1,0 +1,138 @@
+"""
+Les essais des formes. Aucun besoin de Blender : depuis le dossier blender/, taper
+    python -m unittest discover -s tests -t .
+
+L'idée principale : le volume d'une forme fermée se calcule à partir de ses faces. S'il sort
+négatif, les faces regardent vers le dedans (Blender éclairerait la forme à l'envers).
+S'il est loin de la formule du cours, la forme est fausse ou percée.
+"""
+import math
+import unittest
+
+from commun import geometrie as geo
+
+
+def indices_valides(maillage):
+    sommets, faces = maillage
+    return all(0 <= i < len(sommets) for face in faces for i in face)
+
+
+class Fleches(unittest.TestCase):
+    def test_repere_droit(self):
+        for direction in ((0, 0, 1), (1, 0, 0), (0, 1, 0), (1, 2, 3), (-1, 0.2, -5), (0.95, 0.1, 0)):
+            u, v, w = geo.repere(direction)
+            for a in (u, v, w):
+                self.assertAlmostEqual(geo.norme(a), 1.0, places=12)
+            self.assertAlmostEqual(geo.scalaire(u, v), 0.0, places=12)
+            self.assertAlmostEqual(geo.scalaire(u, w), 0.0, places=12)
+            # u, v, w tournent comme x, y, z : u × v = w.
+            self.assertAlmostEqual(geo.distance(geo.vectoriel(u, v), w), 0.0, places=12)
+
+    def test_couleur(self):
+        self.assertEqual(geo.couleur("#000000"), (0.0, 0.0, 0.0, 1.0))
+        blanc = geo.couleur("#ffffff", 0.5)
+        self.assertAlmostEqual(blanc[0], 1.0)
+        self.assertEqual(blanc[3], 0.5)
+        # Le gris du milieu de l'écran ne porte qu'un cinquième de la lumière.
+        self.assertAlmostEqual(geo.couleur("#808080")[0], 0.2158, places=3)
+        with self.assertRaises(ValueError):
+            geo.couleur("#fff")
+
+
+class Volumes(unittest.TestCase):
+    def proche(self, maillage, attendu, tolerance=0.01):
+        self.assertTrue(indices_valides(maillage))
+        v = geo.volume(maillage)
+        self.assertGreater(v, 0, "les faces regardent vers le dedans")
+        self.assertLess(abs(v - attendu) / attendu, tolerance, f"volume {v}, attendu {attendu}")
+
+    def test_sphere(self):
+        self.proche(geo.sphere(2.0, (1, -3, 0.5), 64, 32), 4 / 3 * math.pi * 8)
+
+    def test_cylindre(self):
+        self.proche(geo.cylindre((0, 0, 0), (0, 0, 3), 1.5, cotes=96), math.pi * 1.5 ** 2 * 3)
+        # Dans une direction quelconque, et loin de l'origine.
+        self.proche(geo.cylindre((5, 1, 2), (6, 3, 0), 0.7, cotes=96), math.pi * 0.49 * 3)
+
+    def test_tronc_de_cone(self):
+        attendu = math.pi * 2 / 3 * (1 + 0.5 + 0.25)
+        self.proche(geo.cylindre((0, 0, 0), (0, 0, 2), 1.0, rayon_b=0.5, cotes=96), attendu)
+
+    def test_cone(self):
+        self.proche(geo.cone((0, 0, 0), (0, 0, 3), 1.0, cotes=96), math.pi * 3 / 3)
+        # Pointe en bas : la forme reste tournée vers le dehors.
+        self.proche(geo.cone((0, 0, 3), (0, 0, 0), 1.0, cotes=96), math.pi * 3 / 3)
+
+    def test_pave(self):
+        self.proche(geo.pave((4, 5, 6), (1, 2, 3)), 6.0, 1e-12)
+
+    def test_secteur(self):
+        # Un quart de gâteau de rayon 2 et de hauteur 1.
+        self.proche(geo.secteur(2.0, 0.0, 1.0, 0.3, 0.3 + math.pi / 2, 1.0), math.pi * 4 / 4)
+
+    def test_tube_droit(self):
+        points = [(0, 0, k / 10) for k in range(11)]
+        self.proche(geo.tube(points, 0.2, cotes=96), math.pi * 0.04 * 1.0)
+
+    def test_tube_ferme(self):
+        # Un anneau (un tore) : volume = 2 π² R r².
+        cercle = [(3 * math.cos(2 * math.pi * k / 200), 3 * math.sin(2 * math.pi * k / 200), 0)
+                  for k in range(200)]
+        self.proche(geo.tube(cercle, 0.4, cotes=64, ferme=True), 2 * math.pi ** 2 * 3 * 0.16)
+        self.proche(geo.tube(cercle, 0.4, cotes=64, ferme=True, normale=(0, 0, 1)),
+                    2 * math.pi ** 2 * 3 * 0.16)
+
+    def test_ressort(self):
+        m = geo.ressort((0, 0, 0), (0, 0, 2), 0.3, 8, 0.03)
+        self.assertTrue(indices_valides(m))
+        self.assertGreater(geo.volume(m), 0)
+        # Le fil part de l'axe et y revient.
+        ligne = geo.helice((0, 0, 0), (0, 0, 2), 0.3, 8)
+        self.assertAlmostEqual(geo.distance(ligne[0], (0, 0, 0)), 0.0)
+        self.assertAlmostEqual(geo.distance(ligne[-1], (0, 0, 2)), 0.0)
+        # Au milieu, il est bien à 0,3 de l'axe.
+        milieu = ligne[len(ligne) // 2]
+        self.assertAlmostEqual(math.hypot(milieu[0], milieu[1]), 0.3, places=9)
+
+    def test_tube_sans_torsion(self):
+        # Le long d'une hélice serrée, deux ronds voisins ne doivent pas se croiser :
+        # chaque quadrilatère garde une aire raisonnable.
+        sommets, faces = geo.ressort((0, 0, 0), (1, 1, 1), 0.2, 12, 0.02)
+        for face in faces:
+            if len(face) == 4:
+                a, b, c, d = (sommets[i] for i in face)
+                self.assertLess(geo.distance(a, d), 0.12)
+                self.assertLess(geo.distance(b, c), 0.12)
+
+
+class Outils(unittest.TestCase):
+    def test_grille(self):
+        sommets, faces = geo.grille(4, 3, -2, 2, 0, 3, lambda x, y: x + 10 * y)
+        self.assertEqual(len(sommets), 5 * 4)
+        self.assertEqual(len(faces), 12)
+        self.assertEqual(sommets[2 * 5 + 3], (1.0, 2.0, 21.0))
+        # Les faces regardent vers le haut.
+        a, b, c = (sommets[i] for i in faces[0][:3])
+        plate = geo.grille(2, 2, 0, 1, 0, 1)
+        p, q, r = (plate[0][i] for i in plate[1][0][:3])
+        self.assertGreater(geo.vectoriel(geo.moins(q, p), geo.moins(r, p))[2], 0)
+
+    def test_fusion_et_deplacements(self):
+        a = geo.pave((0, 0, 0), (1, 1, 1))
+        b = geo.deplace(geo.grossit(a, 2.0), (10, 0, 0))
+        tout = geo.fusion(a, b)
+        self.assertTrue(indices_valides(tout))
+        self.assertAlmostEqual(geo.volume(tout), 1.0 + 8.0)
+        for axe in "xyz":
+            self.assertAlmostEqual(geo.volume(geo.tourne(a, axe, 0.7)), 1.0)
+        # Un quart de tour autour de z envoie x sur y.
+        s, _ = geo.tourne(([(1, 0, 0)], []), "z", math.pi / 2)
+        self.assertAlmostEqual(geo.distance(s[0], (0, 1, 0)), 0.0)
+        s, _ = geo.tourne(([(0, 1, 0)], []), "x", math.pi / 2)
+        self.assertAlmostEqual(geo.distance(s[0], (0, 0, 1)), 0.0)
+        s, _ = geo.tourne(([(0, 0, 1)], []), "y", math.pi / 2)
+        self.assertAlmostEqual(geo.distance(s[0], (1, 0, 0)), 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
