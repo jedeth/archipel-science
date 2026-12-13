@@ -1,7 +1,8 @@
 # Le testeur : un élève de 15 ans qui joue les îles avant Côme — 12/12/2026
 
 **Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
-validés par Jérôme le 13/12) ; réalisé : T1, le sac (branche locale `testeur-sac`)
+validés par Jérôme le 13/12) ; réalisé : T1, le sac, et T2, le banc, sauf son ouverture sur le site
+en ligne, qui attend Jérôme (branche locale `testeur-sac`)
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -73,8 +74,53 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
   certains reprennent un titre de carte (« le marteau et la plume ») : le testeur sait parfois le nom
   de ce qu'il va rencontrer, sans la réponse.
 
+## T2, le banc (13/12/2026)
+
+- **Demandé par Jérôme le 13/12** : « oui, commence T2 ».
+- **Fait** (tout est décrit dans `jeu-physique/essais/testeur/LISEZ-MOI.md`) :
+  - **le banc**, `jeu-physique/essais/testeur/banc.py` : un Chrome sans écran, à la taille d'un
+    téléphone (390 × 844, tactile), ouvert sur le site, connecté avec le compte `test`, qui reste
+    ouvert entre deux commandes. Le testeur le pilote par `python3 banc.py lire`, `toucher`,
+    `toucher-a`, `glisser`, `ecrire`, `taper`, `touche`, `regler`, `defiler`, `photo`, `attendre`,
+    `retour`, `accueil`. Après chaque geste, il rend l'écran nouveau : le texte, puis la liste
+    numérotée de ce qu'on peut toucher. Le serveur du banc tourne sous molina (qui a Playwright) ;
+    le client n'a besoin que de Python.
+  - **l'outil qui prépare le dossier du testeur**, `npm run testeur -- fin-de-3e <dossier>` : le
+    sac, le banc, son mode d'emploi (`MODE-D-EMPLOI-DU-TESTEUR.md`, qui ne dit rien du dépôt : un
+    essai le vérifie), et `captures/`, `carnets/`, `rapports/`. Il refuse un dossier dans le dépôt.
+  - **le dossier du testeur**, `/home/molina/testeur-eleve/`, préparé ainsi.
+  - **un serveur d'essai**, `serveur_d_essai.mjs` : l'appli lancée à la main, avec des données
+    jetables, pour essayer le banc sans toucher au site en ligne.
+  - **les essais** : 26 en Python pour le banc (`test_banc.py`, ajoutés au second travail de
+    GitHub) et 6 pour l'outil (`src/testeur/deposer.test.js`). Le jeu en compte 3 484.
+- **Le mot de passe ne passe jamais par Claude.** **Pourquoi** : « jamais vu par l'agent ». Jérôme
+  ouvre le banc dans un terminal à lui (`python3 /home/molina/testeur-eleve/banc.py ouvrir`) ; le
+  banc lui demande le mot de passe sans l'afficher (ou le prend dans `ARCHIPEL_TEST_MDP`, si elle
+  existe), puis, la première fois, le code d'autorisation de l'appareil. `ouvrir` passe le mot de
+  passe à son serveur par un tube, pas par l'environnement (qu'un autre programme pourrait relire :
+  vérifié, il y était dans la première version) ; le serveur le donne directement au site
+  (`/api/connexion`), jamais à un formulaire, pour qu'aucun navigateur ne le retienne. Le compte est
+  écrit en dur : `test`.
+- **Pas de commande pour taper une adresse.** **Pourquoi** : le testeur atteint une étape en
+  touchant, comme un élève ; une adresse avec `#clé` lui apprendrait le plan du jeu. Le banc ne suit
+  pas non plus un lien vers un autre site.
+- **Les gestes sont ceux d'un doigt** (`glisser` envoie de vrais événements tactiles). **Pourquoi** :
+  un dessin qui ne répond qu'à la souris ne répondra pas, et c'est ce qu'on veut savoir.
+- **Ce que le banc montre en plus de la page** : les formules KaTeX en LaTeX entre ⟦ ⟧ (sinon leur
+  texte sort deux fois, mélangé) ; une fenêtre ouverte par-dessus la page (seul son contenu est
+  listé) ; ce que la page signale (erreur JavaScript, réponse 404 ou 500 du site) ; et, s'il la
+  rouvre, la session fermée (le banc se reconnecte seul au geste suivant).
+- **Essayé le 13/12 sur le serveur d'essai** : l'accueil, « Explorer », l'étape « Le verre
+  retourné » jusqu'à la réglette (réglée, puis glissée au doigt : le jeu a réagi), la recherche, les
+  deux fenêtres de la page des exercices, « Se déconnecter » (reconnecté sans code), `vider`, un
+  mauvais mot de passe, un mauvais code, l'ouverture au clavier (mot de passe sans écho, puis code).
+  Le mot de passe n'est nulle part dans le profil de Chrome.
+
 ## Suite
 
-- T2, le banc en ligne : le dossier du testeur (`/home/molina/testeur-eleve/`, hors du dépôt), son
-  sac, et le banc interactif qui se connecte au site en ligne avec le compte `test`. **Arrêt pour
-  Jérôme** : poser la variable `ARCHIPEL_TEST_MDP` et donner un code d'autorisation d'appareil.
+- **Arrêt pour Jérôme : ouvrir le banc sur le site en ligne**, dans un terminal à lui :
+  `python3 /home/molina/testeur-eleve/banc.py ouvrir`, le mot de passe du compte `test`, puis le
+  code tiré par `docker compose exec algebre node outils/compte.js code test` (depuis
+  `/home/molina/APK_math_physique/olympiade`). Claude Code vérifie ensuite avec `banc.py etat` et
+  quelques gestes.
+- Puis T3, la définition de l'agent.

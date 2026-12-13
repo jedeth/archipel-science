@@ -13,7 +13,8 @@
     "android": "vite build && cap sync android",
     "notions": "node outils/notions/notions.mjs",
     "materiel": "node outils/experiences/materiel.mjs",
-    "sac": "node outils/testeur/sac.mjs"
+    "sac": "node outils/testeur/sac.mjs",
+    "testeur": "node outils/testeur/deposer.mjs"
   },
   "keywords": [],
   "author": "",
