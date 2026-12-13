@@ -69,11 +69,23 @@ claude.ai après relecture du dépôt à `a86142a`, hors du dépôt pour l'insta
   la version du serveur, et PyYAML) ; `AGENT-BLENDER.md` ajouté à la racine du dépôt. Les deux entrées
   du journal (le testeur, l'agent Blender) partent avec cette branche.
 
+## La PR #61 (13/12/2026)
+
+- **Poussée et ouverte le 13/12**, à la demande de Jérôme. Le travail `figures` passe sur GitHub du
+  premier coup, en 26 secondes.
+- **L'essai de l'appli « relecture E2, (c) » échouait au hasard sur GitHub** (4 réponses au lieu de 5),
+  3 fois sur 4 (PR #60 et #61), jamais sur le serveur. Cause : quatre réponses hors ligne enregistrées
+  dans une boucle tombaient parfois dans la même milliseconde ; identiques en tout (date, verdict,
+  code, temps), elles n'en faisaient plus qu'une. Avec une horloge figée, l'ancienne version échoue
+  de la même façon (3 au lieu de 5). **Décidé par Jérôme** : corriger l'essai, pas l'appli (un enfant
+  ne répond jamais deux fois dans la même milliseconde), dans la PR #61, en commit séparé
+  (`5761c7e`) : l'essai attend deux millisecondes entre deux réponses. **Pourquoi dans la même PR** :
+  une seule fusion, et la PR repasse au vert.
+
 ## Questions ouvertes
 
 - **Valider les tranches B1 à B6 et les ajustements.** — Jérôme.
-- **Pousser `figures-blender` et ouvrir sa PR**, pour voir le travail `figures` tourner sur GitHub.
-  — Jérôme.
+- **Fusionner la PR #61.** — Jérôme.
 - **Les questions du § 9 du document** : Claude Code est d'accord avec les réponses proposées.
   — Jérôme.
 
