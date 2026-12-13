@@ -46,8 +46,6 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
 
 - **Les sept étapes jouées par Côme**, après La boîte noire, la grille remplie, puis la validation
   carte par carte. — Jérôme.
-- **Supprimer les branches fusionnées** `ci-essais`, `couverture-seconde`, `decouverte-boite-noire`,
-  `decouverte-semaine-2` et `figures-blender`, avec leurs dossiers de travail. — Jérôme.
 
 ## Suite
 
@@ -62,3 +60,7 @@ Côme jouera la semaine suivante, et le préparer comme la boîte noire.
   pas reconstruit. Les sept étapes rejouées dans Chrome sur le jeu construit : aucune fautive.
   L'ancien jeu est gardé dans `/home/molina/dist-jeu-avant-semaine-2`. La semaine 2 commence quand
   Côme a fini La boîte noire.
+- Fait le 13/12, sur la demande de Jérôme : les cinq branches fusionnées (`ci-essais`,
+  `couverture-seconde`, `decouverte-boite-noire`, `decouverte-semaine-2`, `figures-blender`)
+  supprimées sur GitHub et en local, avec les dossiers `archipel-ci`, `archipel-couverture` et
+  `archipel-blender`, vérifiés propres avant.
