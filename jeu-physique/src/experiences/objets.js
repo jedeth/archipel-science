@@ -146,6 +146,7 @@ export const OBJETS = {
   "piece-sombre": ["une pièce qu'on peut rendre sombre", "placard"],
   "jeu-de-societe": ["un jeu de société en cours", "jeux"],
   "jeu-de-cartes": ["un jeu de cartes", "jeux"],   // compas7 (14 décembre 2026)
+  "vieux-cd": ["un vieux CD ou DVD", "jeux"],   // tableau6 (14 décembre 2026)
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

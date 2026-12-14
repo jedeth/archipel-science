@@ -1,16 +1,25 @@
 /*
   ÎLE « LE GRAND TABLEAU » : LES FICHES DES ÉTAPES DU COLLÈGE
   ===========================================================
-  Une étape, jouée par le moule (voir MOULE.md, à la racine du dépôt), écrite le 14 décembre 2026
-  parce qu'elle manquait au parcours de physique-chimie de la 4e (chapitre « Atomes et
-  molécules ») et à celui de la seconde :
-    tableau3 « La réussite du chimiste » : comment le tableau a été rangé.
+  Les six étapes du collège, jouées par le moule (voir MOULE.md, à la racine du dépôt), écrites le
+  14 décembre 2026 parce qu'elles manquaient au parcours de physique-chimie de la seconde (chapitre
+  « L'atome, l'élément et le tableau ») ; la troisième aussi à celui de la 4e (« Atomes et
+  molécules ») :
+    tableau1 « Presque rien dedans » : la taille du noyau ;
+    tableau2 « Le numéro de la maison » : le numéro atomique ;
+    tableau3 « La réussite du chimiste » : comment le tableau a été rangé ;
+    tableau4 « Les cases vides » : prévoir un élément inconnu ;
+    tableau5 « Les cousins » : une famille d'éléments ;
+    tableau6 « La flamme qui signe » : reconnaître un élément à la couleur de sa flamme.
 
   Le fil de l'île : quinze éléments sur des cartes, du lithium au chlore, chacun avec sa masse et
   ses manières. Rangés par masse croissante, les manières recommencent toutes les huit cartes :
   on va à la ligne, et les cousins tombent l'un sous l'autre. Les lignes sont les périodes, les
-  colonnes les familles. Les autres étapes (l'atome, son noyau, ses électrons, les ions…) restent
-  en construction.
+  colonnes les familles. Avant, l'atome lui-même (un noyau minuscule, son numéro) ; après, les cases
+  vides, les familles, la couleur des flammes. Les quatre étapes du lycée (les couches d'électrons,
+  les ions, le sel, les isotopes) restent en construction.
+
+  Aucune flamme dans « à refaire » : la couleur des éléments se regarde dans le reflet d'un CD.
 
   Les masses sont celles des tables, arrondies à l'unité (au demi pour le chlore, 35,45).
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
@@ -68,30 +77,382 @@ const DEUX_LIGNES = {
 // tous les 17 points. Les colonnes de chaque ligne, de 1 à 18 :
 const COLONNES = [[1, 18], [1, 2, ...range(13, 18)], [1, 2, ...range(13, 18)], range(1, 18), range(1, 18), [1, 2, ...range(4, 18)], [1, 2, ...range(4, 18)]];
 function range(de, a) { return Array.from({ length: a - de + 1 }, (_, i) => de + i); }
-function silhouette() {
+// « classeDe(r, c) » donne la classe de la case de la ligne r (0 en haut) et de la colonne c
+// (1 à 18) ; « textes » s'ajoute au dessin.
+function silhouette(classeDe, textes) {
   let svg = "";
   COLONNES.forEach((colonnes, r) => {
-    for (const c of colonnes) {
-      // Les quinze cartes (la 2e ligne, et la 3e sans l'argon, sa dernière case) en couleur ; le
-      // lithium et le sodium plus foncés.
-      const nosCartes = r === 1 || (r === 2 && c !== 18);
-      const classe = nosCartes && c === 1 ? "p" : nosCartes ? "q" : "c";
-      svg += `<rect class="${classe}" x="${7 + 17 * (c - 1)}" y="${6 + 17 * r}" width="16" height="16"/>`;
-    }
+    for (const c of colonnes) svg += `<rect class="${classeDe(r, c)}" x="${7 + 17 * (c - 1)}" y="${6 + 17 * r}" width="16" height="16"/>`;
   });
   // La case qui renvoie aux deux lignes du bas, dans la 6e et la 7e ligne, et ces deux lignes.
   for (const r of [5, 6]) svg += `<rect class="d" x="41" y="${6 + 17 * r}" width="16" height="16"/>`;
   for (const f of [0, 1]) for (let k = 0; k < 15; k++) svg += `<rect class="c" x="${41 + 17 * k}" y="${131 + 17 * f}" width="16" height="16"/>`;
-  return svg + '<text class="rouge" x="126" y="45" text-anchor="middle">tes quinze cartes</text><text x="160" y="182" text-anchor="middle">118 cases</text>';
+  return svg + textes;
+}
+// Les quinze cartes (la 2e ligne, et la 3e sans l'argon, sa dernière case) en couleur ; le
+// lithium et le sodium plus foncés.
+function caseDesQuinzeCartes(r, c) {
+  const nosCartes = r === 1 || (r === 2 && c !== 18);
+  return nosCartes && c === 1 ? "p" : nosCartes ? "q" : "c";
 }
 const TABLEAU_D_AUJOURD_HUI = {
   type: "dessin",
   vue: [320, 190],
   alt: "La silhouette du tableau d'aujourd'hui : 18 colonnes, 7 lignes, et deux lignes à part en bas, 118 cases. La 2e et la 3e ligne, celles de tes quinze cartes, sont en couleur.",
-  svg: silhouette(),
+  svg: silhouette(caseDesQuinzeCartes, '<text class="rouge" x="126" y="45" text-anchor="middle">tes quinze cartes</text><text x="160" y="182" text-anchor="middle">118 cases</text>'),
+};
+
+// ---- Étape 1 : la feuille d'or et l'atome presque vide ----------------------------------------
+// Une pointe de flèche pleine, posée au bout d'un trait : « bout » est la pointe, « dx, dy » la
+// direction du trait (pas forcément d'une longueur un).
+function pointe([x, y], [dx, dy], classe = "e") {
+  const l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+  const bx = x - 10 * ux, by = y - 10 * uy;   // le milieu de la base, 10 points en arrière
+  const r = (v) => Math.round(v * 10) / 10;
+  return `<polygon class="${classe}" points="${r(x)},${r(y)} ${r(bx - 5 * uy)},${r(by + 5 * ux)} ${r(bx + 5 * uy)},${r(by - 5 * ux)}"/>`;
+}
+const FEUILLE_D_OR = {
+  type: "dessin",
+  vue: [300, 200],
+  alt: "Des projectiles arrivent de la gauche sur une feuille d'or, debout au milieu. Presque tous la traversent tout droit ; l'un est un peu dévié ; un autre, en rouge, revient en arrière.",
+  svg: '<rect class="jaune" x="146" y="28" width="10" height="148"/>'
+    + [36, 60, 170].map((y) => `<path class="t" d="M20 ${y}H276"/>` + pointe([286, y], [1, 0])).join("")
+    + '<path class="t" d="M20 144H151L276 156"/>' + pointe([286, 157], [125, 12])
+    + '<path class="t t-rouge epais" d="M20 86H144Q100 90 48 106"/>' + pointe([38.4, 108.9], [-52, 16], "rouge")
+    + '<text x="226" y="22" text-anchor="middle">presque tout passe</text><text class="petit rouge" x="12" y="126">un sur des milliers</text>'
+    + '<text x="151" y="192" text-anchor="middle">la feuille d\'or</text>',
+};
+// L'atome grossi : un nuage d'électrons, et au centre un point minuscule, le noyau. L'atome fait
+// 160 points de large ; à l'échelle, le noyau en ferait 0,0016. Le point dessiné en fait 1,6 :
+// encore mille fois trop gros.
+const ATOME_GROSSI = {
+  type: "dessin",
+  vue: [300, 200],
+  alt: "Un atome grossi : un grand cercle pointillé, quelques électrons en bleu sur son bord, et au centre un point minuscule, le noyau, encore mille fois trop gros à cette échelle.",
+  svg: '<circle class="d" cx="150" cy="95" r="80"/>'
+    + [[80.7, 55], [214.7, 48], [225.2, 122.4], [110, 164.3]].map(([x, y]) => `<circle class="bleu" cx="${x}" cy="${y}" r="4"/>`).join("")
+    + '<circle class="rouge" cx="150" cy="95" r="0.8"/><path class="t t-rouge" d="M150 99V112"/>'
+    + '<text class="rouge" x="150" y="126" text-anchor="middle">le noyau</text><text class="petit" x="150" y="138" text-anchor="middle">encore mille fois</text><text class="petit" x="150" y="151" text-anchor="middle">trop gros</text>'
+    + '<text class="bleu" x="12" y="22">des électrons</text>',
+};
+// La feuille d'or vue de tout près : des atomes en rangs (des cercles pointillés, un point au
+// centre). Les projectiles filent dans le vide ; celui qui arrive droit sur un noyau revient.
+const DANS_LA_FEUILLE = {
+  type: "dessin",
+  vue: [300, 180],
+  alt: "La feuille d'or de très près : des atomes presque vides, un point au centre. Deux projectiles passent entre les noyaux ; un troisième, en rouge, arrive droit sur un noyau et revient.",
+  svg: [130, 176, 222].map((x) => [36, 82, 128].map((y) => `<circle class="d" cx="${x}" cy="${y}" r="22"/><circle class="e" cx="${x}" cy="${y}" r="1.5"/>`).join("")).join("")
+    + '<path class="t" d="M14 56H278"/>' + pointe([288, 56], [1, 0]) + '<path class="t" d="M14 108H278"/>' + pointe([288, 108], [1, 0])
+    + '<path class="t t-rouge epais" d="M14 82H124Q92 88 44 98"/>' + pointe([34, 100], [-48, 10], "rouge")
+    + '<text class="petit" x="150" y="170" text-anchor="middle">la feuille d\'or, vue de très près</text>',
+};
+
+// ---- Étape 2 : le noyau et son numéro ----------------------------------------------------
+// Les places des grains d'un noyau de « total » grains autour de son centre : un au milieu, six
+// autour, puis le reste en couronne, répartis à égale distance les uns des autres.
+function places(total) {
+  const reste = total - 7;
+  return [[0, 0], ...Array.from({ length: 6 }, (_, k) => [15 * Math.cos((k * Math.PI) / 3), 15 * Math.sin((k * Math.PI) / 3)]),
+    ...Array.from({ length: reste }, (_, k) => [27 * Math.cos((2 * k * Math.PI) / reste + 0.5), 27 * Math.sin((2 * k * Math.PI) / reste + 0.5)])];
+}
+// Un noyau de « protons » protons (rouges) et « neutrons » neutrons (gris), mêlés.
+function noyau(cx, cy, protons, neutrons) {
+  let svg = "", p = 0, nn = 0;
+  const PLACES = places(protons + neutrons);
+  for (let i = 0; i < protons + neutrons; i++) {
+    const proton = (i % 2 === 0 && p < protons) || nn >= neutrons;
+    if (proton) p++; else nn++;
+    const [dx, dy] = PLACES[i];
+    svg += `<circle class="${proton ? "rouge" : "gris"}" cx="${Math.round((cx + dx) * 10) / 10}" cy="${Math.round((cy + dy) * 10) / 10}" r="8"/>`;
+  }
+  return svg;
+}
+const ATOME_DE_CARBONE = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Un atome de carbone, pas à l'échelle : au centre, un noyau de 6 protons rouges et 6 neutrons gris ; autour, 6 électrons bleus sur un cercle pointillé.",
+  svg: '<circle class="d" cx="150" cy="95" r="75"/>' + noyau(150, 95, 6, 6)
+    + [30, 90, 150, 210, 270, 330].map((a) => `<circle class="bleu" cx="${Math.round(150 + 75 * Math.cos((a * Math.PI) / 180))}" cy="${Math.round(95 - 75 * Math.sin((a * Math.PI) / 180))}" r="5"/>`).join("")
+    + '<text class="petit rouge" x="232" y="90">6 protons</text><text class="petit doux" x="232" y="110">6 neutrons</text><text class="petit bleu" x="12" y="30">6 électrons</text>'
+    + '<text class="petit doux" x="288" y="182" text-anchor="end">pas à l\'échelle</text>',
+};
+const DEUX_CARBONES = {
+  type: "dessin",
+  vue: [300, 170],
+  alt: "Deux noyaux côte à côte. À gauche, 6 protons et 6 neutrons ; à droite, 6 protons et 7 neutrons. Tous deux sont du carbone.",
+  svg: noyau(80, 56, 6, 6) + noyau(220, 56, 6, 7)
+    + '<text class="rouge" x="80" y="110" text-anchor="middle">6 protons</text><text class="doux" x="80" y="127" text-anchor="middle">6 neutrons</text>'
+    + '<text class="rouge" x="220" y="110" text-anchor="middle">6 protons</text><text class="doux" x="220" y="127" text-anchor="middle">7 neutrons</text>'
+    + '<text class="gras" x="150" y="156" text-anchor="middle">deux carbones</text>',
+};
+
+// ---- Étape 4 : les cases vides --------------------------------------------------------------
+// Une case de la grille, à la colonne « col » (0 à 4) et à la ligne « lig » (0 ou 1) : le symbole
+// et la masse ; sans symbole, une case vide en pointillé, marquée d'un « ? ».
+function caseDeLaGrille(col, lig, symbole, masse, classe = "c") {
+  const x = 20 + 56 * col, y = 16 + 64 * lig;
+  if (!symbole) return `<rect class="d" x="${x}" y="${y}" width="52" height="56" rx="4"/><text class="rouge gras" x="${x + 26}" y="${y + 34}" text-anchor="middle">?</text>`;
+  return `<rect class="${classe}" x="${x}" y="${y}" width="52" height="56" rx="4"/><text class="gras" x="${x + 26}" y="${y + 26}" text-anchor="middle">${symbole}</text><text class="petit doux" x="${x + 26}" y="${y + 45}" text-anchor="middle">${masse}</text>`;
+}
+const LIGNE_DE_L_ALUMINIUM = caseDeLaGrille(1, 0, "Al", "27") + caseDeLaGrille(2, 0, "Si", "28") + caseDeLaGrille(3, 0, "P", "31", "q") + caseDeLaGrille(4, 0, "S", "32");
+const ARSENIC_MAL_PLACE = {
+  type: "dessin",
+  vue: [320, 170],
+  alt: "En haut : Al 27, Si 28, P 31, S 32. En dessous : Zn 65, puis l'arsenic, As 75, posé juste après lui, sous l'aluminium, avec un point d'interrogation.",
+  svg: LIGNE_DE_L_ALUMINIUM + caseDeLaGrille(0, 1, "Zn", "65") + caseDeLaGrille(1, 1, "As", "75", "q")
+    + '<text class="rouge" x="160" y="162" text-anchor="middle">l\'arsenic, sous l\'aluminium ?</text>',
+};
+const DEUX_CASES_VIDES = {
+  type: "dessin",
+  vue: [320, 170],
+  alt: "En haut : Al 27, Si 28, P 31, S 32. En dessous : Zn 65, deux cases vides marquées d'un point d'interrogation, puis As 75 sous le phosphore et Se 79 sous le soufre.",
+  svg: LIGNE_DE_L_ALUMINIUM + caseDeLaGrille(0, 1, "Zn", "65") + caseDeLaGrille(1, 1) + caseDeLaGrille(2, 1) + caseDeLaGrille(3, 1, "As", "75", "q") + caseDeLaGrille(4, 1, "Se", "79")
+    + '<text class="rouge" x="130" y="162" text-anchor="middle">deux cases vides</text>',
+};
+const CASES_REMPLIES = {
+  type: "dessin",
+  vue: [320, 170],
+  alt: "La même grille, les cases vides remplies : sous l'aluminium, le gallium, Ga 69,7 ; sous le silicium, le germanium, Ge 72,6.",
+  svg: LIGNE_DE_L_ALUMINIUM + caseDeLaGrille(0, 1, "Zn", "65") + caseDeLaGrille(1, 1, "Ga", "69,7", "jaune") + caseDeLaGrille(2, 1, "Ge", "72,6", "jaune") + caseDeLaGrille(3, 1, "As", "75", "q") + caseDeLaGrille(4, 1, "Se", "79")
+    + '<text x="130" y="162" text-anchor="middle">1875 et 1886</text>',
+};
+
+// ---- Étape 5 : les cousins --------------------------------------------------------------------
+// Un bol d'eau vu de côté, à la place « k » (0 à 3), avec ce qui s'y passe.
+function bol(k, symbole, effet, legende) {
+  const x = 16 + 76 * k;
+  return `<rect class="eau" x="${x}" y="100" width="64" height="48"/><path class="t" d="M${x} 88V148H${x + 64}V88"/>`
+    + `<text class="gras" x="${x + 32}" y="40" text-anchor="middle">${symbole}</text>` + effet(x + 32)
+    + `<text class="petit" x="${x + 32}" y="168" text-anchor="middle">${legende}</text>`;
+}
+const grain = (x) => `<rect class="gris" x="${x - 5}" y="94" width="10" height="6"/>`;
+const ALCALINS_DANS_L_EAU = {
+  type: "dessin",
+  vue: [320, 180],
+  alt: "Quatre bols d'eau. Le lithium pétille de quelques bulles ; le sodium file en laissant une traînée ; le potassium s'enflamme ; le rubidium, un point d'interrogation.",
+  svg: bol(0, "Li", (x) => grain(x) + `<circle class="c" cx="${x - 10}" cy="88" r="2.5"/><circle class="c" cx="${x + 9}" cy="86" r="2"/><circle class="c" cx="${x + 2}" cy="80" r="2"/>`, "il pétille")
+    + bol(1, "Na", (x) => grain(x + 14) + `<path class="d" d="M${x - 26} 98H${x + 6}"/><circle class="c" cx="${x + 22}" cy="86" r="2.5"/><circle class="c" cx="${x + 8}" cy="84" r="2"/>`, "il file")
+    + bol(2, "K", (x) => grain(x) + `<path class="t t-accent epais" d="M${x} 58C${x + 14} 72 ${x + 12} 88 ${x} 92C${x - 12} 88 ${x - 14} 72 ${x} 58Z"/>`, "il s'enflamme")
+    + bol(3, "Rb", (x) => `<g transform="translate(${x} 80) scale(2.6)"><text class="rouge gras" x="0" y="4.6" text-anchor="middle">?</text></g>`, "?"),
+};
+const COLONNES_AUX_BORDS = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "La silhouette du tableau. La première colonne, sous l'hydrogène, en couleur foncée : les alcalins. La dernière colonne en couleur claire : les gaz nobles. L'avant-dernière, celle du chlore, en jaune.",
+  svg: silhouette((r, c) => (c === 1 && r > 0 ? "p" : c === 18 ? "q" : c === 17 ? "jaune" : "c"),
+    '<text class="petit" x="12" y="182">à gauche, les alcalins ; à droite, les gaz nobles</text>'),
+};
+
+// ---- Étape 6 : la flamme qui signe ----------------------------------------------------------
+// Une gerbe de feu d'artifice : deux couronnes de points de la même couleur.
+function gerbe(cx, cy, classe) {
+  let svg = "";
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    svg += `<circle class="${classe}" cx="${Math.round(cx + 30 * Math.cos(a))}" cy="${Math.round(cy + 30 * Math.sin(a))}" r="3.5"/>`;
+    svg += `<circle class="${classe}" cx="${Math.round(cx + 16 * Math.cos(a + 0.26))}" cy="${Math.round(cy + 16 * Math.sin(a + 0.26))}" r="2.5"/>`;
+  }
+  return svg + `<path class="d" d="M${cx} ${cy + 36}V168"/>`;
+}
+const FEU_D_ARTIFICE = {
+  type: "dessin",
+  vue: [300, 180],
+  alt: "Un feu d'artifice dans la nuit : trois gerbes, une rouge, une verte, une jaune, chacune au bout d'une traînée.",
+  svg: '<rect class="e" x="0" y="0" width="300" height="180"/>' + gerbe(60, 70, "rouge") + gerbe(150, 50, "vert") + gerbe(240, 74, "jaune"),
+};
+// Une bande de lumière étalée, de x = 40 à x = 280 : le rouge à gauche, le bleu à droite.
+const ARC_EN_CIEL = (y) => [["rouge", 40], ["jaune", 100], ["vert", 160], ["bleu", 220]].map(([c, x]) => `<rect class="${c}" x="${x}" y="${y}" width="60" height="30"/>`).join("");
+const DEUX_SPECTRES = {
+  type: "dessin",
+  vue: [300, 140],
+  alt: "Deux bandes. En haut, la lumière d'une lampe blanche étalée par un prisme : toutes les couleurs, du rouge au bleu. En bas, celle du sodium chauffé : du noir, et un seul trait jaune.",
+  svg: ARC_EN_CIEL(30) + '<rect class="e" x="40" y="90" width="240" height="30"/><rect class="jaune" x="128" y="90" width="6" height="30"/>'
+    + '<text x="40" y="22">une lampe blanche</text><text x="40" y="82">le sodium chauffé</text>',
+};
+const SPECTRE_DU_SOLEIL = {
+  type: "dessin",
+  vue: [300, 120],
+  alt: "La lumière du Soleil étalée en couleurs, barrée de traits sombres. L'un, dans le rouge, est celui de l'hydrogène ; un autre, dans le jaune, celui du sodium.",
+  svg: ARC_EN_CIEL(40) + [71, 131, 177, 191, 206, 237, 263].map((x) => `<path class="t epais" d="M${x} 36V74"/>`).join("")
+    + '<text class="petit" x="71" y="30" text-anchor="middle">l\'hydrogène</text><text class="petit" x="132" y="88" text-anchor="middle">le sodium</text><text class="petit" x="222" y="88" text-anchor="middle">le fer, et d\'autres</text>',
 };
 
 export const ETAPES = {
+  // ---- Étape 1 (collège, seconde) : la taille du noyau -----------------------------------------
+  tableau1: {
+    accroche: [
+      "On lance de minuscules projectiles, par milliers, sur une feuille d'or très fine.",
+      "Presque tous la traversent tout droit, comme s'il n'y avait rien. Mais un sur des milliers rebondit et revient en arrière.",
+      "De quoi est fait un atome d'or, pour laisser presque tout passer et en renvoyer quelques-uns ?",
+    ],
+    figure: FEUILLE_D_OR,
+    pari: {
+      reponses: [
+        { id: "a", texte: "De petites billes pleines, serrées les unes contre les autres" },
+        { id: "b", texte: "D'une matière molle, comme une éponge" },
+        { id: "c", texte: "D'un tout petit cœur très dur, et de beaucoup de vide" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Des billes pleines et serrées arrêteraient presque tout : rien ne traverserait. Or presque tout passe. L'atome est surtout du vide, avec au centre un noyau minuscule et dur, qui renvoie un projectile sur des milliers.",
+        b: "Une éponge laisserait passer les projectiles, ou les freinerait tous un peu, mais n'en renverrait aucun en arrière. Pour qu'un sur des milliers revienne, il faut au milieu de beaucoup de vide un cœur minuscule, très lourd.",
+        c: "Gagné. L'atome est presque vide : au centre, un noyau minuscule qui porte presque toute la masse, et des électrons loin autour. Les projectiles filent dans le vide ; les rares qui arrivent droit sur un noyau sont renvoyés.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Grossir un atome",
+        figure: ATOME_GROSSI,
+        texte: "Le noyau est cent mille fois plus petit que l'atome entier. Si l'atome était grand comme un stade, le noyau serait une tête d'épingle au milieu du terrain. Les électrons tournent loin autour, et entre les deux : du vide.",
+      },
+      {
+        bouton: "Peser le noyau",
+        figure: { type: "barres", barres: [{ nom: "le noyau", valeur: 99.97, classe: "rouge" }, { nom: "les électrons", valeur: 0.03, classe: "bleu" }], unite: "%", alt: "La masse d'un atome de carbone, en deux barres : le noyau, 99,97 % ; les électrons, 0,03 %, une barre trop petite pour se voir." },
+        texte: "Presque toute la masse de l'atome est dans le noyau. Dans un atome de carbone, les six électrons ne font que 0,03 % de la masse : la tête d'épingle pèse presque tout le stade.",
+      },
+      {
+        bouton: "Regarder la feuille de tout près",
+        figure: DANS_LA_FEUILLE,
+        texte: "La feuille d'or, si fine soit-elle, empile beaucoup de couches d'atomes. Les projectiles filent pourtant dans le vide, entre les noyaux. Seul celui qui arrive droit sur un noyau est renvoyé. C'est ainsi que Rutherford a découvert le noyau, en 1911.",
+      },
+    ],
+    aRefaire: "Dans une grande cour ou un parc, compte tes grands pas d'un bout à l'autre : c'est ton atome, grand comme un stade. Au milieu, pose un grain de sel : c'est le noyau, et il porte presque toute la masse. Le reste : quelques électrons, loin, et du vide.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Le noyau est 100 000 fois plus petit que l'atome. On grossit un atome jusqu'à 100 m, la longueur d'un stade. Combien de millimètres mesure alors son noyau ?",
+        attendu: 1,
+        unite: "mm",
+        reussi: "Oui : 100 m ÷ 100 000 = 0,001 m, soit 1 mm. Une tête d'épingle au milieu d'un stade, et tout le reste presque vide.",
+        rate: "Divise la taille de l'atome grossi par 100 000, puis passe des mètres aux millimètres : 1 m = 1 000 mm.",
+        indices: {
+          "0.001": "C'est juste, mais en mètres. En millimètres : 0,001 m × 1 000.",
+          "1000": "Tu as divisé 100 000 par 100. C'est l'atome qu'il faut diviser : 100 m ÷ 100 000, puis en millimètres.",
+          "10000000": "Tu as multiplié. Le noyau est plus petit que l'atome : divise 100 m par 100 000.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche ce qui est vrai d'un atome.",
+        elements: [
+          { id: "a", texte: "Presque toute sa masse est dans le noyau" },
+          { id: "b", texte: "Ses électrons sont serrés contre le noyau" },
+          { id: "c", texte: "Il est presque entièrement vide" },
+          { id: "d", texte: "Son noyau est presque aussi grand que lui" },
+          { id: "e", texte: "Ses électrons tournent loin du noyau" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : un noyau minuscule qui porte presque toute la masse, des électrons loin autour, et du vide entre les deux. Une tête d'épingle au milieu d'un stade.",
+        rate: "Pense au stade et à la tête d'épingle : où est la masse, où sont les électrons, et qu'y a-t-il entre les deux ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Si les atomes sont presque vides, pourquoi ta main ne traverse-t-elle pas la table ?",
+        reponses: [
+          { id: "a", texte: "Les atomes de la table, eux, sont pleins" },
+          { id: "b", texte: "Les électrons de ta main et de la table se repoussent" },
+          { id: "c", texte: "Elle la traverse, mais trop lentement pour le voir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ceux de la table sont faits pareil : un noyau minuscule et beaucoup de vide. Ce qui t'arrête, ce sont les électrons : ceux de ta main et ceux de la table se repoussent, bien avant que deux noyaux se touchent.",
+          b: "Oui. Les électrons portent tous la même charge électrique : ceux de ta main et ceux de la table se repoussent. Le vide est là, mais on ne peut pas y entrer : tu te cognes sans qu'aucun noyau en touche un autre.",
+          c: "Rien ne traverse, même lentement : les électrons de ta main et ceux de la table se repoussent, de plus en plus fort à mesure qu'ils s'approchent. Le vide est là, mais fermé à clé.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le noyau", texte: "Le cœur de l'atome : cent mille fois plus petit que lui, il porte presque toute sa masse." },
+      { mot: "Les électrons", texte: "De toutes petites particules, très légères, qui tournent loin autour du noyau. Ils ont tous la même charge électrique et se repoussent." },
+      { mot: "L'atome", texte: "Un noyau, des électrons, et du vide entre les deux : si l'atome était un stade, le noyau serait une tête d'épingle au milieu du terrain." },
+    ],
+  },
+
+  // ---- Étape 2 (collège, seconde) : le numéro atomique -----------------------------------------
+  tableau2: {
+    accroche: [
+      "Sur le tableau, chaque élément a un numéro, de 1 à 118 : le carbone a le 6, l'azote le 7, l'oxygène le 8.",
+      "Ce numéro n'est pas une simple place dans une liste : il compte des grains d'une même sorte, au fond du noyau. Le carbone en a six.",
+      "Ajoute un septième de ces grains au noyau d'un atome de carbone : que devient l'atome ?",
+    ],
+    figure: { type: "tableau", entetes: ["numéro", "élément"], lignes: [["6", "carbone"], ["7", "azote"], ["8", "oxygène"]], alt: "Un tableau de trois lignes : 6, le carbone ; 7, l'azote ; 8, l'oxygène." },
+    pari: {
+      reponses: [
+        { id: "a", texte: "De l'azote, un autre élément" },
+        { id: "b", texte: "Toujours du carbone, juste un peu plus lourd" },
+        { id: "c", texte: "Du carbone chargé d'électricité" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le numéro compte les protons du noyau, et il suffit à dire qui est l'atome : six protons, c'est du carbone ; sept, de l'azote. Un proton de plus, et c'est un autre élément.",
+        b: "Un carbone plus lourd, c'est ce qu'on obtient avec un neutron de plus : le numéro ne bouge pas. Mais ici on ajoute un proton, et le numéro compte les protons : 7, c'est de l'azote, un autre élément.",
+        c: "Une charge, c'est un électron gagné ou perdu, autour du noyau : l'élément reste le même. Ici, on touche au noyau lui-même : un proton de plus, le numéro passe à 7, et c'est de l'azote.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ouvrir le noyau",
+        figure: ATOME_DE_CARBONE,
+        texte: "Le noyau contient deux sortes de grains : des protons et des neutrons. Le numéro atomique, c'est le nombre de protons : 6 pour le carbone. Autour, il y a autant d'électrons que de protons : 6.",
+      },
+      {
+        bouton: "Ajouter des protons",
+        figure: { type: "tableau", entetes: ["protons", "élément", "symbole"], lignes: [["5", "bore", "B"], ["6", "carbone", "C"], ["7", "azote", "N"], ["8", "oxygène", "O"], ["26", "fer", "Fe"], ["79", "or", "Au"]], surligner: [[1, 1]], alt: "Un tableau : 5 protons, le bore, B ; 6, le carbone, C ; 7, l'azote, N ; 8, l'oxygène, O ; 26, le fer, Fe ; 79, l'or, Au." },
+        texte: "Un proton de moins, c'est du bore ; un de plus, de l'azote ; deux de plus, de l'oxygène. Le numéro suffit à dire qui c'est : 26, le fer ; 79, l'or. Un seul proton sépare le carbone d'un crayon de l'azote de l'air qu'on respire.",
+      },
+      {
+        bouton: "Ajouter un neutron",
+        figure: DEUX_CARBONES,
+        texte: "Les neutrons, eux, peuvent varier sans changer l'élément : avec 7 neutrons au lieu de 6, c'est toujours du carbone, juste un peu plus lourd. Seuls les protons font le numéro.",
+      },
+    ],
+    aRefaire: "Avec des boutons pour les protons et des pâtes pour les neutrons, construis sur la table le noyau du carbone : 6 boutons, 6 pâtes. Ajoute une pâte : quel élément as-tu ? Enlève-la et ajoute un bouton : et maintenant ? Cherche les deux dans le tableau.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un atome a 8 protons, 8 neutrons et 8 électrons. Quel est son numéro atomique ?",
+        attendu: 8,
+        reussi: "Oui : 8, le nombre de protons. C'est de l'oxygène. Les neutrons et les électrons ne comptent pas dans le numéro.",
+        rate: "Le numéro atomique compte une seule sorte de grains, celle qui dit qui est l'atome.",
+        indices: {
+          "16": "Tu as ajouté les protons et les neutrons. Le numéro ne compte que les protons.",
+          "24": "Tu as tout compté. Le numéro ne compte que les protons du noyau.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Un noyau contient 79 protons et 118 neutrons. De quel élément s'agit-il ?",
+        reponses: [
+          { id: "a", texte: "L'élément numéro 197" },
+          { id: "b", texte: "L'élément numéro 118" },
+          { id: "c", texte: "L'or, numéro 79" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "197, c'est tous les grains du noyau, protons et neutrons ensemble. Le numéro ne compte que les protons : 79, c'est l'or. Et il n'y a pas d'élément 197 : le tableau s'arrête à 118.",
+          b: "118, ce sont ses neutrons. Le numéro ne compte que les protons : 79, l'or.",
+          c: "Oui : 79 protons, c'est l'or. Ses 118 neutrons n'y changent rien ; le numéro ne compte que les protons.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Le piège. Un atome de sodium, numéro 11, perd un de ses électrons. Quel est maintenant son numéro atomique ?",
+        attendu: 11,
+        reussi: "Oui : toujours 11. Le numéro compte les protons du noyau, qui n'a pas bougé : c'est toujours du sodium. Avec 11 protons et 10 électrons, il porte une charge : c'est un ion, celui du sel de table.",
+        rate: "Qu'a-t-il perdu, et où était-ce ? Le numéro compte les grains du noyau.",
+        indices: {
+          "10": "Il a perdu un électron, pas un proton. Le numéro compte les protons du noyau, qui n'a pas bougé.",
+          "12": "Il a perdu un électron, il n'a rien gagné. Et le numéro compte les protons, pas les électrons.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le numéro atomique", texte: "Le nombre de protons du noyau. Il suffit à dire qui est l'atome : 6, le carbone ; 8, l'oxygène ; 79, l'or." },
+      { mot: "Protons et neutrons", texte: "Les deux sortes de grains du noyau. Le nombre de protons fait l'élément ; les neutrons peuvent varier sans le changer." },
+      { mot: "Les électrons", texte: "Autour du noyau, aussi nombreux que les protons dans un atome. En perdre ou en gagner ne change pas l'élément." },
+    ],
+  },
+
   // ---- Étape 3 (collège, 4e et seconde) : comment le tableau a été rangé ---------------------
   tableau3: {
     accroche: [
@@ -179,6 +540,277 @@ export const ETAPES = {
       { mot: "La classification périodique", texte: "Le tableau des éléments, rangés par numéro. Les manières reviennent à intervalles réguliers : c'est ce que veut dire « périodique »." },
       { mot: "Une période", texte: "Une ligne du tableau. On va à la ligne quand les manières recommencent." },
       { mot: "Une famille", texte: "Une colonne du tableau : des éléments aux mêmes manières, comme le lithium, le sodium et le potassium, ou le fluor et le chlore." },
+    ],
+  },
+
+  // ---- Étape 4 (collège, seconde) : prévoir un élément inconnu ---------------------------------
+  tableau4: {
+    accroche: [
+      "Tu continues le rangement par masse. Après le zinc, 65, l'élément connu suivant est l'arsenic, 75, qui a les manières du phosphore.",
+      "Posé juste après le zinc, il tomberait sous l'aluminium, dans une famille qui n'est pas la sienne.",
+      "Que faire ?",
+    ],
+    figure: ARSENIC_MAL_PLACE,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le poser sous l'aluminium : on range par masse" },
+        { id: "b", texte: "Laisser deux cases vides, pour qu'il tombe sous le phosphore" },
+        { id: "c", texte: "Le retirer du tableau : il ne rentre nulle part" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les masses donnent l'ordre, mais ce sont les manières qui font les colonnes. Sous l'aluminium, l'arsenic casserait sa famille. Mieux vaut laisser deux cases vides : il tombe alors sous le phosphore, son cousin.",
+        b: "Gagné. Deux cases vides, et l'arsenic tombe sous le phosphore, son cousin. C'est ce qu'a fait Mendeleïev : là où la colonne ne tient pas, il laisse le trou, et il parie qu'un élément inconnu viendra le remplir.",
+        c: "Un élément qui existe ne se jette pas : c'est le rangement qui doit s'adapter. Laisse deux cases vides après le zinc : l'arsenic tombe sous le phosphore, son cousin, et les trous attendent des éléments pas encore trouvés.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Laisser les cases vides",
+        figure: DEUX_CASES_VIDES,
+        texte: "Deux cases vides après le zinc, et chacun retrouve sa famille : l'arsenic sous le phosphore, le sélénium sous le soufre. Mendeleïev fait ce pari : les trous sont des éléments que personne n'a encore trouvés.",
+      },
+      {
+        bouton: "Décrire l'absent",
+        figure: { type: "tableau", entetes: ["", "annoncé en 1871", "le gallium, 1875"], lignes: [["masse", "environ 68", "69,7"], ["densité", "5,9", "5,9"], ["il fond", "facilement", "à 30 °C"], ["son oxyde", "X₂O₃", "Ga₂O₃"]], alt: "Un tableau. Annoncé en 1871 : masse environ 68, densité 5,9, fond facilement, oxyde X₂O₃. Le gallium, trouvé en 1875 : masse 69,7, densité 5,9, fond à 30 °C, oxyde Ga₂O₃." },
+        texte: "La case sous l'aluminium, Mendeleïev la décrit d'avance : une masse autour de 68, une densité de 5,9, un métal qui fond facilement. En 1875, on trouve le gallium : 69,7, et 5,9. Il fond à 30 °C, dans la main.",
+      },
+      {
+        bouton: "Remplir les cases",
+        figure: CASES_REMPLIES,
+        texte: "En 1886, la case sous le silicium se remplit à son tour : le germanium, lui aussi tel qu'annoncé. C'est ce qui a convaincu tout le monde : un bon rangement prédit ce qu'on n'a pas encore vu.",
+      },
+    ],
+    aRefaire: "Avec quelqu'un : reprends tes quinze cartes de la réussite du chimiste, rangées en deux lignes. Pendant que tu fermes les yeux, il en retourne une, face cachée. Devine sa masse d'après ses voisins, et ses manières d'après sa colonne. Puis retourne-la.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une case vide sous le silicium, 28, et au-dessus de l'étain, 119. Pour deviner la masse de l'absent, prends la moyenne de ces deux voisins de colonne. Quelle masse trouves-tu ?",
+        attendu: 73.5,
+        tolerance: 0.5,
+        reussi: "Oui : (28 + 119) ÷ 2 = 73,5. Le germanium, trouvé dans cette case en 1886, a une masse de 72,6 : une case vide se devine à un ou deux près.",
+        rate: "La moyenne de deux nombres : ajoute-les, puis divise par deux.",
+        indices: {
+          "147": "C'est la somme. La moyenne de deux nombres, c'est leur somme divisée par 2.",
+          "91": "Tu as fait la différence, 119 − 28. La moyenne, c'est la somme divisée par 2.",
+          "45.5": "Ça, c'est la moitié de la différence. La moyenne : (28 + 119) ÷ 2.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche ce qu'un bon rangement permet d'annoncer d'un élément que personne n'a encore trouvé.",
+        elements: [
+          { id: "a", texte: "Sa masse, à peu près" },
+          { id: "b", texte: "Le nom de celui qui le trouvera" },
+          { id: "c", texte: "Sa densité" },
+          { id: "d", texte: "Avec quoi il réagit" },
+          { id: "e", texte: "L'année où on le trouvera" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui : la masse et la densité se devinent d'après les voisins, les manières d'après la colonne. Le nom du découvreur et l'année, aucun tableau ne les prédit.",
+        rate: "Ce que les voisins de ligne et de colonne peuvent dire de l'absent, c'est de la chimie : des nombres et des manières.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. En 1875, le gallium est trouvé : sa masse est presque celle annoncée. Mais la première densité mesurée est bien plus faible que les 5,9 prévus. Que conclure ?",
+        reponses: [
+          { id: "a", texte: "Le rangement de Mendeleïev est faux" },
+          { id: "b", texte: "Ce n'est pas l'élément de cette case" },
+          { id: "c", texte: "Il faut refaire la mesure" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Une seule mesure contre une prédiction qui tient déjà sur la masse et sur les manières : c'est la mesure qu'il faut vérifier d'abord. En recommençant, on a trouvé 5,9, la densité annoncée.",
+          b: "Sa masse, ses manières, sa place : tout le met dans cette case. Une seule mesure ne tient pas, c'est elle qu'il faut refaire. En recommençant, on a trouvé 5,9, la densité annoncée.",
+          c: "Oui. Le découvreur a d'abord cru que Mendeleïev s'était trompé ; en recommençant, il a trouvé 5,9, la densité annoncée. Une prédiction qui tient sur la masse et les manières vaut bien une seconde mesure.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une case vide", texte: "La place d'un élément qu'on n'a pas encore trouvé. Ses voisins de ligne et de colonne disent d'avance sa masse et ses manières." },
+      { mot: "Le gallium", texte: "Trouvé en 1875 dans la case vide sous l'aluminium : masse 69,7, densité 5,9, comme annoncé. Il fond dans la main." },
+      { mot: "Prédire", texte: "Un bon rangement annonce ce qu'on n'a pas encore vu. C'est ce qui a convaincu tout le monde que le tableau disait vrai." },
+    ],
+  },
+
+  // ---- Étape 5 (collège, seconde) : une famille d'éléments --------------------------------------
+  tableau5: {
+    accroche: [
+      "Un grain de lithium posé sur l'eau pétille doucement. Un grain de sodium file en crachant.",
+      "Le potassium, juste sous le sodium dans le tableau, s'enflamme. Deux cases plus bas, le césium fait exploser le bocal.",
+      "Et le rubidium, entre le potassium et le césium, que ferait-il dans l'eau ?",
+    ],
+    figure: ALCALINS_DANS_L_EAU,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il s'enflammerait, plus vivement encore que le potassium" },
+        { id: "b", texte: "On ne peut pas le savoir sans essayer" },
+        { id: "c", texte: "Il pétillerait doucement, comme le lithium" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Dans une même colonne, les éléments réagissent de la même façon, de plus en plus fort en descendant. Le rubidium, entre le potassium et le césium, s'enflamme au contact de l'eau, plus vivement que le potassium.",
+        b: "On peut le prévoir sans essayer : c'est tout l'intérêt du tableau. Dans une colonne, les manières sont les mêmes, de plus en plus fortes en descendant. Le rubidium, entre le potassium et le césium, s'enflamme dans l'eau.",
+        c: "Le lithium est en haut de la colonne, le plus calme. En descendant, les manières restent les mêmes mais s'emballent : le rubidium, sous le potassium, s'enflamme dans l'eau, plus vivement encore.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre la colonne",
+        figure: { type: "tableau", entetes: ["l'élément", "dans l'eau"], lignes: [["lithium, Li", "il pétille"], ["sodium, Na", "il file en crachant"], ["potassium, K", "il s'enflamme"], ["rubidium, Rb", "plus vite encore"], ["césium, Cs", "il explose"]], alt: "Un tableau. Dans l'eau : le lithium pétille, le sodium file en crachant, le potassium s'enflamme, le rubidium plus vite encore, le césium explose." },
+        texte: "La première colonne du tableau, ce sont les alcalins : des métaux mous, qu'on coupe au couteau, et avides d'eau. Tous réagissent avec elle de la même façon, de plus en plus fort en descendant. On les garde dans l'huile, loin de l'air humide.",
+      },
+      {
+        bouton: "Passer à l'autre bout",
+        figure: COLONNES_AUX_BORDS,
+        texte: "La dernière colonne, ce sont les gaz nobles : hélium, néon, argon. Ils ne réagissent avec presque rien. L'hélium gonfle les ballons sans danger, l'argon protège le filament des vieilles ampoules. Les éléments d'une colonne forment une famille.",
+      },
+      {
+        bouton: "Faire la famille du chlore",
+        figure: { type: "tableau", entetes: ["l'élément", "chez toi, à 20 °C", "avec le sodium"], lignes: [["fluor, F", "un gaz", "NaF"], ["chlore, Cl", "un gaz", "NaCl"], ["brome, Br", "un liquide", "NaBr"], ["iode, I", "un solide", "NaI"]], alt: "Un tableau. Le fluor, un gaz, fait NaF avec le sodium ; le chlore, un gaz, NaCl ; le brome, un liquide, NaBr ; l'iode, un solide, NaI." },
+        texte: "L'avant-dernière colonne, celle du chlore : le fluor, le chlore, le brome, l'iode. Gaz, liquide ou solide, ils ont les mêmes manières : ils attaquent les métaux, et avec le sodium chacun fait un sel, NaF, NaCl, NaBr, NaI.",
+      },
+    ],
+    aRefaire: "Lis l'étiquette du sel de table : du chlorure de sodium. Puis, dans le placard ou au magasin, celle d'un sel de régime : du chlorure de potassium. Le cousin du sodium a pris sa place, et le goût reste salé, un peu amer. Sur une bouteille d'eau minérale, cherche les deux cousins.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Trois gaz nobles : le néon porte le numéro 10, l'argon le 18, le krypton le 36. Le xénon est juste sous le krypton, et la ligne du krypton compte 18 cases. Quel est le numéro du xénon ?",
+        attendu: 54,
+        reussi: "Oui : 36 + 18 = 54. Le xénon est un gaz noble lui aussi : il ne réagit avec presque rien, comme toute sa famille.",
+        rate: "Pour descendre d'une case dans une colonne, on ajoute la longueur de la ligne qu'on quitte.",
+        indices: {
+          "44": "Tu as ajouté 8, la longueur des petites lignes du haut. La ligne du krypton compte 18 cases : 36 + 18.",
+          "72": "Tu as doublé 36. Pour descendre d'une case, on ajoute la longueur de la ligne : 36 + 18.",
+          "26": "Tu as ajouté 8 à l'argon. Le xénon est sous le krypton : 36 + 18.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les éléments de la famille du sodium.",
+        elements: [
+          { id: "a", texte: "Le lithium" },
+          { id: "b", texte: "Le chlore" },
+          { id: "c", texte: "Le potassium" },
+          { id: "d", texte: "Le néon" },
+          { id: "e", texte: "Le césium" },
+          { id: "f", texte: "Le magnésium" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : le lithium, le potassium et le césium, la première colonne, les alcalins. Le chlore est de l'avant-dernière, le néon de la dernière ; le magnésium, juste à côté du sodium, est un voisin de ligne, pas un cousin.",
+        rate: "Une famille, c'est une colonne : cherche les métaux mous qui réagissent avec l'eau, comme le sodium.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. À 20 °C, le chlore est un gaz, le brome un liquide, l'iode un solide. Sont-ils vraiment de la même famille ?",
+        reponses: [
+          { id: "a", texte: "Non : un gaz, un liquide et un solide n'ont rien de commun" },
+          { id: "b", texte: "Oui : une famille partage des manières, pas un état" },
+          { id: "c", texte: "Non : une famille a toujours le même état, comme les gaz nobles" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'état change en descendant la colonne, mais les manières restent : tous trois attaquent les métaux, et avec le sodium chacun fait un sel, NaCl, NaBr, NaI. Une famille se reconnaît à ce qu'elle fait.",
+          b: "Oui. Gaz, liquide ou solide, ils attaquent les métaux et font avec le sodium des sels qui se ressemblent : NaCl, NaBr, NaI. Une famille se reconnaît à ses manières, pas à son état.",
+          c: "Les gaz nobles sont tous des gaz, c'est vrai, mais ce n'est pas ça qui en fait une famille : c'est qu'ils ne réagissent avec presque rien. Le chlore, le brome et l'iode font tous un sel avec le sodium : une famille.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les alcalins", texte: "La première colonne : lithium, sodium, potassium… Des métaux mous, avides d'eau, de plus en plus violents en descendant." },
+      { mot: "Les gaz nobles", texte: "La dernière colonne : hélium, néon, argon… Des gaz qui ne réagissent avec presque rien." },
+      { mot: "Les halogènes", texte: "L'avant-dernière colonne : fluor, chlore, brome, iode. Ils attaquent les métaux et font avec eux des sels." },
+    ],
+  },
+
+  // ---- Étape 6 (collège, seconde) : la couleur d'une flamme ------------------------------------
+  tableau6: {
+    accroche: [
+      "Quand l'eau salée d'une casserole déborde sur la flamme bleue de la gazinière, la flamme devient jaune vif.",
+      "Un feu d'artifice éclate en rouge, en vert, en jaune, sans une goutte de peinture.",
+      "D'où viennent ces couleurs ?",
+    ],
+    figure: FEU_D_ARTIFICE,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des éléments chauffés : chacun a sa couleur" },
+        { id: "b", texte: "De la chaleur : plus c'est chaud, plus ça change" },
+        { id: "c", texte: "De colorants ajoutés, comme dans les bonbons" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Chauffé dans une flamme, chaque élément émet des couleurs qui lui sont propres : le sodium du sel, du jaune ; le strontium, du rouge ; le cuivre, du vert ; le potassium, du violet. Les artificiers choisissent leurs couleurs dans le tableau.",
+        b: "La chaleur fait rougir puis blanchir un fer chauffé, mais ici la même flamme devient jaune avec du sel et verte avec du cuivre, sans changer de chaleur. La couleur dépend de l'élément chauffé.",
+        c: "Un colorant de bonbon brûlerait sans colorer la flamme. Ce sont des éléments, chauffés, qui émettent leur couleur : du strontium pour le rouge, du sodium pour le jaune, du cuivre pour le vert.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Passer quatre sels dans la flamme",
+        figure: { type: "tableau", entetes: ["l'élément", "on le trouve dans", "sa flamme"], lignes: [["sodium", "le sel de table", "jaune"], ["potassium", "le sel de régime", "violette"], ["cuivre", "les fils électriques", "verte"], ["strontium", "les feux d'artifice", "rouge"]], alt: "Un tableau. Le sodium, du sel de table, fait une flamme jaune ; le potassium, du sel de régime, violette ; le cuivre, des fils électriques, verte ; le strontium, des feux d'artifice, rouge." },
+        texte: "Au laboratoire, on trempe un fil dans un sel et on le passe dans la flamme : le sodium la fait jaune, le potassium violette, le cuivre verte, le strontium rouge. Chaque élément signe de sa couleur : c'est le test de flamme.",
+      },
+      {
+        bouton: "Étaler la lumière",
+        figure: DEUX_SPECTRES,
+        texte: "Passée dans un prisme, la lumière d'une lampe blanche s'étale en arc-en-ciel. Celle du sodium chauffé tient presque toute dans un trait jaune, toujours au même endroit. Chaque élément a ses traits, comme un code-barres : ils viennent de ses électrons.",
+      },
+      {
+        bouton: "Lire la lumière du Soleil",
+        figure: SPECTRE_DU_SOLEIL,
+        texte: "La lumière du Soleil, étalée par un prisme, est barrée de traits sombres, aux places exactes des traits des éléments : l'hydrogène, le sodium, le fer. On lit ainsi de quoi sont faites des étoiles à des années-lumière, sans y aller.",
+      },
+    ],
+    aRefaire: "Incline un vieux CD sous une lampe et regarde son reflet : la lumière s'y étale en couleurs. Compare une lampe à LED et, s'il y en a un, un tube fluorescent de garage : le tube donne des traits de couleur séparés, la signature de ce qui brille dedans. Jamais le Soleil.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une boîte de 24 feux de Bengale : chacun colore sa flamme avec un seul élément. Un tiers donnent du rouge, un quart du vert, les autres du jaune. Combien contiennent du sodium ?",
+        attendu: 10,
+        unite: "feux",
+        reussi: "Oui : 24 ÷ 3 = 8 rouges, au strontium ; 24 ÷ 4 = 6 verts, au cuivre ; il reste 24 − 8 − 6 = 10 jaunes, au sodium.",
+        rate: "Le jaune, c'est le sodium. Compte d'abord les rouges et les verts, puis ce qui reste.",
+        indices: {
+          "8": "8, ce sont les rouges, au strontium. Le sodium fait du jaune : ce qui reste après les rouges et les verts.",
+          "6": "6, ce sont les verts, au cuivre. Le sodium fait du jaune : ce qui reste après les rouges et les verts.",
+          "14": "14, ce sont les rouges et les verts ensemble. Le jaune, c'est le reste : 24 − 14.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Un sel inconnu colore la flamme en vert. Quel élément contient-il ?",
+        reponses: [
+          { id: "a", texte: "Du sodium" },
+          { id: "b", texte: "Du strontium" },
+          { id: "c", texte: "Du cuivre" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le sodium signe en jaune, celui de la gazinière quand l'eau salée déborde. Le vert, c'est le cuivre.",
+          b: "Le strontium signe en rouge, celui des feux d'artifice. Le vert, c'est le cuivre.",
+          c: "Oui : une flamme verte signe le cuivre. Le test de flamme dit ce qu'il y a dans un sel, sans rien dissoudre ni peser.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un sel de potassium devrait donner une flamme violette. Pourtant, on voit surtout du jaune. Pourquoi ?",
+        reponses: [
+          { id: "a", texte: "Le potassium donne du jaune, en fait" },
+          { id: "b", texte: "La flamme était trop chaude" },
+          { id: "c", texte: "Une trace de sodium suffit à cacher le violet" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le potassium signe bien en violet, mais d'un violet pâle. Le jaune vient d'une trace de sodium : presque tout en contient un peu, ne serait-ce que la sueur des doigts, et son jaune est très vif.",
+          b: "La chaleur ne change pas la signature d'un élément. Le jaune vient d'une trace de sodium, presque partout, ne serait-ce que la sueur des doigts : son jaune très vif cache le violet pâle du potassium.",
+          c: "Oui. Le jaune du sodium est très vif, et presque tout en contient une trace, ne serait-ce que la sueur des doigts. Pour voir le violet du potassium, les chimistes regardent à travers un verre bleu qui arrête le jaune.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le test de flamme", texte: "Chauffer un sel dans une flamme et regarder sa couleur : jaune pour le sodium, violette pour le potassium, verte pour le cuivre, rouge pour le strontium." },
+      { mot: "Le spectre", texte: "La lumière étalée en couleurs, par un prisme. Un élément chauffé n'y laisse que quelques traits, toujours aux mêmes places : sa signature." },
+      { mot: "La lumière des étoiles", texte: "Des traits sombres dans les couleurs d'une étoile disent les éléments qui s'y trouvent, lus à des années-lumière." },
     ],
   },
 };

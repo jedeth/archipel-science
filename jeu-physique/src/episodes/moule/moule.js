@@ -78,7 +78,10 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // 14 décembre 2026 : les quatre dernières étapes du parcours de 4e en physique-chimie, chacune la
   // première de son île : tableau3 (« Le grand tableau »), rouille5 (« La rouille et la pile »),
   // tambour1 et tambour6 (« Le tambour »), en dessins, films et tableaux.
-  "tableau3", "rouille5", "tambour1", "tambour6"];
+  "tableau3", "rouille5", "tambour1", "tambour6",
+  // 14 décembre 2026 : les étapes du collège qui manquaient au parcours de physique-chimie de la
+  // seconde : tableau1, tableau2, tableau4, tableau5 et tableau6 (« Le grand tableau »).
+  "tableau1", "tableau2", "tableau4", "tableau5", "tableau6"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
