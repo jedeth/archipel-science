@@ -130,6 +130,13 @@ export const MATERIEL = {
   des11: { objets: ["de", "feuille", "crayon"], adulte: false },
   des12: { objets: ["bouteille-plastique", "feuille", "crayon"], adulte: false },
   douzaine1: { objets: ["riz-ou-lentilles", "balance-de-cuisine"], adulte: false },
+  // Le lycée (14 décembre 2026).
+  douzaine2: { objets: ["verre", "balance-de-cuisine"], adulte: false },
+  douzaine3: { objets: ["sucre-en-morceaux", "balance-de-cuisine"], adulte: false },
+  douzaine4: { objets: ["bouteille-un-litre", "sucre-en-morceaux", "verre"], adulte: false },
+  douzaine5: { objets: ["pate-a-modeler"], adulte: false },
+  douzaine6: { objets: ["verre", "cuillere", "bicarbonate", "vinaigre"], adulte: "pour le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
+  douzaine9: { objets: ["verre", "sirop", "cuillere", "quelqu-un"], adulte: false },
   escaliers1: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
   escaliers2: { objets: ["petits-objets"], adulte: false },
   escaliers3: { objets: ["feuille", "crayon"], adulte: false },

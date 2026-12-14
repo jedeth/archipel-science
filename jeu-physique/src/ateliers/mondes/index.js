@@ -41,9 +41,11 @@ import { MOUVEMENT } from "./mouvement.js";
 import { SON } from "./son.js";
 // Et l'atome (l'île « Le grand tableau », tableau7 à tableau10).
 import { ATOME } from "./atome.js";
+// Et la mole (l'île « La douzaine du chimiste », douzaine2 à 6 et douzaine9).
+import { MOLE } from "./mole.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

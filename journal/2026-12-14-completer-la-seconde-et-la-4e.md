@@ -220,7 +220,7 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
 - Décisions de Claude Code : l'œil est un modèle (rétine plane à 17 mm, netteté à 0,05 mm près,
   écarts grossis huit fois dans le dessin) ; le « Soleil » de l'atelier n'a que les raies de
   l'hydrogène et du sodium, et la fiche dit pourquoi l'hélium n'y paraît pas. — à relire.
-- L'intérieur de l'atome, tableau7 (les couches, la configuration), tableau8 (l'ion, l'octet et le
+- `ad14b00` : l'intérieur de l'atome, tableau7 (les couches, la configuration), tableau8 (l'ion, l'octet et le
   duet), tableau9 (le sel, la formule d'un solide ionique), tableau10 (les isotopes) : un monde neuf,
   `atome.js`, quatre modes. Résumé du sel accordé à sa fiche (« combien d'ions chlorure pour un ion
   sodium ? »). Objet neuf : une bouteille d'eau minérale, pour son étiquette.
@@ -228,3 +228,12 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
   le carbone et le silicium « partagent plutôt » ; H⁺ sans modèle ; les parts et demi-vies des
   isotopes arrondies (C14 : 5 730 ans ; Cl36 : 300 000 ans) ; « à refaire » de tableau10 : des pièces
   sur la balance de la cuisine (tableau2 a déjà le noyau en boutons et pâtes). — à relire.
+- La mole, douzaine2 (le paquet géant), douzaine3 (la masse molaire), douzaine4 (la concentration
+  en mol/L), douzaine5 (ajuster une équation), douzaine6 (le réactif limitant), douzaine9 (la gamme
+  de teintes) : un monde neuf, `mole.js`, six modes. Le résumé de douzaine2 accordé à sa fiche (« combien
+  de molécules bois-tu dans un verre ? » au lieu de la mole de gorgées, que la fiche ne traite pas).
+- Décisions de Claude Code : douzaine3 et douzaine4 suivent leur carte sans se dire de seconde (la
+  masse molaire et la concentration en mol/L sont surtout de première, l'en-tête de douzaine.js le
+  dit) ; l'équation s'écrit avec « donne », la flèche est seulement dessinée ; « à refaire » de
+  douzaine6 avec un adulte (bicarbonate et vinaigre, au-dessus de l'évier), les autres à la cuisine
+  sans produit. — à relire.

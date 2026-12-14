@@ -116,7 +116,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // Puis la fin du rayon, avec quatre modes du lycée de l'atelier de l'optique.
   "rayon9", "rayon10", "rayon11", "rayon14",
   // Puis l'intérieur de l'atome, dans un atelier neuf, le monde de l'atome.
-  "tableau7", "tableau8", "tableau9", "tableau10"];
+  "tableau7", "tableau8", "tableau9", "tableau10",
+  // Puis la mole, dans un atelier neuf, le monde de la mole.
+  "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.
