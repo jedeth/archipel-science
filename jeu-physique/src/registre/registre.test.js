@@ -35,10 +35,10 @@ describe("le registre des cartes validées du jeu", () => {
 describe("les cartes du jeu et leur fond", () => {
   const cartes = fondsDesCartes();
 
-  it("compte les 344 cartes de l'océan et les 11 cartes des parenthèses", () => {
+  it("compte les 347 cartes de l'océan et les 11 cartes des parenthèses", () => {
     expect(cartes.filter((carte) => carte.famille === "ocean")).toHaveLength(CARTES.length);
     expect(cartes.filter((carte) => carte.famille === "parentheses")).toHaveLength(CARTES_DES_PARENTHESES.length);
-    expect(CARTES.length).toBe(344);   // 344 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 340 avec ciel13, pousser12 et rayon15, la physique de 5e ; 337 avec compas14 à compas16 ; 334 avec chaud15 ; 259, puis les 9 du lycée de « La boîte noire » le 12 décembre 2026, puis les 11 des Ondes et les 7 des Nombres et de L'Inconnue le 13, puis les 8 du lot 5 le 9 décembre, puis les seize des lots 4 et 6, le 14 décembre 2026, puis les 3 de college-15.js et les 3 de college-16.js le même jour, puis les six de college-17.js (« La maquette »), le même jour, puis les six de lycee-7.js, puis les quatre de lycee-8.js le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(CARTES.length).toBe(347);   // 347 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 344 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 340 avec ciel13, pousser12 et rayon15, la physique de 5e ; 337 avec compas14 à compas16 ; 334 avec chaud15 ; 259, puis les 9 du lycée de « La boîte noire » le 12 décembre 2026, puis les 11 des Ondes et les 7 des Nombres et de L'Inconnue le 13, puis les 8 du lot 5 le 9 décembre, puis les seize des lots 4 et 6, le 14 décembre 2026, puis les 3 de college-15.js et les 3 de college-16.js le même jour, puis les six de college-17.js (« La maquette »), le même jour, puis les six de lycee-7.js, puis les quatre de lycee-8.js le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
     expect(CARTES_DES_PARENTHESES.length).toBe(11);
   });
 

@@ -87,6 +87,7 @@ export const MATERIEL = {
   chou4: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "cuillere"], adulte: "l'eau très chaude" },
   chou5: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
   chou6: { objets: ["oeuf", "verre", "vinaigre", "cuillere", "craie"], adulte: false },
+  chou12: { objets: ["produits-menagers", "feuille", "crayon"], adulte: "les produits ménagers, qu'on lit sans les ouvrir" },   // 15 décembre 2026
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
   chute2: { objets: ["craie", "quelqu-un"], adulte: false, cadre: "dehors" },
   chute3: { objets: ["feuille", "gros-livre"], adulte: false },
@@ -105,6 +106,7 @@ export const MATERIEL = {
   ciel8: { objets: [], adulte: false, cadre: "dehors, une nuit d'été sans nuages" },
   ciel12: { objets: [], adulte: false, cadre: "dehors, un soir d'hiver sans nuages" },
   ciel13: { objets: ["lampe-de-poche", "orange", "bille", "piece-sombre"], adulte: false },
+  ciel14: { objets: ["piece-sombre", "lampe-de-poche", "orange", "feutres"], adulte: false },   // 15 décembre 2026
   circuit1: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques"], adulte: false },
   circuit2: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques", "objets-de-la-maison"], adulte: false },
   circuit3: { objets: ["pile-plate", "deux-ampoules", "fils-electriques"], adulte: false },
@@ -309,6 +311,7 @@ export const MATERIEL = {
   tri12: { objets: ["miroir"], adulte: false },
   tri13: { objets: ["sirop", "verre", "cuillere"], adulte: false },   // la seconde (14 décembre 2026)
   tri14: { objets: ["miroir", "sel"], adulte: false },   // 14 décembre 2026
+  tri15: { objets: ["aimants-de-tableau", "emballages-du-tri"], adulte: false },   // 15 décembre 2026
   vite1: { objets: ["verre", "eau-chaude", "sucre-en-morceaux"], adulte: "l'eau chaude" },
   vite2: { objets: ["verre", "vinaigre", "bicarbonate", "cuillere", "thermometre-de-cuisine"], adulte: "le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
   zero1: { objets: ["ascenseur-ou-congelateur"], adulte: false, cadre: "en se promenant" },

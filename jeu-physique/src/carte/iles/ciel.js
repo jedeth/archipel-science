@@ -25,6 +25,8 @@ export const RESUMES = {
   ciel12: "Sur l'affiche du club d'astronomie : « Sirius, l'étoile la plus brillante de la nuit, à 8,6 années-lumière ». Ton cousin s'étonne : elle n'a que 8,6 ans ? Que mesure vraiment ce nombre ?",
   // Étape 13, « L'ombre de la Lune » (collège, la nuit du 14 décembre 2026 : la 5e)
   ciel13: "En plein jour, la Lune passe devant le Soleil et le cache tout entier : il fait nuit deux minutes. Comment une si petite Lune peut-elle cacher un si grand Soleil ? Et pourquoi pas à chaque nouvelle lune ?",
+  // Étape 14, « Un tour, un jour » (collège, 15 décembre 2026, au matin : la 6e)
+  ciel14: "Le Soleil se lève à l'est, monte, puis se couche à l'ouest. Pourtant, tu n'as pas bougé de ta chaise. Qui a tourné, le Soleil ou toi ? Et combien de temps la Terre met-elle à faire le tour du Soleil ?",
 };
 
 export const PICTOS = {
@@ -48,4 +50,6 @@ export const PICTOS = {
   ciel12: '<path class="t" d="M2 16h20"/><path class="t" d="M7 14v4M12 14v4M17 14v4"/><circle class="p" cx="4" cy="9" r="2.5"/><path class="t" d="M8 9h7"/><path class="e" d="M19 4l1 2.5l2.5 1l-2.5 1l-1 2.5l-1-2.5l-2.5-1l2.5-1Z"/>',
   // Le Soleil, la Lune devant lui, et son ombre.
   ciel13: '<circle class="c" cx="6" cy="12" r="5"/><circle class="e" cx="14" cy="12" r="2.5"/><path class="p" d="M15.5 10L22 11.3V12.7L15.5 14Z"/>',
+  // Le Soleil, et la Terre qui tourne sur elle-même.
+  ciel14: '<circle class="p" cx="5" cy="12" r="3.5"/><circle class="c" cx="15.5" cy="12" r="5"/><path class="t" d="M15.5 4a8 8 0 0 1 7.6 5.5"/><path class="t" d="M23.1 9.5l.2-3M23.1 9.5l-2.9-1"/><path class="t" d="M15.5 7v10"/>',
 };

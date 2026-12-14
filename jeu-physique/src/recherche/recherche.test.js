@@ -88,7 +88,7 @@ describe("chercher", () => {
     expect(etapes).toHaveLength(Object.keys(EPISODE).length);
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
-    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(344);   // 344 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 340 avec ciel13, pousser12 et rayon15, la physique de 5e ; 337 avec compas14 à compas16 ; 334 avec chaud15 ; 286, puis le lot 5 du lycée (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis les six de college-17.js (« La maquette »), le même jour, puis les six de lycee-7.js, puis les quatre de lycee-8.js le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(347);   // 347 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 344 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 340 avec ciel13, pousser12 et rayon15, la physique de 5e ; 337 avec compas14 à compas16 ; 334 avec chaud15 ; 286, puis le lot 5 du lycée (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis les six de college-17.js (« La maquette »), le même jour, puis les six de lycee-7.js, puis les quatre de lycee-8.js le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
   });
 });
 

@@ -20,6 +20,8 @@ export const RESUMES = {
   tri13: "Un sirop à 10 g/L, une pipette, une fiole jaugée qu'on complète d'eau jusqu'au trait. Combien de sirop faut-il prélever pour obtenir 50 mL à 4 g/L ? Et combien de fois l'a-t-on dilué ?",
   // Étape 14, « Pur ou mélangé ? » (collège, 14 décembre 2026, le dernier talon du cycle 4)
   tri14: "Trois verres pareils, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet, de l'eau salée. À l'œil, impossible de les distinguer. Lesquels contiennent autre chose que de l'eau ? Laisse sécher une goutte de chaque.",
+  // Étape 15, « Ce que l'aimant attrape » (collège, 15 décembre 2026, au matin : la 6e)
+  tri15: "Dans le bac de tri, des canettes, des boîtes de conserve, du papier d'aluminium : tous des métaux. Un aimant passe au-dessus : certains sautent, d'autres non. Lesquels ? Et que deviendraient-ils, jetés dans la nature ?",
 };
 
 export const PICTOS = {
@@ -51,4 +53,6 @@ export const PICTOS = {
   tri13: '<path class="t" d="M5 2v12l1.5 3 1.5-3V2"/><circle class="p" cx="16" cy="17" r="5"/><path class="c" d="M14.5 12.5V4h3v8.5Z"/><path class="t" d="M13.5 7h6"/>',
   // Deux verres : l'un d'une seule couleur, l'autre à deux couches.
   tri14: '<path class="c" d="M2 5h9l-1 15H3Z"/><path class="p" d="M2.6 11h7.8l-.6 9H3.2Z"/><path class="c" d="M13 5h9l-1 15h-7Z"/><path class="e" d="M13.5 10h8l-.3 4h-7.4Z"/><path class="p" d="M13.8 14h7.4l-.4 6h-6.6Z"/>',
+  // Un aimant en fer à cheval, au-dessus d'une boîte de conserve.
+  tri15: '<path class="p" d="M3 2v8a5.5 5.5 0 0 0 11 0V2h-3.2v8a2.3 2.3 0 0 1-4.6 0V2Z"/><rect class="c" x="14" y="13" width="7.5" height="9.5" rx="1"/><path class="t" d="M14 16h7.5M14 19.5h7.5"/>',
 };

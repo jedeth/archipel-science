@@ -258,7 +258,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le ciel",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*",
+    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*DGGG*",   // ciel14 (15 décembre 2026, la 6e) : trouvé par le calcul, l'île ne grandit pas
     sol: "herbe",
     graine: 139,
     arbres: ["conifere"],
@@ -376,7 +376,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le grand tri",
     couleur: "#0e9aa7",
     couleurDuTexte: "#0a6b74",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*DDDD*",   // tri15 (15 décembre 2026, la 6e)
     sol: "prairie",
     graine: 167,
     arbres: ["saule", "roseau"],
@@ -453,7 +453,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chou rouge",
     couleur: "#8e3fb5",
     couleurDuTexte: "#6f2d90",
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*",   // chou12 (15 décembre 2026, la 6e)
     sol: "prairie",
     graine: 179,
     arbres: ["arbre", "saule"],

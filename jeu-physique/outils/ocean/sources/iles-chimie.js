@@ -11,7 +11,7 @@ const CHIMIE = {
       ["Le café et le filtre", "décanter et filtrer", "P"], ["L'encre qui grimpe", "la chromatographie", "P"], ["Le verre à étages", "la masse volumique", "P"], ["Faire bouillir pour trier", "la distillation", "C"],
       ["Trop, c'est trop", "la saturation et la solubilité", "C"], ["Sirop léger, sirop corsé", "la concentration en masse", "C"], ["La balance du percepteur", "rien ne se perd : la masse se conserve", "C"],
       ["L'air n'est pas un seul gaz", "la composition de l'air", "C"], ["Démasquer un gaz", "les tests caractéristiques", "C"], ["Allonger le sirop", "la dilution et la fiole jaugée", "L"],
-      ["Pur ou mélangé ?", "corps purs et mélanges, homogènes ou hétérogènes", "C"]],
+      ["Pur ou mélangé ?", "corps purs et mélanges, homogènes ou hétérogènes", "C"], ["Ce que l'aimant attrape", "trier les matériaux, et ce que la nature en fait", "C"]],
     cartes: [
       { t: "L'encre qui grimpe", c: "Séparer les colorants d'une encre",
         f: `<rect class="b" x="70" y="148" width="180" height="28"/><path class="e" d="M70 36V176H250V36"/><rect class="w" x="138" y="10" width="44" height="152"/><path class="t" d="M138 136H182"/><circle class="n" cx="160" cy="136" r="5"/>` +
@@ -92,7 +92,7 @@ const CHIMIE = {
     fais: ["atelier", "Un atelier de potions, cousin du laboratoire déjà en ligne. Les premières étapes se refont dans une vraie cuisine."],
     etapes: [["La potion qui change de couleur", "un indicateur coloré", "P"], ["Le citron et le savon", "acide ou basique : trier la cuisine", "P"], ["L'échelle de 0 à 14", "le pH", "C"], ["Diluer ne suffit pas", "diluer rapproche de 7, sans jamais le traverser", "C"],
       ["Le duel", "un acide et une base se neutralisent", "C"], ["L'acide qui ronge", "un acide attaque un métal ou le calcaire", "C"], ["Dix fois plus à chaque marche", "le pH est un logarithme", "L"], ["Le couple", "l'acide, sa base, et le proton qu'ils s'échangent", "L"],
-      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"]],
+      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"], ["Les losanges rouges", "les pictogrammes de danger, les produits ménagers", "C"]],
     cartes: [
       { t: "La potion qui change de couleur", c: "Reconnaître un acide et une base",
         f: verre(36, 46, 64, 104, 72, "#e85d8a") + verre(128, 46, 64, 104, 72, "#8e3fb5") + verre(220, 46, 64, 104, 72, "#2a9d8f") + T(68, 176, "citron", "s") + T(160, 176, "rien", "s") + T(252, 176, "savon", "s") + T(160, 28, "le même jus de chou", "s"),

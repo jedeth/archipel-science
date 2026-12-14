@@ -17,6 +17,7 @@
   pour le parcours de 4e), dans l'atelier de l'optique (ATELIER.md § 3 septies, mode « annees ») :
     ciel12 « Une année de chemin »        : l'année-lumière, une distance.
     ciel13 « L'ombre de la Lune »         : les éclipses (la nuit du 14 décembre 2026, pour la 5e).
+    ciel14 « Un tour, un jour »           : rotation et révolution (15 décembre 2026, au matin, pour la 6e).
 
   Le fil de l'île : le ciel se comprend avec des objets de tous les jours. Un bâton, une
   balle et une lampe de poche, un ballon et un petit pois. On regarde les ombres et la Lune,
@@ -271,6 +272,52 @@ const L_ORBITE_DE_COTE = `<circle class="jaune" cx="4" cy="85" r="44"/>
       <text class="petit doux" x="186" y="30" text-anchor="middle">Lune</text>
       <text class="petit doux" x="250" y="124" text-anchor="middle">Terre</text>
       <text class="petit" x="230" y="146" text-anchor="middle">l'ombre passe au-dessus</text>`;
+
+// ciel14 « Un tour, un jour » (15 décembre 2026, au matin : la 6e) : le Soleil qui passe dans le ciel, la Terre vue
+// au-dessus du pôle Nord qui tourne sur elle-même (le petit bonhomme rouge, c'est toi), et le tour du Soleil.
+const LE_SOLEIL_QUI_PASSE = `<path class="t" d="M10 130H310"/>
+      <path class="d" d="M40 130Q160 -10 280 130"/>
+      <circle class="jaune" cx="76" cy="94" r="12"/>
+      <circle class="jaune" cx="160" cy="60" r="14"/>
+      <circle class="jaune" cx="244" cy="94" r="12"/>
+      <text class="petit doux" x="62" y="70" text-anchor="middle">matin</text>
+      <text class="petit doux" x="160" y="36" text-anchor="middle">midi</text>
+      <text class="petit doux" x="258" y="70" text-anchor="middle">soir</text>
+      <text class="petit gras" x="30" y="152" text-anchor="middle">est</text>
+      <text class="petit gras" x="290" y="152" text-anchor="middle">ouest</text>
+      <text class="petit doux" x="160" y="152" text-anchor="middle">sud</text>`;
+const CENTRE_DE_LA_TERRE = [200, 92];
+// Le bonhomme, à 6 h, à midi, à 18 h et à minuit : la Terre tourne dans le sens inverse des aiguilles d'une montre,
+// vue au-dessus du pôle Nord ; le Soleil est à gauche.
+function imageDeLaRotation(k) {
+  const [cx, cy] = CENTRE_DE_LA_TERRE, r = 46;
+  const phi = [90, 180, 270, 0][k] * Math.PI / 180;
+  const bx = Math.round(cx + r * Math.cos(phi)), by = Math.round(cy - r * Math.sin(phi));
+  // La flèche du sens de rotation, de 100° à 160°, et sa pointe.
+  const a0 = 100 * Math.PI / 180, a1 = 160 * Math.PI / 180, R = 62;
+  const [x0, y0] = [cx + R * Math.cos(a0), cy - R * Math.sin(a0)].map(Math.round);
+  const [x1, y1] = [cx + R * Math.cos(a1), cy - R * Math.sin(a1)].map(Math.round);
+  return `<circle class="jaune" cx="-10" cy="${cy}" r="44"/>
+      <path class="t t-accent" d="M42 56H88M42 92H88M42 128H88M80 50l8 6-8 6M80 86l8 6-8 6M80 122l8 6-8 6"/>
+      <circle class="eau" cx="${cx}" cy="${cy}" r="${r}"/>
+      <path class="e" d="M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}Z" opacity="0.35"/>
+      <circle class="e" cx="${cx}" cy="${cy}" r="3"/>
+      <path class="t t-rouge" d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}"/>
+      <path class="t t-rouge" d="M${x1} ${y1}l-2 -11M${x1} ${y1}l8 -7"/>
+      <circle class="rouge" cx="${bx}" cy="${by}" r="7"/>
+      <text class="petit doux" x="30" y="170" text-anchor="middle">Soleil</text>
+      <text class="petit doux" x="${cx}" y="172" text-anchor="middle">vue au-dessus du pôle Nord</text>
+      <text class="petit doux" x="284" y="96" text-anchor="middle">nuit</text>`;
+}
+const LE_TOUR_DU_SOLEIL = `<ellipse class="d" cx="150" cy="80" rx="122" ry="52"/>
+      <circle class="jaune" cx="150" cy="80" r="22"/>
+      <circle class="eau" cx="272" cy="80" r="13"/>
+      <path class="t t-accent" d="M262 40Q240 30 214 30"/>
+      <path class="t t-accent" d="M214 30l9 -6M214 30l9 6"/>
+      <path class="t t-rouge" d="M262 62A20 20 0 0 1 286 66"/>
+      <text class="petit rouge" x="296" y="52" text-anchor="middle">24 h</text>
+      <text class="petit doux" x="150" y="122" text-anchor="middle">Soleil</text>
+      <text class="petit" x="150" y="156" text-anchor="middle">un tour du Soleil : 365 jours et un quart</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1317,6 +1364,120 @@ export const ETAPES = {
       { mot: "L'éclipse de Soleil", texte: "La Lune passe entre le Soleil et la Terre et le cache. Toujours à la nouvelle lune, et vue seulement d'une bande étroite de la Terre, celle où tombe son ombre." },
       { mot: "L'éclipse de Lune", texte: "La Lune passe dans l'ombre de la Terre. Toujours à la pleine lune, vue de toute la moitié de la Terre où il fait nuit. La Lune devient rouge sombre." },
       { mot: "Jamais le Soleil à l'œil nu", texte: "Même presque tout caché, le Soleil brûle la rétine, sans douleur. Seulement avec des lunettes d'éclipse aux normes, ou par un trou d'épingle qui projette son image sur une feuille." },
+    ],
+  },
+  ciel14: {
+    accroche: [
+      "Le Soleil se lève à l'est, monte jusqu'à midi, puis se couche à l'ouest. Le lendemain, il recommence.",
+      "Pendant ce temps, tu n'as pas bougé de ta chaise.",
+      "Qui a tourné, le Soleil ou toi ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 165],
+      alt: "L'horizon. Le Soleil, dessiné trois fois sur un arc en pointillés : le matin à l'est, à gauche ; à midi, au plus haut, au sud ; le soir à l'ouest, à droite.",
+      svg: LE_SOLEIL_QUI_PASSE,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le Soleil : il fait le tour de la Terre en un jour" },
+        { id: "b", texte: "La Terre : elle tourne sur elle-même en un jour" },
+        { id: "c", texte: "Personne : le Soleil s'éteint le soir" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "C'est ce qu'on voit, et ce qu'on a cru pendant des siècles. Mais c'est la Terre qui tourne sur elle-même, en un jour. Tu es emporté avec elle : le Soleil semble passer dans le ciel, comme les arbres semblent filer quand tu roules.",
+        b: "Gagné. La Terre tourne sur elle-même, autour de l'axe des pôles, en un jour. Tu tournes avec elle : vers le Soleil le matin, face à lui à midi, dos à lui la nuit. Le Soleil, lui, ne fait pas le tour de la Terre.",
+        c: "Le Soleil brille sans arrêt. Le soir, c'est ta moitié de la Terre qui, en tournant, passe de son côté à l'autre : il fait nuit chez toi et jour de l'autre côté du monde.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tourner la Terre",
+        figure: {
+          type: "film",
+          vue: [320, 180],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDeLaRotation),
+          legendes: ["6 h : le Soleil se lève", "Midi : face au Soleil", "18 h : le Soleil se couche", "Minuit : dos au Soleil"],
+          alt: "La Terre vue au-dessus du pôle Nord, éclairée par le Soleil à gauche, sa moitié droite dans la nuit. Un bonhomme rouge, sur son bord, fait le tour avec elle : matin, midi, soir, minuit.",
+        },
+        texte: "La Terre tourne sur elle-même, autour de l'axe des pôles, en 24 heures : c'est la rotation. La moitié tournée vers le Soleil est dans le jour, l'autre dans la nuit. Le bonhomme, c'est toi : le matin, tu arrives dans la lumière ; le soir, tu la quittes.",
+      },
+      {
+        bouton: "Faire le tour du Soleil",
+        figure: {
+          type: "dessin",
+          vue: [320, 170],
+          alt: "Le Soleil au milieu d'un ovale en pointillés, le chemin de la Terre : un tour en 365 jours et un quart. Une petite flèche autour de la Terre : un tour sur elle-même en 24 h.",
+          svg: LE_TOUR_DU_SOLEIL,
+        },
+        texte: "En même temps, la Terre fait le tour du Soleil : c'est la révolution. Un tour dure 365 jours et un quart, une année. Les quarts mis de côté font un jour entier tous les quatre ans : le 29 février des années bissextiles.",
+      },
+      {
+        bouton: "Comparer les planètes",
+        figure: {
+          type: "tableau",
+          entetes: ["planète", "un tour sur elle-même", "un tour du Soleil"],
+          lignes: [["Terre", "24 h", "365 jours"], ["Mars", "24 h 37 min", "687 jours"], ["Jupiter", "9 h 56 min", "4 333 jours"], ["Vénus", "243 jours", "225 jours"]],
+          surligner: [[3, 1], [3, 2]],
+          alt: "Un tableau. La Terre : un tour sur elle-même en 24 h, un tour du Soleil en 365 jours. Mars : 24 h 37 min et 687 jours. Jupiter : 9 h 56 min et 4 333 jours. Vénus : 243 jours et 225 jours.",
+        },
+        texte: "Chaque planète a ses deux tours. Mars tourne presque comme nous, mais met 687 jours à faire le tour du Soleil. Jupiter tourne sur elle-même en moins de 10 heures. Vénus tourne si lentement qu'un tour sur elle-même dure plus longtemps que son année.",
+      },
+    ],
+    aRefaire: "Dans une pièce sombre, une lampe de poche allumée, c'est le Soleil. Dessine au feutre un petit bonhomme sur une orange : c'est toi. Fais tourner l'orange sur elle-même : quand le bonhomme voit-il la lampe se lever, se coucher ? Puis fais-lui faire le tour de la lampe, en tournant toujours.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "À Paris, il est midi : le Soleil est au plus haut. Au même instant, en Nouvelle-Zélande, presque de l'autre côté de la Terre, quelle heure est-il à peu près ?",
+        reponses: [
+          { id: "a", texte: "Midi aussi" },
+          { id: "b", texte: "Minuit" },
+          { id: "c", texte: "6 h du matin" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il ne peut pas être midi partout en même temps : une moitié de la Terre est dans le jour, l'autre dans la nuit. De l'autre côté de la Terre, on tourne le dos au Soleil : il est à peu près minuit.",
+          b: "Oui. Paris fait face au Soleil ; la Nouvelle-Zélande, presque à l'opposé, lui tourne le dos. Il y est à peu près minuit. Douze heures plus tard, ce sera l'inverse.",
+          c: "À 6 h, on arrive au bord du jour : c'est un quart de tour plus loin. Presque à l'opposé de Paris, c'est un demi-tour : la Nouvelle-Zélande tourne le dos au Soleil, il y est à peu près minuit.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Mars fait le tour du Soleil en 687 jours. Combien d'années de la Terre, de 365 jours, cela fait-il ? Arrondis au dixième.",
+        attendu: 1.9,
+        tolerance: 0.05,
+        unite: "années",
+        reussi: "Oui : 687 ÷ 365 ≈ 1,88, soit 1,9 année. Presque deux de nos années : un enfant de 12 ans sur Terre en aurait à peine plus de 6 sur Mars.",
+        rate: "Une année de Mars dure 687 jours, une année de la Terre 365. Combien de fois 365 dans 687 ? Divise, puis arrondis au dixième.",
+        indices: {
+          "322": "Tu as soustrait : 687 − 365 donne des jours, pas des années. Divise 687 par 365.",
+          "0.5": "Tu as divisé dans l'autre sens. Une année de Mars dure plus longtemps qu'une des nôtres : divise 687 par 365.",
+          "2": "C'est l'arrondi à l'unité. Au dixième : 687 ÷ 365 ≈ 1,88.",
+          "250755": "Tu as multiplié. Pour savoir combien de fois 365 jours tiennent dans 687 jours, divise.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le Soleil se lève à l'est et se couche à l'ouest. Dans quel sens la Terre tourne-t-elle sur elle-même ?",
+        reponses: [
+          { id: "a", texte: "D'est en ouest, comme le Soleil" },
+          { id: "b", texte: "D'ouest en est, à l'inverse du Soleil" },
+          { id: "c", texte: "Elle ne tourne pas : c'est le Soleil qui tourne" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Dans un train qui part vers l'est, les arbres semblent filer vers l'ouest. La Terre tourne d'ouest en est : c'est pour cela que le Soleil semble aller de l'est vers l'ouest.",
+          b: "Oui. La Terre tourne d'ouest en est ; le Soleil semble donc aller dans l'autre sens, d'est en ouest, comme les arbres qui défilent à l'envers par la fenêtre du train.",
+          c: "La Terre tourne bel et bien sur elle-même, en un jour. Le Soleil semble passer dans le ciel parce que nous tournons, d'ouest en est : il semble donc aller d'est en ouest.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La rotation", texte: "Le tour de la Terre sur elle-même, autour de l'axe des pôles : un tour par jour, en 24 heures, d'ouest en est. Elle fait le jour et la nuit." },
+      { mot: "La révolution", texte: "Le tour de la Terre autour du Soleil : un tour par an, en 365 jours et un quart. D'où une année bissextile, de 366 jours, tous les quatre ans." },
+      { mot: "Par rapport à", texte: "Vu de la Terre, le Soleil passe dans le ciel. Vu du Soleil, c'est la Terre qui tourne. Un mouvement se décrit toujours par rapport à quelque chose." },
     ],
   },
 };

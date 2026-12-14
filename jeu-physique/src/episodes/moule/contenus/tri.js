@@ -24,6 +24,8 @@
     tri13 « Allonger le sirop »           : la dilution, la pipette et la fiole jaugée.
   Et une étape du collège, le même jour, pour le dernier talon du cycle 4, au bout de l'île, en dessins :
     tri14 « Pur ou mélangé ? »            : corps pur, mélange homogène ou hétérogène.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins et tableaux :
+    tri15 « Ce que l'aimant attrape »     : trier les matériaux, et ce que la nature en fait.
   Au collège, une seule flamme, celle d'une plaque chauffante dessinée, puis celles des tests de
   tri12, dessinées au laboratoire ; à la maison, l'eau qui bout se fait avec un adulte, et aucun
   test de gaz : « à refaire » de tri12 n'est qu'un souffle sur un miroir.
@@ -306,6 +308,31 @@ function fioleJaugee({ fiole, x = 40, reglages, objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// tri15 « Ce que l'aimant attrape » (15 décembre 2026, au matin : la 6e) : le tapis du centre de tri sous l'aimant,
+// la boucle qui teste un matériau, et rien d'autre : les deux autres gestes sont des tableaux.
+const LE_TAPIS_DU_TRI = `<rect class="gris" x="10" y="122" width="300" height="14" rx="7"/>
+      <path class="rouge" d="M128 78V40a32 32 0 0 1 64 0V78h-18V40a14 14 0 0 0-28 0V78Z"/>
+      <rect class="gris" x="128" y="66" width="18" height="12"/>
+      <rect class="gris" x="174" y="66" width="18" height="12"/>
+      <rect class="gris" x="36" y="92" width="34" height="30" rx="3"/>
+      <path class="t" d="M36 102H70M36 112H70"/>
+      <rect class="c" x="100" y="84" width="22" height="38" rx="5"/>
+      <circle class="gris" cx="232" cy="111" r="11"/>
+      <rect class="bleu" x="270" y="76" width="22" height="46" rx="6"/>
+      <text class="petit doux" x="53" y="156" text-anchor="middle">conserve</text>
+      <text class="petit doux" x="111" y="156" text-anchor="middle">canette</text>
+      <text class="petit doux" x="232" y="156" text-anchor="middle">papier d'alu</text>
+      <text class="petit doux" x="284" y="66" text-anchor="middle">bouteille</text>
+      <text class="petit" x="200" y="26">l'aimant</text>`;
+const LA_BOUCLE_D_ESSAI = `<path class="t" d="M60 40H250V70M60 40V64M60 104V130H128M192 130H250V106"/>
+      <rect class="c" x="44" y="64" width="32" height="40" rx="3"/>
+      <text class="petit" x="60" y="89" text-anchor="middle">pile</text>
+      <circle class="jaune" cx="250" cy="88" r="18"/>
+      <path class="t" d="M238 76L262 100M262 76L238 100"/>
+      <rect class="gris" x="124" y="123" width="72" height="14" rx="6"/>
+      <text class="petit doux" x="160" y="114" text-anchor="middle">l'objet à tester</text>
+      <text class="petit doux" x="160" y="160" text-anchor="middle">une cuillère en métal : la lampe s'allume</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1659,6 +1686,119 @@ export const ETAPES = {
       { mot: "Un corps pur", texte: "Une matière faite d'une seule espèce chimique : l'eau distillée, le sucre, le cuivre. Le mot ne parle pas de propreté." },
       { mot: "Un mélange homogène", texte: "Un mélange où l'on ne distingue, à l'œil nu, qu'une seule partie : l'eau salée, l'air, le sirop." },
       { mot: "Un mélange hétérogène", texte: "Un mélange où l'on voit plusieurs parties : l'eau et l'huile, l'eau boueuse, le jus avec sa pulpe." },
+    ],
+  },
+  tri15: {
+    accroche: [
+      "Au centre de tri, les emballages du bac jaune défilent sur un tapis : boîtes de conserve, canettes, papier d'aluminium, bouteilles.",
+      "Il faut sortir l'acier du tas, sans le prendre à la main.",
+      "Comment fait-on ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 165],
+      alt: "Un tapis roulant. Dessus : une boîte de conserve, une canette, une boule de papier d'aluminium, une bouteille. Au-dessus, un gros aimant rouge en fer à cheval.",
+      svg: LE_TAPIS_DU_TRI,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un gros aimant au-dessus du tapis : il attrape l'acier" },
+        { id: "b", texte: "Un aimant, mais il attrape tous les métaux" },
+        { id: "c", texte: "On plonge tout dans l'eau : l'acier coule, le reste flotte" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Un aimant attire le fer et l'acier, qui est surtout du fer. Les boîtes de conserve sautent vers l'aimant ; les canettes en aluminium, le papier et le plastique restent sur le tapis.",
+        b: "C'est l'idée courante, mais elle est fausse : l'aimant n'attire ni l'aluminium, ni le cuivre, ni l'or. Il attire le fer, l'acier, et deux métaux plus rares, le nickel et le cobalt. Il ne sort donc que l'acier du tas.",
+        c: "L'aluminium coule aussi : il est presque trois fois plus lourd que l'eau, à volume égal. Seuls quelques plastiques flottent. Pour sortir l'acier, on se sert d'une propriété à lui : l'aimant l'attire.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Passer l'aimant",
+        figure: {
+          type: "tableau",
+          entetes: ["objet", "matériau", "l'aimant l'attire ?"],
+          lignes: [["boîte de conserve", "acier", "oui"], ["canette", "aluminium", "non"], ["trombone", "acier", "oui"], ["papier d'aluminium", "aluminium", "non"], ["bouteille d'eau", "plastique", "non"]],
+          surligner: [[0, 2], [2, 2]],
+          alt: "Un tableau. La boîte de conserve, en acier : l'aimant l'attire. La canette, en aluminium : non. Le trombone, en acier : oui. Le papier d'aluminium : non. La bouteille d'eau, en plastique : non.",
+        },
+        texte: "L'aimant attire le fer et l'acier. Il n'attire ni l'aluminium, ni le cuivre, ni le plastique, ni le verre, ni le papier. Tous les métaux ne sont donc pas attirés : la canette et la boîte de conserve, toutes deux en métal, finissent dans deux tas.",
+      },
+      {
+        bouton: "Tester le courant",
+        figure: {
+          type: "dessin",
+          vue: [320, 170],
+          alt: "Un circuit : une pile, des fils, une lampe, et un trou dans la boucle où l'on pose l'objet à tester. Une cuillère en métal ferme la boucle : la lampe s'allume.",
+          svg: LA_BOUCLE_D_ESSAI,
+        },
+        texte: "On ouvre la boucle d'un circuit et on y pose l'objet. Une cuillère en métal : la lampe s'allume, le métal conduit le courant. Une règle en plastique, un verre, un crayon de bois : la lampe reste éteinte, ce sont des isolants. Les métaux conduisent aussi bien la chaleur.",
+      },
+      {
+        bouton: "Laisser faire la nature",
+        figure: {
+          type: "tableau",
+          entetes: ["déchet", "dans la nature"],
+          lignes: [["journal", "quelques mois"], ["boîte de conserve", "environ 100 ans"], ["canette en alu", "200 à 500 ans"], ["bouteille plastique", "jusqu'à 1 000 ans"], ["bouteille en verre", "environ 4 000 ans"]],
+          surligner: [[3, 1], [4, 1]],
+          alt: "Un tableau : ce que dure un déchet dans la nature. Journal : quelques mois. Boîte de conserve : environ 100 ans. Canette : 200 à 500 ans. Plastique : jusqu'à 1 000 ans. Verre : environ 4 000 ans.",
+        },
+        texte: "Jeté dans la nature, un déchet ne disparaît pas tout de suite. Le papier se défait en quelques mois ; l'acier rouille en un siècle ; l'aluminium, le plastique et le verre restent des siècles. Ce sont des ordres de grandeur. D'où le tri : recyclés, ils redeviennent canettes, bouteilles, cartons.",
+      },
+    ],
+    aRefaire: "Avec un aimant de frigo, passe le long des emballages vides du bac de tri : boîte de conserve, canette, papier d'aluminium, couvercle de bocal, bouteille. Fais deux tas : ce que l'aimant attire, et le reste. Tous les métaux sont-ils dans le même tas ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Lequel de ces objets un aimant de frigo attire-t-il ?",
+        reponses: [
+          { id: "a", texte: "Une canette en aluminium" },
+          { id: "b", texte: "Une bague en or" },
+          { id: "c", texte: "Un clou en fer" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "L'aluminium est un métal, mais l'aimant ne l'attire pas. Il attire le fer et l'acier : le clou.",
+          b: "L'or est un métal, mais l'aimant ne l'attire pas. Il attire le fer et l'acier : le clou.",
+          c: "Oui. L'aimant attire le fer, et l'acier qui en est fait. Pas l'aluminium, pas l'or, pas le cuivre.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Une canette vide en aluminium pèse environ 15 g. Combien de canettes faut-il recycler pour obtenir 1 kg d'aluminium ? Arrondis à l'unité.",
+        attendu: 67,
+        tolerance: 0.5,
+        unite: "canettes",
+        reussi: "Oui : 1 kg, c'est 1 000 g, et 1 000 ÷ 15 ≈ 66,7, soit 67 canettes. L'aluminium se refond sans s'abîmer : ces canettes peuvent redevenir des canettes, encore et encore.",
+        rate: "Convertis d'abord : 1 kg, c'est 1 000 g. Puis cherche combien de fois 15 g tiennent dans 1 000 g.",
+        indices: {
+          "15000": "Tu as multiplié 15 par 1 000. Il faut chercher combien de fois 15 g tiennent dans 1 000 g : divise.",
+          "66": "Presque : 1 000 ÷ 15 ≈ 66,7. Arrondi à l'unité, c'est 67.",
+          "0.015": "Tu as divisé 15 par 1 000 : c'est l'inverse. Divise 1 000 g par 15 g.",
+          "6.7": "Tu as compté 1 kg comme 100 g. 1 kg, c'est 1 000 g : 1 000 ÷ 15 ≈ 66,7.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une cuillère en métal et une cuillère en bois ont passé la nuit dans la même pièce. Au toucher, la cuillère en métal semble plus froide. Laquelle est vraiment la plus froide ?",
+        reponses: [
+          { id: "a", texte: "La cuillère en métal" },
+          { id: "b", texte: "La cuillère en bois" },
+          { id: "c", texte: "Aucune : elles sont à la même température" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "C'est le piège. Les deux sont à la température de la pièce. Le métal conduit bien la chaleur : il emporte vite celle de tes doigts, et c'est ce que tu sens. Le bois l'emporte lentement.",
+          b: "Les deux sont à la température de la pièce, après une nuit côte à côte. La cuillère en métal semble plus froide parce qu'elle conduit vite la chaleur de tes doigts.",
+          c: "Oui. Après une nuit dans la même pièce, elles sont à la même température. Le métal semble plus froid parce qu'il conduit bien la chaleur : il emporte vite celle de ta main.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un matériau", texte: "Ce dont un objet est fait : acier, aluminium, verre, plastique, bois, papier. Un même objet, la canette, peut être fait d'acier ou d'aluminium." },
+      { mot: "Conducteur, isolant", texte: "Un conducteur laisse passer le courant ou la chaleur : les métaux. Un isolant les arrête : le plastique, le verre, le bois." },
+      { mot: "Recycler", texte: "Refaire un matériau neuf avec un déchet trié. L'acier et l'aluminium se refondent ; le verre aussi, sans fin ; le papier, quelques fois." },
     ],
   },
 };

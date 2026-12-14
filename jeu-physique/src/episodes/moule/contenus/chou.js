@@ -9,6 +9,10 @@
     chou4 « Diluer ne suffit pas »     : la dilution rapproche de 7, sans le franchir ;
     chou5 « Le duel »                  : un acide et une base se neutralisent ;
     chou6 « L'acide qui ronge »        : l'acide, les métaux et le calcaire.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins et tableau :
+    chou12 « Les losanges rouges »     : les pictogrammes de danger ; ne jamais mélanger deux produits.
+  Elle ne fait rien mélanger : le nuage de dichlore n'est qu'un dessin, et « à refaire » ne fait que
+  lire des étiquettes, avec un adulte, sans rien ouvrir.
   Les nombres de la dilution (chou4) sont ceux de l'acide chlorhydrique, un acide fort, parti de
   pH 3 : 4, 5, 6, puis 6,8 et 6,98 (l'eau elle-même compte, sous 10⁻⁶ mol/L). Le vinaigre, un acide
   faible, monte moins vite : la fiche le dit sans chiffre. Les gaz et les métaux de chou6 sont ceux
@@ -163,6 +167,38 @@ const LES_STATUES = {
     + '<path class="t" d="M170 132H262"/><path class="d" d="M196 8l-6 18M220 6l-6 18M244 10l-6 18"/>'
     + '<text class="petit" x="216" y="150" text-anchor="middle">après des années</text><text class="petit" x="216" y="164" text-anchor="middle">de pluies acides</text>',
 };
+
+// chou12 « Les losanges rouges » (15 décembre 2026, au matin : la 6e) : deux bouteilles sous l'évier, les quatre
+// pictogrammes de danger de la maison, et le nuage qu'on ne doit jamais fabriquer.
+// Un losange de danger centré en (x, y), de demi-diagonale d, et son dessin noir.
+function losangeDeDanger(x, y, d, dessin = "") {
+  return `<path class="c t-rouge" stroke-width="${d > 20 ? 5 : 3}" d="M${x} ${y - d}L${x + d} ${y}L${x} ${y + d}L${x - d} ${y}Z"/>${dessin}`;
+}
+const FLAMME = (x, y) => `<path class="e" d="M${x} ${y + 16}c-10 0-14-7-11-15c2-5 7-8 5-15c7 4 12 11 11 19c3-1 4-4 4-7c4 7 3 18-9 18Z"/>`;
+const TETE_DE_MORT = (x, y) => `<path class="e" d="M${x} ${y - 15}c-9 0-15 6-15 13c0 5 3 8 6 10v6h18v-6c3-2 6-5 6-10c0-7-6-13-15-13Z"/>` +
+  `<circle class="c" stroke-width="0" cx="${x - 5}" cy="${y - 2}" r="3.5"/><circle class="c" stroke-width="0" cx="${x + 5}" cy="${y - 2}" r="3.5"/>`;
+const CORROSION = (x, y) => `<path class="e" d="M${x - 14} ${y - 10}l8 -8l4 4l-8 8Z"/><circle class="e" cx="${x - 3}" cy="${y + 1}" r="2"/><circle class="e" cx="${x}" cy="${y + 7}" r="2"/>` +
+  `<path class="e" d="M${x - 16} ${y + 12}h10l3 -3l3 3h16v6h-32Z"/>`;
+const POINT_D_EXCLAMATION = (x, y) => `<rect class="e" x="${x - 4}" y="${y - 16}" width="8" height="22" rx="3"/><circle class="e" cx="${x}" cy="${y + 13}" r="4.5"/>`;
+const SOUS_L_EVIER = `<rect class="c" x="44" y="52" width="56" height="96" rx="10"/>
+      <rect class="c" x="60" y="34" width="24" height="20" rx="3"/>
+      <rect class="bleu" x="58" y="22" width="28" height="12" rx="3"/>
+      ${losangeDeDanger(72, 104, 18)}
+      <rect class="c" x="214" y="44" width="60" height="104" rx="8"/>
+      <path class="c" d="M230 44V26h22l10 -8v26Z"/>
+      ${losangeDeDanger(244, 100, 18)}
+      <text class="gras rouge" x="158" y="104" text-anchor="middle">+ ?</text>
+      <text class="petit doux" x="72" y="168" text-anchor="middle">eau de Javel</text>
+      <text class="petit doux" x="244" y="168" text-anchor="middle">détartrant</text>`;
+const LES_QUATRE_LOSANGES = [[44, FLAMME, "inflammable"], [122, TETE_DE_MORT, "toxique"], [200, CORROSION, "corrosif"], [278, POINT_D_EXCLAMATION, "irritant"]]
+  .map(([x, dessin, nom]) => losangeDeDanger(x, 62, 34, dessin(x, 62)) + `<text class="petit gras" x="${x}" y="122" text-anchor="middle">${nom}</text>`).join("\n      ");
+const LE_NUAGE_A_NE_JAMAIS_FAIRE = `<path class="c" d="M104 112h112l-14 40h-84Z"/>
+      <path class="vert" d="M112 104c-22-4-18-36 6-32c2-22 38-24 44-6c12-16 44-8 38 12c22 2 22 30 0 26Z" opacity="0.55"/>
+      <path class="t t-rouge" d="M60 60L100 92M260 60L220 92"/>
+      <text class="petit" x="56" y="50" text-anchor="middle">eau de Javel</text>
+      <text class="petit" x="264" y="50" text-anchor="middle">un acide</text>
+      <text class="petit gras rouge" x="160" y="30" text-anchor="middle">un gaz toxique : le dichlore</text>
+      <text class="petit doux" x="160" y="172" text-anchor="middle">jamais à la maison, jamais ailleurs</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -760,6 +796,118 @@ export const ETAPES = {
       { mot: "Le calcaire", texte: "La matière de la craie, des coquilles et du marbre. Un acide le ronge, et il libère du dioxyde de carbone." },
       { mot: "Le dihydrogène", texte: "Le gaz qui sort quand un acide attaque le zinc ou le fer. Il se reconnaît à la petite détonation qu'il fait près d'une flamme." },
       { mot: "Les pluies acides", texte: "Une pluie rendue acide par les fumées des usines et des moteurs. Elle ronge lentement le calcaire des statues et des façades." },
+    ],
+  },
+  chou12: {
+    accroche: [
+      "Sous l'évier, deux bouteilles : de l'eau de Javel et un détartrant pour les toilettes. Sur chacune, un losange au bord rouge.",
+      "Pour que ça nettoie plus fort, ton grand frère veut verser les deux ensemble dans la cuvette.",
+      "Que lui dis-tu ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 180],
+      alt: "Deux bouteilles, chacune avec un petit losange au bord rouge sur l'étiquette : à gauche, l'eau de Javel ; à droite, le détartrant. Entre les deux, un « + ? » rouge.",
+      svg: SOUS_L_EVIER,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Bonne idée : deux produits, deux fois plus propre" },
+        { id: "b", texte: "Surtout pas : le mélange dégage un gaz toxique" },
+        { id: "c", texte: "Aucun danger : ce sont des produits de la maison" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Surtout pas. L'eau de Javel et un détartrant, qui est un acide, réagissent ensemble : il se forme un gaz toxique, le dichlore, qui brûle la gorge et les poumons. On ne mélange jamais deux produits ménagers.",
+        b: "Bien vu. L'eau de Javel et un acide, comme un détartrant, réagissent : un gaz toxique se forme, le dichlore. C'est écrit sur l'étiquette : ne pas mélanger avec d'autres produits. Un produit à la fois, et on aère.",
+        c: "Les produits de la maison peuvent être dangereux : le losange rouge le dit. Mélangés, l'eau de Javel et un détartrant dégagent un gaz toxique, le dichlore. On ne mélange jamais deux produits ménagers.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Lire les losanges",
+        figure: {
+          type: "dessin",
+          vue: [320, 140],
+          alt: "Quatre losanges au bord rouge, chacun avec un dessin noir : une flamme, inflammable ; une tête de mort, toxique ; un liquide qui ronge une surface, corrosif ; un point d'exclamation, irritant.",
+          svg: LES_QUATRE_LOSANGES,
+        },
+        texte: "Un losange au bord rouge, un dessin noir : c'est un pictogramme de danger, le même dans presque tous les pays. La flamme : le produit prend feu. La tête de mort : un poison. Le liquide qui ronge : il brûle la peau et les yeux. Le point d'exclamation : il irrite ou rend malade.",
+      },
+      {
+        bouton: "Ranger le placard",
+        figure: {
+          type: "tableau",
+          entetes: ["produit", "pictogramme", "danger"],
+          lignes: [["Javel concentrée", "corrosif", "brûle peau et yeux"], ["déboucheur", "corrosif", "ronge la peau"], ["alcool à brûler", "flamme", "prend feu"], ["colle forte", "exclamation", "irrite les yeux"]],
+          surligner: [[0, 1], [1, 1]],
+          alt: "Un tableau. Javel concentrée et déboucheur : corrosifs, ils brûlent la peau et les yeux. Alcool à brûler : la flamme, il prend feu. Colle forte : le point d'exclamation, elle irrite les yeux.",
+        },
+        texte: "Chaque produit reste dans sa bouteille d'origine, bien fermée, rangée en hauteur, loin des petits. On lit l'étiquette avant d'ouvrir : le losange dit le danger, les phrases disent quoi faire. Des gants pour les corrosifs, loin d'une flamme pour l'alcool, et on se lave les mains après.",
+      },
+      {
+        bouton: "Comprendre le mélange",
+        figure: {
+          type: "dessin",
+          vue: [320, 180],
+          alt: "Deux flèches, l'eau de Javel d'un côté, un acide de l'autre, se rejoignent dans une cuvette. Au-dessus, un nuage vert : un gaz toxique, le dichlore. Dessous : jamais à la maison, jamais ailleurs.",
+          svg: LE_NUAGE_A_NE_JAMAIS_FAIRE,
+        },
+        texte: "L'eau de Javel et un acide, détartrant ou vinaigre, réagissent ensemble : un gaz nouveau apparaît, le dichlore, jaune-vert, qui irrite et brûle les poumons. C'est une transformation chimique, dangereuse. D'où la règle : un seul produit à la fois, et la fenêtre ouverte.",
+      },
+    ],
+    aRefaire: "Avec un adulte, sans rien ouvrir : lis les étiquettes des produits ménagers rangés sous l'évier ou dans le placard. Combien de losanges rouges trouves-tu ? Recopie chaque dessin sur une feuille, et écris à côté le danger qu'il annonce. Vérifiez ensemble que tout est rangé hors de portée des petits.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Sur une bombe de laque pour les cheveux, un losange au bord rouge montre une flamme noire. Que veut-il dire ?",
+        reponses: [
+          { id: "a", texte: "Le produit est chaud : attention en le touchant" },
+          { id: "b", texte: "Il peut prendre feu : loin des flammes" },
+          { id: "c", texte: "Il sert à allumer un feu" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La flamme ne dit pas que le produit est chaud : elle dit qu'il peut prendre feu. On l'éloigne des flammes, des bougies, des plaques de cuisson.",
+          b: "Oui. La flamme annonce un produit inflammable : il prend feu facilement. Loin des bougies, des allumettes et des plaques de cuisson.",
+          c: "Le pictogramme ne dit pas à quoi sert le produit, mais quel danger il présente. La flamme : il peut prendre feu. On le garde loin de toute flamme.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Sur l'étiquette d'un nettoyant pour le sol : « un bouchon de 20 mL pour 5 L d'eau ». Combien de mL de produit faut-il pour un seau de 15 L ?",
+        attendu: 60,
+        tolerance: 0.5,
+        unite: "mL",
+        reussi: "Oui : 15 L, c'est 3 fois 5 L, donc 3 bouchons, 3 × 20 = 60 mL. Mettre plus ne lave pas mieux : cela gaspille, et cela pollue l'eau.",
+        rate: "Le produit et l'eau vont ensemble : 20 mL pour 5 L. Combien de fois 5 L dans 15 L ? Autant de bouchons.",
+        indices: {
+          "300": "Tu as multiplié 20 par 15 : mais un bouchon de 20 mL va dans 5 L, pas dans 1 L. 15 L, c'est 3 fois 5 L.",
+          "20": "C'est la dose pour 5 L. Le seau contient 15 L, trois fois plus.",
+          "4": "C'est la dose pour 1 L : 20 ÷ 5 = 4 mL. Le seau en contient 15.",
+          "100": "Tu as multiplié 20 par 5. Le seau contient 15 L : combien de fois 5 L ?",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour en emporter moins, ton frère a versé un peu de détartrant dans une petite bouteille d'eau vide, bien rincée. Bonne idée ?",
+        reponses: [
+          { id: "a", texte: "Oui : c'est le même produit, dans une bouteille propre" },
+          { id: "b", texte: "Non : sans son étiquette, on peut le boire par erreur" },
+          { id: "c", texte: "Oui, si on écrit le nom au feutre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Dans une bouteille d'eau, le détartrant ressemble à de l'eau : quelqu'un peut le boire. Et l'étiquette, avec ses losanges et ses conseils, est restée sur l'autre bouteille.",
+          b: "Oui. Un produit reste toujours dans sa bouteille d'origine, avec son étiquette et son bouchon de sécurité. Dans une bouteille d'eau, un petit le boirait sans se méfier.",
+          c: "Un mot au feutre ne suffit pas : la forme de la bouteille dit « à boire », et un petit ne sait pas lire. Le produit reste dans sa bouteille d'origine, avec son étiquette et son bouchon de sécurité.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un pictogramme de danger", texte: "Un losange au bord rouge et un dessin noir : il dit le danger d'un produit, le même dans presque tous les pays, sans un mot." },
+      { mot: "Corrosif", texte: "Qui ronge : la peau, les yeux, certains métaux. L'eau de Javel concentrée, les déboucheurs, beaucoup de détartrants." },
+      { mot: "Ne jamais mélanger", texte: "Deux produits ménagers mélangés peuvent réagir : une transformation chimique, parfois un gaz toxique. Un produit à la fois, et on aère." },
     ],
   },
 };

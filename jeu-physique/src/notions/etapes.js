@@ -328,6 +328,7 @@ export const ETAPES = {
   ciel11: ["peser-un-astre"],
   ciel12: ["annee-lumiere", "vitesse-de-la-lumiere"],
   ciel13: ["eclipses", "phases-de-la-lune"],   // la nuit du 14 décembre 2026 (la 5e)
+  ciel14: ["rotation-revolution", "saisons"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le poids de l'air
   air1: ["pression-de-l-air"],
@@ -431,6 +432,7 @@ export const ETAPES = {
   tri12: ["tests-chimiques", "composition-de-l-air"],
   tri13: ["dilution", "concentration-en-masse"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
   tri14: ["corps-pur-melange", "dissolution"],   // ajoutée le 14 décembre 2026 (le dernier talon du cycle 4)
+  tri15: ["proprietes-des-materiaux", "conducteurs-isolants"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le cœur de l'atome
   coeur1: ["decouverte-radioactivite"],
@@ -456,6 +458,7 @@ export const ETAPES = {
   chou9: ["acides-forts-faibles"],
   chou10: ["titrage-ph-metrique"],
   chou11: ["solution-tampon"],
+  chou12: ["pictogrammes-de-danger", "acide-ou-basique"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Vite ou jamais
   vite1: ["facteurs-cinetiques"],

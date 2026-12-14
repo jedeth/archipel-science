@@ -184,4 +184,7 @@ export const OBJETS = {
   "ascenseur-ou-congelateur": ["un ascenseur, un congélateur, une météo d'hiver", "dehors"],
   "cour-carrelee": ["une cour ou une pièce carrelée", "dehors"],
   "quelqu-un": ["quelqu'un pour jouer avec toi", "placard"],
+  // La 6e en physique-chimie (tri15 et chou12, 15 décembre 2026).
+  "emballages-du-tri": ["des emballages vides du bac de tri : boîte de conserve, canette, papier d'aluminium", "cuisine"],
+  "produits-menagers": ["les produits ménagers de la maison, pour lire leurs étiquettes sans les ouvrir", "placard"],
 };

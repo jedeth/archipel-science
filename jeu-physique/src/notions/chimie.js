@@ -22,6 +22,9 @@ export const CHIMIE = [
   //   avec son étape (tri14) ; au cycle 4 (BO 2020) : « Identifier à partir de ressources documentaires les
   //   différents constituants d'un mélange », « mélanges homogènes et hétérogènes ».
   ["changement-d-etat-eau", "L'eau change d'état : la buée sous la casserole", "matiere", "C3", ["etats-de-la-matiere"]],
+  ["proprietes-des-materiaux", "Trier les matériaux : ce qui conduit, ce que l'aimant attire, ce que la nature défait", "matiere", "C3", ["conducteurs-isolants"]],
+  //   operation · cycle 3, colonne « fin de sixième » : trier des matériaux par leurs propriétés physiques
+  //   (conductivité, aimant) ; leur durée de décomposition dans la nature. Ajoutée le 15/12/2026 avec tri15.
 
   // ---- L'atome et les éléments
   ["atome-presque-vide", "L'atome est presque vide, le noyau est minuscule", "atome", "C4", ["ordres-de-grandeur"]],
@@ -83,6 +86,9 @@ export const CHIMIE = [
   // ---- Les acides et les bases
   ["indicateur-colore", "La potion qui change de couleur : un indicateur coloré", "acides-bases", "C3"],
   ["acide-ou-basique", "Acide ou basique : trier la cuisine", "acides-bases", "C3", ["indicateur-colore"]],
+  ["pictogrammes-de-danger", "Les pictogrammes de danger : lire l'étiquette, ne jamais mélanger", "acides-bases", "C3", ["acide-ou-basique"]],
+  //   objet · cycle 3, colonne « fin de sixième » : les pictogrammes de sécurité, les produits ménagers et leurs
+  //   dangers. Ajoutée le 15/12/2026 avec son étape (chou12).
   ["ph", "L'échelle de 0 à 14 : le pH", "acides-bases", "C4", ["acide-ou-basique"]],
   ["dilution-ph", "Diluer rapproche de 7, sans jamais le traverser", "acides-bases", "C4", ["ph"]],
   ["neutralisation", "Le duel : un acide et une base se neutralisent", "acides-bases", "C4", ["ph"]],

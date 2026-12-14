@@ -104,7 +104,7 @@ export const PAR_SORTE = {
     "dopage-jonction", "transistor", "led-cellule-solaire", "filtre-rc", "decibels-bode",
     "amplificateur",
     // ---- Chimie : matière, atome, liaison
-    "etats-de-la-matiere", "masse-volumique-chimie", "concentration-en-masse", "composition-de-l-air",
+    "etats-de-la-matiere", "masse-volumique-chimie", "concentration-en-masse", "composition-de-l-air", "pictogrammes-de-danger",
     "numero-atomique", "classification-periodique", "familles-d-elements", "couches-electroniques",
     "isotopes", "electronegativite", "atomes-et-molecules", "nombres-quantiques",
     "orbitales-atomiques", "liaison-covalente", "formule-brute", "liaison-double-triple",
@@ -191,7 +191,7 @@ export const PAR_SORTE = {
     "vitesse-positions", "peser-un-astre", "construire-une-image", "transformation-de-lorentz", "echantillonnage",
     "quantification", "analyse-spectrale", "rapport-signal-bruit", "pid",
     // ---- Chimie
-    "decanter-filtrer", "distillation", "acide-ou-basique", "compter-en-pesant",
+    "decanter-filtrer", "proprietes-des-materiaux", "distillation", "acide-ou-basique", "compter-en-pesant",
     "equilibrer-une-equation", "enquete-formule-eau", "tableau-d-avancement", "demi-equations",
     "electrolyse", "mecanisme-fleche-courbe", "strategie-de-synthese", "distillation-fractionnee",
     "datation-carbone-14",
@@ -255,7 +255,7 @@ export const PAR_SORTE = {
     "oscillateurs-couples", "son-milieu", "son-vibration", "echo-sonar", "vitesse-du-son",
     "interferences", "diffraction", "effet-doppler", "lames-minces", "ondes-gravitationnelles",
     // ---- Physique : gravitation, fluides
-    "phases-de-la-lune", "eclipses", "saisons", "orbite-chute", "gravitation-universelle", "marees",
+    "phases-de-la-lune", "eclipses", "saisons", "rotation-revolution", "orbite-chute", "gravitation-universelle", "marees",
     "vitesse-lumiere-finie", "orbites-ellipses", "troisieme-loi-kepler", "kepler-demontre",
     "pression-de-l-air", "pression-ecrase", "poussee-d-archimede", "pression-force-surface",
     "pression-profondeur", "transmission-pression", "loi-de-boyle", "pression-altitude",

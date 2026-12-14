@@ -51,7 +51,7 @@ const PHYSIQUE = {
     etapes: [["L'ombre du bâton", "mesurer le tour de la Terre", "P"], ["Le croissant", "les phases de la Lune", "P"], ["La Terre penchée", "les saisons", "P"], ["Le petit pois et le ballon", "le système solaire à l'échelle", "P"],
       ["Le canon sur la montagne", "une orbite est une chute qui rate le sol", "C"], ["La pomme et la Lune", "la gravitation universelle", "C"], ["La mer qui monte", "les marées", "C"], ["Les lunes en retard", "la lumière met du temps à venir", "C"],
       ["Les ovales", "les orbites sont des ellipses", "L"], ["Le carré et le cube", "la troisième loi de Kepler", "L"], ["Peser la Terre", "déduire une masse d'une orbite", "L"],
-      ["Une année de chemin", "l'année-lumière, une distance", "C"], ["L'ombre de la Lune", "les éclipses", "C"]],
+      ["Une année de chemin", "l'année-lumière, une distance", "C"], ["L'ombre de la Lune", "les éclipses", "C"], ["Un tour, un jour", "le jour, l'année : rotation et révolution", "C"]],
     cartes: [
       { t: "L'ombre du bâton", c: "Mesurer la Terre avec une ombre",
         f: `<circle class="b" cx="160" cy="190" r="100"/><path class="t" d="M160 190V90M160 190L110 103.4M160 160A30 30 0 0 0 145 164"/><path class="d" d="M95 6V114M160 6V86"/><path class="e" d="M110 103.4L95 77.4"/><path class="a" d="M110 103.4L95 114"/><rect class="n" x="153" y="86" width="14" height="9"/>` +

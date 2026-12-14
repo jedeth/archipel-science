@@ -90,6 +90,9 @@ export const PHYSIQUE = [
   ["eclipses", "Les éclipses : l'ombre de la Lune, l'ombre de la Terre", "gravitation", "C4", ["phases-de-la-lune", "lumiere-droite"]],
   //   objet · cycle 4, 5e (outil de Bordeaux, 2020). Ajoutée la nuit du 14/12/2026 avec son étape (ciel13).
   ["saisons", "Les saisons : la Terre penchée", "gravitation", "C3"],
+  ["rotation-revolution", "Un jour, un an : la Terre tourne sur elle-même et autour du Soleil", "gravitation", "C3", ["lumiere-droite"]],
+  //   loi · cycle 3, colonne « fin de sixième » : associer le jour à la rotation de la Terre autour de l'axe des
+  //   pôles, l'année à sa révolution autour du Soleil. Ajoutée le 15/12/2026 avec son étape (ciel14).
   ["systeme-solaire-echelle", "Le système solaire à l'échelle : le petit pois et le ballon", "gravitation", "C3", ["echelle", "ordres-de-grandeur"]],
   ["orbite-chute", "Une orbite est une chute qui rate le sol : le canon sur la montagne", "gravitation", "C4", ["independance-des-mouvements"]],
   ["gravitation-universelle", "La gravitation universelle : la pomme et la Lune", "gravitation", "C4", ["poids-masse"]],

@@ -172,6 +172,14 @@ nombres : a/b, le nombre qui, multiplié par b, donne a). Leurs étapes : `parts
 `parts10` « Sept tiers », `briques9` « Deux cents minutes » et `geants11` « Huit milliards », chacune au bout de
 son île. La carte compte **957 notions**.
 
+Le même matin, le parcours de 6e en physique-chimie (programme du cycle 3, colonne « fin de sixième ») trouve
+cinq notions que la carte n'a pas. Trois naissent avec leurs étapes, au bout de leur île : `rotation-revolution`
+(physique, C3, gravitation : le jour, l'année), avec `ciel14` « Un tour, un jour » ; `proprietes-des-materiaux`
+(chimie, C3, matière : trier les matériaux, et ce que la nature en fait), avec `tri15` « Ce que l'aimant attrape » ;
+`pictogrammes-de-danger` (chimie, C3, acides et bases : les produits ménagers), avec `chou12` « Les losanges
+rouges ». La carte compte **960 notions**. Restent les ressources en énergie et les signaux qui transmettent une
+information.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

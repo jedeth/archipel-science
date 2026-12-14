@@ -22,10 +22,15 @@
   pour le gaz qui se forme, pas pour ce qui accélère la réaction), chaud5 (la cuillère brûlante,
   pour la conduction de la chaleur d'un matériau à l'autre), chute1 avant chute2.
 
-  CE QUE LA CARTE N'A PAS : le jour, l'année et les mouvements de la Terre (rotation sur elle-même,
-  révolution autour du Soleil) ; trier les matériaux, et ce qu'ils deviennent dans la nature ; les
-  pictogrammes de danger et les produits ménagers ; les ressources en énergie, renouvelables ou
-  non ; des signaux pour transmettre une information. À faire naître, comme les manques de la 5e.
+  CE QUE LA CARTE N'AVAIT PAS : le jour, l'année et les mouvements de la Terre (rotation sur
+  elle-même, révolution autour du Soleil) ; trier les matériaux, et ce qu'ils deviennent dans la
+  nature ; les pictogrammes de danger et les produits ménagers. Trois notions neuves, nées le même
+  matin avec leurs étapes, au bout de leur île : ciel14 « Un tour, un jour » (rotation-revolution),
+  tri15 « Ce que l'aimant attrape » (proprietes-des-materiaux), chou12 « Les losanges rouges »
+  (pictogrammes-de-danger).
+
+  CE QUE LA CARTE N'A PAS ENCORE : les ressources en énergie, renouvelables ou non ; des signaux
+  pour transmettre une information. À faire naître.
 
   Logique pure : des listes, et c'est tout.
 */
@@ -38,13 +43,13 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
   notions: [
     // États et constitution de la matière
     "etats-de-la-matiere", "conservation-masse-etat", "paliers-changement-d-etat",
-    "masse-volumique-chimie", "masse-volumique", "conducteurs-isolants",
+    "masse-volumique-chimie", "masse-volumique", "proprietes-des-materiaux", "conducteurs-isolants",
     "decanter-filtrer", "solubilite-saturation", "composition-de-l-air", "effet-de-serre",
-    "indicateur-colore",
+    "indicateur-colore", "pictogrammes-de-danger",
     // Différents types de mouvement
     "relativite-du-mouvement", "vitesse-positions",
     // La lumière, la Terre et le Soleil
-    "lumiere-droite", "saisons", "systeme-solaire-echelle",
+    "lumiere-droite", "rotation-revolution", "saisons", "systeme-solaire-echelle",
     // L'énergie et l'électricité
     "formes-conversions-energie", "circuit-ferme",
   ],
@@ -65,8 +70,8 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "Trier les matériaux",
-      programme: "Propriétés de la matière : comparer et trier des matériaux selon leurs propriétés physiques, la conductivité thermique ou électrique, la capacité à interagir avec un aimant",
-      etapes: ["circuit2", "chaud5"],
+      programme: "Propriétés de la matière : comparer et trier des matériaux selon leurs propriétés physiques, la conductivité thermique ou électrique, la capacité à interagir avec un aimant ; la durée de décomposition de quelques matériaux dans la nature",
+      etapes: ["tri15", "circuit2", "chaud5"],
       histoire: "En 1729, Stephen Gray fait passer l'électricité d'un tube de verre frotté jusqu'au bout d'une ficelle de chanvre longue de plus de 200 mètres, pendue à des fils de soie. La soie arrête l'électricité, le chanvre la conduit.",
       refs: ["Iron Man (l'armure, un métal qui conduit le courant et la chaleur)"],
     },
@@ -92,6 +97,13 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
       refs: ["Harry Potter (les potions de Rogue, qui changent de couleur et bouillonnent)"],
     },
     {
+      titre: "Les produits de la maison, en sécurité",
+      programme: "Mélanges : les contraintes de sécurité des produits ménagers et leurs conséquences sur l'environnement ; associer les pictogrammes de sécurité aux dangers et aux risques qu'ils annoncent",
+      etapes: ["chou12"],
+      histoire: "En 1789, dans une usine du village de Javel, près de Paris, on fabrique une eau qui blanchit le linge, d'après les travaux de Claude-Louis Berthollet sur le chlore. Le village est devenu un quartier de Paris ; l'eau de Javel a gardé son nom.",
+      refs: ["Ratatouille (dans la cuisine de Gusteau, chaque flacon a sa place et son étiquette)"],
+    },
+    {
       titre: "Décrire un mouvement, calculer une vitesse",
       programme: "Mouvements : décrire un mouvement par rapport à un observateur ; calculer la vitesse d'un mouvement uniforme à partir de la distance parcourue et de la durée ; reconnaître une vitesse constante ou variable ; convertir des unités de distance et de durée",
       etapes: ["chute1", "chute2"],
@@ -99,9 +111,9 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
       refs: ["Sonic (le hérisson bleu, qui court plus vite que tout le monde)"],
     },
     {
-      titre: "Le Soleil, les ombres et les saisons",
-      programme: "Lumière ; mouvements : les ombres et la lumière en ligne droite ; associer les saisons à l'inclinaison du Soleil et à la durée du jour ; la révolution des planètes autour du Soleil, les distances et les durées converties",
-      etapes: ["rayon1", "ciel3", "ciel4"],
+      titre: "Le jour, l'année, les saisons",
+      programme: "Lumière ; mouvements : les ombres et la lumière en ligne droite ; associer le jour à la rotation de la Terre autour de l'axe des pôles, l'année à sa révolution autour du Soleil ; les saisons, l'inclinaison du Soleil et la durée du jour ; la révolution des planètes, les durées converties",
+      etapes: ["rayon1", "ciel14", "ciel3", "ciel4"],
       histoire: "Vers 240 av. J.-C., Ératosthène compare l'ombre d'un bâton à Syène et à Alexandrie, le même jour à midi : un écart de 7,2 degrés, un cinquantième de tour. Il en tire le tour de la Terre, environ 40 000 km.",
       refs: ["Le Petit Prince (sur son astéroïde, si petit qu'il voit le soleil se coucher plusieurs fois par jour)"],
     },

@@ -53,7 +53,7 @@ describe("le dossier du testeur", () => {
     }
     expect(statSync(join(dossier, "banc.py")).mode & 0o111).not.toBe(0);
     for (const d of ["captures", "carnets", "rapports"]) expect(statSync(join(dossier, d)).isDirectory()).toBe(true);
-    expect(plan.lignes.join("\n")).toContain("295 notions");   // 295 avec fraction-quotient (15 décembre 2026) ; 294 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 291 avec parallelogramme, angles-paralleles et hauteurs-triangle ; 288 avec effet-de-serre (14 décembre 2026, la nuit) ; 276 le 13 décembre 2026, puis trois notions de 4e le 14 (les préfixes, l'événement contraire, les cas d'égalité des triangles), puis l'année-lumière et les formes de l'énergie, du cycle 4, le même jour, puis les six notions de l'espace (l'île « La maquette »), le même jour
+    expect(plan.lignes.join("\n")).toContain("298 notions");   // 298 avec rotation-revolution, proprietes-des-materiaux et pictogrammes-de-danger (15 décembre 2026) ; 295 avec fraction-quotient (15 décembre 2026) ; 294 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 291 avec parallelogramme, angles-paralleles et hauteurs-triangle ; 288 avec effet-de-serre (14 décembre 2026, la nuit) ; 276 le 13 décembre 2026, puis trois notions de 4e le 14 (les préfixes, l'événement contraire, les cas d'égalité des triangles), puis l'année-lumière et les formes de l'énergie, du cycle 4, le même jour, puis les six notions de l'espace (l'île « La maquette »), le même jour
   });
 
   it("relancé, ne touche pas à ce que le testeur a écrit", () => {
