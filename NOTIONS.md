@@ -186,6 +186,11 @@ Le même jour, le dernier manque de l'audit de la 4e : `identite` (maths, C4, ca
 toutes les valeurs de la lettre, réfutée par un contre-exemple), avec `balance12` « Quel que soit le sac », sur l'île de
 la balance (celle des parenthèses s'ouvre dans l'appli de la famille). La carte compte **963 notions**.
 
+Puis les deux derniers manques nommés en tête des parcours de 3e : `histogramme` (maths, C4, statistiques : des classes
+de même amplitude, des barres collées), avec `sondage11` « Des classes de même largeur » ; `ions-h-ho` (chimie, C4,
+acides-bases : plus de H⁺, acide ; plus de HO⁻, basique), avec `chou13` « Le compte des ions ». La carte compte
+**965 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

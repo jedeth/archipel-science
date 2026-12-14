@@ -282,7 +282,7 @@ const MATHS = {
     etapes: [["Le sondage de la cantine", "recueillir et ranger des données", "P"], ["Le partage équitable", "la moyenne", "P"], ["Celui du milieu", "la médiane", "P"], ["Le milliardaire entre dans le café", "moyenne ou médiane ?", "P"],
       ["Le graphique menteur", "lire un graphique avec méfiance", "P"], ["Serrés ou éparpillés", "étendue, quartiles, écart-type", "C"], ["Les deux courbes qui montent", "une corrélation n'est pas une cause", "C"], ["Mille personnes pour un pays", "échantillon et marge d'erreur", "L"],
       ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"],
-      ["Les notes qui pèsent plus", "la moyenne pondérée", "L"]],
+      ["Les notes qui pèsent plus", "la moyenne pondérée", "L"], ["Des classes de même largeur", "l'histogramme, des classes de même amplitude", "C"]],
     cartes: [
       { t: "Le milliardaire entre dans le café", c: "Choisir entre moyenne et médiane",
         f: F.barres([24, 27, 25, 28, 25, 27, 24, 26, 25], 22, 25, 17, 172, "g") + `<path class="f" d="M254 172V6h30v166Z"/><path class="d" d="M14 142H300M14 58H300"/>` + T(96, 50, "moyenne", "s") + T(96, 134, "médiane", "s"),

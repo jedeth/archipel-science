@@ -11,6 +11,9 @@
     chou6 « L'acide qui ronge »        : l'acide, les métaux et le calcaire.
   Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins et tableau :
     chou12 « Les losanges rouges »     : les pictogrammes de danger ; ne jamais mélanger deux produits.
+  Et une étape de la 3e (15 décembre 2026), au bout de l'île, en dessins et tableau, le dernier manque du
+  parcours de 3e en physique-chimie :
+    chou13 « Le compte des ions »      : les ions H⁺ et HO⁻ ; acide, neutre, basique ; H⁺ + HO⁻ donnent H₂O.
   Elle ne fait rien mélanger : le nuage de dichlore n'est qu'un dessin, et « à refaire » ne fait que
   lire des étiquettes, avec un adulte, sans rien ouvrir.
   Les nombres de la dilution (chou4) sont ceux de l'acide chlorhydrique, un acide fort, parti de
@@ -199,6 +202,35 @@ const LE_NUAGE_A_NE_JAMAIS_FAIRE = `<path class="c" d="M104 112h112l-14 40h-84Z"
       <text class="petit" x="264" y="50" text-anchor="middle">un acide</text>
       <text class="petit gras rouge" x="160" y="30" text-anchor="middle">un gaz toxique : le dichlore</text>
       <text class="petit doux" x="160" y="172" text-anchor="middle">jamais à la maison, jamais ailleurs</text>`;
+
+// chou13 « Le compte des ions » (15 décembre 2026 : les ions H⁺ et HO⁻, en 3e). Un bécher vu de face : seize places
+// en quinconce, les ions H⁺ en rouge, les HO⁻ en bleu, posés dans un ordre mêlé.
+const ORDRE_DES_IONS = [5, 10, 0, 15, 2, 8, 13, 7, 3, 12, 1, 9, 14, 6, 11, 4];
+function becherDIons(x, hPlus, hoMoins, nom, ph) {
+  const places = [];
+  for (let j = 0; j < 4; j += 1) for (let i = 0; i < 4; i += 1) places.push([x + 12 + i * 18 + (j % 2) * 8, 52 + j * 20]);
+  const ions = [...Array(hPlus).fill("rouge"), ...Array(hoMoins).fill("bleu")];
+  return `<path class="c" d="M${x} 36V122a8 8 0 0 0 8 8H${x + 76}a8 8 0 0 0 8-8V36"/>`
+    + ions.map((classe, k) => { const [cx, cy] = places[ORDRE_DES_IONS[k]]; return `<circle class="${classe}" cx="${cx}" cy="${cy}" r="6"/>`; }).join("")
+    + `<text class="gras" x="${x + 42}" y="150" text-anchor="middle">${nom}</text><text class="petit doux" x="${x + 42}" y="168" text-anchor="middle">pH ${ph}</text>`;
+}
+const LEGENDE_DES_IONS = `<circle class="rouge" cx="112" cy="16" r="6"/><text class="petit" x="122" y="20">H⁺</text><circle class="bleu" cx="182" cy="16" r="6"/><text class="petit" x="192" y="20">HO⁻</text>`;
+const TROIS_BECHERS = LEGENDE_DES_IONS + becherDIons(12, 7, 1, "vinaigre", 3) + becherDIons(118, 3, 3, "eau pure", 7) + becherDIons(224, 1, 7, "savon", 10);
+// L'échelle du pH, de 0 à 14 : l'acide en rouge, le basique en bleu ; 20 pixels par unité, de x = 20 à x = 300.
+const xDuPh = (ph) => 20 + 20 * ph;
+const L_ECHELLE_DE_LA_CUISINE = `<rect class="rouge" x="20" y="70" width="140" height="12"/><rect class="bleu" x="160" y="70" width="140" height="12"/>`
+  + [0, 7, 14].map((ph) => `<text class="petit doux" x="${xDuPh(ph)}" y="100" text-anchor="middle">${ph}</text>`).join("")
+  // Les étiquettes, sur une même ligne, de part et d'autre de leur trait : citron et savon à gauche, vinaigre et lessive à droite.
+  + [["citron", 2, "end", -4], ["vinaigre", 3, "start", 4], ["eau", 7, "middle", 0], ["savon", 10, "end", -4], ["lessive", 12, "start", 4]].map(([nom, ph, ancre, decalage]) => `<path class="t" d="M${xDuPh(ph)} 56V70"/><text class="petit" x="${xDuPh(ph) + decalage}" y="${ancre === "middle" ? 50 : 62}" text-anchor="${ancre}">${nom}</text>`).join("")
+  + `<text class="petit doux" x="90" y="120" text-anchor="middle">acide</text><text class="petit doux" x="230" y="120" text-anchor="middle">basique</text>`;
+// La neutralisation : un ion H⁺ et un ion HO⁻ donnent une molécule d'eau.
+const H_PLUS_HO_MOINS = `<circle class="rouge" cx="40" cy="60" r="12"/><text class="gras" x="40" y="96" text-anchor="middle">H⁺</text>
+      <text class="gras" x="80" y="66" text-anchor="middle">+</text>
+      <circle class="bleu" cx="120" cy="60" r="12"/><text class="gras" x="120" y="96" text-anchor="middle">HO⁻</text>
+      <path class="t epais" d="M154 60H196M188 53l8 7-8 7"/>
+      <circle class="eau" cx="250" cy="62" r="16"/><circle class="c" cx="232" cy="48" r="8"/><circle class="c" cx="268" cy="48" r="8"/>
+      <text class="gras" x="250" y="100" text-anchor="middle">H₂O, de l'eau</text>
+      <text class="petit doux" x="160" y="134" text-anchor="middle">un acide et une base : les ions s'assemblent en eau</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -908,6 +940,116 @@ export const ETAPES = {
       { mot: "Un pictogramme de danger", texte: "Un losange au bord rouge et un dessin noir : il dit le danger d'un produit, le même dans presque tous les pays, sans un mot." },
       { mot: "Corrosif", texte: "Qui ronge : la peau, les yeux, certains métaux. L'eau de Javel concentrée, les déboucheurs, beaucoup de détartrants." },
       { mot: "Ne jamais mélanger", texte: "Deux produits ménagers mélangés peuvent réagir : une transformation chimique, parfois un gaz toxique. Un produit à la fois, et on aère." },
+    ],
+  },
+  chou13: {
+    accroche: [
+      "Le citron et le vinaigre sont acides, le savon et la lessive basiques : le jus de chou et le papier pH le disent.",
+      "Dans l'eau de chacun nagent des particules chargées, trop petites pour être vues : des ions. Deux d'entre eux comptent ici, H⁺ et HO⁻.",
+      "Qu'est-ce qui rend une solution acide ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 130],
+      alt: "L'échelle du pH, de 0 à 14 : à gauche, en rouge, l'acide, avec le citron à 2 et le vinaigre à 3 ; l'eau à 7 ; à droite, en bleu, le basique, avec le savon à 10 et la lessive à 12.",
+      svg: L_ECHELLE_DE_LA_CUISINE,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle a plus d'ions H⁺ que d'ions HO⁻" },
+        { id: "b", texte: "Elle n'a que des ions HO⁻" },
+        { id: "c", texte: "Elle n'a aucun ion" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Une solution acide contient plus d'ions H⁺ que d'ions HO⁻. Plus il y a de H⁺ en trop, plus le pH est bas. Une solution basique, c'est l'inverse : plus de HO⁻.",
+        b: "C'est l'inverse : les ions HO⁻ en trop font une solution basique, comme le savon. Une solution acide contient plus d'ions H⁺ que d'ions HO⁻.",
+        c: "Sans ions, on serait dans de l'eau parfaitement pure, et encore : elle en a un peu, autant de H⁺ que de HO⁻. Une solution acide en a plus : plus de H⁺ que de HO⁻.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder dans les béchers",
+        figure: {
+          type: "dessin",
+          vue: [320, 178],
+          alt: "Trois béchers. Le vinaigre, pH 3 : sept ions H⁺ rouges, un ion HO⁻ bleu. L'eau pure, pH 7 : trois de chaque. Le savon, pH 10 : un ion H⁺, sept ions HO⁻.",
+          svg: TROIS_BECHERS,
+        },
+        texte: "Un ion est un atome, ou un petit groupe d'atomes, qui porte une charge électrique : H⁺ est positif, HO⁻ négatif. Plus de H⁺ que de HO⁻ : la solution est acide. Autant de chaque : neutre, pH 7. Plus de HO⁻ : basique. Le dessin grossit beaucoup : un verre en contient des milliards.",
+      },
+      {
+        bouton: "Verser une base dans un acide",
+        figure: {
+          type: "dessin",
+          vue: [320, 146],
+          alt: "Un ion H⁺ rouge plus un ion HO⁻ bleu donnent une molécule d'eau, H₂O.",
+          svg: H_PLUS_HO_MOINS,
+        },
+        texte: "Quand on verse une solution basique dans une solution acide, chaque ion HO⁻ qui rencontre un ion H⁺ s'assemble avec lui en une molécule d'eau : H⁺ + HO⁻ donnent H₂O. Les H⁺ en trop diminuent, le pH remonte vers 7. C'est le duel de l'étape 5, la neutralisation, vu de près.",
+      },
+      {
+        bouton: "Compter ce qui reste",
+        figure: {
+          type: "tableau",
+          entetes: ["H⁺ en trop", "HO⁻ versés", "il reste", "la solution"],
+          lignes: [["50", "20", "30 H⁺", "acide"], ["50", "50", "rien en trop", "neutre"], ["50", "70", "20 HO⁻", "basique"]],
+          surligner: [[1, 2], [1, 3]],
+          alt: "Un tableau. 50 ions H⁺ en trop : avec 20 HO⁻ versés, il reste 30 H⁺, acide ; avec 50, rien en trop, neutre ; avec 70, il reste 20 HO⁻, basique.",
+        },
+        texte: "Chaque HO⁻ versé fait disparaître un H⁺. Tant qu'il reste des H⁺ en trop, la solution reste acide ; à égalité, elle est neutre ; un HO⁻ de plus, et elle devient basique. C'est pourquoi le pH change si vite à la fin, quand il ne reste presque plus de H⁺ en trop.",
+      },
+    ],
+    aRefaire: "Avec du papier pH, mesure le pH du vinaigre, de l'eau du robinet, puis d'un verre d'eau où tu as dissous une cuillère de bicarbonate. Pour chacun, écris quels ions sont les plus nombreux : H⁺, HO⁻, ou autant de chaque.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Une solution a un pH de 11. Que contient-elle ?",
+        reponses: [
+          { id: "a", texte: "Plus d'ions H⁺ que d'ions HO⁻" },
+          { id: "b", texte: "Plus d'ions HO⁻ que d'ions H⁺" },
+          { id: "c", texte: "Autant de chaque" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Plus de H⁺, ce serait un pH sous 7, acide. 11 est au-dessus de 7 : la solution est basique, elle contient plus d'ions HO⁻ que d'ions H⁺.",
+          b: "Oui. pH 11, au-dessus de 7 : la solution est basique, les ions HO⁻ sont plus nombreux que les ions H⁺. C'est le cas de la lessive ou de l'eau de Javel.",
+          c: "Autant de chaque, c'est une solution neutre, pH 7. À 11, elle est basique : plus d'ions HO⁻ que d'ions H⁺.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Un verre de solution acide contient 50 ions H⁺ en trop (le compte est grossi). On y verse une solution basique qui apporte 30 ions HO⁻. Combien d'ions H⁺ restent en trop ?",
+        attendu: 20,
+        unite: "ions",
+        reussi: "Oui : chaque HO⁻ fait disparaître un H⁺ en formant de l'eau, 50 − 30 = 20. Il reste des H⁺ en trop : la solution est encore acide, un peu moins.",
+        rate: "Chaque ion HO⁻ versé s'assemble avec un ion H⁺ en une molécule d'eau : combien de H⁺ disparaissent ?",
+        indices: {
+          "80": "Les HO⁻ ne s'ajoutent pas aux H⁺ : ils les font disparaître, en formant de l'eau. 50 − 30.",
+          "30": "30, ce sont les H⁺ qui ont disparu. Il en reste 50 − 30.",
+          "0": "Pour faire disparaître les 50 H⁺, il faudrait 50 HO⁻. Avec 30, il en reste 50 − 30.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On ajoute beaucoup d'eau dans un verre de vinaigre. Finit-il par devenir neutre, puis basique ?",
+        reponses: [
+          { id: "a", texte: "Oui : à force d'eau, il passe au-dessus de 7" },
+          { id: "b", texte: "Non : il reste plus de H⁺ que de HO⁻" },
+          { id: "c", texte: "Non : son pH ne bouge pas du tout" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. L'eau ajoutée apporte autant de H⁺ que de HO⁻ : elle écarte les ions H⁺ du vinaigre, le pH remonte vers 7, mais il reste toujours plus de H⁺ que de HO⁻. Il ne passe jamais 7.",
+          b: "Oui. L'eau écarte les ions H⁺ : moins par litre, le pH remonte vers 7. Mais l'eau apporte autant de H⁺ que de HO⁻ : il reste plus de H⁺ que de HO⁻, le pH ne passe jamais 7. C'est l'étape 4.",
+          c: "Le pH bouge : l'eau écarte les ions H⁺, il y en a moins par litre, et le pH remonte vers 7. Sans jamais le passer : il reste plus de H⁺ que de HO⁻.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un ion", texte: "Un atome, ou un petit groupe d'atomes, qui porte une charge électrique : positive pour H⁺, négative pour HO⁻." },
+      { mot: "Acide, neutre, basique", texte: "Plus de H⁺ que de HO⁻ : acide, pH sous 7. Autant de chaque : neutre, pH 7. Plus de HO⁻ : basique, pH au-dessus de 7." },
+      { mot: "La neutralisation", texte: "Un ion H⁺ et un ion HO⁻ s'assemblent en eau : H⁺ + HO⁻ donnent H₂O. Les ions en trop d'un acide et d'une base se détruisent deux à deux." },
     ],
   },
 };

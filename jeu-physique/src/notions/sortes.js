@@ -63,7 +63,7 @@ export const PAR_SORTE = {
     "amplitude-periode-phase", "corde-vibrante-fonction", // la corde vibrante : l'histoire d'une idée, rangée avec l'idée
     // ---- Maths : probabilités, statistiques
     "vocabulaire-hasard", "evenements-union-intersection", "probabilites-conditionnelles",
-    "loi-binomiale", "esperance", "variance-ecart-type-aleatoire", "moyenne", "mediane", "dispersion",
+    "loi-binomiale", "esperance", "variance-ecart-type-aleatoire", "moyenne", "mediane", "dispersion", "histogramme",
     // ---- Maths : logique
     "implication-reciproque", "connecteurs-logiques", "quantificateurs", "ensembles",
     "injection-bijection", "denombrable", "relation-equivalence",
@@ -111,7 +111,7 @@ export const PAR_SORTE = {
     "liaison-ionique", "orbitales-moleculaires", "mesomerie-huckel", "orbitales-frontieres",
     // ---- Chimie : réactions, quantités, acides-bases, oxydoréduction
     "equation-de-reaction", "reactions-industrielles", "reactif-limitant", "mole", "masse-molaire",
-    "concentration-molaire", "volume-molaire", "ph", "couple-acide-base", "acides-forts-faibles",
+    "concentration-molaire", "volume-molaire", "ph", "ions-h-ho", "couple-acide-base", "acides-forts-faibles",
     "solution-tampon", "complexes", "oxydant-reducteur", "pile-chimie", "pile-pont-salin",
     "capacite-d-une-pile", "batteries", "diagramme-potentiel-ph",
     // ---- Chimie : organique, noyau, cinétique, thermochimie, solide

@@ -15,6 +15,8 @@ export const RESUMES = {
   sondage9: "Lance une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51. Qui a raison ? Recommence avec 1 000 lancers, puis 10 000. Entre quelles valeurs la proportion de faces se promène-t-elle, et comment l'écart se resserre-t-il ?",
   // Étape 10, « Les notes qui pèsent plus » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
   sondage10: "Léa a 16 en maths, 10 en français et 7 en anglais : 11 de moyenne. Mais les maths ont le coefficient 2. Sa moyenne monte-t-elle, et jusqu'où ? Pose les notes comme des jetons sur une règle, et cherche le point d'équilibre.",
+  // Étape 11, « Des classes de même largeur » (collège, 15 décembre 2026 : l'histogramme, en 3e)
+  sondage11: "Trente tailles d'élèves, au centimètre près : trente nombres presque tous différents. Un bâton par taille ne montre rien. Comment voir d'un coup d'œil où se trouvent la plupart ?",
 };
 
 export const PICTOS = {
@@ -36,4 +38,6 @@ export const PICTOS = {
   sondage9: '<rect class="p" x="8.5" y="3" width="7" height="16"/><path class="t" d="M2 19h20"/><circle class="e" cx="10.5" cy="16.5" r="1.3"/><circle class="e" cx="13.5" cy="16.5" r="1.3"/><circle class="e" cx="12" cy="13.5" r="1.3"/><circle class="e" cx="10" cy="11" r="1.3"/><circle class="e" cx="14" cy="11" r="1.3"/><circle class="e" cx="4.5" cy="16.5" r="1.3"/><circle class="e" cx="19.5" cy="16.5" r="1.3"/>',
   // Des jetons sur une règle, et le point d'équilibre dessous.
   sondage10: '<path class="t" d="M2 14h20"/><rect class="p" x="15" y="6" width="4.5" height="3.6"/><rect class="p" x="15" y="10" width="4.5" height="3.6"/><rect class="c" x="9" y="10" width="4.5" height="3.6"/><rect class="c" x="3.5" y="10" width="4.5" height="3.6"/><path class="e" d="M13.5 14.5l-3 5.5h6Z"/>',
+  // Un histogramme : des barres collées, de même largeur.
+  sondage11: '<path class="t" d="M2 21h20"/><rect class="c" x="3" y="15" width="4" height="6"/><rect class="p" x="7" y="9" width="4" height="12"/><rect class="p" x="11" y="5" width="4" height="16"/><rect class="c" x="15" y="12" width="4" height="9"/>',
 };

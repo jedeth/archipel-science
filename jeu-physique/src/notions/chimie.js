@@ -90,6 +90,9 @@ export const CHIMIE = [
   //   objet · cycle 3, colonne « fin de sixième » : les pictogrammes de sécurité, les produits ménagers et leurs
   //   dangers. Ajoutée le 15/12/2026 avec son étape (chou12).
   ["ph", "L'échelle de 0 à 14 : le pH", "acides-bases", "C4", ["acide-ou-basique"]],
+  ["ions-h-ho", "Les ions H⁺ et HO⁻ : plus de H⁺, acide ; plus de HO⁻, basique", "acides-bases", "C4", ["ph"]],
+  //   objet · programme du cycle 4, en 3e : associer le caractère acide ou basique à la présence d'ions H⁺ et HO⁻.
+  //   Le dernier manque du parcours de 3e en physique-chimie, né le 15/12/2026 avec son étape (chou13).
   ["dilution-ph", "Diluer rapproche de 7, sans jamais le traverser", "acides-bases", "C4", ["ph"]],
   ["neutralisation", "Le duel : un acide et une base se neutralisent", "acides-bases", "C4", ["ph"]],
   ["acide-attaque-metal", "L'acide qui ronge : un acide attaque un métal ou le calcaire", "acides-bases", "C4", ["acide-ou-basique"]],

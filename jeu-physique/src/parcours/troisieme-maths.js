@@ -24,9 +24,10 @@
     - python5, la recette qu'on nomme : « la création d'un bloc-utilisateur ».
   L'essai les nomme une à une : aucune autre étape du lycée n'y entre.
 
-  CE QUE LA CARTE N'A PAS : l'histogramme à classes de même amplitude n'a pas d'étape de maths
-  (la carte le range en seconde, avec la variabilité de la mesure, chute12). La notion
-  d'identité, de 4e, a son étape depuis le 15 décembre 2026 (balance12). Rien d'autre ne manque à la 3e.
+  CE QUE LA CARTE N'AVAIT PAS : l'histogramme à classes de même amplitude n'avait pas d'étape de
+  maths (la carte ne le montrait qu'en seconde, avec la variabilité de la mesure, chute12) : le 15
+  décembre 2026, la notion histogramme (C4) est née avec son étape, sondage11 « Des classes de même
+  largeur ». La notion d'identité, de 4e, a son étape le même jour (balance12). Rien ne manque à la 3e.
 
   Les routes, l'histoire et les refs suivent les règles des autres parcours. Chaque nombre des
   routes est vérifié dans parcours.test.js.
@@ -46,7 +47,7 @@ export const TROISIEME_MATHS = {
     // Organisation et gestion de données, fonctions
     "pourcentage", "evolutions-successives",
     "notion-fonction", "courbe-d-une-fonction", "fonction-lineaire", "fonction-affine",
-    "moyenne-ou-mediane", "frequences-stabilisation", "compter-les-cas",
+    "moyenne-ou-mediane", "histogramme", "frequences-stabilisation", "compter-les-cas",
     // Grandeurs et mesures
     "sphere", "effet-agrandissement",
     // Espace et géométrie
@@ -93,9 +94,9 @@ export const TROISIEME_MATHS = {
       refs: ["Animal Crossing (le cours des navets qui monte et descend chaque demi-journée)"],
     },
     {
-      titre: "L'étendue et le hasard simulé",
-      programme: "Organisation et gestion de données : l'étendue, les indicateurs de position revus ; la stabilisation des fréquences, simuler une expérience aléatoire, deux épreuves dans un tableau à double entrée",
-      etapes: ["sondage4", "sondage6", "des3", "des4", "python12"],
+      titre: "L'étendue, l'histogramme et le hasard simulé",
+      programme: "Organisation et gestion de données : l'étendue, les indicateurs de position revus, l'histogramme à classes de même amplitude ; la stabilisation des fréquences, simuler une expérience aléatoire, deux épreuves dans un tableau à double entrée",
+      etapes: ["sondage4", "sondage6", "sondage11", "des3", "des4", "python12"],
       histoire: "En 1713 paraît l'Ars conjectandi de Jacques Bernoulli, mort huit ans plus tôt : il y démontre que la fréquence d'un événement se rapproche de sa probabilité quand on répète l'expérience assez de fois, la première loi des grands nombres.",
       refs: ["Monopoly (avec deux dés, le 7 sort six fois sur trente-six, le 2 une seule)"],
     },

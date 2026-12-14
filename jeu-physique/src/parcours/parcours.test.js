@@ -233,11 +233,11 @@ describe("les parcours de 4e (14 décembre 2026)", () => {
 describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
   // Comme en 4e, le parcours écrit sa promesse lui-même (« notions »), d'après les repères annuels de
   // 2019 en maths et l'outil de planification de Bordeaux (2020) en physique-chimie.
-  it("la 3e en maths : dix chapitres, trente-neuf étapes sur dix-sept îles, toutes les notions promises", () => {
+  it("la 3e en maths : dix chapitres, quarante étapes sur dix-sept îles, toutes les notions promises", () => {
     expect(TROISIEME_MATHS.classe).toBe("3e");
     expect(TROISIEME_MATHS.chapitres).toHaveLength(10);
     const etapes = etapesDuParcours(TROISIEME_MATHS);
-    expect(etapes).toHaveLength(39);
+    expect(etapes).toHaveLength(40);   // 39, puis sondage11, l'histogramme, né le 15 décembre 2026
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(17);
     expect(notionsNonCouvertes(TROISIEME_MATHS)).toEqual([]);
     expect(trousDuParcours(TROISIEME_MATHS)).toEqual([]);
@@ -245,22 +245,22 @@ describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
     // (x² = a, image et antécédent, la fonction affine, l'étendue, la simulation, le bloc qu'on nomme).
     expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["balance8", "boite1", "tresor6", "sondage6", "python12", "python5"]);
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(TROISIEME_MATHS)).toHaveLength(33);
+    expect(notionsPromises(TROISIEME_MATHS)).toHaveLength(34);   // 33, puis histogramme (15 décembre 2026)
     for (const n of notionsPromises(TROISIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 
-  it("la 3e en physique-chimie : sept chapitres, vingt-quatre étapes sur dix îles, aucun trou, une seule étape rangée en seconde", () => {
+  it("la 3e en physique-chimie : sept chapitres, vingt-cinq étapes sur dix îles, aucun trou, une seule étape rangée en seconde", () => {
     expect(disciplinesDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(TROISIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(7);
     const etapes = etapesDuParcours(TROISIEME_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(24);   // 24 avec chaud15, l'effet de serre, née la même nuit
+    expect(etapes).toHaveLength(25);   // 24 avec chaud15, l'effet de serre, née la même nuit ; 25 avec chou13, les ions H⁺ et HO⁻ (15 décembre 2026)
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(10);
     expect(notionsNonCouvertes(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     expect(trousDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     // De 20 à 20 000 hertz : les infrasons et les ultrasons, rangés en seconde, demandés en 3e.
     expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["tambour7"]);
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)).toHaveLength(23);
+    expect(notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)).toHaveLength(24);   // 23, puis ions-h-ho (15 décembre 2026)
     for (const n of notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 

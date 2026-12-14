@@ -22,8 +22,9 @@
   demandé en 3e, n'avait ni notion ni étape : l'écriture de ce parcours les a fait naître la même
   nuit (effet-de-serre, chaud15 « Les gaz qui tiennent chaud »).
 
-  CE QUE LA CARTE N'A PAS : les ions H⁺ et HO⁻ n'ont pas de notion du collège (la carte range les
-  ions en seconde) : le pH les porte.
+  CE QUE LA CARTE N'AVAIT PAS : les ions H⁺ et HO⁻ n'avaient pas de notion du collège (la carte
+  rangeait les ions en seconde) : le 15 décembre 2026, la notion ions-h-ho (C4) est née avec son
+  étape, chou13 « Le compte des ions », au bout du « Chou rouge ». Rien ne manque à la 3e.
 
   Logique pure : des listes, et c'est tout.
 */
@@ -36,7 +37,7 @@ export const TROISIEME_PHYSIQUE_CHIMIE = {
   notions: [
     // Organisation et transformations de la matière
     "atome-presque-vide", "numero-atomique", "elements-predits", "nucleosynthese",
-    "ph", "dilution-ph", "neutralisation", "acide-attaque-metal", "test-de-flamme",
+    "ph", "ions-h-ho", "dilution-ph", "neutralisation", "acide-attaque-metal", "test-de-flamme",
     "metal-chasse-metal", "classement-des-metaux", "corrosion", "pile-chimie",
     // Mouvement et interactions
     "orbite-chute", "gravitation-universelle",
@@ -56,8 +57,8 @@ export const TROISIEME_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "Acides, bases et pH",
-      programme: "Organisation et transformations de la matière : le caractère acide ou basique d'une solution, la mesure du pH, la dilution, la réaction d'un acide sur un métal ; des tests caractéristiques",
-      etapes: ["chou3", "chou4", "chou5", "chou6", "tableau6"],
+      programme: "Organisation et transformations de la matière : le caractère acide ou basique d'une solution, la mesure du pH, les ions H⁺ et HO⁻, la dilution, la réaction d'un acide sur un métal ; des tests caractéristiques",
+      etapes: ["chou3", "chou13", "chou4", "chou5", "chou6", "tableau6"],
       histoire: "En 1909, au laboratoire de la brasserie Carlsberg à Copenhague, le chimiste danois Søren Sørensen invente le pH : une échelle qui compte en puissances de dix l'acidité d'une solution, pour ses études sur les enzymes.",
       refs: ["Harry Potter (les potions qui changent de couleur : un indicateur coloré, comme le jus de chou rouge)"],
     },

@@ -23,6 +23,9 @@
   Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
   d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
     sondage10 « Les notes qui pèsent plus » : la moyenne pondérée, la linéarité de la moyenne.
+  Et une étape du collège (15 décembre 2026), au bout de l'île, en dessins et tableau, le dernier manque du
+  parcours de 3e en maths :
+    sondage11 « Des classes de même largeur » : l'histogramme, des classes de même amplitude.
 
   Le fil de l'île : un groupe, des nombres, et un seul nombre ou un seul dessin pour le
   raconter. On compte d'abord, on résume ensuite, et on apprend à se méfier du résumé.
@@ -223,6 +226,21 @@ function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
+}
+
+// sondage11 « Des classes de même largeur » (15 décembre 2026 : l'histogramme, en 3e). Trente tailles d'élèves, en cm ;
+// rangées par classes de 5 cm, de 145 à 175 : 2, 5, 8, 9, 4, 2 ; par classes de 10 cm, de 140 à 180 : 2, 13, 13, 2.
+const TRENTE_TAILLES = [163, 153, 160, 174, 155, 171, 156, 148, 158, 156, 169, 163, 168, 159, 164, 166, 162, 154, 160, 167, 161, 157, 151, 161, 150, 149, 162, 158, 152, 157];
+const LES_TRENTE_TAILLES = [0, 10, 20].map((debut, rang) => `<text x="160" y="${32 + 30 * rang}" text-anchor="middle">${TRENTE_TAILLES.slice(debut, debut + 10).join("   ")}</text>`).join("")
+  + `<text class="petit doux" x="160" y="112" text-anchor="middle">trente tailles, en cm</text>`;
+// Un histogramme : des barres collées, de même largeur, de « depart » cm par pas de « pas » cm ; 240 pixels pour 30 ou
+// 40 cm, 8 pixels par élève en hauteur.
+function histogramme(effectifs, depart, pas) {
+  const largeur = 240 / effectifs.length;
+  const barres = effectifs.map((n, k) => `<rect class="bleu" x="${40 + largeur * k}" y="${150 - 8 * n}" width="${largeur}" height="${8 * n}"/>`
+    + `<text class="petit" x="${40 + largeur * (k + 0.5)}" y="${144 - 8 * n}" text-anchor="middle">${n}</text>`).join("");
+  const bornes = effectifs.map((_, k) => k).concat(effectifs.length).map((k) => `<text class="petit" x="${40 + largeur * k}" y="168" text-anchor="middle">${depart + pas * k}</text>`).join("");
+  return barres + `<path class="t" d="M30 150H290"/>` + bornes + `<text class="petit doux" x="160" y="188" text-anchor="middle">taille en cm, par classes de ${pas} cm</text>`;
 }
 
 export const ETAPES = {
@@ -1074,6 +1092,116 @@ export const ETAPES = {
       { mot: "La moyenne pondérée", texte: "Chaque valeur compte autant de fois que son coefficient ; on divise par la somme des coefficients." },
       { mot: "Le coefficient", texte: "Le poids d'une valeur : avec le coefficient 2, elle compte comme deux valeurs égales." },
       { mot: "La linéarité", texte: "Ajouter un même nombre à toutes les valeurs l'ajoute à la moyenne ; les multiplier toutes la multiplie." },
+    ],
+  },
+  sondage11: {
+    accroche: [
+      "On a mesuré les trente élèves de deux classes de 3e, au centimètre près.",
+      "Presque toutes les tailles sont différentes : un diagramme en bâtons aurait trente bâtons hauts de 1 ou 2.",
+      "Comment voir d'un coup d'œil où se trouvent la plupart des élèves ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 124],
+      alt: "Trente tailles d'élèves en centimètres, sur trois lignes, entre 148 et 174 : 163, 153, 160, 174, 155, 171, et ainsi de suite.",
+      svg: LES_TRENTE_TAILLES,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un bâton par taille, de 148 à 174" },
+        { id: "b", texte: "Regrouper les tailles en classes de même largeur" },
+        { id: "c", texte: "Ne garder que la moyenne" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Vingt-sept bâtons, presque tous hauts de 1 : on ne voit rien. Il faut regrouper les tailles voisines en classes de même largeur, de 5 cm par exemple, et compter les élèves de chaque classe.",
+        b: "Gagné. On range les tailles en classes de même largeur, de 145 à moins de 150, de 150 à moins de 155… On compte les élèves de chaque classe, et on dessine une barre par classe : un histogramme.",
+        c: "La moyenne dit où est le milieu, pas comment les tailles se répartissent : sont-elles serrées, éparpillées ? Pour le voir, on les range en classes de même largeur, et on compte.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger dans des classes",
+        figure: {
+          type: "tableau",
+          entetes: ["taille (cm)", "effectif"],
+          lignes: [["145 à moins de 150", "2"], ["150 à moins de 155", "5"], ["155 à moins de 160", "8"], ["160 à moins de 165", "9"], ["165 à moins de 170", "4"], ["170 à moins de 175", "2"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. De 145 à moins de 150 cm : 2 élèves ; de 150 à 155 : 5 ; de 155 à 160 : 8 ; de 160 à 165 : 9 ; de 165 à 170 : 4 ; de 170 à 175 : 2. En tout, 30.",
+        },
+        texte: "Six classes, toutes larges de 5 cm. Chaque taille va dans une seule classe : 160 cm va dans « 160 à moins de 165 », pas dans celle d'avant. L'effectif d'une classe, c'est le nombre d'élèves qui y tombent. Le total fait 30 : personne n'est oublié.",
+      },
+      {
+        bouton: "Dessiner l'histogramme",
+        figure: {
+          type: "dessin",
+          vue: [320, 200],
+          alt: "Un histogramme : six barres collées, de même largeur, de 145 à 175 cm. Leurs hauteurs : 2, 5, 8, 9, 4, 2. La plus haute est celle de 160 à 165 cm.",
+          svg: histogramme([2, 5, 8, 9, 4, 2], 145, 5),
+        },
+        texte: "Une barre par classe, collées les unes aux autres : les tailles se suivent sans trou. La hauteur d'une barre, c'est l'effectif. On voit d'un coup d'œil une bosse au milieu : la plupart des élèves mesurent de 155 à 165 cm, peu sont très petits ou très grands.",
+      },
+      {
+        bouton: "Changer la largeur des classes",
+        figure: {
+          type: "dessin",
+          vue: [320, 200],
+          alt: "Les mêmes trente tailles, par classes de 10 cm, de 140 à 180 : quatre barres collées, de hauteurs 2, 13, 13, 2.",
+          svg: histogramme([2, 13, 13, 2], 140, 10),
+        },
+        texte: "Les mêmes tailles, par classes de 10 cm : quatre barres, la bosse se voit encore, mais plus grossièrement. Par classes de 1 cm, on aurait vingt-sept barres maigres. On choisit la largeur ; mais toutes les classes ont la même, sinon les hauteurs ne se comparent plus.",
+      },
+    ],
+    aRefaire: "Avec une règle, mesure la longueur de la main de dix personnes, du poignet au bout du majeur, au millimètre. Range-les en classes de 1 cm (de 16 à moins de 17 cm, et ainsi de suite) et dessine l'histogramme : des barres collées, de même largeur.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "D'après le tableau des classes de 5 cm, combien d'élèves mesurent de 155 cm à moins de 165 cm ?",
+        attendu: 17,
+        unite: "élèves",
+        reussi: "Oui : deux classes, 8 + 9 = 17 élèves, plus de la moitié des trente. C'est la bosse de l'histogramme.",
+        rate: "De 155 à moins de 165, il y a deux classes de 5 cm : additionne leurs effectifs.",
+        indices: {
+          "8": "C'est la classe de 155 à moins de 160. Celle de 160 à moins de 165 compte aussi : 8 + 9.",
+          "9": "C'est la classe de 160 à moins de 165. Celle de 155 à moins de 160 compte aussi : 8 + 9.",
+          "21": "Tu as ajouté la classe de 165 à 170. On s'arrête à moins de 165 : 8 + 9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Mia mesure exactement 160 cm. Dans quelle classe la range-t-on ?",
+        reponses: [
+          { id: "a", texte: "155 à moins de 160" },
+          { id: "b", texte: "160 à moins de 165" },
+          { id: "c", texte: "Dans les deux, puisqu'elle est sur la limite" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "« Moins de 160 » exclut 160 : Mia n'y entre pas. Elle va dans la classe qui commence à 160, « 160 à moins de 165 ».",
+          b: "Oui. Une classe garde sa borne de gauche et laisse celle de droite à la suivante : 160 va dans « 160 à moins de 165 ». Chaque élève n'est compté qu'une fois.",
+          c: "Elle serait comptée deux fois, et le total ne ferait plus 30. Chaque taille va dans une seule classe : celle qui commence à 160.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Noé range les mêmes tailles en trois classes : 145 à 155 (7 élèves), 155 à 170 (21 élèves), 170 à 175 (2). Sa barre du milieu est trois fois plus haute que la première. Les tailles y sont-elles trois fois plus fréquentes ?",
+        reponses: [
+          { id: "a", texte: "Oui : 21, c'est trois fois 7" },
+          { id: "b", texte: "Non : sa classe du milieu est plus large" },
+          { id: "c", texte: "Non : il fallait ranger les élèves par ordre alphabétique" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Sa classe du milieu fait 15 cm, la première 10 : elle ramasse plus d'élèves parce qu'elle est plus large. Par centimètre : 21 ÷ 15 = 1,4 contre 7 ÷ 10 = 0,7. Deux fois plus, pas trois.",
+          b: "Oui. 15 cm contre 10 : la barre du milieu ramasse plus parce qu'elle est plus large. Par centimètre, 1,4 contre 0,7 : deux fois plus, pas trois. C'est pourquoi on prend des classes de même largeur.",
+          c: "L'ordre des noms ne dit rien des tailles. Le problème est ailleurs : sa classe du milieu fait 15 cm, la première 10. Plus large, elle ramasse plus d'élèves : les hauteurs ne se comparent plus.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une classe", texte: "Un intervalle de valeurs, comme « 160 à moins de 165 cm ». Il garde sa borne de gauche et laisse celle de droite à la classe suivante." },
+      { mot: "L'effectif", texte: "Le nombre de valeurs qui tombent dans une classe : 9 élèves mesurent de 160 à moins de 165 cm." },
+      { mot: "L'histogramme", texte: "Une barre par classe, collées les unes aux autres, haute de l'effectif. Avec des classes de même largeur, on compare les hauteurs d'un coup d'œil." },
     ],
   },
 };

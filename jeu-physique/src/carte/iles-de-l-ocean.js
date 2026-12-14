@@ -102,7 +102,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le sondage",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*DDD*",   // sondage11 (15 décembre 2026, la 3e) : l'île ne grandit pas
     sol: "herbe",
     graine: 109,
     arbres: ["arbre", "conifere"],
@@ -453,7 +453,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chou rouge",
     couleur: "#8e3fb5",
     couleurDuTexte: "#6f2d90",
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*",   // chou12 (15 décembre 2026, la 6e)
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*GDGD*",   // chou12 (15 décembre 2026, la 6e), puis chou13 (la 3e) : l'île ne grandit pas
     sol: "prairie",
     graine: 179,
     arbres: ["arbre", "saule"],

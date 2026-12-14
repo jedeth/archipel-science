@@ -90,6 +90,7 @@ export const MATERIEL = {
   chou5: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
   chou6: { objets: ["oeuf", "verre", "vinaigre", "cuillere", "craie"], adulte: false },
   chou12: { objets: ["produits-menagers", "feuille", "crayon"], adulte: "les produits ménagers, qu'on lit sans les ouvrir" },   // 15 décembre 2026
+  chou13: { objets: ["papier-ph", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: false },   // 15 décembre 2026
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
   chute2: { objets: ["craie", "quelqu-un"], adulte: false, cadre: "dehors" },
   chute3: { objets: ["feuille", "gros-livre"], adulte: false },
@@ -271,6 +272,7 @@ export const MATERIEL = {
   sondage6: { objets: ["deux-des", "feuille", "crayon"], adulte: false },
   sondage7: { objets: ["pots-de-yaourt", "terre", "riz-ou-lentilles"], adulte: false, cadre: "une semaine" },
   sondage9: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
+  sondage11: { objets: ["regle", "feuille", "crayon"], adulte: false, cadre: "dix personnes à mesurer" },   // 15 décembre 2026
   tableau1: { objets: ["sel"], adulte: false, cadre: "dehors, dans un grand espace" },
   tableau2: { objets: ["boutons", "pates-crues"], adulte: false },
   tableau3: { objets: ["feuille", "ciseaux", "crayon"], adulte: false },

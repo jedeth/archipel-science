@@ -19,6 +19,8 @@ export const RESUMES = {
   chou6: "Un œuf oublié dans un verre de vinaigre. Des bulles couvrent sa coquille et, quelques jours plus tard, elle a disparu. Qu'est-ce qui l'a rongée, et d'où sortent ces bulles ? Recommence avec un morceau de craie.",
   // Étape 12, « Les losanges rouges » (collège, 15 décembre 2026, au matin : la 6e)
   chou12: "Sous l'évier, de l'eau de Javel et un détartrant. Sur chaque bouteille, un losange au bord rouge et un dessin noir. Que disent ces dessins ? Et pourquoi ne faut-il jamais verser deux produits ensemble ?",
+  // Étape 13, « Le compte des ions » (collège, 15 décembre 2026 : les ions H⁺ et HO⁻, en 3e)
+  chou13: "Le citron, le vinaigre et le soda sont acides ; le savon et la lessive, basiques. Au fond de l'eau, des ions nagent, H⁺ et HO⁻. Lequel des deux décide du pH ?",
 };
 export const PICTOS = {
   // Un verre de jus, et la goutte qui va y tomber.
@@ -35,4 +37,6 @@ export const PICTOS = {
   chou6: '<path class="c" d="M4 4h16l-1.5 18h-13Z"/><ellipse class="c" cx="12" cy="15" rx="4.5" ry="5.5"/><circle class="t" cx="7" cy="10" r="1"/><circle class="t" cx="17" cy="9" r="1"/><circle class="t" cx="16.8" cy="14" r="1"/>',
   // Un losange au bord rouge, et son point d'exclamation.
   chou12: '<path class="p" d="M12 1.5L22.5 12L12 22.5L1.5 12Z"/><path class="c" d="M12 4.6L19.4 12L12 19.4L4.6 12Z"/><path class="t" d="M12 7.5v6"/><circle class="e" cx="12" cy="16.3" r="1.2"/>',
+  // Un bécher, et des ions H⁺ (pleins) plus nombreux que les HO⁻ (creux).
+  chou13: '<path class="t" d="M5 3v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3"/><circle class="p" cx="9" cy="10" r="1.6"/><circle class="p" cx="14" cy="9" r="1.6"/><circle class="p" cx="11" cy="15" r="1.6"/><circle class="p" cx="15.5" cy="15" r="1.6"/><circle class="c" cx="8.5" cy="17" r="1.6"/>',
 };

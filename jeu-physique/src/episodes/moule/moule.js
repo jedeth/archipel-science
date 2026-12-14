@@ -78,6 +78,7 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "ciel14", "tri15", "chou12",   // la 6e en physique-chimie (15 décembre 2026, au matin)
   "chaud16", "tambour8",   // les deux derniers manques de la 6e en physique-chimie (15 décembre 2026, au matin)
   "balance12",   // la notion d'identité, le dernier manque de la 4e (15 décembre 2026)
+  "sondage11", "chou13",   // les deux derniers manques de la 3e, l'histogramme et les ions (15 décembre 2026)
   // 14 décembre 2026 : les étapes des Formes qui manquaient au parcours de 4e.
   "compas7", "compas8", "compas9", "plein7", "plein9",
   // 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, au bout de leur île, pour le

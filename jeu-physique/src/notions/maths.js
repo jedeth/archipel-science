@@ -299,6 +299,9 @@ export const MATHS = [
   ["mediane", "La médiane : celui du milieu", "statistiques", "C4", ["recueillir-donnees"]],
   ["moyenne-ou-mediane", "Moyenne ou médiane : le milliardaire entre dans le café", "statistiques", "C4", ["moyenne", "mediane"]],
   ["lire-un-graphique", "Lire un graphique avec méfiance", "statistiques", "C3", ["recueillir-donnees"]],
+  ["histogramme", "L'histogramme : des classes de même largeur, des barres collées", "statistiques", "C4", ["recueillir-donnees", "lire-un-graphique"]],
+  //   objet · repères de 3e : regrouper des données en classes de même amplitude, lire et construire
+  //   un histogramme. Le dernier manque du parcours de 3e en maths, né le 15/12/2026 avec son étape (sondage11).
   ["dispersion", "Étendue, quartiles, écart-type : serrés ou éparpillés", "statistiques", "2de", ["mediane"]],
   ["fluctuation-echantillonnage", "La fluctuation d'échantillonnage : cent pièces, cent résultats", "statistiques", "2de", ["frequences-stabilisation", "dispersion"]],
   ["correlation-causalite", "Une corrélation n'est pas une cause", "statistiques", "2de", ["lire-un-graphique"]],

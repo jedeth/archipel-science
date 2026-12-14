@@ -261,6 +261,7 @@ export const ETAPES = {
   sondage8: ["echantillon-marge-erreur"],
   sondage9: ["fluctuation-echantillonnage", "frequences-stabilisation"],
   sondage10: ["moyenne-ponderee", "moyenne"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  sondage11: ["histogramme", "recueillir-donnees"],   // le 15 décembre 2026 (la 3e : l'histogramme)
 
   // ---- Les escaliers
   escaliers1: ["regle-d-une-suite"],
@@ -462,6 +463,7 @@ export const ETAPES = {
   chou10: ["titrage-ph-metrique"],
   chou11: ["solution-tampon"],
   chou12: ["pictogrammes-de-danger", "acide-ou-basique"],   // le 15 décembre 2026, au matin (la 6e)
+  chou13: ["ions-h-ho", "ph", "neutralisation"],   // le 15 décembre 2026 (la 3e : les ions H⁺ et HO⁻)
 
   // ---- Vite ou jamais
   vite1: ["facteurs-cinetiques"],

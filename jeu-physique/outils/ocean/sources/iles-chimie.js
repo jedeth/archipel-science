@@ -92,7 +92,8 @@ const CHIMIE = {
     fais: ["atelier", "Un atelier de potions, cousin du laboratoire déjà en ligne. Les premières étapes se refont dans une vraie cuisine."],
     etapes: [["La potion qui change de couleur", "un indicateur coloré", "P"], ["Le citron et le savon", "acide ou basique : trier la cuisine", "P"], ["L'échelle de 0 à 14", "le pH", "C"], ["Diluer ne suffit pas", "diluer rapproche de 7, sans jamais le traverser", "C"],
       ["Le duel", "un acide et une base se neutralisent", "C"], ["L'acide qui ronge", "un acide attaque un métal ou le calcaire", "C"], ["Dix fois plus à chaque marche", "le pH est un logarithme", "L"], ["Le couple", "l'acide, sa base, et le proton qu'ils s'échangent", "L"],
-      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"], ["Les losanges rouges", "les pictogrammes de danger, les produits ménagers", "C"]],
+      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"], ["Les losanges rouges", "les pictogrammes de danger, les produits ménagers", "C"],
+      ["Le compte des ions", "les ions H⁺ et HO⁻ : acide ou basique", "C"]],
     cartes: [
       { t: "La potion qui change de couleur", c: "Reconnaître un acide et une base",
         f: verre(36, 46, 64, 104, 72, "#e85d8a") + verre(128, 46, 64, 104, 72, "#8e3fb5") + verre(220, 46, 64, 104, 72, "#2a9d8f") + T(68, 176, "citron", "s") + T(160, 176, "rien", "s") + T(252, 176, "savon", "s") + T(160, 28, "le même jus de chou", "s"),
