@@ -7,7 +7,8 @@
   arrivant sur l'étape.
 
   Une entrée par étape qui porte un « aRefaire » (98 au 4 décembre 2026, dont 14 avec un
-  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 113 le 7) :
+  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 113 le 7 ; 198
+  le 14 décembre 2026, avec les quatre étapes du collège de l'archipel des Formes) :
     objets   les clés d'objets.js, dans l'ordre où on les prend ; vide si l'expérience ne
              demande rien qu'on ne porte sur soi ;
     adulte   false, ou la raison en deux mots (« les ciseaux », « l'eau très chaude ») ;
@@ -104,6 +105,7 @@ export const MATERIEL = {
   compas4: { objets: ["compas", "feuille"], adulte: false },
   compas5: { objets: ["feuille", "ciseaux", "feutres"], adulte: "les ciseaux" },
   compas6: { objets: ["spaghettis", "regle"], adulte: false },
+  compas10: { objets: ["compas", "regle", "feuille", "crayon"], adulte: false },
   compas12: { objets: ["lampe-de-poche", "crayon"], adulte: false, cadre: "le soir" },
   des1: { objets: ["boutons", "sac-opaque"], adulte: false },
   des2: { objets: ["de", "feuille", "crayon"], adulte: false },
@@ -197,6 +199,9 @@ export const MATERIEL = {
   sondage9: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
   tresor1: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },
   tresor2: { objets: ["cour-carrelee", "quelqu-un"], adulte: false },
+  tresor4: { objets: ["feuille-a-carreaux", "feutres"], adulte: false },
+  tresor5: { objets: ["feuille-a-carreaux", "crayon", "ficelle"], adulte: false },
+  tresor6: { objets: ["planche", "regle"], adulte: false },
   tresor7: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
   tresor11: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
   tresor12: { objets: ["feuille-a-carreaux", "crayon"], adulte: false },

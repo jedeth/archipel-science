@@ -50,6 +50,9 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // Le 14 décembre 2026, six étapes du collège qui manquaient au parcours de maths de seconde :
 // python2 à python6 (des dessins de code, et deux modes neufs du monde du python, « condition »
 // et « tortue ») et robot8 (des dessins seulement : le monde de la logique est gelé).
+// Le 14 décembre 2026, les quatre étapes des Formes qui manquaient au parcours de maths de
+// seconde : tresor4, tresor5 et tresor6 (« La carte au trésor »), et compas10 (« Règle et
+// compas »), jouées dans l'atelier du repère.
 export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
   "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
   "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
@@ -61,7 +64,8 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "racine5", "racine6", "racine7", "racine8",
   "balance3", "balance4", "balance5", "balance6", "balance7",
   "sondage6", "sondage7", "roue1",
-  "python2", "python3", "python4", "python5", "python6", "robot8"];
+  "python2", "python3", "python4", "python5", "python6", "robot8",
+  "tresor4", "tresor5", "tresor6", "compas10"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
