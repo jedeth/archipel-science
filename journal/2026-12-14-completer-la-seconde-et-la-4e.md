@@ -59,6 +59,38 @@ Méthode : un dossier de travail par groupe d'îles, un rédacteur par groupe (d
 la leçon du 04/12 sur la limite d'usage), une relecture et l'intégration par Claude Code, les
 essais au vert à chaque commit.
 
+## La 4e : l'audit et les deux parcours (14/12, commit 68a9157)
+
+- **Le programme qui s'applique** : en 2026-2027, la 4e suit encore les programmes du cycle 4 de
+  2020 (BO n° 31 du 30/07/2020). En maths, les repères annuels de 2019 (BOEN n° 22 du 29/05/2019)
+  disent ce qui est en 4e ; le nouveau programme de maths du cycle 4 (BO n° 10 du 05/03/2026)
+  n'arrive en 4e qu'à la rentrée 2027. En physique-chimie, pas de repères annuels officiels : le
+  partage 5e, 4e, 3e suit l'outil de planification de l'académie de Bordeaux (2020), une
+  proposition. **Pourquoi** : c'est ce que Saul a en classe cette année ; à relire en 2027.
+- **Deux parcours de 4e** : `src/parcours/quatrieme-maths.js` (14 chapitres, 54 étapes du
+  collège sur 15 îles, 6 routes) et `quatrieme-physique-chimie.js` (10 chapitres, 33 étapes sur
+  15 îles, 6 routes), chaque chapitre avec son anecdote datée et ses refs, comme en seconde. Ils
+  apparaissent sur la page des chapitres, après ceux de seconde.
+- **La promesse d'une année du collège est écrite à la main** : la carte des notions range le
+  collège par cycle (C4 = 5e, 4e et 3e), pas par année. Un parcours de 4e porte donc sa liste
+  « notions » (45 en maths, 31 en physique-chimie), lue par `notionsPromises` ; les parcours de
+  seconde gardent la règle de leur cycle. **Pourquoi** : sans liste, la promesse d'un parcours de
+  4e serait vide (aucune notion n'a le cycle « 4e ») ; donner un cycle par année aux notions du
+  collège aurait touché toute la carte.
+- **Une étape du lycée dans le parcours de 4e** : circuit12 (les lois des nœuds et des mailles),
+  parce que le programme de 4e demande déjà l'additivité des tensions et des intensités.
+- **Ce que la carte n'avait pas du tout** (ni notion ni étape), et ce qui est fait :
+  - trois étapes neuves en maths, au bout d'îles existantes : geants9 (les préfixes, de nano à
+    giga), des12 (l'événement contraire), compas13 (les cas d'égalité des triangles) ;
+  - trois en physique-chimie : tri12 (les tests du dioxygène, du dioxyde de carbone et de l'eau :
+    le talon `tests-chimiques` reçoit son étape), ciel12 (l'année-lumière), chaud14 (les formes
+    de l'énergie et leurs conversions, et le dispositif qui rejette du dioxyde de carbone) ;
+  - « Représenter l'espace » (le repérage dans un pavé droit, le patron et la perspective d'une
+    pyramide ou d'un cône, puis en 3e les sections et les vues) n'a pas d'île : c'est l'île qui
+    manque, à faire ;
+  - la notion d'identité (calcul littéral de 4e) reste sans étape : elle vivrait sur l'île des
+    parenthèses, une des premières îles, qui ne se joue pas par le moule.
+
 ## Questions ouvertes
 
 - Relire et essayer ce que le chantier produit, puis décider de la fusion et de la mise en
@@ -66,4 +98,8 @@ essais au vert à chaque commit.
 
 ## Suite
 
-- Les rédacteurs de l'étape 1 (Les Formes ; Le sondage et La grande roue ; Le python et Le robot).
+- Les rédacteurs de l'étape 1 (Les Formes ; Le sondage et La grande roue ; Le python et Le robot)
+  et celui des cartes des lots 4 et 6.
+- Les rédacteurs des six étapes neuves de 4e (branches `etapes-4e-maths`, `etapes-4e-pc`).
+- Puis : l'île de l'espace ; les fiches du collège que traversent les parcours de 4e ; les fiches
+  de physique-chimie de seconde.
