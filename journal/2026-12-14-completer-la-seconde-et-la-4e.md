@@ -228,7 +228,7 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
   le carbone et le silicium « partagent plutôt » ; H⁺ sans modèle ; les parts et demi-vies des
   isotopes arrondies (C14 : 5 730 ans ; Cl36 : 300 000 ans) ; « à refaire » de tableau10 : des pièces
   sur la balance de la cuisine (tableau2 a déjà le noyau en boutons et pâtes). — à relire.
-- La mole, douzaine2 (le paquet géant), douzaine3 (la masse molaire), douzaine4 (la concentration
+- `b580db2` : la mole, douzaine2 (le paquet géant), douzaine3 (la masse molaire), douzaine4 (la concentration
   en mol/L), douzaine5 (ajuster une équation), douzaine6 (le réactif limitant), douzaine9 (la gamme
   de teintes) : un monde neuf, `mole.js`, six modes. Le résumé de douzaine2 accordé à sa fiche (« combien
   de molécules bois-tu dans un verre ? » au lieu de la mole de gorgées, que la fiche ne traite pas).
@@ -237,3 +237,37 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
   dit) ; l'équation s'écrit avec « donne », la flèche est seulement dessinée ; « à refaire » de
   douzaine6 avec un adulte (bicarbonate et vinaigre, au-dessus de l'évier), les autres à la cuisine
   sans produit. — à relire.
+
+## L'espace de 4e : une île neuve, « La maquette » (14/12, la nuit)
+
+L'audit disait : le repérage dans un pavé droit, le patron et la perspective cavalière d'une
+pyramide ou d'un cône n'ont ni notion ni étape, et le chapitre « Représenter l'espace » du
+parcours de 4e attend les siennes. `e3fce33` les lui donne.
+
+- Six étapes : maquette1 « Le dé à plat » (le patron du cube et du pavé, du primaire), maquette2
+  « La boîte qui penche » (la perspective cavalière), maquette3 « La mouche dans la boîte » (se
+  repérer dans un pavé), maquette4 « Le cornet déplié » (le patron d'une pyramide et d'un cône),
+  maquette5 « Trancher le fromage » (les sections planes), maquette6 « Vu du ciel » (les vues d'un
+  solide). Six notions neuves, six cartes (`college-17.js`), six fiches dessinées, chacune avec son
+  « à refaire » sans adulte (carton, boîte à chaussures, compas, pâte à modeler, entonnoir).
+- Le parcours de 4e en maths a son quinzième chapitre, « Représenter l'espace » (maquette1 à 4) ;
+  anecdote : Dürer, l'« Instruction sur la mesure » de 1525, les premiers patrons imprimés.
+  Il ne manque plus à la 4e que la notion d'identité.
+- Comptes : 54 îles, 552 étapes, 322 cartes, 802 notions, 46 îles où l'on joue ; 3 742 essais
+  au vert, les six étapes passent `jouer_moule.py`.
+- Décisions de Claude Code, à relire par Jérôme :
+  - l'île est dans l'**archipel des Formes**, posée à la main sur sa carte (portrait et paysage),
+    à côté de « Règle et compas », du « Plein et le creux » et de « La carte au trésor », et pas
+    dans l'océan des îles neuves ; **pourquoi** : c'est de la géométrie, et les Formes ont leurs
+    dispositions écrites à la main ;
+  - maquette1 est du primaire (le patron du cube est au cycle 3) : sa carte la fait jouer d'office ;
+    maquette5 et maquette6 restent hors du chapitre du parcours : les repères de 4e ne nomment ni
+    les sections planes (de 3e) ni les vues d'un solide ;
+  - **pas d'atelier** pour l'île : des dessins calculés suffisent au collège ; un monde de l'espace
+    (tourner un solide) serait un chantier à lui ;
+  - la mouche est en (3 ; 1 ; 2) depuis le coin du fond : en (4 ; 3 ; 2), elle tombait sur une
+    arête dans le dessin.
+- Trouvé en passant, et pas réparé : `essais/jouer_ocean.py` casse dès sa première étape (il ne
+  trouve plus `header.barre h1`), avant tout compte ; ses comptes d'îles et de cartes sont accordés
+  quand même (85 prévues, 54, 54, 46 ; 322 cartes).
+
