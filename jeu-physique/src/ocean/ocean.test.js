@@ -91,7 +91,8 @@ describe("le catalogue", () => {
       // et compas10, dans l'ordre du sentier. Le même jour, deux étapes neuves de 4e, au bout de
       // leur île : geants9 (l'île entière se joue toujours) et compas13, après compas12.
       const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 9, racine: 9, parts: 8, compas: 6, plein: 6, tresor: 2 }[cle];
-      const ensuite = { compas: ["compas10", "compas12", "compas13"], tresor: ["tresor4", "tresor5", "tresor6", "tresor7", "tresor11", "tresor12"] }[cle] ?? [];
+      // Et, le 14 décembre 2026, pour la 4e, compas7, compas8, compas9, plein7 et plein9.
+      const ensuite = { compas: ["compas7", "compas8", "compas9", "compas10", "compas12", "compas13"], plein: ["plein7", "plein9"], tresor: ["tresor4", "tresor5", "tresor6", "tresor7", "tresor11", "tresor12"] }[cle] ?? [];
       const construites = [...Array.from({ length: duPrimaire }, (_, i) => cle + (i + 1)), ...ensuite];
       expect(etapesDeLIle(cle).filter((e) => e.construite).map((e) => e.nom), cle).toEqual(construites);
       expect(bilanDesIles([cle])).toMatchObject({ iles: 1, dansLeJeu: 1, construites: construites.length });
@@ -141,11 +142,11 @@ describe("les étapes", () => {
     expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 392, construites: 136, cartes: 222 });   // 198, puis des11, sondage9, python7 et python12, du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis la carte de des12 le même jour, puis les trois de college-16.js. « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus, puis circuit12, de seconde, le même jour
   });
 
-  it("compte 546 étapes sur les îles du jeu, dont 278 se jouent", () => {
+  it("compte 546 étapes sur les îles du jeu, dont 283 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 546, construites: 278, cartes: 316 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis geants9, des12 et compas13, puis tri12, ciel12 et chaud14 (14 décembre 2026) ; étapes : 540, puis les six étapes neuves de 4e ; cartes : 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis circuit12, de seconde, le même jour
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 546, construites: 283, cartes: 316 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis geants9, des12 et compas13, puis tri12, ciel12 et chaud14 (14 décembre 2026) ; étapes : 540, puis les six étapes neuves de 4e ; cartes : 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {

@@ -70,6 +70,7 @@ export const OBJETS = {
   "craie": ["une craie", "bureau"],
   "regle": ["une règle graduée", "bureau"],
   "regle-plate": ["une règle plate", "bureau"],
+  "papier-calque": ["du papier calque (ou une feuille très fine)", "bureau"],   // compas8 (14 décembre 2026)
   "compas": ["un compas", "bureau"],
   "ciseaux": ["des ciseaux", "bureau"],
   "ruban-adhesif": ["du ruban adhésif", "bureau"],
@@ -143,6 +144,7 @@ export const OBJETS = {
   "tapis-et-table": ["un tapis et une table lisse", "placard"],
   "piece-sombre": ["une pièce qu'on peut rendre sombre", "placard"],
   "jeu-de-societe": ["un jeu de société en cours", "jeux"],
+  "jeu-de-cartes": ["un jeu de cartes", "jeux"],   // compas7 (14 décembre 2026)
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

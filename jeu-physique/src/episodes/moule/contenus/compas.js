@@ -9,6 +9,11 @@
     compas5 « Les trois coins déchirés » : trouver la somme des angles d'un triangle ;
     compas6 « Trois baguettes »         : savoir si trois longueurs font un triangle.
 
+  Trois étapes du collège (14 décembre 2026), pour le parcours de 4e, en dessins et en quadrillages :
+    compas7 « Demi-tour »               : le symétrique d'un point par rapport à un centre ;
+    compas8 « Glisser, tourner »        : la translation et la rotation ;
+    compas9 « Le sol sans trou »        : le pavage, et le pentagone régulier qui n'y arrive pas.
+
   Une étape du collège (14 décembre 2026), qui manquait au parcours de maths de seconde :
     compas10 « Le cercle voit tout »    : le triangle rectangle et son cercle, la médiane.
   Sa scène est un dessin ; ses gestes se jouent dans l'atelier du repère (le mode « cercle »).
@@ -200,6 +205,94 @@ function baguettes(longueurs, alt) {
   return { type: "dessin", vue: [300, 108], alt, svg };
 }
 
+// ---- Étapes 7, 8 et 9 (14 décembre 2026, pour la 4e) : le demi-tour, glisser et tourner, le pavage ----
+
+// Un cœur de carte à jouer, la pointe en bas, centré sur [x, y], de demi-largeur « s ».
+function coeur([x, y], s, classe = "rouge") {
+  return `<path class="${classe}" d="M${x} ${dixieme(y + s)}L${x - s} ${y}A${s / 2} ${s / 2} 0 0 1 ${x} ${y}A${s / 2} ${s / 2} 0 0 1 ${x + s} ${y}Z"/>`;
+}
+
+// Le roi de cœur, debout sur la table : la carte, son coin du haut (un R et un cœur) et sa
+// couronne ; la moitié du bas est la même, tournée d'un demi-tour autour du centre de la carte.
+const CENTRE_DE_LA_CARTE = [70, 100];
+function roiDeCoeur() {
+  const [cx, cy] = CENTRE_DE_LA_CARTE;
+  const moitie = mot([34, 46], "R", "gras rouge") + coeur([34, 58], 6)
+    + `<polygon class="p" points="54,90 54,70 62,78 70,64 78,78 86,70 86,90"/>`;
+  return `<rect class="c" x="22" y="28" width="96" height="144" rx="8"/>` + moitie
+    + `<g transform="rotate(180 ${cx} ${cy})">${moitie}</g>` + trait([30, 118], [110, 82], "t fin");
+}
+
+// Une lettre écrite en grand, centrée sur [x, y] ; « retournee » : après un demi-tour autour de son centre.
+// Le jeu fixe la taille des textes (13 points) : on agrandit la lettre par une mise à l'échelle.
+function lettre([x, y], texte, retournee = false, classe = "gras") {
+  return `<g transform="translate(${x} ${y})${retournee ? " rotate(180)" : ""} scale(2.6)"><text class="${classe}" x="0" y="4.6" text-anchor="middle">${texte}</text></g>`;
+}
+
+// Le petit fanion de la frise : un mât de 4 carreaux et sa flamme, le pied en [x, y]. Rend les
+// formes d'une grille : la flamme (un polygone) et le mât (un segment).
+function fanion([x, y], classe = "p") {
+  return { flamme: { points: [[x, y + 4], [x + 2, y + 3], [x, y + 2]], classe }, mat: { de: [x, y], a: [x, y + 4], classe: "t-accent" } };
+}
+// Le point [x, y] tourné d'un quart de tour, dans le sens des aiguilles d'une montre, autour de [ox, oy].
+const quartDeTour = ([x, y], [ox, oy]) => [ox + (y - oy), oy - (x - ox)];
+// Le fanion tourné « quarts » fois d'un quart de tour autour de [ox, oy].
+function fanionTourne(pied, centre, quarts, classe = "p") {
+  const { flamme, mat } = fanion(pied, classe);
+  const tourner = (p) => { let q = p; for (let k = 0; k < quarts; k += 1) q = quartDeTour(q, centre); return q; };
+  return { flamme: { points: flamme.points.map(tourner), classe }, mat: { de: tourner(mat.de), a: tourner(mat.a), classe: "t-accent" } };
+}
+// Une grille de 12 carreaux sur 8, avec des fanions, d'autres segments et des points.
+function cour(fanions, { segments = [], points = [], alt }) {
+  return {
+    type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+    polygones: fanions.map((f) => f.flamme), segments: [...fanions.map((f) => f.mat), ...segments], points, alt,
+  };
+}
+const O_DU_MANEGE = [6, 3];
+const LE_FANION = fanion([2, 2]);
+
+// Des carreaux réguliers à « cotes » côtés, de côté « s », posés autour du point P : le premier a
+// un côté vers la droite, les suivants tournent chacun d'un coin. On suit le bord du carreau en
+// tournant à gauche de 360 ÷ cotes degrés à chaque coin.
+function carreauxAutour(P, cotes, nombre, s, classes) {
+  const coin = 180 - 360 / cotes;
+  let svg = "";
+  for (let j = 0; j < nombre; j += 1) {
+    const sommets = [P];
+    let direction = j * coin;
+    for (let i = 0; i < cotes - 1; i += 1) {
+      sommets.push(vers(sommets[sommets.length - 1], s, direction));
+      direction += 360 / cotes;
+    }
+    svg += `<polygon class="${classes[j % classes.length]}" points="${sommets.map((p) => p.join(",")).join(" ")}"/>`;
+  }
+  return svg;
+}
+
+// Un carrelage de triangles quelconques : le triangle ABC (A en bas à gauche, B à « b » à sa
+// droite, C en [cx, cy] de A), et son demi-tour autour du milieu de [BC], qui font un
+// parallélogramme ; les parallélogrammes glissent ensuite le long de AB et de AC.
+function carrelage([ax, ay], b, [cx, cy], rangees, colonnes, plus = "") {
+  let svg = "";
+  for (let j = 0; j < rangees; j += 1) {
+    for (let i = 0; i < colonnes; i += 1) {
+      const A = [dixieme(ax + i * b + j * cx), dixieme(ay - j * cy)];
+      const B = [dixieme(A[0] + b), A[1]];
+      const C = [dixieme(A[0] + cx), dixieme(A[1] - cy)];
+      const D = [dixieme(B[0] + cx), dixieme(B[1] - cy)];
+      svg += `<polygon class="${i === 0 && j === 0 ? "p" : "q"}" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`;
+      svg += `<polygon class="${i === 0 && j === 0 ? "rouge" : "c"}" points="${B.join(",")} ${D.join(",")} ${C.join(",")}"/>`;
+    }
+  }
+  return svg + plus;
+}
+
+// La maison du piège : un carré surmonté d'un toit en triangle, le coin du bas à gauche en [x, y].
+function maison([x, y], cote, toit, classe = "p") {
+  return `<polygon class="${classe}" points="${x},${y} ${x + cote},${y} ${x + cote},${y - cote} ${x + cote / 2},${y - cote - toit} ${x},${y - cote}"/>`;
+}
+
 // ---- Étape 10 : le cercle et ses promeneurs -----------------------------------------------
 // Un cercle de centre O_DU_CERCLE. Une place sur le cercle se dit par un angle, en degrés comme
 // sur un rapporteur : 0 à droite, 90 en haut, 180 à gauche.
@@ -261,7 +354,7 @@ function auTelephone(alt) {
     + mot([A[0], A[1] + 20], "A", "gras") + mot([B[0], B[1] + 20], "B", "gras") + mot([C[0], C[1] - 10], "C", "gras")
     + `<path class="t" d="M190 80q8 12 0 24M180 72q14 20 0 40"/>`
     + `<rect class="e" x="216" y="30" width="72" height="128" rx="12"/><rect class="c" x="224" y="44" width="56" height="96" rx="4"/>`
-    + `<text class="gras rouge" x="252" y="104" text-anchor="middle" font-size="34">?</text>`;
+    + `<g transform="translate(252 104) scale(2.6)"><text class="gras rouge" x="0" y="0" text-anchor="middle">?</text></g>`;
   return { type: "dessin", vue: [320, 180], alt, svg };
 }
 
@@ -1010,6 +1103,343 @@ export const ETAPES = {
       { mot: "Bout à bout", texte: "Mettre deux longueurs à la suite l'une de l'autre, c'est les additionner : 3 cm et 4 cm bout à bout font 7 cm." },
       { mot: "L'inégalité triangulaire", texte: "Un triangle ne se ferme que si son plus long côté est plus court que les deux autres mis bout à bout. Avec 3, 4 et 8, c'est raté." },
       { mot: "Quand ça tombe juste", texte: "Si les deux petits côtés font exactement la longueur du grand, ils se couchent sur lui : on obtient un trait, pas un triangle." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Le collège (14 décembre 2026), pour le parcours de 4e : « Les transformations ».
+  compas7: {
+    accroche: [
+      "Pose un roi de cœur sur la table, et fais-lui faire un demi-tour, en le pivotant autour de son centre.",
+      "Surprise : c'est toujours le roi de cœur, à l'endroit, comme si de rien n'était.",
+      "Et ces trois lettres : laquelle reste pareille après un demi-tour ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 200],
+      alt: "Un roi de cœur debout : sa moitié du bas est sa moitié du haut, la tête en bas. Une flèche courbe fait le demi-tour. À droite, trois grandes lettres : A, E et N.",
+      svg: roiDeCoeur() + `<path class="t t-accent" d="M126 56A52 52 0 0 1 126 144"/><path class="t t-accent" d="M118 138l8 6 3-10"/>`
+        + lettre([176, 96], "A") + lettre([224, 96], "E") + lettre([270, 96], "N") + mot([223, 160], "après un demi-tour ?", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le N" },
+        { id: "b", texte: "Le A, pareil à gauche et à droite" },
+        { id: "c", texte: "Le E, pareil en haut et en bas" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Tourne le N tête en bas : c'est encore un N. Pourtant, plié en deux, il ne se recouvre dans aucun sens. Le demi-tour et le pliage ne sont pas le même geste.",
+        b: "Le A se plie bien en deux, sa moitié gauche sur sa moitié droite. Mais après un demi-tour, il a la pointe en bas : ce n'est plus un A. Le N, lui, reste un N.",
+        c: "Le E se plie bien en deux, de haut en bas. Mais après un demi-tour, ses trois branches regardent à gauche : c'est son reflet, pas un E. Le N, lui, reste un N.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tourner les trois lettres",
+        figure: {
+          type: "dessin",
+          vue: [300, 200],
+          alt: "En haut, A, E et N. En dessous, les mêmes après un demi-tour : le A a la pointe en bas, le E regarde à gauche, le N est resté un N, entouré de rouge.",
+          svg: lettre([70, 50], "A") + lettre([150, 50], "E") + lettre([230, 50], "N")
+            + trait([70, 82], [70, 104], "t t-accent") + trait([150, 82], [150, 104], "t t-accent") + trait([230, 82], [230, 104], "t t-accent")
+            + lettre([70, 136], "A", true) + lettre([150, 136], "E", true) + lettre([230, 136], "N", true, "gras rouge")
+            + `<circle class="t t-rouge" cx="230" cy="136" r="30"/>` + mot([230, 188], "pareil", "petit rouge") + mot([110, 188], "changés", "petit doux"),
+        },
+        texte: "Après un demi-tour, le A a la pointe en bas, le E regarde à gauche, le N n'a pas bougé. Il a un centre de symétrie : le point autour duquel un demi-tour le laisse pareil, le milieu de son trait penché. Le roi de cœur en a un aussi, au milieu de la carte.",
+      },
+      {
+        bouton: "Construire le symétrique d'un point",
+        figure: {
+          type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+          segments: [{ de: [2, 6], a: [6, 4], classe: "t-accent" }, { de: [6, 4], a: [10, 2], classe: "t-rouge" }],
+          points: [{ x: 2, y: 6, texte: "A" }, { x: 6, y: 4, texte: "O" }, { x: 10, y: 2, texte: "A′", classe: "rouge" }],
+          alt: "Un quadrillage. Le point A, le point O, et le trait de A à O prolongé d'autant de l'autre côté, jusqu'au point A′, en rouge.",
+        },
+        texte: "Le demi-tour autour de O envoie le point A en A′. Pour le tracer, prolonge [AO] au-delà de O, d'autant : 4 carreaux vers la droite et 2 vers le bas, puis encore 4 et 2. O est le milieu de [AA′]. A′ est le symétrique de A par rapport à O.",
+      },
+      {
+        bouton: "Faire tourner un triangle",
+        figure: {
+          type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+          polygones: [{ points: [[1, 5], [4, 7], [4, 4]], classe: "q" }, { points: [[11, 3], [8, 1], [8, 4]], classe: "p" }],
+          segments: [{ de: [1, 5], a: [11, 3], classe: "d" }, { de: [4, 7], a: [8, 1], classe: "d" }],
+          points: [{ x: 6, y: 4, texte: "O", classe: "rouge" }, { x: 1, y: 5, texte: "A" }, { x: 4, y: 7, texte: "B" }, { x: 11, y: 3, texte: "A′" }, { x: 8, y: 1, texte: "B′" }],
+          alt: "Un triangle ABC en clair, et son symétrique A′B′C′ par rapport à O, plus foncé. Les pointillés de A à A′ et de B à B′ se croisent en O.",
+        },
+        texte: "Chaque sommet a son symétrique, et le triangle A′B′C′ est le triangle ABC après un demi-tour autour de O : tête en bas, mais de même forme et de même taille. Les longueurs et les angles ne changent pas, et [A′B′] est parallèle à [AB].",
+      },
+    ],
+    aRefaire: "Prends un jeu de cartes et trie-le : d'un côté les cartes qui restent les mêmes après un demi-tour sur la table, de l'autre celles qui changent. Regarde bien le milieu de chaque carte. Puis cherche, dans ton prénom, les lettres qui résistent au demi-tour.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Sur une règle, le point O est à la graduation 7 cm et le point A à 2 cm. À quelle graduation est le symétrique A′ de A par rapport à O ?",
+        figure: { type: "droite", de: 0, a: 14, pas: 1, etiquettes: 2, marques: [{ x: 2, texte: "A" }, { x: 7, texte: "O", classe: "rouge" }], alt: "Une règle graduée de 0 à 14 cm. Le point A est à 2 cm, le point O à 7 cm." },
+        attendu: 12,
+        unite: "cm",
+        reussi: "Oui : A est à 5 cm de O, à gauche ; A′ est à 5 cm de O, à droite, en 7 + 5 = 12. Et O est bien le milieu de [AA′] : (2 + 12) ÷ 2 = 7.",
+        rate: "Mesure OA, puis reporte cette longueur de l'autre côté de O.",
+        indices: {
+          "5": "5 cm, c'est la distance de A à O. A′ est à 5 cm de O, de l'autre côté : pars de 7, et avance de 5.",
+          "-2": "Tu as pris le symétrique par rapport au zéro de la règle. Ici, le centre est O, à 7 cm : A′ est à 5 cm à droite de O.",
+          "4.5": "4,5, c'est le milieu de [AO]. C'est O qui doit être le milieu de [AA′] : A′ est aussi loin de O que A, de l'autre côté.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les figures qui ont un centre de symétrie.",
+        elements: [
+          { id: "a", texte: "Un carré" },
+          { id: "b", texte: "Un triangle équilatéral" },
+          { id: "c", texte: "Un rectangle" },
+          { id: "d", texte: "Un trapèze isocèle" },
+          { id: "e", texte: "Un parallélogramme" },
+          { id: "f", texte: "Un cercle" },
+        ],
+        bonnes: ["a", "c", "e", "f"],
+        reussi: "Oui : le carré, le rectangle, le parallélogramme et le cercle retombent sur eux-mêmes après un demi-tour autour de leur centre. Le triangle équilatéral et le trapèze isocèle ont des axes, mais pas de centre de symétrie.",
+        rate: "Imagine chaque figure épinglée en son milieu, et fais-lui faire un demi-tour. Retombe-t-elle sur elle-même ? Avoir un axe ne suffit pas.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour tracer le symétrique d'une figure par rapport à un point O, ton voisin plie sa feuille le long d'une droite qui passe par O, et décalque. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui, puisque la droite passe par O" },
+          { id: "b", texte: "Oui : plier ou tourner, c'est pareil" },
+          { id: "c", texte: "Non : plier, ce n'est pas faire un demi-tour" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Plier le long d'une droite donne le reflet de la figure, comme dans un miroir : un N plié devient son reflet. Le demi-tour autour de O garde le N à l'endroit. En pliant, il faudrait plier deux fois, selon deux droites perpendiculaires en O.",
+          b: "Essaie avec un E. Plié de haut en bas, il reste un E ; tourné d'un demi-tour, il regarde à gauche. Plier et tourner ne donnent pas la même figure.",
+          c: "Oui. Le pliage donne le symétrique par rapport à une droite, un reflet de miroir. Le demi-tour autour de O, lui, ne retourne pas la figure. Deux pliages, le long de deux droites perpendiculaires en O, font un demi-tour.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le symétrique d'un point", texte: "Le symétrique de A par rapport au point O est le point A′ tel que O soit le milieu de [AA′] : à la même distance de O, de l'autre côté." },
+      { mot: "La symétrie centrale", texte: "Elle fait faire un demi-tour à toute la figure autour de O. Les longueurs et les angles ne changent pas, et chaque segment a une image parallèle." },
+      { mot: "Le centre de symétrie", texte: "Le point autour duquel un demi-tour laisse une figure pareille : le N, le roi de cœur, le rectangle, le cercle. Un axe ne suffit pas : le A en a un, et pas de centre." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  compas8: {
+    accroche: [
+      "Sur le mur de la cour, une frise : le même petit fanion, peint à la file. Au milieu de la cour, un manège.",
+      "Sur ce quadrillage, un fanion F, et sa jumelle F′, pareille mais posée ailleurs.",
+      "Quel geste pose le fanion F pile sur F′ ?",
+    ],
+    figure: cour([LE_FANION, fanionTourne([2, 2], O_DU_MANEGE, 1, "rouge")], {
+      points: [{ x: 2, y: 2, texte: "F" }, { x: 5, y: 7, texte: "F′", classe: "rouge" }, { x: 6, y: 3, texte: "O" }],
+      alt: "Un quadrillage. À gauche, un fanion debout, la flamme vers la droite : F. En haut à droite, le même fanion couché, la flamme vers le bas : F′. Un point O entre les deux.",
+    }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le faire glisser vers la droite" },
+        { id: "b", texte: "Le retourner, comme dans un miroir" },
+        { id: "c", texte: "Le faire tourner d'un quart de tour autour de O" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "En glissant, le fanion resterait debout, la flamme vers la droite. Or F′ est couché, la flamme vers le bas : il a tourné. Un quart de tour autour de O, dans le sens des aiguilles d'une montre, le pose pile dessus.",
+        b: "Retourné comme dans un miroir, le fanion aurait sa flamme vers la gauche. F′ n'est pas un reflet : il a tourné d'un quart de tour autour de O, dans le sens des aiguilles d'une montre.",
+        c: "Gagné. Un quart de tour autour de O, dans le sens des aiguilles d'une montre : le pied du mât, en (2 ; 2), arrive en (5 ; 7), et la flamme se retrouve vers le bas. O, lui, ne bouge pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire glisser la frise",
+        figure: cour([fanion([1, 2]), fanion([5, 2], "q"), fanion([9, 2], "q")], {
+          segments: [{ de: [1, 6], a: [5, 6], classe: "t-rouge", fleche: true }, { de: [3, 5], a: [7, 5], classe: "t-rouge", fleche: true }, { de: [1, 2], a: [5, 2], classe: "t-rouge", fleche: true }],
+          alt: "Trois fanions à la file, debout, la flamme vers la droite. Trois flèches rouges toutes pareilles, de 4 carreaux vers la droite, vont du premier fanion au deuxième.",
+        }),
+        texte: "Dans la frise, chaque point du fanion avance de la même flèche : 4 carreaux vers la droite. Rien ne tourne, rien ne se retourne. C'est une translation : toute la figure glisse d'un même vecteur, une flèche qui dit la direction, le sens et la longueur.",
+      },
+      {
+        bouton: "Faire tourner autour de O",
+        figure: cour([LE_FANION, fanionTourne([2, 2], O_DU_MANEGE, 1, "rouge")], {
+          segments: [{ de: [6, 3], a: [2, 2], classe: "t-bleu" }, { de: [6, 3], a: [5, 7], classe: "t-bleu" }],
+          points: [{ x: 6, y: 3, texte: "O", classe: "rouge" }],
+          alt: "Le fanion F et sa jumelle F′. Deux traits bleus partent de O : l'un vers le pied du mât de F, l'autre vers celui de F′. Ils font un angle droit.",
+        }),
+        texte: "Pour F′, un seul point ne bouge pas : le centre O. Tous les autres tournent autour de lui du même angle, ici 90°, un quart de tour, dans le sens des aiguilles d'une montre. Chacun reste à la même distance de O. C'est une rotation de centre O et d'angle 90°.",
+      },
+      {
+        bouton: "Faire tourner le manège",
+        figure: cour([0, 1, 2, 3].map((k) => fanionTourne([7, 4], [6, 4], k, k === 0 ? "p" : "q")), {
+          points: [{ x: 6, y: 4, texte: "O", classe: "rouge" }],
+          alt: "Quatre fanions autour du point O, comme les nacelles d'un manège : chacun est le précédent tourné d'un quart de tour autour de O.",
+        }),
+        texte: "Quatre quarts de tour autour de O, et le fanion revient à sa place. Deux quarts de tour font un demi-tour : la symétrie de centre O. Glisser ou tourner, la figure garde ses longueurs et ses angles : le mât mesure toujours 4 carreaux.",
+      },
+    ],
+    aRefaire: "Décalque un petit dessin sur du papier calque. Fais glisser le calque le long d'une règle : c'est une translation. Puis pique la pointe d'un compas sur un point du calque, et fais-le tourner : c'est une rotation. Quel point du dessin ne bouge pas ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une translation fait glisser le point A(1 ; 2) jusqu'en A′(5 ; 3). Le point B(2 ; 6) glisse de la même flèche jusqu'en B′. Quelle est l'abscisse de B′ ?",
+        attendu: 6,
+        reussi: "Oui : la flèche fait 4 carreaux vers la droite et 1 vers le haut. B(2 ; 6) arrive en B′(6 ; 7). Chaque point glisse exactement pareil.",
+        rate: "Lis la flèche sur A : de combien de carreaux avance-t-il vers la droite ? Fais avancer B d'autant.",
+        indices: {
+          "5": "5, c'est l'abscisse de A′. B glisse de la même flèche que A, 4 carreaux vers la droite, mais en partant de 2 : 2 + 4.",
+          "4": "4, c'est la longueur du glissement vers la droite. Pars de l'abscisse de B, 2, et ajoute ces 4 carreaux.",
+          "-2": "Tu as reculé au lieu d'avancer : A va de 1 à 5, vers la droite. B aussi : 2 + 4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Une figure tourne d'un quart de tour autour d'un point. Coche ce qui ne change pas.",
+        elements: [
+          { id: "a", texte: "Les longueurs de ses côtés" },
+          { id: "b", texte: "Sa place" },
+          { id: "c", texte: "Ses angles" },
+          { id: "d", texte: "La direction de ses côtés" },
+          { id: "e", texte: "Son aire" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : longueurs, angles et aire restent les mêmes. La place change, et la direction de chaque côté tourne d'un quart de tour, comme la flamme du fanion.",
+        rate: "La figure n'est ni étirée ni écrasée : seule sa position change. Mais un côté horizontal reste-t-il horizontal après un quart de tour ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le manège fait un quart de tour. Léa est assise tout près du centre, Malo tout au bord. Qui a parcouru le plus long chemin ?",
+        reponses: [
+          { id: "a", texte: "Personne : ils ont tourné du même quart de tour" },
+          { id: "b", texte: "Malo, au bord" },
+          { id: "c", texte: "Léa, près du centre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ils ont tourné du même angle, 90°, mais Malo parcourt le quart d'un grand cercle, Léa le quart d'un petit. Dans une rotation, l'angle est le même pour tous, pas le chemin.",
+          b: "Oui. Même angle pour tous, 90°, mais Malo est sur un plus grand cercle : son quart de tour est plus long. Dans une translation, au contraire, chaque point fait exactement le même chemin.",
+          c: "Léa tourne du même angle que Malo, sur un plus petit cercle : son chemin est plus court. Au centre même, on ne bougerait pas du tout : c'est le seul point fixe de la rotation.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La translation", texte: "Toute la figure glisse d'un même vecteur : chaque point fait le même chemin, dans la même direction et le même sens. Rien ne tourne." },
+      { mot: "La rotation", texte: "Toute la figure tourne d'un même angle autour d'un centre, le seul point qui ne bouge pas. La rotation d'un demi-tour, c'est la symétrie centrale." },
+      { mot: "Ce qui ne change pas", texte: "Glisser ou tourner, la figure garde ses longueurs, ses angles et son aire. Seules sa place et, si elle tourne, sa direction changent." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  compas9: {
+    accroche: [
+      "Tu carrelles le sol d'une salle avec un seul modèle de carreau, sans laisser de trou, sans qu'un carreau en chevauche un autre.",
+      "Avec des carrés, c'est facile. Tu as aussi des triangles équilatéraux, des pentagones et des hexagones réguliers.",
+      "Avec lequel est-ce impossible ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 200],
+      alt: "Un bout de sol carrelé de carrés. À côté, trois carreaux qui attendent : un triangle équilatéral, un pentagone régulier et un hexagone régulier.",
+      svg: [0, 1, 2].map((i) => [0, 1, 2].map((j) => `<rect class="${(i + j) % 2 === 0 ? "p" : "q"}" x="${14 + 36 * i}" y="${40 + 36 * j}" width="36" height="36"/>`).join("")).join("")
+        + carreauxAutour([136, 124], 3, 1, 40, ["c"]) + carreauxAutour([190, 124], 5, 1, 28, ["c"]) + carreauxAutour([248, 124], 6, 1, 22, ["c"])
+        + mot([210, 168], "lequel ne va pas ?", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le triangle équilatéral, trop pointu" },
+        { id: "b", texte: "Le pentagone régulier" },
+        { id: "c", texte: "L'hexagone régulier, qui a trop de côtés" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Pointu, mais ça marche : six triangles équilatéraux se rejoignent en un point, 6 × 60° = 360°, et le sol se couvre sans trou. C'est le pentagone régulier qui ne va pas.",
+        b: "Gagné. Ses coins mesurent 108° : trois coins font 324°, il reste un trou ; quatre font 432°, ils se chevauchent. Le pentagone régulier ne pave pas le sol.",
+        c: "Six côtés, mais ça marche : trois hexagones se rejoignent en un point, 3 × 120° = 360°, comme les cases d'une ruche. C'est le pentagone régulier qui ne va pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter les coins autour d'un point",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "Trois carrelages vus autour d'un point rouge : six triangles équilatéraux, quatre carrés, trois hexagones réguliers. Chaque fois, les coins font le tour complet.",
+          svg: carreauxAutour([56, 76], 3, 6, 40, ["p", "q"]) + carreauxAutour([160, 76], 4, 4, 40, ["p", "q"]) + carreauxAutour([264, 76], 6, 3, 30, ["p", "q", "c"])
+            + point([56, 76], "rouge") + point([160, 76], "rouge") + point([264, 76], "rouge")
+            + mot([56, 150], "6 × 60°", "petit") + mot([160, 150], "4 × 90°", "petit") + mot([264, 150], "3 × 120°", "petit"),
+        },
+        texte: "Autour de chaque point du carrelage, les coins des carreaux doivent faire juste un tour, 360°. Six triangles équilatéraux : 6 × 60° = 360°. Quatre carrés : 4 × 90°. Trois hexagones réguliers : 3 × 120°. Le compte tombe juste.",
+      },
+      {
+        bouton: "Essayer le pentagone",
+        figure: {
+          type: "dessin",
+          vue: [300, 180],
+          alt: "Trois pentagones réguliers posés autour d'un point. Entre le troisième et le premier, un trou en forme de coin, en rouge : 36°.",
+          svg: carreauxAutour([150, 100], 5, 3, 46, ["p", "q", "c"]) + secteur([150, 100], 40, 324, 360, "rouge") + point([150, 100], "e", 3)
+            + mot([206, 122], "36°", "gras rouge", "start"),
+        },
+        texte: "Un coin de pentagone régulier mesure 108°. Trois coins font 324° : il reste un trou de 36°. Un quatrième ne tient pas : 432°, il chevauche. Aucun nombre de pentagones ne fait 360° : le pentagone régulier ne pave pas le plan.",
+      },
+      {
+        bouton: "Paver avec n'importe quel triangle",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Un triangle quelconque, foncé, et en rouge son demi-tour autour du milieu d'un côté : ensemble, un parallélogramme. Des copies glissées couvrent le sol sans trou.",
+          svg: carrelage([14, 170], 70, [20, 46], 3, 3),
+        },
+        texte: "Prends un triangle quelconque. Fais-lui faire un demi-tour autour du milieu d'un de ses côtés : les deux font un parallélogramme. Fais glisser les parallélogrammes bout à bout : tout le sol est couvert. Autour de chaque point, chaque angle du triangle revient deux fois : 2 × 180° = 360°.",
+      },
+    ],
+    aRefaire: "Avec des ciseaux, découpe un triangle quelconque dans une feuille. Trace son contour sur une autre feuille, fais-lui faire un demi-tour autour du milieu d'un côté et trace encore, puis fais-le glisser et recommence. La feuille se remplit sans trou ni chevauchement.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un coin d'octogone régulier mesure 135°. Deux octogones réguliers se touchent par un côté. Autour de leur coin commun, combien de degrés reste-t-il pour faire juste un tour ?",
+        attendu: 90,
+        unite: "°",
+        reussi: "Oui : 360 − 2 × 135 = 90°, juste le coin d'un carré. Des octogones réguliers et des carrés pavent ensemble le sol : c'est un carrelage qu'on voit souvent.",
+        rate: "Le tour complet fait 360°. Ôte les deux coins d'octogone.",
+        indices: {
+          "225": "Tu n'as ôté qu'un coin d'octogone. Il y en a deux autour du point : 360 − 135 − 135.",
+          "270": "270°, c'est ce que prennent les deux coins d'octogone ensemble. Ôte-les du tour complet, 360°.",
+          "45": "180 − 135 = 45 : c'est un demi-tour, pas un tour. Autour d'un point, le tour complet fait 360°.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les carreaux qui, tous pareils, peuvent paver un sol.",
+        elements: [
+          { id: "a", texte: "Un triangle quelconque" },
+          { id: "b", texte: "Un pentagone régulier" },
+          { id: "c", texte: "Un quadrilatère quelconque" },
+          { id: "d", texte: "Un octogone régulier" },
+          { id: "e", texte: "Un hexagone régulier" },
+          { id: "f", texte: "Un disque" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : n'importe quel triangle, n'importe quel quadrilatère, et l'hexagone régulier. Le pentagone et l'octogone réguliers laissent des trous, et des disques en laissent entre eux.",
+        rate: "Autour d'un point, les coins doivent faire 360°. Et un disque n'a pas de coin : entre trois disques qui se touchent, que reste-t-il ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton carreau a la forme d'une petite maison : un carré surmonté d'un toit en triangle. C'est un pentagone, mais pas régulier. Peut-on paver le sol avec ?",
+        figure: { type: "dessin", vue: [240, 130], alt: "Un carreau en forme de maison : un carré, et un toit en triangle posé dessus. Il a cinq côtés.", svg: maison([90, 116], 60, 30) },
+        reponses: [
+          { id: "a", texte: "Oui : une maison sur deux tête en bas" },
+          { id: "b", texte: "Non : un pentagone ne pave jamais le sol" },
+          { id: "c", texte: "Non : ses coins ne sont pas tous égaux" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Pose les maisons côte à côte, puis une rangée tête en bas, décalée d'une demi-maison : chaque toit retourné se glisse juste dans le creux entre deux toits. Le pentagone régulier ne pave pas, d'autres pentagones si.",
+          b: "C'est le pentagone régulier qui ne pave pas, à cause de ses coins de 108°. Celui-ci a d'autres coins : une maison sur deux tête en bas, les toits s'emboîtent, et le sol se couvre.",
+          c: "Des coins tous égaux ne sont pas nécessaires : un triangle quelconque pave le sol. Ici, une maison sur deux tête en bas, les toits s'emboîtent : le sol se couvre sans trou.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un pavage", texte: "Des copies d'une même figure qui recouvrent tout le plan, sans trou ni chevauchement, posées par translations, rotations ou symétries." },
+      { mot: "Le tour complet", texte: "Autour de chaque point d'un pavage, les coins des carreaux font 360°. Six triangles équilatéraux, quatre carrés, trois hexagones réguliers : le compte tombe juste." },
+      { mot: "Le pentagone régulier", texte: "Ses coins mesurent 108° : trois font 324°, quatre font 432°, jamais 360°. Il ne pave pas le plan. D'autres pentagones, eux, y arrivent." },
     ],
   },
 

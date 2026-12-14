@@ -469,8 +469,9 @@ describe("l'archipel « Les Formes »", () => {
       // Depuis le 9 décembre 2026, la dernière étape de « Règle et compas » et de « La carte au trésor »,
       // de seconde, se joue aussi (à l'atelier du repère) ; celle de la troisième île attend encore.
       // Depuis le 14 décembre 2026, la dernière de « Règle et compas » est compas13, de 4e, qui se
-      // joue aussi ; compas12, de seconde, juste avant elle, se joue toujours.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas13", "tresor12"].includes(ligne.episodes.at(-1).id));
+      // joue aussi ; compas12, de seconde, juste avant elle, se joue toujours. Le même jour, plein9,
+      // la dernière du « Plein et le creux », de 4e, se joue : les trois îles finissent par une étape jouable.
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas13", "tresor12", "plein9"].includes(ligne.episodes.at(-1).id));
     }
     expect(estEnConstruction("compas12")).toBe(false);
   });
