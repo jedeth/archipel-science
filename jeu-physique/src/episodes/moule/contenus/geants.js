@@ -12,6 +12,9 @@
     geants6 « Empiler les exposants »     : calculer avec les puissances ;
     geants7 « Le nombre en valise »       : l'écriture scientifique ;
     geants8 « À la louche »               : estimer un ordre de grandeur.
+  Et une neuvième, du collège (14 décembre 2026), ajoutée au bout de l'île pour la 4e, jouée
+  dans le même atelier (son mode « prefixes ») :
+    geants9 « Du nano au giga »           : les préfixes de nano à giga.
 
   Le fil de l'île : multiplier encore et encore emmène très vite très loin. On le voit sur
   l'échiquier (on double), on apprend à l'écrire (le petit chiffre), on compte les zéros de
@@ -103,7 +106,7 @@ function milliard(alt) {
   };
 }
 
-// ---- L'atelier des puissances (geants5 à geants8) ----------------------------------------
+// ---- L'atelier des puissances (geants5 à geants9) ----------------------------------------
 // Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul : voir
 // src/ateliers/mondes/puissances.js (« monde: "puissances" »).
 function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
@@ -115,6 +118,30 @@ function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, a
 const PUISSANCES_DE_DEPART = { cle: "puissance", nom: "Au départ" };
 const GRANDEURS = { cle: "grandeur", nom: "Le nombre" };
 const BATTEMENTS = { cle: "battement", nom: "On compte" };
+
+// ---- La scène de geants9 : une bactérie et un virus, pas à la même échelle ----------------
+// La bactérie est un bâtonnet ; le virus, un rond hérissé de huit pointes, une tous les 45°.
+function bacterieEtVirus(alt) {
+  const dixieme = (n) => Math.round(n * 10) / 10;
+  const [cx, cy] = [250, 78];
+  let pointes = "";
+  for (let k = 0; k < 8; k += 1) {
+    const angle = (k * Math.PI) / 4 + Math.PI / 8;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    pointes += `<line class="t" x1="${dixieme(cx + 28 * c)}" y1="${dixieme(cy + 28 * s)}" x2="${dixieme(cx + 38 * c)}" y2="${dixieme(cy + 38 * s)}"/>`
+      + `<circle class="rouge" cx="${dixieme(cx + 41 * c)}" cy="${dixieme(cy + 41 * s)}" r="3.5"/>`;
+  }
+  return {
+    type: "dessin",
+    vue: [320, 168],
+    alt,
+    svg: `<text class="petit doux" x="160" y="16" text-anchor="middle">au microscope électronique, pas à la même échelle</text>`
+      + `<rect class="vert" x="24" y="56" width="130" height="44" rx="22"/><path class="t" d="M154 78q8 -8 16 0t16 0"/>`
+      + `<text class="gras" x="89" y="126" text-anchor="middle">2 µm</text><text class="petit doux" x="89" y="142" text-anchor="middle">une bactérie</text>`
+      + pointes + `<circle class="rouge" cx="${cx}" cy="${cy}" r="28"/>`
+      + `<text class="gras" x="${cx}" y="146" text-anchor="middle">100 nm</text><text class="petit doux" x="${cx}" y="162" text-anchor="middle">un virus</text>`,
+  };
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -859,6 +886,90 @@ export const ETAPES = {
       { mot: "L'ordre de grandeur", texte: "La bonne puissance de dix : 4 × 10⁷ battements par an, et non 10⁶ ou 10⁹." },
       { mot: "Calculer à la louche", texte: "On arrondit chaque nombre, on compte les puissances de dix, on ne garde qu'un chiffre." },
       { mot: "Un milliard de secondes", texte: "Environ 32 ans : une vie en compte deux ou trois." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Ajoutée le 14 décembre 2026, au bout de l'île : les préfixes de nano à giga (la 4e).
+  geants9: {
+    accroche: [
+      "Au microscope électronique, une bactérie mesure 2 µm de long, et un virus 100 nm.",
+      "À lire les nombres seuls, 100 écrase 2.",
+      "Combien de ces virus, mis bout à bout, font la longueur de la bactérie ?",
+    ],
+    figure: bacterieEtVirus("À gauche, une bactérie en forme de bâtonnet, marquée 2 µm. À droite, un virus rond hérissé de pointes, marqué 100 nm. Les deux dessins ne sont pas à la même échelle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Aucun : 100 contre 2, le virus est le plus long" },
+        { id: "b", texte: "Deux mille : un virus par nanomètre" },
+        { id: "c", texte: "Vingt : la bactérie est vingt fois plus longue" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Les nombres seuls trompent : 2 µm et 100 nm ne sont pas dans la même unité. Un micromètre vaut mille nanomètres, donc 2 µm = 2 000 nm, vingt fois plus que 100 nm.",
+        b: "2 µm = 2 000 nm, c'est juste. Mais chaque virus prend 100 nm de la longueur, pas 1 nm : 2 000 ÷ 100 = 20 virus, pas 2 000.",
+        c: "Gagné. Un micromètre vaut mille nanomètres : 2 µm = 2 000 nm. Et 2 000 ÷ 100 = 20 : vingt virus bout à bout font une bactérie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Parcourir l'échelle",
+        figure: ardoise({ mode: "prefixes" }, { x: 160, nom: "l'exposant", alt: "Une échelle des puissances de dix de mètres, de 10 puissance moins 9 à 10 puissance 9, nommées tous les trois crans : nm, µm, mm, m, km, Mm, Gm. Une glissière choisit l'exposant." }),
+        texte: "Traîne le curseur : à chaque cran, la longueur est multipliée par dix. Certains crans ont un nom, le préfixe, collé devant le mètre : milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹) vers le petit ; kilo (10³), méga (10⁶), giga (10⁹) vers le grand. Va voir le virus, puis la bactérie.",
+      },
+      {
+        bouton: "Passer à la même unité",
+        figure: { type: "tableau", entetes: ["", "En mètres", "En nanomètres"], lignes: [["la bactérie", "2 × 10⁻⁶ m", "2 000 nm"], ["le virus", "10⁻⁷ m", "100 nm"]], alt: "Un tableau : la bactérie mesure 2 fois 10 puissance moins 6 mètre, soit 2 000 nm ; le virus 10 puissance moins 7 mètre, soit 100 nm." },
+        texte: "Pour comparer, il faut une seule unité. Un micromètre vaut 10⁻⁶ m, soit mille fois 10⁻⁹ m : mille nanomètres. Donc 2 µm = 2 000 nm, et 2 000 ÷ 100 = 20 : vingt virus bout à bout font la bactérie. Le 100 était le plus grand nombre, pas la plus grande longueur.",
+      },
+      {
+        bouton: "Des préfixes partout",
+        figure: { type: "tableau", entetes: ["Préfixe", "Symbole", "Puissance", "Par exemple"], lignes: [["giga", "G", "10⁹", "le Soleil : 1,4 Gm"], ["méga", "M", "10⁶", "900 MW : un réacteur"], ["kilo", "k", "10³", "1 kg de farine"], ["milli", "m", "10⁻³", "330 mL : une canette"], ["micro", "µ", "10⁻⁶", "2 µm : une bactérie"], ["nano", "n", "10⁻⁹", "100 nm : un virus"]], alt: "Un tableau des six préfixes, de giga à nano : leur symbole, leur puissance de dix, et un exemple pour chacun." },
+        texte: "Les mêmes préfixes servent à toutes les unités : le gramme, le litre, le watt, la seconde. Une nanoseconde, c'est 10⁻⁹ s. Près de l'unité, il y en a quatre de plus, qui vont de dix en dix : hecto (10²), déca (10), déci (10⁻¹), centi (10⁻²).",
+      },
+    ],
+    aRefaire: "Fais la chasse aux préfixes dans la maison : mL sur une bouteille, kWh sur une facture, Go sur un téléphone, mg sur une boîte de céréales. Pour chacun, écris la quantité avec une puissance de dix, par exemple 330 mL = 330 × 10⁻³ L = 0,33 L.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mille kilomètres : trouve cette longueur sur l'échelle, et lâche le curseur dessus.",
+        figure: ardoise({ mode: "prefixes" }, { x: 160, nom: "l'exposant", objectif: { corps: "g", mode: "arreter", mesure: { cle: "exposant", min: 6, max: 6 } }, alt: "L'échelle des préfixes, de 10 puissance moins 9 à 10 puissance 9 mètres, et la glissière de l'exposant." }),
+        reussi: "Oui : 1 000 km = 10³ × 10³ m = 10⁶ m, un mégamètre. À peu près la France, d'un bout à l'autre.",
+        rate: "Un kilomètre, c'est 10³ m. Mille fois plus, c'est trois crans de plus vers la droite : 10⁶ m.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un cheveu fait 80 µm d'épaisseur. Combien cela fait-il de millimètres ?",
+        attendu: 0.08,
+        unite: "mm",
+        reussi: "Oui : un millimètre vaut 1 000 µm, donc 80 µm = 80 ÷ 1 000 = 0,08 mm. Moins d'un dixième de millimètre.",
+        rate: "Un micromètre est mille fois plus petit qu'un millimètre : divise 80 par 1 000.",
+        indices: {
+          "80000": "Tu as multiplié par 1 000. Mais le micromètre est le plus petit des deux : 80 µm font moins d'un millimètre. Divise : 80 ÷ 1 000.",
+          "0.8": "Entre micro et milli, il y a trois crans de puissance de dix, un facteur 1 000, pas 100 : 80 ÷ 1 000 = 0,08.",
+          "8": "Entre micro et milli, il y a trois crans de puissance de dix, un facteur 1 000, pas 10 : 80 ÷ 1 000 = 0,08.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sur la fiche d'une éolienne, on lit « 3 MW ». Ton voisin traduit : « 3 milliwatts ». A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : M veut dire milli" },
+          { id: "b", texte: "Non : M majuscule, c'est méga, trois millions de watts" },
+          { id: "c", texte: "Peu importe : M ou m, c'est la même lettre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Milli s'écrit avec un m minuscule : 3 mW. Le M majuscule, c'est méga, 10⁶ : 3 MW = 3 × 10⁶ W, trois millions de watts. Entre les deux, un facteur 10⁹, un milliard.",
+          b: "Oui. M majuscule, méga, 10⁶ ; m minuscule, milli, 10⁻³. 3 MW = 3 000 000 W. Une seule lettre change, et la puissance est un milliard de fois plus grande.",
+          c: "Elle ne se lit pas pareil : m minuscule, milli (10⁻³) ; M majuscule, méga (10⁶). 3 mW et 3 MW diffèrent d'un facteur 10⁹, un milliard. Sur une étiquette, une majuscule n'est jamais là par hasard.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le préfixe", texte: "Un nom collé devant l'unité pour dire une puissance de dix : giga 10⁹, méga 10⁶, kilo 10³, puis l'unité seule, milli 10⁻³, micro 10⁻⁶, nano 10⁻⁹. D'une marche à la suivante, un facteur 1 000." },
+      { mot: "Une seule unité pour comparer", texte: "2 µm et 100 nm ne se comparent pas sur leurs nombres : 2 µm = 2 000 nm, vingt fois 100 nm. On passe d'abord à la même unité." },
+      { mot: "Majuscule ou minuscule", texte: "M, c'est méga (10⁶) ; m, c'est milli (10⁻³) : un facteur d'un milliard entre les deux. µ est la lettre grecque mu, pour micro." },
     ],
   },
 };

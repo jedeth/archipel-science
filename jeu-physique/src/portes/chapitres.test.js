@@ -34,7 +34,7 @@ describe("les chapitres d'un parcours", () => {
 
   it("connaît les deux parcours de seconde, les deux de 4e, et retrouve un chapitre par sa clé", () => {
     expect(PARCOURS_ET_CHAPITRES.map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie"]);
-    expect(trouverChapitre("quatrieme-maths/les-puissances").etapes.map((e) => e.ile)).toEqual(["geants", "geants", "geants", "geants", "geants", "geants"]);
+    expect(trouverChapitre("quatrieme-maths/les-puissances").etapes.map((e) => e.ile)).toEqual(["geants", "geants", "geants", "geants", "geants", "geants", "geants"]);   // six, puis geants9 le 14 décembre 2026
     expect(trouverChapitre("seconde-maths/les-fonctions").titre).toBe("Les fonctions");
     expect(trouverChapitre("seconde-physique-chimie/le-son").etapes.map((e) => e.ile)).toContain("tambour");
     expect(trouverChapitre("rien")).toBeNull();

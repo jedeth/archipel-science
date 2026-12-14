@@ -300,6 +300,13 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "À la louche",
         resume: "Combien de fois ton cœur bat-il en un an ? Pas de calculatrice : des nombres ronds et des puissances de dix suffisent pour trouver le bon ordre de grandeur."
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : une notion de 4e que la carte n'avait pas.
+        id: "geants9",
+        numero: "Étape 9",
+        titre: "Du nano au giga",
+        resume: "Au microscope électronique, une bactérie mesure 2 µm de long et un virus 100 nm. À lire les nombres seuls, 100 écrase 2. Combien de ces virus, mis bout à bout, font la longueur de la bactérie ?"
       }
     ],
   },

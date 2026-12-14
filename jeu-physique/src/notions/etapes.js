@@ -9,7 +9,8 @@
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
   4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire), 528 depuis le 11 (la seconde en
   maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »), 540 depuis le 12 (la seconde en
-  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes), 543 depuis le 14 (trois
+  étapes de 4e en maths, au bout de « Géants et minuscules », des « Dés » et de « Règle et compas »). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -131,6 +132,7 @@ export const ETAPES = {
   geants6: ["regles-puissances"],
   geants7: ["ecriture-scientifique"],
   geants8: ["estimation"],
+  geants9: ["prefixes-unites", "puissances-de-dix", "exposants-negatifs"],   // ajoutée le 14 décembre 2026 (la 4e)
 
   // ---- Le côté du carré
   racine1: ["triangle-3-4-5"],
@@ -181,6 +183,7 @@ export const ETAPES = {
   compas10: ["triangle-rectangle-cercle"],
   compas11: ["triangles-semblables"],
   compas12: ["projete-orthogonal", "theoreme-pythagore"],
+  compas13: ["cas-egalite-triangles", "triangles-semblables", "somme-angles-triangle"],   // ajoutée le 14 décembre 2026 (la 4e)
 
   // ---- Le plein et le creux
   plein1: ["perimetre-aire", "unites-longueur"],
@@ -219,6 +222,7 @@ export const ETAPES = {
   des9: ["loi-binomiale"],
   des10: ["esperance", "variance-ecart-type-aleatoire"],
   des11: ["evenements-union-intersection", "compter-les-cas"],
+  des12: ["evenement-contraire", "equiprobabilite"],   // ajoutée le 14 décembre 2026 (la 4e)
 
   // ---- Le sondage
   sondage1: ["recueillir-donnees"],

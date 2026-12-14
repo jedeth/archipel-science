@@ -333,6 +333,7 @@ monde, demain, s'écrit sans toucher à ces deux fichiers. Trois nouveautés pou
 | | `simplifier` | un nombre de 2 à 100 | — | √n = a√b, les b carrés de a × a |
 | | `pythagore` | b, de 1 à 12 | `cathete` (3, 5, 6) | √a² + √b² contre √(a² + b²), le triangle rectangle et son hypoténuse |
 | | `escargot` | le nombre de triangles, de 1 à 16 | — | la spirale de Théodore, la dernière hypoténuse √(n + 1) |
+| | `prefixes` | l'exposant, de −9 à 9 (mètres) | — | 10ⁿ m écrit avec un préfixe, de nano à giga (100 nm, 1 µm, 10 km), et ce qui a cette taille (14 décembre 2026, geants9) |
 | `balance` | `equation` | ce que contient chaque sac, de 0 à 12 billes | `pesee` (les lignes du calcul de 3x + 2 = x + 10 : au départ, − 1 sac, − 2 billes, ÷ 2 ; d'autres pesées fixées par la fiche) | les deux plateaux ; la balance penche ou se redresse (`equilibre`), toujours au même nombre d'une ligne à l'autre |
 | | `phrases` | le nombre pensé (de 0 à 20, de 10 à 50 pour l'âge) | `enigme` (double + 7, triple + 5, dans dix ans) | deux programmes de calcul, un par côté du signe = ; `egal` quand ils donnent le même nombre |
 | | `penchee` | ce que contient chaque sac, de 0 à 8 (x de −6 à 6 pour −2x < 6) | `inegalite` (2x + 3 < 11, 3x + 1 < 14, −2x < 6) | chaque essai **marqué sur la glissière**, vert ou rouge (l'état les garde ; `trouvees` compte les verts) ; deux barres remplacent la balance avec un nombre négatif |
