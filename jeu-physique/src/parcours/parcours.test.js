@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
 import { LISTE } from "../notions/notions.js";
 import { ENTRAINEMENTS, AVEC_LE_REPERE } from "../portes/chapitres.js";
 import { ILE_DE } from "../carte/monde.js";
@@ -11,7 +11,7 @@ describe("les parcours", () => {
   });
 
   it("la seconde en maths : onze chapitres, quatre-vingt-une étapes sur seize îles, toutes les notions de seconde", () => {
-    expect(PARCOURS).toHaveLength(4);   // deux de seconde, deux de 4e (14 décembre 2026)
+    expect(PARCOURS).toHaveLength(6);   // deux de seconde, deux de 4e (14 décembre 2026), deux de 3e (la nuit même)
     expect(SECONDE_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(SECONDE_MATHS);
     expect(etapes).toHaveLength(81);   // 75, puis les six étapes neuves des talons, le 14 décembre 2026 (balance10, balance11, geants10, sondage10, robot13, tresor13)
@@ -69,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Quatre parcours, quarante-neuf chapitres (11 + 13 en seconde, 15 + 10 en 4e), chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(49);
+    // Six parcours, soixante-six chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(66);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -86,6 +86,8 @@ describe("les parcours", () => {
     expect(SECONDE_PHYSIQUE_CHIMIE.routes).toHaveLength(16);
     expect(QUATRIEME_MATHS.routes).toHaveLength(6);
     expect(QUATRIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(6);
+    expect(TROISIEME_MATHS.routes).toHaveLength(4);
+    expect(TROISIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(4);
   });
 
   it("les nombres des routes tombent juste", () => {
@@ -122,6 +124,17 @@ describe("les parcours", () => {
     expect(Math.PI * 25 * 12 / 3).toBeCloseTo(314, 0);   // le cornet : 314 cm³
     expect(Math.PI * 25 * 12 / 3 * 0.92).toBeCloseTo(289, 0);   // rempli d'huile : 289 g
     expect(100 / 9.58).toBeCloseTo(10.4, 1);             // Usain Bolt : 10,4 m/s de moyenne
+    // La 3e : les routes de la nuit du 14 décembre 2026.
+    expect(1e-10 / 1e-15).toBeCloseTo(1e5, 0);           // l'atome et son noyau : cent mille fois
+    expect(10 / 4.9).toBeCloseTo(2.04, 2);               // la balle retombe au bout de 2,04 s
+    expect(6 / 100).toBeCloseTo(0.06, 10);               // 6 V dans 100 Ω : 0,06 A
+    expect(4 / 3 * Math.PI * 6371 ** 3 / 1e12).toBeCloseTo(1.08, 2);   // la Terre : 1,08 × 10¹² km³
+    expect(6.67e-11 * 5.97e24 * 7.34e22 / 3.84e8 ** 2 / 1e20).toBeCloseTo(2, 0);   // la Terre et la Lune : 2 × 10²⁰ N
+    expect(10 ** (6 - 3)).toBe(1000);                    // de pH 6 à pH 3 : mille fois plus d'ions H⁺
+    expect(0.5 * 1000 * (50 / 3.6) ** 2).toBeCloseTo(96450, -2);    // 1 000 kg à 50 km/h : environ 96 000 J
+    expect(0.5 * 1000 * (100 / 3.6) ** 2).toBeCloseTo(385800, -2);  // à 100 km/h : environ 386 000 J
+    expect(2000 * 180).toBe(360000);                     // la bouilloire : 360 000 J
+    expect(2000 * 180 / 3.6e6).toBeCloseTo(0.1, 10);     // soit 0,1 kWh
   });
 });
 
@@ -195,6 +208,48 @@ describe("les parcours de 4e (14 décembre 2026)", () => {
     for (const parcours of [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE]) {
       const disciplines = disciplinesDuParcours(parcours);
       expect(notionsPromises(parcours).map((n) => n.cle)).toEqual(LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === "2de").map((n) => n.cle));
+    }
+  });
+});
+
+describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
+  // Comme en 4e, le parcours écrit sa promesse lui-même (« notions »), d'après les repères annuels de
+  // 2019 en maths et l'outil de planification de Bordeaux (2020) en physique-chimie.
+  it("la 3e en maths : dix chapitres, trente-neuf étapes sur dix-sept îles, toutes les notions promises", () => {
+    expect(TROISIEME_MATHS.classe).toBe("3e");
+    expect(TROISIEME_MATHS.chapitres).toHaveLength(10);
+    const etapes = etapesDuParcours(TROISIEME_MATHS);
+    expect(etapes).toHaveLength(39);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(17);
+    expect(notionsNonCouvertes(TROISIEME_MATHS)).toEqual([]);
+    expect(trousDuParcours(TROISIEME_MATHS)).toEqual([]);
+    // Six étapes dont la notion principale est rangée en seconde, que le programme de 3e demande déjà
+    // (x² = a, image et antécédent, la fonction affine, l'étendue, la simulation, le bloc qu'on nomme).
+    expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["balance8", "boite1", "tresor6", "sondage6", "python12", "python5"]);
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(TROISIEME_MATHS)).toHaveLength(33);
+    for (const n of notionsPromises(TROISIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
+  });
+
+  it("la 3e en physique-chimie : sept chapitres, vingt-trois étapes sur dix îles, aucun trou, une seule étape rangée en seconde", () => {
+    expect(disciplinesDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
+    expect(TROISIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(7);
+    const etapes = etapesDuParcours(TROISIEME_PHYSIQUE_CHIMIE);
+    expect(etapes).toHaveLength(23);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(10);
+    expect(notionsNonCouvertes(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
+    expect(trousDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
+    // De 20 à 20 000 hertz : les infrasons et les ultrasons, rangés en seconde, demandés en 3e.
+    expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["tambour7"]);
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)).toHaveLength(22);
+    for (const n of notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
+  });
+
+  it("un titre de chapitre de 3e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
+    for (const parcours of [TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE]) for (const chapitre of parcours.chapitres) {
+      expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
+      expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
     }
   });
 });

@@ -4,3 +4,5 @@ export { SECONDE_MATHS } from "./seconde-maths.js";
 export { SECONDE_PHYSIQUE_CHIMIE } from "./seconde-physique-chimie.js";
 export { QUATRIEME_MATHS } from "./quatrieme-maths.js";
 export { QUATRIEME_PHYSIQUE_CHIMIE } from "./quatrieme-physique-chimie.js";
+export { TROISIEME_MATHS } from "./troisieme-maths.js";
+export { TROISIEME_PHYSIQUE_CHIMIE } from "./troisieme-physique-chimie.js";

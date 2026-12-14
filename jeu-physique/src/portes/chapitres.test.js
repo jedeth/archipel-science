@@ -32,8 +32,8 @@ describe("les chapitres d'un parcours", () => {
     expect(fonctions.jouables).toBe(9);   // toute « La boîte noire », à l'atelier (8 décembre 2026)
   });
 
-  it("connaît les deux parcours de seconde, les deux de 4e, et retrouve un chapitre par sa clé", () => {
-    expect(PARCOURS_ET_CHAPITRES.map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie"]);
+  it("connaît les deux parcours de seconde, les deux de 4e, les deux de 3e, et retrouve un chapitre par sa clé", () => {
+    expect(PARCOURS_ET_CHAPITRES.map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie", "troisieme-maths", "troisieme-physique-chimie"]);
     expect(trouverChapitre("quatrieme-maths/les-puissances").etapes.map((e) => e.ile)).toEqual(["geants", "geants", "geants", "geants", "geants", "geants", "geants"]);   // six, puis geants9 le 14 décembre 2026
     expect(trouverChapitre("seconde-maths/les-fonctions").titre).toBe("Les fonctions");
     expect(trouverChapitre("seconde-physique-chimie/le-son").etapes.map((e) => e.ile)).toContain("tambour");
@@ -42,9 +42,10 @@ describe("les chapitres d'un parcours", () => {
   });
 
   it("montre d'abord les parcours de la classe de l'enfant, et rien ne change quand on ne la connaît pas", () => {
-    expect(parcoursPourLaClasse("4e").map((p) => p.cle)).toEqual(["quatrieme-maths", "quatrieme-physique-chimie", "seconde-maths", "seconde-physique-chimie"]);
+    expect(parcoursPourLaClasse("4e").map((p) => p.cle)).toEqual(["quatrieme-maths", "quatrieme-physique-chimie", "seconde-maths", "seconde-physique-chimie", "troisieme-maths", "troisieme-physique-chimie"]);
     // L'appli écrit « 2nde », les parcours « 2de ».
-    expect(parcoursPourLaClasse("2nde").map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie"]);
+    expect(parcoursPourLaClasse("2nde").map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie", "troisieme-maths", "troisieme-physique-chimie"]);
+    expect(parcoursPourLaClasse("3e").map((p) => p.cle)).toEqual(["troisieme-maths", "troisieme-physique-chimie", "seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie"]);
     expect(parcoursPourLaClasse(null)).toEqual(PARCOURS_ET_CHAPITRES);
     expect(parcoursPourLaClasse("CM2")).toEqual(PARCOURS_ET_CHAPITRES);
   });
