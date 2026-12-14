@@ -86,7 +86,7 @@ describe("chercher", () => {
     expect(etapes).toHaveLength(Object.keys(EPISODE).length);
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
-    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(294);   // 286, puis le lot 5 du lycée (9 décembre 2026)
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(310);   // 286, puis le lot 5 du lycée (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026
   });
 });
 
