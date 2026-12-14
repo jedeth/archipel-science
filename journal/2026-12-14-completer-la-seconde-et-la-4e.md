@@ -271,3 +271,31 @@ parcours de 4e attend les siennes. `e3fce33` les lui donne.
   trouve plus `header.barre h1`), avant tout compte ; ses comptes d'îles et de cartes sont accordés
   quand même (85 prévues, 54, 54, 46 ; 322 cartes).
 
+
+## Six talons de maths de seconde reçoivent leur étape (14/12, la nuit)
+
+Le parcours de seconde en maths gardait six trous : des notions du programme sans étape (des
+talons). `e0fbdd2` en donne une à chacune, au bout de son île, avec sa fiche à l'atelier et sa carte.
+
+- balance10 « Changer de vedette » (isoler une variable : U = R × I, d = v × t, P = U × I, m = ρ × V) ;
+  balance11 « Le sens qui se retourne » (additionner et multiplier une inégalité) ; geants10 « Les
+  chiffres qui comptent » (arrondir, encadrer, les chiffres significatifs) ; sondage10 « Les notes
+  qui pèsent plus » (la moyenne pondérée, la linéarité de la moyenne) ; robot13 « Un cas, puis
+  l'autre » (la disjonction des cas) ; tresor13 « Le parallélogramme écrasé » (le déterminant).
+- Un monde neuf, l'**ardoise** (`ardoise.js`, six modes, 16 essais), décrit dans ATELIER.md (§ 3 duodecies).
+  Les six cartes sont dans `lycee-7.js`, chacune avec une pastille datée et recoupée (Ohm 1827,
+  Harriot 1631, Archimède, Laspeyres 1871, Appel et Haken 1976, Seki 1683 et Leibniz 1693).
+- Le parcours de seconde en maths n'a plus de trou : 81 étapes. Il reste 150 talons, dont 50 en maths
+  (aucun de seconde) ; 558 étapes, 328 cartes, 808 notions ; 3 772 essais au vert, les six étapes
+  passent `jouer_moule.py`, le build passe, `notions controle` ne dit aucun défaut.
+- Décisions de Claude Code, à relire par Jérôme :
+  - un **seul monde pour six notions** sans lien entre elles plutôt que six modes dispersés dans
+    des mondes gelés (balance, logique) : on pouvait y ajouter des modes, mais un monde à part
+    garde les anciens intacts et n'a qu'un fichier d'essais ;
+  - la carte du sondage a la forme « question » : sur ses neuf cartes, c'était la seule forme
+    d'humour encore libre (la « voix » était prise) ;
+  - pas d'« à refaire » pour sondage10 : une règle en équilibre sur un crayon serait fausse (le poids
+    de la règle déplace l'équilibre) ; celui de geants10 est la trousse mesurée à la règle puis
+    divisée par 3 à la calculatrice ;
+  - le compteur de geants10 colore les premiers chiffres de la valeur exacte (2,99… pour c) et écrit
+    l'arrondi à côté (3,0 × 10⁸) : l'écart entre les deux montre l'arrondi au-dessus.
