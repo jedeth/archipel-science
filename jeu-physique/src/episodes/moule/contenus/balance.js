@@ -18,6 +18,10 @@
     balance10 « Changer de vedette » : exprimer une lettre en fonction des autres (U = R × I).
     balance11 « Le sens qui se retourne » : additionner et multiplier une inégalité.
 
+  Et une étape du collège (15 décembre 2026), au bout de l'île, en dessins et tableaux, pour la
+  dernière notion de 4e qui n'avait pas d'étape :
+    balance12 « Quel que soit le sac » : une identité, vraie pour tous les x ; le contre-exemple.
+
   Le fil de l'île : une balance à deux plateaux, des sacs fermés et des billes toutes
   pareilles. Tant qu'on fait la même chose des deux côtés, la balance reste droite. On
   retire, on partage, jusqu'à ce qu'un sac soit seul sur son plateau.
@@ -100,6 +104,29 @@ function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// balance12 « Quel que soit le sac » (15 décembre 2026 : la notion d'identité, en 4e). La même balance : deux fois
+// un sac et 3 billes contre deux sacs et 6 billes, l'écriture sous chaque plateau. Puis le champ coupé en deux de
+// l'île des parenthèses, qui prouve l'égalité pour toutes les longueurs x.
+function avecSesEcritures(figure, gauche, droite) {
+  return {
+    ...figure,
+    vue: [320, 140],
+    svg: figure.svg + `<text class="gras" x="82" y="132" text-anchor="middle">${gauche}</text><text class="gras" x="238" y="132" text-anchor="middle">${droite}</text>`,
+  };
+}
+const QUEL_QUE_SOIT_LE_SAC = avecSesEcritures(
+  balance({ sacs: 2, billes: 6, groupes: 2 }, { sacs: 2, billes: 6 }, "Une balance bien droite. À gauche, deux sacs et deux tas de 3 billes : 2 × (x + 3). À droite, deux sacs et 6 billes : 2x + 6. Tous les sacs contiennent x billes."),
+  "2 × (x + 3)", "2x + 6");
+const LE_CHAMP_COUPE_EN_DEUX = `<rect class="eau" x="40" y="44" width="160" height="60"/>
+      <rect class="jaune" x="200" y="44" width="80" height="60"/>
+      <text class="gras" x="120" y="34" text-anchor="middle">x</text>
+      <text class="gras" x="240" y="34" text-anchor="middle">3</text>
+      <text class="gras" x="26" y="80" text-anchor="middle">2</text>
+      <text x="120" y="80" text-anchor="middle">2 × x</text>
+      <text x="240" y="80" text-anchor="middle">2 × 3</text>
+      <text class="gras" x="160" y="138" text-anchor="middle">2 × (x + 3) = 2x + 6</text>
+      <text class="petit doux" x="160" y="160" text-anchor="middle">vrai pour toutes les longueurs x</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -951,6 +978,113 @@ export const ETAPES = {
       { mot: "Ajouter le même nombre", texte: "Les deux côtés glissent ensemble sur la droite graduée : le sens de l'inégalité ne change pas." },
       { mot: "Multiplier par un négatif", texte: "Chaque nombre passe de l'autre côté de zéro, en miroir : l'ordre s'inverse, < devient >." },
       { mot: "Diviser par un négatif", texte: "C'est multiplier par son inverse, négatif lui aussi : le sens se retourne de même." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance12: {
+    accroche: [
+      "Tous les sacs contiennent le même nombre de billes, x. Personne ne sait combien.",
+      "À gauche, deux fois un sac et 3 billes : 2 × (x + 3). À droite, deux sacs et 6 billes : 2x + 6.",
+      "La balance restera-t-elle droite, quel que soit le nombre de billes dans les sacs ?",
+    ],
+    figure: QUEL_QUE_SOIT_LE_SAC,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, pour tous les x : c'est le même contenu, rangé autrement" },
+        { id: "b", texte: "Pour un seul x, comme dans une équation" },
+        { id: "c", texte: "On ne peut pas savoir sans ouvrir les sacs" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Des deux côtés, il y a deux sacs et 6 billes, rangés autrement. Quel que soit x, la balance reste droite : 2 × (x + 3) = 2x + 6 est vraie pour tous les nombres. C'est une identité.",
+        b: "Dans une équation, la balance n'est droite que pour le bon contenu du sac. Ici, des deux côtés, il y a deux sacs et 6 billes : quel que soit x, elle reste droite. C'est une identité.",
+        c: "Pas besoin de les ouvrir : des deux côtés, il y a deux sacs et 6 billes, rangés autrement. Quel que soit x, la balance reste droite. C'est une identité.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Essayer des nombres",
+        figure: {
+          type: "tableau",
+          entetes: ["x", "2 × (x + 3)", "2x + 6"],
+          lignes: [["0", "6", "6"], ["1", "8", "8"], ["5", "16", "16"], ["10", "26", "26"]],
+          surligner: [[3, 1], [3, 2]],
+          alt: "Un tableau. Pour x = 0, 1, 5 et 10, les deux écritures donnent le même nombre : 6, 8, 16 et 26.",
+        },
+        texte: "Pour 0, 1, 5 et 10, les deux côtés donnent le même nombre. Mais essayer ne suffit pas : il y a une infinité de nombres, on ne peut pas tous les essayer. Il faut une preuve qui marche pour n'importe quel x.",
+      },
+      {
+        bouton: "Le prouver pour tous les x",
+        figure: {
+          type: "dessin",
+          vue: [320, 172],
+          alt: "Un champ de largeur 2 et de longueur x + 3, coupé en deux : une parcelle de 2 sur x, une parcelle de 2 sur 3. Donc 2 × (x + 3) = 2x + 6, pour toutes les longueurs x.",
+          svg: LE_CHAMP_COUPE_EN_DEUX,
+        },
+        texte: "Le champ de 2 sur x + 3 se compte d'un coup, 2 × (x + 3), ou parcelle par parcelle, 2 × x + 2 × 3 = 2x + 6. C'est la distributivité : elle marche pour n'importe quel x. Une égalité vraie pour toutes les valeurs de la lettre s'appelle une identité.",
+      },
+      {
+        bouton: "Chercher un contre-exemple",
+        figure: {
+          type: "tableau",
+          entetes: ["x", "x + x", "x × x"],
+          lignes: [["0", "0", "0"], ["2", "4", "4"], ["3", "6", "9"], ["10", "20", "100"]],
+          surligner: [[2, 1], [2, 2]],
+          alt: "Un tableau. Pour x = 0 et x = 2, x + x et x × x donnent le même nombre. Pour x = 3 : 6 et 9. Pour x = 10 : 20 et 100.",
+        },
+        texte: "x + x = x × x marche pour 0 et pour 2. Mais pour 3 : 6 d'un côté, 9 de l'autre. Un seul contre-exemple suffit : ce n'est pas une identité. C'est une équation, vraie seulement pour 0 et 2, ses solutions.",
+      },
+    ],
+    aRefaire: "Avec quelqu'un, une feuille, un crayon et une calculatrice : chacun écrit une égalité avec une lettre, vraie pour tous les nombres ou non, comme 3 × (x + 1) = 3x + 1. L'autre cherche un contre-exemple, ou dit pourquoi il n'y en a pas. Puis vous échangez.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Laquelle de ces égalités est une identité, vraie pour tous les nombres x ?",
+        reponses: [
+          { id: "a", texte: "3 × (x + 1) = 3x + 1" },
+          { id: "b", texte: "3 × (x + 1) = 3x + 3" },
+          { id: "c", texte: "x + 3 = 3x" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Essaie x = 0 : 3 × 1 = 3 d'un côté, 1 de l'autre. Un contre-exemple : ce n'est pas une identité. Le 1 aussi doit être multiplié par 3 : 3x + 3.",
+          b: "Oui. Par la distributivité, 3 × (x + 1) = 3 × x + 3 × 1 = 3x + 3, pour n'importe quel x. C'est une identité.",
+          c: "Essaie x = 0 : 3 d'un côté, 0 de l'autre. Un contre-exemple : ce n'est pas une identité. Elle n'est vraie que pour x = 1,5 : c'est une équation.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Tom affirme que 2 × (x + 5) = 2x + 5 pour tous les nombres. Pour le contredire, calcule 2 × (x + 5) quand x = 1.",
+        attendu: 12,
+        reussi: "Oui : 2 × (1 + 5) = 2 × 6 = 12, alors que 2 × 1 + 5 = 7. 12 n'est pas 7 : x = 1 est un contre-exemple, l'égalité de Tom n'est pas une identité. La bonne : 2 × (x + 5) = 2x + 10.",
+        rate: "Remplace x par 1, calcule d'abord la parenthèse, 1 + 5, puis multiplie par 2.",
+        indices: {
+          "7": "7, c'est 2 × 1 + 5 : l'autre côté de l'égalité. Calcule d'abord la parenthèse : 1 + 5 = 6, puis 2 × 6.",
+          "10": "Tu as multiplié 2 × 1 × 5. Mais dans la parenthèse, c'est 1 + 5 : on ajoute, puis on multiplie par 2.",
+          "8": "Tu as ajouté le 2 au lieu de le multiplier : 2 × (1 + 5) = 2 × 6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sami essaie 5 × x = x + 4 avec x = 1 : les deux côtés valent 5. Il conclut que l'égalité est vraie pour tous les nombres. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : il a vérifié, et ça marche" },
+          { id: "b", texte: "Non : un essai qui marche ne prouve rien ; avec x = 2, 10 contre 6" },
+          { id: "c", texte: "Non : une égalité avec une lettre ne marche jamais pour tous" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Un essai qui marche ne prouve rien : avec x = 2, 5 × 2 = 10 d'un côté, 2 + 4 = 6 de l'autre. Un contre-exemple suffit : ce n'est pas une identité, seulement une équation, vraie pour x = 1.",
+          b: "Oui. Avec x = 2 : 10 d'un côté, 6 de l'autre. Un seul contre-exemple suffit à réfuter. Vraie pour x = 1 seulement, c'est une équation, pas une identité.",
+          c: "Certaines le sont, par la distributivité : 2 × (x + 3) = 2x + 6. Ce sont les identités. Mais celle de Sami ne l'est pas : avec x = 2, 10 contre 6, un contre-exemple.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une identité", texte: "Une égalité vraie pour toutes les valeurs de la lettre : 2 × (x + 3) = 2x + 6. On la prouve par le calcul, pas en essayant des nombres." },
+      { mot: "Un contre-exemple", texte: "Une valeur de la lettre pour laquelle les deux côtés diffèrent. Un seul suffit à montrer qu'une égalité n'est pas une identité." },
+      { mot: "Une équation", texte: "Une égalité qui n'est vraie que pour certaines valeurs, ses solutions : x + x = x × x, vraie pour 0 et 2 seulement." },
     ],
   },
 };

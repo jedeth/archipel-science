@@ -25,8 +25,8 @@
   L'essai les nomme une à une : aucune autre étape du lycée n'y entre.
 
   CE QUE LA CARTE N'A PAS : l'histogramme à classes de même amplitude n'a pas d'étape de maths
-  (la carte le range en seconde, avec la variabilité de la mesure, chute12) ; la notion
-  d'identité, de 4e, n'a toujours ni notion ni étape. Rien d'autre ne manque à la 3e.
+  (la carte le range en seconde, avec la variabilité de la mesure, chute12). La notion
+  d'identité, de 4e, a son étape depuis le 15 décembre 2026 (balance12). Rien d'autre ne manque à la 3e.
 
   Les routes, l'histoire et les refs suivent les règles des autres parcours. Chaque nombre des
   routes est vérifié dans parcours.test.js.

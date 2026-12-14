@@ -167,6 +167,7 @@ export const ETAPES = {
   balance9: ["somme-produit-racines"],
   balance10: ["isoler-une-variable", "equation-premier-degre", "expression-litterale"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
   balance11: ["operations-sur-inegalites", "inequations", "comparer-relatifs"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  balance12: ["identite", "distributivite", "expression-litterale"],   // le 15 décembre 2026 (la 4e : la notion d'identité)
 
   // ---- Le robot
   robot1: ["suite-d-instructions"],

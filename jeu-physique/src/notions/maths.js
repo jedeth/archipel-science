@@ -99,6 +99,9 @@ export const MATHS = [
   // ---- Le calcul littéral
   ["expression-litterale", "Une expression avec des lettres", "calcul-litteral", "C4", ["nombre-inconnu"]],
   ["distributivite", "Développer : la distributivité, le champ coupé en deux", "calcul-litteral", "C4", ["expression-litterale"]],
+  ["identite", "Une identité : une égalité vraie pour toutes les valeurs de la lettre ; un contre-exemple la réfute", "calcul-litteral", "C4", ["expression-litterale", "distributivite"]],
+  //   objet · repères de 4e : la notion d'identité, prouvée par le calcul littéral, réfutée par un contre-exemple. Le
+  //   dernier manque de l'audit de la 4e (14/12/2026), né le 15/12/2026 avec son étape (balance12).
   ["moins-devant-parenthese", "Le signe moins devant une parenthèse", "calcul-litteral", "C4", ["distributivite", "soustraction-relatifs"]],
   ["double-distributivite", "La double distributivité : les quatre parcelles", "calcul-litteral", "C4", ["distributivite"]],
   ["factoriser", "Factoriser : retrouver le côté partagé", "calcul-litteral", "C4", ["distributivite"]],

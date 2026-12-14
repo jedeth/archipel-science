@@ -180,11 +180,11 @@ describe("les trous des parcours (les talons, 11/12/2026)", () => {
 describe("les parcours de 4e (14 décembre 2026)", () => {
   // Une année du collège n'est pas un cycle de la carte des notions : le parcours écrit sa
   // promesse lui-même (« notions »), d'après les repères annuels du programme.
-  it("la 4e en maths : quinze chapitres, soixante et une étapes du collège sur seize îles, toutes les notions promises", () => {
+  it("la 4e en maths : quinze chapitres, soixante-deux étapes du collège sur seize îles, toutes les notions promises", () => {
     expect(QUATRIEME_MATHS.classe).toBe("4e");
     expect(QUATRIEME_MATHS.chapitres).toHaveLength(15);   // 14, puis « Représenter l'espace » le 14 décembre 2026 (l'île « La maquette »)
     const etapes = etapesDuParcours(QUATRIEME_MATHS);
-    expect(etapes).toHaveLength(61);   // 54, puis geants9, des12 et compas13 le 14 décembre 2026 (trois étapes neuves de 4e), puis maquette1 à maquette4 le même jour
+    expect(etapes).toHaveLength(62);   // 54, puis geants9, des12 et compas13 le 14 décembre 2026 (trois étapes neuves de 4e), puis maquette1 à maquette4 le même jour, puis balance12 le 15
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(16);
     expect(notionsNonCouvertes(QUATRIEME_MATHS)).toEqual([]);
     expect(trousDuParcours(QUATRIEME_MATHS)).toEqual([]);
@@ -193,8 +193,9 @@ describe("les parcours de 4e (14 décembre 2026)", () => {
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
     // La promesse : 45 notions, du cycle 3 ou du cycle 4, toutes sur la carte ; 48 depuis le 14 décembre 2026
     // (les préfixes, l'événement contraire, les cas d'égalité des triangles) ; 51 le même jour, avec l'espace
-    // (la perspective cavalière, le repérage dans un pavé droit, le patron d'une pyramide ou d'un cône).
-    expect(notionsPromises(QUATRIEME_MATHS)).toHaveLength(51);
+    // (la perspective cavalière, le repérage dans un pavé droit, le patron d'une pyramide ou d'un cône) ; 52 le 15,
+    // avec la notion d'identité (balance12).
+    expect(notionsPromises(QUATRIEME_MATHS)).toHaveLength(52);
     for (const n of notionsPromises(QUATRIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 

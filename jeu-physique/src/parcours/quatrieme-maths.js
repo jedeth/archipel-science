@@ -18,11 +18,12 @@
     - pas d'olympiade derrière les chapitres pour l'instant : aucun titre de chapitre n'est
       celui d'un chapitre de seconde (les entraînements de chapitres.js se lisent au titre).
 
-  LES NOTIONS DE 4e QUE LA CARTE N'A PAS ENCORE (audit du 14 décembre 2026, à combler) : la
-  notion d'identité. Elle n'a ni notion ni étape. Trois autres notions de cet audit ont reçu le
-  même jour leur notion et leur étape, ajoutée au bout de son île, et sont dans le parcours : les
-  préfixes de nano à giga (geants9), la probabilité de l'événement contraire (des12), les cas
-  d'égalité des triangles (compas13). Le repérage dans un pavé droit, le patron et la perspective
+  LES NOTIONS DE 4e QUE LA CARTE N'AVAIT PAS (audit du 14 décembre 2026) : toutes ont reçu leur
+  notion et leur étape, ajoutée au bout de son île, et sont dans le parcours. Le 14 : les préfixes
+  de nano à giga (geants9), la probabilité de l'événement contraire (des12), les cas d'égalité des
+  triangles (compas13). Le 15 : la notion d'identité (identite), avec balance12 « Quel que soit le
+  sac » (l'île des parenthèses, où vit le calcul littéral, s'ouvre dans l'appli de la famille et
+  ne se joue pas par le moule : l'étape est née sur la balance, l'île des égalités). Le repérage dans un pavé droit, le patron et la perspective
   cavalière d'une pyramide ou d'un cône ont reçu le même jour une île entière, « La maquette » :
   le chapitre « Représenter l'espace » existe depuis.
 
@@ -43,7 +44,7 @@ export const QUATRIEME_MATHS = {
     "notation-puissance", "puissances-de-dix", "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "ordres-de-grandeur", "estimation",
     "carres-parfaits", "racine-carree", "encadrer-racine",
     "nombres-premiers", "crible-eratosthene", "decomposition-facteurs-premiers",
-    "expression-litterale", "distributivite", "moins-devant-parenthese", "factoriser",
+    "expression-litterale", "distributivite", "moins-devant-parenthese", "factoriser", "identite",
     "nombre-inconnu", "equation-premier-degre", "inconnue-des-deux-cotes", "mise-en-equation",
     // Organisation et gestion de données, fonctions
     "produit-en-croix", "pourcentage", "grandeur-quotient", "courbe-d-une-fonction",
@@ -95,8 +96,8 @@ export const QUATRIEME_MATHS = {
     },
     {
       titre: "Le calcul littéral",
-      programme: "Nombres et calculs : développer, factoriser et réduire avec la distributivité simple",
-      etapes: ["p1", "p2", "p4"],
+      programme: "Nombres et calculs : développer, factoriser et réduire avec la distributivité simple ; la notion d'identité, prouvée par le calcul, réfutée par un contre-exemple",
+      etapes: ["p1", "p2", "p4", "balance12"],
       histoire: "Vers 300 av. J.-C., Euclide démontre la distributivité sans écrire une seule lettre : dans le livre II des Éléments, un rectangle coupé en morceaux a la même aire que tous ses morceaux réunis. Les lettres n'arriveront que vers 1591, avec Viète.",
       refs: ["Ikea (le plan de montage : 4 fois 2 vis et 1 cheville, c'est 8 vis et 4 chevilles)"],
     },

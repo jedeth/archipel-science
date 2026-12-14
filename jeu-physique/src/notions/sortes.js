@@ -40,7 +40,7 @@ export const PAR_SORTE = {
     "coefficient-proportionnalite", "echelle", "taux-d-evolution", "grandeur-quotient",
     "fonction-lineaire", "multiples-diviseurs", "nombres-premiers", "pgcd", "ppcm", "congruences",
     // ---- Maths : calcul littéral, équations
-    "expression-litterale", "forme-canonique", "inequations", "systeme-deux-equations",
+    "expression-litterale", "identite", "forme-canonique", "inequations", "systeme-deux-equations",
     // ---- Maths : géométrie, grandeurs, repères
     "cercle-report-longueur", "mediatrice", "bissectrice", "angle", "pavages", "projete-orthogonal", "parallelogramme", "hauteurs-triangle",
     "triangles-semblables", "coniques", "perimetre-aire", "nombre-pi", "reperage-plan",

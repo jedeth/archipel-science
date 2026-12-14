@@ -43,7 +43,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "La balance",
     couleur: "#d1495b",
     couleurDuTexte: "#a12c3d",
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*",   // balance12 (15 décembre 2026, la 4e) : l'île gagne 24 de haut
     sol: "herbe",
     graine: 101,
     arbres: ["arbre"],

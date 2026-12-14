@@ -196,6 +196,7 @@ export const TITRES_DU_JEU = {
     "balance9": "La somme et le produit",
     "balance10": "Changer de vedette",
     "balance11": "Le sens qui se retourne",
+    "balance12": "Quel que soit le sac",
     "robot1": "La tartine",
     "robot2": "Encore, encore, encore",
     "robot3": "Si le mur, alors tourne",

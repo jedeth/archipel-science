@@ -148,7 +148,8 @@ const MATHS = {
     etapes: [["Le sac mystère", "trouver un nombre inconnu", "P"], ["La même chose des deux côtés", "résoudre ax + b = c", "P"], ["Des sacs sur les deux plateaux", "l'inconnue des deux côtés", "C"], ["L'énigme en phrases", "mettre un problème en équation", "C"],
       ["La balance penchée", "les inéquations", "C"], ["Deux inconnues, deux indices", "les systèmes de deux équations", "C"], ["Deux droites se croisent", "résoudre un système par le dessin", "C"],
       ["Deux solutions, une ou zéro", "l'équation du second degré", "L"], ["La somme et le produit", "les racines d'un trinôme", "L"],
-      ["Changer de vedette", "exprimer une lettre en fonction des autres", "L"], ["Le sens qui se retourne", "additionner et multiplier une inégalité", "L"]],
+      ["Changer de vedette", "exprimer une lettre en fonction des autres", "L"], ["Le sens qui se retourne", "additionner et multiplier une inégalité", "L"],
+      ["Quel que soit le sac", "une identité, vraie pour tous les nombres ; le contre-exemple", "C"]],
     cartes: [
       { t: "La même chose des deux côtés", c: "Résoudre une équation du premier degré",
         f: `<path class="g" d="M160 130L138 172H182Z"/><path class="e" d="M24 130H296"/>` + [30, 60, 90].map((x) => `<path class="f" d="M${x} 128v-26q13 -12 26 0v26Z"/>` + T(x + 13, 123, "x", "s W")).join("") +

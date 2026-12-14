@@ -182,6 +182,10 @@ C3, énergie : renouvelables ou non, à l'échelle d'une vie), avec `chaud16` «
 (physique, C3, signal : sonore, lumineux, électrique), avec `tambour8` « Trois courts, trois longs ». La carte compte
 **962 notions**.
 
+Le même jour, le dernier manque de l'audit de la 4e : `identite` (maths, C4, calcul littéral : une égalité vraie pour
+toutes les valeurs de la lettre, réfutée par un contre-exemple), avec `balance12` « Quel que soit le sac », sur l'île de
+la balance (celle des parenthèses s'ouvre dans l'appli de la famille). La carte compte **963 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des
