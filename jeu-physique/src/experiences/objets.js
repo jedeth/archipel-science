@@ -70,6 +70,9 @@ export const OBJETS = {
   "feutres": ["des feutres de couleur", "bureau"],
   "craie": ["une craie", "bureau"],
   "regle": ["une règle graduée", "bureau"],
+  "rapporteur": ["un rapporteur", "bureau"],   // compas15 (14 décembre 2026, la nuit)
+  "equerre": ["une équerre", "bureau"],   // compas16
+  "elastique": ["un élastique", "bureau"],   // compas14
   "regle-plate": ["une règle plate", "bureau"],
   "papier-calque": ["du papier calque (ou une feuille très fine)", "bureau"],   // compas8 (14 décembre 2026)
   "compas": ["un compas", "bureau"],

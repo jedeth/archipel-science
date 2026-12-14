@@ -448,6 +448,61 @@ const THALES = (() => {
   return { type: "dessin", vue: [320, 214], alt: "Un grand triangle ABC, coupé par [MN] en rouge, parallèle à [BC], M sur [AB], N sur [AC]. L'angle en A, en rouge, est commun ; les angles en M et en B sont bleus, ceux en N et en C verts.", svg };
 })();
 
+// ---- Étapes 14 à 16 (la nuit du 14 décembre 2026) : le parallélogramme, les angles des
+// parallèles, les hauteurs. Trois notions de 5e que la carte n'avait pas.
+const poly = (points, classe) => `<polygon class="${classe}" points="${points.map((p) => p.join(",")).join(" ")}"/>`;
+
+// Étape 14. Deux baguettes croisées en leur milieu O : la bleue couchée, la rouge tournée de
+// « angle » degrés. Leurs quatre bouts, A, B, C, D, et l'élastique qui les entoure.
+const O14 = [150, 95];
+function baguettesCroisees(angle, { noms = false, demiTour = false } = {}) {
+  const [A, B, C, D] = [vers(O14, 110, 180), vers(O14, 62, 180 + angle), vers(O14, 110, 0), vers(O14, 62, angle)];
+  let svg = poly([A, B, C, D], "c");
+  if (demiTour) svg += poly([A, B, O14], "rouge") + poly([C, D, O14], "bleu") + arc(O14, 30, 20, 200, "t t-accent epais");
+  svg += trait(A, C, "t t-bleu epais") + trait(B, D, "t t-rouge epais") + point(O14);
+  if (noms) {
+    const [xb, yb] = vers(O14, 80, 180 + angle), [xd, yd] = vers(O14, 80, angle);
+    svg += mot([A[0] - 12, A[1] + 6], "A", "gras") + mot([xb, yb + 6], "B", "gras") + mot([C[0] + 12, C[1] + 6], "C", "gras") + mot([xd, yd + 6], "D", "gras") + mot([O14[0] + 4, O14[1] + 24], "O", "gras");
+  }
+  return svg;
+}
+const CROISEMENTS = [[25, "croisées à 25°"], [55, "à 55°"], [90, "à 90° : un losange"], [125, "à 125°"], [155, "à 155°"]];
+
+// Étape 15. Deux parallèles, y = 50 et y = 140, et une sécante qui monte à 65° : P1 en haut, P2 en bas.
+const HAUT = 50, BAS = 140, PENTE = 65;
+const P1 = [172, HAUT];
+const P2 = vers(P1, (BAS - HAUT) / sin(PENTE), PENTE + 180);
+function parallelesEtSecante() {
+  return trait([14, HAUT], [286, HAUT], "t epais") + trait([14, BAS], [286, BAS], "t epais") + trait(vers(P1, 40, PENTE), vers(P2, 40, PENTE + 180), "t epais");
+}
+// Le carrefour qui glisse le long de la rue : k de 0 (en haut) à 4 (en bas).
+function imageDuGlissement(k) {
+  const Q = [dixieme(P1[0] + ((P2[0] - P1[0]) * k) / 4), dixieme(P1[1] + ((P2[1] - P1[1]) * k) / 4)];
+  return parallelesEtSecante() + secteur(P1, 26, 0, PENTE, "c") + trait([14, Q[1]], [286, Q[1]], "t t-rouge") + secteur(Q, 26, 0, PENTE, "rouge") + mot([Q[0] + 44, Q[1] - 6], "65°", "gras rouge");
+}
+
+// Étape 16. Un triangle aux trois angles aigus, et le pied de la hauteur issue de P sur (QR).
+function pied([px, py], [qx, qy], [rx, ry]) {
+  const ux = rx - qx, uy = ry - qy, k = ((px - qx) * ux + (py - qy) * uy) / (ux * ux + uy * uy);
+  return [dixieme(qx + k * ux), dixieme(qy + k * uy)];
+}
+const TA = [40, 160], TB = [260, 160], TC = [190, 32];
+const PIED_A = pied(TA, TB, TC), PIED_B = pied(TB, TA, TC), PIED_C = pied(TC, TA, TB);
+// L'orthocentre : sur la hauteur issue de C, verticale, là où elle croise celle issue de A.
+const ORTHOCENTRE = [TC[0], dixieme(TA[1] + ((TC[0] - TA[0]) / (PIED_A[0] - TA[0])) * (PIED_A[1] - TA[1]))];
+function hauteur(P, H) {
+  return trait(P, H, "t t-rouge epais");
+}
+function nomsDuTriangle() {
+  return mot([TA[0] - 12, TA[1] + 6], "A", "gras") + mot([TB[0] + 12, TB[1] + 6], "B", "gras") + mot([TC[0] + 4, TC[1] - 10], "C", "gras");
+}
+function imageDesHauteurs(n) {
+  let svg = poly([TA, TB, TC], "c") + nomsDuTriangle() + hauteur(TC, PIED_C) + `<path class="t" d="M${PIED_C[0] - 10} ${PIED_C[1]}V${PIED_C[1] - 10}H${PIED_C[0]}"/>`;
+  if (n >= 2) svg += hauteur(TA, PIED_A);
+  if (n >= 3) svg += hauteur(TB, PIED_B) + point(ORTHOCENTRE, "e", 6) + mot([ORTHOCENTRE[0] + 16, ORTHOCENTRE[1] + 18], "H", "gras");
+  return svg;
+}
+
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
   compas1: {
@@ -1833,6 +1888,338 @@ export const ETAPES = {
       { mot: "Des triangles égaux", texte: "Deux triangles qui se superposent, quitte à retourner l'un : mêmes trois côtés, mêmes trois angles." },
       { mot: "Les trois dictées qui suffisent", texte: "Les trois côtés ; un côté et les deux angles à ses bouts ; deux côtés et l'angle entre eux. Chacune ne laisse qu'un triangle." },
       { mot: "Ce qui ne suffit pas", texte: "Trois angles : la forme, sans la taille. Deux côtés et un angle qui n'est pas entre eux : parfois deux triangles." },
+    ],
+  },
+
+  // ---- Étape 14 (5e, la nuit du 14 décembre 2026) : le parallélogramme -----------------------
+  compas14: {
+    accroche: [
+      "Deux crayons de longueurs différentes, croisés en leur milieu.",
+      "Un élastique tendu autour de leurs quatre bouts dessine un quadrilatère.",
+      "Si tu tournes l'un des crayons, que devient ce quadrilatère ?",
+    ],
+    figure: { type: "dessin", vue: [300, 190], alt: "Deux baguettes croisées en leur milieu O, une bleue et une rouge, et l'élastique tendu autour de leurs quatre bouts.", svg: baguettesCroisees(50) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il reste toujours un parallélogramme" },
+        { id: "b", texte: "Il devient un trapèze dès qu'on tourne" },
+        { id: "c", texte: "Il peut devenir n'importe quel quadrilatère" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Les crayons sont les diagonales du quadrilatère, et elles se coupent toujours en leur milieu : c'est un parallélogramme, quel que soit l'angle. À angle droit, c'est même un losange.",
+        b: "Tourne autant que tu veux : les crayons se coupent toujours en leur milieu. Un quadrilatère dont les diagonales ont le même milieu est un parallélogramme, jamais un simple trapèze.",
+        c: "Pas n'importe lequel : les crayons, ses diagonales, se coupent toujours en leur milieu. Le quadrilatère change de forme, mais il reste un parallélogramme ; à angle droit, un losange.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tourner un crayon",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 6000,
+          images: CROISEMENTS.map(([angle]) => baguettesCroisees(angle)),
+          legendes: CROISEMENTS.map(([, texte]) => texte),
+          alt: "La baguette rouge tourne autour de O, de 25° à 155°. L'élastique dessine à chaque fois un parallélogramme ; à 90°, un losange.",
+        },
+        texte: "Les crayons sont les diagonales, et elles gardent le même milieu. À chaque angle, l'élastique dessine un parallélogramme : ses côtés opposés sont parallèles. À 90°, ses quatre côtés sont égaux : un losange. Avec deux crayons de même longueur, ce serait un rectangle.",
+      },
+      {
+        bouton: "Faire un demi-tour autour de O",
+        figure: { type: "dessin", vue: [300, 190], alt: "Le parallélogramme ABCD, son centre O, le triangle ABO en rouge et le triangle CDO en bleu ; une flèche courbe fait un demi-tour autour de O.", svg: baguettesCroisees(50, { noms: true, demiTour: true }) },
+        texte: "Un demi-tour autour de O envoie A sur C et B sur D : le parallélogramme retombe sur lui-même, O est son centre de symétrie. Le triangle rouge se pose sur le bleu : [AB] et [CD] ont la même longueur, comme [BC] et [DA].",
+      },
+      {
+        bouton: "Ranger les quadrilatères",
+        figure: {
+          type: "tableau",
+          entetes: ["Quadrilatère", "Côtés parallèles", "Diagonales"],
+          lignes: [["parallélogramme", "deux paires", "même milieu"], ["rectangle", "deux paires", "même milieu"], ["losange", "deux paires", "même milieu"], ["carré", "deux paires", "même milieu"], ["trapèze", "une paire", "pas le même"], ["cerf-volant", "aucune", "pas le même"]],
+          alt: "Un tableau : le parallélogramme, le rectangle, le losange et le carré ont deux paires de côtés parallèles et des diagonales de même milieu ; le trapèze et le cerf-volant non.",
+        },
+        texte: "Le rectangle, le losange et le carré sont des parallélogrammes particuliers. Le trapèze n'a qu'une paire de côtés parallèles, le cerf-volant aucune : leurs diagonales ne se coupent pas en leur milieu.",
+      },
+    ],
+    aRefaire: "Croise deux crayons de longueurs différentes en leur milieu, tiens-les serrés, et tends un élastique autour de leurs quatre bouts. Tourne un crayon : l'élastique dessine toujours un parallélogramme. Pour quel angle obtiens-tu un losange ? Et avec deux crayons de même longueur ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "ABCD est un parallélogramme : AB = 7 cm et BC = 4 cm. Quel est son périmètre ?",
+        attendu: 22,
+        unite: "cm",
+        reussi: "Oui : ses côtés opposés ont la même longueur, CD = AB = 7 cm et DA = BC = 4 cm. Le périmètre : 7 + 4 + 7 + 4 = 22 cm, ou 2 × (7 + 4).",
+        rate: "Un parallélogramme a quatre côtés, et ses côtés opposés ont la même longueur : CD = AB et DA = BC.",
+        indices: {
+          "11": "Tu as ajouté deux côtés seulement. Un parallélogramme en a quatre : deux de 7 cm, deux de 4 cm.",
+          "28": "4 × 7 : seuls [AB] et [CD] mesurent 7 cm ; [BC] et [DA], 4 cm.",
+          "16": "4 × 4 : seuls [BC] et [DA] mesurent 4 cm ; [AB] et [CD], 7 cm.",
+          "14": "Tu as compté [AB] et [CD]. Il manque [BC] et [DA], 4 cm chacun.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les quadrilatères qui sont toujours des parallélogrammes.",
+        elements: [
+          { id: "a", texte: "Un rectangle" },
+          { id: "b", texte: "Un trapèze" },
+          { id: "c", texte: "Un losange" },
+          { id: "d", texte: "Un cerf-volant" },
+          { id: "e", texte: "Un carré" },
+          { id: "f", texte: "Un quadrilatère dont les diagonales ont le même milieu" },
+        ],
+        bonnes: ["a", "c", "e", "f"],
+        reussi: "Oui : le rectangle, le losange et le carré ont leurs côtés opposés parallèles. Et des diagonales de même milieu suffisent : c'est la propriété des baguettes croisées. Le trapèze et le cerf-volant n'y arrivent pas.",
+        rate: "Cherche ceux dont les côtés opposés sont parallèles deux à deux, ou dont les diagonales se coupent en leur milieu.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un quadrilatère a deux côtés opposés de même longueur. Est-ce forcément un parallélogramme ?",
+        reponses: [
+          { id: "a", texte: "Oui : deux côtés opposés égaux suffisent" },
+          { id: "b", texte: "Non : un trapèze peut en avoir aussi" },
+          { id: "c", texte: "Oui, si ses diagonales ont la même longueur" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Non : un trapèze isocèle, comme un abat-jour vu de côté, a deux côtés opposés égaux, penchés l'un vers l'autre. Ses deux autres côtés sont parallèles mais de longueurs différentes : ce n'est pas un parallélogramme.",
+          b: "Oui. Un trapèze isocèle a deux côtés opposés de même longueur sans être un parallélogramme : ses diagonales ne se coupent pas en leur milieu. Il faut deux paires de côtés opposés égaux, ou des diagonales de même milieu.",
+          c: "Le trapèze isocèle a justement des diagonales de même longueur, et deux côtés opposés égaux : ce n'est pas un parallélogramme. Ce qui compte, c'est que les diagonales aient le même milieu, pas la même longueur.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le parallélogramme", texte: "Un quadrilatère dont les côtés opposés sont parallèles. Ses côtés opposés ont aussi la même longueur, et ses diagonales se coupent en leur milieu." },
+      { mot: "Le centre de symétrie", texte: "Le point où se coupent les diagonales. Un demi-tour autour de lui pose le parallélogramme exactement sur lui-même." },
+      { mot: "Les parallélogrammes particuliers", texte: "Le rectangle a un angle droit, le losange quatre côtés égaux, le carré les deux à la fois." },
+    ],
+  },
+
+  // ---- Étape 15 (5e) : les angles alternes-internes et correspondants -------------------------
+  compas15: {
+    accroche: [
+      "Une rue toute droite coupe deux avenues parallèles.",
+      "Au premier carrefour, l'angle entre la rue et l'avenue mesure 65°.",
+      "Au second carrefour, à la même place, combien mesure l'angle ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 190],
+      alt: "Deux avenues parallèles et une rue en biais qui les coupe. Au premier carrefour, l'angle de 65° est marqué ; au second, à la même place, un point d'interrogation.",
+      svg: parallelesEtSecante() + secteur(P1, 26, 0, PENTE, "rouge") + mot([P1[0] + 44, P1[1] - 6], "65°", "gras rouge") + secteur(P2, 26, 0, PENTE, "c") + mot([P2[0] + 44, P2[1] - 6], "?", "gras") + mot([50, HAUT - 10], "avenue", "petit doux") + mot([50, BAS - 10], "avenue", "petit doux") + mot([P1[0] + 30, 20], "rue", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "65° aussi" },
+        { id: "b", texte: "115°" },
+        { id: "c", texte: "On ne peut pas savoir sans mesurer" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Fais glisser l'avenue du haut le long de la rue jusqu'à celle du bas : elle reste parallèle, l'angle ne bouge pas. Deux angles à la même place à chaque carrefour sont correspondants : égaux.",
+        b: "115°, c'est l'angle voisin, de l'autre côté de la rue : 180 − 65. À la même place, l'angle est celui du premier carrefour, 65°, parce que les avenues sont parallèles.",
+        c: "Le parallélisme suffit : fais glisser l'avenue du haut le long de la rue jusqu'à celle du bas, elle s'y pose sans tourner. L'angle à la même place mesure donc 65°, sans rien mesurer.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire glisser le carrefour",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 5000,
+          images: [0, 1, 2, 3, 4].map(imageDuGlissement),
+          legendes: ["65° au premier carrefour", "on glisse la droite le long de la rue", "elle reste parallèle", "l'angle ne change pas", "au second carrefour : 65°"],
+          alt: "Une droite rouge, parallèle aux avenues, glisse le long de la rue du premier carrefour jusqu'au second, en emportant son angle de 65°.",
+        },
+        texte: "La droite rouge glisse le long de la rue sans tourner : elle reste parallèle aux avenues, et son angle avec la rue reste 65°. Au second carrefour, elle se pose sur l'avenue. Deux angles à la même place à chaque carrefour, en forme de F : des angles correspondants, égaux.",
+      },
+      {
+        bouton: "Faire un demi-tour entre les carrefours",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Les deux angles en Z, entre les avenues, de part et d'autre de la rue, en rouge ; une flèche courbe fait un demi-tour autour du milieu M des deux carrefours.",
+          svg: parallelesEtSecante() + secteur(P1, 26, 180, 180 + PENTE, "rouge") + secteur(P2, 26, 0, PENTE, "rouge") + point([dixieme((P1[0] + P2[0]) / 2), (HAUT + BAS) / 2]) + mot([dixieme((P1[0] + P2[0]) / 2) + 18, (HAUT + BAS) / 2 + 5], "M", "gras") + `<path class="t t-accent epais" d="M${P1[0] - 60} ${HAUT}L${P1[0]} ${HAUT}L${P2[0]} ${BAS}L${P2[0] + 60} ${BAS}"/>`,
+        },
+        texte: "Un demi-tour autour de M, le milieu entre les deux carrefours, envoie chaque avenue sur l'autre et la rue sur elle-même. L'angle rouge du haut tombe sur celui du bas. Entre les avenues, de part et d'autre de la rue, en forme de Z : des angles alternes-internes, égaux.",
+      },
+      {
+        bouton: "Prouver les 180°",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Un triangle ABC, ses angles en rouge, bleu et vert. Par C passe la parallèle à (AB) : en C, un angle rouge et un angle bleu, alternes-internes avec ceux de A et de B, entourent le vert.",
+          svg: (() => {
+            const A = [70, 170], C = vers(A, (160 * sin(50)) / sin(60), 70);
+            return triangle(70, 50, { ax: 70, bx: 230, y: 170, rayon: 24, noms: ["A", "B", "C"] }) + trait([C[0] - 110, C[1]], [C[0] + 110, C[1]], "t t-accent epais") + secteur(C, 24, 180, 250, "rouge") + secteur(C, 24, 310, 360, "bleu");
+          })(),
+        },
+        texte: "Trace par C la parallèle à (AB). L'angle rouge en C et l'angle en A sont alternes-internes : égaux. Pareil pour les bleus, avec B. En C, rouge, vert et bleu forment un angle plat, 180° : les trois angles du triangle aussi.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, les lignes sont parallèles. Trace à la règle une droite en biais qui en coupe plusieurs, puis mesure au rapporteur l'angle qu'elle fait avec chaque ligne, toujours du même côté : tous pareils. Puis les angles en Z : pareils aussi.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Deux droites parallèles sont coupées par une sécante. Un des angles aigus mesure 72°. Combien mesure chacun des angles obtus ?",
+        attendu: 108,
+        unite: "°",
+        reussi: "Oui : 180 − 72 = 108°. Les quatre angles aigus mesurent 72°, les quatre obtus 108°, et chaque obtus forme un angle plat avec son voisin aigu.",
+        rate: "Un angle obtus est le voisin d'un angle aigu sur la même droite : à eux deux, ils forment un angle plat, 180°.",
+        indices: {
+          "72": "Les angles aigus sont tous égaux, à 72°. Un angle obtus est le voisin d'un aigu sur une même droite : à eux deux, un angle plat.",
+          "288": "360 − 72 : mais deux angles voisins sur une droite forment un angle plat, 180°, pas un tour complet.",
+          "18": "90 − 72 : deux voisins sur une droite ne font pas un angle droit, mais un angle plat, 180°.",
+          "36": "Tu as pris la moitié de 72. Un angle obtus et son voisin aigu forment un angle plat : 180 − 72.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Deux droites parallèles sont coupées par une sécante. Coche les phrases toujours vraies.",
+        elements: [
+          { id: "a", texte: "Deux angles alternes-internes sont égaux" },
+          { id: "b", texte: "Deux angles correspondants sont égaux" },
+          { id: "c", texte: "Deux angles alternes-internes font 90°" },
+          { id: "d", texte: "Deux angles voisins sur la même droite font 180° à eux deux" },
+          { id: "e", texte: "Les huit angles sont égaux" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui : alternes-internes égaux, correspondants égaux, et deux voisins sur une droite forment un angle plat. Les huit angles ne sont égaux, à 90°, que si la sécante est perpendiculaire.",
+        rate: "Pense au Z et au F : les angles qui s'y répondent sont égaux. Et deux voisins sur une même droite forment un angle plat.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une sécante coupe deux droites. Deux angles alternes-internes mesurent 70° et 71°. Ces droites sont-elles parallèles ?",
+        reponses: [
+          { id: "a", texte: "Oui, presque : 1° de différence ne compte pas" },
+          { id: "b", texte: "Non : prolongées, elles finissent par se couper" },
+          { id: "c", texte: "On ne peut rien dire sans les prolonger" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "En géométrie, presque ne suffit pas : des angles alternes-internes de 70° et de 71° ne sont pas égaux, donc les droites ne sont pas parallèles. Prolongées, elles se croisent, peut-être loin de la feuille, mais elles se croisent.",
+          b: "Oui. Des droites sont parallèles exactement quand leurs angles alternes-internes sont égaux. À 70° et 71°, ils ne le sont pas : en prolongeant les droites assez loin, on finit par trouver leur point commun.",
+          c: "Les angles suffisent, sans rien prolonger : des droites sont parallèles exactement quand leurs angles alternes-internes sont égaux. 70° et 71° ne le sont pas : les droites se coupent quelque part.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La sécante", texte: "Une droite qui en coupe deux autres. Elle fait quatre angles à chaque carrefour, huit en tout." },
+      { mot: "Alternes-internes", texte: "Deux angles entre les deux droites, de part et d'autre de la sécante : ils dessinent un Z. Égaux si les droites sont parallèles, et seulement dans ce cas." },
+      { mot: "Correspondants", texte: "Deux angles à la même place à chaque carrefour : ils dessinent un F. Égaux si les droites sont parallèles, et seulement dans ce cas." },
+    ],
+  },
+
+  // ---- Étape 16 (5e) : les hauteurs d'un triangle ---------------------------------------------
+  compas16: {
+    accroche: [
+      "Un triangle de carton : pour son aire, base × hauteur ÷ 2.",
+      "Mais il a trois côtés : trois bases possibles, chacune avec sa hauteur.",
+      "Les trois calculs donnent-ils la même aire ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 190],
+      alt: "Un triangle ABC dont les trois côtés sont en couleur : rouge, bleu et vert. Chacun peut servir de base.",
+      svg: poly([TA, TB, TC], "c") + trait(TA, TB, "t t-rouge epais") + trait(TB, TC, "t t-bleu epais") + trait(TC, TA, "t t-vert epais") + nomsDuTriangle() + mot([150, 184], "trois côtés, trois bases", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, toujours la même aire" },
+        { id: "b", texte: "Non : la plus grande base donne la plus grande aire" },
+        { id: "c", texte: "Seulement si le triangle est équilatéral" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. L'aire du carton ne dépend pas de la façon de la calculer. Une grande base va avec une petite hauteur, une petite base avec une grande : base × hauteur ÷ 2 donne toujours le même nombre.",
+        b: "La plus grande base a la plus petite hauteur : les deux se compensent exactement. Le carton ne change pas selon le côté que tu poses en bas : son aire non plus.",
+        c: "Pour tous les triangles : l'aire est celle du carton, quel que soit le côté qu'on appelle la base. Une base plus longue va avec une hauteur plus courte, et base × hauteur ÷ 2 ne bouge pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer une hauteur",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Le triangle ABC. Du sommet C, un trait rouge tombe à angle droit sur le côté [AB] : la hauteur issue de C. [AB] est sa base.",
+          svg: imageDesHauteurs(1) + mot([PIED_C[0] - 36, 112], "hauteur", "petit rouge") + mot([100, 182], "base", "petit"),
+        },
+        texte: "La hauteur issue de C part du sommet C et tombe d'aplomb sur le côté d'en face, [AB] : elle le coupe à angle droit. Avec [AB] pour base, l'aire du triangle est AB × cette hauteur ÷ 2, la moitié du rectangle qui l'entoure.",
+      },
+      {
+        bouton: "Tracer les trois hauteurs",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 4500,
+          images: [1, 2, 3].map(imageDesHauteurs),
+          legendes: ["la hauteur issue de C", "puis celle issue de A", "la troisième passe par H"],
+          alt: "Les hauteurs du triangle ABC apparaissent une à une : celle issue de C, puis celle issue de A, puis celle issue de B, qui passe par leur point commun H.",
+        },
+        texte: "Chaque sommet a sa hauteur, qui tombe à angle droit sur le côté d'en face. Les trois se croisent en un même point, H, l'orthocentre du triangle. Ici, le triangle a trois angles aigus : H est à l'intérieur.",
+      },
+      {
+        bouton: "Changer de base",
+        figure: {
+          type: "tableau",
+          entetes: ["Base", "Hauteur", "Base × hauteur ÷ 2"],
+          lignes: [["10 cm", "4,8 cm", "24 cm²"], ["8 cm", "6 cm", "24 cm²"], ["6 cm", "8 cm", "24 cm²"]],
+          alt: "Un tableau pour un triangle de côtés 6, 8 et 10 cm : base 10 cm et hauteur 4,8 cm, base 8 cm et hauteur 6 cm, base 6 cm et hauteur 8 cm ; à chaque fois, 24 cm².",
+        },
+        texte: "Un triangle de côtés 6 cm, 8 cm et 10 cm. Pour chaque côté pris comme base, la hauteur change, mais base × hauteur ÷ 2 donne toujours 24 cm². L'aire ne dépend pas du côté qu'on choisit.",
+      },
+    ],
+    aRefaire: "Avec un adulte pour les ciseaux, découpe un triangle dans du carton fin. Trace ses trois hauteurs à l'équerre : pose l'angle droit sur un côté et fais glisser jusqu'au sommet d'en face. Se croisent-elles en un point ? Mesure chaque côté et sa hauteur à la règle : les trois aires sont-elles égales ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un triangle a un côté de 12 cm, et la hauteur qui tombe sur ce côté mesure 5 cm. Quelle est son aire ?",
+        attendu: 30,
+        unite: "cm²",
+        reussi: "Oui : 12 × 5 ÷ 2 = 30 cm², la moitié du rectangle de 12 cm sur 5 cm qui l'entoure.",
+        rate: "L'aire d'un triangle, c'est base × hauteur ÷ 2 : la moitié d'un rectangle de mêmes base et hauteur.",
+        indices: {
+          "60": "Tu as oublié de diviser par 2 : un triangle, c'est la moitié d'un rectangle de mêmes base et hauteur.",
+          "17": "Tu as ajouté. L'aire, c'est base × hauteur ÷ 2.",
+          "8.5": "Tu as fait (12 + 5) ÷ 2. L'aire multiplie la base par la hauteur, puis divise par 2.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les phrases vraies sur les hauteurs d'un triangle.",
+        elements: [
+          { id: "a", texte: "Une hauteur passe par un sommet" },
+          { id: "b", texte: "Une hauteur coupe le côté opposé, ou son prolongement, à angle droit" },
+          { id: "c", texte: "Une hauteur passe par le milieu du côté opposé" },
+          { id: "d", texte: "Les trois hauteurs se croisent en un même point" },
+          { id: "e", texte: "Les hauteurs sont toujours à l'intérieur du triangle" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui. Une hauteur part d'un sommet et tombe d'aplomb sur le côté d'en face, ou sur son prolongement ; les trois se croisent en un point. La droite qui coupe un côté en son milieu, à angle droit, c'est la médiatrice.",
+        rate: "Une hauteur part d'un sommet, à angle droit avec le côté d'en face. Le milieu du côté, c'est l'affaire de la médiatrice.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans un triangle qui a un angle obtus, où se croisent ses trois hauteurs ?",
+        reponses: [
+          { id: "a", texte: "À l'intérieur du triangle, comme toujours" },
+          { id: "b", texte: "À l'extérieur du triangle" },
+          { id: "c", texte: "Nulle part : elles ne se croisent pas" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pas toujours. Dans un triangle obtus, deux hauteurs tombent sur le prolongement d'un côté, hors du triangle : les trois droites se croisent dehors, au-delà du sommet de l'angle obtus.",
+          b: "Oui. Dans un triangle obtus, deux hauteurs tombent sur le prolongement d'un côté. Les trois droites se croisent quand même en un point, mais hors du triangle. Dans un triangle rectangle, c'est le sommet de l'angle droit.",
+          c: "Elles se croisent toujours, toutes les trois au même point. Dans un triangle obtus, ce point est hors du triangle : il faut prolonger les hauteurs pour le trouver.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La hauteur", texte: "La droite qui passe par un sommet et coupe le côté opposé, ou son prolongement, à angle droit. Sa longueur, du sommet au côté, sert à calculer l'aire." },
+      { mot: "L'orthocentre", texte: "Le point où se croisent les trois hauteurs d'un triangle : dedans si le triangle a trois angles aigus, dehors s'il a un angle obtus." },
+      { mot: "Hauteur ou médiatrice ?", texte: "La hauteur part d'un sommet ; la médiatrice d'un côté passe par son milieu. Toutes les deux coupent le côté à angle droit." },
     ],
   },
 };

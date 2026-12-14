@@ -13,10 +13,9 @@
   centrale, la somme des angles d'un triangle). L'essai exige que chacune soit touchée par une
   étape du parcours, et qu'aucune étape ne soit du lycée.
 
-  CE QUE LA CARTE N'A PAS : le parallélogramme et ses propriétés (côtés, diagonales, lien avec la
-  symétrie centrale), les angles alternes-internes et correspondants, les hauteurs d'un triangle.
-  Trois notions de géométrie de 5e sans notion ni étape : à faire naître, comme l'effet de serre
-  pour la 3e.
+  TROIS NOTIONS DE GÉOMÉTRIE DE 5e n'avaient ni notion ni étape : le parallélogramme et ses
+  propriétés, les angles alternes-internes et correspondants, les hauteurs d'un triangle. L'écriture
+  de ce parcours les a fait naître la même nuit, au bout de « Règle et compas » (compas14 à 16).
 
   Logique pure : des listes, et c'est tout.
 */
@@ -38,8 +37,8 @@ export const CINQUIEME_MATHS = {
     "perimetre-aire", "aire-triangle", "nombre-pi", "aire-disque", "volume-pave", "conversions-volume",
     // Espace et géométrie
     "reperage-plan", "quatre-quadrants",
-    "angle", "somme-angles-triangle", "inegalite-triangulaire", "mediatrice",
-    "symetrie-axiale", "symetrie-centrale", "pavages",
+    "angle", "somme-angles-triangle", "inegalite-triangulaire", "mediatrice", "angles-paralleles", "hauteurs-triangle",
+    "symetrie-axiale", "symetrie-centrale", "parallelogramme", "pavages",
     "patron-cube-pave", "perspective-cavaliere",
     // Algorithmique et programmation
     "suite-d-instructions", "boucles", "conditions", "variables",
@@ -96,15 +95,15 @@ export const CINQUIEME_MATHS = {
     },
     {
       titre: "Angles et triangles",
-      programme: "Espace et géométrie : la somme des angles d'un triangle, l'inégalité triangulaire et la construction d'un triangle, la médiatrice ; les codages",
-      etapes: ["compas5", "compas6", "compas2"],
+      programme: "Espace et géométrie : les angles alternes-internes et correspondants, la somme des angles d'un triangle, l'inégalité triangulaire et la construction d'un triangle, la médiatrice et les hauteurs ; les codages",
+      etapes: ["compas5", "compas15", "compas6", "compas2", "compas16"],
       histoire: "Sa sœur Gilberte le raconte : en 1635, à douze ans, Blaise Pascal, à qui son père cachait les livres de géométrie, retrouve seul que les trois angles d'un triangle valent deux angles droits, 180°.",
       refs: ["Angry Birds (l'angle de tir du lance-pierre)"],
     },
     {
-      titre: "Symétries, frises et rosaces",
-      programme: "Espace et géométrie : la symétrie axiale et la symétrie centrale, leurs effets sur les longueurs, les aires et les angles ; reconnaître des symétries dans des frises, des pavages, des rosaces",
-      etapes: ["compas3", "compas7", "compas9"],
+      titre: "Symétries et parallélogrammes",
+      programme: "Espace et géométrie : la symétrie axiale et la symétrie centrale, leurs effets sur les longueurs, les aires et les angles ; le parallélogramme et son centre de symétrie ; des symétries dans des frises, des pavages, des rosaces",
+      etapes: ["compas3", "compas7", "compas14", "compas9"],
       histoire: "En 1891, le cristallographe russe Evgraf Fiodorov démontre qu'un motif qui se répète dans tout le plan ne peut le faire que de 17 façons : dix-sept familles de symétries, pas une de plus.",
       refs: ["Animal Crossing (les motifs qu'on dessine pour carreler le sol sans trou)"],
     },

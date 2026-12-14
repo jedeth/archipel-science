@@ -155,6 +155,10 @@ n'avait pas, l'effet de serre (« transfert d'énergie par rayonnement, absorpti
 Une notion neuve en physique, `effet-de-serre` (C4, thermique), et son étape, `chaud15` « Les gaz qui tiennent
 chaud », au bout du « Chaud et le froid ». La carte compte **950 notions**, dont 145 talons.
 
+Note de la même nuit : l'audit du parcours de 5e trouve trois notions de géométrie des repères de 2019 que la
+carte n'avait pas. Trois notions neuves en maths, `parallelogramme`, `angles-paralleles` et `hauteurs-triangle` (C4,
+géométrie), et leurs étapes, `compas14` à `compas16`, au bout de « Règle et compas ». La carte compte **953 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

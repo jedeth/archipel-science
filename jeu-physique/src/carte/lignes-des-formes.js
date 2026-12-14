@@ -108,6 +108,25 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 13",
         titre: "Le triangle au téléphone",
         resume: "Ton ami doit tracer exactement le même triangle que toi, mais il ne le voit pas : tu le lui dictes au téléphone. Longueurs, angles : combien de mesures faut-il lui donner, et lesquelles ?"
+      },
+      {
+        // Les trois suivantes, la nuit du 14 décembre 2026 : trois notions de 5e que la carte n'avait pas.
+        id: "compas14",
+        numero: "Étape 14",
+        titre: "Les baguettes croisées",
+        resume: "Deux crayons de longueurs différentes, croisés en leur milieu, et un élastique tendu autour de leurs quatre bouts. Tourne l'un des crayons : la figure change. Mais qu'est-ce qui ne change jamais ?"
+      },
+      {
+        id: "compas15",
+        numero: "Étape 15",
+        titre: "Le Z des parallèles",
+        resume: "Une rue coupe deux avenues parallèles. Au premier carrefour, elle fait un angle de 65° avec l'avenue. Au second carrefour, sans rapporteur, que sais-tu des angles ? Lesquels sont égaux, et pourquoi ?"
+      },
+      {
+        id: "compas16",
+        numero: "Étape 16",
+        titre: "Trois hauteurs, un point",
+        resume: "Un triangle de carton a trois côtés : trois bases possibles pour calculer son aire, et trois hauteurs. Les trois calculs donnent-ils la même aire ? Et ces trois hauteurs, où se croisent-elles ?"
       }
     ],
   },

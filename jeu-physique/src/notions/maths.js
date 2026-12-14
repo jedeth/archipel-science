@@ -135,6 +135,13 @@ export const MATHS = [
   //   (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
   ["cas-egalite-triangles", "Les cas d'égalité des triangles : trois mesures, pas n'importe lesquelles", "geometrie", "C4", ["inegalite-triangulaire", "somme-angles-triangle"]],
   ["symetrie-centrale","La symétrie centrale : le demi-tour", "geometrie", "C4", ["symetrie-axiale"]],
+  ["parallelogramme", "Le parallélogramme : des diagonales qui se coupent en leur milieu", "geometrie", "C4", ["symetrie-centrale"]],
+  //   objet · cycle 4, 5e (repères de 2019) : défini par ses côtés parallèles ou par ses diagonales,
+  //   l'autre propriété démontrée. Ajoutée la nuit du 14/12/2026 avec son étape (compas14).
+  ["angles-paralleles", "Les angles des parallèles : alternes-internes et correspondants", "geometrie", "C4", ["angle"]],
+  //   loi · cycle 4, 5e : la caractérisation angulaire du parallélisme. Ajoutée avec compas15.
+  ["hauteurs-triangle", "Les hauteurs d'un triangle : trois droites, un point", "geometrie", "C4", ["aire-triangle"]],
+  //   objet · cycle 4, 5e : les hauteurs, nouvelles droites remarquables. Ajoutée avec compas16.
   ["translation-rotation", "Translations et rotations", "geometrie", "C4", ["symetrie-centrale"]],
   ["pavages", "Les pavages : le sol sans trou", "geometrie", "C4", ["translation-rotation"]],
   ["theoreme-pythagore", "Le théorème de Pythagore : le carré de la diagonale", "geometrie", "C4", ["carres-parfaits", "racine-carree"]],

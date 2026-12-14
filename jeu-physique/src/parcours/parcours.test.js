@@ -266,17 +266,17 @@ describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
 describe("les parcours de 5e (14 décembre 2026, la nuit)", () => {
   // La colonne « 5e » des repères annuels de 2019 en maths, de l'outil de Bordeaux (2020) en
   // physique-chimie. Aucune étape du lycée : la 5e consolide le cycle 3 et ouvre le cycle 4.
-  it("la 5e en maths : onze chapitres, quarante-six étapes sur treize îles, toutes du collège", () => {
+  it("la 5e en maths : onze chapitres, quarante-neuf étapes sur treize îles, toutes du collège", () => {
     expect(CINQUIEME_MATHS.classe).toBe("5e");
     expect(CINQUIEME_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(CINQUIEME_MATHS);
-    expect(etapes).toHaveLength(46);
+    expect(etapes).toHaveLength(49);   // 49 avec compas14 à compas16, nées la même nuit
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(13);
     expect(notionsNonCouvertes(CINQUIEME_MATHS)).toEqual([]);
     expect(trousDuParcours(CINQUIEME_MATHS)).toEqual([]);
     for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(CINQUIEME_MATHS)).toHaveLength(48);
+    expect(notionsPromises(CINQUIEME_MATHS)).toHaveLength(51);
     for (const n of notionsPromises(CINQUIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 

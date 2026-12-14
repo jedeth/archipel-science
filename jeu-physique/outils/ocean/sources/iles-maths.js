@@ -191,7 +191,8 @@ const MATHS = {
     etapes: [["La fleur à six pétales", "le cercle et le report de longueur", "P"], ["Le milieu sans mesurer", "la médiatrice", "P"], ["Le pliage", "la symétrie axiale", "P"], ["Le coin partagé", "la bissectrice", "P"],
       ["Les trois coins déchirés", "la somme des angles d'un triangle", "P"], ["Trois baguettes", "l'inégalité triangulaire", "P"], ["Demi-tour", "la symétrie centrale", "C"], ["Glisser, tourner", "translations et rotations", "C"],
       ["Le sol sans trou", "les pavages", "C"], ["Le cercle voit tout", "le triangle rectangle et son cercle", "C"], ["La photocopieuse", "triangles semblables et homothéties", "C"],
-      ["L'ombre au pied du mur", "le projeté orthogonal", "L"], ["Le triangle au téléphone", "les cas d'égalité des triangles", "C"]],
+      ["L'ombre au pied du mur", "le projeté orthogonal", "L"], ["Le triangle au téléphone", "les cas d'égalité des triangles", "C"],
+      ["Les baguettes croisées", "le parallélogramme", "C"], ["Le Z des parallèles", "les angles alternes-internes et correspondants", "C"], ["Trois hauteurs, un point", "les hauteurs d'un triangle", "C"]],
     cartes: [
       { t: "Les trois coins déchirés", c: "Trouver la somme des angles d'un triangle",
         f: `<path class="w" d="M20 150H130L60 40Z"/><path class="f" d="M20 150L44 150A24 24 0 0 0 28.2 127.4Z"/><path class="o" d="M130 150L106 150A24 24 0 0 1 117.1 129.8Z"/><path class="b" d="M60 40L51.8 62.6A24 24 0 0 0 72.9 60.2Z"/>` +

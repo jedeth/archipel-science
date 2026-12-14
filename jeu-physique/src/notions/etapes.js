@@ -193,6 +193,9 @@ export const ETAPES = {
   compas11: ["triangles-semblables"],
   compas12: ["projete-orthogonal", "theoreme-pythagore"],
   compas13: ["cas-egalite-triangles", "triangles-semblables", "somme-angles-triangle"],   // ajoutée le 14 décembre 2026 (la 4e)
+  compas14: ["parallelogramme", "symetrie-centrale"],   // ajoutées la nuit du 14 décembre 2026 (la 5e)
+  compas15: ["angles-paralleles", "somme-angles-triangle"],
+  compas16: ["hauteurs-triangle", "aire-triangle"],
 
   // ---- Le plein et le creux
   plein1: ["perimetre-aire", "unites-longueur"],

@@ -48,6 +48,12 @@ export const PICTOS_DES_FORMES = {
   // Le triangle au téléphone (14 décembre 2026) : un triangle tracé de ses trois côtés, et les
   // deux coups de compas qui se croisent à son sommet.
   compas13: '<path class="p" d="M3 19H21L14.3 9.1Z"/><path class="t" d="M16.1 11.6A15 15 0 0 0 11.9 7M16.9 7.7A12 12 0 0 0 12.1 11"/><circle class="e" cx="3" cy="19" r="1.6"/><circle class="e" cx="21" cy="19" r="1.6"/><circle class="e" cx="14.3" cy="9.1" r="1.4"/>',
+  // Les baguettes croisées (la nuit du 14 décembre 2026) : un parallélogramme et ses diagonales.
+  compas14: '<path class="p" d="M2 18L8 6H22L16 18Z"/><path class="t" d="M2 18L22 6M8 6L16 18"/><circle class="e" cx="12" cy="12" r="1.6"/>',
+  // Le Z des parallèles : deux droites parallèles, une sécante, et les deux coins du Z.
+  compas15: '<path class="p" d="M13.75 7L9.75 7A4 4 0 0 0 12.43 10.78Z"/><path class="p" d="M10.25 17L14.25 17A4 4 0 0 0 11.57 13.22Z"/><path class="t" d="M1 7H23M1 17H23M15.5 2L8.5 22"/>',
+  // Trois hauteurs, un point : un triangle, une hauteur et son angle droit.
+  compas16: '<path class="p" d="M2 20H22L15 4Z"/><path class="t" d="M15 4V20M12.5 20V17.5H15"/><circle class="e" cx="15" cy="4" r="1.6"/>',
   // ---- le plein et le creux ----
   // La clôture et le gazon : une pelouse derrière sa barrière.
   plein1: '<path class="p" d="M2 6h20v10.5H2Z"/><path class="t" d="M2 16.5h20M4 13.5v7M8 13.5v7M12 13.5v7M16 13.5v7M20 13.5v7"/>',

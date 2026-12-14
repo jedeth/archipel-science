@@ -123,7 +123,7 @@ describe("le monde du jeu", () => {
     // Puis, le 14 décembre 2026, trois étapes neuves de 4e au bout de trois îles : geants9, des12, compas13 ;
     // et trois étapes neuves du collège au bout de trois autres îles : tri12, ciel12, chaud14.
     // Puis, le même jour, les six de l'île neuve « La maquette » (l'espace), dans l'archipel des Formes.
-    expect(tous).toHaveLength(564);   // 564 avec chaud15, l'effet de serre (14 décembre 2026, la nuit) ; et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(tous).toHaveLength(567);   // 567 avec compas14 à compas16, la géométrie de 5e ; 564 avec chaud15, l'effet de serre (14 décembre 2026, la nuit) ; et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -241,7 +241,7 @@ describe("les régions de la carte", () => {
     expect("ep1" in nombres.stations).toBe(false);
     const formes = placerLeMonde("portrait", "formes");
     expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
-    expect(Object.keys(formes.stations)).toHaveLength(41);    // 30, puis trois étapes de seconde le 11 décembre 2026, puis compas13 le 14, puis les six de « La maquette » le même jour, puis tresor13
+    expect(Object.keys(formes.stations)).toHaveLength(44);    // 44 avec compas14 à compas16 (14 décembre 2026, la nuit) ; 30, puis trois étapes de seconde le 11 décembre 2026, puis compas13 le 14, puis les six de « La maquette » le même jour, puis tresor13
     expect("parts1" in formes.stations).toBe(false);
   });
 
@@ -439,12 +439,12 @@ describe("l'archipel « Les Nombres »", () => {
 describe("l'archipel « Les Formes »", () => {
   const resume = (nom) => EPISODE[nom].resume;
 
-  it("quatre îles, quarante et une étapes, chaque île porte le nom de sa ligne", () => {
+  it("quatre îles, quarante-quatre étapes, chaque île porte le nom de sa ligne", () => {
     // 30 étapes, puis trois de la seconde le 11 décembre 2026 : compas12, tresor11, tresor12.
     // Puis une de 4e le 14 décembre 2026, au bout de « Règle et compas » : compas13. Et le même jour,
     // une quatrième île, « La maquette » (l'espace), six étapes.
     expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
-    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([13, 9, 13, 6]);   // et tresor13, de seconde, le même jour
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([16, 9, 13, 6]);   // 16 avec compas14 à compas16, la nuit du 14 décembre 2026 ;   // et tresor13, de seconde, le même jour
     for (const ligne of LIGNES_DES_FORMES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -474,7 +474,7 @@ describe("l'archipel « Les Formes »", () => {
       // joue aussi ; compas12, de seconde, juste avant elle, se joue toujours. Le même jour, plein9,
       // la dernière du « Plein et le creux », de 4e, se joue : les trois îles finissent par une étape jouable.
       // « La maquette » (le même jour) se joue en entier, jusqu'à maquette6.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas13", "tresor13", "plein9", "maquette6"].includes(ligne.episodes.at(-1).id));   // tresor13, de seconde, au bout de l'île le même jour
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas16", "tresor13", "plein9", "maquette6"].includes(ligne.episodes.at(-1).id));   // compas16, la nuit du 14 décembre 2026 ;   // tresor13, de seconde, au bout de l'île le même jour
     }
     expect(estEnConstruction("compas12")).toBe(false);
   });

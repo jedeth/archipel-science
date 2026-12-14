@@ -367,14 +367,16 @@ const DESCRIPTIONS = [
     // RÈGLE ET COMPAS : une prairie. Le sentier dessine un compas ouvert : il monte jusqu'à
     // la charnière, puis redescend. Entre les deux jambes, une place ronde, où un grand
     // compas vient de tracer une rosace. La treizième étape (14 décembre 2026, les cas
-    // d'égalité des triangles) descend encore de deux pas, au bout de la seconde jambe.
+    // d'égalité des triangles) descend encore de deux pas, au bout de la seconde jambe. Les
+    // quatorzième à seizième (la nuit du 14 décembre 2026, la géométrie de 5e) remontent dans le
+    // creux de la boucle, deux pas chacune : l'île ne s'agrandit pas.
     cle: "compas",
     region: "formes",
     nom: "Règle et compas",
     couleur: "#a9522a",          // la terre cuite de l'archipel, plus sombre que l'orangé des Nombres
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("compas"),
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*GG*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*GG*gg*dd*dgd*",
     sol: "prairie",
     graine: 84,
     arbres: ["arbre"],
