@@ -371,3 +371,28 @@ seconde incluse** ; à la limite d'usage, attendre et reprendre. Huit commits, s
   lots ; ses comptes sont tout de même à jour (333 cartes, 47 îles où l'on joue). À réparer.
 - Ensuite : les parcours de 3e et de 5e (auditer le programme contre la carte, créer ce qui
   manque), puis la notion d'identité (calcul littéral de 4e), qui n'a pas d'étape.
+
+## Les parcours de 3e et de 5e, et l'effet de serre (14/12, la nuit)
+
+Trois commits, sans rédacteur, sur le modèle des parcours de 4e (promesse écrite à la main,
+anecdote datée avec un nombre, refs, routes vérifiées par les essais) :
+
+- `12bf0dc` les deux parcours de 3e. Maths : dix chapitres, 39 étapes, d'après la colonne « 3e »
+  des repères annuels de 2019 (BOEN n° 22), relue dans le texte officiel. Physique-chimie : sept
+  chapitres, d'après l'outil de planification de Bordeaux (2020), comme la 4e. Sept étapes dont la
+  notion principale est rangée en seconde, que le programme de 3e demande déjà, sont dans les
+  parcours et nommées une à une par les essais : balance8 (x² = a), boite1 (image, antécédent),
+  tresor6 (fonction affine), sondage6 (étendue), python12 (simulation), python5 (bloc nommé),
+  tambour7 (infrasons, ultrasons). Elles ne sont pas dans la promesse.
+- `476ae52` chaud15 « Les gaz qui tiennent chaud » : l'audit de la 3e a trouvé une notion du
+  programme sans notion ni étape, l'effet de serre. Notion neuve `effet-de-serre` (C4), étape neuve
+  au bout du « Chaud et le froid » (carte au lot 19, fiche avec un film en quatre temps), entrée
+  dans le parcours de 3e. 564 étapes, 334 cartes, 950 notions.
+- `c35d6c8` les deux parcours de 5e : onze chapitres en maths (colonne « 5e » des mêmes repères),
+  huit en physique-chimie (colonne « 5e » de Bordeaux). Aucune étape du lycée.
+- Le nouveau programme de maths du cycle 4 (BO n° 10 du 5 mars 2026) entre en 5e à la rentrée
+  2026, en 3e en 2028 : les parcours suivent encore les repères de 2019, à relire avec lui.
+- Manques de la carte pour la 5e, notés en tête des parcours : en maths, le parallélogramme, les
+  angles alternes-internes et correspondants, les hauteurs ; en physique-chimie, les éclipses, les
+  actions de contact et à distance, voir un objet (source primaire ou objet diffusant). La suite :
+  les faire naître, comme l'effet de serre ; puis le parcours de 6e ; puis la notion d'identité.
