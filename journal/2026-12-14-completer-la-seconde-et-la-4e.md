@@ -299,3 +299,34 @@ talons). `e0fbdd2` en donne une à chacune, au bout de son île, avec sa fiche �
     divisée par 3 à la calculatrice ;
   - le compteur de geants10 colore les premiers chiffres de la valeur exacte (2,99… pour c) et écrit
     l'arrondi à côté (3,0 × 10⁸) : l'écart entre les deux montre l'arrondi au-dessus.
+
+## Quatre talons de physique-chimie de seconde reçoivent leur étape (14/12, la nuit)
+
+Le parcours de seconde en physique-chimie gardait quatre trous. `22c3102` en donne une à chacun, au
+bout de son île, avec sa fiche à l'atelier et sa carte (lot 8, `lycee-8.js`).
+
+- chute12 « Dix lâchers, dix temps » (vingt temps d'une même chute, l'histogramme, la moyenne,
+  l'écart-type ; au chronomètre, puis à la vidéo) ; circuit14 « La courbe qui donne la
+  température » (étalonner la thermistance de circuit13, puis lire la courbe à l'envers) ; tri13
+  « Allonger le sirop » (la pipette, la fiole jaugée, le facteur de dilution) ; carbone12 « Des
+  points et des traits » (le schéma de Lewis de l'eau, de l'ammoniac, du méthane et du CO₂).
+- Pas de monde neuf : quatre **modes neufs** dans quatre mondes existants (`dix` du mouvement,
+  `etalonnage` du circuit, `dilution` de la mole, `lewis` de l'atome), chacun avec son fichier
+  d'essais (30 essais en tout), décrits dans ATELIER.md (§ 3 undecies). Les anciens modes ne bougent pas.
+- Les pastilles sont recoupées : Gauss et Cérès (1801, la loi des erreurs en 1809), Faraday et le
+  sulfure d'argent (1833), Mohr et son manuel des dosages (1855), Lewis et la paire d'électrons (1916).
+- Le parcours de seconde en physique-chimie n'a plus de trou : 88 étapes. Il reste 146 talons (50 en
+  maths, 60 en physique, 36 en chimie, aucun de seconde) ; 562 étapes, 332 cartes, 812 notions ;
+  3 814 essais au vert, les quatre étapes passent `jouer_moule.py`, le build passe, `notions
+  controle` ne dit aucun défaut. Les photos ont montré deux étiquettes qui touchaient un texte
+  (le volume de la pipette, la température du bécher) et deux sur la carte du circuit : déplacées.
+- Décisions de Claude Code, à relire par Jérôme :
+  - les **deux notions de la mesure** jouées (variabilité, étalonnage) restent dans le domaine
+    « mesure » de la physique : il ne contient plus seulement des talons ;
+  - la thermistance de circuit14 est celle de circuit13 (150 Ω à 20 °C, 50 Ω à 60 °C) : une même
+    pièce, son portrait puis son étalonnage ;
+  - les temps de chute sont écrits à la main, pas tirés au hasard : la septième mesure au
+    chronomètre (0,78 s) est la ratée que le défi fait trouver ;
+  - carbone12 se joue dans le monde de l'atome, pas dans un constructeur de molécules : l'île des
+    chaînes de carbone attend toujours son jeu propre (« un constructeur de molécules ») ;
+  - pas d'« à refaire » pour circuit14 : une thermistance et un ohmmètre ne sont pas dans la maison.
