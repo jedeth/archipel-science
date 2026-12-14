@@ -24,11 +24,22 @@
 
   La distillation, la balance et l'air ont un état qui vit entre deux images (ce qui a bouilli,
   le gaz qui s'échappe, la rouille).
+
+  Et un mode de la seconde (14 décembre 2026, « Le prix du glaçon », chaud13), essayé par
+  matiere-palier.test.js :
+
+    palier       : l'énergie fournie (en joules) à un glaçon à 0 °C, de 0 à 10 000 J par 100 J, ou à
+                   de l'eau à 100 °C, de 0 à 50 000 J par 500 J ; 20 g ou 40 g. Tant que le
+                   changement d'état n'est pas fini, la température ne bouge pas : la glace fond à
+                   0 °C, 334 J par gramme ; l'eau bout à 100 °C, 2 260 J par gramme (la vapeur
+                   s'échappe). Q = m × L. La glace fondue, l'eau se réchauffe (4,185 J par gramme et
+                   par degré, comme dans « Le chaud et le froid »). Un graphique dit la température
+                   en fonction de l'énergie : le palier, puis la pente.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile"];
-const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"] };
+const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile", "palier"];
+const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"], palier: ["changement", "grammes"] };
 const DEFAUTS = {
   distillation: { melange: 0, volume: 100 },        // 0 de l'eau salée, 1 du vin à 12 % ; mL dans le ballon
   saturation: { solute: 1, eau: 20, max: 60 },      // 1 le sel, 2 le sucre ; °C ; g au plus
@@ -37,8 +48,9 @@ const DEFAUTS = {
   air: { dedans: 1, jours: 7 },                     // 1 de la laine de fer, 0 rien ; jours au plus
   plaque: { sel: 1, lumiere: 0, jours: 6 },         // 1 d'uranium, 0 de cuisine ; 1 au soleil, 0 dans le noir ; jours au plus
   etoile: { etoile: 1 },                            // masses du Soleil (1 le Soleil, 20 une géante)
+  palier: { changement: 1, grammes: 20 },           // 1 fondre la glace, 2 vaporiser l'eau ; g
 };
-const BORNES = { melange: [0, 1], volume: [0.1, 200], solute: [1, 2], eau: [0, 100], max: [10, 500], ballon: [0, 1], poudre: [1, 20], dedans: [0, 1], jours: [1, 30], sel: [0, 1], lumiere: [0, 1], etoile: [0.5, 50] };
+const BORNES = { melange: [0, 1], volume: [0.1, 200], solute: [1, 2], eau: [0, 100], max: [10, 500], ballon: [0, 1], poudre: [1, 20], dedans: [0, 1], jours: [1, 30], sel: [0, 1], lumiere: [0, 1], etoile: [0.5, 50], changement: [1, 2], grammes: [1, 100] };
 const VALEURS = {
   melange: [{ nom: "de l'eau salée", valeur: 0 }, { nom: "du vin", valeur: 1 }],
   solute: [{ nom: "du sel", valeur: 1 }, { nom: "du sucre", valeur: 2 }],
@@ -49,9 +61,12 @@ const VALEURS = {
   sel: [{ nom: "d'uranium", valeur: 1 }, { nom: "de cuisine", valeur: 0 }],
   lumiere: [{ nom: "dans le noir", valeur: 0 }, { nom: "au soleil", valeur: 1 }],
   etoile: [{ nom: "le Soleil", valeur: 1 }, { nom: "une géante", valeur: 20 }],
+  // Le palier (chaud13) : le changement d'état, et ce qu'on chauffe.
+  changement: [{ nom: "fondre", valeur: 1 }, { nom: "vaporiser", valeur: 2 }],
+  grammes: [{ nom: "20 g", valeur: 20 }, { nom: "40 g", valeur: 40 }],
 };
 const MESURABLES = { distillation: ["recueilli", "degre", "temperature"], saturation: ["depot", "dissous", "ajoute"], concentration: ["concentration", "masse"],
-  masse: ["balance", "gaz", "verse"], air: ["montee", "oxygene"], plaque: ["noirci"], etoile: ["temperature", "paliers"] };
+  masse: ["balance", "gaz", "verse"], air: ["montee", "oxygene"], plaque: ["noirci"], etoile: ["temperature", "paliers"], palier: ["energie", "change", "temperature", "fini"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 // La distillation : 100 mL de vin, 12 mL d'alcool ; l'alcool bout à 78 °C, l'eau à 100 °C.
@@ -99,9 +114,39 @@ const temperatureDeS = (s) => T_MIN * Math.pow(T_MAX / T_MIN, Math.min(1, Math.m
 // Le Soleil n'ira jamais plus chaud que 100 millions de degrés : il s'arrête au carbone.
 export const plafondDeLEtoile = (etoile) => (etoile >= 8 ? 1 : sDeLaTemperature(100));
 
+// ---- Le palier (chaud13) ---------------------------------------------------------------------
+// L'énergie massique de changement d'état (J/g), la température du palier (°C), l'énergie au bout
+// de la glissière (J) : fondre la glace, vaporiser l'eau.
+export const CHANGEMENTS = {
+  1: { L: 334, palier: 0, max: 10000, quoi: "fondu", avant: "glace", apres: "eau" },
+  2: { L: 2260, palier: 100, max: 50000, quoi: "vaporisé", avant: "eau", apres: "vapeur" },
+};
+export const CAPACITE_DE_L_EAU = 4.185;     // J/(g·°C)
+/**
+ * Ce que devient ce qu'on chauffe quand on lui a fourni « energie » joules.
+ * Renvoie : { change : les grammes qui ont changé d'état, temperature en °C, fini (1 quand tout a
+ *           changé d'état) }. Pendant le changement, la température reste celle du palier ; la
+ *           glace fondue, l'eau se réchauffe (jusqu'à 100 °C) ; l'eau vaporisée s'échappe.
+ */
+export function etatDuPalier(energie, grammes, changement) {
+  const c = CHANGEMENTS[changement] ?? CHANGEMENTS[1], Q = grammes * c.L;
+  if (energie < Q - 1e-9) return { change: energie / c.L, temperature: c.palier, fini: 0 };
+  const chauffe = changement === 1 ? Math.min(100, (energie - Q) / (grammes * CAPACITE_DE_L_EAU)) : c.palier;
+  return { change: grammes, temperature: chauffe, fini: 1 };
+}
+const energieDuPalier = (r, s) => Math.round(Math.min(1, Math.max(0, s)) * 100) * (CHANGEMENTS[r.changement] ?? CHANGEMENTS[1]).max / 100;
+
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s, etat = {}) {
+  if (mode === "palier") {
+    const energie = energieDuPalier(r, s), c = CHANGEMENTS[r.changement] ?? CHANGEMENTS[1], { change, temperature, fini } = etatDuPalier(energie, r.grammes, r.changement);
+    const lignes = ["énergie fournie : " + nombre(energie) + " J", c.quoi + " : " + nombre(change, change % 1 ? 1 : 0) + " g sur " + r.grammes, "température : " + nombre(temperature, r.changement === 2 ? 0 : 1) + " °C"];
+    // Pendant le palier, ce que coûte un gramme : c'est L, qu'on lit sans le nommer.
+    if (!fini && change > 0) lignes.push("soit " + nombre(energie / change) + " J par gramme " + c.quoi);
+    else if (fini) lignes.push(r.changement === 2 ? "tout est parti en vapeur" : "tout a fondu");
+    return { energie, change, temperature, fini, jauge: null, lignes };
+  }
   if (mode === "distillation") {
     const T = etat.temperature ?? 20, rA = etat.recueilliAlcool ?? 0, rE = etat.recueilliEau ?? 0, recueilli = rA + rE;
     const degre = recueilli > 0 ? (100 * rA) / recueilli : 0, vin = r.melange > 0;
@@ -152,6 +197,7 @@ function ajuster(r, mode, s) {
   if (mode === "masse") return auCran(s, r.poudre * 2);
   if (mode === "air" || mode === "plaque") return auCran(s, r.jours * 2);
   if (mode === "etoile") return Math.min(s, plafondDeLEtoile(r.etoile));
+  if (mode === "palier") return auCran(s, 100);
   return s;
 }
 function etatDeDepart(r, mode) {
@@ -333,8 +379,59 @@ function dessinerLEtoile(ctx, g, m, o) {
   texteAuHalo(ctx, geante ? "une géante" : "le Soleil", cx, 222, { taille: 11, teinte: "#e8ecf8", halo: "#14182a" });
   glissiere(ctx, g, o.s, [[0, "10 M"], [sDeLaTemperature(100), "100 M"], [sDeLaTemperature(1000), "1 Md"], [1, "3 Md °C"]], o.accent, plafondDeLEtoile(r.etoile));
 }
+// Le palier : la plaque, le bécher et ce qu'il contient (des glaçons qui fondent, ou de l'eau qui
+// bout), un thermomètre ; à droite, la température en fonction de l'énergie, tracée jusqu'ici.
+function dessinerLePalier(ctx, g, m, o) {
+  const r = o.r, c = CHANGEMENTS[r.changement] ?? CHANGEMENTS[1], reste = Math.max(0, r.grammes - m.change);
+  const bx = 34, haut = 100, larg = 96, haute = 100;
+  // La plaque chauffante, rouge dès qu'on fournit de l'énergie.
+  ctx.save(); ctx.fillStyle = m.energie > 0 ? "#e8704f" : "#c9c3b5"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.fillRect(bx - 8, haut + haute + 2, larg + 16, 12); ctx.strokeRect(bx - 8, haut + haute + 2, larg + 16, 12); ctx.restore();
+  if (r.changement === 2) {
+    // L'eau qui bout : son niveau baisse avec ce qui s'en va ; des bulles, et la vapeur au-dessus.
+    becher(ctx, bx, haut, larg, haute, 0.7 * reste / r.grammes, COULEURS.eau);
+    ctx.save(); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5;
+    if (reste > 0 && m.energie > 0) for (const [dx, dy] of [[20, 14], [44, 26], [70, 10], [58, 40]]) { const y = haut + haute - dy; if (y > haut + haute * (1 - 0.7 * reste / r.grammes) + 4) { ctx.beginPath(); ctx.arc(bx + dx, y, 3, 0, 2 * Math.PI); ctx.stroke(); } }
+    ctx.restore();
+    if (m.energie > 0) { ctx.save(); ctx.strokeStyle = "#b9c4cc"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      for (const dx of [28, 50, 72]) { ctx.beginPath(); ctx.moveTo(bx + dx, haut - 4); ctx.bezierCurveTo(bx + dx - 8, haut - 14, bx + dx + 8, haut - 22, bx + dx, haut - 32); ctx.stroke(); }
+      ctx.restore(); }
+  } else {
+    // Les glaçons : un cube (20 g) ou deux (40 g), qui rapetissent ; l'eau de fonte monte dessous.
+    becher(ctx, bx, haut, larg, haute, Math.min(0.6, 0.08 + 0.4 * m.change / 40), COULEURS.eau);
+    const n = r.grammes >= 40 ? 2 : 1, cote = 30 * Math.cbrt(reste / r.grammes);
+    ctx.save(); ctx.fillStyle = "#e6f3fb"; ctx.strokeStyle = "#7fb2d6"; ctx.lineWidth = 2;
+    for (let k = 0; k < n; k++) { if (cote < 1) break; const cx = bx + larg / 2 + (n === 2 ? (k ? 20 : -20) : 0); ctx.fillRect(cx - cote / 2, haut + haute - 12 - cote, cote, cote); ctx.strokeRect(cx - cote / 2, haut + haute - 12 - cote, cote, cote); }
+    ctx.restore();
+  }
+  // Le thermomètre, plongé à droite du bécher.
+  const tx = bx + larg - 12, niveau = Math.max(0, Math.min(1, (m.temperature + 10) / 120));
+  ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(tx - 4, haut - 20, 8, haute + 8, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COULEURS.rouge; ctx.fillRect(tx - 2, haut + haute - 12 - niveau * (haute - 6), 4, niveau * (haute - 6));
+  ctx.beginPath(); ctx.arc(tx, haut + haute - 8, 5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  // Le graphique : la température (axe de −10 à 110 °C) en fonction de l'énergie.
+  const gx0 = 178, gx1 = 296, gy0 = 214, gy1 = 104;
+  const X = (e) => gx0 + (e / c.max) * (gx1 - gx0), Y = (T) => gy0 - ((T + 10) / 120) * (gy0 - gy1);
+  ctx.save(); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(gx0, gy1 - 6); ctx.lineTo(gx0, gy0); ctx.lineTo(gx1 + 4, gy0); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "right";
+  for (const T of [0, 100]) { ctx.fillText(T + " °C", gx0 - 3, Y(T) + 3); ctx.strokeStyle = "#e6e1d6"; ctx.beginPath(); ctx.moveTo(gx0 + 1, Y(T)); ctx.lineTo(gx1, Y(T)); ctx.stroke(); }
+  ctx.textAlign = "right"; ctx.fillText("énergie", gx1 + 4, gy0 + 12);
+  // La courbe, en clair jusqu'au bout, en couleur jusqu'à l'énergie fournie.
+  for (const [jusqua, teinte, epais] of [[c.max, "#d9d5cb", 2], [m.energie, o.accent, 3]]) {
+    ctx.strokeStyle = teinte; ctx.lineWidth = epais; ctx.beginPath();
+    for (let k = 0; k <= 100; k++) { const e = (k / 100) * jusqua, T = etatDuPalier(e, r.grammes, r.changement).temperature; if (k === 0) ctx.moveTo(X(e), Y(T)); else ctx.lineTo(X(e), Y(T)); }
+    ctx.stroke();
+  }
+  ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(X(m.energie), Y(m.temperature), 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  const fin = c.max >= 50000 ? ["0 J", "25 000 J", "50 000 J"] : ["0 J", "5 000 J", "10 000 J"];
+  glissiere(ctx, g, o.s, [[0, fin[0]], [0.5, fin[1]], [1, fin[2]]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "l'énergie", 40, 236, { taille: 11, alignement: "left" });
+}
 function dessiner(ctx, g, m, o) {
-  ({ distillation: dessinerLaDistillation, saturation: dessinerLaSaturation, concentration: dessinerLaConcentration, masse: dessinerLaBalance, air: dessinerLAir, plaque: dessinerLaPlaque, etoile: dessinerLEtoile })[o.mode](ctx, g, m, o);
+  ({ palier: dessinerLePalier, distillation: dessinerLaDistillation, saturation: dessinerLaSaturation, concentration: dessinerLaConcentration, masse: dessinerLaBalance, air: dessinerLAir, plaque: dessinerLaPlaque, etoile: dessinerLEtoile })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
 

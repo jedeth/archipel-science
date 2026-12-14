@@ -1,6 +1,7 @@
 /*
   ÎLE « LE CHAUD ET LE FROID » — LES LIGNES DE LA CARTE
   Les étapes du primaire et du collège : leur résumé et leur pictogramme (voir MOULE.md, § 5).
+  Et, depuis le 14 décembre 2026, une de la seconde : chaud13, à l'atelier de la matière.
 */
 export const RESUMES = {
   // Étape 1, « Tiède, c'est combien ? »
@@ -21,6 +22,8 @@ export const RESUMES = {
   chaud8: "Tu peux toujours chauffer plus : mille degrés, un million. Dans l'autre sens, refroidis, refroidis encore, et la matière se calme peu à peu. Peut-on descendre aussi bas qu'on veut ?",
   // Étape 14, « Le téléphone qui chauffe » (collège, 14 décembre 2026)
   chaud14: "Une heure de jeu sur ton téléphone : la batterie est passée de 100 % à 70 %, et il est tiède dans ta main, lui qui n'a rien d'un radiateur. Qu'est devenue l'énergie qui manque à la batterie ?",
+  // Étape 13, « Le prix du glaçon » (la seconde, 12 décembre 2026 ; jouable le 14)
+  chaud13: "Un glaçon de 20 grammes : pour le faire fondre, il faut lui fournir 6 700 joules, sans que sa température bouge. Deux glaçons ? Le double. Combien d'énergie pour fondre un kilogramme de glace, et combien de temps avec une bouilloire de 2 000 watts ?",
 };
 
 export const PICTOS = {
@@ -42,4 +45,6 @@ export const PICTOS = {
   chaud8: '<rect class="c" x="8" y="2" width="5" height="14" rx="2.5"/><circle class="p" cx="10.5" cy="18" r="4"/><path class="t" d="M10.5 9v7"/><path class="t" d="M16 4h4M16 8h4M16 12h4"/><rect class="e" x="3" y="21.5" width="18" height="2"/>',
   // Un téléphone, et la chaleur qui en sort.
   chaud14: '<rect class="c" x="3" y="2" width="10" height="19" rx="2"/><rect class="p" x="4.5" y="4" width="7" height="13" rx="0.5"/><path class="t" d="M15.5 7q1.5 2 0 4q-1.5 2 0 4M19.5 7q1.5 2 0 4q-1.5 2 0 4"/>',
+  // Un glaçon qui fond en une flaque, et le palier d'une courbe de température.
+  chaud13: '<rect class="c" x="3" y="9" width="8" height="8" rx="1"/><path class="p" d="M2 20.5c3-1.5 8-1.5 11 0z"/><path class="t" d="M14 21V3M14 21h8M14 14h4l2-8"/>',
 };

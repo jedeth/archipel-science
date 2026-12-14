@@ -72,6 +72,7 @@ export const MATERIEL = {
   chaud6: { objets: ["bol", "terre", "thermometre-de-cuisine", "soleil"], adulte: false, cadre: "dehors, un jour de soleil" },
   chaud7: { objets: ["verre", "eau-chaude", "sirop"], adulte: "l'eau chaude" },
   chaud8: { objets: ["thermometre-de-cuisine", "congelateur"], adulte: false },
+  chaud13: { objets: ["glacons", "balance-de-cuisine", "verre", "thermometre-de-cuisine"], adulte: false },   // la seconde (14 décembre 2026)
   chaud14: { objets: [], adulte: false },
   chou1: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "bicarbonate"], adulte: "l'eau très chaude" },
   chou2: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude" },

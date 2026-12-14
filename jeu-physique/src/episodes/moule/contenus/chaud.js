@@ -16,6 +16,9 @@
   2026, pour le parcours de 4e), en dessins : l'atelier de la chaleur ne suit pas l'énergie d'une
   forme à l'autre, et le circuit n'a que l'électricité :
     chaud14 « Le téléphone qui chauffe » : les formes de l'énergie et leurs conversions.
+  Et une étape de la seconde (14 décembre 2026), dans l'ATELIER DE LA MATIÈRE (mode palier,
+  mondes/matiere.js) : l'énergie qu'on fournit, ce qui fond ou se vaporise, le palier :
+    chaud13 « Le prix du glaçon » : l'énergie d'un changement d'état, Q = m × L.
 
   Le fil de l'île : la main donne une impression, le thermomètre une mesure. Et la chaleur
   n'est pas la température : elle passe du chaud vers le froid, elle allonge les rails,
@@ -229,6 +232,17 @@ const VOITURE = {
       <line class="t epais" x1="16" y1="142" x2="304" y2="142"/>
       <text class="petit doux" x="160" y="172" text-anchor="middle">dans le moteur, l'essence brûle</text>`,
 };
+
+// Le palier de la seconde (chaud13) : le monde de la matière. Le curseur, l'énergie fournie, est la
+// glissière du bas, à gauche (0 J).
+function auPalier({ changement, reglages, objectif, alt }) {
+  const matiere = changement === undefined ? { mode: "palier" } : { mode: "palier", changement };
+  const figure = { type: "atelier", monde: "matiere", vue: [320, 280], matiere, corps: [{ id: "e", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'énergie" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const GRAMMES = { cle: "grammes", nom: "La masse" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1084,6 +1098,92 @@ export const ETAPES = {
       { mot: "Les formes de l'énergie", texte: "Chimique, électrique, lumineuse, thermique, de mouvement, de position, nucléaire : la même énergie, sous des formes différentes, qui passe de l'une à l'autre." },
       { mot: "La chaîne d'énergie", texte: "Un réservoir, comme la batterie ou le réservoir d'essence, puis des convertisseurs, comme le moteur ou l'écran, qui changent l'énergie de forme jusqu'à ce qu'elle serve." },
       { mot: "Le bilan", texte: "Énergie reçue = énergie utile + énergie perdue. La perdue n'a pas disparu : c'est souvent de la chaleur, qui file dans l'air et ne sert plus à rien." },
+    ],
+  },
+
+  // ---- Étape 13 (seconde) : l'énergie d'un changement d'état ---------------------------------
+  chaud13: {
+    accroche: [
+      "Un glaçon de 20 g, à 0 °C, dans un bécher sur une plaque chauffante. Pour le fondre tout entier, la plaque doit lui fournir 6 680 J.",
+      "Dans une casserole, 20 g d'eau bouillent à 100 °C.",
+      "Pour vaporiser ces 20 g d'eau, combien faut-il d'énergie ?",
+    ],
+    figure: auPalier({ alt: "Un glaçon de 20 g dans un bécher, sur une plaque chauffante, avec un thermomètre. En bas, une glissière règle l'énergie fournie ; à droite, un graphique de la température en fonction de l'énergie." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Autant, 6 680 J : même masse, même prix" },
+        { id: "b", texte: "Moins : l'eau est déjà chaude, elle part facilement" },
+        { id: "c", texte: "Bien plus : près de sept fois plus" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Même masse, mais pas le même changement d'état. Fondre la glace coûte 334 J par gramme ; vaporiser l'eau, 2 260 J par gramme : 45 200 J pour 20 g, près de sept fois plus.",
+        b: "Déjà chaude, oui, mais elle ne part pas d'un coup : chaque gramme qui devient vapeur coûte 2 260 J, à 100 °C pile. Les 20 g demandent 45 200 J, près de sept fois ce qui fond le glaçon.",
+        c: "Gagné : 45 200 J. Fondre coûte 334 J par gramme, vaporiser 2 260 J par gramme. Chaque changement d'état a son prix au gramme, et la température ne bouge pas pendant qu'on le paie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Fondre le glaçon",
+        figure: auPalier({ alt: "Le glaçon sur la plaque. On fait glisser l'énergie fournie : le glaçon rapetisse, le thermomètre reste à 0 °C, puis monte quand tout a fondu." }),
+        texte: "Joule après joule, le glaçon fond et le thermomètre reste à 0 °C. Le compteur dit ce que coûte un gramme fondu : toujours 334 J. Tout fond à 20 × 334 = 6 680 J, environ 6 700 J ; ensuite seulement, l'eau se réchauffe.",
+      },
+      {
+        bouton: "Prendre deux glaçons",
+        figure: auPalier({ reglages: [GRAMMES], alt: "Le même montage, avec un réglage de la masse : un glaçon de 20 g, ou deux, 40 g." }),
+        texte: "Deux glaçons, 40 g : 10 000 J n'en fondent que 29,9 g. Il faut 40 × 334 = 13 360 J, le double. L'énergie d'un changement d'état est proportionnelle à la masse : Q = m × L, où L est l'énergie massique de changement d'état.",
+      },
+      {
+        bouton: "Vaporiser l'eau",
+        figure: auPalier({ changement: 2, reglages: [GRAMMES], alt: "De l'eau qui bout à 100 °C dans le bécher. La glissière va jusqu'à 50 000 J ; le niveau de l'eau baisse, la vapeur s'en va." }),
+        texte: "L'eau bouillante reste à 100 °C tant qu'elle n'est pas toute partie : 2 260 J par gramme vaporisé, 45 200 J pour 20 g. Et dans l'autre sens, l'eau qui gèle rend ses 334 J par gramme, et la vapeur qui redevient liquide, ses 2 260 J.",
+      },
+    ],
+    aRefaire: "Pèse quelques glaçons sur la balance de cuisine et calcule ce que coûte leur fonte : leur masse en grammes, fois 334 J. Mets-les dans un verre d'eau du robinet avec un thermomètre de cuisine : de combien l'eau refroidit-elle ? C'est elle qui paie la fonte.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fais fondre tout le glaçon de 20 g, mais sans que l'eau dépasse 5 °C.",
+        figure: auPalier({
+          objectif: { corps: "e", mode: "arreter", mesure: { cle: "temperature", min: 0.1, max: 5 } },
+          alt: "Le glaçon de 20 g sur la plaque, la glissière de l'énergie à 0 J.",
+        }),
+        reussi: "Oui : il faut au moins 20 × 334 = 6 680 J. Au-delà, l'eau se réchauffe vite : 20 g d'eau ne demandent que 84 J par degré, quatre fois moins qu'un seul gramme de glace à fondre.",
+        rate: "Le glaçon finit de fondre à 6 680 J : juste après, le thermomètre quitte enfin le 0 °C. Avance doucement autour de 7 000 J.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une bouilloire de 2 000 W fournit 2 000 J par seconde. Si toute son énergie y passait, combien de secondes lui faudrait-il pour fondre 1 kg de glace à 0 °C ?",
+        attendu: 167,
+        unite: "s",
+        reussi: "Oui : 1 kg, c'est 1 000 g, donc 1 000 × 334 = 334 000 J. À 2 000 J par seconde : 334 000 ÷ 2 000 = 167 s, un peu moins de trois minutes.",
+        rate: "D'abord l'énergie : 1 kg, c'est 1 000 g, à 334 J chacun. Puis combien de secondes à 2 000 J par seconde.",
+        indices: {
+          "0.167": "Tu as pris 334 J pour tout le kilogramme. Mais c'est le prix d'un seul gramme : 1 kg en coûte 1 000 fois plus.",
+          "334000": "334 000 J, c'est l'énergie. La bouilloire en fournit 2 000 par seconde : divise.",
+          "6.68": "Tu as compté 20 g, la masse du glaçon de l'atelier. Ici, c'est 1 kg : 1 000 g.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton congélateur transforme 1 kg d'eau à 0 °C en glace. Que devient l'énergie de cette eau ?",
+        reponses: [
+          { id: "a", texte: "Le froid du congélateur la détruit" },
+          { id: "b", texte: "Il n'y en a pas : geler ne coûte rien" },
+          { id: "c", texte: "Il la retire à l'eau, 334 kJ, et la rejette dehors" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "L'énergie ne se détruit pas : elle se déplace. Pour geler, l'eau doit rendre 334 J par gramme, 334 kJ pour le kilogramme. Le congélateur les lui prend et les rejette dans la cuisine, par l'arrière : c'est pour ça qu'il y est tiède.",
+          b: "Le palier marche dans les deux sens : fondre coûte 334 J par gramme, geler les rend. Pour 1 kg, 334 kJ à retirer : le congélateur les pompe et les rejette dans la cuisine, par l'arrière.",
+          c: "Oui. Geler rend les 334 J par gramme que fondre avait coûtés : 334 kJ pour 1 kg. Le congélateur les retire à l'eau et les rejette dans la cuisine, par l'arrière. Rien ne disparaît.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Q = m × L", texte: "L'énergie d'un changement d'état : la masse fois l'énergie massique de changement d'état. Deux glaçons, le double." },
+      { mot: "L'énergie massique de changement d'état", texte: "Ce que coûte un gramme : 334 J pour fondre la glace, 2 260 J pour vaporiser l'eau, près de sept fois plus. Geler ou condenser les rend." },
+      { mot: "Le palier", texte: "Pendant un changement d'état, la température ne bouge pas : toute l'énergie sert à changer d'état." },
     ],
   },
 };

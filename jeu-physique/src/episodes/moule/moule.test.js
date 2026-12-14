@@ -21,8 +21,9 @@ describe("les étapes du moule", () => {
       "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12",
       "circuit12",
       "circuit13",
-      "chute11"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(235);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour
+      "chute11",
+      "chaud13"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(236);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -114,7 +115,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("air11")).toBeNull();     // air12 est du lycée
     expect(etapeSuivante("chaud4").etape).toBe("chaud5");   // le collège du Chaud, depuis le 9 décembre 2026
     expect(etapeSuivante("chaud7").etape).toBe("chaud8");
-    expect(etapeSuivante("chaud8").etape).toBe("chaud14");   // chaud9 à chaud13 sont du lycée, sans fiche ; chaud14, du collège, depuis le 14 décembre 2026
+    expect(etapeSuivante("chaud8").etape).toBe("chaud13");   // chaud9 à chaud12 sont du lycée, sans fiche ; chaud13 (seconde) et chaud14 (collège) se jouent depuis le 14 décembre 2026
+    expect(etapeSuivante("chaud13").etape).toBe("chaud14");
     expect(etapeSuivante("chaud14")).toBeNull();
     expect(etapeSuivante("circuit3").etape).toBe("circuit4");   // L'étincelle et Le rayon au collège, depuis le 10 décembre 2026
     expect(etapeSuivante("circuit9").etape).toBe("circuit12");  // circuit10 et circuit11, du lycée, sans fiche ; circuit12, de seconde, se joue depuis le 14 décembre 2026
