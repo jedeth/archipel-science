@@ -90,7 +90,9 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // est du primaire : sa carte la fait jouer.
   "maquette2", "maquette3", "maquette4", "maquette5", "maquette6",
   // Le même jour, les étapes du collège hors des parcours, qui complètent le collège : rouille1 à 4, compas11, plein8.
-  "rouille1", "rouille2", "rouille3", "rouille4", "compas11", "plein8"];
+  "rouille1", "rouille2", "rouille3", "rouille4", "compas11", "plein8",
+  // Le même jour, l'île du chou rouge au collège : le pH, la dilution, la neutralisation, l'acide qui ronge.
+  "chou3", "chou4", "chou5", "chou6"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

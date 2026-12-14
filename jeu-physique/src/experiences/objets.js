@@ -168,6 +168,9 @@ export const OBJETS = {
   "lait": ["un peu de lait", "cuisine"],
   // L'atome, au lycée (tableau8, 14 décembre 2026).
   "eau-minerale": ["une bouteille d'eau minérale, pour son étiquette", "cuisine"],
+  // Le chou rouge, au collège (chou3 et chou6, 14 décembre 2026).
+  "papier-ph": ["du papier pH (en pharmacie, ou au rayon aquarium d'une animalerie)", "magasin"],
+  "oeuf": ["un œuf cru", "cuisine"],
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

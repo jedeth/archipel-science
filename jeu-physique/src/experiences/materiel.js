@@ -77,6 +77,11 @@ export const MATERIEL = {
   chaud14: { objets: [], adulte: false },
   chou1: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "bicarbonate"], adulte: "l'eau très chaude" },
   chou2: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude" },
+  // Le collège (14 décembre 2026).
+  chou3: { objets: ["papier-ph", "verre", "citron", "vinaigre", "bicarbonate"], adulte: false },
+  chou4: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "cuillere"], adulte: "l'eau très chaude" },
+  chou5: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
+  chou6: { objets: ["oeuf", "verre", "vinaigre", "cuillere", "craie"], adulte: false },
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
   chute2: { objets: ["craie", "quelqu-un"], adulte: false, cadre: "dehors" },
   chute3: { objets: ["feuille", "gros-livre"], adulte: false },
