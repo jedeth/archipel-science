@@ -139,6 +139,19 @@ export const MATHS = [
   ["demonstration-geometrique", "Prouver avec une figure : un million d'essais ne font pas une preuve", "geometrie", "C4", ["somme-angles-triangle"]],
   ["construire-racines", "Construire √2, √3, √5 à la règle et au compas : l'escargot", "geometrie", "C4", ["theoreme-pythagore"]],
   ["coniques", "Les coniques : couper un cône, pencher une lampe", "geometrie", "Tle", ["cercle-report-longueur"]],
+  // L'espace, ajouté le 14 décembre 2026 avec l'île « La maquette » (audit de la 4e : « Représenter
+  // l'espace » n'avait aucune notion). Repères annuels du cycle 4 (BOEN n° 22 du 29 mai 2019) :
+  //   5e « Les élèves construisent et mettent en relation une représentation en perspective
+  //   cavalière et un patron d'un pavé droit ou d'un cylindre » ; 4e « Les élèves produisent et
+  //   mettent en relation une représentation en perspective cavalière et un patron d'une pyramide
+  //   ou d'un cône » ; 3e « Un logiciel de géométrie est utilisé pour visualiser des solides et
+  //   leurs sections planes. [...] patrons, représentation en perspective cavalière, vues de face,
+  //   de dessus, en coupe ». Le patron du cube et du pavé est au cycle 3 (attendus de fin de CM2 et de 6e).
+  ["patron-cube-pave", "Le patron du cube et du pavé : la boîte dépliée à plat", "geometrie", "C3", ["perimetre-aire"]],
+  ["perspective-cavaliere", "La perspective cavalière : dessiner une boîte sur une feuille plate", "geometrie", "C4", ["patron-cube-pave"]],
+  ["patron-pyramide-cone", "Le patron d'une pyramide et d'un cône : le cornet déplié", "geometrie", "C4", ["patron-cube-pave", "nombre-pi"]],
+  ["sections-planes", "Les sections planes : la tranche d'un pavé, d'un cylindre, d'une boule", "geometrie", "C4", ["perspective-cavaliere"]],
+  ["vues-d-un-solide", "Les vues d'un solide : de face, de dessus, de côté", "geometrie", "C4", ["perspective-cavaliere"]],
 
   // ---- Les grandeurs
   ["unites-longueur", "Mesurer une longueur, changer d'unité", "grandeurs", "C2"],
@@ -158,6 +171,9 @@ export const MATHS = [
   ["quatre-quadrants", "Les quatre quadrants : des coordonnées négatives", "reperes", "C4", ["reperage-plan", "nombres-negatifs"]],
   ["vecteur-deplacement", "Le vecteur comme déplacement : trois pas à l'est, deux au nord", "reperes", "2de", ["reperage-plan"]],
   ["latitude-longitude", "Latitude et longitude sur la sphère", "reperes", "C4", ["reperage-plan", "angle"]],
+  // Ajoutée le 14 décembre 2026 avec l'étape maquette3 : 4e « Le repérage se fait dans un pavé droit
+  //   (abscisse, ordonnée, altitude) » (repères annuels, BOEN n° 22 du 29 mai 2019).
+  ["reperage-pave", "Se repérer dans un pavé droit : abscisse, ordonnée, altitude", "reperes", "C4", ["reperage-plan", "perspective-cavaliere"]],
   ["somme-vecteurs", "La somme de deux vecteurs : bout à bout", "reperes", "2de", ["vecteur-deplacement"]],
   ["milieu-distance-repere", "Le milieu et la distance dans un repère", "reperes", "2de", ["reperage-plan", "theoreme-pythagore"]],
   ["equation-droite", "L'équation d'une droite : la pente du toit", "reperes", "2de", ["fonction-affine"]],

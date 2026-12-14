@@ -22,10 +22,10 @@ describe("les jeux à imprimer", () => {
   const jeux = jeuxAImprimer();
   const iles = jeux.flatMap((archipel) => archipel.iles);
 
-  it("un jeu par île qui a des cartes : 47 îles, et toutes les cartes de l'océan", () => {
-    expect(iles).toHaveLength(47);
+  it("un jeu par île qui a des cartes : 48 îles, et toutes les cartes de l'océan", () => {
+    expect(iles).toHaveLength(48);   // 47, puis « La maquette », le 14 décembre 2026
     expect(iles.reduce((somme, ile) => somme + ile.cartes, 0)).toBe(NOMBRE_DE_CARTES);
-    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(47);
+    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(48);
   });
 
   it("aucun archipel vide, aucune île sans carte", () => {

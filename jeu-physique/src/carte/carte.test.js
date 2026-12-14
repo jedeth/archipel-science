@@ -122,7 +122,8 @@ describe("le monde du jeu", () => {
     // Et, le 11 décembre 2026, les 21 de la seconde : douze au bout de neuf îles, neuf sur « La boîte noire ».
     // Puis, le 14 décembre 2026, trois étapes neuves de 4e au bout de trois îles : geants9, des12, compas13 ;
     // et trois étapes neuves du collège au bout de trois autres îles : tri12, ciel12, chaud14.
-    expect(tous).toHaveLength(546);
+    // Puis, le même jour, les six de l'île neuve « La maquette » (l'espace), dans l'archipel des Formes.
+    expect(tous).toHaveLength(552);
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -147,7 +148,7 @@ describe("le monde du jeu", () => {
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
-    expect(ouvertes).toHaveLength(45);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026, puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone »
+    expect(ouvertes).toHaveLength(46);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026, puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone »
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
@@ -201,7 +202,7 @@ describe("les régions de la carte", () => {
     ]);
     expect(ilesDeLaRegion("premieres")).toHaveLength(9);
     expect(ilesDeLaRegion("nombres").map((ile) => ile.cle)).toEqual(["parts", "zero", "recette", "briques", "geants", "racine"]);
-    expect(ilesDeLaRegion("formes").map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
+    expect(ilesDeLaRegion("formes").map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
     // Chaque île est dans une région, et une seule.
     for (const ile of ILES) expect(REGIONS.map((region) => region.cle), ile.cle).toContain(ile.region);
     expect(REGIONS.flatMap((region) => ilesDeLaRegion(region.cle))).toHaveLength(ILES.length);
@@ -239,8 +240,8 @@ describe("les régions de la carte", () => {
     expect(Object.keys(nombres.stations)).toHaveLength(52);   // 47, puis quatre étapes de seconde le 11 décembre 2026, puis geants9 le 14
     expect("ep1" in nombres.stations).toBe(false);
     const formes = placerLeMonde("portrait", "formes");
-    expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(Object.keys(formes.stations)).toHaveLength(34);    // 30, puis trois étapes de seconde le 11 décembre 2026, puis compas13 le 14
+    expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
+    expect(Object.keys(formes.stations)).toHaveLength(40);    // 30, puis trois étapes de seconde le 11 décembre 2026, puis compas13 le 14, puis les six de « La maquette » le même jour
     expect("parts1" in formes.stations).toBe(false);
   });
 
@@ -438,11 +439,12 @@ describe("l'archipel « Les Nombres »", () => {
 describe("l'archipel « Les Formes »", () => {
   const resume = (nom) => EPISODE[nom].resume;
 
-  it("trois îles, trente-quatre étapes, chaque île porte le nom de sa ligne", () => {
+  it("quatre îles, quarante étapes, chaque île porte le nom de sa ligne", () => {
     // 30 étapes, puis trois de la seconde le 11 décembre 2026 : compas12, tresor11, tresor12.
-    // Puis une de 4e le 14 décembre 2026, au bout de « Règle et compas » : compas13.
-    expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor"]);
-    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([13, 9, 12]);
+    // Puis une de 4e le 14 décembre 2026, au bout de « Règle et compas » : compas13. Et le même jour,
+    // une quatrième île, « La maquette » (l'espace), six étapes.
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
+    expect(LIGNES_DES_FORMES.map((ligne) => ligne.episodes.length)).toEqual([13, 9, 12, 6]);
     for (const ligne of LIGNES_DES_FORMES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -471,7 +473,8 @@ describe("l'archipel « Les Formes »", () => {
       // Depuis le 14 décembre 2026, la dernière de « Règle et compas » est compas13, de 4e, qui se
       // joue aussi ; compas12, de seconde, juste avant elle, se joue toujours. Le même jour, plein9,
       // la dernière du « Plein et le creux », de 4e, se joue : les trois îles finissent par une étape jouable.
-      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas13", "tresor12", "plein9"].includes(ligne.episodes.at(-1).id));
+      // « La maquette » (le même jour) se joue en entier, jusqu'à maquette6.
+      expect(estEnConstruction(ligne.episodes.at(-1).id), ligne.cle).toBe(!["compas13", "tresor12", "plein9", "maquette6"].includes(ligne.episodes.at(-1).id));
     }
     expect(estEnConstruction("compas12")).toBe(false);
   });

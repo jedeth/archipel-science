@@ -35,6 +35,7 @@ import { ETAPES as robot } from "../episodes/moule/contenus/robot.js";
 import { ETAPES as compas } from "../episodes/moule/contenus/compas.js";
 import { ETAPES as plein } from "../episodes/moule/contenus/plein.js";
 import { ETAPES as tresor } from "../episodes/moule/contenus/tresor.js";
+import { ETAPES as maquette } from "../episodes/moule/contenus/maquette.js";
 import { ETAPES as des } from "../episodes/moule/contenus/des.js";
 import { ETAPES as sondage } from "../episodes/moule/contenus/sondage.js";
 import { ETAPES as escaliers } from "../episodes/moule/contenus/escaliers.js";
@@ -72,7 +73,7 @@ import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
   parts, zero, recette, briques, geants, racine, balance, robot, compas,
-  plein, tresor, des, sondage, escaliers, boule, chute, pousser,
+  plein, tresor, maquette, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
   roue, tableau, rouille, tambour, douzaine, carbone,

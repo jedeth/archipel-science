@@ -46,6 +46,7 @@ export const PAR_SORTE = {
     "triangles-semblables", "coniques", "perimetre-aire", "nombre-pi", "reperage-plan",
     "quatre-quadrants", "vecteur-deplacement", "latitude-longitude", "equation-droite",
     "coordonnees-vecteur", "equation-cartesienne-droite", "equation-cercle", "droites-plans-espace",
+    "patron-cube-pave", "patron-pyramide-cone", "reperage-pave", // l'espace, le 14/12/2026 (l'île « La maquette »)
     // ---- Maths : fonctions, suites
     "notion-fonction", "courbe-d-une-fonction", "fonction-affine", "fonction-carre-inverse",
     "variations", "image-antecedent", "fonction-cube-racine", "parite-fonction",
@@ -172,6 +173,7 @@ export const PAR_SORTE = {
     // ---- Maths : géométrie, grandeurs, repères
     "symetrie-axiale", "symetrie-centrale", "translation-rotation", "demonstration-geometrique",
     "construire-racines", "conversions-volume", "somme-vecteurs", "produit-vecteur-reel",
+    "perspective-cavaliere", "sections-planes", "vues-d-un-solide", // l'espace, le 14/12/2026 (l'île « La maquette »)
     "produit-scalaire",
     // ---- Maths : fonctions, suites, analyse
     "resolution-graphique", "tableau-de-signes", "modeliser-par-une-fonction", "regle-d-une-suite",

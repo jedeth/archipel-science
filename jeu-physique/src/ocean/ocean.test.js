@@ -22,9 +22,10 @@ describe("le catalogue", () => {
 
   it("compte cinquante-deux îles, toutes sur la carte du jeu", () => {
     // Trente-huit le 4 décembre 2026 ; treize de plus le 6, sans étape du primaire ; « La boîte noire » le 11, pour la seconde.
-    expect(ILES).toHaveLength(53);
+    // « Le tambour » le 12 ; « La maquette » (l'espace) le 14 décembre 2026.
+    expect(ILES).toHaveLength(54);
     expect(ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle).sort()).toEqual(LIGNES.map((l) => l.cle).sort());
-    expect(ILES.filter((i) => estDansLeJeu(i.cle))).toHaveLength(53);
+    expect(ILES.filter((i) => estDansLeJeu(i.cle))).toHaveLength(54);
     expect(ILES.filter((i) => !estDansLeJeu(i.cle))).toHaveLength(0);
     // Les vingt-deux dernières arrivées : celles de lignes-de-l-ocean.js.
     expect(LIGNES_DE_L_OCEAN).toHaveLength(37);
@@ -61,7 +62,7 @@ describe("le catalogue", () => {
     // Depuis le 4 décembre 2026, toutes les îles sont sur la carte, et chacune a au moins
     // une étape à jouer : ses étapes « dès le primaire ». Les deux autres états (dessinée
     // sans rien à jouer, en préparation) restent prévus pour les îles encore dans la brume.
-    expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(45);   // 38, puis « La boîte noire » (8 décembre 2026), puis « La grande roue », avec roue1 (14 décembre 2026), puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone »
+    expect(ILES.filter((i) => onYJoue(i.cle))).toHaveLength(46);   // (et « La maquette », le 14 décembre 2026, qui se joue en entier) ; 38, puis « La boîte noire » (8 décembre 2026), puis « La grande roue », avec roue1 (14 décembre 2026), puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone »
     // Les six îles sans étape du primaire (6 décembre 2026) sont dessinées, rien à y jouer.
     // « La grande roue » n'en est plus : roue1, du collège, s'y joue depuis le 14 décembre 2026 ; ni
     // « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour.
@@ -143,11 +144,11 @@ describe("les étapes", () => {
     expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 392, construites: 172, cartes: 222 });   // 198, puis des11, sondage9, python7 et python12, du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis la carte de des12 le même jour, puis les trois de college-16.js. « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus, puis circuit12, de seconde, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour
   });
 
-  it("compte 546 étapes sur les îles du jeu, dont 319 se jouent", () => {
+  it("compte 552 étapes sur les îles du jeu, dont 325 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 546, construites: 319, cartes: 316 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis geants9, des12 et compas13, puis tri12, ciel12 et chaud14 (14 décembre 2026) ; étapes : 540, puis les six étapes neuves de 4e ; cartes : 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 54, dansLeJeu: 54, etapes: 552, construites: 325, cartes: 322 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis geants9, des12 et compas13, puis tri12, ciel12 et chaud14 (14 décembre 2026) ; étapes : 540, puis les six étapes neuves de 4e ; cartes : 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {
@@ -210,12 +211,12 @@ describe("les étapes", () => {
 });
 
 describe("les cartes", () => {
-  it("compte 316 cartes sur quarante-sept îles : 106 du primaire, 161 du collège, 49 du lycée", () => {
-    expect(NOMBRE_DE_CARTES).toBe(316);   // 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour
-    expect(new Set(CARTES.map((c) => c.ile)).size).toBe(47);
+  it("compte 322 cartes sur quarante-huit îles : 107 du primaire, 166 du collège, 49 du lycée", () => {
+    expect(NOMBRE_DE_CARTES).toBe(322);   // 286, puis les huit du lot 5 (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour, puis les six de college-17.js (« La maquette »)
+    expect(new Set(CARTES.map((c) => c.ile)).size).toBe(48);   // 47, puis « La maquette », le 14 décembre 2026
     expect(CARTES.filter((c) => c.niveau === "L")).toHaveLength(49);   // 33, puis les seize des lots 4 et 6, le 14 décembre 2026
-    expect(CARTES.filter((c) => c.niveau === "P")).toHaveLength(106);
-    expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(161);   // 153, puis les deux du tambour le 13 décembre 2026, puis geants9, des12 et compas13 le 14, puis tri12, ciel12 et chaud14 le même jour
+    expect(CARTES.filter((c) => c.niveau === "P")).toHaveLength(107);   // 106, puis maquette1, le 14 décembre 2026
+    expect(CARTES.filter((c) => c.niveau === "C")).toHaveLength(166);   // 153, puis les deux du tambour le 13 décembre 2026, puis geants9, des12 et compas13 le 14, puis tri12, ciel12 et chaud14 le même jour, puis maquette2 à maquette6 le même jour
     expect(cartesDeLIle("parts")).toHaveLength(8);
     expect(cartesDeLIle("ressort")).toHaveLength(0);
   });
@@ -223,8 +224,8 @@ describe("les cartes", () => {
   it("les cartes du collège sont celles des onze archipels de la mer d'école et des cinq îles de la mer des machines, une par étape « C », dans l'ordre du sentier", () => {
     // Les Nombres depuis le 4 décembre 2026 (college-1.js) ; les Formes, L'Étincelle, L'Inconnue, Le Souffle, Le Mouvement, puis Le Hasard, Les Courbes, La Matière, Les Réactions et Les Ondes depuis le 5 (college-2.js à college-10.js) : les onze archipels de la mer d'école, puis la mer des machines (college-11.js, college-12.js pour Le Fil).
     // « La pente », « La grande roue », « Le grand tableau », « La douzaine », « La rouille » et « Les chaînes de carbone » n'ont pas de carte du primaire : hors du jeu, leurs étapes du collège attendent.
-    // Le 14 décembre 2026 (college-15.js), une carte de plus sur « Géants et minuscules », « Règle et compas » et « Les dés » : geants9, compas13, des12 ; et (college-16.js) une sur le tri, le ciel et le chaud : tri12, ciel12, chaud14.
-    const attendu = { parts: 3, zero: 3, recette: 5, briques: 4, geants: 5, racine: 4, compas: 6, plein: 3, tresor: 4, circuit: 6, aimant: 3, balance: 5, robot: 3, air: 6, chaud: 5, chute: 3, pousser: 6, ciel: 5, des: 3, sondage: 2, escaliers: 1, boule: 3, tri: 6, coeur: 2, chou: 4, vite: 1, rayon: 3, machine: 3, python: 5, mbot: 4, paquet: 5, cadenas: 4, pente: 2, roue: 1, tableau: 6, douzaine: 1, rouille: 5, carbone: 1, serveur: 3, site: 3, donnees: 2, crm: 2, erp: 2, chemin: 2, ia: 4, tambour: 2};
+    // Le 14 décembre 2026 (college-15.js), une carte de plus sur « Géants et minuscules », « Règle et compas » et « Les dés » : geants9, compas13, des12 ; et (college-16.js) une sur le tri, le ciel et le chaud : tri12, ciel12, chaud14. Et (college-17.js) les cinq du collège de « La maquette ».
+    const attendu = { parts: 3, zero: 3, recette: 5, briques: 4, geants: 5, racine: 4, compas: 6, plein: 3, tresor: 4, maquette: 5, circuit: 6, aimant: 3, balance: 5, robot: 3, air: 6, chaud: 5, chute: 3, pousser: 6, ciel: 5, des: 3, sondage: 2, escaliers: 1, boule: 3, tri: 6, coeur: 2, chou: 4, vite: 1, rayon: 3, machine: 3, python: 5, mbot: 4, paquet: 5, cadenas: 4, pente: 2, roue: 1, tableau: 6, douzaine: 1, rouille: 5, carbone: 1, serveur: 3, site: 3, donnees: 2, crm: 2, erp: 2, chemin: 2, ia: 4, tambour: 2};
     const duCollege = CARTES.filter((c) => c.niveau === "C");
     expect(new Set(duCollege.map((c) => c.ile))).toEqual(new Set(Object.keys(attendu)));
     for (const [cle, combien] of Object.entries(attendu)) {

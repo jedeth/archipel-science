@@ -1,7 +1,8 @@
 /*
   LES PICTOGRAMMES DE L'ARCHIPEL « LES FORMES »
   =============================================
-  Trente petits dessins, un par étape des trois îles de l'archipel (2 décembre 2026).
+  Trente petits dessins, un par étape des trois îles de l'archipel (2 décembre 2026), et six
+  pour la quatrième île, « La maquette » (14 décembre 2026).
   Mêmes règles que dans pictos.js, qui les ajoute aux siens :
     - un carré de 24 sur 24 ;
     - quatre classes d'une lettre : t (trait), p (plein, couleur de l'île), e (plein, à
@@ -87,6 +88,19 @@ export const PICTOS_DES_FORMES = {
   tresor9: '<circle class="t" cx="12" cy="12" r="9"/><path class="t" d="M12 12 17.4 4.8"/><circle class="c" cx="12" cy="12" r="2.8"/><circle class="e" cx="12" cy="12" r="1"/><circle class="p" cx="17.4" cy="4.8" r="2.6"/>',
   // Un étage de plus : une tour, et quelque chose qui brille au troisième étage.
   tresor10: '<path class="t" d="M2 22h20"/><rect class="c" x="7" y="2" width="10" height="20"/><path class="t" d="M7 7h10M7 12h10M7 17h10"/><rect class="p" x="9.5" y="3.4" width="5" height="2.4"/><rect class="e" x="10.6" y="18.6" width="2.8" height="3.4"/>',
+  // ---- la maquette (14 décembre 2026) ----
+  // Le dé à plat : la croix de six carrés, le 1 et le 6 aux deux bouts de la rangée de quatre, à un carré l'un de l'autre.
+  maquette1: '<path class="c" d="M1 9.25h22v5.5H1ZM6.5 3.75h5.5v5.5H6.5ZM6.5 14.75h5.5v5.5H6.5Z"/><path class="t" d="M6.5 9.25v5.5M12 9.25v5.5M17.5 9.25v5.5"/><path class="p" d="M12 9.25h5.5v5.5H12Z"/><circle class="e" cx="3.75" cy="12" r="1"/>',
+  // La boîte qui penche : un pavé en perspective, la face de devant entière, les deux autres en biais.
+  maquette2: '<path class="c" d="M2 9h14v13H2Z"/><path class="p" d="M2 9l6-6h14l-6 6ZM16 9l6-6v13l-6 6Z"/>',
+  // La mouche dans la boîte : une boîte en fil de fer, et la mouche au milieu.
+  maquette3: '<path class="t" d="M2 8h14v14H2ZM8 2h14v14H8ZM2 8l6-6M16 8l6-6M16 22l6-6M2 22l6-6"/><ellipse class="c" cx="10" cy="11" rx="2.4" ry="1.5"/><ellipse class="c" cx="14" cy="11" rx="2.4" ry="1.5"/><circle class="e" cx="12" cy="13" r="2"/>',
+  // Le cornet déplié : un cornet de glace, la boule posée dessus.
+  maquette4: '<circle class="c" cx="12" cy="7.5" r="5.5"/><path class="p" d="M5 10h14l-7 13Z"/>',
+  // Trancher le fromage : une bûche couchée, et sa tranche ronde posée à côté.
+  maquette5: '<path class="c" d="M5 6h10v14H5Z"/><ellipse class="c" cx="5" cy="13" rx="2.5" ry="7"/><ellipse class="p" cx="20" cy="13" rx="2.5" ry="7"/><path class="t" d="M17.5 2v3"/>',
+  // Vu du ciel : un drone en haut, et ce qu'il voit d'un cône debout : un rond et sa pointe.
+  maquette6: '<path class="t" d="M5 5h14"/><circle class="c" cx="5" cy="5" r="3"/><circle class="c" cx="19" cy="5" r="3"/><rect class="e" x="9" y="4" width="6" height="4" rx="1"/><circle class="p" cx="12" cy="18" r="5"/><circle class="e" cx="12" cy="18" r="1"/>',
   // ---- les étapes de la seconde (11 décembre 2026), en construction : la barrière de chantier,
   // comme sur les îles de l'océan. Leur dessin viendra avec leur fiche.
   compas12: PICTO_A_VENIR,

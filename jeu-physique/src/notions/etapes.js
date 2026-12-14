@@ -11,7 +11,8 @@
   maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »), 540 depuis le 12 (la seconde en
   physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes), 543 depuis le 14 (trois
   étapes de 4e en maths, au bout de « Géants et minuscules », des « Dés » et de « Règle et compas »), 546 le même jour
-  (trois étapes neuves du collège pour le parcours de 4e en physique-chimie : tri12, ciel12, chaud14). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  (trois étapes neuves du collège pour le parcours de 4e en physique-chimie : tri12, ciel12, chaud14), 552 le même jour
+  (l'île « La maquette », l'espace, six étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -210,6 +211,14 @@ export const ETAPES = {
   tresor10: ["droites-plans-espace"],
   tresor11: ["coordonnees-vecteur", "produit-vecteur-reel", "theoreme-pythagore"],
   tresor12: ["equation-cartesienne-droite", "colinearite"],
+
+  // ---- La maquette (14 décembre 2026) : l'espace
+  maquette1: ["patron-cube-pave", "volume-pave"],
+  maquette2: ["perspective-cavaliere", "patron-cube-pave"],
+  maquette3: ["reperage-pave", "reperage-plan"],
+  maquette4: ["patron-pyramide-cone", "nombre-pi", "volume-cone-pyramide"],
+  maquette5: ["sections-planes", "aire-disque"],
+  maquette6: ["vues-d-un-solide", "perspective-cavaliere"],
 
   // ---- Les dés
   des1: ["vocabulaire-hasard"],

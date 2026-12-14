@@ -19,12 +19,12 @@
       celui d'un chapitre de seconde (les entraînements de chapitres.js se lisent au titre).
 
   LES NOTIONS DE 4e QUE LA CARTE N'A PAS ENCORE (audit du 14 décembre 2026, à combler) : la
-  notion d'identité, le repérage dans un pavé droit, le patron et la perspective cavalière d'une
-  pyramide ou d'un cône. Elles n'ont ni notion ni étape : le chapitre « Représenter l'espace »
-  attend les siennes pour exister. Trois autres notions de cet audit ont reçu le même jour leur
-  notion et leur étape, ajoutée au bout de son île, et sont dans le parcours : les préfixes de
-  nano à giga (geants9), la probabilité de l'événement contraire (des12), les cas d'égalité des
-  triangles (compas13).
+  notion d'identité. Elle n'a ni notion ni étape. Trois autres notions de cet audit ont reçu le
+  même jour leur notion et leur étape, ajoutée au bout de son île, et sont dans le parcours : les
+  préfixes de nano à giga (geants9), la probabilité de l'événement contraire (des12), les cas
+  d'égalité des triangles (compas13). Le repérage dans un pavé droit, le patron et la perspective
+  cavalière d'une pyramide ou d'un cône ont reçu le même jour une île entière, « La maquette » :
+  le chapitre « Représenter l'espace » existe depuis.
 
   Les routes, l'histoire et les refs suivent les règles de seconde-maths.js et de
   seconde-physique-chimie.js. Chaque nombre des routes est vérifié dans parcours.test.js.
@@ -53,6 +53,7 @@ export const QUATRIEME_MATHS = {
     // Espace et géométrie
     "theoreme-pythagore", "theoreme-thales", "demonstration-geometrique", "triangle-rectangle-cercle", "cosinus-sinus-triangle", "cas-egalite-triangles",
     "symetrie-centrale", "translation-rotation", "pavages",
+    "perspective-cavaliere", "reperage-pave", "patron-pyramide-cone",   // l'espace, depuis le 14 décembre 2026 (la perspective est reprise de la 5e)
     // Algorithmique et programmation
     "boucles", "conditions", "variables",
   ],
@@ -147,6 +148,13 @@ export const QUATRIEME_MATHS = {
       etapes: ["compas7", "compas8", "compas9"],
       histoire: "En 1891, le cristallographe russe Evgraf Fedorov démontre qu'il n'existe que 17 façons de paver un plan en répétant un motif par translations, rotations et symétries. Les artisans de l'Alhambra de Grenade, au XIVe siècle, en utilisaient déjà beaucoup.",
       refs: ["Tetris (les pièces glissent et tournent, mais ne se retournent jamais : pas de symétrie)", "M. C. Escher (des lézards qui pavent le plan sans laisser un trou)"],
+    },
+    {
+      titre: "Représenter l'espace",
+      programme: "Espace et géométrie : se repérer dans un pavé droit, la perspective cavalière et le patron d'une pyramide ou d'un cône",
+      etapes: ["maquette1", "maquette2", "maquette3", "maquette4"],
+      histoire: "En 1525, le peintre allemand Albrecht Dürer publie un manuel de géométrie pour les artistes, l'« Instruction sur la mesure ». On y trouve pour la première fois des patrons de solides imprimés : le cube, la pyramide à base triangulaire et d'autres polyèdres, dépliés à plat, à découper et à replier.",
+      refs: ["Minecraft (chaque bloc a trois coordonnées, et l'une d'elles, y, est l'altitude)", "Le Rubik's Cube (six faces de couleur, et son patron dessiné à plat est une croix)"],
     },
     {
       titre: "Algorithmique et programmation",

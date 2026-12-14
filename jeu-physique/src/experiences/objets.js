@@ -158,6 +158,13 @@ export const OBJETS = {
   "generateur-de-sons": ["un ordinateur ou un téléphone qui joue un son réglable", "bureau"],
   // La lumière, au lycée (rayon9, 14 décembre 2026).
   "boite-transparente": ["une boîte transparente à bords droits, ou un bocal", "cuisine"],
+  // L'île « La maquette » (14 décembre 2026)
+  "carton-fin": ["du carton fin, une boîte de céréales vide par exemple", "placard"],
+  "colle": ["de la colle", "bureau"],
+  "boite-a-chaussures": ["une boîte à chaussures vide", "placard"],
+  "bouchon": ["un bouchon", "cuisine"],
+  "entonnoir": ["un entonnoir", "cuisine"],
+  "rouleau-d-essuie-tout": ["un rouleau d'essuie-tout", "cuisine"],
   "lait": ["un peu de lait", "cuisine"],
   // L'atome, au lycée (tableau8, 14 décembre 2026).
   "eau-minerale": ["une bouteille d'eau minérale, pour son étiquette", "cuisine"],

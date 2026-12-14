@@ -84,7 +84,11 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "tableau1", "tableau2", "tableau4", "tableau5", "tableau6",
   // Puis les trois autres : douzaine1 (« La douzaine du chimiste »), vite2 (« Vite ou jamais ») et
   // carbone1 (« Les chaînes de carbone ») : le collège du parcours de seconde est complet.
-  "douzaine1", "vite2", "carbone1"];
+  "douzaine1", "vite2", "carbone1",
+  // 14 décembre 2026 : l'île neuve « La maquette », l'espace (le thème du cycle 4 qui n'avait pas
+  // d'île) : ses cinq étapes du collège, en dessins, films et tableaux. Sa première, maquette1,
+  // est du primaire : sa carte la fait jouer.
+  "maquette2", "maquette3", "maquette4", "maquette5", "maquette6"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

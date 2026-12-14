@@ -1,4 +1,4 @@
-// Les dix-huit îles de mathématiques (dix-sept, puis « La boîte noire » le 11 décembre 2026). Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
+// Les dix-neuf îles de mathématiques (dix-sept, puis « La boîte noire » le 11 décembre 2026, puis « La maquette » le 14). Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
 Object.assign(F, {
   // Un disque coupé en n parts, dont k sont coloriées.
   part(cx, cy, r, n, k, cls = "f") {
@@ -239,6 +239,15 @@ const MATHS = {
         r: "(2 ; 1) · (−1 ; 2) = 2 × (−1) + 1 × 2 = 0. Produit scalaire nul : les deux flèches sont perpendiculaires.",
         p: "Pas besoin d'équerre : une multiplication, une addition, et l'angle droit est démasqué." },
     ], hp: [["vect.html", "les opérations de base sur les vecteurs"]] },
+  // L'île de l'espace (14 décembre 2026) : « Représenter l'espace » était le seul thème des maths du cycle 4 sans île.
+  maquette: { nom: "La maquette", arch: "formes", sym: "3D", sous: "L'espace : patrons, perspective, repérage",
+    idee: "Une boîte en carton qu'on déplie, qu'on dessine, qu'on tranche : l'espace à trois dimensions sur une feuille qui n'en a que deux.",
+    jeu: "Un atelier de carton. On déplie un dé, on redessine une boîte de travers, on cherche une mouche avec trois nombres, on ouvre un cornet, on tranche, on regarde d'en haut.",
+    fais: ["atelier", "Un atelier par étape, dans le moule des autres îles des Formes."],
+    etapes: [["Le dé à plat", "le patron du cube et du pavé", "P"], ["La boîte qui penche", "la perspective cavalière d'un pavé", "C"],
+      ["La mouche dans la boîte", "se repérer dans un pavé : abscisse, ordonnée, altitude", "C"], ["Le cornet déplié", "le patron d'une pyramide et d'un cône", "C"],
+      ["Trancher le fromage", "les sections planes du pavé, du cylindre, de la boule", "C"], ["Vu du ciel", "les vues de face, de dessus, de côté", "C"]],
+    cartes: [], hp: [] },
 
   des: { nom: "Les dés", arch: "hasard", sym: "1/6", sous: "Probabilités",
     idee: "Le hasard a des lois, et elles se découvrent en lançant. On parie d'abord, on lance mille fois, on compare. L'intuition perd souvent, et c'est ça qui est drôle.",
