@@ -1,10 +1,13 @@
 /*
-  ÎLE « LES CHAÎNES DE CARBONE » : LES FICHES DES ÉTAPES DU COLLÈGE
-  =================================================================
+  ÎLE « LES CHAÎNES DE CARBONE » : LES FICHES DES ÉTAPES DU COLLÈGE ET DU LYCÉE
+  ===========================================================================
   Une étape, jouée par le moule (voir MOULE.md, à la racine du dépôt), écrite le 14 décembre 2026
   parce qu'elle manquait au parcours de physique-chimie de la seconde (chapitre « Les
   molécules », entre les gants du laboratoire, x5, et le coup double, x4) :
     carbone1 « Quatre bras » : le carbone fait quatre liaisons.
+  Et le même jour, un talon de seconde qui reçoit son étape, dans le MONDE DE L'ATOME
+  (src/ateliers/mondes/atome.js, mode lewis) :
+    carbone12 « Des points et des traits » : le schéma de Lewis, doublets liants et non liants.
 
   Le fil de l'île : des atomes aimantés, chacun avec ses bras (le carbone quatre, l'oxygène deux,
   l'hydrogène un), qu'on assemble sans laisser un bras libre. Les carbones se tiennent entre eux :
@@ -81,6 +84,16 @@ const DIOXYDE = {
   alt: "Le dioxyde de carbone : un carbone au milieu, un oxygène de chaque côté, et deux traits entre le carbone et chaque oxygène.",
   svg: '<path class="t epais" d="M100 49H200M100 61H200"/>' + atome([96, 55], "O") + atome([150, 55], "C") + atome([204, 55], "O"),
 };
+
+// Des points et des traits (carbone12, 14 décembre 2026) : le monde de l'atome, mode « lewis ». Le curseur
+// forme les liaisons une à une, de aucune (x = 40) à toutes (x = 280).
+function atelierDeLewis({ molecule, x = 40, reglages, objectif, alt }) {
+  const atome = molecule === undefined ? { mode: "lewis" } : { mode: "lewis", molecule };
+  const figure = { type: "atelier", monde: "atome", vue: [320, 280], atome, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "les liaisons" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // ---- Étape 1 (collège, seconde) : le carbone fait quatre liaisons --------------------------
@@ -172,6 +185,88 @@ export const ETAPES = {
       { mot: "Les quatre liaisons du carbone", texte: "Le carbone fait toujours quatre liaisons : avec l'hydrogène, l'oxygène, l'azote, ou un autre carbone, une fois ou deux fois avec le même." },
       { mot: "Le méthane", texte: "CH₄ : un carbone, quatre hydrogènes. Le gaz de ville." },
       { mot: "Une chaîne de carbones", texte: "Des carbones qui se tiennent : en chaîne, en anneau, en arbre. La chimie du vivant, du pétrole et des plastiques." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 12 — « Des points et des traits » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  carbone12: {
+    accroche: [
+      "L'oxygène a six électrons sur sa couche externe, l'hydrogène un seul.",
+      "Pour en avoir huit autour de lui, ou deux pour l'hydrogène, chacun met des électrons en commun avec ses voisins.",
+      "Dans l'eau, combien de liaisons l'oxygène forme-t-il ?",
+    ],
+    figure: atelierDeLewis({ x: 280, alt: "Le schéma de Lewis de l'eau : un oxygène au centre, un hydrogène de chaque côté relié par un trait, et deux traits collés à l'oxygène, en haut et en bas." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Six : une par électron" },
+        { id: "b", texte: "Deux : il lui en manque deux" },
+        { id: "c", texte: "Une seule, pour toute la molécule" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Six électrons, mais il lui en manque seulement deux pour l'octet. Chaque liaison lui en apporte un de plus : deux liaisons suffisent. Ses quatre autres électrons restent à lui, en deux doublets non liants.",
+        b: "Gagné. Il a six électrons, il lui en manque deux : chaque liaison avec un hydrogène lui en apporte un. Deux liaisons, et ses quatre électrons restants forment deux doublets non liants.",
+        c: "Une liaison relie deux atomes : il en faut une par hydrogène, donc deux. Chacune apporte un électron à l'oxygène : 6 + 2 = 8, l'octet.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Former les liaisons une à une",
+        figure: atelierDeLewis({ alt: "Les atomes de l'eau, séparés, avec leurs électrons en points ; le curseur forme les liaisons." }),
+        texte: "Chaque point est un électron seul ; chaque trait collé à un atome, un doublet. Glisse : deux électrons seuls, un de chaque atome, deviennent un trait entre eux, un doublet liant. Un atome dont le cercle s'allume a son octet, ou son duet pour l'hydrogène.",
+      },
+      {
+        bouton: "Changer de molécule",
+        figure: atelierDeLewis({ reglages: [{ cle: "molecule", nom: "La molécule" }], alt: "Le même atelier, avec un réglage de la molécule : l'eau, l'ammoniac, le méthane ou le dioxyde de carbone." }),
+        texte: "L'azote, cinq électrons, forme trois liaisons ; le carbone, quatre électrons, en forme quatre. Dans le CO₂, le carbone partage deux paires avec chaque oxygène : deux traits, une liaison double. Le nombre de liaisons, c'est ce qui manque à l'octet.",
+      },
+      {
+        bouton: "Le tableau des doublets",
+        figure: { type: "tableau", entetes: ["molécule", "liants", "non liants"], lignes: [["H₂O", "2", "2"], ["NH₃", "3", "1"], ["CH₄", "4", "0"], ["CO₂", "4", "4"]], alt: "Un tableau. H₂O : 2 doublets liants, 2 non liants. NH₃ : 3 et 1. CH₄ : 4 et 0. CO₂ : 4 et 4." },
+        texte: "Les doublets liants, ce sont les traits entre deux atomes ; les non liants, ceux qui restent à un seul. Dans le CO₂, deux liaisons doubles font quatre doublets liants, et chaque oxygène garde deux doublets non liants.",
+      },
+    ],
+    aRefaire: "Avec de la pâte à modeler, fais une boule pour l'oxygène et deux plus petites pour les hydrogènes. Relie-les par des cure-dents, un par liaison. Puis pique deux cure-dents nus dans l'oxygène, pour ses doublets non liants : voilà pourquoi l'eau est coudée.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Dans le dioxyde de carbone, forme les liaisons jusqu'à ce que chaque atome ait son octet.",
+        figure: atelierDeLewis({ molecule: 4, objectif: { corps: "c", mode: "arreter", mesure: { cle: "complete", min: 1, max: 1 } }, alt: "Les trois atomes du CO₂, séparés : un carbone entre deux oxygènes, leurs électrons en points." }),
+        reussi: "Oui : quatre liaisons, deux de chaque côté. O=C=O : le carbone a ses huit électrons, chaque oxygène aussi, avec deux doublets non liants.",
+        rate: "Une seule liaison de chaque côté ne suffit pas : le carbone n'aurait que six électrons. Continue jusqu'à ce que les trois cercles s'allument.",
+      },
+      {
+        type: "nombre",
+        consigne: "Dans l'ammoniac, NH₃, l'azote a cinq électrons de valence et forme trois liaisons. Combien de doublets non liants porte-t-il ?",
+        attendu: 1,
+        reussi: "Oui : trois de ses cinq électrons vont aux liaisons ; les deux qui restent forment un doublet non liant. 3 doublets liants + 1 non liant : l'octet.",
+        rate: "Retire de ses cinq électrons ceux qui partent dans les trois liaisons, puis range ce qui reste par paires.",
+        indices: {
+          "3": "Trois, ce sont les doublets liants, les traits entre l'azote et les hydrogènes. Les non liants restent collés à l'azote seul.",
+          "4": "Tu as compté tous les doublets autour de l'azote : trois liants et un non liant.",
+          "2": "Il reste deux électrons, soit une seule paire : un doublet.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans le chlorure d'hydrogène, HCl, le chlore a sept électrons de valence. Quel est son schéma de Lewis ?",
+        reponses: [
+          { id: "a", texte: "Une liaison, et trois doublets non liants sur le chlore" },
+          { id: "b", texte: "Sept liaisons, une par électron du chlore" },
+          { id: "c", texte: "Une liaison, et aucun doublet : il n'y a que deux atomes" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : il manque un électron au chlore, une liaison suffit. Ses six autres électrons restent à lui, en trois doublets non liants : 2 + 6 = 8, l'octet. L'hydrogène, lui, a son duet.",
+          b: "L'hydrogène n'a qu'un électron à partager : une seule liaison est possible. Elle suffit au chlore, à qui il ne manquait qu'un électron ; les six autres forment trois doublets non liants.",
+          c: "Les électrons du chlore ne disparaissent pas : un va à la liaison, les six autres restent, en trois doublets non liants. Sans eux, il n'aurait que deux électrons autour de lui.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le doublet liant", texte: "Deux électrons mis en commun par deux atomes : un trait entre eux, une liaison." },
+      { mot: "Le doublet non liant", texte: "Deux électrons qui restent à un seul atome : un trait collé à lui." },
+      { mot: "L'octet", texte: "Huit électrons autour d'un atome, comme le gaz noble le plus proche ; deux pour l'hydrogène, le duet." },
     ],
   },
 };

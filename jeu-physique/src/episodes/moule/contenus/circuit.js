@@ -23,6 +23,9 @@
     circuit13 « La carte d'identité du dipôle » : la caractéristique d'une résistance, d'une
                                           lampe et d'une thermistance, tracée point par point
                                           (mode caracteristique).
+  Et une troisième le même jour, un talon de seconde qui reçoit son étape :
+    circuit14 « La courbe qui donne la température » : l'étalonnage d'une thermistance, puis la
+                                          lecture à l'envers (mode etalonnage).
   Le fil de l'île : une pile, des fils, une ampoule. L'ampoule dit tout de suite si le
   courant passe. Tout se fait avec des PILES : jamais de prise de courant, jamais le secteur.
   Au collège, l'eau dans les tuyaux devient un débit (les ampères), une hauteur de chute (les
@@ -212,6 +215,11 @@ const PILE_DE_VOLTA = {
       <text class="gras" x="145" y="186" text-anchor="middle">la pile de Volta, 1800</text>
       <text class="petit doux" x="280" y="106" text-anchor="middle">la lampe</text>`,
 };
+
+// La courbe qui donne la température (circuit14, 14 décembre 2026) : le mode « etalonnage ». Le curseur règle
+// l'eau de 0 à 100 °C, par 5 °C : x = 40 + 2,4 × θ.
+const EAU_DU_BAIN = { id: "c", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'eau" };
+const MILIEUX = { cle: "milieu", nom: "Le milieu" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1166,6 +1174,87 @@ export const ETAPES = {
       { mot: "La caractéristique", texte: "La courbe de l'intensité I en fonction de la tension U : le portrait d'un dipôle. Une droite par l'origine pour une résistance, une courbe qui se couche pour une lampe." },
       { mot: "La loi d'Ohm", texte: "U = R × I : pour une résistance, l'intensité est proportionnelle à la tension. 100 Ω sous 5 V laissent passer 0,05 A." },
       { mot: "Un capteur", texte: "Un dipôle dont la résistance suit ce qui l'entoure : la thermistance freine moins quand elle chauffe. Mesurer son courant, c'est lire la température." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 14 — « La courbe qui donne la température » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  circuit14: {
+    accroche: [
+      "Dans un thermomètre électronique, pas de liquide qui monte : une thermistance, dont la résistance baisse quand elle chauffe.",
+      "L'appareil lit des ohms, et il affiche des degrés.",
+      "Comment sait-il que 84 Ω, c'est 40 °C ?",
+    ],
+    figure: etabli({ circuit: { mode: "etalonnage" }, curseur: { ...EAU_DU_BAIN, x: 136 }, alt: "Un bécher d'eau à 40 °C, un thermomètre, la thermistance reliée à un ohmmètre ; dessous, un graphique de la résistance en fonction de la température, où le point du moment est en rouge." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il le calcule avec la loi d'Ohm" },
+        { id: "b", texte: "On a mesuré sa résistance à des températures connues" },
+        { id: "c", texte: "C'est pareil : 84 Ω, c'est 84 °C" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La loi d'Ohm relie tension, intensité et résistance, pas résistance et température. Ce lien-là, on le mesure : la thermistance dans une eau à 0, à 20, à 40 °C…, sa résistance à chaque fois. C'est l'étalonnage.",
+        b: "Gagné. On plonge la thermistance dans des eaux de températures connues, et on note sa résistance : les points dessinent la courbe d'étalonnage. Ensuite, on la lit à l'envers : 84 Ω, c'est 40 °C.",
+        c: "Les nombres n'ont rien à voir : 150 Ω à 20 °C, 50 Ω à 60 °C. Plus elle chauffe, moins elle résiste. Le lien se mesure, point par point : c'est la courbe d'étalonnage.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Poser les points de la courbe",
+        figure: etabli({ circuit: { mode: "etalonnage" }, curseur: EAU_DU_BAIN, alt: "Le bécher, l'ohmmètre et le graphique, vide ; l'eau part de 0 °C." }),
+        texte: "Glisse la température de l'eau, et lâche : le point (température, résistance) se pose. Poses-en un tous les 10 ou 20 °C : la courbe descend, vite au froid, lentement au chaud. Elle est propre à cette thermistance : une autre aurait la sienne.",
+      },
+      {
+        bouton: "Lire la courbe à l'envers",
+        figure: etabli({ circuit: { mode: "etalonnage" }, curseur: EAU_DU_BAIN, reglages: [MILIEUX], alt: "Le graphique, avec un réglage du milieu inconnu : le frigo, la douche ou le thé ; la résistance qu'y prend la thermistance est tracée en pointillés." }),
+        texte: "Plonge la thermistance dans un milieu inconnu : sa résistance s'affiche en pointillés. Cherche la température où la courbe croise les pointillés : c'est celle du milieu. Le capteur ne lit qu'une résistance ; la courbe la change en degrés.",
+      },
+      {
+        bouton: "Le tableau d'étalonnage",
+        figure: { type: "tableau", entetes: ["température", "résistance"], lignes: [["0 °C", "293 Ω"], ["20 °C", "150 Ω"], ["40 °C", "84 Ω"], ["60 °C", "50 Ω"], ["80 °C", "32 Ω"], ["100 °C", "21 Ω"]], alt: "Un tableau. 0 °C : 293 Ω. 20 °C : 150 Ω. 40 °C : 84 Ω. 60 °C : 50 Ω. 80 °C : 32 Ω. 100 °C : 21 Ω." },
+        texte: "Les points mesurés, rangés dans un tableau. Entre deux lignes, on lit la courbe tracée par les points. La résistance est divisée par près de 14 entre 0 et 100 °C : un petit écart de température se voit bien.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "La thermistance plongée dans le thé affiche 40 Ω. Trouve la température du thé, et arrête le curseur dessus.",
+        figure: etabli({ circuit: { mode: "etalonnage", milieu: 70 }, curseur: EAU_DU_BAIN, objectif: { corps: "c", mode: "arreter", mesure: { cle: "temperature", min: 70, max: 70 } }, alt: "Le graphique, la résistance du thé en pointillés ; l'eau part de 0 °C." }),
+        reussi: "Oui : 70 °C. À cette température, la thermistance vaut 40 Ω, comme dans le thé.",
+        rate: "Glisse jusqu'à ce que le point rouge touche les pointillés du thé : la courbe y donne sa température.",
+      },
+      {
+        type: "nombre",
+        consigne: "On mesure la thermistance : U = 1,68 V à ses bornes, I = 0,020 A qui la traverse. Quelle est sa résistance, en ohms ?",
+        attendu: 84,
+        unite: "Ω",
+        reussi: "Oui : R = U ÷ I = 1,68 ÷ 0,020 = 84 Ω. Sur la courbe d'étalonnage, 84 Ω, c'est 40 °C.",
+        rate: "La loi d'Ohm : R = U ÷ I.",
+        indices: {
+          "0.0336": "Tu as multiplié U par I : la résistance, c'est U ÷ I.",
+          "0.012": "Tu as divisé I par U : c'est U ÷ I.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Avec cette thermistance, étalonnée de 0 à 100 °C, Léo veut mesurer la température d'un four à 250 °C. Que vaut sa mesure ?",
+        reponses: [
+          { id: "a", texte: "Elle est juste : il suffit de prolonger la courbe à vue" },
+          { id: "b", texte: "On ne sait pas : hors de l'étalonnage, la courbe ne dit rien" },
+          { id: "c", texte: "La thermistance affichera 0 Ω" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Prolonger à vue, c'est deviner : rien ne dit que la courbe garde son allure au-delà de 100 °C. Un capteur n'est sûr que sur la plage où on l'a étalonné ; pour le four, il faut étalonner plus haut.",
+          b: "Oui : la courbe n'a été mesurée que de 0 à 100 °C. Au-delà, on ne sait pas, et la thermistance pourrait même s'abîmer. On étalonne sur toute la plage où l'on veut mesurer.",
+          c: "Sa résistance baisse, mais rien ne dit de combien : la courbe s'arrête à 100 °C. Hors de la plage d'étalonnage, la mesure ne vaut rien ; il faut étalonner plus haut.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un capteur", texte: "Un objet qui change une grandeur difficile à lire, la température, en une autre facile à mesurer, une résistance." },
+      { mot: "L'étalonnage", texte: "Mesurer la réponse du capteur pour des valeurs connues, et en tracer la courbe." },
+      { mot: "La thermistance", texte: "Une résistance qui dépend de la température : celle-ci baisse quand elle chauffe." },
     ],
   },
 };

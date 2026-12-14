@@ -1,7 +1,7 @@
 /*
   ÎLE « LE CIRCUIT » — LES LIGNES DE LA CARTE
   Les étapes du primaire et du collège : leur résumé et leur pictogramme (voir MOULE.md, § 5).
-  Et, depuis le 14 décembre 2026, deux de la seconde, à l'atelier du circuit (12 et 13).
+  Et, depuis le 14 décembre 2026, trois de la seconde, à l'atelier du circuit (12, 13 et 14).
 */
 export const RESUMES = {
   // Étape 1, « La boucle »
@@ -26,6 +26,8 @@ export const RESUMES = {
   circuit12: "Un carrefour dans le circuit : 3 ampères arrivent par un fil, deux fils repartent, l'un emporte 1 ampère. Combien passe dans l'autre ? Puis fais le tour d'une boucle au voltmètre : les tensions des trois lampes, bout à bout, font-elles celle de la pile ?",
   // Étape 13, « La carte d'identité du dipôle » (la seconde, 12 décembre 2026 ; jouable le 14)
   circuit13: "Fais varier la tension aux bornes d'une résistance et note le courant : les points s'alignent sur une droite par l'origine. Recommence avec une lampe : la courbe se couche. Et avec une thermistance réchauffée dans la main ? Lis la température sur sa courbe.",
+  // Étape 14, « La courbe qui donne la température » (14 décembre 2026)
+  circuit14: "Plonge la thermistance dans une eau de 0 à 100 °C et note sa résistance à chaque température : les points dessinent sa courbe d'étalonnage. Puis plonge-la dans le thé, qui affiche 40 Ω. Quelle est la température du thé ?",
 };
 
 export const PICTOS = {
@@ -51,4 +53,6 @@ export const PICTOS = {
   circuit12: '<path class="t" d="M2 12h8M10 12l10-7M10 12l10 7"/><circle class="p" cx="10" cy="12" r="2.6"/><path class="t" d="M17 3.5l3 1.5-1.5 3M17 20.5l3-1.5-1.5-3"/>',
   // Un petit graphique : deux axes, une droite qui part de l'origine, une courbe qui se couche.
   circuit13: '<path class="t" d="M3 2v19h19"/><path class="t" d="M3 21L19 5"/><path class="p" d="M3 21C6 11 11 9 21 8"/>',
+  // La courbe d'étalonnage qui descend, et la lecture à l'envers.
+  circuit14: '<path class="t" d="M3 2v19h19"/><path class="p" d="M4 4C7 13 12 17 21 18"/><path class="t" d="M3 13.5h6.5V21"/>',
 };

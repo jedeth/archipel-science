@@ -10,7 +10,8 @@
   Ils sont entrés dans la carte le 11/12/2026, sur décision de Jérôme. Le 14/12/2026, le premier a
   reçu son étape et a quitté ce fichier (tests-chimiques, l'étape tri12, dans chimie.js) : il en
   reste 156. Le même jour, six talons de maths de seconde ont reçu les leurs (balance10, balance11,
-  geants10, sondage10, robot13, tresor13) : il en reste 150.
+  geants10, sondage10, robot13, tresor13) : il en reste 150. Le même jour encore, quatre talons de
+  physique-chimie de seconde ont reçu les leurs (chute12, circuit14, tri13, carbone12) : il en reste 146.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -154,20 +155,17 @@ export const TALONS_MATHS = [
   //   objet · MP « fonctions génératrices, E(X) = G′(1) »
 ];
 
-// Les talons de physique : 30 du lycée, 32 de la prépa.
+// Les talons de physique : 30 du lycée, 32 de la prépa ; 28 du lycée depuis le 14 décembre 2026 (variabilite-mesure et
+// capteur-etalonnage ont reçu leur étape, chute12 et circuit14, et leurs lignes sont passées dans physique.js).
 export const TALONS_PHYSIQUE = [
   // ======== LE LYCÉE — audit de la physique-chimie du lycée (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md), programmes de 2019 et 2023 ========
   // ---- la mesure et les incertitudes (domaine mesure, créé le 11/12) : le socle des briques « instrument »
-  ["variabilite-mesure", "Mesurer dix fois, trouver dix valeurs : moyenne, écart-type, histogramme", "mesure", "2de", ["moyenne", "dispersion"]],
-  //   loi · 2de « variabilité d'une mesure, histogramme, moyenne, écart-type »
   ["incertitude-type", "L'incertitude-type : de combien la mesure peut se tromper, types A et B", "mesure", "1re", ["variabilite-mesure"]],
   //   objet · 2de (qualitatif) puis 1re « incertitude-type, évaluations de type A et de type B »
   ["incertitude-composee", "L'incertitude d'un résultat calculé : combiner les incertitudes", "mesure", "Tle", ["incertitude-type"]],
   //   opération · Tle « incertitude-type composée »
   ["comparer-a-la-reference", "Comparer à la valeur de référence : l'écart compté en incertitudes", "mesure", "Tle", ["incertitude-type"]],
   //   opération · Tle « comparer à une référence avec le quotient |m_mes − m_réf| / u(m) »
-  ["capteur-etalonnage", "Le capteur et sa courbe d'étalonnage : la résistance qui donne la température", "mesure", "2de", ["caracteristique-dipole", "loi-d-ohm"]],
-  //   instrument · 2de « capteurs résistifs, courbe d'étalonnage, microcontrôleur »
 
   // ---- le mouvement et les forces
   ["referentiel-galileen", "Le référentiel galiléen : là où le principe d'inertie est vrai", "forces", "Tle", ["inertie", "relativite-du-mouvement"]],
@@ -308,22 +306,19 @@ export const TALONS_PHYSIQUE = [
 ];
 
 // Les talons de chimie : 21 du lycée, 17 de la prépa (22 du lycée jusqu'au 14/12/2026 : tests-chimiques
-// a reçu son étape, tri12, et sa ligne est passée dans chimie.js).
+// a reçu son étape, tri12, et sa ligne est passée dans chimie.js) ; 19 du lycée depuis le même jour
+// (dilution et schema-de-lewis ont reçu les leurs, tri13 et carbone12).
 export const TALONS_CHIMIE = [
   // ======== LE LYCÉE — audit de la physique-chimie du lycée (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md), programmes de 2019 et 2023 ========
   // ---- la matière et l'analyse
   ["corps-pur-melange", "Corps pur ou mélange : homogène, hétérogène", "matiere", "C4", ["etats-de-la-matiere"]],
   //   objet · 2de « corps purs et mélanges » (revu du cycle 4, absent de la carte)
-  ["dilution", "Diluer : le facteur de dilution et la fiole jaugée", "quantites", "2de", ["concentration-en-masse"]],
-  //   opération · 2de « préparation d'une solution par dissolution ou dilution, choix de la verrerie »
   ["couleur-complementaire", "La couleur d'une solution : la complémentaire de ce qu'elle absorbe", "analyse", "1re", ["synthese-soustractive"]],
   //   loi · 1re « couleur d'une espèce en solution, spectre d'absorption »
   ["conductimetrie", "La conductimétrie : les ions qui portent le courant, loi de Kohlrausch", "analyse", "Tle", ["concentration-molaire", "loi-d-ohm"]],
   //   instrument · Tle « conductance, conductivité, loi de Kohlrausch, titrage conductimétrique »
 
   // ---- la liaison et la cohésion
-  ["schema-de-lewis", "Le schéma de Lewis : doublets liants et non liants", "liaison", "2de", ["couches-electroniques", "liaison-covalente"]],
-  //   objet · 2de « modèle de Lewis, doublets liants et non liants » ; 1re « lacune électronique »
   ["liaison-hydrogene", "La liaison hydrogène : le petit pont qui tient l'eau et l'ADN", "liaison", "1re", ["electronegativite"]],
   //   objet · 1re « cohésion : interactions, liaison hydrogène » — une brique de la grande question de l'ADN
   ["cohesion-interactions", "Ce qui tient un liquide ou un solide : les interactions entre molécules", "liaison", "1re", ["electronegativite", "liaison-ionique"]],

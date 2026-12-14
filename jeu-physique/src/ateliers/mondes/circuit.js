@@ -51,11 +51,22 @@
               La lampe suit une loi simple, I = 0,1 × (U ÷ 6)^0,6, qui ressemble à celle d'une vraie
               petite lampe ; la thermistance est vue à température fixée (elle ne chauffe pas
               elle-même).
+
+  Et un mode de plus, le même jour, pour « La courbe qui donne la température » (circuit14, le capteur
+  et son étalonnage, un talon de seconde jusque-là), essayé par circuit-etalonnage.test.js :
+
+    etalonnage : la thermistance de circuit13 plongée dans une eau qu'on règle de 0 à 100 °C, par 5 °C ;
+              un ohmmètre lit sa résistance (293 Ω à 0 °C, 150 Ω à 20 °C, 21 Ω à 100 °C). Chaque
+              fois qu'on lâche le curseur, le point (température, résistance) se pose sur le
+              graphique et y reste : la courbe d'étalonnage se construit point par point. Un réglage
+              plonge la thermistance dans un milieu dont on ne connaît pas la température (le frigo,
+              5 °C ; la douche, 40 °C ; le thé, 70 °C) : la résistance qu'elle y prend est tracée en
+              pointillés, et on cherche sur la courbe la température qui la donne.
 */
 import { ENCRE, ENCRE_DOUCE, CUIVRE, COURANT, COULEURS, nombre, dureeLisible, pointDuChemin, projeterSurLeChemin, longueurDuChemin, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles", "caracteristique"];
-const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"], caracteristique: ["dipole", "bain"] };
+const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles", "caracteristique", "etalonnage"];
+const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"], caracteristique: ["dipole", "bain"], etalonnage: ["milieu"] };
 const DEFAUTS = {
   boucle: { lampes: 1, piles: 4.5, lampe: 15 },            // lampes en série, V, Ω par lampe
   tension: { lampes: 1, piles: 4.5, lampe: 15 },
@@ -66,11 +77,12 @@ const DEFAUTS = {
   noeuds: { branche: 2, haut: 1, connus: 0 },              // A dans le fil du bas, A dans celui de la lampe du haut ; 1 : deux mesures déjà écrites
   mailles: { trio: 1, piles: 4.5 },                        // 1 trois lampes pareilles, 2 différentes ; V
   caracteristique: { dipole: 1, bain: 20, max: 6 },        // 1 la résistance, 2 la lampe, 3 la thermistance ; °C ; V au plus
+  etalonnage: { milieu: 0 },                               // °C du milieu inconnu ; 0 : pas de milieu inconnu
 };
 const BORNES = {
   lampes: [1, 2], piles: [1.5, 12], lampe: [1, 100], frein: [1, 100], max: [1, 24], appareil: [1, 5000], secteur: [100, 240], prix: [0.05, 1],
   filament: [0.01, 10], fils: [0.001, 1], metaux: [0, 3], citrons: [2, 8], seuil: [0.5, 6],
-  branche: [0, 5], haut: [0.1, 5], connus: [0, 1], trio: [1, 2], dipole: [1, 3], bain: [0, 100],
+  branche: [0, 5], haut: [0.1, 5], connus: [0, 1], trio: [1, 2], dipole: [1, 3], bain: [0, 100], milieu: [0, 100],
 };
 const VALEURS = {
   lampes: [{ nom: "une lampe", valeur: 1 }, { nom: "deux lampes", valeur: 2 }],
@@ -85,10 +97,12 @@ const VALEURS = {
   // La caractéristique (circuit13) : le dipôle branché, et ce qui tient la thermistance à sa température.
   dipole: [{ nom: "résistance", valeur: 1 }, { nom: "lampe", valeur: 2 }, { nom: "thermistance", valeur: 3 }],
   bain: [{ nom: "air, 20 °C", valeur: 20 }, { nom: "main, 34 °C", valeur: 34 }, { nom: "eau, 60 °C", valeur: 60 }],
+  // L'étalonnage (circuit14) : le milieu dont on cherche la température (sa valeur, cachée, en °C).
+  milieu: [{ nom: "aucun", valeur: 0 }, { nom: "le frigo", valeur: 5 }, { nom: "la douche", valeur: 40 }, { nom: "le thé", valeur: 70 }],
 };
 // Ce qu'un objectif peut exiger d'une mesure, par mode (objectif.mesure).
 const MESURABLES = { boucle: ["intensite"], tension: ["tension"], ohm: ["intensite", "tension"], facture: ["energie", "duree"], joule: ["intensite", "puissance", "temperature"], citron: ["tension", "allumee", "citrons"],
-  noeuds: ["intensite", "mesures"], mailles: ["tension", "mesures"], caracteristique: ["intensite", "tension", "points"] };
+  noeuds: ["intensite", "mesures"], mailles: ["tension", "mesures"], caracteristique: ["intensite", "tension", "points"], etalonnage: ["temperature", "resistance", "points"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 // La boucle : où sont les fils, en pixels. Le chemin part de la borne + et finit à la borne −.
@@ -249,6 +263,11 @@ export const courbeDuDipole = (r) => (r.dipole === 3 ? "thermistance " + r.bain 
 const NOM_DU_DIPOLE = { 1: "la résistance de 100 Ω", 2: "la lampe", 3: "la thermistance" };
 
 // Ce que l'atelier a lu, au lâcher, pour le réglage choisi (les mesures des autres réglages sont gardées à part).
+// L'étalonnage (circuit14) : la température de l'eau, de 0 à 100 °C par 5 °C, et les milieux inconnus.
+const NOMS_DES_MILIEUX = { 5: "le frigo", 40: "la douche", 70: "le thé" };
+// La résistance lue par l'ohmmètre, en ohms entiers.
+export const resistanceLue = (celsius) => Math.round(resistanceDeLaThermistance(celsius));
+
 function lecturesDuReglage(etat, cle) {
   return etat?.lus?.[cle] ?? {};
 }
@@ -256,6 +275,12 @@ function lecturesDuReglage(etat, cle) {
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s, etat = {}) {
+  if (mode === "etalonnage") {
+    const temperature = Math.round(Math.min(1, Math.max(0, s)) * 20) * 5, resistance = resistanceLue(temperature);
+    const points = Object.keys(lecturesDuReglage(etat, "etalonnage")).length;
+    return { temperature, resistance, points, intensite: 0, jauge: null,
+      lignes: ["l'eau : " + temperature + " °C", "la thermistance : " + resistance + " Ω", "points posés : " + points] };
+  }
   if (mode === "caracteristique") {
     const tension = Math.round(Math.min(1, Math.max(0, s)) * r.max * 2) / 2, intensite = intensiteDuDipole(r.dipole, tension, r.bain);
     const quoi = NOM_DU_DIPOLE[r.dipole] + (r.dipole === 3 ? ", à " + r.bain + " °C" : "");
@@ -324,6 +349,7 @@ function geometrie(r, mode) {
     case "noeuds": return { chemin: cheminDuCarrefour() };
     case "mailles": return { chemin: cheminDeLaMaille(MAILLE), maille: MAILLE };
     case "caracteristique": return { depart: { x: 40, y: 246 }, fin: { x: 40, y: 110 }, graphe: { x0: 200, x1: 290, y0: 250, y1: 120 } };
+    case "etalonnage": return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
     default: return { depart: { x: 40, y: 246 }, fin: { x: 270, y: 246 } };
   }
 }
@@ -341,11 +367,12 @@ function positionDuCurseur(g, s, mode) {
 // lampe sont déjà écrites : il ne manque que celle du fil du bas.
 function etatDeDepart(r, mode) {
   if (mode === "noeuds") return { lus: r.connus ? { [r.branche]: { entree: intensiteDuFil("entree", r), haut: r.haut } } : {}, horloge: 0 };
-  return mode === "mailles" || mode === "caracteristique" ? { lus: {}, horloge: 0 } : {};
+  return mode === "mailles" || mode === "caracteristique" || mode === "etalonnage" ? { lus: {}, horloge: 0 } : {};
 }
 // Les crans : un demi-volt, un dixième d'ampère, un citron ; les durées de la liste.
 function ajuster(r, mode, s) {
   if (mode === "ohm" || mode === "caracteristique") return auCran(s, r.max * 2);
+  if (mode === "etalonnage") return auCran(s, 20);
   if (mode === "joule") return auCran(s, r.max * 10);
   if (mode === "citron") return auCran(s, r.citrons - 1);
   if (mode === "facture") { const m = dureeDeS(s); const proche = DUREES.reduce((a, b) => (Math.abs(Math.log(b / m)) < Math.abs(Math.log(a / m)) ? b : a)); return sDeLaDuree(proche); }
@@ -372,6 +399,11 @@ function avancer(etat, dt, { r, mode, m, tenu }) {
   if (mode === "caracteristique" && !tenu) {
     etat.lus ??= {};
     (etat.lus[courbeDuDipole(r)] ??= {})[m.tension] = m.intensite;
+  }
+  // L'étalonnage : le point (température, résistance) se pose au lâcher.
+  if (mode === "etalonnage" && !tenu) {
+    etat.lus ??= {};
+    (etat.lus.etalonnage ??= {})[m.temperature] = m.resistance;
   }
 }
 
@@ -767,8 +799,62 @@ function dessinerLaCaracteristique(ctx, g, m, o) {
   ctx.restore();
 }
 
+// L'étalonnage : le bécher, le thermomètre, la thermistance et l'ohmmètre en haut à gauche ; le graphique
+// R (θ) sous le compteur, aligné sur la glissière (θ de 0 à 100 °C, R de 0 à 300 Ω).
+const XE = (celsius) => 40 + 2.4 * celsius, YE = (ohms) => 226 - 0.4 * ohms;
+function teinteDeLEau(celsius) {
+  const t = Math.min(1, Math.max(0, celsius / 100)), m = (a, b) => Math.round(a + (b - a) * t);
+  return "rgb(" + m(196, 246) + ", " + m(222, 196) + ", " + m(246, 180) + ")";
+}
+function dessinerLEtalonnage(ctx, g, m, o) {
+  const T = m.temperature;
+  // Le bécher et son eau.
+  ctx.save(); ctx.fillStyle = teinteDeLEau(T); ctx.fillRect(16, 44, 46, 38);
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, 26); ctx.lineTo(14, 84); ctx.lineTo(64, 84); ctx.lineTo(64, 26); ctx.stroke();
+  // Le thermomètre, debout dans l'eau, et la thermistance au bout de ses deux fils.
+  ctx.lineWidth = 3; ctx.strokeStyle = "#9a948a"; ctx.beginPath(); ctx.moveTo(26, 18); ctx.lineTo(26, 74); ctx.stroke();
+  ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(26, 76, 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = CUIVRE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(48, 70); ctx.lineTo(48, 20); ctx.lineTo(84, 20); ctx.lineTo(84, 34);
+  ctx.moveTo(52, 70); ctx.lineTo(52, 24); ctx.lineTo(108, 24); ctx.lineTo(108, 34); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.beginPath(); ctx.arc(50, 72, 4, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  appareil(ctx, 96, 48, "Ω", o.accent);
+  // La température, à droite du bécher (dessous, elle touchait « R (Ω) », le haut de l'axe).
+  texteAuHalo(ctx, T + " °C", 68, 80, { taille: 11, gras: true, alignement: "left", teinte: ENCRE });
+  // Le graphique.
+  ctx.save(); ctx.strokeStyle = "#e7e2d6"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let c = 20; c <= 100; c += 20) { ctx.moveTo(XE(c), YE(0)); ctx.lineTo(XE(c), YE(300)); }
+  for (let ohms = 100; ohms <= 300; ohms += 100) { ctx.moveTo(XE(0), YE(ohms)); ctx.lineTo(XE(100), YE(ohms)); }
+  ctx.stroke();
+  ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(XE(0), YE(300) - 6); ctx.lineTo(XE(0), YE(0)); ctx.lineTo(XE(100) + 6, YE(0)); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "right";
+  for (const ohms of [0, 100, 200, 300]) ctx.fillText(String(ohms), XE(0) - 4, YE(ohms) + 3);
+  ctx.textAlign = "left"; ctx.fillText("R (Ω)", XE(0) + 4, YE(300) - 2);
+  ctx.textAlign = "right"; ctx.fillText("θ (°C)", XE(100) + 6, YE(0) - 5);
+  ctx.restore();
+  // Le milieu inconnu : sa résistance, en pointillés.
+  if (o.r.milieu > 0) {
+    const R = resistanceLue(o.r.milieu), y = YE(R);
+    ctx.save(); ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(XE(0), y); ctx.lineTo(XE(100), y); ctx.stroke(); ctx.restore();
+    texteAuHalo(ctx, (NOMS_DES_MILIEUX[o.r.milieu] ?? "le milieu") + " : " + R + " Ω", XE(100), y - 5, { taille: 10, gras: true, alignement: "right", teinte: COULEURS.rouge });
+  }
+  // Les points posés, reliés dans l'ordre des températures : la courbe d'étalonnage.
+  const points = Object.entries(o.etat.lus?.etalonnage ?? {}).map(([c, R]) => [Number(c), R]).sort((a, b) => a[0] - b[0]);
+  ctx.save(); ctx.strokeStyle = o.accent; ctx.lineWidth = 1.5;
+  if (points.length >= 2) { ctx.beginPath(); points.forEach(([c, R], i) => (i ? ctx.lineTo(XE(c), YE(R)) : ctx.moveTo(XE(c), YE(R)))); ctx.stroke(); }
+  ctx.fillStyle = o.accent; for (const [c, R] of points) { ctx.beginPath(); ctx.arc(XE(c), YE(R), 3.5, 0, 2 * Math.PI); ctx.fill(); }
+  // Le point d'aujourd'hui, et sa verticale jusqu'à la glissière.
+  ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(XE(T), YE(m.resistance)); ctx.lineTo(XE(T), g.depart.y - 12); ctx.stroke();
+  ctx.setLineDash([]); ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(XE(T), YE(m.resistance), 5, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+  glissiere(ctx, g, o.s, [[0, "0 °C"], [0.5, "50 °C"], [1, "100 °C"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "l'eau", 40, 243, { taille: 11, alignement: "left" });
+}
+
 function dessiner(ctx, g, m, o) {
-  if (o.mode === "caracteristique") dessinerLaCaracteristique(ctx, g, m, o);
+  if (o.mode === "etalonnage") dessinerLEtalonnage(ctx, g, m, o);
+  else if (o.mode === "caracteristique") dessinerLaCaracteristique(ctx, g, m, o);
   else if (o.mode === "noeuds") dessinerLeCarrefour(ctx, g, m, o);
   else if (o.mode === "mailles") dessinerLaMaille(ctx, g, m, o);
   else if (o.mode === "boucle" || o.mode === "tension") dessinerLaBoucle(ctx, g, m, o);

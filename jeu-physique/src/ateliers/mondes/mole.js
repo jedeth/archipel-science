@@ -27,28 +27,39 @@
     gamme    (douzaine9) : six tubes d'une gamme de sirop, de 0 à 10 g/L, du plus clair au plus
                            foncé, et un verre inconnu qu'on glisse entre deux tubes (ou après le
                            dernier). Le compteur dit où on l'a placé ; l'œil juge la teinte.
+  Et un mode de plus, le même jour, pour « Allonger le sirop » (tri13, la dilution, un talon de seconde
+  jusque-là), essayé par mole-dilution.test.js :
+    dilution (tri13)     : une solution mère de sirop à 10 g/L, une pipette graduée qui en prélève de
+                           5 à 50 mL, par 5 mL, et une fiole jaugée (50, 100 ou 200 mL) qu'on complète
+                           d'eau jusqu'au trait. Un point par millilitre prélevé, soit 10 mg de
+                           sucre ; les mêmes points dans la pipette et dans la
+                           fiole, serrés ici, écartés là : la masse de sucre ne change pas, le volume
+                           grandit. Le compteur écrit le facteur de dilution, F = V fiole ÷ V prélevé,
+                           et la concentration fille, C = C mère × V prélevé ÷ V fiole.
   Les masses molaires sont arrondies comme au lycée ; le nombre d'Avogadro, 6,02 × 10²³.
   Les fonctions de calcul sont pures, essayées par mole.test.js.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
 import { glissiere } from "./son.js";
 
-const MODES = ["paquets", "molaire", "litre", "equation", "limitant", "gamme"];
-const REGLAGES = { paquets: ["espece"], molaire: ["espece"], litre: ["dissous"], equation: ["reaction"], limitant: ["dihydrogene"], gamme: ["inconnu"] };
+const MODES = ["paquets", "molaire", "litre", "equation", "limitant", "gamme", "dilution"];
+const REGLAGES = { paquets: ["espece"], molaire: ["espece"], litre: ["dissous"], equation: ["reaction"], limitant: ["dihydrogene"], gamme: ["inconnu"], dilution: ["fiole"] };
 const DEFAUTS = {
   paquets: { espece: 1 }, molaire: { espece: 2 },   // 1 l'eau, 2 le dioxyde de carbone, 3 le fer, 4 le sucre
   litre: { dissous: 5.85 },                         // g de sel dissous
   equation: { reaction: 1 },                        // 1 le méthane, 2 le dihydrogène, 3 le fer
   limitant: { dihydrogene: 3 },                     // mol de H₂ au départ
   gamme: { inconnu: 5 },                            // g/L, la concentration du verre inconnu
+  dilution: { fiole: 100, mere: 10 },               // mL, le volume de la fiole jaugée ; g/L, la solution mère
 };
-const BORNES = { espece: [1, 4], dissous: [1, 100], reaction: [1, 3], dihydrogene: [1, 6], inconnu: [0, 20] };
+const BORNES = { espece: [1, 4], dissous: [1, 100], reaction: [1, 3], dihydrogene: [1, 6], inconnu: [0, 20], fiole: [10, 500], mere: [1, 50] };
 const VALEURS = {
   espece: [{ nom: "l'eau", valeur: 1 }, { nom: "le CO₂", valeur: 2 }, { nom: "le fer", valeur: 3 }, { nom: "le sucre", valeur: 4 }],
   dissous: [{ nom: "5,85 g de sel", valeur: 5.85 }, { nom: "11,7 g de sel", valeur: 11.7 }, { nom: "58,5 g de sel", valeur: 58.5 }, { nom: "9 g de sel", valeur: 9 }],
   reaction: [{ nom: "le méthane", valeur: 1 }, { nom: "le dihydrogène", valeur: 2 }, { nom: "le fer", valeur: 3 }],
   dihydrogene: [{ nom: "3 mol de H₂", valeur: 3 }, { nom: "2 mol de H₂", valeur: 2 }, { nom: "4 mol de H₂", valeur: 4 }],
   inconnu: [{ nom: "le verre A", valeur: 5 }, { nom: "le verre B", valeur: 3 }, { nom: "le verre C", valeur: 9 }, { nom: "le verre D", valeur: 14 }],
+  fiole: [{ nom: "100 mL", valeur: 100 }, { nom: "50 mL", valeur: 50 }, { nom: "200 mL", valeur: 200 }],
 };
 const MESURABLES = {
   paquets: ["masse", "moles", "entites"],
@@ -57,6 +68,7 @@ const MESURABLES = {
   equation: ["oxygene", "produit", "ajustee"],
   limitant: ["dioxygene", "eau", "limitant"],
   gamme: ["place", "encadre"],
+  dilution: ["prelevement", "facteur", "fille"],
 };
 
 // ---- Les calculs ----------------------------------------------------------------------
@@ -117,6 +129,8 @@ export function teinte(c) {
 }
 // Juste : le verre inconnu, placé après le tube k − 1 et avant le tube k (ou après le dernier).
 export const bienPlace = (c, k) => GAMME[k - 1] < c && (k >= GAMME.length || c < GAMME[k]);
+// La dilution : le volume prélevé, de 5 à 50 mL par 5 mL ; le facteur et la concentration fille.
+export const diluer = (mere, preleve, fiole) => ({ facteur: fiole / preleve, fille: (mere * preleve) / fiole });
 // Écrire 3 et 0,5 sans « ,0 » inutile.
 const mol = (x) => (Number.isInteger(x) ? nombre(x) : nombre(x, 1));
 // Deux décimales au plus, sans les zéros de la fin : 5,85 ; 11,7 ; 117.
@@ -129,6 +143,7 @@ function ajuster(r, mode, s) {
   if (mode === "litre") return auCran(s, 18);
   if (mode === "equation") return auCran(s, 11);
   if (mode === "limitant") return auCran(s, 6);
+  if (mode === "dilution") return auCran(s, 9);
   return auCran(s, 5);
 }
 
@@ -158,6 +173,12 @@ function mesures(r, mode, s) {
     const reste = b.resteH > 0 ? "reste : " + mol(b.resteH) + " mol de H₂" : b.resteO > 0 ? "reste : " + mol(b.resteO) + " mol de O₂" : "reste : rien, tout a réagi";
     return { dioxygene, eau: b.eau, limitant: b.limitant, resteH: b.resteH, resteO: b.resteO, jauge: null,
       lignes: ["départ : " + mol(h) + " mol de H₂, " + mol(dioxygene) + " mol de O₂", "il se forme " + mol(b.eau) + " mol d'eau", reste] };
+  }
+  if (mode === "dilution") {
+    const prelevement = 5 + 5 * Math.round(t * 9), { facteur, fille } = diluer(r.mere, prelevement, r.fiole);
+    return { prelevement, facteur, fille, jauge: null,
+      lignes: ["pipette : " + prelevement + " mL à " + court(r.mere) + " g/L", "fiole de " + r.fiole + " mL : " + (facteur === 1 ? "pas diluée" : "diluée " + court(facteur) + " fois"),
+        "C = " + court(r.mere) + " × " + prelevement + " ÷ " + r.fiole + " = " + court(fille) + " g/L"] };
   }
   const place = 1 + Math.round(t * 5), encadre = bienPlace(r.inconnu, place) ? 1 : 0;
   return { place, encadre, jauge: null,
@@ -298,7 +319,52 @@ function dessinerLaGamme(ctx, g, m, o) {
   texteAuHalo(ctx, o.nom ?? "le verre inconnu", 40, 240, { taille: 11, alignement: "left" });
 }
 
+// La dilution : le flacon de la solution mère, la pipette graduée et ses points, la fiole jaugée.
+// Un point par millilitre prélevé : les mêmes points dans la pipette et dans la fiole.
+const PIPETTE = { x: 118, l: 16, bas: 200, parMl: 2.6 };
+function dessinerLaDilution(ctx, g, m, o) {
+  const r = o.r, P = PIPETTE;
+  // Le flacon de la solution mère.
+  rectangle(ctx, 20, 130, 50, 76, teinte(r.mere), null);
+  ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(36, 106); ctx.lineTo(36, 120); ctx.lineTo(18, 120); ctx.lineTo(18, 208); ctx.lineTo(72, 208); ctx.lineTo(72, 120); ctx.lineTo(54, 120); ctx.lineTo(54, 106); ctx.stroke(); ctx.restore();
+  texteAuHalo(ctx, "mère : " + court(r.mere) + " g/L", 45, 224, { taille: 10, teinte: ENCRE_DOUCE });
+  // La pipette : le sirop prélevé, ses points, ses graduations tous les 10 mL.
+  const haut = P.bas - P.parMl * m.prelevement;
+  rectangle(ctx, P.x, haut, P.l, P.bas - haut, teinte(r.mere), null);
+  ctx.save(); ctx.fillStyle = ENCRE;
+  for (let k = 0; k < m.prelevement; k++) { ctx.beginPath(); ctx.arc(P.x + 4 + 4 * (k % 3), P.bas - 4 - 7.8 * Math.floor(k / 3), 1.6, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(P.x, 64); ctx.lineTo(P.x, P.bas); ctx.lineTo(P.x + P.l / 2 - 2, P.bas + 14); ctx.moveTo(P.x + P.l, 64); ctx.lineTo(P.x + P.l, P.bas); ctx.lineTo(P.x + P.l / 2 + 2, P.bas + 14); ctx.stroke();
+  ctx.lineWidth = 1; ctx.beginPath();
+  for (let ml = 10; ml <= 50; ml += 10) { const y = P.bas - P.parMl * ml; ctx.moveTo(P.x + P.l, y); ctx.lineTo(P.x + P.l + 5, y); }
+  ctx.stroke(); ctx.restore();
+  // Le volume prélevé, à gauche de la pipette, à hauteur du sirop (au-dessus, il touchait le compteur).
+  texteAuHalo(ctx, m.prelevement + " mL", P.x - 6, haut + 4, { taille: 11, gras: true, alignement: "right", teinte: o.accent });
+  fleche(ctx, 146, 196, 172);
+  // La fiole jaugée : son ventre, rond, d'autant plus gros qu'elle contient plus ; son col et son trait.
+  const R = 28 * Math.cbrt(r.fiole / 100), cx = 248, cy = 212 - R, col = 6, trait = 104;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.rect(cx - col, trait, 2 * col, cy - trait);
+  ctx.fillStyle = teinte(m.fille); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.fillStyle = ENCRE;
+  for (let k = 0; k < m.prelevement; k++) {
+    const rho = (R - 4) * Math.sqrt((k + 0.5) / m.prelevement), a = k * 2.39996;
+    ctx.beginPath(); ctx.arc(cx + rho * Math.cos(a), cy + rho * Math.sin(a), 1.6, 0, 2 * Math.PI); ctx.fill();
+  }
+  const ouverture = Math.asin(col / R);
+  ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.arc(cx, cy, R, -Math.PI / 2 + ouverture, 1.5 * Math.PI - ouverture);
+  ctx.moveTo(cx - col, cy - R * Math.cos(ouverture)); ctx.lineTo(cx - col, 84); ctx.moveTo(cx + col, cy - R * Math.cos(ouverture)); ctx.lineTo(cx + col, 84); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - col - 4, trait); ctx.lineTo(cx + col + 4, trait); ctx.stroke(); ctx.restore();
+  texteAuHalo(ctx, "trait", cx + col + 6, trait + 4, { taille: 10, alignement: "left", teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, "fiole de " + r.fiole + " mL", cx, 226, { taille: 10, teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, "+ eau", 171, 164, { taille: 10, teinte: ENCRE_DOUCE });
+  glissiere(ctx, g, o.s, o.accent, [[0, "5 mL"], [1, "50 mL"]]);
+  texteAuHalo(ctx, o.nom ?? "la pipette", 40, 240, { taille: 11, alignement: "left" });
+}
+
 function dessiner(ctx, g, m, o) {
+  if (o.mode === "dilution") { dessinerLaDilution(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
   ({ paquets: dessinerLaPesee, molaire: dessinerLaPesee, litre: dessinerLePot, equation: dessinerLEquation, limitant: dessinerLeBilan, gamme: dessinerLaGamme })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }

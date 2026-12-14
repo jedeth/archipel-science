@@ -240,4 +240,9 @@ export const PHYSIQUE = [
   ["rapport-signal-bruit", "Le signal dans le bruit : moyennage", "signal", "U3", ["analyse-spectrale", "loi-des-grands-nombres"]],
   ["retroaction-stabilite", "La boucle : rétroaction, stabilité", "signal", "U3", ["boucle-de-retroaction", "stabilite-equilibre"]],
   ["pid", "Garder le cap : asservissement, correcteur PID", "signal", "U3", ["retroaction-stabilite"]],
+  // ---- La mesure (le domaine créé pour les talons le 11/12/2026 ; ses deux premières notions jouées le 14/12/2026)
+  ["variabilite-mesure", "Mesurer dix fois, trouver dix valeurs : moyenne, écart-type, histogramme", "mesure", "2de", ["moyenne", "dispersion"]],
+  //   loi · 2de « variabilité d'une mesure, histogramme, moyenne, écart-type » ; talon jusqu'au 14 décembre 2026, son étape : chute12
+  ["capteur-etalonnage", "Le capteur et sa courbe d'étalonnage : la résistance qui donne la température", "mesure", "2de", ["caracteristique-dipole", "loi-d-ohm"]],
+  //   instrument · 2de « capteurs résistifs, courbe d'étalonnage, microcontrôleur » ; talon jusqu'au 14 décembre 2026, son étape : circuit14
 ];

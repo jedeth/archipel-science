@@ -1,4 +1,5 @@
-// ÎLE « LE GRAND TRI » : sur la carte, le résumé et le pictogramme des étapes du primaire et du collège.
+// ÎLE « LE GRAND TRI » : sur la carte, le résumé et le pictogramme des étapes du primaire et du collège,
+// et, depuis le 14 décembre 2026, de la 13, de seconde (la dilution, un talon jusque-là).
 // Le résumé pose la scène de la fiche (contenus/tri.js) et sa question, sans la réponse.
 export const RESUMES = {
   tri1: "Sur la table, un caillou, une seringue pleine d'eau et une seringue pleine d'air, sans aiguille, le bout bouché. Tu serres le caillou, tu pousses sur les pistons. Lequel des trois se laisse tasser dans moins de place ?",
@@ -14,6 +15,8 @@ export const RESUMES = {
   tri11: "L'air a l'air d'une seule chose : invisible, sans odeur, partout pareil. Pourtant, une partie seulement te sert à respirer. Combien de gaz s'y cachent, et lequel prend le plus de place ? Trie l'air comme tu as trié le reste.",
   // Étape 12, « Démasquer un gaz » (collège, 14 décembre 2026)
   tri12: "Au laboratoire, tu souffles avec une paille dans un tube d'eau de chaux : elle devient laiteuse. Ton voisin y pousse autant d'air de la salle avec une pompe : elle reste presque limpide. Qu'a donc ton souffle de plus ?",
+  // Étape 13, « Allonger le sirop » (14 décembre 2026)
+  tri13: "Un sirop à 10 g/L, une pipette, une fiole jaugée qu'on complète d'eau jusqu'au trait. Combien de sirop faut-il prélever pour obtenir 50 mL à 4 g/L ? Et combien de fois l'a-t-on dilué ?",
 };
 
 export const PICTOS = {
@@ -41,4 +44,6 @@ export const PICTOS = {
   tri11: '<path class="t" d="M8 22V5q4-4 8 0V22"/><path class="c" d="M8 22V18h8V22Z"/><path class="t" d="M3 18h18"/>',
   // Un tube à essai, et la bûchette qui s'y rallume.
   tri12: '<path class="c" d="M7.5 5.5V17a4.5 4.5 0 0 0 9 0V5.5Z"/><path class="t" d="M12 1.5V11"/><path class="p" d="M12 9.5q-3.5 4.5 0 8.5q3.5-4 0-8.5Z"/>',
+  // La pipette, et la fiole jaugée qui l'attend.
+  tri13: '<path class="t" d="M5 2v12l1.5 3 1.5-3V2"/><circle class="p" cx="16" cy="17" r="5"/><path class="c" d="M14.5 12.5V4h3v8.5Z"/><path class="t" d="M13.5 7h6"/>',
 };

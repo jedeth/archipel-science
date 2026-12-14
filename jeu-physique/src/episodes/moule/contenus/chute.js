@@ -15,6 +15,9 @@
   Et une étape de la seconde (14 décembre 2026), dans le MONDE DU MOUVEMENT (mondes/mouvement.js),
   une chronophotographie où l'on promène la flèche de la vitesse :
     chute11 « La flèche de la vitesse » : tracer le vecteur vitesse, lire sa variation.
+  Et une autre le même jour, un talon de seconde qui reçoit son étape, dans le même monde (mode dix) :
+    chute12 « Dix lâchers, dix temps »  : une série de mesures, son histogramme, sa moyenne,
+                                          son écart-type ; au chronomètre, puis à la vidéo.
 
   Le fil de l'île : avant de parler de chute, on apprend à regarder un mouvement. D'abord
   depuis où on le regarde, ensuite image par image, enfin sans l'air qui brouille tout. Au
@@ -183,6 +186,17 @@ function chronophoto({ lancer, depuis, reglages, objectif, alt }) {
 const LANCER = { cle: "lancer", nom: "Le lancer" };
 // Le même réglage, le lancer horizontal d'abord : l'atelier s'ouvre sur la première valeur.
 const LANCER_HORIZONTAL_D_ABORD = { ...LANCER, valeurs: [{ nom: "horizontal", valeur: 2 }, { nom: "en cloche", valeur: 1 }, { nom: "sans élan", valeur: 3 }] };
+
+// Dix lâchers, dix temps (chute12, 14 décembre 2026) : le monde du mouvement, mode « dix ». Le curseur prend les
+// mesures une à une, de 1 à 20 : x = 40 + 240 × (n − 1) ÷ 19.
+function dixLachers({ releve, x = 40, reglages, objectif, alt }) {
+  const mouvement = releve === undefined ? { mode: "dix" } : { mode: "dix", releve };
+  const figure = { type: "atelier", monde: "mouvement", vue: [320, 280], mouvement, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "les mesures" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const RELEVE = { cle: "releve", nom: "Le relevé" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -909,6 +923,83 @@ export const ETAPES = {
       { mot: "Le vecteur vitesse", texte: "Une flèche : la direction et le sens du mouvement, et pour longueur la valeur de la vitesse. En M₂, elle suit M₁M₃, et vaut M₁M₃ ÷ 0,2 s." },
       { mot: "Une chronophotographie", texte: "Des images d'un même mouvement, prises à intervalles égaux (ici 0,1 s) et réunies sur une seule photo." },
       { mot: "La variation de la vitesse", texte: "Δv, la flèche qui va de la vitesse d'avant à celle d'après. Pour une balle lancée : 0,98 m/s vers le bas toutes les 0,1 s, dans le sens du poids." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 12 — « Dix lâchers, dix temps » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  chute12: {
+    accroche: [
+      "Une balle lâchée de 2 m tombe en 0,64 s : le calcul le dit.",
+      "Vingt élèves la chronomètrent, chacun avec son téléphone : vingt temps, et pas deux pareils.",
+      "Lequel est le bon ?",
+    ],
+    figure: dixLachers({ x: 154, alt: "Un chronomètre qui affiche la dixième mesure ; dessous, l'histogramme des dix premiers temps, des carrés empilés de 0,56 à 0,80 s, le trait de la moyenne et le pointillé de la vraie durée." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le temps qui revient le plus souvent" },
+        { id: "b", texte: "Aucun seul : on prend la moyenne de tous" },
+        { id: "c", texte: "Le plus petit : sur les autres, on a appuyé trop tard" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Le plus fréquent n'est qu'un temps parmi les autres. Aucun n'est « le bon » : chacun a son petit retard du pouce. On les garde tous, et leur moyenne estime la durée : 0,66 s pour les dix premiers.",
+        b: "Gagné. Chaque mesure se trompe un peu, dans un sens ou dans l'autre : la moyenne compense. Les dix premiers temps donnent 0,66 s ; l'écart-type, 0,06 s, dit de combien ils s'en écartent d'habitude.",
+        c: "Le pouce est aussi en retard au départ : il se trompe dans les deux sens. Garder le plus petit temps, c'est garder le plus chanceux. On prend la moyenne de tous : 0,66 s pour les dix premiers.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Prendre les mesures une à une",
+        figure: dixLachers({ x: 154, reglages: [RELEVE], alt: "L'histogramme des mesures, avec un réglage du relevé : au chronomètre, ou en comptant les images d'une vidéo." }),
+        texte: "Glisse le curseur : chaque mesure pose un carré dans l'histogramme. Les carrés s'entassent autour de 0,64 s, quelques-uns s'en écartent. La moyenne bouge beaucoup au début, puis presque plus. Passe à la vidéo : l'histogramme se resserre.",
+      },
+      {
+        bouton: "Moyenne et écart-type",
+        figure: { type: "tableau", entetes: ["vingt mesures", "au chronomètre", "à la vidéo"], lignes: [["la moyenne", "0,65 s", "0,64 s"], ["l'écart-type", "0,05 s", "0,01 s"], ["la vraie durée", "0,64 s", "0,64 s"]], alt: "Un tableau. Vingt mesures au chronomètre : moyenne 0,65 s, écart-type 0,05 s. À la vidéo : moyenne 0,64 s, écart-type 0,01 s. La vraie durée : 0,64 s." },
+        texte: "La moyenne estime la durée ; l'écart-type mesure la dispersion : plus il est petit, plus les mesures sont serrées. À la main, l'écart-type est cinq fois plus grand qu'à la vidéo : l'instrument et la façon de mesurer décident.",
+      },
+    ],
+    aRefaire: "Debout, lâche une balle à hauteur de tes yeux et chronomètre sa chute avec ton téléphone, dix fois. Note les dix temps : sont-ils pareils ? Calcule leur moyenne. Puis filme la chute au ralenti et compte les images : les temps sont-ils plus serrés ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Au chronomètre, parcours les mesures, et arrête-toi sur celle qui s'écarte le plus des autres.",
+        figure: dixLachers({ objectif: { corps: "c", mode: "arreter", mesure: { cle: "valeur", min: 0.75, max: 0.8 } }, alt: "L'histogramme des mesures au chronomètre ; le curseur part de la première." }),
+        reussi: "Oui : la septième, 0,78 s, quand les autres restent entre 0,58 et 0,71 s. Un pouce distrait, sans doute : l'histogramme la montre seule, à droite.",
+        rate: "Regarde l'histogramme : un carré reste seul, loin à droite. Glisse jusqu'à ce qu'il s'allume.",
+      },
+      {
+        type: "nombre",
+        consigne: "Cinq élèves chronomètrent la même chute : 0,62 s, 0,66 s, 0,64 s, 0,70 s et 0,58 s. Quelle est la moyenne, en secondes ?",
+        attendu: 0.64,
+        unite: "s",
+        reussi: "Oui : 0,62 + 0,66 + 0,64 + 0,70 + 0,58 = 3,20 s, et 3,20 ÷ 5 = 0,64 s.",
+        rate: "Additionne les cinq temps, puis divise par le nombre de mesures.",
+        indices: {
+          "3.2": "C'est la somme des cinq temps : divise-la par 5.",
+          "0.8": "Il y a cinq mesures, pas quatre : 3,20 ÷ 5.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dix mesures donnent 0,65 s de moyenne et 0,05 s d'écart-type. Une onzième donne 0,62 s. Faut-il la jeter ?",
+        reponses: [
+          { id: "a", texte: "Oui : elle n'est pas égale à la moyenne" },
+          { id: "b", texte: "Non : elle s'écarte de moins d'un écart-type" },
+          { id: "c", texte: "Oui : une seule mesure fausse gâche tout" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Aucune mesure n'est égale à la moyenne, ou presque. 0,62 s est à 0,03 s de 0,65 s : moins d'un écart-type, 0,05 s. C'est la variabilité ordinaire : on la garde.",
+          b: "Oui : 0,03 s d'écart, moins que l'écart-type. Les mesures s'écartent d'habitude d'environ 0,05 s : celle-ci est ordinaire. On ne jette une mesure que si l'on sait qu'elle est ratée.",
+          c: "Elle n'est pas fausse : 0,03 s d'écart, moins que l'écart-type de 0,05 s. Et même une mesure ratée pèse peu dans une moyenne de onze : c'est l'intérêt d'en prendre beaucoup.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La variabilité", texte: "Mesurer plusieurs fois la même grandeur donne des valeurs un peu différentes : ce n'est pas une faute, c'est la mesure." },
+      { mot: "La moyenne", texte: "La somme des mesures divisée par leur nombre : la meilleure estimation de la valeur cherchée." },
+      { mot: "L'écart-type", texte: "De combien les mesures s'écartent d'habitude de leur moyenne : petit, elles sont serrées ; grand, dispersées." },
     ],
   },
 };

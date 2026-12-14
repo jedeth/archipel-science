@@ -506,6 +506,18 @@ aussi qu'aucun texte du dessin ne sort de la vue.
 | `mole` | `limitant` (douzaine6) | le dioxygène, de 0 à 3 mol par demi-mole | `dihydrogene` (3, 2 ou 4 mol) | 2 H₂ + O₂ donne 2 H₂O ; des barres au départ et à la fin, l'eau formée, ce qui reste ; `limitant` vaut 1 (H₂), 2 (O₂) ou 0 (rien ne reste) ; `dioxygene`, `eau`, `limitant` |
 | `mole` | `gamme` (douzaine9) | la place du verre inconnu : entre deux tubes de la gamme (0, 2, 4, 6, 8, 10 g/L) ou après le dernier | `inconnu` (le verre A, 5 g/L ; B, 3 ; C, 9 ; D, 14) | six tubes, du presque blanc au rouge sombre, et le verre inconnu cerclé ; le compteur dit où il est placé, l'œil juge ; une seule place juste par verre ; `place`, `encadre` |
 
+Le même jour, quatre talons de physique-chimie de seconde reçoivent leur étape, au bout de leur île,
+dans des modes neufs de quatre mondes existants (leurs essais : `mouvement-dix.test.js`,
+`circuit-etalonnage.test.js`, `mole-dilution.test.js`, `atome-lewis.test.js`). Un curseur sur une
+glissière en bas de la vue.
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `mouvement` | `dix` (chute12) | le nombre de mesures prises, de 1 à 20 | `releve` (au chronomètre, à la vidéo) | une balle lâchée de 2 m (vraie durée √(4 ÷ 9,8) = 0,64 s), vingt temps relevés ; l'histogramme par classes de 0,02 s, la moyenne, la bande d'un écart-type (n − 1) ; au chronomètre, la septième, 0,78 s, est ratée ; `mesures`, `valeur`, `moyenne`, `ecart` |
+| `circuit` | `etalonnage` (circuit14) | la température de l'eau, de 0 à 100 °C par 5 °C ; chaque lâcher pose le point | `milieu` (aucun ; le frigo, 5 °C ; la douche, 40 °C ; le thé, 70 °C) | le bécher, le thermomètre, l'ohmmètre ; la thermistance de circuit13 (150 Ω à 20 °C, 84 Ω à 40 °C, 50 Ω à 60 °C) ; la résistance du milieu en pointillés à lire sur la courbe ; `temperature`, `resistance`, `points` |
+| `mole` | `dilution` (tri13) | le volume prélevé à la pipette, de 5 à 50 mL par 5 mL | `fiole` (100, 50, 200 mL) ; la donnée peut changer la `mere` (10 g/L par défaut) | le flacon mère, la pipette, la fiole jaugée ; un point par millilitre prélevé, les mêmes dans la fiole ; F = V fiole ÷ V prélevé, C fille = C mère ÷ F ; `prelevement`, `facteur`, `fille` |
+| `atome` | `lewis` (carbone12) | les liaisons formées une à une, d'aucune à toutes | `molecule` (l'eau, l'ammoniac, le méthane, le dioxyde de carbone) | les électrons de valence en points, les doublets en traits ; une liaison double en deux traits ; le cercle d'un atome s'allume à l'octet (au duet pour H) ; `liaisons`, `complete`, `combles` |
+
 ### 3 duodecies. Les talons de maths de seconde, le monde de l'ardoise (14 décembre 2026)
 
 Six notions de seconde n'avaient pas d'étape (des talons) : chacune reçoit la sienne, au bout de

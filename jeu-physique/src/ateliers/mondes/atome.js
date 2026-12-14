@@ -27,30 +27,45 @@
                             l'écriture ᴬ_Z X ; et ce qu'on sait de cet isotope : stable (et sa part
                             dans la nature), radioactif (et sa demi-vie), ou qui se défait aussitôt.
                             Les parts et les demi-vies sont celles des tables, arrondies.
+  Et un mode de plus, le même jour, pour « Des points et des traits » (carbone12, le schéma de Lewis, un
+  talon de seconde jusque-là), essayé par atome-lewis.test.js :
+
+    lewis     (carbone12) : une molécule (l'eau, l'ammoniac, le méthane, le dioxyde de carbone) dont les
+                            atomes sont posés avec leurs électrons de valence : un point par électron
+                            célibataire, un trait par doublet. Le curseur forme les liaisons une à une :
+                            chacune prend un électron célibataire à chacun des deux atomes et les met
+                            en commun, un trait entre eux (deux traits pour une liaison double). Un
+                            atome qui a son octet (ou son duet, pour l'hydrogène) est cerclé. Quand
+                            toutes les liaisons sont faites, il ne reste plus d'électron célibataire :
+                            les doublets qui restent sont les doublets non liants. Le schéma est plan,
+                            comme au lycée : il ne dit rien de la forme de la molécule dans l'espace.
   Les fonctions de calcul sont pures, essayées par atome.test.js.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, auCran, texteAuHalo } from "./commun.js";
 import { glissiere } from "./son.js";
 
-const MODES = ["couches", "ion", "cristal", "isotopes"];
-const REGLAGES = { couches: [], ion: [], cristal: ["cation", "anion"], isotopes: ["protons"] };
+const MODES = ["couches", "ion", "cristal", "isotopes", "lewis"];
+const REGLAGES = { couches: [], ion: [], cristal: ["cation", "anion"], isotopes: ["protons"], lewis: ["molecule"] };
 const DEFAUTS = {
   couches: {},
   ion: {},
   cristal: { cation: 1, anion: 1 },          // 1 Na⁺, 2 Mg²⁺, 3 Al³⁺ ; 1 Cl⁻, 2 O²⁻ (la charge, en valeur)
   isotopes: { protons: 6 },                  // le numéro atomique de l'élément
+  lewis: { molecule: 1 },                    // 1 l'eau, 2 l'ammoniac, 3 le méthane, 4 le dioxyde de carbone
 };
-const BORNES = { cation: [1, 3], anion: [1, 2], protons: [1, 17] };
+const BORNES = { cation: [1, 3], anion: [1, 2], protons: [1, 17], molecule: [1, 4] };
 const VALEURS = {
   cation: [{ nom: "l'ion Na⁺", valeur: 1 }, { nom: "l'ion Mg²⁺", valeur: 2 }, { nom: "l'ion Al³⁺", valeur: 3 }],
   anion: [{ nom: "l'ion Cl⁻", valeur: 1 }, { nom: "l'ion O²⁻", valeur: 2 }],
   protons: [{ nom: "le carbone", valeur: 6 }, { nom: "l'hydrogène", valeur: 1 }, { nom: "l'oxygène", valeur: 8 }, { nom: "le chlore", valeur: 17 }],
+  molecule: [{ nom: "l'eau", valeur: 1 }, { nom: "l'ammoniac", valeur: 2 }, { nom: "le méthane", valeur: 3 }, { nom: "le CO₂", valeur: 4 }],
 };
 const MESURABLES = {
   couches: ["z", "couches", "valence"],
   ion: ["z", "charge", "ion"],
   cristal: ["anions", "charge", "neutre"],
   isotopes: ["neutrons", "masse", "stable"],
+  lewis: ["liaisons", "complete", "combles"],
 };
 
 // ---- Les calculs ----------------------------------------------------------------------
@@ -112,16 +127,63 @@ export const ISOTOPES = {
 };
 const isotopesDe = (protons) => ISOTOPES[protons] ?? ISOTOPES[6];
 
+// ---- Le schéma de Lewis (lewis, carbone12) --------------------------------------------------
+// Chaque atome : son symbole, sa place (en pixels), et ses électrons de valence rangés sur ses
+// quatre côtés (h, b, g, d) : « p » un doublet, 1 ou 2 des électrons célibataires. Les liaisons,
+// dans l'ordre où le curseur les forme : deux fois la même paire, c'est une liaison double.
+// « centre » : l'atome dont le compteur parle.
+export const MOLECULES = {
+  1: { nom: "l'eau", formule: "H₂O", centre: 0, liaisons: [[0, 1], [0, 2]], atomes: [
+    { s: "O", x: 160, y: 150, e: { h: "p", b: "p", g: 1, d: 1 } }, { s: "H", x: 96, y: 150, e: { d: 1 } }, { s: "H", x: 224, y: 150, e: { g: 1 } }] },
+  2: { nom: "l'ammoniac", formule: "NH₃", centre: 0, liaisons: [[0, 1], [0, 2], [0, 3]], atomes: [
+    { s: "N", x: 160, y: 140, e: { h: "p", g: 1, d: 1, b: 1 } }, { s: "H", x: 96, y: 140, e: { d: 1 } }, { s: "H", x: 224, y: 140, e: { g: 1 } }, { s: "H", x: 160, y: 204, e: { h: 1 } }] },
+  3: { nom: "le méthane", formule: "CH₄", centre: 0, liaisons: [[0, 1], [0, 2], [0, 3], [0, 4]], atomes: [
+    { s: "C", x: 160, y: 150, e: { h: 1, d: 1, b: 1, g: 1 } }, { s: "H", x: 160, y: 92, e: { b: 1 } }, { s: "H", x: 224, y: 150, e: { g: 1 } },
+    { s: "H", x: 160, y: 208, e: { h: 1 } }, { s: "H", x: 96, y: 150, e: { d: 1 } }] },
+  4: { nom: "le dioxyde de carbone", formule: "CO₂", centre: 1, liaisons: [[1, 0], [1, 2], [1, 0], [1, 2]], atomes: [
+    { s: "O", x: 96, y: 150, e: { h: "p", b: "p", d: 2 } }, { s: "C", x: 160, y: 150, e: { g: 2, d: 2 } }, { s: "O", x: 224, y: 150, e: { h: "p", b: "p", g: 2 } }] },
+};
+export const molecule = (k) => MOLECULES[k] ?? MOLECULES[1];
+const valenceDe = (atome) => Object.values(atome.e).reduce((n, v) => n + (v === "p" ? 2 : v), 0);
+// Le côté de a tourné vers b.
+const coteVers = (a, b) => (Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? (b.x > a.x ? "d" : "g") : (b.y > a.y ? "b" : "h"));
+/**
+ * Le schéma après k liaisons : pour chaque atome, ce qui reste sur chaque côté, ses liaisons, les
+ * électrons autour de lui (les siens, et un de plus par liaison), et s'il est comblé (8, ou 2 pour H).
+ */
+export function schema(mol, k) {
+  const atomes = mol.atomes.map((a) => ({ ...a, reste: { ...a.e }, liaisons: 0 }));
+  const faites = mol.liaisons.slice(0, k);
+  for (const [i, j] of faites) {
+    const a = atomes[i], b = atomes[j];
+    a.reste[coteVers(a, b)] -= 1; b.reste[coteVers(b, a)] -= 1;
+    a.liaisons += 1; b.liaisons += 1;
+  }
+  for (const a of atomes) { a.autour = valenceDe(a) + a.liaisons; a.comble = a.autour === (a.s === "H" ? 2 : 8); }
+  const celibataires = atomes.reduce((n, a) => n + Object.values(a.reste).reduce((m, v) => m + (v === "p" ? 0 : v), 0), 0);
+  const nonLiants = atomes.reduce((n, a) => n + Object.values(a.reste).filter((v) => v === "p").length, 0);
+  return { atomes, faites, celibataires, nonLiants };
+}
+
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 function geometrie() { return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } }; }
 function ajuster(r, mode, s) {
   if (mode === "couches" || mode === "ion") return auCran(s, 17);
   if (mode === "cristal") return auCran(s, 5);
+  if (mode === "lewis") return auCran(s, molecule(r.molecule).liaisons.length);
   return auCran(s, isotopesDe(r.protons).liste.length - 1);
 }
 
 function mesures(r, mode, s) {
   const t = Math.min(1, Math.max(0, s));
+  if (mode === "lewis") {
+    const mol = molecule(r.molecule), total = mol.liaisons.length, k = Math.round(t * total), sch = schema(mol, k);
+    const c = sch.atomes[mol.centre], combles = sch.atomes.filter((a) => a.comble).length, complete = combles === sch.atomes.length ? 1 : 0;
+    return { liaisons: k, complete, combles, schema: sch, jauge: null,
+      lignes: [mol.formule + " : " + k + " liaison" + (k > 1 ? "s" : "") + " sur " + total,
+        c.s + " : " + c.autour + " électrons" + (c.comble ? ", l'octet" : " autour"),
+        complete ? "doublets non liants : " + sch.nonLiants : "électrons célibataires : " + sch.celibataires] };
+  }
   if (mode === "couches") {
     const z = 1 + Math.round(t * 17), c = couchesDe(z), [, nom] = ELEMENTS[z];
     return { z, couches: c.length, valence: c.at(-1), jauge: null,
@@ -258,7 +320,43 @@ function dessinerLesIsotopes(ctx, g, m, o) {
   texteAuHalo(ctx, o.nom ?? "les neutrons", 40, 240, { taille: 11, alignement: "left" });
 }
 
+// Le schéma de Lewis : les liaisons (un trait, deux pour une double), puis chaque atome, son cercle
+// s'il est comblé, ses doublets (des traits) et ses électrons célibataires (des points).
+const DIRECTIONS = { h: [0, -1], b: [0, 1], g: [-1, 0], d: [1, 0] };
+function dessinerLewis(ctx, g, m, o) {
+  const { atomes, faites } = m.schema, paires = new Map();
+  for (const [i, j] of faites) { const cle = Math.min(i, j) + "-" + Math.max(i, j); paires.set(cle, (paires.get(cle) ?? 0) + 1); }
+  ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+  for (const [cle, n] of paires) {
+    const [i, j] = cle.split("-").map(Number), a = atomes[i], b = atomes[j], L = Math.hypot(b.x - a.x, b.y - a.y);
+    const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+    for (let k = 0; k < n; k++) {
+      const decale = n === 1 ? 0 : k === 0 ? -3.5 : 3.5;
+      ctx.beginPath(); ctx.moveTo(a.x + ux * 15 - uy * decale, a.y + uy * 15 + ux * decale); ctx.lineTo(b.x - ux * 15 - uy * decale, b.y - uy * 15 + ux * decale); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  for (const a of atomes) {
+    if (a.comble) cercle(ctx, a.x, a.y, 25, null, o.accent, 2);
+    texteAuHalo(ctx, a.s, a.x, a.y + 8, { taille: 22, gras: true, teinte: ENCRE });
+    ctx.save(); ctx.fillStyle = o.accent; ctx.strokeStyle = o.accent; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+    for (const [cote, v] of Object.entries(a.reste)) {
+      const [dx, dy] = DIRECTIONS[cote], cx = a.x + dx * 17, cy = a.y + dy * 17;
+      if (v === "p") { ctx.beginPath(); ctx.moveTo(cx - dy * 7, cy - dx * 7); ctx.lineTo(cx + dy * 7, cy + dx * 7); ctx.stroke(); }
+      else for (let k = 0; k < v; k++) {
+        // Un électron resté seul sur un côté déjà lié (la liaison double en cours) : à côté du trait.
+        const d = v === 1 ? (a.e[cote] === 2 ? 7 : 0) : k === 0 ? -4.5 : 4.5;
+        ctx.beginPath(); ctx.arc(cx + dy * d, cy + dx * d, 2.6, 0, 2 * Math.PI); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  glissiere(ctx, g, o.s, o.accent, [[0, "aucune"], [1, "toutes"]]);
+  texteAuHalo(ctx, o.nom ?? "les liaisons", 40, 240, { taille: 11, alignement: "left" });
+}
+
 function dessiner(ctx, g, m, o) {
+  if (o.mode === "lewis") { dessinerLewis(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
   ({ couches: dessinerLesCouches, ion: dessinerLIon, cristal: dessinerLeCristal, isotopes: dessinerLesIsotopes })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }

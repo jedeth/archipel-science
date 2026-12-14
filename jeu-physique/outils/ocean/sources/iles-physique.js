@@ -8,7 +8,7 @@ const PHYSIQUE = {
     etapes: [["Qui bouge, au juste ?", "le mouvement dépend de celui qui regarde", "P"], ["Image par image", "la vitesse, lue sur des positions successives", "P"], ["Le marteau et la plume", "sans air, tout tombe ensemble", "P"],
       ["Un, trois, cinq, sept", "la distance de chute grandit comme le carré du temps", "C"], ["La pente qui ralentit le temps", "le plan incliné de Galilée", "C"], ["De plus en plus vite", "l'accélération", "L"],
       ["Le boulet et le mât", "avancer n'empêche pas de tomber", "C"], ["La courbe du jet d'eau", "la trajectoire parabolique", "L"], ["Le singe et le chasseur", "la balle et la cible tombent ensemble", "L"],
-      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"], ["La flèche de la vitesse", "le vecteur vitesse et sa variation", "L"]],
+      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"], ["La flèche de la vitesse", "le vecteur vitesse et sa variation", "L"], ["Dix lâchers, dix temps", "la variabilité de la mesure : moyenne, écart-type", "L"]],
     cartes: [
       { t: "Le marteau et la plume", c: "Comparer deux chutes sans air",
         f: `<path class="g" d="M-4 164H324V204H-4Z"/><rect class="w" x="96" y="56" width="9" height="46"/><rect class="g" x="80" y="42" width="41" height="18" rx="3"/><path class="o" d="M220 44Q242 72 220 102Q198 72 220 44Z"/><path class="t" d="M220 44V112"/>` +
@@ -121,7 +121,7 @@ const PHYSIQUE = {
     etapes: [["La boucle", "le circuit fermé", "P"], ["Ça passe ou ça ne passe pas", "conducteurs et isolants", "P"], ["La guirlande de Noël", "série et dérivation", "P"], ["Le débit", "l'intensité du courant", "C"],
       ["La hauteur de chute", "la tension", "C"], ["Le frein", "la résistance et la loi d'Ohm", "C"], ["La facture", "puissance et énergie électriques", "C"], ["Le fil qui chauffe", "l'effet Joule", "C"],
       ["Le citron", "une pile : deux métaux et un acide", "C"], ["Le réservoir qui se vide", "le condensateur et sa décharge", "L"], ["Le capteur", "le pont diviseur et les capteurs", "L"],
-      ["Ce qui entre ressort", "les lois des nœuds et des mailles", "L"], ["La carte d'identité du dipôle", "la caractéristique tension-courant", "L"]],
+      ["Ce qui entre ressort", "les lois des nœuds et des mailles", "L"], ["La carte d'identité du dipôle", "la caractéristique tension-courant", "L"], ["La courbe qui donne la température", "le capteur et sa courbe d'étalonnage", "L"]],
     cartes: [
       { t: "La guirlande de Noël", c: "Distinguer série et dérivation",
         f: `<path class="e" d="M20 80V40H140V130H20V92M8 80h24M13 92h14M180 80V40H286V130H180V92M168 80h24M173 92h14M215 40V130M250 40V130"/>` + F.ronds([[50, 40], [110, 40]], 11, "w") + F.ronds([[80, 40], [250, 85]], 11, "g") + F.ronds([[215, 85], [286, 85]], 11, "o") +

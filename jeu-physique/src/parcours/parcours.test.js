@@ -40,12 +40,12 @@ describe("les parcours", () => {
     for (const etape of etapesDuParcours(SECONDE_MATHS)) expect(["C3", "C4", "2de"], etape).toContain(classeDeLEtape(etape));
   });
 
-  it("la seconde en physique-chimie : treize chapitres, 84 étapes sur dix-sept îles, toutes les notions de seconde des deux disciplines", () => {
+  it("la seconde en physique-chimie : treize chapitres, 88 étapes sur dix-sept îles, toutes les notions de seconde des deux disciplines", () => {
     expect(disciplinesDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(disciplinesDuParcours(SECONDE_MATHS)).toEqual(["maths"]);
     expect(SECONDE_PHYSIQUE_CHIMIE.chapitres).toHaveLength(13);
     const etapes = etapesDuParcours(SECONDE_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(84);
+    expect(etapes).toHaveLength(88);
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(17);
     expect(notionsNonCouvertes(SECONDE_PHYSIQUE_CHIMIE)).toEqual([]);
     // Les deux îles de la seconde : le son en entier, et les fonctions pour la caractéristique d'un dipôle (une route).
@@ -134,8 +134,9 @@ describe("les trous des parcours (les talons, 11/12/2026)", () => {
     expect(trousDuParcours(SECONDE_MATHS)).toEqual([]);
   });
 
-  it("la seconde en physique-chimie : quatre trous, deux de physique, deux de chimie", () => {
-    expect(trousDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual(["variabilite-mesure", "capteur-etalonnage", "dilution", "schema-de-lewis"]);
+  it("la seconde en physique-chimie : plus aucun trou depuis le 14 décembre 2026", () => {
+    // Quatre trous jusque-là : les quatre talons ont reçu leur étape (chute12, circuit14, tri13, carbone12).
+    expect(trousDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual([]);
   });
 
   it("un trou n'est jamais compté parmi les notions non couvertes", () => {

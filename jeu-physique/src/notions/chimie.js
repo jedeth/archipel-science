@@ -47,6 +47,8 @@ export const CHIMIE = [
   ["mesomerie-huckel", "Les électrons qui se promènent : mésomérie, Hückel, benzène", "liaison", "U3", ["orbitales-moleculaires"]],
   ["orbitales-frontieres", "Les orbitales qui décident : orbitales frontières et réactivité", "liaison", "U2", ["orbitales-moleculaires"]],
   ["conjugaison-couleur", "La couleur des carottes : conjugaison et absorption", "liaison", "U3", ["mesomerie-huckel", "niveaux-d-energie"]],
+  ["schema-de-lewis", "Le schéma de Lewis : doublets liants et non liants", "liaison", "2de", ["couches-electroniques", "liaison-covalente"]],
+  //   objet · 2de « modèle de Lewis, doublets liants et non liants » ; 1re « lacune électronique » ; talon jusqu'au 14 décembre 2026, son étape : carbone12
 
   // ---- Les transformations chimiques et leurs bilans
   ["electrolyse-de-l-eau", "Défaire l'eau avec une pile : des bulles dans l'eau", "reactions", "C4", ["formule-brute", "circuit-ferme"]],
@@ -70,6 +72,8 @@ export const CHIMIE = [
   ["volume-molaire", "Le volume molaire d'un gaz", "quantites", "1re", ["mole", "thermique-gaz-parfait"]],
   ["titrage", "La goutte de trop : le titrage", "quantites", "1re", ["concentration-molaire", "proportions-reaction"]],
   ["dosage-par-la-couleur", "Doser par la couleur", "quantites", "2de", ["concentration-molaire"]],
+  ["dilution", "Diluer : le facteur de dilution et la fiole jaugée", "quantites", "2de", ["concentration-en-masse"]],
+  //   opération · 2de « préparation d'une solution par dissolution ou dilution, choix de la verrerie » ; talon jusqu'au 14 décembre 2026, son étape : tri13
   ["beer-lambert", "La couleur dosée : la loi de Beer-Lambert", "analyse", "1re", ["dosage-par-la-couleur", "fonction-lineaire"]],
 
   // ---- Les acides et les bases

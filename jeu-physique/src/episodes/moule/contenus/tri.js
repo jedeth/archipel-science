@@ -19,6 +19,9 @@
   gaz croisés serait de la chimie incertaine) :
     tri12 « Démasquer un gaz »            : les tests caractéristiques (eau de chaux, bûchette,
                                             petite détonation, sulfate de cuivre anhydre).
+  Et une étape de la seconde, le même jour, un talon qui reçoit son étape, dans le MONDE DE LA
+  MOLE (src/ateliers/mondes/mole.js, mode dilution) :
+    tri13 « Allonger le sirop »           : la dilution, la pipette et la fiole jaugée.
   Au collège, une seule flamme, celle d'une plaque chauffante dessinée, puis celles des tests de
   tri12, dessinées au laboratoire ; à la maison, l'eau qui bout se fait avec un adulte, et aucun
   test de gaz : « à refaire » de tri12 n'est qu'un souffle sur un miroir.
@@ -276,6 +279,16 @@ const COUPELLE = {
       <text class="petit" x="58" y="104" text-anchor="middle">blanche</text>
       <text class="petit bleu" x="246" y="104" text-anchor="middle">bleue avec l'eau</text>`,
 };
+
+// Allonger le sirop (tri13, 14 décembre 2026) : le monde de la mole, mode « dilution ». Le curseur prélève
+// de 5 à 50 mL, par 5 mL : x = 40 + 240 × (V − 5) ÷ 45.
+function fioleJaugee({ fiole, x = 40, reglages, objectif, alt }) {
+  const mole = fiole === undefined ? { mode: "dilution" } : { mode: "dilution", fiole };
+  const figure = { type: "atelier", monde: "mole", vue: [320, 280], mole, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "la pipette" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1444,6 +1457,88 @@ export const ETAPES = {
       { mot: "Un test caractéristique", texte: "Une réaction qui se voit, et qui ne répond qu'à une espèce chimique : la bûchette qui se rallume, l'eau de chaux qui se trouble, la petite détonation, la poudre qui bleuit." },
       { mot: "La petite détonation", texte: "Le dihydrogène brûle d'un coup avec le dioxygène de l'air, en faisant « pop », et il ne reste que de l'eau. Un gaz qui brûle si bien ne s'approche d'une flamme qu'au laboratoire." },
       { mot: "Ton souffle", texte: "Moins de dioxygène que l'air que tu inspires, cent fois plus de dioxyde de carbone, et de la vapeur d'eau : tu rejettes ce que ton corps a fabriqué en tirant son énergie de la nourriture." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Allonger le sirop » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  tri13: {
+    accroche: [
+      "Un sirop à 10 g/L, c'est trop sucré : il en faut 100 mL à 2 g/L.",
+      "On a une pipette, et une fiole jaugée de 100 mL qu'on complète d'eau jusqu'au trait.",
+      "Combien de sirop faut-il prélever ?",
+    ],
+    figure: fioleJaugee({ x: 280, alt: "Un flacon de sirop à 10 g/L, une pipette graduée pleine de 50 mL, et une fiole jaugée de 100 mL au sirop plus pâle ; des points comptent le sucre, les mêmes dans la pipette et dans la fiole." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "20 mL, complétés à 100 mL" },
+        { id: "b", texte: "50 mL, complétés à 100 mL" },
+        { id: "c", texte: "2 mL, complétés à 100 mL" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Il faut diviser la concentration par 5 : le volume final doit être 5 fois le volume prélevé. 100 mL ÷ 5 = 20 mL. Le sucre des 20 mL se répartit dans les 100 mL : 2 g/L.",
+        b: "Moitié sirop, moitié eau : la concentration n'est divisée que par 2, 5 g/L. Pour 2 g/L, il faut la diviser par 5 : 100 mL ÷ 5 = 20 mL de sirop.",
+        c: "2 mL dans 100 mL, c'est diluer 50 fois : 0,2 g/L. Pour diviser par 5, il faut prélever 100 mL ÷ 5 = 20 mL.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Prélever plus ou moins",
+        figure: fioleJaugee({ x: 120, alt: "Le flacon, la pipette et la fiole ; on prélève 20 mL." }),
+        texte: "Glisse la pipette : les points comptent le sucre, un par millilitre prélevé. Les mêmes points se retrouvent dans la fiole, plus écartés : la masse de sucre ne change pas, le volume grandit. La couleur pâlit d'autant.",
+      },
+      {
+        bouton: "Changer de fiole",
+        figure: fioleJaugee({ x: 120, reglages: [{ cle: "fiole", nom: "La fiole" }], alt: "Le même montage, avec un réglage de la fiole jaugée : 100 mL, 50 mL ou 200 mL." }),
+        texte: "Dans une fiole de 50 mL, les mêmes 20 mL ne sont dilués que 2,5 fois : 4 g/L. Dans 200 mL, 10 fois : 1 g/L. Le facteur de dilution est le rapport des volumes, F = V fiole ÷ V prélevé, et C fille = C mère ÷ F.",
+      },
+      {
+        bouton: "Le tableau des dilutions",
+        figure: { type: "tableau", entetes: ["prélevé", "fiole", "facteur", "fille"], lignes: [["5 mL", "50 mL", "10", "1 g/L"], ["20 mL", "100 mL", "5", "2 g/L"], ["25 mL", "50 mL", "2", "5 g/L"], ["10 mL", "200 mL", "20", "0,5 g/L"]], alt: "Un tableau, la mère à 10 g/L. 5 mL dans 50 mL : facteur 10, 1 g/L. 20 mL dans 100 mL : facteur 5, 2 g/L. 25 mL dans 50 mL : facteur 2, 5 g/L. 10 mL dans 200 mL : facteur 20, 0,5 g/L." },
+        texte: "La solution mère est à 10 g/L. Le facteur se lit sur les volumes, et la concentration fille s'en déduit : 10 g/L divisés par le facteur.",
+      },
+    ],
+    aRefaire: "Mets une cuillère de sirop dans un verre, puis complète avec de l'eau jusqu'à dix cuillères en tout : le sirop est dilué dix fois. Dans un autre verre, mets une cuillère de sirop et dix cuillères d'eau. Compare les couleurs : lequel est le plus pâle, et pourquoi ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec la fiole de 50 mL, prépare un sirop à 4 g/L.",
+        figure: fioleJaugee({ fiole: 50, objectif: { corps: "c", mode: "arreter", mesure: { cle: "fille", min: 4, max: 4 } }, alt: "Le flacon à 10 g/L, la pipette et une fiole de 50 mL ; on part de 5 mL." }),
+        reussi: "Oui : 20 mL dans 50 mL, dilués 2,5 fois : 10 × 20 ÷ 50 = 4 g/L.",
+        rate: "Il faut diviser 10 g/L par 2,5 : le volume prélevé est 50 mL ÷ 2,5.",
+      },
+      {
+        type: "nombre",
+        consigne: "On prélève 10 mL d'une solution à 8 g/L, et on complète à 100 mL. Quelle est la concentration de la solution fille, en g/L ?",
+        attendu: 0.8,
+        unite: "g/L",
+        reussi: "Oui : le facteur vaut 100 ÷ 10 = 10, et 8 g/L ÷ 10 = 0,8 g/L.",
+        rate: "Calcule le facteur de dilution, V fiole ÷ V prélevé, puis divise la concentration mère par ce facteur.",
+        indices: {
+          "80": "Tu as multiplié : la solution fille est moins concentrée que la mère.",
+          "0.08": "Le facteur est 100 ÷ 10 = 10, pas 100 : 8 ÷ 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour diluer un sirop dix fois, Léo verse 10 mL de sirop, puis 100 mL d'eau. L'a-t-il dilué dix fois ?",
+        reponses: [
+          { id: "a", texte: "Oui : 100 ÷ 10 = 10" },
+          { id: "b", texte: "Non : onze fois, le volume final est de 110 mL" },
+          { id: "c", texte: "Non : cent fois" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le facteur se calcule avec le volume final, pas avec l'eau ajoutée : 10 mL de sirop et 100 mL d'eau font 110 mL. 110 ÷ 10 = 11 : dilué onze fois. Pour dix fois, on complète jusqu'à 100 mL en tout.",
+          b: "Oui : le volume final est 110 mL, et 110 ÷ 10 = 11. Pour diluer dix fois, on verse les 10 mL dans la fiole et on complète jusqu'au trait de 100 mL : 90 mL d'eau seulement.",
+          c: "Le facteur est le rapport des volumes : 110 mL ÷ 10 mL = 11. Dilué onze fois, pas cent. Pour dix fois, on complète jusqu'à 100 mL en tout.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Diluer", texte: "Ajouter du solvant : la masse de soluté ne change pas, la concentration baisse." },
+      { mot: "Le facteur de dilution", texte: "F = V fiole ÷ V prélevé = C mère ÷ C fille : combien de fois la solution est moins concentrée." },
+      { mot: "La fiole jaugée", texte: "Un flacon à un seul trait, qui contient un volume précis quand on le remplit jusqu'au trait." },
     ],
   },
 };

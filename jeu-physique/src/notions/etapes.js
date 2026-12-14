@@ -12,7 +12,10 @@
   physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes), 543 depuis le 14 (trois
   étapes de 4e en maths, au bout de « Géants et minuscules », des « Dés » et de « Règle et compas »), 546 le même jour
   (trois étapes neuves du collège pour le parcours de 4e en physique-chimie : tri12, ciel12, chaud14), 552 le même jour
-  (l'île « La maquette », l'espace, six étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  (l'île « La maquette », l'espace, six étapes), 558 le même jour (six talons de maths de seconde reçoivent leur
+  étape : balance10, balance11, geants10, sondage10, robot13, tresor13), 562 le même jour (quatre talons de
+  physique-chimie de seconde : chute12, circuit14, tri13, carbone12). Une étape ajoutée au jeu doit être ajoutée ici
+  (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -288,6 +291,7 @@ export const ETAPES = {
   chute9: ["independance-des-mouvements", "trajectoire-parabolique"],
   chute10: ["chute-resistance-air"],
   chute11: ["vecteur-vitesse", "variation-vitesse-force", "vitesse-positions"],
+  chute12: ["variabilite-mesure", "moyenne", "dispersion"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Pousser, tirer
   pousser1: ["inertie"],
@@ -360,6 +364,7 @@ export const ETAPES = {
   circuit11: ["pont-diviseur-capteur"],
   circuit12: ["loi-des-noeuds-mailles", "intensite", "tension"],
   circuit13: ["caracteristique-dipole", "loi-d-ohm", "pont-diviseur-capteur"],
+  circuit14: ["capteur-etalonnage", "caracteristique-dipole"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- L'aimant
   aimant1: ["electricite-statique"],
@@ -413,6 +418,7 @@ export const ETAPES = {
   tri10: ["conservation-de-la-masse"],
   tri11: ["composition-de-l-air"],
   tri12: ["tests-chimiques", "composition-de-l-air"],
+  tri13: ["dilution", "concentration-en-masse"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Le cœur de l'atome
   coeur1: ["decouverte-radioactivite"],
@@ -549,6 +555,7 @@ export const ETAPES = {
   carbone1: ["carbone-quatre-liaisons"], carbone2: ["alcanes"], carbone3: ["isomeres"], carbone4: ["formules-semi-developpee-topologique"],
   carbone5: ["groupes-caracteristiques"], carbone6: ["esters"], carbone7: ["savon-amphiphile"], carbone8: ["polymeres"],
   carbone9: ["distillation-fractionnee"], carbone10: ["rendement"], carbone11: ["chiralite"],
+  carbone12: ["schema-de-lewis", "liaison-covalente", "liaison-double-triple"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Sept îles de la mer des machines sans étape du primaire, entrées sur la carte le 6 décembre 2026
   // ---- La cuisine du restaurant
