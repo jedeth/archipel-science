@@ -162,6 +162,14 @@ Les comptes par île sont dans `SECONDE.md` (§ 2 et § 6). Le lot 1 est le bon 
   § 55). Ses huit anecdotes sont recoupées sur des sources avant d'entrer : aucune pastille ne dit « à vérifier », et un
   essai l'exige. Trois cartes ont un pont, cinq n'ont que la pastille. Le lot 4 (La Matière et Les Réactions) reste à
   écrire. Branche `cartes-lot-5`, pas en ligne.
+- **14 décembre 2026 : les lots 4 et 6 sont écrits**, `lycee-4.js` (La Matière et Les Réactions : tableau7 à
+  tableau10, coeur9, coeur10, douzaine2 à douzaine6, douzaine9) et `lycee-6.js` (Le Mouvement, Le Souffle,
+  L'Étincelle : chute11, chaud13, circuit12, circuit13), seize cartes, pendant le chantier « compléter la
+  seconde et la 4e » (journal du 14/12). Les anecdotes ont été recoupées par le rédacteur, puis relues par
+  Claude Code (le Rubik's Cube, Perrin en 1909, le kilogramme redéfini en 2019, Marey en 1882, Kirchhoff en
+  1845, Eddington en 1920, les 600 millions de tonnes d'hydrogène brûlées chaque seconde par le Soleil).
+  Avec eux, **les 49 cartes du lycée du § 6 sont toutes écrites**. Branche locale `completer-seconde-4e`,
+  pas en ligne ; à valider par Jérôme.
 - Pas encore fait : le bandeau de lignée, les étoiles, l'album par rangées, la question de verso qui
   allume la route, l'image sourcée. Les images proposées pour ce lot, à choisir par Jérôme : la page de
   titre des *Institutions de physique* (1740, Internet Archive, `institutionsdeph00duch`), une page de
