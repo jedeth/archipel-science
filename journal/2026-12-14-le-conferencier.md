@@ -71,5 +71,6 @@ validées toutes les quatre après avoir vu le film :
 
 - Fait le 14/12 : Jérôme a vu le film par un tunnel SSH (serveur d'essai sur le port 4791 du
   serveur, limité à 127.0.0.1, ouvert par `ssh -N -L 4791:127.0.0.1:4791 scw-zealous-molina`) et
-  validé les quatre choix.
-- Pousser la branche, ouvrir la PR, mettre en ligne : sur sa demande.
+  validé les quatre choix. Le serveur d'essai est arrêté le même jour, à sa demande.
+- Prochaine étape annoncée par Jérôme le 14/12 : pousser la branche et ouvrir la PR (dans une
+  séance neuve). La fusion et la mise en ligne restent à sa demande.

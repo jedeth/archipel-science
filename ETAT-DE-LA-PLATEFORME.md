@@ -181,7 +181,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `testeur-sac` | fusionnée le 13/12 (PR #62, `c25980c`) et en ligne : les tranches T1 à T4 du testeur, les crochets et l'étape 9 de La boîte noire ; encore sur GitHub et en local | supprimer, sur la demande de Jérôme |
 | `testeur-suite` | en local seulement, ouverte le 13/12 depuis `c25980c` : ces documents après la PR #62 ; tout son contenu est repris par `conferencier` | supprimer quand `conferencier` sera fusionnée |
-| `conferencier` | en local seulement, ouverte le 14/12 depuis `testeur-suite` : le prototype du conférencier, le film d'un chapitre de la seconde en maths (`jeu-physique/src/conferencier/`, journal du 14/12) ; essayé en local, rien en ligne | pousser, PR et mise en ligne sur la demande de Jérôme |
+| `conferencier` | en local seulement, ouverte le 14/12 depuis `testeur-suite` : le prototype du conférencier, le film d'un chapitre de la seconde en maths (`jeu-physique/src/conferencier/`, journal du 14/12) ; vu par Jérôme par un tunnel, ses quatre choix validés ; rien en ligne | pousser et ouvrir la PR (annoncé par Jérôme le 14/12) ; fusion et mise en ligne sur sa demande |
 | 1 branche `dependabot/…` | Capacitor, sans PR ouverte (celle de Svelte et Vite, PR #39, fusionnée par Jérôme le 12/12) | laisser |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
