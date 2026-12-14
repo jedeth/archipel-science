@@ -19,8 +19,9 @@ describe("les étapes du moule", () => {
     expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
       "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12",
-      "circuit12"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(233);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour
+      "circuit12",
+      "circuit13"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(234);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026

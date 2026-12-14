@@ -173,3 +173,20 @@ Question ouverte :
   attribut `font-size` que le style du jeu écrase (13 points pour tous) : ces lettres, voulues
   grandes, sortent petites. Les fiches neuves grossissent un texte par une mise à l'échelle
   (`transform`). Corriger les anciennes, ou faire respecter `font-size` par le style ? — Jérôme.
+
+## Le collège du parcours de seconde en physique-chimie (14/12, la nuit)
+
+- `6ceb282` : tableau1, 2, 4, 5 et 6, « Le grand tableau » jusqu'au bout du collège.
+- `94e512d` : douzaine1 (« Compter en pesant »), vite2 (« Chaud ou froid dans la main ») et
+  carbone1 (« Quatre bras »). Deux îles de plus s'ouvrent (« La douzaine du chimiste », « Les
+  chaînes de carbone ») : quarante-cinq îles jouables. Objet neuf : des cure-dents.
+- Toutes les étapes du collège que traverse le parcours de physique-chimie de seconde se jouent ;
+  restent celles du lycée, toutes à l'atelier.
+
+Questions ouvertes :
+
+- La carte tableau5 dit que, dans chaque famille, la réaction est « de plus en plus forte en
+  descendant » : vrai pour les alcalins, faux pour les halogènes (le fluor est le plus réactif).
+  La fiche ne parle que des alcalins. Corriger la carte ? — Jérôme.
+- carbone1 montre déjà les deux molécules de formule C₂H₆O, sans les nommer ; carbone3 (lycée)
+  les nommera isomères : un peu de recouvrement, voulu. — Jérôme, à la relecture.

@@ -100,6 +100,7 @@ export const MATERIEL = {
   circuit8: { objets: ["chargeur-de-telephone"], adulte: false },
   circuit9: { objets: ["citron", "clou-galvanise", "pieces-de-monnaie", "multimetre"], adulte: false },
   circuit12: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques", "multimetre"], adulte: false },   // la seconde (14 décembre 2026)
+  circuit13: { objets: ["multimetre", "ampoule-de-lampe-de-poche"], adulte: false },   // la seconde (14 décembre 2026)
   coeur1: { objets: ["papier-de-couleur", "objets-de-la-maison", "soleil"], adulte: false, cadre: "derrière une fenêtre au soleil" },
   coeur2: { objets: ["pieces-de-monnaie"], adulte: false },
   coeur3: { objets: ["riz-ou-lentilles"], adulte: false },

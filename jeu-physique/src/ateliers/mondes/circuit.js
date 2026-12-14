@@ -35,11 +35,27 @@
               pile (4,5 V) : les trois tensions, bout à bout, font celle de la pile, que les
               lampes soient pareilles (1,5 V chacune) ou différentes (0,75, 1,5 et 2,25 V).
   Ces deux modes ne parlent pas de résistance : en 4e, l'étape vient avant « Le frein ».
+
+  Et un mode de plus, le même jour, pour « La carte d'identité du dipôle » (circuit13), essayé par
+  circuit-caracteristique.test.js :
+
+    caracteristique : le bouton d'un générateur réglable (0 à 6 V, par demi-volts) et un dipôle
+              qu'on choisit : une résistance de 100 Ω, une petite lampe (6 V, 0,1 A), une
+              thermistance (150 Ω dans l'air à 20 °C, 99 Ω dans la main à 34 °C, 50 Ω dans l'eau
+              à 60 °C : R = 150 × e^(B × (1 ÷ T − 1 ÷ 293,15)), T en kelvins, B = 2 682 K, choisi
+              pour tomber sur 50 Ω à 60 °C ; une vraie thermistance a un B de 2 000 à 5 000 K). Chaque fois qu'on
+              lâche le bouton, le point (U, I) se pose sur le graphique et y reste : on trace la
+              caractéristique point par point. La résistance donne une droite par l'origine, la
+              lampe une courbe qui se couche (son filament chauffe : elle freine comme 29 Ω sous
+              1 V, 60 Ω sous 6 V), la thermistance une droite qui se redresse quand elle chauffe.
+              La lampe suit une loi simple, I = 0,1 × (U ÷ 6)^0,6, qui ressemble à celle d'une vraie
+              petite lampe ; la thermistance est vue à température fixée (elle ne chauffe pas
+              elle-même).
 */
 import { ENCRE, ENCRE_DOUCE, CUIVRE, COURANT, COULEURS, nombre, dureeLisible, pointDuChemin, projeterSurLeChemin, longueurDuChemin, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles"];
-const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"] };
+const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles", "caracteristique"];
+const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"], caracteristique: ["dipole", "bain"] };
 const DEFAUTS = {
   boucle: { lampes: 1, piles: 4.5, lampe: 15 },            // lampes en série, V, Ω par lampe
   tension: { lampes: 1, piles: 4.5, lampe: 15 },
@@ -49,11 +65,12 @@ const DEFAUTS = {
   citron: { metaux: 0.9, citrons: 6, seuil: 3 },           // V par citron, citrons au plus, V pour la LED
   noeuds: { branche: 2, haut: 1, connus: 0 },              // A dans le fil du bas, A dans celui de la lampe du haut ; 1 : deux mesures déjà écrites
   mailles: { trio: 1, piles: 4.5 },                        // 1 trois lampes pareilles, 2 différentes ; V
+  caracteristique: { dipole: 1, bain: 20, max: 6 },        // 1 la résistance, 2 la lampe, 3 la thermistance ; °C ; V au plus
 };
 const BORNES = {
   lampes: [1, 2], piles: [1.5, 12], lampe: [1, 100], frein: [1, 100], max: [1, 24], appareil: [1, 5000], secteur: [100, 240], prix: [0.05, 1],
   filament: [0.01, 10], fils: [0.001, 1], metaux: [0, 3], citrons: [2, 8], seuil: [0.5, 6],
-  branche: [0, 5], haut: [0.1, 5], connus: [0, 1], trio: [1, 2],
+  branche: [0, 5], haut: [0.1, 5], connus: [0, 1], trio: [1, 2], dipole: [1, 3], bain: [0, 100],
 };
 const VALEURS = {
   lampes: [{ nom: "une lampe", valeur: 1 }, { nom: "deux lampes", valeur: 2 }],
@@ -65,10 +82,13 @@ const VALEURS = {
   // La seconde (circuit12) : ce qu'on branche sur le fil du bas (l'intensité qu'il demande, en A), et les trois lampes.
   branche: [{ nom: "un moteur", valeur: 2 }, { nom: "une lampe", valeur: 1 }, { nom: "rien", valeur: 0 }],
   trio: [{ nom: "pareilles", valeur: 1 }, { nom: "différentes", valeur: 2 }],
+  // La caractéristique (circuit13) : le dipôle branché, et ce qui tient la thermistance à sa température.
+  dipole: [{ nom: "résistance", valeur: 1 }, { nom: "lampe", valeur: 2 }, { nom: "thermistance", valeur: 3 }],
+  bain: [{ nom: "air, 20 °C", valeur: 20 }, { nom: "main, 34 °C", valeur: 34 }, { nom: "eau, 60 °C", valeur: 60 }],
 };
 // Ce qu'un objectif peut exiger d'une mesure, par mode (objectif.mesure).
 const MESURABLES = { boucle: ["intensite"], tension: ["tension"], ohm: ["intensite", "tension"], facture: ["energie", "duree"], joule: ["intensite", "puissance", "temperature"], citron: ["tension", "allumee", "citrons"],
-  noeuds: ["intensite", "mesures"], mailles: ["tension", "mesures"] };
+  noeuds: ["intensite", "mesures"], mailles: ["tension", "mesures"], caracteristique: ["intensite", "tension", "points"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 // La boucle : où sont les fils, en pixels. Le chemin part de la borne + et finit à la borne −.
@@ -207,6 +227,27 @@ export function tensionDeLaMaille(quoi, r) {
 // Les lampes de la maille ont une résistance de 10 Ω chacune (pareilles), ou 5, 10 et 15 Ω : 30 Ω en tout.
 const INTENSITE_DE_LA_MAILLE = (r) => r.piles / 30;
 
+// ---- La caractéristique (caracteristique, circuit13) -----------------------------------------
+// La thermistance : 150 Ω à 20 °C, 50 Ω à 60 °C, et entre les deux la loi des thermistances
+// (sa résistance baisse quand elle chauffe). B, en kelvins, est choisi pour passer par ces deux points.
+export const B_DE_LA_THERMISTANCE = Math.log(3) / (1 / 293.15 - 1 / 333.15);
+export const resistanceDeLaThermistance = (celsius) => 150 * Math.exp(B_DE_LA_THERMISTANCE * (1 / (celsius + 273.15) - 1 / 293.15));
+/**
+ * L'intensité qui traverse un dipôle sous la tension U (en volts), en ampères.
+ * Reçoit : dipole (1 la résistance de 100 Ω, 2 la lampe, 3 la thermistance), U, et bain, la
+ * température de la thermistance en °C.
+ */
+export function intensiteDuDipole(dipole, U, bain = 20) {
+  if (U <= 0) return 0;
+  if (dipole === 2) return 0.1 * Math.pow(U / 6, 0.6);
+  if (dipole === 3) return U / resistanceDeLaThermistance(bain);
+  return U / 100;
+}
+const OU_EST_LA_THERMISTANCE = { 20: "dans l'air à 20 °C", 34: "dans la main", 60: "dans l'eau à 60 °C" };
+// Sous quel nom on garde les points d'un dipôle : la thermistance a une courbe par température.
+export const courbeDuDipole = (r) => (r.dipole === 3 ? "thermistance " + r.bain : ["", "résistance", "lampe"][r.dipole]);
+const NOM_DU_DIPOLE = { 1: "la résistance de 100 Ω", 2: "la lampe", 3: "la thermistance" };
+
 // Ce que l'atelier a lu, au lâcher, pour le réglage choisi (les mesures des autres réglages sont gardées à part).
 function lecturesDuReglage(etat, cle) {
   return etat?.lus?.[cle] ?? {};
@@ -215,6 +256,14 @@ function lecturesDuReglage(etat, cle) {
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s, etat = {}) {
+  if (mode === "caracteristique") {
+    const tension = Math.round(Math.min(1, Math.max(0, s)) * r.max * 2) / 2, intensite = intensiteDuDipole(r.dipole, tension, r.bain);
+    const quoi = NOM_DU_DIPOLE[r.dipole] + (r.dipole === 3 ? ", à " + r.bain + " °C" : "");
+    // « points » : combien de points de ce dipôle (à cette température) sont posés sur le graphique.
+    const points = Object.keys(lecturesDuReglage(etat, courbeDuDipole(r))).length;
+    return { tension, intensite, points, jauge: null,
+      lignes: ["tension : " + nombre(tension, 1) + " V", "intensité : " + nombre(intensite, 3) + " A", tension > 0 ? "U ÷ I = " + nombre(tension / intensite, 1).replace(/,0$/, "") + " Ω" : quoi] };
+  }
   if (mode === "noeuds") {
     const fil = filDuCarrefour(s), intensite = intensiteDuFil(fil, r);
     const lus = lecturesDuReglage(etat, r.branche), lire = (f) => (lus[f] === undefined ? "?" : court(lus[f]) + " A");
@@ -274,6 +323,7 @@ function geometrie(r, mode) {
     case "joule": return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
     case "noeuds": return { chemin: cheminDuCarrefour() };
     case "mailles": return { chemin: cheminDeLaMaille(MAILLE), maille: MAILLE };
+    case "caracteristique": return { depart: { x: 40, y: 246 }, fin: { x: 40, y: 110 }, graphe: { x0: 200, x1: 290, y0: 250, y1: 120 } };
     default: return { depart: { x: 40, y: 246 }, fin: { x: 270, y: 246 } };
   }
 }
@@ -291,11 +341,11 @@ function positionDuCurseur(g, s, mode) {
 // lampe sont déjà écrites : il ne manque que celle du fil du bas.
 function etatDeDepart(r, mode) {
   if (mode === "noeuds") return { lus: r.connus ? { [r.branche]: { entree: intensiteDuFil("entree", r), haut: r.haut } } : {}, horloge: 0 };
-  return mode === "mailles" ? { lus: {}, horloge: 0 } : {};
+  return mode === "mailles" || mode === "caracteristique" ? { lus: {}, horloge: 0 } : {};
 }
 // Les crans : un demi-volt, un dixième d'ampère, un citron ; les durées de la liste.
 function ajuster(r, mode, s) {
-  if (mode === "ohm") return auCran(s, r.max * 2);
+  if (mode === "ohm" || mode === "caracteristique") return auCran(s, r.max * 2);
   if (mode === "joule") return auCran(s, r.max * 10);
   if (mode === "citron") return auCran(s, r.citrons - 1);
   if (mode === "facture") { const m = dureeDeS(s); const proche = DUREES.reduce((a, b) => (Math.abs(Math.log(b / m)) < Math.abs(Math.log(a / m)) ? b : a)); return sDeLaDuree(proche); }
@@ -317,6 +367,11 @@ function avancer(etat, dt, { r, mode, m, tenu }) {
     if (ou === "fil") return;                     // deux points d'un même fil : rien à garder
     etat.lus ??= {};
     (etat.lus[reglage] ??= {})[ou] = mode === "noeuds" ? m.intensite : m.tension;
+  }
+  // La caractéristique : le point (U, I) se pose au lâcher, sous le nom de la courbe du dipôle.
+  if (mode === "caracteristique" && !tenu) {
+    etat.lus ??= {};
+    (etat.lus[courbeDuDipole(r)] ??= {})[m.tension] = m.intensite;
   }
 }
 
@@ -669,8 +724,52 @@ function dessinerLaMaille(ctx, g, m, o) {
   o.outils.ecrireLeNom(ctx, o.nom ?? "le voltmètre", ici.x, ici.y, 13, Math.abs(pied.y - b.bas) < 0.5 ? ici.y : undefined);
 }
 
+// La caractéristique : le petit circuit (le générateur et sa glissière, l'ampèremètre, le dipôle), et
+// le graphique I en fonction de U, où restent les points posés ; ceux des autres dipôles en gris.
+const COURBES = ["résistance", "lampe", "thermistance 20", "thermistance 34", "thermistance 60"];
+function dessinerLaCaracteristique(ctx, g, m, o) {
+  const r = o.r, gr = g.graphe, boucle = [{ x: 40, y: 100 }, { x: 150, y: 100 }, { x: 150, y: 256 }, { x: 40, y: 256 }];
+  // Ce qui entoure la thermistance : l'air (bleu pâle), la main (couleur de peau), l'eau chaude (rose).
+  if (r.dipole === 3) {
+    ctx.save(); ctx.fillStyle = r.bain >= 50 ? "#f6d2c8" : r.bain >= 30 ? "#f3dcc2" : "#d4e6f5"; ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5;
+    ctx.fillRect(116, 160, 68, 64); ctx.strokeRect(116, 160, 68, 64); ctx.restore();
+  }
+  fil(ctx, boucle);
+  tiretsDuCourant(ctx, boucle, o.etat.tirets ?? 0, m.intensite);
+  if (r.dipole === 2) lampe(ctx, 150, 178, (m.tension * m.intensite) / 0.6);
+  else {
+    ctx.save(); ctx.fillStyle = "#e6d6b4"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+    ctx.fillRect(140, 154, 20, 48); ctx.strokeRect(140, 154, 20, 48);
+    // La thermistance : un trait en biais qui la traverse, plié au bout (le signe des capteurs).
+    if (r.dipole === 3) { ctx.beginPath(); ctx.moveTo(132, 210); ctx.lineTo(168, 146); ctx.lineTo(176, 146); ctx.stroke(); }
+    ctx.restore();
+  }
+  texteAuHalo(ctx, r.dipole === 1 ? "100 Ω" : r.dipole === 2 ? "la lampe" : OU_EST_LA_THERMISTANCE[r.bain] ?? r.bain + " °C", 150, r.dipole === 3 ? 240 : 222, { gras: r.dipole === 1, taille: r.dipole === 1 ? 13 : 11, teinte: r.dipole === 1 ? ENCRE : ENCRE_DOUCE });
+  appareil(ctx, 95, 100, "A", o.accent);
+  glissiere(ctx, g, o.s, [[0, "0 V"], [0.5, "3 V"], [1, "6 V"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "le bouton", 40, 270, { taille: 11 });
+  // Le graphique : U de 0 à 6 V, I de 0 à 0,12 A.
+  const X = (u) => gr.x0 + (u / 6) * (gr.x1 - gr.x0), Y = (i) => gr.y0 - (i / 0.12) * (gr.y0 - gr.y1);
+  ctx.save();
+  ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(gr.x0, gr.y1 - 6); ctx.lineTo(gr.x0, gr.y0); ctx.lineTo(gr.x1 + 6, gr.y0); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+  for (const u of [0, 3, 6]) ctx.fillText(String(u), X(u), gr.y0 + 12);
+  ctx.textAlign = "right"; for (const [i, texte] of [[0, "0"], [0.05, "0,05"], [0.1, "0,1"]]) ctx.fillText(texte, gr.x0 - 4, Y(i) + 3);
+  ctx.textAlign = "left"; ctx.fillText("I (A)", gr.x0 + 4, gr.y1 - 2);
+  ctx.textAlign = "right"; ctx.fillText("U (V)", gr.x1 + 6, gr.y0 - 5);
+  const ici = courbeDuDipole(r), lus = o.etat.lus ?? {};
+  for (const courbe of [...COURBES.filter((c) => c !== ici), ici]) {
+    ctx.fillStyle = courbe === ici ? o.accent : "#c9c3b5";
+    for (const [u, i] of Object.entries(lus[courbe] ?? {})) { ctx.beginPath(); ctx.arc(X(Number(u)), Y(i), courbe === ici ? 3.5 : 2.5, 0, 2 * Math.PI); ctx.fill(); }
+  }
+  ctx.fillStyle = COULEURS.rouge; ctx.beginPath(); ctx.arc(X(m.tension), Y(m.intensite), 5, 0, 2 * Math.PI); ctx.fill();
+  ctx.restore();
+}
+
 function dessiner(ctx, g, m, o) {
-  if (o.mode === "noeuds") dessinerLeCarrefour(ctx, g, m, o);
+  if (o.mode === "caracteristique") dessinerLaCaracteristique(ctx, g, m, o);
+  else if (o.mode === "noeuds") dessinerLeCarrefour(ctx, g, m, o);
   else if (o.mode === "mailles") dessinerLaMaille(ctx, g, m, o);
   else if (o.mode === "boucle" || o.mode === "tension") dessinerLaBoucle(ctx, g, m, o);
   else if (o.mode === "ohm") dessinerOhm(ctx, g, m, o);

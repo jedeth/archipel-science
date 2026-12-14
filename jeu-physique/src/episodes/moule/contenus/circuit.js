@@ -19,7 +19,10 @@
   Et deux étapes de la seconde (14 décembre 2026), dans le même atelier, avec des modes neufs :
     circuit12 « Ce qui entre ressort »  : la loi des nœuds et la loi des mailles (modes noeuds
                                           et mailles) ; elle est aussi dans le parcours de 4e,
-                                          avant « Le frein » : elle ne parle pas de résistance.
+                                          avant « Le frein » : elle ne parle pas de résistance ;
+    circuit13 « La carte d'identité du dipôle » : la caractéristique d'une résistance, d'une
+                                          lampe et d'une thermistance, tracée point par point
+                                          (mode caracteristique).
   Le fil de l'île : une pile, des fils, une ampoule. L'ampoule dit tout de suite si le
   courant passe. Tout se fait avec des PILES : jamais de prise de courant, jamais le secteur.
   Au collège, l'eau dans les tuyaux devient un débit (les ampères), une hauteur de chute (les
@@ -173,6 +176,12 @@ const EN_BAS = { cle: "branche", nom: "En bas" };
 // La maille (circuit12) : le voltmètre pend dans la boucle, sous la lampe de gauche.
 const VOLTMETRE = { id: "v", forme: "disque", x: 80, y: 138, r: 13, classe: "rouge", nom: "le voltmètre" };
 const TRIO = { cle: "trio", nom: "Les trois lampes" };
+// La caractéristique (circuit13) : le bouton du générateur (le même que celui du frein), le dipôle,
+// et ce qui tient la thermistance à sa température.
+const DIPOLE = { cle: "dipole", nom: "Le dipôle" };
+// Le même réglage, la lampe d'abord : l'atelier s'ouvre sur la première valeur.
+const DIPOLE_LA_LAMPE_D_ABORD = { ...DIPOLE, valeurs: [{ nom: "lampe", valeur: 2 }, { nom: "résistance", valeur: 1 }, { nom: "thermistance", valeur: 3 }] };
+const CHALEUR_DE_LA_THERMISTANCE = { cle: "bain", nom: "La thermistance" };
 
 // Le tuyau plein de billes (circuit4) : on en pousse une à un bout, une autre sort aussitôt à l'autre.
 const TUYAU_DE_BILLES = {
@@ -1070,6 +1079,93 @@ export const ETAPES = {
       { mot: "La loi des nœuds", texte: "Un carrefour de fils s'appelle un nœud. La somme des intensités qui arrivent égale celle des intensités qui repartent : 3 A arrivent, 1 A part d'un côté, 2 A de l'autre." },
       { mot: "La loi des mailles", texte: "Une boucle du circuit s'appelle une maille. Sur une maille, la tension du générateur est la somme des tensions des récepteurs : trois lampes identiques en série sur 4,5 V, 1,5 V chacune." },
       { mot: "Ce qui entre ressort", texte: "Les charges ne s'entassent dans aucun nœud et n'y naissent pas. Et ce que le générateur fait monter le long d'une maille, les récepteurs le font redescendre, ni plus ni moins." },
+    ],
+  },
+
+  // ---- Étape 13 (seconde) : la caractéristique d'un dipôle -----------------------------------
+  circuit13: {
+    accroche: [
+      "Une résistance et une petite lampe, chacune sur un générateur réglable. Sous 3 V, la résistance laisse passer 0,03 A, la lampe 0,066 A.",
+      "Tu doubles la tension : 6 V.",
+      "L'intensité double-t-elle pour les deux ?",
+    ],
+    figure: etabli({ circuit: { mode: "caracteristique" }, curseur: BOUTON, reglages: [DIPOLE], alt: "Un générateur réglable de 0 à 6 V, un ampèremètre et un dipôle qu'on choisit : une résistance, une lampe ou une thermistance. À droite, un graphique de l'intensité en fonction de la tension." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, pour les deux : le double de tension, le double d'intensité" },
+        { id: "b", texte: "La lampe, plus que le double : en chauffant, elle laisse mieux passer" },
+        { id: "c", texte: "Pour la résistance seulement ; la lampe, moins que le double" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "C'est vrai pour la résistance : 0,03 A, puis 0,06 A. La lampe, elle, passe de 0,066 A à 0,1 A seulement : son filament chauffe, et un filament chaud freine plus. Trace les deux courbes.",
+        b: "C'est l'inverse : en chauffant, le filament freine plus, pas moins. Sous 6 V, la lampe laisse passer 0,1 A, moins que le double de 0,066 A. La résistance, elle, double : 0,06 A.",
+        c: "Gagné. La résistance passe de 0,03 A à 0,06 A : le double. La lampe, de 0,066 A à 0,1 A : son filament chauffe, et plus il chauffe, plus il freine. Chaque dipôle a sa courbe, sa carte d'identité.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer la courbe de la résistance",
+        figure: etabli({ circuit: { mode: "caracteristique" }, curseur: BOUTON, alt: "Le générateur, l'ampèremètre et la résistance de 100 Ω. Chaque fois qu'on lâche le bouton, un point se pose sur le graphique." }),
+        texte: "Monte la tension d'un demi-volt à la fois, et lâche le bouton : chaque mesure pose un point. Ceux de la résistance s'alignent sur une droite qui passe par l'origine. C'est la loi d'Ohm, U = R × I : 100 Ω sous 5 V laissent passer 5 ÷ 100 = 0,05 A.",
+      },
+      {
+        bouton: "Tracer celle de la lampe",
+        figure: etabli({ circuit: { mode: "caracteristique", dipole: 2 }, curseur: BOUTON, reglages: [DIPOLE_LA_LAMPE_D_ABORD], alt: "Le même montage avec la lampe, qui brille de plus en plus. On peut revenir à la résistance : les points de l'autre dipôle restent sur le graphique, en gris." }),
+        texte: "Les points de la lampe montent vite, puis la courbe se couche. Son filament chauffe, et un filament chaud freine plus : U ÷ I vaut 29 Ω sous 1 V, 45,5 Ω sous 3 V, 60 Ω sous 6 V. Une loi d'Ohm avec une seule résistance ne la décrit pas.",
+      },
+      {
+        bouton: "Réchauffer la thermistance",
+        figure: etabli({ circuit: { mode: "caracteristique", dipole: 3 }, curseur: BOUTON, reglages: [CHALEUR_DE_LA_THERMISTANCE], alt: "Le même montage avec une thermistance, qu'on laisse dans l'air à 20 °C, qu'on serre dans la main, ou qu'on trempe dans l'eau à 60 °C." }),
+        texte: "Dans l'air à 20 °C, la thermistance donne une droite : 150 Ω. Serrée dans la main, une droite plus raide : environ 99 Ω. Dans l'eau à 60 °C, 50 Ω. Elle freine moins quand elle chauffe : son courant dit la température. C'est un capteur.",
+      },
+    ],
+    aRefaire: "Avec un multimètre réglé sur les ohms (Ω), mesure la résistance d'une ampoule de lampe de poche éteinte. Lis ce qui est gravé sur son culot, par exemple 3,5 V et 0,3 A : allumée, elle freine comme 3,5 ÷ 0,3, environ 12 Ω. Froide, freine-t-elle plus, ou moins ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Branche la lampe, et règle le générateur pour que l'ampèremètre lise 0,090 A. Lâche le bouton.",
+        figure: etabli({
+          circuit: { mode: "caracteristique" }, curseur: BOUTON, reglages: [DIPOLE],
+          objectif: { corps: "b", mode: "arreter", reglages: { dipole: 2 }, mesure: { cle: "intensite", min: 0.089, max: 0.0905 } },
+          alt: "Le générateur, l'ampèremètre et le réglage du dipôle ; la résistance est branchée au départ.",
+        }),
+        reussi: "Oui : 5 V. Sous la même tension, la résistance de 100 Ω ne laisse passer que 0,05 A. La lampe, elle, freine comme 5 ÷ 0,09, environ 56 Ω.",
+        rate: "Choisis « lampe », puis monte la tension : sous 3 V, elle laisse passer 0,066 A ; sous 6 V, 0,1 A. C'est entre les deux.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une résistance laisse passer 0,02 A sous 4 V. Quelle est sa résistance, en ohms ?",
+        attendu: 200,
+        unite: "Ω",
+        reussi: "Oui : R = U ÷ I = 4 ÷ 0,02 = 200 Ω. Deux fois plus de frein que celle de 100 Ω : sous 4 V, deux fois moins de courant.",
+        rate: "La loi d'Ohm, U = R × I, se retourne : R = U ÷ I.",
+        indices: {
+          "0.08": "Tu as multiplié 4 par 0,02. Pour la résistance, on divise la tension par l'intensité : R = U ÷ I.",
+          "0.005": "Tu as divisé l'intensité par la tension. C'est l'inverse : R = U ÷ I, 4 ÷ 0,02.",
+          "20": "Une puissance de dix s'est perdue : 4 ÷ 0,02, c'est 4 ÷ 2 × 100.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sous 6 V, la lampe laisse passer 0,1 A : U ÷ I = 60 Ω. Sous 3 V, combien laisse-t-elle passer ?",
+        reponses: [
+          { id: "a", texte: "0,05 A : 3 ÷ 60" },
+          { id: "b", texte: "Plus que 0,05 A : moins chaude, elle freine moins" },
+          { id: "c", texte: "0,1 A : c'est la même lampe" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ce serait juste pour une résistance, qui freine pareil sous toutes les tensions. Sous 3 V, le filament de la lampe est moins chaud, il freine moins : 0,066 A. Ses 60 Ω ne valent que sous 6 V.",
+          b: "Oui : 0,066 A. Sous 3 V, le filament est moins chaud et freine comme 45,5 Ω seulement. U ÷ I change avec la tension : la lampe a une courbe, pas une droite.",
+          c: "La même lampe, mais pas la même tension : moins poussé, le courant baisse. Il baisse moins que de moitié, pourtant : 0,066 A, car le filament moins chaud freine moins.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La caractéristique", texte: "La courbe de l'intensité I en fonction de la tension U : le portrait d'un dipôle. Une droite par l'origine pour une résistance, une courbe qui se couche pour une lampe." },
+      { mot: "La loi d'Ohm", texte: "U = R × I : pour une résistance, l'intensité est proportionnelle à la tension. 100 Ω sous 5 V laissent passer 0,05 A." },
+      { mot: "Un capteur", texte: "Un dipôle dont la résistance suit ce qui l'entoure : la thermistance freine moins quand elle chauffe. Mesurer son courant, c'est lire la température." },
     ],
   },
 };

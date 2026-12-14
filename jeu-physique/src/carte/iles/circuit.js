@@ -1,7 +1,7 @@
 /*
   ÎLE « LE CIRCUIT » — LES LIGNES DE LA CARTE
   Les étapes du primaire et du collège : leur résumé et leur pictogramme (voir MOULE.md, § 5).
-  Et, depuis le 14 décembre 2026, une de la seconde, à l'atelier du circuit (12).
+  Et, depuis le 14 décembre 2026, deux de la seconde, à l'atelier du circuit (12 et 13).
 */
 export const RESUMES = {
   // Étape 1, « La boucle »
@@ -24,6 +24,8 @@ export const RESUMES = {
   circuit9: "Un citron, un clou, un fil de cuivre. Plante-les dans le fruit sans qu'ils se touchent, relie-les à un appareil de mesure : l'aiguille bouge. Cela marche-t-il encore avec deux clous identiques ?",
   // Étape 12, « Ce qui entre ressort » (la seconde, 14 décembre 2026)
   circuit12: "Un carrefour dans le circuit : 3 ampères arrivent par un fil, deux fils repartent, l'un emporte 1 ampère. Combien passe dans l'autre ? Puis fais le tour d'une boucle au voltmètre : les tensions des trois lampes, bout à bout, font-elles celle de la pile ?",
+  // Étape 13, « La carte d'identité du dipôle » (la seconde, 12 décembre 2026 ; jouable le 14)
+  circuit13: "Fais varier la tension aux bornes d'une résistance et note le courant : les points s'alignent sur une droite par l'origine. Recommence avec une lampe : la courbe se couche. Et avec une thermistance réchauffée dans la main ? Lis la température sur sa courbe.",
 };
 
 export const PICTOS = {
@@ -47,4 +49,6 @@ export const PICTOS = {
   circuit9: '<ellipse class="p" cx="12" cy="16" rx="10" ry="6"/><path class="t" d="M8 13V3M16 13V3"/>',
   // Un nœud : un fil qui arrive et se sépare en deux, une flèche sur chacun.
   circuit12: '<path class="t" d="M2 12h8M10 12l10-7M10 12l10 7"/><circle class="p" cx="10" cy="12" r="2.6"/><path class="t" d="M17 3.5l3 1.5-1.5 3M17 20.5l3-1.5-1.5-3"/>',
+  // Un petit graphique : deux axes, une droite qui part de l'origine, une courbe qui se couche.
+  circuit13: '<path class="t" d="M3 2v19h19"/><path class="t" d="M3 21L19 5"/><path class="p" d="M3 21C6 11 11 9 21 8"/>',
 };
