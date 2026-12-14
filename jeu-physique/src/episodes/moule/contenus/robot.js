@@ -200,7 +200,7 @@ const PAIRS = {
   svg: `<ellipse class="q" cx="160" cy="102" rx="152" ry="88"/>
       <text class="gras" x="160" y="34" text-anchor="middle">les nombres pairs</text>
       <ellipse class="c" cx="122" cy="114" rx="78" ry="50"/>
-      <text class="gras" x="122" y="92" text-anchor="middle">les multiples de 6</text>
+      <text class="gras" x="122" y="94" text-anchor="middle">multiples de 6</text>
       <text class="gras" x="88" y="128" text-anchor="middle">6</text>
       <text class="gras" x="122" y="140" text-anchor="middle">12</text>
       <text class="gras" x="156" y="128" text-anchor="middle">18</text>
