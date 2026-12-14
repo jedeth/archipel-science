@@ -22,7 +22,7 @@ describe("le catalogue du matériel", () => {
   });
 
   it("a une entrée pour chaque expérience à refaire du moule, et pour rien d'autre", () => {
-    expect(avecExperience.length).toBe(219);   // 98 du primaire, les 9 du lycée de « La boîte noire » (8 décembre 2026), les 7 de seconde d'autres îles (le même jour), les 8 du lot 5 (9 décembre), et les 91 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri, les deux du Cœur de l'atome et les vingt-trois des Nombres, et les cinq de « La balance », puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis les trois étapes neuves de 4e, geants9, des12 et compas13, le 14 décembre 2026, puis tri12, ciel12 et chaud14 le même jour), puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour
+    expect(avecExperience.length).toBe(223);   // 98 du primaire, les 9 du lycée de « La boîte noire » (8 décembre 2026), les 7 de seconde d'autres îles (le même jour), les 8 du lot 5 (9 décembre), et les 91 du collège (des5, des6, chute4, les six de « Pousser, tirer », chute5, chute7, les quatre du Ciel, les six de L'air, les quatre du Chaud, les six du Circuit, les trois de L'aimant, les trois du Rayon, les cinq du Grand tri, les deux du Cœur de l'atome et les vingt-trois des Nombres, et les cinq de « La balance », puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8, puis tresor4 à tresor6 et compas10, puis les trois étapes neuves de 4e, geants9, des12 et compas13, le 14 décembre 2026, puis tri12, ciel12 et chaud14 le même jour), puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026
     expect(avecExperience.filter((e) => !MATERIEL[e])).toEqual([]);
     expect(Object.keys(MATERIEL).filter((e) => !avecExperience.includes(e))).toEqual([]);
   });
@@ -30,7 +30,7 @@ describe("le catalogue du matériel", () => {
   it("dit « avec un adulte » exactement quand la fiche le dit", () => {
     const fichesAvecAdulte = avecExperience.filter((e) => /adulte/i.test(fiches[e].aRefaire));
     const catalogueAvecAdulte = Object.entries(MATERIEL).filter(([, m]) => m.adulte !== false).map(([e]) => e);
-    expect(fichesAvecAdulte.length).toBe(20);   // air8 (percer la bouteille) depuis le 8 décembre 2026, chaud5 et chaud7 (l'eau chaude) depuis le 9, aimant6 et aimant7 (le fil qui chauffe) et tri7 (l'eau qui bout) depuis le 10
+    expect(fichesAvecAdulte.length).toBe(21);   // air8 (percer la bouteille) depuis le 8 décembre 2026, chaud5 et chaud7 (l'eau chaude) depuis le 9, aimant6 et aimant7 (le fil qui chauffe) et tri7 (l'eau qui bout) depuis le 10, puis tambour6 (l'écho, loin des voitures) le 14 décembre 2026
     expect(catalogueAvecAdulte.sort()).toEqual(fichesAvecAdulte.sort());
   });
 

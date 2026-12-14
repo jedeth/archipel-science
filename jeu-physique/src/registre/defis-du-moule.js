@@ -59,6 +59,11 @@ import { ETAPES as mbot } from "../episodes/moule/contenus/mbot.js";
 import { ETAPES as boite } from "../episodes/moule/contenus/boite.js";
 // « La grande roue » (14 décembre 2026) : sa première étape, du collège.
 import { ETAPES as roue } from "../episodes/moule/contenus/roue.js";
+// « Le grand tableau », « La rouille et la pile », « Le tambour » (14 décembre 2026) : leurs
+// premières étapes, du collège, pour le parcours de physique-chimie de la 4e.
+import { ETAPES as tableau } from "../episodes/moule/contenus/tableau.js";
+import { ETAPES as rouille } from "../episodes/moule/contenus/rouille.js";
+import { ETAPES as tambour } from "../episodes/moule/contenus/tambour.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
@@ -66,7 +71,7 @@ const FICHES = Object.assign({},
   plein, tresor, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
-  roue,
+  roue, tableau, rouille, tambour,
 );
 
 /*

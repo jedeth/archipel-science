@@ -25,6 +25,7 @@ export const OBJETS = {
   "verre": ["des verres", "cuisine"],
   "bol": ["un bol", "cuisine"],
   "saladier": ["un saladier", "cuisine"],
+  "film-alimentaire": ["du film alimentaire", "cuisine"],   // tambour1 (14 décembre 2026)
   "casserole": ["une casserole", "cuisine"],
   "cuillere": ["une cuillère", "cuisine"],
   "cuillere-en-bois": ["une cuillère en bois", "cuisine"],

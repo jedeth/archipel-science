@@ -141,13 +141,13 @@ describe("le monde du jeu", () => {
     expect(ressort.precedente.ep7b).toBe("ep7a");
   });
 
-  it("au tout début : quarante étapes ouvertes, une par île qui a quelque chose à jouer", () => {
+  it("au tout début : quarante-trois étapes ouvertes, une par île qui a quelque chose à jouer", () => {
     // Chaque île a au moins une étape à jouer. La première étape À JOUER d'une île est
     // ouverte d'emblée : c'est presque toujours la première du sentier. Sur « Le cœur de
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
-    expect(ouvertes).toHaveLength(40);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026
+    expect(ouvertes).toHaveLength(43);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026, puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
@@ -599,8 +599,10 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
   it("la première étape à jouer d'une île est ouverte d'emblée ; une île sans rien à jouer est toute en vue", () => {
     const etats = etatsDuJeu([]);
     // « La boîte noire » n'en est plus : ses deux premières étapes du lycée se jouent depuis le 8 décembre 2026.
-    // « La grande roue » non plus : roue1, du collège, se joue depuis le 14 décembre 2026.
-    const SANS_PRIMAIRE = ["pente", "tambour", "tableau", "douzaine", "rouille", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    // « La grande roue » non plus : roue1, du collège, se joue depuis le 14 décembre 2026 ; ni
+    // « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour (tableau3,
+    // rouille5, tambour1 et tambour6, pour le parcours de physique-chimie de la 4e).
+    const SANS_PRIMAIRE = ["pente", "douzaine", "carbone", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {
@@ -621,7 +623,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
     // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
     // sondage9, python7 et python12 ; puis, le 14 décembre 2026, sondage6, sondage7 et roue1, et six du collège : python2 à python6 et robot8 ; puis des12, de 4e, le même jour ; puis tri12, ciel12 et chaud14, avec leur fiche.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(136);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(140);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

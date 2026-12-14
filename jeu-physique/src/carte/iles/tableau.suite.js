@@ -1,6 +1,7 @@
 /*
   ÎLE « LE GRAND TABLEAU » — LES LIGNES DE LA CARTE, SUITE
-  Pas d'étape du primaire : toutes les étapes, collège et lycée, sont en construction.
+  Pas d'étape du primaire : les étapes en construction (l'étape 3, du collège, se joue depuis le
+  14 décembre 2026 : son résumé est passé dans tableau.js).
   L'île est entrée sur la carte le 6 décembre 2026, avec ses six cartes du collège.
 */
 export const RESUMES = {
@@ -8,8 +9,6 @@ export const RESUMES = {
   tableau1: "On bombarde une feuille d'or très fine avec de minuscules projectiles. Presque tous passent au travers comme si rien n'était là ; un sur des milliers rebondit en arrière. De quoi est donc fait l'atome, pour être si vide et si dur à la fois ?",
   // Étape 2, « Le numéro de la maison »
   tableau2: "Chaque élément a un numéro, de 1 à 118. Ce n'est pas un rang dans une liste : c'est un nombre de quelque chose, dans le noyau. De quoi ? Et que devient un atome de carbone, numéro 6, si on lui en ajoute un ?",
-  // Étape 3, « La réussite du chimiste »
-  tableau3: "Tu reçois les éléments en vrac, sur des cartes : leur masse, et leurs manières. Range-les par masse croissante, puis cherche quand les manières recommencent. Combien de colonnes faut-il pour que les cousins soient alignés ?",
   // Étape 4, « Les cases vides »
   tableau4: "Dans ton rangement, une case reste vide : aucun élément connu n'y va. Faut-il resserrer les rangs, ou laisser le trou ? Si tu le laisses, peux-tu dire à quoi ressemblera celui qui le remplira un jour ?",
   // Étape 5, « Les cousins »
