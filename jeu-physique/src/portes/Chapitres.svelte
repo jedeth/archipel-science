@@ -2,17 +2,18 @@
   LES CHAPITRES, ET LA PAGE D'UN CHAPITRE
   =======================================
   Derrière les portes « S'entraîner » et « Réviser » (14 décembre 2026). La liste des chapitres
-  des parcours (la seconde en maths, la seconde en physique-chimie), puis la page d'un chapitre
+  des parcours (la seconde et la 4e, en maths et en physique-chimie ; ceux de la classe de
+  l'enfant d'abord, quand l'appli la donne), puis la page d'un chapitre
   en trois zones : comprendre (ses étapes, sur la carte), s'entraîner (l'Olympiade, le repère),
   réviser (le cours tiré des cartes, les séries jouées). Les données sont dans chapitres.js.
   Depuis le 14 décembre 2026, un chapitre qui a un film porte le bouton « Le conférencier » sous
   son intitulé (prototype : src/conferencier/). « filmAuDepart » l'ouvre dès l'arrivée.
 
-      <Chapitres bind:chapitre auRevenir={…} auVoirLaCarte={(ile, etape) => …} auOuvrir={(ecran) => …} porte="entrainer" filmAuDepart={false} />
+      <Chapitres bind:chapitre auRevenir={…} auVoirLaCarte={(ile, etape) => …} auOuvrir={(ecran) => …} porte="entrainer" filmAuDepart={false} classe="4e" />
 -->
 <script>
   import { journal } from "../lib/journal.svelte.js";
-  import { PARCOURS_ET_CHAPITRES, trouverChapitre, seriesJouees, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
+  import { parcoursPourLaClasse, trouverChapitre, seriesJouees, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
   import Conferencier from "../conferencier/Conferencier.svelte";
   import { filmDuChapitre, dureeDuFilm } from "../conferencier/film.js";
 
@@ -21,6 +22,7 @@
     porte = "entrainer",          // la porte par laquelle on est venu : « entrainer » ou « reviser » (l'ordre des zones)
     auRevenir, auVoirLaCarte, auOuvrir,
     filmAuDepart = false,         // true : le film du chapitre s'ouvre dès l'arrivée (« #film-… »)
+    classe = null,                // la classe de l'enfant, telle que l'appli la donne (« 4e », « 2nde ») : ses parcours d'abord
   } = $props();
 
   // Le film du chapitre ouvert, s'il en a un, et s'il est à l'écran.
@@ -53,7 +55,7 @@
 
   {#if ouvert === null}
     <div class="liste">
-      {#each PARCOURS_ET_CHAPITRES as p (p.cle)}
+      {#each parcoursPourLaClasse(classe) as p (p.cle)}
         <section>
           <h2>{p.nom}</h2>
           <ol>

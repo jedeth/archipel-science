@@ -1,6 +1,6 @@
 // Les essais des chapitres (14 décembre 2026) : voir chapitres.js.
 import { describe, it, expect } from "vitest";
-import { cleDe, chapitresDe, PARCOURS_ET_CHAPITRES, trouverChapitre, seriesJouees, ENTRAINEMENTS, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
+import { cleDe, chapitresDe, PARCOURS_ET_CHAPITRES, parcoursPourLaClasse, trouverChapitre, seriesJouees, ENTRAINEMENTS, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
 import { SECONDE_MATHS } from "../parcours/index.js";
 
 describe("les chapitres d'un parcours", () => {
@@ -39,6 +39,14 @@ describe("les chapitres d'un parcours", () => {
     expect(trouverChapitre("seconde-physique-chimie/le-son").etapes.map((e) => e.ile)).toContain("tambour");
     expect(trouverChapitre("rien")).toBeNull();
     for (const ecran of Object.values(ENTRAINEMENTS).flat().map((e) => e.ecran)) expect(DOMAINE_DE_L_ECRAN[ecran]).toBeDefined();
+  });
+
+  it("montre d'abord les parcours de la classe de l'enfant, et rien ne change quand on ne la connaît pas", () => {
+    expect(parcoursPourLaClasse("4e").map((p) => p.cle)).toEqual(["quatrieme-maths", "quatrieme-physique-chimie", "seconde-maths", "seconde-physique-chimie"]);
+    // L'appli écrit « 2nde », les parcours « 2de ».
+    expect(parcoursPourLaClasse("2nde").map((p) => p.cle)).toEqual(["seconde-maths", "seconde-physique-chimie", "quatrieme-maths", "quatrieme-physique-chimie"]);
+    expect(parcoursPourLaClasse(null)).toEqual(PARCOURS_ET_CHAPITRES);
+    expect(parcoursPourLaClasse("CM2")).toEqual(PARCOURS_ET_CHAPITRES);
   });
 
   it("lit les séries jouées dans les faits du journal, les plus récentes d'abord", () => {

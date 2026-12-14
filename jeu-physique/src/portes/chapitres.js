@@ -64,6 +64,22 @@ export function chapitresDe(parcours) {
 // Tous les parcours, avec leurs chapitres : [{ cle, nom, classe, champ, chapitres }].
 export const PARCOURS_ET_CHAPITRES = PARCOURS.map((p) => ({ cle: p.cle, nom: p.nom, classe: p.classe, champ: p.champ, chapitres: chapitresDe(p) }));
 
+// La classe telle que l'appli la donne (« 2nde », « 4e ») dans la langue des parcours (« 2de », « 4e »).
+const CLASSE_DES_PARCOURS = { "2nde": "2de" };
+
+/*
+  Les parcours dans l'ordre où la page les montre : ceux de la classe de l'élève d'abord, puis
+  les autres, dans l'ordre de PARCOURS. Depuis le 14 décembre 2026 il y a aussi les parcours de
+  4e : Saul n'a pas à descendre sous les chapitres de seconde pour trouver les siens.
+  Reçoit : la classe de l'élève telle que l'appli la donne (« 4e », « 2nde »), ou null.
+  Renvoie : PARCOURS_ET_CHAPITRES réordonné ; dans l'ordre de toujours si la classe est inconnue
+  ou n'a pas de parcours.
+*/
+export function parcoursPourLaClasse(classe) {
+  const laSienne = CLASSE_DES_PARCOURS[classe] ?? classe;
+  return [...PARCOURS_ET_CHAPITRES.filter((p) => p.classe === laSienne), ...PARCOURS_ET_CHAPITRES.filter((p) => p.classe !== laSienne)];
+}
+
 // Un chapitre par sa clé (« seconde-maths/les-vecteurs »), ou null.
 export function trouverChapitre(cle) {
   for (const p of PARCOURS_ET_CHAPITRES) for (const c of p.chapitres) if (c.cle === cle) return c;
