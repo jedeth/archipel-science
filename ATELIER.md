@@ -429,6 +429,8 @@ essai les revoient à l'identique, et le réglage « série » ou « exécution 
 | | `projete` (compas12) | M sur le sol, t de 0 à 9 (plat) ou à 10 (pente) | `terrain` (plat, en pente ; change l'axe : `refaire`) | le poteau penché, le soleil, l'ombre ; `am`, `angle` (en M), `pied` (1 en H, l'angle droit dessiné). Sur la pente, H = (4 ; 3), AH = 5, et l'ombre V, juste sous A, est à 6,25 |
 | `hasard` | `evenements` (des11) | une face, de 1 à 6 | `evenement` (A ∪ B, A ∩ B, contraire de A, ni A ni B) | les deux ronds A « pair » et B « plus de 4 », chaque face lâchée rangée dans sa zone ; `dans`, `ranges`, `trouves` ; les six rangées, P(événement) = k/6 |
 | | `echantillons` (sondage9) | n, de 10 à 10 000 (dix crans, `TAILLES`) | `proportion` (pièce : face, dé : le six), `serie` (trois séries de lancers) | quarante échantillons, un point chacun à sa fréquence, empilés ; la fourchette p ± 1/√n colorée, les points hors fourchette en rouge ; quand les lancers sont nombreux, les piles se serrent pour tenir sous la fourchette ; `dedans`, `demi` (1/√n, écrit à trois décimales : à deux, 1/√2 000 ≈ 0,022 se lirait 0,02, et le défi « à 0,02 près » semblerait refuser une bonne réponse) |
+| | `dispersion` (sondage6, collège) | la note cerclée, de 0 à 20 | `classe` (A, de 10 à 14 ; B, de 4 à 20 : onze notes fixes et la note cerclée, moyenne 12 quand elle est à 12) | les douze notes sur une ligne de 0 à 20, empilées, la note cerclée dans un anneau ; la bande moyenne ± écart-type, la moyenne en pointillés, Q1 et Q3, le crochet de l'étendue ; `moyenne`, `etendue`, `q1`, `q3` (la définition française : la plus petite valeur qui laisse au moins le quart, ou les trois quarts, des notes en dessous d'elle ou à égalité), `ecart` (l'écart-type, en divisant par n) |
+| | `correlation` (sondage7, collège) | de 0 à 12 : les heures de soleil, ou le cran des glaces | `manette` (les glaces : le soleil reste à 4 h ; le soleil) | le soleil et deux barres, les glaces vendues (20 + 25 par cran) et les coups de soleil (2 par heure de soleil) ; `soleil`, `glaces`, `coups` : seule la manette du soleil fait bouger les coups de soleil |
 | `python` | `liste` (python7) | l'indice i, de 0 à len(classe) | `liste` (la classe, ou après `append('Farid')` ; `refaire`) | les cases numérotées à partir de 0 et une case fantôme ; la console tape classe[i] et répond le prénom, ou IndexError ; `existe` |
 | | `boucle` (python7) | les tours de `for prenom in classe:`, de 0 à len(classe) | `liste` | les cases visitées voilées, la console qui écrit les prénoms ; `ecrits`, `fini` |
 | | `de` (python12) | n, de 10 à 10 000 (`LANCERS`) | `execution` (1re, 2e, 3e) | le programme avec `randint(1, 6)` et `compte[face - 1] += 1`, six barres et le pointillé n ÷ 6 ; `six`, `ecart` (la plus grande distance d'une fréquence à 1/6, en points) |
@@ -437,7 +439,12 @@ Les nombres que disent les fiches sont vérifiés par `mondes.test.js` : 179, 16
 1 000 lancers aux trois exécutions, aucun six sur 10 à la première, l'écart sous 1 point dès
 5 000 lancers ; les échantillons de 10 lancers de la première série entre 0,2 et 0,9. Les
 fiches sont dans `contenus/tresor.js` (`auRepere()`), `compas.js` (`auSol()`), `des.js`
-(`auxFaces()`), `sondage.js` (`auxEchantillons()`) et `python.js` (`enPython()`).
+(`auxFaces()`), `sondage.js` (`auHasard()`) et `python.js` (`enPython()`).
+Le 14 décembre 2026, le monde du hasard a reçu deux modes du collège, `dispersion` et
+`correlation` (sondage6 et sondage7). `hasard-college.test.js` vérifie leurs nombres : classe A,
+Q1 = 11, Q3 = 13, écart-type ≈ 1,1 ; classe B, Q1 = 7, Q3 = 15, écart-type ≈ 5,0 ; l'étendue de
+la classe A ne vaut 8 qu'avec la note cerclée à 6 ou à 18 ; sur la plage, de 4 h à 10 h de soleil,
+150 glaces et 12 coups de soleil de plus, et aucun coup de soleil de plus avec la seule manette des glaces.
 
 ## 4. Le défi « atelier »
 
@@ -469,7 +476,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
 | `src/ateliers/mondes/fonctions.js`, `src/episodes/moule/contenus/boite.js` | le monde des fonctions et les neuf fiches du lycée de « La boîte noire » (boite1 à boite9, 8 décembre 2026) : `atelier()` |
 | `src/ateliers/mondes/reels.js`, `logique.js` | les mondes des réels et de la logique (8 décembre 2026) : zero8, zero9, racine9, recette9, robot11 et robot12 ; balance8 joue dans `balance.js`, mode `carre` |
-| `src/ateliers/mondes/repere.js`, `hasard.js`, `python.js` | les mondes du repère, du hasard et du python (9 décembre 2026) : tresor7, tresor11, tresor12, compas12, des11, sondage9, python7 et python12 ; `suiteAuHasard` est dans `commun.js` |
+| `src/ateliers/mondes/repere.js`, `hasard.js`, `python.js` | les mondes du repère, du hasard et du python (9 décembre 2026) : tresor7, tresor11, tresor12, compas12, des11, sondage9, python7 et python12 ; sondage6 et sondage7 depuis le 14 décembre 2026 ; `suiteAuHasard` est dans `commun.js` |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement

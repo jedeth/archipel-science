@@ -57,6 +57,8 @@ import { ETAPES as machine } from "../episodes/moule/contenus/machine.js";
 import { ETAPES as python } from "../episodes/moule/contenus/python.js";
 import { ETAPES as mbot } from "../episodes/moule/contenus/mbot.js";
 import { ETAPES as boite } from "../episodes/moule/contenus/boite.js";
+// « La grande roue » (14 décembre 2026) : sa première étape, du collège.
+import { ETAPES as roue } from "../episodes/moule/contenus/roue.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
@@ -64,6 +66,7 @@ const FICHES = Object.assign({},
   plein, tresor, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
+  roue,
 );
 
 /*

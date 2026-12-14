@@ -12,14 +12,14 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(310);   // 106 du primaire, 155 du collège, 49 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13, le lot 5 le 9 décembre, puis les seize des lots 4 et 6, le 14 décembre 2026)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(72);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre)
+    expect(FICHES_DU_COLLEGE).toHaveLength(75);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026
     // Le prototype du lycée (boite1, boite2), puis toute l'île le soir même (8 décembre 2026), puis
     // sept étapes de seconde d'autres îles : les réels, la balance, la logique ; puis, le 9 décembre,
     // les huit des cartes du lot 5 : le repère, le hasard, le python.
     expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
       "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(196);
+    expect(ETAPES_DU_MOULE).toHaveLength(199);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -76,7 +76,10 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("tresor7").etape).toBe("tresor11");
     expect(etapeSuivante("tresor11").etape).toBe("tresor12");
     expect(etapeSuivante("compas6").etape).toBe("compas12");
-    expect(etapeSuivante("sondage5").etape).toBe("sondage9");
+    // Depuis le 14 décembre 2026, sondage6 et sondage7, du collège, se jouent entre les deux.
+    expect(etapeSuivante("sondage5").etape).toBe("sondage6");
+    expect(etapeSuivante("sondage6").etape).toBe("sondage7");
+    expect(etapeSuivante("sondage7").etape).toBe("sondage9");
     expect(etapeSuivante("python1").etape).toBe("python7");
     expect(etapeSuivante("python7").etape).toBe("python12");
     expect(etapeSuivante("chute3").etape).toBe("chute4");

@@ -28,7 +28,7 @@ const COLLEGE_13 = {};
       { t: "La nacelle", c: "Lire le sinus comme une hauteur", v: "pince",
         f: P.fond() + `<circle class="w" cx="78" cy="100" r="58"/><path class="t" d="M10 100H306"/><path class="e" d="M78 100L122.4 62.7"/><path class="a" d="M122.4 100V62.7"/><path class="d" d="M122.4 62.7H173.6"/>` +
           F.trace((t) => [158 + 140 * t, 100 - 58 * Math.sin(2 * Math.PI * t)], 0, 1, 48, "e") + F.ronds([[122.4, 62.7]], 8, "o") + F.ronds([[173.6, 62.7]], 6, "o"),
-        r: "Sur une grande roue de rayon 1, la hauteur de la nacelle au-dessus de l'axe est le sinus de l'angle parcouru : 0 au départ, 1 tout en haut, 0 en face, − 1 tout en bas. Un tour complet dessine une vague qui recommence. Dans un triangle rectangle, c'est la même chose : le côté opposé divisé par l'hypoténuse.",
+        r: "Sur une grande roue de rayon 1, la hauteur de la nacelle au-dessus de l'axe est le sinus de l'angle parcouru : 0 au départ, 1 tout en haut, 0 en face, −1 tout en bas. Un tour complet dessine une vague qui recommence. Dans un triangle rectangle, c'est la même chose : le côté opposé divisé par l'hypoténuse.",
         p: "Le sinus n'est pas une touche de calculatrice. C'est un tour de manège, et la calculatrice n'a jamais eu le vertige." },
     ],
     tableau: [

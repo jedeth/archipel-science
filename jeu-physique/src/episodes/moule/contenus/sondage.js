@@ -1,12 +1,20 @@
 /*
-  ÎLE « LE SONDAGE » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
-  =======================================================================
+  ÎLE « LE SONDAGE » : LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ===================================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     sondage1 « Le sondage de la cantine »            : compter et ranger des réponses ;
     sondage2 « Le partage équitable »                : calculer une moyenne ;
     sondage3 « Celui du milieu »                     : trouver la médiane ;
     sondage4 « Le milliardaire entre dans le café »  : choisir entre moyenne et médiane ;
     sondage5 « Le graphique menteur »                : lire l'axe avant de lire les barres.
+
+  Deux étapes du collège (14 décembre 2026), qui manquaient au parcours de maths de la seconde
+  (chapitre « Les statistiques »). Chacune a son mode dans l'ATELIER DU HASARD :
+    sondage6 « Serrés ou éparpillés »                : étendue, quartiles, écart-type ;
+    sondage7 « Les deux courbes qui montent »        : une corrélation n'est pas une cause.
+  Les quartiles y sont ceux du collège et du lycée : Q1 est la plus petite valeur de la série
+  telle qu'au moins un quart des valeurs lui soient inférieures ou égales (Q3 : au moins les
+  trois quarts). L'écart-type est celui de la série elle-même : on divise par n.
 
   Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU HASARD (quarante
   échantillons et leur fourchette, src/ateliers/mondes/hasard.js) :
@@ -20,13 +28,14 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
-import { departDuCurseur as departDesEchantillons } from "../../../ateliers/mondes/hasard.js";
+import { departDuCurseur as departDuHasard, NOTES_DES_CLASSES, NOTE_DE_DEPART } from "../../../ateliers/mondes/hasard.js";
 
-// L'ATELIER DU HASARD (la seconde) : les quarante échantillons, la glissière de leur taille.
-// « depart » : la valeur où le curseur part ; departDesEchantillons (dans hasard.js) la place dans la vue.
-function auxEchantillons(donnee, { depart, reglages, objectif, alt }) {
-  const { x, y } = departDesEchantillons(donnee, depart);
-  const nom = { echantillons: "la taille n" }[donnee.mode];
+// L'ATELIER DU HASARD : les quarante échantillons et la glissière de leur taille (la seconde),
+// les notes d'une classe et la note cerclée, la plage et sa manette (le collège).
+// « depart » : la valeur où le curseur part ; departDuHasard (dans hasard.js) la place dans la vue.
+function auHasard(donnee, { depart, reglages, objectif, alt }) {
+  const { x, y } = departDuHasard(donnee, depart);
+  const nom = { echantillons: "la taille n", dispersion: "la note cerclée", correlation: "la manette" }[donnee.mode];
   const figure = { type: "atelier", monde: "hasard", vue: [320, 280], hasard: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
@@ -34,6 +43,8 @@ function auxEchantillons(donnee, { depart, reglages, objectif, alt }) {
 }
 const LA_SERIE = { cle: "serie", nom: "La série" };
 const LA_PROPORTION = { cle: "proportion", nom: "On compte" };
+const LA_CLASSE = { cle: "classe", nom: "La classe" };
+const LA_MANETTE = { cle: "manette", nom: "On change" };
 
 // Arrondit une coordonnée au dixième, pour des dessins courts à relire.
 const n = (x) => Math.round(x * 10) / 10;
@@ -119,6 +130,86 @@ function graphiqueDuJournal(alerte, alt) {
     de: 46, pas: 2, crans: 3, alerte, alt,
     barres: [{ nom: "Zoo", valeur: 48, classe: "q" }, { nom: "Piscine", valeur: 52 }],
   });
+}
+
+// ---- L'étape 6 (collège) : les notes de deux classes ------------------------------------------
+// Les douze notes de chaque classe, rangées : les onze notes fixes de l'atelier du hasard, et la
+// note cerclée, à 12. Même moyenne, 12 ; la classe A va de 10 à 14, la classe B de 4 à 20.
+const NOTES_A = [...NOTES_DES_CLASSES[1].notes, NOTE_DE_DEPART].sort((a, b) => a - b);
+const NOTES_B = [...NOTES_DES_CLASSES[2].notes, NOTE_DE_DEPART].sort((a, b) => a - b);
+// Sur la ligne des notes, de 0 à 20 : 13 points de dessin par point de note.
+const xNote = (v) => 30 + 13 * v;
+
+// Une ligne de notes à la hauteur « y » : l'axe, un trait et un nombre tous les 5 points, et un
+// point par élève, empilés quand plusieurs élèves ont la même note.
+function ligneDeNotes(notes, y) {
+  let traits = "";
+  for (let v = 0; v <= 20; v += 5) traits += `M${xNote(v)} ${y}v5`;
+  let svg = `<path class="t fin" d="M30 ${y}H290${traits}"/>`;
+  for (let v = 0; v <= 20; v += 5) svg += `<text class="petit" x="${xNote(v)}" y="${y + 17}" text-anchor="middle">${v}</text>`;
+  const piles = {};
+  for (const v of notes) {
+    const etage = piles[v] ?? 0;
+    piles[v] = etage + 1;
+    svg += `<circle class="p" cx="${xNote(v)}" cy="${y - 7 - 12 * etage}" r="5.5"/>`;
+  }
+  return svg;
+}
+
+// Les deux classes l'une sous l'autre, et leur moyenne commune en pointillés. « etendues » :
+// un crochet rouge sous chaque ligne, de la plus petite note à la plus grande.
+function deuxClasses({ etendues = false, alt }) {
+  let svg = `<path class="d" d="M${xNote(12)} 24V178"/><text class="petit" x="${xNote(12)}" y="18" text-anchor="middle">moyenne 12</text>`;
+  svg += `<text class="gras" x="30" y="68">classe A</text>` + ligneDeNotes(NOTES_A, 92);
+  svg += `<text class="gras" x="30" y="146">classe B</text>` + ligneDeNotes(NOTES_B, 176);
+  if (etendues) {
+    svg += `<path class="t t-rouge" d="M${xNote(10)} 118v10M${xNote(14)} 118v10M${xNote(10)} 123H${xNote(14)}"/>`;
+    svg += `<text class="petit gras rouge" x="${xNote(10) - 8}" y="127" text-anchor="end">14 − 10 = 4</text>`;
+    svg += `<path class="t t-rouge" d="M${xNote(4)} 202v10M${xNote(20)} 202v10M${xNote(4)} 207H${xNote(20)}"/>`;
+    svg += `<text class="petit gras rouge" x="${xNote(12)}" y="226" text-anchor="middle">20 − 4 = 16</text>`;
+  }
+  return { type: "dessin", vue: [300, etendues ? 236 : 204], alt, svg };
+}
+
+// Les douze notes d'une classe dans douze cases, en quatre paquets de trois. Q1, la dernière note
+// du premier paquet, et Q3, la dernière du troisième, sont en couleur. « y » : le haut des cases.
+function paquetsDeNotes(nom, notes, y) {
+  let svg = `<text class="gras" x="6" y="${y - 8}">${nom}</text>`;
+  notes.forEach((v, rang) => {
+    const x = 6 + Math.floor(rang / 3) * 74 + (rang % 3) * 22, quartile = rang === 2 || rang === 8;
+    svg += `<rect class="${quartile ? "p" : "c"}" x="${x}" y="${y}" width="20" height="22" rx="3"/>`;
+    svg += `<text class="${quartile ? "gras blanc" : "gras"}" x="${x + 10}" y="${y + 16}" text-anchor="middle">${v}</text>`;
+    if (quartile) svg += `<text class="petit gras" x="${x + 10}" y="${y + 36}" text-anchor="middle">${rang === 2 ? "Q1" : "Q3"}</text>`;
+  });
+  return svg;
+}
+
+// ---- L'étape 7 (collège) : les deux courbes qui montent ----------------------------------------
+// Un graphique mois par mois, de janvier à décembre, sans nombres sur l'axe : seule compte la
+// forme des courbes. Les hauteurs, de 0 à 100, donnent une allure ; ce ne sont pas des mesures.
+const MOIS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const ALLURES = {
+  glaces: [10, 12, 20, 35, 55, 80, 100, 95, 60, 30, 15, 12],
+  coups: [2, 3, 8, 20, 40, 70, 95, 90, 45, 15, 4, 2],
+  soleil: [18, 26, 40, 54, 66, 78, 86, 80, 62, 42, 26, 18],
+};
+const xMois = (rang) => 52 + 21 * rang;
+const yAllure = (v) => n(164 - 1.2 * v);
+const courbe = (valeurs, classe) => `<polyline class="${classe}" points="${valeurs.map((v, rang) => xMois(rang) + " " + yAllure(v)).join(" ")}"/>`;
+
+// Les glaces vendues et les coups de soleil, et leur légende. « soleil » : la troisième courbe,
+// en pointillés.
+function courbesDeLEte({ soleil = false, alt }) {
+  let svg = `<path class="t" d="M40 24V164H290"/>`;
+  MOIS.forEach((mois, rang) => { svg += `<text class="petit" x="${xMois(rang)}" y="180" text-anchor="middle">${mois}</text>`; });
+  svg += courbe(ALLURES.glaces, "t t-bleu epais") + courbe(ALLURES.coups, "t t-rouge epais");
+  svg += `<path class="t t-bleu epais" d="M50 32h18"/><text class="petit" x="74" y="36">glaces vendues</text>`;
+  svg += `<path class="t t-rouge epais" d="M50 50h18"/><text class="petit" x="74" y="54">coups de soleil</text>`;
+  if (soleil) {
+    svg += courbe(ALLURES.soleil, "d t-accent epais");
+    svg += `<path class="d t-accent epais" d="M50 68h18"/><text class="petit" x="74" y="72">soleil</text>`;
+  }
+  return { type: "dessin", vue: [300, 192], alt, svg };
 }
 
 export const ETAPES = {
@@ -636,13 +727,193 @@ export const ETAPES = {
   },
 
   // -------------------------------------------------------------------------------------
+  // Le collège (14 décembre 2026). Les douze notes de chaque classe : voir NOTES_A et NOTES_B.
+  // Classe A : moyenne 12, étendue 4, Q1 = 11, Q3 = 13, écart-type √(14/12) ≈ 1,08.
+  // Classe B : moyenne 12, étendue 16, Q1 = 7, Q3 = 15, écart-type √(302/12) ≈ 5,02.
+  // Recalculés par hasard-college.test.js.
+  sondage6: {
+    accroche: [
+      "Deux classes ont passé le même contrôle, noté sur 20. Leur moyenne est la même : 12.",
+      "Dans la classe A, toutes les notes vont de 10 à 14. Dans la classe B, il y a des 4 et des 20.",
+      "Quel deuxième nombre donner, à côté de la moyenne, pour raconter cette différence ?",
+    ],
+    figure: deuxClasses({ alt: "Les douze notes de chaque classe, un point par élève, sur une ligne de 0 à 20. Classe A : de 10 à 14, serrées. Classe B : de 4 à 20, éparpillées. Même moyenne : 12." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La médiane, la note du milieu" },
+        { id: "b", texte: "Aucun : même moyenne, mêmes classes" },
+        { id: "c", texte: "L'écart entre la note la plus basse et la plus haute" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Bonne idée quand quelques notes tirent la moyenne. Mais ici, la médiane vaut 12 dans les deux classes : elle ne voit pas que les notes de la classe B partent de 4 et montent jusqu'à 20.",
+        b: "La moyenne dit où se trouve le centre, pas comment les notes se répartissent autour. Dans la classe A, personne n'a moins de 10 ; dans la classe B, quelqu'un a 4. Même centre, classes très différentes.",
+        c: "Gagné. De 10 à 14, l'écart est de 4 points ; de 4 à 20, il est de 16 points. Ce nombre dit si les notes sont serrées ou éparpillées. Les gestes en montrent deux autres, plus fins.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer l'étendue",
+        figure: deuxClasses({ etendues: true, alt: "Les deux classes, avec sous chacune un crochet rouge de la plus petite note à la plus grande : 14 − 10 = 4 pour la classe A, 20 − 4 = 16 pour la classe B." }),
+        texte: "La plus grande note moins la plus petite : 14 − 10 = 4 dans la classe A, 20 − 4 = 16 dans la classe B. C'est l'étendue. Elle ne regarde que les deux notes du bout : une seule note très basse, ou très haute, suffit à l'étirer.",
+      },
+      {
+        bouton: "Couper en quatre paquets",
+        figure: {
+          type: "dessin",
+          vue: [300, 152],
+          alt: "Les douze notes de chaque classe, rangées dans douze cases, en quatre paquets de trois. En couleur : Q1 = 11 et Q3 = 13 pour la classe A, Q1 = 7 et Q3 = 15 pour la classe B.",
+          svg: paquetsDeNotes("classe A", NOTES_A, 26) + paquetsDeNotes("classe B", NOTES_B, 98),
+        },
+        texte: "Range les 12 notes et coupe-les en quatre paquets de trois. Le premier quartile, Q1, est la dernière note du premier paquet ; le troisième quartile, Q3, la dernière du troisième. Classe A : 11 et 13. Classe B : 7 et 15. Les deux paquets du milieu tiennent entre Q1 et Q3.",
+      },
+      {
+        bouton: "Calculer l'écart-type",
+        figure: auHasard({ mode: "dispersion", classe: 1 }, { depart: 12, reglages: [LA_CLASSE], alt: "L'atelier des notes : les douze notes d'une classe sur une ligne de 0 à 20, la bande d'un écart-type autour de la moyenne, Q1, Q3 et l'étendue. Une glissière déplace une note." }),
+        texte: "L'écart-type mesure de combien les notes s'écartent de la moyenne. Chaque écart à 12 est élevé au carré : −2 et 2 donnent 4, le signe s'oublie, comme avec la valeur absolue. On fait la moyenne des carrés, puis on en prend la racine carrée. Classe A : 1,1. Classe B : 5,0. Bouge la note cerclée.",
+      },
+    ],
+    aRefaire: "Lance deux dés douze fois et note chaque somme. Range tes douze sommes, puis calcule leur étendue. Coupe-les en quatre paquets de trois : Q1 est la dernière somme du premier paquet, Q3 la dernière du troisième.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Dans la classe A, ne bouge que la note cerclée, et fais passer l'étendue de 4 à 8.",
+        figure: auHasard({ mode: "dispersion", classe: 1 }, { depart: 12, objectif: { corps: "x", mode: "arreter", mesure: { cle: "etendue", min: 8, max: 8 } }, alt: "L'atelier des notes de la classe A : la note cerclée part de 12, et la glissière la déplace de 0 à 20." }),
+        reussi: "Oui : à 6 ou à 18, une seule note étire l'étendue jusqu'à 8. Regarde Q1 et Q3 : ils n'ont pas bougé, 11 et 13. L'étendue ne voit que les deux notes du bout ; les quartiles, eux, résistent.",
+        rate: "Éloigne la note cerclée des autres, vers le bas ou vers le haut, et lis l'étendue sur la deuxième ligne du compteur.",
+      },
+      {
+        type: "nombre",
+        consigne: "Huit élèves ont eu ces notes, rangées : 6, 8, 9, 11, 12, 14, 15, 19. Quel est le troisième quartile, Q3 ?",
+        attendu: 14,
+        reussi: "Oui. Quatre paquets de deux : 6 et 8, 9 et 11, 12 et 14, 15 et 19. Q3 est la dernière note du troisième paquet : 14. Au moins les trois quarts des notes, 6 sur 8, valent 14 ou moins.",
+        rate: "Coupe la liste en quatre paquets égaux, puis prends la dernière note du troisième paquet.",
+        indices: {
+          "14.5": "14,5 est le milieu entre 14 et 15 : une autre façon de compter, celle de certaines calculatrices. Ici, Q3 est une note de la liste : la plus petite qui laisse au moins les trois quarts des notes en dessous d'elle ou à égalité.",
+          "6": "6 est la plus petite note, et c'est aussi le rang de Q3 : les trois quarts de 8 notes, c'est 6 notes. Q3 est la note qui se trouve à ce rang : la 6e de la liste.",
+          "8": "8, c'est le premier quartile, Q1 : la dernière note du premier paquet. On cherche Q3, la dernière du troisième.",
+          "11.5": "11,5 est la médiane, entre la 4e et la 5e note. Q3 va plus loin : il laisse au moins les trois quarts des notes en dessous de lui.",
+          "13": "13, c'est l'étendue : 19 − 6. On cherche Q3, la dernière note du troisième paquet.",
+          "15": "15 est la 7e note, la première du dernier paquet. Q3 est la dernière du troisième : une note plus tôt.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une classe a 12 de moyenne au contrôle, sur 20, et un écart-type de 7. Que peut-on dire de ses notes ?",
+        reponses: [
+          { id: "a", texte: "La plupart des élèves ont autour de 12" },
+          { id: "b", texte: "Elles sont loin de 12, d'un côté ou de l'autre" },
+          { id: "c", texte: "Personne n'a moins de 5, puisque 12 − 7 = 5" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est ce que la moyenne seule laisse croire. Mais un écart-type de 7, sur 20, c'est énorme : en gros, les notes sont à 7 points de la moyenne, au-dessus ou en dessous. Il se peut même que personne n'ait 12.",
+          b: "Oui. Un écart-type de 7, sur 20, c'est énorme : les notes sont éparpillées loin de 12. Six élèves à 5 et six à 19, par exemple : moyenne 12, écart-type 7, et personne à 12.",
+          c: "12 − 7 = 5, c'est tentant. Mais l'écart-type n'est pas une limite : c'est un écart typique, et des notes peuvent aller bien plus loin. Dans la classe B, l'écart-type vaut 5, et pourtant quelqu'un a 4, à 8 points de 12.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'étendue", texte: "La plus grande valeur moins la plus petite. Classe A : 14 − 10 = 4 ; classe B : 20 − 4 = 16. Une seule valeur extrême suffit à la changer." },
+      { mot: "Les quartiles", texte: "Les valeurs qui coupent la série rangée en quatre paquets égaux. Q1 est la plus petite valeur qui laisse au moins un quart des valeurs en dessous d'elle ou à égalité ; Q3, au moins les trois quarts." },
+      { mot: "L'écart-type", texte: "Il mesure cet éparpillement autour de la moyenne. Un petit écart-type : les valeurs sont serrées autour de la moyenne. Classe A : environ 1 ; classe B : environ 5." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // La plage de l'atelier (hasard.js, mode « correlation ») : 20 + 25 glaces par heure de
+  // soleil, 2 coups de soleil par heure. De 4 h à 10 h : 150 glaces et 12 coups de soleil de
+  // plus. Avec la manette des glaces, le soleil reste à 4 h, et les coups de soleil à 8.
+  sondage7: {
+    accroche: [
+      "Sur une plage, on compte chaque mois les glaces vendues et les coups de soleil.",
+      "Sur le graphique, les deux courbes grimpent ensemble au printemps et culminent en été, main dans la main.",
+      "Les glaces donnent-elles des coups de soleil ?",
+    ],
+    figure: courbesDeLEte({ alt: "Un graphique mois par mois, de janvier à décembre, et deux courbes : les glaces vendues et les coups de soleil. Basses l'hiver, elles montent ensemble et culminent en juillet." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : autre chose les fait monter toutes les deux" },
+        { id: "b", texte: "Oui : les deux courbes montent en même temps" },
+        { id: "c", texte: "Non : ce sont les coups de soleil qui font vendre des glaces" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Ni les glaces ni les coups de soleil ne poussent l'autre : quelque chose d'autre, qui monte aussi en été, tire les deux courbes. Les gestes vont le trouver.",
+        b: "C'est la première idée qui vient : deux courbes qui montent ensemble, l'une doit pousser l'autre. Pourtant, une glace mangée à l'ombre ne brûle pas la peau. Les deux montent ensemble pour une autre raison.",
+        c: "C'est le même raisonnement, à l'envers. Deux courbes qui montent ensemble ne disent pas qui pousse qui, ni même si l'une pousse l'autre. Ici, ni l'une ni l'autre : autre chose les fait monter toutes les deux.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ajouter le soleil",
+        figure: courbesDeLEte({ soleil: true, alt: "Le même graphique, avec une troisième courbe en pointillés : le soleil. Elle monte au printemps, culmine en été et redescend, comme les deux autres." }),
+        texte: "Ajoute le soleil, mois par mois : sa courbe monte au printemps, culmine en été et redescend, comme les deux autres. Le soleil donne envie de glaces, et il brûle la peau : c'est lui qui tire les deux courbes. Deux quantités qui montent ensemble, on dit qu'elles sont corrélées.",
+      },
+      {
+        bouton: "Faire l'expérience",
+        figure: auHasard({ mode: "correlation", manette: 1 }, { depart: 4, reglages: [LA_MANETTE], alt: "Une plage imaginaire, simulée : le soleil, et deux barres, les glaces vendues et les coups de soleil. Deux manettes : les glaces, ou le soleil." }),
+        texte: "Une plage imaginaire, simulée par l'ordinateur. Avec la manette des glaces, on vend plus ou moins de glaces sans toucher au soleil ; avec celle du soleil, on ne change que le soleil. Laquelle fait bouger les coups de soleil ? Ne changer qu'une seule chose à la fois : c'est une expérience.",
+      },
+      {
+        bouton: "Glaces et noyades",
+        figure: null,
+        texte: "Même piège, en plus grave : chaque été, les ventes de glaces et les noyades montent ensemble. Interdire les glaces ne sauverait personne : c'est le soleil qui fait les deux, en donnant envie de glaces et de baignade. Une corrélation ne prouve pas que l'une cause l'autre.",
+      },
+    ],
+    aRefaire: "Sème des lentilles dans deux pots de yaourt : même terre, même eau, même nombre de graines. Ne change qu'une chose : un pot près d'une fenêtre, l'autre dans un placard de la même pièce. Au bout d'une semaine, compare les pousses. Si elles diffèrent, c'est la lumière, la seule chose que tu as changée.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Une seule des deux manettes fait passer les coups de soleil à 20 ou plus. Trouve-la, et fais-le.",
+        figure: auHasard({ mode: "correlation", manette: 1 }, { depart: 4, reglages: [LA_MANETTE], objectif: { corps: "x", mode: "arreter", mesure: { cle: "coups", min: 20 } }, alt: "La plage imaginaire : le soleil, les glaces vendues, les coups de soleil, et les deux manettes." }),
+        reussi: "Oui : seule la manette du soleil fait monter les coups de soleil, ici à partir de 10 h de soleil. Celle des glaces fait vendre plus de glaces, mais les coups de soleil restent à 8 : les glaces n'en sont pas la cause.",
+        rate: "Essaie les deux manettes, l'une après l'autre, et regarde la dernière ligne du compteur : les coups de soleil.",
+      },
+      {
+        type: "choix",
+        consigne: "Chez les enfants de 6 à 11 ans, ceux qui ont les plus grands pieds lisent souvent le mieux. Que faut-il en conclure ?",
+        reponses: [
+          { id: "a", texte: "Que de grands pieds aident à bien lire" },
+          { id: "b", texte: "Rien sur une cause : l'âge fait grandir les deux" },
+          { id: "c", texte: "Que c'est un pur hasard" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est la conclusion trop rapide. Chausser grand n'apprend pas à lire. Les deux montent ensemble parce qu'ils suivent l'âge : à 11 ans, on a de plus grands pieds et on lit mieux qu'à 6 ans.",
+          b: "Oui. La pointure et la lecture sont corrélées, mais aucune ne cause l'autre : une troisième quantité, l'âge, tire les deux. C'est le soleil des glaces et des coups de soleil.",
+          c: "Ce n'est pas un hasard : il y a bien une raison, mais elle ne vient ni des pieds ni de la lecture. Elle vient de l'âge : en grandissant, on chausse plus grand et on lit mieux.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Le piège. Sur la plage de l'atelier, passer de 4 h à 10 h de soleil fait vendre 150 glaces de plus et donne 12 coups de soleil de plus. Et 150 glaces de plus, sans changer le soleil ?",
+        attendu: 0,
+        unite: "coups de soleil",
+        reussi: "Oui : aucun. Sans soleil en plus, les coups de soleil ne bougent pas, même avec 150 glaces de plus. Les 12 coups de soleil venaient du soleil, qui faisait aussi vendre les glaces.",
+        rate: "Rejoue l'atelier avec la manette des glaces : quand on ne change que les glaces, les coups de soleil bougent-ils ?",
+        indices: {
+          "12": "12, c'est ce qu'ajoutait le soleil, qui faisait monter les deux à la fois. Ici, seules les glaces changent : rejoue l'atelier avec leur manette, et regarde les coups de soleil.",
+          "20": "20, c'est le nombre de coups de soleil avec 10 h de soleil. Ici, le soleil ne change pas : il reste à 4 h.",
+          "150": "150, ce sont les glaces vendues en plus. On demande les coups de soleil en plus.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Corrélées", texte: "Deux quantités qui montent ensemble sont corrélées : les ventes de glaces et les noyades, chaque été ; la pointure et la lecture, chez les enfants." },
+      { mot: "Une troisième qui tire les deux", texte: "Une corrélation ne prouve pas que l'une cause l'autre : une troisième quantité peut tirer les deux. L'été, c'est le soleil ; chez les enfants, c'est l'âge." },
+      { mot: "L'expérience qui prouve", texte: "Pour prouver une cause, il faut une expérience où l'on ne change qu'une seule chose, et regarder si l'autre bouge." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
   sondage9: {
     accroche: [
       "Tu lances une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51.",
       "Chacun a son résultat, et personne ne s'est trompé : c'est la fluctuation.",
       "Avec 10 000 lancers chacun, à quoi faut-il s'attendre ?",
     ],
-    figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Quarante échantillons de lancers d'une pièce, un point chacun, placé à sa fréquence de faces, et une bande colorée autour de 0,5. Une glissière choisit la taille des échantillons." }),
+    figure: auHasard({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Quarante échantillons de lancers d'une pièce, un point chacun, placé à sa fréquence de faces, et une bande colorée autour de 0,5. Une glissière choisit la taille des échantillons." }),
     pari: {
       reponses: [
         { id: "a", texte: "Des fréquences plus dispersées : plus de lancers, plus de hasard" },
@@ -659,17 +930,17 @@ export const ETAPES = {
     gestes: [
       {
         bouton: "Agrandir les échantillons",
-        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 10, alt: "Les quarante échantillons de dix lancers, très étalés autour de 0,5." }),
+        figure: auHasard({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 10, alt: "Les quarante échantillons de dix lancers, très étalés autour de 0,5." }),
         texte: "Chaque point est un échantillon : quarante personnes lancent chacune n fois la pièce. Fais grandir n : le nuage se resserre autour de 0,5. Avec 10 lancers, il s'étale de 0,2 à 0,9 ; avec 10 000, il tient dans un trait.",
       },
       {
         bouton: "La fourchette",
-        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Les échantillons de cent lancers et la fourchette de 0,4 à 0,6." }),
+        figure: auHasard({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, alt: "Les échantillons de cent lancers et la fourchette de 0,4 à 0,6." }),
         texte: "La bande colorée va de 0,5 − 1/√n à 0,5 + 1/√n. Pour 100 lancers, de 0,4 à 0,6 ; pour 10 000, de 0,49 à 0,51. Presque tous les points y tombent, environ 95 sur 100. Les rares qui en sortent sont en rouge.",
       },
       {
         bouton: "Relancer",
-        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 1000, reglages: [LA_SERIE, LA_PROPORTION], alt: "Les échantillons de mille lancers, avec deux réglages : la série (on relance tout) et ce qu'on compte (les faces d'une pièce, ou les six d'un dé)." }),
+        figure: auHasard({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 1000, reglages: [LA_SERIE, LA_PROPORTION], alt: "Les échantillons de mille lancers, avec deux réglages : la série (on relance tout) et ce qu'on compte (les faces d'une pièce, ou les six d'un dé)." }),
         texte: "Change de série : quarante autres personnes refont l'expérience. Les points bougent, la fourchette ne bouge pas : elle ne dépend que de n, même pour les six d'un dé. Pour diviser l'écart par 10, il faut 100 fois plus de lancers.",
       },
     ],
@@ -678,7 +949,7 @@ export const ETAPES = {
       {
         type: "atelier",
         consigne: "Choisis une taille d'échantillon qui serre la fourchette à 0,02 près, au plus.",
-        figure: auxEchantillons({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, objectif: { corps: "x", mode: "arreter", mesure: { cle: "demi", max: 0.02 } }, alt: "Les quarante échantillons et leur fourchette ; la glissière choisit leur taille, de 10 à 10 000 lancers." }),
+        figure: auHasard({ mode: "echantillons", proportion: 1, serie: 1 }, { depart: 100, objectif: { corps: "x", mode: "arreter", mesure: { cle: "demi", max: 0.02 } }, alt: "Les quarante échantillons et leur fourchette ; la glissière choisit leur taille, de 10 à 10 000 lancers." }),
         reussi: "Oui. 1/√n ≤ 0,02 demande au moins 2 500 lancers : à 2 000, 1/√2 000 ≈ 0,022, pas encore ; à 5 000, 1/√5 000 ≈ 0,014.",
         rate: "Fais grandir n et lis la deuxième ligne du compteur : le nombre après « ± » doit passer sous 0,02.",
       },
