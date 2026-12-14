@@ -40,7 +40,7 @@ describe("les lanternes des îles de l'océan", () => {
     const premiereVoisine = sources.indexOf("voisine"), dernierPont = sources.lastIndexOf("pont"), derniereRoute = sources.lastIndexOf("route");
     expect(sources.indexOf("pont")).toBeGreaterThan(derniereRoute);
     if (premiereVoisine >= 0) expect(premiereVoisine).toBeGreaterThan(dernierPont);
-    // Toutes les routes des six parcours sont des lanternes : aucune n'a été refusée.
+    // Toutes les routes des huit parcours sont des lanternes : aucune n'a été refusée.
     const routes = PARCOURS.flatMap((p) => p.routes);
     expect(LIENS_DEDUITS.filter((lien) => lien.source === "route")).toHaveLength(routes.length);
     const route = routes.find((r) => r.entre[0] === "chute11");
@@ -62,7 +62,7 @@ describe("les lanternes des îles de l'océan", () => {
   it("compte les lanternes", () => {
     const parSource = { route: 0, pont: 0, voisine: 0 };
     for (const lien of LIENS_DEDUITS) parSource[lien.source]++;
-    expect(parSource.route).toBe(49);   // 29 routes de seconde, 12 de 4e (14 décembre 2026), 8 de 3e (la nuit même)
+    expect(parSource.route).toBe(53);   // 29 routes de seconde, 12 de 4e (14 décembre 2026), 8 de 3e et 4 de 5e (la nuit même)
     expect(parSource.pont).toBeGreaterThanOrEqual(50);   // 56 des 92 ponts ont deux étapes sur deux îles différentes et libres
     expect(parSource.voisine).toBeLessThanOrEqual(12);
     expect(TOUS_LES_LIENS.length).toBe(LIENS.length + LIENS_DEDUITS.length);

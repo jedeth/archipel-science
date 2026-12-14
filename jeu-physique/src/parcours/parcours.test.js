@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
 import { LISTE } from "../notions/notions.js";
 import { ENTRAINEMENTS, AVEC_LE_REPERE } from "../portes/chapitres.js";
 import { ILE_DE } from "../carte/monde.js";
@@ -11,7 +11,7 @@ describe("les parcours", () => {
   });
 
   it("la seconde en maths : onze chapitres, quatre-vingt-une étapes sur seize îles, toutes les notions de seconde", () => {
-    expect(PARCOURS).toHaveLength(6);   // deux de seconde, deux de 4e (14 décembre 2026), deux de 3e (la nuit même)
+    expect(PARCOURS).toHaveLength(8);   // deux de seconde, deux de 4e (14 décembre 2026), deux de 3e et deux de 5e (la nuit même)
     expect(SECONDE_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(SECONDE_MATHS);
     expect(etapes).toHaveLength(81);   // 75, puis les six étapes neuves des talons, le 14 décembre 2026 (balance10, balance11, geants10, sondage10, robot13, tresor13)
@@ -69,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Six parcours, soixante-six chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e), chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(66);
+    // Huit parcours, quatre-vingt-cinq chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(85);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -88,6 +88,8 @@ describe("les parcours", () => {
     expect(QUATRIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(6);
     expect(TROISIEME_MATHS.routes).toHaveLength(4);
     expect(TROISIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(4);
+    expect(CINQUIEME_MATHS.routes).toHaveLength(2);
+    expect(CINQUIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(2);
   });
 
   it("les nombres des routes tombent juste", () => {
@@ -135,6 +137,13 @@ describe("les parcours", () => {
     expect(0.5 * 1000 * (100 / 3.6) ** 2).toBeCloseTo(385800, -2);  // à 100 km/h : environ 386 000 J
     expect(2000 * 180).toBe(360000);                     // la bouilloire : 360 000 J
     expect(2000 * 180 / 3.6e6).toBeCloseTo(0.1, 10);     // soit 0,1 kWh
+    // La 5e, la même nuit.
+    expect(20 - (-18)).toBe(38);                         // du congélateur à la pièce : 38 degrés
+    expect(33 * 10 * 1).toBe(330);                       // 33 cL = 330 cm³, 330 g d'eau
+    expect(6 / 20).toBeCloseTo(0.3, 10);                 // 6 km en 20 min : 0,3 km par minute
+    expect(6 / 20 * 60).toBeCloseTo(18, 10);             // soit 18 km/h
+    expect(12 / 40).toBeCloseTo(6 / 20, 10);             // 12 km en 40 min : le même coefficient
+    expect(30 * 150e6).toBe(4.5e9);                      // Neptune, 30 unités astronomiques : 4,5 milliards de km
   });
 });
 
@@ -248,6 +257,45 @@ describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
 
   it("un titre de chapitre de 3e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
     for (const parcours of [TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE]) for (const chapitre of parcours.chapitres) {
+      expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
+      expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
+    }
+  });
+});
+
+describe("les parcours de 5e (14 décembre 2026, la nuit)", () => {
+  // La colonne « 5e » des repères annuels de 2019 en maths, de l'outil de Bordeaux (2020) en
+  // physique-chimie. Aucune étape du lycée : la 5e consolide le cycle 3 et ouvre le cycle 4.
+  it("la 5e en maths : onze chapitres, quarante-six étapes sur treize îles, toutes du collège", () => {
+    expect(CINQUIEME_MATHS.classe).toBe("5e");
+    expect(CINQUIEME_MATHS.chapitres).toHaveLength(11);
+    const etapes = etapesDuParcours(CINQUIEME_MATHS);
+    expect(etapes).toHaveLength(46);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(13);
+    expect(notionsNonCouvertes(CINQUIEME_MATHS)).toEqual([]);
+    expect(trousDuParcours(CINQUIEME_MATHS)).toEqual([]);
+    for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(CINQUIEME_MATHS)).toHaveLength(48);
+    for (const n of notionsPromises(CINQUIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
+  });
+
+  it("la 5e en physique-chimie : huit chapitres, vingt-cinq étapes sur neuf îles, toutes du collège", () => {
+    expect(disciplinesDuParcours(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
+    expect(CINQUIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(8);
+    const etapes = etapesDuParcours(CINQUIEME_PHYSIQUE_CHIMIE);
+    expect(etapes).toHaveLength(25);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(9);
+    expect(notionsNonCouvertes(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual([]);
+    expect(trousDuParcours(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual([]);
+    for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(CINQUIEME_PHYSIQUE_CHIMIE)).toHaveLength(25);
+    for (const n of notionsPromises(CINQUIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
+  });
+
+  it("un titre de chapitre de 5e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
+    for (const parcours of [CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE]) for (const chapitre of parcours.chapitres) {
       expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
       expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
     }

@@ -20,7 +20,8 @@
   (quatrieme-maths.js) et en physique-chimie (quatrieme-physique-chimie.js). La carte range le
   collège par cycle (C4 couvre la 5e, la 4e et la 3e) : un parcours d'une année du collège écrit
   donc sa promesse lui-même, dans « notions » (notionsPromises). La même nuit, ceux de 3e
-  (troisieme-maths.js, troisieme-physique-chimie.js), sur le même modèle.
+  (troisieme-maths.js, troisieme-physique-chimie.js), puis ceux de 5e (cinquieme-maths.js,
+  cinquieme-physique-chimie.js), sur le même modèle.
 
     PARCOURS                    la liste des parcours ;
     etapesDuParcours(parcours)  ses étapes, dans l'ordre ;
@@ -43,8 +44,10 @@ import { QUATRIEME_MATHS } from "./quatrieme-maths.js";
 import { QUATRIEME_PHYSIQUE_CHIMIE } from "./quatrieme-physique-chimie.js";
 import { TROISIEME_MATHS } from "./troisieme-maths.js";
 import { TROISIEME_PHYSIQUE_CHIMIE } from "./troisieme-physique-chimie.js";
+import { CINQUIEME_MATHS } from "./cinquieme-maths.js";
+import { CINQUIEME_PHYSIQUE_CHIMIE } from "./cinquieme-physique-chimie.js";
 
-export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE];
+export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE];
 
 // L'île d'une étape, d'après son nom : « tresor11 » vient de « tresor », « m3 » de la mesure.
 // Les premières îles n'écrivent pas leur clé dans le nom de leurs étapes.
