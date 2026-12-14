@@ -130,6 +130,11 @@ une étiquette de robot8 tient dans son rond.
   réglerait toutes les fiches d'un coup ; ce n'est pas du contenu, Claude Code n'y a pas touché. —
   Jérôme.
 
+- `jouer_ocean.py` attend la carte en entrée, le jeu s'ouvre sur l'accueil : le script échoue dès
+  sa première vérification. Le réparer (ouvrir « Explorer ») ? — Jérôme ou Claude Code.
+- tri14 (collège) vient après tri13 (seconde) sur le sentier du « Grand tri » : l'inversion
+  convient-elle, ou faut-il renuméroter l'île ? — Jérôme.
+
 ## La reprise de l'après-midi (14/12, après la limite d'usage)
 
 La séance du matin s'est arrêtée sur la limite d'usage, cinq rédacteurs interrompus. À la reprise,
@@ -330,3 +335,39 @@ bout de son île, avec sa fiche à l'atelier et sa carte (lot 8, `lycee-8.js`).
   - carbone12 se joue dans le monde de l'atome, pas dans un constructeur de molécules : l'île des
     chaînes de carbone attend toujours son jeu propre (« un constructeur de molécules ») ;
   - pas d'« à refaire » pour circuit14 : une thermistance et un ohmmètre ne sont pas dans la maison.
+
+## Le collège entier, hors informatique (14/12, la nuit, après un changement de compte)
+
+Jérôme a changé de compte Claude au milieu du lot rouille1-4 et redit la consigne : finir le
+travail en cours, puis préparer les parcours, les îles et les cartes qui manquent **jusqu'à la
+seconde incluse** ; à la limite d'usage, attendre et reprendre. Huit commits, sans rédacteur :
+
+- `8a30a78` rouille1 à rouille4, compas11, plein8 (le lot interrompu, fini) ; `e43f85d` chou3 à
+  chou6 ; `15db4d2` boule2 à boule4 ; `8bf52b8` escaliers6, et un autre piège pour boule3 (il
+  redisait le nénuphar d'escaliers4) ; `86b0aca` pente1 et pente2 : « La pente » s'ouvre, première
+  île sans primaire hors informatique à se jouer ; `0e44407` robot6, robot7, tresor3.
+- `70724d9` tri14 « Pur ou mélangé ? » : une étape **neuve** (carte au lot 18, fiche), au bout du
+  « Grand tri », pour le dernier talon du cycle 4, `corps-pur-melange`. Il n'y a plus de talon au
+  collège ; 145 talons en tout.
+- Le collège est donc complet en maths et en physique-chimie : toutes ses étapes ont leur fiche,
+  sauf celles des îles de l'informatique, hors champ (34 étapes). 563 étapes, 333 cartes,
+  3 836 essais au vert ; chaque lot passe `jouer_moule.py`, le build et `notions controle`.
+- Nombres recalculés ou simulés par Claude Code : les intérêts de boule2 (1 744,94 € en 30 ans),
+  les mille pièces de boule3 (graine 2026), les comparaisons des deux tris de robot6 (pour mille
+  cartes, 250 218 contre 8 703 en moyenne), la tangente de pente2, les échanges du tri par
+  insertion (14).
+- Décisions de Claude Code, à relire par Jérôme :
+  - le résumé de pente1 disait que le compteur n'avait « jamais affiché 60 » : il y passe en
+    accélérant ; il ne s'y est « jamais arrêté » ;
+  - la carte de robot7 disait que personne n'avait « jamais joué » le niveau 256 de Pac-Man : des
+    joueurs l'ont atteint, personne ne l'a fini ; la phrase le dit (source et `cartes.js`) ;
+  - tri14 vient après tri13, de seconde : une inversion de niveau sur le sentier (un
+    avertissement, comme décidé le 11/12), plutôt que de renuméroter l'île ;
+  - la phrase de la carte de tri14 est au pince-sans-rire : les autres formes d'humour du collège
+    de l'île étaient prises (un essai l'exige) ;
+  - les essais qui prenaient robot6 pour « une étape du collège sans fiche » prennent cadenas2.
+- `jouer_ocean.py` échoue dès sa première vérification : le jeu s'ouvre sur l'accueil (« Ma
+  séance », « Explorer », « S'entraîner ») et le script attend la carte. C'est antérieur à ces
+  lots ; ses comptes sont tout de même à jour (333 cartes, 47 îles où l'on joue). À réparer.
+- Ensuite : les parcours de 3e et de 5e (auditer le programme contre la carte, créer ce qui
+  manque), puis la notion d'identité (calcul littéral de 4e), qui n'a pas d'étape.
