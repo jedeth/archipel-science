@@ -1,6 +1,6 @@
 # Le conférencier : le film d'un chapitre, prototype sur la seconde en maths — 14/12/2026
 
-**Statut :** prototype réalisé sur la branche locale `conferencier` (pas poussée, rien en ligne) ; les choix de conception restent proposés
+**Statut :** prototype réalisé sur la branche locale `conferencier` (pas poussée, rien en ligne) ; les quatre choix de conception décidés par Jérôme le 14/12
 **Participants :** Jérôme (demande), Claude Code (proposition, prototype)
 
 ## Le besoin
@@ -16,11 +16,12 @@ branche ».
 ## Ce qui est décidé
 
 - **Un prototype sur une branche, pas en ligne.** — Jérôme, le 14/12.
+- **Les quatre choix ci-dessous, après avoir vu le film par un tunnel** (« oui pour les quatre choix »). — Jérôme, le 14/12.
 
-## Ce qui est proposé (Claude Code), appliqué au prototype, à confirmer par Jérôme
+## Les choix de conception (proposés par Claude Code, décidés par Jérôme le 14/12)
 
-Jérôme n'a pas répondu aux quatre questions de la proposition. Le prototype suit les
-recommandations de Claude Code :
+Le prototype a d'abord suivi les recommandations de Claude Code, faute de réponse ; Jérôme les a
+validées toutes les quatre après avoir vu le film :
 
 1. **Le film raconte l'histoire seule** : l'anecdote du chapitre, les pastilles datées des cartes,
    les phrases des routes. Ni la règle ni la phrase drôle des cartes. **Pourquoi** : le conférencier
@@ -34,7 +35,8 @@ recommandations de Claude Code :
    second montage. **Pourquoi** : le film suit l'année de l'élève.
 4. **Le déplacement se lit en haut de l'écran** : les escales du chapitre, l'île où l'on est en
    couleur. Le bateau sur la carte de l'océan viendrait plus tard.
-5. **Du texte et des figures, pas de voix** : c'est la réponse proposée au § 6 du brief.
+5. **Du texte et des figures, pas de voix** pour l'instant : la réponse proposée au § 6 du brief,
+   comprise dans le quatrième choix.
 
 ## Ce que fait le prototype
 
@@ -63,10 +65,11 @@ recommandations de Claude Code :
 
 ## Questions ouvertes
 
-- **Les quatre choix ci-dessus** (histoire seule, textes de « Réviser », ordre du parcours, pas
-  encore de bateau), et la voix plus tard. — Jérôme.
 - **Pousser la branche, ouvrir la PR, mettre en ligne** : seulement sur demande. — Jérôme.
 
 ## Suite
 
-- Jérôme regarde le prototype (en local ou, s'il le demande, en ligne) et tranche les quatre choix.
+- Fait le 14/12 : Jérôme a vu le film par un tunnel SSH (serveur d'essai sur le port 4791 du
+  serveur, limité à 127.0.0.1, ouvert par `ssh -N -L 4791:127.0.0.1:4791 scw-zealous-molina`) et
+  validé les quatre choix.
+- Pousser la branche, ouvrir la PR, mettre en ligne : sur sa demande.

@@ -5,7 +5,9 @@
   Jérôme le 10 décembre 2026. Prototype du 14 décembre 2026, sur le parcours de la seconde en
   mathématiques. Le conférencier suit un chapitre d'île en île, dans l'ordre du parcours, et
   raconte l'histoire des idées qu'on y rencontre. Il ne pose aucune question et ne passe par
-  aucune IA : il ne lit que des textes déjà écrits dans le dépôt.
+  aucune IA : il ne lit que des textes déjà écrits dans le dépôt. Jérôme a vu le prototype et
+  validé ses quatre choix le 14 décembre 2026 : l'histoire seule, les textes de « Réviser » sauf
+  ceux « à vérifier », l'ordre du parcours, et pas encore de bateau sur l'océan ni de voix.
 
   CE QU'IL LIT, ET RIEN D'AUTRE
     - l'ouverture du chapitre : son anecdote « histoire » (src/parcours/) ;

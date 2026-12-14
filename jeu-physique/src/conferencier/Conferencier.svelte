@@ -8,8 +8,8 @@
 
       <Conferencier {film} auFermer={() => …} auSuivant={(cle) => …} />
 
-  Du texte et des figures, pas de voix : c'est la réponse proposée au § 6 du troisième brief,
-  à confirmer par Jérôme. Le recto des cartes est posé comme une image : l'intitulé du plan dit
+  Du texte et des figures, pas de voix : la réponse proposée au § 6 du troisième brief, que
+  Jérôme a validée le 14 décembre 2026 avec les trois autres choix (voir film.js). Le recto des cartes est posé comme une image : l'intitulé du plan dit
   ce qu'elle est.
 -->
 <script>
