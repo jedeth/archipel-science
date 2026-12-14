@@ -1,11 +1,10 @@
 /*
   ÎLE « LA DOUZAINE DU CHIMISTE » — LES LIGNES DE LA CARTE, SUITE
-  Pas d'étape du primaire : toutes les étapes, collège et lycée, sont en construction.
+  Pas d'étape du primaire : les étapes en construction (la première, du collège, se joue depuis
+  le 14 décembre 2026 : son résumé est passé dans douzaine.js).
   L'île est entrée sur la carte le 6 décembre 2026, avec sa carte du collège.
 */
 export const RESUMES = {
-  // Étape 1, « Compter en pesant »
-  douzaine1: "Un sac de mille vis à compter avant ce soir. Tu n'as pas le temps, mais tu as une balance. Comment savoir combien il y en a sans en compter une seule ? Le chimiste fait pareil avec ses atomes, qui sont bien plus petits que des vis.",
   // Étape 2, « Le paquet géant »
   douzaine2: "Le boulanger compte par douzaines, le chimiste par moles : un paquet de six cent mille milliards de milliards d'atomes. Pourquoi un nombre aussi énorme ? Que pèse une mole d'eau, et combien de temps mettrais-tu à boire une mole de gorgées ?",
   // Étape 3, « Le poids du paquet »

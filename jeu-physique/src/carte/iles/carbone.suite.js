@@ -1,11 +1,10 @@
 /*
   ÎLE « LES CHAÎNES DE CARBONE » — LES LIGNES DE LA CARTE, SUITE
-  Pas d'étape du primaire : toutes les étapes, collège et lycée, sont en construction.
+  Pas d'étape du primaire : les étapes en construction (la première, du collège, se joue depuis
+  le 14 décembre 2026 : son résumé est passé dans carbone.js).
   L'île est entrée sur la carte le 6 décembre 2026, avec sa carte du collège.
 */
 export const RESUMES = {
-  // Étape 1, « Quatre bras »
-  carbone1: "Des atomes aimantés sur la table : le carbone a quatre bras, l'hydrogène un seul, l'oxygène deux. Assemble-les sans laisser un bras libre. Combien de molécules différentes peux-tu faire avec un carbone ? Avec deux ?",
   // Étape 2, « Un, deux, trois, quatre »
   carbone2: "Un carbone : le méthane, le gaz de ville. Deux : l'éthane. Trois : le propane. Quatre : le butane du briquet. Que change une chaîne plus longue ? Trouve pourquoi le butane est liquide dans le briquet et gazeux dès qu'il sort.",
   // Étape 3, « Les mêmes pièces, un autre meuble »

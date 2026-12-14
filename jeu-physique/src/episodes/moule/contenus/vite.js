@@ -1,8 +1,11 @@
 /*
-  ÎLE « VITE OU JAMAIS » — LA FICHE DE L'ÉTAPE DU PRIMAIRE
-  ========================================================
-  Une étape, jouée par le moule (voir MOULE.md, à la racine du dépôt) :
-    vite1 « La course des comprimés » : comparer deux vitesses de réaction.
+  ÎLE « VITE OU JAMAIS » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ==========================================================================
+  Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+    vite1 « La course des comprimés » : comparer deux vitesses de réaction ;
+    vite2 « Chaud ou froid dans la main » : une réaction qui chauffe, une qui refroidit (collège,
+      écrite le 14 décembre 2026 parce qu'elle manquait au parcours de physique-chimie de la
+      seconde, chapitre « Les transformations chimiques »).
 
   Le fil de l'île : une course entre deux verres où un seul réglage change. Ici, c'est la
   température de l'eau. Le froid est en bleu, le chaud en rouge, d'un dessin à l'autre.
@@ -60,6 +63,41 @@ function loupe(x, elan) {
       return `<line class="t fin" x1="${gx - dx * elan}" y1="${gy - dy * elan}" x2="${gx}" y2="${gy}"/><circle class="e" cx="${gx}" cy="${gy}" r="3.5"/>`;
     }).join("");
 }
+
+
+// ---- Étape 2 (collège) : le gobelet qui chauffe, celui qui refroidit -------------------------
+// Un gobelet, autour de l'abscisse « x », rempli de « contenu » (une classe) jusqu'à y = 96.
+function gobelet(x, contenu) {
+  return `<polygon class="${contenu}" points="${x - 30.3},96 ${x - 26},150 ${x + 26},150 ${x + 30.3},96"/>`
+    + `<path class="t" d="M${x - 34} 60L${x - 26} 150H${x + 26}L${x + 34} 60"/>`;
+}
+// Des ondulations rouges au-dessus d'un gobelet qui chauffe ; un flocon bleu au-dessus de celui
+// qui refroidit (trois traits croisés).
+const chaleur = (x) => `<path class="t t-rouge epais" d="M${x - 14} 50c-6-8 6-14 0-22M${x + 2} 50c-6-8 6-14 0-22M${x + 18} 50c-6-8 6-14 0-22"/>`;
+const flocon = (x) => `<path class="t t-bleu epais" d="M${x} 22V50M${x - 12} 29L${x + 12} 43M${x - 12} 43L${x + 12} 29"/>`;
+const GOBELETS = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Deux gobelets. À gauche, du plâtre gâché avec de l'eau, et des ondulations rouges : il chauffe. À droite, du vinaigre qui mousse sur du bicarbonate, et un flocon bleu : il refroidit.",
+  svg: gobelet(85, "gris") + chaleur(85) + gobelet(215, "q") + bulles(215, [[-14, 104], [4, 110], [16, 102], [-4, 122]]) + flocon(215)
+    + '<text class="petit" x="85" y="172" text-anchor="middle">plâtre et eau</text><text class="petit" x="215" y="172" text-anchor="middle">vinaigre et bicarbonate</text>',
+};
+// Un thermomètre debout, autour de « x » : le tube, le réservoir, et la colonne rouge de hauteur
+// « niveau ». Une flèche à côté dit si elle monte ou si elle descend.
+function thermometre(x, niveau, monte) {
+  const fleche = monte
+    ? `<path class="t t-rouge epais" d="M${x + 26} 130V66"/><polygon class="rouge" points="${x + 26},54 ${x + 20},66 ${x + 32},66"/>`
+    : `<path class="t t-bleu epais" d="M${x + 26} 60V124"/><polygon class="bleu" points="${x + 26},136 ${x + 20},124 ${x + 32},124"/>`;
+  return `<rect class="c" x="${x - 6}" y="24" width="12" height="126" rx="6"/><rect class="rouge" x="${x - 3}" y="${150 - niveau}" width="6" height="${niveau}"/><circle class="rouge" cx="${x}" cy="156" r="10"/>`
+    + `<path class="t fin" d="M${x - 6} 50H${x - 1}M${x - 6} 75H${x - 1}M${x - 6} 100H${x - 1}M${x - 6} 125H${x - 1}"/>` + fleche;
+}
+const THERMOMETRES = {
+  type: "dessin",
+  vue: [300, 200],
+  alt: "Deux thermomètres. Dans le plâtre, la colonne rouge est haute, et une flèche rouge monte. Dans le vinaigre, la colonne est basse, et une flèche bleue descend.",
+  svg: thermometre(70, 92, true) + thermometre(200, 40, false)
+    + '<text x="80" y="188" text-anchor="middle">il monte</text><text x="210" y="188" text-anchor="middle">il descend</text>',
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -172,6 +210,97 @@ export const ETAPES = {
       { mot: "Une réaction", texte: "Dans l'eau, le comprimé ne fait pas que fondre : il se transforme et fabrique un gaz, celui des bulles. Une transformation comme celle-là s'appelle une réaction." },
       { mot: "La vitesse de réaction", texte: "Une réaction peut aller vite ou lentement. Plus elle va vite, moins elle dure. Pour comparer deux vitesses, on change un seul réglage et on chronomètre." },
       { mot: "L'effet de la température", texte: "Chauffer agite les grains de matière : les chocs sont plus nombreux et plus forts. Voilà pourquoi le même comprimé se dissout bien plus vite dans l'eau chaude." },
+    ],
+  },
+
+  // ---- Étape 2 (collège, seconde) : une réaction qui chauffe, une qui refroidit ----------------
+  vite2: {
+    accroche: [
+      "Tu tiens deux gobelets. Dans le premier, du plâtre gâché avec un peu d'eau ; dans le second, du vinaigre versé sur du bicarbonate.",
+      "Au bout de quelques minutes, le premier chauffe ta main ; le second, qui mousse, la refroidit. Personne n'a rien chauffé, ni sorti de glaçons.",
+      "D'où vient la chaleur du premier gobelet ?",
+    ],
+    figure: GOBELETS,
+    pari: {
+      reponses: [
+        { id: "a", texte: "De la réaction elle-même : elle libère de la chaleur" },
+        { id: "b", texte: "De ta main, que le plâtre garde au chaud" },
+        { id: "c", texte: "De l'eau, qui était tiède" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. En prenant, le plâtre réagit avec l'eau, et cette réaction libère de la chaleur : elle chauffe le gobelet, puis ta main. Dans le second gobelet, c'est l'inverse : la réaction prend de la chaleur au gobelet et à ta main.",
+        b: "Ta main tient les deux gobelets de la même façon, et le second refroidit : ce n'est pas elle qui chauffe le premier. La chaleur vient de la réaction : en prenant, le plâtre réagit avec l'eau et en libère.",
+        c: "L'eau était à la température de la pièce, comme le vinaigre du second gobelet, qui refroidit. La chaleur vient de la réaction : en prenant, le plâtre réagit avec l'eau et en libère.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mettre un thermomètre dans chaque gobelet",
+        figure: THERMOMETRES,
+        texte: "Dans le plâtre, le thermomètre monte ; dans le vinaigre, il descend. Une transformation qui libère de la chaleur est exothermique : la chaleur est un de ses produits. Une qui en prend est endothermique : la chaleur est un de ses ingrédients.",
+      },
+      {
+        bouton: "Ranger d'autres transformations",
+        figure: { type: "tableau", entetes: ["la transformation", "elle"], lignes: [["une bougie qui brûle", "chauffe"], ["le plâtre qui prend", "chauffe"], ["une chaufferette", "chauffe"], ["vinaigre + bicarbonate", "refroidit"], ["du sel dans l'eau", "refroidit, à peine"]], alt: "Un tableau. Une bougie qui brûle, le plâtre qui prend, une chaufferette : elles chauffent. Le vinaigre sur le bicarbonate refroidit ; le sel qui se dissout dans l'eau aussi, à peine." },
+        texte: "La bougie, le plâtre, la chaufferette qui rouille dans la poche libèrent de la chaleur. Le vinaigre sur le bicarbonate refroidit son verre ; le sel qui se dissout dans l'eau aussi, mais à peine : il faut un thermomètre pour le voir.",
+      },
+      {
+        bouton: "Ouvrir une chaufferette",
+        figure: null,
+        texte: "Une chaufferette du commerce contient de la poudre de fer : à l'air, elle rouille très vite, et cette réaction chauffe pendant des heures. Le froid des poches de froid instantané vient, lui, d'une transformation qui prend de la chaleur.",
+      },
+    ],
+    aRefaire: "Au-dessus de l'évier, avec un adulte, verse un fond de vinaigre dans un verre et tiens-le dans ta main. Ajoute deux cuillères de bicarbonate : ça mousse. Le verre refroidit-il ? Avec un thermomètre de cuisine, note la température avant, puis après.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Par exemple, le plâtre passe de 19 °C à 31 °C, et le vinaigre de 19 °C à 14 °C. À la fin, combien de degrés d'écart y a-t-il entre les deux gobelets ?",
+        attendu: 17,
+        unite: "°C",
+        reussi: "Oui : 31 − 14 = 17 °C. L'un a gagné 12 °C, l'autre en a perdu 5 : partis de la même température, ils s'écartent de 12 + 5 = 17 °C.",
+        rate: "Compare les deux températures de la fin : 31 °C d'un côté, 14 °C de l'autre.",
+        indices: {
+          "12": "12 °C, c'est ce qu'a gagné le plâtre. Le vinaigre, lui, a perdu 5 °C : l'écart, c'est 31 − 14.",
+          "5": "5 °C, c'est ce qu'a perdu le vinaigre. Le plâtre, lui, a gagné 12 °C : l'écart, c'est 31 − 14.",
+          "7": "Tu as fait 12 − 5. Mais l'un monte et l'autre descend : les écarts s'ajoutent. Compare 31 °C et 14 °C.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les transformations qui libèrent de la chaleur.",
+        elements: [
+          { id: "a", texte: "Une bougie qui brûle" },
+          { id: "b", texte: "Du vinaigre sur du bicarbonate" },
+          { id: "c", texte: "Le plâtre qui prend" },
+          { id: "d", texte: "Une chaufferette qui rouille" },
+          { id: "e", texte: "Une poche de froid instantané" },
+          { id: "f", texte: "Du sel qui se dissout dans l'eau" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui : la bougie, le plâtre et la chaufferette sont exothermiques. Le vinaigre sur le bicarbonate, la poche de froid et le sel dans l'eau prennent de la chaleur à ce qui les entoure.",
+        rate: "Cherche celles qui chauffent la main : la chaleur est un de leurs produits.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le gobelet du vinaigre refroidit ta main. La réaction fabrique-t-elle du froid ?",
+        reponses: [
+          { id: "a", texte: "Oui : elle produit du froid, qui se répand" },
+          { id: "b", texte: "Non : le vinaigre sortait du frigo" },
+          { id: "c", texte: "Non : elle prend de la chaleur au gobelet et à ta main" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le froid n'est pas une chose qu'on fabrique : un objet froid est un objet qui a perdu de la chaleur. La réaction prend de la chaleur au gobelet, qui en prend à ta main : c'est elle qui se refroidit.",
+          b: "Il était à la température de la pièce, comme l'eau du plâtre. La réaction prend de la chaleur au gobelet, qui en prend à ta main : le froid, c'est de la chaleur qui s'en va.",
+          c: "Oui. Le froid n'est pas une chose : la réaction prend de la chaleur au gobelet, qui en prend à ta main. La chaleur est un de ses ingrédients : elle est endothermique.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Exothermique", texte: "Une transformation qui libère de la chaleur : la bougie, le plâtre qui prend, la chaufferette. La chaleur est un de ses produits." },
+      { mot: "Endothermique", texte: "Une transformation qui prend de la chaleur à ce qui l'entoure : le vinaigre sur le bicarbonate. La chaleur est un de ses ingrédients." },
+      { mot: "Le froid", texte: "Ce n'est pas une chose qu'on fabrique : un objet froid est un objet qui a perdu de la chaleur." },
     ],
   },
 };

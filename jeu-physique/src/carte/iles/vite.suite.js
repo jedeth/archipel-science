@@ -1,10 +1,9 @@
 /*
   ÎLE « VITE OU JAMAIS » — LES LIGNES DE LA CARTE, SUITE
-  Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
+  Les étapes du collège et du lycée, encore en construction : seulement leur résumé (vite2 se joue
+  depuis le 14 décembre 2026 : son résumé est passé dans vite.js).
 */
 export const RESUMES = {
-  // Étape 2, « Chaud ou froid dans la main »
-  vite2: "Tu tiens deux gobelets. Dans le premier, un mélange se met à chauffer ta main. Dans le second, un autre mélange la refroidit. Personne n'a rien chauffé ni sorti de glaçons. D'où vient le chaud, où file-t-il dans l'autre ?",
   // Étape 3, « Le chrono de la réaction »
   vite3: "Un liquide coloré pâlit peu à peu dans son verre. Au début ça va vite, puis de moins en moins. Comment le montrer avec des nombres ? Lance le chrono, relève une mesure toutes les dix secondes, et trace la courbe.",
   // Étape 4, « La moitié du chemin »

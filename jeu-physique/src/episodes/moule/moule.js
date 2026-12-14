@@ -81,7 +81,10 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "tableau3", "rouille5", "tambour1", "tambour6",
   // 14 décembre 2026 : les étapes du collège qui manquaient au parcours de physique-chimie de la
   // seconde : tableau1, tableau2, tableau4, tableau5 et tableau6 (« Le grand tableau »).
-  "tableau1", "tableau2", "tableau4", "tableau5", "tableau6"];
+  "tableau1", "tableau2", "tableau4", "tableau5", "tableau6",
+  // Puis les trois autres : douzaine1 (« La douzaine du chimiste »), vite2 (« Vite ou jamais ») et
+  // carbone1 (« Les chaînes de carbone ») : le collège du parcours de seconde est complet.
+  "douzaine1", "vite2", "carbone1"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

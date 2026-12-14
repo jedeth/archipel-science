@@ -64,6 +64,10 @@ import { ETAPES as roue } from "../episodes/moule/contenus/roue.js";
 import { ETAPES as tableau } from "../episodes/moule/contenus/tableau.js";
 import { ETAPES as rouille } from "../episodes/moule/contenus/rouille.js";
 import { ETAPES as tambour } from "../episodes/moule/contenus/tambour.js";
+// « La douzaine du chimiste », « Les chaînes de carbone » (14 décembre 2026) : leurs premières
+// étapes, du collège, pour le parcours de physique-chimie de la seconde.
+import { ETAPES as douzaine } from "../episodes/moule/contenus/douzaine.js";
+import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
@@ -71,7 +75,7 @@ const FICHES = Object.assign({},
   plein, tresor, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
-  roue, tableau, rouille, tambour,
+  roue, tableau, rouille, tambour, douzaine, carbone,
 );
 
 /*
