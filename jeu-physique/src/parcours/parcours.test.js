@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, SIXIEME_MATHS, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
 import { LISTE } from "../notions/notions.js";
 import { ENTRAINEMENTS, AVEC_LE_REPERE } from "../portes/chapitres.js";
 import { ILE_DE } from "../carte/monde.js";
@@ -11,7 +11,7 @@ describe("les parcours", () => {
   });
 
   it("la seconde en maths : onze chapitres, quatre-vingt-une étapes sur seize îles, toutes les notions de seconde", () => {
-    expect(PARCOURS).toHaveLength(8);   // deux de seconde, deux de 4e (14 décembre 2026), deux de 3e et deux de 5e (la nuit même)
+    expect(PARCOURS).toHaveLength(9);   // deux de seconde, deux de 4e (14 décembre 2026), deux de 3e et deux de 5e (la nuit même), un de 6e (le 15 au matin)
     expect(SECONDE_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(SECONDE_MATHS);
     expect(etapes).toHaveLength(81);   // 75, puis les six étapes neuves des talons, le 14 décembre 2026 (balance10, balance11, geants10, sondage10, robot13, tresor13)
@@ -69,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Huit parcours, quatre-vingt-cinq chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e), chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(85);
+    // Neuf parcours, quatre-vingt-dix-sept chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e, 12 en 6e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(97);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -90,9 +90,14 @@ describe("les parcours", () => {
     expect(TROISIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(4);
     expect(CINQUIEME_MATHS.routes).toHaveLength(2);
     expect(CINQUIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(2);
+    expect(SIXIEME_MATHS.routes).toHaveLength(2);
   });
 
   it("les nombres des routes tombent juste", () => {
+    // La 6e (15 décembre 2026).
+    expect(28 * 3 / 4).toBe(21);                         // les trois quarts de 28 élèves
+    expect(3 / 4).toBe(75 / 100);                        // 3/4, c'est 75 %
+    expect([4 * 5, 5 * 5]).toEqual([20, 25]);            // le carré de 5 cases : 20 de tour, 25 d'aire
     expect(Math.sqrt(2 * 44 / 9.8)).toBeCloseTo(3, 1);   // une chute de 44 m dure 3 s
     expect(1 / 2).toBe(2 / 4);                           // deux pizzas, la même faim
     expect(0.5).toBe(1 / 2);                             // un demi s'écrit avec une virgule
@@ -296,6 +301,34 @@ describe("les parcours de 5e (14 décembre 2026, la nuit)", () => {
 
   it("un titre de chapitre de 5e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
     for (const parcours of [CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE]) for (const chapitre of parcours.chapitres) {
+      expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
+      expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
+    }
+  });
+});
+
+describe("le parcours de 6e (15 décembre 2026)", () => {
+  // Le programme du cycle 3 de 2025 (BO n° 16 du 17 avril 2025), partagé selon l'exemple de progression de
+  // l'académie de Bordeaux. Aucune étape du lycée : la 6e reprend le cycle 2 et finit le cycle 3, avec
+  // quelques notions du cycle 4 que le programme de 2025 avance en 6e.
+  it("la 6e en maths : douze chapitres, trente et une étapes sur treize îles, aucune du lycée", () => {
+    expect(SIXIEME_MATHS.classe).toBe("6e");
+    expect(SIXIEME_MATHS.chapitres).toHaveLength(12);
+    const etapes = etapesDuParcours(SIXIEME_MATHS);
+    expect(etapes).toHaveLength(31);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(13);
+    expect(notionsNonCouvertes(SIXIEME_MATHS)).toEqual([]);
+    expect(trousDuParcours(SIXIEME_MATHS)).toEqual([]);
+    for (const etape of etapes) expect(["C2", "C3", "C4"], etape).toContain(classeDeLEtape(etape));
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(SIXIEME_MATHS)).toHaveLength(35);
+    for (const n of notionsPromises(SIXIEME_MATHS)) expect(["C2", "C3", "C4"], n.cle).toContain(n.cycle);
+    // Ce que le programme de 2025 retire de la 6e n'y est pas : le coefficient, les formules d'aire du triangle et du disque.
+    for (const etape of ["recette2", "plein2", "plein4", "plein6"]) expect(etapes, etape).not.toContain(etape);
+  });
+
+  it("un titre de chapitre de 6e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
+    for (const chapitre of SIXIEME_MATHS.chapitres) {
       expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
       expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
     }

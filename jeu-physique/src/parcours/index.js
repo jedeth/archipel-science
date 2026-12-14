@@ -7,4 +7,5 @@ export { QUATRIEME_PHYSIQUE_CHIMIE } from "./quatrieme-physique-chimie.js";
 export { TROISIEME_MATHS } from "./troisieme-maths.js";
 export { TROISIEME_PHYSIQUE_CHIMIE } from "./troisieme-physique-chimie.js";
 export { CINQUIEME_MATHS } from "./cinquieme-maths.js";
+export { SIXIEME_MATHS } from "./sixieme-maths.js";
 export { CINQUIEME_PHYSIQUE_CHIMIE } from "./cinquieme-physique-chimie.js";
