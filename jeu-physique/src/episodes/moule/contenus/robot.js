@@ -1,12 +1,14 @@
 /*
-  ÎLE « LE ROBOT » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ====================================================
+  ÎLE « LE ROBOT » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ==================================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     robot1 « La tartine »               : écrire des ordres sans trou ;
     robot2 « Encore, encore, encore »   : faire répéter le robot ;
     robot3 « Si le mur, alors tourne »  : faire choisir le robot ;
     robot4 « La boîte à étiquette »     : ranger une valeur dans une variable ;
     robot5 « Devine mon nombre »        : chercher en coupant en deux.
+  Une étape du collège (14 décembre 2026), jouée par le moule avec des dessins seulement :
+    robot8  « Si… alors… »                 : l'implication, sa réciproque, le contre-exemple.
   Et deux étapes de la seconde (8 décembre 2026), jouées dans l'ATELIER DE LA LOGIQUE
   (src/ateliers/mondes/logique.js) :
     robot11 « Dedans ou dehors »           : les ensembles, « et », « ou », le complémentaire ;
@@ -148,6 +150,66 @@ function ensembles(donnee, { depart = 1, reglages, objectif, alt }) {
 const LA_ZONE = { cle: "zone", nom: "La zone" };
 // La même, ouverte sur « ni A ni B » (un réglage s'ouvre sur sa première valeur).
 const LA_ZONE_DEHORS = { cle: "zone", nom: "La zone", valeurs: [["ni A ni B", 3], ["A privé de B", 4], ["A ∩ B", 1], ["A ∪ B", 2]].map(([nom, valeur]) => ({ nom, valeur })) };
+
+// ---- Si… alors… (robot8, au collège, 14 décembre 2026) --------------------------------------
+// Des dessins seulement : le monde de la logique (robot11, robot12) est gelé.
+// Le jardin, ce matin : l'herbe, des flaques, et un nuage en pointillés, avec son point
+// d'interrogation (un texte ne grandit que par « transform » : la page fixe sa taille).
+const JARDIN = {
+  type: "dessin",
+  vue: [320, 184],
+  alt: "Un jardin, ce matin : l'herbe est trempée, avec des flaques. Au-dessus, un nuage dessiné en pointillés, et un grand point d'interrogation : a-t-il plu ?",
+  svg: `<path class="d" d="M112 78a16 16 0 0 1 14-24a24 24 0 0 1 44-8a20 20 0 0 1 34 16a14 14 0 0 1-2 28H116a12 12 0 0 1-4-12z"/>
+      <g transform="translate(160 80) scale(2)"><text class="gras" x="0" y="0" text-anchor="middle">?</text></g>
+      <rect class="vert" x="10" y="124" width="300" height="34" rx="4"/>
+      <ellipse class="eau" cx="104" cy="140" rx="48" ry="8"/>
+      <ellipse class="eau" cx="232" cy="144" rx="32" ry="6"/>
+      <circle class="eau" cx="40" cy="134" r="3"/><circle class="eau" cx="170" cy="150" r="3"/><circle class="eau" cx="284" cy="132" r="3"/>
+      <text class="gras" x="160" y="178" text-anchor="middle">ce matin, le sol est mouillé</text>`,
+};
+// Les deux ronds : « il pleut » tout entier dans « le sol est mouillé ». « arrose » : on dessine
+// aussi le jour où l'on arrose, dans le grand rond mais hors du petit (le contre-exemple).
+function pluieEtSol(arrose, alt) {
+  const arrosoir = arrose
+    ? `<rect class="gris" x="236" y="108" width="28" height="22" rx="4"/>
+      <path class="t" d="M264 114l16-12M242 108a9 9 0 0 1 16 0"/>
+      <path class="t t-bleu" d="M283 106l4 8M287 102l6 6"/>
+      <text class="petit gras" x="250" y="146" text-anchor="middle">on arrose</text>
+      <text class="petit gras rouge" x="250" y="160" text-anchor="middle">pas de pluie !</text>`
+    : "";
+  return {
+    type: "dessin",
+    vue: [320, 212],
+    alt,
+    svg: `<ellipse class="eau" cx="160" cy="110" rx="152" ry="96"/>
+      <text class="gras" x="160" y="36" text-anchor="middle">le sol est mouillé</text>
+      <ellipse class="c" cx="118" cy="124" rx="76" ry="54"/>
+      <text class="gras" x="118" y="108" text-anchor="middle">il pleut</text>
+      <path class="gris" d="M92 136a10 10 0 0 1 10-12a14 14 0 0 1 26-2a10 10 0 0 1 14 14z"/>
+      <path class="t t-bleu" d="M100 144l-3 7M114 144l-3 7M128 144l-3 7"/>
+      ${arrosoir}`,
+  };
+}
+// Les nombres pairs et les multiples de 6 (le raisonnement de robot8) : 6, 12, 18 dans le petit
+// rond, 2, 4, 8, 10 dans le grand seulement ; 4 en rouge, il fait tomber la réciproque. (Les
+// pairs et les multiples de 4, avec leur contre-exemple 6, sont à robot12 : on ne les reprend pas.)
+const PAIRS = {
+  type: "dessin",
+  vue: [320, 196],
+  alt: "Un grand rond, les nombres pairs, et dedans un petit rond, les multiples de 6 : 6, 12 et 18. Dans le grand rond mais hors du petit : 2, 4, 8 et 10. Le 4 est entouré de rouge.",
+  svg: `<ellipse class="q" cx="160" cy="102" rx="152" ry="88"/>
+      <text class="gras" x="160" y="34" text-anchor="middle">les nombres pairs</text>
+      <ellipse class="c" cx="122" cy="114" rx="78" ry="50"/>
+      <text class="gras" x="122" y="92" text-anchor="middle">les multiples de 6</text>
+      <text class="gras" x="88" y="128" text-anchor="middle">6</text>
+      <text class="gras" x="122" y="140" text-anchor="middle">12</text>
+      <text class="gras" x="156" y="128" text-anchor="middle">18</text>
+      <text class="gras" x="234" y="74" text-anchor="middle">2</text>
+      <circle class="t t-rouge" cx="264" cy="104" r="13"/>
+      <text class="gras rouge" x="264" y="109" text-anchor="middle">4</text>
+      <text class="gras" x="230" y="134" text-anchor="middle">8</text>
+      <text class="gras" x="256" y="160" text-anchor="middle">10</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -610,6 +672,96 @@ export const ETAPES = {
       { mot: "Couper en deux", texte: "Proposer le milieu, garder la bonne moitié, recommencer." },
       { mot: "Sept questions", texte: "Sept questions suffisent pour un nombre entre 1 et 100. Après chacune, il reste au plus 50 nombres, puis 25, 12, 6, 3, 1." },
       { mot: "Dichotomie", texte: "Le nom savant de cette façon de chercher : on coupe en deux, encore et encore." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  robot8: {
+    accroche: [
+      "« S'il pleut, alors le sol est mouillé. » C'est vrai : la pluie mouille tout ce qu'elle touche.",
+      "Ce matin, le sol du jardin est mouillé.",
+      "Peux-tu en conclure qu'il a plu ?",
+    ],
+    figure: JARDIN,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : la phrase dit que pluie et sol mouillé vont ensemble" },
+        { id: "b", texte: "Non : le sol peut être mouillé sans pluie, par un arrosoir" },
+        { id: "c", texte: "Non : la phrase « s'il pleut, le sol est mouillé » est fausse" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La phrase va dans un seul sens : de la pluie vers le sol mouillé. Elle ne dit rien du chemin inverse. Un arrosoir, la rosée ou un tuyau mouillent le sol sans pluie : le sol mouillé ne prouve pas qu'il a plu.",
+        b: "Gagné. « S'il pleut, alors le sol est mouillé » est vraie. Mais la phrase retournée, « si le sol est mouillé, alors il a plu », est fausse : un arrosoir suffit. Un seul exemple comme celui-là, et elle tombe.",
+        c: "La phrase est vraie : quand il pleut, le sol est mouillé. C'est la phrase retournée, « si le sol est mouillé, alors il a plu », qui est fausse : un arrosoir mouille le sol sans pluie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dessiner la phrase",
+        figure: pluieEtSol(false, "Un grand rond, le sol est mouillé, et tout entier dedans, un petit rond, il pleut, avec un nuage et des gouttes."),
+        texte: "Chaque jour de pluie est un jour où le sol est mouillé : le rond « il pleut » est tout entier dans le rond « le sol est mouillé ». « Si A, alors B » veut dire : tout ce qui est dans A est aussi dans B. Mais le grand rond déborde du petit.",
+      },
+      {
+        bouton: "Le contre-exemple",
+        figure: pluieEtSol(true, "Les mêmes ronds. Dans le grand, hors du petit : un arrosoir, on arrose, et il n'a pas plu."),
+        texte: "Dans le grand rond, hors du petit : le jour où l'on arrose. Le sol est mouillé, et il n'a pas plu. Ce seul cas fait tomber la réciproque, « si le sol est mouillé, alors il a plu » : c'est un contre-exemple. Un seul suffit.",
+      },
+      {
+        bouton: "Prouver que c'est vrai",
+        figure: PAIRS,
+        texte: "« Si un nombre est multiple de 6, alors il est pair. » Mille exemples ne le prouvent pas ; un raisonnement, si : 6 × k = 2 × (3 × k), c'est toujours un nombre pair. Sa réciproque, elle, tombe : 4 est pair, et pas multiple de 6.",
+      },
+    ],
+    aRefaire: "À table, chacun dit à son tour une phrase « si…, alors… » vraie. Les autres la retournent et cherchent un contre-exemple à la réciproque. Une phrase vraie dans les deux sens rapporte un point.",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Ces cinq phrases sont vraies. Coche celles dont la réciproque est vraie aussi.",
+        elements: [
+          { id: "a", texte: "Si un nombre entier finit par 0, alors il est multiple de 10." },
+          { id: "b", texte: "S'il pleut, alors le sol est mouillé." },
+          { id: "c", texte: "Si un triangle a un angle droit, alors il est rectangle." },
+          { id: "d", texte: "Si j'ai 15 ans, alors j'ai plus de 10 ans." },
+          { id: "e", texte: "Si un animal est un chat, alors c'est un mammifère." },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Finir par 0 et être multiple de 10, c'est la même chose ; avoir un angle droit et être rectangle aussi. Les autres réciproques tombent : un arrosoir, quelqu'un de 12 ans, un chien.",
+        rate: "Retourne chaque phrase : « si B, alors A ». Puis cherche un contre-exemple : un cas où B est vrai et A est faux.",
+      },
+      {
+        type: "nombre",
+        consigne: "La réciproque du dernier geste : « si un nombre est pair, alors il est multiple de 6 ». Combien de contre-exemples trouves-tu parmi les nombres entiers de 1 à 20 ?",
+        attendu: 7,
+        reussi: "Oui, 7 : 2, 4, 8, 10, 14, 16 et 20. Chacun est pair sans être multiple de 6. Un seul suffisait à faire tomber la phrase.",
+        rate: "Un contre-exemple doit être pair, la condition du « si », sans être multiple de 6, la conclusion.",
+        indices: {
+          "10": "Tu as compté tous les nombres pairs. Mais pour 6, 12 et 18, multiples de 6, la phrase marche : ce ne sont pas des contre-exemples.",
+          "17": "Tu as compté tous ceux qui ne sont pas multiples de 6, impairs compris. Un nombre impair ne contredit rien : la phrase ne parle que des nombres pairs.",
+          "3": "6, 12 et 18 sont ceux pour qui la phrase marche. Les contre-exemples sont les autres nombres pairs.",
+          "1": "Un seul suffit à faire tomber la phrase, c'est vrai. Mais combien y en a-t-il de 1 à 20 ?",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. « Si un nombre se termine par 5, alors il est impair. » Pour la démolir, Léo propose 8 : il ne se termine pas par 5, et il n'est pas impair. Est-ce un contre-exemple ?",
+        reponses: [
+          { id: "a", texte: "Oui : pour 8, les deux morceaux de la phrase sont faux" },
+          { id: "b", texte: "Non : la phrase ne parle que des nombres qui finissent par 5" },
+          { id: "c", texte: "Oui, et un seul suffit : la phrase tombe" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Un contre-exemple doit vérifier le « si » et contredire le « alors ». 8 ne se termine pas par 5 : la phrase ne dit rien sur lui. Et elle est vraie : un nombre qui finit par 5 est toujours impair.",
+          b: "Oui. Un contre-exemple devrait se terminer par 5 et être pair. Il n'en existe aucun : un nombre qui finit par 5 est impair. La phrase est vraie, et 8 ne la touche pas.",
+          c: "Un seul contre-exemple suffit, encore faut-il que c'en soit un : il doit se terminer par 5 et être pair. 8 ne se termine pas par 5 : la phrase ne parle pas de lui, et elle reste vraie.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La réciproque", texte: "La phrase retournée : « si B, alors A » est la réciproque de « si A, alors B ». Elle peut être fausse quand la phrase est vraie : il faut la vérifier à part." },
+      { mot: "Un contre-exemple", texte: "Un cas où A est vrai et B est faux. Un seul suffit à montrer que « si A, alors B » est fausse." },
+      { mot: "Démontrer", texte: "Montrer par un raisonnement qu'une phrase est vraie dans tous les cas. Des exemples, même nombreux, ne suffisent pas." },
     ],
   },
 

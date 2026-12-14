@@ -22,10 +22,11 @@ describe("les étapes en construction", () => {
     // Le 12 décembre, « Le tambour » (la seconde en physique-chimie) : une île de plus, sans rien à jouer.
     // Le 8 décembre 2026 (la vraie date), les deux premières étapes du lycée de « La boîte noire » se jouent,
     // et les sept autres le soir même : 180 + 7 ; puis sept étapes de seconde d'autres îles : 187 + 7 ;
-    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8.
+    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8 ; puis, le
+    // 14 décembre, six du collège, python2 à python6 et robot8 : 202 + 6.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(47);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(14);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(202);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(208);
   });
 
   it("sur « Les dés », les quatre étapes du primaire, les deux du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
@@ -71,11 +72,11 @@ describe("les étapes en construction", () => {
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 258 étapes à jouer sur 540 dessinées", () => {
+  it("le jeu compte 264 étapes à jouer sur 540 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(540);   // 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(258);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre)
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(264);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre), puis six du collège, python2 à python6 et robot8 (14 décembre)
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

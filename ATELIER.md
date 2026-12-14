@@ -432,6 +432,16 @@ essai les revoient à l'identique, et le réglage « série » ou « exécution 
 | `python` | `liste` (python7) | l'indice i, de 0 à len(classe) | `liste` (la classe, ou après `append('Farid')` ; `refaire`) | les cases numérotées à partir de 0 et une case fantôme ; la console tape classe[i] et répond le prénom, ou IndexError ; `existe` |
 | | `boucle` (python7) | les tours de `for prenom in classe:`, de 0 à len(classe) | `liste` | les cases visitées voilées, la console qui écrit les prénoms ; `ecrits`, `fini` |
 | | `de` (python12) | n, de 10 à 10 000 (`LANCERS`) | `execution` (1re, 2e, 3e) | le programme avec `randint(1, 6)` et `compte[face - 1] += 1`, six barres et le pointillé n ÷ 6 ; `six`, `ecart` (la plus grande distance d'une fréquence à 1/6, en points) |
+| | `condition` (python3, collège) | la vitesse, de 0 à 100 de 5 en 5 | `branches` (if, else ; if, elif, else) | le programme dans la console, True ou False au bout de chaque question (« pas posée » quand une question plus haut a déjà répondu True), la branche exécutée en jaune, les autres éteintes ; `sortie` (1 Freiner, 2 Garder, 3 Accélérer), `branche`, `questions` |
+| | `tortue` (python4, collège) | n, les tours de `for i in range(n):`, de 0 à 8 | `virage` (left(90), left(120), left(72), left(60)) | le programme entier (`from turtle import *`), les valeurs prises par i, la fenêtre de la tortue ; les traits refaits en tirets ; `fermee` (1 quand la tortue est revenue au départ, le nez dans le même sens) |
+
+Le 14 décembre 2026, deux modes du collège ont rejoint le monde du python, sans rien changer aux
+trois premiers : `condition` (python3) et `tortue` (python4). Les autres étapes du collège de l'île
+(python2, python5, python6) se jouent au moule avec des dessins de code (`contenus/python.js`) ;
+le piège de python3 (les questions dans l'ordre inverse) reste sur une feuille, l'atelier en
+donnerait la réponse. Leurs nombres sont ceux que python3 a affichés, et `python-college.test.js`
+les vérifie (la tortue, elle, a été rejouée par une tortue d'essai : le module turtle demande une
+fenêtre, que le serveur n'a pas).
 
 Les nombres que disent les fiches sont vérifiés par `mondes.test.js` : 179, 169 et 164 six sur
 1 000 lancers aux trois exécutions, aucun six sur 10 à la première, l'écart sous 1 point dès
@@ -469,7 +479,7 @@ objectif, et les deux phrases.
 | `src/episodes/moule/contenus/balance.js` | les cinq fiches-ateliers du collège de « La balance » (balance3 à 7) : `atelier()` |
 | `src/ateliers/mondes/fonctions.js`, `src/episodes/moule/contenus/boite.js` | le monde des fonctions et les neuf fiches du lycée de « La boîte noire » (boite1 à boite9, 8 décembre 2026) : `atelier()` |
 | `src/ateliers/mondes/reels.js`, `logique.js` | les mondes des réels et de la logique (8 décembre 2026) : zero8, zero9, racine9, recette9, robot11 et robot12 ; balance8 joue dans `balance.js`, mode `carre` |
-| `src/ateliers/mondes/repere.js`, `hasard.js`, `python.js` | les mondes du repère, du hasard et du python (9 décembre 2026) : tresor7, tresor11, tresor12, compas12, des11, sondage9, python7 et python12 ; `suiteAuHasard` est dans `commun.js` |
+| `src/ateliers/mondes/repere.js`, `hasard.js`, `python.js` | les mondes du repère, du hasard et du python (9 décembre 2026) : tresor7, tresor11, tresor12, compas12, des11, sondage9, python7 et python12 ; `suiteAuHasard` est dans `commun.js`. Le 14 décembre 2026, python3 et python4, du collège (modes `condition` et `tortue`, essais dans `python-college.test.js`) |
 | `node_modules/matter-js` | le moteur physique (matter.js 0.20, MIT, 85 Ko) |
 
 Pour les essais, l'élément racine de l'atelier porte `data-atelier`, écoute l'événement
