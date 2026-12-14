@@ -396,3 +396,60 @@ anecdote datée avec un nombre, refs, routes vérifiées par les essais) :
   angles alternes-internes et correspondants, les hauteurs ; en physique-chimie, les éclipses, les
   actions de contact et à distance, voir un objet (source primaire ou objet diffusant). La suite :
   les faire naître, comme l'effet de serre ; puis le parcours de 6e ; puis la notion d'identité.
+
+## La 5e complétée, les parcours de 6e, les derniers manques (14/12 la nuit, 15/12)
+
+Consigne de Jérôme, après un changement de compte : « préparer les parcours, les îles et les cartes
+manquantes jusqu'au programme de seconde inclus », et reprendre après chaque limite d'usage. Dix
+commits, sans rédacteur, chacun avec ses essais au vert, ses étapes jouées dans Chromium et ses
+cartes regardées en image :
+
+- `34a44fc` compas14 à compas16 (le parallélogramme, les angles des parallèles, les hauteurs) et
+  `d4e74d2` ciel13, pousser12, rayon15 (les éclipses, les actions de contact et à distance, les
+  sources et les objets diffusants) : les six manques nommés en tête des parcours de 5e (lots 20, 21).
+- `0e91d69` le parcours de 6e en maths, d'après le programme du cycle 3 de 2025 (BO n° 16 du
+  17 avril 2025), partagé selon l'exemple de progression de Bordeaux ; puis `9063a06` ses quatre
+  manques, parts9, parts10 (fraction-quotient, notion neuve), briques9, geants11 (lot 22) :
+  14 chapitres, 35 étapes, 40 notions promises.
+- `df8b4da` le parcours de 6e en physique-chimie, d'après l'ancien programme du cycle 3 (BO n° 31 de
+  2020, modifié en 2023), colonne « fin de sixième » : le nouveau (BO n° 24 du 11 juin 2026) n'arrive
+  en 6e qu'en 2027. Puis ses cinq manques, chacun avec sa notion neuve : `c4ceeb2` ciel14 (rotation
+  et révolution), tri15 (propriétés des matériaux), chou12 (pictogrammes de danger) ; `1c86422`
+  chaud16 (ressources en énergie), tambour8 (des signaux pour transmettre) (lots 23, 24) :
+  12 chapitres, 25 étapes, 23 notions promises.
+- `170a0c8` balance12 « Quel que soit le sac », la notion d'identité de 4e (notion neuve `identite`,
+  lot 25). L'île des parenthèses, où vit le calcul littéral, s'ouvre dans l'appli de la famille et ne
+  se joue pas par le moule : l'étape naît sur la balance, l'île des égalités.
+- `3b1d87e` l'audit des étapes sans carte. Dans les dix parcours, seules les étapes des six premières
+  îles (ressort, eau, mesure, vague, labo, parenthèses) n'ont pas de carte : elles n'en ont jamais eu.
+  Dans l'océan, jusqu'à la seconde et hors informatique, il restait robot10 et chute9 : robot10
+  « La recette nommée » reçoit sa carte (`lycee-9.js`), sans fiche, puisque sa notion se joue déjà
+  avec python5 ; chute9 « Le singe et le chasseur » est classée C4 par sa première notion, mais sa
+  source la range au lycée (la trajectoire parabolique, de terminale) : laissée.
+- `bd1c1d4` sondage11 « Des classes de même largeur » (notion neuve `histogramme`) et chou13 « Le
+  compte des ions » (notion neuve `ions-h-ho`), les deux manques encore nommés en tête des parcours
+  de 3e (lot 26).
+
+État à la fin : les dix parcours, de la 6e à la seconde, n'ont ni trou ni notion non couverte, et
+aucun en-tête ne nomme plus de manque. 582 étapes, 374 à jouer, 353 cartes (107 du primaire, 186 du
+collège, 60 du lycée), 965 notions dans `NOTIONS.md`, 3 888 essais au vert. Rien n'est poussé, rien
+n'est validé.
+
+Choix faits en route, à relire :
+
+- chaque étape neuve est au bout de son île ; quand l'île finissait au lycée (chaud16, tambour8,
+  balance12, sondage11, chou13), le sentier fait une inversion de niveau : un avertissement, comme
+  décidé le 11/12, plutôt que de renuméroter ;
+- les sentiers neufs ne font pas grandir leur île, sauf la balance (24 pixels de plus en hauteur) ;
+- la 6e en physique-chimie suit l'ancien programme du cycle 3, puisque c'est lui qui s'applique en
+  2026-2027 ; à refaire en 2027 avec le nouveau ;
+- les flèches sont interdites dans les textes des fiches : « H⁺ + HO⁻ donnent H₂O ».
+
+Questions laissées à Jérôme :
+
+- des cartes pour les six premières îles, dont les étapes sont dans les parcours sans carte ?
+- robot10 : une fiche (un mode « fonction » du monde du python), ou la laisser à python5 ? chute9 :
+  la jouer (il faudrait un tir dans l'atelier vu de côté, que seul le monde d'un astre connaît) ?
+- `jouer_ocean.py` reste cassé depuis l'accueil (ses comptes sont à jour : 353 cartes).
+- les parcours de maths de 5e, 4e et 3e suivent les repères de 2019 : à relire avec le nouveau
+  programme du cycle 4 (BO n° 10 du 5 mars 2026), qui entre en 5e à la rentrée 2026.
