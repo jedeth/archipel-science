@@ -1,6 +1,6 @@
 # Le conférencier : le film d'un chapitre, prototype sur la seconde en maths — 14/12/2026
 
-**Statut :** prototype réalisé sur la branche locale `conferencier` (pas poussée, rien en ligne) ; les quatre choix de conception décidés par Jérôme le 14/12
+**Statut :** prototype réalisé sur la branche `conferencier`, poussée le 14/12 (PR #63, rien en ligne) ; les quatre choix de conception décidés par Jérôme le 14/12
 **Participants :** Jérôme (demande), Claude Code (proposition, prototype)
 
 ## Le besoin
@@ -65,7 +65,8 @@ validées toutes les quatre après avoir vu le film :
 
 ## Questions ouvertes
 
-- **Pousser la branche, ouvrir la PR, mettre en ligne** : seulement sur demande. — Jérôme.
+- ~~Pousser la branche, ouvrir la PR~~ : fait le 14/12 sur sa demande (PR #63). **Fusionner, mettre
+  en ligne** : seulement sur demande. — Jérôme.
 
 ## Suite
 
@@ -74,3 +75,6 @@ validées toutes les quatre après avoir vu le film :
   validé les quatre choix. Le serveur d'essai est arrêté le même jour, à sa demande.
 - Prochaine étape annoncée par Jérôme le 14/12 : pousser la branche et ouvrir la PR (dans une
   séance neuve). La fusion et la mise en ligne restent à sa demande.
+- Fait le 14/12, sur « oui, pousse et ouvre la PR, arrête le serveur » : la branche `conferencier`
+  est poussée, **PR #63** ouverte (https://github.com/jedeth/archipel-science/pull/63) ; le serveur
+  d'essai était déjà arrêté (rien n'écoutait sur le port 4791).
