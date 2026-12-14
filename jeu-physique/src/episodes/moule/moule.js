@@ -88,7 +88,9 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // 14 décembre 2026 : l'île neuve « La maquette », l'espace (le thème du cycle 4 qui n'avait pas
   // d'île) : ses cinq étapes du collège, en dessins, films et tableaux. Sa première, maquette1,
   // est du primaire : sa carte la fait jouer.
-  "maquette2", "maquette3", "maquette4", "maquette5", "maquette6"];
+  "maquette2", "maquette3", "maquette4", "maquette5", "maquette6",
+  // Le même jour, les étapes du collège hors des parcours, qui complètent le collège : rouille1 à 4, compas11, plein8.
+  "rouille1", "rouille2", "rouille3", "rouille4", "compas11", "plein8"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

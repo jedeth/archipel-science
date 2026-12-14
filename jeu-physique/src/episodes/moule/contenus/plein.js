@@ -9,9 +9,11 @@
     plein5 « Empiler les étages »                 : calculer le volume d'un pavé ;
     plein6 « Changer de bouteille »               : relier les litres et les cubes.
 
-  Et deux étapes du collège (14 décembre 2026), pour le parcours de 4e :
+  Et trois étapes du collège (14 décembre 2026), deux pour le parcours de 4e :
     plein7 « Trois pour remplir »                 : le volume d'un cône ou d'une pyramide ;
     plein9 « Le géant ne tient pas debout »       : agrandir, les longueurs, les aires, les volumes.
+  Et, le même jour, hors des parcours (elle complète le collège) :
+    plein8 « La boule dans la boîte »             : le volume de la boule, l'aire de la sphère.
 
   Le fil de l'île : on mesure en remplissant. Un tour se déroule, une surface se pave de
   carreaux, un contenu se remplit de cubes. Les calculs viennent après, pour aller plus vite.
@@ -113,6 +115,35 @@ function silhouette(cx, h, classe) {
   const r = h / 8;
   return `<circle class="${classe}" cx="${cx}" cy="${n(160 - h + r)}" r="${n(r)}"/><rect class="${classe}" x="${n(cx - h / 8)}" y="${n(160 - h + 2.2 * r)}" width="${n(h / 4)}" height="${n(h - 2.2 * r)}" rx="${n(h / 16)}"/>`;
 }
+
+// ---- Étape 8 (collège, 14 décembre 2026) : la boule dans la boîte ----------------------------
+// La boîte (un cylindre aussi haut que large, de rayon 60, de y = 40 à y = 160) centrée en cx, la
+// boule qui y tient tout juste, et l'eau versée autour jusqu'à la fraction « niveau » de la hauteur.
+function bouleEnBoite(cx, niveau = 0) {
+  const haut = n(160 - 120 * niveau);
+  const eau = niveau > 0 ? `<path class="eau" d="M${cx - 60} ${haut}V160A60 12 0 0 0 ${cx + 60} 160V${haut}Z"/>` : "";
+  return `<path class="c" d="M${cx - 60} 40V160A60 12 0 0 0 ${cx + 60} 160V40Z"/>` + eau
+    + `<circle class="q" cx="${cx}" cy="100" r="60"/><ellipse class="t fin" cx="${cx}" cy="100" rx="60" ry="14"/>`
+    + `<ellipse class="t" cx="${cx}" cy="40" rx="60" ry="12"/>`;
+}
+const LA_BOULE_EN_BOITE = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Une boîte ronde, aussi haute que large, et une boule qui y tient tout juste : elle touche le fond, le couvercle et le tour.",
+  svg: bouleEnBoite(150) + '<text class="petit" x="180" y="94" text-anchor="middle">r</text><path class="d" d="M150 100H210"/>'
+    + '<text class="petit" x="150" y="186" text-anchor="middle">hauteur de la boîte : 2 r</text>',
+};
+// Le film du geste 1 : l'eau monte autour de la boule, en six fois.
+const LEGENDES_DE_L_EAU = ["la boîte et sa boule", "on verse de l'eau", "elle monte autour", "elle monte autour", "presque plein", "plein : 57 cm³ d'eau pour 170 cm³"];
+// L'aire de la sphère : la boule, et quatre disques de même rayon.
+const QUATRE_DISQUES = {
+  type: "dessin",
+  vue: [300, 170],
+  alt: "À gauche, une sphère de rayon r. À droite, quatre disques de même rayon, deux par deux : la peau de la sphère les couvrirait tout juste.",
+  svg: '<circle class="q" cx="64" cy="80" r="44"/><ellipse class="t fin" cx="64" cy="80" rx="44" ry="10"/><path class="d" d="M64 80H108"/><text class="petit" x="86" y="74" text-anchor="middle">r</text>'
+    + [[164, 40], [252, 40], [164, 124], [252, 124]].map(([x, y]) => `<circle class="p" cx="${x}" cy="${y}" r="38"/>`).join("")
+    + '<text class="gras" x="136" y="86" text-anchor="middle">=</text><text class="petit" x="64" y="146" text-anchor="middle">la sphère</text>',
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -939,6 +970,108 @@ export const ETAPES = {
       { mot: "Le volume d'un cône", texte: "Aire de la base × hauteur ÷ 3 : le tiers du cylindre de même base et de même hauteur. Trois cornets remplissent le verre." },
       { mot: "Le volume d'une pyramide", texte: "Aire de la base × hauteur ÷ 3 : le tiers du pavé droit de même base et de même hauteur." },
       { mot: "Le tiers des pointes", texte: "Toutes les formes qui se resserrent jusqu'à une pointe contiennent le tiers de leur boîte droite, que leur base soit ronde, carrée ou triangulaire." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 8 (collège, 14 décembre 2026) : le volume de la boule, l'aire de la sphère
+  plein8: {
+    accroche: [
+      "Une boule entre tout juste dans une boîte ronde, aussi haute que large.",
+      "On remplit d'eau le vide qu'elle laisse autour d'elle.",
+      "Quelle part de la boîte la boule occupe-t-elle ?",
+    ],
+    figure: LA_BOULE_EN_BOITE,
+    pari: {
+      reponses: [
+        { id: "a", texte: "La moitié" },
+        { id: "b", texte: "Les deux tiers" },
+        { id: "c", texte: "Les trois quarts" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Plus que ça : pour un rayon de 3 cm, la boîte contient 170 cm³ et la boule 113 cm³, les deux tiers. Elle touche la boîte tout autour : le vide n'est qu'un tiers.",
+        b: "Gagné. Pour un rayon de 3 cm : la boîte 170 cm³, la boule 113 cm³, l'eau du vide 57 cm³. La boule prend les deux tiers, le vide un tiers. Archimède l'a montré, il y a plus de 2 200 ans.",
+        c: "Un peu moins : pour un rayon de 3 cm, la boîte contient 170 cm³ et la boule 113 cm³, les deux tiers. Les trois quarts feraient 127 cm³.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser l'eau",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 3600,
+          images: [0, 0.2, 0.4, 0.6, 0.8, 1].map((niveau) => bouleEnBoite(150, niveau)),
+          legendes: LEGENDES_DE_L_EAU,
+          alt: "L'eau monte dans la boîte, autour de la boule, jusqu'au couvercle. Pour un rayon de 3 cm, il en faut 57 cm³ ; la boîte vide en contiendrait 170.",
+        },
+        texte: "Pour un rayon de 3 cm, la boîte vide contient π × 3² × 6 ≈ 170 cm³. Autour de la boule, il ne tient que 57 cm³ d'eau, un tiers : la boule prend les deux autres tiers, 113 cm³. Son volume : 4/3 × π × r³.",
+      },
+      {
+        bouton: "Le cône, la boule, le cylindre",
+        figure: {
+          type: "tableau",
+          entetes: ["le solide", "son volume", "pour r = 3 cm"],
+          lignes: [["le cône", "2/3 × π × r³", "57 cm³"], ["la boule", "4/3 × π × r³", "113 cm³"], ["le cylindre", "2 × π × r³", "170 cm³"]],
+          alt: "Un tableau, pour un même rayon r et une même hauteur 2r. Le cône : 2/3 × π × r³, 57 cm³ pour r = 3 cm. La boule : 4/3 × π × r³, 113 cm³. Le cylindre : 2 × π × r³, 170 cm³.",
+        },
+        texte: "Même rayon, même hauteur 2r : le cône vaut 1, la boule 2, le cylindre 3. Le vide autour de la boule a juste le volume du cône. Archimède en était si fier qu'il voulut ce dessin sur sa tombe.",
+      },
+      {
+        bouton: "L'aire de la sphère",
+        figure: QUATRE_DISQUES,
+        texte: "La sphère, la peau de la boule, a l'aire de quatre disques de même rayon : 4 × π × r². Épluche une orange : sa peau couvre à peu près quatre disques tracés à son rayon.",
+      },
+    ],
+    aRefaire: "Mesure le tour d'une balle de tennis avec une ficelle, puis la ficelle à la règle. Divise par 2 × 3,14 : c'est son rayon. Calcule son volume à la calculatrice, 4 ÷ 3 × 3,14 × r × r × r. Elle fait environ 21 cm de tour : trouves-tu un peu plus de 150 cm³ ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une boule a un rayon de 3 cm. Calcule son volume en cm³, arrondi à l'unité, avec π ≈ 3,14.",
+        attendu: 113,
+        tolerance: 1,
+        unite: "cm³",
+        reussi: "Oui : 4 ÷ 3 × 3,14 × 3 × 3 × 3 ≈ 113 cm³. Les deux tiers de la boîte de 170 cm³ où elle tient tout juste.",
+        rate: "Le volume de la boule : 4/3 × π × r³, avec r³ = 3 × 3 × 3 = 27.",
+        indices: {
+          "38": "Tu as pris r² = 9 au lieu de r³ = 27 : un volume se calcule avec trois longueurs.",
+          "339": "Tu as oublié de diviser par 3 : 4 × 3,14 × 27 ≈ 339, puis 339 ÷ 3 ≈ 113.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Un ballon a un rayon de 10 cm. Quelle est l'aire de sa sphère, en cm², avec π ≈ 3,14 ?",
+        attendu: 1256,
+        tolerance: 2,
+        unite: "cm²",
+        reussi: "Oui : 4 × 3,14 × 10 × 10 = 1 256 cm². Quatre disques de 314 cm² chacun.",
+        rate: "L'aire de la sphère : 4 × π × r², avec r² = 10 × 10 = 100.",
+        indices: {
+          "314": "314 cm², c'est un seul disque de rayon 10 cm. La sphère en vaut quatre.",
+          "125.6": "Tu as oublié le carré : 4 × 3,14 × 10 × 10, pas 4 × 3,14 × 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un ballon a un rayon deux fois plus grand qu'une balle. Son volume est…",
+        reponses: [
+          { id: "a", texte: "deux fois plus grand" },
+          { id: "b", texte: "quatre fois plus grand" },
+          { id: "c", texte: "huit fois plus grand" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le rayon double, mais il compte trois fois dans r³ : 2 × 2 × 2 = 8. Pour une balle de 3 cm de rayon, 113 cm³ ; pour un ballon de 6 cm, 905 cm³, huit fois plus.",
+          b: "Quatre fois, c'est pour l'aire, avec r² : 2 × 2. Le volume a r³ : 2 × 2 × 2 = 8 fois plus. 113 cm³ pour un rayon de 3 cm, 905 cm³ pour 6 cm.",
+          c: "Oui : r³ devient (2r)³ = 8 r³. Une balle de 3 cm de rayon, 113 cm³ ; un ballon de 6 cm, 905 cm³. Sa peau, elle, n'est que quatre fois plus grande.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La sphère et la boule", texte: "La sphère est la surface, comme la peau d'une orange ; la boule est le solide plein, l'orange entière." },
+      { mot: "Le volume de la boule", texte: "4/3 × π × r³ : les deux tiers du cylindre où elle tient tout juste." },
+      { mot: "L'aire de la sphère", texte: "4 × π × r² : l'aire de quatre disques de même rayon." },
     ],
   },
 

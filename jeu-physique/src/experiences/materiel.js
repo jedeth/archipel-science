@@ -121,6 +121,7 @@ export const MATERIEL = {
   compas8: { objets: ["papier-calque", "crayon", "regle", "compas"], adulte: false },
   compas9: { objets: ["feuille", "ciseaux", "crayon"], adulte: false },
   compas10: { objets: ["compas", "regle", "feuille", "crayon"], adulte: false },
+  compas11: { objets: ["feuille-a-carreaux", "crayon", "papier-calque"], adulte: false },
   compas12: { objets: ["lampe-de-poche", "crayon"], adulte: false, cadre: "le soir" },
   compas13: { objets: ["compas", "regle", "feuille", "crayon", "quelqu-un"], adulte: false, cadre: "contre une vitre, de jour" },
   des1: { objets: ["boutons", "sac-opaque"], adulte: false },
@@ -167,6 +168,7 @@ export const MATERIEL = {
   plein6: { objets: ["bouteille-un-litre", "saladier", "casserole"], adulte: false, cadre: "au-dessus de l'évier" },
   // Le collège (14 décembre 2026), pour le parcours de 4e.
   plein7: { objets: ["feuille", "ruban-adhesif", "ciseaux", "verre", "riz-ou-lentilles"], adulte: false, cadre: "au-dessus de l'évier" },
+  plein8: { objets: ["balle-de-tennis", "ficelle", "regle", "calculatrice"], adulte: false },
   maquette1: { objets: ["carton-fin", "regle", "crayon", "ciseaux", "colle"], adulte: false },
   maquette2: { objets: ["boite-a-chaussures", "feuille-a-carreaux", "crayon", "regle"], adulte: false },
   maquette3: { objets: ["boite-a-chaussures", "bouchon", "fil", "regle"], adulte: false },
@@ -231,6 +233,8 @@ export const MATERIEL = {
   robot12: { objets: ["deux-des", "quelqu-un", "feuille", "crayon"], adulte: false },
   roue1: { objets: ["compas", "regle", "crayon", "feuille", "calculatrice"], adulte: false },
   rouille5: { objets: [], adulte: false, cadre: "sans rien allumer" },
+  rouille3: { objets: ["citron", "clou-galvanise", "pieces-de-monnaie", "multimetre"], adulte: false },   // 14 décembre 2026
+  rouille4: { objets: ["clou", "verre", "sel", "huile"], adulte: false },
   sondage1: { objets: ["feuille", "crayon"], adulte: false, cadre: "dix personnes à interroger" },
   sondage2: { objets: ["pates-crues"], adulte: false },
   sondage3: { objets: ["crayons-de-longueurs-differentes"], adulte: false },

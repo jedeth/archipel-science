@@ -16,6 +16,8 @@
 
   Une étape du collège (14 décembre 2026), qui manquait au parcours de maths de seconde :
     compas10 « Le cercle voit tout »    : le triangle rectangle et son cercle, la médiane.
+  Et la suivante, le même jour, hors des parcours (elle complète le collège), en dessins :
+    compas11 « La photocopieuse »       : agrandir, réduire, les triangles semblables.
   Sa scène est un dessin ; ses gestes se jouent dans l'atelier du repère (le mode « cercle »).
 
   Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU REPÈRE (un quadrillage,
@@ -417,6 +419,34 @@ function dicteePiegee(alt) {
     + mot([190, 128], "BC = 4 cm", "gras", "start");
   return { type: "dessin", vue: [320, 180], alt, svg };
 }
+
+// ---- Étape 11 (collège, 14 décembre 2026) : la photocopieuse ------------------------------
+// Le triangle 3-4-5, la base [AB] de 5 cm en bas : 37° en A, 53° en B, l'angle droit en C.
+const ANGLE_EN_A = (Math.atan(3 / 4) * 180) / Math.PI;
+const ANGLE_EN_B = 90 - ANGLE_EN_A;
+// Le triangle posé de ax à bx sur y, ses trois angles écrits dehors (« angles » : en A, en B, en C).
+function triangleNomme(ax, bx, y, rayon, angles, base) {
+  const C = vers([ax, y], (bx - ax) * cos(ANGLE_EN_A), ANGLE_EN_A);
+  return triangle(ANGLE_EN_A, ANGLE_EN_B, { ax, bx, y, rayon })
+    + mot([ax + 8, y + 16], angles[0], "petit") + mot([bx - 8, y + 16], angles[1], "petit") + mot([C[0], C[1] - 8], angles[2], "petit")
+    + mot([dixieme((ax + bx) / 2), y + 16], base, "petit");
+}
+// Ton dessin, et sa photocopie à 200 % : deux fois plus grande, mêmes couleurs aux mêmes angles.
+function photocopie(angles, alt) {
+  const svg = triangleNomme(10, 110, 196, 12, angles, "5 cm") + triangleNomme(116, 316, 196, 22, angles, "10 cm")
+    + mot([60, 228], "ton dessin", "petit doux") + mot([216, 228], "la photocopie à 200 %", "petit doux");
+  return { type: "dessin", vue: [320, 236], alt, svg };
+}
+// La configuration de Thalès : le triangle ABC coupé par (MN), parallèle à (BC).
+const THALES = (() => {
+  const A = [160, 24], B = [40, 184], C = [290, 184], M = [100, 104], N = [225, 104];
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + secteur(A, 20, 233.13, 309.09, "rouge") + secteur(B, 20, 0, 53.13, "bleu") + secteur(M, 20, 0, 53.13, "bleu")
+    + secteur(C, 20, 129.09, 180, "vert") + secteur(N, 20, 129.09, 180, "vert") + trait(M, N, "t t-rouge epais")
+    + mot([160, 14], "A", "gras") + mot([28, 196], "B", "gras") + mot([302, 196], "C", "gras") + mot([86, 104], "M", "gras") + mot([240, 104], "N", "gras")
+    + mot([165, 206], "(MN) parallèle à (BC)", "petit doux");
+  return { type: "dessin", vue: [320, 214], alt: "Un grand triangle ABC, coupé par [MN] en rouge, parallèle à [BC], M sur [AB], N sur [AC]. L'angle en A, en rouge, est commun ; les angles en M et en B sont bleus, ceux en N et en C verts.", svg };
+})();
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1532,6 +1562,102 @@ export const ETAPES = {
       { mot: "Le triangle dans le demi-cercle", texte: "Si un côté d'un triangle est un diamètre de son cercle circonscrit, le triangle est rectangle au troisième sommet. Le cercle circonscrit passe par les trois sommets." },
       { mot: "La réciproque", texte: "Réciproquement, le cercle de diamètre l'hypoténuse d'un triangle rectangle passe par le sommet de l'angle droit. Sur la droite y = 3, l'angle n'était droit que sur le cercle." },
       { mot: "La médiane", texte: "La médiane issue de l'angle droit va de ce sommet au milieu de l'hypoténuse, le centre du cercle : elle vaut la moitié de l'hypoténuse. Pour AB = 10, OM = 5." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 11 (collège, 14 décembre 2026) : agrandir ou réduire, en gardant les angles
+  compas11: {
+    accroche: [
+      "Tu dessines un triangle et tu le passes à la photocopieuse, réglée sur 200 %.",
+      "Toutes les longueurs doublent : le côté de 5 cm en mesure 10.",
+      "Et les angles, que deviennent-ils ?",
+    ],
+    figure: photocopie(["?", "?", "?"], "Deux triangles de même forme. À gauche, ton dessin, une base de 5 cm ; à droite, sa photocopie à 200 %, une base de 10 cm. Leurs angles portent un point d'interrogation."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Ils doublent aussi" },
+        { id: "b", texte: "Ils ne changent pas" },
+        { id: "c", texte: "Ils changent tous, sauf l'angle droit" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Doublés, les trois angles feraient 360°, et plus un triangle. L'agrandissement allonge les côtés, mais garde leur écartement : 37°, 53° et 90° avant, les mêmes après.",
+        b: "Gagné. 37°, 53° et 90° sur ton dessin ; 37°, 53° et 90° sur la photocopie. Les côtés doublent tous ensemble et gardent leur écartement : même forme, en plus grand.",
+        c: "L'angle droit reste droit, et les deux autres gardent aussi leur mesure : 37° et 53°. Si un angle changeait, la photocopie n'aurait plus la même forme que ton dessin.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer les angles",
+        figure: photocopie(["37°", "53°", "90°"], "Les deux triangles, leurs angles mesurés : 37°, 53° et 90° sur l'un comme sur l'autre, de la même couleur."),
+        texte: "Au rapporteur : 37°, 53° et 90° sur ton dessin, les mêmes sur la photocopie. Les longueurs ont doublé, les angles sont restés. Deux figures de même forme, l'une agrandie ou réduite, sont dites semblables.",
+      },
+      {
+        bouton: "Comparer les longueurs",
+        figure: {
+          type: "tableau",
+          entetes: ["le côté", "ton dessin", "à 200 %", "à 50 %"],
+          lignes: [["[AB]", "5 cm", "10 cm", "2,5 cm"], ["[AC]", "4 cm", "8 cm", "2 cm"], ["[BC]", "3 cm", "6 cm", "1,5 cm"]],
+          alt: "Un tableau. [AB] : 5 cm, 10 cm à 200 %, 2,5 cm à 50 %. [AC] : 4 cm, 8 cm, 2 cm. [BC] : 3 cm, 6 cm, 1,5 cm.",
+        },
+        texte: "Chaque longueur est multipliée par le même nombre, le rapport : 2 à 200 %, 0,5 à 50 %. Les longueurs de la copie sont proportionnelles à celles du dessin. Plus grand que 1, c'est un agrandissement ; plus petit, une réduction.",
+      },
+      {
+        bouton: "Deux angles suffisent",
+        figure: THALES,
+        texte: "Coupe le triangle ABC par une droite parallèle à (BC). Le petit triangle AMN a l'angle A en commun avec ABC, et ses angles en M et en B sont égaux. Deux angles égaux suffisent : AMN est une réduction de ABC. C'est la configuration de Thalès.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, dessine un triangle dont les sommets sont sur des croisements. Recopie-le à côté en doublant chaque déplacement sur les carreaux. Décalque un angle du petit triangle sur du papier calque, et pose-le sur l'angle du grand : le recouvre-t-il ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un triangle a des côtés de 4 cm, 6 cm et 7 cm. On l'agrandit : le côté de 4 cm devient 10 cm. Combien mesure l'image du côté de 6 cm, en centimètres ?",
+        attendu: 15,
+        unite: "cm",
+        reussi: "Oui : le rapport est 10 ÷ 4 = 2,5, et 6 × 2,5 = 15 cm. Le côté de 7 cm devient 17,5 cm.",
+        rate: "Trouve d'abord le rapport : par combien a-t-on multiplié 4 pour obtenir 10 ? Puis multiplie 6 par ce nombre.",
+        indices: {
+          "12": "Tu as ajouté 6, comme 4 + 6 = 10. Mais un agrandissement multiplie : le rapport est 10 ÷ 4 = 2,5.",
+          "2.5": "2,5, c'est le rapport. Il reste à multiplier le côté de 6 cm par ce rapport.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche ce qu'un agrandissement de rapport 3 ne change pas.",
+        elements: [
+          { id: "a", texte: "Les angles" },
+          { id: "b", texte: "La forme de la figure" },
+          { id: "c", texte: "Deux côtés parallèles restent parallèles" },
+          { id: "d", texte: "Les longueurs des côtés" },
+          { id: "e", texte: "Le périmètre" },
+          { id: "f", texte: "L'aire" },
+        ],
+        bonnes: ["a", "b", "c"],
+        reussi: "Oui : les angles, la forme et le parallélisme restent. Les longueurs et le périmètre sont multipliés par 3, l'aire par 3 × 3 = 9.",
+        rate: "Un agrandissement multiplie toutes les longueurs par le même nombre. Cherche ce qui ne se mesure pas en centimètres.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On agrandit un carré de 2 cm de côté avec un rapport 3. Son aire est-elle multipliée par 3 ?",
+        reponses: [
+          { id: "a", texte: "Oui : tout est multiplié par 3" },
+          { id: "b", texte: "Non : par 9, la longueur et la largeur triplent" },
+          { id: "c", texte: "Non : par 6, deux côtés triplent" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les longueurs, oui : le côté passe de 2 à 6 cm. Mais l'aire passe de 2 × 2 = 4 cm² à 6 × 6 = 36 cm² : multipliée par 9. Une aire est une longueur fois une longueur, chacune triple.",
+          b: "Oui. Le côté passe de 2 à 6 cm, l'aire de 4 à 36 cm² : 3 × 3 = 9 fois plus. Le géant de l'île du plein le sait : ses os, des aires, ne suivent pas son poids.",
+          c: "Les deux côtés triplent, et l'aire est leur produit : 3 × 3 = 9, pas 3 + 3. Le carré de 2 cm (4 cm²) devient un carré de 6 cm (36 cm²).",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Agrandir, réduire", texte: "Multiplier toutes les longueurs par un même nombre, le rapport : plus grand que 1, on agrandit ; plus petit, on réduit." },
+      { mot: "Des figures semblables", texte: "Deux figures de même forme, l'une agrandie ou réduite : mêmes angles, longueurs proportionnelles." },
+      { mot: "Deux angles suffisent", texte: "Deux triangles qui ont deux angles égaux sont semblables : leurs côtés sont proportionnels, comme dans la configuration de Thalès." },
     ],
   },
 
