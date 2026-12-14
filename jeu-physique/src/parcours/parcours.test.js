@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { LISTE } from "../notions/notions.js";
+import { ENTRAINEMENTS, AVEC_LE_REPERE } from "../portes/chapitres.js";
 import { ILE_DE } from "../carte/monde.js";
 import { LIENS } from "../carte/monde.js";
 
@@ -9,7 +11,7 @@ describe("les parcours", () => {
   });
 
   it("la seconde en maths : onze chapitres, soixante-quinze étapes sur seize îles, toutes les notions de seconde", () => {
-    expect(PARCOURS).toHaveLength(2);
+    expect(PARCOURS).toHaveLength(4);   // deux de seconde, deux de 4e (14 décembre 2026)
     expect(SECONDE_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(SECONDE_MATHS);
     expect(etapes).toHaveLength(75);
@@ -67,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Deux parcours, vingt-quatre chapitres, chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(24);
+    // Quatre parcours, quarante-huit chapitres (11 + 13 en seconde, 14 + 10 en 4e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(48);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -82,6 +84,8 @@ describe("les parcours", () => {
     }
     expect(SECONDE_MATHS.routes).toHaveLength(13);
     expect(SECONDE_PHYSIQUE_CHIMIE.routes).toHaveLength(16);
+    expect(QUATRIEME_MATHS.routes).toHaveLength(6);
+    expect(QUATRIEME_PHYSIQUE_CHIMIE.routes).toHaveLength(6);
   });
 
   it("les nombres des routes tombent juste", () => {
@@ -100,6 +104,24 @@ describe("les parcours", () => {
     expect(2 ** 64 / 6.02e23).toBeLessThan(1 / 30000);   // No Man's Sky : trente mille fois moins qu'une mole
     expect(6 / 36).toBeCloseTo(1 / 6, 10);               // Catan : le 7, 6 chances sur 36
     expect(2 * 170 / 340).toBe(1);                       // l'écho de la falaise : 170 m aller, 170 m retour, une seconde
+    // La 4e : les routes du 14 décembre 2026.
+    expect(20 - (-18)).toBe(38);                         // du congélateur à la cuisine : 38 degrés
+    expect(293 - 255).toBe(38);                          // et le même écart en kelvins
+    expect(1.5 / (1 / 4)).toBe(6);                       // six verres d'un quart de litre dans 1,5 L
+    expect(120 * 0.25).toBe(30);                         // 30 g de sirop par verre
+    expect(299792.458 * 365.25 * 86400 / 1e12).toBeCloseTo(9.46, 2);   // une année-lumière : 9,46 × 10¹² km
+    expect(1.41 ** 2).toBeCloseTo(2, 1);                 // √2 ≈ 1,41 double l'aire du carré
+    expect(30 / 0.25).toBe(120);                         // 30 € à 0,25 € le kWh : 120 kWh
+    expect(84 / 120).toBe(7 / 10);                       // 84/120 = 7/10
+    expect(2 ** 2 * 3 * 7).toBe(84);
+    expect(2 ** 3 * 3 * 5).toBe(120);
+    expect(10 * 9.8).toBeCloseTo(98, 10);                // 10 kg pèsent 98 N sur Terre
+    expect(10 * 1.62).toBeCloseTo(16, 0);                // et environ 16 N sur la Lune
+    expect(340 * 2 / 2).toBe(340);                       // l'écho en 2 s : la falaise à 340 m
+    expect(900 * 10 ** 6).toBe(9 * 10 ** 8);             // 900 mégawatts
+    expect(Math.PI * 25 * 12 / 3).toBeCloseTo(314, 0);   // le cornet : 314 cm³
+    expect(Math.PI * 25 * 12 / 3 * 0.92).toBeCloseTo(289, 0);   // rempli d'huile : 289 g
+    expect(100 / 9.58).toBeCloseTo(10.4, 1);             // Usain Bolt : 10,4 m/s de moyenne
   });
 });
 
@@ -122,6 +144,55 @@ describe("les trous des parcours (les talons, 11/12/2026)", () => {
     for (const parcours of PARCOURS) {
       const nonCouvertes = new Set(notionsNonCouvertes(parcours));
       for (const trou of trousDuParcours(parcours)) expect(nonCouvertes.has(trou), trou).toBe(false);
+    }
+  });
+});
+
+describe("les parcours de 4e (14 décembre 2026)", () => {
+  // Une année du collège n'est pas un cycle de la carte des notions : le parcours écrit sa
+  // promesse lui-même (« notions »), d'après les repères annuels du programme.
+  it("la 4e en maths : quatorze chapitres, cinquante-quatre étapes du collège sur quinze îles, toutes les notions promises", () => {
+    expect(QUATRIEME_MATHS.classe).toBe("4e");
+    expect(QUATRIEME_MATHS.chapitres).toHaveLength(14);
+    const etapes = etapesDuParcours(QUATRIEME_MATHS);
+    expect(etapes).toHaveLength(54);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(15);
+    expect(notionsNonCouvertes(QUATRIEME_MATHS)).toEqual([]);
+    expect(trousDuParcours(QUATRIEME_MATHS)).toEqual([]);
+    // Jamais une étape du lycée : la classe de chacune est le cycle 3 ou le cycle 4.
+    for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    // La promesse : 45 notions, du cycle 3 ou du cycle 4, toutes sur la carte.
+    expect(notionsPromises(QUATRIEME_MATHS)).toHaveLength(45);
+    for (const n of notionsPromises(QUATRIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
+  });
+
+  it("la 4e en physique-chimie : dix chapitres, trente-trois étapes sur quinze îles, un seul trou, une seule étape du lycée", () => {
+    expect(disciplinesDuParcours(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
+    expect(QUATRIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(10);
+    const etapes = etapesDuParcours(QUATRIEME_PHYSIQUE_CHIMIE);
+    expect(etapes).toHaveLength(33);
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(15);
+    expect(notionsNonCouvertes(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual([]);
+    // Les tests du dioxygène, du dioxyde de carbone et de l'eau : un talon, donc un trou.
+    expect(trousDuParcours(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual(["tests-chimiques"]);
+    // Les lois des nœuds et des mailles, rangées en seconde, que le programme de 4e demande déjà.
+    expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["circuit12"]);
+    for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
+    expect(notionsPromises(QUATRIEME_PHYSIQUE_CHIMIE)).toHaveLength(31);
+  });
+
+  it("un titre de chapitre de 4e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {
+    for (const parcours of [QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE]) for (const chapitre of parcours.chapitres) {
+      expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
+      expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
+    }
+  });
+
+  it("la promesse d'un parcours de seconde reste celle de sa classe : rien n'a bougé", () => {
+    for (const parcours of [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE]) {
+      const disciplines = disciplinesDuParcours(parcours);
+      expect(notionsPromises(parcours).map((n) => n.cle)).toEqual(LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === "2de").map((n) => n.cle));
     }
   });
 });

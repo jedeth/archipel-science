@@ -16,14 +16,20 @@
   anecdote d'histoire des sciences datée qui porte un calcul ou une idée, et « refs », les univers
   de culture populaire en réserve pour ses cartes (voir seconde-physique-chimie.js, en tête).
 
+  Le 14 décembre, les deux premiers parcours du collège : la 4e en mathématiques
+  (quatrieme-maths.js) et en physique-chimie (quatrieme-physique-chimie.js). La carte range le
+  collège par cycle (C4 couvre la 5e, la 4e et la 3e) : un parcours d'une année du collège écrit
+  donc sa promesse lui-même, dans « notions » (notionsPromises).
+
     PARCOURS                    la liste des parcours ;
     etapesDuParcours(parcours)  ses étapes, dans l'ordre ;
     chapitreDeLEtape(parcours, etape)  le chapitre où une étape se joue, ou null ;
     classeDeLEtape(etape)       la classe que vise une étape : le cycle de sa notion principale ;
     disciplinesDuParcours(parcours)  ses disciplines : « disciplines » si le champ en réunit plusieurs, sinon le champ ;
-    notionsNonCouvertes(parcours)  les notions de sa classe et de ses disciplines qu'aucune étape ne touche,
-                                talons exceptés ;
-    trousDuParcours(parcours)   les talons de sa classe et de ses disciplines : les trous à combler ;
+    notionsPromises(parcours)   ce qu'il promet : sa liste « notions » s'il en a une, sinon les notions
+                                de sa classe et de ses disciplines ;
+    notionsNonCouvertes(parcours)  les notions promises qu'aucune étape ne touche, talons exceptés ;
+    trousDuParcours(parcours)   les talons promis : les trous à combler ;
     controlerLesParcours()      la liste des défauts, vide si tout va bien.
 
   Logique pure : rien ici ne touche à l'écran.
@@ -32,8 +38,10 @@ import { ETAPES } from "../notions/etapes.js";
 import { LISTE, NOTIONS } from "../notions/notions.js";
 import { SECONDE_MATHS } from "./seconde-maths.js";
 import { SECONDE_PHYSIQUE_CHIMIE } from "./seconde-physique-chimie.js";
+import { QUATRIEME_MATHS } from "./quatrieme-maths.js";
+import { QUATRIEME_PHYSIQUE_CHIMIE } from "./quatrieme-physique-chimie.js";
 
-export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE];
+export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE];
 
 // L'île d'une étape, d'après son nom : « tresor11 » vient de « tresor », « m3 » de la mesure.
 // Les premières îles n'écrivent pas leur clé dans le nom de leurs étapes.
@@ -61,26 +69,40 @@ export function disciplinesDuParcours(parcours) {
 }
 
 /*
+  Ce que le parcours promet. Une classe du lycée est un cycle de la carte des notions (« 2de ») :
+  son parcours promet toutes les notions de ce cycle et de ses disciplines. Une année du collège
+  n'en est pas un (C4 couvre la 5e, la 4e et la 3e) : son parcours écrit sa promesse dans
+  « notions », d'après les repères annuels du programme (14 décembre 2026).
+  Reçoit : un parcours. Renvoie : les notions promises, talons compris, dans l'ordre de la carte.
+*/
+export function notionsPromises(parcours) {
+  if (Array.isArray(parcours.notions)) {
+    const promises = new Set(parcours.notions);
+    return LISTE.filter((n) => promises.has(n.cle));
+  }
+  const disciplines = disciplinesDuParcours(parcours);
+  return LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === parcours.classe);
+}
+
+/*
   Les notions que le parcours promet et ne tient pas encore.
-  Reçoit : un parcours. Renvoie : les clés des notions de sa classe et de ses disciplines
-  qu'aucune étape du parcours ne touche. Les talons (src/notions/talons.js) n'en sont pas : ils
-  n'ont pas d'étape par définition, et la promesse « toute notion de seconde est jouée » les
-  excepte (décision de Jérôme du 11/12/2026). Ils sont listés à part par trousDuParcours.
+  Reçoit : un parcours. Renvoie : les clés des notions promises qu'aucune étape du parcours ne
+  touche. Les talons (src/notions/talons.js) n'en sont pas : ils n'ont pas d'étape par
+  définition, et la promesse « toute notion de seconde est jouée » les excepte (décision de
+  Jérôme du 11/12/2026). Ils sont listés à part par trousDuParcours.
 */
 export function notionsNonCouvertes(parcours) {
   const touchees = new Set(etapesDuParcours(parcours).flatMap((etape) => ETAPES[etape] ?? []));
-  const disciplines = disciplinesDuParcours(parcours);
-  return LISTE.filter((n) => !n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe && !touchees.has(n.cle)).map((n) => n.cle);
+  return notionsPromises(parcours).filter((n) => !n.talon && !touchees.has(n.cle)).map((n) => n.cle);
 }
 
 /*
   Les trous du parcours : ce que le programme demande et que la carte n'a pas encore de quoi
-  jouer. Reçoit : un parcours. Renvoie : les clés des talons de sa classe et de ses
-  disciplines, dans l'ordre de la carte. C'est la liste des étapes à imaginer un jour.
+  jouer. Reçoit : un parcours. Renvoie : les clés des talons promis, dans l'ordre de la carte.
+  C'est la liste des étapes à imaginer un jour.
 */
 export function trousDuParcours(parcours) {
-  const disciplines = disciplinesDuParcours(parcours);
-  return LISTE.filter((n) => n.talon && disciplines.includes(n.discipline) && n.cycle === parcours.classe).map((n) => n.cle);
+  return notionsPromises(parcours).filter((n) => n.talon).map((n) => n.cle);
 }
 
 // Les quatre univers que Jérôme a écartés le 5 décembre 2026 (journal § 9) : jamais dans une ref.
@@ -111,6 +133,9 @@ export function controlerLesParcours() {
       if (!vues.has(a) && !vues.has(b)) defauts.push(`${parcours.cle} : la route ${a} – ${b} ne part d'aucune étape du parcours`);
       if (typeof route.phrase !== "string" || route.phrase.length < 20 || route.phrase.length > 220) defauts.push(`${parcours.cle} : la phrase de la route ${a} – ${b} est trop courte ou trop longue`);
     }
+    // La promesse écrite à la main (les années du collège) : des notions de la carte, chacune une fois.
+    for (const cle of parcours.notions ?? []) if (!NOTIONS[cle]) defauts.push(`${parcours.cle} : la notion promise ${cle} n'est pas sur la carte des notions`);
+    if (parcours.notions && new Set(parcours.notions).size !== parcours.notions.length) defauts.push(`${parcours.cle} : une notion est promise deux fois`);
     for (const cle of notionsNonCouvertes(parcours)) defauts.push(`${parcours.cle} : la notion ${cle} (${parcours.classe}) n'est touchée par aucune étape du parcours`);
   }
   return defauts;
