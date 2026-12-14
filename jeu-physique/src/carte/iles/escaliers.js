@@ -13,6 +13,8 @@ export const RESUMES = {
   escaliers4: "Sur un étang pousse un nénuphar. Chaque jour, la surface qu'il couvre double. Le 30e jour, il couvre l'étang tout entier. Quel jour en couvrait-il seulement la moitié ?",
   // Étape 5, « Les lapins »
   escaliers5: "Un couple de jeunes lapins arrive dans un enclos. Après un mois, il a un couple de petits chaque mois, et les petits font pareil. On compte les couples : 1, 1, 2, 3, 5, 8. Combien le mois suivant ?",
+  // Étape 6, « Toujours le même zoom »
+  escaliers6: "Une photocopieuse réglée sur 150 %. Tu copies un dessin de 10 cm, puis tu copies la copie, puis la copie de la copie. La marche n'est plus la même à chaque fois. Qu'est-ce qui, alors, ne change jamais ?",
 };
 export const PICTOS = {
   // Quatre marches, et la place vide de la cinquième.
@@ -25,4 +27,6 @@ export const PICTOS = {
   escaliers4: '<circle class="p" cx="12" cy="13" r="8.5"/><path class="c" d="M12 13L21.5 9.5V15Z"/><circle class="c" cx="8" cy="10.5" r="2.4"/>',
   // Une tête de lapin : deux oreilles, deux yeux.
   escaliers5: '<ellipse class="p" cx="9" cy="6.8" rx="2" ry="5"/><ellipse class="p" cx="15" cy="6.8" rx="2" ry="5"/><circle class="p" cx="12" cy="15.5" r="6.5"/><circle class="e" cx="9.8" cy="14.6" r="1"/><circle class="e" cx="14.2" cy="14.6" r="1"/>',
+  // Une photocopieuse et sa feuille.
+  escaliers6: '<rect class="c" x="2" y="9" width="20" height="9" rx="1.5"/><rect class="p" x="6" y="3" width="12" height="6"/><rect class="c" x="5" y="18" width="14" height="3.5"/><path class="t" d="M5 13h14"/>',
 };

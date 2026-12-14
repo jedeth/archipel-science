@@ -153,6 +153,7 @@ export const MATERIEL = {
   escaliers3: { objets: ["feuille", "crayon"], adulte: false },
   escaliers4: { objets: ["feuille"], adulte: false },
   escaliers5: { objets: ["feuille", "crayon"], adulte: false },
+  escaliers6: { objets: ["feuille", "regle", "calculatrice"], adulte: false },   // 14 décembre 2026
   geants1: { objets: ["feuille", "riz-ou-lentilles"], adulte: false },
   geants2: { objets: ["calculatrice", "feuille", "crayon"], adulte: false },
   geants3: { objets: ["bande-de-papier", "crayon"], adulte: false },

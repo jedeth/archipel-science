@@ -1,12 +1,14 @@
 /*
-  ÎLE « LES ESCALIERS » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  =========================================================
+  ÎLE « LES ESCALIERS » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ======================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     escaliers1 « La suite logique »                : trouver la règle d'une suite ;
     escaliers2 « Toujours la même marche »         : reconnaître une suite arithmétique ;
     escaliers3 « L'écolier qui additionnait vite » : additionner les entiers de 1 à 100 ;
     escaliers4 « Le nénuphar »                     : sentir ce que veut dire doubler ;
     escaliers5 « Les lapins »                      : construire la suite de Fibonacci.
+  Puis une étape du collège (14 décembre 2026) :
+    escaliers6 « Toujours le même zoom »           : reconnaître une suite géométrique.
 
   Le fil de l'île : une suite est un escalier. Chaque nombre est une marche, haute comme
   lui, et l'on cherche comment on passe d'une marche à la suivante.
@@ -39,7 +41,7 @@ function escalier(valeurs, alt, { ecarts = [], fortes = [], noms = [], max = nul
     if (typeof valeur === "number") {
       const haut = arrondi(sol - valeur * unite);
       formes += `<rect class="${fortes.includes(rang) ? "p" : "q"}" x="${x}" y="${haut}" width="${largeur}" height="${arrondi(sol - haut)}"/>`;
-      textes += `<text class="gras" x="${milieu}" y="${sol + 17}" text-anchor="middle">${valeur}</text>`;
+      textes += `<text class="gras" x="${milieu}" y="${sol + 17}" text-anchor="middle">${String(valeur).replace(".", ",")}</text>`;   // la virgule, pour escaliers6 (22,5)
       if (ecarts[rang]) {
         const avant = arrondi(sol - valeurs[rang - 1] * unite);
         if (avant !== haut) formes += `<line class="t t-rouge epais" x1="${x}" y1="${avant}" x2="${x}" y2="${haut}"/>`;
@@ -559,6 +561,106 @@ export const ETAPES = {
       { mot: "Suite de Fibonacci", texte: "La suite 1, 1, 2, 3, 5, 8, 13, 21… Elle est née en 1202 d'un problème de lapins qui se multiplient." },
       { mot: "La somme des deux précédents", texte: "La règle de cette suite : chaque nombre s'obtient en additionnant les deux qui sont juste avant lui. 8 + 13 = 21." },
       { mot: "Même règle, autre départ", texte: "Avec la même règle et deux autres nombres pour commencer, on fabrique une suite différente : 2, 5, 7, 12, 19, 31…" },
+    ],
+  },
+  // ---- Étape 6 (collège, 14 décembre 2026) : la suite géométrique --------------------------------
+  // Les nombres : 10 cm à 150 %, puis 15 ; 22,5 ; 33,75 cm. Deux copies de suite : × 2,25. La feuille
+  // de 0,1 mm pliée n fois : 0,1 × 2ⁿ mm, soit 10,24 cm au 10e pli, 104,86 m au 20e, 107,4 km au 30e,
+  // 439 805 km au 42e (la Lune est à 384 400 km en moyenne). Le record, douze plis et 1 200 m de papier
+  // toilette, est celui de la carte.
+  escaliers6: {
+    accroche: [
+      "Une photocopieuse réglée sur 150 %. Tu copies un trait de 10 cm : la copie mesure 15 cm.",
+      "Puis tu copies la copie, puis la copie de la copie, toujours à 150 %.",
+      "De combien le trait grandit-il à chaque copie ?",
+    ],
+    figure: escalier([10, 15, null], "Deux marches et une inconnue : le trait de 10 cm, la copie de 15 cm, puis la copie de la copie, marquée d'un point d'interrogation.", { noms: ["le trait", "copie 1", "copie 2"], max: 33.75 }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "De plus en plus : chaque copie fait 1,5 fois la précédente" },
+        { id: "b", texte: "De 5 cm à chaque fois, comme la première" },
+        { id: "c", texte: "De moins en moins : la copie s'approche d'une limite" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. 150 %, c'est × 1,5 : 15 × 1,5 = 22,5 cm. Le trait gagne 7,5 cm cette fois, puis 11,25 cm à la copie suivante. La marche change, le zoom reste.",
+        b: "La machine ne sait pas qu'elle a ajouté 5 cm : elle agrandit ce qu'on lui donne, à 150 %. 15 × 1,5 = 22,5 cm : le trait gagne 7,5 cm, plus que 5.",
+        c: "La machine agrandit toujours de la même façon ce qu'on lui donne : 150 % de 15 cm, c'est 22,5 cm. Plus le trait est long, plus il gagne.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Copier trois fois",
+        figure: escalier([10, 15, 22.5, 33.75], "Quatre marches : 10, 15, 22,5 et 33,75 cm. Au-dessus des montées, en rouge : + 5, + 7,5, + 11,25.", { ecarts: ["", "+ 5", "+ 7,5", "+ 11,25"], noms: ["le trait", "copie 1", "copie 2", "copie 3"], max: 33.75 }),
+        texte: "10, puis 15, puis 22,5, puis 33,75 cm. La marche grandit : + 5, puis + 7,5, puis + 11,25. Ce n'est pas une suite arithmétique, comme à l'étape 2 : on n'ajoute pas toujours la même chose.",
+      },
+      {
+        bouton: "Chercher ce qui ne change pas",
+        figure: escalier([10, 15, 22.5, 33.75], "Les mêmes quatre marches. Au-dessus de chaque montée, en rouge, la même inscription : × 1,5.", { ecarts: ["", "× 1,5", "× 1,5", "× 1,5"], noms: ["le trait", "copie 1", "copie 2", "copie 3"], fortes: [1, 2, 3], max: 33.75 }),
+        texte: "À chaque copie, on multiplie par 1,5 : c'est toujours le même zoom. Une suite où l'on passe d'un terme au suivant en multipliant par le même nombre est une suite géométrique ; ce nombre, ici 1,5, est sa raison.",
+      },
+      {
+        bouton: "Plier une feuille",
+        figure: {
+          type: "tableau",
+          entetes: ["les plis", "l'épaisseur"],
+          lignes: [["0", "0,1 mm"], ["1", "0,2 mm"], ["2", "0,4 mm"], ["10", "10,24 cm"], ["20", "105 m"], ["30", "107 km"], ["42", "440 000 km"]],
+          surligner: [[6, 1]],
+          alt: "Un tableau. Une feuille de 0,1 mm. Un pli : 0,2 mm. Deux : 0,4 mm. Dix : 10,24 cm. Vingt : 105 m. Trente : 107 km. Quarante-deux : 440 000 km.",
+        },
+        texte: "Une feuille de 0,1 mm, pliée en deux : 0,2 mm, puis 0,4. Raison 2. Au 10e pli, 10 cm ; au 20e, 105 m ; au 42e, 440 000 km, au-delà de la Lune. Le record du monde est de douze plis, avec un rouleau de papier toilette de 1 200 m.",
+      },
+    ],
+    aRefaire: "Plie une feuille de papier en deux, puis encore en deux, autant de fois que tu peux. Combien de plis ? Mesure l'épaisseur à la règle, puis calcule 0,1 mm multiplié par 2 autant de fois que de plis. Les deux nombres se ressemblent-ils ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Laquelle de ces suites est géométrique ?",
+        reponses: [
+          { id: "a", texte: "2, 5, 8, 11, 14" },
+          { id: "b", texte: "1, 4, 9, 16, 25" },
+          { id: "c", texte: "3, 6, 12, 24, 48" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Ici, on ajoute 3 à chaque fois : la marche est toujours la même, c'est une suite arithmétique. Une suite géométrique multiplie toujours par le même nombre.",
+          b: "Ce sont les carrés : 1², 2², 3²… On passe de 4 à 9 en multipliant par 2,25, puis de 9 à 16 par environ 1,78 : pas toujours le même zoom.",
+          c: "Oui : on multiplie toujours par 2. 3, 6, 12, 24, 48 : une suite géométrique de raison 2.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Une suite géométrique commence à 3, et sa raison est 2. Quel est son 6e terme ?",
+        attendu: 96,
+        reussi: "Oui : 3, 6, 12, 24, 48, 96. Du 1er au 6e terme, cinq multiplications par 2 : 3 × 2⁵ = 96.",
+        rate: "Écris les termes un par un, en multipliant par 2 à chaque fois, jusqu'au sixième.",
+        indices: {
+          "13": "Tu as ajouté 2 à chaque fois. Dans une suite géométrique, on multiplie par la raison.",
+          "48": "C'est le 5e terme. Encore une fois × 2.",
+          "192": "Tu as compté un terme de trop : le 1er terme est 3, il n'y a que cinq multiplications jusqu'au 6e.",
+          "18": "3 × 6, c'est multiplier par le rang. Ici, on multiplie par 2 à chaque terme.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu fais deux copies de suite à 150 %. Par combien le trait de départ a-t-il été multiplié ?",
+        reponses: [
+          { id: "a", texte: "Par 3 : 150 % plus 150 %" },
+          { id: "b", texte: "Par 2,25 : 1,5 × 1,5" },
+          { id: "c", texte: "Par 2 : 150 % plus 50 %" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les zooms ne s'additionnent pas, ils se multiplient : la deuxième copie agrandit la première. 1,5 × 1,5 = 2,25 : 10 cm deviennent 22,5 cm, pas 30.",
+          b: "Oui. Deux zooms de suite se multiplient : 1,5 × 1,5 = 2,25. 10 cm deviennent 22,5 cm.",
+          c: "Les zooms se multiplient : la deuxième copie agrandit à 150 % la première, déjà agrandie. 1,5 × 1,5 = 2,25, donc 22,5 cm et non 20.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une suite géométrique", texte: "Une suite où l'on passe d'un terme au suivant en multipliant toujours par le même nombre : 3, 6, 12, 24. Toujours le même zoom." },
+      { mot: "La raison", texte: "Le nombre par lequel on multiplie : 2 pour 3, 6, 12, 24 ; 1,5 pour la photocopieuse à 150 %." },
+      { mot: "Le terme de rang n", texte: "Le premier terme multiplié n fois par la raison : uₙ = u₀ × qⁿ. Pour la feuille pliée n fois : 0,1 × 2ⁿ mm." },
     ],
   },
 };
