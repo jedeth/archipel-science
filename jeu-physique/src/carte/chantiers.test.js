@@ -28,7 +28,7 @@ describe("les étapes en construction", () => {
     // puis trois étapes neuves de 4e avec leur fiche (geants9, des12, compas13) : + 3 ; puis trois étapes neuves du collège avec leur fiche (tri12, ciel12, chaud14) : + 3.
     expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(47);
     expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(8);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(242);
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(244);
   });
 
   it("sur « Les dés », les quatre étapes du primaire, les trois du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
@@ -71,19 +71,19 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("deux îles ont un trou : « Pousser, tirer » saute la 4 et la 9 (lycée), « Le cœur de l'atome » joue la 1, la 2 et la 3", () => {
+  it("deux îles ont un trou : « Pousser, tirer » saute la 4 et la 9 (lycée), « Le cœur de l'atome » joue la 1, la 2, la 3, puis la 9 et la 10", () => {
     expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser2", "pousser3", "pousser5", "pousser6", "pousser7", "pousser8", "pousser10"]);
-    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur1", "coeur2", "coeur3"]);   // la 1 et la 3, du collège, depuis le 10 décembre 2026
+    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur1", "coeur2", "coeur3", "coeur9", "coeur10"]);   // la 1 et la 3, du collège, depuis le 10 décembre 2026 ; la 9 et la 10, de seconde, depuis le 14
     expect(estEnConstruction("pousser2")).toBe(false);
     expect(estEnConstruction("pousser4")).toBe(true);
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 298 étapes à jouer sur 546 dessinées", () => {
+  it("le jeu compte 300 étapes à jouer sur 546 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
     expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(546);   // 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14, puis tri12, ciel12 et chaud14 le même jour
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(298);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 (étapes neuves de 4e) le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(300);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 (étapes neuves de 4e) le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

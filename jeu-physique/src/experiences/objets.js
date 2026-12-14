@@ -148,6 +148,7 @@ export const OBJETS = {
   "jeu-de-cartes": ["un jeu de cartes", "jeux"],   // compas7 (14 décembre 2026)
   "vieux-cd": ["un vieux CD ou DVD", "jeux"],   // tableau6 (14 décembre 2026)
   "cure-dents": ["des cure-dents", "cuisine"],   // carbone1 (14 décembre 2026)
+  "dominos": ["des dominos", "jeux"],   // coeur9 (14 décembre 2026)
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

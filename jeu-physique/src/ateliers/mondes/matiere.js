@@ -35,11 +35,27 @@
                    s'échappe). Q = m × L. La glace fondue, l'eau se réchauffe (4,185 J par gramme et
                    par degré, comme dans « Le chaud et le froid »). Un graphique dit la température
                    en fonction de l'énergie : le palier, puis la pente.
+
+  Et deux modes pour « Le cœur de l'atome » en seconde (le même jour, coeur9 et coeur10), essayés
+  par matiere-noyaux.test.js :
+
+    fission      : les générations d'une réaction en chaîne, de 0 à 8. Au départ, 1 000 fissions ;
+                   chacune en relance en moyenne une autre (l'atelier dit « une »), deux, ou une sur
+                   deux. 1 000, puis 1 000 × relance à chaque génération : la réaction reste stable,
+                   s'emballe (256 000 fissions à la huitième génération), ou s'éteint (4) ;
+    fusion       : la température au cœur d'une étoile, de 1 à 30 millions de degrés, et la
+                   pression (énorme, comme au cœur du Soleil, ou faible). La glissière va de 1 à 30
+                   millions, par million. Deux noyaux d'hydrogène,
+                   chargés +, foncent l'un vers l'autre et se repoussent ; plus il fait chaud, plus ils
+                   s'approchent. À 15 millions de degrés, sous une pression énorme, ils se collent :
+                   un éclair. Sous une pression faible, ils se croisent sans se rencontrer. C'est un
+                   modèle : la carte dit « il faut 15 millions de degrés et une pression énorme », et
+                   l'atelier en fait un seuil net (dans le Soleil, la fusion est rare et lente, même là).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile", "palier"];
-const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"], palier: ["changement", "grammes"] };
+const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile", "palier", "fission", "fusion"];
+const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"], palier: ["changement", "grammes"], fission: ["relance"], fusion: ["serre"] };
 const DEFAUTS = {
   distillation: { melange: 0, volume: 100 },        // 0 de l'eau salée, 1 du vin à 12 % ; mL dans le ballon
   saturation: { solute: 1, eau: 20, max: 60 },      // 1 le sel, 2 le sucre ; °C ; g au plus
@@ -49,8 +65,10 @@ const DEFAUTS = {
   plaque: { sel: 1, lumiere: 0, jours: 6 },         // 1 d'uranium, 0 de cuisine ; 1 au soleil, 0 dans le noir ; jours au plus
   etoile: { etoile: 1 },                            // masses du Soleil (1 le Soleil, 20 une géante)
   palier: { changement: 1, grammes: 20 },           // 1 fondre la glace, 2 vaporiser l'eau ; g
+  fission: { relance: 1, generations: 8, depart: 1000 },   // fissions relancées par fission ; générations au plus ; fissions au départ
+  fusion: { serre: 1, max: 30, seuil: 15 },         // 1 une pression énorme, 0 faible ; millions de °C au plus ; millions de °C pour se coller
 };
-const BORNES = { melange: [0, 1], volume: [0.1, 200], solute: [1, 2], eau: [0, 100], max: [10, 500], ballon: [0, 1], poudre: [1, 20], dedans: [0, 1], jours: [1, 30], sel: [0, 1], lumiere: [0, 1], etoile: [0.5, 50], changement: [1, 2], grammes: [1, 100] };
+const BORNES = { melange: [0, 1], volume: [0.1, 200], solute: [1, 2], eau: [0, 100], max: [10, 500], ballon: [0, 1], poudre: [1, 20], dedans: [0, 1], jours: [1, 30], sel: [0, 1], lumiere: [0, 1], etoile: [0.5, 50], changement: [1, 2], grammes: [1, 100], relance: [0.1, 3], generations: [2, 12], depart: [1, 10000], serre: [0, 1], seuil: [1, 100] };
 const VALEURS = {
   melange: [{ nom: "de l'eau salée", valeur: 0 }, { nom: "du vin", valeur: 1 }],
   solute: [{ nom: "du sel", valeur: 1 }, { nom: "du sucre", valeur: 2 }],
@@ -64,9 +82,13 @@ const VALEURS = {
   // Le palier (chaud13) : le changement d'état, et ce qu'on chauffe.
   changement: [{ nom: "fondre", valeur: 1 }, { nom: "vaporiser", valeur: 2 }],
   grammes: [{ nom: "20 g", valeur: 20 }, { nom: "40 g", valeur: 40 }],
+  // Le cœur de l'atome en seconde (coeur9, coeur10) : combien de fissions chaque fission relance ; la pression.
+  relance: [{ nom: "une", valeur: 1 }, { nom: "deux", valeur: 2 }, { nom: "une sur deux", valeur: 0.5 }],
+  serre: [{ nom: "énorme", valeur: 1 }, { nom: "faible", valeur: 0 }],
 };
 const MESURABLES = { distillation: ["recueilli", "degre", "temperature"], saturation: ["depot", "dissous", "ajoute"], concentration: ["concentration", "masse"],
-  masse: ["balance", "gaz", "verse"], air: ["montee", "oxygene"], plaque: ["noirci"], etoile: ["temperature", "paliers"], palier: ["energie", "change", "temperature", "fini"] };
+  masse: ["balance", "gaz", "verse"], air: ["montee", "oxygene"], plaque: ["noirci"], etoile: ["temperature", "paliers"], palier: ["energie", "change", "temperature", "fini"],
+  fission: ["generation", "fissions", "total"], fusion: ["temperature", "fusion"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 // La distillation : 100 mL de vin, 12 mL d'alcool ; l'alcool bout à 78 °C, l'eau à 100 °C.
@@ -136,9 +158,36 @@ export function etatDuPalier(energie, grammes, changement) {
 }
 const energieDuPalier = (r, s) => Math.round(Math.min(1, Math.max(0, s)) * 100) * (CHANGEMENTS[r.changement] ?? CHANGEMENTS[1]).max / 100;
 
+// ---- La réaction en chaîne et la fusion (coeur9, coeur10) -------------------------------------
+// Les fissions de la génération g, et toutes celles depuis le départ (1 000 × relance^g, et leur somme).
+export const fissionsDeLaGeneration = (g, relance, depart = 1000) => depart * Math.pow(relance, g);
+export function fissionsEnTout(g, relance, depart = 1000) {
+  let total = 0;
+  for (let k = 0; k <= g; k++) total += fissionsDeLaGeneration(k, relance, depart);
+  return total;
+}
+// La fusion : les deux noyaux se collent quand il fait assez chaud ET qu'ils sont assez serrés.
+export const ilsSeCollent = (temperature, serre, seuil = 15) => temperature >= seuil - 1e-9 && serre > 0;
+// La température de la glissière, de 1 à 30 millions de degrés, par million.
+export const temperatureDeLaFusion = (r, s) => 1 + Math.round(Math.min(1, Math.max(0, s)) * (r.max - 1));
+// Leur plus petite distance, en pixels du dessin, quand ils se repoussent : 120 à froid, 24 au seuil.
+export const approcheDesNoyaux = (temperature, seuil = 15) => 24 + 96 * (1 - Math.min(1, temperature / seuil));
+
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s, etat = {}) {
+  if (mode === "fission") {
+    const generation = Math.round(Math.min(1, Math.max(0, s)) * r.generations), fissions = fissionsDeLaGeneration(generation, r.relance, r.depart), total = fissionsEnTout(generation, r.relance, r.depart);
+    const verdict = r.relance > 1 ? "ça s'emballe" : r.relance < 1 ? "ça s'éteint" : "stable : une relance une";
+    return { generation, fissions, total, jauge: null,
+      lignes: ["génération : " + generation, "fissions : " + nombre(Math.round(fissions)), "en tout : " + nombre(Math.round(total)), verdict] };
+  }
+  if (mode === "fusion") {
+    const temperature = temperatureDeLaFusion(r, s), fusion = ilsSeCollent(temperature, r.serre, r.seuil) ? 1 : 0;
+    const verdict = fusion ? "ils se collent : fusion !" : r.serre > 0 ? "ils se repoussent" : "trop peu serrés : ils se ratent";
+    return { temperature, fusion, jauge: null,
+      lignes: ["au cœur : " + nombre(temperature) + (temperature >= 2 ? " millions de °C" : " million de °C"), "pression : " + (r.serre > 0 ? "énorme" : "faible"), verdict] };
+  }
   if (mode === "palier") {
     const energie = energieDuPalier(r, s), c = CHANGEMENTS[r.changement] ?? CHANGEMENTS[1], { change, temperature, fini } = etatDuPalier(energie, r.grammes, r.changement);
     const lignes = ["énergie fournie : " + nombre(energie) + " J", c.quoi + " : " + nombre(change, change % 1 ? 1 : 0) + " g sur " + r.grammes, "température : " + nombre(temperature, r.changement === 2 ? 0 : 1) + " °C"];
@@ -198,6 +247,8 @@ function ajuster(r, mode, s) {
   if (mode === "air" || mode === "plaque") return auCran(s, r.jours * 2);
   if (mode === "etoile") return Math.min(s, plafondDeLEtoile(r.etoile));
   if (mode === "palier") return auCran(s, 100);
+  if (mode === "fission") return auCran(s, r.generations);
+  if (mode === "fusion") return auCran(s, r.max - 1);
   return s;
 }
 function etatDeDepart(r, mode) {
@@ -208,6 +259,8 @@ function etatDeDepart(r, mode) {
 function avancer(etat, dt, { r, mode, s }) {
   const h = dt / 1000;
   etat.temps = (etat.temps ?? 0) + h;
+  // La fusion : les deux noyaux font un aller-retour toutes les 2 secondes.
+  if (mode === "fusion") etat.phase = ((etat.phase ?? 0) + h / 2) % 1;
   if (mode === "distillation") pasDeDistillation(etat, s, r, h);
   if (mode === "masse") {
     // Le gaz se forme en une seconde environ ; ouvert, il s'échappe une demi-seconde plus tard.
@@ -430,8 +483,60 @@ function dessinerLePalier(ctx, g, m, o) {
   glissiere(ctx, g, o.s, [[0, fin[0]], [0.5, fin[1]], [1, fin[2]]], o.accent);
   texteAuHalo(ctx, o.nom ?? "l'énergie", 40, 236, { taille: 11, alignement: "left" });
 }
+// La réaction en chaîne : en haut, une fission (un neutron, l'uranium, deux morceaux et deux
+// neutrons) ; en bas, une barre par génération, à l'échelle de la plus haute déjà atteinte.
+function noyau(ctx, x, y, rayon, teinte, texte) {
+  ctx.save(); ctx.fillStyle = teinte; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(x, y, rayon, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (texte) texteAuHalo(ctx, texte, x, y + 4, { taille: 10, gras: true, halo: teinte });
+}
+function dessinerLaFission(ctx, g, m, o) {
+  const r = o.r;
+  noyau(ctx, 16, 92, 4, "#9aa3ad"); noyau(ctx, 52, 92, 16, "#e6c25c", "U");
+  ctx.save(); ctx.strokeStyle = ENCRE_DOUCE; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(22, 92); ctx.lineTo(33, 92); ctx.moveTo(74, 92); ctx.lineTo(92, 92); ctx.stroke();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.beginPath(); ctx.moveTo(98, 92); ctx.lineTo(90, 88); ctx.lineTo(90, 96); ctx.closePath(); ctx.fill(); ctx.restore();
+  noyau(ctx, 116, 82, 12, "#7fb2d6", "Xe"); noyau(ctx, 140, 102, 11, "#9bcf9a", "Sr");
+  noyau(ctx, 160, 78, 4, "#9aa3ad"); noyau(ctx, 166, 96, 4, "#9aa3ad");
+  // Les barres des générations.
+  const G = r.generations, x0 = 34, x1 = 290, bas = 208, haut = 134, larg = (x1 - x0) / (G + 1);
+  let plusHaute = 0;
+  for (let k = 0; k <= m.generation; k++) plusHaute = Math.max(plusHaute, fissionsDeLaGeneration(k, r.relance, r.depart));
+  for (let k = 0; k <= G; k++) {
+    const x = x0 + k * larg + 3, w = larg - 6;
+    ctx.save(); ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 1; ctx.strokeRect(x, haut, w, bas - haut);
+    if (k <= m.generation) { const h = (bas - haut) * fissionsDeLaGeneration(k, r.relance, r.depart) / plusHaute; ctx.fillStyle = k === m.generation ? o.accent : "#c9c3b5"; ctx.fillRect(x, bas - h, w, h); }
+    ctx.restore();
+    texteAuHalo(ctx, String(k), x + w / 2, bas + 12, { taille: 10, teinte: ENCRE_DOUCE });
+  }
+  texteAuHalo(ctx, "fissions, génération par génération", x0, haut - 8, { taille: 10, teinte: ENCRE_DOUCE, alignement: "left" });
+  glissiere(ctx, g, o.s, [[0, "0"], [0.5, String(G / 2)], [1, String(G)]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "les générations", 40, 238, { taille: 11, alignement: "left" });
+}
+// La fusion : le cœur de l'étoile, d'autant plus clair qu'il fait chaud ; deux noyaux + qui foncent
+// l'un vers l'autre. Ils rebroussent chemin à la distance d'approche, ou se collent dans un éclair.
+function dessinerLaFusion(ctx, g, m, o) {
+  const r = o.r, cy = 150, cx = 160, phase = o.etat.phase ?? 0;
+  const chaleur = Math.min(1, m.temperature / r.max);
+  ctx.save(); ctx.fillStyle = `rgb(${Math.round(40 + 190 * chaleur)}, ${Math.round(30 + 90 * chaleur)}, ${Math.round(40 + 20 * chaleur)})`; ctx.fillRect(0, 74, o.LARGEUR, 150); ctx.restore();
+  // L'aller (phase 0 à 0,5) et le retour (0,5 à 1) : de 130 pixels du centre jusqu'à l'approche.
+  const proche = m.fusion ? 0 : approcheDesNoyaux(m.temperature, r.seuil) / 2, aller = phase < 0.5 ? phase * 2 : 2 - phase * 2;
+  const d = 130 - (130 - proche) * Math.sin((aller * Math.PI) / 2);
+  const decale = r.serre > 0 ? 0 : 34;     // sous une pression faible, ils passent l'un au-dessus de l'autre
+  const colles = m.fusion && aller > 0.97;
+  if (colles) {
+    const halo = ctx.createRadialGradient(cx, cy, 4, cx, cy, 60); halo.addColorStop(0, "rgba(255, 250, 210, 1)"); halo.addColorStop(1, "rgba(255, 250, 210, 0)");
+    ctx.save(); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, 60, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+    noyau(ctx, cx, cy, 16, COULEURS.rouge, "+ +");
+  } else {
+    noyau(ctx, cx - d, cy - decale, 12, COULEURS.rouge, "+");
+    noyau(ctx, cx + d, cy + decale, 12, COULEURS.rouge, "+");
+  }
+  texteAuHalo(ctx, m.fusion ? "l'éclair : ils se collent" : "deux noyaux d'hydrogène, chargés +", cx, 212, { taille: 11, teinte: "#fff4dc", halo: "#3a2a20" });
+  glissiere(ctx, g, o.s, [[0, "1 M"], [(r.seuil - 1) / (r.max - 1), r.seuil + " M"], [1, r.max + " M °C"]], o.accent);
+  texteAuHalo(ctx, o.nom ?? "la chaleur", 40, 238, { taille: 11, alignement: "left" });
+}
 function dessiner(ctx, g, m, o) {
-  ({ palier: dessinerLePalier, distillation: dessinerLaDistillation, saturation: dessinerLaSaturation, concentration: dessinerLaConcentration, masse: dessinerLaBalance, air: dessinerLAir, plaque: dessinerLaPlaque, etoile: dessinerLEtoile })[o.mode](ctx, g, m, o);
+  ({ fission: dessinerLaFission, fusion: dessinerLaFusion, palier: dessinerLePalier, distillation: dessinerLaDistillation, saturation: dessinerLaSaturation, concentration: dessinerLaConcentration, masse: dessinerLaBalance, air: dessinerLAir, plaque: dessinerLaPlaque, etoile: dessinerLEtoile })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
 

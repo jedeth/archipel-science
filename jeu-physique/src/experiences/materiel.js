@@ -106,6 +106,8 @@ export const MATERIEL = {
   coeur1: { objets: ["papier-de-couleur", "objets-de-la-maison", "soleil"], adulte: false, cadre: "derrière une fenêtre au soleil" },
   coeur2: { objets: ["pieces-de-monnaie"], adulte: false },
   coeur3: { objets: ["riz-ou-lentilles"], adulte: false },
+  coeur9: { objets: ["dominos"], adulte: false },   // la seconde (14 décembre 2026)
+  coeur10: { objets: ["aimants-de-tableau"], adulte: false },
   compas1: { objets: ["compas", "feuille"], adulte: false },
   compas2: { objets: ["compas", "regle", "feuille"], adulte: false },
   compas3: { objets: ["feuille", "feuille-carree"], adulte: false },

@@ -1,7 +1,8 @@
 /*
   ÎLE « LE CŒUR DE L'ATOME » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du lycée, encore en construction : seulement leur résumé. Les deux du collège
-  (coeur1, coeur3) ont leur fiche depuis le 10 décembre 2026 : elles sont dans coeur.js.
+  (coeur1, coeur3) ont leur fiche depuis le 10 décembre 2026 : elles sont dans coeur.js, comme
+  coeur9 et coeur10, de la seconde, jouables depuis le 14 décembre 2026.
 */
 export const RESUMES = {
   // Étape 4, « Le noyau trop gros »
@@ -14,8 +15,4 @@ export const RESUMES = {
   coeur7: "Approche le compteur d'une source : il crépite comme la grêle. Recule d'un pas, puis glisse un écran devant. Que devient le crépitement ? Compte les tops chaque seconde, et cherche comment en recevoir le moins possible.",
   // Étape 8, « La masse qui manque »
   coeur8: "Pèse deux protons et deux neutrons, un par un. Pèse ensuite le noyau qu'ils forment une fois collés. Surprise : le noyau est plus léger que ses morceaux. Où est passée la masse qui manque ?",
-  // Étape 9, « Casser les gros »
-  coeur9: "Un neutron frappe un très gros noyau : il se casse en deux, et lâche à son tour deux ou trois neutrons. Autour, d'autres gros noyaux attendent. Que va-t-il se passer ? Règle le jeu pour que ça ne s'emballe pas.",
-  // Étape 10, « Coller les petits »
-  coeur10: "Deux petits noyaux se repoussent de toutes leurs forces, car ils portent la même charge. Au cœur du Soleil, ils finissent pourtant par se coller. Que faut-il pour les y forcer ? Chauffe, serre, et guette l'éclair.",
 };

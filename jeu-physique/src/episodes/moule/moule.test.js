@@ -22,8 +22,9 @@ describe("les étapes du moule", () => {
       "circuit12",
       "circuit13",
       "chute11",
-      "chaud13"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(236);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour
+      "chaud13",
+      "coeur9", "coeur10"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(238);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -70,7 +71,9 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("pousser10")).toBeNull();
     expect(etapeSuivante("coeur1").etape).toBe("coeur2");   // la 1 et la 3, du collège, depuis le 10 décembre 2026
     expect(etapeSuivante("coeur2").etape).toBe("coeur3");
-    expect(etapeSuivante("coeur3")).toBeNull();
+    expect(etapeSuivante("coeur3").etape).toBe("coeur9");   // coeur4 à coeur8, du lycée, sans fiche ; coeur9 et coeur10 (seconde) depuis le 14 décembre 2026
+    expect(etapeSuivante("coeur9").etape).toBe("coeur10");
+    expect(etapeSuivante("coeur10")).toBeNull();
     expect(etapeSuivante("air1").etape).toBe("air2");
     expect(etapeSuivante("inconnue")).toBeNull();
     // Sur « Les dés », les étapes 5 et 6 du collège ont leur fiche : la porte de la 4 y mène.
