@@ -1,7 +1,8 @@
 /*
   ÎLE « LE CIEL » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du lycée, encore en construction : seulement leur résumé. Les quatre du collège
-  se jouent depuis le 7 décembre 2026 : leurs résumés sont passés dans ciel.js.
+  se jouent depuis le 7 décembre 2026 : leurs résumés sont passés dans ciel.js. La douzième, du
+  collège, ajoutée avec sa fiche le 14 décembre, y est aussi.
 */
 export const RESUMES = {
   // Étape 9, « Les ovales »

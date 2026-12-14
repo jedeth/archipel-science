@@ -45,6 +45,10 @@ export const PHYSIQUE = [
   ["conservation-energie", "L'énergie se conserve : rien ne se perd", "energie", "1re", ["energie-mecanique"]],
   ["energie-ressort", "L'énergie d'un ressort : les deux jauges", "energie", "1re", ["loi-de-hooke", "conservation-energie"]],
   ["puissance", "La puissance : de l'énergie par seconde", "energie", "C4", ["grandeur-quotient"]],
+  ["formes-conversions-energie", "Les formes de l'énergie et leurs conversions : la chaîne d'énergie et son bilan", "energie", "C4", ["puissance", "energie-mecanique"]],
+  //   loi · 4e (cycle 4, BO 2020) « Identifier les différentes formes d'énergie », « Identifier un dispositif de
+  //   conversion d'énergie dont le fonctionnement s'accompagne d'une émission de dioxyde de carbone », « Établir un
+  //   bilan énergétique pour un système simple » ; l'étape chaud14, le 14/12/2026.
 
   // ---- Les oscillations et les ondes
   ["periode-oscillation", "La période d'une oscillation : le lustre de Pise", "ondes", "C4", ["duree"]],
@@ -87,6 +91,9 @@ export const PHYSIQUE = [
   ["gravitation-universelle", "La gravitation universelle : la pomme et la Lune", "gravitation", "C4", ["poids-masse"]],
   ["marees", "Les marées", "gravitation", "C4", ["gravitation-universelle"]],
   ["vitesse-lumiere-finie", "La lumière met du temps à venir : les lunes en retard", "gravitation", "C4", ["vitesse-positions"]],
+  ["annee-lumiere", "L'année-lumière : une distance, pas une durée", "gravitation", "C4", ["vitesse-de-la-lumiere", "ecriture-scientifique"]],
+  //   objet · 4e (cycle 4, BO 2020) « Utiliser l'unité année-lumière comme unité de distance » (Bordeaux 2020, 4e :
+  //   « du kilomètre à l'année-lumière ») ; l'étape ciel12, le 14/12/2026.
   ["orbites-ellipses", "Les orbites sont des ellipses", "gravitation", "Tle", ["gravitation-universelle", "coniques"]],
   ["troisieme-loi-kepler", "La troisième loi de Kepler : le carré et le cube", "gravitation", "Tle", ["orbites-ellipses", "regles-puissances"]],
   ["peser-un-astre", "Déduire une masse d'une orbite : peser la Terre", "gravitation", "Tle", ["troisieme-loi-kepler", "mouvement-circulaire"]],

@@ -9,7 +9,8 @@
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
   4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire), 528 depuis le 11 (la seconde en
   maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »), 540 depuis le 12 (la seconde en
-  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes), 543 depuis le 14 (trois
+  étapes neuves du collège pour le parcours de 4e : tri12, ciel12, chaud14). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -294,6 +295,7 @@ export const ETAPES = {
   ciel9: ["orbites-ellipses"],
   ciel10: ["troisieme-loi-kepler"],
   ciel11: ["peser-un-astre"],
+  ciel12: ["annee-lumiere", "vitesse-de-la-lumiere"],
 
   // ---- Le poids de l'air
   air1: ["pression-de-l-air"],
@@ -323,6 +325,7 @@ export const ETAPES = {
   chaud11: ["premier-principe", "irreversibilite"],
   chaud12: ["bilan-radiatif"],
   chaud13: ["energie-changement-d-etat", "paliers-changement-d-etat"],
+  chaud14: ["formes-conversions-energie", "combustion"],
 
   // ---- Le circuit
   circuit1: ["circuit-ferme"],
@@ -390,6 +393,7 @@ export const ETAPES = {
   tri9: ["concentration-en-masse"],
   tri10: ["conservation-de-la-masse"],
   tri11: ["composition-de-l-air"],
+  tri12: ["tests-chimiques", "composition-de-l-air"],
 
   // ---- Le cœur de l'atome
   coeur1: ["decouverte-radioactivite"],

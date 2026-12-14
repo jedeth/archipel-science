@@ -90,7 +90,7 @@ export const PAR_SORTE = {
     "niveau-sonore-decibels", "domaine-audible", "timbre-spectre", "frequence-hauteur",
     "chemin-optique", "polarisation", "laser",
     // ---- Physique : gravitation, fluides, thermique
-    "systeme-solaire-echelle", "masse-volumique", "viscosite", "nombre-de-reynolds",
+    "systeme-solaire-echelle", "annee-lumiere", "masse-volumique", "viscosite", "nombre-de-reynolds",
     "capacite-thermique", "pompe-a-chaleur", "diagramme-de-phases",
     // ---- Physique : électricité, magnétisme
     "intensite", "tension", "pile-deux-metaux", "condensateur", "champ-electrique",
@@ -247,7 +247,7 @@ export const PAR_SORTE = {
     "mouvement-circulaire", "inertie", "variation-vitesse-force", "deuxieme-loi-newton",
     "action-reaction", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
     "forces-d-inertie", "moindre-action", "theoreme-noether", "choc-transfert-energie",
-    "conservation-energie", "energie-ressort",
+    "conservation-energie", "energie-ressort", "formes-conversions-energie",
     // ---- Physique : ondes
     "isochronisme", "periode-masse-ressort", "pendule-longueur", "pendule-horloge",
     "oscillateurs-couples", "son-milieu", "son-vibration", "echo-sonar", "vitesse-du-son",
@@ -333,12 +333,12 @@ export const PAR_SORTE = {
     "suivi-cinetique", "activite-radioprotection", "decouverte-radioactivite", // la découverte de la radioactivité : une expérience historique
     "spectroscopie-infrarouge", "rmn", "spectrometrie-de-masse", "enquete-structurale",
     "diffraction-rayons-x", "irm", "courbes-courant-potentiel",
+    "tests-chimiques", // un talon de physique-chimie du lycée jusqu'au 14/12/2026 : il a reçu son étape (tri12)
     // ---- Informatique : le robot qui mesure, le serveur qu'on surveille
     "capteur-ultrasons", "odometrie", "supervision",
     // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
     // triangulation-meridien et age-de-la-terre : des expériences historiques (décision 1, en bas)
-    "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "tests-chimiques",
-    "conductimetrie",
+    "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "conductimetrie",
     // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
     "calorimetrie", "pouvoir-rotatoire",
   ],

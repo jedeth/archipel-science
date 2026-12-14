@@ -1,7 +1,8 @@
 /*
   ÎLE « LE CHAUD ET LE FROID » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du lycée, encore en construction : seulement leur résumé. Les quatre du collège
-  (chaud5 à chaud8) ont leur fiche depuis le 9 décembre 2026 : elles sont dans chaud.js.
+  (chaud5 à chaud8) ont leur fiche depuis le 9 décembre 2026 : elles sont dans chaud.js, comme
+  la quatorzième, du collège, ajoutée avec sa fiche le 14 décembre.
 */
 export const RESUMES = {
   // Étape 9, « Le fouet qui chauffe l'eau »

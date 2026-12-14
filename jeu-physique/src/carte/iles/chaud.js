@@ -19,6 +19,8 @@ export const RESUMES = {
   chaud7: "Zoome dans une goutte d'eau, encore et encore, jusqu'à voir ses grains minuscules. Ils ne tiennent pas en place. Chauffe la goutte et regarde-les faire. Que mesure donc un thermomètre, au fond ?",
   // Étape 8, « Le froid a un fond »
   chaud8: "Tu peux toujours chauffer plus : mille degrés, un million. Dans l'autre sens, refroidis, refroidis encore, et la matière se calme peu à peu. Peut-on descendre aussi bas qu'on veut ?",
+  // Étape 14, « Le téléphone qui chauffe » (collège, 14 décembre 2026)
+  chaud14: "Une heure de jeu sur ton téléphone : la batterie est passée de 100 % à 70 %, et il est tiède dans ta main, lui qui n'a rien d'un radiateur. Qu'est devenue l'énergie qui manque à la batterie ?",
 };
 
 export const PICTOS = {
@@ -38,4 +40,6 @@ export const PICTOS = {
   chaud7: '<rect class="c" x="2" y="4" width="20" height="16" rx="2"/><circle class="p" cx="7" cy="9" r="2"/><circle class="p" cx="15" cy="8" r="2"/><circle class="p" cx="11" cy="14" r="2"/><circle class="p" cx="18" cy="15" r="2"/><circle class="e" cx="6" cy="16" r="2"/>',
   // Un thermomètre, et le plancher en dessous.
   chaud8: '<rect class="c" x="8" y="2" width="5" height="14" rx="2.5"/><circle class="p" cx="10.5" cy="18" r="4"/><path class="t" d="M10.5 9v7"/><path class="t" d="M16 4h4M16 8h4M16 12h4"/><rect class="e" x="3" y="21.5" width="18" height="2"/>',
+  // Un téléphone, et la chaleur qui en sort.
+  chaud14: '<rect class="c" x="3" y="2" width="10" height="19" rx="2"/><rect class="p" x="4.5" y="4" width="7" height="13" rx="0.5"/><path class="t" d="M15.5 7q1.5 2 0 4q-1.5 2 0 4M19.5 7q1.5 2 0 4q-1.5 2 0 4"/>',
 };

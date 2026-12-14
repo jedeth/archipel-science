@@ -10,16 +10,16 @@ import { ETAPES } from "./contenus/zero.js";
 
 describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
-    expect(CARTES).toHaveLength(294);   // 106 du primaire, 155 du collège, 33 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13, le lot 5 le 9 décembre)
+    expect(CARTES).toHaveLength(297);   // 106 du primaire, 158 du collège, 33 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13, le lot 5 le 9 décembre ; tri12, ciel12 et chaud14, du collège, le 14)
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(72);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre)
+    expect(FICHES_DU_COLLEGE).toHaveLength(75);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre), puis tri12, ciel12 et chaud14, trois étapes neuves de 4e (14 décembre)
     // Le prototype du lycée (boite1, boite2), puis toute l'île le soir même (8 décembre 2026), puis
     // sept étapes de seconde d'autres îles : les réels, la balance, la logique ; puis, le 9 décembre,
     // les huit des cartes du lot 5 : le repère, le hasard, le python.
     expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
       "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(196);
+    expect(ETAPES_DU_MOULE).toHaveLength(199);   // 196, puis tri12, ciel12 et chaud14 (14 décembre 2026)
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -84,13 +84,15 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("chute5").etape).toBe("chute7");   // chute6 est du lycée
     expect(etapeSuivante("chute7")).toBeNull();    // chute8 aussi
     expect(etapeSuivante("ciel4").etape).toBe("ciel5");
-    expect(etapeSuivante("ciel8")).toBeNull();     // ciel9 est du lycée
+    expect(etapeSuivante("ciel8").etape).toBe("ciel12");   // ciel9 à ciel11 sont du lycée, sans fiche ; ciel12, du collège, se joue depuis le 14 décembre 2026
+    expect(etapeSuivante("ciel12")).toBeNull();
     expect(etapeSuivante("air5").etape).toBe("air6");
     expect(etapeSuivante("air10").etape).toBe("air11");
     expect(etapeSuivante("air11")).toBeNull();     // air12 est du lycée
     expect(etapeSuivante("chaud4").etape).toBe("chaud5");   // le collège du Chaud, depuis le 9 décembre 2026
     expect(etapeSuivante("chaud7").etape).toBe("chaud8");
-    expect(etapeSuivante("chaud8")).toBeNull();    // chaud9 est du lycée
+    expect(etapeSuivante("chaud8").etape).toBe("chaud14");   // chaud9 à chaud13 sont du lycée, sans fiche ; chaud14, du collège, depuis le 14 décembre 2026
+    expect(etapeSuivante("chaud14")).toBeNull();
     expect(etapeSuivante("circuit3").etape).toBe("circuit4");   // L'étincelle et Le rayon au collège, depuis le 10 décembre 2026
     expect(etapeSuivante("circuit9")).toBeNull();  // circuit10 est du lycée
     expect(etapeSuivante("aimant5").etape).toBe("aimant6");
@@ -98,7 +100,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("rayon5").etape).toBe("rayon6");
     expect(etapeSuivante("rayon8")).toBeNull();
     expect(etapeSuivante("tri6").etape).toBe("tri7");   // la matière au collège
-    expect(etapeSuivante("tri11")).toBeNull();
+    expect(etapeSuivante("tri11").etape).toBe("tri12");   // depuis le 14 décembre 2026
+    expect(etapeSuivante("tri12")).toBeNull();
     expect(etapeSuivante("parts5").etape).toBe("parts6");   // les Nombres au collège
     expect(etapeSuivante("zero4").etape).toBe("zero5");
     expect(etapeSuivante("racine8").etape).toBe("racine9");   // racine9, de seconde, depuis le 8 décembre 2026

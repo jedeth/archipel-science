@@ -53,7 +53,7 @@ describe("le dossier du testeur", () => {
     }
     expect(statSync(join(dossier, "banc.py")).mode & 0o111).not.toBe(0);
     for (const d of ["captures", "carnets", "rapports"]) expect(statSync(join(dossier, d)).isDirectory()).toBe(true);
-    expect(plan.lignes.join("\n")).toContain("276 notions");
+    expect(plan.lignes.join("\n")).toContain("278 notions");   // 276, puis l'année-lumière et les formes de l'énergie, du cycle 4 (14 décembre 2026)
   });
 
   it("relancé, ne touche pas à ce que le testeur a écrit", () => {
