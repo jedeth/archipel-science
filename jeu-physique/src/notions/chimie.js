@@ -159,6 +159,10 @@ export const CHIMIE = [
   ["reactions-oscillantes", "La réaction qui bat : les réactions oscillantes", "cinetique", "U3", ["mecanisme-reactionnel", "lotka-volterra"]],
 
   // ---- L'analyse
+  ["tests-chimiques", "Reconnaître un gaz : la bûchette, l'eau de chaux, la petite détonation", "analyse", "C4", ["composition-de-l-air", "combustion"]],
+  //   instrument · 2de « tests chimiques de l'eau, du dihydrogène, du dioxygène, du dioxyde de carbone »
+  //   Un talon jusqu'au 14/12/2026, venu de talons.js avec son étape (tri12) ; en 4e (cycle 4, BO 2020) :
+  //   « Mettre en œuvre des tests caractéristiques d'espèces chimiques à partir d'une banque fournie (test O₂, CO₂, H₂O) ».
   ["spectroscopie-infrarouge", "Les liaisons qui vibrent : la spectroscopie infrarouge", "analyse", "Tle", ["liaison-ressort", "groupes-caracteristiques"]],
   ["rmn", "Le noyau aimanté : la résonance magnétique nucléaire", "analyse", "U1", ["spin", "champ-magnetique"]],
   ["spectrometrie-de-masse", "Peser une molécule : la spectrométrie de masse", "analyse", "U2", ["masse-molaire", "charge-champ-uniforme"]],

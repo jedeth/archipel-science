@@ -10,16 +10,19 @@
   touchées.
 
   CE QUE LE PARCOURS PROMET : « notions », les notions de la colonne « 4e » que la carte connaît.
-  Un talon y figure, les tests du dioxygène, du dioxyde de carbone et de l'eau (tests-chimiques) :
-  il est compté comme un trou, pas comme une promesse manquée (trousDuParcours).
+  Un talon y figurait, les tests du dioxygène, du dioxyde de carbone et de l'eau (tests-chimiques),
+  compté comme un trou (trousDuParcours) ; le même jour, il a reçu son étape, tri12 : le parcours
+  n'a plus de trou.
 
   UNE ÉTAPE DU LYCÉE, ET UNE SEULE : « Ce qui entre ressort » (circuit12). La carte range les lois
   des nœuds et des mailles en seconde, parce que le programme de seconde les reprend ; celui de
   4e les demande déjà, sous le nom de lois d'additivité des tensions et des intensités.
 
-  LES NOTIONS DE 4e QUE LA CARTE N'A PAS ENCORE (audit du 14 décembre 2026, à combler) : les
-  formes d'énergie et leurs conversions (et le dispositif qui rejette du dioxyde de carbone),
-  l'année-lumière comme unité de distance, les tests caractéristiques (un talon, sans étape).
+  LES NOTIONS DE 4e QUE LA CARTE N'AVAIT PAS (audit du 14 décembre 2026), comblées le même jour par
+  trois étapes neuves du collège : les formes d'énergie et leurs conversions, avec le dispositif
+  qui rejette du dioxyde de carbone (chaud14, « Le téléphone qui chauffe »), l'année-lumière comme
+  unité de distance (ciel12, « Une année de chemin »), les tests caractéristiques (tri12,
+  « Démasquer un gaz »).
 
   Logique pure : des listes, et c'est tout.
 */
@@ -35,11 +38,11 @@ export const QUATRIEME_PHYSIQUE_CHIMIE = {
     "composition-de-l-air", "tests-chimiques",
     "atomes-et-molecules", "formule-brute", "classification-periodique",
     "equation-de-reaction", "conservation-de-la-masse", "combustion", "combustion-equation",
-    "systeme-solaire-echelle", "vitesse-de-la-lumiere", "vitesse-lumiere-finie",
+    "systeme-solaire-echelle", "vitesse-de-la-lumiere", "vitesse-lumiere-finie", "annee-lumiere",
     // Mouvement et interactions
     "vitesse-positions", "force-vecteur", "poids-masse", "action-reaction",
     // L'énergie, ses transferts et ses conversions
-    "conduction-convection-rayonnement", "puissance", "puissance-energie-electrique",
+    "formes-conversions-energie", "conduction-convection-rayonnement", "puissance", "puissance-energie-electrique",
     "serie-derivation", "intensite", "tension", "loi-des-noeuds-mailles", "loi-d-ohm",
     // Des signaux pour observer et communiquer
     "lumiere-droite", "son-vibration", "son-milieu", "echo-sonar",
@@ -55,7 +58,7 @@ export const QUATRIEME_PHYSIQUE_CHIMIE = {
     {
       titre: "L'air et ses gaz",
       programme: "Organisation et transformations de la matière : la composition de l'air, les tests du dioxygène, du dioxyde de carbone et de l'eau",
-      etapes: ["tri11"],
+      etapes: ["tri11", "tri12"],
       histoire: "Le 1er août 1774, Joseph Priestley chauffe de l'oxyde de mercure avec une loupe et recueille un gaz où une bougie brûle avec une flamme éclatante. C'est le dioxygène, un cinquième de l'air ; Lavoisier lui donnera son nom quelques années plus tard.",
       refs: ["Apollo 13 (le filtre à dioxyde de carbone bricolé avec du carton, des sacs et du ruban adhésif)"],
     },
@@ -76,7 +79,7 @@ export const QUATRIEME_PHYSIQUE_CHIMIE = {
     {
       titre: "L'Univers et la lumière",
       programme: "Organisation et transformations de la matière : décrire l'organisation de la matière dans l'Univers ; des signaux : la vitesse de la lumière, l'année-lumière",
-      etapes: ["ciel4", "rayon8", "ciel8"],
+      etapes: ["ciel4", "rayon8", "ciel8", "ciel12"],
       histoire: "En 1676, Ole Rømer remarque que les éclipses de Io, la lune de Jupiter, prennent jusqu'à 22 minutes de retard quand la Terre s'éloigne : la lumière met du temps à venir. En 1838, Bessel mesure la distance d'une étoile, 61 du Cygne : une dizaine d'années-lumière.",
       refs: ["Star Trek (la distorsion : aller plus vite que la lumière, ce que la physique interdit)"],
     },
@@ -97,7 +100,7 @@ export const QUATRIEME_PHYSIQUE_CHIMIE = {
     {
       titre: "L'énergie et la puissance",
       programme: "L'énergie, ses transferts et ses conversions : les formes d'énergie, les transferts thermiques, la relation E = P × t",
-      etapes: ["chaud5", "circuit7"],
+      etapes: ["chaud5", "circuit7", "chaud14"],
       histoire: "Le 4 septembre 1882, à New York, la centrale de Pearl Street, construite par Edison, brûle du charbon pour faire tourner des dynamos : elle allume 400 lampes chez 82 clients. Chaleur, mouvement, électricité, lumière : la première chaîne d'énergie vendue à domicile.",
       refs: ["Wall-E (le petit robot recharge ses batteries au soleil : lumière, électricité, mouvement)"],
     },

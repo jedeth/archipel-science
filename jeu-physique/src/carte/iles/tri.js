@@ -12,6 +12,8 @@ export const RESUMES = {
   tri9: "Deux verres de sirop : un petit bien foncé, un grand tout pâle. Lequel contient le plus de sucre, et lequel est le plus sucré au goût ? Ce n'est pas forcément le même. Cherche le nombre qui dit la force d'un sirop.",
   tri10: "Fais comme un percepteur, qui compte tout ce qui entre et tout ce qui sort. Sur la balance, un flacon de vinaigre ; au goulot, un ballon plein de bicarbonate. Tu fais tomber la poudre : ça mousse, ça pétille. Que marque la balance à la fin ? Parie, puis pèse.",
   tri11: "L'air a l'air d'une seule chose : invisible, sans odeur, partout pareil. Pourtant, une partie seulement te sert à respirer. Combien de gaz s'y cachent, et lequel prend le plus de place ? Trie l'air comme tu as trié le reste.",
+  // Étape 12, « Démasquer un gaz » (collège, 14 décembre 2026)
+  tri12: "Au laboratoire, tu souffles avec une paille dans un tube d'eau de chaux : elle devient laiteuse. Ton voisin y pousse autant d'air de la salle avec une pompe : elle reste presque limpide. Qu'a donc ton souffle de plus ?",
 };
 
 export const PICTOS = {
@@ -37,4 +39,6 @@ export const PICTOS = {
   tri10: '<rect class="e" x="3" y="19" width="18" height="3" rx="1"/><path class="c" d="M9 18V12h6v6Z"/><ellipse class="p" cx="12" cy="6.5" rx="4" ry="5"/>',
   // Un tube retourné sur l'eau, l'eau montée d'un cinquième.
   tri11: '<path class="t" d="M8 22V5q4-4 8 0V22"/><path class="c" d="M8 22V18h8V22Z"/><path class="t" d="M3 18h18"/>',
+  // Un tube à essai, et la bûchette qui s'y rallume.
+  tri12: '<path class="c" d="M7.5 5.5V17a4.5 4.5 0 0 0 9 0V5.5Z"/><path class="t" d="M12 1.5V11"/><path class="p" d="M12 9.5q-3.5 4.5 0 8.5q3.5-4 0-8.5Z"/>',
 };

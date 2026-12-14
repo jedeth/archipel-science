@@ -33,9 +33,9 @@ describe("les jeux à imprimer", () => {
     for (const ile of iles) expect(ile.cartes).toBeGreaterThan(0);
   });
 
-  it("chaque jeu tient sur une feuille, recto et verso, sauf cinq îles qui en prennent deux", () => {
+  it("chaque jeu tient sur une feuille, recto et verso, sauf les îles qui en prennent deux", () => {
     // Depuis le 5 décembre 2026 : « Règle et compas » et « Le poids de l'air » ont onze cartes, « Le plein et le creux » et « Le circuit » neuf ; « Le grand tri » onze depuis la Matière.
-    const DEUX_FEUILLES = { compas: 13, tresor: 9, plein: 9, circuit: 11, air: 11, tri: 11, boite: 9, rayon: 12, zero: 9, racine: 9, recette: 9, robot: 10, chaud: 9, tableau: 10, geants: 9 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026) ; Règle et compas 12 et La carte au trésor 9 avec le lot 5 (9 décembre 2026) ; puis les seize des lots 4 et 6, le 14 décembre 2026 : Le circuit 11, Le chaud et le froid 9, Le grand tableau 10 ; puis Règle et compas 13 et Géants et minuscules 9 avec les étapes neuves de 4e, le même jour
+    const DEUX_FEUILLES = { compas: 13, tresor: 9, plein: 9, circuit: 11, air: 11, tri: 12, boite: 9, rayon: 12, zero: 9, racine: 9, recette: 9, robot: 10, chaud: 10, tableau: 10, geants: 9, ciel: 9 };   // La boîte noire : neuf cartes du lycée (12 décembre 2026) ; Règle et compas 12 et La carte au trésor 9 avec le lot 5 (9 décembre 2026) ; puis les seize des lots 4 et 6, le 14 décembre 2026 : Le circuit 11, Le chaud et le froid 9, Le grand tableau 10 ; puis Règle et compas 13 et Géants et minuscules 9 avec les étapes neuves de 4e, le même jour ; puis Le grand tri 12, Le ciel 9 et Le chaud et le froid 10 avec tri12, ciel12 et chaud14
     for (const ile of iles) {
       if (DEUX_FEUILLES[ile.cle]) expect(ile.cartes, ile.cle).toBe(DEUX_FEUILLES[ile.cle]);
       else expect(ile.cartes, ile.cle).toBeLessThanOrEqual(PAR_FEUILLE);

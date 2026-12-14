@@ -125,4 +125,9 @@ export const PONTS = [
   ["fonction-d-onde", "orbitales-atomiques", "Une orbitale est une fonction d'onde d'électron : la forme du nuage, c'est là où la probabilité est grande."],
   ["pile-deux-metaux", "pile-chimie", "La pile du physicien et celle du chimiste sont la même : deux métaux, un acide, des électrons qui préfèrent un côté."],
   ["electrolyse-de-l-eau", "electrolyse", "Les bulles de 1800 et l'électrolyse de terminale sont la même expérience : du courant qui défait une molécule."],
+
+  // ---- Deux notions de 4e arrivées avec leur étape (14 décembre 2026). En fin de liste, pour ne
+  // rien changer aux lanternes que les ponts du dessus ont déjà allumées.
+  ["unites-longueur", "annee-lumiere", "L'année-lumière est une unité de longueur, comme le kilomètre, en bien plus grand : 1 année-lumière vaut 9,46 × 10¹² km, comme 1 km vaut 1 000 m. Changer d'unité, c'est multiplier."],
+  ["formes-conversions-energie", "combustion", "Une combustion est une conversion d'énergie : l'énergie chimique du combustible devient chaleur et lumière, et le carbone qu'il contient part dans l'air en dioxyde de carbone."],
 ];

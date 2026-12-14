@@ -13,7 +13,9 @@
     ciel6 « La pomme et la Lune »         : comprendre la gravitation universelle ;
     ciel7 « La mer qui monte »            : expliquer les marées ;
     ciel8 « Les lunes en retard »         : savoir que la lumière met du temps à venir.
-  Les étapes 9 à 11 sont du lycée : pas de fiche.
+  Les étapes 9 à 11 sont du lycée : pas de fiche. Et une douzième, du collège (14 décembre 2026,
+  pour le parcours de 4e), dans l'atelier de l'optique (ATELIER.md § 3 septies, mode « annees ») :
+    ciel12 « Une année de chemin »        : l'année-lumière, une distance.
 
   Le fil de l'île : le ciel se comprend avec des objets de tous les jours. Un bâton, une
   balle et une lampe de poche, un ballon et un petit pois. On regarde les ombres et la Lune,
@@ -187,6 +189,43 @@ function jupiter({ loin = false, chemins = false, alt }) {
       ${chemins ? `<path class="t t-rouge" d="M283 ${sy - 10}L${sx + 59} ${sy - 10}"/><path class="t t-rouge fin" d="M${sx + 52} ${sy - 10}L${sx - 45} ${sy - 10}"/>
       <text class="petit rouge" x="${sx + 4}" y="${sy - 38}" text-anchor="middle">300 millions de km en plus</text>` : ""}`,
   };
+}
+
+// ---- ciel12 : l'année-lumière ------------------------------------------------------------------
+
+// L'affiche du club d'astronomie : le ciel d'hiver, Orion et les trois étoiles de sa ceinture,
+// dont la ligne prolongée vers le bas à gauche mène à Sirius, la plus brillante.
+function affiche(alt) {
+  const etoile = (x, y, r, classe = "c") => `<circle class="${classe}" cx="${x}" cy="${y}" r="${r}"/>`;
+  return {
+    type: "dessin",
+    vue: [300, 200],
+    alt,
+    svg: `
+      <rect class="e" x="12" y="8" width="276" height="184" rx="8"/>
+      <text class="petit blanc" x="150" y="30" text-anchor="middle">Club d'astronomie : le ciel d'hiver</text>
+      <line class="t t-bleu fin" x1="170" y1="97" x2="92" y2="126"/>
+      ${etoile(162, 50, 5, "rouge")}${etoile(222, 54, 3.5)}
+      ${etoile(178, 94, 3.5)}${etoile(194, 88, 3.5)}${etoile(210, 82, 3.5)}
+      ${etoile(172, 136, 3.5)}${etoile(230, 130, 5, "eau")}
+      <text class="petit blanc" x="252" y="96" text-anchor="middle">Orion</text>
+      ${etoile(78, 130, 8)}
+      <path class="t t-bleu" d="M78 114v-8M78 146v8M62 130h-8M94 130h8"/>
+      <text class="gras blanc" x="150" y="180" text-anchor="middle">Sirius, à 8,6 années-lumière</text>`,
+  };
+}
+
+// L'atelier de l'optique, mode « annees » : la règle des distances du ciel, de 10⁵ à 10²⁰ km,
+// un curseur qu'on traîne (le voyage), un compteur. Voir ATELIER.md § 3 septies et
+// src/ateliers/mondes/optique.js (« monde: "optique" »). Le voyage part de la Terre, au bout de
+// la règle ; posé en x = 196, il s'accroche à Sirius.
+const VOYAGE = { id: "v", forme: "disque", x: 44, y: 194, r: 10, classe: "p", nom: "le voyage" };
+const MESSAGERS = { cle: "messager", nom: "Qui voyage" };
+function regleDuCiel({ curseur = VOYAGE, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "optique", vue: [320, 280], optique: { mode: "annees" }, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
 }
 
 export const ETAPES = {
@@ -1023,6 +1062,103 @@ export const ETAPES = {
       { mot: "300 000 km/s", texte: "La vitesse de la lumière : vite, mais pas instantané. 1,3 s de la Lune, 8 min du Soleil, 4 ans de l'étoile la plus proche. Rømer l'a compris en 1676 grâce aux lunes de Jupiter en retard." },
       { mot: "Regarder loin, c'est voir le passé", texte: "« Il y a bien longtemps, dans une galaxie lointaine, très lointaine » : le générique est de la physique. Andromède est à 2,5 millions d'années-lumière ; ce qu'on y voit ce soir est d'il y a bien longtemps." },
       { mot: "L'année-lumière", texte: "Une distance, pas un temps : le chemin de la lumière en un an, 9 500 milliards de km. L'étoile la plus proche est à 4 années-lumière ; le Soleil, à 8 minutes-lumière." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  ciel12: {
+    accroche: [
+      "Sur l'affiche du club d'astronomie, on lit : « Sirius, l'étoile la plus brillante de la nuit, à 8,6 années-lumière ».",
+      "Ton cousin s'étonne : « 8,6 années ? Elle est toute jeune, cette étoile ! »",
+      "Que mesure vraiment ce nombre ?",
+    ],
+    figure: affiche("L'affiche du club d'astronomie : Orion et les trois étoiles de sa ceinture ; leur ligne, prolongée vers le bas à gauche, mène à Sirius. En bas : « Sirius, à 8,6 années-lumière »."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Son âge : Sirius brille depuis 8,6 ans" },
+        { id: "b", texte: "Sa distance : le chemin de sa lumière en 8,6 ans" },
+        { id: "c", texte: "Le temps qu'il faudrait à une fusée pour y aller" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Sirius brille depuis bien plus longtemps : des millions d'années. Le nombre de l'affiche n'est pas un âge. C'est une distance : le chemin que sa lumière parcourt en 8,6 ans, à 300 000 km par seconde.",
+        b: "Gagné. Une année-lumière est une distance : le chemin de la lumière en un an. Sirius est si loin que sa lumière, à 300 000 km par seconde, met 8,6 ans à nous arriver.",
+        c: "Une fusée va bien moins vite que la lumière : à 11 km par seconde, il lui faudrait plus de 200 000 ans pour aller jusqu'à Sirius. Le nombre de l'affiche, c'est le chemin que la lumière fait en 8,6 ans.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter le chemin d'une année",
+        figure: {
+          type: "tableau",
+          entetes: ["durée", "chemin de la lumière"],
+          lignes: [["1 seconde", "300 000 km"], ["1 minute", "18 millions de km"], ["1 heure", "1,08 milliard de km"], ["1 jour", "25,9 milliards de km"], ["1 an", "9 460 milliards de km"]],
+          surligner: [[4, 1]],
+          alt: "Un tableau. En 1 seconde, la lumière parcourt 300 000 km ; en 1 minute, 18 millions de km ; en 1 heure, 1,08 milliard ; en 1 jour, 25,9 milliards ; en 1 an, 9 460 milliards de km.",
+        },
+        texte: "À 300 000 km par seconde, la lumière fait 18 millions de km en une minute, 25,9 milliards en un jour. En un an, 365 jours, 9 460 milliards de km : 9,46 × 10¹² km. C'est une année-lumière, une longueur comme le kilomètre, en bien plus grand.",
+      },
+      {
+        bouton: "Mesurer le ciel",
+        figure: regleDuCiel({ alt: "Dans le ciel noir, une règle de 100 000 km à 10²⁰ km, en puissances de dix. Dessus, la Lune, le Soleil, Neptune, l'étoile voisine, Sirius, Andromède, et un trait doré : 1 année-lumière." }),
+        texte: "Traîne le voyage le long de la règle. Sur le trait doré, la lumière met 365 jours, un an : 9,46 × 10¹² km, une année-lumière. L'étoile voisine du Soleil est à 4,2 années-lumière, Sirius à 8,6, la galaxie d'Andromède à 2,5 millions.",
+      },
+      {
+        bouton: "Changer de voyageur",
+        figure: regleDuCiel({ curseur: { ...VOYAGE, x: 196 }, reglages: [MESSAGERS], alt: "La même règle, le voyage posé sur Sirius, avec un réglage : la lumière, une fusée ou un avion fait le voyage." }),
+        texte: "Change de voyageur : la distance ne bouge pas, le temps si. Jusqu'à Sirius, 8,6 années-lumière, la lumière met 8,6 ans ; une fusée à 11 km par seconde, 234 000 ans. L'année-lumière mesure le chemin, pas le voyage.",
+      },
+    ],
+    aRefaire: "Un soir d'hiver sans nuages, trouve Orion et les trois étoiles alignées de sa ceinture. Prolonge leur ligne vers le bas et la gauche : la première étoile très brillante, c'est Sirius. La lumière qui entre dans ton œil est partie il y a 8,6 ans : elle a fait 8,6 années-lumière.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve jusqu'où va la lumière en un an : lâche le voyage là où elle met juste un an, et lis la distance.",
+        figure: regleDuCiel({
+          objectif: { corps: "v", mode: "arreter", mesure: { cle: "annees", min: 0.95, max: 1.05 } },
+          alt: "La règle des distances du ciel, de la Terre à la galaxie d'Andromède, et le curseur du voyage.",
+        }),
+        reussi: "Oui : en un an, la lumière parcourt 9,46 × 10¹² km, presque dix mille milliards de kilomètres. Cette longueur a un nom : une année-lumière.",
+        rate: "Lis la dernière ligne du compteur : le temps du voyage. Cherche où elle dit 365 jours, entre Neptune et l'étoile voisine.",
+      },
+      {
+        type: "nombre",
+        consigne: "L'étoile voisine du Soleil est à 4,0 × 10¹³ km. Une année-lumière vaut 9,46 × 10¹² km. À combien d'années-lumière est-elle ? Arrondis au dixième.",
+        attendu: 4.2,
+        tolerance: 0.05,
+        unite: "années-lumière",
+        reussi: "Oui : 4,0 × 10¹³ km, c'est 40 × 10¹² km, et 40 ÷ 9,46 ≈ 4,2. Sa lumière voyage 4,2 ans avant d'arriver ici.",
+        rate: "Des kilomètres aux années-lumière, on divise par 9,46 × 10¹². Écris d'abord 4,0 × 10¹³ sous la forme 40 × 10¹².",
+        // Les erreurs prévisibles, arrondies au dixième comme le demande la consigne, ou pas arrondies.
+        indices: {
+          "0.2": "Tu as divisé dans l'autre sens. On cherche combien de fois 9,46 × 10¹² km entrent dans 4,0 × 10¹³ km.",
+          "0.24": "Tu as divisé dans l'autre sens. On cherche combien de fois 9,46 × 10¹² km entrent dans 4,0 × 10¹³ km.",
+          "0.4": "Il manque une puissance de dix : 10¹³ ÷ 10¹² = 10. Multiplie ton résultat par 10.",
+          "0.42": "Il manque une puissance de dix : 10¹³ ÷ 10¹² = 10. Multiplie ton résultat par 10.",
+          "42.3": "Une puissance de dix de trop : 10¹³ ÷ 10¹² = 10, pas 100.",
+          "42": "Une puissance de dix de trop : 10¹³ ÷ 10¹² = 10, pas 100.",
+          "4": "Presque : 40 ÷ 9,46 ≈ 4,23. Arrondi au dixième, cela fait 4,2.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une sonde spatiale file à 30 km par seconde, dix mille fois moins vite que la lumière. Combien de temps lui faut-il pour parcourir une année-lumière ?",
+        reponses: [
+          { id: "a", texte: "Un an : une année-lumière, c'est un an de voyage" },
+          { id: "b", texte: "Dix mille ans" },
+          { id: "c", texte: "Un dix-millième d'année, moins d'une heure" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège : une année-lumière n'est pas une durée, c'est le chemin que la lumière fait en un an. La sonde, dix mille fois plus lente, met dix mille fois plus longtemps : dix mille ans.",
+          b: "Oui. Une année-lumière, ce sont 9,46 × 10¹² km : la lumière les parcourt en un an, la sonde, dix mille fois plus lente, en dix mille ans. La distance est la même ; le temps dépend de qui voyage.",
+          c: "Plus lent veut dire plus long, pas plus court : dix mille fois moins vite, c'est dix mille fois plus de temps. La sonde met dix mille ans pour une année-lumière, que la lumière parcourt en un an.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'année-lumière", texte: "Une distance, pas une durée : le chemin de la lumière en un an, à 300 000 km par seconde, soit 9,46 × 10¹² km." },
+      { mot: "Les distances en temps de lumière", texte: "La Lune est à 1,3 seconde-lumière, le Soleil à 8,3 minutes-lumière, Neptune à 4,2 heures-lumière, l'étoile voisine à 4,2 années-lumière. Chaque fois, une distance." },
+      { mot: "Changer d'unité", texte: "Des années-lumière aux kilomètres, on multiplie par 9,46 × 10¹² ; des kilomètres aux années-lumière, on divise. Comme des kilomètres aux mètres, avec un nombre plus grand." },
     ],
   },
 };

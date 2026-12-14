@@ -15,8 +15,13 @@
     tri9  « Sirop léger, sirop corsé »    : la concentration en masse ;
     tri10 « La balance du percepteur »    : la conservation de la masse (Lavoisier) ;
     tri11 « L'air n'est pas un seul gaz » : la composition de l'air (la laine de fer qui rouille).
-  Au collège, une seule flamme, celle d'une plaque chauffante dessinée ; à la maison, l'eau qui
-  bout se fait avec un adulte.
+  Et une sixième, le 14 décembre 2026, pour le parcours de 4e, en dessins (simuler des tests de
+  gaz croisés serait de la chimie incertaine) :
+    tri12 « Démasquer un gaz »            : les tests caractéristiques (eau de chaux, bûchette,
+                                            petite détonation, sulfate de cuivre anhydre).
+  Au collège, une seule flamme, celle d'une plaque chauffante dessinée, puis celles des tests de
+  tri12, dessinées au laboratoire ; à la maison, l'eau qui bout se fait avec un adulte, et aucun
+  test de gaz : « à refaire » de tri12 n'est qu'un souffle sur un miroir.
 
   Le fil de l'île : la matière est faite de grains trop petits pour être vus. On ne les
   voit pas, mais la balance les compte, le filtre les arrête ou non, l'eau les emporte.
@@ -209,6 +214,68 @@ const EAUX = { cle: "eau", nom: "L'eau" };
 const VOLUMES = { cle: "volume", nom: "L'eau" };
 const GOULOTS = { cle: "ballon", nom: "Au goulot" };
 const DEDANS = { cle: "dedans", nom: "Dans le tube" };
+
+// ---- tri12 : démasquer un gaz -------------------------------------------------------------
+
+// Un tube à essai debout, en x (36 de large), le fond arrondi en bas. « liquide » : la classe de
+// ce qu'il contient, jusqu'à la hauteur « niveau » (null : un gaz, rien à dessiner).
+function tube(x, liquide = null, niveau = 96) {
+  const dedans = liquide === null ? "" : `<path class="${liquide}" d="M${x + 3} ${niveau}V146a15 15 0 0 0 30 0V${niveau}Z"/>`;
+  return `<path class="c" d="M${x} 40V146a18 18 0 0 0 36 0V40"/>${dedans}`;
+}
+// Les deux tubes d'eau de chaux : le tien, où tu souffles avec une paille ; celui du voisin, où
+// une poire pousse l'air de la salle. « trouble » : ton tube est devenu laiteux.
+function deuxTubes(trouble, alt) {
+  const bulles = '<circle class="c" cx="86" cy="130" r="3"/><circle class="c" cx="93" cy="114" r="3"/><circle class="c" cx="85" cy="104" r="2.5"/>';
+  return {
+    type: "dessin",
+    vue: [300, 210],
+    alt,
+    svg: `
+      ${tube(72, trouble ? "gris" : "eau")}
+      <line class="t epais" x1="98" y1="10" x2="94" y2="150"/>
+      ${trouble ? bulles : ""}
+      ${tube(192, "eau")}
+      <path class="t epais" d="M247 40Q214 34 212 62V150"/>
+      <ellipse class="p" cx="263" cy="36" rx="16" ry="20"/>
+      <text class="petit" x="90" y="196" text-anchor="middle">ton souffle</text>
+      <text class="petit" x="210" y="196" text-anchor="middle">l'air de la salle</text>
+      ${trouble ? '<text class="gras rouge" x="40" y="124" text-anchor="middle">laiteux</text><text class="gras" x="262" y="124" text-anchor="middle">limpide</text>' : ""}`,
+  };
+}
+// Deux tests au laboratoire : la bûchette rallumée dans le tube de dioxygène ; la flamme
+// approchée de l'ouverture du tube de dihydrogène, retourné, et sa petite détonation.
+const DEUX_GAZ = {
+  type: "dessin",
+  vue: [300, 220],
+  alt: "À gauche, une bûchette plongée dans un tube de dioxygène : sa pointe rougeoyante s'est rallumée. À droite, une flamme approchée d'un tube retourné de dihydrogène : « pop ! ».",
+  svg: `
+      ${tube(52)}
+      <line class="t epais" x1="92" y1="4" x2="72" y2="104"/>
+      <path class="jaune" d="M72 108q-10-14 0-32q10 18 0 32Z"/>
+      <path class="c" d="M190 150V58a18 18 0 0 1 36 0V150"/>
+      <line class="t epais" x1="266" y1="194" x2="222" y2="166"/>
+      <path class="jaune" d="M220 168q-10-14 0-30q10 16 0 30Z"/>
+      <path class="t t-rouge epais" d="M184 158l-12 8M234 158l12 8"/>
+      <text class="gras rouge" x="262" y="138" text-anchor="middle">pop !</text>
+      <text class="petit" x="70" y="206" text-anchor="middle">le dioxygène</text>
+      <text class="petit" x="208" y="206" text-anchor="middle">le dihydrogène</text>`,
+};
+// La coupelle de sulfate de cuivre anhydre, une poudre blanche ; une goutte d'eau, et la tache bleue.
+const COUPELLE = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Une coupelle de poudre blanche, le sulfate de cuivre anhydre. Un compte-gouttes y laisse tomber une goutte d'eau : là où elle tombe, la poudre est devenue bleue.",
+  svg: `
+      <path class="c" d="M60 130Q150 184 240 130Z"/>
+      <path class="c" d="M84 131Q150 106 216 131Z"/>
+      <ellipse class="bleu" cx="150" cy="123" rx="24" ry="6"/>
+      <rect class="c" x="140" y="16" width="20" height="54" rx="4"/>
+      <path class="t" d="M144 70L150 84L156 70"/>
+      <path class="eau" d="M150 94q-6 9 0 14q6-5 0-14Z"/>
+      <text class="petit" x="58" y="104" text-anchor="middle">blanche</text>
+      <text class="petit bleu" x="246" y="104" text-anchor="middle">bleue avec l'eau</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1287,6 +1354,96 @@ export const ETAPES = {
       { mot: "L'air, un mélange", texte: "Environ 78 % de diazote, 21 % de dioxygène, 1 % d'argon, un peu de dioxyde de carbone et de vapeur d'eau." },
       { mot: "Le dioxygène", texte: "Le seul gaz de l'air qui sert à respirer et à brûler. La rouille le prend aussi, lentement : c'est une combustion sans flamme." },
       { mot: "Apollo 13", texte: "Dans Apollo 13, l'oxygène ne manquait pas : c'est le CO₂ des trois astronautes qui montait. Ils ont réparé le filtre avec du carton et du ruban adhésif." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  tri12: {
+    accroche: [
+      "Au laboratoire du collège, tu souffles avec une paille dans un tube d'eau de chaux, un liquide limpide comme de l'eau.",
+      "Ton voisin y fait passer autant d'air de la salle avec une poire. Ton tube devient laiteux, le sien reste presque limpide.",
+      "Qu'a donc ton souffle de plus que l'air de la salle ?",
+    ],
+    figure: deuxTubes(false, "Deux tubes d'eau de chaux limpide. Dans le premier, une paille : tu y souffles. Dans le second, le tuyau d'une poire pousse l'air de la salle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "De la vapeur d'eau : ton souffle est humide" },
+        { id: "b", texte: "De la chaleur : ton souffle est tiède" },
+        { id: "c", texte: "Du dioxyde de carbone, rejeté par ton corps" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Ton souffle est bien plus humide que l'air de la salle, mais l'eau de chaux ne réagit pas à l'eau : elle en est faite. Ce qui la trouble, c'est un gaz que ton corps rejette : le dioxyde de carbone.",
+        b: "Ton souffle est tiède, mais il ne réchauffe presque pas le tube : ce n'est pas la chaleur. Ce qui trouble l'eau de chaux, c'est un gaz que ton corps rejette : le dioxyde de carbone, cent fois plus abondant dans ton souffle.",
+        c: "Gagné. Ton corps tire son énergie de la nourriture avec le dioxygène, et rejette du dioxyde de carbone : environ 4 % de ton souffle, contre 0,04 % de l'air de la salle. L'eau de chaux se trouble avec lui.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Comparer les deux tubes",
+        figure: deuxTubes(true, "Les deux tubes : le tien est devenu laiteux, celui de l'air de la salle reste limpide."),
+        texte: "L'eau de chaux se trouble avec le dioxyde de carbone : il y forme du calcaire en grains minuscules, le trouble blanc. Parmi les gaz de l'air, il est le seul à le faire. C'est un test caractéristique : une réaction qui se voit, et qui ne répond qu'à une espèce chimique.",
+      },
+      {
+        bouton: "Rallumer une bûchette",
+        figure: DEUX_GAZ,
+        texte: "Une bûchette incandescente, éteinte mais encore rouge au bout, se rallume d'un coup dans un tube de dioxygène : c'est son test. Le dihydrogène, lui, fait une petite détonation quand on approche une flamme de l'ouverture du tube. Ces tests se font au laboratoire, jamais à la maison.",
+      },
+      {
+        bouton: "Révéler l'eau",
+        figure: COUPELLE,
+        texte: "Le sulfate de cuivre anhydre est une poudre blanche. Une goutte d'eau, et il bleuit : c'est le test de l'eau. Chaque test a sa réponse : l'eau de chaux ne se trouble pas avec l'eau, et la poudre ne bleuit pas avec le dioxyde de carbone.",
+      },
+    ],
+    aRefaire: "Souffle doucement sur un petit miroir froid : il se couvre de buée. Ton souffle contient aussi de la vapeur d'eau, qui s'y dépose en gouttes minuscules. Au collège, le sulfate de cuivre anhydre la révélerait en bleuissant. Les tests des gaz, eux, se font au laboratoire, jamais à la maison.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Ton souffle contient environ 4 % de dioxyde de carbone, l'air de la salle 0,04 %. Combien de fois plus de dioxyde de carbone y a-t-il dans ton souffle ?",
+        attendu: 100,
+        unite: "fois plus",
+        reussi: "Oui : 4 ÷ 0,04 = 100. Ton souffle contient cent fois plus de dioxyde de carbone que l'air de la salle : voilà pourquoi ton tube se trouble, et pas celui de ton voisin.",
+        rate: "Cherche combien de fois 0,04 entre dans 4 : divise 4 par 0,04.",
+        indices: {
+          "10": "Compte les décimales : 0,04 × 10 = 0,4, pas 4. Il faut encore multiplier par 10.",
+          "3.96": "Tu as fait une soustraction, 4 − 0,04. « Combien de fois plus », c'est une division : 4 ÷ 0,04.",
+          "0.01": "Tu as divisé dans l'autre sens, 0,04 ÷ 4. C'est ton souffle qui en contient le plus : 4 ÷ 0,04.",
+          "1000": "Une puissance de dix de trop : 0,04 × 1 000 = 40. Cherche le nombre qui donne 4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les tests justes.",
+        elements: [
+          { id: "a", texte: "Une bûchette incandescente se rallume dans le dioxygène" },
+          { id: "b", texte: "Le sulfate de cuivre anhydre bleuit avec le dihydrogène" },
+          { id: "c", texte: "L'eau de chaux se trouble avec le dioxyde de carbone" },
+          { id: "d", texte: "L'eau de chaux se trouble avec le dioxygène" },
+          { id: "e", texte: "Le dihydrogène fait une petite détonation près d'une flamme" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : un gaz, un test. Le sulfate de cuivre anhydre bleuit avec l'eau, pas avec un gaz, et l'eau de chaux reste limpide dans le dioxygène.",
+        rate: "Chaque test ne répond qu'à une espèce chimique. Lequel répond à l'eau, et non à un gaz ? Et l'eau de chaux, à quel gaz répond-elle ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Au laboratoire, ton professeur ouvre un flacon et y plonge une bûchette enflammée : elle s'éteint aussitôt. Que peux-tu en conclure ?",
+        reponses: [
+          { id: "a", texte: "Le flacon contient du dioxyde de carbone" },
+          { id: "b", texte: "Il y manque du dioxygène, mais le gaz reste à démasquer" },
+          { id: "c", texte: "Le flacon est vide : il n'y a plus rien dedans" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le dioxyde de carbone éteint bien une flamme, mais le diazote aussi, et l'argon : tout gaz sans assez de dioxygène. Une flamme qui s'éteint n'est pas un test caractéristique. Pour le dioxyde de carbone, il faut l'eau de chaux.",
+          b: "Oui. Une flamme s'éteint dès qu'il manque du dioxygène : dans le diazote, l'argon ou le dioxyde de carbone. Ce n'est pas un test caractéristique. Pour savoir, on verse de l'eau de chaux dans le flacon : se trouble-t-elle ?",
+          c: "Un flacon ouvert n'est jamais vide : il est plein d'un gaz invisible, trop pauvre en dioxygène pour la flamme. Lequel ? La flamme éteinte ne le dit pas : il faut un test, comme l'eau de chaux pour le dioxyde de carbone.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un test caractéristique", texte: "Une réaction qui se voit, et qui ne répond qu'à une espèce chimique : la bûchette qui se rallume, l'eau de chaux qui se trouble, la petite détonation, la poudre qui bleuit." },
+      { mot: "La petite détonation", texte: "Le dihydrogène brûle d'un coup avec le dioxygène de l'air, en faisant « pop », et il ne reste que de l'eau. Un gaz qui brûle si bien ne s'approche d'une flamme qu'au laboratoire." },
+      { mot: "Ton souffle", texte: "Moins de dioxygène que l'air que tu inspires, cent fois plus de dioxyde de carbone, et de la vapeur d'eau : tu rejettes ce que ton corps a fabriqué en tirant son énergie de la nourriture." },
     ],
   },
 };

@@ -68,7 +68,11 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "sondage6", "sondage7", "roue1",
   "python2", "python3", "python4", "python5", "python6", "robot8",
   "tresor4", "tresor5", "tresor6", "compas10",
-  "geants9", "des12", "compas13"];
+  "geants9", "des12", "compas13",
+  // 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, au bout de leur île, pour le
+  // parcours de 4e (src/parcours/quatrieme-physique-chimie.js) : les tests caractéristiques,
+  // l'année-lumière (dans l'atelier de l'optique), les formes de l'énergie et leurs conversions.
+  "tri12", "ciel12", "chaud14"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

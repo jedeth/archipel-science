@@ -168,19 +168,20 @@ describe("les parcours de 4e (14 décembre 2026)", () => {
     for (const n of notionsPromises(QUATRIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 
-  it("la 4e en physique-chimie : dix chapitres, trente-trois étapes sur quinze îles, un seul trou, une seule étape du lycée", () => {
+  it("la 4e en physique-chimie : dix chapitres, trente-six étapes sur quinze îles, aucun trou, une seule étape du lycée", () => {
     expect(disciplinesDuParcours(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(QUATRIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(10);
     const etapes = etapesDuParcours(QUATRIEME_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(33);
+    expect(etapes).toHaveLength(36);   // 33, puis tri12, ciel12 et chaud14 (14 décembre 2026)
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(15);
     expect(notionsNonCouvertes(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual([]);
-    // Les tests du dioxygène, du dioxyde de carbone et de l'eau : un talon, donc un trou.
-    expect(trousDuParcours(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual(["tests-chimiques"]);
+    // Les tests du dioxygène, du dioxyde de carbone et de l'eau : un talon, donc un trou, jusqu'à
+    // ce que tri12 lui donne son étape, le 14 décembre 2026.
+    expect(trousDuParcours(QUATRIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     // Les lois des nœuds et des mailles, rangées en seconde, que le programme de 4e demande déjà.
     expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["circuit12"]);
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(QUATRIEME_PHYSIQUE_CHIMIE)).toHaveLength(31);
+    expect(notionsPromises(QUATRIEME_PHYSIQUE_CHIMIE)).toHaveLength(33);   // 31, puis l'année-lumière et les formes de l'énergie (14 décembre 2026)
   });
 
   it("un titre de chapitre de 4e n'emprunte jamais les entraînements d'un chapitre de seconde", () => {

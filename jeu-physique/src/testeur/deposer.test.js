@@ -53,7 +53,7 @@ describe("le dossier du testeur", () => {
     }
     expect(statSync(join(dossier, "banc.py")).mode & 0o111).not.toBe(0);
     for (const d of ["captures", "carnets", "rapports"]) expect(statSync(join(dossier, d)).isDirectory()).toBe(true);
-    expect(plan.lignes.join("\n")).toContain("279 notions");   // 276 le 13 décembre 2026, puis trois notions de 4e le 14 (les préfixes, l'événement contraire, les cas d'égalité des triangles)
+    expect(plan.lignes.join("\n")).toContain("281 notions");   // 276 le 13 décembre 2026, puis trois notions de 4e le 14 (les préfixes, l'événement contraire, les cas d'égalité des triangles), puis l'année-lumière et les formes de l'énergie, du cycle 4, le même jour
   });
 
   it("relancé, ne touche pas à ce que le testeur a écrit", () => {

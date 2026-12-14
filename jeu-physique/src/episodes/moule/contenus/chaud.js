@@ -12,7 +12,10 @@
     chaud6 « Le sable et la mer »      : la capacité thermique (les deux bacs sous le soleil) ;
     chaud7 « Les grains qui gigotent » : la température, c'est l'agitation (la boîte de molécules) ;
     chaud8 « Le froid a un fond »      : le zéro absolu et les kelvins (la même boîte, plus bas).
-  Les étapes 9 à 12 sont du lycée : pas de fiche.
+  Les étapes 9 à 13 sont du lycée : pas de fiche. Et une quatorzième, du collège (14 décembre
+  2026, pour le parcours de 4e), en dessins : l'atelier de la chaleur ne suit pas l'énergie d'une
+  forme à l'autre, et le circuit n'a que l'électricité :
+    chaud14 « Le téléphone qui chauffe » : les formes de l'énergie et leurs conversions.
 
   Le fil de l'île : la main donne une impression, le thermomètre une mesure. Et la chaleur
   n'est pas la température : elle passe du chaud vers le froid, elle allonge les rails,
@@ -159,6 +162,73 @@ function courbe(ajouts, alt) {
       ${ajouts}`,
   };
 }
+
+// ---- chaud14 : les formes de l'énergie et leurs conversions ---------------------------------
+
+// Le téléphone tiède, après une heure de jeu : l'écran allumé, la batterie à 70 %, la chaleur.
+function telephone(alt) {
+  return {
+    type: "dessin",
+    vue: [300, 200],
+    alt,
+    svg: `
+      <rect class="e" x="112" y="16" width="76" height="168" rx="12"/>
+      <rect class="eau" x="120" y="32" width="60" height="132" rx="3"/>
+      <rect class="c" x="130" y="52" width="34" height="16" rx="2"/>
+      <rect class="vert" x="132" y="54" width="21" height="12"/>
+      <rect class="e" x="164" y="57" width="3" height="6"/>
+      <text class="gras" x="150" y="96" text-anchor="middle">70 %</text>
+      <text class="petit doux" x="60" y="96" text-anchor="middle">après 1 h de jeu</text>
+      <path class="t t-rouge" d="M208 132q8-10 0-20q-8-10 0-20M224 126q8-10 0-20q-8-10 0-20M240 132q8-10 0-20q-8-10 0-20"/>
+      <text class="petit" x="224" y="150" text-anchor="middle">tiède</text>`,
+  };
+}
+// Une boîte de la chaîne d'énergie : un rectangle, son nom dedans.
+function maillon(x, largeur, nom, classe = "c") {
+  return `<rect class="${classe}" x="${x}" y="70" width="${largeur}" height="40" rx="8"/><text class="gras" x="${x + largeur / 2}" y="95" text-anchor="middle">${nom}</text>`;
+}
+// La chaîne d'énergie du téléphone : la batterie (énergie chimique) donne de l'énergie électrique ;
+// le téléphone la convertit en lumière, en son et en chaleur.
+const CHAINE_DU_TELEPHONE = {
+  type: "dessin",
+  vue: [320, 200],
+  alt: "Une chaîne d'énergie : la batterie, réservoir d'énergie chimique, donne de l'énergie électrique au téléphone, qui la convertit en lumière, en son et en chaleur.",
+  svg: `
+      ${maillon(8, 76, "batterie", "q")}
+      <text class="petit doux" x="46" y="128" text-anchor="middle">chimique</text>
+      ${fleche(88, 90, 134, 90, "t-accent")}
+      <text class="petit" x="111" y="80" text-anchor="middle">électrique</text>
+      ${maillon(138, 84, "téléphone")}
+      ${fleche(226, 80, 254, 46, "t-accent")}
+      ${fleche(226, 90, 254, 90, "t-accent")}
+      ${fleche(226, 100, 254, 134, "t-rouge")}
+      <text class="petit" x="258" y="46">lumière</text>
+      <text class="petit" x="258" y="94">son</text>
+      <text class="gras rouge" x="258" y="142">chaleur</text>
+      <text class="petit doux" x="160" y="186" text-anchor="middle">utile : lumière et son ; perdue : chaleur</text>`,
+};
+// La voiture à essence : dans le moteur, l'essence brûle ; le mouvement, la chaleur, et le
+// dioxyde de carbone qui sort du pot d'échappement.
+const VOITURE = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Une voiture qui roule vers la droite. Au-dessus du moteur, de la chaleur monte ; derrière, le pot d'échappement rejette un nuage de dioxyde de carbone.",
+  svg: `
+      <path class="p" d="M92 120V96l26-30h80l30 30h30v24Z"/>
+      <path class="c" d="M124 94l18-22h22v22Z"/>
+      <path class="c" d="M172 72h22l20 22h-42Z"/>
+      <circle class="e" cx="122" cy="124" r="16"/><circle class="c" cx="122" cy="124" r="6"/>
+      <circle class="e" cx="226" cy="124" r="16"/><circle class="c" cx="226" cy="124" r="6"/>
+      <path class="t epais" d="M92 114h-12"/>
+      <circle class="gris" cx="66" cy="108" r="10"/><circle class="gris" cx="46" cy="98" r="13"/><circle class="gris" cx="26" cy="90" r="9"/>
+      <text class="gras" x="46" y="103" text-anchor="middle">CO₂</text>
+      ${fleche(264, 112, 304, 112, "t-accent")}
+      <text class="petit" x="284" y="134" text-anchor="middle">mouvement</text>
+      <path class="t t-rouge" d="M238 62q6-8 0-16q-6-8 0-16M254 62q6-8 0-16q-6-8 0-16"/>
+      <text class="gras rouge" x="246" y="22" text-anchor="middle">chaleur</text>
+      <line class="t epais" x1="16" y1="142" x2="304" y2="142"/>
+      <text class="petit doux" x="160" y="172" text-anchor="middle">dans le moteur, l'essence brûle</text>`,
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -923,6 +993,97 @@ export const ETAPES = {
       { mot: "Le zéro absolu", texte: "−273,15 °C, le fond du froid, là où les molécules ont perdu toute leur agitation. Même Elsa, qui gèle Arendelle d'un geste, s'y arrête : libérée, délivrée, pas en dessous du plancher." },
       { mot: "Le kelvin", texte: "L'unité des physiciens, qui compte les degrés depuis le fond : 0 K = −273,15 °C, et la glace fond à 273,15 K. Un kelvin a la taille d'un degré Celsius." },
       { mot: "L'air liquide", texte: "Refroidi vers −194 °C, l'air devient un liquide bleu pâle. L'azote liquide, à −196 °C, sert à conserver des cellules, et à faire des glaces en dix secondes." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  chaud14: {
+    accroche: [
+      "Une heure de jeu sur ton téléphone : la batterie est passée de 100 % à 70 %.",
+      "Et le téléphone est tiède dans ta main, lui qui n'a rien d'un radiateur.",
+      "Où est passée l'énergie qui manque à la batterie ?",
+    ],
+    figure: telephone("Un téléphone allumé, sa batterie à 70 % après une heure de jeu. Sur le côté, des ondulations rouges : il est tiède."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle est devenue lumière, son, et surtout chaleur" },
+        { id: "b", texte: "Elle a disparu : le jeu l'a consommée" },
+        { id: "c", texte: "Elle est encore dans le téléphone, prête à resservir" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le téléphone convertit l'énergie de sa batterie : un peu en lumière dans l'écran, un peu en son, et surtout en chaleur, dans ses circuits et dans la batterie elle-même. Rien n'a disparu : tout a changé de forme.",
+        b: "« Consommer » trompe : l'énergie ne disparaît jamais, elle change de forme. Celle de la batterie est devenue lumière, son, et surtout chaleur : c'est elle qui tiédit le téléphone, puis ta main et l'air.",
+        c: "Ce qui manque à la batterie en est bien sorti : en lumière, en son, et surtout en chaleur, qui file dans ta main et dans l'air. Elle n'y reviendra pas toute seule : il faudra recharger.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre l'énergie",
+        figure: CHAINE_DU_TELEPHONE,
+        texte: "Une chaîne d'énergie. La batterie stocke de l'énergie chimique et la donne sous forme électrique. Le téléphone, un convertisseur, la change en énergie lumineuse, en son et en énergie thermique. La lumière et le son te servent : l'énergie utile. La chaleur ne sert à rien : elle est perdue.",
+      },
+      {
+        bouton: "Faire le bilan",
+        figure: { type: "barres", barres: [{ nom: "reçue", valeur: 100, classe: "p" }, { nom: "utile", valeur: 30, classe: "vert" }, { nom: "perdue", valeur: 70, classe: "rouge" }], unite: "J", alt: "Trois barres : énergie reçue 100 J, énergie utile 30 J, énergie perdue 70 J. La première est aussi haute que les deux autres mises bout à bout." },
+        texte: "Le bilan tombe juste : énergie reçue = énergie utile + énergie perdue. Un appareil qui reçoit 100 J et en rend 30 J d'utiles en perd 70 J, le plus souvent en chaleur. « Perdue » veut dire inutile, pas disparue.",
+      },
+      {
+        bouton: "Brûler de l'essence",
+        figure: VOITURE,
+        texte: "Dans le moteur d'une voiture, l'essence brûle : son énergie chimique devient mouvement, et surtout chaleur. Le carbone de l'essence part dans l'air en dioxyde de carbone. Une chaudière à gaz, un barbecue au charbon aussi : brûler un combustible qui contient du carbone en rejette.",
+      },
+    ],
+    aRefaire: "Frotte tes mains l'une contre l'autre, vite, pendant dix secondes : elles chauffent. L'énergie de mouvement de tes mains devient de la chaleur. Et ce mouvement, d'où vient-il ? De l'énergie chimique de ta nourriture, que tes muscles convertissent.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une ampoule à filament reçoit 60 J d'énergie électrique chaque seconde, et n'en rend que 3 J en lumière. Combien de joules part en chaleur, chaque seconde ?",
+        attendu: 57,
+        unite: "J",
+        reussi: "Oui : 60 − 3 = 57 J. Sur 60 J reçus, 57 J partent en chaleur, 95 %. Une lampe à LED donne la même lumière en recevant bien moins d'énergie : elle en perd beaucoup moins.",
+        rate: "Énergie reçue = énergie utile + énergie perdue. Ici, la lumière est l'énergie utile : la perdue, c'est le reste.",
+        indices: {
+          "63": "Tu as ajouté. L'énergie reçue est la somme des deux autres : la perdue, c'est 60 − 3.",
+          "3": "3 J, c'est la lumière, l'énergie utile. On demande la chaleur, l'énergie perdue : 60 − 3.",
+          "20": "Tu as divisé, 60 ÷ 3. Le bilan est une somme : énergie reçue = énergie utile + énergie perdue.",
+          "60": "60 J, c'est toute l'énergie reçue. Une partie, 3 J, ressort en lumière : enlève-la.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les appareils qui rejettent du dioxyde de carbone quand ils fonctionnent.",
+        elements: [
+          { id: "a", texte: "Une voiture à essence" },
+          { id: "b", texte: "Une éolienne" },
+          { id: "c", texte: "Une chaudière à gaz" },
+          { id: "d", texte: "Une lampe de poche à piles" },
+          { id: "e", texte: "Un barbecue au charbon de bois" },
+          { id: "f", texte: "Un panneau solaire" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : l'essence, le gaz et le charbon de bois contiennent du carbone ; en brûlant, il part dans l'air en dioxyde de carbone. L'éolienne, la lampe de poche et le panneau solaire convertissent l'énergie sans rien brûler.",
+        rate: "Cherche ceux qui brûlent quelque chose : la combustion d'un combustible qui contient du carbone rejette du dioxyde de carbone.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sur une route plate, tu roules vite à vélo, puis tu freines jusqu'à l'arrêt. Où est passée ton énergie de mouvement ?",
+        reponses: [
+          { id: "a", texte: "Nulle part : le freinage l'a fait disparaître" },
+          { id: "b", texte: "Dans les freins et la roue, qui chauffent" },
+          { id: "c", texte: "Elle reste dans le vélo, pour repartir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'énergie ne disparaît jamais : elle change de forme. En frottant, les freins convertissent ton énergie de mouvement en chaleur. Après un long freinage, la jante ou le disque peuvent même devenir brûlants.",
+          b: "Oui. En frottant, les freins convertissent ton énergie de mouvement en chaleur : les patins et la jante, ou le disque, chauffent, puis l'air autour. Rien n'a disparu, mais rien ne te fera repartir : de l'énergie perdue.",
+          c: "Un vélo ordinaire ne la range nulle part : les freins la convertissent en chaleur, qui file dans l'air. Pour repartir, il faut pédaler : de l'énergie chimique, celle de ta nourriture, que tes muscles convertissent.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les formes de l'énergie", texte: "Chimique, électrique, lumineuse, thermique, de mouvement, de position, nucléaire : la même énergie, sous des formes différentes, qui passe de l'une à l'autre." },
+      { mot: "La chaîne d'énergie", texte: "Un réservoir, comme la batterie ou le réservoir d'essence, puis des convertisseurs, comme le moteur ou l'écran, qui changent l'énergie de forme jusqu'à ce qu'elle serve." },
+      { mot: "Le bilan", texte: "Énergie reçue = énergie utile + énergie perdue. La perdue n'a pas disparu : c'est souvent de la chaleur, qui file dans l'air et ne sert plus à rien." },
     ],
   },
 };

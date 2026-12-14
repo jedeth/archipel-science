@@ -50,7 +50,8 @@ const PHYSIQUE = {
     fais: ["atelier", "Un atelier par étape. Le canon sur la montagne est un jeu à lui tout seul."],
     etapes: [["L'ombre du bâton", "mesurer le tour de la Terre", "P"], ["Le croissant", "les phases de la Lune", "P"], ["La Terre penchée", "les saisons", "P"], ["Le petit pois et le ballon", "le système solaire à l'échelle", "P"],
       ["Le canon sur la montagne", "une orbite est une chute qui rate le sol", "C"], ["La pomme et la Lune", "la gravitation universelle", "C"], ["La mer qui monte", "les marées", "C"], ["Les lunes en retard", "la lumière met du temps à venir", "C"],
-      ["Les ovales", "les orbites sont des ellipses", "L"], ["Le carré et le cube", "la troisième loi de Kepler", "L"], ["Peser la Terre", "déduire une masse d'une orbite", "L"]],
+      ["Les ovales", "les orbites sont des ellipses", "L"], ["Le carré et le cube", "la troisième loi de Kepler", "L"], ["Peser la Terre", "déduire une masse d'une orbite", "L"],
+      ["Une année de chemin", "l'année-lumière, une distance", "C"]],
     cartes: [
       { t: "L'ombre du bâton", c: "Mesurer la Terre avec une ombre",
         f: `<circle class="b" cx="160" cy="190" r="100"/><path class="t" d="M160 190V90M160 190L110 103.4M160 160A30 30 0 0 0 145 164"/><path class="d" d="M95 6V114M160 6V86"/><path class="e" d="M110 103.4L95 77.4"/><path class="a" d="M110 103.4L95 114"/><rect class="n" x="153" y="86" width="14" height="9"/>` +
@@ -98,7 +99,8 @@ const PHYSIQUE = {
     etapes: [["Tiède, c'est combien ?", "repérer une température", "P"], ["Le rail trop long", "la dilatation", "P"], ["L'eau qui refuse de chauffer", "les paliers de changement d'état", "P"], ["Le mélange", "l'équilibre thermique", "P"],
       ["La cuillère brûlante", "conduction, convection, rayonnement", "C"], ["Le sable et la mer", "la capacité thermique", "C"], ["Les grains qui gigotent", "la température est une agitation", "C"], ["Le froid a un fond", "le zéro absolu", "C"],
       ["Le fouet qui chauffe l'eau", "le travail devient chaleur", "L"], ["Le ballon dans le congélateur", "la loi des gaz parfaits", "L"], ["Rien ne se perd, tout s'éparpille", "le premier principe, et ce qui ne revient pas", "L"],
-      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"]],
+      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"],
+      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"]],
     cartes: [
       { t: "L'eau qui refuse de chauffer", c: "Lire un palier de changement d'état",
         f: `<path class="e" d="M40 16V170H304"/><path class="a" d="M40 122L49 110H119L207 50H296"/>` + F.car(64, 122, 2, 1, 22, "b") + T(86, 98, "0 °C", "s") + T(252, 38, "100 °C", "s") + T(172, 192, "temps de chauffe", "s"),

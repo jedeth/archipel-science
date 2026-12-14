@@ -12,6 +12,8 @@
   ses étapes du lycée en construction. Le même jour, douze étapes du lycée s'ajoutent au bout du
   sentier de neuf îles (voir SECONDE.md). LE 12 DÉCEMBRE, la physique-chimie : l'île « Le tambour » (le
   son), et cinq étapes du lycée au bout de quatre îles (chute11, chaud13, circuit12, circuit13, rayon14).
+  LE 14 DÉCEMBRE, trois étapes neuves du collège, pour le parcours de 4e, au bout de trois îles
+  (tri12, ciel12, chaud14).
 
   Ce fichier ne contient que des descriptions, lues par monde.js qui fabrique les îles.
   Mêmes champs que les descriptions de monde.js, sauf « episodes » : monde.js l'ajoute,
@@ -256,7 +258,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le ciel",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*",
+    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*",
     sol: "herbe",
     graine: 139,
     arbres: ["conifere"],
@@ -276,7 +278,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chaud et le froid",
     couleur: "#4d7f96",
     couleurDuTexte: "#386177",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*",
     sol: "sable",
     graine: 149,
     arbres: ["palmier", "rocher"],
@@ -374,7 +376,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le grand tri",
     couleur: "#0e9aa7",
     couleurDuTexte: "#0a6b74",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*",
     sol: "prairie",
     graine: 167,
     arbres: ["saule", "roseau"],

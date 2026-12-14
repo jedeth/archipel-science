@@ -86,7 +86,7 @@ describe("chercher", () => {
     expect(etapes).toHaveLength(Object.keys(EPISODE).length);
     expect(INDEX.filter((d) => d.type === "ile").length).toBeGreaterThanOrEqual(52);
     expect(INDEX.filter((d) => d.type === "notion").length).toBeGreaterThan(500);
-    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(313);   // 286, puis le lot 5 du lycée (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js le même jour
+    expect(INDEX.filter((d) => d.type === "carte")).toHaveLength(316);   // 286, puis le lot 5 du lycée (9 décembre 2026), puis les seize des lots 4 et 6, le 14 décembre 2026, puis les trois de college-15.js et les trois de college-16.js le même jour
   });
 });
 

@@ -10,7 +10,7 @@ const CHIMIE = {
     etapes: [["Solide, liquide, gaz", "les trois états, et ce que font les grains", "P"], ["Le glaçon ne pèse pas moins", "la masse ne change pas quand l'état change", "P"], ["Où est passé le sucre ?", "dissoudre n'est pas faire disparaître", "P"],
       ["Le café et le filtre", "décanter et filtrer", "P"], ["L'encre qui grimpe", "la chromatographie", "P"], ["Le verre à étages", "la masse volumique", "P"], ["Faire bouillir pour trier", "la distillation", "C"],
       ["Trop, c'est trop", "la saturation et la solubilité", "C"], ["Sirop léger, sirop corsé", "la concentration en masse", "C"], ["La balance du percepteur", "rien ne se perd : la masse se conserve", "C"],
-      ["L'air n'est pas un seul gaz", "la composition de l'air", "C"]],
+      ["L'air n'est pas un seul gaz", "la composition de l'air", "C"], ["Démasquer un gaz", "les tests caractéristiques", "C"]],
     cartes: [
       { t: "L'encre qui grimpe", c: "Séparer les colorants d'une encre",
         f: `<rect class="b" x="70" y="148" width="180" height="28"/><path class="e" d="M70 36V176H250V36"/><rect class="w" x="138" y="10" width="44" height="152"/><path class="t" d="M138 136H182"/><circle class="n" cx="160" cy="136" r="5"/>` +

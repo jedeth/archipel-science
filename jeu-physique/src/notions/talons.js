@@ -2,12 +2,14 @@
   LES TALONS : LES NOTIONS DES PROGRAMMES QUI N'ONT PAS ENCORE D'ÉTAPE
   ====================================================================
   Un talon est une notion qui existe sur la carte sans étape jouable : on sait qu'elle est au
-  programme, on n'a pas encore de quoi la jouer. Les 157 lignes de ce fichier viennent des trois
+  programme, on n'a pas encore de quoi la jouer. Les 157 lignes de ce fichier venaient des trois
   audits du 10/12/2026, faits par Jérôme avec claude.ai (dossier audits/ à la racine du dépôt) :
     - les maths du lycée (programmes de 2019) : 31 talons ;
     - la physique-chimie du lycée et l'enseignement scientifique (2019 et 2023) : 52 talons ;
     - la prépa, MPSI-MP2I et MP, PCSI et PC (programmes de 2021) : 74 talons.
-  Ils sont entrés dans la carte le 11/12/2026, sur décision de Jérôme.
+  Ils sont entrés dans la carte le 11/12/2026, sur décision de Jérôme. Le 14/12/2026, le premier a
+  reçu son étape et a quitté ce fichier (tests-chimiques, l'étape tri12, dans chimie.js) : il en
+  reste 156.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -316,14 +318,13 @@ export const TALONS_PHYSIQUE = [
   //   loi · PC « coefficients de réflexion et de transmission, adaptation d'impédance »
 ];
 
-// Les talons de chimie : 22 du lycée, 17 de la prépa.
+// Les talons de chimie : 21 du lycée, 17 de la prépa (22 du lycée jusqu'au 14/12/2026 : tests-chimiques
+// a reçu son étape, tri12, et sa ligne est passée dans chimie.js).
 export const TALONS_CHIMIE = [
   // ======== LE LYCÉE — audit de la physique-chimie du lycée (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md), programmes de 2019 et 2023 ========
   // ---- la matière et l'analyse
   ["corps-pur-melange", "Corps pur ou mélange : homogène, hétérogène", "matiere", "C4", ["etats-de-la-matiere"]],
   //   objet · 2de « corps purs et mélanges » (revu du cycle 4, absent de la carte)
-  ["tests-chimiques", "Reconnaître un gaz : la bûchette, l'eau de chaux, la petite détonation", "analyse", "C4", ["composition-de-l-air", "combustion"]],
-  //   instrument · 2de « tests chimiques de l'eau, du dihydrogène, du dioxygène, du dioxyde de carbone »
   ["dilution", "Diluer : le facteur de dilution et la fiole jaugée", "quantites", "2de", ["concentration-en-masse"]],
   //   opération · 2de « préparation d'une solution par dissolution ou dilution, choix de la verrerie »
   ["couleur-complementaire", "La couleur d'une solution : la complémentaire de ce qu'elle absorbe", "analyse", "1re", ["synthese-soustractive"]],

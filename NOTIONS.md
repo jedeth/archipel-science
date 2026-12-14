@@ -141,6 +141,11 @@ entrent (`talons.js`), dont dix de seconde (six en maths, quatre en physique-chi
 en physique ; 27 niveaux corrigés ; les inversions de niveau deviennent des avertissements (33). La carte
 compte **947 notions**, dont 157 talons. Rien ne change pour les enfants.
 
+Note du 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, pour des notions du programme
+que la carte n'avait pas (`tri12`, `ciel12`, `chaud14`). Le talon `tests-chimiques` reçoit son étape et
+déménage dans `chimie.js`, sa clé inchangée ; deux notions neuves en physique, `annee-lumiere` et
+`formes-conversions-energie` ; deux ponts. La carte compte **949 notions**, dont 156 talons, et 94 ponts.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

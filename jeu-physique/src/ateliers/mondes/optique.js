@@ -2,7 +2,7 @@
   LE MONDE DE L'OPTIQUE (10 décembre 2026, pour « Le rayon » au collège)
   =====================================================================
   Un monde sans moteur : le premier corps est un CURSEUR (un disque) qu'on traîne, un compteur
-  écrit les mesures en haut à droite. Trois modes, un par étape :
+  écrit les mesures en haut à droite. Quatre modes, un par étape (le quatrième pour « Le ciel ») :
 
     foyer   : des rayons parallèles (ceux du Soleil) traversent une lentille ; on glisse un
               écran de papier derrière elle. La tache se resserre jusqu'au foyer, où le papier
@@ -14,23 +14,30 @@
               et agrandie en deçà (la loupe). 1 ÷ OA′ − 1 ÷ OA = 1 ÷ f′ ;
     lumiere : la distance d'un voyage, de 1 000 km à un milliard de km (puissances de dix), de
               la Terre à la Lune, au Soleil, à Jupiter ; un éclair part de la Terre, le compteur
-              dit combien de temps met la lumière (300 000 km/s), ou une fusée, ou un avion.
+              dit combien de temps met la lumière (300 000 km/s), ou une fusée, ou un avion ;
+    annees  : (14 décembre 2026, pour « Le ciel » 12) la même règle des puissances de dix, de 10⁵ à
+              10²⁰ km, de la Lune à la galaxie d'Andromède, avec l'étoile voisine et Sirius ; un trait
+              doré marque une année-lumière, 9,46 × 10¹² km. Le compteur écrit la distance en écriture
+              scientifique, puis en « temps de lumière » (secondes-lumière… années-lumière), puis le
+              temps du voyage : la même distance, mais dix mille fois plus de temps pour une fusée.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, dureeLisible, auCran, texteAuHalo } from "./commun.js";
+import { exposant } from "./puissances.js";
 
-const MODES = ["foyer", "image", "lumiere"];
-const REGLAGES = { foyer: ["lentille"], image: [], lumiere: ["messager"] };
+const MODES = ["foyer", "image", "lumiere", "annees"];
+const REGLAGES = { foyer: ["lentille"], image: [], lumiere: ["messager"], annees: ["messager"] };
 const DEFAUTS = {
   foyer: { lentille: 20, faisceau: 4.4 },        // dioptries, demi-largeur du faisceau en cm
   image: { focale: 4, objet: 3 },                // cm, cm (la hauteur de la bougie)
   lumiere: { messager: 300000 },                 // km/s
+  annees: { messager: 300000 },                  // km/s
 };
 const BORNES = { lentille: [0, 50], faisceau: [1, 6], focale: [2, 8], objet: [1, 5], messager: [0.01, 300000] };
 const VALEURS = {
   lentille: [{ nom: "très bombée", valeur: 20 }, { nom: "peu bombée", valeur: 8 }, { nom: "une vitre", valeur: 0 }],
   messager: [{ nom: "la lumière", valeur: 300000 }, { nom: "une fusée", valeur: 11 }, { nom: "un avion", valeur: 0.25 }],
 };
-const MESURABLES = { foyer: ["tache", "distance"], image: ["grandissement", "image", "objet"], lumiere: ["temps", "distance"] };
+const MESURABLES = { foyer: ["tache", "distance"], image: ["grandissement", "image", "objet"], lumiere: ["temps", "distance"], annees: ["annees", "distance", "temps"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 export const FOYER = { lentille: 100, axe: 150, ecran0: 115, ecran1: 305, pxParCm: 10 };
@@ -61,6 +68,51 @@ export function imageParLaLentille(OA, f) {
 }
 export const VITESSE_DE_LA_LUMIERE = 300000;   // km/s
 
+// Le mode « annees ». Une année-lumière : 299 792,458 km/s pendant une année de 365,25 jours. (À
+// 300 000 km/s, l'arrondi du compteur, la lumière la parcourt en 365 jours : le compteur le dit.)
+export const ANNEE = 365.25 * 86400;                                   // s
+export const ANNEE_LUMIERE = 9.4607e12;                                // km
+export const ANNEES = { x0: 44, x1: 300, axe: 150, de: 5, a: 20 };    // les puissances de dix des kilomètres, de 10⁵ à 10²⁰
+export const REPERES_DU_CIEL = [
+  { d: 3.84e5, nom: "la Lune" }, { d: 1.5e8, nom: "le Soleil" }, { d: 4.5e9, nom: "Neptune" },
+  { d: 4.02e13, nom: "l'étoile voisine" }, { d: 8.6 * ANNEE_LUMIERE, nom: "Sirius" }, { d: 2.5e6 * ANNEE_LUMIERE, nom: "Andromède" },
+];
+export const sDesAnnees = (km) => (Math.log10(km) - ANNEES.de) / (ANNEES.a - ANNEES.de);
+const distanceDesAnnees = (s) => Math.pow(10, ANNEES.de + Math.min(1, Math.max(0, s)) * (ANNEES.a - ANNEES.de));
+// Une distance en écriture scientifique, trois chiffres : « 9,46 × 10¹² km ».
+export function ecritureScientifique(km) {
+  let n = Math.floor(Math.log10(km)), a = Math.round((km / Math.pow(10, n)) * 100) / 100;
+  if (a >= 10) { a /= 10; n += 1; }
+  return nombre(a, 2) + " × 10" + exposant(n) + " km";
+}
+/**
+ * Un nombre d'unités, écrit comme on le dit : « 1 an », « 4,2 ans », « 27 300 ans », « 2,5 millions
+ * d'années ». Au singulier au-dessous de 2.
+ * Reçoit : x, le nombre ; un et plusieurs, l'unité au singulier et au pluriel ; grand, l'unité après
+ * « millions d' » (par défaut, le pluriel).
+ */
+export function compte(x, un, plusieurs, grand = plusieurs) {
+  const [t, mot] = x >= 1e9 ? [x / 1e9, "milliard"] : x >= 1e6 ? [x / 1e6, "million"] : [x, null];
+  const p = t >= 10 ? Math.pow(10, Math.floor(Math.log10(t)) - 2) : 1;   // trois chiffres
+  const texte = t < 1 ? nombre(t, 2) : t < 10 ? nombre(t, 1).replace(/,0$/, "") : nombre(Math.round(t / p) * p);
+  const pluriel = Number(texte.replace(/\u202f/g, "").replace(",", ".")) >= 2;
+  return mot === null ? texte + " " + (pluriel ? plusieurs : un) : texte + " " + mot + (pluriel ? "s" : "") + " d'" + grand;
+}
+// Une distance en temps de lumière : « 1,3 seconde-lumière », « 8,3 minutes-lumière », « 4,2 années-lumière ».
+export function enLumiere(km) {
+  const t = km / (ANNEE_LUMIERE / ANNEE);
+  if (t < 60) return compte(t, "seconde-lumière", "secondes-lumière");
+  if (t < 3600) return compte(t / 60, "minute-lumière", "minutes-lumière");
+  if (t < 86400) return compte(t / 3600, "heure-lumière", "heures-lumière");
+  if (t < ANNEE) return compte(t / 86400, "jour-lumière", "jours-lumière");
+  return compte(t / ANNEE, "année-lumière", "années-lumière");
+}
+// Une durée, même très longue : « 8 min 20 s », « 365 jours », « 4,2 ans », « 2,5 millions d'années ».
+export function dureeLongue(secondes) {
+  return secondes < ANNEE ? dureeLisible(secondes) : compte(secondes / ANNEE, "an", "ans", "années");
+}
+const quiVoyage = (messager) => (messager >= VITESSE_DE_LA_LUMIERE ? "la lumière" : messager >= 1 ? "la fusée" : "l'avion");
+
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s) {
@@ -82,6 +134,12 @@ function mesures(r, mode, s) {
     }
     return { objet, image, grandissement, jauge: null, lignes };
   }
+  if (mode === "annees") {
+    const distance = distanceDesAnnees(s), temps = distance / r.messager, annees = distance / ANNEE_LUMIERE;
+    const repere = REPERES_DU_CIEL.find((p) => Math.abs(sDesAnnees(p.d) - s) < 0.004);
+    const lignes = [ecritureScientifique(distance) + (repere ? ", " + repere.nom : ""), "soit " + enLumiere(distance), quiVoyage(r.messager) + " met " + dureeLongue(temps)];
+    return { distance, temps, annees, repere: repere?.nom ?? null, jauge: null, lignes };
+  }
   // lumiere
   const distance = distanceDeS(s), temps = distance / r.messager;
   const repere = REPERES.find((p) => Math.abs(sDeLaDistance(p.d) - s) < 0.004);
@@ -95,12 +153,15 @@ function mesures(r, mode, s) {
 function geometrie(r, mode) {
   if (mode === "foyer") return { depart: { x: FOYER.ecran0, y: 236 }, fin: { x: FOYER.ecran1, y: 236 } };
   if (mode === "image") return { depart: { x: IMAGE.objet0, y: IMAGE.axe }, fin: { x: IMAGE.objet1, y: IMAGE.axe } };
+  if (mode === "annees") return { depart: { x: ANNEES.x0, y: ANNEES.axe }, fin: { x: ANNEES.x1, y: ANNEES.axe } };
   return { depart: { x: LUMIERE.x0, y: LUMIERE.axe }, fin: { x: LUMIERE.x1, y: LUMIERE.axe } };
 }
-// Les crans : l'écran et la bougie par demi-centimètres ; la distance s'accroche aux repères.
+// Les crans : l'écran et la bougie par demi-centimètres ; la distance s'accroche aux repères (dans
+// le mode « annees », aussi au trait doré d'une année-lumière).
 function ajuster(r, mode, s) {
   if (mode === "foyer") return auCran(s, (FOYER.ecran1 - FOYER.ecran0) / (FOYER.pxParCm / 2));
   if (mode === "image") return auCran(s, (IMAGE.objet1 - IMAGE.objet0) / (IMAGE.pxParCm / 2));
+  if (mode === "annees") return [ANNEE_LUMIERE, ...REPERES_DU_CIEL.map((p) => p.d)].map(sDesAnnees).find((sp) => Math.abs(sp - s) < 0.008) ?? s;   // deux pixels
   const proche = REPERES.map((p) => sDeLaDistance(p.d)).find((sp) => Math.abs(sp - s) < 0.008);   // deux pixels
   return proche ?? s;
 }
@@ -108,7 +169,7 @@ function etatDeDepart() { return { voyage: 0, pause: 0 }; }
 // L'éclair de la lumière : il part de la Terre, arrive au curseur, attend, repart. Son voyage dure
 // entre 0,8 et 3 secondes à l'écran, quel que soit le vrai temps (que le compteur dit).
 function avancer(etat, dt, { mode, m, tenu }) {
-  if (mode !== "lumiere") return;
+  if (mode !== "lumiere" && mode !== "annees") return;
   if (tenu) { etat.voyage = 0; etat.pause = 0; return; }
   const h = dt / 1000;
   if (etat.pause > 0) { etat.pause -= h; if (etat.pause <= 0) etat.voyage = 0; return; }
@@ -241,16 +302,62 @@ function dessinerLaLumiere(ctx, g, m, o) {
   ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x, y + 35); ctx.stroke(); ctx.restore();
   texteAuHalo(ctx, o.nom ?? "le voyage", Math.min(o.LARGEUR - 30, Math.max(30, x)), y + 80, { taille: 11, teinte: CLAIR, halo: NUIT });
 }
+// Le mode « annees » : la même nuit que « lumiere », une règle de 10⁵ à 10²⁰ km, le trait doré
+// d'une année-lumière dessus ; les astres le long de l'axe, leurs noms au-dessus ou au-dessous.
+const ASTRES = {
+  "la Lune": { teinte: "#d9d5cb", r: 5, dy: 0, dessus: false }, "le Soleil": { teinte: COULEURS.jaune, r: 9, dy: 0, dessus: true },
+  Neptune: { teinte: "#6f9be8", r: 6, dy: 0, dessus: false }, "l'étoile voisine": { teinte: "#ff9f7a", r: 4, dy: -6, dessus: true },
+  Sirius: { teinte: "#eef3ff", r: 5, dy: 6, dessus: false }, "Andromède": { teinte: "#c9b8ef", r: 10, dy: 0, dessus: true },
+};
+function dessinerLesAnnees(ctx, g, m, o) {
+  const y = ANNEES.axe, x = g.depart.x + o.s * (g.fin.x - g.depart.x), X = (km) => ANNEES.x0 + sDesAnnees(km) * (ANNEES.x1 - ANNEES.x0);
+  ctx.save(); ctx.fillStyle = NUIT; ctx.fillRect(0, 76, o.LARGEUR, 166); ctx.restore();
+  // La règle : une graduation par puissance de dix ; ses deux bouts ; le trait doré.
+  ctx.save(); ctx.strokeStyle = "#6f7590"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ANNEES.x0, y + 44); ctx.lineTo(ANNEES.x1, y + 44); ctx.stroke();
+  for (let p = ANNEES.de; p <= ANNEES.a; p++) { const xp = X(Math.pow(10, p)); ctx.beginPath(); ctx.moveTo(xp, y + 40); ctx.lineTo(xp, y + 48); ctx.stroke(); }
+  ctx.fillStyle = "#c9cde0"; ctx.font = "9px system-ui, sans-serif";
+  ctx.textAlign = "left"; ctx.fillText("100\u202f000 km", ANNEES.x0 - 6, y + 64);
+  ctx.textAlign = "right"; ctx.fillText("10" + exposant(ANNEES.a) + " km", ANNEES.x1 + 6, y + 64);
+  const xa = X(ANNEE_LUMIERE);
+  ctx.strokeStyle = RAYON; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(xa, y + 36); ctx.lineTo(xa, y + 52); ctx.stroke();
+  ctx.fillStyle = RAYON; ctx.font = "bold 10px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("1 année-lumière", xa, y + 64);
+  ctx.restore();
+  // La Terre, puis les astres.
+  ctx.save(); ctx.fillStyle = "#4a90d9"; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(22, y, 13, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = COULEURS.vert; ctx.beginPath(); ctx.ellipse(18, y - 3, 5, 4, 0.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+  texteAuHalo(ctx, "la Terre", 22, y - 20, { taille: 10, teinte: CLAIR, halo: NUIT, alignement: "left" });
+  for (const p of REPERES_DU_CIEL) {
+    const a = ASTRES[p.nom], xp = X(p.d);
+    ctx.save(); ctx.fillStyle = a.teinte; ctx.beginPath();
+    if (p.nom === "Andromède") ctx.ellipse(xp, y, a.r, a.r * 0.4, -0.4, 0, 2 * Math.PI); else ctx.arc(xp, y + a.dy, a.r, 0, 2 * Math.PI);
+    ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = "#c9cde0"; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.nom, xp, a.dessus ? y - 20 : y + 30); ctx.restore();
+  }
+  // L'éclair qui voyage, et le temps qu'il a mis jusque-là.
+  const v = o.etat.voyage ?? 0;
+  if (v > 0) {
+    const xv = 36 + v * (x - 36);
+    ctx.save(); ctx.strokeStyle = "rgba(255, 230, 120, 0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(36, y); ctx.lineTo(xv, y); ctx.stroke();
+    const halo = ctx.createRadialGradient(xv, y, 1, xv, y, 10); halo.addColorStop(0, "rgba(255, 240, 160, 1)"); halo.addColorStop(1, "rgba(255, 240, 160, 0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(xv, y, 10, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.fillStyle = "#fff0a0"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(dureeLongue(v * m.temps), Math.min(o.LARGEUR - 70, Math.max(70, xv)), y - 38); ctx.restore();
+  }
+  // Le curseur, sur la règle, relié à l'axe des astres par un pointillé.
+  ctx.save(); ctx.fillStyle = o.accent; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 44, 9, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x, y + 35); ctx.stroke(); ctx.restore();
+  texteAuHalo(ctx, o.nom ?? "le voyage", Math.min(o.LARGEUR - 30, Math.max(30, x)), y + 82, { taille: 11, teinte: CLAIR, halo: NUIT });
+}
 function dessiner(ctx, g, m, o) {
   if (o.mode === "foyer") dessinerLeFoyer(ctx, g, m, o);
   else if (o.mode === "image") dessinerLImage(ctx, g, m, o);
+  else if (o.mode === "annees") dessinerLesAnnees(ctx, g, m, o);
   else dessinerLaLumiere(ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
-// Dans le mode « lumiere », le curseur se prend sur l'échelle, sous la ligne des astres.
+// Dans les modes « lumiere » et « annees », le curseur se prend sur l'échelle, sous la ligne des astres.
 function positionDuCurseur(g, s, mode) {
   const p = { x: g.depart.x + s * (g.fin.x - g.depart.x), y: g.depart.y };
-  if (mode === "lumiere") p.y += 44;
+  if (mode === "lumiere" || mode === "annees") p.y += 44;
   return p;
 }
 
