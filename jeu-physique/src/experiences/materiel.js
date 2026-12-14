@@ -229,6 +229,11 @@ export const MATERIEL = {
   tableau4: { objets: ["quelqu-un"], adulte: false },
   tableau5: { objets: ["sel"], adulte: false },
   tableau6: { objets: ["vieux-cd"], adulte: false },
+  // La seconde (14 décembre 2026).
+  tableau7: { objets: ["feuille", "crayon", "haricots-secs"], adulte: false },
+  tableau8: { objets: ["eau-minerale"], adulte: false },
+  tableau9: { objets: ["sel", "feuille", "loupe"], adulte: false },
+  tableau10: { objets: ["pieces-de-monnaie", "balance-de-cuisine"], adulte: false },
   tambour1: { objets: ["saladier", "film-alimentaire", "riz-ou-lentilles"], adulte: false },
   tambour6: { objets: [], adulte: "loin des voitures", cadre: "dehors, face à un grand mur" },
   // Le lycée (14 décembre 2026).

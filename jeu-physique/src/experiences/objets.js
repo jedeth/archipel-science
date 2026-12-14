@@ -159,6 +159,8 @@ export const OBJETS = {
   // La lumière, au lycée (rayon9, 14 décembre 2026).
   "boite-transparente": ["une boîte transparente à bords droits, ou un bocal", "cuisine"],
   "lait": ["un peu de lait", "cuisine"],
+  // L'atome, au lycée (tableau8, 14 décembre 2026).
+  "eau-minerale": ["une bouteille d'eau minérale, pour son étiquette", "cuisine"],
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

@@ -1,6 +1,6 @@
 /*
-  ÎLE « LE GRAND TABLEAU » : LES FICHES DES ÉTAPES DU COLLÈGE
-  ===========================================================
+  ÎLE « LE GRAND TABLEAU » : LES FICHES DES ÉTAPES DU COLLÈGE ET DE LA SECONDE
+  ============================================================================
   Les six étapes du collège, jouées par le moule (voir MOULE.md, à la racine du dépôt), écrites le
   14 décembre 2026 parce qu'elles manquaient au parcours de physique-chimie de la seconde (chapitre
   « L'atome, l'élément et le tableau ») ; la troisième aussi à celui de la 4e (« Atomes et
@@ -11,13 +11,20 @@
     tableau4 « Les cases vides » : prévoir un élément inconnu ;
     tableau5 « Les cousins » : une famille d'éléments ;
     tableau6 « La flamme qui signe » : reconnaître un élément à la couleur de sa flamme.
+  Puis, le même jour, les quatre étapes de la seconde, dans un atelier neuf, le monde de l'atome
+  (src/ateliers/mondes/atome.js) :
+    tableau7  « Les pelures de l'oignon »     : la configuration, les électrons de valence ;
+    tableau8  « Huit, le nombre du bonheur »  : l'ion d'un atome, l'octet et le duet ;
+    tableau9  « Le sel de table »             : la liaison ionique, la formule d'un solide ionique ;
+    tableau10 « Les faux jumeaux »            : les isotopes, l'écriture ¹⁴₆C.
+  tableau11, du lycée, n'a pas de carte : pas de fiche.
 
   Le fil de l'île : quinze éléments sur des cartes, du lithium au chlore, chacun avec sa masse et
   ses manières. Rangés par masse croissante, les manières recommencent toutes les huit cartes :
   on va à la ligne, et les cousins tombent l'un sous l'autre. Les lignes sont les périodes, les
   colonnes les familles. Avant, l'atome lui-même (un noyau minuscule, son numéro) ; après, les cases
-  vides, les familles, la couleur des flammes. Les quatre étapes du lycée (les couches d'électrons,
-  les ions, le sel, les isotopes) restent en construction.
+  vides, les familles, la couleur des flammes. Au lycée, l'intérieur de l'atome : les couches
+  d'électrons, les ions, le sel, les isotopes.
 
   Aucune flamme dans « à refaire » : la couleur des éléments se regarde dans le reflet d'un CD.
 
@@ -275,6 +282,33 @@ const SPECTRE_DU_SOLEIL = {
   alt: "La lumière du Soleil étalée en couleurs, barrée de traits sombres. L'un, dans le rouge, est celui de l'hydrogène ; un autre, dans le jaune, celui du sodium.",
   svg: ARC_EN_CIEL(40) + [71, 131, 177, 191, 206, 237, 263].map((x) => `<path class="t epais" d="M${x} 36V74"/>`).join("")
     + '<text class="petit" x="71" y="30" text-anchor="middle">l\'hydrogène</text><text class="petit" x="132" y="88" text-anchor="middle">le sodium</text><text class="petit" x="222" y="88" text-anchor="middle">le fer, et d\'autres</text>',
+};
+
+
+// ---- La seconde (tableau7 à tableau10) : l'atelier de l'atome ----------------------------------
+// La glissière du bas, x = 40 + 240 × s : pour Z, s = (Z − 1) ÷ 17 (le sodium, Z = 11, en 181).
+function labo({ atome, curseur, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "atome", vue: [320, 280], atome, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const curseurZ = (x = 181) => ({ id: "z", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "le numéro Z" });
+const curseurDesIons = { id: "n", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "les ions négatifs" };
+const curseurDesNeutrons = { id: "n", forme: "disque", x: 120, y: 256, r: 11, classe: "p", nom: "les neutrons" };
+const CATION = { cle: "cation", nom: "L'ion positif" };
+const ANION = { cle: "anion", nom: "L'ion négatif" };
+const ELEMENT_DU_NOYAU = { cle: "protons", nom: "L'élément" };
+// Une tranche du cristal de sel : les ions Na⁺, petits et rouges, et Cl⁻, grands et bleus, en damier.
+const DAMIER_DE_SEL = {
+  type: "dessin",
+  vue: [320, 160],
+  alt: "Une tranche du cristal de sel : des ions en damier, sept par ligne sur quatre lignes. Un petit ion sodium rouge alterne avec un grand ion chlorure bleu, dans les deux directions.",
+  svg: Array.from({ length: 28 }, (_, k) => {
+    const i = k % 7, j = Math.floor(k / 7), x = 52 + 36 * i, y = 26 + 36 * j;
+    return (i + j) % 2 ? `<circle class="bleu" cx="${x}" cy="${y}" r="15"/><text class="petit blanc gras" x="${x}" y="${y + 4}" text-anchor="middle">Cl⁻</text>`
+      : `<circle class="rouge" cx="${x}" cy="${y}" r="10"/><text class="petit blanc" x="${x}" y="${y + 4}" text-anchor="middle">+</text>`;
+  }).join(""),
 };
 
 export const ETAPES = {
@@ -811,6 +845,344 @@ export const ETAPES = {
       { mot: "Le test de flamme", texte: "Chauffer un sel dans une flamme et regarder sa couleur : jaune pour le sodium, violette pour le potassium, verte pour le cuivre, rouge pour le strontium." },
       { mot: "Le spectre", texte: "La lumière étalée en couleurs, par un prisme. Un élément chauffé n'y laisse que quelques traits, toujours aux mêmes places : sa signature." },
       { mot: "La lumière des étoiles", texte: "Des traits sombres dans les couleurs d'une étoile disent les éléments qui s'y trouvent, lus à des années-lumière." },
+    ],
+  },
+
+  // ---- Étape 7 (seconde) : la configuration électronique ---------------------------------------
+  tableau7: {
+    accroche: [
+      "Le sodium a onze électrons autour de son noyau. Ils ne sont pas n'importe où : ils se rangent par couches, comme les pelures d'un oignon.",
+      "La première couche en prend 2 au plus, la suivante 8.",
+      "Combien de couches pour le sodium, et combien d'électrons sur la dernière ?",
+    ],
+    figure: labo({ atome: { mode: "couches" }, curseur: curseurZ(), alt: "Le noyau du sodium, +11, et ses électrons sur trois cercles : 2, puis 8, puis 1 seul. À droite, Na, et sa case allumée dans le tableau. En bas, la glissière du numéro Z." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Deux couches : 2 électrons, puis 9" },
+        { id: "b", texte: "Trois couches : 2, 8, et 1 tout seul dehors" },
+        { id: "c", texte: "Trois couches à peu près égales : 4, 4 et 3" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La deuxième couche est pleine à 8 : le neuvième électron doit en commencer une troisième. Le sodium a trois couches : 2, 8, et 1 tout seul sur la dernière.",
+        b: "Gagné. 2 sur la première, 8 sur la deuxième, et le onzième seul sur la troisième. C'est lui, l'électron de la dernière couche, qui fera toute la chimie du sodium.",
+        c: "Les couches ne se partagent pas les électrons : chacune se remplit avant la suivante. 2 sur la première, 8 sur la deuxième, et le onzième seul sur la troisième.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Remplir les couches",
+        figure: labo({ atome: { mode: "couches" }, curseur: curseurZ(), alt: "L'atome dont on règle le numéro Z, de 1 à 18 ; ses électrons se rangent sur leurs couches, ceux de la dernière en couleur." }),
+        texte: "Fais monter Z de 1 à 18. Les deux premiers électrons remplissent la première couche ; du lithium au néon, la deuxième, jusqu'à 8 ; du sodium à l'argon, la troisième. Ceux de la dernière couche, en couleur, sont les électrons de valence.",
+      },
+      {
+        bouton: "Écrire la configuration",
+        figure: { type: "tableau", entetes: ["l'atome", "par couche", "la configuration"], lignes: [["C, Z = 6", "2, 4", "1s² 2s² 2p²"], ["Na, Z = 11", "2, 8, 1", "1s² 2s² 2p⁶ 3s¹"], ["Cl, Z = 17", "2, 8, 7", "1s² 2s² 2p⁶ 3s² 3p⁵"]], alt: "Un tableau. Le carbone, Z = 6 : 2, 4, soit 1s² 2s² 2p². Le sodium, Z = 11 : 2, 8, 1, soit 1s² 2s² 2p⁶ 3s¹. Le chlore, Z = 17 : 2, 8, 7, soit 1s² 2s² 2p⁶ 3s² 3p⁵." },
+        texte: "Au lycée, on écrit plus finement : la première couche, c'est 1s ; la deuxième, 2s puis 2p, 2 + 6 = 8 ; la troisième commence par 3s puis 3p. L'exposant compte les électrons : 1s² 2s² 2p⁶ 3s¹, c'est 2 + 2 + 6 + 1 = 11.",
+      },
+      {
+        bouton: "Lire une colonne",
+        figure: { type: "tableau", entetes: ["l'atome", "par couche", "de valence"], lignes: [["le lithium", "2, 1", "1"], ["le sodium", "2, 8, 1", "1"], ["le fluor", "2, 7", "7"], ["le chlore", "2, 8, 7", "7"]], alt: "Un tableau. Le lithium, 2, 1 : un électron de valence. Le sodium, 2, 8, 1 : un aussi. Le fluor, 2, 7 : sept. Le chlore, 2, 8, 7 : sept aussi." },
+        texte: "Le lithium et le sodium ont chacun 1 électron de valence : ils sont dans la même colonne, et se ressemblent. Le fluor et le chlore en ont 7. La ligne du tableau dit le nombre de couches ; la colonne, le nombre d'électrons de valence.",
+      },
+    ],
+    aRefaire: "Sur une feuille, dessine un point, le noyau, et trois cercles autour. Avec des haricots secs, range les 11 électrons du sodium : 2 sur le premier cercle, 8 sur le deuxième, ce qui reste sur le troisième. Recommence avec le chlore, 17, puis l'argon, 18. Lequel a son dernier cercle plein ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve l'atome qui a trois couches et 7 électrons sur la dernière.",
+        figure: labo({
+          atome: { mode: "couches" }, curseur: curseurZ(40),
+          objectif: { corps: "z", mode: "arreter", mesure: { cle: "z", min: 17, max: 17 } },
+          alt: "L'atome dont on règle le numéro Z ; il part de l'hydrogène, Z = 1.",
+        }),
+        reussi: "Oui : le chlore, Z = 17 : 2, 8, 7, soit 1s² 2s² 2p⁶ 3s² 3p⁵. Il est dans la colonne du fluor, 2, 7 : sept électrons de valence chacun.",
+        rate: "Trois couches : Z est entre 11 et 18. Il en faut 7 sur la troisième : 2 + 8 + 7.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le phosphore a 15 électrons. Combien en a-t-il sur sa dernière couche ?",
+        attendu: 5,
+        reussi: "Oui : 2 + 8 = 10 sur les deux premières, et 15 − 10 = 5 sur la troisième. 1s² 2s² 2p⁶ 3s² 3p³ : 3s² et 3p³, cinq électrons de valence.",
+        rate: "Remplis dans l'ordre : 2 sur la première couche, 8 sur la deuxième, le reste sur la troisième.",
+        indices: {
+          "8": "8, c'est la deuxième couche, pleine. Après 2 + 8 = 10, combien en reste-t-il des 15 ?",
+          "3": "C'est l'exposant de 3p³. Mais la troisième couche commence par 3s², deux électrons de plus.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève écrit la configuration de l'azote, Z = 7 : 1s² 2s⁵. Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : 2 + 5 = 7" },
+          { id: "b", texte: "Faux : 2s n'en prend que 2 ; c'est 1s² 2s² 2p³" },
+          { id: "c", texte: "Faux : c'est 1s⁷, la première couche d'abord" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le compte est bon, mais 2s ne prend que 2 électrons : les suivants vont en 2p. 1s² 2s² 2p³, c'est 2 + 2 + 3 = 7, et la deuxième couche, 2s et 2p, en porte 5.",
+          b: "Oui. 1s et 2s prennent 2 électrons chacune, 2p en prend 6 : l'azote s'écrit 1s² 2s² 2p³. Sa deuxième couche, 2s et 2p, porte 5 électrons de valence.",
+          c: "La première couche, 1s, est pleine à 2 : impossible d'y en mettre 7. 1s², puis 2s², puis 2p³ : la deuxième couche porte 5 électrons.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les couches", texte: "Les électrons se rangent autour du noyau : 2 au plus sur la première, 8 sur la deuxième, 8 sur la troisième jusqu'à l'argon." },
+      { mot: "La configuration", texte: "L'écriture fine des couches : 1s, puis 2s et 2p, puis 3s et 3p. Le sodium : 1s² 2s² 2p⁶ 3s¹." },
+      { mot: "Les électrons de valence", texte: "Ceux de la dernière couche. Ils font la chimie de l'atome ; dans une colonne du tableau, tous en ont autant." },
+    ],
+  },
+
+  // ---- Étape 8 (seconde) : les ions, l'octet et le duet -----------------------------------------
+  tableau8: {
+    accroche: [
+      "Le néon, l'argon : des gaz qui ne réagissent avec presque rien. Leur dernière couche est pleine, 8 électrons.",
+      "Le sodium a 1 électron sur sa dernière couche ; le chlore, 7.",
+      "Que fait chacun pour avoir, lui aussi, 8 électrons sur sa dernière couche ?",
+    ],
+    figure: labo({ atome: { mode: "ion" }, curseur: curseurZ(), alt: "Un atome de sodium qui a perdu son électron du dehors : il en reste 2, puis 8, et un rond vide s'éloigne. À droite, l'ion Na⁺, et le tableau, où le néon est cerclé de vert." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le sodium en gagne 7, le chlore en gagne 1" },
+        { id: "b", texte: "Le sodium perd son électron, le chlore en gagne un" },
+        { id: "c", texte: "Les deux en perdent : le sodium 1, le chlore 7" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Pour le chlore, oui. Mais le sodium a plus simple : perdre son électron seul. Il lui reste alors 2, 8, comme le néon. Perdre 1 électron coûte bien moins que d'en gagner 7.",
+        b: "Gagné. Le sodium perd 1 électron : 2, 8, comme le néon, et il devient l'ion Na⁺. Le chlore en gagne 1 : 2, 8, 8, comme l'argon, l'ion Cl⁻. Chacun prend le chemin le plus court.",
+        c: "Le sodium, oui : il perd 1 électron et devient Na⁺. Le chlore, lui, est tout près de 8 : il en gagne 1 au lieu d'en perdre 7, et devient Cl⁻, avec 2, 8, 8, comme l'argon.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Former les ions",
+        figure: labo({ atome: { mode: "ion" }, curseur: curseurZ(), alt: "L'atome dont on règle le numéro Z : les électrons perdus s'éloignent, les électrons gagnés s'ajoutent en couleur ; à droite, l'ion formé." }),
+        texte: "Promène Z. 1, 2 ou 3 électrons de valence : l'atome les perd. 5, 6 ou 7 : il en gagne 3, 2 ou 1, jusqu'à 8. Perdre des électrons, négatifs, rend l'ion positif : Na⁺, Mg²⁺ ; en gagner le rend négatif : Cl⁻, O²⁻.",
+      },
+      {
+        bouton: "Compter les charges",
+        figure: { type: "tableau", entetes: ["", "protons", "électrons", "charge"], lignes: [["l'atome Na", "11", "11", "0"], ["l'ion Na⁺", "11", "10", "+ 1"], ["l'atome O", "8", "8", "0"], ["l'ion O²⁻", "8", "10", "− 2"]], alt: "Un tableau. L'atome Na : 11 protons, 11 électrons, charge 0. L'ion Na⁺ : 11 et 10, charge + 1. L'atome O : 8 et 8, charge 0. L'ion O²⁻ : 8 protons, 10 électrons, charge − 2." },
+        texte: "Un atome a autant d'électrons que de protons : il est neutre. L'ion Na⁺ garde ses 11 protons, mais n'a plus que 10 électrons : une charge positive en trop. L'ion O²⁻ a 10 électrons pour 8 protons : deux charges négatives. Le noyau ne change pas.",
+      },
+      {
+        bouton: "Le duet, et ceux qui partagent",
+        figure: labo({ atome: { mode: "ion" }, curseur: curseurZ(68), alt: "L'atome de lithium, 2, 1, qui perd son électron du dehors ; il lui reste 2 électrons, comme l'hélium, cerclé de vert." }),
+        texte: "Le lithium perd son électron : il lui reste 2 électrons, comme l'hélium, dont l'unique couche est pleine à 2. Là, c'est la règle du duet. Le carbone, 2, 4, devrait perdre ou gagner 4 électrons : trop coûteux, il partage plutôt les siens.",
+      },
+    ],
+    aRefaire: "Lis l'étiquette d'une bouteille d'eau minérale : elle donne la liste de ses ions, calcium Ca²⁺, magnésium Mg²⁺, sodium Na⁺, chlorure Cl⁻… Range-les en deux colonnes : charge positive, charge négative. Puis cherche dans un tableau périodique la colonne du calcium et celle du magnésium : la même ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve un atome qui devient un ion 2−.",
+        figure: labo({
+          atome: { mode: "ion" }, curseur: curseurZ(40),
+          objectif: { corps: "z", mode: "arreter", mesure: { cle: "charge", min: -2, max: -2 } },
+          alt: "L'atome dont on règle le numéro Z, et l'ion qu'il forme ; il part de l'hydrogène.",
+        }),
+        reussi: "Oui. L'oxygène, 2, 6, gagne 2 électrons : O²⁻, comme le néon. Le soufre, 2, 8, 6, aussi : S²⁻, comme l'argon. Même colonne, même sorte d'ion.",
+        rate: "Un ion 2− a gagné deux électrons : il lui en manquait deux pour arriver à 8. Cherche 6 électrons sur la dernière couche.",
+      },
+      {
+        type: "nombre",
+        consigne: "L'atome d'aluminium a 13 électrons. Combien d'électrons a l'ion aluminium, Al³⁺ ?",
+        attendu: 10,
+        reussi: "Oui : Al³⁺ a perdu 3 électrons, 13 − 3 = 10. Il garde ses 13 protons : 3 charges positives en trop. Il lui reste 2, 8, comme le néon.",
+        rate: "Le signe + dit que l'ion a perdu des électrons ; le 3 dit combien.",
+        indices: {
+          "16": "Al³⁺ est positif : il a perdu des électrons, il n'en a pas gagné. 13 − 3.",
+          "13": "13, c'est l'atome, neutre. L'ion a perdu 3 électrons.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève dit : « Na⁺ porte une charge + : le sodium a gagné un proton. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : la charge + vient d'un proton de plus" },
+          { id: "b", texte: "Faux : il a perdu un électron ; ses protons restent 11" },
+          { id: "c", texte: "Faux : il a gagné un électron, qui est positif" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Un proton de plus, et ce ne serait plus du sodium, mais du magnésium : le nombre de protons fait l'élément. Na⁺ a gardé ses 11 protons et perdu un électron, négatif : il reste une charge + en trop.",
+          b: "Oui. Le noyau ne change pas : 11 protons, toujours du sodium. Il manque un électron, négatif : 11 charges + pour 10 charges −, il en reste une positive.",
+          c: "L'électron est négatif. Pour devenir positif, l'atome en perd un : 11 protons pour 10 électrons, une charge + en trop.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un ion", texte: "Un atome qui a perdu ou gagné des électrons. Perdre le rend positif, Na⁺ ; gagner, négatif, Cl⁻." },
+      { mot: "La règle de l'octet", texte: "Un atome perd ou gagne des électrons pour avoir 8 électrons sur sa dernière couche, comme le gaz noble le plus proche." },
+      { mot: "La règle du duet", texte: "Pour les atomes proches de l'hélium, le lithium, le béryllium : 2 électrons, comme lui." },
+    ],
+  },
+
+  // ---- Étape 9 (seconde) : le solide ionique ----------------------------------------------------
+  tableau9: {
+    accroche: [
+      "Le sodium donne un électron, le chlore le prend : voici deux ions, Na⁺ et Cl⁻, de charges opposées.",
+      "Ils s'attirent, et des milliards de milliards s'empilent en un grain de sel.",
+      "Dans un grain de sel, combien d'ions Cl⁻ pour un ion Na⁺ ?",
+    ],
+    figure: labo({ atome: { mode: "cristal" }, curseur: curseurDesIons, alt: "Deux ions sodium, rouges, en haut ; un ion chlorure, bleu, en bas, relié à eux par des traits fins. Les charges ne s'annulent pas : « pas neutre ». La glissière ajoute des ions négatifs." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un pour un : le cristal est neutre" },
+        { id: "b", texte: "Deux Cl⁻ pour un Na⁺, comme dans l'eau, H₂O" },
+        { id: "c", texte: "Six : chaque Na⁺ est entouré de six Cl⁻" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Une charge + pour une charge − : un Na⁺ pour un Cl⁻, et le grain de sel est neutre. Sa formule, NaCl, dit cette proportion, un pour un.",
+        b: "Deux Cl⁻ apporteraient deux charges − pour une seule +. Le cristal est neutre : un Na⁺ pour un Cl⁻, et sa formule s'écrit NaCl.",
+        c: "Chaque Na⁺ est bien entouré de six Cl⁻. Mais chaque Cl⁻ est aussi entouré de six Na⁺ : en tout, il y en a autant de chaque sorte. Un pour un : NaCl.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Équilibrer les charges",
+        figure: labo({ atome: { mode: "cristal" }, curseur: curseurDesIons, reglages: [CATION, ANION], alt: "Deux ions positifs et des ions négatifs qu'on ajoute un à un ; deux réglages choisissent l'ion positif, Na⁺, Mg²⁺ ou Al³⁺, et l'ion négatif, Cl⁻ ou O²⁻." }),
+        texte: "Ajoute des ions négatifs jusqu'à ce que les charges s'annulent. Na⁺ et Cl⁻ : un pour un, NaCl. Choisis Mg²⁺ : il faut deux Cl⁻ par ion, MgCl₂. Un solide ionique est toujours neutre ; sa formule dit la proportion des ions, sans écrire leurs charges.",
+      },
+      {
+        bouton: "Regarder le cristal",
+        figure: DAMIER_DE_SEL,
+        texte: "Dans le cristal, chaque Na⁺ est entouré de six Cl⁻, et chaque Cl⁻ de six Na⁺ : devant, derrière, dessus, dessous, à gauche, à droite. Ces attractions, partout, font la liaison ionique, si solide que le sel ne fond qu'à 801 °C.",
+      },
+      {
+        bouton: "Compter un grain",
+        figure: null,
+        texte: "Les ions sont serrés à 0,28 milliardième de mètre. Un grain de sel de 1 mm de côté en aligne donc environ trois millions et demi par arête, et 45 milliards de milliards en tout, rangés en cubes. À la loupe, le grain est un petit cube.",
+      },
+    ],
+    aRefaire: "Verse quelques grains de sel fin sur une feuille et regarde-les à la loupe, ou avec le zoom d'un téléphone : de petits cubes, souvent bien nets. Chacun reproduit, en grand, le rangement des ions. Compare avec des grains de sucre en poudre : ont-ils la même forme ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec l'ion aluminium, Al³⁺, et l'ion oxyde, O²⁻, rends le cristal neutre.",
+        figure: labo({
+          atome: { mode: "cristal" }, curseur: curseurDesIons, reglages: [CATION, ANION],
+          objectif: { corps: "n", mode: "arreter", reglages: { cation: 3, anion: 2 }, mesure: { cle: "neutre", min: 1, max: 1 } },
+          alt: "Deux ions positifs, des ions négatifs à ajouter, et les deux réglages ; l'atelier s'ouvre sur Na⁺ et Cl⁻.",
+        }),
+        reussi: "Oui : 2 Al³⁺ font + 6, 3 O²⁻ font − 6. La formule : Al₂O₃, l'alumine, dont sont faits le rubis et le saphir.",
+        rate: "Choisis l'ion Al³⁺ et l'ion O²⁻, puis ajoute des ions négatifs jusqu'à lire « neutre ».",
+      },
+      {
+        type: "nombre",
+        consigne: "Le chlorure de calcium sale les routes en hiver. Il est fait d'ions calcium, Ca²⁺, et d'ions chlorure, Cl⁻. Combien d'ions Cl⁻ pour un ion Ca²⁺ ?",
+        attendu: 2,
+        reussi: "Oui : Ca²⁺ porte deux charges +, il faut deux Cl⁻ pour les compenser. La formule : CaCl₂.",
+        rate: "Le cristal est neutre : autant de charges − que de charges +.",
+        indices: {
+          "1": "Un Cl⁻ n'apporte qu'une charge −, et Ca²⁺ en porte deux +.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève cherche, au microscope, « la molécule de sel » : un Na accroché à un Cl. La trouvera-t-il ?",
+        reponses: [
+          { id: "a", texte: "Oui : NaCl est une molécule, un Na et un Cl" },
+          { id: "b", texte: "Non : il n'y a qu'un empilement d'ions, sans paires" },
+          { id: "c", texte: "Non, mais elle existe : trop petite pour se voir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le sel n'a pas de molécules. Chaque Na⁺ attire ses six voisins Cl⁻ autant les uns que les autres : aucun n'est « son » Cl. NaCl dit seulement la proportion, un pour un.",
+          b: "Oui. Le cristal est un empilement d'ions, chacun attiré par ses six voisins de l'autre signe, sans préférence. NaCl n'est pas une molécule : la formule dit la proportion, un pour un.",
+          c: "Même au plus fin, on ne trouverait pas de paire : chaque Na⁺ est attiré par ses six voisins Cl⁻, sans en préférer un. NaCl dit la proportion des ions, pas une molécule.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un solide ionique", texte: "Un empilement d'ions positifs et négatifs, qui s'attirent dans toutes les directions : le sel, NaCl." },
+      { mot: "La liaison ionique", texte: "L'attraction entre ions de charges opposées. Elle est forte : le sel fond à 801 °C." },
+      { mot: "La formule", texte: "La proportion des ions, avec le plus petit nombre de chaque sorte pour que tout soit neutre : NaCl, MgCl₂, Al₂O₃." },
+    ],
+  },
+
+  // ---- Étape 10 (seconde) : les isotopes --------------------------------------------------------
+  tableau10: {
+    accroche: [
+      "Deux atomes de carbone : 6 protons chacun, la même case du tableau, la même chimie.",
+      "Pourtant l'un est un peu plus lourd que l'autre, et c'est lui qui sert à dater les momies.",
+      "Qu'est-ce qui diffère dans leur noyau ?",
+    ],
+    figure: labo({ atome: { mode: "isotopes" }, curseur: curseurDesNeutrons, alt: "Le noyau du carbone 12 : six protons rouges et six neutrons gris, serrés. À droite, son écriture : C, avec 12 en haut à gauche et 6 en bas. En bas, la glissière du nombre de neutrons." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le plus lourd a un proton de plus" },
+        { id: "b", texte: "Le plus lourd a des neutrons de plus" },
+        { id: "c", texte: "Le plus lourd a des électrons de plus" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un proton de plus, et ce serait de l'azote : le nombre de protons fait l'élément. Le carbone 14 a toujours 6 protons, et 2 neutrons de plus que le carbone 12 : 8 au lieu de 6.",
+        b: "Gagné. Le carbone 12 a 6 protons et 6 neutrons ; le carbone 14, 6 protons et 8 neutrons. Même élément, autre masse : ce sont des isotopes.",
+        c: "Les électrons ne pèsent presque rien, et un atome neutre en a autant que de protons : 6 pour le carbone. La différence est dans le noyau : 2 neutrons de plus.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ajouter des neutrons",
+        figure: labo({ atome: { mode: "isotopes" }, curseur: curseurDesNeutrons, alt: "Le noyau du carbone, dont on règle le nombre de neutrons ; le compteur dit son nom, son nombre de masse, et s'il est stable." }),
+        texte: "Règle les neutrons. Avec 6, le carbone 12, 98,9 % du carbone ; avec 7, le carbone 13, stable aussi ; avec 8, le carbone 14, radioactif : la moitié se défait en 5 730 ans. Toujours 6 protons, toujours du carbone.",
+      },
+      {
+        bouton: "Lire l'écriture",
+        figure: { type: "tableau", entetes: ["l'écriture", "protons, Z", "neutrons", "nucléons, A"], lignes: [["¹²₆C", "6", "6", "12"], ["¹⁴₆C", "6", "8", "14"], ["¹₁H", "1", "0", "1"], ["²₁H", "1", "1", "2"]], alt: "Un tableau. Carbone 12 : 6 protons, 6 neutrons, A = 12. Carbone 14 : 6 protons, 8 neutrons, A = 14. Hydrogène 1 : 1 proton, aucun neutron, A = 1. Hydrogène 2 : 1 proton, 1 neutron, A = 2." },
+        texte: "En haut à gauche, le nombre de masse A : protons et neutrons ensemble, les nucléons. En bas, le numéro atomique Z. Les neutrons, c'est A − Z : ¹⁴₆C en a 14 − 6 = 8. Des isotopes ont le même Z, pas le même A.",
+      },
+      {
+        bouton: "Changer d'élément",
+        figure: labo({ atome: { mode: "isotopes" }, curseur: curseurDesNeutrons, reglages: [ELEMENT_DU_NOYAU], alt: "Le noyau dont on règle les neutrons, et un réglage de l'élément : le carbone, l'hydrogène, l'oxygène, le chlore." }),
+        texte: "L'hydrogène a trois isotopes : sans neutron, avec un, le deutérium, avec deux, le tritium, radioactif. L'eau lourde est faite de deutérium : sa molécule pèse 20 au lieu de 18, et un glaçon d'eau lourde coule dans l'eau ordinaire.",
+      },
+    ],
+    aRefaire: "Pose 12 pièces de 1 centime sur la balance de la cuisine : c'est ton noyau de carbone 12, 6 protons et 6 neutrons, qui pèsent presque autant. Note la masse. Ajoute 2 pièces, les 2 neutrons du carbone 14 : la balance voit la différence. Les protons, eux, n'ont pas changé : toujours du carbone.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis l'oxygène, puis trouve son isotope stable le plus lourd.",
+        figure: labo({
+          atome: { mode: "isotopes" }, curseur: curseurDesNeutrons, reglages: [ELEMENT_DU_NOYAU],
+          objectif: { corps: "n", mode: "arreter", reglages: { protons: 8 }, mesure: { cle: "masse", min: 18, max: 18 } },
+          alt: "Le noyau dont on règle les neutrons, et le réglage de l'élément ; l'atelier s'ouvre sur le carbone 12.",
+        }),
+        reussi: "Oui : l'oxygène 18, 8 protons et 10 neutrons, 0,20 % de l'oxygène. Dans la glace des pôles, sa part raconte la température d'il y a des milliers d'années.",
+        rate: "Choisis l'oxygène, puis monte les neutrons : le dernier « stable » avant les radioactifs.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le chlore de la nature mélange deux isotopes : 3 atomes sur 4 sont du chlore 35, 1 sur 4 du chlore 37. Quel est leur nombre de masse moyen ?",
+        attendu: 35.5,
+        reussi: "Oui : (3 × 35 + 37) ÷ 4 = 142 ÷ 4 = 35,5. C'est pour cela que la carte du chlore porte 35,5 : un mélange de jumeaux.",
+        rate: "Sur 4 atomes : 3 pèsent 35, 1 pèse 37. Additionne, puis partage en 4.",
+        indices: {
+          "36": "36, c'est le milieu de 35 et 37, comme s'ils étaient aussi nombreux. Mais le chlore 35 l'est trois fois plus.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. ¹⁴₆C et ¹⁴₇N ont le même nombre de masse, 14. Un élève dit : « Ce sont deux isotopes. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : même A, ce sont des isotopes" },
+          { id: "b", texte: "Faux : des isotopes ont le même Z ; ici, deux éléments" },
+          { id: "c", texte: "Faux : des isotopes ont le même nombre d'électrons" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Des isotopes ont le même nombre de protons Z, pas le même A. Ici, 6 protons d'un côté, du carbone ; 7 de l'autre, de l'azote : deux éléments qui pèsent pareil.",
+          b: "Oui. Le carbone 14 a 6 protons, l'azote 14 en a 7 : deux éléments différents, qui pèsent pareil. Des isotopes ont le même Z, et des A différents.",
+          c: "Ils n'ont pas le même nombre d'électrons, c'est vrai, mais c'est une conséquence. La règle porte sur le noyau : des isotopes ont le même nombre de protons Z, 6 ici d'un côté, 7 de l'autre.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Des isotopes", texte: "Des atomes d'un même élément, même nombre de protons Z, mais pas le même nombre de neutrons." },
+      { mot: "Le nombre de masse A", texte: "Le nombre de nucléons du noyau, protons et neutrons ensemble. Les neutrons : A − Z." },
+      { mot: "L'écriture ¹⁴₆C", texte: "Le symbole de l'élément, avec A en haut à gauche et Z en bas : le carbone 14, 6 protons, 8 neutrons." },
     ],
   },
 };

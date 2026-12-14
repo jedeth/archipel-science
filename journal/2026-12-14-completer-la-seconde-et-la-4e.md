@@ -213,10 +213,18 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
 - Décisions de Claude Code : les spectres sont simplifiés (justes dans l'allure, pas mesurés) ;
   les bandes d'audition des animaux sont arrondies et dites « environ » (chien 65 à 45 000 Hz,
   éléphant 16 à 10 000 Hz) ; à 60 ans, 12 000 Hz environ. — à relire par Jérôme.
-- La lumière, rayon9 (Snell-Descartes), rayon10 (la réflexion totale, la fibre), rayon14 (l'œil)
+- `3486af1` : la lumière, rayon9 (Snell-Descartes), rayon10 (la réflexion totale, la fibre), rayon14 (l'œil)
   et rayon11 (les raies des étoiles) : quatre modes du lycée de l'optique, écrits à part
   (`optique-lycee.js`) et branchés sans changer les modes du collège. Objets neufs : une boîte
   transparente, du lait.
 - Décisions de Claude Code : l'œil est un modèle (rétine plane à 17 mm, netteté à 0,05 mm près,
   écarts grossis huit fois dans le dessin) ; le « Soleil » de l'atelier n'a que les raies de
   l'hydrogène et du sodium, et la fiche dit pourquoi l'hélium n'y paraît pas. — à relire.
+- L'intérieur de l'atome, tableau7 (les couches, la configuration), tableau8 (l'ion, l'octet et le
+  duet), tableau9 (le sel, la formule d'un solide ionique), tableau10 (les isotopes) : un monde neuf,
+  `atome.js`, quatre modes. Résumé du sel accordé à sa fiche (« combien d'ions chlorure pour un ion
+  sodium ? »). Objet neuf : une bouteille d'eau minérale, pour son étiquette.
+- Décisions de Claude Code : la règle de l'octet appliquée telle quelle (N³⁻, P³⁻, Be²⁺) ; le bore,
+  le carbone et le silicium « partagent plutôt » ; H⁺ sans modèle ; les parts et demi-vies des
+  isotopes arrondies (C14 : 5 730 ans ; Cl36 : 300 000 ans) ; « à refaire » de tableau10 : des pièces
+  sur la balance de la cuisine (tableau2 a déjà le noyau en boutons et pâtes). — à relire.
