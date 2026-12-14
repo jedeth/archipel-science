@@ -744,7 +744,7 @@ export const ETAPES = {
       },
       {
         type: "choix",
-        consigne: "Le piège. « Si un nombre se termine par 5, alors il est impair. » Pour la démolir, Léo propose 8 : il ne se termine pas par 5, et il n'est pas impair. Est-ce un contre-exemple ?",
+        consigne: "Le piège. « Si un nombre se termine par 5, alors il est impair. » Pour la démolir, quelqu'un propose 8 : il ne se termine pas par 5, et il n'est pas impair. Est-ce un contre-exemple ?",
         reponses: [
           { id: "a", texte: "Oui : pour 8, les deux morceaux de la phrase sont faux" },
           { id: "b", texte: "Non : la phrase ne parle que des nombres qui finissent par 5" },

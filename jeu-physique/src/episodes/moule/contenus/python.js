@@ -268,12 +268,13 @@ const LES_TROIS_BRANCHES = { mode: "condition", branches: 2 };
 
 // python4 : les deux feuilles côte à côte, le carré en huit lignes et en boucle.
 function deuxFeuilles(gauche, droite, legendes, alt) {
-  const a = feuille(gauche, { x: 4, largeur: 164 }), b = feuille(droite, { x: 176, largeur: 160 });
+  // Deux feuilles de 168 : « from turtle import * » y tient, même dans une police large.
+  const a = feuille(gauche, { x: 4, largeur: 168 }), b = feuille(droite, { x: 180, largeur: 168 });
   const fond = Math.max(a.bas, b.bas);
   const svg = a.svg + b.svg
-    + `<text class="petit doux" x="86" y="${fond + 13}" text-anchor="middle">${legendes[0]}</text>`
-    + `<text class="petit doux" x="256" y="${b.bas + 13}" text-anchor="middle">${legendes[1]}</text>`;
-  return { type: "dessin", vue: [340, fond + 18], alt, svg };
+    + `<text class="petit doux" x="88" y="${fond + 13}" text-anchor="middle">${legendes[0]}</text>`
+    + `<text class="petit doux" x="264" y="${b.bas + 13}" text-anchor="middle">${legendes[1]}</text>`;
+  return { type: "dessin", vue: [352, fond + 18], alt, svg };
 }
 const CARRE_EN_HUIT = ["from turtle import *", ...Array.from({ length: 4 }, () => ["forward(100)", "left(90)"]).flat()];
 const PILE = ["pile = 3", "while pile > 0:", '    print("Je lave")', "    pile = pile - 1", 'print("Fini")'];
@@ -378,7 +379,7 @@ export const ETAPES = {
   // -------------------------------------------------------------------------------------
   python2: {
     accroche: [
-      "En Python, score = 3 range le nombre 3 dans une boîte, une variable, qui porte l'étiquette score.",
+      "En Python, score = 3 range le nombre 3 dans une boîte qui porte l'étiquette score.",
       "Ce programme y range 3, puis 5, puis demande d'afficher score.",
       "Qu'affiche l'écran, et où est passé le 3 ?",
     ],
@@ -565,10 +566,10 @@ export const ETAPES = {
   python4: {
     accroche: [
       "La tortue de Python dessine : forward(100) la fait avancer de 100 pas, left(90) tourner d'un quart de tour à gauche.",
-      "À gauche, huit lignes pour un carré : quatre fois la même chose. À droite, une boucle for.",
+      "À gauche, huit lignes pour un carré : quatre fois la même chose. À droite, la même chose en trois lignes, avec for.",
       "Que trace la tortue avec le programme de droite ?",
     ],
-    figure: deuxFeuilles(CARRE_EN_HUIT, CARRE, ["huit lignes pour un carré", "la même chose, en boucle"], "À gauche, from turtle import *, puis forward(100) et left(90) écrits quatre fois. À droite, from turtle import *, puis for i in range(4): et les deux mêmes lignes, décalées."),
+    figure: deuxFeuilles(CARRE_EN_HUIT, CARRE, ["huit lignes pour un carré", "la même chose, avec for"], "À gauche, from turtle import *, puis forward(100) et left(90) écrits quatre fois. À droite, from turtle import *, puis for i in range(4): et les deux mêmes lignes, décalées."),
     pari: {
       reponses: [
         { id: "a", texte: "Un seul côté : forward(100) n'est écrit qu'une fois" },
