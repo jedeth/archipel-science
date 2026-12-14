@@ -47,6 +47,9 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // vu de dessus) et les deux autres de « La chute » (atelier vu de côté, 7 décembre 2026).
 // Puis, le 14 décembre 2026, trois étapes qui manquaient au parcours de maths de la seconde :
 // sondage6 et sondage7 (à l'atelier du hasard), et roue1, la première étape de « La grande roue ».
+// Le 14 décembre 2026, six étapes du collège qui manquaient au parcours de maths de seconde :
+// python2 à python6 (des dessins de code, et deux modes neufs du monde du python, « condition »
+// et « tortue ») et robot8 (des dessins seulement : le monde de la logique est gelé).
 export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
   "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
   "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
@@ -57,7 +60,8 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "geants5", "geants6", "geants7", "geants8",
   "racine5", "racine6", "racine7", "racine8",
   "balance3", "balance4", "balance5", "balance6", "balance7",
-  "sondage6", "sondage7", "roue1"];
+  "sondage6", "sondage7", "roue1",
+  "python2", "python3", "python4", "python5", "python6", "robot8"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
