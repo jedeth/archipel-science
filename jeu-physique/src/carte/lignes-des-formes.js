@@ -246,6 +246,13 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 12",
         titre: "La droite en trois nombres",
         resume: "Tous les points du rail vérifient 2x − 3y + 3 = 0. Le point (3 ; 3) est-il sur le rail ? Et (6 ; 4) ? Trois nombres suffisent à décrire la droite, et deux d'entre eux cachent la direction du rail. Lesquels ?"
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : un talon de seconde reçoit son étape.
+        id: "tresor13",
+        numero: "Étape 13",
+        titre: "Le parallélogramme écrasé",
+        resume: "Deux flèches partent du même point, u (3 ; 1) et v (5 ; 2), et tendent un parallélogramme. Quelle est son aire, en carreaux ? Et que devient-il quand v s'aligne sur u ? Un seul calcul, ad − bc, répond aux deux questions.",
       }
     ],
   },

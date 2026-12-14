@@ -10,11 +10,11 @@ describe("les parcours", () => {
     expect(controlerLesParcours()).toEqual([]);
   });
 
-  it("la seconde en maths : onze chapitres, soixante-quinze étapes sur seize îles, toutes les notions de seconde", () => {
+  it("la seconde en maths : onze chapitres, quatre-vingt-une étapes sur seize îles, toutes les notions de seconde", () => {
     expect(PARCOURS).toHaveLength(4);   // deux de seconde, deux de 4e (14 décembre 2026)
     expect(SECONDE_MATHS.chapitres).toHaveLength(11);
     const etapes = etapesDuParcours(SECONDE_MATHS);
-    expect(etapes).toHaveLength(75);
+    expect(etapes).toHaveLength(81);   // 75, puis les six étapes neuves des talons, le 14 décembre 2026 (balance10, balance11, geants10, sondage10, robot13, tresor13)
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(16);
     expect(notionsNonCouvertes(SECONDE_MATHS)).toEqual([]);
     // Les neuf étapes de « La boîte noire » y sont, dans l'ordre du sentier.
@@ -129,11 +129,9 @@ describe("les trous des parcours (les talons, 11/12/2026)", () => {
   // Un talon est une notion des programmes qui n'a pas encore d'étape (src/notions/talons.js).
   // Décision de Jérôme : la promesse « toute notion de seconde est jouée » excepte les talons,
   // qui sont listés à part comme trous à combler.
-  it("la seconde en maths : six trous, dans l'ordre de la carte", () => {
-    expect(trousDuParcours(SECONDE_MATHS)).toEqual([
-      "operations-sur-inegalites", "arrondir-chiffres-significatifs", "moyenne-ponderee",
-      "isoler-une-variable", "disjonction-des-cas", "determinant-deux-vecteurs",
-    ]);
+  it("la seconde en maths : plus aucun trou depuis le 14 décembre 2026", () => {
+    // Six trous jusque-là : les six talons ont reçu leur étape (balance10, balance11, geants10, sondage10, robot13, tresor13).
+    expect(trousDuParcours(SECONDE_MATHS)).toEqual([]);
   });
 
   it("la seconde en physique-chimie : quatre trous, deux de physique, deux de chimie", () => {

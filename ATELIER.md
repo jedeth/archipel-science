@@ -506,6 +506,21 @@ aussi qu'aucun texte du dessin ne sort de la vue.
 | `mole` | `limitant` (douzaine6) | le dioxygène, de 0 à 3 mol par demi-mole | `dihydrogene` (3, 2 ou 4 mol) | 2 H₂ + O₂ donne 2 H₂O ; des barres au départ et à la fin, l'eau formée, ce qui reste ; `limitant` vaut 1 (H₂), 2 (O₂) ou 0 (rien ne reste) ; `dioxygene`, `eau`, `limitant` |
 | `mole` | `gamme` (douzaine9) | la place du verre inconnu : entre deux tubes de la gamme (0, 2, 4, 6, 8, 10 g/L) ou après le dernier | `inconnu` (le verre A, 5 g/L ; B, 3 ; C, 9 ; D, 14) | six tubes, du presque blanc au rouge sombre, et le verre inconnu cerclé ; le compteur dit où il est placé, l'œil juge ; une seule place juste par verre ; `place`, `encadre` |
 
+### 3 duodecies. Les talons de maths de seconde, le monde de l'ardoise (14 décembre 2026)
+
+Six notions de seconde n'avaient pas d'étape (des talons) : chacune reçoit la sienne, au bout de
+son île, et se joue dans un monde neuf, `ardoise` (`mondes/ardoise.js`, ses essais dans
+`ardoise.test.js`). Un seul curseur, une glissière en bas de la vue ; le compteur en haut à droite.
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `ardoise` (monde neuf) | `vedette` (balance10) | l'étape du calcul, de 0 à 3 (quatre crans) | `formule` (U = R × I, d = v × t, P = U × I, m = ρ × V) | la formule réécrite d'une étape à l'autre, la lettre isolée en couleur à la fin, puis sa valeur ; `etape`, `isolee` |
+| `ardoise` | `retourne` (balance11) | le facteur, de −3 à 3 par 0,5 | `inegalite` (2 < 5, −1 < 3, −4 < −2) | les deux nombres sur une droite graduée, avant et après le produit ; le sens se garde ou se retourne ; `facteur`, `sens` |
+| `ardoise` | `chiffres` (geants10) | le nombre de chiffres significatifs, de 1 à 6 | `lecture` (π, la vitesse de la lumière, l'épaisseur d'un cheveu, 1 ÷ 3) | les cases des chiffres, les gardés en couleur ; l'arrondi et l'encadrement au même pas ; `chiffres`, `arrondi` |
+| `ardoise` | `coefficients` (sondage10) | le coefficient des maths, de 1 à 5 | `bulletin` (Léa 16, 10, 7 ; Hugo 6, 14, 13 ; Inès 12 partout) | une règle de 0 à 20, un jeton par coefficient, le pivot au point d'équilibre ; la moyenne simple et la pondérée ; `coefficient`, `ponderee` |
+| `ardoise` | `cas` (robot13) | l'entier n, de 0 à 20 | `propriete` (n(n + 1) est pair ; le dernier chiffre de n² ; le reste de n² dans la division par 4) | les cases des cas, celle de n allumée, et le calcul ; `entier`, `cas` (le rang de la case) |
+| `ardoise` | `determinant` (tresor13) | l'abscisse de v (x ; 2), de −4 à 8 | `fleche` (u (3 ; 1), (2 ; 2), (−2 ; 1)) | un quadrillage, u et v d'un même point, le parallélogramme colorié ; ad − bc et l'aire ; `abscisse`, `det`, `aire` |
+
 ## 4. Le défi « atelier »
 
 ```js

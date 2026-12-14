@@ -13,6 +13,8 @@ export const RESUMES = {
   sondage7: "L'été, les ventes de glaces montent. Les coups de soleil aussi. Sur le graphique, les deux courbes grimpent ensemble, main dans la main. Les glaces donnent-elles des coups de soleil ? Cherche le coupable caché.",
   // La seconde (9 décembre 2026), à l'atelier.
   sondage9: "Lance une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51. Qui a raison ? Recommence avec 1 000 lancers, puis 10 000. Entre quelles valeurs la proportion de faces se promène-t-elle, et comment l'écart se resserre-t-il ?",
+  // Étape 10, « Les notes qui pèsent plus » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  sondage10: "Léa a 16 en maths, 10 en français et 7 en anglais : 11 de moyenne. Mais les maths ont le coefficient 2. Sa moyenne monte-t-elle, et jusqu'où ? Pose les notes comme des jetons sur une règle, et cherche le point d'équilibre.",
 };
 
 export const PICTOS = {
@@ -32,4 +34,6 @@ export const PICTOS = {
   sondage7: '<path class="t" d="M3 3v18.5h18.5"/><path class="t" d="M5.5 17.5 9.5 15.5 13 11.5"/><path class="t" d="M5.5 20 9.5 18.5 13 15.5 16.5 13"/><circle class="p" cx="17.5" cy="6.5" r="2.8"/><path class="t" d="M17.5 1.5v1.2M22.5 6.5h-1.2M21 3l-.8.8M14 3l.8.8"/>',
   // Un nuage de points serré dans sa fourchette, et deux qui s'en échappent.
   sondage9: '<rect class="p" x="8.5" y="3" width="7" height="16"/><path class="t" d="M2 19h20"/><circle class="e" cx="10.5" cy="16.5" r="1.3"/><circle class="e" cx="13.5" cy="16.5" r="1.3"/><circle class="e" cx="12" cy="13.5" r="1.3"/><circle class="e" cx="10" cy="11" r="1.3"/><circle class="e" cx="14" cy="11" r="1.3"/><circle class="e" cx="4.5" cy="16.5" r="1.3"/><circle class="e" cx="19.5" cy="16.5" r="1.3"/>',
+  // Des jetons sur une règle, et le point d'équilibre dessous.
+  sondage10: '<path class="t" d="M2 14h20"/><rect class="p" x="15" y="6" width="4.5" height="3.6"/><rect class="p" x="15" y="10" width="4.5" height="3.6"/><rect class="c" x="9" y="10" width="4.5" height="3.6"/><rect class="c" x="3.5" y="10" width="4.5" height="3.6"/><path class="e" d="M13.5 14.5l-3 5.5h6Z"/>',
 };

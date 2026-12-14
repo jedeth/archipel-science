@@ -100,6 +100,8 @@ export const PICTOS_DES_NOMBRES = {
   geants8: '<path class="p" d="M2.5 13h11a5.5 5.5 0 0 1-11 0Z"/><path class="t" d="M13.5 13 19.8 3.5q1.4-1.8 2.7-.3"/>',
   // Du nano au giga (14 décembre 2026) : une boîte de Petri, une bactérie en bâtonnet et un petit virus hérissé.
   geants9: '<circle class="c" cx="12" cy="12" r="10"/><circle class="t" cx="12" cy="12" r="8"/><rect class="p" x="4.5" y="7.8" width="10.5" height="4.6" rx="2.3"/><circle class="e" cx="15.6" cy="15.8" r="1.8"/><path class="t" d="M15.6 12.6v1.2M15.6 17.8V19M12.4 15.8h1.2M17.6 15.8h1.2"/>',
+  // Trois cases de chiffres : deux comptent, la troisième non. (14 décembre 2026)
+  geants10: '<rect class="p" x="1.5" y="7" width="6" height="9" rx="1"/><rect class="p" x="9" y="7" width="6" height="9" rx="1"/><rect class="c" x="16.5" y="7" width="6" height="9" rx="1"/><path class="t" d="M1.5 20h21"/>',
   // ---- le côté du carré ----
   // La corde à treize nœuds : une corde tendue en triangle, ses nœuds.
   racine1: '<path class="t" d="M4 19h16L4 7Z"/><circle class="e" cx="4" cy="19" r="1.3"/><circle class="e" cx="8" cy="19" r="1.3"/><circle class="e" cx="12" cy="19" r="1.3"/><circle class="e" cx="16" cy="19" r="1.3"/><circle class="e" cx="20" cy="19" r="1.3"/><circle class="e" cx="4" cy="15" r="1.3"/><circle class="e" cx="4" cy="11" r="1.3"/><circle class="e" cx="4" cy="7" r="1.3"/><circle class="e" cx="7.2" cy="9.4" r="1.3"/><circle class="e" cx="10.4" cy="11.8" r="1.3"/><circle class="e" cx="13.6" cy="14.2" r="1.3"/><circle class="e" cx="16.8" cy="16.6" r="1.3"/>',

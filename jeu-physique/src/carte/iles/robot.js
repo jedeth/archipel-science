@@ -11,6 +11,8 @@ export const RESUMES = {
   robot8: "« S'il pleut, alors le sol est mouillé. » D'accord. Mais ce matin le sol est mouillé : peux-tu jurer qu'il a plu ? Retourne des phrases comme celle-ci, et cherche l'exemple qui les fait tomber.",
   robot11: "Les élèves de la classe forment un sac. Ceux qui font du foot, un autre. Ceux qui jouent de la musique, un troisième. Où ranger quelqu'un qui fait les deux ? Dessine les sacs qui se chevauchent, puis réponds : « ni foot ni musique », c'est quelle zone ?",
   robot12: "« Tous les nombres pairs sont divisibles par 4. » Faux : 6 suffit à le prouver. « Il existe un nombre pair divisible par 4. » Vrai : 8 suffit. Un seul exemple peut-il prouver une phrase ? Un seul peut-il la démolir ? Pourquoi ce n'est pas le même cas ?",
+  // Étape 13, « Un cas, puis l'autre » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  robot13: "n × (n + 1) est-il toujours pair ? Essayer mille nombres ne prouve rien. Mais tout entier est pair ou impair : si la propriété tient dans chacun des deux cas, elle tient pour tous. Comment ranger les entiers pour n'en oublier aucun ?",
 };
 
 export const PICTOS = {
@@ -30,4 +32,6 @@ export const PICTOS = {
   robot11: '<rect class="c" x="1.5" y="3.5" width="21" height="17" rx="1.5"/><path class="p" d="M12 7.39A5.5 5.5 0 0 1 12 16.61A5.5 5.5 0 0 1 12 7.39Z"/><circle class="t" cx="9" cy="12" r="5.5"/><circle class="t" cx="15" cy="12" r="5.5"/>',
   // Les deux dés qu'on lance pour démolir ou prouver une phrase.
   robot12: '<rect class="c" x="2" y="9.5" width="10" height="10" rx="2"/><circle class="e" cx="4.8" cy="12.3" r="1.1"/><circle class="e" cx="7" cy="14.5" r="1.1"/><circle class="e" cx="9.2" cy="16.7" r="1.1"/><rect class="p" x="13" y="4" width="9" height="9" rx="2"/><circle class="c" cx="15.5" cy="6.5" r="1.1"/><circle class="c" cx="19.5" cy="6.5" r="1.1"/><circle class="c" cx="15.5" cy="10.5" r="1.1"/><circle class="c" cx="19.5" cy="10.5" r="1.1"/>',
+  // Deux cases côte à côte : un cas, puis l'autre, et rien entre les deux.
+  robot13: '<rect class="c" x="2" y="5" width="9" height="14" rx="1.5"/><rect class="p" x="13" y="5" width="9" height="14" rx="1.5"/><path class="t" d="M12 2v20"/>',
 };

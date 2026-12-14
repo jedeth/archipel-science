@@ -122,7 +122,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // Puis l'intérieur de l'atome, dans un atelier neuf, le monde de l'atome.
   "tableau7", "tableau8", "tableau9", "tableau10",
   // Puis la mole, dans un atelier neuf, le monde de la mole.
-  "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9"];
+  "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9",
+  // Le même jour, six talons de maths de seconde reçoivent leur étape, dans un atelier neuf, le monde de l'ardoise.
+  "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

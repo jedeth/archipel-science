@@ -59,6 +59,10 @@ export const MATHS = [
   ["ensembles-de-nombres", "Les familles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ, emboîtées", "nombres", "2de", ["nombres-reels", "fraction-part"]],
   ["intervalles", "Les intervalles : tous les nombres entre deux crochets", "nombres", "2de", ["nombres-reels"]],
   ["valeur-absolue", "La valeur absolue : la distance, sans le signe", "nombres", "2de", ["oppose-distance-zero"]],
+  ["operations-sur-inegalites", "Additionner, multiplier une inégalité : le signe qui retourne", "nombres", "2de", ["inequations", "comparer-relatifs"]],
+  //   loi · 2de « somme et produit d'inégalités, selon le signe » ; talon jusqu'au 14 décembre 2026, son étape : balance11
+  ["arrondir-chiffres-significatifs", "Arrondir, encadrer, les chiffres significatifs : la précision qu'on a vraiment", "nombres", "2de", ["decimaux", "estimation"]],
+  //   opération · 2de « encadrement décimal à 10⁻ⁿ près, arrondir avec un nombre de chiffres significatifs adapté » — pont vers la mesure en physique ; talon jusqu'au 14 décembre 2026, son étape : geants10
 
   // ---- La proportionnalité
   ["proportionnalite", "Reconnaître une situation de proportionnalité", "proportionnalite", "C3", ["multiplication"]],
@@ -101,6 +105,8 @@ export const MATHS = [
   ["expressions-imbriquees", "Des parenthèses dans des parenthèses : ouvrir dans le bon ordre", "calcul-litteral", "C4", ["double-distributivite", "moins-devant-parenthese"]],
   ["equation-produit-nul", "Un produit nul : un facteur est nul", "calcul-litteral", "C4", ["factoriser"]],
   ["forme-canonique", "La forme canonique d'un trinôme", "calcul-litteral", "1re", ["identites-remarquables"]],
+  ["isoler-une-variable", "Exprimer une lettre en fonction des autres : de U = RI à I = U/R", "calcul-litteral", "2de", ["expression-litterale", "equation-premier-degre"]],
+  //   opération · 2de « exprimer une variable en fonction des autres (U = RI, ax + by = c) » — la brique que toute loi de physique réclame ; talon jusqu'au 14 décembre 2026, son étape : balance10
 
   // ---- Les équations
   ["nombre-inconnu", "Trouver un nombre inconnu : le sac mystère", "equations", "C3", ["addition-soustraction"]],
@@ -184,6 +190,8 @@ export const MATHS = [
   ["produit-scalaire", "Le produit scalaire : l'équerre invisible", "reperes", "1re", ["somme-vecteurs", "cosinus-sinus-triangle"]],
   ["equation-cercle", "L'équation d'un cercle", "reperes", "1re", ["milieu-distance-repere"]],
   ["droites-plans-espace", "Droites et plans de l'espace : un étage de plus", "reperes", "Tle", ["colinearite"]],
+  ["determinant-deux-vecteurs", "Le déterminant de deux vecteurs : l'aire du parallélogramme, et le test de colinéarité", "reperes", "2de", ["coordonnees-vecteur", "colinearite"]],
+  //   loi · 2de « déterminant dans une base orthonormée ; critère de colinéarité » — le déterminant de U1 en est la suite ; talon jusqu'au 14 décembre 2026, son étape : tresor13
 
   // ---- Les fonctions
   ["notion-fonction", "Une fonction : une machine à prévoir", "fonctions", "C4", ["proportionnalite"]],
@@ -283,6 +291,8 @@ export const MATHS = [
   ["fluctuation-echantillonnage", "La fluctuation d'échantillonnage : cent pièces, cent résultats", "statistiques", "2de", ["frequences-stabilisation", "dispersion"]],
   ["correlation-causalite", "Une corrélation n'est pas une cause", "statistiques", "2de", ["lire-un-graphique"]],
   ["echantillon-marge-erreur", "Échantillon et marge d'erreur : mille personnes pour un pays", "statistiques", "Tle", ["frequences-stabilisation", "loi-binomiale"]],
+  ["moyenne-ponderee", "La moyenne pondérée, et la linéarité de la moyenne", "statistiques", "2de", ["moyenne"]],
+  //   loi · 2de « moyenne pondérée ; linéarité de la moyenne » ; talon jusqu'au 14 décembre 2026, son étape : sondage10
 
   // ---- La logique et le raisonnement
   ["implication-reciproque", "Si… alors… : implication, réciproque, contre-exemple", "logique", "C4"],
@@ -296,6 +306,8 @@ export const MATHS = [
   ["denombrable", "Les ensembles dénombrables : l'hôtel infini", "logique", "U1", ["injection-bijection"]],
   ["diagonale-cantor", "L'argument diagonal de Cantor : ℝ n'est pas dénombrable", "logique", "U2", ["denombrable", "nombres-reels"]],
   ["relation-equivalence", "Relations d'équivalence, classes, quotient", "logique", "U2", ["ensembles"]],
+  ["disjonction-des-cas", "Le raisonnement par disjonction des cas : un cas après l'autre", "logique", "2de", ["implication-reciproque"]],
+  //   opération · 2de « raisonnements par disjonction des cas et par l'absurde » ; talon jusqu'au 14 décembre 2026, son étape : robot13
 
   // ---- L'algèbre : nombres complexes, matrices, structures, algèbre linéaire
   ["nombre-i", "Un nombre dont le carré vaut −1", "algebre", "TleX", ["second-degre"]],

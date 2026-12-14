@@ -109,7 +109,8 @@ const MATHS = {
     fais: ["atelier", "Un atelier de zoom, puis des séries de calcul sur les exposants."],
     etapes: [["L'échiquier du roi", "doubler encore et encore", "P"], ["Le petit chiffre en l'air", "la notation puissance", "P"], ["Compter les zéros", "les puissances de dix", "P"], ["Le voyage du zoom", "les ordres de grandeur", "P"],
       ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"],
-      ["Du nano au giga", "les préfixes de nano à giga", "C"]],
+      ["Du nano au giga", "les préfixes de nano à giga", "C"],
+      ["Les chiffres qui comptent", "arrondir, encadrer, les chiffres significatifs", "L"]],
     cartes: [
       { t: "L'échiquier du roi", c: "Mesurer la force d'un doublement",
         f: F.cases(16, 40, 5, 50, 50, (i) => i % 2 ? "g" : "w") + [1, 2, 4, 8, 16].map((n, i) => T(41 + 50 * i, 73, n)).join("") + T(290, 72, "…") + T(160, 150, "case 64 : 2⁶³", "G"),
@@ -146,7 +147,8 @@ const MATHS = {
     fais: ["serie", "La suite naturelle de l'île des parenthèses : des séries dans algebre, avec la balance dessinée pour les premières."],
     etapes: [["Le sac mystère", "trouver un nombre inconnu", "P"], ["La même chose des deux côtés", "résoudre ax + b = c", "P"], ["Des sacs sur les deux plateaux", "l'inconnue des deux côtés", "C"], ["L'énigme en phrases", "mettre un problème en équation", "C"],
       ["La balance penchée", "les inéquations", "C"], ["Deux inconnues, deux indices", "les systèmes de deux équations", "C"], ["Deux droites se croisent", "résoudre un système par le dessin", "C"],
-      ["Deux solutions, une ou zéro", "l'équation du second degré", "L"], ["La somme et le produit", "les racines d'un trinôme", "L"]],
+      ["Deux solutions, une ou zéro", "l'équation du second degré", "L"], ["La somme et le produit", "les racines d'un trinôme", "L"],
+      ["Changer de vedette", "exprimer une lettre en fonction des autres", "L"], ["Le sens qui se retourne", "additionner et multiplier une inégalité", "L"]],
     cartes: [
       { t: "La même chose des deux côtés", c: "Résoudre une équation du premier degré",
         f: `<path class="g" d="M160 130L138 172H182Z"/><path class="e" d="M24 130H296"/>` + [30, 60, 90].map((x) => `<path class="f" d="M${x} 128v-26q13 -12 26 0v26Z"/>` + T(x + 13, 123, "x", "s W")).join("") +
@@ -167,7 +169,8 @@ const MATHS = {
     etapes: [["La tartine", "écrire une suite d'ordres sans trou", "P"], ["Encore, encore, encore", "les boucles", "P"], ["Si le mur, alors tourne", "les conditions", "P"], ["La boîte à étiquette", "les variables", "P"],
       ["Devine mon nombre", "la recherche par dichotomie", "P"], ["Ranger les cartes", "les algorithmes de tri", "C"], ["Zéro et un", "l'écriture binaire", "C"], ["Si… alors…", "implication, réciproque, contre-exemple", "C"],
       ["Les dominos", "le raisonnement par récurrence", "L"], ["La recette nommée", "les fonctions en Python", "L"],
-      ["Dedans ou dehors", "les ensembles : appartenir, être inclus", "L"], ["Pour tous, ou pour un seul", "les quantificateurs et le contre-exemple", "L"]],
+      ["Dedans ou dehors", "les ensembles : appartenir, être inclus", "L"], ["Pour tous, ou pour un seul", "les quantificateurs et le contre-exemple", "L"],
+      ["Un cas, puis l'autre", "le raisonnement par disjonction des cas", "L"]],
     cartes: [
       { t: "Devine mon nombre", c: "Chercher en coupant en deux",
         f: `<rect class="f" x="20" y="22" width="280" height="28"/><rect class="f" x="20" y="62" width="140" height="28"/><rect class="f" x="20" y="102" width="70" height="28"/><rect class="f" x="20" y="142" width="35" height="28"/>` +
@@ -227,7 +230,8 @@ const MATHS = {
     etapes: [["Touché, coulé", "se repérer avec deux nombres", "P"], ["Trois pas à l'est, deux au nord", "le vecteur comme déplacement", "P"], ["Le tour du monde", "latitude et longitude sur la sphère", "C"],
       ["Bout à bout", "la somme de deux vecteurs", "C"], ["Le milieu du pont", "milieu et distance dans un repère", "C"], ["La pente du toit", "l'équation d'une droite", "C"], ["Les rails", "colinéarité et droites parallèles", "L"],
       ["L'équerre invisible", "le produit scalaire", "L"], ["Le rond sur la carte", "l'équation d'un cercle", "L"], ["Un étage de plus", "droites et plans de l'espace", "L"],
-      ["La flèche étirée", "coordonnées d'un vecteur, produit par un nombre", "L"], ["La droite en trois nombres", "l'équation cartésienne d'une droite", "L"]],
+      ["La flèche étirée", "coordonnées d'un vecteur, produit par un nombre", "L"], ["La droite en trois nombres", "l'équation cartésienne d'une droite", "L"],
+      ["Le parallélogramme écrasé", "le déterminant de deux vecteurs", "L"]],
     cartes: [
       { t: "Trois pas à l'est, deux au nord", c: "Lire et tracer un vecteur",
         f: F.ronds([0, 1, 2, 3, 4, 5, 6].flatMap((i) => [0, 1, 2, 3].map((j) => [40 + 40 * i, 30 + 40 * j])), 3, "n") + `<path class="d" d="M60 150H180V70"/>` + F.fl(60, 150, 180, 70) +
@@ -275,7 +279,8 @@ const MATHS = {
     fais: ["atelier", "Un atelier d'enquêtes, plus des séries de calcul de moyennes et de médianes."],
     etapes: [["Le sondage de la cantine", "recueillir et ranger des données", "P"], ["Le partage équitable", "la moyenne", "P"], ["Celui du milieu", "la médiane", "P"], ["Le milliardaire entre dans le café", "moyenne ou médiane ?", "P"],
       ["Le graphique menteur", "lire un graphique avec méfiance", "P"], ["Serrés ou éparpillés", "étendue, quartiles, écart-type", "C"], ["Les deux courbes qui montent", "une corrélation n'est pas une cause", "C"], ["Mille personnes pour un pays", "échantillon et marge d'erreur", "L"],
-      ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"]],
+      ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"],
+      ["Les notes qui pèsent plus", "la moyenne pondérée", "L"]],
     cartes: [
       { t: "Le milliardaire entre dans le café", c: "Choisir entre moyenne et médiane",
         f: F.barres([24, 27, 25, 28, 25, 27, 24, 26, 25], 22, 25, 17, 172, "g") + `<path class="f" d="M254 172V6h30v166Z"/><path class="d" d="M14 142H300M14 58H300"/>` + T(96, 50, "moyenne", "s") + T(96, 134, "médiane", "s"),

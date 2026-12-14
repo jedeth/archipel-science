@@ -14,6 +14,10 @@
     robot11 « Dedans ou dehors »           : les ensembles, « et », « ou », le complémentaire ;
     robot12 « Pour tous, ou pour un seul » : « pour tout », « il existe », le contre-exemple.
 
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    robot13 « Un cas, puis l'autre » : le raisonnement par disjonction des cas.
+
   Le fil de l'île : un robot fait exactement ce qui est écrit, rien de plus. On lui apprend
   donc, une idée à la fois, à suivre une liste, à recommencer, à choisir, à se souvenir, et
   enfin à chercher vite.
@@ -210,6 +214,15 @@ const PAIRS = {
       <text class="gras" x="230" y="134" text-anchor="middle">8</text>
       <text class="gras" x="256" y="160" text-anchor="middle">10</text>`,
 };
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -927,6 +940,84 @@ export const ETAPES = {
       { mot: "Pour tout, ∀", texte: "Une phrase sur chaque élément. Un seul contre-exemple suffit à la démolir ; pour la prouver, il faut un raisonnement." },
       { mot: "Il existe, ∃", texte: "Une phrase qui dit qu'au moins un élément convient. Un seul exemple suffit à la prouver." },
       { mot: "Un contre-exemple", texte: "Un cas qui ne vérifie pas une phrase « pour tout » : 6, pour « tous les pairs sont divisibles par 4 »." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Un cas, puis l'autre » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  robot13: {
+    accroche: [
+      "n × (n + 1) : 3 × 4 = 12, 6 × 7 = 42, 11 × 12 = 132. Toujours pair, jusqu'ici.",
+      "Mais des exemples, même mille, ne prouvent rien pour le mille et unième.",
+      "Comment être sûr que c'est vrai pour tous les entiers ?",
+    ],
+    figure: surLArdoise({ mode: "cas" }, { x: 124, nom: "l'entier n", alt: "Deux cases, « n pair » et « n impair », chacune avec sa raison ; dessous, les entiers de 0 à 20. Le compteur écrit n, son cas, et le calcul." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Essayer tous les entiers jusqu'à un million" },
+        { id: "b", texte: "Les ranger en pairs et impairs, et prouver chaque cas" },
+        { id: "c", texte: "On ne peut pas : il y en a une infinité" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un million d'exemples ne disent rien du million et un. Mais deux cas suffisent : tout entier est pair ou impair. S'il est pair, n × (n + 1) l'est ; sinon, n + 1 est pair, et le produit aussi.",
+        b: "Gagné. Tout entier est pair ou impair, sans exception. Si n est pair, n × (n + 1) l'est ; si n est impair, n + 1 est pair, et le produit aussi. Deux cas, et l'infinité des entiers est couverte.",
+        c: "Une infinité d'entiers, mais deux sortes seulement : pairs et impairs. On prouve la propriété dans chaque cas, et elle vaut pour tous : c'est la disjonction des cas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Parcourir les entiers",
+        figure: surLArdoise({ mode: "cas" }, { x: 124, nom: "l'entier n", reglages: [{ cle: "propriete", nom: "La propriété" }], alt: "Les cases des cas et les entiers de 0 à 20, avec un réglage pour choisir la propriété." }),
+        texte: "Glisse n de 0 à 20 : chaque entier tombe dans un cas, et un seul. Change de propriété : le dernier chiffre d'un carré se prouve en dix cas, de 0 à 9 ; le reste de n² dans la division par 4, en deux.",
+      },
+      {
+        bouton: "Des cas sans trou",
+        figure: { type: "tableau", entetes: ["la propriété", "les cas"], lignes: [["n(n + 1) est pair", "n pair, n impair"], ["|x| ≥ 0", "x ≥ 0, x < 0"], ["n² finit par 0, 1, 4…", "dix derniers chiffres"]], alt: "Un tableau. n(n + 1) est pair : deux cas, n pair, n impair. La valeur absolue de x est positive : deux cas, x positif, x négatif. Le dernier chiffre de n² : dix cas, un par dernier chiffre." },
+        texte: "Les cas doivent couvrir tous les nombres, sans trou : pair ou impair, positif ou négatif, un dernier chiffre de 0 à 9. S'il en manque un, la preuve a un trou.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Propriété : le carré d'un entier finit par 0, 1, 4, 5, 6 ou 9. Arrête le curseur sur un entier du cas « finit par 7 ».",
+        figure: surLArdoise({ mode: "cas", propriete: 2 }, { nom: "l'entier n", objectif: { corps: "c", mode: "arreter", mesure: { cle: "cas", min: 8, max: 8 } }, alt: "Les dix cases des derniers chiffres et les entiers de 0 à 20 ; n part de 0." }),
+        reussi: "Oui : 7² = 49 et 17² = 289 finissent par 9, comme 7 × 7 = 49. Le dernier chiffre d'un carré ne dépend que de celui du nombre.",
+        rate: "Le cas « finit par 7 », ce sont les entiers dont le dernier chiffre est 7 : 7 ou 17.",
+      },
+      {
+        type: "choix",
+        consigne: "Pour prouver que n² + n est toujours pair, Tom écrit : « 2² + 2 = 6, 3² + 3 = 12, 4² + 4 = 20 : c'est pair. » Est-ce une preuve ?",
+        reponses: [
+          { id: "a", texte: "Oui : trois exemples, c'est assez" },
+          { id: "b", texte: "Non : il faut les deux cas, n pair et n impair" },
+          { id: "c", texte: "Non : il faudrait les vérifier tous, un par un" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trois exemples, ou mille, ne prouvent rien pour les autres. n² + n = n × (n + 1) : si n est pair, c'est pair ; si n est impair, n + 1 est pair. Deux cas, et c'est prouvé.",
+          b: "Oui : n² + n = n × (n + 1), et deux cas couvrent tous les entiers. n pair : le produit est pair ; n impair : n + 1 est pair, le produit aussi.",
+          c: "Impossible, il y en a une infinité. Mais deux cas suffisent, pair et impair : dans chacun, n × (n + 1) est pair.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège. Coche les découpages en cas qui n'oublient aucun nombre réel x.",
+        elements: [
+          { id: "a", texte: "x < 0, x = 0, x > 0" },
+          { id: "b", texte: "x < 0, x > 0" },
+          { id: "c", texte: "x ≤ 1, x ≥ 1" },
+          { id: "d", texte: "x entier, x pas entier" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui. b oublie x = 0 : une preuve faite sur ces deux cas laisserait 0 de côté. c compte 1 deux fois, ce n'est pas grave : rien n'est oublié.",
+        rate: "Cherche le nombre oublié : dans b, que devient x = 0 ? Un cas compté deux fois ne gêne pas ; un cas oublié, si.",
+      },
+    ],
+    mots: [
+      { mot: "La disjonction des cas", texte: "Ranger tous les nombres en cas, sans en oublier un, et prouver la propriété dans chaque cas." },
+      { mot: "Pair ou impair", texte: "Tout entier s'écrit 2k ou 2k + 1 : deux cas qui couvrent tout." },
+      { mot: "Un exemple ne prouve pas", texte: "Mille exemples ne disent rien du suivant. Un seul contre-exemple, lui, suffit à démolir." },
     ],
   },
 };

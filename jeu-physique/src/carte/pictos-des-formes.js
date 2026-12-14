@@ -106,4 +106,6 @@ export const PICTOS_DES_FORMES = {
   compas12: PICTO_A_VENIR,
   tresor11: PICTO_A_VENIR,
   tresor12: PICTO_A_VENIR,
+  // Deux flèches d'un même point, et le parallélogramme qu'elles tendent. (14 décembre 2026)
+  tresor13: '<path class="p" d="M3 19L11 16L21 8L13 11Z"/><path class="t" d="M3 19L11 16M3 19L13 11"/><circle class="e" cx="3" cy="19" r="1.6"/>',
 };

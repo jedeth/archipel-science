@@ -17,6 +17,10 @@
     tresor11 « La flèche étirée »           : multiplier un vecteur par un nombre, sa norme ;
     tresor12 « La droite en trois nombres » : l'équation cartésienne, le vecteur directeur.
 
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    tresor13 « Le parallélogramme écrasé » : le déterminant de deux vecteurs, l'aire, la colinéarité.
+
   Le fil de l'île : d'abord dire OÙ l'on est (une case, par sa colonne et sa ligne), ensuite
   dire COMMENT on se déplace (tant de pas vers l'est, tant vers le nord), d'où qu'on parte.
 
@@ -136,6 +140,15 @@ const PALMIER = { x: 1, y: 2, nom: "palmier" };
 const ROCHER = { x: 3, y: 0, nom: "rocher" };
 const TOI = { x: 4, y: 4, nom: "toi", arrivee: true, classe: "rouge" };
 const AMIE = { x: 6, y: 2, nom: "ton amie", arrivee: true, classe: "bleu" };
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -868,6 +881,82 @@ export const ETAPES = {
       { mot: "L'équation cartésienne", texte: "Toute droite a une équation ax + by + c = 0, avec a et b qui ne sont pas nuls tous les deux. Un point est sur la droite quand ses coordonnées la rendent vraie." },
       { mot: "Le vecteur directeur", texte: "Pour ax + by + c = 0, le vecteur (−b ; a) dirige la droite. Pour 2x − 3y + 3 = 0 : (3 ; 2)." },
       { mot: "Plusieurs équations", texte: "Multiplier a, b et c par un même nombre non nul donne la même droite : 4x − 6y + 6 = 0 et 2x − 3y + 3 = 0." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Le parallélogramme écrasé » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  tresor13: {
+    accroche: [
+      "Deux flèches partent du même point : u (3 ; 1) et v (5 ; 2).",
+      "Elles tendent un parallélogramme : quatre sommets, des côtés parallèles deux à deux.",
+      "Quelle est son aire, en carreaux du repère ?",
+    ],
+    figure: surLArdoise({ mode: "determinant" }, { x: 220, nom: "la flèche v", alt: "Un quadrillage, deux flèches u (3 ; 1) et v (5 ; 2) d'un même point, et le parallélogramme qu'elles tendent, colorié. Le compteur écrit u, v, le déterminant et l'aire." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "1 carreau" },
+        { id: "b", texte: "11 carreaux" },
+        { id: "c", texte: "6 carreaux" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le déterminant vaut 3 × 2 − 1 × 5 = 1 : un carreau. Les deux flèches sont presque alignées : le parallélogramme est long, très mince, et il a l'aire d'un seul carreau.",
+        b: "11, c'est 3 × 2 + 1 × 5 : on soustrait, on n'ajoute pas. Le déterminant vaut 3 × 2 − 1 × 5 = 1 : un seul carreau. Le parallélogramme est long, mais très mince.",
+        c: "6, c'est 3 × 2, la moitié du calcul. Il faut retirer 1 × 5 : 6 − 5 = 1. Un carreau.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tourner v",
+        figure: surLArdoise({ mode: "determinant" }, { x: 220, nom: "la flèche v", reglages: [{ cle: "fleche", nom: "La flèche u" }], alt: "Le parallélogramme de u et v, et un réglage pour choisir u : (3 ; 1), (2 ; 2) ou (−2 ; 1)." }),
+        texte: "Glisse la flèche v (x ; 2) : l'aire diminue, s'annule, puis regrandit. Elle vaut zéro pour x = 6, quand v = 2u : les deux flèches sont alignées, le parallélogramme s'écrase. Le signe du déterminant dit de quel côté de u se trouve v.",
+      },
+      {
+        bouton: "La formule",
+        figure: { type: "tableau", entetes: ["u", "v", "ad − bc", "aire"], lignes: [["(3 ; 1)", "(5 ; 2)", "6 − 5 = 1", "1"], ["(3 ; 1)", "(−4 ; 2)", "6 + 4 = 10", "10"], ["(3 ; 1)", "(6 ; 2)", "6 − 6 = 0", "0, colinéaires"]], alt: "Un tableau. u (3 ; 1) et v (5 ; 2) : 6 − 5 = 1, aire 1. u (3 ; 1) et v (−4 ; 2) : 6 + 4 = 10, aire 10. u (3 ; 1) et v (6 ; 2) : 6 − 6 = 0, aire nulle, colinéaires." },
+        texte: "Pour u (a ; b) et v (c ; d), det(u, v) = ad − bc. Sa valeur absolue est l'aire du parallélogramme. S'il vaut 0, les flèches sont colinéaires ; sinon, elles ne le sont pas.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec u (2 ; 2), trouve la flèche v (x ; 2) colinéaire à u.",
+        figure: surLArdoise({ mode: "determinant", fleche: 2 }, { nom: "la flèche v", objectif: { corps: "c", mode: "arreter", mesure: { cle: "det", min: 0, max: 0 } }, alt: "Le quadrillage, u (2 ; 2), et v qui part de (−4 ; 2)." }),
+        reussi: "Oui : v (2 ; 2) = u, et le déterminant vaut 2 × 2 − 2 × 2 = 0. Le parallélogramme s'écrase.",
+        rate: "Cherche x pour que 2 × 2 − 2 × x = 0 : x = 2.",
+      },
+      {
+        type: "nombre",
+        consigne: "Quelle est l'aire du parallélogramme tendu par u (4 ; 1) et v (2 ; 3), en carreaux ?",
+        attendu: 10,
+        reussi: "Oui : det = 4 × 3 − 1 × 2 = 12 − 2 = 10.",
+        rate: "Calcule ad − bc, avec u (a ; b) et v (c ; d).",
+        indices: {
+          "14": "Tu as ajouté, 12 + 2 : il faut soustraire, 12 − 2.",
+          "12": "Il manque − b × c : 12 − 1 × 2 = 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. u (6 ; 4) et v (9 ; 6) : colinéaires ou pas ?",
+        reponses: [
+          { id: "a", texte: "Non : 6 et 9, 4 et 6, ça ne se ressemble pas" },
+          { id: "b", texte: "Oui : 6 × 6 − 4 × 9 = 0" },
+          { id: "c", texte: "Non : 6 × 9 − 4 × 6 = 30" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ils se ressemblent plus qu'il n'y paraît : v = 1,5 × u. Le calcul tranche : 6 × 6 − 4 × 9 = 36 − 36 = 0. Colinéaires.",
+          b: "Oui : 36 − 36 = 0, et en effet v = 1,5 × u. Le déterminant tranche sans qu'on cherche le nombre.",
+          c: "Les produits se croisent : a × d − b × c, soit 6 × 6 − 4 × 9 = 0, et non 6 × 9 − 4 × 6. Colinéaires.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le déterminant", texte: "Pour u (a ; b) et v (c ; d), le nombre ad − bc. On le note det(u, v)." },
+      { mot: "L'aire du parallélogramme", texte: "La valeur absolue du déterminant, en carreaux d'un repère orthonormé." },
+      { mot: "Le test de colinéarité", texte: "u et v sont colinéaires exactement quand det(u, v) = 0 : le parallélogramme s'écrase." },
     ],
   },
 };

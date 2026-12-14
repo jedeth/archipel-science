@@ -20,6 +20,10 @@
   échantillons et leur fourchette, src/ateliers/mondes/hasard.js) :
     sondage9 « Cent pièces, cent résultats »        : la fluctuation d'échantillonnage, 1/√n.
 
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    sondage10 « Les notes qui pèsent plus » : la moyenne pondérée, la linéarité de la moyenne.
+
   Le fil de l'île : un groupe, des nombres, et un seul nombre ou un seul dessin pour le
   raconter. On compte d'abord, on résume ensuite, et on apprend à se méfier du résumé.
   Le mot « moyenne » n'apparaît qu'à la trouvaille de l'étape 2, le mot « médiane » qu'à
@@ -210,6 +214,15 @@ function courbesDeLEte({ soleil = false, alt }) {
     svg += `<path class="d t-accent epais" d="M50 68h18"/><text class="petit" x="74" y="72">soleil</text>`;
   }
   return { type: "dessin", vue: [300, 192], alt, svg };
+}
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
 }
 
 export const ETAPES = {
@@ -985,6 +998,82 @@ export const ETAPES = {
       { mot: "La fluctuation d'échantillonnage", texte: "D'un échantillon à l'autre, la fréquence observée change, même quand rien ne change dans l'expérience." },
       { mot: "La fourchette", texte: "Pour des échantillons de taille n, la fréquence reste à moins de 1/√n de la proportion p dans environ 95 % des cas." },
       { mot: "Cent fois plus", texte: "Diviser l'écart par 10 demande 100 fois plus de lancers, car √100 = 10." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 10 — « Les notes qui pèsent plus » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  sondage10: {
+    accroche: [
+      "Léa a 16 en maths, 10 en français et 7 en anglais : (16 + 10 + 7) ÷ 3 = 11 de moyenne.",
+      "Mais les maths ont le coefficient 2 : elles comptent deux fois.",
+      "Que devient sa moyenne ?",
+    ],
+    figure: surLArdoise({ mode: "coefficients" }, { x: 100, nom: "le coefficient", alt: "Une règle graduée de 0 à 20 : deux jetons en couleur à 16, un jeton blanc à 10 et un à 7 ; un triangle dessous, au point d'équilibre. Le compteur écrit les notes, le coefficient et les deux moyennes." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle reste 11 : les notes n'ont pas changé" },
+        { id: "b", texte: "Elle monte à 12,25" },
+        { id: "c", texte: "Elle monte à 22 : le 16 compte double" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les notes n'ont pas changé, mais leur poids si : le 16 compte deux fois. (2 × 16 + 10 + 7) ÷ 4 = 49 ÷ 4 = 12,25. La moyenne glisse vers la note qui pèse le plus.",
+        b: "Gagné. On compte le 16 deux fois et on divise par 4, la somme des coefficients : (2 × 16 + 10 + 7) ÷ 4 = 12,25. Sur la règle, le point d'équilibre glisse vers les deux jetons.",
+        c: "Une moyenne reste entre la plus petite et la plus grande note : jamais 22. Le 16 compte deux fois, mais on divise aussi par 4 coefficients : 49 ÷ 4 = 12,25.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Changer le coefficient",
+        figure: surLArdoise({ mode: "coefficients" }, { x: 100, nom: "le coefficient", reglages: [{ cle: "bulletin", nom: "Le bulletin" }], alt: "La règle des notes, et un réglage pour choisir le bulletin : Léa, Hugo ou Inès." }),
+        texte: "Glisse le coefficient des maths de 1 à 5 : les jetons s'empilent et le point d'équilibre glisse vers 16, sans jamais l'atteindre. Le bulletin de Hugo, faible en maths, descend ; celui d'Inès, 12 partout, ne bouge pas.",
+      },
+      {
+        bouton: "Tout décaler d'un coup",
+        figure: { type: "tableau", entetes: ["", "maths", "français", "anglais", "moyenne"], lignes: [["les notes", "16", "10", "7", "12,25"], ["+ 2 partout", "18", "12", "9", "14,25"], ["× 2 partout", "32", "20", "14", "24,5"]], alt: "Un tableau, maths de coefficient 2. Les notes 16, 10, 7 : moyenne 12,25. Plus 2 partout : 18, 12, 9, moyenne 14,25. Fois 2 partout : 32, 20, 14, moyenne 24,5." },
+        texte: "Ajoute 2 points à chaque note : la moyenne gagne 2 points. Double chaque note : elle double. La moyenne suit ces changements sans qu'on refasse le calcul : c'est la linéarité de la moyenne.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Hugo a 6 en maths, 14 en français et 13 en anglais. Trouve le coefficient des maths qui fait tomber sa moyenne à 9.",
+        figure: surLArdoise({ mode: "coefficients", bulletin: 2 }, { nom: "le coefficient", objectif: { corps: "c", mode: "arreter", mesure: { cle: "ponderee", min: 8.99, max: 9.01 } }, alt: "La règle des notes de Hugo : 6, 14 et 13 ; le coefficient des maths part de 1." }),
+        reussi: "Oui : coefficient 3, (3 × 6 + 14 + 13) ÷ 5 = 45 ÷ 5 = 9.",
+        rate: "Plus le coefficient des maths monte, plus la moyenne descend vers 6 : essaie 3.",
+      },
+      {
+        type: "nombre",
+        consigne: "Ce trimestre : 12 à un devoir de coefficient 1, et 15 à un devoir de coefficient 3. Quelle est la moyenne ?",
+        attendu: 14.25,
+        reussi: "Oui : (12 + 3 × 15) ÷ 4 = 57 ÷ 4 = 14,25.",
+        rate: "Compte le 15 trois fois, et divise par la somme des coefficients, 1 + 3 = 4.",
+        indices: {
+          "13.5": "Ça, c'est la moyenne sans coefficient. Le 15 compte trois fois.",
+          "19": "Divise par la somme des coefficients, 4, et non par 3 : 57 ÷ 4.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. La moyenne d'une classe à un devoir est 11. Le professeur ajoute 1,5 point à chaque copie. Quelle est la nouvelle moyenne ?",
+        reponses: [
+          { id: "a", texte: "12,5" },
+          { id: "b", texte: "11 : la moyenne ne change pas" },
+          { id: "c", texte: "On ne peut pas savoir sans les notes" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : ajouter 1,5 à chaque note ajoute 1,5 à la moyenne, sans refaire le calcul. La moyenne est linéaire.",
+          b: "Chaque copie a gagné 1,5 point : la somme a gagné 1,5 fois le nombre de copies, et la moyenne 1,5. Elle passe à 12,5.",
+          c: "Pas besoin des notes : ajouter 1,5 partout ajoute 1,5 à la moyenne. 11 + 1,5 = 12,5. C'est la linéarité de la moyenne.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La moyenne pondérée", texte: "Chaque valeur compte autant de fois que son coefficient ; on divise par la somme des coefficients." },
+      { mot: "Le coefficient", texte: "Le poids d'une valeur : avec le coefficient 2, elle compte comme deux valeurs égales." },
+      { mot: "La linéarité", texte: "Ajouter un même nombre à toutes les valeurs l'ajoute à la moyenne ; les multiplier toutes la multiplie." },
     ],
   },
 };

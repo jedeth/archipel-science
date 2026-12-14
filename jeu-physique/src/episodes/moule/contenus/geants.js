@@ -16,6 +16,11 @@
   dans le même atelier (son mode « prefixes ») :
     geants9 « Du nano au giga »           : les préfixes de nano à giga.
 
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js ; sa fonction s'appelle
+  surLArdoise, la fonction ardoise de ce fichier étant celle des puissances) :
+    geants10 « Les chiffres qui comptent » : arrondir, encadrer, les chiffres significatifs.
+
   Le fil de l'île : multiplier encore et encore emmène très vite très loin. On le voit sur
   l'échiquier (on double), on apprend à l'écrire (le petit chiffre), on compte les zéros de
   10, puis on monte un escalier dont chaque marche multiplie par mille.
@@ -141,6 +146,15 @@ function bacterieEtVirus(alt) {
       + pointes + `<circle class="rouge" cx="${cx}" cy="${cy}" r="28"/>`
       + `<text class="gras" x="${cx}" y="146" text-anchor="middle">100 nm</text><text class="petit doux" x="${cx}" y="162" text-anchor="middle">un virus</text>`,
   };
+}
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
 }
 
 export const ETAPES = {
@@ -970,6 +984,83 @@ export const ETAPES = {
       { mot: "Le préfixe", texte: "Un nom collé devant l'unité pour dire une puissance de dix : giga 10⁹, méga 10⁶, kilo 10³, puis l'unité seule, milli 10⁻³, micro 10⁻⁶, nano 10⁻⁹. D'une marche à la suivante, un facteur 1 000." },
       { mot: "Une seule unité pour comparer", texte: "2 µm et 100 nm ne se comparent pas sur leurs nombres : 2 µm = 2 000 nm, vingt fois 100 nm. On passe d'abord à la même unité." },
       { mot: "Majuscule ou minuscule", texte: "M, c'est méga (10⁶) ; m, c'est milli (10⁻³) : un facteur d'un milliard entre les deux. µ est la lettre grecque mu, pour micro." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 10 — « Les chiffres qui comptent » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  geants10: {
+    accroche: [
+      "Ta calculatrice écrit π = 3,141592654 : dix chiffres.",
+      "Archimède, il y a plus de 2 200 ans, n'en était sûr que de trois : 3,14.",
+      "Combien de chiffres faut-il garder d'un nombre ?",
+    ],
+    figure: surLArdoise({ mode: "chiffres" }, { x: 136, nom: "les chiffres", alt: "Les huit premiers chiffres de π dans des cases, les trois premiers en couleur ; dessous, un segment de 3,14 à 3,15 avec π dedans. Le compteur écrit l'arrondi et l'encadrement." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Tous ceux de la calculatrice : plus, c'est plus juste" },
+        { id: "b", texte: "Autant que les mesures en donnent, pas plus" },
+        { id: "c", texte: "Toujours deux après la virgule" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les chiffres de la calculatrice sont justes pour le calcul, pas pour le monde. Si tes données ne sont sûres qu'à trois chiffres, les suivants du résultat sont inventés.",
+        b: "Gagné. Un résultat n'est pas plus précis que les mesures qui l'ont donné. Mesuré au millimètre, 10,0 cm a trois chiffres sûrs : 10 ÷ 3 s'écrira 3,33, pas 3,333333333.",
+        c: "Deux décimales, c'est une habitude, pas une règle : 0,00734 m n'y garderait qu'un chiffre utile, 299 792 458 m/s en aurait onze. On compte les chiffres significatifs.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Arrondir chiffre par chiffre",
+        figure: surLArdoise({ mode: "chiffres" }, { x: 136, nom: "les chiffres", reglages: [{ cle: "lecture", nom: "Le nombre" }], alt: "Les cases de chiffres et l'encadrement, avec un réglage pour choisir le nombre : π, la vitesse de la lumière, l'épaisseur d'un cheveu, 1 ÷ 3." }),
+        texte: "Glisse le curseur : à chaque chiffre de plus, l'encadrement devient dix fois plus étroit. La lumière file à 3,00 × 10⁸ m/s à trois chiffres : l'écriture scientifique dit combien comptent, 300 000 000 ne le dit pas.",
+      },
+      {
+        bouton: "Compter les chiffres",
+        figure: { type: "tableau", entetes: ["le nombre", "chiffres significatifs"], lignes: [["3,14", "3"], ["0,0734", "3"], ["2,50", "3"], ["2,5", "2"], ["1,20 × 10⁴", "3"]], alt: "Un tableau. 3,14 : trois chiffres significatifs. 0,0734 : trois. 2,50 : trois. 2,5 : deux. 1,20 × 10⁴ : trois." },
+        texte: "On compte à partir du premier chiffre qui n'est pas zéro : les zéros de devant ne comptent pas, ceux de la fin si. 2,50 dit qu'on a mesuré les centièmes ; 2,5 ne le dit pas.",
+      },
+    ],
+    aRefaire: "Mesure la longueur de ta trousse à la règle, au millimètre près, puis divise-la par 3 à la calculatrice. L'écran affiche dix chiffres : combien sont vrais ? Mesure encore deux fois : le dernier chiffre bouge-t-il ? Garde autant de chiffres que ta mesure en donne.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Arrondis la vitesse de la lumière à deux chiffres significatifs.",
+        figure: surLArdoise({ mode: "chiffres", lecture: 2 }, { nom: "les chiffres", objectif: { corps: "c", mode: "arreter", mesure: { cle: "chiffres", min: 2, max: 2 } }, alt: "Les cases des chiffres de 299 792 458 m/s ; le curseur part d'un seul chiffre." }),
+        reussi: "Oui : 3,0 × 10⁸ m/s. Le 0 compte : il dit qu'on est sûr du dixième.",
+        rate: "Compte les chiffres en couleur : il en faut deux, 3,0.",
+      },
+      {
+        type: "nombre",
+        consigne: "Arrondis 0,004 528 à deux chiffres significatifs.",
+        attendu: 0.0045,
+        reussi: "Oui : 0,0045. Les zéros de devant ne comptent pas : les deux chiffres significatifs sont 4 et 5, et le 2 qui suit fait arrondir en dessous.",
+        rate: "Les zéros de devant ne comptent pas : commence au 4, et garde deux chiffres.",
+        indices: {
+          "0": "À deux décimales, il ne reste rien. On compte les chiffres significatifs à partir du 4.",
+          "0.0046": "Le chiffre qui suit le 5 est un 2 : on arrondit en dessous, 0,0045.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un rectangle mesure 2,4 cm sur 1,3 cm. Un élève écrit son aire : 3,12 cm². Combien de chiffres garder ?",
+        reponses: [
+          { id: "a", texte: "3,12 cm² : le calcul est exact" },
+          { id: "b", texte: "3,1 cm² : deux chiffres, comme les mesures" },
+          { id: "c", texte: "3 cm² : un seul chiffre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le produit 2,4 × 1,3 = 3,12 est exact, mais 2,4 et 1,3 ne sont sûrs qu'à deux chiffres. Le 2 des centièmes est inventé : on écrit 3,1 cm².",
+          b: "Oui : les mesures ont deux chiffres significatifs, le résultat aussi, 3,1 cm². Le 2 des centièmes ne veut rien dire.",
+          c: "Trop court : les mesures ont deux chiffres sûrs, l'aire peut en garder deux : 3,1 cm².",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un chiffre significatif", texte: "Tout chiffre écrit à partir du premier qui n'est pas zéro : 0,0734 en a trois, 2,50 aussi." },
+      { mot: "Arrondir", texte: "Garder le nombre le plus proche avec moins de chiffres : π ≈ 3,14 à trois chiffres." },
+      { mot: "Encadrer", texte: "Donner deux bornes au même pas : 3,14 ≤ π < 3,15 encadre π au centième." },
     ],
   },
 };

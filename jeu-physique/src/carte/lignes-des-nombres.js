@@ -307,6 +307,13 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 9",
         titre: "Du nano au giga",
         resume: "Au microscope électronique, une bactérie mesure 2 µm de long et un virus 100 nm. À lire les nombres seuls, 100 écrase 2. Combien de ces virus, mis bout à bout, font la longueur de la bactérie ?"
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : un talon de seconde reçoit son étape.
+        id: "geants10",
+        numero: "Étape 10",
+        titre: "Les chiffres qui comptent",
+        resume: "Ta calculatrice écrit π = 3,141592654. Archimède, lui, n'était sûr que de 3,14. Combien de chiffres garder d'un nombre, d'une mesure, d'un résultat ? Arrondis, encadre, et compte les chiffres qui disent vraiment quelque chose.",
       }
     ],
   },

@@ -135,6 +135,7 @@ export const ETAPES = {
   geants7: ["ecriture-scientifique"],
   geants8: ["estimation"],
   geants9: ["prefixes-unites", "puissances-de-dix", "exposants-negatifs"],   // ajoutée le 14 décembre 2026 (la 4e)
+  geants10: ["arrondir-chiffres-significatifs", "ecriture-scientifique", "estimation"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Le côté du carré
   racine1: ["triangle-3-4-5"],
@@ -157,6 +158,8 @@ export const ETAPES = {
   balance7: ["systeme-graphique"],
   balance8: ["equation-x2-egal-a", "second-degre"],   // en seconde, x² = a ; en première, le trinôme
   balance9: ["somme-produit-racines"],
+  balance10: ["isoler-une-variable", "equation-premier-degre", "expression-litterale"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  balance11: ["operations-sur-inegalites", "inequations", "comparer-relatifs"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Le robot
   robot1: ["suite-d-instructions"],
@@ -171,6 +174,7 @@ export const ETAPES = {
   robot10: ["fonctions-programmation"],
   robot11: ["ensembles"],
   robot12: ["quantificateurs", "implication-reciproque"],
+  robot13: ["disjonction-des-cas", "implication-reciproque"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Règle et compas
   compas1: ["cercle-report-longueur"],
@@ -211,6 +215,7 @@ export const ETAPES = {
   tresor10: ["droites-plans-espace"],
   tresor11: ["coordonnees-vecteur", "produit-vecteur-reel", "theoreme-pythagore"],
   tresor12: ["equation-cartesienne-droite", "colinearite"],
+  tresor13: ["determinant-deux-vecteurs", "colinearite", "coordonnees-vecteur"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- La maquette (14 décembre 2026) : l'espace
   maquette1: ["patron-cube-pave", "volume-pave"],
@@ -244,6 +249,7 @@ export const ETAPES = {
   sondage7: ["correlation-causalite"],
   sondage8: ["echantillon-marge-erreur"],
   sondage9: ["fluctuation-echantillonnage", "frequences-stabilisation"],
+  sondage10: ["moyenne-ponderee", "moyenne"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Les escaliers
   escaliers1: ["regle-d-une-suite"],

@@ -41,7 +41,7 @@ describe("la carte des notions", () => {
     const fantomes = Object.keys(ETAPES).filter((e) => !etapesDuJeu.includes(e));
     expect(manquantes).toEqual([]);
     expect(fantomes).toEqual([]);
-    expect(etapesDuJeu.length).toBe(552);   // 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde en maths le 11, les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14 (geants9, des12, compas13), puis tri12, ciel12 et chaud14 le même jour, puis les six de « La maquette » le même jour
+    expect(etapesDuJeu.length).toBe(558);   // 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde en maths le 11, les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14 (geants9, des12, compas13), puis tri12, ciel12 et chaud14 le même jour, puis les six de « La maquette » le même jour, puis les six étapes neuves des talons de seconde, le même jour
   });
 
   it("déclare les notions de chaque étape de l'ébauche encore dans la brume, et d'aucune autre", () => {
@@ -119,18 +119,20 @@ describe("les talons", () => {
   // Les six talons du fil de la mesure, rangés dans le domaine « mesure » (décision du 11/12).
   const MESURE = ["variabilite-mesure", "incertitude-type", "incertitude-composee", "comparer-a-la-reference", "capteur-etalonnage", "monte-carlo-incertitudes"];
 
-  it("156 talons : 56 en maths, 62 en physique, 38 en chimie, tous marqués, et eux seuls", () => {
+  it("150 talons : 50 en maths, 62 en physique, 38 en chimie, tous marqués, et eux seuls", () => {
     // 157 talons et 790 autres notions le 11 décembre 2026 ; le 14, trois notions de 4e en maths
     // (prefixes-unites, evenement-contraire, cas-egalite-triangles) ; puis tests-chimiques a reçu son étape
     // (tri12) et n'est plus un talon, et deux notions de 4e sont arrivées avec la leur (annee-lumiere,
     // formes-conversions-energie). Puis six notions de l'espace avec l'île « La maquette » (patron-cube-pave,
     // perspective-cavaliere, reperage-pave, patron-pyramide-cone, sections-planes, vues-d-un-solide).
-    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([56, 62, 38]);
-    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(156);
-    expect(LISTE.filter((n) => n.talon === false)).toHaveLength(802);
+    // Le même jour encore, six talons de maths de seconde ont reçu leur étape (balance10, balance11, geants10,
+    // sondage10, robot13, tresor13) : 50 talons de maths, 150 en tout.
+    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([50, 62, 38]);
+    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(150);
+    expect(LISTE.filter((n) => n.talon === false)).toHaveLength(808);
     expect(notion("tests-chimiques")).toMatchObject({ talon: false, discipline: "chimie", cycle: "C4" });
     expect(notion("incertitude-type")).toMatchObject({ talon: true, discipline: "physique", cycle: "1re", sorte: "objet" });
-    expect(notion("isoler-une-variable")).toMatchObject({ talon: true, discipline: "maths", cycle: "2de", sorte: "operation" });
+    expect(notion("isoler-une-variable")).toMatchObject({ talon: false, discipline: "maths", cycle: "2de", sorte: "operation" });   // un talon jusqu'au 14 décembre 2026 (balance10)
     expect(notion("esters-amides-peptides")).toMatchObject({ talon: true, discipline: "chimie", cycle: "U2" });
     expect(notion("loi-de-hooke").talon).toBe(false);
   });

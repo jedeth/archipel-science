@@ -151,6 +151,7 @@ export const MATERIEL = {
   geants7: { objets: ["journal"], adulte: false },
   geants8: { objets: ["calculatrice"], adulte: false },
   geants9: { objets: ["feuille", "crayon"], adulte: false, cadre: "dans la maison, sur les étiquettes" },
+  geants10: { objets: ["regle", "calculatrice"], adulte: false },
   machine1: { objets: ["trois-lampes-de-poche", "feuille", "crayon", "quelqu-un"], adulte: false },
   paquet1: { objets: ["pots-de-yaourt", "ficelle"], adulte: "percer les pots", cadre: "à deux" },
   parts6: { objets: ["bande-de-papier", "feutres"], adulte: false },

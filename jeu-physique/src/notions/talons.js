@@ -9,7 +9,8 @@
     - la prépa, MPSI-MP2I et MP, PCSI et PC (programmes de 2021) : 74 talons.
   Ils sont entrés dans la carte le 11/12/2026, sur décision de Jérôme. Le 14/12/2026, le premier a
   reçu son étape et a quitté ce fichier (tests-chimiques, l'étape tri12, dans chimie.js) : il en
-  reste 156.
+  reste 156. Le même jour, six talons de maths de seconde ont reçu les leurs (balance10, balance11,
+  geants10, sondage10, robot13, tresor13) : il en reste 150.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -32,26 +33,14 @@
   Logique pure, rien ne touche à l'écran. Vérifié par notions.test.js.
 */
 
-// Les talons de mathématiques : 31 du lycée, 25 de la prépa.
+// Les talons de mathématiques : 31 du lycée, 25 de la prépa ; 25 du lycée depuis le 14 décembre 2026 (six ont reçu leur étape).
 export const TALONS_MATHS = [
   // ======== LE LYCÉE — audit des maths du lycée (audits/AUDIT-MATHS-LYCEE.md), programmes de 2019 ========
   // ---- nombres (seconde)
-  ["operations-sur-inegalites", "Additionner, multiplier une inégalité : le signe qui retourne", "nombres", "2de", ["inequations", "comparer-relatifs"]],
-  //   loi · 2de « somme et produit d'inégalités, selon le signe »
-  ["arrondir-chiffres-significatifs", "Arrondir, encadrer, les chiffres significatifs : la précision qu'on a vraiment", "nombres", "2de", ["decimaux", "estimation"]],
-  //   opération · 2de « encadrement décimal à 10⁻ⁿ près, arrondir avec un nombre de chiffres significatifs adapté » — pont vers la mesure en physique
-  ["moyenne-ponderee", "La moyenne pondérée, et la linéarité de la moyenne", "statistiques", "2de", ["moyenne"]],
-  //   loi · 2de « moyenne pondérée ; linéarité de la moyenne »
 
   // ---- calcul littéral, logique (seconde)
-  ["isoler-une-variable", "Exprimer une lettre en fonction des autres : de U = RI à I = U/R", "calcul-litteral", "2de", ["expression-litterale", "equation-premier-degre"]],
-  //   opération · 2de « exprimer une variable en fonction des autres (U = RI, ax + by = c) » — la brique que toute loi de physique réclame
-  ["disjonction-des-cas", "Le raisonnement par disjonction des cas : un cas après l'autre", "logique", "2de", ["implication-reciproque"]],
-  //   opération · 2de « raisonnements par disjonction des cas et par l'absurde »
 
   // ---- repères (seconde, première, terminale)
-  ["determinant-deux-vecteurs", "Le déterminant de deux vecteurs : l'aire du parallélogramme, et le test de colinéarité", "reperes", "2de", ["coordonnees-vecteur", "colinearite"]],
-  //   loi · 2de « déterminant dans une base orthonormée ; critère de colinéarité » — le déterminant de U1 en est la suite
   ["al-kashi", "La formule d'Al-Kashi : Pythagore quand l'angle n'est pas droit", "reperes", "1re", ["produit-scalaire", "theoreme-pythagore"]],
   //   loi · 1re « formule d'Al-Kashi » (démonstration attendue)
   ["vecteur-normal", "Le vecteur normal d'une droite, et l'équation qui en sort", "reperes", "1re", ["produit-scalaire", "equation-cartesienne-droite"]],

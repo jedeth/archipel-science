@@ -51,6 +51,7 @@ const FICHIERS = [
   "lycee-4.js",   // lot 4 (14 décembre 2026) : La Matière et Les Réactions, douze cartes de la physique-chimie de seconde
   "lycee-5.js",   // lot 5 (9 décembre 2026) : Les Formes, Le Hasard, Le python, huit cartes (écrit avant le lot 4)
   "lycee-6.js",   // lot 6 (14 décembre 2026) : La chute, Le chaud et le froid, Le circuit, quatre cartes de la physique de seconde
+  "lycee-7.js",   // lot 7 (14 décembre 2026) : six talons de seconde en maths reçoivent leur étape (La balance, Géants, Le sondage, Le robot, La carte au trésor)
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
