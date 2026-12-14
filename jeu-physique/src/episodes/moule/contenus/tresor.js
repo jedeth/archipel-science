@@ -1,9 +1,15 @@
 /*
-  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
-  ===============================================================================
+  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ===========================================================================================
   Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     tresor1 « Touché, coulé »                        : repérer une case par une lettre et un nombre ;
     tresor2 « Trois pas à l'est, deux au nord »      : lire et tracer un vecteur.
+
+  Trois étapes du collège (14 décembre 2026), qui manquaient au parcours de maths de seconde :
+    tresor4 « Bout à bout »          : la somme de deux vecteurs, la relation de Chasles ;
+    tresor5 « Le milieu du pont »    : le milieu et la distance dans un repère ;
+    tresor6 « La pente du toit »     : l'équation d'une droite, y = ax + b.
+  Elles se jouent dans l'atelier du repère, comme celles de la seconde (sauf la scène de tresor4).
 
   Et trois étapes de la seconde (9 décembre 2026), jouées dans l'ATELIER DU REPÈRE (un
   quadrillage où l'on prend la pointe d'une flèche, src/ateliers/mondes/repere.js) :
@@ -19,12 +25,13 @@
 */
 import { departDuCurseur as departDansLeRepere } from "../../../ateliers/mondes/repere.js";
 
-// L'ATELIER DU REPÈRE (la seconde) : une figure « atelier » du monde du repère, son curseur (la pointe
-// d'une flèche, ou le point M) posé dans le quadrillage, ses réglages et son objectif.
+// L'ATELIER DU REPÈRE (la seconde, et le collège depuis le 14 décembre 2026) : une figure « atelier »
+// du monde du repère, son curseur (la pointe d'une flèche, le point M, l'arrivée C, le pilier M) posé
+// dans le quadrillage, ses réglages et son objectif.
 // « depart » : la valeur où le curseur part ; departDansLeRepere (dans repere.js) la place dans la vue.
 function auRepere(donnee, { depart, reglages, objectif, alt }) {
   const { x, y } = departDansLeRepere(donnee, depart);
-  const nom = { rails: "la pointe de v", etirer: "la pointe de ku", droite: "le point M" }[donnee.mode];
+  const nom = { rails: "la pointe de v", etirer: "la pointe de ku", droite: "le point M", somme: "l'arrivée C", milieu: "le pilier M", pente: "le point M" }[donnee.mode];
   const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
@@ -32,6 +39,12 @@ function auRepere(donnee, { depart, reglages, objectif, alt }) {
 }
 const LE_RAIL = { cle: "rail", nom: "Le premier rail" };
 const L_EQUATION = { cle: "equation", nom: "L'équation" };
+// Les réglages des étapes du collège (14 décembre 2026).
+const LE_SECOND_TRAJET = { cle: "trajet", nom: "Le second trajet" };
+const L_ORDRE = { cle: "ordre", nom: "L'ordre" };
+const LE_PONT = { cle: "pont", nom: "Le pont" };
+const LA_COLONNE = { cle: "colonne", nom: "La colonne" };
+const LE_TOIT = { cle: "toit", nom: "Le toit" };
 
 const arrondi = (n) => Math.round(n * 10) / 10;
 
@@ -353,6 +366,264 @@ export const ETAPES = {
       { mot: "Vecteur", texte: "Un vecteur est un déplacement. Il dit de combien on avance et dans quelle direction. Il ne dit pas d'où l'on part." },
       { mot: "(3 ; 2)", texte: "3 vers l'est, 2 vers le nord. On écrit d'abord les pas vers l'est, ensuite les pas vers le nord." },
       { mot: "D'où qu'on parte", texte: "Le même vecteur peut se tracer partout sur la carte : la flèche change de place, mais elle garde sa direction et sa longueur." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Les trois étapes du collège (14 décembre 2026), pour le parcours de maths de seconde :
+  // tresor4 est la somme de deux vecteurs, tresor5 le milieu et la distance, tresor6
+  // l'équation réduite d'une droite. Elles se jouent dans l'atelier du repère (les modes
+  // « somme », « milieu » et « pente », voir repere.js), sauf la scène de tresor4 : à
+  // l'atelier, le compteur écrirait la réponse du pari avant qu'on la cherche.
+  tresor4: {
+    accroche: [
+      "Un pirate fait trois pas à l'est et deux au nord, puis un pas à l'est et quatre au nord.",
+      "Pressé, il voudrait arriver au même endroit d'un seul trait, tout droit.",
+      "Quel déplacement unique remplace les deux ?",
+    ],
+    figure: carte(
+      {
+        colonnes: 6, lignes: 7, rose: true,
+        lieux: [{ x: 1, y: 0, nom: "départ" }, { x: 5, y: 6, nom: "?", arrivee: true, classe: "rouge" }],
+        trajets: [{ points: [[1, 0], [4, 0], [4, 2]], couleur: "rouge" }, { points: [[4, 2], [5, 2], [5, 6]], couleur: "bleu" }],
+      },
+      "Une carte quadrillée, le nord en haut. Du départ, un chemin rouge : 3 carreaux à droite, 2 en haut. Puis un chemin bleu : 1 à droite, 4 en haut, jusqu'à un point d'interrogation.",
+    ),
+    pari: {
+      reponses: [
+        { id: "a", texte: "10 pas tout droit : 3 + 2 + 1 + 4" },
+        { id: "b", texte: "Impossible : un seul trait ne fait pas de virage" },
+        { id: "c", texte: "(4 ; 6) : on ajoute les pas, case par case" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "10, c'est la longueur du chemin à pied. Le raccourci, lui, coupe tout droit : 3 + 1 = 4 vers l'est et 2 + 4 = 6 vers le nord, le vecteur (4 ; 6). Il est plus court que les 10 pas du chemin.",
+        b: "Le trait droit ne suit pas le chemin : il relie le départ à l'arrivée. C'est un déplacement comme un autre : 3 + 1 = 4 vers l'est, 2 + 4 = 6 vers le nord, le vecteur (4 ; 6).",
+        c: "Gagné. Vers l'est, 3 puis 1 : 4 en tout. Vers le nord, 2 puis 4 : 6 en tout. Le raccourci est le vecteur (4 ; 6) : on additionne case par case.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer le raccourci",
+        figure: auRepere({ mode: "somme", trajet: 1 }, { depart: 4, alt: "Un quadrillage. La flèche u(3 ; 2) va de A à B ; la flèche v part de B et arrive en C, qu'on monte ou descend. Une flèche rouge va de A à C." }),
+        texte: "Le premier trajet, u = (3 ; 2), va de A à B. Le second, v = (1 ; 4), part de B et arrive en C. La flèche rouge AC est leur somme : u + v = (4 ; 6). Monte ou descends C : la somme suit, case par case. En vecteurs, AB + BC = AC : c'est la relation de Chasles.",
+      },
+      {
+        bouton: "Changer l'ordre",
+        figure: auRepere({ mode: "somme", trajet: 1, ordre: 2 }, { depart: 4, reglages: [{ ...L_ORDRE, valeurs: [{ nom: "v puis u", valeur: 2 }, { nom: "u puis v", valeur: 1 }] }], alt: "Le même quadrillage : v part d'abord de A et arrive en D, puis u va de D à C. L'autre chemin, par B, reste en pointillés." }),
+        texte: "Fais d'abord v, puis u : le chemin passe par D au lieu de B, mais il arrive au même point C. Les deux chemins font le tour d'un parallélogramme, et la flèche rouge en est la diagonale. L'ordre ne compte pas : u + v = v + u.",
+      },
+      {
+        bouton: "Vers le sud, vers l'ouest",
+        figure: auRepere({ mode: "somme", trajet: 2 }, { depart: -3, reglages: [{ ...LE_SECOND_TRAJET, valeurs: [{ nom: "2 à l'est", valeur: 2 }, { nom: "1 à l'est", valeur: 1 }, { nom: "3 à l'ouest", valeur: -3 }] }], alt: "Le quadrillage, avec un réglage qui change le second trajet : 2 à l'est, 1 à l'est ou 3 à l'ouest. L'arrivée C se règle vers le haut ou vers le bas." }),
+        texte: "Un pas vers le sud compte pour −1 vers le nord, un pas vers l'ouest pour −1 vers l'est. Avec v = (2 ; −3) : (3 ; 2) + (2 ; −3) = (3 + 2 ; 2 − 3) = (5 ; −1). Change de second trajet et promène C : on additionne toujours case par case, avec les signes.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace au feutre u = (3 ; 2), puis v = (1 ; 4) au bout de u. Depuis le même départ, d'une autre couleur, trace v puis u. Les deux chemins arrivent-ils au même point ? Trace ensuite le code Konami, un carreau par flèche : haut, haut, bas, bas, gauche, droite, gauche, droite. Où finis-tu ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le pirate a fait u = (3 ; 2). Choisis son second trajet, puis règle C pour qu'il revienne exactement à son point de départ.",
+        figure: auRepere({ mode: "somme", trajet: 1 }, { depart: 4, reglages: [LE_SECOND_TRAJET], objectif: { corps: "x", mode: "arreter", mesure: { cle: "nul", min: 1 } }, alt: "La flèche u(3 ; 2) de A à B, puis le second trajet v, de B à C : un réglage choisit ses pas vers l'est ou l'ouest, C se règle vers le haut ou le bas." }),
+        reussi: "Oui : v = (−3 ; −2), l'opposé de u. (3 ; 2) + (−3 ; −2) = (0 ; 0) : la somme est le vecteur nul, on est revenu au départ.",
+        rate: "Pour revenir, il faut défaire u : 3 pas vers l'ouest et 2 vers le sud. Choisis « 3 à l'ouest », puis descends C jusqu'à A.",
+      },
+      {
+        type: "nombre",
+        consigne: "On additionne les vecteurs (4 ; −1) et (−6 ; 3). Quelle est la première coordonnée de la somme ?",
+        attendu: -2,
+        signe: true,
+        reussi: "Oui : 4 + (−6) = −2. Et la seconde : −1 + 3 = 2. La somme vaut (−2 ; 2).",
+        rate: "Additionne les deux premières coordonnées, chacune avec son signe : 4 et −6.",
+        indices: {
+          "10": "10, c'est 4 + 6 : le signe de −6 a disparu. Six pas vers l'ouest défont les quatre pas vers l'est, et en font deux de plus vers l'ouest.",
+          "2": "Le bon écart, mais pas le bon sens : 6 pas vers l'ouest contre 4 vers l'est, il reste 2 pas vers l'ouest. Vers l'ouest, c'est négatif.",
+          "-24": "−24, c'est 4 × (−6). Les vecteurs ne se multiplient pas case par case : ils s'additionnent, 4 + (−6).",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A(0 ; 0), B(3 ; 2) et C(1 ; 4). Que vaut la somme des vecteurs AB et AC ?",
+        reponses: [
+          { id: "a", texte: "(4 ; 6), en traçant AC au bout de AB" },
+          { id: "b", texte: "Le vecteur BC, d'après la relation de Chasles" },
+          { id: "c", texte: "Rien : AB et AC partent du même point A" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. AB = (3 ; 2) et AC = (1 ; 4). On place AC au bout de AB, en B : (3 + 1 ; 2 + 4) = (4 ; 6). Case par case, deux vecteurs s'additionnent toujours, d'où qu'ils partent.",
+          b: "Chasles enchaîne des vecteurs bout à bout : AB + BC, le second part de B. Ici, AC part de A. Case par case, AB + AC = (3 + 1 ; 2 + 4) = (4 ; 6), et pas BC = (−2 ; 2).",
+          c: "Ils s'additionnent quand même : un vecteur se trace d'où l'on veut. On fait partir AC du bout de AB, et la somme vaut (3 + 1 ; 2 + 4) = (4 ; 6).",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Bout à bout", texte: "Pour additionner deux vecteurs, on place le second au bout du premier : la somme va du départ du premier à l'arrivée du second. AB + BC = AC : c'est la relation de Chasles." },
+      { mot: "Case par case", texte: "En coordonnées, on additionne case par case : (3 ; 2) + (2 ; −3) = (5 ; −1). L'ordre ne compte pas : u + v = v + u." },
+      { mot: "Le vecteur nul", texte: "Un vecteur plus son opposé donne le vecteur nul, (0 ; 0) : on est revenu au départ. (3 ; 2) + (−3 ; −2) = (0 ; 0)." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor5: {
+    accroche: [
+      "Un pont relie le point A(2 ; 1) au point B(8 ; 9) du quadrillage.",
+      "Il faut planter un pilier juste au milieu, et tendre une corde d'un bout à l'autre.",
+      "Où planter le pilier ?",
+    ],
+    figure: auRepere({ mode: "milieu", pont: 1 }, { depart: 2, alt: "Un quadrillage et un pont, de A(2 ; 1) à B(8 ; 9). Un pilier M glisse le long du pont ; le compteur donne ses coordonnées, AM et MB." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "En (5 ; 5) : la moyenne des x, et celle des y" },
+        { id: "b", texte: "En (3 ; 4) : la moitié de 6 et la moitié de 8" },
+        { id: "c", texte: "En (10 ; 10) : 2 + 8 et 1 + 9" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le milieu est à mi-chemin sur chaque axe : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5. Glisse le pilier jusqu'à AM = 5 : le compteur écrit M(5 ; 5), et MB = 5.",
+        b: "3 et 4 sont les moitiés du trajet : 6 vers la droite, 8 vers le haut. Mais ce trajet part de A(2 ; 1) : 2 + 3 = 5 et 1 + 4 = 5. Le pilier est en (5 ; 5).",
+        c: "(10 ; 10) n'est même pas sur le pont : on a additionné les deux bouts sans partager. La moyenne divise par 2 : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Glisser le pilier",
+        figure: auRepere({ mode: "milieu", pont: 1 }, { depart: 2, alt: "Le pont de A(2 ; 1) à B(8 ; 9) et le pilier M ; le compteur donne M, AM et MB." }),
+        texte: "Glisse le pilier M sur le pont. AM grandit, MB rapetisse : AM + MB fait toujours 10. À AM = 5, M est au milieu, en (5 ; 5). Chaque coordonnée du milieu est la moyenne de celles des bouts : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5.",
+      },
+      {
+        bouton: "Le triangle caché",
+        figure: auRepere({ mode: "milieu", pont: 1, escalier: 1 }, { depart: 2, alt: "Le pont et, dessous, un triangle rectangle en pointillés : 6 carreaux vers la droite, 8 vers le haut." }),
+        texte: "Sous le pont se cache un triangle rectangle : 8 − 2 = 6 carreaux vers la droite, 9 − 1 = 8 vers le haut. Le pont en est l'hypoténuse. Pythagore : AB² = 6² + 8² = 36 + 64 = 100, donc AB = 10. Il faut 10 carreaux de corde.",
+      },
+      {
+        bouton: "Un autre pont",
+        figure: auRepere({ mode: "milieu", pont: 1, escalier: 1 }, { depart: 5, reglages: [LE_PONT], alt: "Le pont, son triangle, et le pilier au milieu, avec un petit triangle de 3 sur 4 sous AM. Un réglage change le pont." }),
+        texte: "Au milieu, le petit triangle sous AM fait 3 de large et 4 de haut, la moitié de 6 et de 8 : M = (2 + 3 ; 1 + 4) = (5 ; 5). Change de pont : de A(1 ; 1) à B(7 ; 9), le milieu est en (4 ; 5), et la distance vaut encore √(36 + 64) = 10.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, place A(1 ; 1) et B(7 ; 9), puis relie-les au crayon. Calcule le milieu, (4 ; 5), et marque-le. Tends une ficelle de A à B, puis plie-la en deux : le pli tombe-t-il sur ta marque ? Couche ensuite la ficelle le long d'une ligne du quadrillage : mesure-t-elle 10 carreaux ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le pont va maintenant de A(1 ; 1) à B(7 ; 9). Plante le pilier juste au milieu.",
+        figure: auRepere({ mode: "milieu", pont: 2 }, { depart: 2, objectif: { corps: "x", mode: "arreter", mesure: { cle: "milieu", min: 1 } }, alt: "Le pont de A(1 ; 1) à B(7 ; 9), et le pilier M qu'on glisse dessus." }),
+        reussi: "Oui : M(4 ; 5). (1 + 7) ÷ 2 = 4 et (1 + 9) ÷ 2 = 5 : chaque coordonnée est la moyenne de celles des bouts.",
+        rate: "Le milieu est à égale distance des deux bouts : arrête M quand AM = MB.",
+      },
+      {
+        type: "nombre",
+        consigne: "A(1 ; 2) et B(6 ; 14), dans un repère orthonormé. Quelle est la distance AB ?",
+        attendu: 13,
+        reussi: "Oui : 6 − 1 = 5 et 14 − 2 = 12. AB² = 5² + 12² = 25 + 144 = 169, et AB = √169 = 13.",
+        rate: "Calcule l'écart en x et l'écart en y, puis Pythagore : AB² = (xB − xA)² + (yB − yA)².",
+        indices: {
+          "17": "17, c'est 5 + 12 : le chemin en escalier, pas le trait droit. Pythagore élève au carré : 5² + 12² = 169, puis on prend la racine carrée.",
+          "169": "169, c'est AB², le carré de la distance. Il reste à prendre la racine carrée : √169 = 13.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A(0 ; 2) et B(6 ; 10), et AB = 10. Le milieu M est donc à 5 de A. Ses coordonnées sont-elles (5 ; 5) ?",
+        reponses: [
+          { id: "a", texte: "Oui : AM = 5, donc M(5 ; 5)" },
+          { id: "b", texte: "Non : M(3 ; 5), la moitié de B(6 ; 10)" },
+          { id: "c", texte: "Non : M(3 ; 6), la moyenne des coordonnées" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "AM = 5 est une distance, pas une place. Le milieu se calcule avec les coordonnées : ((0 + 6) ÷ 2 ; (2 + 10) ÷ 2) = (3 ; 6). Vérifie : de A à M, 3 vers la droite et 4 vers le haut, et 3² + 4² = 25.",
+          b: "Diviser B par 2 ne marche que si A est à l'origine. Ici A(0 ; 2) : la moyenne des y vaut (2 + 10) ÷ 2 = 6, pas 10 ÷ 2 = 5. Le milieu est (3 ; 6).",
+          c: "Oui : (0 + 6) ÷ 2 = 3 et (2 + 10) ÷ 2 = 6. De A à M : 3 vers la droite, 4 vers le haut, et 3² + 4² = 25, donc AM = 5. Une distance et des coordonnées, ce sont deux choses.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le milieu", texte: "Le milieu de [AB] a pour coordonnées la moyenne des coordonnées : ((xA + xB) ÷ 2 ; (yA + yB) ÷ 2). Entre A(1 ; 1) et B(7 ; 9) : (4 ; 5)." },
+      { mot: "La distance", texte: "Dans un repère orthonormé, la distance AB vient de Pythagore : AB² = (xB − xA)² + (yB − yA)². Entre A(1 ; 1) et B(7 ; 9) : √(36 + 64) = 10." },
+      { mot: "Le repère orthonormé", texte: "Deux axes perpendiculaires, et la même unité sur les deux : un carreau vers la droite vaut un carreau vers le haut. Sans cela, Pythagore ne donnerait pas la distance." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor6: {
+    accroche: [
+      "Un toit monte de 2 carreaux chaque fois qu'on avance de 3. Contre le mur, il part de la hauteur 1.",
+      "Le point (6 ; 5) est sur le toit : deux marches depuis le mur, 1 + 2 + 2 = 5.",
+      "Et le point (9 ; 8), est-il sur le toit ?",
+    ],
+    figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 0 }, { depart: 2, alt: "Un quadrillage, un toit appuyé au mur et ses marches en pointillés : 3 vers la droite, 2 vers le haut. Un point M monte sur la colonne x = 9." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : y vaut toujours x − 1" },
+        { id: "b", texte: "Non : au-dessus de 9, le toit est à 7" },
+        { id: "c", texte: "Non : au-dessus de 9, le toit est à 6" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "x − 1 marche pour (6 ; 5), mais un seul point ne fait pas une règle. Le toit monte de 2 pour 3, pas de 1 pour 1 : une marche de plus après (6 ; 5), et 5 + 2 = 7. Le point (9 ; 8) est au-dessus du toit.",
+        b: "Gagné. Trois marches depuis le mur : 1 + 2 + 2 + 2 = 7. Le toit passe en (9 ; 7) : le point (9 ; 8) est un carreau au-dessus.",
+        c: "6, ce sont les trois marches de 2. Mais le toit ne part pas du sol : il part de la hauteur 1. Au-dessus de 9 : 1 + 6 = 7, et le point (9 ; 8) est au-dessus du toit.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter sur la colonne",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 0 }, { depart: 4, alt: "Le toit, ses marches, et le point M sur la colonne x = 9 ; le compteur dit s'il est sur le toit, au-dessus ou dessous." }),
+        texte: "Monte M sur la colonne x = 9. Il ne touche le toit qu'en (9 ; 7) : trois marches depuis (0 ; 1), chacune de 3 vers la droite et 2 vers le haut. Plus haut, M est au-dessus du toit ; plus bas, dessous.",
+      },
+      {
+        bouton: "Un pas de 1",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 1 }, { depart: 7, reglages: [LA_COLONNE], alt: "Le toit, et son équation au compteur. Un réglage change la colonne de M : x = 9, 6, 3 ou 0." }),
+        texte: "Pour un pas de 1 vers la droite, le toit monte de 2 ÷ 3 = ⅔ : c'est sa pente, a = ⅔. Il coupe l'axe vertical à la hauteur 1 : b = 1. Son équation : y = ⅔x + 1. Change de colonne : M est sur le toit quand son y vaut ⅔x + 1.",
+      },
+      {
+        bouton: "Un autre toit",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 1 }, { depart: 7, reglages: [LE_TOIT], alt: "Le toit, avec un réglage qui change son équation : y = ⅔x + 1, y = ⅔x + 3 ou y = 0,5x + 1." }),
+        texte: "Change de toit. y = ⅔x + 3 a la même pente et part plus haut : les deux toits sont parallèles. y = 0,5x + 1 monte de 0,5 par pas : il est moins raide. Une pente de 0,1, ce serait 10 cm de montée par mètre : 10 %.",
+      },
+    ],
+    aRefaire: "Pose une planche sur un livre, en pente. Avec une règle, mesure sa montée, du sol au haut de la planche, et son avancée, à plat sur le sol, en centimètres. Divise la montée par l'avancée : c'est la pente. Multiplie-la par 100 : c'est le pourcentage des panneaux de route.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Ce toit-ci monte de 1 chaque fois qu'on avance de 2, et part de la hauteur 1. Pose M sur le toit, au-dessus de x = 9.",
+        figure: auRepere({ mode: "pente", toit: 3, colonne: 9, formule: 0 }, { depart: 2, objectif: { corps: "x", mode: "arreter", mesure: { cle: "dessus", min: 1 } }, alt: "Un autre toit, moins raide, avec ses marches ; le point M monte sur la colonne x = 9." }),
+        reussi: "Oui : M(9 ; 5,5). La pente vaut 1 ÷ 2 = 0,5, et 0,5 × 9 + 1 = 5,5 : ce toit a pour équation y = 0,5x + 1.",
+        rate: "Chaque pas de 1 vers la droite monte de 0,5. Neuf pas depuis le mur, en partant de la hauteur 1 : combien ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Le toit y = ⅔x + 1 continue au-delà du quadrillage. À quelle hauteur passe-t-il au-dessus de x = 12 ?",
+        attendu: 9,
+        reussi: "Oui : ⅔ × 12 = 8, et 8 + 1 = 9. Quatre marches de 3 depuis le mur, chacune monte de 2 : 1 + 8 = 9.",
+        rate: "Remplace x par 12 dans y = ⅔x + 1. Les deux tiers de 12 : 12 ÷ 3 × 2.",
+        indices: {
+          "8": "8, c'est ⅔ × 12 : les quatre marches. Mais le toit part de la hauteur 1, pas du sol : il reste à ajouter b = 1.",
+          "25": "25, c'est 2 × 12 + 1 : la pente n'est pas 2. Le toit monte de 2 pour 3 pas, soit ⅔ par pas : ⅔ × 12 + 1.",
+          "19": "19, c'est la pente à l'envers : 12 × 3 ÷ 2 + 1. Le toit monte de 2 quand on avance de 3, pas de 3 pour 2 : ⅔ × 12 = 8, puis 8 + 1 = 9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un panneau de route annonce une pente de 100 %. La route monte-t-elle à la verticale ?",
+        reponses: [
+          { id: "a", texte: "Oui : 100 %, c'est le maximum, un vrai mur" },
+          { id: "b", texte: "On ne peut pas savoir sans sa longueur" },
+          { id: "c", texte: "Non : elle monte de 1 m par mètre, à 45°" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "100 %, c'est 100 m de montée pour 100 m d'avancée : la pente vaut 1, comme pour y = x. La route monte à 45°, très raide, mais pas à la verticale. Une droite verticale n'a pas de pente : pas d'équation y = ax + b.",
+          b: "La pente ne dépend pas de la longueur : c'est la montée pour 1 d'avancée, la même tout le long d'une droite. 100 % = 1 m par mètre, à 45°, que la route soit longue ou courte.",
+          c: "Oui. 100 % = 100 ÷ 100 = 1 : 1 m de montée pour 1 m d'avancée, comme la droite y = x, à 45°. Une droite verticale, elle, n'a pas d'équation y = ax + b : sa pente n'existe pas.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'équation y = ax + b", texte: "Une droite non verticale a une équation y = ax + b. Le toit qui monte de 2 pour 3 et part de la hauteur 1 a pour équation y = ⅔x + 1." },
+      { mot: "La pente a", texte: "Le coefficient a est la pente : de combien y monte quand x avance de 1. Pente 0,1 : 10 cm de montée par mètre, soit 10 %." },
+      { mot: "L'ordonnée à l'origine b", texte: "Le nombre b est l'ordonnée à l'origine : la hauteur où la droite coupe l'axe vertical. Pour y = ⅔x + 1, c'est 1 : le toit part de la hauteur 1." },
     ],
   },
 

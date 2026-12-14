@@ -9,6 +9,10 @@
     compas5 « Les trois coins déchirés » : trouver la somme des angles d'un triangle ;
     compas6 « Trois baguettes »         : savoir si trois longueurs font un triangle.
 
+  Une étape du collège (14 décembre 2026), qui manquait au parcours de maths de seconde :
+    compas10 « Le cercle voit tout »    : le triangle rectangle et son cercle, la médiane.
+  Sa scène est un dessin ; ses gestes se jouent dans l'atelier du repère (le mode « cercle »).
+
   Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU REPÈRE (un quadrillage,
   un sol et un poteau, src/ateliers/mondes/repere.js) :
     compas12 « L'ombre au pied du mur » : le projeté orthogonal, le point le plus proche.
@@ -26,16 +30,19 @@
 import { departDuCurseur as departSurLeSol } from "../../../ateliers/mondes/repere.js";
 
 // L'ATELIER DU REPÈRE (la seconde) : le sol, le poteau, et le point M qu'on promène sur le sol.
+// Et depuis le 14 décembre 2026, pour compas10 (le collège), le cercle de diamètre [AB] et le
+// point M qu'on promène dessus, ou sur la droite y = 3.
 // « depart » : la valeur où le curseur part ; departSurLeSol (dans repere.js) la place dans la vue.
 function auSol(donnee, { depart, reglages, objectif, alt }) {
   const { x, y } = departSurLeSol(donnee, depart);
-  const nom = { projete: "le point M" }[donnee.mode];
+  const nom = { projete: "le point M", cercle: "le point M" }[donnee.mode];
   const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
 const LE_TERRAIN = { cle: "terrain", nom: "Le sol" };
+const LA_PROMENADE = { cle: "promenade", nom: "La promenade" };
 
 // ---------------------------------------------------------------------------------------
 // De quoi dessiner
@@ -188,6 +195,47 @@ function baguettes(longueurs, alt) {
     return trait([40, y], [40 + longueur * CM, y], COULEURS[rang]) + mot([52 + longueur * CM, y + 5], longueur + " cm", "gras", "start");
   }).join("");
   return { type: "dessin", vue: [300, 108], alt, svg };
+}
+
+// ---- Étape 10 : le cercle et ses promeneurs -----------------------------------------------
+// Un cercle de centre O_DU_CERCLE. Une place sur le cercle se dit par un angle, en degrés comme
+// sur un rapporteur : 0 à droite, 90 en haut, 180 à gauche.
+const O_DU_CERCLE = [150, 100];
+const R_DU_CERCLE = 74;
+const surLeCercle = (place) => vers(O_DU_CERCLE, R_DU_CERCLE, place);
+
+// La direction où l'on voit le point p depuis le point q, en degrés comme sur un rapporteur
+// (de 0 à 360 ; le haut du dessin a des y plus petits, d'où le « q[1] − p[1] »).
+function direction(q, p) {
+  return ((Math.atan2(q[1] - p[1], p[0] - q[0]) * 180) / Math.PI + 360) % 360;
+}
+
+// L'angle sous lequel on voit A et B depuis le point P : un petit arc rouge entre les deux
+// directions, du côté où il fait moins de 180° (l'angle du triangle), et « texte » au milieu.
+function angleVu(P, A, B, texte) {
+  const versA = direction(P, A);
+  const versB = direction(P, B);
+  const ecart = (versB - versA + 360) % 360;
+  const de = ecart < 180 ? versA : versB;
+  const a = de + (ecart < 180 ? ecart : 360 - ecart);
+  const [x, y] = vers(P, 28, (de + a) / 2);
+  return arc(P, 14, de, a, "t t-rouge") + mot([x, dixieme(y + 5)], texte, "gras rouge");
+}
+
+// Le cercle, de la couleur de l'île, et la corde [AB] entre les places « a » et « b » (180 et
+// 0 : le diamètre). Chaque promeneur { place, nom } est relié à A et à B, son angle marqué
+// d'un « ? ». « centre » : marquer le centre O. Les noms sont posés hors du cercle.
+function promenade({ a = 180, b = 0, promeneurs = [], centre = false }, alt) {
+  const A = surLeCercle(a);
+  const B = surLeCercle(b);
+  const nom = (place, texte) => { const [x, y] = vers(O_DU_CERCLE, R_DU_CERCLE + 14, place); return mot([x, dixieme(y + 5)], texte, "gras"); };
+  let svg = `<circle class="t t-accent" cx="${O_DU_CERCLE[0]}" cy="${O_DU_CERCLE[1]}" r="${R_DU_CERCLE}"/>`;
+  for (const { place } of promeneurs) svg += trait(A, surLeCercle(place)) + trait(surLeCercle(place), B);
+  svg += trait(A, B, "t epais");
+  for (const { place, nom: texte } of promeneurs) svg += angleVu(surLeCercle(place), A, B, "?") + point(surLeCercle(place)) + nom(place, texte);
+  svg += point(A) + point(B) + nom(a, "A") + nom(b, "B");
+  if (centre) svg += point(O_DU_CERCLE, "e", 3) + mot([O_DU_CERCLE[0], O_DU_CERCLE[1] - 8], "O", "gras");
+  return { type: "dessin", vue: [300, 200], alt, svg };
 }
 
 export const ETAPES = {
@@ -875,6 +923,98 @@ export const ETAPES = {
       { mot: "Bout à bout", texte: "Mettre deux longueurs à la suite l'une de l'autre, c'est les additionner : 3 cm et 4 cm bout à bout font 7 cm." },
       { mot: "L'inégalité triangulaire", texte: "Un triangle ne se ferme que si son plus long côté est plus court que les deux autres mis bout à bout. Avec 3, 4 et 8, c'est raté." },
       { mot: "Quand ça tombe juste", texte: "Si les deux petits côtés font exactement la longueur du grand, ils se couchent sur lui : on obtient un trait, pas un triangle." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // L'étape du collège (14 décembre 2026), pour le parcours de maths de seconde. La scène est un
+  // dessin : à l'atelier, le compteur écrirait 90° avant qu'on ait parié. Les gestes et le
+  // premier défi se jouent dans l'atelier du repère (le mode « cercle », voir repere.js).
+  compas10: {
+    accroche: [
+      "Plante deux piquets A et B, et tends un fil entre eux : c'est le diamètre d'un cercle.",
+      "Promène-toi sur ce cercle en regardant les deux piquets à la fois.",
+      "Sous quel angle les vois-tu, quand tu changes de place ?",
+    ],
+    figure: promenade(
+      { promeneurs: [{ place: 125, nom: "M" }, { place: 290, nom: "N" }] },
+      "Un cercle et son diamètre [AB], un fil tendu entre deux piquets. Deux promeneurs, M et N, sont sur le cercle, reliés à A et à B. L'angle sous lequel chacun les voit porte un point d'interrogation.",
+    ),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Plus ouvert tout en haut, face au milieu du fil" },
+        { id: "b", texte: "Plus ouvert près d'un piquet" },
+        { id: "c", texte: "Toujours le même : un angle droit" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Tout en haut, l'angle vaut 90°. Sur le côté aussi, et sous le fil : promène M, le compteur dit 90° partout. Le triangle AMB est rectangle en M, où que soit M sur le cercle.",
+        b: "Près d'un piquet, le fil vers lui raccourcit et l'autre s'allonge, mais l'angle entre les deux reste 90°. Au piquet lui-même, il n'y a plus de triangle : le curseur saute par-dessus.",
+        c: "Gagné. Partout sur le cercle, l'angle AMB vaut 90° : le triangle AMB est rectangle en M. Son côté [AB] est un diamètre du cercle qui passe par ses trois sommets.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire le tour",
+        figure: auSol({ mode: "cercle" }, { depart: 135, alt: "Un quadrillage, le cercle de diamètre [AB], et un point M qui en fait le tour, relié à A et à B ; le compteur mesure l'angle AMB." }),
+        texte: "Promène M sur le cercle, tout autour, au-dessus du fil comme en dessous. Le compteur mesure l'angle AMB : 90° partout. Le triangle AMB est toujours rectangle en M. Son côté [AB] est un diamètre de son cercle circonscrit, le cercle qui passe par A, M et B.",
+      },
+      {
+        bouton: "Mesurer OM",
+        figure: auSol({ mode: "cercle" }, { depart: 60, alt: "Le cercle, le triangle AMB rectangle en M, et la médiane [OM] en pointillés, du centre O au point M." }),
+        texte: "O, le centre, est le milieu de [AB] : OA = OB = 5. M est sur le cercle, donc OM = 5 aussi, la moitié de AB = 10. Dans le triangle rectangle AMB, [OM] est la médiane issue de l'angle droit : elle vaut la moitié de l'hypoténuse.",
+      },
+      {
+        bouton: "Quitter le cercle",
+        figure: auSol({ mode: "cercle", promenade: 2 }, { depart: 0, reglages: [{ ...LA_PROMENADE, valeurs: [{ nom: "une droite", valeur: 2 }, { nom: "le cercle", valeur: 1 }] }], alt: "Le cercle, et une droite en pointillés qui le traverse ; M se promène sur la droite. Un réglage le ramène sur le cercle." }),
+        texte: "Promène M sur la droite y = 3. Dans le cercle, l'angle AMB s'ouvre : environ 118° en (0 ; 3). Hors du cercle, il se ferme : environ 56° en (6 ; 3). Il n'est droit qu'à deux endroits. Réciproquement : si l'angle en M est droit, M est sur le cercle.",
+      },
+    ],
+    aRefaire: "Trace au compas un cercle de 5 cm de rayon, et à la règle un diamètre [AB]. Place trois points M sur le cercle, n'importe où, et relie chacun à A et à B. Glisse le coin d'une feuille dans chaque angle en M : épouse-t-il l'angle exactement ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "M se promène sur la droite y = 3. Arrête-le là où l'angle AMB est droit.",
+        figure: auSol({ mode: "cercle", promenade: 2 }, { depart: 0, objectif: { corps: "x", mode: "arreter", mesure: { cle: "droit", min: 1 } }, alt: "Le cercle de diamètre [AB] et la droite y = 3 ; M glisse sur la droite, relié à A et à B." }),
+        reussi: "Oui : en (4 ; 3) ou en (−4 ; 3), là où la droite coupe le cercle. OM = 5 : M est bien sur le cercle de diamètre [AB].",
+        rate: "Dans le cercle, l'angle est trop ouvert ; dehors, trop fermé. Cherche l'endroit où la droite traverse le cercle.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un triangle est rectangle, et son hypoténuse mesure 13 cm. Combien mesure la médiane issue de l'angle droit, en centimètres ?",
+        attendu: 6.5,
+        unite: "cm",
+        reussi: "Oui : 6,5 cm. Le cercle de diamètre l'hypoténuse passe par le sommet de l'angle droit : la médiane est un rayon, la moitié de 13.",
+        rate: "La médiane va du sommet de l'angle droit au milieu de l'hypoténuse, le centre du cercle. Ce sommet est sur le cercle.",
+        indices: {
+          "13": "13 cm, c'est toute l'hypoténuse, le diamètre. La médiane va du sommet de l'angle droit au centre du cercle : c'est un rayon.",
+          "26": "26 cm, c'est le double. La médiane est un rayon du cercle de diamètre l'hypoténuse : la moitié de 13, pas le double.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A, B et C sont sur un cercle de centre O, mais la corde [AB] ne passe pas par O. Le triangle ABC est-il rectangle en C ?",
+        figure: promenade(
+          { a: 200, b: 340, promeneurs: [{ place: 100, nom: "C" }], centre: true },
+          "Un cercle de centre O. La corde [AB] passe sous le centre, sans le toucher. Le point C, en haut du cercle, est relié à A et à B ; son angle porte un point d'interrogation.",
+        ),
+        reponses: [
+          { id: "a", texte: "Oui : ses trois sommets sont sur un cercle" },
+          { id: "b", texte: "Non : [AB] n'est pas un diamètre" },
+          { id: "c", texte: "Ça dépend de la place de C sur le cercle" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trois points d'un cercle font toujours un triangle, mais pas forcément rectangle : il faudrait qu'un côté soit un diamètre. [AB] ne passe pas par le centre O : l'angle en C n'est pas droit.",
+          b: "Oui. La règle demande qu'un côté soit un diamètre. [AB] ne passe pas par le centre O : ce n'est qu'une corde, et l'angle en C n'est pas droit.",
+          c: "Où que soit C sur le cercle, l'angle en C n'est droit que si [AB] est un diamètre. Ici, [AB] ne passe pas par O : l'angle en C n'est droit nulle part.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le triangle dans le demi-cercle", texte: "Si un côté d'un triangle est un diamètre de son cercle circonscrit, le triangle est rectangle au troisième sommet. Le cercle circonscrit passe par les trois sommets." },
+      { mot: "La réciproque", texte: "Réciproquement, le cercle de diamètre l'hypoténuse d'un triangle rectangle passe par le sommet de l'angle droit. Sur la droite y = 3, l'angle n'était droit que sur le cercle." },
+      { mot: "La médiane", texte: "La médiane issue de l'angle droit va de ce sommet au milieu de l'hypoténuse, le centre du cercle : elle vaut la moitié de l'hypoténuse. Pour AB = 10, OM = 5." },
     ],
   },
 

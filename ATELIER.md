@@ -427,11 +427,23 @@ essai les revoient à l'identique, et le réglage « série » ou « exécution 
 | | `etirer` (tresor11) | la pointe de ku, k de −2 à 3 par demis, sur la droite de u = (3 ; 2) | aucun | le petit escalier 3k, 2k ; les nombres des axes passent au bord du quadrillage (`auBord`), pour laisser la place à ceux de l'escalier ; `vx`, `vy`, `longueur` (\|k\| √13) ; k = 0, la flèche nulle |
 | | `droite` (tresor12) | M(6 ; y), y de 0 à 8 par demis | `equation` (2x − 3y + 3, 4x − 6y + 6, x − 3 ; « = 0 ») | la droite et son vecteur directeur (−b ; a) ; le calcul posé de ax + by + c au point M ; `valeur`, `dessus` |
 | | `projete` (compas12) | M sur le sol, t de 0 à 9 (plat) ou à 10 (pente) | `terrain` (plat, en pente ; change l'axe : `refaire`) | le poteau penché, le soleil, l'ombre ; `am`, `angle` (en M), `pied` (1 en H, l'angle droit dessiné). Sur la pente, H = (4 ; 3), AH = 5, et l'ombre V, juste sous A, est à 6,25 |
+| | `somme` (tresor4, collège) | l'arrivée C = (3 + x de v ; 2 + y), y de −4 à 5 | `trajet` (le x de v : 1 ou 2 à l'est, 3 à l'ouest), `ordre` (u puis v, v puis u) | u = (3 ; 2) de A à B, v de B à C, la somme AC en rouge ; v d'abord, l'autre chemin reste en pointillés (le parallélogramme) ; `sx`, `sy`, `nul` (1 seulement pour v = (−3 ; −2) : « AB + BA = AA ») |
+| | `milieu` (tresor5, collège) | le pilier M, AM de 0 à 10 | `pont` (de (2 ; 1) à (8 ; 9), ou de (1 ; 1) à (7 ; 9) : celui de la carte), `escalier` (le triangle 6 × 8 caché, montré) | la planche, AM de la couleur de l'île, les deux moitiés codées au milieu ; `am`, `mx`, `my`, `milieu` (1 à AM = 5 : (5 ; 5), ou (4 ; 5)) |
+| | `pente` (tresor6, collège) | M(x ; y), y de 0 à 9 par demis | `toit` (y = ⅔x + 1, ⅔x + 3, 0,5x + 1), `colonne` (x = 9, 6, 3, 0) ; la donnée `formule` (0 ou 1) cache ou écrit l'équation | le toit, ses marches « + 3, + 2 », la teinte dessous ; `dessus`, `ecart` ; la hauteur se calcule monte × x ÷ avance + b, sans arrondi (⅔ × 9 + 1 = 7 tout juste) |
+| | `cercle` (compas10, collège) | M sur le cercle de diamètre [AB], de 15° en 15° (le curseur suit le cercle : un `chemin`, et saute 180°, le piquet A), ou sur la droite y = 3, x de −7 à 7 | `promenade` (le cercle, une droite ; `refaire`) | le triangle AMB, la médiane OM, l'angle en M : le carré rouge s'il est droit, un arc sinon ; `angle`, `om`, `droit` (90° partout sur le cercle ; sur la droite, seulement en (±4 ; 3)) |
 | `hasard` | `evenements` (des11) | une face, de 1 à 6 | `evenement` (A ∪ B, A ∩ B, contraire de A, ni A ni B) | les deux ronds A « pair » et B « plus de 4 », chaque face lâchée rangée dans sa zone ; `dans`, `ranges`, `trouves` ; les six rangées, P(événement) = k/6 |
 | | `echantillons` (sondage9) | n, de 10 à 10 000 (dix crans, `TAILLES`) | `proportion` (pièce : face, dé : le six), `serie` (trois séries de lancers) | quarante échantillons, un point chacun à sa fréquence, empilés ; la fourchette p ± 1/√n colorée, les points hors fourchette en rouge ; quand les lancers sont nombreux, les piles se serrent pour tenir sous la fourchette ; `dedans`, `demi` (1/√n, écrit à trois décimales : à deux, 1/√2 000 ≈ 0,022 se lirait 0,02, et le défi « à 0,02 près » semblerait refuser une bonne réponse) |
 | `python` | `liste` (python7) | l'indice i, de 0 à len(classe) | `liste` (la classe, ou après `append('Farid')` ; `refaire`) | les cases numérotées à partir de 0 et une case fantôme ; la console tape classe[i] et répond le prénom, ou IndexError ; `existe` |
 | | `boucle` (python7) | les tours de `for prenom in classe:`, de 0 à len(classe) | `liste` | les cases visitées voilées, la console qui écrit les prénoms ; `ecrits`, `fini` |
 | | `de` (python12) | n, de 10 à 10 000 (`LANCERS`) | `execution` (1re, 2e, 3e) | le programme avec `randint(1, 6)` et `compte[face - 1] += 1`, six barres et le pointillé n ÷ 6 ; `six`, `ecart` (la plus grande distance d'une fréquence à 1/6, en points) |
+
+Le 14 décembre 2026, les quatre étapes du collège des Formes qui manquaient au parcours de maths
+de seconde (tresor4, tresor5, tresor6, compas10) ont pris quatre modes de plus dans le monde du
+repère, sans rien changer aux quatre premiers : leurs essais sont à part, dans
+`repere-college.test.js`, qui vérifie aussi qu'aucun texte du dessin ne sort de la vue. Le
+quadrillage peut numéroter chaque carreau (`tous`, pour le toit qui part de la hauteur 1).
+Les scènes de tresor4 et de compas10 sont des dessins : à l'atelier, le compteur écrirait la
+réponse du pari avant qu'on la cherche.
 
 Les nombres que disent les fiches sont vérifiés par `mondes.test.js` : 179, 169 et 164 six sur
 1 000 lancers aux trois exécutions, aucun six sur 10 à la première, l'écart sous 1 point dès

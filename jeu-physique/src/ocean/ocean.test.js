@@ -85,10 +85,12 @@ describe("le catalogue", () => {
       // toujours les premières du sentier de ces îles-là. Depuis le 8 décembre 2026, celles de seconde
       // qui ont leur fiche suivent : zero8, zero9, racine9 et recette9, à l'atelier des réels. Le
       // 9 décembre 2026, quatre de seconde des Formes se jouent aussi, plus loin sur le sentier, à
-      // l'atelier du repère : tresor7, tresor11, tresor12 et compas12.
+      // l'atelier du repère : tresor7, tresor11, tresor12 et compas12. Le 14 décembre 2026, quatre
+      // du collège des Formes s'y ajoutent, pour le parcours de seconde : tresor4, tresor5, tresor6
+      // et compas10, dans l'ordre du sentier.
       const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 8, racine: 9, parts: 8, compas: 6, plein: 6, tresor: 2 }[cle];
-      const deSeconde = { compas: ["compas12"], tresor: ["tresor7", "tresor11", "tresor12"] }[cle] ?? [];
-      const construites = [...Array.from({ length: duPrimaire }, (_, i) => cle + (i + 1)), ...deSeconde];
+      const ensuite = { compas: ["compas10", "compas12"], tresor: ["tresor4", "tresor5", "tresor6", "tresor7", "tresor11", "tresor12"] }[cle] ?? [];
+      const construites = [...Array.from({ length: duPrimaire }, (_, i) => cle + (i + 1)), ...ensuite];
       expect(etapesDeLIle(cle).filter((e) => e.construite).map((e) => e.nom), cle).toEqual(construites);
       expect(bilanDesIles([cle])).toMatchObject({ iles: 1, dansLeJeu: 1, construites: construites.length });
     }
@@ -135,11 +137,11 @@ describe("les étapes", () => {
     expect(bilanDesIles(dernieres)).toMatchObject({ iles: 37, dansLeJeu: 37, etapes: 388, construites: 122, cartes: 202 });   // 198, puis des11, sondage9, python7 et python12, du lot 5 (9 décembre 2026). « Le chaud et le froid » en fait partie : 4 cartes du collège depuis le 5 décembre 2026 ; des, sondage, escaliers et boule aussi : 8 de plus ; tri et coeur : 7 de plus ; chou et vite : 5 de plus ; rayon : 3 de plus ; machine, python et mbot : 12 de plus ; paquet et cadenas : 9 de plus
   });
 
-  it("compte 540 étapes sur les îles du jeu, dont 258 se jouent", () => {
+  it("compte 540 étapes sur les îles du jeu, dont 262 se jouent", () => {
     // 166 : les 56 étapes des premières îles qui n'ont pas de carte de l'océan, les 106
     // étapes « dès le primaire », une par carte, et les 4 du collège qui ont leur fiche.
     const duJeu = ILES.filter((i) => estDansLeJeu(i.cle)).map((i) => i.cle);
-    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 258, cartes: 294 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre) ; cartes : 286, puis les huit du lot 5 (9 décembre 2026)
+    expect(bilanDesIles(duJeu)).toMatchObject({ iles: 53, dansLeJeu: 53, etapes: 540, construites: 262, cartes: 294 });   // 234, puis boite1 et boite2 (8 décembre 2026), puis boite3 à boite9 le soir, puis sept étapes de seconde d'autres îles, puis les huit du lot 5 (9 décembre), puis les quatre du collège des Formes (14 décembre) ; cartes : 286, puis les huit du lot 5 (9 décembre 2026)
   });
 
   it("nomme les étapes d'une île par sa clé et leur rang, et dit lesquelles se jouent", () => {

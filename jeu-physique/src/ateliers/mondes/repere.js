@@ -23,31 +23,82 @@
                  court, l'angle en M est droit, M est le projeté orthogonal H de A. Sur la pente,
                  le point juste en dessous de A n'est PAS le plus proche.
 
+  Et quatre modes du collège (14 décembre 2026), pour les étapes qui manquaient au parcours de
+  maths de seconde : tresor4 (« Bout à bout »), tresor5 (« Le milieu du pont »), tresor6
+  (« La pente du toit ») et compas10 (« Le cercle voit tout ») :
+
+    somme   (tresor4)  : le premier trajet u = (3 ; 2) part de A, l'origine ; le second, v, part
+                 de son bout B. On traîne l'arrivée C vers le haut ou vers le bas (le y de v) ;
+                 le réglage « trajet » choisit le x de v (1 ou 2 vers l'est, 3 vers l'ouest).
+                 Le raccourci AC, en rouge, est la somme : on ajoute case par case, et
+                 AB + BC = AC. Le réglage « ordre » fait passer v d'abord : l'arrivée ne bouge
+                 pas, et l'autre chemin, en pointillés, ferme un parallélogramme. Avec
+                 v = (−3 ; −2), on revient au départ : le vecteur nul ;
+    milieu  (tresor5)  : un pont [AB], de (2 ; 1) à (8 ; 9), ou de (1 ; 1) à (7 ; 9) (réglage
+                 « pont ») : 6 de large, 8 de haut, 10 de long. On glisse le pilier M sur le
+                 pont, AM de 0 à 10. Au milieu, AM = MB = 5, et les coordonnées de M sont les
+                 moyennes de celles des bouts. Le réglage « escalier » montre le triangle caché
+                 sous le pont : 6² + 8² = 10² ;
+    pente   (tresor6)  : un toit y = ax + b, appuyé au mur (l'axe vertical), avec ses marches
+                 (3 vers la droite, 2 vers le haut, pour y = ⅔x + 1). On monte M sur une colonne
+                 (réglage « colonne » : x = 9, 6, 3 ou 0) ; le compteur dit s'il est sur le toit,
+                 au-dessus ou dessous. La donnée « formule » (0 ou 1) cache ou écrit l'équation
+                 et le calcul : la scène la cache, pour qu'on cherche d'abord ;
+    cercle  (compas10) : deux piquets A(−5 ; 0) et B(5 ; 0), et le cercle de diamètre [AB]. On
+                 promène M sur le cercle, de 15° en 15°, sans jamais tomber sur un piquet :
+                 l'angle AMB vaut toujours 90°, et OM = 5, la moitié de AB. Le réglage
+                 « promenade » le fait marcher sur la droite y = 3 : l'angle n'y est droit qu'en
+                 (4 ; 3) et (−4 ; 3), sur le cercle ; dedans, il est obtus ; dehors, aigu.
+
   Tous les nombres du quadrillage sont des « unités » (un carreau) ; versLaVue les change en
   pixels. Le curseur n'a pas d'état : tout se lit dans sa position (pas d'etatDeDepart).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, CUIVRE, auCran, texteAuHalo } from "./commun.js";
 import { ecrire } from "./fonctions.js";
 
-const MODES = ["rails", "etirer", "droite", "projete"];
+// Les quatre modes de la seconde, puis les quatre du collège (14 décembre 2026).
+const MODES = ["rails", "etirer", "droite", "projete", "somme", "milieu", "pente", "cercle"];
 // Les clés de réglage sont propres à ce monde (VALEURS_PAR_DEFAUT met ensemble celles de tous les mondes).
-const REGLAGES = { rails: ["rail"], etirer: [], droite: ["equation"], projete: ["terrain"] };
-const DEFAUTS = { rails: { rail: 1 }, etirer: {}, droite: { equation: 1 }, projete: { terrain: 1 } };
-const BORNES = { rail: [1, 3], equation: [1, 3], terrain: [1, 2] };
+const REGLAGES = {
+  rails: ["rail"], etirer: [], droite: ["equation"], projete: ["terrain"],
+  somme: ["trajet", "ordre"], milieu: ["pont", "escalier"], pente: ["toit", "colonne"], cercle: ["promenade"],
+};
+// « formule » n'est pas un réglage : une donnée de la fiche, qui écrit ou cache l'équation du toit.
+const DEFAUTS = {
+  rails: { rail: 1 }, etirer: {}, droite: { equation: 1 }, projete: { terrain: 1 },
+  somme: { trajet: 1, ordre: 1 }, milieu: { pont: 1, escalier: 0 }, pente: { toit: 1, colonne: 9, formule: 1 }, cercle: { promenade: 1 },
+};
+const BORNES = {
+  rail: [1, 3], equation: [1, 3], terrain: [1, 2],
+  trajet: [-3, 2], ordre: [1, 2], pont: [1, 2], escalier: [0, 1], toit: [1, 3], colonne: [0, 9], formule: [0, 1], promenade: [1, 2],
+};
 // Les noms d'une valeur de réglage tiennent en 14 signes (le contrôleur de l'atelier le vérifie).
 const VALEURS = {
   rail: [{ nom: "u (2 ; 3)", valeur: 1 }, { nom: "u (3 ; 1)", valeur: 2 }, { nom: "u (4 ; 3)", valeur: 3 }],
   equation: [{ nom: "2x − 3y + 3", valeur: 1 }, { nom: "4x − 6y + 6", valeur: 2 }, { nom: "x − 3", valeur: 3 }],
   terrain: [{ nom: "plat", valeur: 1 }, { nom: "en pente", valeur: 2 }],
+  // Le collège : le x du second trajet, l'ordre des deux trajets, le pont, le triangle caché
+  // sous le pont, le toit, la colonne où monte M, le chemin du promeneur.
+  trajet: [{ nom: "1 à l'est", valeur: 1 }, { nom: "2 à l'est", valeur: 2 }, { nom: "3 à l'ouest", valeur: -3 }],
+  ordre: [{ nom: "u puis v", valeur: 1 }, { nom: "v puis u", valeur: 2 }],
+  pont: [{ nom: "de (2 ; 1)", valeur: 1 }, { nom: "de (1 ; 1)", valeur: 2 }],
+  escalier: [{ nom: "caché", valeur: 0 }, { nom: "montré", valeur: 1 }],
+  toit: [{ nom: "y = ⅔x + 1", valeur: 1 }, { nom: "y = ⅔x + 3", valeur: 2 }, { nom: "y = 0,5x + 1", valeur: 3 }],
+  colonne: [{ nom: "x = 9", valeur: 9 }, { nom: "x = 6", valeur: 6 }, { nom: "x = 3", valeur: 3 }, { nom: "x = 0", valeur: 0 }],
+  promenade: [{ nom: "le cercle", valeur: 1 }, { nom: "une droite", valeur: 2 }],
 };
 // Ce qu'un objectif de fiche peut exiger, mode par mode.
-const MESURABLES = { rails: ["x", "det", "paralleles"], etirer: ["x", "vx", "vy", "longueur"], droite: ["x", "valeur", "dessus"], projete: ["x", "am", "angle", "pied"] };
+const MESURABLES = {
+  rails: ["x", "det", "paralleles"], etirer: ["x", "vx", "vy", "longueur"], droite: ["x", "valeur", "dessus"], projete: ["x", "am", "angle", "pied"],
+  somme: ["x", "vx", "sx", "sy", "nul"], milieu: ["x", "am", "mx", "my", "milieu"], pente: ["x", "dessus", "ecart"], cercle: ["x", "angle", "om", "droit"],
+};
 
 // Les couleurs du dessin qui ne sont pas celles de l'île.
 const DOUX = "#e6e2d8";             // le quadrillage
 const GRIS = "#a9a49a";             // les rails, les traits en pointillés
 const TERRE = "#ece3d0";            // le sol, sous la ligne du sol
 const BOIS = "#6e4b2a";             // le poteau penché : un brun sombre, pour ne pas le confondre avec le fil
+const PLANCHE = "#d8c3a2";          // le pont de tresor5 : du bois clair, sous la partie AM
 
 // ---- Le quadrillage de chaque mode ----------------------------------------------------------
 // Les nombres qu'il montre (x de xmin à xmax, y de ymin à ymax), la taille d'un carreau en pixels
@@ -58,6 +109,12 @@ export const QUADRILLAGES = {
   etirer: { xmin: -7, xmax: 10, ymin: -5, ymax: 7, U: 14, gauche: 41, haut: 66, auBord: true },   // auBord : les nombres au bord, pour laisser les axes à l'escalier
   droite: { xmin: -1, xmax: 9, ymin: -1, ymax: 8, U: 18, gauche: 70, haut: 68 },
   projete: { xmin: -1, xmax: 9, ymin: -1, ymax: 8, U: 18, gauche: 70, haut: 68 },
+  // Le collège (14 décembre 2026). « tous » : un nombre à chaque carreau, et pas tous les deux
+  // (le toit part de la hauteur 1, et ses marches tombent sur des nombres impairs).
+  somme: { xmin: -4, xmax: 7, ymin: -5, ymax: 8, U: 15, gauche: 78, haut: 66, auBord: true },
+  milieu: { xmin: -1, xmax: 9, ymin: -1, ymax: 10, U: 18, gauche: 70, haut: 64, auBord: true },
+  pente: { xmin: -1, xmax: 10, ymin: -1, ymax: 10, U: 17, gauche: 66, haut: 64, auBord: true, tous: true },
+  cercle: { xmin: -8, xmax: 8, ymin: -6, ymax: 6, U: 16, gauche: 32, haut: 72, auBord: true },
 };
 /**
  * La place dans la vue d'un point du quadrillage.
@@ -123,6 +180,50 @@ export function projete(T) {
 }
 const pointDuSol = (T, t) => [T.O[0] + t * T.d[0], T.O[1] + t * T.d[1]];
 
+// ---- Le collège (14 décembre 2026) : la somme, le milieu, la pente, le cercle ---------------
+// La somme (tresor4) : le premier trajet u part de A, l'origine, et arrive en B. Le second,
+// v = (trajet ; y), part de B ; il arrive en C, l'arrivée qu'on traîne.
+export const PREMIER_TRAJET = [3, 2];
+
+// Le milieu (tresor5) : deux ponts de même longueur, décalés d'un carreau. Chacun va de A à B,
+// 6 carreaux vers la droite et 8 vers le haut : il mesure 10 (6² + 8² = 100 = 10²).
+export const PONTS = {
+  1: { A: [2, 1], B: [8, 9] },     // celui du résumé de la carte du jeu
+  2: { A: [1, 1], B: [7, 9] },     // celui de la carte de l'océan
+};
+export const LONGUEUR_DU_PONT = 10;
+
+// La pente (tresor6) : chaque toit monte de « monte » carreaux quand on avance de « avance ».
+// Sa pente est monte ÷ avance (écrite dans « pente »), et il part de la hauteur b, contre le mur.
+export const TOITS = {
+  1: { avance: 3, monte: 2, b: 1, pente: "⅔", ecrit: "y = ⅔x + 1" },
+  2: { avance: 3, monte: 2, b: 3, pente: "⅔", ecrit: "y = ⅔x + 3" },
+  3: { avance: 2, monte: 1, b: 1, pente: "0,5", ecrit: "y = 0,5x + 1" },
+};
+/**
+ * La hauteur d'un toit au-dessus de l'abscisse x : monte × x ÷ avance + b. On multiplie avant de
+ * diviser, pour que 2 × 9 ÷ 3 tombe sur 6 tout juste (⅔ s'écrit mal en décimal).
+ * Reçoit : T, un toit ; x.  Renvoie : la hauteur.
+ */
+export const hauteurDuToit = (T, x) => (T.monte * x) / T.avance + T.b;
+
+// Le cercle (compas10) : les deux piquets, le centre O à l'origine, le rayon, et la droite
+// y = 3 où l'on peut aussi se promener (réglage « promenade »).
+export const A_DU_CERCLE = [-5, 0], B_DU_CERCLE = [5, 0];
+export const RAYON_DU_CERCLE = 5;
+const Y_DE_LA_PROMENADE = 3;
+/**
+ * L'angle AMB sous lequel on voit les deux piquets depuis M, en degrés, de 0 à 180.
+ * Reçoit : M, un point [x, y] du quadrillage.
+ * Renvoie : { angle, produit } ; « produit » vaut MA × MB en x plus MA × MB en y : il est nul
+ * exactement quand l'angle est droit (c'est lui qu'on regarde, sans craindre l'arrondi).
+ */
+export function angleEnM(M) {
+  const MA = [A_DU_CERCLE[0] - M[0], A_DU_CERCLE[1] - M[1]], MB = [B_DU_CERCLE[0] - M[0], B_DU_CERCLE[1] - M[1]];
+  const produit = MA[0] * MB[0] + MA[1] * MB[1];
+  return { angle: (Math.atan2(Math.abs(determinant(MA, MB)), produit) * 180) / Math.PI, produit };
+}
+
 // ---- La fenêtre, le curseur et ses crans --------------------------------------------------
 function regler(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 /**
@@ -133,29 +234,67 @@ export function fenetre(r, mode) {
   if (mode === "rails") return { de: 0, a: 10, pas: 0.5 };        // le y de v
   if (mode === "etirer") return { de: -2, a: 3, pas: 0.5 };       // le nombre k
   if (mode === "droite") return { de: 0, a: 8, pas: 0.5 };        // le y de M
+  if (mode === "somme") return { de: -4, a: 5, pas: 1 };          // le y du second trajet v
+  if (mode === "milieu") return { de: 0, a: LONGUEUR_DU_PONT, pas: 1 };   // AM, la distance du bout A au pilier M
+  if (mode === "pente") return { de: 0, a: 9, pas: 0.5 };         // le y de M
+  // Sur le cercle : l'angle de M, en degrés, de 15° à 345° (0° est le piquet B, 180° le piquet A).
+  // Sur la droite y = 3 : l'abscisse de M.
+  if (mode === "cercle") return r.promenade === 1 ? { de: 15, a: 345, pas: 15 } : { de: -7, a: 7, pas: 1 };
   const T = TERRAINS[r.terrain];
   return { de: T.de, a: T.a, pas: 0.5 };                          // la place de M sur le sol
 }
 const crans = ({ de, a, pas }) => Math.round((a - de) / pas);
 export function valeurDuCurseur(r, mode, s) {
   const e = fenetre(r, mode);
-  return e.de + Math.round(Math.min(1, Math.max(0, s)) * crans(e)) * e.pas;
+  const v = e.de + Math.round(Math.min(1, Math.max(0, s)) * crans(e)) * e.pas;
+  // Sur le cercle, 180° tombe sur le piquet A : il n'y a plus de triangle. Le curseur saute
+  // par-dessus, vers 165° ou vers 195°, du côté où se trouve le doigt.
+  if (mode === "cercle" && r.promenade === 1 && v === 180) return s < 0.5 ? 165 : 195;
+  return v;
 }
 export const sDeLaValeur = (r, mode, v) => { const e = fenetre(r, mode); return (v - e.de) / (e.a - e.de); };
-// Le point du quadrillage que montre une valeur du curseur : la pointe de v, de ku, le point M.
+// Le point du quadrillage que montre une valeur du curseur : la pointe de v, de ku, le point M ;
+// au collège, l'arrivée C, le pilier M, le point M de la colonne, le promeneur M.
 function pointDuCurseur(r, mode, v) {
   if (mode === "rails") return [B_DU_RAIL[0] + 6, v];
   if (mode === "etirer") return [v * U_ETIRE[0], v * U_ETIRE[1]];
   if (mode === "droite") return [X_DE_M, v];
+  if (mode === "somme") return [PREMIER_TRAJET[0] + r.trajet, PREMIER_TRAJET[1] + v];
+  if (mode === "milieu") {
+    const { A, B } = PONTS[r.pont];
+    return [A[0] + (v * (B[0] - A[0])) / LONGUEUR_DU_PONT, A[1] + (v * (B[1] - A[1])) / LONGUEUR_DU_PONT];
+  }
+  if (mode === "pente") return [r.colonne, v];
+  if (mode === "cercle") {
+    if (r.promenade !== 1) return [v, Y_DE_LA_PROMENADE];
+    const angle = (v * Math.PI) / 180;
+    return [RAYON_DU_CERCLE * Math.cos(angle), RAYON_DU_CERCLE * Math.sin(angle)];
+  }
   return pointDuSol(TERRAINS[r.terrain], v);
 }
+// Le chemin du promeneur sur le cercle, en pixels, de 15° à 345°, un point par degré : calculé
+// une seule fois, le cercle ne bouge jamais.
+let cheminDuCercle = null;
 // L'axe du curseur : un segment du quadrillage, de la première valeur à la dernière. Le point
 // dépend de la valeur de façon affine : la place sur le segment suit la valeur, cran par cran.
+// Seule exception, le cercle de compas10 : un chemin (« chemin », voir index.js), où la place
+// suit l'angle, cran par cran aussi.
 function geometrie(r, mode) {
   const Q = QUADRILLAGES[mode], e = fenetre(r, mode);
+  if (mode === "cercle" && r.promenade === 1) {
+    if (cheminDuCercle === null) {
+      cheminDuCercle = [];
+      for (let degres = e.de; degres <= e.a; degres += 1) cheminDuCercle.push(versLaVue(Q, ...pointDuCurseur(r, mode, degres)));
+    }
+    return { chemin: cheminDuCercle };
+  }
   return { depart: versLaVue(Q, ...pointDuCurseur(r, mode, e.de)), fin: versLaVue(Q, ...pointDuCurseur(r, mode, e.a)) };
 }
-function ajuster(r, mode, s) { return auCran(s, crans(fenetre(r, mode))); }
+function ajuster(r, mode, s) {
+  // Sur le cercle, les crans sautent le piquet A (voir valeurDuCurseur) : on repasse par la valeur.
+  if (mode === "cercle") return sDeLaValeur(r, mode, valeurDuCurseur(r, mode, s));
+  return auCran(s, crans(fenetre(r, mode)));
+}
 /**
  * Où poser le curseur dans une fiche : le point du quadrillage qui montre la valeur voulue.
  * Reçoit : donnee ({ mode, … }) ; valeur.  Renvoie : { x, y }, en pixels.
@@ -190,6 +329,42 @@ function mesures(r, mode, s) {
     const E = EQUATIONS[r.equation], valeur = E.a * X_DE_M + E.b * v + E.c, dessus = Math.abs(valeur) < 1e-9 ? 1 : 0;
     return { x: v, valeur, dessus, lignes: [E.ecrit, "M" + coordonnees(X_DE_M, v) + " : " + calculPose(E, X_DE_M, v) + " = " + ecrire(valeur), dessus ? "M est sur la droite" : "M n'est pas sur la droite"] };
   }
+  if (mode === "somme") {
+    // Case par case : sx = 3 + x de v, sy = 2 + y de v. Le compteur écrit la somme dans l'ordre
+    // des trajets, et la relation de Chasles avec le point du milieu du chemin (B, ou D si v passe d'abord).
+    const u = PREMIER_TRAJET, w = [r.trajet, v], sx = u[0] + w[0], sy = u[1] + w[1], nul = sx === 0 && sy === 0 ? 1 : 0;
+    const [premier, second] = r.ordre === 2 ? [w, u] : [u, w], P = r.ordre === 2 ? "D" : "B";
+    const lignes = [coordonnees(...premier) + " + " + coordonnees(...second) + " = " + coordonnees(sx, sy)];
+    if (nul) lignes.push("A" + P + " + " + P + "A = AA : le vecteur nul", "on est revenu au départ");
+    else lignes.push("A" + P + " + " + P + "C = AC");
+    return { x: v, vx: w[0], vy: v, sx, sy, nul, lignes };
+  }
+  if (mode === "milieu") {
+    // M est à AM = v du bout A, sur un pont de 10 : ses coordonnées avancent de v dixièmes du chemin.
+    const { A, B } = PONTS[r.pont], [mx, my] = pointDuCurseur(r, mode, v), milieu = Math.abs(2 * v - LONGUEUR_DU_PONT) < 1e-9 ? 1 : 0;
+    const lignes = ["M" + coordonnees(mx, my) + "   AM = " + ecrire(v) + "   MB = " + ecrire(LONGUEUR_DU_PONT - v)];
+    if (r.escalier) lignes.push("AB² = " + ecrire(B[0] - A[0]) + "² + " + ecrire(B[1] - A[1]) + "² = " + ecrire(LONGUEUR_DU_PONT ** 2) + " : AB = " + ecrire(LONGUEUR_DU_PONT));
+    if (milieu) lignes.push("milieu : ((" + ecrire(A[0]) + " + " + ecrire(B[0]) + ") ÷ 2 ; (" + ecrire(A[1]) + " + " + ecrire(B[1]) + ") ÷ 2)");
+    return { x: v, am: v, mb: LONGUEUR_DU_PONT - v, mx, my, milieu, lignes };
+  }
+  if (mode === "pente") {
+    // M(colonne ; v) comparé à la hauteur du toit au-dessus de sa colonne.
+    const T = TOITS[r.toit], X = r.colonne, h = hauteurDuToit(T, X), dessus = Math.abs(v - h) < 1e-9 ? 1 : 0;
+    const verdict = dessus ? "M est sur le toit" : v > h ? "M est au-dessus du toit" : "M est sous le toit";
+    const lignes = r.formule
+      ? [T.ecrit, "M" + coordonnees(X, v) + " : " + T.pente + " × " + ecrire(X) + " + " + ecrire(T.b) + " = " + ecrire(h), verdict]
+      : ["M" + coordonnees(X, v), verdict];
+    return { x: v, toit: h, dessus, ecart: v - h, lignes };
+  }
+  if (mode === "cercle") {
+    // L'angle AMB, la distance OM (O, le milieu de [AB], est l'origine), et où est M.
+    const M = pointDuCurseur(r, mode, v), { angle, produit } = angleEnM(M), om = Math.hypot(M[0], M[1]);
+    const droit = Math.abs(produit) < 1e-9 ? 1 : 0;
+    const ou = Math.abs(om - RAYON_DU_CERCLE) < 1e-9 ? "sur le" : om < RAYON_DU_CERCLE ? "dans le" : "hors du";
+    const degres = droit ? "= 90" : (Math.abs(angle - Math.round(angle)) < 1e-6 ? "= " : "≈ ") + Math.round(angle);
+    const lignes = ["angle AMB " + degres + "°", "OM " + egalOuEnviron(om) + (ou === "sur le" ? ", la moitié de AB" : ""), "M est " + ou + " cercle"];
+    return { x: v, angle, om, droit, lignes };
+  }
   // Le projeté : AM par Pythagore dans le triangle AHM, rectangle en H ; l'angle en M, entre MA et le sol.
   const { tH, AH } = projete(TERRAINS[r.terrain]), HM = Math.abs(v - tH), am = Math.hypot(AH, HM);
   const angle = Math.round((Math.atan2(AH, HM) * 180) / Math.PI), pied = HM < 1e-9 ? 1 : 0;
@@ -214,10 +389,12 @@ function quadrillage(ctx, Q) {
   // Les nombres longent les axes ; ou, si le quadrillage le demande (auBord), son bord du bas et
   // son bord de gauche : le long des axes, ils gêneraient les nombres de la figure (l'escalier de ku).
   const ligneDesX = Q.auBord ? autre.y : o.y, colonneDesY = Q.auBord ? coin.x : o.x;
+  // Un nombre tous les deux carreaux ; à chaque carreau si le quadrillage le demande (tous).
+  const ecrit = (n) => Q.tous || n % 2 === 0;
   ctx.textAlign = "center";
-  for (let x = Q.xmin; x <= Q.xmax; x++) if ((Q.auBord || x !== 0) && x % 2 === 0) ctx.fillText(ecrire(x), P(x, 0).x, ligneDesX + 11);
+  for (let x = Q.xmin; x <= Q.xmax; x++) if ((Q.auBord || x !== 0) && ecrit(x)) ctx.fillText(ecrire(x), P(x, 0).x, ligneDesX + 11);
   ctx.textAlign = "right";
-  for (let y = Q.ymin; y <= Q.ymax; y++) if ((Q.auBord || y !== 0) && y % 2 === 0) ctx.fillText(ecrire(y), colonneDesY - 3, P(0, y).y + 3);
+  for (let y = Q.ymin; y <= Q.ymax; y++) if ((Q.auBord || y !== 0) && ecrit(y)) ctx.fillText(ecrire(y), colonneDesY - 3, P(0, y).y + 3);
   if (!Q.auBord) ctx.fillText("0", o.x - 3, o.y + 11);
   ctx.restore();
 }
@@ -253,9 +430,11 @@ function anneau(ctx, p, accent) {
   ctx.restore();
 }
 // Le petit carré de l'angle droit, au point p, entre les directions d1 et d2 (des longueurs de 1).
-function angleDroit(ctx, Q, [x, y], d1, d2) {
-  const c = 0.45, pts = [[x + c * d1[0], y + c * d1[1]], [x + c * (d1[0] + d2[0]), y + c * (d1[1] + d2[1])], [x + c * d2[0], y + c * d2[1]]].map((p) => versLaVue(Q, ...p));
-  ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+// « teinte » : l'encre, sauf si on en donne une autre (le rouge de l'angle trouvé, dans compas10) ;
+// « c » : le côté du carré, en carreaux (plus grand dans compas10, pour dépasser de l'anneau).
+function angleDroit(ctx, Q, [x, y], d1, d2, teinte = ENCRE, c = 0.45) {
+  const pts = [[x + c * d1[0], y + c * d1[1]], [x + c * (d1[0] + d2[0]), y + c * (d1[1] + d2[1])], [x + c * d2[0], y + c * d2[1]]].map((p) => versLaVue(Q, ...p));
+  ctx.save(); ctx.strokeStyle = teinte; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.lineTo(pts[2].x, pts[2].y); ctx.stroke(); ctx.restore();
 }
 
@@ -364,12 +543,184 @@ function dessinerLeProjete(ctx, Q, m, o) {
   anneau(ctx, pM, o.accent);
 }
 
+// ---- Le dessin des modes du collège (14 décembre 2026) ------------------------------------
+// Un trait du quadrillage, en pixels : plein, ou en pointillés.
+function segment(ctx, Q, de, a, teinte, { epaisseur = 2, tirets = null } = {}) {
+  const p = versLaVue(Q, ...de), q = versLaVue(Q, ...a);
+  ctx.save(); ctx.strokeStyle = teinte; ctx.lineWidth = epaisseur; ctx.lineCap = "round"; if (tirets) ctx.setLineDash(tirets);
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); ctx.restore();
+}
+// Le nom d'un côté du triangle (de, a, loin), posé près de son milieu, du côté opposé au troisième
+// sommet « loin » : les noms des trois côtés restent hors du triangle, sans se toucher.
+function nomDuCote(ctx, Q, de, a, loin, texte, teinte = ENCRE) {
+  const p = versLaVue(Q, ...de), q = versLaVue(Q, ...a), t = versLaVue(Q, ...loin), L = Math.hypot(q.x - p.x, q.y - p.y);
+  if (L < 1e-9) return;
+  const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+  let nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L;                  // une perpendiculaire au côté
+  if (nx * (t.x - mx) + ny * (t.y - my) > 0) { nx = -nx; ny = -ny; }   // tournée vers l'extérieur
+  const alignement = nx > 0.35 ? "left" : nx < -0.35 ? "right" : "center";
+  texteAuHalo(ctx, texte, mx + 9 * nx, my + 10 * ny + 4, { gras: true, taille: 12, alignement, teinte });
+}
+// Le nom d'un sommet, poussé loin du centre « centre » (du triangle, du cercle) : hors du dessin.
+// « distance » : à combien de pixels du point ; plus loin pour le curseur, que l'anneau entoure.
+function nomDuSommet(ctx, Q, p, centre, nom, teinte = ENCRE, distance = 13) {
+  const a = versLaVue(Q, ...p), c = versLaVue(Q, ...centre), L = Math.hypot(a.x - c.x, a.y - c.y);
+  const [dx, dy] = L < 1e-9 ? [0, -1] : [(a.x - c.x) / L, (a.y - c.y) / L];
+  // Un nom qui part sur le côté s'écrit en s'éloignant du point (« A = C » ne recouvre pas A).
+  const alignement = dx > 0.35 ? "left" : dx < -0.35 ? "right" : "center";
+  texteAuHalo(ctx, nom, a.x + distance * dx, a.y + distance * dy + 4, { gras: true, taille: 11, alignement });
+  ctx.save(); ctx.fillStyle = teinte; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+
+function dessinerLaSomme(ctx, Q, m, o) {
+  const A = [0, 0], u = PREMIER_TRAJET, v = [m.vx, m.vy], C = [m.sx, m.sy];
+  const B = [A[0] + u[0], A[1] + u[1]], D = [A[0] + v[0], A[1] + v[1]];
+  const vDabord = o.r.ordre === 2, milieu = vDabord ? D : B;
+  // Quand v passe d'abord, l'autre chemin (u puis v) reste là, en pointillés : les deux chemins
+  // ferment un parallélogramme, et arrivent au même point C.
+  if (vDabord && !m.nul) {
+    for (const [de, a] of [[A, B], [B, C]]) {
+      const p = versLaVue(Q, ...de), q = versLaVue(Q, ...a);
+      o.outils.fleche(ctx, p.x, p.y, q.x, q.y, GRIS, 2, true);
+    }
+  }
+  // Le raccourci, la somme, en rouge : du départ A à l'arrivée C.
+  if (!m.nul) vecteur(ctx, Q, o, A, C, COULEURS.rouge, 4);
+  // Le chemin, bout à bout : u en noir, v de la couleur de l'île.
+  const [teinte1, teinte2] = vDabord ? [o.accent, ENCRE] : [ENCRE, o.accent];
+  vecteur(ctx, Q, o, A, milieu, teinte1, 3);
+  vecteur(ctx, Q, o, milieu, C, teinte2, 3);
+  nomDuCote(ctx, Q, A, milieu, C, vDabord ? "v" : "u", teinte1);
+  nomDuCote(ctx, Q, milieu, C, A, vDabord ? "u" : "v", teinte2);
+  if (!m.nul) nomDuCote(ctx, Q, A, C, milieu, "u + v", COULEURS.rouge);
+  // Les sommets : A le départ, B (ou D) le bout du premier trajet, C l'arrivée. Revenu au
+  // départ, C est en A : on n'écrit que A.
+  const centre = [(A[0] + milieu[0] + C[0]) / 3, (A[1] + milieu[1] + C[1]) / 3];
+  nomDuSommet(ctx, Q, A, m.nul ? milieu : centre, m.nul ? "A = C" : "A", ENCRE, m.nul ? 17 : 13);
+  nomDuSommet(ctx, Q, milieu, m.nul ? A : centre, vDabord ? "D" : "B");
+  if (!m.nul) nomDuSommet(ctx, Q, C, centre, "C", COULEURS.rouge, 20);
+  anneau(ctx, versLaVue(Q, ...C), o.accent);
+}
+
+function dessinerLeMilieu(ctx, Q, m, o) {
+  const { A, B } = PONTS[o.r.pont], M = [m.mx, m.my], coin = [B[0], A[1]];
+  // Les coordonnées de M : deux pointillés, jusqu'à l'axe des x et jusqu'à l'axe des y.
+  segment(ctx, Q, M, [M[0], 0], GRIS, { epaisseur: 1, tirets: [3, 3] });
+  segment(ctx, Q, M, [0, M[1]], GRIS, { epaisseur: 1, tirets: [3, 3] });
+  // Le triangle caché sous le pont (réglage « escalier ») : 6 vers la droite, puis 8 vers le haut.
+  if (o.r.escalier) {
+    segment(ctx, Q, A, coin, ENCRE_DOUCE, { epaisseur: 1.5, tirets: [5, 4] });
+    segment(ctx, Q, coin, B, ENCRE_DOUCE, { epaisseur: 1.5, tirets: [5, 4] });
+    angleDroit(ctx, Q, coin, [-1, 0], [0, 1]);
+    const bas = versLaVue(Q, (A[0] + coin[0]) / 2, A[1]), droite = versLaVue(Q, coin[0], (coin[1] + B[1]) / 2);
+    texteAuHalo(ctx, ecrire(coin[0] - A[0]), bas.x, bas.y + 14, { gras: true, taille: 11, teinte: ENCRE_DOUCE });
+    texteAuHalo(ctx, ecrire(B[1] - coin[1]), droite.x + 7, droite.y + 4, { gras: true, taille: 11, teinte: ENCRE_DOUCE, alignement: "left" });
+    // Au milieu, le petit triangle sous AM : la moitié de chaque côté, 3 et 4.
+    if (m.milieu) {
+      const pied = [M[0], A[1]];
+      segment(ctx, Q, pied, M, o.accent, { epaisseur: 1.5, tirets: [5, 4] });
+      const p = versLaVue(Q, (A[0] + pied[0]) / 2, A[1]), q = versLaVue(Q, pied[0], (pied[1] + M[1]) / 2);
+      texteAuHalo(ctx, ecrire(pied[0] - A[0]), p.x, p.y - 6, { gras: true, taille: 11, teinte: o.accent });
+      texteAuHalo(ctx, ecrire(M[1] - pied[1]), q.x - 6, q.y + 4, { gras: true, taille: 11, teinte: o.accent, alignement: "right" });
+    }
+  }
+  // Le pont : une planche de bois clair, et la partie AM de la couleur de l'île.
+  segment(ctx, Q, A, B, PLANCHE, { epaisseur: 9 });
+  if (m.am > 0) segment(ctx, Q, A, M, o.accent, { epaisseur: 3.5 });
+  // Au milieu, le codage des deux moitiés égales : un petit trait rouge en travers de chacune.
+  if (m.milieu) {
+    const L = LONGUEUR_DU_PONT, d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
+    for (const t of [L / 4, (3 * L) / 4]) {
+      const c = [A[0] + t * d[0], A[1] + t * d[1]], n = [-d[1] * 0.4, d[0] * 0.4];
+      segment(ctx, Q, [c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]], COULEURS.rouge, { epaisseur: 2.5 });
+    }
+  }
+  pointNomme(ctx, Q, A, "A" + coordonnees(...A), ENCRE, { dx: -9, dy: 4, alignement: "right" });
+  pointNomme(ctx, Q, B, "B" + coordonnees(...B), ENCRE, { dx: 9, dy: 4 });
+  pointNomme(ctx, Q, M, "M", m.milieu ? COULEURS.vert : COULEURS.rouge, { dx: -14, dy: -9, alignement: "right" });
+  anneau(ctx, versLaVue(Q, ...M), o.accent);
+}
+
+function dessinerLaPente(ctx, Q, m, o) {
+  const T = TOITS[o.r.toit], X = o.r.colonne, P = (x, y) => versLaVue(Q, x, y);
+  // Sous le toit, une teinte douce : du sol (y = 0) au toit, du mur (x = 0) au bord du quadrillage.
+  const coins = [P(0, 0), P(0, T.b), P(Q.xmax, hauteurDuToit(T, Q.xmax)), P(Q.xmax, 0)];
+  ctx.save(); ctx.fillStyle = TERRE; ctx.globalAlpha = 0.7;
+  ctx.beginPath(); coins.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // Les marches du toit, en pointillés : « avance » vers la droite, puis « monte » vers le haut.
+  ctx.save(); ctx.strokeStyle = GRIS; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath();
+  for (let x = 0; x + T.avance <= Q.xmax; x += T.avance) {
+    const a = P(x, hauteurDuToit(T, x)), b = P(x + T.avance, hauteurDuToit(T, x)), c = P(x + T.avance, hauteurDuToit(T, x + T.avance));
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y);
+  }
+  ctx.stroke(); ctx.restore();
+  // Les nombres de la première marche.
+  const debut = P(0, T.b), palier = P(T.avance, T.b), haut = P(T.avance, T.b + T.monte);
+  texteAuHalo(ctx, "+ " + T.avance, (debut.x + palier.x) / 2, debut.y + 13, { gras: true, taille: 10, teinte: ENCRE_DOUCE });
+  texteAuHalo(ctx, "+ " + T.monte, palier.x + 5, (palier.y + haut.y) / 2 + 4, { gras: true, taille: 10, teinte: ENCRE_DOUCE, alignement: "left" });
+  // Le mur, du sol au toit, et le toit lui-même, jusqu'au bord.
+  segment(ctx, Q, [0, 0], [0, T.b], ENCRE_DOUCE, { epaisseur: 4 });
+  segment(ctx, Q, [0, T.b], [Q.xmax, hauteurDuToit(T, Q.xmax)], BOIS, { epaisseur: 4 });
+  pointNomme(ctx, Q, [0, T.b], "", ENCRE);
+  // La colonne où monte M, en pointillés, et M : vert sur le toit, rouge ailleurs.
+  droiteEntiere(ctx, Q, [X, 0], [0, 1], GRIS, { epaisseur: 1.2, tirets: [4, 4] });
+  pointNomme(ctx, Q, [X, m.x], "M", m.dessus ? COULEURS.vert : COULEURS.rouge, { dx: 14, dy: 4 });
+  anneau(ctx, P(X, m.x), o.accent);
+}
+
+function dessinerLeCercle(ctx, Q, m, o) {
+  const A = A_DU_CERCLE, B = B_DU_CERCLE, O = [0, 0], M = pointDuCurseur(o.r, "cercle", m.x);
+  const pA = versLaVue(Q, ...A), pB = versLaVue(Q, ...B), pO = versLaVue(Q, ...O), pM = versLaVue(Q, ...M);
+  // La droite où l'on se promène, quand on quitte le cercle (réglage « promenade »).
+  if (o.r.promenade === 2) droiteEntiere(ctx, Q, [0, Y_DE_LA_PROMENADE], [1, 0], GRIS, { epaisseur: 1.2, tirets: [4, 4] });
+  // Le cercle de diamètre [AB], de la couleur de l'île (les arcs de compas le sont).
+  ctx.save(); ctx.strokeStyle = o.accent; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(pO.x, pO.y, RAYON_DU_CERCLE * Q.U, 0, 2 * Math.PI); ctx.stroke();
+  // Le triangle AMB, à peine teinté.
+  ctx.fillStyle = o.accent; ctx.globalAlpha = 0.12;
+  ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pM.x, pM.y); ctx.lineTo(pB.x, pB.y); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  // La médiane [OM], en pointillés : un rayon, quand M est sur le cercle.
+  segment(ctx, Q, O, M, ENCRE_DOUCE, { epaisseur: 1.5, tirets: [5, 4] });
+  // Les côtés [MA] et [MB], puis le fil tendu entre les piquets, [AB].
+  segment(ctx, Q, M, A, ENCRE, { epaisseur: 2 });
+  segment(ctx, Q, M, B, ENCRE, { epaisseur: 2 });
+  segment(ctx, Q, A, B, ENCRE, { epaisseur: 3 });
+  // Les piquets et le centre O, puis l'anneau du curseur.
+  nomDuSommet(ctx, Q, A, [0, 1], "A");
+  nomDuSommet(ctx, Q, B, [0, 1], "B");
+  nomDuSommet(ctx, Q, O, [0, 1], "O", ENCRE_DOUCE);
+  anneau(ctx, pM, o.accent);
+  // L'angle en M, en rouge, par-dessus l'anneau (sinon l'anneau le cacherait) : le carré quand
+  // il est droit, un arc sinon. Près d'un piquet, le carré rapetisse pour ne pas le dépasser.
+  const vers = (P) => { const d = [P[0] - M[0], P[1] - M[1]], L = Math.hypot(...d); return [d[0] / L, d[1] / L]; };
+  if (m.droit) {
+    const cote = Math.min(1.1, 0.5 * Math.min(Math.hypot(A[0] - M[0], A[1] - M[1]), Math.hypot(B[0] - M[0], B[1] - M[1])));
+    angleDroit(ctx, Q, M, vers(A), vers(B), COULEURS.rouge, cote);
+  } else {
+    const a1 = Math.atan2(pA.y - pM.y, pA.x - pM.x), a2 = Math.atan2(pB.y - pM.y, pB.x - pM.x);
+    let ecart = a2 - a1;
+    if (ecart > Math.PI) ecart -= 2 * Math.PI;
+    if (ecart < -Math.PI) ecart += 2 * Math.PI;
+    ctx.save(); ctx.strokeStyle = COULEURS.rouge; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(pM.x, pM.y, 18, a1, a1 + ecart, ecart < 0); ctx.stroke(); ctx.restore();
+  }
+  // Le promeneur M, nommé vers l'extérieur du cercle : vert quand l'angle est droit.
+  nomDuSommet(ctx, Q, M, O, "M", m.droit ? COULEURS.vert : COULEURS.rouge, 22);
+}
+
 function dessiner(ctx, g, m, o) {
   const Q = QUADRILLAGES[o.mode];
   quadrillage(ctx, Q);
   if (o.mode === "rails") dessinerLesRails(ctx, Q, m, o);
   else if (o.mode === "etirer") dessinerLaFlecheEtiree(ctx, Q, m, o);
   else if (o.mode === "droite") dessinerLaDroite(ctx, Q, m, o);
+  else if (o.mode === "somme") dessinerLaSomme(ctx, Q, m, o);
+  else if (o.mode === "milieu") dessinerLeMilieu(ctx, Q, m, o);
+  else if (o.mode === "pente") dessinerLaPente(ctx, Q, m, o);
+  else if (o.mode === "cercle") dessinerLeCercle(ctx, Q, m, o);
   else dessinerLeProjete(ctx, Q, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
@@ -377,6 +728,7 @@ function dessiner(ctx, g, m, o) {
 export const REPERE = {
   monde: "repere", nom: "le monde du repère",
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
-  // Changer de sol déplace l'axe du curseur : tout repart de neuf.
-  regler, mesures, geometrie, ajuster, refaire: ["terrain"], dessiner,
+  // Changer de sol déplace l'axe du curseur : tout repart de neuf. De même, passer du cercle à la
+  // droite (compas10) : le point M retourne alors à l'endroit du chemin le plus proche de son départ.
+  regler, mesures, geometrie, ajuster, refaire: ["terrain", "promenade"], dessiner,
 };

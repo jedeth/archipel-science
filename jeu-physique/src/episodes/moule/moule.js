@@ -45,6 +45,9 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
 // sept », essaie la figure animée (le « film »). Puis les six de « Pousser, tirer » (atelier
 // vu de dessus) et les deux autres de « La chute » (atelier vu de côté, 7 décembre 2026).
+// Le 14 décembre 2026, les quatre étapes des Formes qui manquaient au parcours de maths de
+// seconde : tresor4, tresor5 et tresor6 (« La carte au trésor »), et compas10 (« Règle et
+// compas »), jouées dans l'atelier du repère.
 export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
   "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
   "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
@@ -54,7 +57,8 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "briques5", "briques6", "briques7", "briques8",
   "geants5", "geants6", "geants7", "geants8",
   "racine5", "racine6", "racine7", "racine8",
-  "balance3", "balance4", "balance5", "balance6", "balance7"];
+  "balance3", "balance4", "balance5", "balance6", "balance7",
+  "tresor4", "tresor5", "tresor6", "compas10"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
