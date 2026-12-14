@@ -41,8 +41,10 @@ describe("chercher", () => {
     const resultats = chercher("tambour");
     expect(resultats[0]).toMatchObject({ type: "ile", cle: "tambour", etape: "tambour1" });
     expect(resultats.filter((r) => r.type === "etape").map((r) => r.ile)).toContain("tambour");
-    // Une étape en construction est trouvée, et le dit.
-    expect(resultats.find((r) => r.cle === "tambour4").sous).toContain("en construction");
+    // Les sept étapes se jouent depuis le 14 décembre 2026 : tambour4 ne dit plus « en construction ».
+    expect(resultats.find((r) => r.cle === "tambour4").sous).not.toContain("en construction");
+    // Une étape en construction est trouvée, et le dit : coeur4, du lycée, sans fiche.
+    expect(chercher("atome").find((r) => r.cle === "coeur4").sous).toContain("en construction");
   });
 
   it("exige tous les mots tapés, dans n'importe quel ordre", () => {

@@ -226,6 +226,12 @@ export const MATERIEL = {
   tableau6: { objets: ["vieux-cd"], adulte: false },
   tambour1: { objets: ["saladier", "film-alimentaire", "riz-ou-lentilles"], adulte: false },
   tambour6: { objets: [], adulte: "loin des voitures", cadre: "dehors, face à un grand mur" },
+  // Le lycée (14 décembre 2026).
+  tambour2: { objets: ["telephone-qui-analyse-le-son"], adulte: false },
+  tambour3: { objets: ["planchettes", "metronome"], adulte: "dans un grand parc, loin des voitures", cadre: "dehors, sur un grand terrain" },
+  tambour4: { objets: ["telephone-sonometre", "aspirateur"], adulte: false },
+  tambour5: { objets: ["telephone-qui-analyse-le-son"], adulte: false },
+  tambour7: { objets: ["generateur-de-sons"], adulte: "volume bas, sans casque" },
   tresor1: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },
   tresor2: { objets: ["cour-carrelee", "quelqu-un"], adulte: false },
   tresor4: { objets: ["feuille-a-carreaux", "feutres"], adulte: false },

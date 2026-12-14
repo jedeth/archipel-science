@@ -1,6 +1,6 @@
 /*
-  ÎLE « LE TAMBOUR » : LES FICHES DES ÉTAPES DU COLLÈGE
-  ======================================================
+  ÎLE « LE TAMBOUR » : LES FICHES DES ÉTAPES DU COLLÈGE ET DU LYCÉE
+  ==================================================================
   Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt), écrites le 14 décembre
   2026 parce qu'elles manquaient au parcours de physique-chimie de la 4e (chapitre « Le son et la
   lumière ») et à celui de la seconde (chapitre « Le son ») :
@@ -10,8 +10,13 @@
   Le fil de l'île : quelque chose tremble (la peau du tambour, une corde, la gorge), l'air passe
   ce tremblement de proche en proche jusqu'au tympan. Le son a une vitesse (340 m/s dans l'air,
   l'étape v4 de l'île du vide le mesure), il rebondit (l'écho), il a une hauteur et une force.
-  Les cinq autres étapes, du lycée (la période et la fréquence, la vitesse mesurée, les décibels,
-  le timbre, les ultrasons), restent en construction.
+  Les cinq autres, du lycée, écrites le même jour pour le parcours de seconde, se jouent dans
+  l'atelier du son (src/ateliers/mondes/son.js, un monde neuf, un mode par étape) :
+    tambour2 « Le tic-tac » : la période et la fréquence, lues sur l'écran ;
+    tambour3 « Le coup de pistolet » : la vitesse du son, d = v × Δt entre deux micros ;
+    tambour4 « Le mur du bruit » : les décibels, une échelle qui compte les zéros ;
+    tambour5 « La même note, deux voix » : la hauteur et le timbre, le spectre ;
+    tambour7 « Ce que l'oreille n'entend pas » : le domaine audible, infrasons et ultrasons.
 
   Les films sont écrits par imageDuTambour() et imageDuCri(), une image par instant.
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
@@ -135,6 +140,22 @@ const SONAR = {
 };
 
 // Ton cri et ses échos sur une ligne du temps : 260 points de dessin pour une seconde.
+// ---- L'atelier du son (le lycée : tambour2, 3, 4, 5, 7) -----------------------------------
+// Un curseur qu'on traîne sur la glissière du bas, un compteur qui écrit les mesures : voir
+// ATELIER.md § 3 undecies et src/ateliers/mondes/son.js. x = 40 + 240 × s.
+function oscillo({ son, curseur, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "son", vue: [320, 280], son, corps: [curseur], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const glisse = (id, nom, x = 40) => ({ id, forme: "disque", x, y: 256, r: 11, classe: "p", nom });
+const NOTE = { cle: "note", nom: "La note" };
+const DEGRES = { cle: "degres", nom: "L'air" };
+const INSTRUMENT = { cle: "instrument", nom: "L'instrument" };
+const OREILLE = { cle: "oreille", nom: "L'oreille" };
+const OREILLE_A_60_ANS_D_ABORD = { ...OREILLE, valeurs: [{ nom: "à 60 ans", valeur: 2 }, { nom: "toi, à 15 ans", valeur: 1 }, { nom: "le chien", valeur: 3 }, { nom: "l'éléphant", valeur: 4 }] };
+
 const ECHOS = {
   type: "dessin",
   vue: [300, 130],
@@ -337,6 +358,439 @@ export const ETAPES = {
       { mot: "L'écho", texte: "Le son qui revient après avoir rebondi sur un obstacle. On l'entend à part s'il arrive au moins un dixième de seconde après le cri : un mur à 17 m ou plus." },
       { mot: "L'aller-retour", texte: "L'écho a fait deux fois le chemin. La distance de l'obstacle : d = v × Δt ÷ 2, la vitesse du son fois la durée, divisé par deux." },
       { mot: "Le sonar", texte: "Il envoie des ultrasons, trop aigus pour l'oreille, et chronomètre leur écho pour trouver le fond ou un rocher. Le dauphin et la chauve-souris n'ont pas attendu les sous-marins." },
+    ],
+  },
+
+  // ---- Étape 2 (seconde) : la période et la fréquence ------------------------------------------
+  tambour2: {
+    accroche: [
+      "Un diapason frappé chante le la. Un micro relié à un écran dessine son son : une vague qui se répète, toujours pareille.",
+      "Devant le même micro, une note plus aiguë dessinerait une autre vague.",
+      "Laquelle ?",
+    ],
+    figure: oscillo({ son: { mode: "periode" }, curseur: glisse("m", "le marqueur"), alt: "L'écran d'un oscilloscope, 10 ms de large, un carreau par milliseconde : le signal du diapason, une vague régulière. En bas, la glissière d'un marqueur." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des motifs plus hauts : la vague monte plus haut" },
+        { id: "b", texte: "Des motifs plus serrés : il en tient davantage" },
+        { id: "c", texte: "Des motifs plus larges : chacun dure plus" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La hauteur de la vague, c'est l'amplitude : elle dit si le son est fort, pas s'il est aigu. Une note aiguë vibre plus vite : ses motifs sont plus courts, plus serrés, et il en tient davantage sur l'écran.",
+        b: "Gagné. Une note aiguë vibre plus vite : chaque motif dure moins longtemps, et il en tient davantage sur l'écran. La note grave, elle, étale ses motifs.",
+        c: "C'est l'inverse : un motif plus long, c'est une vibration plus lente, donc une note plus grave. La note aiguë vibre plus vite : ses motifs sont plus courts et plus serrés.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer un motif",
+        figure: oscillo({ son: { mode: "periode" }, curseur: glisse("m", "le marqueur"), alt: "L'écran et le signal du diapason ; le marqueur se pose à la fin d'un motif, ou de plusieurs, et le compteur écrit sa place en millisecondes." }),
+        texte: "Pose le marqueur à la fin du premier motif, là où la vague repart comme au début : vers 2,25 ms. Mieux, à la fin du quatrième : 9,10 ms, et 9,10 ÷ 4 ≈ 2,27 ms par motif. Cette durée d'un motif, c'est la période T.",
+      },
+      {
+        bouton: "Compter les motifs en une seconde",
+        figure: null,
+        texte: "Combien de motifs de 2,27 ms tiennent dans une seconde ? 1 ÷ 0,00227 ≈ 440. C'est la fréquence f, en hertz (Hz) : le nombre de motifs par seconde. f = 1 ÷ T : le la du diapason, 440 Hz.",
+      },
+      {
+        bouton: "Changer de note",
+        figure: oscillo({ son: { mode: "periode" }, curseur: glisse("m", "le marqueur"), reglages: [NOTE], alt: "L'écran, le marqueur, et un réglage de la note : le diapason, une note grave, une note aiguë." }),
+        texte: "La note grave, 220 Hz, étale ses motifs : 4,55 ms chacun, deux fois plus. L'aiguë, 880 Hz, les serre : 1,14 ms. Plus la fréquence est haute, plus le son est aigu : la hauteur d'un son, c'est sa fréquence.",
+      },
+    ],
+    aRefaire: "Sur un téléphone, ouvre une application d'oscilloscope ou d'accordeur (il en existe de gratuites). Chante doucement une note grave devant le micro, puis une aiguë. Les motifs se serrent-ils ? L'accordeur écrit la fréquence en hertz : monte-t-elle ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis la note aiguë, puis pose le marqueur à la fin du quatrième motif.",
+        figure: oscillo({
+          son: { mode: "periode" }, curseur: glisse("m", "le marqueur"), reglages: [NOTE],
+          objectif: { corps: "m", mode: "arreter", reglages: { note: 880 }, mesure: { cle: "marqueur", min: 4.5, max: 4.6 } },
+          alt: "L'écran, le marqueur à zéro et le réglage de la note ; l'atelier s'ouvre sur le diapason.",
+        }),
+        reussi: "Oui : quatre motifs en 4,55 ms, un motif en 1,14 ms environ. 1 ÷ 0,00114 ≈ 880 Hz : deux fois la fréquence du la, une octave plus haut.",
+        rate: "Choisis « note aiguë », puis compte les motifs depuis le bord gauche : le quatrième finit là où la vague repart pour la cinquième fois.",
+      },
+      {
+        type: "nombre",
+        consigne: "Sur un écran, 5 motifs d'un son durent en tout 10 ms. Quelle est sa fréquence ?",
+        attendu: 500,
+        unite: "Hz",
+        reussi: "Oui : T = 10 ÷ 5 = 2 ms, soit 0,002 s, et f = 1 ÷ 0,002 = 500 Hz : 500 motifs chaque seconde.",
+        rate: "D'abord la période, la durée d'un motif, en secondes. Puis f = 1 ÷ T.",
+        indices: {
+          "2": "2 ms, c'est la période. La fréquence, c'est 1 ÷ T, avec T en secondes : 1 ÷ 0,002.",
+          "0.5": "1 ÷ 2 = 0,5 : mais 2 ms, c'est 0,002 s. Calcule 1 ÷ 0,002.",
+          "0.002": "0,002 s, c'est la période. La fréquence : 1 ÷ 0,002.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans un film de requin, deux notes se répondent : mi, 82 Hz, et fa, 87 Hz. Laquelle a la plus longue période ?",
+        reponses: [
+          { id: "a", texte: "Le fa : 87 est plus grand que 82" },
+          { id: "b", texte: "Le mi : moins de motifs par seconde, chacun dure plus" },
+          { id: "c", texte: "Aucune : 5 Hz d'écart, c'est la même période" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Plus de motifs par seconde, ce sont des motifs plus courts : T = 1 ÷ f. Le fa, 87 Hz, a la période la plus courte, 11,5 ms ; le mi, 82 Hz, la plus longue, 12,2 ms.",
+          b: "Oui : T = 1 ÷ f. Le mi : 1 ÷ 82 ≈ 12,2 ms ; le fa : 1 ÷ 87 ≈ 11,5 ms. Moins de motifs par seconde, chacun dure plus longtemps : la plus grande fréquence a la plus petite période.",
+          c: "Petit écart, mais pas nul : 1 ÷ 82 ≈ 12,2 ms, 1 ÷ 87 ≈ 11,5 ms, assez pour que l'oreille entende deux notes. Le mi, moins de motifs par seconde, a la plus longue période.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un signal périodique", texte: "Un signal dont le même motif se répète, toujours pareil : le son d'un diapason, le tic-tac d'une horloge." },
+      { mot: "La période T", texte: "La durée d'un motif, en secondes. À l'écran, on mesure plusieurs motifs et on divise : c'est plus précis." },
+      { mot: "La fréquence f", texte: "Le nombre de motifs par seconde, en hertz (Hz) : f = 1 ÷ T. Plus elle est haute, plus le son est aigu : la hauteur d'un son, c'est sa fréquence." },
+    ],
+  },
+
+  // ---- Étape 3 (seconde) : la vitesse du son -------------------------------------------------
+  tambour3: {
+    accroche: [
+      "Deux micros : l'un tout près de toi, l'autre à 100 mètres. Tu frappes un grand coup dans tes mains, à côté du premier.",
+      "Sur l'écran, le claquement arrive au second micro un peu après le premier : le son a mis du temps à faire le chemin.",
+      "Combien de mètres parcourt-il en une seconde ?",
+    ],
+    figure: oscillo({ son: { mode: "retard" }, curseur: glisse("d", "le second micro", 100), alt: "Des mains qui claquent et un micro à gauche, un second micro à 100 m. Un front de son file de l'un à l'autre ; en bas, l'écran montre les deux signaux, décalés." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Une trentaine, la vitesse d'une voiture sur la route" },
+        { id: "b", texte: "Environ 340 : un kilomètre en 3 secondes" },
+        { id: "c", texte: "Environ 300 000 kilomètres, comme la lumière" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Bien plus : le son ne met que 0,291 s pour 100 m. 100 ÷ 0,291 ≈ 344 m/s, plus de 1 200 km/h. Une voiture à 30 m/s ne ferait que 9 m dans le même temps.",
+        b: "Gagné. Le son met 0,291 s pour 100 m : 100 ÷ 0,291 ≈ 344 m/s. Dans l'air, il parcourt environ 340 m chaque seconde : un kilomètre en trois secondes.",
+        c: "300 000 km/s, c'est la lumière, un million de fois plus rapide. Le son, lui, met 0,291 s pour 100 m : 100 ÷ 0,291 ≈ 344 m/s, environ 340 m chaque seconde.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer le retard",
+        figure: oscillo({ son: { mode: "retard" }, curseur: glisse("d", "le second micro", 100), alt: "Le second micro à 100 m ; l'écran montre le retard Δt entre les deux signaux, et le compteur l'écrit au millième de seconde." }),
+        texte: "À 100 m, l'écran montre un retard Δt = 0,291 s. La vitesse, c'est la distance divisée par la durée : v = d ÷ Δt = 100 ÷ 0,291 ≈ 344 m/s. Éloigne le second micro : le retard grandit avec la distance, et d ÷ Δt ne change pas.",
+      },
+      {
+        bouton: "Chauffer l'air",
+        figure: oscillo({ son: { mode: "retard" }, curseur: glisse("d", "le second micro", 100), reglages: [DEGRES], alt: "Le second micro à 100 m, et un réglage de l'air : à 20 °C, à 0 °C, à 35 °C." }),
+        texte: "À 0 °C, le retard passe à 0,302 s : 331 m/s. À 35 °C, 0,284 s : 353 m/s. Le son va un peu plus vite dans l'air chaud : environ 340 m/s, à quelques mètres par seconde près.",
+      },
+      {
+        bouton: "Voir l'éclair, entendre le tonnerre",
+        figure: { type: "tableau", entetes: ["", "la lumière", "le son"], lignes: [["sa vitesse", "300 000 km/s", "340 m/s environ"], ["pour 1 km", "3 millionièmes de s", "3 s environ"]], alt: "Un tableau. La lumière va à 300 000 km/s et met 3 millionièmes de seconde pour un kilomètre ; le son va à 340 m/s environ et met environ 3 secondes." },
+        texte: "L'éclair et le tonnerre partent ensemble. La lumière arrive tout de suite ; le son prend environ 3 s par kilomètre. Compte les secondes entre l'éclair et le tonnerre, divise par 3 : la distance de l'orage, en kilomètres.",
+      },
+    ],
+    aRefaire: "Avec un ami et un adulte, dans un grand parc. Ton ami claque deux planchettes au rythme d'un métronome réglé sur 120 coups par minute : deux par seconde. Éloigne-toi en le regardant : le bruit se décale. Vers 170 m, chaque coup entendu retombe pile sur un coup vu. Pourquoi ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Place le second micro là où le claquement lui arrive une seconde après le premier.",
+        figure: oscillo({
+          son: { mode: "retard" }, curseur: glisse("d", "le second micro"),
+          objectif: { corps: "d", mode: "arreter", mesure: { cle: "retard", min: 0.995, max: 1.005 } },
+          alt: "Les deux micros côte à côte, dans l'air à 20 °C ; on éloigne le second, et l'écran montre le retard.",
+        }),
+        reussi: "Oui : vers 343 m, dans l'air à 20 °C. La distance parcourue en une seconde, c'est justement la vitesse : 343 m/s.",
+        rate: "Éloigne le second micro et lis le retard : il te faut 1,000 s, à quelques millièmes près.",
+      },
+      {
+        type: "nombre",
+        consigne: "Tu vois l'éclair, puis tu comptes 6 secondes jusqu'au tonnerre. Le son va à 340 m/s. À quelle distance est l'orage ?",
+        attendu: 2040,
+        unite: "m",
+        reussi: "Oui : 340 × 6 = 2 040 m, environ 2 km. Trois secondes par kilomètre : 6 secondes, 2 km, pas 6.",
+        rate: "La distance, c'est la vitesse fois la durée : 340 m chaque seconde, pendant 6 s.",
+        indices: {
+          "6000": "Six kilomètres, c'est trois fois trop : le son ne fait que 340 m chaque seconde. Calcule 340 × 6.",
+          "2": "2 km, c'est juste ! Mais la réponse est demandée en mètres.",
+          "2.04": "2,04 km, c'est juste ! Mais la réponse est demandée en mètres.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève pose ses micros à 50 m l'un de l'autre et mesure un retard de 0,15 s. Il écrit : v = 0,15 ÷ 50 = 0,003 m/s. Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : le son est lent sur 50 m" },
+          { id: "b", texte: "Il a divisé à l'envers : 50 ÷ 0,15 ≈ 333 m/s" },
+          { id: "c", texte: "Il fallait multiplier : 50 × 0,15 = 7,5 m/s" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "0,003 m/s, 3 mm par seconde : moins qu'un escargot. La vitesse, c'est la distance divisée par la durée : v = d ÷ Δt = 50 ÷ 0,15 ≈ 333 m/s.",
+          b: "Oui : v = d ÷ Δt, la distance sur la durée, comme des km/h sont des kilomètres divisés par des heures. 50 ÷ 0,15 ≈ 333 m/s : environ 340, à la précision de la mesure.",
+          c: "d × Δt ne donne pas une vitesse : les unités le disent, des m/s sont des mètres divisés par des secondes. v = d ÷ Δt = 50 ÷ 0,15 ≈ 333 m/s.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La vitesse du son", texte: "Dans l'air, environ 340 m/s, un peu plus quand il fait chaud : 331 m/s à 0 °C, 343 m/s à 20 °C." },
+      { mot: "La mesurer", texte: "Deux micros à une distance d, un bruit sec ; on lit le retard Δt sur l'écran, et v = d ÷ Δt." },
+      { mot: "L'éclair et le tonnerre", texte: "La lumière arrive tout de suite ; le son prend environ 3 s par kilomètre. Les secondes comptées, divisées par 3, donnent les kilomètres." },
+    ],
+  },
+
+  // ---- Étape 4 (seconde) : les décibels ------------------------------------------------------
+  tambour4: {
+    accroche: [
+      "Un chuchotement : 30 décibels. Une conversation : 60. Un concert : 110.",
+      "Le décibel ne compte pas la puissance du son comme un mètre compte des longueurs.",
+      "De 30 à 60 dB, combien de fois plus de puissance ?",
+    ],
+    figure: oscillo({ son: { mode: "decibels" }, curseur: glisse("n", "les sources"), alt: "Une échelle des niveaux sonores, de 0 à 130 dB : un chuchotement à 30, une conversation à 60, une tondeuse à 90. À droite, des haut-parleurs identiques qu'on ajoute avec la glissière." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Deux fois : 60, c'est le double de 30" },
+        { id: "b", texte: "Trente fois : 30 dB de plus" },
+        { id: "c", texte: "Mille fois : chaque 10 dB, dix fois plus" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Le décibel compte les zéros : + 10 dB, dix fois plus de puissance. De 30 à 60, trois fois + 10 dB : 10 × 10 × 10 = 1 000 fois plus. Doubler la puissance n'ajoute que 3 dB.",
+        b: "30 dB d'écart ne font pas 30 fois : + 10 dB, c'est dix fois plus de puissance. Trois fois + 10 dB : 10 × 10 × 10 = 1 000 fois plus.",
+        c: "Gagné. + 10 dB, dix fois plus de puissance ; + 30 dB, 10 × 10 × 10 = 1 000 fois. Une conversation porte mille fois la puissance d'un chuchotement. L'échelle compte les zéros.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ajouter des haut-parleurs",
+        figure: oscillo({ son: { mode: "decibels" }, curseur: glisse("n", "les sources"), alt: "L'échelle des décibels et les haut-parleurs ; la glissière en ajoute, de 1 à un million, et le compteur écrit le niveau de l'ensemble." }),
+        texte: "Un haut-parleur à 60 dB. Deux : la puissance double, 63 dB, pas 120. Dix : 70 dB. Cent : 80 dB. Chaque fois que la puissance est multipliée par 10, le niveau gagne 10 dB.",
+      },
+      {
+        bouton: "Lire l'échelle",
+        figure: { type: "tableau", entetes: ["le bruit", "le niveau", "la puissance"], lignes: [["chuchotement", "30 dB", "× 1"], ["conversation", "60 dB", "× 1 000"], ["tondeuse", "90 dB", "× 1 000 000"], ["concert", "110 dB", "× 100 000 000"]], alt: "Un tableau. Chuchotement, 30 dB, puissance × 1 ; conversation, 60 dB, × 1 000 ; tondeuse, 90 dB, × 1 000 000 ; concert, 110 dB, × 100 000 000." },
+        texte: "Chaque 10 dB, dix fois plus de puissance. De la conversation (60 dB) au concert (110 dB), 50 dB de plus : 10 × 10 × 10 × 10 × 10, cent mille fois plus de puissance.",
+      },
+      {
+        bouton: "Protéger ses oreilles",
+        figure: null,
+        texte: "Au-delà de 85 dB, l'oreille s'use si on y reste longtemps, et ce qu'elle perd ne revient pas. À 120 dB, le son fait mal. Au concert, des bouchons d'oreilles ; au casque, le volume jamais à fond.",
+      },
+    ],
+    aRefaire: "Avec une application de sonomètre sur un téléphone, mesure le niveau de ta chambre en silence, d'une conversation, puis d'un aspirateur à 2 m. Note les décibels. De combien de décibels faut-il monter pour dix fois plus de puissance ? Et pour mille fois ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Des conversations à 60 dB chacune : combien en faut-il pour atteindre 90 dB, le bruit d'une tondeuse ?",
+        figure: oscillo({
+          son: { mode: "decibels" }, curseur: glisse("n", "les sources"),
+          objectif: { corps: "n", mode: "arreter", mesure: { cle: "niveau", min: 89.9, max: 90.1 } },
+          alt: "L'échelle des décibels et un seul haut-parleur, une conversation à 60 dB ; la glissière en ajoute.",
+        }),
+        reussi: "Oui : 1 000 conversations. + 30 dB, c'est mille fois plus de puissance : 10 × 10 × 10.",
+        rate: "Ajoute des sources et regarde le niveau de l'ensemble : il te faut 90 dB tout juste.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un concert à 110 dB, une conversation à 60 dB. Combien de fois plus de puissance au concert ?",
+        attendu: 100000,
+        unite: "fois",
+        reussi: "Oui : 50 dB d'écart, cinq fois + 10 dB : 10 × 10 × 10 × 10 × 10 = 100 000 fois plus de puissance.",
+        rate: "Compte les dizaines de décibels d'écart : chacune multiplie la puissance par 10.",
+        indices: {
+          "50": "50, c'est l'écart en décibels. Chaque 10 dB multiplie par 10 : cinq fois de suite.",
+          "5": "Cinq fois + 10 dB : c'est 10 multiplié cinq fois par lui-même, pas 5.",
+          "500": "50 dB, ce n'est pas 50 × 10 : chaque 10 dB multiplie par 10, cinq fois de suite.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Deux haut-parleurs identiques jouent chacun à 60 dB. Ensemble, quel niveau ?",
+        reponses: [
+          { id: "a", texte: "120 dB : 60 + 60" },
+          { id: "b", texte: "63 dB : la puissance double, + 3 dB" },
+          { id: "c", texte: "60 dB : deux sources pareilles, le même niveau" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les décibels ne s'additionnent pas. Deux haut-parleurs, c'est deux fois la puissance : + 3 dB, 63 dB. Pour 120 dB, il faudrait un million de haut-parleurs.",
+          b: "Oui. Deux sources, deux fois la puissance : + 3 dB seulement. Il faut dix haut-parleurs pour 70 dB, et un million pour 120 dB.",
+          c: "Deux sources, c'est deux fois la puissance : le niveau monte, de 3 dB, à 63 dB. Pas jusqu'à 120 pour autant : il y faudrait un million de haut-parleurs.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le décibel (dB)", texte: "L'unité du niveau sonore : 0 dB, le plus faible son audible ; 30, un chuchotement ; 60, une conversation ; 120, la douleur." },
+      { mot: "Une échelle qui compte les zéros", texte: "+ 10 dB, dix fois plus de puissance ; + 30 dB, mille fois. Deux sources identiques : + 3 dB seulement." },
+      { mot: "Le danger", texte: "Longtemps au-delà de 85 dB, l'oreille s'abîme pour toujours. Des bouchons au concert, le casque jamais à fond." },
+    ],
+  },
+
+  // ---- Étape 5 (seconde) : la hauteur et le timbre -------------------------------------------
+  tambour5: {
+    accroche: [
+      "Un piano et une flûte jouent le même la, 440 hertz.",
+      "Même hauteur, et pourtant tu les reconnais les yeux fermés.",
+      "Qu'ont-ils de différent ?",
+    ],
+    figure: oscillo({ son: { mode: "spectre" }, curseur: glisse("f", "le repère"), alt: "En haut, le signal de la flûte qui joue le la ; en bas, son spectre, une barre par harmonique, de 0 à 4 000 Hz, et un repère qu'on promène." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La fréquence : le piano joue un peu plus haut" },
+        { id: "b", texte: "La forme du signal : d'autres harmoniques" },
+        { id: "c", texte: "Rien d'autre que la force du son" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Même note, même fréquence : 440 motifs par seconde pour les deux, la même hauteur. Ce qui change, c'est la forme du motif : le piano emmène toute une famille d'harmoniques, la flûte presque aucune.",
+        b: "Gagné. Même période, même hauteur, mais pas la même forme de motif. Elle vient du dosage des harmoniques, 880, 1 320 Hz… : c'est le timbre. Le spectre le dessine.",
+        c: "Joue-les aussi fort l'un que l'autre : tu les reconnais encore. Même fréquence, même force, mais pas la même forme de motif : c'est le timbre, le dosage des harmoniques.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Comparer la flûte et le piano",
+        figure: oscillo({ son: { mode: "spectre" }, curseur: glisse("f", "le repère"), reglages: [INSTRUMENT], alt: "Le signal et le spectre, avec un réglage de l'instrument : la flûte, le piano, le diapason, le violon, tous sur le la." }),
+        texte: "Le signal de la flûte est presque une vague régulière ; celui du piano, tout bosselé. Leurs motifs durent pareil, 2,27 ms : la même fréquence, 440 Hz, la même note. Seule la forme change.",
+      },
+      {
+        bouton: "Lire le spectre",
+        figure: oscillo({ son: { mode: "spectre", instrument: 2 }, curseur: glisse("f", "le repère", 119.2), alt: "Le spectre du piano : des barres à 440, 880, 1 320 Hz et au-delà, de plus en plus basses ; le repère est sur la troisième." }),
+        texte: "Le spectre dessine une barre par harmonique : 440, 880, 1 320 Hz… des multiples de la fondamentale, la première, qui donne la hauteur. La hauteur de chaque barre dit le dosage. Promène le repère : entre deux barres, rien.",
+      },
+      {
+        bouton: "Écouter le diapason",
+        figure: oscillo({ son: { mode: "spectre", instrument: 3 }, curseur: glisse("f", "le repère"), alt: "Le signal du diapason, une vague parfaitement régulière ; son spectre n'a qu'une barre, à 440 Hz." }),
+        texte: "Le diapason n'a qu'une barre, à 440 Hz : un son pur, une vague parfaitement régulière. Les instruments qui jouent le la ont tous cette barre ; ce qu'ils ajoutent par-dessus fait leur voix.",
+      },
+    ],
+    aRefaire: "Avec une application d'analyse du son sur un téléphone (il en existe de gratuites, qui dessinent le spectre), chante doucement un « ou », puis un « i », sur la même note. La première barre reste-t-elle en place ? Et celles du dessus ? Ta bouche change le timbre.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Une note inconnue, jouée au violon. Place le repère sur sa fondamentale.",
+        figure: oscillo({
+          son: { mode: "spectre", instrument: 4, fondamentale: 330 }, curseur: glisse("f", "le repère"),
+          objectif: { corps: "f", mode: "arreter", mesure: { cle: "frequence", min: 330, max: 330 } },
+          alt: "Le signal et le spectre d'une note de violon inconnue ; le repère part de 0 Hz.",
+        }),
+        reussi: "Oui : 330 Hz, la première barre, qui donne la hauteur : c'est un mi. Les autres, 660, 990, 1 320 Hz…, en sont les multiples.",
+        rate: "La fondamentale, c'est la barre la plus à gauche, la plus basse en fréquence ; les autres en sont les multiples.",
+      },
+      {
+        type: "nombre",
+        consigne: "La corde la plus grave d'un violon, le sol, a pour fondamentale 196 Hz. Quelle est la fréquence de son harmonique de rang 3 ?",
+        attendu: 588,
+        unite: "Hz",
+        reussi: "Oui : 3 × 196 = 588 Hz. Le spectre de cette note a des barres à 196, 392, 588, 784 Hz…",
+        rate: "Les harmoniques sont les multiples de la fondamentale : le rang 3, c'est 3 fois la fondamentale.",
+        indices: {
+          "199": "Les harmoniques ne s'ajoutent pas : ce sont des multiples. Rang 3 : 3 × 196.",
+          "392": "392 = 2 × 196, c'est le rang 2. Le rang 3 : 3 × 196.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Deux sons ont des spectres de même forme, mais toutes les barres de l'un sont deux fois plus hautes. Qu'est-ce qui diffère ?",
+        reponses: [
+          { id: "a", texte: "La hauteur : des barres plus hautes, un son plus aigu" },
+          { id: "b", texte: "Le timbre : le spectre n'est pas le même" },
+          { id: "c", texte: "La force : même note, même timbre, plus fort" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "La hauteur se lit sur l'axe des fréquences, pas sur la taille des barres : elles sont aux mêmes places, même fondamentale, même note. Toutes deux fois plus hautes : le même son, en plus fort.",
+          b: "Le timbre, c'est le dosage des harmoniques : toutes les barres ont grandi ensemble, le dosage n'a pas changé. Même note, même timbre : le son est seulement plus fort.",
+          c: "Oui. Les barres aux mêmes fréquences : même note. Dans les mêmes proportions : même timbre. Toutes plus hautes : un son plus fort. Hauteur, timbre et force se lisent à trois endroits.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fondamentale", texte: "La première fréquence du spectre, la plus basse : elle donne la hauteur de la note. Le la : 440 Hz." },
+      { mot: "Les harmoniques", texte: "Les fréquences multiples de la fondamentale : 2 × 440 = 880 Hz, 3 × 440 = 1 320 Hz… Le spectre en dessine une barre chacune." },
+      { mot: "Le timbre", texte: "Ce qui distingue deux instruments sur la même note : la forme du signal, c'est-à-dire le dosage des harmoniques. Un diapason n'en a pas : un son pur." },
+    ],
+  },
+
+  // ---- Étape 7 (seconde) : infrasons et ultrasons --------------------------------------------
+  tambour7: {
+    accroche: [
+      "Un sifflet pour chien siffle si aigu que tu n'entends rien. Le chien, lui, dresse les oreilles.",
+      "Ton oreille a un plafond, et celle du chien monte plus haut.",
+      "Un sifflet à 25 000 hertz : qui l'entend ?",
+    ],
+    figure: oscillo({ son: { mode: "audible" }, curseur: glisse("f", "la fréquence", 160), alt: "Une frise des fréquences, de 1 Hz à 1 MHz : les infrasons à gauche, les ultrasons à droite, une bande par oreille (toi, à 60 ans, le chien, l'éléphant) et les cris de la chauve-souris." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Toi : 25 000 Hz, c'est juste un son très aigu" },
+        { id: "b", texte: "Personne : c'est trop aigu pour toute oreille" },
+        { id: "c", texte: "Le chien, pas toi : il entend plus haut" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Ton oreille s'arrête vers 20 000 Hz, à 15 ans, et ce plafond baisse avec l'âge. 25 000 Hz est au-delà : un ultrason. Le chien, lui, entend jusqu'à 45 000 Hz environ.",
+        b: "Trop aigu pour toi, oui : au-dessus de 20 000 Hz, c'est un ultrason. Mais le chien entend jusqu'à 45 000 Hz environ, et la chauve-souris crie vers 100 000 Hz.",
+        c: "Gagné. Au-dessus de 20 000 Hz, c'est un ultrason : trop aigu pour ton oreille. Le chien entend jusqu'à 45 000 Hz environ : il dresse les oreilles.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Balayer les fréquences",
+        figure: oscillo({ son: { mode: "audible" }, curseur: glisse("f", "la fréquence", 160), reglages: [OREILLE], alt: "La frise des fréquences, et un réglage de l'oreille : toi à 15 ans, à 60 ans, le chien, l'éléphant." }),
+        texte: "Ton oreille entend de 20 Hz à 20 000 Hz : le domaine audible. En dessous, les infrasons, trop graves, qu'on sent parfois dans le ventre plus qu'on ne les entend. Au-dessus, les ultrasons, trop aigus.",
+      },
+      {
+        bouton: "Vieillir de 45 ans",
+        figure: oscillo({ son: { mode: "audible", oreille: 2 }, curseur: glisse("f", "la fréquence", 212), reglages: [OREILLE_A_60_ANS_D_ABORD], alt: "La frise, l'oreille réglée à 60 ans, la fréquence sur 20 000 Hz : à 60 ans, la bande s'arrête bien avant." }),
+        texte: "À 60 ans, l'oreille n'entend plus guère au-dessus de 12 000 Hz environ : le plafond baisse avec l'âge, et dès quarante ans on perd le dessus. Le sifflement aigu que tu entends encore, tes grands-parents ne l'entendent plus.",
+      },
+      {
+        bouton: "Se servir des ultrasons",
+        figure: { type: "tableau", entetes: ["qui", "la fréquence", "pour quoi faire"], lignes: [["la chauve-souris", "vers 100 000 Hz", "chasser à l'écho"], ["le sonar", "50 000 Hz environ", "trouver le fond"], ["l'échographie", "2 à 15 millions de Hz", "voir dans le corps"]], alt: "Un tableau. La chauve-souris crie vers 100 000 Hz pour chasser à l'écho ; le sonar, 50 000 Hz environ, trouve le fond ; l'échographie, de 2 à 15 millions de hertz, voit dans le corps." },
+        texte: "Les ultrasons rebondissent sur les obstacles : la chauve-souris chasse dans le noir à l'écho de ses cris, l'échographie voit un bébé dans le ventre de sa mère. Et l'éléphant appelle en infrasons, que d'autres éléphants entendent à des kilomètres.",
+      },
+    ],
+    aRefaire: "Avec un adulte, ouvre un générateur de sons sur un ordinateur ou un téléphone, volume bas, sans casque. Monte doucement de 8 000 à 20 000 Hz : à partir de quand n'entends-tu plus rien ? Que l'adulte fasse l'essai à son tour : son plafond est-il plus bas que le tien ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis le chien, puis trouve un ultrason qu'il entend encore.",
+        figure: oscillo({
+          son: { mode: "audible" }, curseur: glisse("f", "la fréquence", 160), reglages: [OREILLE],
+          objectif: { corps: "f", mode: "arreter", reglages: { oreille: 3 }, mesure: { cle: "frequence", min: 20001, max: 45000 } },
+          alt: "La frise des fréquences, la fréquence sur 1 000 Hz, et le réglage de l'oreille ; l'atelier s'ouvre sur ton oreille.",
+        }),
+        reussi: "Oui : 30 000 Hz, un ultrason, trop aigu pour toi, mais pas pour le chien, qui entend jusqu'à 45 000 Hz environ. C'est la fréquence d'un sifflet pour chien.",
+        rate: "Choisis « le chien », puis cherche à droite de 20 000 Hz, dans les ultrasons, sans dépasser le bout de sa bande.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une chauve-souris crie à 100 000 Hz. Quelle est la période de son cri, en microsecondes (millionièmes de seconde) ?",
+        attendu: 10,
+        unite: "µs",
+        reussi: "Oui : T = 1 ÷ 100 000 = 0,00001 s, dix millionièmes de seconde : 10 µs. Cent mille motifs en une seconde.",
+        rate: "T = 1 ÷ f, en secondes ; puis compte les millionièmes de seconde.",
+        indices: {
+          "0.00001": "C'est la période en secondes : 0,00001 s. Combien de millionièmes de seconde ?",
+          "100000": "100 000, c'est la fréquence. La période : T = 1 ÷ f.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève écrit : « Un infrason, c'est un son trop faible pour qu'on l'entende. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "Juste : infra veut dire en dessous, trop faible" },
+          { id: "b", texte: "Faux : il est trop grave, sous 20 Hz, même très fort" },
+          { id: "c", texte: "Faux : il est trop aigu, au-dessus de 20 000 Hz" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "« En dessous », oui, mais de la fréquence, pas de la force : un infrason vibre moins de 20 fois par seconde. Il peut être très puissant, comme le grondement d'un séisme ou l'appel d'un éléphant.",
+          b: "Oui. Infrason et ultrason parlent de la fréquence, pas de la force : sous 20 Hz, trop grave ; au-dessus de 20 000 Hz, trop aigu. Un infrason très puissant reste inaudible : on le sent plutôt.",
+          c: "Trop aigu, c'est l'ultrason, au-dessus de 20 000 Hz. L'infrason est trop grave : sous 20 Hz. Les deux parlent de la fréquence, pas de la force du son.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le domaine audible", texte: "De 20 Hz à 20 000 Hz pour une oreille jeune ; le plafond baisse avec l'âge." },
+      { mot: "Les infrasons", texte: "Sous 20 Hz : trop graves pour l'oreille, même très forts. L'éléphant s'en sert pour appeler de loin." },
+      { mot: "Les ultrasons", texte: "Au-dessus de 20 000 Hz : trop aigus pour toi. Le chien en entend une partie ; la chauve-souris, le sonar et l'échographie s'en servent." },
     ],
   },
 };

@@ -190,3 +190,26 @@ Questions ouvertes :
   La fiche ne parle que des alcalins. Corriger la carte ? — Jérôme.
 - carbone1 montre déjà les deux molécules de formule C₂H₆O, sans les nommer ; carbone3 (lycée)
   les nommera isomères : un peu de recouvrement, voulu. — Jérôme, à la relecture.
+
+## Le lycée du parcours de seconde en physique-chimie, à l'atelier (14/12, la nuit)
+
+Chaque étape a au moins une figure atelier et un défi atelier ; un monde neuf ou un mode neuf
+quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undecies).
+
+- `624ee2f` : circuit13 (la caractéristique d'un dipôle) : mode `caracteristique` du circuit,
+  résistance, lampe, thermistance dans l'air, la main ou l'eau chaude.
+- `4ab763b` : chute11 (la vitesse sur une chronophotographie) : monde neuf `mouvement`, mode
+  `chrono` ; Δv de 0,98 m/s vers le bas à chaque image.
+- `71c641b` : chaud13 (le palier de changement d'état) : mode `palier` de la matière ; 334 J et
+  2 260 J par gramme.
+- `82125ca` : coeur9 (la fission, la réaction en chaîne) et coeur10 (la fusion) : modes
+  `fission` et `fusion` de la matière. Objet neuf : des dominos.
+- Décision de Claude Code : la fusion a un seuil net (15 millions de degrés, pression énorme),
+  comme le dit la carte ; c'est un modèle, et ATELIER.md le dit.
+- Le son, tambour2 (la période), tambour3 (la vitesse du son), tambour4 (les décibels), tambour5
+  (le timbre, le spectre) et tambour7 (infrasons et ultrasons) : monde neuf `son`, un mode par
+  étape. « Le tambour » se joue en entier. Objets neufs : application d'analyse du son, de
+  sonomètre, générateur de sons (volume bas, sans casque), planchettes, métronome, aspirateur.
+- Décisions de Claude Code : les spectres sont simplifiés (justes dans l'allure, pas mesurés) ;
+  les bandes d'audition des animaux sont arrondies et dites « environ » (chien 65 à 45 000 Hz,
+  éléphant 16 à 10 000 Hz) ; à 60 ans, 12 000 Hz environ. — à relire par Jérôme.

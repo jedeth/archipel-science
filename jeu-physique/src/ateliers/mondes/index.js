@@ -37,9 +37,11 @@ import { HASARD } from "./hasard.js";
 import { PYTHON } from "./python.js";
 // Le 14 décembre 2026, pour la physique de seconde : le mouvement (la chronophotographie, chute11).
 import { MOUVEMENT } from "./mouvement.js";
+// Et le son (l'île « Le tambour », tambour2 à 5 et tambour7).
+import { SON } from "./son.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

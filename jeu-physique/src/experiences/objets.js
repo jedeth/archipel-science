@@ -149,6 +149,13 @@ export const OBJETS = {
   "vieux-cd": ["un vieux CD ou DVD", "jeux"],   // tableau6 (14 décembre 2026)
   "cure-dents": ["des cure-dents", "cuisine"],   // carbone1 (14 décembre 2026)
   "dominos": ["des dominos", "jeux"],   // coeur9 (14 décembre 2026)
+  // Le son, au lycée (tambour2 à 5 et tambour7, 14 décembre 2026).
+  "telephone-qui-analyse-le-son": ["un téléphone avec une application qui analyse le son", "jeux"],
+  "telephone-sonometre": ["un téléphone avec une application de sonomètre", "jeux"],
+  "aspirateur": ["un aspirateur", "placard"],
+  "planchettes": ["deux planchettes de bois", "placard"],
+  "metronome": ["un métronome, ou une application de métronome", "jeux"],
+  "generateur-de-sons": ["un ordinateur ou un téléphone qui joue un son réglable", "bureau"],
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],
