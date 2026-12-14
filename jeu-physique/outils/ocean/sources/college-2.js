@@ -133,7 +133,7 @@ const COLLEGE_2 = {};
         f: P.fond() + [1, 2, 3, 4, 5, 6].map((k) => `<path class="q" d="M40 ${170 - 24 * k}H190M${40 + 24 * k} 26V170"/>`).join("") + `<path class="e" d="M40 22V170H196"/>` +
           `<path class="a" d="M40 146L184 74"/>` + P.boule(40, 146, 7, "o", ` style="stroke-width:3"`) + `<path class="d" d="M88 122H136V98"/>` + T(112, 140, "+ 2", "s") + T(154, 114, "+ 1", "s") + T(22, 150, "1", "s") +
           T(244, 58, "y = 0,5x + 1") + T(248, 92, "pente 0,5", "s") + T(248, 112, "part de 1", "s") +
-          `<path class="w" style="stroke:#d1495b;stroke-width:5" d="M250 128L280 180H220Z"/>` + T(250, 172, "10 %", "s"),
+          `<path class="w" style="stroke:#d1495b;stroke-width:5" d="M250 128L280 180H220Z"/>` + T(250, 172, "50 %", "s"),
         r: "Une droite non verticale a une équation y = ax + b. Le coefficient a est la pente : de combien y monte quand x avance de 1. Le nombre b est l'ordonnée à l'origine : la hauteur où la droite coupe l'axe vertical. Pente 0,1 : 10 cm de montée par mètre, soit 10 %.",
         p: "Le panneau « 10 % » annonce 10 m de montée pour 100 m de route. Baldwin Street, à Dunedin en Nouvelle-Zélande, est la rue la plus raide du monde : 35 % sur son tronçon le plus pentu, 35 cm de montée par mètre, y = 0,35x. On y a longtemps fait dévaler des milliers de bonbons ronds pour une course." },
     ],

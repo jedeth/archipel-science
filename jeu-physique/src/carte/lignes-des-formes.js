@@ -8,8 +8,9 @@
   La quatrième île de l'archipel, « La mesure », est sur la carte depuis
   longtemps : sa ligne est dans episodes.js, avec les premières îles.
 
-  AUCUNE DE CES ÉTAPES N'EST ENCORE CODÉE. Elles sont toutes « en construction » (voir
-  chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
+  Une étape se joue dès qu'elle a sa fiche du moule (FICHES_DU_COLLEGE ou FICHES_DU_LYCEE,
+  dans src/episodes/moule/moule.js) ; les autres sont « en construction » (voir chantiers.js) :
+  la carte les dessine en gris, et leur fiche le dit, sans bouton.
 
   D'OÙ VIENNENT LES TEXTES
     - id et titre : ceux de l'océan (src/ocean/catalogue.js). Le nom d'une étape est la
