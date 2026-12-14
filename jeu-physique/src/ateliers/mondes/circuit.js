@@ -22,11 +22,24 @@
   Les nombres sont réels (une lampe de poche de 15 Ω, une pile plate de 4,5 V, 230 V au
   secteur, 0,25 € le kWh). Les fonctions de calcul sont pures, essayées par atelier.test.js ;
   le dessin reçoit le contexte du canevas et les outils d'Atelier.svelte.
+
+  Et deux modes de plus pour la seconde (14 décembre 2026, « Ce qui entre ressort », circuit12),
+  essayés par circuit-lois.test.js :
+
+    noeuds  : l'ampèremètre traîné sur tous les fils d'un circuit qui se partage en deux : un
+              générateur de 6 V, une lampe sur le fil du haut (1 A), et en bas ce qu'on choisit
+              (un moteur, 2 A ; une deuxième lampe, 1 A ; rien, le fil coupé). Ce qui arrive au
+              carrefour en repart : 3 A = 1 A + 2 A. Chaque fil où l'on lâche l'ampèremètre
+              garde sa mesure, écrite à côté de lui ;
+    mailles : le voltmètre posé aux bornes de chaque lampe d'une boucle de trois lampes, ou de la
+              pile (4,5 V) : les trois tensions, bout à bout, font celle de la pile, que les
+              lampes soient pareilles (1,5 V chacune) ou différentes (0,75, 1,5 et 2,25 V).
+  Ces deux modes ne parlent pas de résistance : en 4e, l'étape vient avant « Le frein ».
 */
 import { ENCRE, ENCRE_DOUCE, CUIVRE, COURANT, COULEURS, nombre, dureeLisible, pointDuChemin, projeterSurLeChemin, longueurDuChemin, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron"];
-const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"] };
+const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles"];
+const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"] };
 const DEFAUTS = {
   boucle: { lampes: 1, piles: 4.5, lampe: 15 },            // lampes en série, V, Ω par lampe
   tension: { lampes: 1, piles: 4.5, lampe: 15 },
@@ -34,10 +47,13 @@ const DEFAUTS = {
   facture: { appareil: 2000, secteur: 230, prix: 0.25 },   // W, V, € le kWh
   joule: { filament: 2, fils: 0.02, max: 3 },              // Ω, Ω, A au plus
   citron: { metaux: 0.9, citrons: 6, seuil: 3 },           // V par citron, citrons au plus, V pour la LED
+  noeuds: { branche: 2, haut: 1, connus: 0 },              // A dans le fil du bas, A dans celui de la lampe du haut ; 1 : deux mesures déjà écrites
+  mailles: { trio: 1, piles: 4.5 },                        // 1 trois lampes pareilles, 2 différentes ; V
 };
 const BORNES = {
   lampes: [1, 2], piles: [1.5, 12], lampe: [1, 100], frein: [1, 100], max: [1, 24], appareil: [1, 5000], secteur: [100, 240], prix: [0.05, 1],
   filament: [0.01, 10], fils: [0.001, 1], metaux: [0, 3], citrons: [2, 8], seuil: [0.5, 6],
+  branche: [0, 5], haut: [0.1, 5], connus: [0, 1], trio: [1, 2],
 };
 const VALEURS = {
   lampes: [{ nom: "une lampe", valeur: 1 }, { nom: "deux lampes", valeur: 2 }],
@@ -46,9 +62,13 @@ const VALEURS = {
   appareil: [{ nom: "bouilloire", valeur: 2000 }, { nom: "lampe LED", valeur: 10 }, { nom: "télévision", valeur: 100 }, { nom: "radiateur", valeur: 1500 }],
   filament: [{ nom: "fil fin", valeur: 2 }, { nom: "fil moyen", valeur: 0.5 }, { nom: "fil gros", valeur: 0.05 }],
   metaux: [{ nom: "zinc", valeur: 0.9 }, { nom: "cuivre", valeur: 0 }, { nom: "magnésium", valeur: 1.6 }],
+  // La seconde (circuit12) : ce qu'on branche sur le fil du bas (l'intensité qu'il demande, en A), et les trois lampes.
+  branche: [{ nom: "un moteur", valeur: 2 }, { nom: "une lampe", valeur: 1 }, { nom: "rien", valeur: 0 }],
+  trio: [{ nom: "pareilles", valeur: 1 }, { nom: "différentes", valeur: 2 }],
 };
 // Ce qu'un objectif peut exiger d'une mesure, par mode (objectif.mesure).
-const MESURABLES = { boucle: ["intensite"], tension: ["tension"], ohm: ["intensite", "tension"], facture: ["energie", "duree"], joule: ["intensite", "puissance", "temperature"], citron: ["tension", "allumee", "citrons"] };
+const MESURABLES = { boucle: ["intensite"], tension: ["tension"], ohm: ["intensite", "tension"], facture: ["energie", "duree"], joule: ["intensite", "puissance", "temperature"], citron: ["tension", "allumee", "citrons"],
+  noeuds: ["intensite", "mesures"], mailles: ["tension", "mesures"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 // La boucle : où sont les fils, en pixels. Le chemin part de la borne + et finit à la borne −.
@@ -100,9 +120,117 @@ const dureeDeS = (s) => Math.exp(Math.min(1, Math.max(0, s)) * Math.log(1440));
 export const temperatureDuFilament = (watts) => Math.min(3000, 20 + 120 * watts);
 const temperatureDesFils = (watts) => 20 + 30 * watts;
 
+// ---- Le carrefour (noeuds, circuit12) ------------------------------------------------------
+// Le générateur debout à gauche (sa borne + en haut), le fil qui arrive au carrefour A, deux fils
+// de A à B (la lampe en haut, ce qu'on branche en bas), et le retour de B à la borne −.
+export const CARREFOUR = { gauche: 36, a: 110, b: 250, droite: 296, haut: 100, bas: 172, retour: 250, plus: 142, moins: 212, milieu: 180 };
+const K = CARREFOUR;
+export const FILS_DU_CARREFOUR = {
+  entree: [{ x: K.gauche, y: K.plus }, { x: K.gauche, y: K.haut }, { x: K.a, y: K.haut }],
+  bas: [{ x: K.a, y: K.haut }, { x: K.a, y: K.bas }, { x: K.b, y: K.bas }, { x: K.b, y: K.haut }],
+  haut: [{ x: K.a, y: K.haut }, { x: K.b, y: K.haut }],
+  retour: [{ x: K.b, y: K.haut }, { x: K.droite, y: K.haut }, { x: K.droite, y: K.retour }, { x: K.gauche, y: K.retour }, { x: K.gauche, y: K.moins }],
+};
+// Le chemin de l'ampèremètre passe partout sans sauter : il va de A à B par le bas, revient par le
+// haut, repasse par le haut, puis rentre au générateur. Le fil du haut y est donc deux fois : un point
+// de ce fil se lit pareil à l'aller et au retour.
+const PARCOURS_DU_CARREFOUR = [["entree", false], ["bas", false], ["haut", true], ["haut", false], ["retour", false]];
+function morceauxDuCarrefour() {
+  return PARCOURS_DU_CARREFOUR.map(([nom, envers]) => ({ nom, points: envers ? [...FILS_DU_CARREFOUR[nom]].reverse() : FILS_DU_CARREFOUR[nom] }));
+}
+export function cheminDuCarrefour() {
+  const chemin = [];
+  for (const { points } of morceauxDuCarrefour()) for (const p of points) {
+    const dernier = chemin[chemin.length - 1];
+    if (!dernier || dernier.x !== p.x || dernier.y !== p.y) chemin.push({ ...p });
+  }
+  return chemin;
+}
+/**
+ * Le fil où se trouve l'ampèremètre, à la fraction s de son chemin.
+ * Renvoie : "entree" (du générateur au carrefour), "haut" (la lampe), "bas" (ce qu'on branche)
+ * ou "retour" (du second carrefour au générateur).
+ */
+export function filDuCarrefour(s) {
+  const morceaux = morceauxDuCarrefour();
+  const longueurs = morceaux.map((m) => longueurDuChemin(m.points));
+  const total = longueurs.reduce((a, b) => a + b, 0);
+  let fait = 0;
+  for (let k = 0; k < morceaux.length; k++) {
+    fait += longueurs[k];
+    if (Math.min(1, Math.max(0, s)) * total <= fait + 1e-9) return morceaux[k].nom;
+  }
+  return "retour";
+}
+// L'intensité dans un fil du carrefour : ce qui entre au carrefour en ressort, haut + bas.
+export function intensiteDuFil(fil, r) {
+  if (fil === "haut") return r.haut;
+  if (fil === "bas") return r.branche;
+  return r.haut + r.branche;
+}
+const QUOI_EN_BAS = (branche) => (branche >= 2 ? "du moteur" : branche > 0 ? "de la deuxième lampe" : "coupé");
+function endroitDuCarrefour(fil, r) {
+  return { entree: "avant le carrefour", haut: "sur le fil de la lampe du haut", bas: "sur le fil " + QUOI_EN_BAS(r.branche), retour: "après le second carrefour" }[fil];
+}
+// Un nombre d'ampères ou de volts, sans décimale inutile : « 3 », « 1,5 », « 0,75 ».
+export function court(x) {
+  for (const d of [0, 1, 2]) if (Math.abs(x * 10 ** d - Math.round(x * 10 ** d)) < 1e-9) return nombre(x, d);
+  return nombre(x, 2);
+}
+
+// ---- La maille (mailles, circuit12) --------------------------------------------------------
+// La boucle de la pile et de trois lampes sur le fil du haut ; le chemin du voltmètre fait le tour
+// entier, pile comprise, en partant de la borne + : à droite, en haut (les lampes de droite, du
+// milieu, de gauche), à gauche, puis la pile, de sa borne − à sa borne +.
+export const MAILLE = { haut: 100, bas: 214, gauche: 30, droite: 290, moins: 130, plus: 190, lampes: [80, 160, 240] };
+export function cheminDeLaMaille(b = MAILLE) {
+  return [{ x: b.plus, y: b.bas }, { x: b.droite, y: b.bas }, { x: b.droite, y: b.haut }, { x: b.gauche, y: b.haut }, { x: b.gauche, y: b.bas }, { x: b.moins, y: b.bas }, { x: b.plus, y: b.bas }];
+}
+// Les parts de la tension de la pile, en sixièmes, que prennent les trois lampes (de gauche à droite).
+export const PARTS_DES_LAMPES = { 1: [2, 2, 2], 2: [1, 2, 3] };
+const NOMS_DES_LAMPES = ["la lampe de gauche", "la lampe du milieu", "la lampe de droite"];
+/**
+ * Ce qui est aux bornes du voltmètre, au point s du chemin de la maille.
+ * Renvoie : 0, 1 ou 2 (une lampe, de gauche à droite), "pile", ou "fil" (deux points d'un même fil).
+ */
+export function dipoleDeLaMaille(s, b = MAILLE) {
+  const p = pointDuChemin(cheminDeLaMaille(b), s);
+  if (Math.abs(p.y - b.haut) < 0.5) { const k = b.lampes.findIndex((x) => Math.abs(p.x - x) <= DEMI_LAMPE); if (k >= 0) return k; }
+  if (Math.abs(p.y - b.bas) < 0.5 && p.x >= b.moins - 1e-9 && p.x <= b.plus + 1e-9) return "pile";
+  return "fil";
+}
+export function tensionDeLaMaille(quoi, r) {
+  if (quoi === "pile") return r.piles;
+  if (quoi === "fil") return 0;
+  return (r.piles * PARTS_DES_LAMPES[r.trio][quoi]) / 6;
+}
+// Les lampes de la maille ont une résistance de 10 Ω chacune (pareilles), ou 5, 10 et 15 Ω : 30 Ω en tout.
+const INTENSITE_DE_LA_MAILLE = (r) => r.piles / 30;
+
+// Ce que l'atelier a lu, au lâcher, pour le réglage choisi (les mesures des autres réglages sont gardées à part).
+function lecturesDuReglage(etat, cle) {
+  return etat?.lus?.[cle] ?? {};
+}
+
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
-function mesures(r, mode, s) {
+function mesures(r, mode, s, etat = {}) {
+  if (mode === "noeuds") {
+    const fil = filDuCarrefour(s), intensite = intensiteDuFil(fil, r);
+    const lus = lecturesDuReglage(etat, r.branche), lire = (f) => (lus[f] === undefined ? "?" : court(lus[f]) + " A");
+    // « mesures » : combien des trois fils du premier carrefour ont leur mesure écrite (de 0 à 3).
+    return { intensite, fil, mesures: ["entree", "haut", "bas"].filter((f) => lus[f] !== undefined).length, jauge: null,
+      lignes: ["l'ampèremètre : " + nombre(intensite, 2) + " A", "branché " + endroitDuCarrefour(fil, r), "arrivent : " + lire("entree") + " ; repartent : " + lire("haut") + " et " + lire("bas")] };
+  }
+  if (mode === "mailles") {
+    const quoi = dipoleDeLaMaille(s), tension = tensionDeLaMaille(quoi, r);
+    const lus = lecturesDuReglage(etat, r.trio), lampes = [0, 1, 2].map((k) => lus[k]);
+    const toutes = lampes.every((u) => u !== undefined);
+    const somme = "lampes : " + lampes.map((u) => (u === undefined ? "?" : court(u))).join(" + ") + (toutes ? " = " + court(lampes.reduce((a, b) => a + b, 0)) + " V" : " V");
+    const ou = quoi === "pile" ? "aux bornes de la pile" : quoi === "fil" ? "aux deux bouts d'un fil" : "aux bornes de " + NOMS_DES_LAMPES[quoi];
+    return { tension, quoi, intensite: INTENSITE_DE_LA_MAILLE(r), mesures: lampes.filter((u) => u !== undefined).length, jauge: null,
+      lignes: ["le voltmètre : " + nombre(tension, 2) + " V", ou, somme] };
+  }
   if (mode === "boucle" || mode === "tension") {
     const b = mode === "tension" ? BOUCLE_DE_LA_TENSION : BOUCLE;
     const intensite = r.piles / (r.lampes * r.lampe);
@@ -144,8 +272,26 @@ function geometrie(r, mode) {
     case "ohm": return { depart: { x: 40, y: 246 }, fin: { x: 40, y: 110 }, graphe: { x0: 186, x1: 276, y0: 250, y1: 120 } };
     case "facture": return { depart: { x: 30, y: 246 }, fin: { x: 290, y: 246 } };
     case "joule": return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } };
+    case "noeuds": return { chemin: cheminDuCarrefour() };
+    case "mailles": return { chemin: cheminDeLaMaille(MAILLE), maille: MAILLE };
     default: return { depart: { x: 40, y: 246 }, fin: { x: 270, y: 246 } };
   }
+}
+// Le voltmètre de la maille pend à l'intérieur de la boucle, relié par ses deux fils aux bornes de ce
+// qu'il mesure : on le prend là où il est dessiné, et le doigt fait glisser son pied le long du fil.
+// Les autres modes ne disent rien (undefined) : l'atelier prend alors le point de l'axe, comme avant.
+function positionDuCurseur(g, s, mode) {
+  if (mode !== "mailles") return undefined;
+  const p = pointDuChemin(g.chemin, s), b = g.maille;
+  // Le point du fil, ramené dans un rectangle intérieur : le voltmètre suit son pied sans sauter, même aux coins.
+  return { x: Math.min(b.droite - 38, Math.max(b.gauche + 38, p.x)), y: Math.min(b.bas - 44, Math.max(b.haut + 38, p.y)) };
+}
+// Ce qui vit entre deux images, pour les modes de la seconde : les mesures gardées au lâcher.
+// Avec « connus: 1 » (la scène de circuit12), l'intensité avant le carrefour et celle du fil de la
+// lampe sont déjà écrites : il ne manque que celle du fil du bas.
+function etatDeDepart(r, mode) {
+  if (mode === "noeuds") return { lus: r.connus ? { [r.branche]: { entree: intensiteDuFil("entree", r), haut: r.haut } } : {}, horloge: 0 };
+  return mode === "mailles" ? { lus: {}, horloge: 0 } : {};
 }
 // Les crans : un demi-volt, un dixième d'ampère, un citron ; les durées de la liste.
 function ajuster(r, mode, s) {
@@ -158,10 +304,20 @@ function ajuster(r, mode, s) {
 
 // ---- Ce qui bouge ---------------------------------------------------------------------
 // Les tirets du courant avancent d'autant plus vite que l'intensité est grande ; le disque du compteur tourne.
-function avancer(etat, dt, { r, mode, m }) {
+function avancer(etat, dt, { r, mode, m, tenu }) {
   const I = m.intensite ?? 0;
   etat.tirets = ((etat.tirets ?? 0) + (dt / 1000) * Math.min(160, 40 + 60 * I) * (I > 0 ? 1 : 0)) % 1600;
   if (mode === "facture") etat.disque = ((etat.disque ?? 0) + (dt / 1000) * 0.9 * Math.log10(1 + r.appareil)) % (2 * Math.PI);
+  // La seconde : une horloge pour les tirets de chaque fil, et la mesure gardée là où l'appareil
+  // est posé (pas pendant qu'on le traîne : seulement quand il est lâché).
+  if (mode === "noeuds" || mode === "mailles") {
+    etat.horloge = ((etat.horloge ?? 0) + dt / 1000) % 3600;
+    if (tenu) return;
+    const reglage = mode === "noeuds" ? r.branche : r.trio, ou = mode === "noeuds" ? m.fil : m.quoi;
+    if (ou === "fil") return;                     // deux points d'un même fil : rien à garder
+    etat.lus ??= {};
+    (etat.lus[reglage] ??= {})[ou] = mode === "noeuds" ? m.intensite : m.tension;
+  }
 }
 
 // ---- Le dessin ------------------------------------------------------------------------
@@ -419,8 +575,104 @@ function dessinerLesCitrons(ctx, g, m, o) {
   o.outils.jauge(ctx, m.jauge);
 }
 
+// ---- Le dessin des modes de la seconde (circuit12) ------------------------------------------
+// Les tirets d'un fil avancent à proportion de son intensité : trois fois plus vite là où passent 3 A
+// que là où passe 1 A (24 pixels par seconde et par ampère).
+function tiretsDuFil(ctx, points, horloge, intensite) {
+  if (intensite <= 0) return;
+  ctx.save(); ctx.strokeStyle = COURANT; ctx.lineWidth = 3; ctx.setLineDash([6, 12]); ctx.lineDashOffset = -((horloge * 24 * intensite) % 18); ctx.lineCap = "round";
+  ctx.beginPath(); points.forEach((p, k) => (k === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))); ctx.stroke(); ctx.restore();
+}
+// Le générateur debout, sa borne + en haut ; son nom à sa droite, sous le fil du bas.
+function generateurDebout(ctx, x, yHaut, yBas, etiquette) {
+  ctx.save();
+  ctx.fillStyle = COULEURS.jaune; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x - 11, yHaut + 4, 22, yBas - yHaut - 8, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.fillRect(x - 5, yHaut, 10, 5);
+  ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("+", x, yHaut + 19); ctx.fillText("−", x, yBas - 10);
+  ctx.restore();
+  texteAuHalo(ctx, etiquette, x + 17, yBas - 6, { gras: true, taille: 12, alignement: "left" });
+}
+// Un petit moteur : un rond blanc marqué M.
+function moteur(ctx, x, y) {
+  ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y, DEMI_LAMPE, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ENCRE; ctx.font = "bold 13px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText("M", x, y + 5);
+  ctx.restore();
+}
+function dessinerLeCarrefour(ctx, g, m, o) {
+  const r = o.r, h = o.etat.horloge ?? 0, lus = lecturesDuReglage(o.etat, r.branche), F = FILS_DU_CARREFOUR;
+  // Les fils, puis le courant dans chacun ; le fil du bas est coupé quand rien n'y est branché.
+  const coupe = r.branche <= 0;
+  const basGauche = [F.bas[0], F.bas[1], { x: K.milieu - 12, y: K.bas }], basDroite = [{ x: K.milieu + 12, y: K.bas }, F.bas[2], F.bas[3]];
+  fil(ctx, F.entree); fil(ctx, F.haut); fil(ctx, F.retour);
+  if (coupe) { fil(ctx, basGauche); fil(ctx, basDroite); } else fil(ctx, F.bas);
+  tiretsDuFil(ctx, F.entree, h, intensiteDuFil("entree", r));
+  tiretsDuFil(ctx, F.haut, h, r.haut);
+  tiretsDuFil(ctx, F.bas, h, r.branche);
+  tiretsDuFil(ctx, F.retour, h, intensiteDuFil("retour", r));
+  generateurDebout(ctx, K.gauche, K.plus, K.moins, "le générateur");
+  // Les deux carrefours, la lampe du haut, et ce qui est branché en bas.
+  ctx.save(); ctx.fillStyle = ENCRE;
+  for (const x of [K.a, K.b]) { ctx.beginPath(); ctx.arc(x, K.haut, 4.5, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.restore();
+  lampe(ctx, K.milieu, K.haut, 1);
+  if (r.branche >= 2) moteur(ctx, K.milieu, K.bas);
+  else if (r.branche > 0) lampe(ctx, K.milieu, K.bas, 1);
+  else {
+    ctx.save(); ctx.fillStyle = ENCRE;
+    for (const x of [K.milieu - 12, K.milieu + 12]) { ctx.beginPath(); ctx.arc(x, K.bas, 3, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.restore();
+    texteAuHalo(ctx, "coupé", K.milieu, K.bas - 9, { taille: 11, teinte: ENCRE_DOUCE });
+  }
+  // Ce que l'ampèremètre a lu sur chaque fil où on l'a lâché.
+  const ecrire = (fil, x, y, alignement = "center") => { if (lus[fil] !== undefined) texteAuHalo(ctx, court(lus[fil]) + " A", x, y, { gras: true, taille: 13, alignement, teinte: o.accent }); };
+  ecrire("entree", (K.gauche + K.a) / 2, K.haut - 9);
+  ecrire("haut", K.milieu, K.haut - 21);
+  ecrire("bas", K.milieu, K.bas + 30);
+  ecrire("retour", (K.gauche + K.droite) / 2, K.retour + 18);
+  // L'ampèremètre, sur le fil ; son nom sous lui, ou au-dessus quand il est sur le fil du bas ou
+  // sur le retour (dessous, il y a la mesure du fil et le nom du générateur).
+  const ici = pointDuChemin(g.chemin, o.s);
+  appareil(ctx, ici.x, ici.y, "A", o.accent);
+  o.outils.ecrireLeNom(ctx, o.nom ?? "l'ampèremètre", ici.x, ici.y, 13, 166);
+}
+function dessinerLaMaille(ctx, g, m, o) {
+  const r = o.r, b = g.maille, lus = lecturesDuReglage(o.etat, r.trio);
+  // La boucle, hors de la pile, et le courant qui va de la borne + à la borne −.
+  const dehors = [{ x: b.plus, y: b.bas }, { x: b.droite, y: b.bas }, { x: b.droite, y: b.haut }, { x: b.gauche, y: b.haut }, { x: b.gauche, y: b.bas }, { x: b.moins, y: b.bas }];
+  fil(ctx, dehors);
+  tiretsDuCourant(ctx, dehors, o.etat.tirets ?? 0, m.intensite);
+  pile(ctx, b.moins, b.plus, b.bas, "la pile : " + court(r.piles) + " V");
+  // Les trois lampes : chacune brille selon la part qu'elle prend (la plus grande part brille le plus).
+  const plusGrande = Math.max(...PARTS_DES_LAMPES[r.trio]);
+  b.lampes.forEach((x, k) => {
+    lampe(ctx, x, b.haut, PARTS_DES_LAMPES[r.trio][k] / plusGrande);
+    if (lus[k] !== undefined) texteAuHalo(ctx, court(lus[k]) + " V", x, b.haut - 21, { gras: true, taille: 13, teinte: o.accent });
+  });
+  // Les deux bornes de ce que mesure le voltmètre : la borne la plus « haute » reçoit la pointe rouge.
+  const chemin = g.chemin, L = longueurDuChemin(chemin), pied = pointDuChemin(chemin, o.s);
+  let rouge, noire;
+  if (m.quoi === "pile") { rouge = { x: b.plus, y: b.bas }; noire = { x: b.moins, y: b.bas }; }
+  else if (m.quoi === "fil") { rouge = pointDuChemin(chemin, o.s - 8 / L); noire = pointDuChemin(chemin, o.s + 8 / L); }
+  else { const x = b.lampes[m.quoi]; rouge = { x: x + DEMI_LAMPE, y: b.haut }; noire = { x: x - DEMI_LAMPE, y: b.haut }; }
+  const ici = positionDuCurseur(g, o.s, "mailles");
+  ctx.save(); ctx.lineWidth = 1.8;
+  for (const [bout, teinte] of [[noire, ENCRE], [rouge, COULEURS.rouge]]) {
+    ctx.strokeStyle = teinte; ctx.beginPath(); ctx.moveTo(ici.x, ici.y); ctx.quadraticCurveTo((ici.x + bout.x) / 2, (ici.y + bout.y) / 2 + (bout.y > ici.y ? -6 : 6), bout.x, bout.y); ctx.stroke();
+    ctx.fillStyle = teinte; ctx.beginPath(); ctx.arc(bout.x, bout.y, 3, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.restore();
+  appareil(ctx, ici.x, ici.y, "V", COULEURS.rouge);
+  // Le nom sous le voltmètre, ou au-dessus quand il pend au-dessus de la pile.
+  o.outils.ecrireLeNom(ctx, o.nom ?? "le voltmètre", ici.x, ici.y, 13, Math.abs(pied.y - b.bas) < 0.5 ? ici.y : undefined);
+}
+
 function dessiner(ctx, g, m, o) {
-  if (o.mode === "boucle" || o.mode === "tension") dessinerLaBoucle(ctx, g, m, o);
+  if (o.mode === "noeuds") dessinerLeCarrefour(ctx, g, m, o);
+  else if (o.mode === "mailles") dessinerLaMaille(ctx, g, m, o);
+  else if (o.mode === "boucle" || o.mode === "tension") dessinerLaBoucle(ctx, g, m, o);
   else if (o.mode === "ohm") dessinerOhm(ctx, g, m, o);
   else if (o.mode === "facture") dessinerLaFacture(ctx, g, m, o);
   else if (o.mode === "joule") dessinerJoule(ctx, g, m, o);
@@ -431,5 +683,5 @@ function dessiner(ctx, g, m, o) {
 export const CIRCUIT = {
   monde: "circuit", nom: "le monde du circuit",
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
-  regler: reglages, mesures, geometrie, ajuster, avancer, dessiner,
+  regler: reglages, mesures, geometrie, ajuster, avancer, dessiner, etatDeDepart, positionDuCurseur,
 };

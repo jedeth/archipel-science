@@ -14,7 +14,12 @@
     circuit7 « La facture »           : la puissance et l'énergie, en kWh et en centimes ;
     circuit8 « Le fil qui chauffe »   : l'effet Joule, P = R × I² ;
     circuit9 « Le citron »            : une pile, deux métaux et un électrolyte.
-  Les étapes 10 et 11 sont du lycée : pas de fiche.
+  Les étapes 10 et 11 sont du lycée : pas encore de fiche.
+
+  Et deux étapes de la seconde (14 décembre 2026), dans le même atelier, avec des modes neufs :
+    circuit12 « Ce qui entre ressort »  : la loi des nœuds et la loi des mailles (modes noeuds
+                                          et mailles) ; elle est aussi dans le parcours de 4e,
+                                          avant « Le frein » : elle ne parle pas de résistance.
   Le fil de l'île : une pile, des fils, une ampoule. L'ampoule dit tout de suite si le
   courant passe. Tout se fait avec des PILES : jamais de prise de courant, jamais le secteur.
   Au collège, l'eau dans les tuyaux devient un débit (les ampères), une hauteur de chute (les
@@ -160,6 +165,14 @@ const INTENSITE = { id: "i", forme: "disque", x: 40, y: 256, r: 11, classe: "p",
 const FILAMENTS = { cle: "filament", nom: "Le filament" };
 const CITRONS = { id: "n", forme: "disque", x: 40, y: 246, r: 11, classe: "p", nom: "les citrons" };
 const METAUX = { cle: "metaux", nom: "Avec le cuivre" };
+// Le carrefour (circuit12) : l'ampèremètre part du fil qui arrive au carrefour, ou, pour le défi, du
+// fil de la lampe du haut ; le réglage choisit ce qui est branché sur le fil du bas.
+const AMPEREMETRE_DU_CARREFOUR = { id: "a", forme: "disque", x: 70, y: 100, r: 13, classe: "p", nom: "l'ampèremètre" };
+const AMPEREMETRE_SUR_LA_LAMPE = { ...AMPEREMETRE_DU_CARREFOUR, x: 140 };
+const EN_BAS = { cle: "branche", nom: "En bas" };
+// La maille (circuit12) : le voltmètre pend dans la boucle, sous la lampe de gauche.
+const VOLTMETRE = { id: "v", forme: "disque", x: 80, y: 138, r: 13, classe: "rouge", nom: "le voltmètre" };
+const TRIO = { cle: "trio", nom: "Les trois lampes" };
 
 // Le tuyau plein de billes (circuit4) : on en pousse une à un bout, une autre sort aussitôt à l'autre.
 const TUYAU_DE_BILLES = {
@@ -968,6 +981,95 @@ export const ETAPES = {
       { mot: "La pile", texte: "Deux métaux différents dans un liquide qui conduit, l'électrolyte. Une réaction chimique pousse les électrons de l'un vers l'autre : c'est la tension." },
       { mot: "Ce qui décide de la tension", texte: "Le couple de métaux : zinc et cuivre, 0,9 V par cellule, quels que soient le fruit et sa taille. Pour plus de volts, on en met plusieurs en série." },
       { mot: "Galvani et Volta", texte: "En 1780, Galvani fait bouger des cuisses de grenouille avec deux métaux, et croit à une électricité animale. Volta comprend que ce sont les métaux." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // La seconde (14 décembre 2026). Aussi dans le parcours de 4e, avant « Le frein » (circuit6) :
+  // ni résistance ni ohms ici, seulement l'intensité et la tension, que la 4e connaît.
+  circuit12: {
+    accroche: [
+      "Un générateur, une lampe, un petit moteur. Le fil qui part du générateur arrive à un carrefour et s'y sépare en deux : un fil pour la lampe, un pour le moteur.",
+      "L'ampèremètre lit 3 A avant le carrefour, et 1 A sur le fil de la lampe.",
+      "Combien d'ampères passent dans le fil du moteur ?",
+    ],
+    figure: etabli({ circuit: { mode: "noeuds", connus: 1 }, curseur: AMPEREMETRE_DU_CARREFOUR, alt: "Un générateur à gauche. Son fil arrive à un carrefour et se sépare en deux : une lampe en haut, un moteur en bas. Un ampèremètre rond se pose sur chaque fil." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "3 A : l'intensité est la même partout dans un circuit" },
+        { id: "b", texte: "1 A : les deux fils se partagent le courant à parts égales" },
+        { id: "c", texte: "2 A : il en reste 2 sur les 3" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "C'est vrai dans une boucle sans carrefour. Ici, le courant a deux chemins : des 3 A qui arrivent, 1 A prend le fil de la lampe, et 2 A celui du moteur. Pose l'ampèremètre sur le fil du moteur.",
+        b: "Rien n'oblige à un partage égal : le moteur demande plus que la lampe. Et 1 A + 1 A ne ferait que 2 A : où serait passé le troisième ? Pose l'ampèremètre sur le fil du moteur.",
+        c: "Gagné : l'ampèremètre lit 2 A sur le fil du moteur. Les 3 A qui arrivent au carrefour en repartent tous, 1 A d'un côté, 2 A de l'autre. Rien ne reste coincé au carrefour.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Poser l'ampèremètre partout",
+        figure: etabli({ circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_DU_CARREFOUR, alt: "Le même circuit. On traîne l'ampèremètre d'un fil à l'autre ; là où on le lâche, sa mesure reste écrite à côté du fil." }),
+        texte: "Lâche l'ampèremètre sur un fil : sa mesure reste écrite. 3 A arrivent au carrefour, 1 A repart vers la lampe, 2 A vers le moteur. Au second carrefour, les deux courants se rejoignent : 3 A reviennent au générateur, autant qu'il en est parti.",
+      },
+      {
+        bouton: "Changer ce qui est branché en bas",
+        figure: etabli({ circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_DU_CARREFOUR, reglages: [EN_BAS], alt: "Le circuit, avec un réglage pour le fil du bas : un moteur, une deuxième lampe, ou rien, le fil coupé." }),
+        texte: "Une deuxième lampe à la place du moteur : 2 A arrivent, 1 A + 1 A repartent. Le fil du bas coupé : 1 A arrive, 1 A repart. Le générateur ne débite pas toujours pareil, mais à chaque carrefour, ce qui arrive repart : les charges ne s'y entassent pas.",
+      },
+      {
+        bouton: "Faire le tour d'une boucle",
+        figure: etabli({ circuit: { mode: "mailles" }, curseur: VOLTMETRE, reglages: [TRIO], alt: "Une pile de 4,5 V et trois lampes à la file sur une seule boucle. Un voltmètre, relié par deux fils, se pose aux bornes d'une lampe ou de la pile." }),
+        texte: "Une pile de 4,5 V, trois lampes pareilles à la file. Aux bornes de chacune, le voltmètre lit 1,5 V ; bout à bout, 4,5 V, la tension de la pile. Avec trois lampes différentes : 0,75, 1,5 et 2,25 V. Ce que la pile fait monter, les lampes le font redescendre.",
+      },
+    ],
+    aRefaire: "Avec une pile plate, deux ampoules de lampe de poche, des fils et un multimètre réglé sur les volts (V) : branche les deux ampoules à la file. Le circuit allumé, mesure la tension aux bornes de chaque ampoule, puis aux bornes de la pile. Les deux premières mesures font-elles la troisième ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mets une deuxième lampe en bas, à la place du moteur. Puis trouve un fil où passent 2 A, et lâche l'ampèremètre dessus.",
+        figure: etabli({
+          circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_SUR_LA_LAMPE, reglages: [EN_BAS],
+          objectif: { corps: "a", mode: "arreter", reglages: { branche: 1 }, mesure: { cle: "intensite", min: 1.99, max: 2.01 } },
+          alt: "Le circuit du carrefour et son réglage du fil du bas ; l'ampèremètre part du fil de la lampe du haut.",
+        }),
+        reussi: "Oui : 2 A avant le premier carrefour, et autant après le second. Le courant s'y sépare en 1 A pour chaque lampe, puis se rassemble : 1 + 1 = 2. Avec le moteur, il en arrivait 3.",
+        rate: "Choisis « une lampe » en bas, puis promène l'ampèremètre : sur le fil de chaque lampe, il lit 1 A. Où les deux courants passent-ils ensemble ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Une pile de 4,5 V et trois lampes différentes, à la file. Le voltmètre lit 0,8 V aux bornes de la première, 1,9 V aux bornes de la deuxième. Que lit-il aux bornes de la troisième ?",
+        attendu: 1.8,
+        unite: "V",
+        reussi: "Oui : 4,5 − 0,8 − 1,9 = 1,8 V. Et 0,8 + 1,9 + 1,8 = 4,5 V : bout à bout, les trois lampes font redescendre toute la tension de la pile.",
+        rate: "Les tensions des trois lampes, bout à bout, font celle de la pile. Combien reste-t-il des 4,5 V pour la troisième ?",
+        indices: {
+          "2.7": "0,8 + 1,9 = 2,7 V : c'est ce que prennent les deux premières ensemble. Il reste à l'ôter des 4,5 V de la pile.",
+          "4.5": "4,5 V, c'est la tension de la pile, aux bornes des trois lampes ensemble. La troisième n'en prend qu'une part.",
+          "1.5": "1,5 V chacune, c'est pour trois lampes pareilles. Celles-ci sont différentes : 4,5 − 0,8 − 1,9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Deux lampes pareilles, chacune sur son propre fil, entre les deux bornes d'une pile de 4,5 V : elles sont en dérivation. Quelle tension aux bornes de chacune ?",
+        reponses: [
+          { id: "a", texte: "4,5 V chacune : chaque lampe fait sa boucle avec la pile" },
+          { id: "b", texte: "2,25 V chacune : elles se partagent les 4,5 V" },
+          { id: "c", texte: "4,5 V pour la plus proche de la pile, moins pour l'autre" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Fais le tour d'une boucle : la pile, une lampe, retour à la pile. La lampe y est seule, elle a les 4,5 V. Pareil pour l'autre boucle. En dérivation, chaque lampe a toute la tension ; c'est le courant qui se partage.",
+          b: "Le partage, c'est pour des lampes à la file, sur une seule boucle. Ici, chaque lampe fait sa propre boucle avec la pile : la pile y fait monter 4,5 V, et une seule lampe les fait redescendre. 4,5 V chacune.",
+          c: "La tension ne s'use pas le long des fils : aux deux bouts d'un fil, le voltmètre lit 0 V. Chaque lampe est reliée aux deux bornes de la pile, la plus proche comme l'autre : 4,5 V chacune.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La loi des nœuds", texte: "Un carrefour de fils s'appelle un nœud. La somme des intensités qui arrivent égale celle des intensités qui repartent : 3 A arrivent, 1 A part d'un côté, 2 A de l'autre." },
+      { mot: "La loi des mailles", texte: "Une boucle du circuit s'appelle une maille. Sur une maille, la tension du générateur est la somme des tensions des récepteurs : trois lampes identiques en série sur 4,5 V, 1,5 V chacune." },
+      { mot: "Ce qui entre ressort", texte: "Les charges ne s'entassent dans aucun nœud et n'y naissent pas. Et ce que le générateur fait monter le long d'une maille, les récepteurs le font redescendre, ni plus ni moins." },
     ],
   },
 };

@@ -1,6 +1,7 @@
 /*
   ÎLE « LE CIRCUIT » — LES LIGNES DE LA CARTE
   Les étapes du primaire et du collège : leur résumé et leur pictogramme (voir MOULE.md, § 5).
+  Et, depuis le 14 décembre 2026, une de la seconde, à l'atelier du circuit (12).
 */
 export const RESUMES = {
   // Étape 1, « La boucle »
@@ -21,6 +22,8 @@ export const RESUMES = {
   circuit8: "Dans une petite ampoule à filament, un fil très fin brille, brûlant. Les fils qui lui amènent le courant restent froids. Pourtant c'est le même courant qui traverse toute la boucle. Pourquoi chauffe-t-il l'un et pas les autres ?",
   // Étape 9, « Le citron »
   circuit9: "Un citron, un clou, un fil de cuivre. Plante-les dans le fruit sans qu'ils se touchent, relie-les à un appareil de mesure : l'aiguille bouge. Cela marche-t-il encore avec deux clous identiques ?",
+  // Étape 12, « Ce qui entre ressort » (la seconde, 14 décembre 2026)
+  circuit12: "Un carrefour dans le circuit : 3 ampères arrivent par un fil, deux fils repartent, l'un emporte 1 ampère. Combien passe dans l'autre ? Puis fais le tour d'une boucle au voltmètre : les tensions des trois lampes, bout à bout, font-elles celle de la pile ?",
 };
 
 export const PICTOS = {
@@ -42,4 +45,6 @@ export const PICTOS = {
   circuit8: '<circle class="c" cx="12" cy="10" r="7.5"/><path class="t" d="M7.5 10.5l1.5-2.5 1.5 2.5 1.5-2.5 1.5 2.5 1.5-2.5 1.5 2.5"/><rect class="e" x="9.5" y="17.5" width="5" height="4" rx="1"/>',
   // Un citron et ses deux métaux plantés.
   circuit9: '<ellipse class="p" cx="12" cy="16" rx="10" ry="6"/><path class="t" d="M8 13V3M16 13V3"/>',
+  // Un nœud : un fil qui arrive et se sépare en deux, une flèche sur chacun.
+  circuit12: '<path class="t" d="M2 12h8M10 12l10-7M10 12l10 7"/><circle class="p" cx="10" cy="12" r="2.6"/><path class="t" d="M17 3.5l3 1.5-1.5 3M17 20.5l3-1.5-1.5-3"/>',
 };

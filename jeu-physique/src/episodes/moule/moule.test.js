@@ -18,8 +18,9 @@ describe("les étapes du moule", () => {
     // les huit des cartes du lot 5 : le repère, le hasard, le python.
     expect(FICHES_DU_LYCEE).toEqual(["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
-      "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(215);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour
+      "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12",
+      "circuit12"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(216);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -110,7 +111,7 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("chaud8").etape).toBe("chaud14");   // chaud9 à chaud13 sont du lycée, sans fiche ; chaud14, du collège, depuis le 14 décembre 2026
     expect(etapeSuivante("chaud14")).toBeNull();
     expect(etapeSuivante("circuit3").etape).toBe("circuit4");   // L'étincelle et Le rayon au collège, depuis le 10 décembre 2026
-    expect(etapeSuivante("circuit9")).toBeNull();  // circuit10 est du lycée
+    expect(etapeSuivante("circuit9").etape).toBe("circuit12");  // circuit10 et circuit11, du lycée, sans fiche ; circuit12, de seconde, se joue depuis le 14 décembre 2026
     expect(etapeSuivante("aimant5").etape).toBe("aimant6");
     expect(etapeSuivante("aimant8")).toBeNull();
     expect(etapeSuivante("rayon5").etape).toBe("rayon6");
