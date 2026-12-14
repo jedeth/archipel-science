@@ -155,3 +155,21 @@ fusions à résoudre) :
   mole (douzaine2 à 6 et 9).
 - Puis l'île de l'espace (« La maquette ») et les talons de seconde.
 - Les briefs de la matinée (`brief-*.md`) sont copiés dans le scratchpad de la séance.
+
+## Les deux parcours de 4e se jouent en entier (14/12, le soir)
+
+- `86f87e2` : compas7, compas8, compas9, plein7 et plein9, les cinq étapes des Formes qui
+  manquaient au parcours de maths de 4e (57 sur 57).
+- `83fabd2` : tableau3, rouille5, tambour1 et tambour6, les quatre qui manquaient au parcours de
+  physique-chimie de 4e (36 sur 36). Ce sont les premières fiches de trois îles (« Le grand
+  tableau », « La rouille et la pile », « Le tambour »), qui s'ouvrent sur la carte. Tout en
+  dessins, films et tableaux, sans atelier ; « à refaire » de rouille5 sans rien allumer.
+- Décision de Claude Code : les étapes du collège hors parcours (rouille1 à 4, compas11, plein8)
+  passent après celles du parcours de seconde ; elles ne manquent à aucun parcours.
+
+Question ouverte :
+
+- Dans les fiches anciennes (tri.js, des.js, aimant.js), des textes de dessin portent un
+  attribut `font-size` que le style du jeu écrase (13 points pour tous) : ces lettres, voulues
+  grandes, sortent petites. Les fiches neuves grossissent un texte par une mise à l'échelle
+  (`transform`). Corriger les anciennes, ou faire respecter `font-size` par le style ? — Jérôme.
