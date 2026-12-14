@@ -19,11 +19,13 @@
   6e. L'essai exige que chacune soit touchée par une étape du parcours, et qu'aucune étape ne soit
   du lycée.
 
-  CE QUE LA CARTE N'A PAS : les nombres décimaux, construits à partir des fractions décimales (la
-  notion « decimaux » n'est touchée que par deux étapes de seconde) ; la division euclidienne
-  comme notion principale d'une étape, avec les durées et les horaires ; la fraction-quotient (7/3,
-  le nombre qui, multiplié par 3, donne 7) ; les grands nombres entiers jusqu'aux milliards. À faire
-  naître, comme les manques de la 5e.
+  CE QUE LA CARTE N'AVAIT PAS : les nombres décimaux, construits à partir des fractions décimales
+  (la notion « decimaux » n'était touchée que par deux étapes de seconde) ; la division euclidienne
+  comme notion principale d'une étape, avec les durées ; la fraction-quotient (7/3, le nombre qui,
+  multiplié par 3, donne 7) ; les grands nombres entiers jusqu'aux milliards. Les quatre sont nées
+  le même matin, au bout de leur île : parts9 « Dix parts, cent parts », parts10 « Sept tiers »
+  (avec la notion neuve « fraction-quotient »), briques9 « Deux cents minutes », geants11 « Huit
+  milliards ».
 
   Logique pure : des listes, et c'est tout.
 */
@@ -34,13 +36,13 @@ export const SIXIEME_MATHS = {
   champ: "maths",
   notions: [
     // Nombres, calcul et résolution de problèmes
-    "partage-egal", "fraction-part", "fractions-egales", "comparer-fractions", "fraction-droite-graduee",
-    "fraction-d-une-quantite", "addition-fractions",
-    "multiplication", "multiples-diviseurs", "doublement",
+    "entiers", "decimaux", "partage-egal", "fraction-part", "fractions-egales", "comparer-fractions", "fraction-droite-graduee",
+    "fraction-d-une-quantite", "addition-fractions", "fraction-quotient",
+    "multiplication", "division-euclidienne", "multiples-diviseurs", "doublement",
     "nombre-inconnu", "regle-d-une-suite",
     "proportionnalite", "echelle", "pourcentage",
     // Grandeurs et mesures
-    "unites-longueur", "perimetre-aire", "nombre-pi", "volume-pave",
+    "unites-longueur", "duree", "perimetre-aire", "nombre-pi", "volume-pave",
     // Espace et géométrie
     "patron-cube-pave", "vues-d-un-solide", "cercle-report-longueur", "inegalite-triangulaire",
     "symetrie-axiale", "mediatrice", "angle", "bissectrice", "somme-angles-triangle",
@@ -52,7 +54,7 @@ export const SIXIEME_MATHS = {
     {
       titre: "Données et grands nombres",
       programme: "Organisation et gestion de données ; nombres : prélever une information dans un tableau ou un diagramme, construire un diagramme en barres ; lire, écrire et comparer les grands nombres entiers ; double, triple, moitié",
-      etapes: ["sondage1", "sondage5", "geants1"],
+      etapes: ["sondage1", "sondage5", "geants11", "geants1"],
       histoire: "Vers 250 av. J.-C., Archimède écrit L'Arénaire : il compte les grains de sable qu'il faudrait pour remplir l'univers, et en trouve moins de 10⁶³. Pour les écrire, il invente des noms de nombres bien au-delà de la myriade, 10 000.",
       refs: ["Le Petit Prince (le businessman qui compte cinq cent un millions d'étoiles)"],
     },
@@ -78,6 +80,13 @@ export const SIXIEME_MATHS = {
       refs: ["Shrek (l'Âne, qui sait bien que tout droit, c'est plus court)"],
     },
     {
+      titre: "Des fractions décimales aux décimaux",
+      programme: "Nombres et calcul : passer des fractions décimales aux nombres décimaux ; dixièmes, centièmes, millièmes ; repérer et comparer des décimaux ; multiplier et diviser par 10, 100, 1 000 ; arrondir à l'unité, au dixième, au centième",
+      etapes: ["parts9"],
+      histoire: "En 1585, Simon Stevin publie La Disme, un petit livre pour calculer avec les dixièmes et les centièmes aussi facilement qu'avec les entiers. Deux siècles plus tard, en 1795, la France adopte le mètre et ses unités de dix en dix.",
+      refs: ["Usain Bolt (le 100 m en 9,58 secondes, chronométré au centième)"],
+    },
+    {
       titre: "Barres, balances et motifs",
       programme: "Nombres et calcul : la pré-algèbre, des modèles pour raisonner sur un nombre inconnu (schémas en barres, balances) ; trouver l'instruction qui fait passer d'un terme au suivant dans une suite de nombres ou de motifs",
       etapes: ["balance1", "escaliers1"],
@@ -99,9 +108,9 @@ export const SIXIEME_MATHS = {
       refs: ["Pac-Man (le chemin dans le labyrinthe, case après case)"],
     },
     {
-      titre: "Multiples et diviseurs",
-      programme: "Nombres et calcul : multiples et diviseurs, les tables de multiplication ; les critères de divisibilité par 2, 5 et 10 ; la division euclidienne, quotient et reste ; les durées et les horaires",
-      etapes: ["briques1"],
+      titre: "Division, multiples et durées",
+      programme: "Nombres et calcul ; grandeurs et mesures : multiples et diviseurs, les tables de multiplication ; les critères de divisibilité par 2, 5 et 10 ; la division euclidienne, quotient et reste ; les durées, les horaires, les heures et les minutes",
+      etapes: ["briques1", "briques9"],
       histoire: "En 1582, le pape Grégoire XIII fixe la règle des années bissextiles : une année divisible par 4 l'est, sauf les années de siècle, sauf celles divisibles par 400. L'an 2000 l'était, 1900 non.",
       refs: ["Le Tour du monde en quatre-vingts jours (Phileas Fogg gagne un jour en voyageant vers l'est)"],
     },
@@ -111,6 +120,13 @@ export const SIXIEME_MATHS = {
       etapes: ["compas3", "compas2"],
       histoire: "En 1921, le psychiatre suisse Hermann Rorschach publie ses dix planches : des taches d'encre pressées dans une feuille pliée, symétriques de part et d'autre du pli.",
       refs: ["Spider-Man (le masque, symétrique de part et d'autre du nez)"],
+    },
+    {
+      titre: "La fraction, un quotient",
+      programme: "Nombres et calcul : la fraction-quotient, a/b est le nombre qui, multiplié par b, donne a ; une fraction peut être un entier, un décimal ou un nombre non décimal ; relier une fraction au résultat exact d'une division",
+      etapes: ["parts10"],
+      histoire: "En 1202, dans son Liber abaci, Léonard de Pise, dit Fibonacci, fait connaître en Europe la barre de fraction des savants du Maghreb : sept sur trois, le 7 posé au-dessus du 3.",
+      refs: ["One Piece (le butin, partagé à parts égales entre l'équipage)"],
     },
     {
       titre: "Proportionnalité, échelles et pourcentages",

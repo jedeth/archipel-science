@@ -21,6 +21,9 @@
   surLArdoise, la fonction ardoise de ce fichier étant celle des puissances) :
     geants10 « Les chiffres qui comptent » : arrondir, encadrer, les chiffres significatifs.
 
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins :
+    geants11 « Huit milliards »           : lire et écrire les grands nombres entiers.
+
   Le fil de l'île : multiplier encore et encore emmène très vite très loin. On le voit sur
   l'échiquier (on double), on apprend à l'écrire (le petit chiffre), on compte les zéros de
   10, puis on monte un escalier dont chaque marche multiplie par mille.
@@ -156,6 +159,23 @@ function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// ---- geants11 « Huit milliards » (15 décembre 2026, au matin : un manque du parcours de 6e) ----
+const LE_COMPTEUR = `<rect class="e" x="20" y="40" width="280" height="64" rx="8"/>
+      <text class="gras blanc" x="160" y="82" text-anchor="middle">8231456789</text>
+      <text class="petit doux" x="160" y="132" text-anchor="middle">habitants de la Terre, ce matin</text>`;
+// La droite des milliards, de 0 à 10 : la population de la Terre en 1800, en 1927, aujourd'hui.
+const LA_DROITE_DES_MILLIARDS = (() => {
+  const x0 = 20, pas = 28;
+  let traits = "";
+  for (let n = 0; n <= 10; n++) traits += `M${x0 + pas * n} 72V88`;
+  const nombres = [0, 2, 4, 6, 8, 10].map((n) => `<text class="petit" x="${x0 + pas * n}" y="108" text-anchor="middle">${n}</text>`).join("");
+  // Les dates de 1800 et de 1927, trop proches, s'écartent : l'une finit à gauche de son point, l'autre commence à droite.
+  const points = [[1, "1800", "end", -4], [2, "1927", "start", 4], [8.2, "2025", "middle", 0]].map(([v, an, ancre, decalage]) => `<circle class="p" cx="${(x0 + pas * v).toFixed(1)}" cy="80" r="6"/>` +
+    `<text class="petit rouge" x="${(x0 + pas * v + decalage).toFixed(1)}" y="58" text-anchor="${ancre}">${an}</text>`).join("");
+  return `<path class="t" d="M${x0} 80H${x0 + pas * 10}${traits}"/>${nombres}${points}
+      <text class="petit doux" x="160" y="134" text-anchor="middle">en milliards d'habitants</text>`;
+})();
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1061,6 +1081,117 @@ export const ETAPES = {
       { mot: "Un chiffre significatif", texte: "Tout chiffre écrit à partir du premier qui n'est pas zéro : 0,0734 en a trois, 2,50 aussi." },
       { mot: "Arrondir", texte: "Garder le nombre le plus proche avec moins de chiffres : π ≈ 3,14 à trois chiffres." },
       { mot: "Encadrer", texte: "Donner deux bornes au même pas : 3,14 ≤ π < 3,15 encadre π au centième." },
+    ],
+  },
+  geants11: {
+    accroche: [
+      "Sur un site, le compteur de la population mondiale affiche 8231456789.",
+      "Pas un espace entre les chiffres.",
+      "Combien d'habitants y a-t-il sur Terre ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 150],
+      alt: "Un compteur noir aux chiffres blancs : 8231456789, sans espace. Dessous : habitants de la Terre, ce matin.",
+      svg: LE_COMPTEUR,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Huit cent vingt-trois millions, et des poussières" },
+        { id: "b", texte: "Huit milliards deux cent trente et un millions…" },
+        { id: "c", texte: "Quatre-vingt-deux milliards, et des poussières" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Tu as coupé depuis la gauche. On coupe par trois en partant de la droite : 8 231 456 789. Le 8, tout seul à gauche, compte des milliards : huit milliards deux cent trente et un millions…",
+        b: "Gagné. Par trois depuis la droite : 789 unités, 456 milliers, 231 millions, et 8 milliards. Environ huit milliards d'habitants.",
+        c: "Il y a dix chiffres. Coupés par trois depuis la droite, le premier groupe n'en a qu'un : 8 231 456 789. Huit milliards, pas quatre-vingt-deux.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Couper par trois",
+        figure: {
+          type: "tableau",
+          entetes: ["milliards", "millions", "milliers", "unités"],
+          lignes: [["8", "231", "456", "789"]],
+          surligner: [[0, 0]],
+          alt: "Un tableau des classes. Le nombre du compteur : 8 milliards, 231 millions, 456 milliers, 789 unités.",
+        },
+        texte: "On coupe les chiffres par trois, en partant de la droite : unités, milliers, millions, milliards. Le compteur dit 8 231 456 789 : huit milliards deux cent trente et un millions, et des poussières. La France : 68 600 000, soixante-huit millions six cent mille.",
+      },
+      {
+        bouton: "Comparer en barres",
+        figure: {
+          type: "barres",
+          barres: [{ nom: "la Terre", valeur: 8.2, classe: "p" }, { nom: "l'Inde", valeur: 1.46, classe: "jaune" }, { nom: "la Chine", valeur: 1.42, classe: "jaune" }, { nom: "la France", valeur: 0.069, classe: "rouge" }],
+          alt: "Quatre barres, en milliards d'habitants : la Terre 8,2 ; l'Inde 1,46 ; la Chine 1,42 ; la France 0,069, une barre presque invisible.",
+        },
+        texte: "Toutes les barres à la même échelle, en milliards. L'Inde et la Chine dépassent chacune le milliard. La France, 0,069 milliard, tient à peine : il en faudrait environ 120 pour peupler la Terre.",
+      },
+      {
+        bouton: "Placer sur la droite",
+        figure: {
+          type: "dessin",
+          vue: [320, 150],
+          alt: "Une droite graduée de 0 à 10 milliards. Trois points : 1 milliard en 1800, 2 milliards en 1927, 8,2 milliards en 2025.",
+          svg: LA_DROITE_DES_MILLIARDS,
+        },
+        texte: "De milliard en milliard, la population de la Terre tombe juste après 8 : 8,2 milliards en 2025. Vers 1800, elle venait d'atteindre son premier milliard ; le deuxième a demandé plus d'un siècle, jusqu'en 1927.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice : combien de chiffres son écran montre-t-il au plus ? Tape 999 999 999 + 1 : que se passe-t-il ? Puis lis à voix haute le nombre d'habitants de ta ville, de ton pays, de la Terre, en coupant par trois depuis la droite.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Comment se lit 2 050 000 000 ?",
+        reponses: [
+          { id: "a", texte: "Deux millions cinquante mille" },
+          { id: "b", texte: "Deux milliards cinquante millions" },
+          { id: "c", texte: "Deux cent cinq millions" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Compte les groupes de trois depuis la droite : 000 unités, 000 milliers, 050 millions, et 2 milliards. Deux milliards cinquante millions.",
+          b: "Oui. 2 | 050 | 000 | 000 : deux milliards, cinquante millions, zéro millier, zéro unité.",
+          c: "Il y a dix chiffres, pas neuf : le 2 est seul dans la classe des milliards. Deux milliards cinquante millions.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "La Terre compte environ 8 200 millions d'habitants, la France 68 millions. Combien de fois plus d'habitants sur Terre qu'en France ? Arrondis à l'unité.",
+        attendu: 121,
+        tolerance: 0.5,
+        unite: "fois",
+        reussi: "Oui : 8 200 ÷ 68 ≈ 120,6, soit 121 fois plus. La Terre compte environ cent vingt France.",
+        rate: "Divise le plus grand nombre de millions par le plus petit, puis arrondis à l'unité.",
+        indices: {
+          "120": "Presque : 8 200 ÷ 68 ≈ 120,6. Au-delà de la demie, on arrondit à l'unité du dessus : 121.",
+          "0.008": "Tu as divisé dans l'autre sens : c'est le grand nombre qu'on divise par le petit.",
+          "1206": "Un zéro de trop : 8 200 ÷ 68 ≈ 120,6.",
+          "12": "Il manque un zéro : 8 200 ÷ 68 ≈ 120,6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un milliard, c'est combien de millions ?",
+        reponses: [
+          { id: "a", texte: "100 millions" },
+          { id: "b", texte: "1 000 millions" },
+          { id: "c", texte: "1 000 000 de millions" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. 1 000 000 000 a trois zéros de plus que 1 000 000 : trois zéros de plus, c'est mille fois plus. Un milliard, c'est mille millions.",
+          b: "Oui. Un milliard, 1 000 000 000, c'est mille millions. Chaque classe vaut mille fois la précédente.",
+          c: "Un million de millions, c'est mille milliards : on l'appelle un billion. Un milliard n'est que mille millions.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les classes", texte: "Des groupes de trois chiffres, depuis la droite : unités, milliers, millions, milliards. Chaque classe vaut mille fois la précédente." },
+      { mot: "Un milliard", texte: "1 000 000 000 : mille millions. Il s'écrit avec neuf zéros." },
+      { mot: "Le billion", texte: "En français, un billion vaut mille milliards. L'anglais billion, lui, ne vaut qu'un milliard : attention aux traductions." },
     ],
   },
 };

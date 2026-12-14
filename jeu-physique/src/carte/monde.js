@@ -237,7 +237,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("parts"),
-    chemin: "*dd*dd*DD*DD*GG*GG*gg*",
+    chemin: "*dd*dd*DD*DD*GG*GG*gg*GG*DGD*",
     traverses: [
       { depuis: "parts8", pas: "gg" },    // la dernière part rejoint la première
     ],
@@ -299,7 +299,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("briques"),
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*Ggg*",
     traverses: [
       { depuis: "briques8", pas: "g" },   // vers le pied de la tour
     ],
@@ -325,7 +325,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("geants"),
-    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*gg*dd*",
+    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*gg*dd*Dd*",
     sol: "herbe",
     graine: 59,
     arbres: ["conifere", "arbre", "rocher"],

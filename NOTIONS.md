@@ -165,6 +165,13 @@ Bordeaux que la carte n'avait pas. Trois notions neuves en physique (C4) : `ecli
 `sources-objets-diffusants` (optique). Leurs étapes : `ciel13` « L'ombre de la Lune », `pousser12` « Sans toucher »
 et `rayon15` « Voir dans le noir », chacune au bout de son île. La carte compte **956 notions**.
 
+Note du 15 décembre 2026, au matin : le parcours de 6e en maths (programme du cycle 3 de 2025) trouve quatre
+notions sans étape à leur niveau. Trois existaient déjà, `decimaux`, `division-euclidienne` et `entiers`, touchées
+seulement de loin (par des étapes de seconde, ou en notion secondaire) ; une est neuve, `fraction-quotient` (C3,
+nombres : a/b, le nombre qui, multiplié par b, donne a). Leurs étapes : `parts9` « Dix parts, cent parts »,
+`parts10` « Sept tiers », `briques9` « Deux cents minutes » et `geants11` « Huit milliards », chacune au bout de
+son île. La carte compte **957 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

@@ -32,7 +32,7 @@ export const SORTES = ["objet", "operation", "loi", "instrument"];
 export const PAR_SORTE = {
   objet: [
     // ---- Maths : les nombres
-    "entiers", "decimaux", "fraction-part", "fractions-egales", "nombres-negatifs",
+    "entiers", "decimaux", "fraction-part", "fractions-egales", "fraction-quotient", "nombres-negatifs",
     "oppose-distance-zero", "notation-puissance", "puissances-de-dix", "ordres-de-grandeur",
     "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "triangle-3-4-5", "carres-parfaits",
     "racine-carree", "nombres-reels", "ensembles-de-nombres", "intervalles", "valeur-absolue",

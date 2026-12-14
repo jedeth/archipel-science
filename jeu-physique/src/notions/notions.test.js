@@ -41,7 +41,7 @@ describe("la carte des notions", () => {
     const fantomes = Object.keys(ETAPES).filter((e) => !etapesDuJeu.includes(e));
     expect(manquantes).toEqual([]);
     expect(fantomes).toEqual([]);
-    expect(etapesDuJeu.length).toBe(570);   // 570 avec ciel13, pousser12 et rayon15, la physique de 5e ; 567 avec compas14 à compas16 ; 564 avec chaud15 (14 décembre 2026, la nuit) ; 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde en maths le 11, les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14 (geants9, des12, compas13), puis tri12, ciel12 et chaud14 le même jour, puis les six de « La maquette » le même jour, puis les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(etapesDuJeu.length).toBe(574);   // 574 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 570 avec ciel13, pousser12 et rayon15, la physique de 5e ; 567 avec compas14 à compas16 ; 564 avec chaud15 (14 décembre 2026, la nuit) ; 374 le 4 décembre 2026, treize îles de plus le 6, les 21 étapes de la seconde en maths le 11, les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14 (geants9, des12, compas13), puis tri12, ciel12 et chaud14 le même jour, puis les six de « La maquette » le même jour, puis les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
   });
 
   it("déclare les notions de chaque étape de l'ébauche encore dans la brume, et d'aucune autre", () => {
@@ -132,7 +132,7 @@ describe("les talons", () => {
     // (chute12, circuit14, tri13, carbone12) : 60 en physique, 36 en chimie, 146 en tout.
     expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([50, 60, 35]);   // 35 en chimie depuis tri14, le même jour
     expect(LISTE.filter((n) => n.talon === true)).toHaveLength(145);
-    expect(LISTE.filter((n) => n.talon === false)).toHaveLength(820);   // 820 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 817 avec les trois de la géométrie de 5e ; 813 avec corps-pur-melange, qui n'est plus un talon (14 décembre 2026) ; 814 avec effet-de-serre, notion neuve la nuit même ; 817 avec parallelogramme, angles-paralleles et hauteurs-triangle
+    expect(LISTE.filter((n) => n.talon === false)).toHaveLength(821);   // 821 avec fraction-quotient (15 décembre 2026) ; 820 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 817 avec les trois de la géométrie de 5e ; 813 avec corps-pur-melange, qui n'est plus un talon (14 décembre 2026) ; 814 avec effet-de-serre, notion neuve la nuit même ; 817 avec parallelogramme, angles-paralleles et hauteurs-triangle
     expect(notion("tests-chimiques")).toMatchObject({ talon: false, discipline: "chimie", cycle: "C4" });
     expect(notion("incertitude-type")).toMatchObject({ talon: true, discipline: "physique", cycle: "1re", sorte: "objet" });
     expect(notion("isoler-une-variable")).toMatchObject({ talon: false, discipline: "maths", cycle: "2de", sorte: "operation" });   // un talon jusqu'au 14 décembre 2026 (balance10)

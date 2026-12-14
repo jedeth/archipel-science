@@ -32,7 +32,7 @@ const MATHS = {
     fais: ["mini", "Un petit jeu nouveau, le coupe-pizza. Les séries de calcul viennent ensuite, dans algebre."],
     etapes: [["La dernière part", "partager en parts égales, nommer une part", "P"], ["Deux pizzas, la même faim", "les fractions égales", "P"], ["Le plus gros morceau", "comparer deux fractions", "P"],
       ["Entre zéro et un", "placer une fraction sur une droite graduée", "P"], ["Trois quarts de la classe", "prendre une fraction d'une quantité", "P"], ["Les restes du frigo", "additionner avec des dénominateurs différents", "C"],
-      ["La moitié du tiers", "multiplier deux fractions", "C"], ["Combien de verres dans la bouteille ?", "diviser par une fraction", "C"]],
+      ["La moitié du tiers", "multiplier deux fractions", "C"], ["Combien de verres dans la bouteille ?", "diviser par une fraction", "C"], ["Dix parts, cent parts", "les nombres décimaux", "C"], ["Sept tiers", "la fraction-quotient", "C"]],
     cartes: [
       { t: "Deux pizzas, la même faim", c: "Reconnaître deux fractions égales",
         f: F.part(58, 88, 42, 2, 1) + F.part(160, 88, 42, 4, 2) + F.part(262, 88, 42, 8, 4) + T(109, 96, "=") + T(211, 96, "=") + T(58, 168, "1/2") + T(160, 168, "2/4") + T(262, 168, "4/8"),
@@ -91,7 +91,7 @@ const MATHS = {
     jeu: "Un établi. On reçoit des carrés de chocolat et on cherche tous les rectangles possibles. Certains nombres n'en acceptent qu'un seul. Ce sont les têtus.",
     fais: ["atelier", "Un atelier comme ceux du ressort : des objets à ranger, une question, une réponse à découvrir."],
     etapes: [["Les tablettes de chocolat", "multiples et diviseurs", "P"], ["Les nombres têtus", "les nombres premiers", "P"], ["La passoire", "le crible d'Ératosthène", "P"], ["Coup d'œil", "les critères de divisibilité", "P"],
-      ["Casser jusqu'au bout", "décomposer en facteurs premiers", "C"], ["Le plus grand carreau", "le plus grand diviseur commun", "C"], ["Les deux phares", "le plus petit multiple commun", "C"], ["Jamais deux sans trois", "pair, impair, premières démonstrations", "C"]],
+      ["Casser jusqu'au bout", "décomposer en facteurs premiers", "C"], ["Le plus grand carreau", "le plus grand diviseur commun", "C"], ["Les deux phares", "le plus petit multiple commun", "C"], ["Jamais deux sans trois", "pair, impair, premières démonstrations", "C"], ["Deux cents minutes", "la division euclidienne et les durées", "C"]],
     cartes: [
       { t: "Les nombres têtus", c: "Reconnaître un nombre premier",
         f: F.car(24, 24, 4, 3, 28, "f") + F.car(24, 140, 7, 1, 28, "o") + T(224, 74, "12 = 3 × 4") + T(266, 160, "7 = 1 × 7", "s"),
@@ -110,7 +110,7 @@ const MATHS = {
     etapes: [["L'échiquier du roi", "doubler encore et encore", "P"], ["Le petit chiffre en l'air", "la notation puissance", "P"], ["Compter les zéros", "les puissances de dix", "P"], ["Le voyage du zoom", "les ordres de grandeur", "P"],
       ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"],
       ["Du nano au giga", "les préfixes de nano à giga", "C"],
-      ["Les chiffres qui comptent", "arrondir, encadrer, les chiffres significatifs", "L"]],
+      ["Les chiffres qui comptent", "arrondir, encadrer, les chiffres significatifs", "L"], ["Huit milliards", "les grands nombres entiers", "C"]],
     cartes: [
       { t: "L'échiquier du roi", c: "Mesurer la force d'un doublement",
         f: F.cases(16, 40, 5, 50, 50, (i) => i % 2 ? "g" : "w") + [1, 2, 4, 8, 16].map((n, i) => T(41 + 50 * i, 73, n)).join("") + T(290, 72, "…") + T(160, 150, "case 64 : 2⁶³", "G"),

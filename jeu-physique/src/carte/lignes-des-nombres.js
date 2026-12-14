@@ -72,6 +72,19 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "Combien de verres dans la bouteille ?",
         resume: "Une bouteille de deux litres, des verres d'un quart de litre. Combien de verres peux-tu remplir ? Verse, compte, puis cherche le calcul qui donne ce nombre d'un seul coup."
+      },
+      {
+        // Les deux suivantes, le 15 décembre 2026 au matin : deux manques du parcours de 6e.
+        id: "parts9",
+        numero: "Étape 9",
+        titre: "Dix parts, cent parts",
+        resume: "Léo a mangé 3 carrés d'une tablette de 10, soit 0,3 de la tablette. Zoé a colorié 25 cases d'une grille de 100, soit 0,25 de la grille. 25 est plus grand que 3 : Zoé en a-t-elle donc plus ?"
+      },
+      {
+        id: "parts10",
+        numero: "Étape 10",
+        titre: "Sept tiers",
+        resume: "Sept galettes pour trois enfants, à partager équitablement, sans miettes. Chacun en aura deux, et il en restera une. Mais combien de galettes chacun, en tout ? Un nombre qui ne tombe pas juste reste un nombre."
       }
     ],
   },
@@ -246,6 +259,13 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 8",
         titre: "Jamais deux sans trois",
         resume: "Deux nombres impairs ajoutés donnent-ils toujours un nombre pair ? Trois nombres qui se suivent cachent-ils toujours un multiple de 3 ? Essayer cent fois ne prouve rien : cherche une raison qui marche à tous les coups."
+      },
+      {
+        // Ajoutée le 15 décembre 2026 au matin : un manque du parcours de 6e.
+        id: "briques9",
+        numero: "Étape 9",
+        titre: "Deux cents minutes",
+        resume: "Le film dure 200 minutes et commence à 20 h 45. Finira-t-il avant minuit ? 200 minutes, est-ce 2 heures, 3 heures, ou autre chose ? Une division, avec son reste, donne la réponse."
       }
     ],
   },
@@ -314,6 +334,13 @@ export const LIGNES_DES_NOMBRES = [
         numero: "Étape 10",
         titre: "Les chiffres qui comptent",
         resume: "Ta calculatrice écrit π = 3,141592654. Archimède, lui, n'était sûr que de 3,14. Combien de chiffres garder d'un nombre, d'une mesure, d'un résultat ? Arrondis, encadre, et compte les chiffres qui disent vraiment quelque chose.",
+      },
+      {
+        // Ajoutée le 15 décembre 2026 au matin : un manque du parcours de 6e.
+        id: "geants11",
+        numero: "Étape 11",
+        titre: "Huit milliards",
+        resume: "Le compteur de la population mondiale affiche 8231456789, sans un espace. Huit cents millions ? Huit milliards ? Quatre-vingts milliards ? Avant de lire un grand nombre, il faut savoir où couper."
       }
     ],
   },

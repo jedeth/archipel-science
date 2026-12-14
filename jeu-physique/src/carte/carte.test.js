@@ -123,7 +123,7 @@ describe("le monde du jeu", () => {
     // Puis, le 14 décembre 2026, trois étapes neuves de 4e au bout de trois îles : geants9, des12, compas13 ;
     // et trois étapes neuves du collège au bout de trois autres îles : tri12, ciel12, chaud14.
     // Puis, le même jour, les six de l'île neuve « La maquette » (l'espace), dans l'archipel des Formes.
-    expect(tous).toHaveLength(570);   // 570 avec ciel13, pousser12 et rayon15, la physique de 5e ; 567 avec compas14 à compas16, la géométrie de 5e ; 564 avec chaud15, l'effet de serre (14 décembre 2026, la nuit) ; et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(tous).toHaveLength(574);   // 574 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 570 avec ciel13, pousser12 et rayon15, la physique de 5e ; 567 avec compas14 à compas16, la géométrie de 5e ; 564 avec chaud15, l'effet de serre (14 décembre 2026, la nuit) ; et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -237,7 +237,7 @@ describe("les régions de la carte", () => {
     expect(Object.keys(placerLeMonde("portrait").stations)).toHaveLength(68);
     const nombres = placerLeMonde("portrait", "nombres");
     expect(nombres.iles.map((ile) => ile.cle)).toEqual(ilesDeLaRegion("nombres").map((ile) => ile.cle));
-    expect(Object.keys(nombres.stations)).toHaveLength(53);   // 47, puis quatre étapes de seconde le 11 décembre 2026, puis geants9 le 14, puis geants10 le même jour
+    expect(Object.keys(nombres.stations)).toHaveLength(57);   // 57 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 47, puis quatre étapes de seconde le 11 décembre 2026, puis geants9 le 14, puis geants10 le même jour
     expect("ep1" in nombres.stations).toBe(false);
     const formes = placerLeMonde("portrait", "formes");
     expect(formes.iles.map((ile) => ile.cle)).toEqual(["compas", "plein", "tresor", "maquette"]);
@@ -283,10 +283,10 @@ describe("l'archipel « Les Nombres »", () => {
   const pgcd = (a, b) => (b === 0 ? a : pgcd(b, a % b));
   const ppcm = (a, b) => (a * b) / pgcd(a, b);
 
-  it("six îles, cinquante-trois étapes, chaque île porte le nom de sa ligne", () => {
+  it("six îles, cinquante-sept étapes, chaque île porte le nom de sa ligne", () => {
     // 47 étapes, puis quatre de la seconde le 11 décembre 2026 : zero8, zero9, recette9, racine9.
     // Puis une de 4e le 14 décembre 2026, au bout de « Géants et minuscules » : geants9 ; et une de seconde le même jour : geants10.
-    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([8, 9, 9, 8, 10, 9]);
+    expect(LIGNES_DES_NOMBRES.map((ligne) => ligne.episodes.length)).toEqual([10, 9, 9, 9, 11, 9]);   // et parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026)
     for (const ligne of LIGNES_DES_NOMBRES) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);

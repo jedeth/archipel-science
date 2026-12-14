@@ -69,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Neuf parcours, quatre-vingt-dix-sept chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e, 12 en 6e), chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(97);
+    // Neuf parcours, quatre-vingt-dix-neuf chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e, 14 en 6e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(99);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -311,17 +311,17 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
   // Le programme du cycle 3 de 2025 (BO n° 16 du 17 avril 2025), partagé selon l'exemple de progression de
   // l'académie de Bordeaux. Aucune étape du lycée : la 6e reprend le cycle 2 et finit le cycle 3, avec
   // quelques notions du cycle 4 que le programme de 2025 avance en 6e.
-  it("la 6e en maths : douze chapitres, trente et une étapes sur treize îles, aucune du lycée", () => {
+  it("la 6e en maths : quatorze chapitres, trente-cinq étapes sur treize îles, aucune du lycée", () => {
     expect(SIXIEME_MATHS.classe).toBe("6e");
-    expect(SIXIEME_MATHS.chapitres).toHaveLength(12);
+    expect(SIXIEME_MATHS.chapitres).toHaveLength(14);
     const etapes = etapesDuParcours(SIXIEME_MATHS);
-    expect(etapes).toHaveLength(31);
+    expect(etapes).toHaveLength(35);   // 31, puis parts9, parts10, briques9 et geants11, nées le même matin
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(13);
     expect(notionsNonCouvertes(SIXIEME_MATHS)).toEqual([]);
     expect(trousDuParcours(SIXIEME_MATHS)).toEqual([]);
     for (const etape of etapes) expect(["C2", "C3", "C4"], etape).toContain(classeDeLEtape(etape));
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(SIXIEME_MATHS)).toHaveLength(35);
+    expect(notionsPromises(SIXIEME_MATHS)).toHaveLength(40);   // 35, puis entiers, decimaux, fraction-quotient, division-euclidienne, duree
     for (const n of notionsPromises(SIXIEME_MATHS)) expect(["C2", "C3", "C4"], n.cle).toContain(n.cycle);
     // Ce que le programme de 2025 retire de la 6e n'y est pas : le coefficient, les formules d'aire du triangle et du disque.
     for (const etape of ["recette2", "plein2", "plein4", "plein6"]) expect(etapes, etape).not.toContain(etape);

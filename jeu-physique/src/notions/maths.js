@@ -25,6 +25,8 @@ export const MATHS = [
   ["comparer-fractions", "Comparer deux fractions", "nombres", "C3", ["fractions-egales"]],
   ["fraction-droite-graduee", "Placer une fraction sur une droite graduée", "nombres", "C3", ["fraction-part"]],
   ["fraction-d-une-quantite", "Prendre une fraction d'une quantité", "nombres", "C3", ["fraction-part", "multiplication"]],
+  ["fraction-quotient", "La fraction-quotient : 7/3, le nombre qui, multiplié par 3, donne 7", "nombres", "C3", ["fraction-part", "division-euclidienne"]],
+  //   objet · cycle 3, 6e (programme de 2025). Ajoutée le 15/12/2026 avec son étape (parts10).
   ["addition-fractions", "Additionner des fractions de dénominateurs différents", "nombres", "C4", ["fractions-egales"]],
   ["multiplication-fractions", "Multiplier deux fractions", "nombres", "C4", ["fraction-d-une-quantite"]],
   ["division-fractions", "Diviser par une fraction, c'est multiplier par son inverse", "nombres", "C4", ["multiplication-fractions"]],

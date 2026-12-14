@@ -32,6 +32,10 @@ export const PICTOS_DES_NOMBRES = {
   parts7: '<circle class="c" cx="12" cy="12" r="9.5"/><path class="p" d="M12 12V2.5a9.5 9.5 0 0 1 8.23 14.25Z"/><path class="t" d="M12 12 21.6 6.5"/>',
   // Combien de verres dans la bouteille ? : une bouteille et un verre.
   parts8: '<path class="p" d="M4.5 22V11.5q0-2 1.5-3.5V4.5h3V8q1.5 1.5 1.5 3.5V22Z"/><rect class="e" x="5.5" y="1.5" width="4" height="3" rx=".7"/><path class="c" d="M14 12.5h7.5l-1 9.5h-5.5Z"/><path class="t" d="M14.6 17h6.4"/>',
+  // Une grille de cent cases, trois colonnes coloriées.
+  parts9: '<rect class="c" x="3" y="3" width="18" height="18"/><rect class="p" x="3" y="3" width="5.4" height="18"/><path class="t" d="M8.4 3v18M13.8 3v18M3 8.4h18M3 13.8h18"/>',
+  // Une droite graduée de 0 à 3, un point entre 2 et 3.
+  parts10: '<path class="t" d="M2 14h20M2 11v6M8.7 11v6M15.3 11v6M22 11v6"/><circle class="p" cx="17.5" cy="14" r="2.5"/><path class="t" d="M17.5 4v6"/>',
   // ---- sous zéro ----
   // Le parking du sous-sol : le niveau de la rue, et une voiture garée en dessous.
   zero1: '<path class="t" d="M1.5 7.5h21M22.5 7.5l-4 4"/><path class="p" d="M3 20v-3.5l2.5-.5 2-3.5h6l2.5 3.5 2.5.5V20Z"/><circle class="c" cx="7" cy="20" r="2"/><circle class="c" cx="15" cy="20" r="2"/>',
@@ -81,6 +85,8 @@ export const PICTOS_DES_NOMBRES = {
   briques7: '<path class="p" d="M3 21.5 4.3 10h3.4L9 21.5Z"/><rect class="c" x="4" y="6" width="4" height="4"/><path class="p" d="M14 21.5 15.3 10h3.4L20 21.5Z"/><rect class="c" x="15" y="6" width="4" height="4"/><path class="t" d="M4 6l2-2.5 2 2.5M15 6l2-2.5 2 2.5M10 5.5l2-1M10 8h2.2M10 10.5l2 1"/>',
   // Jamais deux sans trois : des jetons rangés par deux, et un jeton tout seul.
   briques8: '<circle class="p" cx="4" cy="7.5" r="2.5"/><circle class="p" cx="4" cy="16.5" r="2.5"/><circle class="p" cx="10.5" cy="7.5" r="2.5"/><circle class="p" cx="10.5" cy="16.5" r="2.5"/><circle class="p" cx="17" cy="7.5" r="2.5"/><circle class="p" cx="17" cy="16.5" r="2.5"/><circle class="e" cx="21.5" cy="12" r="1.9"/>',
+  // Une horloge : 3 h 20.
+  briques9: '<circle class="c" cx="12" cy="12" r="10"/><path class="t" d="M12 12V5M12 12l5.5 3"/><circle class="p" cx="12" cy="12" r="1.8"/>',
   // ---- géants et minuscules ----
   // L'échiquier du roi : un coin d'échiquier, et des grains qui doublent de case en case.
   geants1: '<rect class="c" x="3" y="3" width="18" height="18"/><path class="p" d="M3 3h6v6H3ZM15 3h6v6h-6ZM9 9h6v6H9ZM3 15h6v6H3ZM15 15h6v6h-6Z"/><circle class="e" cx="12" cy="6" r="1"/><circle class="e" cx="4.8" cy="12" r="1"/><circle class="e" cx="7.2" cy="12" r="1"/><circle class="e" cx="16.8" cy="10.8" r=".9"/><circle class="e" cx="19.2" cy="10.8" r=".9"/><circle class="e" cx="16.8" cy="13.2" r=".9"/><circle class="e" cx="19.2" cy="13.2" r=".9"/>',
@@ -102,6 +108,8 @@ export const PICTOS_DES_NOMBRES = {
   geants9: '<circle class="c" cx="12" cy="12" r="10"/><circle class="t" cx="12" cy="12" r="8"/><rect class="p" x="4.5" y="7.8" width="10.5" height="4.6" rx="2.3"/><circle class="e" cx="15.6" cy="15.8" r="1.8"/><path class="t" d="M15.6 12.6v1.2M15.6 17.8V19M12.4 15.8h1.2M17.6 15.8h1.2"/>',
   // Trois cases de chiffres : deux comptent, la troisième non. (14 décembre 2026)
   geants10: '<rect class="p" x="1.5" y="7" width="6" height="9" rx="1"/><rect class="p" x="9" y="7" width="6" height="9" rx="1"/><rect class="c" x="16.5" y="7" width="6" height="9" rx="1"/><path class="t" d="M1.5 20h21"/>',
+  // Quatre blocs de chiffres, le premier en couleur.
+  geants11: '<rect class="p" x="1" y="8" width="4.5" height="8" rx="1"/><rect class="c" x="7" y="8" width="4.5" height="8" rx="1"/><rect class="c" x="13" y="8" width="4.5" height="8" rx="1"/><rect class="c" x="19" y="8" width="4" height="8" rx="1"/>',
   // ---- le côté du carré ----
   // La corde à treize nœuds : une corde tendue en triangle, ses nœuds.
   racine1: '<path class="t" d="M4 19h16L4 7Z"/><circle class="e" cx="4" cy="19" r="1.3"/><circle class="e" cx="8" cy="19" r="1.3"/><circle class="e" cx="12" cy="19" r="1.3"/><circle class="e" cx="16" cy="19" r="1.3"/><circle class="e" cx="20" cy="19" r="1.3"/><circle class="e" cx="4" cy="15" r="1.3"/><circle class="e" cx="4" cy="11" r="1.3"/><circle class="e" cx="4" cy="7" r="1.3"/><circle class="e" cx="7.2" cy="9.4" r="1.3"/><circle class="e" cx="10.4" cy="11.8" r="1.3"/><circle class="e" cx="13.6" cy="14.2" r="1.3"/><circle class="e" cx="16.8" cy="16.6" r="1.3"/>',

@@ -95,6 +95,8 @@ export const ETAPES = {
   parts6: ["addition-fractions"],
   parts7: ["multiplication-fractions"],
   parts8: ["division-fractions"],
+  parts9: ["decimaux", "fractions-egales"],   // le 15 décembre 2026 (la 6e)
+  parts10: ["fraction-quotient", "division-euclidienne"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Sous zéro
   zero1: ["nombres-negatifs"],
@@ -127,6 +129,7 @@ export const ETAPES = {
   briques6: ["pgcd"],
   briques7: ["ppcm"],
   briques8: ["parite-demonstration", "implication-reciproque"],
+  briques9: ["division-euclidienne", "duree"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Géants et minuscules
   geants1: ["doublement"],
@@ -139,6 +142,7 @@ export const ETAPES = {
   geants8: ["estimation"],
   geants9: ["prefixes-unites", "puissances-de-dix", "exposants-negatifs"],   // ajoutée le 14 décembre 2026 (la 4e)
   geants10: ["arrondir-chiffres-significatifs", "ecriture-scientifique", "estimation"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  geants11: ["entiers", "multiplication"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Le côté du carré
   racine1: ["triangle-3-4-5"],
