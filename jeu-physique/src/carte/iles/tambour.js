@@ -20,6 +20,8 @@ export const RESUMES = {
   tambour5: "Un piano et une flûte jouent le même la, 440 hertz. Même hauteur, et pourtant tu les reconnais les yeux fermés. Sur l'écran, les deux vagues n'ont pas la même forme. D'où vient la différence, et que montre le spectre de chaque son ?",
   // Étape 7, « Ce que l'oreille n'entend pas » (jouable le 14 décembre 2026)
   tambour7: "L'oreille entend de 20 à 20 000 hertz, et ce plafond baisse avec l'âge : les adultes n'entendent plus le sifflement aigu que tu entends encore. Le chien monte à 45 000, la chauve-souris crie à 100 000. Qu'est-ce qu'un ultrason, et à quoi sert-il ?",
+  // Étape 8, « Trois courts, trois longs » (collège, 15 décembre 2026, au matin : la 6e)
+  tambour8: "Un bateau en panne, la nuit, sans téléphone : une lampe, une corne de brume, une radio. Trois éclairs courts, trois longs, trois courts : SOS. Un message peut-il voyager en lumière, en son, en courant ?",
 };
 
 export const PICTOS = {
@@ -37,4 +39,6 @@ export const PICTOS = {
   tambour5: '<path class="t" d="M2 21h20"/><rect class="p" x="4" y="5" width="2.5" height="16"/><rect class="p" x="9" y="10" width="2.5" height="11"/><rect class="p" x="14" y="13" width="2.5" height="8"/><rect class="p" x="19" y="16" width="2.5" height="5"/>',
   // Une vague très serrée, barrée : trop aiguë pour l'oreille.
   tambour7: '<path class="t" d="M1 12c.8-3 1.7-3 2.5 0s1.7 3 2.5 0 1.7-3 2.5 0 1.7 3 2.5 0 1.7-3 2.5 0 1.7 3 2.5 0 1.7-3 2.5 0 1.7 3 2.5 0"/><path class="t" d="M4 21L20 3"/>',
+  // Une lampe, et SOS en points et en traits.
+  tambour8: '<path class="p" d="M2 9h5l3-3v12l-3-3H2Z"/><circle class="e" cx="13" cy="12" r="1.2"/><circle class="e" cx="16" cy="12" r="1.2"/><circle class="e" cx="19" cy="12" r="1.2"/><path class="t" d="M12 17h3M17 17h3M12 7h3M17 7h3"/>',
 };

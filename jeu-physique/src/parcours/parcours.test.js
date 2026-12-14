@@ -69,8 +69,8 @@ describe("les parcours", () => {
       expect(chapitre.refs.length, chapitre.titre).toBeGreaterThanOrEqual(1);
       for (const ref of chapitre.refs) expect(ref, chapitre.titre).not.toMatch(/hunger games|gravity falls|phinéas|tour de france|panini/i);
     }
-    // Dix parcours, cent dix chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e, 14 + 11 en 6e), chacun avec son anecdote : rien n'est vide.
-    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(110);
+    // Dix parcours, cent onze chapitres (11 + 13 en seconde, 15 + 10 en 4e, 10 + 7 en 3e, 11 + 8 en 5e, 14 + 12 en 6e), chacun avec son anecdote : rien n'est vide.
+    expect(PARCOURS.flatMap((p) => p.chapitres)).toHaveLength(111);
   });
 
   it("les routes ne doublent aucun lien déjà dessiné sur la carte, et jamais deux parcours ne tirent la même", () => {
@@ -330,20 +330,20 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
     for (const etape of ["recette2", "plein2", "plein4", "plein6"]) expect(etapes, etape).not.toContain(etape);
   });
 
-  it("la 6e en physique-chimie : onze chapitres, vingt-trois étapes sur neuf îles, aucune du lycée", () => {
+  it("la 6e en physique-chimie : douze chapitres, vingt-cinq étapes sur dix îles, aucune du lycée", () => {
     // L'ancien programme du cycle 3 (BO n° 31 de 2020, modifié en 2023), toujours en vigueur en 6e en 2026-2027 :
     // la part « Matière, mouvement, énergie, information » des sciences et technologie, colonne « fin de sixième ».
     expect(SIXIEME_PHYSIQUE_CHIMIE.classe).toBe("6e");
     expect(disciplinesDuParcours(SIXIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
-    expect(SIXIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(11);
+    expect(SIXIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(12);
     const etapes = etapesDuParcours(SIXIEME_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(23);   // 20, puis ciel14, tri15 et chou12, nées le même matin
-    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(9);
+    expect(etapes).toHaveLength(25);   // 20, puis ciel14, tri15, chou12, chaud16 et tambour8, nées le même matin
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(10);   // et « Le tambour »
     expect(notionsNonCouvertes(SIXIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     expect(trousDuParcours(SIXIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(SIXIEME_PHYSIQUE_CHIMIE)).toHaveLength(21);   // 18, puis rotation-revolution, proprietes-des-materiaux, pictogrammes-de-danger
+    expect(notionsPromises(SIXIEME_PHYSIQUE_CHIMIE)).toHaveLength(23);   // 18, puis rotation-revolution, proprietes-des-materiaux, pictogrammes-de-danger, ressources-energie, signaux-information
     for (const n of notionsPromises(SIXIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
     // Ce que la 6e laisse au cycle 4 n'y est pas : la masse volumique en formule, la loi d'Ohm, la gravitation.
     for (const etape of ["air6", "circuit6", "ciel6"]) expect(etapes, etape).not.toContain(etape);

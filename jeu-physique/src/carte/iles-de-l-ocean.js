@@ -278,7 +278,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chaud et le froid",
     couleur: "#4d7f96",
     couleurDuTexte: "#386177",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*Gg*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*",   // chaud16 (15 décembre 2026, la 6e) : trouvé par le calcul, l'île ne grandit pas
     sol: "sable",
     graine: 149,
     arbres: ["palmier", "rocher"],
@@ -356,7 +356,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le tambour",
     couleur: "#2b78c5",
     couleurDuTexte: "#1e5c9e",
-    chemin: "*Dd*Dd*DGDG*Gg*Gg*Gg*",
+    chemin: "*Dd*Dd*DGDG*Gg*Gg*Gg*DDGD*",   // tambour8 (15 décembre 2026, la 6e)
     sol: "sable",
     plage: true,
     graine: 223,

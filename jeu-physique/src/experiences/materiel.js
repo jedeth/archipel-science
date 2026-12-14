@@ -80,6 +80,7 @@ export const MATERIEL = {
   chaud13: { objets: ["glacons", "balance-de-cuisine", "verre", "thermometre-de-cuisine"], adulte: false },   // la seconde (14 décembre 2026)
   chaud14: { objets: [], adulte: false },
   chaud15: { objets: ["thermometre-de-cuisine", "bocal"], adulte: false },
+  chaud16: { objets: ["feuille", "crayon"], adulte: false },   // 15 décembre 2026
   chou1: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "bicarbonate"], adulte: "l'eau très chaude" },
   chou2: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude" },
   // Le collège (14 décembre 2026).
@@ -288,6 +289,7 @@ export const MATERIEL = {
   tambour4: { objets: ["telephone-sonometre", "aspirateur"], adulte: false },
   tambour5: { objets: ["telephone-qui-analyse-le-son"], adulte: false },
   tambour7: { objets: ["generateur-de-sons"], adulte: "volume bas, sans casque" },
+  tambour8: { objets: ["piece-sombre", "lampe-de-poche", "quelqu-un"], adulte: false },   // 15 décembre 2026
   tresor1: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },
   tresor2: { objets: ["cour-carrelee", "quelqu-un"], adulte: false },
   tresor3: { objets: ["orange", "feutres", "cure-dents"], adulte: false },   // 14 décembre 2026

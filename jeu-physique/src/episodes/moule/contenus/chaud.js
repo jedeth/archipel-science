@@ -19,6 +19,8 @@
   Et une étape de la seconde (14 décembre 2026), dans l'ATELIER DE LA MATIÈRE (mode palier,
   mondes/matiere.js) : l'énergie qu'on fournit, ce qui fond ou se vaporise, le palier :
     chaud13 « Le prix du glaçon » : l'énergie d'un changement d'état, Q = m × L.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins, tableau et barres :
+    chaud16 « Ce qui ne s'épuise pas » : les ressources en énergie, renouvelables ou non.
 
   Le fil de l'île : la main donne une impression, le thermomètre une mesure. Et la chaleur
   n'est pas la température : elle passe du chaud vers le froid, elle allonge les rails,
@@ -305,6 +307,32 @@ const L_AIR_EN_CENT_CASES = {
       <text class="petit rouge" x="184" y="147">0,04 %</text>
       <text class="petit doux" x="160" y="184" text-anchor="middle">l'air sec, en cent cases</text>`,
 };
+
+// chaud16 « Ce qui ne s'épuise pas » (15 décembre 2026, au matin : la 6e) : cinq ressources en énergie, la chaîne
+// énergétique d'un panneau solaire (avec maillon() et fleche(), plus haut), et le dioxyde de carbone de chaque kWh.
+const CINQ_RESSOURCES = `<circle class="jaune" cx="34" cy="56" r="20"/>
+      <path class="t epais" d="M96 92V54"/>
+      <path class="c" d="M96 54L92 22H100Z"/>
+      <path class="c" d="M96 54L68 68L72 74Z"/>
+      <path class="c" d="M96 54L124 68L120 74Z"/>
+      <path class="eau" d="M160 26c10 16 16 24 16 34a16 16 0 0 1 -32 0c0 -10 6 -18 16 -34Z"/>
+      <rect class="gris" x="220" y="64" width="8" height="28"/>
+      <circle class="vert" cx="224" cy="50" r="18"/>
+      <rect class="gris" x="272" y="38" width="32" height="54" rx="5"/>
+      <path class="t" d="M272 56h32M272 74h32"/>
+      <text class="petit" x="34" y="114" text-anchor="middle">Soleil</text>
+      <text class="petit" x="96" y="114" text-anchor="middle">vent</text>
+      <text class="petit" x="160" y="114" text-anchor="middle">eau</text>
+      <text class="petit" x="224" y="114" text-anchor="middle">bois</text>
+      <text class="petit" x="288" y="114" text-anchor="middle">pétrole</text>`;
+const CHAINE_DU_PANNEAU = `${maillon(8, 72, "Soleil", "jaune")}
+      ${fleche(84, 90, 120, 90, "t-accent")}
+      ${maillon(124, 86, "panneau")}
+      ${fleche(214, 90, 246, 90, "t-accent")}
+      ${maillon(250, 64, "lampe")}
+      <text class="petit" x="102" y="134" text-anchor="middle">lumineuse</text>
+      <text class="petit" x="230" y="134" text-anchor="middle">électrique</text>
+      <text class="petit doux" x="160" y="172" text-anchor="middle">la lampe rend de la lumière, et un peu de chaleur</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1354,6 +1382,118 @@ export const ETAPES = {
       { mot: "Q = m × L", texte: "L'énergie d'un changement d'état : la masse fois l'énergie massique de changement d'état. Deux glaçons, le double." },
       { mot: "L'énergie massique de changement d'état", texte: "Ce que coûte un gramme : 334 J pour fondre la glace, 2 260 J pour vaporiser l'eau, près de sept fois plus. Geler ou condenser les rend." },
       { mot: "Le palier", texte: "Pendant un changement d'état, la température ne bouge pas : toute l'énergie sert à changer d'état." },
+    ],
+  },
+  chaud16: {
+    accroche: [
+      "Pour chauffer, rouler, éclairer, on prend l'énergie quelque part : au Soleil, au vent, à l'eau, au bois, au pétrole.",
+      "Le pétrole a mis des millions d'années à se former sous la terre. Une voiture en brûle un plein en une semaine.",
+      "Une fois brûlé, quand reviendra-t-il ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 130],
+      alt: "Cinq ressources en énergie, côte à côte : le Soleil, une éolienne pour le vent, une goutte pour l'eau, un arbre pour le bois, un baril de pétrole.",
+      svg: CINQ_RESSOURCES,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Dans quelques années, comme un arbre qui repousse" },
+        { id: "b", texte: "Dans des millions d'années : pour nous, il ne revient pas" },
+        { id: "c", texte: "On s'en moque : il y en a sans fin sous la terre" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un arbre repousse en quelques dizaines d'années ; le pétrole, lui, met des millions d'années à se former, à partir de restes de plantes et d'animaux enfouis. À l'échelle d'une vie, ce qu'on brûle ne revient pas.",
+        b: "Bien vu. Le pétrole se forme en millions d'années, à partir de restes de plantes et d'animaux enfouis. À l'échelle d'une vie humaine, c'est un stock : ce qu'on en brûle ne revient pas. On dit qu'il n'est pas renouvelable.",
+        c: "Le pétrole qu'on peut extraire est en quantité limitée : un stock, formé en millions d'années. Chaque plein en retire un peu, qui ne reviendra pas de notre vivant. On dit qu'il n'est pas renouvelable.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Trier les ressources",
+        figure: {
+          type: "tableau",
+          entetes: ["ressource", "renouvelable ?", "pourquoi"],
+          lignes: [["Soleil", "oui", "il brille chaque jour"], ["vent", "oui", "il revient sans cesse"], ["eau d'un barrage", "oui", "la pluie la remplit"], ["bois", "oui, si on replante", "des dizaines d'années"], ["pétrole, gaz, charbon", "non", "des millions d'années"], ["uranium", "non", "un minerai, un stock"]],
+          surligner: [[4, 1], [5, 1]],
+          alt: "Un tableau. Le Soleil, le vent, l'eau d'un barrage : renouvelables. Le bois : renouvelable si on replante. Le pétrole, le gaz, le charbon et l'uranium : non renouvelables, des stocks.",
+        },
+        texte: "Une ressource est renouvelable quand la nature la refait aussi vite qu'on l'utilise, à l'échelle d'une vie : le Soleil, le vent, l'eau qui retombe en pluie, le bois si l'on replante. Le pétrole, le gaz, le charbon et l'uranium sont des stocks : ce qu'on en prend ne revient pas.",
+      },
+      {
+        bouton: "Suivre l'énergie",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Une chaîne énergétique : le Soleil envoie de l'énergie lumineuse au panneau solaire, qui donne de l'énergie électrique à une lampe. La lampe rend de la lumière, et un peu de chaleur.",
+          svg: CHAINE_DU_PANNEAU,
+        },
+        texte: "Une chaîne énergétique suit l'énergie. Le panneau solaire convertit l'énergie lumineuse du Soleil en énergie électrique ; la lampe la convertit en lumière, et un peu en chaleur. Une éolienne convertit l'énergie du vent ; une centrale au charbon, l'énergie chimique du charbon.",
+      },
+      {
+        bouton: "Peser le dioxyde de carbone",
+        figure: {
+          type: "barres",
+          barres: [{ nom: "charbon", valeur: 820, classe: "rouge" }, { nom: "gaz", valeur: 490, classe: "rouge" }, { nom: "solaire", valeur: 48, classe: "vert" }, { nom: "barrage", valeur: 24, classe: "vert" }, { nom: "nucléaire", valeur: 12, classe: "vert" }, { nom: "éolien", valeur: 11, classe: "vert" }],
+          unite: "g",
+          alt: "Six barres : les grammes de dioxyde de carbone rejetés pour 1 kWh d'électricité. Charbon 820, gaz 490, solaire 48, barrage 24, nucléaire 12, éolien 11.",
+        },
+        texte: "Produire 1 kWh d'électricité, construction des centrales comprise, rejette du dioxyde de carbone, un gaz à effet de serre : beaucoup avec le charbon ou le gaz qu'on brûle, très peu avec le Soleil, l'eau, l'uranium ou le vent. Mais l'uranium laisse des déchets dangereux pour des milliers d'années.",
+      },
+    ],
+    aRefaire: "Fais le tour de la maison avec une feuille et un crayon : pour chaque appareil qui consomme de l'énergie, note d'où elle vient (une prise, une pile, le gaz, le bois, le Soleil). Puis demande quel chauffage vous avez. Lesquelles de ces ressources sont renouvelables ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Laquelle de ces ressources en énergie est renouvelable ?",
+        reponses: [
+          { id: "a", texte: "Le charbon" },
+          { id: "b", texte: "Le vent" },
+          { id: "c", texte: "Le gaz naturel" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le charbon s'est formé en millions d'années, à partir de forêts enfouies : c'est un stock, qui ne revient pas. Le vent, lui, souffle à nouveau chaque jour.",
+          b: "Oui. Le vent souffle à nouveau chaque jour, chauffé par le Soleil : il ne s'épuise pas. Le charbon et le gaz sont des stocks formés en millions d'années.",
+          c: "Le gaz naturel s'est formé sous terre en millions d'années : c'est un stock, qui ne revient pas. Le vent, lui, souffle à nouveau chaque jour.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Une éolienne produit environ 6 millions de kWh d'électricité par an. Une famille en consomme environ 5 000 kWh par an. Combien de familles une éolienne peut-elle fournir ?",
+        attendu: 1200,
+        tolerance: 0.5,
+        unite: "familles",
+        reussi: "Oui : 6 000 000 ÷ 5 000 = 1 200 familles. Mais le vent ne souffle pas tout le temps : il faut d'autres ressources pour les jours sans vent.",
+        rate: "Écris 6 millions en chiffres, 6 000 000, puis cherche combien de fois 5 000 y tiennent : divise.",
+        indices: {
+          "12": "Il manque deux zéros : 6 000 000 ÷ 5 000 = 1 200.",
+          "120": "Il manque un zéro : 6 000 000 ÷ 5 000 = 1 200.",
+          "1200000": "Tu as divisé 6 000 000 par 5, pas par 5 000.",
+          "0.0008": "Tu as divisé dans l'autre sens : c'est la production qu'on partage entre les familles.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le bois qui brûle rejette du dioxyde de carbone, comme le pétrole. Est-il, lui aussi, une ressource non renouvelable ?",
+        reponses: [
+          { id: "a", texte: "Oui : il brûle et rejette du dioxyde de carbone, comme le pétrole" },
+          { id: "b", texte: "Non : il est renouvelable si l'on replante autant qu'on coupe" },
+          { id: "c", texte: "Non : le bois ne rejette rien en brûlant" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Renouvelable ne veut pas dire « sans fumée » : le bois repousse en quelques dizaines d'années, à l'échelle d'une vie. Il est renouvelable si l'on replante autant d'arbres qu'on en coupe.",
+          b: "Oui. Le bois repousse en quelques dizaines d'années : il est renouvelable si l'on replante autant qu'on coupe. Il rejette pourtant du dioxyde de carbone en brûlant : renouvelable ne veut pas dire sans fumée.",
+          c: "Le bois qui brûle rejette bien du dioxyde de carbone, et des fumées. Il est pourtant renouvelable, si l'on replante autant d'arbres qu'on en coupe : il repousse à l'échelle d'une vie.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Renouvelable", texte: "Une ressource que la nature refait aussi vite qu'on l'utilise, à l'échelle d'une vie : le Soleil, le vent, l'eau, le bois qu'on replante." },
+      { mot: "Un stock", texte: "Une ressource qui ne se refait pas, ou en millions d'années : le pétrole, le gaz, le charbon, l'uranium. Ce qu'on en prend ne revient pas." },
+      { mot: "La chaîne énergétique", texte: "Le chemin de l'énergie, d'une forme à l'autre : du Soleil au panneau, en lumière ; du panneau à la lampe, en électricité." },
     ],
   },
 };

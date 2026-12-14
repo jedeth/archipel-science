@@ -249,10 +249,10 @@ export const PAR_SORTE = {
     "mouvement-circulaire", "inertie", "variation-vitesse-force", "deuxieme-loi-newton",
     "action-reaction", "actions-contact-distance", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
     "forces-d-inertie", "moindre-action", "theoreme-noether", "choc-transfert-energie",
-    "conservation-energie", "energie-ressort", "formes-conversions-energie",
+    "conservation-energie", "energie-ressort", "formes-conversions-energie", "ressources-energie",
     // ---- Physique : ondes
     "isochronisme", "periode-masse-ressort", "pendule-longueur", "pendule-horloge",
-    "oscillateurs-couples", "son-milieu", "son-vibration", "echo-sonar", "vitesse-du-son",
+    "oscillateurs-couples", "son-milieu", "signaux-information", "son-vibration", "echo-sonar", "vitesse-du-son",
     "interferences", "diffraction", "effet-doppler", "lames-minces", "ondes-gravitationnelles",
     // ---- Physique : gravitation, fluides
     "phases-de-la-lune", "eclipses", "saisons", "rotation-revolution", "orbite-chute", "gravitation-universelle", "marees",

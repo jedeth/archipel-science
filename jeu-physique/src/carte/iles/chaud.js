@@ -25,6 +25,8 @@ export const RESUMES = {
   // Étape 13, « Le prix du glaçon » (la seconde, 12 décembre 2026 ; jouable le 14)
   chaud15: "Sans son air, la Terre aurait en moyenne −18 °C ; elle a +15 °C. Quels gaz de l'air lui tiennent chaud, et comment ? Et pourquoi en ajouter la réchauffe encore ?",
   chaud13: "Un glaçon de 20 grammes : pour le faire fondre, il faut lui fournir 6 700 joules, sans que sa température bouge. Deux glaçons ? Le double. Combien d'énergie pour fondre un kilogramme de glace, et combien de temps avec une bouilloire de 2 000 watts ?",
+  // Étape 16, « Ce qui ne s'épuise pas » (collège, 15 décembre 2026, au matin : la 6e)
+  chaud16: "Le pétrole a mis des millions d'années à se former sous terre ; on le brûle en une seconde. Le vent, lui, revient chaque jour, et le Soleil se lève chaque matin. Quelles ressources en énergie s'épuisent, et lesquelles ne s'épuisent pas ?",
 };
 
 export const PICTOS = {
@@ -50,4 +52,6 @@ export const PICTOS = {
   chaud15: '<rect class="e" x="1" y="20" width="22" height="3"/><path class="t" d="M7 19q2-2 0-4q-2-2 0-4q2-2 0-4"/><circle class="c" cx="12" cy="5" r="2.2"/><circle class="p" cx="16.5" cy="5" r="2.2"/><circle class="c" cx="21" cy="5" r="2.2"/><path class="t" d="M17 9q-2 2 0 4q2 2 0 4"/>',
   // Un glaçon qui fond en une flaque, et le palier d'une courbe de température.
   chaud13: '<rect class="c" x="3" y="9" width="8" height="8" rx="1"/><path class="p" d="M2 20.5c3-1.5 8-1.5 11 0z"/><path class="t" d="M14 21V3M14 21h8M14 14h4l2-8"/>',
+  // Une éolienne, et le Soleil derrière elle.
+  chaud16: '<circle class="p" cx="18" cy="6" r="4"/><path class="t" d="M10 23V11"/><path class="c" d="M10 11L9 2.5L11 2.5Z"/><path class="c" d="M10 11L2.5 15L3.5 16.7Z"/><path class="c" d="M10 11L17.5 15L16.5 16.7Z"/><circle class="e" cx="10" cy="11" r="1.2"/>',
 };

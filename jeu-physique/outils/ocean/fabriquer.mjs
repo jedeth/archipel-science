@@ -51,6 +51,7 @@ const FICHIERS = [
   "college-21.js",   // lot 21 (14 décembre 2026, la nuit) : trois étapes neuves du collège en physique, ciel13, pousser12, rayon15
   "college-22.js",   // lot 22 (15 décembre 2026, au matin) : quatre étapes neuves de la 6e, parts9, parts10, briques9, geants11
   "college-23.js",   // lot 23 (15 décembre 2026, au matin) : trois étapes neuves de la 6e en physique-chimie, ciel14, tri15, chou12
+  "college-24.js",   // lot 24 (15 décembre 2026, au matin) : les deux derniers manques de la 6e en physique-chimie, chaud16, tambour8
   "lycee-1.js",   // les cartes du lycée (12 décembre 2026, CARTES-POKEMON.md) : « La boîte noire »
   "lycee-2.js",   // lot 2 (13 décembre 2026) : Les Ondes, Le tambour et Le rayon, et les deux cartes du collège du tambour
   "lycee-3.js",   // lot 3 (13 décembre 2026) : Les Nombres et L'Inconnue, sept cartes

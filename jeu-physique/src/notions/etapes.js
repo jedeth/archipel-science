@@ -360,6 +360,7 @@ export const ETAPES = {
   chaud13: ["energie-changement-d-etat", "paliers-changement-d-etat"],
   chaud14: ["formes-conversions-energie", "combustion"],
   chaud15: ["effet-de-serre", "conduction-convection-rayonnement"],   // ajoutée le 14 décembre 2026 (l'effet de serre, pour la 3e)
+  chaud16: ["ressources-energie", "effet-de-serre"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le circuit
   circuit1: ["circuit-ferme"],
@@ -416,6 +417,7 @@ export const ETAPES = {
   tambour5: ["timbre-spectre", "frequence-hauteur", "harmoniques"],
   tambour6: ["echo-sonar", "mesure-vitesse-du-son"],
   tambour7: ["domaine-audible", "frequence-hauteur"],
+  tambour8: ["signaux-information", "son-milieu"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le grand tri
   tri1: ["etats-de-la-matiere"],

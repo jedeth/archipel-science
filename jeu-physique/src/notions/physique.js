@@ -48,6 +48,10 @@ export const PHYSIQUE = [
   ["energie-ressort", "L'énergie d'un ressort : les deux jauges", "energie", "1re", ["loi-de-hooke", "conservation-energie"]],
   ["puissance", "La puissance : de l'énergie par seconde", "energie", "C4", ["grandeur-quotient"]],
   ["formes-conversions-energie", "Les formes de l'énergie et leurs conversions : la chaîne d'énergie et son bilan", "energie", "C4", ["puissance", "energie-mecanique"]],
+  ["ressources-energie", "Les ressources en énergie : renouvelables ou non, à l'échelle d'une vie", "energie", "C3"],
+  //   objet · cycle 3, colonne « fin de sixième » : différencier les ressources (Soleil, vent, eau, bois, pétrole,
+  //   charbon, uranium) selon leur caractère renouvelable ; leurs conséquences sur l'environnement. Ajoutée le
+  //   15/12/2026 avec son étape (chaud16).
   //   loi · 4e (cycle 4, BO 2020) « Identifier les différentes formes d'énergie », « Identifier un dispositif de
   //   conversion d'énergie dont le fonctionnement s'accompagne d'une émission de dioxyde de carbone », « Établir un
   //   bilan énergétique pour un système simple » ; l'étape chaud14, le 14/12/2026.
@@ -63,6 +67,9 @@ export const PHYSIQUE = [
   ["celerite", "Ce qui fixe la vitesse d'une onde : le milieu", "ondes", "2de", ["onde-propagation"]],
   ["onde-stationnaire", "La corde vibrante et ses modes : la note de la corde", "ondes", "Tle", ["onde-propagation", "harmoniques"]],
   ["son-milieu", "Le son a besoin d'air", "ondes", "C3", ["onde-propagation"]],
+  ["signaux-information", "Des signaux pour transmettre une information : sonore, lumineux, électrique", "signal", "C3"],
+  //   objet · cycle 3, colonne « fin de sixième » : identifier des signaux de natures différentes, citer des
+  //   applications où un signal transmet une information. Ajoutée le 15/12/2026 avec son étape (tambour8).
   ["son-vibration", "Le son est une vibration : le riz qui saute sur le tambour", "ondes", "C4"],
   ["signal-periodique", "Un signal périodique : période et fréquence, le tic-tac", "ondes", "2de", ["periode-oscillation", "duree"]],
   ["mesure-vitesse-du-son", "Mesurer la vitesse du son : 340 mètres par seconde", "ondes", "2de", ["son-milieu", "grandeur-quotient"]],

@@ -177,8 +177,10 @@ cinq notions que la carte n'a pas. Trois naissent avec leurs étapes, au bout de
 (physique, C3, gravitation : le jour, l'année), avec `ciel14` « Un tour, un jour » ; `proprietes-des-materiaux`
 (chimie, C3, matière : trier les matériaux, et ce que la nature en fait), avec `tri15` « Ce que l'aimant attrape » ;
 `pictogrammes-de-danger` (chimie, C3, acides et bases : les produits ménagers), avec `chou12` « Les losanges
-rouges ». La carte compte **960 notions**. Restent les ressources en énergie et les signaux qui transmettent une
-information.
+rouges ». La carte compte **960 notions**. Puis les deux dernières, le même matin : `ressources-energie` (physique,
+C3, énergie : renouvelables ou non, à l'échelle d'une vie), avec `chaud16` « Ce qui ne s'épuise pas » ; `signaux-information`
+(physique, C3, signal : sonore, lumineux, électrique), avec `tambour8` « Trois courts, trois longs ». La carte compte
+**962 notions**.
 
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).

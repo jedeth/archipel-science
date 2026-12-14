@@ -24,13 +24,12 @@
 
   CE QUE LA CARTE N'AVAIT PAS : le jour, l'année et les mouvements de la Terre (rotation sur
   elle-même, révolution autour du Soleil) ; trier les matériaux, et ce qu'ils deviennent dans la
-  nature ; les pictogrammes de danger et les produits ménagers. Trois notions neuves, nées le même
-  matin avec leurs étapes, au bout de leur île : ciel14 « Un tour, un jour » (rotation-revolution),
-  tri15 « Ce que l'aimant attrape » (proprietes-des-materiaux), chou12 « Les losanges rouges »
-  (pictogrammes-de-danger).
-
-  CE QUE LA CARTE N'A PAS ENCORE : les ressources en énergie, renouvelables ou non ; des signaux
-  pour transmettre une information. À faire naître.
+  nature ; les pictogrammes de danger et les produits ménagers ; les ressources en énergie,
+  renouvelables ou non ; des signaux pour transmettre une information. Cinq notions neuves, nées le
+  même matin avec leurs étapes, au bout de leur île : ciel14 « Un tour, un jour »
+  (rotation-revolution), tri15 « Ce que l'aimant attrape » (proprietes-des-materiaux), chou12
+  « Les losanges rouges » (pictogrammes-de-danger), chaud16 « Ce qui ne s'épuise pas »
+  (ressources-energie), tambour8 « Trois courts, trois longs » (signaux-information).
 
   Logique pure : des listes, et c'est tout.
 */
@@ -51,7 +50,9 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
     // La lumière, la Terre et le Soleil
     "lumiere-droite", "rotation-revolution", "saisons", "systeme-solaire-echelle",
     // L'énergie et l'électricité
-    "formes-conversions-energie", "circuit-ferme",
+    "formes-conversions-energie", "ressources-energie", "circuit-ferme",
+    // Signal et information
+    "signaux-information",
   ],
   chapitres: [
     {
@@ -118,9 +119,9 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
       refs: ["Le Petit Prince (sur son astéroïde, si petit qu'il voit le soleil se coucher plusieurs fois par jour)"],
     },
     {
-      titre: "Les formes de l'énergie",
-      programme: "Conversions d'énergie : identifier les formes d'énergie, de pesanteur, cinétique, chimique, thermique, électrique, nucléaire, lumineuse ; réaliser un dispositif de conversion et le représenter par une chaîne énergétique",
-      etapes: ["chaud14"],
+      titre: "Les formes de l'énergie et ses ressources",
+      programme: "Conversions d'énergie : identifier les formes d'énergie, de pesanteur, cinétique, chimique, thermique, électrique, nucléaire, lumineuse ; la chaîne énergétique ; les ressources en énergie, renouvelables ou non à l'échelle d'une vie, et leurs conséquences sur l'environnement",
+      etapes: ["chaud14", "chaud16"],
       histoire: "En 1839, Edmond Becquerel, 19 ans, éclaire deux plaques plongées dans un liquide : un courant apparaît. C'est l'effet photovoltaïque, la lumière changée en énergie électrique, plus d'un siècle avant les premiers panneaux solaires.",
       refs: ["Retour vers le futur (la DeLorean, qui réclame 1,21 gigawatt pour voyager dans le temps)"],
     },
@@ -130,6 +131,13 @@ export const SIXIEME_PHYSIQUE_CHIMIE = {
       etapes: ["circuit1"],
       histoire: "En 1800, Alessandro Volta empile des disques de zinc, de cuivre et de carton mouillé d'eau salée : la première pile, qui donne un courant tant que la boucle reste fermée. Le volt porte son nom.",
       refs: ["Pokémon (Pikachu lance l'électricité sans fil ; un vrai courant, lui, a besoin d'une boucle)"],
+    },
+    {
+      titre: "Des signaux pour transmettre",
+      programme: "Transmission de l'information : identifier des signaux de natures différentes, sonore, lumineux, électrique ; citer des applications où un signal transmet une information",
+      etapes: ["tambour8"],
+      histoire: "En 1794, Claude Chappe relie Paris à Lille par une ligne de tours, chacune portant des bras articulés qu'on lit à la longue-vue depuis la suivante. Le 15 août, la nouvelle d'une victoire, à plus de 200 km, arrive à Paris le jour même.",
+      refs: ["Titanic (le paquebot lance par radio ses appels au secours, la nuit du naufrage)"],
     },
   ],
   routes: [

@@ -17,6 +17,8 @@
     tambour4 « Le mur du bruit » : les décibels, une échelle qui compte les zéros ;
     tambour5 « La même note, deux voix » : la hauteur et le timbre, le spectre ;
     tambour7 « Ce que l'oreille n'entend pas » : le domaine audible, infrasons et ultrasons.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins et tableau :
+    tambour8 « Trois courts, trois longs » : des signaux pour transmettre une information.
 
   Les films sont écrits par imageDuTambour() et imageDuCri(), une image par instant.
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
@@ -166,6 +168,44 @@ const ECHOS = {
     + '<text x="20" y="38">ton cri, et l\'écho de ta chambre</text>'
     + '<text class="petit" x="20" y="108">l\'oreille mêle les deux</text><text class="petit rouge" x="280" y="108" text-anchor="end">l\'écho de la falaise, à part</text>',
 };
+
+// tambour8 « Trois courts, trois longs » (15 décembre 2026, au matin : la 6e) : le bateau dans la nuit, SOS en
+// éclairs (un temps pour un court, trois pour un long), et deux siècles de messages, de la tour au câble de verre.
+const LE_BATEAU_DANS_LA_NUIT = `<path class="eau" d="M0 112q20 -8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V150H0Z"/>
+      <path class="c" d="M40 92h130l-18 22h-96Z"/>
+      <rect class="c" x="78" y="66" width="40" height="26"/>
+      <path class="t" d="M98 66V26"/>
+      <circle class="jaune" cx="128" cy="74" r="6"/>
+      <path class="t t-accent" d="M138 68l26 -8M138 74h30M138 80l26 8"/>
+      <path class="c" d="M252 98h48l-6 9h-36Z"/>
+      <path class="t" d="M276 98V80"/>
+      <text class="petit doux" x="276" y="72" text-anchor="middle">au loin</text>
+      <text class="petit doux" x="98" y="18" text-anchor="middle">en panne</text>`;
+// Les éclairs de SOS : un court dure un temps (10 de large), un long trois ; un temps éteint entre deux
+// signaux d'une lettre, trois entre deux lettres.
+const ECLAIRS_DE_SOS = [[20, 1], [40, 1], [60, 1], [100, 3], [140, 3], [180, 3], [240, 1], [260, 1], [280, 1]];
+const LE_CODE_SOS = `<path class="t" d="M14 104H296"/>
+      ${ECLAIRS_DE_SOS.map(([x, temps]) => `<rect class="jaune" x="${x}" y="92" width="${10 * temps}" height="24"/>`).join("")}
+      <text class="gras" x="45" y="70" text-anchor="middle">S</text>
+      <text class="gras" x="155" y="70" text-anchor="middle">O</text>
+      <text class="gras" x="265" y="70" text-anchor="middle">S</text>
+      <text class="petit doux" x="45" y="140" text-anchor="middle">3 courts</text>
+      <text class="petit doux" x="155" y="140" text-anchor="middle">3 longs</text>
+      <text class="petit doux" x="265" y="140" text-anchor="middle">3 courts</text>`;
+const DEUX_SIECLES_DE_MESSAGES = `<path class="t" d="M16 60H304"/>
+      ${[40, 120, 200, 280].map((x) => `<circle class="rouge" cx="${x}" cy="60" r="6"/>`).join("")}
+      <text class="gras" x="40" y="40" text-anchor="middle">1794</text>
+      <text class="gras" x="120" y="40" text-anchor="middle">1844</text>
+      <text class="gras" x="200" y="40" text-anchor="middle">1866</text>
+      <text class="gras" x="280" y="40" text-anchor="middle">1988</text>
+      <text class="petit" x="40" y="88" text-anchor="middle">des bras</text>
+      <text class="petit" x="40" y="106" text-anchor="middle">sur des tours</text>
+      <text class="petit" x="120" y="88" text-anchor="middle">le courant</text>
+      <text class="petit" x="120" y="106" text-anchor="middle">dans un fil</text>
+      <text class="petit" x="200" y="88" text-anchor="middle">un câble</text>
+      <text class="petit" x="200" y="106" text-anchor="middle">sous la mer</text>
+      <text class="petit" x="280" y="88" text-anchor="middle">la lumière</text>
+      <text class="petit" x="280" y="106" text-anchor="middle">dans le verre</text>`;
 
 export const ETAPES = {
   // ---- Étape 1 (collège, 4e et seconde) : un son est une vibration qui se propage --------------
@@ -791,6 +831,118 @@ export const ETAPES = {
       { mot: "Le domaine audible", texte: "De 20 Hz à 20 000 Hz pour une oreille jeune ; le plafond baisse avec l'âge." },
       { mot: "Les infrasons", texte: "Sous 20 Hz : trop graves pour l'oreille, même très forts. L'éléphant s'en sert pour appeler de loin." },
       { mot: "Les ultrasons", texte: "Au-dessus de 20 000 Hz : trop aigus pour toi. Le chien en entend une partie ; la chauve-souris, le sonar et l'échographie s'en servent." },
+    ],
+  },
+  tambour8: {
+    accroche: [
+      "Un bateau en panne, la nuit, loin de la côte. Pas de réseau pour le téléphone.",
+      "À bord : une lampe torche, une corne de brume et une radio.",
+      "Avec quoi peut-on appeler à l'aide le bateau qu'on voit au loin ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 150],
+      alt: "La mer, la nuit. Un bateau en panne, une lampe allumée sur sa cabine. Au loin, à droite, un autre bateau.",
+      svg: LE_BATEAU_DANS_LA_NUIT,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Seulement la radio : une lampe et une corne ne parlent pas" },
+        { id: "b", texte: "Avec les trois : la lumière, le son et la radio portent un message" },
+        { id: "c", texte: "Seulement la corne : le son porte plus loin que la lumière" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Une lampe et une corne peuvent parler, si l'on s'est mis d'accord sur un code : trois éclairs courts, trois longs, trois courts, c'est SOS, « au secours », dans le monde entier. La radio aussi, et la lumière, et le son.",
+        b: "Gagné. Un signal lumineux, sonore ou radio peut porter le même message, s'il suit un code connu de tous : SOS en morse, trois courts, trois longs, trois courts. En lumière, en son, en ondes radio.",
+        c: "La nuit, une lampe se voit de bien plus loin qu'une corne ne s'entend. Et tous les trois peuvent porter le même message, s'il suit un code : SOS en morse, trois courts, trois longs, trois courts.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Envoyer SOS",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "SOS en éclairs, sur une ligne de temps : trois éclairs courts pour le S, trois longs pour le O, trois courts pour le S.",
+          svg: LE_CODE_SOS,
+        },
+        texte: "En morse, chaque lettre est une suite de signaux courts et longs. S : trois courts ; O : trois longs. SOS, c'est trois courts, trois longs, trois courts. Avec la lampe, ce sont des éclairs ; avec la corne, des sons ; dans un fil, des passages de courant. Le code reste le même.",
+      },
+      {
+        bouton: "Trier les signaux",
+        figure: {
+          type: "tableau",
+          entetes: ["exemple", "signal", "il dit"],
+          lignes: [["feu tricolore", "lumineux", "passe ou arrête-toi"], ["voyant du chargeur", "lumineux", "batterie pleine"], ["sonnerie de l'école", "sonore", "la récré est finie"], ["alarme incendie", "sonore", "sors vite"], ["fil du téléphone fixe", "électrique", "la voix"], ["câble sous la mer", "lumineux", "messages et vidéos"]],
+          surligner: [[4, 1], [5, 1]],
+          alt: "Un tableau. Le feu tricolore et le voyant du chargeur : des signaux lumineux. La sonnerie de l'école, l'alarme incendie : sonores. Le fil du téléphone : électrique. Le câble sous la mer : lumineux.",
+        },
+        texte: "Un signal porte une information d'un endroit à un autre. Il peut être lumineux (un feu, un voyant, la lumière dans une fibre de verre), sonore (une sonnerie, une alarme), électrique (le courant dans un fil). Avant, on s'est mis d'accord sur ce qu'il veut dire : c'est le code.",
+      },
+      {
+        bouton: "Remonter le temps",
+        figure: {
+          type: "dessin",
+          vue: [320, 130],
+          alt: "Une frise : 1794, des bras sur des tours ; 1844, le courant dans un fil ; 1866, un câble sous la mer ; 1988, la lumière dans le verre.",
+          svg: DEUX_SIECLES_DE_MESSAGES,
+        },
+        texte: "En 1794, des bras articulés en haut de tours, lus à la longue-vue de tour en tour, portent un message de Lille à Paris. En 1844, Samuel Morse l'envoie en courant dans un fil. En 1866, un câble traverse l'Atlantique. Depuis 1988, des fibres de verre y portent des éclairs de lumière.",
+      },
+    ],
+    aRefaire: "Dans une pièce sombre, avec une lampe de poche, envoie SOS à quelqu'un : trois éclairs courts, trois longs, trois courts. Puis inventez un code à vous (un éclair : oui ; deux : non) et essayez-le en sons, en tapant sur la table, les yeux fermés.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Le voyant du chargeur de ton téléphone passe du rouge au vert. Quel signal est-ce, et que dit-il ?",
+        reponses: [
+          { id: "a", texte: "Un signal sonore : la batterie est vide" },
+          { id: "b", texte: "Un signal lumineux : la batterie est chargée" },
+          { id: "c", texte: "Un signal électrique : le chargeur est cassé" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le voyant ne fait pas de bruit : il s'allume, c'est un signal lumineux. Et le code est simple : rouge, ça charge ; vert, c'est plein.",
+          b: "Oui. Un voyant qui change de couleur est un signal lumineux. Le code : rouge, ça charge ; vert, la batterie est pleine.",
+          c: "Le courant circule bien dans le chargeur, mais ce que tu vois, c'est de la lumière : un signal lumineux. Vert, d'après le code, veut dire : batterie pleine.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "En morse, un signal court dure 1 temps, un long dure 3 temps, et on laisse 1 temps de silence entre deux signaux d'une même lettre. Combien de temps dure la lettre O, trois longs ?",
+        attendu: 11,
+        tolerance: 0.5,
+        unite: "temps",
+        reussi: "Oui : 3 + 1 + 3 + 1 + 3 = 11 temps. Trois longs, et les deux silences entre eux. Le S, trois courts, ne dure que 1 + 1 + 1 + 1 + 1 = 5 temps.",
+        rate: "Compte les trois longs, 3 temps chacun, et les silences entre eux : il y en a deux, d'un temps chacun.",
+        indices: {
+          "9": "Tu as compté les trois longs, mais pas les deux silences entre eux : 3 + 1 + 3 + 1 + 3.",
+          "12": "Après le dernier long, la lettre est finie : pas de silence à compter. 3 + 1 + 3 + 1 + 3.",
+          "3": "C'est un seul long. La lettre O en a trois, séparés par deux silences.",
+          "15": "Entre deux signaux d'une même lettre, le silence ne dure qu'un temps : 3 + 1 + 3 + 1 + 3.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ta voix part de ton téléphone en signal électrique, traverse la mer en éclairs de lumière dans une fibre, puis sort en son chez ta tante. Le message a-t-il changé en route ?",
+        reponses: [
+          { id: "a", texte: "Oui : chaque signal le transforme" },
+          { id: "b", texte: "Non : le signal change, l'information reste la même" },
+          { id: "c", texte: "Il n'arrive pas : la lumière ne peut pas porter une voix" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Le signal change trois fois, électrique, lumineux, sonore, mais l'information reste la même : ta tante entend ce que tu as dit. Le code fait passer le message d'un signal à l'autre.",
+          b: "Oui. Le signal change, électrique, puis lumineux, puis sonore ; l'information, ce que tu as dit, reste la même. C'est le code qui la fait passer d'un signal à l'autre.",
+          c: "La lumière porte très bien une voix, et des vidéos : sous la mer, des fibres de verre portent les appels du monde entier en éclairs de lumière. Le signal change, l'information reste.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un signal", texte: "Ce qui voyage d'un endroit à un autre pour porter une information : de la lumière, un son, un courant électrique, une onde radio." },
+      { mot: "Une information", texte: "Ce que le signal veut dire : « au secours », « passe », « batterie pleine ». La même information peut voyager dans des signaux différents." },
+      { mot: "Un code", texte: "L'accord passé avant entre celui qui envoie et celui qui reçoit : en morse, trois courts, c'est S ; au feu, le vert, c'est « passe »." },
     ],
   },
 };

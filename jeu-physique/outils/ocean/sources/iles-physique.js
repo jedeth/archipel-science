@@ -100,7 +100,7 @@ const PHYSIQUE = {
       ["La cuillère brûlante", "conduction, convection, rayonnement", "C"], ["Le sable et la mer", "la capacité thermique", "C"], ["Les grains qui gigotent", "la température est une agitation", "C"], ["Le froid a un fond", "le zéro absolu", "C"],
       ["Le fouet qui chauffe l'eau", "le travail devient chaleur", "L"], ["Le ballon dans le congélateur", "la loi des gaz parfaits", "L"], ["Rien ne se perd, tout s'éparpille", "le premier principe, et ce qui ne revient pas", "L"],
       ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"],
-      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"], ["Les gaz qui tiennent chaud", "l'effet de serre", "C"]],
+      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"], ["Les gaz qui tiennent chaud", "l'effet de serre", "C"], ["Ce qui ne s'épuise pas", "les ressources en énergie, renouvelables ou non", "C"]],
     cartes: [
       { t: "L'eau qui refuse de chauffer", c: "Lire un palier de changement d'état",
         f: `<path class="e" d="M40 16V170H304"/><path class="a" d="M40 122L49 110H119L207 50H296"/>` + F.car(64, 122, 2, 1, 22, "b") + T(86, 98, "0 °C", "s") + T(252, 38, "100 °C", "s") + T(172, 192, "temps de chauffe", "s"),
@@ -185,7 +185,7 @@ const PHYSIQUE = {
     fais: ["atelier", "Un atelier avec un micro et un oscilloscope dessiné : le vrai micro du téléphone peut servir."],
     etapes: [["Le riz qui saute", "le son est une vibration", "C"], ["Le tic-tac", "un signal périodique : période et fréquence", "L"], ["Le coup de pistolet", "mesurer la vitesse du son", "L"],
       ["Le mur du bruit", "le niveau sonore en décibels", "L"], ["La même note, deux voix", "le timbre et le spectre", "L"],
-      ["L'écho de la falaise", "le son rebondit : l'écho et le sonar", "C"], ["Ce que l'oreille n'entend pas", "de 20 à 20 000 hertz : infrasons et ultrasons", "L"]],
+      ["L'écho de la falaise", "le son rebondit : l'écho et le sonar", "C"], ["Ce que l'oreille n'entend pas", "de 20 à 20 000 hertz : infrasons et ultrasons", "L"], ["Trois courts, trois longs", "des signaux pour transmettre une information", "C"]],
     cartes: [], hp: [["Sound/sound.html", "le son"], ["Sound/db.html", "les décibels"], ["Sound/souspe.html", "la vitesse du son"], ["Sound/timbre.html", "le timbre"]] },
 
   grains: { nom: "Les grains de lumière", arch: "ondes", sym: "hν", sous: "Quantique et relativité, en horizon",
