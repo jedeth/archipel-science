@@ -148,7 +148,7 @@ describe("le monde du jeu", () => {
     // l'atome », c'est la deuxième (la première attend le collège).
     const etats = etatsDuJeu([]);
     const ouvertes = Object.keys(etats).filter((nom) => etats[nom] === "ouvert").sort();
-    expect(ouvertes).toHaveLength(46);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026, puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone »
+    expect(ouvertes).toHaveLength(47);   // 38, puis « La boîte noire », la première île du lycée qui se joue (8 décembre 2026), puis « La grande roue », avec roue1, le 14 décembre 2026, puis « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour, puis « La douzaine du chimiste » et « Les chaînes de carbone », puis « La pente », avec pente1 et pente2 (14 décembre 2026)
     // Les six îles sans étape du primaire (6 décembre 2026) n'ouvrent rien.
     const attendues = LIGNES.filter((ligne) => etapesJouables(ligne).length > 0).map((ligne) => etapesJouables(ligne)[0].id).sort();
     expect(ouvertes).toEqual(attendues);
@@ -606,7 +606,8 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // « Le grand tableau », « La rouille et la pile » et « Le tambour », le même jour (tableau3,
     // rouille5, tambour1 et tambour6, pour le parcours de physique-chimie de la 4e).
     // Ni « La douzaine du chimiste » et « Les chaînes de carbone », toujours le 14 décembre 2026.
-    const SANS_PRIMAIRE = ["pente", "serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
+    // Ni « La pente », dont pente1 et pente2, du collège, se jouent depuis le 14 décembre 2026.
+    const SANS_PRIMAIRE = ["serveur", "site", "donnees", "crm", "erp", "chemin", "ia"];
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const aJouer = etapesJouables(ligne);
       if (SANS_PRIMAIRE.includes(ligne.cle)) {
@@ -627,7 +628,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
     // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
     // sondage9, python7 et python12 ; puis, le 14 décembre 2026, sondage6, sondage7 et roue1, et six du collège : python2 à python6 et robot8 ; puis des12, de 4e, le même jour ; puis tri12, ciel12 et chaud14, avec leur fiche ; puis rouille1 à rouille4, hors parcours.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(192);
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(194);
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

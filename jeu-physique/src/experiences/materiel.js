@@ -178,6 +178,8 @@ export const MATERIEL = {
   // Le collège (14 décembre 2026), pour le parcours de 4e.
   plein7: { objets: ["feuille", "ruban-adhesif", "ciseaux", "verre", "riz-ou-lentilles"], adulte: false, cadre: "au-dessus de l'évier" },
   plein8: { objets: ["balle-de-tennis", "ficelle", "regle", "calculatrice"], adulte: false },
+  pente1: { objets: ["voiture-ou-bus", "calculatrice"], adulte: false },   // 14 décembre 2026
+  pente2: { objets: ["compas", "regle", "feuille", "ciseaux"], adulte: false },
   maquette1: { objets: ["carton-fin", "regle", "crayon", "ciseaux", "colle"], adulte: false },
   maquette2: { objets: ["boite-a-chaussures", "feuille-a-carreaux", "crayon", "regle"], adulte: false },
   maquette3: { objets: ["boite-a-chaussures", "bouchon", "fil", "regle"], adulte: false },

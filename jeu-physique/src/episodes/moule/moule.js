@@ -96,7 +96,9 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // Le même jour, la boule de neige au collège : la croissance et la décroissance exponentielles.
   "boule2", "boule3", "boule4",
   // Le même jour, la suite géométrique sur l'île des escaliers.
-  "escaliers6"];
+  "escaliers6",
+  // Le même jour, « La pente » s'ouvre : ses deux étapes du collège (contenus/pente.js, fichier neuf).
+  "pente1", "pente2"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

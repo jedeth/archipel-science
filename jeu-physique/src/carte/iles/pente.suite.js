@@ -1,13 +1,10 @@
 /*
   ÎLE « LA PENTE » — LES LIGNES DE LA CARTE, SUITE
-  Pas d'étape du primaire : toutes les étapes, collège et lycée, sont en construction.
+  Pas d'étape du primaire. Les étapes 1 et 2, du collège, se jouent depuis le 14 décembre 2026 : leurs
+  résumés sont passés dans pente.js. Les autres, du lycée, sont en construction.
   L'île est entrée sur la carte le 6 décembre 2026, avec ses deux cartes du collège.
 */
 export const RESUMES = {
-  // Étape 1, « Le compteur de vitesse »
-  pente1: "Un trajet de 120 km en deux heures : 60 km/h de moyenne. Pourtant le compteur n'a jamais affiché 60. Que mesure-t-il, lui ? Trace la distance en fonction du temps, et cherche la vitesse à un instant précis.",
-  // Étape 2, « Le zoom qui redresse »
-  pente2: "Une courbe bien ronde sur l'écran. Zoome sur un point, encore, encore : elle se redresse et finit par ressembler à une droite. Quelle est la pente de cette droite ? Et que se passe-t-il si tu zoomes sur une pointe ?",
   // Étape 3, « Le nombre de la pente »
   pente3: "La tangente a une pente, et cette pente est un nombre. Pour la courbe x², au point 3, combien vaut-il ? Calcule la pente entre 3 et 3,1, puis entre 3 et 3,01, puis encore plus près. Vers quoi tendent tes résultats ?",
   // Étape 4, « La courbe des pentes »

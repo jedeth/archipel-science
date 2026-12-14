@@ -69,6 +69,8 @@ import { ETAPES as tambour } from "../episodes/moule/contenus/tambour.js";
 // étapes, du collège, pour le parcours de physique-chimie de la seconde.
 import { ETAPES as douzaine } from "../episodes/moule/contenus/douzaine.js";
 import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
+// « La pente » (14 décembre 2026) : ses deux étapes du collège, les premières de l'île à se jouer.
+import { ETAPES as pente } from "../episodes/moule/contenus/pente.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
@@ -76,7 +78,7 @@ const FICHES = Object.assign({},
   plein, tresor, maquette, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
-  roue, tableau, rouille, tambour, douzaine, carbone,
+  roue, tableau, rouille, tambour, douzaine, carbone, pente,
 );
 
 /*
