@@ -104,7 +104,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // 14 décembre 2026 : la physique-chimie de seconde, après les cartes des lots 4 et 6.
   "circuit12",
   // Puis circuit13, avec le mode « caracteristique » de l'atelier du circuit (même jour).
-  "circuit13"];
+  "circuit13",
+  // Puis chute11, dans le monde neuf du mouvement (même jour).
+  "chute11"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

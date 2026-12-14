@@ -81,6 +81,7 @@ export const MATERIEL = {
   chute4: { objets: ["regle", "bille", "telephone-qui-filme"], adulte: false },
   chute5: { objets: ["planche", "gros-livre", "bille", "regle", "telephone-qui-filme"], adulte: false },
   chute7: { objets: ["pieces-de-monnaie", "voiture-ou-bus"], adulte: false, cadre: "en bus ou en train, puis dehors" },
+  chute11: { objets: ["balle", "telephone-qui-filme", "papier-calque"], adulte: false },   // la seconde (14 décembre 2026)
   ciel1: { objets: ["crayon", "pate-a-modeler", "feuille", "soleil"], adulte: false, cadre: "dehors, un jour de soleil" },
   ciel2: { objets: ["lampe-de-poche", "balle", "piece-sombre"], adulte: false, cadre: "dans le noir" },
   ciel3: { objets: ["lampe-de-poche", "balle", "feutres", "piece-sombre"], adulte: false, cadre: "dans le noir" },

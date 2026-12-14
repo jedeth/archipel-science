@@ -472,6 +472,18 @@ Q1 = 11, Q3 = 13, écart-type ≈ 1,1 ; classe B, Q1 = 7, Q3 = 15, écart-type �
 la classe A ne vaut 8 qu'avec la note cerclée à 6 ou à 18 ; sur la plage, de 4 h à 10 h de soleil,
 150 glaces et 12 coups de soleil de plus, et aucun coup de soleil de plus avec la seule manette des glaces.
 
+### 3 undecies. La physique-chimie de seconde (14 décembre 2026)
+
+Les étapes de lycée du parcours de physique-chimie de seconde se jouent à l'atelier. Les modes
+neufs s'ajoutent aux mondes existants sans changer une ligne des anciens ; un monde neuf a son
+fichier, branché dans `mondes/index.js`. Chacun a ses essais dans un fichier à lui, qui vérifie
+aussi qu'aucun texte du dessin ne sort de la vue.
+
+| monde | mode (étape) | le curseur | réglages | ce qui se mesure |
+|---|---|---|---|---|
+| `circuit` | `caracteristique` (circuit13) | le bouton d'un générateur, de 0 à 6 V par demi-volts | `dipole` (résistance, lampe, thermistance), `bain` (la thermistance dans l'air à 20 °C, dans la main à 34 °C, dans l'eau à 60 °C) | chaque lâcher pose le point (U, I) sur le graphique, et il y reste ; les points des autres dipôles en gris ; `intensite`, `tension`, `points`. La résistance : 100 Ω ; la lampe : I = 0,1 × (U ÷ 6)^0,6 (60 Ω sous 6 V, 29 Ω sous 1 V) ; la thermistance : 150 Ω à 20 °C, 50 Ω à 60 °C, et entre les deux la loi des thermistances (B = 2 682 K, 99 Ω à 34 °C). Essais : `circuit-caracteristique.test.js` |
+| `mouvement` (monde neuf) | `chrono` (chute11) | la balle, d'image en image d'une chronophotographie (une image toutes les 0,1 s, 100 pixels pour 1 m), sauf la première et la dernière | `lancer` (en cloche : 3 m/s vers l'avant, 2,94 m/s vers le haut ; horizontal, 3 m/s ; sans élan) | la flèche de la vitesse sur la corde Mₖ₋₁Mₖ₊₁ (16 pixels pour 1 m/s), la corde en pointillés ; dès M₂, la flèche d'avant recopiée en gris et Δv en rouge, 0,98 m/s vers le bas à chaque image ; `image`, `vitesse`, `angle`. Pour une accélération constante, Mₖ₋₁Mₖ₊₁ ÷ 0,2 s est la vitesse exacte en Mₖ. Essais : `mouvement.test.js` |
+
 ## 4. Le défi « atelier »
 
 ```js

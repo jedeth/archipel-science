@@ -20,8 +20,9 @@ describe("les étapes du moule", () => {
       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
       "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12",
       "circuit12",
-      "circuit13"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(234);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour
+      "circuit13",
+      "chute11"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(235);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -103,7 +104,8 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("chute3").etape).toBe("chute4");
     expect(etapeSuivante("chute4").etape).toBe("chute5");
     expect(etapeSuivante("chute5").etape).toBe("chute7");   // chute6 est du lycée
-    expect(etapeSuivante("chute7")).toBeNull();    // chute8 aussi
+    expect(etapeSuivante("chute7").etape).toBe("chute11");   // chute8 à chute10, du lycée, sans fiche ; chute11 (seconde) se joue depuis le 14 décembre 2026
+    expect(etapeSuivante("chute11")).toBeNull();
     expect(etapeSuivante("ciel4").etape).toBe("ciel5");
     expect(etapeSuivante("ciel8").etape).toBe("ciel12");   // ciel9 à ciel11 sont du lycée, sans fiche ; ciel12, du collège, se joue depuis le 14 décembre 2026
     expect(etapeSuivante("ciel12")).toBeNull();

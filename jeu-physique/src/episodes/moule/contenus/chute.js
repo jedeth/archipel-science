@@ -12,6 +12,9 @@
     chute5 « La pente qui ralentit le temps » : retrouver la loi de la chute sur un plan incliné ;
     chute7 « Le boulet et le mât »            : voir qu'avancer n'empêche pas de tomber.
   L'étape 6 (« De plus en plus vite ») et les étapes 8 à 10 sont du lycée : pas de fiche.
+  Et une étape de la seconde (14 décembre 2026), dans le MONDE DU MOUVEMENT (mondes/mouvement.js),
+  une chronophotographie où l'on promène la flèche de la vitesse :
+    chute11 « La flèche de la vitesse » : tracer le vecteur vitesse, lire sa variation.
 
   Le fil de l'île : avant de parler de chute, on apprend à regarder un mouvement. D'abord
   depuis où on le regarde, ensuite image par image, enfin sans l'air qui brouille tout. Au
@@ -165,6 +168,21 @@ function bateau({ x = 70, vitesse = 60, poupe = false, cibles = [], reglages, tr
 // La cible au pied du mât, qui avance avec le bateau.
 const PIED_DU_MAT = { id: "pied", x: 84, y: 198, r: 14, suit: "bateau", nom: "le pied du mât" };
 const VITESSES_DU_BATEAU = [{ cle: "vitesse", corps: "bateau", nom: "Le bateau", valeurs: [{ nom: "arrêté", valeur: 0 }, { nom: "lent", valeur: 60 }, { nom: "rapide", valeur: 140 }] }];
+
+// La chronophotographie de la seconde (chute11) : le monde du mouvement. Le curseur, la flèche de la
+// vitesse, part de la deuxième image M₁ (70, 116 en cloche ; 70, 85 à l'horizontale), ou de
+// l'image « depuis » qu'on lui donne (M₅, en cloche : 190, 116).
+function chronophoto({ lancer, depuis, reglages, objectif, alt }) {
+  const mouvement = lancer === undefined ? { mode: "chrono" } : { mode: "chrono", lancer };
+  const [x, y] = depuis ?? [70, lancer === 2 ? 85 : 116];
+  const figure = { type: "atelier", monde: "mouvement", vue: [320, 280], mouvement, corps: [{ id: "f", forme: "disque", x, y, r: 12, classe: "p", nom: "la flèche" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const LANCER = { cle: "lancer", nom: "Le lancer" };
+// Le même réglage, le lancer horizontal d'abord : l'atelier s'ouvre sur la première valeur.
+const LANCER_HORIZONTAL_D_ABORD = { ...LANCER, valeurs: [{ nom: "horizontal", valeur: 2 }, { nom: "en cloche", valeur: 1 }, { nom: "sans élan", valeur: 3 }] };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -804,6 +822,93 @@ export const ETAPES = {
       { mot: "Deux mouvements à la fois", texte: "Un objet lâché garde la vitesse qu'il avait. La chute s'ajoute à ce mouvement, elle ne le remplace pas : il avance et il tombe en même temps." },
       { mot: "Vu du quai, vu du bateau", texte: "Vue du bateau, la bouteille tombe tout droit. Vue du quai, elle suit une courbe. Les deux sont vraies : le mouvement dépend de celui qui regarde (étape 1), le point d'arrivée, non." },
       { mot: "Le pied du mât", texte: "Jack Sparrow lâche sa bouteille de rhum du haut du mât du Black Pearl, toutes voiles dehors : elle tombe au pied du mât, pas derrière. Il peut la rattraper sans bouger." },
+    ],
+  },
+
+  // ---- Étape 11 (seconde) : la flèche de la vitesse ------------------------------------------
+  chute11: {
+    accroche: [
+      "Une balle lancée en cloche, photographiée toutes les 0,1 s : sur la même photo, neuf images, de M₀ à M₈.",
+      "Elle monte, cesse de monter au sommet, en M₃, puis redescend.",
+      "Au sommet, quelle est sa vitesse ?",
+    ],
+    figure: chronophoto({ alt: "La chronophotographie d'une balle lancée en cloche : neuf points numérotés de M₀ à M₈, une image toutes les 0,1 s. Une flèche part de la balle, à l'image où l'on pose le curseur." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Nulle : au sommet, la balle s'arrête un instant" },
+        { id: "b", texte: "Pas nulle : elle avance toujours vers l'avant" },
+        { id: "c", texte: "Elle pointe vers le bas : la balle commence à tomber" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Elle cesse de monter, pas d'avancer : de M₂ à M₄, elle parcourt 60 cm en 0,2 s, soit 3 m/s, à l'horizontale. Seule une balle lancée tout droit vers le haut s'arrête au sommet.",
+        b: "Gagné. Au sommet, elle ne monte plus, mais elle avance encore : de M₂ à M₄, 60 cm en 0,2 s, soit 3 m/s, à l'horizontale. C'est sa vitesse la plus petite, jamais nulle.",
+        c: "Au sommet, elle ne monte ni ne descend : sa vitesse est horizontale, 3 m/s vers l'avant. Ce qui pointe vers le bas, c'est ce qui change sa vitesse, le poids : la flèche va tourner, pas encore.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener la flèche d'image en image",
+        figure: chronophoto({ alt: "La même chronophotographie. En chaque image, la flèche de la vitesse suit le pointillé qui joint l'image d'avant à l'image d'après ; sa longueur dit la valeur." }),
+        texte: "En chaque image, la flèche de la vitesse a la direction et le sens du mouvement : ceux du pointillé qui va de l'image d'avant à l'image d'après. Sa longueur dit la valeur : en M₂, M₁M₃ = 63 cm en 0,2 s, soit 3,16 m/s. Elle tourne, puis s'allonge.",
+      },
+      {
+        bouton: "Comparer deux flèches qui se suivent",
+        figure: chronophoto({ depuis: [190, 116], alt: "La même chronophotographie. À partir de M₂, la flèche de l'image d'avant est recopiée en gris au même point ; une petite flèche rouge, Δv, va de sa pointe à celle de la flèche." }),
+        texte: "Dès M₂, la flèche de l'image d'avant est recopiée en gris au même point. Ce qui les sépare, la petite flèche rouge Δv, ne change jamais : 0,98 m/s, vers le bas. La vitesse change de 0,98 m/s toutes les 0,1 s, dans le sens du poids.",
+      },
+      {
+        bouton: "Changer de lancer",
+        figure: chronophoto({ lancer: 2, reglages: [LANCER_HORIZONTAL_D_ABORD], alt: "La chronophotographie, avec un réglage du lancer : à l'horizontale, en cloche, ou lâchée sans élan, tout droit vers le bas." }),
+        texte: "Lancée à l'horizontale, ou lâchée sans élan, la balle n'a pas les mêmes flèches. Mais Δv, si : 0,98 m/s vers le bas, à chaque image. Le poids ne dépend pas de la façon dont on lance : il change la vitesse de la même façon.",
+      },
+    ],
+    aRefaire: "Filme une balle qu'on lance en cloche devant un mur, téléphone posé, au ralenti. Image par image, marque la balle sur du papier calque posé sur l'écran : voilà ta chronophotographie. À la descente, les écarts entre deux points grandissent-ils ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis le lancer horizontal, et pose la flèche sur la première image où la vitesse dépasse 4 m/s.",
+        figure: chronophoto({
+          reglages: [LANCER],
+          objectif: { corps: "f", mode: "arreter", reglages: { lancer: 2 }, mesure: { cle: "vitesse", min: 4, max: 4.5 } },
+          alt: "La chronophotographie et son réglage du lancer ; elle s'ouvre sur le lancer en cloche.",
+        }),
+        reussi: "Oui : en M₃, 4,20 m/s. En M₂, 3,58 m/s seulement ; en M₄, déjà 4,94 m/s. Elle part à 3 m/s vers l'avant et gagne 0,98 m/s vers le bas à chaque image.",
+        rate: "Choisis « horizontal », puis promène la flèche : le compteur écrit la vitesse à chaque image. Elle grandit d'image en image.",
+      },
+      {
+        type: "nombre",
+        consigne: "Sur une autre chronophotographie, une image toutes les 0,1 s, M₄M₆ mesure 1,2 m. Quelle est la vitesse en M₅, en m/s ?",
+        attendu: 6,
+        unite: "m/s",
+        reussi: "Oui : 1,2 m ÷ 0,2 s = 6 m/s. De M₄ à M₆, il y a deux intervalles de 0,1 s : 0,2 s.",
+        rate: "La vitesse en M₅ : la distance M₄M₆ divisée par la durée entre M₄ et M₆.",
+        indices: {
+          "12": "Tu as divisé par 0,1 s. Mais de M₄ à M₆, il y a deux intervalles : 0,2 s.",
+          "0.24": "Tu as multiplié par 0,2. La vitesse, c'est la distance divisée par la durée.",
+          "0.6": "Tu as divisé par 2. C'est par 0,2 s, la durée entre M₄ et M₆.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. En M₅, la flèche vaut 3,58 m/s ; en M₆, 4,20 m/s. Un élève dit : « elle a gagné 4,20 − 3,58 = 0,62 m/s, pas 0,98. » Qui a raison ?",
+        reponses: [
+          { id: "a", texte: "L'élève : elle a gagné 0,62 m/s" },
+          { id: "b", texte: "Les deux : le gain dépend de l'image" },
+          { id: "c", texte: "Les 0,98 m/s : on soustrait les flèches, pas leurs longueurs" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "4,20 − 3,58, c'est la différence des longueurs. Mais la flèche a aussi tourné : posées au même point, ses deux pointes sont à 0,98 m/s l'une de l'autre, vers le bas. Les longueurs ne se soustraient que pour deux flèches de même direction.",
+          b: "Δv ne dépend pas de l'image : 0,98 m/s vers le bas, chaque fois. Ce qui dépend de l'image, c'est la différence des longueurs, 0,62 m/s ici, parce que la flèche tourne en même temps qu'elle s'allonge.",
+          c: "Oui. La flèche a tourné : soustraire les longueurs oublie ce virage. Entre les pointes des deux flèches, posées au même point, il y a 0,98 m/s, vers le bas. La différence des longueurs ne vaut que pour une chute tout droit.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le vecteur vitesse", texte: "Une flèche : la direction et le sens du mouvement, et pour longueur la valeur de la vitesse. En M₂, elle suit M₁M₃, et vaut M₁M₃ ÷ 0,2 s." },
+      { mot: "Une chronophotographie", texte: "Des images d'un même mouvement, prises à intervalles égaux (ici 0,1 s) et réunies sur une seule photo." },
+      { mot: "La variation de la vitesse", texte: "Δv, la flèche qui va de la vitesse d'avant à celle d'après. Pour une balle lancée : 0,98 m/s vers le bas toutes les 0,1 s, dans le sens du poids." },
     ],
   },
 };
