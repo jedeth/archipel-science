@@ -376,7 +376,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le grand tri",
     couleur: "#0e9aa7",
     couleurDuTexte: "#0a6b74",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*",
     sol: "prairie",
     graine: 167,
     arbres: ["saule", "roseau"],

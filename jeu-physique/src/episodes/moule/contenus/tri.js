@@ -22,6 +22,8 @@
   Et une étape de la seconde, le même jour, un talon qui reçoit son étape, dans le MONDE DE LA
   MOLE (src/ateliers/mondes/mole.js, mode dilution) :
     tri13 « Allonger le sirop »           : la dilution, la pipette et la fiole jaugée.
+  Et une étape du collège, le même jour, pour le dernier talon du cycle 4, au bout de l'île, en dessins :
+    tri14 « Pur ou mélangé ? »            : corps pur, mélange homogène ou hétérogène.
   Au collège, une seule flamme, celle d'une plaque chauffante dessinée, puis celles des tests de
   tri12, dessinées au laboratoire ; à la maison, l'eau qui bout se fait avec un adulte, et aucun
   test de gaz : « à refaire » de tri12 n'est qu'un souffle sur un miroir.
@@ -199,6 +201,21 @@ function grandVerre(etages, alt) {
     svg: `<path class="c" d="M100 20v136h90v-136"/>${etages.map((nom) => couches[nom]).join("")}`,
   };
 }
+
+// ---- tri14 : trois verres pareils, et ce qu'il reste d'une goutte ---------------------------
+// Un verre posé en x (64 de large), son liquide et son nom dessous. « contenu » : "eau" (limpide),
+// "huile" (l'huile flotte sur l'eau, deux couches).
+function verreEn(x, contenu, nom) {
+  const liquide = contenu === "huile"
+    ? `<path class="jaune" d="M${x + 3} 84H${x + 61}L${x + 59.7} 100H${x + 4.3}Z"/><path class="eau" d="M${x + 4.3} 100H${x + 59.7}L${x + 57} 132H${x + 7}Z"/>`
+    : `<path class="eau" d="M${x + 3} 84H${x + 61}L${x + 57} 132H${x + 7}Z"/>`;
+  return `<path class="c" d="M${x} 52h64l-6 82h-52Z"/>${liquide}<text class="petit gras" x="${x + 32}" y="154" text-anchor="middle">${nom}</text>`;
+}
+const TROIS_VERRES = verreEn(20, "eau", "eau distillée") + verreEn(128, "eau", "eau du robinet") + verreEn(236, "eau", "eau salée");
+// Trois gouttes séchées sur un miroir sombre : rien, un rond blanc, des cristaux.
+const LES_GOUTTES_SECHEES = [[14, "rien", "eau distillée", ""], [122, "un rond blanc", "eau du robinet", '<circle class="c" cx="160" cy="46" r="16"/><circle class="e" cx="160" cy="46" r="12.5"/>'],
+  [230, "des cristaux", "eau salée", [[256, 38], [266, 50], [276, 40], [284, 54], [262, 58], [272, 30], [252, 50]].map(([x, y]) => `<rect class="c" x="${x}" y="${y}" width="6" height="6"/>`).join("")]]
+  .map(([x, reste, nom, trace]) => `<rect class="e" x="${x}" y="18" width="76" height="56" rx="8"/>${trace}<text class="gras" x="${x + 38}" y="96" text-anchor="middle">${reste}</text><text class="petit doux" x="${x + 38}" y="114" text-anchor="middle">${nom}</text>`).join("");
 
 // ---- L'atelier de la matière (tri7 à tri11) ---------------------------------------------
 // La paillasse : un curseur qu'on traîne (le bouton de la plaque, la cuillère, les jours), un
@@ -1539,6 +1556,109 @@ export const ETAPES = {
       { mot: "Diluer", texte: "Ajouter du solvant : la masse de soluté ne change pas, la concentration baisse." },
       { mot: "Le facteur de dilution", texte: "F = V fiole ÷ V prélevé = C mère ÷ C fille : combien de fois la solution est moins concentrée." },
       { mot: "La fiole jaugée", texte: "Un flacon à un seul trait, qui contient un volume précis quand on le remplit jusqu'au trait." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 14 — « Pur ou mélangé ? » (collège, 14 décembre 2026 : le dernier talon du cycle 4
+  // reçoit son étape, au bout de l'île, après tri13 qui est de seconde)
+  tri14: {
+    accroche: [
+      "Trois verres pareils sur la table, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet, de l'eau salée.",
+      "À l'œil, impossible de les distinguer.",
+      "Lesquels contiennent autre chose que de l'eau ?",
+    ],
+    figure: { type: "dessin", vue: [320, 165], alt: "Trois verres pareils, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet et de l'eau salée.", svg: TROIS_VERRES },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Aucun : ils sont limpides, ce n'est que de l'eau" },
+        { id: "b", texte: "Seulement l'eau salée : on y a mis du sel" },
+        { id: "c", texte: "L'eau du robinet et l'eau salée" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Limpide ne veut pas dire pur : le sel dissous ne se voit plus, mais il est toujours là. Seule l'eau distillée ne contient que de l'eau.",
+        b: "L'eau du robinet aussi contient autre chose que de l'eau : des sels dissous, du calcium, un peu de chlore. Personne n'y a rien mis devant toi, et pourtant c'est un mélange.",
+        c: "Gagné. L'eau du robinet contient des sels dissous, l'eau salée aussi. Seule l'eau distillée ne contient que de l'eau : c'est un corps pur.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Laisser sécher une goutte de chaque",
+        figure: { type: "dessin", vue: [320, 124], alt: "Trois gouttes séchées sur un miroir sombre. L'eau distillée n'a rien laissé, l'eau du robinet un rond blanc, l'eau salée des petits cristaux.", svg: LES_GOUTTES_SECHEES },
+        texte: "Une goutte de chaque sur un miroir, et on attend qu'elle sèche. L'eau distillée ne laisse rien. L'eau du robinet laisse un rond blanc, le calcaire. L'eau salée laisse des cristaux de sel. Ce qui reste n'était pas de l'eau.",
+      },
+      {
+        bouton: "Verser de l'huile dans l'eau",
+        figure: {
+          type: "dessin",
+          vue: [320, 165],
+          alt: "Deux verres. Dans le premier, une couche d'huile jaune flotte sur l'eau : on voit deux parties. Dans le second, l'eau salée n'en montre qu'une.",
+          svg: verreEn(56, "huile", "eau et huile") + verreEn(200, "eau", "eau salée") + '<text class="gras rouge" x="88" y="40" text-anchor="middle">hétérogène</text><text class="gras bleu" x="232" y="40" text-anchor="middle">homogène</text>',
+        },
+        texte: "L'huile ne se mélange pas à l'eau : elle flotte, et l'on voit deux couches. Un mélange où l'on distingue plusieurs parties à l'œil nu est hétérogène. L'eau salée, où l'on n'en voit qu'une, est un mélange homogène.",
+      },
+      {
+        bouton: "Ranger ce qu'on a autour de soi",
+        figure: {
+          type: "tableau",
+          entetes: ["ce qu'on regarde", "c'est"],
+          lignes: [["l'eau distillée", "un corps pur"], ["le sucre en poudre", "un corps pur"], ["l'eau du robinet", "un mélange homogène"], ["l'air", "un mélange homogène"], ["l'eau boueuse", "un mélange hétérogène"], ["le jus avec sa pulpe", "un mélange hétérogène"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. L'eau distillée et le sucre en poudre : des corps purs. L'eau du robinet et l'air : des mélanges homogènes. L'eau boueuse et le jus avec sa pulpe : des mélanges hétérogènes.",
+        },
+        texte: "L'air est un mélange homogène : surtout du diazote et du dioxygène. Le sucre en poudre est un corps pur : une seule espèce chimique. « Pur » est ici un mot de chimiste : il ne veut dire ni propre, ni bon pour la santé.",
+      },
+    ],
+    aRefaire: "Sur un miroir, pose une goutte d'eau du robinet, une goutte d'eau où tu as dissous du sel et, si tu en as, une goutte d'eau déminéralisée, celle du fer à repasser. Laisse sécher jusqu'au lendemain : que reste-t-il de chacune ?",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Coche les mélanges.",
+        elements: [
+          { id: "a", texte: "L'air" },
+          { id: "b", texte: "L'eau distillée" },
+          { id: "c", texte: "L'eau du robinet" },
+          { id: "d", texte: "Le sirop de menthe" },
+          { id: "e", texte: "Le sucre en poudre" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui : l'air, l'eau du robinet et le sirop contiennent plusieurs espèces chimiques. L'eau distillée et le sucre n'en contiennent qu'une : des corps purs.",
+        rate: "Un mélange contient plusieurs espèces chimiques, même quand on n'en voit qu'une. L'air ? L'eau du robinet ? Le sirop, de l'eau et du sucre ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Tu laisses sécher 50 mL d'eau salée à 30 g de sel par litre. Quelle masse de sel reste-t-il, en grammes ?",
+        attendu: 1.5,
+        unite: "g",
+        reussi: "Oui : 50 mL, c'est 0,05 L, et 30 × 0,05 = 1,5 g. L'eau est partie dans l'air, le sel est resté : c'était bien un mélange.",
+        rate: "Il y a 30 g de sel dans un litre entier. Écris 50 mL en litres, puis multiplie par 30.",
+        indices: {
+          "1500": "50 mL, ce n'est pas 50 L : c'est 0,05 L. Multiplie 30 par 0,05.",
+          "30": "30 g, c'est le sel d'un litre entier. Tu n'en as que 50 mL, soit 0,05 L.",
+          "15": "50 mL, c'est 0,05 L, pas 0,5 L.",
+          "0.6": "Tu as divisé 30 par 50. Il faut multiplier les 30 g par litre par le volume en litres : 0,05 L.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le lait est blanc partout pareil, à l'œil nu. Est-ce un corps pur ?",
+        reponses: [
+          { id: "a", texte: "Oui : il est homogène, donc pur" },
+          { id: "b", texte: "Non : homogène ne veut pas dire pur" },
+          { id: "c", texte: "Oui, si on n'y a rien ajouté" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Homogène veut dire qu'on n'y voit qu'une seule partie, pas qu'il n'y a qu'une espèce. Le lait contient de l'eau, des graisses, du sucre, des protéines : un mélange.",
+          b: "Oui. Homogène et pur sont deux questions différentes. Le lait est un mélange, homogène à l'œil nu ; au microscope, on y voit des gouttelettes de graisse.",
+          c: "Même sans rien ajouter, le lait contient de l'eau, des graisses, du sucre et des protéines. Rien ajouté ne veut pas dire pur : c'est un mélange.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un corps pur", texte: "Une matière faite d'une seule espèce chimique : l'eau distillée, le sucre, le cuivre. Le mot ne parle pas de propreté." },
+      { mot: "Un mélange homogène", texte: "Un mélange où l'on ne distingue, à l'œil nu, qu'une seule partie : l'eau salée, l'air, le sirop." },
+      { mot: "Un mélange hétérogène", texte: "Un mélange où l'on voit plusieurs parties : l'eau et l'huile, l'eau boueuse, le jus avec sa pulpe." },
     ],
   },
 };

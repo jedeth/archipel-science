@@ -146,6 +146,10 @@ que la carte n'avait pas (`tri12`, `ciel12`, `chaud14`). Le talon `tests-chimiqu
 déménage dans `chimie.js`, sa clé inchangée ; deux notions neuves en physique, `annee-lumiere` et
 `formes-conversions-energie` ; deux ponts. La carte compte **949 notions**, dont 156 talons, et 94 ponts.
 
+Note du même jour, plus tard : le dernier talon du cycle 4, `corps-pur-melange`, reçoit son étape, `tri14`
+« Pur ou mélangé ? », au bout du « Grand tri » ; sa ligne déménage dans `chimie.js`, sa clé inchangée. Il
+ne reste plus de talon au collège ; 145 talons en tout.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

@@ -102,7 +102,9 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // Puis deux étapes du « Robot » qui manquaient, le tri et le binaire.
   "robot6", "robot7",
   // Et tresor3, la latitude et la longitude, entre le primaire et l'atelier du repère.
-  "tresor3"];
+  "tresor3",
+  // Et tri14, une étape neuve au bout du « Grand tri », pour le talon « corps pur ou mélange ».
+  "tri14"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

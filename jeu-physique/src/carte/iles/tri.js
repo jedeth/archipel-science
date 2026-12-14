@@ -1,5 +1,6 @@
 // ÎLE « LE GRAND TRI » : sur la carte, le résumé et le pictogramme des étapes du primaire et du collège,
-// et, depuis le 14 décembre 2026, de la 13, de seconde (la dilution, un talon jusque-là).
+// et, depuis le 14 décembre 2026, de la 13, de seconde (la dilution, un talon jusque-là), et de la 14,
+// du collège (corps pur ou mélange, le dernier talon du cycle 4).
 // Le résumé pose la scène de la fiche (contenus/tri.js) et sa question, sans la réponse.
 export const RESUMES = {
   tri1: "Sur la table, un caillou, une seringue pleine d'eau et une seringue pleine d'air, sans aiguille, le bout bouché. Tu serres le caillou, tu pousses sur les pistons. Lequel des trois se laisse tasser dans moins de place ?",
@@ -17,6 +18,8 @@ export const RESUMES = {
   tri12: "Au laboratoire, tu souffles avec une paille dans un tube d'eau de chaux : elle devient laiteuse. Ton voisin y pousse autant d'air de la salle avec une pompe : elle reste presque limpide. Qu'a donc ton souffle de plus ?",
   // Étape 13, « Allonger le sirop » (14 décembre 2026)
   tri13: "Un sirop à 10 g/L, une pipette, une fiole jaugée qu'on complète d'eau jusqu'au trait. Combien de sirop faut-il prélever pour obtenir 50 mL à 4 g/L ? Et combien de fois l'a-t-on dilué ?",
+  // Étape 14, « Pur ou mélangé ? » (collège, 14 décembre 2026, le dernier talon du cycle 4)
+  tri14: "Trois verres pareils, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet, de l'eau salée. À l'œil, impossible de les distinguer. Lesquels contiennent autre chose que de l'eau ? Laisse sécher une goutte de chaque.",
 };
 
 export const PICTOS = {
@@ -46,4 +49,6 @@ export const PICTOS = {
   tri12: '<path class="c" d="M7.5 5.5V17a4.5 4.5 0 0 0 9 0V5.5Z"/><path class="t" d="M12 1.5V11"/><path class="p" d="M12 9.5q-3.5 4.5 0 8.5q3.5-4 0-8.5Z"/>',
   // La pipette, et la fiole jaugée qui l'attend.
   tri13: '<path class="t" d="M5 2v12l1.5 3 1.5-3V2"/><circle class="p" cx="16" cy="17" r="5"/><path class="c" d="M14.5 12.5V4h3v8.5Z"/><path class="t" d="M13.5 7h6"/>',
+  // Deux verres : l'un d'une seule couleur, l'autre à deux couches.
+  tri14: '<path class="c" d="M2 5h9l-1 15H3Z"/><path class="p" d="M2.6 11h7.8l-.6 9H3.2Z"/><path class="c" d="M13 5h9l-1 15h-7Z"/><path class="e" d="M13.5 10h8l-.3 4h-7.4Z"/><path class="p" d="M13.8 14h7.4l-.4 6h-6.6Z"/>',
 };

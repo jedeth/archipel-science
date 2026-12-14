@@ -419,6 +419,7 @@ export const ETAPES = {
   tri11: ["composition-de-l-air"],
   tri12: ["tests-chimiques", "composition-de-l-air"],
   tri13: ["dilution", "concentration-en-masse"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  tri14: ["corps-pur-melange", "dissolution"],   // ajoutée le 14 décembre 2026 (le dernier talon du cycle 4)
 
   // ---- Le cœur de l'atome
   coeur1: ["decouverte-radioactivite"],

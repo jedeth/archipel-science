@@ -12,6 +12,7 @@
   reste 156. Le même jour, six talons de maths de seconde ont reçu les leurs (balance10, balance11,
   geants10, sondage10, robot13, tresor13) : il en reste 150. Le même jour encore, quatre talons de
   physique-chimie de seconde ont reçu les leurs (chute12, circuit14, tri13, carbone12) : il en reste 146.
+  Et le dernier talon du cycle 4, corps-pur-melange, a reçu la sienne (tri14) : il en reste 145.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -307,12 +308,11 @@ export const TALONS_PHYSIQUE = [
 
 // Les talons de chimie : 21 du lycée, 17 de la prépa (22 du lycée jusqu'au 14/12/2026 : tests-chimiques
 // a reçu son étape, tri12, et sa ligne est passée dans chimie.js) ; 19 du lycée depuis le même jour
-// (dilution et schema-de-lewis ont reçu les leurs, tri13 et carbone12).
+// (dilution et schema-de-lewis ont reçu les leurs, tri13 et carbone12) ; et le dernier talon du cycle 4,
+// corps-pur-melange, a reçu la sienne, tri14, le même jour.
 export const TALONS_CHIMIE = [
   // ======== LE LYCÉE — audit de la physique-chimie du lycée (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md), programmes de 2019 et 2023 ========
   // ---- la matière et l'analyse
-  ["corps-pur-melange", "Corps pur ou mélange : homogène, hétérogène", "matiere", "C4", ["etats-de-la-matiere"]],
-  //   objet · 2de « corps purs et mélanges » (revu du cycle 4, absent de la carte)
   ["couleur-complementaire", "La couleur d'une solution : la complémentaire de ce qu'elle absorbe", "analyse", "1re", ["synthese-soustractive"]],
   //   loi · 1re « couleur d'une espèce en solution, spectre d'absorption »
   ["conductimetrie", "La conductimétrie : les ions qui portent le courant, loi de Kohlrausch", "analyse", "Tle", ["concentration-molaire", "loi-d-ohm"]],

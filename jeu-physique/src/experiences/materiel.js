@@ -297,6 +297,7 @@ export const MATERIEL = {
   tri11: { objets: ["laine-de-fer", "verre", "bol"], adulte: false },
   tri12: { objets: ["miroir"], adulte: false },
   tri13: { objets: ["sirop", "verre", "cuillere"], adulte: false },   // la seconde (14 décembre 2026)
+  tri14: { objets: ["miroir", "sel"], adulte: false },   // 14 décembre 2026
   vite1: { objets: ["verre", "eau-chaude", "sucre-en-morceaux"], adulte: "l'eau chaude" },
   vite2: { objets: ["verre", "vinaigre", "bicarbonate", "cuillere", "thermometre-de-cuisine"], adulte: "le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
   zero1: { objets: ["ascenseur-ou-congelateur"], adulte: false, cadre: "en se promenant" },

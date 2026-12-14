@@ -381,6 +381,7 @@ export const TITRES_DU_JEU = {
     "tri11": "L'air n'est pas un seul gaz",
     "tri12": "Démasquer un gaz",
     "tri13": "Allonger le sirop",
+    "tri14": "Pur ou mélangé ?",
     "tableau1": "Presque rien dedans",
     "tableau2": "Le numéro de la maison",
     "tableau3": "La réussite du chimiste",

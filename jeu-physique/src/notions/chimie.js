@@ -17,6 +17,10 @@ export const CHIMIE = [
   ["concentration-en-masse", "La concentration en masse : sirop léger, sirop corsé", "matiere", "C4", ["dissolution", "grandeur-quotient"]],
   ["conservation-de-la-masse", "Rien ne se perd : la masse se conserve dans une transformation", "matiere", "C4", ["conservation-masse-etat"]],
   ["composition-de-l-air", "L'air n'est pas un seul gaz", "matiere", "C4", ["etats-de-la-matiere"]],
+  ["corps-pur-melange", "Corps pur ou mélange : homogène, hétérogène", "matiere", "C4", ["etats-de-la-matiere"]],
+  //   objet · 2de « corps purs et mélanges » (revu du cycle 4). Un talon jusqu'au 14/12/2026, venu de talons.js
+  //   avec son étape (tri14) ; au cycle 4 (BO 2020) : « Identifier à partir de ressources documentaires les
+  //   différents constituants d'un mélange », « mélanges homogènes et hétérogènes ».
   ["changement-d-etat-eau", "L'eau change d'état : la buée sous la casserole", "matiere", "C3", ["etats-de-la-matiere"]],
 
   // ---- L'atome et les éléments
