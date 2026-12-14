@@ -13,6 +13,9 @@
   un sol et un poteau, src/ateliers/mondes/repere.js) :
     compas12 « L'ombre au pied du mur » : le projeté orthogonal, le point le plus proche.
 
+  Et une étape du collège ajoutée au bout de l'île (14 décembre 2026), pour la 4e :
+    compas13 « Le triangle au téléphone » : les cas d'égalité des triangles.
+
   Le fil de l'île : on construit d'abord, sans lire un seul nombre sur la règle, et on
   regarde ensuite ce que le dessin a d'exact. Les arcs de compas sont de la couleur de
   l'île, ce qu'on vient de trouver est en rouge.
@@ -188,6 +191,90 @@ function baguettes(longueurs, alt) {
     return trait([40, y], [40 + longueur * CM, y], COULEURS[rang]) + mot([52 + longueur * CM, y + 5], longueur + " cm", "gras", "start");
   }).join("");
   return { type: "dessin", vue: [300, 108], alt, svg };
+}
+
+// ---- Étape 13 (14 décembre 2026) : le triangle dicté au téléphone ---------------------------
+// Le triangle de la scène a pour côtés AB = 6 cm, AC = 5 cm et BC = 4 cm. Ses angles en A et
+// en B se calculent par la loi des cosinus, pour que le dessin soit exact :
+// cos A = (36 + 25 − 16) ÷ 60 = 0,75, A ≈ 41,4° ; cos B = (36 + 16 − 25) ÷ 48 = 0,5625, B ≈ 55,8°.
+const EN_A = (Math.acos(45 / 60) * 180) / Math.PI;
+const EN_B = (Math.acos(27 / 48) * 180) / Math.PI;
+
+// Un mot centré sur le point [x, y] (le bas des lettres un peu plus bas que le point).
+const motSur = ([x, y], texte, classe) => mot([x, dixieme(y + 4)], texte, classe);
+
+// La scène : ton triangle ABC à gauche, le téléphone de ton ami à droite, qui attend.
+function auTelephone(alt) {
+  const A = [30, 150];
+  const B = vers(A, 6 * CM, 0);
+  const C = vers(A, 5 * CM, EN_A);
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + point(A) + point(B) + point(C)
+    + mot([A[0], A[1] + 20], "A", "gras") + mot([B[0], B[1] + 20], "B", "gras") + mot([C[0], C[1] - 10], "C", "gras")
+    + `<path class="t" d="M190 80q8 12 0 24M180 72q14 20 0 40"/>`
+    + `<rect class="e" x="216" y="30" width="72" height="128" rx="12"/><rect class="c" x="224" y="44" width="56" height="96" rx="4"/>`
+    + `<text class="gras rouge" x="252" y="104" text-anchor="middle" font-size="34">?</text>`;
+  return { type: "dessin", vue: [320, 180], alt, svg };
+}
+
+// Les trois côtés dictés : [AB] de 6 cm, un arc de 5 cm autour de A, un arc de 4 cm autour de
+// B. Les arcs se croisent deux fois, de part et d'autre de [AB] : le même triangle, retourné.
+function troisCotes(alt) {
+  const A = [94, 100];
+  const B = [94 + 6 * CM, 100];
+  const [haut, bas] = croisements(A[0], B[0], 5 * CM, 4 * CM);
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${haut.join(",")}"/>`
+    + `<polygon class="d" points="${A.join(",")} ${B.join(",")} ${bas.join(",")}"/>`
+    + arc(A, 5 * CM, EN_A - 14, EN_A + 14) + arc(A, 5 * CM, -EN_A - 14, -EN_A + 14)
+    + arc(B, 4 * CM, 180 - EN_B - 16, 180 - EN_B + 16) + arc(B, 4 * CM, 180 + EN_B - 16, 180 + EN_B + 16)
+    + point(A) + point(B) + point(haut, "rouge") + point(bas, "rouge")
+    + mot([A[0] - 10, A[1] + 5], "A", "gras", "end") + mot([B[0] + 10, B[1] + 5], "B", "gras", "start")
+    + mot([160, 94], "6 cm", "petit") + mot([134, 58], "5 cm", "petit", "end") + mot([206, 58], "4 cm", "petit", "start");
+  return { type: "dessin", vue: [320, 200], alt, svg };
+}
+
+// Les deux autres dictées, côte à côte, à 20 points le centimètre. À gauche, [AB] de 6 cm et
+// les angles de 50° et 60° à ses bouts : les deux demi-droites ne se croisent qu'en un point.
+// À droite, deux côtés de 5 cm et 4 cm, et l'angle de 70° entre eux : on ferme le triangle.
+function deuxDictees(alt) {
+  const U = 20;
+  const A = [24, 150];
+  const B = vers(A, 6 * U, 0);
+  const C = vers(A, (6 * U * sin(60)) / sin(70), 50);
+  const D = [184, 150];
+  const E = vers(D, 5 * U, 0);
+  const F = vers(D, 4 * U, 70);
+  const svg = trait(A, vers(A, 140, 50), "d") + trait(B, vers(B, 128, 120), "d")
+    + `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + secteur(A, 18, 0, 50, "rouge") + secteur(B, 18, 120, 180, "bleu") + point(C, "rouge")
+    + motSur(vers(A, 36, 25), "50°", "petit") + motSur(vers(B, 36, 150), "60°", "petit") + mot([A[0] + 3 * U, 168], "6 cm", "petit")
+    + `<polygon class="c" points="${D.join(",")} ${E.join(",")} ${F.join(",")}"/>`
+    + secteur(D, 18, 0, 70, "vert") + trait(E, F, "t t-rouge epais")
+    + motSur(vers(D, 36, 35), "70°", "petit") + mot([D[0] + 2.5 * U, 168], "5 cm", "petit") + mot([190, 112], "4 cm", "petit", "end")
+    + mot([84, 22], "un côté, deux angles", "petit doux") + mot([234, 22], "deux côtés, l'angle entre eux", "petit doux");
+  return { type: "dessin", vue: [320, 180], alt, svg };
+}
+
+// Trois angles dictés, 50°, 60° et 70° : deux triangles qui les ont tous les trois, un petit
+// et un grand. Même forme, pas même taille.
+function troisAngles(alt) {
+  const svg = triangle(50, 60, { ax: 24, bx: 104, y: 160, rayon: 14 })
+    + triangle(50, 60, { ax: 136, bx: 300, y: 160, rayon: 24, noms: ["50°", "60°", "70°"] })
+    + mot([64, 182], "celui-ci ?", "petit doux") + mot([218, 182], "ou celui-là ?", "petit doux");
+  return { type: "dessin", vue: [320, 192], alt, svg };
+}
+
+// Le piège : [AB] de 6 cm, une demi-droite qui part de A à 30° de [AB], et C quelque part
+// dessus, à 4 cm de B.
+function dicteePiegee(alt) {
+  const A = [36, 150];
+  const B = vers(A, 6 * CM, 0);
+  const svg = trait(A, vers(A, 250, 30)) + secteur(A, 26, 0, 30, "rouge") + trait(A, B, "t epais")
+    + point(A) + point(B)
+    + mot([A[0] - 8, A[1] + 5], "A", "gras", "end") + mot([B[0] + 8, B[1] + 5], "B", "gras", "start")
+    + motSur(vers(A, 44, 15), "30°", "petit") + mot([A[0] + 3 * CM, 170], "6 cm", "petit")
+    + mot([190, 128], "BC = 4 cm", "gras", "start");
+  return { type: "dessin", vue: [320, 180], alt, svg };
 }
 
 export const ETAPES = {
@@ -958,6 +1045,98 @@ export const ETAPES = {
       { mot: "Le projeté orthogonal", texte: "Le projeté orthogonal du point A sur la droite d est le point H de d tel que (AH) est perpendiculaire à d." },
       { mot: "Le point le plus proche", texte: "Pour tout autre point M de d, le triangle AHM est rectangle en H : AM² = AH² + HM², donc AM est plus long que AH." },
       { mot: "La distance à une droite", texte: "La distance du point A à la droite d, c'est la longueur AH, mesurée sur la perpendiculaire, jamais en biais." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Ajoutée le 14 décembre 2026, au bout de l'île : les cas d'égalité des triangles (la 4e).
+  compas13: {
+    accroche: [
+      "Ton ami doit tracer exactement le même triangle que toi, mais il ne le voit pas.",
+      "Tu le lui dictes au téléphone : des longueurs, des angles.",
+      "Combien de mesures faut-il lui donner, et lesquelles ?",
+    ],
+    figure: auTelephone("À gauche, ton triangle ABC, posé sur son côté AB. À droite, le téléphone de ton ami, avec un point d'interrogation : il attend tes mesures, sans voir le triangle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Les six : les trois côtés et les trois angles" },
+        { id: "b", texte: "Trois, mais pas n'importe lesquelles" },
+        { id: "c", texte: "Trois, n'importe lesquelles" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les six marchent, mais c'est trop : trois mesures bien choisies fixent déjà tout le reste. Dicte seulement les trois côtés, et regarde : les angles viennent tout seuls.",
+        b: "Gagné. Trois mesures suffisent, si elles sont bien choisies : les trois côtés, ou un côté et les deux angles à ses bouts, ou deux côtés et l'angle entre eux. Trois angles, non. Regarde pourquoi.",
+        c: "Pas n'importe lesquelles : avec trois angles, ton ami trace un triangle de la bonne forme, mais grand comme il veut. Il faut au moins une longueur, et des mesures bien placées.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dicter les trois côtés",
+        figure: troisCotes("Le côté AB de 6 cm. Un arc de 5 cm autour de A et un arc de 4 cm autour de B se croisent deux fois : au-dessus de AB, un triangle plein ; au-dessous, le même en pointillés, retourné."),
+        texte: "Tu dictes 6 cm, 5 cm et 4 cm. Ton ami trace [AB] de 6 cm, puis un arc de 5 cm autour de A et un arc de 4 cm autour de B. Les arcs se croisent deux fois : c'est le même triangle, retourné. Les angles, il ne les a pas choisis : ils sont venus tout seuls.",
+      },
+      {
+        bouton: "Dicter un ou deux angles",
+        figure: deuxDictees("À gauche, un côté de 6 cm et des angles de 50° et 60° à ses bouts : les demi-droites se croisent en un point. À droite, deux côtés de 5 cm et 4 cm, et l'angle de 70° entre eux."),
+        texte: "Un côté et les deux angles à ses bouts : de chaque bout, une demi-droite au rapporteur, et elles ne se croisent qu'en un point. Deux côtés et l'angle entre eux : on trace l'angle, on reporte les deux longueurs, on ferme. Chaque fois, un seul triangle.",
+      },
+      {
+        bouton: "Dicter trois angles",
+        figure: troisAngles("Deux triangles aux mêmes angles, 50°, 60° et 70°, coloriés pareil : un petit à gauche, un grand à droite."),
+        texte: "Tu dictes 50°, 60° et 70°. Ton ami peut tracer un triangle grand comme un timbre, ou comme un mur : même forme, pas même taille, et ils ne se superposent pas. Le troisième angle ne lui apprend d'ailleurs rien : 180 − 50 − 60 = 70.",
+      },
+    ],
+    aRefaire: "Trace au compas et à la règle un triangle de 6 cm, 5 cm et 4 cm. Dicte ces trois longueurs à quelqu'un, qui le trace sur une autre feuille sans voir le tien. Superposez les deux feuilles contre une vitre, en plein jour : les triangles se recouvrent, quitte à retourner une feuille.",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Au téléphone, quelles dictées permettent à ton ami de tracer un triangle, et un seul ? Coche-les.",
+        elements: [
+          { id: "a", texte: "7 cm, 5 cm et 4 cm" },
+          { id: "b", texte: "[AB] de 6 cm, 50° en A et 60° en B" },
+          { id: "c", texte: "Trois angles : 40°, 60° et 80°" },
+          { id: "d", texte: "AB = 5 cm, AC = 4 cm et 70° en A" },
+          { id: "e", texte: "3 cm, 4 cm et 8 cm" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui. Trois côtés ; un côté et les deux angles à ses bouts ; deux côtés et l'angle entre eux : un seul triangle. Trois angles laissent la taille libre, et 3 cm, 4 cm et 8 cm ne ferment pas : 3 + 4 est plus court que 8.",
+        rate: "Une dictée suffit quand ton ami n'a plus aucun choix, ni de forme ni de taille. Repense aux trois dictées qui marchent, et vérifie aussi que le triangle existe.",
+      },
+      {
+        type: "nombre",
+        consigne: "Tu dictes [AB] de 6 cm, un angle de 40° en A et un angle de 75° en C. Pour tracer au rapporteur, ton ami veut l'angle en B. Combien mesure-t-il ?",
+        attendu: 65,
+        unite: "°",
+        reussi: "Oui : 180 − 40 − 75 = 65°. Avec [AB] et ses deux angles, 40° en A et 65° en B, ton ami trace le triangle. Deux angles et un côté suffisent toujours : le troisième angle s'en déduit.",
+        rate: "Les trois angles d'un triangle font 180° : retire de 180 les deux angles dictés.",
+        indices: {
+          "115": "115, c'est la somme des deux angles dictés. Les trois angles d'un triangle font 180° : il reste 180 − 115.",
+          "140": "180 − 40 = 140 : il manque encore l'angle en C. 180 − 40 − 75.",
+          "105": "180 − 75 = 105 : il manque encore l'angle en A. 180 − 40 − 75.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu dictes : « AB = 6 cm, BC = 4 cm, et l'angle en A mesure 30° ». Trois mesures, dont un angle : ton ami tracera-t-il à coup sûr ton triangle ?",
+        figure: dicteePiegee("Le côté AB de 6 cm, et une demi-droite qui part de A en faisant un angle de 30° avec AB. Le point C est quelque part sur cette demi-droite, à 4 cm de B."),
+        reponses: [
+          { id: "a", texte: "Oui : trois mesures, dont un angle, c'est assez" },
+          { id: "b", texte: "Non : l'arc de 4 cm coupe la demi-droite deux fois" },
+          { id: "c", texte: "Non : seules trois longueurs fixent un triangle" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trace-le : un arc de 4 cm autour de B coupe la demi-droite deux fois, à environ 2,6 cm et 7,8 cm de A. Deux triangles différents : l'angle dicté n'est pas entre les deux côtés dictés.",
+          b: "Oui. L'angle de 30° est en A, mais les côtés dictés se rejoignent en B : il n'est pas entre eux. L'arc de 4 cm autour de B coupe la demi-droite à environ 2,6 cm et 7,8 cm de A : deux triangles.",
+          c: "Trois longueurs suffisent, mais pas seulement : un côté et ses deux angles, ou deux côtés et l'angle entre eux, marchent aussi. Ici, l'angle n'est pas entre les deux côtés : deux triangles possibles.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Des triangles égaux", texte: "Deux triangles qui se superposent, quitte à retourner l'un : mêmes trois côtés, mêmes trois angles." },
+      { mot: "Les trois dictées qui suffisent", texte: "Les trois côtés ; un côté et les deux angles à ses bouts ; deux côtés et l'angle entre eux. Chacune ne laisse qu'un triangle." },
+      { mot: "Ce qui ne suffit pas", texte: "Trois angles : la forme, sans la taille. Deux côtés et un angle qui n'est pas entre eux : parfois deux triangles." },
     ],
   },
 };

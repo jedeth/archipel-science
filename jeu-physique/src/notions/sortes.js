@@ -34,7 +34,7 @@ export const PAR_SORTE = {
     // ---- Maths : les nombres
     "entiers", "decimaux", "fraction-part", "fractions-egales", "nombres-negatifs",
     "oppose-distance-zero", "notation-puissance", "puissances-de-dix", "ordres-de-grandeur",
-    "exposants-negatifs", "ecriture-scientifique", "triangle-3-4-5", "carres-parfaits",
+    "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "triangle-3-4-5", "carres-parfaits",
     "racine-carree", "nombres-reels", "ensembles-de-nombres", "intervalles", "valeur-absolue",
     // ---- Maths : proportionnalité, arithmétique
     "coefficient-proportionnalite", "echelle", "taux-d-evolution", "grandeur-quotient",
@@ -226,12 +226,12 @@ export const PAR_SORTE = {
     "criteres-divisibilite", "infinite-nombres-premiers", "criteres-par-congruences", "bezout",
     "theoreme-gauss", "petit-fermat", "distributivite", "moins-devant-parenthese",
     "double-distributivite", "identites-remarquables", "equation-produit-nul", "equation-x2-egal-a",
-    "second-degre", "somme-produit-racines", "somme-angles-triangle", "inegalite-triangulaire",
+    "second-degre", "somme-produit-racines", "somme-angles-triangle", "inegalite-triangulaire", "cas-egalite-triangles",
     "theoreme-pythagore", "triangle-rectangle-cercle", "theoreme-thales", "aire-triangle",
     "aire-disque", "volume-pave", "volume-cone-pyramide", "sphere", "effet-agrandissement",
     "milieu-distance-repere", "colinearite", "proprietes-logarithme", "somme-1-a-n",
     "somme-suite-geometrique", "signe-derivee", "regles-derivation", "theoreme-fondamental-analyse",
-    "continuite-tvi", "equation-y-prime-ay-b", "cos2-sin2", "derivee-sin-cos", "equiprobabilite",
+    "continuite-tvi", "equation-y-prime-ay-b", "cos2-sin2", "derivee-sin-cos", "equiprobabilite", "evenement-contraire",
     "frequences-stabilisation", "independance", "formule-de-bayes", "loi-des-grands-nombres",
     "demi-vie-hasard", "fluctuation-echantillonnage", "correlation-causalite",
     "echantillon-marge-erreur", "diagonale-cantor", "multiplier-c-est-tourner",

@@ -108,7 +108,8 @@ const MATHS = {
     jeu: "Un zoom. On part d'une main, on recule jusqu'à la galaxie, on plonge jusqu'à l'atome. À chaque cran, on parie sur ce qu'on va voir.",
     fais: ["atelier", "Un atelier de zoom, puis des séries de calcul sur les exposants."],
     etapes: [["L'échiquier du roi", "doubler encore et encore", "P"], ["Le petit chiffre en l'air", "la notation puissance", "P"], ["Compter les zéros", "les puissances de dix", "P"], ["Le voyage du zoom", "les ordres de grandeur", "P"],
-      ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"]],
+      ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"],
+      ["Du nano au giga", "les préfixes de nano à giga", "C"]],
     cartes: [
       { t: "L'échiquier du roi", c: "Mesurer la force d'un doublement",
         f: F.cases(16, 40, 5, 50, 50, (i) => i % 2 ? "g" : "w") + [1, 2, 4, 8, 16].map((n, i) => T(41 + 50 * i, 73, n)).join("") + T(290, 72, "…") + T(160, 150, "case 64 : 2⁶³", "G"),
@@ -187,7 +188,7 @@ const MATHS = {
     etapes: [["La fleur à six pétales", "le cercle et le report de longueur", "P"], ["Le milieu sans mesurer", "la médiatrice", "P"], ["Le pliage", "la symétrie axiale", "P"], ["Le coin partagé", "la bissectrice", "P"],
       ["Les trois coins déchirés", "la somme des angles d'un triangle", "P"], ["Trois baguettes", "l'inégalité triangulaire", "P"], ["Demi-tour", "la symétrie centrale", "C"], ["Glisser, tourner", "translations et rotations", "C"],
       ["Le sol sans trou", "les pavages", "C"], ["Le cercle voit tout", "le triangle rectangle et son cercle", "C"], ["La photocopieuse", "triangles semblables et homothéties", "C"],
-      ["L'ombre au pied du mur", "le projeté orthogonal", "L"]],
+      ["L'ombre au pied du mur", "le projeté orthogonal", "L"], ["Le triangle au téléphone", "les cas d'égalité des triangles", "C"]],
     cartes: [
       { t: "Les trois coins déchirés", c: "Trouver la somme des angles d'un triangle",
         f: `<path class="w" d="M20 150H130L60 40Z"/><path class="f" d="M20 150L44 150A24 24 0 0 0 28.2 127.4Z"/><path class="o" d="M130 150L106 150A24 24 0 0 1 117.1 129.8Z"/><path class="b" d="M60 40L51.8 62.6A24 24 0 0 0 72.9 60.2Z"/>` +
@@ -246,7 +247,7 @@ const MATHS = {
     etapes: [["Possible, probable, certain", "le vocabulaire du hasard", "P"], ["Le dé honnête", "l'équiprobabilité", "P"], ["Mille lancers", "les fréquences se stabilisent", "P"], ["Le sept gagne", "compter les cas avec deux dés", "P"],
       ["L'arbre des possibles", "les arbres de probabilités", "C"], ["La pièce sans mémoire", "l'indépendance", "C"], ["Les trois portes", "les probabilités conditionnelles", "L"], ["Les poignées de main", "dénombrer : arrangements, combinaisons", "L"],
       ["La planche à clous", "la loi binomiale", "L"], ["Le jeu qui rapporte", "l'espérance d'un gain", "L"],
-      ["Ou bien, et aussi", "événements : contraire, réunion, intersection", "L"]],
+      ["Ou bien, et aussi", "événements : contraire, réunion, intersection", "L"], ["Gagner, c'est ne pas perdre", "l'événement contraire", "C"]],
     cartes: [
       { t: "Le sept gagne", c: "Compter les cas avec deux dés",
         f: F.car(84, 22, 6, 6, 26, (i, j) => i + j === 5 ? "o" : "w") + T(42, 96, "6", "X") + T(42, 122, "sur 36", "s") + T(280, 108, "7", "X"),

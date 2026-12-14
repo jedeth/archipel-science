@@ -317,13 +317,15 @@ const DESCRIPTIONS = [
   {
     // GÉANTS ET MINUSCULES : les lacets du sentier raccourcissent à chaque virage, du
     // très grand au très petit. Un arbre géant en bas, un observatoire sur la colline.
+    // La neuvième étape (14 décembre 2026, du nano au giga) prolonge le dernier lacet de
+    // deux pas : elle attend au pied de la colline, sous l'observatoire.
     cle: "geants",
     region: "nombres",
     nom: "Géants et minuscules",
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("geants"),
-    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*",
+    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*gg*",
     sol: "herbe",
     graine: 59,
     arbres: ["conifere", "arbre", "rocher"],
@@ -363,14 +365,15 @@ const DESCRIPTIONS = [
   {
     // RÈGLE ET COMPAS : une prairie. Le sentier dessine un compas ouvert : il monte jusqu'à
     // la charnière, puis redescend. Entre les deux jambes, une place ronde, où un grand
-    // compas vient de tracer une rosace.
+    // compas vient de tracer une rosace. La treizième étape (14 décembre 2026, les cas
+    // d'égalité des triangles) descend encore de deux pas, au bout de la seconde jambe.
     cle: "compas",
     region: "formes",
     nom: "Règle et compas",
     couleur: "#a9522a",          // la terre cuite de l'archipel, plus sombre que l'orangé des Nombres
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("compas"),
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*GG*",
     sol: "prairie",
     graine: 84,
     arbres: ["arbre"],

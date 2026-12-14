@@ -98,6 +98,13 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 12",
         titre: "L'ombre au pied du mur",
         resume: "Le soleil est à la verticale. Un poteau penché projette son ombre au sol. Où tombe exactement l'ombre de son sommet ? Cherche le point du sol le plus proche du sommet, puis montre que c'est le même. Quelle distance sépare alors le sommet du sol ?"
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : une notion de 4e que la carte n'avait pas.
+        id: "compas13",
+        numero: "Étape 13",
+        titre: "Le triangle au téléphone",
+        resume: "Ton ami doit tracer exactement le même triangle que toi, mais il ne le voit pas : tu le lui dictes au téléphone. Longueurs, angles : combien de mesures faut-il lui donner, et lesquelles ?"
       }
     ],
   },

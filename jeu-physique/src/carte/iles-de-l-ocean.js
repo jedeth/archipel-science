@@ -74,13 +74,14 @@ export const ILES_DE_L_OCEAN = [
   {
     // LES DÉS : deux rangées de cinq étapes, comme deux lancers posés sur la table.
     // Une cabane où l'on joue, un puits. La onzième étape (la seconde, 11 décembre 2026) part
-    // de la sixième, au bout de la première rangée : l'île ne devait pas s'élargir.
+    // de la sixième, au bout de la première rangée : l'île ne devait pas s'élargir. La
+    // douzième (le collège, 14 décembre 2026) suit la onzième de deux pas, vers le puits.
     cle: "des",
     region: "hasard",
     nom: "Les dés",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*Dd*Dd*Dd*Dd*DGDG*(Gg*Gg*Gg*Gg*)DGG*",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*(Gg*Gg*Gg*Gg*)DGG*GG*",
     sol: "prairie",
     graine: 107,
     arbres: ["arbre", "saule"],

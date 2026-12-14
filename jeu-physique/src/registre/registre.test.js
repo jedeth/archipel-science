@@ -35,10 +35,10 @@ describe("le registre des cartes validées du jeu", () => {
 describe("les cartes du jeu et leur fond", () => {
   const cartes = fondsDesCartes();
 
-  it("compte les 294 cartes de l'océan et les 11 cartes des parenthèses", () => {
+  it("compte les 297 cartes de l'océan et les 11 cartes des parenthèses", () => {
     expect(cartes.filter((carte) => carte.famille === "ocean")).toHaveLength(CARTES.length);
     expect(cartes.filter((carte) => carte.famille === "parentheses")).toHaveLength(CARTES_DES_PARENTHESES.length);
-    expect(CARTES.length).toBe(294);   // 259, puis les 9 du lycée de « La boîte noire » le 12 décembre 2026, puis les 11 des Ondes et les 7 des Nombres et de L'Inconnue le 13, puis les 8 du lot 5 le 9 décembre
+    expect(CARTES.length).toBe(297);   // 259, puis les 9 du lycée de « La boîte noire » le 12 décembre 2026, puis les 11 des Ondes et les 7 des Nombres et de L'Inconnue le 13, puis les 8 du lot 5 le 9 décembre, puis les 3 de college-15.js le 14
     expect(CARTES_DES_PARENTHESES.length).toBe(11);
   });
 

@@ -44,6 +44,9 @@ export const PICTOS_DES_FORMES = {
   compas10: '<circle class="c" cx="12" cy="12" r="9.5"/><path class="p" d="M2.5 12h19L16.75 3.77Z"/><circle class="e" cx="2.5" cy="12" r="1.7"/><circle class="e" cx="21.5" cy="12" r="1.7"/>',
   // La photocopieuse : une feuille, et sa copie deux fois plus grande.
   compas11: '<rect class="c" x="1.5" y="12.5" width="6" height="8" rx=".8"/><path class="p" d="M3 18.5h3l-3-3Z"/><rect class="c" x="10" y="4.5" width="12" height="16" rx=".8"/><path class="p" d="M13 16.5h6l-6-6Z"/>',
+  // Le triangle au téléphone (14 décembre 2026) : un triangle tracé de ses trois côtés, et les
+  // deux coups de compas qui se croisent à son sommet.
+  compas13: '<path class="p" d="M3 19H21L14.3 9.1Z"/><path class="t" d="M16.1 11.6A15 15 0 0 0 11.9 7M16.9 7.7A12 12 0 0 0 12.1 11"/><circle class="e" cx="3" cy="19" r="1.6"/><circle class="e" cx="21" cy="19" r="1.6"/><circle class="e" cx="14.3" cy="9.1" r="1.4"/>',
   // ---- le plein et le creux ----
   // La clôture et le gazon : une pelouse derrière sa barrière.
   plein1: '<path class="p" d="M2 6h20v10.5H2Z"/><path class="t" d="M2 16.5h20M4 13.5v7M8 13.5v7M12 13.5v7M16 13.5v7M20 13.5v7"/>',

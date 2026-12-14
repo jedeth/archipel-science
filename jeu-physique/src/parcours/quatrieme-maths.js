@@ -18,11 +18,13 @@
     - pas d'olympiade derrière les chapitres pour l'instant : aucun titre de chapitre n'est
       celui d'un chapitre de seconde (les entraînements de chapitres.js se lisent au titre).
 
-  LES NOTIONS DE 4e QUE LA CARTE N'A PAS ENCORE (audit du 14 décembre 2026, à combler) : les
-  préfixes de nano à giga, la notion d'identité, les cas d'égalité des triangles, le repérage
-  dans un pavé droit, le patron et la perspective cavalière d'une pyramide ou d'un cône, la
-  probabilité d'un événement contraire. Elles n'ont ni notion ni étape : le chapitre
-  « Représenter l'espace » attend les siennes pour exister.
+  LES NOTIONS DE 4e QUE LA CARTE N'A PAS ENCORE (audit du 14 décembre 2026, à combler) : la
+  notion d'identité, le repérage dans un pavé droit, le patron et la perspective cavalière d'une
+  pyramide ou d'un cône. Elles n'ont ni notion ni étape : le chapitre « Représenter l'espace »
+  attend les siennes pour exister. Trois autres notions de cet audit ont reçu le même jour leur
+  notion et leur étape, ajoutée au bout de son île, et sont dans le parcours : les préfixes de
+  nano à giga (geants9), la probabilité de l'événement contraire (des12), les cas d'égalité des
+  triangles (compas13).
 
   Les routes, l'histoire et les refs suivent les règles de seconde-maths.js et de
   seconde-physique-chimie.js. Chaque nombre des routes est vérifié dans parcours.test.js.
@@ -38,18 +40,18 @@ export const QUATRIEME_MATHS = {
     // Nombres et calculs
     "regle-des-signes",
     "fractions-egales", "addition-fractions", "multiplication-fractions", "division-fractions",
-    "notation-puissance", "puissances-de-dix", "exposants-negatifs", "ecriture-scientifique", "ordres-de-grandeur", "estimation",
+    "notation-puissance", "puissances-de-dix", "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "ordres-de-grandeur", "estimation",
     "carres-parfaits", "racine-carree", "encadrer-racine",
     "nombres-premiers", "crible-eratosthene", "decomposition-facteurs-premiers",
     "expression-litterale", "distributivite", "moins-devant-parenthese", "factoriser",
     "nombre-inconnu", "equation-premier-degre", "inconnue-des-deux-cotes", "mise-en-equation",
     // Organisation et gestion de données, fonctions
     "produit-en-croix", "pourcentage", "grandeur-quotient", "courbe-d-une-fonction",
-    "mediane", "moyenne-ou-mediane", "equiprobabilite",
+    "mediane", "moyenne-ou-mediane", "equiprobabilite", "evenement-contraire",
     // Grandeurs et mesures
     "volume-cone-pyramide", "effet-agrandissement",
     // Espace et géométrie
-    "theoreme-pythagore", "theoreme-thales", "demonstration-geometrique", "triangle-rectangle-cercle", "cosinus-sinus-triangle",
+    "theoreme-pythagore", "theoreme-thales", "demonstration-geometrique", "triangle-rectangle-cercle", "cosinus-sinus-triangle", "cas-egalite-triangles",
     "symetrie-centrale", "translation-rotation", "pavages",
     // Algorithmique et programmation
     "boucles", "conditions", "variables",
@@ -71,8 +73,8 @@ export const QUATRIEME_MATHS = {
     },
     {
       titre: "Les puissances",
-      programme: "Nombres et calculs : les puissances de 10, la notation scientifique, les ordres de grandeur",
-      etapes: ["geants2", "geants3", "geants5", "geants7", "geants4", "geants8"],
+      programme: "Nombres et calculs : les puissances de 10, la notation scientifique, les ordres de grandeur, les préfixes de nano à giga",
+      etapes: ["geants2", "geants3", "geants5", "geants7", "geants4", "geants8", "geants9"],
       histoire: "Vers 220 av. J.-C., dans L'Arénaire, Archimède compte les grains de sable qu'il faudrait pour remplir l'univers. Il en trouve moins de 10⁶³, et il invente pour cela une façon d'écrire les très grands nombres, par paquets de myriades de myriades.",
       refs: ["Ant-Man (rétrécir jusqu'au monde quantique : des puissances de dix négatives)", "Men in Black (une galaxie entière dans la bille du collier d'un chat : un zoom vertigineux)"],
     },
@@ -121,7 +123,7 @@ export const QUATRIEME_MATHS = {
     {
       titre: "Les probabilités",
       programme: "Organisation et gestion de données : calculer des probabilités dans des situations simples, l'événement contraire",
-      etapes: ["des1", "des2", "des4"],
+      etapes: ["des1", "des2", "des4", "des12"],
       histoire: "En 1654, le chevalier de Méré parie qu'il fera au moins un six en quatre lancers de dé. Pascal calcule le contraire : ne jamais faire six, c'est (5/6)⁴, environ 0,48. Le pari gagne donc un peu plus d'une fois sur deux, environ 0,52.",
       refs: ["Pokémon (un chromatique : 1 chance sur 4 096 ; ne pas en croiser, 4 095 chances sur 4 096)"],
     },
@@ -134,8 +136,8 @@ export const QUATRIEME_MATHS = {
     },
     {
       titre: "Pythagore, Thalès et le cosinus",
-      programme: "Espace et géométrie : le théorème de Pythagore et sa réciproque, le théorème de Thalès dans les triangles emboîtés, le cosinus d'un angle aigu",
-      etapes: ["racine1", "m1", "racine8", "m2", "compas10", "m3", "roue1"],
+      programme: "Espace et géométrie : le théorème de Pythagore et sa réciproque, le théorème de Thalès dans les triangles emboîtés, le cosinus d'un angle aigu, les cas d'égalité des triangles",
+      etapes: ["racine1", "m1", "racine8", "m2", "compas10", "m3", "roue1", "compas13"],
       histoire: "Vers 1800 av. J.-C., la tablette babylonienne Plimpton 322 aligne quinze triangles rectangles aux côtés entiers, comme 119, 120 et 169 : 119² + 120² = 169². Pythagore naîtra plus de mille ans plus tard, et son théorème était déjà connu.",
       refs: ["Spider-Man (la toile tendue en diagonale entre deux immeubles : Pythagore donne sa longueur)"],
     },

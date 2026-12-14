@@ -41,7 +41,12 @@ export const MATHS = [
   ["exposants-negatifs", "Les exposants négatifs : les minuscules", "nombres", "C4", ["notation-puissance"]],
   ["regles-puissances", "Les règles de calcul sur les puissances", "nombres", "C4", ["notation-puissance"]],
   ["ecriture-scientifique", "L'écriture scientifique", "nombres", "C4", ["puissances-de-dix", "exposants-negatifs"]],
-  ["estimation", "Estimer un ordre de grandeur sans calculatrice", "nombres", "C4", ["ordres-de-grandeur"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape geants9 :
+  //   objet · C4 « Les puissances de 10 sont d'abord introduites avec des exposants positifs, puis
+  //   négatifs, afin de définir les préfixes de nano à giga et la notation scientifique. »
+  //   (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["prefixes-unites", "Les préfixes de nano à giga : un nom pour une puissance de dix", "nombres", "C4", ["puissances-de-dix", "exposants-negatifs"]],
+  ["estimation","Estimer un ordre de grandeur sans calculatrice", "nombres", "C4", ["ordres-de-grandeur"]],
   ["triangle-3-4-5", "Le triangle 3-4-5 et la corde à treize nœuds", "nombres", "C3"],
   ["carres-parfaits", "Carrés parfaits et racines entières", "nombres", "C3", ["multiplication"]],
   ["racine-carree", "La racine carrée : le côté d'un carré d'aire donnée", "nombres", "C4", ["carres-parfaits"]],
@@ -117,7 +122,13 @@ export const MATHS = [
   ["angle", "Mesurer un angle en degrés", "geometrie", "C3"],
   ["somme-angles-triangle", "La somme des angles d'un triangle", "geometrie", "C4", ["angle"]],
   ["inegalite-triangulaire", "L'inégalité triangulaire : trois baguettes", "geometrie", "C4"],
-  ["symetrie-centrale", "La symétrie centrale : le demi-tour", "geometrie", "C4", ["symetrie-axiale"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape compas13 :
+  //   loi · C4 « Les cas d'égalité des triangles sont présentés et utilisés pour résoudre des
+  //   problèmes. Le lien est fait avec la construction d'un triangle de mesures données (trois
+  //   longueurs, une longueur et deux angles, deux longueurs et un angle). »
+  //   (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["cas-egalite-triangles", "Les cas d'égalité des triangles : trois mesures, pas n'importe lesquelles", "geometrie", "C4", ["inegalite-triangulaire", "somme-angles-triangle"]],
+  ["symetrie-centrale","La symétrie centrale : le demi-tour", "geometrie", "C4", ["symetrie-axiale"]],
   ["translation-rotation", "Translations et rotations", "geometrie", "C4", ["symetrie-centrale"]],
   ["pavages", "Les pavages : le sol sans trou", "geometrie", "C4", ["translation-rotation"]],
   ["theoreme-pythagore", "Le théorème de Pythagore : le carré de la diagonale", "geometrie", "C4", ["carres-parfaits", "racine-carree"]],
@@ -227,8 +238,14 @@ export const MATHS = [
   ["equiprobabilite", "Le dé honnête : des chances égales", "probabilites", "C4", ["vocabulaire-hasard", "fraction-part"]],
   ["frequences-stabilisation", "Mille lancers : les fréquences se stabilisent", "probabilites", "C4", ["equiprobabilite"]],
   ["compter-les-cas", "Compter les cas : le sept gagne avec deux dés", "probabilites", "C4", ["equiprobabilite"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape des12 :
+  //   loi · C4 « Les calculs de probabilités concernent des situations simples, mais ne relevant
+  //   pas nécessairement du modèle équiprobable. Le lien est fait entre les probabilités de deux
+  //   événements contraires. » (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["evenement-contraire", "L'événement contraire : gagner, c'est ne pas perdre", "probabilites", "C4", ["equiprobabilite"]],
   ["arbres-probabilites", "Les arbres de probabilités", "probabilites", "2de", ["compter-les-cas", "multiplication-fractions"]],
-  ["evenements-union-intersection", "Événements : le contraire, « ou bien », « et aussi »", "probabilites", "2de", ["compter-les-cas"]],
+  // La seconde reprend le contraire de la 4e (avant ajouté le 14 décembre 2026) et y ajoute « ou » et « et ».
+  ["evenements-union-intersection", "Événements : le contraire, « ou bien », « et aussi »", "probabilites", "2de", ["compter-les-cas", "evenement-contraire"]],
   ["simulation-aleatoire", "Simuler le hasard : mille lancers sans dé", "probabilites", "2de", ["frequences-stabilisation", "boucles"]],
   ["independance", "L'indépendance : la pièce sans mémoire", "probabilites", "1re", ["arbres-probabilites"]],
   ["probabilites-conditionnelles", "Les probabilités conditionnelles : les trois portes", "probabilites", "1re", ["arbres-probabilites"]],
