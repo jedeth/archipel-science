@@ -91,15 +91,52 @@ essais au vert à chaque commit.
   - la notion d'identité (calcul littéral de 4e) reste sans étape : elle vivrait sur l'île des
     parenthèses, une des premières îles, qui ne se joue pas par le moule.
 
+## Les fiches de l'étape 1, fusionnées (14/12, fin de matinée)
+
+Quatre branches de rédacteurs sont fusionnées dans `completer-seconde-4e`, chacune relue sur son
+rapport, puis les comptes des essais additionnés à la main (3 553 essais verts après la troisième) :
+
+- les cartes des lots 4 et 6 du lycée (seize cartes, `lycee-4.js`, `lycee-6.js`) ;
+- sondage6, sondage7 et roue1 (deux modes neufs du monde du hasard) ;
+- python2 à python6 et robot8 (deux modes neufs du monde du python) ;
+- tresor4, tresor5, tresor6 et compas10 (quatre modes neufs du monde du repère).
+
+Le parcours de maths de seconde est désormais **entièrement jouable** (ses 75 étapes). Les treize
+étapes neuves ont été jouées de bout en bout dans Chrome (`essais/jouer_moule.py`, build fait dans
+`archipel-contenu`, jamais dans la production) : aucune étape fautive, aucune erreur ; les photos
+ont été relues.
+
+Corrections faites par Claude Code à la relecture (commits `1aaf4d3`, `45dd88b`, `a4ee1c5`) :
+le résumé de sondage6 suit sa carte (les notes de 10 à 14) ; le résumé de roue1 ne nomme plus le
+sinus (MOULE § 5) ; la carte de la nacelle écrit « −1 » ; la carte « Si… sinon » dit que seule la
+**première** branche vraie s'exécute ; le panneau de la carte « La pente du toit » dit 50 %, comme
+la pente 0,5 dessinée à côté (il disait 10 %) ; le résumé de python4 dit « en quelques lignes » ;
+une étiquette de robot8 tient dans son rond.
+
 ## Questions ouvertes
 
 - Relire et essayer ce que le chantier produit, puis décider de la fusion et de la mise en
   ligne. — Jérôme.
+- douzaine3 et douzaine4 (masse molaire, concentration en mol/L) sont plutôt du programme de
+  première (2019) ; la carte des notions les met en seconde et le parcours de seconde les
+  traverse. Les garder dans le parcours de seconde ? — Jérôme.
+- La carte « Le cercle voit tout » (compas10) attribue la découverte à Thalès : c'est l'usage
+  historique, mais en France « le théorème de Thalès » en désigne un autre ; la fiche ne cite pas
+  Thalès. Ajouter une phrase à la carte ? — Jérôme.
+- Les programmes de la tortue (python4) ont été rejoués avec une tortue d'essai (pas de tkinter
+  sur le serveur) : à faire tourner une fois avec le vrai module turtle. — Jérôme, sur son PC.
+- Dans le jeu, l'espace avant « ; » est une espace ordinaire dans presque toutes les fiches : un
+  « ; » peut donc commencer une ligne (vu sur python6). Une espace insécable posée au rendu
+  réglerait toutes les fiches d'un coup ; ce n'est pas du contenu, Claude Code n'y a pas touché. —
+  Jérôme.
 
 ## Suite
 
-- Les rédacteurs de l'étape 1 (Les Formes ; Le sondage et La grande roue ; Le python et Le robot)
-  et celui des cartes des lots 4 et 6.
-- Les rédacteurs des six étapes neuves de 4e (branches `etapes-4e-maths`, `etapes-4e-pc`).
-- Puis : l'île de l'espace ; les fiches du collège que traversent les parcours de 4e ; les fiches
-  de physique-chimie de seconde.
+- En cours : les six étapes neuves de 4e (branches `etapes-4e-maths`, `etapes-4e-pc`) ; les fiches
+  de six étapes de lycée qui ont leur carte depuis ce matin (`contenu-ajouts-lycee` : chute11,
+  chaud13, circuit12, circuit13, coeur9, coeur10) ; l'île neuve « La maquette » (`ile-maquette`) ;
+  l'île du son (`contenu-son`, tambour1 à tambour7) ; l'île du tableau (`contenu-tableau`,
+  tableau1 à tableau10).
+- Puis : la mole (douzaine1 à 6 et 9) ; la fin du rayon (rayon9, 10, 11, 14) ; la chimie du collège
+  (rouille5, vite2, carbone1, puis rouille1 à 4) ; les maths de 4e qui restent (compas7 à 9,
+  plein7, plein9, puis plein8 et compas11).
