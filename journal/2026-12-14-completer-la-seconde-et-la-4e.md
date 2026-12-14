@@ -130,13 +130,28 @@ une étiquette de robot8 tient dans son rond.
   réglerait toutes les fiches d'un coup ; ce n'est pas du contenu, Claude Code n'y a pas touché. —
   Jérôme.
 
+## La reprise de l'après-midi (14/12, après la limite d'usage)
+
+La séance du matin s'est arrêtée sur la limite d'usage, cinq rédacteurs interrompus. À la reprise,
+Claude Code travaille seul, sans rédacteur, directement dans `completer-seconde-4e` (plus de
+fusions à résoudre) :
+
+- `etapes-4e-maths` fusionnée (geants9, des12, compas13 ; `965a88d`) ;
+- `etapes-4e-pc` : le travail du rédacteur était complet, essais verts ; relu (les nombres
+  recalculés), committé sur sa branche puis fusionné (tri12, ciel12, chaud14 ; `0fae15d`). Les six
+  notions de 4e qui manquaient ont leur étape ;
+- circuit12 (`ae7587f`), seule fiche finie du rédacteur des six fiches de lycée, avec deux modes
+  neufs de l'atelier du circuit ;
+- abandonnés, sans rien en garder pour l'instant : `ile-maquette`, `contenu-son` (rien d'écrit),
+  `contenu-tableau` (un monde `atome.js` commencé, non relu).
+
 ## Suite
 
-- En cours : les six étapes neuves de 4e (branches `etapes-4e-maths`, `etapes-4e-pc`) ; les fiches
-  de six étapes de lycée qui ont leur carte depuis ce matin (`contenu-ajouts-lycee` : chute11,
-  chaud13, circuit12, circuit13, coeur9, coeur10) ; l'île neuve « La maquette » (`ile-maquette`) ;
-  l'île du son (`contenu-son`, tambour1 à tambour7) ; l'île du tableau (`contenu-tableau`,
-  tableau1 à tableau10).
-- Puis : la mole (douzaine1 à 6 et 9) ; la fin du rayon (rayon9, 10, 11, 14) ; la chimie du collège
-  (rouille5, vite2, carbone1, puis rouille1 à 4) ; les maths de 4e qui restent (compas7 à 9,
-  plein7, plein9, puis plein8 et compas11).
+- Le collège d'abord (des dessins, pas d'atelier) : les fiches qui manquent au parcours de 4e
+  (compas7 à 9, plein7 à 9, compas11 ; rouille1 à 5, vite2, carbone1), puis celles du collège du
+  parcours de seconde en physique-chimie (tableau1 à 6, douzaine1, tambour1, tambour6).
+- Puis le lycée de la physique-chimie de seconde, à l'atelier : chute11, circuit13, chaud13,
+  coeur9, coeur10, le son (tambour2 à 5 et 7), le rayon (9, 10, 11, 14), le tableau (7 à 10), la
+  mole (douzaine2 à 6 et 9).
+- Puis l'île de l'espace (« La maquette ») et les talons de seconde.
+- Les briefs de la matinée (`brief-*.md`) sont copiés dans le scratchpad de la séance.
