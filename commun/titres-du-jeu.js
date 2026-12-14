@@ -321,6 +321,7 @@ export const TITRES_DU_JEU = {
     "chaud12": "La couverture de la Terre",
     "chaud13": "Le prix du glaçon",
     "chaud14": "Le téléphone qui chauffe",
+    "chaud15": "Les gaz qui tiennent chaud",
     "circuit1": "La boucle",
     "circuit2": "Ça passe ou ça ne passe pas",
     "circuit3": "La guirlande de Noël",

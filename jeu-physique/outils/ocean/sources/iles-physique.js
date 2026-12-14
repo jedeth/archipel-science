@@ -100,7 +100,7 @@ const PHYSIQUE = {
       ["La cuillère brûlante", "conduction, convection, rayonnement", "C"], ["Le sable et la mer", "la capacité thermique", "C"], ["Les grains qui gigotent", "la température est une agitation", "C"], ["Le froid a un fond", "le zéro absolu", "C"],
       ["Le fouet qui chauffe l'eau", "le travail devient chaleur", "L"], ["Le ballon dans le congélateur", "la loi des gaz parfaits", "L"], ["Rien ne se perd, tout s'éparpille", "le premier principe, et ce qui ne revient pas", "L"],
       ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"],
-      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"]],
+      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"], ["Les gaz qui tiennent chaud", "l'effet de serre", "C"]],
     cartes: [
       { t: "L'eau qui refuse de chauffer", c: "Lire un palier de changement d'état",
         f: `<path class="e" d="M40 16V170H304"/><path class="a" d="M40 122L49 110H119L207 50H296"/>` + F.car(64, 122, 2, 1, 22, "b") + T(86, 98, "0 °C", "s") + T(252, 38, "100 °C", "s") + T(172, 192, "temps de chauffe", "s"),

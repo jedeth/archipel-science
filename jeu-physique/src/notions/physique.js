@@ -126,6 +126,9 @@ export const PHYSIQUE = [
   ["equilibre-thermique", "Le mélange : l'équilibre thermique", "thermique", "C3", ["temperature"]],
   ["energie-changement-d-etat", "Fondre coûte de l'énergie : l'énergie de changement d'état", "thermique", "2de", ["paliers-changement-d-etat", "proportionnalite"]],
   ["conduction-convection-rayonnement", "Conduction, convection, rayonnement : la cuillère brûlante", "thermique", "C4", ["equilibre-thermique"]],
+  ["effet-de-serre", "L'effet de serre : les gaz qui tiennent chaud", "thermique", "C4", ["conduction-convection-rayonnement"]],
+  //   loi · cycle 4 (BO 2020), 3e : « transfert d'énergie par rayonnement, absorption du rayonnement terrestre
+  //   par les gaz à effet de serre ». Ajoutée le 14/12/2026 avec son étape (chaud15) ; bilan-radiatif la reprend au lycée.
   ["capacite-thermique", "La capacité thermique : le sable et la mer", "thermique", "1re", ["equilibre-thermique", "proportionnalite"]],
   ["agitation-thermique", "La température est une agitation : les grains qui gigotent", "thermique", "C4", ["etats-de-la-matiere"]],
   ["zero-absolu", "Le froid a un fond : le zéro absolu", "thermique", "C4", ["agitation-thermique"]],

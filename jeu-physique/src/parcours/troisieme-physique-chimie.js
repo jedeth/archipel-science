@@ -18,9 +18,12 @@
   sons audibles, les infrasons et les ultrasons sont dans la colonne « 3e » ; la carte range la
   notion en seconde, qui la reprend avec la fréquence.
 
-  CE QUE LA CARTE N'A PAS : l'effet de serre (le transfert d'énergie par rayonnement, absorbé par
-  les gaz à effet de serre), demandé en 3e, n'a ni notion ni étape ; les ions H⁺ et HO⁻ n'ont pas de
-  notion du collège (la carte range les ions en seconde) : le pH les porte.
+  L'EFFET DE SERRE (le transfert d'énergie par rayonnement, absorbé par les gaz à effet de serre),
+  demandé en 3e, n'avait ni notion ni étape : l'écriture de ce parcours les a fait naître la même
+  nuit (effet-de-serre, chaud15 « Les gaz qui tiennent chaud »).
+
+  CE QUE LA CARTE N'A PAS : les ions H⁺ et HO⁻ n'ont pas de notion du collège (la carte range les
+  ions en seconde) : le pH les porte.
 
   Logique pure : des listes, et c'est tout.
 */
@@ -38,7 +41,7 @@ export const TROISIEME_PHYSIQUE_CHIMIE = {
     // Mouvement et interactions
     "orbite-chute", "gravitation-universelle",
     // L'énergie, ses transferts et ses conversions
-    "energie-mecanique", "formes-conversions-energie", "reaction-exo-endothermique",
+    "energie-mecanique", "formes-conversions-energie", "reaction-exo-endothermique", "effet-de-serre",
     "loi-d-ohm", "puissance-energie-electrique", "effet-joule",
     // Des signaux pour observer et communiquer
     "son-vibration",
@@ -74,8 +77,8 @@ export const TROISIEME_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "L'énergie et ses conversions",
-      programme: "L'énergie, ses transferts et ses conversions : l'énergie cinétique et sa conversion en énergie de position, les formes de l'énergie, la conservation de l'énergie, l'énergie chimique",
-      etapes: ["pousser10", "chaud14", "vite2"],
+      programme: "L'énergie, ses transferts et ses conversions : l'énergie cinétique et sa conversion en énergie de position, les formes de l'énergie, la conservation de l'énergie, l'énergie chimique ; le transfert d'énergie par rayonnement et l'effet de serre",
+      etapes: ["pousser10", "chaud14", "vite2", "chaud15"],
       histoire: "En 1740, dans ses Institutions de physique, Émilie du Châtelet s'appuie sur les billes que 's Gravesande laisse tomber dans l'argile : deux fois plus vite, elles creusent quatre fois plus profond. L'énergie d'un corps en mouvement grandit comme le carré de sa vitesse.",
       refs: ["Mario Kart (deux fois plus vite, quatre fois plus d'énergie à dissiper au freinage)"],
     },

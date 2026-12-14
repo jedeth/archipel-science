@@ -244,6 +244,68 @@ function auPalier({ changement, reglages, objectif, alt }) {
 }
 const GRAMMES = { cle: "grammes", nom: "La masse" };
 
+// L'effet de serre (chaud15) : le sol, le Soleil, l'infrarouge qui monte et des molécules de l'air.
+// Une onde d'infrarouge, de (x ; y), sur n bosses de 20 : vers le haut (sens -1) ou vers le bas (sens 1).
+function infrarouge(x, y, n, sens = -1) {
+  let d = `M${x} ${y}`;
+  for (let i = 0; i < n; i++) d += `q${i % 2 ? -8 : 8} ${10 * sens} 0 ${20 * sens}`;
+  const bout = y + 20 * n * sens;
+  return `<path class="t t-rouge epais" d="${d}"/><path class="rouge" d="M${x - 7} ${bout}L${x + 7} ${bout}L${x} ${bout + 10 * sens}Z"/>`;
+}
+// Une molécule de dioxyde de carbone : un carbone noir entre deux oxygènes.
+function co2(x, y, classe = "c") {
+  return `<circle class="${classe}" cx="${x - 13}" cy="${y}" r="8"/><circle class="${classe}" cx="${x + 13}" cy="${y}" r="8"/><circle class="e" cx="${x}" cy="${y}" r="8"/>`;
+}
+const SOL = `<rect class="gris" x="0" y="160" width="320" height="30"/>`;
+const SOLEIL = `<circle class="jaune" cx="34" cy="30" r="20"/>`;
+// Les deux Terres : sans les gaz à effet de serre, l'infrarouge du sol file tout droit ; avec, une
+// part revient.
+const LES_DEUX_TERRES = {
+  type: "dessin",
+  vue: [320, 200],
+  alt: "Deux sols côte à côte. À gauche, l'infrarouge du sol file tout droit vers l'espace : −18 °C. À droite, une molécule de l'air l'attrape et en renvoie une part vers le sol : +15 °C.",
+  svg: `
+      <rect class="gris" x="0" y="150" width="154" height="24"/>
+      <rect class="gris" x="166" y="150" width="154" height="24"/>
+      <line class="d" x1="160" y1="8" x2="160" y2="196"/>
+      ${infrarouge(78, 148, 6)}
+      ${infrarouge(222, 148, 3)}
+      ${co2(234, 74)}
+      ${infrarouge(258, 88, 2, 1)}
+      <text class="gras" x="78" y="194" text-anchor="middle">sans : −18 °C</text>
+      <text class="gras rouge" x="242" y="194" text-anchor="middle">avec : +15 °C</text>`,
+};
+// Le film de la serre, en quatre temps : la lumière arrive, le sol rayonne, l'air attrape, une part revient.
+function imageDeLaSerre(k) {
+  return `
+      ${SOL}${SOLEIL}
+      ${fleche(48, 46, 96, 152, "t-accent")}${fleche(60, 38, 132, 152, "t-accent")}
+      ${k >= 1 ? infrarouge(176, 158, 3) + infrarouge(286, 158, 6) : ""}
+      ${co2(190, 72, k >= 2 ? "rouge" : "c")}${co2(258, 118)}
+      ${k >= 3 ? infrarouge(214, 86, 3, 1) : ""}
+      ${k >= 1 ? '<text class="petit rouge" x="230" y="182" text-anchor="middle">le sol chaud rayonne</text>' : '<text class="petit doux" x="230" y="182" text-anchor="middle">le sol reçoit la lumière</text>'}`;
+}
+// Cent cases pour l'air sec : 78 de diazote, 21 de dioxygène, une d'argon. Le dioxyde de carbone,
+// 0,04 %, tient dans un petit carré rouge, le 25e d'une case.
+function cent(i) {
+  const x = 14 + 14 * (i % 10), y = 26 + 14 * Math.floor(i / 10);
+  return `<rect class="${i < 78 ? "bleu" : i < 99 ? "vert" : "gris"}" x="${x}" y="${y}" width="12" height="12"/>`;
+}
+const L_AIR_EN_CENT_CASES = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Un carré de cent cases pour l'air sec : 78 cases bleues de diazote, 21 vertes de dioxygène, une grise d'argon. Dans un coin de la case grise, un minuscule carré rouge : le dioxyde de carbone, 0,04 %.",
+  svg: `
+      ${Array.from({ length: 100 }, (_, i) => cent(i)).join("")}
+      <rect class="rouge" x="140.6" y="152.6" width="2.4" height="2.4"/>
+      <rect class="bleu" x="166" y="34" width="12" height="12"/><text class="petit" x="184" y="45">diazote : 78 %</text>
+      <rect class="vert" x="166" y="62" width="12" height="12"/><text class="petit" x="184" y="73">dioxygène : 21 %</text>
+      <rect class="gris" x="166" y="90" width="12" height="12"/><text class="petit" x="184" y="101">argon : 0,9 %</text>
+      <rect class="rouge" x="170" y="122" width="4" height="4"/><text class="petit rouge" x="184" y="129">dioxyde de carbone :</text>
+      <text class="petit rouge" x="184" y="147">0,04 %</text>
+      <text class="petit doux" x="160" y="184" text-anchor="middle">l'air sec, en cent cases</text>`,
+};
+
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
   chaud1: {
@@ -1098,6 +1160,114 @@ export const ETAPES = {
       { mot: "Les formes de l'énergie", texte: "Chimique, électrique, lumineuse, thermique, de mouvement, de position, nucléaire : la même énergie, sous des formes différentes, qui passe de l'une à l'autre." },
       { mot: "La chaîne d'énergie", texte: "Un réservoir, comme la batterie ou le réservoir d'essence, puis des convertisseurs, comme le moteur ou l'écran, qui changent l'énergie de forme jusqu'à ce qu'elle serve." },
       { mot: "Le bilan", texte: "Énergie reçue = énergie utile + énergie perdue. La perdue n'a pas disparu : c'est souvent de la chaleur, qui file dans l'air et ne sert plus à rien." },
+    ],
+  },
+
+  // ---- Étape 15 (collège, 3e) : l'effet de serre ----------------------------------------------
+  chaud15: {
+    accroche: [
+      "La Terre reçoit la lumière du Soleil. Si elle n'avait pas d'air, le calcul dit qu'elle aurait en moyenne −18 °C : une boule de glace.",
+      "Pourtant, la moyenne de la Terre est de +15 °C.",
+      "Qu'est-ce qui la garde aussi chaude ?",
+    ],
+    figure: LES_DEUX_TERRES,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des gaz de l'air, qui retiennent la chaleur du sol" },
+        { id: "b", texte: "La chaleur du centre de la Terre, qui remonte" },
+        { id: "c", texte: "La couche d'ozone, qui retient les rayons du Soleil" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le sol chauffé par le Soleil rayonne à son tour, dans l'infrarouge, une lumière invisible. La vapeur d'eau, le dioxyde de carbone et le méthane de l'air en attrapent une partie et en renvoient vers le sol : c'est l'effet de serre.",
+        b: "Elle remonte bien, mais des milliers de fois moins que ce qu'apporte le Soleil. Ce qui garde la Terre à +15 °C, ce sont des gaz de l'air qui attrapent l'infrarouge renvoyé par le sol et en relancent une part vers lui.",
+        c: "La couche d'ozone arrête une partie des ultraviolets du Soleil : elle nous protège, elle ne nous chauffe pas. Ce qui garde la Terre à +15 °C, ce sont la vapeur d'eau, le dioxyde de carbone et le méthane, qui retiennent l'infrarouge du sol.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre la lumière du Soleil",
+        figure: {
+          type: "film",
+          vue: [320, 190],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDeLaSerre),
+          legendes: ["La lumière traverse l'air", "Le sol chaud rayonne", "Une molécule attrape l'infrarouge", "Une part revient au sol"],
+          alt: "Le Soleil éclaire le sol. Le sol chauffé envoie de l'infrarouge vers le ciel : une part file vers l'espace, une autre est attrapée par une molécule, qui en renvoie vers le sol.",
+        },
+        texte: "La lumière du Soleil traverse l'air et chauffe le sol. Le sol chaud rayonne à son tour, dans l'infrarouge, une lumière que l'œil ne voit pas. Certaines molécules de l'air l'attrapent, puis la relancent dans tous les sens : une part revient au sol, qui chauffe encore.",
+      },
+      {
+        bouton: "Compter les molécules de l'air",
+        figure: L_AIR_EN_CENT_CASES,
+        texte: "Le diazote et le dioxygène, 99 % de l'air sec, laissent passer l'infrarouge. Ce sont des gaz rares qui l'attrapent : la vapeur d'eau, le dioxyde de carbone, 4 molécules sur 10 000, et le méthane, encore deux cents fois moins. Si peu, et pourtant ils changent tout.",
+      },
+      {
+        bouton: "Remonter le temps du dioxyde de carbone",
+        figure: {
+          type: "barres",
+          barres: [
+            { nom: "1750", valeur: 280, classe: "gris" },
+            { nom: "1900", valeur: 296, classe: "gris" },
+            { nom: "1960", valeur: 317, classe: "p" },
+            { nom: "2000", valeur: 370, classe: "p" },
+            { nom: "2024", valeur: 425, classe: "rouge" },
+          ],
+          alt: "Cinq barres : les molécules de dioxyde de carbone sur un million de molécules d'air. 280 en 1750, 296 en 1900, 317 en 1960, 370 en 2000, 425 en 2024.",
+        },
+        texte: "Combien de molécules de dioxyde de carbone sur un million de molécules d'air ? Les bulles piégées dans la glace de l'Antarctique gardent l'air d'autrefois : 280 avant les usines. À Hawaï, on le mesure depuis 1958 : 317 en 1960, 425 en 2024. En cause : charbon, pétrole et gaz brûlés.",
+      },
+    ],
+    aRefaire: "Pose un thermomètre de cuisine au soleil, derrière une fenêtre, et lis-le au bout de dix minutes. Recouvre-le d'un bocal retourné, et relis-le dix minutes plus tard : il fait plus chaud dessous. Une serre chauffe surtout parce que l'air chaud n'en sort pas ; l'air de la Terre, lui, retient l'infrarouge.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Sans effet de serre, la Terre aurait en moyenne −18 °C ; avec, elle a +15 °C. De combien de degrés l'effet de serre la réchauffe-t-il ?",
+        attendu: 33,
+        unite: "°C",
+        reussi: "Oui : de −18 °C à 0 °C, 18 degrés ; de 0 °C à +15 °C, encore 15. En tout, 15 − (−18) = 33 degrés. Sans eux, l'eau de la Terre serait presque toute gelée.",
+        rate: "Compte les degrés sur un thermomètre : de −18 °C jusqu'à 0 °C, puis de 0 °C jusqu'à +15 °C.",
+        indices: {
+          "3": "Tu as fait 18 − 15. Mais −18 °C est sous zéro : de −18 à 0, il y a déjà 18 degrés, puis encore 15 de 0 à +15.",
+          "-3": "Tu as ajouté −18 et 15. L'écart entre deux températures, c'est la plus haute moins la plus basse : 15 − (−18).",
+          "-33": "Le bon nombre de degrés, mais l'effet de serre réchauffe : l'écart se compte positif, de −18 °C vers +15 °C.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les gaz de l'air qui attrapent l'infrarouge renvoyé par le sol.",
+        elements: [
+          { id: "a", texte: "Le diazote" },
+          { id: "b", texte: "La vapeur d'eau" },
+          { id: "c", texte: "Le dioxygène" },
+          { id: "d", texte: "Le dioxyde de carbone" },
+          { id: "e", texte: "L'argon" },
+          { id: "f", texte: "Le méthane" },
+        ],
+        bonnes: ["b", "d", "f"],
+        reussi: "Oui : la vapeur d'eau, le dioxyde de carbone et le méthane attrapent l'infrarouge. Le diazote, le dioxygène et l'argon, presque tout l'air, le laissent passer.",
+        rate: "Les gaz les plus abondants de l'air, le diazote et le dioxygène, laissent passer l'infrarouge. Ce sont des gaz bien plus rares qui l'attrapent.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Si l'air n'avait plus du tout de gaz à effet de serre, que deviendrait la Terre ?",
+        reponses: [
+          { id: "a", texte: "Un monde plus agréable, sans réchauffement" },
+          { id: "b", texte: "Une boule de glace, à −18 °C en moyenne" },
+          { id: "c", texte: "Rien ne changerait : seul le Soleil compte" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'effet de serre n'est pas un ennemi : sans lui, la Terre aurait −18 °C en moyenne, et ses océans gèleraient. Ce qui inquiète, c'est qu'on le renforce : plus de dioxyde de carbone, plus d'infrarouge retenu, une Terre plus chaude.",
+          b: "Oui. L'effet de serre naturel nous garde à +15 °C au lieu de −18 °C : il rend la Terre habitable. Ce qui inquiète, c'est qu'on le renforce en brûlant du charbon, du pétrole et du gaz : la Terre se réchauffe.",
+          c: "Le Soleil apporte l'énergie, mais l'air décide de ce qu'on en garde. Sans les gaz qui retiennent l'infrarouge, la Terre aurait −18 °C en moyenne au lieu de +15 °C : une boule de glace.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'infrarouge", texte: "Une lumière que l'œil ne voit pas. Tout objet chaud en rayonne : le sol, ta main, un radiateur. Une caméra thermique la voit." },
+      { mot: "L'effet de serre", texte: "La vapeur d'eau, le dioxyde de carbone et le méthane de l'air attrapent l'infrarouge du sol et en relancent une part vers lui : la Terre reste plus chaude." },
+      { mot: "Le réchauffement climatique", texte: "En brûlant charbon, pétrole et gaz, on ajoute du dioxyde de carbone dans l'air : l'effet de serre se renforce, et la température moyenne de la Terre monte." },
     ],
   },
 

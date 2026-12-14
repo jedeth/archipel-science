@@ -349,6 +349,7 @@ export const ETAPES = {
   chaud12: ["bilan-radiatif"],
   chaud13: ["energie-changement-d-etat", "paliers-changement-d-etat"],
   chaud14: ["formes-conversions-energie", "combustion"],
+  chaud15: ["effet-de-serre", "conduction-convection-rayonnement"],   // ajoutée le 14 décembre 2026 (l'effet de serre, pour la 3e)
 
   // ---- Le circuit
   circuit1: ["circuit-ferme"],

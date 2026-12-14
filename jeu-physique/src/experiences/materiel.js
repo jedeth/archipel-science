@@ -78,6 +78,7 @@ export const MATERIEL = {
   chaud8: { objets: ["thermometre-de-cuisine", "congelateur"], adulte: false },
   chaud13: { objets: ["glacons", "balance-de-cuisine", "verre", "thermometre-de-cuisine"], adulte: false },   // la seconde (14 décembre 2026)
   chaud14: { objets: [], adulte: false },
+  chaud15: { objets: ["thermometre-de-cuisine", "bocal"], adulte: false },
   chou1: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "bicarbonate"], adulte: "l'eau très chaude" },
   chou2: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude" },
   // Le collège (14 décembre 2026).

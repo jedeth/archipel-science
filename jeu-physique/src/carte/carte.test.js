@@ -123,7 +123,7 @@ describe("le monde du jeu", () => {
     // Puis, le 14 décembre 2026, trois étapes neuves de 4e au bout de trois îles : geants9, des12, compas13 ;
     // et trois étapes neuves du collège au bout de trois autres îles : tri12, ciel12, chaud14.
     // Puis, le même jour, les six de l'île neuve « La maquette » (l'espace), dans l'archipel des Formes.
-    expect(tous).toHaveLength(563);   // et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(tous).toHaveLength(564);   // 564 avec chaud15, l'effet de serre (14 décembre 2026, la nuit) ; et les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
     expect(Object.keys(ILE_DE).sort()).toEqual([...tous].sort());
     expect(Object.keys(PICTOS).sort()).toEqual([...tous].sort());
   });
@@ -576,7 +576,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // « La boîte noire » et ses neuf étapes le 11, avec cinq étapes de seconde au bout du robot, des dés, du sondage et du python.
     // Puis des12, de 4e, au bout des dés le 14 décembre 2026, et tri12, ciel12 et chaud14, trois étapes neuves du collège, le même jour.
     expect(LIGNES_DE_L_OCEAN).toHaveLength(37);
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(401);   // puis balance10, balance11, sondage10 et robot13, de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + ligne.episodes.length, 0)).toBe(402);   // 402 avec chaud15 ; puis balance10, balance11, sondage10 et robot13, de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
     for (const ligne of LIGNES_DE_L_OCEAN) {
       const ile = ILES.find((i) => i.cle === ligne.cle);
       expect(ile.nom, ligne.cle).toBe(ligne.nom);
@@ -628,7 +628,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
     // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
     // sondage9, python7 et python12 ; puis, le 14 décembre 2026, sondage6, sondage7 et roue1, et six du collège : python2 à python6 et robot8 ; puis des12, de 4e, le même jour ; puis tri12, ciel12 et chaud14, avec leur fiche ; puis rouille1 à rouille4, hors parcours.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(197);   // ... ; puis robot6 et robot7 (14 décembre 2026)
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(198);   // ... ; puis robot6 et robot7 (14 décembre 2026), puis chaud15 la nuit même
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

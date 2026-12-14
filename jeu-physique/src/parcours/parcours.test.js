@@ -231,18 +231,18 @@ describe("les parcours de 3e (14 décembre 2026, la nuit)", () => {
     for (const n of notionsPromises(TROISIEME_MATHS)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 
-  it("la 3e en physique-chimie : sept chapitres, vingt-trois étapes sur dix îles, aucun trou, une seule étape rangée en seconde", () => {
+  it("la 3e en physique-chimie : sept chapitres, vingt-quatre étapes sur dix îles, aucun trou, une seule étape rangée en seconde", () => {
     expect(disciplinesDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(TROISIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(7);
     const etapes = etapesDuParcours(TROISIEME_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(23);
+    expect(etapes).toHaveLength(24);   // 24 avec chaud15, l'effet de serre, née la même nuit
     expect(new Set(etapes.map(ileDeLEtape)).size).toBe(10);
     expect(notionsNonCouvertes(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     expect(trousDuParcours(TROISIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     // De 20 à 20 000 hertz : les infrasons et les ultrasons, rangés en seconde, demandés en 3e.
     expect(etapes.filter((etape) => !["C3", "C4"].includes(classeDeLEtape(etape)))).toEqual(["tambour7"]);
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)).toHaveLength(22);
+    expect(notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)).toHaveLength(23);
     for (const n of notionsPromises(TROISIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 

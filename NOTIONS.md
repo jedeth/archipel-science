@@ -150,6 +150,11 @@ Note du même jour, plus tard : le dernier talon du cycle 4, `corps-pur-melange`
 « Pur ou mélangé ? », au bout du « Grand tri » ; sa ligne déménage dans `chimie.js`, sa clé inchangée. Il
 ne reste plus de talon au collège ; 145 talons en tout.
 
+Note de la nuit du 14 décembre 2026 : l'audit du parcours de 3e trouve une notion du programme que la carte
+n'avait pas, l'effet de serre (« transfert d'énergie par rayonnement, absorption par les gaz à effet de serre »).
+Une notion neuve en physique, `effet-de-serre` (C4, thermique), et son étape, `chaud15` « Les gaz qui tiennent
+chaud », au bout du « Chaud et le froid ». La carte compte **950 notions**, dont 145 talons.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

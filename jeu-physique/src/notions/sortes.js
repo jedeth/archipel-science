@@ -262,7 +262,7 @@ export const PAR_SORTE = {
     "effet-venturi", "conservation-du-debit", "bernoulli", "navier-stokes", "portance",
     // ---- Physique : thermique
     "dilatation", "paliers-changement-d-etat", "equilibre-thermique", "energie-changement-d-etat",
-    "conduction-convection-rayonnement", "agitation-thermique", "zero-absolu", "travail-chaleur",
+    "conduction-convection-rayonnement", "effet-de-serre", "agitation-thermique", "zero-absolu", "travail-chaleur",
     "thermique-gaz-parfait", "premier-principe", "irreversibilite", "bilan-radiatif",
     "moteur-thermique", "entropie-statistique", "facteur-de-boltzmann", "corps-noir",
     "couleur-des-etoiles",

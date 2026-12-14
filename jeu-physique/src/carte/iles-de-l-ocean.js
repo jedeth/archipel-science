@@ -278,7 +278,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chaud et le froid",
     couleur: "#4d7f96",
     couleurDuTexte: "#386177",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*Gg*",
     sol: "sable",
     graine: 149,
     arbres: ["palmier", "rocher"],
