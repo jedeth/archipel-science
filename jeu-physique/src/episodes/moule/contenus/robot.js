@@ -7,7 +7,9 @@
     robot3 « Si le mur, alors tourne »  : faire choisir le robot ;
     robot4 « La boîte à étiquette »     : ranger une valeur dans une variable ;
     robot5 « Devine mon nombre »        : chercher en coupant en deux.
-  Une étape du collège (14 décembre 2026), jouée par le moule avec des dessins seulement :
+  Trois étapes du collège (14 décembre 2026), jouées par le moule avec des dessins seulement :
+    robot6  « Ranger les cartes »          : le tri par insertion, le tri fusion ;
+    robot7  « Zéro et un »                 : compter avec des lampes, l'octet ;
     robot8  « Si… alors… »                 : l'implication, sa réciproque, le contre-exemple.
   Et deux étapes de la seconde (8 décembre 2026), jouées dans l'ATELIER DE LA LOGIQUE
   (src/ateliers/mondes/logique.js) :
@@ -222,6 +224,57 @@ function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
+}
+
+// ---- Les cartes à trier (robot6) ----------------------------------------------------------
+// Une rangée de huit cartes : les « rangees » premières sont déjà rangées (fond clair), la carte
+// « posee » vient de glisser à sa place (cadre rouge).
+function rangDeCartes(cartes, rangees, posee) {
+  return cartes.map((valeur, k) => {
+    const x = 11 + k * 38;
+    const cadre = k === posee ? `<rect class="t t-rouge epais" x="${x - 3}" y="15" width="38" height="58" rx="6"/>` : "";
+    return `<rect class="${k < rangees ? "q" : "c"}" x="${x}" y="18" width="32" height="52" rx="4"/><text class="gras" x="${x + 16}" y="50" text-anchor="middle">${valeur}</text>` + cadre;
+  }).join("");
+}
+// Le tri par insertion, image par image : la rangée, combien de cartes sont rangées, où la
+// dernière s'est posée. Calculé ici : 14 échanges en tout.
+const TRI_PAR_INSERTION = (() => {
+  const cartes = [5, 2, 8, 1, 7, 3, 6, 4];
+  const images = [[[...cartes], 1, -1]];
+  for (let k = 1; k < cartes.length; k += 1) {
+    let j = k;
+    while (j > 0 && cartes[j - 1] > cartes[j]) {
+      [cartes[j - 1], cartes[j]] = [cartes[j], cartes[j - 1]];
+      j -= 1;
+    }
+    images.push([[...cartes], k + 1, j]);
+  }
+  return images;
+})();
+// Le tri fusion en trois rangs : le paquet coupé en deux, chaque moitié rangée, la fusion.
+function petitesCartes(valeurs, x0, y) {
+  return valeurs.map((valeur, k) => `<rect class="c" x="${x0 + k * 30}" y="${y}" width="26" height="32" rx="3"/><text class="gras petit" x="${x0 + k * 30 + 13}" y="${y + 21}" text-anchor="middle">${valeur}</text>`).join("");
+}
+const LE_TRI_FUSION = {
+  type: "dessin",
+  vue: [320, 180],
+  alt: "Le paquet 5, 2, 8, 1, 7, 3, 6, 4, coupé en deux moitiés. Chaque moitié est rangée : 1, 2, 5, 8 et 3, 4, 6, 7. Puis les deux moitiés sont fusionnées : 1, 2, 3, 4, 5, 6, 7, 8.",
+  svg: petitesCartes([5, 2, 8, 1], 18, 6) + petitesCartes([7, 3, 6, 4], 186, 6)
+    + '<path class="t" d="M76 42V64M71 59l5 5 5-5M244 42V64M239 59l5 5 5-5"/><text class="petit doux" x="160" y="58" text-anchor="middle">ranger chaque moitié</text>'
+    + petitesCartes([1, 2, 5, 8], 18, 70) + petitesCartes([3, 4, 6, 7], 186, 70)
+    + '<path class="t" d="M76 106 126 134M244 106 194 134"/><text class="petit doux" x="160" y="122" text-anchor="middle">fusionner</text>'
+    + petitesCartes([1, 2, 3, 4, 5, 6, 7, 8], 42, 140),
+};
+
+// ---- Les lampes du binaire (robot7) --------------------------------------------------------
+// Quatre lampes, allumées (1) ou éteintes (0). Avec « poids », chaque lampe porte son chiffre et,
+// dessous, ce qu'elle vaut : 8, 4, 2, 1.
+function lampes(etats, poids) {
+  return etats.map((allumee, k) => {
+    const x = 60 + k * 60;
+    return `<rect class="gris" x="${x - 8}" y="62" width="16" height="9" rx="2"/><circle class="${allumee ? "jaune" : "c"}" cx="${x}" cy="40" r="21"/>`
+      + (poids ? `<text class="gras" x="${x}" y="46" text-anchor="middle">${allumee}</text><text class="petit doux" x="${x}" y="86" text-anchor="middle">vaut ${[8, 4, 2, 1][k]}</text>` : "");
+  }).join("");
 }
 
 export const ETAPES = {
@@ -685,6 +738,215 @@ export const ETAPES = {
       { mot: "Couper en deux", texte: "Proposer le milieu, garder la bonne moitié, recommencer." },
       { mot: "Sept questions", texte: "Sept questions suffisent pour un nombre entre 1 et 100. Après chacune, il reste au plus 50 nombres, puis 25, 12, 6, 3, 1." },
       { mot: "Dichotomie", texte: "Le nom savant de cette façon de chercher : on coupe en deux, encore et encore." },
+    ],
+  },
+
+  // ---- Étape 6 (collège, 14 décembre 2026) : trier ----------------------------------------------
+  // Les nombres, recalculés : ranger 5, 2, 8, 1, 7, 3, 6, 4 par insertion demande 14 échanges de
+  // voisines (les 14 paires mal rangées). Les comparaisons, comptées par Claude Code sur des paquets
+  // mélangés au hasard (14 décembre 2026) : 8 cartes, 19 par insertion et 16 par fusion en moyenne ;
+  // 52 cartes, 703 et 233 ; 1 000 cartes, 250 218 et 8 703. La carte dit « vingt-cinq fois plus
+  // rapide » : c'est même un peu plus (28 fois).
+  robot6: {
+    accroche: [
+      "Huit cartes en désordre sur la table : 5, 2, 8, 1, 7, 3, 6, 4.",
+      "Ton robot ne sait faire qu'une chose : regarder deux cartes voisines et, si la plus grande est à gauche, les échanger.",
+      "Peut-il ranger les huit cartes à coup sûr, avec ce seul geste ?",
+    ],
+    figure: { type: "dessin", vue: [320, 96], alt: "Huit cartes en rang, en désordre : 5, 2, 8, 1, 7, 3, 6, 4.", svg: rangDeCartes([5, 2, 8, 1, 7, 3, 6, 4], 0, -1) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : il faut savoir d'avance où va chaque carte" },
+        { id: "b", texte: "Oui, s'il répète son geste dans un ordre bien choisi" },
+        { id: "c", texte: "Seulement si les cartes sont presque rangées au départ" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Il n'a pas besoin de savoir où va chaque carte : en échangeant les voisines mal placées, encore et encore, il les range toutes. Il lui faut une méthode, pas une vue d'ensemble.",
+        b: "Gagné. Une méthode sûre suffit : prendre les cartes une à une, et faire glisser chacune vers la gauche, échange après échange, tant que sa voisine est plus grande.",
+        c: "Le désordre du départ ne change que le nombre d'échanges, pas le résultat : avec une méthode sûre, même un paquet à l'envers finit rangé.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger carte après carte",
+        figure: {
+          type: "film",
+          vue: [320, 96],
+          duree: 5600,
+          images: TRI_PAR_INSERTION.map(([cartes, rangees, posee]) => rangDeCartes(cartes, rangees, posee)),
+          legendes: ["au départ", "le 2 passe devant le 5", "le 8 reste à sa place", "le 1 file tout devant", "le 7 passe devant le 8", "le 3 se glisse après le 2", "le 6 se glisse après le 5", "le 4 se glisse après le 3 : rangé"],
+          alt: "Les cartes, rangées une à une : chaque nouvelle carte glisse vers la gauche jusqu'à sa place, et le paquet rangé grandit, jusqu'à 1, 2, 3, 4, 5, 6, 7, 8.",
+        },
+        texte: "Le robot prend les cartes une à une et fait glisser chacune vers la gauche, échange après échange, tant que sa voisine est plus grande. Ici, 14 échanges. Cette méthode marche à tous les coups : c'est le tri par insertion.",
+      },
+      {
+        bouton: "Couper le paquet en deux",
+        figure: LE_TRI_FUSION,
+        texte: "Autre méthode : couper le paquet en deux, ranger chaque moitié, puis fusionner les deux moitiés rangées en regardant toujours leurs deux premières cartes et en prenant la plus petite. C'est le tri fusion.",
+      },
+      {
+        bouton: "Compter les comparaisons",
+        figure: {
+          type: "tableau",
+          entetes: ["les cartes", "par insertion", "par fusion"],
+          lignes: [["8", "environ 19", "environ 16"], ["52", "environ 700", "environ 230"], ["1 000", "environ 250 000", "environ 8 700"]],
+          surligner: [[2, 2]],
+          alt: "Les comparaisons, en moyenne. 8 cartes : environ 19 par insertion, 16 par fusion. 52 cartes : 700 et 230. 1 000 cartes : 250 000 et 8 700.",
+        },
+        texte: "Un ordinateur a compté les comparaisons sur des paquets mélangés. Pour 8 cartes, les deux méthodes se valent. Pour 1 000, la fusion en fait environ 8 700, l'insertion 250 000 : vingt-cinq fois plus, et même un peu plus.",
+      },
+    ],
+    aRefaire: "Prends les treize cartes d'une même couleur d'un jeu de cartes et mélange-les. Range-les par insertion, en comptant les comparaisons. Mélange encore, coupe en deux, range chaque moitié, puis fusionne les deux paquets en regardant toujours les deux cartes du dessus. Laquelle a demandé le moins de comparaisons ?",
+    defis: [
+      {
+        type: "ranger",
+        consigne: "Le tri fusion, dans l'ordre : range ces trois étapes.",
+        elements: [
+          { id: "a", texte: "Fusionner les deux moitiés rangées" },
+          { id: "b", texte: "Couper le paquet en deux" },
+          { id: "c", texte: "Ranger chaque moitié" },
+        ],
+        ordre: ["b", "c", "a"],
+        reussi: "Oui : couper, ranger chaque moitié, puis fusionner. Et pour ranger chaque moitié, on recommence : on la coupe, à son tour, en deux.",
+        rate: "On ne peut fusionner que deux paquets déjà rangés. Et pour avoir deux paquets, il faut d'abord couper.",
+      },
+      {
+        type: "nombre",
+        consigne: "Fusionne les paquets rangés 2, 5, 9 et 1, 4, 7, en prenant toujours la plus petite des deux cartes du dessus. Quelle est la quatrième carte posée ?",
+        attendu: 5,
+        reussi: "Oui : 1, puis 2, puis 4, puis 5, puis 7, puis 9. À chaque fois, une seule comparaison entre les deux cartes du dessus.",
+        rate: "Pose les cartes une à une : compare 2 et 1, pose la plus petite, puis compare les deux nouvelles cartes du dessus, et ainsi de suite.",
+        indices: {
+          "4": "La carte 4 est la troisième posée : 1, 2, 4. Encore une.",
+          "7": "Compare 5 et 7 : lequel des deux part en premier ?",
+          "9": "Le 9 est la plus grande carte : elle part la dernière.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton ami range 8 cartes par insertion en 30 secondes. Combien de temps lui faut-il pour 80 cartes, à peu près ?",
+        reponses: [
+          { id: "a", texte: "300 secondes : dix fois plus de cartes, dix fois plus de temps" },
+          { id: "b", texte: "Bien plus : chaque carte doit glisser plus loin" },
+          { id: "c", texte: "Moins de 300 secondes : il prend le rythme" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il y a dix fois plus de cartes, et chacune doit en moyenne glisser dix fois plus loin : c'est environ cent fois plus de travail, pas dix.",
+          b: "Oui : dix fois plus de cartes, et chacune glisse en moyenne dix fois plus loin. Environ cent fois plus de comparaisons, près d'une heure. La fusion s'en sort bien mieux.",
+          c: "L'habitude aide un peu, mais le travail grandit plus vite que le paquet : chaque carte doit glisser plus loin. Environ cent fois plus de comparaisons.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un algorithme de tri", texte: "Une méthode qui range une liste du plus petit au plus grand, et qui marche à tous les coups, quel que soit le désordre du départ." },
+      { mot: "Le tri par insertion", texte: "On prend les éléments un à un, et on glisse chacun à sa place parmi ceux déjà rangés. Simple, mais lent pour un gros paquet." },
+      { mot: "Le tri fusion", texte: "On coupe en deux, on range chaque moitié, puis on fusionne. Pour mille cartes, il fait vingt-cinq fois moins de comparaisons." },
+    ],
+  },
+
+  // ---- Étape 7 (collège, 14 décembre 2026) : le binaire ------------------------------------------
+  robot7: {
+    accroche: [
+      "Ton robot n'a que des lampes : chacune est allumée ou éteinte, rien d'autre.",
+      "Avec une seule lampe, il sait dire 0 ou 1. On lui en donne quatre.",
+      "Jusqu'à quel nombre peut-il compter, en partant de 0 ?",
+    ],
+    figure: { type: "dessin", vue: [300, 110], alt: "Quatre lampes en rang, toutes éteintes.", svg: lampes([0, 0, 0, 0], false) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Jusqu'à 4 : une lampe par nombre" },
+        { id: "b", texte: "Jusqu'à 8 : deux états fois quatre lampes" },
+        { id: "c", texte: "Jusqu'à 15 : il y a seize façons d'allumer quatre lampes" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Une lampe par nombre, c'est compter sur ses doigts. Mais les lampes peuvent s'allumer ensemble, de seize façons différentes : de 0 à 15.",
+        b: "Les deux états ne s'ajoutent pas, ils se multiplient : 2 façons pour la première lampe, fois 2 pour la deuxième, et ainsi de suite. 2 × 2 × 2 × 2 = 16 façons : de 0 à 15.",
+        c: "Gagné. 2 × 2 × 2 × 2 = 16 façons d'allumer quatre lampes, et donc seize nombres : de 0 à 15.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Donner un poids à chaque lampe",
+        figure: { type: "dessin", vue: [300, 110], alt: "Quatre lampes, qui valent 8, 4, 2 et 1. Celles de 8, 4 et 1 sont allumées, celle de 2 éteinte : 1101, c'est 13.", svg: lampes([1, 1, 0, 1], true) + '<text class="gras" x="150" y="104" text-anchor="middle">8 + 4 + 1 = 13</text>' },
+        texte: "Chaque lampe vaut une puissance de deux : 8, 4, 2, 1. Allumée, elle compte ; éteinte, non. 13 = 8 + 4 + 1 : allumée, allumée, éteinte, allumée. On écrit 1101 : c'est 13 en binaire.",
+      },
+      {
+        bouton: "Compter de 0 à 15",
+        figure: {
+          type: "film",
+          vue: [300, 110],
+          duree: 6400,
+          images: Array.from({ length: 16 }, (_, k) => lampes([8, 4, 2, 1].map((poids) => (k & poids ? 1 : 0)), true)),
+          legendes: Array.from({ length: 16 }, (_, k) => k + " s'écrit " + k.toString(2).padStart(4, "0")),
+          alt: "Les quatre lampes comptent de 0 à 15 : 0000, 0001, 0010, 0011, et ainsi de suite jusqu'à 1111, toutes allumées.",
+        },
+        texte: "Comme un compteur qui n'aurait que deux chiffres, 0 et 1 : 0, 1, 10, 11, 100… La lampe de droite change à chaque nombre, la suivante tous les deux, puis tous les quatre. Quatre lampes, seize façons : de 0 à 15.",
+      },
+      {
+        bouton: "Ajouter des lampes",
+        figure: {
+          type: "tableau",
+          entetes: ["les lampes", "les façons", "jusqu'à"],
+          lignes: [["1", "2", "1"], ["4", "16", "15"], ["8", "256", "255"], ["10", "1 024", "1 023"], ["16", "65 536", "65 535"]],
+          surligner: [[2, 2]],
+          alt: "Un tableau. 1 lampe : 2 façons, jusqu'à 1. 4 lampes : 16, jusqu'à 15. 8 lampes : 256, jusqu'à 255. 10 : 1 024, jusqu'à 1 023. 16 : 65 536, jusqu'à 65 535.",
+        },
+        texte: "Chaque lampe de plus double le nombre de façons. Huit chiffres binaires font un octet : de 0 à 255. C'est pour ça que les ordinateurs aiment 256, 1 024 et 65 536. Sur tes dix doigts, levés ou baissés, tu comptes jusqu'à 1 023.",
+      },
+    ],
+    aRefaire: "Compte en binaire sur une main : le pouce vaut 1, l'index 2, le majeur 4, l'annulaire 8, l'auriculaire 16. Un doigt levé compte, un doigt baissé non. Montre 3, puis 13, puis 31. Jusqu'où va une main ? Et les deux ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Quel nombre s'écrit 1010 en binaire ?",
+        attendu: 10,
+        reussi: "Oui : 1010, c'est la lampe de 8 et celle de 2 allumées : 8 + 2 = 10.",
+        rate: "Donne à chaque chiffre son poids, de droite à gauche : 1, 2, 4, 8. Additionne les poids des chiffres 1.",
+        indices: {
+          "1010": "En binaire, chaque chiffre vaut une puissance de deux : de gauche à droite, 8, 4, 2, 1.",
+          "5": "Tu as lu à l'envers : le chiffre de gauche vaut 8, celui de droite 1.",
+          "2": "Compte toutes les lampes allumées : celle de 8 et celle de 2.",
+          "8": "Il y a une autre lampe allumée : celle qui vaut 2.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Comment s'écrit 6 en binaire ?",
+        reponses: [
+          { id: "a", texte: "110" },
+          { id: "b", texte: "011" },
+          { id: "c", texte: "1100" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : 6 = 4 + 2. Lampe de 4 allumée, lampe de 2 allumée, lampe de 1 éteinte : 110.",
+          b: "011, c'est 2 + 1 = 3 : tu as lu les poids à l'envers. Le chiffre de droite vaut 1. 6 = 4 + 2 s'écrit 110.",
+          c: "1100, c'est 8 + 4 = 12, le double de 6. 6 = 4 + 2 s'écrit 110.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un compteur de huit chiffres binaires affiche 11111111, c'est-à-dire 255. On ajoute 1. Qu'affiche-t-il ?",
+        reponses: [
+          { id: "a", texte: "11111112" },
+          { id: "b", texte: "100000000 : il ajoute un neuvième chiffre" },
+          { id: "c", texte: "00000000 : il n'a pas de neuvième chiffre, il repart à zéro" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le chiffre 2 n'existe pas en binaire : 1 + 1 fait 10, on pose 0 et on retient 1. La retenue court jusqu'au bout, et il faudrait un neuvième chiffre.",
+          b: "Sur le papier, oui : 256 s'écrit 100000000. Mais le compteur n'a que huit chiffres : le 1 de tête n'a pas de place, il reste 00000000.",
+          c: "Oui. 256 demande neuf chiffres ; le compteur n'en a que huit, il affiche donc 0. Le compteur a fait le tour.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le binaire", texte: "Écrire les nombres avec deux chiffres seulement, 0 et 1. Chaque chiffre vaut une puissance de deux : 13 s'écrit 1101." },
+      { mot: "Un bit", texte: "Un seul chiffre binaire : une lampe, allumée ou éteinte. C'est la plus petite information possible." },
+      { mot: "Un octet", texte: "Huit bits : de 0 à 255. Pac-Man compte ses niveaux sur un octet : au niveau 256, le compteur fait le tour, et la moitié de l'écran se remplit de signes." },
     ],
   },
 

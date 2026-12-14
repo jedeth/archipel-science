@@ -75,6 +75,8 @@ export const PICTOS_DES_FORMES = {
   // Le tour du monde : un globe, ses lignes, et un bateau quelque part.
   tresor3: '<circle class="c" cx="12" cy="12" r="9.5"/><ellipse class="t" cx="12" cy="12" rx="4.2" ry="9.5"/><path class="t" d="M2.5 12h19M4.3 6.5h15.4M4.3 17.5h15.4"/><circle class="p" cx="16.6" cy="8.6" r="2.4"/>',
   // Bout à bout : deux flèches, la seconde part d'où la première arrive.
+  // Un globe, son équateur et un méridien.
+  tresor3: '<circle class="c" cx="12" cy="12" r="9.5"/><path class="t" d="M2.5 12h19M12 2.5a5.5 9.5 0 0 1 0 19M12 2.5a5.5 9.5 0 0 0 0 19"/><circle class="p" cx="16" cy="8" r="2"/>',
   tresor4: '<path class="t" d="M3 20 12 14M12 14 15 2"/><path class="e" d="M12 14 10.3 17.2 8.4 14.4Z"/><path class="e" d="M15 2 15.9 5.5 12.6 4.7Z"/><circle class="c" cx="3" cy="20" r="2.2"/>',
   // Le milieu du pont : un pont sur l'eau, et son pilier.
   tresor5: '<path class="p" d="M1.5 8h21v3.5h-21Z"/><rect class="c" x="10.3" y="11.5" width="3.4" height="9"/><path class="t" d="M1.5 5v3M22.5 5v3M1.5 20.5q2.2-2 4.4 0M18.1 20.5q2.2-2 4.4 0"/>',

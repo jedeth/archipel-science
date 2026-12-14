@@ -12,7 +12,7 @@ describe("les étapes du moule", () => {
   it("toutes les cartes du primaire, sauf celles qui ont leur épisode à elles, et les étapes du collège qui ont leur fiche", () => {
     expect(CARTES).toHaveLength(332);   // 106 du primaire, 161 du collège, 49 du lycée (La boîte noire le 12 décembre 2026, Les Ondes, Les Nombres et L'Inconnue le 13, le lot 5 le 9 décembre, puis les seize des lots 4 et 6, le 14 décembre 2026, et les trois étapes neuves de 4e le même jour, puis tri12, ciel12 et chaud14, du collège, le même jour), puis les six de college-17.js (« La maquette »), le même jour, puis les six de lycee-7.js, puis les quatre de lycee-8.js le même jour
     expect(SUR_MESURE).toHaveLength(6);
-    expect(FICHES_DU_COLLEGE).toHaveLength(129);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13, les trois étapes neuves de 4e, le même jour, puis tri12, ciel12 et chaud14, trois étapes neuves de 4e en physique-chimie, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour, puis rouille1 à rouille4, compas11 et plein8, les six étapes du collège hors parcours, le même jour, puis chou3 à chou6, le pH au collège, le même jour, puis boule2 à boule4, la croissance exponentielle au collège, le même jour, puis escaliers6, la suite géométrique, le même jour, puis pente1 et pente2, les premières étapes de « La pente », le même jour
+    expect(FICHES_DU_COLLEGE).toHaveLength(132);    // des5, des6, chute4 et pousser2, les prototypes du 6 décembre 2026 ; puis les 5 autres de « Pousser, tirer » ; puis chute5 et chute7, puis les quatre du Ciel (7 décembre), puis les six de L'air (8 décembre), puis les quatre du Chaud (9 décembre), puis les six du Circuit, les trois de L'aimant et les trois du Rayon (10 décembre), puis les cinq du Grand tri et les deux du Cœur de l'atome, puis les vingt-trois des Nombres, puis les cinq de « La balance » (11 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13, les trois étapes neuves de 4e, le même jour, puis tri12, ciel12 et chaud14, trois étapes neuves de 4e en physique-chimie, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour, puis rouille1 à rouille4, compas11 et plein8, les six étapes du collège hors parcours, le même jour, puis chou3 à chou6, le pH au collège, le même jour, puis boule2 à boule4, la croissance exponentielle au collège, le même jour, puis escaliers6, la suite géométrique, le même jour, puis pente1 et pente2, les premières étapes de « La pente », le même jour, puis robot6, robot7 et tresor3, trois étapes du collège qui manquaient, le même jour
     // Le prototype du lycée (boite1, boite2), puis toute l'île le soir même (8 décembre 2026), puis
     // sept étapes de seconde d'autres îles : les réels, la balance, la logique ; puis, le 9 décembre,
     // les huit des cartes du lot 5 : le repère, le hasard, le python.
@@ -30,7 +30,7 @@ describe("les étapes du moule", () => {
       "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9",
       "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13",
       "chute12", "circuit14", "tri13", "carbone12"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(289);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour (et maquette1, du primaire, que sa carte fait jouer), puis balance10, balance11, geants10, sondage10, robot13 et tresor13, six talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie, le 14 décembre 2026, puis rouille1 à rouille4, compas11 et plein8, les six étapes du collège hors parcours, le même jour, puis chou3 à chou6, le pH au collège, le même jour, puis boule2 à boule4, la croissance exponentielle au collège, le même jour, puis escaliers6, la suite géométrique, le même jour, puis pente1 et pente2, les premières étapes de « La pente », le même jour
+    expect(ETAPES_DU_MOULE).toHaveLength(292);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour (et maquette1, du primaire, que sa carte fait jouer), puis balance10, balance11, geants10, sondage10, robot13 et tresor13, six talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie, le 14 décembre 2026, puis rouille1 à rouille4, compas11 et plein8, les six étapes du collège hors parcours, le même jour, puis chou3 à chou6, le pH au collège, le même jour, puis boule2 à boule4, la croissance exponentielle au collège, le même jour, puis escaliers6, la suite géométrique, le même jour, puis pente1 et pente2, les premières étapes de « La pente », le même jour, puis robot6, robot7 et tresor3, trois étapes du collège qui manquaient, le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -43,7 +43,7 @@ describe("les étapes du moule", () => {
     expect(estDuMoule("air1")).toBe(false);
     expect(estDuMoule("air2")).toBe(true);
     expect(estDuMoule("zero5")).toBe(true);        // une étape du collège qui a sa fiche (10 décembre 2026)
-    expect(estDuMoule("robot6")).toBe(false);      // une étape du collège sans fiche
+    expect(estDuMoule("cadenas2")).toBe(false);    // une étape du collège sans fiche (robot6 en a une depuis le 14 décembre 2026)
     expect(estDuMoule("balance3")).toBe(true);     // la balance au collège (11 décembre 2026)
     expect(estDuMoule("des5")).toBe(true);         // une étape du collège avec sa fiche
     expect(estDuMoule("ep1")).toBe(false);
@@ -53,14 +53,15 @@ describe("les étapes du moule", () => {
     expect(ileDeLEtape("zero3")).toBe("zero");
     expect(ileDeLEtape("pousser7")).toBe("pousser");
     expect(ileDeLEtape("des6")).toBe("des");
-    expect(ileDeLEtape("robot6")).toBeNull();      // une carte du collège sans fiche ne se joue pas
+    expect(ileDeLEtape("cadenas2")).toBeNull();    // une carte du collège sans fiche ne se joue pas
     expect(ileDeLEtape("balance5")).toBe("balance");
     expect(ileDeLEtape("ep1")).toBeNull();
   });
 
   it("l'étape suivante est la prochaine étape de l'île qui se joue", () => {
     expect(etapeSuivante("zero1").etape).toBe("zero2");
-    expect(etapeSuivante("robot5").etape).toBe("robot8");    // robot6 et robot7, du collège, sans fiche ; robot8 se joue depuis le 14 décembre 2026
+    expect(etapeSuivante("robot5").etape).toBe("robot6");    // robot6 et robot7, du collège, se jouent depuis le 14 décembre 2026, comme robot8
+    expect(etapeSuivante("robot7").etape).toBe("robot8");
     expect(etapeSuivante("robot8").etape).toBe("robot11");   // robot9 et robot10, sans fiche ; robot11 (seconde) se joue
     expect(etapeSuivante("python1").etape).toBe("python2");  // python2 à python6, du collège, depuis le 14 décembre 2026
     expect(etapeSuivante("python2").etape).toBe("python3");
@@ -92,7 +93,8 @@ describe("les étapes du moule", () => {
     // Les autres étapes de seconde du 9 décembre 2026 : la porte de la dernière étape jouable y mène.
     // Depuis le 14 décembre 2026, les étapes du collège tresor4, tresor5, tresor6 et compas10 se
     // jouent : le sentier les prend dans l'ordre des numéros, entre le primaire et la seconde.
-    expect(etapeSuivante("tresor2").etape).toBe("tresor4");
+    expect(etapeSuivante("tresor2").etape).toBe("tresor3");   // tresor3, la latitude et la longitude, le même jour
+    expect(etapeSuivante("tresor3").etape).toBe("tresor4");
     expect(etapeSuivante("tresor4").etape).toBe("tresor5");
     expect(etapeSuivante("tresor5").etape).toBe("tresor6");
     expect(etapeSuivante("tresor6").etape).toBe("tresor7");
@@ -151,7 +153,7 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("zero4").etape).toBe("zero5");
     expect(etapeSuivante("racine8").etape).toBe("racine9");   // racine9, de seconde, depuis le 8 décembre 2026
     expect(etapeSuivante("racine9")).toBeNull();
-    expect(etapeSuivante("robot6")).toBeNull();    // une étape qui ne se joue pas n'a pas de suite
+    expect(etapeSuivante("cadenas2")).toBeNull();  // une étape qui ne se joue pas n'a pas de suite
   });
 });
 

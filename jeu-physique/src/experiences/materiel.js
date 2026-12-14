@@ -239,6 +239,8 @@ export const MATERIEL = {
   robot3: { objets: ["quelqu-un"], adulte: false },
   robot4: { objets: ["boite", "feuille", "crayon", "jeu-de-societe"], adulte: false },
   robot5: { objets: ["quelqu-un"], adulte: false },
+  robot6: { objets: ["jeu-de-cartes"], adulte: false },   // 14 décembre 2026
+  robot7: { objets: [], adulte: false },
   robot8: { objets: ["quelqu-un"], adulte: false, cadre: "à table" },
   robot11: { objets: ["quelqu-un", "feuille", "crayon"], adulte: false },
   robot12: { objets: ["deux-des", "quelqu-un", "feuille", "crayon"], adulte: false },
@@ -275,6 +277,7 @@ export const MATERIEL = {
   tambour7: { objets: ["generateur-de-sons"], adulte: "volume bas, sans casque" },
   tresor1: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },
   tresor2: { objets: ["cour-carrelee", "quelqu-un"], adulte: false },
+  tresor3: { objets: ["orange", "feutres", "cure-dents"], adulte: false },   // 14 décembre 2026
   tresor4: { objets: ["feuille-a-carreaux", "feutres"], adulte: false },
   tresor5: { objets: ["feuille-a-carreaux", "crayon", "ficelle"], adulte: false },
   tresor6: { objets: ["planche", "regle"], adulte: false },

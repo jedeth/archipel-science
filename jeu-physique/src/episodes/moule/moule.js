@@ -98,7 +98,11 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   // Le même jour, la suite géométrique sur l'île des escaliers.
   "escaliers6",
   // Le même jour, « La pente » s'ouvre : ses deux étapes du collège (contenus/pente.js, fichier neuf).
-  "pente1", "pente2"];
+  "pente1", "pente2",
+  // Puis deux étapes du « Robot » qui manquaient, le tri et le binaire.
+  "robot6", "robot7",
+  // Et tresor3, la latitude et la longitude, entre le primaire et l'atelier du repère.
+  "tresor3"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes

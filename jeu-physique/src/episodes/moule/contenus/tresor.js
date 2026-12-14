@@ -1,9 +1,12 @@
 /*
   ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
   ===========================================================================================
-  Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+  Deux étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     tresor1 « Touché, coulé »                        : repérer une case par une lettre et un nombre ;
     tresor2 « Trois pas à l'est, deux au nord »      : lire et tracer un vecteur.
+
+  Une étape du collège (14 décembre 2026), jouée par le moule avec des dessins seulement :
+    tresor3 « Le tour du monde »     : la latitude et la longitude.
 
   Trois étapes du collège (14 décembre 2026), qui manquaient au parcours de maths de seconde :
     tresor4 « Bout à bout »          : la somme de deux vecteurs, la relation de Chasles ;
@@ -149,6 +152,63 @@ function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// ---- Le globe (tresor3, 14 décembre 2026) ------------------------------------------------------
+// Les coordonnées des villes (arrondies au dixième, sauf Paris, au centième en longitude, comme sur
+// sa carte) : Paris 48,9° N et 2,35° E ; New York 40,7° N et 74,0° O ; Tokyo 35,7° N et 139,7° E ;
+// Sydney 33,9° S et 151,2° E. Le méridien de Greenwich est le méridien d'origine depuis 1884.
+const RAD = Math.PI / 180;
+// Le globe vu de face, centré sur le méridien de Greenwich : centre (160 ; 100), rayon 80. Les
+// parallèles tous les 30°, les méridiens tous les 30° (des demi-ellipses), l'équateur en rouge,
+// Greenwich en bleu. Un point de latitude « lat » et de longitude « lon » (l'est positif) se
+// dessine en surLeGlobe(lat, lon).
+const surLeGlobe = (lat, lon) => [arrondi(160 + 80 * Math.cos(lat * RAD) * Math.sin(lon * RAD)), arrondi(100 - 80 * Math.sin(lat * RAD))];
+const LE_GLOBE = (() => {
+  let svg = '<circle class="eau" cx="160" cy="100" r="80"/>';
+  for (const lat of [-60, -30, 30, 60]) {
+    const demi = arrondi(80 * Math.cos(lat * RAD)), y = arrondi(100 - 80 * Math.sin(lat * RAD));
+    svg += `<path class="t fin" d="M${arrondi(160 - demi)} ${y}H${arrondi(160 + demi)}"/>`;
+  }
+  for (const lon of [-60, -30, 30, 60]) svg += `<path class="t fin" d="M160 20A${arrondi(80 * Math.abs(Math.sin(lon * RAD)))} 80 0 0 ${lon > 0 ? 1 : 0} 160 180"/>`;
+  const [x, y] = surLeGlobe(25, -40);
+  return svg + '<path class="t t-rouge epais" d="M80 100H240"/><path class="t t-bleu epais" d="M160 20V180"/>'
+    + `<circle class="jaune" cx="${x}" cy="${y}" r="5.5"/><path class="t fin" d="M${x - 6} ${y - 3}L76 50"/><text class="petit gras" x="72" y="48" text-anchor="end">le bateau</text>`
+    + '<text class="petit rouge gras" x="246" y="104">équateur</text><text class="petit bleu gras" x="166" y="194">Greenwich</text>';
+})();
+// La Terre coupée en deux, de pôle à pôle : la latitude de Paris est l'angle vu du centre.
+const LA_LATITUDE = (() => {
+  const px = arrondi(130 + 75 * Math.cos(48.9 * RAD)), py = arrondi(100 - 75 * Math.sin(48.9 * RAD));
+  const ax = arrondi(130 + 30 * Math.cos(48.9 * RAD)), ay = arrondi(100 - 30 * Math.sin(48.9 * RAD));
+  return {
+    type: "dessin",
+    vue: [320, 200],
+    alt: "La Terre coupée de pôle à pôle. Depuis le centre, un trait va vers Paris, et fait un angle de 48,9° avec l'équateur. Au pôle Nord, l'angle serait de 90°.",
+    svg: '<circle class="eau" cx="130" cy="100" r="75"/><path class="t fin" d="M130 25V175"/><path class="t t-rouge epais" d="M55 100H205"/>'
+      + `<path class="t epais" d="M130 100L${px} ${py}"/><path class="t" d="M160 100A30 30 0 0 0 ${ax} ${ay}"/><circle class="e" cx="130" cy="100" r="3"/>`
+      + `<circle class="jaune" cx="${px}" cy="${py}" r="5.5"/><text class="gras" x="${px + 9}" y="${py - 4}">Paris</text>`
+      + '<text class="gras" x="176" y="80" text-anchor="middle">48,9°</text><text class="petit rouge gras" x="212" y="104">équateur, 0°</text><text class="petit gras" x="138" y="20">pôle Nord, 90°</text><text class="petit doux" x="118" y="116" text-anchor="end">centre</text>',
+  };
+})();
+// La Terre vue d'au-dessus du pôle Nord : les méridiens partent du pôle comme des rayons. Greenwich
+// vers le bas ; l'est tourne vers la droite. Un point est à 80 × (90 − lat) ÷ 90 du pôle.
+const vuDuPole = (lat, lon) => [arrondi(160 + ((80 * (90 - lat)) / 90) * Math.sin(lon * RAD)), arrondi(100 + ((80 * (90 - lat)) / 90) * Math.cos(lon * RAD))];
+const LA_LONGITUDE = (() => {
+  let svg = '<circle class="eau" cx="160" cy="100" r="80"/>';
+  for (let lon = 30; lon < 360; lon += 30) svg += `<path class="t fin" d="M160 100L${arrondi(160 + 80 * Math.sin(lon * RAD))} ${arrondi(100 + 80 * Math.cos(lon * RAD))}"/>`;
+  svg += '<path class="t t-bleu epais" d="M160 100V180"/><circle class="e" cx="160" cy="100" r="3"/><text class="petit gras" x="166" y="96">pôle</text>';
+  // Chaque ville, et son nom hors du disque, relié par un trait fin.
+  for (const [lat, lon, nom, angle, ex, ey, ancre] of [[48.9, 2.35, "Paris", "2,35° E", 246, 152, "start"], [40.7, -74, "New York", "74° O", 74, 128, "end"], [35.7, 139.7, "Tokyo", "139,7° E", 246, 46, "start"]]) {
+    const [x, y] = vuDuPole(lat, lon);
+    svg += `<path class="t fin" d="M${x} ${y}L${ex + (ancre === "start" ? -3 : 3)} ${ey - 4}"/><circle class="jaune" cx="${x}" cy="${y}" r="5"/>`
+      + `<text class="petit gras" x="${ex}" y="${ey}" text-anchor="${ancre}">${nom}</text><text class="petit" x="${ex}" y="${ey + 13}" text-anchor="${ancre}">${angle}</text>`;
+  }
+  return {
+    type: "dessin",
+    vue: [320, 200],
+    alt: "La Terre vue d'au-dessus du pôle Nord : les méridiens en partent comme des rayons. Greenwich, en bleu, est à 0°. Paris est tout près, à 2,35° E ; Tokyo à 139,7° E ; New York à 74° O.",
+    svg: svg + '<text class="petit bleu gras" x="166" y="194">Greenwich, 0°</text><text class="petit doux" x="246" y="104">est</text><text class="petit doux" x="74" y="104" text-anchor="end">ouest</text>',
+  };
+})();
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -383,6 +443,105 @@ export const ETAPES = {
   },
 
   // -------------------------------------------------------------------------------------
+  // -------------------------------------------------------------------------------------
+  // L'étape du collège qui manquait entre les deux du primaire et celles de l'atelier du repère
+  // (14 décembre 2026), jouée avec des dessins : la latitude et la longitude.
+  tresor3: {
+    accroche: [
+      "Un bateau seul au milieu de l'océan, sans aucune côte en vue.",
+      "Sur un globe, le quadrillage de la bataille navale ne tient plus à plat : pas de colonne A, pas de ligne 1.",
+      "Comment le bateau peut-il dire où il est, avec deux nombres seulement ?",
+    ],
+    figure: { type: "dessin", vue: [320, 200], alt: "Un globe quadrillé : des cercles parallèles à l'équateur, en rouge, et des demi-cercles d'un pôle à l'autre, dont celui de Greenwich, en bleu. Un bateau, un point jaune, au milieu de l'océan.", svg: LE_GLOBE },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Deux distances en kilomètres, comme sur un quadrillage" },
+        { id: "b", texte: "Deux angles, mesurés depuis le centre de la Terre" },
+        { id: "c", texte: "Impossible : une sphère n'a ni bord ni coin d'où partir" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Sur un globe, les kilomètres trompent : un tour vers l'est fait 40 000 km à l'équateur, et presque rien près du pôle. On mesure donc des angles, qui ne dépendent pas de l'endroit.",
+        b: "Gagné. Un angle vers le nord ou le sud, un angle vers l'est ou l'ouest, tous deux vus du centre de la Terre : la latitude et la longitude.",
+        c: "Une sphère n'a ni bord ni coin, mais on y choisit deux repères : l'équateur, et un demi-cercle d'un pôle à l'autre. Il suffit ensuite de deux angles.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer vers le nord",
+        figure: LA_LATITUDE,
+        texte: "La latitude, c'est l'angle entre l'équateur et le point, vu du centre de la Terre : 0° sur l'équateur, 90° au pôle, vers le nord ou vers le sud. Paris est à 48,9° N, un peu plus de la moitié du chemin vers le pôle.",
+      },
+      {
+        bouton: "Mesurer vers l'est",
+        figure: LA_LONGITUDE,
+        texte: "La longitude se mesure depuis un demi-cercle choisi en 1884, le méridien de Greenwich, près de Londres : de 0° à 180°, vers l'est ou vers l'ouest. Paris est à 2,35° E, tout près de lui ; Tokyo à 139,7° E ; New York à 74° O.",
+      },
+      {
+        bouton: "Donner leur adresse à quatre villes",
+        figure: {
+          type: "tableau",
+          entetes: ["la ville", "latitude", "longitude"],
+          lignes: [["Paris", "48,9° N", "2,35° E"], ["New York", "40,7° N", "74,0° O"], ["Tokyo", "35,7° N", "139,7° E"], ["Sydney", "33,9° S", "151,2° E"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. Paris : 48,9° N, 2,35° E. New York : 40,7° N, 74,0° O. Tokyo : 35,7° N, 139,7° E. Sydney : 33,9° S, 151,2° E.",
+        },
+        texte: "Deux nombres, et chaque point de la Terre a son adresse. Sydney a un S : elle est au sud de l'équateur. New York et Tokyo ont des latitudes voisines, mais 146° de longitude les séparent, par le Pacifique.",
+      },
+    ],
+    aRefaire: "Sur une orange, trace au feutre l'équateur, puis quelques méridiens d'un pôle à l'autre, comme les quartiers. Plante un cure-dent où tu veux, et estime sa latitude et sa longitude. Puis cherche sur une carte celles de ta ville.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Un point de la Terre a pour latitude 0°. Où est-il ?",
+        reponses: [
+          { id: "a", texte: "Au pôle Nord" },
+          { id: "b", texte: "Sur l'équateur" },
+          { id: "c", texte: "Sur le méridien de Greenwich" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Au pôle Nord, l'angle avec l'équateur est le plus grand possible : 90°. Une latitude de 0°, c'est sur l'équateur.",
+          b: "Oui : la latitude se mesure depuis l'équateur. Tout point de l'équateur a pour latitude 0°, quelle que soit sa longitude.",
+          c: "Le méridien de Greenwich, c'est la longitude 0°. La latitude se mesure depuis l'équateur : 0°, c'est sur l'équateur.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "La Terre fait un tour sur elle-même, 360° de longitude, en 24 heures. De combien de degrés tourne-t-elle en une heure ?",
+        attendu: 15,
+        unite: "°",
+        reussi: "Oui : 360 ÷ 24 = 15°. C'est pour ça qu'un fuseau horaire fait à peu près 15° de large : 15° plus à l'est, le soleil se lève une heure plus tôt.",
+        rate: "Un tour entier, 360°, en 24 heures : partage les 360° en 24 parts égales.",
+        indices: {
+          "24": "24, c'est le nombre d'heures. Partage les 360° en 24 parts.",
+          "360": "360°, c'est le tour entier, en 24 heures. En une heure, elle n'en fait qu'une part : divise par 24.",
+          "0.07": "Tu as divisé 24 par 360 : c'est l'inverse. Divise les 360° par les 24 heures.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu es au pôle Nord, à 90° N. Quelle est ta longitude ?",
+        reponses: [
+          { id: "a", texte: "0°, comme Greenwich" },
+          { id: "b", texte: "180°, à l'opposé de Greenwich" },
+          { id: "c", texte: "Aucune en particulier : tous les méridiens s'y croisent" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le méridien de Greenwich passe bien par le pôle Nord, mais tous les autres aussi. Au pôle, la longitude ne dit plus rien : la latitude, 90° N, suffit.",
+          b: "Le méridien de 180° passe par le pôle, comme celui de Greenwich, comme tous les autres. Au pôle, la longitude ne dit plus rien : 90° N suffit.",
+          c: "Oui. Tous les méridiens se rejoignent au pôle : n'importe quelle longitude convient. Au pôle, une seule coordonnée suffit, 90° N.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La latitude", texte: "L'angle entre l'équateur et le point, vu du centre de la Terre : de 0° à 90°, vers le nord ou vers le sud. Paris : 48,9° N." },
+      { mot: "La longitude", texte: "L'angle entre le méridien de Greenwich et celui du point : de 0° à 180°, vers l'est ou vers l'ouest. Paris : 2,35° E." },
+      { mot: "Un méridien", texte: "Un demi-cercle d'un pôle à l'autre. Tous ses points ont la même longitude, et le soleil y est au plus haut au même instant." },
+    ],
+  },
+
   // Les trois étapes du collège (14 décembre 2026), pour le parcours de maths de seconde :
   // tresor4 est la somme de deux vecteurs, tresor5 le milieu et la distance, tresor6
   // l'équation réduite d'une droite. Elles se jouent dans l'atelier du repère (les modes
