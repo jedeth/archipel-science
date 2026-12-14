@@ -1,5 +1,6 @@
 // ÎLE « LE SONDAGE » : sur la carte, le résumé et le pictogramme des étapes qui se jouent, celles
-// du primaire et, depuis le 9 décembre 2026, une de la seconde (9, à l'atelier du hasard).
+// du primaire et, depuis le 9 décembre 2026, une de la seconde (9, à l'atelier du hasard), puis,
+// depuis le 14 décembre, deux du collège (6 et 7, à l'atelier du hasard elles aussi).
 // Le résumé pose la scène de la fiche (contenus/sondage.js) et sa question, sans la réponse.
 export const RESUMES = {
   sondage1: "La cantine veut connaître le dessert préféré de la classe : fruit, yaourt ou compote. Au fond, six élèves crient « Compote ! » très fort. Les dix-huit autres ne disent rien. Alors, quel dessert la classe préfère-t-elle ?",
@@ -7,6 +8,9 @@ export const RESUMES = {
   sondage3: "Cinq amis lancent le ballon. Sur la feuille, dans l'ordre de passage : 7 m, 3 m, 13 m, 5 m et 2 m. On cherche le lancer du milieu, ni parmi les plus longs, ni parmi les plus courts. Lequel est-ce ?",
   sondage4: "Dans un café, neuf clients ont chacun 2 000 € à la banque. Un milliardaire pousse la porte et s'installe. Un journaliste calcule alors ce que possède un client du café, en moyenne. Quel nombre va-t-il trouver ?",
   sondage5: "Cent élèves ont voté pour la sortie de fin d'année : zoo ou piscine. Le journal de l'école publie un graphique où une barre est trois fois plus haute que l'autre. La piscine a-t-elle vraiment écrasé le zoo ?",
+  // Le collège (14 décembre 2026), à l'atelier : les résumés écrits avec les cartes, tels quels.
+  sondage6: "Deux classes ont la même moyenne au contrôle : 12 sur 20. Dans l'une, toutes les notes vont de 11 à 13. Dans l'autre, il y a des 4 et des 20. Quel deuxième nombre donner, à côté de la moyenne, pour raconter cette différence ?",
+  sondage7: "L'été, les ventes de glaces montent. Les coups de soleil aussi. Sur le graphique, les deux courbes grimpent ensemble, main dans la main. Les glaces donnent-elles des coups de soleil ? Cherche le coupable caché.",
   // La seconde (9 décembre 2026), à l'atelier.
   sondage9: "Lance une pièce 100 fois : 53 faces. Ton voisin : 46. Un troisième : 51. Qui a raison ? Recommence avec 1 000 lancers, puis 10 000. Entre quelles valeurs la proportion de faces se promène-t-elle, et comment l'écart se resserre-t-il ?",
 };
@@ -22,6 +26,10 @@ export const PICTOS = {
   sondage4: '<path class="c" d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path class="t" d="M16 12h1.5a2.3 2.3 0 0 1 0 4.6H16"/><path class="t" d="M8 4v3M12 4v3"/><circle class="p" cx="19.5" cy="5" r="2.5"/>',
   // Un diagramme en barres et ses deux axes.
   sondage5: '<path class="t" d="M4 3v18h17.5"/><rect class="c" x="7" y="15" width="5" height="6"/><rect class="p" x="14.5" y="5" width="5" height="16"/>',
+  // Deux lignes de notes : en haut trois points serrés, en bas trois points éparpillés.
+  sondage6: '<path class="t" d="M2.5 10.5h19M2.5 21h19"/><circle class="p" cx="8.5" cy="7.6" r="1.7"/><circle class="p" cx="12" cy="7.6" r="1.7"/><circle class="p" cx="15.5" cy="7.6" r="1.7"/><circle class="p" cx="3.7" cy="18.1" r="1.7"/><circle class="p" cx="12" cy="18.1" r="1.7"/><circle class="p" cx="20.3" cy="18.1" r="1.7"/>',
+  // Le graphique et ses deux courbes qui montent ensemble, et le soleil qui les tire.
+  sondage7: '<path class="t" d="M3 3v18.5h18.5"/><path class="t" d="M5.5 17.5 9.5 15.5 13 11.5"/><path class="t" d="M5.5 20 9.5 18.5 13 15.5 16.5 13"/><circle class="p" cx="17.5" cy="6.5" r="2.8"/><path class="t" d="M17.5 1.5v1.2M22.5 6.5h-1.2M21 3l-.8.8M14 3l.8.8"/>',
   // Un nuage de points serré dans sa fourchette, et deux qui s'en échappent.
   sondage9: '<rect class="p" x="8.5" y="3" width="7" height="16"/><path class="t" d="M2 19h20"/><circle class="e" cx="10.5" cy="16.5" r="1.3"/><circle class="e" cx="13.5" cy="16.5" r="1.3"/><circle class="e" cx="12" cy="13.5" r="1.3"/><circle class="e" cx="10" cy="11" r="1.3"/><circle class="e" cx="14" cy="11" r="1.3"/><circle class="e" cx="4.5" cy="16.5" r="1.3"/><circle class="e" cx="19.5" cy="16.5" r="1.3"/>',
 };
