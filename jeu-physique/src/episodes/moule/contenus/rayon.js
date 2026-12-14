@@ -1,6 +1,6 @@
 /*
-  ÎLE « LE RAYON » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
-  ==================================================================
+  ÎLE « LE RAYON » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  =================================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     rayon1 « Le théâtre d'ombres »         : comprendre comment se forme une ombre ;
     rayon2 « Le billard »                  : prévoir où repart un rayon sur un miroir ;
@@ -12,7 +12,13 @@
     rayon6 « Le verre qui rassemble »      : la lentille convergente et son foyer (l'écran qu'on glisse) ;
     rayon7 « L'image à l'envers »          : construire une image avec deux rayons (la bougie qu'on glisse) ;
     rayon8 « Huit minutes de retard »      : la vitesse de la lumière (le voyage qu'on allonge).
-  Les étapes 9 à 13 sont du lycée : pas de fiche.
+  Et quatre étapes de la seconde (14 décembre 2026), dans le même atelier, avec quatre modes du
+  lycée (src/ateliers/mondes/optique-lycee.js) :
+    rayon9  « La loi du verre »             : la loi de Snell-Descartes (l'angle qu'on règle) ;
+    rayon10 « Le rayon prisonnier »         : la réflexion totale, la fibre optique ;
+    rayon14 « L'œil, un appareil photo »    : le cristallin qui accommode, la rétine à 17 mm ;
+    rayon11 « Le code-barres des étoiles »  : les raies d'une étoile et celles des lampes.
+  rayon12 et rayon13, du lycée, n'ont pas de carte : pas de fiche.
 
   Le fil de l'île : la lumière va tout droit, et on la suit en traçant un trait, le rayon.
   Elle ne quitte la ligne droite que pour rebondir (le miroir), tourner (l'eau) ou
@@ -147,6 +153,14 @@ const LENTILLES = { cle: "lentille", nom: "La lentille" };
 const BOUGIE = { id: "b", forme: "disque", x: 50, y: 162, r: 10, classe: "p", nom: "la bougie" };
 const VOYAGE = { id: "v", forme: "disque", x: 44, y: 194, r: 10, classe: "p", nom: "le voyage" };
 const MESSAGERS = { cle: "messager", nom: "Qui voyage" };
+// La seconde (rayon9, 10, 14, 11) : la glissière du bas, x = 40 + 240 × s.
+const curseurDuLycee = (id, nom, x) => ({ id, forme: "disque", x, y: 256, r: 11, classe: "p", nom });
+const MILIEU = { cle: "indice", nom: "Le milieu" };
+const REGARD = { cle: "regard", nom: "Ce que tu regardes" };
+const LAMPE = { cle: "element", nom: "La lampe" };
+// Une fibre de verre courbée, et un rayon qui rebondit sur ses parois (rayon10).
+const FIBRE = '<path class="eau" d="M20 60Q160 20 300 60V100Q160 60 20 100Z"/><path class="t" d="M20 60Q160 20 300 60M20 100Q160 60 300 100"/>'
+  + '<path class="t t-accent epais" d="M20 80L90 85L160 40L230 85L300 80"/><circle class="jaune" cx="12" cy="80" r="7"/>';
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -946,6 +960,350 @@ export const ETAPES = {
       { mot: "La vitesse de la lumière", texte: "300 000 km par seconde dans le vide, un peu moins dans l'eau ou le verre. Rien ne va plus vite." },
       { mot: "Regarder loin, c'est regarder avant", texte: "1,3 s pour la Lune, 8 min 20 s pour le Soleil, plus de 4 ans pour l'étoile la plus proche : on voit chaque astre tel qu'il était." },
       { mot: "Plus vite que son ombre", texte: "Lucky Luke tire plus vite que son ombre, qui file à 300 000 km/s. Pour la battre, sa balle devrait partir avant qu'il ait appuyé." },
+    ],
+  },
+
+  // ---- Étape 9 (seconde) : la loi de Snell-Descartes -----------------------------------------
+  rayon9: {
+    accroche: [
+      "Un rayon de lumière entre dans un bloc de verre, et se plie : il se rapproche de la normale, la droite perpendiculaire à la surface.",
+      "Plus il arrive penché, plus il se plie.",
+      "Si l'angle d'arrivée double, l'angle dans le verre double-t-il aussi ?",
+    ],
+    figure: banc({ optique: { mode: "refraction" }, curseur: curseurDuLycee("a", "l'angle", 100), alt: "Un rayon arrive de l'air sur un bloc de verre et se plie en entrant. Les angles i₁ et i₂ se mesurent depuis la normale, en pointillés ; en bas, la glissière de l'angle d'arrivée." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : l'angle dans le verre suit, en proportion" },
+        { id: "b", texte: "Non : il grandit moins vite, de moins en moins" },
+        { id: "c", texte: "Non : il ne bouge plus, quel que soit l'angle" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Essaie : 20° dans l'air donnent 13,2° dans le verre, mais 40° n'en donnent que 25,4°, et 80° seulement 41°. Ce ne sont pas les angles qui sont proportionnels, ce sont leurs sinus : sin i₁ = 1,5 × sin i₂.",
+        b: "Gagné. 20° donnent 13,2°, 40° donnent 25,4°, 80° seulement 41°. La règle cachée porte sur les sinus : sin i₁ = 1,5 × sin i₂, la loi de Snell-Descartes.",
+        c: "Il bouge : 20° donnent 13,2°, 40° donnent 25,4°. Mais de moins en moins vite : même à 80° dans l'air, le rayon ne dépasse pas 41° dans le verre. La règle : sin i₁ = 1,5 × sin i₂.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer les deux angles",
+        figure: banc({ optique: { mode: "refraction" }, curseur: curseurDuLycee("a", "l'angle", 100), alt: "Le rayon, le bloc de verre et la normale ; le compteur écrit l'angle dans l'air et l'angle dans le verre." }),
+        texte: "Fais glisser l'angle d'arrivée. À 0°, le rayon entre tout droit ; à 20°, il fait 13,2° dans le verre ; à 50°, 30,7°. Il se rapproche toujours de la normale, et l'écart grandit avec l'angle.",
+      },
+      {
+        bouton: "Remplir le tableau",
+        figure: { type: "tableau", entetes: ["i₁, dans l'air", "i₂, dans le verre", "sin i₁ ÷ sin i₂"], lignes: [["20°", "13,2°", "1,50"], ["40°", "25,4°", "1,50"], ["60°", "35,3°", "1,50"], ["80°", "41,0°", "1,50"]], alt: "Un tableau. 20° donnent 13,2°, 40° donnent 25,4°, 60° donnent 35,3°, 80° donnent 41°. À chaque ligne, le sinus du premier divisé par le sinus du second vaut 1,50." },
+        texte: "Les angles ne sont pas proportionnels : 40° ne donnent pas le double de 13,2°. Mais divise le sinus de l'un par le sinus de l'autre : 1,50 à chaque ligne. sin i₁ = 1,5 × sin i₂ : c'est la loi de Snell-Descartes.",
+      },
+      {
+        bouton: "Changer de milieu",
+        figure: banc({ optique: { mode: "refraction" }, curseur: curseurDuLycee("a", "l'angle", 190), reglages: [MILIEU], alt: "Le rayon arrive à 50°, et un réglage du milieu : du verre, de l'eau, du diamant." }),
+        texte: "L'eau plie moins : n = 1,33, et 50° y donnent 35,2°. Le diamant plie bien plus : n = 2,42, 18,5°. En général, n₁ sin i₁ = n₂ sin i₂, avec n l'indice de chaque milieu : 1 pour l'air.",
+      },
+    ],
+    aRefaire: "Dans le noir, remplis d'eau une boîte transparente à bords droits et ajoute trois gouttes de lait : le faisceau se verra. Éclaire la surface en biais avec une lampe de poche : le faisceau se plie en entrant. Penche la lampe de plus en plus : le faisceau dans l'eau se penche-t-il autant ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis l'eau, puis trouve l'angle d'arrivée qui donne un rayon à 30° dans l'eau, à un demi-degré près.",
+        figure: banc({
+          optique: { mode: "refraction" }, curseur: curseurDuLycee("a", "l'angle", 40), reglages: [MILIEU],
+          objectif: { corps: "a", mode: "arreter", reglages: { indice: 1.33 }, mesure: { cle: "refraction", min: 29.5, max: 30.5 } },
+          alt: "Le rayon, l'angle d'arrivée à 0° et le réglage du milieu ; l'atelier s'ouvre sur le verre.",
+        }),
+        reussi: "Oui : vers 42° dans l'air. sin 42° = 0,67, et 1,33 × sin 30° = 1,33 × 0,5 = 0,67 : la loi tombe juste.",
+        rate: "Choisis « de l'eau », puis monte l'angle d'arrivée jusqu'à lire i₂ = 30° environ.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un rayon entre dans le verre (n = 1,5) ; dans le verre, il fait 20° avec la normale, et sin 20° = 0,34. Combien vaut sin i₁, dans l'air ?",
+        attendu: 0.51,
+        reussi: "Oui : sin i₁ = 1,5 × sin i₂ = 1,5 × 0,34 = 0,51, soit i₁ ≈ 31°. Dans l'air, l'angle est plus grand que dans le verre.",
+        rate: "La loi : sin i₁ = 1,5 × sin i₂, avec i₁ dans l'air et i₂ dans le verre.",
+        indices: {
+          "0.23": "Tu as divisé : 0,34 ÷ 1,5. Dans l'air, l'angle est plus grand : sin i₁ = 1,5 × sin i₂.",
+          "30": "30°, c'est 1,5 × 20° : la loi porte sur les sinus, pas sur les angles. Et on demande sin i₁.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève écrit : « Dans le verre, l'angle est divisé par 1,5 : 60° dans l'air donnent 40° dans le verre. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : 60 ÷ 1,5 = 40" },
+          { id: "b", texte: "Faux : c'est le sinus qui est divisé par 1,5 ; 35,3°" },
+          { id: "c", texte: "Faux : l'angle est multiplié par 1,5 : 90°" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La loi porte sur les sinus : sin i₂ = sin 60° ÷ 1,5 = 0,866 ÷ 1,5 = 0,577, soit 35,3°, pas 40°. Diviser l'angle marche à peu près pour de petits angles ; plus le rayon est penché, plus l'erreur grandit.",
+          b: "Oui : sin i₂ = sin 60° ÷ 1,5 = 0,577, et i₂ = 35,3°. Diviser l'angle marche à peu près pour de petits angles, plus du tout pour un rayon très penché.",
+          c: "En entrant dans le verre, le rayon se rapproche de la normale : son angle diminue. Et c'est le sinus qui est divisé par 1,5 : sin i₂ = 0,866 ÷ 1,5 = 0,577, soit 35,3°.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La normale", texte: "La droite perpendiculaire à la surface, au point où arrive le rayon. Les angles se mesurent depuis elle." },
+      { mot: "L'indice n", texte: "Il dit combien un milieu ralentit la lumière : 1 pour l'air, 1,33 pour l'eau, 1,5 pour le verre, 2,42 pour le diamant." },
+      { mot: "La loi de Snell-Descartes", texte: "n₁ sin i₁ = n₂ sin i₂. De l'air vers le verre, le rayon se rapproche de la normale." },
+    ],
+  },
+
+  // ---- Étape 10 (seconde) : la réflexion totale ----------------------------------------------
+  rayon10: {
+    accroche: [
+      "Cette fois, le rayon voyage dans le verre et veut ressortir dans l'air. En sortant, il s'écarte de la normale.",
+      "Tu l'inclines un peu plus, encore un peu, et soudain il ne sort plus du tout.",
+      "Que lui est-il arrivé ?",
+    ],
+    figure: banc({ optique: { mode: "totale" }, curseur: curseurDuLycee("a", "l'angle", 130), alt: "Dans le verre, un rayon monte vers la surface et sort dans l'air en s'écartant de la normale ; une petite part se réfléchit. En bas, la glissière de l'angle." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il a été absorbé par le verre" },
+        { id: "b", texte: "Il est entièrement réfléchi : il repart dans le verre" },
+        { id: "c", texte: "Il sort, mais collé à la surface, invisible" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Le verre ne l'avale pas : regarde le rayon qui repart vers le bas. Au-delà de 42°, il ne peut plus sortir, et toute la lumière se réfléchit sur la surface, comme sur un miroir parfait : la réflexion totale.",
+        b: "Gagné. En sortant, le rayon s'écarte de la normale ; au-delà d'un angle limite, 42° pour le verre, il devrait dépasser 90° : impossible. Il ne sort plus, tout est réfléchi : la réflexion totale.",
+        c: "Juste avant, il sort presque à ras de la surface : à 41°, il sort à 79,8°. Un degré de plus, il devrait dépasser 90°, impossible : il ne sort plus du tout, et toute la lumière se réfléchit.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Incliner le rayon",
+        figure: banc({ optique: { mode: "totale" }, curseur: curseurDuLycee("a", "l'angle", 130), alt: "Le rayon dans le verre, l'angle qu'on règle ; le compteur écrit l'angle de sortie, ou la réflexion totale." }),
+        texte: "À 20°, le rayon sort à 30,9°. À 40°, à 74,6° : il s'écarte de plus en plus. À 41°, il rase presque la surface. À 42°, plus rien ne sort : tout se réfléchit. L'angle limite vérifie sin i = 1 ÷ 1,5.",
+      },
+      {
+        bouton: "Changer de milieu",
+        figure: banc({ optique: { mode: "totale" }, curseur: curseurDuLycee("a", "l'angle", 130), reglages: [MILIEU], alt: "Le rayon qui veut sortir, et un réglage du milieu : du verre, de l'eau, du diamant." }),
+        texte: "Dans l'eau, l'angle limite est plus grand : 48,8°, car sin i = 1 ÷ 1,33. Dans le diamant, bien plus petit : 24,4°. La lumière y reste souvent prisonnière et rebondit de face en face : c'est ce qui le fait scintiller.",
+      },
+      {
+        bouton: "Suivre un fil de verre",
+        figure: { type: "dessin", vue: [320, 130], svg: FIBRE, alt: "Une fibre de verre courbée. Un rayon y entre à gauche, rebondit sur la paroi du haut, puis sur celle du bas, et ressort à droite sans jamais s'échapper." },
+        texte: "Une fibre optique est un fil de verre fin comme un cheveu. Le rayon y frappe la paroi toujours au-delà de l'angle limite : il rebondit sans jamais sortir et suit le fil, même courbé, sur des kilomètres. Internet passe par là.",
+      },
+    ],
+    aRefaire: "Avec un adulte, perce un petit trou sur le côté d'une bouteille en plastique, près du bas. Dans le noir, au-dessus d'un évier, remplis-la et éclaire le trou à travers la bouteille, depuis le côté opposé. Le jet s'illumine : la lumière reste prisonnière de l'eau et suit sa courbe.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Dans l'eau, trouve le plus petit angle, au degré près, pour lequel le rayon ne sort plus.",
+        figure: banc({
+          optique: { mode: "totale", indice: 1.33 }, curseur: curseurDuLycee("a", "l'angle", 130),
+          objectif: { corps: "a", mode: "arreter", mesure: { cle: "incidence", min: 49, max: 49 } },
+          alt: "Un rayon dans l'eau qui veut sortir dans l'air ; l'angle part de 30°.",
+        }),
+        reussi: "Oui : 49°. L'angle limite de l'eau vaut 48,8°, car sin i = 1 ÷ 1,33 = 0,75. À 48°, le rayon sortait encore, à 81,3°.",
+        rate: "Monte l'angle degré par degré : le premier où « rien ne sort » est le bon.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un verre spécial a pour indice 2. Quel est son angle limite ? (sin 30° = 0,5)",
+        attendu: 30,
+        unite: "°",
+        reussi: "Oui : sin i = 1 ÷ 2 = 0,5, donc i = 30°. Plus l'indice est grand, plus l'angle limite est petit, et plus la lumière reste facilement prisonnière.",
+        rate: "L'angle limite vérifie sin i = 1 ÷ n.",
+        indices: {
+          "0.5": "0,5, c'est sin i. L'angle dont le sinus vaut 0,5 est dans la consigne.",
+          "60": "60°, c'est l'angle dont le cosinus vaut 0,5. Ici, sin i = 0,5.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève veut une réflexion totale en envoyant un rayon de l'air vers l'eau, très penché, à 85°. Est-ce possible ?",
+        reponses: [
+          { id: "a", texte: "Oui : assez penché, tout rayon est réfléchi" },
+          { id: "b", texte: "Non : vers l'eau, il se rapproche de la normale et entre" },
+          { id: "c", texte: "Oui : au-delà de 48,8°, l'angle limite de l'eau" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La réflexion totale ne se fait que dans un sens : du milieu d'indice le plus grand vers le plus petit, de l'eau ou du verre vers l'air. De l'air vers l'eau, le rayon se rapproche de la normale : il trouve toujours un chemin.",
+          b: "Oui. De l'air vers l'eau, le rayon se rapproche de la normale : même à 85°, il entre, à 48,5°. La réflexion totale ne se fait que dans l'autre sens, de l'eau ou du verre vers l'air.",
+          c: "48,8°, c'est l'angle limite d'un rayon qui sort de l'eau. Dans l'autre sens, de l'air vers l'eau, le rayon se rapproche de la normale et entre toujours : à 85°, il entre à 48,5°.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La réflexion totale", texte: "Du verre ou de l'eau vers l'air, au-delà de l'angle limite, rien ne sort : toute la lumière est réfléchie." },
+      { mot: "L'angle limite", texte: "sin i = 1 ÷ n : 42° pour le verre, 49° pour l'eau, 24° pour le diamant, arrondis au degré." },
+      { mot: "La fibre optique", texte: "Un fil de verre où la lumière rebondit sans fin par réflexion totale : elle suit le fil, même courbé, sur des kilomètres." },
+    ],
+  },
+
+  // ---- Étape 14 (seconde) : l'œil -------------------------------------------------------------
+  rayon14: {
+    accroche: [
+      "Dans l'œil, une lentille, le cristallin, et un écran, la rétine, environ 17 mm derrière.",
+      "Un arbre au loin y dessine une petite image nette, à l'envers. Puis tu regardes ta main, toute proche.",
+      "L'écran ne peut pas reculer. Que fait l'œil pour garder l'image nette ?",
+    ],
+    figure: banc({ optique: { mode: "oeil" }, curseur: curseurDuLycee("c", "le cristallin", 200), alt: "Un œil en coupe : la cornée, le cristallin, la rétine au fond. Les rayons venus d'un arbre se croisent sur la rétine ; en bas, la glissière règle la distance focale du cristallin." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "La rétine recule, comme l'écran sur le banc" },
+        { id: "b", texte: "Le cristallin se bombe : il fait converger plus fort" },
+        { id: "c", texte: "La pupille se resserre, et l'image rapetisse" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "L'œil ne peut pas s'allonger : la rétine reste à 17 mm environ. C'est le cristallin qui change : il se bombe, sa distance focale raccourcit, et l'image d'un objet proche revient sur la rétine. On dit qu'il accommode.",
+        b: "Gagné. Le cristallin est souple : de petits muscles le bombent, et sa distance focale raccourcit, de 17 mm environ pour un arbre au loin à 15,9 mm pour un livre à 25 cm. L'œil accommode.",
+        c: "La pupille règle la quantité de lumière, comme le diaphragme d'un appareil photo. Pour la netteté, c'est le cristallin qui se bombe : sa distance focale raccourcit, et l'image proche revient sur la rétine.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder au loin",
+        figure: banc({ optique: { mode: "oeil" }, curseur: curseurDuLycee("c", "le cristallin", 200), alt: "L'œil regarde un arbre au loin ; on règle la distance focale du cristallin et on voit où les rayons se croisent." }),
+        texte: "Pour un arbre au loin, les rayons se croisent au foyer du cristallin : l'image est nette si la rétine est au foyer, à 17 mm environ. Fais varier le cristallin : trop bombé, l'image se forme devant la rétine ; trop plat, derrière. Floue dans les deux cas.",
+      },
+      {
+        bouton: "Regarder de près",
+        figure: banc({ optique: { mode: "oeil" }, curseur: curseurDuLycee("c", "le cristallin", 200), reglages: [REGARD], alt: "L'œil, le cristallin qu'on règle, et ce qu'on regarde : au loin, à 1 m, à 25 cm." }),
+        texte: "À 1 m, il faut un cristallin de 16,7 mm ; à 25 cm, de 15,9 mm. Plus l'objet est proche, plus le cristallin doit se bomber : il accommode. Vers 45 ans, il durcit et n'y arrive plus : des lunettes pour lire font le reste.",
+      },
+      {
+        bouton: "Comparer à un appareil photo",
+        figure: { type: "tableau", entetes: ["l'œil", "l'appareil photo"], lignes: [["le cristallin", "l'objectif"], ["la pupille", "le diaphragme"], ["la rétine", "le capteur"]], alt: "Un tableau. Le cristallin fait l'objectif, la pupille le diaphragme, la rétine le capteur." },
+        texte: "L'œil est un appareil photo : le cristallin fait l'objectif, la pupille le diaphragme qui dose la lumière, la rétine le capteur. L'image y est à l'envers, comme sur le banc d'optique ; le cerveau la remet à l'endroit, sans qu'on y pense.",
+      },
+    ],
+    aRefaire: "Ferme un œil, tends le bras, pouce levé, et fixe ton ongle. Approche lentement le pouce en le gardant net, jusqu'à ce qu'il devienne flou. Mesure alors sa distance à ton œil avec une règle : c'est ton point le plus proche. Une personne de plus de 50 ans le trouve souvent bien plus loin.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Tu lis un livre à 25 cm : règle le cristallin pour que l'image soit nette.",
+        figure: banc({
+          optique: { mode: "oeil", regard: 250 }, curseur: curseurDuLycee("c", "le cristallin", 200),
+          objectif: { corps: "c", mode: "arreter", mesure: { cle: "nette", min: 1, max: 1 } },
+          alt: "L'œil regarde un livre à 25 cm ; le cristallin part de 17 mm, réglé pour le lointain.",
+        }),
+        reussi: "Oui : 15,9 mm. Pour un objet à 25 cm, le cristallin se bombe bien plus que pour un arbre au loin, 17 mm : il accommode.",
+        rate: "Regarde où se forme l'image : derrière la rétine, il faut bomber le cristallin, sa distance focale raccourcit.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un arbre de 10 m de haut se dresse à 100 m. Son image se forme sur la rétine, 17 mm derrière le cristallin. Combien mesure-t-elle ?",
+        attendu: 1.7,
+        unite: "mm",
+        reussi: "Oui : l'arbre est 100 000 mm plus loin, l'image 17 mm derrière : elle est 100 000 ÷ 17 fois plus petite. 10 000 × 17 ÷ 100 000 = 1,7 mm, à l'envers.",
+        rate: "Même proportion des deux côtés : taille de l'image ÷ 17 mm = taille de l'arbre ÷ distance de l'arbre. Mets tout en millimètres.",
+        indices: {
+          "0.0017": "C'est la bonne taille, en mètres : 0,0017 m. En millimètres ?",
+          "17": "Un facteur dix de trop : 10 m ÷ 100 m = 0,1, et 0,1 × 17 mm = 1,7 mm.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un myope voit flou au loin. Un élève explique : « Son œil est trop court : l'image se forme derrière la rétine. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "Il a raison : l'image tombe derrière la rétine" },
+          { id: "b", texte: "Non : l'œil est trop long, l'image se forme devant" },
+          { id: "c", texte: "Non : l'image est sur la rétine, mais à l'envers" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est l'hypermétrope dont l'œil est trop court. Chez le myope, l'œil est trop long : l'image d'un objet lointain se forme devant la rétine. Une lentille divergente la recule jusqu'à la rétine.",
+          b: "Oui. L'œil du myope est trop long : l'image d'un objet lointain se forme devant la rétine, et elle arrive floue. Une lentille divergente, devant l'œil, la recule jusqu'à la rétine.",
+          c: "L'image est toujours à l'envers sur la rétine, même pour un œil sans défaut : le cerveau la redresse. Le myope a un œil trop long : l'image lointaine se forme devant la rétine, et elle est floue.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le cristallin", texte: "La lentille souple de l'œil : elle se bombe pour voir de près." },
+      { mot: "La rétine", texte: "L'écran au fond de l'œil, environ 17 mm derrière le cristallin. L'image s'y forme à l'envers ; le cerveau la redresse." },
+      { mot: "Accommoder", texte: "Bomber le cristallin pour garder nette l'image d'un objet qui s'approche. Avec l'âge, il y arrive de moins en moins." },
+    ],
+  },
+
+  // ---- Étape 11 (seconde) : les raies des étoiles ---------------------------------------------
+  rayon11: {
+    accroche: [
+      "Un astronome étale la lumière du Soleil avec un spectroscope : un arc-en-ciel, strié de fines raies noires, toujours aux mêmes endroits.",
+      "Une lampe à hydrogène, elle, ne donne que quelques raies colorées sur un fond noir.",
+      "Que racontent les raies noires du Soleil ?",
+    ],
+    figure: banc({ optique: { mode: "raies" }, curseur: curseurDuLycee("r", "le repère", 120), alt: "En haut, le spectre du Soleil, un arc-en-ciel strié de raies noires ; en bas, celui d'une lampe à hydrogène, quelques raies colorées sur fond noir ; un repère qu'on promène de 400 à 700 nm." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des taches sombres, à la surface du Soleil" },
+        { id: "b", texte: "Des atomes qui avalent des couleurs précises" },
+        { id: "c", texte: "Des trous : ces couleurs-là n'existent pas" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Une tache sombre assombrirait tout l'arc-en-ciel, pas quelques couleurs précises. Les raies viennent des atomes de l'atmosphère du Soleil : chacun avale ses couleurs à lui, toujours les mêmes, et laisse passer les autres.",
+        b: "Gagné. Les atomes de l'atmosphère du Soleil avalent chacun des couleurs précises, toujours les mêmes : là, il manque de la lumière. Chaque élément a son code-barres ; le lire, c'est savoir de quoi l'étoile est faite.",
+        c: "Ces couleurs existent : la lampe à hydrogène en émet, aux mêmes places. Elles manquent dans la lumière du Soleil parce que des atomes de son atmosphère les ont avalées en chemin. Chaque élément avale ses couleurs à lui.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener le repère",
+        figure: banc({ optique: { mode: "raies" }, curseur: curseurDuLycee("r", "le repère", 120), alt: "Le spectre du Soleil et celui de la lampe à hydrogène ; le repère s'accroche aux raies et le compteur dit leur longueur d'onde." }),
+        texte: "Place le repère sur les raies noires du Soleil : 410, 434, 486 et 656 nm. La lampe à hydrogène brille exactement là. Ces quatre raies sont la signature de l'hydrogène : il y en a dans l'atmosphère du Soleil.",
+      },
+      {
+        bouton: "Changer de lampe",
+        figure: banc({ optique: { mode: "raies" }, curseur: curseurDuLycee("r", "le repère", 186), reglages: [LAMPE], alt: "Le spectre du Soleil, et un réglage de la lampe du bas : l'hydrogène, le sodium, l'hélium." }),
+        texte: "Le sodium : deux raies jaunes serrées, 589 et 590 nm, et le Soleil a deux raies noires juste là. L'hélium : aucune de ses raies ne tombe sur une raie noire. Le Soleil en contient pourtant ; sa surface est trop froide pour qu'il y avale de la lumière.",
+      },
+      {
+        bouton: "Émettre et avaler",
+        figure: null,
+        texte: "Un gaz chaud émet des couleurs précises : les raies colorées de la lampe. Le même gaz, plus froid, devant une lumière blanche, avale exactement les mêmes couleurs : les raies noires. Mêmes places, même élément. Fraunhofer en avait compté 574 dans le Soleil, en 1814.",
+      },
+    ],
+    aRefaire: "Penche un vieux CD sous une lampe de la maison, jamais face au Soleil : son reflet s'étale en arc-en-ciel. Compare une ampoule à LED et une ampoule « basse consommation » ou un tube fluorescent. Lequel donne des traits de couleur séparés, comme une lampe du laboratoire ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis la lampe à sodium, puis place le repère sur une raie qu'elle partage avec le Soleil.",
+        figure: banc({
+          optique: { mode: "raies" }, curseur: curseurDuLycee("r", "le repère", 120), reglages: [LAMPE],
+          objectif: { corps: "r", mode: "arreter", reglages: { element: 2 }, mesure: { cle: "commune", min: 1, max: 1 } },
+          alt: "Le spectre du Soleil et celui d'une lampe ; l'atelier s'ouvre sur la lampe à hydrogène.",
+        }),
+        reussi: "Oui : 589 ou 590 nm, les deux raies jaunes serrées du sodium, noires dans la lumière du Soleil. Il y a du sodium dans son atmosphère.",
+        rate: "Choisis « le sodium », puis cherche une raie colorée, en bas, qui tombe sous une raie noire, en haut.",
+      },
+      {
+        type: "cocher",
+        consigne: "Une étoile lointaine montre des raies noires à 447, 486, 588, 656 et 668 nm. Les tables : hydrogène 410, 434, 486, 656 ; sodium 589, 590 ; hélium 447, 471, 492, 502, 588, 668. Coche ce que tu peux affirmer.",
+        elements: [
+          { id: "a", texte: "Elle contient de l'hydrogène" },
+          { id: "b", texte: "Elle contient de l'hélium" },
+          { id: "c", texte: "Son spectre montre les raies du sodium" },
+          { id: "d", texte: "Elle n'est faite que d'hydrogène" },
+        ],
+        bonnes: ["a", "b"],
+        reussi: "Oui : 486 et 656 nm sont des raies de l'hydrogène ; 447, 588 et 668 nm, de l'hélium. Aucune raie du sodium : 589 et 590 manquent.",
+        rate: "Prends chaque raie de l'étoile et cherche à quel élément elle appartient. Puis regarde si un élément n'a aucune raie dans la liste.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. La lampe à hydrogène donne des raies colorées sur du noir ; le Soleil, des raies noires sur un arc-en-ciel. Un élève en conclut : ce ne peut pas être le même élément.",
+        reponses: [
+          { id: "a", texte: "Il a raison : les raies ne se ressemblent pas" },
+          { id: "b", texte: "Il a tort : les raies sont aux mêmes longueurs d'onde" },
+          { id: "c", texte: "Il a tort : il y a quatre raies des deux côtés" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ce qui compte, c'est la place des raies, pas le fond. Un gaz chaud émet des couleurs précises ; le même gaz devant une lumière blanche avale les mêmes. 410, 434, 486, 656 nm des deux côtés : c'est l'hydrogène.",
+          b: "Oui. Le gaz chaud émet, le gaz devant une lumière blanche avale, et ce sont les mêmes couleurs : 410, 434, 486 et 656 nm. Mêmes places, même élément, qu'on lise des raies colorées ou des raies noires.",
+          c: "Le nombre ne suffit pas : un autre élément pourrait avoir quatre raies ailleurs. Ce qui signe l'élément, c'est la place exacte de chaque raie : 410, 434, 486, 656 nm pour l'hydrogène, dans la lampe comme dans le Soleil.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un spectre de raies", texte: "La lumière d'un gaz chaud, étalée : quelques raies colorées sur du noir, à des places précises." },
+      { mot: "Les raies noires", texte: "Dans un arc-en-ciel, les couleurs avalées par un gaz plus froid, aux mêmes places que celles qu'il émet." },
+      { mot: "La signature d'un élément", texte: "Ses raies, toujours aux mêmes longueurs d'onde : 410, 434, 486, 656 nm pour l'hydrogène. On lit ainsi la composition d'une étoile lointaine." },
     ],
   },
 };

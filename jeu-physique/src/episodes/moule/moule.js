@@ -112,7 +112,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // Puis coeur9 et coeur10, avec les modes « fission » et « fusion » de l'atelier de la matière.
   "coeur9", "coeur10",
   // Puis le son, avec l'atelier du son, un monde neuf : la période, le retard, les décibels, le spectre, l'audible.
-  "tambour2", "tambour3", "tambour4", "tambour5", "tambour7"];
+  "tambour2", "tambour3", "tambour4", "tambour5", "tambour7",
+  // Puis la fin du rayon, avec quatre modes du lycée de l'atelier de l'optique.
+  "rayon9", "rayon10", "rayon11", "rayon14"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

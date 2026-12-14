@@ -20,24 +20,31 @@
               doré marque une année-lumière, 9,46 × 10¹² km. Le compteur écrit la distance en écriture
               scientifique, puis en « temps de lumière » (secondes-lumière… années-lumière), puis le
               temps du voyage : la même distance, mais dix mille fois plus de temps pour une fusée.
+  Et, le 14 décembre 2026, quatre modes du lycée (la fin de « Le rayon » en seconde), écrits dans
+  optique-lycee.js et branchés ici : refraction (rayon9), totale (rayon10), oeil (rayon14),
+  raies (rayon11).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, dureeLisible, auCran, texteAuHalo } from "./commun.js";
 import { exposant } from "./puissances.js";
+import { MODES_DU_LYCEE, REGLAGES_DU_LYCEE, DEFAUTS_DU_LYCEE, BORNES_DU_LYCEE, VALEURS_DU_LYCEE, MESURABLES_DU_LYCEE,
+  mesuresDuLycee, geometrieDuLycee, ajusterDuLycee, dessinerDuLycee } from "./optique-lycee.js";
 
-const MODES = ["foyer", "image", "lumiere", "annees"];
-const REGLAGES = { foyer: ["lentille"], image: [], lumiere: ["messager"], annees: ["messager"] };
+const MODES = ["foyer", "image", "lumiere", "annees", ...MODES_DU_LYCEE];
+const REGLAGES = { foyer: ["lentille"], image: [], lumiere: ["messager"], annees: ["messager"], ...REGLAGES_DU_LYCEE };
 const DEFAUTS = {
   foyer: { lentille: 20, faisceau: 4.4 },        // dioptries, demi-largeur du faisceau en cm
   image: { focale: 4, objet: 3 },                // cm, cm (la hauteur de la bougie)
   lumiere: { messager: 300000 },                 // km/s
   annees: { messager: 300000 },                  // km/s
+  ...DEFAUTS_DU_LYCEE,
 };
-const BORNES = { lentille: [0, 50], faisceau: [1, 6], focale: [2, 8], objet: [1, 5], messager: [0.01, 300000] };
+const BORNES = { lentille: [0, 50], faisceau: [1, 6], focale: [2, 8], objet: [1, 5], messager: [0.01, 300000], ...BORNES_DU_LYCEE };
 const VALEURS = {
   lentille: [{ nom: "très bombée", valeur: 20 }, { nom: "peu bombée", valeur: 8 }, { nom: "une vitre", valeur: 0 }],
   messager: [{ nom: "la lumière", valeur: 300000 }, { nom: "une fusée", valeur: 11 }, { nom: "un avion", valeur: 0.25 }],
+  ...VALEURS_DU_LYCEE,
 };
-const MESURABLES = { foyer: ["tache", "distance"], image: ["grandissement", "image", "objet"], lumiere: ["temps", "distance"], annees: ["annees", "distance", "temps"] };
+const MESURABLES = { foyer: ["tache", "distance"], image: ["grandissement", "image", "objet"], lumiere: ["temps", "distance"], annees: ["annees", "distance", "temps"], ...MESURABLES_DU_LYCEE };
 
 // ---- Les calculs ----------------------------------------------------------------------
 export const FOYER = { lentille: 100, axe: 150, ecran0: 115, ecran1: 305, pxParCm: 10 };
@@ -116,6 +123,7 @@ const quiVoyage = (messager) => (messager >= VITESSE_DE_LA_LUMIERE ? "la lumièr
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 function mesures(r, mode, s) {
+  if (MODES_DU_LYCEE.includes(mode)) return mesuresDuLycee(r, mode, s);
   if (mode === "foyer") {
     const distance = (FOYER.ecran0 + s * (FOYER.ecran1 - FOYER.ecran0) - FOYER.lentille) / FOYER.pxParCm;
     const tache = largeurDeLaTache(distance, r.lentille, r.faisceau), auFoyer = r.lentille > 0 && tache < 0.25;
@@ -151,6 +159,7 @@ function mesures(r, mode, s) {
 }
 
 function geometrie(r, mode) {
+  if (MODES_DU_LYCEE.includes(mode)) return geometrieDuLycee();
   if (mode === "foyer") return { depart: { x: FOYER.ecran0, y: 236 }, fin: { x: FOYER.ecran1, y: 236 } };
   if (mode === "image") return { depart: { x: IMAGE.objet0, y: IMAGE.axe }, fin: { x: IMAGE.objet1, y: IMAGE.axe } };
   if (mode === "annees") return { depart: { x: ANNEES.x0, y: ANNEES.axe }, fin: { x: ANNEES.x1, y: ANNEES.axe } };
@@ -159,6 +168,7 @@ function geometrie(r, mode) {
 // Les crans : l'écran et la bougie par demi-centimètres ; la distance s'accroche aux repères (dans
 // le mode « annees », aussi au trait doré d'une année-lumière).
 function ajuster(r, mode, s) {
+  if (MODES_DU_LYCEE.includes(mode)) return ajusterDuLycee(r, mode, s);
   if (mode === "foyer") return auCran(s, (FOYER.ecran1 - FOYER.ecran0) / (FOYER.pxParCm / 2));
   if (mode === "image") return auCran(s, (IMAGE.objet1 - IMAGE.objet0) / (IMAGE.pxParCm / 2));
   if (mode === "annees") return [ANNEE_LUMIERE, ...REPERES_DU_CIEL.map((p) => p.d)].map(sDesAnnees).find((sp) => Math.abs(sp - s) < 0.008) ?? s;   // deux pixels
@@ -348,7 +358,8 @@ function dessinerLesAnnees(ctx, g, m, o) {
   texteAuHalo(ctx, o.nom ?? "le voyage", Math.min(o.LARGEUR - 30, Math.max(30, x)), y + 82, { taille: 11, teinte: CLAIR, halo: NUIT });
 }
 function dessiner(ctx, g, m, o) {
-  if (o.mode === "foyer") dessinerLeFoyer(ctx, g, m, o);
+  if (MODES_DU_LYCEE.includes(o.mode)) dessinerDuLycee(ctx, g, m, o);
+  else if (o.mode === "foyer") dessinerLeFoyer(ctx, g, m, o);
   else if (o.mode === "image") dessinerLImage(ctx, g, m, o);
   else if (o.mode === "annees") dessinerLesAnnees(ctx, g, m, o);
   else dessinerLaLumiere(ctx, g, m, o);

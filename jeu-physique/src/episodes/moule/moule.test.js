@@ -24,8 +24,9 @@ describe("les étapes du moule", () => {
       "chute11",
       "chaud13",
       "coeur9", "coeur10",
-      "tambour2", "tambour3", "tambour4", "tambour5", "tambour7"]);
-    expect(ETAPES_DU_MOULE).toHaveLength(243);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour
+      "tambour2", "tambour3", "tambour4", "tambour5", "tambour7",
+      "rayon9", "rayon10", "rayon11", "rayon14"]);
+    expect(ETAPES_DU_MOULE).toHaveLength(247);   // 196, puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour
     expect(estDuMoule("boite1")).toBe(true);
     expect(estDuMoule("boite9")).toBe(true);
     expect(estDuMoule("zero8")).toBe(true);        // de seconde, depuis le 8 décembre 2026
@@ -127,7 +128,9 @@ describe("les étapes du moule", () => {
     expect(etapeSuivante("aimant5").etape).toBe("aimant6");
     expect(etapeSuivante("aimant8")).toBeNull();
     expect(etapeSuivante("rayon5").etape).toBe("rayon6");
-    expect(etapeSuivante("rayon8")).toBeNull();
+    expect(etapeSuivante("rayon8").etape).toBe("rayon9");   // rayon9, 10, 11 et 14, de seconde, depuis le 14 décembre 2026 ; rayon12 et rayon13 sans carte
+    expect(etapeSuivante("rayon11").etape).toBe("rayon14");
+    expect(etapeSuivante("rayon14")).toBeNull();
     expect(etapeSuivante("tri6").etape).toBe("tri7");   // la matière au collège
     expect(etapeSuivante("tri11").etape).toBe("tri12");   // depuis le 14 décembre 2026
     expect(etapeSuivante("tri12")).toBeNull();

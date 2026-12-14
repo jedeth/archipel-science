@@ -150,7 +150,7 @@ function mesures(r, mode, s) {
 
 // ---- Le dessin ------------------------------------------------------------------------
 
-function glissiere(ctx, g, s, accent, etiquettes = []) {
+export function glissiere(ctx, g, s, accent, etiquettes = []) {
   const { depart: a, fin: b } = g;
   ctx.save();
   ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 8; ctx.lineCap = "round";

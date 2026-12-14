@@ -206,10 +206,17 @@ quand il le faut, chacun avec ses essais et sa ligne dans ATELIER.md (§ 3 undec
   `fission` et `fusion` de la matière. Objet neuf : des dominos.
 - Décision de Claude Code : la fusion a un seuil net (15 millions de degrés, pression énorme),
   comme le dit la carte ; c'est un modèle, et ATELIER.md le dit.
-- Le son, tambour2 (la période), tambour3 (la vitesse du son), tambour4 (les décibels), tambour5
+- `3428a9a` : le son, tambour2 (la période), tambour3 (la vitesse du son), tambour4 (les décibels), tambour5
   (le timbre, le spectre) et tambour7 (infrasons et ultrasons) : monde neuf `son`, un mode par
   étape. « Le tambour » se joue en entier. Objets neufs : application d'analyse du son, de
   sonomètre, générateur de sons (volume bas, sans casque), planchettes, métronome, aspirateur.
 - Décisions de Claude Code : les spectres sont simplifiés (justes dans l'allure, pas mesurés) ;
   les bandes d'audition des animaux sont arrondies et dites « environ » (chien 65 à 45 000 Hz,
   éléphant 16 à 10 000 Hz) ; à 60 ans, 12 000 Hz environ. — à relire par Jérôme.
+- La lumière, rayon9 (Snell-Descartes), rayon10 (la réflexion totale, la fibre), rayon14 (l'œil)
+  et rayon11 (les raies des étoiles) : quatre modes du lycée de l'optique, écrits à part
+  (`optique-lycee.js`) et branchés sans changer les modes du collège. Objets neufs : une boîte
+  transparente, du lait.
+- Décisions de Claude Code : l'œil est un modèle (rétine plane à 17 mm, netteté à 0,05 mm près,
+  écarts grossis huit fois dans le dessin) ; le « Soleil » de l'atelier n'a que les raies de
+  l'hydrogène et du sodium, et la fiche dit pourquoi l'hélium n'y paraît pas. — à relire.

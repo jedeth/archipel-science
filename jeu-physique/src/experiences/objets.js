@@ -156,6 +156,9 @@ export const OBJETS = {
   "planchettes": ["deux planchettes de bois", "placard"],
   "metronome": ["un métronome, ou une application de métronome", "jeux"],
   "generateur-de-sons": ["un ordinateur ou un téléphone qui joue un son réglable", "bureau"],
+  // La lumière, au lycée (rayon9, 14 décembre 2026).
+  "boite-transparente": ["une boîte transparente à bords droits, ou un bocal", "cuisine"],
+  "lait": ["un peu de lait", "cuisine"],
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],

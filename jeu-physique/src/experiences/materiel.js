@@ -191,6 +191,11 @@ export const MATERIEL = {
   rayon6: { objets: ["loupe", "feuille", "regle"], adulte: false },
   rayon7: { objets: ["loupe", "journal"], adulte: false },
   rayon8: { objets: [], adulte: false, cadre: "un jour d'orage" },
+  // La seconde (14 décembre 2026).
+  rayon9: { objets: ["boite-transparente", "lait", "lampe-de-poche", "piece-sombre"], adulte: false, cadre: "dans le noir" },
+  rayon10: { objets: ["bouteille-plastique", "lampe-de-poche", "piece-sombre"], adulte: "pour percer la bouteille", cadre: "dans le noir, au-dessus d'un évier" },
+  rayon11: { objets: ["vieux-cd"], adulte: false, cadre: "sous une lampe de la maison" },
+  rayon14: { objets: ["regle"], adulte: false },
   recette1: { objets: ["recette", "feuille", "crayon"], adulte: "si on cuisine pour de vrai" },
   recette2: { objets: ["ticket-de-caisse"], adulte: false },
   recette3: { objets: ["carte-de-randonnee", "regle"], adulte: false },
