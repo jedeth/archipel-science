@@ -17,6 +17,7 @@
     rayon9  « La loi du verre »             : la loi de Snell-Descartes (l'angle qu'on règle) ;
     rayon10 « Le rayon prisonnier »         : la réflexion totale, la fibre optique ;
     rayon14 « L'œil, un appareil photo »    : le cristallin qui accommode, la rétine à 17 mm ;
+    rayon15 « Voir dans le noir »           : source primaire ou objet diffusant (la nuit du 14 décembre 2026, 5e) ;
     rayon11 « Le code-barres des étoiles »  : les raies d'une étoile et celles des lampes.
   rayon12 et rayon13, du lycée, n'ont pas de carte : pas de fiche.
 
@@ -161,6 +162,38 @@ const LAMPE = { cle: "element", nom: "La lampe" };
 // Une fibre de verre courbée, et un rayon qui rebondit sur ses parois (rayon10).
 const FIBRE = '<path class="eau" d="M20 60Q160 20 300 60V100Q160 60 20 100Z"/><path class="t" d="M20 60Q160 20 300 60M20 100Q160 60 300 100"/>'
   + '<path class="t t-accent epais" d="M20 80L90 85L160 40L230 85L300 80"/><circle class="jaune" cx="12" cy="80" r="7"/>';
+
+// rayon15 « Voir dans le noir » (la nuit du 14 décembre 2026) : la pièce noire, la lampe qu'on
+// allume, la feuille qui renvoie la lumière partout ; puis le Soleil, la Lune et toi.
+const L_OEIL_QUI_REGARDE = `<path class="c" d="M262 80q22-18 44 0q-22 18-44 0Z"/><circle class="e" cx="284" cy="80" r="6"/>`;
+const PIECE_NOIRE = `<rect class="e" x="0" y="0" width="320" height="170"/>
+      <rect class="gris" x="110" y="110" width="80" height="10" opacity="0.12"/>
+      <text class="gras blanc" x="150" y="80" text-anchor="middle">?</text>
+      <text class="petit blanc" x="150" y="150" text-anchor="middle">une feuille blanche, quelque part</text>
+      <path class="c" d="M262 80q22-18 44 0q-22 18-44 0Z" opacity="0.5"/>
+      <text class="petit blanc" x="284" y="112" text-anchor="middle">ton œil</text>`;
+function imageDeLaFeuille(k) {
+  if (k === 0) return PIECE_NOIRE;
+  const lampe = `<circle class="jaune" cx="40" cy="36" r="14"/><path class="t t-accent" d="M18 14l-6-6M40 12V4M62 14l6-6M14 36H6"/>`;
+  const rayon = `<path class="t t-accent epais" d="M54 46L136 104M124 100l12 4-6-11"/>`;
+  const partout = k >= 2 ? `<path class="t t-accent" d="M150 108L118 74M150 108L150 66M150 108L186 76M150 108L214 98M150 108L96 96"/>` : "";
+  const versLOeil = k === 3 ? `<path class="t t-accent epais" d="M162 104L262 82M250 78l12 4-10 7"/>` : "";
+  return `${lampe}${rayon}${partout}${versLOeil}
+      <rect class="c" x="110" y="110" width="80" height="10"/>
+      <path class="t" d="M90 120H230M100 120V160M220 120V160"/>
+      ${L_OEIL_QUI_REGARDE}
+      <text class="petit doux" x="40" y="70" text-anchor="middle">la lampe</text>
+      <text class="petit doux" x="160" y="140" text-anchor="middle">la feuille</text>`;
+}
+const SOLEIL_LUNE_TOI = `<circle class="jaune" cx="48" cy="76" r="26"/>
+      <path class="t t-accent epais" d="M76 66L154 40M142 37l12 3-9 9"/>
+      <circle class="gris" cx="170" cy="36" r="12"/>
+      <path class="t t-accent epais" d="M178 48L252 104M240 103l12 1-5-11"/>
+      <circle class="eau" cx="272" cy="118" r="22"/>
+      <text class="petit" x="48" y="124" text-anchor="middle">Soleil :</text>
+      <text class="petit doux" x="48" y="138" text-anchor="middle">source primaire</text>
+      <text class="petit" x="170" y="10" text-anchor="middle">Lune : objet diffusant</text>
+      <text class="petit doux" x="236" y="152" text-anchor="middle">toi, la nuit</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1304,6 +1337,118 @@ export const ETAPES = {
       { mot: "Un spectre de raies", texte: "La lumière d'un gaz chaud, étalée : quelques raies colorées sur du noir, à des places précises." },
       { mot: "Les raies noires", texte: "Dans un arc-en-ciel, les couleurs avalées par un gaz plus froid, aux mêmes places que celles qu'il émet." },
       { mot: "La signature d'un élément", texte: "Ses raies, toujours aux mêmes longueurs d'onde : 410, 434, 486, 656 nm pour l'hydrogène. On lit ainsi la composition d'une étoile lointaine." },
+    ],
+  },
+  rayon15: {
+    accroche: [
+      "Une pièce sans fenêtre, la porte fermée, toutes les lumières éteintes. Une feuille blanche est posée sur la table.",
+      "Tu attends : on dit que les yeux s'habituent au noir.",
+      "Finiras-tu par voir la feuille ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 170],
+      alt: "Une pièce toute noire. Quelque part, une feuille blanche sur une table, qu'on ne distingue pas ; à droite, un œil grand ouvert qui la cherche.",
+      svg: PIECE_NOIRE,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, les yeux finissent par voir dans le noir" },
+        { id: "b", texte: "Non : sans lumière, rien n'entre dans l'œil" },
+        { id: "c", texte: "Oui, le blanc brille un peu tout seul" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les yeux s'habituent à très peu de lumière, mais pas à aucune. Dans le noir complet, aucune lumière ne part de la feuille vers ton œil : tu ne la verras jamais, même au bout d'une heure.",
+        b: "Gagné. Pour voir la feuille, il faut que de la lumière parte d'elle et entre dans ton œil. Or elle ne produit pas de lumière : elle renvoie celle qu'elle reçoit. Sans lampe, elle n'a rien à renvoyer.",
+        c: "Le blanc ne produit aucune lumière : il renvoie bien celle qu'il reçoit, d'où son éclat au soleil. Dans le noir complet, la feuille ne reçoit rien et ne renvoie rien. Tu ne la vois pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Allumer la lampe",
+        figure: {
+          type: "film",
+          vue: [320, 170],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDeLaFeuille),
+          legendes: ["Le noir : rien n'arrive à l'œil", "La lampe produit sa lumière", "La feuille la renvoie partout", "Un peu entre dans l'œil : tu vois"],
+          alt: "D'abord le noir. Puis une lampe s'allume et envoie sa lumière sur la feuille. La feuille la renvoie dans toutes les directions ; un de ces rayons entre dans l'œil.",
+        },
+        texte: "La lampe produit sa lumière : c'est une source primaire. La feuille n'en produit pas ; elle renvoie dans toutes les directions celle qu'elle reçoit : c'est un objet diffusant. Un peu de cette lumière entre dans ton œil, et tu vois la feuille, d'où que tu la regardes.",
+      },
+      {
+        bouton: "Trier sources et objets",
+        figure: {
+          type: "tableau",
+          entetes: ["objet", "sa lumière", "c'est"],
+          lignes: [["le Soleil", "il la produit", "source primaire"], ["une flamme", "elle la produit", "source primaire"], ["la lampe allumée", "elle la produit", "source primaire"], ["la Lune", "elle la renvoie", "objet diffusant"], ["la feuille", "elle la renvoie", "objet diffusant"], ["ta main", "elle la renvoie", "objet diffusant"]],
+          alt: "Un tableau. Le Soleil, une flamme, la lampe allumée produisent leur lumière : sources primaires. La Lune, la feuille, ta main renvoient la lumière reçue : objets diffusants.",
+        },
+        texte: "Une source primaire produit sa lumière : le Soleil, les étoiles, une flamme, une lampe allumée. Tout le reste ne fait que renvoyer la lumière reçue : ce sont des objets diffusants. Presque tout ce que tu vois est diffusant : ce livre, ta main, la Lune.",
+      },
+      {
+        bouton: "Suivre la lumière de la Lune",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "Le Soleil envoie sa lumière sur la Lune ; la Lune la renvoie vers la Terre, où tu la regardes la nuit. Deux flèches : du Soleil à la Lune, de la Lune à toi.",
+          svg: SOLEIL_LUNE_TOI,
+        },
+        texte: "La Lune ne produit aucune lumière : elle renvoie celle du Soleil, comme ta feuille celle de la lampe. Pour que tu la voies, la lumière part du Soleil, rebondit sur la Lune, puis entre dans ton œil. L'œil n'envoie rien : il reçoit.",
+      },
+    ],
+    aRefaire: "Dans une pièce sombre, éclaire avec une lampe de poche une feuille blanche posée près d'un mur clair, puis une feuille de papier de couleur. Regarde le mur : la feuille éclairée l'éclaire à son tour, et la couleur le teinte un peu. Puis éteins la lampe : que vois-tu encore ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Lequel est une source primaire de lumière ?",
+        reponses: [
+          { id: "a", texte: "La Lune" },
+          { id: "b", texte: "Un écran de téléphone allumé" },
+          { id: "c", texte: "Un miroir au soleil" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La Lune brille, mais elle ne produit pas sa lumière : elle renvoie celle du Soleil. C'est un objet diffusant. L'écran allumé, lui, produit sa lumière.",
+          b: "Oui. L'écran allumé produit sa lumière : on le voit dans le noir. Éteint, il ne serait qu'un objet diffusant, comme la Lune ou le miroir.",
+          c: "Le miroir éblouit, mais il ne fait que renvoyer la lumière du Soleil. Mets-le à l'ombre, il ne brille plus. L'écran allumé, lui, produit sa lumière.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Compte les sources primaires : le Soleil, la Lune, une bougie allumée, un miroir, l'étoile Sirius, un écran allumé, la planète Vénus, une feuille blanche.",
+        attendu: 4,
+        tolerance: 0,
+        unite: "sources",
+        reussi: "Oui : le Soleil, la bougie allumée, Sirius et l'écran allumé produisent leur lumière. La Lune, le miroir, Vénus et la feuille ne font que renvoyer celle qu'ils reçoivent.",
+        rate: "Pour chacun, demande-toi : le verrais-tu dans le noir complet, sans rien pour l'éclairer ? Seules les sources primaires restent visibles.",
+        indices: {
+          "5": "Une de trop. Vénus brille fort le soir, mais c'est une planète : elle renvoie la lumière du Soleil, comme la Lune.",
+          "6": "Deux de trop. La Lune et Vénus brillent dans la nuit, mais elles renvoient la lumière du Soleil : objets diffusants.",
+          "3": "Il en manque une. Sirius est une étoile : comme le Soleil, elle produit sa lumière.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On dit que les chats voient dans le noir. Dans une cave sans aucune lumière, le chat verra-t-il la souris ?",
+        reponses: [
+          { id: "a", texte: "Oui : ses yeux voient sans lumière" },
+          { id: "b", texte: "Non : il lui faut un peu de lumière, même très peu" },
+          { id: "c", texte: "Oui : ses yeux brillent et éclairent la souris" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Le chat voit avec bien moins de lumière que toi, mais pas sans lumière : il faut que la souris en renvoie un peu vers son œil. Dans le noir complet, il chasse à l'oreille et aux moustaches.",
+          b: "Oui. L'œil du chat a un miroir au fond, qui lui fait profiter deux fois d'une lumière très faible. Mais sans aucune lumière, la souris n'a rien à renvoyer : il ne la voit pas.",
+          c: "Les yeux du chat brillent dans les phares parce qu'ils renvoient la lumière de la voiture, comme un miroir. Ils ne produisent rien. Dans le noir complet, ils ne brillent pas et n'éclairent rien.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une source primaire", texte: "Un objet qui produit sa propre lumière : le Soleil et les étoiles, une flamme, une lampe ou un écran allumés. On le voit même dans le noir." },
+      { mot: "Un objet diffusant", texte: "Un objet qui renvoie dans toutes les directions la lumière qu'il reçoit : la Lune, les planètes, un livre, ta main. Dans le noir complet, on ne le voit pas." },
+      { mot: "Voir un objet", texte: "Il faut qu'une lumière partie de l'objet, produite ou renvoyée, entre dans l'œil. La lumière va de l'objet à l'œil, jamais de l'œil à l'objet." },
     ],
   },
 };

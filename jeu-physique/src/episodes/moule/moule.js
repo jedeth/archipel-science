@@ -71,6 +71,8 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "geants9", "des12", "compas13",
   // La nuit du 14 décembre 2026 : trois étapes neuves de géométrie de 5e, au bout de « Règle et compas ».
   "compas14", "compas15", "compas16",
+  // La même nuit : trois étapes neuves de physique de 5e, au bout de leur île.
+  "ciel13", "pousser12", "rayon15",
   // 14 décembre 2026 : les étapes des Formes qui manquaient au parcours de 4e.
   "compas7", "compas8", "compas9", "plein7", "plein9",
   // 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, au bout de leur île, pour le

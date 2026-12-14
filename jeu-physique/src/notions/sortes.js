@@ -247,7 +247,7 @@ export const PAR_SORTE = {
     "relativite-du-mouvement", "chute-sans-air", "chute-carre-du-temps", "plan-incline-galilee", // le plan incliné : une expérience fondatrice, rangée en loi, parce que c'est la loi qu'on retient
     "independance-des-mouvements", "trajectoire-parabolique", "chute-resistance-air",
     "mouvement-circulaire", "inertie", "variation-vitesse-force", "deuxieme-loi-newton",
-    "action-reaction", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
+    "action-reaction", "actions-contact-distance", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
     "forces-d-inertie", "moindre-action", "theoreme-noether", "choc-transfert-energie",
     "conservation-energie", "energie-ressort", "formes-conversions-energie",
     // ---- Physique : ondes
@@ -255,7 +255,7 @@ export const PAR_SORTE = {
     "oscillateurs-couples", "son-milieu", "son-vibration", "echo-sonar", "vitesse-du-son",
     "interferences", "diffraction", "effet-doppler", "lames-minces", "ondes-gravitationnelles",
     // ---- Physique : gravitation, fluides
-    "phases-de-la-lune", "saisons", "orbite-chute", "gravitation-universelle", "marees",
+    "phases-de-la-lune", "eclipses", "saisons", "orbite-chute", "gravitation-universelle", "marees",
     "vitesse-lumiere-finie", "orbites-ellipses", "troisieme-loi-kepler", "kepler-demontre",
     "pression-de-l-air", "pression-ecrase", "poussee-d-archimede", "pression-force-surface",
     "pression-profondeur", "transmission-pression", "loi-de-boyle", "pression-altitude",
@@ -273,7 +273,7 @@ export const PAR_SORTE = {
     "theoreme-d-ampere", "force-de-laplace", "loi-de-faraday", "equations-de-maxwell",
     "lumiere-sort-des-equations", "rayonnement-dipole", "diffusion-ciel-bleu",
     // ---- Physique : optique, moderne, signal
-    "lumiere-droite", "reflexion", "refraction", "dispersion-spectre", "synthese-additive",
+    "lumiere-droite", "sources-objets-diffusants", "reflexion", "refraction", "dispersion-spectre", "synthese-additive",
     "loi-de-snell-descartes", "reflexion-totale", "effet-photoelectrique", "dualite-onde-particule",
     "vitesse-lumiere-invariante", "dilatation-du-temps", "simultaneite", "contraction-des-longueurs",
     "energie-relativiste", "paradoxe-des-jumeaux", "relativite-generale-apercu",

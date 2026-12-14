@@ -16,6 +16,7 @@
   Les étapes 9 à 11 sont du lycée : pas de fiche. Et une douzième, du collège (14 décembre 2026,
   pour le parcours de 4e), dans l'atelier de l'optique (ATELIER.md § 3 septies, mode « annees ») :
     ciel12 « Une année de chemin »        : l'année-lumière, une distance.
+    ciel13 « L'ombre de la Lune »         : les éclipses (la nuit du 14 décembre 2026, pour la 5e).
 
   Le fil de l'île : le ciel se comprend avec des objets de tous les jours. Un bâton, une
   balle et une lampe de poche, un ballon et un petit pois. On regarde les ombres et la Lune,
@@ -227,6 +228,49 @@ function regleDuCiel({ curseur = VOYAGE, reglages, objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// ciel13 « L'ombre de la Lune » (la nuit du 14 décembre 2026) : la scène, le tour de la Lune vu de
+// dessus, et la même chose vue de côté. Les tailles et les distances ne sont pas à l'échelle.
+const SCENE_DE_L_ECLIPSE = `<circle class="jaune" cx="22" cy="85" r="56"/>
+      <path class="d" d="M74 62L200 78M74 108L200 92"/>
+      <path class="e" d="M200 77L258 83V87L200 93Z" opacity="0.35"/>
+      <circle class="gris" cx="200" cy="85" r="8"/>
+      <circle class="eau" cx="280" cy="85" r="24"/>
+      <circle class="e" cx="258" cy="85" r="3"/>
+      <text class="petit doux" x="40" y="160" text-anchor="middle">Soleil</text>
+      <text class="petit doux" x="200" y="64" text-anchor="middle">Lune</text>
+      <text class="petit doux" x="280" y="128" text-anchor="middle">Terre</text>
+      <text class="petit" x="228" y="110" text-anchor="middle">son ombre</text>`;
+const TERRE_VUE_DE_DESSUS = [210, 95];
+function imageDeLOrbite(k) {
+  const [tx, ty] = TERRE_VUE_DE_DESSUS;
+  const angle = [180, 90, 0, 270][k] * Math.PI / 180;
+  const lx = Math.round(tx + 62 * Math.cos(angle));
+  const ly = Math.round(ty + 62 * Math.sin(angle));
+  const ombreDeLaLune = k === 0 ? `<path class="e" d="M${lx} ${ly - 8}L${tx - 18} ${ty - 3}V${ty + 3}L${lx} ${ly + 8}Z" opacity="0.4"/>` : "";
+  const ombreDeLaTerre = `<path class="e" d="M${tx} ${ty - 18}L310 ${ty - 9}V${ty + 9}L${tx} ${ty + 18}Z" opacity="0.18"/>`;
+  return `<circle class="jaune" cx="-6" cy="${ty}" r="44"/>
+      <path class="t t-accent" d="M46 60H92M46 95H92M46 130H92M84 54l8 6-8 6M84 89l8 6-8 6M84 124l8 6-8 6"/>
+      <circle class="d" cx="${tx}" cy="${ty}" r="62"/>
+      ${ombreDeLaTerre}
+      <circle class="eau" cx="${tx}" cy="${ty}" r="18"/>
+      ${ombreDeLaLune}
+      <circle class="${k === 2 ? "rouge" : "gris"}" cx="${lx}" cy="${ly}" r="8"/>
+      <text class="petit doux" x="${tx}" y="${ty + 4}" text-anchor="middle">Terre</text>
+      <text class="petit doux" x="30" y="180" text-anchor="middle">Soleil</text>`;
+}
+const L_ORBITE_DE_COTE = `<circle class="jaune" cx="4" cy="85" r="44"/>
+      <path class="d" d="M52 85H310"/>
+      <path class="t" d="M166 39L310 118"/>
+      <path class="d" d="M52 34L186 43M52 54L186 57"/>
+      <path class="e" d="M186 42L290 47V53L186 58Z" opacity="0.3"/>
+      <circle class="gris" cx="186" cy="50" r="8"/>
+      <circle class="eau" cx="250" cy="85" r="18"/>
+      <path class="t t-rouge" d="M282 85A32 32 0 0 1 278 100"/>
+      <text class="petit rouge" x="292" y="104">5°</text>
+      <text class="petit doux" x="186" y="30" text-anchor="middle">Lune</text>
+      <text class="petit doux" x="250" y="124" text-anchor="middle">Terre</text>
+      <text class="petit" x="230" y="146" text-anchor="middle">l'ombre passe au-dessus</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1159,6 +1203,120 @@ export const ETAPES = {
       { mot: "L'année-lumière", texte: "Une distance, pas une durée : le chemin de la lumière en un an, à 300 000 km par seconde, soit 9,46 × 10¹² km." },
       { mot: "Les distances en temps de lumière", texte: "La Lune est à 1,3 seconde-lumière, le Soleil à 8,3 minutes-lumière, Neptune à 4,2 heures-lumière, l'étoile voisine à 4,2 années-lumière. Chaque fois, une distance." },
       { mot: "Changer d'unité", texte: "Des années-lumière aux kilomètres, on multiplie par 9,46 × 10¹² ; des kilomètres aux années-lumière, on divise. Comme des kilomètres aux mètres, avec un nombre plus grand." },
+    ],
+  },
+  ciel13: {
+    accroche: [
+      "Le 12 août 2026, en Espagne, la Lune a caché tout le Soleil : la nuit est tombée d'un coup, avant l'heure, pendant près de deux minutes.",
+      "Pourtant, la Lune est 400 fois moins large que le Soleil.",
+      "Comment peut-elle le cacher tout entier ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 170],
+      alt: "À gauche, le grand Soleil. Au milieu, la petite Lune ; derrière elle, son ombre, un cône étroit qui touche la Terre, à droite, en un petit point noir. Les tailles ne sont pas à l'échelle.",
+      svg: SCENE_DE_L_ECLIPSE,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle est aussi bien plus près de nous" },
+        { id: "b", texte: "La lumière du Soleil se courbe autour d'elle" },
+        { id: "c", texte: "C'est l'ombre de la Terre qui cache le Soleil" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le Soleil est 400 fois plus large que la Lune, mais aussi presque 400 fois plus loin. Vus d'ici, ils paraissent de la même taille : quand la Lune passe juste devant, elle le couvre tout entier.",
+        b: "La lumière file en ligne droite, elle ne contourne pas la Lune. La Lune cache le Soleil parce qu'elle est presque 400 fois plus près de nous : vus d'ici, les deux paraissent de la même taille.",
+        c: "L'ombre de la Terre ne peut pas tomber sur la Terre elle-même. Elle tombe parfois sur la Lune : c'est l'éclipse de Lune. Dans une éclipse de Soleil, c'est la Lune, passée devant, qui le cache.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tourner la Lune",
+        figure: {
+          type: "film",
+          vue: [320, 190],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDeLOrbite),
+          legendes: ["Nouvelle lune : son ombre sur la Terre", "Premier quartier : aucune ombre", "Pleine lune : dans l'ombre de la Terre", "Dernier quartier : aucune ombre"],
+          alt: "Vue de dessus : la Lune fait le tour de la Terre, éclairée par le Soleil à gauche. Entre le Soleil et la Terre, son ombre touche la Terre ; derrière la Terre, elle entre dans son ombre et rougit.",
+        },
+        texte: "La Lune fait le tour de la Terre en un mois. À la nouvelle lune, elle passe entre le Soleil et la Terre : son ombre peut tomber sur nous, c'est l'éclipse de Soleil. À la pleine lune, elle passe derrière la Terre et peut entrer dans son ombre : l'éclipse de Lune.",
+      },
+      {
+        bouton: "Comparer le Soleil et la Lune",
+        figure: {
+          type: "tableau",
+          entetes: ["", "diamètre", "distance"],
+          lignes: [["Soleil", "1 392 000 km", "150 millions de km"], ["Lune", "3 474 km", "384 400 km"], ["Soleil ÷ Lune", "environ 400", "environ 390"]],
+          surligner: [[2, 1], [2, 2]],
+          alt: "Un tableau. Le Soleil : 1 392 000 km de diamètre, à 150 millions de km. La Lune : 3 474 km de diamètre, à 384 400 km. Le Soleil est environ 400 fois plus large et 390 fois plus loin.",
+        },
+        texte: "Le Soleil est environ 400 fois plus large que la Lune, et environ 390 fois plus loin. Les deux rapports sont presque égaux : vus d'ici, le Soleil et la Lune paraissent de la même taille. Ton pouce, tendu devant ton œil, cache bien un immeuble au loin.",
+      },
+      {
+        bouton: "Regarder de côté",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "Vue de côté : la ligne du Soleil à la Terre, et le chemin de la Lune, penché. La Lune, à la nouvelle lune, est au-dessus de la ligne : son ombre passe au-dessus de la Terre. La pente est exagérée.",
+          svg: L_ORBITE_DE_COTE,
+        },
+        texte: "Vu de côté, le chemin de la Lune penche d'environ 5° sur la ligne du Soleil à la Terre (exagéré ici). Le plus souvent, à la nouvelle lune, la Lune passe un peu au-dessus ou au-dessous, et son ombre manque la Terre. D'où deux à cinq éclipses de Soleil par an, pas douze.",
+      },
+    ],
+    aRefaire: "Dans une pièce sombre, une lampe de poche posée sur la table, c'est le Soleil ; une orange, la Terre ; une bille, la Lune. Fais tourner la bille autour de l'orange : quand son ombre tombe-t-elle sur l'orange ? Quand entre-t-elle dans l'ombre de l'orange ? Une vraie éclipse de Soleil, jamais à l'œil nu.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Ce soir, la Lune est pleine. Quelle éclipse peut avoir lieu cette nuit ?",
+        reponses: [
+          { id: "a", texte: "Une éclipse de Soleil" },
+          { id: "b", texte: "Une éclipse de Lune" },
+          { id: "c", texte: "Aucune : une éclipse a toujours lieu de jour" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Une éclipse de Soleil a lieu à la nouvelle lune, quand la Lune passe entre le Soleil et la Terre. Pleine, la Lune est de l'autre côté de la Terre : elle peut entrer dans son ombre. C'est l'éclipse de Lune.",
+          b: "Oui. Pleine, la Lune est derrière la Terre, à l'opposé du Soleil. Si les trois sont bien alignés, elle entre dans l'ombre de la Terre et devient rouge sombre : une éclipse de Lune, visible de toute la nuit.",
+          c: "L'éclipse de Lune a lieu la nuit : la Lune pleine, derrière la Terre, entre dans son ombre. Toute la moitié de la Terre où il fait nuit peut la voir, et elle dure jusqu'à près de deux heures.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "La Lune, large de 3 474 km, cache tout juste le Soleil, 400 fois plus large. Le Soleil est donc 400 fois plus loin que la Lune, qui est à 384 400 km. À combien de millions de km est le Soleil ? Arrondis à l'unité.",
+        attendu: 154,
+        tolerance: 0.5,
+        unite: "millions de km",
+        reussi: "Oui : 384 400 × 400 = 153 760 000 km, environ 154 millions. La vraie distance est 150 millions : le Soleil est 390 fois plus loin, pas tout à fait 400. Le calcul tombe très près.",
+        rate: "400 fois plus loin : multiplie 384 400 km par 400, puis compte les millions de ton résultat.",
+        indices: {
+          "961": "Tu as divisé : 384 400 ÷ 400. Le Soleil est plus loin que la Lune, il faut multiplier.",
+          "153760000": "Juste, en kilomètres. La consigne demande des millions de km : combien de millions ?",
+          "15": "Il manque un zéro. 384 400 × 400 : compte bien les chiffres.",
+          "1538": "Un zéro de trop. 384 400 × 400 fait environ 150 millions, pas 1 500.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une éclipse de Soleil a lieu à la nouvelle lune, et il y a une nouvelle lune chaque mois. Y a-t-il donc une éclipse de Soleil chaque mois ?",
+        reponses: [
+          { id: "a", texte: "Oui, chaque mois, quelque part sur Terre" },
+          { id: "b", texte: "Non : la Lune passe souvent à côté de l'alignement" },
+          { id: "c", texte: "Non : seulement en été, quand le Soleil est haut" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Le chemin de la Lune penche d'environ 5° : à la plupart des nouvelles lunes, elle passe un peu au-dessus ou au-dessous de la ligne Soleil-Terre, et son ombre manque la Terre. Deux à cinq éclipses par an.",
+          b: "Oui. Le chemin de la Lune penche d'environ 5° sur celui de la Terre. Le plus souvent, elle passe au-dessus ou au-dessous de l'alignement ; il faut une nouvelle lune juste sur la ligne : deux à cinq fois par an.",
+          c: "Les saisons n'y sont pour rien : il y a des éclipses en hiver comme en été. Ce qui compte, c'est l'alignement exact. La Lune, sur un chemin penché de 5°, passe le plus souvent un peu à côté.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'éclipse de Soleil", texte: "La Lune passe entre le Soleil et la Terre et le cache. Toujours à la nouvelle lune, et vue seulement d'une bande étroite de la Terre, celle où tombe son ombre." },
+      { mot: "L'éclipse de Lune", texte: "La Lune passe dans l'ombre de la Terre. Toujours à la pleine lune, vue de toute la moitié de la Terre où il fait nuit. La Lune devient rouge sombre." },
+      { mot: "Jamais le Soleil à l'œil nu", texte: "Même presque tout caché, le Soleil brûle la rétine, sans douleur. Seulement avec des lunettes d'éclipse aux normes, ou par un trou d'épingle qui projette son image sur une feuille." },
     ],
   },
 };

@@ -13,9 +13,10 @@
   les formes de l'énergie et ses transferts, les premiers circuits, la lumière en ligne droite et le
   son qui a besoin d'un milieu. La plupart sont du cycle 3, que la 5e reprend pour aller plus loin.
 
-  CE QUE LA CARTE N'A PAS : les éclipses ; les actions de contact et les actions à distance (la 5e
-  en parle sans le mot « force ») ; voir un objet, source primaire ou objet diffusant. Trois notions
-  de 5e sans notion ni étape : à faire naître, comme l'effet de serre pour la 3e.
+  CE QUE LA CARTE N'AVAIT PAS : les éclipses ; les actions de contact et les actions à distance (la
+  5e en parle sans le mot « force ») ; voir un objet, source primaire ou objet diffusant. Les trois
+  notions sont nées la même nuit, avec leurs étapes : ciel13 « L'ombre de la Lune », pousser12
+  « Sans toucher », rayon15 « Voir dans le noir ».
 
   Logique pure : des listes, et c'est tout.
 */
@@ -31,13 +32,13 @@ export const CINQUIEME_PHYSIQUE_CHIMIE = {
     "etats-de-la-matiere", "conservation-masse-etat", "paliers-changement-d-etat",
     "indicateur-colore", "acide-ou-basique", "ph", "facteurs-cinetiques",
     // Mouvement et interactions
-    "phases-de-la-lune", "saisons", "systeme-solaire-echelle",
-    "relativite-du-mouvement", "vitesse-positions",
+    "phases-de-la-lune", "eclipses", "saisons", "systeme-solaire-echelle",
+    "relativite-du-mouvement", "vitesse-positions", "actions-contact-distance",
     // L'énergie, ses transferts et ses conversions
     "formes-conversions-energie", "conduction-convection-rayonnement", "equilibre-thermique",
     "circuit-ferme", "conducteurs-isolants", "serie-derivation",
     // Des signaux pour observer et communiquer
-    "lumiere-droite", "son-milieu",
+    "lumiere-droite", "sources-objets-diffusants", "son-milieu",
   ],
   chapitres: [
     {
@@ -63,15 +64,15 @@ export const CINQUIEME_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "La Terre, la Lune et le Soleil",
-      programme: "Mouvement et interactions : le système Terre-Lune-Soleil, les phases de la Lune, les saisons ; le système solaire et ses distances, l'unité astronomique",
-      etapes: ["ciel2", "ciel3", "ciel4"],
+      programme: "Mouvement et interactions : le système Terre-Lune-Soleil, les phases de la Lune, les éclipses, les saisons ; le système solaire et ses distances, l'unité astronomique",
+      etapes: ["ciel2", "ciel13", "ciel3", "ciel4"],
       histoire: "Vers 270 av. J.-C., Aristarque de Samos mesure l'angle entre le Soleil et la Lune à moitié éclairée : il en déduit que le Soleil est environ vingt fois plus loin que la Lune. C'est environ 400 fois, mais l'idée était juste : le Soleil est immense.",
       refs: ["Tintin, On a marché sur la Lune (la Terre vue de la Lune a, elle aussi, ses phases)"],
     },
     {
-      titre: "Décrire un mouvement",
-      programme: "Mouvement et interactions : caractériser un mouvement, rectiligne ou circulaire, uniforme ou dont la vitesse varie ; la vitesse comme la distance parcourue divisée par la durée",
-      etapes: ["chute1", "chute2"],
+      titre: "Décrire un mouvement, agir sur lui",
+      programme: "Mouvement et interactions : caractériser un mouvement, rectiligne ou circulaire, uniforme ou dont la vitesse varie ; la vitesse comme la distance parcourue divisée par la durée ; les actions de contact et à distance, qui modifient un mouvement",
+      etapes: ["chute1", "chute2", "pousser12"],
       histoire: "En 1632, Galilée enferme, en pensée, un passager dans la cabine d'un navire : poissons, mouches et gouttes s'y comportent pareil, que le bateau soit à quai ou file à vitesse constante. Le mouvement dépend de celui qui le regarde.",
       refs: ["Cars (Flash McQueen sur l'ovale : un mouvement circulaire, à vitesse presque constante)"],
     },
@@ -91,8 +92,8 @@ export const CINQUIEME_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "La lumière et le son se propagent",
-      programme: "Des signaux pour observer et communiquer : la propagation rectiligne de la lumière, le modèle du rayon lumineux ; le son a besoin d'un milieu pour se propager",
-      etapes: ["rayon1", "v4"],
+      programme: "Des signaux pour observer et communiquer : les sources primaires et les objets diffusants, les conditions pour voir un objet ; la propagation rectiligne de la lumière, le modèle du rayon lumineux ; le son a besoin d'un milieu pour se propager",
+      etapes: ["rayon15", "rayon1", "v4"],
       histoire: "Vers 1015, au Caire, Ibn al-Haytham écrit son Livre de l'optique : avec une chambre noire, il montre que la lumière va des objets jusqu'à l'œil, en ligne droite.",
       refs: ["Star Wars (les sabres laser, qui s'arrêtent net à un mètre : une vraie lumière continue tout droit)"],
     },

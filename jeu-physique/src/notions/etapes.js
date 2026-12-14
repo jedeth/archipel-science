@@ -308,6 +308,7 @@ export const ETAPES = {
   pousser9: ["quantite-de-mouvement"],
   pousser10: ["choc-transfert-energie", "energie-mecanique"],
   pousser11: ["energie-de-rotation"],
+  pousser12: ["actions-contact-distance"],   // la nuit du 14 décembre 2026 (la 5e)
 
   // ---- Le ciel
   ciel1: ["tour-de-la-terre", "angle"],
@@ -322,6 +323,7 @@ export const ETAPES = {
   ciel10: ["troisieme-loi-kepler"],
   ciel11: ["peser-un-astre"],
   ciel12: ["annee-lumiere", "vitesse-de-la-lumiere"],
+  ciel13: ["eclipses", "phases-de-la-lune"],   // la nuit du 14 décembre 2026 (la 5e)
 
   // ---- Le poids de l'air
   air1: ["pression-de-l-air"],
@@ -399,6 +401,7 @@ export const ETAPES = {
   rayon12: ["effet-doppler"],
   rayon13: ["lunette-astronomique"],
   rayon14: ["oeil-modele-reduit", "construire-une-image"],
+  rayon15: ["sources-objets-diffusants", "lumiere-droite"],   // la nuit du 14 décembre 2026 (la 5e)
 
   // ---- Le tambour (le son, une île de la seconde, 12 décembre 2026)
   tambour1: ["son-vibration"],

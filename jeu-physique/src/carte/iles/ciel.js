@@ -23,6 +23,8 @@ export const RESUMES = {
   ciel8: "Les lunes de Jupiter passent derrière la planète réglées comme une horloge. Pourtant, vues d'ici, elles prennent du retard quand Jupiter s'éloigne de la Terre, et le rattrapent quand elle se rapproche. Qu'est-ce qui traîne en chemin ?",
   // Étape 12, « Une année de chemin » (collège, 14 décembre 2026)
   ciel12: "Sur l'affiche du club d'astronomie : « Sirius, l'étoile la plus brillante de la nuit, à 8,6 années-lumière ». Ton cousin s'étonne : elle n'a que 8,6 ans ? Que mesure vraiment ce nombre ?",
+  // Étape 13, « L'ombre de la Lune » (collège, la nuit du 14 décembre 2026 : la 5e)
+  ciel13: "En plein jour, la Lune passe devant le Soleil et le cache tout entier : il fait nuit deux minutes. Comment une si petite Lune peut-elle cacher un si grand Soleil ? Et pourquoi pas à chaque nouvelle lune ?",
 };
 
 export const PICTOS = {
@@ -44,4 +46,6 @@ export const PICTOS = {
   ciel8: '<circle class="c" cx="18" cy="8" r="4.5"/><path class="t" d="M13.5 8a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z"/><circle class="e" cx="13" cy="5" r="1.3"/><path class="t" d="M13 7L4 19"/><circle class="p" cx="4" cy="19.5" r="2.5"/>',
   // La Terre, une règle graduée, une étoile au bout.
   ciel12: '<path class="t" d="M2 16h20"/><path class="t" d="M7 14v4M12 14v4M17 14v4"/><circle class="p" cx="4" cy="9" r="2.5"/><path class="t" d="M8 9h7"/><path class="e" d="M19 4l1 2.5l2.5 1l-2.5 1l-1 2.5l-1-2.5l-2.5-1l2.5-1Z"/>',
+  // Le Soleil, la Lune devant lui, et son ombre.
+  ciel13: '<circle class="c" cx="6" cy="12" r="5"/><circle class="e" cx="14" cy="12" r="2.5"/><path class="p" d="M15.5 10L22 11.3V12.7L15.5 14Z"/>',
 };

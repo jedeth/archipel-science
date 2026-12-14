@@ -13,6 +13,8 @@
     pousser6 « Ça frotte »                     : reconnaître les frottements ;
     pousser8 « La corde et les poulies »       : comprendre ce qu'une machine échange ;
     pousser10 « La petite balle qui s'envole » : suivre l'énergie dans un choc.
+  Et une étape de la 5e, la nuit du 14 décembre 2026, en dessins (pas d'atelier) :
+    pousser12 « Sans toucher »                 : distinguer une action de contact d'une action à distance.
   Toutes se jouent sur la même patinoire (patinoire()), sauf les poulies, qui pendent d'un
   plafond (poulies()).
 
@@ -147,6 +149,37 @@ function poulies({ mobile, cibles = [], objectif, alt }) {
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
+
+// pousser12 « Sans toucher » (la nuit du 14 décembre 2026) : la table, le trombone et l'aimant ;
+// la bille qu'un aimant dévie ; le saut, où seule la Terre agit.
+const LA_TABLE_ET_L_AIMANT = `<rect class="gris" x="30" y="70" width="260" height="12" rx="2"/>
+      <path class="t epais" d="M48 82V160M272 82V160"/>
+      <path class="t" d="M150 58H176A6 6 0 0 1 176 70H152M154 62H174"/>
+      <rect class="rouge" x="142" y="83" width="42" height="18" rx="3"/>
+      <path class="t" d="M184 92H202"/>
+      <path class="t t-bleu" d="M196 50H236M228 44l8 6-8 6M206 110H246M238 104l8 6-8 6"/>
+      <text class="petit" x="163" y="44" text-anchor="middle">le trombone</text>
+      <text class="petit" x="122" y="124" text-anchor="middle">l'aimant, sous la table</text>
+      <text class="petit doux" x="90" y="64" text-anchor="middle">le bois</text>`;
+const CHEMIN_DE_LA_BILLE = [[40, 50], [112, 50], [178, 64], [214, 104]];
+function imageDeLaBille(k) {
+  const [x, y] = CHEMIN_DE_LA_BILLE[k];
+  const deja = CHEMIN_DE_LA_BILLE.slice(0, k + 1).map(([a, b], i) => `${i ? "L" : "M"}${a} ${b}`).join("");
+  return `<path class="d" d="M20 50H300"/>
+      ${k ? `<path class="t t-bleu" d="${deja}"/>` : ""}
+      <rect class="rouge" x="204" y="124" width="36" height="18" rx="3"/>
+      <circle class="gris" cx="${x}" cy="${y}" r="8"/>
+      <text class="petit" x="222" y="158" text-anchor="middle">l'aimant</text>
+      <text class="petit doux" x="40" y="30" text-anchor="middle">bille d'acier</text>`;
+}
+const LE_SAUT = `<path class="t" d="M40 150H280"/>
+      <ellipse class="gris" cx="160" cy="150" rx="18" ry="3"/>
+      <circle class="c" cx="160" cy="34" r="10"/>
+      <path class="t" d="M160 44V80M160 54L144 42M160 54L176 42M160 80L150 102M160 80L170 102"/>
+      <path class="t t-rouge epais" d="M196 50V104M188 94l8 10 8-10"/>
+      <text class="petit rouge" x="208" y="74">la Terre,</text>
+      <text class="petit rouge" x="208" y="90">à distance</text>
+      <text class="petit doux" x="160" y="138" text-anchor="middle">plus rien ne te touche</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1003,6 +1036,120 @@ export const ETAPES = {
       { mot: "L'énergie de mouvement", texte: "½ × masse × vitesse², en joules. Elle passe d'un corps à l'autre dans un choc." },
       { mot: "La légère repart vite", texte: "À énergie égale, une masse plus petite va plus vite : la balle de tennis s'envole, le ballon s'arrête presque." },
       { mot: "Rien n'apparaît", texte: "L'énergie ne se crée pas au rebond : ce que la balle gagne, le ballon l'a perdu. Balle de tennis cherche ballon de basket pour voyage en hauteur. Le ballon ne se plaint pas." },
+    ],
+  },
+  pousser12: {
+    accroche: [
+      "Un trombone est posé sur une table. Sous la table, tu fais glisser un aimant : le trombone le suit.",
+      "Le bois les sépare : l'aimant ne touche pas le trombone.",
+      "Comment peut-il agir sur lui ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 170],
+      alt: "Une table vue de côté. Dessus, un trombone ; dessous, contre le bois, un aimant rouge. L'aimant glisse vers la droite, et le trombone, au-dessus, glisse avec lui.",
+      svg: LA_TABLE_ET_L_AIMANT,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il agit à distance, à travers le bois" },
+        { id: "b", texte: "Il fait vibrer le bois, qui pousse le trombone" },
+        { id: "c", texte: "Il pousse l'air, qui pousse le trombone" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. L'aimant agit sur le trombone sans le toucher : une action à distance. Le bois ne l'arrête pas, une feuille ou ta main non plus. La Terre fait pareil avec une pomme qui tombe.",
+        b: "Le bois ne bouge pas : pose ta main dessus, rien ne vibre. L'aimant agit sur le trombone sans le toucher, à travers le bois : une action à distance, comme la Terre sur une pomme qui tombe.",
+        c: "Fais l'essai sans air, dans une boîte vidée : le trombone suivrait encore. L'aimant agit sur lui sans le toucher, à distance. L'air n'y est pour rien.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Trier les actions",
+        figure: {
+          type: "tableau",
+          entetes: ["ce qui se passe", "qui agit", "comment"],
+          lignes: [["le ballon part", "le pied", "contact"], ["la voile se gonfle", "le vent", "contact"], ["la pomme tombe", "la Terre", "à distance"], ["le trombone suit", "l'aimant", "à distance"], ["les cheveux se lèvent", "le ballon frotté", "à distance"]],
+          surligner: [[2, 2], [3, 2], [4, 2]],
+          alt: "Un tableau de cinq actions. Le pied sur le ballon et le vent sur la voile : par contact. La Terre sur la pomme, l'aimant sur le trombone, le ballon frotté sur les cheveux : à distance.",
+        },
+        texte: "Pour chaque action, cherche qui agit, et s'il touche. Le pied touche le ballon, le vent touche la voile : ce sont des actions de contact. La Terre, l'aimant, le ballon frotté agissent sans toucher : des actions à distance.",
+      },
+      {
+        bouton: "Faire passer la bille",
+        figure: {
+          type: "film",
+          vue: [320, 170],
+          duree: 5000,
+          images: [0, 1, 2, 3].map(imageDeLaBille),
+          legendes: ["La bille roule tout droit", "Elle passe près de l'aimant", "Sa direction change", "Sans que rien ne la touche"],
+          alt: "Une bille d'acier roule en ligne droite. Elle passe près d'un aimant posé à côté de son chemin : sa trajectoire se courbe vers l'aimant, sans qu'il la touche.",
+        },
+        texte: "La bille d'acier roulait tout droit. Près de l'aimant, sa direction change, sans contact. Une action, de contact ou à distance, peut mettre un objet en mouvement, changer sa vitesse ou sa direction, ou le déformer.",
+      },
+      {
+        bouton: "Chercher qui agit pendant un saut",
+        figure: {
+          type: "dessin",
+          vue: [320, 170],
+          alt: "Un enfant en plein saut, les pieds au-dessus du sol. Une flèche rouge vers le bas : la Terre, qui agit à distance. Rien d'autre ne le touche.",
+          svg: LE_SAUT,
+        },
+        texte: "Au départ du saut, le sol te pousse : une action de contact. En l'air, plus rien ne te touche, à part l'air. Pourtant tu redescends : la Terre agit sur toi à distance. Elle attire tout ce qui a une masse, d'ici jusqu'à la Lune.",
+      },
+    ],
+    aRefaire: "Pose un trombone sur un gros livre et passe dessous deux aimants de tableau collés : le trombone suit-il ? Frotte un ballon de baudruche sur un pull en laine, puis approche-le de tes cheveux sans les toucher. Pour chaque action, dis qui agit, et s'il touche.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Le vent gonfle la voile d'un bateau. Quelle sorte d'action ?",
+        reponses: [
+          { id: "a", texte: "Une action de contact : l'air touche la voile" },
+          { id: "b", texte: "Une action à distance : on ne voit pas le vent" },
+          { id: "c", texte: "Ce n'est pas une action" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. L'air est invisible, mais il est là : il vient frapper la voile, il la touche. C'est une action de contact, comme ta main qui pousse une porte.",
+          b: "Invisible ne veut pas dire à distance. L'air est fait de matière qui vient frapper la voile : il la touche. C'est une action de contact.",
+          c: "La voile se gonfle, le bateau avance : quelque chose agit. C'est l'air, qui touche la voile en la frappant : une action de contact.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Compte les actions à distance : le pied sur le ballon, la Terre sur la pomme, la main sur la porte, l'aimant sur le clou, le ballon frotté qui lève les cheveux de loin, la raquette sur la balle, la Terre sur la Lune.",
+        attendu: 4,
+        tolerance: 0,
+        unite: "actions",
+        reussi: "Oui : la Terre sur la pomme, l'aimant sur le clou, le ballon frotté sur les cheveux, la Terre sur la Lune. Le pied, la main et la raquette touchent : actions de contact.",
+        rate: "Pour chacune, demande-toi : celui qui agit touche-t-il l'objet ? Le pied, la main, la raquette touchent ; les autres non.",
+        indices: {
+          "3": "Il en manque une. La Terre agit deux fois à distance dans la liste : sur la pomme, et sur la Lune.",
+          "2": "Il en manque deux. Le ballon frotté lève les cheveux de loin, et la Terre retient la Lune sans la toucher.",
+          "7": "Toutes ne sont pas à distance : le pied, la main et la raquette touchent ce qu'ils poussent.",
+          "5": "Une de trop. Le pied, la main et la raquette touchent : ce sont trois actions de contact.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un livre est posé sur la table. Il ne bouge pas. Qui agit sur lui ?",
+        reponses: [
+          { id: "a", texte: "Personne : il ne bouge pas" },
+          { id: "b", texte: "La Terre, à distance, et la table, par contact" },
+          { id: "c", texte: "La table seulement, par contact" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège : immobile ne veut pas dire que rien n'agit. La Terre l'attire vers le bas, à distance ; la table le retient vers le haut, par contact. Les deux actions s'équilibrent.",
+          b: "Oui. La Terre attire le livre, à distance ; la table le retient, par contact. Les deux se compensent : il ne bouge pas. Retire la table, il tombe.",
+          c: "La table le retient, oui, par contact. Mais si elle seule agissait, elle le pousserait vers le haut ! La Terre l'attire aussi, à distance : les deux actions s'équilibrent.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une action de contact", texte: "Celui qui agit touche l'objet : le pied sur le ballon, la main sur la porte, l'air sur la voile, la table sous le livre." },
+      { mot: "Une action à distance", texte: "Celui qui agit ne touche pas l'objet : la Terre sur tout ce qui a une masse, l'aimant sur le fer, un objet frotté sur des cheveux ou des bouts de papier." },
+      { mot: "Ce que fait une action", texte: "Elle peut mettre un objet en mouvement, l'arrêter, changer sa vitesse ou sa direction, le déformer. Ou en retenir un autre, comme la table le livre." },
     ],
   },
 };

@@ -26,6 +26,8 @@ export const PHYSIQUE = [
   ["poids-masse", "Le poids et la masse, sur Terre et sur la Lune", "forces", "C4", ["proportionnalite"]],
   ["deuxieme-loi-newton", "La deuxième loi de Newton : plus lourd, plus dur à lancer", "forces", "Tle", ["acceleration", "force-vecteur"]],
   ["action-reaction", "L'action et la réaction : le skate et le mur", "forces", "C4", ["force-vecteur"]],
+  ["actions-contact-distance", "Agir en touchant, agir sans toucher : actions de contact et à distance", "forces", "C4"],
+  //   objet · cycle 4, 5e : sans le mot « force », que la 4e apporte. Ajoutée avec pousser12.
   ["frottements", "Les frottements", "forces", "C4", ["force-vecteur"]],
   ["levier", "Le levier : soulever le monde", "forces", "C3", ["proportionnalite"]],
   ["travail-force", "Le travail : gagner en force, perdre en distance", "forces", "1re", ["levier", "energie-mecanique"]],
@@ -85,6 +87,8 @@ export const PHYSIQUE = [
   // ---- La gravitation et l'astronomie
   ["tour-de-la-terre", "Mesurer le tour de la Terre avec l'ombre d'un bâton", "gravitation", "C3", ["angle", "proportionnalite"]],
   ["phases-de-la-lune", "Les phases de la Lune", "gravitation", "C3"],
+  ["eclipses", "Les éclipses : l'ombre de la Lune, l'ombre de la Terre", "gravitation", "C4", ["phases-de-la-lune", "lumiere-droite"]],
+  //   objet · cycle 4, 5e (outil de Bordeaux, 2020). Ajoutée la nuit du 14/12/2026 avec son étape (ciel13).
   ["saisons", "Les saisons : la Terre penchée", "gravitation", "C3"],
   ["systeme-solaire-echelle", "Le système solaire à l'échelle : le petit pois et le ballon", "gravitation", "C3", ["echelle", "ordres-de-grandeur"]],
   ["orbite-chute", "Une orbite est une chute qui rate le sol : le canon sur la montagne", "gravitation", "C4", ["independance-des-mouvements"]],
@@ -186,6 +190,8 @@ export const PHYSIQUE = [
 
   // ---- L'optique
   ["lumiere-droite", "La lumière va en ligne droite : le théâtre d'ombres", "optique", "C3"],
+  ["sources-objets-diffusants", "Voir un objet : source primaire ou objet diffusant", "optique", "C4", ["lumiere-droite"]],
+  //   objet · cycle 4, 5e : les conditions de visibilité. Ajoutée avec rayon15.
   ["reflexion", "La réflexion : le billard", "optique", "C3", ["lumiere-droite", "angle"]],
   ["refraction", "La réfraction : la paille cassée", "optique", "C3", ["lumiere-droite"]],
   ["dispersion-spectre", "La dispersion et le spectre : sept couleurs dans le blanc", "optique", "C3", ["refraction"]],

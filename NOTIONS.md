@@ -159,6 +159,12 @@ Note de la même nuit : l'audit du parcours de 5e trouve trois notions de géom�
 carte n'avait pas. Trois notions neuves en maths, `parallelogramme`, `angles-paralleles` et `hauteurs-triangle` (C4,
 géométrie), et leurs étapes, `compas14` à `compas16`, au bout de « Règle et compas ». La carte compte **953 notions**.
 
+Note de la même nuit : le même audit, en physique-chimie, trouve trois notions de la colonne « 5e » de l'outil de
+Bordeaux que la carte n'avait pas. Trois notions neuves en physique (C4) : `eclipses` (gravitation),
+`actions-contact-distance` (forces : la 5e en parle sans le mot « force », que la 4e apporte) et
+`sources-objets-diffusants` (optique). Leurs étapes : `ciel13` « L'ombre de la Lune », `pousser12` « Sans toucher »
+et `rayon15` « Voir dans le noir », chacune au bout de son île. La carte compte **956 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

@@ -18,6 +18,8 @@ export const RESUMES = {
   rayon11: "Étale la lumière d'une étoile : dans son arc-en-ciel, il manque de fines raies noires, toujours aux mêmes endroits. Que racontent-elles sur l'étoile ? Compare ce code-barres à ceux des lampes du laboratoire.",
   // Étape 14, « L'œil, un appareil photo » (la seconde, 12 décembre 2026 ; jouable le 14)
   rayon14: "Dans l'œil, une lentille, un diaphragme, un écran : le cristallin, la pupille, la rétine. L'image d'un arbre s'y forme à l'envers, comme sur le banc d'optique. L'arbre s'approche, et l'écran ne recule pas : que fait le cristallin pour garder l'image nette ?",
+  // Étape 15, « Voir dans le noir » (collège, la nuit du 14 décembre 2026 : la 5e)
+  rayon15: "Dans une pièce sans fenêtre, toutes lumières éteintes, tu attends que tes yeux s'habituent. Verras-tu enfin la feuille blanche posée sur la table ? Que faut-il pour voir un objet, une lampe ou la Lune ?",
 };
 
 export const PICTOS = {
@@ -45,4 +47,6 @@ export const PICTOS = {
   rayon11: '<rect class="p" x="2" y="7" width="20" height="10"/><path class="t" d="M6 7v10M9 7v10M15 7v10M19 7v10"/>',
   // Un œil : le blanc, l'iris, la pupille.
   rayon14: '<path class="c" d="M2 12c4-6 16-6 20 0-4 6-16 6-20 0Z"/><circle class="p" cx="12" cy="12" r="3.5"/><circle class="e" cx="12" cy="12" r="1.5"/>',
+  // Une lampe, un rayon qui touche un livre, et l'œil.
+  rayon15: '<circle class="p" cx="5" cy="5" r="3"/><path class="t" d="M7 7l5 9 5-6"/><rect class="c" x="8" y="16" width="8" height="5"/><path class="e" d="M16 7q3.5-3 7 0q-3.5 3-7 0Z"/>',
 };

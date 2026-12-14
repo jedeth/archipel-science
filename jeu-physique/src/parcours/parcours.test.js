@@ -284,13 +284,13 @@ describe("les parcours de 5e (14 décembre 2026, la nuit)", () => {
     expect(disciplinesDuParcours(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(CINQUIEME_PHYSIQUE_CHIMIE.chapitres).toHaveLength(8);
     const etapes = etapesDuParcours(CINQUIEME_PHYSIQUE_CHIMIE);
-    expect(etapes).toHaveLength(25);
-    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(9);
+    expect(etapes).toHaveLength(28);   // 28 avec ciel13, pousser12 et rayon15 (la nuit du 14 décembre 2026)
+    expect(new Set(etapes.map(ileDeLEtape)).size).toBe(10);   // et « Pousser, tirer » entre
     expect(notionsNonCouvertes(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     expect(trousDuParcours(CINQUIEME_PHYSIQUE_CHIMIE)).toEqual([]);
     for (const etape of etapes) expect(["C3", "C4"], etape).toContain(classeDeLEtape(etape));
     for (const etape of etapes) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
-    expect(notionsPromises(CINQUIEME_PHYSIQUE_CHIMIE)).toHaveLength(25);
+    expect(notionsPromises(CINQUIEME_PHYSIQUE_CHIMIE)).toHaveLength(28);   // 28 avec eclipses, actions-contact-distance, sources-objets-diffusants
     for (const n of notionsPromises(CINQUIEME_PHYSIQUE_CHIMIE)) expect(["C3", "C4"], n.cle).toContain(n.cycle);
   });
 
