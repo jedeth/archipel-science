@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme (pas encore commencée)
+**Statut :** audit réalisé ; route A décidée par Jérôme ; sa conception proposée le 15/12, à valider (rien n'est codé)
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -108,4 +108,13 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
 
 - Quand Jérôme donne le feu vert : une conception de la route A, validée avant le code, comme pour
   les tranches E1 à E4.
+- **Fait le 15/12**, sur « écris la conception de la route A » :
+  `olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`. Ce que verra
+  l'enfant, puis six décisions proposées à Jérôme : D1, le jeu seul (pas les exercices ni la page du
+  parent) ; D2, la copie seulement sur un appareil rattaché à un enfant ; D3, hors ligne, le jeu
+  installé s'ouvre sans mot de passe, une exception à la règle d'une heure ; D4, la mise à jour au
+  prochain lancement ; D5, une copie d'un bloc (environ 10 Mo, puis 1 à 2 Mo par mise à jour), et
+  l'état affiché ; D6, le nom « Archipel-science » et une icône. Le service worker est écrit à la
+  main (Workbox écarté). Le seul changement du serveur : le manifeste et les icônes servis sans
+  connexion. Quatre tranches proposées, H1 à H4.
 - Cette entrée part avec la tranche suivante (branche locale `apres-le-15-12`).
