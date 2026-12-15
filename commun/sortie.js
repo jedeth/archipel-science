@@ -18,14 +18,14 @@ export const DELAI_DE_LA_SORTIE_MS = 2000;
 export const PAS_DE_RESEAU = "Pas de réseau pour l'instant.";
 
 /**
- * Le serveur répond-il ?
+ * Le statut de la réponse du serveur à `GET /api/compte`.
  * Reçoit : { chercher (fetch), delaiMs }.
- * Renvoie : une promesse de true si le serveur a répondu (même « personne n'est connecté », 401) ;
- *           false sans réseau, sans réponse à temps, ou sur une panne du relais (500 et plus : ce
- *           que rend le relais quand l'appli redémarre ; le service worker la tient aussi pour une
- *           absence de réseau).
+ * Renvoie : une promesse du statut (200 : une session ; 401 : personne n'est connecté, la session
+ *           est éteinte ; 0 : une redirection) ; null sans réseau, sans réponse à temps, ou sur une
+ *           panne du relais (500 et plus : ce que rend le relais quand l'appli redémarre ; le
+ *           service worker la tient aussi pour une absence de réseau).
  */
-export async function leServeurRepond({ chercher = globalThis.fetch, delaiMs = DELAI_DE_LA_SORTIE_MS } = {}) {
+export async function statutDuServeur({ chercher = globalThis.fetch, delaiMs = DELAI_DE_LA_SORTIE_MS } = {}) {
   const arret = new AbortController();
   let minuteur;
   const trop = new Promise((resoudre) => {
@@ -39,10 +39,20 @@ export async function leServeurRepond({ chercher = globalThis.fetch, delaiMs = D
       chercher('/api/compte', { cache: 'no-store', redirect: 'manual', signal: arret.signal }),
       trop,
     ]);
-    return reponse !== null && typeof reponse.status === 'number' && reponse.status < 500;
+    return reponse !== null && typeof reponse.status === 'number' && reponse.status < 500 ? reponse.status : null;
   } catch {
-    return false;
+    return null;
   } finally {
     clearTimeout(minuteur);
   }
+}
+
+/**
+ * Le serveur répond-il ?
+ * Reçoit : { chercher (fetch), delaiMs }.
+ * Renvoie : une promesse de true si le serveur a répondu (même « personne n'est connecté », 401) ;
+ *           false sinon (voir statutDuServeur).
+ */
+export async function leServeurRepond(options = {}) {
+  return (await statutDuServeur(options)) !== null;
 }

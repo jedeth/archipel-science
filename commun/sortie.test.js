@@ -2,7 +2,7 @@
 // (la connexion, la déconnexion), on vérifie que le serveur répond (route A, tranche H3, § 5.9).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { leServeurRepond, PAS_DE_RESEAU, DELAI_DE_LA_SORTIE_MS } from './sortie.js';
+import { leServeurRepond, statutDuServeur, PAS_DE_RESEAU, DELAI_DE_LA_SORTIE_MS } from './sortie.js';
 
 const repondre = (status) => async () => ({ status, ok: status >= 200 && status < 300 });
 
@@ -41,4 +41,11 @@ test('la demande : /api/compte, sans cache ni redirection suivie, et le délai p
 
 test('la phrase', () => {
   assert.equal(PAS_DE_RESEAU, 'Pas de réseau pour l’instant.'.replace('’', "'"));
+});
+
+test('statutDuServeur rend le statut de sa réponse (401 : la session est éteinte), ou null sans réponse utile', async () => {
+  for (const status of [200, 401, 0]) assert.equal(await statutDuServeur({ chercher: repondre(status) }), status, String(status));
+  assert.equal(await statutDuServeur({ chercher: repondre(502) }), null);
+  assert.equal(await statutDuServeur({ chercher: async () => { throw new TypeError('Failed to fetch'); } }), null);
+  assert.equal(await statutDuServeur({ chercher: () => new Promise(() => {}), delaiMs: 30 }), null);
 });

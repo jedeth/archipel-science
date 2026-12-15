@@ -155,3 +155,9 @@ test('hors ligne, sur un appareil non rattaché : le dernier compte vu, comme av
   assert.equal(compteHorsLigne(carnet()), null);
   assert.equal(compteHorsLigne({ getItem: () => { throw new Error('SecurityError'); } }), null);
 });
+
+test('hors ligne : un dernier compte abîmé n’est pas pris (relecture de H3)', () => {
+  for (const abime of ['', '../admin', 'Saul Martin', 'x'.repeat(33), '<b>']) {
+    assert.equal(compteHorsLigne(carnet({ 'algebre.dernierCompte': abime })), null, abime);
+  }
+});

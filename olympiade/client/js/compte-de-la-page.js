@@ -25,7 +25,7 @@
 // Ce module ne touche ni à l'écran ni au stockage : il reçoit `fetch`, la page
 // et les gestes à faire, pour que les tests le fassent tourner en Node.
 
-import { proprietaireDeLAppareil } from '../../../commun/appareil.js';
+import { proprietaireDeLAppareil, aLaFormeDUnCompte } from '../../../commun/appareil.js';
 
 /** Le nom de l'en-tête où la page dit pour quel compte elle enregistre. Le serveur lit le même. */
 export const ENTETE_DU_COMPTE = 'X-Progression-Compte';
@@ -104,7 +104,9 @@ export function compteHorsLigne(carnet = globalThis.localStorage) {
   const proprietaire = proprietaireDeLAppareil(carnet);
   if (proprietaire !== null) return proprietaire;
   try {
-    return carnet?.getItem(CLE_DU_DERNIER_COMPTE) ?? null;
+    // Une valeur abîmée deviendrait l'identifiant et l'en-tête de la page : on ne la prend pas.
+    const lu = carnet?.getItem(CLE_DU_DERNIER_COMPTE);
+    return aLaFormeDUnCompte(lu) ? lu : null;
   } catch {
     return null;
   }

@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône B choisie par Jérôme (elle entre avec H2) ; H3 avant H2, décidé par Jérôme
+**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône B choisie par Jérôme (elle entre avec H2) ; H3 avant H2, décidé par Jérôme ; **H3 réalisée le 15/12 sur la branche locale `hors-ligne-h3`, relue et corrigée le même jour, ni poussée ni en ligne**
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -177,3 +177,22 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
     que Jérôme demande la mise en ligne ; la recommandation reste de mettre H1 et H3 en ligne
     ensemble.
   - H3 commence le même jour, sur la branche locale `hors-ligne-h3`, au-dessus de `hors-ligne-h1`.
+- **Le 15/12, H3 est faite** (registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h3-registre-execution.md`) :
+  rien ne se perd sans réseau. « Ma séance » se joue sans réseau au nom de l'enfant (celui connu pendant
+  la visite, sinon le propriétaire de l'appareil) et ses réponses partent toutes seules au retour du
+  réseau ; la page des exercices s'ouvre au nom du propriétaire, retient la classe, et, la session
+  éteinte, dit « Ta session est terminée » avec « Me connecter » au lieu de partir au milieu d'un
+  exercice ; le jeu a « Me connecter » et relance le dépôt au retour du réseau ; les sorties vérifient
+  le réseau ; la nouvelle version est annoncée. Banc 57 sur 57.
+  - **Trouvé au banc, et décidé par Claude Code** (une précision de la conception, pas un choix de
+    Jérôme) : les exercices faits sans réseau partent avant les réponses de « Ma séance ». **Pourquoi** :
+    dans l'autre ordre, la page des exercices perdait le nom de l'application, celui de la créature et
+    les défis faits sans réseau.
+  - **La relecture** (un relecteur neuf) a trouvé quatre défauts, tous des réponses perdues ou rangées
+    chez un autre enfant : « Se déconnecter », la session éteinte, effaçait la copie ; une seule marque
+    d'attente pour tout l'appareil ; la séance de Saül rangée chez Côme quand le réseau tombait.
+    Tous corrigés le même jour (une marque par compte ; le compte connu pendant la visite avant le
+    propriétaire ; « Se déconnecter » n'efface jamais ce qui attend).
+  - **À décider par Jérôme** : le bouton « Ouvrir la nouvelle version » de D4 n'est pas fait (il
+    mêlerait deux versions si une autre page est ouverte) ; proposé : s'en passer, ou le faire en H2.
+  - Recommandé : essayer H1 et H3 par le tunnel, puis les mettre en ligne ensemble.

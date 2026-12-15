@@ -37,7 +37,7 @@ import { lireLaPorte } from './porte.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 import { COMPTE_INCONNU, CLE_DU_DERNIER_COMPTE, surveillerLeCompte, compteHorsLigne } from './compte-de-la-page.js';
 import { retenirLaClasse, classeRetenue } from '../../../commun/appareil.js';
-import { leServeurRepond, PAS_DE_RESEAU } from '../../../commun/sortie.js';
+import { leServeurRepond, statutDuServeur, PAS_DE_RESEAU } from '../../../commun/sortie.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -817,13 +817,23 @@ function brancherReglages() {
     }
   });
   $('deconnexion').addEventListener('click', async () => {
-    // Sans réseau, on ne peut pas se déconnecter, et il ne faut surtout pas effacer la copie
-    // locale : elle porte ce qui a été fait sans réseau (route A, H3).
-    if (!(await leServeurRepond())) {
+    // Route A, H3. Sans réseau, on ne peut pas se déconnecter, et il ne faut surtout pas effacer
+    // la copie locale : elle porte ce qui a été fait sans réseau.
+    const statut = await statutDuServeur();
+    if (statut === null) {
       alert(PAS_DE_RESEAU);
       return;
     }
-    stockage.oublierLocal(); // la copie locale ne doit pas rester pour le compte suivant
+    // La session est déjà éteinte (relecture de H3) : rien à déconnecter, et la copie locale
+    // attend sans doute d'être envoyée. On va à la connexion, qui ramène ici ; rien n'est effacé.
+    if (statut === 401) {
+      location.href = '/connexion?suite=/exercices';
+      return;
+    }
+    // Ce qui attend part d'abord ; ce qui n'a pas pu partir reste sur l'appareil, sous la clé de
+    // ce compte (il partira à sa prochaine connexion). Le reste ne doit pas rester pour le compte suivant.
+    await stockage.renvoyerSiAttente().catch(() => {});
+    if (!stockage.oublierLocal()) alert('Tes réponses n’ont pas encore pu partir : elles restent sur cet appareil, et partiront à ta prochaine connexion.');
     oublierLaNoteDuJeu(); // ni les étapes dorées que le jeu de sciences a notées pour ce compte
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
@@ -845,6 +855,11 @@ function allerConnexion() {
  */
 function sessionTerminee() {
   $('session-terminee').hidden = false;
+}
+
+/** Un envoi est de nouveau accepté (une connexion faite dans un autre onglet) : le bandeau s'en va. */
+function sessionRetrouvee() {
+  $('session-terminee').hidden = true;
 }
 
 async function meConnecter() {
@@ -887,9 +902,16 @@ async function demarrer() {
     etat.classe = classeRetenue(localStorage, identifiant);
   }
   $('me-connecter').addEventListener('click', meConnecter);
+  // Le lien vers la page du parent (un parent connecté en ligne) : sans réseau, la page du parent
+  // n'est pas dans la copie ; on le dit au lieu d'ouvrir une page d'erreur (route A, H3, § 5.9).
+  $('lien-parent').addEventListener('click', async (evenement) => {
+    evenement.preventDefault();
+    if (await leServeurRepond()) location.href = '/parent';
+    else alert(PAS_DE_RESEAU);
+  });
   $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
   etat.identifiant = identifiant ?? COMPTE_INCONNU;
-  stockage = creerStockage({ identifiant: etat.identifiant, surDeconnexion: sessionTerminee, surAutreCompte: repartirSurLeCompteConnecte });
+  stockage = creerStockage({ identifiant: etat.identifiant, surDeconnexion: sessionTerminee, surAutreCompte: repartirSurLeCompteConnecte, surEnvoiReussi: sessionRetrouvee });
   // L'aperçu (« /?apercu=come », depuis la page parent) : le parent voit l'écran
   // de l'enfant avec SA progression, et rien ne s'enregistre nulle part. Le
   // serveur ne sert la progression d'un élève qu'au parent : pour un élève, ce

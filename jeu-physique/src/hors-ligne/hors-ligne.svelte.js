@@ -20,7 +20,7 @@
   testé. Cette partie-ci est vérifiée au banc, dans un vrai navigateur (essais/hors_ligne.py).
 */
 import { adresseDeRetour } from "../lib/retour.js";
-import { doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion } from "./regles.js";
+import { doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, suivreLesNouvellesVersions } from "./regles.js";
 
 const PREFIXE = "archipel-copie-";
 const retour = adresseDeRetour(window.location.search);
@@ -45,11 +45,7 @@ let suivie = null;
 function suivreLaNouvelle(inscription) {
   if (!inscription || suivie === inscription) return;
   suivie = inscription;
-  const voir = () => { nouvelle = inscription.waiting !== null && navigator.serviceWorker.controller !== null; };
-  voir();
-  inscription.addEventListener("updatefound", () => {
-    inscription.installing?.addEventListener("statechange", voir);
-  });
+  suivreLesNouvellesVersions(inscription, () => navigator.serviceWorker.controller !== null, (oui) => { nouvelle = oui; });
 }
 
 // Le canal où le service worker annonce sa préparation (hors-ligne/sw.js, annoncer).

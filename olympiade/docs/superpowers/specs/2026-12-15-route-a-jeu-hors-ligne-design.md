@@ -45,6 +45,12 @@ réseau, joue, et ce qu'il a fait rejoint son compte la prochaine fois qu'il est
      ici entrera dans son compte à sa prochaine connexion » (phrase existante), avec un bouton neuf,
      « **Me connecter** ». La page des exercices dit de même : « Ta session est terminée : tes
      réponses restent sur cet appareil », avec le même bouton. Après la connexion, tout part.
+
+   **Précisé pendant H3 :** « tout part tout seul » dans cet ordre. Le journal du jeu part au
+   dépôt suivant. La progression des exercices part dès le retour du réseau si leur page est
+   restée ouverte, sinon à sa prochaine ouverture. Les réponses de « Ma séance » partent après elle,
+   au dépôt suivant du jeu (§ 5.7) : elles ne doivent pas passer devant (sinon la page des
+   exercices perdrait ce qui n'est pas une réponse).
 5. **Quand une nouvelle version est en ligne**, l'appareil la télécharge en arrière-plan la
    prochaine fois qu'il est connecté. Sur la carte : « Une nouvelle version du jeu est prête : elle
    s'ouvrira au prochain lancement. » Rien ne change au milieu d'une étape ou d'un exercice.
@@ -100,6 +106,13 @@ La nouvelle version se télécharge en arrière-plan quand l'appareil est connec
 fichiers changés, en général 1 à 2 Mo (Giac, 6,5 Mo, ne se retélécharge pas). Elle s'ouvre au
 lancement suivant, jamais au milieu d'une étape. Sur la carte, une ligne l'annonce, avec « Ouvrir
 la nouvelle version ». En bas de la liste : « Version du jeu : 15/12, 54552c7 ».
+
+**Pas fait en H3, à décider par Jérôme (relevé à la relecture de H3) :** la ligne est là, le bouton
+« Ouvrir la nouvelle version » non. Ouvrir la nouvelle version quand une autre page reste ouverte
+(la page des exercices dans un autre onglet) mêlerait deux versions dans cette page, ou la
+rechargerait au milieu d'un exercice. Proposé par Claude Code : s'en passer (fermer l'appli et la
+rouvrir suffit, et la phrase le dit), ou le faire en H2, en rechargeant toutes les pages du jeu
+d'un coup, seulement quand aucune n'est au milieu d'une étape.
 
 ### D5. Une copie d'un bloc, et l'état affiché — validée le 15/12
 
@@ -284,6 +297,13 @@ En bas de la liste du jeu, sous la phrase du dépôt :
 est là. Le jeu relance aussi le dépôt quand le navigateur annonce le retour du réseau (événement
 `online`), sans attendre la fin d'une étape.
 
+**Précisé pendant H3 :** « Me connecter » vérifie d'abord que le serveur répond (§ 5.9). Au retour du
+réseau, sur la carte, le jeu fait tout (qui joue, déposer, recevoir) ; au milieu d'une étape, il
+dépose sans rien recevoir, pour ne rien changer sous les yeux de l'enfant. Après un dépôt réussi
+d'un élève, il envoie aussi les réponses de « Ma séance » qui attendent (§ 5.7). La classe de l'élève,
+quand l'hôte la donne, est retenue sur l'appareil (`algebre.classe.<compte>`, `commun/appareil.js`) :
+la page des exercices et le jeu la reprennent hors ligne.
+
 ### 5.7 « Ma séance » ouverte sans réseau
 
 **Aujourd'hui**, si l'hôte ne répond pas à l'ouverture de la séance, on ne sait pas qui joue : les
@@ -301,6 +321,27 @@ est fermée avant, elles sont perdues. Dans le train, c'est le cas ordinaire.
 - la règle des effacements ne change pas : une réponse plus ancienne qu'une réinitialisation du
   parent n'est pas envoyée.
 
+**Précisé pendant H3 :**
+- **personne de connecté, en ligne,** suit la même règle (l'état « au propriétaire ») ; l'écran dit :
+  « Personne n'est connecté. Cet appareil est celui de zoe : tes réponses sont gardées ici, et
+  partiront à sa prochaine connexion. » Sans réseau : « Pas de réseau : tes réponses sont gardées sur
+  cet appareil, au nom de zoe. Elles partiront au retour du réseau. » ;
+- **le jeu les envoie de lui-même** au retour du réseau, après un dépôt réussi : il n'attend pas que
+  l'enfant rouvre la séance ;
+- **le compte connu pendant la visite passe avant le propriétaire** (relecture de H3) : si Saül (ou le
+  parent) était connecté sur l'appareil de Côme et que le réseau tombe pendant sa visite, la séance
+  reste la sienne (au nom de Saül ; rien d'enregistré pour un parent). C'est la règle du journal du
+  jeu, « une panne ne dit pas que le joueur est parti ». Le propriétaire ne vaut que si le jeu ne
+  sait rien de la visite (lancé sans réseau), ou si l'hôte dit que personne n'est connecté ;
+- **les exercices faits sans réseau partent d'abord** (trouvé au banc) : tant que la page des
+  exercices a, pour ce compte, une copie qui n'est pas encore partie (sa marque,
+  `algebre.envoiEnAttente.<compte>`, une par compte depuis la relecture), la séance n'écrit pas au
+  serveur. Sinon la version du serveur deviendrait la plus récente, et la page
+  des exercices, en la reprenant, perdrait ce qui n'est pas une réponse (le nom donné à l'application,
+  celui de la créature, les défis). L'écran le dit : « Des exercices faits sans réseau attendent d'être
+  envoyés : ouvre d'abord la page des exercices. Tes réponses de la séance sont gardées sur cet
+  appareil, et partiront ensuite. »
+
 ### 5.8 La page des exercices hors ligne
 
 Elle marche déjà presque seule (§ 4). Trois retouches :
@@ -314,11 +355,42 @@ Elle marche déjà presque seule (§ 4). Trois retouches :
 - **le dernier compte** : sur un appareil rattaché, si aucun compte n'a encore été vu par la page
   des exercices, elle prend le propriétaire de l'appareil.
 
+**Précisé pendant H3 :**
+- **le propriétaire d'abord**, même si la page a déjà vu un autre compte : le dernier compte vu peut
+  être un frère, une sœur ou le parent. C'est la règle du journal du jeu ; le dernier compte ne sert
+  que sur un appareil non rattaché ;
+- **« Me connecter »** mène à `/connexion?suite=/exercices` : après la connexion, l'élève revient aux
+  exercices (seule valeur acceptée ; sans elle, il va au jeu, comme avant) ;
+- **la copie locale part à la prochaine ouverture de la page des exercices** (ou au prochain exercice
+  fait, en ligne), comme avant H3. Et, trouvé au banc : si le serveur n'a encore rien pour ce compte
+  (`{}`), la copie locale part au chargement ; jamais par-dessus une progression illisible ou d'une
+  version inconnue ;
+- **la marque d'attente est par compte** (relecture de H3) : `algebre.envoiEnAttente.<compte>`,
+  posée par tout envoi qui n'a pas abouti (pas de réseau, panne, session éteinte, autre compte,
+  conflit), effacée seulement par un envoi réussi de ce compte, ou au chargement quand le serveur a
+  déjà tout. L'ancienne marque, commune à l'appareil, devient celle du premier compte qui ouvre la
+  page. Avant, l'envoi réussi d'un frère effaçait la marque de Côme, et une session éteinte n'en
+  posait pas : « Ma séance » écrivait alors avant la copie, et un défi fait sans réseau se perdait ;
+- **« Se déconnecter » n'efface jamais ce qui attend** (relecture de H3) : la session déjà éteinte, il
+  mène à la connexion (`?suite=/exercices`) sans rien effacer ; la session ouverte, il envoie d'abord
+  ce qui attend, et ce qui n'a pas pu partir reste sur l'appareil, sous la clé du compte : « Tes
+  réponses n'ont pas encore pu partir : elles restent sur cet appareil, et partiront à ta prochaine
+  connexion. » Avant la correction, la session éteinte, il effaçait la copie (des réponses perdues) ;
+- **le bandeau s'en va** dès qu'un envoi est de nouveau accepté (une connexion faite dans un autre
+  onglet).
+
 ### 5.9 Les sorties
 
 Hors ligne, les pages de la connexion, du parent et de l'aperçu ne s'ouvrent pas : les boutons qui y
 mènent (« Me connecter », « Se déconnecter », le lien vers la page du parent) vérifient d'abord que
 le serveur répond (2 secondes), et sinon le disent : « Pas de réseau pour l'instant. »
+
+**Précisé pendant H3 :** `commun/sortie.js` (`leServeurRepond`) : `GET /api/compte`, sans cache ; une
+réponse, même 401, dit oui ; une panne, un délai dépassé, une réponse de 500 et plus disent non (la
+règle du service worker). `statutDuServeur` rend aussi le statut : « Se déconnecter » distingue une
+session ouverte d'une session éteinte (§ 5.8). « Se déconnecter » sans réseau n'efface rien. Le lien
+« Page parent » de la page des exercices (affiché à un parent, en ligne) vérifie aussi, depuis la
+relecture : le réseau peut tomber après l'ouverture de la page.
 
 ### 5.10 Le stockage persistant
 
@@ -404,7 +476,7 @@ aucun service worker. L'APK reste comme elle est.
 |---|---|---|
 | H1 | la liste (jeu et exercices), le service worker, la portée (l'en-tête du serveur, conteneur à reconstruire), la copie d'un bloc vérifiée, l'état affiché, la version, le bouton d'arrêt, sur les appareils rattachés ; essais Vitest, appli, banc (étapes 1, 2, 4, 6, 7) | oui : « Prêt à jouer sans réseau » ; jeu et exercices hors ligne dans le navigateur |
 | H2 | le manifeste et les icônes sans connexion (conteneur), « Installer », le stockage persistant | oui : l'icône sur l'écran |
-| H3 | rien ne se perd : « Ma séance » sans réseau (§ 5.7), la page des exercices (§ 5.8), « Me connecter », les sorties, le dépôt relancé à `online`, la nouvelle version annoncée ; banc (étapes 3 et 5) | oui |
+| H3 | rien ne se perd : « Ma séance » sans réseau (§ 5.7), la page des exercices (§ 5.8), « Me connecter », les sorties, le dépôt relancé à `online`, la nouvelle version annoncée ; banc (étapes 3 et 5) — **faite le 15/12** (registre `../plans/2026-12-15-route-a-h3-registre-execution.md`) | oui |
 | H4 | l'essai sur le téléphone de Jérôme, puis la mise en ligne finale | — |
 
 **Entre H1 et H3**, deux limites à connaître : une séance de « Ma séance » ouverte sans réseau ne garde
@@ -448,6 +520,7 @@ Chaque tranche est essayée au banc, puis montrée à Jérôme par le tunnel ava
 - **Firefox sur PC** garde la copie, mais ne propose pas d'installer l'appli : le jeu marche alors
   hors ligne dans un onglet. Chrome et Edge l'installent.
 - **Un autre enfant sur un appareil rattaché, hors ligne,** joue au nom du propriétaire : c'est la
-  limite déjà écrite du chantier 3, qu'on ne règle pas ici.
+  limite déjà écrite du chantier 3, qu'on ne règle pas ici. Depuis H3, elle vaut aussi pour « Ma
+  séance » et la page des exercices.
 - **Effacer les données du site** dans le navigateur efface la copie et tout ce qui attend d'être
   envoyé, comme aujourd'hui.

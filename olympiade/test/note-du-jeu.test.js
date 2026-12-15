@@ -209,17 +209,20 @@ function argumentsDeLAppel(texte, debut) {
  * Reçoit : le chemin du fichier. Renvoie : une promesse du journal, la liste des témoins
  * touchés dans l'ordre ('local', 'note', 'serveur:<adresse>', 'depart:<adresse>').
  */
-async function lancerLaDeconnexion(chemin, { serveurRepond = true } = {}) {
+async function lancerLaDeconnexion(chemin, { statut = 200, copieQuiAttend = false } = {}) {
   const ecrit = argumentsDeLAppel(lire(chemin), "$('deconnexion').addEventListener");
   const journal = [];
   const location = { set href(vers) { journal.push(`depart:${vers}`); } };
-  const fabrique = vm.runInNewContext(`(function (stockage, oublierLaNoteDuJeu, fetch, location, leServeurRepond, alert, PAS_DE_RESEAU) { return [${ecrit}]; })`);
+  const fabrique = vm.runInNewContext(`(function (stockage, oublierLaNoteDuJeu, fetch, location, statutDuServeur, alert, PAS_DE_RESEAU) { return [${ecrit}]; })`);
   const [evenement, geste] = fabrique(
-    { oublierLocal: () => { journal.push('local'); } },
+    {
+      renvoyerSiAttente: async () => { journal.push('renvoi'); return !copieQuiAttend; },
+      oublierLocal: () => { journal.push(copieQuiAttend ? 'gardee' : 'local'); return !copieQuiAttend; },
+    },
     () => { journal.push('note'); },
     async (adresse) => { journal.push(`serveur:${adresse}`); return { ok: true }; },
     location,
-    async () => serveurRepond,
+    async () => statut,
     (texte) => { journal.push(`alerte:${texte}`); },
     "Pas de réseau pour l'instant.",
   );
@@ -229,11 +232,38 @@ async function lancerLaDeconnexion(chemin, { serveurRepond = true } = {}) {
 }
 
 test('à la déconnexion de l’élève : la note est effacée avant de prévenir le serveur et de partir', async () => {
-  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js'), ['local', 'note', 'serveur:/api/deconnexion', 'depart:/connexion']);
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js'), ['renvoi', 'local', 'note', 'serveur:/api/deconnexion', 'depart:/connexion']);
 });
 
 test('route A, H3 : « Se déconnecter » sans réseau n’efface rien (la copie locale porte ce qui a été fait sans réseau)', async () => {
-  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { serveurRepond: false }), ["alerte:Pas de réseau pour l'instant."]);
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { statut: null }), ["alerte:Pas de réseau pour l'instant."]);
+});
+
+test('route A, H3, relecture : la session déjà éteinte (401), « Se déconnecter » n’efface rien et mène à la connexion, qui ramène aux exercices', async () => {
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { statut: 401 }), ['depart:/connexion?suite=/exercices']);
+});
+
+test('route A, H3, relecture : une copie qui n’a pas pu partir reste sur l’appareil, et la page le dit', async () => {
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { copieQuiAttend: true }), [
+    'renvoi', 'gardee', 'alerte:Tes réponses n’ont pas encore pu partir : elles restent sur cet appareil, et partiront à ta prochaine connexion.',
+    'note', 'serveur:/api/deconnexion', 'depart:/connexion',
+  ]);
+});
+
+async function cliquerLeLienDuParent(serveurRepond) {
+  const ecrit = argumentsDeLAppel(lire('client/js/interface.js'), "$('lien-parent').addEventListener");
+  const journal = [];
+  const location = { set href(vers) { journal.push(`depart:${vers}`); } };
+  const fabrique = vm.runInNewContext(`(function (location, leServeurRepond, alert, PAS_DE_RESEAU) { return [${ecrit}]; })`);
+  const [evenement, geste] = fabrique(location, async () => serveurRepond, (texte) => { journal.push(`alerte:${texte}`); }, "Pas de réseau pour l'instant.");
+  assert.equal(evenement, 'click');
+  await geste({ preventDefault: () => journal.push('retenu') });
+  return journal;
+}
+
+test('route A, H3, relecture : le lien « Page parent » vérifie d’abord que le serveur répond', async () => {
+  assert.deepEqual(await cliquerLeLienDuParent(true), ['retenu', 'depart:/parent']);
+  assert.deepEqual(await cliquerLeLienDuParent(false), ['retenu', "alerte:Pas de réseau pour l'instant."]);
 });
 
 test('à la déconnexion du parent aussi', async () => {

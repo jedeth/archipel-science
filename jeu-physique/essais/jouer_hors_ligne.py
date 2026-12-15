@@ -14,10 +14,13 @@
 #      exercices partent d'abord, à l'ouverture de leur page (le nom donné sans réseau est gardé),
 #      puis la réponse de la séance, au retour dans le jeu ;
 #   5. (H3) la session éteinte pendant l'absence de réseau : la page des exercices le dit, avec
-#      « Me connecter » ; le jeu aussi ; après la connexion, tout part ;
+#      « Me connecter » ; « Se déconnecter » n'efface rien ; le jeu aussi ; après la connexion,
+#      tout part ;
 #   6. une nouvelle version : elle attend (H3 : le jeu le dit), un rechargement ne l'ouvre pas,
 #      toutes les pages fermées elle s'ouvre, l'ancienne copie est effacée ;
 #   7. le service worker d'arrêt : les copies effacées, la page vient du réseau ;
+#   R3. (relecture de H3) lou, connectée sur l'appareil de zoe, perd le réseau pendant sa visite :
+#      « Ma séance » reste à son nom, et sa réponse part dans sa progression, pas dans celle de zoe ;
 #   « Ce n'est pas mon appareil » efface la copie ; un appareil non rattaché n'a rien.
 # AVANT : « npm run build » dans jeu-physique/ (le script retouche dist/index.html et dist/sw.js
 # le temps de l'étape 6 et de l'étape 7, puis les remet).
@@ -245,7 +248,7 @@ try:
         avant = len(dates(copie_des_exercices(pg)))
         repondre_aux_exercices(pg, 2)
         copie_ex = copie_des_exercices(pg)
-        note(len(dates(copie_ex)) > avant and pg.evaluate("localStorage.getItem('algebre.envoiEnAttente')") == "1",
+        note(len(dates(copie_ex)) > avant and pg.evaluate("localStorage.getItem('algebre.envoiEnAttente.zoe')") == "1",
              f"des exercices faits : gardés sur l'appareil, en attente ({avant} → {len(dates(copie_ex))} réponses)")
         dialogues = []
         pg.once("dialog", lambda d: (dialogues.append(d.message), d.accept()))
@@ -277,6 +280,8 @@ try:
         ouvrir(pg, "/exercices", 3000)
         repondre_aux_exercices(pg, 1)
         copie_ex = copie_des_exercices(pg)
+        autre = ctx.new_page(); autre.on("pageerror", lambda e: erreurs.append(str(e)))
+        ouvrir(autre, "/exercices", 3000)          # une deuxième page des exercices, pour « Se déconnecter »
         jeu = ctx.new_page(); jeu.on("pageerror", lambda e: erreurs.append(str(e)))
         ouvrir(jeu, "/jeu-physique/?retour=/exercices#seance", 3000)
         repondre_a_la_seance(jeu)
@@ -289,6 +294,13 @@ try:
         note(pg.locator("#session-terminee").is_visible() and pg.url.endswith("/exercices"),
              "la page des exercices ne part pas : « Ta session est terminée : tes réponses restent sur cet appareil. »")
         pg.screenshot(path=str(VUES / "hors-ligne-session-terminee.png"))
+        autre.evaluate("window.dispatchEvent(new Event('online'))")
+        autre.wait_for_timeout(1500)
+        autre.click("#deconnexion"); autre.wait_for_timeout(2500)
+        restee = copie_des_exercices(autre)
+        note(autre.url.endswith("/connexion?suite=/exercices") and restee is not None and dates(copie_ex) <= dates(restee),
+             "« Se déconnecter », la session éteinte : rien n'est effacé, la page mène à la connexion (relecture de H3, point 1) : " + autre.url)
+        autre.close()
         jeu.evaluate("window.dispatchEvent(new Event('online'))")
         note(attendre_texte(jeu, "Personne n'est connecté. Cet appareil est celui de zoe", 20), "le jeu : « Personne n'est connecté. Cet appareil est celui de zoe… »")
         jeu.get_by_role("button", name="Me connecter").click(); jeu.wait_for_timeout(2000)
@@ -377,6 +389,27 @@ try:
         for adresse in ["/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/?retour=/exercices", "/exercices"]:
             ouvrir(pg, adresse, 1000)
             note(pg.url.endswith("/connexion"), f"{adresse} sans session → {pg.url}")
+        connecter(ctx, "zoe", "zoe12345")
+        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        attendre_texte(pg, "Prêt à jouer sans réseau.", 20)
+
+        print("R3. Lou, connectée sur l'appareil de zoe, perd le réseau pendant sa visite (relecture de H3, point 3)")
+        connecter(ctx, "lou", "lou12345")
+        ouvrir(pg, "/jeu-physique/?retour=/exercices", 3000)
+        pg.get_by_role("button", name=re.compile("^Ma séance")).wait_for(timeout=20000)  # la classe de lou, dite par l'hôte
+        arreter()
+        pg.get_by_role("button", name=re.compile("^Ma séance")).click()  # dans la même page : la visite continue
+        note(attendre_texte(pg, "Pas de réseau : tes réponses sont gardées sur cet appareil, au nom de lou.", 20), "« Ma séance » reste au nom de lou, pas de zoe : " + texte(pg)[:120])
+        repondre_a_la_seance(pg)
+        de_lou = json.loads(pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:lou')") or "[]")
+        de_zoe = json.loads(pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") or "[]")
+        note(len(de_lou) == 1 and de_zoe == [], f"sa réponse est gardée à son nom ({len(de_lou)}), rien au nom de zoe ({len(de_zoe)})")
+        demarrer()
+        pg.get_by_role("button", name="Suivant").click()
+        repondre_a_la_seance(pg)
+        date_de_lou = de_lou[0]["date"] if de_lou else "?"
+        note(attendre(lambda: date_de_lou in dates(progression_du_serveur("lou"))) and date_de_lou not in dates(progression_du_serveur("zoe")),
+             "au retour du réseau, elle part dans progression/lou.json, pas dans celle de zoe")
         connecter(ctx, "zoe", "zoe12345")
         ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
         attendre_texte(pg, "Prêt à jouer sans réseau.", 20)

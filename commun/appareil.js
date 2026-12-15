@@ -19,6 +19,10 @@ export const CLE_DU_PROPRIETAIRE = 'jeu-physique:joueur:v1';
 
 // La forme d'un identifiant de compte (olympiade/outils/compte.js).
 const FORME_D_UN_COMPTE = /^[a-z0-9_-]{1,32}$/;
+/** Ce texte a-t-il la forme d'un identifiant de compte ? (Pour ce qu'on relit du carnet.) */
+export function aLaFormeDUnCompte(texte) {
+  return typeof texte === 'string' && FORME_D_UN_COMPTE.test(texte);
+}
 // Une classe : un nom court (« 2nde », « CM2 »).
 const FORME_D_UNE_CLASSE = /^[A-Za-z0-9]{1,12}$/;
 

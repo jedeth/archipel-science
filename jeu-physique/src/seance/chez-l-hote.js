@@ -49,7 +49,7 @@
   Tant que la page des exercices a, pour ce compte, une copie qui n'est pas encore partie, la
   séance n'écrit pas au serveur (EXERCICES_D_ABORD) : sa version y deviendrait la plus récente, et
   la page des exercices, en la reprenant, perdrait ce qui n'est pas une réponse (le nom de
-  l'application, celui du dragon, les défis) fait sans réseau. Les réponses attendent dans le
+  l'application, celui de la créature, les défis) fait sans réseau. Les réponses attendent dans le
   carnet, et partent dès que la page des exercices a envoyé les siennes.
 
   QUAND RIEN NE S'ENREGISTRE, la séance se joue quand même, et l'écran le dit (messageDeLEtat) :
@@ -124,18 +124,28 @@ export function cleDeLaCopieDesExercices(compte) {
   return `algebre.progression.${compte}`;
 }
 
-// La marque que pose la page des exercices quand un envoi n'a pas pu partir (stockage.js,
-// CLE_ATTENTE ; un essai les tient ensemble). Elle vaut pour l'appareil, pas pour un compte.
-export const CLE_DES_EXERCICES_EN_ATTENTE = "algebre.envoiEnAttente";
+// La marque d'avant la route A (tranche H3), commune à l'appareil (stockage.js, CLE_ATTENTE).
+const MARQUE_D_AVANT = "algebre.envoiEnAttente";
+
+/*
+  La marque que pose la page des exercices quand la copie d'un compte n'a pas pu partir
+  (stockage.js, cleDeLAttente ; un essai les tient ensemble). Une par compte (relecture de H3).
+  Reçoit : le compte (« come »). Renvoie : « algebre.envoiEnAttente.come ».
+*/
+export function cleDesExercicesEnAttente(compte) {
+  return `${MARQUE_D_AVANT}.${compte}`;
+}
 
 /*
   La page des exercices a-t-elle, pour ce compte, une copie qui n'est pas encore partie ?
-  Reçoit : le carnet, le compte. Renvoie : vrai si la marque d'attente est posée ET qu'une copie de
-  ce compte existe (la marque d'un autre compte arrête au pire un envoi, qui partira plus tard).
+  Reçoit : le carnet, le compte. Renvoie : vrai si une copie de ce compte existe ET que sa marque
+  est posée (ou la marque d'avant H3, commune : la page des exercices en fera celle du premier
+  compte qui l'ouvre). La marque d'un autre compte n'arrête rien.
 */
 function lesExercicesAttendent(carnet, compte) {
   try {
-    return carnet.getItem(CLE_DES_EXERCICES_EN_ATTENTE) === "1" && carnet.getItem(cleDeLaCopieDesExercices(compte)) !== null;
+    if (carnet.getItem(cleDeLaCopieDesExercices(compte)) === null) return false;
+    return carnet.getItem(cleDesExercicesEnAttente(compte)) === "1" || carnet.getItem(MARQUE_D_AVANT) === "1";
   } catch {
     return false;
   }
@@ -277,7 +287,10 @@ function dateApres(instant, avant) {
            carnet       : le carnet du navigateur (window.localStorage, ou un faux) ;
            retour       : l'adresse de retour vers l'hôte (« / »), ou null s'il n'y a pas d'hôte ;
            horloge      : rend l'instant présent écrit en texte (la date de chaque envoi) ;
-           surChangement: appelée avec le nouvel état, à chaque changement d'état.
+           surChangement: appelée avec le nouvel état, à chaque changement d'état ;
+           connu : rend le compte que le jeu a appris de l'hôte pendant cette visite,
+             { compte, role }, ou null (lib/depot.svelte.js, depot.vue). Relecture de H3 : quand
+             l'hôte ne répond plus, c'est ce compte qui joue, pas le propriétaire de l'appareil.
   Renvoie : {
     ouvrir()   demande qui est connecté et lit sa progression ; renvoie (promesse) l'état ;
     vue()      la progression à jour, réponses en attente comprises : c'est elle qui sert au
@@ -289,7 +302,7 @@ function dateApres(instant, avant) {
     etat, compte : l'état, et le compte de l'élève (null s'il n'est pas connu).
   }
 */
-export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () => new Date().toISOString(), surChangement = () => {} }) {
+export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () => new Date().toISOString(), surChangement = () => {}, connu = () => null }) {
   const adresseCompte = adresseDuCompte(retour);
   const adresseProgression = adresseDeLaProgression(retour);
   let etat = ETATS.OUVERTURE;
@@ -455,6 +468,18 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     changer(ETATS.ENREGISTRE);
   }
 
+  // Le compte connu du jeu pendant cette visite, vérifié comme ce que dit l'hôte : { identifiant,
+  // role } ou null.
+  function lireLeConnu() {
+    try {
+      const lu = connu();
+      if (lu === null || typeof lu !== "object") return null;
+      return lireLeCompte({ identifiant: lu.compte, role: lu.role });
+    } catch {
+      return null;
+    }
+  }
+
   // Lit la base si on ne l'a pas encore, puis envoie ce qui attend.
   async function synchroniser() {
     if (!ENVOIE.has(etat)) return;
@@ -498,6 +523,22 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
       else if (reponse.ok) qui = lireLeCompte(reponse.corps);
     } catch {
       // Pas de réseau : qui reste null.
+    }
+    // L'hôte ne répond pas, mais le jeu sait qui était connecté pendant cette visite : la règle du
+    // journal, « une panne ne dit pas que le joueur est parti » (relecture de H3). Un élève connu
+    // garde ses réponses à son nom ; un parent connu, comme en ligne, n'enregistre rien.
+    const dejaConnu = qui === null && !personne ? lireLeConnu() : null;
+    if (dejaConnu !== null && dejaConnu.role !== "eleve") {
+      changer(ETATS.PARENT);
+      return etat;
+    }
+    if (dejaConnu !== null) {
+      compte = dejaConnu.identifiant;
+      enAttente = reprendre(compte);
+      baseLocale = lireLaCopieDesExercices(compte);
+      changer(ETATS.SANS_RESEAU);
+      ecrireLeCarnet();
+      return etat;
     }
     if (qui === null) {
       // Personne, ou pas de réponse. Sur un appareil rattaché, la séance est celle de son

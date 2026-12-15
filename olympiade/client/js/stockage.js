@@ -46,8 +46,24 @@ function estUnObjetVide(valeur) {
 export function cleLocale(identifiant) {
   return `algebre.progression.${identifiant}`;
 }
-/** La clé posée quand un envoi au serveur a échoué et doit être retenté. */
+/**
+ * La marque d'avant la route A (tranche H3) : posée quand un envoi avait échoué, pour tout
+ * l'appareil. Elle n'est plus posée ; trouvée, elle devient celle du premier compte qui ouvre la page.
+ */
 export const CLE_ATTENTE = 'algebre.envoiEnAttente';
+
+/**
+ * La marque d'un compte : la copie locale de ce compte n'est pas encore partie au serveur.
+ * Posée par tout envoi qui n'a pas abouti (pas de réseau, panne, session éteinte, autre compte,
+ * conflit), effacée seulement par un envoi réussi de CE compte, ou au chargement quand le serveur
+ * a déjà tout. « Ma séance » la lit : tant qu'elle est posée, la séance n'écrit pas au serveur
+ * (jeu-physique/src/seance/chez-l-hote.js). Une par compte (relecture de H3) : l'envoi réussi d'un
+ * frère ne doit pas faire croire que la copie de Côme est partie, et sa marque à lui ne doit pas
+ * bloquer la séance de Côme.
+ */
+export function cleDeLAttente(identifiant) {
+  return `${CLE_ATTENTE}.${identifiant}`;
+}
 
 /**
  * Levée quand le serveur a une version plus récente : elle la transporte.
@@ -78,15 +94,17 @@ function estProgression(p) {
 
 /**
  * Crée le stockage d'un compte.
- * Reçoit : { fetch, localStorage, identifiant, surDeconnexion, surAutreCompte } (fetch et
+ * Reçoit : { fetch, localStorage, identifiant, surDeconnexion, surAutreCompte, surEnvoiReussi } (fetch et
  *          localStorage par défaut ceux du navigateur ; identifiant = le compte connecté ;
  *          surDeconnexion = appelée quand le serveur répond 401, session expirée ;
+ *          surEnvoiReussi = appelée après chaque envoi accepté (route A, H3) ;
  *          surAutreCompte = appelée quand le serveur refuse un envoi parce que la
  *          session est désormais celle d'un autre compte).
  * Renvoie : { charger, enregistrer, renvoyerSiAttente, oublierLocal, exporter, importer }.
  */
-export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = COMPTE_INCONNU, surDeconnexion = () => {}, surAutreCompte = () => {} } = {}) {
+export function creerStockage({ fetch = globalThis.fetch, localStorage = globalThis.localStorage, identifiant = COMPTE_INCONNU, surDeconnexion = () => {}, surAutreCompte = () => {}, surEnvoiReussi = () => {} } = {}) {
   const CLE_LOCALE = cleLocale(identifiant);
+  const CLE_DE_L_ATTENTE = cleDeLAttente(identifiant);
   // Ce que chaque envoi annonce au serveur : le compte de cette page. Une page
   // qui ne sait pas qui elle montre n'annonce rien (le serveur laisse passer).
   const ANNONCE = identifiant === COMPTE_INCONNU ? {} : { [ENTETE_DU_COMPTE]: identifiant };
@@ -107,6 +125,21 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
 
   // Une copie indépendante d'une progression (rien de partagé entre les deux).
   const copie = (p) => JSON.parse(JSON.stringify(p));
+
+  // La marque de ce compte (voir cleDeLAttente). Chaque accès est protégé, comme plus bas.
+  const marquer = () => { try { localStorage.setItem(CLE_DE_L_ATTENTE, '1'); } catch { /* tant pis */ } };
+  const demarquer = () => { try { localStorage.removeItem(CLE_DE_L_ATTENTE); } catch { /* tant pis */ } };
+  const estMarque = () => { try { return localStorage.getItem(CLE_DE_L_ATTENTE) === '1'; } catch { return false; } };
+  // La marque d'avant H3, commune à l'appareil : elle devient celle de ce compte (le chargement
+  // l'effacera si le serveur a déjà tout). Une page qui ne sait pas qui elle montre n'y touche pas.
+  if (identifiant !== COMPTE_INCONNU) {
+    try {
+      if (localStorage.getItem(CLE_ATTENTE) === '1') {
+        marquer();
+        localStorage.removeItem(CLE_ATTENTE);
+      }
+    } catch { /* tant pis */ }
+  }
 
   // Chaque accès au localStorage est protégé : il peut lever une erreur en
   // navigation privée ou quand le quota est dépassé. On préfère continuer sans.
@@ -169,9 +202,11 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
         body: JSON.stringify(p),
       });
     } catch {
-      try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
+      marquer();
       return false;
     }
+    // Tout ce qui suit, sauf le succès, laisse la copie en attente : elle n'est pas partie.
+    if (!reponse.ok) marquer();
     if (reponse.status === 403) {
       // La session est celle d'un autre compte : le serveur n'a rien écrit et
       // ne rend rien. Comme pour une session expirée, ce n'est pas une panne :
@@ -209,17 +244,14 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       throw new ConflitProgression(reprise, rendues);
     }
     if (reponse.status === 401) {
-      // Session expirée : ce n'est pas une panne, rien à renvoyer plus tard
-      // (au retour, la copie locale plus récente sera poussée par charger).
+      // Session expirée : la copie attend (marquée plus haut) ; au retour, charger la poussera.
       surDeconnexion();
       return false;
     }
-    if (!reponse.ok) {
-      try { localStorage.setItem(CLE_ATTENTE, '1'); } catch { /* tant pis */ }
-      return false;
-    }
+    if (!reponse.ok) return false;
     base = dateEnvoyee;
-    try { localStorage.removeItem(CLE_ATTENTE); } catch { /* tant pis */ }
+    demarquer();
+    surEnvoiReussi();
     return true;
   }
 
@@ -251,6 +283,8 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   async function charger() {
     const local = lireLocal();
     const serveur = await lireServeur();
+    // Sans copie locale, rien n'attend.
+    if (!local) demarquer();
     if (!local && !serveur) return creerProgression();
     if (!serveur) {
       // Route A, H3 : le serveur n'a encore rien pour ce compte, et cet appareil a une copie (faite
@@ -272,6 +306,8 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     // Les deux réunions sont faites l'une et l'autre (pas de « || », qui sauterait la seconde).
     const rendues = reunirValidees(serveur, local).length;
     const ajoutees = reunirReponses(serveur, local);
+    // Le serveur est le plus récent et la copie n'a rien qu'il n'ait : plus rien n'attend.
+    if (rendues + ajoutees === 0) demarquer();
     if (rendues + ajoutees > 0) {
       // Un conflit ici est rare (le serveur vient d'être lu) : on rend la
       // progression réunie, et le prochain enregistrement de la page réglera le reste.
@@ -289,19 +325,24 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
 
   /** À appeler au retour du réseau : renvoie le local si un envoi attend. */
   async function renvoyerSiAttente() {
-    let enAttente = false;
-    try { enAttente = localStorage.getItem(CLE_ATTENTE) === '1'; } catch { /* tant pis */ }
     const local = lireLocal();
-    if (!enAttente || !local) return true;
+    if (!estMarque() || !local) return true;
     return envoyerEnOrdre(local);
   }
 
-  /** À la déconnexion : la copie locale de ce compte n'a plus rien à faire ici. */
+  /**
+   * À la déconnexion : la copie locale de ce compte n'a plus rien à faire ici, SAUF si elle attend
+   * d'être envoyée (route A, H3, relecture) : effacée, ce qui a été fait sans réseau serait perdu.
+   * Elle reste alors, sous la clé de ce compte, et partira à sa prochaine connexion.
+   * Renvoie : vrai si la copie est effacée, faux si elle reste parce qu'elle attend.
+   */
   function oublierLocal() {
+    if (estMarque() && lireLocal() !== null) return false;
     try {
       localStorage.removeItem(CLE_LOCALE);
-      localStorage.removeItem(CLE_ATTENTE);
+      localStorage.removeItem(CLE_DE_L_ATTENTE);
     } catch { /* tant pis */ }
+    return true;
   }
 
   /** Le texte JSON de la progression, lisible, pour le bouton d'export. */

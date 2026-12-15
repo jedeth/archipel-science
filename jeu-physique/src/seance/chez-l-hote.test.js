@@ -6,12 +6,12 @@ import { describe, it, expect } from "vitest";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { ENTETE_DU_COMPTE as ENTETE_DE_L_APPLI } from "../../../olympiade/client/js/compte-de-la-page.js";
-import { cleLocale, CLE_ATTENTE } from "../../../olympiade/client/js/stockage.js";
+import { cleLocale, CLE_ATTENTE, cleDeLAttente } from "../../../olympiade/client/js/stockage.js";
 import { CLE_DU_JOUEUR } from "../lib/journal.js";
 import { progressionNeuve, COMPETENCES_DE_LA_SEANCE } from "./seance.js";
 import {
   creerLaSeanceChezLHote, cleDesReponses, messageDeLEtat, ETATS, ENTETE_DU_COMPTE, ENTETE_DE_LA_BASE,
-  ESSAIS_SUR_UN_CONFLIT, REPONSES_GARDEES_AU_PLUS, cleDeLaCopieDesExercices, envoyerLesReponsesGardees, CLE_DES_EXERCICES_EN_ATTENTE,
+  ESSAIS_SUR_UN_CONFLIT, REPONSES_GARDEES_AU_PLUS, cleDeLaCopieDesExercices, envoyerLesReponsesGardees, cleDesExercicesEnAttente,
 } from "./chez-l-hote.js";
 
 // Une copie profonde : le faux hôte ne doit jamais partager un objet avec la séance.
@@ -105,8 +105,8 @@ function progressionDeLAppli() {
 }
 
 // Ouvre une séance chez un faux hôte.
-async function ouvrir(hote, { carnet = fauxCarnet(), retour = "/", horloge = fausseHorloge() } = {}) {
-  const seance = creerLaSeanceChezLHote({ chercher: hote.chercher, carnet, retour, horloge });
+async function ouvrir(hote, { carnet = fauxCarnet(), retour = "/", horloge = fausseHorloge(), connu } = {}) {
+  const seance = creerLaSeanceChezLHote({ chercher: hote.chercher, carnet, retour, horloge, connu });
   await seance.ouvrir();
   return seance;
 }
@@ -574,6 +574,44 @@ describe("sans réseau, sur un appareil rattaché (route A, H3, § 5.7)", () => 
     expect(cleDeLaCopieDesExercices("come")).toBe(cleLocale("come"));
   });
 
+  // Relecture de H3 : la règle du journal, « une panne ne dit pas que le joueur est parti ».
+  it("Saül était connecté pendant la visite (le dépôt le sait), l'hôte ne répond plus : la séance reste la sienne", async () => {
+    const hote = fauxHote({ connecte: { identifiant: "saul", role: "eleve" }, fichiers: { come: progressionDeLAppli(), saul: progressionDeLAppli() } });
+    hote.pannes = 99;
+    const carnet = rattache({ [cleLocale("saul")]: JSON.stringify(progressionDeLAppli()) });
+    const seance = await ouvrir(hote, { carnet, connu: () => ({ compte: "saul", role: "eleve" }) });
+    expect(seance.etat).toBe(ETATS.SANS_RESEAU);
+    expect(seance.compte).toBe("saul");
+    expect(messageDeLEtat(seance.etat, seance.compte)).toContain("au nom de saul");
+    await seance.ranger(reponse("vec-milieu"));
+    expect(gardees(carnet, "saul")).toEqual(["vec-milieu"]);
+    expect(gardees(carnet, "come")).toEqual([]);
+    hote.pannes = 0;
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.saul.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+  });
+
+  it("un parent était connecté pendant la visite, l'hôte ne répond plus : rien n'est gardé, au nom de personne", async () => {
+    const hote = fauxHote({ connecte: { identifiant: "jerome", role: "parent" }, fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 99;
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet, connu: () => ({ compte: "jerome", role: "parent" }) });
+    expect(seance.etat).toBe(ETATS.PARENT);
+    await seance.ranger(reponse("vec-milieu"));
+    expect(gardees(carnet, "come")).toEqual([]);
+    expect(gardees(carnet, "jerome")).toEqual([]);
+  });
+
+  it("l'hôte dit que personne n'est connecté (401) : le propriétaire, même si le dépôt connaissait Saül", async () => {
+    const hote = fauxHote({ connecte: null, fichiers: { come: progressionDeLAppli() } });
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet, connu: () => ({ compte: "saul", role: "eleve" }) });
+    expect(seance.etat).toBe(ETATS.AU_PROPRIETAIRE);
+    expect(seance.compte).toBe("come");
+  });
+
   it("l'hôte ne répond pas à l'ouverture : la séance est celle du propriétaire, ses réponses vont dans son carnet", async () => {
     const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
     hote.pannes = 99;
@@ -702,11 +740,11 @@ describe("les exercices faits sans réseau partent d'abord (route A, H3, trouvé
   // La page des exercices a une copie de Côme qui n'est pas encore partie (faite sans réseau) :
   // si la séance écrivait au serveur avant elle, la version du serveur deviendrait la plus récente,
   // et la page des exercices perdrait, en la reprenant, ce qui n'est pas une réponse (le nom de
-  // l'application, celui du dragon, les défis) fait sans réseau.
-  const exercicesEnAttente = (plus = {}) => fauxCarnet({ [CLE_DES_EXERCICES_EN_ATTENTE]: "1", [cleLocale("come")]: JSON.stringify(progressionDeLAppli()), ...plus });
+  // l'application, celui de la créature, les défis) fait sans réseau.
+  const exercicesEnAttente = (plus = {}) => fauxCarnet({ [cleDesExercicesEnAttente("come")]: "1", [cleLocale("come")]: JSON.stringify(progressionDeLAppli()), ...plus });
 
   it("la clé de l'attente est celle de la page des exercices", () => {
-    expect(CLE_DES_EXERCICES_EN_ATTENTE).toBe(CLE_ATTENTE);
+    expect(cleDesExercicesEnAttente("come")).toBe(cleDeLAttente("come"));
   });
 
   it("l'élève est connecté, mais ses exercices attendent : la séance garde ses réponses, sans rien écrire au serveur", async () => {
@@ -719,7 +757,7 @@ describe("les exercices faits sans réseau partent d'abord (route A, H3, trouvé
     expect(ecritures(hote)).toEqual([]);
     expect(JSON.parse(carnet.donnees[cleDesReponses("come")]).map((r) => r.item.gabarit)).toEqual(["vec-milieu"]);
     // La page des exercices a envoyé les siens : la réponse suivante emporte tout.
-    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    carnet.removeItem(cleDesExercicesEnAttente("come"));
     await seance.ranger(reponse("vec-somme"));
     expect(seance.etat).toBe(ETATS.ENREGISTRE);
     expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
@@ -733,7 +771,7 @@ describe("les exercices faits sans réseau partent d'abord (route A, H3, trouvé
     await seance.ranger(reponse("vec-milieu"));
     await seance.ranger(reponse("vec-somme"));
     expect(seance.etat).toBe(ETATS.EXERCICES_D_ABORD);
-    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    carnet.removeItem(cleDesExercicesEnAttente("come"));
     await seance.ranger(reponse("vec-point"));
     expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme", "vec-point"]);
   });
@@ -745,18 +783,25 @@ describe("les exercices faits sans réseau partent d'abord (route A, H3, trouvé
     carnet.setItem(cleDesReponses("come"), JSON.stringify([{ ...r, item: { gabarit: r.item.gabarit, coefficients: r.item.coefficients, facon: r.item.facon } }]));
     expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come" })).toBe(ETATS.EXERCICES_D_ABORD);
     expect(ecritures(hote)).toEqual([]);
-    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    carnet.removeItem(cleDesExercicesEnAttente("come"));
     expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come" })).toBe(ETATS.ENREGISTRE);
     expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu"]);
   });
 
-  it("l'attente d'un autre compte, ou une marque sans copie de ce compte, n'arrête rien", async () => {
-    for (const carnet of [fauxCarnet({ [CLE_DES_EXERCICES_EN_ATTENTE]: "1" }), fauxCarnet({ [cleLocale("come")]: JSON.stringify(progressionDeLAppli()) })]) {
+  it("l'attente d'un autre compte, ou une marque sans copie de ce compte, n'arrête rien (relecture de H3)", async () => {
+    const copieDeCome = { [cleLocale("come")]: JSON.stringify(progressionDeLAppli()) };
+    for (const carnet of [fauxCarnet({ [cleDesExercicesEnAttente("saul")]: "1", [cleLocale("saul")]: "{}", ...copieDeCome }), fauxCarnet(copieDeCome), fauxCarnet({ [cleDesExercicesEnAttente("come")]: "1" })]) {
       const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
       const seance = await ouvrir(hote, { carnet });
       await seance.ranger(reponse("vec-milieu"));
       expect(seance.etat).toBe(ETATS.ENREGISTRE);
     }
+  });
+
+  it("la marque d'avant H3, commune à l'appareil, avec une copie de ce compte : la séance attend aussi", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const seance = await ouvrir(hote, { carnet: fauxCarnet({ [CLE_ATTENTE]: "1", [cleLocale("come")]: JSON.stringify(progressionDeLAppli()) }) });
+    expect(seance.etat).toBe(ETATS.EXERCICES_D_ABORD);
   });
 
   it("la phrase dit quoi faire", () => {

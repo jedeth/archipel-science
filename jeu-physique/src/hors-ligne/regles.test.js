@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADRESSES_INTERDITES } from "./liste.js";
 import {
-  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, quoiFaire, raisonDeLEchec,
+  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, quoiFaire, raisonDeLEchec, suivreLesNouvellesVersions,
 } from "./regles.js";
 
 const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
@@ -206,5 +206,47 @@ describe("phraseDeLaNouvelleVersion (route A, H3)", () => {
   it("sinon, rien", () => {
     expect(phraseDeLaNouvelleVersion({ garder: true, nouvelle: false })).toBe(null);
     expect(phraseDeLaNouvelleVersion({ garder: false, nouvelle: true })).toBe(null);
+  });
+});
+
+describe("suivreLesNouvellesVersions (route A, H3, relecture)", () => {
+  // Un faux service worker, et une fausse inscription : de simples cibles d'événements.
+  const fauxServiceWorker = () => Object.assign(new EventTarget(), { state: "installing" });
+  const fausseInscription = ({ installing = null, waiting = null } = {}) => Object.assign(new EventTarget(), { installing, waiting });
+  const installer = (inscription, sw) => {
+    sw.state = "installed";
+    inscription.installing = null;
+    inscription.waiting = sw;
+    sw.dispatchEvent(new Event("statechange"));
+  };
+
+  it("une version qui s'installait déjà à l'inscription (lancée par la navigation) est annoncée", () => {
+    const sw = fauxServiceWorker();
+    const inscription = fausseInscription({ installing: sw });
+    const dits = [];
+    suivreLesNouvellesVersions(inscription, () => true, (oui) => dits.push(oui));
+    installer(inscription, sw);
+    expect(dits.at(-1)).toBe(true);
+  });
+
+  it("une version trouvée plus tard (updatefound) est annoncée", () => {
+    const inscription = fausseInscription();
+    const dits = [];
+    suivreLesNouvellesVersions(inscription, () => true, (oui) => dits.push(oui));
+    expect(dits).toEqual([false]);
+    const sw = fauxServiceWorker();
+    inscription.installing = sw;
+    inscription.dispatchEvent(new Event("updatefound"));
+    installer(inscription, sw);
+    expect(dits.at(-1)).toBe(true);
+  });
+
+  it("une version qui attend déjà est annoncée tout de suite ; à la première installation (rien en service), rien", () => {
+    const dits = [];
+    suivreLesNouvellesVersions(fausseInscription({ waiting: fauxServiceWorker() }), () => true, (oui) => dits.push(oui));
+    expect(dits).toEqual([true]);
+    const premiere = [];
+    suivreLesNouvellesVersions(fausseInscription({ waiting: fauxServiceWorker() }), () => false, (oui) => premiere.push(oui));
+    expect(premiere).toEqual([false]);
   });
 });

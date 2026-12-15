@@ -150,6 +150,24 @@ export function ligneDeLaVersion(version) {
   return `Version du jeu : ${date}, ${commit}`;
 }
 
+/*
+  Suit une inscription de service worker, et dit à chaque changement si une nouvelle version est
+  prête et attend (route A, H3, § 5.6).
+  Reçoit : l'inscription (ServiceWorkerRegistration) ; aEnService() : vrai si une version est déjà
+           en service (navigator.serviceWorker.controller) : à la toute première installation, il
+           n'y a rien à annoncer ; dire(vrai ou faux).
+  Écoute le service worker qui s'installe DÉJÀ (relecture de H3 : la mise à jour lancée par la
+  navigation peut avoir commencé avant l'inscription, et son « updatefound » être passé), puis
+  ceux que « updatefound » annoncera.
+*/
+export function suivreLesNouvellesVersions(inscription, aEnService, dire) {
+  const voir = () => dire(inscription.waiting != null && aEnService());
+  const suivre = (sw) => sw?.addEventListener("statechange", voir);
+  voir();
+  suivre(inscription.installing);
+  inscription.addEventListener("updatefound", () => suivre(inscription.installing));
+}
+
 /**
   LA NOUVELLE VERSION ANNONCÉE (route A, tranche H3 ; conception § 2, point 5, et § 5.6).
   Reçoit : { garder (doitGarder), nouvelle (une version installée attend la fermeture de toutes
