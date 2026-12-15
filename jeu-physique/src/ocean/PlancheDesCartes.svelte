@@ -5,7 +5,8 @@
   puis par île. C'est une planche de RELECTURE, pour les adultes : on y vérifie d'un coup
   d'œil qu'un dessin est juste, qu'une règle tient dans son verso, qu'une phrase fait
   sourire. Aucun bouton du jeu n'y mène : on y vient par l'adresse, en ajoutant
-  « #ocean-cartes » à la fin.
+  « #ocean-cartes » à la fin. Depuis le 15 décembre 2026, la page du parent de l'appli
+  (olympiade/prive/parent.html, section « Les cartes du jeu ») porte un lien vers cette adresse.
 
       <PlancheDesCartes {figures} />
 -->
@@ -28,7 +29,7 @@
 <div class="planche">
   <h2 class="bd">Toutes les cartes</h2>
   <p class="chapeau">
-    Planche de relecture : les {NOMBRE_DE_CARTES} cartes de l'océan, celles du primaire et celles du collège déjà écrites, le recto à gauche, le verso à droite.
+    Planche de relecture : les {NOMBRE_DE_CARTES} cartes de l'océan, du primaire au lycée, le recto à gauche, le verso à droite.
   </p>
 
   {#each planche as { archipel, iles } (archipel.cle)}
