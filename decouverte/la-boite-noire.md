@@ -156,7 +156,8 @@ Leibniz 1684, six pages (boite4) ; Apollonius (boite5) ; Rudolff 1525 et la sph�
 
 Le testeur (`jeu-physique/essais/testeur/rapports/2026-12-13-la-boite-noire-applique.md`) a joué
 l'île en entier comme un élève qui sort de 3e. Jérôme a demandé le 13/12 « corrige les crochets et
-l'étape 9 ». Fait le même jour ; le reste du rapport (±∞, x ↦ x², l'étape 7) attend.
+l'étape 9 ». Fait le même jour, en ligne le même jour (PR #62) ; le reste du rapport (±∞, x ↦ x²,
+l'étape 7) attend.
 
 1. **Les crochets (boite4 et boite8).** Les intervalles et leurs crochets étaient employés sans
    jamais être expliqués sur le chemin de l'île (ils sont enseignés dans « Sous zéro », étape 8,
@@ -224,5 +225,5 @@ relit, puis il est commité. Corriger une carte validée demande ensuite
 - 12/12 : PR #58 fusionnée par Jérôme (`520b339`) et **en ligne** (build du jeu). Côme peut jouer
   l'île : les textes corrigés sont ceux qu'il verra et que Jérôme validera.
 - 13/12 : le testeur élève joue l'île (l'appliqué) ; Jérôme demande de corriger les crochets et
-  l'étape 9 (§ 4.3) ; fait le même jour, sur la branche locale `testeur-sac`, **pas encore en
-  ligne** : Côme voit encore les anciens textes tant que Jérôme n'a pas demandé la mise en ligne.
+  l'étape 9 (§ 4.3) ; fait le même jour ; PR #62 fusionnée (`c25980c`) et **en ligne le 13/12** :
+  ce sont ces textes que Côme verra et que Jérôme validera.

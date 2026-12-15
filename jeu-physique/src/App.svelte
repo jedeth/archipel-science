@@ -148,9 +148,11 @@
   // DEPUIS LE 14 DÉCEMBRE 2026, L'ACCUEIL EST « LES TROIS PORTES » (src/portes/) : Explorer (la
   // carte), S'entraîner et Réviser (les chapitres). « #carte » ouvre la carte directement, « #chapitres »
   // la liste des chapitres, « #chapitre-seconde-maths/les-vecteurs » un chapitre.
-  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : demande[0] === "chapitre" ? "chapitres" : "portes");
+  // « #film-seconde-maths/les-fonctions » ouvre un chapitre sur son film, le conférencier
+  // (prototype du 14 décembre 2026, src/conferencier/).
+  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : demande[0] === "chapitre" || demande[0] === "film" ? "chapitres" : "portes");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
-  let chapitreOuvert = $state(demande[0] === "chapitre" ? demande.slice(1).join("-") : null);
+  let chapitreOuvert = $state(demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
   let porte = $state("entrainer");
   // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
   const rechercheAuDepart = demande[0] === "chercher";
@@ -363,7 +365,7 @@
 {:else if vue === "portes"}
   <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
 {:else if vue === "chapitres"}
-  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} />
+  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}

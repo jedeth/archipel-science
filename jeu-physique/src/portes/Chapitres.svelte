@@ -5,18 +5,32 @@
   des parcours (la seconde en maths, la seconde en physique-chimie), puis la page d'un chapitre
   en trois zones : comprendre (ses étapes, sur la carte), s'entraîner (l'Olympiade, le repère),
   réviser (le cours tiré des cartes, les séries jouées). Les données sont dans chapitres.js.
+  Depuis le 14 décembre 2026, un chapitre qui a un film porte le bouton « Le conférencier » sous
+  son intitulé (prototype : src/conferencier/). « filmAuDepart » l'ouvre dès l'arrivée.
 
-      <Chapitres bind:chapitre auRevenir={…} auVoirLaCarte={(ile, etape) => …} auOuvrir={(ecran) => …} porte="entrainer" />
+      <Chapitres bind:chapitre auRevenir={…} auVoirLaCarte={(ile, etape) => …} auOuvrir={(ecran) => …} porte="entrainer" filmAuDepart={false} />
 -->
 <script>
   import { journal } from "../lib/journal.svelte.js";
   import { PARCOURS_ET_CHAPITRES, trouverChapitre, seriesJouees, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
+  import Conferencier from "../conferencier/Conferencier.svelte";
+  import { filmDuChapitre, dureeDuFilm } from "../conferencier/film.js";
 
   let {
     chapitre = $bindable(null),   // la clé du chapitre ouvert (« seconde-maths/les-vecteurs »), ou null : la liste
     porte = "entrainer",          // la porte par laquelle on est venu : « entrainer » ou « reviser » (l'ordre des zones)
     auRevenir, auVoirLaCarte, auOuvrir,
+    filmAuDepart = false,         // true : le film du chapitre s'ouvre dès l'arrivée (« #film-… »)
   } = $props();
+
+  // Le film du chapitre ouvert, s'il en a un, et s'il est à l'écran.
+  let film = $derived(chapitre === null ? null : filmDuChapitre(chapitre));
+  let enFilm = $state(false);
+  $effect.pre(() => { if (filmAuDepart) enFilm = true; });
+  function quitterLeFilm() {
+    enFilm = false;
+    window.scrollTo(0, 0);
+  }
 
   let ouvert = $derived(chapitre === null ? null : trouverChapitre(chapitre));
   let series = $derived(seriesJouees(journal.faits));
@@ -33,7 +47,7 @@
 
 <div class="chapitres">
   <header class="barre">
-    <button type="button" class="petit-bouton" onclick={() => (chapitre === null ? auRevenir() : (chapitre = null))}>{chapitre === null ? "← Accueil" : "← Les chapitres"}</button>
+    <button type="button" class="petit-bouton" onclick={() => (chapitre === null ? auRevenir() : ((chapitre = null), (enFilm = false)))}>{chapitre === null ? "← Accueil" : "← Les chapitres"}</button>
     <h1>{ouvert ? ouvert.titre : porte === "reviser" ? "Réviser" : "S'entraîner"}</h1>
   </header>
 
@@ -58,6 +72,12 @@
   {:else}
     <div class="page">
       <p class="programme">{ouvert.programme}</p>
+      {#if film}
+        <button type="button" class="conferencier" onclick={() => (enFilm = true)}>
+          <span class="lecture" aria-hidden="true">▶</span>
+          <span class="mots"><span class="titre">Le conférencier</span><span class="sous">L'histoire du chapitre, d'île en île · {film.plans.length} plans, environ {Math.max(1, Math.round(dureeDuFilm(film) / 60))} min</span></span>
+        </button>
+      {/if}
       {#each ordre as zone (zone)}
         {#if zone === "comprendre"}
           <section class="zone">
@@ -125,6 +145,12 @@
   {/if}
 </div>
 
+{#if enFilm && film}
+  {#key film.cle}
+    <Conferencier {film} auFermer={quitterLeFilm} auSuivant={(cle) => (chapitre = cle)} />
+  {/key}
+{/if}
+
 <style>
   .chapitres { min-height: 100vh; display: flex; flex-direction: column; background: var(--fond); }
   .barre { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px 16px; background: var(--carte); border-bottom: 1px solid var(--trait); }
@@ -152,5 +178,10 @@
   .pont { border-top: 1px dashed var(--trait); padding-top: 4px; }
   .histoire { margin: 0; font-size: 14px; line-height: 1.5; padding: 10px 12px; background: #f6efe0; border-radius: 10px; }
   .sous-titre { margin: 6px 0 0; font-size: 15px; }
+  .conferencier { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px; border: none; border-radius: 14px; background: linear-gradient(120deg, #2a3557, #141a2c); color: #f4efe3; font: inherit; }
+  .conferencier .lecture { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 20px; background: #f2b705; color: #141210; font-size: 16px; }
+  .conferencier .mots { display: grid; gap: 1px; }
+  .conferencier .titre { font-weight: 700; font-size: 16px; }
+  .conferencier .sous { font-size: 13px; color: inherit; opacity: 0.8; }
   .series li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; background: var(--fond); border-radius: 8px; font-size: 14px; }
 </style>

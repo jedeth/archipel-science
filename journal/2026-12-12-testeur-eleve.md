@@ -3,7 +3,7 @@
 **Statut :** décidé (le principe, par Jérôme ; les tranches T1 à T6 et les ajustements ci-dessous,
 validés par Jérôme le 13/12) ; réalisé : T1, le sac ; T2, le banc, ouvert sur le site en ligne
 par Jérôme le 13/12 ; T3, la définition de l'agent, son lanceur, sa garde et son contrôle ; T4, le
-premier passage (La boîte noire, l'appliqué), le 13/12 (branche locale `testeur-sac`)
+premier passage (La boîte noire, l'appliqué), le 13/12 ; fusionné (PR #62, `c25980c`) et en ligne le 13/12
 **Participants :** Jérôme (décision), Claude sur claude.ai (le document), Claude Code (la lecture)
 
 ## Le besoin
@@ -229,3 +229,8 @@ compte `test`** avant Côme, et écrit un rapport court de pré-validation. Le d
   boite4 et boite8, avant le piège ; à boite9, un seul vocabulaire (« une prévision à vérifier »
   juste au-delà des relevés, « il ne garantit plus rien » loin au-delà). Pas encore en ligne.
   Restent en attente : ±∞, x ↦ x², l'étape 7, et sa lecture du rapport.
+- **Fusionné et en ligne le 13/12**, sur la demande de Jérôme (« oui, pousse et ouvre la PR », puis
+  « oui, fusionne et mets en ligne ») : `testeur-sac` poussée, **PR #62** ouverte, essais de GitHub
+  au vert (jeu 3 484, testeur 51, figures 54), fusionnée par Claude Code (`c25980c`). Clone servi tiré à `c25980c` ; ni dépendance ni appli changées (seulement deux scripts dans `jeu-physique/package.json`), donc ni `npm ci` ni conteneur reconstruit ; build du jeu seul ; boite4, boite8 et boite9 rejouées par `essais/jouer_moule.py` sur le jeu construit : aucune fautive. L'ancien jeu est gardé dans `/home/molina/dist-jeu-avant-pr62`.
+  Côme voit les crochets et l'étape 9 corrigés. La suite se fait sur la branche locale
+  `testeur-suite`, partie de `c25980c`.
