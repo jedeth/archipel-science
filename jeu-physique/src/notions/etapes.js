@@ -9,7 +9,13 @@
   Toutes les étapes dessinées sur la carte sont ici, jouables ou en construction : 374 au
   4 décembre 2026, 507 depuis le 6 décembre (treize îles sans étape du primaire), 528 depuis le 11 (la seconde en
   maths : douze étapes du lycée sur neuf îles, et l'île « La boîte noire »), 540 depuis le 12 (la seconde en
-  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes). Une étape ajoutée au jeu doit être ajoutée ici (le test le vérifie).
+  physique-chimie : cinq étapes du lycée sur quatre îles, et l'île « Le tambour », sept étapes), 543 depuis le 14 (trois
+  étapes de 4e en maths, au bout de « Géants et minuscules », des « Dés » et de « Règle et compas »), 546 le même jour
+  (trois étapes neuves du collège pour le parcours de 4e en physique-chimie : tri12, ciel12, chaud14), 552 le même jour
+  (l'île « La maquette », l'espace, six étapes), 558 le même jour (six talons de maths de seconde reçoivent leur
+  étape : balance10, balance11, geants10, sondage10, robot13, tresor13), 562 le même jour (quatre talons de
+  physique-chimie de seconde : chute12, circuit14, tri13, carbone12). Une étape ajoutée au jeu doit être ajoutée ici
+  (le test le vérifie).
 */
 export const ETAPES = {
   // ---- Le ressort (onze épisodes faits à la main)
@@ -89,6 +95,8 @@ export const ETAPES = {
   parts6: ["addition-fractions"],
   parts7: ["multiplication-fractions"],
   parts8: ["division-fractions"],
+  parts9: ["decimaux", "fractions-egales"],   // le 15 décembre 2026 (la 6e)
+  parts10: ["fraction-quotient", "division-euclidienne"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Sous zéro
   zero1: ["nombres-negatifs"],
@@ -121,6 +129,7 @@ export const ETAPES = {
   briques6: ["pgcd"],
   briques7: ["ppcm"],
   briques8: ["parite-demonstration", "implication-reciproque"],
+  briques9: ["division-euclidienne", "duree"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Géants et minuscules
   geants1: ["doublement"],
@@ -131,6 +140,9 @@ export const ETAPES = {
   geants6: ["regles-puissances"],
   geants7: ["ecriture-scientifique"],
   geants8: ["estimation"],
+  geants9: ["prefixes-unites", "puissances-de-dix", "exposants-negatifs"],   // ajoutée le 14 décembre 2026 (la 4e)
+  geants10: ["arrondir-chiffres-significatifs", "ecriture-scientifique", "estimation"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  geants11: ["entiers", "multiplication"],   // le 15 décembre 2026 (la 6e)
 
   // ---- Le côté du carré
   racine1: ["triangle-3-4-5"],
@@ -153,6 +165,9 @@ export const ETAPES = {
   balance7: ["systeme-graphique"],
   balance8: ["equation-x2-egal-a", "second-degre"],   // en seconde, x² = a ; en première, le trinôme
   balance9: ["somme-produit-racines"],
+  balance10: ["isoler-une-variable", "equation-premier-degre", "expression-litterale"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  balance11: ["operations-sur-inegalites", "inequations", "comparer-relatifs"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  balance12: ["identite", "distributivite", "expression-litterale"],   // le 15 décembre 2026 (la 4e : la notion d'identité)
 
   // ---- Le robot
   robot1: ["suite-d-instructions"],
@@ -167,6 +182,7 @@ export const ETAPES = {
   robot10: ["fonctions-programmation"],
   robot11: ["ensembles"],
   robot12: ["quantificateurs", "implication-reciproque"],
+  robot13: ["disjonction-des-cas", "implication-reciproque"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Règle et compas
   compas1: ["cercle-report-longueur"],
@@ -181,6 +197,10 @@ export const ETAPES = {
   compas10: ["triangle-rectangle-cercle"],
   compas11: ["triangles-semblables"],
   compas12: ["projete-orthogonal", "theoreme-pythagore"],
+  compas13: ["cas-egalite-triangles", "triangles-semblables", "somme-angles-triangle"],   // ajoutée le 14 décembre 2026 (la 4e)
+  compas14: ["parallelogramme", "symetrie-centrale"],   // ajoutées la nuit du 14 décembre 2026 (la 5e)
+  compas15: ["angles-paralleles", "somme-angles-triangle"],
+  compas16: ["hauteurs-triangle", "aire-triangle"],
 
   // ---- Le plein et le creux
   plein1: ["perimetre-aire", "unites-longueur"],
@@ -206,6 +226,15 @@ export const ETAPES = {
   tresor10: ["droites-plans-espace"],
   tresor11: ["coordonnees-vecteur", "produit-vecteur-reel", "theoreme-pythagore"],
   tresor12: ["equation-cartesienne-droite", "colinearite"],
+  tresor13: ["determinant-deux-vecteurs", "colinearite", "coordonnees-vecteur"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+
+  // ---- La maquette (14 décembre 2026) : l'espace
+  maquette1: ["patron-cube-pave", "volume-pave"],
+  maquette2: ["perspective-cavaliere", "patron-cube-pave"],
+  maquette3: ["reperage-pave", "reperage-plan"],
+  maquette4: ["patron-pyramide-cone", "nombre-pi", "volume-cone-pyramide"],
+  maquette5: ["sections-planes", "aire-disque"],
+  maquette6: ["vues-d-un-solide", "perspective-cavaliere"],
 
   // ---- Les dés
   des1: ["vocabulaire-hasard"],
@@ -219,6 +248,7 @@ export const ETAPES = {
   des9: ["loi-binomiale"],
   des10: ["esperance", "variance-ecart-type-aleatoire"],
   des11: ["evenements-union-intersection", "compter-les-cas"],
+  des12: ["evenement-contraire", "equiprobabilite"],   // ajoutée le 14 décembre 2026 (la 4e)
 
   // ---- Le sondage
   sondage1: ["recueillir-donnees"],
@@ -230,6 +260,8 @@ export const ETAPES = {
   sondage7: ["correlation-causalite"],
   sondage8: ["echantillon-marge-erreur"],
   sondage9: ["fluctuation-echantillonnage", "frequences-stabilisation"],
+  sondage10: ["moyenne-ponderee", "moyenne"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  sondage11: ["histogramme", "recueillir-donnees"],   // le 15 décembre 2026 (la 3e : l'histogramme)
 
   // ---- Les escaliers
   escaliers1: ["regle-d-une-suite"],
@@ -268,6 +300,7 @@ export const ETAPES = {
   chute9: ["independance-des-mouvements", "trajectoire-parabolique"],
   chute10: ["chute-resistance-air"],
   chute11: ["vecteur-vitesse", "variation-vitesse-force", "vitesse-positions"],
+  chute12: ["variabilite-mesure", "moyenne", "dispersion"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Pousser, tirer
   pousser1: ["inertie"],
@@ -281,6 +314,7 @@ export const ETAPES = {
   pousser9: ["quantite-de-mouvement"],
   pousser10: ["choc-transfert-energie", "energie-mecanique"],
   pousser11: ["energie-de-rotation"],
+  pousser12: ["actions-contact-distance"],   // la nuit du 14 décembre 2026 (la 5e)
 
   // ---- Le ciel
   ciel1: ["tour-de-la-terre", "angle"],
@@ -294,6 +328,9 @@ export const ETAPES = {
   ciel9: ["orbites-ellipses"],
   ciel10: ["troisieme-loi-kepler"],
   ciel11: ["peser-un-astre"],
+  ciel12: ["annee-lumiere", "vitesse-de-la-lumiere"],
+  ciel13: ["eclipses", "phases-de-la-lune"],   // la nuit du 14 décembre 2026 (la 5e)
+  ciel14: ["rotation-revolution", "saisons"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le poids de l'air
   air1: ["pression-de-l-air"],
@@ -323,6 +360,9 @@ export const ETAPES = {
   chaud11: ["premier-principe", "irreversibilite"],
   chaud12: ["bilan-radiatif"],
   chaud13: ["energie-changement-d-etat", "paliers-changement-d-etat"],
+  chaud14: ["formes-conversions-energie", "combustion"],
+  chaud15: ["effet-de-serre", "conduction-convection-rayonnement"],   // ajoutée le 14 décembre 2026 (l'effet de serre, pour la 3e)
+  chaud16: ["ressources-energie", "effet-de-serre"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le circuit
   circuit1: ["circuit-ferme"],
@@ -338,6 +378,7 @@ export const ETAPES = {
   circuit11: ["pont-diviseur-capteur"],
   circuit12: ["loi-des-noeuds-mailles", "intensite", "tension"],
   circuit13: ["caracteristique-dipole", "loi-d-ohm", "pont-diviseur-capteur"],
+  circuit14: ["capteur-etalonnage", "caracteristique-dipole"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- L'aimant
   aimant1: ["electricite-statique"],
@@ -368,6 +409,7 @@ export const ETAPES = {
   rayon12: ["effet-doppler"],
   rayon13: ["lunette-astronomique"],
   rayon14: ["oeil-modele-reduit", "construire-une-image"],
+  rayon15: ["sources-objets-diffusants", "lumiere-droite"],   // la nuit du 14 décembre 2026 (la 5e)
 
   // ---- Le tambour (le son, une île de la seconde, 12 décembre 2026)
   tambour1: ["son-vibration"],
@@ -377,6 +419,7 @@ export const ETAPES = {
   tambour5: ["timbre-spectre", "frequence-hauteur", "harmoniques"],
   tambour6: ["echo-sonar", "mesure-vitesse-du-son"],
   tambour7: ["domaine-audible", "frequence-hauteur"],
+  tambour8: ["signaux-information", "son-milieu"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le grand tri
   tri1: ["etats-de-la-matiere"],
@@ -390,6 +433,10 @@ export const ETAPES = {
   tri9: ["concentration-en-masse"],
   tri10: ["conservation-de-la-masse"],
   tri11: ["composition-de-l-air"],
+  tri12: ["tests-chimiques", "composition-de-l-air"],
+  tri13: ["dilution", "concentration-en-masse"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
+  tri14: ["corps-pur-melange", "dissolution"],   // ajoutée le 14 décembre 2026 (le dernier talon du cycle 4)
+  tri15: ["proprietes-des-materiaux", "conducteurs-isolants"],   // le 15 décembre 2026, au matin (la 6e)
 
   // ---- Le cœur de l'atome
   coeur1: ["decouverte-radioactivite"],
@@ -415,6 +462,8 @@ export const ETAPES = {
   chou9: ["acides-forts-faibles"],
   chou10: ["titrage-ph-metrique"],
   chou11: ["solution-tampon"],
+  chou12: ["pictogrammes-de-danger", "acide-ou-basique"],   // le 15 décembre 2026, au matin (la 6e)
+  chou13: ["ions-h-ho", "ph", "neutralisation"],   // le 15 décembre 2026 (la 3e : les ions H⁺ et HO⁻)
 
   // ---- Vite ou jamais
   vite1: ["facteurs-cinetiques"],
@@ -526,6 +575,7 @@ export const ETAPES = {
   carbone1: ["carbone-quatre-liaisons"], carbone2: ["alcanes"], carbone3: ["isomeres"], carbone4: ["formules-semi-developpee-topologique"],
   carbone5: ["groupes-caracteristiques"], carbone6: ["esters"], carbone7: ["savon-amphiphile"], carbone8: ["polymeres"],
   carbone9: ["distillation-fractionnee"], carbone10: ["rendement"], carbone11: ["chiralite"],
+  carbone12: ["schema-de-lewis", "liaison-covalente", "liaison-double-triple"],   // ajoutée le 14 décembre 2026 (un talon de seconde)
 
   // ---- Sept îles de la mer des machines sans étape du primaire, entrées sur la carte le 6 décembre 2026
   // ---- La cuisine du restaurant

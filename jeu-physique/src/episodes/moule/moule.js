@@ -45,6 +45,16 @@ export const SUR_MESURE = ["air1", "parts1", "parts2", "parts3", "parts4", "part
 // fiches du collège se décide dessus (MOULE.md, § 8). La troisième, « Un, trois, cinq,
 // sept », essaie la figure animée (le « film »). Puis les six de « Pousser, tirer » (atelier
 // vu de dessus) et les deux autres de « La chute » (atelier vu de côté, 7 décembre 2026).
+// Puis, le 14 décembre 2026, trois étapes qui manquaient au parcours de maths de la seconde :
+// sondage6 et sondage7 (à l'atelier du hasard), et roue1, la première étape de « La grande roue ».
+// Le 14 décembre 2026, six étapes du collège qui manquaient au parcours de maths de seconde :
+// python2 à python6 (des dessins de code, et deux modes neufs du monde du python, « condition »
+// et « tortue ») et robot8 (des dessins seulement : le monde de la logique est gelé).
+// Le 14 décembre 2026, les quatre étapes des Formes qui manquaient au parcours de maths de
+// seconde : tresor4, tresor5 et tresor6 (« La carte au trésor »), et compas10 (« Règle et
+// compas »), jouées dans l'atelier du repère.
+// Le 14 décembre 2026, trois étapes neuves de 4e, ajoutées au bout de leur île avec leur carte :
+// geants9 (les préfixes), des12 (l'événement contraire), compas13 (les cas d'égalité des triangles).
 export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser3", "pousser5", "pousser6", "pousser8", "pousser10", "chute5", "chute7", "ciel5", "ciel6", "ciel7", "ciel8", "air6", "air7", "air8", "air9", "air10", "air11", "chaud5", "chaud6", "chaud7", "chaud8",
   "circuit4", "circuit5", "circuit6", "circuit7", "circuit8", "circuit9",
   "aimant6", "aimant7", "aimant8", "rayon6", "rayon7", "rayon8",
@@ -54,7 +64,57 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
   "briques5", "briques6", "briques7", "briques8",
   "geants5", "geants6", "geants7", "geants8",
   "racine5", "racine6", "racine7", "racine8",
-  "balance3", "balance4", "balance5", "balance6", "balance7"];
+  "balance3", "balance4", "balance5", "balance6", "balance7",
+  "sondage6", "sondage7", "roue1",
+  "python2", "python3", "python4", "python5", "python6", "robot8",
+  "tresor4", "tresor5", "tresor6", "compas10",
+  "geants9", "des12", "compas13",
+  // La nuit du 14 décembre 2026 : trois étapes neuves de géométrie de 5e, au bout de « Règle et compas ».
+  "compas14", "compas15", "compas16",
+  // La même nuit : trois étapes neuves de physique de 5e, au bout de leur île.
+  "ciel13", "pousser12", "rayon15",
+  // Le 15 décembre au matin : quatre étapes neuves de la 6e, au bout de leur île.
+  "parts9", "parts10", "briques9", "geants11",
+  "ciel14", "tri15", "chou12",   // la 6e en physique-chimie (15 décembre 2026, au matin)
+  "chaud16", "tambour8",   // les deux derniers manques de la 6e en physique-chimie (15 décembre 2026, au matin)
+  "balance12",   // la notion d'identité, le dernier manque de la 4e (15 décembre 2026)
+  "sondage11", "chou13",   // les deux derniers manques de la 3e, l'histogramme et les ions (15 décembre 2026)
+  // 14 décembre 2026 : les étapes des Formes qui manquaient au parcours de 4e.
+  "compas7", "compas8", "compas9", "plein7", "plein9",
+  // 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, au bout de leur île, pour le
+  // parcours de 4e (src/parcours/quatrieme-physique-chimie.js) : les tests caractéristiques,
+  // l'année-lumière (dans l'atelier de l'optique), les formes de l'énergie et leurs conversions.
+  "tri12", "ciel12", "chaud14", "chaud15",
+  // 14 décembre 2026 : les quatre dernières étapes du parcours de 4e en physique-chimie, chacune la
+  // première de son île : tableau3 (« Le grand tableau »), rouille5 (« La rouille et la pile »),
+  // tambour1 et tambour6 (« Le tambour »), en dessins, films et tableaux.
+  "tableau3", "rouille5", "tambour1", "tambour6",
+  // 14 décembre 2026 : les étapes du collège qui manquaient au parcours de physique-chimie de la
+  // seconde : tableau1, tableau2, tableau4, tableau5 et tableau6 (« Le grand tableau »).
+  "tableau1", "tableau2", "tableau4", "tableau5", "tableau6",
+  // Puis les trois autres : douzaine1 (« La douzaine du chimiste »), vite2 (« Vite ou jamais ») et
+  // carbone1 (« Les chaînes de carbone ») : le collège du parcours de seconde est complet.
+  "douzaine1", "vite2", "carbone1",
+  // 14 décembre 2026 : l'île neuve « La maquette », l'espace (le thème du cycle 4 qui n'avait pas
+  // d'île) : ses cinq étapes du collège, en dessins, films et tableaux. Sa première, maquette1,
+  // est du primaire : sa carte la fait jouer.
+  "maquette2", "maquette3", "maquette4", "maquette5", "maquette6",
+  // Le même jour, les étapes du collège hors des parcours, qui complètent le collège : rouille1 à 4, compas11, plein8.
+  "rouille1", "rouille2", "rouille3", "rouille4", "compas11", "plein8",
+  // Le même jour, l'île du chou rouge au collège : le pH, la dilution, la neutralisation, l'acide qui ronge.
+  "chou3", "chou4", "chou5", "chou6",
+  // Le même jour, la boule de neige au collège : la croissance et la décroissance exponentielles.
+  "boule2", "boule3", "boule4",
+  // Le même jour, la suite géométrique sur l'île des escaliers.
+  "escaliers6",
+  // Le même jour, « La pente » s'ouvre : ses deux étapes du collège (contenus/pente.js, fichier neuf).
+  "pente1", "pente2",
+  // Puis deux étapes du « Robot » qui manquaient, le tri et le binaire.
+  "robot6", "robot7",
+  // Et tresor3, la latitude et la longitude, entre le primaire et l'atelier du repère.
+  "tresor3",
+  // Et tri14, une étape neuve au bout du « Grand tri », pour le talon « corps pur ou mélange ».
+  "tri14"];
 
 // LES ÉTAPES DU LYCÉE (8 décembre 2026) : comme celles du collège, une étape du lycée se joue
 // dès que sa fiche est écrite ET qu'elle est inscrite ici. Jérôme a décidé ce jour-là que toutes
@@ -70,7 +130,30 @@ export const FICHES_DU_COLLEGE = ["des5", "des6", "chute4", "pousser2", "pousser
 // contenus.test.js vérifie, comme pour le collège, que chaque nom a sa fiche et sa carte du lycée.
 export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
   "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12",
-  "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
+  "tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12",
+  // 14 décembre 2026 : la physique-chimie de seconde, après les cartes des lots 4 et 6.
+  "circuit12",
+  // Puis circuit13, avec le mode « caracteristique » de l'atelier du circuit (même jour).
+  "circuit13",
+  // Puis chute11, dans le monde neuf du mouvement (même jour).
+  "chute11",
+  // Puis chaud13, avec le mode « palier » de l'atelier de la matière (même jour).
+  "chaud13",
+  // Puis coeur9 et coeur10, avec les modes « fission » et « fusion » de l'atelier de la matière.
+  "coeur9", "coeur10",
+  // Puis le son, avec l'atelier du son, un monde neuf : la période, le retard, les décibels, le spectre, l'audible.
+  "tambour2", "tambour3", "tambour4", "tambour5", "tambour7",
+  // Puis la fin du rayon, avec quatre modes du lycée de l'atelier de l'optique.
+  "rayon9", "rayon10", "rayon11", "rayon14",
+  // Puis l'intérieur de l'atome, dans un atelier neuf, le monde de l'atome.
+  "tableau7", "tableau8", "tableau9", "tableau10",
+  // Puis la mole, dans un atelier neuf, le monde de la mole.
+  "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9",
+  // Le même jour, six talons de maths de seconde reçoivent leur étape, dans un atelier neuf, le monde de l'ardoise.
+  "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13",
+  // Et quatre talons de physique-chimie de seconde, dans des modes neufs de quatre mondes : le mouvement (dix),
+  // le circuit (etalonnage), la mole (dilution), l'atome (lewis).
+  "chute12", "circuit14", "tri13", "carbone12"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

@@ -17,7 +17,14 @@ export const CHIMIE = [
   ["concentration-en-masse", "La concentration en masse : sirop léger, sirop corsé", "matiere", "C4", ["dissolution", "grandeur-quotient"]],
   ["conservation-de-la-masse", "Rien ne se perd : la masse se conserve dans une transformation", "matiere", "C4", ["conservation-masse-etat"]],
   ["composition-de-l-air", "L'air n'est pas un seul gaz", "matiere", "C4", ["etats-de-la-matiere"]],
+  ["corps-pur-melange", "Corps pur ou mélange : homogène, hétérogène", "matiere", "C4", ["etats-de-la-matiere"]],
+  //   objet · 2de « corps purs et mélanges » (revu du cycle 4). Un talon jusqu'au 14/12/2026, venu de talons.js
+  //   avec son étape (tri14) ; au cycle 4 (BO 2020) : « Identifier à partir de ressources documentaires les
+  //   différents constituants d'un mélange », « mélanges homogènes et hétérogènes ».
   ["changement-d-etat-eau", "L'eau change d'état : la buée sous la casserole", "matiere", "C3", ["etats-de-la-matiere"]],
+  ["proprietes-des-materiaux", "Trier les matériaux : ce qui conduit, ce que l'aimant attire, ce que la nature défait", "matiere", "C3", ["conducteurs-isolants"]],
+  //   operation · cycle 3, colonne « fin de sixième » : trier des matériaux par leurs propriétés physiques
+  //   (conductivité, aimant) ; leur durée de décomposition dans la nature. Ajoutée le 15/12/2026 avec tri15.
 
   // ---- L'atome et les éléments
   ["atome-presque-vide", "L'atome est presque vide, le noyau est minuscule", "atome", "C4", ["ordres-de-grandeur"]],
@@ -47,6 +54,8 @@ export const CHIMIE = [
   ["mesomerie-huckel", "Les électrons qui se promènent : mésomérie, Hückel, benzène", "liaison", "U3", ["orbitales-moleculaires"]],
   ["orbitales-frontieres", "Les orbitales qui décident : orbitales frontières et réactivité", "liaison", "U2", ["orbitales-moleculaires"]],
   ["conjugaison-couleur", "La couleur des carottes : conjugaison et absorption", "liaison", "U3", ["mesomerie-huckel", "niveaux-d-energie"]],
+  ["schema-de-lewis", "Le schéma de Lewis : doublets liants et non liants", "liaison", "2de", ["couches-electroniques", "liaison-covalente"]],
+  //   objet · 2de « modèle de Lewis, doublets liants et non liants » ; 1re « lacune électronique » ; talon jusqu'au 14 décembre 2026, son étape : carbone12
 
   // ---- Les transformations chimiques et leurs bilans
   ["electrolyse-de-l-eau", "Défaire l'eau avec une pile : des bulles dans l'eau", "reactions", "C4", ["formule-brute", "circuit-ferme"]],
@@ -70,12 +79,20 @@ export const CHIMIE = [
   ["volume-molaire", "Le volume molaire d'un gaz", "quantites", "1re", ["mole", "thermique-gaz-parfait"]],
   ["titrage", "La goutte de trop : le titrage", "quantites", "1re", ["concentration-molaire", "proportions-reaction"]],
   ["dosage-par-la-couleur", "Doser par la couleur", "quantites", "2de", ["concentration-molaire"]],
+  ["dilution", "Diluer : le facteur de dilution et la fiole jaugée", "quantites", "2de", ["concentration-en-masse"]],
+  //   opération · 2de « préparation d'une solution par dissolution ou dilution, choix de la verrerie » ; talon jusqu'au 14 décembre 2026, son étape : tri13
   ["beer-lambert", "La couleur dosée : la loi de Beer-Lambert", "analyse", "1re", ["dosage-par-la-couleur", "fonction-lineaire"]],
 
   // ---- Les acides et les bases
   ["indicateur-colore", "La potion qui change de couleur : un indicateur coloré", "acides-bases", "C3"],
   ["acide-ou-basique", "Acide ou basique : trier la cuisine", "acides-bases", "C3", ["indicateur-colore"]],
+  ["pictogrammes-de-danger", "Les pictogrammes de danger : lire l'étiquette, ne jamais mélanger", "acides-bases", "C3", ["acide-ou-basique"]],
+  //   objet · cycle 3, colonne « fin de sixième » : les pictogrammes de sécurité, les produits ménagers et leurs
+  //   dangers. Ajoutée le 15/12/2026 avec son étape (chou12).
   ["ph", "L'échelle de 0 à 14 : le pH", "acides-bases", "C4", ["acide-ou-basique"]],
+  ["ions-h-ho", "Les ions H⁺ et HO⁻ : plus de H⁺, acide ; plus de HO⁻, basique", "acides-bases", "C4", ["ph"]],
+  //   objet · programme du cycle 4, en 3e : associer le caractère acide ou basique à la présence d'ions H⁺ et HO⁻.
+  //   Le dernier manque du parcours de 3e en physique-chimie, né le 15/12/2026 avec son étape (chou13).
   ["dilution-ph", "Diluer rapproche de 7, sans jamais le traverser", "acides-bases", "C4", ["ph"]],
   ["neutralisation", "Le duel : un acide et une base se neutralisent", "acides-bases", "C4", ["ph"]],
   ["acide-attaque-metal", "L'acide qui ronge : un acide attaque un métal ou le calcaire", "acides-bases", "C4", ["acide-ou-basique"]],
@@ -159,6 +176,10 @@ export const CHIMIE = [
   ["reactions-oscillantes", "La réaction qui bat : les réactions oscillantes", "cinetique", "U3", ["mecanisme-reactionnel", "lotka-volterra"]],
 
   // ---- L'analyse
+  ["tests-chimiques", "Reconnaître un gaz : la bûchette, l'eau de chaux, la petite détonation", "analyse", "C4", ["composition-de-l-air", "combustion"]],
+  //   instrument · 2de « tests chimiques de l'eau, du dihydrogène, du dioxygène, du dioxyde de carbone »
+  //   Un talon jusqu'au 14/12/2026, venu de talons.js avec son étape (tri12) ; en 4e (cycle 4, BO 2020) :
+  //   « Mettre en œuvre des tests caractéristiques d'espèces chimiques à partir d'une banque fournie (test O₂, CO₂, H₂O) ».
   ["spectroscopie-infrarouge", "Les liaisons qui vibrent : la spectroscopie infrarouge", "analyse", "Tle", ["liaison-ressort", "groupes-caracteristiques"]],
   ["rmn", "Le noyau aimanté : la résonance magnétique nucléaire", "analyse", "U1", ["spin", "champ-magnetique"]],
   ["spectrometrie-de-masse", "Peser une molécule : la spectrométrie de masse", "analyse", "U2", ["masse-molaire", "charge-champ-uniforme"]],

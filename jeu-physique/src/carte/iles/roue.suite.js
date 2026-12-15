@@ -1,11 +1,10 @@
 /*
   ÎLE « LA GRANDE ROUE » — LES LIGNES DE LA CARTE, SUITE
-  Pas d'étape du primaire : toutes les étapes, collège et lycée, sont en construction.
-  L'île est entrée sur la carte le 6 décembre 2026, avec sa carte du collège.
+  Pas d'étape du primaire. L'île est entrée sur la carte le 6 décembre 2026, avec sa carte du
+  collège. Les étapes 2 à 9, du lycée, sont en construction : seulement leur résumé. (L'étape
+  1, du collège, se joue depuis le 14 décembre 2026 : son résumé est dans roue.js.)
 */
 export const RESUMES = {
-  // Étape 1, « La nacelle »
-  roue1: "Une grande roue tourne lentement. Tu es dans une nacelle, et on trace ta hauteur au fil du tour. Quelle forme a la courbe ? À quel moment montes-tu le plus vite ? La hauteur de la nacelle a un nom : le sinus.",
   // Étape 2, « Le tour en rayons »
   roue2: "Prends une ficelle longue comme le rayon de la roue et pose-la sur le bord : elle découpe un angle. Combien de fois cette ficelle tient-elle dans un tour complet ? Pas un nombre entier. Cet angle s'appelle un radian.",
   // Étape 3, « Le cercle de rayon un »

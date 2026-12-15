@@ -12,6 +12,8 @@
     briques6 « Le plus grand carreau »     : le PGCD ;
     briques7 « Les deux phares »           : le PPCM ;
     briques8 « Jamais deux sans trois »    : démontrer avec pair et impair.
+  Et une étape de la 6e (15 décembre 2026, au matin), en dessins :
+    briques9 « Deux cents minutes »        : la division euclidienne, les heures et les minutes.
 
   Le fil de l'île : un nombre, c'est un tas de carrés de chocolat. Le ranger en rectangle,
   c'est l'écrire comme une multiplication. Certains nombres ne se rangent qu'en une ligne.
@@ -82,6 +84,54 @@ function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, a
 const PIECES = { cle: "piece", nom: "La pièce" };
 const RYTHMES = { cle: "rythmes", nom: "Les phares" };
 const SECONDS = { cle: "second", nom: "Le second" };
+
+// ---- briques9 « Deux cents minutes » (15 décembre 2026, au matin : un manque du parcours de 6e) ----
+// Une horloge à aiguilles qui marque h heures et m minutes.
+function horloge(cx, cy, h, m, r = 46) {
+  const aiguille = (angle, longueur, classe) => {
+    const a = angle * Math.PI / 180;
+    return `<path class="${classe}" d="M${cx} ${cy}L${(cx + longueur * Math.sin(a)).toFixed(1)} ${(cy - longueur * Math.cos(a)).toFixed(1)}"/>`;
+  };
+  let graduations = "";
+  for (let k = 0; k < 12; k++) {
+    const a = k * 30 * Math.PI / 180;
+    graduations += `M${(cx + (r - 7) * Math.sin(a)).toFixed(1)} ${(cy - (r - 7) * Math.cos(a)).toFixed(1)}L${(cx + r * Math.sin(a)).toFixed(1)} ${(cy - r * Math.cos(a)).toFixed(1)}`;
+  }
+  return `<circle class="c" cx="${cx}" cy="${cy}" r="${r}"/><path class="t fin" d="${graduations}"/>` +
+    aiguille(((h % 12) + m / 60) * 30, r * 0.5, "t epais") + aiguille(m * 6, r * 0.8, "t") + `<circle class="e" cx="${cx}" cy="${cy}" r="3.5"/>`;
+}
+const LE_BILLET = `<rect class="c" x="20" y="36" width="160" height="90" rx="8"/>
+      <path class="d" d="M140 36V126"/>
+      <text class="gras" x="80" y="68" text-anchor="middle">Le film</text>
+      <text class="petit" x="80" y="92" text-anchor="middle">début 20 h 45</text>
+      <text class="petit" x="80" y="112" text-anchor="middle">durée 200 min</text>
+      ${horloge(246, 80, 20, 45)}
+      <text class="petit doux" x="246" y="148" text-anchor="middle">au lit avant minuit</text>`;
+// Les 200 minutes en paquets de 60 : trois heures pleines, et le reste.
+const PAQUETS_DE_SOIXANTE = (() => {
+  const echelle = 1.4, x0 = 16, y = 50;
+  const paquets = [0, 1, 2].map((k) => `<rect class="${k % 2 ? "jaune" : "bleu"}" x="${x0 + 60 * echelle * k}" y="${y}" width="${60 * echelle}" height="40"/>` +
+    `<text class="petit" x="${x0 + 60 * echelle * (k + 0.5)}" y="${y + 62}" text-anchor="middle">1 h</text>`).join("");
+  const reste = `<rect class="rouge" x="${x0 + 180 * echelle}" y="${y}" width="${20 * echelle}" height="40"/>` +
+    `<text class="petit rouge" x="${x0 + 190 * echelle}" y="${y + 62}" text-anchor="middle">20</text>`;
+  return `${paquets}${reste}<text class="petit doux" x="${x0 + 100 * echelle}" y="${y - 14}" text-anchor="middle">200 minutes</text>
+      <text class="petit" x="160" y="150" text-anchor="middle">200 = 60 × 3 + 20</text>`;
+})();
+const LA_DIVISION_DES_MINUTES = `<path class="t" d="M130 20V104M130 52H210"/>
+      <text class="gras" x="90" y="44" text-anchor="middle">200</text>
+      <text class="gras" x="170" y="44" text-anchor="middle">60</text>
+      <text class="gras" x="170" y="82" text-anchor="middle">3</text>
+      <text class="petit" x="90" y="78" text-anchor="middle">− 180</text>
+      <path class="t fin" d="M64 88H116"/>
+      <text class="gras rouge" x="90" y="114" text-anchor="middle">20</text>
+      <text class="petit doux" x="90" y="138" text-anchor="middle">le reste : des minutes</text>
+      <text class="petit doux" x="250" y="82" text-anchor="middle">le quotient :</text>
+      <text class="petit doux" x="250" y="100" text-anchor="middle">des heures</text>`;
+const HEURES_DU_FILM = [[20, 45], [23, 45], [0, 0], [0, 5]];
+function imageDuFilm(k) {
+  const [h, m] = HEURES_DU_FILM[k];
+  return `${horloge(160, 80, h, m, 58)}<text class="gras" x="160" y="166" text-anchor="middle">${h} h ${String(m).padStart(2, "0")}</text>`;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -831,6 +881,119 @@ export const ETAPES = {
       { mot: "Pair et impair", texte: "Un pair s'écrit 2k, un impair 2k + 1 : des paires, et un point seul pour l'impair." },
       { mot: "Une démonstration", texte: "Un raisonnement qui marche pour tous les nombres à la fois, grâce aux lettres. Cent essais n'en sont pas une." },
       { mot: "Le contre-exemple", texte: "Un seul cas qui rate suffit à montrer qu'une règle est fausse : n² + n + 41 pour n = 40." },
+    ],
+  },
+  briques9: {
+    accroche: [
+      "Le film dure 200 minutes. Il commence à 20 h 45.",
+      "Tes parents ont dit : au lit avant minuit.",
+      "Le film finira-t-il à temps ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 160],
+      alt: "Un billet : le film, début 20 h 45, durée 200 minutes. À côté, une horloge à aiguilles qui marque neuf heures moins le quart.",
+      svg: LE_BILLET,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : 200 minutes, c'est 2 heures" },
+        { id: "b", texte: "Non : il finit à 0 h 05" },
+        { id: "c", texte: "Oui : il finit à 23 h 45" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Une heure compte 60 minutes, pas 100. 200 minutes, ce sont 3 paquets de 60, et il reste 20 : 3 h 20 min. Le film finit à 0 h 05, cinq minutes après minuit.",
+        b: "Gagné. 200 = 60 × 3 + 20 : le film dure 3 h 20 min. 20 h 45 + 3 h = 23 h 45, puis 20 minutes de plus : 0 h 05.",
+        c: "Tu as compté 3 heures, mais oublié les 20 minutes du reste : 200 = 60 × 3 + 20. 23 h 45 + 20 min = 0 h 05. Raté de cinq minutes.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire des paquets de 60",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "Une bande de 200 minutes, coupée en trois paquets d'une heure, bleu, jaune, bleu, et un petit morceau rouge de 20 minutes. Dessous : 200 = 60 × 3 + 20.",
+          svg: PAQUETS_DE_SOIXANTE,
+        },
+        texte: "Une heure, ce sont 60 minutes. Dans 200 minutes, on fait des paquets de 60 : trois paquets, 180 minutes, et il reste 20 minutes. 200 = 60 × 3 + 20 : le film dure 3 h 20 min.",
+      },
+      {
+        bouton: "Poser la division",
+        figure: {
+          type: "dessin",
+          vue: [320, 150],
+          alt: "La division posée de 200 par 60 : le quotient est 3, les heures ; 200 moins 180 laisse un reste de 20, les minutes.",
+          svg: LA_DIVISION_DES_MINUTES,
+        },
+        texte: "C'est une division euclidienne : 200 = 60 × 3 + 20, avec un reste plus petit que le diviseur, 20 < 60. Le quotient compte les heures, le reste les minutes. Si le reste dépassait 60, on aurait pu faire une heure de plus.",
+      },
+      {
+        bouton: "Avancer l'horloge",
+        figure: {
+          type: "film",
+          vue: [320, 180],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDuFilm),
+          legendes: ["Début : 20 h 45", "3 heures plus tard : 23 h 45", "15 minutes : minuit", "5 minutes de plus : 0 h 05"],
+          alt: "Une horloge à aiguilles : 20 h 45, puis 23 h 45 trois heures plus tard, puis minuit, puis minuit cinq.",
+        },
+        texte: "On ajoute d'abord les 3 heures : 23 h 45. Puis les 20 minutes : 15 jusqu'à minuit, et encore 5. Le film finit à 0 h 05. Avec les minutes, on change d'heure à 60, pas à 100.",
+      },
+    ],
+    aRefaire: "Prends un programme de télévision ou les horaires d'un train, une feuille et un crayon. Choisis un film ou un trajet : convertis sa durée en heures et minutes en divisant par 60, puis calcule l'heure de la fin. Vérifie le jour venu.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Dans la division euclidienne de 47 par 5, quel est le reste ?",
+        reponses: [
+          { id: "a", texte: "2" },
+          { id: "b", texte: "9" },
+          { id: "c", texte: "7, le chiffre des unités" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : 47 = 5 × 9 + 2. Le quotient est 9, le reste 2, plus petit que 5.",
+          b: "9 est le quotient : 5 × 9 = 45. Ce qui reste, 47 − 45 = 2, c'est le reste.",
+          c: "Le reste n'est pas un chiffre de 47 : c'est ce qui reste après les paquets de 5. 5 × 9 = 45, il reste 2.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "On range 150 œufs dans des boîtes de 12. Combien de boîtes faut-il pour ranger tous les œufs ?",
+        attendu: 13,
+        tolerance: 0,
+        unite: "boîtes",
+        reussi: "Oui : 150 = 12 × 12 + 6. Douze boîtes pleines, et une treizième pour les 6 œufs du reste : 13 boîtes.",
+        rate: "Cherche combien de paquets de 12 il y a dans 150, puis regarde ce qui reste : il faut bien le ranger aussi.",
+        indices: {
+          "12": "Avec 12 boîtes, on range 144 œufs. Il en reste 6, qui veulent une boîte de plus.",
+          "12.5": "Une demi-boîte ne se ferme pas : les 6 œufs du reste prennent une boîte entière.",
+          "6": "6 est le reste : ce sont les œufs de la dernière boîte. Combien de boîtes en tout ?",
+          "1800": "Tu as multiplié 150 par 12. On cherche combien de paquets de 12 il y a dans 150.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une séance de cinéma dure 1,5 h. Combien de minutes ?",
+        reponses: [
+          { id: "a", texte: "150 minutes" },
+          { id: "b", texte: "105 minutes" },
+          { id: "c", texte: "90 minutes" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "C'est le piège : une heure n'a pas 100 minutes. 1,5 h, c'est une heure et une demi-heure : 60 + 30 = 90 minutes.",
+          b: "Le 5 de 1,5 ne compte pas des minutes : ce sont 5 dixièmes d'heure, une demi-heure. 1,5 h = 60 + 30 = 90 minutes.",
+          c: "Oui. 1,5 h, c'est une heure et demie : 60 minutes et 30 minutes, 90 minutes en tout. Et pas 1 h 50.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La division euclidienne", texte: "Diviser a par b, c'est trouver q et r tels que a = b × q + r, avec un reste r plus petit que b. 200 = 60 × 3 + 20." },
+      { mot: "Heures et minutes", texte: "Une heure compte 60 minutes, une minute 60 secondes : on change d'unité à 60, pas à 100. Pour convertir des minutes en heures, on divise par 60." },
+      { mot: "Ce que dit le reste", texte: "Selon le problème, le reste se garde (les 20 minutes), demande une boîte de plus (les 6 œufs), ou se partage encore (en dixièmes, en tiers)." },
     ],
   },
 };

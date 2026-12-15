@@ -1,6 +1,7 @@
 // ÎLE « LES DÉS » : sur la carte, le résumé et le pictogramme des étapes qui se jouent : les
-// quatre du primaire, depuis le 6 décembre 2026 les deux du collège qui ont leur fiche, et
-// depuis le 9 décembre une de la seconde (11, à l'atelier du hasard).
+// quatre du primaire, depuis le 6 décembre 2026 les deux du collège qui ont leur fiche,
+// depuis le 9 décembre une de la seconde (11, à l'atelier du hasard), et depuis le
+// 14 décembre la douzième, du collège, ajoutée au bout du sentier (l'événement contraire).
 // Le résumé pose la scène de la fiche (contenus/des.js) et sa question, sans la réponse.
 export const RESUMES = {
   des1: "Dans un sac, neuf billes rouges et une seule bleue. Tu pioches les yeux fermés. Es-tu sûr de tomber sur une rouge ? Et une bille verte, peut-elle sortir ?",
@@ -12,6 +13,8 @@ export const RESUMES = {
   des6: "La pièce vient de tomber cinq fois de suite sur pile. Ton voisin jure que face « doit sortir » au prochain lancer. Parie avec lui, puis lance mille séries pour voir. La pièce se souvient-elle de ce qu'elle a fait ?",
   // La seconde (9 décembre 2026), à l'atelier.
   des11: "Un dé. « Obtenir un nombre pair » et « obtenir plus de 4 » sont deux événements. Combien de faces réussissent l'un ou l'autre ? Compte les faces paires, ajoute les faces au-dessus de 4 : tu trouves 5, mais il n'y en a que 4. Où est passée la face en trop ?",
+  // Le collège, au bout du sentier (14 décembre 2026) : une notion de 4e que la carte n'avait pas.
+  des12: "La roue du jeu a huit parts égales : trois disent « perdu », les cinq autres donnent un lot. Compter les lots un par un, ou compter ce qui perd ? Quelle est la probabilité de gagner quelque chose au prochain tour ?",
 };
 
 export const PICTOS = {
@@ -29,4 +32,6 @@ export const PICTOS = {
   des6: '<ellipse class="c" cx="12" cy="18.5" rx="8" ry="3"/><circle class="p" cx="12" cy="8" r="5.5"/><path class="t" d="M4 4q-2.5 4 0 8M20 4q2.5 4 0 8"/>',
   // Les deux ronds qui se chevauchent, et un dé dans la part commune.
   des11: '<circle class="t" cx="8.5" cy="12" r="7"/><circle class="t" cx="15.5" cy="12" r="7"/><rect class="p" x="9.5" y="9" width="5" height="6" rx="1.2"/><circle class="c" cx="12" cy="10.7" r="0.9"/><circle class="c" cx="12" cy="13.3" r="0.9"/>',
+  // La roue du jeu : huit parts, les cinq lots en couleur, les trois « perdu » en blanc, l'aiguille en haut.
+  des12: '<circle class="c" cx="12" cy="13" r="9.5"/><path class="p" d="M12 13L3.2 16.6A9.5 9.5 0 1 1 20.8 16.6Z"/><path class="t" d="M12 13L8.4 4.2M12 13L15.6 4.2M12 13L20.8 9.4M12 13L20.8 16.6M12 13L15.6 21.8M12 13L8.4 21.8M12 13L3.2 16.6M12 13L3.2 9.4"/><path class="e" d="M10 1.5h4L12 5.5Z"/><circle class="e" cx="12" cy="13" r="1.3"/>',
 };

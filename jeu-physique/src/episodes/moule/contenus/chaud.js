@@ -12,7 +12,15 @@
     chaud6 « Le sable et la mer »      : la capacité thermique (les deux bacs sous le soleil) ;
     chaud7 « Les grains qui gigotent » : la température, c'est l'agitation (la boîte de molécules) ;
     chaud8 « Le froid a un fond »      : le zéro absolu et les kelvins (la même boîte, plus bas).
-  Les étapes 9 à 12 sont du lycée : pas de fiche.
+  Les étapes 9 à 13 sont du lycée : pas de fiche. Et une quatorzième, du collège (14 décembre
+  2026, pour le parcours de 4e), en dessins : l'atelier de la chaleur ne suit pas l'énergie d'une
+  forme à l'autre, et le circuit n'a que l'électricité :
+    chaud14 « Le téléphone qui chauffe » : les formes de l'énergie et leurs conversions.
+  Et une étape de la seconde (14 décembre 2026), dans l'ATELIER DE LA MATIÈRE (mode palier,
+  mondes/matiere.js) : l'énergie qu'on fournit, ce qui fond ou se vaporise, le palier :
+    chaud13 « Le prix du glaçon » : l'énergie d'un changement d'état, Q = m × L.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins, tableau et barres :
+    chaud16 « Ce qui ne s'épuise pas » : les ressources en énergie, renouvelables ou non.
 
   Le fil de l'île : la main donne une impression, le thermomètre une mesure. Et la chaleur
   n'est pas la température : elle passe du chaud vers le froid, elle allonge les rails,
@@ -159,6 +167,172 @@ function courbe(ajouts, alt) {
       ${ajouts}`,
   };
 }
+
+// ---- chaud14 : les formes de l'énergie et leurs conversions ---------------------------------
+
+// Le téléphone tiède, après une heure de jeu : l'écran allumé, la batterie à 70 %, la chaleur.
+function telephone(alt) {
+  return {
+    type: "dessin",
+    vue: [300, 200],
+    alt,
+    svg: `
+      <rect class="e" x="112" y="16" width="76" height="168" rx="12"/>
+      <rect class="eau" x="120" y="32" width="60" height="132" rx="3"/>
+      <rect class="c" x="130" y="52" width="34" height="16" rx="2"/>
+      <rect class="vert" x="132" y="54" width="21" height="12"/>
+      <rect class="e" x="164" y="57" width="3" height="6"/>
+      <text class="gras" x="150" y="96" text-anchor="middle">70 %</text>
+      <text class="petit doux" x="60" y="96" text-anchor="middle">après 1 h de jeu</text>
+      <path class="t t-rouge" d="M208 132q8-10 0-20q-8-10 0-20M224 126q8-10 0-20q-8-10 0-20M240 132q8-10 0-20q-8-10 0-20"/>
+      <text class="petit" x="224" y="150" text-anchor="middle">tiède</text>`,
+  };
+}
+// Une boîte de la chaîne d'énergie : un rectangle, son nom dedans.
+function maillon(x, largeur, nom, classe = "c") {
+  return `<rect class="${classe}" x="${x}" y="70" width="${largeur}" height="40" rx="8"/><text class="gras" x="${x + largeur / 2}" y="95" text-anchor="middle">${nom}</text>`;
+}
+// La chaîne d'énergie du téléphone : la batterie (énergie chimique) donne de l'énergie électrique ;
+// le téléphone la convertit en lumière, en son et en chaleur.
+const CHAINE_DU_TELEPHONE = {
+  type: "dessin",
+  vue: [320, 200],
+  alt: "Une chaîne d'énergie : la batterie, réservoir d'énergie chimique, donne de l'énergie électrique au téléphone, qui la convertit en lumière, en son et en chaleur.",
+  svg: `
+      ${maillon(8, 76, "batterie", "q")}
+      <text class="petit doux" x="46" y="128" text-anchor="middle">chimique</text>
+      ${fleche(88, 90, 134, 90, "t-accent")}
+      <text class="petit" x="111" y="80" text-anchor="middle">électrique</text>
+      ${maillon(138, 84, "téléphone")}
+      ${fleche(226, 80, 254, 46, "t-accent")}
+      ${fleche(226, 90, 254, 90, "t-accent")}
+      ${fleche(226, 100, 254, 134, "t-rouge")}
+      <text class="petit" x="258" y="46">lumière</text>
+      <text class="petit" x="258" y="94">son</text>
+      <text class="gras rouge" x="258" y="142">chaleur</text>
+      <text class="petit doux" x="160" y="186" text-anchor="middle">utile : lumière et son ; perdue : chaleur</text>`,
+};
+// La voiture à essence : dans le moteur, l'essence brûle ; le mouvement, la chaleur, et le
+// dioxyde de carbone qui sort du pot d'échappement.
+const VOITURE = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Une voiture qui roule vers la droite. Au-dessus du moteur, de la chaleur monte ; derrière, le pot d'échappement rejette un nuage de dioxyde de carbone.",
+  svg: `
+      <path class="p" d="M92 120V96l26-30h80l30 30h30v24Z"/>
+      <path class="c" d="M124 94l18-22h22v22Z"/>
+      <path class="c" d="M172 72h22l20 22h-42Z"/>
+      <circle class="e" cx="122" cy="124" r="16"/><circle class="c" cx="122" cy="124" r="6"/>
+      <circle class="e" cx="226" cy="124" r="16"/><circle class="c" cx="226" cy="124" r="6"/>
+      <path class="t epais" d="M92 114h-12"/>
+      <circle class="gris" cx="66" cy="108" r="10"/><circle class="gris" cx="46" cy="98" r="13"/><circle class="gris" cx="26" cy="90" r="9"/>
+      <text class="gras" x="46" y="103" text-anchor="middle">CO₂</text>
+      ${fleche(264, 112, 304, 112, "t-accent")}
+      <text class="petit" x="284" y="134" text-anchor="middle">mouvement</text>
+      <path class="t t-rouge" d="M238 62q6-8 0-16q-6-8 0-16M254 62q6-8 0-16q-6-8 0-16"/>
+      <text class="gras rouge" x="246" y="22" text-anchor="middle">chaleur</text>
+      <line class="t epais" x1="16" y1="142" x2="304" y2="142"/>
+      <text class="petit doux" x="160" y="172" text-anchor="middle">dans le moteur, l'essence brûle</text>`,
+};
+
+// Le palier de la seconde (chaud13) : le monde de la matière. Le curseur, l'énergie fournie, est la
+// glissière du bas, à gauche (0 J).
+function auPalier({ changement, reglages, objectif, alt }) {
+  const matiere = changement === undefined ? { mode: "palier" } : { mode: "palier", changement };
+  const figure = { type: "atelier", monde: "matiere", vue: [320, 280], matiere, corps: [{ id: "e", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'énergie" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const GRAMMES = { cle: "grammes", nom: "La masse" };
+
+// L'effet de serre (chaud15) : le sol, le Soleil, l'infrarouge qui monte et des molécules de l'air.
+// Une onde d'infrarouge, de (x ; y), sur n bosses de 20 : vers le haut (sens -1) ou vers le bas (sens 1).
+function infrarouge(x, y, n, sens = -1) {
+  let d = `M${x} ${y}`;
+  for (let i = 0; i < n; i++) d += `q${i % 2 ? -8 : 8} ${10 * sens} 0 ${20 * sens}`;
+  const bout = y + 20 * n * sens;
+  return `<path class="t t-rouge epais" d="${d}"/><path class="rouge" d="M${x - 7} ${bout}L${x + 7} ${bout}L${x} ${bout + 10 * sens}Z"/>`;
+}
+// Une molécule de dioxyde de carbone : un carbone noir entre deux oxygènes.
+function co2(x, y, classe = "c") {
+  return `<circle class="${classe}" cx="${x - 13}" cy="${y}" r="8"/><circle class="${classe}" cx="${x + 13}" cy="${y}" r="8"/><circle class="e" cx="${x}" cy="${y}" r="8"/>`;
+}
+const SOL = `<rect class="gris" x="0" y="160" width="320" height="30"/>`;
+const SOLEIL = `<circle class="jaune" cx="34" cy="30" r="20"/>`;
+// Les deux Terres : sans les gaz à effet de serre, l'infrarouge du sol file tout droit ; avec, une
+// part revient.
+const LES_DEUX_TERRES = {
+  type: "dessin",
+  vue: [320, 200],
+  alt: "Deux sols côte à côte. À gauche, l'infrarouge du sol file tout droit vers l'espace : −18 °C. À droite, une molécule de l'air l'attrape et en renvoie une part vers le sol : +15 °C.",
+  svg: `
+      <rect class="gris" x="0" y="150" width="154" height="24"/>
+      <rect class="gris" x="166" y="150" width="154" height="24"/>
+      <line class="d" x1="160" y1="8" x2="160" y2="196"/>
+      ${infrarouge(78, 148, 6)}
+      ${infrarouge(222, 148, 3)}
+      ${co2(234, 74)}
+      ${infrarouge(258, 88, 2, 1)}
+      <text class="gras" x="78" y="194" text-anchor="middle">sans : −18 °C</text>
+      <text class="gras rouge" x="242" y="194" text-anchor="middle">avec : +15 °C</text>`,
+};
+// Le film de la serre, en quatre temps : la lumière arrive, le sol rayonne, l'air attrape, une part revient.
+function imageDeLaSerre(k) {
+  return `
+      ${SOL}${SOLEIL}
+      ${fleche(48, 46, 96, 152, "t-accent")}${fleche(60, 38, 132, 152, "t-accent")}
+      ${k >= 1 ? infrarouge(176, 158, 3) + infrarouge(286, 158, 6) : ""}
+      ${co2(190, 72, k >= 2 ? "rouge" : "c")}${co2(258, 118)}
+      ${k >= 3 ? infrarouge(214, 86, 3, 1) : ""}
+      ${k >= 1 ? '<text class="petit rouge" x="230" y="182" text-anchor="middle">le sol chaud rayonne</text>' : '<text class="petit doux" x="230" y="182" text-anchor="middle">le sol reçoit la lumière</text>'}`;
+}
+// Cent cases pour l'air sec : 78 de diazote, 21 de dioxygène, une d'argon. Le dioxyde de carbone,
+// 0,04 %, tient dans un petit carré rouge, le 25e d'une case.
+function cent(i) {
+  const x = 14 + 14 * (i % 10), y = 26 + 14 * Math.floor(i / 10);
+  return `<rect class="${i < 78 ? "bleu" : i < 99 ? "vert" : "gris"}" x="${x}" y="${y}" width="12" height="12"/>`;
+}
+const L_AIR_EN_CENT_CASES = {
+  type: "dessin",
+  vue: [320, 190],
+  alt: "Un carré de cent cases pour l'air sec : 78 cases bleues de diazote, 21 vertes de dioxygène, une grise d'argon. Dans un coin de la case grise, un minuscule carré rouge : le dioxyde de carbone, 0,04 %.",
+  svg: `
+      ${Array.from({ length: 100 }, (_, i) => cent(i)).join("")}
+      <rect class="rouge" x="140.6" y="152.6" width="2.4" height="2.4"/>
+      <rect class="bleu" x="166" y="34" width="12" height="12"/><text class="petit" x="184" y="45">diazote : 78 %</text>
+      <rect class="vert" x="166" y="62" width="12" height="12"/><text class="petit" x="184" y="73">dioxygène : 21 %</text>
+      <rect class="gris" x="166" y="90" width="12" height="12"/><text class="petit" x="184" y="101">argon : 0,9 %</text>
+      <rect class="rouge" x="170" y="122" width="4" height="4"/><text class="petit rouge" x="184" y="129">dioxyde de carbone :</text>
+      <text class="petit rouge" x="184" y="147">0,04 %</text>
+      <text class="petit doux" x="160" y="184" text-anchor="middle">l'air sec, en cent cases</text>`,
+};
+
+// chaud16 « Ce qui ne s'épuise pas » (15 décembre 2026, au matin : la 6e) : cinq ressources en énergie, la chaîne
+// énergétique d'un panneau solaire (avec maillon() et fleche(), plus haut), et le dioxyde de carbone de chaque kWh.
+const CINQ_RESSOURCES = `<circle class="jaune" cx="34" cy="56" r="20"/>
+      <path class="t epais" d="M96 92V54"/>
+      <path class="c" d="M96 54L92 22H100Z"/>
+      <path class="c" d="M96 54L68 68L72 74Z"/>
+      <path class="c" d="M96 54L124 68L120 74Z"/>
+      <path class="eau" d="M160 26c10 16 16 24 16 34a16 16 0 0 1 -32 0c0 -10 6 -18 16 -34Z"/>
+      <rect class="gris" x="220" y="64" width="8" height="28"/>
+      <circle class="vert" cx="224" cy="50" r="18"/>
+      <rect class="gris" x="272" y="38" width="32" height="54" rx="5"/>
+      <path class="t" d="M272 56h32M272 74h32"/>
+      <text class="petit" x="34" y="114" text-anchor="middle">Soleil</text>
+      <text class="petit" x="96" y="114" text-anchor="middle">vent</text>
+      <text class="petit" x="160" y="114" text-anchor="middle">eau</text>
+      <text class="petit" x="224" y="114" text-anchor="middle">bois</text>
+      <text class="petit" x="288" y="114" text-anchor="middle">pétrole</text>`;
+const CHAINE_DU_PANNEAU = `${maillon(8, 72, "Soleil", "jaune")}
+      ${fleche(84, 90, 120, 90, "t-accent")}
+      ${maillon(124, 86, "panneau")}
+      ${fleche(214, 90, 246, 90, "t-accent")}
+      ${maillon(250, 64, "lampe")}
+      <text class="petit" x="102" y="134" text-anchor="middle">lumineuse</text>
+      <text class="petit" x="230" y="134" text-anchor="middle">électrique</text>
+      <text class="petit doux" x="160" y="172" text-anchor="middle">la lampe rend de la lumière, et un peu de chaleur</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -923,6 +1097,403 @@ export const ETAPES = {
       { mot: "Le zéro absolu", texte: "−273,15 °C, le fond du froid, là où les molécules ont perdu toute leur agitation. Même Elsa, qui gèle Arendelle d'un geste, s'y arrête : libérée, délivrée, pas en dessous du plancher." },
       { mot: "Le kelvin", texte: "L'unité des physiciens, qui compte les degrés depuis le fond : 0 K = −273,15 °C, et la glace fond à 273,15 K. Un kelvin a la taille d'un degré Celsius." },
       { mot: "L'air liquide", texte: "Refroidi vers −194 °C, l'air devient un liquide bleu pâle. L'azote liquide, à −196 °C, sert à conserver des cellules, et à faire des glaces en dix secondes." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  chaud14: {
+    accroche: [
+      "Une heure de jeu sur ton téléphone : la batterie est passée de 100 % à 70 %.",
+      "Et le téléphone est tiède dans ta main, lui qui n'a rien d'un radiateur.",
+      "Où est passée l'énergie qui manque à la batterie ?",
+    ],
+    figure: telephone("Un téléphone allumé, sa batterie à 70 % après une heure de jeu. Sur le côté, des ondulations rouges : il est tiède."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle est devenue lumière, son, et surtout chaleur" },
+        { id: "b", texte: "Elle a disparu : le jeu l'a consommée" },
+        { id: "c", texte: "Elle est encore dans le téléphone, prête à resservir" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le téléphone convertit l'énergie de sa batterie : un peu en lumière dans l'écran, un peu en son, et surtout en chaleur, dans ses circuits et dans la batterie elle-même. Rien n'a disparu : tout a changé de forme.",
+        b: "« Consommer » trompe : l'énergie ne disparaît jamais, elle change de forme. Celle de la batterie est devenue lumière, son, et surtout chaleur : c'est elle qui tiédit le téléphone, puis ta main et l'air.",
+        c: "Ce qui manque à la batterie en est bien sorti : en lumière, en son, et surtout en chaleur, qui file dans ta main et dans l'air. Elle n'y reviendra pas toute seule : il faudra recharger.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre l'énergie",
+        figure: CHAINE_DU_TELEPHONE,
+        texte: "Une chaîne d'énergie. La batterie stocke de l'énergie chimique et la donne sous forme électrique. Le téléphone, un convertisseur, la change en énergie lumineuse, en son et en énergie thermique. La lumière et le son te servent : l'énergie utile. La chaleur ne sert à rien : elle est perdue.",
+      },
+      {
+        bouton: "Faire le bilan",
+        figure: { type: "barres", barres: [{ nom: "reçue", valeur: 100, classe: "p" }, { nom: "utile", valeur: 30, classe: "vert" }, { nom: "perdue", valeur: 70, classe: "rouge" }], unite: "J", alt: "Trois barres : énergie reçue 100 J, énergie utile 30 J, énergie perdue 70 J. La première est aussi haute que les deux autres mises bout à bout." },
+        texte: "Le bilan tombe juste : énergie reçue = énergie utile + énergie perdue. Un appareil qui reçoit 100 J et en rend 30 J d'utiles en perd 70 J, le plus souvent en chaleur. « Perdue » veut dire inutile, pas disparue.",
+      },
+      {
+        bouton: "Brûler de l'essence",
+        figure: VOITURE,
+        texte: "Dans le moteur d'une voiture, l'essence brûle : son énergie chimique devient mouvement, et surtout chaleur. Le carbone de l'essence part dans l'air en dioxyde de carbone. Une chaudière à gaz, un barbecue au charbon aussi : brûler un combustible qui contient du carbone en rejette.",
+      },
+    ],
+    aRefaire: "Frotte tes mains l'une contre l'autre, vite, pendant dix secondes : elles chauffent. L'énergie de mouvement de tes mains devient de la chaleur. Et ce mouvement, d'où vient-il ? De l'énergie chimique de ta nourriture, que tes muscles convertissent.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une ampoule à filament reçoit 60 J d'énergie électrique chaque seconde, et n'en rend que 3 J en lumière. Combien de joules part en chaleur, chaque seconde ?",
+        attendu: 57,
+        unite: "J",
+        reussi: "Oui : 60 − 3 = 57 J. Sur 60 J reçus, 57 J partent en chaleur, 95 %. Une lampe à LED donne la même lumière en recevant bien moins d'énergie : elle en perd beaucoup moins.",
+        rate: "Énergie reçue = énergie utile + énergie perdue. Ici, la lumière est l'énergie utile : la perdue, c'est le reste.",
+        indices: {
+          "63": "Tu as ajouté. L'énergie reçue est la somme des deux autres : la perdue, c'est 60 − 3.",
+          "3": "3 J, c'est la lumière, l'énergie utile. On demande la chaleur, l'énergie perdue : 60 − 3.",
+          "20": "Tu as divisé, 60 ÷ 3. Le bilan est une somme : énergie reçue = énergie utile + énergie perdue.",
+          "60": "60 J, c'est toute l'énergie reçue. Une partie, 3 J, ressort en lumière : enlève-la.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les appareils qui rejettent du dioxyde de carbone quand ils fonctionnent.",
+        elements: [
+          { id: "a", texte: "Une voiture à essence" },
+          { id: "b", texte: "Une éolienne" },
+          { id: "c", texte: "Une chaudière à gaz" },
+          { id: "d", texte: "Une lampe de poche à piles" },
+          { id: "e", texte: "Un barbecue au charbon de bois" },
+          { id: "f", texte: "Un panneau solaire" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : l'essence, le gaz et le charbon de bois contiennent du carbone ; en brûlant, il part dans l'air en dioxyde de carbone. L'éolienne, la lampe de poche et le panneau solaire convertissent l'énergie sans rien brûler.",
+        rate: "Cherche ceux qui brûlent quelque chose : la combustion d'un combustible qui contient du carbone rejette du dioxyde de carbone.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sur une route plate, tu roules vite à vélo, puis tu freines jusqu'à l'arrêt. Où est passée ton énergie de mouvement ?",
+        reponses: [
+          { id: "a", texte: "Nulle part : le freinage l'a fait disparaître" },
+          { id: "b", texte: "Dans les freins et la roue, qui chauffent" },
+          { id: "c", texte: "Elle reste dans le vélo, pour repartir" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'énergie ne disparaît jamais : elle change de forme. En frottant, les freins convertissent ton énergie de mouvement en chaleur. Après un long freinage, la jante ou le disque peuvent même devenir brûlants.",
+          b: "Oui. En frottant, les freins convertissent ton énergie de mouvement en chaleur : les patins et la jante, ou le disque, chauffent, puis l'air autour. Rien n'a disparu, mais rien ne te fera repartir : de l'énergie perdue.",
+          c: "Un vélo ordinaire ne la range nulle part : les freins la convertissent en chaleur, qui file dans l'air. Pour repartir, il faut pédaler : de l'énergie chimique, celle de ta nourriture, que tes muscles convertissent.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les formes de l'énergie", texte: "Chimique, électrique, lumineuse, thermique, de mouvement, de position, nucléaire : la même énergie, sous des formes différentes, qui passe de l'une à l'autre." },
+      { mot: "La chaîne d'énergie", texte: "Un réservoir, comme la batterie ou le réservoir d'essence, puis des convertisseurs, comme le moteur ou l'écran, qui changent l'énergie de forme jusqu'à ce qu'elle serve." },
+      { mot: "Le bilan", texte: "Énergie reçue = énergie utile + énergie perdue. La perdue n'a pas disparu : c'est souvent de la chaleur, qui file dans l'air et ne sert plus à rien." },
+    ],
+  },
+
+  // ---- Étape 15 (collège, 3e) : l'effet de serre ----------------------------------------------
+  chaud15: {
+    accroche: [
+      "La Terre reçoit la lumière du Soleil. Si elle n'avait pas d'air, le calcul dit qu'elle aurait en moyenne −18 °C : une boule de glace.",
+      "Pourtant, la moyenne de la Terre est de +15 °C.",
+      "Qu'est-ce qui la garde aussi chaude ?",
+    ],
+    figure: LES_DEUX_TERRES,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Des gaz de l'air, qui retiennent la chaleur du sol" },
+        { id: "b", texte: "La chaleur du centre de la Terre, qui remonte" },
+        { id: "c", texte: "La couche d'ozone, qui retient les rayons du Soleil" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le sol chauffé par le Soleil rayonne à son tour, dans l'infrarouge, une lumière invisible. La vapeur d'eau, le dioxyde de carbone et le méthane de l'air en attrapent une partie et en renvoient vers le sol : c'est l'effet de serre.",
+        b: "Elle remonte bien, mais des milliers de fois moins que ce qu'apporte le Soleil. Ce qui garde la Terre à +15 °C, ce sont des gaz de l'air qui attrapent l'infrarouge renvoyé par le sol et en relancent une part vers lui.",
+        c: "La couche d'ozone arrête une partie des ultraviolets du Soleil : elle nous protège, elle ne nous chauffe pas. Ce qui garde la Terre à +15 °C, ce sont la vapeur d'eau, le dioxyde de carbone et le méthane, qui retiennent l'infrarouge du sol.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Suivre la lumière du Soleil",
+        figure: {
+          type: "film",
+          vue: [320, 190],
+          duree: 6000,
+          images: [0, 1, 2, 3].map(imageDeLaSerre),
+          legendes: ["La lumière traverse l'air", "Le sol chaud rayonne", "Une molécule attrape l'infrarouge", "Une part revient au sol"],
+          alt: "Le Soleil éclaire le sol. Le sol chauffé envoie de l'infrarouge vers le ciel : une part file vers l'espace, une autre est attrapée par une molécule, qui en renvoie vers le sol.",
+        },
+        texte: "La lumière du Soleil traverse l'air et chauffe le sol. Le sol chaud rayonne à son tour, dans l'infrarouge, une lumière que l'œil ne voit pas. Certaines molécules de l'air l'attrapent, puis la relancent dans tous les sens : une part revient au sol, qui chauffe encore.",
+      },
+      {
+        bouton: "Compter les molécules de l'air",
+        figure: L_AIR_EN_CENT_CASES,
+        texte: "Le diazote et le dioxygène, 99 % de l'air sec, laissent passer l'infrarouge. Ce sont des gaz rares qui l'attrapent : la vapeur d'eau, le dioxyde de carbone, 4 molécules sur 10 000, et le méthane, encore deux cents fois moins. Si peu, et pourtant ils changent tout.",
+      },
+      {
+        bouton: "Remonter le temps du dioxyde de carbone",
+        figure: {
+          type: "barres",
+          barres: [
+            { nom: "1750", valeur: 280, classe: "gris" },
+            { nom: "1900", valeur: 296, classe: "gris" },
+            { nom: "1960", valeur: 317, classe: "p" },
+            { nom: "2000", valeur: 370, classe: "p" },
+            { nom: "2024", valeur: 425, classe: "rouge" },
+          ],
+          alt: "Cinq barres : les molécules de dioxyde de carbone sur un million de molécules d'air. 280 en 1750, 296 en 1900, 317 en 1960, 370 en 2000, 425 en 2024.",
+        },
+        texte: "Combien de molécules de dioxyde de carbone sur un million de molécules d'air ? Les bulles piégées dans la glace de l'Antarctique gardent l'air d'autrefois : 280 avant les usines. À Hawaï, on le mesure depuis 1958 : 317 en 1960, 425 en 2024. En cause : charbon, pétrole et gaz brûlés.",
+      },
+    ],
+    aRefaire: "Pose un thermomètre de cuisine au soleil, derrière une fenêtre, et lis-le au bout de dix minutes. Recouvre-le d'un bocal retourné, et relis-le dix minutes plus tard : il fait plus chaud dessous. Une serre chauffe surtout parce que l'air chaud n'en sort pas ; l'air de la Terre, lui, retient l'infrarouge.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Sans effet de serre, la Terre aurait en moyenne −18 °C ; avec, elle a +15 °C. De combien de degrés l'effet de serre la réchauffe-t-il ?",
+        attendu: 33,
+        unite: "°C",
+        reussi: "Oui : de −18 °C à 0 °C, 18 degrés ; de 0 °C à +15 °C, encore 15. En tout, 15 − (−18) = 33 degrés. Sans eux, l'eau de la Terre serait presque toute gelée.",
+        rate: "Compte les degrés sur un thermomètre : de −18 °C jusqu'à 0 °C, puis de 0 °C jusqu'à +15 °C.",
+        indices: {
+          "3": "Tu as fait 18 − 15. Mais −18 °C est sous zéro : de −18 à 0, il y a déjà 18 degrés, puis encore 15 de 0 à +15.",
+          "-3": "Tu as ajouté −18 et 15. L'écart entre deux températures, c'est la plus haute moins la plus basse : 15 − (−18).",
+          "-33": "Le bon nombre de degrés, mais l'effet de serre réchauffe : l'écart se compte positif, de −18 °C vers +15 °C.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les gaz de l'air qui attrapent l'infrarouge renvoyé par le sol.",
+        elements: [
+          { id: "a", texte: "Le diazote" },
+          { id: "b", texte: "La vapeur d'eau" },
+          { id: "c", texte: "Le dioxygène" },
+          { id: "d", texte: "Le dioxyde de carbone" },
+          { id: "e", texte: "L'argon" },
+          { id: "f", texte: "Le méthane" },
+        ],
+        bonnes: ["b", "d", "f"],
+        reussi: "Oui : la vapeur d'eau, le dioxyde de carbone et le méthane attrapent l'infrarouge. Le diazote, le dioxygène et l'argon, presque tout l'air, le laissent passer.",
+        rate: "Les gaz les plus abondants de l'air, le diazote et le dioxygène, laissent passer l'infrarouge. Ce sont des gaz bien plus rares qui l'attrapent.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Si l'air n'avait plus du tout de gaz à effet de serre, que deviendrait la Terre ?",
+        reponses: [
+          { id: "a", texte: "Un monde plus agréable, sans réchauffement" },
+          { id: "b", texte: "Une boule de glace, à −18 °C en moyenne" },
+          { id: "c", texte: "Rien ne changerait : seul le Soleil compte" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "L'effet de serre n'est pas un ennemi : sans lui, la Terre aurait −18 °C en moyenne, et ses océans gèleraient. Ce qui inquiète, c'est qu'on le renforce : plus de dioxyde de carbone, plus d'infrarouge retenu, une Terre plus chaude.",
+          b: "Oui. L'effet de serre naturel nous garde à +15 °C au lieu de −18 °C : il rend la Terre habitable. Ce qui inquiète, c'est qu'on le renforce en brûlant du charbon, du pétrole et du gaz : la Terre se réchauffe.",
+          c: "Le Soleil apporte l'énergie, mais l'air décide de ce qu'on en garde. Sans les gaz qui retiennent l'infrarouge, la Terre aurait −18 °C en moyenne au lieu de +15 °C : une boule de glace.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'infrarouge", texte: "Une lumière que l'œil ne voit pas. Tout objet chaud en rayonne : le sol, ta main, un radiateur. Une caméra thermique la voit." },
+      { mot: "L'effet de serre", texte: "La vapeur d'eau, le dioxyde de carbone et le méthane de l'air attrapent l'infrarouge du sol et en relancent une part vers lui : la Terre reste plus chaude." },
+      { mot: "Le réchauffement climatique", texte: "En brûlant charbon, pétrole et gaz, on ajoute du dioxyde de carbone dans l'air : l'effet de serre se renforce, et la température moyenne de la Terre monte." },
+    ],
+  },
+
+  // ---- Étape 13 (seconde) : l'énergie d'un changement d'état ---------------------------------
+  chaud13: {
+    accroche: [
+      "Un glaçon de 20 g, à 0 °C, dans un bécher sur une plaque chauffante. Pour le fondre tout entier, la plaque doit lui fournir 6 680 J.",
+      "Dans une casserole, 20 g d'eau bouillent à 100 °C.",
+      "Pour vaporiser ces 20 g d'eau, combien faut-il d'énergie ?",
+    ],
+    figure: auPalier({ alt: "Un glaçon de 20 g dans un bécher, sur une plaque chauffante, avec un thermomètre. En bas, une glissière règle l'énergie fournie ; à droite, un graphique de la température en fonction de l'énergie." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Autant, 6 680 J : même masse, même prix" },
+        { id: "b", texte: "Moins : l'eau est déjà chaude, elle part facilement" },
+        { id: "c", texte: "Bien plus : près de sept fois plus" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Même masse, mais pas le même changement d'état. Fondre la glace coûte 334 J par gramme ; vaporiser l'eau, 2 260 J par gramme : 45 200 J pour 20 g, près de sept fois plus.",
+        b: "Déjà chaude, oui, mais elle ne part pas d'un coup : chaque gramme qui devient vapeur coûte 2 260 J, à 100 °C pile. Les 20 g demandent 45 200 J, près de sept fois ce qui fond le glaçon.",
+        c: "Gagné : 45 200 J. Fondre coûte 334 J par gramme, vaporiser 2 260 J par gramme. Chaque changement d'état a son prix au gramme, et la température ne bouge pas pendant qu'on le paie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Fondre le glaçon",
+        figure: auPalier({ alt: "Le glaçon sur la plaque. On fait glisser l'énergie fournie : le glaçon rapetisse, le thermomètre reste à 0 °C, puis monte quand tout a fondu." }),
+        texte: "Joule après joule, le glaçon fond et le thermomètre reste à 0 °C. Le compteur dit ce que coûte un gramme fondu : toujours 334 J. Tout fond à 20 × 334 = 6 680 J, environ 6 700 J ; ensuite seulement, l'eau se réchauffe.",
+      },
+      {
+        bouton: "Prendre deux glaçons",
+        figure: auPalier({ reglages: [GRAMMES], alt: "Le même montage, avec un réglage de la masse : un glaçon de 20 g, ou deux, 40 g." }),
+        texte: "Deux glaçons, 40 g : 10 000 J n'en fondent que 29,9 g. Il faut 40 × 334 = 13 360 J, le double. L'énergie d'un changement d'état est proportionnelle à la masse : Q = m × L, où L est l'énergie massique de changement d'état.",
+      },
+      {
+        bouton: "Vaporiser l'eau",
+        figure: auPalier({ changement: 2, reglages: [GRAMMES], alt: "De l'eau qui bout à 100 °C dans le bécher. La glissière va jusqu'à 50 000 J ; le niveau de l'eau baisse, la vapeur s'en va." }),
+        texte: "L'eau bouillante reste à 100 °C tant qu'elle n'est pas toute partie : 2 260 J par gramme vaporisé, 45 200 J pour 20 g. Et dans l'autre sens, l'eau qui gèle rend ses 334 J par gramme, et la vapeur qui redevient liquide, ses 2 260 J.",
+      },
+    ],
+    aRefaire: "Pèse quelques glaçons sur la balance de cuisine et calcule ce que coûte leur fonte : leur masse en grammes, fois 334 J. Mets-les dans un verre d'eau du robinet avec un thermomètre de cuisine : de combien l'eau refroidit-elle ? C'est elle qui paie la fonte.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fais fondre tout le glaçon de 20 g, mais sans que l'eau dépasse 5 °C.",
+        figure: auPalier({
+          objectif: { corps: "e", mode: "arreter", mesure: { cle: "temperature", min: 0.1, max: 5 } },
+          alt: "Le glaçon de 20 g sur la plaque, la glissière de l'énergie à 0 J.",
+        }),
+        reussi: "Oui : il faut au moins 20 × 334 = 6 680 J. Au-delà, l'eau se réchauffe vite : 20 g d'eau ne demandent que 84 J par degré, quatre fois moins qu'un seul gramme de glace à fondre.",
+        rate: "Le glaçon finit de fondre à 6 680 J : juste après, le thermomètre quitte enfin le 0 °C. Avance doucement autour de 7 000 J.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une bouilloire de 2 000 W fournit 2 000 J par seconde. Si toute son énergie y passait, combien de secondes lui faudrait-il pour fondre 1 kg de glace à 0 °C ?",
+        attendu: 167,
+        unite: "s",
+        reussi: "Oui : 1 kg, c'est 1 000 g, donc 1 000 × 334 = 334 000 J. À 2 000 J par seconde : 334 000 ÷ 2 000 = 167 s, un peu moins de trois minutes.",
+        rate: "D'abord l'énergie : 1 kg, c'est 1 000 g, à 334 J chacun. Puis combien de secondes à 2 000 J par seconde.",
+        indices: {
+          "0.167": "Tu as pris 334 J pour tout le kilogramme. Mais c'est le prix d'un seul gramme : 1 kg en coûte 1 000 fois plus.",
+          "334000": "334 000 J, c'est l'énergie. La bouilloire en fournit 2 000 par seconde : divise.",
+          "6.68": "Tu as compté 20 g, la masse du glaçon de l'atelier. Ici, c'est 1 kg : 1 000 g.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton congélateur transforme 1 kg d'eau à 0 °C en glace. Que devient l'énergie de cette eau ?",
+        reponses: [
+          { id: "a", texte: "Le froid du congélateur la détruit" },
+          { id: "b", texte: "Il n'y en a pas : geler ne coûte rien" },
+          { id: "c", texte: "Il la retire à l'eau, 334 kJ, et la rejette dehors" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "L'énergie ne se détruit pas : elle se déplace. Pour geler, l'eau doit rendre 334 J par gramme, 334 kJ pour le kilogramme. Le congélateur les lui prend et les rejette dans la cuisine, par l'arrière : c'est pour ça qu'il y est tiède.",
+          b: "Le palier marche dans les deux sens : fondre coûte 334 J par gramme, geler les rend. Pour 1 kg, 334 kJ à retirer : le congélateur les pompe et les rejette dans la cuisine, par l'arrière.",
+          c: "Oui. Geler rend les 334 J par gramme que fondre avait coûtés : 334 kJ pour 1 kg. Le congélateur les retire à l'eau et les rejette dans la cuisine, par l'arrière. Rien ne disparaît.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Q = m × L", texte: "L'énergie d'un changement d'état : la masse fois l'énergie massique de changement d'état. Deux glaçons, le double." },
+      { mot: "L'énergie massique de changement d'état", texte: "Ce que coûte un gramme : 334 J pour fondre la glace, 2 260 J pour vaporiser l'eau, près de sept fois plus. Geler ou condenser les rend." },
+      { mot: "Le palier", texte: "Pendant un changement d'état, la température ne bouge pas : toute l'énergie sert à changer d'état." },
+    ],
+  },
+  chaud16: {
+    accroche: [
+      "Pour chauffer, rouler, éclairer, on prend l'énergie quelque part : au Soleil, au vent, à l'eau, au bois, au pétrole.",
+      "Le pétrole a mis des millions d'années à se former sous la terre. Une voiture en brûle un plein en une semaine.",
+      "Une fois brûlé, quand reviendra-t-il ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 130],
+      alt: "Cinq ressources en énergie, côte à côte : le Soleil, une éolienne pour le vent, une goutte pour l'eau, un arbre pour le bois, un baril de pétrole.",
+      svg: CINQ_RESSOURCES,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Dans quelques années, comme un arbre qui repousse" },
+        { id: "b", texte: "Dans des millions d'années : pour nous, il ne revient pas" },
+        { id: "c", texte: "On s'en moque : il y en a sans fin sous la terre" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un arbre repousse en quelques dizaines d'années ; le pétrole, lui, met des millions d'années à se former, à partir de restes de plantes et d'animaux enfouis. À l'échelle d'une vie, ce qu'on brûle ne revient pas.",
+        b: "Bien vu. Le pétrole se forme en millions d'années, à partir de restes de plantes et d'animaux enfouis. À l'échelle d'une vie humaine, c'est un stock : ce qu'on en brûle ne revient pas. On dit qu'il n'est pas renouvelable.",
+        c: "Le pétrole qu'on peut extraire est en quantité limitée : un stock, formé en millions d'années. Chaque plein en retire un peu, qui ne reviendra pas de notre vivant. On dit qu'il n'est pas renouvelable.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Trier les ressources",
+        figure: {
+          type: "tableau",
+          entetes: ["ressource", "renouvelable ?", "pourquoi"],
+          lignes: [["Soleil", "oui", "il brille chaque jour"], ["vent", "oui", "il revient sans cesse"], ["eau d'un barrage", "oui", "la pluie la remplit"], ["bois", "oui, si on replante", "des dizaines d'années"], ["pétrole, gaz, charbon", "non", "des millions d'années"], ["uranium", "non", "un minerai, un stock"]],
+          surligner: [[4, 1], [5, 1]],
+          alt: "Un tableau. Le Soleil, le vent, l'eau d'un barrage : renouvelables. Le bois : renouvelable si on replante. Le pétrole, le gaz, le charbon et l'uranium : non renouvelables, des stocks.",
+        },
+        texte: "Une ressource est renouvelable quand la nature la refait aussi vite qu'on l'utilise, à l'échelle d'une vie : le Soleil, le vent, l'eau qui retombe en pluie, le bois si l'on replante. Le pétrole, le gaz, le charbon et l'uranium sont des stocks : ce qu'on en prend ne revient pas.",
+      },
+      {
+        bouton: "Suivre l'énergie",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Une chaîne énergétique : le Soleil envoie de l'énergie lumineuse au panneau solaire, qui donne de l'énergie électrique à une lampe. La lampe rend de la lumière, et un peu de chaleur.",
+          svg: CHAINE_DU_PANNEAU,
+        },
+        texte: "Une chaîne énergétique suit l'énergie. Le panneau solaire convertit l'énergie lumineuse du Soleil en énergie électrique ; la lampe la convertit en lumière, et un peu en chaleur. Une éolienne convertit l'énergie du vent ; une centrale au charbon, l'énergie chimique du charbon.",
+      },
+      {
+        bouton: "Peser le dioxyde de carbone",
+        figure: {
+          type: "barres",
+          barres: [{ nom: "charbon", valeur: 820, classe: "rouge" }, { nom: "gaz", valeur: 490, classe: "rouge" }, { nom: "solaire", valeur: 48, classe: "vert" }, { nom: "barrage", valeur: 24, classe: "vert" }, { nom: "nucléaire", valeur: 12, classe: "vert" }, { nom: "éolien", valeur: 11, classe: "vert" }],
+          unite: "g",
+          alt: "Six barres : les grammes de dioxyde de carbone rejetés pour 1 kWh d'électricité. Charbon 820, gaz 490, solaire 48, barrage 24, nucléaire 12, éolien 11.",
+        },
+        texte: "Produire 1 kWh d'électricité, construction des centrales comprise, rejette du dioxyde de carbone, un gaz à effet de serre : beaucoup avec le charbon ou le gaz qu'on brûle, très peu avec le Soleil, l'eau, l'uranium ou le vent. Mais l'uranium laisse des déchets dangereux pour des milliers d'années.",
+      },
+    ],
+    aRefaire: "Fais le tour de la maison avec une feuille et un crayon : pour chaque appareil qui consomme de l'énergie, note d'où elle vient (une prise, une pile, le gaz, le bois, le Soleil). Puis demande quel chauffage vous avez. Lesquelles de ces ressources sont renouvelables ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Laquelle de ces ressources en énergie est renouvelable ?",
+        reponses: [
+          { id: "a", texte: "Le charbon" },
+          { id: "b", texte: "Le vent" },
+          { id: "c", texte: "Le gaz naturel" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le charbon s'est formé en millions d'années, à partir de forêts enfouies : c'est un stock, qui ne revient pas. Le vent, lui, souffle à nouveau chaque jour.",
+          b: "Oui. Le vent souffle à nouveau chaque jour, chauffé par le Soleil : il ne s'épuise pas. Le charbon et le gaz sont des stocks formés en millions d'années.",
+          c: "Le gaz naturel s'est formé sous terre en millions d'années : c'est un stock, qui ne revient pas. Le vent, lui, souffle à nouveau chaque jour.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Une éolienne produit environ 6 millions de kWh d'électricité par an. Une famille en consomme environ 5 000 kWh par an. Combien de familles une éolienne peut-elle fournir ?",
+        attendu: 1200,
+        tolerance: 0.5,
+        unite: "familles",
+        reussi: "Oui : 6 000 000 ÷ 5 000 = 1 200 familles. Mais le vent ne souffle pas tout le temps : il faut d'autres ressources pour les jours sans vent.",
+        rate: "Écris 6 millions en chiffres, 6 000 000, puis cherche combien de fois 5 000 y tiennent : divise.",
+        indices: {
+          "12": "Il manque deux zéros : 6 000 000 ÷ 5 000 = 1 200.",
+          "120": "Il manque un zéro : 6 000 000 ÷ 5 000 = 1 200.",
+          "1200000": "Tu as divisé 6 000 000 par 5, pas par 5 000.",
+          "0.0008": "Tu as divisé dans l'autre sens : c'est la production qu'on partage entre les familles.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le bois qui brûle rejette du dioxyde de carbone, comme le pétrole. Est-il, lui aussi, une ressource non renouvelable ?",
+        reponses: [
+          { id: "a", texte: "Oui : il brûle et rejette du dioxyde de carbone, comme le pétrole" },
+          { id: "b", texte: "Non : il est renouvelable si l'on replante autant qu'on coupe" },
+          { id: "c", texte: "Non : le bois ne rejette rien en brûlant" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Renouvelable ne veut pas dire « sans fumée » : le bois repousse en quelques dizaines d'années, à l'échelle d'une vie. Il est renouvelable si l'on replante autant d'arbres qu'on en coupe.",
+          b: "Oui. Le bois repousse en quelques dizaines d'années : il est renouvelable si l'on replante autant qu'on coupe. Il rejette pourtant du dioxyde de carbone en brûlant : renouvelable ne veut pas dire sans fumée.",
+          c: "Le bois qui brûle rejette bien du dioxyde de carbone, et des fumées. Il est pourtant renouvelable, si l'on replante autant d'arbres qu'on en coupe : il repousse à l'échelle d'une vie.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Renouvelable", texte: "Une ressource que la nature refait aussi vite qu'on l'utilise, à l'échelle d'une vie : le Soleil, le vent, l'eau, le bois qu'on replante." },
+      { mot: "Un stock", texte: "Une ressource qui ne se refait pas, ou en millions d'années : le pétrole, le gaz, le charbon, l'uranium. Ce qu'on en prend ne revient pas." },
+      { mot: "La chaîne énergétique", texte: "Le chemin de l'énergie, d'une forme à l'autre : du Soleil au panneau, en lumière ; du panneau à la lampe, en électricité." },
     ],
   },
 };

@@ -3,8 +3,6 @@
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
 */
 export const RESUMES = {
-  // Étape 6, « Toujours le même zoom »
-  escaliers6: "Une photocopieuse réglée sur 150 %. Tu copies un dessin de 10 cm, puis tu copies la copie, puis la copie de la copie. La marche n'est plus la même à chaque fois. Qu'est-ce qui, alors, ne change jamais ?",
   // Étape 7, « La balle qui rebondit »
   escaliers7: "Une balle tombe de 1 m. À chaque rebond, elle remonte à la moitié de la hauteur d'avant, encore et encore. Quelle distance aura-t-elle parcourue en tout, montées et descentes comprises, une fois immobile ?",
   // Étape 8, « La tortue imbattable »

@@ -25,6 +25,7 @@ export const OBJETS = {
   "verre": ["des verres", "cuisine"],
   "bol": ["un bol", "cuisine"],
   "saladier": ["un saladier", "cuisine"],
+  "film-alimentaire": ["du film alimentaire", "cuisine"],   // tambour1 (14 décembre 2026)
   "casserole": ["une casserole", "cuisine"],
   "cuillere": ["une cuillère", "cuisine"],
   "cuillere-en-bois": ["une cuillère en bois", "cuisine"],
@@ -69,7 +70,11 @@ export const OBJETS = {
   "feutres": ["des feutres de couleur", "bureau"],
   "craie": ["une craie", "bureau"],
   "regle": ["une règle graduée", "bureau"],
+  "rapporteur": ["un rapporteur", "bureau"],   // compas15 (14 décembre 2026, la nuit)
+  "equerre": ["une équerre", "bureau"],   // compas16
+  "elastique": ["un élastique", "bureau"],   // compas14
   "regle-plate": ["une règle plate", "bureau"],
+  "papier-calque": ["du papier calque (ou une feuille très fine)", "bureau"],   // compas8 (14 décembre 2026)
   "compas": ["un compas", "bureau"],
   "ciseaux": ["des ciseaux", "bureau"],
   "ruban-adhesif": ["du ruban adhésif", "bureau"],
@@ -143,6 +148,33 @@ export const OBJETS = {
   "tapis-et-table": ["un tapis et une table lisse", "placard"],
   "piece-sombre": ["une pièce qu'on peut rendre sombre", "placard"],
   "jeu-de-societe": ["un jeu de société en cours", "jeux"],
+  "jeu-de-cartes": ["un jeu de cartes", "jeux"],   // compas7 (14 décembre 2026)
+  "vieux-cd": ["un vieux CD ou DVD", "jeux"],   // tableau6 (14 décembre 2026)
+  "cure-dents": ["des cure-dents", "cuisine"],   // carbone1 (14 décembre 2026)
+  "dominos": ["des dominos", "jeux"],   // coeur9 (14 décembre 2026)
+  "orange": ["une orange", "cuisine"],   // tresor3 (14 décembre 2026)
+  // Le son, au lycée (tambour2 à 5 et tambour7, 14 décembre 2026).
+  "telephone-qui-analyse-le-son": ["un téléphone avec une application qui analyse le son", "jeux"],
+  "telephone-sonometre": ["un téléphone avec une application de sonomètre", "jeux"],
+  "aspirateur": ["un aspirateur", "placard"],
+  "planchettes": ["deux planchettes de bois", "placard"],
+  "metronome": ["un métronome, ou une application de métronome", "jeux"],
+  "generateur-de-sons": ["un ordinateur ou un téléphone qui joue un son réglable", "bureau"],
+  // La lumière, au lycée (rayon9, 14 décembre 2026).
+  "boite-transparente": ["une boîte transparente à bords droits, ou un bocal", "cuisine"],
+  // L'île « La maquette » (14 décembre 2026)
+  "carton-fin": ["du carton fin, une boîte de céréales vide par exemple", "placard"],
+  "colle": ["de la colle", "bureau"],
+  "boite-a-chaussures": ["une boîte à chaussures vide", "placard"],
+  "bouchon": ["un bouchon", "cuisine"],
+  "entonnoir": ["un entonnoir", "cuisine"],
+  "rouleau-d-essuie-tout": ["un rouleau d'essuie-tout", "cuisine"],
+  "lait": ["un peu de lait", "cuisine"],
+  // L'atome, au lycée (tableau8, 14 décembre 2026).
+  "eau-minerale": ["une bouteille d'eau minérale, pour son étiquette", "cuisine"],
+  // Le chou rouge, au collège (chou3 et chou6, 14 décembre 2026).
+  "papier-ph": ["du papier pH (en pharmacie, ou au rayon aquarium d'une animalerie)", "magasin"],
+  "oeuf": ["un œuf cru", "cuisine"],
 
   // ---- dehors
   "soleil": ["un jour de soleil", "dehors"],
@@ -152,4 +184,7 @@ export const OBJETS = {
   "ascenseur-ou-congelateur": ["un ascenseur, un congélateur, une météo d'hiver", "dehors"],
   "cour-carrelee": ["une cour ou une pièce carrelée", "dehors"],
   "quelqu-un": ["quelqu'un pour jouer avec toi", "placard"],
+  // La 6e en physique-chimie (tri15 et chou12, 15 décembre 2026).
+  "emballages-du-tri": ["des emballages vides du bac de tri : boîte de conserve, canette, papier d'aluminium", "cuisine"],
+  "produits-menagers": ["les produits ménagers de la maison, pour lire leurs étiquettes sans les ouvrir", "placard"],
 };

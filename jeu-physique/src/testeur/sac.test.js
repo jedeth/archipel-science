@@ -28,9 +28,13 @@ describe("le sac de fin de 3e", () => {
   });
 
   it("garde les talons : un élève les a apprises en classe, que le jeu en parle ou non", () => {
+    // Depuis le 14/12/2026, le collège n'a plus de talon : le dernier, corps-pur-melange, a reçu son
+    // étape (tri14). La règle vaut pour un talon à venir ; l'ancien talon, lui, est toujours dans le sac.
     const talons = LISTE.filter((n) => n.talon && ["C2", "C3", "C4"].includes(n.cycle));
-    expect(talons.length).toBeGreaterThan(0);
     for (const t of talons) expect(sac3e.notions.map((n) => n.nom)).toContain(t.nom);
+    const ancien = LISTE.find((n) => n.cle === "corps-pur-melange");
+    expect(ancien.talon).not.toBe(true);
+    expect(sac3e.notions.map((n) => n.nom)).toContain(ancien.nom);
   });
 
   it("n'a rien du lycée", () => {

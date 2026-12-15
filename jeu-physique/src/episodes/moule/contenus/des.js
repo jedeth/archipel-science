@@ -14,6 +14,9 @@
   d'un dé rangées dans deux ronds, src/ateliers/mondes/hasard.js) :
     des11 « Ou bien, et aussi »          : la réunion, l'intersection, le contraire.
 
+  Et une étape du collège ajoutée au bout de l'île (14 décembre 2026), pour la 4e :
+    des12 « Gagner, c'est ne pas perdre » : la probabilité de l'événement contraire.
+
   Le fil de l'île : on parie d'abord, on regarde ensuite. Un sac de billes, un dé, puis
   deux dés : le hasard a des règles, et elles se trouvent en comptant les cas. Au collège,
   on compte les cas avec un arbre, et on apprend que la pièce ne se souvient de rien.
@@ -174,6 +177,48 @@ function piecesLancees(lettres, legende) {
   });
   svg += `<text class="petit doux" x="150" y="76" text-anchor="middle">${legende}</text>`;
   return { type: "dessin", vue: [300, 86], svg, alt: "" };
+}
+
+// ---- La roue du jeu (des12, 14 décembre 2026) ------------------------------------------------
+// Huit parts égales, la première en haut, sous l'aiguille, puis dans le sens des aiguilles d'une
+// montre. Trois parts « perdu », d'un seul tenant, et cinq lots : deux « 1 point », un « 2 points »,
+// un « 5 points », un « rejoue ». La légende, à droite, dit combien de parts a chaque sorte.
+const PARTS_DE_LA_ROUE = ["jaune", "vert", "jaune", "gris", "gris", "gris", "bleu", "rouge"];
+const LEGENDE_DE_LA_ROUE = [["gris", "perdu : 3 parts"], ["jaune", "1 point : 2 parts"], ["vert", "2 points : 1 part"], ["bleu", "5 points : 1 part"], ["rouge", "rejoue : 1 part"]];
+
+// « eteindre » : "perdu" ou "lots", les parts à pâlir pour faire voir les autres (null : aucune).
+function roueDuJeu(alt, eteindre = null) {
+  const cx = 88, cy = 92, r = 68, pas = (2 * Math.PI) / 8;
+  const point = (angle, rayon) => [n(cx + rayon * Math.cos(angle)), n(cy + rayon * Math.sin(angle))];
+  let svg = "";
+  PARTS_DE_LA_ROUE.forEach((classe, rang) => {
+    const debut = -Math.PI / 2 - pas / 2 + rang * pas;
+    const [x0, y0] = point(debut, r);
+    const [x1, y1] = point(debut + pas, r);
+    const pale = (eteindre === "perdu" && classe === "gris") || (eteindre === "lots" && classe !== "gris");
+    svg += `<path class="${classe}"${pale ? ' opacity="0.25"' : ""} d="M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}Z"/>`;
+  });
+  svg += `<text class="gras" x="${cx}" y="${n(cy + r * 0.62 + 4.5)}" text-anchor="middle">perdu</text>`;
+  svg += `<polygon class="e" points="${cx - 8},14 ${cx + 8},14 ${cx},34"/><circle class="c" cx="${cx}" cy="${cy}" r="6"/>`;
+  LEGENDE_DE_LA_ROUE.forEach(([classe, texte], rang) => {
+    const y = 30 + rang * 26;
+    svg += `<rect class="${classe}" x="170" y="${y - 11}" width="14" height="14" rx="3"/><text x="190" y="${y}">${texte}</text>`;
+  });
+  return { type: "dessin", vue: [320, 172], alt, svg };
+}
+
+// Le sac du piège : cinq billes rouges, trois bleues, deux vertes.
+function sacDeTroisCouleurs(alt) {
+  const billes = [["rouge", 5], ["bleu", 3], ["vert", 2]].map(([classe, combien], rang) => {
+    const y = 74 + rang * 26;
+    return `<circle class="${classe}" cx="134" cy="${y}" r="9"/><text class="gras" x="150" y="${y + 5}">× ${combien}</text>`;
+  }).join("");
+  return {
+    type: "dessin",
+    vue: [300, 150],
+    alt,
+    svg: `<path class="q" d="M104 48L94 24Q150 38 206 24L196 48Z"/><path class="q" d="M104 48Q70 98 88 140Q150 154 212 140Q230 98 196 48Z"/><path class="t" d="M104 48Q150 58 196 48"/>` + billes,
+  };
 }
 
 export const ETAPES = {
@@ -853,6 +898,99 @@ export const ETAPES = {
       { mot: "La réunion et l'intersection", texte: "A ∪ B, « A ou B » : l'un des deux au moins se produit. A ∩ B, « A et B » : les deux se produisent ensemble." },
       { mot: "Compter sans doublon", texte: "P(A ∪ B) = P(A) + P(B) − P(A ∩ B) : on retire ce qu'on a compté deux fois. Si A et B ne peuvent pas arriver ensemble, on additionne simplement." },
       { mot: "Le contraire", texte: "Ā se produit quand A ne se produit pas : P(Ā) = 1 − P(A). « Au moins un six » est le contraire de « aucun six »." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Ajoutée le 14 décembre 2026, au bout de l'île : l'événement contraire (la 4e).
+  des12: {
+    accroche: [
+      "La roue du jeu est partagée en huit parts égales. Trois disent « perdu ».",
+      "Les cinq autres donnent un lot : 1 point, 2 points, 5 points, ou « rejoue ».",
+      "Quelle est la probabilité de gagner quelque chose au prochain tour ?",
+    ],
+    figure: roueDuJeu("Une roue de huit parts égales, une aiguille en haut. Trois parts grises d'un seul tenant disent « perdu ». La légende : perdu 3 parts, 1 point 2 parts, 2 points, 5 points et rejoue 1 part chacun."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "⅝ : cinq parts sur huit donnent un lot" },
+        { id: "b", texte: "½ : on gagne ou on perd, une chance sur deux" },
+        { id: "c", texte: "⅘ : quatre sortes de lots, une seule de perte" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Les huit parts sont égales, et cinq donnent un lot : ⅝. On peut aussi compter dans l'autre sens : trois parts perdent, ⅜, et il reste 1 − ⅜ = ⅝.",
+        b: "Gagner ou perdre, ce sont bien deux issues, mais elles n'ont pas autant de parts : cinq parts gagnent, trois perdent. Sur huit parts égales, gagner vaut ⅝, et perdre ⅜.",
+        c: "On compte des parts égales, pas des sortes de cases : « 1 point » occupe deux parts, et « perdu » en occupe trois. Cinq parts sur huit donnent un lot : ⅝.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter les lots",
+        figure: roueDuJeu("La roue, les trois parts « perdu » pâlies : les cinq parts qui donnent un lot ressortent.", "perdu"),
+        texte: "Les lots, un par un : deux parts « 1 point », une « 2 points », une « 5 points », une « rejoue ». 2 + 1 + 1 + 1 = 5 parts sur 8 : ⅝. Ça marche, mais il a fallu passer chaque lot en revue.",
+      },
+      {
+        bouton: "Compter ce qui perd",
+        figure: roueDuJeu("La roue, les cinq lots pâlis : les trois parts « perdu » ressortent, d'un seul tenant.", "lots"),
+        texte: "Plus court : gagner un lot, c'est exactement ne pas perdre. Perdre tient sur 3 parts sur 8 : ⅜. Gagner vaut donc 1 − ⅜ = ⅝. Ces deux événements sont contraires : à chaque tour, l'un des deux arrive, jamais les deux.",
+      },
+      {
+        bouton: "Simuler mille tours",
+        // Mille tours simulés avec suiteAuHasard(2026) (src/ateliers/mondes/commun.js), la part
+        // tirée au hasard parmi les huit : 387 « perdu », 613 lots.
+        figure: { type: "barres", barres: [{ nom: "perdu", valeur: 387, classe: "gris" }, { nom: "un lot", valeur: 613 }], unite: "tours", alt: "Deux barres : 387 tours « perdu » et 613 tours avec un lot, sur mille tours simulés." },
+        texte: "Un ordinateur a simulé mille tours de roue : 387 « perdu », 613 lots. La fréquence des lots, 0,613, tombe près de ⅝ = 0,625. Et 0,387 + 0,613 = 1 : les fréquences de deux contraires font toujours 1, comme leurs probabilités.",
+      },
+    ],
+    aRefaire: "Lance cinquante fois le bouchon d'une bouteille en plastique et note à chaque fois s'il retombe ouverture en l'air. Calcule la fréquence de « ouverture en l'air », puis celle du contraire : leur somme fait 1. Les deux côtés n'ont pas autant de chances : seul le comptage le dit.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un dé est truqué : il donne 6 avec une probabilité de 0,4. Quelle est la probabilité de ne pas obtenir 6 ?",
+        attendu: 0.6,
+        reussi: "Oui : « ne pas obtenir 6 » est le contraire de « obtenir 6 » : 1 − 0,4 = 0,6. Inutile de connaître les chances des cinq autres faces.",
+        rate: "Ne pas obtenir 6, c'est le contraire d'obtenir 6 : les deux probabilités font 1 à elles deux.",
+        indices: {
+          "0.4": "0,4, c'est la probabilité d'obtenir 6. Son contraire vaut ce qui manque pour aller jusqu'à 1 : 1 − 0,4.",
+          "0.83": "⅚ ≈ 0,83 vaudrait pour un dé honnête. Celui-ci est truqué : le 6 sort avec la probabilité 0,4, le reste avec 1 − 0,4.",
+          "0.5": "Obtenir 6 ou non, ce sont deux issues, mais pas autant de chances : 0,4 pour le 6. Le contraire vaut 1 − 0,4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "On lance un dé. Coche les paires d'événements contraires.",
+        elements: [
+          { id: "a", texte: "« pair » et « impair »" },
+          { id: "b", texte: "« faire 6 » et « faire 1 »" },
+          { id: "c", texte: "« moins de 3 » et « au moins 3 »" },
+          { id: "d", texte: "« plus de 3 » et « moins de 3 »" },
+          { id: "e", texte: "« pair » et « premier »" },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Deux événements sont contraires quand chaque face réussit l'un ou l'autre, jamais les deux. Le 3 n'est ni « plus de 3 » ni « moins de 3 » ; le 2 est à la fois pair et premier ; un 4 ne fait ni 6 ni 1.",
+        rate: "Passe les six faces en revue : pour deux événements contraires, chaque face en réussit un, exactement un. Ni zéro, ni deux.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un sac contient 5 billes rouges, 3 bleues et 2 vertes : une rouge a une chance sur deux. Ton voisin dit : « Bleue, c'est le contraire de rouge, donc une chance sur deux aussi. » A-t-il raison ?",
+        figure: sacDeTroisCouleurs("Un sac de billes : cinq rouges, trois bleues, deux vertes."),
+        reponses: [
+          { id: "a", texte: "Oui : bleue, c'est le contraire de rouge" },
+          { id: "b", texte: "Non : le contraire de « rouge », c'est « bleue ou verte »" },
+          { id: "c", texte: "Non : une chance sur trois, une couleur sur trois" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le contraire de « rouge », c'est tout ce qui n'est pas rouge : les bleues et les vertes, 5 billes sur 10, une chance sur deux. La bleue seule n'a que 3 chances sur 10.",
+          b: "Oui. « Pas rouge » rassemble les 3 bleues et les 2 vertes : 5 billes sur 10, ½. La bleue seule : 3 chances sur 10. Le contraire contient tout le reste, pas seulement un voisin.",
+          c: "Les couleurs n'ont pas autant de billes : 5, 3 et 2. La bleue a 3 chances sur 10, pas une sur trois. Et le contraire de « rouge », c'est « bleue ou verte » : 5 sur 10.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'événement contraire", texte: "Il se produit exactement quand l'événement ne se produit pas. Gagner un lot et perdre sont contraires : à chaque tour, l'un des deux, jamais les deux." },
+      { mot: "1 moins", texte: "La probabilité du contraire vaut 1 moins celle de l'événement : perdre ⅜, gagner 1 − ⅜ = ⅝. Souvent, compter le contraire est plus court." },
+      { mot: "Tout le reste", texte: "Le contraire de « rouge » n'est pas « bleue » : c'est tout ce qui n'est pas rouge, ici « bleue ou verte »." },
     ],
   },
 };

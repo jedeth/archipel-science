@@ -1,16 +1,24 @@
 /*
-  ÎLE « LE ROBOT » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ====================================================
+  ÎLE « LE ROBOT » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ==================================================================================
   Cinq étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     robot1 « La tartine »               : écrire des ordres sans trou ;
     robot2 « Encore, encore, encore »   : faire répéter le robot ;
     robot3 « Si le mur, alors tourne »  : faire choisir le robot ;
     robot4 « La boîte à étiquette »     : ranger une valeur dans une variable ;
     robot5 « Devine mon nombre »        : chercher en coupant en deux.
+  Trois étapes du collège (14 décembre 2026), jouées par le moule avec des dessins seulement :
+    robot6  « Ranger les cartes »          : le tri par insertion, le tri fusion ;
+    robot7  « Zéro et un »                 : compter avec des lampes, l'octet ;
+    robot8  « Si… alors… »                 : l'implication, sa réciproque, le contre-exemple.
   Et deux étapes de la seconde (8 décembre 2026), jouées dans l'ATELIER DE LA LOGIQUE
   (src/ateliers/mondes/logique.js) :
     robot11 « Dedans ou dehors »           : les ensembles, « et », « ou », le complémentaire ;
     robot12 « Pour tous, ou pour un seul » : « pour tout », « il existe », le contre-exemple.
+
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    robot13 « Un cas, puis l'autre » : le raisonnement par disjonction des cas.
 
   Le fil de l'île : un robot fait exactement ce qui est écrit, rien de plus. On lui apprend
   donc, une idée à la fois, à suivre une liste, à recommencer, à choisir, à se souvenir, et
@@ -148,6 +156,126 @@ function ensembles(donnee, { depart = 1, reglages, objectif, alt }) {
 const LA_ZONE = { cle: "zone", nom: "La zone" };
 // La même, ouverte sur « ni A ni B » (un réglage s'ouvre sur sa première valeur).
 const LA_ZONE_DEHORS = { cle: "zone", nom: "La zone", valeurs: [["ni A ni B", 3], ["A privé de B", 4], ["A ∩ B", 1], ["A ∪ B", 2]].map(([nom, valeur]) => ({ nom, valeur })) };
+
+// ---- Si… alors… (robot8, au collège, 14 décembre 2026) --------------------------------------
+// Des dessins seulement : le monde de la logique (robot11, robot12) est gelé.
+// Le jardin, ce matin : l'herbe, des flaques, et un nuage en pointillés, avec son point
+// d'interrogation (un texte ne grandit que par « transform » : la page fixe sa taille).
+const JARDIN = {
+  type: "dessin",
+  vue: [320, 184],
+  alt: "Un jardin, ce matin : l'herbe est trempée, avec des flaques. Au-dessus, un nuage dessiné en pointillés, et un grand point d'interrogation : a-t-il plu ?",
+  svg: `<path class="d" d="M112 78a16 16 0 0 1 14-24a24 24 0 0 1 44-8a20 20 0 0 1 34 16a14 14 0 0 1-2 28H116a12 12 0 0 1-4-12z"/>
+      <g transform="translate(160 80) scale(2)"><text class="gras" x="0" y="0" text-anchor="middle">?</text></g>
+      <rect class="vert" x="10" y="124" width="300" height="34" rx="4"/>
+      <ellipse class="eau" cx="104" cy="140" rx="48" ry="8"/>
+      <ellipse class="eau" cx="232" cy="144" rx="32" ry="6"/>
+      <circle class="eau" cx="40" cy="134" r="3"/><circle class="eau" cx="170" cy="150" r="3"/><circle class="eau" cx="284" cy="132" r="3"/>
+      <text class="gras" x="160" y="178" text-anchor="middle">ce matin, le sol est mouillé</text>`,
+};
+// Les deux ronds : « il pleut » tout entier dans « le sol est mouillé ». « arrose » : on dessine
+// aussi le jour où l'on arrose, dans le grand rond mais hors du petit (le contre-exemple).
+function pluieEtSol(arrose, alt) {
+  const arrosoir = arrose
+    ? `<rect class="gris" x="236" y="108" width="28" height="22" rx="4"/>
+      <path class="t" d="M264 114l16-12M242 108a9 9 0 0 1 16 0"/>
+      <path class="t t-bleu" d="M283 106l4 8M287 102l6 6"/>
+      <text class="petit gras" x="250" y="146" text-anchor="middle">on arrose</text>
+      <text class="petit gras rouge" x="250" y="160" text-anchor="middle">pas de pluie !</text>`
+    : "";
+  return {
+    type: "dessin",
+    vue: [320, 212],
+    alt,
+    svg: `<ellipse class="eau" cx="160" cy="110" rx="152" ry="96"/>
+      <text class="gras" x="160" y="36" text-anchor="middle">le sol est mouillé</text>
+      <ellipse class="c" cx="118" cy="124" rx="76" ry="54"/>
+      <text class="gras" x="118" y="108" text-anchor="middle">il pleut</text>
+      <path class="gris" d="M92 136a10 10 0 0 1 10-12a14 14 0 0 1 26-2a10 10 0 0 1 14 14z"/>
+      <path class="t t-bleu" d="M100 144l-3 7M114 144l-3 7M128 144l-3 7"/>
+      ${arrosoir}`,
+  };
+}
+// Les nombres pairs et les multiples de 6 (le raisonnement de robot8) : 6, 12, 18 dans le petit
+// rond, 2, 4, 8, 10 dans le grand seulement ; 4 en rouge, il fait tomber la réciproque. (Les
+// pairs et les multiples de 4, avec leur contre-exemple 6, sont à robot12 : on ne les reprend pas.)
+const PAIRS = {
+  type: "dessin",
+  vue: [320, 196],
+  alt: "Un grand rond, les nombres pairs, et dedans un petit rond, les multiples de 6 : 6, 12 et 18. Dans le grand rond mais hors du petit : 2, 4, 8 et 10. Le 4 est entouré de rouge.",
+  svg: `<ellipse class="q" cx="160" cy="102" rx="152" ry="88"/>
+      <text class="gras" x="160" y="34" text-anchor="middle">les nombres pairs</text>
+      <ellipse class="c" cx="122" cy="114" rx="78" ry="50"/>
+      <text class="gras" x="122" y="94" text-anchor="middle">multiples de 6</text>
+      <text class="gras" x="88" y="128" text-anchor="middle">6</text>
+      <text class="gras" x="122" y="140" text-anchor="middle">12</text>
+      <text class="gras" x="156" y="128" text-anchor="middle">18</text>
+      <text class="gras" x="234" y="74" text-anchor="middle">2</text>
+      <circle class="t t-rouge" cx="264" cy="104" r="13"/>
+      <text class="gras rouge" x="264" y="109" text-anchor="middle">4</text>
+      <text class="gras" x="230" y="134" text-anchor="middle">8</text>
+      <text class="gras" x="256" y="160" text-anchor="middle">10</text>`,
+};
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+
+// ---- Les cartes à trier (robot6) ----------------------------------------------------------
+// Une rangée de huit cartes : les « rangees » premières sont déjà rangées (fond clair), la carte
+// « posee » vient de glisser à sa place (cadre rouge).
+function rangDeCartes(cartes, rangees, posee) {
+  return cartes.map((valeur, k) => {
+    const x = 11 + k * 38;
+    const cadre = k === posee ? `<rect class="t t-rouge epais" x="${x - 3}" y="15" width="38" height="58" rx="6"/>` : "";
+    return `<rect class="${k < rangees ? "q" : "c"}" x="${x}" y="18" width="32" height="52" rx="4"/><text class="gras" x="${x + 16}" y="50" text-anchor="middle">${valeur}</text>` + cadre;
+  }).join("");
+}
+// Le tri par insertion, image par image : la rangée, combien de cartes sont rangées, où la
+// dernière s'est posée. Calculé ici : 14 échanges en tout.
+const TRI_PAR_INSERTION = (() => {
+  const cartes = [5, 2, 8, 1, 7, 3, 6, 4];
+  const images = [[[...cartes], 1, -1]];
+  for (let k = 1; k < cartes.length; k += 1) {
+    let j = k;
+    while (j > 0 && cartes[j - 1] > cartes[j]) {
+      [cartes[j - 1], cartes[j]] = [cartes[j], cartes[j - 1]];
+      j -= 1;
+    }
+    images.push([[...cartes], k + 1, j]);
+  }
+  return images;
+})();
+// Le tri fusion en trois rangs : le paquet coupé en deux, chaque moitié rangée, la fusion.
+function petitesCartes(valeurs, x0, y) {
+  return valeurs.map((valeur, k) => `<rect class="c" x="${x0 + k * 30}" y="${y}" width="26" height="32" rx="3"/><text class="gras petit" x="${x0 + k * 30 + 13}" y="${y + 21}" text-anchor="middle">${valeur}</text>`).join("");
+}
+const LE_TRI_FUSION = {
+  type: "dessin",
+  vue: [320, 180],
+  alt: "Le paquet 5, 2, 8, 1, 7, 3, 6, 4, coupé en deux moitiés. Chaque moitié est rangée : 1, 2, 5, 8 et 3, 4, 6, 7. Puis les deux moitiés sont fusionnées : 1, 2, 3, 4, 5, 6, 7, 8.",
+  svg: petitesCartes([5, 2, 8, 1], 18, 6) + petitesCartes([7, 3, 6, 4], 186, 6)
+    + '<path class="t" d="M76 42V64M71 59l5 5 5-5M244 42V64M239 59l5 5 5-5"/><text class="petit doux" x="160" y="58" text-anchor="middle">ranger chaque moitié</text>'
+    + petitesCartes([1, 2, 5, 8], 18, 70) + petitesCartes([3, 4, 6, 7], 186, 70)
+    + '<path class="t" d="M76 106 126 134M244 106 194 134"/><text class="petit doux" x="160" y="122" text-anchor="middle">fusionner</text>'
+    + petitesCartes([1, 2, 3, 4, 5, 6, 7, 8], 42, 140),
+};
+
+// ---- Les lampes du binaire (robot7) --------------------------------------------------------
+// Quatre lampes, allumées (1) ou éteintes (0). Avec « poids », chaque lampe porte son chiffre et,
+// dessous, ce qu'elle vaut : 8, 4, 2, 1.
+function lampes(etats, poids) {
+  return etats.map((allumee, k) => {
+    const x = 60 + k * 60;
+    return `<rect class="gris" x="${x - 8}" y="62" width="16" height="9" rx="2"/><circle class="${allumee ? "jaune" : "c"}" cx="${x}" cy="40" r="21"/>`
+      + (poids ? `<text class="gras" x="${x}" y="46" text-anchor="middle">${allumee}</text><text class="petit doux" x="${x}" y="86" text-anchor="middle">vaut ${[8, 4, 2, 1][k]}</text>` : "");
+  }).join("");
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -613,6 +741,305 @@ export const ETAPES = {
     ],
   },
 
+  // ---- Étape 6 (collège, 14 décembre 2026) : trier ----------------------------------------------
+  // Les nombres, recalculés : ranger 5, 2, 8, 1, 7, 3, 6, 4 par insertion demande 14 échanges de
+  // voisines (les 14 paires mal rangées). Les comparaisons, comptées par Claude Code sur des paquets
+  // mélangés au hasard (14 décembre 2026) : 8 cartes, 19 par insertion et 16 par fusion en moyenne ;
+  // 52 cartes, 703 et 233 ; 1 000 cartes, 250 218 et 8 703. La carte dit « vingt-cinq fois plus
+  // rapide » : c'est même un peu plus (28 fois).
+  robot6: {
+    accroche: [
+      "Huit cartes en désordre sur la table : 5, 2, 8, 1, 7, 3, 6, 4.",
+      "Ton robot ne sait faire qu'une chose : regarder deux cartes voisines et, si la plus grande est à gauche, les échanger.",
+      "Peut-il ranger les huit cartes à coup sûr, avec ce seul geste ?",
+    ],
+    figure: { type: "dessin", vue: [320, 96], alt: "Huit cartes en rang, en désordre : 5, 2, 8, 1, 7, 3, 6, 4.", svg: rangDeCartes([5, 2, 8, 1, 7, 3, 6, 4], 0, -1) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : il faut savoir d'avance où va chaque carte" },
+        { id: "b", texte: "Oui, s'il répète son geste dans un ordre bien choisi" },
+        { id: "c", texte: "Seulement si les cartes sont presque rangées au départ" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Il n'a pas besoin de savoir où va chaque carte : en échangeant les voisines mal placées, encore et encore, il les range toutes. Il lui faut une méthode, pas une vue d'ensemble.",
+        b: "Gagné. Une méthode sûre suffit : prendre les cartes une à une, et faire glisser chacune vers la gauche, échange après échange, tant que sa voisine est plus grande.",
+        c: "Le désordre du départ ne change que le nombre d'échanges, pas le résultat : avec une méthode sûre, même un paquet à l'envers finit rangé.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Ranger carte après carte",
+        figure: {
+          type: "film",
+          vue: [320, 96],
+          duree: 5600,
+          images: TRI_PAR_INSERTION.map(([cartes, rangees, posee]) => rangDeCartes(cartes, rangees, posee)),
+          legendes: ["au départ", "le 2 passe devant le 5", "le 8 reste à sa place", "le 1 file tout devant", "le 7 passe devant le 8", "le 3 se glisse après le 2", "le 6 se glisse après le 5", "le 4 se glisse après le 3 : rangé"],
+          alt: "Les cartes, rangées une à une : chaque nouvelle carte glisse vers la gauche jusqu'à sa place, et le paquet rangé grandit, jusqu'à 1, 2, 3, 4, 5, 6, 7, 8.",
+        },
+        texte: "Le robot prend les cartes une à une et fait glisser chacune vers la gauche, échange après échange, tant que sa voisine est plus grande. Ici, 14 échanges. Cette méthode marche à tous les coups : c'est le tri par insertion.",
+      },
+      {
+        bouton: "Couper le paquet en deux",
+        figure: LE_TRI_FUSION,
+        texte: "Autre méthode : couper le paquet en deux, ranger chaque moitié, puis fusionner les deux moitiés rangées en regardant toujours leurs deux premières cartes et en prenant la plus petite. C'est le tri fusion.",
+      },
+      {
+        bouton: "Compter les comparaisons",
+        figure: {
+          type: "tableau",
+          entetes: ["les cartes", "par insertion", "par fusion"],
+          lignes: [["8", "environ 19", "environ 16"], ["52", "environ 700", "environ 230"], ["1 000", "environ 250 000", "environ 8 700"]],
+          surligner: [[2, 2]],
+          alt: "Les comparaisons, en moyenne. 8 cartes : environ 19 par insertion, 16 par fusion. 52 cartes : 700 et 230. 1 000 cartes : 250 000 et 8 700.",
+        },
+        texte: "Un ordinateur a compté les comparaisons sur des paquets mélangés. Pour 8 cartes, les deux méthodes se valent. Pour 1 000, la fusion en fait environ 8 700, l'insertion 250 000 : vingt-cinq fois plus, et même un peu plus.",
+      },
+    ],
+    aRefaire: "Prends les treize cartes d'une même couleur d'un jeu de cartes et mélange-les. Range-les par insertion, en comptant les comparaisons. Mélange encore, coupe en deux, range chaque moitié, puis fusionne les deux paquets en regardant toujours les deux cartes du dessus. Laquelle a demandé le moins de comparaisons ?",
+    defis: [
+      {
+        type: "ranger",
+        consigne: "Le tri fusion, dans l'ordre : range ces trois étapes.",
+        elements: [
+          { id: "a", texte: "Fusionner les deux moitiés rangées" },
+          { id: "b", texte: "Couper le paquet en deux" },
+          { id: "c", texte: "Ranger chaque moitié" },
+        ],
+        ordre: ["b", "c", "a"],
+        reussi: "Oui : couper, ranger chaque moitié, puis fusionner. Et pour ranger chaque moitié, on recommence : on la coupe, à son tour, en deux.",
+        rate: "On ne peut fusionner que deux paquets déjà rangés. Et pour avoir deux paquets, il faut d'abord couper.",
+      },
+      {
+        type: "nombre",
+        consigne: "Fusionne les paquets rangés 2, 5, 9 et 1, 4, 7, en prenant toujours la plus petite des deux cartes du dessus. Quelle est la quatrième carte posée ?",
+        attendu: 5,
+        reussi: "Oui : 1, puis 2, puis 4, puis 5, puis 7, puis 9. À chaque fois, une seule comparaison entre les deux cartes du dessus.",
+        rate: "Pose les cartes une à une : compare 2 et 1, pose la plus petite, puis compare les deux nouvelles cartes du dessus, et ainsi de suite.",
+        indices: {
+          "4": "La carte 4 est la troisième posée : 1, 2, 4. Encore une.",
+          "7": "Compare 5 et 7 : lequel des deux part en premier ?",
+          "9": "Le 9 est la plus grande carte : elle part la dernière.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton ami range 8 cartes par insertion en 30 secondes. Combien de temps lui faut-il pour 80 cartes, à peu près ?",
+        reponses: [
+          { id: "a", texte: "300 secondes : dix fois plus de cartes, dix fois plus de temps" },
+          { id: "b", texte: "Bien plus : chaque carte doit glisser plus loin" },
+          { id: "c", texte: "Moins de 300 secondes : il prend le rythme" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Il y a dix fois plus de cartes, et chacune doit en moyenne glisser dix fois plus loin : c'est environ cent fois plus de travail, pas dix.",
+          b: "Oui : dix fois plus de cartes, et chacune glisse en moyenne dix fois plus loin. Environ cent fois plus de comparaisons, près d'une heure. La fusion s'en sort bien mieux.",
+          c: "L'habitude aide un peu, mais le travail grandit plus vite que le paquet : chaque carte doit glisser plus loin. Environ cent fois plus de comparaisons.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un algorithme de tri", texte: "Une méthode qui range une liste du plus petit au plus grand, et qui marche à tous les coups, quel que soit le désordre du départ." },
+      { mot: "Le tri par insertion", texte: "On prend les éléments un à un, et on glisse chacun à sa place parmi ceux déjà rangés. Simple, mais lent pour un gros paquet." },
+      { mot: "Le tri fusion", texte: "On coupe en deux, on range chaque moitié, puis on fusionne. Pour mille cartes, il fait vingt-cinq fois moins de comparaisons." },
+    ],
+  },
+
+  // ---- Étape 7 (collège, 14 décembre 2026) : le binaire ------------------------------------------
+  robot7: {
+    accroche: [
+      "Ton robot n'a que des lampes : chacune est allumée ou éteinte, rien d'autre.",
+      "Avec une seule lampe, il sait dire 0 ou 1. On lui en donne quatre.",
+      "Jusqu'à quel nombre peut-il compter, en partant de 0 ?",
+    ],
+    figure: { type: "dessin", vue: [300, 110], alt: "Quatre lampes en rang, toutes éteintes.", svg: lampes([0, 0, 0, 0], false) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Jusqu'à 4 : une lampe par nombre" },
+        { id: "b", texte: "Jusqu'à 8 : deux états fois quatre lampes" },
+        { id: "c", texte: "Jusqu'à 15 : il y a seize façons d'allumer quatre lampes" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Une lampe par nombre, c'est compter sur ses doigts. Mais les lampes peuvent s'allumer ensemble, de seize façons différentes : de 0 à 15.",
+        b: "Les deux états ne s'ajoutent pas, ils se multiplient : 2 façons pour la première lampe, fois 2 pour la deuxième, et ainsi de suite. 2 × 2 × 2 × 2 = 16 façons : de 0 à 15.",
+        c: "Gagné. 2 × 2 × 2 × 2 = 16 façons d'allumer quatre lampes, et donc seize nombres : de 0 à 15.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Donner un poids à chaque lampe",
+        figure: { type: "dessin", vue: [300, 110], alt: "Quatre lampes, qui valent 8, 4, 2 et 1. Celles de 8, 4 et 1 sont allumées, celle de 2 éteinte : 1101, c'est 13.", svg: lampes([1, 1, 0, 1], true) + '<text class="gras" x="150" y="104" text-anchor="middle">8 + 4 + 1 = 13</text>' },
+        texte: "Chaque lampe vaut une puissance de deux : 8, 4, 2, 1. Allumée, elle compte ; éteinte, non. 13 = 8 + 4 + 1 : allumée, allumée, éteinte, allumée. On écrit 1101 : c'est 13 en binaire.",
+      },
+      {
+        bouton: "Compter de 0 à 15",
+        figure: {
+          type: "film",
+          vue: [300, 110],
+          duree: 6400,
+          images: Array.from({ length: 16 }, (_, k) => lampes([8, 4, 2, 1].map((poids) => (k & poids ? 1 : 0)), true)),
+          legendes: Array.from({ length: 16 }, (_, k) => k + " s'écrit " + k.toString(2).padStart(4, "0")),
+          alt: "Les quatre lampes comptent de 0 à 15 : 0000, 0001, 0010, 0011, et ainsi de suite jusqu'à 1111, toutes allumées.",
+        },
+        texte: "Comme un compteur qui n'aurait que deux chiffres, 0 et 1 : 0, 1, 10, 11, 100… La lampe de droite change à chaque nombre, la suivante tous les deux, puis tous les quatre. Quatre lampes, seize façons : de 0 à 15.",
+      },
+      {
+        bouton: "Ajouter des lampes",
+        figure: {
+          type: "tableau",
+          entetes: ["les lampes", "les façons", "jusqu'à"],
+          lignes: [["1", "2", "1"], ["4", "16", "15"], ["8", "256", "255"], ["10", "1 024", "1 023"], ["16", "65 536", "65 535"]],
+          surligner: [[2, 2]],
+          alt: "Un tableau. 1 lampe : 2 façons, jusqu'à 1. 4 lampes : 16, jusqu'à 15. 8 lampes : 256, jusqu'à 255. 10 : 1 024, jusqu'à 1 023. 16 : 65 536, jusqu'à 65 535.",
+        },
+        texte: "Chaque lampe de plus double le nombre de façons. Huit chiffres binaires font un octet : de 0 à 255. C'est pour ça que les ordinateurs aiment 256, 1 024 et 65 536. Sur tes dix doigts, levés ou baissés, tu comptes jusqu'à 1 023.",
+      },
+    ],
+    aRefaire: "Compte en binaire sur une main : le pouce vaut 1, l'index 2, le majeur 4, l'annulaire 8, l'auriculaire 16. Un doigt levé compte, un doigt baissé non. Montre 3, puis 13, puis 31. Jusqu'où va une main ? Et les deux ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Quel nombre s'écrit 1010 en binaire ?",
+        attendu: 10,
+        reussi: "Oui : 1010, c'est la lampe de 8 et celle de 2 allumées : 8 + 2 = 10.",
+        rate: "Donne à chaque chiffre son poids, de droite à gauche : 1, 2, 4, 8. Additionne les poids des chiffres 1.",
+        indices: {
+          "1010": "En binaire, chaque chiffre vaut une puissance de deux : de gauche à droite, 8, 4, 2, 1.",
+          "5": "Tu as lu à l'envers : le chiffre de gauche vaut 8, celui de droite 1.",
+          "2": "Compte toutes les lampes allumées : celle de 8 et celle de 2.",
+          "8": "Il y a une autre lampe allumée : celle qui vaut 2.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Comment s'écrit 6 en binaire ?",
+        reponses: [
+          { id: "a", texte: "110" },
+          { id: "b", texte: "011" },
+          { id: "c", texte: "1100" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : 6 = 4 + 2. Lampe de 4 allumée, lampe de 2 allumée, lampe de 1 éteinte : 110.",
+          b: "011, c'est 2 + 1 = 3 : tu as lu les poids à l'envers. Le chiffre de droite vaut 1. 6 = 4 + 2 s'écrit 110.",
+          c: "1100, c'est 8 + 4 = 12, le double de 6. 6 = 4 + 2 s'écrit 110.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un compteur de huit chiffres binaires affiche 11111111, c'est-à-dire 255. On ajoute 1. Qu'affiche-t-il ?",
+        reponses: [
+          { id: "a", texte: "11111112" },
+          { id: "b", texte: "100000000 : il ajoute un neuvième chiffre" },
+          { id: "c", texte: "00000000 : il n'a pas de neuvième chiffre, il repart à zéro" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le chiffre 2 n'existe pas en binaire : 1 + 1 fait 10, on pose 0 et on retient 1. La retenue court jusqu'au bout, et il faudrait un neuvième chiffre.",
+          b: "Sur le papier, oui : 256 s'écrit 100000000. Mais le compteur n'a que huit chiffres : le 1 de tête n'a pas de place, il reste 00000000.",
+          c: "Oui. 256 demande neuf chiffres ; le compteur n'en a que huit, il affiche donc 0. Le compteur a fait le tour.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le binaire", texte: "Écrire les nombres avec deux chiffres seulement, 0 et 1. Chaque chiffre vaut une puissance de deux : 13 s'écrit 1101." },
+      { mot: "Un bit", texte: "Un seul chiffre binaire : une lampe, allumée ou éteinte. C'est la plus petite information possible." },
+      { mot: "Un octet", texte: "Huit bits : de 0 à 255. Pac-Man compte ses niveaux sur un octet : au niveau 256, le compteur fait le tour, et la moitié de l'écran se remplit de signes." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  robot8: {
+    accroche: [
+      "« S'il pleut, alors le sol est mouillé. » C'est vrai : la pluie mouille tout ce qu'elle touche.",
+      "Ce matin, le sol du jardin est mouillé.",
+      "Peux-tu en conclure qu'il a plu ?",
+    ],
+    figure: JARDIN,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : la phrase dit que pluie et sol mouillé vont ensemble" },
+        { id: "b", texte: "Non : le sol peut être mouillé sans pluie, par un arrosoir" },
+        { id: "c", texte: "Non : la phrase « s'il pleut, le sol est mouillé » est fausse" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La phrase va dans un seul sens : de la pluie vers le sol mouillé. Elle ne dit rien du chemin inverse. Un arrosoir, la rosée ou un tuyau mouillent le sol sans pluie : le sol mouillé ne prouve pas qu'il a plu.",
+        b: "Gagné. « S'il pleut, alors le sol est mouillé » est vraie. Mais la phrase retournée, « si le sol est mouillé, alors il a plu », est fausse : un arrosoir suffit. Un seul exemple comme celui-là, et elle tombe.",
+        c: "La phrase est vraie : quand il pleut, le sol est mouillé. C'est la phrase retournée, « si le sol est mouillé, alors il a plu », qui est fausse : un arrosoir mouille le sol sans pluie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dessiner la phrase",
+        figure: pluieEtSol(false, "Un grand rond, le sol est mouillé, et tout entier dedans, un petit rond, il pleut, avec un nuage et des gouttes."),
+        texte: "Chaque jour de pluie est un jour où le sol est mouillé : le rond « il pleut » est tout entier dans le rond « le sol est mouillé ». « Si A, alors B » veut dire : tout ce qui est dans A est aussi dans B. Mais le grand rond déborde du petit.",
+      },
+      {
+        bouton: "Le contre-exemple",
+        figure: pluieEtSol(true, "Les mêmes ronds. Dans le grand, hors du petit : un arrosoir, on arrose, et il n'a pas plu."),
+        texte: "Dans le grand rond, hors du petit : le jour où l'on arrose. Le sol est mouillé, et il n'a pas plu. Ce seul cas fait tomber la réciproque, « si le sol est mouillé, alors il a plu » : c'est un contre-exemple. Un seul suffit.",
+      },
+      {
+        bouton: "Prouver que c'est vrai",
+        figure: PAIRS,
+        texte: "« Si un nombre est multiple de 6, alors il est pair. » Mille exemples ne le prouvent pas ; un raisonnement, si : 6 × k = 2 × (3 × k), c'est toujours un nombre pair. Sa réciproque, elle, tombe : 4 est pair, et pas multiple de 6.",
+      },
+    ],
+    aRefaire: "À table, chacun dit à son tour une phrase « si…, alors… » vraie. Les autres la retournent et cherchent un contre-exemple à la réciproque. Une phrase vraie dans les deux sens rapporte un point.",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Ces cinq phrases sont vraies. Coche celles dont la réciproque est vraie aussi.",
+        elements: [
+          { id: "a", texte: "Si un nombre entier finit par 0, alors il est multiple de 10." },
+          { id: "b", texte: "S'il pleut, alors le sol est mouillé." },
+          { id: "c", texte: "Si un triangle a un angle droit, alors il est rectangle." },
+          { id: "d", texte: "Si j'ai 15 ans, alors j'ai plus de 10 ans." },
+          { id: "e", texte: "Si un animal est un chat, alors c'est un mammifère." },
+        ],
+        bonnes: ["a", "c"],
+        reussi: "Oui. Finir par 0 et être multiple de 10, c'est la même chose ; avoir un angle droit et être rectangle aussi. Les autres réciproques tombent : un arrosoir, quelqu'un de 12 ans, un chien.",
+        rate: "Retourne chaque phrase : « si B, alors A ». Puis cherche un contre-exemple : un cas où B est vrai et A est faux.",
+      },
+      {
+        type: "nombre",
+        consigne: "La réciproque du dernier geste : « si un nombre est pair, alors il est multiple de 6 ». Combien de contre-exemples trouves-tu parmi les nombres entiers de 1 à 20 ?",
+        attendu: 7,
+        reussi: "Oui, 7 : 2, 4, 8, 10, 14, 16 et 20. Chacun est pair sans être multiple de 6. Un seul suffisait à faire tomber la phrase.",
+        rate: "Un contre-exemple doit être pair, la condition du « si », sans être multiple de 6, la conclusion.",
+        indices: {
+          "10": "Tu as compté tous les nombres pairs. Mais pour 6, 12 et 18, multiples de 6, la phrase marche : ce ne sont pas des contre-exemples.",
+          "17": "Tu as compté tous ceux qui ne sont pas multiples de 6, impairs compris. Un nombre impair ne contredit rien : la phrase ne parle que des nombres pairs.",
+          "3": "6, 12 et 18 sont ceux pour qui la phrase marche. Les contre-exemples sont les autres nombres pairs.",
+          "1": "Un seul suffit à faire tomber la phrase, c'est vrai. Mais combien y en a-t-il de 1 à 20 ?",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. « Si un nombre se termine par 5, alors il est impair. » Pour la démolir, quelqu'un propose 8 : il ne se termine pas par 5, et il n'est pas impair. Est-ce un contre-exemple ?",
+        reponses: [
+          { id: "a", texte: "Oui : pour 8, les deux morceaux de la phrase sont faux" },
+          { id: "b", texte: "Non : la phrase ne parle que des nombres qui finissent par 5" },
+          { id: "c", texte: "Oui, et un seul suffit : la phrase tombe" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Un contre-exemple doit vérifier le « si » et contredire le « alors ». 8 ne se termine pas par 5 : la phrase ne dit rien sur lui. Et elle est vraie : un nombre qui finit par 5 est toujours impair.",
+          b: "Oui. Un contre-exemple devrait se terminer par 5 et être pair. Il n'en existe aucun : un nombre qui finit par 5 est impair. La phrase est vraie, et 8 ne la touche pas.",
+          c: "Un seul contre-exemple suffit, encore faut-il que c'en soit un : il doit se terminer par 5 et être pair. 8 ne se termine pas par 5 : la phrase ne parle pas de lui, et elle reste vraie.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La réciproque", texte: "La phrase retournée : « si B, alors A » est la réciproque de « si A, alors B ». Elle peut être fausse quand la phrase est vraie : il faut la vérifier à part." },
+      { mot: "Un contre-exemple", texte: "Un cas où A est vrai et B est faux. Un seul suffit à montrer que « si A, alors B » est fausse." },
+      { mot: "Démontrer", texte: "Montrer par un raisonnement qu'une phrase est vraie dans tous les cas. Des exemples, même nombreux, ne suffisent pas." },
+    ],
+  },
+
   // -------------------------------------------------------------------------------------
   robot11: {
     accroche: [
@@ -775,6 +1202,84 @@ export const ETAPES = {
       { mot: "Pour tout, ∀", texte: "Une phrase sur chaque élément. Un seul contre-exemple suffit à la démolir ; pour la prouver, il faut un raisonnement." },
       { mot: "Il existe, ∃", texte: "Une phrase qui dit qu'au moins un élément convient. Un seul exemple suffit à la prouver." },
       { mot: "Un contre-exemple", texte: "Un cas qui ne vérifie pas une phrase « pour tout » : 6, pour « tous les pairs sont divisibles par 4 »." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Un cas, puis l'autre » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  robot13: {
+    accroche: [
+      "n × (n + 1) : 3 × 4 = 12, 6 × 7 = 42, 11 × 12 = 132. Toujours pair, jusqu'ici.",
+      "Mais des exemples, même mille, ne prouvent rien pour le mille et unième.",
+      "Comment être sûr que c'est vrai pour tous les entiers ?",
+    ],
+    figure: surLArdoise({ mode: "cas" }, { x: 124, nom: "l'entier n", alt: "Deux cases, « n pair » et « n impair », chacune avec sa raison ; dessous, les entiers de 0 à 20. Le compteur écrit n, son cas, et le calcul." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Essayer tous les entiers jusqu'à un million" },
+        { id: "b", texte: "Les ranger en pairs et impairs, et prouver chaque cas" },
+        { id: "c", texte: "On ne peut pas : il y en a une infinité" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un million d'exemples ne disent rien du million et un. Mais deux cas suffisent : tout entier est pair ou impair. S'il est pair, n × (n + 1) l'est ; sinon, n + 1 est pair, et le produit aussi.",
+        b: "Gagné. Tout entier est pair ou impair, sans exception. Si n est pair, n × (n + 1) l'est ; si n est impair, n + 1 est pair, et le produit aussi. Deux cas, et l'infinité des entiers est couverte.",
+        c: "Une infinité d'entiers, mais deux sortes seulement : pairs et impairs. On prouve la propriété dans chaque cas, et elle vaut pour tous : c'est la disjonction des cas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Parcourir les entiers",
+        figure: surLArdoise({ mode: "cas" }, { x: 124, nom: "l'entier n", reglages: [{ cle: "propriete", nom: "La propriété" }], alt: "Les cases des cas et les entiers de 0 à 20, avec un réglage pour choisir la propriété." }),
+        texte: "Glisse n de 0 à 20 : chaque entier tombe dans un cas, et un seul. Change de propriété : le dernier chiffre d'un carré se prouve en dix cas, de 0 à 9 ; le reste de n² dans la division par 4, en deux.",
+      },
+      {
+        bouton: "Des cas sans trou",
+        figure: { type: "tableau", entetes: ["la propriété", "les cas"], lignes: [["n(n + 1) est pair", "n pair, n impair"], ["|x| ≥ 0", "x ≥ 0, x < 0"], ["n² finit par 0, 1, 4…", "dix derniers chiffres"]], alt: "Un tableau. n(n + 1) est pair : deux cas, n pair, n impair. La valeur absolue de x est positive : deux cas, x positif, x négatif. Le dernier chiffre de n² : dix cas, un par dernier chiffre." },
+        texte: "Les cas doivent couvrir tous les nombres, sans trou : pair ou impair, positif ou négatif, un dernier chiffre de 0 à 9. S'il en manque un, la preuve a un trou.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Propriété : le carré d'un entier finit par 0, 1, 4, 5, 6 ou 9. Arrête le curseur sur un entier du cas « finit par 7 ».",
+        figure: surLArdoise({ mode: "cas", propriete: 2 }, { nom: "l'entier n", objectif: { corps: "c", mode: "arreter", mesure: { cle: "cas", min: 8, max: 8 } }, alt: "Les dix cases des derniers chiffres et les entiers de 0 à 20 ; n part de 0." }),
+        reussi: "Oui : 7² = 49 et 17² = 289 finissent par 9, comme 7 × 7 = 49. Le dernier chiffre d'un carré ne dépend que de celui du nombre.",
+        rate: "Le cas « finit par 7 », ce sont les entiers dont le dernier chiffre est 7 : 7 ou 17.",
+      },
+      {
+        type: "choix",
+        consigne: "Pour prouver que n² + n est toujours pair, Tom écrit : « 2² + 2 = 6, 3² + 3 = 12, 4² + 4 = 20 : c'est pair. » Est-ce une preuve ?",
+        reponses: [
+          { id: "a", texte: "Oui : trois exemples, c'est assez" },
+          { id: "b", texte: "Non : il faut les deux cas, n pair et n impair" },
+          { id: "c", texte: "Non : il faudrait les vérifier tous, un par un" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trois exemples, ou mille, ne prouvent rien pour les autres. n² + n = n × (n + 1) : si n est pair, c'est pair ; si n est impair, n + 1 est pair. Deux cas, et c'est prouvé.",
+          b: "Oui : n² + n = n × (n + 1), et deux cas couvrent tous les entiers. n pair : le produit est pair ; n impair : n + 1 est pair, le produit aussi.",
+          c: "Impossible, il y en a une infinité. Mais deux cas suffisent, pair et impair : dans chacun, n × (n + 1) est pair.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège. Coche les découpages en cas qui n'oublient aucun nombre réel x.",
+        elements: [
+          { id: "a", texte: "x < 0, x = 0, x > 0" },
+          { id: "b", texte: "x < 0, x > 0" },
+          { id: "c", texte: "x ≤ 1, x ≥ 1" },
+          { id: "d", texte: "x entier, x pas entier" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui. b oublie x = 0 : une preuve faite sur ces deux cas laisserait 0 de côté. c compte 1 deux fois, ce n'est pas grave : rien n'est oublié.",
+        rate: "Cherche le nombre oublié : dans b, que devient x = 0 ? Un cas compté deux fois ne gêne pas ; un cas oublié, si.",
+      },
+    ],
+    mots: [
+      { mot: "La disjonction des cas", texte: "Ranger tous les nombres en cas, sans en oublier un, et prouver la propriété dans chaque cas." },
+      { mot: "Pair ou impair", texte: "Tout entier s'écrit 2k ou 2k + 1 : deux cas qui couvrent tout." },
+      { mot: "Un exemple ne prouve pas", texte: "Mille exemples ne disent rien du suivant. Un seul contre-exemple, lui, suffit à démolir." },
     ],
   },
 };

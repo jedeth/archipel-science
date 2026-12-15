@@ -237,7 +237,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("parts"),
-    chemin: "*dd*dd*DD*DD*GG*GG*gg*",
+    chemin: "*dd*dd*DD*DD*GG*GG*gg*GG*DGD*",
     traverses: [
       { depuis: "parts8", pas: "gg" },    // la dernière part rejoint la première
     ],
@@ -299,7 +299,7 @@ const DESCRIPTIONS = [
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("briques"),
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*Ggg*",
     traverses: [
       { depuis: "briques8", pas: "g" },   // vers le pied de la tour
     ],
@@ -317,13 +317,15 @@ const DESCRIPTIONS = [
   {
     // GÉANTS ET MINUSCULES : les lacets du sentier raccourcissent à chaque virage, du
     // très grand au très petit. Un arbre géant en bas, un observatoire sur la colline.
+    // La neuvième étape (14 décembre 2026, du nano au giga) prolonge le dernier lacet de
+    // deux pas : elle attend au pied de la colline, sous l'observatoire.
     cle: "geants",
     region: "nombres",
     nom: "Géants et minuscules",
     couleur: "#c8740c",
     couleurDuTexte: "#96560a",
     episodes: episodesDe("geants"),
-    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*",
+    chemin: "*dddd*gggg*ddd*ggg*dd*gg*ddg*gg*dd*Dd*",
     sol: "herbe",
     graine: 59,
     arbres: ["conifere", "arbre", "rocher"],
@@ -357,20 +359,24 @@ const DESCRIPTIONS = [
     reperes: [{ dessin: "piquets", ancre: [6, -1], cases: [[6, -1], [5, -1], [6, -2], [5, -2], [6, 0], [7, -1], [7, 0]] }],
   },
   // ---- L'ARCHIPEL « LES FORMES » (2 décembre 2026) -------------------------------------
-  // Trois îles, une par ligne de lignes-des-formes.js, couleur de terre cuite. Leurs étapes
+  // Trois îles, une par ligne de lignes-des-formes.js, couleur de terre cuite (quatre depuis le
+  // 14 décembre 2026 : « La maquette »). Leurs étapes
   // sont toutes « en construction ». La quatrième île de l'archipel, « La mesure »,
   // est plus haut dans ce fichier : elle est restée dans la région des premières îles.
   {
     // RÈGLE ET COMPAS : une prairie. Le sentier dessine un compas ouvert : il monte jusqu'à
     // la charnière, puis redescend. Entre les deux jambes, une place ronde, où un grand
-    // compas vient de tracer une rosace.
+    // compas vient de tracer une rosace. La treizième étape (14 décembre 2026, les cas
+    // d'égalité des triangles) descend encore de deux pas, au bout de la seconde jambe. Les
+    // quatorzième à seizième (la nuit du 14 décembre 2026, la géométrie de 5e) remontent dans le
+    // creux de la boucle, deux pas chacune : l'île ne s'agrandit pas.
     cle: "compas",
     region: "formes",
     nom: "Règle et compas",
     couleur: "#a9522a",          // la terre cuite de l'archipel, plus sombre que l'orangé des Nombres
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("compas"),
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GG*GG*gg*dd*dgd*",
     sol: "prairie",
     graine: 84,
     arbres: ["arbre"],
@@ -412,7 +418,7 @@ const DESCRIPTIONS = [
     couleur: "#a9522a",
     couleurDuTexte: "#7d3a1c",
     episodes: episodesDe("tresor"),
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*Dd*",
     sol: "herbe",
     plage: true,
     graine: 73,
@@ -422,6 +428,30 @@ const DESCRIPTIONS = [
     reperes: [
       { dessin: "croix", ancre: [6, 2], cases: [[6, 2], [7, 2], [6, 3], [7, 3]] },
       { dessin: "rose", ancre: [5, -3], cases: [[5, -3]] },
+    ],
+  },
+  {
+    // LA MAQUETTE (14 décembre 2026) : l'espace, le seul thème du programme de maths du cycle 4
+    // qui n'avait pas d'île. Une prairie où l'on a posé des solides en grand : une pyramide
+    // derrière le sentier, un cône et un cylindre sur le côté. Le sentier monte en trois pas,
+    // fait un coude, et redescend : une arête de boîte pliée.
+    cle: "maquette",
+    region: "formes",
+    nom: "La maquette",
+    couleur: "#a9522a",
+    couleurDuTexte: "#7d3a1c",
+    episodes: episodesDe("maquette"),
+    chemin: "*Dd*Dd*DGDG*Gg*Gg*",
+    sol: "prairie",
+    graine: 97,
+    arbres: ["arbre"],
+    bosquet: 0.25,
+    collines: 0.1,
+    // Aucun repère ne cache une case du sentier : tous sont derrière lui ou sur son côté.
+    reperes: [
+      { dessin: "pyramide", ancre: [0, -2], cases: [[-1, -3], [0, -3], [-1, -2], [0, -2]] },
+      { dessin: "cone", ancre: [5, -2], cases: [[5, -2]] },
+      { dessin: "cylindre", ancre: [6, 0], cases: [[6, 0]] },
     ],
   },
   // Les vingt-deux îles posées le 4 décembre 2026 (iles-de-l-ocean.js). On leur ajoute
@@ -628,26 +658,28 @@ export const DISPOSITIONS = {
       bateaux: [[610, 600], [930, 590], [1200, 620]],
     },
   },
-  // ---- L'archipel « Les Formes » : trois îles ----
+  // ---- L'archipel « Les Formes » : quatre îles ----
   // Sur un téléphone, elles se suivent de haut en bas. Sur un écran large, côte à côte.
+  // « La maquette », la quatrième, le 14 décembre 2026 : sous « La carte au trésor » sur un
+  // téléphone, à sa droite sur un écran large, posée sur la même ligne de base qu'elle.
   formes: {
     portrait: {
       largeur: 384,
       // Recalculée le 11 décembre 2026 : « Règle et compas » et « La carte au trésor » ont reçu
       // leurs étapes de seconde, et grandi.
-      hauteur: 1170,
-      places: { compas: [24, 44], plein: [24, 458], tresor: [36, 788] },
-      etiquettes: { compas: [192, 414], plein: [192, 744], tresor: [192, 1134] },
-      nuages: [[60, 40, 0.8], [336, 448, 0.75], [44, 794, 0.8]],
-      bateaux: [[352, 418], [36, 748], [352, 1138]],
+      hauteur: 1464,
+      places: { compas: [24, 44], plein: [24, 458], tresor: [36, 788], maquette: [48, 1178] },
+      etiquettes: { compas: [192, 414], plein: [192, 744], tresor: [192, 1134], maquette: [192, 1428] },
+      nuages: [[60, 40, 0.8], [336, 448, 0.75], [44, 794, 0.8], [336, 1174, 0.75]],
+      bateaux: [[352, 418], [36, 748], [352, 1138], [36, 1432]],
     },
     paysage: {
-      largeur: 1100,
+      largeur: 1460,
       hauteur: 470,
-      places: { compas: [24, 44], plein: [384, 128], tresor: [752, 68] },
-      etiquettes: { compas: [192, 414], plein: [552, 414], tresor: [908, 414] },
-      nuages: [[470, 60, 1.0], [900, 50, 0.8]],
-      bateaux: [[372, 440], [738, 436]],
+      places: { compas: [24, 44], plein: [384, 128], tresor: [752, 68], maquette: [1136, 164] },
+      etiquettes: { compas: [192, 414], plein: [552, 414], tresor: [908, 414], maquette: [1280, 414] },
+      nuages: [[470, 60, 1.0], [900, 50, 0.8], [1290, 70, 0.8]],
+      bateaux: [[372, 440], [738, 436], [1110, 440]],
     },
   },
 };

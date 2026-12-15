@@ -1,4 +1,4 @@
-// Les dix-huit îles de mathématiques (dix-sept, puis « La boîte noire » le 11 décembre 2026). Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
+// Les dix-neuf îles de mathématiques (dix-sept, puis « La boîte noire » le 11 décembre 2026, puis « La maquette » le 14). Chaque carte porte sa figure, dessinée dans un cadre de 320 × 200.
 Object.assign(F, {
   // Un disque coupé en n parts, dont k sont coloriées.
   part(cx, cy, r, n, k, cls = "f") {
@@ -32,7 +32,7 @@ const MATHS = {
     fais: ["mini", "Un petit jeu nouveau, le coupe-pizza. Les séries de calcul viennent ensuite, dans algebre."],
     etapes: [["La dernière part", "partager en parts égales, nommer une part", "P"], ["Deux pizzas, la même faim", "les fractions égales", "P"], ["Le plus gros morceau", "comparer deux fractions", "P"],
       ["Entre zéro et un", "placer une fraction sur une droite graduée", "P"], ["Trois quarts de la classe", "prendre une fraction d'une quantité", "P"], ["Les restes du frigo", "additionner avec des dénominateurs différents", "C"],
-      ["La moitié du tiers", "multiplier deux fractions", "C"], ["Combien de verres dans la bouteille ?", "diviser par une fraction", "C"]],
+      ["La moitié du tiers", "multiplier deux fractions", "C"], ["Combien de verres dans la bouteille ?", "diviser par une fraction", "C"], ["Dix parts, cent parts", "les nombres décimaux", "C"], ["Sept tiers", "la fraction-quotient", "C"]],
     cartes: [
       { t: "Deux pizzas, la même faim", c: "Reconnaître deux fractions égales",
         f: F.part(58, 88, 42, 2, 1) + F.part(160, 88, 42, 4, 2) + F.part(262, 88, 42, 8, 4) + T(109, 96, "=") + T(211, 96, "=") + T(58, 168, "1/2") + T(160, 168, "2/4") + T(262, 168, "4/8"),
@@ -91,7 +91,7 @@ const MATHS = {
     jeu: "Un établi. On reçoit des carrés de chocolat et on cherche tous les rectangles possibles. Certains nombres n'en acceptent qu'un seul. Ce sont les têtus.",
     fais: ["atelier", "Un atelier comme ceux du ressort : des objets à ranger, une question, une réponse à découvrir."],
     etapes: [["Les tablettes de chocolat", "multiples et diviseurs", "P"], ["Les nombres têtus", "les nombres premiers", "P"], ["La passoire", "le crible d'Ératosthène", "P"], ["Coup d'œil", "les critères de divisibilité", "P"],
-      ["Casser jusqu'au bout", "décomposer en facteurs premiers", "C"], ["Le plus grand carreau", "le plus grand diviseur commun", "C"], ["Les deux phares", "le plus petit multiple commun", "C"], ["Jamais deux sans trois", "pair, impair, premières démonstrations", "C"]],
+      ["Casser jusqu'au bout", "décomposer en facteurs premiers", "C"], ["Le plus grand carreau", "le plus grand diviseur commun", "C"], ["Les deux phares", "le plus petit multiple commun", "C"], ["Jamais deux sans trois", "pair, impair, premières démonstrations", "C"], ["Deux cents minutes", "la division euclidienne et les durées", "C"]],
     cartes: [
       { t: "Les nombres têtus", c: "Reconnaître un nombre premier",
         f: F.car(24, 24, 4, 3, 28, "f") + F.car(24, 140, 7, 1, 28, "o") + T(224, 74, "12 = 3 × 4") + T(266, 160, "7 = 1 × 7", "s"),
@@ -108,7 +108,9 @@ const MATHS = {
     jeu: "Un zoom. On part d'une main, on recule jusqu'à la galaxie, on plonge jusqu'à l'atome. À chaque cran, on parie sur ce qu'on va voir.",
     fais: ["atelier", "Un atelier de zoom, puis des séries de calcul sur les exposants."],
     etapes: [["L'échiquier du roi", "doubler encore et encore", "P"], ["Le petit chiffre en l'air", "la notation puissance", "P"], ["Compter les zéros", "les puissances de dix", "P"], ["Le voyage du zoom", "les ordres de grandeur", "P"],
-      ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"]],
+      ["Les minuscules", "les exposants négatifs", "C"], ["Empiler les exposants", "les règles de calcul sur les puissances", "C"], ["Le nombre en valise", "l'écriture scientifique", "C"], ["À la louche", "estimer sans calculatrice", "C"],
+      ["Du nano au giga", "les préfixes de nano à giga", "C"],
+      ["Les chiffres qui comptent", "arrondir, encadrer, les chiffres significatifs", "L"], ["Huit milliards", "les grands nombres entiers", "C"]],
     cartes: [
       { t: "L'échiquier du roi", c: "Mesurer la force d'un doublement",
         f: F.cases(16, 40, 5, 50, 50, (i) => i % 2 ? "g" : "w") + [1, 2, 4, 8, 16].map((n, i) => T(41 + 50 * i, 73, n)).join("") + T(290, 72, "…") + T(160, 150, "case 64 : 2⁶³", "G"),
@@ -145,7 +147,9 @@ const MATHS = {
     fais: ["serie", "La suite naturelle de l'île des parenthèses : des séries dans algebre, avec la balance dessinée pour les premières."],
     etapes: [["Le sac mystère", "trouver un nombre inconnu", "P"], ["La même chose des deux côtés", "résoudre ax + b = c", "P"], ["Des sacs sur les deux plateaux", "l'inconnue des deux côtés", "C"], ["L'énigme en phrases", "mettre un problème en équation", "C"],
       ["La balance penchée", "les inéquations", "C"], ["Deux inconnues, deux indices", "les systèmes de deux équations", "C"], ["Deux droites se croisent", "résoudre un système par le dessin", "C"],
-      ["Deux solutions, une ou zéro", "l'équation du second degré", "L"], ["La somme et le produit", "les racines d'un trinôme", "L"]],
+      ["Deux solutions, une ou zéro", "l'équation du second degré", "L"], ["La somme et le produit", "les racines d'un trinôme", "L"],
+      ["Changer de vedette", "exprimer une lettre en fonction des autres", "L"], ["Le sens qui se retourne", "additionner et multiplier une inégalité", "L"],
+      ["Quel que soit le sac", "une identité, vraie pour tous les nombres ; le contre-exemple", "C"]],
     cartes: [
       { t: "La même chose des deux côtés", c: "Résoudre une équation du premier degré",
         f: `<path class="g" d="M160 130L138 172H182Z"/><path class="e" d="M24 130H296"/>` + [30, 60, 90].map((x) => `<path class="f" d="M${x} 128v-26q13 -12 26 0v26Z"/>` + T(x + 13, 123, "x", "s W")).join("") +
@@ -166,7 +170,8 @@ const MATHS = {
     etapes: [["La tartine", "écrire une suite d'ordres sans trou", "P"], ["Encore, encore, encore", "les boucles", "P"], ["Si le mur, alors tourne", "les conditions", "P"], ["La boîte à étiquette", "les variables", "P"],
       ["Devine mon nombre", "la recherche par dichotomie", "P"], ["Ranger les cartes", "les algorithmes de tri", "C"], ["Zéro et un", "l'écriture binaire", "C"], ["Si… alors…", "implication, réciproque, contre-exemple", "C"],
       ["Les dominos", "le raisonnement par récurrence", "L"], ["La recette nommée", "les fonctions en Python", "L"],
-      ["Dedans ou dehors", "les ensembles : appartenir, être inclus", "L"], ["Pour tous, ou pour un seul", "les quantificateurs et le contre-exemple", "L"]],
+      ["Dedans ou dehors", "les ensembles : appartenir, être inclus", "L"], ["Pour tous, ou pour un seul", "les quantificateurs et le contre-exemple", "L"],
+      ["Un cas, puis l'autre", "le raisonnement par disjonction des cas", "L"]],
     cartes: [
       { t: "Devine mon nombre", c: "Chercher en coupant en deux",
         f: `<rect class="f" x="20" y="22" width="280" height="28"/><rect class="f" x="20" y="62" width="140" height="28"/><rect class="f" x="20" y="102" width="70" height="28"/><rect class="f" x="20" y="142" width="35" height="28"/>` +
@@ -187,7 +192,8 @@ const MATHS = {
     etapes: [["La fleur à six pétales", "le cercle et le report de longueur", "P"], ["Le milieu sans mesurer", "la médiatrice", "P"], ["Le pliage", "la symétrie axiale", "P"], ["Le coin partagé", "la bissectrice", "P"],
       ["Les trois coins déchirés", "la somme des angles d'un triangle", "P"], ["Trois baguettes", "l'inégalité triangulaire", "P"], ["Demi-tour", "la symétrie centrale", "C"], ["Glisser, tourner", "translations et rotations", "C"],
       ["Le sol sans trou", "les pavages", "C"], ["Le cercle voit tout", "le triangle rectangle et son cercle", "C"], ["La photocopieuse", "triangles semblables et homothéties", "C"],
-      ["L'ombre au pied du mur", "le projeté orthogonal", "L"]],
+      ["L'ombre au pied du mur", "le projeté orthogonal", "L"], ["Le triangle au téléphone", "les cas d'égalité des triangles", "C"],
+      ["Les baguettes croisées", "le parallélogramme", "C"], ["Le Z des parallèles", "les angles alternes-internes et correspondants", "C"], ["Trois hauteurs, un point", "les hauteurs d'un triangle", "C"]],
     cartes: [
       { t: "Les trois coins déchirés", c: "Trouver la somme des angles d'un triangle",
         f: `<path class="w" d="M20 150H130L60 40Z"/><path class="f" d="M20 150L44 150A24 24 0 0 0 28.2 127.4Z"/><path class="o" d="M130 150L106 150A24 24 0 0 1 117.1 129.8Z"/><path class="b" d="M60 40L51.8 62.6A24 24 0 0 0 72.9 60.2Z"/>` +
@@ -226,7 +232,8 @@ const MATHS = {
     etapes: [["Touché, coulé", "se repérer avec deux nombres", "P"], ["Trois pas à l'est, deux au nord", "le vecteur comme déplacement", "P"], ["Le tour du monde", "latitude et longitude sur la sphère", "C"],
       ["Bout à bout", "la somme de deux vecteurs", "C"], ["Le milieu du pont", "milieu et distance dans un repère", "C"], ["La pente du toit", "l'équation d'une droite", "C"], ["Les rails", "colinéarité et droites parallèles", "L"],
       ["L'équerre invisible", "le produit scalaire", "L"], ["Le rond sur la carte", "l'équation d'un cercle", "L"], ["Un étage de plus", "droites et plans de l'espace", "L"],
-      ["La flèche étirée", "coordonnées d'un vecteur, produit par un nombre", "L"], ["La droite en trois nombres", "l'équation cartésienne d'une droite", "L"]],
+      ["La flèche étirée", "coordonnées d'un vecteur, produit par un nombre", "L"], ["La droite en trois nombres", "l'équation cartésienne d'une droite", "L"],
+      ["Le parallélogramme écrasé", "le déterminant de deux vecteurs", "L"]],
     cartes: [
       { t: "Trois pas à l'est, deux au nord", c: "Lire et tracer un vecteur",
         f: F.ronds([0, 1, 2, 3, 4, 5, 6].flatMap((i) => [0, 1, 2, 3].map((j) => [40 + 40 * i, 30 + 40 * j])), 3, "n") + `<path class="d" d="M60 150H180V70"/>` + F.fl(60, 150, 180, 70) +
@@ -238,6 +245,15 @@ const MATHS = {
         r: "(2 ; 1) · (−1 ; 2) = 2 × (−1) + 1 × 2 = 0. Produit scalaire nul : les deux flèches sont perpendiculaires.",
         p: "Pas besoin d'équerre : une multiplication, une addition, et l'angle droit est démasqué." },
     ], hp: [["vect.html", "les opérations de base sur les vecteurs"]] },
+  // L'île de l'espace (14 décembre 2026) : « Représenter l'espace » était le seul thème des maths du cycle 4 sans île.
+  maquette: { nom: "La maquette", arch: "formes", sym: "3D", sous: "L'espace : patrons, perspective, repérage",
+    idee: "Une boîte en carton qu'on déplie, qu'on dessine, qu'on tranche : l'espace à trois dimensions sur une feuille qui n'en a que deux.",
+    jeu: "Un atelier de carton. On déplie un dé, on redessine une boîte de travers, on cherche une mouche avec trois nombres, on ouvre un cornet, on tranche, on regarde d'en haut.",
+    fais: ["atelier", "Un atelier par étape, dans le moule des autres îles des Formes."],
+    etapes: [["Le dé à plat", "le patron du cube et du pavé", "P"], ["La boîte qui penche", "la perspective cavalière d'un pavé", "C"],
+      ["La mouche dans la boîte", "se repérer dans un pavé : abscisse, ordonnée, altitude", "C"], ["Le cornet déplié", "le patron d'une pyramide et d'un cône", "C"],
+      ["Trancher le fromage", "les sections planes du pavé, du cylindre, de la boule", "C"], ["Vu du ciel", "les vues de face, de dessus, de côté", "C"]],
+    cartes: [], hp: [] },
 
   des: { nom: "Les dés", arch: "hasard", sym: "1/6", sous: "Probabilités",
     idee: "Le hasard a des lois, et elles se découvrent en lançant. On parie d'abord, on lance mille fois, on compare. L'intuition perd souvent, et c'est ça qui est drôle.",
@@ -246,7 +262,7 @@ const MATHS = {
     etapes: [["Possible, probable, certain", "le vocabulaire du hasard", "P"], ["Le dé honnête", "l'équiprobabilité", "P"], ["Mille lancers", "les fréquences se stabilisent", "P"], ["Le sept gagne", "compter les cas avec deux dés", "P"],
       ["L'arbre des possibles", "les arbres de probabilités", "C"], ["La pièce sans mémoire", "l'indépendance", "C"], ["Les trois portes", "les probabilités conditionnelles", "L"], ["Les poignées de main", "dénombrer : arrangements, combinaisons", "L"],
       ["La planche à clous", "la loi binomiale", "L"], ["Le jeu qui rapporte", "l'espérance d'un gain", "L"],
-      ["Ou bien, et aussi", "événements : contraire, réunion, intersection", "L"]],
+      ["Ou bien, et aussi", "événements : contraire, réunion, intersection", "L"], ["Gagner, c'est ne pas perdre", "l'événement contraire", "C"]],
     cartes: [
       { t: "Le sept gagne", c: "Compter les cas avec deux dés",
         f: F.car(84, 22, 6, 6, 26, (i, j) => i + j === 5 ? "o" : "w") + T(42, 96, "6", "X") + T(42, 122, "sur 36", "s") + T(280, 108, "7", "X"),
@@ -265,7 +281,8 @@ const MATHS = {
     fais: ["atelier", "Un atelier d'enquêtes, plus des séries de calcul de moyennes et de médianes."],
     etapes: [["Le sondage de la cantine", "recueillir et ranger des données", "P"], ["Le partage équitable", "la moyenne", "P"], ["Celui du milieu", "la médiane", "P"], ["Le milliardaire entre dans le café", "moyenne ou médiane ?", "P"],
       ["Le graphique menteur", "lire un graphique avec méfiance", "P"], ["Serrés ou éparpillés", "étendue, quartiles, écart-type", "C"], ["Les deux courbes qui montent", "une corrélation n'est pas une cause", "C"], ["Mille personnes pour un pays", "échantillon et marge d'erreur", "L"],
-      ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"]],
+      ["Cent pièces, cent résultats", "la fluctuation d'échantillonnage", "L"],
+      ["Les notes qui pèsent plus", "la moyenne pondérée", "L"], ["Des classes de même largeur", "l'histogramme, des classes de même amplitude", "C"]],
     cartes: [
       { t: "Le milliardaire entre dans le café", c: "Choisir entre moyenne et médiane",
         f: F.barres([24, 27, 25, 28, 25, 27, 24, 26, 25], 22, 25, 17, 172, "g") + `<path class="f" d="M254 172V6h30v166Z"/><path class="d" d="M14 142H300M14 58H300"/>` + T(96, 50, "moyenne", "s") + T(96, 134, "médiane", "s"),

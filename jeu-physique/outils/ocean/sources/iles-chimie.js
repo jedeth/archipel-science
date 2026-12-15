@@ -10,7 +10,8 @@ const CHIMIE = {
     etapes: [["Solide, liquide, gaz", "les trois états, et ce que font les grains", "P"], ["Le glaçon ne pèse pas moins", "la masse ne change pas quand l'état change", "P"], ["Où est passé le sucre ?", "dissoudre n'est pas faire disparaître", "P"],
       ["Le café et le filtre", "décanter et filtrer", "P"], ["L'encre qui grimpe", "la chromatographie", "P"], ["Le verre à étages", "la masse volumique", "P"], ["Faire bouillir pour trier", "la distillation", "C"],
       ["Trop, c'est trop", "la saturation et la solubilité", "C"], ["Sirop léger, sirop corsé", "la concentration en masse", "C"], ["La balance du percepteur", "rien ne se perd : la masse se conserve", "C"],
-      ["L'air n'est pas un seul gaz", "la composition de l'air", "C"]],
+      ["L'air n'est pas un seul gaz", "la composition de l'air", "C"], ["Démasquer un gaz", "les tests caractéristiques", "C"], ["Allonger le sirop", "la dilution et la fiole jaugée", "L"],
+      ["Pur ou mélangé ?", "corps purs et mélanges, homogènes ou hétérogènes", "C"], ["Ce que l'aimant attrape", "trier les matériaux, et ce que la nature en fait", "C"]],
     cartes: [
       { t: "L'encre qui grimpe", c: "Séparer les colorants d'une encre",
         f: `<rect class="b" x="70" y="148" width="180" height="28"/><path class="e" d="M70 36V176H250V36"/><rect class="w" x="138" y="10" width="44" height="152"/><path class="t" d="M138 136H182"/><circle class="n" cx="160" cy="136" r="5"/>` +
@@ -91,7 +92,8 @@ const CHIMIE = {
     fais: ["atelier", "Un atelier de potions, cousin du laboratoire déjà en ligne. Les premières étapes se refont dans une vraie cuisine."],
     etapes: [["La potion qui change de couleur", "un indicateur coloré", "P"], ["Le citron et le savon", "acide ou basique : trier la cuisine", "P"], ["L'échelle de 0 à 14", "le pH", "C"], ["Diluer ne suffit pas", "diluer rapproche de 7, sans jamais le traverser", "C"],
       ["Le duel", "un acide et une base se neutralisent", "C"], ["L'acide qui ronge", "un acide attaque un métal ou le calcaire", "C"], ["Dix fois plus à chaque marche", "le pH est un logarithme", "L"], ["Le couple", "l'acide, sa base, et le proton qu'ils s'échangent", "L"],
-      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"]],
+      ["Le vinaigre résiste", "acides forts et acides faibles", "L"], ["Le saut", "le titrage suivi au pH-mètre", "L"], ["Le sang ne change pas d'avis", "les solutions tampons", "L"], ["Les losanges rouges", "les pictogrammes de danger, les produits ménagers", "C"],
+      ["Le compte des ions", "les ions H⁺ et HO⁻ : acide ou basique", "C"]],
     cartes: [
       { t: "La potion qui change de couleur", c: "Reconnaître un acide et une base",
         f: verre(36, 46, 64, 104, 72, "#e85d8a") + verre(128, 46, 64, 104, 72, "#8e3fb5") + verre(220, 46, 64, 104, 72, "#2a9d8f") + T(68, 176, "citron", "s") + T(160, 176, "rien", "s") + T(252, 176, "savon", "s") + T(160, 28, "le même jus de chou", "s"),
@@ -129,7 +131,7 @@ const CHIMIE = {
     fais: ["mini", "Un petit jeu nouveau, le constructeur de molécules. C'est le plus gros morceau de la chimie, et le plus amusant."],
     etapes: [["Quatre bras", "le carbone fait quatre liaisons", "C"], ["Un, deux, trois, quatre", "méthane, éthane, propane, butane", "L"], ["Les mêmes pièces, un autre meuble", "les isomères", "L"], ["L'écriture rapide", "les formules semi-développée et topologique", "L"],
       ["Le petit bout qui change tout", "les groupes caractéristiques", "L"], ["L'odeur de banane", "les esters", "L"], ["Le savon", "une molécule à deux goûts : l'eau et le gras", "L"], ["Le collier de perles", "les polymères", "L"],
-      ["La colonne à trier", "la distillation fractionnée", "L"], ["Ce qui reste dans le ballon", "le rendement d'une synthèse", "L"], ["La main gauche", "les molécules en miroir", "L", "prime"]],
+      ["La colonne à trier", "la distillation fractionnée", "L"], ["Ce qui reste dans le ballon", "le rendement d'une synthèse", "L"], ["La main gauche", "les molécules en miroir", "L", "prime"], ["Des points et des traits", "le schéma de Lewis : doublets liants et non liants", "L"]],
     cartes: [
       { t: "Les mêmes pièces, un autre meuble", c: "Reconnaître deux isomères",
         f: `<path class="e" d="M28 104L60 76L92 104L124 76M200 104H284M242 104V58"/>` + F.ronds([[28, 104], [60, 76], [92, 104], [124, 76], [200, 104], [242, 104], [284, 104], [242, 58]], 13, "f") + T(160, 100, "≠", "X") +

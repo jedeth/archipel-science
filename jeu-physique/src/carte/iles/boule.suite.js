@@ -3,12 +3,6 @@
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
 */
 export const RESUMES = {
-  // Étape 2, « Les intérêts des intérêts »
-  boule2: "Tu places 100 € à la banque, qui ajoute chaque année 10 % de ce qu'il y a sur le compte. La première année, elle ajoute 10 €. La deuxième, encore 10 €, ou un peu plus ? Suis ton compte pendant trente ans.",
-  // Étape 3, « Le temps qui double »
-  boule3: "Une colonie de bactéries met vingt minutes à passer de 100 à 200. Combien de temps lui faudra-t-il pour passer de 200 à 400, puis d'un million à deux millions ? Parie, puis laisse tourner le chronomètre.",
-  // Étape 4, « La moitié, toujours la moitié »
-  boule4: "Mille pièces sur la table. Tu les lances toutes et tu retires celles qui tombent sur face. Tu relances celles qui restent, et ainsi de suite. Au bout de combien de lancers la table sera-t-elle vide ? Parie, puis trace la courbe.",
   // Étape 5, « La courbe qui est sa propre pente »
   boule5: "Imagine une courbe qui obéit à une seule règle : en chaque point, elle monte exactement aussi fort qu'elle est haute. Plus elle est haute, plus elle grimpe. Pars de la hauteur 1 et trace-la pas à pas : à quoi ressemble-t-elle ?",
   // Étape 6, « Le nombre 2,718… »

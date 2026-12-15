@@ -9,9 +9,23 @@
     compas5 « Les trois coins déchirés » : trouver la somme des angles d'un triangle ;
     compas6 « Trois baguettes »         : savoir si trois longueurs font un triangle.
 
+  Trois étapes du collège (14 décembre 2026), pour le parcours de 4e, en dessins et en quadrillages :
+    compas7 « Demi-tour »               : le symétrique d'un point par rapport à un centre ;
+    compas8 « Glisser, tourner »        : la translation et la rotation ;
+    compas9 « Le sol sans trou »        : le pavage, et le pentagone régulier qui n'y arrive pas.
+
+  Une étape du collège (14 décembre 2026), qui manquait au parcours de maths de seconde :
+    compas10 « Le cercle voit tout »    : le triangle rectangle et son cercle, la médiane.
+  Et la suivante, le même jour, hors des parcours (elle complète le collège), en dessins :
+    compas11 « La photocopieuse »       : agrandir, réduire, les triangles semblables.
+  Sa scène est un dessin ; ses gestes se jouent dans l'atelier du repère (le mode « cercle »).
+
   Et une étape de la seconde (9 décembre 2026), jouée dans l'ATELIER DU REPÈRE (un quadrillage,
   un sol et un poteau, src/ateliers/mondes/repere.js) :
     compas12 « L'ombre au pied du mur » : le projeté orthogonal, le point le plus proche.
+
+  Et une étape du collège ajoutée au bout de l'île (14 décembre 2026), pour la 4e :
+    compas13 « Le triangle au téléphone » : les cas d'égalité des triangles.
 
   Le fil de l'île : on construit d'abord, sans lire un seul nombre sur la règle, et on
   regarde ensuite ce que le dessin a d'exact. Les arcs de compas sont de la couleur de
@@ -26,16 +40,19 @@
 import { departDuCurseur as departSurLeSol } from "../../../ateliers/mondes/repere.js";
 
 // L'ATELIER DU REPÈRE (la seconde) : le sol, le poteau, et le point M qu'on promène sur le sol.
+// Et depuis le 14 décembre 2026, pour compas10 (le collège), le cercle de diamètre [AB] et le
+// point M qu'on promène dessus, ou sur la droite y = 3.
 // « depart » : la valeur où le curseur part ; departSurLeSol (dans repere.js) la place dans la vue.
 function auSol(donnee, { depart, reglages, objectif, alt }) {
   const { x, y } = departSurLeSol(donnee, depart);
-  const nom = { projete: "le point M" }[donnee.mode];
+  const nom = { projete: "le point M", cercle: "le point M" }[donnee.mode];
   const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
 }
 const LE_TERRAIN = { cle: "terrain", nom: "Le sol" };
+const LA_PROMENADE = { cle: "promenade", nom: "La promenade" };
 
 // ---------------------------------------------------------------------------------------
 // De quoi dessiner
@@ -188,6 +205,302 @@ function baguettes(longueurs, alt) {
     return trait([40, y], [40 + longueur * CM, y], COULEURS[rang]) + mot([52 + longueur * CM, y + 5], longueur + " cm", "gras", "start");
   }).join("");
   return { type: "dessin", vue: [300, 108], alt, svg };
+}
+
+// ---- Étapes 7, 8 et 9 (14 décembre 2026, pour la 4e) : le demi-tour, glisser et tourner, le pavage ----
+
+// Un cœur de carte à jouer, la pointe en bas, centré sur [x, y], de demi-largeur « s ».
+function coeur([x, y], s, classe = "rouge") {
+  return `<path class="${classe}" d="M${x} ${dixieme(y + s)}L${x - s} ${y}A${s / 2} ${s / 2} 0 0 1 ${x} ${y}A${s / 2} ${s / 2} 0 0 1 ${x + s} ${y}Z"/>`;
+}
+
+// Le roi de cœur, debout sur la table : la carte, son coin du haut (un R et un cœur) et sa
+// couronne ; la moitié du bas est la même, tournée d'un demi-tour autour du centre de la carte.
+const CENTRE_DE_LA_CARTE = [70, 100];
+function roiDeCoeur() {
+  const [cx, cy] = CENTRE_DE_LA_CARTE;
+  const moitie = mot([34, 46], "R", "gras rouge") + coeur([34, 58], 6)
+    + `<polygon class="p" points="54,90 54,70 62,78 70,64 78,78 86,70 86,90"/>`;
+  return `<rect class="c" x="22" y="28" width="96" height="144" rx="8"/>` + moitie
+    + `<g transform="rotate(180 ${cx} ${cy})">${moitie}</g>` + trait([30, 118], [110, 82], "t fin");
+}
+
+// Une lettre écrite en grand, centrée sur [x, y] ; « retournee » : après un demi-tour autour de son centre.
+// Le jeu fixe la taille des textes (13 points) : on agrandit la lettre par une mise à l'échelle.
+function lettre([x, y], texte, retournee = false, classe = "gras") {
+  return `<g transform="translate(${x} ${y})${retournee ? " rotate(180)" : ""} scale(2.6)"><text class="${classe}" x="0" y="4.6" text-anchor="middle">${texte}</text></g>`;
+}
+
+// Le petit fanion de la frise : un mât de 4 carreaux et sa flamme, le pied en [x, y]. Rend les
+// formes d'une grille : la flamme (un polygone) et le mât (un segment).
+function fanion([x, y], classe = "p") {
+  return { flamme: { points: [[x, y + 4], [x + 2, y + 3], [x, y + 2]], classe }, mat: { de: [x, y], a: [x, y + 4], classe: "t-accent" } };
+}
+// Le point [x, y] tourné d'un quart de tour, dans le sens des aiguilles d'une montre, autour de [ox, oy].
+const quartDeTour = ([x, y], [ox, oy]) => [ox + (y - oy), oy - (x - ox)];
+// Le fanion tourné « quarts » fois d'un quart de tour autour de [ox, oy].
+function fanionTourne(pied, centre, quarts, classe = "p") {
+  const { flamme, mat } = fanion(pied, classe);
+  const tourner = (p) => { let q = p; for (let k = 0; k < quarts; k += 1) q = quartDeTour(q, centre); return q; };
+  return { flamme: { points: flamme.points.map(tourner), classe }, mat: { de: tourner(mat.de), a: tourner(mat.a), classe: "t-accent" } };
+}
+// Une grille de 12 carreaux sur 8, avec des fanions, d'autres segments et des points.
+function cour(fanions, { segments = [], points = [], alt }) {
+  return {
+    type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+    polygones: fanions.map((f) => f.flamme), segments: [...fanions.map((f) => f.mat), ...segments], points, alt,
+  };
+}
+const O_DU_MANEGE = [6, 3];
+const LE_FANION = fanion([2, 2]);
+
+// Des carreaux réguliers à « cotes » côtés, de côté « s », posés autour du point P : le premier a
+// un côté vers la droite, les suivants tournent chacun d'un coin. On suit le bord du carreau en
+// tournant à gauche de 360 ÷ cotes degrés à chaque coin.
+function carreauxAutour(P, cotes, nombre, s, classes) {
+  const coin = 180 - 360 / cotes;
+  let svg = "";
+  for (let j = 0; j < nombre; j += 1) {
+    const sommets = [P];
+    let direction = j * coin;
+    for (let i = 0; i < cotes - 1; i += 1) {
+      sommets.push(vers(sommets[sommets.length - 1], s, direction));
+      direction += 360 / cotes;
+    }
+    svg += `<polygon class="${classes[j % classes.length]}" points="${sommets.map((p) => p.join(",")).join(" ")}"/>`;
+  }
+  return svg;
+}
+
+// Un carrelage de triangles quelconques : le triangle ABC (A en bas à gauche, B à « b » à sa
+// droite, C en [cx, cy] de A), et son demi-tour autour du milieu de [BC], qui font un
+// parallélogramme ; les parallélogrammes glissent ensuite le long de AB et de AC.
+function carrelage([ax, ay], b, [cx, cy], rangees, colonnes, plus = "") {
+  let svg = "";
+  for (let j = 0; j < rangees; j += 1) {
+    for (let i = 0; i < colonnes; i += 1) {
+      const A = [dixieme(ax + i * b + j * cx), dixieme(ay - j * cy)];
+      const B = [dixieme(A[0] + b), A[1]];
+      const C = [dixieme(A[0] + cx), dixieme(A[1] - cy)];
+      const D = [dixieme(B[0] + cx), dixieme(B[1] - cy)];
+      svg += `<polygon class="${i === 0 && j === 0 ? "p" : "q"}" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`;
+      svg += `<polygon class="${i === 0 && j === 0 ? "rouge" : "c"}" points="${B.join(",")} ${D.join(",")} ${C.join(",")}"/>`;
+    }
+  }
+  return svg + plus;
+}
+
+// La maison du piège : un carré surmonté d'un toit en triangle, le coin du bas à gauche en [x, y].
+function maison([x, y], cote, toit, classe = "p") {
+  return `<polygon class="${classe}" points="${x},${y} ${x + cote},${y} ${x + cote},${y - cote} ${x + cote / 2},${y - cote - toit} ${x},${y - cote}"/>`;
+}
+
+// ---- Étape 10 : le cercle et ses promeneurs -----------------------------------------------
+// Un cercle de centre O_DU_CERCLE. Une place sur le cercle se dit par un angle, en degrés comme
+// sur un rapporteur : 0 à droite, 90 en haut, 180 à gauche.
+const O_DU_CERCLE = [150, 100];
+const R_DU_CERCLE = 74;
+const surLeCercle = (place) => vers(O_DU_CERCLE, R_DU_CERCLE, place);
+
+// La direction où l'on voit le point p depuis le point q, en degrés comme sur un rapporteur
+// (de 0 à 360 ; le haut du dessin a des y plus petits, d'où le « q[1] − p[1] »).
+function direction(q, p) {
+  return ((Math.atan2(q[1] - p[1], p[0] - q[0]) * 180) / Math.PI + 360) % 360;
+}
+
+// L'angle sous lequel on voit A et B depuis le point P : un petit arc rouge entre les deux
+// directions, du côté où il fait moins de 180° (l'angle du triangle), et « texte » au milieu.
+function angleVu(P, A, B, texte) {
+  const versA = direction(P, A);
+  const versB = direction(P, B);
+  const ecart = (versB - versA + 360) % 360;
+  const de = ecart < 180 ? versA : versB;
+  const a = de + (ecart < 180 ? ecart : 360 - ecart);
+  const [x, y] = vers(P, 28, (de + a) / 2);
+  return arc(P, 14, de, a, "t t-rouge") + mot([x, dixieme(y + 5)], texte, "gras rouge");
+}
+
+// Le cercle, de la couleur de l'île, et la corde [AB] entre les places « a » et « b » (180 et
+// 0 : le diamètre). Chaque promeneur { place, nom } est relié à A et à B, son angle marqué
+// d'un « ? ». « centre » : marquer le centre O. Les noms sont posés hors du cercle.
+function promenade({ a = 180, b = 0, promeneurs = [], centre = false }, alt) {
+  const A = surLeCercle(a);
+  const B = surLeCercle(b);
+  const nom = (place, texte) => { const [x, y] = vers(O_DU_CERCLE, R_DU_CERCLE + 14, place); return mot([x, dixieme(y + 5)], texte, "gras"); };
+  let svg = `<circle class="t t-accent" cx="${O_DU_CERCLE[0]}" cy="${O_DU_CERCLE[1]}" r="${R_DU_CERCLE}"/>`;
+  for (const { place } of promeneurs) svg += trait(A, surLeCercle(place)) + trait(surLeCercle(place), B);
+  svg += trait(A, B, "t epais");
+  for (const { place, nom: texte } of promeneurs) svg += angleVu(surLeCercle(place), A, B, "?") + point(surLeCercle(place)) + nom(place, texte);
+  svg += point(A) + point(B) + nom(a, "A") + nom(b, "B");
+  if (centre) svg += point(O_DU_CERCLE, "e", 3) + mot([O_DU_CERCLE[0], O_DU_CERCLE[1] - 8], "O", "gras");
+  return { type: "dessin", vue: [300, 200], alt, svg };
+}
+
+// ---- Étape 13 (14 décembre 2026) : le triangle dicté au téléphone ---------------------------
+// Le triangle de la scène a pour côtés AB = 6 cm, AC = 5 cm et BC = 4 cm. Ses angles en A et
+// en B se calculent par la loi des cosinus, pour que le dessin soit exact :
+// cos A = (36 + 25 − 16) ÷ 60 = 0,75, A ≈ 41,4° ; cos B = (36 + 16 − 25) ÷ 48 = 0,5625, B ≈ 55,8°.
+const EN_A = (Math.acos(45 / 60) * 180) / Math.PI;
+const EN_B = (Math.acos(27 / 48) * 180) / Math.PI;
+
+// Un mot centré sur le point [x, y] (le bas des lettres un peu plus bas que le point).
+const motSur = ([x, y], texte, classe) => mot([x, dixieme(y + 4)], texte, classe);
+
+// La scène : ton triangle ABC à gauche, le téléphone de ton ami à droite, qui attend.
+function auTelephone(alt) {
+  const A = [30, 150];
+  const B = vers(A, 6 * CM, 0);
+  const C = vers(A, 5 * CM, EN_A);
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + point(A) + point(B) + point(C)
+    + mot([A[0], A[1] + 20], "A", "gras") + mot([B[0], B[1] + 20], "B", "gras") + mot([C[0], C[1] - 10], "C", "gras")
+    + `<path class="t" d="M190 80q8 12 0 24M180 72q14 20 0 40"/>`
+    + `<rect class="e" x="216" y="30" width="72" height="128" rx="12"/><rect class="c" x="224" y="44" width="56" height="96" rx="4"/>`
+    + `<g transform="translate(252 104) scale(2.6)"><text class="gras rouge" x="0" y="0" text-anchor="middle">?</text></g>`;
+  return { type: "dessin", vue: [320, 180], alt, svg };
+}
+
+// Les trois côtés dictés : [AB] de 6 cm, un arc de 5 cm autour de A, un arc de 4 cm autour de
+// B. Les arcs se croisent deux fois, de part et d'autre de [AB] : le même triangle, retourné.
+function troisCotes(alt) {
+  const A = [94, 100];
+  const B = [94 + 6 * CM, 100];
+  const [haut, bas] = croisements(A[0], B[0], 5 * CM, 4 * CM);
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${haut.join(",")}"/>`
+    + `<polygon class="d" points="${A.join(",")} ${B.join(",")} ${bas.join(",")}"/>`
+    + arc(A, 5 * CM, EN_A - 14, EN_A + 14) + arc(A, 5 * CM, -EN_A - 14, -EN_A + 14)
+    + arc(B, 4 * CM, 180 - EN_B - 16, 180 - EN_B + 16) + arc(B, 4 * CM, 180 + EN_B - 16, 180 + EN_B + 16)
+    + point(A) + point(B) + point(haut, "rouge") + point(bas, "rouge")
+    + mot([A[0] - 10, A[1] + 5], "A", "gras", "end") + mot([B[0] + 10, B[1] + 5], "B", "gras", "start")
+    + mot([160, 94], "6 cm", "petit") + mot([134, 58], "5 cm", "petit", "end") + mot([206, 58], "4 cm", "petit", "start");
+  return { type: "dessin", vue: [320, 200], alt, svg };
+}
+
+// Les deux autres dictées, côte à côte, à 20 points le centimètre. À gauche, [AB] de 6 cm et
+// les angles de 50° et 60° à ses bouts : les deux demi-droites ne se croisent qu'en un point.
+// À droite, deux côtés de 5 cm et 4 cm, et l'angle de 70° entre eux : on ferme le triangle.
+function deuxDictees(alt) {
+  const U = 20;
+  const A = [24, 150];
+  const B = vers(A, 6 * U, 0);
+  const C = vers(A, (6 * U * sin(60)) / sin(70), 50);
+  const D = [184, 150];
+  const E = vers(D, 5 * U, 0);
+  const F = vers(D, 4 * U, 70);
+  const svg = trait(A, vers(A, 140, 50), "d") + trait(B, vers(B, 128, 120), "d")
+    + `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + secteur(A, 18, 0, 50, "rouge") + secteur(B, 18, 120, 180, "bleu") + point(C, "rouge")
+    + motSur(vers(A, 36, 25), "50°", "petit") + motSur(vers(B, 36, 150), "60°", "petit") + mot([A[0] + 3 * U, 168], "6 cm", "petit")
+    + `<polygon class="c" points="${D.join(",")} ${E.join(",")} ${F.join(",")}"/>`
+    + secteur(D, 18, 0, 70, "vert") + trait(E, F, "t t-rouge epais")
+    + motSur(vers(D, 36, 35), "70°", "petit") + mot([D[0] + 2.5 * U, 168], "5 cm", "petit") + mot([190, 112], "4 cm", "petit", "end")
+    + mot([84, 22], "un côté, deux angles", "petit doux") + mot([234, 22], "deux côtés, l'angle entre eux", "petit doux");
+  return { type: "dessin", vue: [320, 180], alt, svg };
+}
+
+// Trois angles dictés, 50°, 60° et 70° : deux triangles qui les ont tous les trois, un petit
+// et un grand. Même forme, pas même taille.
+function troisAngles(alt) {
+  const svg = triangle(50, 60, { ax: 24, bx: 104, y: 160, rayon: 14 })
+    + triangle(50, 60, { ax: 136, bx: 300, y: 160, rayon: 24, noms: ["50°", "60°", "70°"] })
+    + mot([64, 182], "celui-ci ?", "petit doux") + mot([218, 182], "ou celui-là ?", "petit doux");
+  return { type: "dessin", vue: [320, 192], alt, svg };
+}
+
+// Le piège : [AB] de 6 cm, une demi-droite qui part de A à 30° de [AB], et C quelque part
+// dessus, à 4 cm de B.
+function dicteePiegee(alt) {
+  const A = [36, 150];
+  const B = vers(A, 6 * CM, 0);
+  const svg = trait(A, vers(A, 250, 30)) + secteur(A, 26, 0, 30, "rouge") + trait(A, B, "t epais")
+    + point(A) + point(B)
+    + mot([A[0] - 8, A[1] + 5], "A", "gras", "end") + mot([B[0] + 8, B[1] + 5], "B", "gras", "start")
+    + motSur(vers(A, 44, 15), "30°", "petit") + mot([A[0] + 3 * CM, 170], "6 cm", "petit")
+    + mot([190, 128], "BC = 4 cm", "gras", "start");
+  return { type: "dessin", vue: [320, 180], alt, svg };
+}
+
+// ---- Étape 11 (collège, 14 décembre 2026) : la photocopieuse ------------------------------
+// Le triangle 3-4-5, la base [AB] de 5 cm en bas : 37° en A, 53° en B, l'angle droit en C.
+const ANGLE_EN_A = (Math.atan(3 / 4) * 180) / Math.PI;
+const ANGLE_EN_B = 90 - ANGLE_EN_A;
+// Le triangle posé de ax à bx sur y, ses trois angles écrits dehors (« angles » : en A, en B, en C).
+function triangleNomme(ax, bx, y, rayon, angles, base) {
+  const C = vers([ax, y], (bx - ax) * cos(ANGLE_EN_A), ANGLE_EN_A);
+  return triangle(ANGLE_EN_A, ANGLE_EN_B, { ax, bx, y, rayon })
+    + mot([ax + 8, y + 16], angles[0], "petit") + mot([bx - 8, y + 16], angles[1], "petit") + mot([C[0], C[1] - 8], angles[2], "petit")
+    + mot([dixieme((ax + bx) / 2), y + 16], base, "petit");
+}
+// Ton dessin, et sa photocopie à 200 % : deux fois plus grande, mêmes couleurs aux mêmes angles.
+function photocopie(angles, alt) {
+  const svg = triangleNomme(10, 110, 196, 12, angles, "5 cm") + triangleNomme(116, 316, 196, 22, angles, "10 cm")
+    + mot([60, 228], "ton dessin", "petit doux") + mot([216, 228], "la photocopie à 200 %", "petit doux");
+  return { type: "dessin", vue: [320, 236], alt, svg };
+}
+// La configuration de Thalès : le triangle ABC coupé par (MN), parallèle à (BC).
+const THALES = (() => {
+  const A = [160, 24], B = [40, 184], C = [290, 184], M = [100, 104], N = [225, 104];
+  const svg = `<polygon class="c" points="${A.join(",")} ${B.join(",")} ${C.join(",")}"/>`
+    + secteur(A, 20, 233.13, 309.09, "rouge") + secteur(B, 20, 0, 53.13, "bleu") + secteur(M, 20, 0, 53.13, "bleu")
+    + secteur(C, 20, 129.09, 180, "vert") + secteur(N, 20, 129.09, 180, "vert") + trait(M, N, "t t-rouge epais")
+    + mot([160, 14], "A", "gras") + mot([28, 196], "B", "gras") + mot([302, 196], "C", "gras") + mot([86, 104], "M", "gras") + mot([240, 104], "N", "gras")
+    + mot([165, 206], "(MN) parallèle à (BC)", "petit doux");
+  return { type: "dessin", vue: [320, 214], alt: "Un grand triangle ABC, coupé par [MN] en rouge, parallèle à [BC], M sur [AB], N sur [AC]. L'angle en A, en rouge, est commun ; les angles en M et en B sont bleus, ceux en N et en C verts.", svg };
+})();
+
+// ---- Étapes 14 à 16 (la nuit du 14 décembre 2026) : le parallélogramme, les angles des
+// parallèles, les hauteurs. Trois notions de 5e que la carte n'avait pas.
+const poly = (points, classe) => `<polygon class="${classe}" points="${points.map((p) => p.join(",")).join(" ")}"/>`;
+
+// Étape 14. Deux baguettes croisées en leur milieu O : la bleue couchée, la rouge tournée de
+// « angle » degrés. Leurs quatre bouts, A, B, C, D, et l'élastique qui les entoure.
+const O14 = [150, 95];
+function baguettesCroisees(angle, { noms = false, demiTour = false } = {}) {
+  const [A, B, C, D] = [vers(O14, 110, 180), vers(O14, 62, 180 + angle), vers(O14, 110, 0), vers(O14, 62, angle)];
+  let svg = poly([A, B, C, D], "c");
+  if (demiTour) svg += poly([A, B, O14], "rouge") + poly([C, D, O14], "bleu") + arc(O14, 30, 20, 200, "t t-accent epais");
+  svg += trait(A, C, "t t-bleu epais") + trait(B, D, "t t-rouge epais") + point(O14);
+  if (noms) {
+    const [xb, yb] = vers(O14, 80, 180 + angle), [xd, yd] = vers(O14, 80, angle);
+    svg += mot([A[0] - 12, A[1] + 6], "A", "gras") + mot([xb, yb + 6], "B", "gras") + mot([C[0] + 12, C[1] + 6], "C", "gras") + mot([xd, yd + 6], "D", "gras") + mot([O14[0] + 4, O14[1] + 24], "O", "gras");
+  }
+  return svg;
+}
+const CROISEMENTS = [[25, "croisées à 25°"], [55, "à 55°"], [90, "à 90° : un losange"], [125, "à 125°"], [155, "à 155°"]];
+
+// Étape 15. Deux parallèles, y = 50 et y = 140, et une sécante qui monte à 65° : P1 en haut, P2 en bas.
+const HAUT = 50, BAS = 140, PENTE = 65;
+const P1 = [172, HAUT];
+const P2 = vers(P1, (BAS - HAUT) / sin(PENTE), PENTE + 180);
+function parallelesEtSecante() {
+  return trait([14, HAUT], [286, HAUT], "t epais") + trait([14, BAS], [286, BAS], "t epais") + trait(vers(P1, 40, PENTE), vers(P2, 40, PENTE + 180), "t epais");
+}
+// Le carrefour qui glisse le long de la rue : k de 0 (en haut) à 4 (en bas).
+function imageDuGlissement(k) {
+  const Q = [dixieme(P1[0] + ((P2[0] - P1[0]) * k) / 4), dixieme(P1[1] + ((P2[1] - P1[1]) * k) / 4)];
+  return parallelesEtSecante() + secteur(P1, 26, 0, PENTE, "c") + trait([14, Q[1]], [286, Q[1]], "t t-rouge") + secteur(Q, 26, 0, PENTE, "rouge") + mot([Q[0] + 44, Q[1] - 6], "65°", "gras rouge");
+}
+
+// Étape 16. Un triangle aux trois angles aigus, et le pied de la hauteur issue de P sur (QR).
+function pied([px, py], [qx, qy], [rx, ry]) {
+  const ux = rx - qx, uy = ry - qy, k = ((px - qx) * ux + (py - qy) * uy) / (ux * ux + uy * uy);
+  return [dixieme(qx + k * ux), dixieme(qy + k * uy)];
+}
+const TA = [40, 160], TB = [260, 160], TC = [190, 32];
+const PIED_A = pied(TA, TB, TC), PIED_B = pied(TB, TA, TC), PIED_C = pied(TC, TA, TB);
+// L'orthocentre : sur la hauteur issue de C, verticale, là où elle croise celle issue de A.
+const ORTHOCENTRE = [TC[0], dixieme(TA[1] + ((TC[0] - TA[0]) / (PIED_A[0] - TA[0])) * (PIED_A[1] - TA[1]))];
+function hauteur(P, H) {
+  return trait(P, H, "t t-rouge epais");
+}
+function nomsDuTriangle() {
+  return mot([TA[0] - 12, TA[1] + 6], "A", "gras") + mot([TB[0] + 12, TB[1] + 6], "B", "gras") + mot([TC[0] + 4, TC[1] - 10], "C", "gras");
+}
+function imageDesHauteurs(n) {
+  let svg = poly([TA, TB, TC], "c") + nomsDuTriangle() + hauteur(TC, PIED_C) + `<path class="t" d="M${PIED_C[0] - 10} ${PIED_C[1]}V${PIED_C[1] - 10}H${PIED_C[0]}"/>`;
+  if (n >= 2) svg += hauteur(TA, PIED_A);
+  if (n >= 3) svg += hauteur(TB, PIED_B) + point(ORTHOCENTRE, "e", 6) + mot([ORTHOCENTRE[0] + 16, ORTHOCENTRE[1] + 18], "H", "gras");
+  return svg;
 }
 
 export const ETAPES = {
@@ -879,6 +1192,531 @@ export const ETAPES = {
   },
 
   // -------------------------------------------------------------------------------------
+  // Le collège (14 décembre 2026), pour le parcours de 4e : « Les transformations ».
+  compas7: {
+    accroche: [
+      "Pose un roi de cœur sur la table, et fais-lui faire un demi-tour, en le pivotant autour de son centre.",
+      "Surprise : c'est toujours le roi de cœur, à l'endroit, comme si de rien n'était.",
+      "Et ces trois lettres : laquelle reste pareille après un demi-tour ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 200],
+      alt: "Un roi de cœur debout : sa moitié du bas est sa moitié du haut, la tête en bas. Une flèche courbe fait le demi-tour. À droite, trois grandes lettres : A, E et N.",
+      svg: roiDeCoeur() + `<path class="t t-accent" d="M126 56A52 52 0 0 1 126 144"/><path class="t t-accent" d="M118 138l8 6 3-10"/>`
+        + lettre([176, 96], "A") + lettre([224, 96], "E") + lettre([270, 96], "N") + mot([223, 160], "après un demi-tour ?", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le N" },
+        { id: "b", texte: "Le A, pareil à gauche et à droite" },
+        { id: "c", texte: "Le E, pareil en haut et en bas" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Tourne le N tête en bas : c'est encore un N. Pourtant, plié en deux, il ne se recouvre dans aucun sens. Le demi-tour et le pliage ne sont pas le même geste.",
+        b: "Le A se plie bien en deux, sa moitié gauche sur sa moitié droite. Mais après un demi-tour, il a la pointe en bas : ce n'est plus un A. Le N, lui, reste un N.",
+        c: "Le E se plie bien en deux, de haut en bas. Mais après un demi-tour, ses trois branches regardent à gauche : c'est son reflet, pas un E. Le N, lui, reste un N.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tourner les trois lettres",
+        figure: {
+          type: "dessin",
+          vue: [300, 200],
+          alt: "En haut, A, E et N. En dessous, les mêmes après un demi-tour : le A a la pointe en bas, le E regarde à gauche, le N est resté un N, entouré de rouge.",
+          svg: lettre([70, 50], "A") + lettre([150, 50], "E") + lettre([230, 50], "N")
+            + trait([70, 82], [70, 104], "t t-accent") + trait([150, 82], [150, 104], "t t-accent") + trait([230, 82], [230, 104], "t t-accent")
+            + lettre([70, 136], "A", true) + lettre([150, 136], "E", true) + lettre([230, 136], "N", true, "gras rouge")
+            + `<circle class="t t-rouge" cx="230" cy="136" r="30"/>` + mot([230, 188], "pareil", "petit rouge") + mot([110, 188], "changés", "petit doux"),
+        },
+        texte: "Après un demi-tour, le A a la pointe en bas, le E regarde à gauche, le N n'a pas bougé. Il a un centre de symétrie : le point autour duquel un demi-tour le laisse pareil, le milieu de son trait penché. Le roi de cœur en a un aussi, au milieu de la carte.",
+      },
+      {
+        bouton: "Construire le symétrique d'un point",
+        figure: {
+          type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+          segments: [{ de: [2, 6], a: [6, 4], classe: "t-accent" }, { de: [6, 4], a: [10, 2], classe: "t-rouge" }],
+          points: [{ x: 2, y: 6, texte: "A" }, { x: 6, y: 4, texte: "O" }, { x: 10, y: 2, texte: "A′", classe: "rouge" }],
+          alt: "Un quadrillage. Le point A, le point O, et le trait de A à O prolongé d'autant de l'autre côté, jusqu'au point A′, en rouge.",
+        },
+        texte: "Le demi-tour autour de O envoie le point A en A′. Pour le tracer, prolonge [AO] au-delà de O, d'autant : 4 carreaux vers la droite et 2 vers le bas, puis encore 4 et 2. O est le milieu de [AA′]. A′ est le symétrique de A par rapport à O.",
+      },
+      {
+        bouton: "Faire tourner un triangle",
+        figure: {
+          type: "grille", de: [0, 0], colonnes: 12, lignes: 8, quadrillage: true,
+          polygones: [{ points: [[1, 5], [4, 7], [4, 4]], classe: "q" }, { points: [[11, 3], [8, 1], [8, 4]], classe: "p" }],
+          segments: [{ de: [1, 5], a: [11, 3], classe: "d" }, { de: [4, 7], a: [8, 1], classe: "d" }],
+          points: [{ x: 6, y: 4, texte: "O", classe: "rouge" }, { x: 1, y: 5, texte: "A" }, { x: 4, y: 7, texte: "B" }, { x: 11, y: 3, texte: "A′" }, { x: 8, y: 1, texte: "B′" }],
+          alt: "Un triangle ABC en clair, et son symétrique A′B′C′ par rapport à O, plus foncé. Les pointillés de A à A′ et de B à B′ se croisent en O.",
+        },
+        texte: "Chaque sommet a son symétrique, et le triangle A′B′C′ est le triangle ABC après un demi-tour autour de O : tête en bas, mais de même forme et de même taille. Les longueurs et les angles ne changent pas, et [A′B′] est parallèle à [AB].",
+      },
+    ],
+    aRefaire: "Prends un jeu de cartes et trie-le : d'un côté les cartes qui restent les mêmes après un demi-tour sur la table, de l'autre celles qui changent. Regarde bien le milieu de chaque carte. Puis cherche, dans ton prénom, les lettres qui résistent au demi-tour.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Sur une règle, le point O est à la graduation 7 cm et le point A à 2 cm. À quelle graduation est le symétrique A′ de A par rapport à O ?",
+        figure: { type: "droite", de: 0, a: 14, pas: 1, etiquettes: 2, marques: [{ x: 2, texte: "A" }, { x: 7, texte: "O", classe: "rouge" }], alt: "Une règle graduée de 0 à 14 cm. Le point A est à 2 cm, le point O à 7 cm." },
+        attendu: 12,
+        unite: "cm",
+        reussi: "Oui : A est à 5 cm de O, à gauche ; A′ est à 5 cm de O, à droite, en 7 + 5 = 12. Et O est bien le milieu de [AA′] : (2 + 12) ÷ 2 = 7.",
+        rate: "Mesure OA, puis reporte cette longueur de l'autre côté de O.",
+        indices: {
+          "5": "5 cm, c'est la distance de A à O. A′ est à 5 cm de O, de l'autre côté : pars de 7, et avance de 5.",
+          "-2": "Tu as pris le symétrique par rapport au zéro de la règle. Ici, le centre est O, à 7 cm : A′ est à 5 cm à droite de O.",
+          "4.5": "4,5, c'est le milieu de [AO]. C'est O qui doit être le milieu de [AA′] : A′ est aussi loin de O que A, de l'autre côté.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les figures qui ont un centre de symétrie.",
+        elements: [
+          { id: "a", texte: "Un carré" },
+          { id: "b", texte: "Un triangle équilatéral" },
+          { id: "c", texte: "Un rectangle" },
+          { id: "d", texte: "Un trapèze isocèle" },
+          { id: "e", texte: "Un parallélogramme" },
+          { id: "f", texte: "Un cercle" },
+        ],
+        bonnes: ["a", "c", "e", "f"],
+        reussi: "Oui : le carré, le rectangle, le parallélogramme et le cercle retombent sur eux-mêmes après un demi-tour autour de leur centre. Le triangle équilatéral et le trapèze isocèle ont des axes, mais pas de centre de symétrie.",
+        rate: "Imagine chaque figure épinglée en son milieu, et fais-lui faire un demi-tour. Retombe-t-elle sur elle-même ? Avoir un axe ne suffit pas.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour tracer le symétrique d'une figure par rapport à un point O, ton voisin plie sa feuille le long d'une droite qui passe par O, et décalque. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui, puisque la droite passe par O" },
+          { id: "b", texte: "Oui : plier ou tourner, c'est pareil" },
+          { id: "c", texte: "Non : plier, ce n'est pas faire un demi-tour" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Plier le long d'une droite donne le reflet de la figure, comme dans un miroir : un N plié devient son reflet. Le demi-tour autour de O garde le N à l'endroit. En pliant, il faudrait plier deux fois, selon deux droites perpendiculaires en O.",
+          b: "Essaie avec un E. Plié de haut en bas, il reste un E ; tourné d'un demi-tour, il regarde à gauche. Plier et tourner ne donnent pas la même figure.",
+          c: "Oui. Le pliage donne le symétrique par rapport à une droite, un reflet de miroir. Le demi-tour autour de O, lui, ne retourne pas la figure. Deux pliages, le long de deux droites perpendiculaires en O, font un demi-tour.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le symétrique d'un point", texte: "Le symétrique de A par rapport au point O est le point A′ tel que O soit le milieu de [AA′] : à la même distance de O, de l'autre côté." },
+      { mot: "La symétrie centrale", texte: "Elle fait faire un demi-tour à toute la figure autour de O. Les longueurs et les angles ne changent pas, et chaque segment a une image parallèle." },
+      { mot: "Le centre de symétrie", texte: "Le point autour duquel un demi-tour laisse une figure pareille : le N, le roi de cœur, le rectangle, le cercle. Un axe ne suffit pas : le A en a un, et pas de centre." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  compas8: {
+    accroche: [
+      "Sur le mur de la cour, une frise : le même petit fanion, peint à la file. Au milieu de la cour, un manège.",
+      "Sur ce quadrillage, un fanion F, et sa jumelle F′, pareille mais posée ailleurs.",
+      "Quel geste pose le fanion F pile sur F′ ?",
+    ],
+    figure: cour([LE_FANION, fanionTourne([2, 2], O_DU_MANEGE, 1, "rouge")], {
+      points: [{ x: 2, y: 2, texte: "F" }, { x: 5, y: 7, texte: "F′", classe: "rouge" }, { x: 6, y: 3, texte: "O" }],
+      alt: "Un quadrillage. À gauche, un fanion debout, la flamme vers la droite : F. En haut à droite, le même fanion couché, la flamme vers le bas : F′. Un point O entre les deux.",
+    }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le faire glisser vers la droite" },
+        { id: "b", texte: "Le retourner, comme dans un miroir" },
+        { id: "c", texte: "Le faire tourner d'un quart de tour autour de O" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "En glissant, le fanion resterait debout, la flamme vers la droite. Or F′ est couché, la flamme vers le bas : il a tourné. Un quart de tour autour de O, dans le sens des aiguilles d'une montre, le pose pile dessus.",
+        b: "Retourné comme dans un miroir, le fanion aurait sa flamme vers la gauche. F′ n'est pas un reflet : il a tourné d'un quart de tour autour de O, dans le sens des aiguilles d'une montre.",
+        c: "Gagné. Un quart de tour autour de O, dans le sens des aiguilles d'une montre : le pied du mât, en (2 ; 2), arrive en (5 ; 7), et la flamme se retrouve vers le bas. O, lui, ne bouge pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire glisser la frise",
+        figure: cour([fanion([1, 2]), fanion([5, 2], "q"), fanion([9, 2], "q")], {
+          segments: [{ de: [1, 6], a: [5, 6], classe: "t-rouge", fleche: true }, { de: [3, 5], a: [7, 5], classe: "t-rouge", fleche: true }, { de: [1, 2], a: [5, 2], classe: "t-rouge", fleche: true }],
+          alt: "Trois fanions à la file, debout, la flamme vers la droite. Trois flèches rouges toutes pareilles, de 4 carreaux vers la droite, vont du premier fanion au deuxième.",
+        }),
+        texte: "Dans la frise, chaque point du fanion avance de la même flèche : 4 carreaux vers la droite. Rien ne tourne, rien ne se retourne. C'est une translation : toute la figure glisse d'un même vecteur, une flèche qui dit la direction, le sens et la longueur.",
+      },
+      {
+        bouton: "Faire tourner autour de O",
+        figure: cour([LE_FANION, fanionTourne([2, 2], O_DU_MANEGE, 1, "rouge")], {
+          segments: [{ de: [6, 3], a: [2, 2], classe: "t-bleu" }, { de: [6, 3], a: [5, 7], classe: "t-bleu" }],
+          points: [{ x: 6, y: 3, texte: "O", classe: "rouge" }],
+          alt: "Le fanion F et sa jumelle F′. Deux traits bleus partent de O : l'un vers le pied du mât de F, l'autre vers celui de F′. Ils font un angle droit.",
+        }),
+        texte: "Pour F′, un seul point ne bouge pas : le centre O. Tous les autres tournent autour de lui du même angle, ici 90°, un quart de tour, dans le sens des aiguilles d'une montre. Chacun reste à la même distance de O. C'est une rotation de centre O et d'angle 90°.",
+      },
+      {
+        bouton: "Faire tourner le manège",
+        figure: cour([0, 1, 2, 3].map((k) => fanionTourne([7, 4], [6, 4], k, k === 0 ? "p" : "q")), {
+          points: [{ x: 6, y: 4, texte: "O", classe: "rouge" }],
+          alt: "Quatre fanions autour du point O, comme les nacelles d'un manège : chacun est le précédent tourné d'un quart de tour autour de O.",
+        }),
+        texte: "Quatre quarts de tour autour de O, et le fanion revient à sa place. Deux quarts de tour font un demi-tour : la symétrie de centre O. Glisser ou tourner, la figure garde ses longueurs et ses angles : le mât mesure toujours 4 carreaux.",
+      },
+    ],
+    aRefaire: "Décalque un petit dessin sur du papier calque. Fais glisser le calque le long d'une règle : c'est une translation. Puis pique la pointe d'un compas sur un point du calque, et fais-le tourner : c'est une rotation. Quel point du dessin ne bouge pas ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une translation fait glisser le point A(1 ; 2) jusqu'en A′(5 ; 3). Le point B(2 ; 6) glisse de la même flèche jusqu'en B′. Quelle est l'abscisse de B′ ?",
+        attendu: 6,
+        reussi: "Oui : la flèche fait 4 carreaux vers la droite et 1 vers le haut. B(2 ; 6) arrive en B′(6 ; 7). Chaque point glisse exactement pareil.",
+        rate: "Lis la flèche sur A : de combien de carreaux avance-t-il vers la droite ? Fais avancer B d'autant.",
+        indices: {
+          "5": "5, c'est l'abscisse de A′. B glisse de la même flèche que A, 4 carreaux vers la droite, mais en partant de 2 : 2 + 4.",
+          "4": "4, c'est la longueur du glissement vers la droite. Pars de l'abscisse de B, 2, et ajoute ces 4 carreaux.",
+          "-2": "Tu as reculé au lieu d'avancer : A va de 1 à 5, vers la droite. B aussi : 2 + 4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Une figure tourne d'un quart de tour autour d'un point. Coche ce qui ne change pas.",
+        elements: [
+          { id: "a", texte: "Les longueurs de ses côtés" },
+          { id: "b", texte: "Sa place" },
+          { id: "c", texte: "Ses angles" },
+          { id: "d", texte: "La direction de ses côtés" },
+          { id: "e", texte: "Son aire" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : longueurs, angles et aire restent les mêmes. La place change, et la direction de chaque côté tourne d'un quart de tour, comme la flamme du fanion.",
+        rate: "La figure n'est ni étirée ni écrasée : seule sa position change. Mais un côté horizontal reste-t-il horizontal après un quart de tour ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le manège fait un quart de tour. Léa est assise tout près du centre, Malo tout au bord. Qui a parcouru le plus long chemin ?",
+        reponses: [
+          { id: "a", texte: "Personne : ils ont tourné du même quart de tour" },
+          { id: "b", texte: "Malo, au bord" },
+          { id: "c", texte: "Léa, près du centre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ils ont tourné du même angle, 90°, mais Malo parcourt le quart d'un grand cercle, Léa le quart d'un petit. Dans une rotation, l'angle est le même pour tous, pas le chemin.",
+          b: "Oui. Même angle pour tous, 90°, mais Malo est sur un plus grand cercle : son quart de tour est plus long. Dans une translation, au contraire, chaque point fait exactement le même chemin.",
+          c: "Léa tourne du même angle que Malo, sur un plus petit cercle : son chemin est plus court. Au centre même, on ne bougerait pas du tout : c'est le seul point fixe de la rotation.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La translation", texte: "Toute la figure glisse d'un même vecteur : chaque point fait le même chemin, dans la même direction et le même sens. Rien ne tourne." },
+      { mot: "La rotation", texte: "Toute la figure tourne d'un même angle autour d'un centre, le seul point qui ne bouge pas. La rotation d'un demi-tour, c'est la symétrie centrale." },
+      { mot: "Ce qui ne change pas", texte: "Glisser ou tourner, la figure garde ses longueurs, ses angles et son aire. Seules sa place et, si elle tourne, sa direction changent." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  compas9: {
+    accroche: [
+      "Tu carrelles le sol d'une salle avec un seul modèle de carreau, sans laisser de trou, sans qu'un carreau en chevauche un autre.",
+      "Avec des carrés, c'est facile. Tu as aussi des triangles équilatéraux, des pentagones et des hexagones réguliers.",
+      "Avec lequel est-ce impossible ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 200],
+      alt: "Un bout de sol carrelé de carrés. À côté, trois carreaux qui attendent : un triangle équilatéral, un pentagone régulier et un hexagone régulier.",
+      svg: [0, 1, 2].map((i) => [0, 1, 2].map((j) => `<rect class="${(i + j) % 2 === 0 ? "p" : "q"}" x="${14 + 36 * i}" y="${40 + 36 * j}" width="36" height="36"/>`).join("")).join("")
+        + carreauxAutour([136, 124], 3, 1, 40, ["c"]) + carreauxAutour([190, 124], 5, 1, 28, ["c"]) + carreauxAutour([248, 124], 6, 1, 22, ["c"])
+        + mot([210, 168], "lequel ne va pas ?", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le triangle équilatéral, trop pointu" },
+        { id: "b", texte: "Le pentagone régulier" },
+        { id: "c", texte: "L'hexagone régulier, qui a trop de côtés" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Pointu, mais ça marche : six triangles équilatéraux se rejoignent en un point, 6 × 60° = 360°, et le sol se couvre sans trou. C'est le pentagone régulier qui ne va pas.",
+        b: "Gagné. Ses coins mesurent 108° : trois coins font 324°, il reste un trou ; quatre font 432°, ils se chevauchent. Le pentagone régulier ne pave pas le sol.",
+        c: "Six côtés, mais ça marche : trois hexagones se rejoignent en un point, 3 × 120° = 360°, comme les cases d'une ruche. C'est le pentagone régulier qui ne va pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter les coins autour d'un point",
+        figure: {
+          type: "dessin",
+          vue: [320, 160],
+          alt: "Trois carrelages vus autour d'un point rouge : six triangles équilatéraux, quatre carrés, trois hexagones réguliers. Chaque fois, les coins font le tour complet.",
+          svg: carreauxAutour([56, 76], 3, 6, 40, ["p", "q"]) + carreauxAutour([160, 76], 4, 4, 40, ["p", "q"]) + carreauxAutour([264, 76], 6, 3, 30, ["p", "q", "c"])
+            + point([56, 76], "rouge") + point([160, 76], "rouge") + point([264, 76], "rouge")
+            + mot([56, 150], "6 × 60°", "petit") + mot([160, 150], "4 × 90°", "petit") + mot([264, 150], "3 × 120°", "petit"),
+        },
+        texte: "Autour de chaque point du carrelage, les coins des carreaux doivent faire juste un tour, 360°. Six triangles équilatéraux : 6 × 60° = 360°. Quatre carrés : 4 × 90°. Trois hexagones réguliers : 3 × 120°. Le compte tombe juste.",
+      },
+      {
+        bouton: "Essayer le pentagone",
+        figure: {
+          type: "dessin",
+          vue: [300, 180],
+          alt: "Trois pentagones réguliers posés autour d'un point. Entre le troisième et le premier, un trou en forme de coin, en rouge : 36°.",
+          svg: carreauxAutour([150, 100], 5, 3, 46, ["p", "q", "c"]) + secteur([150, 100], 40, 324, 360, "rouge") + point([150, 100], "e", 3)
+            + mot([206, 122], "36°", "gras rouge", "start"),
+        },
+        texte: "Un coin de pentagone régulier mesure 108°. Trois coins font 324° : il reste un trou de 36°. Un quatrième ne tient pas : 432°, il chevauche. Aucun nombre de pentagones ne fait 360° : le pentagone régulier ne pave pas le plan.",
+      },
+      {
+        bouton: "Paver avec n'importe quel triangle",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Un triangle quelconque, foncé, et en rouge son demi-tour autour du milieu d'un côté : ensemble, un parallélogramme. Des copies glissées couvrent le sol sans trou.",
+          svg: carrelage([14, 170], 70, [20, 46], 3, 3),
+        },
+        texte: "Prends un triangle quelconque. Fais-lui faire un demi-tour autour du milieu d'un de ses côtés : les deux font un parallélogramme. Fais glisser les parallélogrammes bout à bout : tout le sol est couvert. Autour de chaque point, chaque angle du triangle revient deux fois : 2 × 180° = 360°.",
+      },
+    ],
+    aRefaire: "Avec des ciseaux, découpe un triangle quelconque dans une feuille. Trace son contour sur une autre feuille, fais-lui faire un demi-tour autour du milieu d'un côté et trace encore, puis fais-le glisser et recommence. La feuille se remplit sans trou ni chevauchement.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un coin d'octogone régulier mesure 135°. Deux octogones réguliers se touchent par un côté. Autour de leur coin commun, combien de degrés reste-t-il pour faire juste un tour ?",
+        attendu: 90,
+        unite: "°",
+        reussi: "Oui : 360 − 2 × 135 = 90°, juste le coin d'un carré. Des octogones réguliers et des carrés pavent ensemble le sol : c'est un carrelage qu'on voit souvent.",
+        rate: "Le tour complet fait 360°. Ôte les deux coins d'octogone.",
+        indices: {
+          "225": "Tu n'as ôté qu'un coin d'octogone. Il y en a deux autour du point : 360 − 135 − 135.",
+          "270": "270°, c'est ce que prennent les deux coins d'octogone ensemble. Ôte-les du tour complet, 360°.",
+          "45": "180 − 135 = 45 : c'est un demi-tour, pas un tour. Autour d'un point, le tour complet fait 360°.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les carreaux qui, tous pareils, peuvent paver un sol.",
+        elements: [
+          { id: "a", texte: "Un triangle quelconque" },
+          { id: "b", texte: "Un pentagone régulier" },
+          { id: "c", texte: "Un quadrilatère quelconque" },
+          { id: "d", texte: "Un octogone régulier" },
+          { id: "e", texte: "Un hexagone régulier" },
+          { id: "f", texte: "Un disque" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : n'importe quel triangle, n'importe quel quadrilatère, et l'hexagone régulier. Le pentagone et l'octogone réguliers laissent des trous, et des disques en laissent entre eux.",
+        rate: "Autour d'un point, les coins doivent faire 360°. Et un disque n'a pas de coin : entre trois disques qui se touchent, que reste-t-il ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ton carreau a la forme d'une petite maison : un carré surmonté d'un toit en triangle. C'est un pentagone, mais pas régulier. Peut-on paver le sol avec ?",
+        figure: { type: "dessin", vue: [240, 130], alt: "Un carreau en forme de maison : un carré, et un toit en triangle posé dessus. Il a cinq côtés.", svg: maison([90, 116], 60, 30) },
+        reponses: [
+          { id: "a", texte: "Oui : une maison sur deux tête en bas" },
+          { id: "b", texte: "Non : un pentagone ne pave jamais le sol" },
+          { id: "c", texte: "Non : ses coins ne sont pas tous égaux" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Pose les maisons côte à côte, puis une rangée tête en bas, décalée d'une demi-maison : chaque toit retourné se glisse juste dans le creux entre deux toits. Le pentagone régulier ne pave pas, d'autres pentagones si.",
+          b: "C'est le pentagone régulier qui ne pave pas, à cause de ses coins de 108°. Celui-ci a d'autres coins : une maison sur deux tête en bas, les toits s'emboîtent, et le sol se couvre.",
+          c: "Des coins tous égaux ne sont pas nécessaires : un triangle quelconque pave le sol. Ici, une maison sur deux tête en bas, les toits s'emboîtent : le sol se couvre sans trou.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un pavage", texte: "Des copies d'une même figure qui recouvrent tout le plan, sans trou ni chevauchement, posées par translations, rotations ou symétries." },
+      { mot: "Le tour complet", texte: "Autour de chaque point d'un pavage, les coins des carreaux font 360°. Six triangles équilatéraux, quatre carrés, trois hexagones réguliers : le compte tombe juste." },
+      { mot: "Le pentagone régulier", texte: "Ses coins mesurent 108° : trois font 324°, quatre font 432°, jamais 360°. Il ne pave pas le plan. D'autres pentagones, eux, y arrivent." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // L'étape du collège (14 décembre 2026), pour le parcours de maths de seconde. La scène est un
+  // dessin : à l'atelier, le compteur écrirait 90° avant qu'on ait parié. Les gestes et le
+  // premier défi se jouent dans l'atelier du repère (le mode « cercle », voir repere.js).
+  compas10: {
+    accroche: [
+      "Plante deux piquets A et B, et tends un fil entre eux : c'est le diamètre d'un cercle.",
+      "Promène-toi sur ce cercle en regardant les deux piquets à la fois.",
+      "Sous quel angle les vois-tu, quand tu changes de place ?",
+    ],
+    figure: promenade(
+      { promeneurs: [{ place: 125, nom: "M" }, { place: 290, nom: "N" }] },
+      "Un cercle et son diamètre [AB], un fil tendu entre deux piquets. Deux promeneurs, M et N, sont sur le cercle, reliés à A et à B. L'angle sous lequel chacun les voit porte un point d'interrogation.",
+    ),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Plus ouvert tout en haut, face au milieu du fil" },
+        { id: "b", texte: "Plus ouvert près d'un piquet" },
+        { id: "c", texte: "Toujours le même : un angle droit" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Tout en haut, l'angle vaut 90°. Sur le côté aussi, et sous le fil : promène M, le compteur dit 90° partout. Le triangle AMB est rectangle en M, où que soit M sur le cercle.",
+        b: "Près d'un piquet, le fil vers lui raccourcit et l'autre s'allonge, mais l'angle entre les deux reste 90°. Au piquet lui-même, il n'y a plus de triangle : le curseur saute par-dessus.",
+        c: "Gagné. Partout sur le cercle, l'angle AMB vaut 90° : le triangle AMB est rectangle en M. Son côté [AB] est un diamètre du cercle qui passe par ses trois sommets.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire le tour",
+        figure: auSol({ mode: "cercle" }, { depart: 135, alt: "Un quadrillage, le cercle de diamètre [AB], et un point M qui en fait le tour, relié à A et à B ; le compteur mesure l'angle AMB." }),
+        texte: "Promène M sur le cercle, tout autour, au-dessus du fil comme en dessous. Le compteur mesure l'angle AMB : 90° partout. Le triangle AMB est toujours rectangle en M. Son côté [AB] est un diamètre de son cercle circonscrit, le cercle qui passe par A, M et B.",
+      },
+      {
+        bouton: "Mesurer OM",
+        figure: auSol({ mode: "cercle" }, { depart: 60, alt: "Le cercle, le triangle AMB rectangle en M, et la médiane [OM] en pointillés, du centre O au point M." }),
+        texte: "O, le centre, est le milieu de [AB] : OA = OB = 5. M est sur le cercle, donc OM = 5 aussi, la moitié de AB = 10. Dans le triangle rectangle AMB, [OM] est la médiane issue de l'angle droit : elle vaut la moitié de l'hypoténuse.",
+      },
+      {
+        bouton: "Quitter le cercle",
+        figure: auSol({ mode: "cercle", promenade: 2 }, { depart: 0, reglages: [{ ...LA_PROMENADE, valeurs: [{ nom: "une droite", valeur: 2 }, { nom: "le cercle", valeur: 1 }] }], alt: "Le cercle, et une droite en pointillés qui le traverse ; M se promène sur la droite. Un réglage le ramène sur le cercle." }),
+        texte: "Promène M sur la droite y = 3. Dans le cercle, l'angle AMB s'ouvre : environ 118° en (0 ; 3). Hors du cercle, il se ferme : environ 56° en (6 ; 3). Il n'est droit qu'à deux endroits. Réciproquement : si l'angle en M est droit, M est sur le cercle.",
+      },
+    ],
+    aRefaire: "Trace au compas un cercle de 5 cm de rayon, et à la règle un diamètre [AB]. Place trois points M sur le cercle, n'importe où, et relie chacun à A et à B. Glisse le coin d'une feuille dans chaque angle en M : épouse-t-il l'angle exactement ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "M se promène sur la droite y = 3. Arrête-le là où l'angle AMB est droit.",
+        figure: auSol({ mode: "cercle", promenade: 2 }, { depart: 0, objectif: { corps: "x", mode: "arreter", mesure: { cle: "droit", min: 1 } }, alt: "Le cercle de diamètre [AB] et la droite y = 3 ; M glisse sur la droite, relié à A et à B." }),
+        reussi: "Oui : en (4 ; 3) ou en (−4 ; 3), là où la droite coupe le cercle. OM = 5 : M est bien sur le cercle de diamètre [AB].",
+        rate: "Dans le cercle, l'angle est trop ouvert ; dehors, trop fermé. Cherche l'endroit où la droite traverse le cercle.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un triangle est rectangle, et son hypoténuse mesure 13 cm. Combien mesure la médiane issue de l'angle droit, en centimètres ?",
+        attendu: 6.5,
+        unite: "cm",
+        reussi: "Oui : 6,5 cm. Le cercle de diamètre l'hypoténuse passe par le sommet de l'angle droit : la médiane est un rayon, la moitié de 13.",
+        rate: "La médiane va du sommet de l'angle droit au milieu de l'hypoténuse, le centre du cercle. Ce sommet est sur le cercle.",
+        indices: {
+          "13": "13 cm, c'est toute l'hypoténuse, le diamètre. La médiane va du sommet de l'angle droit au centre du cercle : c'est un rayon.",
+          "26": "26 cm, c'est le double. La médiane est un rayon du cercle de diamètre l'hypoténuse : la moitié de 13, pas le double.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A, B et C sont sur un cercle de centre O, mais la corde [AB] ne passe pas par O. Le triangle ABC est-il rectangle en C ?",
+        figure: promenade(
+          { a: 200, b: 340, promeneurs: [{ place: 100, nom: "C" }], centre: true },
+          "Un cercle de centre O. La corde [AB] passe sous le centre, sans le toucher. Le point C, en haut du cercle, est relié à A et à B ; son angle porte un point d'interrogation.",
+        ),
+        reponses: [
+          { id: "a", texte: "Oui : ses trois sommets sont sur un cercle" },
+          { id: "b", texte: "Non : [AB] n'est pas un diamètre" },
+          { id: "c", texte: "Ça dépend de la place de C sur le cercle" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trois points d'un cercle font toujours un triangle, mais pas forcément rectangle : il faudrait qu'un côté soit un diamètre. [AB] ne passe pas par le centre O : l'angle en C n'est pas droit.",
+          b: "Oui. La règle demande qu'un côté soit un diamètre. [AB] ne passe pas par le centre O : ce n'est qu'une corde, et l'angle en C n'est pas droit.",
+          c: "Où que soit C sur le cercle, l'angle en C n'est droit que si [AB] est un diamètre. Ici, [AB] ne passe pas par O : l'angle en C n'est droit nulle part.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le triangle dans le demi-cercle", texte: "Si un côté d'un triangle est un diamètre de son cercle circonscrit, le triangle est rectangle au troisième sommet. Le cercle circonscrit passe par les trois sommets." },
+      { mot: "La réciproque", texte: "Réciproquement, le cercle de diamètre l'hypoténuse d'un triangle rectangle passe par le sommet de l'angle droit. Sur la droite y = 3, l'angle n'était droit que sur le cercle." },
+      { mot: "La médiane", texte: "La médiane issue de l'angle droit va de ce sommet au milieu de l'hypoténuse, le centre du cercle : elle vaut la moitié de l'hypoténuse. Pour AB = 10, OM = 5." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 11 (collège, 14 décembre 2026) : agrandir ou réduire, en gardant les angles
+  compas11: {
+    accroche: [
+      "Tu dessines un triangle et tu le passes à la photocopieuse, réglée sur 200 %.",
+      "Toutes les longueurs doublent : le côté de 5 cm en mesure 10.",
+      "Et les angles, que deviennent-ils ?",
+    ],
+    figure: photocopie(["?", "?", "?"], "Deux triangles de même forme. À gauche, ton dessin, une base de 5 cm ; à droite, sa photocopie à 200 %, une base de 10 cm. Leurs angles portent un point d'interrogation."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Ils doublent aussi" },
+        { id: "b", texte: "Ils ne changent pas" },
+        { id: "c", texte: "Ils changent tous, sauf l'angle droit" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Doublés, les trois angles feraient 360°, et plus un triangle. L'agrandissement allonge les côtés, mais garde leur écartement : 37°, 53° et 90° avant, les mêmes après.",
+        b: "Gagné. 37°, 53° et 90° sur ton dessin ; 37°, 53° et 90° sur la photocopie. Les côtés doublent tous ensemble et gardent leur écartement : même forme, en plus grand.",
+        c: "L'angle droit reste droit, et les deux autres gardent aussi leur mesure : 37° et 53°. Si un angle changeait, la photocopie n'aurait plus la même forme que ton dessin.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer les angles",
+        figure: photocopie(["37°", "53°", "90°"], "Les deux triangles, leurs angles mesurés : 37°, 53° et 90° sur l'un comme sur l'autre, de la même couleur."),
+        texte: "Au rapporteur : 37°, 53° et 90° sur ton dessin, les mêmes sur la photocopie. Les longueurs ont doublé, les angles sont restés. Deux figures de même forme, l'une agrandie ou réduite, sont dites semblables.",
+      },
+      {
+        bouton: "Comparer les longueurs",
+        figure: {
+          type: "tableau",
+          entetes: ["le côté", "ton dessin", "à 200 %", "à 50 %"],
+          lignes: [["[AB]", "5 cm", "10 cm", "2,5 cm"], ["[AC]", "4 cm", "8 cm", "2 cm"], ["[BC]", "3 cm", "6 cm", "1,5 cm"]],
+          alt: "Un tableau. [AB] : 5 cm, 10 cm à 200 %, 2,5 cm à 50 %. [AC] : 4 cm, 8 cm, 2 cm. [BC] : 3 cm, 6 cm, 1,5 cm.",
+        },
+        texte: "Chaque longueur est multipliée par le même nombre, le rapport : 2 à 200 %, 0,5 à 50 %. Les longueurs de la copie sont proportionnelles à celles du dessin. Plus grand que 1, c'est un agrandissement ; plus petit, une réduction.",
+      },
+      {
+        bouton: "Deux angles suffisent",
+        figure: THALES,
+        texte: "Coupe le triangle ABC par une droite parallèle à (BC). Le petit triangle AMN a l'angle A en commun avec ABC, et ses angles en M et en B sont égaux. Deux angles égaux suffisent : AMN est une réduction de ABC. C'est la configuration de Thalès.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, dessine un triangle dont les sommets sont sur des croisements. Recopie-le à côté en doublant chaque déplacement sur les carreaux. Décalque un angle du petit triangle sur du papier calque, et pose-le sur l'angle du grand : le recouvre-t-il ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un triangle a des côtés de 4 cm, 6 cm et 7 cm. On l'agrandit : le côté de 4 cm devient 10 cm. Combien mesure l'image du côté de 6 cm, en centimètres ?",
+        attendu: 15,
+        unite: "cm",
+        reussi: "Oui : le rapport est 10 ÷ 4 = 2,5, et 6 × 2,5 = 15 cm. Le côté de 7 cm devient 17,5 cm.",
+        rate: "Trouve d'abord le rapport : par combien a-t-on multiplié 4 pour obtenir 10 ? Puis multiplie 6 par ce nombre.",
+        indices: {
+          "12": "Tu as ajouté 6, comme 4 + 6 = 10. Mais un agrandissement multiplie : le rapport est 10 ÷ 4 = 2,5.",
+          "2.5": "2,5, c'est le rapport. Il reste à multiplier le côté de 6 cm par ce rapport.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche ce qu'un agrandissement de rapport 3 ne change pas.",
+        elements: [
+          { id: "a", texte: "Les angles" },
+          { id: "b", texte: "La forme de la figure" },
+          { id: "c", texte: "Deux côtés parallèles restent parallèles" },
+          { id: "d", texte: "Les longueurs des côtés" },
+          { id: "e", texte: "Le périmètre" },
+          { id: "f", texte: "L'aire" },
+        ],
+        bonnes: ["a", "b", "c"],
+        reussi: "Oui : les angles, la forme et le parallélisme restent. Les longueurs et le périmètre sont multipliés par 3, l'aire par 3 × 3 = 9.",
+        rate: "Un agrandissement multiplie toutes les longueurs par le même nombre. Cherche ce qui ne se mesure pas en centimètres.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On agrandit un carré de 2 cm de côté avec un rapport 3. Son aire est-elle multipliée par 3 ?",
+        reponses: [
+          { id: "a", texte: "Oui : tout est multiplié par 3" },
+          { id: "b", texte: "Non : par 9, la longueur et la largeur triplent" },
+          { id: "c", texte: "Non : par 6, deux côtés triplent" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les longueurs, oui : le côté passe de 2 à 6 cm. Mais l'aire passe de 2 × 2 = 4 cm² à 6 × 6 = 36 cm² : multipliée par 9. Une aire est une longueur fois une longueur, chacune triple.",
+          b: "Oui. Le côté passe de 2 à 6 cm, l'aire de 4 à 36 cm² : 3 × 3 = 9 fois plus. Le géant de l'île du plein le sait : ses os, des aires, ne suivent pas son poids.",
+          c: "Les deux côtés triplent, et l'aire est leur produit : 3 × 3 = 9, pas 3 + 3. Le carré de 2 cm (4 cm²) devient un carré de 6 cm (36 cm²).",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Agrandir, réduire", texte: "Multiplier toutes les longueurs par un même nombre, le rapport : plus grand que 1, on agrandit ; plus petit, on réduit." },
+      { mot: "Des figures semblables", texte: "Deux figures de même forme, l'une agrandie ou réduite : mêmes angles, longueurs proportionnelles." },
+      { mot: "Deux angles suffisent", texte: "Deux triangles qui ont deux angles égaux sont semblables : leurs côtés sont proportionnels, comme dans la configuration de Thalès." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
   compas12: {
     accroche: [
       "Le soleil est juste au-dessus d'un sol plat. Un poteau penché projette son ombre.",
@@ -958,6 +1796,430 @@ export const ETAPES = {
       { mot: "Le projeté orthogonal", texte: "Le projeté orthogonal du point A sur la droite d est le point H de d tel que (AH) est perpendiculaire à d." },
       { mot: "Le point le plus proche", texte: "Pour tout autre point M de d, le triangle AHM est rectangle en H : AM² = AH² + HM², donc AM est plus long que AH." },
       { mot: "La distance à une droite", texte: "La distance du point A à la droite d, c'est la longueur AH, mesurée sur la perpendiculaire, jamais en biais." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Ajoutée le 14 décembre 2026, au bout de l'île : les cas d'égalité des triangles (la 4e).
+  compas13: {
+    accroche: [
+      "Ton ami doit tracer exactement le même triangle que toi, mais il ne le voit pas.",
+      "Tu le lui dictes au téléphone : des longueurs, des angles.",
+      "Combien de mesures faut-il lui donner, et lesquelles ?",
+    ],
+    figure: auTelephone("À gauche, ton triangle ABC, posé sur son côté AB. À droite, le téléphone de ton ami, avec un point d'interrogation : il attend tes mesures, sans voir le triangle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Les six : les trois côtés et les trois angles" },
+        { id: "b", texte: "Trois, mais pas n'importe lesquelles" },
+        { id: "c", texte: "Trois, n'importe lesquelles" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les six marchent, mais c'est trop : trois mesures bien choisies fixent déjà tout le reste. Dicte seulement les trois côtés, et regarde : les angles viennent tout seuls.",
+        b: "Gagné. Trois mesures suffisent, si elles sont bien choisies : les trois côtés, ou un côté et les deux angles à ses bouts, ou deux côtés et l'angle entre eux. Trois angles, non. Regarde pourquoi.",
+        c: "Pas n'importe lesquelles : avec trois angles, ton ami trace un triangle de la bonne forme, mais grand comme il veut. Il faut au moins une longueur, et des mesures bien placées.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Dicter les trois côtés",
+        figure: troisCotes("Le côté AB de 6 cm. Un arc de 5 cm autour de A et un arc de 4 cm autour de B se croisent deux fois : au-dessus de AB, un triangle plein ; au-dessous, le même en pointillés, retourné."),
+        texte: "Tu dictes 6 cm, 5 cm et 4 cm. Ton ami trace [AB] de 6 cm, puis un arc de 5 cm autour de A et un arc de 4 cm autour de B. Les arcs se croisent deux fois : c'est le même triangle, retourné. Les angles, il ne les a pas choisis : ils sont venus tout seuls.",
+      },
+      {
+        bouton: "Dicter un ou deux angles",
+        figure: deuxDictees("À gauche, un côté de 6 cm et des angles de 50° et 60° à ses bouts : les demi-droites se croisent en un point. À droite, deux côtés de 5 cm et 4 cm, et l'angle de 70° entre eux."),
+        texte: "Un côté et les deux angles à ses bouts : de chaque bout, une demi-droite au rapporteur, et elles ne se croisent qu'en un point. Deux côtés et l'angle entre eux : on trace l'angle, on reporte les deux longueurs, on ferme. Chaque fois, un seul triangle.",
+      },
+      {
+        bouton: "Dicter trois angles",
+        figure: troisAngles("Deux triangles aux mêmes angles, 50°, 60° et 70°, coloriés pareil : un petit à gauche, un grand à droite."),
+        texte: "Tu dictes 50°, 60° et 70°. Ton ami peut tracer un triangle grand comme un timbre, ou comme un mur : même forme, pas même taille, et ils ne se superposent pas. Le troisième angle ne lui apprend d'ailleurs rien : 180 − 50 − 60 = 70.",
+      },
+    ],
+    aRefaire: "Trace au compas et à la règle un triangle de 6 cm, 5 cm et 4 cm. Dicte ces trois longueurs à quelqu'un, qui le trace sur une autre feuille sans voir le tien. Superposez les deux feuilles contre une vitre, en plein jour : les triangles se recouvrent, quitte à retourner une feuille.",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Au téléphone, quelles dictées permettent à ton ami de tracer un triangle, et un seul ? Coche-les.",
+        elements: [
+          { id: "a", texte: "7 cm, 5 cm et 4 cm" },
+          { id: "b", texte: "[AB] de 6 cm, 50° en A et 60° en B" },
+          { id: "c", texte: "Trois angles : 40°, 60° et 80°" },
+          { id: "d", texte: "AB = 5 cm, AC = 4 cm et 70° en A" },
+          { id: "e", texte: "3 cm, 4 cm et 8 cm" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui. Trois côtés ; un côté et les deux angles à ses bouts ; deux côtés et l'angle entre eux : un seul triangle. Trois angles laissent la taille libre, et 3 cm, 4 cm et 8 cm ne ferment pas : 3 + 4 est plus court que 8.",
+        rate: "Une dictée suffit quand ton ami n'a plus aucun choix, ni de forme ni de taille. Repense aux trois dictées qui marchent, et vérifie aussi que le triangle existe.",
+      },
+      {
+        type: "nombre",
+        consigne: "Tu dictes [AB] de 6 cm, un angle de 40° en A et un angle de 75° en C. Pour tracer au rapporteur, ton ami veut l'angle en B. Combien mesure-t-il ?",
+        attendu: 65,
+        unite: "°",
+        reussi: "Oui : 180 − 40 − 75 = 65°. Avec [AB] et ses deux angles, 40° en A et 65° en B, ton ami trace le triangle. Deux angles et un côté suffisent toujours : le troisième angle s'en déduit.",
+        rate: "Les trois angles d'un triangle font 180° : retire de 180 les deux angles dictés.",
+        indices: {
+          "115": "115, c'est la somme des deux angles dictés. Les trois angles d'un triangle font 180° : il reste 180 − 115.",
+          "140": "180 − 40 = 140 : il manque encore l'angle en C. 180 − 40 − 75.",
+          "105": "180 − 75 = 105 : il manque encore l'angle en A. 180 − 40 − 75.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu dictes : « AB = 6 cm, BC = 4 cm, et l'angle en A mesure 30° ». Trois mesures, dont un angle : ton ami tracera-t-il à coup sûr ton triangle ?",
+        figure: dicteePiegee("Le côté AB de 6 cm, et une demi-droite qui part de A en faisant un angle de 30° avec AB. Le point C est quelque part sur cette demi-droite, à 4 cm de B."),
+        reponses: [
+          { id: "a", texte: "Oui : trois mesures, dont un angle, c'est assez" },
+          { id: "b", texte: "Non : l'arc de 4 cm coupe la demi-droite deux fois" },
+          { id: "c", texte: "Non : seules trois longueurs fixent un triangle" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Trace-le : un arc de 4 cm autour de B coupe la demi-droite deux fois, à environ 2,6 cm et 7,8 cm de A. Deux triangles différents : l'angle dicté n'est pas entre les deux côtés dictés.",
+          b: "Oui. L'angle de 30° est en A, mais les côtés dictés se rejoignent en B : il n'est pas entre eux. L'arc de 4 cm autour de B coupe la demi-droite à environ 2,6 cm et 7,8 cm de A : deux triangles.",
+          c: "Trois longueurs suffisent, mais pas seulement : un côté et ses deux angles, ou deux côtés et l'angle entre eux, marchent aussi. Ici, l'angle n'est pas entre les deux côtés : deux triangles possibles.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Des triangles égaux", texte: "Deux triangles qui se superposent, quitte à retourner l'un : mêmes trois côtés, mêmes trois angles." },
+      { mot: "Les trois dictées qui suffisent", texte: "Les trois côtés ; un côté et les deux angles à ses bouts ; deux côtés et l'angle entre eux. Chacune ne laisse qu'un triangle." },
+      { mot: "Ce qui ne suffit pas", texte: "Trois angles : la forme, sans la taille. Deux côtés et un angle qui n'est pas entre eux : parfois deux triangles." },
+    ],
+  },
+
+  // ---- Étape 14 (5e, la nuit du 14 décembre 2026) : le parallélogramme -----------------------
+  compas14: {
+    accroche: [
+      "Deux crayons de longueurs différentes, croisés en leur milieu.",
+      "Un élastique tendu autour de leurs quatre bouts dessine un quadrilatère.",
+      "Si tu tournes l'un des crayons, que devient ce quadrilatère ?",
+    ],
+    figure: { type: "dessin", vue: [300, 190], alt: "Deux baguettes croisées en leur milieu O, une bleue et une rouge, et l'élastique tendu autour de leurs quatre bouts.", svg: baguettesCroisees(50) },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il reste toujours un parallélogramme" },
+        { id: "b", texte: "Il devient un trapèze dès qu'on tourne" },
+        { id: "c", texte: "Il peut devenir n'importe quel quadrilatère" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Les crayons sont les diagonales du quadrilatère, et elles se coupent toujours en leur milieu : c'est un parallélogramme, quel que soit l'angle. À angle droit, c'est même un losange.",
+        b: "Tourne autant que tu veux : les crayons se coupent toujours en leur milieu. Un quadrilatère dont les diagonales ont le même milieu est un parallélogramme, jamais un simple trapèze.",
+        c: "Pas n'importe lequel : les crayons, ses diagonales, se coupent toujours en leur milieu. Le quadrilatère change de forme, mais il reste un parallélogramme ; à angle droit, un losange.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tourner un crayon",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 6000,
+          images: CROISEMENTS.map(([angle]) => baguettesCroisees(angle)),
+          legendes: CROISEMENTS.map(([, texte]) => texte),
+          alt: "La baguette rouge tourne autour de O, de 25° à 155°. L'élastique dessine à chaque fois un parallélogramme ; à 90°, un losange.",
+        },
+        texte: "Les crayons sont les diagonales, et elles gardent le même milieu. À chaque angle, l'élastique dessine un parallélogramme : ses côtés opposés sont parallèles. À 90°, ses quatre côtés sont égaux : un losange. Avec deux crayons de même longueur, ce serait un rectangle.",
+      },
+      {
+        bouton: "Faire un demi-tour autour de O",
+        figure: { type: "dessin", vue: [300, 190], alt: "Le parallélogramme ABCD, son centre O, le triangle ABO en rouge et le triangle CDO en bleu ; une flèche courbe fait un demi-tour autour de O.", svg: baguettesCroisees(50, { noms: true, demiTour: true }) },
+        texte: "Un demi-tour autour de O envoie A sur C et B sur D : le parallélogramme retombe sur lui-même, O est son centre de symétrie. Le triangle rouge se pose sur le bleu : [AB] et [CD] ont la même longueur, comme [BC] et [DA].",
+      },
+      {
+        bouton: "Ranger les quadrilatères",
+        figure: {
+          type: "tableau",
+          entetes: ["Quadrilatère", "Côtés parallèles", "Diagonales"],
+          lignes: [["parallélogramme", "deux paires", "même milieu"], ["rectangle", "deux paires", "même milieu"], ["losange", "deux paires", "même milieu"], ["carré", "deux paires", "même milieu"], ["trapèze", "une paire", "pas le même"], ["cerf-volant", "aucune", "pas le même"]],
+          alt: "Un tableau : le parallélogramme, le rectangle, le losange et le carré ont deux paires de côtés parallèles et des diagonales de même milieu ; le trapèze et le cerf-volant non.",
+        },
+        texte: "Le rectangle, le losange et le carré sont des parallélogrammes particuliers. Le trapèze n'a qu'une paire de côtés parallèles, le cerf-volant aucune : leurs diagonales ne se coupent pas en leur milieu.",
+      },
+    ],
+    aRefaire: "Croise deux crayons de longueurs différentes en leur milieu, tiens-les serrés, et tends un élastique autour de leurs quatre bouts. Tourne un crayon : l'élastique dessine toujours un parallélogramme. Pour quel angle obtiens-tu un losange ? Et avec deux crayons de même longueur ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "ABCD est un parallélogramme : AB = 7 cm et BC = 4 cm. Quel est son périmètre ?",
+        attendu: 22,
+        unite: "cm",
+        reussi: "Oui : ses côtés opposés ont la même longueur, CD = AB = 7 cm et DA = BC = 4 cm. Le périmètre : 7 + 4 + 7 + 4 = 22 cm, ou 2 × (7 + 4).",
+        rate: "Un parallélogramme a quatre côtés, et ses côtés opposés ont la même longueur : CD = AB et DA = BC.",
+        indices: {
+          "11": "Tu as ajouté deux côtés seulement. Un parallélogramme en a quatre : deux de 7 cm, deux de 4 cm.",
+          "28": "4 × 7 : seuls [AB] et [CD] mesurent 7 cm ; [BC] et [DA], 4 cm.",
+          "16": "4 × 4 : seuls [BC] et [DA] mesurent 4 cm ; [AB] et [CD], 7 cm.",
+          "14": "Tu as compté [AB] et [CD]. Il manque [BC] et [DA], 4 cm chacun.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les quadrilatères qui sont toujours des parallélogrammes.",
+        elements: [
+          { id: "a", texte: "Un rectangle" },
+          { id: "b", texte: "Un trapèze" },
+          { id: "c", texte: "Un losange" },
+          { id: "d", texte: "Un cerf-volant" },
+          { id: "e", texte: "Un carré" },
+          { id: "f", texte: "Un quadrilatère dont les diagonales ont le même milieu" },
+        ],
+        bonnes: ["a", "c", "e", "f"],
+        reussi: "Oui : le rectangle, le losange et le carré ont leurs côtés opposés parallèles. Et des diagonales de même milieu suffisent : c'est la propriété des baguettes croisées. Le trapèze et le cerf-volant n'y arrivent pas.",
+        rate: "Cherche ceux dont les côtés opposés sont parallèles deux à deux, ou dont les diagonales se coupent en leur milieu.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un quadrilatère a deux côtés opposés de même longueur. Est-ce forcément un parallélogramme ?",
+        reponses: [
+          { id: "a", texte: "Oui : deux côtés opposés égaux suffisent" },
+          { id: "b", texte: "Non : un trapèze peut en avoir aussi" },
+          { id: "c", texte: "Oui, si ses diagonales ont la même longueur" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Non : un trapèze isocèle, comme un abat-jour vu de côté, a deux côtés opposés égaux, penchés l'un vers l'autre. Ses deux autres côtés sont parallèles mais de longueurs différentes : ce n'est pas un parallélogramme.",
+          b: "Oui. Un trapèze isocèle a deux côtés opposés de même longueur sans être un parallélogramme : ses diagonales ne se coupent pas en leur milieu. Il faut deux paires de côtés opposés égaux, ou des diagonales de même milieu.",
+          c: "Le trapèze isocèle a justement des diagonales de même longueur, et deux côtés opposés égaux : ce n'est pas un parallélogramme. Ce qui compte, c'est que les diagonales aient le même milieu, pas la même longueur.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le parallélogramme", texte: "Un quadrilatère dont les côtés opposés sont parallèles. Ses côtés opposés ont aussi la même longueur, et ses diagonales se coupent en leur milieu." },
+      { mot: "Le centre de symétrie", texte: "Le point où se coupent les diagonales. Un demi-tour autour de lui pose le parallélogramme exactement sur lui-même." },
+      { mot: "Les parallélogrammes particuliers", texte: "Le rectangle a un angle droit, le losange quatre côtés égaux, le carré les deux à la fois." },
+    ],
+  },
+
+  // ---- Étape 15 (5e) : les angles alternes-internes et correspondants -------------------------
+  compas15: {
+    accroche: [
+      "Une rue toute droite coupe deux avenues parallèles.",
+      "Au premier carrefour, l'angle entre la rue et l'avenue mesure 65°.",
+      "Au second carrefour, à la même place, combien mesure l'angle ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 190],
+      alt: "Deux avenues parallèles et une rue en biais qui les coupe. Au premier carrefour, l'angle de 65° est marqué ; au second, à la même place, un point d'interrogation.",
+      svg: parallelesEtSecante() + secteur(P1, 26, 0, PENTE, "rouge") + mot([P1[0] + 44, P1[1] - 6], "65°", "gras rouge") + secteur(P2, 26, 0, PENTE, "c") + mot([P2[0] + 44, P2[1] - 6], "?", "gras") + mot([50, HAUT - 10], "avenue", "petit doux") + mot([50, BAS - 10], "avenue", "petit doux") + mot([P1[0] + 30, 20], "rue", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "65° aussi" },
+        { id: "b", texte: "115°" },
+        { id: "c", texte: "On ne peut pas savoir sans mesurer" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Fais glisser l'avenue du haut le long de la rue jusqu'à celle du bas : elle reste parallèle, l'angle ne bouge pas. Deux angles à la même place à chaque carrefour sont correspondants : égaux.",
+        b: "115°, c'est l'angle voisin, de l'autre côté de la rue : 180 − 65. À la même place, l'angle est celui du premier carrefour, 65°, parce que les avenues sont parallèles.",
+        c: "Le parallélisme suffit : fais glisser l'avenue du haut le long de la rue jusqu'à celle du bas, elle s'y pose sans tourner. L'angle à la même place mesure donc 65°, sans rien mesurer.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire glisser le carrefour",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 5000,
+          images: [0, 1, 2, 3, 4].map(imageDuGlissement),
+          legendes: ["65° au premier carrefour", "on glisse la droite le long de la rue", "elle reste parallèle", "l'angle ne change pas", "au second carrefour : 65°"],
+          alt: "Une droite rouge, parallèle aux avenues, glisse le long de la rue du premier carrefour jusqu'au second, en emportant son angle de 65°.",
+        },
+        texte: "La droite rouge glisse le long de la rue sans tourner : elle reste parallèle aux avenues, et son angle avec la rue reste 65°. Au second carrefour, elle se pose sur l'avenue. Deux angles à la même place à chaque carrefour, en forme de F : des angles correspondants, égaux.",
+      },
+      {
+        bouton: "Faire un demi-tour entre les carrefours",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Les deux angles en Z, entre les avenues, de part et d'autre de la rue, en rouge ; une flèche courbe fait un demi-tour autour du milieu M des deux carrefours.",
+          svg: parallelesEtSecante() + secteur(P1, 26, 180, 180 + PENTE, "rouge") + secteur(P2, 26, 0, PENTE, "rouge") + point([dixieme((P1[0] + P2[0]) / 2), (HAUT + BAS) / 2]) + mot([dixieme((P1[0] + P2[0]) / 2) + 18, (HAUT + BAS) / 2 + 5], "M", "gras") + `<path class="t t-accent epais" d="M${P1[0] - 60} ${HAUT}L${P1[0]} ${HAUT}L${P2[0]} ${BAS}L${P2[0] + 60} ${BAS}"/>`,
+        },
+        texte: "Un demi-tour autour de M, le milieu entre les deux carrefours, envoie chaque avenue sur l'autre et la rue sur elle-même. L'angle rouge du haut tombe sur celui du bas. Entre les avenues, de part et d'autre de la rue, en forme de Z : des angles alternes-internes, égaux.",
+      },
+      {
+        bouton: "Prouver les 180°",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Un triangle ABC, ses angles en rouge, bleu et vert. Par C passe la parallèle à (AB) : en C, un angle rouge et un angle bleu, alternes-internes avec ceux de A et de B, entourent le vert.",
+          svg: (() => {
+            const A = [70, 170], C = vers(A, (160 * sin(50)) / sin(60), 70);
+            return triangle(70, 50, { ax: 70, bx: 230, y: 170, rayon: 24, noms: ["A", "B", "C"] }) + trait([C[0] - 110, C[1]], [C[0] + 110, C[1]], "t t-accent epais") + secteur(C, 24, 180, 250, "rouge") + secteur(C, 24, 310, 360, "bleu");
+          })(),
+        },
+        texte: "Trace par C la parallèle à (AB). L'angle rouge en C et l'angle en A sont alternes-internes : égaux. Pareil pour les bleus, avec B. En C, rouge, vert et bleu forment un angle plat, 180° : les trois angles du triangle aussi.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, les lignes sont parallèles. Trace à la règle une droite en biais qui en coupe plusieurs, puis mesure au rapporteur l'angle qu'elle fait avec chaque ligne, toujours du même côté : tous pareils. Puis les angles en Z : pareils aussi.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Deux droites parallèles sont coupées par une sécante. Un des angles aigus mesure 72°. Combien mesure chacun des angles obtus ?",
+        attendu: 108,
+        unite: "°",
+        reussi: "Oui : 180 − 72 = 108°. Les quatre angles aigus mesurent 72°, les quatre obtus 108°, et chaque obtus forme un angle plat avec son voisin aigu.",
+        rate: "Un angle obtus est le voisin d'un angle aigu sur la même droite : à eux deux, ils forment un angle plat, 180°.",
+        indices: {
+          "72": "Les angles aigus sont tous égaux, à 72°. Un angle obtus est le voisin d'un aigu sur une même droite : à eux deux, un angle plat.",
+          "288": "360 − 72 : mais deux angles voisins sur une droite forment un angle plat, 180°, pas un tour complet.",
+          "18": "90 − 72 : deux voisins sur une droite ne font pas un angle droit, mais un angle plat, 180°.",
+          "36": "Tu as pris la moitié de 72. Un angle obtus et son voisin aigu forment un angle plat : 180 − 72.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Deux droites parallèles sont coupées par une sécante. Coche les phrases toujours vraies.",
+        elements: [
+          { id: "a", texte: "Deux angles alternes-internes sont égaux" },
+          { id: "b", texte: "Deux angles correspondants sont égaux" },
+          { id: "c", texte: "Deux angles alternes-internes font 90°" },
+          { id: "d", texte: "Deux angles voisins sur la même droite font 180° à eux deux" },
+          { id: "e", texte: "Les huit angles sont égaux" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui : alternes-internes égaux, correspondants égaux, et deux voisins sur une droite forment un angle plat. Les huit angles ne sont égaux, à 90°, que si la sécante est perpendiculaire.",
+        rate: "Pense au Z et au F : les angles qui s'y répondent sont égaux. Et deux voisins sur une même droite forment un angle plat.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une sécante coupe deux droites. Deux angles alternes-internes mesurent 70° et 71°. Ces droites sont-elles parallèles ?",
+        reponses: [
+          { id: "a", texte: "Oui, presque : 1° de différence ne compte pas" },
+          { id: "b", texte: "Non : prolongées, elles finissent par se couper" },
+          { id: "c", texte: "On ne peut rien dire sans les prolonger" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "En géométrie, presque ne suffit pas : des angles alternes-internes de 70° et de 71° ne sont pas égaux, donc les droites ne sont pas parallèles. Prolongées, elles se croisent, peut-être loin de la feuille, mais elles se croisent.",
+          b: "Oui. Des droites sont parallèles exactement quand leurs angles alternes-internes sont égaux. À 70° et 71°, ils ne le sont pas : en prolongeant les droites assez loin, on finit par trouver leur point commun.",
+          c: "Les angles suffisent, sans rien prolonger : des droites sont parallèles exactement quand leurs angles alternes-internes sont égaux. 70° et 71° ne le sont pas : les droites se coupent quelque part.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La sécante", texte: "Une droite qui en coupe deux autres. Elle fait quatre angles à chaque carrefour, huit en tout." },
+      { mot: "Alternes-internes", texte: "Deux angles entre les deux droites, de part et d'autre de la sécante : ils dessinent un Z. Égaux si les droites sont parallèles, et seulement dans ce cas." },
+      { mot: "Correspondants", texte: "Deux angles à la même place à chaque carrefour : ils dessinent un F. Égaux si les droites sont parallèles, et seulement dans ce cas." },
+    ],
+  },
+
+  // ---- Étape 16 (5e) : les hauteurs d'un triangle ---------------------------------------------
+  compas16: {
+    accroche: [
+      "Un triangle de carton : pour son aire, base × hauteur ÷ 2.",
+      "Mais il a trois côtés : trois bases possibles, chacune avec sa hauteur.",
+      "Les trois calculs donnent-ils la même aire ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 190],
+      alt: "Un triangle ABC dont les trois côtés sont en couleur : rouge, bleu et vert. Chacun peut servir de base.",
+      svg: poly([TA, TB, TC], "c") + trait(TA, TB, "t t-rouge epais") + trait(TB, TC, "t t-bleu epais") + trait(TC, TA, "t t-vert epais") + nomsDuTriangle() + mot([150, 184], "trois côtés, trois bases", "petit doux"),
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, toujours la même aire" },
+        { id: "b", texte: "Non : la plus grande base donne la plus grande aire" },
+        { id: "c", texte: "Seulement si le triangle est équilatéral" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. L'aire du carton ne dépend pas de la façon de la calculer. Une grande base va avec une petite hauteur, une petite base avec une grande : base × hauteur ÷ 2 donne toujours le même nombre.",
+        b: "La plus grande base a la plus petite hauteur : les deux se compensent exactement. Le carton ne change pas selon le côté que tu poses en bas : son aire non plus.",
+        c: "Pour tous les triangles : l'aire est celle du carton, quel que soit le côté qu'on appelle la base. Une base plus longue va avec une hauteur plus courte, et base × hauteur ÷ 2 ne bouge pas.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer une hauteur",
+        figure: {
+          type: "dessin",
+          vue: [300, 190],
+          alt: "Le triangle ABC. Du sommet C, un trait rouge tombe à angle droit sur le côté [AB] : la hauteur issue de C. [AB] est sa base.",
+          svg: imageDesHauteurs(1) + mot([PIED_C[0] - 36, 112], "hauteur", "petit rouge") + mot([100, 182], "base", "petit"),
+        },
+        texte: "La hauteur issue de C part du sommet C et tombe d'aplomb sur le côté d'en face, [AB] : elle le coupe à angle droit. Avec [AB] pour base, l'aire du triangle est AB × cette hauteur ÷ 2, la moitié du rectangle qui l'entoure.",
+      },
+      {
+        bouton: "Tracer les trois hauteurs",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 4500,
+          images: [1, 2, 3].map(imageDesHauteurs),
+          legendes: ["la hauteur issue de C", "puis celle issue de A", "la troisième passe par H"],
+          alt: "Les hauteurs du triangle ABC apparaissent une à une : celle issue de C, puis celle issue de A, puis celle issue de B, qui passe par leur point commun H.",
+        },
+        texte: "Chaque sommet a sa hauteur, qui tombe à angle droit sur le côté d'en face. Les trois se croisent en un même point, H, l'orthocentre du triangle. Ici, le triangle a trois angles aigus : H est à l'intérieur.",
+      },
+      {
+        bouton: "Changer de base",
+        figure: {
+          type: "tableau",
+          entetes: ["Base", "Hauteur", "Base × hauteur ÷ 2"],
+          lignes: [["10 cm", "4,8 cm", "24 cm²"], ["8 cm", "6 cm", "24 cm²"], ["6 cm", "8 cm", "24 cm²"]],
+          alt: "Un tableau pour un triangle de côtés 6, 8 et 10 cm : base 10 cm et hauteur 4,8 cm, base 8 cm et hauteur 6 cm, base 6 cm et hauteur 8 cm ; à chaque fois, 24 cm².",
+        },
+        texte: "Un triangle de côtés 6 cm, 8 cm et 10 cm. Pour chaque côté pris comme base, la hauteur change, mais base × hauteur ÷ 2 donne toujours 24 cm². L'aire ne dépend pas du côté qu'on choisit.",
+      },
+    ],
+    aRefaire: "Avec un adulte pour les ciseaux, découpe un triangle dans du carton fin. Trace ses trois hauteurs à l'équerre : pose l'angle droit sur un côté et fais glisser jusqu'au sommet d'en face. Se croisent-elles en un point ? Mesure chaque côté et sa hauteur à la règle : les trois aires sont-elles égales ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Un triangle a un côté de 12 cm, et la hauteur qui tombe sur ce côté mesure 5 cm. Quelle est son aire ?",
+        attendu: 30,
+        unite: "cm²",
+        reussi: "Oui : 12 × 5 ÷ 2 = 30 cm², la moitié du rectangle de 12 cm sur 5 cm qui l'entoure.",
+        rate: "L'aire d'un triangle, c'est base × hauteur ÷ 2 : la moitié d'un rectangle de mêmes base et hauteur.",
+        indices: {
+          "60": "Tu as oublié de diviser par 2 : un triangle, c'est la moitié d'un rectangle de mêmes base et hauteur.",
+          "17": "Tu as ajouté. L'aire, c'est base × hauteur ÷ 2.",
+          "8.5": "Tu as fait (12 + 5) ÷ 2. L'aire multiplie la base par la hauteur, puis divise par 2.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les phrases vraies sur les hauteurs d'un triangle.",
+        elements: [
+          { id: "a", texte: "Une hauteur passe par un sommet" },
+          { id: "b", texte: "Une hauteur coupe le côté opposé, ou son prolongement, à angle droit" },
+          { id: "c", texte: "Une hauteur passe par le milieu du côté opposé" },
+          { id: "d", texte: "Les trois hauteurs se croisent en un même point" },
+          { id: "e", texte: "Les hauteurs sont toujours à l'intérieur du triangle" },
+        ],
+        bonnes: ["a", "b", "d"],
+        reussi: "Oui. Une hauteur part d'un sommet et tombe d'aplomb sur le côté d'en face, ou sur son prolongement ; les trois se croisent en un point. La droite qui coupe un côté en son milieu, à angle droit, c'est la médiatrice.",
+        rate: "Une hauteur part d'un sommet, à angle droit avec le côté d'en face. Le milieu du côté, c'est l'affaire de la médiatrice.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans un triangle qui a un angle obtus, où se croisent ses trois hauteurs ?",
+        reponses: [
+          { id: "a", texte: "À l'intérieur du triangle, comme toujours" },
+          { id: "b", texte: "À l'extérieur du triangle" },
+          { id: "c", texte: "Nulle part : elles ne se croisent pas" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Pas toujours. Dans un triangle obtus, deux hauteurs tombent sur le prolongement d'un côté, hors du triangle : les trois droites se croisent dehors, au-delà du sommet de l'angle obtus.",
+          b: "Oui. Dans un triangle obtus, deux hauteurs tombent sur le prolongement d'un côté. Les trois droites se croisent quand même en un point, mais hors du triangle. Dans un triangle rectangle, c'est le sommet de l'angle droit.",
+          c: "Elles se croisent toujours, toutes les trois au même point. Dans un triangle obtus, ce point est hors du triangle : il faut prolonger les hauteurs pour le trouver.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La hauteur", texte: "La droite qui passe par un sommet et coupe le côté opposé, ou son prolongement, à angle droit. Sa longueur, du sommet au côté, sert à calculer l'aire." },
+      { mot: "L'orthocentre", texte: "Le point où se croisent les trois hauteurs d'un triangle : dedans si le triangle a trois angles aigus, dehors s'il a un angle obtus." },
+      { mot: "Hauteur ou médiatrice ?", texte: "La hauteur part d'un sommet ; la médiatrice d'un côté passe par son milieu. Toutes les deux coupent le côté à angle droit." },
     ],
   },
 };

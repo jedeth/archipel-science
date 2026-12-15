@@ -14,6 +14,8 @@ export const RESUMES = {
   // Étape 10, « La petite balle qui s'envole » (collège, dans un atelier)
   pousser10: "Pose une balle de ping-pong sur un gros ballon et lâche les deux ensemble. Au rebond, la petite balle s'envole bien plus haut que l'endroit d'où tu l'as lâchée. Qui lui a donné cet élan en plus ?",
   pousser1: "Tu lances un palet avec le même élan : il s'arrête vite sur un tapis, va plus loin sur un parquet, encore bien plus loin sur la glace. Et sur un sol où plus rien ne le retiendrait, que ferait-il ?",
+  // Étape 12, « Sans toucher » (collège, la nuit du 14 décembre 2026 : la 5e)
+  pousser12: "Un aimant passé sous une table fait avancer un trombone posé dessus. Le bois les sépare : l'aimant ne touche pas le trombone. Comment peut-il agir sur lui ? Et quelles autres actions se passent de contact ?",
   pousser7: "Sur une balançoire à bascule, un adulte de 90 kg est assis tout près du pivot. Toi, tu pèses 30 kg. En t'asseyant de l'autre côté, peux-tu le soulever ?",
 };
 
@@ -34,4 +36,6 @@ export const PICTOS = {
   pousser1: '<path class="t" d="M2 19.5h20"/><rect class="p" x="10" y="12" width="11" height="6" rx="2.5"/><path class="t" d="M2.5 13h5M4 16.5h3.5"/>',
   // La bascule sur son pivot : une grosse charge près du pivot, une petite au bout.
   pousser7: '<path class="t" d="M2 20.5h20"/><path class="e" d="M12 13L8.5 20h7Z"/><path class="t" d="M2.5 15.5L21.5 9.5"/><rect class="p" x="5.5" y="8.2" width="5" height="5" rx="1" transform="rotate(-17.5 8 10.7)"/><circle class="c" cx="19.5" cy="7.6" r="2.3"/>',
+  // Une table, un trombone dessus, un aimant dessous.
+  pousser12: '<path class="t" d="M2 11h20M5 11v10M19 11v10"/><path class="e" d="M9 6h6M9 8.5h5"/><rect class="p" x="8" y="14" width="8" height="4" rx="1"/>',
 };

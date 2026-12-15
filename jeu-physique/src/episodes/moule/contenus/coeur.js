@@ -7,7 +7,10 @@
   § 3 septies, src/ateliers/mondes/matiere.js) :
     coeur1 « La plaque dans le tiroir » : la découverte de la radioactivité (Becquerel, 1896) ;
     coeur3 « Poussières d'étoiles »     : où les atomes ont été fabriqués (le cœur d'une étoile).
-  Les étapes 4 à 10 sont du lycée : pas de fiche.
+  Les étapes 4 à 10 sont du lycée : pas de fiche, sauf deux de la seconde (14 décembre 2026), dans
+  le même atelier, avec deux modes neufs (fission et fusion) :
+    coeur9  « Casser les gros »   : l'équation d'une fission, la réaction en chaîne ;
+    coeur10 « Coller les petits » : la fusion de l'hydrogène, au cœur du Soleil.
 
   Le fil de l'étape : un jeu de dés où, à chaque tour, la moitié de ce qui reste s'en va.
   Personne ne peut dire quand un dé sortira, mais on sait prévoir ce que fait le tas entier.
@@ -48,6 +51,13 @@ const JOURS = { id: "j", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom
 const SELS = { cle: "sel", nom: "Le sel" };
 const LUMIERES = { cle: "lumiere", nom: "La plaque" };
 const ETOILES = { cle: "etoile", nom: "L'étoile" };
+// La seconde (coeur9, coeur10) : les générations d'une réaction en chaîne, la chaleur au cœur d'une
+// étoile ; la relance (combien de fissions chaque fission relance), la pression.
+const GENERATIONS = { id: "g", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "les générations" };
+const CHALEUR = { id: "t", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "la chaleur" };
+const RELANCE = { cle: "relance", nom: "Chaque fission relance" };
+const RELANCE_DEUX_D_ABORD = { ...RELANCE, valeurs: [{ nom: "deux", valeur: 2 }, { nom: "une sur deux", valeur: 0.5 }, { nom: "une", valeur: 1 }] };
+const PRESSION = { cle: "serre", nom: "La pression" };
 // De la supernova à la Terre (coeur3) : une étoile qui explose, un nuage de poussière, le Soleil et la Terre.
 const POUSSIERES = {
   type: "dessin",
@@ -345,6 +355,187 @@ export const ETAPES = {
       { mot: "La fusion", texte: "Au cœur des étoiles, des petits noyaux se collent en plus gros : l'hydrogène en hélium, l'hélium en carbone… jusqu'au fer pour les plus grosses." },
       { mot: "La supernova", texte: "Une étoile géante dont le cœur de fer s'effondre explose, et disperse dans l'espace les atomes qu'elle a fabriqués." },
       { mot: "Poussières d'étoiles", texte: "L'hydrogène et l'hélium datent des premières minutes de l'univers. Tous les autres atomes de ton corps ont été fabriqués dans des étoiles mortes avant le Soleil." },
+    ],
+  },
+
+  // ---- Étape 9 (seconde) : la fission --------------------------------------------------------
+  coeur9: {
+    accroche: [
+      "Un neutron frappe un noyau d'uranium 235. Le noyau se casse en deux morceaux moyens, du xénon et du strontium, et lâche deux neutrons.",
+      "Les morceaux s'écartent à toute vitesse : la fission libère de l'énergie.",
+      "D'où vient cette énergie ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 150],
+      alt: "Un petit neutron gris arrive sur un gros noyau d'uranium. Après, deux noyaux moyens, le xénon et le strontium, et deux neutrons s'écartent.",
+      svg: '<circle class="gris" cx="24" cy="75" r="6"/><path class="t" d="M34 75H52"/><circle class="jaune" cx="86" cy="75" r="30"/><text class="gras" x="86" y="80" text-anchor="middle">²³⁵U</text>'
+        + '<path class="t epais" d="M128 75H170"/><path class="e" d="M180 75l-12-6v12z"/>'
+        + '<circle class="bleu" cx="226" cy="52" r="22"/><text class="gras" x="226" y="57" text-anchor="middle">Xe</text><circle class="vert" cx="250" cy="106" r="19"/><text class="gras" x="250" y="111" text-anchor="middle">Sr</text>'
+        + '<circle class="gris" cx="290" cy="40" r="6"/><circle class="gris" cx="298" cy="84" r="6"/><path class="t fin" d="M248 44l30-4M268 90l18-4"/>',
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Du neutron, lancé très vite, qui casse le noyau" },
+        { id: "b", texte: "De la masse : les morceaux pèsent un peu moins" },
+        { id: "c", texte: "De la chaleur que l'uranium avait gardée" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Le neutron donne le signal, pas l'énergie : il est bien plus léger que les morceaux, et en centrale on le ralentit exprès. Pesés, les morceaux et les deux neutrons font un peu moins que le noyau et son neutron : la masse perdue devient énergie.",
+        b: "Gagné. Pesés, les morceaux et les deux neutrons font un peu moins que le noyau d'uranium et son neutron : environ 0,08 % de moins. Cette masse perdue devient énergie, celle des morceaux qui s'écartent.",
+        c: "L'uranium n'est pas chaud avant : c'est la fission qui le chauffe. L'énergie vient de la masse : les morceaux et les neutrons pèsent un peu moins que le noyau et son neutron, et la masse perdue devient énergie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter de chaque côté",
+        figure: { type: "tableau", entetes: ["", "avant", "après"], lignes: [["les noyaux", "²³⁵U + n", "¹⁴⁰Xe + ⁹⁴Sr + 2 n"], ["les nucléons", "235 + 1 = 236", "140 + 94 + 2 = 236"], ["les protons", "92 + 0 = 92", "54 + 38 + 0 = 92"]], alt: "Un tableau. Avant : uranium 235 et un neutron, 236 nucléons, 92 protons. Après : xénon 140, strontium 94 et deux neutrons, 236 nucléons, 92 protons." },
+        texte: "²³⁵U + n donne ¹⁴⁰Xe + ⁹⁴Sr + 2 n. De chaque côté, 236 nucléons et 92 protons : l'uranium en a 92, le xénon 54, le strontium 38, et un neutron n'a pas de charge. Une équation nucléaire s'équilibre ainsi, nucléons et charges.",
+      },
+      {
+        bouton: "Peser avant et après",
+        figure: null,
+        texte: "Pesés à part, les morceaux et les deux neutrons font environ 0,08 % de moins que le noyau d'uranium et son neutron. Aucun nucléon ne manque, et pourtant la masse a baissé : la masse perdue est devenue énergie.",
+      },
+      {
+        bouton: "Lancer la réaction en chaîne",
+        figure: paillasse({ matiere: { mode: "fission" }, curseur: GENERATIONS, reglages: [RELANCE], alt: "Une fission en haut ; en bas, une barre par génération de fissions, et un réglage : chaque fission en relance une, deux, ou une sur deux." }),
+        texte: "Les neutrons libérés peuvent casser d'autres noyaux. Si chaque fission en relance deux, elles doublent à chaque génération : ça s'emballe. Une sur deux : ça s'éteint. En centrale, une fission en déclenche en moyenne une autre : la réaction reste stable.",
+      },
+    ],
+    aRefaire: "Avec des dominos : dresse-les en arbre, chacun placé pour en faire tomber deux, puis en une seule file, chacun n'en faisant tomber qu'un. Fais tomber le premier. Dans l'arbre, combien en tombe-t-il à chaque rang ? Et dans la file ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Règle la relance pour que la réaction ne s'emballe ni ne s'éteigne, puis avance jusqu'à la huitième génération.",
+        figure: paillasse({
+          matiere: { mode: "fission" }, curseur: GENERATIONS, reglages: [RELANCE_DEUX_D_ABORD],
+          objectif: { corps: "g", mode: "arreter", reglages: { relance: 1 }, mesure: { cle: "total", min: 9000, max: 9000 } },
+          alt: "Les barres des générations et le réglage de la relance ; l'atelier s'ouvre sur « deux ».",
+        }),
+        reussi: "Oui : 1 000 fissions à chaque génération, 9 000 en tout au bout de huit. Avec deux, il y en aurait 256 000 à la huitième ; avec une sur deux, 4 seulement.",
+        rate: "Choisis la relance où chaque fission en déclenche exactement une autre, puis pousse les générations jusqu'au bout.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une autre fission de l'uranium 235 : ²³⁵U + n donne ¹⁴¹Ba + ⁹²Kr + des neutrons. Combien de neutrons ?",
+        attendu: 3,
+        unite: "neutrons",
+        reussi: "Oui : avant, 235 + 1 = 236 nucléons ; après, 141 + 92 = 233, plus 3 neutrons. Et les protons : 56 pour le baryum, 36 pour le krypton, 92 en tout, comme l'uranium.",
+        rate: "Compte les nucléons de chaque côté : avant, l'uranium et le neutron qui frappe ; après, les deux morceaux et les neutrons.",
+        indices: {
+          "2": "Tu as oublié le neutron qui frappe : avant, il y a 235 + 1 = 236 nucléons.",
+          "236": "236, c'est le total de chaque côté. Les morceaux en prennent 141 + 92 = 233 : combien en reste-t-il ?",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une fission libère 2 ou 3 neutrons. Un élève en conclut : « chaque fission en déclenche donc deux ou trois autres : une centrale s'emballe forcément. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "Il a raison : la réaction double à chaque fois" },
+          { id: "b", texte: "Il oublie les neutrons qui ne cassent rien" },
+          { id: "c", texte: "Il a tort : un neutron libéré ne casse jamais rien" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Libérer deux neutrons ne veut pas dire relancer deux fissions : beaucoup se perdent ou sont avalés. En centrale, on règle tout pour qu'il en reste, en moyenne, un seul utile par fission : la réaction reste stable.",
+          b: "Oui. Les neutrons libérés ne cassent pas tous un noyau : certains s'échappent, d'autres sont avalés. En centrale, on règle tout pour qu'une fission en déclenche en moyenne une autre, ni plus ni moins.",
+          c: "Si : c'est ce qui entretient la réaction. Mais pas tous : certains s'échappent, d'autres sont avalés. En centrale, on règle tout pour qu'une fission en déclenche en moyenne une autre.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fission", texte: "Un gros noyau, frappé par un neutron, se casse en deux noyaux moyens et libère 2 ou 3 neutrons, et de l'énergie." },
+      { mot: "Une équation nucléaire", texte: "De chaque côté, autant de nucléons et autant de protons : 236 et 92 pour la fission de l'uranium 235." },
+      { mot: "La masse perdue", texte: "Les morceaux pèsent un peu moins que le noyau de départ : la masse perdue devient énergie. En centrale, une fission en déclenche en moyenne une autre." },
+    ],
+  },
+
+  // ---- Étape 10 (seconde) : la fusion --------------------------------------------------------
+  coeur10: {
+    accroche: [
+      "Au cœur du Soleil, des noyaux d'hydrogène foncent les uns vers les autres. Ils portent tous la même charge, +.",
+      "Deux charges + se repoussent, et d'autant plus fort qu'elles sont proches.",
+      "Que faut-il pour qu'ils se collent malgré tout ?",
+    ],
+    figure: paillasse({ matiere: { mode: "fusion" }, curseur: CHALEUR, alt: "Le cœur d'une étoile. Deux noyaux d'hydrogène chargés + foncent l'un vers l'autre et rebroussent chemin. En bas, une glissière règle la température, de 1 à 30 millions de degrés." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Rien : à force de foncer, ils finissent par se toucher" },
+        { id: "b", texte: "Un neutron qui les frappe, comme pour l'uranium" },
+        { id: "c", texte: "Une chaleur énorme et une pression énorme" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Plus ils s'approchent, plus ils se repoussent : à froid, ils rebroussent chemin bien avant de se toucher. Il faut qu'ils foncent très vite, donc une chaleur énorme, et qu'ils soient serrés, donc une pression énorme.",
+        b: "Le neutron, c'est pour casser un gros noyau : la fission. Ici, on veut coller deux petits noyaux qui se repoussent. Il faut qu'ils foncent assez vite pour se toucher : une chaleur et une pression énormes.",
+        c: "Gagné. La chaleur les fait foncer assez vite pour vaincre leur répulsion ; la pression les serre assez pour qu'ils se rencontrent. Au cœur du Soleil, 15 millions de degrés : ils se collent.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Chauffer le cœur de l'étoile",
+        figure: paillasse({ matiere: { mode: "fusion" }, curseur: CHALEUR, alt: "Le cœur de l'étoile ; la glissière de la température. Plus il fait chaud, plus les deux noyaux s'approchent avant de rebrousser chemin, jusqu'à se coller dans un éclair." }),
+        texte: "Plus il fait chaud, plus les noyaux foncent, et plus ils s'approchent avant de rebrousser chemin. À 15 millions de degrés, sous la pression du cœur du Soleil, ils se touchent et se collent : c'est la fusion. Deux petits noyaux en font un plus gros.",
+      },
+      {
+        bouton: "Relâcher la pression",
+        figure: paillasse({ matiere: { mode: "fusion" }, curseur: { ...CHALEUR, x: 197 }, reglages: [PRESSION], alt: "Le cœur de l'étoile à 20 millions de degrés, avec un réglage de la pression : énorme, ou faible. Sous une pression faible, les deux noyaux passent l'un à côté de l'autre." }),
+        texte: "À 20 millions de degrés, mais sous une pression faible, les noyaux sont trop peu serrés : ils se ratent. Il faut les deux : la chaleur, pour qu'ils foncent assez vite ; la pression, pour qu'ils se rencontrent.",
+      },
+      {
+        bouton: "Écrire la fusion du Soleil",
+        figure: { type: "tableau", entetes: ["", "avant", "après"], lignes: [["les noyaux", "4 ¹₁H", "⁴₂He + 2 ⁰₁e"], ["les nucléons", "4 × 1 = 4", "4 + 2 × 0 = 4"], ["les charges", "4 × 1 = 4", "2 + 2 × 1 = 4"]], alt: "Un tableau. Avant : quatre noyaux d'hydrogène, 4 nucléons, 4 charges. Après : un noyau d'hélium et deux positons, 4 nucléons, 4 charges." },
+        texte: "En plusieurs étapes, quatre noyaux d'hydrogène deviennent un noyau d'hélium et deux positons, des électrons de charge +. De chaque côté, 4 nucléons et 4 charges. Et l'hélium pèse 0,7 % de moins que les quatre hydrogènes : cette masse part en lumière.",
+      },
+    ],
+    aRefaire: "Prends deux aimants de frigo et approche-les par la face qui repousse. Plus tu les rapproches, plus il faut pousser fort. Les noyaux d'hydrogène, tous chargés +, se repoussent ainsi : il faut l'énorme chaleur du Soleil pour les coller.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Sous la pression énorme du cœur du Soleil, trouve la plus petite température qui fait coller les deux noyaux.",
+        figure: paillasse({
+          matiere: { mode: "fusion" }, curseur: CHALEUR,
+          objectif: { corps: "t", mode: "arreter", mesure: { cle: "temperature", min: 15, max: 15 } },
+          alt: "Le cœur de l'étoile, sous une pression énorme ; la glissière de la température part de 1 million de degrés.",
+        }),
+        reussi: "Oui : 15 millions de degrés. En dessous, ils rebroussent chemin avant de se toucher. C'est la température au cœur du Soleil.",
+        rate: "Monte la température million par million, et regarde les noyaux : le premier éclair dit la bonne.",
+      },
+      {
+        type: "nombre",
+        consigne: "Chaque seconde, le Soleil change 600 millions de tonnes d'hydrogène en hélium, qui pèse 0,7 % de moins. Combien de millions de tonnes partent en lumière chaque seconde ?",
+        attendu: 4.2,
+        unite: "millions de t",
+        reussi: "Oui : 600 × 0,007 = 4,2 millions de tonnes, chaque seconde. Il en reste 595,8 millions de tonnes en hélium.",
+        rate: "0,7 % de 600 millions de tonnes : 600 × 0,7 ÷ 100.",
+        indices: {
+          "42": "Tu as pris 7 %. C'est 0,7 % : 600 × 0,007.",
+          "0.42": "Une virgule de trop : 0,7 % de 600, c'est 600 × 0,007.",
+          "595.8": "595,8 millions de tonnes, c'est ce qui reste en hélium. On demande ce qui manque à l'arrivée.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève écrit la fusion du Soleil ainsi : 4 ¹₁H donnent ⁴₂He, rien d'autre. Les nucléons y sont, 4 de chaque côté. Est-ce juste ?",
+        reponses: [
+          { id: "a", texte: "Oui : les nucléons sont équilibrés, ça suffit" },
+          { id: "b", texte: "Non : il manque deux nucléons à droite" },
+          { id: "c", texte: "Non : il manque deux charges +, deux positons" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Il faut aussi les charges. À gauche, 4 noyaux d'hydrogène : 4 charges +. À droite, l'hélium n'en porte que 2. Les deux qui manquent partent avec deux positons : 4 ¹₁H donnent ⁴₂He + 2 ⁰₁e.",
+          b: "Les nucléons y sont : 4 à gauche, 4 dans l'hélium. Ce sont les charges qui manquent : 4 à gauche, 2 dans l'hélium. Les deux autres partent avec deux positons, ⁰₁e.",
+          c: "Oui. 4 charges à gauche, 2 dans l'hélium : il manque deux charges +, emportées par deux positons, qui ne comptent pour rien dans les nucléons. 4 ¹₁H donnent ⁴₂He + 2 ⁰₁e.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fusion", texte: "Deux petits noyaux se collent en un plus gros. Chargés +, ils se repoussent : il faut une chaleur et une pression énormes, comme au cœur du Soleil." },
+      { mot: "Le positon", texte: "Un électron de charge + : ⁰₁e. Il n'a pas de nucléon, il emporte une charge." },
+      { mot: "L'énergie du Soleil", texte: "Quatre hydrogènes deviennent un hélium qui pèse 0,7 % de moins : la masse perdue part en lumière." },
     ],
   },
 };

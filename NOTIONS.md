@@ -141,6 +141,56 @@ entrent (`talons.js`), dont dix de seconde (six en maths, quatre en physique-chi
 en physique ; 27 niveaux corrigés ; les inversions de niveau deviennent des avertissements (33). La carte
 compte **947 notions**, dont 157 talons. Rien ne change pour les enfants.
 
+Note du 14 décembre 2026 : trois étapes neuves de 4e en physique-chimie, pour des notions du programme
+que la carte n'avait pas (`tri12`, `ciel12`, `chaud14`). Le talon `tests-chimiques` reçoit son étape et
+déménage dans `chimie.js`, sa clé inchangée ; deux notions neuves en physique, `annee-lumiere` et
+`formes-conversions-energie` ; deux ponts. La carte compte **949 notions**, dont 156 talons, et 94 ponts.
+
+Note du même jour, plus tard : le dernier talon du cycle 4, `corps-pur-melange`, reçoit son étape, `tri14`
+« Pur ou mélangé ? », au bout du « Grand tri » ; sa ligne déménage dans `chimie.js`, sa clé inchangée. Il
+ne reste plus de talon au collège ; 145 talons en tout.
+
+Note de la nuit du 14 décembre 2026 : l'audit du parcours de 3e trouve une notion du programme que la carte
+n'avait pas, l'effet de serre (« transfert d'énergie par rayonnement, absorption par les gaz à effet de serre »).
+Une notion neuve en physique, `effet-de-serre` (C4, thermique), et son étape, `chaud15` « Les gaz qui tiennent
+chaud », au bout du « Chaud et le froid ». La carte compte **950 notions**, dont 145 talons.
+
+Note de la même nuit : l'audit du parcours de 5e trouve trois notions de géométrie des repères de 2019 que la
+carte n'avait pas. Trois notions neuves en maths, `parallelogramme`, `angles-paralleles` et `hauteurs-triangle` (C4,
+géométrie), et leurs étapes, `compas14` à `compas16`, au bout de « Règle et compas ». La carte compte **953 notions**.
+
+Note de la même nuit : le même audit, en physique-chimie, trouve trois notions de la colonne « 5e » de l'outil de
+Bordeaux que la carte n'avait pas. Trois notions neuves en physique (C4) : `eclipses` (gravitation),
+`actions-contact-distance` (forces : la 5e en parle sans le mot « force », que la 4e apporte) et
+`sources-objets-diffusants` (optique). Leurs étapes : `ciel13` « L'ombre de la Lune », `pousser12` « Sans toucher »
+et `rayon15` « Voir dans le noir », chacune au bout de son île. La carte compte **956 notions**.
+
+Note du 15 décembre 2026, au matin : le parcours de 6e en maths (programme du cycle 3 de 2025) trouve quatre
+notions sans étape à leur niveau. Trois existaient déjà, `decimaux`, `division-euclidienne` et `entiers`, touchées
+seulement de loin (par des étapes de seconde, ou en notion secondaire) ; une est neuve, `fraction-quotient` (C3,
+nombres : a/b, le nombre qui, multiplié par b, donne a). Leurs étapes : `parts9` « Dix parts, cent parts »,
+`parts10` « Sept tiers », `briques9` « Deux cents minutes » et `geants11` « Huit milliards », chacune au bout de
+son île. La carte compte **957 notions**.
+
+Le même matin, le parcours de 6e en physique-chimie (programme du cycle 3, colonne « fin de sixième ») trouve
+cinq notions que la carte n'a pas. Trois naissent avec leurs étapes, au bout de leur île : `rotation-revolution`
+(physique, C3, gravitation : le jour, l'année), avec `ciel14` « Un tour, un jour » ; `proprietes-des-materiaux`
+(chimie, C3, matière : trier les matériaux, et ce que la nature en fait), avec `tri15` « Ce que l'aimant attrape » ;
+`pictogrammes-de-danger` (chimie, C3, acides et bases : les produits ménagers), avec `chou12` « Les losanges
+rouges ». La carte compte **960 notions**. Puis les deux dernières, le même matin : `ressources-energie` (physique,
+C3, énergie : renouvelables ou non, à l'échelle d'une vie), avec `chaud16` « Ce qui ne s'épuise pas » ; `signaux-information`
+(physique, C3, signal : sonore, lumineux, électrique), avec `tambour8` « Trois courts, trois longs ». La carte compte
+**962 notions**.
+
+Le même jour, le dernier manque de l'audit de la 4e : `identite` (maths, C4, calcul littéral : une égalité vraie pour
+toutes les valeurs de la lettre, réfutée par un contre-exemple), avec `balance12` « Quel que soit le sac », sur l'île de
+la balance (celle des parenthèses s'ouvre dans l'appli de la famille). La carte compte **963 notions**.
+
+Puis les deux derniers manques nommés en tête des parcours de 3e : `histogramme` (maths, C4, statistiques : des classes
+de même amplitude, des barres collées), avec `sondage11` « Des classes de même largeur » ; `ions-h-ho` (chimie, C4,
+acides-bases : plus de H⁺, acide ; plus de HO⁻, basique), avec `chou13` « Le compte des ions ». La carte compte
+**965 notions**.
+
 1. ~~Le catalogue du matériel des expériences~~ : **fait le même soir**, voir `MATERIEL.md`
    (98 expériences, 94 objets, `npm run materiel`).
 2. ~~**Le jeu lit la carte** : sur la carte, les liens entre îles tirés des ponts à la place des

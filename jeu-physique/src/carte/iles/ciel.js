@@ -1,7 +1,8 @@
 /*
   ÎLE « LE CIEL » — LES LIGNES DE LA CARTE
   Les étapes qui se jouent : leur résumé et leur pictogramme (voir MOULE.md, § 5). Les quatre
-  du primaire, et depuis le 7 décembre 2026 les quatre du collège (MOULE.md, § 8).
+  du primaire, et depuis le 7 décembre 2026 les quatre du collège (MOULE.md, § 8). Le 14 décembre,
+  une étape neuve du collège au bout du sentier, la douzième.
 */
 export const RESUMES = {
   // Étape 1, « L'ombre du bâton »
@@ -20,6 +21,12 @@ export const RESUMES = {
   ciel7: "Sur la plage, la mer recouvre ton château de sable, se retire, puis revient, environ deux fois par jour. Aucun fleuve ne la remplit si vite, personne ne la vide. Qui donc tire sur l'océan ? Un indice : lève les yeux, la nuit.",
   // Étape 8, « Les lunes en retard » (collège)
   ciel8: "Les lunes de Jupiter passent derrière la planète réglées comme une horloge. Pourtant, vues d'ici, elles prennent du retard quand Jupiter s'éloigne de la Terre, et le rattrapent quand elle se rapproche. Qu'est-ce qui traîne en chemin ?",
+  // Étape 12, « Une année de chemin » (collège, 14 décembre 2026)
+  ciel12: "Sur l'affiche du club d'astronomie : « Sirius, l'étoile la plus brillante de la nuit, à 8,6 années-lumière ». Ton cousin s'étonne : elle n'a que 8,6 ans ? Que mesure vraiment ce nombre ?",
+  // Étape 13, « L'ombre de la Lune » (collège, la nuit du 14 décembre 2026 : la 5e)
+  ciel13: "En plein jour, la Lune passe devant le Soleil et le cache tout entier : il fait nuit deux minutes. Comment une si petite Lune peut-elle cacher un si grand Soleil ? Et pourquoi pas à chaque nouvelle lune ?",
+  // Étape 14, « Un tour, un jour » (collège, 15 décembre 2026, au matin : la 6e)
+  ciel14: "Le Soleil se lève à l'est, monte, puis se couche à l'ouest. Pourtant, tu n'as pas bougé de ta chaise. Qui a tourné, le Soleil ou toi ? Et combien de temps la Terre met-elle à faire le tour du Soleil ?",
 };
 
 export const PICTOS = {
@@ -39,4 +46,10 @@ export const PICTOS = {
   ciel7: '<path class="c" d="M1 12a9 6.5 0 1 0 18 0a9 6.5 0 1 0 -18 0Z"/><path class="t" d="M1 12a9 6.5 0 1 0 18 0a9 6.5 0 1 0 -18 0Z"/><circle class="p" cx="10" cy="12" r="5"/><circle class="e" cx="21.5" cy="12" r="2"/>',
   // Jupiter, sa lune, et le trait de lumière qui vient vers nous.
   ciel8: '<circle class="c" cx="18" cy="8" r="4.5"/><path class="t" d="M13.5 8a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z"/><circle class="e" cx="13" cy="5" r="1.3"/><path class="t" d="M13 7L4 19"/><circle class="p" cx="4" cy="19.5" r="2.5"/>',
+  // La Terre, une règle graduée, une étoile au bout.
+  ciel12: '<path class="t" d="M2 16h20"/><path class="t" d="M7 14v4M12 14v4M17 14v4"/><circle class="p" cx="4" cy="9" r="2.5"/><path class="t" d="M8 9h7"/><path class="e" d="M19 4l1 2.5l2.5 1l-2.5 1l-1 2.5l-1-2.5l-2.5-1l2.5-1Z"/>',
+  // Le Soleil, la Lune devant lui, et son ombre.
+  ciel13: '<circle class="c" cx="6" cy="12" r="5"/><circle class="e" cx="14" cy="12" r="2.5"/><path class="p" d="M15.5 10L22 11.3V12.7L15.5 14Z"/>',
+  // Le Soleil, et la Terre qui tourne sur elle-même.
+  ciel14: '<circle class="p" cx="5" cy="12" r="3.5"/><circle class="c" cx="15.5" cy="12" r="5"/><path class="t" d="M15.5 4a8 8 0 0 1 7.6 5.5"/><path class="t" d="M23.1 9.5l.2-3M23.1 9.5l-2.9-1"/><path class="t" d="M15.5 7v10"/>',
 };

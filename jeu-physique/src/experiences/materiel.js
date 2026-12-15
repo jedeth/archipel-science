@@ -7,7 +7,8 @@
   arrivant sur l'étape.
 
   Une entrée par étape qui porte un « aRefaire » (98 au 4 décembre 2026, dont 14 avec un
-  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 113 le 7) :
+  adulte ; 101 le 6 décembre, avec les trois premières fiches du collège ; 113 le 7 ; 198
+  le 14 décembre 2026, avec les quatre étapes du collège de l'archipel des Formes) :
     objets   les clés d'objets.js, dans l'ordre où on les prend ; vide si l'expérience ne
              demande rien qu'on ne porte sur soi ;
     adulte   false, ou la raison en deux mots (« les ciseaux », « l'eau très chaude ») ;
@@ -43,6 +44,7 @@ export const MATERIEL = {
   balance6: { objets: ["pieces-de-monnaie", "quelqu-un"], adulte: false },
   balance7: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
   balance8: { objets: ["calculatrice", "feuille", "crayon"], adulte: false },
+  balance12: { objets: ["feuille", "crayon", "calculatrice", "quelqu-un"], adulte: false },   // 15 décembre 2026
   boite1: { objets: ["feuille", "crayon"], adulte: false },
   boite2: { objets: ["feuille-a-carreaux", "crayon"], adulte: false, cadre: "une semaine, à la même heure" },
   boite3: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
@@ -53,6 +55,9 @@ export const MATERIEL = {
   boite8: { objets: ["feuille", "crayon"], adulte: false },
   boite9: { objets: ["ruban-adhesif", "regle", "balle-de-tennis", "telephone-qui-filme"], adulte: false },
   boule1: { objets: ["feuille"], adulte: false },
+  boule2: { objets: ["calculatrice"], adulte: false },   // 14 décembre 2026
+  boule3: { objets: ["calculatrice"], adulte: false },
+  boule4: { objets: ["pieces-de-monnaie"], adulte: false },
   briques1: { objets: ["jetons"], adulte: false },
   briques2: { objets: ["jetons"], adulte: false },
   briques3: { objets: ["feuille-a-carreaux", "crayon"], adulte: false },
@@ -61,7 +66,10 @@ export const MATERIEL = {
   briques6: { objets: ["feuille-a-carreaux", "ciseaux", "regle"], adulte: false },
   briques7: { objets: ["quelqu-un"], adulte: false },
   briques8: { objets: ["feuille", "crayon"], adulte: false },
+  briques9: { objets: ["feuille", "crayon"], adulte: false },
   cadenas1: { objets: ["bande-de-papier", "crayon", "quelqu-un"], adulte: false },
+  carbone1: { objets: ["pate-a-modeler", "cure-dents"], adulte: false },
+  carbone12: { objets: ["pate-a-modeler", "cure-dents"], adulte: false },   // la seconde (14 décembre 2026)
   chaud1: { objets: ["thermometre-de-cuisine"], adulte: false },
   chaud2: { objets: ["pont"], adulte: false, cadre: "dehors, en passant sur un pont" },
   chaud3: { objets: ["verre", "glacons", "thermometre-de-cuisine"], adulte: false },
@@ -70,14 +78,27 @@ export const MATERIEL = {
   chaud6: { objets: ["bol", "terre", "thermometre-de-cuisine", "soleil"], adulte: false, cadre: "dehors, un jour de soleil" },
   chaud7: { objets: ["verre", "eau-chaude", "sirop"], adulte: "l'eau chaude" },
   chaud8: { objets: ["thermometre-de-cuisine", "congelateur"], adulte: false },
+  chaud13: { objets: ["glacons", "balance-de-cuisine", "verre", "thermometre-de-cuisine"], adulte: false },   // la seconde (14 décembre 2026)
+  chaud14: { objets: [], adulte: false },
+  chaud15: { objets: ["thermometre-de-cuisine", "bocal"], adulte: false },
+  chaud16: { objets: ["feuille", "crayon"], adulte: false },   // 15 décembre 2026
   chou1: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "bicarbonate"], adulte: "l'eau très chaude" },
   chou2: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "citron", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude" },
+  // Le collège (14 décembre 2026).
+  chou3: { objets: ["papier-ph", "verre", "citron", "vinaigre", "bicarbonate"], adulte: false },
+  chou4: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "cuillere"], adulte: "l'eau très chaude" },
+  chou5: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
+  chou6: { objets: ["oeuf", "verre", "vinaigre", "cuillere", "craie"], adulte: false },
+  chou12: { objets: ["produits-menagers", "feuille", "crayon"], adulte: "les produits ménagers, qu'on lit sans les ouvrir" },   // 15 décembre 2026
+  chou13: { objets: ["papier-ph", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: false },   // 15 décembre 2026
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
   chute2: { objets: ["craie", "quelqu-un"], adulte: false, cadre: "dehors" },
   chute3: { objets: ["feuille", "gros-livre"], adulte: false },
   chute4: { objets: ["regle", "bille", "telephone-qui-filme"], adulte: false },
   chute5: { objets: ["planche", "gros-livre", "bille", "regle", "telephone-qui-filme"], adulte: false },
   chute7: { objets: ["pieces-de-monnaie", "voiture-ou-bus"], adulte: false, cadre: "en bus ou en train, puis dehors" },
+  chute11: { objets: ["balle", "telephone-qui-filme", "papier-calque"], adulte: false },   // la seconde (14 décembre 2026)
+  chute12: { objets: ["balle", "telephone-qui-filme"], adulte: false },   // la seconde (14 décembre 2026)
   ciel1: { objets: ["crayon", "pate-a-modeler", "feuille", "soleil"], adulte: false, cadre: "dehors, un jour de soleil" },
   ciel2: { objets: ["lampe-de-poche", "balle", "piece-sombre"], adulte: false, cadre: "dans le noir" },
   ciel3: { objets: ["lampe-de-poche", "balle", "feutres", "piece-sombre"], adulte: false, cadre: "dans le noir" },
@@ -86,6 +107,9 @@ export const MATERIEL = {
   ciel6: { objets: ["pese-personne"], adulte: false },
   ciel7: { objets: ["ecran"], adulte: false, cadre: "sur internet, les horaires d'un port" },
   ciel8: { objets: [], adulte: false, cadre: "dehors, une nuit d'été sans nuages" },
+  ciel12: { objets: [], adulte: false, cadre: "dehors, un soir d'hiver sans nuages" },
+  ciel13: { objets: ["lampe-de-poche", "orange", "bille", "piece-sombre"], adulte: false },
+  ciel14: { objets: ["piece-sombre", "lampe-de-poche", "orange", "feutres"], adulte: false },   // 15 décembre 2026
   circuit1: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques"], adulte: false },
   circuit2: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques", "objets-de-la-maison"], adulte: false },
   circuit3: { objets: ["pile-plate", "deux-ampoules", "fils-electriques"], adulte: false },
@@ -95,16 +119,30 @@ export const MATERIEL = {
   circuit7: { objets: ["calculatrice", "feuille", "crayon"], adulte: false },
   circuit8: { objets: ["chargeur-de-telephone"], adulte: false },
   circuit9: { objets: ["citron", "clou-galvanise", "pieces-de-monnaie", "multimetre"], adulte: false },
+  circuit12: { objets: ["pile-plate", "ampoule-de-lampe-de-poche", "fils-electriques", "multimetre"], adulte: false },   // la seconde (14 décembre 2026)
+  circuit13: { objets: ["multimetre", "ampoule-de-lampe-de-poche"], adulte: false },   // la seconde (14 décembre 2026)
   coeur1: { objets: ["papier-de-couleur", "objets-de-la-maison", "soleil"], adulte: false, cadre: "derrière une fenêtre au soleil" },
   coeur2: { objets: ["pieces-de-monnaie"], adulte: false },
   coeur3: { objets: ["riz-ou-lentilles"], adulte: false },
+  coeur9: { objets: ["dominos"], adulte: false },   // la seconde (14 décembre 2026)
+  coeur10: { objets: ["aimants-de-tableau"], adulte: false },
   compas1: { objets: ["compas", "feuille"], adulte: false },
   compas2: { objets: ["compas", "regle", "feuille"], adulte: false },
   compas3: { objets: ["feuille", "feuille-carree"], adulte: false },
   compas4: { objets: ["compas", "feuille"], adulte: false },
   compas5: { objets: ["feuille", "ciseaux", "feutres"], adulte: "les ciseaux" },
   compas6: { objets: ["spaghettis", "regle"], adulte: false },
+  // Le collège (14 décembre 2026), pour le parcours de 4e.
+  compas7: { objets: ["jeu-de-cartes"], adulte: false },
+  compas8: { objets: ["papier-calque", "crayon", "regle", "compas"], adulte: false },
+  compas9: { objets: ["feuille", "ciseaux", "crayon"], adulte: false },
+  compas10: { objets: ["compas", "regle", "feuille", "crayon"], adulte: false },
+  compas11: { objets: ["feuille-a-carreaux", "crayon", "papier-calque"], adulte: false },
   compas12: { objets: ["lampe-de-poche", "crayon"], adulte: false, cadre: "le soir" },
+  compas13: { objets: ["compas", "regle", "feuille", "crayon", "quelqu-un"], adulte: false, cadre: "contre une vitre, de jour" },
+  compas14: { objets: ["crayons-de-longueurs-differentes", "elastique"], adulte: false },
+  compas15: { objets: ["feuille-a-carreaux", "regle", "rapporteur"], adulte: false },
+  compas16: { objets: ["carton-fin", "ciseaux", "equerre", "regle"], adulte: "les ciseaux" },
   des1: { objets: ["boutons", "sac-opaque"], adulte: false },
   des2: { objets: ["de", "feuille", "crayon"], adulte: false },
   des3: { objets: ["de", "feuille", "crayon", "quelqu-un"], adulte: false },
@@ -112,11 +150,21 @@ export const MATERIEL = {
   des5: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
   des6: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
   des11: { objets: ["de", "feuille", "crayon"], adulte: false },
+  des12: { objets: ["bouteille-plastique", "feuille", "crayon"], adulte: false },
+  douzaine1: { objets: ["riz-ou-lentilles", "balance-de-cuisine"], adulte: false },
+  // Le lycée (14 décembre 2026).
+  douzaine2: { objets: ["verre", "balance-de-cuisine"], adulte: false },
+  douzaine3: { objets: ["sucre-en-morceaux", "balance-de-cuisine"], adulte: false },
+  douzaine4: { objets: ["bouteille-un-litre", "sucre-en-morceaux", "verre"], adulte: false },
+  douzaine5: { objets: ["pate-a-modeler"], adulte: false },
+  douzaine6: { objets: ["verre", "cuillere", "bicarbonate", "vinaigre"], adulte: "pour le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
+  douzaine9: { objets: ["verre", "sirop", "cuillere", "quelqu-un"], adulte: false },
   escaliers1: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
   escaliers2: { objets: ["petits-objets"], adulte: false },
   escaliers3: { objets: ["feuille", "crayon"], adulte: false },
   escaliers4: { objets: ["feuille"], adulte: false },
   escaliers5: { objets: ["feuille", "crayon"], adulte: false },
+  escaliers6: { objets: ["feuille", "regle", "calculatrice"], adulte: false },   // 14 décembre 2026
   geants1: { objets: ["feuille", "riz-ou-lentilles"], adulte: false },
   geants2: { objets: ["calculatrice", "feuille", "crayon"], adulte: false },
   geants3: { objets: ["bande-de-papier", "crayon"], adulte: false },
@@ -125,17 +173,34 @@ export const MATERIEL = {
   geants6: { objets: ["calculatrice"], adulte: false },
   geants7: { objets: ["journal"], adulte: false },
   geants8: { objets: ["calculatrice"], adulte: false },
+  geants9: { objets: ["feuille", "crayon"], adulte: false, cadre: "dans la maison, sur les étiquettes" },
+  geants10: { objets: ["regle", "calculatrice"], adulte: false },
+  geants11: { objets: ["calculatrice"], adulte: false },
   machine1: { objets: ["trois-lampes-de-poche", "feuille", "crayon", "quelqu-un"], adulte: false },
   paquet1: { objets: ["pots-de-yaourt", "ficelle"], adulte: "percer les pots", cadre: "à deux" },
   parts6: { objets: ["bande-de-papier", "feutres"], adulte: false },
   parts7: { objets: ["feuille", "feutres"], adulte: false },
   parts8: { objets: ["bouteille-un-litre", "verre"], adulte: false },
+  parts9: { objets: ["regle"], adulte: false },
+  parts10: { objets: ["bande-de-papier", "regle"], adulte: false },
   plein1: { objets: ["ficelle", "feuille-a-carreaux"], adulte: false },
   plein2: { objets: ["feuille", "crayon", "ciseaux"], adulte: "les ciseaux" },
   plein3: { objets: ["couvercle-rond", "ruban-adhesif", "regle"], adulte: false },
   plein4: { objets: ["feuille", "bol", "crayon", "ciseaux"], adulte: "les ciseaux" },
   plein5: { objets: ["sucre-en-morceaux"], adulte: false },
   plein6: { objets: ["bouteille-un-litre", "saladier", "casserole"], adulte: false, cadre: "au-dessus de l'évier" },
+  // Le collège (14 décembre 2026), pour le parcours de 4e.
+  plein7: { objets: ["feuille", "ruban-adhesif", "ciseaux", "verre", "riz-ou-lentilles"], adulte: false, cadre: "au-dessus de l'évier" },
+  plein8: { objets: ["balle-de-tennis", "ficelle", "regle", "calculatrice"], adulte: false },
+  pente1: { objets: ["voiture-ou-bus", "calculatrice"], adulte: false },   // 14 décembre 2026
+  pente2: { objets: ["compas", "regle", "feuille", "ciseaux"], adulte: false },
+  maquette1: { objets: ["carton-fin", "regle", "crayon", "ciseaux", "colle"], adulte: false },
+  maquette2: { objets: ["boite-a-chaussures", "feuille-a-carreaux", "crayon", "regle"], adulte: false },
+  maquette3: { objets: ["boite-a-chaussures", "bouchon", "fil", "regle"], adulte: false },
+  maquette4: { objets: ["feuille", "compas", "regle", "ciseaux", "ruban-adhesif"], adulte: false },
+  maquette5: { objets: ["pate-a-modeler", "fil"], adulte: false },
+  maquette6: { objets: ["verre", "entonnoir", "rouleau-d-essuie-tout", "feuille", "crayon"], adulte: false },
+  plein9: { objets: ["sucre-en-morceaux"], adulte: false },
   pousser1: { objets: ["pieces-de-monnaie", "tapis-et-table", "regle", "feuille"], adulte: false },
   pousser2: { objets: ["boite", "ficelle"], adulte: false },
   pousser3: { objets: ["pese-personne", "ascenseur"], adulte: false },
@@ -144,7 +209,13 @@ export const MATERIEL = {
   pousser7: { objets: ["regle-plate", "crayon", "pieces-de-monnaie"], adulte: false },
   pousser8: { objets: ["corde", "mousquetons-ou-poulies", "sac-de-courses"], adulte: false },
   pousser10: { objets: ["balle-de-tennis", "ballon-de-basket"], adulte: false, cadre: "dehors" },
+  pousser12: { objets: ["trombone", "aimants-de-tableau", "gros-livre", "ballon-de-baudruche", "pull-en-laine"], adulte: false },
   python1: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
+  python2: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
+  python3: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false, cadre: "le matin, une semaine" },
+  python4: { objets: ["quelqu-un"], adulte: false, cadre: "dans une pièce dégagée" },
+  python5: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
+  python6: { objets: ["ordinateur-avec-python"], adulte: false },
   python7: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
   python12: { objets: ["ordinateur-avec-python", "feuille", "crayon"], adulte: false },
   racine1: { objets: ["feuille-a-carreaux", "crayon"], adulte: false },
@@ -164,6 +235,12 @@ export const MATERIEL = {
   rayon6: { objets: ["loupe", "feuille", "regle"], adulte: false },
   rayon7: { objets: ["loupe", "journal"], adulte: false },
   rayon8: { objets: [], adulte: false, cadre: "un jour d'orage" },
+  // La seconde (14 décembre 2026).
+  rayon9: { objets: ["boite-transparente", "lait", "lampe-de-poche", "piece-sombre"], adulte: false, cadre: "dans le noir" },
+  rayon10: { objets: ["bouteille-plastique", "lampe-de-poche", "piece-sombre"], adulte: "pour percer la bouteille", cadre: "dans le noir, au-dessus d'un évier" },
+  rayon11: { objets: ["vieux-cd"], adulte: false, cadre: "sous une lampe de la maison" },
+  rayon14: { objets: ["regle"], adulte: false },
+  rayon15: { objets: ["piece-sombre", "lampe-de-poche", "feuille", "papier-de-couleur"], adulte: false },
   recette1: { objets: ["recette", "feuille", "crayon"], adulte: "si on cuisine pour de vrai" },
   recette2: { objets: ["ticket-de-caisse"], adulte: false },
   recette3: { objets: ["carte-de-randonnee", "regle"], adulte: false },
@@ -178,16 +255,50 @@ export const MATERIEL = {
   robot3: { objets: ["quelqu-un"], adulte: false },
   robot4: { objets: ["boite", "feuille", "crayon", "jeu-de-societe"], adulte: false },
   robot5: { objets: ["quelqu-un"], adulte: false },
+  robot6: { objets: ["jeu-de-cartes"], adulte: false },   // 14 décembre 2026
+  robot7: { objets: [], adulte: false },
+  robot8: { objets: ["quelqu-un"], adulte: false, cadre: "à table" },
   robot11: { objets: ["quelqu-un", "feuille", "crayon"], adulte: false },
   robot12: { objets: ["deux-des", "quelqu-un", "feuille", "crayon"], adulte: false },
+  roue1: { objets: ["compas", "regle", "crayon", "feuille", "calculatrice"], adulte: false },
+  rouille5: { objets: [], adulte: false, cadre: "sans rien allumer" },
+  rouille3: { objets: ["citron", "clou-galvanise", "pieces-de-monnaie", "multimetre"], adulte: false },   // 14 décembre 2026
+  rouille4: { objets: ["clou", "verre", "sel", "huile"], adulte: false },
   sondage1: { objets: ["feuille", "crayon"], adulte: false, cadre: "dix personnes à interroger" },
   sondage2: { objets: ["pates-crues"], adulte: false },
   sondage3: { objets: ["crayons-de-longueurs-differentes"], adulte: false },
   sondage4: { objets: ["feuille", "crayon"], adulte: false },
   sondage5: { objets: ["journal"], adulte: false },
+  sondage6: { objets: ["deux-des", "feuille", "crayon"], adulte: false },
+  sondage7: { objets: ["pots-de-yaourt", "terre", "riz-ou-lentilles"], adulte: false, cadre: "une semaine" },
   sondage9: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
+  sondage11: { objets: ["regle", "feuille", "crayon"], adulte: false, cadre: "dix personnes à mesurer" },   // 15 décembre 2026
+  tableau1: { objets: ["sel"], adulte: false, cadre: "dehors, dans un grand espace" },
+  tableau2: { objets: ["boutons", "pates-crues"], adulte: false },
+  tableau3: { objets: ["feuille", "ciseaux", "crayon"], adulte: false },
+  tableau4: { objets: ["quelqu-un"], adulte: false },
+  tableau5: { objets: ["sel"], adulte: false },
+  tableau6: { objets: ["vieux-cd"], adulte: false },
+  // La seconde (14 décembre 2026).
+  tableau7: { objets: ["feuille", "crayon", "haricots-secs"], adulte: false },
+  tableau8: { objets: ["eau-minerale"], adulte: false },
+  tableau9: { objets: ["sel", "feuille", "loupe"], adulte: false },
+  tableau10: { objets: ["pieces-de-monnaie", "balance-de-cuisine"], adulte: false },
+  tambour1: { objets: ["saladier", "film-alimentaire", "riz-ou-lentilles"], adulte: false },
+  tambour6: { objets: [], adulte: "loin des voitures", cadre: "dehors, face à un grand mur" },
+  // Le lycée (14 décembre 2026).
+  tambour2: { objets: ["telephone-qui-analyse-le-son"], adulte: false },
+  tambour3: { objets: ["planchettes", "metronome"], adulte: "dans un grand parc, loin des voitures", cadre: "dehors, sur un grand terrain" },
+  tambour4: { objets: ["telephone-sonometre", "aspirateur"], adulte: false },
+  tambour5: { objets: ["telephone-qui-analyse-le-son"], adulte: false },
+  tambour7: { objets: ["generateur-de-sons"], adulte: "volume bas, sans casque" },
+  tambour8: { objets: ["piece-sombre", "lampe-de-poche", "quelqu-un"], adulte: false },   // 15 décembre 2026
   tresor1: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },
   tresor2: { objets: ["cour-carrelee", "quelqu-un"], adulte: false },
+  tresor3: { objets: ["orange", "feutres", "cure-dents"], adulte: false },   // 14 décembre 2026
+  tresor4: { objets: ["feuille-a-carreaux", "feutres"], adulte: false },
+  tresor5: { objets: ["feuille-a-carreaux", "crayon", "ficelle"], adulte: false },
+  tresor6: { objets: ["planche", "regle"], adulte: false },
   tresor7: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
   tresor11: { objets: ["feuille-a-carreaux", "regle", "crayon"], adulte: false },
   tresor12: { objets: ["feuille-a-carreaux", "crayon"], adulte: false },
@@ -202,7 +313,12 @@ export const MATERIEL = {
   tri9: { objets: ["sucre-en-morceaux", "verre", "bol", "cuillere"], adulte: false },
   tri10: { objets: ["bouteille-plastique", "vinaigre", "bicarbonate", "ballon-de-baudruche", "balance-de-cuisine"], adulte: false },
   tri11: { objets: ["laine-de-fer", "verre", "bol"], adulte: false },
+  tri12: { objets: ["miroir"], adulte: false },
+  tri13: { objets: ["sirop", "verre", "cuillere"], adulte: false },   // la seconde (14 décembre 2026)
+  tri14: { objets: ["miroir", "sel"], adulte: false },   // 14 décembre 2026
+  tri15: { objets: ["aimants-de-tableau", "emballages-du-tri"], adulte: false },   // 15 décembre 2026
   vite1: { objets: ["verre", "eau-chaude", "sucre-en-morceaux"], adulte: "l'eau chaude" },
+  vite2: { objets: ["verre", "vinaigre", "bicarbonate", "cuillere", "thermometre-de-cuisine"], adulte: "le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
   zero1: { objets: ["ascenseur-ou-congelateur"], adulte: false, cadre: "en se promenant" },
   zero2: { objets: ["meteo"], adulte: false },
   zero4: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },

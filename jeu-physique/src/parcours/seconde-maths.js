@@ -39,7 +39,7 @@ export const SECONDE_MATHS = {
     {
       titre: "Les nombres réels",
       programme: "Nombres et calculs : manipuler les nombres réels",
-      etapes: ["racine5", "racine9", "zero8", "zero9", "racine6", "racine7", "geants6", "geants7", "geants8"],
+      etapes: ["racine5", "racine9", "zero8", "zero9", "racine6", "racine7", "geants6", "geants7", "geants10", "geants8"],
       histoire: "Vers 500 av. J.-C., l'école de Pythagore découvre que la diagonale du carré de côté 1 n'est pas une fraction : √2 est irrationnel, et la preuve par l'absurde tient en dix lignes. 1872 : Dedekind définit les réels par des coupures, et la droite n'a plus de trou.",
       refs: ["Toy Story (« vers l'infini et au-delà » : la droite des réels n'a pas de bord)", "Les Simpson (3987¹² + 4365¹² = 4472¹² au tableau : faux de très peu, un piège à calculatrice)"],
     },
@@ -53,14 +53,14 @@ export const SECONDE_MATHS = {
     {
       titre: "Le calcul littéral, les équations et les inéquations",
       programme: "Nombres et calculs : utiliser le calcul littéral",
-      etapes: ["p3", "p4", "p5", "p6", "p7", "p8", "p10", "balance3", "balance5", "balance8"],
+      etapes: ["p3", "p4", "p5", "p6", "p7", "p8", "p10", "balance3", "balance10", "balance5", "balance11", "balance8"],
       histoire: "1591 : François Viète écrit pour la première fois des lettres à la place des nombres, les voyelles pour les inconnues. 1637 : Descartes choisit x, y, z pour les inconnues, a, b, c pour ce qu'on connaît, et on fait encore comme lui.",
       refs: ["Les Schtroumpfs (« schtroumpfer » remplace n'importe quel verbe, comme x n'importe quel nombre)", "Indiana Jones (le sac de sable contre l'idole : une balance à tromper)"],
     },
     {
       titre: "Les vecteurs",
       programme: "Géométrie : manipuler les vecteurs du plan",
-      etapes: ["tresor2", "tresor4", "tresor11", "tresor7"],
+      etapes: ["tresor2", "tresor4", "tresor11", "tresor7", "tresor13"],
       histoire: "1843 : William Hamilton, en promenade à Dublin, grave sur le pont de Broom la formule de ses quaternions. Les vecteurs d'aujourd'hui, avec leurs coordonnées, sortent de là dans les années 1880, chez Gibbs et Heaviside, parce que les physiciens voulaient plus simple.",
       refs: ["Le Monde de Nemo (le courant est-australien : une direction, un sens, une vitesse)", "Pac-Man (le fantôme rose vise quatre cases devant Pac-Man : un vecteur ajouté à une position)"],
     },
@@ -88,7 +88,7 @@ export const SECONDE_MATHS = {
     {
       titre: "Les statistiques",
       programme: "Statistiques et probabilités : utiliser des proportions et des pourcentages, décrire une série statistique",
-      etapes: ["recette5", "recette6", "recette9", "sondage2", "sondage3", "sondage4", "sondage6", "sondage5", "sondage7"],
+      etapes: ["recette5", "recette6", "recette9", "sondage2", "sondage10", "sondage3", "sondage4", "sondage6", "sondage5", "sondage7"],
       histoire: "1854 : John Snow pose sur un plan de Londres chaque cas de choléra et trouve la pompe de Broad Street au milieu des points. 1835 : Quetelet invente « l'homme moyen », et la moyenne devient un portrait. Le graphique peut prouver, et il peut mentir.",
       refs: ["Mbappé et Wembanyama (une vitesse de pointe, une taille : moyenne et étendue d'une équipe)", "Squeezie, le GP Explorer (des temps au tour à ranger, une médiane à trouver)"],
     },
@@ -109,7 +109,7 @@ export const SECONDE_MATHS = {
     {
       titre: "La logique et le raisonnement",
       programme: "Vocabulaire ensembliste et logique : ensembles, quantificateurs, implication, réciproque, contraposée, absurde, contre-exemple",
-      etapes: ["robot11", "robot12", "robot8", "m3"],
+      etapes: ["robot11", "robot12", "robot8", "m3", "robot13"],
       histoire: "1847 : George Boole écrit la logique avec des 0 et des 1, et des opérations ET, OU, NON ; un siècle plus tard, elle est gravée dans les circuits. 1874 : Cantor montre qu'il y a plus de réels que d'entiers, et que « pour tout » et « il existe » ne pèsent pas le même poids.",
       refs: ["Chuck Norris facts (« a compté jusqu'à l'infini, deux fois » : un contre-exemple suffit)", "Vice-Versa (la salle de la pensée abstraite : les personnages perdent une dimension)"],
     },

@@ -3,7 +3,7 @@
   et « La racine » au collège)
   ========================================================================================
   Un monde sans moteur : le premier corps est un CURSEUR (un disque) qu'on traîne sur une
-  glissière, un compteur écrit le calcul en haut à droite, et le dessin le montre. Douze modes :
+  glissière, un compteur écrit le calcul en haut à droite, et le dessin le montre. Treize modes :
 
     facteurs   : un nombre de 2 à 120, cassé en briques premières : 60 = 2² × 3 × 5 ;
     carreaux   : une pièce de 240 × 180 cm et des carreaux carrés : seuls les diviseurs communs
@@ -19,15 +19,17 @@
     racine2    : une fraction p/q au plus près de √2 : son carré n'atteint jamais 2 ;
     simplifier : √n = a√b, le plus grand carré sorti de la racine ;
     pythagore  : deux côtés 3 et b, √9 + √b² contre √(9 + b²), l'hypoténuse ;
-    escargot   : la spirale de Théodore, un triangle de plus à chaque cran : √2, √3, √4…
+    escargot   : la spirale de Théodore, un triangle de plus à chaque cran : √2, √3, √4… ;
+    prefixes   : une puissance de dix de mètres, de 10⁻⁹ à 10⁹, écrite avec son préfixe :
+                 100 nm, 1 µm, 10 km, 1 Gm (14 décembre 2026, pour « Du nano au giga »).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, dureeLisible, auCran, texteAuHalo } from "./commun.js";
 
-const MODES = ["facteurs", "carreaux", "phares", "impairs", "echelle", "exposants", "valise", "louche", "racine2", "simplifier", "pythagore", "escargot"];
-const REGLAGES = { facteurs: [], carreaux: ["piece"], phares: ["rythmes"], impairs: ["second"], echelle: [], exposants: ["puissance"], valise: ["grandeur"], louche: ["battement"], racine2: [], simplifier: [], pythagore: ["cathete"], escargot: [] };
+const MODES = ["facteurs", "carreaux", "phares", "impairs", "echelle", "exposants", "valise", "louche", "racine2", "simplifier", "pythagore", "escargot", "prefixes"];
+const REGLAGES = { facteurs: [], carreaux: ["piece"], phares: ["rythmes"], impairs: ["second"], echelle: [], exposants: ["puissance"], valise: ["grandeur"], louche: ["battement"], racine2: [], simplifier: [], pythagore: ["cathete"], escargot: [], prefixes: [] };
 const DEFAUTS = {
   facteurs: { max: 120 }, carreaux: { piece: 1 }, phares: { rythmes: 68 }, impairs: { second: 5 }, echelle: {}, exposants: { puissance: 3 },
-  valise: { grandeur: 1 }, louche: { battement: 70 }, racine2: { max: 50 }, simplifier: { max: 100 }, pythagore: { cathete: 3 }, escargot: { max: 16 },
+  valise: { grandeur: 1 }, louche: { battement: 70 }, racine2: { max: 50 }, simplifier: { max: 100 }, pythagore: { cathete: 3 }, escargot: { max: 16 }, prefixes: {},
 };
 const BORNES = { max: [4, 200], piece: [1, 3], rythmes: [10, 9999], second: [1, 20], puissance: [1, 9], grandeur: [1, 3], battement: [1, 200], cathete: [1, 12] };
 const VALEURS = {
@@ -40,7 +42,7 @@ const VALEURS = {
   cathete: [{ nom: "3", valeur: 3 }, { nom: "5", valeur: 5 }, { nom: "6", valeur: 6 }],
 };
 const MESURABLES = { facteurs: ["n", "distincts", "premier"], carreaux: ["cote", "juste", "carreaux"], phares: ["t", "ensemble"], impairs: ["premier", "somme", "pair"], echelle: ["exposant"],
-  exposants: ["exposant", "b"], valise: ["scientifique", "exposant"], louche: ["ordre", "duree"], racine2: ["ecart", "q"], simplifier: ["n", "a", "b"], pythagore: ["entier", "b"], escargot: ["n"] };
+  exposants: ["exposant", "b"], valise: ["scientifique", "exposant"], louche: ["ordre", "duree"], racine2: ["ecart", "q"], simplifier: ["n", "a", "b"], pythagore: ["entier", "b"], escargot: ["n"], prefixes: ["exposant"] };
 
 // ---- Les calculs ----------------------------------------------------------------------
 export function decomposer(n) {
@@ -63,6 +65,28 @@ export const REPERES = [
   { e: -4, nom: "l'épaisseur d'un cheveu" }, { e: -3, nom: "une fourmi, un millimètre" }, { e: -2, nom: "un ongle, un centimètre" }, { e: -1, nom: "une main" },
   { e: 0, nom: "un enfant, un mètre" }, { e: 1, nom: "une maison" }, { e: 2, nom: "un terrain de foot" }, { e: 3, nom: "un kilomètre" },
 ];
+// Les préfixes, de nano à giga (14 décembre 2026, geants9) : le nom de chaque puissance de dix qui en a
+// un. De nano à milli, puis de kilo à giga, mille fois plus d'un nom au suivant ; près de l'unité, centi,
+// déci, déca et hecto vont de dix en dix.
+export const PREFIXES = [
+  { e: -9, symbole: "n", nom: "nano" }, { e: -6, symbole: "µ", nom: "micro" }, { e: -3, symbole: "m", nom: "milli" },
+  { e: -2, symbole: "c", nom: "centi" }, { e: -1, symbole: "d", nom: "déci" }, { e: 0, symbole: "", nom: "" },
+  { e: 1, symbole: "da", nom: "déca" }, { e: 2, symbole: "h", nom: "hecto" }, { e: 3, symbole: "k", nom: "kilo" },
+  { e: 6, symbole: "M", nom: "méga" }, { e: 9, symbole: "G", nom: "giga" },
+];
+// Ce qui a cette taille, du kilomètre au gigamètre (en dessous, les repères de l'échelle, plus haut).
+export const REPERES_DU_GRAND = [
+  { e: 3, nom: "un quart d'heure de marche" }, { e: 4, nom: "un avion de ligne, en altitude" }, { e: 5, nom: "le bord de l'espace" }, { e: 6, nom: "la France, d'un bout à l'autre" },
+  { e: 7, nom: "la Terre, d'un bord à l'autre" }, { e: 8, nom: "Jupiter, d'un bord à l'autre" }, { e: 9, nom: "le Soleil, d'un bord à l'autre" },
+];
+// 10ᵉ mètres écrits avec un préfixe : le plus grand préfixe qui ne dépasse pas, et 1, 10 ou 100 devant.
+// avecUnPrefixe(-7) : { devant: 100, symbole: "nm", unite: "100 nm", nom: "cent nanomètres" }.
+export function avecUnPrefixe(e) {
+  const prefixe = PREFIXES.filter((p) => p.e <= e).at(-1);
+  const devant = 10 ** (e - prefixe.e);
+  const enLettres = { 1: "un", 10: "dix", 100: "cent" }[devant];
+  return { devant, symbole: prefixe.symbole + "m", unite: devant + " " + prefixe.symbole + "m", nom: enLettres + " " + prefixe.nom + "mètre" + (devant > 1 ? "s" : "") };
+}
 export const GRANDEURS = { 1: { valeur: 1.5e8, unite: "km", nom: "la distance du Soleil" }, 2: { valeur: 2e-6, unite: "m", nom: "une bactérie" }, 3: { valeur: 8e9, unite: "", nom: "les humains sur Terre" } };
 // La louche : les durées, en minutes, d'une minute à cent ans.
 export const DUREES = [1, 10, 60, 600, 1440, 10080, 43200, 525600, 5256000, 10512000, 15768000, 42048000, 52560000];
@@ -136,6 +160,10 @@ function mesures(r, mode, s) {
     const a = r.cathete, b = entier(s, 1, 12), h = Math.sqrt(a * a + b * b), entierH = Math.abs(h - Math.round(h)) < 1e-9 ? 1 : 0;
     return { b, h, entier: entierH, jauge: null, lignes: ["√" + a * a + " + √" + b * b + " = " + a + " + " + b + " = " + (a + b), "√(" + a * a + " + " + b * b + ") = √" + (a * a + b * b) + (entierH ? " = " + Math.round(h) : " ≈ " + nombre(h, 2)), "la racine d'une somme n'est pas la somme des racines"] };
   }
+  if (mode === "prefixes") {
+    const e = entier(s, -9, 9), { unite, nom } = avecUnPrefixe(e), repere = REPERES_DU_GRAND.find((p) => p.e === e) ?? REPERES.find((p) => p.e === e);
+    return { exposant: e, jauge: null, lignes: ["10" + exposant(e) + " m", "= " + unite + " : " + nom, repere ? repere.nom : "…"] };
+  }
   // escargot
   const n = entier(s, 1, r.max), h = Math.sqrt(n + 1), carre = Number.isInteger(h);
   return { n, h, jauge: null, lignes: [n + " triangle" + (n > 1 ? "s" : ""), "la dernière hypoténuse : √" + (n + 1) + (carre ? " = " + h : " ≈ " + nombre(h, 2)), carre ? "un carré parfait au passage" : "chaque tour ajoute 1 sous la racine"] };
@@ -143,7 +171,7 @@ function mesures(r, mode, s) {
 
 function geometrie() { return { depart: { x: 40, y: 256 }, fin: { x: 280, y: 256 } }; }
 function ajuster(r, mode, s) {
-  const crans = { facteurs: r.max - 2, carreaux: 119, phares: 60, impairs: 9, echelle: 13, exposants: 10, valise: 20, louche: DUREES.length - 1, racine2: r.max - 1, simplifier: r.max - 2, pythagore: 11, escargot: r.max - 1 }[mode];
+  const crans = { facteurs: r.max - 2, carreaux: 119, phares: 60, impairs: 9, echelle: 13, exposants: 10, valise: 20, louche: DUREES.length - 1, racine2: r.max - 1, simplifier: r.max - 2, pythagore: 11, escargot: r.max - 1, prefixes: 18 }[mode];
   return auCran(s, crans);
 }
 
@@ -270,6 +298,24 @@ function dessiner(ctx, g, m, o) {
     texteAuHalo(ctx, String(m.b), (ox + ax) / 2, oy + 16, { gras: true });
     texteAuHalo(ctx, m.entier ? String(Math.round(m.h)) : "≈ " + nombre(m.h, 2), (ax + ox) / 2 + 12, (oy + ay) / 2 - 6, { gras: true, teinte: accent, alignement: "left" });
     glissiere(ctx, g, o.s, [[0, "b = 1"], [3 / 11, "4"], [1, "12"]], accent);
+  } else if (mode === "prefixes") {
+    // L'échelle de 10⁻⁹ m à 10⁹ m : un trait par puissance de dix, un nom tous les trois crans,
+    // et la longueur du cran choisi écrite en grand, avec son préfixe.
+    const X = (e) => 30 + ((e + 9) / 18) * 260;
+    ctx.save(); ctx.strokeStyle = ENCRE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(26, 170); ctx.lineTo(294, 170); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.fillStyle = ENCRE_DOUCE; ctx.font = "10px system-ui, sans-serif"; ctx.textAlign = "center";
+    for (let e = -9; e <= 9; e++) {
+      const nomme = e % 3 === 0, demi = nomme ? 8 : 4;
+      ctx.beginPath(); ctx.moveTo(X(e), 170 - demi); ctx.lineTo(X(e), 170 + demi); ctx.stroke();
+      if (nomme) ctx.fillText(avecUnPrefixe(e).symbole, X(e), 192);
+    }
+    ctx.restore();
+    const { unite, nom } = avecUnPrefixe(m.exposant);
+    texteAuHalo(ctx, unite, 160, 112, { gras: true, taille: 26, teinte: accent });
+    texteAuHalo(ctx, nom, 160, 136, { taille: 13 });
+    texteAuHalo(ctx, "d'un nom au suivant : × 1 000", 160, 214, { taille: 11, teinte: ENCRE_DOUCE });
+    rond(ctx, X(m.exposant), 170, 6, accent);
+    glissiere(ctx, g, o.s, [[0, "10⁻⁹"], [0.5, "1 m"], [1, "10⁹"]], accent);
   } else {
     // La spirale de Théodore : chaque triangle s'appuie sur l'hypoténuse du précédent.
     const k = 22, cx = 160, cy = 150; let angle = 0;

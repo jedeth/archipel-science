@@ -8,7 +8,7 @@ const PHYSIQUE = {
     etapes: [["Qui bouge, au juste ?", "le mouvement dépend de celui qui regarde", "P"], ["Image par image", "la vitesse, lue sur des positions successives", "P"], ["Le marteau et la plume", "sans air, tout tombe ensemble", "P"],
       ["Un, trois, cinq, sept", "la distance de chute grandit comme le carré du temps", "C"], ["La pente qui ralentit le temps", "le plan incliné de Galilée", "C"], ["De plus en plus vite", "l'accélération", "L"],
       ["Le boulet et le mât", "avancer n'empêche pas de tomber", "C"], ["La courbe du jet d'eau", "la trajectoire parabolique", "L"], ["Le singe et le chasseur", "la balle et la cible tombent ensemble", "L"],
-      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"], ["La flèche de la vitesse", "le vecteur vitesse et sa variation", "L"]],
+      ["Le saut depuis l'espace", "la résistance de l'air et la vitesse limite", "L"], ["La flèche de la vitesse", "le vecteur vitesse et sa variation", "L"], ["Dix lâchers, dix temps", "la variabilité de la mesure : moyenne, écart-type", "L"]],
     cartes: [
       { t: "Le marteau et la plume", c: "Comparer deux chutes sans air",
         f: `<path class="g" d="M-4 164H324V204H-4Z"/><rect class="w" x="96" y="56" width="9" height="46"/><rect class="g" x="80" y="42" width="41" height="18" rx="3"/><path class="o" d="M220 44Q242 72 220 102Q198 72 220 44Z"/><path class="t" d="M220 44V112"/>` +
@@ -29,7 +29,7 @@ const PHYSIQUE = {
     etapes: [["La patinoire", "l'inertie : sans force, le mouvement continue", "P"], ["Les flèches", "représenter une force, en ajouter deux", "C"], ["Poids n'est pas masse", "le poids et la masse, sur Terre et sur la Lune", "C"],
       ["Plus lourd, plus dur à lancer", "la deuxième loi de Newton", "L"], ["Le skate et le mur", "l'action et la réaction", "C"], ["Ça frotte", "les frottements", "C"], ["Soulever le monde", "le levier", "P"],
       ["La corde et les poulies", "le travail : gagner en force, perdre en distance", "C"], ["Le carambolage", "la quantité de mouvement", "L"], ["La petite balle qui s'envole", "un choc qui transfère l'énergie", "C", "vidéo"],
-      ["L'anneau ou le disque ?", "l'énergie de rotation", "L", "prime vidéo"]],
+      ["L'anneau ou le disque ?", "l'énergie de rotation", "L", "prime vidéo"], ["Sans toucher", "les actions de contact et à distance", "C"]],
     cartes: [
       { t: "Soulever le monde", c: "Équilibrer un levier",
         f: `<path class="g" d="M220 124L202 160H238Z"/><path class="e" d="M60 122H292"/><circle class="o" cx="100" cy="102" r="18"/><rect class="f" x="234" y="68" width="52" height="52" rx="4"/>` + T(100, 108, "20", "s") + T(260, 101, "60", "W") +
@@ -50,7 +50,8 @@ const PHYSIQUE = {
     fais: ["atelier", "Un atelier par étape. Le canon sur la montagne est un jeu à lui tout seul."],
     etapes: [["L'ombre du bâton", "mesurer le tour de la Terre", "P"], ["Le croissant", "les phases de la Lune", "P"], ["La Terre penchée", "les saisons", "P"], ["Le petit pois et le ballon", "le système solaire à l'échelle", "P"],
       ["Le canon sur la montagne", "une orbite est une chute qui rate le sol", "C"], ["La pomme et la Lune", "la gravitation universelle", "C"], ["La mer qui monte", "les marées", "C"], ["Les lunes en retard", "la lumière met du temps à venir", "C"],
-      ["Les ovales", "les orbites sont des ellipses", "L"], ["Le carré et le cube", "la troisième loi de Kepler", "L"], ["Peser la Terre", "déduire une masse d'une orbite", "L"]],
+      ["Les ovales", "les orbites sont des ellipses", "L"], ["Le carré et le cube", "la troisième loi de Kepler", "L"], ["Peser la Terre", "déduire une masse d'une orbite", "L"],
+      ["Une année de chemin", "l'année-lumière, une distance", "C"], ["L'ombre de la Lune", "les éclipses", "C"], ["Un tour, un jour", "le jour, l'année : rotation et révolution", "C"]],
     cartes: [
       { t: "L'ombre du bâton", c: "Mesurer la Terre avec une ombre",
         f: `<circle class="b" cx="160" cy="190" r="100"/><path class="t" d="M160 190V90M160 190L110 103.4M160 160A30 30 0 0 0 145 164"/><path class="d" d="M95 6V114M160 6V86"/><path class="e" d="M110 103.4L95 77.4"/><path class="a" d="M110 103.4L95 114"/><rect class="n" x="153" y="86" width="14" height="9"/>` +
@@ -98,7 +99,8 @@ const PHYSIQUE = {
     etapes: [["Tiède, c'est combien ?", "repérer une température", "P"], ["Le rail trop long", "la dilatation", "P"], ["L'eau qui refuse de chauffer", "les paliers de changement d'état", "P"], ["Le mélange", "l'équilibre thermique", "P"],
       ["La cuillère brûlante", "conduction, convection, rayonnement", "C"], ["Le sable et la mer", "la capacité thermique", "C"], ["Les grains qui gigotent", "la température est une agitation", "C"], ["Le froid a un fond", "le zéro absolu", "C"],
       ["Le fouet qui chauffe l'eau", "le travail devient chaleur", "L"], ["Le ballon dans le congélateur", "la loi des gaz parfaits", "L"], ["Rien ne se perd, tout s'éparpille", "le premier principe, et ce qui ne revient pas", "L"],
-      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"]],
+      ["La couverture de la Terre", "le bilan radiatif et l'effet de serre", "L"], ["Le prix du glaçon", "l'énergie d'un changement d'état", "L"],
+      ["Le téléphone qui chauffe", "les formes de l'énergie et leurs conversions", "C"], ["Les gaz qui tiennent chaud", "l'effet de serre", "C"], ["Ce qui ne s'épuise pas", "les ressources en énergie, renouvelables ou non", "C"]],
     cartes: [
       { t: "L'eau qui refuse de chauffer", c: "Lire un palier de changement d'état",
         f: `<path class="e" d="M40 16V170H304"/><path class="a" d="M40 122L49 110H119L207 50H296"/>` + F.car(64, 122, 2, 1, 22, "b") + T(86, 98, "0 °C", "s") + T(252, 38, "100 °C", "s") + T(172, 192, "temps de chauffe", "s"),
@@ -119,7 +121,7 @@ const PHYSIQUE = {
     etapes: [["La boucle", "le circuit fermé", "P"], ["Ça passe ou ça ne passe pas", "conducteurs et isolants", "P"], ["La guirlande de Noël", "série et dérivation", "P"], ["Le débit", "l'intensité du courant", "C"],
       ["La hauteur de chute", "la tension", "C"], ["Le frein", "la résistance et la loi d'Ohm", "C"], ["La facture", "puissance et énergie électriques", "C"], ["Le fil qui chauffe", "l'effet Joule", "C"],
       ["Le citron", "une pile : deux métaux et un acide", "C"], ["Le réservoir qui se vide", "le condensateur et sa décharge", "L"], ["Le capteur", "le pont diviseur et les capteurs", "L"],
-      ["Ce qui entre ressort", "les lois des nœuds et des mailles", "L"], ["La carte d'identité du dipôle", "la caractéristique tension-courant", "L"]],
+      ["Ce qui entre ressort", "les lois des nœuds et des mailles", "L"], ["La carte d'identité du dipôle", "la caractéristique tension-courant", "L"], ["La courbe qui donne la température", "le capteur et sa courbe d'étalonnage", "L"]],
     cartes: [
       { t: "La guirlande de Noël", c: "Distinguer série et dérivation",
         f: `<path class="e" d="M20 80V40H140V130H20V92M8 80h24M13 92h14M180 80V40H286V130H180V92M168 80h24M173 92h14M215 40V130M250 40V130"/>` + F.ronds([[50, 40], [110, 40]], 11, "w") + F.ronds([[80, 40], [250, 85]], 11, "g") + F.ronds([[215, 85], [286, 85]], 11, "o") +
@@ -161,7 +163,7 @@ const PHYSIQUE = {
     etapes: [["Le théâtre d'ombres", "la lumière va en ligne droite", "P"], ["Le billard", "la réflexion", "P"], ["La paille cassée", "la réfraction", "P"], ["Sept couleurs dans le blanc", "la dispersion et le spectre", "P"],
       ["Rouge plus vert", "additionner des lumières colorées", "P"], ["Le verre qui rassemble", "la lentille convergente et son foyer", "C"], ["L'image à l'envers", "construire une image", "C"], ["Huit minutes de retard", "la vitesse de la lumière", "C"],
       ["La loi du verre", "la loi de Snell-Descartes", "L"], ["Le rayon prisonnier", "la réflexion totale et la fibre optique", "L"], ["Le code-barres des étoiles", "les spectres de raies", "L"], ["La sirène qui passe", "l'effet Doppler", "L"],
-      ["La lunette", "la lunette astronomique", "L"], ["L'œil, un appareil photo", "l'œil : une lentille, un diaphragme, un écran", "L"]],
+      ["La lunette", "la lunette astronomique", "L"], ["L'œil, un appareil photo", "l'œil : une lentille, un diaphragme, un écran", "L"], ["Voir dans le noir", "source primaire ou objet diffusant", "C"]],
     cartes: [
       { t: "La paille cassée", c: "Voir un rayon changer de direction",
         f: `<rect class="b" x="92" y="82" width="136" height="88"/><path class="e" d="M92 30V170H228V30"/><path class="a" d="M208 8L178 82M152 82L104 164"/>` + T(274, 60, "air", "s") + T(274, 134, "eau", "s"),
@@ -183,7 +185,7 @@ const PHYSIQUE = {
     fais: ["atelier", "Un atelier avec un micro et un oscilloscope dessiné : le vrai micro du téléphone peut servir."],
     etapes: [["Le riz qui saute", "le son est une vibration", "C"], ["Le tic-tac", "un signal périodique : période et fréquence", "L"], ["Le coup de pistolet", "mesurer la vitesse du son", "L"],
       ["Le mur du bruit", "le niveau sonore en décibels", "L"], ["La même note, deux voix", "le timbre et le spectre", "L"],
-      ["L'écho de la falaise", "le son rebondit : l'écho et le sonar", "C"], ["Ce que l'oreille n'entend pas", "de 20 à 20 000 hertz : infrasons et ultrasons", "L"]],
+      ["L'écho de la falaise", "le son rebondit : l'écho et le sonar", "C"], ["Ce que l'oreille n'entend pas", "de 20 à 20 000 hertz : infrasons et ultrasons", "L"], ["Trois courts, trois longs", "des signaux pour transmettre une information", "C"]],
     cartes: [], hp: [["Sound/sound.html", "le son"], ["Sound/db.html", "les décibels"], ["Sound/souspe.html", "la vitesse du son"], ["Sound/timbre.html", "le timbre"]] },
 
   grains: { nom: "Les grains de lumière", arch: "ondes", sym: "hν", sous: "Quantique et relativité, en horizon",

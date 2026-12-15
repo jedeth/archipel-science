@@ -48,7 +48,7 @@ const ARCHIPELS = {
 
 const POS = {
   parts: [95, 118], zero: [215, 118], recette: [335, 118], briques: [95, 268], geants: [215, 268], racine: [335, 268],
-  compas: [500, 118], mesure: [615, 118], plein: [500, 268], tresor: [615, 268],
+  compas: [500, 118], mesure: [615, 118], plein: [500, 268], tresor: [615, 268], maquette: [557, 193],
   ressort: [785, 118], chute: [905, 118], pousser: [1025, 118], ciel: [1145, 118],
   air: [785, 268], chaud: [905, 268], circuit: [1040, 268], aimant: [1150, 268],
   parentheses: [95, 426], balance: [215, 426], robot: [335, 426],

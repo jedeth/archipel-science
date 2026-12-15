@@ -22,15 +22,21 @@ describe("les étapes en construction", () => {
     // Le 12 décembre, « Le tambour » (la seconde en physique-chimie) : une île de plus, sans rien à jouer.
     // Le 8 décembre 2026 (la vraie date), les deux premières étapes du lycée de « La boîte noire » se jouent,
     // et les sept autres le soir même : 180 + 7 ; puis sept étapes de seconde d'autres îles : 187 + 7 ;
-    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8.
-    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(47);
-    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(14);
-    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(202);
+    // puis, le 9 décembre, les huit étapes de seconde des cartes du lot 5 : 194 + 8 ; puis, le
+    // 14 décembre 2026, sondage6, sondage7 et roue1, du collège : 202 + 3, et « La grande roue »
+    // a désormais une étape à jouer : une île vide de moins ; puis six du collège, python2 à python6 et robot8 : + 6 ; puis les quatre des Formes, tresor4 à tresor6 et compas10 : + 4 ;
+    // puis trois étapes neuves de 4e avec leur fiche (geants9, des12, compas13) : + 3 ; puis trois étapes neuves du collège avec leur fiche (tri12, ciel12, chaud14) : + 3 ;
+    // puis les six du collège hors parcours (rouille1 à rouille4, compas11, plein8) : + 6.
+    // Le 14 décembre 2026, une île neuve, « La maquette » (l'espace), ses six étapes jouables : une île de plus, et pas vide.
+    expect(Object.keys(ETAPES_CONSTRUITES)).toHaveLength(48);
+    expect(Object.values(ETAPES_CONSTRUITES).filter((liste) => liste.length === 0)).toHaveLength(7);   // 8, puis « La pente » s'ouvre (14 décembre 2026)
+    expect(Object.values(ETAPES_CONSTRUITES).flat()).toHaveLength(318);   // 318 avec sondage11 et chou13, les derniers manques de la 3e (15 décembre 2026) ; 316 avec balance12, la notion d'identité de 4e (15 décembre 2026) ; 315 avec chaud16 et tambour8, la 6e en physique-chimie (15 décembre 2026) ; 313 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 310 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 306 avec ciel13, pousser12 et rayon15, la physique de 5e ; 303 avec compas14 à compas16 ; 300 avec chaud15 (14 décembre 2026, la nuit)
   });
 
-  it("sur « Les dés », les quatre étapes du primaire, les deux du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
-    // des11, de seconde, se joue depuis le 9 décembre 2026, à l'atelier du hasard.
-    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6", "des11"]);
+  it("sur « Les dés », les quatre étapes du primaire, les trois du collège et des11 se jouent, les quatre autres du lycée attendent", () => {
+    // des11, de seconde, se joue depuis le 9 décembre 2026, à l'atelier du hasard ; des12, du
+    // collège (la 4e), depuis le 14 décembre 2026, au bout du sentier.
+    expect(ETAPES_CONSTRUITES.des).toEqual(["des1", "des2", "des3", "des4", "des5", "des6", "des11", "des12"]);
     for (let numero = 7; numero <= 10; numero++) expect(estEnConstruction("des" + numero), "des" + numero).toBe(true);
   });
 
@@ -41,7 +47,7 @@ describe("les étapes en construction", () => {
 
   it("sur « Les parts du gâteau », les cinq étapes du primaire se jouent, et les trois du collège depuis le 10 décembre 2026", () => {
     const ligne = LIGNES.find((l) => l.cle === "parts");
-    const toutes = ["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8"];
+    const toutes = ["parts1", "parts2", "parts3", "parts4", "parts5", "parts6", "parts7", "parts8", "parts9", "parts10"];   // parts9 et parts10, de 6e, le 15 décembre 2026
     expect(ETAPES_CONSTRUITES.parts).toEqual(toutes);
     expect(etapesJouables(ligne).map((episode) => episode.id)).toEqual(toutes);
     for (const nom of toutes) expect(estEnConstruction(nom), nom).toBe(false);
@@ -51,11 +57,15 @@ describe("les étapes en construction", () => {
     // Le nombre d'étapes du primaire de chaque île : ses premières étapes, sans trou.
     // Sur les Nombres, depuis le 10 décembre 2026, les étapes du collège aussi : les îles entières.
     // Depuis le 8 décembre 2026, zero8, zero9, racine9 et recette9, de seconde, à la suite. Et depuis
-    // le 9 décembre, sur les Formes, quatre de seconde plus loin sur le sentier, à l'atelier du repère.
-    const duPrimaire = { zero: 9, recette: 9, briques: 8, geants: 8, racine: 9, compas: 6, plein: 6, tresor: 2 };
-    const deSeconde = { compas: ["compas12"], tresor: ["tresor7", "tresor11", "tresor12"] };
+    // le 9 décembre, sur les Formes, quatre de seconde plus loin sur le sentier, à l'atelier du repère ;
+    // et depuis le 14 décembre, quatre du collège entre les deux : tresor4, tresor5, tresor6 et compas10.
+    // Le même jour, une étape neuve de 4e au bout de deux îles : geants9 (l'île entière se joue
+    // toujours) et compas13, après compas12, rangée ici avec les étapes plus loin sur le sentier.
+    const duPrimaire = { zero: 9, recette: 9, briques: 9, geants: 11, racine: 9, compas: 6, plein: 6, tresor: 2 };   // briques9 et geants11, de 6e, le 15 décembre 2026   // geants10, de seconde, le même jour
+    // Et, le 14 décembre 2026, pour la 4e, compas7, compas8, compas9, plein7 et plein9 ; puis compas11 et plein8, hors parcours.
+    const ensuite = { compas: ["compas7", "compas8", "compas9", "compas10", "compas11", "compas12", "compas13", "compas14", "compas15", "compas16"], plein: ["plein7", "plein8", "plein9"], tresor: ["tresor3", "tresor4", "tresor5", "tresor6", "tresor7", "tresor11", "tresor12", "tresor13"] };
     for (const [cle, combien] of Object.entries(duPrimaire)) {
-      const ligne = LIGNES.find((l) => l.cle === cle), plusLoin = deSeconde[cle] ?? [];
+      const ligne = LIGNES.find((l) => l.cle === cle), plusLoin = ensuite[cle] ?? [];
       const attendues = [...ligne.episodes.slice(0, combien).map((episode) => episode.id), ...plusLoin];
       expect(ETAPES_CONSTRUITES[cle], cle).toEqual(attendues);
       expect(etapesJouables(ligne).map((episode) => episode.id), cle).toEqual(attendues);
@@ -63,19 +73,19 @@ describe("les étapes en construction", () => {
     }
   });
 
-  it("deux îles ont un trou : « Pousser, tirer » saute la 4 et la 9 (lycée), « Le cœur de l'atome » joue la 1, la 2 et la 3", () => {
-    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser2", "pousser3", "pousser5", "pousser6", "pousser7", "pousser8", "pousser10"]);
-    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur1", "coeur2", "coeur3"]);   // la 1 et la 3, du collège, depuis le 10 décembre 2026
+  it("deux îles ont un trou : « Pousser, tirer » saute la 4 et la 9 (lycée), « Le cœur de l'atome » joue la 1, la 2, la 3, puis la 9 et la 10", () => {
+    expect(ETAPES_CONSTRUITES.pousser).toEqual(["pousser1", "pousser2", "pousser3", "pousser5", "pousser6", "pousser7", "pousser8", "pousser10", "pousser12"]);   // pousser12 la nuit du 14 décembre 2026
+    expect(ETAPES_CONSTRUITES.coeur).toEqual(["coeur1", "coeur2", "coeur3", "coeur9", "coeur10"]);   // la 1 et la 3, du collège, depuis le 10 décembre 2026 ; la 9 et la 10, de seconde, depuis le 14
     expect(estEnConstruction("pousser2")).toBe(false);
     expect(estEnConstruction("pousser4")).toBe(true);
     expect(estEnConstruction("coeur4")).toBe(true);
   });
 
-  it("le jeu compte 258 étapes à jouer sur 540 dessinées", () => {
+  it("le jeu compte 374 étapes à jouer sur 582 dessinées", () => {
     // 56 étapes des premières îles (elles n'ont pas de carte de l'océan), les 106 du primaire
     // et les 4 du collège qui ont leur fiche.
-    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(540);   // 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12
-    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(258);   // 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre)
+    expect(LIGNES.flatMap((ligne) => ligne.episodes)).toHaveLength(582);   // 582 avec sondage11 et chou13, les derniers manques de la 3e (15 décembre 2026) ; 580 avec balance12, la notion d'identité de 4e (15 décembre 2026) ; 579 avec chaud16 et tambour8, la 6e en physique-chimie (15 décembre 2026) ; 577 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 574 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 570 avec ciel13, pousser12 et rayon15, la physique de 5e ; 567 avec compas14 à compas16 ; 564 avec chaud15 ; 507, puis les 21 étapes de la seconde en maths le 11 décembre 2026, et les 12 de la physique-chimie le 12, puis trois de 4e en maths le 14, puis tri12, ciel12 et chaud14 le même jour, puis les six de l'île neuve « La maquette » le même jour, puis les six étapes neuves des talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie de seconde, le même jour, puis tri14, le dernier talon du cycle 4 (14 décembre 2026)
+    expect(LIGNES.flatMap((ligne) => etapesJouables(ligne))).toHaveLength(374);   // 374 avec sondage11 et chou13, les derniers manques de la 3e (15 décembre 2026) ; 372 avec balance12, la notion d'identité de 4e (15 décembre 2026) ; 371 avec chaud16 et tambour8, la 6e en physique-chimie (15 décembre 2026) ; 369 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 366 avec parts9, parts10, briques9 et geants11, la 6e (15 décembre 2026) ; 362 avec ciel13, pousser12 et rayon15, la physique de 5e ; 359 avec compas14 à compas16 ; 356 avec chaud15 (14 décembre 2026, la nuit) ; 234, puis boite1 et boite2, les premières du lycée (8 décembre 2026), puis boite3 à boite9 le soir, puis sept de seconde sur d'autres îles, puis les huit du lot 5 (9 décembre), puis sondage6, sondage7 et roue1 le 14 décembre 2026, puis python2 à python6 et robot8 le même jour, puis tresor4, tresor5, tresor6 et compas10 le même jour, puis geants9, des12 et compas13 (étapes neuves de 4e) le même jour, puis tri12, ciel12 et chaud14 le même jour, puis circuit12, de seconde, le même jour, puis compas7, compas8, compas9, plein7 et plein9, pour la 4e, le même jour, puis tableau3, rouille5, tambour1 et tambour6 le 14 décembre 2026, puis tableau1, tableau2, tableau4, tableau5 et tableau6 le même jour, puis douzaine1, vite2 et carbone1 le même jour, puis circuit13 le même jour, puis chute11 le même jour, puis chaud13 le même jour, puis coeur9 et coeur10 le même jour, puis tambour2, tambour3, tambour4, tambour5 et tambour7 le même jour, puis rayon9, rayon10, rayon11 et rayon14 le même jour, puis tableau7 à tableau10 le même jour, puis douzaine2 à douzaine6 et douzaine9 le même jour, puis maquette1 à maquette6, l'île neuve de l'espace, le même jour, puis balance10, balance11, geants10, sondage10, robot13 et tresor13, six talons de seconde, le même jour, puis chute12, circuit14, tri13 et carbone12, des talons de physique-chimie, le 14 décembre 2026, puis rouille1 à rouille4, compas11 et plein8, les six étapes du collège hors parcours, le même jour, puis chou3 à chou6, le pH au collège, le même jour, puis boule2 à boule4, la croissance exponentielle au collège, le même jour, puis escaliers6, la suite géométrique, le même jour, puis pente1 et pente2, les premières étapes de « La pente », le même jour, puis robot6, robot7 et tresor3, trois étapes du collège qui manquaient, le même jour, puis tri14, l'étape neuve du dernier talon du cycle 4, le même jour
   });
 
   it("les étapes des autres îles ne sont pas en construction", () => {

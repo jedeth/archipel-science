@@ -12,6 +12,8 @@
   ses étapes du lycée en construction. Le même jour, douze étapes du lycée s'ajoutent au bout du
   sentier de neuf îles (voir SECONDE.md). LE 12 DÉCEMBRE, la physique-chimie : l'île « Le tambour » (le
   son), et cinq étapes du lycée au bout de quatre îles (chute11, chaud13, circuit12, circuit13, rayon14).
+  LE 14 DÉCEMBRE, trois étapes neuves du collège, pour le parcours de 4e, au bout de trois îles
+  (tri12, ciel12, chaud14).
 
   Ce fichier ne contient que des descriptions, lues par monde.js qui fabrique les îles.
   Mêmes champs que les descriptions de monde.js, sauf « episodes » : monde.js l'ajoute,
@@ -41,7 +43,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "La balance",
     couleur: "#d1495b",
     couleurDuTexte: "#a12c3d",
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*",   // balance12 (15 décembre 2026, la 4e) : l'île gagne 24 de haut
     sol: "herbe",
     graine: 101,
     arbres: ["arbre"],
@@ -60,7 +62,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le robot",
     couleur: "#d1495b",
     couleurDuTexte: "#a12c3d",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*GGD*GGD*GGD*",
     sol: "pave",
     graine: 103,
     arbres: ["arbre", "rocher"],
@@ -74,13 +76,14 @@ export const ILES_DE_L_OCEAN = [
   {
     // LES DÉS : deux rangées de cinq étapes, comme deux lancers posés sur la table.
     // Une cabane où l'on joue, un puits. La onzième étape (la seconde, 11 décembre 2026) part
-    // de la sixième, au bout de la première rangée : l'île ne devait pas s'élargir.
+    // de la sixième, au bout de la première rangée : l'île ne devait pas s'élargir. La
+    // douzième (le collège, 14 décembre 2026) suit la onzième de deux pas, vers le puits.
     cle: "des",
     region: "hasard",
     nom: "Les dés",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*Dd*Dd*Dd*Dd*DGDG*(Gg*Gg*Gg*Gg*)DGG*",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*(Gg*Gg*Gg*Gg*)DGG*GG*",
     sol: "prairie",
     graine: 107,
     arbres: ["arbre", "saule"],
@@ -99,7 +102,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le sondage",
     couleur: "#b03a7f",
     couleurDuTexte: "#862b60",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*DDD*",   // sondage11 (15 décembre 2026, la 3e) : l'île ne grandit pas
     sol: "herbe",
     graine: 109,
     arbres: ["arbre", "conifere"],
@@ -216,7 +219,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "La chute",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*DD*GG*DD*GG*DD*GG*DD*GG*DD*GG*",
+    chemin: "*DD*GG*DD*GG*DD*GG*DD*GG*DD*GG*DD*",
     sol: "herbe",
     graine: 131,
     arbres: ["arbre", "rocher"],
@@ -235,7 +238,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Pousser, tirer",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*",
     sol: "prairie",
     plage: true,
     graine: 137,
@@ -255,7 +258,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le ciel",
     couleur: "#1f9d6b",
     couleurDuTexte: "#136f4b",
-    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*",
+    chemin: "*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*ddd*ggg*DGGG*",   // ciel14 (15 décembre 2026, la 6e) : trouvé par le calcul, l'île ne grandit pas
     sol: "herbe",
     graine: 139,
     arbres: ["conifere"],
@@ -275,7 +278,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chaud et le froid",
     couleur: "#4d7f96",
     couleurDuTexte: "#386177",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*",   // chaud16 (15 décembre 2026, la 6e) : trouvé par le calcul, l'île ne grandit pas
     sol: "sable",
     graine: 149,
     arbres: ["palmier", "rocher"],
@@ -294,7 +297,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le circuit",
     couleur: "#a87c00",
     couleurDuTexte: "#7d5c00",
-    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GDG*GDG*",
+    chemin: "*dgd*dgdg*dgd*dgd*dgd*DGD*DGD*DGD*DGDG*DGD*GDG*GDG*GDG*",
     sol: "pave",
     graine: 151,
     arbres: ["arbre", "rocher"],
@@ -332,7 +335,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le rayon",
     couleur: "#2b78c5",
     couleurDuTexte: "#1e5c9e",
-    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*Dd*gdgd*",   // rayon15 (la nuit du 14 décembre 2026) remonte au-dessus de rayon14 : l'île garde sa largeur
     sol: "sable",
     plage: true,
     graine: 163,
@@ -353,7 +356,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le tambour",
     couleur: "#2b78c5",
     couleurDuTexte: "#1e5c9e",
-    chemin: "*Dd*Dd*DGDG*Gg*Gg*Gg*",
+    chemin: "*Dd*Dd*DGDG*Gg*Gg*Gg*DDGD*",   // tambour8 (15 décembre 2026, la 6e)
     sol: "sable",
     plage: true,
     graine: 223,
@@ -373,7 +376,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le grand tri",
     couleur: "#0e9aa7",
     couleurDuTexte: "#0a6b74",
-    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*",
+    chemin: "*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*ddd*ggg*ggg*ddd*DDDD*",   // tri15 (15 décembre 2026, la 6e)
     sol: "prairie",
     graine: 167,
     arbres: ["saule", "roseau"],
@@ -450,7 +453,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Le chou rouge",
     couleur: "#8e3fb5",
     couleurDuTexte: "#6f2d90",
-    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*",
+    chemin: "*dd*gg*dd*gg*dd*gg*dd*gg*dd*gg*DDDD*GDGD*",   // chou12 (15 décembre 2026, la 6e), puis chou13 (la 3e) : l'île ne grandit pas
     sol: "prairie",
     graine: 179,
     arbres: ["arbre", "saule"],
@@ -490,7 +493,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "Les chaînes de carbone",
     couleur: "#8e3fb5",
     couleurDuTexte: "#6f2d90",
-    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*",
+    chemin: "*Dd*Dd*Dd*DGDG*Gg*Gg*Gg*DGDG*Dd*Dd*Dd*",
     sol: "prairie",
     graine: 211,
     arbres: ["arbre", "saule"],

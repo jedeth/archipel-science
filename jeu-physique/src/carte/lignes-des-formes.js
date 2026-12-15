@@ -3,13 +3,16 @@
   =======================================
   Trois îles de l'océan des notions (src/ocean/), posées sur la carte du jeu le 2 décembre
   2026 : la géométrie à la règle et au compas, les périmètres, les aires et les volumes,
-  les repères et les vecteurs. Trente étapes en tout.
+  les repères et les vecteurs. Trente étapes en tout. Une quatrième le 14 décembre 2026,
+  « La maquette » : l'espace (patrons, perspective cavalière, repérage dans un pavé,
+  sections, vues), six étapes.
 
   La quatrième île de l'archipel, « La mesure », est sur la carte depuis
   longtemps : sa ligne est dans episodes.js, avec les premières îles.
 
-  AUCUNE DE CES ÉTAPES N'EST ENCORE CODÉE. Elles sont toutes « en construction » (voir
-  chantiers.js) : la carte les dessine en gris, et leur fiche le dit, sans bouton.
+  Une étape se joue dès qu'elle a sa fiche du moule (FICHES_DU_COLLEGE ou FICHES_DU_LYCEE,
+  dans src/episodes/moule/moule.js) ; les autres sont « en construction » (voir chantiers.js) :
+  la carte les dessine en gris, et leur fiche le dit, sans bouton.
 
   D'OÙ VIENNENT LES TEXTES
     - id et titre : ceux de l'océan (src/ocean/catalogue.js). Le nom d'une étape est la
@@ -19,7 +22,7 @@
       le nom de la notion. Chaque nombre cité a été recalculé (voir le test « les résumés
       des Formes tombent juste », dans carte.test.js).
 
-  Ce fichier est lu par episodes.js, qui ajoute ces trois lignes à la suite des autres.
+  Ce fichier est lu par episodes.js, qui ajoute ces quatre lignes à la suite des autres.
 */
 
 export const LIGNES_DES_FORMES = [
@@ -98,6 +101,32 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 12",
         titre: "L'ombre au pied du mur",
         resume: "Le soleil est à la verticale. Un poteau penché projette son ombre au sol. Où tombe exactement l'ombre de son sommet ? Cherche le point du sol le plus proche du sommet, puis montre que c'est le même. Quelle distance sépare alors le sommet du sol ?"
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : une notion de 4e que la carte n'avait pas.
+        id: "compas13",
+        numero: "Étape 13",
+        titre: "Le triangle au téléphone",
+        resume: "Ton ami doit tracer exactement le même triangle que toi, mais il ne le voit pas : tu le lui dictes au téléphone. Longueurs, angles : combien de mesures faut-il lui donner, et lesquelles ?"
+      },
+      {
+        // Les trois suivantes, la nuit du 14 décembre 2026 : trois notions de 5e que la carte n'avait pas.
+        id: "compas14",
+        numero: "Étape 14",
+        titre: "Les baguettes croisées",
+        resume: "Deux crayons de longueurs différentes, croisés en leur milieu, et un élastique tendu autour de leurs quatre bouts. Tourne l'un des crayons : la figure change. Mais qu'est-ce qui ne change jamais ?"
+      },
+      {
+        id: "compas15",
+        numero: "Étape 15",
+        titre: "Le Z des parallèles",
+        resume: "Une rue coupe deux avenues parallèles. Au premier carrefour, elle fait un angle de 65° avec l'avenue. Au second carrefour, sans rapporteur, que sais-tu des angles ? Lesquels sont égaux, et pourquoi ?"
+      },
+      {
+        id: "compas16",
+        numero: "Étape 16",
+        titre: "Trois hauteurs, un point",
+        resume: "Un triangle de carton a trois côtés : trois bases possibles pour calculer son aire, et trois hauteurs. Les trois calculs donnent-ils la même aire ? Et ces trois hauteurs, où se croisent-elles ?"
       }
     ],
   },
@@ -236,6 +265,57 @@ export const LIGNES_DES_FORMES = [
         numero: "Étape 12",
         titre: "La droite en trois nombres",
         resume: "Tous les points du rail vérifient 2x − 3y + 3 = 0. Le point (3 ; 3) est-il sur le rail ? Et (6 ; 4) ? Trois nombres suffisent à décrire la droite, et deux d'entre eux cachent la direction du rail. Lesquels ?"
+      },
+      {
+        // Ajoutée le 14 décembre 2026, au bout de l'île : un talon de seconde reçoit son étape.
+        id: "tresor13",
+        numero: "Étape 13",
+        titre: "Le parallélogramme écrasé",
+        resume: "Deux flèches partent du même point, u (3 ; 1) et v (5 ; 2), et tendent un parallélogramme. Quelle est son aire, en carreaux ? Et que devient-il quand v s'aligne sur u ? Un seul calcul, ad − bc, répond aux deux questions.",
+      }
+    ],
+  },
+  {
+    // Ajoutée le 14 décembre 2026 : « Représenter l'espace », le thème du cycle 4 qui n'avait pas d'île
+    // (repères annuels de la 5e, de la 4e et de la 3e, BOEN n° 22 du 29 mai 2019).
+    cle: "maquette",
+    nom: "La maquette",
+    episodes: [
+      {
+        id: "maquette1",
+        numero: "Étape 1",
+        titre: "Le dé à plat",
+        resume: "Découpe un dé en carton le long de quelques arêtes, sans rien détacher : il s'étale en six carrés. Les faces opposées d'un dé font toujours 7. Sur le carton déplié, où sont le 1 et le 6 ? Et six carrés collés au hasard se replient-ils toujours en cube ?"
+      },
+      {
+        id: "maquette2",
+        numero: "Étape 2",
+        titre: "La boîte qui penche",
+        resume: "Dessine une boîte à chaussures sur une feuille plate, comme tu la vois. La face de devant garde sa forme. Mais les arêtes qui s'enfoncent vers le fond, dans quel sens les tracer, et de quelle longueur ? Et celles que tu ne vois pas, les oublies-tu ?"
+      },
+      {
+        id: "maquette3",
+        numero: "Étape 3",
+        titre: "La mouche dans la boîte",
+        resume: "Une mouche s'est posée dans une boîte de 5 cm de long, 4 cm de large et 3 cm de haut. Deux nombres ne suffisent plus pour dire où elle est. Pars d'un coin : combien de nombres te faut-il, dans quel ordre, et lequel ne dépasse jamais 3 ?"
+      },
+      {
+        id: "maquette4",
+        numero: "Étape 4",
+        titre: "Le cornet déplié",
+        resume: "Un cornet de glace a une ouverture de 3 cm de rayon et un bord de 12 cm. Coupe-le le long d'un trait droit et déplie-le : quelle forme obtiens-tu, et quelle part d'un disque entier ? Et une pyramide à base carrée, combien de triangles autour du carré ?"
+      },
+      {
+        id: "maquette5",
+        numero: "Étape 5",
+        titre: "Trancher le fromage",
+        resume: "Un couteau tranche un pavé de fromage, une bûche ronde et une boule de mozzarella. Selon le solide et le sens du couteau, la face coupée change de forme. Lequel donne toujours un disque, quel que soit le coup ? Et peut-on tirer un triangle d'un cube ?"
+      },
+      {
+        id: "maquette6",
+        numero: "Étape 6",
+        titre: "Vu du ciel",
+        resume: "Un drone photographie un objet d'en haut : un rond. Ton ami, au sol, le voit de face : un triangle. Quel est cet objet ? Puis un autre : un rectangle de face, un rond d'en haut. Une seule vue suffit-elle pour reconnaître un solide à coup sûr ?"
       }
     ],
   },

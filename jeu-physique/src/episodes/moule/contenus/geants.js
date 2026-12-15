@@ -12,6 +12,17 @@
     geants6 « Empiler les exposants »     : calculer avec les puissances ;
     geants7 « Le nombre en valise »       : l'écriture scientifique ;
     geants8 « À la louche »               : estimer un ordre de grandeur.
+  Et une neuvième, du collège (14 décembre 2026), ajoutée au bout de l'île pour la 4e, jouée
+  dans le même atelier (son mode « prefixes ») :
+    geants9 « Du nano au giga »           : les préfixes de nano à giga.
+
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js ; sa fonction s'appelle
+  surLArdoise, la fonction ardoise de ce fichier étant celle des puissances) :
+    geants10 « Les chiffres qui comptent » : arrondir, encadrer, les chiffres significatifs.
+
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins :
+    geants11 « Huit milliards »           : lire et écrire les grands nombres entiers.
 
   Le fil de l'île : multiplier encore et encore emmène très vite très loin. On le voit sur
   l'échiquier (on double), on apprend à l'écrire (le petit chiffre), on compte les zéros de
@@ -103,7 +114,7 @@ function milliard(alt) {
   };
 }
 
-// ---- L'atelier des puissances (geants5 à geants8) ----------------------------------------
+// ---- L'atelier des puissances (geants5 à geants9) ----------------------------------------
 // Un curseur qu'on traîne sur une glissière, un compteur qui écrit le calcul : voir
 // src/ateliers/mondes/puissances.js (« monde: "puissances" »).
 function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, alt }) {
@@ -115,6 +126,56 @@ function ardoise(puissances, { x = 40, nom = "le curseur", reglages, objectif, a
 const PUISSANCES_DE_DEPART = { cle: "puissance", nom: "Au départ" };
 const GRANDEURS = { cle: "grandeur", nom: "Le nombre" };
 const BATTEMENTS = { cle: "battement", nom: "On compte" };
+
+// ---- La scène de geants9 : une bactérie et un virus, pas à la même échelle ----------------
+// La bactérie est un bâtonnet ; le virus, un rond hérissé de huit pointes, une tous les 45°.
+function bacterieEtVirus(alt) {
+  const dixieme = (n) => Math.round(n * 10) / 10;
+  const [cx, cy] = [250, 78];
+  let pointes = "";
+  for (let k = 0; k < 8; k += 1) {
+    const angle = (k * Math.PI) / 4 + Math.PI / 8;
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    pointes += `<line class="t" x1="${dixieme(cx + 28 * c)}" y1="${dixieme(cy + 28 * s)}" x2="${dixieme(cx + 38 * c)}" y2="${dixieme(cy + 38 * s)}"/>`
+      + `<circle class="rouge" cx="${dixieme(cx + 41 * c)}" cy="${dixieme(cy + 41 * s)}" r="3.5"/>`;
+  }
+  return {
+    type: "dessin",
+    vue: [320, 168],
+    alt,
+    svg: `<text class="petit doux" x="160" y="16" text-anchor="middle">au microscope électronique, pas à la même échelle</text>`
+      + `<rect class="vert" x="24" y="56" width="130" height="44" rx="22"/><path class="t" d="M154 78q8 -8 16 0t16 0"/>`
+      + `<text class="gras" x="89" y="126" text-anchor="middle">2 µm</text><text class="petit doux" x="89" y="142" text-anchor="middle">une bactérie</text>`
+      + pointes + `<circle class="rouge" cx="${cx}" cy="${cy}" r="28"/>`
+      + `<text class="gras" x="${cx}" y="146" text-anchor="middle">100 nm</text><text class="petit doux" x="${cx}" y="162" text-anchor="middle">un virus</text>`,
+  };
+}
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+
+// ---- geants11 « Huit milliards » (15 décembre 2026, au matin : un manque du parcours de 6e) ----
+const LE_COMPTEUR = `<rect class="e" x="20" y="40" width="280" height="64" rx="8"/>
+      <text class="gras blanc" x="160" y="82" text-anchor="middle">8231456789</text>
+      <text class="petit doux" x="160" y="132" text-anchor="middle">habitants de la Terre, ce matin</text>`;
+// La droite des milliards, de 0 à 10 : la population de la Terre en 1800, en 1927, aujourd'hui.
+const LA_DROITE_DES_MILLIARDS = (() => {
+  const x0 = 20, pas = 28;
+  let traits = "";
+  for (let n = 0; n <= 10; n++) traits += `M${x0 + pas * n} 72V88`;
+  const nombres = [0, 2, 4, 6, 8, 10].map((n) => `<text class="petit" x="${x0 + pas * n}" y="108" text-anchor="middle">${n}</text>`).join("");
+  // Les dates de 1800 et de 1927, trop proches, s'écartent : l'une finit à gauche de son point, l'autre commence à droite.
+  const points = [[1, "1800", "end", -4], [2, "1927", "start", 4], [8.2, "2025", "middle", 0]].map(([v, an, ancre, decalage]) => `<circle class="p" cx="${(x0 + pas * v).toFixed(1)}" cy="80" r="6"/>` +
+    `<text class="petit rouge" x="${(x0 + pas * v + decalage).toFixed(1)}" y="58" text-anchor="${ancre}">${an}</text>`).join("");
+  return `<path class="t" d="M${x0} 80H${x0 + pas * 10}${traits}"/>${nombres}${points}
+      <text class="petit doux" x="160" y="134" text-anchor="middle">en milliards d'habitants</text>`;
+})();
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -859,6 +920,278 @@ export const ETAPES = {
       { mot: "L'ordre de grandeur", texte: "La bonne puissance de dix : 4 × 10⁷ battements par an, et non 10⁶ ou 10⁹." },
       { mot: "Calculer à la louche", texte: "On arrondit chaque nombre, on compte les puissances de dix, on ne garde qu'un chiffre." },
       { mot: "Un milliard de secondes", texte: "Environ 32 ans : une vie en compte deux ou trois." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Ajoutée le 14 décembre 2026, au bout de l'île : les préfixes de nano à giga (la 4e).
+  geants9: {
+    accroche: [
+      "Au microscope électronique, une bactérie mesure 2 µm de long, et un virus 100 nm.",
+      "À lire les nombres seuls, 100 écrase 2.",
+      "Combien de ces virus, mis bout à bout, font la longueur de la bactérie ?",
+    ],
+    figure: bacterieEtVirus("À gauche, une bactérie en forme de bâtonnet, marquée 2 µm. À droite, un virus rond hérissé de pointes, marqué 100 nm. Les deux dessins ne sont pas à la même échelle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Aucun : 100 contre 2, le virus est le plus long" },
+        { id: "b", texte: "Deux mille : un virus par nanomètre" },
+        { id: "c", texte: "Vingt : la bactérie est vingt fois plus longue" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Les nombres seuls trompent : 2 µm et 100 nm ne sont pas dans la même unité. Un micromètre vaut mille nanomètres, donc 2 µm = 2 000 nm, vingt fois plus que 100 nm.",
+        b: "2 µm = 2 000 nm, c'est juste. Mais chaque virus prend 100 nm de la longueur, pas 1 nm : 2 000 ÷ 100 = 20 virus, pas 2 000.",
+        c: "Gagné. Un micromètre vaut mille nanomètres : 2 µm = 2 000 nm. Et 2 000 ÷ 100 = 20 : vingt virus bout à bout font une bactérie.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Parcourir l'échelle",
+        figure: ardoise({ mode: "prefixes" }, { x: 160, nom: "l'exposant", alt: "Une échelle des puissances de dix de mètres, de 10 puissance moins 9 à 10 puissance 9, nommées tous les trois crans : nm, µm, mm, m, km, Mm, Gm. Une glissière choisit l'exposant." }),
+        texte: "Traîne le curseur : à chaque cran, la longueur est multipliée par dix. Certains crans ont un nom, le préfixe, collé devant le mètre : milli (10⁻³), micro (10⁻⁶), nano (10⁻⁹) vers le petit ; kilo (10³), méga (10⁶), giga (10⁹) vers le grand. Va voir le virus, puis la bactérie.",
+      },
+      {
+        bouton: "Passer à la même unité",
+        figure: { type: "tableau", entetes: ["", "En mètres", "En nanomètres"], lignes: [["la bactérie", "2 × 10⁻⁶ m", "2 000 nm"], ["le virus", "10⁻⁷ m", "100 nm"]], alt: "Un tableau : la bactérie mesure 2 fois 10 puissance moins 6 mètre, soit 2 000 nm ; le virus 10 puissance moins 7 mètre, soit 100 nm." },
+        texte: "Pour comparer, il faut une seule unité. Un micromètre vaut 10⁻⁶ m, soit mille fois 10⁻⁹ m : mille nanomètres. Donc 2 µm = 2 000 nm, et 2 000 ÷ 100 = 20 : vingt virus bout à bout font la bactérie. Le 100 était le plus grand nombre, pas la plus grande longueur.",
+      },
+      {
+        bouton: "Des préfixes partout",
+        figure: { type: "tableau", entetes: ["Préfixe", "Symbole", "Puissance", "Par exemple"], lignes: [["giga", "G", "10⁹", "le Soleil : 1,4 Gm"], ["méga", "M", "10⁶", "900 MW : un réacteur"], ["kilo", "k", "10³", "1 kg de farine"], ["milli", "m", "10⁻³", "330 mL : une canette"], ["micro", "µ", "10⁻⁶", "2 µm : une bactérie"], ["nano", "n", "10⁻⁹", "100 nm : un virus"]], alt: "Un tableau des six préfixes, de giga à nano : leur symbole, leur puissance de dix, et un exemple pour chacun." },
+        texte: "Les mêmes préfixes servent à toutes les unités : le gramme, le litre, le watt, la seconde. Une nanoseconde, c'est 10⁻⁹ s. Près de l'unité, il y en a quatre de plus, qui vont de dix en dix : hecto (10²), déca (10), déci (10⁻¹), centi (10⁻²).",
+      },
+    ],
+    aRefaire: "Fais la chasse aux préfixes dans la maison : mL sur une bouteille, kWh sur une facture, Go sur un téléphone, mg sur une boîte de céréales. Pour chacun, écris la quantité avec une puissance de dix, par exemple 330 mL = 330 × 10⁻³ L = 0,33 L.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mille kilomètres : trouve cette longueur sur l'échelle, et lâche le curseur dessus.",
+        figure: ardoise({ mode: "prefixes" }, { x: 160, nom: "l'exposant", objectif: { corps: "g", mode: "arreter", mesure: { cle: "exposant", min: 6, max: 6 } }, alt: "L'échelle des préfixes, de 10 puissance moins 9 à 10 puissance 9 mètres, et la glissière de l'exposant." }),
+        reussi: "Oui : 1 000 km = 10³ × 10³ m = 10⁶ m, un mégamètre. À peu près la France, d'un bout à l'autre.",
+        rate: "Un kilomètre, c'est 10³ m. Mille fois plus, c'est trois crans de plus vers la droite : 10⁶ m.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un cheveu fait 80 µm d'épaisseur. Combien cela fait-il de millimètres ?",
+        attendu: 0.08,
+        unite: "mm",
+        reussi: "Oui : un millimètre vaut 1 000 µm, donc 80 µm = 80 ÷ 1 000 = 0,08 mm. Moins d'un dixième de millimètre.",
+        rate: "Un micromètre est mille fois plus petit qu'un millimètre : divise 80 par 1 000.",
+        indices: {
+          "80000": "Tu as multiplié par 1 000. Mais le micromètre est le plus petit des deux : 80 µm font moins d'un millimètre. Divise : 80 ÷ 1 000.",
+          "0.8": "Entre micro et milli, il y a trois crans de puissance de dix, un facteur 1 000, pas 100 : 80 ÷ 1 000 = 0,08.",
+          "8": "Entre micro et milli, il y a trois crans de puissance de dix, un facteur 1 000, pas 10 : 80 ÷ 1 000 = 0,08.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sur la fiche d'une éolienne, on lit « 3 MW ». Ton voisin traduit : « 3 milliwatts ». A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : M veut dire milli" },
+          { id: "b", texte: "Non : M majuscule, c'est méga, trois millions de watts" },
+          { id: "c", texte: "Peu importe : M ou m, c'est la même lettre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Milli s'écrit avec un m minuscule : 3 mW. Le M majuscule, c'est méga, 10⁶ : 3 MW = 3 × 10⁶ W, trois millions de watts. Entre les deux, un facteur 10⁹, un milliard.",
+          b: "Oui. M majuscule, méga, 10⁶ ; m minuscule, milli, 10⁻³. 3 MW = 3 000 000 W. Une seule lettre change, et la puissance est un milliard de fois plus grande.",
+          c: "Elle ne se lit pas pareil : m minuscule, milli (10⁻³) ; M majuscule, méga (10⁶). 3 mW et 3 MW diffèrent d'un facteur 10⁹, un milliard. Sur une étiquette, une majuscule n'est jamais là par hasard.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le préfixe", texte: "Un nom collé devant l'unité pour dire une puissance de dix : giga 10⁹, méga 10⁶, kilo 10³, puis l'unité seule, milli 10⁻³, micro 10⁻⁶, nano 10⁻⁹. D'une marche à la suivante, un facteur 1 000." },
+      { mot: "Une seule unité pour comparer", texte: "2 µm et 100 nm ne se comparent pas sur leurs nombres : 2 µm = 2 000 nm, vingt fois 100 nm. On passe d'abord à la même unité." },
+      { mot: "Majuscule ou minuscule", texte: "M, c'est méga (10⁶) ; m, c'est milli (10⁻³) : un facteur d'un milliard entre les deux. µ est la lettre grecque mu, pour micro." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 10 — « Les chiffres qui comptent » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  geants10: {
+    accroche: [
+      "Ta calculatrice écrit π = 3,141592654 : dix chiffres.",
+      "Archimède, il y a plus de 2 200 ans, n'en était sûr que de trois : 3,14.",
+      "Combien de chiffres faut-il garder d'un nombre ?",
+    ],
+    figure: surLArdoise({ mode: "chiffres" }, { x: 136, nom: "les chiffres", alt: "Les huit premiers chiffres de π dans des cases, les trois premiers en couleur ; dessous, un segment de 3,14 à 3,15 avec π dedans. Le compteur écrit l'arrondi et l'encadrement." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Tous ceux de la calculatrice : plus, c'est plus juste" },
+        { id: "b", texte: "Autant que les mesures en donnent, pas plus" },
+        { id: "c", texte: "Toujours deux après la virgule" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Les chiffres de la calculatrice sont justes pour le calcul, pas pour le monde. Si tes données ne sont sûres qu'à trois chiffres, les suivants du résultat sont inventés.",
+        b: "Gagné. Un résultat n'est pas plus précis que les mesures qui l'ont donné. Mesuré au millimètre, 10,0 cm a trois chiffres sûrs : 10 ÷ 3 s'écrira 3,33, pas 3,333333333.",
+        c: "Deux décimales, c'est une habitude, pas une règle : 0,00734 m n'y garderait qu'un chiffre utile, 299 792 458 m/s en aurait onze. On compte les chiffres significatifs.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Arrondir chiffre par chiffre",
+        figure: surLArdoise({ mode: "chiffres" }, { x: 136, nom: "les chiffres", reglages: [{ cle: "lecture", nom: "Le nombre" }], alt: "Les cases de chiffres et l'encadrement, avec un réglage pour choisir le nombre : π, la vitesse de la lumière, l'épaisseur d'un cheveu, 1 ÷ 3." }),
+        texte: "Glisse le curseur : à chaque chiffre de plus, l'encadrement devient dix fois plus étroit. La lumière file à 3,00 × 10⁸ m/s à trois chiffres : l'écriture scientifique dit combien comptent, 300 000 000 ne le dit pas.",
+      },
+      {
+        bouton: "Compter les chiffres",
+        figure: { type: "tableau", entetes: ["le nombre", "chiffres significatifs"], lignes: [["3,14", "3"], ["0,0734", "3"], ["2,50", "3"], ["2,5", "2"], ["1,20 × 10⁴", "3"]], alt: "Un tableau. 3,14 : trois chiffres significatifs. 0,0734 : trois. 2,50 : trois. 2,5 : deux. 1,20 × 10⁴ : trois." },
+        texte: "On compte à partir du premier chiffre qui n'est pas zéro : les zéros de devant ne comptent pas, ceux de la fin si. 2,50 dit qu'on a mesuré les centièmes ; 2,5 ne le dit pas.",
+      },
+    ],
+    aRefaire: "Mesure la longueur de ta trousse à la règle, au millimètre près, puis divise-la par 3 à la calculatrice. L'écran affiche dix chiffres : combien sont vrais ? Mesure encore deux fois : le dernier chiffre bouge-t-il ? Garde autant de chiffres que ta mesure en donne.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Arrondis la vitesse de la lumière à deux chiffres significatifs.",
+        figure: surLArdoise({ mode: "chiffres", lecture: 2 }, { nom: "les chiffres", objectif: { corps: "c", mode: "arreter", mesure: { cle: "chiffres", min: 2, max: 2 } }, alt: "Les cases des chiffres de 299 792 458 m/s ; le curseur part d'un seul chiffre." }),
+        reussi: "Oui : 3,0 × 10⁸ m/s. Le 0 compte : il dit qu'on est sûr du dixième.",
+        rate: "Compte les chiffres en couleur : il en faut deux, 3,0.",
+      },
+      {
+        type: "nombre",
+        consigne: "Arrondis 0,004 528 à deux chiffres significatifs.",
+        attendu: 0.0045,
+        reussi: "Oui : 0,0045. Les zéros de devant ne comptent pas : les deux chiffres significatifs sont 4 et 5, et le 2 qui suit fait arrondir en dessous.",
+        rate: "Les zéros de devant ne comptent pas : commence au 4, et garde deux chiffres.",
+        indices: {
+          "0": "À deux décimales, il ne reste rien. On compte les chiffres significatifs à partir du 4.",
+          "0.0046": "Le chiffre qui suit le 5 est un 2 : on arrondit en dessous, 0,0045.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un rectangle mesure 2,4 cm sur 1,3 cm. Un élève écrit son aire : 3,12 cm². Combien de chiffres garder ?",
+        reponses: [
+          { id: "a", texte: "3,12 cm² : le calcul est exact" },
+          { id: "b", texte: "3,1 cm² : deux chiffres, comme les mesures" },
+          { id: "c", texte: "3 cm² : un seul chiffre" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le produit 2,4 × 1,3 = 3,12 est exact, mais 2,4 et 1,3 ne sont sûrs qu'à deux chiffres. Le 2 des centièmes est inventé : on écrit 3,1 cm².",
+          b: "Oui : les mesures ont deux chiffres significatifs, le résultat aussi, 3,1 cm². Le 2 des centièmes ne veut rien dire.",
+          c: "Trop court : les mesures ont deux chiffres sûrs, l'aire peut en garder deux : 3,1 cm².",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un chiffre significatif", texte: "Tout chiffre écrit à partir du premier qui n'est pas zéro : 0,0734 en a trois, 2,50 aussi." },
+      { mot: "Arrondir", texte: "Garder le nombre le plus proche avec moins de chiffres : π ≈ 3,14 à trois chiffres." },
+      { mot: "Encadrer", texte: "Donner deux bornes au même pas : 3,14 ≤ π < 3,15 encadre π au centième." },
+    ],
+  },
+  geants11: {
+    accroche: [
+      "Sur un site, le compteur de la population mondiale affiche 8231456789.",
+      "Pas un espace entre les chiffres.",
+      "Combien d'habitants y a-t-il sur Terre ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 150],
+      alt: "Un compteur noir aux chiffres blancs : 8231456789, sans espace. Dessous : habitants de la Terre, ce matin.",
+      svg: LE_COMPTEUR,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Huit cent vingt-trois millions, et des poussières" },
+        { id: "b", texte: "Huit milliards deux cent trente et un millions…" },
+        { id: "c", texte: "Quatre-vingt-deux milliards, et des poussières" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Tu as coupé depuis la gauche. On coupe par trois en partant de la droite : 8 231 456 789. Le 8, tout seul à gauche, compte des milliards : huit milliards deux cent trente et un millions…",
+        b: "Gagné. Par trois depuis la droite : 789 unités, 456 milliers, 231 millions, et 8 milliards. Environ huit milliards d'habitants.",
+        c: "Il y a dix chiffres. Coupés par trois depuis la droite, le premier groupe n'en a qu'un : 8 231 456 789. Huit milliards, pas quatre-vingt-deux.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Couper par trois",
+        figure: {
+          type: "tableau",
+          entetes: ["milliards", "millions", "milliers", "unités"],
+          lignes: [["8", "231", "456", "789"]],
+          surligner: [[0, 0]],
+          alt: "Un tableau des classes. Le nombre du compteur : 8 milliards, 231 millions, 456 milliers, 789 unités.",
+        },
+        texte: "On coupe les chiffres par trois, en partant de la droite : unités, milliers, millions, milliards. Le compteur dit 8 231 456 789 : huit milliards deux cent trente et un millions, et des poussières. La France : 68 600 000, soixante-huit millions six cent mille.",
+      },
+      {
+        bouton: "Comparer en barres",
+        figure: {
+          type: "barres",
+          barres: [{ nom: "la Terre", valeur: 8.2, classe: "p" }, { nom: "l'Inde", valeur: 1.46, classe: "jaune" }, { nom: "la Chine", valeur: 1.42, classe: "jaune" }, { nom: "la France", valeur: 0.069, classe: "rouge" }],
+          alt: "Quatre barres, en milliards d'habitants : la Terre 8,2 ; l'Inde 1,46 ; la Chine 1,42 ; la France 0,069, une barre presque invisible.",
+        },
+        texte: "Toutes les barres à la même échelle, en milliards. L'Inde et la Chine dépassent chacune le milliard. La France, 0,069 milliard, tient à peine : il en faudrait environ 120 pour peupler la Terre.",
+      },
+      {
+        bouton: "Placer sur la droite",
+        figure: {
+          type: "dessin",
+          vue: [320, 150],
+          alt: "Une droite graduée de 0 à 10 milliards. Trois points : 1 milliard en 1800, 2 milliards en 1927, 8,2 milliards en 2025.",
+          svg: LA_DROITE_DES_MILLIARDS,
+        },
+        texte: "De milliard en milliard, la population de la Terre tombe juste après 8 : 8,2 milliards en 2025. Vers 1800, elle venait d'atteindre son premier milliard ; le deuxième a demandé plus d'un siècle, jusqu'en 1927.",
+      },
+    ],
+    aRefaire: "Avec une calculatrice : combien de chiffres son écran montre-t-il au plus ? Tape 999 999 999 + 1 : que se passe-t-il ? Puis lis à voix haute le nombre d'habitants de ta ville, de ton pays, de la Terre, en coupant par trois depuis la droite.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Comment se lit 2 050 000 000 ?",
+        reponses: [
+          { id: "a", texte: "Deux millions cinquante mille" },
+          { id: "b", texte: "Deux milliards cinquante millions" },
+          { id: "c", texte: "Deux cent cinq millions" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Compte les groupes de trois depuis la droite : 000 unités, 000 milliers, 050 millions, et 2 milliards. Deux milliards cinquante millions.",
+          b: "Oui. 2 | 050 | 000 | 000 : deux milliards, cinquante millions, zéro millier, zéro unité.",
+          c: "Il y a dix chiffres, pas neuf : le 2 est seul dans la classe des milliards. Deux milliards cinquante millions.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "La Terre compte environ 8 200 millions d'habitants, la France 68 millions. Combien de fois plus d'habitants sur Terre qu'en France ? Arrondis à l'unité.",
+        attendu: 121,
+        tolerance: 0.5,
+        unite: "fois",
+        reussi: "Oui : 8 200 ÷ 68 ≈ 120,6, soit 121 fois plus. La Terre compte environ cent vingt France.",
+        rate: "Divise le plus grand nombre de millions par le plus petit, puis arrondis à l'unité.",
+        indices: {
+          "120": "Presque : 8 200 ÷ 68 ≈ 120,6. Au-delà de la demie, on arrondit à l'unité du dessus : 121.",
+          "0.008": "Tu as divisé dans l'autre sens : c'est le grand nombre qu'on divise par le petit.",
+          "1206": "Un zéro de trop : 8 200 ÷ 68 ≈ 120,6.",
+          "12": "Il manque un zéro : 8 200 ÷ 68 ≈ 120,6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un milliard, c'est combien de millions ?",
+        reponses: [
+          { id: "a", texte: "100 millions" },
+          { id: "b", texte: "1 000 millions" },
+          { id: "c", texte: "1 000 000 de millions" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. 1 000 000 000 a trois zéros de plus que 1 000 000 : trois zéros de plus, c'est mille fois plus. Un milliard, c'est mille millions.",
+          b: "Oui. Un milliard, 1 000 000 000, c'est mille millions. Chaque classe vaut mille fois la précédente.",
+          c: "Un million de millions, c'est mille milliards : on l'appelle un billion. Un milliard n'est que mille millions.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Les classes", texte: "Des groupes de trois chiffres, depuis la droite : unités, milliers, millions, milliards. Chaque classe vaut mille fois la précédente." },
+      { mot: "Un milliard", texte: "1 000 000 000 : mille millions. Il s'écrit avec neuf zéros." },
+      { mot: "Le billion", texte: "En français, un billion vaut mille milliards. L'anglais billion, lui, ne vaut qu'un milliard : attention aux traductions." },
     ],
   },
 };

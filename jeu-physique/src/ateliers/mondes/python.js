@@ -21,22 +21,39 @@
 
   Les lancers sont tirés par suiteAuHasard (commun.js) : une même exécution redonne toujours les
   mêmes dés, comme un programme qu'on aurait lancé avec random.seed.
+
+  Et, le 14 décembre 2026, deux modes pour les étapes du collège de l'île (essais dans
+  python-college.test.js) :
+
+    condition (python3) : un programme qui choisit selon la vitesse, avec if, elif et else. Le
+                curseur règle la vitesse, de 0 à 100 ; Python pose les questions dans l'ordre,
+                écrit True ou False à côté de chacune, et seule la branche de la première
+                question vraie s'allume. Les autres restent écrites, éteintes. Le réglage
+                « branches » choisit le programme : deux branches (if, else) ou trois (if, elif,
+                else). Les questions dans l'ordre inverse, le piège de la fiche, restent sur une
+                feuille : l'atelier donnerait la réponse ;
+    tortue    (python4) : for i in range(n): forward(100), puis left(virage). Le curseur règle
+                n, le nombre de tours, de 0 à 8 ; la tortue trace un trait par tour, et le
+                compteur dit quand elle est revenue à son point de départ. Le réglage « virage »
+                change l'angle : un quart de tour fait un carré, un tiers de tour un triangle.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo, suiteAuHasard } from "./commun.js";
 import { ecrire, glissiere } from "./fonctions.js";
 import { glissiereNommee } from "./hasard.js";
 
-const MODES = ["liste", "boucle", "de"];
-const REGLAGES = { liste: ["liste"], boucle: ["liste"], de: ["execution"] };
-const DEFAUTS = { liste: { liste: 1 }, boucle: { liste: 1 }, de: { execution: 1 } };
-const BORNES = { liste: [1, 2], execution: [1, 3] };
+const MODES = ["liste", "boucle", "de", "condition", "tortue"];
+const REGLAGES = { liste: ["liste"], boucle: ["liste"], de: ["execution"], condition: ["branches"], tortue: ["virage"] };
+const DEFAUTS = { liste: { liste: 1 }, boucle: { liste: 1 }, de: { execution: 1 }, condition: { branches: 1 }, tortue: { virage: 90 } };
+const BORNES = { liste: [1, 2], execution: [1, 3], branches: [1, 2], virage: [30, 180] };
 // Les noms d'une valeur de réglage tiennent en 14 signes (le contrôleur de l'atelier le vérifie).
 const VALEURS = {
   liste: [{ nom: "la classe", valeur: 1 }, { nom: "après append", valeur: 2 }],
   execution: [{ nom: "1re exécution", valeur: 1 }, { nom: "2e exécution", valeur: 2 }, { nom: "3e exécution", valeur: 3 }],
+  branches: [{ nom: "if, else", valeur: 1 }, { nom: "if, elif, else", valeur: 2 }],
+  virage: [{ nom: "left(90)", valeur: 90 }, { nom: "left(120)", valeur: 120 }, { nom: "left(72)", valeur: 72 }, { nom: "left(60)", valeur: 60 }],
 };
 // Ce qu'un objectif de fiche peut exiger, mode par mode.
-const MESURABLES = { liste: ["x", "existe"], boucle: ["x", "ecrits", "fini"], de: ["x", "six", "ecart"] };
+const MESURABLES = { liste: ["x", "existe"], boucle: ["x", "ecrits", "fini"], de: ["x", "six", "ecart"], condition: ["x", "sortie", "branche", "questions"], tortue: ["x", "fermee"] };
 
 // Les couleurs de la console : un fond d'encre, le code en gris clair, les réponses en jaune.
 const CODE = "#cfd3da", REPONSE = COULEURS.jaune, ERREUR = "#ff9b9b";
@@ -69,12 +86,85 @@ export function comptes(execution, n) {
   return DEJA_LANCES.get(cle);
 }
 
+// ---- La condition (python3, au collège) ----------------------------------------------------
+// Les deux programmes du réglage « branches ». Une branche : la vitesse qu'il faut dépasser
+// (« seuil » : sa question est « vitesse > seuil ») et ce qu'elle affiche. La dernière, le else,
+// n'a pas de question : elle prend tout ce que les autres ont laissé.
+export const AIGUILLAGES = {
+  1: [{ seuil: 50, affiche: "Freiner" }, { affiche: "Accélérer" }],
+  2: [{ seuil: 50, affiche: "Freiner" }, { seuil: 30, affiche: "Garder" }, { affiche: "Accélérer" }],
+};
+// Ce qui s'affiche, numéroté pour un objectif de fiche.
+export const SORTIES = { Freiner: 1, Garder: 2, "Accélérer": 3 };
+/**
+ * Exécute un des deux programmes, comme Python : il pose les questions dans l'ordre, et la
+ * première qui répond True choisit la branche ; les questions suivantes ne sont même pas posées.
+ * Reçoit : branches (1 ou 2), le programme ; vitesse, un nombre.
+ * Renvoie : { branche (le rang de la branche exécutée, 1 pour le if), reponses (une par question :
+ *           true, false, ou null quand elle n'a pas été posée), questions (combien ont été posées),
+ *           affiche (le mot écrit à l'écran) }.
+ */
+export function executerLaCondition(branches, vitesse) {
+  const B = AIGUILLAGES[branches], reponses = B.filter((b) => b.seuil !== undefined).map(() => null);
+  let branche = B.length;                                  // le else, si aucune question ne répond True
+  for (let k = 0; k < reponses.length; k++) {
+    reponses[k] = vitesse > B[k].seuil;
+    if (reponses[k]) { branche = k + 1; break; }           // la première vraie gagne : Python s'arrête là
+  }
+  return { branche, reponses, questions: reponses.filter((r) => r !== null).length, affiche: B[branche - 1].affiche };
+}
+// Les lignes du programme, telles qu'on les écrit en Python : la vitesse, puis chaque question et
+// sa ligne décalée. Chaque ligne : [texte, rang de la branche, est-ce une question ?].
+export function lignesDeLaCondition(branches, vitesse) {
+  const lignes = [["vitesse = " + vitesse, 0, false]];
+  AIGUILLAGES[branches].forEach((b, k) => {
+    const question = b.seuil === undefined ? "else:" : (k === 0 ? "if" : "elif") + " vitesse > " + b.seuil + ":";
+    lignes.push([question, k + 1, b.seuil !== undefined], ['    print("' + b.affiche + '")', k + 1, false]);
+  });
+  return lignes;
+}
+
+// ---- La tortue (python4, au collège) -------------------------------------------------------
+/**
+ * Le chemin de la tortue après n tours de « for i in range(n): forward(pas), left(virage) ».
+ * Comme le module turtle de Python : départ en (0 ; 0), le nez vers l'est, y vers le haut, et
+ * left tourne dans le sens inverse des aiguilles d'une montre.
+ * Reçoit : n, le nombre de tours ; virage, l'angle de left, en degrés ; pas, la longueur d'un trait.
+ * Renvoie : { points (n + 1 points : le départ, puis la tortue à la fin de chaque trait), cap
+ *           (la direction de son nez à la fin, en degrés) }.
+ */
+export function cheminDeLaTortue(n, virage, pas = 100) {
+  let x = 0, y = 0, cap = 0;
+  const points = [{ x, y }];
+  for (let i = 0; i < n; i++) {
+    x += pas * Math.cos((cap * Math.PI) / 180);
+    y += pas * Math.sin((cap * Math.PI) / 180);
+    points.push({ x, y });
+    cap = (cap + virage) % 360;
+  }
+  return { points, cap };
+}
+// Combien de tours il faut pour que la tortue revienne à son départ, le nez dans le même sens :
+// le plus petit n tel que n × virage soit un nombre entier de tours complets (360°). Un virage
+// qui ne ferme rien en 360 tours (33,3°, écrit à la main dans une fiche) : Infinity.
+export function toursPourFermer(virage) {
+  for (let n = 1; n <= 360; n++) {
+    const reste = (n * virage) % 360;
+    if (Math.min(reste, 360 - reste) < 1e-9) return n;
+  }
+  return Infinity;
+}
+
 // ---- La fenêtre, le curseur et ses crans --------------------------------------------------
 function regler(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 // Le curseur parcourt l'indice i (de 0 au premier indice qui n'existe pas), les tours de la
-// boucle (de 0 à un par prénom), ou le rang d'un nombre de lancers dans LANCERS.
+// boucle (de 0 à un par prénom), ou le rang d'un nombre de lancers dans LANCERS. Au collège : la
+// vitesse, de 0 à 100 de 5 en 5 (30 et 50, les bords des questions, sont des crans), ou les tours
+// de la tortue, de 0 à 8 (assez pour fermer l'hexagone, ou faire deux fois le carré).
 export function fenetre(r, mode) {
   if (mode === "de") return { de: 0, a: LANCERS.length - 1, pas: 1 };
+  if (mode === "condition") return { de: 0, a: 100, pas: 5 };
+  if (mode === "tortue") return { de: 0, a: 8, pas: 1 };
   return { de: 0, a: LISTES[r.liste].length, pas: 1 };
 }
 const crans = ({ de, a, pas }) => Math.round((a - de) / pas);
@@ -109,10 +199,30 @@ function mesures(r, mode, s) {
     const tour = v === 0 ? "avant le premier tour" : "tour " + v + " : prenom vaut '" + L[v - 1] + "'";
     return { x: v, ecrits: v, fini, lignes: ["for prenom in classe:", tour, fini ? "fin : " + L.length + " tours, un par prénom" : L.length - v + " prénom" + (L.length - v > 1 ? "s" : "") + " à venir"] };
   }
+  if (mode === "condition") return mesuresDeLaCondition(r, v);
+  if (mode === "tortue") return mesuresDeLaTortue(r, v);
   const c = comptes(r.execution, v), six = c[5];
   // L'écart : la plus grande distance entre la fréquence d'une face et 1/6, en points de pourcentage.
   const ecart = Math.max(...c.map((k) => Math.abs(k / v - 1 / 6))) * 100;
   return { x: v, six, ecart, lignes: [nombre(v) + " lancers", "six : " + nombre(six) + " fois, " + ecrire((100 * six) / v, 1) + " %", "écart à 1/6 : " + ecrire(ecart, 1) + " point" + (ecart >= 2 ? "s" : "") + " au plus"] };
+}
+// La condition : la vitesse, le nombre de questions que Python a dû poser, et ce qu'il affiche.
+function mesuresDeLaCondition(r, v) {
+  const e = executerLaCondition(r.branches, v);
+  return {
+    x: v, sortie: SORTIES[e.affiche], branche: e.branche, questions: e.questions,
+    lignes: ["vitesse vaut " + v, e.questions + (e.questions > 1 ? " questions posées" : " question posée"), "écran : " + e.affiche],
+  };
+}
+// La tortue : les tours faits, et si elle est revenue à son départ (le nez dans le même sens).
+function mesuresDeLaTortue(r, n) {
+  const fermer = toursPourFermer(r.virage), fermee = n > 0 && n % fermer === 0 ? 1 : 0;
+  let etat;
+  if (n === 0) etat = "rien n'est tracé";
+  else if (n < fermer) etat = "pas encore fermée";
+  else if (n === fermer) etat = "revenue au départ";
+  else etat = fermee ? "fermée, et tracée " + (n / fermer === 2 ? "deux" : n / fermer) + " fois" : "elle repasse sur ses traits";
+  return { x: n, fermee, lignes: ["range(" + n + ") : " + (n === 0 ? "aucun tour" : n + (n > 1 ? " tours" : " tour")), etat] };
 }
 
 // ---- Le dessin : la liste en cases, la console ---------------------------------------------
@@ -145,11 +255,13 @@ function cases(ctx, L, o, { choisie = null, passees = 0, y = 96 } = {}) {
 }
 // La console : un rectangle d'encre, et des lignes [texte, couleur] écrites à la machine, une
 // tous les « pas » pixels.
-function console(ctx, haut, bas, lignes, { pas = 18 } = {}) {
+// Depuis le 14 décembre 2026, elle peut ne prendre que la gauche de la vue (« gauche », « largeur ») :
+// la tortue dessine à droite. Sans ces deux nombres, elle est comme avant, sur toute la largeur.
+function console(ctx, haut, bas, lignes, { pas = 18, gauche = 16, largeur = 288 } = {}) {
   ctx.save();
-  ctx.fillStyle = ENCRE; ctx.beginPath(); ctx.roundRect(16, haut, 288, bas - haut, 6); ctx.fill();
+  ctx.fillStyle = ENCRE; ctx.beginPath(); ctx.roundRect(gauche, haut, largeur, bas - haut, 6); ctx.fill();
   ctx.font = MACHINE; ctx.textAlign = "left";
-  lignes.forEach(([texte, couleur], k) => { ctx.fillStyle = couleur; ctx.fillText(texte, 28, haut + 20 + pas * k); });
+  lignes.forEach(([texte, couleur], k) => { ctx.fillStyle = couleur; ctx.fillText(texte, gauche + 12, haut + 20 + pas * k); });
   ctx.restore();
 }
 
@@ -195,9 +307,90 @@ function dessinerLeDe(ctx, g, m, o) {
   glissiereNommee(ctx, g, o.s, o.accent, LANCERS.length - 1, [[0, "10"], [2, "100"], [4, "1 000"], [6, "10 000"]]);
 }
 
+// ---- Le dessin de la condition (python3) ---------------------------------------------------
+// Le programme dans la console : la ligne exécutée en jaune, avec un petit repère ; les autres
+// branches éteintes, mais toujours écrites. À droite de chaque question, la réponse de Python :
+// True, False, ou « pas posée » quand une question plus haut a déjà répondu True.
+const ETEINT = "#7d8594", VRAI = "#8fe3b0";
+function dessinerLaCondition(ctx, g, m, o) {
+  const e = executerLaCondition(o.r.branches, m.x), lignes = lignesDeLaCondition(o.r.branches, m.x);
+  const haut = 66, pas = 18, bas = haut + 20 + pas * (lignes.length - 1) + 12;
+  // La couleur d'une ligne : la question et la vitesse en gris clair ; la branche choisie en jaune ;
+  // les lignes des autres branches éteintes (le else aussi, quand il n'est pas pris).
+  const teinte = ([, branche, question]) => (branche === 0 || question ? CODE : branche === e.branche ? REPONSE : ETEINT);
+  console(ctx, haut, bas, lignes.map((l) => [l[0], teinte(l)]), { pas });
+  ctx.save();
+  ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "right";
+  let question = 0;
+  lignes.forEach(([texte, branche, estUneQuestion], k) => {
+    const y = haut + 20 + pas * k;
+    if (estUneQuestion) {
+      const r = e.reponses[question++];
+      ctx.fillStyle = r === null ? ETEINT : r ? VRAI : ERREUR;
+      ctx.fillText(r === null ? "pas posée" : r ? "True" : "False", 292, y);
+    }
+    // Le repère de la ligne exécutée : un petit triangle jaune dans la marge de la console.
+    if (branche === e.branche && !estUneQuestion && texte.startsWith("    ")) {
+      ctx.fillStyle = REPONSE; ctx.beginPath(); ctx.moveTo(19, y - 9); ctx.lineTo(25, y - 4.5); ctx.lineTo(19, y); ctx.closePath(); ctx.fill();
+    }
+  });
+  ctx.restore();
+  glissiere(ctx, g, o.s, o.accent, fenetre(o.r, "condition"), { etiquettes: true });
+}
+
+// ---- Le dessin de la tortue (python4) --------------------------------------------------------
+// À gauche, la boucle dans la console, et les valeurs que i a prises, une case par tour. À droite,
+// la fenêtre de la tortue : un trait par tour ; un trait refait (la tortue repasse) en tirets de
+// la couleur de l'île ; la tortue elle-même, un triangle qui montre où pointe son nez.
+const FENETRE_DE_LA_TORTUE = { gauche: 192, haut: 66, largeur: 112, hauteur: 160 };
+function dessinerLaTortue(ctx, g, m, o) {
+  const n = m.x, virage = o.r.virage, fermer = toursPourFermer(virage);
+  // Le programme entier, qui tourne tel quel en Python : la tortue d'abord (from turtle import *).
+  const lignes = ["from turtle import *", "for i in range(" + n + "):", "    forward(100)", "    left(" + virage + ")"];
+  console(ctx, 66, 146, lignes.map((texte) => [texte, CODE]), { pas: 16, gauche: 16, largeur: 166 });
+  // Les valeurs de i : 0, 1, 2… une case par tour fait.
+  ctx.save();
+  ctx.fillStyle = ENCRE_DOUCE; ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(n === 0 ? "i n'a pris aucune valeur" : "i a pris les valeurs :", 16, 168);
+  for (let k = 0; k < n; k++) {
+    const x = 16 + 18 * k;
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.rect(x, 176, 15, 18); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ENCRE; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(String(k), x + 7.5, 189);
+  }
+  ctx.restore();
+  // La fenêtre : la figure fermée tient dedans, quel que soit le virage (l'échelle en dépend).
+  const F = FENETRE_DE_LA_TORTUE, tour = cheminDeLaTortue(Math.min(fermer, 360), virage).points;
+  const xs = tour.map((p) => p.x), ys = tour.map((p) => p.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const k = 0.82 * Math.min(F.largeur / (x1 - x0), F.hauteur / (y1 - y0));
+  const X = (x) => F.gauche + F.largeur / 2 + k * (x - (x0 + x1) / 2), Y = (y) => F.haut + F.hauteur / 2 - k * (y - (y0 + y1) / 2);
+  ctx.save();
+  ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#d9d5cb"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(F.gauche - 4, F.haut - 4, F.largeur + 8, F.hauteur + 8, 6); ctx.fill(); ctx.stroke();
+  const { points, cap } = cheminDeLaTortue(n, virage);
+  ctx.fillStyle = COULEURS.gris; ctx.beginPath(); ctx.arc(X(0), Y(0), 4.5, 0, 2 * Math.PI); ctx.fill();
+  ctx.lineCap = "round"; ctx.lineWidth = 3;
+  for (let t = 0; t < n; t++) {
+    const refait = t >= fermer;
+    ctx.strokeStyle = refait ? o.accent : ENCRE; ctx.setLineDash(refait ? [7, 5] : []);
+    ctx.beginPath(); ctx.moveTo(X(points[t].x), Y(points[t].y)); ctx.lineTo(X(points[t + 1].x), Y(points[t + 1].y)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // La tortue : un triangle pointé dans la direction de son nez (le cap, compté vers le haut).
+  const ici = points[n], a = (-cap * Math.PI) / 180, bout = (angle, r) => [X(ici.x) + r * Math.cos(a + angle), Y(ici.y) + r * Math.sin(a + angle)];
+  ctx.fillStyle = o.accent; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(...bout(0, 11)); ctx.lineTo(...bout(2.5, 8)); ctx.lineTo(...bout(-2.5, 8)); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+  glissiere(ctx, g, o.s, o.accent, fenetre(o.r, "tortue"), { etiquettes: true });
+}
+
 function dessiner(ctx, g, m, o) {
   if (o.mode === "liste") dessinerLaListe(ctx, g, m, o);
   else if (o.mode === "boucle") dessinerLaBoucle(ctx, g, m, o);
+  else if (o.mode === "condition") dessinerLaCondition(ctx, g, m, o);
+  else if (o.mode === "tortue") dessinerLaTortue(ctx, g, m, o);
   else dessinerLeDe(ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }

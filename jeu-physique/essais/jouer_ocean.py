@@ -85,8 +85,10 @@ try:
         barre.locator("button", has_text="Océan").click()
         page.wait_for_timeout(600)
         print("  l'océan s'ouvre sur les quatre mers :", "Les quatre mers" in texte() and page.locator("button.mer").count() == 4)
-        print("  le compte des îles :", "84 îles sont prévues. 53 ont déjà leur nom, leurs étapes et leurs cartes. 53 sont dessinées sur la carte du jeu, et on joue déjà sur 38." in texte())
-        print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 286" in texte())
+        print("  le compte des îles :", "85 îles sont prévues. 54 ont déjà leur nom, leurs étapes et leurs cartes. 54 sont dessinées sur la carte du jeu, et on joue déjà sur 47." in texte())
+        # 332 cartes depuis le 14 décembre 2026 (les seize des lots 4 et 6, les six des lots 15 et 16, les six de « La maquette », les six du lot 7 et les quatre du lot 8, des talons de seconde) ; ce script disait encore 286.
+        # Le même jour, une île de plus (« La maquette ») : 85 prévues, 54 préparées et dessinées ; on joue sur 46 (le script disait encore 38), 47 avec « La pente ». 333 cartes avec tri14, 334 avec chaud15, 337 avec compas14 à 16.
+        print("  aucune carte gagnée au départ :", "Cartes gagnées : 0 sur 353" in texte())
         print("  deux mers ouvertes, deux dans la brume :", page.locator("button.mer.fermee").count() == 2)
         print("  pas de fil d'Ariane tout en haut :", page.locator("nav.fil").count() == 0)
         print("  la page tient en largeur :", tient_en_largeur())
@@ -170,7 +172,7 @@ try:
         photo("8-la-carte-gagnee-verso")
         page.keyboard.press("Escape")
         aller("#ocean")
-        print("  l'océan compte la carte :", "Cartes gagnées : 1 sur 286" in texte())
+        print("  l'océan compte la carte :", "Cartes gagnées : 1 sur 353" in texte())
         aller("#ocean-archipel-souffle")
         print("  l'archipel dit « Sur la carte » pour l'île de l'air :", page.locator("button.ile[data-ile=air] .etat.dans-le-jeu").count() == 1 and "1 gagnée" in page.locator("button.ile[data-ile=air]").inner_text())
         photo("9-l-archipel-du-souffle", entiere=True)
@@ -204,7 +206,8 @@ try:
         # Pour tout mesurer d'un coup, on lui demande de tout dessiner.
         page.add_style_tag(content=".planche .ile { content-visibility: visible !important; }")
         page.wait_for_timeout(2500)
-        print("  deux cent cinquante-neuf cartes, recto et verso :", page.locator(".planche li[data-etape]").count() == 259 and page.locator(".planche .verso").count() == 259)
+        # Toutes les cartes de l'océan : 353 depuis le 15 décembre 2026, avec tri14, chaud15, compas14 à 16, ciel13, pousser12 et rayon15, puis parts9, parts10, briques9 et geants11, puis ciel14, tri15 et chou12, puis chaud16 et tambour8, puis balance12, puis robot10, puis sondage11 et chou13 (ce script disait encore 259).
+        print("  trois cent cinquante-trois cartes, recto et verso :", page.locator(".planche li[data-etape]").count() == 353 and page.locator(".planche .verso").count() == 353)
         sans_dessin = page.evaluate("[...document.querySelectorAll('.planche li[data-etape]')].filter((li) => li.querySelectorAll('.recto .figure svg > *').length < 3).map((li) => li.dataset.etape)")
         print("  chaque recto a son dessin :", sans_dessin == [], sans_dessin)
         trop_longs = page.evaluate("[...document.querySelectorAll('.planche li[data-etape]')].filter((li) => { const e = li.querySelector('.verso .panneau'); return e.scrollHeight > e.clientHeight + 1; }).map((li) => li.dataset.etape)")

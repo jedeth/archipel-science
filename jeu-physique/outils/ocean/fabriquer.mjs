@@ -42,10 +42,27 @@ const FICHIERS = [
   "primaire-0.js", "primaire-1.js", "primaire-2.js", "primaire-3.js", "primaire-4.js",
   "primaire-5.js", "primaire-6.js", "primaire-7.js", "primaire-8.js", "primaire-9.js",
   "college-1.js", "college-2.js", "college-3.js", "college-4.js", "college-5.js", "college-6.js", "college-7.js", "college-8.js", "college-9.js", "college-10.js", "college-11.js", "college-12.js", "college-13.js", "college-14.js",
+  "college-15.js",   // lot 15 (14 décembre 2026) : trois étapes neuves de 4e en maths, au bout de trois îles (geants9, des12, compas13)
+  "college-16.js",   // lot 16 (14 décembre 2026) : trois étapes neuves de 4e en physique-chimie, tri12, ciel12 et chaud14
+  "college-17.js",   // lot 17 (14 décembre 2026) : l'île neuve « La maquette », l'espace, six cartes (une du primaire, cinq du collège)
+  "college-18.js",   // lot 18 (14 décembre 2026) : une étape neuve du collège en chimie, tri14, pour le talon « corps pur ou mélange »
+  "college-19.js",   // lot 19 (14 décembre 2026, la nuit) : une étape neuve du collège en physique, chaud15, l'effet de serre
+  "college-20.js",   // lot 20 (14 décembre 2026, la nuit) : trois étapes neuves du collège en géométrie, compas14 à compas16
+  "college-21.js",   // lot 21 (14 décembre 2026, la nuit) : trois étapes neuves du collège en physique, ciel13, pousser12, rayon15
+  "college-22.js",   // lot 22 (15 décembre 2026, au matin) : quatre étapes neuves de la 6e, parts9, parts10, briques9, geants11
+  "college-23.js",   // lot 23 (15 décembre 2026, au matin) : trois étapes neuves de la 6e en physique-chimie, ciel14, tri15, chou12
+  "college-24.js",   // lot 24 (15 décembre 2026, au matin) : les deux derniers manques de la 6e en physique-chimie, chaud16, tambour8
+  "college-25.js",   // lot 25 (15 décembre 2026) : le dernier manque de l'audit de la 4e, balance12, la notion d'identité
+  "college-26.js",   // lot 26 (15 décembre 2026) : les deux derniers manques de la 3e, sondage11 (l'histogramme), chou13 (les ions H⁺ et HO⁻)
   "lycee-1.js",   // les cartes du lycée (12 décembre 2026, CARTES-POKEMON.md) : « La boîte noire »
   "lycee-2.js",   // lot 2 (13 décembre 2026) : Les Ondes, Le tambour et Le rayon, et les deux cartes du collège du tambour
   "lycee-3.js",   // lot 3 (13 décembre 2026) : Les Nombres et L'Inconnue, sept cartes
-  "lycee-5.js",   // lot 5 (9 décembre 2026) : Les Formes, Le Hasard, Le python, huit cartes (le lot 4 n'est pas encore écrit)
+  "lycee-4.js",   // lot 4 (14 décembre 2026) : La Matière et Les Réactions, douze cartes de la physique-chimie de seconde
+  "lycee-5.js",   // lot 5 (9 décembre 2026) : Les Formes, Le Hasard, Le python, huit cartes (écrit avant le lot 4)
+  "lycee-6.js",   // lot 6 (14 décembre 2026) : La chute, Le chaud et le froid, Le circuit, quatre cartes de la physique de seconde
+  "lycee-7.js",   // lot 7 (14 décembre 2026) : six talons de seconde en maths reçoivent leur étape (La balance, Géants, Le sondage, Le robot, La carte au trésor)
+  "lycee-8.js",   // lot 8 (14 décembre 2026) : quatre talons de physique-chimie de seconde, chute12, circuit14, tri13, carbone12
+  "lycee-9.js",   // lot 9 (15 décembre 2026) : la carte de robot10, la dernière étape de l'océan jusqu'à la seconde sans carte
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de

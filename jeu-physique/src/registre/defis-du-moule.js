@@ -35,6 +35,7 @@ import { ETAPES as robot } from "../episodes/moule/contenus/robot.js";
 import { ETAPES as compas } from "../episodes/moule/contenus/compas.js";
 import { ETAPES as plein } from "../episodes/moule/contenus/plein.js";
 import { ETAPES as tresor } from "../episodes/moule/contenus/tresor.js";
+import { ETAPES as maquette } from "../episodes/moule/contenus/maquette.js";
 import { ETAPES as des } from "../episodes/moule/contenus/des.js";
 import { ETAPES as sondage } from "../episodes/moule/contenus/sondage.js";
 import { ETAPES as escaliers } from "../episodes/moule/contenus/escaliers.js";
@@ -57,13 +58,27 @@ import { ETAPES as machine } from "../episodes/moule/contenus/machine.js";
 import { ETAPES as python } from "../episodes/moule/contenus/python.js";
 import { ETAPES as mbot } from "../episodes/moule/contenus/mbot.js";
 import { ETAPES as boite } from "../episodes/moule/contenus/boite.js";
+// « La grande roue » (14 décembre 2026) : sa première étape, du collège.
+import { ETAPES as roue } from "../episodes/moule/contenus/roue.js";
+// « Le grand tableau », « La rouille et la pile », « Le tambour » (14 décembre 2026) : leurs
+// premières étapes, du collège, pour le parcours de physique-chimie de la 4e.
+import { ETAPES as tableau } from "../episodes/moule/contenus/tableau.js";
+import { ETAPES as rouille } from "../episodes/moule/contenus/rouille.js";
+import { ETAPES as tambour } from "../episodes/moule/contenus/tambour.js";
+// « La douzaine du chimiste », « Les chaînes de carbone » (14 décembre 2026) : leurs premières
+// étapes, du collège, pour le parcours de physique-chimie de la seconde.
+import { ETAPES as douzaine } from "../episodes/moule/contenus/douzaine.js";
+import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
+// « La pente » (14 décembre 2026) : ses deux étapes du collège, les premières de l'île à se jouer.
+import { ETAPES as pente } from "../episodes/moule/contenus/pente.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
   parts, zero, recette, briques, geants, racine, balance, robot, compas,
-  plein, tresor, des, sondage, escaliers, boule, chute, pousser,
+  plein, tresor, maquette, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
+  roue, tableau, rouille, tambour, douzaine, carbone, pente,
 );
 
 /*

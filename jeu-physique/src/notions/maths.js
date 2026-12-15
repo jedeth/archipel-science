@@ -25,6 +25,8 @@ export const MATHS = [
   ["comparer-fractions", "Comparer deux fractions", "nombres", "C3", ["fractions-egales"]],
   ["fraction-droite-graduee", "Placer une fraction sur une droite graduée", "nombres", "C3", ["fraction-part"]],
   ["fraction-d-une-quantite", "Prendre une fraction d'une quantité", "nombres", "C3", ["fraction-part", "multiplication"]],
+  ["fraction-quotient", "La fraction-quotient : 7/3, le nombre qui, multiplié par 3, donne 7", "nombres", "C3", ["fraction-part", "division-euclidienne"]],
+  //   objet · cycle 3, 6e (programme de 2025). Ajoutée le 15/12/2026 avec son étape (parts10).
   ["addition-fractions", "Additionner des fractions de dénominateurs différents", "nombres", "C4", ["fractions-egales"]],
   ["multiplication-fractions", "Multiplier deux fractions", "nombres", "C4", ["fraction-d-une-quantite"]],
   ["division-fractions", "Diviser par une fraction, c'est multiplier par son inverse", "nombres", "C4", ["multiplication-fractions"]],
@@ -41,7 +43,12 @@ export const MATHS = [
   ["exposants-negatifs", "Les exposants négatifs : les minuscules", "nombres", "C4", ["notation-puissance"]],
   ["regles-puissances", "Les règles de calcul sur les puissances", "nombres", "C4", ["notation-puissance"]],
   ["ecriture-scientifique", "L'écriture scientifique", "nombres", "C4", ["puissances-de-dix", "exposants-negatifs"]],
-  ["estimation", "Estimer un ordre de grandeur sans calculatrice", "nombres", "C4", ["ordres-de-grandeur"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape geants9 :
+  //   objet · C4 « Les puissances de 10 sont d'abord introduites avec des exposants positifs, puis
+  //   négatifs, afin de définir les préfixes de nano à giga et la notation scientifique. »
+  //   (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["prefixes-unites", "Les préfixes de nano à giga : un nom pour une puissance de dix", "nombres", "C4", ["puissances-de-dix", "exposants-negatifs"]],
+  ["estimation","Estimer un ordre de grandeur sans calculatrice", "nombres", "C4", ["ordres-de-grandeur"]],
   ["triangle-3-4-5", "Le triangle 3-4-5 et la corde à treize nœuds", "nombres", "C3"],
   ["carres-parfaits", "Carrés parfaits et racines entières", "nombres", "C3", ["multiplication"]],
   ["racine-carree", "La racine carrée : le côté d'un carré d'aire donnée", "nombres", "C4", ["carres-parfaits"]],
@@ -54,6 +61,10 @@ export const MATHS = [
   ["ensembles-de-nombres", "Les familles de nombres : ℕ, ℤ, 𝔻, ℚ, ℝ, emboîtées", "nombres", "2de", ["nombres-reels", "fraction-part"]],
   ["intervalles", "Les intervalles : tous les nombres entre deux crochets", "nombres", "2de", ["nombres-reels"]],
   ["valeur-absolue", "La valeur absolue : la distance, sans le signe", "nombres", "2de", ["oppose-distance-zero"]],
+  ["operations-sur-inegalites", "Additionner, multiplier une inégalité : le signe qui retourne", "nombres", "2de", ["inequations", "comparer-relatifs"]],
+  //   loi · 2de « somme et produit d'inégalités, selon le signe » ; talon jusqu'au 14 décembre 2026, son étape : balance11
+  ["arrondir-chiffres-significatifs", "Arrondir, encadrer, les chiffres significatifs : la précision qu'on a vraiment", "nombres", "2de", ["decimaux", "estimation"]],
+  //   opération · 2de « encadrement décimal à 10⁻ⁿ près, arrondir avec un nombre de chiffres significatifs adapté » — pont vers la mesure en physique ; talon jusqu'au 14 décembre 2026, son étape : geants10
 
   // ---- La proportionnalité
   ["proportionnalite", "Reconnaître une situation de proportionnalité", "proportionnalite", "C3", ["multiplication"]],
@@ -88,6 +99,9 @@ export const MATHS = [
   // ---- Le calcul littéral
   ["expression-litterale", "Une expression avec des lettres", "calcul-litteral", "C4", ["nombre-inconnu"]],
   ["distributivite", "Développer : la distributivité, le champ coupé en deux", "calcul-litteral", "C4", ["expression-litterale"]],
+  ["identite", "Une identité : une égalité vraie pour toutes les valeurs de la lettre ; un contre-exemple la réfute", "calcul-litteral", "C4", ["expression-litterale", "distributivite"]],
+  //   objet · repères de 4e : la notion d'identité, prouvée par le calcul littéral, réfutée par un contre-exemple. Le
+  //   dernier manque de l'audit de la 4e (14/12/2026), né le 15/12/2026 avec son étape (balance12).
   ["moins-devant-parenthese", "Le signe moins devant une parenthèse", "calcul-litteral", "C4", ["distributivite", "soustraction-relatifs"]],
   ["double-distributivite", "La double distributivité : les quatre parcelles", "calcul-litteral", "C4", ["distributivite"]],
   ["factoriser", "Factoriser : retrouver le côté partagé", "calcul-litteral", "C4", ["distributivite"]],
@@ -96,6 +110,8 @@ export const MATHS = [
   ["expressions-imbriquees", "Des parenthèses dans des parenthèses : ouvrir dans le bon ordre", "calcul-litteral", "C4", ["double-distributivite", "moins-devant-parenthese"]],
   ["equation-produit-nul", "Un produit nul : un facteur est nul", "calcul-litteral", "C4", ["factoriser"]],
   ["forme-canonique", "La forme canonique d'un trinôme", "calcul-litteral", "1re", ["identites-remarquables"]],
+  ["isoler-une-variable", "Exprimer une lettre en fonction des autres : de U = RI à I = U/R", "calcul-litteral", "2de", ["expression-litterale", "equation-premier-degre"]],
+  //   opération · 2de « exprimer une variable en fonction des autres (U = RI, ax + by = c) » — la brique que toute loi de physique réclame ; talon jusqu'au 14 décembre 2026, son étape : balance10
 
   // ---- Les équations
   ["nombre-inconnu", "Trouver un nombre inconnu : le sac mystère", "equations", "C3", ["addition-soustraction"]],
@@ -117,7 +133,20 @@ export const MATHS = [
   ["angle", "Mesurer un angle en degrés", "geometrie", "C3"],
   ["somme-angles-triangle", "La somme des angles d'un triangle", "geometrie", "C4", ["angle"]],
   ["inegalite-triangulaire", "L'inégalité triangulaire : trois baguettes", "geometrie", "C4"],
-  ["symetrie-centrale", "La symétrie centrale : le demi-tour", "geometrie", "C4", ["symetrie-axiale"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape compas13 :
+  //   loi · C4 « Les cas d'égalité des triangles sont présentés et utilisés pour résoudre des
+  //   problèmes. Le lien est fait avec la construction d'un triangle de mesures données (trois
+  //   longueurs, une longueur et deux angles, deux longueurs et un angle). »
+  //   (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["cas-egalite-triangles", "Les cas d'égalité des triangles : trois mesures, pas n'importe lesquelles", "geometrie", "C4", ["inegalite-triangulaire", "somme-angles-triangle"]],
+  ["symetrie-centrale","La symétrie centrale : le demi-tour", "geometrie", "C4", ["symetrie-axiale"]],
+  ["parallelogramme", "Le parallélogramme : des diagonales qui se coupent en leur milieu", "geometrie", "C4", ["symetrie-centrale"]],
+  //   objet · cycle 4, 5e (repères de 2019) : défini par ses côtés parallèles ou par ses diagonales,
+  //   l'autre propriété démontrée. Ajoutée la nuit du 14/12/2026 avec son étape (compas14).
+  ["angles-paralleles", "Les angles des parallèles : alternes-internes et correspondants", "geometrie", "C4", ["angle"]],
+  //   loi · cycle 4, 5e : la caractérisation angulaire du parallélisme. Ajoutée avec compas15.
+  ["hauteurs-triangle", "Les hauteurs d'un triangle : trois droites, un point", "geometrie", "C4", ["aire-triangle"]],
+  //   objet · cycle 4, 5e : les hauteurs, nouvelles droites remarquables. Ajoutée avec compas16.
   ["translation-rotation", "Translations et rotations", "geometrie", "C4", ["symetrie-centrale"]],
   ["pavages", "Les pavages : le sol sans trou", "geometrie", "C4", ["translation-rotation"]],
   ["theoreme-pythagore", "Le théorème de Pythagore : le carré de la diagonale", "geometrie", "C4", ["carres-parfaits", "racine-carree"]],
@@ -128,6 +157,19 @@ export const MATHS = [
   ["demonstration-geometrique", "Prouver avec une figure : un million d'essais ne font pas une preuve", "geometrie", "C4", ["somme-angles-triangle"]],
   ["construire-racines", "Construire √2, √3, √5 à la règle et au compas : l'escargot", "geometrie", "C4", ["theoreme-pythagore"]],
   ["coniques", "Les coniques : couper un cône, pencher une lampe", "geometrie", "Tle", ["cercle-report-longueur"]],
+  // L'espace, ajouté le 14 décembre 2026 avec l'île « La maquette » (audit de la 4e : « Représenter
+  // l'espace » n'avait aucune notion). Repères annuels du cycle 4 (BOEN n° 22 du 29 mai 2019) :
+  //   5e « Les élèves construisent et mettent en relation une représentation en perspective
+  //   cavalière et un patron d'un pavé droit ou d'un cylindre » ; 4e « Les élèves produisent et
+  //   mettent en relation une représentation en perspective cavalière et un patron d'une pyramide
+  //   ou d'un cône » ; 3e « Un logiciel de géométrie est utilisé pour visualiser des solides et
+  //   leurs sections planes. [...] patrons, représentation en perspective cavalière, vues de face,
+  //   de dessus, en coupe ». Le patron du cube et du pavé est au cycle 3 (attendus de fin de CM2 et de 6e).
+  ["patron-cube-pave", "Le patron du cube et du pavé : la boîte dépliée à plat", "geometrie", "C3", ["perimetre-aire"]],
+  ["perspective-cavaliere", "La perspective cavalière : dessiner une boîte sur une feuille plate", "geometrie", "C4", ["patron-cube-pave"]],
+  ["patron-pyramide-cone", "Le patron d'une pyramide et d'un cône : le cornet déplié", "geometrie", "C4", ["patron-cube-pave", "nombre-pi"]],
+  ["sections-planes", "Les sections planes : la tranche d'un pavé, d'un cylindre, d'une boule", "geometrie", "C4", ["perspective-cavaliere"]],
+  ["vues-d-un-solide", "Les vues d'un solide : de face, de dessus, de côté", "geometrie", "C4", ["perspective-cavaliere"]],
 
   // ---- Les grandeurs
   ["unites-longueur", "Mesurer une longueur, changer d'unité", "grandeurs", "C2"],
@@ -147,6 +189,9 @@ export const MATHS = [
   ["quatre-quadrants", "Les quatre quadrants : des coordonnées négatives", "reperes", "C4", ["reperage-plan", "nombres-negatifs"]],
   ["vecteur-deplacement", "Le vecteur comme déplacement : trois pas à l'est, deux au nord", "reperes", "2de", ["reperage-plan"]],
   ["latitude-longitude", "Latitude et longitude sur la sphère", "reperes", "C4", ["reperage-plan", "angle"]],
+  // Ajoutée le 14 décembre 2026 avec l'étape maquette3 : 4e « Le repérage se fait dans un pavé droit
+  //   (abscisse, ordonnée, altitude) » (repères annuels, BOEN n° 22 du 29 mai 2019).
+  ["reperage-pave", "Se repérer dans un pavé droit : abscisse, ordonnée, altitude", "reperes", "C4", ["reperage-plan", "perspective-cavaliere"]],
   ["somme-vecteurs", "La somme de deux vecteurs : bout à bout", "reperes", "2de", ["vecteur-deplacement"]],
   ["milieu-distance-repere", "Le milieu et la distance dans un repère", "reperes", "2de", ["reperage-plan", "theoreme-pythagore"]],
   ["equation-droite", "L'équation d'une droite : la pente du toit", "reperes", "2de", ["fonction-affine"]],
@@ -157,6 +202,8 @@ export const MATHS = [
   ["produit-scalaire", "Le produit scalaire : l'équerre invisible", "reperes", "1re", ["somme-vecteurs", "cosinus-sinus-triangle"]],
   ["equation-cercle", "L'équation d'un cercle", "reperes", "1re", ["milieu-distance-repere"]],
   ["droites-plans-espace", "Droites et plans de l'espace : un étage de plus", "reperes", "Tle", ["colinearite"]],
+  ["determinant-deux-vecteurs", "Le déterminant de deux vecteurs : l'aire du parallélogramme, et le test de colinéarité", "reperes", "2de", ["coordonnees-vecteur", "colinearite"]],
+  //   loi · 2de « déterminant dans une base orthonormée ; critère de colinéarité » — le déterminant de U1 en est la suite ; talon jusqu'au 14 décembre 2026, son étape : tresor13
 
   // ---- Les fonctions
   ["notion-fonction", "Une fonction : une machine à prévoir", "fonctions", "C4", ["proportionnalite"]],
@@ -227,8 +274,14 @@ export const MATHS = [
   ["equiprobabilite", "Le dé honnête : des chances égales", "probabilites", "C4", ["vocabulaire-hasard", "fraction-part"]],
   ["frequences-stabilisation", "Mille lancers : les fréquences se stabilisent", "probabilites", "C4", ["equiprobabilite"]],
   ["compter-les-cas", "Compter les cas : le sept gagne avec deux dés", "probabilites", "C4", ["equiprobabilite"]],
+  // Ajoutée le 14 décembre 2026 (audit de la 4e), avec l'étape des12 :
+  //   loi · C4 « Les calculs de probabilités concernent des situations simples, mais ne relevant
+  //   pas nécessairement du modèle équiprobable. Le lien est fait entre les probabilités de deux
+  //   événements contraires. » (repères annuels de 4e, BOEN n° 22 du 29 mai 2019)
+  ["evenement-contraire", "L'événement contraire : gagner, c'est ne pas perdre", "probabilites", "C4", ["equiprobabilite"]],
   ["arbres-probabilites", "Les arbres de probabilités", "probabilites", "2de", ["compter-les-cas", "multiplication-fractions"]],
-  ["evenements-union-intersection", "Événements : le contraire, « ou bien », « et aussi »", "probabilites", "2de", ["compter-les-cas"]],
+  // La seconde reprend le contraire de la 4e (avant ajouté le 14 décembre 2026) et y ajoute « ou » et « et ».
+  ["evenements-union-intersection", "Événements : le contraire, « ou bien », « et aussi »", "probabilites", "2de", ["compter-les-cas", "evenement-contraire"]],
   ["simulation-aleatoire", "Simuler le hasard : mille lancers sans dé", "probabilites", "2de", ["frequences-stabilisation", "boucles"]],
   ["independance", "L'indépendance : la pièce sans mémoire", "probabilites", "1re", ["arbres-probabilites"]],
   ["probabilites-conditionnelles", "Les probabilités conditionnelles : les trois portes", "probabilites", "1re", ["arbres-probabilites"]],
@@ -246,10 +299,15 @@ export const MATHS = [
   ["mediane", "La médiane : celui du milieu", "statistiques", "C4", ["recueillir-donnees"]],
   ["moyenne-ou-mediane", "Moyenne ou médiane : le milliardaire entre dans le café", "statistiques", "C4", ["moyenne", "mediane"]],
   ["lire-un-graphique", "Lire un graphique avec méfiance", "statistiques", "C3", ["recueillir-donnees"]],
+  ["histogramme", "L'histogramme : des classes de même largeur, des barres collées", "statistiques", "C4", ["recueillir-donnees", "lire-un-graphique"]],
+  //   objet · repères de 3e : regrouper des données en classes de même amplitude, lire et construire
+  //   un histogramme. Le dernier manque du parcours de 3e en maths, né le 15/12/2026 avec son étape (sondage11).
   ["dispersion", "Étendue, quartiles, écart-type : serrés ou éparpillés", "statistiques", "2de", ["mediane"]],
   ["fluctuation-echantillonnage", "La fluctuation d'échantillonnage : cent pièces, cent résultats", "statistiques", "2de", ["frequences-stabilisation", "dispersion"]],
   ["correlation-causalite", "Une corrélation n'est pas une cause", "statistiques", "2de", ["lire-un-graphique"]],
   ["echantillon-marge-erreur", "Échantillon et marge d'erreur : mille personnes pour un pays", "statistiques", "Tle", ["frequences-stabilisation", "loi-binomiale"]],
+  ["moyenne-ponderee", "La moyenne pondérée, et la linéarité de la moyenne", "statistiques", "2de", ["moyenne"]],
+  //   loi · 2de « moyenne pondérée ; linéarité de la moyenne » ; talon jusqu'au 14 décembre 2026, son étape : sondage10
 
   // ---- La logique et le raisonnement
   ["implication-reciproque", "Si… alors… : implication, réciproque, contre-exemple", "logique", "C4"],
@@ -263,6 +321,8 @@ export const MATHS = [
   ["denombrable", "Les ensembles dénombrables : l'hôtel infini", "logique", "U1", ["injection-bijection"]],
   ["diagonale-cantor", "L'argument diagonal de Cantor : ℝ n'est pas dénombrable", "logique", "U2", ["denombrable", "nombres-reels"]],
   ["relation-equivalence", "Relations d'équivalence, classes, quotient", "logique", "U2", ["ensembles"]],
+  ["disjonction-des-cas", "Le raisonnement par disjonction des cas : un cas après l'autre", "logique", "2de", ["implication-reciproque"]],
+  //   opération · 2de « raisonnements par disjonction des cas et par l'absurde » ; talon jusqu'au 14 décembre 2026, son étape : robot13
 
   // ---- L'algèbre : nombres complexes, matrices, structures, algèbre linéaire
   ["nombre-i", "Un nombre dont le carré vaut −1", "algebre", "TleX", ["second-degre"]],

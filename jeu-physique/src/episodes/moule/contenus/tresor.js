@@ -1,15 +1,28 @@
 /*
-  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DE LA SECONDE
-  ===============================================================================
-  Deux étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
+  ÎLE « LA CARTE AU TRÉSOR » — LES FICHES DES ÉTAPES DU PRIMAIRE, DU COLLÈGE ET DE LA SECONDE
+  ===========================================================================================
+  Deux étapes du primaire, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     tresor1 « Touché, coulé »                        : repérer une case par une lettre et un nombre ;
     tresor2 « Trois pas à l'est, deux au nord »      : lire et tracer un vecteur.
+
+  Une étape du collège (14 décembre 2026), jouée par le moule avec des dessins seulement :
+    tresor3 « Le tour du monde »     : la latitude et la longitude.
+
+  Trois étapes du collège (14 décembre 2026), qui manquaient au parcours de maths de seconde :
+    tresor4 « Bout à bout »          : la somme de deux vecteurs, la relation de Chasles ;
+    tresor5 « Le milieu du pont »    : le milieu et la distance dans un repère ;
+    tresor6 « La pente du toit »     : l'équation d'une droite, y = ax + b.
+  Elles se jouent dans l'atelier du repère, comme celles de la seconde (sauf la scène de tresor4).
 
   Et trois étapes de la seconde (9 décembre 2026), jouées dans l'ATELIER DU REPÈRE (un
   quadrillage où l'on prend la pointe d'une flèche, src/ateliers/mondes/repere.js) :
     tresor7  « Les rails »                  : deux vecteurs colinéaires, le déterminant ;
     tresor11 « La flèche étirée »           : multiplier un vecteur par un nombre, sa norme ;
     tresor12 « La droite en trois nombres » : l'équation cartésienne, le vecteur directeur.
+
+  Et une étape de la seconde (14 décembre 2026), au bout de l'île, pour une notion qui n'avait pas
+  d'étape, jouée dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    tresor13 « Le parallélogramme écrasé » : le déterminant de deux vecteurs, l'aire, la colinéarité.
 
   Le fil de l'île : d'abord dire OÙ l'on est (une case, par sa colonne et sa ligne), ensuite
   dire COMMENT on se déplace (tant de pas vers l'est, tant vers le nord), d'où qu'on parte.
@@ -19,12 +32,13 @@
 */
 import { departDuCurseur as departDansLeRepere } from "../../../ateliers/mondes/repere.js";
 
-// L'ATELIER DU REPÈRE (la seconde) : une figure « atelier » du monde du repère, son curseur (la pointe
-// d'une flèche, ou le point M) posé dans le quadrillage, ses réglages et son objectif.
+// L'ATELIER DU REPÈRE (la seconde, et le collège depuis le 14 décembre 2026) : une figure « atelier »
+// du monde du repère, son curseur (la pointe d'une flèche, le point M, l'arrivée C, le pilier M) posé
+// dans le quadrillage, ses réglages et son objectif.
 // « depart » : la valeur où le curseur part ; departDansLeRepere (dans repere.js) la place dans la vue.
 function auRepere(donnee, { depart, reglages, objectif, alt }) {
   const { x, y } = departDansLeRepere(donnee, depart);
-  const nom = { rails: "la pointe de v", etirer: "la pointe de ku", droite: "le point M" }[donnee.mode];
+  const nom = { rails: "la pointe de v", etirer: "la pointe de ku", droite: "le point M", somme: "l'arrivée C", milieu: "le pilier M", pente: "le point M" }[donnee.mode];
   const figure = { type: "atelier", monde: "repere", vue: [320, 280], repere: donnee, corps: [{ id: "x", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
@@ -32,6 +46,12 @@ function auRepere(donnee, { depart, reglages, objectif, alt }) {
 }
 const LE_RAIL = { cle: "rail", nom: "Le premier rail" };
 const L_EQUATION = { cle: "equation", nom: "L'équation" };
+// Les réglages des étapes du collège (14 décembre 2026).
+const LE_SECOND_TRAJET = { cle: "trajet", nom: "Le second trajet" };
+const L_ORDRE = { cle: "ordre", nom: "L'ordre" };
+const LE_PONT = { cle: "pont", nom: "Le pont" };
+const LA_COLONNE = { cle: "colonne", nom: "La colonne" };
+const LE_TOIT = { cle: "toit", nom: "Le toit" };
 
 const arrondi = (n) => Math.round(n * 10) / 10;
 
@@ -123,6 +143,72 @@ const PALMIER = { x: 1, y: 2, nom: "palmier" };
 const ROCHER = { x: 3, y: 0, nom: "rocher" };
 const TOI = { x: 4, y: 4, nom: "toi", arrivee: true, classe: "rouge" };
 const AMIE = { x: 6, y: 2, nom: "ton amie", arrivee: true, classe: "bleu" };
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+
+// ---- Le globe (tresor3, 14 décembre 2026) ------------------------------------------------------
+// Les coordonnées des villes (arrondies au dixième, sauf Paris, au centième en longitude, comme sur
+// sa carte) : Paris 48,9° N et 2,35° E ; New York 40,7° N et 74,0° O ; Tokyo 35,7° N et 139,7° E ;
+// Sydney 33,9° S et 151,2° E. Le méridien de Greenwich est le méridien d'origine depuis 1884.
+const RAD = Math.PI / 180;
+// Le globe vu de face, centré sur le méridien de Greenwich : centre (160 ; 100), rayon 80. Les
+// parallèles tous les 30°, les méridiens tous les 30° (des demi-ellipses), l'équateur en rouge,
+// Greenwich en bleu. Un point de latitude « lat » et de longitude « lon » (l'est positif) se
+// dessine en surLeGlobe(lat, lon).
+const surLeGlobe = (lat, lon) => [arrondi(160 + 80 * Math.cos(lat * RAD) * Math.sin(lon * RAD)), arrondi(100 - 80 * Math.sin(lat * RAD))];
+const LE_GLOBE = (() => {
+  let svg = '<circle class="eau" cx="160" cy="100" r="80"/>';
+  for (const lat of [-60, -30, 30, 60]) {
+    const demi = arrondi(80 * Math.cos(lat * RAD)), y = arrondi(100 - 80 * Math.sin(lat * RAD));
+    svg += `<path class="t fin" d="M${arrondi(160 - demi)} ${y}H${arrondi(160 + demi)}"/>`;
+  }
+  for (const lon of [-60, -30, 30, 60]) svg += `<path class="t fin" d="M160 20A${arrondi(80 * Math.abs(Math.sin(lon * RAD)))} 80 0 0 ${lon > 0 ? 1 : 0} 160 180"/>`;
+  const [x, y] = surLeGlobe(25, -40);
+  return svg + '<path class="t t-rouge epais" d="M80 100H240"/><path class="t t-bleu epais" d="M160 20V180"/>'
+    + `<circle class="jaune" cx="${x}" cy="${y}" r="5.5"/><path class="t fin" d="M${x - 6} ${y - 3}L76 50"/><text class="petit gras" x="72" y="48" text-anchor="end">le bateau</text>`
+    + '<text class="petit rouge gras" x="246" y="104">équateur</text><text class="petit bleu gras" x="166" y="194">Greenwich</text>';
+})();
+// La Terre coupée en deux, de pôle à pôle : la latitude de Paris est l'angle vu du centre.
+const LA_LATITUDE = (() => {
+  const px = arrondi(130 + 75 * Math.cos(48.9 * RAD)), py = arrondi(100 - 75 * Math.sin(48.9 * RAD));
+  const ax = arrondi(130 + 30 * Math.cos(48.9 * RAD)), ay = arrondi(100 - 30 * Math.sin(48.9 * RAD));
+  return {
+    type: "dessin",
+    vue: [320, 200],
+    alt: "La Terre coupée de pôle à pôle. Depuis le centre, un trait va vers Paris, et fait un angle de 48,9° avec l'équateur. Au pôle Nord, l'angle serait de 90°.",
+    svg: '<circle class="eau" cx="130" cy="100" r="75"/><path class="t fin" d="M130 25V175"/><path class="t t-rouge epais" d="M55 100H205"/>'
+      + `<path class="t epais" d="M130 100L${px} ${py}"/><path class="t" d="M160 100A30 30 0 0 0 ${ax} ${ay}"/><circle class="e" cx="130" cy="100" r="3"/>`
+      + `<circle class="jaune" cx="${px}" cy="${py}" r="5.5"/><text class="gras" x="${px + 9}" y="${py - 4}">Paris</text>`
+      + '<text class="gras" x="176" y="80" text-anchor="middle">48,9°</text><text class="petit rouge gras" x="212" y="104">équateur, 0°</text><text class="petit gras" x="138" y="20">pôle Nord, 90°</text><text class="petit doux" x="118" y="116" text-anchor="end">centre</text>',
+  };
+})();
+// La Terre vue d'au-dessus du pôle Nord : les méridiens partent du pôle comme des rayons. Greenwich
+// vers le bas ; l'est tourne vers la droite. Un point est à 80 × (90 − lat) ÷ 90 du pôle.
+const vuDuPole = (lat, lon) => [arrondi(160 + ((80 * (90 - lat)) / 90) * Math.sin(lon * RAD)), arrondi(100 + ((80 * (90 - lat)) / 90) * Math.cos(lon * RAD))];
+const LA_LONGITUDE = (() => {
+  let svg = '<circle class="eau" cx="160" cy="100" r="80"/>';
+  for (let lon = 30; lon < 360; lon += 30) svg += `<path class="t fin" d="M160 100L${arrondi(160 + 80 * Math.sin(lon * RAD))} ${arrondi(100 + 80 * Math.cos(lon * RAD))}"/>`;
+  svg += '<path class="t t-bleu epais" d="M160 100V180"/><circle class="e" cx="160" cy="100" r="3"/><text class="petit gras" x="166" y="96">pôle</text>';
+  // Chaque ville, et son nom hors du disque, relié par un trait fin.
+  for (const [lat, lon, nom, angle, ex, ey, ancre] of [[48.9, 2.35, "Paris", "2,35° E", 246, 152, "start"], [40.7, -74, "New York", "74° O", 74, 128, "end"], [35.7, 139.7, "Tokyo", "139,7° E", 246, 46, "start"]]) {
+    const [x, y] = vuDuPole(lat, lon);
+    svg += `<path class="t fin" d="M${x} ${y}L${ex + (ancre === "start" ? -3 : 3)} ${ey - 4}"/><circle class="jaune" cx="${x}" cy="${y}" r="5"/>`
+      + `<text class="petit gras" x="${ex}" y="${ey}" text-anchor="${ancre}">${nom}</text><text class="petit" x="${ex}" y="${ey + 13}" text-anchor="${ancre}">${angle}</text>`;
+  }
+  return {
+    type: "dessin",
+    vue: [320, 200],
+    alt: "La Terre vue d'au-dessus du pôle Nord : les méridiens en partent comme des rayons. Greenwich, en bleu, est à 0°. Paris est tout près, à 2,35° E ; Tokyo à 139,7° E ; New York à 74° O.",
+    svg: svg + '<text class="petit bleu gras" x="166" y="194">Greenwich, 0°</text><text class="petit doux" x="246" y="104">est</text><text class="petit doux" x="74" y="104" text-anchor="end">ouest</text>',
+  };
+})();
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -353,6 +439,363 @@ export const ETAPES = {
       { mot: "Vecteur", texte: "Un vecteur est un déplacement. Il dit de combien on avance et dans quelle direction. Il ne dit pas d'où l'on part." },
       { mot: "(3 ; 2)", texte: "3 vers l'est, 2 vers le nord. On écrit d'abord les pas vers l'est, ensuite les pas vers le nord." },
       { mot: "D'où qu'on parte", texte: "Le même vecteur peut se tracer partout sur la carte : la flèche change de place, mais elle garde sa direction et sa longueur." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // -------------------------------------------------------------------------------------
+  // L'étape du collège qui manquait entre les deux du primaire et celles de l'atelier du repère
+  // (14 décembre 2026), jouée avec des dessins : la latitude et la longitude.
+  tresor3: {
+    accroche: [
+      "Un bateau seul au milieu de l'océan, sans aucune côte en vue.",
+      "Sur un globe, le quadrillage de la bataille navale ne tient plus à plat : pas de colonne A, pas de ligne 1.",
+      "Comment le bateau peut-il dire où il est, avec deux nombres seulement ?",
+    ],
+    figure: { type: "dessin", vue: [320, 200], alt: "Un globe quadrillé : des cercles parallèles à l'équateur, en rouge, et des demi-cercles d'un pôle à l'autre, dont celui de Greenwich, en bleu. Un bateau, un point jaune, au milieu de l'océan.", svg: LE_GLOBE },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Deux distances en kilomètres, comme sur un quadrillage" },
+        { id: "b", texte: "Deux angles, mesurés depuis le centre de la Terre" },
+        { id: "c", texte: "Impossible : une sphère n'a ni bord ni coin d'où partir" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Sur un globe, les kilomètres trompent : un tour vers l'est fait 40 000 km à l'équateur, et presque rien près du pôle. On mesure donc des angles, qui ne dépendent pas de l'endroit.",
+        b: "Gagné. Un angle vers le nord ou le sud, un angle vers l'est ou l'ouest, tous deux vus du centre de la Terre : la latitude et la longitude.",
+        c: "Une sphère n'a ni bord ni coin, mais on y choisit deux repères : l'équateur, et un demi-cercle d'un pôle à l'autre. Il suffit ensuite de deux angles.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Mesurer vers le nord",
+        figure: LA_LATITUDE,
+        texte: "La latitude, c'est l'angle entre l'équateur et le point, vu du centre de la Terre : 0° sur l'équateur, 90° au pôle, vers le nord ou vers le sud. Paris est à 48,9° N, un peu plus de la moitié du chemin vers le pôle.",
+      },
+      {
+        bouton: "Mesurer vers l'est",
+        figure: LA_LONGITUDE,
+        texte: "La longitude se mesure depuis un demi-cercle choisi en 1884, le méridien de Greenwich, près de Londres : de 0° à 180°, vers l'est ou vers l'ouest. Paris est à 2,35° E, tout près de lui ; Tokyo à 139,7° E ; New York à 74° O.",
+      },
+      {
+        bouton: "Donner leur adresse à quatre villes",
+        figure: {
+          type: "tableau",
+          entetes: ["la ville", "latitude", "longitude"],
+          lignes: [["Paris", "48,9° N", "2,35° E"], ["New York", "40,7° N", "74,0° O"], ["Tokyo", "35,7° N", "139,7° E"], ["Sydney", "33,9° S", "151,2° E"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. Paris : 48,9° N, 2,35° E. New York : 40,7° N, 74,0° O. Tokyo : 35,7° N, 139,7° E. Sydney : 33,9° S, 151,2° E.",
+        },
+        texte: "Deux nombres, et chaque point de la Terre a son adresse. Sydney a un S : elle est au sud de l'équateur. New York et Tokyo ont des latitudes voisines, mais 146° de longitude les séparent, par le Pacifique.",
+      },
+    ],
+    aRefaire: "Sur une orange, trace au feutre l'équateur, puis quelques méridiens d'un pôle à l'autre, comme les quartiers. Plante un cure-dent où tu veux, et estime sa latitude et sa longitude. Puis cherche sur une carte celles de ta ville.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Un point de la Terre a pour latitude 0°. Où est-il ?",
+        reponses: [
+          { id: "a", texte: "Au pôle Nord" },
+          { id: "b", texte: "Sur l'équateur" },
+          { id: "c", texte: "Sur le méridien de Greenwich" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Au pôle Nord, l'angle avec l'équateur est le plus grand possible : 90°. Une latitude de 0°, c'est sur l'équateur.",
+          b: "Oui : la latitude se mesure depuis l'équateur. Tout point de l'équateur a pour latitude 0°, quelle que soit sa longitude.",
+          c: "Le méridien de Greenwich, c'est la longitude 0°. La latitude se mesure depuis l'équateur : 0°, c'est sur l'équateur.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "La Terre fait un tour sur elle-même, 360° de longitude, en 24 heures. De combien de degrés tourne-t-elle en une heure ?",
+        attendu: 15,
+        unite: "°",
+        reussi: "Oui : 360 ÷ 24 = 15°. C'est pour ça qu'un fuseau horaire fait à peu près 15° de large : 15° plus à l'est, le soleil se lève une heure plus tôt.",
+        rate: "Un tour entier, 360°, en 24 heures : partage les 360° en 24 parts égales.",
+        indices: {
+          "24": "24, c'est le nombre d'heures. Partage les 360° en 24 parts.",
+          "360": "360°, c'est le tour entier, en 24 heures. En une heure, elle n'en fait qu'une part : divise par 24.",
+          "0.07": "Tu as divisé 24 par 360 : c'est l'inverse. Divise les 360° par les 24 heures.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Tu es au pôle Nord, à 90° N. Quelle est ta longitude ?",
+        reponses: [
+          { id: "a", texte: "0°, comme Greenwich" },
+          { id: "b", texte: "180°, à l'opposé de Greenwich" },
+          { id: "c", texte: "Aucune en particulier : tous les méridiens s'y croisent" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le méridien de Greenwich passe bien par le pôle Nord, mais tous les autres aussi. Au pôle, la longitude ne dit plus rien : la latitude, 90° N, suffit.",
+          b: "Le méridien de 180° passe par le pôle, comme celui de Greenwich, comme tous les autres. Au pôle, la longitude ne dit plus rien : 90° N suffit.",
+          c: "Oui. Tous les méridiens se rejoignent au pôle : n'importe quelle longitude convient. Au pôle, une seule coordonnée suffit, 90° N.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La latitude", texte: "L'angle entre l'équateur et le point, vu du centre de la Terre : de 0° à 90°, vers le nord ou vers le sud. Paris : 48,9° N." },
+      { mot: "La longitude", texte: "L'angle entre le méridien de Greenwich et celui du point : de 0° à 180°, vers l'est ou vers l'ouest. Paris : 2,35° E." },
+      { mot: "Un méridien", texte: "Un demi-cercle d'un pôle à l'autre. Tous ses points ont la même longitude, et le soleil y est au plus haut au même instant." },
+    ],
+  },
+
+  // Les trois étapes du collège (14 décembre 2026), pour le parcours de maths de seconde :
+  // tresor4 est la somme de deux vecteurs, tresor5 le milieu et la distance, tresor6
+  // l'équation réduite d'une droite. Elles se jouent dans l'atelier du repère (les modes
+  // « somme », « milieu » et « pente », voir repere.js), sauf la scène de tresor4 : à
+  // l'atelier, le compteur écrirait la réponse du pari avant qu'on la cherche.
+  tresor4: {
+    accroche: [
+      "Un pirate fait trois pas à l'est et deux au nord, puis un pas à l'est et quatre au nord.",
+      "Pressé, il voudrait arriver au même endroit d'un seul trait, tout droit.",
+      "Quel déplacement unique remplace les deux ?",
+    ],
+    figure: carte(
+      {
+        colonnes: 6, lignes: 7, rose: true,
+        lieux: [{ x: 1, y: 0, nom: "départ" }, { x: 5, y: 6, nom: "?", arrivee: true, classe: "rouge" }],
+        trajets: [{ points: [[1, 0], [4, 0], [4, 2]], couleur: "rouge" }, { points: [[4, 2], [5, 2], [5, 6]], couleur: "bleu" }],
+      },
+      "Une carte quadrillée, le nord en haut. Du départ, un chemin rouge : 3 carreaux à droite, 2 en haut. Puis un chemin bleu : 1 à droite, 4 en haut, jusqu'à un point d'interrogation.",
+    ),
+    pari: {
+      reponses: [
+        { id: "a", texte: "10 pas tout droit : 3 + 2 + 1 + 4" },
+        { id: "b", texte: "Impossible : un seul trait ne fait pas de virage" },
+        { id: "c", texte: "(4 ; 6) : on ajoute les pas, case par case" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "10, c'est la longueur du chemin à pied. Le raccourci, lui, coupe tout droit : 3 + 1 = 4 vers l'est et 2 + 4 = 6 vers le nord, le vecteur (4 ; 6). Il est plus court que les 10 pas du chemin.",
+        b: "Le trait droit ne suit pas le chemin : il relie le départ à l'arrivée. C'est un déplacement comme un autre : 3 + 1 = 4 vers l'est, 2 + 4 = 6 vers le nord, le vecteur (4 ; 6).",
+        c: "Gagné. Vers l'est, 3 puis 1 : 4 en tout. Vers le nord, 2 puis 4 : 6 en tout. Le raccourci est le vecteur (4 ; 6) : on additionne case par case.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer le raccourci",
+        figure: auRepere({ mode: "somme", trajet: 1 }, { depart: 4, alt: "Un quadrillage. La flèche u(3 ; 2) va de A à B ; la flèche v part de B et arrive en C, qu'on monte ou descend. Une flèche rouge va de A à C." }),
+        texte: "Le premier trajet, u = (3 ; 2), va de A à B. Le second, v = (1 ; 4), part de B et arrive en C. La flèche rouge AC est leur somme : u + v = (4 ; 6). Monte ou descends C : la somme suit, case par case. En vecteurs, AB + BC = AC : c'est la relation de Chasles.",
+      },
+      {
+        bouton: "Changer l'ordre",
+        figure: auRepere({ mode: "somme", trajet: 1, ordre: 2 }, { depart: 4, reglages: [{ ...L_ORDRE, valeurs: [{ nom: "v puis u", valeur: 2 }, { nom: "u puis v", valeur: 1 }] }], alt: "Le même quadrillage : v part d'abord de A et arrive en D, puis u va de D à C. L'autre chemin, par B, reste en pointillés." }),
+        texte: "Fais d'abord v, puis u : le chemin passe par D au lieu de B, mais il arrive au même point C. Les deux chemins font le tour d'un parallélogramme, et la flèche rouge en est la diagonale. L'ordre ne compte pas : u + v = v + u.",
+      },
+      {
+        bouton: "Vers le sud, vers l'ouest",
+        figure: auRepere({ mode: "somme", trajet: 2 }, { depart: -3, reglages: [{ ...LE_SECOND_TRAJET, valeurs: [{ nom: "2 à l'est", valeur: 2 }, { nom: "1 à l'est", valeur: 1 }, { nom: "3 à l'ouest", valeur: -3 }] }], alt: "Le quadrillage, avec un réglage qui change le second trajet : 2 à l'est, 1 à l'est ou 3 à l'ouest. L'arrivée C se règle vers le haut ou vers le bas." }),
+        texte: "Un pas vers le sud compte pour −1 vers le nord, un pas vers l'ouest pour −1 vers l'est. Avec v = (2 ; −3) : (3 ; 2) + (2 ; −3) = (3 + 2 ; 2 − 3) = (5 ; −1). Change de second trajet et promène C : on additionne toujours case par case, avec les signes.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, trace au feutre u = (3 ; 2), puis v = (1 ; 4) au bout de u. Depuis le même départ, d'une autre couleur, trace v puis u. Les deux chemins arrivent-ils au même point ? Trace ensuite le code Konami, un carreau par flèche : haut, haut, bas, bas, gauche, droite, gauche, droite. Où finis-tu ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le pirate a fait u = (3 ; 2). Choisis son second trajet, puis règle C pour qu'il revienne exactement à son point de départ.",
+        figure: auRepere({ mode: "somme", trajet: 1 }, { depart: 4, reglages: [LE_SECOND_TRAJET], objectif: { corps: "x", mode: "arreter", mesure: { cle: "nul", min: 1 } }, alt: "La flèche u(3 ; 2) de A à B, puis le second trajet v, de B à C : un réglage choisit ses pas vers l'est ou l'ouest, C se règle vers le haut ou le bas." }),
+        reussi: "Oui : v = (−3 ; −2), l'opposé de u. (3 ; 2) + (−3 ; −2) = (0 ; 0) : la somme est le vecteur nul, on est revenu au départ.",
+        rate: "Pour revenir, il faut défaire u : 3 pas vers l'ouest et 2 vers le sud. Choisis « 3 à l'ouest », puis descends C jusqu'à A.",
+      },
+      {
+        type: "nombre",
+        consigne: "On additionne les vecteurs (4 ; −1) et (−6 ; 3). Quelle est la première coordonnée de la somme ?",
+        attendu: -2,
+        signe: true,
+        reussi: "Oui : 4 + (−6) = −2. Et la seconde : −1 + 3 = 2. La somme vaut (−2 ; 2).",
+        rate: "Additionne les deux premières coordonnées, chacune avec son signe : 4 et −6.",
+        indices: {
+          "10": "10, c'est 4 + 6 : le signe de −6 a disparu. Six pas vers l'ouest défont les quatre pas vers l'est, et en font deux de plus vers l'ouest.",
+          "2": "Le bon écart, mais pas le bon sens : 6 pas vers l'ouest contre 4 vers l'est, il reste 2 pas vers l'ouest. Vers l'ouest, c'est négatif.",
+          "-24": "−24, c'est 4 × (−6). Les vecteurs ne se multiplient pas case par case : ils s'additionnent, 4 + (−6).",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A(0 ; 0), B(3 ; 2) et C(1 ; 4). Que vaut la somme des vecteurs AB et AC ?",
+        reponses: [
+          { id: "a", texte: "(4 ; 6), en traçant AC au bout de AB" },
+          { id: "b", texte: "Le vecteur BC, d'après la relation de Chasles" },
+          { id: "c", texte: "Rien : AB et AC partent du même point A" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. AB = (3 ; 2) et AC = (1 ; 4). On place AC au bout de AB, en B : (3 + 1 ; 2 + 4) = (4 ; 6). Case par case, deux vecteurs s'additionnent toujours, d'où qu'ils partent.",
+          b: "Chasles enchaîne des vecteurs bout à bout : AB + BC, le second part de B. Ici, AC part de A. Case par case, AB + AC = (3 + 1 ; 2 + 4) = (4 ; 6), et pas BC = (−2 ; 2).",
+          c: "Ils s'additionnent quand même : un vecteur se trace d'où l'on veut. On fait partir AC du bout de AB, et la somme vaut (3 + 1 ; 2 + 4) = (4 ; 6).",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Bout à bout", texte: "Pour additionner deux vecteurs, on place le second au bout du premier : la somme va du départ du premier à l'arrivée du second. AB + BC = AC : c'est la relation de Chasles." },
+      { mot: "Case par case", texte: "En coordonnées, on additionne case par case : (3 ; 2) + (2 ; −3) = (5 ; −1). L'ordre ne compte pas : u + v = v + u." },
+      { mot: "Le vecteur nul", texte: "Un vecteur plus son opposé donne le vecteur nul, (0 ; 0) : on est revenu au départ. (3 ; 2) + (−3 ; −2) = (0 ; 0)." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor5: {
+    accroche: [
+      "Un pont relie le point A(2 ; 1) au point B(8 ; 9) du quadrillage.",
+      "Il faut planter un pilier juste au milieu, et tendre une corde d'un bout à l'autre.",
+      "Où planter le pilier ?",
+    ],
+    figure: auRepere({ mode: "milieu", pont: 1 }, { depart: 2, alt: "Un quadrillage et un pont, de A(2 ; 1) à B(8 ; 9). Un pilier M glisse le long du pont ; le compteur donne ses coordonnées, AM et MB." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "En (5 ; 5) : la moyenne des x, et celle des y" },
+        { id: "b", texte: "En (3 ; 4) : la moitié de 6 et la moitié de 8" },
+        { id: "c", texte: "En (10 ; 10) : 2 + 8 et 1 + 9" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le milieu est à mi-chemin sur chaque axe : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5. Glisse le pilier jusqu'à AM = 5 : le compteur écrit M(5 ; 5), et MB = 5.",
+        b: "3 et 4 sont les moitiés du trajet : 6 vers la droite, 8 vers le haut. Mais ce trajet part de A(2 ; 1) : 2 + 3 = 5 et 1 + 4 = 5. Le pilier est en (5 ; 5).",
+        c: "(10 ; 10) n'est même pas sur le pont : on a additionné les deux bouts sans partager. La moyenne divise par 2 : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Glisser le pilier",
+        figure: auRepere({ mode: "milieu", pont: 1 }, { depart: 2, alt: "Le pont de A(2 ; 1) à B(8 ; 9) et le pilier M ; le compteur donne M, AM et MB." }),
+        texte: "Glisse le pilier M sur le pont. AM grandit, MB rapetisse : AM + MB fait toujours 10. À AM = 5, M est au milieu, en (5 ; 5). Chaque coordonnée du milieu est la moyenne de celles des bouts : (2 + 8) ÷ 2 = 5 et (1 + 9) ÷ 2 = 5.",
+      },
+      {
+        bouton: "Le triangle caché",
+        figure: auRepere({ mode: "milieu", pont: 1, escalier: 1 }, { depart: 2, alt: "Le pont et, dessous, un triangle rectangle en pointillés : 6 carreaux vers la droite, 8 vers le haut." }),
+        texte: "Sous le pont se cache un triangle rectangle : 8 − 2 = 6 carreaux vers la droite, 9 − 1 = 8 vers le haut. Le pont en est l'hypoténuse. Pythagore : AB² = 6² + 8² = 36 + 64 = 100, donc AB = 10. Il faut 10 carreaux de corde.",
+      },
+      {
+        bouton: "Un autre pont",
+        figure: auRepere({ mode: "milieu", pont: 1, escalier: 1 }, { depart: 5, reglages: [LE_PONT], alt: "Le pont, son triangle, et le pilier au milieu, avec un petit triangle de 3 sur 4 sous AM. Un réglage change le pont." }),
+        texte: "Au milieu, le petit triangle sous AM fait 3 de large et 4 de haut, la moitié de 6 et de 8 : M = (2 + 3 ; 1 + 4) = (5 ; 5). Change de pont : de A(1 ; 1) à B(7 ; 9), le milieu est en (4 ; 5), et la distance vaut encore √(36 + 64) = 10.",
+      },
+    ],
+    aRefaire: "Sur une feuille à carreaux, place A(1 ; 1) et B(7 ; 9), puis relie-les au crayon. Calcule le milieu, (4 ; 5), et marque-le. Tends une ficelle de A à B, puis plie-la en deux : le pli tombe-t-il sur ta marque ? Couche ensuite la ficelle le long d'une ligne du quadrillage : mesure-t-elle 10 carreaux ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Le pont va maintenant de A(1 ; 1) à B(7 ; 9). Plante le pilier juste au milieu.",
+        figure: auRepere({ mode: "milieu", pont: 2 }, { depart: 2, objectif: { corps: "x", mode: "arreter", mesure: { cle: "milieu", min: 1 } }, alt: "Le pont de A(1 ; 1) à B(7 ; 9), et le pilier M qu'on glisse dessus." }),
+        reussi: "Oui : M(4 ; 5). (1 + 7) ÷ 2 = 4 et (1 + 9) ÷ 2 = 5 : chaque coordonnée est la moyenne de celles des bouts.",
+        rate: "Le milieu est à égale distance des deux bouts : arrête M quand AM = MB.",
+      },
+      {
+        type: "nombre",
+        consigne: "A(1 ; 2) et B(6 ; 14), dans un repère orthonormé. Quelle est la distance AB ?",
+        attendu: 13,
+        reussi: "Oui : 6 − 1 = 5 et 14 − 2 = 12. AB² = 5² + 12² = 25 + 144 = 169, et AB = √169 = 13.",
+        rate: "Calcule l'écart en x et l'écart en y, puis Pythagore : AB² = (xB − xA)² + (yB − yA)².",
+        indices: {
+          "17": "17, c'est 5 + 12 : le chemin en escalier, pas le trait droit. Pythagore élève au carré : 5² + 12² = 169, puis on prend la racine carrée.",
+          "169": "169, c'est AB², le carré de la distance. Il reste à prendre la racine carrée : √169 = 13.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. A(0 ; 2) et B(6 ; 10), et AB = 10. Le milieu M est donc à 5 de A. Ses coordonnées sont-elles (5 ; 5) ?",
+        reponses: [
+          { id: "a", texte: "Oui : AM = 5, donc M(5 ; 5)" },
+          { id: "b", texte: "Non : M(3 ; 5), la moitié de B(6 ; 10)" },
+          { id: "c", texte: "Non : M(3 ; 6), la moyenne des coordonnées" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "AM = 5 est une distance, pas une place. Le milieu se calcule avec les coordonnées : ((0 + 6) ÷ 2 ; (2 + 10) ÷ 2) = (3 ; 6). Vérifie : de A à M, 3 vers la droite et 4 vers le haut, et 3² + 4² = 25.",
+          b: "Diviser B par 2 ne marche que si A est à l'origine. Ici A(0 ; 2) : la moyenne des y vaut (2 + 10) ÷ 2 = 6, pas 10 ÷ 2 = 5. Le milieu est (3 ; 6).",
+          c: "Oui : (0 + 6) ÷ 2 = 3 et (2 + 10) ÷ 2 = 6. De A à M : 3 vers la droite, 4 vers le haut, et 3² + 4² = 25, donc AM = 5. Une distance et des coordonnées, ce sont deux choses.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le milieu", texte: "Le milieu de [AB] a pour coordonnées la moyenne des coordonnées : ((xA + xB) ÷ 2 ; (yA + yB) ÷ 2). Entre A(1 ; 1) et B(7 ; 9) : (4 ; 5)." },
+      { mot: "La distance", texte: "Dans un repère orthonormé, la distance AB vient de Pythagore : AB² = (xB − xA)² + (yB − yA)². Entre A(1 ; 1) et B(7 ; 9) : √(36 + 64) = 10." },
+      { mot: "Le repère orthonormé", texte: "Deux axes perpendiculaires, et la même unité sur les deux : un carreau vers la droite vaut un carreau vers le haut. Sans cela, Pythagore ne donnerait pas la distance." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  tresor6: {
+    accroche: [
+      "Un toit monte de 2 carreaux chaque fois qu'on avance de 3. Contre le mur, il part de la hauteur 1.",
+      "Le point (6 ; 5) est sur le toit : deux marches depuis le mur, 1 + 2 + 2 = 5.",
+      "Et le point (9 ; 8), est-il sur le toit ?",
+    ],
+    figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 0 }, { depart: 2, alt: "Un quadrillage, un toit appuyé au mur et ses marches en pointillés : 3 vers la droite, 2 vers le haut. Un point M monte sur la colonne x = 9." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : y vaut toujours x − 1" },
+        { id: "b", texte: "Non : au-dessus de 9, le toit est à 7" },
+        { id: "c", texte: "Non : au-dessus de 9, le toit est à 6" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "x − 1 marche pour (6 ; 5), mais un seul point ne fait pas une règle. Le toit monte de 2 pour 3, pas de 1 pour 1 : une marche de plus après (6 ; 5), et 5 + 2 = 7. Le point (9 ; 8) est au-dessus du toit.",
+        b: "Gagné. Trois marches depuis le mur : 1 + 2 + 2 + 2 = 7. Le toit passe en (9 ; 7) : le point (9 ; 8) est un carreau au-dessus.",
+        c: "6, ce sont les trois marches de 2. Mais le toit ne part pas du sol : il part de la hauteur 1. Au-dessus de 9 : 1 + 6 = 7, et le point (9 ; 8) est au-dessus du toit.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter sur la colonne",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 0 }, { depart: 4, alt: "Le toit, ses marches, et le point M sur la colonne x = 9 ; le compteur dit s'il est sur le toit, au-dessus ou dessous." }),
+        texte: "Monte M sur la colonne x = 9. Il ne touche le toit qu'en (9 ; 7) : trois marches depuis (0 ; 1), chacune de 3 vers la droite et 2 vers le haut. Plus haut, M est au-dessus du toit ; plus bas, dessous.",
+      },
+      {
+        bouton: "Un pas de 1",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 1 }, { depart: 7, reglages: [LA_COLONNE], alt: "Le toit, et son équation au compteur. Un réglage change la colonne de M : x = 9, 6, 3 ou 0." }),
+        texte: "Pour un pas de 1 vers la droite, le toit monte de 2 ÷ 3 = ⅔ : c'est sa pente, a = ⅔. Il coupe l'axe vertical à la hauteur 1 : b = 1. Son équation : y = ⅔x + 1. Change de colonne : M est sur le toit quand son y vaut ⅔x + 1.",
+      },
+      {
+        bouton: "Un autre toit",
+        figure: auRepere({ mode: "pente", toit: 1, colonne: 9, formule: 1 }, { depart: 7, reglages: [LE_TOIT], alt: "Le toit, avec un réglage qui change son équation : y = ⅔x + 1, y = ⅔x + 3 ou y = 0,5x + 1." }),
+        texte: "Change de toit. y = ⅔x + 3 a la même pente et part plus haut : les deux toits sont parallèles. y = 0,5x + 1 monte de 0,5 par pas : il est moins raide. Une pente de 0,1, ce serait 10 cm de montée par mètre : 10 %.",
+      },
+    ],
+    aRefaire: "Pose une planche sur un livre, en pente. Avec une règle, mesure sa montée, du sol au haut de la planche, et son avancée, à plat sur le sol, en centimètres. Divise la montée par l'avancée : c'est la pente. Multiplie-la par 100 : c'est le pourcentage des panneaux de route.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Ce toit-ci monte de 1 chaque fois qu'on avance de 2, et part de la hauteur 1. Pose M sur le toit, au-dessus de x = 9.",
+        figure: auRepere({ mode: "pente", toit: 3, colonne: 9, formule: 0 }, { depart: 2, objectif: { corps: "x", mode: "arreter", mesure: { cle: "dessus", min: 1 } }, alt: "Un autre toit, moins raide, avec ses marches ; le point M monte sur la colonne x = 9." }),
+        reussi: "Oui : M(9 ; 5,5). La pente vaut 1 ÷ 2 = 0,5, et 0,5 × 9 + 1 = 5,5 : ce toit a pour équation y = 0,5x + 1.",
+        rate: "Chaque pas de 1 vers la droite monte de 0,5. Neuf pas depuis le mur, en partant de la hauteur 1 : combien ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Le toit y = ⅔x + 1 continue au-delà du quadrillage. À quelle hauteur passe-t-il au-dessus de x = 12 ?",
+        attendu: 9,
+        reussi: "Oui : ⅔ × 12 = 8, et 8 + 1 = 9. Quatre marches de 3 depuis le mur, chacune monte de 2 : 1 + 8 = 9.",
+        rate: "Remplace x par 12 dans y = ⅔x + 1. Les deux tiers de 12 : 12 ÷ 3 × 2.",
+        indices: {
+          "8": "8, c'est ⅔ × 12 : les quatre marches. Mais le toit part de la hauteur 1, pas du sol : il reste à ajouter b = 1.",
+          "25": "25, c'est 2 × 12 + 1 : la pente n'est pas 2. Le toit monte de 2 pour 3 pas, soit ⅔ par pas : ⅔ × 12 + 1.",
+          "19": "19, c'est la pente à l'envers : 12 × 3 ÷ 2 + 1. Le toit monte de 2 quand on avance de 3, pas de 3 pour 2 : ⅔ × 12 = 8, puis 8 + 1 = 9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un panneau de route annonce une pente de 100 %. La route monte-t-elle à la verticale ?",
+        reponses: [
+          { id: "a", texte: "Oui : 100 %, c'est le maximum, un vrai mur" },
+          { id: "b", texte: "On ne peut pas savoir sans sa longueur" },
+          { id: "c", texte: "Non : elle monte de 1 m par mètre, à 45°" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "100 %, c'est 100 m de montée pour 100 m d'avancée : la pente vaut 1, comme pour y = x. La route monte à 45°, très raide, mais pas à la verticale. Une droite verticale n'a pas de pente : pas d'équation y = ax + b.",
+          b: "La pente ne dépend pas de la longueur : c'est la montée pour 1 d'avancée, la même tout le long d'une droite. 100 % = 1 m par mètre, à 45°, que la route soit longue ou courte.",
+          c: "Oui. 100 % = 100 ÷ 100 = 1 : 1 m de montée pour 1 m d'avancée, comme la droite y = x, à 45°. Une droite verticale, elle, n'a pas d'équation y = ax + b : sa pente n'existe pas.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'équation y = ax + b", texte: "Une droite non verticale a une équation y = ax + b. Le toit qui monte de 2 pour 3 et part de la hauteur 1 a pour équation y = ⅔x + 1." },
+      { mot: "La pente a", texte: "Le coefficient a est la pente : de combien y monte quand x avance de 1. Pente 0,1 : 10 cm de montée par mètre, soit 10 %." },
+      { mot: "L'ordonnée à l'origine b", texte: "Le nombre b est l'ordonnée à l'origine : la hauteur où la droite coupe l'axe vertical. Pour y = ⅔x + 1, c'est 1 : le toit part de la hauteur 1." },
     ],
   },
 
@@ -597,6 +1040,82 @@ export const ETAPES = {
       { mot: "L'équation cartésienne", texte: "Toute droite a une équation ax + by + c = 0, avec a et b qui ne sont pas nuls tous les deux. Un point est sur la droite quand ses coordonnées la rendent vraie." },
       { mot: "Le vecteur directeur", texte: "Pour ax + by + c = 0, le vecteur (−b ; a) dirige la droite. Pour 2x − 3y + 3 = 0 : (3 ; 2)." },
       { mot: "Plusieurs équations", texte: "Multiplier a, b et c par un même nombre non nul donne la même droite : 4x − 6y + 6 = 0 et 2x − 3y + 3 = 0." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Le parallélogramme écrasé » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  tresor13: {
+    accroche: [
+      "Deux flèches partent du même point : u (3 ; 1) et v (5 ; 2).",
+      "Elles tendent un parallélogramme : quatre sommets, des côtés parallèles deux à deux.",
+      "Quelle est son aire, en carreaux du repère ?",
+    ],
+    figure: surLArdoise({ mode: "determinant" }, { x: 220, nom: "la flèche v", alt: "Un quadrillage, deux flèches u (3 ; 1) et v (5 ; 2) d'un même point, et le parallélogramme qu'elles tendent, colorié. Le compteur écrit u, v, le déterminant et l'aire." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "1 carreau" },
+        { id: "b", texte: "11 carreaux" },
+        { id: "c", texte: "6 carreaux" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le déterminant vaut 3 × 2 − 1 × 5 = 1 : un carreau. Les deux flèches sont presque alignées : le parallélogramme est long, très mince, et il a l'aire d'un seul carreau.",
+        b: "11, c'est 3 × 2 + 1 × 5 : on soustrait, on n'ajoute pas. Le déterminant vaut 3 × 2 − 1 × 5 = 1 : un seul carreau. Le parallélogramme est long, mais très mince.",
+        c: "6, c'est 3 × 2, la moitié du calcul. Il faut retirer 1 × 5 : 6 − 5 = 1. Un carreau.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tourner v",
+        figure: surLArdoise({ mode: "determinant" }, { x: 220, nom: "la flèche v", reglages: [{ cle: "fleche", nom: "La flèche u" }], alt: "Le parallélogramme de u et v, et un réglage pour choisir u : (3 ; 1), (2 ; 2) ou (−2 ; 1)." }),
+        texte: "Glisse la flèche v (x ; 2) : l'aire diminue, s'annule, puis regrandit. Elle vaut zéro pour x = 6, quand v = 2u : les deux flèches sont alignées, le parallélogramme s'écrase. Le signe du déterminant dit de quel côté de u se trouve v.",
+      },
+      {
+        bouton: "La formule",
+        figure: { type: "tableau", entetes: ["u", "v", "ad − bc", "aire"], lignes: [["(3 ; 1)", "(5 ; 2)", "6 − 5 = 1", "1"], ["(3 ; 1)", "(−4 ; 2)", "6 + 4 = 10", "10"], ["(3 ; 1)", "(6 ; 2)", "6 − 6 = 0", "0, colinéaires"]], alt: "Un tableau. u (3 ; 1) et v (5 ; 2) : 6 − 5 = 1, aire 1. u (3 ; 1) et v (−4 ; 2) : 6 + 4 = 10, aire 10. u (3 ; 1) et v (6 ; 2) : 6 − 6 = 0, aire nulle, colinéaires." },
+        texte: "Pour u (a ; b) et v (c ; d), det(u, v) = ad − bc. Sa valeur absolue est l'aire du parallélogramme. S'il vaut 0, les flèches sont colinéaires ; sinon, elles ne le sont pas.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec u (2 ; 2), trouve la flèche v (x ; 2) colinéaire à u.",
+        figure: surLArdoise({ mode: "determinant", fleche: 2 }, { nom: "la flèche v", objectif: { corps: "c", mode: "arreter", mesure: { cle: "det", min: 0, max: 0 } }, alt: "Le quadrillage, u (2 ; 2), et v qui part de (−4 ; 2)." }),
+        reussi: "Oui : v (2 ; 2) = u, et le déterminant vaut 2 × 2 − 2 × 2 = 0. Le parallélogramme s'écrase.",
+        rate: "Cherche x pour que 2 × 2 − 2 × x = 0 : x = 2.",
+      },
+      {
+        type: "nombre",
+        consigne: "Quelle est l'aire du parallélogramme tendu par u (4 ; 1) et v (2 ; 3), en carreaux ?",
+        attendu: 10,
+        reussi: "Oui : det = 4 × 3 − 1 × 2 = 12 − 2 = 10.",
+        rate: "Calcule ad − bc, avec u (a ; b) et v (c ; d).",
+        indices: {
+          "14": "Tu as ajouté, 12 + 2 : il faut soustraire, 12 − 2.",
+          "12": "Il manque − b × c : 12 − 1 × 2 = 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. u (6 ; 4) et v (9 ; 6) : colinéaires ou pas ?",
+        reponses: [
+          { id: "a", texte: "Non : 6 et 9, 4 et 6, ça ne se ressemble pas" },
+          { id: "b", texte: "Oui : 6 × 6 − 4 × 9 = 0" },
+          { id: "c", texte: "Non : 6 × 9 − 4 × 6 = 30" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ils se ressemblent plus qu'il n'y paraît : v = 1,5 × u. Le calcul tranche : 6 × 6 − 4 × 9 = 36 − 36 = 0. Colinéaires.",
+          b: "Oui : 36 − 36 = 0, et en effet v = 1,5 × u. Le déterminant tranche sans qu'on cherche le nombre.",
+          c: "Les produits se croisent : a × d − b × c, soit 6 × 6 − 4 × 9 = 0, et non 6 × 9 − 4 × 6. Colinéaires.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le déterminant", texte: "Pour u (a ; b) et v (c ; d), le nombre ad − bc. On le note det(u, v)." },
+      { mot: "L'aire du parallélogramme", texte: "La valeur absolue du déterminant, en carreaux d'un repère orthonormé." },
+      { mot: "Le test de colinéarité", texte: "u et v sont colinéaires exactement quand det(u, v) = 0 : le parallélogramme s'écrase." },
     ],
   },
 };

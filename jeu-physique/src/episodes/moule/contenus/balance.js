@@ -13,6 +13,15 @@
   Et une étape de la seconde (8 décembre 2026), au même atelier :
     balance8 « Deux solutions, une ou zéro »    : l'équation x² = a.
 
+  Et deux étapes de la seconde (14 décembre 2026), au bout de l'île, pour deux notions qui n'avaient pas
+  d'étape, jouées dans le MONDE DE L'ARDOISE (src/ateliers/mondes/ardoise.js) :
+    balance10 « Changer de vedette » : exprimer une lettre en fonction des autres (U = R × I).
+    balance11 « Le sens qui se retourne » : additionner et multiplier une inégalité.
+
+  Et une étape du collège (15 décembre 2026), au bout de l'île, en dessins et tableaux, pour la
+  dernière notion de 4e qui n'avait pas d'étape :
+    balance12 « Quel que soit le sac » : une identité, vraie pour tous les x ; le contre-exemple.
+
   Le fil de l'île : une balance à deux plateaux, des sacs fermés et des billes toutes
   pareilles. Tant qu'on fait la même chose des deux côtés, la balance reste droite. On
   retire, on partage, jusqu'à ce qu'un sac soit seul sur son plateau.
@@ -86,6 +95,38 @@ const ZERO_DU_QUADRILLAGE = 44;
 const xDuCarre = (v) => 40 + (v + 4) * 30;
 // Le réglage de l'équation s'ouvre sur x² = 0 (un réglage s'ouvre sur sa première valeur).
 const LE_CARRE = { cle: "carre", nom: "Le carré", valeurs: [["x² = 0", 0], ["x² = −4", -4], ["x² = 2", 2], ["x² = 9", 9]].map(([nom, valeur]) => ({ nom, valeur })) };
+
+// ---- L'atelier de l'ardoise (14 décembre 2026, les étapes neuves de seconde) ----------------
+// Un curseur sur la glissière du bas, x = 40 + 240 × s ; le monde de l'ardoise (src/ateliers/mondes/ardoise.js).
+function surLArdoise(donnee, { x = 40, nom, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "ardoise", vue: [320, 280], ardoise: donnee, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+
+// balance12 « Quel que soit le sac » (15 décembre 2026 : la notion d'identité, en 4e). La même balance : deux fois
+// un sac et 3 billes contre deux sacs et 6 billes, l'écriture sous chaque plateau. Puis le champ coupé en deux de
+// l'île des parenthèses, qui prouve l'égalité pour toutes les longueurs x.
+function avecSesEcritures(figure, gauche, droite) {
+  return {
+    ...figure,
+    vue: [320, 140],
+    svg: figure.svg + `<text class="gras" x="82" y="132" text-anchor="middle">${gauche}</text><text class="gras" x="238" y="132" text-anchor="middle">${droite}</text>`,
+  };
+}
+const QUEL_QUE_SOIT_LE_SAC = avecSesEcritures(
+  balance({ sacs: 2, billes: 6, groupes: 2 }, { sacs: 2, billes: 6 }, "Une balance bien droite. À gauche, deux sacs et deux tas de 3 billes : 2 × (x + 3). À droite, deux sacs et 6 billes : 2x + 6. Tous les sacs contiennent x billes."),
+  "2 × (x + 3)", "2x + 6");
+const LE_CHAMP_COUPE_EN_DEUX = `<rect class="eau" x="40" y="44" width="160" height="60"/>
+      <rect class="jaune" x="200" y="44" width="80" height="60"/>
+      <text class="gras" x="120" y="34" text-anchor="middle">x</text>
+      <text class="gras" x="240" y="34" text-anchor="middle">3</text>
+      <text class="gras" x="26" y="80" text-anchor="middle">2</text>
+      <text x="120" y="80" text-anchor="middle">2 × x</text>
+      <text x="240" y="80" text-anchor="middle">2 × 3</text>
+      <text class="gras" x="160" y="138" text-anchor="middle">2 × (x + 3) = 2x + 6</text>
+      <text class="petit doux" x="160" y="160" text-anchor="middle">vrai pour toutes les longueurs x</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -785,6 +826,265 @@ export const ETAPES = {
       { mot: "L'équation x² = a", texte: "Deux solutions si a > 0, √a et −√a ; une seule si a = 0, x = 0 ; aucune si a < 0." },
       { mot: "La racine carrée", texte: "Pour a positif, √a est le nombre positif dont le carré vaut a : √9 = 3, √2 ≈ 1,414. C'est le côté d'un carré d'aire a." },
       { mot: "Un carré n'est jamais négatif", texte: "x² ≥ 0 pour tout nombre x : (−3)² = 9, 0² = 0. C'est pourquoi x² = −4 n'a pas de solution." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 10 — « Changer de vedette » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  balance10: {
+    accroche: [
+      "Pour une lampe, la loi d'Ohm s'écrit U = R × I : la tension, la résistance, l'intensité.",
+      "Tu connais U = 12 V et R = 4 Ω, et c'est I que tu cherches.",
+      "Comment faire passer I seule d'un côté du signe égal ?",
+    ],
+    figure: surLArdoise({ mode: "vedette" }, { nom: "l'étape", alt: "Une balance droite : sur le plateau de gauche, U ; sur celui de droite, R × I. Le compteur écrit l'étape, l'égalité, et ce que vaut chaque côté avec U = 12 et R = 4." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "On retire R des deux côtés : I = U − R" },
+        { id: "b", texte: "On divise les deux côtés par R : I = U ÷ R" },
+        { id: "c", texte: "On multiplie les deux côtés par R : I = U × R" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "R n'est pas ajouté à I, il le multiplie : le retirer ne le fait pas partir. Pour défaire « × R », on divise par R, des deux côtés : I = U ÷ R = 12 ÷ 4 = 3 A.",
+        b: "Gagné. R multiplie I : on divise les deux côtés par R, et R ÷ R = 1. Il reste U ÷ R = I, soit I = 12 ÷ 4 = 3 A. La balance est restée droite à chaque pas.",
+        c: "Multiplier par R ajoute un R au lieu de l'ôter. Pour défaire « × R », on fait l'inverse, diviser par R, des deux côtés : I = U ÷ R = 3 A.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Isoler pas à pas",
+        figure: surLArdoise({ mode: "vedette" }, { nom: "l'étape", reglages: [{ cle: "formule", nom: "La formule" }], alt: "La balance de la formule, et un réglage pour en choisir une autre : d = v × t, P = U × I, m = ρ × V." }),
+        texte: "Glisse le curseur : on divise les deux côtés par R, R ÷ R = 1, et on lit à l'envers. À chaque cran, les deux plateaux valent le même nombre : la balance reste droite. Essaie avec d = v × t : t = d ÷ v.",
+      },
+      {
+        bouton: "Une lettre enfermée",
+        figure: { type: "tableau", entetes: ["on fait", "il reste"], lignes: [["la formule", "P = 2 × (L + l)"], ["÷ 2 des deux côtés", "P ÷ 2 = L + l"], ["− l des deux côtés", "P ÷ 2 − l = L"]], alt: "Un tableau. Le périmètre d'un rectangle, P = 2 × (L + l). On divise les deux côtés par 2 : P ÷ 2 = L + l. On retire l des deux côtés : P ÷ 2 − l = L." },
+        texte: "Quand la lettre est enfermée, on défait les opérations dans l'ordre inverse : d'abord la dernière faite. Pour P = 2 × (L + l), on divise par 2, puis on retire l. Avec P = 30 et l = 5 : L = 15 − 5 = 10.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Isole t dans la formule d = v × t : arrête le curseur quand t est seul.",
+        figure: surLArdoise({ mode: "vedette", formule: 2 }, { nom: "l'étape", objectif: { corps: "c", mode: "arreter", mesure: { cle: "isolee", min: 1, max: 1 } }, alt: "La balance de d = v × t, à la première étape." }),
+        reussi: "Oui : t = d ÷ v. Avec d = 150 km et v = 100 km/h, t = 1,5 h, une heure et demie.",
+        rate: "v multiplie t : divise les deux côtés par v, simplifie, puis lis à l'envers.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une bouilloire a une puissance P = 2 300 W sous une tension U = 230 V. Avec P = U × I, quelle intensité I la traverse ?",
+        attendu: 10,
+        unite: "A",
+        reussi: "Oui : I = P ÷ U = 2 300 ÷ 230 = 10 A.",
+        rate: "Isole I : divise les deux côtés de P = U × I par U.",
+        indices: {
+          "529000": "Tu as multiplié P par U. Pour isoler I, on divise : I = P ÷ U.",
+          "0.1": "Tu as divisé U par P : c'est l'inverse, I = P ÷ U.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. De m = ρ × V, un élève tire ρ = V ÷ m. Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : on a divisé par V" },
+          { id: "b", texte: "Faux : ρ = m ÷ V" },
+          { id: "c", texte: "Faux : ρ = m × V" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Diviser par V les deux côtés de m = ρ × V donne m ÷ V = ρ : c'est m qu'on divise par V. Vérifie : 27 g d'aluminium pour 10 cm³, ρ = 2,7 g/cm³, et non 0,37.",
+          b: "Oui : on divise les deux côtés par V, m ÷ V = ρ. Vérification : 27 g pour 10 cm³, 27 ÷ 10 = 2,7 g/cm³, la masse volumique de l'aluminium.",
+          c: "m × V ne défait pas « × V », il en ajoute un. On divise par V : ρ = m ÷ V = 27 ÷ 10 = 2,7 g/cm³.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Isoler une lettre", texte: "La laisser seule d'un côté du signe égal, en faisant la même chose des deux côtés à chaque pas." },
+      { mot: "Défaire une opération", texte: "On défait « × R » en divisant par R, « + l » en retirant l : l'opération inverse, des deux côtés." },
+      { mot: "Vérifier", texte: "Remplacer les lettres par des nombres connus : les deux côtés doivent toujours valoir autant." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 11 — « Le sens qui se retourne » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  balance11: {
+    accroche: [
+      "2 est plus petit que 5 : 2 < 5.",
+      "Multiplie les deux nombres par 3 : 6 < 15, l'ordre tient.",
+      "Et si tu les multiplies par −2 ?",
+    ],
+    figure: surLArdoise({ mode: "retourne" }, { x: 200, nom: "le facteur", alt: "Deux droites graduées de −15 à 15 : en haut, 2 et 5 ; en bas, leurs produits par le facteur, reliés à eux par des pointillés. Le compteur écrit l'inégalité, le facteur et le sens." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "−4 < −10 : le sens reste" },
+        { id: "b", texte: "−4 > −10 : le sens se retourne" },
+        { id: "c", texte: "On ne peut pas savoir" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Sur la droite graduée, −10 est bien plus à gauche que −4 : −10 est le plus petit. Donc −4 > −10. Multiplier par un nombre négatif retourne le sens.",
+        b: "Gagné. −2 × 2 = −4 et −2 × 5 = −10, et −10 est plus à gauche : −4 > −10. Le facteur négatif envoie chaque nombre de l'autre côté de zéro, en miroir : l'ordre s'inverse.",
+        c: "On peut : −2 × 2 = −4, −2 × 5 = −10, et −10 < −4. Donc −4 > −10 : multiplier par un nombre négatif retourne toujours le sens.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire varier le facteur",
+        figure: surLArdoise({ mode: "retourne" }, { x: 200, nom: "le facteur", reglages: [{ cle: "inegalite", nom: "L'inégalité" }], alt: "Les deux droites graduées, et un réglage pour choisir l'inégalité : 2 < 5, −1 < 3 ou −4 < −2." }),
+        texte: "Glisse le facteur de −3 à 3. Tant qu'il est positif, les pointillés ne se croisent pas : l'ordre tient. Dès qu'il passe sous zéro, ils se croisent : le sens se retourne. À zéro, les deux images se confondent.",
+      },
+      {
+        bouton: "Ajouter, multiplier",
+        figure: { type: "tableau", entetes: ["on fait", "2 < 5 devient", "le sens"], lignes: [["+ 4", "6 < 9", "gardé"], ["− 7", "−5 < −2", "gardé"], ["× 3", "6 < 15", "gardé"], ["× (−1)", "−2 > −5", "retourné"], ["÷ (−2)", "−1 > −2,5", "retourné"]], alt: "Un tableau. 2 < 5 : plus 4, 6 < 9 ; moins 7, −5 < −2 ; fois 3, 6 < 15 ; fois −1, −2 > −5 ; divisé par −2, −1 > −2,5." },
+        texte: "Ajouter ou retrancher un même nombre fait glisser les deux côtés ensemble : le sens ne change jamais. Multiplier ou diviser par un nombre positif : il reste. Par un nombre négatif : il se retourne.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve un facteur qui retourne le sens de −1 < 3, et arrête le curseur dessus.",
+        figure: surLArdoise({ mode: "retourne", inegalite: 2 }, { x: 200, nom: "le facteur", objectif: { corps: "c", mode: "arreter", mesure: { cle: "sens", min: -1, max: -1 } }, alt: "Les deux droites graduées, avec −1 et 3 en haut ; le facteur part de 1." }),
+        reussi: "Oui : tout facteur négatif retourne le sens. Par exemple, fois −2 : 2 > −6.",
+        rate: "Le sens se retourne quand le facteur est négatif : glisse le curseur à gauche de zéro.",
+      },
+      {
+        type: "nombre",
+        consigne: "Résous −3x < 12. La réponse s'écrit x > a : quel est le nombre a ?",
+        attendu: -4,
+        reussi: "Oui : on divise les deux côtés par −3, un nombre négatif, et le sens se retourne : x > −4.",
+        rate: "Divise les deux côtés par −3, sans oublier de retourner le sens.",
+        indices: {
+          "4": "12 ÷ (−3) = −4 : attention au signe.",
+          "-36": "On divise par −3, on ne multiplie pas : 12 ÷ (−3) = −4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Le piège. a et b sont deux nombres, avec a < b. Coche les inégalités toujours vraies.",
+        elements: [
+          { id: "a", texte: "a + 10 < b + 10" },
+          { id: "b", texte: "−a < −b" },
+          { id: "c", texte: "a − 3 < b − 3" },
+          { id: "d", texte: "a ÷ 2 < b ÷ 2" },
+          { id: "e", texte: "a² < b²" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui. Ajouter, retrancher, diviser par 2 gardent le sens. Prendre l'opposé, c'est multiplier par −1 : −a > −b. Et a² < b² est faux : −5 < 1, mais 25 > 1.",
+        rate: "Ajouter, retrancher ou diviser par un positif gardent le sens ; −a et −b, c'est multiplier par −1. Et les carrés ? Essaie a = −5 et b = 1.",
+      },
+    ],
+    mots: [
+      { mot: "Ajouter le même nombre", texte: "Les deux côtés glissent ensemble sur la droite graduée : le sens de l'inégalité ne change pas." },
+      { mot: "Multiplier par un négatif", texte: "Chaque nombre passe de l'autre côté de zéro, en miroir : l'ordre s'inverse, < devient >." },
+      { mot: "Diviser par un négatif", texte: "C'est multiplier par son inverse, négatif lui aussi : le sens se retourne de même." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  balance12: {
+    accroche: [
+      "Tous les sacs contiennent le même nombre de billes, x. Personne ne sait combien.",
+      "À gauche, deux fois un sac et 3 billes : 2 × (x + 3). À droite, deux sacs et 6 billes : 2x + 6.",
+      "La balance restera-t-elle droite, quel que soit le nombre de billes dans les sacs ?",
+    ],
+    figure: QUEL_QUE_SOIT_LE_SAC,
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, pour tous les x : c'est le même contenu, rangé autrement" },
+        { id: "b", texte: "Pour un seul x, comme dans une équation" },
+        { id: "c", texte: "On ne peut pas savoir sans ouvrir les sacs" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Des deux côtés, il y a deux sacs et 6 billes, rangés autrement. Quel que soit x, la balance reste droite : 2 × (x + 3) = 2x + 6 est vraie pour tous les nombres. C'est une identité.",
+        b: "Dans une équation, la balance n'est droite que pour le bon contenu du sac. Ici, des deux côtés, il y a deux sacs et 6 billes : quel que soit x, elle reste droite. C'est une identité.",
+        c: "Pas besoin de les ouvrir : des deux côtés, il y a deux sacs et 6 billes, rangés autrement. Quel que soit x, la balance reste droite. C'est une identité.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Essayer des nombres",
+        figure: {
+          type: "tableau",
+          entetes: ["x", "2 × (x + 3)", "2x + 6"],
+          lignes: [["0", "6", "6"], ["1", "8", "8"], ["5", "16", "16"], ["10", "26", "26"]],
+          surligner: [[3, 1], [3, 2]],
+          alt: "Un tableau. Pour x = 0, 1, 5 et 10, les deux écritures donnent le même nombre : 6, 8, 16 et 26.",
+        },
+        texte: "Pour 0, 1, 5 et 10, les deux côtés donnent le même nombre. Mais essayer ne suffit pas : il y a une infinité de nombres, on ne peut pas tous les essayer. Il faut une preuve qui marche pour n'importe quel x.",
+      },
+      {
+        bouton: "Le prouver pour tous les x",
+        figure: {
+          type: "dessin",
+          vue: [320, 172],
+          alt: "Un champ de largeur 2 et de longueur x + 3, coupé en deux : une parcelle de 2 sur x, une parcelle de 2 sur 3. Donc 2 × (x + 3) = 2x + 6, pour toutes les longueurs x.",
+          svg: LE_CHAMP_COUPE_EN_DEUX,
+        },
+        texte: "Le champ de 2 sur x + 3 se compte d'un coup, 2 × (x + 3), ou parcelle par parcelle, 2 × x + 2 × 3 = 2x + 6. C'est la distributivité : elle marche pour n'importe quel x. Une égalité vraie pour toutes les valeurs de la lettre s'appelle une identité.",
+      },
+      {
+        bouton: "Chercher un contre-exemple",
+        figure: {
+          type: "tableau",
+          entetes: ["x", "x + x", "x × x"],
+          lignes: [["0", "0", "0"], ["2", "4", "4"], ["3", "6", "9"], ["10", "20", "100"]],
+          surligner: [[2, 1], [2, 2]],
+          alt: "Un tableau. Pour x = 0 et x = 2, x + x et x × x donnent le même nombre. Pour x = 3 : 6 et 9. Pour x = 10 : 20 et 100.",
+        },
+        texte: "x + x = x × x marche pour 0 et pour 2. Mais pour 3 : 6 d'un côté, 9 de l'autre. Un seul contre-exemple suffit : ce n'est pas une identité. C'est une équation, vraie seulement pour 0 et 2, ses solutions.",
+      },
+    ],
+    aRefaire: "Avec quelqu'un, une feuille, un crayon et une calculatrice : chacun écrit une égalité avec une lettre, vraie pour tous les nombres ou non, comme 3 × (x + 1) = 3x + 1. L'autre cherche un contre-exemple, ou dit pourquoi il n'y en a pas. Puis vous échangez.",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Laquelle de ces égalités est une identité, vraie pour tous les nombres x ?",
+        reponses: [
+          { id: "a", texte: "3 × (x + 1) = 3x + 1" },
+          { id: "b", texte: "3 × (x + 1) = 3x + 3" },
+          { id: "c", texte: "x + 3 = 3x" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Essaie x = 0 : 3 × 1 = 3 d'un côté, 1 de l'autre. Un contre-exemple : ce n'est pas une identité. Le 1 aussi doit être multiplié par 3 : 3x + 3.",
+          b: "Oui. Par la distributivité, 3 × (x + 1) = 3 × x + 3 × 1 = 3x + 3, pour n'importe quel x. C'est une identité.",
+          c: "Essaie x = 0 : 3 d'un côté, 0 de l'autre. Un contre-exemple : ce n'est pas une identité. Elle n'est vraie que pour x = 1,5 : c'est une équation.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Tom affirme que 2 × (x + 5) = 2x + 5 pour tous les nombres. Pour le contredire, calcule 2 × (x + 5) quand x = 1.",
+        attendu: 12,
+        reussi: "Oui : 2 × (1 + 5) = 2 × 6 = 12, alors que 2 × 1 + 5 = 7. 12 n'est pas 7 : x = 1 est un contre-exemple, l'égalité de Tom n'est pas une identité. La bonne : 2 × (x + 5) = 2x + 10.",
+        rate: "Remplace x par 1, calcule d'abord la parenthèse, 1 + 5, puis multiplie par 2.",
+        indices: {
+          "7": "7, c'est 2 × 1 + 5 : l'autre côté de l'égalité. Calcule d'abord la parenthèse : 1 + 5 = 6, puis 2 × 6.",
+          "10": "Tu as multiplié 2 × 1 × 5. Mais dans la parenthèse, c'est 1 + 5 : on ajoute, puis on multiplie par 2.",
+          "8": "Tu as ajouté le 2 au lieu de le multiplier : 2 × (1 + 5) = 2 × 6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sami essaie 5 × x = x + 4 avec x = 1 : les deux côtés valent 5. Il conclut que l'égalité est vraie pour tous les nombres. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : il a vérifié, et ça marche" },
+          { id: "b", texte: "Non : un essai qui marche ne prouve rien ; avec x = 2, 10 contre 6" },
+          { id: "c", texte: "Non : une égalité avec une lettre ne marche jamais pour tous" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "C'est le piège. Un essai qui marche ne prouve rien : avec x = 2, 5 × 2 = 10 d'un côté, 2 + 4 = 6 de l'autre. Un contre-exemple suffit : ce n'est pas une identité, seulement une équation, vraie pour x = 1.",
+          b: "Oui. Avec x = 2 : 10 d'un côté, 6 de l'autre. Un seul contre-exemple suffit à réfuter. Vraie pour x = 1 seulement, c'est une équation, pas une identité.",
+          c: "Certaines le sont, par la distributivité : 2 × (x + 3) = 2x + 6. Ce sont les identités. Mais celle de Sami ne l'est pas : avec x = 2, 10 contre 6, un contre-exemple.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une identité", texte: "Une égalité vraie pour toutes les valeurs de la lettre : 2 × (x + 3) = 2x + 6. On la prouve par le calcul, pas en essayant des nombres." },
+      { mot: "Un contre-exemple", texte: "Une valeur de la lettre pour laquelle les deux côtés diffèrent. Un seul suffit à montrer qu'une égalité n'est pas une identité." },
+      { mot: "Une équation", texte: "Une égalité qui n'est vraie que pour certaines valeurs, ses solutions : x + x = x × x, vraie pour 0 et 2 seulement." },
     ],
   },
 };

@@ -15,8 +15,20 @@
     tri9  « Sirop léger, sirop corsé »    : la concentration en masse ;
     tri10 « La balance du percepteur »    : la conservation de la masse (Lavoisier) ;
     tri11 « L'air n'est pas un seul gaz » : la composition de l'air (la laine de fer qui rouille).
-  Au collège, une seule flamme, celle d'une plaque chauffante dessinée ; à la maison, l'eau qui
-  bout se fait avec un adulte.
+  Et une sixième, le 14 décembre 2026, pour le parcours de 4e, en dessins (simuler des tests de
+  gaz croisés serait de la chimie incertaine) :
+    tri12 « Démasquer un gaz »            : les tests caractéristiques (eau de chaux, bûchette,
+                                            petite détonation, sulfate de cuivre anhydre).
+  Et une étape de la seconde, le même jour, un talon qui reçoit son étape, dans le MONDE DE LA
+  MOLE (src/ateliers/mondes/mole.js, mode dilution) :
+    tri13 « Allonger le sirop »           : la dilution, la pipette et la fiole jaugée.
+  Et une étape du collège, le même jour, pour le dernier talon du cycle 4, au bout de l'île, en dessins :
+    tri14 « Pur ou mélangé ? »            : corps pur, mélange homogène ou hétérogène.
+  Et une étape de la 6e (15 décembre 2026, au matin), au bout de l'île, en dessins et tableaux :
+    tri15 « Ce que l'aimant attrape »     : trier les matériaux, et ce que la nature en fait.
+  Au collège, une seule flamme, celle d'une plaque chauffante dessinée, puis celles des tests de
+  tri12, dessinées au laboratoire ; à la maison, l'eau qui bout se fait avec un adulte, et aucun
+  test de gaz : « à refaire » de tri12 n'est qu'un souffle sur un miroir.
 
   Le fil de l'île : la matière est faite de grains trop petits pour être vus. On ne les
   voit pas, mais la balance les compte, le filtre les arrête ou non, l'eau les emporte.
@@ -192,6 +204,21 @@ function grandVerre(etages, alt) {
   };
 }
 
+// ---- tri14 : trois verres pareils, et ce qu'il reste d'une goutte ---------------------------
+// Un verre posé en x (64 de large), son liquide et son nom dessous. « contenu » : "eau" (limpide),
+// "huile" (l'huile flotte sur l'eau, deux couches).
+function verreEn(x, contenu, nom) {
+  const liquide = contenu === "huile"
+    ? `<path class="jaune" d="M${x + 3} 84H${x + 61}L${x + 59.7} 100H${x + 4.3}Z"/><path class="eau" d="M${x + 4.3} 100H${x + 59.7}L${x + 57} 132H${x + 7}Z"/>`
+    : `<path class="eau" d="M${x + 3} 84H${x + 61}L${x + 57} 132H${x + 7}Z"/>`;
+  return `<path class="c" d="M${x} 52h64l-6 82h-52Z"/>${liquide}<text class="petit gras" x="${x + 32}" y="154" text-anchor="middle">${nom}</text>`;
+}
+const TROIS_VERRES = verreEn(20, "eau", "eau distillée") + verreEn(128, "eau", "eau du robinet") + verreEn(236, "eau", "eau salée");
+// Trois gouttes séchées sur un miroir sombre : rien, un rond blanc, des cristaux.
+const LES_GOUTTES_SECHEES = [[14, "rien", "eau distillée", ""], [122, "un rond blanc", "eau du robinet", '<circle class="c" cx="160" cy="46" r="16"/><circle class="e" cx="160" cy="46" r="12.5"/>'],
+  [230, "des cristaux", "eau salée", [[256, 38], [266, 50], [276, 40], [284, 54], [262, 58], [272, 30], [252, 50]].map(([x, y]) => `<rect class="c" x="${x}" y="${y}" width="6" height="6"/>`).join("")]]
+  .map(([x, reste, nom, trace]) => `<rect class="e" x="${x}" y="18" width="76" height="56" rx="8"/>${trace}<text class="gras" x="${x + 38}" y="96" text-anchor="middle">${reste}</text><text class="petit doux" x="${x + 38}" y="114" text-anchor="middle">${nom}</text>`).join("");
+
 // ---- L'atelier de la matière (tri7 à tri11) ---------------------------------------------
 // La paillasse : un curseur qu'on traîne (le bouton de la plaque, la cuillère, les jours), un
 // compteur qui écrit les mesures : voir ATELIER.md § 3 septies et src/ateliers/mondes/matiere.js.
@@ -209,6 +236,103 @@ const EAUX = { cle: "eau", nom: "L'eau" };
 const VOLUMES = { cle: "volume", nom: "L'eau" };
 const GOULOTS = { cle: "ballon", nom: "Au goulot" };
 const DEDANS = { cle: "dedans", nom: "Dans le tube" };
+
+// ---- tri12 : démasquer un gaz -------------------------------------------------------------
+
+// Un tube à essai debout, en x (36 de large), le fond arrondi en bas. « liquide » : la classe de
+// ce qu'il contient, jusqu'à la hauteur « niveau » (null : un gaz, rien à dessiner).
+function tube(x, liquide = null, niveau = 96) {
+  const dedans = liquide === null ? "" : `<path class="${liquide}" d="M${x + 3} ${niveau}V146a15 15 0 0 0 30 0V${niveau}Z"/>`;
+  return `<path class="c" d="M${x} 40V146a18 18 0 0 0 36 0V40"/>${dedans}`;
+}
+// Les deux tubes d'eau de chaux : le tien, où tu souffles avec une paille ; celui du voisin, où
+// une poire pousse l'air de la salle. « trouble » : ton tube est devenu laiteux.
+function deuxTubes(trouble, alt) {
+  const bulles = '<circle class="c" cx="86" cy="130" r="3"/><circle class="c" cx="93" cy="114" r="3"/><circle class="c" cx="85" cy="104" r="2.5"/>';
+  return {
+    type: "dessin",
+    vue: [300, 210],
+    alt,
+    svg: `
+      ${tube(72, trouble ? "gris" : "eau")}
+      <line class="t epais" x1="98" y1="10" x2="94" y2="150"/>
+      ${trouble ? bulles : ""}
+      ${tube(192, "eau")}
+      <path class="t epais" d="M247 40Q214 34 212 62V150"/>
+      <ellipse class="p" cx="263" cy="36" rx="16" ry="20"/>
+      <text class="petit" x="90" y="196" text-anchor="middle">ton souffle</text>
+      <text class="petit" x="210" y="196" text-anchor="middle">l'air de la salle</text>
+      ${trouble ? '<text class="gras rouge" x="40" y="124" text-anchor="middle">laiteux</text><text class="gras" x="262" y="124" text-anchor="middle">limpide</text>' : ""}`,
+  };
+}
+// Deux tests au laboratoire : la bûchette rallumée dans le tube de dioxygène ; la flamme
+// approchée de l'ouverture du tube de dihydrogène, retourné, et sa petite détonation.
+const DEUX_GAZ = {
+  type: "dessin",
+  vue: [300, 220],
+  alt: "À gauche, une bûchette plongée dans un tube de dioxygène : sa pointe rougeoyante s'est rallumée. À droite, une flamme approchée d'un tube retourné de dihydrogène : « pop ! ».",
+  svg: `
+      ${tube(52)}
+      <line class="t epais" x1="92" y1="4" x2="72" y2="104"/>
+      <path class="jaune" d="M72 108q-10-14 0-32q10 18 0 32Z"/>
+      <path class="c" d="M190 150V58a18 18 0 0 1 36 0V150"/>
+      <line class="t epais" x1="266" y1="194" x2="222" y2="166"/>
+      <path class="jaune" d="M220 168q-10-14 0-30q10 16 0 30Z"/>
+      <path class="t t-rouge epais" d="M184 158l-12 8M234 158l12 8"/>
+      <text class="gras rouge" x="262" y="138" text-anchor="middle">pop !</text>
+      <text class="petit" x="70" y="206" text-anchor="middle">le dioxygène</text>
+      <text class="petit" x="208" y="206" text-anchor="middle">le dihydrogène</text>`,
+};
+// La coupelle de sulfate de cuivre anhydre, une poudre blanche ; une goutte d'eau, et la tache bleue.
+const COUPELLE = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Une coupelle de poudre blanche, le sulfate de cuivre anhydre. Un compte-gouttes y laisse tomber une goutte d'eau : là où elle tombe, la poudre est devenue bleue.",
+  svg: `
+      <path class="c" d="M60 130Q150 184 240 130Z"/>
+      <path class="c" d="M84 131Q150 106 216 131Z"/>
+      <ellipse class="bleu" cx="150" cy="123" rx="24" ry="6"/>
+      <rect class="c" x="140" y="16" width="20" height="54" rx="4"/>
+      <path class="t" d="M144 70L150 84L156 70"/>
+      <path class="eau" d="M150 94q-6 9 0 14q6-5 0-14Z"/>
+      <text class="petit" x="58" y="104" text-anchor="middle">blanche</text>
+      <text class="petit bleu" x="246" y="104" text-anchor="middle">bleue avec l'eau</text>`,
+};
+
+// Allonger le sirop (tri13, 14 décembre 2026) : le monde de la mole, mode « dilution ». Le curseur prélève
+// de 5 à 50 mL, par 5 mL : x = 40 + 240 × (V − 5) ÷ 45.
+function fioleJaugee({ fiole, x = 40, reglages, objectif, alt }) {
+  const mole = fiole === undefined ? { mode: "dilution" } : { mode: "dilution", fiole };
+  const figure = { type: "atelier", monde: "mole", vue: [320, 280], mole, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "la pipette" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+
+// tri15 « Ce que l'aimant attrape » (15 décembre 2026, au matin : la 6e) : le tapis du centre de tri sous l'aimant,
+// la boucle qui teste un matériau, et rien d'autre : les deux autres gestes sont des tableaux.
+const LE_TAPIS_DU_TRI = `<rect class="gris" x="10" y="122" width="300" height="14" rx="7"/>
+      <path class="rouge" d="M128 78V40a32 32 0 0 1 64 0V78h-18V40a14 14 0 0 0-28 0V78Z"/>
+      <rect class="gris" x="128" y="66" width="18" height="12"/>
+      <rect class="gris" x="174" y="66" width="18" height="12"/>
+      <rect class="gris" x="36" y="92" width="34" height="30" rx="3"/>
+      <path class="t" d="M36 102H70M36 112H70"/>
+      <rect class="c" x="100" y="84" width="22" height="38" rx="5"/>
+      <circle class="gris" cx="232" cy="111" r="11"/>
+      <rect class="bleu" x="270" y="76" width="22" height="46" rx="6"/>
+      <text class="petit doux" x="53" y="156" text-anchor="middle">conserve</text>
+      <text class="petit doux" x="111" y="156" text-anchor="middle">canette</text>
+      <text class="petit doux" x="232" y="156" text-anchor="middle">papier d'alu</text>
+      <text class="petit doux" x="284" y="66" text-anchor="middle">bouteille</text>
+      <text class="petit" x="200" y="26">l'aimant</text>`;
+const LA_BOUCLE_D_ESSAI = `<path class="t" d="M60 40H250V70M60 40V64M60 104V130H128M192 130H250V106"/>
+      <rect class="c" x="44" y="64" width="32" height="40" rx="3"/>
+      <text class="petit" x="60" y="89" text-anchor="middle">pile</text>
+      <circle class="jaune" cx="250" cy="88" r="18"/>
+      <path class="t" d="M238 76L262 100M262 76L238 100"/>
+      <rect class="gris" x="124" y="123" width="72" height="14" rx="6"/>
+      <text class="petit doux" x="160" y="114" text-anchor="middle">l'objet à tester</text>
+      <text class="petit doux" x="160" y="160" text-anchor="middle">une cuillère en métal : la lampe s'allume</text>`;
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1287,6 +1411,394 @@ export const ETAPES = {
       { mot: "L'air, un mélange", texte: "Environ 78 % de diazote, 21 % de dioxygène, 1 % d'argon, un peu de dioxyde de carbone et de vapeur d'eau." },
       { mot: "Le dioxygène", texte: "Le seul gaz de l'air qui sert à respirer et à brûler. La rouille le prend aussi, lentement : c'est une combustion sans flamme." },
       { mot: "Apollo 13", texte: "Dans Apollo 13, l'oxygène ne manquait pas : c'est le CO₂ des trois astronautes qui montait. Ils ont réparé le filtre avec du carton et du ruban adhésif." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  tri12: {
+    accroche: [
+      "Au laboratoire du collège, tu souffles avec une paille dans un tube d'eau de chaux, un liquide limpide comme de l'eau.",
+      "Ton voisin y fait passer autant d'air de la salle avec une poire. Ton tube devient laiteux, le sien reste presque limpide.",
+      "Qu'a donc ton souffle de plus que l'air de la salle ?",
+    ],
+    figure: deuxTubes(false, "Deux tubes d'eau de chaux limpide. Dans le premier, une paille : tu y souffles. Dans le second, le tuyau d'une poire pousse l'air de la salle."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "De la vapeur d'eau : ton souffle est humide" },
+        { id: "b", texte: "De la chaleur : ton souffle est tiède" },
+        { id: "c", texte: "Du dioxyde de carbone, rejeté par ton corps" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Ton souffle est bien plus humide que l'air de la salle, mais l'eau de chaux ne réagit pas à l'eau : elle en est faite. Ce qui la trouble, c'est un gaz que ton corps rejette : le dioxyde de carbone.",
+        b: "Ton souffle est tiède, mais il ne réchauffe presque pas le tube : ce n'est pas la chaleur. Ce qui trouble l'eau de chaux, c'est un gaz que ton corps rejette : le dioxyde de carbone, cent fois plus abondant dans ton souffle.",
+        c: "Gagné. Ton corps tire son énergie de la nourriture avec le dioxygène, et rejette du dioxyde de carbone : environ 4 % de ton souffle, contre 0,04 % de l'air de la salle. L'eau de chaux se trouble avec lui.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Comparer les deux tubes",
+        figure: deuxTubes(true, "Les deux tubes : le tien est devenu laiteux, celui de l'air de la salle reste limpide."),
+        texte: "L'eau de chaux se trouble avec le dioxyde de carbone : il y forme du calcaire en grains minuscules, le trouble blanc. Parmi les gaz de l'air, il est le seul à le faire. C'est un test caractéristique : une réaction qui se voit, et qui ne répond qu'à une espèce chimique.",
+      },
+      {
+        bouton: "Rallumer une bûchette",
+        figure: DEUX_GAZ,
+        texte: "Une bûchette incandescente, éteinte mais encore rouge au bout, se rallume d'un coup dans un tube de dioxygène : c'est son test. Le dihydrogène, lui, fait une petite détonation quand on approche une flamme de l'ouverture du tube. Ces tests se font au laboratoire, jamais à la maison.",
+      },
+      {
+        bouton: "Révéler l'eau",
+        figure: COUPELLE,
+        texte: "Le sulfate de cuivre anhydre est une poudre blanche. Une goutte d'eau, et il bleuit : c'est le test de l'eau. Chaque test a sa réponse : l'eau de chaux ne se trouble pas avec l'eau, et la poudre ne bleuit pas avec le dioxyde de carbone.",
+      },
+    ],
+    aRefaire: "Souffle doucement sur un petit miroir froid : il se couvre de buée. Ton souffle contient aussi de la vapeur d'eau, qui s'y dépose en gouttes minuscules. Au collège, le sulfate de cuivre anhydre la révélerait en bleuissant. Les tests des gaz, eux, se font au laboratoire, jamais à la maison.",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Ton souffle contient environ 4 % de dioxyde de carbone, l'air de la salle 0,04 %. Combien de fois plus de dioxyde de carbone y a-t-il dans ton souffle ?",
+        attendu: 100,
+        unite: "fois plus",
+        reussi: "Oui : 4 ÷ 0,04 = 100. Ton souffle contient cent fois plus de dioxyde de carbone que l'air de la salle : voilà pourquoi ton tube se trouble, et pas celui de ton voisin.",
+        rate: "Cherche combien de fois 0,04 entre dans 4 : divise 4 par 0,04.",
+        indices: {
+          "10": "Compte les décimales : 0,04 × 10 = 0,4, pas 4. Il faut encore multiplier par 10.",
+          "3.96": "Tu as fait une soustraction, 4 − 0,04. « Combien de fois plus », c'est une division : 4 ÷ 0,04.",
+          "0.01": "Tu as divisé dans l'autre sens, 0,04 ÷ 4. C'est ton souffle qui en contient le plus : 4 ÷ 0,04.",
+          "1000": "Une puissance de dix de trop : 0,04 × 1 000 = 40. Cherche le nombre qui donne 4.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les tests justes.",
+        elements: [
+          { id: "a", texte: "Une bûchette incandescente se rallume dans le dioxygène" },
+          { id: "b", texte: "Le sulfate de cuivre anhydre bleuit avec le dihydrogène" },
+          { id: "c", texte: "L'eau de chaux se trouble avec le dioxyde de carbone" },
+          { id: "d", texte: "L'eau de chaux se trouble avec le dioxygène" },
+          { id: "e", texte: "Le dihydrogène fait une petite détonation près d'une flamme" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : un gaz, un test. Le sulfate de cuivre anhydre bleuit avec l'eau, pas avec un gaz, et l'eau de chaux reste limpide dans le dioxygène.",
+        rate: "Chaque test ne répond qu'à une espèce chimique. Lequel répond à l'eau, et non à un gaz ? Et l'eau de chaux, à quel gaz répond-elle ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Au laboratoire, ton professeur ouvre un flacon et y plonge une bûchette enflammée : elle s'éteint aussitôt. Que peux-tu en conclure ?",
+        reponses: [
+          { id: "a", texte: "Le flacon contient du dioxyde de carbone" },
+          { id: "b", texte: "Il y manque du dioxygène, mais le gaz reste à démasquer" },
+          { id: "c", texte: "Le flacon est vide : il n'y a plus rien dedans" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le dioxyde de carbone éteint bien une flamme, mais le diazote aussi, et l'argon : tout gaz sans assez de dioxygène. Une flamme qui s'éteint n'est pas un test caractéristique. Pour le dioxyde de carbone, il faut l'eau de chaux.",
+          b: "Oui. Une flamme s'éteint dès qu'il manque du dioxygène : dans le diazote, l'argon ou le dioxyde de carbone. Ce n'est pas un test caractéristique. Pour savoir, on verse de l'eau de chaux dans le flacon : se trouble-t-elle ?",
+          c: "Un flacon ouvert n'est jamais vide : il est plein d'un gaz invisible, trop pauvre en dioxygène pour la flamme. Lequel ? La flamme éteinte ne le dit pas : il faut un test, comme l'eau de chaux pour le dioxyde de carbone.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un test caractéristique", texte: "Une réaction qui se voit, et qui ne répond qu'à une espèce chimique : la bûchette qui se rallume, l'eau de chaux qui se trouble, la petite détonation, la poudre qui bleuit." },
+      { mot: "La petite détonation", texte: "Le dihydrogène brûle d'un coup avec le dioxygène de l'air, en faisant « pop », et il ne reste que de l'eau. Un gaz qui brûle si bien ne s'approche d'une flamme qu'au laboratoire." },
+      { mot: "Ton souffle", texte: "Moins de dioxygène que l'air que tu inspires, cent fois plus de dioxyde de carbone, et de la vapeur d'eau : tu rejettes ce que ton corps a fabriqué en tirant son énergie de la nourriture." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 13 — « Allonger le sirop » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  tri13: {
+    accroche: [
+      "Un sirop à 10 g/L, c'est trop sucré : il en faut 100 mL à 2 g/L.",
+      "On a une pipette, et une fiole jaugée de 100 mL qu'on complète d'eau jusqu'au trait.",
+      "Combien de sirop faut-il prélever ?",
+    ],
+    figure: fioleJaugee({ x: 280, alt: "Un flacon de sirop à 10 g/L, une pipette graduée pleine de 50 mL, et une fiole jaugée de 100 mL au sirop plus pâle ; des points comptent le sucre, les mêmes dans la pipette et dans la fiole." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "20 mL, complétés à 100 mL" },
+        { id: "b", texte: "50 mL, complétés à 100 mL" },
+        { id: "c", texte: "2 mL, complétés à 100 mL" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Il faut diviser la concentration par 5 : le volume final doit être 5 fois le volume prélevé. 100 mL ÷ 5 = 20 mL. Le sucre des 20 mL se répartit dans les 100 mL : 2 g/L.",
+        b: "Moitié sirop, moitié eau : la concentration n'est divisée que par 2, 5 g/L. Pour 2 g/L, il faut la diviser par 5 : 100 mL ÷ 5 = 20 mL de sirop.",
+        c: "2 mL dans 100 mL, c'est diluer 50 fois : 0,2 g/L. Pour diviser par 5, il faut prélever 100 mL ÷ 5 = 20 mL.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Prélever plus ou moins",
+        figure: fioleJaugee({ x: 120, alt: "Le flacon, la pipette et la fiole ; on prélève 20 mL." }),
+        texte: "Glisse la pipette : les points comptent le sucre, un par millilitre prélevé. Les mêmes points se retrouvent dans la fiole, plus écartés : la masse de sucre ne change pas, le volume grandit. La couleur pâlit d'autant.",
+      },
+      {
+        bouton: "Changer de fiole",
+        figure: fioleJaugee({ x: 120, reglages: [{ cle: "fiole", nom: "La fiole" }], alt: "Le même montage, avec un réglage de la fiole jaugée : 100 mL, 50 mL ou 200 mL." }),
+        texte: "Dans une fiole de 50 mL, les mêmes 20 mL ne sont dilués que 2,5 fois : 4 g/L. Dans 200 mL, 10 fois : 1 g/L. Le facteur de dilution est le rapport des volumes, F = V fiole ÷ V prélevé, et C fille = C mère ÷ F.",
+      },
+      {
+        bouton: "Le tableau des dilutions",
+        figure: { type: "tableau", entetes: ["prélevé", "fiole", "facteur", "fille"], lignes: [["5 mL", "50 mL", "10", "1 g/L"], ["20 mL", "100 mL", "5", "2 g/L"], ["25 mL", "50 mL", "2", "5 g/L"], ["10 mL", "200 mL", "20", "0,5 g/L"]], alt: "Un tableau, la mère à 10 g/L. 5 mL dans 50 mL : facteur 10, 1 g/L. 20 mL dans 100 mL : facteur 5, 2 g/L. 25 mL dans 50 mL : facteur 2, 5 g/L. 10 mL dans 200 mL : facteur 20, 0,5 g/L." },
+        texte: "La solution mère est à 10 g/L. Le facteur se lit sur les volumes, et la concentration fille s'en déduit : 10 g/L divisés par le facteur.",
+      },
+    ],
+    aRefaire: "Mets une cuillère de sirop dans un verre, puis complète avec de l'eau jusqu'à dix cuillères en tout : le sirop est dilué dix fois. Dans un autre verre, mets une cuillère de sirop et dix cuillères d'eau. Compare les couleurs : lequel est le plus pâle, et pourquoi ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec la fiole de 50 mL, prépare un sirop à 4 g/L.",
+        figure: fioleJaugee({ fiole: 50, objectif: { corps: "c", mode: "arreter", mesure: { cle: "fille", min: 4, max: 4 } }, alt: "Le flacon à 10 g/L, la pipette et une fiole de 50 mL ; on part de 5 mL." }),
+        reussi: "Oui : 20 mL dans 50 mL, dilués 2,5 fois : 10 × 20 ÷ 50 = 4 g/L.",
+        rate: "Il faut diviser 10 g/L par 2,5 : le volume prélevé est 50 mL ÷ 2,5.",
+      },
+      {
+        type: "nombre",
+        consigne: "On prélève 10 mL d'une solution à 8 g/L, et on complète à 100 mL. Quelle est la concentration de la solution fille, en g/L ?",
+        attendu: 0.8,
+        unite: "g/L",
+        reussi: "Oui : le facteur vaut 100 ÷ 10 = 10, et 8 g/L ÷ 10 = 0,8 g/L.",
+        rate: "Calcule le facteur de dilution, V fiole ÷ V prélevé, puis divise la concentration mère par ce facteur.",
+        indices: {
+          "80": "Tu as multiplié : la solution fille est moins concentrée que la mère.",
+          "0.08": "Le facteur est 100 ÷ 10 = 10, pas 100 : 8 ÷ 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour diluer un sirop dix fois, Léo verse 10 mL de sirop, puis 100 mL d'eau. L'a-t-il dilué dix fois ?",
+        reponses: [
+          { id: "a", texte: "Oui : 100 ÷ 10 = 10" },
+          { id: "b", texte: "Non : onze fois, le volume final est de 110 mL" },
+          { id: "c", texte: "Non : cent fois" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le facteur se calcule avec le volume final, pas avec l'eau ajoutée : 10 mL de sirop et 100 mL d'eau font 110 mL. 110 ÷ 10 = 11 : dilué onze fois. Pour dix fois, on complète jusqu'à 100 mL en tout.",
+          b: "Oui : le volume final est 110 mL, et 110 ÷ 10 = 11. Pour diluer dix fois, on verse les 10 mL dans la fiole et on complète jusqu'au trait de 100 mL : 90 mL d'eau seulement.",
+          c: "Le facteur est le rapport des volumes : 110 mL ÷ 10 mL = 11. Dilué onze fois, pas cent. Pour dix fois, on complète jusqu'à 100 mL en tout.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Diluer", texte: "Ajouter du solvant : la masse de soluté ne change pas, la concentration baisse." },
+      { mot: "Le facteur de dilution", texte: "F = V fiole ÷ V prélevé = C mère ÷ C fille : combien de fois la solution est moins concentrée." },
+      { mot: "La fiole jaugée", texte: "Un flacon à un seul trait, qui contient un volume précis quand on le remplit jusqu'au trait." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 14 — « Pur ou mélangé ? » (collège, 14 décembre 2026 : le dernier talon du cycle 4
+  // reçoit son étape, au bout de l'île, après tri13 qui est de seconde)
+  tri14: {
+    accroche: [
+      "Trois verres pareils sur la table, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet, de l'eau salée.",
+      "À l'œil, impossible de les distinguer.",
+      "Lesquels contiennent autre chose que de l'eau ?",
+    ],
+    figure: { type: "dessin", vue: [320, 165], alt: "Trois verres pareils, remplis d'un liquide limpide : de l'eau distillée, de l'eau du robinet et de l'eau salée.", svg: TROIS_VERRES },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Aucun : ils sont limpides, ce n'est que de l'eau" },
+        { id: "b", texte: "Seulement l'eau salée : on y a mis du sel" },
+        { id: "c", texte: "L'eau du robinet et l'eau salée" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Limpide ne veut pas dire pur : le sel dissous ne se voit plus, mais il est toujours là. Seule l'eau distillée ne contient que de l'eau.",
+        b: "L'eau du robinet aussi contient autre chose que de l'eau : des sels dissous, du calcium, un peu de chlore. Personne n'y a rien mis devant toi, et pourtant c'est un mélange.",
+        c: "Gagné. L'eau du robinet contient des sels dissous, l'eau salée aussi. Seule l'eau distillée ne contient que de l'eau : c'est un corps pur.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Laisser sécher une goutte de chaque",
+        figure: { type: "dessin", vue: [320, 124], alt: "Trois gouttes séchées sur un miroir sombre. L'eau distillée n'a rien laissé, l'eau du robinet un rond blanc, l'eau salée des petits cristaux.", svg: LES_GOUTTES_SECHEES },
+        texte: "Une goutte de chaque sur un miroir, et on attend qu'elle sèche. L'eau distillée ne laisse rien. L'eau du robinet laisse un rond blanc, le calcaire. L'eau salée laisse des cristaux de sel. Ce qui reste n'était pas de l'eau.",
+      },
+      {
+        bouton: "Verser de l'huile dans l'eau",
+        figure: {
+          type: "dessin",
+          vue: [320, 165],
+          alt: "Deux verres. Dans le premier, une couche d'huile jaune flotte sur l'eau : on voit deux parties. Dans le second, l'eau salée n'en montre qu'une.",
+          svg: verreEn(56, "huile", "eau et huile") + verreEn(200, "eau", "eau salée") + '<text class="gras rouge" x="88" y="40" text-anchor="middle">hétérogène</text><text class="gras bleu" x="232" y="40" text-anchor="middle">homogène</text>',
+        },
+        texte: "L'huile ne se mélange pas à l'eau : elle flotte, et l'on voit deux couches. Un mélange où l'on distingue plusieurs parties à l'œil nu est hétérogène. L'eau salée, où l'on n'en voit qu'une, est un mélange homogène.",
+      },
+      {
+        bouton: "Ranger ce qu'on a autour de soi",
+        figure: {
+          type: "tableau",
+          entetes: ["ce qu'on regarde", "c'est"],
+          lignes: [["l'eau distillée", "un corps pur"], ["le sucre en poudre", "un corps pur"], ["l'eau du robinet", "un mélange homogène"], ["l'air", "un mélange homogène"], ["l'eau boueuse", "un mélange hétérogène"], ["le jus avec sa pulpe", "un mélange hétérogène"]],
+          surligner: [[3, 1]],
+          alt: "Un tableau. L'eau distillée et le sucre en poudre : des corps purs. L'eau du robinet et l'air : des mélanges homogènes. L'eau boueuse et le jus avec sa pulpe : des mélanges hétérogènes.",
+        },
+        texte: "L'air est un mélange homogène : surtout du diazote et du dioxygène. Le sucre en poudre est un corps pur : une seule espèce chimique. « Pur » est ici un mot de chimiste : il ne veut dire ni propre, ni bon pour la santé.",
+      },
+    ],
+    aRefaire: "Sur un miroir, pose une goutte d'eau du robinet, une goutte d'eau où tu as dissous du sel et, si tu en as, une goutte d'eau déminéralisée, celle du fer à repasser. Laisse sécher jusqu'au lendemain : que reste-t-il de chacune ?",
+    defis: [
+      {
+        type: "cocher",
+        consigne: "Coche les mélanges.",
+        elements: [
+          { id: "a", texte: "L'air" },
+          { id: "b", texte: "L'eau distillée" },
+          { id: "c", texte: "L'eau du robinet" },
+          { id: "d", texte: "Le sirop de menthe" },
+          { id: "e", texte: "Le sucre en poudre" },
+        ],
+        bonnes: ["a", "c", "d"],
+        reussi: "Oui : l'air, l'eau du robinet et le sirop contiennent plusieurs espèces chimiques. L'eau distillée et le sucre n'en contiennent qu'une : des corps purs.",
+        rate: "Un mélange contient plusieurs espèces chimiques, même quand on n'en voit qu'une. L'air ? L'eau du robinet ? Le sirop, de l'eau et du sucre ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Tu laisses sécher 50 mL d'eau salée à 30 g de sel par litre. Quelle masse de sel reste-t-il, en grammes ?",
+        attendu: 1.5,
+        unite: "g",
+        reussi: "Oui : 50 mL, c'est 0,05 L, et 30 × 0,05 = 1,5 g. L'eau est partie dans l'air, le sel est resté : c'était bien un mélange.",
+        rate: "Il y a 30 g de sel dans un litre entier. Écris 50 mL en litres, puis multiplie par 30.",
+        indices: {
+          "1500": "50 mL, ce n'est pas 50 L : c'est 0,05 L. Multiplie 30 par 0,05.",
+          "30": "30 g, c'est le sel d'un litre entier. Tu n'en as que 50 mL, soit 0,05 L.",
+          "15": "50 mL, c'est 0,05 L, pas 0,5 L.",
+          "0.6": "Tu as divisé 30 par 50. Il faut multiplier les 30 g par litre par le volume en litres : 0,05 L.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le lait est blanc partout pareil, à l'œil nu. Est-ce un corps pur ?",
+        reponses: [
+          { id: "a", texte: "Oui : il est homogène, donc pur" },
+          { id: "b", texte: "Non : homogène ne veut pas dire pur" },
+          { id: "c", texte: "Oui, si on n'y a rien ajouté" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Homogène veut dire qu'on n'y voit qu'une seule partie, pas qu'il n'y a qu'une espèce. Le lait contient de l'eau, des graisses, du sucre, des protéines : un mélange.",
+          b: "Oui. Homogène et pur sont deux questions différentes. Le lait est un mélange, homogène à l'œil nu ; au microscope, on y voit des gouttelettes de graisse.",
+          c: "Même sans rien ajouter, le lait contient de l'eau, des graisses, du sucre et des protéines. Rien ajouté ne veut pas dire pur : c'est un mélange.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un corps pur", texte: "Une matière faite d'une seule espèce chimique : l'eau distillée, le sucre, le cuivre. Le mot ne parle pas de propreté." },
+      { mot: "Un mélange homogène", texte: "Un mélange où l'on ne distingue, à l'œil nu, qu'une seule partie : l'eau salée, l'air, le sirop." },
+      { mot: "Un mélange hétérogène", texte: "Un mélange où l'on voit plusieurs parties : l'eau et l'huile, l'eau boueuse, le jus avec sa pulpe." },
+    ],
+  },
+  tri15: {
+    accroche: [
+      "Au centre de tri, les emballages du bac jaune défilent sur un tapis : boîtes de conserve, canettes, papier d'aluminium, bouteilles.",
+      "Il faut sortir l'acier du tas, sans le prendre à la main.",
+      "Comment fait-on ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 165],
+      alt: "Un tapis roulant. Dessus : une boîte de conserve, une canette, une boule de papier d'aluminium, une bouteille. Au-dessus, un gros aimant rouge en fer à cheval.",
+      svg: LE_TAPIS_DU_TRI,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un gros aimant au-dessus du tapis : il attrape l'acier" },
+        { id: "b", texte: "Un aimant, mais il attrape tous les métaux" },
+        { id: "c", texte: "On plonge tout dans l'eau : l'acier coule, le reste flotte" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Un aimant attire le fer et l'acier, qui est surtout du fer. Les boîtes de conserve sautent vers l'aimant ; les canettes en aluminium, le papier et le plastique restent sur le tapis.",
+        b: "C'est l'idée courante, mais elle est fausse : l'aimant n'attire ni l'aluminium, ni le cuivre, ni l'or. Il attire le fer, l'acier, et deux métaux plus rares, le nickel et le cobalt. Il ne sort donc que l'acier du tas.",
+        c: "L'aluminium coule aussi : il est presque trois fois plus lourd que l'eau, à volume égal. Seuls quelques plastiques flottent. Pour sortir l'acier, on se sert d'une propriété à lui : l'aimant l'attire.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Passer l'aimant",
+        figure: {
+          type: "tableau",
+          entetes: ["objet", "matériau", "l'aimant l'attire ?"],
+          lignes: [["boîte de conserve", "acier", "oui"], ["canette", "aluminium", "non"], ["trombone", "acier", "oui"], ["papier d'aluminium", "aluminium", "non"], ["bouteille d'eau", "plastique", "non"]],
+          surligner: [[0, 2], [2, 2]],
+          alt: "Un tableau. La boîte de conserve, en acier : l'aimant l'attire. La canette, en aluminium : non. Le trombone, en acier : oui. Le papier d'aluminium : non. La bouteille d'eau, en plastique : non.",
+        },
+        texte: "L'aimant attire le fer et l'acier. Il n'attire ni l'aluminium, ni le cuivre, ni le plastique, ni le verre, ni le papier. Tous les métaux ne sont donc pas attirés : la canette et la boîte de conserve, toutes deux en métal, finissent dans deux tas.",
+      },
+      {
+        bouton: "Tester le courant",
+        figure: {
+          type: "dessin",
+          vue: [320, 170],
+          alt: "Un circuit : une pile, des fils, une lampe, et un trou dans la boucle où l'on pose l'objet à tester. Une cuillère en métal ferme la boucle : la lampe s'allume.",
+          svg: LA_BOUCLE_D_ESSAI,
+        },
+        texte: "On ouvre la boucle d'un circuit et on y pose l'objet. Une cuillère en métal : la lampe s'allume, le métal conduit le courant. Une règle en plastique, un verre, un crayon de bois : la lampe reste éteinte, ce sont des isolants. Les métaux conduisent aussi bien la chaleur.",
+      },
+      {
+        bouton: "Laisser faire la nature",
+        figure: {
+          type: "tableau",
+          entetes: ["déchet", "dans la nature"],
+          lignes: [["journal", "quelques mois"], ["boîte de conserve", "environ 100 ans"], ["canette en alu", "200 à 500 ans"], ["bouteille plastique", "jusqu'à 1 000 ans"], ["bouteille en verre", "environ 4 000 ans"]],
+          surligner: [[3, 1], [4, 1]],
+          alt: "Un tableau : ce que dure un déchet dans la nature. Journal : quelques mois. Boîte de conserve : environ 100 ans. Canette : 200 à 500 ans. Plastique : jusqu'à 1 000 ans. Verre : environ 4 000 ans.",
+        },
+        texte: "Jeté dans la nature, un déchet ne disparaît pas tout de suite. Le papier se défait en quelques mois ; l'acier rouille en un siècle ; l'aluminium, le plastique et le verre restent des siècles. Ce sont des ordres de grandeur. D'où le tri : recyclés, ils redeviennent canettes, bouteilles, cartons.",
+      },
+    ],
+    aRefaire: "Avec un aimant de frigo, passe le long des emballages vides du bac de tri : boîte de conserve, canette, papier d'aluminium, couvercle de bocal, bouteille. Fais deux tas : ce que l'aimant attire, et le reste. Tous les métaux sont-ils dans le même tas ?",
+    defis: [
+      {
+        type: "choix",
+        consigne: "Lequel de ces objets un aimant de frigo attire-t-il ?",
+        reponses: [
+          { id: "a", texte: "Une canette en aluminium" },
+          { id: "b", texte: "Une bague en or" },
+          { id: "c", texte: "Un clou en fer" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "L'aluminium est un métal, mais l'aimant ne l'attire pas. Il attire le fer et l'acier : le clou.",
+          b: "L'or est un métal, mais l'aimant ne l'attire pas. Il attire le fer et l'acier : le clou.",
+          c: "Oui. L'aimant attire le fer, et l'acier qui en est fait. Pas l'aluminium, pas l'or, pas le cuivre.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Une canette vide en aluminium pèse environ 15 g. Combien de canettes faut-il recycler pour obtenir 1 kg d'aluminium ? Arrondis à l'unité.",
+        attendu: 67,
+        tolerance: 0.5,
+        unite: "canettes",
+        reussi: "Oui : 1 kg, c'est 1 000 g, et 1 000 ÷ 15 ≈ 66,7, soit 67 canettes. L'aluminium se refond sans s'abîmer : ces canettes peuvent redevenir des canettes, encore et encore.",
+        rate: "Convertis d'abord : 1 kg, c'est 1 000 g. Puis cherche combien de fois 15 g tiennent dans 1 000 g.",
+        indices: {
+          "15000": "Tu as multiplié 15 par 1 000. Il faut chercher combien de fois 15 g tiennent dans 1 000 g : divise.",
+          "66": "Presque : 1 000 ÷ 15 ≈ 66,7. Arrondi à l'unité, c'est 67.",
+          "0.015": "Tu as divisé 15 par 1 000 : c'est l'inverse. Divise 1 000 g par 15 g.",
+          "6.7": "Tu as compté 1 kg comme 100 g. 1 kg, c'est 1 000 g : 1 000 ÷ 15 ≈ 66,7.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une cuillère en métal et une cuillère en bois ont passé la nuit dans la même pièce. Au toucher, la cuillère en métal semble plus froide. Laquelle est vraiment la plus froide ?",
+        reponses: [
+          { id: "a", texte: "La cuillère en métal" },
+          { id: "b", texte: "La cuillère en bois" },
+          { id: "c", texte: "Aucune : elles sont à la même température" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "C'est le piège. Les deux sont à la température de la pièce. Le métal conduit bien la chaleur : il emporte vite celle de tes doigts, et c'est ce que tu sens. Le bois l'emporte lentement.",
+          b: "Les deux sont à la température de la pièce, après une nuit côte à côte. La cuillère en métal semble plus froide parce qu'elle conduit vite la chaleur de tes doigts.",
+          c: "Oui. Après une nuit dans la même pièce, elles sont à la même température. Le métal semble plus froid parce qu'il conduit bien la chaleur : il emporte vite celle de ta main.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un matériau", texte: "Ce dont un objet est fait : acier, aluminium, verre, plastique, bois, papier. Un même objet, la canette, peut être fait d'acier ou d'aluminium." },
+      { mot: "Conducteur, isolant", texte: "Un conducteur laisse passer le courant ou la chaleur : les métaux. Un isolant les arrête : le plastique, le verre, le bois." },
+      { mot: "Recycler", texte: "Refaire un matériau neuf avec un déchet trié. L'acier et l'aluminium se refondent ; le verre aussi, sans fin ; le papier, quelques fois." },
     ],
   },
 };

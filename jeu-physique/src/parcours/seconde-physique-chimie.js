@@ -32,8 +32,8 @@ export const SECONDE_PHYSIQUE_CHIMIE = {
   chapitres: [
     {
       titre: "Corps purs et mélanges",
-      programme: "Constitution et transformations de la matière : identifier une espèce chimique, une solution, une concentration en masse",
-      etapes: ["tri1", "tri6", "tri5", "tri7", "tri8", "tri9", "douzaine9", "tri11"],
+      programme: "Constitution et transformations de la matière : identifier une espèce chimique, une solution, une concentration en masse, une dilution",
+      etapes: ["tri1", "tri6", "tri5", "tri7", "tri8", "tri9", "tri13", "douzaine9", "tri11"],
       histoire: "1906 : le botaniste Mikhaïl Tswett verse un extrait de feuilles sur une colonne de craie en poudre. Les pigments se séparent en bandes de couleur : il nomme la méthode chromatographie, « l'écriture des couleurs ». L'encre qui grimpe refait sa colonne avec un filtre à café.",
       refs: ["Dr. Stone (Senku refait le savon, le verre et les médicaments, et l'explique)", "Bob l'éponge (Plankton : 1 % de méchanceté, 99 % de gaz chaud, une composition)"],
     },
@@ -47,7 +47,7 @@ export const SECONDE_PHYSIQUE_CHIMIE = {
     {
       titre: "Les molécules",
       programme: "Constitution de la matière : molécules, formules, schéma de Lewis, liaisons simples, doubles et triples",
-      etapes: ["x1", "x2", "x3", "x5", "carbone1", "x4"],
+      etapes: ["x1", "x2", "x3", "x5", "carbone1", "carbone12", "x4"],
       histoire: "1916 : Gilbert Lewis dessine les électrons comme des points aux coins d'un cube, puis par paires entre deux atomes : la liaison est une paire partagée. Les gants des cartes du Chimiodex (H en a un, O deux, N trois, C quatre) sont ses points, cent dix ans plus tard.",
       refs: ["Mortelle Adèle (ses expériences sur le chat Ajax : la chimie du côté de Lélio)", "LEGO (les mêmes briques font tous les meubles : quatre atomes, des milliers de molécules)"],
     },
@@ -81,8 +81,8 @@ export const SECONDE_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "Décrire un mouvement",
-      programme: "Mouvement et interactions : système, référentiel, trajectoire, vecteur vitesse et sa variation",
-      etapes: ["chute1", "chute2", "chute11", "chute7"],
+      programme: "Mouvement et interactions : système, référentiel, trajectoire, vecteur vitesse et sa variation ; mesure et incertitudes : variabilité, moyenne, écart-type",
+      etapes: ["chute1", "chute2", "chute11", "chute7", "chute12"],
       histoire: "1632 : dans le Dialogue, Galilée fait lâcher un boulet du haut du mât d'un navire qui avance : il tombe au pied du mât, pas en arrière. Le mouvement se décrit depuis celui qui regarde, et le marin et le quai n'ont pas la même flèche de vitesse.",
       refs: ["Super Mario (chaque saut, deux morceaux de parabole ; chaque image, une flèche)", "Portal (ce qui entre vite ressort vite : la vitesse est une flèche qui tourne avec le portail)"],
     },
@@ -116,8 +116,8 @@ export const SECONDE_PHYSIQUE_CHIMIE = {
     },
     {
       titre: "Signaux et capteurs",
-      programme: "Ondes et signaux : loi des nœuds, loi des mailles, caractéristique d'un dipôle, loi d'Ohm, capteurs",
-      etapes: ["circuit3", "circuit4", "circuit5", "circuit12", "circuit6", "circuit13"],
+      programme: "Ondes et signaux : loi des nœuds, loi des mailles, caractéristique d'un dipôle, loi d'Ohm, capteurs et étalonnage",
+      etapes: ["circuit3", "circuit4", "circuit5", "circuit12", "circuit6", "circuit13", "circuit14"],
       histoire: "1827 : Georg Ohm publie sa loi, et le ministère prussien de l'Instruction la juge indigne d'un physicien ; il est reconnu vingt ans plus tard. 1845 : Gustav Kirchhoff, étudiant de 21 ans, énonce les lois des nœuds et des mailles : ce qui entre ressort, ce qui monte descend.",
       refs: ["Docteur Maboul (la pince qui touche le bord ferme un circuit : voilà le buzzer)", "AC/DC (courant alternatif, courant continu : le nom du groupe est un schéma)"],
     },

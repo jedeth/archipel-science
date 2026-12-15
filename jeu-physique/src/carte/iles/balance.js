@@ -11,6 +11,12 @@ export const RESUMES = {
   balance6: "Un sac rouge et un sac bleu contiennent dix billes à eux deux. Le rouge en a deux de plus que le bleu. Un seul de ces indices ne suffit pas. Avec les deux, peux-tu dire ce que cache chaque sac ?",
   balance7: "Deux nombres cachés, deux indices. Sur le quadrillage, chaque indice devient une droite : tous les couples de nombres qui lui obéissent. Que te dit le point où les deux droites se croisent ?",
   balance8: "Un nombre multiplié par lui-même donne 9. Tu penses à 3, mais un autre nombre marche aussi. Et quand le résultat vaut 0, ou −4, combien de nombres font l'affaire ? Mène l'enquête.",
+  // Étape 10, « Changer de vedette » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  balance10: "La loi d'Ohm s'écrit U = R × I. Mais toi, tu connais U = 12 V et R = 4 Ω, et tu cherches I. Comment laisser I seule d'un côté de l'égalité sans fausser la balance ? Une même opération des deux côtés, à chaque pas.",
+  // Étape 11, « Le sens qui se retourne » (la seconde, le même jour)
+  balance11: "2 est plus petit que 5. Multiplie les deux par 3 : 6 et 15, l'ordre tient. Multiplie-les par −2 : −4 et −10. Lequel est maintenant le plus petit ? Ajouter, multiplier, diviser : quand le sens d'une inégalité se retourne-t-il ?",
+  // Étape 12, « Quel que soit le sac » (collège, 15 décembre 2026 : la notion d'identité, en 4e)
+  balance12: "Deux fois un sac et 3 billes d'un côté, deux sacs et 6 billes de l'autre : la balance reste droite, quoi qu'il y ait dans les sacs. Mais x + x et x × x, qui s'accordent pour 2, s'accordent-ils pour 3 ?",
 };
 
 export const PICTOS = {
@@ -30,4 +36,10 @@ export const PICTOS = {
   balance7: '<path class="t" d="M2.5 2.5v19h19"/><path class="t" d="M3 19 21 5M3 7l18 12"/><circle class="p" cx="12" cy="12" r="2.8"/>',
   // Le fléau sur son pied : un carré quadrillé d'un côté, un carré de même taille de l'autre.
   balance8: '<path class="t" d="M1.5 15h21"/><path class="e" d="M12 15l-3.5 6h7Z"/><rect class="p" x="3" y="8" width="7" height="7"/><path class="t" d="M6.5 8v7M3 11.5h7"/><rect class="c" x="14" y="8" width="7" height="7"/>',
+  // Une balance droite : la vedette, seule sur son plateau.
+  balance10: '<path class="t" d="M3 9h18M12 5v14M8 20h8"/><rect class="c" x="2" y="10" width="7" height="5" rx="1"/><circle class="p" cx="17.5" cy="12.5" r="2.6"/>',
+  // Deux droites graduées, et deux traits qui se croisent : le sens se retourne.
+  balance11: '<path class="t" d="M2 5h20M2 19h20"/><path class="e" d="M8 5l8 14M16 5l-8 14"/><circle class="c" cx="8" cy="5" r="2.2"/><circle class="p" cx="16" cy="5" r="2.2"/><circle class="c" cx="16" cy="19" r="2.2"/><circle class="p" cx="8" cy="19" r="2.2"/>',
+  // Une balance droite, et le signe égal au-dessus.
+  balance12: '<path class="t" d="M3 9h18M12 9v11M8 20h8"/><path class="c" d="M3 9l-2.5 6h5ZM21 9l-2.5 6h5Z"/><path class="e" d="M8.5 2.5h7M8.5 5.5h7"/>',
 };

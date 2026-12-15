@@ -14,7 +14,18 @@
     circuit7 « La facture »           : la puissance et l'énergie, en kWh et en centimes ;
     circuit8 « Le fil qui chauffe »   : l'effet Joule, P = R × I² ;
     circuit9 « Le citron »            : une pile, deux métaux et un électrolyte.
-  Les étapes 10 et 11 sont du lycée : pas de fiche.
+  Les étapes 10 et 11 sont du lycée : pas encore de fiche.
+
+  Et deux étapes de la seconde (14 décembre 2026), dans le même atelier, avec des modes neufs :
+    circuit12 « Ce qui entre ressort »  : la loi des nœuds et la loi des mailles (modes noeuds
+                                          et mailles) ; elle est aussi dans le parcours de 4e,
+                                          avant « Le frein » : elle ne parle pas de résistance ;
+    circuit13 « La carte d'identité du dipôle » : la caractéristique d'une résistance, d'une
+                                          lampe et d'une thermistance, tracée point par point
+                                          (mode caracteristique).
+  Et une troisième le même jour, un talon de seconde qui reçoit son étape :
+    circuit14 « La courbe qui donne la température » : l'étalonnage d'une thermistance, puis la
+                                          lecture à l'envers (mode etalonnage).
   Le fil de l'île : une pile, des fils, une ampoule. L'ampoule dit tout de suite si le
   courant passe. Tout se fait avec des PILES : jamais de prise de courant, jamais le secteur.
   Au collège, l'eau dans les tuyaux devient un débit (les ampères), une hauteur de chute (les
@@ -160,6 +171,20 @@ const INTENSITE = { id: "i", forme: "disque", x: 40, y: 256, r: 11, classe: "p",
 const FILAMENTS = { cle: "filament", nom: "Le filament" };
 const CITRONS = { id: "n", forme: "disque", x: 40, y: 246, r: 11, classe: "p", nom: "les citrons" };
 const METAUX = { cle: "metaux", nom: "Avec le cuivre" };
+// Le carrefour (circuit12) : l'ampèremètre part du fil qui arrive au carrefour, ou, pour le défi, du
+// fil de la lampe du haut ; le réglage choisit ce qui est branché sur le fil du bas.
+const AMPEREMETRE_DU_CARREFOUR = { id: "a", forme: "disque", x: 70, y: 100, r: 13, classe: "p", nom: "l'ampèremètre" };
+const AMPEREMETRE_SUR_LA_LAMPE = { ...AMPEREMETRE_DU_CARREFOUR, x: 140 };
+const EN_BAS = { cle: "branche", nom: "En bas" };
+// La maille (circuit12) : le voltmètre pend dans la boucle, sous la lampe de gauche.
+const VOLTMETRE = { id: "v", forme: "disque", x: 80, y: 138, r: 13, classe: "rouge", nom: "le voltmètre" };
+const TRIO = { cle: "trio", nom: "Les trois lampes" };
+// La caractéristique (circuit13) : le bouton du générateur (le même que celui du frein), le dipôle,
+// et ce qui tient la thermistance à sa température.
+const DIPOLE = { cle: "dipole", nom: "Le dipôle" };
+// Le même réglage, la lampe d'abord : l'atelier s'ouvre sur la première valeur.
+const DIPOLE_LA_LAMPE_D_ABORD = { ...DIPOLE, valeurs: [{ nom: "lampe", valeur: 2 }, { nom: "résistance", valeur: 1 }, { nom: "thermistance", valeur: 3 }] };
+const CHALEUR_DE_LA_THERMISTANCE = { cle: "bain", nom: "La thermistance" };
 
 // Le tuyau plein de billes (circuit4) : on en pousse une à un bout, une autre sort aussitôt à l'autre.
 const TUYAU_DE_BILLES = {
@@ -190,6 +215,11 @@ const PILE_DE_VOLTA = {
       <text class="gras" x="145" y="186" text-anchor="middle">la pile de Volta, 1800</text>
       <text class="petit doux" x="280" y="106" text-anchor="middle">la lampe</text>`,
 };
+
+// La courbe qui donne la température (circuit14, 14 décembre 2026) : le mode « etalonnage ». Le curseur règle
+// l'eau de 0 à 100 °C, par 5 °C : x = 40 + 2,4 × θ.
+const EAU_DU_BAIN = { id: "c", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'eau" };
+const MILIEUX = { cle: "milieu", nom: "Le milieu" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -968,6 +998,263 @@ export const ETAPES = {
       { mot: "La pile", texte: "Deux métaux différents dans un liquide qui conduit, l'électrolyte. Une réaction chimique pousse les électrons de l'un vers l'autre : c'est la tension." },
       { mot: "Ce qui décide de la tension", texte: "Le couple de métaux : zinc et cuivre, 0,9 V par cellule, quels que soient le fruit et sa taille. Pour plus de volts, on en met plusieurs en série." },
       { mot: "Galvani et Volta", texte: "En 1780, Galvani fait bouger des cuisses de grenouille avec deux métaux, et croit à une électricité animale. Volta comprend que ce sont les métaux." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // La seconde (14 décembre 2026). Aussi dans le parcours de 4e, avant « Le frein » (circuit6) :
+  // ni résistance ni ohms ici, seulement l'intensité et la tension, que la 4e connaît.
+  circuit12: {
+    accroche: [
+      "Un générateur, une lampe, un petit moteur. Le fil qui part du générateur arrive à un carrefour et s'y sépare en deux : un fil pour la lampe, un pour le moteur.",
+      "L'ampèremètre lit 3 A avant le carrefour, et 1 A sur le fil de la lampe.",
+      "Combien d'ampères passent dans le fil du moteur ?",
+    ],
+    figure: etabli({ circuit: { mode: "noeuds", connus: 1 }, curseur: AMPEREMETRE_DU_CARREFOUR, alt: "Un générateur à gauche. Son fil arrive à un carrefour et se sépare en deux : une lampe en haut, un moteur en bas. Un ampèremètre rond se pose sur chaque fil." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "3 A : l'intensité est la même partout dans un circuit" },
+        { id: "b", texte: "1 A : les deux fils se partagent le courant à parts égales" },
+        { id: "c", texte: "2 A : il en reste 2 sur les 3" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "C'est vrai dans une boucle sans carrefour. Ici, le courant a deux chemins : des 3 A qui arrivent, 1 A prend le fil de la lampe, et 2 A celui du moteur. Pose l'ampèremètre sur le fil du moteur.",
+        b: "Rien n'oblige à un partage égal : le moteur demande plus que la lampe. Et 1 A + 1 A ne ferait que 2 A : où serait passé le troisième ? Pose l'ampèremètre sur le fil du moteur.",
+        c: "Gagné : l'ampèremètre lit 2 A sur le fil du moteur. Les 3 A qui arrivent au carrefour en repartent tous, 1 A d'un côté, 2 A de l'autre. Rien ne reste coincé au carrefour.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Poser l'ampèremètre partout",
+        figure: etabli({ circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_DU_CARREFOUR, alt: "Le même circuit. On traîne l'ampèremètre d'un fil à l'autre ; là où on le lâche, sa mesure reste écrite à côté du fil." }),
+        texte: "Lâche l'ampèremètre sur un fil : sa mesure reste écrite. 3 A arrivent au carrefour, 1 A repart vers la lampe, 2 A vers le moteur. Au second carrefour, les deux courants se rejoignent : 3 A reviennent au générateur, autant qu'il en est parti.",
+      },
+      {
+        bouton: "Changer ce qui est branché en bas",
+        figure: etabli({ circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_DU_CARREFOUR, reglages: [EN_BAS], alt: "Le circuit, avec un réglage pour le fil du bas : un moteur, une deuxième lampe, ou rien, le fil coupé." }),
+        texte: "Une deuxième lampe à la place du moteur : 2 A arrivent, 1 A + 1 A repartent. Le fil du bas coupé : 1 A arrive, 1 A repart. Le générateur ne débite pas toujours pareil, mais à chaque carrefour, ce qui arrive repart : les charges ne s'y entassent pas.",
+      },
+      {
+        bouton: "Faire le tour d'une boucle",
+        figure: etabli({ circuit: { mode: "mailles" }, curseur: VOLTMETRE, reglages: [TRIO], alt: "Une pile de 4,5 V et trois lampes à la file sur une seule boucle. Un voltmètre, relié par deux fils, se pose aux bornes d'une lampe ou de la pile." }),
+        texte: "Une pile de 4,5 V, trois lampes pareilles à la file. Aux bornes de chacune, le voltmètre lit 1,5 V ; bout à bout, 4,5 V, la tension de la pile. Avec trois lampes différentes : 0,75, 1,5 et 2,25 V. Ce que la pile fait monter, les lampes le font redescendre.",
+      },
+    ],
+    aRefaire: "Avec une pile plate, deux ampoules de lampe de poche, des fils et un multimètre réglé sur les volts (V) : branche les deux ampoules à la file. Le circuit allumé, mesure la tension aux bornes de chaque ampoule, puis aux bornes de la pile. Les deux premières mesures font-elles la troisième ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Mets une deuxième lampe en bas, à la place du moteur. Puis trouve un fil où passent 2 A, et lâche l'ampèremètre dessus.",
+        figure: etabli({
+          circuit: { mode: "noeuds" }, curseur: AMPEREMETRE_SUR_LA_LAMPE, reglages: [EN_BAS],
+          objectif: { corps: "a", mode: "arreter", reglages: { branche: 1 }, mesure: { cle: "intensite", min: 1.99, max: 2.01 } },
+          alt: "Le circuit du carrefour et son réglage du fil du bas ; l'ampèremètre part du fil de la lampe du haut.",
+        }),
+        reussi: "Oui : 2 A avant le premier carrefour, et autant après le second. Le courant s'y sépare en 1 A pour chaque lampe, puis se rassemble : 1 + 1 = 2. Avec le moteur, il en arrivait 3.",
+        rate: "Choisis « une lampe » en bas, puis promène l'ampèremètre : sur le fil de chaque lampe, il lit 1 A. Où les deux courants passent-ils ensemble ?",
+      },
+      {
+        type: "nombre",
+        consigne: "Une pile de 4,5 V et trois lampes différentes, à la file. Le voltmètre lit 0,8 V aux bornes de la première, 1,9 V aux bornes de la deuxième. Que lit-il aux bornes de la troisième ?",
+        attendu: 1.8,
+        unite: "V",
+        reussi: "Oui : 4,5 − 0,8 − 1,9 = 1,8 V. Et 0,8 + 1,9 + 1,8 = 4,5 V : bout à bout, les trois lampes font redescendre toute la tension de la pile.",
+        rate: "Les tensions des trois lampes, bout à bout, font celle de la pile. Combien reste-t-il des 4,5 V pour la troisième ?",
+        indices: {
+          "2.7": "0,8 + 1,9 = 2,7 V : c'est ce que prennent les deux premières ensemble. Il reste à l'ôter des 4,5 V de la pile.",
+          "4.5": "4,5 V, c'est la tension de la pile, aux bornes des trois lampes ensemble. La troisième n'en prend qu'une part.",
+          "1.5": "1,5 V chacune, c'est pour trois lampes pareilles. Celles-ci sont différentes : 4,5 − 0,8 − 1,9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Deux lampes pareilles, chacune sur son propre fil, entre les deux bornes d'une pile de 4,5 V : elles sont en dérivation. Quelle tension aux bornes de chacune ?",
+        reponses: [
+          { id: "a", texte: "4,5 V chacune : chaque lampe fait sa boucle avec la pile" },
+          { id: "b", texte: "2,25 V chacune : elles se partagent les 4,5 V" },
+          { id: "c", texte: "4,5 V pour la plus proche de la pile, moins pour l'autre" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui. Fais le tour d'une boucle : la pile, une lampe, retour à la pile. La lampe y est seule, elle a les 4,5 V. Pareil pour l'autre boucle. En dérivation, chaque lampe a toute la tension ; c'est le courant qui se partage.",
+          b: "Le partage, c'est pour des lampes à la file, sur une seule boucle. Ici, chaque lampe fait sa propre boucle avec la pile : la pile y fait monter 4,5 V, et une seule lampe les fait redescendre. 4,5 V chacune.",
+          c: "La tension ne s'use pas le long des fils : aux deux bouts d'un fil, le voltmètre lit 0 V. Chaque lampe est reliée aux deux bornes de la pile, la plus proche comme l'autre : 4,5 V chacune.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La loi des nœuds", texte: "Un carrefour de fils s'appelle un nœud. La somme des intensités qui arrivent égale celle des intensités qui repartent : 3 A arrivent, 1 A part d'un côté, 2 A de l'autre." },
+      { mot: "La loi des mailles", texte: "Une boucle du circuit s'appelle une maille. Sur une maille, la tension du générateur est la somme des tensions des récepteurs : trois lampes identiques en série sur 4,5 V, 1,5 V chacune." },
+      { mot: "Ce qui entre ressort", texte: "Les charges ne s'entassent dans aucun nœud et n'y naissent pas. Et ce que le générateur fait monter le long d'une maille, les récepteurs le font redescendre, ni plus ni moins." },
+    ],
+  },
+
+  // ---- Étape 13 (seconde) : la caractéristique d'un dipôle -----------------------------------
+  circuit13: {
+    accroche: [
+      "Une résistance et une petite lampe, chacune sur un générateur réglable. Sous 3 V, la résistance laisse passer 0,03 A, la lampe 0,066 A.",
+      "Tu doubles la tension : 6 V.",
+      "L'intensité double-t-elle pour les deux ?",
+    ],
+    figure: etabli({ circuit: { mode: "caracteristique" }, curseur: BOUTON, reglages: [DIPOLE], alt: "Un générateur réglable de 0 à 6 V, un ampèremètre et un dipôle qu'on choisit : une résistance, une lampe ou une thermistance. À droite, un graphique de l'intensité en fonction de la tension." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, pour les deux : le double de tension, le double d'intensité" },
+        { id: "b", texte: "La lampe, plus que le double : en chauffant, elle laisse mieux passer" },
+        { id: "c", texte: "Pour la résistance seulement ; la lampe, moins que le double" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "C'est vrai pour la résistance : 0,03 A, puis 0,06 A. La lampe, elle, passe de 0,066 A à 0,1 A seulement : son filament chauffe, et un filament chaud freine plus. Trace les deux courbes.",
+        b: "C'est l'inverse : en chauffant, le filament freine plus, pas moins. Sous 6 V, la lampe laisse passer 0,1 A, moins que le double de 0,066 A. La résistance, elle, double : 0,06 A.",
+        c: "Gagné. La résistance passe de 0,03 A à 0,06 A : le double. La lampe, de 0,066 A à 0,1 A : son filament chauffe, et plus il chauffe, plus il freine. Chaque dipôle a sa courbe, sa carte d'identité.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer la courbe de la résistance",
+        figure: etabli({ circuit: { mode: "caracteristique" }, curseur: BOUTON, alt: "Le générateur, l'ampèremètre et la résistance de 100 Ω. Chaque fois qu'on lâche le bouton, un point se pose sur le graphique." }),
+        texte: "Monte la tension d'un demi-volt à la fois, et lâche le bouton : chaque mesure pose un point. Ceux de la résistance s'alignent sur une droite qui passe par l'origine. C'est la loi d'Ohm, U = R × I : 100 Ω sous 5 V laissent passer 5 ÷ 100 = 0,05 A.",
+      },
+      {
+        bouton: "Tracer celle de la lampe",
+        figure: etabli({ circuit: { mode: "caracteristique", dipole: 2 }, curseur: BOUTON, reglages: [DIPOLE_LA_LAMPE_D_ABORD], alt: "Le même montage avec la lampe, qui brille de plus en plus. On peut revenir à la résistance : les points de l'autre dipôle restent sur le graphique, en gris." }),
+        texte: "Les points de la lampe montent vite, puis la courbe se couche. Son filament chauffe, et un filament chaud freine plus : U ÷ I vaut 29 Ω sous 1 V, 45,5 Ω sous 3 V, 60 Ω sous 6 V. Une loi d'Ohm avec une seule résistance ne la décrit pas.",
+      },
+      {
+        bouton: "Réchauffer la thermistance",
+        figure: etabli({ circuit: { mode: "caracteristique", dipole: 3 }, curseur: BOUTON, reglages: [CHALEUR_DE_LA_THERMISTANCE], alt: "Le même montage avec une thermistance, qu'on laisse dans l'air à 20 °C, qu'on serre dans la main, ou qu'on trempe dans l'eau à 60 °C." }),
+        texte: "Dans l'air à 20 °C, la thermistance donne une droite : 150 Ω. Serrée dans la main, une droite plus raide : environ 99 Ω. Dans l'eau à 60 °C, 50 Ω. Elle freine moins quand elle chauffe : son courant dit la température. C'est un capteur.",
+      },
+    ],
+    aRefaire: "Avec un multimètre réglé sur les ohms (Ω), mesure la résistance d'une ampoule de lampe de poche éteinte. Lis ce qui est gravé sur son culot, par exemple 3,5 V et 0,3 A : allumée, elle freine comme 3,5 ÷ 0,3, environ 12 Ω. Froide, freine-t-elle plus, ou moins ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Branche la lampe, et règle le générateur pour que l'ampèremètre lise 0,090 A. Lâche le bouton.",
+        figure: etabli({
+          circuit: { mode: "caracteristique" }, curseur: BOUTON, reglages: [DIPOLE],
+          objectif: { corps: "b", mode: "arreter", reglages: { dipole: 2 }, mesure: { cle: "intensite", min: 0.089, max: 0.0905 } },
+          alt: "Le générateur, l'ampèremètre et le réglage du dipôle ; la résistance est branchée au départ.",
+        }),
+        reussi: "Oui : 5 V. Sous la même tension, la résistance de 100 Ω ne laisse passer que 0,05 A. La lampe, elle, freine comme 5 ÷ 0,09, environ 56 Ω.",
+        rate: "Choisis « lampe », puis monte la tension : sous 3 V, elle laisse passer 0,066 A ; sous 6 V, 0,1 A. C'est entre les deux.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une résistance laisse passer 0,02 A sous 4 V. Quelle est sa résistance, en ohms ?",
+        attendu: 200,
+        unite: "Ω",
+        reussi: "Oui : R = U ÷ I = 4 ÷ 0,02 = 200 Ω. Deux fois plus de frein que celle de 100 Ω : sous 4 V, deux fois moins de courant.",
+        rate: "La loi d'Ohm, U = R × I, se retourne : R = U ÷ I.",
+        indices: {
+          "0.08": "Tu as multiplié 4 par 0,02. Pour la résistance, on divise la tension par l'intensité : R = U ÷ I.",
+          "0.005": "Tu as divisé l'intensité par la tension. C'est l'inverse : R = U ÷ I, 4 ÷ 0,02.",
+          "20": "Une puissance de dix s'est perdue : 4 ÷ 0,02, c'est 4 ÷ 2 × 100.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Sous 6 V, la lampe laisse passer 0,1 A : U ÷ I = 60 Ω. Sous 3 V, combien laisse-t-elle passer ?",
+        reponses: [
+          { id: "a", texte: "0,05 A : 3 ÷ 60" },
+          { id: "b", texte: "Plus que 0,05 A : moins chaude, elle freine moins" },
+          { id: "c", texte: "0,1 A : c'est la même lampe" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Ce serait juste pour une résistance, qui freine pareil sous toutes les tensions. Sous 3 V, le filament de la lampe est moins chaud, il freine moins : 0,066 A. Ses 60 Ω ne valent que sous 6 V.",
+          b: "Oui : 0,066 A. Sous 3 V, le filament est moins chaud et freine comme 45,5 Ω seulement. U ÷ I change avec la tension : la lampe a une courbe, pas une droite.",
+          c: "La même lampe, mais pas la même tension : moins poussé, le courant baisse. Il baisse moins que de moitié, pourtant : 0,066 A, car le filament moins chaud freine moins.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La caractéristique", texte: "La courbe de l'intensité I en fonction de la tension U : le portrait d'un dipôle. Une droite par l'origine pour une résistance, une courbe qui se couche pour une lampe." },
+      { mot: "La loi d'Ohm", texte: "U = R × I : pour une résistance, l'intensité est proportionnelle à la tension. 100 Ω sous 5 V laissent passer 0,05 A." },
+      { mot: "Un capteur", texte: "Un dipôle dont la résistance suit ce qui l'entoure : la thermistance freine moins quand elle chauffe. Mesurer son courant, c'est lire la température." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 14 — « La courbe qui donne la température » (la seconde, 14 décembre 2026 : un talon reçoit son étape)
+  circuit14: {
+    accroche: [
+      "Dans un thermomètre électronique, pas de liquide qui monte : une thermistance, dont la résistance baisse quand elle chauffe.",
+      "L'appareil lit des ohms, et il affiche des degrés.",
+      "Comment sait-il que 84 Ω, c'est 40 °C ?",
+    ],
+    figure: etabli({ circuit: { mode: "etalonnage" }, curseur: { ...EAU_DU_BAIN, x: 136 }, alt: "Un bécher d'eau à 40 °C, un thermomètre, la thermistance reliée à un ohmmètre ; dessous, un graphique de la résistance en fonction de la température, où le point du moment est en rouge." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Il le calcule avec la loi d'Ohm" },
+        { id: "b", texte: "On a mesuré sa résistance à des températures connues" },
+        { id: "c", texte: "C'est pareil : 84 Ω, c'est 84 °C" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La loi d'Ohm relie tension, intensité et résistance, pas résistance et température. Ce lien-là, on le mesure : la thermistance dans une eau à 0, à 20, à 40 °C…, sa résistance à chaque fois. C'est l'étalonnage.",
+        b: "Gagné. On plonge la thermistance dans des eaux de températures connues, et on note sa résistance : les points dessinent la courbe d'étalonnage. Ensuite, on la lit à l'envers : 84 Ω, c'est 40 °C.",
+        c: "Les nombres n'ont rien à voir : 150 Ω à 20 °C, 50 Ω à 60 °C. Plus elle chauffe, moins elle résiste. Le lien se mesure, point par point : c'est la courbe d'étalonnage.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Poser les points de la courbe",
+        figure: etabli({ circuit: { mode: "etalonnage" }, curseur: EAU_DU_BAIN, alt: "Le bécher, l'ohmmètre et le graphique, vide ; l'eau part de 0 °C." }),
+        texte: "Glisse la température de l'eau, et lâche : le point (température, résistance) se pose. Poses-en un tous les 10 ou 20 °C : la courbe descend, vite au froid, lentement au chaud. Elle est propre à cette thermistance : une autre aurait la sienne.",
+      },
+      {
+        bouton: "Lire la courbe à l'envers",
+        figure: etabli({ circuit: { mode: "etalonnage" }, curseur: EAU_DU_BAIN, reglages: [MILIEUX], alt: "Le graphique, avec un réglage du milieu inconnu : le frigo, la douche ou le thé ; la résistance qu'y prend la thermistance est tracée en pointillés." }),
+        texte: "Plonge la thermistance dans un milieu inconnu : sa résistance s'affiche en pointillés. Cherche la température où la courbe croise les pointillés : c'est celle du milieu. Le capteur ne lit qu'une résistance ; la courbe la change en degrés.",
+      },
+      {
+        bouton: "Le tableau d'étalonnage",
+        figure: { type: "tableau", entetes: ["température", "résistance"], lignes: [["0 °C", "293 Ω"], ["20 °C", "150 Ω"], ["40 °C", "84 Ω"], ["60 °C", "50 Ω"], ["80 °C", "32 Ω"], ["100 °C", "21 Ω"]], alt: "Un tableau. 0 °C : 293 Ω. 20 °C : 150 Ω. 40 °C : 84 Ω. 60 °C : 50 Ω. 80 °C : 32 Ω. 100 °C : 21 Ω." },
+        texte: "Les points mesurés, rangés dans un tableau. Entre deux lignes, on lit la courbe tracée par les points. La résistance est divisée par près de 14 entre 0 et 100 °C : un petit écart de température se voit bien.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "La thermistance plongée dans le thé affiche 40 Ω. Trouve la température du thé, et arrête le curseur dessus.",
+        figure: etabli({ circuit: { mode: "etalonnage", milieu: 70 }, curseur: EAU_DU_BAIN, objectif: { corps: "c", mode: "arreter", mesure: { cle: "temperature", min: 70, max: 70 } }, alt: "Le graphique, la résistance du thé en pointillés ; l'eau part de 0 °C." }),
+        reussi: "Oui : 70 °C. À cette température, la thermistance vaut 40 Ω, comme dans le thé.",
+        rate: "Glisse jusqu'à ce que le point rouge touche les pointillés du thé : la courbe y donne sa température.",
+      },
+      {
+        type: "nombre",
+        consigne: "On mesure la thermistance : U = 1,68 V à ses bornes, I = 0,020 A qui la traverse. Quelle est sa résistance, en ohms ?",
+        attendu: 84,
+        unite: "Ω",
+        reussi: "Oui : R = U ÷ I = 1,68 ÷ 0,020 = 84 Ω. Sur la courbe d'étalonnage, 84 Ω, c'est 40 °C.",
+        rate: "La loi d'Ohm : R = U ÷ I.",
+        indices: {
+          "0.0336": "Tu as multiplié U par I : la résistance, c'est U ÷ I.",
+          "0.012": "Tu as divisé I par U : c'est U ÷ I.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Avec cette thermistance, étalonnée de 0 à 100 °C, Léo veut mesurer la température d'un four à 250 °C. Que vaut sa mesure ?",
+        reponses: [
+          { id: "a", texte: "Elle est juste : il suffit de prolonger la courbe à vue" },
+          { id: "b", texte: "On ne sait pas : hors de l'étalonnage, la courbe ne dit rien" },
+          { id: "c", texte: "La thermistance affichera 0 Ω" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Prolonger à vue, c'est deviner : rien ne dit que la courbe garde son allure au-delà de 100 °C. Un capteur n'est sûr que sur la plage où on l'a étalonné ; pour le four, il faut étalonner plus haut.",
+          b: "Oui : la courbe n'a été mesurée que de 0 à 100 °C. Au-delà, on ne sait pas, et la thermistance pourrait même s'abîmer. On étalonne sur toute la plage où l'on veut mesurer.",
+          c: "Sa résistance baisse, mais rien ne dit de combien : la courbe s'arrête à 100 °C. Hors de la plage d'étalonnage, la mesure ne vaut rien ; il faut étalonner plus haut.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un capteur", texte: "Un objet qui change une grandeur difficile à lire, la température, en une autre facile à mesurer, une résistance." },
+      { mot: "L'étalonnage", texte: "Mesurer la réponse du capteur pour des valeurs connues, et en tracer la courbe." },
+      { mot: "La thermistance", texte: "Une résistance qui dépend de la température : celle-ci baisse quand elle chauffe." },
     ],
   },
 };

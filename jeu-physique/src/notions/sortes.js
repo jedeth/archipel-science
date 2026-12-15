@@ -32,20 +32,21 @@ export const SORTES = ["objet", "operation", "loi", "instrument"];
 export const PAR_SORTE = {
   objet: [
     // ---- Maths : les nombres
-    "entiers", "decimaux", "fraction-part", "fractions-egales", "nombres-negatifs",
+    "entiers", "decimaux", "fraction-part", "fractions-egales", "fraction-quotient", "nombres-negatifs",
     "oppose-distance-zero", "notation-puissance", "puissances-de-dix", "ordres-de-grandeur",
-    "exposants-negatifs", "ecriture-scientifique", "triangle-3-4-5", "carres-parfaits",
+    "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "triangle-3-4-5", "carres-parfaits",
     "racine-carree", "nombres-reels", "ensembles-de-nombres", "intervalles", "valeur-absolue",
     // ---- Maths : proportionnalité, arithmétique
     "coefficient-proportionnalite", "echelle", "taux-d-evolution", "grandeur-quotient",
     "fonction-lineaire", "multiples-diviseurs", "nombres-premiers", "pgcd", "ppcm", "congruences",
     // ---- Maths : calcul littéral, équations
-    "expression-litterale", "forme-canonique", "inequations", "systeme-deux-equations",
+    "expression-litterale", "identite", "forme-canonique", "inequations", "systeme-deux-equations",
     // ---- Maths : géométrie, grandeurs, repères
-    "cercle-report-longueur", "mediatrice", "bissectrice", "angle", "pavages", "projete-orthogonal",
+    "cercle-report-longueur", "mediatrice", "bissectrice", "angle", "pavages", "projete-orthogonal", "parallelogramme", "hauteurs-triangle",
     "triangles-semblables", "coniques", "perimetre-aire", "nombre-pi", "reperage-plan",
     "quatre-quadrants", "vecteur-deplacement", "latitude-longitude", "equation-droite",
     "coordonnees-vecteur", "equation-cartesienne-droite", "equation-cercle", "droites-plans-espace",
+    "patron-cube-pave", "patron-pyramide-cone", "reperage-pave", // l'espace, le 14/12/2026 (l'île « La maquette »)
     // ---- Maths : fonctions, suites
     "notion-fonction", "courbe-d-une-fonction", "fonction-affine", "fonction-carre-inverse",
     "variations", "image-antecedent", "fonction-cube-racine", "parite-fonction",
@@ -62,7 +63,7 @@ export const PAR_SORTE = {
     "amplitude-periode-phase", "corde-vibrante-fonction", // la corde vibrante : l'histoire d'une idée, rangée avec l'idée
     // ---- Maths : probabilités, statistiques
     "vocabulaire-hasard", "evenements-union-intersection", "probabilites-conditionnelles",
-    "loi-binomiale", "esperance", "variance-ecart-type-aleatoire", "moyenne", "mediane", "dispersion",
+    "loi-binomiale", "esperance", "variance-ecart-type-aleatoire", "moyenne", "mediane", "dispersion", "histogramme",
     // ---- Maths : logique
     "implication-reciproque", "connecteurs-logiques", "quantificateurs", "ensembles",
     "injection-bijection", "denombrable", "relation-equivalence",
@@ -90,7 +91,7 @@ export const PAR_SORTE = {
     "niveau-sonore-decibels", "domaine-audible", "timbre-spectre", "frequence-hauteur",
     "chemin-optique", "polarisation", "laser",
     // ---- Physique : gravitation, fluides, thermique
-    "systeme-solaire-echelle", "masse-volumique", "viscosite", "nombre-de-reynolds",
+    "systeme-solaire-echelle", "annee-lumiere", "masse-volumique", "viscosite", "nombre-de-reynolds",
     "capacite-thermique", "pompe-a-chaleur", "diagramme-de-phases",
     // ---- Physique : électricité, magnétisme
     "intensite", "tension", "pile-deux-metaux", "condensateur", "champ-electrique",
@@ -103,14 +104,14 @@ export const PAR_SORTE = {
     "dopage-jonction", "transistor", "led-cellule-solaire", "filtre-rc", "decibels-bode",
     "amplificateur",
     // ---- Chimie : matière, atome, liaison
-    "etats-de-la-matiere", "masse-volumique-chimie", "concentration-en-masse", "composition-de-l-air",
+    "etats-de-la-matiere", "masse-volumique-chimie", "concentration-en-masse", "composition-de-l-air", "pictogrammes-de-danger",
     "numero-atomique", "classification-periodique", "familles-d-elements", "couches-electroniques",
     "isotopes", "electronegativite", "atomes-et-molecules", "nombres-quantiques",
     "orbitales-atomiques", "liaison-covalente", "formule-brute", "liaison-double-triple",
     "liaison-ionique", "orbitales-moleculaires", "mesomerie-huckel", "orbitales-frontieres",
     // ---- Chimie : réactions, quantités, acides-bases, oxydoréduction
     "equation-de-reaction", "reactions-industrielles", "reactif-limitant", "mole", "masse-molaire",
-    "concentration-molaire", "volume-molaire", "ph", "couple-acide-base", "acides-forts-faibles",
+    "concentration-molaire", "volume-molaire", "ph", "ions-h-ho", "couple-acide-base", "acides-forts-faibles",
     "solution-tampon", "complexes", "oxydant-reducteur", "pile-chimie", "pile-pont-salin",
     "capacite-d-une-pile", "batteries", "diagramme-potentiel-ph",
     // ---- Chimie : organique, noyau, cinétique, thermochimie, solide
@@ -172,6 +173,7 @@ export const PAR_SORTE = {
     // ---- Maths : géométrie, grandeurs, repères
     "symetrie-axiale", "symetrie-centrale", "translation-rotation", "demonstration-geometrique",
     "construire-racines", "conversions-volume", "somme-vecteurs", "produit-vecteur-reel",
+    "perspective-cavaliere", "sections-planes", "vues-d-un-solide", // l'espace, le 14/12/2026 (l'île « La maquette »)
     "produit-scalaire",
     // ---- Maths : fonctions, suites, analyse
     "resolution-graphique", "tableau-de-signes", "modeliser-par-une-fonction", "regle-d-une-suite",
@@ -189,7 +191,7 @@ export const PAR_SORTE = {
     "vitesse-positions", "peser-un-astre", "construire-une-image", "transformation-de-lorentz", "echantillonnage",
     "quantification", "analyse-spectrale", "rapport-signal-bruit", "pid",
     // ---- Chimie
-    "decanter-filtrer", "distillation", "acide-ou-basique", "compter-en-pesant",
+    "decanter-filtrer", "proprietes-des-materiaux", "distillation", "acide-ou-basique", "compter-en-pesant",
     "equilibrer-une-equation", "enquete-formule-eau", "tableau-d-avancement", "demi-equations",
     "electrolyse", "mecanisme-fleche-courbe", "strategie-de-synthese", "distillation-fractionnee",
     "datation-carbone-14",
@@ -226,12 +228,12 @@ export const PAR_SORTE = {
     "criteres-divisibilite", "infinite-nombres-premiers", "criteres-par-congruences", "bezout",
     "theoreme-gauss", "petit-fermat", "distributivite", "moins-devant-parenthese",
     "double-distributivite", "identites-remarquables", "equation-produit-nul", "equation-x2-egal-a",
-    "second-degre", "somme-produit-racines", "somme-angles-triangle", "inegalite-triangulaire",
+    "second-degre", "somme-produit-racines", "somme-angles-triangle", "inegalite-triangulaire", "cas-egalite-triangles", "angles-paralleles",
     "theoreme-pythagore", "triangle-rectangle-cercle", "theoreme-thales", "aire-triangle",
     "aire-disque", "volume-pave", "volume-cone-pyramide", "sphere", "effet-agrandissement",
     "milieu-distance-repere", "colinearite", "proprietes-logarithme", "somme-1-a-n",
     "somme-suite-geometrique", "signe-derivee", "regles-derivation", "theoreme-fondamental-analyse",
-    "continuite-tvi", "equation-y-prime-ay-b", "cos2-sin2", "derivee-sin-cos", "equiprobabilite",
+    "continuite-tvi", "equation-y-prime-ay-b", "cos2-sin2", "derivee-sin-cos", "equiprobabilite", "evenement-contraire",
     "frequences-stabilisation", "independance", "formule-de-bayes", "loi-des-grands-nombres",
     "demi-vie-hasard", "fluctuation-echantillonnage", "correlation-causalite",
     "echantillon-marge-erreur", "diagonale-cantor", "multiplier-c-est-tourner",
@@ -245,22 +247,22 @@ export const PAR_SORTE = {
     "relativite-du-mouvement", "chute-sans-air", "chute-carre-du-temps", "plan-incline-galilee", // le plan incliné : une expérience fondatrice, rangée en loi, parce que c'est la loi qu'on retient
     "independance-des-mouvements", "trajectoire-parabolique", "chute-resistance-air",
     "mouvement-circulaire", "inertie", "variation-vitesse-force", "deuxieme-loi-newton",
-    "action-reaction", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
+    "action-reaction", "actions-contact-distance", "frottements", "levier", "loi-de-hooke", "elasticite-limite",
     "forces-d-inertie", "moindre-action", "theoreme-noether", "choc-transfert-energie",
-    "conservation-energie", "energie-ressort",
+    "conservation-energie", "energie-ressort", "formes-conversions-energie", "ressources-energie",
     // ---- Physique : ondes
     "isochronisme", "periode-masse-ressort", "pendule-longueur", "pendule-horloge",
-    "oscillateurs-couples", "son-milieu", "son-vibration", "echo-sonar", "vitesse-du-son",
+    "oscillateurs-couples", "son-milieu", "signaux-information", "son-vibration", "echo-sonar", "vitesse-du-son",
     "interferences", "diffraction", "effet-doppler", "lames-minces", "ondes-gravitationnelles",
     // ---- Physique : gravitation, fluides
-    "phases-de-la-lune", "saisons", "orbite-chute", "gravitation-universelle", "marees",
+    "phases-de-la-lune", "eclipses", "saisons", "rotation-revolution", "orbite-chute", "gravitation-universelle", "marees",
     "vitesse-lumiere-finie", "orbites-ellipses", "troisieme-loi-kepler", "kepler-demontre",
     "pression-de-l-air", "pression-ecrase", "poussee-d-archimede", "pression-force-surface",
     "pression-profondeur", "transmission-pression", "loi-de-boyle", "pression-altitude",
     "effet-venturi", "conservation-du-debit", "bernoulli", "navier-stokes", "portance",
     // ---- Physique : thermique
     "dilatation", "paliers-changement-d-etat", "equilibre-thermique", "energie-changement-d-etat",
-    "conduction-convection-rayonnement", "agitation-thermique", "zero-absolu", "travail-chaleur",
+    "conduction-convection-rayonnement", "effet-de-serre", "agitation-thermique", "zero-absolu", "travail-chaleur",
     "thermique-gaz-parfait", "premier-principe", "irreversibilite", "bilan-radiatif",
     "moteur-thermique", "entropie-statistique", "facteur-de-boltzmann", "corps-noir",
     "couleur-des-etoiles",
@@ -271,7 +273,7 @@ export const PAR_SORTE = {
     "theoreme-d-ampere", "force-de-laplace", "loi-de-faraday", "equations-de-maxwell",
     "lumiere-sort-des-equations", "rayonnement-dipole", "diffusion-ciel-bleu",
     // ---- Physique : optique, moderne, signal
-    "lumiere-droite", "reflexion", "refraction", "dispersion-spectre", "synthese-additive",
+    "lumiere-droite", "sources-objets-diffusants", "reflexion", "refraction", "dispersion-spectre", "synthese-additive",
     "loi-de-snell-descartes", "reflexion-totale", "effet-photoelectrique", "dualite-onde-particule",
     "vitesse-lumiere-invariante", "dilatation-du-temps", "simultaneite", "contraction-des-longueurs",
     "energie-relativiste", "paradoxe-des-jumeaux", "relativite-generale-apercu",
@@ -333,12 +335,12 @@ export const PAR_SORTE = {
     "suivi-cinetique", "activite-radioprotection", "decouverte-radioactivite", // la découverte de la radioactivité : une expérience historique
     "spectroscopie-infrarouge", "rmn", "spectrometrie-de-masse", "enquete-structurale",
     "diffraction-rayons-x", "irm", "courbes-courant-potentiel",
+    "tests-chimiques", // un talon de physique-chimie du lycée jusqu'au 14/12/2026 : il a reçu son étape (tri12)
     // ---- Informatique : le robot qui mesure, le serveur qu'on surveille
     "capteur-ultrasons", "odometrie", "supervision",
     // ---- Talons (talons.js, 11/12/2026) : les talons de physique-chimie du lycée
     // triangulation-meridien et age-de-la-terre : des expériences historiques (décision 1, en bas)
-    "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "tests-chimiques",
-    "conductimetrie",
+    "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "conductimetrie",
     // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
     "calorimetrie", "pouvoir-rotatoire",
   ],

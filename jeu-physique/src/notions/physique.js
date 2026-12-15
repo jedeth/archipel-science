@@ -26,6 +26,8 @@ export const PHYSIQUE = [
   ["poids-masse", "Le poids et la masse, sur Terre et sur la Lune", "forces", "C4", ["proportionnalite"]],
   ["deuxieme-loi-newton", "La deuxième loi de Newton : plus lourd, plus dur à lancer", "forces", "Tle", ["acceleration", "force-vecteur"]],
   ["action-reaction", "L'action et la réaction : le skate et le mur", "forces", "C4", ["force-vecteur"]],
+  ["actions-contact-distance", "Agir en touchant, agir sans toucher : actions de contact et à distance", "forces", "C4"],
+  //   objet · cycle 4, 5e : sans le mot « force », que la 4e apporte. Ajoutée avec pousser12.
   ["frottements", "Les frottements", "forces", "C4", ["force-vecteur"]],
   ["levier", "Le levier : soulever le monde", "forces", "C3", ["proportionnalite"]],
   ["travail-force", "Le travail : gagner en force, perdre en distance", "forces", "1re", ["levier", "energie-mecanique"]],
@@ -45,6 +47,14 @@ export const PHYSIQUE = [
   ["conservation-energie", "L'énergie se conserve : rien ne se perd", "energie", "1re", ["energie-mecanique"]],
   ["energie-ressort", "L'énergie d'un ressort : les deux jauges", "energie", "1re", ["loi-de-hooke", "conservation-energie"]],
   ["puissance", "La puissance : de l'énergie par seconde", "energie", "C4", ["grandeur-quotient"]],
+  ["formes-conversions-energie", "Les formes de l'énergie et leurs conversions : la chaîne d'énergie et son bilan", "energie", "C4", ["puissance", "energie-mecanique"]],
+  ["ressources-energie", "Les ressources en énergie : renouvelables ou non, à l'échelle d'une vie", "energie", "C3"],
+  //   objet · cycle 3, colonne « fin de sixième » : différencier les ressources (Soleil, vent, eau, bois, pétrole,
+  //   charbon, uranium) selon leur caractère renouvelable ; leurs conséquences sur l'environnement. Ajoutée le
+  //   15/12/2026 avec son étape (chaud16).
+  //   loi · 4e (cycle 4, BO 2020) « Identifier les différentes formes d'énergie », « Identifier un dispositif de
+  //   conversion d'énergie dont le fonctionnement s'accompagne d'une émission de dioxyde de carbone », « Établir un
+  //   bilan énergétique pour un système simple » ; l'étape chaud14, le 14/12/2026.
 
   // ---- Les oscillations et les ondes
   ["periode-oscillation", "La période d'une oscillation : le lustre de Pise", "ondes", "C4", ["duree"]],
@@ -57,6 +67,9 @@ export const PHYSIQUE = [
   ["celerite", "Ce qui fixe la vitesse d'une onde : le milieu", "ondes", "2de", ["onde-propagation"]],
   ["onde-stationnaire", "La corde vibrante et ses modes : la note de la corde", "ondes", "Tle", ["onde-propagation", "harmoniques"]],
   ["son-milieu", "Le son a besoin d'air", "ondes", "C3", ["onde-propagation"]],
+  ["signaux-information", "Des signaux pour transmettre une information : sonore, lumineux, électrique", "signal", "C3"],
+  //   objet · cycle 3, colonne « fin de sixième » : identifier des signaux de natures différentes, citer des
+  //   applications où un signal transmet une information. Ajoutée le 15/12/2026 avec son étape (tambour8).
   ["son-vibration", "Le son est une vibration : le riz qui saute sur le tambour", "ondes", "C4"],
   ["signal-periodique", "Un signal périodique : période et fréquence, le tic-tac", "ondes", "2de", ["periode-oscillation", "duree"]],
   ["mesure-vitesse-du-son", "Mesurer la vitesse du son : 340 mètres par seconde", "ondes", "2de", ["son-milieu", "grandeur-quotient"]],
@@ -81,12 +94,20 @@ export const PHYSIQUE = [
   // ---- La gravitation et l'astronomie
   ["tour-de-la-terre", "Mesurer le tour de la Terre avec l'ombre d'un bâton", "gravitation", "C3", ["angle", "proportionnalite"]],
   ["phases-de-la-lune", "Les phases de la Lune", "gravitation", "C3"],
+  ["eclipses", "Les éclipses : l'ombre de la Lune, l'ombre de la Terre", "gravitation", "C4", ["phases-de-la-lune", "lumiere-droite"]],
+  //   objet · cycle 4, 5e (outil de Bordeaux, 2020). Ajoutée la nuit du 14/12/2026 avec son étape (ciel13).
   ["saisons", "Les saisons : la Terre penchée", "gravitation", "C3"],
+  ["rotation-revolution", "Un jour, un an : la Terre tourne sur elle-même et autour du Soleil", "gravitation", "C3", ["lumiere-droite"]],
+  //   loi · cycle 3, colonne « fin de sixième » : associer le jour à la rotation de la Terre autour de l'axe des
+  //   pôles, l'année à sa révolution autour du Soleil. Ajoutée le 15/12/2026 avec son étape (ciel14).
   ["systeme-solaire-echelle", "Le système solaire à l'échelle : le petit pois et le ballon", "gravitation", "C3", ["echelle", "ordres-de-grandeur"]],
   ["orbite-chute", "Une orbite est une chute qui rate le sol : le canon sur la montagne", "gravitation", "C4", ["independance-des-mouvements"]],
   ["gravitation-universelle", "La gravitation universelle : la pomme et la Lune", "gravitation", "C4", ["poids-masse"]],
   ["marees", "Les marées", "gravitation", "C4", ["gravitation-universelle"]],
   ["vitesse-lumiere-finie", "La lumière met du temps à venir : les lunes en retard", "gravitation", "C4", ["vitesse-positions"]],
+  ["annee-lumiere", "L'année-lumière : une distance, pas une durée", "gravitation", "C4", ["vitesse-de-la-lumiere", "ecriture-scientifique"]],
+  //   objet · 4e (cycle 4, BO 2020) « Utiliser l'unité année-lumière comme unité de distance » (Bordeaux 2020, 4e :
+  //   « du kilomètre à l'année-lumière ») ; l'étape ciel12, le 14/12/2026.
   ["orbites-ellipses", "Les orbites sont des ellipses", "gravitation", "Tle", ["gravitation-universelle", "coniques"]],
   ["troisieme-loi-kepler", "La troisième loi de Kepler : le carré et le cube", "gravitation", "Tle", ["orbites-ellipses", "regles-puissances"]],
   ["peser-un-astre", "Déduire une masse d'une orbite : peser la Terre", "gravitation", "Tle", ["troisieme-loi-kepler", "mouvement-circulaire"]],
@@ -119,6 +140,9 @@ export const PHYSIQUE = [
   ["equilibre-thermique", "Le mélange : l'équilibre thermique", "thermique", "C3", ["temperature"]],
   ["energie-changement-d-etat", "Fondre coûte de l'énergie : l'énergie de changement d'état", "thermique", "2de", ["paliers-changement-d-etat", "proportionnalite"]],
   ["conduction-convection-rayonnement", "Conduction, convection, rayonnement : la cuillère brûlante", "thermique", "C4", ["equilibre-thermique"]],
+  ["effet-de-serre", "L'effet de serre : les gaz qui tiennent chaud", "thermique", "C4", ["conduction-convection-rayonnement"]],
+  //   loi · cycle 4 (BO 2020), 3e : « transfert d'énergie par rayonnement, absorption du rayonnement terrestre
+  //   par les gaz à effet de serre ». Ajoutée le 14/12/2026 avec son étape (chaud15) ; bilan-radiatif la reprend au lycée.
   ["capacite-thermique", "La capacité thermique : le sable et la mer", "thermique", "1re", ["equilibre-thermique", "proportionnalite"]],
   ["agitation-thermique", "La température est une agitation : les grains qui gigotent", "thermique", "C4", ["etats-de-la-matiere"]],
   ["zero-absolu", "Le froid a un fond : le zéro absolu", "thermique", "C4", ["agitation-thermique"]],
@@ -176,6 +200,8 @@ export const PHYSIQUE = [
 
   // ---- L'optique
   ["lumiere-droite", "La lumière va en ligne droite : le théâtre d'ombres", "optique", "C3"],
+  ["sources-objets-diffusants", "Voir un objet : source primaire ou objet diffusant", "optique", "C4", ["lumiere-droite"]],
+  //   objet · cycle 4, 5e : les conditions de visibilité. Ajoutée avec rayon15.
   ["reflexion", "La réflexion : le billard", "optique", "C3", ["lumiere-droite", "angle"]],
   ["refraction", "La réfraction : la paille cassée", "optique", "C3", ["lumiere-droite"]],
   ["dispersion-spectre", "La dispersion et le spectre : sept couleurs dans le blanc", "optique", "C3", ["refraction"]],
@@ -233,4 +259,9 @@ export const PHYSIQUE = [
   ["rapport-signal-bruit", "Le signal dans le bruit : moyennage", "signal", "U3", ["analyse-spectrale", "loi-des-grands-nombres"]],
   ["retroaction-stabilite", "La boucle : rétroaction, stabilité", "signal", "U3", ["boucle-de-retroaction", "stabilite-equilibre"]],
   ["pid", "Garder le cap : asservissement, correcteur PID", "signal", "U3", ["retroaction-stabilite"]],
+  // ---- La mesure (le domaine créé pour les talons le 11/12/2026 ; ses deux premières notions jouées le 14/12/2026)
+  ["variabilite-mesure", "Mesurer dix fois, trouver dix valeurs : moyenne, écart-type, histogramme", "mesure", "2de", ["moyenne", "dispersion"]],
+  //   loi · 2de « variabilité d'une mesure, histogramme, moyenne, écart-type » ; talon jusqu'au 14 décembre 2026, son étape : chute12
+  ["capteur-etalonnage", "Le capteur et sa courbe d'étalonnage : la résistance qui donne la température", "mesure", "2de", ["caracteristique-dipole", "loi-d-ohm"]],
+  //   instrument · 2de « capteurs résistifs, courbe d'étalonnage, microcontrôleur » ; talon jusqu'au 14 décembre 2026, son étape : circuit14
 ];

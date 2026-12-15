@@ -1,6 +1,6 @@
 /*
-  ÎLE « LE PLEIN ET LE CREUX » — LES FICHES DES ÉTAPES DU PRIMAIRE
-  ================================================================
+  ÎLE « LE PLEIN ET LE CREUX » — LES FICHES DES ÉTAPES DU PRIMAIRE ET DU COLLÈGE
+  ===============================================================================
   Six étapes, jouées par le moule (voir MOULE.md, à la racine du dépôt) :
     plein1 « La clôture et le gazon »             : distinguer le tour et la surface ;
     plein2 « Le triangle est un demi-rectangle »  : calculer l'aire d'un triangle ;
@@ -8,6 +8,12 @@
     plein4 « La pizza en bandes »                 : comprendre l'aire d'un disque ;
     plein5 « Empiler les étages »                 : calculer le volume d'un pavé ;
     plein6 « Changer de bouteille »               : relier les litres et les cubes.
+
+  Et trois étapes du collège (14 décembre 2026), deux pour le parcours de 4e :
+    plein7 « Trois pour remplir »                 : le volume d'un cône ou d'une pyramide ;
+    plein9 « Le géant ne tient pas debout »       : agrandir, les longueurs, les aires, les volumes.
+  Et, le même jour, hors des parcours (elle complète le collège) :
+    plein8 « La boule dans la boîte »             : le volume de la boule, l'aire de la sphère.
 
   Le fil de l'île : on mesure en remplissant. Un tour se déroule, une surface se pave de
   carreaux, un contenu se remplit de cubes. Les calculs viennent après, pour aller plus vite.
@@ -84,6 +90,60 @@ function pave(lo, la, ha, { x = 70, y = 140, u = 30, traits = "tous" } = {}) {
   }
   return formes.join("");
 }
+
+// ---- Étapes 7 et 9 (14 décembre 2026, pour la 4e) : le tiers des pointes, le géant -------------
+
+// Le verre droit (un cylindre) de centre « cx », du haut y = 40 au fond y = 160, rempli de
+// sable jusqu'à la fraction « niveau » de sa hauteur (0 : vide).
+function verreDroit(cx, niveau = 0) {
+  const haut = n(160 - 120 * niveau);
+  const sable = niveau > 0 ? `<path class="jaune" d="M${cx - 40} ${haut}V160A40 10 0 0 0 ${cx + 40} 160V${haut}Z"/><ellipse class="jaune" cx="${cx}" cy="${haut}" rx="40" ry="10"/>` : "";
+  return `<path class="c" d="M${cx - 40} 40V160A40 10 0 0 0 ${cx + 40} 160V40Z"/>` + sable + `<ellipse class="t" cx="${cx}" cy="40" rx="40" ry="10"/>`;
+}
+// Le cornet (un cône, la pointe en bas) de même ouverture et de même hauteur que le verre.
+function cornet(cx, classe = "q") {
+  return `<path class="${classe}" d="M${cx - 40} 40L${cx} 160L${cx + 40} 40Z"/><ellipse class="c" cx="${cx}" cy="40" rx="40" ry="10"/>`;
+}
+const MEME_HAUTEUR = `<line class="d" x1="20" y1="40" x2="300" y2="40"/><line class="d" x1="20" y1="160" x2="300" y2="160"/>`;
+
+// Le verre après « k » cornets de sable : un tiers de plus à chaque cornet.
+const APRES_K_CORNETS = [0, 1, 2, 3].map((k) => MEME_HAUTEUR + verreDroit(110, k / 3) + cornet(230)
+  + `<text class="petit" x="110" y="196" text-anchor="middle">le verre</text><text class="petit" x="230" y="196" text-anchor="middle">le cornet</text>`);
+
+// Une silhouette debout, les pieds sur le sol en y = 160, haute de « h » : une tête et un corps.
+function silhouette(cx, h, classe) {
+  const r = h / 8;
+  return `<circle class="${classe}" cx="${cx}" cy="${n(160 - h + r)}" r="${n(r)}"/><rect class="${classe}" x="${n(cx - h / 8)}" y="${n(160 - h + 2.2 * r)}" width="${n(h / 4)}" height="${n(h - 2.2 * r)}" rx="${n(h / 16)}"/>`;
+}
+
+// ---- Étape 8 (collège, 14 décembre 2026) : la boule dans la boîte ----------------------------
+// La boîte (un cylindre aussi haut que large, de rayon 60, de y = 40 à y = 160) centrée en cx, la
+// boule qui y tient tout juste, et l'eau versée autour jusqu'à la fraction « niveau » de la hauteur.
+function bouleEnBoite(cx, niveau = 0) {
+  const haut = n(160 - 120 * niveau);
+  const eau = niveau > 0 ? `<path class="eau" d="M${cx - 60} ${haut}V160A60 12 0 0 0 ${cx + 60} 160V${haut}Z"/>` : "";
+  return `<path class="c" d="M${cx - 60} 40V160A60 12 0 0 0 ${cx + 60} 160V40Z"/>` + eau
+    + `<circle class="q" cx="${cx}" cy="100" r="60"/><ellipse class="t fin" cx="${cx}" cy="100" rx="60" ry="14"/>`
+    + `<ellipse class="t" cx="${cx}" cy="40" rx="60" ry="12"/>`;
+}
+const LA_BOULE_EN_BOITE = {
+  type: "dessin",
+  vue: [300, 190],
+  alt: "Une boîte ronde, aussi haute que large, et une boule qui y tient tout juste : elle touche le fond, le couvercle et le tour.",
+  svg: bouleEnBoite(150) + '<text class="petit" x="180" y="94" text-anchor="middle">r</text><path class="d" d="M150 100H210"/>'
+    + '<text class="petit" x="150" y="186" text-anchor="middle">hauteur de la boîte : 2 r</text>',
+};
+// Le film du geste 1 : l'eau monte autour de la boule, en six fois.
+const LEGENDES_DE_L_EAU = ["la boîte et sa boule", "on verse de l'eau", "elle monte autour", "elle monte autour", "presque plein", "plein : 57 cm³ d'eau pour 170 cm³"];
+// L'aire de la sphère : la boule, et quatre disques de même rayon.
+const QUATRE_DISQUES = {
+  type: "dessin",
+  vue: [300, 170],
+  alt: "À gauche, une sphère de rayon r. À droite, quatre disques de même rayon, deux par deux : la peau de la sphère les couvrirait tout juste.",
+  svg: '<circle class="q" cx="64" cy="80" r="44"/><ellipse class="t fin" cx="64" cy="80" rx="44" ry="10"/><path class="d" d="M64 80H108"/><text class="petit" x="86" y="74" text-anchor="middle">r</text>'
+    + [[164, 40], [252, 40], [164, 124], [252, 124]].map(([x, y]) => `<circle class="p" cx="${x}" cy="${y}" r="38"/>`).join("")
+    + '<text class="gras" x="136" y="86" text-anchor="middle">=</text><text class="petit" x="64" y="146" text-anchor="middle">la sphère</text>',
+};
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -795,6 +855,337 @@ export const ETAPES = {
       { mot: "Le litre", texte: "L'unité qui mesure ce que contient une bouteille, un seau, un réservoir. On l'écrit L." },
       { mot: "Le décimètre cube", texte: "Un cube de 1 dm de côté, c'est-à-dire de 10 cm de côté. On l'écrit 1 dm³. Il contient exactement 1 litre : 1 dm³ = 1 L." },
       { mot: "Le mètre cube", texte: "Un cube de 1 m de côté. On l'écrit 1 m³. Il faut 1 000 cubes de 1 dm³ pour le remplir : 1 m³ = 1 000 L." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Le collège (14 décembre 2026), pour le parcours de 4e : « Les volumes et l'agrandissement ».
+  plein7: {
+    accroche: [
+      "Un cornet de glace en carton et un verre droit : même ouverture, même hauteur.",
+      "Tu remplis le cornet de sable, à ras bord, et tu le verses dans le verre.",
+      "Combien de cornets faut-il pour remplir le verre à ras bord ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [320, 210],
+      alt: "Un verre droit, vide, et un cornet pointe en bas, de même ouverture. Deux pointillés montrent qu'ils ont la même hauteur.",
+      svg: MEME_HAUTEUR + verreDroit(110) + cornet(230)
+        + `<text class="petit" x="110" y="196" text-anchor="middle">le verre</text><text class="petit" x="230" y="196" text-anchor="middle">le cornet</text>`,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Un seul : même ouverture, même hauteur" },
+        { id: "b", texte: "Deux : de profil, le cornet est la moitié du verre" },
+        { id: "c", texte: "Trois" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Même ouverture, même hauteur, mais le cornet se resserre jusqu'à sa pointe : il contient bien moins que le verre. Il faut trois cornets pour le remplir.",
+        b: "De profil, le triangle est bien la moitié du rectangle. Mais le cornet se resserre dans tous les sens, pas seulement de profil : il contient moins que la moitié. Il faut trois cornets.",
+        c: "Gagné. Trois cornets, exactement, remplissent le verre : le cornet contient le tiers du verre de même ouverture et de même hauteur.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser les cornets",
+        figure: {
+          type: "film", vue: [320, 210], duree: 3000,
+          images: APRES_K_CORNETS,
+          legendes: ["le verre vide", "après 1 cornet", "après 2 cornets", "après 3 cornets"],
+          alt: "Le verre se remplit de sable, un cornet après l'autre : au tiers, aux deux tiers, puis à ras bord après le troisième.",
+        },
+        texte: "Un cornet de sable monte au tiers du verre, deux aux deux tiers, trois à ras bord. Le cornet est un cône, le verre un cylindre de même base et de même hauteur : le cône contient exactement le tiers du cylindre.",
+      },
+      {
+        bouton: "Passer aux pyramides",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Un pavé droit à base carrée, et une pyramide de même base et de même hauteur, la pointe en haut, au-dessus du centre de sa base.",
+          svg: pave(3, 3, 3, { x: 30, y: 160, u: 30, traits: "aucun" })
+            + `<polygon class="q" points="180,160 270,160 315,128.5 225,128.5"/><polygon class="p" points="180,160 270,160 247.5,54.3"/><polygon class="c" points="270,160 315,128.5 247.5,54.3"/>`
+            + `<text class="petit" x="95" y="182" text-anchor="middle">le pavé droit</text><text class="petit" x="247" y="182" text-anchor="middle">la pyramide</text>`,
+        },
+        texte: "Une pyramide et un pavé droit de même base et de même hauteur : trois pyramides remplissent le pavé. Le tiers vaut pour toutes les formes qui finissent en pointe, cône ou pyramide : volume = aire de la base × hauteur ÷ 3.",
+      },
+      {
+        bouton: "Calculer le volume du cornet",
+        figure: {
+          type: "tableau",
+          entetes: ["", "le verre", "le cornet"],
+          lignes: [["aire de la base", "≈ 28,3 cm²", "≈ 28,3 cm²"], ["hauteur", "12 cm", "12 cm"], ["volume", "≈ 339 cm³", "≈ 113 cm³"]],
+          surligner: [[2, 2]],
+          alt: "Un tableau. Le verre et le cornet ont la même base, environ 28,3 cm², et la même hauteur, 12 cm. Volume du verre : environ 339 cm³ ; du cornet : environ 113 cm³.",
+        },
+        texte: "Le cornet a une ouverture de 3 cm de rayon et 12 cm de haut. Aire de la base : π × 3 × 3 ≈ 28,3 cm². Le verre contient 28,3 × 12 ≈ 339 cm³ ; le cornet, le tiers : π × 3 × 3 × 12 ÷ 3 ≈ 113 cm³.",
+      },
+    ],
+    aRefaire: "Roule une feuille en cornet, fixe-la avec du ruban adhésif et coupe-la aux ciseaux pour qu'elle ait la même ouverture et la même hauteur qu'un verre droit. Au-dessus de l'évier, remplis-la de riz ou de lentilles, à ras bord, et verse dans le verre. Combien de fois ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une pyramide a une base carrée de 6 m de côté, et une hauteur de 4 m. Quel est son volume, en mètres cubes ?",
+        attendu: 48,
+        unite: "m³",
+        reussi: "Oui : l'aire de la base est 6 × 6 = 36 m², et 36 × 4 ÷ 3 = 48 m³. Le pavé droit de même base et de même hauteur en contiendrait trois fois plus, 144 m³.",
+        rate: "Calcule d'abord l'aire de la base carrée, puis multiplie par la hauteur, et prends le tiers.",
+        indices: {
+          "144": "144 m³, c'est le pavé droit de même base et de même hauteur : 36 × 4. La pyramide n'en contient que le tiers.",
+          "72": "Tu as pris la moitié, 144 ÷ 2. Une forme qui finit en pointe contient le tiers, pas la moitié : 144 ÷ 3.",
+          "8": "Tu as pris le côté, 6 m, au lieu de l'aire de la base. La base est un carré : 6 × 6 = 36 m², puis 36 × 4 ÷ 3.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "Coche les solides dont le volume se calcule par aire de la base × hauteur ÷ 3.",
+        elements: [
+          { id: "a", texte: "Un cône" },
+          { id: "b", texte: "Un cylindre" },
+          { id: "c", texte: "Une pyramide à base carrée" },
+          { id: "d", texte: "Un pavé droit" },
+          { id: "e", texte: "Une pyramide à base triangulaire" },
+        ],
+        bonnes: ["a", "c", "e"],
+        reussi: "Oui : le cône et les pyramides, quelle que soit leur base, finissent en pointe. Le cylindre et le pavé droit gardent la même largeur jusqu'en haut : aire de la base × hauteur, sans diviser.",
+        rate: "Le tiers est pour les solides qui se resserrent jusqu'à une pointe. Lesquels gardent la même largeur tout du long ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un cône a la même base qu'un cylindre, mais il est trois fois plus haut. Lequel contient le plus ?",
+        reponses: [
+          { id: "a", texte: "Le cylindre : un cône en contient toujours le tiers" },
+          { id: "b", texte: "Le cône, trois fois plus haut" },
+          { id: "c", texte: "Ils contiennent autant" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le tiers, c'est pour un cône et un cylindre de même hauteur. Ici, le cône est trois fois plus haut : base × 3 × hauteur ÷ 3 = base × hauteur. Ils contiennent autant.",
+          b: "Trois fois plus haut, mais un cône ne contient que le tiers du cylindre de sa hauteur : base × 3 × hauteur ÷ 3 = base × hauteur, le volume du cylindre. Ils contiennent autant.",
+          c: "Oui. Le cône contient aire de la base × hauteur ÷ 3, avec une hauteur trois fois plus grande : le « × 3 » et le « ÷ 3 » s'annulent. Exactement le volume du cylindre.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le volume d'un cône", texte: "Aire de la base × hauteur ÷ 3 : le tiers du cylindre de même base et de même hauteur. Trois cornets remplissent le verre." },
+      { mot: "Le volume d'une pyramide", texte: "Aire de la base × hauteur ÷ 3 : le tiers du pavé droit de même base et de même hauteur." },
+      { mot: "Le tiers des pointes", texte: "Toutes les formes qui se resserrent jusqu'à une pointe contiennent le tiers de leur boîte droite, que leur base soit ronde, carrée ou triangulaire." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 8 (collège, 14 décembre 2026) : le volume de la boule, l'aire de la sphère
+  plein8: {
+    accroche: [
+      "Une boule entre tout juste dans une boîte ronde, aussi haute que large.",
+      "On remplit d'eau le vide qu'elle laisse autour d'elle.",
+      "Quelle part de la boîte la boule occupe-t-elle ?",
+    ],
+    figure: LA_BOULE_EN_BOITE,
+    pari: {
+      reponses: [
+        { id: "a", texte: "La moitié" },
+        { id: "b", texte: "Les deux tiers" },
+        { id: "c", texte: "Les trois quarts" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Plus que ça : pour un rayon de 3 cm, la boîte contient 170 cm³ et la boule 113 cm³, les deux tiers. Elle touche la boîte tout autour : le vide n'est qu'un tiers.",
+        b: "Gagné. Pour un rayon de 3 cm : la boîte 170 cm³, la boule 113 cm³, l'eau du vide 57 cm³. La boule prend les deux tiers, le vide un tiers. Archimède l'a montré, il y a plus de 2 200 ans.",
+        c: "Un peu moins : pour un rayon de 3 cm, la boîte contient 170 cm³ et la boule 113 cm³, les deux tiers. Les trois quarts feraient 127 cm³.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser l'eau",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 3600,
+          images: [0, 0.2, 0.4, 0.6, 0.8, 1].map((niveau) => bouleEnBoite(150, niveau)),
+          legendes: LEGENDES_DE_L_EAU,
+          alt: "L'eau monte dans la boîte, autour de la boule, jusqu'au couvercle. Pour un rayon de 3 cm, il en faut 57 cm³ ; la boîte vide en contiendrait 170.",
+        },
+        texte: "Pour un rayon de 3 cm, la boîte vide contient π × 3² × 6 ≈ 170 cm³. Autour de la boule, il ne tient que 57 cm³ d'eau, un tiers : la boule prend les deux autres tiers, 113 cm³. Son volume : 4/3 × π × r³.",
+      },
+      {
+        bouton: "Le cône, la boule, le cylindre",
+        figure: {
+          type: "tableau",
+          entetes: ["le solide", "son volume", "pour r = 3 cm"],
+          lignes: [["le cône", "2/3 × π × r³", "57 cm³"], ["la boule", "4/3 × π × r³", "113 cm³"], ["le cylindre", "2 × π × r³", "170 cm³"]],
+          alt: "Un tableau, pour un même rayon r et une même hauteur 2r. Le cône : 2/3 × π × r³, 57 cm³ pour r = 3 cm. La boule : 4/3 × π × r³, 113 cm³. Le cylindre : 2 × π × r³, 170 cm³.",
+        },
+        texte: "Même rayon, même hauteur 2r : le cône vaut 1, la boule 2, le cylindre 3. Le vide autour de la boule a juste le volume du cône. Archimède en était si fier qu'il voulut ce dessin sur sa tombe.",
+      },
+      {
+        bouton: "L'aire de la sphère",
+        figure: QUATRE_DISQUES,
+        texte: "La sphère, la peau de la boule, a l'aire de quatre disques de même rayon : 4 × π × r². Épluche une orange : sa peau couvre à peu près quatre disques tracés à son rayon.",
+      },
+    ],
+    aRefaire: "Mesure le tour d'une balle de tennis avec une ficelle, puis la ficelle à la règle. Divise par 2 × 3,14 : c'est son rayon. Calcule son volume à la calculatrice, 4 ÷ 3 × 3,14 × r × r × r. Elle fait environ 21 cm de tour : trouves-tu un peu plus de 150 cm³ ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une boule a un rayon de 3 cm. Calcule son volume en cm³, arrondi à l'unité, avec π ≈ 3,14.",
+        attendu: 113,
+        tolerance: 1,
+        unite: "cm³",
+        reussi: "Oui : 4 ÷ 3 × 3,14 × 3 × 3 × 3 ≈ 113 cm³. Les deux tiers de la boîte de 170 cm³ où elle tient tout juste.",
+        rate: "Le volume de la boule : 4/3 × π × r³, avec r³ = 3 × 3 × 3 = 27.",
+        indices: {
+          "38": "Tu as pris r² = 9 au lieu de r³ = 27 : un volume se calcule avec trois longueurs.",
+          "339": "Tu as oublié de diviser par 3 : 4 × 3,14 × 27 ≈ 339, puis 339 ÷ 3 ≈ 113.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Un ballon a un rayon de 10 cm. Quelle est l'aire de sa sphère, en cm², avec π ≈ 3,14 ?",
+        attendu: 1256,
+        tolerance: 2,
+        unite: "cm²",
+        reussi: "Oui : 4 × 3,14 × 10 × 10 = 1 256 cm². Quatre disques de 314 cm² chacun.",
+        rate: "L'aire de la sphère : 4 × π × r², avec r² = 10 × 10 = 100.",
+        indices: {
+          "314": "314 cm², c'est un seul disque de rayon 10 cm. La sphère en vaut quatre.",
+          "125.6": "Tu as oublié le carré : 4 × 3,14 × 10 × 10, pas 4 × 3,14 × 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un ballon a un rayon deux fois plus grand qu'une balle. Son volume est…",
+        reponses: [
+          { id: "a", texte: "deux fois plus grand" },
+          { id: "b", texte: "quatre fois plus grand" },
+          { id: "c", texte: "huit fois plus grand" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Le rayon double, mais il compte trois fois dans r³ : 2 × 2 × 2 = 8. Pour une balle de 3 cm de rayon, 113 cm³ ; pour un ballon de 6 cm, 905 cm³, huit fois plus.",
+          b: "Quatre fois, c'est pour l'aire, avec r² : 2 × 2. Le volume a r³ : 2 × 2 × 2 = 8 fois plus. 113 cm³ pour un rayon de 3 cm, 905 cm³ pour 6 cm.",
+          c: "Oui : r³ devient (2r)³ = 8 r³. Une balle de 3 cm de rayon, 113 cm³ ; un ballon de 6 cm, 905 cm³. Sa peau, elle, n'est que quatre fois plus grande.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La sphère et la boule", texte: "La sphère est la surface, comme la peau d'une orange ; la boule est le solide plein, l'orange entière." },
+      { mot: "Le volume de la boule", texte: "4/3 × π × r³ : les deux tiers du cylindre où elle tient tout juste." },
+      { mot: "L'aire de la sphère", texte: "4 × π × r² : l'aire de quatre disques de même rayon." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  plein9: {
+    accroche: [
+      "Un géant, deux fois plus grand que toi : deux fois plus haut, deux fois plus large, deux fois plus épais.",
+      "Il est fait de la même chair et des mêmes os que toi, simplement agrandi.",
+      "Combien de fois plus lourd que toi est-il ?",
+    ],
+    figure: {
+      type: "dessin",
+      vue: [300, 190],
+      alt: "Toi, debout, et à côté un géant qui a exactement ta forme, deux fois plus haut et deux fois plus large.",
+      svg: `<line class="t epais" x1="20" y1="160" x2="280" y2="160"/>` + silhouette(80, 60, "q") + silhouette(190, 120, "p")
+        + `<text class="petit" x="80" y="182" text-anchor="middle">toi</text><text class="petit" x="190" y="182" text-anchor="middle">le géant</text>`
+        + `<text class="gras rouge" x="250" y="60" text-anchor="middle">? kg</text>`,
+    },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Huit fois" },
+        { id: "b", texte: "Deux fois : il est deux fois plus grand" },
+        { id: "c", texte: "Quatre fois" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Deux fois plus haut, deux fois plus large, deux fois plus épais : 2 × 2 × 2 = 8. Le géant contient huit fois plus de chair et d'os que toi : il pèse huit fois plus.",
+        b: "Deux fois plus haut, oui, mais aussi deux fois plus large et deux fois plus épais. Le poids suit le volume : 2 × 2 × 2 = 8 fois plus.",
+        c: "Quatre, c'est 2 × 2 : deux directions seulement, comme pour une surface. Le géant grandit dans trois directions : 2 × 2 × 2 = 8 fois plus lourd.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Compter les cubes",
+        figure: {
+          type: "dessin",
+          vue: [300, 180],
+          alt: "Un petit cube, et à côté un cube deux fois plus long, plus large et plus haut : il est fait de huit petits cubes.",
+          svg: pave(1, 1, 1, { x: 40, y: 150, u: 30 }) + pave(2, 2, 2, { x: 150, y: 150, u: 30 })
+            + `<text class="petit" x="55" y="170" text-anchor="middle">1 cube</text><text class="petit" x="190" y="170" text-anchor="middle">2 × 2 × 2 = 8 cubes</text>`,
+        },
+        texte: "Imagine-toi fait de petits cubes. Agrandis chaque cube deux fois dans les trois directions : il faut 2 × 2 × 2 = 8 petits cubes pour le remplir. Les longueurs × 2, le volume × 8 : le géant pèse huit fois plus que toi. Avec 3 au lieu de 2, 3 × 3 × 3 = 27.",
+      },
+      {
+        bouton: "Mesurer la peau",
+        figure: {
+          type: "tableau",
+          entetes: ["agrandi", "longueurs", "aires", "volumes"],
+          lignes: [["2 fois", "× 2", "× 4", "× 8"], ["3 fois", "× 3", "× 9", "× 27"], ["10 fois", "× 10", "× 100", "× 1 000"]],
+          surligner: [[0, 2], [0, 3]],
+          alt: "Un tableau. Agrandi 2 fois : longueurs × 2, aires × 4, volumes × 8. Agrandi 3 fois : × 3, × 9, × 27. Agrandi 10 fois : × 10, × 100, × 1 000.",
+        },
+        texte: "Chaque face du grand cube est faite de 2 × 2 = 4 petites faces : les aires sont multipliées par 4. Le géant a quatre fois plus de peau que toi. Quand les longueurs sont multipliées par k, les aires le sont par k × k, les volumes par k × k × k.",
+      },
+      {
+        bouton: "Porter le poids",
+        figure: {
+          type: "barres",
+          barres: [{ nom: "son poids", valeur: 8, classe: "rouge" }, { nom: "force des os", valeur: 4, classe: "p" }],
+          unite: "fois les tiens",
+          alt: "Deux barres. Le poids du géant : 8 fois le tien. La solidité de ses os : 4 fois celle des tiens seulement.",
+        },
+        texte: "Un os est d'autant plus solide que sa coupe, une aire, est grande : celle du géant est 4 fois la tienne. Mais il porte 8 fois ton poids. Chaque centimètre carré de ses os porte deux fois plus que les tiens : le poids grandit plus vite que ce qui le porte.",
+      },
+    ],
+    aRefaire: "Avec des morceaux de sucre, construis un cube de 2 morceaux de côté, puis un de 3. Compte les morceaux de chacun, puis les faces de morceaux que tu vois sur un seul côté du grand cube. Lequel grandit le plus vite, le nombre de morceaux ou la surface ?",
+    defis: [
+      {
+        type: "nombre",
+        consigne: "Une maquette de voiture est 10 fois plus petite que la vraie, dans toutes les directions. Il faut 3 mL de peinture pour la peindre. Combien de millilitres pour peindre la vraie, avec la même couche ?",
+        attendu: 300,
+        unite: "mL",
+        reussi: "Oui : la peinture couvre une surface, une aire. Les longueurs × 10, les aires × 10 × 10 = 100 : 3 × 100 = 300 mL. Pour remplir la vraie voiture de sable, il en faudrait, elle, mille fois plus que pour la maquette.",
+        rate: "La peinture couvre une surface. Si les longueurs sont multipliées par 10, par combien les aires le sont-elles ?",
+        indices: {
+          "30": "Tu as multiplié par 10, comme les longueurs. Mais la peinture couvre une aire : × 10 × 10, soit × 100.",
+          "3000": "Tu as multiplié par 1 000, comme pour un volume. Une couche de peinture couvre une aire : × 100.",
+          "0.3": "0,3 L, c'est bien 300 mL ! La réponse est demandée en millilitres.",
+        },
+      },
+      {
+        type: "cocher",
+        consigne: "On agrandit une statue : toutes ses longueurs sont multipliées par 2. Coche ce qui est multiplié par 4.",
+        elements: [
+          { id: "a", texte: "La hauteur de la statue" },
+          { id: "b", texte: "La surface à dorer" },
+          { id: "c", texte: "La masse de bronze" },
+          { id: "d", texte: "L'aire de son socle" },
+          { id: "e", texte: "Le tour de sa taille" },
+        ],
+        bonnes: ["b", "d"],
+        reussi: "Oui : la surface à dorer et l'aire du socle sont des aires, × 2 × 2 = 4. La hauteur et le tour de taille sont des longueurs, × 2 ; la masse suit le volume, × 8.",
+        rate: "Une longueur est multipliée par 2, une aire par 2 × 2, un volume par 2 × 2 × 2. Lesquelles de ces mesures sont des aires ?",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour que les os du géant, deux fois plus grand que toi, portent son poids aussi bien que les tiens portent le tien, par combien faut-il multiplier leur largeur ?",
+        reponses: [
+          { id: "a", texte: "Par 2, comme tout le reste" },
+          { id: "b", texte: "Par 8, comme le poids" },
+          { id: "c", texte: "Par un peu moins de 3" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Largeur × 2, coupe × 4 : les os porteraient 4 fois plus, mais le poids est 8 fois plus grand. Il faut que la coupe, une aire, soit × 8 : la largeur × 2,83, car 2,83 × 2,83 ≈ 8.",
+          b: "Largeur × 8, et la coupe serait 8 × 8 = 64 fois plus grande : bien trop. C'est la coupe, une aire, qui doit suivre le poids, × 8. La largeur, elle, × 2,83, car 2,83 × 2,83 ≈ 8.",
+          c: "Oui. La coupe de l'os doit suivre le poids, × 8. C'est une aire : la largeur est multipliée par le nombre qui, multiplié par lui-même, donne 8, environ 2,83. Des os plus épais que tout le reste : le géant ne ressemble plus à un homme.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Agrandir d'un rapport k", texte: "Les longueurs sont multipliées par k, les aires par k², les volumes par k³. Deux fois plus grand : × 2, × 4, × 8." },
+      { mot: "Les aires, au carré", texte: "Peau, peinture, coupe d'un os : ce sont des aires, multipliées par k². Une maquette 10 fois plus petite demande 100 fois moins de peinture." },
+      { mot: "Le géant de Galilée", texte: "Galilée l'écrit en 1638 : un géant aurait besoin d'os si épais qu'il ne ressemblerait plus à un homme. Le poids grandit comme k³, la solidité comme k²." },
     ],
   },
 };

@@ -63,7 +63,7 @@ const COLLEGE_4 = {};
         f: P.fond() + T(160, 34, "13 en binaire", "s") + [0, 0, 0, 0, 1, 1, 0, 1].map((b, i) => P.pave(24 + 35 * i, 50, 30, 40, b ? "o" : "w", 4) + T(39 + 35 * i, 78, b, b ? "" : "s")).join("") +
           [128, 64, 32, 16, 8, 4, 2, 1].map((v, i) => T(39 + 35 * i, 112, v, "s")).join("") + T(160, 152, "8 + 4 + 1 = 13", "G") + T(160, 184, "huit cases : de 0 à 255", "s"),
         r: "En binaire, chaque chiffre vaut une puissance de deux : 1, 2, 4, 8, 16… 13 = 8 + 4 + 1 s'écrit 1101. Avec huit chiffres binaires, un octet, on compte de 0 à 255 : c'est pour ça que les ordinateurs aiment 256, 1 024 et 65 536. Sur les dix doigts, en binaire, on compte jusqu'à 1 023.",
-        p: "Pac-Man compte ses niveaux sur huit chiffres binaires, donc jusqu'à 255. Au niveau 256, le compteur revient à zéro et la moitié de l'écran se remplit de lettres. Personne n'a jamais joué le niveau 256 : il n'y avait pas de place pour l'écrire." },
+        p: "Pac-Man compte ses niveaux sur huit chiffres binaires, donc jusqu'à 255. Au niveau 256, le compteur revient à zéro et la moitié de l'écran se remplit de lettres. Personne n'a jamais fini le niveau 256 : il y manque trop de pastilles." },
       { t: "Si… alors…", c: "Ne pas confondre une implication et sa réciproque", v: "annonce", ref: "Kaamelott",
         f: P.fond("ciel") + `<path class="w" d="M40 70q-18 0 -18 -16q0 -16 18 -14q6 -22 30 -16q22 -14 36 6q20 -4 20 16q0 24 -24 24Z"/>` + [0, 1, 2, 3, 4].map((i) => `<path class="t" style="stroke:#2457a6" d="M${40 + 14 * i} 80l-6 16"/>`).join("") + T(70, 128, "pluie") +
           P.ombre(250, 112, 48, 10) + `<ellipse class="b" style="fill:#7fb3d9" cx="250" cy="100" rx="46" ry="14"/>` + T(250, 136, "sol mouillé") +
