@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône montrée en essai, à choisir
+**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône B choisie par Jérôme (elle entre avec H2) ; H3 avant H2, décidé par Jérôme
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -136,8 +136,8 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
   - **L'icône** : un essai montré sur une page privée (claude.ai), deux variantes. A : une île en
     étoile à cinq promontoires autour d'un mont enneigé, sur la mer du jeu. B : la même, avec une
     étoile qui guide vers l'île. L'idée vient de Númenor, mais le dessin est original. Rangé dans
-    `/home/molina/brouillons-gardes/icone-archipel-2026-12-15/`. **À choisir par Jérôme** ; elle entre
-    avec H2.
+    `/home/molina/brouillons-gardes/icone-archipel-2026-12-15/`. ~~À choisir par Jérôme~~ ; elle entre
+    avec H2. **Choisie le 15/12 par Jérôme : la B, avec l'étoile** (« je prends l'icône B »).
   - **H1 réalisée** (branche `hors-ligne-h1`, au-dessus d'`apres-le-15-12` ; plan et registre dans
     `olympiade/docs/superpowers/plans/2026-12-15-route-a-h1-*.md`). La copie compte 254 fichiers (le
     jeu, la page des exercices, les modules communs). Les essais : 3 954 dans le jeu (66 neufs), 775
@@ -169,3 +169,11 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
     le serveur vérifie l'accord à son démarrage. Le retour arrière vers une version d'avant la route A
     passe d'abord par le service worker d'arrêt (conception § 5.11). Après les corrections : 3 973
     essais dans le jeu, 780 dans l'appli, 16 mutants de plus tués, banc 36 sur 36.
+- **Le 15/12, Jérôme choisit** : « je prends l'icône B, et H3 avant H2 ».
+  - **L'icône B** (l'île en étoile avec l'étoile qui guide) ; elle entre avec H2, comme prévu.
+  - **H3 avant H2.** **Pourquoi** (recommandé par Claude Code, accepté) : H1 rend jouables sans réseau
+    deux écrans qui ne gardent pas encore tout ce qui s'y fait (« Ma séance » et la page des exercices
+    au nom « inconnu ») ; H3 les règle, H2 n'ajoute que l'installation. H1 reste en local jusqu'à ce
+    que Jérôme demande la mise en ligne ; la recommandation reste de mettre H1 et H3 en ligne
+    ensemble.
+  - H3 commence le même jour, sur la branche locale `hors-ligne-h3`, au-dessus de `hors-ligne-h1`.

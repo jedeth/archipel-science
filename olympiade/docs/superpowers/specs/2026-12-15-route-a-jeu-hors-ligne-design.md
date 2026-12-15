@@ -115,7 +115,9 @@ dont 6,5 Mo pour Giac et 0,2 Mo pour les exercices. Une fois, puis 1 à 2 Mo par
 Le nom « Archipel-science » (court : « Archipel »), une île sur la mer aux couleurs du jeu, en deux
 tailles et une version découpable pour Android. L'onglet du navigateur, qui dit aujourd'hui « Jeu
 de physique », prend le même nom. **Reste à dire :** qui dessine l'icône (Claude Code en SVG, ou
-l'agent Blender).
+l'agent Blender). **Dit le 15/12** : Claude Code, en SVG, inspirée de l'île de Númenor ; deux
+variantes montrées, **Jérôme choisit la B** (l'île en étoile et l'étoile qui guide). Elle entre avec
+H2.
 
 ---
 
@@ -409,7 +411,7 @@ aucun service worker. L'APK reste comme elle est.
 pas ses réponses (c'est le cas d'aujourd'hui) ; et, trouvé au banc de H1, la page des exercices ouverte
 sans réseau sur un appareil où elle n'a encore vu aucun compte se met au nom « inconnu », et ce qui s'y
 fait n'est envoyé à personne (§ 5.8, troisième point). H3 les règle. Si Jérôme préfère, H3 passe avant
-H2. **Recommandé après H1 : ne pas mettre H1 en ligne seule ; H3 ensuite, et les deux en ligne
+H2. **Décidé par Jérôme le 15/12 : H3 avant H2.** **Recommandé après H1 : ne pas mettre H1 en ligne seule ; H3 ensuite, et les deux en ligne
 ensemble.**
 
 Chaque tranche est essayée au banc, puis montrée à Jérôme par le tunnel avant toute mise en ligne.
