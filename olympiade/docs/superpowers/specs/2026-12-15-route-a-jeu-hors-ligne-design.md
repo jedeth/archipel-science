@@ -1,7 +1,10 @@
-# La route A : le jeu installable et utilisable hors ligne — conception
+# La route A : jouer sans réseau, le jeu et les exercices installables — conception
 
-**Statut :** proposé par Claude Code le 15/12/2026, **à valider par Jérôme** (les six décisions du § 3).
-Rien n'est codé.
+**Statut :** proposé par Claude Code le 15/12/2026. **D2 à D6 validées par Jérôme le 15/12 ; D1
+révisée par lui le même jour** : « je voudrais que tout ce qui peut être joué sans accès réseau
+soit disponible hors ligne aussi, j'ai besoin que mes enfants puissent jouer sans réseau ». La
+conception ci-dessous en tient compte. **Reste à valider : cette révision (§ 3, D1, et ce qu'elle
+entraîne, § 5.3, § 5.7, § 5.8).** Rien n'est codé.
 **Origine :** l'audit du 15/12 et la décision de Jérôme, « la route A d'abord », sur PC et téléphone
 Android, sans iPhone (`journal/2026-12-15-appli-hors-ligne.md`).
 
@@ -9,124 +12,107 @@ Android, sans iPhone (`journal/2026-12-15-appli-hors-ligne.md`).
 
 ## 1. En une phrase
 
-Sur l'appareil d'un enfant, le navigateur garde une copie du jeu : l'enfant l'installe comme une
-appli, la lance sans réseau, joue, et ce qu'il a fait rejoint son compte la prochaine fois qu'il
-est connecté, comme aujourd'hui.
+Sur l'appareil d'un enfant, le navigateur garde une copie de tout ce qui se joue (le jeu, les
+exercices de calcul, l'île des parenthèses). L'enfant l'installe comme une appli, la lance sans
+réseau, joue, et ce qu'il a fait rejoint son compte la prochaine fois qu'il est connecté.
 
-## 2. Ce que verra l'enfant (le parcours proposé)
+## 2. Ce que verra l'enfant
 
-1. **Chez lui, avec le wifi**, Côme se connecte comme d'habitude et arrive sur le jeu. Le jeu lui a
-   déjà demandé « Cet appareil est-il à toi ? » ; il a répondu oui.
-2. Le jeu prépare la copie hors ligne, en arrière-plan. En bas de la liste, une ligne le dit :
-   « Préparation pour jouer sans réseau : 40 % », puis « **Prêt à jouer sans réseau.** » Le jeu
-   propose aussi : « **Installer le jeu sur cet appareil** » (un bouton, si le navigateur le
-   permet). Une icône « Archipel-science » apparaît alors sur l'écran du téléphone ou du PC.
-3. **Dans le train, sans réseau**, Côme touche l'icône. Le jeu s'ouvre sur sa carte, avec son
-   parcours. En bas : « Pas de réseau : ton parcours reste sur cet appareil, le dépôt reprendra tout
-   seul » (phrase qui existe déjà). Il joue des étapes, gagne des cartes, fait une série de « Ma
-   séance » : tout est gardé sur l'appareil.
+1. **Chez lui, avec le wifi**, Côme se connecte comme d'habitude et arrive sur le jeu. Il a déjà
+   répondu « oui » à « Cet appareil est-il à toi ? ».
+2. Le jeu prépare la copie en arrière-plan. En bas de la liste : « Préparation pour jouer sans
+   réseau : 40 % », puis « **Prêt à jouer sans réseau.** » et le bouton « **Installer le jeu sur cet
+   appareil** » (si le navigateur le permet). Une icône « Archipel-science » apparaît sur l'écran du
+   téléphone ou du PC.
+3. **Dans le train, sans réseau**, Côme touche l'icône. Le jeu s'ouvre sur sa carte et son parcours.
+   En bas : « Pas de réseau : ton parcours reste sur cet appareil, le dépôt reprendra tout seul »
+   (phrase qui existe déjà). Il peut :
+   - jouer les étapes et les ateliers, gagner des cartes, faire l'Olympiade, regarder l'océan ;
+   - faire une série de « Ma séance » ;
+   - toucher « ← Exercices » : la page des exercices s'ouvre, avec sa progression, son dragon et ses
+     devoirs tels qu'ils étaient à sa dernière connexion. Il fait des exercices, des défis, des
+     problèmes ;
+   - jouer une étape de l'île des parenthèses, qui s'ouvre dans la page des exercices et revient
+     au jeu.
+   Tout est gardé sur l'appareil.
 4. **De retour chez lui**, le réseau revient :
-   - si sa session est encore ouverte (moins d'une heure), le dépôt part tout seul ;
+   - si sa session est encore ouverte (moins d'une heure), tout part tout seul : le journal du jeu,
+     les réponses de « Ma séance », la progression des exercices ;
    - sinon, le jeu dit : « Personne n'est connecté. Cet appareil est celui de Côme : ce qui se fait
-     ici entrera dans son compte à sa prochaine connexion » (phrase existante), avec un bouton
-     neuf, « **Me connecter** ». Après la connexion, le dépôt part.
+     ici entrera dans son compte à sa prochaine connexion » (phrase existante), avec un bouton neuf,
+     « **Me connecter** ». La page des exercices dit de même : « Ta session est terminée : tes
+     réponses restent sur cet appareil », avec le même bouton. Après la connexion, tout part.
 5. **Quand une nouvelle version est en ligne**, l'appareil la télécharge en arrière-plan la
-   prochaine fois qu'il est connecté. Sur la carte, une ligne dit : « Une nouvelle version du jeu
-   est prête : elle s'ouvrira au prochain lancement. » Rien ne change au milieu d'une étape.
-6. **Ce qui demande toujours le réseau** : la connexion, la page des exercices et l'île des
-   parenthèses, la page du parent. Hors ligne, le bouton « ← Exercices » répond « Pas de réseau :
-   les exercices s'ouvriront quand le réseau reviendra », au lieu d'une page d'erreur.
+   prochaine fois qu'il est connecté. Sur la carte : « Une nouvelle version du jeu est prête : elle
+   s'ouvrira au prochain lancement. » Rien ne change au milieu d'une étape ou d'un exercice.
+6. **Ce qui demande toujours le réseau** : la connexion, la page du parent et l'aperçu de l'écran
+   d'un enfant. Ce ne sont pas des jeux.
 
-## 3. Les six décisions à prendre (proposition de Claude Code pour chacune)
+## 3. Les décisions
 
-### D1. Le périmètre : le jeu seul
+### D1. Le périmètre : tout ce qui se joue — révisée par Jérôme le 15/12
 
-**Proposé :** seul le jeu (`/jeu-physique/`) devient disponible hors ligne. La page des exercices,
-l'île des parenthèses, la page du parent et la connexion restent en ligne.
+*Proposé d'abord : le jeu seul.* **Révisé par Jérôme le 15/12 : tout ce qui peut se jouer sans
+réseau.**
 
-**Pourquoi :**
-- le jeu est ce que l'enfant emporte ;
-- la page du parent ne doit jamais être gardée sur un appareil (la règle du 08/12 : rien d'un
-  enfant ne reste dans le cache d'un appareil partagé) ;
-- la page des exercices est une autre appli, servie à la racine du site. La rendre hors ligne
-  demanderait une copie qui couvre tout le site, y compris la page du parent et l'API. Ce serait
-  une deuxième tranche, à décider plus tard.
+**Disponible hors ligne :**
+- le jeu entier (`/jeu-physique/`) : la carte, l'océan, les étapes et les ateliers, « Ma séance »,
+  l'Olympiade, la recherche, la planche des cartes et les cartes à imprimer ;
+- la page des exercices (`/exercices`) : l'atelier de calcul, les gestes, les défis, les problèmes,
+  la physique, le dragon, le suivi, et les devoirs dans leur dernier état connu ;
+- l'île des parenthèses, qui se joue dans la page des exercices.
 
-### D2. Qui reçoit la copie : les appareils rattachés à un enfant
+**Toujours en ligne :** la connexion, la page du parent, l'aperçu de l'écran d'un enfant, et tout
+ce qui passe par l'API (le serveur reste la seule vérité).
 
-**Proposé :** la copie hors ligne n'est préparée que sur un appareil **rattaché** à un enfant (il a
-répondu « oui » à « Cet appareil est-il à toi ? »). « Ce n'est pas mon appareil » efface la copie.
-Un parent, ou un appareil non rattaché, garde le jeu en ligne seulement.
+**Ce que cela entraîne :**
+- une seule copie couvre tout le site, mais elle ne répond que pour ses fichiers et pour les trois
+  pages de jeu (§ 5.3). La page du parent, la connexion et l'API ne sont jamais gardées : la règle
+  du 08/12 (rien d'un enfant ne reste dans le cache d'un appareil partagé) tient toujours ;
+- deux retouches, pour que rien de ce qui est joué hors ligne ne se perde : « Ma séance » ouverte
+  sans réseau (§ 5.7) et la page des exercices au retour du réseau (§ 5.8) ;
+- un poids à peine plus lourd : 44 fichiers de plus, 227 Ko à télécharger.
 
-**Pourquoi :**
-- l'identité hors ligne est déjà réglée sur un appareil rattaché : ses faits portent le nom de son
-  propriétaire (règle du chantier 3) ;
-- 10 Mo ne se téléchargent pas sur chaque PC où quelqu'un ouvre le jeu une fois (le parent qui
-  regarde la planche, par exemple) ;
-- pour essayer, Jérôme utilise le compte `test`, qui est un compte d'élève.
+### D2. Qui reçoit la copie : les appareils rattachés à un enfant — validée le 15/12
 
-**Autre possibilité :** préparer la copie partout où le jeu est ouvert depuis l'appli. C'est plus
-simple, mais tout appareil télécharge 10 Mo.
+La copie n'est préparée que sur un appareil **rattaché** à un enfant (il a répondu « oui » à « Cet
+appareil est-il à toi ? »). « Ce n'est pas mon appareil » l'efface. Un parent, ou un appareil non
+rattaché, garde le jeu en ligne seulement. Pour essayer, Jérôme utilise le compte `test`.
 
-### D3. La règle d'une heure et le jeu hors ligne
+**Pourquoi :** l'identité hors ligne y est déjà réglée (les faits portent le nom du propriétaire) ;
+10 Mo ne se téléchargent pas sur chaque PC où quelqu'un ouvre le jeu une fois.
 
-Aujourd'hui, la session s'éteint après **une heure sans activité**, sur ta demande : « une adresse
-restée dans le navigateur ne rouvre pas le jeu le lendemain sans mot de passe ». Hors ligne, le
-serveur ne peut pas vérifier un mot de passe.
+### D3. Hors ligne, le jeu installé s'ouvre sans mot de passe — validée le 15/12
 
-**Proposé :**
-- **en ligne, rien ne change** : le jeu installé demande d'abord la page au serveur. Si la session
-  est éteinte, le serveur renvoie vers la connexion, comme aujourd'hui ;
-- **hors ligne, le jeu installé s'ouvre sans mot de passe** sur un appareil rattaché. Il ne montre
-  que ce qui est déjà sur l'appareil, le parcours de son propriétaire. Rien du serveur n'est gardé
-  dans la copie : ni la progression, ni le journal, ni la page du parent.
+La session s'éteint toujours après une heure sans activité, et **en ligne rien ne change** : le jeu
+installé demande d'abord la page au serveur, qui renvoie vers la connexion si la session est
+éteinte. **Hors ligne, sur un appareil rattaché, le jeu et les exercices s'ouvrent sans mot de
+passe**, avec seulement ce qui est déjà sur l'appareil. C'est une exception, acceptée par Jérôme, à
+sa règle d'une heure. Écartés : un code local (il s'oublie et ne protège rien de plus) ; une limite
+de N heures (elle casse les trajets et les vacances).
 
-**C'est une exception à ta règle d'une heure : à toi de dire si tu l'acceptes.**
+### D4. La mise à jour au prochain lancement — validée le 15/12
 
-**Autres possibilités :**
-- un code local à 4 chiffres pour ouvrir le jeu hors ligne : écarté, parce qu'il s'oublie, ne
-  protège rien de plus (les données sont déjà sur l'appareil) et complique l'écran ;
-- refuser l'ouverture hors ligne au-delà de N heures après la dernière connexion : possible, mais
-  cela casse les trajets et les vacances.
+La nouvelle version se télécharge en arrière-plan quand l'appareil est connecté : seuls les
+fichiers changés, en général 1 à 2 Mo (Giac, 6,5 Mo, ne se retélécharge pas). Elle s'ouvre au
+lancement suivant, jamais au milieu d'une étape. Sur la carte, une ligne l'annonce, avec « Ouvrir
+la nouvelle version ». En bas de la liste : « Version du jeu : 15/12, 54552c7 ».
 
-### D4. La mise à jour : au prochain lancement
+### D5. Une copie d'un bloc, et l'état affiché — validée le 15/12
 
-**Proposé :**
-- la nouvelle version se télécharge en arrière-plan quand l'appareil est connecté. Seuls les
-  fichiers qui ont changé partent : en général 1 à 2 Mo, Giac (6,5 Mo) ne se retélécharge pas ;
-- **elle s'ouvre au lancement suivant**, jamais au milieu d'une étape. Sur la carte, une ligne
-  l'annonce, avec un bouton « Ouvrir la nouvelle version » ;
-- une ligne en bas de la liste dit la version de l'appareil (« Version du jeu : 15/12, 54552c7 ») :
-  pour savoir ce qu'a Côme sans lui prendre le téléphone, et pour la page du parent plus tard.
+Tant que tous les fichiers ne sont pas arrivés, la copie n'existe pas ; elle se reprend à la visite
+suivante. L'état est affiché (« Préparation… 40 % », « Prêt à jouer sans réseau »). Le tout premier
+lancement demande le réseau : se connecter, rattacher l'appareil, attendre « Prêt ».
 
-**Pourquoi :** c'est la règle qui existe déjà pour le dépôt : « la carte ne change pas dans son
-dos ».
+**Le poids :** 255 fichiers, environ **10 Mo à télécharger** (27 Mo bruts ; le serveur compresse),
+dont 6,5 Mo pour Giac et 0,2 Mo pour les exercices. Une fois, puis 1 à 2 Mo par mise à jour.
 
-**Autre possibilité :** recharger tout de suite. Écarté : une étape commencée serait perdue.
+### D6. Le nom « Archipel-science » et une icône — validée le 15/12
 
-### D5. Le premier lancement : tout ou rien, et c'est affiché
-
-**Proposé :**
-- **la copie se prépare d'un bloc** : tant que tous les fichiers ne sont pas arrivés, la copie
-  n'existe pas, et elle se reprend à la visite suivante. Une copie à moitié faite donnerait un jeu
-  qui marche dans le train jusqu'au premier atelier qui demande Giac ;
-- **l'état est affiché** (« Préparation… 40 % », puis « Prêt à jouer sans réseau ») : l'enfant ou
-  le parent sait avant de partir si l'appareil est prêt ;
-- **le tout premier lancement demande le réseau** : il faut se connecter, rattacher l'appareil,
-  puis attendre « Prêt ». Hors ligne avant ce moment, le navigateur montre sa propre page « pas de
-  connexion ».
-
-**Le poids :** 211 fichiers, 27 Mo bruts, **environ 10 Mo à télécharger** (le serveur compresse),
-dont 6,5 Mo pour Giac. Une fois, puis 1 à 2 Mo par mise à jour.
-
-### D6. Le nom et l'icône de l'appli installée
-
-**Proposé :** le nom « **Archipel-science** » (court : « Archipel »), et une icône simple dessinée
-pour l'occasion (une île sur la mer, aux couleurs du jeu), en deux tailles plus une version
-« découpable » pour Android.
-
-**À décider par Jérôme :** le nom, et qui dessine l'icône (Claude Code en SVG, ou l'agent Blender).
-L'onglet du navigateur dit aujourd'hui « Jeu de physique » : il prendrait le même nom.
+Le nom « Archipel-science » (court : « Archipel »), une île sur la mer aux couleurs du jeu, en deux
+tailles et une version découpable pour Android. L'onglet du navigateur, qui dit aujourd'hui « Jeu
+de physique », prend le même nom. **Reste à dire :** qui dessine l'icône (Claude Code en SVG, ou
+l'agent Blender).
 
 ---
 
@@ -134,10 +120,12 @@ L'onglet du navigateur dit aujourd'hui « Jeu de physique » : il prendrait le m
 
 | Déjà là | Où | Ce que ça donne hors ligne |
 |---|---|---|
-| Le journal de faits, déposé et reçu dans les deux sens (chantier 3) | `src/lib/depot.js`, `depot.svelte.js` | sans réseau : « injoignable », les faits attendent ; session éteinte : « personne », les faits entrent chez le propriétaire de l'appareil à sa prochaine connexion |
-| « Ma séance » garde ses réponses quand l'hôte ne répond pas | `src/seance/chez-l-hote.js` (état « en attente ») | les réponses attendent, puis partent |
-| Le jeu se sert depuis n'importe quel dossier | `vite.config.js`, `base: "./"` | la copie marche telle quelle |
-| Aucun appel extérieur ; Giac, les polices, MathLive embarqués | `src/lib/giac.js`, `src/clavier/mathlive.js` | rien ne manque hors ligne |
+| Le journal de faits du jeu, déposé et reçu dans les deux sens (chantier 3) | `jeu-physique/src/lib/depot.js` | sans réseau : « injoignable », les faits attendent, au nom du dernier joueur connu ; session éteinte : « personne », les faits entrent chez le propriétaire de l'appareil à sa prochaine connexion |
+| « Ma séance » garde ses réponses quand l'hôte cesse de répondre en cours de séance | `jeu-physique/src/seance/chez-l-hote.js` (« en attente ») | les réponses attendent, puis partent ; **mais pas si la séance s'ouvre déjà sans réseau** (§ 5.7) |
+| La page des exercices écrit d'abord sur l'appareil, puis au serveur | `olympiade/client/js/stockage.js` | une copie locale par compte ; un envoi raté attend, et repart au retour du réseau (événement `online`) ; deux copies qui ont divergé sont réunies |
+| Hors ligne, la page des exercices reprend le dernier compte vu sur l'appareil | `olympiade/client/js/interface.js` (`algebre.dernierCompte`) | elle s'ouvre sur la progression de l'enfant |
+| Les devoirs gardés sur l'appareil | `interface.js`, `chargerDevoirs` | hors ligne : leur dernier état connu |
+| Le jeu se sert depuis n'importe quel dossier ; aucun appel extérieur | `vite.config.js` (`base: "./"`), `src/lib/giac.js`, `src/clavier/mathlive.js` | la copie marche telle quelle |
 | La session, la garde, `no-store` sur l'API | `olympiade/serveur.js` | inchangés |
 
 ## 5. Comment c'est fait
@@ -147,65 +135,86 @@ L'onglet du navigateur dit aujourd'hui « Jeu de physique » : il prendrait le m
 ```
 jeu-physique/
   hors-ligne/sw.js                 le service worker, écrit à la main (classique, sans module)
-  outils/hors-ligne/fabriquer.mjs  après « vite build » : la liste des fichiers de dist/ et leurs
+  outils/hors-ligne/fabriquer.mjs  après « vite build » : la liste des fichiers et leurs
                                    empreintes, glissée dans dist/sw.js
   src/hors-ligne/regles.js         la logique pure : que faire d'une requête, quels fichiers
                                    retélécharger, quelle phrase afficher (essayée sous Vitest)
   src/hors-ligne/hors-ligne.svelte.js  la partie vivante : inscrire ou effacer le service worker,
-                                   suivre la préparation, le bouton « Installer », le stockage
-                                   persistant
-  public/manifest.webmanifest      le nom, l'icône, l'adresse de départ
+                                   suivre la préparation, « Installer », le stockage persistant
+  public/manifest.webmanifest      le nom, l'icône, l'adresse de départ, la portée « / »
   public/icones/                   192 et 512 pixels, et la version découpable
+olympiade/serveur.js               deux ajouts (§ 5.5)
 ```
 
 `npm run build` devient `vite build && node outils/hors-ligne/fabriquer.mjs` : la mise en ligne et
-la CI ne changent pas de commande.
+la CI gardent la même commande.
 
 ### 5.2 La liste
 
-Au build, `fabriquer.mjs` parcourt `dist/` et écrit dans `dist/sw.js` la liste de tous les fichiers
-(sauf `sw.js` lui-même), chacun avec l'empreinte de son contenu, et une empreinte de version.
-Comme `sw.js` change à chaque version qui change un fichier, le navigateur voit la nouvelle version
-tout seul.
+Au build, `fabriquer.mjs` dresse la liste de ce que l'appareil doit garder, chaque fichier avec
+l'empreinte de son contenu :
+- tous les fichiers de `jeu-physique/dist/` (sauf `sw.js`), sous `/jeu-physique/` ;
+- la page des exercices : `/exercices` (le fichier `olympiade/client/index.html`), `/style.css`,
+  `/js/*.js`, `/donnees/*.js` ;
+- les modules de `commun/` que le serveur sert (`/commun/*.js`, sans les essais).
+
+Elle l'écrit dans `dist/sw.js`, avec une empreinte de version : le navigateur voit une nouvelle
+version dès qu'un fichier a changé.
+
+**Une conséquence pour la mise en ligne.** Les fichiers des exercices sont servis par le conteneur,
+ceux du jeu par le dossier `dist/`. Quand `olympiade/client/` ou `commun/` change, il faut, comme
+aujourd'hui, reconstruire le conteneur **et** recompiler le jeu. Tant que les deux ne sont pas faits,
+les empreintes ne correspondent pas : la nouvelle copie ne s'installe pas, et l'appareil garde
+l'ancienne, entière. C'est voulu.
 
 ### 5.3 Ce que répond le service worker
 
-Il ne contrôle que les pages de `/jeu-physique/`, mais il voit toutes leurs requêtes, celles de
-l'API comprises.
+Il couvre tout le site (portée « / »), mais ne répond que pour ce qu'il connaît. Pour tout le reste,
+il laisse faire le navigateur, comme s'il n'existait pas.
 
 | Requête | Réponse |
 |---|---|
-| Un fichier de la liste (JS, CSS, Giac, images, polices) | la copie, sans réseau ; elle est juste, puisque l'empreinte l'a vérifiée |
-| La page du jeu (`/jeu-physique/`, `?retour=…` ou non) | **le réseau d'abord**, 4 secondes au plus ; une redirection vers la connexion est suivie (session éteinte, en ligne) ; sans réponse : la page gardée |
-| **Tout le reste** (`/api/…`, `/connexion`, `/exercices`…) | le réseau, sans rien garder ni rien inventer |
+| Un fichier de la liste (JS, CSS, Giac, images, polices, modules communs) | la copie, sans réseau |
+| La page du jeu (`/jeu-physique/…`) | **le réseau d'abord**, 4 secondes au plus (une redirection vers la connexion est suivie) ; sans réponse : la page gardée |
+| La page des exercices (`/exercices…`, `?geste=…` compris) | même règle, avec la page des exercices gardée |
+| L'accueil `/?geste=…` (la porte d'une étape des parenthèses) | le réseau d'abord ; sans réponse : vers `/exercices?geste=…`, comme le fait le serveur |
+| L'accueil `/` | le réseau d'abord ; sans réponse : vers le jeu, comme le fait le serveur pour un élève |
+| `HEAD /jeu-physique/` (la page des exercices vérifie que le jeu existe, pour son onglet « Jeu de sciences ») | sans réseau : « oui » si la copie est prête |
+| **Tout le reste** : `/api/…`, `/connexion`, `/parent`, `/apercu/…` | **le service worker n'intervient pas** |
 
-La dernière ligne est une règle de sécurité : la copie ne contient jamais une réponse de l'API.
+La dernière ligne est une règle de sécurité, vérifiée par un essai : la copie ne contient jamais une
+réponse de l'API, la page du parent, l'aperçu ni la connexion.
 
 ### 5.4 Préparer et mettre à jour
 
-- **Préparer** : le service worker télécharge tous les fichiers de la liste dans une copie neuve.
-  S'il en manque un, il abandonne et recommence à la visite suivante. Il annonce l'avancement à la
-  page (« 40 % »).
+- **Préparer** : le service worker télécharge tous les fichiers de la liste dans une copie neuve. Il
+  **vérifie l'empreinte de chacun** : si la session s'éteint pendant la préparation, le serveur
+  renverrait la page de connexion à la place d'un fichier, et cette page ne doit jamais entrer dans
+  la copie. S'il manque un fichier, ou si une empreinte ne correspond pas, il abandonne et recommence
+  à la visite suivante. Il annonce l'avancement à la page (« 40 % »).
 - **Mettre à jour** : la nouvelle copie reprend de l'ancienne les fichiers dont l'empreinte n'a pas
   changé, et ne télécharge que les autres. Elle attend que l'appli soit fermée, puis remplace
   l'ancienne, qui est effacée.
 - **Session éteinte** : la vérification de `sw.js` est alors renvoyée vers la connexion, et le
-  navigateur la refuse. L'appareil garde sa version et se met à jour à la connexion suivante. C'est
-  voulu.
+  navigateur la refuse. L'appareil garde sa version et se met à jour à la connexion suivante.
 
-### 5.5 Le manifeste et les icônes, sans connexion
+### 5.5 Les deux ajouts au serveur
 
-Les navigateurs vont chercher le manifeste **sans cookie**. Derrière la garde, ils tomberaient sur
-la page de connexion, et l'installation échouerait. Le serveur sert donc, **avant la garde**,
-`/jeu-physique/manifest.webmanifest` et `/jeu-physique/icones/*` : un nom et trois images. Le reste
-du jeu reste derrière la garde.
+- **La portée.** Le service worker vit dans le jeu (`/jeu-physique/sw.js`), mais il doit couvrir
+  aussi `/exercices` et `/`. Le serveur l'y autorise par un en-tête, `Service-Worker-Allowed: /`, posé
+  sur ce seul fichier. Le fichier reste derrière la garde.
+- **Le manifeste et les icônes, sans connexion.** Les navigateurs vont chercher le manifeste **sans
+  cookie** ; derrière la garde, ils tomberaient sur la page de connexion et l'installation
+  échouerait. Le serveur sert donc, avant la garde, `/jeu-physique/manifest.webmanifest` et
+  `/jeu-physique/icones/*` : un nom et trois images. Le reste du jeu et des exercices reste derrière
+  la garde.
 
-C'est le seul changement du serveur. Un essai dira que ces fichiers sont servis sans connexion, et
-qu'aucun autre fichier du jeu ne l'est.
+Des essais de l'appli le vérifient : l'en-tête est sur `sw.js` et nulle part ailleurs ; le manifeste
+et les icônes sont servis sans connexion, et aucun autre fichier.
 
-### 5.6 Ce que le jeu affiche, et où
+### 5.6 Ce que le jeu affiche
 
-En bas de la liste, sous la phrase du dépôt :
+En bas de la liste du jeu, sous la phrase du dépôt :
 
 | État | Phrase |
 |---|---|
@@ -216,100 +225,151 @@ En bas de la liste, sous la phrase du dépôt :
 | nouvelle version prête | sur la carte : « Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement. » |
 | toujours | « Version du jeu : 15/12, 54552c7 » |
 
-Et, à côté de la phrase « Personne n'est connecté… » qui existe déjà, le bouton « Me connecter »
-quand le réseau est là.
-
-### 5.7 Les sorties du jeu
-
-« ← Exercices » et les étapes de l'île des parenthèses mènent hors du jeu. Avant d'y aller, le jeu
-vérifie que le serveur répond (2 secondes) ; sinon, il le dit au lieu d'ouvrir une page d'erreur.
-Le jeu relance aussi le dépôt quand le navigateur annonce le retour du réseau (événement
+À côté de « Personne n'est connecté… », qui existe déjà : le bouton « Me connecter » quand le réseau
+est là. Le jeu relance aussi le dépôt quand le navigateur annonce le retour du réseau (événement
 `online`), sans attendre la fin d'une étape.
 
-### 5.8 Le stockage persistant
+### 5.7 « Ma séance » ouverte sans réseau
+
+**Aujourd'hui**, si l'hôte ne répond pas à l'ouverture de la séance, on ne sait pas qui joue : les
+réponses attendent **en mémoire seulement**, et partent dès que l'hôte nomme un élève. Si l'appli
+est fermée avant, elles sont perdues. Dans le train, c'est le cas ordinaire.
+
+**Proposé**, sur un appareil rattaché seulement :
+- la séance tient le joueur pour **le propriétaire de l'appareil**, la règle que suit déjà le
+  journal du jeu (« une panne ne dit pas que le joueur est parti ») ;
+- ses réponses sont écrites dans le carnet du navigateur **à son nom**, comme celles qui attendent
+  déjà (état « en attente ») ; elles partent à sa prochaine connexion. Si un autre enfant se
+  connecte d'abord, elles attendent ;
+- pour choisir ses questions, la séance lit la copie locale de la progression que garde la page des
+  exercices (`algebre.progression.<compte>`, sur le même site) ; à défaut, une progression neuve ;
+- la règle des effacements ne change pas : une réponse plus ancienne qu'une réinitialisation du
+  parent n'est pas envoyée.
+
+### 5.8 La page des exercices hors ligne
+
+Elle marche déjà presque seule (§ 4). Trois retouches :
+- **sa classe** : hors ligne, elle ne la connaît pas, et montre alors tous les onglets (la chute
+  libre à un élève de 4e, alors que Jérôme l'a écartée pour la 4e le 16/11). Elle retient la
+  dernière classe vue, comme elle retient le dernier compte ;
+- **au retour du réseau, session éteinte** : aujourd'hui, la page part aussitôt vers la connexion, au
+  milieu d'un exercice. Rien n'est perdu (la copie locale est poussée après la connexion), mais
+  l'enfant perd son exercice. À la place, un bandeau : « Ta session est terminée : tes réponses
+  restent sur cet appareil », et le bouton « Me connecter » ;
+- **le dernier compte** : sur un appareil rattaché, si aucun compte n'a encore été vu par la page
+  des exercices, elle prend le propriétaire de l'appareil.
+
+### 5.9 Les sorties
+
+Hors ligne, les pages de la connexion, du parent et de l'aperçu ne s'ouvrent pas : les boutons qui y
+mènent (« Me connecter », « Se déconnecter », le lien vers la page du parent) vérifient d'abord que
+le serveur répond (2 secondes), et sinon le disent : « Pas de réseau pour l'instant. »
+
+### 5.10 Le stockage persistant
 
 Sur un appareil rattaché, le jeu demande au navigateur de ne pas effacer ses données quand la place
 manque (`navigator.storage.persist()`). Chrome l'accorde en général à une appli installée. Cela
-protège la copie et, surtout, le journal de l'appareil, qui contient ce qui n'est pas encore
-déposé.
+protège la copie et, surtout, ce qui attend d'être envoyé : le journal du jeu, les réponses de « Ma
+séance », la progression des exercices.
 
-### 5.9 Le bouton d'arrêt
+### 5.11 Le bouton d'arrêt
 
-Un service worker défaillant peut bloquer un appareil sur une version cassée. Un `sw.js` d'arrêt
-est prêt dans le dépôt dès la première tranche : mis en ligne à la place de l'autre, il efface la
-copie, se désinscrit et recharge la page. Le jeu redevient alors un site ordinaire. On l'essaie au
-banc avant la première mise en ligne.
+Un service worker défaillant peut bloquer un appareil sur une version cassée, et celui-ci couvre
+tout le site. Un `sw.js` d'arrêt est prêt dès la première tranche : mis en ligne à la place de
+l'autre, il efface la copie, se désinscrit et recharge la page. Le site redevient ce qu'il est
+aujourd'hui. On l'essaie au banc avant la première mise en ligne.
 
-### 5.10 Dans l'APK et en développement
+### 5.12 Dans l'APK et en développement
 
 Sans adresse de retour (l'APK, le jeu ouvert seul) ou en développement (`vite`), le jeu n'inscrit
 aucun service worker. L'APK reste comme elle est.
 
 ## 6. Ce qui ne change pas
 
-- Le serveur, sauf le § 5.5 : l'API, la garde, la session d'une heure, `no-store`, le format des
-  faits (`commun/journal.js`).
-- Le journal, le dépôt, ses trois règles (qui joue, le dépôt, le rattachement) et ses limites
-  (`REGISTRE-ET-JOURNAL.md`, § 3).
-- La page du parent : elle voit les faits déposés, comme aujourd'hui. Un fait joué hors ligne porte
+- Le serveur, sauf les deux ajouts du § 5.5 : l'API, la garde, la session d'une heure, `no-store`, le
+  format des faits (`commun/journal.js`).
+- Le journal du jeu, le dépôt, ses trois règles et ses limites (`REGISTRE-ET-JOURNAL.md`, § 3).
+- La progression des exercices, ses précautions (base, compte, conflits, réunion des réponses).
+- La page du parent : elle voit ce qui a été déposé, comme aujourd'hui. Un fait joué hors ligne porte
   l'heure de l'appareil ; le serveur garde aussi l'heure de réception.
 
 ## 7. Sécurité et vie privée
 
-- La copie ne contient que les fichiers du jeu, les mêmes pour tous : aucune donnée d'un enfant.
-- Les données de l'enfant restent où elles sont aujourd'hui : le journal de l'appareil, et le
-  serveur.
+- La copie ne contient que des fichiers de code et d'images, les mêmes pour tous : aucune donnée
+  d'un enfant.
+- Les données de l'enfant restent où elles sont aujourd'hui : le carnet de l'appareil et le serveur.
+- Le service worker n'intervient jamais sur l'API, la connexion, la page du parent ni l'aperçu.
 - Une copie n'existe que sur un appareil rattaché, et « Ce n'est pas mon appareil » l'efface.
 - Le manifeste et les icônes sont les seuls fichiers servis sans connexion.
 
 ## 8. Les essais
 
-- **Sous Vitest**, la logique pure : la liste (tous les fichiers, sauf `sw.js` ; empreintes
-  stables), la réponse à chaque sorte de requête, les fichiers à retélécharger d'une version à
-  l'autre, les phrases.
-- **Sur l'appli**, l'essai du § 5.5.
-- **Au banc**, dans Chromium : un vrai serveur de l'appli sur des données jetables, un élève
-  d'essai, comme pour la planche le 15/12. Le scénario : connexion, rattachement, attente de « Prêt »,
-  coupure du réseau, rechargement, une étape jouée hors ligne, retour du réseau, fait trouvé dans
-  `journal/<élève>.jsonl`. Puis la session effacée : « Me connecter ». Puis une nouvelle version : elle
-  attend, puis s'ouvre au lancement suivant. Puis le bouton d'arrêt.
-- **Sur le téléphone de Jérôme** (Android, Chrome) avec le compte `test` : installer, passer en mode
-  avion, jouer, revenir.
+- **Sous Vitest**, la logique pure : la liste (tous les fichiers voulus, aucune adresse de l'API, de
+  la connexion, du parent ni de l'aperçu ; empreintes stables), la réponse à chaque sorte de
+  requête, les fichiers à retélécharger d'une version à l'autre, les phrases ; « Ma séance » sans
+  réseau au nom du propriétaire.
+- **Sur l'appli**, sous `node --test` : l'en-tête de portée, le manifeste et les icônes sans
+  connexion ; la classe retenue ; le bandeau de session terminée.
+- **Au banc**, dans Chromium : un vrai serveur de l'appli sur des données jetables, un élève d'essai,
+  comme pour la planche le 15/12. Le scénario :
+  1. connexion, rattachement, attente de « Prêt » ;
+  2. coupure du réseau, rechargement : le jeu s'ouvre ;
+  3. une étape jouée, une série de « Ma séance », puis « ← Exercices » : des exercices faits, une
+     étape des parenthèses jouée et revenue au jeu ;
+  4. retour du réseau, session ouverte : les faits dans `journal/<élève>.jsonl`, les réponses dans
+     `progression/<élève>.json` ;
+  5. même chose avec la session éteinte : « Me connecter », puis tout part ;
+  6. une nouvelle version : elle attend, puis s'ouvre au lancement suivant ;
+  7. le bouton d'arrêt : le site redevient ordinaire.
+- **Sur le téléphone de Jérôme** (Android, Chrome), avec le compte `test` : installer, passer en mode
+  avion, jouer au jeu et aux exercices, revenir.
 
 ## 9. Le découpage proposé
 
 | Tranche | Contenu | Visible en ligne ? |
 |---|---|---|
-| H1 | la liste, le service worker, la copie d'un bloc, l'état affiché, la version, le bouton d'arrêt, sur les appareils rattachés ; essais Vitest et banc | oui : « Prêt à jouer sans réseau » dans le navigateur |
-| H2 | le manifeste et les icônes, servis sans connexion (le serveur change : conteneur à reconstruire) ; le bouton « Installer » ; le stockage persistant | oui : l'icône sur l'écran |
-| H3 | « Me connecter », les sorties hors ligne, le dépôt relancé au retour du réseau, la nouvelle version annoncée sur la carte | oui |
+| H1 | la liste (jeu et exercices), le service worker, la portée (l'en-tête du serveur, conteneur à reconstruire), la copie d'un bloc vérifiée, l'état affiché, la version, le bouton d'arrêt, sur les appareils rattachés ; essais Vitest, appli, banc (étapes 1, 2, 4, 6, 7) | oui : « Prêt à jouer sans réseau » ; jeu et exercices hors ligne dans le navigateur |
+| H2 | le manifeste et les icônes sans connexion (conteneur), « Installer », le stockage persistant | oui : l'icône sur l'écran |
+| H3 | rien ne se perd : « Ma séance » sans réseau (§ 5.7), la page des exercices (§ 5.8), « Me connecter », les sorties, le dépôt relancé à `online`, la nouvelle version annoncée ; banc (étapes 3 et 5) | oui |
 | H4 | l'essai sur le téléphone de Jérôme, puis la mise en ligne finale | — |
+
+**Entre H1 et H3**, une limite à connaître : une séance de « Ma séance » ouverte sans réseau ne garde
+pas ses réponses (c'est le cas d'aujourd'hui). H3 la règle. Si Jérôme préfère, H3 passe avant H2.
 
 Chaque tranche est essayée au banc, puis montrée à Jérôme par le tunnel avant toute mise en ligne.
 
 ## 10. Ce qui a été écarté
 
+- **Le jeu seul** (la première proposition de D1). **Pourquoi :** écarté par Jérôme le 15/12 : ses
+  enfants doivent pouvoir jouer à tout sans réseau.
+- **Deux service workers**, un pour le jeu, un pour les exercices. **Pourquoi :** deux copies à
+  préparer et à mettre à jour, deux états à afficher, pour une même appli aux yeux de l'enfant. Un
+  seul, qui ne répond que pour ce qu'il connaît, est plus simple à vérifier.
 - **Une bibliothèque toute faite (Workbox, vite-plugin-pwa).** **Pourquoi :** deux outils de plus
-  pour un besoin étroit (une liste, une copie, trois règles), et un service worker fabriqué qu'on
-  lit et qu'on essaie mal. Elle reste la solution de repli si le service worker écrit à la main se
-  révèle fragile. Elle s'inscrirait alors dans `OUTILS.md`.
+  pour un besoin étroit (une liste, une copie, quelques règles), et un service worker fabriqué
+  qu'on lit et qu'on essaie mal. Elle reste la solution de repli ; elle s'inscrirait alors dans
+  `OUTILS.md`.
 - **Garder seulement l'essentiel, et Giac à la première utilisation.** **Pourquoi :** un jeu à moitié
   disponible surprend au pire moment. Tout ou rien, et c'est affiché.
 - **La copie d'abord, même en ligne.** **Pourquoi :** elle contournerait la connexion en ligne, et la
   règle d'une heure.
-- **Couvrir tout le site** (exercices, page du parent). **Pourquoi :** la page du parent et l'API ne
-  doivent jamais être gardées sur un appareil ; les exercices, plus tard s'il le faut.
+- **Garder la page du parent ou l'aperçu.** **Pourquoi :** ce ne sont pas des jeux, et rien d'un
+  enfant ne doit rester dans le cache d'un appareil.
 - **Un code local pour ouvrir le jeu hors ligne.** Voir D3.
 
 ## 11. Limites connues
 
 - **Le premier lancement demande le réseau** et environ 10 Mo.
-- **Un appareil hors ligne longtemps** joue une version ancienne ; ses faits restent valables (le
+- **Les devoirs** se voient hors ligne dans leur dernier état connu ; un devoir donné entre-temps par
+  le parent arrive à la connexion suivante.
+- **Une réinitialisation faite par le parent** s'applique au serveur ; les réponses données hors
+  ligne avant elle ne sont pas envoyées (règle existante).
+- **Un appareil hors ligne longtemps** joue une version ancienne ; ce qu'il envoie reste valable (le
   format est commun), mais une étape renommée entre-temps s'affichera sous son ancien nom chez le
-  parent, comme pour un onglet resté ouvert.
+  parent.
 - **Firefox sur PC** garde la copie, mais ne propose pas d'installer l'appli : le jeu marche alors
   hors ligne dans un onglet. Chrome et Edge l'installent.
 - **Un autre enfant sur un appareil rattaché, hors ligne,** joue au nom du propriétaire : c'est la
   limite déjà écrite du chantier 3, qu'on ne règle pas ici.
-- **Effacer les données du site** dans le navigateur efface la copie et le journal de l'appareil,
-  comme aujourd'hui.
+- **Effacer les données du site** dans le navigateur efface la copie et tout ce qui attend d'être
+  envoyé, comme aujourd'hui.

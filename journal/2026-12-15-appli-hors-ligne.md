@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme ; sa conception proposée le 15/12, à valider (rien n'est codé)
+**Statut :** audit réalisé ; route A décidée par Jérôme ; sa conception proposée le 15/12 : D2 à D6 validées, D1 révisée par Jérôme (tout ce qui se joue), la révision à valider (rien n'est codé)
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -118,3 +118,16 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
   main (Workbox écarté). Le seul changement du serveur : le manifeste et les icônes servis sans
   connexion. Quatre tranches proposées, H1 à H4.
 - Cette entrée part avec la tranche suivante (branche locale `apres-le-15-12`).
+- **Le 15/12, Jérôme valide D2 à D6** (appareils rattachés ; hors ligne sans mot de passe, exception
+  à sa règle d'une heure ; mise à jour au prochain lancement ; copie d'un bloc affichée ; le nom
+  « Archipel-science » et une icône) **et révise D1** : « je voudrais que tout ce qui peut être joué
+  sans accès réseau soit disponible hors ligne aussi, j'ai besoin que mes enfants puissent jouer
+  sans réseau ». **Pourquoi** : ses enfants doivent pouvoir jouer à tout sans réseau. La conception
+  est révisée le même jour : la copie couvre aussi la page des exercices et l'île des parenthèses
+  (un seul service worker, portée « / », qui ne répond que pour sa liste et les trois pages de jeu ;
+  jamais pour l'API, la connexion, la page du parent ni l'aperçu) ; deux ajouts au serveur (l'en-tête
+  `Service-Worker-Allowed` sur `sw.js`, le manifeste et les icônes sans connexion) ; deux retouches
+  pour que rien ne se perde : « Ma séance » ouverte sans réseau garde ses réponses au nom du
+  propriétaire de l'appareil (aujourd'hui, en mémoire seulement), et la page des exercices retient
+  sa classe et affiche un bandeau au lieu de partir vers la connexion au milieu d'un exercice.
+  Reste à valider : cette révision ; et qui dessine l'icône.

@@ -254,7 +254,7 @@ Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/a
 ## 8. Décisions qui attendent Jérôme
 
 **L'appli hors ligne** (audit du 15/12, `journal/2026-12-15-appli-hors-ligne.md`) :
-- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : six décisions à valider, dont l'ouverture hors ligne sans mot de passe (une exception à la règle d'une heure), puis les tranches H1 à H4 ;
+- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : D2 à D6 validées le 15/12 (dont l'ouverture hors ligne sans mot de passe, exception à la règle d'une heure), D1 révisée par Jérôme (tout ce qui se joue, exercices compris) ; reste à valider la conception révisée et à dire qui dessine l'icône, puis les tranches H1 à H4 ;
 - pour l'APK, plus tard : la fabriquer sur GitHub ? une clé de signature fixe ; l'identifiant et le nom définitifs (aujourd'hui `fr.jeuphysique.essaigiac`, « Jeu de physique »).
 
 **Exploitation**, rapide :
