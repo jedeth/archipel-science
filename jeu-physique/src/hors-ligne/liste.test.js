@@ -53,6 +53,12 @@ describe("dresserLaListe", () => {
     }
   });
 
+  it("ignore sans erreur, dans l'appli et les modules communs, un fichier qui n'entre pas dans la copie, quel que soit son nom", () => {
+    // Un .DS_Store, une sauvegarde d'éditeur : ils ne doivent pas faire échouer le build (relecture de H1).
+    const parasites = [f(".DS_Store"), f("js/interface.js~"), f("mon brouillon.md"), { chemin: "été.txt" }];
+    expect(chemins(dresserLaListe({ appli: [f("index.html"), ...parasites], commun: [f("journal.js"), ...parasites] }))).toEqual(["/commun/journal.js", "/exercices"]);
+  });
+
   it("refuse une empreinte absente ou vide", () => {
     expect(() => dresserLaListe({ jeu: [{ chemin: "a.js", empreinte: "" }] })).toThrow(/empreinte/);
     expect(() => dresserLaListe({ jeu: [{ chemin: "a.js" }] })).toThrow(/empreinte/);

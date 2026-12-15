@@ -55,9 +55,24 @@ export function quoiFaire({ methode, mode, chemin, recherche }, chemins) {
     // L'accueil : le serveur envoie l'élève vers le jeu, et une adresse ancienne avec une question
     // (« /?geste=… », la porte d'une étape des parenthèses) vers les exercices, question comprise.
     if (chemin === "/") return { sorte: "page", cle: null, renvoi: recherche === "" ? ACCUEIL_DU_JEU : "/exercices" + recherche };
+    // Une autre page de la copie, ouverte directement (« /jeu-physique/imprimer-les-cartes.html ») :
+    // comme une page, le réseau d'abord. En ligne, sans session, le serveur mène à la connexion :
+    // rien ne s'ouvre depuis la copie en ligne sans session (D3 ; relecture de H1, point 7).
+    return chemins.has(chemin) ? { sorte: "page", cle: chemin, renvoi: null } : passer;
   }
   if (recherche === "" && chemins.has(chemin)) return { sorte: "fichier", cle: chemin };
   return passer;
+}
+
+/**
+  LES PAGES DE JEU : celles auxquelles la copie sert ses fichiers (le jeu, la page des exercices).
+  Une autre page (la page du parent, la connexion, l'aperçu) charge aussi des fichiers de la liste
+  (/style.css, /js/gabarits.js, /commun/…) ; elle les reçoit du réseau, comme sa page, pour ne pas
+  mêler deux versions (relecture de H1, point 5).
+  Reçoit : l'adresse de la page qui demande, sans la question ("/parent"). Renvoie : true ou false.
+*/
+export function estUnePageDeJeu(chemin) {
+  return chemin === "/exercices" || chemin.startsWith("/jeu-physique/");
 }
 
 /**
@@ -87,18 +102,24 @@ export function doitGarder({ retour, joueur, developpement, possible }) {
 
 /**
   OÙ EN EST LA COPIE.
-  Reçoit : { garder (doitGarder), active (une copie complète est en service), avance ({ fait,
+  Reçoit : { garder (doitGarder), pret (le service worker en service a dit sa copie complète),
+           arret (c'est le service worker d'arrêt : il n'y a pas de copie), avance ({ fait,
            total } : la dernière nouvelle d'une préparation, ou null), echec (la raison du
            dernier échec, ou null) }.
   Renvoie : { sorte: "aucune" } | { sorte: "prete" } | { sorte: "echec", raison }
-            | { sorte: "preparation", pourcent }.
-  Une copie en service l'emporte : la préparation d'une nouvelle version se fait sans bruit.
+            | { sorte: "preparation", pourcent }. Sans nouvelle (avance null), rien : « aucune ».
+  Une copie complète en service l'emporte : la préparation d'une nouvelle version se fait sans
+  bruit. « Prêt » ne se dit que sur la parole du service worker, qui a compté sa copie : une
+  inscription active ne suffit pas (relecture de H1, points 1, 2 et 4).
 */
-export function etatDeLaCopie({ garder, active, avance, echec }) {
-  if (!garder) return { sorte: "aucune" };
-  if (active) return { sorte: "prete" };
+export function etatDeLaCopie({ garder, pret, arret, avance, echec }) {
+  if (!garder || arret) return { sorte: "aucune" };
+  if (pret) return { sorte: "prete" };
   if (echec !== null && echec !== undefined) return { sorte: "echec", raison: echec };
-  const { fait = 0, total = 0 } = avance ?? {};
+  // Aucune nouvelle encore (ni du service worker, ni du canal) : rien à dire. Sinon, après le
+  // service worker d'arrêt, la page annoncerait une préparation qui n'a pas lieu.
+  if (avance === null || avance === undefined) return { sorte: "aucune" };
+  const { fait = 0, total = 0 } = avance;
   return { sorte: "preparation", pourcent: total > 0 ? Math.floor((100 * fait) / total) : 0 };
 }
 

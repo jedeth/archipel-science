@@ -29,6 +29,7 @@ import { VERSION_PROGRESSION } from './client/js/migration.js';
 import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
+import { verifierLaCopie } from './outils/copie-du-jeu.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
   genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
@@ -979,4 +980,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     dossierJeu: process.env.JEU_PHYSIQUE ?? null, // le dist/ du jeu de physique, s'il est installé
   });
   app.listen(port, () => console.log(`Algèbre écoute sur http://localhost:${port}`));
+  // Jouer sans réseau (route A) : la copie du jeu doit venir du même commit que cette appli.
+  // Sinon, les appareils rattachés gardent l'ancienne page des exercices (outils/copie-du-jeu.js).
+  if (process.env.JEU_PHYSIQUE) {
+    const copie = verifierLaCopie({ dossierJeu: process.env.JEU_PHYSIQUE, client: CLIENT, commun: COMMUN });
+    if (copie.etat === 'accord') console.log(`Copie hors ligne : le jeu et l'appli s'accordent (${copie.nombre} fichiers de l'appli).`);
+    if (copie.etat === 'ecart') {
+      console.error(`COPIE HORS LIGNE EN RETARD : le jeu n'a pas été recompilé avec cette version de l'appli (${copie.ecarts.length} fichiers sur ${copie.nombre} diffèrent : ${copie.ecarts.slice(0, 5).join(', ')}). Les appareils rattachés gardent l'ancienne page des exercices. Lancer « npm run build » dans jeu-physique/.`);
+    }
+  }
 }

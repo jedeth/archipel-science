@@ -3,8 +3,11 @@
 **Statut :** proposé par Claude Code le 15/12/2026. **D2 à D6 validées par Jérôme le 15/12 ; D1
 révisée par lui le même jour** : « je voudrais que tout ce qui peut être joué sans accès réseau
 soit disponible hors ligne aussi, j'ai besoin que mes enfants puissent jouer sans réseau ». La
-conception ci-dessous en tient compte. **Reste à valider : cette révision (§ 3, D1, et ce qu'elle
-entraîne, § 5.3, § 5.7, § 5.8).** Rien n'est codé.
+conception ci-dessous en tient compte ; **cette révision est validée par Jérôme le 15/12** (« je valide
+… lance H1 »). **H1 est codée** le 15/12 (branche `hors-ligne-h1`, registre :
+`../plans/2026-12-15-route-a-h1-registre-execution.md`) ; ce qu'elle a appris est noté ici, « précisé
+pendant H1 ». Sa relecture par un relecteur neuf a trouvé sept défauts, corrigés le même jour : ils
+sont notés ici « précisé à la relecture de H1 ».
 **Origine :** l'audit du 15/12 et la décision de Jérôme, « la route A d'abord », sur PC et téléphone
 Android, sans iPhone (`journal/2026-12-15-appli-hors-ligne.md`).
 
@@ -161,11 +164,25 @@ l'empreinte de son contenu :
 Elle l'écrit dans `dist/sw.js`, avec une empreinte de version : le navigateur voit une nouvelle
 version dès qu'un fichier a changé.
 
-**Une conséquence pour la mise en ligne.** Les fichiers des exercices sont servis par le conteneur,
-ceux du jeu par le dossier `dist/`. Quand `olympiade/client/` ou `commun/` change, il faut, comme
-aujourd'hui, reconstruire le conteneur **et** recompiler le jeu. Tant que les deux ne sont pas faits,
-les empreintes ne correspondent pas : la nouvelle copie ne s'installe pas, et l'appareil garde
-l'ancienne, entière. C'est voulu.
+**Une conséquence pour la mise en ligne. Précisé à la relecture de H1 (15/12) : la version d'avant
+de ce paragraphe se trompait.** Les fichiers des exercices sont servis par le conteneur, ceux du jeu
+par le dossier `dist/`, mais **leur liste et leurs empreintes sont dans `dist/sw.js`**, que seul le
+build du jeu refait. Aujourd'hui, quand seule l'appli change, on reconstruit le conteneur sans
+recompiler le jeu : avec la route A, ce n'est plus possible. Sans le build du jeu, `sw.js` ne change
+pas, le navigateur ne voit aucune nouvelle version, et les appareils rattachés gardent l'ancienne page
+des exercices et ses modules, **en ligne comme hors ligne, sans limite** ; un appareil nouveau ne
+finit jamais sa préparation (les empreintes ne correspondent plus). D'où la règle :
+- **quand `olympiade/client/` ou `commun/` change, on fait les deux, dans cet ordre** : le build du
+  jeu (`npm run build` dans `jeu-physique/`), puis le conteneur (`sudo docker compose up --build -d`
+  dans `olympiade/`) ;
+- **le serveur vérifie l'accord à son démarrage** (`olympiade/outils/copie-du-jeu.js`) : il compare
+  les empreintes de `dist/sw.js` aux fichiers qu'il sert, et écrit dans son journal « Copie hors
+  ligne : le jeu et l'appli s'accordent (43 fichiers de l'appli). », ou bien « COPIE HORS LIGNE EN
+  RETARD… » avec les fichiers en écart. Après une mise en ligne, on lit cette ligne
+  (`sudo docker compose logs` dans `olympiade/`).
+
+Entre les deux étapes, l'écart est sans danger : les appareils gardent leur copie entière, et la
+nouvelle s'installe une fois les deux faites.
 
 ### 5.3 Ce que répond le service worker
 
@@ -185,6 +202,27 @@ il laisse faire le navigateur, comme s'il n'existait pas.
 La dernière ligne est une règle de sécurité, vérifiée par un essai : la copie ne contient jamais une
 réponse de l'API, la page du parent, l'aperçu ni la connexion.
 
+**Précisé pendant H1 (15/12).** Deux règles s'ajoutent pour les pages :
+- **une page reçue du réseau, différente de celle de la copie**, est remplacée par celle de la copie.
+  C'est qu'une nouvelle version est en ligne, pas encore installée ici. Les fichiers de la page des
+  exercices ont des adresses fixes (`/js/interface.js`) : une page neuve avec des modules anciens de
+  la copie se mélangerait. La session a quand même été vérifiée par le serveur (D3), et la nouvelle
+  version s'ouvre au lancement suivant (D4) ;
+- **une erreur du serveur** (500 et plus : ce que rend le relais quand l'appli redémarre) vaut une
+  absence de réseau : l'enfant a la copie, pas une page d'erreur.
+
+**Précisé à la relecture de H1 (15/12).** Trois règles encore :
+- **un fichier de la liste ouvert comme une page** (`/jeu-physique/index.html`,
+  `/jeu-physique/imprimer-les-cartes.html`) suit la règle des pages : le réseau d'abord. En ligne,
+  sans session, il mène donc à la connexion (D3) ; avant, il s'ouvrait depuis la copie ;
+- **les fichiers de la liste ne sont servis par la copie qu'aux pages de jeu** : le jeu
+  (`/jeu-physique/…`) et la page des exercices (`/exercices`). La page du parent, la connexion,
+  l'aperçu et `/exercices/` (avec la barre finale), qui viennent du réseau, chargent aussi
+  `/style.css`, `/js/…` ou `/commun/…` : ils les reçoivent du réseau, sinon une page neuve tournerait
+  avec des modules anciens. Une demande dont la page est inconnue (fermée entre-temps) reçoit la
+  copie ;
+- **un corps de page coupé en route** (ou qui tarde plus de 4 secondes) : la page de la copie.
+
 ### 5.4 Préparer et mettre à jour
 
 - **Préparer** : le service worker télécharge tous les fichiers de la liste dans une copie neuve. Il
@@ -197,6 +235,19 @@ réponse de l'API, la page du parent, l'aperçu ni la connexion.
   l'ancienne, qui est effacée.
 - **Session éteinte** : la vérification de `sw.js` est alors renvoyée vers la connexion, et le
   navigateur la refuse. L'appareil garde sa version et se met à jour à la connexion suivante.
+
+**Précisé à la relecture de H1 (15/12).** Une copie installée peut disparaître sans que le navigateur
+réinstalle quoi que ce soit : « Ce n'est pas mon appareil » puis « C'est mon appareil » dans la même
+page (le navigateur reprend alors l'inscription qui se défaisait), ou une version qui se met en service
+pendant qu'une plus neuve se prépare (elle effaçait la copie en cours). Dans les deux cas, le jeu
+disait « Prêt » sur une copie vide. Donc :
+- **la page demande au service worker en service si sa copie est complète** (le message
+  « état ? ») ; il compte ses fichiers, répond « prête » ou « incomplète », et **refait aussitôt une
+  copie incomplète**, en ne téléchargeant que ce qui manque ;
+- **une version qui se met en service n'efface pas les autres copies pendant qu'une autre version
+  s'installe ou attend** : la suivante fera le ménage en se mettant en service ;
+- une préparation reprise d'une copie plus ancienne **recalcule l'empreinte** de chaque fichier repris :
+  un script de la page pourrait réécrire une entrée de la copie, en-tête compris.
 
 ### 5.5 Les deux ajouts au serveur
 
@@ -220,8 +271,10 @@ En bas de la liste du jeu, sous la phrase du dépôt :
 |---|---|
 | appareil non rattaché | rien |
 | préparation | « Préparation pour jouer sans réseau : 40 %. » |
-| prêt | « Prêt à jouer sans réseau. » (+ « Installer le jeu sur cet appareil » si possible) |
-| échec (stockage plein, refus) | « Cet appareil n'a pas pu garder le jeu pour jouer sans réseau. » |
+| prêt (**précisé à la relecture de H1** : sur la seule réponse du service worker, qui a compté sa copie, § 5.4) | « Prêt à jouer sans réseau. » (+ « Installer le jeu sur cet appareil » si possible) |
+| échec, mémoire pleine | « Cet appareil n'a pas pu garder le jeu pour jouer sans réseau : sa mémoire est pleine. » |
+| échec, session éteinte pendant la préparation | « La préparation pour jouer sans réseau reprendra à ta prochaine connexion. » |
+| échec, autre (réseau coupé, version du serveur différente) | « La préparation pour jouer sans réseau s'est arrêtée : elle reprendra à ta prochaine visite. » |
 | nouvelle version prête | sur la carte : « Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement. » |
 | toujours | « Version du jeu : 15/12, 54552c7 » |
 
@@ -276,8 +329,27 @@ séance », la progression des exercices.
 
 Un service worker défaillant peut bloquer un appareil sur une version cassée, et celui-ci couvre
 tout le site. Un `sw.js` d'arrêt est prêt dès la première tranche : mis en ligne à la place de
-l'autre, il efface la copie, se désinscrit et recharge la page. Le site redevient ce qu'il est
-aujourd'hui. On l'essaie au banc avant la première mise en ligne.
+l'autre (`npm run hors-ligne:arret`, après le build), il efface la copie et se désinscrit. **Révisé
+pendant H1 (15/12) : il ne recharge pas la page.** Elle réinscrirait le service worker du site à chaque
+chargement, et il la rechargerait sans fin. La page suivante vient du réseau : le site redevient ce
+qu'il est aujourd'hui. Essayé au banc le 15/12.
+
+**Précisé à la relecture de H1 (15/12).** Une page rattachée réinscrit `./sw.js` à chaque chargement :
+le service worker d'arrêt revient donc, actif, sans copie, et le jeu disait « Prêt ». Il répond
+maintenant « arrêt » à la question « état ? » (le jeu ne dit rien), et nettoie de nouveau. Il
+n'intervient sur aucune requête : tout va au réseau.
+
+**Le retour arrière.** Une fois H1 en ligne, chaque appareil rattaché vérifie `/jeu-physique/sw.js`
+à chaque visite, avec la portée « / ». Revenir à une version d'avant la route A en remettant un ancien
+`dist/` (sans `sw.js`) ou un ancien conteneur (sans l'en-tête `Service-Worker-Allowed`) fait échouer
+cette vérification : les appareils **restent sur leur copie, sans limite**, et le service worker
+d'arrêt ne peut plus les atteindre. La procédure est donc :
+1. d'abord le service worker d'arrêt, avec le conteneur actuel : `npm run hors-ligne:arret` dans
+   `jeu-physique/` ;
+2. puis l'ancienne version, mais **en gardant `dist/sw.js` (celui d'arrêt) et l'en-tête du serveur**
+   tant que des appareils rattachés peuvent revenir : l'ancien jeu se recompile, on y recopie
+   `jeu-physique/hors-ligne/sw-arret.js` sous `dist/sw.js`, et l'ancien conteneur reçoit la ligne de
+   `serveur.js` qui pose l'en-tête (ou l'on garde le conteneur actuel).
 
 ### 5.12 Dans l'APK et en développement
 
@@ -333,8 +405,12 @@ aucun service worker. L'APK reste comme elle est.
 | H3 | rien ne se perd : « Ma séance » sans réseau (§ 5.7), la page des exercices (§ 5.8), « Me connecter », les sorties, le dépôt relancé à `online`, la nouvelle version annoncée ; banc (étapes 3 et 5) | oui |
 | H4 | l'essai sur le téléphone de Jérôme, puis la mise en ligne finale | — |
 
-**Entre H1 et H3**, une limite à connaître : une séance de « Ma séance » ouverte sans réseau ne garde
-pas ses réponses (c'est le cas d'aujourd'hui). H3 la règle. Si Jérôme préfère, H3 passe avant H2.
+**Entre H1 et H3**, deux limites à connaître : une séance de « Ma séance » ouverte sans réseau ne garde
+pas ses réponses (c'est le cas d'aujourd'hui) ; et, trouvé au banc de H1, la page des exercices ouverte
+sans réseau sur un appareil où elle n'a encore vu aucun compte se met au nom « inconnu », et ce qui s'y
+fait n'est envoyé à personne (§ 5.8, troisième point). H3 les règle. Si Jérôme préfère, H3 passe avant
+H2. **Recommandé après H1 : ne pas mettre H1 en ligne seule ; H3 ensuite, et les deux en ligne
+ensemble.**
 
 Chaque tranche est essayée au banc, puis montrée à Jérôme par le tunnel avant toute mise en ligne.
 

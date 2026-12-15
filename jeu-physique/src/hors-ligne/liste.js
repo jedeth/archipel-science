@@ -71,13 +71,15 @@ export function dresserLaListe({ jeu = [], appli = [], commun = [] }) {
   for (const fichier of jeu.map(verifier)) {
     if (fichier.chemin !== "sw.js") liste.push({ chemin: "/jeu-physique/" + fichier.chemin, empreinte: fichier.empreinte });
   }
-  for (const fichier of appli.map(verifier)) {
-    const adresse = adresseDansLAppli(fichier.chemin);
-    if (adresse !== null) liste.push({ chemin: adresse, empreinte: fichier.empreinte });
+  // Dans l'appli et les modules communs, on ne vérifie que ce qui entre dans la copie : un
+  // fichier de passage (.DS_Store, une sauvegarde d'éditeur) ne fait pas échouer le build.
+  for (const fichier of appli) {
+    const adresse = typeof fichier.chemin === "string" ? adresseDansLAppli(fichier.chemin) : null;
+    if (adresse !== null) liste.push({ chemin: adresse, empreinte: verifier(fichier).empreinte });
   }
-  for (const fichier of commun.map(verifier)) {
-    const adresse = adresseDansCommun(fichier.chemin);
-    if (adresse !== null) liste.push({ chemin: adresse, empreinte: fichier.empreinte });
+  for (const fichier of commun) {
+    const adresse = typeof fichier.chemin === "string" ? adresseDansCommun(fichier.chemin) : null;
+    if (adresse !== null) liste.push({ chemin: adresse, empreinte: verifier(fichier).empreinte });
   }
   // Ceinture et bretelles : la règle des adresses interdites est vérifiée ici aussi.
   const interdite = liste.find(({ chemin }) => ADRESSES_INTERDITES.some((debut) => chemin.startsWith(debut)));

@@ -35,6 +35,7 @@ class FausseCopie {
     const e = this.entrees.get(cleDe(cle));
     return e ? new Response(e.octets, { status: e.statut, headers: e.entetes }) : undefined;
   }
+  async keys() { return [...this.entrees.keys()].map((cle) => ({ url: ORIGINE + cle })); }
 }
 
 class FauxCaches {
@@ -61,6 +62,7 @@ function fauxServeur() {
     demandes: [],
     pendre: false,
     erreurs: new Map(),
+    coupes: new Set(), // des pages dont le corps se coupe en route
     async fetch(requete, options = {}) {
       const cle = cleDe(requete);
       s.demandes.push({ cle, methode: requete.method ?? options.method ?? "GET", options });
@@ -71,6 +73,10 @@ function fauxServeur() {
         // Ce que le navigateur rend pour une redirection quand on la lui demande « manual ».
         return { type: "opaqueredirect", status: 0, ok: false, headers: new Headers(), redirige: s.redirections.get(cle),
           arrayBuffer: async () => new ArrayBuffer(0), clone() { return this; } };
+      }
+      if (s.coupes.has(cle)) {
+        const coupe = { status: 200, ok: true, type: "basic", headers: new Headers(), arrayBuffer: () => Promise.reject(new TypeError("corps coupé")) };
+        return { ...coupe, clone: () => coupe };
       }
       const texte = s.fichiers.get(cle.split("?")[0]);
       if (texte === undefined) return new Response("introuvable", { status: 404 });
@@ -91,11 +97,13 @@ function lancer(texte, { caches = new FauxCaches(), serveur = fauxServeur() } = 
   const ecouteurs = {};
   const canal = fauxCanal();
   const etat = { reclame: 0, desinscrit: 0, sauteLAttente: 0 };
+  // Les pages ouvertes : leur identifiant → { url }.
+  const clientsConnus = new Map();
   const self = {
     location: new URL(ORIGINE + "/jeu-physique/sw.js"),
     addEventListener: (type, f) => { ecouteurs[type] = f; },
-    clients: { claim: async () => { etat.reclame += 1; } },
-    registration: { unregister: async () => { etat.desinscrit += 1; return true; } },
+    clients: { claim: async () => { etat.reclame += 1; }, get: async (id) => clientsConnus.get(id) },
+    registration: { installing: null, waiting: null, unregister: async () => { etat.desinscrit += 1; return true; } },
     skipWaiting: async () => { etat.sauteLAttente += 1; },
   };
   const ResponseIci = class extends Response {
@@ -109,13 +117,22 @@ function lancer(texte, { caches = new FauxCaches(), serveur = fauxServeur() } = 
     ecouteurs[type]({ ...evenement, waitUntil: (p) => { promesse = p; } });
     return promesse;
   };
-  // Une requête : { url, method, mode }. Renvoie la réponse du service worker, ou « passe ».
-  const requete = async (chemin, { method = "GET", mode = "cors" } = {}) => {
+  // Une requête : { url, method, mode }, et la page qui la fait (clientId). Renvoie la réponse du
+  // service worker, ou « passe ».
+  const requete = async (chemin, { method = "GET", mode = "cors", clientId = "" } = {}) => {
     let reponse = "passe";
-    ecouteurs.fetch({ request: { url: ORIGINE + chemin, method, mode, headers: new Headers() }, respondWith: (p) => { reponse = p; } });
+    ecouteurs.fetch({ request: { url: ORIGINE + chemin, method, mode, headers: new Headers() }, clientId, respondWith: (p) => { reponse = p; } });
     return reponse === "passe" ? reponse : await reponse;
   };
-  return { ecouteurs, caches, serveur, canal, etat, installer: () => attendre("install", {}), activer: () => attendre("activate", {}), requete };
+  // Un message de la page, avec un port pour la réponse. Renvoie les réponses, une fois tout fini.
+  const message = async (data) => {
+    const reponses = [];
+    let promesse = Promise.resolve();
+    ecouteurs.message?.({ data, ports: [{ postMessage: (m) => reponses.push(m) }], waitUntil: (p) => { promesse = p; } });
+    await promesse;
+    return reponses;
+  };
+  return { ecouteurs, caches, serveur, canal, etat, clientsConnus, registration: self.registration, installer: () => attendre("install", {}), activer: () => attendre("activate", {}), requete, message };
 }
 
 // ---- Une version du site, et son sw.js ---------------------------------------------------------
@@ -356,6 +373,138 @@ describe("les requêtes (fetch)", () => {
   });
 });
 
+describe("la relecture de H1 : la copie se vérifie, et se refait si elle manque", () => {
+  async function enService() {
+    const { texte, nom } = swDe(FICHIERS);
+    const sw = lancer(texte, { serveur: siteAvec(FICHIERS) });
+    await sw.installer();
+    await sw.activer();
+    sw.serveur.demandes.length = 0;
+    return { sw, nom };
+  }
+
+  it("« état ? » : une copie complète répond « prete »", async () => {
+    const { sw } = await enService();
+    expect(await sw.message({ sorte: "etat?" })).toEqual([expect.objectContaining({ sorte: "prete" })]);
+    expect(sw.serveur.demandes).toEqual([]);
+  });
+
+  it("« état ? » : une copie effacée (« Ce n'est pas mon appareil » puis « C'est mon appareil ») répond « incomplete » et se refait", async () => {
+    const { sw, nom } = await enService();
+    await sw.caches.delete(nom);
+    expect(await sw.message({ sorte: "etat?" })).toEqual([expect.objectContaining({ sorte: "incomplete" })]);
+    expect(sw.caches.copies.get(nom).entrees.size).toBe(5);
+    expect(sw.canal.messages.at(-1)).toMatchObject({ sorte: "prete" });
+    expect(await sw.message({ sorte: "etat?" })).toEqual([expect.objectContaining({ sorte: "prete" })]);
+  });
+
+  it("« état ? » : une copie à moitié vide se complète", async () => {
+    const { sw, nom } = await enService();
+    sw.caches.copies.get(nom).entrees.delete("/js/interface.js");
+    expect(await sw.message({ sorte: "etat?" })).toEqual([expect.objectContaining({ sorte: "incomplete" })]);
+    expect(sw.serveur.demandes.map((d) => d.cle)).toEqual(["/js/interface.js"]);
+  });
+
+  it("deux « état ? » à la fois : une seule préparation", async () => {
+    const { sw, nom } = await enService();
+    await sw.caches.delete(nom);
+    await Promise.all([sw.message({ sorte: "etat?" }), sw.message({ sorte: "etat?" })]);
+    expect(sw.serveur.demandes.length).toBe(5);
+  });
+
+  it("un autre message est ignoré", async () => {
+    const { sw } = await enService();
+    expect(await sw.message({ sorte: "autre" })).toEqual([]);
+    expect(await sw.message(null)).toEqual([]);
+  });
+
+  it("la mise en service n'efface pas les autres copies pendant qu'une autre version s'installe ou attend", async () => {
+    const { texte, nom } = swDe(FICHIERS);
+    const caches = new FauxCaches();
+    await caches.open("archipel-copie-suivante");
+    const sw = lancer(texte, { caches, serveur: siteAvec(FICHIERS) });
+    await sw.installer();
+    sw.registration.installing = { state: "installing" };
+    await sw.activer();
+    expect((await caches.keys()).sort()).toEqual(["archipel-copie-suivante", nom].sort());
+    sw.registration.installing = null;
+    sw.registration.waiting = { state: "installed" };
+    await sw.activer();
+    expect((await caches.keys()).sort()).toEqual(["archipel-copie-suivante", nom].sort());
+    sw.registration.waiting = null;
+    await sw.activer();
+    expect(await caches.keys()).toEqual([nom]);
+  });
+
+  it("une reprise recalcule l'empreinte : une entrée retouchée dans l'ancienne copie est retéléchargée", async () => {
+    const v1 = swDe(FICHIERS);
+    const caches = new FauxCaches();
+    const serveur = siteAvec(FICHIERS);
+    await lancer(v1.texte, { caches, serveur }).installer();
+    // Un script de la page réécrit une entrée de la copie, en gardant son en-tête d'empreinte.
+    const entree = caches.copies.get(v1.nom).entrees.get("/js/interface.js");
+    entree.octets = new TextEncoder().encode("alert('retouché')");
+    const FICHIERS_V2 = { ...FICHIERS, "/jeu-physique/index.html": "<html>le jeu v2</html>" };
+    serveur.fichiers.set("/jeu-physique/index.html", FICHIERS_V2["/jeu-physique/index.html"]);
+    serveur.demandes.length = 0;
+    const v2 = swDe(FICHIERS_V2);
+    await lancer(v2.texte, { caches, serveur }).installer();
+    expect(serveur.demandes.map((d) => d.cle).sort()).toEqual(["/jeu-physique/index.html", "/js/interface.js"]);
+    expect(await texteDe(await caches.copies.get(v2.nom).match("/js/interface.js"))).toBe("export const v = 1;");
+  });
+});
+
+describe("la relecture de H1 : la copie ne sert que les pages de jeu, et en ligne la session décide", () => {
+  let sw;
+  beforeEach(async () => {
+    const { texte } = swDe(FICHIERS);
+    sw = lancer(texte, { serveur: siteAvec(FICHIERS) });
+    await sw.installer();
+    await sw.activer();
+    sw.serveur.fichiers.set("/js/interface.js", "export const v = 2; // le serveur est plus neuf");
+    sw.serveur.demandes.length = 0;
+    sw.clientsConnus.set("jeu", { url: ORIGINE + "/jeu-physique/?retour=/exercices" });
+    sw.clientsConnus.set("exercices", { url: ORIGINE + "/exercices?geste=DIST" });
+    sw.clientsConnus.set("parent", { url: ORIGINE + "/parent" });
+    sw.clientsConnus.set("connexion", { url: ORIGINE + "/connexion" });
+    sw.clientsConnus.set("barre", { url: ORIGINE + "/exercices/" });
+  });
+
+  it("un fichier demandé par le jeu ou la page des exercices vient de la copie", async () => {
+    expect(await texteDe(await sw.requete("/js/interface.js", { clientId: "exercices" }))).toBe("export const v = 1;");
+    expect(await texteDe(await sw.requete("/js/interface.js", { clientId: "jeu" }))).toBe("export const v = 1;");
+    expect(sw.serveur.demandes).toEqual([]);
+  });
+
+  it("un fichier demandé par la page du parent, la connexion ou /exercices/ vient du réseau, comme sa page", async () => {
+    for (const clientId of ["parent", "connexion", "barre"]) {
+      expect(await texteDe(await sw.requete("/js/interface.js", { clientId })), clientId).toBe("export const v = 2; // le serveur est plus neuf");
+    }
+  });
+
+  it("sans page connue (pas d'identifiant, page fermée), la copie", async () => {
+    expect(await texteDe(await sw.requete("/js/interface.js"))).toBe("export const v = 1;");
+    expect(await texteDe(await sw.requete("/js/interface.js", { clientId: "fermee" }))).toBe("export const v = 1;");
+  });
+
+  it("une page de la copie ouverte directement, en ligne, sans session : la connexion (D3)", async () => {
+    sw.serveur.redirections.set("/jeu-physique/index.html", "/connexion");
+    sw.serveur.redirections.set("/jeu-physique/assets/jeu-A1.js", "/connexion");
+    expect((await sw.requete("/jeu-physique/index.html", { mode: "navigate" })).type).toBe("opaqueredirect");
+    expect((await sw.requete("/jeu-physique/assets/jeu-A1.js", { mode: "navigate" })).type).toBe("opaqueredirect");
+  });
+
+  it("une page de la copie ouverte directement, sans réseau : la copie", async () => {
+    sw.serveur.reseau = false;
+    expect(await texteDe(await sw.requete("/jeu-physique/index.html", { mode: "navigate" }))).toBe("<html>le jeu v1</html>");
+  });
+
+  it("une page dont le corps se coupe en route : celle de la copie", async () => {
+    sw.serveur.coupes.add("/exercices");
+    expect(await texteDe(await sw.requete("/exercices", { mode: "navigate" }))).toBe("<html>exercices v1</html>");
+  });
+});
+
 describe("le service worker d'arrêt", () => {
   it("prend la main sans attendre, efface les copies, se désinscrit, et n'intervient sur rien", async () => {
     const caches = new FauxCaches();
@@ -368,6 +517,17 @@ describe("le service worker d'arrêt", () => {
     expect(await caches.keys()).toEqual(["autre-chose"]);
     expect(sw.etat.desinscrit).toBe(1);
     expect(sw.ecouteurs.fetch).toBeUndefined();
+  });
+
+  it("à « état ? », répond « arret », efface de nouveau et se désinscrit de nouveau (la page l'a réinscrit)", async () => {
+    const caches = new FauxCaches();
+    const sw = lancer(ARRET, { caches });
+    await sw.installer();
+    await sw.activer();
+    await caches.open("archipel-copie-revenue");
+    expect(await sw.message({ sorte: "etat?" })).toEqual([{ sorte: "arret" }]);
+    expect(await caches.keys()).toEqual([]);
+    expect(sw.etat.desinscrit).toBe(2);
   });
 });
 

@@ -53,8 +53,14 @@ def connecter(ctx, qui, mdp):
     code = p.request.post(ICI + f"/api/parent/codes/{qui}").json()["code"]
     p.close()
     r = ctx.request.post(ICI + "/api/connexion", data={"identifiant": qui, "motDePasse": mdp}).json()
-    assert r.get("secondFacteur") == "code", r
+    if r.get("secondFacteur") != "code":
+        return  # un appareil déjà connu : la session est ouverte
     r = ctx.request.post(ICI + "/api/connexion/second-facteur", data={"code": code})
+    assert r.ok, r.text()
+
+def connecter_le_parent(ctx):
+    """Le parent se connecte dans le même navigateur (même service worker, même copie)."""
+    r = ctx.request.post(ICI + "/api/connexion", data={"identifiant": "parent", "motDePasse": "papa1234"})
     assert r.ok, r.text()
 
 def etat_sw(pg):
@@ -191,10 +197,43 @@ try:
         ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
         pg.wait_for_timeout(3000)
         e = etat_sw(pg)
-        note(not e["controle"] and e["copies"] == [], f"la page vient du réseau, sans copie : {e}")
+        note(e["copies"] == [], f"une page neuve : toujours aucune copie : {e}")
+        pg.wait_for_timeout(4000)
+        note("Prêt à jouer" not in texte(pg) and "Préparation" not in texte(pg), "et le jeu ne dit ni « Prêt » ni « Préparation » (relecture, point 4)")
         fabriquer()
         ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
         note(attendre_texte(pg, "Prêt à jouer sans réseau."), "le service worker normal remis : la copie se refait")
+
+        print("R1. « Ce n'est pas mon appareil » puis « C'est mon appareil », dans la même page (relecture, point 1)")
+        pg.get_by_text("Ce n'est pas mon appareil").click()
+        pg.get_by_text("C'est mon appareil", exact=True).click()
+        pg.wait_for_timeout(1500)
+        note(attendre_texte(pg, "Prêt à jouer sans réseau."), "le jeu redit « Prêt à jouer sans réseau. »")
+        e = etat_sw(pg)
+        note(e["active"] and len(e["copies"]) == 1 and e["fichiers"] == 254, f"et la copie est bien là, complète : {e}")
+
+        print("R5. Les pages qui ne sont pas de jeu reçoivent leurs fichiers du réseau (relecture, point 5)")
+        pg.evaluate("""async () => {
+          const nom = (await caches.keys()).find((n) => n.startsWith('archipel-copie-'));
+          const copie = await caches.open(nom);
+          const gardee = await copie.match('/style.css');
+          const texte = (await gardee.text()) + '\\nbody { --marque-de-la-copie: oui; }';
+          await copie.put('/style.css', new Response(texte, { headers: gardee.headers }));
+        }""")
+        marque = "() => getComputedStyle(document.body).getPropertyValue('--marque-de-la-copie').trim()"
+        ouvrir(pg, "/exercices", 2500)
+        note(pg.evaluate(marque) == "oui", "la page des exercices reçoit /style.css de la copie")
+        connecter_le_parent(ctx)
+        ouvrir(pg, "/parent", 2500)
+        note(pg.url.endswith("/parent") and pg.evaluate(marque) == "", "la page du parent reçoit /style.css du réseau : " + pg.url)
+        ctx.request.post(ICI + "/api/deconnexion")
+        print("R7. En ligne, sans session : une page de la copie ouverte directement mène à la connexion (relecture, point 7)")
+        for adresse in ["/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/?retour=/exercices", "/exercices"]:
+            ouvrir(pg, adresse, 1000)
+            note(pg.url.endswith("/connexion"), f"{adresse} sans session → {pg.url}")
+        connecter(ctx, "zoe", "zoe12345")
+        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        attendre_texte(pg, "Prêt à jouer sans réseau.", 20)
 
         print("D2. « Ce n'est pas mon appareil »")
         pg.get_by_text("Ce n'est pas mon appareil").click()

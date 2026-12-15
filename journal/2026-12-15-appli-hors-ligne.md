@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme ; sa conception proposée le 15/12 : D2 à D6 validées, D1 révisée par Jérôme (tout ce qui se joue), la révision à valider (rien n'est codé)
+**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône montrée en essai, à choisir
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -131,3 +131,41 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
   propriétaire de l'appareil (aujourd'hui, en mémoire seulement), et la page des exercices retient
   sa classe et affiche un bandeau au lieu de partir vers la connexion au milieu d'un exercice.
   Reste à valider : cette révision ; et qui dessine l'icône.
+- **Le 15/12, Jérôme valide la conception révisée et lance H1** : « je valide, fais l'icône en SVG et
+  lance H1 ; inspire-toi de l'île de Númenor ; montre-moi d'abord un test SVG ».
+  - **L'icône** : un essai montré sur une page privée (claude.ai), deux variantes. A : une île en
+    étoile à cinq promontoires autour d'un mont enneigé, sur la mer du jeu. B : la même, avec une
+    étoile qui guide vers l'île. L'idée vient de Númenor, mais le dessin est original. Rangé dans
+    `/home/molina/brouillons-gardes/icone-archipel-2026-12-15/`. **À choisir par Jérôme** ; elle entre
+    avec H2.
+  - **H1 réalisée** (branche `hors-ligne-h1`, au-dessus d'`apres-le-15-12` ; plan et registre dans
+    `olympiade/docs/superpowers/plans/2026-12-15-route-a-h1-*.md`). La copie compte 254 fichiers (le
+    jeu, la page des exercices, les modules communs). Les essais : 3 954 dans le jeu (66 neufs), 775
+    dans l'appli ; 14 mutants tués ; le banc `jeu-physique/essais/jouer_hors_ligne.py` (vrai serveur,
+    Chromium) passe à 27 sur 27. Le serveur arrêté, le jeu, l'accueil, la page des exercices et une
+    étape des parenthèses s'ouvrent ; une porte d'épisode jouée sans réseau arrive dans le journal de
+    l'élève quand le serveur revient ; la connexion, la page du parent et l'API ne sont jamais servies
+    depuis la copie.
+  - **Précisé pendant H1** : une page en ligne plus neuve que la copie est remplacée par celle de la
+    copie (sinon page neuve et modules anciens se mélangent ; D4) ; une panne du serveur vaut une
+    absence de réseau ; le service worker d'arrêt ne recharge pas les pages (sinon elles le
+    réinscriraient sans fin).
+  - **Trouvé au banc** : la page des exercices ouverte sans réseau sur un appareil où elle n'a encore
+    vu aucun compte se met au nom « inconnu », et ce qui s'y fait n'est envoyé à personne. C'est le
+    troisième point du § 5.8, prévu en H3. Avec « Ma séance » ouverte sans réseau (réponses en mémoire
+    seulement), ce sont les deux limites entre H1 et H3. **Recommandé par Claude Code : ne pas mettre
+    H1 en ligne seule ; H3 ensuite, et les deux en ligne ensemble.** — À décider par Jérôme.
+  - **La relecture de H1** (le 15/12, un relecteur neuf qui a rejoué ses doutes dans Chromium) a trouvé
+    sept défauts que ni les essais ni le banc ne voyaient, tous corrigés le même jour (le détail est
+    dans le registre, section « La relecture »). Les trois plus graves avaient une seule cause : le jeu
+    disait « Prêt à jouer sans réseau » sur la foi de l'inscription du service worker, jamais de la
+    copie ; détacher puis rattacher l'appareil dans la même page, une version qui se met en service
+    pendant qu'une autre se prépare, ou le service worker d'arrêt réinscrit, laissaient une copie
+    vide avec « Prêt » affiché. **Décidé (correction, pas un choix de Jérôme)** : la page demande au
+    service worker si sa copie est complète, et il refait ce qui manque. Les autres : la page du parent
+    recevait des modules de la copie (deux versions mêlées) ; deux pages du jeu s'ouvraient en ligne
+    sans session (contraire à D3) ; et **la mise en ligne change** : quand l'appli change, il faut
+    aussi le build du jeu (sinon les appareils restent sur l'ancienne page des exercices, sans limite) ;
+    le serveur vérifie l'accord à son démarrage. Le retour arrière vers une version d'avant la route A
+    passe d'abord par le service worker d'arrêt (conception § 5.11). Après les corrections : 3 973
+    essais dans le jeu, 780 dans l'appli, 16 mutants de plus tués, banc 36 sur 36.

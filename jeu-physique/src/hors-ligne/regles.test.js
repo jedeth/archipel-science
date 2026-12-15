@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADRESSES_INTERDITES } from "./liste.js";
 import {
-  ACCUEIL_DU_JEU, INTERDITES, doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, quoiFaire, raisonDeLEchec,
+  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, quoiFaire, raisonDeLEchec,
 } from "./regles.js";
 
 const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
@@ -70,14 +70,15 @@ describe("quoiFaire : les pages", () => {
     expect(nav("/", "?geste=DIST&retour=x")).toEqual({ sorte: "page", cle: null, renvoi: "/exercices?geste=DIST&retour=x" });
   });
 
-  it("une navigation vers un fichier de la liste : le fichier", () => {
-    expect(nav("/jeu-physique/assets/jeu-A1.js")).toEqual({ sorte: "fichier", cle: "/jeu-physique/assets/jeu-A1.js" });
+  it("une navigation vers un fichier de la liste : le réseau d'abord, comme une page (en ligne, sans session, la connexion)", () => {
+    expect(nav("/jeu-physique/assets/jeu-A1.js")).toEqual({ sorte: "page", cle: "/jeu-physique/assets/jeu-A1.js", renvoi: null });
+    expect(nav("/jeu-physique/index.html")).toEqual({ sorte: "page", cle: "/jeu-physique/index.html", renvoi: null });
   });
 
-  it("une autre navigation passe (une page inconnue, /index.html)", () => {
+  it("une autre navigation passe (une page inconnue, /index.html, /exercices/ avec sa barre)", () => {
     expect(nav("/index.html")).toEqual({ sorte: "passer" });
-    expect(nav("/jeu-physique/index.html")).toEqual({ sorte: "fichier", cle: "/jeu-physique/index.html" });
     expect(nav("/inconnue")).toEqual({ sorte: "passer" });
+    expect(nav("/exercices/")).toEqual({ sorte: "passer" });
   });
 
   it("l'accueil du jeu est celui du serveur", () => {
@@ -94,6 +95,19 @@ describe("quoiFaire : la question de la page des exercices", () => {
 
   it("un autre HEAD passe", () => {
     expect(req("/js/interface.js", { methode: "HEAD" })).toEqual({ sorte: "passer" });
+  });
+});
+
+describe("estUnePageDeJeu : les pages auxquelles la copie sert ses fichiers", () => {
+  it("le jeu et la page des exercices", () => {
+    for (const chemin of ["/jeu-physique/", "/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/assets/worker-A1.js", "/exercices"]) {
+      expect(estUnePageDeJeu(chemin), chemin).toBe(true);
+    }
+  });
+  it("pas la page du parent, la connexion, l'aperçu, l'accueil, ni /exercices/ avec sa barre", () => {
+    for (const chemin of ["/parent", "/parent.html", "/connexion", "/apercu/come/", "/", "/exercices/", "/exercicesX", "/jeu-physique"]) {
+      expect(estUnePageDeJeu(chemin), chemin).toBe(false);
+    }
   });
 });
 
@@ -123,25 +137,34 @@ describe("doitGarder", () => {
 });
 
 describe("etatDeLaCopie et phraseDeLaCopie", () => {
-  const base = { garder: true, active: false, avance: null, echec: null };
+  const base = { garder: true, pret: false, arret: false, avance: null, echec: null };
   const phrase = (etat) => phraseDeLaCopie(etatDeLaCopie({ ...base, ...etat }));
 
   it("rien à dire sur un appareil qui ne garde pas de copie", () => {
-    expect(etatDeLaCopie({ ...base, garder: false, active: true })).toEqual({ sorte: "aucune" });
+    expect(etatDeLaCopie({ ...base, garder: false, pret: true })).toEqual({ sorte: "aucune" });
     expect(phrase({ garder: false })).toBe(null);
   });
 
+  it("rien à dire quand le service worker d'arrêt est en place : il n'y a pas de copie", () => {
+    expect(phrase({ arret: true })).toBe(null);
+    expect(phrase({ arret: true, pret: true })).toBe(null);
+  });
+
+  it("rien à dire tant qu'aucune nouvelle n'est arrivée (le service worker n'a rien dit, le canal non plus)", () => {
+    expect(phrase({})).toBe(null);
+  });
+
   it("la préparation, en pour cent, arrondie vers le bas", () => {
-    expect(phrase({})).toBe("Préparation pour jouer sans réseau : 0 %.");
+    expect(phrase({ avance: { fait: 0, total: 0 } })).toBe("Préparation pour jouer sans réseau : 0 %.");
     expect(phrase({ avance: { fait: 102, total: 255 } })).toBe("Préparation pour jouer sans réseau : 40 %.");
     expect(phrase({ avance: { fait: 254, total: 255 } })).toBe("Préparation pour jouer sans réseau : 99 %.");
     expect(phrase({ avance: { fait: 0, total: 0 } })).toBe("Préparation pour jouer sans réseau : 0 %.");
   });
 
-  it("prête dès qu'une copie est active, même si une nouvelle se prépare ou a échoué", () => {
-    expect(phrase({ active: true })).toBe("Prêt à jouer sans réseau.");
-    expect(phrase({ active: true, avance: { fait: 3, total: 9 } })).toBe("Prêt à jouer sans réseau.");
-    expect(phrase({ active: true, echec: "reseau" })).toBe("Prêt à jouer sans réseau.");
+  it("prête quand le service worker en service dit sa copie complète, même si une nouvelle se prépare ou a échoué", () => {
+    expect(phrase({ pret: true })).toBe("Prêt à jouer sans réseau.");
+    expect(phrase({ pret: true, avance: { fait: 3, total: 9 } })).toBe("Prêt à jouer sans réseau.");
+    expect(phrase({ pret: true, echec: "reseau" })).toBe("Prêt à jouer sans réseau.");
   });
 
   it("l'échec, selon sa raison", () => {

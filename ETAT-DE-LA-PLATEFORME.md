@@ -110,6 +110,7 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 - Le **jeu** se met à jour par un simple `npm run build` dans le clone. Ce build revient à Jérôme : il le lance avec `!`, ou le demande expressément à Claude (le 09/12 : « mets en ligne ») ; puis Claude compare le sha256 de `dist/index.html` dans le conteneur.
 - **`dist/` doit appartenir à molina.** Une commande lancée avec `!` tourne en root : le build du 07/12 avait laissé `dist/` à root, et le build suivant, lancé en molina, ne pouvait plus le vider (`EACCES`, rien de changé en ligne). Rendu à molina le 09/12 (`chown -R molina:molina dist`). Pour lancer le build avec `!`, depuis `jeu-physique/` : `sudo -u molina env PATH=/home/molina/.nvm/versions/node/v24.12.0/bin:$PATH npm run build`.
 - L'**appli** se met à jour par `sudo docker compose up --build -d` dans `olympiade/`.
+- **Quand la route A sera en ligne** (jouer sans réseau, branche `hors-ligne-h1`) : la liste de la copie et les empreintes des fichiers de l'appli sont dans `dist/sw.js`. Quand `olympiade/client/` ou `commun/` change, il faut donc **le build du jeu, puis le conteneur**, jamais le conteneur seul : sinon les appareils rattachés gardent l'ancienne page des exercices, en ligne comme hors ligne. Le serveur le vérifie à son démarrage ; lire la ligne « Copie hors ligne : le jeu et l'appli s'accordent » dans `sudo docker compose logs`. Le retour arrière vers une version d'avant la route A passe d'abord par le service worker d'arrêt (conception de la route A, § 5.11).
 - Il n'y a **pas d'intégration continue** : les essais ne tournent qu'à la main (`npm test` à la racine).
 
 ---
@@ -185,6 +186,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `essai-3d` | en local seulement (18/11) : modèles moléculaires avec three.js ; pas dans `main` | **garder** : Jérôme la garde « pour plus tard » (15/12) |
 | `apres-le-15-12` | en local seulement, ouverte le 15/12 depuis `54552c7` : ces documents et le journal du 15/12 | part avec la tranche suivante |
+| `hors-ligne-h1` | en local seulement, ouverte le 15/12 au-dessus d'`apres-le-15-12` : la tranche H1 de la route A (jouer sans réseau), avec le journal du 15/12 | à montrer à Jérôme ; en ligne avec H3 (recommandé) |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
@@ -192,7 +194,7 @@ Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44
 
 Le 15/12, sur les demandes de Jérôme, après la fusion des PR #63, #64 et #65 : supprimées sur GitHub et en local `planche-pour-le-parent`, `completer-seconde-4e`, `conferencier`, `testeur-sac` et la branche Dependabot de Capacitor (sa PR #37, fusionnée le 12/12) ; en local seulement `testeur-suite`, `contenu-ajouts-lycee`, `contenu-cartes-4-6`, `contenu-formes`, `contenu-python-robot`, `contenu-sondage-roue`, `contenu-son`, `contenu-tableau`, `ile-maquette`, `etapes-4e-maths`, `etapes-4e-pc`, avec tous leurs dossiers de travail. Un brouillon jamais commité (un premier état du monde de l'atome) est gardé dans `/home/molina/brouillons-gardes/`. Sur GitHub, il ne reste que `main`.
 
-Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/archipel-suite`, recréé le 15/12 pour `apres-le-15-12` (il a servi à `decouverte-semaine-2`, à `testeur-sac`, à `testeur-suite` puis à `conferencier`). Le jeu d'avant la semaine 2 est gardé hors du clone, dans `/home/molina/dist-jeu-avant-semaine-2`, et celui d'avant la PR #62 dans `/home/molina/dist-jeu-avant-pr62` (pour revenir en arrière sans reconstruire). Le dossier du testeur, `/home/molina/testeur-eleve/` (depuis le 13/12, tranche T2), est hors de git exprès : le testeur n'ouvre jamais le dépôt ; il se refait par `npm run testeur -- fin-de-3e /home/molina/testeur-eleve`.
+Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/archipel-suite`, recréé le 15/12 pour `apres-le-15-12`, puis passé à `hors-ligne-h1` le même jour (il a servi à `decouverte-semaine-2`, à `testeur-sac`, à `testeur-suite` puis à `conferencier`). Le jeu d'avant la semaine 2 est gardé hors du clone, dans `/home/molina/dist-jeu-avant-semaine-2`, et celui d'avant la PR #62 dans `/home/molina/dist-jeu-avant-pr62` (pour revenir en arrière sans reconstruire). Le dossier du testeur, `/home/molina/testeur-eleve/` (depuis le 13/12, tranche T2), est hors de git exprès : le testeur n'ouvre jamais le dépôt ; il se refait par `npm run testeur -- fin-de-3e /home/molina/testeur-eleve`.
 
 ---
 
@@ -254,7 +256,7 @@ Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/a
 ## 8. Décisions qui attendent Jérôme
 
 **L'appli hors ligne** (audit du 15/12, `journal/2026-12-15-appli-hors-ligne.md`) :
-- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : D2 à D6 validées le 15/12 (dont l'ouverture hors ligne sans mot de passe, exception à la règle d'une heure), D1 révisée par Jérôme (tout ce qui se joue, exercices compris) ; reste à valider la conception révisée et à dire qui dessine l'icône, puis les tranches H1 à H4 ;
+- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : D2 à D6 validées le 15/12 (dont l'ouverture hors ligne sans mot de passe, exception à la règle d'une heure), D1 révisée par Jérôme (tout ce qui se joue, exercices compris), la révision validée le 15/12 ; **H1 faite le 15/12** (la copie pour jouer sans réseau, sur la branche locale `hors-ligne-h1`, relue et corrigée le même jour, ni poussée ni en ligne ; registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h1-registre-execution.md`) ; à décider : l'icône (deux variantes montrées), H3 avant H2 et H1 en ligne seulement avec H3 (recommandé) ; puis H2 à H4 ;
 - pour l'APK, plus tard : la fabriquer sur GitHub ? une clé de signature fixe ; l'identifiant et le nom définitifs (aujourd'hui `fr.jeuphysique.essaigiac`, « Jeu de physique »).
 
 **Exploitation**, rapide :

@@ -57,12 +57,15 @@ function echec(raison, message) {
   return Object.assign(new Error(message), { raison });
 }
 
-// Un fichier déjà vérifié, dans l'une des copies du site (l'ancienne version, ou une préparation
-// interrompue), avec la même empreinte ; ou null.
+// Un fichier déjà gardé, dans l'une des copies du site (l'ancienne version, ou une préparation
+// interrompue), dont le contenu a bien l'empreinte voulue ; ou null. L'empreinte est RECALCULÉE :
+// un script de la page peut réécrire une entrée de la copie, en-tête compris (relecture de H1).
 async function dejaVerifie(chemin, empreinte, copies) {
   for (const copie of copies) {
     const gardee = await copie.match(chemin);
-    if (gardee && gardee.headers.get(ENTETE) === empreinte) return gardee;
+    if (!gardee || gardee.headers.get(ENTETE) !== empreinte) continue;
+    const octets = await gardee.arrayBuffer();
+    if ((await empreinteDe(octets)) === empreinte) return new Response(octets, { status: 200, headers: gardee.headers });
   }
   return null;
 }
@@ -123,16 +126,58 @@ async function preparer() {
   annoncer({ sorte: "prete" });
 }
 
+// Une seule préparation à la fois : l'installation, et les demandes de la page (« état ? »).
+let enCours = null;
+function preparerUneFois() {
+  if (enCours === null) enCours = preparer().finally(() => { enCours = null; });
+  return enCours;
+}
+
 self.addEventListener("install", (evenement) => {
-  evenement.waitUntil(preparer());
+  evenement.waitUntil(preparerUneFois());
+});
+
+// LA COPIE EST-ELLE COMPLÈTE ? Elle a pu être effacée après l'installation : « Ce n'est pas mon
+// appareil » puis « C'est mon appareil » dans la même page (le navigateur reprend alors
+// l'inscription sans rien réinstaller), une autre version qui l'a effacée, le navigateur qui a
+// manqué de place (relecture de H1, points 1 et 2).
+async function copieComplete() {
+  if (!(await caches.has(NOM))) return false;
+  const copie = await caches.open(NOM);
+  return (await copie.keys()).length >= LISTE.length;
+}
+
+// LA PAGE DEMANDE « état ? » (hors-ligne.svelte.js), avec un port pour la réponse. « Prêt à jouer
+// sans réseau » ne se dit que sur cette réponse. Une copie incomplète se refait aussitôt :
+// l'avancement est annoncé sur le canal, comme à l'installation.
+self.addEventListener("message", (evenement) => {
+  if (evenement.data?.sorte !== "etat?") return;
+  const port = evenement.ports?.[0];
+  evenement.waitUntil((async () => {
+    if (await copieComplete()) {
+      port?.postMessage({ sorte: "prete", version: VERSION });
+      return;
+    }
+    port?.postMessage({ sorte: "incomplete", version: VERSION });
+    try {
+      await preparerUneFois();
+    } catch {
+      // L'échec est annoncé sur le canal (preparer) ; la page le dit.
+    }
+  })());
 });
 
 // LA MISE EN SERVICE : les autres copies sont effacées (l'ancienne version, une préparation
-// abandonnée), puis le service worker prend la main sur les pages déjà ouvertes.
+// abandonnée), puis le service worker prend la main sur les pages déjà ouvertes. Mais pas
+// pendant qu'une autre version s'installe ou attend : ce serait effacer la copie qu'elle remplit
+// (relecture de H1, point 2). La suivante fera le ménage en se mettant en service.
 self.addEventListener("activate", (evenement) => {
   evenement.waitUntil((async () => {
-    for (const nom of await caches.keys()) {
-      if (nom.startsWith(PREFIXE) && nom !== NOM) await caches.delete(nom);
+    const uneAutreArrive = self.registration.installing !== null || self.registration.waiting !== null;
+    if (!uneAutreArrive) {
+      for (const nom of await caches.keys()) {
+        if (nom.startsWith(PREFIXE) && nom !== NOM) await caches.delete(nom);
+      }
     }
     await self.clients.claim();
   })());
@@ -159,8 +204,28 @@ async function duReseau(requete, delai) {
   }
 }
 
-async function servirUnFichier(requete, cle) {
+// Un fichier de la liste. La copie ne le sert qu'aux pages de jeu (le jeu, la page des
+// exercices) : la page du parent, la connexion, ou « /exercices/ », servies par le réseau, le
+// reçoivent du réseau aussi, pour ne pas mêler deux versions (relecture de H1, point 5). Une
+// demande sans page connue (fermée entre-temps) reçoit la copie.
+async function servirUnFichier(evenement, cle) {
+  const requete = evenement.request;
+  const page = evenement.clientId ? await self.clients.get(evenement.clientId) : undefined;
+  if (page && !estUnePageDeJeu(new URL(page.url).pathname)) return fetch(requete);
   return (await deLaCopie(cle)) ?? fetch(requete);
+}
+
+// Une promesse, au plus « delai » millisecondes ; null si elle échoue ou tarde.
+async function auPlus(promesse, delai) {
+  let minuteur;
+  const trop = new Promise((resoudre) => { minuteur = setTimeout(() => resoudre(null), delai); });
+  try {
+    return await Promise.race([promesse, trop]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(minuteur);
+  }
 }
 
 // UNE PAGE DE JEU : le réseau d'abord, pour que le serveur dise si la session vit (D3).
@@ -178,7 +243,9 @@ async function servirUnePage(requete, { cle, renvoi }) {
   // soient d'une même version. La nouvelle s'ouvrira au lancement suivant (D4).
   const gardee = await deLaCopie(cle);
   if (!gardee) return reponse;
-  const octets = await reponse.clone().arrayBuffer();
+  // Le corps peut se couper en route, ou tarder : la page de la copie (relecture de H1).
+  const octets = await auPlus(reponse.clone().arrayBuffer(), DELAI_DE_LA_PAGE_MS);
+  if (octets === null) return gardee;
   return (await empreinteDe(octets)) === EMPREINTES.get(cle) ? reponse : gardee;
 }
 
@@ -195,7 +262,7 @@ self.addEventListener("fetch", (evenement) => {
   const adresse = new URL(requete.url);
   if (adresse.origin !== self.location.origin) return;
   const plan = quoiFaire({ methode: requete.method, mode: requete.mode, chemin: adresse.pathname, recherche: adresse.search }, CHEMINS);
-  if (plan.sorte === "fichier") evenement.respondWith(servirUnFichier(requete, plan.cle));
+  if (plan.sorte === "fichier") evenement.respondWith(servirUnFichier(evenement, plan.cle));
   else if (plan.sorte === "page") evenement.respondWith(servirUnePage(requete, plan));
   else if (plan.sorte === "tete-du-jeu") evenement.respondWith(repondreALaTete(requete));
   // « passer » : rien. Le navigateur fait comme si le service worker n'existait pas.
