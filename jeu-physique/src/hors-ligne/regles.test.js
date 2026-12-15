@@ -1,0 +1,177 @@
+/*
+  LES RÈGLES DE LA COPIE : que faire d'une requête, quelle phrase afficher (route A, tranche H1).
+  Conception : olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md, § 5.3 et § 5.6.
+*/
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { ADRESSES_INTERDITES } from "./liste.js";
+import {
+  ACCUEIL_DU_JEU, INTERDITES, doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, quoiFaire, raisonDeLEchec,
+} from "./regles.js";
+
+const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
+const req = (chemin, { methode = "GET", mode = "cors", recherche = "" } = {}) => quoiFaire({ methode, mode, chemin, recherche }, LISTE);
+const nav = (chemin, recherche = "") => req(chemin, { mode: "navigate", recherche });
+
+describe("quoiFaire : les fichiers", () => {
+  it("sert de la copie un fichier de la liste", () => {
+    expect(req("/jeu-physique/assets/jeu-A1.js")).toEqual({ sorte: "fichier", cle: "/jeu-physique/assets/jeu-A1.js" });
+    expect(req("/js/interface.js")).toEqual({ sorte: "fichier", cle: "/js/interface.js" });
+    expect(req("/commun/journal.js", { mode: "same-origin" })).toEqual({ sorte: "fichier", cle: "/commun/journal.js" });
+  });
+
+  it("laisse passer un fichier hors de la liste, ou demandé avec une question", () => {
+    expect(req("/jeu-physique/assets/jeu-B2.js")).toEqual({ sorte: "passer" });
+    expect(req("/js/interface.js", { recherche: "?v=2" })).toEqual({ sorte: "passer" });
+  });
+
+  it("laisse passer tout ce qui n'est pas une lecture (POST, PUT, DELETE)", () => {
+    for (const methode of ["POST", "PUT", "DELETE"]) expect(req("/js/interface.js", { methode })).toEqual({ sorte: "passer" });
+  });
+});
+
+describe("quoiFaire : la règle de sécurité", () => {
+  it("ne touche jamais l'API, la connexion, la page du parent ni l'aperçu", () => {
+    const adresses = ["/api/compte", "/api/progression", "/api/journal", "/api/devoirs", "/api/parent/eleves",
+      "/connexion", "/parent", "/parent.html", "/apercu/come/", "/apercu/come/api/progression"];
+    const avecTout = new Set([...LISTE, ...adresses]); // même si elles étaient, par erreur, dans la liste
+    for (const chemin of adresses) {
+      for (const mode of ["navigate", "cors", "same-origin", "no-cors"]) {
+        for (const methode of ["GET", "HEAD", "POST", "PUT"]) {
+          expect(quoiFaire({ methode, mode, chemin, recherche: "" }, avecTout), `${methode} ${mode} ${chemin}`).toEqual({ sorte: "passer" });
+        }
+      }
+    }
+  });
+
+  it("a les mêmes adresses interdites que la liste", () => {
+    expect(INTERDITES).toEqual(ADRESSES_INTERDITES);
+  });
+});
+
+describe("quoiFaire : les pages", () => {
+  it("le jeu, ouvert avec son adresse de retour : la page du jeu, gardée", () => {
+    expect(nav("/jeu-physique/", "?retour=/exercices")).toEqual({ sorte: "page", cle: "/jeu-physique/index.html", renvoi: null });
+    expect(nav("/jeu-physique/", "?retour=%2Fexercices&x=1")).toEqual({ sorte: "page", cle: "/jeu-physique/index.html", renvoi: null });
+  });
+
+  it("le jeu sans adresse de retour : sans réseau, renvoyé vers le jeu de l'élève, comme le fait le serveur", () => {
+    expect(nav("/jeu-physique/")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
+    expect(nav("/jeu-physique/", "?x=1")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
+  });
+
+  it("la page des exercices, avec ou sans question (un geste des parenthèses)", () => {
+    expect(nav("/exercices")).toEqual({ sorte: "page", cle: "/exercices", renvoi: null });
+    expect(nav("/exercices", "?geste=DIST&retour=%2Fjeu-physique%2F")).toEqual({ sorte: "page", cle: "/exercices", renvoi: null });
+  });
+
+  it("l'accueil : sans réseau, vers le jeu ; avec une question, vers les exercices, question comprise", () => {
+    expect(nav("/")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
+    expect(nav("/", "?geste=DIST&retour=x")).toEqual({ sorte: "page", cle: null, renvoi: "/exercices?geste=DIST&retour=x" });
+  });
+
+  it("une navigation vers un fichier de la liste : le fichier", () => {
+    expect(nav("/jeu-physique/assets/jeu-A1.js")).toEqual({ sorte: "fichier", cle: "/jeu-physique/assets/jeu-A1.js" });
+  });
+
+  it("une autre navigation passe (une page inconnue, /index.html)", () => {
+    expect(nav("/index.html")).toEqual({ sorte: "passer" });
+    expect(nav("/jeu-physique/index.html")).toEqual({ sorte: "fichier", cle: "/jeu-physique/index.html" });
+    expect(nav("/inconnue")).toEqual({ sorte: "passer" });
+  });
+
+  it("l'accueil du jeu est celui du serveur", () => {
+    const serveur = readFileSync(new URL("../../../olympiade/serveur.js", import.meta.url), "utf8");
+    expect(serveur).toContain(`const ACCUEIL_DU_JEU = '${ACCUEIL_DU_JEU}';`);
+  });
+});
+
+describe("quoiFaire : la question de la page des exercices", () => {
+  it("HEAD /jeu-physique/ : la question « le jeu est-il là ? »", () => {
+    expect(req("/jeu-physique/", { methode: "HEAD" })).toEqual({ sorte: "tete-du-jeu" });
+    expect(req("/jeu-physique/", { methode: "HEAD", recherche: "?retour=/exercices" })).toEqual({ sorte: "tete-du-jeu" });
+  });
+
+  it("un autre HEAD passe", () => {
+    expect(req("/js/interface.js", { methode: "HEAD" })).toEqual({ sorte: "passer" });
+  });
+});
+
+describe("raisonDeLEchec", () => {
+  it("lit la raison d'un échec de la préparation", () => {
+    expect(raisonDeLEchec({ name: "QuotaExceededError" })).toBe("stockage");
+    expect(raisonDeLEchec(Object.assign(new Error("x"), { raison: "session" }))).toBe("session");
+    expect(raisonDeLEchec(Object.assign(new Error("x"), { raison: "empreinte" }))).toBe("empreinte");
+    expect(raisonDeLEchec(new TypeError("Failed to fetch"))).toBe("reseau");
+    expect(raisonDeLEchec(null)).toBe("reseau");
+    expect(raisonDeLEchec(Object.assign(new Error("x"), { raison: "n'importe quoi" }))).toBe("reseau");
+  });
+});
+
+describe("doitGarder", () => {
+  const base = { retour: "/exercices", joueur: "come", developpement: false, possible: true };
+  it("garde la copie sur un appareil rattaché, ouvert par l'appli", () => {
+    expect(doitGarder(base)).toBe(true);
+  });
+  it("ne garde rien sans appli, sans appareil rattaché, en développement, ou si le navigateur ne sait pas", () => {
+    expect(doitGarder({ ...base, retour: null })).toBe(false);
+    expect(doitGarder({ ...base, joueur: null })).toBe(false);
+    expect(doitGarder({ ...base, joueur: "" })).toBe(false);
+    expect(doitGarder({ ...base, developpement: true })).toBe(false);
+    expect(doitGarder({ ...base, possible: false })).toBe(false);
+  });
+});
+
+describe("etatDeLaCopie et phraseDeLaCopie", () => {
+  const base = { garder: true, active: false, avance: null, echec: null };
+  const phrase = (etat) => phraseDeLaCopie(etatDeLaCopie({ ...base, ...etat }));
+
+  it("rien à dire sur un appareil qui ne garde pas de copie", () => {
+    expect(etatDeLaCopie({ ...base, garder: false, active: true })).toEqual({ sorte: "aucune" });
+    expect(phrase({ garder: false })).toBe(null);
+  });
+
+  it("la préparation, en pour cent, arrondie vers le bas", () => {
+    expect(phrase({})).toBe("Préparation pour jouer sans réseau : 0 %.");
+    expect(phrase({ avance: { fait: 102, total: 255 } })).toBe("Préparation pour jouer sans réseau : 40 %.");
+    expect(phrase({ avance: { fait: 254, total: 255 } })).toBe("Préparation pour jouer sans réseau : 99 %.");
+    expect(phrase({ avance: { fait: 0, total: 0 } })).toBe("Préparation pour jouer sans réseau : 0 %.");
+  });
+
+  it("prête dès qu'une copie est active, même si une nouvelle se prépare ou a échoué", () => {
+    expect(phrase({ active: true })).toBe("Prêt à jouer sans réseau.");
+    expect(phrase({ active: true, avance: { fait: 3, total: 9 } })).toBe("Prêt à jouer sans réseau.");
+    expect(phrase({ active: true, echec: "reseau" })).toBe("Prêt à jouer sans réseau.");
+  });
+
+  it("l'échec, selon sa raison", () => {
+    expect(phrase({ echec: "stockage" })).toBe("Cet appareil n'a pas pu garder le jeu pour jouer sans réseau : sa mémoire est pleine.");
+    expect(phrase({ echec: "session" })).toBe("La préparation pour jouer sans réseau reprendra à ta prochaine connexion.");
+    expect(phrase({ echec: "reseau" })).toBe("La préparation pour jouer sans réseau s'est arrêtée : elle reprendra à ta prochaine visite.");
+    expect(phrase({ echec: "empreinte" })).toBe("La préparation pour jouer sans réseau s'est arrêtée : elle reprendra à ta prochaine visite.");
+  });
+
+  it("l'échec l'emporte sur l'avancement qui l'a précédé (la page oublie l'échec quand une préparation reprend)", () => {
+    expect(etatDeLaCopie({ ...base, echec: "reseau", avance: { fait: 1, total: 9 } })).toEqual({ sorte: "echec", raison: "reseau" });
+  });
+});
+
+describe("ligneDeLaVersion", () => {
+  it("dit la date et le commit", () => {
+    expect(ligneDeLaVersion({ date: "15/12", commit: "54552c7" })).toBe("Version du jeu : 15/12, 54552c7");
+  });
+  it("dit « inconnue » sans eux", () => {
+    expect(ligneDeLaVersion(null)).toBe("Version du jeu : inconnue");
+    expect(ligneDeLaVersion({ date: "", commit: "54552c7" })).toBe("Version du jeu : inconnue");
+  });
+});
+
+describe("regles.js va dans le service worker", () => {
+  it("n'importe rien, et n'exporte que des déclarations", () => {
+    const code = readFileSync(new URL("./regles.js", import.meta.url), "utf8");
+    expect(code).not.toMatch(/^\s*import\s/m);
+    for (const ligne of code.split("\n").filter((l) => /^export\s/.test(l))) {
+      expect(ligne, ligne).toMatch(/^export (const|function) /);
+    }
+  });
+});

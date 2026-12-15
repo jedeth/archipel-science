@@ -97,6 +97,8 @@
   // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
   import { depot } from "./lib/depot.svelte.js";
   import QuestionAppareil from "./composants/QuestionAppareil.svelte";
+  // JOUER SANS RÉSEAU (route A, 15/12/2026) : sur un appareil rattaché, la copie de ce qui se joue.
+  import { horsLigne } from "./hors-ligne/hors-ligne.svelte.js";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
@@ -318,6 +320,14 @@
   $effect(() => {
     if (ecran === "accueil") depot.synchroniser();
     else depot.verifierQuiJoue();
+  });
+
+  // ---- Jouer sans réseau -----------------------------------------------------------
+  // La copie suit le rattachement de l'appareil : « C'est mon appareil » la prépare, « Ce n'est
+  // pas mon appareil » l'efface (voir hors-ligne/hors-ligne.svelte.js). Ce bloc se relance quand
+  // « depot.vue.joueur » change, et seulement pour cela.
+  $effect(() => {
+    horsLigne.accorder(depot.vue.joueur);
   });
 
   // Quand le joueur revient sur l'onglet, le compte a pu changer à côté. Sur la carte, on

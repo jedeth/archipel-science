@@ -18,6 +18,28 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 
 // "parse" lit un texte écrit en YAML et rend les données qu'il décrit (bibliothèque "yaml").
 import { parse } from "yaml";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+/*
+  LA VERSION DU JEU (route A, 15/12/2026) : la date et le commit du dernier commit, lus dans git au
+  moment de l'assemblage. Le jeu l'écrit en bas de sa liste (« Version du jeu : 15/12, 54552c7 ») :
+  on voit ainsi si un appareil qui joue sans réseau a la dernière version. Sans git : null, et le
+  jeu écrit « inconnue ».
+*/
+function versionDuJeu() {
+  try {
+    const sortie = execFileSync("git", ["log", "-1", "--format=%h %cd", "--date=format:%d/%m"], {
+      cwd: fileURLToPath(new URL(".", import.meta.url)),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    const [commit, date] = sortie.split(" ");
+    return commit && date ? { date, commit } : null;
+  } catch {
+    return null;
+  }
+}
 
 /*
   LIRE LE YAML
@@ -47,6 +69,8 @@ function lireLeYaml() {
 
 export default defineConfig({
   plugins: [svelte(), lireLeYaml()],
+  // La version du jeu, écrite dans le code au moment de l'assemblage (voir versionDuJeu, plus haut).
+  define: { __VERSION_DU_JEU__: JSON.stringify(versionDuJeu()) },
 
   // Les adresses des fichiers produits seront relatives ("./...") et non absolues ("/...") :
   // l'application fonctionne alors quel que soit l'endroit d'où elle est servie.

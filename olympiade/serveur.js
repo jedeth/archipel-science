@@ -833,6 +833,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // qui est connecté : on lui donne la sienne (14/12/2026). Le « #… » survit à la redirection.
   // (« /jeu-physique » sans barre passe d'abord par le 301 d'express.static : req.path le dit.)
   if (dossierJeu) app.get('/jeu-physique/', (req, res, next) => (req.path === '/jeu-physique/' && req.query.retour === undefined ? res.redirect(ACCUEIL_DU_JEU) : next()));
+  // Jouer sans réseau (route A, 15/12/2026) : le service worker de la copie vit dans le jeu, mais
+  // il couvre aussi la page des exercices et l'accueil, où un enfant joue. Cet en-tête l'y
+  // autorise ; il n'est posé que sur ce fichier, qui reste derrière la garde. Le service worker ne
+  // touche jamais l'API, la connexion, la page du parent ni l'aperçu (jeu-physique/src/hors-ligne/).
+  if (dossierJeu) app.get('/jeu-physique/sw.js', (req, res, next) => { res.set('Service-Worker-Allowed', '/'); next(); });
   if (dossierJeu) app.use('/jeu-physique', express.static(dossierJeu));
   app.use('/jeu-physique', (req, res) => res.status(404).type('html').send(
     '<!doctype html><meta charset="utf-8"><title>Jeu de physique</title><p>Le jeu de physique n’est pas encore installé sur ce serveur. <a href="/">Revenir à l’appli</a></p>',

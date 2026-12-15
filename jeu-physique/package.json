@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node outils/hors-ligne/fabriquer.mjs",
+    "hors-ligne:arret": "node outils/hors-ligne/fabriquer.mjs --arret",
     "test": "vitest run",
     "registre": "node outils/registre/registre.mjs",
     "titres": "node outils/titres/titres.mjs",

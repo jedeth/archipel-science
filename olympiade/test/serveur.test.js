@@ -86,6 +86,8 @@ before(async () => {
   fs.mkdirSync(path.join(dossierJeu, 'assets'));
   fs.writeFileSync(path.join(dossierJeu, 'index.html'), '<!doctype html><title>Jeu de physique</title><script src="./assets/jeu.js"></script>');
   fs.writeFileSync(path.join(dossierJeu, 'assets', 'jeu.js'), 'console.log("jeu");');
+  // Le service worker de la copie hors ligne (route A, 15/12/2026), écrit par le build du jeu.
+  fs.writeFileSync(path.join(dossierJeu, 'sw.js'), 'self.addEventListener("fetch", () => {});');
   // La limite d'essais (08/12/2026) est HAUTE ici : ces essais enchaînent exprès des échecs
   // (codes faux, TOTP faux), tous depuis 127.0.0.1, sur un même serveur. Avec la vraie limite,
   // les premiers bloqueraient les suivants. Elle a ses propres essais, sur un serveur à elle
@@ -751,6 +753,28 @@ test('le jeu de physique : réservé aux comptes de l’appli, servi depuis son 
   const sansBarre = await fetch(`${base}/jeu-physique`, { headers: { cookie: cookies }, redirect: 'manual' });
   assert.equal(sansBarre.status, 301);
   assert.equal(sansBarre.headers.get('location'), '/jeu-physique/');
+});
+
+// ── Jouer sans réseau (route A, tranche H1, 15/12/2026) ──
+// Le service worker de la copie vit dans le jeu (/jeu-physique/sw.js), mais il couvre aussi la page
+// des exercices et l'accueil : le serveur l'y autorise par l'en-tête Service-Worker-Allowed, sur ce
+// seul fichier. Conception : docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md, § 5.5.
+
+test('route A : le service worker du jeu peut couvrir tout le site, et lui seul ; il reste derrière la garde', async () => {
+  const anonyme = await fetch(`${base}/jeu-physique/sw.js`, { redirect: 'manual' });
+  assert.equal(anonyme.status, 302);
+  assert.equal(anonyme.headers.get('location'), '/connexion');
+  assert.equal(anonyme.headers.get('service-worker-allowed'), null);
+  const { cookies } = await connexion('eleve', 'secret123');
+  const sw = await fetch(`${base}/jeu-physique/sw.js`, { headers: { cookie: cookies } });
+  assert.equal(sw.status, 200);
+  assert.equal(sw.headers.get('service-worker-allowed'), '/');
+  assert.match(sw.headers.get('content-type'), /javascript/);
+  for (const adresse of ['/jeu-physique/?retour=/exercices', '/jeu-physique/index.html', '/jeu-physique/assets/jeu.js', '/exercices', '/js/interface.js', '/commun/journal.js', '/api/compte', '/jeu-physique/sw.js?x=1/../']) {
+    const r = await fetch(`${base}${adresse}`, { headers: { cookie: cookies } });
+    assert.equal(r.status, 200, adresse);
+    assert.equal(r.headers.get('service-worker-allowed'), adresse === '/jeu-physique/sw.js?x=1/../' ? '/' : null, adresse);
+  }
 });
 
 // ── Le dossier commun au jeu et à l'appli (réunion des deux dépôts, 04/12/2026) ──
