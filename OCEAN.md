@@ -132,7 +132,7 @@ Chaque carte du primaire a un recto et un verso.
 
 Les 106 dessins du primaire sont au cran 2 de l'ébauche : des volumes, des ombres, quelques mouvements. Ils viennent de l'ébauche sans retouche.
 
-**Pour relire toutes les cartes d'un coup** (259 au 6 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton n'y mène : c'est une planche de relecture, pas un écran du jeu.
+**Pour relire toutes les cartes d'un coup** (259 au 6 décembre 2026), recto et verso côte à côte : ouvrir le jeu à l'adresse qui finit par `#ocean-cartes`. Aucun bouton du jeu n'y mène : c'est une planche de relecture, pas un écran du jeu. Depuis le 15 décembre 2026, la page du parent de l'appli y conduit, section « Les cartes du jeu », lien « Ouvrir la planche de relecture » : elle montre alors les cartes de la version en ligne.
 
 ## 6. Comment c'est fait
 
