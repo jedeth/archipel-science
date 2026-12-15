@@ -38,6 +38,15 @@ import {
 import { journal } from "./journal.svelte.js";
 import { progression } from "./progression.svelte.js";
 import { accorderLeLaboratoire } from "../carte/laboratoire.js";
+import { envoyerLesReponsesGardees } from "../seance/chez-l-hote.js";
+import { retenirLaClasse, classeRetenue } from "../../../commun/appareil.js";
+
+// Ce que demande une synchronisation, du moins au plus (route A, H3) : seulement « qui joue ? »
+// (au milieu d'un épisode), déposer sans rien recevoir (le retour du réseau au milieu d'une
+// étape), tout faire (sur la carte). Deux demandes qui attendent se fondent dans la plus grande.
+const QUI = 0;
+const DEPOSER = 1;
+const TOUT = 2;
 
 // Le stockage du navigateur. Y accéder peut déjà échouer (certains réglages l'interdisent) :
 // dans ce cas on rend null, et le dépôt s'en accommode.
@@ -104,9 +113,24 @@ const gestesDuJournal = {
   garde: () => journal.garde,
 };
 
-// Une synchronisation, du début à la fin. Reçoit : true pour tout faire, false pour
-// s'arrêter après « qui joue ». Ne renvoie rien, ne lève jamais d'erreur.
-async function unTour(complet) {
+// Les réponses de « Ma séance » qui attendent dans le carnet d'un élève partent dès qu'il est
+// connecté et que son journal est déposé, même si la séance n'est pas ouverte (route A, H3).
+// Une seule fois à la fois ; sans attendre : la file des synchronisations ne patiente pas.
+let envoiDeLaSeance = null;
+function envoyerLaSeance(compte) {
+  if (envoiDeLaSeance !== null) return;
+  envoiDeLaSeance = envoyerLesReponsesGardees({
+    chercher: (adresse, options) => window.fetch(adresse, options),
+    carnet: stockage(),
+    retour,
+    compte,
+  }).catch(() => {}).finally(() => { envoiDeLaSeance = null; });
+}
+
+// Une synchronisation, du début à la fin. Reçoit : QUI, DEPOSER ou TOUT (voir plus haut).
+// Ne renvoie rien, ne lève jamais d'erreur.
+async function unTour(mode) {
+  const complet = mode !== QUI;
   try {
     // Un autre onglet du même navigateur a pu recevoir des faits pendant que celui-ci
     // dormait. L'hôte ne les rendra pas une deuxième fois (le rang de lecture est commun
@@ -123,17 +147,26 @@ async function unTour(complet) {
         chercher: (adresse, options) => window.fetch(adresse, options),
         journal: gestesDuJournal,
         complet,
+        recevoir: mode === TOUT,
       });
       if (resultat.etat !== "autre-compte") break;
     }
     const { etat, compte, role, classe = null, joueur, question } = resultat;
+    // La classe d'un élève, dite par l'hôte, est retenue pour les visites sans réseau (route A, H3).
+    if (role === "eleve" && compte !== null) retenirLaClasse(stockage(), compte, classe);
     if (etat === "injoignable" && compte === null) {
       // L'hôte n'a même pas dit qui joue. Une panne ne dit pas que le joueur est parti :
-      // on garde le compte et la question que l'on connaissait.
-      vue = { ...vue, etat, joueur, question: vue.question && joueur === null };
+      // on garde le compte et la question que l'on connaissait. La classe : celle qu'on
+      // connaissait, sinon celle que l'appareil a retenue pour ce compte, ou pour son propriétaire.
+      const classeConnue = vue.classe ?? classeRetenue(stockage(), vue.compte ?? joueur);
+      vue = { ...vue, etat, classe: classeConnue, joueur, question: vue.question && joueur === null };
+    } else if (etat === "personne") {
+      // Personne n'est connecté : l'appareil compte pour son propriétaire, et sa classe aussi.
+      vue = { etat, compte, role, classe: classeRetenue(stockage(), joueur), joueur, question: question && !refusDeLaVisite.has(compte) };
     } else {
       vue = { etat, compte, role, classe, joueur, question: question && !refusDeLaVisite.has(compte) };
     }
+    if (etat === "depose" && role === "eleve" && compte !== null) envoyerLaSeance(compte);
   } catch {
     // Une surprise ne doit ni casser le jeu, ni bloquer la file des synchronisations.
   }
@@ -145,20 +178,20 @@ let fil = Promise.resolve();
 let attendue = null;
 
 // Demande une synchronisation. Si une demande attend déjà son tour, on ne l'empile pas :
-// on la complète (une demande entière l'emporte sur une demande « qui joue ? »).
-// Reçoit : true pour tout faire, false pour seulement demander qui joue.
-// Renvoie : une promesse, tenue quand cette synchronisation est finie.
-function lancer(complet) {
+// on la complète (la plus grande des deux l'emporte : TOUT, puis DEPOSER, puis QUI).
+// Reçoit : QUI, DEPOSER ou TOUT. Renvoie : une promesse, tenue quand cette synchronisation
+// est finie.
+function lancer(mode) {
   if (retour === null) return Promise.resolve();
   if (attendue !== null) {
-    attendue.complet = attendue.complet || complet;
+    attendue.mode = Math.max(attendue.mode, mode);
     return fil;
   }
-  const demande = { complet };
+  const demande = { mode };
   attendue = demande;
   fil = fil.then(() => {
     attendue = null;
-    return unTour(demande.complet);
+    return unTour(demande.mode);
   });
   return fil;
 }
@@ -191,13 +224,13 @@ export const depot = {
 
   // Tout faire : demander qui joue, déposer, recevoir. Pour l'écran de la carte.
   synchroniser() {
-    return lancer(true);
+    return lancer(TOUT);
   },
 
   // Seulement demander qui joue, pour que les faits portent le bon nom. Pour le milieu
   // d'un épisode : on n'y change pas la carte dans le dos du joueur.
   verifierQuiJoue() {
-    return lancer(false);
+    return lancer(QUI);
   },
 
   // Le joueur répond « Oui, c'est le mien » (ou touche « C'est mon appareil »).
@@ -209,7 +242,7 @@ export const depot = {
     const compte = vue.compte;
     if (compte === null || vue.role !== "eleve" || vue.joueur !== null) return;
     avis = null;
-    await lancer(false);
+    await lancer(QUI);
     if (vue.etat === "injoignable") {
       avis = "Pas de réseau : réessaie dans un instant.";
       return;
@@ -222,7 +255,7 @@ export const depot = {
     refusDeLaVisite.delete(compte);
     vue = { ...vue, joueur: compte, question: false };
     // Les faits sans nom partent dans son journal, et ce qu'il a fait ailleurs arrive ici.
-    await lancer(true);
+    await lancer(TOUT);
   },
 
   // Le joueur répond « Non » : on retient sa réponse, la question ne reviendra pas.
@@ -245,13 +278,21 @@ export const depot = {
   // Veille sur l'onglet tant que le jeu est ouvert (voir surveillerLeRetour, depot.js).
   // Reçoit : une fonction qui dit si la carte est à l'écran. Si oui, on synchronise tout ;
   //          au milieu d'un épisode, on demande seulement qui joue.
+  // Et au RETOUR DU RÉSEAU (« online », route A, H3) : sur la carte, tout ; au milieu d'une
+  // étape, on dépose sans rien recevoir, sans attendre la fin de l'étape.
   // Renvoie : la fonction qui arrête la surveillance. Sans hôte : rien n'est écouté.
   surveiller(surLaCarte) {
     if (retour === null) return () => {};
-    return surveillerLeRetour({
+    const arreterLeRetour = surveillerLeRetour({
       document: window.document,
       fenetre: window,
-      auRetour: () => { lancer(surLaCarte()); },
+      auRetour: () => { lancer(surLaCarte() ? TOUT : QUI); },
     });
+    const auRetourDuReseau = () => { lancer(surLaCarte() ? TOUT : DEPOSER); };
+    window.addEventListener("online", auRetourDuReseau);
+    return () => {
+      arreterLeRetour();
+      window.removeEventListener("online", auRetourDuReseau);
+    };
   },
 };

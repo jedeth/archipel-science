@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADRESSES_INTERDITES } from "./liste.js";
 import {
-  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, quoiFaire, raisonDeLEchec,
+  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, quoiFaire, raisonDeLEchec,
 } from "./regles.js";
 
 const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
@@ -196,5 +196,15 @@ describe("regles.js va dans le service worker", () => {
     for (const ligne of code.split("\n").filter((l) => /^export\s/.test(l))) {
       expect(ligne, ligne).toMatch(/^export (const|function) /);
     }
+  });
+});
+
+describe("phraseDeLaNouvelleVersion (route A, H3)", () => {
+  it("une version installée qui attend, sur un appareil qui garde la copie : on le dit", () => {
+    expect(phraseDeLaNouvelleVersion({ garder: true, nouvelle: true })).toBe("Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement.");
+  });
+  it("sinon, rien", () => {
+    expect(phraseDeLaNouvelleVersion({ garder: true, nouvelle: false })).toBe(null);
+    expect(phraseDeLaNouvelleVersion({ garder: false, nouvelle: true })).toBe(null);
   });
 });

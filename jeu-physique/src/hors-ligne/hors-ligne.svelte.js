@@ -7,7 +7,8 @@
   Un seul objet, « horsLigne », partagé par le jeu :
     · App.svelte lui dit, à l'ouverture et à chaque changement, à qui l'appareil est rattaché
       (accorder) ;
-    · la liste (Accueil.svelte) lit la phrase de la copie et la ligne de la version.
+    · la liste (Accueil.svelte) lit la phrase de la copie, celle d'une nouvelle version qui attend
+      (tranche H3) et la ligne de la version.
 
   Sur un appareil RATTACHÉ à un enfant, ouvert par l'appli, il inscrit le service worker de la
   copie (./sw.js, fabriqué au build par outils/hors-ligne/fabriquer.mjs), avec la portée « / » :
@@ -19,7 +20,7 @@
   testé. Cette partie-ci est vérifiée au banc, dans un vrai navigateur (essais/hors_ligne.py).
 */
 import { adresseDeRetour } from "../lib/retour.js";
-import { doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie } from "./regles.js";
+import { doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion } from "./regles.js";
 
 const PREFIXE = "archipel-copie-";
 const retour = adresseDeRetour(window.location.search);
@@ -35,6 +36,21 @@ let pret = $state(false); // le service worker en service a-t-il dit sa copie co
 let arret = $state(false); // est-ce le service worker d'arrêt (pas de copie) ?
 let avance = $state(null); // la dernière nouvelle de la préparation : { fait, total }, ou null
 let echec = $state(null); // la raison du dernier échec de la préparation, ou null
+let nouvelle = $state(false); // une version installée attend-elle la fermeture des pages ? (H3)
+
+// SUIT LA NOUVELLE VERSION (tranche H3) : une version installée qui attend (« waiting »), pendant
+// que cette page est servie par la version en service. Elle s'ouvrira au prochain lancement (D4).
+// À la toute première installation, il n'y a pas de version en service : rien à annoncer.
+let suivie = null;
+function suivreLaNouvelle(inscription) {
+  if (!inscription || suivie === inscription) return;
+  suivie = inscription;
+  const voir = () => { nouvelle = inscription.waiting !== null && navigator.serviceWorker.controller !== null; };
+  voir();
+  inscription.addEventListener("updatefound", () => {
+    inscription.installing?.addEventListener("statechange", voir);
+  });
+}
 
 // Le canal où le service worker annonce sa préparation (hors-ligne/sw.js, annoncer).
 let canal = null;
@@ -83,7 +99,7 @@ async function demanderLEtat() {
 async function inscrire() {
   ecouter();
   try {
-    await navigator.serviceWorker.register("./sw.js", { scope: "/" });
+    suivreLaNouvelle(await navigator.serviceWorker.register("./sw.js", { scope: "/" }));
   } catch {
     // Sans réseau, l'inscription échoue, mais le service worker déjà en service le reste.
     const inscription = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
@@ -91,6 +107,7 @@ async function inscrire() {
       echec = "reseau";
       return;
     }
+    suivreLaNouvelle(inscription);
   }
   // Sans attendre : à la première installation, la réponse ne vient qu'une fois la copie faite.
   demanderLEtat();
@@ -101,6 +118,8 @@ async function inscrire() {
 async function oublier() {
   pret = false;
   arret = false;
+  nouvelle = false;
+  suivie = null;
   avance = null;
   echec = null;
   try {
@@ -134,6 +153,11 @@ export const horsLigne = {
   // La phrase de la copie, ou null (rien à dire).
   get phrase() {
     return phraseDeLaCopie(etatDeLaCopie({ garder, pret, arret, avance, echec }));
+  },
+
+  // « Une nouvelle version du jeu est prête… », ou null (tranche H3).
+  get nouvelle() {
+    return phraseDeLaNouvelleVersion({ garder, nouvelle });
   },
 
   // « Version du jeu : 15/12, 54552c7 ».

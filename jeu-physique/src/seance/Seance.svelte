@@ -64,9 +64,11 @@
     retour,
     surChangement: (nouvelEtat) => (etat = nouvelEtat),
   });
-  let bandeau = $derived(messageDeLEtat(etat));
-  // Se reconnecter n'a de sens que chez l'hôte, quand la session manque.
-  let seReconnecter = $derived(retour !== null && (etat === ETATS.PERSONNE || etat === ETATS.DECONNECTE));
+  // Le compte est lu à chaque changement d'état : il change toujours avant lui.
+  let bandeau = $derived(messageDeLEtat(etat, chezLHote.compte));
+  // Se reconnecter n'a de sens que chez l'hôte, quand la session manque (le serveur a répondu :
+  // le réseau est là).
+  let seReconnecter = $derived(retour !== null && (etat === ETATS.PERSONNE || etat === ETATS.DECONNECTE || etat === ETATS.AU_PROPRIETAIRE));
 
   // ---- L'état de la séance ----
   let hasard = null;

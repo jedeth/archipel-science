@@ -37,6 +37,11 @@ import { creerProgression, reunirValidees, reunirReponses, neuveDepuis } from '.
 import { migrerProgression, aLaFormeDUneProgression, versionLisible } from './migration.js';
 import { ENTETE_DU_COMPTE, COMPTE_INCONNU } from './compte-de-la-page.js';
 
+// Vrai pour « {} » : ce que rend le serveur quand le compte n'a pas encore de progression.
+function estUnObjetVide(valeur) {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur) && Object.keys(valeur).length === 0;
+}
+
 /** La clé du localStorage où dort la progression d'un compte. */
 export function cleLocale(identifiant) {
   return `algebre.progression.${identifiant}`;
@@ -96,6 +101,9 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
   // (l'écouteur du retour du réseau ne la reprend pas) ne peut plus effacer les réponses
   // rangées ailleurs, par « Ma séance » par exemple (relecture de la tranche E2, I2).
   let connueDuServeur = null;
+  // Le serveur a-t-il répondu qu'il n'avait encore rien pour ce compte (« {} ») ? Pas une
+  // progression illisible : celle-là, on n'y écrit jamais par-dessus au chargement.
+  let serveurVide = false;
 
   // Une copie indépendante d'une progression (rien de partagé entre les deux).
   const copie = (p) => JSON.parse(JSON.stringify(p));
@@ -123,6 +131,7 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
       if (reponse.status === 401) surDeconnexion(); // la session a expiré : la page doit renvoyer à la connexion
       if (!reponse.ok) return null;
       const p = await reponse.json();
+      serveurVide = estUnObjetVide(p);
       if (!estProgression(p)) {
         base = ''; // le serveur a répondu : il n'a rien (ou rien de lisible)
         return null;
@@ -243,7 +252,15 @@ export function creerStockage({ fetch = globalThis.fetch, localStorage = globalT
     const local = lireLocal();
     const serveur = await lireServeur();
     if (!local && !serveur) return creerProgression();
-    if (!serveur) return local;
+    if (!serveur) {
+      // Route A, H3 : le serveur n'a encore rien pour ce compte, et cet appareil a une copie (faite
+      // sans réseau, souvent) : elle part tout de suite. Sinon elle attendait le prochain
+      // enregistrement, et « Ma séance » attendait avec elle (jeu-physique/src/seance/chez-l-hote.js).
+      if (serveurVide) {
+        try { await envoyerEnOrdre(local); } catch { /* un conflit : le prochain enregistrement réglera */ }
+      }
+      return local;
+    }
     if (!local) return serveur;
     const localDAvantLaRemise = neuveDepuis(serveur) > neuveDepuis(local);
     if (!localDAvantLaRemise && (local.modifieLe ?? '') > (serveur.modifieLe ?? '')) {

@@ -149,3 +149,14 @@ export function ligneDeLaVersion(version) {
   if (typeof date !== "string" || typeof commit !== "string" || date === "" || commit === "") return "Version du jeu : inconnue";
   return `Version du jeu : ${date}, ${commit}`;
 }
+
+/**
+  LA NOUVELLE VERSION ANNONCÉE (route A, tranche H3 ; conception § 2, point 5, et § 5.6).
+  Reçoit : { garder (doitGarder), nouvelle (une version installée attend la fermeture de toutes
+           les pages) }.
+  Renvoie : la phrase, ou null. Rien ne change au milieu d'une étape : elle s'ouvre au prochain
+            lancement (D4).
+*/
+export function phraseDeLaNouvelleVersion({ garder, nouvelle }) {
+  return garder && nouvelle ? "Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement." : null;
+}

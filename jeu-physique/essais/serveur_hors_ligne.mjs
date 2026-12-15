@@ -15,7 +15,7 @@ const [dossier, port] = process.argv.slice(2);
 if (!fs.existsSync(path.join(dossier, "comptes.json"))) {
   fs.writeFileSync(path.join(dossier, "comptes.json"), JSON.stringify([
     { identifiant: "parent", hachage: bcrypt.hashSync("papa1234", 4), role: "parent" },
-    { identifiant: "zoe", hachage: bcrypt.hashSync("zoe12345", 4), role: "eleve", classe: "4e" },
+    { identifiant: "zoe", hachage: bcrypt.hashSync("zoe12345", 4), role: "eleve", classe: "2nde" },
     { identifiant: "leo", hachage: bcrypt.hashSync("leo12345", 4), role: "eleve", classe: "4e" },
   ]));
 }

@@ -6,10 +6,12 @@ import { describe, it, expect } from "vitest";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { ENTETE_DU_COMPTE as ENTETE_DE_L_APPLI } from "../../../olympiade/client/js/compte-de-la-page.js";
+import { cleLocale, CLE_ATTENTE } from "../../../olympiade/client/js/stockage.js";
+import { CLE_DU_JOUEUR } from "../lib/journal.js";
 import { progressionNeuve, COMPETENCES_DE_LA_SEANCE } from "./seance.js";
 import {
   creerLaSeanceChezLHote, cleDesReponses, messageDeLEtat, ETATS, ENTETE_DU_COMPTE, ENTETE_DE_LA_BASE,
-  ESSAIS_SUR_UN_CONFLIT, REPONSES_GARDEES_AU_PLUS,
+  ESSAIS_SUR_UN_CONFLIT, REPONSES_GARDEES_AU_PLUS, cleDeLaCopieDesExercices, envoyerLesReponsesGardees, CLE_DES_EXERCICES_EN_ATTENTE,
 } from "./chez-l-hote.js";
 
 // Une copie profonde : le faux hôte ne doit jamais partager un objet avec la séance.
@@ -560,6 +562,238 @@ describe("le carnet", () => {
     const autre = await ouvrir(fauxHote({ fichiers: { come: progressionDeLAppli() } }), { carnet: plein });
     await autre.ranger(reponse("vec-milieu"));
     expect(autre.etat).toBe(ETATS.ENREGISTRE);
+  });
+});
+
+describe("sans réseau, sur un appareil rattaché (route A, H3, § 5.7)", () => {
+  // Un appareil rattaché à Côme : le jeu l'a écrit dans le carnet (« Oui, c'est le mien »).
+  const rattache = (plus = {}) => fauxCarnet({ [CLE_DU_JOUEUR]: "come", ...plus });
+  const gardees = (carnet, qui = "come") => JSON.parse(carnet.donnees[cleDesReponses(qui)] ?? "[]").map((r) => r.item.gabarit);
+
+  it("la clé de la copie locale des exercices est celle de la page des exercices", () => {
+    expect(cleDeLaCopieDesExercices("come")).toBe(cleLocale("come"));
+  });
+
+  it("l'hôte ne répond pas à l'ouverture : la séance est celle du propriétaire, ses réponses vont dans son carnet", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 99;
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    expect(seance.etat).toBe(ETATS.SANS_RESEAU);
+    expect(seance.compte).toBe("come");
+    await seance.ranger(reponse("vec-milieu"));
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.SANS_RESEAU);
+    expect(gardees(carnet)).toEqual(["vec-milieu", "vec-somme"]);
+    expect(ecritures(hote)).toEqual([]);
+  });
+
+  it("on redemande à l'hôte à chaque réponse : dès qu'il nomme le propriétaire, tout part", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 2; // l'ouverture, et la redemande de la première réponse
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    await seance.ranger(reponse("vec-milieu"));
+    expect(seance.etat).toBe(ETATS.SANS_RESEAU);
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+    expect(carnet.donnees[cleDesReponses("come")]).toBeUndefined();
+  });
+
+  it("le réseau revient, mais c'est un autre enfant qui est connecté : les réponses du propriétaire attendent", async () => {
+    const hote = fauxHote({ connecte: { identifiant: "saul", role: "eleve" }, fichiers: { come: progressionDeLAppli(), saul: progressionDeLAppli() } });
+    hote.pannes = 2;
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    await seance.ranger(reponse("vec-milieu"));
+    // Jouée avant que l'hôte réponde : elle est au propriétaire (la règle du journal du jeu).
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.compte).toBe("saul");
+    // La suivante est jouée sous le compte de Saul : elle est à lui.
+    await seance.ranger(reponse("vec-point"));
+    expect(gardees(carnet, "come")).toEqual(["vec-milieu", "vec-somme"]);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+    expect(hote.fichiers.saul.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-point"]);
+  });
+
+  it("personne n'est connecté (la session s'est éteinte) : les réponses vont au carnet du propriétaire, et partent à sa connexion", async () => {
+    const hote = fauxHote({ connecte: null, fichiers: { come: progressionDeLAppli() } });
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    expect(seance.etat).toBe(ETATS.AU_PROPRIETAIRE);
+    expect(seance.compte).toBe("come");
+    await seance.ranger(reponse("vec-milieu"));
+    expect(gardees(carnet)).toEqual(["vec-milieu"]);
+    hote.connecte = { identifiant: "come", role: "eleve" }; // Côme s'est connecté dans un autre onglet
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+  });
+
+  it("un appareil non rattaché ne change pas : en mémoire seulement, et personne n'est connecté, rien n'est gardé", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 99;
+    const carnet = fauxCarnet();
+    const seance = await ouvrir(hote, { carnet });
+    expect(seance.etat).toBe(ETATS.INJOIGNABLE);
+    await seance.ranger(reponse());
+    expect(carnet.donnees).toEqual({});
+    const sansPersonne = await ouvrir(fauxHote({ connecte: null }), { carnet });
+    expect(sansPersonne.etat).toBe(ETATS.PERSONNE);
+  });
+
+  it("les questions se choisissent sur la copie des exercices du propriétaire, si la séance sait la lire", async () => {
+    const hote = fauxHote();
+    hote.pannes = 99;
+    const locale = progressionDeLAppli();
+    const seance = await ouvrir(hote, { carnet: rattache({ [cleLocale("come")]: JSON.stringify(locale) }) });
+    await seance.ranger(reponse("vec-milieu"));
+    expect(seance.vue().historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu"]);
+    expect(seance.vue().serie).toBe(locale.serie + 1);
+    // Une copie illisible (une version ancienne) : une progression neuve.
+    const vieille = await ouvrir(hote, { carnet: rattache({ [cleLocale("come")]: JSON.stringify({ ...locale, version: 1 }) }) });
+    expect(vieille.vue().historique).toEqual([]);
+    const abimee = await ouvrir(hote, { carnet: rattache({ [cleLocale("come")]: "{pas du json" }) });
+    expect(abimee.vue().historique).toEqual([]);
+  });
+
+  it("la copie des exercices ne sert qu'au tirage : ce qui part repart de la version de l'hôte", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 2;
+    const locale = { ...progressionDeLAppli(), serie: 40, historique: [{ gabarit: "local-seulement", coefficients: {}, juste: true, code: null, temps: 1, date: "2026-12-09T17:00:00.000Z" }] };
+    const seance = await ouvrir(hote, { carnet: rattache({ [cleLocale("come")]: JSON.stringify(locale) }) });
+    await seance.ranger(reponse("vec-milieu"));
+    await seance.ranger(reponse("vec-somme"));
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+  });
+
+  it("une réponse gardée, effacée depuis par le parent, ne part pas (la règle ne change pas)", async () => {
+    const effacee = { ...progressionDeLAppli(), effacements: { tout: "2026-12-10T09:00:00.000Z" } };
+    const hote = fauxHote({ fichiers: { come: effacee } });
+    hote.pannes = 2;
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    await seance.ranger(reponse("vec-milieu")); // datée du 10/12 à 8 h : avant l'effacement
+    hote.fichiers.come = effacee;
+    await seance.relancer();
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+  });
+
+  it("le carnet refuse d'écrire : les réponses restent en mémoire, et partent quand même au retour de l'hôte", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    hote.pannes = 3;
+    const carnet = rattache();
+    const seance = await ouvrir(hote, { carnet });
+    carnet.setItem = () => { throw new Error("QuotaExceededError"); };
+    await seance.ranger(reponse("vec-milieu"));
+    await seance.ranger(reponse("vec-somme"));
+    await seance.ranger(reponse("vec-point"));
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme", "vec-point"]);
+  });
+
+  it("les phrases nomment le propriétaire", () => {
+    expect(messageDeLEtat(ETATS.SANS_RESEAU, "come")).toBe("Pas de réseau : tes réponses sont gardées sur cet appareil, au nom de come. Elles partiront au retour du réseau.");
+    expect(messageDeLEtat(ETATS.AU_PROPRIETAIRE, "come")).toBe("Personne n'est connecté. Cet appareil est celui de come : tes réponses sont gardées ici, et partiront à sa prochaine connexion.");
+  });
+});
+
+describe("les exercices faits sans réseau partent d'abord (route A, H3, trouvé au banc)", () => {
+  // La page des exercices a une copie de Côme qui n'est pas encore partie (faite sans réseau) :
+  // si la séance écrivait au serveur avant elle, la version du serveur deviendrait la plus récente,
+  // et la page des exercices perdrait, en la reprenant, ce qui n'est pas une réponse (le nom de
+  // l'application, celui du dragon, les défis) fait sans réseau.
+  const exercicesEnAttente = (plus = {}) => fauxCarnet({ [CLE_DES_EXERCICES_EN_ATTENTE]: "1", [cleLocale("come")]: JSON.stringify(progressionDeLAppli()), ...plus });
+
+  it("la clé de l'attente est celle de la page des exercices", () => {
+    expect(CLE_DES_EXERCICES_EN_ATTENTE).toBe(CLE_ATTENTE);
+  });
+
+  it("l'élève est connecté, mais ses exercices attendent : la séance garde ses réponses, sans rien écrire au serveur", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = exercicesEnAttente();
+    const seance = await ouvrir(hote, { carnet });
+    expect(seance.etat).toBe(ETATS.EXERCICES_D_ABORD);
+    expect(seance.compte).toBe("come");
+    await seance.ranger(reponse("vec-milieu"));
+    expect(ecritures(hote)).toEqual([]);
+    expect(JSON.parse(carnet.donnees[cleDesReponses("come")]).map((r) => r.item.gabarit)).toEqual(["vec-milieu"]);
+    // La page des exercices a envoyé les siens : la réponse suivante emporte tout.
+    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+  });
+
+  it("le carnet refuse d'écrire pendant l'attente : les réponses restent en mémoire, et partent quand même ensuite", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = exercicesEnAttente();
+    const seance = await ouvrir(hote, { carnet });
+    carnet.setItem = () => { throw new Error("QuotaExceededError"); };
+    await seance.ranger(reponse("vec-milieu"));
+    await seance.ranger(reponse("vec-somme"));
+    expect(seance.etat).toBe(ETATS.EXERCICES_D_ABORD);
+    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    await seance.ranger(reponse("vec-point"));
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme", "vec-point"]);
+  });
+
+  it("l'envoi par le jeu attend de même ; il part au dépôt suivant, une fois les exercices envoyés", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = exercicesEnAttente();
+    const r = reponse("vec-milieu");
+    carnet.setItem(cleDesReponses("come"), JSON.stringify([{ ...r, item: { gabarit: r.item.gabarit, coefficients: r.item.coefficients, facon: r.item.facon } }]));
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come" })).toBe(ETATS.EXERCICES_D_ABORD);
+    expect(ecritures(hote)).toEqual([]);
+    carnet.removeItem(CLE_DES_EXERCICES_EN_ATTENTE);
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come" })).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu"]);
+  });
+
+  it("l'attente d'un autre compte, ou une marque sans copie de ce compte, n'arrête rien", async () => {
+    for (const carnet of [fauxCarnet({ [CLE_DES_EXERCICES_EN_ATTENTE]: "1" }), fauxCarnet({ [cleLocale("come")]: JSON.stringify(progressionDeLAppli()) })]) {
+      const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+      const seance = await ouvrir(hote, { carnet });
+      await seance.ranger(reponse("vec-milieu"));
+      expect(seance.etat).toBe(ETATS.ENREGISTRE);
+    }
+  });
+
+  it("la phrase dit quoi faire", () => {
+    expect(messageDeLEtat(ETATS.EXERCICES_D_ABORD)).toBe("Des exercices faits sans réseau attendent d'être envoyés : ouvre d'abord la page des exercices. Tes réponses de la séance sont gardées sur cet appareil, et partiront ensuite.");
+  });
+});
+
+describe("envoyerLesReponsesGardees : le jeu envoie ce qui attend, sans ouvrir la séance (route A, H3)", () => {
+  const avecDesReponses = () => {
+    const carnet = fauxCarnet();
+    carnet.setItem(cleDesReponses("come"), JSON.stringify([reponse("vec-milieu"), reponse("vec-somme")].map((r) => ({ ...r, item: { gabarit: r.item.gabarit, coefficients: r.item.coefficients, facon: r.item.facon } }))));
+    return carnet;
+  };
+
+  it("l'élève est connecté : ses réponses partent, le carnet se vide", async () => {
+    const hote = fauxHote({ fichiers: { come: progressionDeLAppli() } });
+    const carnet = avecDesReponses();
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come", horloge: fausseHorloge() })).toBe(ETATS.ENREGISTRE);
+    expect(hote.fichiers.come.historique.map((t) => t.gabarit)).toEqual(["dist-1", "vec-milieu", "vec-somme"]);
+    expect(carnet.donnees[cleDesReponses("come")]).toBeUndefined();
+  });
+
+  it("rien n'attend : pas un appel au réseau", async () => {
+    const hote = fauxHote();
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet: fauxCarnet(), retour: "/", compte: "come" })).toBe(null);
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet: fauxCarnet({ [cleDesReponses("come")]: "[]" }), retour: "/", compte: "come" })).toBe(null);
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet: fauxCarnet({ [cleDesReponses("come")]: "{abîmé" }), retour: "/", compte: "come" })).toBe(null);
+    expect(await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet: avecDesReponses(), retour: "/", compte: null })).toBe(null);
+    expect(hote.appels).toEqual([]);
+  });
+
+  it("un autre compte est connecté : rien ne part chez lui, les réponses attendent", async () => {
+    const hote = fauxHote({ connecte: { identifiant: "saul", role: "eleve" }, fichiers: { saul: progressionDeLAppli() } });
+    const carnet = avecDesReponses();
+    await envoyerLesReponsesGardees({ chercher: hote.chercher, carnet, retour: "/", compte: "come" });
+    expect(hote.fichiers.saul.historique.map((t) => t.gabarit)).toEqual(["dist-1"]);
+    expect(JSON.parse(carnet.donnees[cleDesReponses("come")])).toHaveLength(2);
   });
 });
 

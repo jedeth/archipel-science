@@ -103,6 +103,33 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
   assert.equal((await s.charger()).serie, 9);
 });
 
+test('route A, H3 : le serveur n’a rien encore ({}), une copie locale faite sans réseau attend → elle part au chargement', async () => {
+  const ls = faireLocalStorage();
+  const locale = { version: 2, modifieLe: '2026-12-15T10:00:00.000Z', nomApp: 'Archipel', serie: 1, competences: {}, historique: [{ gabarit: 'dist-1', juste: true, date: '2026-12-15T09:59:00.000Z' }], sessions: [], niveauxOuverts: [1], creature: { nom: 'Pif', stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null, validees: {} };
+  ls.setItem(CLE_LOCALE, JSON.stringify(locale));
+  ls.setItem(CLE_ATTENTE, '1');
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.nomApp, 'Archipel');
+  assert.equal(etat.serveur.nomApp, 'Archipel', 'la copie locale est au serveur');
+  assert.equal(etat.serveur.creature.nom, 'Pif');
+  assert.equal(ls.getItem(CLE_ATTENTE), null, 'plus rien n’attend');
+});
+
+test('route A, H3 : un serveur illisible ou d’une version inconnue n’est jamais écrasé par la copie locale', async () => {
+  for (const serveur of [{ version: 3, modifieLe: '2026-11-03T10:00:00.000Z', serie: 4, competences: {}, historique: [] }, { n: 'importe quoi' }]) {
+    const ls = faireLocalStorage();
+    ls.setItem(CLE_LOCALE, JSON.stringify({ version: 2, modifieLe: '2026-12-15T10:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [] }));
+    ls.setItem(CLE_ATTENTE, '1');
+    const etat = { serveur: structuredClone(serveur) };
+    const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+    await s.charger();
+    assert.deepEqual(etat.serveur, serveur, JSON.stringify(serveur));
+    assert.ok(!etat.appels.some((a) => a.methode === 'PUT'));
+  }
+});
+
 test('exporter / importer', () => {
   const s = creerStockage({ fetch: async () => { throw new Error(); }, localStorage: faireLocalStorage(), identifiant: 'eleve' });
   const p = { version: 2, modifieLe: null, nomApp: 'Zog', serie: 0, competences: {}, historique: [], sessions: [], niveauxOuverts: [1], creature: { nom: null, stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null, validees: {} };

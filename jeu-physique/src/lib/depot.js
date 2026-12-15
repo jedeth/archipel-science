@@ -313,6 +313,9 @@ export function leLaboRepart(faits, recus) {
                                    (absent : on fait comme si oui) ;
     complet  : true (l'ordinaire) pour tout faire ; false pour s'arrêter après « qui
                joue », quand le joueur est au milieu d'un épisode ;
+    recevoir : true (l'ordinaire) ; false pour déposer sans rien recevoir : le retour du
+               réseau au milieu d'une étape (route A, H3). Les faits partent, la carte ne
+               change pas dans le dos du joueur, et le rang de lecture ne bouge pas ;
     delaiMs  : combien de temps attendre une réponse (DELAI_DU_RESEAU_MS par défaut).
   Renvoie : { etat, compte, role, classe, joueur, question, recus }
     etat : "sans-hote"    : pas d'hôte, rien n'a été tenté ;
@@ -330,7 +333,7 @@ export function leLaboRepart(faits, recus) {
     recus        : les faits nouveaux arrivés de l'hôte (même si la suite a échoué).
   Ne lève jamais d'erreur.
 */
-export async function synchroniser({ retour, stockage, chercher, journal, complet = true, delaiMs = DELAI_DU_RESEAU_MS }) {
+export async function synchroniser({ retour, stockage, chercher, journal, complet = true, recevoir = true, delaiMs = DELAI_DU_RESEAU_MS }) {
   const recus = [];
   // Faut-il poser la question à ce compte ? Oui si l'appareil n'est à personne, et que ce
   // compte n'a pas déjà répondu « Non ». Les deux sont relus dans le stockage à chaque fois.
@@ -386,7 +389,7 @@ export async function synchroniser({ retour, stockage, chercher, journal, comple
     // aussitôt de recevoir, et les faits sans nom ne partent plus.
     const joueur = lireLeJoueur(stockage);
     const lot = aDeposer(journal.faits(), compte, joueur, page.deposes).slice(0, FAITS_PAR_ENVOI);
-    const depuis = joueur === compte ? page.curseur : null;
+    const depuis = recevoir && joueur === compte ? page.curseur : null;
     // Rien à envoyer : on ne continue que s'il y a quelque chose à lire. Au premier tour,
     // un appareil rattaché demande toujours ; ensuite, seulement si l'hôte a dit « encore ».
     const aLire = depuis !== null && (tour === 0 || encore);
@@ -554,7 +557,8 @@ export function surveillerLeRetour({ document, fenetre, auRetour }) {
     texte  : la phrase à écrire, ou null s'il n'y a rien à dire (pas d'hôte, ou pas
              encore de réponse) ;
     bouton : "rattacher" pour offrir « C'est mon appareil », "detacher" pour offrir
-             « Ce n'est pas mon appareil », ou null.
+             « Ce n'est pas mon appareil », "connecter" pour offrir « Me connecter » (personne
+             n'est connecté, et le serveur l'a dit : le réseau est là ; route A, H3), ou null.
 */
 export function phraseDuDepot(vue) {
   const rien = { texte: null, bouton: null };
@@ -564,7 +568,7 @@ export function phraseDuDepot(vue) {
   if (etat === "personne") {
     return dire(typeof joueur === "string"
       ? `Personne n'est connecté. Cet appareil est celui de ${joueur} : ce qui se fait ici entrera dans son compte à sa prochaine connexion.`
-      : "Personne n'est connecté : ton parcours reste sur cet appareil pour l'instant.");
+      : "Personne n'est connecté : ton parcours reste sur cet appareil pour l'instant.", "connecter");
   }
   if (etat === "parent") return dire("Compte parent : rien n'est gardé dans le compte d'un enfant.");
   if (etat === "injoignable") return dire("Pas de réseau : ton parcours reste sur cet appareil, le dépôt reprendra tout seul.");
