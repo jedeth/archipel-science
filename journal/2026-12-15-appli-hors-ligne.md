@@ -1,0 +1,111 @@
+# L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
+
+**Statut :** audit réalisé ; route A décidée par Jérôme (pas encore commencée)
+**Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
+
+## Le besoin
+
+Jérôme : « auditer la capacité de fabriquer l'appli pour téléphone », et dire « où en est le
+chantier de synchronisation entre une appli embarquée hors ligne (PC ou smartphone) et la base de
+vérité sur le serveur, que ce soit du point de vue des données de connaissances maths sciences ou
+bien du parcours et des évaluations faites par les utilisateurs ».
+
+L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a été fabriqué ni installé.
+
+## L'audit, 1 : fabriquer l'appli pour téléphone (APK)
+
+- **Le projet Android existe** (`jeu-physique/android/`, Capacitor 8.6.3) : Android 7 au moins
+  (`minSdk 24`), cible l'API 36. Le jeu compilé est autonome : 29 Mo, dont 19 Mo pour Giac ; aucun
+  appel extérieur ; le clavier mathématique est réglé pour ne rien télécharger
+  (`src/clavier/mathlive.js` : `fontsDirectory = null`, `soundsDirectory = null`) ; `base: "./"`
+  dans `vite.config.js`, donc le même jeu sert sous `/jeu-physique/` et dans l'APK.
+- **La fabrication se faisait sur le PC Windows de Jérôme** (Android Studio, JDK 21,
+  `npm run android` puis `gradlew assembleDebug` : `jeu-physique/LISEZ-MOI.md`, « Fabriquer et
+  installer l'APK »). Dernière trace d'une APK installée : **le 18/11/2026**. L'APK du téléphone n'a
+  donc ni l'océan, ni le moule, ni les ateliers, ni les trois portes, ni le collège et le lycée.
+- **Personne ne peut la fabriquer aujourd'hui telle quelle** : le PC n'a plus de copie du dépôt (ni
+  clone ni git, constaté le 12/12) ; le serveur n'a ni Java ni SDK Android (25 Go libres, mais 7 Go
+  de mémoire partagés avec la production).
+- **Trois choses à régler avant de donner une APK aux enfants :**
+  - **la signature** : l'APK est signée avec la clé de débogage de la machine qui la fabrique. Une
+    APK fabriquée ailleurs ne remplace pas l'ancienne : il faut désinstaller, ce qui efface la
+    progression gardée sur le téléphone. Il faut une clé fixe, gardée à part ;
+  - **l'identité** : l'appli s'appelle encore « Jeu de physique », avec l'identifiant de l'essai du
+    premier jour, `fr.jeuphysique.essaigiac`. En changer plus tard, c'est publier une autre appli ;
+  - **le numéro de version** n'a jamais bougé (`versionCode 1`).
+- **Dans l'APK, sans serveur** : l'île des parenthèses n'est pas jouable ; « Ma séance » se joue
+  mais n'enregistre rien (un message le dit) ; rien n'a été essayé sur un vrai téléphone depuis le
+  18/11 (l'affichage de la carte, les ateliers).
+- **Piste proposée par Claude Code, non décidée** : fabriquer l'APK sur GitHub (ses machines ont
+  Java et le SDK Android), la clé fixe en secret du dépôt, l'APK téléchargée par Jérôme. La
+  fabrication sur le serveur reste dans « ce qu'on ne fait pas sans décision »
+  (`MISE-EN-LIGNE-CONSIGNE.md`, § 5).
+
+## L'audit, 2 : la synchronisation
+
+### Les connaissances (îles, fiches, cartes, notions, parcours, Chimiodex)
+
+- **La vérité est le dépôt git** (`main`) : sources de l'océan, fiches du moule, notions, parcours,
+  données du Chimiodex, registre des cartes validées. Le serveur ne garde aucune base de contenu ; il
+  sert le jeu compilé (`jeu-physique/dist`). `commun/titres-du-jeu.js` est partagé avec l'appli (la
+  page du parent).
+- **Sur le web**, tout est à jour à chaque mise en ligne.
+- **Dans l'APK**, le contenu est figé à la fabrication : aucune mise à jour à distance. Une nouvelle
+  APK à chaque changement.
+- **Le web ne marche pas sans réseau** : pas de version installable depuis le navigateur (PWA), pas
+  de service worker.
+
+### Les parcours et les évaluations des enfants
+
+| Donnée | La vérité | Web, ouvert depuis l'appli | APK |
+|---|---|---|---|
+| Journal du jeu : étapes traversées, cartes gagnées, séries de l'Olympiade, effacements | serveur, `journal/<élève>.jsonl`, qu'on ne fait qu'allonger (2 Mo par enfant) | dépôt et réception, dans les deux sens, entre tous les appareils de l'enfant ; supporte les coupures (15 s, une synchronisation à la fois, nouvel essai) | reste sur le téléphone ; perdu à la désinstallation |
+| Progression du calcul, « Ma séance » (vecteurs) | serveur, `progression/<compte>.json` | lue et écrite ; l'appli garde une copie locale, retente, réunit deux copies qui ont divergé | « Ma séance » n'enregistre rien |
+| Carnet du parcours, collection du Chimiodex | appareil, en double, recalés sur le journal | recalés à chaque paquet reçu | appareil seulement |
+| Détail des séries de l'Olympiade, pages A1, A2, B3 | appareil seulement | non envoyé | appareil seulement |
+
+- **Ce qui existe** (chantier 3, en ligne depuis le 04/12) : le bon modèle pour le hors-ligne, un
+  journal de faits qu'on ne fait qu'allonger, réuni entre appareils ; les questions « qui joue » et
+  « Cet appareil est-il à toi ? » ; la logique, pure et testée (`jeu-physique/src/lib/depot.js`,
+  78 + 26 essais), réutilisable par une appli installée (`REGISTRE-ET-JOURNAL.md`, § 3).
+- **Ce qui manque** est le « chantier 5 » (`REGISTRE-ET-JOURNAL.md`, § 4 : l'application installable,
+  le rattachement d'un appareil à un enfant, la boutique privée), **pas commencé**. L'obstacle
+  concret : l'APK ne sait pas qui joue, et ne peut pas parler au serveur. Le cookie de session est
+  `SameSite=strict` et le serveur ne répond pas aux appels d'une autre origine (celle de l'APK est
+  `https://localhost`).
+
+## Ce qui est décidé
+
+- **La route A d'abord** (Jérôme, 15/12) : rendre le site installable et utilisable hors ligne
+  (PWA), sur PC et sur téléphone Android. Le navigateur garde le jeu en mémoire. **Pourquoi** :
+  l'appli reste sur le même site, donc la connexion et la synchronisation du chantier 3 servent en
+  principe sans changement (à vérifier à la conception) ; le contenu se met à jour seul dès que
+  l'appareil retrouve le réseau ; elle couvre le PC et le téléphone d'un coup.
+- **Pas d'iPhone envisagé pour l'instant** (Jérôme, 15/12). La limite de la route A sur iPhone, où
+  le navigateur peut effacer les données gardées, ne pèse donc pas.
+- **La branche Dependabot de Capacitor est supprimée** (Jérôme, 15/12) : sa PR #37 (8.6.2 vers
+  8.6.3) avait été fusionnée le 12/12, seule la branche était restée. GitHub n'a plus que `main`.
+
+## Ce qui a été écarté
+
+- **La route B d'abord** (l'APK et le chantier 5 : une connexion propre à l'appli, par exemple par
+  le code d'appareil à 6 chiffres qui existe déjà ; un chemin d'appel au serveur ; l'écriture de la
+  progression ; la clé de signature ; la fabrication ; une APK neuve à chaque contenu). **Pourquoi** :
+  plus lourde, alors que la route A réutilise ce qui existe. Elle est **reportée, pas abandonnée** :
+  c'est le chemin du Play Store.
+
+## Questions ouvertes
+
+- **La conception de la route A** — Jérôme : son périmètre (le jeu seul, ou aussi la page des
+  exercices de l'appli de calcul ?) ; ce que voit un enfant dont la session a expiré pendant qu'il
+  jouait hors ligne ; la mise à jour du jeu gardé en mémoire (29 Mo, dont Giac) ; ce qui se passe
+  au premier lancement sans réseau.
+- **L'APK, plus tard** — Jérôme : la fabriquer sur GitHub ? la clé de signature fixe ; l'identifiant
+  et le nom définitifs, avant de la donner aux enfants.
+- **Un essai sur un vrai téléphone** du jeu d'aujourd'hui, par le navigateur, en attendant — Jérôme.
+
+## Suite
+
+- Quand Jérôme donne le feu vert : une conception de la route A, validée avant le code, comme pour
+  les tranches E1 à E4.
+- Cette entrée part avec la tranche suivante (branche locale `apres-le-15-12`).

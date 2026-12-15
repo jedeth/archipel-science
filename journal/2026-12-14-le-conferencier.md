@@ -1,6 +1,6 @@
 # Le conférencier : le film d'un chapitre, prototype sur la seconde en maths — 14/12/2026
 
-**Statut :** prototype réalisé sur la branche `conferencier`, poussée le 14/12 (PR #63, rien en ligne) ; les quatre choix de conception décidés par Jérôme le 14/12
+**Statut :** réalisé : PR #63 fusionnée (`b883062`) et en ligne le 15/12, à la demande de Jérôme ; les quatre choix de conception décidés par Jérôme le 14/12
 **Participants :** Jérôme (demande), Claude Code (proposition, prototype)
 
 ## Le besoin
@@ -78,3 +78,9 @@ validées toutes les quatre après avoir vu le film :
 - Fait le 14/12, sur « oui, pousse et ouvre la PR, arrête le serveur » : la branche `conferencier`
   est poussée, **PR #63** ouverte (https://github.com/jedeth/archipel-science/pull/63) ; le serveur
   d'essai était déjà arrêté (rien n'écoutait sur le port 4791).
+- Fait le 15/12, sur « fusionne la PR #63 puis la #65 et mets en ligne » : PR #63 fusionnée
+  (`b883062`), puis la PR #65 du chantier « compléter la seconde et la 4e », qui la contenait ; mise
+  en ligne commune (voir `2026-12-14-completer-la-seconde-et-la-4e.md`, « Fusion et mise en
+  ligne »). Le même jour, à sa demande, la branche `conferencier` (locale et GitHub) et son dossier
+  `/home/molina/archipel-suite` sont supprimés ; ce dossier a été recréé pour la branche suivante,
+  `apres-le-15-12`.

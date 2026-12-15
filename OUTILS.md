@@ -27,12 +27,12 @@ Versions lues le 18 novembre 2026 dans `package-lock.json` (branche `main`), sau
 | Svelte | dessine l'écran | 5.57.3 | oui | npm | MIT |
 | KaTeX | dessine les formules | 0.19.1 | oui | npm | MIT |
 | Giac | calcule, avec les unités | 1.9.0 (fichier du 22 octobre 2025) | oui | copie à la main | GPL 3 |
-| Capacitor (core, android) | emballe en application Android | 8.6.2 | oui | npm | MIT |
+| Capacitor (core, android) | emballe en application Android | 8.6.3 | oui | npm | MIT |
 | three.js | dessine en 3D | 0.187.0, **à l'essai** (branche `essai-3d`) | oui, sur cette branche | npm | MIT |
 | Vite | assemble les fichiers | 8.3.8 | non | npm | MIT |
 | vite-plugin-svelte | apprend Svelte à Vite | 7.3.1 | non | npm | MIT |
 | Vitest | lance les tests | 5.1.0 | non | npm | MIT |
-| Capacitor CLI | fournit la commande `cap` | 8.6.2 | non | npm | MIT |
+| Capacitor CLI | fournit la commande `cap` | 8.6.3 | non | npm | MIT |
 | yaml | lit les cartes du Chimiodex pendant l'assemblage | 2.9.1 (lue le 26 novembre 2026) | non | npm | ISC |
 | Bangers, Atkinson Hyperlegible | les deux polices des cartes du Chimiodex | fichiers des paquets `@fontsource` 5.3.0 (comparés le 26 novembre 2026) | oui | copie à la main | SIL OFL 1.1 |
 | Chaîne Android | fabrique l'APK | plugin Android Gradle 8.13.0, Gradle 8.14.3, JDK 21 | en partie | imposée par Capacitor 8 | Apache 2.0 (non relu ce jour) |

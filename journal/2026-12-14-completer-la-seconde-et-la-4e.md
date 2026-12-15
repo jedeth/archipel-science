@@ -1,6 +1,6 @@
 # Compléter la seconde et la 4e : les cartes, les fiches, les parcours et les îles qui manquent — 14/12/2026
 
-**Statut :** décidé par Jérôme (le chantier) ; en cours (branche locale `completer-seconde-4e`)
+**Statut :** décidé par Jérôme (le chantier) ; réalisé : PR #65 fusionnée (`54552c7`) et en ligne le 15/12, à la demande de Jérôme ; rien n'est validé
 **Participants :** Jérôme (demande), Claude Code (audit, plan, rédaction)
 
 ## Le besoin
@@ -453,3 +453,30 @@ Questions laissées à Jérôme :
 - `jouer_ocean.py` reste cassé depuis l'accueil (ses comptes sont à jour : 353 cartes).
 - les parcours de maths de 5e, 4e et 3e suivent les repères de 2019 : à relire avec le nouveau
   programme du cycle 4 (BO n° 10 du 5 mars 2026), qui entre en 5e à la rentrée 2026.
+
+## Fusion et mise en ligne (15/12)
+
+Sur les demandes de Jérôme, dans l'ordre : « pousse completer-seconde-4e et ouvre la PR » (PR #65,
+69 commits, dont les 4 du conférencier) ; « fusionne la PR #63 puis la #65 et mets en ligne » ;
+« supprime les branches et leurs dossiers ».
+
+- Les deux PR avaient leurs essais GitHub au vert. #63 fusionnée (`b883062`), puis #65
+  (`54552c7`).
+- Le clone servi tiré ; `npm test` à la racine au vert (42 essais de `commun`, 774 de l'appli,
+  3 888 du jeu) ; le jeu recompilé (en ligne aussitôt) ; les données sauvegardées
+  (`/root/sauvegardes-olympiade/2026-12-15`) ; l'image d'avant gardée sous
+  `algebre-algebre:avant-completer` ; le conteneur reconstruit, parce que
+  `commun/titres-du-jeu.js` est copié dans l'image. Vérifié : conteneur sain, cinq comptes, titres
+  neufs dans le conteneur, empreinte du jeu identique dedans et dehors.
+- Le ménage : `completer-seconde-4e` et `conferencier` (locales et GitHub), et les branches de
+  travail locales fusionnées dedans (`contenu-ajouts-lycee`, `ile-maquette`, `etapes-4e-maths`,
+  `etapes-4e-pc`, `contenu-son`, `contenu-tableau`, puis `contenu-cartes-4-6`, `contenu-formes`,
+  `contenu-python-robot`, `contenu-sondage-roue`, `testeur-suite`, `testeur-sac`), avec leurs huit
+  dossiers. Avant chaque suppression : branche contenue dans `main`, fichiers hors commit comparés à
+  toutes les versions de `main`. Un seul fichier n'y était pas : un premier état du monde de
+  l'atome (14/12 au matin, cinq modes, dont « reussite » pour tableau3, les cartes des éléments de
+  1869), gardé dans `/home/molina/brouillons-gardes/` avec un `LISEZ-MOI.md`. Les captures d'essai
+  sont recopiées dans `jeu-physique/essais/vues/` du clone servi.
+- Gardée, à la demande de Jérôme (« c'est pour plus tard ») : la branche locale `essai-3d`
+  (modèles moléculaires avec three.js, 18/11), qui n'est pas dans `main`.
+- Les quatre questions de la section précédente restent ouvertes.
