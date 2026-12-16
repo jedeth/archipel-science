@@ -22,7 +22,7 @@
   Toute la préparation est dans « preparer », qui ne touche à aucun fichier : c'est elle que le
   test essaie. La partie qui écrit est en bas, et ne tourne que si ce fichier est lancé.
 */
-import { copyFileSync, mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { dirname, join, relative, resolve, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PROFILS, fabriquerSac, texteDuSac } from "../../src/testeur/sac.js";
@@ -79,12 +79,22 @@ export function preparer([profil, dossier] = []) {
   };
 }
 
+/**
+ * Le mode d'emploi, tel qu'il est déposé là où Python ne s'appelle pas « python3 » (tranche U4,
+ * 16/12/2026 : sous Windows, « py -3.12 »). Seul le nom de la commande change.
+ * Reçoit : le texte du mode d'emploi ; le nom de Python (la variable TESTEUR_PYTHON), ou rien.
+ */
+export function modeDEmploiPour(texte, python) {
+  return python ? texte.replaceAll("python3 banc.py", `${python} banc.py`) : texte;
+}
+
 /** Fait ce que « preparer » a prévu. (Le banc est rendu exécutable : « ./banc.py lire » marche aussi.) */
-export function appliquer({ dossiers, ecrire, copier }) {
+export function appliquer({ dossiers, ecrire, copier }, python = process.env.TESTEUR_PYTHON) {
   for (const d of dossiers) mkdirSync(d, { recursive: true });
   for (const { chemin, contenu } of ecrire) writeFileSync(chemin, contenu);
   for (const { depuis, vers } of copier) {
-    copyFileSync(depuis, vers);
+    if (python && vers.endsWith("MODE-D-EMPLOI-DU-TESTEUR.md")) writeFileSync(vers, modeDEmploiPour(readFileSync(depuis, "utf8"), python));
+    else copyFileSync(depuis, vers);
     if (vers.endsWith(".py")) chmodSync(vers, 0o755);
   }
 }
