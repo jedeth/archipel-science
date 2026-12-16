@@ -377,6 +377,26 @@ describe("la synchronisation : le dépôt", () => {
     expect(lireLaPage(stockage).deposes.sort()).toEqual(["a", "ailleurs", "sans-nom"]);
   });
 
+  it("recevoir: false (le retour du réseau au milieu d'une étape) : dépose, mais ne reçoit rien et le curseur ne bouge pas (route A, H3)", async () => {
+    const ailleurs = fait("ailleurs", 0, { qui: "lelio", appareil: "appareil-2" });
+    const hote = fauxHote({ connecte: LELIO, lignes: [ailleurs] });
+    const journal = fauxJournal([fait("sans-nom", 1), fait("a", 2, { qui: "lelio" })]);
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio" });
+    const resultat = await synchroniser({ retour: "/", stockage, chercher: hote.chercher, journal, recevoir: false });
+
+    expect(resultat).toMatchObject({ etat: "depose", recus: [] });
+    expect(hote.depots()).toEqual([{ faits: [fait("sans-nom", 1), fait("a", 2, { qui: "lelio" })], depuis: null }]);
+    expect(journal.etat.faits.map((f) => f.id)).toEqual(["sans-nom", "a"]);
+    expect(lireLaPage(stockage)).toMatchObject({ pour: "lelio", curseur: 0 });
+    // Rien à déposer : pas un appel au dépôt (seulement « qui joue ? »).
+    const avant = hote.depots().length;
+    await synchroniser({ retour: "/", stockage, chercher: hote.chercher, journal, recevoir: false });
+    expect(hote.depots().length).toBe(avant);
+    // La synchronisation suivante, entière, reçoit ce qui a été fait ailleurs.
+    const entiere = await synchroniser({ retour: "/", stockage, chercher: hote.chercher, journal });
+    expect(entiere.recus.map((f) => f.id)).toEqual(["ailleurs"]);
+  });
+
   it("sur un appareil rattaché : demande à lire même sans rien à déposer, puis reprend au curseur", async () => {
     const hote = fauxHote({ connecte: LELIO, lignes: [fait("x1", 0, { qui: "lelio" })] });
     const journal = fauxJournal();
@@ -713,13 +733,19 @@ describe("la phrase qui dit où va le parcours", () => {
     const phrase = phraseDuDepot({ etat: "personne", compte: null, joueur: null });
     expect(phrase.texte).toContain("Personne n'est connecté");
     expect(phrase.texte).toContain("reste sur cet appareil");
-    expect(phrase.bouton).toBeNull();
+    expect(phrase.bouton).toBe("connecter"); // le serveur a répondu : le réseau est là (route A, H3)
   });
 
   it("personne n'est connecté sur l'appareil d'un enfant : on dit à qui ira ce qui s'y fait", () => {
     const phrase = phraseDuDepot({ etat: "personne", compte: null, joueur: "lelio" });
     expect(phrase.texte).toContain("celui de lelio");
-    expect(phrase.bouton).toBeNull();
+    expect(phrase.bouton).toBe("connecter");
+  });
+
+  it("« Me connecter » n'est offert que quand personne n'est connecté (route A, H3)", () => {
+    for (const etat of ["injoignable", "parent", "autre-compte", "eleve", "depose", "attente", "sans-hote"]) {
+      expect(phraseDuDepot({ etat, compte: "lelio", joueur: "lelio" }).bouton, etat).not.toBe("connecter");
+    }
   });
 
   it("un parent : rien n'est gardé", () => {

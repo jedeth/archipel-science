@@ -1,7 +1,7 @@
 // test/stockage.test.js — localStorage d'abord, serveur ensuite, envoi en attente.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { creerStockage, creerStockageApercu, CLE_ATTENTE, ConflitProgression, cleLocale } from '../client/js/stockage.js';
+import { creerStockage, creerStockageApercu, CLE_ATTENTE, cleDeLAttente, ConflitProgression, cleLocale } from '../client/js/stockage.js';
 
 const CLE_LOCALE = cleLocale('eleve');
 
@@ -73,7 +73,7 @@ test('enregistrer écrit le localStorage puis le serveur', async () => {
   assert.ok(p.modifieLe);
   assert.equal(JSON.parse(ls.getItem(CLE_LOCALE)).serie, 4);
   assert.equal(etat.serveur.serie, 4);
-  assert.equal(ls.getItem(CLE_ATTENTE), null);
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), null);
 });
 
 test('hors ligne : enregistrer garde en attente, renvoyerSiAttente rattrape', async () => {
@@ -83,11 +83,11 @@ test('hors ligne : enregistrer garde en attente, renvoyerSiAttente rattrape', as
   const p = await s.charger();
   p.serie = 2;
   assert.equal(await s.enregistrer(p), false);
-  assert.equal(ls.getItem(CLE_ATTENTE), '1');
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), '1');
   etat.panne = false;
   assert.equal(await s.renvoyerSiAttente(), true);
   assert.equal(etat.serveur.serie, 2);
-  assert.equal(ls.getItem(CLE_ATTENTE), null);
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), null);
 });
 
 test('charger : le plus récent gagne, et le local plus récent est renvoyé au serveur', async () => {
@@ -101,6 +101,34 @@ test('charger : le plus récent gagne, et le local plus récent est renvoyé au 
   etat.serveur.modifieLe = '2026-10-09T11:00:00.000Z';
   etat.serveur.serie = 9;
   assert.equal((await s.charger()).serie, 9);
+});
+
+test('route A, H3 : le serveur n’a rien encore ({}), une copie locale faite sans réseau attend → elle part au chargement', async () => {
+  const ls = faireLocalStorage();
+  const locale = { version: 2, modifieLe: '2026-12-15T10:00:00.000Z', nomApp: 'Archipel', serie: 1, competences: {}, historique: [{ gabarit: 'dist-1', juste: true, date: '2026-12-15T09:59:00.000Z' }], sessions: [], niveauxOuverts: [1], creature: { nom: 'Pif', stade: 0 }, defis: { records: {}, parties: [] }, physique: {}, routage_en_cours: null, validees: {} };
+  ls.setItem(CLE_LOCALE, JSON.stringify(locale));
+  ls.setItem(cleDeLAttente('eleve'), '1');
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const p = await s.charger();
+  assert.equal(p.nomApp, 'Archipel');
+  assert.equal(etat.serveur.nomApp, 'Archipel', 'la copie locale est au serveur');
+  assert.equal(etat.serveur.creature.nom, 'Pif');
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), null, 'plus rien n’attend');
+});
+
+test('route A, H3 : un serveur illisible ou d’une version inconnue n’est jamais écrasé par la copie locale', async () => {
+  for (const serveur of [{ version: 3, modifieLe: '2026-11-03T10:00:00.000Z', serie: 4, competences: {}, historique: [] }, { n: 'importe quoi' }]) {
+    const ls = faireLocalStorage();
+    ls.setItem(CLE_LOCALE, JSON.stringify({ version: 2, modifieLe: '2026-12-15T10:00:00.000Z', serie: 1, competences: {}, historique: [], sessions: [] }));
+    ls.setItem(cleDeLAttente('eleve'), '1');
+    const etat = { serveur: structuredClone(serveur) };
+    const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+    await s.charger();
+    assert.deepEqual(etat.serveur, serveur, JSON.stringify(serveur));
+    assert.ok(!etat.appels.some((a) => a.methode === 'PUT'));
+    assert.equal(ls.getItem(cleDeLAttente('eleve')), '1', 'la copie attend toujours');
+  }
 });
 
 test('exporter / importer', () => {
@@ -132,9 +160,9 @@ test('chaque compte a sa propre copie locale, et la déconnexion l’oublie', as
   const q = await parent.charger();
   assert.equal(q.nomApp, null);
   assert.equal(etatEleve.serveur.nomApp, 'Zog', 'le serveur de l’élève est intact');
-  eleve.oublierLocal();
+  assert.equal(eleve.oublierLocal(), true);
   assert.equal(ls.getItem(cleLocale('eleve')), null);
-  assert.equal(ls.getItem(CLE_ATTENTE), null);
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), null);
 });
 
 test('serveur injoignable au chargement, sans local : la première sauvegarde ne l’écrase pas', async () => {
@@ -185,7 +213,7 @@ test('importer accepte une progression sans champ creature (tranches 1 et 2), et
   assert.equal(importee.nomApp, 'Zog');
 });
 
-test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en attente', async () => {
+test('session expirée (401) : surDeconnexion est appelée, et la copie de ce compte attend (route A, H3, relecture)', async () => {
   const etat = { serveur: {}, deconnecte: true };
   let appels = 0;
   const ls = faireLocalStorage();
@@ -195,7 +223,7 @@ test('session expirée (401) : surDeconnexion est appelée, rien n’est mis en 
   assert.equal(appels, 1);
   assert.equal(await s.enregistrer(p), false);
   assert.equal(appels, 2);
-  assert.equal(ls.getItem(CLE_ATTENTE), null, 'un 401 n’est pas une panne réseau : rien à renvoyer plus tard');
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), '1', 'la copie n’est pas partie : elle attend (« Ma séance » attendra derrière elle)');
 });
 
 // ── Tranche 7 : la migration à la lecture, depuis l'application (relecture) ──
@@ -441,7 +469,8 @@ test('la session est passée à un autre compte : rien n’est mêlé, la page e
   assert.equal(prevenue, 1);
   assert.equal(deconnexions, 0);
   assert.deepEqual(etat.serveur, deSaul, 'la progression de Saul est intacte, sans les étapes de Côme');
-  assert.equal(ls.getItem(CLE_ATTENTE), null, 'ce n’est pas une panne : rien à renvoyer sous cette session');
+  assert.equal(ls.getItem(cleDeLAttente('saul')), null, 'rien n’attend pour Saul');
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1', 'la copie de Côme n’est pas partie : elle attend, sous sa marque à lui');
   assert.deepEqual(JSON.parse(ls.getItem(cleLocale('come'))).validees, p.validees, 'ce que Côme vient de faire reste sur l’appareil, sous sa clé');
 });
 
@@ -466,7 +495,97 @@ test('un autre 403 reste une panne ordinaire : l’envoi attend', async () => {
   const s = creerStockage({ fetch, localStorage: ls, identifiant: 'come', surAutreCompte: () => { prevenue += 1; } });
   assert.equal(await s.enregistrer(await s.charger()), false);
   assert.equal(prevenue, 0);
-  assert.equal(ls.getItem(CLE_ATTENTE), '1');
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1');
+});
+
+// ── Route A, H3, relecture : une marque d'attente par compte ────────────────────
+
+test('la marque d’attente est celle du compte : l’envoi réussi d’un autre compte ne l’efface pas', async () => {
+  const ls = faireLocalStorage();
+  const etatCome = { serveur: {}, panne: true };
+  const come = creerStockage({ fetch: faireFetch(etatCome), localStorage: ls, identifiant: 'come' });
+  const p = await come.charger();
+  p.nomApp = 'Archipel';
+  assert.equal(await come.enregistrer(p), false);
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1');
+  const etatSaul = { serveur: {} };
+  const saul = creerStockage({ fetch: faireFetch(etatSaul), localStorage: ls, identifiant: 'saul' });
+  assert.equal(await saul.enregistrer(await saul.charger()), true);
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1', 'la copie de Côme attend toujours');
+  assert.equal(ls.getItem(cleDeLAttente('saul')), null);
+});
+
+test('un conflit (409) laisse la copie en attente, jusqu’au prochain envoi réussi', async () => {
+  const ls = faireLocalStorage();
+  const etat = { serveur: {} };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'eleve' });
+  const p = await s.charger();
+  etat.serveur = { version: 2, modifieLe: '2026-12-15T12:00:00.000Z', serie: 0, competences: {}, historique: [], sessions: [] };
+  await assert.rejects(() => s.enregistrer(p), (e) => e instanceof ConflitProgression);
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), '1');
+  assert.equal(await s.enregistrer(p), true);
+  assert.equal(ls.getItem(cleDeLAttente('eleve')), null);
+});
+
+test('au chargement, la marque s’efface quand le serveur a déjà tout ce que garde la copie', async () => {
+  const ls = faireLocalStorage();
+  const serveur = { version: 2, modifieLe: '2026-12-15T12:00:00.000Z', serie: 1, competences: {}, historique: [{ gabarit: 'dist-1', juste: true, date: '2026-12-15T11:00:00.000Z' }], sessions: [] };
+  ls.setItem(cleLocale('come'), JSON.stringify({ ...structuredClone(serveur), modifieLe: '2026-12-15T11:30:00.000Z' }));
+  ls.setItem(cleDeLAttente('come'), '1');
+  const s = creerStockage({ fetch: faireFetch({ serveur: structuredClone(serveur) }), localStorage: ls, identifiant: 'come' });
+  await s.charger();
+  assert.equal(ls.getItem(cleDeLAttente('come')), null);
+});
+
+test('au chargement, sans copie locale, rien n’attend', async () => {
+  const ls = faireLocalStorage();
+  ls.setItem(cleDeLAttente('come'), '1');
+  const s = creerStockage({ fetch: faireFetch({ serveur: {} }), localStorage: ls, identifiant: 'come' });
+  await s.charger();
+  assert.equal(ls.getItem(cleDeLAttente('come')), null);
+});
+
+test('serveur injoignable au chargement : la marque reste', async () => {
+  const ls = faireLocalStorage();
+  ls.setItem(cleLocale('come'), JSON.stringify({ version: 2, modifieLe: '2026-12-15T11:30:00.000Z', serie: 0, competences: {}, historique: [], sessions: [] }));
+  ls.setItem(cleDeLAttente('come'), '1');
+  const s = creerStockage({ fetch: faireFetch({ serveur: {}, panne: true }), localStorage: ls, identifiant: 'come' });
+  await s.charger();
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1');
+});
+
+test('oublierLocal n’efface pas une copie qui attend d’être envoyée', async () => {
+  const ls = faireLocalStorage();
+  const etat = { serveur: {}, panne: true };
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: ls, identifiant: 'come' });
+  const p = await s.charger();
+  p.nomApp = 'Archipel';
+  await s.enregistrer(p);
+  assert.equal(s.oublierLocal(), false, 'rien n’est effacé');
+  assert.equal(JSON.parse(ls.getItem(cleLocale('come'))).nomApp, 'Archipel');
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1');
+});
+
+test('la marque d’avant H3, commune à l’appareil, devient celle du premier compte qui ouvre la page', async () => {
+  const ls = faireLocalStorage();
+  ls.setItem(CLE_ATTENTE, '1');
+  ls.setItem(cleLocale('come'), JSON.stringify({ version: 2, modifieLe: '2026-12-15T11:30:00.000Z', serie: 0, competences: {}, historique: [], sessions: [] }));
+  const s = creerStockage({ fetch: faireFetch({ serveur: {}, panne: true }), localStorage: ls, identifiant: 'come' });
+  await s.charger();
+  assert.equal(ls.getItem(CLE_ATTENTE), null);
+  assert.equal(ls.getItem(cleDeLAttente('come')), '1');
+});
+
+test('un envoi réussi le dit (surEnvoiReussi) : la page retire le bandeau de session terminée', async () => {
+  const etat = { serveur: {}, deconnecte: true };
+  let reussis = 0;
+  const s = creerStockage({ fetch: faireFetch(etat), localStorage: faireLocalStorage(), identifiant: 'eleve', surEnvoiReussi: () => { reussis += 1; } });
+  const p = await s.charger();
+  assert.equal(await s.enregistrer(p), false);
+  assert.equal(reussis, 0);
+  etat.deconnecte = false;
+  assert.equal(await s.enregistrer(p), true);
+  assert.equal(reussis, 1);
 });
 
 // ── La remise à neuf d'un compte (04/12/2026) ───────────────────────────────

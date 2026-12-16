@@ -31,10 +31,22 @@
   import { CARTES_DE_DEPART, collectionAvec } from "../lib/chimiodex-collection.js";
   import { journal } from "../lib/journal.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
+  import { horsLigne } from "../hors-ligne/hors-ligne.svelte.js";
+  import { leServeurRepond, PAS_DE_RESEAU } from "../../../commun/sortie.js";
 
   // Le bouton de retour vers l'appli qui a ouvert le jeu (19/11/2026) : seulement si
   // l'adresse de la page en donne un (voir src/lib/retour.js). Dans l'APK, il n'y en a pas.
   const retour = adresseDeRetour(window.location.search);
+
+  // « Me connecter » (route A, H3) : personne n'est connecté. La page de connexion n'est pas
+  // dans la copie de l'appareil : on vérifie d'abord que le serveur répond (commun/sortie.js),
+  // sinon on le dit, au lieu d'ouvrir une page d'erreur du navigateur.
+  let sortie = $state(null);
+  async function meConnecter() {
+    sortie = null;
+    if (await leServeurRepond({ chercher: (adresse, options) => window.fetch(adresse, options) })) window.location.href = "/connexion";
+    else sortie = PAS_DE_RESEAU;
+  }
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode choisi ("ep1", "v3"…) ;
   // auVoirLaCarte       : la fonction à appeler pour revenir à la carte ;
@@ -204,6 +216,8 @@
         <div class="choix appareil">
           {#if phrase.bouton === "rattacher"}
             <button class="bouton-secondaire" onclick={() => depot.rattacher()}>C'est mon appareil</button>
+          {:else if phrase.bouton === "connecter"}
+            <button class="bouton-secondaire" onclick={meConnecter}>Me connecter</button>
           {:else}
             <button class="bouton-secondaire" onclick={() => depot.detacher()}>Ce n'est pas mon appareil</button>
           {/if}
@@ -214,6 +228,18 @@
          question est à l'écran, c'est lui qui le dit (voir App.svelte). -->
     {#if depot.avis !== null && !depot.question}
       <p class="depot" role="status">{depot.avis}</p>
+    {/if}
+    {#if sortie !== null}
+      <p class="depot" role="status">{sortie}</p>
+    {/if}
+    <!-- Jouer sans réseau (route A) : où en est la copie de cet appareil. Rien sur un appareil
+         qui n'est pas rattaché (voir hors-ligne/regles.js, phraseDeLaCopie). -->
+    {#if horsLigne.phrase !== null}
+      <p class="depot" role="status">{horsLigne.phrase}</p>
+    {/if}
+    <!-- Une nouvelle version, installée sur l'appareil, s'ouvrira au prochain lancement (D4). -->
+    {#if horsLigne.nouvelle !== null}
+      <p class="depot" role="status">{horsLigne.nouvelle}</p>
     {/if}
     {#if confirmation}
       <p>
@@ -230,6 +256,8 @@
         Effacer le parcours
       </button>
     {/if}
+    <!-- La version du jeu, toujours : elle dit si l'appareil a la dernière (conception, D4). -->
+    <p class="version">{horsLigne.version}</p>
   </div>
 </div>
 
@@ -253,6 +281,7 @@
     color: var(--encre-douce);
   }
   .memoire .choix { display: flex; gap: 10px; flex-wrap: wrap; }
+  .memoire .version { margin: 14px 0 0 0; font-size: 12px; }
   /* Le bouton de l'appareil : un peu d'air avant le bouton « Effacer le parcours ». */
   .memoire .choix.appareil { margin-bottom: 12px; }
   .memoire .bouton-secondaire:disabled { border-color: #9aa3b0; color: #6b7480; }

@@ -65,11 +65,18 @@ function reponse(statut, corps) {
     parTour     : combien de lignes l'hôte rend au plus dans une réponse (500 chez le
                   vrai). Au-delà, il dit « encore », et le jeu fait un tour de plus.
 */
-function fauxHote({ connecte = null, journaux = {}, parTour = Infinity } = {}) {
-  const hote = { connecte, journaux, appels: [], avantDepot: null, porte: null, parTour };
+function fauxHote({ connecte = null, journaux = {}, parTour = Infinity, progressions = {} } = {}) {
+  const hote = { connecte, journaux, appels: [], avantDepot: null, porte: null, parTour, progressions, depots: [] };
   hote.chercher = async (adresse, options = {}) => {
     hote.appels.push(adresse);
     if (hote.porte !== null) await hote.porte(adresse);
+    // La progression de l'appli (« Ma séance », route A, H3) : sans les précautions du vrai.
+    if (adresse === "/api/progression" && hote.connecte?.role === "eleve") {
+      const qui = hote.connecte.identifiant;
+      if ((options.method ?? "GET") === "GET") return reponse(200, hote.progressions[qui] ?? {});
+      hote.progressions[qui] = JSON.parse(options.body);
+      return reponse(200, { ok: true });
+    }
     if (adresse === "/api/journal" && hote.avantDepot !== null) {
       const geste = hote.avantDepot;
       hote.avantDepot = null;
@@ -82,6 +89,7 @@ function fauxHote({ connecte = null, journaux = {}, parTour = Infinity } = {}) {
     if (options.headers[ENTETE_DU_JOURNAL] !== compte) return reponse(403, { erreur: "autre-compte" });
     const lignes = (hote.journaux[compte] ??= []);
     const { faits, depuis } = JSON.parse(options.body);
+    hote.depots.push({ faits: faits.map((f) => f.sur), depuis });
     const connus = new Set(lignes.map((f) => f.id));
     const envoyes = new Set(faits.map((f) => f.id));
     for (const f of faits) if (!connus.has(f.id)) lignes.push({ ...f, qui: compte });
@@ -412,6 +420,64 @@ describe("le dépôt du journal, branché sur le jeu", () => {
     fenetre.dire("storage", { key: null });
     await Promise.resolve();
     expect(hote.appels).toEqual([]);
+  });
+});
+
+describe("le dépôt du journal, sans réseau puis au retour du réseau (route A, H3)", () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-12-15T16:00:00.000Z")); });
+  afterEach(() => { vi.useRealTimers(); delete globalThis.window; });
+
+  it("LE RETOUR DU RÉSEAU (« online ») : sur la carte, tout ; au milieu d'une étape, déposer sans rien recevoir", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio" });
+    const hote = fauxHote({ connecte: LELIO, journaux: { lelio: [ailleurs("x1", "2026-12-06T10:00:00.000Z", ETAPE_TRAVERSEE, "ep1")] } });
+    const { progression, depot, fenetre } = await ouvrirLeJeu(stockage, hote);
+    let surLaCarte = false;
+    depot.surveiller(() => surLaCarte);
+    progression.marquerTraverse("air1");
+    fenetre.dire("online");
+    await vi.waitFor(() => expect(hote.depots).toEqual([{ faits: ["air1"], depuis: null }]));
+    await depot.verifierQuiJoue();
+    expect(progression.traverses).toEqual(["air1"]); // rien de reçu : la carte ne change pas dans le dos du joueur
+
+    surLaCarte = true;
+    fenetre.dire("online");
+    await vi.waitFor(() => expect(hote.depots.at(-1)).toEqual({ faits: [], depuis: 0 }));
+    await depot.verifierQuiJoue();
+    expect(progression.traverses.sort()).toEqual(["air1", "ep1"]);
+  });
+
+  it("après un dépôt d'élève, les réponses de « Ma séance » qui attendent dans son carnet partent ; sinon, pas un appel de plus", async () => {
+    const { cleDesReponses } = await import("../seance/chez-l-hote.js");
+    const { fabriquerItem } = await import("../olympiade/gabarits.js");
+    const { GABARIT_VECTEUR } = await import("../olympiade/vecteurs.js");
+    const item = fabriquerItem(GABARIT_VECTEUR["vec-milieu"], 7, "saisie");
+    const gardee = { item: { gabarit: item.gabarit, coefficients: item.coefficients, facon: item.facon }, jugement: { verdict: "juste", erreur: null }, tempsMs: 5000, date: "2026-12-15T15:00:00.000Z" };
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "lelio", [cleDesReponses("lelio")]: JSON.stringify([gardee]) });
+    const hote = fauxHote({ connecte: LELIO });
+    const { depot } = await ouvrirLeJeu(stockage, hote);
+    await depot.synchroniser();
+    await vi.waitFor(() => expect(hote.progressions.lelio?.historique?.map((t) => t.gabarit)).toEqual(["vec-milieu"]));
+    await vi.waitFor(() => expect(stockage.pages[cleDesReponses("lelio")]).toBeUndefined());
+
+    hote.appels.length = 0;
+    await depot.synchroniser();
+    await Promise.resolve();
+    expect(hote.appels.filter((a) => a === "/api/progression")).toEqual([]);
+  });
+
+  it("LA CLASSE : retenue quand l'hôte la dit ; sans réseau, celle du propriétaire (sinon « Ma séance » s'ouvrirait en 4e)", async () => {
+    const stockage = fauxStockage({ [CLE_DU_JOUEUR]: "saul" });
+    const hote = fauxHote({ connecte: { ...SAUL, classe: "4e" } });
+    const { depot } = await ouvrirLeJeu(stockage, hote);
+    await depot.synchroniser();
+    expect(depot.vue.classe).toBe("4e");
+    expect(stockage.pages["algebre.classe.saul"]).toBe("4e");
+
+    hote.porte = () => { throw new TypeError("Failed to fetch"); };
+    const hors = await ouvrirLeJeu(stockage, hote);
+    await hors.depot.synchroniser();
+    expect(hors.depot.vue.etat).toBe("injoignable");
+    expect(hors.depot.vue.classe).toBe("4e");
   });
 });
 

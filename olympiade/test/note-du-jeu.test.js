@@ -98,7 +98,7 @@ const AUTRES_PAGES = {
  *                       du carnet À CET INSTANT (ce qu'on vérifie, c'est l'ordre) ;
  *             appels : les adresses demandées au serveur }.
  */
-function ouvrirLaPageDeConnexion({ carnet, reponses }) {
+function ouvrirLaPageDeConnexion({ carnet, reponses, search = '' }) {
   const scripts = [...lire('client/connexion.html').matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, 'la page n’a qu’un script, écrit dans la page');
   const elements = new Map();
@@ -116,7 +116,7 @@ function ouvrirLaPageDeConnexion({ carnet, reponses }) {
   const partir = (vers) => { departs.push({ vers, cles: (() => { try { return carnet.cles(); } catch { return null; } })() }); };
   // Les trois façons de quitter une page : toutes sont notées, pour qu'un départ par
   // location.replace() ou location.assign() ne contourne pas le test.
-  const location = { set href(vers) { partir(vers); }, get href() { return '/connexion'; }, replace: partir, assign: partir };
+  const location = { set href(vers) { partir(vers); }, get href() { return '/connexion' + search; }, search, replace: partir, assign: partir };
   const appels = [];
   const fetch = async (chemin) => {
     appels.push(chemin);
@@ -125,7 +125,7 @@ function ouvrirLaPageDeConnexion({ carnet, reponses }) {
   };
   /** Le formulaire rempli : ce que `new FormData(formulaire)` donne dans un navigateur. */
   class FormData { * [Symbol.iterator]() { yield ['identifiant', 'saul']; yield ['motDePasse', 'secret123']; } }
-  vm.runInNewContext(scripts[0][1], { document: { getElementById: element }, localStorage: carnet, fetch, location, FormData });
+  vm.runInNewContext(scripts[0][1], { document: { getElementById: element }, localStorage: carnet, fetch, location, FormData, URLSearchParams });
   return { soumettre: (id) => element(id).ecouteurs.submit({ preventDefault() {} }), departs, appels };
 }
 
@@ -155,6 +155,19 @@ test('connexion refusée : on reste sur la page, et la note de celui qui est enc
   await page.soumettre('formulaire');
   assert.deepEqual(page.departs, []);
   assert.deepEqual(carnet.cles(), [NOTE]);
+});
+
+test('route A, H3 : « Me connecter » depuis la page des exercices y ramène l’élève (cette seule adresse)', async () => {
+  const entrer = async (search, role = 'eleve') => {
+    const page = ouvrirLaPageDeConnexion({ carnet: fauxCarnet({}), reponses: [{ status: 200, corps: { identifiant: 'saul', role } }], search });
+    await page.soumettre('formulaire');
+    return page.departs.map((d) => d.vers);
+  };
+  assert.deepEqual(await entrer('?suite=/exercices'), ['/exercices']);
+  assert.deepEqual(await entrer('?suite=/exercices', 'parent'), ['/parent'], 'le parent va toujours à sa page');
+  for (const autre of ['?suite=//ailleurs.example', '?suite=https://ailleurs.example/', '?suite=/parent', '?suite=/api/compte', '?suite=/exercices/../parent', '?suite=', '?autre=1', '']) {
+    assert.deepEqual(await entrer(autre), ['/'], autre);
+  }
 });
 
 test('un carnet qui refuse n’empêche pas d’entrer', async () => {
@@ -196,16 +209,22 @@ function argumentsDeLAppel(texte, debut) {
  * Reçoit : le chemin du fichier. Renvoie : une promesse du journal, la liste des témoins
  * touchés dans l'ordre ('local', 'note', 'serveur:<adresse>', 'depart:<adresse>').
  */
-async function lancerLaDeconnexion(chemin) {
+async function lancerLaDeconnexion(chemin, { statut = 200, copieQuiAttend = false } = {}) {
   const ecrit = argumentsDeLAppel(lire(chemin), "$('deconnexion').addEventListener");
   const journal = [];
   const location = { set href(vers) { journal.push(`depart:${vers}`); } };
-  const fabrique = vm.runInNewContext(`(function (stockage, oublierLaNoteDuJeu, fetch, location) { return [${ecrit}]; })`);
+  const fabrique = vm.runInNewContext(`(function (stockage, oublierLaNoteDuJeu, fetch, location, statutDuServeur, alert, PAS_DE_RESEAU) { return [${ecrit}]; })`);
   const [evenement, geste] = fabrique(
-    { oublierLocal: () => { journal.push('local'); } },
+    {
+      renvoyerSiAttente: async () => { journal.push('renvoi'); return !copieQuiAttend; },
+      oublierLocal: () => { journal.push(copieQuiAttend ? 'gardee' : 'local'); return !copieQuiAttend; },
+    },
     () => { journal.push('note'); },
     async (adresse) => { journal.push(`serveur:${adresse}`); return { ok: true }; },
     location,
+    async () => statut,
+    (texte) => { journal.push(`alerte:${texte}`); },
+    "Pas de réseau pour l'instant.",
   );
   assert.equal(evenement, 'click');
   await geste();
@@ -213,7 +232,38 @@ async function lancerLaDeconnexion(chemin) {
 }
 
 test('à la déconnexion de l’élève : la note est effacée avant de prévenir le serveur et de partir', async () => {
-  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js'), ['local', 'note', 'serveur:/api/deconnexion', 'depart:/connexion']);
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js'), ['renvoi', 'local', 'note', 'serveur:/api/deconnexion', 'depart:/connexion']);
+});
+
+test('route A, H3 : « Se déconnecter » sans réseau n’efface rien (la copie locale porte ce qui a été fait sans réseau)', async () => {
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { statut: null }), ["alerte:Pas de réseau pour l'instant."]);
+});
+
+test('route A, H3, relecture : la session déjà éteinte (401), « Se déconnecter » n’efface rien et mène à la connexion, qui ramène aux exercices', async () => {
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { statut: 401 }), ['depart:/connexion?suite=/exercices']);
+});
+
+test('route A, H3, relecture : une copie qui n’a pas pu partir reste sur l’appareil, et la page le dit', async () => {
+  assert.deepEqual(await lancerLaDeconnexion('client/js/interface.js', { copieQuiAttend: true }), [
+    'renvoi', 'gardee', 'alerte:Tes réponses n’ont pas encore pu partir : elles restent sur cet appareil, et partiront à ta prochaine connexion.',
+    'note', 'serveur:/api/deconnexion', 'depart:/connexion',
+  ]);
+});
+
+async function cliquerLeLienDuParent(serveurRepond) {
+  const ecrit = argumentsDeLAppel(lire('client/js/interface.js'), "$('lien-parent').addEventListener");
+  const journal = [];
+  const location = { set href(vers) { journal.push(`depart:${vers}`); } };
+  const fabrique = vm.runInNewContext(`(function (location, leServeurRepond, alert, PAS_DE_RESEAU) { return [${ecrit}]; })`);
+  const [evenement, geste] = fabrique(location, async () => serveurRepond, (texte) => { journal.push(`alerte:${texte}`); }, "Pas de réseau pour l'instant.");
+  assert.equal(evenement, 'click');
+  await geste({ preventDefault: () => journal.push('retenu') });
+  return journal;
+}
+
+test('route A, H3, relecture : le lien « Page parent » vérifie d’abord que le serveur répond', async () => {
+  assert.deepEqual(await cliquerLeLienDuParent(true), ['retenu', 'depart:/parent']);
+  assert.deepEqual(await cliquerLeLienDuParent(false), ['retenu', "alerte:Pas de réseau pour l'instant."]);
 });
 
 test('à la déconnexion du parent aussi', async () => {

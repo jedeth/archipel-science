@@ -35,7 +35,9 @@ import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './astero
 import { exerciceParId, modelesAccessibles } from './physique.js';
 import { lireLaPorte } from './porte.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
-import { COMPTE_INCONNU, surveillerLeCompte } from './compte-de-la-page.js';
+import { COMPTE_INCONNU, CLE_DU_DERNIER_COMPTE, surveillerLeCompte, compteHorsLigne } from './compte-de-la-page.js';
+import { retenirLaClasse, classeRetenue } from '../../../commun/appareil.js';
+import { leServeurRepond, statutDuServeur, PAS_DE_RESEAU } from '../../../commun/sortie.js';
 
 /** Les paliers de série salués par un petit effet. */
 const PALIERS_SERIE = [5, 10, 20];
@@ -377,7 +379,7 @@ async function chargerDevoirs() {
   }
   try {
     const r = await fetch('/api/devoirs');
-    if (r.status === 401) return allerConnexion();
+    if (r.status === 401) return sessionTerminee();
     if (r.ok) {
       etat.devoirs = await r.json();
       try { localStorage.setItem(CLE_DEVOIRS(etat.identifiant), JSON.stringify(etat.devoirs)); } catch { /* tant pis */ }
@@ -815,7 +817,23 @@ function brancherReglages() {
     }
   });
   $('deconnexion').addEventListener('click', async () => {
-    stockage.oublierLocal(); // la copie locale ne doit pas rester pour le compte suivant
+    // Route A, H3. Sans réseau, on ne peut pas se déconnecter, et il ne faut surtout pas effacer
+    // la copie locale : elle porte ce qui a été fait sans réseau.
+    const statut = await statutDuServeur();
+    if (statut === null) {
+      alert(PAS_DE_RESEAU);
+      return;
+    }
+    // La session est déjà éteinte (relecture de H3) : rien à déconnecter, et la copie locale
+    // attend sans doute d'être envoyée. On va à la connexion, qui ramène ici ; rien n'est effacé.
+    if (statut === 401) {
+      location.href = '/connexion?suite=/exercices';
+      return;
+    }
+    // Ce qui attend part d'abord ; ce qui n'a pas pu partir reste sur l'appareil, sous la clé de
+    // ce compte (il partira à sa prochaine connexion). Le reste ne doit pas rester pour le compte suivant.
+    await stockage.renvoyerSiAttente().catch(() => {});
+    if (!stockage.oublierLocal()) alert('Tes réponses n’ont pas encore pu partir : elles restent sur cet appareil, et partiront à ta prochaine connexion.');
     oublierLaNoteDuJeu(); // ni les étapes dorées que le jeu de sciences a notées pour ce compte
     await fetch('/api/deconnexion', { method: 'POST' });
     location.href = '/connexion';
@@ -827,6 +845,27 @@ function brancherReglages() {
 /** Renvoie à la page de connexion : la session (une heure sans activité) a expiré. */
 function allerConnexion() {
   location.href = '/connexion';
+}
+
+/**
+ * La session a pris fin pendant que la page était ouverte (un envoi, le retour sur l'onglet ou
+ * le retour du réseau ont reçu un 401). Route A, H3 : on ne part plus vers la connexion au milieu
+ * d'un exercice. Un bandeau le dit, et « Me connecter » y mène quand le serveur répond ; la page
+ * de connexion ramène ici, et la copie locale part alors (stockage.js, charger).
+ */
+function sessionTerminee() {
+  $('session-terminee').hidden = false;
+}
+
+/** Un envoi est de nouveau accepté (une connexion faite dans un autre onglet) : le bandeau s'en va. */
+function sessionRetrouvee() {
+  $('session-terminee').hidden = true;
+}
+
+async function meConnecter() {
+  $('me-connecter-avis').textContent = '';
+  if (await leServeurRepond()) location.href = '/connexion?suite=/exercices';
+  else $('me-connecter-avis').textContent = PAS_DE_RESEAU;
 }
 
 /**
@@ -853,13 +892,26 @@ async function demarrer() {
     role = compte.role;
     etat.classe = compte.classe ?? null;
     $('lien-parent').hidden = compte.role !== 'parent'; // le parent peut jouer aussi
-    try { localStorage.setItem('algebre.dernierCompte', identifiant); } catch { /* tant pis */ }
+    try { localStorage.setItem(CLE_DU_DERNIER_COMPTE, identifiant); } catch { /* tant pis */ }
+    // La classe, retenue pour les visites sans réseau (route A, H3) : le jeu la lit aussi.
+    if (role === 'eleve') retenirLaClasse(localStorage, identifiant, etat.classe);
   } catch {
-    try { identifiant = localStorage.getItem('algebre.dernierCompte'); } catch { /* tant pis */ }
+    // Sans réseau (route A, H3) : sur un appareil rattaché, son propriétaire ; sinon le dernier
+    // compte vu. Et sa classe retenue : sans elle, tous les onglets se montraient.
+    identifiant = compteHorsLigne(localStorage);
+    etat.classe = classeRetenue(localStorage, identifiant);
   }
+  $('me-connecter').addEventListener('click', meConnecter);
+  // Le lien vers la page du parent (un parent connecté en ligne) : sans réseau, la page du parent
+  // n'est pas dans la copie ; on le dit au lieu d'ouvrir une page d'erreur (route A, H3, § 5.9).
+  $('lien-parent').addEventListener('click', async (evenement) => {
+    evenement.preventDefault();
+    if (await leServeurRepond()) location.href = '/parent';
+    else alert(PAS_DE_RESEAU);
+  });
   $('compte-nom').textContent = identifiant ? `Connecté : ${identifiant}` : '';
   etat.identifiant = identifiant ?? COMPTE_INCONNU;
-  stockage = creerStockage({ identifiant: etat.identifiant, surDeconnexion: allerConnexion, surAutreCompte: repartirSurLeCompteConnecte });
+  stockage = creerStockage({ identifiant: etat.identifiant, surDeconnexion: sessionTerminee, surAutreCompte: repartirSurLeCompteConnecte, surEnvoiReussi: sessionRetrouvee });
   // L'aperçu (« /?apercu=come », depuis la page parent) : le parent voit l'écran
   // de l'enfant avec SA progression, et rien ne s'enregistre nulle part. Le
   // serveur ne sert la progression d'un élève qu'au parent : pour un élève, ce
@@ -884,9 +936,10 @@ async function demarrer() {
   montrerOngletSciences(); // sans attendre : la page continue de se préparer pendant que le serveur répond
   // Quand on revient sur la page (téléphone déverrouillé, onglet rouvert, « page
   // précédente »), on demande au serveur qui est connecté. Plus de session :
-  // page de connexion. Un autre compte : on recharge. Hors ligne, on ne sait
-  // pas : on reste. Le détail est dans compte-de-la-page.js.
-  surveillerLeCompte({ identifiant: () => etat.identifiant, surDeconnexion: allerConnexion, surAutreCompte: repartirSurLeCompteConnecte });
+  // bandeau « Ta session est terminée » (route A, H3 ; avant : la page de connexion, au milieu
+  // d'un exercice). Un autre compte : on recharge. Hors ligne, on ne sait pas : on reste. Le
+  // détail est dans compte-de-la-page.js.
+  surveillerLeCompte({ identifiant: () => etat.identifiant, surDeconnexion: sessionTerminee, surAutreCompte: repartirSurLeCompteConnecte });
   etat.progression = await stockage.charger();
   try {
     const memorise = localStorage.getItem(CLE_MODE);

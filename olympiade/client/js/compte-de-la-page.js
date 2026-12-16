@@ -25,6 +25,8 @@
 // Ce module ne touche ni à l'écran ni au stockage : il reçoit `fetch`, la page
 // et les gestes à faire, pour que les tests le fassent tourner en Node.
 
+import { proprietaireDeLAppareil, aLaFormeDUnCompte } from '../../../commun/appareil.js';
+
 /** Le nom de l'en-tête où la page dit pour quel compte elle enregistre. Le serveur lit le même. */
 export const ENTETE_DU_COMPTE = 'X-Progression-Compte';
 
@@ -86,4 +88,26 @@ export function surveillerLeCompte({ document = globalThis.document, fenetre = g
   const verifier = () => verifierLeCompte({ fetch, identifiant: identifiant(), surDeconnexion, surAutreCompte });
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? verifier() : undefined));
   fenetre.addEventListener('pageshow', (evenement) => (evenement.persisted ? verifier() : undefined));
+}
+
+/** La clé où la page retient le dernier compte vu sur cet appareil. */
+export const CLE_DU_DERNIER_COMPTE = 'algebre.dernierCompte';
+
+/**
+ * Le compte de la page quand le serveur ne répond pas (route A, tranche H3 ; conception § 5.8).
+ * Sur un appareil rattaché à un enfant, c'est lui : la règle du journal du jeu. Le dernier compte
+ * vu pouvait être un frère, une sœur ou le parent, qui avait emprunté l'appareil (relecture de H1).
+ * Sinon, le dernier compte vu, comme avant.
+ * Reçoit : le carnet (localStorage). Renvoie : l'identifiant, ou null.
+ */
+export function compteHorsLigne(carnet = globalThis.localStorage) {
+  const proprietaire = proprietaireDeLAppareil(carnet);
+  if (proprietaire !== null) return proprietaire;
+  try {
+    // Une valeur abîmée deviendrait l'identifiant et l'en-tête de la page : on ne la prend pas.
+    const lu = carnet?.getItem(CLE_DU_DERNIER_COMPTE);
+    return aLaFormeDUnCompte(lu) ? lu : null;
+  } catch {
+    return null;
+  }
 }

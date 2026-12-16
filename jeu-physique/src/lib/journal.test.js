@@ -9,6 +9,7 @@ import {
   faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
   faitsARecevoir, faitsDUneSerie, SERIE_OLYMPIADE,
 } from "./journal.js";
+import { CLE_DU_PROPRIETAIRE } from "../../../commun/appareil.js";
 
 // Un faux stockage, pour essayer sans navigateur : il garde ses pages dans un dictionnaire.
 function fauxStockage(pages = {}) {
@@ -404,5 +405,11 @@ describe("une série de l'Olympiade (14 décembre 2026)", () => {
     expect(faits[0]).toMatchObject({ fait: SERIE_OLYMPIADE, sur: "vecteurs:7/10", qui: "come", quand: contexte.quand });
     expect(estUnFait(faits[0])).toBe(true);
     expect(faitsDUneSerie(faits, "vecteurs", 7, 10, { ...contexte, tirer: () => "fait-2" })).toHaveLength(1);
+  });
+});
+
+describe("la clé du propriétaire, commune au jeu et à la page des exercices (route A, H3)", () => {
+  it("commun/appareil.js lit la même clé que celle où le jeu écrit le joueur", () => {
+    expect(CLE_DU_PROPRIETAIRE).toBe(CLE_DU_JOUEUR);
   });
 });

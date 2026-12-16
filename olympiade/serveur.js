@@ -29,6 +29,7 @@ import { VERSION_PROGRESSION } from './client/js/migration.js';
 import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
+import { verifierLaCopie } from './outils/copie-du-jeu.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
   genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
@@ -833,6 +834,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // qui est connecté : on lui donne la sienne (14/12/2026). Le « #… » survit à la redirection.
   // (« /jeu-physique » sans barre passe d'abord par le 301 d'express.static : req.path le dit.)
   if (dossierJeu) app.get('/jeu-physique/', (req, res, next) => (req.path === '/jeu-physique/' && req.query.retour === undefined ? res.redirect(ACCUEIL_DU_JEU) : next()));
+  // Jouer sans réseau (route A, 15/12/2026) : le service worker de la copie vit dans le jeu, mais
+  // il couvre aussi la page des exercices et l'accueil, où un enfant joue. Cet en-tête l'y
+  // autorise ; il n'est posé que sur ce fichier, qui reste derrière la garde. Le service worker ne
+  // touche jamais l'API, la connexion, la page du parent ni l'aperçu (jeu-physique/src/hors-ligne/).
+  if (dossierJeu) app.get('/jeu-physique/sw.js', (req, res, next) => { res.set('Service-Worker-Allowed', '/'); next(); });
   if (dossierJeu) app.use('/jeu-physique', express.static(dossierJeu));
   app.use('/jeu-physique', (req, res) => res.status(404).type('html').send(
     '<!doctype html><meta charset="utf-8"><title>Jeu de physique</title><p>Le jeu de physique n’est pas encore installé sur ce serveur. <a href="/">Revenir à l’appli</a></p>',
@@ -974,4 +980,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     dossierJeu: process.env.JEU_PHYSIQUE ?? null, // le dist/ du jeu de physique, s'il est installé
   });
   app.listen(port, () => console.log(`Algèbre écoute sur http://localhost:${port}`));
+  // Jouer sans réseau (route A) : la copie du jeu doit venir du même commit que cette appli.
+  // Sinon, les appareils rattachés gardent l'ancienne page des exercices (outils/copie-du-jeu.js).
+  if (process.env.JEU_PHYSIQUE) {
+    const copie = verifierLaCopie({ dossierJeu: process.env.JEU_PHYSIQUE, client: CLIENT, commun: COMMUN });
+    if (copie.etat === 'accord') console.log(`Copie hors ligne : le jeu et l'appli s'accordent (${copie.nombre} fichiers de l'appli).`);
+    if (copie.etat === 'ecart') {
+      console.error(`COPIE HORS LIGNE EN RETARD : le jeu n'a pas été recompilé avec cette version de l'appli (${copie.ecarts.length} fichiers sur ${copie.nombre} diffèrent : ${copie.ecarts.slice(0, 5).join(', ')}). Les appareils rattachés gardent l'ancienne page des exercices. Lancer « npm run build » dans jeu-physique/.`);
+    }
+  }
 }

@@ -37,6 +37,7 @@
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
+  import { depot } from "../lib/depot.svelte.js";
 
   let { auQuitter } = $props();
 
@@ -63,10 +64,15 @@
     carnet: carnetDuNavigateur(),
     retour,
     surChangement: (nouvelEtat) => (etat = nouvelEtat),
+    // Le compte que le jeu a appris de l'hôte pendant cette visite : quand l'hôte ne répond plus,
+    // c'est lui qui joue, pas le propriétaire de l'appareil (relecture de H3).
+    connu: () => (depot.vue.compte === null ? null : { compte: depot.vue.compte, role: depot.vue.role }),
   });
-  let bandeau = $derived(messageDeLEtat(etat));
-  // Se reconnecter n'a de sens que chez l'hôte, quand la session manque.
-  let seReconnecter = $derived(retour !== null && (etat === ETATS.PERSONNE || etat === ETATS.DECONNECTE));
+  // Le compte est lu à chaque changement d'état : il change toujours avant lui.
+  let bandeau = $derived(messageDeLEtat(etat, chezLHote.compte));
+  // Se reconnecter n'a de sens que chez l'hôte, quand la session manque (le serveur a répondu :
+  // le réseau est là).
+  let seReconnecter = $derived(retour !== null && (etat === ETATS.PERSONNE || etat === ETATS.DECONNECTE || etat === ETATS.AU_PROPRIETAIRE));
 
   // ---- L'état de la séance ----
   let hasard = null;

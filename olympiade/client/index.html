@@ -16,6 +16,9 @@
     <!-- Le compte connecté et la sortie, visibles sur tous les écrans. -->
     <p class="compte"><span id="compte-nom"></span><span><a id="lien-parent" href="/parent" hidden>Page parent</a> <button type="button" id="deconnexion">Se déconnecter</button></span></p>
     <!-- L'aperçu du parent : visible seulement quand le parent regarde l'écran d'un enfant. -->
+    <!-- Route A, H3 : la session s'éteint pendant que l'enfant joue (sans réseau, puis au retour du
+         réseau). La page ne part plus vers la connexion au milieu d'un exercice : elle le dit. -->
+    <p id="session-terminee" class="bandeau-apercu" role="status" hidden>Ta session est terminée : tes réponses restent sur cet appareil. <button type="button" id="me-connecter">Me connecter</button> <span id="me-connecter-avis"></span></p>
     <p id="apercu" class="bandeau-apercu" role="status" hidden>Aperçu de l’écran de <strong id="apercu-eleve"></strong> : tu peux tout essayer, rien n’est enregistré. <a href="/parent">Revenir à la page parent</a></p>
     <nav class="onglets" aria-label="Écrans">
       <button type="button" data-ecran="jeu" aria-pressed="true">Jouer</button>

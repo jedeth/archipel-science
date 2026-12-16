@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ENTETE_DU_COMPTE, COMPTE_INCONNU, verifierLeCompte, surveillerLeCompte } from '../client/js/compte-de-la-page.js';
+import { ENTETE_DU_COMPTE, COMPTE_INCONNU, verifierLeCompte, surveillerLeCompte, compteHorsLigne, CLE_DU_DERNIER_COMPTE } from '../client/js/compte-de-la-page.js';
 
 /** Un fetch factice pour /api/compte. `reponse` : { status, corps } ou une Error (hors ligne). */
 function fauxFetch(reponse) {
@@ -137,4 +137,27 @@ test('la page de l’élève surveille son compte et prévient son stockage', ()
   assert.match(code, /surveillerLeCompte\(\{[^}]*identifiant: \(\) => etat\.identifiant[^}]*surAutreCompte: [a-zA-Z]+[^}]*\}\)/, 'la surveillance reçoit le compte de la page et le geste à faire');
   assert.match(code, /creerStockage\(\{[^}]*surAutreCompte: [a-zA-Z]+[^}]*\}\)/, 'le stockage aussi');
   assert.doesNotMatch(code, /function surveillerSession/, 'l’ancienne surveillance, qui ne regardait que le 401, est remplacée');
+});
+
+// ── Route A, tranche H3 : le compte de la page, sans réseau ──────────────────
+function carnet(donnees = {}) {
+  return { getItem: (c) => (c in donnees ? donnees[c] : null), setItem: (c, v) => { donnees[c] = String(v); }, removeItem: (c) => { delete donnees[c]; } };
+}
+
+test('hors ligne, sur un appareil rattaché : le propriétaire, avant le dernier compte vu (un frère, une sœur, le parent)', () => {
+  assert.equal(CLE_DU_DERNIER_COMPTE, 'algebre.dernierCompte');
+  assert.equal(compteHorsLigne(carnet({ 'jeu-physique:joueur:v1': 'come', 'algebre.dernierCompte': 'jerome' })), 'come');
+  assert.equal(compteHorsLigne(carnet({ 'jeu-physique:joueur:v1': 'come' })), 'come', 'aucun compte vu : le propriétaire (le nom « inconnu » n’est plus pris)');
+});
+
+test('hors ligne, sur un appareil non rattaché : le dernier compte vu, comme avant ; sinon null', () => {
+  assert.equal(compteHorsLigne(carnet({ 'algebre.dernierCompte': 'saul' })), 'saul');
+  assert.equal(compteHorsLigne(carnet()), null);
+  assert.equal(compteHorsLigne({ getItem: () => { throw new Error('SecurityError'); } }), null);
+});
+
+test('hors ligne : un dernier compte abîmé n’est pas pris (relecture de H3)', () => {
+  for (const abime of ['', '../admin', 'Saul Martin', 'x'.repeat(33), '<b>']) {
+    assert.equal(compteHorsLigne(carnet({ 'algebre.dernierCompte': abime })), null, abime);
+  }
 });
