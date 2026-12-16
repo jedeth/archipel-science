@@ -85,10 +85,10 @@ réseau (§ 5.9 le promettait) ; le dernier compte vu n'est pris que s'il a la f
 la nouvelle version est annoncée même si sa mise à jour avait commencé avant l'inscription (un
 soupçon du relecteur, non prouvé ; la logique, sortie dans `regles.js`, est essayée).
 
-**Pas fait, à décider par Jérôme :** le bouton « Ouvrir la nouvelle version » de D4 (validée le 15/12).
+**Pas fait, et Jérôme décide le 16/12 de s'en passer :** le bouton « Ouvrir la nouvelle version » de D4 (validée le 15/12).
 La ligne est là ; le bouton, non : ouvrir la nouvelle version quand une autre page est ouverte mêlerait
 deux versions, ou rechargerait un exercice en cours. Proposé : s'en passer, ou le faire en H2 (§ D4
-de la conception).
+de la conception). Choisi par Jérôme : s'en passer.
 
 **Non essayé par un essai à lui :** le branchement du bandeau qui s'en va (`surEnvoiReussi` dans
 `interface.js`) ; la fonction est essayée dans `stockage.test.js`.
