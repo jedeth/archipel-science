@@ -233,7 +233,7 @@ export function briqueDUnTalon(cle, aCombien = null) {
   const notion = NOTIONS[cle];
   if (!notion) return null;
   const cleDeLaNature = natureDeLaNotion(cle);
-  const distance = aCombien === null ? "" : ` ; tu es à ${aCombien} ${aCombien > 1 ? "briques" : "brique"} d'elle`;
+  const distance = aCombien === null ? "" : aCombien === 0 ? " ; c'est la prochaine" : ` ; tu es à ${aCombien} ${aCombien > 1 ? "briques" : "brique"} d'elle`;
   return {
     cle,
     titre: nomCourt(notion.nom),
@@ -307,24 +307,111 @@ export function voisine(sens, cle, traversees = []) {
   return premiere === undefined ? null : briqueDeLaNotion(premiere, traversees);
 }
 
-// ---- Les tenons en relief (décision du 16 décembre 2026, 16 h 40) -------------------------
-// Les deux bandes sont les tranches d'une brique vue en isométrie. Un tenon du haut et un
-// creux du bas de même rang sont À LA MÊME PLACE, comptée depuis le bord gauche : c'est ce qui
-// permet à deux briques posées l'une sur l'autre de s'emboîter. Les mesures sont en unités
-// de la carte (800 de large).
+// ---- Les tenons en relief (décision du 16 décembre 2026, 16 h 40, précisée à 17 h 45) ------
+// Les deux bandes sont les tranches d'une brique vue de biais (en isométrie). Un tenon du haut
+// et un creux du bas de même rang sont À LA MÊME PLACE, comptée depuis le bord gauche : c'est
+// ce qui permet à deux briques posées l'une sur l'autre de s'emboîter. Les mesures sont en
+// unités de la carte (800 de large) ; ce sont celles de MOULE-DE-LA-BRIQUE.md § 7.
 export const RELIEF = {
-  hauteur: 100,        // la hauteur d'une bande
-  premier: 74,         // le centre du premier tenon, depuis le bord gauche
-  pas: 80,             // d'un tenon au suivant
-  rayon: 27,           // le demi-grand axe d'un tenon (et sa demi-largeur)
-  aplati: 9,           // le demi-petit axe : un cercle vu de biais
-  dessus: 16,          // la hauteur du dessus du tenon dans la bande
-  pied: 46,            // la hauteur où le tenon touche la tranche
-  arete: 62,           // la hauteur de l'arête entre le dessus de la tranche et son devant
+  hauteur: 90,         // la hauteur d'une tranche : son dessus (35) et son devant (55)
+  devant: 55,          // la hauteur du devant, à la couleur de l'île
+  biais: 20,           // de combien le dessus est décalé vers la droite : c'est le biais de l'isométrie
+  ciel: 30,            // au-dessus de la tranche du haut, la place où montent les tenons
+  premier: 100,        // le centre du premier tenon, depuis le bord gauche
+  pas: 150,            // d'un tenon au suivant
+  // Le § 7 disait 110 de diamètre et 40 de haut. Jérôme, le 16/12 au soir, en regardant l'écran,
+  // a vu le tenon déborder de la tranche (son empreinte dépassait du dessus, 35 de profondeur),
+  // puis arriver « à fleur » de son bord, et a demandé deux fois 10 % de moins, « pour donner
+  // l'impression de la brique » : 72 de diamètre pour une tranche de 90. Son empreinte, 72 × 28,
+  // tient dans le dessus avec de la marge des deux côtés (de 3 à 31).
+  diametre: 72,        // le diamètre d'un tenon (et d'un creux)
+  aplati: 14,          // le demi-petit axe de son ellipse : un cercle de 72 vu de biais fait 72 × 28
+  hauteurDuTenon: 26,  // de combien le tenon monte au-dessus de la tranche (la même proportion qu'au § 7)
+  base: 17,            // le centre de la base d'un tenon (ou d'un creux), sous le haut du dessus
+  opaciteDuBas: 0.4,   // la tranche du bas est translucide : on voit les creux, et ce qui est dessous
 };
 /** Le centre, depuis le bord gauche, du tenon (ou du creux) de rang donné (0 pour le premier). */
 export function placeDuTenon(rang) {
   return RELIEF.premier + rang * RELIEF.pas;
+}
+/**
+ * De combien une brique posée sur une autre descend dans celle du dessous, en unités, pour que
+ * ses creux coiffent les tenons : la hauteur de sa tranche du bas moins la place du creux, plus
+ * la hauteur à laquelle le sommet des tenons de l'autre dépasse. (Les bords des deux cartes
+ * s'ajoutent à part, dans le composant qui les pose.)
+ */
+export function recouvrementDeLEmboitement() {
+  return RELIEF.hauteur - RELIEF.base + RELIEF.ciel + RELIEF.base - RELIEF.hauteurDuTenon;
+}
+
+// ---- L'album par rangées (tranche M3, MOULE-DE-LA-BRIQUE.md § 9 et § 7, décision 3) -------
+/*
+  Dans l'album d'une île, les cartes au moule de la brique se rangent PAR LIGNÉE : une rangée
+  pour chaque brique dont aucune autre brique de l'île ne descend (sa « tête »), et dessous, de
+  la plus récente à la plus ancienne, tout ce qu'il faut avoir rencontré avant elle dans l'île.
+  Les briques s'emboîtent : le creux de l'une sur le tenon de l'autre. Les cartes à l'ancien
+  moule gardent leur grille.
+  Une brique de la rangée que l'enfant n'a pas encore gagnée se montre « à gagner » si son
+  étape se joue, en silhouette sinon ; et quand il reste au plus deux briques à gagner dans la
+  rangée, le TALON qui vient ensuite sur la carte des notions se montre en bout de rangée, gris,
+  « tu es à N briques ». Sinon les talons restent invisibles aux enfants.
+*/
+export const TALON_VISIBLE_A = 2;     // le talon se montre quand il manque au plus deux briques
+
+/** Vrai si toutes les cartes d'une île sont au moule de la brique. */
+export function ileToutEnBriques(cartesDeLIle) {
+  return cartesDeLIle.length > 0 && cartesDeLIle.every(estUneBrique);
+}
+
+/**
+ * Le talon qui se montre en bout d'une rangée, ou null.
+ * Reçoit : la clé de la notion en tête de la rangée ; combien de briques y manquent encore.
+ * Renvoie : ce que rend briqueDUnTalon, si la première notion qui réclame la tête est un talon
+ *           déclaré et qu'il manque au plus TALON_VISIBLE_A briques ; null sinon.
+ */
+export function talonEnBoutDeRangee(cle, manque) {
+  if (manque > TALON_VISIBLE_A) return null;
+  const suivante = quiReclame(cle)[0];
+  if (suivante === undefined || !NOTIONS[suivante].talon) return null;
+  return briqueDUnTalon(suivante, manque);
+}
+
+/**
+ * L'album d'une île : la grille des anciennes cartes, et les rangées des briques.
+ * Reçoit : cartesDeLIle : les cartes de l'île (cartesDeLIle d'ocean.js) ;
+ *          traversees   : les étapes que le joueur a traversées ;
+ *          jouables     : les étapes qui se jouent (null : toutes).
+ * Renvoie : { grille: [cartes à l'ancien moule], rangees: [{ tete, briques, manque, talon }] }
+ *   briques : [{ cle, carte, gagnee, etat }], de la plus récente (en haut) à la plus ancienne ;
+ *   manque  : combien ne sont pas gagnées ; talon : voir talonEnBoutDeRangee.
+ * Les rangées sont dans l'ordre des étapes de leur tête. Une brique qui est l'ancêtre de
+ * plusieurs autres apparaît dans chacune de leurs rangées : c'est leur lignée commune.
+ */
+export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null) {
+  const parNotion = new Map();
+  for (const carte of cartesDeLIle.filter(estUneBrique)) {
+    const cle = notionPrincipale(carte.etape)?.cle;
+    if (cle !== undefined && !parNotion.has(cle)) parNotion.set(cle, carte);
+  }
+  const cles = [...parNotion.keys()];
+  const ancetres = (cle) => avantTout(cle).filter((c) => parNotion.has(c));
+  const tetes = cles.filter((cle) => !cles.some((autre) => autre !== cle && ancetres(autre).includes(cle)));
+  const rangees = tetes.map((tete) => {
+    // De la plus récente en haut à la plus ancienne en bas : une notion qui a plus d'ancêtres
+    // dans l'île qu'une autre est forcément plus récente (une lignée à deux parents n'est pas une
+    // chaîne : « plus proche d'abord » ne suffirait pas). À égalité, l'ordre de la carte des notions.
+    const chaine = [tete, ...ancetres(tete)].sort((a, b) => ancetres(b).length - ancetres(a).length);
+    const briques = chaine.map((cle) => {
+      const carte = parNotion.get(cle);
+      const gagnee = traversees.includes(carte.etape);
+      const jouable = jouables === null || jouables.includes(carte.etape);
+      return { cle, carte, gagnee, etat: gagnee ? "gagnee" : jouable ? "a-gagner" : "silhouette" };
+    });
+    const manque = briques.filter((b) => !b.gagnee).length;
+    return { tete, briques, manque, talon: talonEnBoutDeRangee(tete, manque) };
+  });
+  rangees.sort((a, b) => a.briques[0].carte.numero - b.briques[0].carte.numero);
+  return { grille: cartesDeLIle.filter((carte) => !estUneBrique(carte)), rangees };
 }
 
 // La vibration de l'emboîtement : celle du choc fort de l'atelier (Atelier.svelte), en millisecondes.

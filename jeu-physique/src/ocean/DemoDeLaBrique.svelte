@@ -15,10 +15,19 @@
   import Brique from "../composants/Brique.svelte";
   import BriqueQuiGlisse from "../composants/BriqueQuiGlisse.svelte";
   import Emboitement from "../composants/Emboitement.svelte";
+  import RangeesDeBriques from "../composants/RangeesDeBriques.svelte";
   import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
-  import { carteDeLEtape } from "./ocean.js";
-  import { briqueDeLaCarte, briqueDUnTalon, briqueDeLaNotion, estUneBrique } from "./brique.js";
+  import { carteDeLEtape, cartesDeLIle } from "./ocean.js";
+  import { briqueDeLaCarte, briqueDUnTalon, briqueDeLaNotion, estUneBrique, rangeesDeLIle } from "./brique.js";
   import { LISTE } from "../notions/notions.js";
+
+  // L'ALBUM D'UNE ÎLE FICTIVE, TOUTE EN BRIQUES (tranche M3) : les cartes de l'île de cette
+  // étape, toutes marquées « moule: brique » pour l'essai, avec quelques étapes traversées,
+  // une étape qui ne se joue pas encore (sa brique en silhouette), et la dernière traversée qui
+  // arrive levée et descend sur sa rangée.
+  const ILE_FICTIVE = { traversees: ["boite2", "boite5", "boite6", "boite7"], pasEncoreJouable: ["boite3"], derniere: "boite6" };
+  let contactsDeLAlbum = $state(0);
+  let vibrationsDeLAlbum = $state(0);
 
   let {
     etape = "boite1",   // le nom de l'étape dont on montre la carte
@@ -34,6 +43,9 @@
   const depart = brique?.notion ? { cle: brique.notion.cle, sorte: "carte", carte, etat: "gagnee" } : null;
   // EMBOÎTER : cette brique, au-dessus de la première qu'elle réclame.
   const dessous = brique?.reclame[0] ? briqueDeLaNotion(brique.reclame[0].cle) : null;
+  // L'ALBUM FICTIF : l'île de la carte, dont toutes les cartes sortent au moule de la brique.
+  const cartesFictives = carte ? cartesDeLIle(carte.ile).map((c) => ({ ...c, moule: "brique" })) : [];
+  const albumFictif = rangeesDeLIle(cartesFictives, ILE_FICTIVE.traversees, cartesFictives.map((c) => c.etape).filter((e) => !ILE_FICTIVE.pasEncoreJouable.includes(e)));
 
   let emboitement = $state();        // le composant, pour lui demander de poser ou de relever
   let posee = $state(false);
@@ -50,6 +62,7 @@
     });
   });
   let figure = $derived(figures?.[etape] ?? null);
+  const ileDeLaCarte = carte ? (cartesDeLIle(carte.ile).length > 0 ? carte.ile : "") : "";
   // Les dégradés ne servent qu'à l'ANCIENNE carte, montrée en bas pour comparer.
   let blocDesDegrades = $derived(`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${degrades}</defs></svg>`);
 </script>
@@ -130,6 +143,23 @@
             <Emboitement bind:this={emboitement} bind:posee dessus={depart} {dessous} {figures}
               auContact={(aVibre) => { contacts += 1; if (aVibre) vibrations += 1; }} />
           </div>
+        </div>
+      </section>
+    {/if}
+
+    {#if albumFictif.rangees.length > 0}
+      <section data-planche="album">
+        <h2>L'album par rangées (M3) : l'île « {ileDeLaCarte} », si toutes ses cartes étaient des briques</h2>
+        <p class="chapeau">
+          Une rangée par lignée, la plus ancienne en bas. Traversées : {ILE_FICTIVE.traversees.join(", ")} ; pas encore jouable : {ILE_FICTIVE.pasEncoreJouable.join(", ")} (en silhouette).
+          La dernière traversée, {ILE_FICTIVE.derniere}, arrive levée et descend sur sa rangée. En bout de rangée presque finie : le talon qui vient ensuite.
+        </p>
+        <p class="compte" data-contacts={contactsDeLAlbum} data-vibrations={vibrationsDeLAlbum} aria-live="polite">
+          {contactsDeLAlbum === 0 ? "Pas encore de contact dans l'album." : `${contactsDeLAlbum} contact dans l'album, ${vibrationsDeLAlbum} vibration.`}
+        </p>
+        <div data-brique="album">
+          <RangeesDeBriques rangees={albumFictif.rangees} {figures} ileEnBriques derniere={ILE_FICTIVE.derniere}
+            auContact={(aVibre) => { contactsDeLAlbum += 1; if (aVibre) vibrationsDeLAlbum += 1; }} />
         </div>
       </section>
     {/if}

@@ -26,6 +26,7 @@
     figures = null,      // les dessins des cartes (FIGURES de figures.js), ou null s'ils chargent encore
     traversees = [],     // les étapes que le joueur a traversées
     taille = "grande",
+    retournable = false, // true : la brique qu'on regarde se retourne aussi (l'album, M3)
   } = $props();
 
   const DUREE = 300;                    // le glissement, en millisecondes (§ 5 du moule)
@@ -78,7 +79,7 @@
 <!-- Une brique posée : une carte, ou une brique grise. « active » : ses tenons se touchent. -->
 {#snippet poser(brique, active)}
   {#if brique.sorte === "carte"}
-    <Brique carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} etat={brique.etat} {taille} auTenon={active ? toucher : null} />
+    <Brique carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} etat={brique.etat} {taille} auTenon={active ? toucher : null} retournable={retournable && active && brique.etat === "gagnee"} />
   {:else}
     <Brique etat="talon" talon={brique.talon} {taille} auTenon={active ? toucher : null} />
   {/if}

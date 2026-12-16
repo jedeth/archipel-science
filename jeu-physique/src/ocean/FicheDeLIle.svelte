@@ -19,8 +19,13 @@
 -->
 <script>
   import CarteDuJeu from "../composants/CarteDuJeu.svelte";
+  import BriqueQuiGlisse from "../composants/BriqueQuiGlisse.svelte";
+  import RangeesDeBriques from "../composants/RangeesDeBriques.svelte";
   import PastilleDIle from "./PastilleDIle.svelte";
   import { ILE, ARCHIPEL, NIVEAUX, FAMILLES, CHAMPS, estDansLeJeu, etapesDeLIle, cartesDeLIle, compter } from "./ocean.js";
+  // L'album par rangées (MOULE-DE-LA-BRIQUE.md, tranche M3) : les cartes au moule de la brique.
+  import { rangeesDeLIle, ileToutEnBriques, briqueDeLaNotion, notionPrincipale, estUneBrique } from "./brique.js";
+  import { progression } from "../lib/progression.svelte.js";
 
   let {
     cle,             // la clé de l'île ("parts")
@@ -51,6 +56,15 @@
     })),
   );
   let gagnees = $derived(cartes.filter((c) => c.gagnee).length);
+
+  // L'ALBUM PAR RANGÉES (tranche M3). Les cartes au moule de la brique se rangent par lignée ;
+  // les autres gardent leur grille. Une île mêlée montre la grille, puis les rangées.
+  let toutesLesCartes = $derived(cartesDeLIle(cle));
+  let ileEnBriques = $derived(ileToutEnBriques(toutesLesCartes));
+  let album = $derived(rangeesDeLIle(toutesLesCartes, traverses, etapes.filter((e) => e.construite).map((e) => e.nom)));
+  let grille = $derived(cartes.filter((c) => !estUneBrique(c.carte)));
+  // L'étape que l'enfant vient de traverser : sa brique descend sur sa rangée en arrivant ici.
+  let derniere = $derived(progression.dernier);
 
   // La phrase d'état de l'île, sous son nom.
   let etat = $derived(
@@ -158,22 +172,31 @@
       <p class="petit">
         {#if gagnees === 0}Une carte se gagne en traversant son étape.{:else}Tu en as {gagnees} sur {cartes.length}. Une carte se gagne en traversant son étape.{/if}
       </p>
-      <ul class="cartes">
-        {#each cartes as { carte, etape, gagnee } (carte.etape)}
-          <li>
-            <button
-              type="button"
-              class="case"
-              data-etape={carte.etape}
-              aria-label={gagnee ? "Carte « " + carte.titre + " » : la voir en grand" : "Carte de l'étape " + etape.numero + ", pas encore gagnée"}
-              onclick={() => ouvrir(carte.etape)}
-            >
-              <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} jouable={etape.construite} taille="petite" />
-              <span class="legende">étape {etape.numero}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
+      {#if grille.length > 0}
+        <ul class="cartes">
+          {#each grille as { carte, etape, gagnee } (carte.etape)}
+            <li>
+              <button
+                type="button"
+                class="case"
+                data-etape={carte.etape}
+                aria-label={gagnee ? "Carte « " + carte.titre + " » : la voir en grand" : "Carte de l'étape " + etape.numero + ", pas encore gagnée"}
+                onclick={() => ouvrir(carte.etape)}
+              >
+                <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} jouable={etape.construite} taille="petite" />
+                <span class="legende">étape {etape.numero}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <!-- Les briques, par lignée : la tête en haut, ce qu'elle réclame dessous, emboîtées. -->
+      {#if album.rangees.length > 0}
+        <div class="briques">
+          {#if grille.length > 0}<p class="petit">Et {compter(album.rangees.reduce((n, r) => n + r.briques.length, 0), "brique")}, par lignée :</p>{/if}
+          <RangeesDeBriques rangees={album.rangees} {figures} {ileEnBriques} {derniere} auOuvrir={ouvrir} />
+        </div>
+      {/if}
     </section>
   {/if}
 
@@ -193,10 +216,14 @@
         <h2 id="titre-de-la-carte-ouverte">{enGrand.gagnee ? enGrand.carte.titre : "Carte de l'étape " + enGrand.etape.numero}</h2>
         <button type="button" class="fermer" onclick={fermer}>Fermer</button>
       </header>
-      {#if enGrand.gagnee}
+      {#if enGrand.gagnee && estUneBrique(enGrand.carte)}
+        <!-- Une brique gagnée, en grand : elle se retourne, et ses tenons se touchent (la
+             brique voisine glisse à sa place : on parcourt la lignée du doigt). -->
+        <BriqueQuiGlisse depart={briqueDeLaNotion(notionPrincipale(enGrand.carte.etape).cle, traverses)} {figures} traversees={traverses} retournable />
+      {:else if enGrand.gagnee}
         <CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
       {:else}
-        <div class="petite-carte"><CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} cachee jouable={enGrand.etape.construite} taille="petite" /></div>
+        <div class="petite-carte"><CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} cachee jouable={enGrand.etape.construite} {ileEnBriques} taille="petite" /></div>
         <p class="comment">
           Elle se gagne à l'étape {enGrand.etape.numero}, « {enGrand.etape.titre} ».
           {#if enGrand.etape.construite}Cette étape se joue sur la carte.{:else}Cette étape est en construction.{/if}
@@ -301,6 +328,9 @@
     font-size: 14px;
     color: var(--encre-douce);
   }
+
+  /* ---- Les briques, par rangées (tranche M3) ---- */
+  .briques { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
   /* ---- Les étapes ---- */
   .etapes {
