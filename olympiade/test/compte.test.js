@@ -40,9 +40,10 @@ test('demanderSansEcho lit deux lignes arrivées par un tube en un seul paquet',
 });
 
 test('cheminComptes : data/ du dépôt par défaut, le dossier de DATA sinon (pour ne pas toucher les vrais comptes)', () => {
-  assert.ok(cheminComptes({}).endsWith('/data/comptes.json'));
-  assert.equal(cheminComptes({ DATA: '/tmp/essai' }), '/tmp/essai/comptes.json');
-  assert.equal(cheminComptes({ DATA: '' }).endsWith('/data/comptes.json'), true, 'une variable vide ne compte pas');
+  // path.join : le séparateur est « / » sous Linux et « \ » sous Windows (16/12/2026, le travail sur le PC).
+  assert.ok(cheminComptes({}).endsWith(path.join('data', 'comptes.json')));
+  assert.equal(cheminComptes({ DATA: '/tmp/essai' }), path.join('/tmp/essai', 'comptes.json'));
+  assert.equal(cheminComptes({ DATA: '' }).endsWith(path.join('data', 'comptes.json')), true, 'une variable vide ne compte pas');
 });
 
 // ── Tranche sécurité ────────────────────────────────────────────────────────
@@ -100,7 +101,7 @@ test('genererCodeEleve : six chiffres, dix minutes, haché avec le secret, rempl
 });
 
 test('cheminAppareils suit cheminComptes, DATA compris', () => {
-  assert.equal(cheminAppareils({ DATA: '/tmp/x' }), '/tmp/x/appareils.json');
+  assert.equal(cheminAppareils({ DATA: '/tmp/x' }), path.join('/tmp/x', 'appareils.json'));
   assert.ok(cheminAppareils({}).endsWith(path.join('data', 'appareils.json')));
 });
 
@@ -195,9 +196,9 @@ test('remettreANeuf : un journal plein arrête tout, plutôt que de remettre à 
 });
 
 test('les chemins de la remise à neuf suivent DATA, comme celui des comptes (le piège du 13/10)', () => {
-  assert.equal(cheminProgression('essai', { DATA: '/tmp/x' }), '/tmp/x/progression/essai.json');
-  assert.equal(cheminJournal('essai', { DATA: '/tmp/x' }), '/tmp/x/journal/essai.jsonl');
-  assert.equal(cheminAvantRemise('essai', '2026-12-04T12:00:00.000Z', { DATA: '/tmp/x' }), '/tmp/x/avant-remise-a-neuf/essai-2026-12-04T12-00-00-000Z.json');
+  assert.equal(cheminProgression('essai', { DATA: '/tmp/x' }), path.join('/tmp/x', 'progression', 'essai.json'));
+  assert.equal(cheminJournal('essai', { DATA: '/tmp/x' }), path.join('/tmp/x', 'journal', 'essai.jsonl'));
+  assert.equal(cheminAvantRemise('essai', '2026-12-04T12:00:00.000Z', { DATA: '/tmp/x' }), path.join('/tmp/x', 'avant-remise-a-neuf', 'essai-2026-12-04T12-00-00-000Z.json'));
   assert.ok(cheminProgression('essai', {}).endsWith(path.join('data', 'progression', 'essai.json')));
   assert.ok(cheminJournal('essai', {}).endsWith(path.join('data', 'journal', 'essai.jsonl')));
 });

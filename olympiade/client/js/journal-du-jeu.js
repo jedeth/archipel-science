@@ -27,9 +27,12 @@
 // c'est parent.js qui va la chercher.
 
 import {
-  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
+  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, CARTE_REVISEE, SU, A_MOITIE, OUBLIE,
   duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
 } from '../../../commun/journal.js';
+
+/** Ce que l'enfant a répondu à une révision, avec les mots de ses trois boutons. */
+const REPONSES = { [SU]: 'je savais', [A_MOITIE]: 'à moitié', [OUBLIE]: 'je ne savais plus' };
 
 /** Combien de faits la page montre dans sa liste, au plus : les plus récents. */
 export const FAITS_MONTRES = 20;
@@ -83,6 +86,11 @@ export function phraseDuFait(fait, titres = null) {
   if (fait.fait === ETAPE_TRAVERSEE) return `étape ${nomDuSujet(fait.fait, fait.sur, titres)} traversée`;
   if (fait.fait === CARTE_GAGNEE) return `carte ${nomDuSujet(fait.fait, fait.sur, titres)} gagnée`;
   if (fait.fait === PARCOURS_EFFACE) return 'parcours effacé';
+  // Une révision (16/12/2026) : la carte d'une île porte le nom de son étape, d'où le titre
+  // cherché parmi les étapes. La réponse est celle de l'enfant : personne ne l'a vérifiée.
+  if (fait.fait === CARTE_REVISEE && Object.hasOwn(REPONSES, fait.resultat)) {
+    return `carte ${nomDuSujet(ETAPE_TRAVERSEE, fait.sur, titres)} révisée : ${REPONSES[fait.resultat]}`;
+  }
   return typeof fait.sur === 'string' ? `${fait.fait} : ${fait.sur}` : fait.fait;
 }
 

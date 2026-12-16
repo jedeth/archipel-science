@@ -6,6 +6,8 @@
   l'enfant d'abord, quand l'appli la donne), puis la page d'un chapitre
   en trois zones : comprendre (ses étapes, sur la carte), s'entraîner (l'Olympiade, le repère),
   réviser (le cours tiré des cartes, les séries jouées). Les données sont dans chapitres.js.
+  Depuis le 16 décembre 2026, la porte « Réviser » s'ouvre sur « Tes cartes du jour » : les
+  cartes gagnées qui reviennent poser leur question (src/revision/, REVISION.md).
   Depuis le 14 décembre 2026, un chapitre qui a un film porte le bouton « Le conférencier » sous
   son intitulé (prototype : src/conferencier/). « filmAuDepart » l'ouvre dès l'arrivée.
 
@@ -16,6 +18,9 @@
   import { parcoursPourLaClasse, trouverChapitre, seriesJouees, DOMAINE_DE_L_ECRAN } from "./chapitres.js";
   import Conferencier from "../conferencier/Conferencier.svelte";
   import { filmDuChapitre, dureeDuFilm } from "../conferencier/film.js";
+  import Revision from "../revision/Revision.svelte";
+  import { cartesDuJour } from "../revision/boite.js";
+  import { cartesGagnees } from "../ocean/ocean.js";
 
   let {
     chapitre = $bindable(null),   // la clé du chapitre ouvert (« seconde-maths/les-vecteurs »), ou null : la liste
@@ -34,6 +39,13 @@
     window.scrollTo(0, 0);
   }
 
+  // LA RÉVISION (16 décembre 2026, REVISION.md) : en tête de la porte « Réviser », les cartes
+  // gagnées qui reviennent poser leur question aujourd'hui. Le compte se recalcule quand le
+  // journal change (une carte revue n'est plus due) ; l'heure est lue à ce moment-là.
+  // Une révision n'est jamais imposée : c'est un bloc de plus, le reste de la porte est tel quel.
+  let aRevoir = $derived(porte === "reviser" ? cartesDuJour(journal.faits, cartesGagnees(journal.etapes), new Date()) : []);
+  let enRevision = $state(false);
+
   let ouvert = $derived(chapitre === null ? null : trouverChapitre(chapitre));
   let series = $derived(seriesJouees(journal.faits));
   // Les séries jouées sur les domaines du chapitre ouvert, et par écran d'entraînement.
@@ -47,6 +59,9 @@
   }
 </script>
 
+{#if enRevision}
+  <Revision {auRevenir} />
+{:else}
 <div class="chapitres">
   <header class="barre">
     <button type="button" class="petit-bouton" onclick={() => (chapitre === null ? auRevenir() : ((chapitre = null), (enFilm = false)))}>{chapitre === null ? "← Accueil" : "← Les chapitres"}</button>
@@ -55,6 +70,16 @@
 
   {#if ouvert === null}
     <div class="liste">
+      {#if porte === "reviser"}
+        <section class="zone du-jour">
+          <h2>Tes cartes du jour{aRevoir.length > 0 ? " : " + aRevoir.length : ""}</h2>
+          {#if aRevoir.length === 0}
+            <p class="sous">Rien à revoir aujourd'hui. Reviens demain.</p>
+          {:else}
+            <button type="button" class="bouton-principal" onclick={() => { enRevision = true; window.scrollTo(0, 0); }}>Revoir</button>
+          {/if}
+        </section>
+      {/if}
       {#each parcoursPourLaClasse(classe) as p (p.cle)}
         <section>
           <h2>{p.nom}</h2>
@@ -146,6 +171,7 @@
     </div>
   {/if}
 </div>
+{/if}
 
 {#if enFilm && film}
   {#key film.cle}

@@ -29,6 +29,8 @@ Thumbs.db
 # Les photos d'écran prises par les scripts d'essai (jeu-physique/essais) : elles se
 # refabriquent en relançant les scripts.
 jeu-physique/essais/vues/
+# Les captures de « regarder.py » (l'usine locale, tranche U0) : elles se refabriquent aussi.
+jeu-physique/essais/captures/
 
 # Les fichiers que Python prépare pour aller plus vite la fois suivante.
 __pycache__/

@@ -43,6 +43,18 @@ export const ETAPE_TRAVERSEE = "etape-traversee";
 export const CARTE_GAGNEE = "carte-gagnee";
 export const PARCOURS_EFFACE = "parcours-efface";
 
+// LA RÉVISION (16 décembre 2026, REVISION.md). Une carte gagnée revient poser sa question ;
+// l'enfant la retourne et dit lui-même s'il savait. Ce fait porte un champ de plus que les
+// autres, « resultat », qui est obligatoire :
+//   { …, fait: "carte-revisee", sur: "boite1", resultat: "su" }
+// « sur » est l'identifiant de la carte : pour une carte de l'océan, le nom de son étape.
+export const CARTE_REVISEE = "carte-revisee";
+// Les trois réponses : « je savais », « à moitié », « je ne savais plus ».
+export const SU = "su";
+export const A_MOITIE = "a-moitie";
+export const OUBLIE = "oublie";
+export const RESULTATS_D_UNE_REVISION = [SU, A_MOITIE, OUBLIE];
+
 // ---- Reconnaître un fait bien écrit ------------------------------------------------------
 
 // Un identifiant (du fait, de l'appareil) : lettres, chiffres, tirets, 64 signes au plus.
@@ -76,7 +88,9 @@ export function aLaFormeDUnFait(valeur) {
     && typeof valeur.appareil === "string" && FORME_D_UN_IDENTIFIANT.test(valeur.appareil)
     && typeof valeur.fait === "string" && FORME_D_UNE_SORTE.test(valeur.fait)
     && (valeur.sur === null || (typeof valeur.sur === "string" && valeur.sur !== ""))
-    && (valeur.reprise === undefined || valeur.reprise === true);
+    && (valeur.reprise === undefined || valeur.reprise === true)
+    // Une révision dit quelle carte, et ce que l'enfant a répondu : sans cela, elle ne dit rien.
+    && (valeur.fait !== CARTE_REVISEE || (valeur.sur !== null && RESULTATS_D_UNE_REVISION.includes(valeur.resultat)));
 }
 
 /**

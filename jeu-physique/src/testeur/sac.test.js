@@ -5,6 +5,7 @@
 //   3. il se fabrique toujours pareil (même ordre), et refuse un profil inconnu ;
 //   4. l'outil prépare le bon fichier, sans rien écrire lui-même.
 import { describe, it, expect } from "vitest";
+import { resolve } from "node:path";
 import { PROFILS, fabriquerSac, texteDuSac } from "./sac.js";
 import { executer } from "../../outils/testeur/sac.mjs";
 import { LISTE } from "../notions/notions.js";
@@ -129,7 +130,8 @@ describe("l'outil du sac", () => {
 
   it("avec un dossier, prépare sac-<profil>.json dans ce dossier", () => {
     const r = executer(["fin-de-3e", "/tmp/testeur"]);
-    expect(r.fichier).toBe("/tmp/testeur/sac-fin-de-3e.json");
+    // resolve : sous Windows, le même chemin s'écrit « C:\tmp\testeur\… » (16 décembre 2026).
+    expect(r.fichier).toBe(resolve("/tmp/testeur", "sac-fin-de-3e.json"));
     expect(r.contenu).toBe(texteDuSac(sac3e));
     expect(JSON.parse(r.contenu)).toEqual(sac3e);
   });

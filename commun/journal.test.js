@@ -9,7 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
+  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, CARTE_REVISEE, RESULTATS_D_UNE_REVISION,
   FORME_D_UN_IDENTIFIANT, FORME_D_UNE_SORTE,
   estUnInstant, aLaFormeDUnFait, estUnFait,
   duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
@@ -63,6 +63,20 @@ test('aLaFormeDUnFait : tout est regardé, sauf le nom de l’enfant', () => {
     fait('a', { reprise: false }), fait('a', { reprise: 'oui' }),
   ];
   for (const valeur of abimes) assert.equal(aLaFormeDUnFait(valeur), false, JSON.stringify(valeur));
+});
+
+test('une révision : la carte et l’une des trois réponses, obligatoires (16/12/2026)', () => {
+  assert.equal(CARTE_REVISEE, 'carte-revisee');
+  assert.deepEqual(RESULTATS_D_UNE_REVISION, ['su', 'a-moitie', 'oublie']);
+  const revision = (avec) => fait('r', { fait: CARTE_REVISEE, sur: 'boite1', resultat: 'su', ...avec });
+  for (const resultat of RESULTATS_D_UNE_REVISION) assert.equal(aLaFormeDUnFait(revision({ resultat })), true, resultat);
+  assert.equal(estUnFait(revision({ qui: 'come' })), true);
+  // Sans réponse, avec une réponse inconnue, ou sans carte : ce n'est pas une révision.
+  for (const avec of [{ resultat: undefined }, { resultat: 'bof' }, { resultat: null }, { resultat: 1 }, { sur: null }]) {
+    assert.equal(aLaFormeDUnFait(revision(avec)), false, JSON.stringify(avec));
+  }
+  // Les autres sortes de faits n'ont pas à porter de réponse.
+  assert.equal(aLaFormeDUnFait(fait('a')), true);
 });
 
 test('estUnFait : la forme, et un nom d’enfant qui est null ou un texte', () => {

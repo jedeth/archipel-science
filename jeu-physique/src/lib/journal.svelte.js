@@ -34,7 +34,7 @@
 import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
-  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDeLaReprise,
+  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneRevision, faitsDeLaReprise,
   faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
@@ -139,6 +139,12 @@ export const journal = {
   // Le joueur finit une série de l'Olympiade (14 décembre 2026).
   noterUneSerie(domaine, justes, total) {
     ajouter((dejaNotes, contexte) => faitsDUneSerie(dejaNotes, domaine, justes, total, contexte));
+  },
+
+  // Le joueur a retourné une carte en révision et dit s'il savait (16 décembre 2026).
+  // resultat : "su", "a-moitie" ou "oublie".
+  noterUneRevision(carte, resultat) {
+    ajouter((dejaNotes, contexte) => faitsDUneRevision(dejaNotes, carte, resultat, contexte));
   },
 
   // Le joueur appuie sur « Tout effacer ».
