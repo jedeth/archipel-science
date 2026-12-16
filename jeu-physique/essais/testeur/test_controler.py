@@ -210,11 +210,60 @@ class LaGarde(unittest.TestCase):
         script = str(Path(__file__).resolve().parent / "controler.py")
         def appeler(outil, entree):
             return subprocess.run([sys.executable, script, "--garde", D], input=json.dumps(
-                {"tool_name": outil, "tool_input": entree, "cwd": D}), capture_output=True, text=True)
+                {"tool_name": outil, "tool_input": entree, "cwd": D}), capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(appeler("Bash", {"command": "python3 banc.py lire"}).returncode, 0)
         bloque = appeler("Bash", {"command": "cat /etc/hostname"})
         self.assertEqual(bloque.returncode, 2)
         self.assertIn("Bloqué", bloque.stderr)
+
+
+# Le même jugement, sur un PC sous Windows (tranche U4, 16/12/2026) : le dossier du testeur
+# s'écrit « C:/Users/… » et Python s'appelle « py -3.12 ». Ces essais disent la même chose sur
+# le serveur, sur GitHub et sur le PC : c'est l'écriture du dossier qui décide, pas la machine.
+W = "C:/Users/jerome/testeur-eleve"
+
+
+class SousWindows(unittest.TestCase):
+    def test_le_banc(self):
+        for commande in [f"py -3.12 {W}/banc.py lire",
+                         f"cd {W} && py -3.12 banc.py toucher 3",
+                         f"py -3.12 {W}/banc.py lire | head -40",
+                         "py -3.12 C:\\\\Users\\\\jerome\\\\testeur-eleve\\\\banc.py photo defi-1",   # des barres à l'envers
+                         "py -3.12 /c/Users/jerome/testeur-eleve/banc.py lire",                      # l'écriture du Bash de Git
+                         f"py -3.12 c:/users/JEROME/testeur-eleve/banc.py lire",                     # Windows ne voit pas la casse
+                         f"python {W}/banc.py lire"]:
+            with self.subTest(commande=commande):
+                self.assertEqual(controler.juger_bash(commande, W)[0], "banc")
+
+    def test_une_seance_qui_part_de_son_dossier(self):
+        self.assertEqual(controler.juger_bash("py -3.12 banc.py lire", W, "C:\\Users\\jerome\\testeur-eleve")[0], "banc")
+        self.assertEqual(controler.juger_bash("py -3.12 banc.py lire", W, "C:\\Users\\jerome\\Documents")[0], "HORS")
+        self.assertEqual(controler.juger_bash("ls carnets", W, "C:/Users/jerome/testeur-eleve")[0], "dossier")
+
+    def test_ce_qui_sort_du_dossier(self):
+        for commande in ["py -3.12 C:/Users/jerome/Documents/archipel-science/jeu-physique/essais/testeur/banc.py lire",
+                         f"cat C:/Users/jerome/Documents/archipel-science/REVISION.md",
+                         f"cd {W}/.. && ls",
+                         f"cat {W}/../Documents/archipel-science/CLAUDE.md",
+                         "py -3.12 -c \"print(open('C:/x').read())\"",
+                         f"py -3.12 {W}/banc.py vider",
+                         "cat /c/Users/jerome/Documents/notes.txt",
+                         "curl http://localhost:3999/api/compte"]:
+            with self.subTest(commande=commande):
+                self.assertEqual(controler.juger_bash(commande, W)[0], "HORS")
+
+    def test_les_fichiers(self):
+        self.assertEqual(controler.juger("Read", {"file_path": f"{W}/sac-fin-de-3e.json"}, W)[0], "dossier")
+        self.assertEqual(controler.juger("Read", {"file_path": "C:\\Users\\jerome\\testeur-eleve\\captures\\001-ecran.png"}, W)[0], "dossier")
+        self.assertEqual(controler.juger("Write", {"file_path": "C:\\Users\\jerome\\testeur-eleve\\rapports\\r.md"}, W)[0], "dossier")
+        self.assertEqual(controler.juger("Write", {"file_path": f"{W}/banc.py"}, W)[0], "HORS")
+        self.assertEqual(controler.juger("Read", {"file_path": "C:/Users/jerome/Documents/archipel-science/CLAUDE.md"}, W)[0], "HORS")
+        self.assertEqual(controler.juger("Read", {"file_path": f"{W}-bis/x"}, W)[0], "HORS")
+
+    def test_le_nom_du_projet_de_claude_code(self):
+        self.assertEqual(controler.nom_du_projet("/home/molina/testeur-eleve"), "-home-molina-testeur-eleve")
+        self.assertEqual(controler.nom_du_projet("C:\\Users\\jerome\\testeur-eleve"), "C--Users-jerome-testeur-eleve")
+        self.assertEqual(controler.nom_du_projet(W), "C--Users-jerome-testeur-eleve")
 
 
 if __name__ == "__main__":

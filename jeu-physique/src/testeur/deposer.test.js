@@ -9,7 +9,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEPOT, SOURCES, FICHIERS_COPIES, dansLeDepot, preparer, appliquer } from "../../outils/testeur/deposer.mjs";
+import { DEPOT, SOURCES, FICHIERS_COPIES, dansLeDepot, preparer, appliquer, modeDEmploiPour } from "../../outils/testeur/deposer.mjs";
 import { fabriquerSac, texteDuSac } from "./sac.js";
 
 const aJeter = [];
@@ -66,6 +66,22 @@ describe("le dossier du testeur", () => {
     expect(readFileSync(join(dossier, "carnets", "partie-1.md"), "utf8")).toBe("appris : la pression");
     expect(readFileSync(join(dossier, "banc.py"), "utf8")).toBe(readFileSync(join(SOURCES, "banc.py"), "utf8"));
     expect(existsSync(join(dossier, ".banc"))).toBe(false);
+  });
+
+  it("là où Python ne s'appelle pas « python3 », le mode d'emploi déposé dit le bon nom, et rien d'autre ne change (U4)", () => {
+    const source = readFileSync(join(SOURCES, "MODE-D-EMPLOI-DU-TESTEUR.md"), "utf8");
+    expect(modeDEmploiPour(source, undefined)).toBe(source);
+    expect(modeDEmploiPour(source, "")).toBe(source);
+    const dossier = dossierNeuf();
+    appliquer(preparer(["fin-de-3e", dossier]), "py -3.12");
+    const depose = readFileSync(join(dossier, "MODE-D-EMPLOI-DU-TESTEUR.md"), "utf8");
+    expect(depose).toContain("py -3.12 banc.py lire");
+    expect(depose).not.toContain("python3");
+    expect(depose.replaceAll("py -3.12 banc.py", "python3 banc.py")).toBe(source);
+    // Le banc et le modèle de rapport sont copiés tels quels.
+    for (const nom of ["banc.py", "MODELE-DE-RAPPORT.md"]) {
+      expect(readFileSync(join(dossier, nom), "utf8")).toBe(readFileSync(join(SOURCES, nom), "utf8"));
+    }
   });
 
   it("ce qui est copié chez le testeur ne dit rien du dépôt", () => {

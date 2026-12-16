@@ -110,3 +110,44 @@ ARCHIPEL_ADRESSE=http://127.0.0.1:3999 ARCHIPEL_TEST_MDP=<jetable> python3 /home
 ```
 
 Puis le code (`DATA=<dossier> SESSION_SECRET=secret-d-essai-local node outils/compte.js code test`, depuis `olympiade/`), et quelques gestes. Essayé ainsi le 13/12/2026 : l'accueil, « Explorer », l'étape « Le verre retourné » jusqu'à la réglette (réglée, puis glissée au doigt), la recherche (un champ écrit, la touche Entrée), les deux fenêtres de la page des exercices, « Se déconnecter » (le banc s'est reconnecté seul, sans code), `vider` (le jeu a reposé sa question « Cet appareil est-il à toi ? »), un mauvais mot de passe, un mauvais code, et l'ouverture au clavier.
+
+## 8. Sur un PC sous Windows, contre un serveur local
+
+Ajouté le 16/12/2026 (tranche U4). **Ce que le testeur fait ne change pas** : mêmes commandes du banc, mêmes quatre outils, mêmes permissions, même garde, même contrôle. Seuls les lieux changent, et quatre variables d'environnement les disent ; sans elles, tout est comme sur le serveur.
+
+| Variable | Ce qu'elle dit | Sans elle |
+|---|---|---|
+| `TESTEUR_DOSSIER` | le dossier du testeur, hors du dépôt : `C:/Users/<moi>/testeur-eleve` (avec des « / ») | `/home/molina/testeur-eleve` |
+| `TESTEUR_PYTHON` | comment Python s'appelle | `python3` ; sous Windows, `py -3.12` |
+| `TESTEUR_CLAUDE` | le dossier de Claude Code (les agents, la garde, les traces) | `/root/.claude` ; sous Windows, `~/.claude` |
+| `TESTEUR_DATA` | les données du serveur local : `--neuf` y remet le compte `test` à neuf par `olympiade/outils/compte.js`, sans Docker | la remise à neuf se fait dans le conteneur du site |
+
+Ce qui diffère, sous Windows, dans la façon dont le banc est logé :
+
+- **La prise.** Windows n'a pas de prise en forme de fichier. Le serveur du banc écoute sur `127.0.0.1`, sur un port tiré par le système, et n'obéit qu'à qui montre un jeton tiré au hasard. Port et jeton sont dans `.banc/banc.sock`, que les permissions et la garde interdisent au testeur.
+- **L'utilisateur.** Le serveur du banc tourne sous la personne qui l'ouvre : pas de root, pas de molina.
+- **Les chemins.** La garde juge selon l'écriture du dossier : `C:/Users/…`, `C:\Users\…` et `/c/Users/…` (l'écriture du Bash de Git) désignent le même endroit, sans regarder la casse.
+- **La définition installée** (`~/.claude/agents/testeur-eleve.md`) est celle du dépôt, où seuls le dossier, la garde et le nom de Python sont remplacés ; le mode d'emploi déposé dit `py -3.12 banc.py lire`.
+- **`claude`** : le lanceur appelle `claude.exe` lui-même, pas `claude.cmd`, qui abîmerait les guillemets des réglages.
+
+La recette, dans un PowerShell à la racine du dépôt (essayée le 16/12/2026 sur le PC de Jérôme) :
+
+```powershell
+npm run build --prefix jeu-physique
+# 1. Le serveur d'essai, sur des données jetables, avec un mot de passe jetable (jamais celui du site).
+$env:MDP_ESSAI = "<jetable>"; node jeu-physique\essais\testeur\serveur_d_essai.mjs C:\essai\donnees     # dans une fenêtre à part
+# 2. Le dossier du testeur, hors du dépôt.
+$env:TESTEUR_PYTHON = "py -3.12"; $env:TESTEUR_DOSSIER = "C:/Users/<moi>/testeur-eleve"
+npm run testeur --prefix jeu-physique -- fin-de-3e $env:TESTEUR_DOSSIER
+# 3. Le banc, puis le code de l'appareil (la première fois).
+$env:ARCHIPEL_ADRESSE = "http://127.0.0.1:3999"; $env:ARCHIPEL_TEST_MDP = "<le même>"
+py -3.12 "$env:TESTEUR_DOSSIER/banc.py" ouvrir
+#    (depuis olympiade) $env:DATA = "C:\essai\donnees"; $env:SESSION_SECRET = "secret-d-essai-local"; node outils\compte.js code test
+py -3.12 "$env:TESTEUR_DOSSIER/banc.py" code <six chiffres>
+# 4. La partie.
+$env:TESTEUR_DATA = "C:\essai\donnees"
+py -3.12 jeu-physique\essais\testeur\lancer.py installer
+py -3.12 jeu-physique\essais\testeur\lancer.py jouer "La boîte noire" applique --neuf
+```
+
+Les essais : `py -3.12 -m unittest discover -s . -p "test_*.py"`, ici. Ils disent la même chose sur le serveur, sur GitHub et sur le PC : les lieux du serveur y sont écrits en toutes lettres, et ceux de Windows sont essayés à part (`SousWindows`, `LesLieux`, `LaPriseSousWindows`).

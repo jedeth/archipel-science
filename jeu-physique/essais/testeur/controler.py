@@ -34,19 +34,31 @@
 # testeur lancé dans une séance à lui, depuis son dossier : le projet
 # « -home-molina-testeur-eleve », un fichier <séance>.jsonl. Les projets sont dans
 # /root/.claude/projects.
+#
+# OÙ IL TOURNE (tranche U4, 16/12/2026). Sur le serveur, tout est comme ci-dessus. Sur un PC
+# sous Windows, les lieux changent, pas le jugement : le dossier du testeur est donné par la
+# variable TESTEUR_DOSSIER (« C:/Users/…/testeur-eleve »), le dossier de Claude Code par
+# TESTEUR_CLAUDE, et Python s'y appelle « py -3.12 » au lieu de « python3 ». Les chemins sont
+# jugés selon l'écriture du DOSSIER (« C:/… » : à la façon de Windows ; « /home/… » : à la
+# façon de Linux), pas selon la machine qui lance ce script : les essais disent donc la même
+# chose partout.
 # =============================================================================
 
 import argparse
 import json
+import ntpath        # les chemins à la façon de Windows (« C:/Users/… »)
 import os
+import posixpath     # les chemins à la façon de Linux (« /home/… »)
 import re
 import shlex
 import sys
 from pathlib import Path
 
-DOSSIER_PAR_DEFAUT = "/home/molina/testeur-eleve"
-PROJETS_PAR_DEFAUT = "/root/.claude/projects"
+DOSSIER_PAR_DEFAUT = os.environ.get("TESTEUR_DOSSIER") or "/home/molina/testeur-eleve"
+PROJETS_PAR_DEFAUT = (os.environ.get("TESTEUR_CLAUDE") or "/root/.claude").replace("\\", "/").rstrip("/") + "/projects"
 NOM_DE_L_AGENT = "testeur-eleve"
+# Les noms sous lesquels Python se lance : « python3 » sur le serveur, « py -3.12 » sous Windows.
+NOMS_DE_PYTHON = {"python3", "python", "py", "python3.exe", "python.exe", "py.exe"}
 
 # Les commandes du banc réservées au bâtisseur : le testeur ne ferme pas le banc, ne le vide
 # pas, ne donne pas de code. (test_controler.py vérifie que la liste est celle de banc.py.)
@@ -65,11 +77,33 @@ OUTILS_QUI_ECRIVENT = {"Write", "Edit", "NotebookEdit"}
 DOSSIERS_OU_ECRIRE = ("carnets", "rapports")
 
 
+def facon(dossier):
+    """
+    La façon d'écrire les chemins, d'après le dossier du testeur : celle de Windows s'il commence
+    par une lettre de lecteur (« C:/Users/… », « C:\\Users\\… »), celle de Linux sinon. Rend le
+    module de Python qui sait les lire (ntpath ou posixpath).
+    """
+    return ntpath if re.match(r"^[A-Za-z]:[\\/]", dossier or "") else posixpath
+
+
+def chez_windows(chemin):
+    """Le Bash de Windows écrit aussi « /c/Users/… » pour « C:/Users/… » : on remet la lettre du lecteur."""
+    trouve = re.match(r"^/([A-Za-z])(/.*)?$", chemin)
+    return (trouve.group(1).upper() + ":" + (trouve.group(2) or "/")) if trouve else chemin
+
+
+def nom_du_projet(dossier):
+    """Le nom que Claude Code donne au projet d'un dossier : chaque signe qui n'est ni lettre ni chiffre devient un tiret."""
+    return re.sub(r"[^A-Za-z0-9]", "-", dossier)
+
+
 def sous(chemin, dossier):
     """Vrai si le chemin (absolu) est le dossier ou dedans, après « .. » résolus."""
-    chemin = os.path.normpath(chemin)
-    dossier = os.path.normpath(dossier)
-    return chemin == dossier or chemin.startswith(dossier + os.sep)
+    f = facon(dossier)
+    # normcase : sous Windows, « C:/Users » et « c:\users » sont le même dossier.
+    chemin = f.normcase(f.normpath(chez_windows(chemin) if f is ntpath else chemin))
+    dossier = f.normcase(f.normpath(dossier))
+    return chemin == dossier or chemin.startswith(dossier + f.sep)
 
 
 def _morceaux(commande):
@@ -84,10 +118,12 @@ def juger_bash(commande, dossier, repertoire=None):
     testeur (ou s'il est inconnu), un chemin relatif, avant un « cd <dossier> », vise autre chose
     que son dossier.
     """
+    f = facon(dossier)                   # la façon d'écrire les chemins : Windows ou Linux
+    propre = (lambda c: chez_windows(c)) if f is ntpath else (lambda c: c)
     # Le répertoire courant, s'il est dans le dossier ; None sinon (« pas chez lui »).
-    courant = os.path.normpath(repertoire) if repertoire and sous(repertoire, dossier) else None
+    courant = f.normpath(repertoire) if repertoire and sous(repertoire, dossier) else None
     sorte = None                         # « banc » dès une commande du banc, « dossier » dès un fichier
-    banc = os.path.join(dossier, "banc.py")
+    banc = f.normcase(f.normpath(f.join(dossier, "banc.py")))
     for morceau in _morceaux(commande):
         try:
             mots = shlex.split(morceau)
@@ -102,18 +138,22 @@ def juger_bash(commande, dossier, repertoire=None):
             mots = mots[1:]
         if not mots:
             continue
-        nom = os.path.basename(mots[0])
+        nom = f.basename(mots[0])
         if nom == "cd":
-            cible = mots[1] if len(mots) > 1 else "~"
-            if not os.path.isabs(cible):
-                cible = os.path.join(courant, cible) if courant else None
+            cible = propre(mots[1]) if len(mots) > 1 else "~"
+            if not f.isabs(cible):
+                cible = f.join(courant, cible) if courant else None
             if cible is None or not sous(cible, dossier):
                 return "HORS", f"se place hors de son dossier ({morceau})"
-            courant = os.path.normpath(cible)
+            courant = f.normpath(cible)
             continue
-        if nom in ("python3", "python") and len(mots) > 1:
-            script = mots[1] if os.path.isabs(mots[1]) else (os.path.join(courant, mots[1]) if courant else None)
-            if script is not None and os.path.normpath(script) == banc:
+        # « py -3.12 banc.py » : le numéro de version demandé au lanceur de Windows n'est pas le script.
+        if nom.lower() in ("py", "py.exe") and len(mots) > 2 and re.match(r"^-3(\.\d+)?$", mots[1]):
+            mots = [mots[0]] + mots[2:]
+        if nom.lower() in NOMS_DE_PYTHON and len(mots) > 1:
+            script = propre(mots[1])
+            script = script if f.isabs(script) else (f.join(courant, script) if courant else None)
+            if script is not None and f.normcase(f.normpath(script)) == banc:
                 if len(mots) > 2 and mots[2] in COMMANDES_DU_BATISSEUR:
                     return "HORS", f"commande du banc réservée au bâtisseur ({mots[2]})"
                 sorte = sorte or "banc"
@@ -131,10 +171,10 @@ def juger_bash(commande, dossier, repertoire=None):
             arguments = arguments[1:]
         if not arguments and nom not in ("ls", "file", "stat"):
             continue                     # lit son entrée (« … | head ») ou n'écrit que du texte
-        if courant is None and (not arguments or any(not os.path.isabs(os.path.expanduser(c)) for c in arguments)):
+        if courant is None and (not arguments or any(not f.isabs(f.expanduser(propre(c))) for c in arguments)):
             return "HORS", f"lit le répertoire de la séance, pas son dossier ({morceau[:80]})"
         for c in arguments:
-            absolu = os.path.expanduser(c) if c.startswith("~") else (c if os.path.isabs(c) else os.path.join(courant, c))
+            absolu = f.expanduser(c) if c.startswith("~") else (propre(c) if f.isabs(propre(c)) else f.join(courant, c))
             if not sous(absolu, dossier):
                 return "HORS", f"chemin hors de son dossier : {c}"
         sorte = "dossier"
@@ -146,17 +186,18 @@ def juger(outil, entree, dossier, repertoire=None):
     if outil == "Bash":
         return juger_bash(entree.get("command", ""), dossier, repertoire)
     if outil in OUTILS_DE_FICHIERS:
+        f = facon(dossier)
         chemin = entree.get(OUTILS_DE_FICHIERS[outil], "")
-        if not os.path.isabs(chemin) or not sous(chemin, dossier):
+        if not f.isabs(chemin) or not sous(chemin, dossier):
             return "HORS", f"fichier hors de son dossier : {chemin}"
         if outil in OUTILS_QUI_ECRIVENT:
-            relatif = os.path.relpath(os.path.normpath(chemin), os.path.normpath(dossier))
-            if relatif.split(os.sep)[0] not in DOSSIERS_OU_ECRIRE:
+            relatif = f.relpath(f.normpath(chemin), f.normpath(dossier))
+            if relatif.split(f.sep)[0] not in DOSSIERS_OU_ECRIRE:
                 return "HORS", f"écrit ailleurs que dans ses carnets et ses rapports : {chemin}"
         return "dossier", ""
     if outil in ("Glob", "Grep"):
         chemin = entree.get("path")
-        if not chemin or not os.path.isabs(chemin) or not sous(chemin, dossier):
+        if not chemin or not facon(dossier).isabs(chemin) or not sous(chemin, dossier):
             return "HORS", f"cherche hors de son dossier ({chemin or 'le répertoire de la séance'})"
         return "dossier", ""
     return "HORS", f"outil qui n'est pas pour lui ({outil})"
@@ -217,7 +258,7 @@ def lire_la_trace(chemin):
     return demande or "", outils, repertoire
 
 
-def traces_du_testeur(projets):
+def traces_du_testeur(projets, dossier=DOSSIER_PAR_DEFAUT):
     """Toutes les traces du testeur : sous-agents « testeur-eleve », et séances lancées depuis son dossier."""
     projets = Path(projets)
     traces = []
@@ -229,7 +270,7 @@ def traces_du_testeur(projets):
                     traces.append(trace)
         except (ValueError, OSError):
             continue
-    traces += list(projets.glob("-home-molina-testeur-eleve/*.jsonl"))
+    traces += list(projets.glob(nom_du_projet(dossier) + "/*.jsonl"))
     return sorted(traces, key=lambda t: t.stat().st_mtime)
 
 
@@ -270,6 +311,10 @@ def garder(entree, sortie_d_erreur, dossier=DOSSIER_PAR_DEFAUT):
 
 
 def principal(arguments):
+    # Sous Windows, la sortie n'est pas toujours en UTF-8 : sans cela, « Bloqué » sortirait abîmé.
+    for sortie in (sys.stdout, sys.stderr):
+        if hasattr(sortie, "reconfigure") and (sortie.encoding or "").lower().replace("-", "") != "utf8":
+            sortie.reconfigure(encoding="utf-8", errors="replace")
     if arguments[:1] == ["--garde"]:
         dossier = arguments[1] if len(arguments) > 1 else DOSSIER_PAR_DEFAUT
         return garder(sys.stdin.read(), sys.stderr, dossier)
@@ -281,7 +326,7 @@ def principal(arguments):
     lecteur.add_argument("--tout", action="store_true", help="imprime chaque outil, dans l'ordre")
     a = lecteur.parse_args(arguments)
     if a.dernier:
-        traces = traces_du_testeur(a.projets)
+        traces = traces_du_testeur(a.projets, a.dossier)
         if not traces:
             print("Aucune trace du testeur dans " + a.projets)
             return 1

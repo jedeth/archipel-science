@@ -39,9 +39,16 @@ class LaDemande(unittest.TestCase):
         self.assertIn(D + "/rapports/2026-12-14-la-boite-noire-distrait.md", texte)
 
 
+# Les lieux du serveur, donnés en toutes lettres : ces essais disent la même chose sur le
+# serveur, sur GitHub et sur un PC sous Windows (tranche U4, 16/12/2026).
+GARDE = Path("/root/.claude/testeur-eleve")
+W = "C:/Users/jerome/testeur-eleve"
+
+
 class LaSeance(unittest.TestCase):
     def setUp(self):
-        self.commande = lancer.commande("Joue.", chemin_de_la_definition=ICI / "testeur-eleve.md")
+        self.commande = lancer.commande("Joue.", dossier=D, garde=GARDE, python="python3",
+                                        chemin_de_la_definition=ICI / "testeur-eleve.md")
 
     def valeur(self, option):
         return self.commande[self.commande.index(option) + 1]
@@ -71,6 +78,53 @@ class LaSeance(unittest.TestCase):
         garde = r["hooks"]["PreToolUse"][0]
         self.assertEqual(garde["matcher"], "*")
         self.assertEqual(garde["hooks"][0]["command"], f"python3 /root/.claude/testeur-eleve/controler.py --garde {D}")
+
+
+class LesLieux(unittest.TestCase):
+    """Où le testeur tourne : sur le serveur par défaut, ailleurs si des variables le disent (U4)."""
+
+    def test_par_defaut_le_serveur(self):
+        self.assertEqual(lancer.lieux({}, "linux", "/root"),
+                         {"dossier": D, "claude": "/root/.claude", "python": "python3", "data": None})
+        self.assertEqual(lancer.nom_du_projet(D), "-home-molina-testeur-eleve")
+
+    def test_sous_windows(self):
+        ici = lancer.lieux({"TESTEUR_DOSSIER": "C:\\Users\\jerome\\testeur-eleve\\", "TESTEUR_DATA": "C:\\essai"}, "win32", "C:\\Users\\jerome")
+        self.assertEqual(ici, {"dossier": W, "claude": "C:/Users/jerome/.claude", "python": "py -3.12", "data": "C:\\essai"})
+        self.assertEqual(lancer.nom_du_projet(W), "C--Users-jerome-testeur-eleve")
+
+    def test_les_variables_l_emportent(self):
+        ici = lancer.lieux({"TESTEUR_DOSSIER": "/srv/t", "TESTEUR_CLAUDE": "/srv/.claude", "TESTEUR_PYTHON": "python3.12"}, "linux", "/root")
+        self.assertEqual((ici["dossier"], ici["claude"], ici["python"]), ("/srv/t", "/srv/.claude", "python3.12"))
+
+    def test_les_reglages_sous_windows_les_memes_permissions_ailleurs(self):
+        r = lancer.reglages(W, Path("C:/Users/jerome/.claude/testeur-eleve"), "py -3.12")
+        permis, interdit = r["permissions"]["allow"], r["permissions"]["deny"]
+        self.assertEqual(permis, [f"Bash(py -3.12 {W}/banc.py *)", "Bash(py -3.12 banc.py *)", "Read(//c/Users/jerome/testeur-eleve/**)",
+                                  "Edit(//c/Users/jerome/testeur-eleve/carnets/**)", "Edit(//c/Users/jerome/testeur-eleve/rapports/**)"])
+        for c in banc.COMMANDES_DU_BATISSEUR:
+            self.assertIn(f"Bash(py -3.12 {W}/banc.py {c}*)", interdit)
+        self.assertIn("Read(//c/Users/jerome/testeur-eleve/.banc/**)", interdit)
+        self.assertEqual(r["hooks"]["PreToolUse"][0]["hooks"][0]["command"],
+                         f"py -3.12 C:/Users/jerome/.claude/testeur-eleve/controler.py --garde {W}")
+        # Autant de règles que sur le serveur : rien de plus n'est permis sous Windows.
+        serveur = lancer.reglages(D, GARDE, "python3")
+        self.assertEqual(len(permis), len(serveur["permissions"]["allow"]))
+        self.assertEqual(len(interdit), len(serveur["permissions"]["deny"]))
+
+    def test_la_definition_installee_ne_change_que_les_lieux(self):
+        depot = (ICI / "testeur-eleve.md").read_text(encoding="utf-8")
+        self.assertEqual(lancer.texte_de_la_definition(D, GARDE, "python3"), depot)      # sur le serveur : le fichier tel quel
+        ici = lancer.texte_de_la_definition(W, Path("C:/Users/jerome/.claude/testeur-eleve"), "py -3.12")
+        self.assertNotIn("/home/molina", ici)
+        self.assertNotIn("/root/", ici)
+        self.assertNotIn("python3", ici)
+        self.assertIn(f"`py -3.12 {W}/banc.py lire`", ici)
+        self.assertIn(f'command: "py -3.12 C:/Users/jerome/.claude/testeur-eleve/controler.py --garde {W}"', ici)
+        # Remis aux lieux du serveur, c'est le fichier du dépôt : seuls les lieux ont changé.
+        retour = (ici.replace("py -3.12 C:/Users/jerome/.claude/testeur-eleve/", "python3 /root/.claude/testeur-eleve/")
+                     .replace(f"py -3.12 {W}/", f"python3 {D}/").replace(W, D))
+        self.assertEqual(retour, depot)
 
 
 class LaDefinition(unittest.TestCase):
