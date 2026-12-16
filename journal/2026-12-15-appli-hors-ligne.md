@@ -1,6 +1,6 @@
 # L'appli pour téléphone et la synchronisation hors ligne : l'audit, la route A d'abord — 15/12/2026
 
-**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône B choisie par Jérôme (elle entre avec H2) ; H3 avant H2, décidé par Jérôme ; **H3 réalisée le 15/12 sur la branche locale `hors-ligne-h3`, relue et corrigée le même jour, ni poussée ni en ligne**
+**Statut :** audit réalisé ; route A décidée par Jérôme ; conception validée (D2 à D6, puis D1 révisée par Jérôme : tout ce qui se joue) ; **H1 réalisée le 15/12 sur la branche locale `hors-ligne-h1` (commit bb52955), relue et corrigée le même jour, ni poussée ni en ligne** ; l'icône B choisie par Jérôme (elle entre avec H2) ; H3 avant H2, décidé par Jérôme ; **H3 réalisée le 15/12 sur la branche `hors-ligne-h3`, relue et corrigée le même jour ; poussée sur GitHub le 16/12 avec H1, ni fusionnée ni en ligne**
 **Participants :** Jérôme (la question, la décision), Claude Code (l'audit)
 
 ## Le besoin
@@ -196,3 +196,6 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
   - **À décider par Jérôme** : le bouton « Ouvrir la nouvelle version » de D4 n'est pas fait (il
     mêlerait deux versions si une autre page est ouverte) ; proposé : s'en passer, ou le faire en H2.
   - Recommandé : essayer H1 et H3 par le tunnel, puis les mettre en ligne ensemble.
+- **Le 16/12, la branche `hors-ligne-h3` est poussée sur GitHub** (avec H1, qu'elle contient), à la
+  demande de Jérôme : « J'ai fait travailler claude.ai sur le projet, j'ai besoin que le dépôt GitHub soit
+  à jour pour faire la jonction de vos travaux. » Ni fusionnée ni en ligne ; aucune demande de fusion ouverte.
