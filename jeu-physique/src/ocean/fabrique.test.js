@@ -43,4 +43,35 @@ describe("la fabrique de l'océan", () => {
       expect(t.mot, `colonne x = ${t.x}`).toBe(attendu);
     }
   });
+
+  // LE CRAN 3 (tranche M4a, 16 décembre 2026, MOULE-DE-LA-BRIQUE.md § 5) : le dessin d'une carte au
+  // moule de la brique n'a ni fond de papier, ni dégradé, ni ombre, ni reflet ; et ne porte pas de
+  // phrase : des nombres et des signes, rien d'autre.
+  it("les dessins des briques sont au cran 3 : ni dégradé, ni ombre, ni phrase", async () => {
+    const { FIGURES } = await import("./figures.js");
+    const { CARTES } = await import("./cartes.js");
+    const briques = CARTES.filter((carte) => carte.moule === "brique");
+    expect(briques.length).toBe(16);
+    for (const carte of briques) {
+      const dessin = FIGURES[carte.etape];
+      expect(dessin, carte.etape).not.toMatch(/url\(#/);             // ni dégradé ni fond de papier (P.fond, P.lum, P.pave)
+      expect(dessin, carte.etape).not.toMatch(/opacity="\.16"/);     // ni ombre portée (P.ombre)
+      expect(dessin, carte.etape).not.toMatch(/fill="#/);            // aucune couleur écrite à la main : les classes seulement
+      // Les mots d'un dessin : jamais plus de trois mots dans un texte (une phrase en a davantage).
+      for (const [, texte] of dessin.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) {
+        expect(texte.split(/\s+/).filter((mot) => /[a-zé]{3,}/i.test(mot)).length, `${carte.etape} : « ${texte} »`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  it("une brique garde exactement les clés d'une carte, plus celles du moule", async () => {
+    const { CARTES } = await import("./cartes.js");
+    const DE_LA_CARTE = ["etape", "ile", "numero", "niveau", "titre", "competence", "forme", "regle", "phrase", "ref", "pastille", "pont"];
+    const DU_MOULE = ["moule", "resume", "adresse", "formule", "image"];
+    for (const carte of CARTES) {
+      for (const cle of Object.keys(carte)) expect([...DE_LA_CARTE, ...DU_MOULE], `${carte.etape} : ${cle}`).toContain(cle);
+      if (carte.moule === "brique") for (const cle of ["resume", "adresse"]) expect(Object.keys(carte), `${carte.etape} : ${cle}`).toContain(cle);
+      else for (const cle of DU_MOULE) expect(Object.keys(carte), `${carte.etape} : ${cle}`).not.toContain(cle);
+    }
+  });
 });

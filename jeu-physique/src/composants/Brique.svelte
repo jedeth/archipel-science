@@ -700,6 +700,9 @@
   .dessin :global(.o), .dessin :global(.b), .dessin :global(.g) { fill: var(--k-pale); stroke: #1f1d1a; stroke-width: 3; stroke-linejoin: round; }
   .dessin :global(.w) { fill: #fbfaf6; stroke: #1f1d1a; stroke-width: 3; stroke-linejoin: round; }
   .dessin :global(.n) { fill: #1f1d1a; }
+  /* « m » : une MESURE, en pointillé violet (§ 5 du moule : le violet des tenons pour les mesures).
+     Les dessins au cran 3 (tranche M4) s'en servent pour les guides de lecture : de l'axe à la courbe. */
+  .dessin :global(.m) { fill: none; stroke: #4b3f8f; stroke-width: 2.5; stroke-dasharray: 5 6; stroke-linecap: round; }
   .dessin :global(.h) { fill: var(--k); stroke: var(--k); stroke-width: 2.5; stroke-linejoin: round; }
   .dessin :global(text) { font-family: "Bricolage Grotesque", Verdana, "DejaVu Sans", sans-serif; font-weight: 600; font-size: 20px; fill: #1f1d1a; text-anchor: middle; }
   .dessin :global(text.X) { font-weight: 800; font-size: 32px; }
