@@ -100,6 +100,7 @@
   // JOUER SANS RÉSEAU (route A, 15/12/2026) : sur un appareil rattaché, la copie de ce qui se joue.
   import { horsLigne } from "./hors-ligne/hors-ligne.svelte.js";
   import FicheOrigine from "./composants/FicheOrigine.svelte";
+  import DemoDeLaBrique from "./ocean/DemoDeLaBrique.svelte";
   import { chargerGiac, etatDeGiac } from "./lib/giac.js";
 
   // ---- Les épisodes ------------------------------------------------------------
@@ -153,7 +154,9 @@
   // « #film-seconde-maths/les-fonctions » ouvre un chapitre sur son film, le conférencier
   // (prototype du 14 décembre 2026, src/conferencier/).
   // « #reviser » ouvre la porte « Réviser », avec « Tes cartes du jour » en tête (16 décembre 2026).
-  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "portes");
+  // « #brique-boite1 » ouvre la page de démonstration du moule de la brique (16 décembre 2026,
+  // MOULE-DE-LA-BRIQUE.md § 10) : une planche de relecture, hors de la navigation du jeu.
+  let vue = $state(demande[0] === "brique" ? "brique" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "portes");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
   let chapitreOuvert = $state(demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
   let porte = $state(demande[0] === "reviser" ? "reviser" : "entrainer");
@@ -378,6 +381,8 @@
   <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
 {:else if vue === "chapitres"}
   <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} classe={depot.vue.classe} />
+{:else if vue === "brique"}
+  <DemoDeLaBrique etape={demande[1] ?? "boite1"} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
 {:else if vue === "ocean"}

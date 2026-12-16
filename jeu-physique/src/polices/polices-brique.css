@@ -1,0 +1,70 @@
+/*
+  LES DEUX POLICES DE LA BRIQUE
+  =============================
+  (16 décembre 2026, MOULE-DE-LA-BRIQUE.md § 5, tranche M0.) Les cartes au nouveau moule, les
+  « briques », portent deux familles de caractères :
+    - « Bricolage Grotesque », pour ce qui se lit d'un coup d'œil : les titres, les tenons,
+      les en-têtes, les étiquettes (graisses 400, 600 et 800) ;
+    - « Literata », une police de livre, pour ce qui se lit posément : la règle, le résumé,
+      la pastille, la phrase (régulier, demi-gras 600, italique).
+
+  Les fichiers sont DANS le jeu (ce dossier), jamais demandés à Internet : le jeu marche
+  hors ligne. Ils sont tirés des paquets « @fontsource/bricolage-grotesque » (5.3.2) et
+  « @fontsource/literata » (5.3.1), comme ceux de polices-chimiodex.css. Les deux polices
+  sont sous licence libre (SIL Open Font License 1.1) : le texte de chaque licence est dans
+  le dossier LICENCES du jeu (Bricolage-Grotesque-OFL-1.1.txt, Literata-OFL-1.1.txt).
+
+  @font-face : « quand une règle demande la police Literata, voici le fichier à lire ».
+  font-display: swap : en attendant le fichier, le texte s'affiche dans une police de
+  secours, puis change. On ne laisse jamais un texte invisible.
+
+  On ne prend que la partie « latin » de chaque police : elle contient tout le français.
+  Un signe qui n'y est pas (une flèche ⇄, une étoile ★) est dessiné par la police de secours.
+*/
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./bricolage-grotesque-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./bricolage-grotesque-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./bricolage-grotesque-latin-800-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./literata-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./literata-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./literata-latin-400-italic.woff2") format("woff2");
+}

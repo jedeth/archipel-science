@@ -100,6 +100,9 @@ export function etapesDeLEbauche() {
   return etapes;
 }
 
+// Les clés qu'une carte au moule de la brique peut porter en plus (voir fabriquer, plus bas).
+export const CLES_DE_LA_BRIQUE = ["moule", "resume", "adresse", "formule", "image"];
+
 // Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.
 const ecrire = (valeur) => JSON.stringify(valeur);
 
@@ -154,6 +157,12 @@ export function fabriquer() {
       if (c.ref) carte.ref = c.ref;   // la référence de culture populaire de la phrase, s'il y en a une (college-2.js, 5 décembre 2026)
       if (c.pastille) carte.pastille = c.pastille;   // les deux lignes de plus des cartes du lycée (lycee-1.js, 12 décembre 2026) :
       if (c.pont) carte.pont = c.pont;               // l'anecdote d'histoire datée, et le lien interdisciplinaire, mot pour mot une route
+      // LE MOULE DE LA BRIQUE (16 décembre 2026, MOULE-DE-LA-BRIQUE.md § 10, tranche M2). Cinq clés
+      // de plus, toutes facultatives. « moule: "brique" » dit que la carte sort au nouveau moule
+      // (A6, les tenons sur les bords) ; sans elle, la carte garde l'ancien. Une brique porte un
+      // résumé (160 signes au plus) et une adresse, là où elle sert aujourd'hui (140 signes) ;
+      // elle peut porter une formule (en LaTeX) et une image (sa clé dans CREDITS-IMAGES.md).
+      for (const cle of CLES_DE_LA_BRIQUE) if (c[cle]) carte[cle] = c[cle];
       cartes.push(carte);
       figures.push([nom, c.f]);
     }
@@ -182,7 +191,7 @@ export function fabriquer() {
 
   const textes =
     entete("LES CARTES DE L'OCÉAN : ce que chaque carte dit. Son dessin est dans figures.js.") +
-    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », les Nombres depuis le 4 décembre 2026, les Formes depuis le 5), et celles du lycée (niveau « L », La boîte noire depuis le 12).\n// « forme » : la forme d'humour de sa phrase (voir FORMES). « pastille » et « pont » : les deux lignes de plus des cartes du lycée.\n// « ref » : l'univers de culture populaire que la phrase convoque, quand elle en convoque un.\n" + liste("CARTES", cartes) +
+    "\n// Une carte par étape prête : toutes celles du primaire (niveau « P »), et celles du collège déjà écrites\n// (niveau « C », les Nombres depuis le 4 décembre 2026, les Formes depuis le 5), et celles du lycée (niveau « L », La boîte noire depuis le 12).\n// « forme » : la forme d'humour de sa phrase (voir FORMES). « pastille » et « pont » : les deux lignes de plus des cartes du lycée.\n// « ref » : l'univers de culture populaire que la phrase convoque, quand elle en convoque un.\n// « moule », « resume », « adresse », « formule », « image » : les clés du moule de la brique (16 décembre 2026).\n" + liste("CARTES", cartes) +
     "\n// Les formes d'humour : le titre de la case du verso, et sa couleur.\n" +
     `export const FORMES = {\n${Object.entries(formes).map(([k, v]) => `  ${k}: ${ecrire(v)},\n`).join("")}};\n`;
 

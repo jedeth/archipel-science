@@ -1,0 +1,238 @@
+// Les essais de la brique : ce qu'une carte au nouveau moule déduit de la carte des notions
+// (brique.js, MOULE-DE-LA-BRIQUE.md § 10, tranches M0 et M2).
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import {
+  ENCRE, PAPIER, GRIS_DU_TALON, NATURES_DE_LA_BRIQUE, LONGUEURS, TENONS_AU_PLUS, ETOILES_AU_PLUS,
+  nomCourt, couper, dateDeLaPastille, contraste, meler, encreSur, lisibleSur,
+  notionPrincipale, aUneCarte, briqueDeLaCarte, briqueDUnTalon, feuillesA6, estUneBrique,
+} from "./brique.js";
+import { CARTES } from "./cartes.js";
+import { ILE } from "./ocean.js";
+import { NOTIONS, LISTE } from "../notions/notions.js";
+import { NATURES, NATURE_DE, natureDeLaNotion, SORTES, SORTE_DE, sorteDeLaNotion } from "../notions/sortes.js";
+
+const boite1 = CARTES.find((carte) => carte.etape === "boite1");
+const briques = CARTES.filter(estUneBrique);
+
+describe("la brique : les petits outils", () => {
+  it("nomCourt : le nom d'une notion, coupé à son premier « : »", () => {
+    expect(nomCourt("Image et antécédent : ce qui sort, ce qui est entré")).toBe("Image et antécédent");
+    expect(nomCourt("La loi de Hooke")).toBe("La loi de Hooke");
+    expect(nomCourt("Une fonction : une machine à prévoir : encore")).toBe("Une fonction");
+  });
+
+  it("couper : rien si le texte tient ; sinon à la fin d'un mot, avec « … », sans dépasser", () => {
+    expect(couper("court", 180)).toBe("court");
+    const long = "1837 : Dirichlet donne la définition qu'on apprend encore : une sortie pour chaque entrée, peu importe la recette. Avant lui, Euler exigeait une formule, et la suite est longue, très longue.";
+    const coupe = couper(long, 100);
+    expect([...coupe].length).toBeLessThanOrEqual(100);
+    expect(coupe.endsWith("…")).toBe(true);
+    expect(long.startsWith(coupe.slice(0, -1))).toBe(true);
+    // Pas de mot coupé en deux : ce qui suit la coupe, dans le texte, est un espace ou une ponctuation.
+    expect(long[coupe.length - 1]).toMatch(/[\s,;:.]/);
+    // Pas de virgule ni de deux-points juste avant les points de suspension.
+    expect(couper("un, deux, trois, quatre, cinq, six, sept, huit", 20)).not.toMatch(/[,;: ]…$/);
+  });
+
+  it("dateDeLaPastille : l'année écrite en tête, et jamais une année inventée", () => {
+    expect(dateDeLaPastille("1837 : Dirichlet donne la définition")).toBe("1837");
+    expect(dateDeLaPastille("Vers 628, Brahmagupta pose la règle des signes")).toBe("vers 628");
+    expect(dateDeLaPastille("Les Grecs classaient déjà les figures. 1727 : Euler…")).toBe(null);
+    expect(dateDeLaPastille(undefined)).toBe(null);
+  });
+});
+
+describe("la brique : les couleurs et le contraste", () => {
+  it("contraste : 21 pour le noir sur le blanc, 1 pour une couleur sur elle-même", () => {
+    expect(contraste("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contraste("#5b6ee1", "#5b6ee1")).toBeCloseTo(1, 5);
+    expect(contraste(ENCRE, PAPIER)).toBeGreaterThan(15);
+  });
+
+  it("meler : la première couleur, la seconde, ou entre les deux", () => {
+    expect(meler("#000000", "#ffffff", 1)).toBe("#000000");
+    expect(meler("#000000", "#ffffff", 0)).toBe("#ffffff");
+    expect(meler("#000000", "#ffffff", 0.5)).toBe("#808080");
+  });
+
+  it("sur la bande de CHAQUE île, le mot « fournit » se lit (4,5 pour 1 au moins)", () => {
+    for (const ile of Object.values(ILE)) {
+      expect(contraste(encreSur(ile.couleur), ile.couleur), ile.cle).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("le nom de CHAQUE île et de chaque nature, assombri s'il le faut, se lit sur le papier", () => {
+    for (const ile of Object.values(ILE)) {
+      expect(contraste(lisibleSur(ile.couleur, PAPIER), PAPIER), ile.cle).toBeGreaterThanOrEqual(4.5);
+      // Sur le fond pâle du dessin et du pont aussi.
+      const pale = meler(ile.couleur, PAPIER, 0.14);
+      expect(contraste(lisibleSur(ile.couleur, pale), pale), ile.cle).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(ENCRE, pale), ile.cle).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const [cle, nature] of Object.entries(NATURES_DE_LA_BRIQUE)) {
+      expect(contraste(lisibleSur(nature.couleur, PAPIER), PAPIER), cle).toBeGreaterThanOrEqual(4.5);
+    }
+    // Le talon : son gris, un peu assombri pour le texte, se lit sur son fond gris.
+    expect(contraste(lisibleSur(GRIS_DU_TALON.trait, GRIS_DU_TALON.fond), GRIS_DU_TALON.fond)).toBeGreaterThanOrEqual(4.5);
+    expect(contraste(lisibleSur(GRIS_DU_TALON.trait, PAPIER), PAPIER)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("une couleur qui se lit déjà n'est pas touchée", () => {
+    expect(lisibleSur(ENCRE, PAPIER)).toBe(ENCRE);
+  });
+
+  it("quatre natures, chacune avec son mot, son icône et sa couleur, toutes différentes", () => {
+    expect(Object.keys(NATURES_DE_LA_BRIQUE)).toEqual([...NATURES]);
+    for (const champ of ["nom", "icone", "couleur"]) {
+      expect(new Set(Object.values(NATURES_DE_LA_BRIQUE).map((n) => n[champ])).size, champ).toBe(4);
+    }
+  });
+});
+
+describe("« nature », le mot qu'on lit ; « sorte », l'ancien nom, gardé", () => {
+  it("les nouveaux noms sont les anciens, pas des copies", () => {
+    expect(NATURES).toBe(SORTES);
+    expect(NATURE_DE).toBe(SORTE_DE);
+    expect(natureDeLaNotion("image-antecedent")).toBe("objet");
+    for (const notion of LISTE.slice(0, 200)) expect(natureDeLaNotion(notion.cle), notion.cle).toBe(sorteDeLaNotion(notion.cle));
+    expect(natureDeLaNotion("une-cle-qui-n-existe-pas")).toBe(undefined);
+  });
+});
+
+describe("la brique de « La machine à nombres » (boite1)", () => {
+  const brique = briqueDeLaCarte(boite1);
+
+  it("sa notion principale est la première de son étape", () => {
+    expect(notionPrincipale("boite1").cle).toBe("image-antecedent");
+    expect(brique.notion.cle).toBe("image-antecedent");
+    expect(notionPrincipale("une-etape-inconnue")).toBe(null);
+  });
+
+  it("sa nature : un objet, ocre, un carré plein", () => {
+    expect(brique.nature).toEqual({ cle: "objet", nom: "un objet", icone: "■", couleur: "#b8740f" });
+  });
+
+  it("elle fournit son nom court ; elle réclame ses « avant », par leur nom court", () => {
+    expect(brique.fournit).toEqual(["Image et antécédent"]);
+    expect(brique.reclame).toEqual([{ cle: "notion-fonction", nom: "Une fonction" }]);
+    // Les tenons du bas sont exactement les « avant » de la notion (§ 6).
+    expect(brique.reclame.map((t) => t.cle)).toEqual(NOTIONS["image-antecedent"].avant);
+  });
+
+  it("sa lignée : ce qu'il faut avoir rencontré avant, et seulement ce qui a une carte", () => {
+    expect(brique.lignee[0]).toBe("notion-fonction");
+    expect(brique.lignee.length).toBeGreaterThan(0);
+    for (const cle of brique.lignee) expect(aUneCarte(cle), cle).toBe(true);
+    expect(brique.lignee).not.toContain("image-antecedent");
+  });
+
+  it("trois étoiles et « Lycée · seconde » : le niveau, pas la réussite", () => {
+    expect(brique.etoiles).toBe(3);
+    expect(brique.niveau).toBe("Lycée · seconde");
+  });
+
+  it("sa date vient de sa pastille ; son résumé et son adresse, de sa source", () => {
+    expect(brique.date).toBe("1837");
+    expect(brique.resume).toBe(boite1.resume);
+    expect(brique.adresse).toBe(boite1.adresse);
+    expect(brique.filieres).toEqual([]);     // personne n'a encore dit où on la retrouve
+  });
+});
+
+describe("toutes les cartes de l'océan savent se rendre en brique", () => {
+  it("353 cartes : une nature, des tenons en nombre permis, des étoiles de 1 à 4, un résumé", () => {
+    for (const carte of CARTES) {
+      const brique = briqueDeLaCarte(carte);
+      expect(brique.notion, carte.etape).not.toBe(null);
+      expect(Object.keys(NATURES_DE_LA_BRIQUE), carte.etape).toContain(brique.nature?.cle);
+      expect(brique.fournit.length, carte.etape).toBe(1);
+      expect(brique.reclame.length, carte.etape).toBeLessThanOrEqual(TENONS_AU_PLUS.reclame);
+      expect(brique.etoiles, carte.etape).toBeGreaterThanOrEqual(1);
+      expect(brique.etoiles, carte.etape).toBeLessThanOrEqual(ETOILES_AU_PLUS);
+      expect(brique.resume, carte.etape).toMatch(/\S/);
+      // Une carte de l'ancien moule n'a pas de résumé : la brique prend sa compétence.
+      if (!carte.resume) expect(brique.resume).toBe(carte.competence);
+    }
+  });
+
+  it("une notion qui a des filières les donne par leur nom ; un pont, mot pour mot", () => {
+    const avecFilieres = CARTES.map(briqueDeLaCarte).find((b) => b.filieres.length > 0);
+    expect(avecFilieres.filieres[0].nom).toMatch(/\S/);
+    const avecPont = CARTES.find((carte) => carte.pont);
+    expect(briqueDeLaCarte(avecPont).pont).toBe(avecPont.pont);
+  });
+});
+
+describe("le talon : une brique que personne n'a encore dessinée", () => {
+  const talon = LISTE.find((notion) => notion.talon);
+
+  it("son titre, sa nature, ce qu'il réclame, et la phrase du moule", () => {
+    const brique = briqueDUnTalon(talon.cle, 3);
+    expect(brique.titre).toBe(nomCourt(talon.nom));
+    expect(brique.nature.cle).toBe(talon.sorte);
+    expect(brique.reclame.length).toBeLessThanOrEqual(TENONS_AU_PLUS.reclame);
+    expect(brique.phrase).toBe("Cette brique existe sur la carte, mais personne ne l'a encore dessinée ; tu es à 3 briques d'elle.");
+    expect(briqueDUnTalon(talon.cle, 1).phrase).toContain("à 1 brique d'elle");
+    expect(briqueDUnTalon(talon.cle).phrase).toBe("Cette brique existe sur la carte, mais personne ne l'a encore dessinée.");
+    expect(briqueDUnTalon("une-cle-qui-n-existe-pas")).toBe(null);
+  });
+});
+
+describe("l'impression : A6, quatre par A4, les versos en miroir", () => {
+  it("quatre par feuille ; au verso, les deux colonnes sont échangées", () => {
+    expect(feuillesA6(["a", "b", "c", "d"])).toEqual([{ rectos: ["a", "b", "c", "d"], versos: ["b", "a", "d", "c"] }]);
+  });
+
+  it("une feuille incomplète garde ses cases vides, à la bonne place", () => {
+    expect(feuillesA6(["a", "b", "c", "d", "e"])).toEqual([
+      { rectos: ["a", "b", "c", "d"], versos: ["b", "a", "d", "c"] },
+      { rectos: ["e", null, null, null], versos: [null, "e", null, null] },
+    ]);
+    expect(feuillesA6([])).toEqual([]);
+  });
+});
+
+// ---- M2 : ce que la fabrique promet pour une carte au moule de la brique (§ 6 et § 10) ----
+describe("les cartes « moule: brique » de la fabrique", () => {
+  // Les clés du registre des crédits d'images : la première colonne de son tableau.
+  const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
+  const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
+
+  it("la première brique est « La machine à nombres » ; les autres cartes gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape)).toEqual(["boite1"]);
+    expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
+  });
+
+  it("une brique a un résumé et une adresse, aux longueurs du moule", () => {
+    for (const carte of briques) {
+      expect(carte.resume, carte.etape).toMatch(/\S/);
+      expect(carte.adresse, carte.etape).toMatch(/\S/);
+      expect([...carte.resume].length, carte.etape + " : résumé").toBeLessThanOrEqual(LONGUEURS.resume);
+      expect([...carte.adresse].length, carte.etape + " : adresse").toBeLessThanOrEqual(LONGUEURS.adresse);
+      expect([...carte.regle].length, carte.etape + " : règle").toBeLessThanOrEqual(LONGUEURS.regle);
+      if (carte.pastille) expect([...carte.pastille].length, carte.etape + " : pastille").toBeLessThanOrEqual(LONGUEURS.pastille);
+    }
+  });
+
+  it("la nature de sa notion principale existe ; ses tenons du bas sont les « avant » de la notion", () => {
+    for (const carte of briques) {
+      const brique = briqueDeLaCarte(carte);
+      expect(NATURES, carte.etape).toContain(brique.nature.cle);
+      expect(brique.reclame.map((t) => t.cle), carte.etape).toEqual(brique.notion.avant.slice(0, TENONS_AU_PLUS.reclame));
+    }
+  });
+
+  it("une image, si elle est là, est au registre des crédits ; une formule est un texte", () => {
+    expect(clesDuRegistre.length).toBeGreaterThanOrEqual(6);
+    expect(clesDuRegistre).toContain("hooke-1678-planche-ressorts");
+    for (const carte of CARTES) {
+      if (carte.image !== undefined) expect(clesDuRegistre, carte.etape).toContain(carte.image);
+      if (carte.formule !== undefined) expect(carte.formule, carte.etape).toMatch(/\S/);
+    }
+  });
+
+  it("un résumé ne porte pas de formule : ni signe égal, ni barre de fraction, ni LaTeX", () => {
+    for (const carte of briques) expect(carte.resume, carte.etape).not.toMatch(/[=\\^]|\d\/\d/);
+  });
+});
