@@ -50,9 +50,15 @@ import { TROISIEME_PHYSIQUE_CHIMIE } from "./troisieme-physique-chimie.js";
 import { CINQUIEME_MATHS } from "./cinquieme-maths.js";
 import { CINQUIEME_PHYSIQUE_CHIMIE } from "./cinquieme-physique-chimie.js";
 import { SIXIEME_MATHS } from "./sixieme-maths.js";
+import { PREMIERE_MATHS } from "./premiere-maths.js";
+import { PREMIERE_PHYSIQUE_CHIMIE } from "./premiere-physique-chimie.js";
 import { SIXIEME_PHYSIQUE_CHIMIE } from "./sixieme-physique-chimie.js";
 
 export const PARCOURS = [SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, SIXIEME_MATHS, SIXIEME_PHYSIQUE_CHIMIE];
+// Les parcours en préparation (16 décembre 2026, PREMIERE.md) : contrôlés par les essais comme les
+// autres, mais le jeu ne les lit pas encore (ni la page des chapitres, ni les lanternes). Ils passent
+// dans PARCOURS sur décision de Jérôme, quand assez d'étapes de première se jouent.
+export const PARCOURS_EN_PREPARATION = [PREMIERE_MATHS, PREMIERE_PHYSIQUE_CHIMIE];
 
 // L'île d'une étape, d'après son nom : « tresor11 » vient de « tresor », « m3 » de la mesure.
 // Les premières îles n'écrivent pas leur clé dans le nom de leurs étapes.
@@ -119,9 +125,9 @@ export function trousDuParcours(parcours) {
 // Les quatre univers que Jérôme a écartés le 5 décembre 2026 (journal § 9) : jamais dans une ref.
 const ECARTEES = ["hunger games", "phinéas", "gravity falls", "tour de france", "f1", "panini"];
 
-export function controlerLesParcours() {
+export function controlerLesParcours(liste = [...PARCOURS, ...PARCOURS_EN_PREPARATION]) {
   const defauts = [];
-  for (const parcours of PARCOURS) {
+  for (const parcours of liste) {
     const vues = new Set();
     for (const chapitre of parcours.chapitres) {
       if (!chapitre.titre || !chapitre.programme || chapitre.etapes.length === 0) defauts.push(`${parcours.cle} : un chapitre vide ou sans titre`);

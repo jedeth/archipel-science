@@ -112,3 +112,16 @@ Chaque document a sa liste « à vérifier ». Les plus importantes pour une pro
 ## 7. Comment ces documents ont été faits
 
 Le 19 novembre 2026, pendant que Jérôme était hors ligne : quatre rédactions en parallèle (épisodes 4-5, 6-7, la ligne de la mesure, les lignes du courant et de l'eau), chacune avec ses sources lues en ligne, ses nombres calculés avec python3, et ses gestes algébriques passés au Giac du projet (giac 1.9.0, chargé dans Node). Claude a relu les plans, recalculé une partie des chiffres (raideur de H–Cl, effet isotopique, énergies de l'épisode 5, pendule équivalent), et écrit ce document. Les textes n'ont pas encore été relus ligne à ligne par Jérôme : ce sont des propositions.
+
+## Les documents du 15 et du 16 décembre 2026 (claude.ai, projet « Archipel science »)
+
+| Document | Ce qu'il porte |
+|---|---|
+| `HISTOIRE.md` | l'histoire de la conception, une ligne par jalon ; la source du diaporama ; à tenir à jour à chaque séance |
+| `V2-PLAN-DE-REFONTE.md` | la V2 : une seule application, un seul monde, un seul fil (Aujourd'hui, le monde, mon album) ; les chantiers A à I ; les quinze jours du 16 au 31/12 |
+| `PREMIERE.md` | l'audit des îles du lycée et le plan de la première (P0 fait : les parcours en préparation) |
+| `MOULE-DE-LA-BRIQUE.md` | la carte refaite : les tenons sur les bords, A6, deux tailles, les six décisions du 16/12, les tranches M0 à M5 |
+| `USINE-A-CONTENU.md` | l'usine à contenu sur le PC : le site en local, Blender en batch, Playwright comme yeux ; le prompt U0 |
+| `audits/AUDIT-FILIERES-TECHNIQUES.md`, `audits/AUDIT-SCIENCES-APPLIQUEES.md` | les deux audits du 15/12 (133 talons, 13 filières dans `filieres.js`) |
+| `AGENT-BLENDER.md` § 3 bis | trois niveaux d'une même source : image fixe, clip, manipulation (Three.js + Rapier) |
+

@@ -566,7 +566,7 @@ export const ETAPES = {
   // ---- La douzaine du chimiste
   douzaine1: ["compter-en-pesant"], douzaine2: ["mole"], douzaine3: ["masse-molaire"], douzaine4: ["concentration-molaire"],
   douzaine5: ["proportions-reaction"], douzaine6: ["reactif-limitant"], douzaine7: ["tableau-d-avancement"], douzaine8: ["titrage"],
-  douzaine9: ["dosage-par-la-couleur"], douzaine10: ["volume-molaire"],
+  douzaine9: ["dosage-par-la-couleur", "beer-lambert"], douzaine10: ["volume-molaire"],
   // ---- La rouille et la pile
   rouille1: ["metal-chasse-metal"], rouille2: ["classement-des-metaux"], rouille3: ["pile-chimie"], rouille4: ["corrosion"],
   rouille5: ["combustion"], rouille6: ["oxydant-reducteur"], rouille7: ["demi-equations"], rouille8: ["pile-pont-salin"],

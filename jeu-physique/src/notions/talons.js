@@ -18,6 +18,11 @@
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
   Leur sorte est aussi dans sortes.js, comme celle de toutes les notions.
 
+  Le 16/12/2026, les deux audits du 15/12 (filières techniques : 44 talons ; sciences appliquées :
+  90 talons ; effet-de-serre, prévu par le lot des métiers, existait déjà avec son étape chaud15 depuis le 14/12 : 133 talons entrent, après fusion de reacteurs-industriels dans reacteurs-continus et de theoreme-de-shannon
+  dans echantillonnage) entrent à leur tour, par claude.ai, sur décision de Jérôme ; avec eux les
+  domaines « materiaux » (physique) et « procedes » (chimie), et reacteurs-continus passe en « procedes ».
+
   LES RÈGLES D'UN TALON (vérifiées par controler() dans notions.js, et par les essais de la
   recherche, des parcours et des gabarits de l'Olympiade)
     - Être dans ce fichier, c'est être un talon : notions.js lui donne `talon: true`.
@@ -154,6 +159,21 @@ export const TALONS_MATHS = [
   //   objet · MP « lois géométrique et de Poisson »
   ["fonction-generatrice", "La fonction génératrice : une loi enfermée dans une série entière", "probabilites", "U2", ["series-entieres", "esperance"]],
   //   objet · MP « fonctions génératrices, E(X) = G′(1) »
+  // ======== LES MÉTIERS — audit des filières techniques (audits/AUDIT-FILIERES-TECHNIQUES.md), 15/12/2026 : bac pro, STI2D, BTS électrotechnique, FED, bâtiment ========
+  ["ajustement-non-affine", "Ajuster un nuage qui n'est pas une droite : changer de variable, z = log y", "statistiques", "Tle", ["lire-un-graphique", "echelle-logarithmique", "fonction-exponentielle"]],
+  //   opération · bac pro maths Tle (tous groupements) · la courbe de charge d'une batterie redevient une droite
+  ["section-d-un-solide", "Couper un solide par un plan : la section, et ce qu'on voit", "geometrie", "1re", ["volume-cone-pyramide", "projete-orthogonal"]],
+  //   opération · bac pro maths 1re (tous groupements) · le plan de coupe, langue du bâtiment
+  ["grandeur-sinusoidale", "a·sin(ωt + φ) : amplitude, pulsation, phase, et la courbe qu'on lit à l'oscilloscope", "trigonometrie", "Tle", ["amplitude-periode-phase", "radian"]],
+  //   objet · bac pro maths Tle groupement A, STI2D 1re · la même brique en maths et en électricité
+  ["lineariser-combiner-sinusoides", "a cos ωt + b sin ωt = A cos(ωt + φ) : deux sinusoïdes font une sinusoïde", "trigonometrie", "Tle", ["grandeur-sinusoidale", "representation-de-fresnel"]],
+  //   loi · STI2D Tle · ce que Fresnel dessine, le calcul le démontre
+  ["interets-composes", "Les intérêts composés : le capital qui grandit comme une suite géométrique", "suites", "Tle", ["suite-geometrique", "pourcentage"]],
+  //   loi · bac pro maths (spécialités sans physique-chimie) · la même suite que la décroissance radioactive, dans l'autre sens
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_PROCEDES_CHIMIE_INDUSTRIELLE ========
+  ["cartes-de-controle", "Les cartes de contrôle et le Z-score : surveiller une mesure dans le temps, comparer des laboratoires", "statistiques", "U1", ["variabilite-mesure", "moyenne", "dispersion"]],
+  //   instrument · BTS métiers de la chimie, PP · Shewhart, 1924, aux Bell Labs
 ];
 
 // Les talons de physique : 30 du lycée, 32 de la prépa ; 28 du lycée depuis le 14 décembre 2026 (variabilite-mesure et
@@ -304,6 +324,217 @@ export const TALONS_PHYSIQUE = [
   //   loi · PC « conducteur ohmique, effet de peau »
   ["reflexion-transmission-impedance", "Réfléchir ou transmettre : les coefficients à l'interface, l'adaptation d'impédance", "ondes", "U2", ["equation-de-d-alembert", "impedance-complexe"]],
   //   loi · PC « coefficients de réflexion et de transmission, adaptation d'impédance »
+  // ======== LES MÉTIERS — audit des filières techniques (audits/AUDIT-FILIERES-TECHNIQUES.md), 15/12/2026 : bac pro, STI2D, BTS électrotechnique, FED, bâtiment ========
+  // ---- l'électricité du métier : le régime sinusoïdal et le réseau
+  ["valeur-efficace", "La valeur efficace : les 230 V de la prise ne sont pas la crête", "electricite", "1re", ["signal-periodique", "tension", "effet-joule"]],
+  //   loi · bac pro G2 1re, STI2D 1re, BTS élec · le multimètre mesure une efficace, l'oscilloscope montre la crête
+  ["puissance-active-reactive", "Puissances active, réactive, apparente, et le facteur de puissance", "electricite", "Tle", ["valeur-efficace", "cosinus-sinus-triangle", "puissance-energie-electrique"]],
+  //   loi · bac pro G1 G2 Tle, STI2D Tle, BTS élec et FED · pourquoi la facture compte les kVA
+  ["representation-de-fresnel", "Le vecteur de Fresnel : une sinusoïde devient une flèche qui tourne", "electricite", "Tle", ["puissance-active-reactive", "vecteur-deplacement", "cercle-trigonometrique"]],
+  //   opération · bac pro G2 maths Tle (groupement A), BTS élec · le pont vers les complexes de STI2D et de prépa
+  ["reseau-triphase", "Le triphasé : trois tensions décalées d'un tiers de tour, 230 V et 400 V", "electricite", "Tle", ["valeur-efficace", "representation-de-fresnel"]],
+  //   objet · bac pro G2 Tle, BTS élec, FED, bâtiment · couplages étoile et triangle en BTS
+  ["harmoniques-reseau", "Les harmoniques du réseau : le courant déformé, le taux de distorsion", "electricite", "U1", ["harmoniques", "reseau-triphase"]],
+  //   loi · BTS élec · le même mot que le timbre d'un son, sur un câble
+  ["loi-de-lenz", "La loi de Lenz : le courant induit s'oppose à ce qui le crée", "magnetisme", "Tle", ["induction", "oersted"]],
+  //   loi · bac pro G2 Tle, BTS élec · le signe moins de Faraday, et le freinage magnétique
+  ["moteur-asynchrone", "Le moteur asynchrone : le champ tournant et le rotor qui court après", "magnetisme", "Tle", ["reseau-triphase", "loi-de-lenz", "moteur-electrique"]],
+  //   objet · bac pro G1 G2 Tle, BTS élec · Tesla, 1888 ; le moteur de presque toutes les usines
+  ["point-de-fonctionnement", "Le point de fonctionnement : là où le couple moteur rencontre le couple résistant", "forces", "Tle", ["moteur-asynchrone", "systeme-graphique"]],
+  //   loi · STI2D Tle, BTS élec · deux courbes qui se croisent, comme deux fonctions
+  ["redressement-filtrage", "Du courant alternatif au continu : la diode, le pont, le condensateur qui lisse", "electricite", "Tle", ["condensateur", "valeur-efficace"]],
+  //   opération · bac pro G1 G2 Tle, BTS élec · le chargeur de téléphone ouvert
+  ["onduleur-hacheur", "L'onduleur et le hacheur : découper le courant pour le transformer", "electricite", "U1", ["redressement-filtrage", "conducteurs-isolants"]],
+  //   opération · bac pro G1 G2 Tle (notion), BTS élec · le variateur de vitesse, le panneau solaire qui parle au réseau ;
+  //   l'interrupteur électronique est admis ici : le transistor et la jonction sont en U3 sur la carte (voir le rapport, § 4)
+  ["protection-electrique", "Fusible, disjoncteur, différentiel, terre : ce qui s'ouvre avant que ça brûle", "electricite", "1re", ["effet-joule", "intensite", "conducteurs-isolants"]],
+  //   instrument · bac pro tous groupements (domaine transversal « sécurité »), STI2D, BTS · chaque règle de la norme est un accident qu'on ne veut plus revoir
+  ["cycle-d-hysteresis", "Le fer qui se souvient : le cycle d'hystérésis et les pertes dans les tôles", "magnetisme", "U1", ["electroaimant", "transformateur"]],
+  //   loi · BTS élec · pourquoi un transformateur chauffe même à vide
+
+  // ---- la mesure du métier
+  ["chaine-de-mesure", "La chaîne de mesure : capteur, conditionneur, convertisseur, et ce qui se perd en route", "signal", "U1", ["capteur-etalonnage", "numeriser", "incertitude-composee"]],
+  //   instrument · BTS élec, FED · la température lue sur l'écran a traversé quatre boîtes
+  ["regulation-tor-pid", "Tout ou rien, ou proportionnel : le thermostat et le régulateur", "signal", "U1", ["boucle-de-retroaction", "regime-transitoire"]],
+  //   loi · BTS élec, FED · le radiateur qui oscille autour de la consigne
+  ["regime-transitoire", "Le régime transitoire : le temps de réponse à 5 %, l'échelon", "signal", "U1", ["equation-y-prime-ay-b", "loi-de-newton-refroidissement"]],
+  //   loi · BTS élec · la même exponentielle que la tasse qui refroidit
+
+  // ---- la thermique du métier
+  ["pouvoir-calorifique", "Le pouvoir calorifique : ce qu'un kilo de combustible peut donner", "thermique", "1re", ["combustion-equation", "energie-de-combustion"]],
+  //   loi · bac pro tous groupements 1re, STI2D 1re, BTS FED · le PCI et le PCS, la chaudière à condensation
+  ["conductance-thermique-paroi", "Isoler une paroi : conductivité, résistance par mètre carré, parois multicouches", "thermique", "Tle", ["resistance-thermique"]],
+  //   loi · bac pro G3 1re, STI2D Tle, BTS bâtiment et FED · le lambda sur le sac de laine de verre
+  ["air-humide", "L'air humide : hygrométrie, point de rosée, la buée sur la vitre", "thermique", "U1", ["changement-d-etat-eau", "pression-altitude", "energie-changement-d-etat"]],
+  //   objet · BTS FED, BTS bâtiment · le diagramme de l'air humide, outil quotidien du génie climatique
+  ["machine-frigorifique", "La machine frigorifique : compresseur, condenseur, détendeur, évaporateur, et le COP", "thermique", "U1", ["pompe-a-chaleur", "energie-changement-d-etat", "entropie-second-principe"]],
+  //   objet · BTS FED · le frigo retourné, c'est la pompe à chaleur ; Carnot, 1824
+  ["thermometres", "Mesurer une température : la sonde platine, le thermocouple, la thermistance, la caméra", "thermique", "1re", ["temperature", "capteur-etalonnage"]],
+  //   instrument · STI2D 1re, BTS élec, FED · chaque sonde a sa loi et sa plage
+
+  // ---- les fluides du métier
+  ["perte-de-charge", "La perte de charge : la pression qui s'use dans les tuyaux", "fluides", "U1", ["bernoulli", "effet-joule"]],
+  //   loi · BTS FED, BTS bâtiment · pourquoi la pompe doit pousser plus que la hauteur ; l'analogie avec la résistance d'un fil (la viscosité et Reynolds, en U2, viennent après : c'est l'ordre du métier)
+  ["tension-superficielle", "La tension superficielle et la capillarité : l'eau qui monte dans le mur", "fluides", "U1", ["cohesion-interactions", "pression-force-surface"]],
+  //   loi · BTS bâtiment · les remontées capillaires, la peau de l'eau
+
+  // ---- la mécanique du métier
+  ["moment-d-une-force", "Le moment d'une force et le couple : la clé qui serre, le moteur qui tourne", "forces", "1re", ["levier", "force-vecteur"]],
+  //   loi · bac pro G1 G3 1re, STI2D Tle, BTS · le bras de levier chiffré
+  ["vitesse-angulaire", "La vitesse angulaire : des tours par minute aux radians par seconde", "mouvement", "1re", ["radian", "vecteur-vitesse"]],
+  //   objet · STI2D Tle, BTS élec · la plaque du moteur dit 1 450 tr/min
+  ["moteur-charge", "Transmettre un mouvement : réducteur, poulie-courroie, le couple qui se multiplie", "forces", "Tle", ["moment-d-une-force", "vitesse-angulaire", "conservation-energie"]],
+  //   loi · STI2D Tle, BTS élec, bac pro G1 · la puissance se conserve, pas le couple
+
+  // ---- les ondes du métier
+  ["attenuation-acoustique", "Atténuer un bruit : le coefficient d'absorption, l'indice d'affaiblissement d'une paroi", "ondes", "Tle", ["niveau-sonore-decibels", "echelle-logarithmique"]],
+  //   loi · bac pro G3 Tle, STI2D Tle, BTS bâtiment · les décibels se soustraient, pas les pressions
+  ["reverberation", "La réverbération : la salle qui résonne, la formule de Sabine", "ondes", "U1", ["attenuation-acoustique", "echo-sonar"]],
+  //   loi · bac pro G3 (poursuite d'études), BTS bâtiment · Sabine, 1898, et la salle de concert de Boston
+  ["fibre-optique", "La fibre optique : la lumière prisonnière, la réflexion totale qui transporte", "optique", "Tle", ["reflexion-totale", "transport-haute-tension"]],
+  //   objet · bac pro G2 G6 Tle, STI2D Tle · le même « transport » que le câble, sans effet Joule
+  ["photometrie", "Mesurer la lumière : lumen, lux, candela, et le rendement d'une lampe", "optique", "U1", ["puissance", "domaine-audible"]],
+  //   instrument · bac pro G3 Tle, STI2D, BTS bâtiment, BTS élec · le luxmètre, et pourquoi la DEL a gagné
+  ["irradiance", "L'irradiance : les watts par mètre carré du Soleil, et ce que le panneau en garde", "optique", "1re", ["puissance", "pression-force-surface"]],
+  //   loi · STI2D 1re · le pyranomètre ; 1 000 W/m² à midi
+
+  // ---- l'énergie du métier
+  ["chaine-energetique", "La chaîne énergétique : d'une source à un usage, avec les pertes à chaque maillon", "energie", "1re", ["rendement-energetique", "energies-stocks-flux"]],
+  //   loi · STI2D 1re, BTS élec · le schéma à flèches que tout technicien dessine
+  ["eolienne-betz", "L'éolienne et la limite de Betz : on ne prend jamais plus de 59 % du vent", "energie", "U1", ["energie-mecanique", "conservation-du-debit", "chaine-energetique"]],
+  //   loi · BTS élec · Betz, 1919 ; le cube de la vitesse du vent
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_SIGNAL_ELECTRONIQUE ========
+  ["decibels-signal", "Les décibels du signal : dB, dBm, dBV, et pourquoi on compte en logarithmes", "signal", "U1", ["echelle-logarithmique", "niveau-sonore-decibels", "puissance"]],
+  //   objet · BTS SN/CIEL · la même échelle que le son, sur un câble
+  ["fonction-de-transfert", "La fonction de transfert : ce que le système fait à chaque fréquence", "signal", "U1", ["impedance-complexe", "forme-exponentielle", "filtre-rc"]],
+  //   objet · BTS SN/CIEL, CIRA, élec · la boîte noire de la boîte noire : une fonction de la fréquence
+  ["systeme-premier-ordre", "Le premier ordre : la constante de temps, 63 % puis 95 %", "signal", "U1", ["equation-y-prime-ay-b", "regime-transitoire", "fonction-de-transfert"]],
+  //   loi · BTS SN/CIEL, CIRA, élec · le circuit RC, la tasse qui refroidit, le réservoir qui se vide : une seule loi
+  ["systeme-second-ordre", "Le second ordre : amortissement, pseudo-période, dépassement", "signal", "U1", ["oscillateur-amorti-edo", "circuit-rlc", "fonction-de-transfert"]],
+  //   loi · BTS SN/CIEL, CIRA · le ressort amorti de l'épisode 1, vu comme un filtre
+  ["analogies-electrique-thermique-mecanique", "La même équation partout : résistance et condensateur, résistance et capacité thermiques, amortisseur et masse", "signal", "U1", ["systeme-premier-ordre", "resistance-thermique", "loi-de-hooke"]],
+  //   loi · BTS SN · le pont le plus interdisciplinaire du programme, écrit noir sur blanc
+  ["gabarit-de-filtre", "Le gabarit d'un filtre : passe-bas, passe-haut, passe-bande, et la coupure à −3 dB", "signal", "U1", ["filtre-rc", "decibels-bode", "decibels-signal"]],
+  //   loi · BTS SN/CIEL, CIRA · Butterworth et Tchebychev, deux façons de s'approcher du gabarit
+  ["amplificateur-operationnel", "L'amplificateur opérationnel : le gain infini qu'on dompte par la contre-réaction", "signal", "U1", ["loi-des-noeuds-mailles", "boucle-de-retroaction", "generateur-reel"]],
+  //   objet · BTS SN/CIEL, CIRA · le montage suiveur, inverseur, différentiel, d'instrumentation
+  ["bruit-et-densite-spectrale", "Le bruit : d'où il vient, comment on le mesure, le rapport signal sur bruit", "signal", "U1", ["agitation-thermique", "decibels-signal", "variabilite-mesure"]],
+  //   loi · BTS SN/CIEL · le bruit de Johnson : l'agitation thermique qu'on entend
+  ["convertisseurs-can-cna", "Du monde analogique au nombre et retour : résolution, quantum, erreur de quantification", "signal", "U1", ["echantillonnage", "binaire", "incertitude-type"]],
+  //   instrument · BTS SN/CIEL, CIRA · le quantum d'un CAN 12 bits sur 10 V
+  ["filtre-numerique", "Le filtre numérique : une équation de récurrence qui remplace un circuit", "signal", "U2", ["convertisseurs-can-cna", "suite-recurrence", "fonction-de-transfert"]],
+  //   opération · BTS SN/CIEL, CIRA · RIF et RII ; la stabilité se lit dans les pôles
+  ["modulation", "Moduler : faire porter un message par une onde, en amplitude, en fréquence, en phase", "signal", "U1", ["grandeur-sinusoidale", "lineariser-combiner-sinusoides", "harmoniques"]],
+  //   opération · BTS SN/CIEL · la radio AM de 1906, la FM d'Armstrong en 1933 ; l'encombrement spectral
+  ["modulations-numeriques", "ASK, FSK, PSK, QAM : les constellations, et combien de bits par symbole", "signal", "U2", ["modulation", "plan-complexe", "convertisseurs-can-cna"]],
+  //   objet · BTS SN/CIEL · le diagramme de constellation est un plan complexe
+  ["transmission-bande-de-base", "Transmettre des bits sans porteuse : codages NRZ et Manchester, débit, taux d'erreur, diagramme de l'œil", "signal", "U1", ["binaire", "bruit-et-densite-spectrale"]],
+  //   opération · BTS SN/CIEL · le même problème que le message codé de Hooke, à un milliard par seconde
+  ["codes-correcteurs", "Les codes correcteurs : ajouter des bits pour retrouver ceux qui se perdent", "signal", "U2", ["transmission-bande-de-base", "parite-demonstration", "compter-les-cas"]],
+  //   loi · BTS SN/CIEL · Hamming, 1950 ; la redondance qui fait mieux que répéter trois fois
+  ["ligne-de-transmission", "La ligne de transmission : l'impédance caractéristique, le coefficient de réflexion, l'onde qui revient", "signal", "U2", ["reflexion-transmission-impedance", "equation-de-d-alembert", "condensateur"]],
+  //   loi · BTS SN/CIEL · le câble coaxial de 50 Ω, le ROS ; Heaviside, 1880, et les équations des télégraphistes
+  ["antenne", "L'antenne : la longueur qui fait rayonner, le gain, le diagramme, le bilan de liaison", "ondes", "U2", ["ondes-electromagnetiques", "spectre-electromagnetique", "decibels-signal"]],
+  //   objet · BTS SN/CIEL, STI2D (lien dimension-fréquence) · Hertz, 1887 ; le demi-dipôle de λ/2
+  ["fibre-optique-modes", "La fibre, de plus près : monomode, multimode, ouverture numérique, atténuation, dispersion", "optique", "U2", ["fibre-optique", "dispersion-vitesse-de-groupe"]],
+  //   objet · BTS SN/CIEL · Kao, 1966 : la fibre devient possible quand le verre devient assez pur
+  ["compatibilite-electromagnetique", "La compatibilité électromagnétique : ce qui perturbe, ce qui blinde, et les normes", "magnetisme", "U1", ["ondes-electromagnetiques", "induction", "protection-electrique"]],
+  //   loi · BTS CIRA, SN/CIEL, élec · la cage de Faraday, 1836 ; pourquoi le câble du capteur est torsadé
+  ["composants-optoelectroniques", "Photodiode, phototransistor, DEL, capteur CCD : la lumière qui devient courant, et l'inverse", "moderne", "U1", ["photon", "effet-photoelectrique", "cellule-photovoltaique"]],
+  //   instrument · BTS SN/CIEL · la cellule de la porte de garage, le capteur de l'appareil photo
+  ["image-numerique", "L'image numérique : un tableau de nombres, le pixel, le RVB, la compression", "signal", "Tle", ["binaire", "synthese-additive", "numeriser"]],
+  //   objet · bac pro SN (groupement à vérifier) Tle, BTS SN/CIEL · la taille d'une photo en octets, calculée à la main
+  ["colorimetrie", "La colorimétrie : mesurer une couleur, les espaces de couleurs, l'œil comme instrument", "optique", "U1", ["synthese-additive", "synthese-soustractive", "oeil-modele-reduit"]],
+  //   instrument · BTS SN/CIEL, bâtiment, métiers de la chimie · le triangle des couleurs, 1931
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_AUTOMATISME_REGULATION ========
+  ["fonctions-logiques-industrielles", "ET, OU, NON, bascules, compteurs, temporisations : la logique qui pilote une machine", "signal", "1re", ["portes-logiques", "memoire-bascule"]],
+  //   objet · bac pro MELEC, BTS CIRA, élec, MS · le chronogramme et le logigramme
+  ["numeration-binaire-hexadecimale", "Compter en base 2 et en base 16 : ce que lit l'automate", "signal", "1re", ["binaire", "notation-puissance"]],
+  //   opération · BTS CIRA, SN/CIEL · le mot de 16 bits, l'adresse en hexadécimal
+  ["grafcet", "Le GRAFCET : étapes, transitions, réceptivités, le dessin qui fait marcher une machine", "signal", "1re", ["fonctions-logiques-industrielles", "suite-d-instructions"]],
+  //   objet · bac pro (MELEC, maintenance), STI2D, BTS CIRA, élec, MS, PP · inventé en France en 1977, devenu norme mondiale (CEI 60848)
+  ["automate-programmable", "L'automate programmable : entrées, sorties, cycle de scrutation, et les langages de la norme CEI 61131-3", "signal", "U1", ["grafcet", "processeur", "convertisseurs-can-cna"]],
+  //   objet · BTS CIRA, élec, MS, PP · le Modicon 084 de 1969, né pour remplacer les armoires à relais de General Motors
+  ["reseaux-industriels", "Les bus de terrain : Modbus, CAN, Profinet, I²C, SPI, RS485 ; qui parle à qui dans l'usine", "signal", "U1", ["reseau-local", "transmission-bande-de-base", "automate-programmable"]],
+  //   objet · BTS CIEL, CIRA, élec · le bus CAN de la voiture, né chez Bosch en 1986
+  ["supervision-industrielle", "La supervision : l'écran du synoptique, les alarmes, l'historique, la traçabilité", "signal", "U1", ["automate-programmable", "supervision", "reseaux-industriels"]],
+  //   objet · BTS CIRA, PP · le SCADA ; la salle de contrôle comme instrument de mesure géant
+  ["boucle-de-regulation", "La boucle de régulation : consigne, mesure, écart, correcteur, actionneur ; grandeur réglée, réglante, perturbatrice", "signal", "U1", ["boucle-de-retroaction", "chaine-de-mesure", "regulation-tor-pid"]],
+  //   loi · BTS CIRA, PP, FED, élec · le régulateur à boules de Watt, 1788 : la première machine qui se corrige elle-même
+  ["actions-p-i-d", "P, I, D : proportionnel pour réagir, intégral pour annuler l'écart, dérivé pour anticiper", "signal", "U1", ["boucle-de-regulation", "nombre-derive", "integrale-aire"]],
+  //   loi · BTS CIRA, SN/CIEL, élec, FED, PP · la dérivée et l'intégrale, incarnées dans un boîtier ; Minorsky, 1922, sur un navire
+  ["stabilite-boucle-fermee", "Une boucle peut osciller : le critère du revers, les marges de gain et de phase", "signal", "U2", ["actions-p-i-d", "fonction-de-transfert", "decibels-bode"]],
+  //   loi · BTS CIRA, SN/CIEL · pourquoi la douche fait chaud-froid ; Nyquist 1932, Bode 1940 ; l'abaque de Black
+  ["compromis-stabilite-precision-rapidite", "Le compromis du régleur : stable, précis, rapide, jamais les trois à fond", "signal", "U1", ["actions-p-i-d", "systeme-second-ordre"]],
+  //   loi · BTS CIRA, SN/CIEL · le réglage de Ziegler-Nichols, 1942 : pousser jusqu'à l'oscillation, puis reculer
+  ["identification-d-un-procede", "Identifier un procédé : lui envoyer un échelon et lire sa réponse pour le modéliser", "signal", "U1", ["systeme-premier-ordre", "boucle-de-regulation", "lire-un-graphique"]],
+  //   opération · BTS CIRA · la méthode de Broïda ; le procédé comme boîte noire qu'on fait parler
+  ["regulations-complexes", "Au-delà de la boucle simple : cascade, tendance, rapport, split-range", "signal", "U2", ["boucle-de-regulation", "stabilite-boucle-fermee"]],
+  //   loi · BTS CIRA · deux boucles emboîtées pour un échangeur
+  ["capteurs-industriels", "Les capteurs : résistifs, capacitifs, inductifs, piézoélectriques, optiques ; leur modèle d'ordre 1 ou 2", "mesure", "U1", ["capteur-etalonnage", "chaine-de-mesure", "systeme-premier-ordre"]],
+  //   instrument · BTS CIRA, SN/CIEL, élec, MS, PP · le capteur a un temps de réponse : il ment pendant quelques secondes
+  ["pont-de-wheatstone-jauge", "Le pont de Wheatstone et la jauge de contrainte : mesurer un déplacement de quelques microns", "mesure", "U1", ["loi-des-noeuds-mailles", "loi-d-ohm", "elasticite-limite"]],
+  //   instrument · BTS CIRA, MS, bâtiment · Wheatstone, 1843 ; la balance électronique, c'est une jauge sur un ressort
+  ["thermocouple-sonde-platine", "Le thermocouple et la sonde platine : deux métaux qui font une tension, un fil dont la résistance dit la température", "mesure", "U1", ["thermometres", "effet-joule"]],
+  //   instrument · BTS CIRA, élec, FED, MS · Seebeck, 1821 ; la Pt100 des usines
+  ["mesure-de-pression-niveau", "Mesurer une pression et un niveau : membrane, piézorésistif, pression différentielle, bullage", "mesure", "U1", ["pression-force-surface", "pression-profondeur", "capteurs-industriels"]],
+  //   instrument · BTS CIRA, PP, FED · le niveau d'une cuve mesuré par la pression au fond : Pascal au travail
+  ["debitmetres", "Mesurer un débit : organes déprimogènes (Venturi, diaphragme), électromagnétique, vortex, Coriolis, ultrasons", "mesure", "U1", ["effet-venturi", "bernoulli", "induction"]],
+  //   instrument · BTS CIRA, PP, FED · le débitmètre électromagnétique est la loi de Faraday dans un tuyau
+  ["vanne-de-reglage", "La vanne de réglage : caractéristique, coefficient Cv, cavitation, le positionneur", "fluides", "U1", ["perte-de-charge", "bernoulli", "boucle-de-regulation"]],
+  //   objet · BTS CIRA, PP · l'actionneur du procédé ; la cavitation qui ronge l'acier
+  ["surete-de-fonctionnement", "La sûreté de fonctionnement : fiabilité, disponibilité, maintenabilité, sécurité ; MTBF et taux de défaillance", "signal", "U1", ["demi-vie-hasard", "loi-geometrique-exponentielle", "esperance"]],
+  //   loi · BTS CIRA, MS, PP, élec · la loi exponentielle de la panne : la même que la désintégration radioactive
+  ["analyse-des-risques-hazop-sil", "HAZOP et SIL : chercher ce qui peut mal tourner, et chiffrer la protection", "signal", "U2", ["surete-de-fonctionnement", "probabilites-conditionnelles", "arbres-probabilites"]],
+  //   opération · BTS CIRA, PP, MS · Seveso 1976, Bhopal 1984 : les normes écrites après les accidents ; l'arbre de défaillance est un arbre de probabilités
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_PROCEDES_CHIMIE_INDUSTRIELLE ========
+  ["echangeur-de-chaleur", "L'échangeur : co-courant, contre-courant, le coefficient global, la DTLM, l'efficacité", "thermique", "U1", ["resistance-thermique", "conservation-du-debit", "capacite-thermique"]],
+  //   objet · BTS PP, CIRA, FED, métiers de la chimie · pourquoi le contre-courant gagne toujours
+  ["loi-de-poiseuille", "La loi de Poiseuille : le débit en r⁴, et pourquoi un tuyau deux fois plus fin passe seize fois moins", "fluides", "U1", ["perte-de-charge", "conservation-du-debit"]],
+  //   loi · BTS PP, bâtiment · Poiseuille, médecin, 1840, mesurant le sang dans des capillaires de verre
+  ["loi-de-jurin", "La loi de Jurin : l'eau qui monte dans un tube fin", "fluides", "U1", ["tension-superficielle"]],
+  //   loi · BTS PP, bâtiment · Jurin, 1718 ; la sève des arbres, l'encre du buvard
+  ["pompes-npsh-cavitation", "Choisir une pompe : hauteur manométrique, courbe de pompe, point de fonctionnement, NPSH et cavitation", "fluides", "U1", ["bernoulli", "perte-de-charge", "point-de-fonctionnement"]],
+  //   objet · BTS CIRA, PP, FED, MS · la pompe qui aspire trop fort fait bouillir l'eau froide
+  ["diagramme-de-clapeyron", "Le diagramme (p, v) : le travail d'un gaz est une aire", "thermique", "U1", ["thermique-gaz-parfait", "integrale-aire", "premier-principe"]],
+  //   loi · BTS CIRA, PP · Clapeyron, 1834, relit Carnot et dessine ce que Carnot n'avait pas dessiné
+  ["diagrammes-thermodynamiques", "Les diagrammes des machines : entropique, de Mollier, du frigoriste ; le cycle dessiné", "thermique", "U2", ["diagramme-de-clapeyron", "entropie-second-principe", "machine-frigorifique"]],
+  //   opération · BTS CIRA, FED · lire un cycle frigorifique sur un diagramme enthalpique
+  ["rheologie", "La rhéologie : viscosité, fluides newtoniens ou non, le ketchup qui coule quand on le secoue", "fluides", "U1", ["perte-de-charge", "frottements"]],
+  //   loi · BTS métiers de la chimie, PP · rhéofluidifiant, rhéoépaississant, thixotrope : la peinture qui ne coule pas du pinceau
+  ["mouillage-young-dupre", "Le mouillage : l'angle de contact, la goutte qui s'étale ou qui perle", "fluides", "U1", ["tension-superficielle", "loi-de-jurin"]],
+  //   loi · BTS métiers de la chimie, bâtiment · Young, 1805 ; le lotus et la vitre autonettoyante
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_MECANIQUE_MAINTENANCE ========
+  ["contrainte-deformation", "Contrainte et déformation : la force par unité de surface, l'allongement relatif", "materiaux", "1re", ["pression-force-surface", "loi-de-hooke", "elasticite-limite"]],
+  //   objet · bac pro G1 G3, STI2D, BTS MS, bâtiment, TP · le pascal pour un solide
+  ["module-d-young", "Le module d'Young : la raideur d'une matière, pas d'un objet", "materiaux", "Tle", ["contrainte-deformation", "coefficient-proportionnalite"]],
+  //   loi · STI2D, BTS MS, bâtiment · Young, 1807 ; l'acier à 210 GPa, le caoutchouc à 0,01
+  ["traction-flexion-torsion", "Traction, compression, flexion, torsion, cisaillement : les cinq façons de solliciter une poutre", "materiaux", "U1", ["contrainte-deformation", "moment-d-une-force", "module-d-young"]],
+  //   loi · BTS MS, bâtiment, TP · Galilée, 1638, et la poutre encastrée des Discorsi
+  ["flambement", "Le flambement : la colonne qui plie avant de casser, la charge critique d'Euler", "materiaux", "U2", ["traction-flexion-torsion", "energie-potentielle-stabilite"]],
+  //   loi · BTS bâtiment, TP, MS · Euler, 1744 ; pourquoi une règle fléchit toujours du même côté
+  ["fatigue-des-materiaux", "La fatigue : la pièce qui casse après dix mille fois une force qu'elle supportait", "materiaux", "U2", ["contrainte-deformation", "elasticite-limite", "surete-de-fonctionnement"]],
+  //   loi · BTS MS, bâtiment · Wöhler, 1860, et les essieux de chemin de fer ; le Comet de 1954
+  ["essais-mecaniques", "Les essais : traction, dureté, résilience, et la courbe qu'ils donnent", "materiaux", "U1", ["contrainte-deformation", "module-d-young", "energie-mecanique"]],
+  //   instrument · BTS MS, bâtiment, métiers de la chimie · Brinell, Vickers, Charpy : trois façons de taper sur une éprouvette
+  ["vibrations-des-machines", "Les vibrations d'une machine : balourd, résonance, et l'analyse vibratoire qui prévoit la panne", "ondes", "U1", ["resonance", "timbre-spectre", "vitesse-angulaire"]],
+  //   instrument · BTS MS, élec · le spectre d'une vibration dit quel roulement va lâcher
+  ["lubrification-tribologie", "Frottement, usure, lubrification : le film d'huile qui sépare les surfaces", "forces", "U1", ["frottement-solide-coulomb", "rheologie", "effet-joule"]],
+  //   loi · BTS MS · Reynolds encore, 1886, avec le palier hydrodynamique
+  ["transmissions-mecaniques", "Engrenages, courroies, chaînes, vis-écrou : transmettre et transformer un mouvement", "forces", "1re", ["vitesse-angulaire", "levier", "conservation-energie"]],
+  //   objet · bac pro G1, STI2D, BTS MS · le rapport de réduction est une fraction qui tourne
+  ["hydraulique-pneumatique", "Vérins, distributeurs, centrales : la puissance par le fluide, et la pression qui fait la force", "fluides", "U1", ["transmission-pression", "conservation-du-debit", "pompes-npsh-cavitation"]],
+  //   objet · bac pro G1, BTS MS, PP · Pascal, 1653, et le cric du garage
+  ["thermographie-infrarouge", "La caméra thermique : voir la chaleur, trouver la connexion qui chauffe", "mesure", "U1", ["loi-de-wien", "loi-de-stefan-boltzmann", "effet-joule"]],
+  //   instrument · BTS MS, élec, bâtiment · le bilan annuel d'une armoire électrique
+  ["controles-non-destructifs", "Contrôler sans casser : ultrasons, ressuage, magnétoscopie, radiographie", "mesure", "U2", ["echo-sonar", "champ-magnetique", "activite-radioprotection"]],
+  //   instrument · BTS MS, bâtiment, TP · l'échographie d'une soudure
+  ["maintenance-preventive-predictive", "Corrective, préventive, prédictive : réparer après, avant, ou juste à temps", "signal", "U1", ["surete-de-fonctionnement", "vibrations-des-machines", "thermographie-infrarouge"]],
+  //   loi · BTS MS, élec, PP · la norme EN 13306 ; la courbe en baignoire des défaillances
 ];
 
 // Les talons de chimie : 21 du lycée, 17 de la prépa (22 du lycée jusqu'au 14/12/2026 : tests-chimiques
@@ -389,7 +620,7 @@ export const TALONS_CHIMIE = [
   //   loi · PC « relation de van't Hoff »
   ["pression-osmotique", "La pression osmotique : l'eau qui traverse la membrane", "thermochimie", "U2", ["potentiel-chimique"]],
   //   loi · PC « osmose et pression osmotique » — un pont vers le vivant (la cellule)
-  ["reacteurs-continus", "Le réacteur continu : la chimie en usine, temps de passage et taux de conversion", "cinetique", "U2", ["loi-de-vitesse", "conservation-du-debit"]],
+  ["reacteurs-continus", "Le réacteur continu : la chimie en usine, temps de passage et taux de conversion", "procedes", "U2", ["loi-de-vitesse", "conservation-du-debit"]],
   //   objet · PC « réacteur parfaitement agité continu, réacteur piston »
   ["catalyse-organometallique", "Les cycles catalytiques : le métal qui fait et défait les liaisons", "cinetique", "U2", ["complexes", "catalyseur"]],
   //   loi · PC « cycles catalytiques, hydrogénation en catalyse homogène »
@@ -399,4 +630,75 @@ export const TALONS_CHIMIE = [
   //   opération · PC « tautomérie céto-énolique, C-alkylation, aldolisation, crotonisation, Michael »
   ["esters-amides-peptides", "Esters, amides, et la liaison peptidique : comment se fabriquent les protéines", "organique", "U2", ["esters", "amines-amides"]],
   //   opération · PC « synthèse d'esters et d'amides, polyamides, structure primaire des peptides » — un pont vers le vivant
+  // ======== LES MÉTIERS — audit des filières techniques (audits/AUDIT-FILIERES-TECHNIQUES.md), 15/12/2026 : bac pro, STI2D, BTS électrotechnique, FED, bâtiment ========
+  ["anode-sacrificielle", "L'anode sacrificielle : le zinc qui meurt à la place de l'acier", "oxydoreduction", "Tle", ["corrosion", "classement-des-metaux"]],
+  //   loi · bac pro G1 G3 G6 Tle, STI2D 1re, BTS FED et bâtiment · la coque du bateau, le ballon d'eau chaude
+  ["durete-de-l-eau", "L'eau dure : calcaire, titre hydrotimétrique, et le tartre dans la chaudière", "analyse", "U1", ["precipitation", "titrage", "concentration-molaire"]],
+  //   instrument · BTS FED, bâtiment · le dosage de l'eau, geste quotidien du chauffagiste
+  ["traitement-de-l-eau", "Traiter l'eau : adoucir, déminéraliser, désinfecter", "reactions", "U1", ["durete-de-l-eau", "solvatation"]],
+  //   opération · BTS FED, bâtiment · la résine échangeuse d'ions, le chlore
+  ["ciment-et-beton", "Le ciment qui prend : la chimie du béton, et le béton bas carbone", "reactions", "U1", ["reactions-industrielles", "cristaux-ioniques-covalents"]],
+  //   loi · BTS bâtiment 2026 · Vicat (1817), le Panthéon de Rome, et pourquoi le ciment pèse 8 % du CO₂ mondial
+  ["combustion-incomplete", "La combustion incomplète : le monoxyde de carbone, le tueur silencieux", "reactions", "1re", ["combustion-equation", "reactif-limitant"]],
+  //   loi · bac pro tous groupements 1re, STI2D 1re, BTS FED · la flamme jaune au lieu de bleue
+  ["valorisation-des-dechets", "Valoriser : incinération, méthanisation, recyclage des polymères et des métaux", "reactions", "U1", ["combustion-equation", "polymeres"]],
+  //   loi · BTS bâtiment 2026, bac pro G5 G6 · la fin de vie d'un matériau fait partie de sa chimie
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_AUTOMATISME_REGULATION ========
+  ["analyseurs-industriels", "Les analyseurs en ligne : pH, conductivité, oxygène, infrarouge, chromatographe ; la boucle d'échantillonnage", "analyse", "U2", ["ph", "conductimetrie", "chromatographie"]],
+  //   instrument · BTS CIRA, PP, métiers de la chimie · le laboratoire embarqué dans la tuyauterie
+
+  // ======== LES SCIENCES APPLIQUÉES — audit électronique, automatisme, procédés, maintenance (audits/AUDIT-SCIENCES-APPLIQUEES.md), 15/12/2026 : BTS CIEL, CIRA, pilotage de procédés, métiers de la chimie, maintenance des systèmes · TALONS_PROCEDES_CHIMIE_INDUSTRIELLE ========
+  ["bilan-matiere", "Le bilan de matière : ce qui entre, ce qui sort, ce qui s'accumule, ce qui réagit", "procedes", "U1", ["conservation-de-la-masse", "tableau-d-avancement", "conservation-du-debit"]],
+  //   loi · BTS PP, CIRA, métiers de la chimie · Lavoisier appliqué à une usine entière
+  ["bilan-energie-procede", "Le bilan d'énergie d'un procédé : l'enthalpie qui entre et qui sort, les utilités", "procedes", "U1", ["enthalpie-physique", "enthalpie-de-reaction", "bilan-matiere"]],
+  //   loi · BTS PP, CIRA · la vapeur, l'eau, l'air comprimé, l'azote : les utilités d'une usine
+  ["operations-unitaires", "Les opérations unitaires : une usine est une suite de gestes simples, séparer, chauffer, mélanger, réagir", "procedes", "U1", ["bilan-matiere", "decanter-filtrer", "distillation"]],
+  //   objet · BTS PP, métiers de la chimie, CIRA · Little, 1915 : l'idée qui a fondé le génie chimique
+  ["rectification-azeotrope", "La rectification : la colonne à plateaux, le reflux, l'engorgement, et l'azéotrope qu'on ne sépare pas", "procedes", "U2", ["distillation-fractionnee", "melanges-binaires", "bilan-matiere"]],
+  //   loi · BTS CIRA, PP, métiers de la chimie · pourquoi l'alcool s'arrête à 96 %
+  ["extraction-industrielle", "Extraire à l'échelle industrielle : liquide-liquide à contre-courant, solide-liquide, le coefficient de partage", "procedes", "U1", ["extraction-liquide-liquide", "operations-unitaires"]],
+  //   opération · BTS PP, métiers de la chimie, CIRA · le café soluble, le sucre de betterave
+  ["filtration-separation-solides", "Filtrer, décanter, centrifuger, tamiser : séparer un solide d'un liquide ou d'un autre solide", "procedes", "U1", ["decanter-filtrer", "poussee-d-archimede", "masse-volumique"]],
+  //   opération · BTS PP · la station d'épuration, le lait écrémé
+  ["sechage-evaporation", "Sécher et évaporer : l'air humide qui emporte l'eau, l'évaporateur à multiple effet", "procedes", "U1", ["air-humide", "energie-changement-d-etat", "bilan-energie-procede"]],
+  //   opération · BTS PP · le sel de Guérande et la poudre de lait, même physique
+  ["cristallisation", "La cristallisation : sursaturation, germination, croissance, et la taille des grains", "procedes", "U2", ["solubilite-saturation", "etat-cristallin", "precipitation"]],
+  //   opération · BTS PP, métiers de la chimie · le sucre en morceaux, le médicament en comprimés
+  ["broyage-melange", "Broyer et mélanger : la taille des grains, l'énergie de broyage, l'homogénéité d'un mélange", "procedes", "U1", ["operations-unitaires", "variabilite-mesure"]],
+  //   opération · BTS PP, bâtiment (granulats) · le ciment commence par un broyeur
+  ["echange-d-ions-membranes", "Résines échangeuses d'ions et membranes : adoucir, dessaler, filtrer à l'échelle de la molécule", "procedes", "U2", ["traitement-de-l-eau", "solvatation", "pression-osmotique"]],
+  //   opération · BTS CIRA, PP, FED · l'osmose inverse qui dessale la mer
+  ["diagramme-d-ostwald", "Régler une combustion : excès d'air, CO et CO₂ dans les fumées, le diagramme d'Ostwald", "reactions", "U1", ["combustion-incomplete", "pouvoir-calorifique", "reactif-limitant"]],
+  //   instrument · BTS CIRA, PP, FED · l'analyseur de fumées du chauffagiste ; pouvoir comburivore et fumigène
+  ["qualite-de-l-eau", "Juger une eau : TH, TA, TAC, DCO, DBO, matières en suspension", "analyse", "U1", ["durete-de-l-eau", "titrage", "ph"]],
+  //   instrument · BTS CIRA, PP, FED, métiers de la chimie · les indices de l'eau potable et de l'eau rejetée
+  ["station-d-epuration", "La station d'épuration : dégrillage, décantation, boues activées, coagulation-floculation", "procedes", "U1", ["filtration-separation-solides", "qualite-de-l-eau", "catalyseur"]],
+  //   loi · BTS PP, CIRA · une usine à l'envers, qui défait ce que la ville a fait
+  ["cycle-de-l-azote", "Le cycle de l'azote : fixation, nitrification, et les engrais de Haber-Bosch", "reactions", "U1", ["cycle-du-carbone", "equilibre-chimique", "reactions-industrielles"]],
+  //   loi · BTS PP, métiers de la chimie · Haber, 1909, Bosch, 1913 : la réaction qui nourrit la moitié de l'humanité
+  ["validation-de-methode", "Valider une méthode d'analyse : linéarité, limites de détection, répétabilité, justesse, robustesse", "analyse", "U1", ["incertitude-type", "comparer-a-la-reference", "ajustement-non-affine"]],
+  //   opération · BTS métiers de la chimie · le laboratoire qui prouve qu'il mesure juste
+  ["spectroscopie-uv-visible", "La spectroscopie UV-visible : Beer-Lambert pour de bon, la couleur dosée", "analyse", "U1", ["beer-lambert", "couleur-complementaire", "niveaux-d-energie"]],
+  //   instrument · BTS métiers de la chimie, PP, CIRA · la cuve de 1 cm, le blanc, la droite d'étalonnage
+  ["absorption-emission-atomiques", "L'absorption et l'émission atomiques : la flamme qui dose les métaux", "analyse", "U2", ["spectres-de-raies", "test-de-flamme", "spectroscopie-uv-visible"]],
+  //   instrument · BTS métiers de la chimie · le test de flamme du collège, devenu instrument de laboratoire
+  ["chromatographies-instrumentales", "CPG et CLHP : la chromatographie en colonne sous pression, l'étalonnage interne, le couplage avec la masse", "analyse", "U2", ["chromatographie", "spectrometrie-de-masse", "validation-de-methode"]],
+  //   instrument · BTS métiers de la chimie, PP · Tswett, 1903, et ses pigments de feuilles
+  ["titrages-complexometriques", "Les titrages par complexation et par précipitation : l'EDTA, le nitrate d'argent", "acides-bases", "U1", ["titrage", "complexes", "precipitation"]],
+  //   opération · BTS métiers de la chimie, CIRA · la dureté de l'eau dosée par l'EDTA
+  ["tensioactifs-emulsions", "Les tensioactifs : une tête qui aime l'eau, une queue qui la fuit ; émulsions, mousses, suspensions", "liaison", "U1", ["savon-amphiphile", "tension-superficielle", "cohesion-interactions"]],
+  //   objet · BTS métiers de la chimie · la mayonnaise, la crème, la peinture : des émulsions qui tiennent
+  ["colloides-stabilite", "Les colloïdes et leur stabilité : ce qui empêche la crème de se séparer", "liaison", "U2", ["tensioactifs-emulsions", "marche-au-hasard", "van-der-waals"]],
+  //   loi · BTS métiers de la chimie · Graham, 1861 ; le brownien de Perrin dans un verre de lait
+  ["transition-vitreuse-polymeres", "Thermoplastique, thermodurcissable, élastomère ; la transition vitreuse, le vieillissement", "organique", "U1", ["polymeres", "cohesion-interactions", "temperature"]],
+  //   loi · BTS métiers de la chimie, PP, bâtiment · le même polymère est verre froid et caoutchouc chaud
+  ["polymerisation", "Polymériser : en chaîne ou par étapes, radicalaire ou par condensation ; le degré de polymérisation", "organique", "U2", ["polymeres", "mecanisme-reactionnel", "esters-amides-peptides"]],
+  //   opération · BTS métiers de la chimie, PP · Baekeland 1907, Carothers 1935 : le plastique et le nylon
+  ["stereochimie-industrielle", "Racémique, excès énantiomérique, synthèse asymétrique : pourquoi la moitié d'une molécule peut être un poison", "organique", "U2", ["stereodescripteurs", "chiralite", "pouvoir-rotatoire"]],
+  //   loi · BTS métiers de la chimie · la thalidomide, 1961 ; Knowles et Noyori, Nobel 2001
+  ["activations-de-reaction", "Activer autrement : micro-ondes, ultrasons, lumière, électricité, transfert de phase", "cinetique", "U2", ["energie-d-activation", "catalyseur", "photon"]],
+  //   opération · BTS métiers de la chimie · la chimie verte cherche l'énergie la moins chère
+  ["nanomateriaux-cycle-de-vie", "Nanomatériaux et cycle de vie : du berceau à la tombe, l'analyse qui compte tout", "solide", "U2", ["valorisation-des-dechets", "reseau-cristallin", "bilan-matiere"]],
+  //   loi · BTS PP, métiers de la chimie, bâtiment · l'analyse du cycle de vie, normalisée ISO 14040
 ];

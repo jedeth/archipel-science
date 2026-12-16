@@ -25,6 +25,13 @@ Rédigé le 10/12/2026 par Claude (claude.ai, projet « Archipel science »), à
 > - **Les 33 inversions de niveau** restantes (une notion qui suppose une notion plus avancée) : listées comme
 >   avertissements par `avertir()`, l'essai connaît leur liste exacte ; à corriger en phase 3, chacune avec Jérôme.
 
+> **Mise à jour du 15/12/2026, décisions de Jérôme.**
+> - **Les filières techniques sont auditées** (`AUDIT-FILIERES-TECHNIQUES.md`, `AUDIT-SCIENCES-APPLIQUEES.md`) : 134 talons de plus, treize filières dans `filieres.js`. La carte reste unique ; **la filière est une information, jamais une priorité ni un filtre.** Après décisions : 1 081 notions, 1 725 liens.
+> - **Trois domaines nouveaux** dans `vocabulaire.js` : `mesure`, `materiaux` (physique), `procedes` (chimie). Cinq déplacements de cycle (`decisions-15-12.js`).
+> - **La carte (le moule « Pokédex ») est à refaire en profondeur.** Elle est trop petite pour ce qu'une brique porte désormais : nom, sorte, tenons (unités), prérequis, histoire (date, savant, instrument), conditions expérimentales, filières où on la retrouve. La règle de création du visuel et/ou de l'animation doit donner quelque chose de **plus riche visuellement et interactif**. Exigence : du beau travail. Ce chantier se discute avant de se construire ; il n'entre pas dans le gel des cartes jouables tant que le moule n'est pas validé.
+> - **Le ton change de public** : l'humour passe au second plan, les **références à la culture populaire** (film, BD, manga, animé, jeu vidéo) prennent la place, pour un public un peu plus âgé que les garçons aujourd'hui (lycée, BTS, prépa). L'humour métier du § 6 de l'audit des filières reste admis, il n'est plus une priorité.
+> - **Deux réservoirs de références** (Jérôme, 17 h 06) : les œuvres que les garçons vont rencontrer (Interstellar, Dr Stone, Steins;Gate, Le Problème à trois corps…), et la **culture scientifique réelle, du quotidien et de la recherche** : CNRS, NASA, ESA, CERN, NSA, missions et instruments en service (JWST, Gaia, LHC, ITER…). La seconde est la plus proche de l'esprit des briques : une loi ou un instrument de la carte renvoie à l'endroit où il sert aujourd'hui.
+
 Décisions de Jérôme le 10/12/2026 : l'informatique est la quatrième discipline ; la ludification va jusqu'au lycée ; la cartographie va du primaire à bac+5 ; les vingt grandes questions, l'assistant « prof de colle » et le mode « film » sont retenus. Le reste est proposition.
 
 ---
