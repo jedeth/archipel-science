@@ -28,8 +28,10 @@
 
 import {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, CARTE_REVISEE, SU, A_MOITIE, OUBLIE,
-  duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
+  duPlusAncienAuPlusRecent, depuisLeDernierEffacement, jourLocal,
 } from '../../../commun/journal.js';
+// La boîte à cartes de la révision : la même règle que dans le jeu (tranche A3, 16/12/2026).
+import { cartesDuJour } from '../../../commun/boite-a-cartes.js';
 
 /** Ce que l'enfant a répondu à une révision, avec les mots de ses trois boutons. */
 const REPONSES = { [SU]: 'je savais', [A_MOITIE]: 'à moitié', [OUBLIE]: 'je ne savais plus' };
@@ -142,4 +144,58 @@ export function resumeDuJournal(faits, titres = null) {
     dernierEffacement: effacements.length > 0 ? effacements[effacements.length - 1].quand : null,
     recents: lus.slice(-FAITS_MONTRES).reverse().map((fait) => ({ quand: fait.quand, phrase: phraseDuFait(fait, titres), reprise: fait.reprise === true })),
   };
+}
+
+/**
+ * Le lundi de la semaine d'un instant, à minuit, à l'heure de l'appareil.
+ * Reçoit : une Date. Renvoie : une Date.
+ * getDay() rend 0 pour dimanche, 1 pour lundi… : « (jour + 6) % 7 » compte les jours écoulés
+ * depuis lundi (0 un lundi, 6 un dimanche).
+ */
+function lundiDeLaSemaine(instant) {
+  return new Date(instant.getFullYear(), instant.getMonth(), instant.getDate() - ((instant.getDay() + 6) % 7));
+}
+
+/**
+ * La révision d'un enfant, en deux nombres, pour la page du parent (REVISION.md, tranche A3).
+ * Reçoit : faits      : la liste rendue par GET /api/parent/journal/:eleve ;
+ *          titres     : la liste des titres du jeu ; sa partie « revisables » dit quelles
+ *                       étapes ont une carte qui se révise (les cartes de l'océan) ;
+ *          maintenant : l'heure de l'appareil du parent (une Date).
+ * Renvoie : {
+ *   faites : les révisions faites depuis lundi, minuit. Une carte revue deux fois le même
+ *            jour compte une fois, comme dans la boîte de l'enfant ;
+ *   dues   : les cartes à revoir aujourd'hui : le nombre que l'enfant lit en tête de la
+ *            porte « Réviser » (« Tes cartes du jour : 4 »), dix au plus par jour.
+ * }
+ * Les deux se CALCULENT depuis les faits, avec la boîte du jeu (commun/boite-a-cartes.js) :
+ * rien n'est gardé. Le jour est celui de l'appareil du parent ; dans la même maison, c'est
+ * celui de l'enfant.
+ */
+export function revisionsDeLEnfant(faits, titres, maintenant) {
+  const lus = (Array.isArray(faits) ? faits : []).filter(estLisible).sort(duPlusAncienAuPlusRecent);
+  const actuels = depuisLeDernierEffacement(lus);
+  // Les jours s'écrivent « 2026-12-14 » : les comparer comme des textes, c'est comparer les dates.
+  const lundi = jourLocal(lundiDeLaSemaine(maintenant));
+  const aujourdHui = jourLocal(maintenant);
+  const faites = new Set(
+    actuels
+      .filter((fait) => fait.fait === CARTE_REVISEE && typeof fait.sur === 'string')
+      .map((fait) => ({ sur: fait.sur, jour: jourLocal(fait.quand) }))
+      .filter(({ jour }) => jour >= lundi && jour <= aujourdHui)
+      .map(({ sur, jour }) => `${jour} ${sur}`),
+  ).size;
+  // Les cartes gagnées : les étapes traversées qui ont une carte de l'océan.
+  const revisables = new Set(Array.isArray(titres?.revisables) ? titres.revisables : []);
+  const gagnees = sujetsDe(actuels, ETAPE_TRAVERSEE).filter((etape) => revisables.has(etape));
+  return { faites, dues: cartesDuJour(lus, gagnees, maintenant).length };
+}
+
+/**
+ * La ligne de la page du parent : « Révisions : 3 faites cette semaine · 2 dues aujourd’hui. »
+ * Reçoit : ce que rend revisionsDeLEnfant. Renvoie : la phrase.
+ */
+export function phraseDesRevisions({ faites, dues }) {
+  const s = (nombre) => (nombre > 1 ? 's' : '');
+  return `Révisions : ${faites} faite${s(faites)} cette semaine · ${dues} due${s(dues)} aujourd’hui.`;
 }

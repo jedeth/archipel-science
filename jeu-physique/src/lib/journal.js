@@ -71,7 +71,7 @@ export const VERSION_DU_JOURNAL = 1;
 import {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, FORME_D_UN_IDENTIFIANT,
   CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION,
-  estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement,
+  estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement, jourLocal,
 } from "../../../commun/journal.js";
 
 // Une sorte de fait de plus, écrite par le jeu depuis le 14 décembre 2026 : une série de
@@ -81,7 +81,7 @@ export const SERIE_OLYMPIADE = "serie-olympiade";
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
   CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION,
-  estUnInstant, estUnFait, depuisLeDernierEffacement,
+  estUnInstant, estUnFait, depuisLeDernierEffacement, jourLocal,
 };
 
 // ---- Réunir deux journaux ----------------------------------------------------------------
@@ -315,17 +315,8 @@ export function faitsDUneCarteGagnee(faits, carte, contexte) {
   return cartesGagnees(faits).includes(carte) ? [] : [nouveauFait(CARTE_GAGNEE, carte, contexte)];
 }
 
-/**
- * Le jour d'un instant, À L'HEURE DE L'APPAREIL : « 2026-12-17 ».
- * Reçoit : un instant écrit à l'heure universelle ("2026-12-16T23:30:00.000Z"), ou une Date.
- * La révision compte ses jours ainsi (REVISION.md § 2, point 8) : pour un enfant, « demain »
- * commence à minuit chez lui. À Paris, l'instant de l'exemple tombe déjà le 17, à 0 h 30.
- */
-export function jourLocal(instant) {
-  const date = instant instanceof Date ? instant : new Date(instant);
-  const deuxChiffres = (nombre) => String(nombre).padStart(2, "0");
-  return date.getFullYear() + "-" + deuxChiffres(date.getMonth() + 1) + "-" + deuxChiffres(date.getDate());
-}
+// jourLocal (le jour d'un instant, à l'heure de l'appareil) vient du dossier commun, comme les
+// autres règles du journal : la page du parent compte les jours de la même façon.
 
 /**
  * Le joueur a retourné une carte en révision, et dit s'il savait (16 décembre 2026).

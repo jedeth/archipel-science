@@ -11,7 +11,8 @@ Créé le 4 décembre 2026, quand les deux dépôts sont devenus un seul (voir `
 | `journal.test.js` | Les essais de ces règles. | à la main |
 | `adaptatif.js` | Le cœur de l'engin adaptatif : où en est une compétence, son poids dans le tirage (avec le rappel espacé), le tirage au sort pondéré, l'échelle des modes de saisie (trous, tuiles, chasse à l'erreur), l'espacement des exercices, l'enregistrement d'une réponse. Sorti de l'appli le 10/12/2026 (tranche E1 du recadrage), pour que le jeu s'en serve aussi. Ses réglages (`CONFIG`) se changent ici. | à la main |
 | `adaptatif.test.js` | Les essais du cœur, dont un qui relit le fichier pour vérifier les règles 2 et 3 ci-dessous. | à la main |
-| `titres-du-jeu.js` | Le titre de chaque étape et de chaque carte du jeu : `air1` s'appelle « Le verre retourné ». | **un outil** : `npm run titres`, dans `jeu-physique/` |
+| `boite-a-cartes.js` | La boîte à cartes de la révision (`REVISION.md`) : les quatre cases, les intervalles, les cartes dues aujourd'hui. Sortie du jeu le 16/12/2026 (tranche A3), pour que la page du parent compte comme le jeu. Ses essais sont dans le jeu : `jeu-physique/src/revision/boite.test.js`. | à la main |
+| `titres-du-jeu.js` | Le titre de chaque étape et de chaque carte du jeu : `air1` s'appelle « Le verre retourné ». Et, depuis le 16/12/2026, les étapes qui ont une carte à réviser (`revisables`). | **un outil** : `npm run titres`, dans `jeu-physique/` |
 | `package.json` | Une seule information utile : `"type": "module"`. Elle dit à Node que les fichiers d'ici s'écrivent avec `import` et `export`. | à la main |
 
 ## Pourquoi un dossier à part
@@ -33,7 +34,7 @@ Pourquoi pas dans `jeu-physique/src/` ? Parce que, sur le serveur, le dossier du
 ## Les règles à tenir ici
 
 1. **Rien de secret.** Les fichiers `.js` de ce dossier sont envoyés au navigateur de quiconque est connecté à l'appli. Ni mot de passe, ni clé, ni nom d'enfant.
-2. **Aucun `import`.** Un fichier d'ici ne dépend de rien : ni d'une bibliothèque, ni du navigateur, ni de Node. C'est ce qui permet aux trois lecteurs de le lire.
+2. **Aucun `import` hors de ce dossier.** Un fichier d'ici ne dépend de rien d'extérieur : ni d'une bibliothèque, ni du navigateur, ni de Node. C'est ce qui permet aux trois lecteurs de le lire. Seule exception, depuis le 16/12/2026 : un voisin (`boite-a-cartes.js` importe `./journal.js`), que les trois lecteurs savent trouver.
 3. **Du calcul pur.** Une fonction reçoit des valeurs et en rend d'autres. Pas d'horloge, pas de fichier, pas de réseau : ces choses-là restent chez celui qui appelle.
 4. **Chaque côté garde ses propres limites.** Le serveur ajoute ses plafonds à lui (longueur d'un nom, poids d'un fait) dans `olympiade/outils/journal-du-jeu.js`. La règle commune dit ce qu'est un fait ; elle ne dit pas ce qu'un serveur accepte de ranger.
 5. **Les réglages de l'engin ne s'écrivent qu'une fois, ici.** Le `CONFIG` de l'appli recopie celui de `adaptatif.js` puis ajoute les siens (défi, astéroïdes, dragon…). Un essai de l'appli (`olympiade/test/adaptatif-commun.test.js`) échoue si l'un de ces réglages a été réécrit de son côté avec une autre valeur.

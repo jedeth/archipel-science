@@ -28,6 +28,8 @@ import { titresDuJeu, texteDesTitres, seanceDuJeu } from "../../src/lib/titres.j
 import { COMPETENCES_DE_LA_SEANCE } from "../../src/seance/seance.js";
 import { GABARIT_VECTEUR } from "../../src/olympiade/vecteurs.js";
 import { faconsAdmises } from "../../src/seance/modes.js";
+// La révision (tranche A3) : les cartes de l'océan, pour dire quelles étapes se révisent.
+import { CARTES as CARTES_DE_L_OCEAN } from "../../src/ocean/cartes.js";
 
 // Les quatre planches du Chimiodex, dans l'ordre de src/lib/chimiodex.js.
 const PLANCHES = ["lignees", "molecules", "molecules-evolution", "systeme"];
@@ -40,8 +42,8 @@ function cartesDeLaPlanche(nom) {
 
 const cartes = PLANCHES.flatMap(cartesDeLaPlanche);
 const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
-const titres = titresDuJeu(EPISODE, cartes, seance);
+const titres = titresDuJeu(EPISODE, cartes, seance, CARTES_DE_L_OCEAN);
 const FICHIER = fileURLToPath(new URL("../../../commun/titres-du-jeu.js", import.meta.url));
 
 writeFileSync(FICHIER, texteDesTitres(titres));
-console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes, ${Object.keys(titres.seance).length} compétences de la séance.`);
+console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes, ${Object.keys(titres.seance).length} compétences de la séance, ${titres.revisables.length} cartes à réviser.`);
