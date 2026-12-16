@@ -14,7 +14,7 @@
     <CarteGagnee nom="parts1" auContinuer={…} />
 -->
 <script>
-  import CarteDeLOcean from "../../composants/CarteDeLOcean.svelte";
+  import CarteDuJeu from "../../composants/CarteDuJeu.svelte";
   import { carteDeLEtape, ILE } from "../../ocean/ocean.js";
 
   let {
@@ -44,7 +44,7 @@
   <p class="ecran-note">Touche-la pour la retourner : la règle est au verso.</p>
 
   <div class="cadre">
-    <CarteDeLOcean {carte} {figure} retournable bind:retournee />
+    <CarteDuJeu {carte} {figure} retournable bind:retournee />
   </div>
 
   <div class="ecran-panneau">

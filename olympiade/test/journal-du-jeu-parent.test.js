@@ -1,7 +1,7 @@
 // test/journal-du-jeu-parent.test.js — le journal du jeu de sciences, lu par la page du parent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, cartesGagneesEnTout, phraseDesCartes } from '../client/js/journal-du-jeu.js';
+import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, cartesGagneesEnTout, phraseDesCartes, ligneDesCartes } from '../client/js/journal-du-jeu.js';
 import { TITRES_DU_JEU } from '../../commun/titres-du-jeu.js';
 
 /** Des titres d'essai, de la forme de commun/titres-du-jeu.js. */
@@ -245,6 +245,22 @@ test('cartesGagneesEnTout : le vrai fichier des titres connaît les onze compét
   assert.equal(TITRES_DU_JEU.parentheses.length, 11);
   const toutes = Object.fromEntries(TITRES_DU_JEU.parentheses.map((geste) => [geste, '2026-12-01T10:00:00.000Z']));
   assert.equal(cartesGagneesEnTout([gain('g1', 'boite1', 15)], TITRES_DU_JEU, toutes).total, 12);
+});
+
+test('ligneDesCartes : des parenthèses validées font une ligne, même si le jeu n’a rien déposé', () => {
+  const titres = { ...REVISABLES, parentheses: ['DIST', 'SIGNE'] };
+  const validees = { DIST: '2026-12-01T10:00:00.000Z', SIGNE: '2026-12-02T10:00:00.000Z' };
+  // Rien de déposé par le jeu, deux compétences validées dans l'appli : deux cartes.
+  assert.equal(ligneDesCartes([], titres, validees), '2 cartes gagnées.');
+  assert.equal(ligneDesCartes(null, titres, { DIST: validees.DIST }), '1 carte gagnée.');
+  // Rien de déposé, rien de validé : pas de ligne (la section dit déjà « Rien de déposé »).
+  assert.equal(ligneDesCartes([], titres, {}), '');
+  assert.equal(ligneDesCartes(null, titres, null), '');
+  assert.equal(ligneDesCartes([{ pas: 'un fait' }], titres, null), '');
+  // Le jeu a déposé une étape sans carte : la ligne dit qu'il n'y a pas de carte.
+  assert.equal(ligneDesCartes([gain('g', 'ep1', 15)], titres, null), 'Aucune carte gagnée.');
+  // Les deux ensemble.
+  assert.equal(ligneDesCartes([gain('g', 'boite1', 15)], titres, validees), '3 cartes gagnées.');
 });
 
 test('phraseDesCartes : un seul nombre, accordé', () => {

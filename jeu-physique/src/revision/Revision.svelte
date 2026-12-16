@@ -16,7 +16,7 @@
   CE QUE CET ÉCRAN NE FAIT PAS : ni score, ni série, ni compteur de retard, ni couleur de
   jugement. Quitter au milieu ne perd rien : les cartes pas encore revues restent dues.
 
-  LA CARTE est celle de l'album (CarteDeLOcean), posée comme une image : son recto, puis son
+  LA CARTE est celle de l'album (CarteDuJeu), posée comme une image : son recto, puis son
   verso. Le retournement est le sien ; cet écran n'ajoute aucune animation.
   Une carte posée comme une image est cachée aux lecteurs d'écran : c'est à cet écran de
   dire ce qu'elle porte (le paragraphe « pour-lecteur », invisible à l'œil).
@@ -25,7 +25,7 @@
 -->
 <script>
   import { onMount } from "svelte";
-  import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
+  import CarteDuJeu from "../composants/CarteDuJeu.svelte";
   import { journal } from "../lib/journal.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
   import { SU, A_MOITIE, OUBLIE } from "../lib/journal.js";
@@ -105,7 +105,7 @@
            sans se retourner sous les yeux. -->
       {#key carte.etape}
         <div class="la-carte">
-          <CarteDeLOcean {carte} figure={figures?.[carte.etape] ?? null} {retournee} />
+          <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} {retournee} />
         </div>
       {/key}
       <!-- Pour les lecteurs d'écran : ce que la face visible porte. -->

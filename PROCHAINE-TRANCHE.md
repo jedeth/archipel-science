@@ -1,38 +1,48 @@
-# Prochaine tranche
+Prochaine tranche
 
-*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit). Écrit par claude.ai, recopié par Jérôme depuis le Projet. Règle : Claude Code le lit en premier à chaque séance ; il y trouve les réponses aux questions de son dernier journal, puis la tranche à faire ; ses bilans vont dans `journal/`, que claude.ai lit sur GitHub. Ce fichier est réécrit à chaque tranche ; son histoire est dans git.*
+La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit). Écrit par claude.ai, recopié par Jérôme depuis le Projet. Règle : Claude Code le lit en premier à chaque séance ; il y trouve les réponses aux questions de son dernier journal, puis la tranche à faire ; ses bilans vont dans journal/, que claude.ai lit sur GitHub. Ce fichier est réécrit à chaque tranche ; son histoire est dans git.
 
-*Version du 16 décembre 2026, 16 h, après la fusion de la PR #72 (`main` à `7a39567`).*
+Version du 16 décembre 2026, 17 h, après la fusion des PR #73 (retouches) et #74 (M0 + M2), main à e79ca2e. Lu par claude.ai : les deux journaux, le diff de lycee-1.js, et la page #brique-boite1 et #brique-boite8 reconstruites et regardées.
 
-## 1. Les réponses aux questions en attente
+0. Ce que claude.ai a vu
 
-Des journaux `2026-12-16-revision-a3.md` et `2026-12-16-revision-a4.md` :
+Les deux tranches sont bien faites et le moule est reconnaissable au premier coup d'œil : les polices, les tenons « fournit » en haut et « réclame » en bas, les quatre natures, les quatre états, l'ancienne carte à côté pour comparer. Les douze décisions prises sans brief sont toutes bonnes. Le tableau des signes est juste maintenant.
 
-1. **Le dessin de « Le tableau des signes » (boite8)** : oui, corrige-le sur une branche (`figures.js` est fabriqué : la correction va dans la source, `outils/ocean/sources/`, puis la fabrique). Le testeur a raison, « 0 » sous 2 sur la ligne produit.
-2. **Dire avant la réponse à quoi servent les trois boutons** : oui, une ligne sous les trois boutons, une fois pour toutes : « Ton choix décide quand la carte revient. » Et la consigne du recto devient : « Qu'est-ce que cette carte dit ? Dis-le dans ta tête, puis retourne-la. »
-3. **L'écran vide et la porte Réviser** : « 10 étapes se jouent sur 10 · 10 cartes » disparaît de la porte Réviser (il reste dans S'entraîner, où il a un sens). La liste des chapitres y reste pour l'instant : V2-C la remplace.
-4. **« Giac prêt en 229 ms »** : jamais visible de l'enfant. Il reste dans la console et sur la page du parent si elle l'affiche déjà.
-5. **La page du parent : « Aucune carte gagnée » (Chimiodex) sous la ligne des cartes de l'océan** : une seule ligne, qui compte toutes les cartes gagnées (océan, Chimiodex, parenthèses) ; le détail par album attendra V2-F.
-6. **Les quatre branches fusionnées** : supprime-les, sur le PC et sur GitHub. Supprime aussi `origin/revision-a1-a2` si elle traîne. Garde `ci-essais`, `couverture-seconde`, `hors-ligne-h3`, `figures-blender` tant que Jérôme n'a pas dit.
-7. **Le journal et l'état en retard** (« à fusionner » pour `revision-a3`) : corrige-les dans cette tranche.
-8. **Les deux remarques du testeur qui ne se corrigent pas ici**, à garder au journal : des cartes de seconde emploient des mots hors du sac d'un élève de fin de 3e (c'est la nature du lycée ; le sac de `fin-de-2de` viendra avec V2-C), et un élève de 3e ne devrait pas se voir proposer des cartes de seconde en révision : il les a gagnées, donc il les revoit ; c'est le testeur qui jouait avec un sac trop petit pour ses cartes.
+Une seule remarque de dessin, pour M1 : le recto de la grande brique a deux bandes vides, entre le dessin et la nature, et entre le résumé et le pied. En A6 le dessin doit prendre la hauteur libre (la case du dessin grandit, le bloc nature-titre-résumé reste collé au pied). Sur la petite brique c'est déjà bien.
 
-## 2. La tranche : les retouches du testeur, puis M0 + M2 du moule de la brique
+1. Les réponses aux questions en attente
 
-### 2.1 Les retouches (branche `retouches-revision`, partie de `main`, petite)
+Du journal 2026-12-16-retouches-revision.md :
 
-Les points 1 à 5 et 7 ci-dessus. Pour chacun, l'essai qui le vérifie (le dessin : un essai de la fabrique sur boite8 ; la consigne et la ligne des boutons : `essais/revision.py` ; la porte Réviser : une capture ; Giac : un essai navigateur qui cherche le texte et ne le trouve pas sur les écrans de l'enfant ; le parent : son essai serveur). `npm test` vert, journal `2026-12-16-retouches-revision.md`, PR. Pas de mise en ligne.
+Le tableau des signes refait : oui, il convient ainsi. Les cases serrées et « −∞ » contre le trait attendent le dessin au cran 3 de M4 ; ne pas y toucher avant.
+Un enfant sans dépôt du jeu mais avec des parenthèses validées : oui, montrer la ligne dès que cartesGagneesEnTout est au-dessus de zéro ; « Rien de déposé pour l'instant » reste pour les autres sections. À faire dans la tranche ci-dessous, avec son essai.
 
-### 2.2 M0 + M2 (branche `brique-m0`, partie de `main` après la fusion des retouches)
+Du journal 2026-12-16-brique-m0-m2.md :
 
-Le brief est `MOULE-DE-LA-BRIQUE.md` § 10 (recopié dans le dépôt avec ce fichier). Le prompt est au bas du § 10 ; fais-le tel quel. Ce qu'il faut savoir en plus, depuis le journal d'aujourd'hui : `Figure.svelte` est pris (les figures SVG du moule), donc le composant de B3 s'appellera `Gravure.svelte` ; rien à faire ici, c'est pour plus tard.
+Les lots 1, 2, 3 et 5 : carte par carte en M4, comme tu l'as fait. L'essai « une brique a un résumé et une adresse » reste strict ; c'est lui qui garantit qu'aucune brique ne sort à moitié écrite.
+L'adresse de boite1 (le tableur) : elle convient, et elle fixe le ton des suivantes : un endroit réel, vérifiable par l'enfant, pas une évocation.
+L'en-tête : « Lycée · seconde », garde-le. Pas de « Niveau 2 » : les étoiles disent déjà le niveau, une échelle de plus serait une troisième façon de le dire.
+Le dessin repeint : garde-le sur la démonstration et la planche ; il est dans la palette du moule, c'est mieux que l'ancien dégradé à côté des polices neuves. M4 le refait au cran 3.
+Brancher la brique dans le jeu : avec M1, et seulement pour les cartes qui portent moule: "brique" (donc boite1 seule pour l'instant) : l'album, la fiche d'île et la révision la montrent au nouveau moule, avec le geste de retourner. Ça reste sur le PC : rien ne part en ligne avant que Jérôme ait vu.
+2. La tranche : M1, les trois gestes (branche brique-m1, partie de main)
 
-### 2.3 Ce qui attend la décision de Jérôme
+Le brief : MOULE-DE-LA-BRIQUE.md § 4 (l'animation, ligne 53), § 7 (la vibration) et § 9 (M1). En clair :
 
-- **H2** (l'installation et l'icône B du site installable) : à faire avant la prochaine mise en ligne, sur une branche à part ; Jérôme dit quand.
-- **La mise en ligne de `main`** : dans plusieurs jours, depuis le serveur, à sa demande (`UN-SEUL-DEPOT.md`). Pas avant que M0 ait été vu.
-- **A5** : une révision réussie allume-t-elle la route ? (`REVISION.md` § 7, décision 2.)
+Retourner : un demi-tour de 400 ms autour de l'axe vertical, au doigt ou au bouton ; sans mouvement sous prefers-reduced-motion (la face change d'un coup, comme aujourd'hui). Le bouton « Retourner la brique » reste pour le clavier et les lecteurs d'écran.
+Glisser par les tenons : toucher le tenon du haut (« fournit ») fait entrer par le haut, en 300 ms, la brique qui réclame celle-ci ; toucher un tenon du bas (« réclame ») fait entrer par le bas la brique réclamée. S'il y a plusieurs briques possibles, la première de la lignée ; les silhouettes et les talons se glissent aussi (on voit ce qu'on n'a pas encore). La page de démonstration le montre à partir de boite1.
+Emboîter : quand une carte est gagnée, elle descend dans sa rangée et son tenon du bas s'aligne sur celui de la brique d'en dessous ; au contact, la vibration de l'atelier (même réglage, même coupure par prefers-reduced-motion et par le réglage du compte). En M1 le geste existe dans la démonstration (un bouton « simuler une carte gagnée ») ; l'album par rangées qui l'emploie pour de vrai est M3.
+Le branchement (réponse 5 ci-dessus) : une carte moule: "brique" s'affiche en brique partout où CarteDeLOcean l'affichait, en petit ou en grand selon la place, retournable. Les 352 autres cartes ne changent pas.
+Les tenons en relief (MOULE-DE-LA-BRIQUE.md § 7, décision du 16/12 à 16 h 40) : les deux bandes de tenons deviennent les tranches d'une brique vue en isométrie, en SVG : tenons cylindriques en relief en haut (ellipse sur ellipse, couleur de l'île), tranche du bas translucide avec les creux en pointillé, un par notion réclamée ; à l'emboîtement, les tenons du dessous montent dans les creux. Pas de chanfrein pour l'instant : arêtes nettes (Jérôme garde la première image ; le chanfrein attend l'étape de finition de l'appli). Les noms restent écrits à côté, pas sur les tenons. Talon et silhouette : le même relief, en gris. L'essai de contraste et de débordement de brique.py couvre les deux tranches.
+Les deux bandes vides du recto (§ 0).
+La ligne des cartes du parent (réponse 2 des retouches).
 
-## 3. À la fin
+Les essais : essais/brique.py gagne les gestes (les trois, avec et sans prefers-reduced-motion, au doigt et au clavier ; l'animation ne démarre jamais seule ; la vibration appelée une fois et jamais sous reduced-motion) ; la révision avec boite1 en brique dans essais/revision.py ; l'essai serveur du parent. npm test vert, journal 2026-12-16-brique-m1.md (ou daté du lendemain), PR. Pas de mise en ligne.
 
-Le bilan dans `journal/`, un commit, les PR ouvertes, et dans le journal une rubrique « Questions à Jérôme » : claude.ai y répondra dans la prochaine version de ce fichier.
+3. Ce qui attend la décision de Jérôme
+H2 (l'installation et l'icône du site installable) : avant la prochaine mise en ligne, sur une branche à part ; Jérôme dit quand.
+La mise en ligne de main : dans plusieurs jours, depuis le serveur, à sa demande (UN-SEUL-DEPOT.md). Pas avant que Jérôme ait vu la brique sur son PC.
+A5 : une révision réussie allume-t-elle la route ? (REVISION.md § 7, décision 2.)
+Les branches : brique-m0 et retouches-revision sont fusionnées ; supprime-les avec cette tranche, comme les quatre d'avant.
+4. À la fin
+
+Le bilan dans journal/, un commit, la PR ouverte, et dans le journal une rubrique « Questions à Jérôme » : claude.ai y répondra dans la prochaine version de ce fichier.

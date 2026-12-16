@@ -14,7 +14,7 @@
 -->
 <script>
   import { onMount } from "svelte";
-  import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
+  import CarteDuJeu from "../composants/CarteDuJeu.svelte";
   import PastilleDIle from "../ocean/PastilleDIle.svelte";
   import { ILE } from "../ocean/ocean.js";
   import { dureeDuPlan, dureeDuFilm } from "./film.js";
@@ -138,7 +138,7 @@
         </div>
       {:else if plan.genre === "histoire"}
         <div class="plan histoire">
-          <div class="carte"><CarteDeLOcean carte={plan.carte} figure={figures?.[plan.etape] ?? null} /></div>
+          <div class="carte"><CarteDuJeu carte={plan.carte} figure={figures?.[plan.etape] ?? null} taille="petite" /></div>
           <div class="mots">
             <p class="intitule">{plan.intitule}</p>
             <h2>{plan.titre}</h2>

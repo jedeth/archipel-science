@@ -6,6 +6,7 @@ import {
   ENCRE, PAPIER, GRIS_DU_TALON, NATURES_DE_LA_BRIQUE, LONGUEURS, TENONS_AU_PLUS, ETOILES_AU_PLUS,
   nomCourt, couper, dateDeLaPastille, contraste, meler, encreSur, lisibleSur,
   notionPrincipale, aUneCarte, briqueDeLaCarte, briqueDUnTalon, feuillesA6, estUneBrique,
+  briqueDeLaNotion, quiReclame, voisine, RELIEF, placeDuTenon, VIBRATION_DE_L_EMBOITEMENT, vibrerAuContact,
 } from "./brique.js";
 import { CARTES } from "./cartes.js";
 import { ILE } from "./ocean.js";
@@ -176,6 +177,92 @@ describe("le talon : une brique que personne n'a encore dessinée", () => {
     expect(briqueDUnTalon(talon.cle, 1).phrase).toContain("à 1 brique d'elle");
     expect(briqueDUnTalon(talon.cle).phrase).toBe("Cette brique existe sur la carte, mais personne ne l'a encore dessinée.");
     expect(briqueDUnTalon("une-cle-qui-n-existe-pas")).toBe(null);
+  });
+});
+
+// ---- M1 : glisser par les tenons, les tenons en relief, la vibration ----------------------
+describe("les voisines : la brique qui entre quand on touche un tenon", () => {
+  it("la brique d'une notion est la carte dont elle est la notion PRINCIPALE", () => {
+    expect(briqueDeLaNotion("image-antecedent")).toEqual({ cle: "image-antecedent", sorte: "carte", carte: boite1, etat: "a-gagner" });
+    expect(briqueDeLaNotion("image-antecedent", ["boite1"]).etat).toBe("gagnee");
+    expect(briqueDeLaNotion("image-antecedent", ["boite2"]).etat).toBe("a-gagner");
+    expect(briqueDeLaNotion("une-cle-qui-n-existe-pas")).toBe(null);
+    // Chaque carte rendue est bien celle de la notion demandée.
+    for (const notion of LISTE) {
+      const brique = briqueDeLaNotion(notion.cle);
+      if (brique.sorte === "carte") expect(notionPrincipale(brique.carte.etape).cle, notion.cle).toBe(notion.cle);
+    }
+  });
+
+  it("une notion sans carte à elle se montre en gris : un talon n'a pas de tenon du haut, une notion touchée fournit son nom", () => {
+    // « Une fonction » est touchée par boite1 et boite9, mais n'est la notion principale d'aucune carte.
+    const fonction = briqueDeLaNotion("notion-fonction");
+    expect(fonction.sorte).toBe("talon");
+    expect(fonction.talon.fournit).toEqual(["Une fonction"]);
+    expect(fonction.talon.phrase).toBe("Cette notion est sur la carte, mais elle n'a pas encore de brique à elle.");
+    expect(fonction.talon.reclame.map((t) => t.cle)).toEqual(["proportionnalite"]);
+    const talon = LISTE.find((notion) => notion.talon);
+    const declare = briqueDeLaNotion(talon.cle);
+    expect(declare.sorte).toBe("talon");
+    expect(declare.talon.cle).toBe(talon.cle);
+    expect(declare.talon.fournit).toEqual([]);
+    expect(declare.talon.phrase).toBe("Cette brique existe sur la carte, mais personne ne l'a encore dessinée.");
+  });
+
+  it("quiReclame : les notions qui l'ont parmi leurs « avant », celles qui ont une carte d'abord", () => {
+    const qui = quiReclame("notion-fonction");
+    expect(qui).toContain("image-antecedent");
+    for (const cle of qui) expect(NOTIONS[cle].avant, cle).toContain("notion-fonction");
+    const cartes = qui.map((cle) => briqueDeLaNotion(cle).sorte);
+    expect(cartes.lastIndexOf("carte")).toBeLessThan(cartes.includes("talon") ? cartes.indexOf("talon") : cartes.length);
+    expect(quiReclame("image-antecedent")).toEqual([]);     // personne ne la réclame encore
+  });
+
+  it("voisine : un tenon du bas mène à la brique réclamée, le tenon du haut à la première qui réclame", () => {
+    expect(voisine("bas", "notion-fonction").cle).toBe("notion-fonction");
+    expect(voisine("bas", "proportionnalite").carte.etape).toBe("recette1");
+    const auDessus = voisine("haut", "notion-fonction");
+    expect(auDessus.cle).toBe(quiReclame("notion-fonction")[0]);
+    expect(auDessus.sorte).toBe("carte");
+    expect(voisine("haut", "image-antecedent")).toBe(null);  // ce tenon ne mène nulle part
+    expect(voisine("bas", "une-cle-qui-n-existe-pas")).toBe(null);
+    // De la brique qui entre par le haut, redescendre par son tenon du bas ramène d'où l'on vient.
+    expect(briqueDeLaCarte(auDessus.carte).reclame.map((t) => t.cle)).toContain("notion-fonction");
+  });
+});
+
+describe("les tenons en relief : un tenon et un creux de même rang sont à la même place", () => {
+  it("trois tenons tiennent dans la moitié gauche de la tranche, sans se toucher", () => {
+    const places = [0, 1, 2].map(placeDuTenon);
+    expect(places).toEqual([RELIEF.premier, RELIEF.premier + RELIEF.pas, RELIEF.premier + 2 * RELIEF.pas]);
+    expect(RELIEF.pas).toBeGreaterThan(2 * RELIEF.rayon);                    // ils ne se chevauchent pas
+    expect(places[0] - RELIEF.rayon).toBeGreaterThan(34);                    // hors du coin arrondi de la carte
+    expect(places[TENONS_AU_PLUS.reclame - 1] + RELIEF.rayon).toBeLessThan(400);
+    // Le tenon dépasse du dessus de la tranche, et son pied est sur ce dessus.
+    expect(RELIEF.dessus).toBeLessThan(RELIEF.pied);
+    expect(RELIEF.pied).toBeLessThan(RELIEF.arete);
+    expect(RELIEF.arete).toBeLessThan(RELIEF.hauteur);
+  });
+});
+
+describe("la vibration de l'emboîtement", () => {
+  // Une fausse fenêtre : ce qu'il faut pour demander « moins d'animations ? » et pour vibrer.
+  const fenetre = (moinsDAnimations, vibrer) => ({ matchMedia: () => ({ matches: moinsDAnimations }), navigator: vibrer === undefined ? {} : { vibrate: vibrer } });
+
+  it("une fois, la durée du choc de l'atelier", () => {
+    const appels = [];
+    expect(vibrerAuContact(fenetre(false, (duree) => appels.push(duree)))).toBe(true);
+    expect(appels).toEqual([VIBRATION_DE_L_EMBOITEMENT]);
+    expect(VIBRATION_DE_L_EMBOITEMENT).toBe(25);
+  });
+
+  it("jamais chez qui a demandé moins d'animations ; rien non plus sans vibreur, ni s'il refuse", () => {
+    const appels = [];
+    expect(vibrerAuContact(fenetre(true, (duree) => appels.push(duree)))).toBe(false);
+    expect(appels).toEqual([]);
+    expect(vibrerAuContact(fenetre(false))).toBe(false);
+    expect(vibrerAuContact(fenetre(false, () => { throw new Error("refusé"); }))).toBe(false);
+    expect(vibrerAuContact(undefined)).toBe(false);
   });
 });
 

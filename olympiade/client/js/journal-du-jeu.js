@@ -184,6 +184,22 @@ export function phraseDesCartes({ total }) {
 }
 
 /**
+ * La ligne des cartes de la page du parent, ou rien.
+ * Reçoit : les faits du journal du jeu ; les titres du jeu ; les compétences validées.
+ * Renvoie : « 3 cartes gagnées. » dès que l'enfant a AU MOINS UNE carte, même si son jeu n'a
+ *           rien déposé (16/12/2026 : des parenthèses validées dans l'appli sont des cartes,
+ *           et un enfant peut en avoir sans avoir ouvert le jeu sur un appareil à lui) ;
+ *           « Aucune carte gagnée. » si le jeu a déposé quelque chose mais qu'il n'y a pas de
+ *           carte ; un texte vide si rien n'est déposé et qu'il n'y a pas de carte (la
+ *           section dit déjà « Rien de déposé pour l'instant. »).
+ */
+export function ligneDesCartes(faits, titres = null, validees = null) {
+  const cartes = cartesGagneesEnTout(faits, titres, validees);
+  const rienDeDepose = !(Array.isArray(faits) ? faits : []).some(estLisible);
+  return cartes.total === 0 && rienDeDepose ? '' : phraseDesCartes(cartes);
+}
+
+/**
  * Le lundi de la semaine d'un instant, à minuit, à l'heure de l'appareil.
  * Reçoit : une Date. Renvoie : une Date.
  * getDay() rend 0 pour dimanche, 1 pour lundi… : « (jour + 6) % 7 » compte les jours écoulés

@@ -27,6 +27,7 @@ on lit sa couleur, puis on remonte de parent en parent jusqu'au premier fond qui
 transparent. Le contraste des deux couleurs se calcule avec la formule du W3C (la même que
 dans brique.js). Un texte caché n'est pas mesuré.
 """
+import json
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -52,7 +53,9 @@ MESURER = r"""
   // Les textes : chaque élément qui porte directement des lettres.
   const faibles = [];
   let mesures = 0;
-  for (const el of brique.querySelectorAll('.carte *')) {
+  // La face qu'on voit : l'autre est « inert » (elle est derrière, retournée).
+  const face = brique.querySelector('.face:not([inert])');
+  for (const el of face.querySelectorAll('*')) {
     if (el.closest('svg') || el.closest('.katex') || !visible(el)) continue;
     const aDuTexte = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== '');
     if (!aDuTexte) continue;
@@ -66,7 +69,7 @@ MESURER = r"""
   const boite = (sel) => brique.querySelector(sel);
   const deborde = (el) => (el ? Math.max(el.scrollHeight - el.clientHeight, el.scrollWidth - el.clientWidth) : 0);
   const carte = boite('.carte').getBoundingClientRect();
-  const tenons = [...brique.querySelectorAll('.tenon:not(.vide)')].map((t) => {
+  const tenons = [...face.querySelectorAll('.noms .nom')].map((t) => {
     const r = t.getBoundingClientRect(); const s = getComputedStyle(t);
     return { texte: t.textContent.trim(), coupe: t.scrollWidth > t.clientWidth + 1, uneLigne: s.whiteSpace === 'nowrap', dans: r.left >= carte.left - 0.5 && r.right <= carte.right + 0.5 };
   });
@@ -77,9 +80,9 @@ MESURER = r"""
     rapport: carte.width / carte.height, largeur: carte.width,
     mesures, faibles, tenons, horsCarte,
     debordeMilieu: deborde(boite('.milieu')), debordeDos: deborde(boite('.dos')),
-    texte: boite('.carte').innerText.replace(/\s+/g, ' ').trim(),
-    etoiles: [...brique.querySelectorAll('.etoiles span')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.textContent).join(''),
-    police: getComputedStyle(boite('.titre') ?? boite('.titre-du-verso')).fontFamily, policeDuTexte: getComputedStyle(boite('.carte')).fontFamily,
+    texte: face.innerText.replace(/\s+/g, ' ').trim(), face: face.classList.contains('verso') ? 'verso' : 'recto',
+    etoiles: [...face.querySelectorAll('.etoiles span')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => e.textContent).join(''),
+    police: getComputedStyle(face.querySelector('.titre, .titre-du-verso')).fontFamily, policeDuTexte: getComputedStyle(boite('.carte')).fontFamily,
     corps: boite('.dos') ? boite('.dos').style.getPropertyValue('--corps') : null,
     vide: boite('.dos') ? boite('.dos').clientHeight - [...boite('.dos').children].reduce((bas, e) => Math.max(bas, e.offsetTop + e.offsetHeight), 0) + boite('.dos').offsetTop : null,
   };
@@ -91,9 +94,16 @@ erreurs = []
 try:
     with sync_playwright() as p:
         nav = ouvrir_le_navigateur(p)
-        for nom_de_l_ecran, largeur, hauteur in [("telephone", 390, 844), ("large", 1280, 900)]:
+        # Trois passages : un téléphone, un écran large, puis le téléphone de qui a demandé
+        # MOINS D'ANIMATIONS à son appareil (prefers-reduced-motion) : là, rien ne doit bouger.
+        for nom_de_l_ecran, largeur, hauteur in [("telephone", 390, 844), ("large", 1280, 900), ("sans-animation", 390, 844)]:
+            sans = nom_de_l_ecran == "sans-animation"
             print("=== " + nom_de_l_ecran.upper() + " (" + str(largeur) + " points de large) ===")
-            contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
+            contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR",
+                                       reduced_motion="reduce" if sans else "no-preference")
+            # Le vibreur du téléphone est remplacé par un compteur : on saura combien de fois, et
+            # combien de temps, la page a demandé à vibrer.
+            contexte.add_init_script("window.__vibrations = []; navigator.vibrate = (duree) => { window.__vibrations.push(duree); return true; };")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
             # Tout ce que la page demande au réseau : rien ne doit venir d'ailleurs que du jeu.
@@ -110,8 +120,10 @@ try:
                 return page.locator(f"[data-brique={nom}] .brique").evaluate(MESURER)
 
             # « sous » : le nom de la photo, quand ce n'est pas celui de la brique.
+            # (Le glissement et l'emboîtement posent plusieurs briques : on photographie alors leur cadre.)
             def photo(nom, sous=None):
-                page.locator(f"[data-brique={nom}] .brique").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-{sous or nom}.png")
+                cible = page.locator(f"[data-brique={nom}] .brique")
+                (cible if cible.count() == 1 else page.locator(f"[data-brique={nom}]")).screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-{sous or nom}.png")
 
             # ---------------------------------------------------------- les polices, le réseau
             print("1. LES POLICES ET LE RÉSEAU")
@@ -146,6 +158,30 @@ try:
             verifier("recto : la nature, le titre, le résumé", "UN OBJET" in recto["texte"].upper() and "La machine à nombres" in recto["texte"] and "Une machine à nombres : à chaque nombre qui entre" in recto["texte"])
             verifier("recto : le pied dit la nature, la date et l'étape", "un objet · 1837" in recto["texte"] and "étape 1" in recto["texte"])
             verifier("recto : ni la règle, ni l'adresse", "LA RÈGLE" not in recto["texte"].upper() and "tableur" not in recto["texte"])
+            # Les tenons en relief (décision du 16/12, 16 h 40) : un cylindre plein par notion fournie,
+            # un creux en pointillé par notion réclamée, à la même place sur les deux tranches.
+            relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(face) => {
+              const lire = (sens) => [...face.querySelectorAll('.tranche.' + sens + ' .tenon')].map((t) => {
+                const r = t.querySelector('.sommet').getBoundingClientRect();
+                return { x: r.left + r.width / 2 - face.getBoundingClientRect().left, creux: t.classList.contains('creux'), pointille: getComputedStyle(t.querySelector('.corps')).strokeDasharray !== 'none' };
+              });
+              return { haut: lire('haut'), bas: lire('bas'), dalleDuBas: getComputedStyle(face.querySelector('.tranche.bas .dalle')).opacity, faces: face.querySelectorAll('.tranche.haut .dalle > *').length };
+            }""")
+            verifier("relief : un tenon plein en haut, un creux en pointillé en bas, à la même place", len(relief["haut"]) == 1 and len(relief["bas"]) == 1
+                     and not relief["haut"][0]["creux"] and not relief["haut"][0]["pointille"] and relief["bas"][0]["creux"] and relief["bas"][0]["pointille"]
+                     and abs(relief["haut"][0]["x"] - relief["bas"][0]["x"]) < 1, relief)
+            verifier("relief : la tranche a trois faces, celle du bas est translucide", relief["faces"] == 3 and abs(float(relief["dalleDuBas"]) - 0.3) < 0.01, relief)
+            verifier("les noms sont à côté des tenons, pas dessus", page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(face) => [...face.querySelectorAll('.tranche')].every((t) => {
+              const droite = Math.max(...[...t.querySelectorAll('.tenon .corps')].map((c) => c.getBoundingClientRect().right));
+              return [...t.querySelectorAll('.nom')].every((n) => n.getBoundingClientRect().left > droite);
+            })"""))
+            # Les deux bandes vides du recto (PROCHAINE-TRANCHE.md du 16/12, § 0) : le dessin prend
+            # la hauteur libre, le bloc nature-titre-résumé est collé au pied.
+            vides = page.locator("[data-brique=grande-recto] .face.recto .milieu").evaluate("""(m) => {
+              const b = (sel) => m.querySelector(sel).getBoundingClientRect(); const u = m.getBoundingClientRect().width / 792;
+              return { avantLeTexte: (b('.texte').top - b('.dessin').bottom) / u, avantLePied: (b('.pied').top - b('.texte').bottom) / u, dessin: b('.dessin').height / u };
+            }""")
+            verifier("recto : plus de bande vide entre le dessin et la nature, ni entre le résumé et le pied", vides["avantLeTexte"] < 24 and vides["avantLePied"] < 24 and vides["dessin"] > 372, {k: round(v) for k, v in vides.items()})
             verifier("le dessin est là, sans dégradé", page.locator("[data-brique=grande-recto] .dessin svg > *").count() > 3
                      and page.locator("[data-brique=grande-recto] .dessin svg [fill^='url(']").evaluate_all("(liste) => liste.every((e) => getComputedStyle(e).fill === 'none')"))
             verifier("verso : la règle, la phrase, la pastille entière, l'adresse, le pied", all(mot in verso["texte"] for mot in
@@ -169,7 +205,7 @@ try:
             talon = m["etat-talon"]
             verifier("talon : gris pointillé, tenons du haut vides, la phrase du moule", "personne ne l'a encore dessinée ; tu es à 3 briques d'elle" in talon["texte"]
                      and page.locator("[data-brique=etat-talon] .face").evaluate("(e) => getComputedStyle(e).borderTopStyle") == "dashed"
-                     and page.locator("[data-brique=etat-talon] .bande.haut .tenon.vide").count() == 1)
+                     and page.locator("[data-brique=etat-talon] .tranche.haut .tenon.creux").count() == 1 and page.locator("[data-brique=etat-talon] .tranche.haut .nom").count() == 0)
             verifier("ni score, ni verrou, sur aucune brique", not any(mot in " ".join(b["texte"] for b in m.values()).lower() for mot in ["score", "points", "verrou", "🔒", "bravo"]))
 
             print("6. RETOURNER, ET CE QUI NE CHANGE PAS")
@@ -191,6 +227,139 @@ try:
                      and ancienne.locator(".figure svg [fill^='url(']").evaluate_all("(liste) => liste.length > 0 && liste.some((e) => getComputedStyle(e).fill !== 'none')"))
             page.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-page.png", full_page=True)
 
+            # ---------------------------------------------------------- les trois gestes (tranche M1)
+            print("G. LES TROIS GESTES" + (" SANS ANIMATION" if sans else ""))
+            # Ce qui bouge en ce moment dans la page : les animations et les transitions en cours.
+            # On ne regarde que les briques : le dessin de l'ANCIENNE carte, montrée à côté pour
+            # comparer, a ses petites animations à lui (un piston qui va et vient…), qui ne changent pas.
+            def en_mouvement():
+                return page.evaluate("document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.brique, .brique-qui-glisse, .emboitement')).length")
+            def face_vue(nom):
+                return page.locator(f"[data-brique={nom}] .face:not([inert])").first.evaluate("(f) => f.classList.contains('verso') ? 'verso' : 'recto'")
+            def vibrations():
+                return page.evaluate("window.__vibrations")
+
+            page.goto(BASE + "#brique-boite1")
+            page.reload()
+            page.wait_for_selector("[data-brique=emboiter] .dessin svg", timeout=30000 if DEV else 10000)
+            page.evaluate("document.fonts.ready")
+            page.wait_for_timeout(1800)
+            verifier("RIEN NE BOUGE TOUT SEUL : aucune animation n'est partie au chargement", en_mouvement() == 0
+                     and page.locator("[data-brique=glisser] .brique-qui-glisse").get_attribute("data-glisse") == ""
+                     and page.locator("[data-brique=emboiter] .emboitement").get_attribute("data-posee") == "non" and vibrations() == [])
+
+            # --- 1. RETOURNER : un demi-tour de 400 ms, au doigt puis au clavier.
+            carte = page.locator("[data-brique=retournable] .carte")
+            bouton = page.locator("[data-brique=retournable] button.retourner")
+            duree = carte.evaluate("(c) => getComputedStyle(c).transitionDuration")
+            verifier("retourner : " + ("la face change d'un coup (aucune transition)" if sans else "un demi-tour de 400 ms"), duree == ("0s" if sans else "0.4s"), duree)
+            carte.scroll_into_view_if_needed()
+            carte.tap(position={"x": 60, "y": 200})
+            page.wait_for_timeout(60)
+            verifier("retourner, au doigt : " + ("le verso est là aussitôt, sans mouvement" if sans else "la brique tourne"),
+                     face_vue("retournable") == "verso" and (en_mouvement() == 0 if sans else en_mouvement() >= 1), en_mouvement())
+            page.wait_for_timeout(600)
+            verifier("retourner : le demi-tour fini, on lit la règle et plus rien ne bouge", en_mouvement() == 0
+                     and "Une fonction est une machine" in mesurer("retournable")["texte"] and carte.evaluate("(c) => getComputedStyle(c).transform") != "none")
+            bouton.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(600)
+            verifier("retourner, au clavier (le bouton, touche Entrée) : le recto revient", face_vue("retournable") == "recto" and "FOURNIT" in mesurer("retournable")["texte"].upper()
+                     and bouton.inner_text().strip().endswith("Retourner la brique"))
+            verifier("une brique qui n'est pas retournable ne se retourne pas au toucher", (page.locator("[data-brique=grande-recto] .carte").tap(position={"x": 60, "y": 200}), page.wait_for_timeout(500), face_vue("grande-recto"))[2] == "recto")
+
+            # --- 2. GLISSER PAR LES TENONS : 300 ms, par le bord touché.
+            glisse = page.locator("[data-brique=glisser] .brique-qui-glisse")
+            def courante():
+                return glisse.get_attribute("data-brique-courante")
+            glisse.scroll_into_view_if_needed()
+            verifier("glisser : on part de boite1, ses noms de tenons sont de vrais boutons", courante() == "image-antecedent"
+                     and glisse.locator(".tranche.haut button.nom").count() == 1 and glisse.locator(".tranche.bas button.nom").count() == 1
+                     and page.locator("[data-brique=grande-recto] button.nom").count() == 0)
+            # Personne ne réclame encore « Image et antécédent » : son tenon du haut ne mène nulle part.
+            glisse.locator(".tranche.haut button.nom").tap()
+            page.wait_for_timeout(500)
+            verifier("un tenon qui ne mène nulle part le dit, sans rien bouger", courante() == "image-antecedent" and en_mouvement() == 0
+                     and "Aucune brique ne réclame encore celle-ci" in glisse.locator(".message").inner_text() and glisse.locator("button.revenir").is_disabled())
+            glisse.locator(".tranche.bas button.nom").first.tap()
+            page.wait_for_timeout(60)
+            if sans:
+                verifier("glisser vers le bas, au doigt : la brique réclamée est là aussitôt, sans mouvement", courante() == "notion-fonction"
+                         and glisse.get_attribute("data-glisse") == "" and glisse.locator(".couche.dessus").count() == 0 and en_mouvement() == 0)
+            else:
+                verifier("glisser vers le bas, au doigt : la brique réclamée entre par le bas", glisse.get_attribute("data-glisse") == "bas"
+                         and glisse.locator(".couche.dessus.entre-par-le-bas").count() == 1 and en_mouvement() >= 1
+                         and glisse.locator(".couche.dessus").evaluate("(c) => getComputedStyle(c).animationDuration") == "0.3s")
+            page.wait_for_timeout(600)
+            verifier("glisser : arrivée sur « Une fonction », grise (elle n'a pas encore sa brique), et plus rien ne bouge", courante() == "notion-fonction" and en_mouvement() == 0
+                     and glisse.get_attribute("data-glisse") == "" and glisse.locator(".brique.talon").count() == 1
+                     and "Tu regardes « Une fonction »." in glisse.locator(".message").inner_text())
+            photo("glisser", "glisser-une-fonction")
+            # Au clavier, par le tenon du HAUT : la brique qui réclame « Une fonction » entre par le haut.
+            haut = glisse.locator(".tranche.haut button.nom")
+            haut.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(60)
+            if not sans:
+                verifier("glisser vers le haut, au clavier : la brique entre par le haut", glisse.get_attribute("data-glisse") == "haut" and glisse.locator(".couche.dessus.entre-par-le-haut").count() == 1)
+            page.wait_for_timeout(600)
+            # Quatre briques réclament « Une fonction » ; la première de la lignée qui a une carte est
+            # « La courbe d'une fonction », la carte boite2 (de l'ancien moule, rendue ici en brique).
+            verifier("glisser vers le haut : « Le portrait de la machine », la première brique qui réclame « Une fonction »", courante() == "courbe-d-une-fonction" and en_mouvement() == 0
+                     and "Le portrait de la machine" in glisse.locator(".face.recto").inner_text() and glisse.locator(".brique.talon").count() == 0)
+            revenir = glisse.locator("button.revenir")
+            revenir.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(700)
+            verifier("« Revenir », au clavier, ramène à la brique d'avant", courante() == "notion-fonction")
+            # Jusqu'au bout : la brique grise réclame « La proportionnalité », qui a une vraie carte de l'ancien moule.
+            glisse.locator(".tranche.bas button.nom").first.tap()
+            page.wait_for_timeout(700)
+            verifier("plus bas encore : une carte du collège, rendue en brique", courante() == "proportionnalite" and glisse.locator(".brique.talon").count() == 0
+                     and glisse.locator(".face.recto .dessin svg > *").count() > 2)
+            m_glisse = glisse.locator(".brique").first.evaluate(MESURER)
+            verifier("cette brique-là ne déborde pas non plus, et se lit", m_glisse["debordeMilieu"] <= 1 and m_glisse["horsCarte"] <= 1 and m_glisse["faibles"] == []
+                     and all(not t["coupe"] for t in m_glisse["tenons"]), (m_glisse["faibles"][:3], [t["texte"] for t in m_glisse["tenons"]]))
+            photo("glisser", "glisser-proportionnalite")
+
+            # --- 3. EMBOÎTER : la brique gagnée descend, et le téléphone vibre une fois au contact.
+            emb = page.locator("[data-brique=emboiter] .emboitement")
+            gagner, recommencer, compte = page.locator("[data-geste=gagner]"), page.locator("[data-geste=recommencer]"), page.locator("p.compte")
+            def ecart():   # l'écart, en points, entre le tenon du dessous et le creux du dessus
+                return emb.evaluate("""(e) => {
+                  const c = (sel) => { const r = e.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+                  const [tx, ty] = c('.dessous .tranche.haut .tenon .sommet'), [cx, cy] = c('.dessus .face.recto .tranche.bas .tenon .sommet');
+                  return [Math.abs(tx - cx), Math.abs(ty - cy)];
+                }""")
+            gagner.scroll_into_view_if_needed()
+            avant = ecart()
+            verifier("emboîter : avant, la brique du dessus est levée, son creux à l'aplomb du tenon", emb.get_attribute("data-posee") == "non" and avant[0] < 1.5 and avant[1] > 30, [round(v, 1) for v in avant])
+            photo("emboiter", "emboiter-levee")
+            gagner.tap()
+            page.wait_for_timeout(60)
+            if sans:
+                verifier("emboîter, sans animation : posée d'un coup, sans mouvement et SANS VIBRATION", emb.get_attribute("data-posee") == "oui" and en_mouvement() == 0
+                         and compte.get_attribute("data-contacts") == "1" and compte.get_attribute("data-vibrations") == "0" and vibrations() == [])
+            else:
+                verifier("emboîter, au doigt : la brique descend, et le téléphone ne vibre pas avant le contact", emb.get_attribute("data-posee") == "oui" and en_mouvement() >= 1 and vibrations() == [])
+            page.wait_for_timeout(800)
+            pose = ecart()
+            verifier("emboîter : le creux coiffe le tenon du dessous (à 2 points près)", pose[0] < 1.5 and pose[1] < 2, [round(v, 1) for v in pose])
+            verifier("la tranche du bas de la brique posée laisse voir le tenon", emb.locator(".dessus .tranche.bas").evaluate("(t) => getComputedStyle(t).backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent"))
+            if not sans:
+                verifier("au contact : UNE vibration, celle du choc de l'atelier (25 ms)", vibrations() == [25] and compte.get_attribute("data-contacts") == "1" and compte.get_attribute("data-vibrations") == "1", vibrations())
+            page.wait_for_timeout(1200)
+            verifier("ensuite, plus rien : ni mouvement, ni autre vibration", en_mouvement() == 0 and vibrations() == ([] if sans else [25]))
+            photo("emboiter", "emboiter-posee")
+            recommencer.tap()
+            page.wait_for_timeout(700)
+            verifier("« Recommencer » relève la brique, sans vibrer", emb.get_attribute("data-posee") == "non" and vibrations() == ([] if sans else [25]))
+            gagner.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(900)
+            verifier("emboîter, au clavier : " + ("posée, toujours sans vibration" if sans else "une seconde descente, une seconde vibration, pas plus"),
+                     emb.get_attribute("data-posee") == "oui" and compte.get_attribute("data-contacts") == "2" and vibrations() == ([] if sans else [25, 25]), vibrations())
+
             # ---------------------------------------------------------- la planche à imprimer
             print("7. LA PLANCHE : A6, QUATRE PAR A4, LES VERSOS EN MIROIR")
             page.goto(BASE + "#ocean-cartes")
@@ -203,7 +372,7 @@ try:
             verifier("au recto, boite1 est en haut à gauche ; au verso, en haut à droite", cases[0][1] == ["boite1", "", "", ""] and cases[1][1] == ["", "boite1", "", ""], cases)
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
             verifier("la case des versos montre bien le verso", "Une fonction est une machine" in feuilles.nth(1).inner_text()
-                     and feuilles.nth(1).locator(".bande").count() == 0 and feuilles.first.locator(".bande").count() == 2)
+                     and feuilles.nth(1).locator(".face.verso:not([inert])").count() == 1 and feuilles.first.locator(".face.recto:not([inert])").count() == 1)
             dans_l_ile = page.locator("li[data-etape=boite1] .paire")
             dans_l_ile.scroll_into_view_if_needed()
             page.wait_for_timeout(800)
@@ -213,6 +382,47 @@ try:
             feuilles.first.scroll_into_view_if_needed()
             feuilles.first.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-feuille-rectos.png")
             feuilles.nth(1).screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-feuille-versos.png")
+
+            # ---------------------------------------------------------- la brique dans le jeu
+            print("8. DANS LE JEU : L'ALBUM DE « LA BOÎTE NOIRE »")
+            # Une carte « moule: brique » s'affiche en brique partout où l'ancienne carte s'affichait
+            # (CarteDuJeu.svelte). Les autres cartes ne changent pas.
+            def ouvrir_l_ile(traversees):
+                page.goto(BASE)
+                page.evaluate("([cle, valeur]) => { window.localStorage.clear(); if (valeur) window.localStorage.setItem(cle, valeur); }",
+                              ["jeu-physique:parcours:v1", json.dumps({"traverses": traversees, "dernier": traversees[-1]}) if traversees else None])
+                page.goto(BASE + "#ocean-ile-boite")
+                page.reload()
+                page.wait_for_selector("button.case[data-etape=boite1]", timeout=30000 if DEV else 10000)
+                page.wait_for_timeout(1500)
+            tuile1, tuile2 = page.locator("button.case[data-etape=boite1]"), page.locator("button.case[data-etape=boite2]")
+            ouvrir_l_ile([])
+            verifier("pas encore gagnée : boite1 se montre en brique « à gagner » (entière, étoiles vides) ; boite2 garde son dos",
+                     tuile1.locator(".brique").count() == 1 and tuile1.locator(".etoiles").inner_text().strip() == "☆☆☆" and "La machine à nombres" in tuile1.locator(".face.recto").inner_text()
+                     and tuile2.locator(".brique").count() == 0 and tuile2.locator(".carte-de-l-ocean .dos").count() == 1)
+            ouvrir_l_ile(["boite1", "boite2"])
+            verifier("gagnées : boite1 en brique, étoiles pleines ; boite2 à l'ancien moule", tuile1.locator(".brique").count() == 1 and tuile1.locator(".etoiles").inner_text().strip() == "★★★"
+                     and tuile2.locator(".carte-de-l-ocean .recto").count() == 1 and tuile2.locator(".brique").count() == 0)
+            petite = tuile1.locator(".brique").evaluate(MESURER)
+            verifier("la petite brique de l'album ne déborde pas", petite["debordeMilieu"] <= 1 and petite["horsCarte"] <= 1 and all(not t["coupe"] for t in petite["tenons"]), petite["horsCarte"])
+            tuile1.scroll_into_view_if_needed()
+            tuile1.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-tuile.png")
+            tuile1.click()
+            page.wait_for_selector("dialog.couche[open] .brique", timeout=5000)
+            page.wait_for_timeout(800)
+            grand = page.locator("dialog.couche .brique")
+            verifier("ouverte en grand : la brique, retournable par son bouton", grand.locator("button.retourner").count() == 1 and grand.locator(".face.recto:not([inert])").count() == 1)
+            grand.locator("button.retourner").click()
+            page.wait_for_timeout(700)
+            en_grand = grand.evaluate(MESURER)
+            verifier("retournée dans l'album : la règle, l'adresse, rien ne déborde, tout se lit", en_grand["face"] == "verso" and "Dans un tableur" in en_grand["texte"]
+                     and en_grand["debordeDos"] <= 1 and en_grand["faibles"] == [], en_grand["faibles"][:3])
+            page.locator("dialog.couche").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-en-grand.png")
+            page.locator("dialog.couche button.fermer").click()
+            page.wait_for_timeout(400)
+            tuile2.click()
+            page.wait_for_selector("dialog.couche[open] .carte-de-l-ocean", timeout=5000)
+            verifier("boite2, ouverte en grand, est toujours l'ancienne carte", page.locator("dialog.couche .brique").count() == 0 and page.locator("dialog.couche .carte-de-l-ocean button.retourner").count() == 1)
             contexte.close()
         nav.close()
 finally:
