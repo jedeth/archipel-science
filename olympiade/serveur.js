@@ -29,6 +29,7 @@ import { VERSION_PROGRESSION } from './client/js/migration.js';
 import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
+import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
 import { verifierLaCopie } from './outils/copie-du-jeu.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
@@ -769,11 +770,14 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       // objet, vide sinon. Le serveur n'en lit pas le contenu.
       const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
       const remiseANeuf = neuveDepuis(p); // lue avant que p soit remplacé ; '' s'il n'y en a pas eu
+      const enTete = p.enTeteDesCartes;   // lu avant que p soit remplacé
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
         physique: {}, routage_en_cours: null, validees,
       };
+      // L'en-tête des cartes est un réglage du parent, pas une tentative : il reste.
+      if (typeof enTete === 'string') p.enTeteDesCartes = enTete;
       // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
       // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
       // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
@@ -795,6 +799,34 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     p.effacements = tout === true ? { tout: date } : toutEfface ? { tout: toutEfface, ...marqueDeLaCompetence } : marqueDeLaCompetence;
     ecrireAtomique(chemin, JSON.stringify(p, null, 2));
     res.json({ ok: true, modifieLe: date });
+  });
+
+  /**
+   * L'en-tête des cartes du jeu (16/12/2026, PROCHAINE-TRANCHE.md de 20 h 15, réponse 5) : ce
+   * que le parent veut lire en tête des briques de cet enfant, « classe », « cycle », « les-deux »
+   * ou « rien » (commun/en-tete-des-cartes.js). Rangé dans la progression, clé
+   * `enTeteDesCartes` : le jeu la lit avec le reste (api/progression). Comme la réinitialisation,
+   * `modifieLe` est daté maintenant, strictement après l'ancien, pour que l'appareil de l'enfant
+   * reprenne la version du serveur à son prochain enregistrement (un 409 : il la reprend, avec ce
+   * réglage, et y réunit ses réponses). Le serveur n'écrit que cette clé et `modifieLe`.
+   * Un enfant qui n'a jamais joué n'a pas de progression : le réglage attend sa première partie
+   * (409), plutôt que d'écrire un fichier qui n'aurait pas la forme d'une progression.
+   */
+  app.post('/api/parent/en-tete/:eleve', (req, res) => {
+    const valeur = req.body?.enTeteDesCartes;
+    if (!estUnEnTeteDesCartes(valeur)) return res.status(400).json({ erreur: 'Réglage inconnu.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.status(409).json({ erreur: 'L’enfant doit d’abord avoir joué une fois.' });
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return res.status(500).json({ erreur: 'Progression illisible.' });
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : '';
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    p.enTeteDesCartes = valeur;
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, enTeteDesCartes: valeur, modifieLe: date });
   });
 
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).

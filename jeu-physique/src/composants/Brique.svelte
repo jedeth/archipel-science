@@ -72,6 +72,7 @@
   import "../polices/polices-brique.css";
   import Formule from "./Formule.svelte";
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
+  import { hote } from "../lib/hote.svelte.js";
   import {
     ENCRE, PAPIER, GRIS_DU_TALON, ETOILES_AU_PLUS, LONGUEURS, RELIEF,
     briqueDeLaCarte, couper, meler, lisibleSur, encreSur, placeDuTenon,
@@ -94,7 +95,9 @@
   let estUnTalon = $derived(etat === "talon");
   let enSilhouette = $derived(etat === "silhouette");
   let petite = $derived(taille === "petite");
-  let brique = $derived(carte ? briqueDeLaCarte(carte) : null);
+  // L'en-tête des cartes : ce que le parent a réglé chez l'hôte (la classe, par défaut).
+  let enTete = $derived(hote.lecture?.enTeteDesCartes ?? "classe");
+  let brique = $derived(carte ? briqueDeLaCarte(carte, enTete) : null);
   let ile = $derived(ILE[carte?.ile ?? cleDeLIle] ?? null);
   let forme = $derived(carte ? formeDeLaCarte(carte) : null);
 
@@ -259,7 +262,7 @@
           <div class="entete">
             <span class="ile">{ile?.nom ?? "Sur la carte"}</span>
             {#if brique && !enSilhouette}
-              <span class="niveau">{brique.niveau}</span>
+              {#if brique.niveau}<span class="niveau">{brique.niveau}</span>{/if}
               <!-- Les étoiles disent le niveau. Pleines : la brique est gagnée ; vides : à gagner. -->
               <span class="etoiles">{#each { length: ETOILES_AU_PLUS } as _, i}<span class:eteinte={i >= etoiles}>{etat === "gagnee" && i < etoiles ? "★" : "☆"}</span>{/each}</span>
             {/if}

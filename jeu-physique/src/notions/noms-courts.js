@@ -1,0 +1,33 @@
+/*
+  LES NOMS COURTS DES NOTIONS
+  ===========================
+  (16 décembre 2026, PROCHAINE-TRANCHE.md de 20 h 15, § 2.2, tranche M4b.) Un tenon de brique
+  écrit le nom d'une notion coupé à son premier « : ». Quand ce nom dépasse 32 signes, il ne
+  tient plus sur le tenon (« Taux d'évolution, coefficient multiplicateur, évolution
+  réciproque ») : on lui donne ici un nom court, que le tenon écrit à sa place.
+
+  Une table à part, comme sortes.js, pour ne pas toucher aux lignes des notions. Elle entre dans
+  chaque notion par la clé facultative `court` (notions.js) ; nomCourt (brique.js) la prend
+  d'abord. Clé de notion → nom court, 32 signes au plus (le contrôle de notions.js le vérifie).
+  On ajoute, on ne renomme pas une clé.
+
+  Dans M4b : les notions écrites sur un tenon des lots 1, 2, 3 et 5 du lycée. Les autres
+  attendent leur nom court ; brique.test.js en tient la liste.
+*/
+export const NOMS_COURTS = {
+  // Lot 1 : La boîte noire
+  "fonction-cube-racine": "Les fonctions cube et racine",
+  "modeliser-par-une-fonction": "Modéliser par une fonction",
+  // Lot 3 : sous zéro, la même recette
+  "oppose-distance-zero": "L'opposé et la distance à zéro",
+  "taux-d-evolution": "Taux d'évolution",
+  // Lot 2 : le tambour, le rayon
+  "duree": "Mesurer une durée",
+  "cosinus-sinus-triangle": "Cosinus, sinus, tangente",
+  "reflexion-totale": "La réflexion totale",
+  "lentille-convergente": "La lentille convergente",
+  // Lot 5 : le trésor
+  "colinearite": "La colinéarité",
+  "coordonnees-vecteur": "Les coordonnées d'un vecteur",
+  "equation-cartesienne-droite": "L'équation d'une droite",
+};

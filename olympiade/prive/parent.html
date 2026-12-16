@@ -75,6 +75,13 @@
       <p id="jeu-cartes"></p>
       <!-- La révision (REVISION.md, tranche A3) : deux nombres, rien de plus. -->
       <p id="jeu-revisions"></p>
+      <!-- L'en-tête des cartes (tranche M4b, 16/12/2026) : ce que cet enfant lit en tête de ses
+           briques. Rangé dans sa progression par le serveur ; le jeu le lit à sa prochaine ouverture. -->
+      <form id="formulaire-en-tete" class="formulaire">
+        <label>En tête des cartes <select id="choix-en-tete"></select></label>
+        <p id="exemple-en-tete" class="note"></p>
+        <p id="etat-en-tete" class="note" role="status"></p>
+      </form>
       <p id="jeu-inconnus" class="note" hidden></p>
       <p id="jeu-depot"></p>
       <p id="jeu-effacement" hidden></p>
