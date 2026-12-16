@@ -1020,3 +1020,32 @@ test('le journal du jeu : un journal plein ne grossit plus, et le parent le voit
   assert.equal((await r.json()).plein, true);
   fs.rmSync(chemin, { force: true });
 });
+
+// L'en-tête des cartes du jeu (tranche M4b, 16/12/2026, PROCHAINE-TRANCHE.md réponse 5) : le parent
+// le règle, le serveur le range dans la progression et la date ; la remise à neuf le garde.
+test('en-tête des cartes : quatre valeurs, rangé dans la progression et daté ; refusé à un élève et avant la première partie ; gardé par « tout réinitialiser »', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  const poster = (corps, cookie = parent) => fetch(`${base}/api/parent/en-tete/eleve2`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  // Pas encore de progression : le réglage attend la première partie, et aucun fichier n'est écrit.
+  fs.rmSync(chemin, { force: true });
+  assert.equal((await poster({ enTeteDesCartes: 'cycle' })).status, 409);
+  assert.equal(fs.existsSync(chemin), false);
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  for (const abime of [{}, { enTeteDesCartes: 'tout' }, { enTeteDesCartes: 3 }]) assert.equal((await poster(abime)).status, 400, JSON.stringify(abime));
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  assert.equal((await poster({ enTeteDesCartes: 'rien' }, eleve)).status, 403, 'un élève ne règle pas');
+  const r = await poster({ enTeteDesCartes: 'les-deux' });
+  assert.equal(r.status, 200);
+  const { modifieLe, enTeteDesCartes, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  const { modifieLe: ancien, ...avant } = progressionDemo();
+  assert.equal(enTeteDesCartes, 'les-deux');
+  assert.ok(modifieLe > ancien, 'daté après l’ancienne version : l’appareil de l’enfant reprendra celle-ci');
+  assert.deepEqual(apres, avant, 'rien d’autre n’est touché');
+  // La progression lue par le parent (et par le jeu, par api/progression) le porte.
+  assert.equal((await (await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: parent } })).json()).enTeteDesCartes, 'les-deux');
+  // « Tout réinitialiser » efface les tentatives, pas ce réglage.
+  const remise = await fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify({ tout: true, confirme: true }) });
+  assert.equal(remise.status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).enTeteDesCartes, 'les-deux');
+});

@@ -156,6 +156,14 @@ export function lireLaCreature(valeur) {
   return { stade, nom };
 }
 
+// L'EN-TÊTE DES CARTES (16/12/2026, PROCHAINE-TRANCHE.md de 20 h 15, réponse 5, tranche M4b) :
+// ce que le parent a choisi d'écrire en tête des briques de son enfant, rangé par l'appli dans la
+// progression, clé « enTeteDesCartes ». Une valeur inconnue, ou pas de valeur : « classe ».
+// Les quatre valeurs sont écrites une fois, dans commun/en-tete-des-cartes.js.
+import { EN_TETES_DES_CARTES as REGLAGES, lireLEnTeteDesCartes } from "../../../commun/en-tete-des-cartes.js";
+export const EN_TETES_DES_CARTES = REGLAGES.map((e) => e.valeur);
+export const lireLEnTete = lireLEnTeteDesCartes;
+
 /**
   Lit la réponse de l'hôte, avec méfiance.
   Reçoit : ce que l'hôte a répondu, déjà déplié du JSON (n'importe quoi).
@@ -164,7 +172,8 @@ export function lireLaCreature(valeur) {
               comptes  : pour chaque compétence qui a des réponses, combien de justes
                          parmi les dernières : { DOUBLE: { justes: 3, sur: 4 } } ;
               creature : le dragon du joueur, { stade: 2, nom: "Braise" } (voir
-                         lireLaCreature). Sans dragon dans la réponse : un œuf sans nom.
+                         lireLaCreature). Sans dragon dans la réponse : un œuf sans nom ;
+              enTeteDesCartes : "classe", "cycle", "les-deux" ou "rien" (lireLEnTete).
             Renvoie null si la réponse n'est pas un objet : elle est abîmée.
   Un objet vide est une vraie réponse : celle d'un compte tout neuf.
 */
@@ -193,7 +202,7 @@ export function lireLaReponse(corps) {
       comptes.push([nom, { justes, sur: dernieres.length }]);
     }
   }
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature), enTeteDesCartes: lireLEnTete(corps.enTeteDesCartes) };
 }
 
 /**
@@ -233,7 +242,7 @@ export function derniereLecture(stockage) {
     Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
     compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
   ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes) };
 }
 
 /**

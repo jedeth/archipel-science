@@ -40,6 +40,25 @@ BASE = ADRESSE_DE_DEVELOPPEMENT if DEV else ADRESSE
 # Les seize cartes de la tranche M4a (PROCHAINE-TRANCHE.md du 16/12, 19 h 30) : les lots 1 et 3 du lycée.
 M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
        "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"]
+# Les neuf de la tranche M4b (PROCHAINE-TRANCHE.md du 16/12, 20 h 15) : le lot 2, la physique du lycée.
+M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9", "rayon10", "rayon11", "rayon14"]
+
+# M4b, la rangée repliée : pour chaque tranche d'un album, son titre est-il coupé (débordant, ou
+# caché), à quel corps, et quel est le plus faible contraste de ses écritures (titre, étoiles,
+# distance) sur le fond qu'elles ont vraiment (le premier fond non transparent en remontant).
+CONTROLER_LES_TRANCHES = """(liste) => {
+  const rvb = (c) => (c.match(/[\\d.]+/g) || []).slice(0, 4).map(Number);
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const fond = (e) => { for (let x = e; x; x = x.parentElement) { const c = rvb(getComputedStyle(x).backgroundColor); if (c.length >= 3 && (c.length < 4 || c[3] > 0.5)) return c; } return [255, 255, 255]; };
+  const contraste = (e) => { const a = lum(rvb(getComputedStyle(e).color)), b = lum(fond(e)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  return liste.map((t) => {
+    const titre = t.querySelector('.titre');
+    const ecrits = [...t.querySelectorAll('.titre, .etoiles, .distance')];
+    return { texte: titre.textContent, corps: parseFloat(getComputedStyle(titre).fontSize),
+      coupe: titre.scrollWidth > titre.clientWidth + 1 || titre.scrollHeight > titre.clientHeight + 1 || getComputedStyle(titre).textOverflow === 'ellipsis',
+      contraste: Math.min(...ecrits.map(contraste)) };
+  });
+}"""
 
 rates = []
 def verifier(quoi, vrai, detail=""):
@@ -394,9 +413,10 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            # Seize briques depuis M4a : quatre feuilles de rectos, chacune suivie de sa feuille de versos.
-            verifier("seize briques : quatre feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 4 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A), [c[0] for c in cases])
+            # Vingt-cinq briques depuis M4b : sept feuilles de rectos, chacune suivie de sa feuille de versos
+            # (la dernière n'a qu'une brique). Seules les briques sortent : jamais une ancienne carte.
+            verifier("vingt-cinq briques : sept feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 7 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -431,16 +451,56 @@ try:
             tuile1, tuile2 = page.locator("button.case[data-etape=boite1]").first, page.locator("button.case[data-etape=boite2]").first
             ouvrir_l_ile([])
             # Depuis M4a, La boîte noire est la première île entièrement en briques : plus de grille, des rangées.
-            rangees_reelles = page.locator(".rangees .rangee").evaluate_all("(liste) => liste.map((r) => ({ tete: r.dataset.rangee, manque: Number(r.dataset.manque), talon: r.querySelector('[data-talon]')?.dataset.talon ?? null }))")
+            rangees_reelles = page.locator(".rangees .rangee").evaluate_all("(liste) => liste.map((r) => ({ tete: r.dataset.rangee, manque: Number(r.dataset.manque), talon: r.querySelector('[data-talon]')?.dataset.talon ?? null, depliee: r.dataset.depliee ?? null, tranches: r.querySelectorAll('.tranche-posee').length }))")
             verifier("La boîte noire, toute en briques : plus de grille, sept rangées par lignée", page.locator("ul.cartes li").count() == 0 and len(rangees_reelles) == 7, rangees_reelles)
-            verifier("rien de gagné : toutes ses briques entières, étoiles vides (ni dos, ni silhouette : toutes ses étapes se jouent)",
+            # M4b, la rangée repliée : la tête entière, ses ancêtres en tranches ; aucune rangée dépliée à l'ouverture.
+            verifier("M4b : chaque rangée est repliée, sa tête entière, ses ancêtres en tranches",
+                     page.locator(".rangees .rangee > .pose:not(.talon-de-bout) .brique").count() == 7 and all(r["depliee"] in (None, "false") for r in rangees_reelles)
+                     and all((r["tranches"] > 0) == (r["depliee"] == "false") for r in rangees_reelles) and sum(r["tranches"] for r in rangees_reelles) > 0, rangees_reelles)
+            verifier("rien de gagné : têtes entières, étoiles vides (ni dos, ni silhouette : toutes ses étapes se jouent)",
                      page.locator(".rangees .carte-de-l-ocean").count() == 0 and page.locator(".rangees .brique.silhouette").count() == 0
                      and all(e.strip() == "☆☆☆" for e in page.locator(".rangees .etoiles").all_inner_texts()))
-            verifier("le talon en bout de rangée : seulement là où il manque au plus deux briques",
-                     all(r["talon"] is None for r in rangees_reelles if r["manque"] > 2) and any(r["talon"] for r in rangees_reelles), rangees_reelles)
+            verifier("le talon en bout de rangée : seulement là où il manque au plus deux briques, en tranche grise",
+                     all(r["talon"] is None for r in rangees_reelles if r["manque"] > 2) and any(r["talon"] for r in rangees_reelles)
+                     and page.locator(".rangees [data-talon] .tranche-de-brique.talon").count() == sum(1 for r in rangees_reelles if r["talon"]), rangees_reelles)
+            if nom_de_l_ecran == "telephone":
+                hauteur = page.evaluate("document.documentElement.scrollHeight")
+                verifier("M4b : repliée, La boîte noire tient en moins de quatre écrans de téléphone (moins de 3 400 px)", hauteur < 3400, hauteur)
+            # Les tranches : aucun titre coupé (plus petit s'il faut, jamais « … » ni caché), 10 px au moins,
+            # et le contraste de 4,5 pour 1 pour le titre et les étoiles.
+            tranches = page.locator(".rangees .tranche-de-brique").evaluate_all(CONTROLER_LES_TRANCHES)
+            verifier("M4b : dans les tranches, aucun titre coupé, 10 px au moins", all(not t["coupe"] and t["corps"] >= 9.9 for t in tranches), [t for t in tranches if t["coupe"] or t["corps"] < 9.9][:3])
+            verifier("M4b : les tranches se lisent, 4,5 pour 1", all(t["contraste"] >= 4.5 for t in tranches), [t for t in tranches if t["contraste"] < 4.5][:3])
             page.locator(".rangees").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-boite.png")
+            # Déplier au doigt : les tranches deviennent des briques ; une seule rangée dépliée à la fois.
+            premiere, seconde = [r["tete"] for r in rangees_reelles if r["depliee"] == "false"][:2]
+            page.locator(f".rangee[data-rangee={premiere}] .tranches").tap()
+            page.wait_for_timeout(700)
+            ouverte = page.locator(f".rangee[data-rangee={premiere}]")
+            verifier("M4b : toucher les tranches déplie la rangée, ses briques entières, emboîtées", ouverte.get_attribute("data-depliee") == "true"
+                     and ouverte.locator(".tranche-posee").count() == 0 and ouverte.locator(".dessous .pose .brique").count() >= 1
+                     and ouverte.locator(".plier").get_attribute("aria-expanded") == "true")
+            if nom_de_l_ecran == "telephone":
+                ouverte.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-boite-deplie.png")
+            page.locator(f".rangee[data-rangee={seconde}] > .pose:not(.talon-de-bout) > .case").first.tap()
+            page.wait_for_timeout(700)
+            verifier("M4b : toucher la tête d'une autre rangée la déplie, et replie la première (une seule à la fois)",
+                     page.locator(f".rangee[data-rangee={seconde}]").get_attribute("data-depliee") == "true" and ouverte.get_attribute("data-depliee") == "false"
+                     and page.locator(".rangee[data-depliee=true]").count() == 1 and page.locator("dialog.couche[open]").count() == 0)
+            # Au clavier : le bouton de la rangée (le titre de sa tête) replie, puis déplie.
+            bouton = page.locator(f".rangee[data-rangee={seconde}] .plier")
+            bouton.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(700)
+            replie_au_clavier = page.locator(f".rangee[data-rangee={seconde}]").get_attribute("data-depliee") == "false" and bouton.get_attribute("aria-expanded") == "false"
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(700)
+            verifier("M4b : au clavier, le bouton de la rangée la replie puis la déplie (aria-expanded le dit)", replie_au_clavier
+                     and page.locator(f".rangee[data-rangee={seconde}]").get_attribute("data-depliee") == "true" and bouton.get_attribute("aria-expanded") == "true"
+                     and "la rangée de « " in (bouton.get_attribute("aria-label") or ""))
             ouvrir_l_ile(["boite1", "boite2"])
-            verifier("gagnées : boite1 et boite2 entières, étoiles pleines", tuile1.locator(".etoiles").inner_text().strip() == "★★★" and tuile2.locator(".etoiles").inner_text().strip() == "★★★")
+            verifier("gagnées : boite1 entière, étoiles pleines ; boite2, en tranche, étoiles pleines", tuile1.locator(".etoiles").inner_text().strip() == "★★★"
+                     and page.locator(".tranche-posee[data-etape=boite2] .etoiles").first.inner_text().strip() == "★★★")
             petite = tuile1.locator(".brique").evaluate(MESURER)
             verifier("la petite brique de l'album ne déborde pas", petite["debordeMilieu"] <= 1 and petite["horsCarte"] <= 1 and all(not t["coupe"] for t in petite["tenons"]), petite["horsCarte"])
             tuile1.scroll_into_view_if_needed()
@@ -466,6 +526,20 @@ try:
             page.locator("dialog.couche button.fermer").click()
             page.wait_for_timeout(400)
 
+            # L'album du Tambour (M4b) : une île mêlée. Ses trois cartes du collège (tambour1, 6, 8) gardent leur grille ; les
+            # briques non gagnées montrent leur dos, et leurs tranches ne disent rien (« ? »).
+            page.goto(BASE + "#ocean-ile-tambour")
+            page.reload()
+            page.wait_for_selector(".rangees .rangee", timeout=30000 if DEV else 10000)
+            page.wait_for_timeout(1500)
+            verifier("M4b : Le tambour, mêlé : sa grille pour le collège, ses rangées pour les briques, dos et tranches muettes",
+                     page.locator("ul.cartes li").count() == 3 and page.locator(".rangees .rangee").count() >= 1
+                     and page.locator(".rangees .brique").count() == 0 and page.locator(".rangees .carte-de-l-ocean .dos").count() >= 1
+                     and page.locator(".rangees .tranche-posee .tranche-de-brique[data-etat=cachee]").count() == page.locator(".rangees .tranche-posee").count() > 0,
+                     (page.locator("ul.cartes li").count(), page.locator(".rangees .rangee").count()))
+            if nom_de_l_ecran == "telephone":
+                page.locator(".fiche, main").first.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-tambour.png")
+
             # ---------------------------------------------------------- l'album d'une île toute en briques (M3)
             print("9. L'ALBUM PAR RANGÉES : UNE ÎLE FICTIVE TOUTE EN BRIQUES" + (" SANS ANIMATION" if sans else ""))
             page.goto(BASE + "#brique-boite1")
@@ -474,7 +548,7 @@ try:
             album = page.locator("[data-brique=album]")
             compte_album = page.locator("[data-planche=album] p.compte")
             page.wait_for_timeout(1500)
-            rangees = album.locator(".rangee").evaluate_all("(liste) => liste.map((r) => ({ tete: r.dataset.rangee, manque: r.dataset.manque, talon: r.querySelector('[data-talon]')?.dataset.talon ?? null, briques: [...r.querySelectorAll('.pose[data-etape]')].map((p) => p.dataset.etape + ':' + p.dataset.etat) }))")
+            rangees = album.locator(".rangee").evaluate_all("(liste) => liste.map((r) => ({ tete: r.dataset.rangee, manque: r.dataset.manque, depliee: r.dataset.depliee ?? null, talon: r.querySelector('[data-talon]')?.dataset.talon ?? null, briques: [...r.querySelectorAll('.pose[data-etape], .tranche-posee[data-etape]')].map((p) => p.dataset.etape + ':' + p.dataset.etat) }))")
             par_tete = {r["tete"]: r for r in rangees}
             verifier("sept rangées, une par brique de tête, dans l'ordre des étapes", [r["tete"] for r in rangees] == ["image-antecedent", "resolution-graphique", "variations", "fonction-cube-racine", "parite-fonction", "tableau-de-signes", "modeliser-par-une-fonction"], [r["tete"] for r in rangees])
             verifier("la lignée du cube : boite6 gagnée sur boite5 gagnée sur boite2 gagnée", par_tete["fonction-cube-racine"]["briques"] == ["boite6:gagnee", "boite5:gagnee", "boite2:gagnee"], par_tete["fonction-cube-racine"])
@@ -485,7 +559,10 @@ try:
             verifier("le talon en bout de rangée : après boite7 (rangée finie) et boite8 (il en manque une), pas ailleurs",
                      par_tete["parite-fonction"]["talon"] == "fonctions-hyperboliques" and par_tete["tableau-de-signes"]["talon"] is not None
                      and all(r["talon"] is None for r in rangees if int(r["manque"]) > 2) and par_tete["image-antecedent"]["talon"] is None, [(r["tete"], r["manque"], r["talon"]) for r in rangees])
-            verifier("le talon dit à combien de briques on est", "c'est la prochaine" in album.locator("[data-talon=fonctions-hyperboliques]").inner_text())
+            verifier("le talon dit à combien de briques on est", "la prochaine" in album.locator("[data-talon=fonctions-hyperboliques]").inner_text())
+            verifier("M4b : la démonstration déplie deux rangées (la fraîche et une autre), les autres restent repliées",
+                     sum(1 for r in rangees if r["depliee"] == "true") == 2 and any(r["depliee"] == "false" for r in rangees) and par_tete["fonction-cube-racine"]["depliee"] == "true",
+                     [(r["tete"], r["depliee"]) for r in rangees])
             def ecart_dans_l_album():
                 return album.evaluate("""(a) => {
                   const c = (sel) => { const r = a.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -497,6 +574,7 @@ try:
                      and ecart_album[0] < 1.5 and ecart_album[1] < 2, [round(v, 1) for v in ecart_album])
             verifier("et le téléphone a vibré une fois au contact" if not sans else "sans animation : posée d'un coup, sans vibration",
                      compte_album.get_attribute("data-contacts") == "1" and compte_album.get_attribute("data-vibrations") == ("0" if sans else "1"))
+            verifier("M4b : après l'emboîtement, la rangée reste dépliée", album.locator(".rangee[data-rangee=fonction-cube-racine]").get_attribute("data-depliee") == "true")
             m_album = album.locator(".pose[data-etape=boite6] .brique").evaluate(MESURER)
             verifier("une brique de l'album, petite, ne déborde pas et se lit", m_album["debordeMilieu"] <= 1 and m_album["horsCarte"] <= 1 and m_album["faibles"] == [] and all(not t["coupe"] for t in m_album["tenons"]), (m_album["faibles"][:3], [t["texte"] for t in m_album["tenons"]]))
             album.locator(".rangee[data-rangee=fonction-cube-racine]").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-rangee.png")
@@ -536,7 +614,7 @@ finally:
         arreter_le_serveur(srv)
 
 # ---------------------------------------------------------- M4a : les seize briques, une par une
-print("=== M4a : LES SEIZE BRIQUES, UNE PAR UNE ===")
+print("=== M4a et M4b : LES VINGT-CINQ BRIQUES, UNE PAR UNE ===")
 srv = None if DEV else lancer_le_serveur()
 try:
     with sync_playwright() as p:
@@ -545,7 +623,7 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A:
+            for etape in M4A + M4B:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
                 page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)

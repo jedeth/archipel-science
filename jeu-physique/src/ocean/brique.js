@@ -59,17 +59,28 @@ const ETOILES_DU_NIVEAU = { P: 1, C: 2, L: 3, X: 3, U: 4 };
 const NOM_DU_NIVEAU = { P: "Primaire", C: "Collège", L: "Lycée", X: "Lycée", U: "Après le bac" };
 export const ETOILES_AU_PLUS = 4;
 
-// Les longueurs du moule, en signes (§ 3 et § 7).
-export const LONGUEURS = { resume: 160, adresse: 140, regle: 330, pastille: 280, pastilleEnPetit: 180 };
+// Les longueurs du moule, en signes (§ 3 et § 7). La règle : 330 pour une carte nouvelle ; une carte
+// écrite avant le moule peut aller jusqu'à 410 (« regleExistante », PROCHAINE-TRANCHE.md du 16/12,
+// 20 h 15, réponse 2) ; au-delà, elle se raccourcit.
+export const LONGUEURS = { resume: 160, adresse: 140, regle: 330, regleExistante: 410, pastille: 280, pastilleEnPetit: 180 };
 // Combien de tenons, au plus : ce que la brique réclame, ce qu'elle fournit.
 export const TENONS_AU_PLUS = { reclame: 3, fournit: 2 };
 
+// Au-delà de 32 signes, un nom ne tient plus sur un tenon : la notion reçoit un nom court
+// (src/notions/noms-courts.js, PROCHAINE-TRANCHE.md du 16/12 à 20 h 15, § 2.2).
+export const NOM_DU_TENON_AU_PLUS = 32;
+
 /**
- * Le nom court d'une notion : son nom coupé à son premier « : ».
- * Reçoit : le nom entier. Renvoie : le début, sans espace au bout.
+ * Le nom court d'une notion : son nom court (la clé « court ») s'il en a un, sinon son nom
+ * coupé à son premier « : ».
+ * Reçoit : la notion, ou son nom entier. Renvoie : le nom court, sans espace au bout.
  */
-export function nomCourt(nom) {
-  return String(nom).split(" : ")[0].split(":")[0].trim();
+export function nomCourt(notionOuNom) {
+  if (notionOuNom !== null && typeof notionOuNom === "object") {
+    if (typeof notionOuNom.court === "string" && notionOuNom.court.trim() !== "") return notionOuNom.court.trim();
+    return nomCourt(notionOuNom.nom);
+  }
+  return String(notionOuNom).split(" : ")[0].split(":")[0].trim();
 }
 
 /**
@@ -199,18 +210,26 @@ export function classeDeLaCarte(carte) {
 
 // Le niveau en mots : « Lycée · seconde ». La classe est celle de la carte (voir plus haut) ;
 // faute de parcours, celle du cycle de sa notion, comme avant le 16/12 au soir.
-function niveauEnMots(carte, notion) {
+// LE RÉGLAGE DU PARENT (réponse 5 du 16/12, 20 h 15) : « enTete » dit ce qu'on écrit après le
+// niveau. "classe" (par défaut) : « Lycée · seconde » ; "cycle" : le cycle de la notion,
+// « Lycée · cycle 4 » ; "les-deux" : « Lycée · seconde · cycle 4 » (une seule fois s'ils
+// disent la même chose) ; "rien" : rien, l'en-tête n'a plus que l'île et les étoiles.
+function niveauEnMots(carte, notion, enTete = "classe") {
+  if (enTete === "rien") return "";
   const lettre = String(carte.niveau ?? "")[0];
   const nom = NOM_DU_NIVEAU[lettre] ?? "";
   const cycle = CYCLES.find((c) => c.cle === notion?.cycle);
   // « Seconde » → « seconde » : au milieu d'une ligne, sans majuscule.
-  const classe = classeDeLaCarte(carte) ?? (cycle ? cycle.nom[0].toLowerCase() + cycle.nom.slice(1) : "");
-  return [nom, classe].filter((mot) => mot !== "").join(" · ");
+  const duCycle = cycle ? cycle.nom[0].toLowerCase() + cycle.nom.slice(1) : "";
+  const classe = classeDeLaCarte(carte) ?? duCycle;
+  const apres = enTete === "cycle" ? [duCycle] : enTete === "les-deux" ? [classe, duCycle] : [classe];
+  return [nom, ...new Set(apres)].filter((mot) => mot !== "").join(" · ");
 }
 
 /**
  * Tout ce qu'une brique porte, déduit d'une carte et de la carte des notions.
- * Reçoit : une carte de CARTES (src/ocean/cartes.js).
+ * Reçoit : une carte de CARTES (src/ocean/cartes.js) ; ce que le parent veut en tête des cartes
+ *          ("classe", par défaut, "cycle", "les-deux" ou "rien" : voir niveauEnMots).
  * Renvoie : {
  *   notion    : la notion principale de son étape, ou null ;
  *   nature    : { cle, nom, icone, couleur }, ou null si la notion n'est pas classée ;
@@ -227,7 +246,7 @@ function niveauEnMots(carte, notion) {
  *   adresse   : où elle sert aujourd'hui (le champ « adresse »), ou null.
  * }
  */
-export function briqueDeLaCarte(carte) {
+export function briqueDeLaCarte(carte, enTete = "classe") {
   const notion = notionPrincipale(carte.etape);
   const cleDeLaNature = notion ? natureDeLaNotion(notion.cle) : undefined;
   const nature = cleDeLaNature ? { cle: cleDeLaNature, ...NATURES_DE_LA_BRIQUE[cleDeLaNature] } : null;
@@ -235,13 +254,13 @@ export function briqueDeLaCarte(carte) {
   return {
     notion,
     nature,
-    fournit: notion ? [nomCourt(notion.nom)].slice(0, TENONS_AU_PLUS.fournit) : [],
-    reclame: notion ? notion.avant.filter((cle) => NOTIONS[cle]).slice(0, TENONS_AU_PLUS.reclame).map((cle) => ({ cle, nom: nomCourt(NOTIONS[cle].nom) })) : [],
+    fournit: notion ? [nomCourt(notion)].slice(0, TENONS_AU_PLUS.fournit) : [],
+    reclame: notion ? notion.avant.filter((cle) => NOTIONS[cle]).slice(0, TENONS_AU_PLUS.reclame).map((cle) => ({ cle, nom: nomCourt(NOTIONS[cle]) })) : [],
     lignee: notion ? avantTout(notion.cle).filter(aUneCarte) : [],
     filieres: notion ? filieresDeLaNotion(notion.cle).filter((cle) => FILIERES[cle]).map((cle) => ({ cle, nom: FILIERES[cle].nom })) : [],
     pont: pontDeLaCarte,
     etoiles: ETOILES_DU_NIVEAU[String(carte.niveau ?? "")[0]] ?? 1,
-    niveau: niveauEnMots(carte, notion),
+    niveau: niveauEnMots(carte, notion, enTete),
     date: dateDeLaPastille(carte.pastille),
     resume: carte.resume ?? carte.competence ?? "",
     adresse: carte.adresse ?? null,
@@ -252,7 +271,8 @@ export function briqueDeLaCarte(carte) {
  * Une brique pour un TALON : une notion des programmes qui n'a pas encore de carte.
  * Reçoit : la clé de la notion ; à combien de briques le joueur est d'elle (ou null).
  * Renvoie : de quoi dessiner sa silhouette grise, ou null si la clé est inconnue :
- *   { cle, titre, nature, fournit, reclame, phrase }.
+ *   { cle, titre, nature, fournit, reclame, phrase, aCombien } (aCombien : reçu tel quel, pour
+ *   la tranche de l'album replié, qui n'a pas la place de la phrase).
  * DEUX CAS. Un TALON DÉCLARÉ (talons.js) est une notion des programmes sans étape : ses
  * tenons du haut restent vides, personne n'a encore dit ce qu'elle fournit. Une notion que
  * des étapes touchent, mais qui n'est la notion principale d'aucune carte, fournit bien son
@@ -265,13 +285,14 @@ export function briqueDUnTalon(cle, aCombien = null) {
   const distance = aCombien === null ? "" : aCombien === 0 ? " ; c'est la prochaine" : ` ; tu es à ${aCombien} ${aCombien > 1 ? "briques" : "brique"} d'elle`;
   return {
     cle,
-    titre: nomCourt(notion.nom),
+    titre: nomCourt(notion),
     nature: cleDeLaNature ? { cle: cleDeLaNature, ...NATURES_DE_LA_BRIQUE[cleDeLaNature] } : null,
-    fournit: notion.talon ? [] : [nomCourt(notion.nom)],
-    reclame: notion.avant.filter((c) => NOTIONS[c]).slice(0, TENONS_AU_PLUS.reclame).map((c) => ({ cle: c, nom: nomCourt(NOTIONS[c].nom) })),
+    fournit: notion.talon ? [] : [nomCourt(notion)],
+    reclame: notion.avant.filter((c) => NOTIONS[c]).slice(0, TENONS_AU_PLUS.reclame).map((c) => ({ cle: c, nom: nomCourt(NOTIONS[c]) })),
     phrase: notion.talon
       ? `Cette brique existe sur la carte, mais personne ne l'a encore dessinée${distance}.`
       : `Cette notion est sur la carte, mais elle n'a pas encore de brique à elle${distance}.`,
+    aCombien,
   };
 }
 
@@ -441,6 +462,40 @@ export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null) {
   });
   rangees.sort((a, b) => a.briques[0].carte.numero - b.briques[0].carte.numero);
   return { grille: cartesDeLIle.filter((carte) => !estUneBrique(carte)), rangees };
+}
+
+// ---- La rangée repliée (PROCHAINE-TRANCHE.md du 16/12, 20 h 15, réponse 3, tranche M4b) ----
+/*
+  Dans l'album, une rangée est REPLIÉE par défaut : sa brique de tête entière, et dessous ses
+  ancêtres vus par la tranche (TrancheDeBrique.svelte). Toucher la tête ou une tranche la
+  DÉPLIE : les briques entières, emboîtées. UNE SEULE rangée dépliée à la fois. La rangée qui
+  reçoit une brique fraîchement gagnée arrive dépliée, pour que la brique s'y emboîte.
+  Une rangée d'une seule brique n'a rien à replier : elle n'est ni pliée ni dépliée.
+*/
+
+/** Vrai si une rangée a de quoi se replier : au moins une brique sous sa tête. */
+export function seReplie(rangee) {
+  return rangee.briques.length > 1;
+}
+
+/**
+ * Les rangées dépliées à l'ouverture de l'album.
+ * Reçoit : les rangées (rangeesDeLIle) ; l'étape que l'enfant vient de traverser, ou null.
+ * Renvoie : [la tête de la rangée où cette brique est en tête et a quelque chose dessous], ou [].
+ */
+export function rangeesDeplieesAuDepart(rangees, derniere = null) {
+  const fraiche = rangees.find((r) => seReplie(r) && r.briques[0].carte.etape === derniere);
+  return fraiche ? [fraiche.tete] : [];
+}
+
+/**
+ * Déplier ou replier une rangée.
+ * Reçoit : les têtes des rangées dépliées ; la tête de la rangée touchée.
+ * Renvoie : les nouvelles têtes dépliées : [] si elle l'était (on la replie), [tete] sinon
+ *           (une seule à la fois : les autres se replient).
+ */
+export function basculerLaRangee(depliees, tete) {
+  return depliees.includes(tete) ? [] : [tete];
 }
 
 // La vibration de l'emboîtement : celle du choc fort de l'atelier (Atelier.svelte), en millisecondes.

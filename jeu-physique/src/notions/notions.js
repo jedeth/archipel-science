@@ -34,6 +34,7 @@ import { ETAPES } from "./etapes.js";
 import { ETAPES_EN_BRUME } from "./etapes-en-brume.js";
 import { SORTES, SORTE_DE } from "./sortes.js";
 import { TALONS_MATHS, TALONS_PHYSIQUE, TALONS_CHIMIE } from "./talons.js";
+import { NOMS_COURTS } from "./noms-courts.js";
 
 // Les lignes des quatre fichiers, avec leur discipline ; puis celles des talons (talons.js),
 // avec un troisième élément, vrai : ce sont des talons.
@@ -53,12 +54,16 @@ const FICHIER_DE_LA_DISCIPLINE = { maths: "maths.js", physique: "physique.js", c
 /*
   Fabrique une notion à partir d'une ligne [clé, nom, domaine, cycle, avant].
   Reçoit : la discipline, la ligne, et vrai si la ligne vient de talons.js.
-  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant, sorte, talon }. La sorte
+  Renvoie : { cle, nom, discipline, domaine, cycle, anneau, avant, sorte, talon, court? }. La sorte
   (objet, operation, loi ou instrument) vient de la table à part sortes.js ; `talon` est vrai
-  pour une notion des programmes qui n'a pas encore d'étape (décisions du 11/12/2026).
+  pour une notion des programmes qui n'a pas encore d'étape (décisions du 11/12/2026). `court`,
+  facultatif, est le nom qu'écrit un tenon de brique quand le nom est trop long
+  (noms-courts.js, 16/12/2026) ; absent de la notion s'il n'y en a pas.
 */
 function fabriquer(discipline, [cle, nom, domaine, cycle, avant = []], talon = false) {
-  return { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant, sorte: SORTE_DE[cle], talon };
+  const notion = { cle, nom, discipline, domaine, cycle, anneau: ANNEAU_DU_CYCLE[cycle], avant, sorte: SORTE_DE[cle], talon };
+  if (NOMS_COURTS[cle] !== undefined) notion.court = NOMS_COURTS[cle];
+  return notion;
 }
 
 // Toutes les notions, dans l'ordre des fichiers (les talons à la fin), et par clé.
@@ -169,6 +174,12 @@ export function controler() {
     else if (!SORTES.includes(sorte)) defauts.push(`${n.cle} : sorte inconnue « ${sorte} »`);
   }
   for (const cle of Object.keys(SORTE_DE)) if (!NOTIONS[cle]) defauts.push(`sortes.js : clé inconnue « ${cle} »`);
+
+  // Les noms courts (noms-courts.js) : une notion connue, un nom de 32 signes au plus, non vide.
+  for (const [cle, court] of Object.entries(NOMS_COURTS)) {
+    if (!NOTIONS[cle]) defauts.push(`noms-courts.js : clé inconnue « ${cle} »`);
+    if (typeof court !== "string" || court.trim() === "" || [...court].length > 32) defauts.push(`noms-courts.js : ${cle} : nom court vide ou plus long que 32 signes`);
+  }
 
   // Pas de cycle dans les « avant » : on ne peut pas avoir à connaître A avant B et B avant A.
   const etat = {};   // clé → 1 en cours de visite, 2 visitée

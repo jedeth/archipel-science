@@ -18,7 +18,7 @@
   import RangeesDeBriques from "../composants/RangeesDeBriques.svelte";
   import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
   import { carteDeLEtape, cartesDeLIle } from "./ocean.js";
-  import { briqueDeLaCarte, briqueDUnTalon, briqueDeLaNotion, estUneBrique, rangeesDeLIle } from "./brique.js";
+  import { briqueDeLaCarte, briqueDUnTalon, briqueDeLaNotion, estUneBrique, rangeesDeLIle, rangeesDeplieesAuDepart, seReplie } from "./brique.js";
   import { LISTE } from "../notions/notions.js";
 
   // L'ALBUM D'UNE ÎLE FICTIVE, TOUTE EN BRIQUES (tranche M3) : les cartes de l'île de cette
@@ -46,6 +46,13 @@
   // L'ALBUM FICTIF : l'île de la carte, dont toutes les cartes sortent au moule de la brique.
   const cartesFictives = carte ? cartesDeLIle(carte.ile).map((c) => ({ ...c, moule: "brique" })) : [];
   const albumFictif = rangeesDeLIle(cartesFictives, ILE_FICTIVE.traversees, cartesFictives.map((c) => c.etape).filter((e) => !ILE_FICTIVE.pasEncoreJouable.includes(e)));
+  // La rangée repliée (M4b) : la démonstration en déplie deux, celle de la brique fraîche et
+  // la première des autres qui a de quoi se replier ; les autres restent repliées.
+  const deplieesDeLaDemo = (() => {
+    const fraiche = rangeesDeplieesAuDepart(albumFictif.rangees, ILE_FICTIVE.derniere);
+    const autre = albumFictif.rangees.find((r) => seReplie(r) && !fraiche.includes(r.tete));
+    return autre ? [...fraiche, autre.tete] : fraiche;
+  })();
 
   let emboitement = $state();        // le composant, pour lui demander de poser ou de relever
   let posee = $state(false);
@@ -153,12 +160,13 @@
         <p class="chapeau">
           Une rangée par lignée, la plus ancienne en bas. Traversées : {ILE_FICTIVE.traversees.join(", ")} ; pas encore jouable : {ILE_FICTIVE.pasEncoreJouable.join(", ")} (en silhouette).
           La dernière traversée, {ILE_FICTIVE.derniere}, arrive levée et descend sur sa rangée. En bout de rangée presque finie : le talon qui vient ensuite.
+          Deux rangées dépliées, les autres repliées (M4b) : toucher une rangée repliée la déplie.
         </p>
         <p class="compte" data-contacts={contactsDeLAlbum} data-vibrations={vibrationsDeLAlbum} aria-live="polite">
           {contactsDeLAlbum === 0 ? "Pas encore de contact dans l'album." : `${contactsDeLAlbum} contact dans l'album, ${vibrationsDeLAlbum} vibration.`}
         </p>
         <div data-brique="album">
-          <RangeesDeBriques rangees={albumFictif.rangees} {figures} ileEnBriques derniere={ILE_FICTIVE.derniere}
+          <RangeesDeBriques rangees={albumFictif.rangees} {figures} ileEnBriques derniere={ILE_FICTIVE.derniere} depliees={deplieesDeLaDemo}
             auContact={(aVibre) => { contactsDeLAlbum += 1; if (aVibre) vibrationsDeLAlbum += 1; }} />
         </div>
       </section>

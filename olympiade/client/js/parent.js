@@ -5,7 +5,7 @@
 // tout ; voir et retirer les appareils de confiance, générer le code qui
 // autorise un nouvel appareil (tranche sécurité). Elle ne calcule rien elle-même : suivi.js et devoirs.js font les
 // calculs, testés en Node. Elle n'écrit jamais la progression d'un enfant :
-// seule la réinitialisation la touche, et c'est le serveur qui la fait.
+// seuls la réinitialisation et l'en-tête des cartes la touchent, et c'est le serveur qui le fait.
 // Dernier fichier de la couche cliente, avec interface.js.
 
 import { NIVEAUX, LIBELLES_COMPETENCES, LIBELLES_ERREURS } from './gabarits.js';
@@ -24,6 +24,8 @@ import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, ligneDesCartes
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
+// Les quatre réglages de l'en-tête des cartes du jeu (tranche M4b), écrits une fois dans commun/.
+import { EN_TETES_DES_CARTES, lireLEnTeteDesCartes } from '../../../commun/en-tete-des-cartes.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -101,7 +103,49 @@ async function recharger() {
   rendreSuivi(maintenant);
   rendreSessions();
   rendreJeuDeSciences();
+  rendreEnTete();
   rendreDevoirs();
+}
+
+// ── L'en-tête des cartes du jeu (tranche M4b) ────────────────────────────────
+
+/** Remplit la liste du réglage avec celui de l'enfant choisi (la classe s'il n'en a pas). */
+function rendreEnTete() {
+  const select = $('choix-en-tete');
+  select.innerHTML = '';
+  for (const { valeur, libelle } of EN_TETES_DES_CARTES) {
+    const option = document.createElement('option');
+    option.value = valeur;
+    option.textContent = libelle;
+    select.append(option);
+  }
+  select.value = lireLEnTeteDesCartes(etat.progression?.enTeteDesCartes);
+  montrerLExemple();
+  $('etat-en-tete').textContent = '';
+}
+
+/** Sous la liste : ce que l'enfant lira en tête d'une carte de seconde, avec le réglage choisi. */
+function montrerLExemple() {
+  const choisi = EN_TETES_DES_CARTES.find((e) => e.valeur === $('choix-en-tete').value);
+  $('exemple-en-tete').textContent = choisi ? `Par exemple : ${choisi.exemple}.` : '';
+}
+
+/** Le parent change le réglage : le serveur le range ; la page dit si c'est fait. */
+async function changerLEnTete() {
+  const valeur = $('choix-en-tete').value;
+  const eleve = etat.eleve;
+  montrerLExemple();
+  $('etat-en-tete').textContent = 'Enregistrement…';
+  try {
+    await api(`/api/parent/en-tete/${eleve}`, { method: 'POST', body: JSON.stringify({ enTeteDesCartes: valeur }) });
+    if (etat.progression) etat.progression.enTeteDesCartes = valeur;
+    $('etat-en-tete').textContent = `Enregistré : ${eleve} le verra à sa prochaine ouverture du jeu.`;
+  } catch (erreur) {
+    // Refusé (pas encore de partie, réseau) : la liste revient au réglage connu, et la page dit pourquoi.
+    $('choix-en-tete').value = lireLEnTeteDesCartes(etat.progression?.enTeteDesCartes);
+    montrerLExemple();
+    $('etat-en-tete').textContent = `Non enregistré : ${erreur.message}`;
+  }
 }
 
 // ── Suivi ────────────────────────────────────────────────────────────────────
@@ -490,6 +534,8 @@ async function demarrer() {
   });
   $('actualiser').addEventListener('click', recharger);
   $('formulaire-devoir').addEventListener('submit', donnerDevoir);
+  $('choix-en-tete').addEventListener('change', changerLEnTete);
+  $('formulaire-en-tete').addEventListener('submit', (evenement) => evenement.preventDefault());
   rendreFormulaire();
   rendreReinitialisation();
   etat.eleves = await api('/api/parent/eleves');
