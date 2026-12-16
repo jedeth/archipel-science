@@ -319,9 +319,11 @@ export const RELIEF = {
   ciel: 45,            // au-dessus de la tranche du haut, la place où montent les tenons
   premier: 100,        // le centre du premier tenon, depuis le bord gauche
   pas: 150,            // d'un tenon au suivant
-  diametre: 110,       // le diamètre d'un tenon (et d'un creux)
-  aplati: 22,          // le demi-petit axe de son ellipse : un cercle de 110 vu de biais fait 110 × 44
-  hauteurDuTenon: 40,  // de combien le tenon monte au-dessus de la tranche
+  // Le § 7 disait 110 de diamètre et 40 de haut ; Jérôme, le 16/12 au soir, les a vus plus gros
+  // que la tranche et a demandé 10 % de moins, « pour donner l'impression de la brique ».
+  diametre: 99,        // le diamètre d'un tenon (et d'un creux)
+  aplati: 20,          // le demi-petit axe de son ellipse : un cercle de 99 vu de biais fait 99 × 40
+  hauteurDuTenon: 36,  // de combien le tenon monte au-dessus de la tranche
   base: 20,            // le centre de la base d'un tenon (ou d'un creux), sous le haut du dessus
   opaciteDuBas: 0.4,   // la tranche du bas est translucide : on voit les creux, et ce qui est dessous
 };

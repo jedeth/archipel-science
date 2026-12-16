@@ -161,7 +161,8 @@ try:
             # Les tenons en relief, aux mesures du § 7 du moule (16/12, 17 h 45) : des tranches de 90
             # unités, des cylindres de 110 de diamètre et 40 de haut, le premier à 100 du bord puis
             # tous les 150, un par notion fournie ; des creux de même diamètre, en pointillé, un par
-            # notion réclamée, à la même place ; la tranche du bas translucide à 40 %.
+            # notion réclamée, à la même place ; la tranche du bas translucide à 40 %. Le soir même,
+            # Jérôme a demandé des tenons 10 % plus petits (99 de diamètre, 36 de haut).
             LIRE_LE_RELIEF = """(face) => {
               const cadre = face.getBoundingClientRect(), u = cadre.width / 800;    // une unité de la brique, en points
               const lire = (sens) => [...face.querySelectorAll('.tranche.' + sens + ' .tenon')].map((t) => {
@@ -176,10 +177,10 @@ try:
             }"""
             relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate(LIRE_LE_RELIEF)
             tenon, creux = relief["haut"][0], relief["bas"][0]
-            verifier("relief : UN tenon plein en haut (une notion fournie), de 110 de diamètre et 40 de haut, à 100 du bord",
-                     len(relief["haut"]) == 1 and not tenon["creux"] and abs(tenon["diametre"] - 110) < 6 and abs(tenon["monte"] - 40) < 5 and abs(tenon["x"] - 100) < 7, tenon)
+            verifier("relief : UN tenon plein en haut (une notion fournie), de 99 de diamètre et 36 de haut, à 100 du bord",
+                     len(relief["haut"]) == 1 and not tenon["creux"] and abs(tenon["diametre"] - 99) < 6 and abs(tenon["monte"] - 36) < 5 and abs(tenon["x"] - 100) < 7, tenon)
             verifier("relief : UN creux en pointillé en bas (une notion réclamée), même diamètre, à la même place",
-                     len(relief["bas"]) == 1 and creux["creux"] and creux["pointille"] and abs(creux["diametre"] - 110) < 6 and abs(creux["x"] - tenon["x"]) < 1.5, creux)
+                     len(relief["bas"]) == 1 and creux["creux"] and creux["pointille"] and abs(creux["diametre"] - 99) < 6 and abs(creux["x"] - tenon["x"]) < 1.5, creux)
             verifier("relief : la tranche fait 90, a trois faces, et celle du bas est translucide à 40 %",
                      relief["faces"] == 3 and abs(relief["opaciteDuBas"] - 0.4) < 0.01 and abs(relief["tranche"] - 90) < 2, relief)
             talon_relief = page.locator("[data-brique=etat-talon] .face.recto").evaluate(LIRE_LE_RELIEF)

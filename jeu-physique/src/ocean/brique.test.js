@@ -233,9 +233,11 @@ describe("les voisines : la brique qui entre quand on touche un tenon", () => {
 });
 
 describe("les tenons en relief : les mesures du § 7 du moule (16/12, 17 h 45)", () => {
-  it("des tranches de 90 (le devant en prend 55), des tenons de 110 de diamètre et 40 de haut, le premier à 100, puis tous les 150", () => {
+  it("des tranches de 90 (le devant en prend 55), des tenons de 99 de diamètre et 36 de haut (10 % de moins que le § 7, demandé par Jérôme), le premier à 100, puis tous les 150", () => {
     expect([RELIEF.hauteur, RELIEF.devant, RELIEF.diametre, RELIEF.aplati * 2, RELIEF.hauteurDuTenon, RELIEF.premier, RELIEF.pas, RELIEF.opaciteDuBas])
-      .toEqual([90, 55, 110, 44, 40, 100, 150, 0.4]);
+      .toEqual([90, 55, 99, 40, 36, 100, 150, 0.4]);
+    // Un tenon ne domine plus la tranche : son diamètre est à peu près celui d'une tranche de haut.
+    expect(RELIEF.diametre).toBeLessThan(1.1 * RELIEF.hauteur);
     expect([0, 1, 2].map(placeDuTenon)).toEqual([100, 250, 400]);
   });
 
@@ -246,8 +248,8 @@ describe("les tenons en relief : les mesures du § 7 du moule (16/12, 17 h 45)",
     expect(placeDuTenon(TENONS_AU_PLUS.reclame - 1) + rayon).toBeLessThan(800 - 300);   // il reste de la place pour les noms
     // Le sommet du tenon monte dans le ciel de la tranche, sans en sortir.
     expect(RELIEF.base - RELIEF.hauteurDuTenon + RELIEF.ciel - RELIEF.aplati).toBeGreaterThanOrEqual(0);
-    // Posée sur une autre, une brique descend de 95 unités : ses creux coiffent alors les tenons.
-    expect(recouvrementDeLEmboitement()).toBe(95);
+    // Posée sur une autre, une brique descend de 99 unités : ses creux coiffent alors les tenons.
+    expect(recouvrementDeLEmboitement()).toBe(99);
   });
 });
 
