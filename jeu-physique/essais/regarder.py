@@ -28,6 +28,11 @@ LES OPTIONS
     --toucher SELECTEUR  touche un élément, puis reprend une photo (« -2 », « -3 »…) ;
                          l'option se répète, les gestes se font dans l'ordre
     --sombre             le thème sombre du système
+    --jours 1            fait passer des jours avant la photo (l'horloge du navigateur avance) :
+                         une carte gagnée aujourd'hui est à réviser demain (REVISION.md)
+
+LA RÉVISION, ses quatre écrans (l'entrée, le recto, le verso, la suite) :
+    python regarder.py "#reviser" --gagnees boite1 --jours 1 --nom revision --toucher "section.du-jour button" --toucher "text=Retourner" --toucher "text=Je savais"
 
 Le script imprime le chemin de chaque photo, et les erreurs que la page a signalées.
 Les photos se refabriquent : Git ignore le dossier essais/captures/.
@@ -78,6 +83,7 @@ def principal():
     lecteur.add_argument("--gagnees", default="")
     lecteur.add_argument("--toucher", action="append", default=[])
     lecteur.add_argument("--sombre", action="store_true")
+    lecteur.add_argument("--jours", type=int, default=0)
     opts = lecteur.parse_args()
 
     largeur, hauteur = (int(n) for n in opts.taille.lower().split("x"))
@@ -116,6 +122,10 @@ def principal():
             page.on("response", lambda r: erreurs.append("INTROUVABLE (" + str(r.status) + ") : " + r.url)
                     if r.status >= 400 and "favicon" not in r.url else None)
 
+            # L'horloge du navigateur, pour pouvoir la faire avancer (voir « --jours », plus bas).
+            if opts.jours > 0:
+                page.clock.install()
+
             # Les étapes déjà traversées s'écrivent dans le carnet du navigateur AVANT d'ouvrir
             # la page : le jeu ne lit son carnet qu'au chargement.
             traversees = [e.strip() for e in opts.gagnees.split(",") if e.strip()]
@@ -126,6 +136,13 @@ def principal():
 
             # L'adresse après « # » n'est lue qu'au chargement : on ouvre, puis on recharge.
             page.goto(complete)
+            # « --jours 1 » : la page a été ouverte aujourd'hui (les étapes de « --gagnees » sont
+            # entrées dans le journal du jeu, datées d'aujourd'hui) ; on fait passer les jours,
+            # et c'est la page du lendemain qu'on photographie.
+            if opts.jours > 0:
+                page.reload()               # le jeu relit son carnet : les étapes entrent dans le journal
+                page.wait_for_timeout(500)
+                page.clock.fast_forward(opts.jours * 24 * 3600 * 1000)
             page.reload()
             page.wait_for_timeout(opts.attente)
 

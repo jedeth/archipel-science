@@ -152,10 +152,11 @@
   // la liste des chapitres, « #chapitre-seconde-maths/les-vecteurs » un chapitre.
   // « #film-seconde-maths/les-fonctions » ouvre un chapitre sur son film, le conférencier
   // (prototype du 14 décembre 2026, src/conferencier/).
-  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : demande[0] === "chapitre" || demande[0] === "film" ? "chapitres" : "portes");
+  // « #reviser » ouvre la porte « Réviser », avec « Tes cartes du jour » en tête (16 décembre 2026).
+  let vue = $state(["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "portes");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
   let chapitreOuvert = $state(demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
-  let porte = $state("entrainer");
+  let porte = $state(demande[0] === "reviser" ? "reviser" : "entrainer");
   // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
   const rechercheAuDepart = demande[0] === "chercher";
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en

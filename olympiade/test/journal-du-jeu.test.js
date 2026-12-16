@@ -26,6 +26,38 @@ test('raisonDuRefus : un fait du jeu passe, avec ou sans nom, repris ou non', ()
   assert.equal(raisonDuRefus(fait('h-19a2b3c4d5e-0000beef-00c0ffee'), 'lelio'), null);
 });
 
+// ── La révision (16/12/2026, REVISION.md) ─────────────────────────────────────
+// Le serveur ne sait pas ce qu'est une révision : il vérifie la forme (la règle est dans
+// commun/journal.js), range le fait, et le rend aux autres appareils avec sa réponse.
+test('une révision : acceptée avec sa réponse, refusée sans elle', () => {
+  const revision = (id, avec = {}) => fait(id, { fait: 'carte-revisee', sur: 'boite1', resultat: 'su', ...avec });
+  for (const resultat of ['su', 'a-moitie', 'oublie']) assert.equal(raisonDuRefus(revision('r', { resultat }), 'come'), null, resultat);
+  assert.equal(raisonDuRefus(revision('r', { resultat: undefined }), 'come'), 'forme');
+  assert.equal(raisonDuRefus(revision('r', { resultat: 'bof' }), 'come'), 'forme');
+  assert.equal(raisonDuRefus(revision('r', { sur: null }), 'come'), 'forme');
+});
+
+test('une révision : rangée et rendue comme les autres faits, la réponse gardée', () => {
+  // Deux appareils ont révisé la même carte le même jour : le journal garde les deux faits.
+  // C'est la vue du jeu (src/revision/boite.js) qui ne compte que le dernier de la journée.
+  const envoi = [
+    fait('g1'),
+    fait('r1', { fait: 'carte-revisee', sur: 'parts1', resultat: 'oublie', quand: '2026-12-06T08:00:00.000Z' }),
+    fait('r2', { fait: 'carte-revisee', sur: 'parts1', resultat: 'su', quand: '2026-12-06T17:00:00.000Z', appareil: 'appareil-2' }),
+    fait('r3', { fait: 'carte-revisee', sur: 'parts1', quand: '2026-12-07T17:00:00.000Z' }),   // sans réponse : refusé
+  ];
+  const depot = deposer('', envoi, 'come', RECU);
+  assert.deepEqual([depot.recus, depot.refuses], [3, 1]);
+  const ranges = lireLeFichier(depot.ajout);
+  assert.deepEqual(ranges.map((f) => [f.id, f.qui, f.resultat]), [['g1', 'come', undefined], ['r1', 'come', 'oublie'], ['r2', 'come', 'su']]);
+  // Un autre appareil demande la suite : les révisions lui arrivent, avec leur réponse.
+  const suite = lireDepuis(depot.ajout, 0, new Set());
+  assert.deepEqual(suite.faits.filter((f) => f.fait === 'carte-revisee').map((f) => f.resultat), ['oublie', 'su']);
+  assert.equal(suite.faits.some((f) => 'recu' in f), false);
+  // Renvoyé une seconde fois, un fait de révision n'est pas rangé deux fois.
+  assert.equal(deposer(depot.ajout, [envoi[1]], 'come', RECU).recus, 0);
+});
+
 test('raisonDuRefus : ce qui n’a pas la forme d’un fait est refusé', () => {
   for (const mauvais of [null, 12, 'texte', [], [fait('a')]]) assert.equal(raisonDuRefus(mauvais, 'lelio'), 'forme');
   assert.equal(raisonDuRefus(fait(''), 'lelio'), 'forme');

@@ -19,6 +19,10 @@ test('phraseDuFait : une phrase par sorte de fait, et la sorte telle quelle si e
   assert.equal(phraseDuFait(fait('a', 1, { fait: 'parcours-efface', sur: null })), 'parcours effacé');
   assert.equal(phraseDuFait(fait('a', 1, { fait: 'quiz-fini', sur: 'air' })), 'quiz-fini : air');
   assert.equal(phraseDuFait(fait('a', 1, { fait: 'quiz-fini', sur: null })), 'quiz-fini');
+  // La révision (16/12/2026) : la carte, et la réponse de l'enfant avec ses mots.
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'carte-revisee', sur: 'boite1', resultat: 'su' })), 'carte boite1 révisée : je savais');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'carte-revisee', sur: 'boite1', resultat: 'a-moitie' })), 'carte boite1 révisée : à moitié');
+  assert.equal(phraseDuFait(fait('a', 1, { fait: 'carte-revisee', sur: 'boite1', resultat: 'oublie' })), 'carte boite1 révisée : je ne savais plus');
 });
 
 test('resumeDuJournal : un journal vide', () => {

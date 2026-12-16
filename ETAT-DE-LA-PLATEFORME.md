@@ -226,6 +226,7 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | `premiere-et-metiers` | le travail de claude.ai de la nuit du 15 au 16/12 (`PREMIERE.md` § 2 bis), arrivé par un bundle, poussé le 16/12 | **fusionnée** le 16/12 (PR #67, `862ebf7`), supprimée sur GitHub et en local |
 | `concordance-16-12` | ouverte le 16/12 depuis `862ebf7` : la tranche U-1 (le journal du 16/12, `INSTALLER-EN-LOCAL.md`, `CLAUDE.md`, `.nvmrc`, l'icône B, ces chiffres), poussée avec sa PR | **fusionnée** le 16/12 (PR #68, `b2e154e`) |
 | `usine-locale` | ouverte le 16/12 sur le PC depuis `b2e154e` : la tranche U0 (`regarder.py`, `USINE-LOCALE.md`, les essais rendus portables sous Windows), en local seulement | à pousser et à fusionner par Jérôme |
+| `revision-a1-a2` | ouverte le 16/12 sur le PC depuis `usine-locale` : la révision, tranches A1 et A2 de `REVISION.md` (le fait `carte-revisee`, `src/revision/`, « Tes cartes du jour » dans la porte Réviser) ; essais : `commun` 54, appli 800, jeu 4 033 ; en local seulement | à pousser et à fusionner par Jérôme, après `usine-locale` |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
