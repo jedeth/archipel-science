@@ -173,11 +173,11 @@ try:
         bloc.get_by_role("button", name="Revoir", exact=True).click()
         pg.wait_for_selector(".revision .la-carte")
         pg.wait_for_timeout(1500)        # le dessin de la carte arrive à part, lui aussi de la copie
-        note(pg.locator(".la-carte .recto .figure svg > *").count() > 3, "le dessin de la carte vient de la copie")
+        note(pg.locator(".la-carte .recto :is(.figure, .dessin) svg > *").count() > 3, "le dessin de la carte vient de la copie")
         pg.get_by_role("button", name="Retourner", exact=True).click()
         pg.wait_for_timeout(900)
         note("LA RÈGLE" in pg.locator(".la-carte .verso").inner_text().upper(), "le verso : la règle")
-        premiere = pg.locator(".la-carte .verso .titre").inner_text() if pg.locator(".la-carte .verso .titre").count() else ""
+        premiere = pg.locator(".la-carte .verso :is(.titre, .titre-du-verso)").inner_text() if pg.locator(".la-carte .verso :is(.titre, .titre-du-verso)").count() else ""
         pg.get_by_role("button", name="Je savais", exact=True).click()
         pg.wait_for_timeout(500)
         note("On la revoit dans trois jours." in texte(pg) and pg.get_by_role("button", name="Carte suivante", exact=True).count() == 1,

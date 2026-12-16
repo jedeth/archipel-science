@@ -1,12 +1,13 @@
 <!--
   COMPOSANT « BRIQUE » : LA CARTE AU NOUVEAU MOULE
   ================================================
-  (16 décembre 2026, MOULE-DE-LA-BRIQUE.md, tranche M0.) Une notion est une brique de
-  construction : elle RÉCLAME d'autres notions et elle en FOURNIT une. Cette carte le montre
-  sur ses bords, comme une brique de Lego montre ses tenons :
+  (16 décembre 2026, MOULE-DE-LA-BRIQUE.md, tranches M0 puis M1.) Une notion est une brique
+  de construction : elle RÉCLAME d'autres notions et elle en FOURNIT une. Cette carte le
+  montre sur ses bords, comme une brique à emboîter montre ses tenons :
 
-      la bande du haut   ce que la brique fournit ;
-      la bande du bas    ce qu'elle réclame (un ✓ marque ce qu'on possède déjà).
+      la tranche du haut   ce que la brique fournit : des tenons en relief ;
+      la tranche du bas    ce qu'elle réclame : des creux, un par notion (un ✓ marque ce
+                           qu'on possède déjà).
 
       <Brique {carte} {figure} />                       (le recto, comme une image)
       <Brique {carte} {figure} retournee />             (le verso, comme une image)
@@ -14,56 +15,66 @@
       <Brique {carte} taille="petite" />                (le petit format, 70 × 98 mm)
       <Brique {carte} etat="a-gagner" />                (étoiles vides)
       <Brique {carte} etat="silhouette" />              (le titre seul)
-      <Brique etat="talon" talon={briqueDUnTalon(cle, 3)} ile="boite" />
+      <Brique etat="talon" talon={briqueDUnTalon(cle, 3)} />
+      <Brique {carte} auTenon={(sens, cle) => …} />     (les noms des tenons sont des boutons)
 
   ELLE NE REMPLACE PAS CarteDeLOcean.svelte : le primaire et le collège gardent l'ancienne
-  carte (décision de Jérôme du 16 décembre). Seules les cartes dont la source dit
-  « moule: "brique" » sortent ici.
+  carte. Seules les cartes dont la source dit « moule: "brique" » sortent ici ; c'est
+  CarteDuJeu.svelte qui choisit entre les deux.
 
   CE QUE LA BRIQUE DIT vient de deux endroits :
     - la carte elle-même (src/ocean/cartes.js) : titre, règle, phrase, pastille, résumé, adresse ;
     - ce que brique.js DÉDUIT de la carte des notions : la nature, les tenons, les filières,
       le pont. Rien de cela n'est écrit dans les cartes.
 
-  LE GABARIT est celui des autres cartes du jeu : toutes les tailles sont comptées dans une
-  unité, « --u », qui vaut un huit-centième de la largeur de la carte. La carte rapetisse ou
-  grandit d'un bloc, comme une photo. Ses proportions sont celles d'une feuille A6 : 105 sur
-  148 mm, soit 800 sur 1127 unités.
+  LE GABARIT : toutes les tailles sont comptées dans une unité, « --u », un huit-centième de
+  la largeur de la carte. La carte rapetisse ou grandit d'un bloc, comme une photo. Ses
+  proportions sont celles d'une feuille A6 : 105 sur 148 mm, soit 800 sur 1127 unités.
 
-  DEUX TAILLES, UNE SEULE SOURCE. La grande (A6) montre tout. La petite (70 × 98 mm, la
-  taille de l'ancienne carte) coupe : sa pastille s'arrête à 180 signes, et son verso n'a ni
-  l'adresse ni les filières. C'est la piste pour enrichir un jour les anciennes cartes.
+  DEUX TAILLES, UNE SEULE SOURCE. La grande (A6) montre tout. La petite (70 × 98 mm) coupe :
+  sa pastille s'arrête à 180 signes, et son verso n'a ni l'adresse ni les filières.
 
-  QUATRE ÉTATS (§ 3 du moule) :
-      gagnee      la brique entière, étoiles pleines ;
-      a-gagner    la brique entière, étoiles vides ;
-      silhouette  le titre seul, la carte existe mais ne se joue pas encore ;
-      talon       gris, en pointillé : personne ne l'a encore dessinée.
-  LES ÉTOILES COMPTENT LE NIVEAU (primaire 1, collège 2, lycée 3, après le bac 4), jamais la
-  réussite. Une brique ne porte ni score ni verrou.
+  QUATRE ÉTATS (§ 3 du moule) : gagnee (étoiles pleines), a-gagner (étoiles vides),
+  silhouette (le titre seul), talon (gris, en pointillé : personne ne l'a encore dessinée).
+  LES ÉTOILES COMPTENT LE NIVEAU, jamais la réussite. Ni score, ni verrou.
 
-  QUATRE COULEURS PAR BRIQUE, pas plus : l'encre, le papier, la couleur de l'île (et sa
-  version pâle), la couleur de la nature. Tout texte se lit à 4,5 pour 1 au moins : les
-  couleurs sont assombries par le calcul quand il le faut (lisibleSur, encreSur, brique.js).
+  LES TENONS EN RELIEF (décision de Jérôme, 16 décembre, 16 h 40). Les deux bandes sont les
+  tranches d'une brique vue de biais, dessinées en SVG : trois faces (le dessus, le devant,
+  le côté), et sur le dessus un cylindre par tenon. La tranche du bas est translucide : on y
+  voit les creux, en pointillé. Un tenon et un creux de même rang sont à la même place :
+  deux briques posées l'une sur l'autre s'emboîtent (Emboitement.svelte). Les NOMS sont
+  écrits à côté, jamais sur les tenons. Arêtes nettes : le chanfrein attend la finition.
+  Ce n'est pas de la 3D : c'est un dessin, il s'imprime et marche hors ligne.
+
+  LES GESTES (tranche M1). Rien ne bouge tout seul : chaque mouvement répond à un doigt.
+    - RETOURNER : un demi-tour de 400 ms autour de l'axe vertical, en touchant la brique ou
+      par le bouton placé dessous (pour le clavier et les lecteurs d'écran) ;
+    - GLISSER : toucher le nom d'un tenon appelle « auTenon » ; c'est BriqueQuiGlisse.svelte
+      qui fait entrer la brique voisine ;
+    - EMBOÎTER : Emboitement.svelte.
+  Qui a demandé moins d'animations à son appareil (prefers-reduced-motion) voit la face
+  changer d'un coup.
+
+  QUATRE COULEURS PAR BRIQUE : l'encre, le papier, la couleur de l'île (et ses nuances), la
+  couleur de la nature. Tout texte se lit à 4,5 pour 1 au moins : les couleurs sont
+  assombries par le calcul quand il le faut (lisibleSur, encreSur, brique.js).
   LA BRIQUE GARDE SES COULEURS quel que soit le thème de l'appareil : c'est un objet.
 
-  UNE BRIQUE NON RETOURNABLE EST UNE IMAGE. Elle est cachée aux lecteurs d'écran : c'est à
-  celui qui la pose de dire ce qu'elle est. UNE BRIQUE RETOURNABLE a un vrai bouton, dessous.
-  Dans cette tranche, la face change d'un coup : le geste de retourner (un demi-tour), le
-  glissement par les tenons et l'emboîtement viennent avec la tranche M1.
+  UNE BRIQUE NON RETOURNABLE EST UNE IMAGE, cachée aux lecteurs d'écran : c'est à celui qui
+  la pose de dire ce qu'elle est. La face qu'on ne voit pas est « inert » : elle ne se lit
+  pas et ne se touche pas.
 
-  LE DESSIN vient de src/ocean/figures.js, comme pour l'ancienne carte : c'est le seul
-  endroit où du code est posé tel quel dans la page ({@html}) ; il vient du programme
-  lui-même, jamais du réseau ni du joueur. Il est repeint ici en deux couleurs, l'encre et
-  celle de l'île, sans dégradé (le « cran 3 » du moule) ; les dessins seront refaits en M4.
+  LE DESSIN vient de src/ocean/figures.js : c'est le seul endroit où du code est posé tel
+  quel dans la page ({@html}) ; il vient du programme lui-même, jamais du réseau ni du
+  joueur. Il est repeint ici en deux couleurs, sans dégradé ; il sera refait en M4.
 -->
 <script>
   import "../polices/polices-brique.css";
   import Formule from "./Formule.svelte";
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
   import {
-    ENCRE, PAPIER, GRIS_DU_TALON, ETOILES_AU_PLUS, LONGUEURS,
-    briqueDeLaCarte, couper, meler, lisibleSur, encreSur,
+    ENCRE, PAPIER, GRIS_DU_TALON, ETOILES_AU_PLUS, LONGUEURS, RELIEF,
+    briqueDeLaCarte, couper, meler, lisibleSur, encreSur, placeDuTenon,
   } from "../ocean/brique.js";
 
   let {
@@ -71,11 +82,13 @@
     figure = null,                 // l'intérieur de son dessin, ou null s'il n'est pas encore chargé
     taille = "grande",             // "grande" (A6) ou "petite" (70 × 98 mm)
     etat = "gagnee",               // "gagnee", "a-gagner", "silhouette" ou "talon"
-    retournable = false,           // true : les deux faces, et de quoi la retourner
+    retournable = false,           // true : on peut la retourner, au doigt ou par son bouton
     retournee = $bindable(false),  // true : c'est le verso qu'on voit
-    possedees = [],                // les clés des notions que le joueur possède déjà (leur tenon reçoit un ✓)
+    possedees = [],                // les clés des notions que le joueur possède déjà (leur creux reçoit un ✓)
     talon = null,                  // pour l'état « talon » : ce que rend briqueDUnTalon (brique.js)
     ile: cleDeLIle = null,         // pour un talon : la clé de son île, s'il en a une
+    auTenon = null,                // (sens, clé) => … : appelée quand on touche le nom d'un tenon ; null : ce sont des étiquettes
+    creuxOuverts = false,          // true : la tranche du bas laisse voir ce qui est dessous (Emboitement.svelte)
   } = $props();
 
   let estUnTalon = $derived(etat === "talon");
@@ -85,10 +98,12 @@
   let ile = $derived(ILE[carte?.ile ?? cleDeLIle] ?? null);
   let forme = $derived(carte ? formeDeLaCarte(carte) : null);
 
-  // Ce que les deux bords et le cartouche montrent, pour une carte ou pour un talon.
+  // Ce que les deux tranches et le cartouche montrent, pour une carte ou pour un talon.
   let titre = $derived(estUnTalon ? (talon?.titre ?? "") : carte.titre);
   let nature = $derived(estUnTalon ? talon?.nature : brique.nature);
-  let fournit = $derived(estUnTalon || enSilhouette ? [] : brique.fournit);
+  // La notion de cette brique : c'est elle que son tenon du haut fournit.
+  let cleDeLaNotion = $derived(estUnTalon ? (talon?.cle ?? null) : (brique.notion?.cle ?? null));
+  let fournit = $derived(enSilhouette ? [] : (estUnTalon ? (talon?.fournit ?? []) : brique.fournit).map((nom) => ({ cle: cleDeLaNotion, nom })));
   let reclame = $derived(estUnTalon ? (talon?.reclame ?? []) : enSilhouette ? [] : brique.reclame);
 
   // ---- Les couleurs -------------------------------------------------------------------
@@ -96,9 +111,13 @@
   let k = $derived(estUnTalon || ile === null ? GRIS_DU_TALON.trait : ile.couleur);
   let fond = $derived(estUnTalon ? GRIS_DU_TALON.fond : PAPIER);
   let kPale = $derived(estUnTalon ? "#dfe2e4" : meler(k, PAPIER, 0.14));
+  let kClair = $derived(meler(k, "#ffffff", 0.5));       // le dessus de la tranche et des tenons, en pleine lumière
+  let kSombre = $derived(meler(k, ENCRE, 0.7));          // le côté de la tranche, à l'ombre
+  let kTranslucide = $derived(meler(k, fond, 0.3));      // la tranche du bas, vue à travers
   let kTexte = $derived(lisibleSur(k, fond));            // la couleur de l'île, pour un texte sur le papier
   let kTextePale = $derived(lisibleSur(k, kPale));       // la même, pour un texte sur le fond pâle
-  let motDeLaBande = $derived(encreSur(k));              // « fournit », « réclame », sur la bande
+  let motDuHaut = $derived(encreSur(k));                 // « fournit », écrit sur le devant de la tranche
+  let motDuBas = $derived(encreSur(kTranslucide));       // « réclame », sur la tranche translucide
   let couleurDeNature = $derived(lisibleSur(nature?.couleur ?? GRIS_DU_TALON.trait, fond));
   let gris = $derived(lisibleSur("#6b6156", fond));      // le gris du pied
 
@@ -110,17 +129,23 @@
   // Sa date est écrite en couleur : on la sépare du reste du texte quand il commence par elle.
   let debutDeLaPastille = $derived(pastille ? (/^(Vers )?-?\d{3,4}/u.exec(pastille)?.[0] ?? "") : "");
   let suiteDeLaPastille = $derived(pastille ? pastille.slice(debutDeLaPastille.length) : "");
-  let avecVerso = $derived(!estUnTalon && !enSilhouette && (retournable || retournee));
+  // Un talon et une silhouette n'ont pas de verso : il n'y a rien à lire derrière.
+  let avecVerso = $derived(!estUnTalon && !enSilhouette);
   let montreLeVerso = $derived(avecVerso && retournee);
 
   function retourner() {
-    if (retournable) retournee = !retournee;
+    if (retournable && avecVerso) retournee = !retournee;
+  }
+
+  // Le joueur touche le nom d'un tenon. stopPropagation : ce toucher ne retourne pas la brique.
+  function toucherUnTenon(evenement, sens, cle) {
+    evenement.stopPropagation();
+    auTenon?.(sens, cle);
   }
 
   // ---- Un verso bavard ------------------------------------------------------------------
   // Le texte du verso est écrit le plus gros possible, puis réduit cran par cran tant qu'il
-  // dépasse de la brique (la même règle que l'ancienne carte, CarteDeLOcean.svelte).
-  // La petite brique a moins de cases (ni adresse ni filières) et s'imprime plus petit : son
+  // dépasse de la brique. La petite brique a moins de cases et s'imprime plus petit : son
   // texte part de plus gros.
   const CORPS_LE_PLUS_GROS = { grande: 36, petite: 46 };   // en unités de la carte
   const CORPS_LE_PLUS_PETIT = 20;
@@ -146,21 +171,49 @@
     document.fonts?.ready.then(ajuster);
     return () => observateur.disconnect();
   });
+
+  // Les mesures du relief, pour le dessin des tranches (voir RELIEF, brique.js).
+  const { rayon: R, aplati: A, dessus: HAUT, pied: PIED, arete: ARETE, hauteur: H } = RELIEF;
 </script>
 
-<!-- Une bande et ses tenons. « sens » : "haut" (fournit) ou "bas" (réclame). -->
-{#snippet bande(sens, mot, tenons)}
-  <div class="bande {sens}">
+<!--
+  UNE TRANCHE ET SES TENONS. « sens » : "haut" (fournit) ou "bas" (réclame).
+  Le dessin est un SVG de 800 sur 100 : le dessus de la tranche (un parallélogramme, en
+  clair), son devant (un rectangle, à la couleur de l'île), son côté (à l'ombre). Sur le
+  dessus, un cylindre par tenon : un corps, et une ellipse pour son sommet. En bas, la
+  tranche est translucide et les cylindres sont des creux, en pointillé.
+-->
+{#snippet tranche(sens, mot, tenons)}
+  <div class="tranche {sens}" class:ouverte={sens === "bas" && creuxOuverts}>
+    <svg class="relief" viewBox="0 0 800 {H}" preserveAspectRatio="none" aria-hidden="true">
+      <g class="dalle">
+        <polygon class="dessus" points="24,34 800,34 776,{ARETE} 0,{ARETE}" />
+        <rect class="devant" x="0" y={ARETE} width="776" height={H - ARETE} />
+        <polygon class="cote" points="776,{ARETE} 800,34 800,{H} 776,{H}" />
+      </g>
+      <!-- Sans rien à montrer (un talon, une silhouette), un seul tenon vide, en pointillé. -->
+      {#each (tenons.length > 0 ? tenons : [null]) as tenon, rang (rang)}
+        {@const x = placeDuTenon(rang)}
+        <g class="tenon" class:creux={sens === "bas" || tenon === null}>
+          <path class="corps" d="M{x - R} {HAUT} V{PIED} A{R} {A} 0 0 0 {x + R} {PIED} V{HAUT} Z" />
+          <ellipse class="sommet" cx={x} cy={HAUT} rx={R} ry={A} />
+        </g>
+      {/each}
+    </svg>
     <span class="mot">{mot}</span>
-    <!-- data-nombre : plus il y a de tenons, plus ils sont écrits petit, pour tenir sur la ligne. -->
-    <div class="tenons" data-nombre={tenons.length}>
-      {#each tenons as tenon (tenon.cle ?? tenon)}
-        <span class="tenon">
-          {#if sens === "bas" && possedees.includes(tenon.cle)}<span class="coche" aria-hidden="true">✓</span>{/if}{tenon.nom ?? tenon}
-        </span>
-      {:else}
-        <!-- Rien à montrer (un talon, une silhouette) : un tenon vide, en pointillé. -->
-        <span class="tenon vide"></span>
+    <!-- Les noms, à côté des tenons, dans le même ordre. data-nombre : plus il y en a, plus ils sont écrits petit. -->
+    <div class="noms" data-nombre={tenons.length} style="--debut: {placeDuTenon(Math.max(tenons.length, 1) - 1) + R + 18};">
+      {#each tenons as tenon (tenon.cle ?? tenon.nom)}
+        {#if auTenon}
+          <button type="button" class="nom" class:long={[...tenon.nom].length > 32} class:tres-long={[...tenon.nom].length > 42} data-tenon={tenon.cle} onclick={(evenement) => toucherUnTenon(evenement, sens, tenon.cle)}
+            aria-label={sens === "haut" ? "Voir une brique qui réclame « " + tenon.nom + " »" : "Voir la brique « " + tenon.nom + " »"}>
+            {#if sens === "bas" && possedees.includes(tenon.cle)}<span class="coche" aria-hidden="true">✓</span>{/if}{tenon.nom}
+          </button>
+        {:else}
+          <span class="nom" class:long={[...tenon.nom].length > 32} class:tres-long={[...tenon.nom].length > 42} data-tenon={tenon.cle}>
+            {#if sens === "bas" && possedees.includes(tenon.cle)}<span class="coche" aria-hidden="true">✓</span>{/if}{tenon.nom}
+          </span>
+        {/if}
       {/each}
     </div>
   </div>
@@ -171,60 +224,63 @@
   class:petite
   class:talon={estUnTalon}
   class:silhouette={enSilhouette}
-  style="--k: {k}; --k-pale: {kPale}; --k-texte: {kTexte}; --k-texte-pale: {kTextePale}; --mot-bande: {motDeLaBande}; --nature: {couleurDeNature}; --fond: {fond}; --gris: {gris};"
+  style="--k: {k}; --k-pale: {kPale}; --k-clair: {kClair}; --k-sombre: {kSombre}; --k-translucide: {kTranslucide}; --k-texte: {kTexte}; --k-texte-pale: {kTextePale}; --mot-haut: {motDuHaut}; --mot-bas: {motDuBas}; --nature: {couleurDeNature}; --fond: {fond}; --gris: {gris};"
 >
-  <div class="scene" aria-hidden={retournable ? undefined : "true"}>
+  <!-- Les noms des tenons, quand ce sont des boutons, doivent rester lisibles par un lecteur
+       d'écran : la scène n'est alors pas cachée. -->
+  <div class="scene" aria-hidden={retournable || auTenon ? undefined : "true"}>
     <!-- Le clic sur la brique est un raccourci pour le doigt et la souris. Le clavier et les
          lecteurs d'écran passent par le vrai bouton, juste en dessous. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="carte" class:se-retourne={retournable} onclick={retourner}>
-      {#if !montreLeVerso}
-        <!-- ================= LE RECTO ================= -->
-        <article class="face recto" aria-label={"Brique « " + titre + " », recto"}>
-          {@render bande("haut", "fournit", fournit)}
+    <div class="carte" class:retournee={montreLeVerso} class:se-retourne={retournable && avecVerso} onclick={retourner}>
 
-          <div class="milieu">
-            <!-- L'en-tête : l'île, le niveau, les étoiles. -->
-            <div class="entete">
-              <span class="ile">{ile?.nom ?? "Sur la carte"}</span>
-              {#if brique && !enSilhouette}
-                <span class="niveau">{brique.niveau}</span>
-                <!-- Les étoiles disent le niveau. Pleines : la brique est gagnée ; vides : à gagner. -->
-                <span class="etoiles">{#each { length: ETOILES_AU_PLUS } as _, i}<span class:eteinte={i >= etoiles}>{etat === "gagnee" && i < etoiles ? "★" : "☆"}</span>{/each}</span>
-              {/if}
-            </div>
+      <!-- ================= LE RECTO ================= -->
+      <article class="face recto" aria-label={"Brique « " + titre + " », recto"} inert={montreLeVerso}>
+        {@render tranche("haut", "fournit", fournit)}
 
-            <!-- Le dessin, un tiers de la hauteur. Les lecteurs d'écran lisent le titre et le résumé. -->
-            <div class="dessin" aria-hidden="true">
-              {#if estUnTalon || enSilhouette}<span class="inconnue">?</span>{:else}{@html dessin}{/if}
-            </div>
-
-            <!-- Le cartouche de nature et le titre vont ensemble. -->
-            <div class="texte">
-              {#if nature}
-                <div class="cartouche"><span class="icone" aria-hidden="true">{nature.icone}</span>{nature.nom}</div>
-              {/if}
-              <div class="titre">{titre}</div>
-              {#if estUnTalon}
-                <p class="resume">{talon?.phrase}</p>
-              {:else if !enSilhouette}
-                <p class="resume">{brique.resume}</p>
-              {/if}
-            </div>
-
+        <div class="milieu">
+          <!-- L'en-tête : l'île, le niveau, les étoiles. -->
+          <div class="entete">
+            <span class="ile">{ile?.nom ?? "Sur la carte"}</span>
             {#if brique && !enSilhouette}
-              <div class="pied">
-                <span>{[nature?.nom, brique.date].filter(Boolean).join(" · ")}</span>
-                <span class="pied-droite">étape {carte.numero}</span>
-              </div>
+              <span class="niveau">{brique.niveau}</span>
+              <!-- Les étoiles disent le niveau. Pleines : la brique est gagnée ; vides : à gagner. -->
+              <span class="etoiles">{#each { length: ETOILES_AU_PLUS } as _, i}<span class:eteinte={i >= etoiles}>{etat === "gagnee" && i < etoiles ? "★" : "☆"}</span>{/each}</span>
             {/if}
           </div>
 
-          {@render bande("bas", "réclame", reclame)}
-        </article>
-      {:else}
-        <!-- ================= LE VERSO ================= -->
-        <article class="face verso" aria-label={"Brique « " + titre + " », verso : la règle"}>
+          <!-- Le dessin prend toute la hauteur libre. Les lecteurs d'écran lisent le titre et le résumé. -->
+          <div class="dessin" aria-hidden="true">
+            {#if estUnTalon || enSilhouette}<span class="inconnue">?</span>{:else}{@html dessin}{/if}
+          </div>
+
+          <!-- Le cartouche de nature, le titre et le résumé vont ensemble, collés au pied. -->
+          <div class="texte">
+            {#if nature}
+              <div class="cartouche"><span class="icone" aria-hidden="true">{nature.icone}</span>{nature.nom}</div>
+            {/if}
+            <div class="titre">{titre}</div>
+            {#if estUnTalon}
+              <p class="resume">{talon?.phrase}</p>
+            {:else if !enSilhouette}
+              <p class="resume">{brique.resume}</p>
+            {/if}
+          </div>
+
+          {#if brique && !enSilhouette}
+            <div class="pied">
+              <span>{[nature?.nom, brique.date].filter(Boolean).join(" · ")}</span>
+              <span class="pied-droite">étape {carte.numero}</span>
+            </div>
+          {/if}
+        </div>
+
+        {@render tranche("bas", "réclame", reclame)}
+      </article>
+
+      <!-- ================= LE VERSO ================= -->
+      {#if avecVerso}
+        <article class="face verso" aria-label={"Brique « " + titre + " », verso : la règle"} inert={!montreLeVerso}>
           <div class="dos" bind:this={boiteDuVerso}>
             <div class="titre-du-verso">{titre}</div>
 
@@ -279,7 +335,7 @@
     </div>
   </div>
 
-  {#if retournable && !estUnTalon && !enSilhouette}
+  {#if retournable && avecVerso}
     <button type="button" class="retourner" onclick={retourner}>
       <span aria-hidden="true">↻</span> {retournee ? "Revoir le recto" : "Retourner la brique"}
     </button>
@@ -299,16 +355,21 @@
   }
 
   /* LA SCÈNE. « container-type » fait de cette boîte la règle de mesure de tout ce qu'elle
-     contient : à l'intérieur, 100cqw veut dire « toute la largeur de la scène ». */
+     contient : à l'intérieur, 100cqw veut dire « toute la largeur de la scène ».
+     « perspective » donne de la profondeur au demi-tour. */
   .scene {
     container-type: inline-size;
     width: 100%;
+    perspective: 1400px;
   }
 
   .carte {
     --u: calc(100cqw / 800);      /* un huit-centième de la largeur : l'unité du gabarit */
+    position: relative;
     width: 100%;
     aspect-ratio: 800 / 1127;     /* une feuille A6 : 105 × 148 mm */
+    transform-style: preserve-3d; /* les deux faces tournent ensemble, dos à dos */
+    transition: transform 0.4s;   /* RETOURNER : un demi-tour de 400 ms (§ 5 du moule) */
     color: var(--encre-brique);
     font-family: "Literata", Georgia, "DejaVu Serif", serif;
     font-size: calc(28 * var(--u));
@@ -316,91 +377,128 @@
     text-align: left;
   }
   .carte.se-retourne { cursor: pointer; }
+  .carte.retournee { transform: rotateY(180deg); }
+  /* Qui a demandé moins d'animations à son appareil voit la brique changer de face d'un coup. */
+  @media (prefers-reduced-motion: reduce) {
+    .carte { transition: none; }
+  }
 
+  /* Les deux faces sont posées l'une sur l'autre. Chacune est invisible vue de dos. */
   .face {
-    height: 100%;
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    background: var(--fond);
+    /* La face elle-même n'a pas de fond : ce sont ses parties (les tranches, le milieu, le
+       dos) qui portent le papier. La tranche du bas peut ainsi devenir transparente quand la
+       brique est posée sur une autre (voir « .tranche.ouverte »). */
     border: max(1.2px, calc(4 * var(--u))) solid var(--encre-brique);
     border-radius: calc(34 * var(--u));
     box-shadow: 0 1px 2px rgb(20 18 16 / 0.3), 0 calc(6 * var(--u)) calc(18 * var(--u)) rgb(20 18 16 / 0.18);
     overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
+  .verso { transform: rotateY(180deg); }
   /* Un talon : personne ne l'a encore dessiné. Son bord est en pointillé. */
   .talon .face { border-style: dashed; border-color: #6b6f73; box-shadow: none; }
 
-  /* ---- Les bandes et leurs tenons --------------------------------------------------------
-     La bande est à la couleur de l'île. Les tenons sont des onglets blancs au bord d'encre,
-     qui DÉPASSENT de la bande : vers le haut pour ce que la brique fournit, vers le bas pour
-     ce qu'elle réclame. La bande laisse pour cela une marge de papier de son côté extérieur. */
-  .bande {
-    --depasse: calc(24 * var(--u));
+  /* ---- Les tranches et leurs tenons en relief ---------------------------------------------
+     Une tranche fait 100 unités de haut. Son dessin (le SVG) la remplit ; le mot et les noms
+     sont posés par-dessus. */
+  .tranche {
+    position: relative;
     flex: none;
-    display: flex;
-    align-items: center;
-    gap: calc(14 * var(--u));
-    min-height: calc(74 * var(--u));
-    padding: 0 calc(26 * var(--u));
-    background: var(--k);
+    height: calc(100 * var(--u));
+    background: var(--fond);
     font-family: "Bricolage Grotesque", Verdana, "DejaVu Sans", sans-serif;
   }
-  .bande.haut { margin-top: var(--depasse); }
-  .bande.bas { margin-bottom: var(--depasse); }
+  /* Posée sur une autre brique (Emboitement.svelte), la tranche du bas n'a plus de papier
+     derrière elle : on voit, à travers, les tenons de la brique d'en dessous. */
+  .tranche.ouverte { background: transparent; }
+  .relief { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .dessus { fill: var(--k-clair); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
+  .devant { fill: var(--k); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
+  .cote { fill: var(--k-sombre); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
+  .tenon .corps { fill: var(--k); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
+  .tenon .sommet { fill: var(--k-clair); stroke: var(--encre-brique); stroke-width: 3; }
+  /* La tranche du bas est translucide (30 % de la couleur de l'île). */
+  .tranche.bas .dalle { opacity: 0.3; }
+  /* Un creux (ou un tenon vide) : le même cylindre, sans matière, en pointillé. */
+  .tenon.creux .corps, .tenon.creux .sommet { fill: none; stroke-width: 2.5; stroke-dasharray: 6 6; }
+
+  /* Le mot, écrit sur le devant de la tranche. Il porte la couleur de ce devant : ainsi son
+     contraste se mesure sur son vrai fond. */
   .mot {
-    flex: none;
-    font-size: calc(21 * var(--u));
+    position: absolute;
+    left: calc(14 * var(--u));
+    bottom: calc(6 * var(--u));
+    padding: 0 calc(6 * var(--u));
+    font-size: calc(20 * var(--u));
     font-weight: 600;
     letter-spacing: calc(1.5 * var(--u));
+    line-height: 1.25;
     text-transform: uppercase;
-    color: var(--mot-bande);
   }
-  .tenons {
-    flex: 1;
-    min-width: 0;
+  .tranche.haut .mot { background: var(--k); color: var(--mot-haut); }
+  .tranche.bas .mot { background: var(--k-translucide); color: var(--mot-bas); }
+
+  /* Les noms : des étiquettes blanches au bord d'encre, à droite des tenons. */
+  .noms {
+    position: absolute;
+    left: calc(var(--debut, 270) * var(--u));   /* juste après le dernier tenon dessiné */
+    right: calc(34 * var(--u));
+    top: 0;
+    bottom: 0;
     display: flex;
+    align-items: center;
     justify-content: flex-end;
-    gap: calc(12 * var(--u));
+    gap: calc(10 * var(--u));
   }
-  .tenon {
+  .nom {
     min-width: 0;
     display: inline-flex;
     align-items: center;
     gap: calc(8 * var(--u));
-    height: calc(70 * var(--u));
-    padding: 0 calc(20 * var(--u));
+    height: calc(60 * var(--u));
+    margin: 0;
+    padding: 0 calc(18 * var(--u));
     background: #ffffff;
-    border: max(1px, calc(3.5 * var(--u))) solid var(--encre-brique);
+    border: max(1px, calc(3 * var(--u))) solid var(--encre-brique);
+    border-radius: calc(12 * var(--u));
+    color: var(--encre-brique);
+    font-family: inherit;
     font-size: calc(25 * var(--u));
     font-weight: 600;
     line-height: 1.1;
-    /* Un tenon tient sur une ligne : un nom trop long est coupé par « … ». */
+    /* Un nom tient sur une ligne : trop long, il finirait par « … ». */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  /* Deux ou trois tenons se partagent la ligne : ils sont écrits plus petit et plus serrés.
-     Si trois noms très longs ne tenaient toujours pas, le dernier recours est « … ». */
-  .tenons[data-nombre="2"] .tenon { font-size: calc(20 * var(--u)); padding: 0 calc(13 * var(--u)); }
-  .tenons[data-nombre="3"] .tenon { font-size: calc(17 * var(--u)); padding: 0 calc(10 * var(--u)); }
-  .tenons[data-nombre="2"], .tenons[data-nombre="3"] { gap: calc(8 * var(--u)); }
-  /* Les coins sont arrondis du côté qui dépasse. */
-  .bande.haut .tenon { margin-top: calc(-1 * var(--depasse)); align-self: flex-start; border-radius: calc(16 * var(--u)) calc(16 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u)); }
-  .bande.bas .tenon { margin-bottom: calc(-1 * var(--depasse)); align-self: flex-end; border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u)); }
-  .tenon.vide { width: calc(150 * var(--u)); border-style: dashed; border-color: #6b6f73; background: var(--fond); }
+  button.nom { cursor: pointer; }
+  button.nom:focus-visible { outline: max(2px, calc(5 * var(--u))) solid var(--encre-brique); outline-offset: calc(3 * var(--u)); }
+  /* Deux ou trois noms se partagent la ligne : ils sont écrits plus petit et plus serrés. */
+  .noms[data-nombre="2"] .nom { font-size: calc(20 * var(--u)); padding: 0 calc(12 * var(--u)); }
+  .noms[data-nombre="3"] .nom { font-size: calc(16 * var(--u)); padding: 0 calc(8 * var(--u)); }
+  .noms[data-nombre="2"], .noms[data-nombre="3"] { gap: calc(7 * var(--u)); }
+  /* Un nom long, seul sur sa ligne, est écrit plus petit plutôt que coupé. */
+  .noms[data-nombre="1"] .nom.long, .petite .noms[data-nombre="1"] .nom.long { font-size: calc(20 * var(--u)); padding: 0 calc(12 * var(--u)); }
+  .noms[data-nombre="1"] .nom.tres-long, .petite .noms[data-nombre="1"] .nom.tres-long { font-size: calc(17 * var(--u)); padding: 0 calc(10 * var(--u)); }
   .coche { color: var(--k-texte); font-weight: 800; }
 
   /* ---- Le milieu du recto ---- */
   .milieu {
     flex: 1;
     min-height: 0;
+    background: var(--fond);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: calc(14 * var(--u));
-    padding: calc(20 * var(--u)) calc(34 * var(--u)) calc(16 * var(--u));
+    gap: calc(16 * var(--u));
+    padding: calc(18 * var(--u)) calc(34 * var(--u)) calc(14 * var(--u));
   }
   .entete {
+    flex: none;
     display: flex;
     align-items: baseline;
     gap: calc(14 * var(--u));
@@ -413,10 +511,11 @@
   .etoiles { flex: none; font-size: calc(30 * var(--u)); letter-spacing: calc(2 * var(--u)); color: var(--encre-brique); }
   .etoiles .eteinte { visibility: hidden; }   /* une brique de collège a deux étoiles, pas quatre dont deux vides */
 
-  /* Le dessin : un tiers de la hauteur, sur le fond pâle de l'île. */
+  /* Le dessin prend la hauteur libre (au moins un quart de la carte), sur le fond pâle de
+     l'île : le bloc nature-titre-résumé reste collé au pied, sans bande vide. */
   .dessin {
-    flex: none;
-    height: calc(372 * var(--u));
+    flex: 1;
+    min-height: calc(260 * var(--u));
     display: grid;
     place-items: center;
     border-radius: calc(22 * var(--u));
@@ -431,7 +530,7 @@
     color: var(--k-texte-pale);
     opacity: 0.55;
   }
-  .texte { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+  .texte { flex: none; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
   .cartouche {
     display: flex;
     align-items: center;
@@ -453,6 +552,7 @@
   }
   .resume { margin: 0; font-size: calc(29 * var(--u)); line-height: 1.32; }
   .pied {
+    flex: none;
     display: flex;
     justify-content: space-between;
     gap: calc(12 * var(--u));
@@ -466,11 +566,12 @@
   .dos {
     flex: 1;
     min-height: 0;
+    background: var(--fond);
     display: flex;
     flex-direction: column;
     gap: calc(12 * var(--u));
     padding: calc(28 * var(--u)) calc(30 * var(--u)) calc(22 * var(--u));
-    border-top: calc(22 * var(--u)) solid var(--k);     /* un rappel de la bande, à la couleur de l'île */
+    border-top: calc(22 * var(--u)) solid var(--k);     /* un rappel de la tranche, à la couleur de l'île */
     overflow: hidden;
   }
   .titre-du-verso {
@@ -517,13 +618,13 @@
   }
 
   /* ---- La petite brique (70 × 98 mm) : les mêmes zones, écrites un peu plus gros, parce
-     qu'elle est imprimée plus petit. Le dessin cède de la place au texte. ---- */
-  .petite .dessin { height: calc(330 * var(--u)); }
+     qu'elle est imprimée plus petit. ---- */
   .petite .titre { font-size: calc(60 * var(--u)); }
   .petite .resume { font-size: calc(33 * var(--u)); }
   .petite .entete, .petite .cartouche { font-size: calc(26 * var(--u)); }
-  .petite .tenons[data-nombre="1"] .tenon, .petite .tenons[data-nombre="0"] .tenon { font-size: calc(28 * var(--u)); }
+  .petite .noms[data-nombre="1"] .nom { font-size: calc(28 * var(--u)); }
   .petite .pied { font-size: calc(24 * var(--u)); }
+  .petite .mot { font-size: calc(22 * var(--u)); }
 
   /* ---- Le bouton sous la brique ---- */
   .retourner {

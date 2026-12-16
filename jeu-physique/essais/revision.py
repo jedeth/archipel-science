@@ -150,17 +150,27 @@ try:
         verifier("au recto, rien ne parle encore des trois boutons", "Ton choix décide" not in texte())
         sans_giac("le recto d'une carte")
         verifier("le recto : le titre et la compétence", "La machine à nombres" in page.locator(".la-carte .recto").inner_text() or "LA MACHINE À NOMBRES" in page.locator(".la-carte .recto").inner_text().upper())
-        verifier("le dessin est là", page.locator(".la-carte .recto .figure svg > *").count() > 3)
-        verifier("la règle est cachée", page.locator(".la-carte .verso").count() == 0)
+        verifier("le dessin est là", page.locator(".la-carte .recto :is(.figure, .dessin) svg > *").count() > 3)
+        verifier("la règle est cachée", page.locator(".la-carte .verso:not([inert])").count() == 0)
+        # « La machine à nombres » (boite1) est la première carte au NOUVEAU MOULE (tranche M1,
+        # 16/12/2026) : la révision la montre en brique, avec ses tenons, et la retourne d'un demi-tour.
+        verifier("boite1 est montrée en brique : ses tenons « fournit » et « réclame », pas l'ancienne carte", page.locator(".la-carte .brique").count() == 1
+                 and page.locator(".la-carte .carte-de-l-ocean").count() == 0 and page.locator(".la-carte .recto .tranche").count() == 2
+                 and page.locator(".la-carte .recto .tranche.haut .nom").inner_text() == "Image et antécédent")
+        verifier("ici la brique est une image : ni bouton sous elle, ni tenon à toucher (on révise, on ne se promène pas)",
+                 page.locator(".la-carte button").count() == 0 and page.locator(".la-carte .scene").get_attribute("aria-hidden") == "true")
         verifier("un seul bouton : « Retourner »", page.locator(".revision main button").all_inner_texts() == ["Retourner"])
         verifier("la page tient en largeur", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         verifier("le bouton se voit sans faire défiler", page.get_by_role("button", name="Retourner", exact=True).bounding_box()["y"] + 48 <= 844)
         photo("3-recto")
 
         page.get_by_role("button", name="Retourner", exact=True).click()
+        page.wait_for_timeout(80)
+        verifier("« Retourner » fait faire un demi-tour à la brique (400 ms)", page.locator(".la-carte .carte").evaluate("(c) => getComputedStyle(c).transitionDuration") == "0.4s"
+                 and page.evaluate("document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.brique')).length") >= 1)
         page.wait_for_timeout(900)
         verifier("le verso : la règle", "la règle" in page.locator(".la-carte .verso").inner_text().lower() and "Une fonction est une machine" in page.locator(".la-carte .verso").inner_text())
-        deborde = page.locator(".la-carte .verso .panneau").evaluate("(e) => e.scrollHeight - e.clientHeight")
+        deborde = page.locator(".la-carte .verso :is(.panneau, .dos)").evaluate("(e) => e.scrollHeight - e.clientHeight")
         verifier("le verso tient dans son panneau", deborde <= 1, deborde)
         verifier("trois boutons, dans l'ordre", page.locator(".reponses button").all_inner_texts() == ["Je savais", "À moitié", "Je ne savais plus"])
         tailles = page.locator(".reponses button").evaluate_all("(liste) => liste.map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)])")
@@ -273,7 +283,9 @@ try:
         page.get_by_role("button", name="Carte suivante", exact=True).click()
         page.wait_for_timeout(500)
         seconde = page.locator(".la-carte .recto .titre").inner_text()
-        verifier("la carte suivante arrive de face, la règle cachée", seconde != premiere and page.locator(".la-carte .verso").count() == 0 and page.locator("p.consigne").is_visible(), premiere + " puis " + seconde)
+        verifier("la carte suivante arrive de face, la règle cachée", seconde != premiere and page.locator(".la-carte .verso:not([inert])").count() == 0 and page.locator("p.consigne").is_visible(), premiere + " puis " + seconde)
+        # Deux moules dans la même séance : boite2 garde l'ancienne carte, boite1 est une brique.
+        verifier("les deux moules se suivent : l'ancienne carte pour boite2, la brique pour boite1", page.locator(".la-carte .brique").count() == 1 and page.locator(".la-carte .carte-de-l-ocean").count() == 0)
         verifier("celle qui attendait depuis le plus longtemps est passée d'abord", seconde.upper() == "LA MACHINE À NOMBRES")
         page.get_by_role("button", name="Retourner", exact=True).click()
         page.wait_for_timeout(700)

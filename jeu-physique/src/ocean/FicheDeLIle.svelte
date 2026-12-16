@@ -18,7 +18,7 @@
   Échap, et rend la main au bouton qui l'a ouverte.
 -->
 <script>
-  import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
+  import CarteDuJeu from "../composants/CarteDuJeu.svelte";
   import PastilleDIle from "./PastilleDIle.svelte";
   import { ILE, ARCHIPEL, NIVEAUX, FAMILLES, CHAMPS, estDansLeJeu, etapesDeLIle, cartesDeLIle, compter } from "./ocean.js";
 
@@ -168,7 +168,7 @@
               aria-label={gagnee ? "Carte « " + carte.titre + " » : la voir en grand" : "Carte de l'étape " + etape.numero + ", pas encore gagnée"}
               onclick={() => ouvrir(carte.etape)}
             >
-              <CarteDeLOcean {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} />
+              <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} jouable={etape.construite} taille="petite" />
               <span class="legende">étape {etape.numero}</span>
             </button>
           </li>
@@ -194,9 +194,9 @@
         <button type="button" class="fermer" onclick={fermer}>Fermer</button>
       </header>
       {#if enGrand.gagnee}
-        <CarteDeLOcean carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
+        <CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
       {:else}
-        <div class="petite-carte"><CarteDeLOcean carte={enGrand.carte} cachee /></div>
+        <div class="petite-carte"><CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} cachee jouable={enGrand.etape.construite} taille="petite" /></div>
         <p class="comment">
           Elle se gagne à l'étape {enGrand.etape.numero}, « {enGrand.etape.titre} ».
           {#if enGrand.etape.construite}Cette étape se joue sur la carte.{:else}Cette étape est en construction.{/if}

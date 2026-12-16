@@ -983,6 +983,21 @@ test('la révision : la ligne du parent, « faites cette semaine / dues aujourd�
   const lus = await Promise.all(['journal', 'progression'].map(async (quoi) => (await fetch(`${base}/api/parent/${quoi}/eleve`, { headers: { cookie: parent.cookies } })).json()));
   assert.equal(phraseDesCartes(cartesGagneesEnTout(lus[0].faits, TITRES_DU_JEU, lus[1].validees)), '2 cartes gagnées.');
   assert.equal(phraseDesCartes(cartesGagneesEnTout(lus[0].faits, TITRES_DU_JEU, { DIST: '2026-12-01T10:00:00.000Z' })), '3 cartes gagnées.');
+  // Un enfant dont le jeu n'a RIEN déposé, mais dont l'appli a validé deux compétences des
+  // parenthèses (16/12/2026, réponse de PROCHAINE-TRANCHE.md) : le serveur rend au parent un
+  // journal vide et sa progression ; la ligne des cartes s'écrit quand même.
+  const { ligneDesCartes } = await import('../client/js/journal-du-jeu.js');
+  fs.rmSync(path.join(dossier, 'journal', 'eleve2.jsonl'), { force: true });
+  const progressionDeLEleve2 = path.join(dossier, 'progression', 'eleve2.json');
+  const avant = fs.existsSync(progressionDeLEleve2) ? fs.readFileSync(progressionDeLEleve2, 'utf8') : null;
+  fs.mkdirSync(path.dirname(progressionDeLEleve2), { recursive: true });
+  fs.writeFileSync(progressionDeLEleve2, JSON.stringify({ version: 2, modifieLe: '2026-12-16T10:00:00.000Z', validees: { DIST: '2026-12-01T10:00:00.000Z', SIGNE: '2026-12-02T10:00:00.000Z' } }));
+  const pourLEleve2 = await Promise.all(['journal', 'progression'].map(async (quoi) => (await fetch(`${base}/api/parent/${quoi}/eleve2`, { headers: { cookie: parent.cookies } })).json()));
+  assert.deepEqual(pourLEleve2[0].faits, []);
+  assert.equal(ligneDesCartes(pourLEleve2[0].faits, TITRES_DU_JEU, pourLEleve2[1].validees), '2 cartes gagnées.');
+  // Sans rien de validé non plus, pas de ligne.
+  assert.equal(ligneDesCartes(pourLEleve2[0].faits, TITRES_DU_JEU, {}), '');
+  if (avant === null) fs.rmSync(progressionDeLEleve2, { force: true }); else fs.writeFileSync(progressionDeLEleve2, avant);
   // La page du parent a sa ligne, et rien d'autre de neuf.
   const page = await (await fetch(`${base}/parent`, { headers: { cookie: parent.cookies } })).text();
   assert.match(page, /<p id="jeu-revisions"><\/p>/);

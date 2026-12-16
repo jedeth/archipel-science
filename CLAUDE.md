@@ -4,7 +4,7 @@
 
 Lire d'abord `PROCHAINE-TRANCHE.md` (depuis le 16/12/2026) : la boîte aux lettres de claude.ai, qui
 conçoit, vers Claude Code, qui construit ; elle répond aux questions du dernier journal et dit la
-tranche à faire. Puis l'index du journal, `journal/README.md` : une ligne par décision et les
+tranche à faire (`BOUCLE-DE-TRAVAIL.md` dit qui fait quoi). Puis l'index du journal, `journal/README.md` : une ligne par décision et les
 questions ouvertes. Puis, si besoin, `ETAT-DE-LA-PLATEFORME.md` (la carte d'entrée du dépôt, son § 10 pour
 chaque séance). L'appli de `olympiade/` a son propre `olympiade/CLAUDE.md`.
 

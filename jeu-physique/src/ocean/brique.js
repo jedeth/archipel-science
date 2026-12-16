@@ -223,8 +223,11 @@ export function briqueDeLaCarte(carte) {
  * Une brique pour un TALON : une notion des programmes qui n'a pas encore de carte.
  * Reçoit : la clé de la notion ; à combien de briques le joueur est d'elle (ou null).
  * Renvoie : de quoi dessiner sa silhouette grise, ou null si la clé est inconnue :
- *   { titre, nature, reclame, phrase }. Les tenons du haut restent vides : personne n'a
- *   encore dit ce qu'elle fournit.
+ *   { cle, titre, nature, fournit, reclame, phrase }.
+ * DEUX CAS. Un TALON DÉCLARÉ (talons.js) est une notion des programmes sans étape : ses
+ * tenons du haut restent vides, personne n'a encore dit ce qu'elle fournit. Une notion que
+ * des étapes touchent, mais qui n'est la notion principale d'aucune carte, fournit bien son
+ * nom : elle attend seulement sa brique. La phrase le dit autrement.
  */
 export function briqueDUnTalon(cle, aCombien = null) {
   const notion = NOTIONS[cle];
@@ -232,11 +235,117 @@ export function briqueDUnTalon(cle, aCombien = null) {
   const cleDeLaNature = natureDeLaNotion(cle);
   const distance = aCombien === null ? "" : ` ; tu es à ${aCombien} ${aCombien > 1 ? "briques" : "brique"} d'elle`;
   return {
+    cle,
     titre: nomCourt(notion.nom),
     nature: cleDeLaNature ? { cle: cleDeLaNature, ...NATURES_DE_LA_BRIQUE[cleDeLaNature] } : null,
+    fournit: notion.talon ? [] : [nomCourt(notion.nom)],
     reclame: notion.avant.filter((c) => NOTIONS[c]).slice(0, TENONS_AU_PLUS.reclame).map((c) => ({ cle: c, nom: nomCourt(NOTIONS[c].nom) })),
-    phrase: `Cette brique existe sur la carte, mais personne ne l'a encore dessinée${distance}.`,
+    phrase: notion.talon
+      ? `Cette brique existe sur la carte, mais personne ne l'a encore dessinée${distance}.`
+      : `Cette notion est sur la carte, mais elle n'a pas encore de brique à elle${distance}.`,
   };
+}
+
+// ---- Les voisines : glisser par les tenons (tranche M1) -----------------------------------
+/*
+  Sur l'écran, un tenon se touche : la brique voisine glisse à sa place. C'est la lignée
+  qu'on parcourt du doigt (MOULE-DE-LA-BRIQUE.md § 2).
+      un tenon du BAS (« réclame »)   fait entrer la brique réclamée ;
+      le tenon du HAUT (« fournit »)  fait entrer une brique qui réclame celle-ci.
+
+  LA BRIQUE D'UNE NOTION est la carte dont cette notion est la notion PRINCIPALE. Une notion
+  qui n'a pas de carte à elle (un talon, ou une notion que d'autres étapes ne font que
+  toucher) se montre quand même, en gris : on voit ce qu'on n'a pas encore.
+*/
+
+// La première carte de chaque notion principale : { "image-antecedent": carte de boite1, … }.
+const CARTE_DE_LA_NOTION = new Map();
+for (const carte of CARTES) {
+  const cle = (ETAPES[carte.etape] ?? [])[0];
+  if (cle !== undefined && !CARTE_DE_LA_NOTION.has(cle)) CARTE_DE_LA_NOTION.set(cle, carte);
+}
+
+/**
+ * La brique d'une notion, prête à être posée.
+ * Reçoit : la clé de la notion ; les étapes que le joueur a traversées (pour dire si la
+ *          brique est gagnée).
+ * Renvoie : null si la clé est inconnue ; sinon
+ *   { cle, sorte: "carte", carte, etat }  la notion a une carte : etat vaut "gagnee" si son
+ *                                         étape est traversée, "a-gagner" sinon ;
+ *   { cle, sorte: "talon", talon }        elle n'en a pas : de quoi la dessiner en gris
+ *                                         (ce que rend briqueDUnTalon).
+ */
+export function briqueDeLaNotion(cle, traversees = []) {
+  if (!NOTIONS[cle]) return null;
+  const carte = CARTE_DE_LA_NOTION.get(cle);
+  if (carte) return { cle, sorte: "carte", carte, etat: traversees.includes(carte.etape) ? "gagnee" : "a-gagner" };
+  return { cle, sorte: "talon", talon: briqueDUnTalon(cle) };
+}
+
+/**
+ * Les notions qui réclament une notion : celles qui l'ont parmi leurs « avant ».
+ * Renvoie leurs clés, dans l'ordre de la carte des notions, celles qui ont une carte d'abord
+ * (on préfère montrer une brique dessinée). C'est « la première de la lignée » du moule.
+ */
+export function quiReclame(cle) {
+  const toutes = Object.values(NOTIONS).filter((notion) => notion.avant.includes(cle)).map((notion) => notion.cle);
+  return [...toutes.filter((c) => CARTE_DE_LA_NOTION.has(c)), ...toutes.filter((c) => !CARTE_DE_LA_NOTION.has(c))];
+}
+
+/**
+ * La brique voisine, quand on touche un tenon.
+ * Reçoit : sens : "haut" (le tenon « fournit ») ou "bas" (un tenon « réclame ») ;
+ *          cle  : pour "haut", la notion de la brique qu'on regarde ; pour "bas", la notion
+ *                 écrite sur le tenon touché ;
+ *          traversees : les étapes que le joueur a traversées.
+ * Renvoie : la brique à faire entrer (voir briqueDeLaNotion), ou null s'il n'y en a pas
+ *           (personne ne réclame encore cette brique : son tenon du haut ne mène nulle part).
+ */
+export function voisine(sens, cle, traversees = []) {
+  if (sens === "bas") return briqueDeLaNotion(cle, traversees);
+  const premiere = quiReclame(cle)[0];
+  return premiere === undefined ? null : briqueDeLaNotion(premiere, traversees);
+}
+
+// ---- Les tenons en relief (décision du 16 décembre 2026, 16 h 40) -------------------------
+// Les deux bandes sont les tranches d'une brique vue en isométrie. Un tenon du haut et un
+// creux du bas de même rang sont À LA MÊME PLACE, comptée depuis le bord gauche : c'est ce qui
+// permet à deux briques posées l'une sur l'autre de s'emboîter. Les mesures sont en unités
+// de la carte (800 de large).
+export const RELIEF = {
+  hauteur: 100,        // la hauteur d'une bande
+  premier: 74,         // le centre du premier tenon, depuis le bord gauche
+  pas: 80,             // d'un tenon au suivant
+  rayon: 27,           // le demi-grand axe d'un tenon (et sa demi-largeur)
+  aplati: 9,           // le demi-petit axe : un cercle vu de biais
+  dessus: 16,          // la hauteur du dessus du tenon dans la bande
+  pied: 46,            // la hauteur où le tenon touche la tranche
+  arete: 62,           // la hauteur de l'arête entre le dessus de la tranche et son devant
+};
+/** Le centre, depuis le bord gauche, du tenon (ou du creux) de rang donné (0 pour le premier). */
+export function placeDuTenon(rang) {
+  return RELIEF.premier + rang * RELIEF.pas;
+}
+
+// La vibration de l'emboîtement : celle du choc fort de l'atelier (Atelier.svelte), en millisecondes.
+export const VIBRATION_DE_L_EMBOITEMENT = 25;
+
+/**
+ * Fait vibrer le téléphone une fois, au contact de deux briques.
+ * Reçoit : la fenêtre du navigateur (pour pouvoir l'essayer sans navigateur).
+ * Ne fait rien, et renvoie false, si le joueur a demandé moins d'animations à son appareil
+ * (prefers-reduced-motion), ou si l'appareil ne sait pas vibrer. Renvoie true s'il a vibré.
+ */
+export function vibrerAuContact(fenetre) {
+  if (fenetre?.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+  const vibreur = fenetre?.navigator;
+  if (typeof vibreur?.vibrate !== "function") return false;
+  try {
+    vibreur.vibrate(VIBRATION_DE_L_EMBOITEMENT);
+    return true;
+  } catch {
+    return false;     // certains navigateurs refusent de vibrer hors d'un geste du joueur
+  }
 }
 
 // ---- L'impression : A6, quatre par A4 ------------------------------------------------------
