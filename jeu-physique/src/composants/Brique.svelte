@@ -172,8 +172,9 @@
     return () => observateur.disconnect();
   });
 
-  // Les mesures du relief, pour le dessin des tranches (voir RELIEF, brique.js).
-  const { rayon: R, aplati: A, dessus: HAUT, pied: PIED, arete: ARETE, hauteur: H } = RELIEF;
+  // Les mesures du relief, pour le dessin des tranches (voir RELIEF, brique.js, et le § 7 du moule).
+  const { hauteur: HAUTEUR, devant: DEVANT, biais: BIAIS, ciel: CIEL, aplati: A, hauteurDuTenon: MONTE, base: BASE } = RELIEF;
+  const R = RELIEF.diametre / 2;
 </script>
 
 <!--
@@ -184,25 +185,40 @@
   tranche est translucide et les cylindres sont des creux, en pointillé.
 -->
 {#snippet tranche(sens, mot, tenons)}
-  <div class="tranche {sens}" class:ouverte={sens === "bas" && creuxOuverts}>
+  {@const haut = sens === "haut"}
+  {@const Y = haut ? CIEL : 0}                      <!-- le haut du dessus de la tranche, dans son dessin -->
+  {@const H = Y + HAUTEUR}                          <!-- la hauteur du dessin : en haut, le ciel des tenons en plus -->
+  {@const ARETE = Y + HAUTEUR - DEVANT}             <!-- l'arête entre le dessus et le devant -->
+  <!-- Trois creux et trois noms ne tiennent pas sur la tranche : les noms passent dessous, en
+       petit (§ 2.1 de la tranche du 16/12). Deux noms longs aussi. -->
+  {@const nomsDessous = !haut && (tenons.length === 3 || (tenons.length === 2 && tenons.some((t) => [...t.nom].length > 22)))}
+  <div class="tranche {sens}" class:ouverte={!haut && creuxOuverts} class:noms-dessous={nomsDessous} data-tenons={tenons.length}>
     <svg class="relief" viewBox="0 0 800 {H}" preserveAspectRatio="none" aria-hidden="true">
+      <!-- La dalle : le dessus (clair), le devant (la couleur de l'île), le côté (à l'ombre). -->
       <g class="dalle">
-        <polygon class="dessus" points="24,34 800,34 776,{ARETE} 0,{ARETE}" />
-        <rect class="devant" x="0" y={ARETE} width="776" height={H - ARETE} />
-        <polygon class="cote" points="776,{ARETE} 800,34 800,{H} 776,{H}" />
+        <polygon class="dessus" points="{BIAIS},{Y} 800,{Y} {800 - BIAIS},{ARETE} 0,{ARETE}" />
+        <rect class="devant" x="0" y={ARETE} width={800 - BIAIS} height={DEVANT} />
+        <polygon class="cote" points="{800 - BIAIS},{ARETE} 800,{Y} 800,{H} {800 - BIAIS},{H}" />
       </g>
-      <!-- Sans rien à montrer (un talon, une silhouette), un seul tenon vide, en pointillé. -->
+      <!-- En haut, un cylindre par notion fournie, qui monte au-dessus de la tranche. En bas, un
+           creux par notion réclamée : une ellipse en pointillé, le fond pâle de l'île dedans.
+           Sans rien à fournir (un talon, une silhouette), un creux vide en haut aussi. -->
       {#each (tenons.length > 0 ? tenons : [null]) as tenon, rang (rang)}
         {@const x = placeDuTenon(rang)}
-        <g class="tenon" class:creux={sens === "bas" || tenon === null}>
-          <path class="corps" d="M{x - R} {HAUT} V{PIED} A{R} {A} 0 0 0 {x + R} {PIED} V{HAUT} Z" />
-          <ellipse class="sommet" cx={x} cy={HAUT} rx={R} ry={A} />
-        </g>
+        {@const yBase = Y + BASE}
+        {#if haut && tenon !== null}
+          <g class="tenon" data-tenon={tenon.cle}>
+            <path class="corps" d="M{x - R} {yBase - MONTE} V{yBase} A{R} {A} 0 0 0 {x + R} {yBase} V{yBase - MONTE} Z" />
+            <ellipse class="sommet" cx={x} cy={yBase - MONTE} rx={R} ry={A} />
+          </g>
+        {:else}
+          <g class="tenon creux" data-tenon={tenon?.cle ?? ""}><ellipse class="sommet" cx={x} cy={yBase} rx={R} ry={A} /></g>
+        {/if}
       {/each}
     </svg>
     <span class="mot">{mot}</span>
-    <!-- Les noms, à côté des tenons, dans le même ordre. data-nombre : plus il y en a, plus ils sont écrits petit. -->
-    <div class="noms" data-nombre={tenons.length} style="--debut: {placeDuTenon(Math.max(tenons.length, 1) - 1) + R + 18};">
+    <!-- Les noms, à droite des tenons, dans le même ordre, jamais dessus. data-nombre : plus il y en a, plus ils sont écrits petit. -->
+    <div class="noms" data-nombre={tenons.length} style="--debut: {placeDuTenon(Math.max(tenons.length, 1) - 1) + R + 14};">
       {#each tenons as tenon (tenon.cle ?? tenon.nom)}
         {#if auTenon}
           <button type="button" class="nom" class:long={[...tenon.nom].length > 32} class:tres-long={[...tenon.nom].length > 42} data-tenon={tenon.cle} onclick={(evenement) => toucherUnTenon(evenement, sens, tenon.cle)}
@@ -406,33 +422,43 @@
   /* ---- Les tranches et leurs tenons en relief ---------------------------------------------
      Une tranche fait 100 unités de haut. Son dessin (le SVG) la remplit ; le mot et les noms
      sont posés par-dessus. */
+  /* Les mesures du relief (RELIEF, brique.js, § 7 du moule) : la tranche du haut fait 90 unités,
+     plus 45 de « ciel » où montent les tenons ; celle du bas, 90. */
   .tranche {
     position: relative;
     flex: none;
-    height: calc(100 * var(--u));
     background: var(--fond);
     font-family: "Bricolage Grotesque", Verdana, "DejaVu Sans", sans-serif;
   }
-  /* Posée sur une autre brique (Emboitement.svelte), la tranche du bas n'a plus de papier
-     derrière elle : on voit, à travers, les tenons de la brique d'en dessous. */
+  .tranche.haut { height: calc(135 * var(--u)); }
+  .tranche.bas { height: calc(90 * var(--u)); }
+  /* Les noms passés dessous : la tranche garde sa hauteur, et prend une ligne de plus. */
+  .tranche.bas.noms-dessous { height: calc(150 * var(--u)); }
+  /* Posée sur une autre brique (Emboitement.svelte, l'album), la tranche du bas n'a plus de
+     papier derrière elle : on voit, à travers, les tenons de la brique d'en dessous. */
   .tranche.ouverte { background: transparent; }
-  .relief { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .relief { position: absolute; top: 0; left: 0; display: block; width: 100%; }
+  .tranche.haut .relief { height: calc(135 * var(--u)); }
+  .tranche.bas .relief { height: calc(90 * var(--u)); }
   .dessus { fill: var(--k-clair); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
   .devant { fill: var(--k); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
   .cote { fill: var(--k-sombre); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
   .tenon .corps { fill: var(--k); stroke: var(--encre-brique); stroke-width: 3; stroke-linejoin: round; }
   .tenon .sommet { fill: var(--k-clair); stroke: var(--encre-brique); stroke-width: 3; }
-  /* La tranche du bas est translucide (30 % de la couleur de l'île). */
-  .tranche.bas .dalle { opacity: 0.3; }
-  /* Un creux (ou un tenon vide) : le même cylindre, sans matière, en pointillé. */
-  .tenon.creux .corps, .tenon.creux .sommet { fill: none; stroke-width: 2.5; stroke-dasharray: 6 6; }
+  /* La tranche du bas est translucide (40 % de la couleur de l'île) : on voit les creux, et ce
+     qu'il y a dessous. */
+  .tranche.bas .dalle { opacity: 0.4; }
+  /* Un creux (ou un tenon vide) : une ellipse en pointillé épais, le fond pâle de l'île dedans.
+     On doit voir le trou. */
+  .tenon.creux .sommet { fill: var(--k-pale); stroke-width: 3; stroke-dasharray: 9 7; }
+  /* Posée sur une autre brique, le creux laisse voir le tenon qui est dedans. */
+  .tranche.ouverte .tenon.creux .sommet { fill: none; }
 
-  /* Le mot, écrit sur le devant de la tranche. Il porte la couleur de ce devant : ainsi son
-     contraste se mesure sur son vrai fond. */
+  /* Le mot, écrit sur le devant de la tranche, à gauche. Il porte la couleur de ce devant :
+     ainsi son contraste se mesure sur son vrai fond. */
   .mot {
     position: absolute;
     left: calc(14 * var(--u));
-    bottom: calc(6 * var(--u));
     padding: 0 calc(6 * var(--u));
     font-size: calc(20 * var(--u));
     font-weight: 600;
@@ -440,21 +466,33 @@
     line-height: 1.25;
     text-transform: uppercase;
   }
-  .tranche.haut .mot { background: var(--k); color: var(--mot-haut); }
-  .tranche.bas .mot { background: var(--k-translucide); color: var(--mot-bas); }
+  .tranche.haut .mot { top: calc(99 * var(--u)); background: var(--k); color: var(--mot-haut); }
+  .tranche.bas .mot { top: calc(54 * var(--u)); background: var(--k-translucide); color: var(--mot-bas); }
 
-  /* Les noms : des étiquettes blanches au bord d'encre, à droite des tenons. */
+  /* Les noms : des étiquettes blanches au bord d'encre, à droite des tenons, à leur hauteur. */
   .noms {
     position: absolute;
-    left: calc(var(--debut, 270) * var(--u));   /* juste après le dernier tenon dessiné */
+    left: calc(var(--debut, 170) * var(--u));   /* juste après le dernier tenon dessiné */
     right: calc(34 * var(--u));
     top: 0;
-    bottom: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: calc(10 * var(--u));
   }
+  .tranche.haut .noms { bottom: calc(40 * var(--u)); }   /* centrés sur les tenons, qui montent dans le ciel */
+  .tranche.bas .noms { bottom: calc(46 * var(--u)); }    /* centrés sur les creux */
+  /* Les noms passés sous la tranche : sur une ou deux lignes, en petit, depuis la gauche. */
+  .tranche.noms-dessous .noms {
+    left: calc(30 * var(--u));
+    right: calc(30 * var(--u));
+    top: calc(96 * var(--u));
+    bottom: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: calc(6 * var(--u));
+  }
+  .tranche.noms-dessous .nom { height: calc(44 * var(--u)); font-size: calc(17 * var(--u)) !important; padding: 0 calc(10 * var(--u)) !important; }
   .nom {
     min-width: 0;
     display: inline-flex;

@@ -22,7 +22,7 @@
 -->
 <script>
   import Brique from "./Brique.svelte";
-  import { RELIEF, vibrerAuContact } from "../ocean/brique.js";
+  import { recouvrementDeLEmboitement, vibrerAuContact } from "../ocean/brique.js";
 
   let {
     dessus,                    // la brique gagnée (ce que rend briqueDeLaNotion)
@@ -35,9 +35,9 @@
   const DUREE = 350;           // la descente, en millisecondes
   // De combien la brique du dessus est levée avant de descendre, en unités de la carte.
   const LEVEE = 190;
-  // De combien la brique du dessous remonte pour que les deux tranches se recouvrent : la
-  // hauteur d'une tranche, plus l'épaisseur des deux bords.
-  const RECOUVREMENT = RELIEF.hauteur + 8;
+  // De combien la brique du dessous remonte pour que les creux de l'une coiffent les tenons de
+  // l'autre (voir recouvrementDeLEmboitement), plus l'épaisseur des deux bords (4 chacun).
+  const RECOUVREMENT = recouvrementDeLEmboitement() + 8;
 
   // La brique vient-elle de se poser ? Le contact ne compte qu'une fois par descente.
   let enDescente = false;

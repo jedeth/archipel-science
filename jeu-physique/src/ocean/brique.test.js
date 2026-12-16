@@ -7,10 +7,11 @@ import {
   nomCourt, couper, dateDeLaPastille, contraste, meler, encreSur, lisibleSur,
   notionPrincipale, aUneCarte, briqueDeLaCarte, briqueDUnTalon, feuillesA6, estUneBrique,
   briqueDeLaNotion, quiReclame, voisine, RELIEF, placeDuTenon, VIBRATION_DE_L_EMBOITEMENT, vibrerAuContact,
+  recouvrementDeLEmboitement, rangeesDeLIle, ileToutEnBriques, talonEnBoutDeRangee, TALON_VISIBLE_A,
 } from "./brique.js";
 import { CARTES } from "./cartes.js";
 import { ILE } from "./ocean.js";
-import { NOTIONS, LISTE } from "../notions/notions.js";
+import { NOTIONS, LISTE, avantTout } from "../notions/notions.js";
 import { NATURES, NATURE_DE, natureDeLaNotion, SORTES, SORTE_DE, sorteDeLaNotion } from "../notions/sortes.js";
 
 const boite1 = CARTES.find((carte) => carte.etape === "boite1");
@@ -231,17 +232,111 @@ describe("les voisines : la brique qui entre quand on touche un tenon", () => {
   });
 });
 
-describe("les tenons en relief : un tenon et un creux de même rang sont à la même place", () => {
-  it("trois tenons tiennent dans la moitié gauche de la tranche, sans se toucher", () => {
-    const places = [0, 1, 2].map(placeDuTenon);
-    expect(places).toEqual([RELIEF.premier, RELIEF.premier + RELIEF.pas, RELIEF.premier + 2 * RELIEF.pas]);
-    expect(RELIEF.pas).toBeGreaterThan(2 * RELIEF.rayon);                    // ils ne se chevauchent pas
-    expect(places[0] - RELIEF.rayon).toBeGreaterThan(34);                    // hors du coin arrondi de la carte
-    expect(places[TENONS_AU_PLUS.reclame - 1] + RELIEF.rayon).toBeLessThan(400);
-    // Le tenon dépasse du dessus de la tranche, et son pied est sur ce dessus.
-    expect(RELIEF.dessus).toBeLessThan(RELIEF.pied);
-    expect(RELIEF.pied).toBeLessThan(RELIEF.arete);
-    expect(RELIEF.arete).toBeLessThan(RELIEF.hauteur);
+describe("les tenons en relief : les mesures du § 7 du moule (16/12, 17 h 45)", () => {
+  it("des tranches de 90 (le devant en prend 55), des tenons de 110 de diamètre et 40 de haut, le premier à 100, puis tous les 150", () => {
+    expect([RELIEF.hauteur, RELIEF.devant, RELIEF.diametre, RELIEF.aplati * 2, RELIEF.hauteurDuTenon, RELIEF.premier, RELIEF.pas, RELIEF.opaciteDuBas])
+      .toEqual([90, 55, 110, 44, 40, 100, 150, 0.4]);
+    expect([0, 1, 2].map(placeDuTenon)).toEqual([100, 250, 400]);
+  });
+
+  it("trois creux tiennent sur la tranche sans se toucher ; un tenon et un creux de même rang sont à la même place", () => {
+    const rayon = RELIEF.diametre / 2;
+    expect(RELIEF.pas).toBeGreaterThan(RELIEF.diametre);                      // ils ne se chevauchent pas
+    expect(placeDuTenon(0) - rayon).toBeGreaterThan(34);                      // hors du coin arrondi de la carte
+    expect(placeDuTenon(TENONS_AU_PLUS.reclame - 1) + rayon).toBeLessThan(800 - 300);   // il reste de la place pour les noms
+    // Le sommet du tenon monte dans le ciel de la tranche, sans en sortir.
+    expect(RELIEF.base - RELIEF.hauteurDuTenon + RELIEF.ciel - RELIEF.aplati).toBeGreaterThanOrEqual(0);
+    // Posée sur une autre, une brique descend de 95 unités : ses creux coiffent alors les tenons.
+    expect(recouvrementDeLEmboitement()).toBe(95);
+  });
+});
+
+// ---- M3 : l'album par rangées ---------------------------------------------------------------
+describe("l'album par rangées : une rangée par lignée", () => {
+  // L'île « La boîte noire », dont toutes les cartes sortiraient au moule de la brique.
+  const boite = CARTES.filter((carte) => carte.ile === "boite").map((carte) => ({ ...carte, moule: "brique" }));
+
+  it("aujourd'hui, La boîte noire mêle les deux moules : une grille de huit, une rangée d'une brique", () => {
+    const album = rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []);
+    expect(album.grille.map((c) => c.etape)).toEqual(["boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"]);
+    expect(album.rangees.map((r) => r.briques.map((b) => b.carte.etape))).toEqual([["boite1"]]);
+    expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(false);
+    expect(ileToutEnBriques(boite)).toBe(true);
+    expect(ileToutEnBriques([])).toBe(false);
+  });
+
+  it("toute en briques : une rangée par tête, la lignée dessous, de la plus récente à la plus ancienne", () => {
+    const album = rangeesDeLIle(boite, []);
+    expect(album.grille).toEqual([]);
+    const rangees = Object.fromEntries(album.rangees.map((r) => [r.tete, r.briques.map((b) => b.carte.etape)]));
+    // « Le portrait de la machine » (boite2) est la lignée commune : il n'a pas de rangée à lui, il est au bas des autres.
+    expect(rangees["courbe-d-une-fonction"]).toBe(undefined);
+    expect(rangees["fonction-cube-racine"]).toEqual(["boite6", "boite5", "boite2"]);
+    expect(rangees["parite-fonction"]).toEqual(["boite7", "boite2"]);
+    expect(rangees["image-antecedent"]).toEqual(["boite1"]);
+    // Dans l'ordre des étapes de leur tête.
+    expect(album.rangees.map((r) => r.briques[0].carte.etape)).toEqual(["boite1", "boite3", "boite4", "boite6", "boite7", "boite8", "boite9"]);
+    // Chaque brique d'une rangée réclame, de proche en proche, celle d'en dessous.
+    for (const r of album.rangees) {
+      for (let i = 0; i + 1 < r.briques.length; i++) expect(avantTout(r.briques[i].cle), r.tete).toContain(r.briques[i + 1].cle);
+    }
+  });
+
+  it("gagnée, à gagner, silhouette : selon ce qui est traversé et ce qui se joue", () => {
+    const album = rangeesDeLIle(boite, ["boite2", "boite5"], boite.map((c) => c.etape).filter((e) => e !== "boite3"));
+    const etats = Object.fromEntries(album.rangees.flatMap((r) => r.briques.map((b) => [b.carte.etape, b.etat])));
+    expect(etats.boite2).toBe("gagnee");
+    expect(etats.boite5).toBe("gagnee");
+    expect(etats.boite6).toBe("a-gagner");
+    expect(etats.boite3).toBe("silhouette");
+    expect(album.rangees.find((r) => r.tete === "fonction-cube-racine").manque).toBe(1);
+    expect(album.rangees.find((r) => r.tete === "resolution-graphique").manque).toBe(1);
+  });
+
+  it("le talon en bout de rangée : montré quand il manque au plus deux briques, invisible sinon", () => {
+    // La première notion qui réclame « La parité d'une fonction » est un talon déclaré.
+    const talon = quiReclame("parite-fonction")[0];
+    expect(NOTIONS[talon].talon).toBe(true);
+    expect(talonEnBoutDeRangee("parite-fonction", 0).cle).toBe(talon);
+    expect(talonEnBoutDeRangee("parite-fonction", 0).phrase).toContain("c'est la prochaine");
+    expect(talonEnBoutDeRangee("parite-fonction", 2).phrase).toContain("tu es à 2 briques d'elle");
+    expect(talonEnBoutDeRangee("parite-fonction", TALON_VISIBLE_A + 1)).toBe(null);
+    // Personne ne réclame « Image et antécédent » : pas de talon, même la rangée finie.
+    expect(talonEnBoutDeRangee("image-antecedent", 0)).toBe(null);
+    // Dans l'album : la rangée de boite7 (il manque boite7 et boite2 : deux) a son talon ; pas celle de boite6 (il en manque trois).
+    const album = rangeesDeLIle(boite, []);
+    expect(album.rangees.find((r) => r.tete === "parite-fonction").talon?.cle).toBe(talon);
+    expect(album.rangees.find((r) => r.tete === "fonction-cube-racine").talon).toBe(null);
+    // Un talon ne se montre jamais ailleurs qu'en bout d'une rangée presque finie : la grille n'en a pas.
+    expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).rangees[0].talon).toBe(null);
+  });
+
+  it("les lignées de CARTES-POKEMON § 2 (la flèche, la chute, le son) se calculent depuis la carte des notions", () => {
+    // La carte du collège descend de celle du primaire ; celle du lycée descend de celle du primaire
+    // aussi. Mais la carte du lycée ne descend PAS de celle du collège : dans la carte des notions,
+    // « Bout à bout » (tresor4) et « La flèche étirée » (tresor11) sont deux filles de « Trois pas à
+    // l'est » (tresor2), de même pour la chute. Deux rangées, donc, pas une : c'est la carte qui décide.
+    const descend = (haut, bas) => avantTout(notionPrincipale(haut).cle).includes(notionPrincipale(bas).cle);
+    expect(descend("tresor4", "tresor2")).toBe(true);
+    expect(descend("tresor11", "tresor2")).toBe(true);
+    expect(descend("tresor11", "tresor4")).toBe(false);
+    expect(descend("chute4", "chute2")).toBe(true);
+    expect(descend("chute11", "chute2")).toBe(true);
+    expect(descend("chute11", "chute4")).toBe(false);
+    expect(descend("tambour4", "tambour1")).toBe(true);
+    // Si l'île au trésor passait toute en briques : « Trois pas à l'est » (tresor2) est au bas de la
+    // rangée où se trouve « La flèche étirée » (tresor11), et dans chaque rangée une brique est
+    // toujours AU-DESSUS de ses ancêtres (la plus ancienne en bas), même quand la lignée a deux parents.
+    const tresor = CARTES.filter((carte) => carte.ile === "tresor").map((carte) => ({ ...carte, moule: "brique" }));
+    const album = rangeesDeLIle(tresor, []);
+    const rangeeAvec = (etape) => album.rangees.find((r) => r.briques.some((b) => b.carte.etape === etape)).briques.map((b) => b.carte.etape);
+    expect(rangeeAvec("tresor11")).toContain("tresor2");
+    expect(rangeeAvec("tresor4")).toContain("tresor2");
+    for (const r of album.rangees) {
+      for (let i = 0; i < r.briques.length; i++) {
+        for (let j = i + 1; j < r.briques.length; j++) expect(avantTout(r.briques[j].cle), `${r.briques[j].cle} au-dessous de ${r.briques[i].cle}`).not.toContain(r.briques[i].cle);
+      }
+    }
   });
 });
 
