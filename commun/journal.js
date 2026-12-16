@@ -128,3 +128,18 @@ export function depuisLeDernierEffacement(faits) {
   const rang = faits.map((fait) => fait.fait).lastIndexOf(PARCOURS_EFFACE);
   return faits.slice(rang + 1);
 }
+
+// ---- Le jour, à l'heure de l'appareil ----------------------------------------------------
+
+/**
+ * Le jour d'un instant, À L'HEURE DE L'APPAREIL : « 2026-12-17 ».
+ * Reçoit : un instant écrit à l'heure universelle ("2026-12-16T23:30:00.000Z"), ou une Date.
+ * La révision compte ses jours ainsi (REVISION.md § 2, point 8) : pour un enfant, « demain »
+ * commence à minuit chez lui. À Paris, l'instant de l'exemple tombe déjà le 17, à 0 h 30.
+ * (Écrite dans le jeu le 16/12/2026 ; rangée ici avec la tranche A3, pour la page du parent.)
+ */
+export function jourLocal(instant) {
+  const date = instant instanceof Date ? instant : new Date(instant);
+  const deuxChiffres = (nombre) => String(nombre).padStart(2, "0");
+  return date.getFullYear() + "-" + deuxChiffres(date.getMonth() + 1) + "-" + deuxChiffres(date.getDate());
+}

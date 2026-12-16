@@ -810,6 +810,11 @@ test('le dossier commun : seuls ses modules sortent, ni ses essais ni ses autres
   }
   const titres = await fetch(`${base}/commun/titres-du-jeu.js`, { headers: { cookie: cookies } });
   assert.equal(titres.status, 200);
+  // La boîte à cartes de la révision (tranche A3) : la page du parent l'importe pour compter
+  // les cartes dues, et la boîte importe à son tour les règles du journal, sa voisine.
+  const boite = await fetch(`${base}/commun/boite-a-cartes.js`, { headers: { cookie: cookies } });
+  assert.equal(boite.status, 200);
+  assert.match(await boite.text(), /from "\.\/journal\.js"/);
 });
 
 test('le jeu de physique absent (dossier non réglé) : une page qui le dit, pas une erreur', async () => {
@@ -940,6 +945,41 @@ test('le journal du jeu : le parent lit celui de chaque enfant, pas l’inverse'
     assert.deepEqual(await r.json(), { erreur: 'Élève inconnu.' }, nom);
   }
   fs.rmSync(chemin, { force: true });
+});
+
+// La révision (REVISION.md, tranche A3, 16/12/2026). Le serveur ne compte rien : il rend au
+// parent les faits de chaque enfant, et la page calcule sa ligne avec la boîte du jeu
+// (commun/boite-a-cartes.js). L'essai fait tout le chemin : deux élèves déposent, le parent lit.
+test('la révision : la ligne du parent, « faites cette semaine / dues aujourd’hui », une par enfant', async () => {
+  const { revisionsDeLEnfant, phraseDesRevisions } = await import('../client/js/journal-du-jeu.js');
+  const { TITRES_DU_JEU } = await import('../../commun/titres-du-jeu.js');
+  for (const nom of ['eleve', 'eleve2']) fs.rmSync(path.join(dossier, 'journal', `${nom}.jsonl`), { force: true });
+  // Mardi 15 décembre 2026, à l'heure de la machine : deux cartes gagnées par le premier
+  // enfant, une par le second. Mercredi 16, le premier en revoit une : « je savais ».
+  const le = (jour, heure) => new Date(2026, 11, jour, heure).toISOString();
+  const eleve = await connexion('eleve', 'secret123');
+  await deposerLeJournal(eleve.cookies, 'eleve', { depuis: null, faits: [
+    faitDuJeu('g1', { sur: 'boite1', quand: le(15, 17) }),
+    faitDuJeu('g2', { sur: 'boite2', quand: le(15, 18) }),
+    faitDuJeu('r1', { fait: 'carte-revisee', sur: 'boite1', resultat: 'su', quand: le(16, 9) }),
+    faitDuJeu('r2', { fait: 'carte-revisee', sur: 'boite2', quand: le(16, 10) }),   // sans réponse : refusé
+  ] });
+  const eleve2 = await connexion('eleve2', 'secret123');
+  await deposerLeJournal(eleve2.cookies, 'eleve2', { depuis: null, faits: [faitDuJeu('h1', { sur: 'boite1', quand: le(15, 17) })] });
+  const parent = await connexion('parent', 'papa1234');
+  const ligne = async (nom, maintenantDuParent) => {
+    const r = await fetch(`${base}/api/parent/journal/${nom}`, { headers: { cookie: parent.cookies } });
+    return phraseDesRevisions(revisionsDeLEnfant((await r.json()).faits, TITRES_DU_JEU, maintenantDuParent));
+  };
+  const mercrediMidi = new Date(2026, 11, 16, 12);
+  assert.equal(await ligne('eleve', mercrediMidi), 'Révisions : 1 faite cette semaine · 1 due aujourd’hui.');
+  assert.equal(await ligne('eleve2', mercrediMidi), 'Révisions : 0 faite cette semaine · 1 due aujourd’hui.');
+  // Samedi 19 : la carte revue mercredi revient (trois jours), l'autre attend toujours.
+  assert.equal(await ligne('eleve', new Date(2026, 11, 19, 12)), 'Révisions : 1 faite cette semaine · 2 dues aujourd’hui.');
+  // La page du parent a sa ligne, et rien d'autre de neuf.
+  const page = await (await fetch(`${base}/parent`, { headers: { cookie: parent.cookies } })).text();
+  assert.match(page, /<p id="jeu-revisions"><\/p>/);
+  for (const nom of ['eleve', 'eleve2']) fs.rmSync(path.join(dossier, 'journal', `${nom}.jsonl`), { force: true });
 });
 
 test('le journal du jeu : un journal plein ne grossit plus, et le parent le voit', async () => {

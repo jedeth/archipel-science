@@ -27,6 +27,7 @@
   import { onMount } from "svelte";
   import CarteDeLOcean from "../composants/CarteDeLOcean.svelte";
   import { journal } from "../lib/journal.svelte.js";
+  import { depot } from "../lib/depot.svelte.js";
   import { SU, A_MOITIE, OUBLIE } from "../lib/journal.js";
   import { carteDeLEtape, cartesGagnees } from "../ocean/ocean.js";
   import { cartesDuJour, etatDeLaCarte, phraseDeLaSuite } from "./boite.js";
@@ -68,6 +69,10 @@
   function repondre(resultat) {
     journal.noterUneRevision(carte.etape, resultat);
     suite = phraseDeLaSuite(etatDeLaCarte(journal.faits, carte.etape, new Date()));
+    // La révision part tout de suite dans le compte de l'enfant (tranche A4, 16/12/2026).
+    // Sans cela, elle attendait qu'il repasse par la carte ou rouvre le jeu : la page du
+    // parent avait du retard. Sans réseau, rien ne se perd : le fait part au retour.
+    depot.deposer();
   }
 
   function carteSuivante() {

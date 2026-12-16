@@ -96,8 +96,9 @@ L'outillage trouvé sur le PC : Node 24.12.0, Git 2.52 (`core.autocrlf=input`), 
   `%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg_…\ffmpeg-9.1-full_build\bin\ffmpeg.exe`.
   Les ajouter au PATH est un réglage de Windows, que Jérôme fait s'il le veut
   (`INSTALLER-EN-LOCAL.md` § 1).
-- **Le Bash de Git ne démarre pas** depuis Claude Code sur ce PC (erreur de Cygwin au
-  lancement) : tout passe par PowerShell.
+- **Le Bash de Git ne démarrait pas** depuis Claude Code sur ce PC le 16/12 au matin (erreur de
+  Cygwin au lancement). L'après-midi, il démarre : le testeur-élève s'en sert (tranche U4).
+  Le travail du bâtisseur passe toujours par PowerShell.
 - **`outils/compte.js creer` par un tube PowerShell échoue** (« Les deux saisies diffèrent ») :
   PowerShell termine les lignes par « retour chariot + saut de ligne », et l'outil lit alors une
   ligne vide en trop. Au clavier, il marche. À corriger un jour dans `demanderSansEcho`.
@@ -115,7 +116,7 @@ L'outillage trouvé sur le PC : Node 24.12.0, Git 2.52 (`core.autocrlf=input`), 
 |---|---|
 | `npm test` à la racine | **vert** : `commun` 53, appli 791 et 7 sautés, jeu 4 012 |
 | le kit de figures (`blender/tests`) | **vert** : 54 |
-| le banc du testeur (`jeu-physique/essais/testeur`) | **11 échecs sur 51** : chemins du serveur, prise Unix, `os.getuid`. C'est la tranche U4 |
+| le banc du testeur (`jeu-physique/essais/testeur`) | le 16/12 au matin, 11 échecs sur 51 (chemins du serveur, prise Unix, `os.getuid`) ; **vert depuis la tranche U4, le 16/12 après-midi : 68**, et le testeur joue sur le PC contre un serveur local (`essais/testeur/LISEZ-MOI.md` §§ 8 et 9) |
 
 Au premier lancement, 13 essais échouaient sous Windows, tous écrits pour Linux ; aucun ne
 montrait un défaut du code. Ils sont rendus portables sur cette branche :

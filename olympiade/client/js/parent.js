@@ -20,7 +20,7 @@ import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
-import { resumeDuJournal } from './journal-du-jeu.js';
+import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions } from './journal-du-jeu.js';
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
@@ -230,7 +230,7 @@ function compter(nombre, singulier, pluriel) {
 function rendreJeuDeSciences() {
   const liste = $('jeu-faits');
   liste.innerHTML = '';
-  for (const id of ['jeu-cartes', 'jeu-depot']) $(id).textContent = '';
+  for (const id of ['jeu-cartes', 'jeu-revisions', 'jeu-depot']) $(id).textContent = '';
   for (const id of ['jeu-inconnus', 'jeu-effacement', 'jeu-illisibles', 'jeu-plein']) $(id).hidden = true;
   if (etat.journal === null) {
     $('jeu-etapes').textContent = 'Le journal du jeu n’a pas pu être lu.';
@@ -257,6 +257,9 @@ function rendreJeuDeSciences() {
   $('jeu-cartes').textContent = r.cartes.length > 0
     ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.nomsDesCartes.join(', ')}.`
     : 'Aucune carte gagnée.';
+  // La révision (REVISION.md, tranche A3) : combien de cartes l'enfant a revues depuis lundi,
+  // et combien l'attendent aujourd'hui. Deux nombres, calculés depuis les faits.
+  $('jeu-revisions').textContent = phraseDesRevisions(revisionsDeLEnfant(etat.journal.faits, TITRES_DU_JEU, new Date()));
   // L'appli range ce que le jeu dépose sans savoir ce qu'est une étape. Un nom qu'elle
   // ne reconnaît pas n'est donc pas refusé : il est montré ici, pour qu'on le voie.
   if (r.inconnus.length > 0) {

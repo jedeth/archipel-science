@@ -1,7 +1,7 @@
 // test/journal-du-jeu-parent.test.js — le journal du jeu de sciences, lu par la page du parent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal } from '../client/js/journal-du-jeu.js';
+import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions } from '../client/js/journal-du-jeu.js';
 import { TITRES_DU_JEU } from '../../commun/titres-du-jeu.js';
 
 /** Des titres d'essai, de la forme de commun/titres-du-jeu.js. */
@@ -148,4 +148,75 @@ test('les titres du dépôt : la page du parent lit le fichier que le jeu écrit
   assert.deepEqual(r.nomsDesEtapes, ['« Le message codé »']);
   assert.deepEqual(r.nomsDesCartes, ['« EAU »']);
   assert.deepEqual(r.inconnus, []);
+});
+
+// ── La révision : une ligne pour le parent (REVISION.md, tranche A3, 16/12/2026) ──────────
+// Les dates sont fabriquées à l'heure de la machine qui lance l'essai (new Date(année, mois,
+// jour, heure)) : l'essai dit la même chose à Paris et sur GitHub.
+
+/** Un instant, écrit comme dans le journal : le jour de décembre 2026 et l'heure, à l'heure locale. */
+const le = (jour, heure = 17) => new Date(2026, 11, jour, heure).toISOString();
+/** Une étape traversée, puis une révision, de la forme rangée par le serveur. */
+const gain = (id, sur, jour) => ({ id, quand: le(jour), qui: 'come', appareil: 'pc', fait: 'etape-traversee', sur, recu: le(jour) });
+const revision = (id, sur, jour, resultat = 'su', heure = 18) => ({ id, quand: le(jour, heure), qui: 'come', appareil: 'pc', fait: 'carte-revisee', sur, resultat, recu: le(jour, heure) });
+/** Trois étapes dont deux ont une carte de l'océan. */
+const REVISABLES = { etapes: { boite1: 'La machine à nombres', boite2: 'B', ep1: 'Le message codé' }, revisables: ['boite1', 'boite2'] };
+
+test('revisionsDeLEnfant : rien de fait, rien de dû, sur un journal vide ou illisible', () => {
+  const mercredi = new Date(2026, 11, 16, 12);
+  assert.deepEqual(revisionsDeLEnfant([], REVISABLES, mercredi), { faites: 0, dues: 0 });
+  assert.deepEqual(revisionsDeLEnfant(null, REVISABLES, mercredi), { faites: 0, dues: 0 });
+  assert.deepEqual(revisionsDeLEnfant([gain('g', 'boite1', 15)], null, mercredi), { faites: 0, dues: 0 });
+});
+
+test('revisionsDeLEnfant : une carte gagnée hier est due aujourd’hui ; une étape sans carte ne l’est jamais', () => {
+  const faits = [gain('g1', 'boite1', 15), gain('g2', 'ep1', 15)];
+  assert.deepEqual(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 15, 20)), { faites: 0, dues: 0 }); // le soir du gain
+  assert.deepEqual(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 16, 8)), { faites: 0, dues: 1 });  // le lendemain
+});
+
+test('revisionsDeLEnfant : une carte revue n’est plus due, et compte pour la semaine', () => {
+  const faits = [gain('g1', 'boite1', 15), gain('g2', 'boite2', 15), revision('r1', 'boite1', 16)];
+  // Mercredi soir : boite1 est revue (dans trois jours), boite2 attend encore.
+  assert.deepEqual(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 16, 20)), { faites: 1, dues: 1 });
+  // Samedi 19, trois jours après : la revoilà.
+  assert.deepEqual(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 19, 9)), { faites: 1, dues: 2 });
+});
+
+test('revisionsDeLEnfant : la semaine commence lundi à minuit ; deux réponses le même jour comptent une fois', () => {
+  const faits = [
+    gain('g1', 'boite1', 1), gain('g2', 'boite2', 1),
+    revision('r0', 'boite1', 13, 'oublie'),             // dimanche 13 : la semaine d'avant
+    revision('r1', 'boite1', 14, 'oublie', 8),          // lundi 14, deux fois
+    revision('r2', 'boite1', 14, 'su', 19),
+    revision('r3', 'boite2', 15, 'a-moitie'),           // mardi 15
+  ];
+  assert.equal(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 16, 12)).faites, 2);
+  // Le lundi suivant, à 0 h 05 : la semaine recommence.
+  assert.equal(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 21, 0, 5)).faites, 0);
+  // Un dimanche : la semaine est celle qui a commencé le lundi d'avant.
+  assert.equal(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 20, 23)).faites, 2);
+});
+
+test('revisionsDeLEnfant : après « Tout effacer », plus rien n’est dû ni compté', () => {
+  const faits = [gain('g1', 'boite1', 14), revision('r1', 'boite1', 15),
+    { id: 'e', quand: le(15, 20), qui: 'come', appareil: 'pc', fait: 'parcours-efface', sur: null, recu: le(15, 20) }];
+  assert.deepEqual(revisionsDeLEnfant(faits, REVISABLES, new Date(2026, 11, 18, 12)), { faites: 0, dues: 0 });
+});
+
+test('revisionsDeLEnfant : dix cartes dues au plus, comme dans la porte « Réviser » de l’enfant', () => {
+  const noms = Array.from({ length: 14 }, (_, i) => `ile${i}`);
+  const faits = noms.map((nom, i) => gain(`g${i}`, nom, 10));
+  assert.equal(revisionsDeLEnfant(faits, { revisables: noms }, new Date(2026, 11, 16, 12)).dues, 10);
+});
+
+test('revisionsDeLEnfant : le vrai fichier des titres dit quelles étapes ont une carte', () => {
+  assert.ok(TITRES_DU_JEU.revisables.includes('boite1'));
+  assert.deepEqual(revisionsDeLEnfant([gain('g1', 'boite1', 15)], TITRES_DU_JEU, new Date(2026, 11, 16, 8)), { faites: 0, dues: 1 });
+});
+
+test('phraseDesRevisions : deux nombres, accordés, sans jugement', () => {
+  assert.equal(phraseDesRevisions({ faites: 0, dues: 0 }), 'Révisions : 0 faite cette semaine · 0 due aujourd’hui.');
+  assert.equal(phraseDesRevisions({ faites: 1, dues: 1 }), 'Révisions : 1 faite cette semaine · 1 due aujourd’hui.');
+  assert.equal(phraseDesRevisions({ faites: 3, dues: 2 }), 'Révisions : 3 faites cette semaine · 2 dues aujourd’hui.');
 });

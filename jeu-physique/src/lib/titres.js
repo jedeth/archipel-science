@@ -24,6 +24,10 @@
   admet (la distance n'a pas de tuiles) et le libellé de chaque erreur (« x et y échangés »).
   Ils sont écrits dans le jeu (src/olympiade/vecteurs.js et src/seance/modes.js) ; le même
   fichier commun les lui apporte, dans une troisième partie, « seance ».
+
+  LA RÉVISION (tranche A3, 16 décembre 2026). La page du parent dit combien de cartes sont à
+  revoir aujourd'hui. Seules les cartes de l'océan se révisent, et toutes les étapes n'ont pas
+  de carte : une quatrième partie, « revisables », donne la liste des étapes qui en ont une.
 */
 
 /**
@@ -31,13 +35,15 @@
  * Reçoit : episodes : le dictionnaire EPISODE de src/carte/episodes.js ({ ep1: { titre }, … }) ;
  *          cartes   : la liste CARTES du Chimiodex ([{ id, nom }, …]) ;
  *          seance   : ce que rend seanceDuJeu (plus bas), les compétences de « Ma séance » avec
- *                     leur nom, leurs façons et les libellés de leurs erreurs ; {} si on ne la donne pas.
+ *                     leur nom, leurs façons et les libellés de leurs erreurs ; {} si on ne la donne pas ;
+ *          cartesDeLOcean : la liste CARTES de src/ocean/cartes.js ([{ etape }, …]) ; [] si on ne la donne pas.
  * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … },
- *             seance: { "vec-somme": { nom, facons, erreurs }, … } },
+ *             seance: { "vec-somme": { nom, facons, erreurs }, … },
+ *             revisables: ["parts1", …] : les étapes qui ont une carte de l'océan },
  *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas ; la
  *           séance est recopiée telle quelle.
  */
-export function titresDuJeu(episodes, cartes, seance = {}) {
+export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = []) {
   const estUnTitre = (texte) => typeof texte === "string" && texte !== "";
   const etapes = {};
   for (const [id, episode] of Object.entries(episodes)) {
@@ -47,7 +53,9 @@ export function titresDuJeu(episodes, cartes, seance = {}) {
   for (const carte of cartes) {
     if (estUnTitre(carte.nom)) nomsDesCartes[carte.id] = carte.nom;
   }
-  return { etapes, cartes: nomsDesCartes, seance };
+  // De chaque carte de l'océan, on ne garde que le nom de son étape : c'est son identifiant.
+  const revisables = cartesDeLOcean.map((carte) => carte.etape).filter(estUnTitre);
+  return { etapes, cartes: nomsDesCartes, seance, revisables };
 }
 
 /**
@@ -84,6 +92,7 @@ const EN_TETE = `/*
   du parent, dans l'appli de la famille, s'en sert pour écrire « Le verre retourné » là où
   le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
   « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
+  La partie « revisables » donne les étapes qui ont une carte de l'océan : celles-là se révisent.
 
   Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 

@@ -5,12 +5,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 const JEU = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const RACINE = path.resolve(JEU, "..");
 const require = createRequire(path.join(RACINE, "olympiade", "package.json"));
 const bcrypt = require("bcryptjs");
-const { creerApplication } = await import(path.join(RACINE, "olympiade", "serveur.js"));
+// pathToFileURL : sous Windows, « import » refuse un chemin « C:\…» ; il veut une adresse « file:///C:/… ».
+const { creerApplication } = await import(pathToFileURL(path.join(RACINE, "olympiade", "serveur.js")).href);
 const [dossier, port] = process.argv.slice(2);
 if (!fs.existsSync(path.join(dossier, "comptes.json"))) {
   fs.writeFileSync(path.join(dossier, "comptes.json"), JSON.stringify([
