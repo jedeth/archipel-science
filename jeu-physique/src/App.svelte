@@ -344,20 +344,21 @@
   // le composant disparaît : la surveillance s'arrête alors.
   onMount(() => hote.surveiller());
 
-  // Le petit message d'état de Giac, en bas de l'écran. Utile pendant le développement.
-  let messageGiac = $state("Giac : en attente…");
+  // L'état de Giac (le moteur de calcul) s'écrit dans la CONSOLE du navigateur, pour qui
+  // développe. Jusqu'au 16 décembre 2026, « Giac prêt en 229 ms » restait écrit en bas de
+  // tous les écrans : le testeur-élève l'a relevé comme un mot jamais défini. Un enfant ne
+  // le voit plus. Quand Giac manque, chaque écran qui en a besoin le dit lui-même.
 
   onMount(() => {
     // On attend deux dessins de l'écran avant de charger Giac (19 Mo) :
     // le joueur voit ainsi la page tout de suite, sans écran blanc.
     requestAnimationFrame(() => {
       requestAnimationFrame(async () => {
-        messageGiac = "Giac : chargement…";
         try {
           await chargerGiac();
-          messageGiac = "Giac prêt en " + etatDeGiac.dureeEnMs + " ms";
+          console.info("Giac prêt en " + etatDeGiac.dureeEnMs + " ms");
         } catch (erreur) {
-          messageGiac = "Giac : ÉCHEC — " + erreur.message;
+          console.error("Giac : ÉCHEC — " + erreur.message);
         }
       });
     });
@@ -385,7 +386,6 @@
   <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auVoirLesPortes={voirLesPortes} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
 {/if}
 
-<footer>{messageGiac}</footer>
 
 <FicheOrigine />
 
@@ -471,10 +471,4 @@
     height: env(safe-area-inset-bottom);
   }
 
-  footer {
-    padding: 4px 16px calc(8px + env(safe-area-inset-bottom)) 16px;
-    font-size: 11px;
-    color: var(--encre-douce);
-    text-align: center;
-  }
 </style>

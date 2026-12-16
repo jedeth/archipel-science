@@ -235,6 +235,9 @@ try:
         ligne = pp.locator("#jeu-revisions").inner_text()
         note(ligne == "Révisions : 2 faites cette semaine · 0 due aujourd’hui.", "zoe : « " + ligne + " »")
         note("révisée : je savais" in pp.locator("#jeu-faits").inner_text() and "révisée : je ne savais plus" in pp.locator("#jeu-faits").inner_text(), "et la liste de ses faits dit les deux révisions, avec les mots de l'enfant")
+        # Une seule ligne pour toutes les cartes gagnées (16/12/2026) : ici, deux cartes de l'océan.
+        cartes = pp.locator("#jeu-cartes").inner_text()
+        note(cartes == "2 cartes gagnées.", "zoe : « " + cartes + " » (plus « Aucune carte gagnée » au-dessus des révisions)")
         pp.locator("#jeu-sciences").scroll_into_view_if_needed()
         pp.screenshot(path=str(VUES / "revision-hors-ligne-3-parent.png"), full_page=True)
         pp.locator("#jeu-sciences").screenshot(path=str(VUES / "revision-hors-ligne-4-parent-jeu.png"))

@@ -13,8 +13,13 @@ const LYCEE_1 = {};
   // Une machine à nombres : une boîte à la couleur de l'île, une fente de chaque côté.
   const machine = (x, y, w, h) => P.ombre(x + w / 2, y + h + 10, w / 2, 6) + P.pave(x, y, w, h, "f", 10) + P.lum(`M${x} ${y}h${w}v${h}h${-w}Z`) +
     `<rect class="n" x="${x - 4}" y="${y + h / 2 - 5}" width="12" height="10" rx="2"/><rect class="n" x="${x + w - 8}" y="${y + h / 2 - 5}" width="12" height="10" rx="2"/>`;
-  // Une ligne d'un tableau de signes : son étiquette, puis les signes dans les colonnes.
-  const ligne = (y, etiquette, signes) => T(70, y, etiquette, "s") + signes.map((s, i) => T(120 + i * 44, y, s, "s")).join("");
+  // Une ligne d'un tableau de signes : son étiquette, puis cinq cases. Les nombres de la
+  // première ligne sont à x = 120 (−∞), 164, 208 et 252 (+∞). Un signe vaut pour un
+  // INTERVALLE : il se pose entre deux nombres (x = 142, 186, 230). Un zéro vaut pour une
+  // VALEUR : il se pose sous elle (x = 164, 208). Une case vide s'écrit "".
+  // (Corrigé le 16 décembre 2026 : les signes étaient posés sous les nombres, et la ligne
+  // « produit » n'avait pas son zéro sous 2. Vu par le testeur-élève en révision.)
+  const ligne = (y, etiquette, cases) => T(70, y, etiquette, "s") + cases.map((s, i) => (s === "" ? "" : T(142 + i * 22, y, s, "s"))).join("");
 
   Object.assign(LYCEE_1, {
     boite: [
@@ -73,9 +78,9 @@ const LYCEE_1 = {};
         pastille: "Les Grecs classaient déjà les figures par leurs miroirs. 1727 : Euler appelle ces fonctions « pares » et « impares », d'après les exposants de x² et de x³." },
 
       { t: "Le tableau des signes", c: "Dresser un tableau de signes d'un produit ou d'un quotient", v: "annonce",
-        f: P.fond() + `<rect x="141" y="133" width="88" height="34" fill="#f2b705" opacity=".45"/>` + `<path class="e" d="M28 44H300M28 76H300M28 108H300M28 140H300M28 44V170M108 44V170M300 44V170"/>` +
+        f: P.fond() + `<rect x="170" y="143" width="32" height="26" fill="#f2b705" opacity=".45"/>` + `<path class="e" d="M28 44H300M28 76H300M28 108H300M28 140H300M28 44V170M108 44V170M300 44V170"/>` +
           T(70, 66, "x", "s") + T(120, 66, "−∞", "s") + T(164, 66, "−3", "s") + T(208, 66, "2", "s") + T(252, 66, "+∞", "s") +
-          ligne(98, "x + 3", ["−", "0", "+", "+"]) + ligne(130, "x − 2", ["−", "−", "0", "+"]) + ligne(162, "produit", ["+", "0", "−", "+"]) + T(160, 190, "négatif entre −3 et 2", "s"),
+          ligne(98, "x + 3", ["−", "0", "+", "", "+"]) + ligne(130, "x − 2", ["−", "", "−", "0", "+"]) + ligne(162, "produit", ["+", "0", "−", "0", "+"]) + T(160, 190, "négatif entre −3 et 2", "s"),
         r: "Une fonction affine ax + b change de signe une seule fois, en x = −b/a. Pour le signe d'un produit, on dresse un tableau : une ligne par facteur, le signe de chaque facteur sur chaque intervalle, puis la règle des signes colonne par colonne. (x − 2)(x + 3) est négatif entre −3 et 2. Pour un quotient, une double barre marque la valeur interdite.",
         p: "PETITE ANNONCE. Cherche signe de (x − 2)(x + 3) entre −3 et 2. Perdu dans un tableau. Reconnaissable à son air négatif. Récompense : deux zéros, en −3 et en 2, offerts.",
         pastille: "Vers 628, Brahmagupta pose la règle des signes avec des dettes et des biens : une dette par une dette fait un bien. La double barre est une habitude de l'école française." },

@@ -976,6 +976,13 @@ test('la révision : la ligne du parent, « faites cette semaine / dues aujourd�
   assert.equal(await ligne('eleve2', mercrediMidi), 'Révisions : 0 faite cette semaine · 1 due aujourd’hui.');
   // Samedi 19 : la carte revue mercredi revient (trois jours), l'autre attend toujours.
   assert.equal(await ligne('eleve', new Date(2026, 11, 19, 12)), 'Révisions : 1 faite cette semaine · 2 dues aujourd’hui.');
+  // Toutes les cartes gagnées en une ligne (16/12/2026) : celles de l'océan (deux étapes
+  // traversées qui ont une carte), plus les parenthèses validées dans la progression que le
+  // serveur rend au parent. L'élève n'a encore rien validé : le serveur rend une progression vide.
+  const { cartesGagneesEnTout, phraseDesCartes } = await import('../client/js/journal-du-jeu.js');
+  const lus = await Promise.all(['journal', 'progression'].map(async (quoi) => (await fetch(`${base}/api/parent/${quoi}/eleve`, { headers: { cookie: parent.cookies } })).json()));
+  assert.equal(phraseDesCartes(cartesGagneesEnTout(lus[0].faits, TITRES_DU_JEU, lus[1].validees)), '2 cartes gagnées.');
+  assert.equal(phraseDesCartes(cartesGagneesEnTout(lus[0].faits, TITRES_DU_JEU, { DIST: '2026-12-01T10:00:00.000Z' })), '3 cartes gagnées.');
   // La page du parent a sa ligne, et rien d'autre de neuf.
   const page = await (await fetch(`${base}/parent`, { headers: { cookie: parent.cookies } })).text();
   assert.match(page, /<p id="jeu-revisions"><\/p>/);

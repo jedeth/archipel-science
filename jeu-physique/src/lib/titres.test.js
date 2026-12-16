@@ -10,6 +10,7 @@ import { fabriquerItem } from "../olympiade/gabarits.js";
 import { EPISODE } from "../carte/episodes.js";
 import { CARTES } from "./chimiodex.js";
 import { CARTES as CARTES_DE_L_OCEAN } from "../ocean/cartes.js";
+import { ETAPES_DES_PARENTHESES } from "../carte/parentheses.js";
 import { TITRES_DU_JEU } from "../../../commun/titres-du-jeu.js";
 
 // Le fichier que l'outil écrit, à la racine du dépôt.
@@ -27,6 +28,7 @@ describe("les titres du jeu", () => {
       cartes: { "mol-h2o": "EAU", "mol-co2": "DIOXYDE DE CARBONE" },
       seance: {},
       revisables: [],
+      parentheses: [],
     });
     // Rien d'autre ne sort du jeu : ni résumé, ni formule.
     expect(JSON.stringify(titresDuJeu(episodes, cartes))).not.toContain("Londres");
@@ -34,7 +36,7 @@ describe("les titres du jeu", () => {
 
   it("titresDuJeu : une étape ou une carte sans titre n'entre pas dans la liste", () => {
     const titres = titresDuJeu({ a: { titre: "Un titre" }, b: { titre: "" }, c: {} }, [{ id: "x" }, { id: "y", nom: "Y" }]);
-    expect(titres).toEqual({ etapes: { a: "Un titre" }, cartes: { y: "Y" }, seance: {}, revisables: [] });
+    expect(titres).toEqual({ etapes: { a: "Un titre" }, cartes: { y: "Y" }, seance: {}, revisables: [], parentheses: [] });
   });
 
   it("titresDuJeu : « revisables », les étapes qui ont une carte de l'océan, et rien d'autre de la carte (A3)", () => {
@@ -46,6 +48,13 @@ describe("les titres du jeu", () => {
     expect(duJeu.revisables.length).toBe(CARTES_DE_L_OCEAN.length);
     expect(duJeu.revisables).toContain("boite1");
     for (const etape of duJeu.revisables) expect(duJeu.etapes[etape], etape).toMatch(/\S/);
+  });
+
+  it("titresDuJeu : « parentheses », les onze compétences de l'île, une par carte (16/12/2026)", () => {
+    expect(titresDuJeu({}, [], {}, [], [{ id: "p1", geste: "DIST" }, { id: "p2", geste: "SIGNE" }, { id: "p3" }]).parentheses).toEqual(["DIST", "SIGNE"]);
+    const duJeu = titresDuJeu(EPISODE, CARTES, {}, [], ETAPES_DES_PARENTHESES);
+    expect(duJeu.parentheses.length).toBe(11);
+    expect(duJeu.parentheses).toContain("IR_CARRE_PLUS");
   });
 
   it("seanceDuJeu : pour chaque compétence, dans l'ordre donné, son nom, ses façons et ses libellés (E4)", () => {
@@ -108,8 +117,8 @@ describe("les titres du jeu", () => {
   // arrive, ce test échoue tant que l'outil n'a pas été relancé.
   it("commun/titres-du-jeu.js est à jour (sinon : « npm run titres », depuis jeu-physique)", () => {
     const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
-    const attendu = texteDesTitres(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN));
+    const attendu = texteDesTitres(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES));
     expect(readFileSync(FICHIER, "utf8")).toBe(attendu);
-    expect(TITRES_DU_JEU).toEqual(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN));
+    expect(TITRES_DU_JEU).toEqual(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES));
   });
 });

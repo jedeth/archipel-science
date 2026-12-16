@@ -147,6 +147,43 @@ export function resumeDuJournal(faits, titres = null) {
 }
 
 /**
+ * Toutes les cartes gagnées par un enfant, comptées ensemble (16/12/2026).
+ * Reçoit : faits    : la liste rendue par GET /api/parent/journal/:eleve ;
+ *          titres   : la liste des titres du jeu : « revisables » (les étapes qui ont une
+ *                     carte de l'océan) et « parentheses » (les compétences de l'île des
+ *                     parenthèses) ;
+ *          validees : les compétences validées dans l'appli (progression.validees,
+ *                     { DIST: '2026-12-01T…', … }), ou rien.
+ * Renvoie : { ocean, chimiodex, parentheses, total }. Trois albums, trois règles :
+ *   ocean       : une carte par étape traversée qui en a une ;
+ *   chimiodex   : une carte par fait « carte gagnée » du laboratoire ;
+ *   parentheses : une carte par compétence de l'île validée dans l'appli.
+ * Les deux premiers se comptent depuis le dernier « Tout effacer » ; une compétence
+ * validée, elle, ne se perd jamais.
+ * La page n'en montre que le total : le détail par album attend le tableau de bord (V2-F).
+ */
+export function cartesGagneesEnTout(faits, titres = null, validees = null) {
+  const lus = (Array.isArray(faits) ? faits : []).filter(estLisible).sort(duPlusAncienAuPlusRecent);
+  const actuels = depuisLeDernierEffacement(lus);
+  const revisables = new Set(Array.isArray(titres?.revisables) ? titres.revisables : []);
+  const ocean = sujetsDe(actuels, ETAPE_TRAVERSEE).filter((etape) => revisables.has(etape)).length;
+  const chimiodex = sujetsDe(actuels, CARTE_GAGNEE).length;
+  // Object.hasOwn : seulement ce qui est écrit dans la progression de l'enfant.
+  const acquis = typeof validees === 'object' && validees !== null && !Array.isArray(validees) ? validees : {};
+  const parentheses = (Array.isArray(titres?.parentheses) ? titres.parentheses : []).filter((geste) => Object.hasOwn(acquis, geste)).length;
+  return { ocean, chimiodex, parentheses, total: ocean + chimiodex + parentheses };
+}
+
+/**
+ * La ligne de la page du parent : « 12 cartes gagnées. », « 1 carte gagnée. », « Aucune carte gagnée. »
+ * Reçoit : ce que rend cartesGagneesEnTout. Renvoie : la phrase.
+ */
+export function phraseDesCartes({ total }) {
+  if (total === 0) return 'Aucune carte gagnée.';
+  return `${total} ${total > 1 ? 'cartes gagnées' : 'carte gagnée'}.`;
+}
+
+/**
  * Le lundi de la semaine d'un instant, à minuit, à l'heure de l'appareil.
  * Reçoit : une Date. Renvoie : une Date.
  * getDay() rend 0 pour dimanche, 1 pour lundi… : « (jour + 6) % 7 » compte les jours écoulés
