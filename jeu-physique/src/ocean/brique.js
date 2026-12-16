@@ -32,6 +32,7 @@ import { natureDeLaNotion } from "../notions/sortes.js";
 import { FILIERES, filieresDeLaNotion } from "../notions/filieres.js";
 import { CYCLES } from "../notions/vocabulaire.js";
 import { CARTES } from "./cartes.js";
+import { PARCOURS, etapesDuParcours } from "../parcours/parcours.js";
 
 // ---- Les couleurs du moule (MOULE-DE-LA-BRIQUE.md § 5) -----------------------------------
 // Quatre couleurs par brique, jamais plus : l'encre, le papier, la couleur de l'île (et sa
@@ -169,13 +170,41 @@ export function notionPrincipale(etape) {
   return NOTIONS[(ETAPES[etape] ?? [])[0]] ?? null;
 }
 
-// Le niveau en mots : « Lycée · seconde ». La classe vient du cycle de la notion.
-function niveauEnMots(niveau, notion) {
-  const lettre = String(niveau ?? "")[0];
+// LA CLASSE DE LA CARTE (décision de claude.ai et Jérôme, 16/12 au soir, réponse 3) : l'en-tête
+// dit le niveau de la carte, puis la classe de la CARTE, celle de son étape dans les parcours,
+// jamais la classe de sa notion. « Le portrait de la machine » touche une notion du cycle 4, mais
+// c'est une carte de seconde : « Lycée · seconde ».
+// Les classes de chaque niveau, de la plus petite à la plus grande, et leur nom en toutes lettres.
+const CLASSES_DU_NIVEAU = {
+  P: [],
+  C: ["6e", "5e", "4e", "3e"],
+  L: ["2de", "1re", "Tle"],
+  X: ["Tle"],
+  U: [],
+};
+const NOM_DE_LA_CLASSE = { "6e": "6e", "5e": "5e", "4e": "4e", "3e": "3e", "2de": "seconde", "1re": "première", Tle: "terminale" };
+
+/**
+ * La classe d'une carte : la plus petite classe de son niveau dont un parcours traverse son étape.
+ * Reçoit : la carte. Renvoie : « seconde », « 3e »… ou null si aucun parcours de son niveau ne
+ * la traverse (on ne devine pas).
+ */
+export function classeDeLaCarte(carte) {
+  const classes = CLASSES_DU_NIVEAU[String(carte?.niveau ?? "")[0]] ?? [];
+  for (const classe of classes) {
+    if (PARCOURS.some((p) => p.classe === classe && etapesDuParcours(p).includes(carte.etape))) return NOM_DE_LA_CLASSE[classe];
+  }
+  return null;
+}
+
+// Le niveau en mots : « Lycée · seconde ». La classe est celle de la carte (voir plus haut) ;
+// faute de parcours, celle du cycle de sa notion, comme avant le 16/12 au soir.
+function niveauEnMots(carte, notion) {
+  const lettre = String(carte.niveau ?? "")[0];
   const nom = NOM_DU_NIVEAU[lettre] ?? "";
   const cycle = CYCLES.find((c) => c.cle === notion?.cycle);
   // « Seconde » → « seconde » : au milieu d'une ligne, sans majuscule.
-  const classe = cycle ? cycle.nom[0].toLowerCase() + cycle.nom.slice(1) : "";
+  const classe = classeDeLaCarte(carte) ?? (cycle ? cycle.nom[0].toLowerCase() + cycle.nom.slice(1) : "");
   return [nom, classe].filter((mot) => mot !== "").join(" · ");
 }
 
@@ -212,7 +241,7 @@ export function briqueDeLaCarte(carte) {
     filieres: notion ? filieresDeLaNotion(notion.cle).filter((cle) => FILIERES[cle]).map((cle) => ({ cle, nom: FILIERES[cle].nom })) : [],
     pont: pontDeLaCarte,
     etoiles: ETOILES_DU_NIVEAU[String(carte.niveau ?? "")[0]] ?? 1,
-    niveau: niveauEnMots(carte.niveau, notion),
+    niveau: niveauEnMots(carte, notion),
     date: dateDeLaPastille(carte.pastille),
     resume: carte.resume ?? carte.competence ?? "",
     adresse: carte.adresse ?? null,

@@ -37,6 +37,10 @@ from commun import ADRESSE, ADRESSE_DE_DEVELOPPEMENT, VUES, lancer_le_serveur, a
 DEV = "--dev" in sys.argv[1:]
 BASE = ADRESSE_DE_DEVELOPPEMENT if DEV else ADRESSE
 
+# Les seize cartes de la tranche M4a (PROCHAINE-TRANCHE.md du 16/12, 19 h 30) : les lots 1 et 3 du lycée.
+M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+       "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"]
+
 rates = []
 def verifier(quoi, vrai, detail=""):
     print("  " + quoi + " :", vrai, detail)
@@ -239,10 +243,10 @@ try:
             page.wait_for_timeout(300)
             verifier("et le recto revient", "fournit" in mesurer("retournable")["texte"].lower())
             ancienne = page.locator("[data-brique=ancienne] .carte-de-l-ocean")
-            verifier("l'ancienne carte, à côté, est toujours la sienne (800 sur 1120, sa police, son dégradé)",
+            # (Depuis M4a, le dessin de boite1 est au cran 3, sans dégradé : l'ancienne carte le montre tel quel.)
+            verifier("l'ancienne carte, à côté, est toujours la sienne (800 sur 1120, sa police)",
                      abs(ancienne.locator(".carte").evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 800 / 1120) < 0.005
-                     and "Bangers" in ancienne.locator(".titre").evaluate("(e) => getComputedStyle(e).fontFamily")
-                     and ancienne.locator(".figure svg [fill^='url(']").evaluate_all("(liste) => liste.length > 0 && liste.some((e) => getComputedStyle(e).fill !== 'none')"))
+                     and "Bangers" in ancienne.locator(".titre").evaluate("(e) => getComputedStyle(e).fontFamily"))
             page.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-page.png", full_page=True)
 
             # ---------------------------------------------------------- les trois gestes (tranche M1)
@@ -390,17 +394,24 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            verifier("une feuille de rectos, puis une feuille de versos, de quatre cases", [c[0] for c in cases] == ["rectos", "versos"] and all(len(c[1]) == 4 for c in cases), cases)
-            verifier("au recto, boite1 est en haut à gauche ; au verso, en haut à droite", cases[0][1] == ["boite1", "", "", ""] and cases[1][1] == ["", "boite1", "", ""], cases)
+            # Seize briques depuis M4a : quatre feuilles de rectos, chacune suivie de sa feuille de versos.
+            verifier("seize briques : quatre feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 4 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A), [c[0] for c in cases])
+            verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
+                     all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
-            verifier("la case des versos montre bien le verso", "Une fonction est une machine" in feuilles.nth(1).inner_text()
-                     and feuilles.nth(1).locator(".face.verso:not([inert])").count() == 1 and feuilles.first.locator(".face.recto:not([inert])").count() == 1)
-            dans_l_ile = page.locator("li[data-etape=boite1] .paire")
+            verifier("la feuille des versos montre les versos, celle des rectos les rectos",
+                     feuilles.nth(1).locator(".face.verso:not([inert])").count() == 4 and feuilles.first.locator(".face.recto:not([inert])").count() == 4)
+            # À l'impression, seules les feuilles sortent : rien d'autre de la planche.
+            page.emulate_media(media="print")
+            imprime = page.evaluate("""() => [...document.querySelectorAll('.planche > *')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className)""")
+            page.emulate_media(media="screen")
+            verifier("à l'impression, seules les feuilles des briques sortent", len(imprime) == 1 and "a-imprimer" in imprime[0], imprime)
+            dans_l_ile = page.locator("li[data-etape=boite2] .paire")
             dans_l_ile.scroll_into_view_if_needed()
             page.wait_for_timeout(800)
-            verifier("dans la planche de relecture, boite1 est montrée en brique ; sa voisine boite2 garde l'ancienne carte",
-                     dans_l_ile.locator(".brique").count() == 2 and dans_l_ile.locator(".carte-de-l-ocean").count() == 0
-                     and page.locator("li[data-etape=boite2] .paire .carte-de-l-ocean").count() == 2 and page.locator("li[data-etape=boite2] .paire .brique").count() == 0)
+            verifier("dans la planche de relecture, boite2 est une brique ; une carte du collège garde l'ancienne", dans_l_ile.locator(".brique").count() == 2
+                     and page.locator("li[data-etape=zero1] .paire .carte-de-l-ocean").count() == 2 and page.locator("li[data-etape=zero1] .paire .brique").count() == 0)
             feuilles.first.scroll_into_view_if_needed()
             feuilles.first.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-feuille-rectos.png")
             feuilles.nth(1).screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-feuille-versos.png")
@@ -417,16 +428,19 @@ try:
                 page.reload()
                 page.wait_for_selector("button.case[data-etape=boite1]", timeout=30000 if DEV else 10000)
                 page.wait_for_timeout(1500)
-            tuile1, tuile2 = page.locator("button.case[data-etape=boite1]"), page.locator("button.case[data-etape=boite2]")
+            tuile1, tuile2 = page.locator("button.case[data-etape=boite1]").first, page.locator("button.case[data-etape=boite2]").first
             ouvrir_l_ile([])
-            # Une île mêlée (décision du 16/12, 17 h 45) : une brique pas encore gagnée montre son dos, comme ses voisines.
-            verifier("La boîte noire telle qu'elle est : une grille de huit anciennes cartes, et une rangée d'une brique",
-                     page.locator("ul.cartes li").count() == 8 and page.locator(".rangees .rangee").count() == 1 and page.locator(".rangees [data-talon]").count() == 0)
-            verifier("pas encore gagnée, dans une île mêlée : boite1 montre son dos, comme boite2",
-                     tuile1.locator(".brique").count() == 0 and tuile1.locator(".carte-de-l-ocean .dos").count() == 1 and tuile2.locator(".carte-de-l-ocean .dos").count() == 1)
+            # Depuis M4a, La boîte noire est la première île entièrement en briques : plus de grille, des rangées.
+            rangees_reelles = page.locator(".rangees .rangee").evaluate_all("(liste) => liste.map((r) => ({ tete: r.dataset.rangee, manque: Number(r.dataset.manque), talon: r.querySelector('[data-talon]')?.dataset.talon ?? null }))")
+            verifier("La boîte noire, toute en briques : plus de grille, sept rangées par lignée", page.locator("ul.cartes li").count() == 0 and len(rangees_reelles) == 7, rangees_reelles)
+            verifier("rien de gagné : toutes ses briques entières, étoiles vides (ni dos, ni silhouette : toutes ses étapes se jouent)",
+                     page.locator(".rangees .carte-de-l-ocean").count() == 0 and page.locator(".rangees .brique.silhouette").count() == 0
+                     and all(e.strip() == "☆☆☆" for e in page.locator(".rangees .etoiles").all_inner_texts()))
+            verifier("le talon en bout de rangée : seulement là où il manque au plus deux briques",
+                     all(r["talon"] is None for r in rangees_reelles if r["manque"] > 2) and any(r["talon"] for r in rangees_reelles), rangees_reelles)
+            page.locator(".rangees").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-boite.png")
             ouvrir_l_ile(["boite1", "boite2"])
-            verifier("gagnées : boite1 en brique, étoiles pleines ; boite2 à l'ancien moule", tuile1.locator(".brique").count() == 1 and tuile1.locator(".etoiles").inner_text().strip() == "★★★"
-                     and tuile2.locator(".carte-de-l-ocean .recto").count() == 1 and tuile2.locator(".brique").count() == 0)
+            verifier("gagnées : boite1 et boite2 entières, étoiles pleines", tuile1.locator(".etoiles").inner_text().strip() == "★★★" and tuile2.locator(".etoiles").inner_text().strip() == "★★★")
             petite = tuile1.locator(".brique").evaluate(MESURER)
             verifier("la petite brique de l'album ne déborde pas", petite["debordeMilieu"] <= 1 and petite["horsCarte"] <= 1 and all(not t["coupe"] for t in petite["tenons"]), petite["horsCarte"])
             tuile1.scroll_into_view_if_needed()
@@ -451,9 +465,6 @@ try:
                      page.locator("dialog.couche .brique-qui-glisse").get_attribute("data-brique-courante") == "notion-fonction" and page.locator("dialog.couche .brique.talon").count() == 1)
             page.locator("dialog.couche button.fermer").click()
             page.wait_for_timeout(400)
-            tuile2.click()
-            page.wait_for_selector("dialog.couche[open] .carte-de-l-ocean", timeout=5000)
-            verifier("boite2, ouverte en grand, est toujours l'ancienne carte", page.locator("dialog.couche .brique").count() == 0 and page.locator("dialog.couche .carte-de-l-ocean button.retourner").count() == 1)
 
             # ---------------------------------------------------------- l'album d'une île toute en briques (M3)
             print("9. L'ALBUM PAR RANGÉES : UNE ÎLE FICTIVE TOUTE EN BRIQUES" + (" SANS ANIMATION" if sans else ""))
@@ -518,6 +529,46 @@ try:
             verifier("le conférencier : le plan de boite1 montre la petite brique", trouve and page.locator(".plan.histoire .brique.petite").count() == 1)
             if trouve:
                 page.locator(".plan.histoire").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-conferencier.png")
+            contexte.close()
+        nav.close()
+finally:
+    if srv is not None:
+        arreter_le_serveur(srv)
+
+# ---------------------------------------------------------- M4a : les seize briques, une par une
+print("=== M4a : LES SEIZE BRIQUES, UNE PAR UNE ===")
+srv = None if DEV else lancer_le_serveur()
+try:
+    with sync_playwright() as p:
+        nav = ouvrir_le_navigateur(p)
+        for nom_de_l_ecran, largeur, hauteur in [("telephone", 390, 844), ("large", 1280, 900)]:
+            contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
+            page = contexte.new_page()
+            page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
+            for etape in M4A:
+                page.goto(BASE + "#brique-" + etape)
+                page.reload()
+                page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)
+                page.evaluate("document.fonts.ready")
+                page.wait_for_timeout(700)
+                recto = page.locator("[data-brique=grande-recto] .brique").evaluate(MESURER)
+                verso = page.locator("[data-brique=grande-verso] .brique").evaluate(MESURER)
+                ecart = nom_de_l_ecran + " · " + etape
+                verifier(ecart + " : rien ne déborde (recto, verso, tenons)", recto["debordeMilieu"] <= 1 and recto["horsCarte"] <= 1 and verso["debordeDos"] <= 1 and verso["horsCarte"] <= 1
+                         and all(not t["coupe"] for t in recto["tenons"]), (recto["debordeMilieu"], verso["debordeDos"], [t["texte"] for t in recto["tenons"] if t["coupe"]]))
+                verifier(ecart + " : contraste 4,5 pour 1 sur les deux faces", recto["faibles"] == [] and verso["faibles"] == [], (recto["faibles"] + verso["faibles"])[:3])
+                verifier(ecart + " : le résumé et l'adresse sont là, en entier", page.locator("[data-brique=grande-recto] .resume").count() == 1
+                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and "Lycée · seconde" in recto["texte"])
+                relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(f) => ({ tenons: f.querySelectorAll('.tranche.haut .tenon:not(.creux)').length,
+                    creux: f.querySelectorAll('.tranche.bas .tenon.creux').length, nomsDuHaut: f.querySelectorAll('.tranche.haut .nom').length,
+                    nomsDuBas: f.querySelectorAll('.tranche.bas .nom').length })""")
+                verifier(ecart + " : un tenon par notion fournie, un creux par notion réclamée", relief["tenons"] == relief["nomsDuHaut"] == 1
+                         and relief["creux"] == max(relief["nomsDuBas"], 1), relief)
+                verifier(ecart + " : le dessin au cran 3, sans dégradé ni ombre", page.locator("[data-brique=grande-recto] .dessin svg [fill^='url(']").count() == 0
+                         and page.locator("[data-brique=grande-recto] .dessin svg ellipse[opacity]").count() == 0 and page.locator("[data-brique=grande-recto] .dessin svg > *").count() > 2)
+                if nom_de_l_ecran == "telephone":
+                    page.locator("[data-brique=grande-recto] .brique").screenshot(path=f"{VUES}/brique-{etape}-recto.png")
+                    page.locator("[data-brique=grande-verso] .brique").screenshot(path=f"{VUES}/brique-{etape}-verso.png")
             contexte.close()
         nav.close()
 finally:

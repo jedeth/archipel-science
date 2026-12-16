@@ -7,14 +7,18 @@ import {
   nomCourt, couper, dateDeLaPastille, contraste, meler, encreSur, lisibleSur,
   notionPrincipale, aUneCarte, briqueDeLaCarte, briqueDUnTalon, feuillesA6, estUneBrique,
   briqueDeLaNotion, quiReclame, voisine, RELIEF, placeDuTenon, VIBRATION_DE_L_EMBOITEMENT, vibrerAuContact,
-  recouvrementDeLEmboitement, rangeesDeLIle, ileToutEnBriques, talonEnBoutDeRangee, TALON_VISIBLE_A,
+  recouvrementDeLEmboitement, rangeesDeLIle, ileToutEnBriques, talonEnBoutDeRangee, TALON_VISIBLE_A, classeDeLaCarte,
 } from "./brique.js";
+import katex from "katex";
 import { CARTES } from "./cartes.js";
 import { ILE } from "./ocean.js";
 import { NOTIONS, LISTE, avantTout } from "../notions/notions.js";
 import { NATURES, NATURE_DE, natureDeLaNotion, SORTES, SORTE_DE, sorteDeLaNotion } from "../notions/sortes.js";
 
 const boite1 = CARTES.find((carte) => carte.etape === "boite1");
+// Les seize cartes de la tranche M4a (PROCHAINE-TRANCHE.md du 16/12, 19 h 30) : les lots 1 et 3 du lycée.
+const M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9",
+  "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -262,11 +266,12 @@ describe("l'album par rangées : une rangée par lignée", () => {
   // L'île « La boîte noire », dont toutes les cartes sortiraient au moule de la brique.
   const boite = CARTES.filter((carte) => carte.ile === "boite").map((carte) => ({ ...carte, moule: "brique" }));
 
-  it("aujourd'hui, La boîte noire mêle les deux moules : une grille de huit, une rangée d'une brique", () => {
-    const album = rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []);
+  it("une île mêlée (comme La boîte noire avant M4a : boite1 seule en brique) : une grille de huit, une rangée d'une brique", () => {
+    const melee = CARTES.filter((carte) => carte.ile === "boite").map(({ moule, ...carte }) => (carte.etape === "boite1" ? { ...carte, moule } : carte));
+    const album = rangeesDeLIle(melee, []);
     expect(album.grille.map((c) => c.etape)).toEqual(["boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "boite8", "boite9"]);
     expect(album.rangees.map((r) => r.briques.map((b) => b.carte.etape))).toEqual([["boite1"]]);
-    expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(false);
+    expect(ileToutEnBriques(melee)).toBe(false);
     expect(ileToutEnBriques(boite)).toBe(true);
     expect(ileToutEnBriques([])).toBe(false);
   });
@@ -387,9 +392,36 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("la première brique est « La machine à nombres » ; les autres cartes gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape)).toEqual(["boite1"]);
+  it("M4a : les seize cartes des lots 1 et 3 sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual(M4A.slice().sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
+  });
+
+  it("M4a : La boîte noire est la première île entièrement en briques ; Sous zéro et les autres restent mêlées", () => {
+    expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(true);
+    for (const ile of ["zero", "racine", "recette", "balance", "robot"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
+    // Son album n'a plus de grille : toutes ses cartes sont rangées par lignée.
+    expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).grille).toEqual([]);
+  });
+
+  it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe("Lycée · seconde");
+    // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
+    expect(notionPrincipale("boite2").cycle).toBe("C4");
+    expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
+  });
+
+  it("M4a : les cinq formules sont celles des règles, et KaTeX sait les écrire", () => {
+    const formules = Object.fromEntries(briques.filter((carte) => carte.formule).map((carte) => [carte.etape, carte.formule]));
+    expect(formules).toEqual({ boite8: "(x-2)(x+3)", zero9: "|a-b|", balance8: "x^2 = a", recette9: "\\times 1{,}2", robot11: "A \\cap B \\qquad A \\cup B" });
+    for (const [etape, latex] of Object.entries(formules)) {
+      const rendu = katex.renderToString(latex, { throwOnError: true });
+      expect(rendu, etape).toContain("katex");
+    }
+  });
+
+  it("M4a : aucune brique ne porte d'image (elles viendront après, choisies par Jérôme)", () => {
+    expect(briques.filter((carte) => carte.image !== undefined)).toEqual([]);
   });
 
   it("une brique a un résumé et une adresse, aux longueurs du moule", () => {
@@ -398,9 +430,18 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       expect(carte.adresse, carte.etape).toMatch(/\S/);
       expect([...carte.resume].length, carte.etape + " : résumé").toBeLessThanOrEqual(LONGUEURS.resume);
       expect([...carte.adresse].length, carte.etape + " : adresse").toBeLessThanOrEqual(LONGUEURS.adresse);
-      expect([...carte.regle].length, carte.etape + " : règle").toBeLessThanOrEqual(LONGUEURS.regle);
       if (carte.pastille) expect([...carte.pastille].length, carte.etape + " : pastille").toBeLessThanOrEqual(LONGUEURS.pastille);
     }
+  });
+
+  // LES RÈGLES TROP LONGUES. Le moule demande 330 signes au plus (§ 3) ; neuf règles des lots 1 et 3,
+  // écrites avant le moule, les dépassent. Les règles sont GELÉES jusqu'à validation par Jérôme (M4
+  // n'y touche pas) : on les liste ici, pour que la liste ne grandisse pas en silence. Le verso
+  // réduit son corps cran par cran, et essais/brique.py vérifie qu'aucune ne déborde.
+  const REGLES_LONGUES_ADMISES = ["boite2", "boite3", "boite4", "boite5", "boite8", "boite9", "zero8", "robot11", "robot12"];
+  it("une règle de brique tient en 330 signes, sauf les neuf règles gelées d'avant le moule", () => {
+    const longues = briques.filter((carte) => [...carte.regle].length > LONGUEURS.regle).map((carte) => carte.etape);
+    expect(longues.sort()).toEqual(REGLES_LONGUES_ADMISES.slice().sort());
   });
 
   it("la nature de sa notion principale existe ; ses tenons du bas sont les « avant » de la notion", () => {
@@ -420,7 +461,10 @@ describe("les cartes « moule: brique » de la fabrique", () => {
     }
   });
 
-  it("un résumé ne porte pas de formule : ni signe égal, ni barre de fraction, ni LaTeX", () => {
-    for (const carte of briques) expect(carte.resume, carte.etape).not.toMatch(/[=\\^]|\d\/\d/);
+  // Le résumé s'écrit en clair, sans LaTeX ni puissance tapée au clavier. Les résumés de M4a, écrits
+  // par claude.ai, portent de petites égalités lisibles (« |−3| = 3 », « f(−x) = f(x) ») : on les garde,
+  // mot pour mot (PROCHAINE-TRANCHE.md du 16/12, 19 h 30, § 2.1).
+  it("un résumé ne porte pas de LaTeX : ni barre oblique inverse, ni accent circonflexe", () => {
+    for (const carte of briques) expect(carte.resume, carte.etape).not.toMatch(/[\\^]/);
   });
 });

@@ -462,6 +462,9 @@
   .figure :global(.b) { fill: #9bd0ee; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
   .figure :global(.g) { fill: #cfc6b4; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
   .figure :global(.n) { fill: #141210; }
+  /* « m » : une mesure, en pointillé violet. Elle vient des dessins au cran 3 du moule de la
+     brique (16 décembre 2026) ; l'ancienne carte les montre aussi quand elle les imprime. */
+  .figure :global(.m) { fill: none; stroke: #4b3f8f; stroke-width: 3; stroke-dasharray: 6 7; stroke-linecap: round; }
   .figure :global(.h) { fill: var(--k); stroke: var(--k); stroke-width: 3; stroke-linejoin: round; }
   /* Les mots écrits dans un dessin. X : un gros mot de bande dessinée. G : gros. W : blanc. s : petit. */
   .figure :global(text) { font-family: "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif; font-weight: 700; font-size: 21px; fill: #141210; text-anchor: middle; }
