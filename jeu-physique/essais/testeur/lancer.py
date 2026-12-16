@@ -32,6 +32,16 @@
 #         imprime la commande, sans rien lancer.
 #
 # Le banc doit être ouvert et connecté (python3 /home/molina/testeur-eleve/banc.py etat).
+#
+# OÙ IL TOURNE (tranche U4, 16/12/2026). Par défaut, sur le serveur, comme ci-dessus. Sur un
+# PC (Windows), contre un serveur local, quatre variables d'environnement disent les lieux ;
+# ce que le testeur fait ne change pas :
+#     TESTEUR_DOSSIER   le dossier du testeur, hors du dépôt       C:/Users/<moi>/testeur-eleve
+#     TESTEUR_CLAUDE    le dossier de Claude Code                  (sous Windows : ~/.claude)
+#     TESTEUR_PYTHON    comment Python s'appelle                   (sous Windows : py -3.12)
+#     TESTEUR_DATA      les données du serveur local : « --neuf » y remet le compte test à neuf
+#                       avec outils/compte.js, sans Docker
+# Voir LISEZ-MOI.md, § 8.
 # =============================================================================
 
 import argparse
@@ -47,11 +57,43 @@ import unicodedata
 from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
-DOSSIER = "/home/molina/testeur-eleve"                     # le dossier du testeur
-AGENTS = Path("/root/.claude/agents")                      # là où Claude Code lit les agents
-GARDE = Path("/root/.claude/testeur-eleve")                # la garde installée, et les résultats
-PROJET = Path("/root/.claude/projects/-home-molina-testeur-eleve")   # les traces de ses séances
+# Les lieux du serveur : ceux pour lesquels la définition de l'agent (testeur-eleve.md) est écrite.
+DOSSIER_DU_SERVEUR = "/home/molina/testeur-eleve"
+CLAUDE_DU_SERVEUR = "/root/.claude"
+PYTHON_DU_SERVEUR = "python3"
+
+
+def lieux(env=os.environ, systeme=sys.platform, maison=None):
+    """
+    Où le testeur tourne : { dossier, claude, python, data }. Sans variable, ce sont les lieux du
+    serveur ; sous Windows, le dossier de Claude Code est celui de l'utilisateur et Python
+    s'appelle « py -3.12 ». Les chemins sont rendus avec des « / », que Bash et Python lisent
+    tous les deux, même sous Windows.
+    """
+    windows = systeme == "win32"
+    maison = maison or str(Path.home())
+    propre = lambda chemin: chemin.replace("\\", "/").rstrip("/")
+    return {
+        "dossier": propre(env.get("TESTEUR_DOSSIER") or DOSSIER_DU_SERVEUR),
+        "claude": propre(env.get("TESTEUR_CLAUDE") or (maison + "/.claude" if windows else CLAUDE_DU_SERVEUR)),
+        "python": env.get("TESTEUR_PYTHON") or ("py -3.12" if windows else PYTHON_DU_SERVEUR),
+        "data": env.get("TESTEUR_DATA") or None,
+    }
+
+
+def nom_du_projet(dossier):
+    """Le nom que Claude Code donne au projet d'un dossier (le même calcul que dans controler.py)."""
+    return re.sub(r"[^A-Za-z0-9]", "-", dossier)
+
+
+LIEUX = lieux()
+DOSSIER = LIEUX["dossier"]                                 # le dossier du testeur
+PYTHON = LIEUX["python"]                                   # comment Python s'appelle, ici
+AGENTS = Path(LIEUX["claude"]) / "agents"                  # là où Claude Code lit les agents
+GARDE = Path(LIEUX["claude"]) / "testeur-eleve"            # la garde installée, et les résultats
+PROJET = Path(LIEUX["claude"]) / "projects" / nom_du_projet(DOSSIER)   # les traces de ses séances
 COMPOSE = "/home/molina/APK_math_physique/olympiade"       # là où tourne l'appli en ligne
+OLYMPIADE = ICI.parents[2] / "olympiade"                   # l'appli de ce dépôt, pour un serveur local
 ELEVES = {"applique": "l'appliqué", "presse": "le pressé", "distrait": "le distrait"}
 COMMANDES_DU_BATISSEUR = ["ouvrir", "code", "etat", "vider", "fermer"]
 
@@ -70,25 +112,52 @@ def demande(ile, eleve, profil, date):
             "Commence par lire ton mode d'emploi, le modèle de rapport et ton sac.")
 
 
-def reglages(dossier=DOSSIER, garde=GARDE):
+def regle_de_chemin(dossier):
+    """
+    Un dossier, tel que les règles de permission de Claude Code l'écrivent : « //home/molina/… »
+    pour « /home/molina/… », et « //c/Users/… » pour « C:/Users/… ».
+    """
+    lecteur = re.match(r"^([A-Za-z]):/(.*)$", dossier)
+    return f"//{lecteur.group(1).lower()}/{lecteur.group(2)}" if lecteur else "/" + dossier
+
+
+def reglages(dossier=DOSSIER, garde=GARDE, python=PYTHON):
     """
     Les réglages de la séance du testeur (passés par --settings) : la mémoire coupée, ce qui est
     permis, ce qui est interdit (l'interdit l'emporte), et la garde.
     """
-    banc = f"python3 {dossier}/banc.py"
+    banc = f"{python} {dossier}/banc.py"
+    regle = regle_de_chemin(dossier)
+    garde = Path(garde).as_posix()       # des « / », même sous Windows : la commande passe par Bash
     interdit = []
     for c in COMMANDES_DU_BATISSEUR:
-        interdit += [f"Bash({banc} {c}*)", f"Bash(python3 banc.py {c}*)"]
+        interdit += [f"Bash({banc} {c}*)", f"Bash({python} banc.py {c}*)"]
     return {
         "autoMemoryEnabled": False,
         "permissions": {
-            "allow": [f"Bash({banc} *)", "Bash(python3 banc.py *)", f"Read(/{dossier}/**)",
-                      f"Edit(/{dossier}/carnets/**)", f"Edit(/{dossier}/rapports/**)"],
-            "deny": interdit + [f"Read(/{dossier}/.banc/**)"],
+            "allow": [f"Bash({banc} *)", f"Bash({python} banc.py *)", f"Read({regle}/**)",
+                      f"Edit({regle}/carnets/**)", f"Edit({regle}/rapports/**)"],
+            "deny": interdit + [f"Read({regle}/.banc/**)"],
         },
         "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [
-            {"type": "command", "command": f"python3 {garde}/controler.py --garde {dossier}", "timeout": 10}]}]},
+            {"type": "command", "command": f"{python} {garde}/controler.py --garde {dossier}", "timeout": 10}]}]},
     }
+
+
+def texte_de_la_definition(dossier=DOSSIER, garde=GARDE, python=PYTHON, source=None):
+    """
+    Le texte de la définition à installer. Le fichier du dépôt (testeur-eleve.md) est écrit pour
+    le serveur ; ailleurs, seuls les lieux y sont remplacés : le dossier du testeur, celui de la
+    garde, le nom de Python. Rien d'autre : le testeur est le même partout.
+    """
+    texte = Path(source or ICI / "testeur-eleve.md").read_text(encoding="utf-8")
+    garde_du_serveur = CLAUDE_DU_SERVEUR + "/testeur-eleve"
+    garde = Path(garde).as_posix()
+    if (dossier, garde, python) == (DOSSIER_DU_SERVEUR, garde_du_serveur, PYTHON_DU_SERVEUR):
+        return texte
+    return (texte.replace(f"{PYTHON_DU_SERVEUR} {garde_du_serveur}/", f"{python} {garde}/")
+                 .replace(f"{PYTHON_DU_SERVEUR} {DOSSIER_DU_SERVEUR}/", f"{python} {dossier}/")
+                 .replace(DOSSIER_DU_SERVEUR, dossier))
 
 
 def definition(chemin=AGENTS / "testeur-eleve.md"):
@@ -111,7 +180,21 @@ def definition(chemin=AGENTS / "testeur-eleve.md"):
     return {entete["name"]: {"description": entete["description"], "prompt": morceaux[2].strip(), "tools": outils}}
 
 
-def commande(texte, dossier=DOSSIER, garde=GARDE, chemin_de_la_definition=AGENTS / "testeur-eleve.md"):
+def programme_claude():
+    """
+    Le programme « claude ». Sous Windows, « claude » est un petit fichier de commandes
+    (claude.cmd) qui abîmerait les guillemets des réglages : on lance le vrai programme
+    (bin/claude.exe), rangé à côté de lui.
+    """
+    trouve = shutil.which("claude")
+    if trouve and trouve.lower().endswith((".cmd", ".bat", ".ps1")):
+        vrai = Path(trouve).parent / "node_modules" / "@anthropic-ai" / "claude-code" / "bin" / "claude.exe"
+        if vrai.exists():
+            return str(vrai)
+    return trouve or "claude"
+
+
+def commande(texte, dossier=DOSSIER, garde=GARDE, chemin_de_la_definition=AGENTS / "testeur-eleve.md", python=PYTHON):
     """La commande « claude » qui lance la séance du testeur (à lancer depuis son dossier)."""
     return ["claude", "-p", texte,
             "--agents", json.dumps(definition(chemin_de_la_definition), ensure_ascii=False),
@@ -121,7 +204,7 @@ def commande(texte, dossier=DOSSIER, garde=GARDE, chemin_de_la_definition=AGENTS
             "--permission-mode", "dontAsk",
             "--strict-mcp-config",
             "--setting-sources", "project,local",           # pas les réglages, les crochets ni les agents de root
-            "--settings", json.dumps(reglages(dossier, garde), ensure_ascii=False),
+            "--settings", json.dumps(reglages(dossier, garde, python), ensure_ascii=False),
             "--output-format", "json"]
 
 
@@ -129,28 +212,37 @@ def installer():
     """Copie la définition et la garde là où Claude Code les lit. Rend le texte à imprimer."""
     AGENTS.mkdir(parents=True, exist_ok=True)
     GARDE.mkdir(mode=0o700, parents=True, exist_ok=True)
-    shutil.copyfile(ICI / "testeur-eleve.md", AGENTS / "testeur-eleve.md")
+    # newline="\n" : le même fichier sous Windows que sur le serveur, à l'octet près.
+    (AGENTS / "testeur-eleve.md").write_text(texte_de_la_definition(), encoding="utf-8", newline="\n")
     shutil.copyfile(ICI / "controler.py", GARDE / "controler.py")
     return f"Installé : {AGENTS / 'testeur-eleve.md'} et {GARDE / 'controler.py'}."
 
 
 def verifier_l_installation():
     """Lève une erreur si la définition ou la garde installées ne sont pas celles du dépôt."""
-    for source, installe in ((ICI / "testeur-eleve.md", AGENTS / "testeur-eleve.md"), (ICI / "controler.py", GARDE / "controler.py")):
-        if not installe.exists() or not filecmp.cmp(source, installe, shallow=False):
-            raise SystemExit(f"{installe} n'est pas la copie de {source} : lance d'abord « python3 lancer.py installer ».")
+    installee = AGENTS / "testeur-eleve.md"
+    if not installee.exists() or installee.read_text(encoding="utf-8") != texte_de_la_definition():
+        raise SystemExit(f"{installee} n'est pas la copie de {ICI / 'testeur-eleve.md'} : lance d'abord « python3 lancer.py installer ».")
+    source, installe = ICI / "controler.py", GARDE / "controler.py"
+    if not installe.exists() or not filecmp.cmp(source, installe, shallow=False):
+        raise SystemExit(f"{installe} n'est pas la copie de {source} : lance d'abord « python3 lancer.py installer ».")
 
 
 def banc(*mots):
     """Une commande du banc, lancée par le bâtisseur. Rend (code, texte)."""
-    r = subprocess.run([sys.executable, f"{DOSSIER}/banc.py", *mots], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, f"{DOSSIER}/banc.py", *mots], capture_output=True, text=True, encoding="utf-8")
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
 def remettre_a_neuf():
     """Le compte test repart de zéro sur le site, et le banc oublie ce que le jeu gardait."""
-    r = subprocess.run(["docker", "compose", "exec", "-T", "algebre", "node", "outils/compte.js", "remettre-a-neuf", "test"],
-                       cwd=COMPOSE, input="test\n", capture_output=True, text=True)
+    if LIEUX["data"]:
+        # Un serveur local (TESTEUR_DATA) : pas de Docker, l'outil de l'appli de ce dépôt, sur ces données-là.
+        r = subprocess.run([shutil.which("node") or "node", "outils/compte.js", "remettre-a-neuf", "test"], cwd=OLYMPIADE,
+                           env={**os.environ, "DATA": LIEUX["data"]}, input="test\n", capture_output=True, text=True, encoding="utf-8")
+    else:
+        r = subprocess.run(["docker", "compose", "exec", "-T", "algebre", "node", "outils/compte.js", "remettre-a-neuf", "test"],
+                           cwd=COMPOSE, input="test\n", capture_output=True, text=True)
     if r.returncode != 0 or "est remis à neuf" not in r.stdout:
         raise SystemExit("La remise à neuf du compte test a échoué :\n" + r.stdout + r.stderr)
     code, texte = banc("vider")
@@ -168,8 +260,12 @@ def jouer(ile, eleve, profil, date, neuf):
         print(remettre_a_neuf(), flush=True)
     texte = demande(ile, eleve, profil, date)
     print(f"Le testeur joue « {ile} » ({ELEVES[eleve]}), depuis {datetime.datetime.now():%H:%M}.", flush=True)
-    env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
-    r = subprocess.run(commande(texte), cwd=DOSSIER, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    # La séance du testeur ne doit pas se croire la fille d'une autre séance de Claude Code (le
+    # bâtisseur lance parfois ce script depuis la sienne) : on retire ce qui le lui ferait croire.
+    env = {nom: valeur for nom, valeur in os.environ.items() if not nom.startswith(("CLAUDECODE", "CLAUDE_CODE_", "CLAUDE_PID"))}
+    env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    r = subprocess.run([programme_claude()] + commande(texte)[1:], cwd=DOSSIER, env=env, stdin=subprocess.DEVNULL,
+                       capture_output=True, text=True, encoding="utf-8")
     (GARDE / "passages").mkdir(parents=True, exist_ok=True)
     base = f"{date}-{nom_de_fichier(ile)}-{eleve}"
     (GARDE / "passages" / f"{base}.json").write_text(r.stdout, encoding="utf-8")
@@ -181,12 +277,17 @@ def jouer(ile, eleve, profil, date, neuf):
     print("\n— La réponse du testeur —\n" + str(resultat.get("result", "")).strip())
     trace = PROJET / f"{resultat.get('session_id')}.jsonl"
     print("\n— Le contrôle —")
-    controle = subprocess.run([sys.executable, str(GARDE / "controler.py"), str(trace)], capture_output=True, text=True)
+    controle = subprocess.run([sys.executable, str(GARDE / "controler.py"), str(trace), "--dossier", DOSSIER],
+                              capture_output=True, text=True, encoding="utf-8")
     print(controle.stdout.strip())
     return controle.returncode
 
 
 def principal(arguments):
+    # Sous Windows, la sortie n'est pas toujours en UTF-8 : « île » et « — » sortiraient abîmés.
+    for sortie in (sys.stdout, sys.stderr):
+        if hasattr(sortie, "reconfigure") and (sortie.encoding or "").lower().replace("-", "") != "utf8":
+            sortie.reconfigure(encoding="utf-8", errors="replace")
     lecteur = argparse.ArgumentParser(description="Lancer le testeur élève.")
     sous = lecteur.add_subparsers(dest="action", required=True)
     sous.add_parser("installer")

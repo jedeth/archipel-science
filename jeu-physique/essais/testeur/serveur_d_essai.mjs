@@ -23,7 +23,7 @@
 */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
@@ -44,8 +44,9 @@ if (!fs.existsSync(path.join(JEU, "index.html"))) {
 
 // bcryptjs et serveur.js sont ceux de l'appli : on les prend dans olympiade/.
 const exiger = createRequire(path.join(OLYMPIADE, "package.json"));
-const { default: bcrypt } = await import(exiger.resolve("bcryptjs"));
-const { creerApplication } = await import(path.join(OLYMPIADE, "serveur.js"));
+// pathToFileURL : sous Windows, « import » refuse un chemin « C:\… » ; il veut « file:///C:/… ».
+const { default: bcrypt } = await import(pathToFileURL(exiger.resolve("bcryptjs")).href);
+const { creerApplication } = await import(pathToFileURL(path.join(OLYMPIADE, "serveur.js")).href);
 
 fs.mkdirSync(dossierData, { recursive: true, mode: 0o700 });
 const comptes = path.join(dossierData, "comptes.json");

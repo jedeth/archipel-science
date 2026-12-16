@@ -171,7 +171,9 @@ class LeMotDePasse(unittest.TestCase):
             mock.patch.object(banc, "PRISE", prive / "banc.sock"),
             mock.patch.object(banc, "CAPTURES", self.dossier / "captures"),
             mock.patch.object(banc, "SORTIE_DU_SERVEUR", prive / "serveur.txt"),
-            mock.patch.object(banc, "proprietaire_du_dossier", lambda: (os.getuid(), os.getgid(), str(self.dossier))),
+            # Windows n'a ni getuid ni getgid : le banc n'y regarde pas le propriétaire.
+            mock.patch.object(banc, "proprietaire_du_dossier",
+                              lambda: (getattr(os, "getuid", lambda: None)(), getattr(os, "getgid", lambda: None)(), str(self.dossier))),
         ]
         for c in self.correctifs:
             c.start()
@@ -218,6 +220,69 @@ class LeMotDePasse(unittest.TestCase):
             ok, texte = banc.ouvrir()
         self.assertFalse(ok)
         self.assertIn(banc.VARIABLE_DU_MOT_DE_PASSE, texte)
+
+
+class LaPriseSousWindows(unittest.TestCase):
+    """
+    Windows n'a pas de prise en forme de fichier : le serveur écoute sur 127.0.0.1, et le fichier
+    .banc/banc.sock dit le port et le jeton (tranche U4). L'essai tourne partout : il fait croire
+    au banc qu'il est sous Windows, et lui donne un faux serveur.
+    """
+
+    def setUp(self):
+        import socket
+        import threading
+        self.dossier = Path(tempfile.mkdtemp())
+        self.fichier = self.dossier / "banc.sock"
+        self.recu = []
+        self.ecoute = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.ecoute.bind(("127.0.0.1", 0))
+        self.ecoute.listen(1)
+        self.port = self.ecoute.getsockname()[1]
+
+        def servir_une_fois():
+            connexion, _ = self.ecoute.accept()
+            with connexion:
+                lu = b""
+                while not lu.endswith(b"\n"):
+                    lu += connexion.recv(65536)
+                self.recu.append(banc.json.loads(lu.decode("utf-8")))
+                connexion.sendall((banc.json.dumps({"ok": True, "texte": "— L'écran — ⟦x^2⟧"}) + "\n").encode("utf-8"))
+
+        self.fil = threading.Thread(target=servir_une_fois, daemon=True)
+        self.correctifs = [mock.patch.object(banc, "PRISE", self.fichier), mock.patch.object(banc, "PRISE_EN_FICHIER", False)]
+        for c in self.correctifs:
+            c.start()
+
+    def tearDown(self):
+        for c in self.correctifs:
+            c.stop()
+        self.ecoute.close()
+
+    def test_le_client_lit_le_port_et_montre_le_jeton(self):
+        self.fichier.write_text(banc.json.dumps({"port": self.port, "jeton": "le-jeton-du-banc"}), encoding="utf-8")
+        self.fil.start()
+        ok, texte = banc.demander_au_serveur("lire", [], attente=5)
+        self.fil.join(5)
+        self.assertTrue(ok, texte)
+        self.assertEqual(texte, "— L'écran — ⟦x^2⟧")
+        self.assertEqual(self.recu, [{"commande": "lire", "arguments": [], "jeton": "le-jeton-du-banc"}])
+
+    def test_sans_fichier_ou_avec_un_fichier_abime_le_banc_est_ferme(self):
+        self.assertIn("Le banc est fermé", banc.demander_au_serveur("lire", [], attente=2)[1])
+        for abime in ["", "pas du json", '{"port": "abc", "jeton": "x"}', '{"jeton": "x"}']:
+            with self.subTest(abime=abime):
+                self.fichier.write_text(abime, encoding="utf-8")
+                ok, texte = banc.demander_au_serveur("lire", [], attente=2)
+                self.assertFalse(ok)
+                self.assertIn("Le banc est fermé", texte)
+
+    def test_un_fichier_reste_d_un_banc_arrete(self):
+        self.ecoute.close()                       # plus personne n'écoute sur ce port
+        self.fichier.write_text(banc.json.dumps({"port": self.port, "jeton": "x"}), encoding="utf-8")
+        ok, texte = banc.demander_au_serveur("lire", [], attente=2)
+        self.assertFalse(ok)
+        self.assertIn("Le banc est fermé", texte)
 
 
 class LeJournal(unittest.TestCase):

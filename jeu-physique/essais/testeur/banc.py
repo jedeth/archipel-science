@@ -38,12 +38,21 @@
 #
 # Ce qu'il faut installer : Python 3.10 et, pour le serveur seulement, Playwright avec son
 # Chromium (« pip install playwright », puis « playwright install chromium »).
+#
+# SOUS WINDOWS (tranche U4, 16/12/2026). Le banc fait la même chose, autrement logé :
+#   - Windows n'a pas de « prise » en forme de fichier. Le serveur écoute donc sur l'ordinateur
+#     lui-même (127.0.0.1), sur un port tiré au hasard, et n'obéit qu'à qui lui montre un JETON,
+#     tiré au hasard lui aussi. Le port et le jeton sont écrits dans .banc/banc.sock, là où le
+#     testeur ne va pas : le fichier joue le rôle de la prise ;
+#   - le serveur du banc tourne sous l'utilisateur qui l'ouvre (pas de root, pas de molina) ;
+#   - Python s'y appelle « py -3.12 » au lieu de « python3 ».
 # =============================================================================
 
 import getpass       # pour demander le mot de passe sans l'afficher
 import json          # le client et le serveur s'échangent des messages en JSON
 import os            # variables d'environnement, droits sur les fichiers
 import re            # pour nettoyer un nom de photo
+import secrets       # pour tirer le jeton au hasard (sous Windows)
 import socket        # la « prise » entre le client et le serveur
 import subprocess    # pour lancer le serveur en arrière-plan
 import sys
@@ -61,6 +70,9 @@ PROFIL = PRIVE / "profil-chrome"              # le profil de Chrome : ses cookie
 JOURNAL = PRIVE / "journal.txt"               # une ligne par commande, pour relire un passage
 SORTIE_DU_SERVEUR = PRIVE / "serveur.txt"     # ce que le serveur écrit en démarrant
 CAPTURES = DOSSIER / "captures"               # les photos d'écran
+
+# Une prise en forme de fichier (AF_UNIX) existe sous Linux et sous Mac, pas sous Windows.
+PRISE_EN_FICHIER = hasattr(socket, "AF_UNIX")
 
 ADRESSE_PAR_DEFAUT = "https://algebre.etabl-ia.fr"
 COMPTE = "test"                               # jamais un autre : jamais un compte d'enfant
@@ -277,20 +289,51 @@ def aide():
 
 # ---- 3. Le client -------------------------------------------------------------------------------
 
-def demander_au_serveur(commande, arguments, attente=ATTENTE_D_UNE_REPONSE_S):
-    """Envoie une commande au serveur du banc. Rend (ok, texte)."""
-    prise = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+def se_brancher(attente):
+    """
+    Ouvre la prise du serveur du banc. Rend (prise, jeton) ; le jeton est None quand la prise est
+    un fichier (seul le propriétaire du dossier peut l'ouvrir : cela suffit). Sous Windows, le
+    fichier .banc/banc.sock dit le port et le jeton. Lève FileNotFoundError ou
+    ConnectionRefusedError si le banc est fermé.
+    """
+    if PRISE_EN_FICHIER:
+        prise = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        prise.settimeout(attente)
+        try:
+            prise.connect(str(PRISE))
+        except OSError:
+            prise.close()
+            raise
+        return prise, None
+    try:
+        lu = json.loads(PRISE.read_text(encoding="utf-8"))
+        port, jeton = int(lu["port"]), str(lu["jeton"])
+    except (ValueError, KeyError, TypeError):
+        raise FileNotFoundError(str(PRISE))          # un fichier vide ou abîmé : pas de banc
+    prise = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     prise.settimeout(attente)
     try:
-        prise.connect(str(PRISE))
-    except (FileNotFoundError, ConnectionRefusedError):
+        prise.connect(("127.0.0.1", port))
+    except OSError:
         prise.close()
+        raise ConnectionRefusedError(str(PRISE))     # le fichier est resté, le serveur n'est plus là
+    return prise, jeton
+
+
+def demander_au_serveur(commande, arguments, attente=ATTENTE_D_UNE_REPONSE_S):
+    """Envoie une commande au serveur du banc. Rend (ok, texte)."""
+    try:
+        prise, jeton = se_brancher(attente)
+    except (FileNotFoundError, ConnectionRefusedError):
         return False, ("Le banc est fermé. Le testeur s'arrête là et prévient le bâtisseur, qui l'ouvre avec "
                        "« python3 banc.py ouvrir ».")
+    demande = {"commande": commande, "arguments": arguments}
+    if jeton is not None:
+        demande["jeton"] = jeton
     with prise:
         recu = b""
         try:
-            prise.sendall((json.dumps({"commande": commande, "arguments": arguments}) + "\n").encode("utf-8"))
+            prise.sendall((json.dumps(demande) + "\n").encode("utf-8"))
             while not recu.endswith(b"\n"):
                 morceau = prise.recv(65536)
                 if not morceau:
@@ -306,6 +349,8 @@ def demander_au_serveur(commande, arguments, attente=ATTENTE_D_UNE_REPONSE_S):
 
 def proprietaire_du_dossier():
     """(uid, gid, dossier personnel) du propriétaire du dossier du testeur."""
+    if sys.platform == "win32":
+        return None, None, str(Path.home())          # Windows : le banc tourne sous qui l'ouvre
     import pwd
     info = DOSSIER.stat()
     return info.st_uid, info.st_gid, pwd.getpwuid(info.st_uid).pw_dir
@@ -329,26 +374,38 @@ def ouvrir():
     # qu'il lit une fois puis ferme. Dans l'environnement d'un programme, n'importe quel
     # programme du même utilisateur pourrait le relire (/proc/<numéro>/environ) ; dans un tube, non.
     uid, gid, maison = proprietaire_du_dossier()
+    windows = sys.platform == "win32"
+    root = not windows and os.geteuid() == 0         # Windows n'a pas de root
     PRIVE.mkdir(mode=0o700, exist_ok=True)
     CAPTURES.mkdir(exist_ok=True)
-    if os.geteuid() == 0:
+    if root:
         for chemin in (PRIVE, CAPTURES):
             os.chown(chemin, uid, gid)
-    env = {
-        "HOME": maison,
-        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-        "LANG": "fr_FR.UTF-8",
-        "ARCHIPEL_ADRESSE": adresse,
-    }
-    if os.environ.get("CHROME"):
-        env["CHROME"] = os.environ["CHROME"]
-    lancement = {"user": uid, "group": gid, "extra_groups": []} if os.geteuid() == 0 and uid != 0 else {}
+    if windows:
+        # Sous Windows, Python et Chrome ont besoin de bien plus de variables (SYSTEMROOT,
+        # LOCALAPPDATA, où Playwright range son Chromium…) : on garde l'environnement, SANS le
+        # mot de passe. PYTHONUTF8 : le serveur lit et écrit en UTF-8, comme sous Linux.
+        env = {nom: valeur for nom, valeur in os.environ.items() if nom != VARIABLE_DU_MOT_DE_PASSE}
+        env.update({"ARCHIPEL_ADRESSE": adresse, "PYTHONUTF8": "1"})
+        # Un groupe à part et pas de fenêtre : le serveur reste allumé quand « ouvrir » a fini.
+        lancement = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
+    else:
+        env = {
+            "HOME": maison,
+            "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+            "LANG": "fr_FR.UTF-8",
+            "ARCHIPEL_ADRESSE": adresse,
+        }
+        if os.environ.get("CHROME"):
+            env["CHROME"] = os.environ["CHROME"]
+        lancement = {"start_new_session": True}
+        if root and uid != 0:
+            lancement.update({"user": uid, "group": gid, "extra_groups": []})
     with open(SORTIE_DU_SERVEUR, "w", encoding="utf-8") as sortie:
-        if os.geteuid() == 0:
+        if root:
             os.chown(SORTIE_DU_SERVEUR, uid, gid)
         serveur = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serveur"], env=env, cwd=str(DOSSIER),
-                                   stdin=subprocess.PIPE, stdout=sortie, stderr=subprocess.STDOUT,
-                                   start_new_session=True, **lancement)
+                                   stdin=subprocess.PIPE, stdout=sortie, stderr=subprocess.STDOUT, **lancement)
     serveur.stdin.write((mot_de_passe + "\n").encode("utf-8"))
     serveur.stdin.close()
     del mot_de_passe
@@ -365,12 +422,23 @@ def ouvrir():
     else:
         return False, "Le banc ne répond pas après " + str(ATTENTE_DU_DEMARRAGE_S) + " secondes. Voir " + str(SORTIE_DU_SERVEUR)
     if "il faut un code" in texte and sys.stdin.isatty():
-        code = input("Cet appareil est nouveau pour le site. Code d'autorisation (six chiffres) : ").strip()
+        try:
+            code = input("Cet appareil est nouveau pour le site. Code d'autorisation (six chiffres) : ").strip()
+        except EOFError:
+            # Pas de clavier au bout (sous Windows, une entrée vide passe pour un clavier) : le
+            # code se donnera par « banc.py code <six chiffres> ».
+            return True, texte
         return demander_au_serveur("code", [code])
     return True, texte
 
 
 def principal(mots):
+    # Sous Windows, la sortie n'est pas toujours en UTF-8, et l'écran du jeu a des signes
+    # (« ⟦ », « √ », « ✓ ») que l'encodage de Windows ne sait pas écrire : le banc s'arrêterait
+    # au milieu d'une lecture. On écrit donc toujours en UTF-8.
+    for sortie in (sys.stdout, sys.stderr):
+        if hasattr(sortie, "reconfigure") and (sortie.encoding or "").lower().replace("-", "") != "utf8":
+            sortie.reconfigure(encoding="utf-8", errors="replace")
     try:
         commande, arguments = lire_la_commande(mots)
         if commande == "ouvrir":
@@ -795,10 +863,20 @@ def servir():
         print(f"{datetime.now().isoformat(timespec='seconds')} banc ouvert sur {adresse} : {etat}", flush=True)
         if PRISE.exists():
             PRISE.unlink()
-        prise = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        prise.bind(str(PRISE))
-        os.chmod(PRISE, 0o600)
-        prise.listen(4)
+        jeton = None
+        if PRISE_EN_FICHIER:
+            prise = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            prise.bind(str(PRISE))
+            os.chmod(PRISE, 0o600)
+            prise.listen(4)
+        else:
+            # Windows : un port de cet ordinateur, tiré par le système (port 0), et un jeton.
+            # Le fichier n'est écrit qu'une fois la prise à l'écoute : « ouvrir » l'attend.
+            prise = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            prise.bind(("127.0.0.1", 0))
+            prise.listen(4)
+            jeton = secrets.token_hex(16)
+            PRISE.write_text(json.dumps({"port": prise.getsockname()[1], "jeton": jeton}), encoding="utf-8")
         try:
             while True:
                 connexion, _ = prise.accept()
@@ -815,6 +893,10 @@ def servir():
                         lu = json.loads(recu.decode("utf-8"))
                         if not isinstance(lu, dict) or not isinstance(lu.get("arguments", []), list):
                             raise RefusDuBanc("Demande illisible.")
+                        # Sous Windows, n'importe quel programme de l'ordinateur peut frapper au
+                        # port : seul celui qui a lu le jeton dans .banc/ est écouté.
+                        if jeton is not None and not secrets.compare_digest(str(lu.get("jeton", "")), jeton):
+                            raise RefusDuBanc("Demande refusée : ce n'est pas le banc qui parle.")
                         demande = lu
                         commande, arguments = demande["commande"], list(demande.get("arguments", []))
                         if commande not in COMMANDES or commande == "ouvrir":
