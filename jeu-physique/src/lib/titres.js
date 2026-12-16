@@ -28,6 +28,11 @@
   LA RÉVISION (tranche A3, 16 décembre 2026). La page du parent dit combien de cartes sont à
   revoir aujourd'hui. Seules les cartes de l'océan se révisent, et toutes les étapes n'ont pas
   de carte : une quatrième partie, « revisables », donne la liste des étapes qui en ont une.
+
+  LES CARTES DES PARENTHÈSES (16 décembre 2026). La page du parent compte toutes les cartes
+  gagnées en une ligne : celles de l'océan, celles du Chimiodex, et celles de l'île des
+  parenthèses, où une carte est gagnée quand l'appli a validé la compétence de son étape. Une
+  cinquième partie, « parentheses », donne les onze compétences de l'île (« DIST », « SIGNE »…).
 */
 
 /**
@@ -39,11 +44,12 @@
  *          cartesDeLOcean : la liste CARTES de src/ocean/cartes.js ([{ etape }, …]) ; [] si on ne la donne pas.
  * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … },
  *             seance: { "vec-somme": { nom, facons, erreurs }, … },
- *             revisables: ["parts1", …] : les étapes qui ont une carte de l'océan },
+ *             revisables: ["parts1", …] : les étapes qui ont une carte de l'océan,
+ *             parentheses: ["DIST", …] : les compétences de l'île des parenthèses, une par carte },
  *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas ; la
  *           séance est recopiée telle quelle.
  */
-export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = []) {
+export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = [], etapesDesParentheses = []) {
   const estUnTitre = (texte) => typeof texte === "string" && texte !== "";
   const etapes = {};
   for (const [id, episode] of Object.entries(episodes)) {
@@ -55,7 +61,9 @@ export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = []) 
   }
   // De chaque carte de l'océan, on ne garde que le nom de son étape : c'est son identifiant.
   const revisables = cartesDeLOcean.map((carte) => carte.etape).filter(estUnTitre);
-  return { etapes, cartes: nomsDesCartes, seance, revisables };
+  // De chaque étape de l'île des parenthèses, on ne garde que le nom de sa compétence.
+  const parentheses = etapesDesParentheses.map((etape) => etape.geste).filter(estUnTitre);
+  return { etapes, cartes: nomsDesCartes, seance, revisables, parentheses };
 }
 
 /**
@@ -93,6 +101,7 @@ const EN_TETE = `/*
   le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
   « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
   La partie « revisables » donne les étapes qui ont une carte de l'océan : celles-là se révisent.
+  La partie « parentheses » donne les compétences de l'île des parenthèses : une carte par compétence validée.
 
   Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 

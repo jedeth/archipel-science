@@ -88,7 +88,10 @@
               <li>
                 <button type="button" class="ligne" onclick={() => (chapitre = c.cle)}>
                   <span class="titre">{c.titre}</span>
-                  <span class="etat">{c.jouables === 0 ? "Aucune étape ne se joue encore" : c.jouables + (c.jouables > 1 ? " étapes se jouent" : " étape se joue")} sur {c.etapes.length}{c.cours.length > 0 ? ` · ${c.cours.length} ${c.cours.length > 1 ? "cartes" : "carte"}` : ""}{c.entrainements.length > 0 ? " · des exercices" : ""}</span>
+                  <!-- Le compte des étapes et des cartes ne se montre que dans « S'entraîner »,
+                       où il dit ce qu'on peut jouer. Dans « Réviser », le testeur-élève ne
+                       savait pas le lire (16/12/2026) : le titre du chapitre suffit. -->
+                  {#if porte !== "reviser"}<span class="etat">{c.jouables === 0 ? "Aucune étape ne se joue encore" : c.jouables + (c.jouables > 1 ? " étapes se jouent" : " étape se joue")} sur {c.etapes.length}{c.cours.length > 0 ? ` · ${c.cours.length} ${c.cours.length > 1 ? "cartes" : "carte"}` : ""}{c.entrainements.length > 0 ? " · des exercices" : ""}</span>{/if}
                 </button>
               </li>
             {/each}

@@ -99,7 +99,7 @@
     {:else}
       <!-- La consigne ne vaut que devant le recto. Une fois la carte retournée, elle est
            cachée mais garde sa place : la carte ne saute pas d'une ligne. -->
-      <p class="consigne" class:passee={retournee} aria-hidden={retournee ? "true" : undefined}>Qu'est-ce que cette carte dit ? Réponds dans ta tête, puis retourne-la.</p>
+      <p class="consigne" class:passee={retournee} aria-hidden={retournee ? "true" : undefined}>Qu'est-ce que cette carte dit ? Dis-le dans ta tête, puis retourne-la.</p>
 
       <!-- {#key} : une carte neuve à chaque carte, pour que la suivante arrive de face,
            sans se retourner sous les yeux. -->
@@ -121,6 +121,9 @@
             <button type="button" class="reponse" data-resultat={reponse.resultat} onclick={() => repondre(reponse.resultat)}>{reponse.mots}</button>
           {/each}
         </div>
+        <!-- Ce que le testeur-élève a montré le 16/12/2026 : sans cette ligne, on n'apprenait
+             qu'APRÈS avoir répondu que le bouton choisi décide du retour de la carte. -->
+        <p class="a-quoi-ca-sert">Ton choix décide quand la carte revient.</p>
       {:else}
         <!-- aria-live : un lecteur d'écran lit la phrase dès qu'elle arrive. -->
         <div class="suite" aria-live="polite">
@@ -158,6 +161,8 @@
   @media (min-width: 560px) {
     .reponses { grid-template-columns: repeat(3, 1fr); }
   }
+
+  .a-quoi-ca-sert { margin: 0; font-size: 14px; line-height: 1.4; color: var(--encre-douce); text-align: center; }
 
   .suite { display: grid; gap: 10px; }
   .suite p { margin: 0; font-size: 17px; line-height: 1.4; text-align: center; }

@@ -64,8 +64,18 @@ try:
         # L'histoire commence le mercredi 16 décembre 2026, à 17 h, heure de Paris.
         page.clock.install(time="2026-12-16T17:00:00")
 
+        # Ce que la page écrit dans la console du navigateur : c'est là, et seulement là, que
+        # Giac (le moteur de calcul) dit qu'il est prêt.
+        console = []
+        page.on("console", lambda m: console.append(m.text))
+
         def texte():
             return " ".join(page.inner_text("body").split())
+
+        # Aucun écran de l'enfant ne montre de message technique (« Giac prêt en 229 ms »
+        # restait écrit en bas de tous les écrans jusqu'au 16/12/2026).
+        def sans_giac(ecran):
+            verifier(ecran + " : pas de « Giac » à l'écran", "giac" not in texte().lower() and page.locator("footer").count() == 0)
 
         def photo(nom):
             page.screenshot(path=f"{VUES}/revision-{nom}.png", full_page=True)
@@ -104,6 +114,11 @@ try:
         verifier("le bloc est en tête de la porte", page.locator(".liste > *").first.get_attribute("class").find("du-jour") >= 0)
         verifier("gagnée aujourd'hui : rien à revoir", "Rien à revoir aujourd'hui. Reviens demain." in bloc.inner_text() and bloc.locator("button").count() == 0)
         verifier("le reste de la porte est là", page.locator(".liste button.ligne").count() > 5)
+        # Dans « Réviser », un chapitre ne dit plus « 10 étapes se jouent sur 10 · 10 cartes » :
+        # le testeur-élève ne savait pas le lire. Le compte reste dans « S'entraîner » (plus bas).
+        verifier("dans « Réviser », les chapitres ne comptent plus les étapes", page.locator(".liste button.ligne .etat").count() == 0
+                 and "se jouent" not in texte() and "se joue" not in texte())
+        sans_giac("la porte « Réviser »")
         photo("1-rien-a-revoir")
 
         # ------------------------------------------------- la porte « S'entraîner » n'a pas changé
@@ -111,6 +126,15 @@ try:
         page.reload()
         page.wait_for_selector(".liste button.ligne")
         verifier("la porte « S'entraîner » n'a pas le bloc", page.locator("section.du-jour").count() == 0)
+        verifier("dans « S'entraîner », les chapitres comptent toujours les étapes", page.locator(".liste button.ligne .etat").count() > 5 and "se jouent sur" in texte())
+        sans_giac("la porte « S'entraîner »")
+        # L'accueil (les trois portes) et la carte du jeu : pas de message technique non plus.
+        page.goto(BASE)
+        page.reload()
+        page.wait_for_timeout(2500)          # le temps que Giac soit prêt : c'est là que le message s'écrivait
+        verifier("l'accueil montre les portes", "Réviser" in texte() and "Explorer" in texte())
+        sans_giac("l'accueil")
+        verifier("Giac est pourtant bien prêt : la console le dit", any("Giac prêt en" in ligne for ligne in console), console[-3:])
 
         # ------------------------------------------------- jeudi 17 : elle est proposée
         print("2. JEUDI : LA CARTE EST PROPOSÉE, « JE SAVAIS »")
@@ -122,7 +146,9 @@ try:
         bloc.get_by_role("button", name="Revoir", exact=True).click()
         page.wait_for_selector(".revision .la-carte")
         page.wait_for_timeout(1200)      # les dessins des cartes arrivent à part
-        verifier("la consigne", "Qu'est-ce que cette carte dit ? Réponds dans ta tête, puis retourne-la." in texte())
+        verifier("la consigne", "Qu'est-ce que cette carte dit ? Dis-le dans ta tête, puis retourne-la." in texte())
+        verifier("au recto, rien ne parle encore des trois boutons", "Ton choix décide" not in texte())
+        sans_giac("le recto d'une carte")
         verifier("le recto : le titre et la compétence", "La machine à nombres" in page.locator(".la-carte .recto").inner_text() or "LA MACHINE À NOMBRES" in page.locator(".la-carte .recto").inner_text().upper())
         verifier("le dessin est là", page.locator(".la-carte .recto .figure svg > *").count() > 3)
         verifier("la règle est cachée", page.locator(".la-carte .verso").count() == 0)
@@ -142,6 +168,12 @@ try:
         couleurs = page.locator(".reponses button").evaluate_all("(liste) => liste.map((b) => getComputedStyle(b).backgroundColor + getComputedStyle(b).color + getComputedStyle(b).borderColor)")
         verifier("de même couleur : pas de jugement", len(set(couleurs)) == 1)
         verifier("le dernier bouton se voit sans faire défiler", page.locator(".reponses button").last.bounding_box()["y"] + 48 <= 844)
+        # Sous les trois boutons, AVANT de répondre : à quoi sert le choix (le testeur-élève, 16/12/2026).
+        sert = page.locator("p.a-quoi-ca-sert")
+        verifier("sous les boutons : « Ton choix décide quand la carte revient. »", sert.count() == 1 and sert.inner_text() == "Ton choix décide quand la carte revient."
+                 and sert.bounding_box()["y"] > page.locator(".reponses button").last.bounding_box()["y"])
+        verifier("cette ligne se voit sans faire défiler", sert.bounding_box()["y"] + sert.bounding_box()["height"] <= 844, sert.bounding_box())
+        sans_giac("le verso d'une carte")
         verifier("rien n'est encore noté", revisions() == [])
         photo("4-verso")
 
@@ -150,7 +182,8 @@ try:
         verifier("le fait est noté : su", revisions() == [(CARTE, "su")])
         verifier("« On la revoit dans trois jours. »", "On la revoit dans trois jours." in texte())
         verifier("« C'est tout pour aujourd'hui. »", "C'est tout pour aujourd'hui." in texte())
-        verifier("plus de bouton de réponse", page.locator(".reponses button").count() == 0)
+        verifier("plus de bouton de réponse, ni leur ligne", page.locator(".reponses button").count() == 0 and page.locator("p.a-quoi-ca-sert").count() == 0)
+        sans_giac("la suite")
         verifier("ni score, ni série", not any(mot in texte().lower() for mot in ["score", "série", "bravo", "points"]))
         photo("5-suite")
         page.get_by_role("button", name="← Accueil").click()

@@ -47,7 +47,7 @@ La vue ne lit que le journal et la liste des cartes gagnées (`src/journal/` exi
 Un seul composant nouveau, `src/revision/Revision.svelte`, et une ligne de plus dans la porte Réviser.
 
 1. **L'entrée** : dans la porte Réviser, en tête, un bloc « Tes cartes du jour » avec le nombre, et le bouton « Revoir ». Zéro carte : le bloc dit « Rien à revoir aujourd'hui. Reviens demain. » et le reste de la porte est tel quel.
-2. **La carte** : le recto, plein écran, comme dans l'album (même composant de carte, `src/ocean/Carte.svelte` ou son équivalent, en mode recto seul). Une consigne, une fois pour toutes, au-dessus : « Qu'est-ce que cette carte dit ? Réponds dans ta tête, puis retourne-la. » Un bouton : **Retourner**.
+2. **La carte** : le recto, plein écran, comme dans l'album (même composant de carte, `src/ocean/Carte.svelte` ou son équivalent, en mode recto seul). Une consigne, une fois pour toutes, au-dessus : « Qu'est-ce que cette carte dit ? Dis-le dans ta tête, puis retourne-la. » (retouché le 16/12 après le testeur ; et, sous les trois boutons du verso : « Ton choix décide quand la carte revient. ») Un bouton : **Retourner**.
 3. **Le verso** : la règle (et la pastille, comme à l'album). En dessous, trois boutons de même taille, dans cet ordre : **Je savais** · **À moitié** · **Je ne savais plus**. Pas de couleur de jugement (pas de vert et rouge) : trois boutons sobres.
 4. **Après le choix** : le fait est écrit ; une ligne dit la suite sans juger : « On la revoit dans trois jours. » / « On la revoit demain. » / « Acquise : elle ne reviendra que si tu la rappelles. » Puis la carte suivante, ou « C'est tout pour aujourd'hui. »
 5. **Retour** : le bouton Accueil habituel. Quitter au milieu ne perd rien : les cartes non revues restent dues.

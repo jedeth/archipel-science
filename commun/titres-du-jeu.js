@@ -8,6 +8,7 @@
   le journal de l'enfant dit « air1 ». La partie « seance » donne, pour chaque compétence de
   « Ma séance », son nom, ses façons de répondre et le libellé de chacune de ses erreurs.
   La partie « revisables » donne les étapes qui ont une carte de l'océan : celles-là se révisent.
+  La partie « parentheses » donne les compétences de l'île des parenthèses : une carte par compétence validée.
 
   Pour le refaire après avoir ajouté une étape, changé un titre ou un libellé, depuis jeu-physique :
 
@@ -1116,5 +1117,18 @@ export const TITRES_DU_JEU = {
     "ia2",
     "ia3",
     "ia4"
+  ],
+  "parentheses": [
+    "DIST",
+    "SIGNE",
+    "DOUBLE",
+    "FACT_COMMUN",
+    "IR_CARRE_PLUS",
+    "IR_CARRE_MOINS",
+    "IR_DIFF",
+    "RECO",
+    "COMPOSE",
+    "PRODUIT_NUL",
+    "CANONIQUE"
   ]
 };

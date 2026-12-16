@@ -1,7 +1,7 @@
 // test/journal-du-jeu-parent.test.js — le journal du jeu de sciences, lu par la page du parent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions } from '../client/js/journal-du-jeu.js';
+import { FAITS_MONTRES, nomDuSujet, phraseDuFait, resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, cartesGagneesEnTout, phraseDesCartes } from '../client/js/journal-du-jeu.js';
 import { TITRES_DU_JEU } from '../../commun/titres-du-jeu.js';
 
 /** Des titres d'essai, de la forme de commun/titres-du-jeu.js. */
@@ -213,6 +213,44 @@ test('revisionsDeLEnfant : dix cartes dues au plus, comme dans la porte « Révi
 test('revisionsDeLEnfant : le vrai fichier des titres dit quelles étapes ont une carte', () => {
   assert.ok(TITRES_DU_JEU.revisables.includes('boite1'));
   assert.deepEqual(revisionsDeLEnfant([gain('g1', 'boite1', 15)], TITRES_DU_JEU, new Date(2026, 11, 16, 8)), { faites: 0, dues: 1 });
+});
+
+// ── Toutes les cartes gagnées, en une ligne (16/12/2026) ────────────────────────────────────
+
+test('cartesGagneesEnTout : l’océan, le Chimiodex et les parenthèses, comptés ensemble', () => {
+  const titres = { ...REVISABLES, parentheses: ['DIST', 'SIGNE', 'DOUBLE'] };
+  const faits = [
+    gain('g1', 'boite1', 14), gain('g2', 'boite2', 14), gain('g3', 'ep1', 14),       // deux cartes de l'océan ; ep1 n'en a pas
+    gain('g4', 'boite1', 15),                                                           // la même étape, rejouée : une seule carte
+    { ...gain('c1', 'mol-h2o', 15), fait: 'carte-gagnee' },                             // une carte du Chimiodex
+  ];
+  const validees = { DIST: '2026-12-01T10:00:00.000Z', DOUBLE: '2026-12-02T10:00:00.000Z', AUTRE: '2026-12-03T10:00:00.000Z' };
+  assert.deepEqual(cartesGagneesEnTout(faits, titres, validees), { ocean: 2, chimiodex: 1, parentheses: 2, total: 5 });
+  // Sans progression, ou avec une progression abîmée : les parenthèses comptent pour zéro.
+  for (const abimee of [null, undefined, [], 'DIST', 12]) assert.equal(cartesGagneesEnTout(faits, titres, abimee).parentheses, 0);
+  // Sans titres : seul le Chimiodex se compte (ses cartes sont des faits à elles seules).
+  assert.deepEqual(cartesGagneesEnTout(faits, null, validees), { ocean: 0, chimiodex: 1, parentheses: 0, total: 1 });
+  assert.deepEqual(cartesGagneesEnTout(null, titres, null), { ocean: 0, chimiodex: 0, parentheses: 0, total: 0 });
+});
+
+test('cartesGagneesEnTout : « Tout effacer » efface l’océan et le Chimiodex, pas une compétence validée', () => {
+  const titres = { ...REVISABLES, parentheses: ['DIST'] };
+  const faits = [gain('g1', 'boite1', 14), { ...gain('c1', 'mol-h2o', 14), fait: 'carte-gagnee' },
+    { id: 'e', quand: le(15, 20), qui: 'come', appareil: 'pc', fait: 'parcours-efface', sur: null, recu: le(15, 20) },
+    gain('g2', 'boite2', 16)];
+  assert.deepEqual(cartesGagneesEnTout(faits, titres, { DIST: '2026-12-01T10:00:00.000Z' }), { ocean: 1, chimiodex: 0, parentheses: 1, total: 2 });
+});
+
+test('cartesGagneesEnTout : le vrai fichier des titres connaît les onze compétences des parenthèses', () => {
+  assert.equal(TITRES_DU_JEU.parentheses.length, 11);
+  const toutes = Object.fromEntries(TITRES_DU_JEU.parentheses.map((geste) => [geste, '2026-12-01T10:00:00.000Z']));
+  assert.equal(cartesGagneesEnTout([gain('g1', 'boite1', 15)], TITRES_DU_JEU, toutes).total, 12);
+});
+
+test('phraseDesCartes : un seul nombre, accordé', () => {
+  assert.equal(phraseDesCartes({ total: 0 }), 'Aucune carte gagnée.');
+  assert.equal(phraseDesCartes({ total: 1 }), '1 carte gagnée.');
+  assert.equal(phraseDesCartes({ total: 12 }), '12 cartes gagnées.');
 });
 
 test('phraseDesRevisions : deux nombres, accordés, sans jugement', () => {

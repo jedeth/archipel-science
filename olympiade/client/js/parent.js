@@ -20,7 +20,7 @@ import { avancement, libelleDevoir } from './devoirs.js';
 import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
-import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions } from './journal-du-jeu.js';
+import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, cartesGagneesEnTout, phraseDesCartes } from './journal-du-jeu.js';
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
@@ -254,9 +254,10 @@ function rendreJeuDeSciences() {
   $('jeu-etapes').textContent = r.etapes.length > 0
     ? `${compter(r.etapes.length, 'étape traversée', 'étapes traversées')} : ${r.nomsDesEtapes.join(', ')}.`
     : 'Aucune étape traversée.';
-  $('jeu-cartes').textContent = r.cartes.length > 0
-    ? `${compter(r.cartes.length, 'carte gagnée', 'cartes gagnées')} : ${r.nomsDesCartes.join(', ')}.`
-    : 'Aucune carte gagnée.';
+  // Une seule ligne pour toutes les cartes gagnées : celles de l'océan, du Chimiodex et de
+  // l'île des parenthèses (16/12/2026). Avant, la ligne ne comptait que le Chimiodex, et
+  // disait « Aucune carte gagnée » à un enfant qui révisait ses cartes de l'océan.
+  $('jeu-cartes').textContent = phraseDesCartes(cartesGagneesEnTout(etat.journal.faits, TITRES_DU_JEU, etat.progression?.validees));
   // La révision (REVISION.md, tranche A3) : combien de cartes l'enfant a revues depuis lundi,
   // et combien l'attendent aujourd'hui. Deux nombres, calculés depuis les faits.
   $('jeu-revisions').textContent = phraseDesRevisions(revisionsDeLEnfant(etat.journal.faits, TITRES_DU_JEU, new Date()));
