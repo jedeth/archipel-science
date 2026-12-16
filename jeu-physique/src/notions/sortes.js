@@ -391,6 +391,23 @@ export const SORTE_DE = Object.fromEntries(
 export const sorteDeLaNotion = (cle) => SORTE_DE[cle];
 
 /*
+  « NATURE », LE MOT QU'ON LIT (16 décembre 2026, MOULE-DE-LA-BRIQUE.md § 10).
+  Partout où un humain lit (l'écran, les commentaires, les documents), on dit désormais la
+  NATURE d'une brique : « un objet », « une loi ». « Sorte » est L'ANCIEN NOM : il reste dans
+  ce fichier et dans le code qui s'en sert déjà (SORTES, PAR_SORTE, SORTE_DE, sorteDeLaNotion,
+  le champ `sorte` d'une notion), parce qu'on ne renomme jamais une clé ; on ajoute.
+  Les noms ci-dessous sont les NOUVEAUX : le code écrit à partir d'aujourd'hui s'en sert.
+  Ce sont des alias, pas des copies : NATURE_DE est la table SORTE_DE elle-même.
+*/
+// Les quatre natures permises, dans l'ordre où on les présente (l'ancien nom : SORTES).
+export const NATURES = SORTES;
+// La table clé → nature (l'ancien nom : SORTE_DE).
+export const NATURE_DE = SORTE_DE;
+// La nature d'une notion. Reçoit : la clé. Renvoie : "objet", "operation", "loi" ou
+// "instrument", ou undefined si la clé n'est pas classée. (L'ancien nom : sorteDeLaNotion.)
+export const natureDeLaNotion = (cle) => NATURE_DE[cle];
+
+/*
   Les décisions de Jérôme, le 11 décembre 2026 (les quatre propositions de claude.ai acceptées) :
 
   1. Pas de cinquième sorte « expérience ». Les expériences historiques qui tranchent une question

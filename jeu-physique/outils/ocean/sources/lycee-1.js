@@ -23,7 +23,15 @@ const LYCEE_1 = {};
 
   Object.assign(LYCEE_1, {
     boite: [
-      { t: "La machine à nombres", c: "Calculer une image, chercher un antécédent", v: "voix",
+      // LA PREMIÈRE BRIQUE (16 décembre 2026, MOULE-DE-LA-BRIQUE.md § 10, tranche M2) : cette carte
+      // sort au nouveau moule. « resume » : ce qu'elle dit, sans formule, 160 signes au plus.
+      // « adresse » : où elle sert aujourd'hui, 140 signes au plus ; ici un tableur, que chacun
+      // peut ouvrir pour le vérifier (rien d'inventé : la formule est celle de la carte, 2x + 1).
+      // Les autres cartes des lots 1, 2, 3 et 5 recevront les leurs en M4.
+      { moule: "brique",
+        resume: "Une machine à nombres : à chaque nombre qui entre, un seul nombre sort, son image. Retrouver ce qui est entré, c'est chercher un antécédent.",
+        adresse: "Dans un tableur, la case « =2*A1+1 » est cette machine : une valeur dans A1, une seule valeur affichée.",
+        t: "La machine à nombres", c: "Calculer une image, chercher un antécédent", v: "voix",
         f: P.fond() + machine(104, 56, 112, 84) + T(160, 112, "f", "G") + T(44, 72, "3") + F.fl(60, 66, 98, 66) + T(44, 122, "5") + F.fl(60, 116, 98, 116) +
           F.fl(222, 66, 258, 66) + T(278, 72, "7") + F.fl(222, 116, 258, 116) + T(278, 122, "11") + T(160, 36, "entre un nombre, sort un nombre", "s") + T(160, 184, "10 → ?   et qui donne 21 ?", "s"),
         r: "Une fonction est une machine : à chaque nombre qui entre, elle fait sortir un seul nombre. La sortie de 3 s'appelle l'image de 3, notée f(3) ; 3 est un antécédent de f(3). Pour f(x) = 2x + 1 : f(3) = 7, f(5) = 11, et 21 a pour antécédent 10. Une entrée n'a qu'une image ; une sortie peut avoir plusieurs antécédents.",
